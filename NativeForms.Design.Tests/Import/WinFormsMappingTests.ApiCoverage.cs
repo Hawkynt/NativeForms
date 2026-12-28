@@ -276,6 +276,54 @@ internal sealed partial class WinFormsMappingTests {
     });
   }
 
+  [TestCase("ImageIndexConverter", "TypeConverter")]
+  [TestCase("ImageKeyConverter", "TypeConverter")]
+  [TestCase("LinkConverter", "TypeConverter")]
+  [TestCase("LinkArea.LinkAreaConverter", "TypeConverter")]
+  [TestCase("OpacityConverter", "TypeConverter")]
+  [TestCase("SelectionRangeConverter", "TypeConverter")]
+  [TestCase("AmbientProperties", "ActiveX")]
+  [TestCase("IComponentEditorPageSite", "design-time")]
+  [TestCase("IFileReaderService", "design-time")]
+  [TestCase("RelatedImageListAttribute", "design-time")]
+  [TestCase("DockingAttribute", "design-time")]
+  [TestCase("DockingBehavior", "design-time")]
+  [TestCase("IWindowTarget", "window procedure")]
+  [TestCase("PreProcessControlState", "message preprocessing")]
+  [TestCase("StructFormat", "not used")]
+  [TestCase("LinkState", "no public WinForms member")]
+  [TestCase("ICommandExecutor", "no public WinForms member")]
+  [TestCase("WindowsFormsSection", "app.config")]
+  [TestCase("FrameStyle", "DrawReversibleFrame")]
+  [TestCase("OwnerDrawPropertyBag", "GetItemRenderStyles")]
+  [TestCase("IDataGridViewEditingCell", "custom cell")]
+  [TestCase("IAsyncDropTarget", "asynchronous drop")]
+  public void Given_ARemainingTypeWithoutACounterpart_Then_ItIsOutOfScopeWithItsReason(string type, string reason) {
+    var types = Api.Where(t => t.Type == Forms + type).ToList();
+
+    Assert.That(types, Has.Count.EqualTo(1), type);
+    var self = types[0].Self;
+    Assert.Multiple(() => {
+      Assert.That(self.Status, Is.EqualTo(Status.OutOfScope), self.Detail);
+      Assert.That(self.Detail, Does.Contain(reason));
+    });
+  }
+
+  [TestCase("ResXDataNode")]
+  [TestCase("ResXFileRef")]
+  [TestCase("ResXFileRef.Converter")]
+  [TestCase("ResXResourceReader")]
+  [TestCase("ResXResourceSet")]
+  [TestCase("ResXResourceWriter")]
+  public void Given_TheResXTypes_Then_TheyAreOutOfScopeAsTheyCreateTypesByName(string type) {
+    var self = Api.Single(t => t.Type == "System.Resources." + type).Self;
+
+    Assert.Multiple(() => {
+      Assert.That(self.Status, Is.EqualTo(Status.OutOfScope), self.Detail);
+      Assert.That(self.Detail, Does.Contain("NativeAOT forbids"));
+    });
+  }
+
   [Test]
   public void Given_AStripMemberWinFormsHidesFromCode_Then_ItIsOutOfScope() {
     var gripStyle = RowOf(Api, Forms + "ToolStripDropDown", "GripStyle");
