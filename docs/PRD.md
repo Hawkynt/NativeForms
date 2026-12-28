@@ -4727,6 +4727,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         the wheel to the control under the pointer only, so `Handled` changes nothing there. `UpDownEventArgs` is out
         of scope: no public WinForms member raises it (`UpDownHooksTests`, `WinFormsMappingTests.ApiCoverage`, the
         `SpinnerHooks` runtime sample).
+  - [x] `ITypedDataObject`: the four `TryGetData<T>` overloads as an interface, which `DataObject` implements, so a
+        clipboard or drag object tested for it reads typed values (`DataObjectTests`, `WinFormsMappingTests.ApiCoverage`).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

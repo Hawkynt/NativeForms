@@ -286,6 +286,24 @@ public interface IDataObject {
 }
 
 /// <summary>
+/// Data whose formats are read as typed values, as WinForms' <c>ITypedDataObject</c>: <see cref="DataObject"/> implements it,
+/// so code that tests a clipboard or drag-and-drop object for it reads the value without a cast.
+/// </summary>
+public interface ITypedDataObject {
+  /// <summary>The data stored under the full name of <typeparamref name="T"/>, when it is a <typeparamref name="T"/>.</summary>
+  bool TryGetData<T>(out T data);
+
+  /// <summary>The data stored under <paramref name="format"/>, when it is a <typeparamref name="T"/>.</summary>
+  bool TryGetData<T>(string format, out T data);
+
+  /// <summary>The data stored under <paramref name="format"/> (or, with <paramref name="autoConvert"/>, its other names), when it is a <typeparamref name="T"/>.</summary>
+  bool TryGetData<T>(string format, bool autoConvert, out T data);
+
+  /// <summary>The data stored under <paramref name="format"/>, when it is a <typeparamref name="T"/>; <paramref name="resolver"/> names the types a serialized value may hold.</summary>
+  bool TryGetData<T>(string format, Func<TypeName, Type?> resolver, bool autoConvert, out T data);
+}
+
+/// <summary>
 /// An in-memory <see cref="IDataObject"/>, as WinForms' <c>DataObject</c>: format names compare ignoring case, and data
 /// stored with <c>autoConvert</c> also answers to the format's other names (text under <see cref="DataFormats.Text"/>,
 /// <see cref="DataFormats.UnicodeText"/> and <see cref="DataFormats.StringFormat"/>, files under
@@ -296,7 +314,7 @@ public interface IDataObject {
 /// The store follows Windows Forms' <c>DataStore</c> (dotnet/winforms, MIT; see THIRD-PARTY-NOTICE.WinForms.txt): the
 /// lookup by exact name and then by the other names, and <c>SetData(object)</c> under the type's full name.
 /// </remarks>
-public class DataObject : IDataObject {
+public class DataObject : IDataObject, ITypedDataObject {
   private readonly List<(string Format, object Data, bool AutoConvert)> _entries = [];
 
   /// <summary>Creates an empty data object.</summary>
