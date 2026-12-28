@@ -1,0 +1,84 @@
+{
+  "$schema": "../../../docs/schemas/winforms-mapping.schema.json",
+  "format": 1,
+  "name": "FarsiLibrary TabStrip",
+  "description": "The FATabStrip of FarsiLibrary (TabStrip.dll) onto TabControl. Names and signatures from the public API only.",
+  "version": 1,
+  "namespaces": ["FarsiLibrary.Win"],
+  "packages": { "remove": ["TabStrip", "FarsiLibrary.Win", "FarsiLibrary.Win.FATabStrip"] },
+  "types": [
+    {
+      "source": "FarsiLibrary.Win.FATabStrip",
+      "base": "System.Windows.Forms.Control",
+      "target": "TabControl",
+      "note": "A strip of tabs with close buttons becomes a tab control with close buttons.",
+      "properties": [
+        { "source": "Items", "kind": "rename", "target": "TabPages" },
+        { "source": "SelectedItem", "kind": "rename", "target": "SelectedTab", "type": "FarsiLibrary.Win.FATabStripItem" },
+        { "source": "AlwaysShowClose", "kind": "rename", "target": "ShowCloseButtons", "type": "bool", "default": "true",
+          "note": "The strip has one close button for the selected tab; TabControl gives every tab one." },
+        { "source": "AlwaysShowMenuGlyph", "kind": "drop", "note": "TabControl shows scroll buttons when its tabs do not fit; it has no menu of its pages." },
+        { "source": "ToolStripRenderer", "kind": "drop", "note": "TabControl draws the platform theme." },
+        { "source": "UseThemes", "kind": "drop", "note": "TabControl draws the platform theme." }
+      ],
+      "events": [
+        { "source": "TabStripItemClosing", "kind": "translate", "rule": { "event": "TabClosing", "args": "{e}" } },
+        { "source": "TabStripItemClosed", "kind": "translate", "rule": { "event": "TabClosed", "args": "{e}" } },
+        { "source": "TabStripItemSelectionChanged", "kind": "translate", "rule": { "event": "Selected", "args": "{e}" },
+          "note": "Raised when a page is selected, not for one added or removed." },
+        { "source": "MenuItemsLoading", "kind": "drop", "note": "TabControl has no menu of its pages." },
+        { "source": "MenuItemsLoaded", "kind": "drop", "note": "TabControl has no menu of its pages." },
+        { "source": "ThemeChanged", "kind": "drop", "note": "TabControl follows the platform theme itself." }
+      ],
+      "methods": [
+        { "source": "AddTab", "kind": "translate", "type": "FarsiLibrary.Win.FATabStripItem", "rule": { "call": "{target}.TabPages.Add({0});" } },
+        { "source": "RemoveTab", "kind": "translate", "type": "FarsiLibrary.Win.FATabStripItem", "rule": { "call": "{target}.TabPages.Remove({0});" } },
+        { "source": "ShowMenu", "kind": "unsupported", "fallback": "conditionalCode", "note": "TabControl has no menu of its pages; show a ContextMenuStrip with an item for each of TabPages." },
+        { "source": "HitTest", "kind": "unsupported", "fallback": "conditionalCode", "note": "Compare the point with GetTabRect of each page." },
+        { "source": "GetTabItemByPoint", "kind": "unsupported", "fallback": "conditionalCode", "note": "Compare the point with GetTabRect of each page." },
+        { "source": "ISupportInitialize.BeginInit", "kind": "drop", "note": "TabControl needs no bracketed initialization." },
+        { "source": "ISupportInitialize.EndInit", "kind": "drop", "note": "TabControl needs no bracketed initialization." }
+      ]
+    },
+    {
+      "source": "FarsiLibrary.Win.FATabStripItem",
+      "base": "System.Windows.Forms.Panel",
+      "target": "TabPage",
+      "note": "A tab with its content.",
+      "properties": [
+        { "source": "Title", "kind": "rename", "target": "Text" },
+        { "source": "Caption", "kind": "rename", "target": "Text" },
+        { "source": "Selected", "kind": "translate", "type": "bool", "rule": { "get": "({target}.Parent as global::Hawkynt.NativeForms.TabControl)?.SelectedTab == {target}" }, "note": "Read only: set the control's SelectedTab." },
+        { "source": "CanClose", "kind": "unsupported", "fallback": "conditionalCode", "note": "Cancel TabClosing for a page that must stay." },
+        { "source": "Image", "kind": "unsupported", "fallback": "conditionalCode", "note": "Put the image into the tab control's ImageList and set ImageIndex or ImageKey." },
+        { "source": "IsDrawn", "kind": "unsupported", "fallback": "conditionalCode", "note": "Whether the tab has room in the strip; TabControl scrolls its tabs." }
+      ],
+      "events": [
+        { "source": "Changed", "kind": "unsupported", "fallback": "conditionalCode", "note": "Handle TextChanged for the caption." }
+      ],
+      "methods": [
+        { "source": "new", "kind": "translate", "type": "string, System.Windows.Forms.Control", "rule": { "call": "new global::Hawkynt.NativeForms.TabPage({0}) { Controls = { {1} } };" } }
+      ]
+    },
+    { "source": "FarsiLibrary.Win.FATabStripItemCollection", "target": "TabPageCollection" },
+    {
+      "source": "FarsiLibrary.Win.TabStripItemClosingEventArgs",
+      "target": "TabPageCancelEventArgs",
+      "properties": [
+        "Cancel",
+        { "source": "Item", "kind": "rename", "target": "Page", "type": "FarsiLibrary.Win.FATabStripItem" }
+      ],
+      "methods": [
+        { "source": "new", "kind": "translate", "type": "FarsiLibrary.Win.FATabStripItem", "rule": { "call": "new global::Hawkynt.NativeForms.TabPageCancelEventArgs({0}, -1);" }, "note": "The index is not known here; look it up with TabPages.IndexOf." }
+      ]
+    },
+    {
+      "source": "FarsiLibrary.Win.TabStripItemChangedEventArgs",
+      "target": "TabControlEventArgs",
+      "properties": [
+        { "source": "Item", "kind": "rename", "target": "TabPage", "type": "FarsiLibrary.Win.FATabStripItem" },
+        { "source": "ChangeType", "kind": "unsupported", "fallback": "conditionalCode", "note": "The event comes for a selected page only." }
+      ]
+    }
+  ]
+}

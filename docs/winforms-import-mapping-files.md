@@ -7,7 +7,7 @@ events and methods. They use the same vocabulary and the same template engine as
 round-trips through this format (`WinFormsMappingFileTests`).
 
 The designer ships files for ScintillaNET, FastColoredTextBox, DockPanel Suite, Krypton (both namespaces),
-ObjectListView and MetroFramework. [Third-party suites](winforms-import-third-party.md) lists what each covers.
+ObjectListView, MetroFramework and the FarsiLibrary tab strip. [Third-party suites](winforms-import-third-party.md) lists what each covers.
 The shipped files were written from each library's public API names only. No library code was copied.
 
 ## Why JSON
@@ -174,7 +174,9 @@ other: `{ "source": "DropDownArrows", "kind": "translate", "rule": { "structure"
 
 A receiver or value that a rule uses more than once is evaluated once, into a local. A call whose argument
 count differs from the rule's is reported and left as written. A method has one rule, so it covers one
-overload.
+overload. The method `new` stands for the type's constructor: its `call` is the expression that makes the
+toolkit object (`new TabPage({0}) { Controls = { {1} } };`). An event's handler gets the sender and `args`;
+one that takes the arguments alone, as some vendors' own delegates do, gets `args` alone.
 
 ## Third-party types without a mapping
 

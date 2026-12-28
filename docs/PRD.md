@@ -5028,6 +5028,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       (`WinFormsThirdPartyTests`); `docs/winforms-import-third-party.md` generated from the shipped files.
       Written-out defaults (#570) are part of format 1: a member's `default` and `defaultWhen`.
       Written-out defaults (#570) are not part of format 1 yet.
+- [x] FarsiLibrary's tab strip as a mapping file (#1030, `WinFormsSuiteSampleTests`): `FATabStrip` becomes a `TabControl`
+      with close buttons; a mapping file can say how a type is created (`new`), and a member's stated type is
+      followed (`e.Item.Title`).
 - [x] Older and other designers' code (#476, `LegacyDesignerCode`): a .NET 1.x single-file form is split into
       `Form1.cs` and a partial `Form1.Designer.cs` (fields, `components`, `Dispose`, `InitializeComponent` with its
       `#region`; an explicit item list gets the nested `Compile` item; a class deriving from `Form` or `UserControl`

@@ -333,6 +333,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
 
   public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) {
     var source = this.SourceType(node.Type);
+    if (this.TranslateCreation(node, source) is { } creation)
+      return creation;
     var result = (ObjectCreationExpressionSyntax)base.VisitObjectCreationExpression(node)!;
     if (this.CopiedCellStyle(node, result) is { } copied)
       return copied;
