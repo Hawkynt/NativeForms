@@ -44,7 +44,8 @@ internal readonly struct DateScale {
 
     var start = DateTime.FromOADate(_min);
     foreach (var step in (ReadOnlySpan<int>)[1, 3, 6, 12, 24, 60, 120, 240, 600, 1200, 6000])
-      if (step >= 6000 || step * 30.4 * pixels >= context.MeasureText(step < 12 ? "MMM 0000" : "0000", font).Width + gap) {
+      // Only the first mark and January carry the year, so two marks need the halves of a long and a short text.
+      if (step >= 6000 || step * 30.4 * pixels >= (step < 12 ? (context.MeasureText("MMM 0000", font).Width + context.MeasureText("MMM", font).Width) / 2 : context.MeasureText("0000", font).Width) + gap) {
         var months = (start.Year * 12 + start.Month - 1 + step - 1) / step * step;
         if (start.Day > 1 && months == start.Year * 12 + start.Month - 1)
           months += step;
