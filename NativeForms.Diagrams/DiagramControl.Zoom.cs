@@ -28,7 +28,7 @@ public partial class DiagramControl {
 
       field = value;
       this.Invalidate();
-      this.ZoomChanged?.Invoke(this, EventArgs.Empty);
+      this.OnZoomChanged(EventArgs.Empty);
     }
   } = 1;
 
@@ -108,6 +108,9 @@ public partial class DiagramControl {
 
   /// <summary>Raised when <see cref="ZoomLevel"/> changed.</summary>
   public event EventHandler? ZoomChanged;
+
+  /// <summary>Raises <see cref="ZoomChanged"/>.</summary>
+  protected virtual void OnZoomChanged(EventArgs e) => this.ZoomChanged?.Invoke(this, e);
 
   /// <summary>Fits the whole picture into the plot again.</summary>
   public void ResetZoom() {

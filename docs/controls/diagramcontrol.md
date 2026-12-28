@@ -135,7 +135,8 @@ A changed property or collection shows with the next paint; several changes lay 
 ### Events
 
 `NodeClicked`, `EdgeClicked`, `LinkClicked`, `ElementClicked`, `NodeHovered`, `EdgeHovered`, `ElementHovered`,
-`SelectionChanged`, `ZoomChanged`.
+`SelectionChanged`, `ZoomChanged`. Each is raised through a `protected virtual` method (`OnNodeClicked`, …) a derived control
+can override or call.
 
 ## Mouse and keyboard
 
