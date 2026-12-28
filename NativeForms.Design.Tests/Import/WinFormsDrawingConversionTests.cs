@@ -442,6 +442,64 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_ImageEffects_Then_TheyRunInThePackageAndBuild() {
+    const string effects = """
+      using System.Drawing;
+      using System.Drawing.Imaging;
+      using System.Drawing.Imaging.Effects;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public Bitmap Negative(Bitmap bitmap) {
+          using (var invert = new InvertEffect())
+            bitmap.ApplyEffect(invert);
+          return bitmap;
+        }
+        public Bitmap Left(Bitmap bitmap) {
+          bitmap.ApplyEffect(new InvertEffect(), new Rectangle(0, 0, 1, 1));
+          return bitmap;
+        }
+        public void Every(ColorMatrix matrix, byte[] table) {
+          using var sheet = new Bitmap(4, 4);
+          Effect[] all = [
+            new BlurEffect(3, true), new SharpenEffect(3, 50), new BrightnessContrastEffect(10, 20), new ColorBalanceEffect(1, 2, 3),
+            new LevelsEffect(100, 0, 0), new TintEffect(Color.Red, 50), new TintEffect(30, 50), new ColorMatrixEffect(matrix),
+            new ColorLookupTableEffect(table, table, table, table), new GrayScaleEffect(), new SepiaEffect(), new VividEffect(),
+            new ExposureCurveEffect(CurveChannel.All, 10), new DensityCurveEffect(CurveChannel.Red, 10), new ContrastCurveEffect(CurveChannel.Green, 10),
+            new HighlightCurveEffect(CurveChannel.Blue, 10), new ShadowCurveEffect(CurveChannel.All, 10), new MidtoneCurveEffect(CurveChannel.All, 10),
+            new WhiteSaturationCurveEffect(CurveChannel.All, 200), new BlackSaturationCurveEffect(CurveChannel.All, 10),
+          ];
+          foreach (var effect in all)
+            sheet.ApplyEffect(effect);
+        }
+      }
+      """;
+    var result = Convert(effects, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    object? negative, left;
+    try {
+      negative = form.GetType().GetMethod("Negative")!.Invoke(form, [new LoopImage(2, 1, [unchecked((int)0xFF102030), unchecked((int)0xFFFFFFFF)])]);
+      left = form.GetType().GetMethod("Left")!.Invoke(form, [new LoopImage(2, 1, [unchecked((int)0xFF102030), unchecked((int)0xFFFFFFFF)])]);
+    } finally {
+      BackendRegistry.Clear();
+    }
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("bitmap = bitmap.WithEffect(invert)"), code);
+      Assert.That(code, Does.Contain("sheet.ApplyEffect(effect)"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(code, Does.Not.Contain("System.Drawing.Imaging"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(((LoopImage)negative!).Pixels, Is.EqualTo(new[] { unchecked((int)0xFFEFDFCF), unchecked((int)0xFF000000) }));
+      Assert.That(((LoopImage)left!).Pixels, Is.EqualTo(new[] { unchecked((int)0xFFEFDFCF), unchecked((int)0xFFFFFFFF) }), "only the area");
+    });
+  }
+
+  [Test]
   public void Given_AnInPlaceEditOnAnImageTheCodeCannotAssign_Then_TheMethodIsKept() {
     const string edits = """
       using System.Drawing;

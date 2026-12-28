@@ -101,7 +101,8 @@ public sealed partial class GdiPlusMapping {
   /// <summary>Whether a full type name belongs to the drawing API this table covers: GDI+ but its printing and design-time namespaces, the WinForms drawing helpers and visual styles.</summary>
   public static bool IsDrawingType(string fullName) {
     ArgumentNullException.ThrowIfNull(fullName);
-    return fullName.StartsWith("System.Drawing.", StringComparison.Ordinal) && fullName.Count(c => c == '.') <= 3
+    return fullName.StartsWith("System.Drawing.", StringComparison.Ordinal)
+        && (fullName.Count(c => c == '.') <= 3 || fullName.StartsWith("System.Drawing.Imaging.Effects.", StringComparison.Ordinal))
         && !fullName.StartsWith("System.Drawing.Printing.", StringComparison.Ordinal) && !fullName.StartsWith("System.Drawing.Design.", StringComparison.Ordinal)
       || fullName is "System.Windows.Forms.TextRenderer" or "System.Windows.Forms.TextFormatFlags" or "System.Windows.Forms.ControlPaint"
         or "System.Windows.Forms.ButtonState" or "System.Windows.Forms.ButtonBorderStyle" or "System.Windows.Forms.Border3DSide"

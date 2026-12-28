@@ -105,7 +105,7 @@ public static class ImageEditCompat {
     public void SetResolution(float xDpi, float yDpi) { }
   }
 
-  private static int[] Pixels(IImage image) {
+  internal static int[] Pixels(IImage image) {
     ArgumentNullException.ThrowIfNull(image);
     var pixels = new int[image.Width * image.Height];
     if (image is IBitmapSurface surface)

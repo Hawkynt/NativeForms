@@ -576,6 +576,79 @@ public sealed partial class GdiPlusMapping {
     new("System.Drawing.Imaging.ColorMatrixFlag", "Hawkynt.NativeForms.WinForms.Drawing.ColorMatrixFlag", "images") {
       AllMembers = true,
     },
+    new("System.Drawing.Imaging.Effects.Effect", "Hawkynt.NativeForms.WinForms.Drawing.Effect", "images") {
+      Note = "ApplyEffect on an assignable bitmap becomes bitmap = bitmap.WithEffect(effect), as a loaded image never changes; elsewhere it edits an off-screen bitmap in place.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.BlurEffect", "Hawkynt.NativeForms.WinForms.Drawing.BlurEffect", "images") {
+      Note = "GDI+'s own pixels, its quirk below a radius of 20 included: only the rows blur, not the columns.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.SharpenEffect", "Hawkynt.NativeForms.WinForms.Drawing.SharpenEffect", "images") {
+      Note = "GDI+'s own pixels, on the same blur.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.BrightnessContrastEffect", "Hawkynt.NativeForms.WinForms.Drawing.BrightnessContrastEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.ColorBalanceEffect", "Hawkynt.NativeForms.WinForms.Drawing.ColorBalanceEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.ColorLookupTableEffect", "Hawkynt.NativeForms.WinForms.Drawing.ColorLookupTableEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.ColorMatrixEffect", "Hawkynt.NativeForms.WinForms.Drawing.ColorMatrixEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.GrayScaleEffect", "Hawkynt.NativeForms.WinForms.Drawing.GrayScaleEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.InvertEffect", "Hawkynt.NativeForms.WinForms.Drawing.InvertEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.LevelsEffect", "Hawkynt.NativeForms.WinForms.Drawing.LevelsEffect", "images") {
+      Note = "GDI+'s tables; a value may differ by one step at a rounding edge.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.SepiaEffect", "Hawkynt.NativeForms.WinForms.Drawing.SepiaEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.TintEffect", "Hawkynt.NativeForms.WinForms.Drawing.TintEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.VividEffect", "Hawkynt.NativeForms.WinForms.Drawing.VividEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.ColorCurveEffect", "Hawkynt.NativeForms.WinForms.Drawing.ColorCurveEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.CurveChannel", "Hawkynt.NativeForms.WinForms.Drawing.CurveChannel", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.BlackSaturationCurveEffect", "Hawkynt.NativeForms.WinForms.Drawing.BlackSaturationCurveEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.ContrastCurveEffect", "Hawkynt.NativeForms.WinForms.Drawing.ContrastCurveEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.DensityCurveEffect", "Hawkynt.NativeForms.WinForms.Drawing.DensityCurveEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.ExposureCurveEffect", "Hawkynt.NativeForms.WinForms.Drawing.ExposureCurveEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.HighlightCurveEffect", "Hawkynt.NativeForms.WinForms.Drawing.HighlightCurveEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.MidtoneCurveEffect", "Hawkynt.NativeForms.WinForms.Drawing.MidtoneCurveEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.ShadowCurveEffect", "Hawkynt.NativeForms.WinForms.Drawing.ShadowCurveEffect", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Effects.WhiteSaturationCurveEffect", "Hawkynt.NativeForms.WinForms.Drawing.WhiteSaturationCurveEffect", "images") {
+      AllMembers = true,
+    },
     new("System.Drawing.RotateFlipType", "Hawkynt.NativeForms.WinForms.Drawing.RotateFlipType", "images") {
       Note = "GDI+'s values; image.RotateFlip(type) becomes image = image.RotateFlipped(type), as a NativeForms image never changes.",
       AllMembers = true,
@@ -842,6 +915,7 @@ public sealed partial class GdiPlusMapping {
         Ok("UnlockBits", "images"),
         Ok("Clone", "images"),
         Ok("SetResolution", "images"),
+        Ok("ApplyEffect", "images"),
         No("GetHbitmap", "images", Win32Handles),
         No("GetHicon", "images", Win32Handles),
         No("FromHicon", "images", Win32Handles),
