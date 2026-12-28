@@ -172,19 +172,20 @@ public class ChartElementCollection<T> : IList<T>, IReadOnlyList<T> where T : Ch
 
   IEnumerator IEnumerable.GetEnumerator() => _items.GetEnumerator();
 
-  private void Adopt(T item) {
+  /// <summary>Makes the element the owner's. A list that owns nothing overrides these three.</summary>
+  private protected virtual void Adopt(T item) {
     if (item.Parent is not null && !ReferenceEquals(item.Parent, _owner))
       throw new ArgumentException("The element already belongs to another chart or series.", nameof(item));
 
     item.Parent = _owner;
   }
 
-  private void Release(T item) {
+  private protected virtual void Release(T item) {
     if (ReferenceEquals(item.Parent, _owner))
       item.Parent = null;
   }
 
-  private void OnChanged() {
+  private protected virtual void OnChanged() {
     switch (_owner) {
       case Chart chart:
         chart.ModelChanged();

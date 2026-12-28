@@ -340,6 +340,6 @@ public partial class ChartSeries : ChartNamedElement {
 }
 
 /// <summary>The series of a chart.</summary>
-public sealed class ChartSeriesCollection : ChartNamedElementCollection<ChartSeries> {
+public class ChartSeriesCollection : ChartNamedElementCollection<ChartSeries> {
   internal ChartSeriesCollection(Chart owner) : base(owner, static () => new ChartSeries()) { }
 }

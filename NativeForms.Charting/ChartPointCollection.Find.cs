@@ -27,7 +27,7 @@ public partial class ChartPoint {
   }
 }
 
-public sealed partial class ChartPointCollection {
+public partial class ChartPointCollection {
   /// <summary>The points with a value, from <paramref name="startIndex"/> on.</summary>
   /// <param name="valueToFind">The value to look for.</param>
   /// <param name="useValue">Which value of a point: <c>X</c>, <c>Y</c>, <c>Y2</c> and so on.</param>

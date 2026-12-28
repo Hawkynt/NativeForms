@@ -34,7 +34,7 @@ public abstract class DiagramElement {
 
 /// <summary>The elements of one kind in a diagram, in the order they were added.</summary>
 /// <typeparam name="T">The kind of element.</typeparam>
-public sealed class DiagramCollection<T> : Collection<T> where T : notnull {
+public class DiagramCollection<T> : Collection<T> where T : notnull {
   private DiagramControl? _owner;
 
   internal DiagramCollection(DiagramControl? owner = null) => _owner = owner;
@@ -49,31 +49,36 @@ public sealed class DiagramCollection<T> : Collection<T> where T : notnull {
   internal void Attach(DiagramControl? owner) {
     _owner = owner;
     foreach (var item in this)
-      (item as DiagramElement)?.Attach(owner);
+      this.Hand(item, owner);
   }
+
+  /// <summary>Tells an element which control shows it. A list that belongs to none overrides this and <see cref="OnChanged"/>.</summary>
+  private protected virtual void Hand(T item, DiagramControl? owner) => (item as DiagramElement)?.Attach(owner);
+
+  private protected virtual void OnChanged() => _owner?.ModelChanged();
 
   /// <inheritdoc/>
   protected override void InsertItem(int index, T item) {
     ArgumentNullException.ThrowIfNull(item);
     base.InsertItem(index, item);
-    (item as DiagramElement)?.Attach(_owner);
-    _owner?.ModelChanged();
+    this.Hand(item, _owner);
+    this.OnChanged();
   }
 
   /// <inheritdoc/>
   protected override void SetItem(int index, T item) {
     ArgumentNullException.ThrowIfNull(item);
-    (this[index] as DiagramElement)?.Attach(null);
+    this.Hand(this[index], null);
     base.SetItem(index, item);
-    (item as DiagramElement)?.Attach(_owner);
-    _owner?.ModelChanged();
+    this.Hand(item, _owner);
+    this.OnChanged();
   }
 
   /// <inheritdoc/>
   protected override void RemoveItem(int index) {
-    (this[index] as DiagramElement)?.Attach(null);
+    this.Hand(this[index], null);
     base.RemoveItem(index);
-    _owner?.ModelChanged();
+    this.OnChanged();
   }
 
   /// <inheritdoc/>
@@ -82,8 +87,8 @@ public sealed class DiagramCollection<T> : Collection<T> where T : notnull {
       return;
 
     foreach (var item in this)
-      (item as DiagramElement)?.Attach(null);
+      this.Hand(item, null);
     base.ClearItems();
-    _owner?.ModelChanged();
+    this.OnChanged();
   }
 }

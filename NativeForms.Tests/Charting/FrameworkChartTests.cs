@@ -329,6 +329,38 @@ internal sealed class FrameworkChartTests {
   }
 
   [Test]
+  public void Lists_of_the_applications_own_repaint_the_chart_and_leave_its_elements_alone() {
+    var chart = new Chart { ShowLegend = false };
+    var series = chart.Series.Add("S");
+    series.Points.AddRange(Values(1, 2));
+    var canvas = ChartTypeTests.Realize(chart);
+    var before = Paint(canvas);
+    var points = new ChartPointList(chart);
+    var many = new ChartSeriesList(chart);
+    var repaints = canvas.InvalidateCount;
+    points.AddRange(series.Points);
+    many.Add(series);
+    many.Add(new ChartSeries("other"));
+    Assert.That(canvas.InvalidateCount, Is.GreaterThan(repaints));
+    Assert.That(Paint(canvas), Is.EqualTo(before), "the chart shows its own series");
+
+    points.RemoveAt(0);
+    points.Clear();
+    many.Clear();
+    var alone = new ChartPointList(null);
+    alone.AddXY(1, 2);
+    alone.AddXY(new DateTime(2026, 1, 1), 2);
+    points.AddRange(series.Points);
+    points.DataBindY([1d, 2], static v => v);
+    Assert.Multiple(() => {
+      Assert.That(series.Chart, Is.SameAs(chart));
+      Assert.That(series.Points[0].Parent, Is.SameAs(series));
+    });
+    series.Points[0].Y = 9;
+    Assert.That(Paint(canvas), Is.Not.EqualTo(before));
+  }
+
+  [Test]
   public void Every_renderer_of_the_original_draws_a_type() {
     foreach (var renderer in (BuiltInRenderer[])[new StackedBarRenderer(true), new StackedColumnRenderer(), new CandlestickRenderer(), new WordCloudRenderer(), new VennDiagramRenderer()])
       Assert.That(ChartRenderers.IsSupported(renderer.ChartType), renderer.GetType().Name);
