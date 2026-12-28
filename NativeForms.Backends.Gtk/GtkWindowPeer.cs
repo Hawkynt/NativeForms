@@ -23,6 +23,12 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   private bool _modalClosed;
   private bool _quitsOnClose = true;
 
+  /// <summary>Whether GTK emitted the window's "destroy": from then on it is taking the window down.</summary>
+  private bool _destroying;
+
+  /// <summary>The user data of this peer's signal handlers.</summary>
+  internal nint CallbackData => GCHandle.ToIntPtr(_selfHandle);
+
   private FormBorderStyle _borderStyle = FormBorderStyle.Sizable;
   private FormWindowState _windowState;
 
@@ -459,7 +465,18 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   }
 
   /// <inheritdoc />
+  /// <remarks>
+  /// A closed form lets this peer go from inside the window's "destroy" signal, with GTK still to take the focus, the
+  /// children and the GDK window down. The base frees the handle every callback finds the peer through, so the
+  /// handlers go first (#705).
+  /// </remarks>
   public override void Dispose() {
+    if (_destroying && _widget != 0) {
+      var data = this.CallbackData;
+      NativeMethods.g_signal_handlers_disconnect_matched(_widget, NativeMethods.G_SIGNAL_MATCH_DATA, 0, 0, 0, 0, data);
+      NativeMethods.g_signal_handlers_disconnect_matched(_layout, NativeMethods.G_SIGNAL_MATCH_DATA, 0, 0, 0, 0, data);
+    }
+
     base.Dispose();
     _backgroundGraphics?.Dispose();
     _backgroundGraphics = null;
@@ -819,6 +836,7 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkWindowPeer peer) {
         peer.StopGesturePoll();
+        peer._destroying = true;
         if (peer._modalClosed)
           return;
 
