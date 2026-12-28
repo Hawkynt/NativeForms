@@ -121,6 +121,12 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `Contour` | The same grid as `Options.Levels` steps of height with lines between. | |
 | `Correlogram`, `ScatterMatrix` | Every series against every other: the correlation coefficient, or a small scatter. | |
 | `Hexbin` | Hexagons shaded by how many points they hold. | |
+| **Ranking** | | |
+| `OrderedBar` | Lying bars, the largest on top. | |
+| `Slope`, `Bump` | A line per series named at its ends: from first to last value, or its rank at every category. | |
+| `ParallelCoordinates` | An upright axis with its own scale per category, a line across them per series. | |
+| `RadialBar` | A ring per point over three quarters of a circle, names in the gap. | |
+| `TableChart`, `TableHeatmap` | The numbers: a column per series in its `LabelFormat`, a row per category; shaded on a scale per column. | |
 
 A grid is a row per series, or one series of `new ChartCell(row, column, value)`. Where the values lie on both
 sides of zero the lower ones take `Options.LowColor`.

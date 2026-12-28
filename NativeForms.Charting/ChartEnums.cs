@@ -208,6 +208,27 @@ public enum ChartType {
 
   /// <summary>The heights of a grid of values (<see cref="ChartCell"/>) as shaded steps with lines between them.</summary>
   Contour,
+
+  /// <summary>Lying bars, the largest on top whatever the order of the points.</summary>
+  OrderedBar,
+
+  /// <summary>A line per series from its first to its last value, named at both ends.</summary>
+  Slope,
+
+  /// <summary>The rank of each series among the others over time, the highest value on top.</summary>
+  Bump,
+
+  /// <summary>A line per series across upright axes, one per category, each with a scale of its own.</summary>
+  ParallelCoordinates,
+
+  /// <summary>Bars bent around a centre, a ring per point.</summary>
+  RadialBar,
+
+  /// <summary>A table of the values, a column per series, each column shaded on its own scale.</summary>
+  TableHeatmap,
+
+  /// <summary>A table of the values, a column per series and a row per category.</summary>
+  TableChart,
 }
 
 /// <summary>The shape drawn at a data point.</summary>

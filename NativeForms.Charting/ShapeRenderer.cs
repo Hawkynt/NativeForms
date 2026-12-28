@@ -314,6 +314,25 @@ public abstract class ShapeRenderer : ChartRenderer {
     return Mix(context.Chart!.BackColor, context.Theme.ControlText, context.Theme.IsHighContrast ? strength * 1.4 : strength);
   }
 
+  /// <summary>
+  /// Moves the middles of texts apart, each as little as it takes, so that they are at least <paramref name="line"/>
+  /// apart and stay between <paramref name="top"/> and <paramref name="bottom"/> as far as there is room.
+  /// </summary>
+  protected internal static void Spread(Span<int> middles, int line, int top, int bottom) {
+    Span<int> order = middles.Length <= 64 ? stackalloc int[middles.Length] : new int[middles.Length];
+    for (var i = 0; i < order.Length; ++i)
+      order[i] = i;
+    // An insertion sort: few texts, and equal ones keep their order.
+    for (var i = 1; i < order.Length; ++i)
+      for (var k = i; k > 0 && middles[order[k]] < middles[order[k - 1]]; --k)
+        (order[k], order[k - 1]) = (order[k - 1], order[k]);
+
+    for (var i = 0; i < order.Length; ++i)
+      middles[order[i]] = Math.Max(middles[order[i]], i == 0 ? top + line / 2 : middles[order[i - 1]] + line);
+    for (var i = order.Length - 1; i >= 0; --i)
+      middles[order[i]] = Math.Min(middles[order[i]], i == order.Length - 1 ? bottom - line / 2 : middles[order[i + 1]] - line);
+  }
+
   /// <summary>The largest square centred in the area, less a margin; it becomes the plot.</summary>
   protected static (Point Center, int Radius) Disc(ChartRenderContext context, int margin) {
     ArgumentNullException.ThrowIfNull(context);

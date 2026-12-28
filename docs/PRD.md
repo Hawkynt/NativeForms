@@ -2562,7 +2562,8 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Correlation: `CategoricalScatter`, `ConnectedScatter`, `QuadrantChart`, `Heatmap`, `MatrixChart`,
         `Correlogram` (Pearson's coefficient), `ScatterMatrix`, `Hexbin`, `Contour`; grids are `ChartCell`s or a
         row per series, values on both sides of zero take two colours (`CorrelationChartTests`)
-  - [ ] Ranking: ordered bar, slope, bump, parallel coordinates, radial bar, table heatmap, table
+  - [x] Ranking: `OrderedBar`, `Slope`, `Bump` (ranks worked out from the values), `ParallelCoordinates`,
+        `RadialBar`, `TableHeatmap` (a scale per column), `TableChart` (`RankingChartTests`)
   - [ ] Geospatial: choropleth, geographic heatmap, tile map, bubble map, connection map, dot map
   - [ ] Temporal: timeline, Gantt, calendar heatmap, seasonal, spiral
   - [ ] Financial: Kagi, Renko, waterfall, point and figure

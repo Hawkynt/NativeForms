@@ -28,6 +28,10 @@ internal static class ChartSamples {
       ChartType.CategoricalScatter, ChartType.ConnectedScatter, ChartType.QuadrantChart, ChartType.Heatmap, ChartType.MatrixChart,
       ChartType.Correlogram, ChartType.ScatterMatrix, ChartType.Hexbin, ChartType.Contour,
     ]),
+    ("Ranking", [
+      ChartType.OrderedBar, ChartType.Slope, ChartType.Bump, ChartType.ParallelCoordinates, ChartType.RadialBar,
+      ChartType.TableHeatmap, ChartType.TableChart,
+    ]),
   ];
 
   /// <summary>A chart of <paramref name="type"/> with sample data.</summary>
@@ -335,6 +339,60 @@ internal static class ChartSamples {
         for (var row = 0; row < 10; ++row)
           for (var column = 0; column < 14; ++column)
             heights.Points.Add(new ChartCell(row, column, Math.Round(200 + 420 * Math.Exp(-(Math.Pow(column - 4, 2) + Math.Pow(row - 3.5, 2)) / 9) + 300 * Math.Exp(-(Math.Pow(column - 10, 2) / 6 + Math.Pow(row - 6.5, 2) / 4)))));
+        break;
+      }
+
+      case ChartType.OrderedBar:
+        chart.Title = "Wood used, m³";
+        chart.ShowLegend = false;
+        chart.Series.Add("m³").IsValueShownAsLabel = true;
+        string[] woods = ["Oak", "Spruce", "Beech", "Larch", "Pine", "Maple"];
+        for (var i = 0; i < woods.Length; ++i)
+          chart.Series[0].Points.AddXY(woods[i], new[] { 24, 61, 38, 17, 52, 9 }[i]);
+        break;
+      case ChartType.Slope: {
+        chart.Title = "Market share, %";
+        string[] ends = ["2020", "2025"];
+        Labelled(chart, "North", ends, 34, 41);
+        Labelled(chart, "East", ends, 28, 19);
+        Labelled(chart, "South", ends, 22, 24);
+        Labelled(chart, "West", ends, 16, 17);
+        break;
+      }
+      case ChartType.Bump: {
+        chart.Title = "Points per season, by rank";
+        string[] seasons = ["2020", "2021", "2022", "2023", "2024", "2025"];
+        Labelled(chart, "Lions", seasons, 61, 55, 48, 66, 70, 58);
+        Labelled(chart, "Bears", seasons, 58, 60, 62, 52, 49, 61);
+        Labelled(chart, "Hawks", seasons, 45, 49, 57, 59, 63, 66);
+        Labelled(chart, "Foxes", seasons, 40, 52, 41, 47, 55, 44);
+        Labelled(chart, "Otters", seasons, 38, 36, 44, 40, 42, 50);
+        break;
+      }
+      case ChartType.ParallelCoordinates: {
+        chart.Title = "Three laptops";
+        string[] measures = ["Price", "Weight", "Hours", "Score"];
+        Labelled(chart, "Light", measures, 1400, 1.1, 14, 71);
+        Labelled(chart, "Allround", measures, 950, 1.6, 10, 78);
+        Labelled(chart, "Power", measures, 2300, 2.4, 6, 95);
+        break;
+      }
+      case ChartType.RadialBar: {
+        chart.Title = "Steps per day";
+        chart.ShowLegend = false;
+        var steps = chart.Series.Add("Steps");
+        foreach (var (day, count) in new (string, double)[] { ("Mon", 8200), ("Tue", 6400), ("Wed", 9800), ("Thu", 4300), ("Fri", 7600) })
+          steps.Points.AddXY(day, count);
+        break;
+      }
+      case ChartType.TableHeatmap:
+      case ChartType.TableChart: {
+        chart.Title = "Plants";
+        string[] plants = ["Hamburg", "Kiel", "Leipzig", "Mainz", "Ulm"];
+        Labelled(chart, "Units", plants, 1240, 860, 1910, 1475, 640);
+        Labelled(chart, "Scrap", plants, 0.021, 0.034, 0.012, 0.017, 0.041);
+        Labelled(chart, "Shifts", plants, 3, 2, 3, 3, 1);
+        chart.Series[1].LabelFormat = "P1";
         break;
       }
     }
