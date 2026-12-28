@@ -4838,8 +4838,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `MdiListItem`, `GetMainMenu`, `GetContextMenu`, `CloneMenu`, `MergeMenu`, `FindMergePosition` and a context
       menu's `Name` come from the compatibility package (`MenuCompat`), which the converted project then
       references. The code compiles with nothing under `#if WINFORMS_ORIGINAL` and behaves
-      (`WinFormsLegacyTests.Menus`); owner draw, `Select`, `BarBreak`/`Break` and a context menu's `RightToLeft`
-      need toolkit capabilities and stay reported.
+      (`WinFormsLegacyTests.Menus`).
 - [x] The removed status bar's remaining members convert (#762): a panel that neither springs nor fits its
       contents is a fixed-width label (its `Width`, 100 unless set, raised to `MinWidth`), `Alignment` becomes
       `TextAlign` (which `StatusStrip` honours once set), `Panels` the strip's `Items`, `Parent` the strip,
@@ -4848,9 +4847,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       label, `BeginInit`/`EndInit` dropped, `StatusBarPanelClickEventArgs` the item-clicked arguments and an
       `OnPanelClick` override one of `OnItemClicked`, which a strip now calls for every click; `MinWidth` in
       code comes from the compatibility package (`StatusBarCompat`). The code compiles with nothing under
-      `#if WINFORMS_ORIGINAL` and behaves (`WinFormsLegacyTests.StatusBar`, `StatusStripTests`); owner-drawn
-      panels stay reported.
-      (`WinFormsLegacyTests.Menus`).
+      `#if WINFORMS_ORIGINAL` and behaves (`WinFormsLegacyTests.StatusBar`, `StatusStripTests`).
+- [x] Owner-drawn status panels (#762): `ToolStripStatusLabel.OwnerDraw` and `StatusStrip.DrawItem`
+      (`StatusStripDrawItemEventArgs`: the panel and the bounds inside its border, clipped, allocation-free). The
+      removed `StatusBarPanel.Style`, `StatusBar.DrawItem`, `OnDrawItem` and `StatusBarDrawItemEventArgs` convert
+      onto them (`StatusStripTests`, `WinFormsLegacyTests.StatusBarDrawing`).
 - [x] The removed menus' owner draw, `Select`/`PerformSelect`, `BarBreak`/`Break` and a context menu's `RightToLeft`
       convert (#762) onto the menu capabilities of §7.6: `Select` is `Highlighted`, `PerformSelect` `PerformHighlight`,
       an `OnSelect` override `OnHighlighted`, the rest keeps its name (`WinFormsLegacyTests.MenuDrawing`, which opens the

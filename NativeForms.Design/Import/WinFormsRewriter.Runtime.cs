@@ -124,7 +124,7 @@ internal sealed partial class WinFormsRewriter {
   /// for any other creation, and outside drawing code, where <c>e.Graphics</c> already is the surface.
   /// </summary>
   private ObjectCreationExpressionSyntax? SurfaceArguments(ObjectCreationExpressionSyntax node, ObjectCreationExpressionSyntax result, string? source) {
-    if (!_drawing || source is null || !(source is Forms + ".DrawItemEventArgs" or Forms + ".MeasureItemEventArgs" or Forms + ".DrawListViewItemEventArgs"
+    if (!_drawing || source is null || !(source is Forms + ".DrawItemEventArgs" or Forms + ".StatusBarDrawItemEventArgs" or Forms + ".MeasureItemEventArgs" or Forms + ".DrawListViewItemEventArgs"
           or Forms + ".DrawListViewSubItemEventArgs" or Forms + ".DrawListViewColumnHeaderEventArgs" or Forms + ".DrawTreeNodeEventArgs"
           || IsStripRenderArguments(source))
         || node.ArgumentList is not { } original || result.ArgumentList is not { } visited || original.Arguments.Count != visited.Arguments.Count)

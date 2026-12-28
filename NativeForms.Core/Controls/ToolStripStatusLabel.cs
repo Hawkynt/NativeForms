@@ -68,6 +68,22 @@ public class ToolStripStatusLabel : ToolStripLabel, IAutomationLiveRegion {
     }
   }
 
+  /// <summary>
+  /// Whether the application draws the panel's content: its <see cref="StatusStrip"/> raises
+  /// <see cref="StatusStrip.DrawItem"/> instead of painting the icon and the caption, and still draws the border. The
+  /// panel keeps the width it would have, so an owner-drawn one is usually fixed or a <see cref="Spring"/>.
+  /// </summary>
+  public bool OwnerDraw {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.NotifyOwner();
+    }
+  }
+
   /// <summary>Which edges carry a border; <see cref="ToolStripStatusLabelBorderSides.None"/> for none.</summary>
   public ToolStripStatusLabelBorderSides BorderSides {
     get => field;

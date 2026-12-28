@@ -135,6 +135,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     // And a status bar panel's click is a tool strip item's (#762).
     if (relative == "StatusBarPanelClickEventArgs")
       return Toolkit + ".ToolStripItemClickedEventArgs";
+    if (relative == "StatusBarDrawItemEventArgs")
+      return Toolkit + ".StatusStripDrawItemEventArgs";
     if (relative.IndexOf('.') is var dot and > 0 && mapping.FindType(Forms + "." + relative[..dot]) is { Target: [var first, ..] } outer && char.IsLetter(first))
       return Toolkit + "." + outer.Target + relative[dot..];
     // The toolkit keeps a list item's cell types nested as WinForms does (ListViewItem.ListViewSubItem, #765).

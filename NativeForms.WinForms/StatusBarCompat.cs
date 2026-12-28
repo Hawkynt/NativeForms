@@ -28,6 +28,16 @@ public enum StatusBarPanelBorderStyle {
   Sunken = 3,
 }
 
+/// <summary>Who draws a removed <c>StatusBarPanel</c> (#762); the importer translates it to the status label's
+/// <see cref="ToolStripStatusLabel.OwnerDraw"/>.</summary>
+public enum StatusBarPanelStyle {
+  /// <summary>The bar shows the panel's text and icon, the panel's default.</summary>
+  Text = 1,
+
+  /// <summary>The bar's <see cref="StatusStrip.DrawItem"/> paints the panel.</summary>
+  OwnerDraw = 2,
+}
+
 /// <summary>
 /// <c>StatusBarPanel.MinWidth</c> of the removed status bar (#762) on the status label it becomes: the narrowest a
 /// panel of a fixed width gets. Raising it widens such a label that is narrower.

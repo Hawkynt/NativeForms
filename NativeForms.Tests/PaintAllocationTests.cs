@@ -1000,6 +1000,15 @@ internal sealed class PaintAllocationTests {
     Assert.That(MeasureSteadyStatePaint(strip), Is.Zero);
   }
 
+  [Test]
+  public void StatusStrip_with_an_owner_drawn_panel_repaint_allocates_nothing() {
+    var strip = new StatusStrip { Bounds = new(0, 0, 320, 24) };
+    strip.Items.Add(new ToolStripStatusLabel("Led") { OwnerDraw = true, BorderSides = ToolStripStatusLabelBorderSides.All });
+    strip.DrawItem += static (_, e) => e.DrawBackground();
+
+    Assert.That(MeasureSteadyStatePaint(strip), Is.Zero);
+  }
+
   // ---- Containers ----
 
   [Test]
