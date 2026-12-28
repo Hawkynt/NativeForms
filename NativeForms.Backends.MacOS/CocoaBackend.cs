@@ -549,8 +549,15 @@ public sealed partial class CocoaBackend : IPlatformBackend {
       return null;
 
     var chosen = ReadColor(CocoaRuntime.SendPointer(panel, CocoaRuntime.sel_registerName("color")));
-    return chosen is { } picked && picked != color ? picked : null;
+    return chosen is { } picked && !IsSameColor(picked, color) ? picked : null;
   }
+
+  /// <summary>Whether two colours look the same: <see cref="Color"/>'s own equality tells <see cref="Color.Black"/> from the same colour without its name.</summary>
+  /// <remarks>Without the alpha channel, which the panel does not offer.</remarks>
+  internal static bool IsSameColor(Color a, Color b) => ((a.ToArgb() ^ b.ToArgb()) & 0xFFFFFF) == 0;
+
+  /// <summary>Whether the font panel still holds what it opened with.</summary>
+  internal static bool IsSameChoice(FontDialogResult a, FontDialogResult b) => a.Font == b.Font && IsSameColor(a.Color, b.Color);
 
   /// <summary>An <c>NSColor</c> as the toolkit's, converted to sRGB first, or null.</summary>
   /// <remarks>
@@ -615,11 +622,10 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
   /// <inheritdoc/>
   /// <remarks>
-  /// The font panel is run the same way, and read a different way. It reports nothing directly:
-  /// changing a setting sends <c>changeFont:</c> up the responder chain, and what that handler is
-  /// expected to do is ask <c>NSFontManager</c> to convert its current font. So this asks the same
-  /// question once, at the end — <c>convertFont:</c> applies whatever the user did to the font that
-  /// was handed in, which needs no target object and no responder of our own.
+  /// The font panel is run the same way, and read a different way. Changing a setting sends
+  /// <c>changeFont:</c> up the responder chain, and only inside that message does <c>NSFontManager</c>'s
+  /// <c>convertFont:</c> convert anything. The panel's own <c>panelConvertFont:</c> applies its settings to
+  /// the font that was handed in at any time, which needs no target object and no responder of our own.
   /// </remarks>
   public Font? ShowFontDialog(Font font)
       => this.ShowFontDialog(new FontDialogOptions { Font = font, Color = Color.Black }) is { } chosen ? chosen.Font : null;
@@ -659,28 +665,33 @@ public sealed partial class CocoaBackend : IPlatformBackend {
       if (panel == 0)
         return null;
 
+      // What the untouched panel answers. Not the font asked for: one that is not installed opens as the system font.
+      var opened = default(FontDialogResult?);
       var attributes = CocoaRuntime.SendToClass("NSDictionary", "dictionary");
       var last = default(FontDialogResult?);
       void Poll() {
         if (attributes != 0)
           attributes = CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("convertAttributes:"), attributes);
 
-        if (apply is null || ReadFontPanel(manager, initial, font, attributes, effects, colour) is not { } current || current == last)
+        if ((opened is not null && apply is null) || ReadFontPanel(panel, manager, initial, font, attributes, effects, colour) is not { } current || current == last)
           return;
 
         last = current;
-        apply(current);
+        if (opened is null)
+          opened = current;
+        else
+          apply?.Invoke(current);
       }
 
       if (!RunPanel(panel, SheetParent(options.Owner), Poll))
         return null;
 
       Poll();
-      if (ReadFontPanel(manager, initial, font, attributes, effects, colour) is not { } chosen
-          || (chosen.Font == font && chosen.Color == colour))
+      if (ReadFontPanel(panel, manager, initial, font, attributes, effects, colour) is not { } chosen
+          || opened is not { } untouched || IsSameChoice(chosen, untouched))
         return null;
 
-      if (options.Has(FontDialogFlags.FixedPitchOnly) && !IsFixedPitch(manager, initial)) {
+      if (options.Has(FontDialogFlags.FixedPitchOnly) && !IsFixedPitch(panel, initial)) {
         this.ShowMessageBox("Choose a fixed-pitch font.", "Font", MessageBoxButtons.OK, MessageBoxIcon.Warning, options.Owner);
         continue;
       }
@@ -690,11 +701,11 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   }
 
   /// <summary>
-  /// What the font panel holds now: <c>convertFont:</c> of the font handed in, with the underline,
+  /// What the font panel holds now: <c>panelConvertFont:</c> of the font handed in, with the underline,
   /// strikethrough and colour the folded attribute changes carry.
   /// </summary>
-  private static FontDialogResult? ReadFontPanel(nint manager, nint initial, Font font, nint attributes, bool effects, Color colour) {
-    var chosen = CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("convertFont:"), initial);
+  private static FontDialogResult? ReadFontPanel(nint panel, nint manager, nint initial, Font font, nint attributes, bool effects, Color colour) {
+    var chosen = CocoaRuntime.SendPointer(panel, CocoaRuntime.sel_registerName("panelConvertFont:"), initial);
     if (chosen == 0)
       return null;
 
@@ -738,8 +749,8 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   }
 
   /// <summary>Whether the panel's current choice is a fixed-pitch font.</summary>
-  private static bool IsFixedPitch(nint manager, nint initial) {
-    var chosen = CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("convertFont:"), initial);
+  private static bool IsFixedPitch(nint panel, nint initial) {
+    var chosen = CocoaRuntime.SendPointer(panel, CocoaRuntime.sel_registerName("panelConvertFont:"), initial);
     return chosen != 0 && CocoaRuntime.SendBool(chosen, CocoaRuntime.sel_registerName("isFixedPitch"));
   }
 

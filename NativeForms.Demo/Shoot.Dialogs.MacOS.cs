@@ -15,9 +15,12 @@ internal static partial class Shoot {
     Check("open panel", ShootMacOS.AttachedSheet, () => Show(new OpenFileDialog()));
     Check("save panel", ShootMacOS.AttachedSheet, () => Show(new SaveFileDialog()));
     Check("folder panel", ShootMacOS.AttachedSheet, () => Show(new FolderBrowserDialog()));
-    // These two have no Cancel: they answer by comparing what they hold with what they were given, which is not this check's business.
-    Check("colour panel", ShootMacOS.ChildPanel, () => Show(new ColorDialog()), expected: null);
-    Check("font panel", ShootMacOS.ChildPanel, () => Show(new FontDialog()), expected: null);
+    // These two have no Cancel: an untouched one answers it. The font of a new dialog is not installed here, so its panel
+    // opens on another one, which is no change of the user's either (#1026).
+    Check("colour panel", ShootMacOS.ChildPanel, () => Show(new ColorDialog()));
+    Check("colour panel, changed", ShootMacOS.ChildPanel, () => Show(new ColorDialog()), expected: DialogResult.OK, first: ShootMacOS.TurnRed);
+    Check("font panel", ShootMacOS.ChildPanel, () => Show(new FontDialog()));
+    Check("font panel, changed", ShootMacOS.ChildPanel, () => Show(new FontDialog()), expected: DialogResult.OK, first: ShootMacOS.SizeUp);
     Check("page setup", ShootMacOS.AttachedSheet, () => Show(new PageSetupDialog { Document = new PrintDocument() }));
     Check("print panel", ShootMacOS.AttachedSheet, () => Show(new PrintDialog()));
 
@@ -52,7 +55,7 @@ internal static partial class Shoot {
         return dialog.ShowDialog(owner);
     }
 
-    void Check(string name, Func<nint, nint> attached, Func<DialogResult> show, nint response = 0, DialogResult? expected = DialogResult.Cancel, Action<nint>? first = null) {
+    void Check(string name, Func<nint, nint> attached, Func<DialogResult> show, nint response = 0, DialogResult expected = DialogResult.Cancel, Action<nint>? first = null) {
       // Said before the call, so a dialog that never came back is legible in the log.
       note($"  owned dialog: {name}");
       var parent = window;
@@ -76,13 +79,13 @@ internal static partial class Shoot {
       look.Start();
       var answered = show();
       look.Stop();
-      if (seen && (expected is null || answered == expected) && attached(parent) == 0) {
+      if (seen && answered == expected && attached(parent) == 0) {
         note($"    attached to its owner's window, answered {answered} and left it");
         return;
       }
 
       ++failed;
-      note($"    FAILED: {(seen ? "attached" : "never attached")}, answered {answered} for {expected?.ToString() ?? "either"}, {(attached(parent) == 0 ? "gone" : "still attached")}");
+      note($"    FAILED: {(seen ? "attached" : "never attached")}, answered {answered} for {expected}, {(attached(parent) == 0 ? "gone" : "still attached")}");
     }
   }
 }
@@ -112,6 +115,18 @@ internal static unsafe partial class ShootMacOS {
       Send(dialog, sel_registerName("cancel:"), 0);
     else
       Send(window, sel_registerName("endSheet:returnCode:"), dialog, response);
+  }
+
+  /// <summary>Picks red in the colour panel, as a click on a swatch does.</summary>
+  public static void TurnRed(nint panel) => Send(panel, sel_registerName("setColor:"), Send(objc_getClass("NSColor"), sel_registerName("redColor")));
+
+  /// <summary>Makes the font panel's font a step larger, as Bigger in a Font menu does.</summary>
+  public static void SizeUp(nint panel) {
+    const nint NSSizeUpFontAction = 3;
+    var item = Send(Send(objc_getClass("NSMenuItem"), sel_registerName("alloc")), sel_registerName("init"));
+    Send(item, sel_registerName("setTag:"), NSSizeUpFontAction);
+    Send(Send(objc_getClass("NSFontManager"), sel_registerName("sharedFontManager")), sel_registerName("modifyFont:"), item);
+    Send(item, sel_registerName("release"));
   }
 
   /// <summary>Takes down whatever a dialog that did not attach left on screen, so the run goes on.</summary>
