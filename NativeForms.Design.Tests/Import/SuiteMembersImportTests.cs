@@ -336,7 +336,7 @@ internal sealed class SuiteMembersImportTests {
       Assert.That(code, Does.Contain("list.DropDownParent = this;"));
       Assert.That(code, Does.Contain("this.DropDownParent as Popup"));
       Assert.That(result.UsesCompat, Is.True);
-      Assert.That(Attention(result, "ToolStripControlHost").Detail, Does.Contain("drop-down"));
+      Assert.That(result.Report.Items.Where(static m => m.Item == "ToolStripControlHost" && m.Outcome == MigrationOutcome.NeedsAttention), Is.Empty, "a drop-down shows the controls it hosts");
     }
   }
 

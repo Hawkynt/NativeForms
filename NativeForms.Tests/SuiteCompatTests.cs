@@ -53,6 +53,25 @@ internal sealed class SuiteCompatTests {
   }
 
   [Test]
+  public void Given_AHostedControl_When_TheDropDownOpened_Then_ItIsItsDropDownParent() {
+    var form = new Form();
+    Application.Run(form, new HeadlessBackend());
+    var button = new Button();
+    var panel = new Panel { Size = new(80, 40), Controls = { button } };
+    var menu = new ToolStripDropDown();
+    menu.Items.Add(new ToolStripControlHost(panel));
+
+    menu.Show(form, 0, 0);
+
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(panel.DropDownParent, Is.SameAs(menu));
+      Assert.That(button.DropDownParent, Is.Null, "its parent is the panel");
+    }
+
+    form.Close();
+  }
+
+  [Test]
   public void Given_DraggedText_Then_ItReadsAsADataObject() {
     var data = new DataObject("format", "value");
     var given = new DragEventArgs(data, 0, 0, 0, DragDropEffects.Copy, DragDropEffects.None);

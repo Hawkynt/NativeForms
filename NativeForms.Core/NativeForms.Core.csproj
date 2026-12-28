@@ -36,6 +36,8 @@
     <!-- The chart package is an owner-drawn control family of its own: it shares the hover tip,
          the colour maths and the theme hooks every owner-drawn control in the core uses. -->
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Charting" />
+    <!-- The compatibility package reads which drop-down hosts a control. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.WinForms" />
   </ItemGroup>
 
   <!-- Bundle the PropertyGrid source generator INSIDE this package as an analyzer asset. It is not a
