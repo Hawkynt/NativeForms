@@ -125,6 +125,14 @@ internal static unsafe partial class ShootInput {
     return Send(inputs, 2);
   }
 
+  /// <summary>Presses one key by its virtual-key code, reporting whether it was accepted.</summary>
+  public static bool Press(ushort virtualKey) {
+    var inputs = stackalloc INPUT[2];
+    inputs[0] = new() { type = _InputKeyboard, union = new() { keyboard = new() { wVk = virtualKey } } };
+    inputs[1] = new() { type = _InputKeyboard, union = new() { keyboard = new() { wVk = virtualKey, dwFlags = _KeyEventKeyUp } } };
+    return Send(inputs, 2);
+  }
+
   /// <summary>
   /// Runs the pending messages, so an injected event has been delivered and handled before anything
   /// asks whether it arrived. Injected input joins the queue; it is not a function call, and checking

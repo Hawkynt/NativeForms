@@ -400,7 +400,10 @@ internal static partial class ShootInputMac {
   /// backend reads them off the key code and not off what they type.
   /// </remarks>
   public static bool Press(ushort keyCode, char character) {
-    var number = WindowNumber();
+    // The key window, as the window server addresses a real key: a drop-down's while a control in it has the keyboard.
+    var number = Send(SharedApplication(), sel_registerName("keyWindow")) is var key and not 0
+        ? Send(key, sel_registerName("windowNumber"))
+        : WindowNumber();
     var down = KeyEvent(_KeyDown, keyCode, character, number);
     var up = KeyEvent(_KeyUp, keyCode, character, number);
     return down != 0 && up != 0 && Post(down) && Post(up);
