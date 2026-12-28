@@ -86,6 +86,7 @@ clock faces) keeps the committed file.
 | `DomainUpDown` | owner-drawn + hosted editor | [domainupdown.md](controls/domainupdown.md) |
 | `ErrorProvider` | owner-drawn icon beside the control + tip | [errorprovider.md](controls/errorprovider.md) |
 | `Expander` | owner-drawn | [expander.md](controls/expander.md) |
+| `FastColoredTextBox` (port of the WinForms control; package `Hawkynt.NativeForms.FastColoredTextBox`) | owner-drawn | [fastcoloredtextbox.md](controls/fastcoloredtextbox.md) |
 | `FilePicker` | owner-drawn + hosted editor | [filepicker.md](controls/filepicker.md) |
 | `FlowLayoutPanel` | owner-drawn layout | [flowlayoutpanel.md](controls/flowlayoutpanel.md) |
 | `FolderPicker` | owner-drawn + hosted editor | [folderpicker.md](controls/folderpicker.md) |
