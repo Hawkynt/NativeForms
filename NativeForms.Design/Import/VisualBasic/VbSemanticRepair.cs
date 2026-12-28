@@ -562,7 +562,7 @@ internal static class VbSemanticRepair {
       }
       var type = model.GetTypeInfo(argument.Expression, token).Type;
       var declared = this.ParameterOf(argument)?.Type;
-      if (type is IErrorTypeSymbol)
+      if (type is IErrorTypeSymbol || this.ReceivesValue(argument.Expression))
         return;
       if (declared is null or ITypeParameterSymbol || SymbolEqualityComparer.Default.Equals(declared, type)) {
         // The array takes its type from the value.
@@ -574,6 +574,34 @@ internal static class VbSemanticRepair {
       var value = type is null || model.Compilation.ClassifyConversion(type, declared).IsImplicit ? argument.Expression.ToString() : this.Convert(argument.Expression, type, declared);
       if (value is not null)
         this.Replace(argument.Expression, "new " + declared.ToMinimalDisplayString(model, argument.SpanStart) + "[] { " + value + " }[0]");
+    }
+
+    /// <summary>
+    /// Whether an argument is a conversion of a variable or property: what the method writes to it goes back there in
+    /// Visual Basic, so a copy would lose it. The compiler's error stays.
+    /// </summary>
+    private bool ReceivesValue(ExpressionSyntax argument) {
+      var value = argument;
+      while (true)
+        switch (value) {
+          case ParenthesizedExpressionSyntax inner:
+            value = inner.Expression;
+            break;
+          case CastExpressionSyntax cast:
+            value = cast.Expression;
+            break;
+          case InvocationExpressionSyntax { ArgumentList.Arguments: [var only] } call when call.Expression.ToString() is var name && (name.StartsWith("Conversions.", StringComparison.Ordinal) || name.EndsWith("Math.Round", StringComparison.Ordinal)):
+            value = only.Expression;
+            break;
+          default:
+            return value != argument && (model.GetSymbolInfo(value, token).Symbol switch {
+              IFieldSymbol field => !field.IsConst,
+              ILocalSymbol local => !local.IsConst,
+              IPropertySymbol property => property.SetMethod is not null,
+              IParameterSymbol => true,
+              _ => value is ElementAccessExpressionSyntax,
+            });
+        }
     }
 
     /// <summary>The parameter an argument is for, when the call names one method.</summary>

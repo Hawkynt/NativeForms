@@ -570,7 +570,7 @@ internal sealed partial class VbConverter {
   private CsExpr MemberInvocation(CsExpr callee, VbMemberSymbol member, IReadOnlyList<VbArgument> arguments, string open, VbExpression? receiver) {
     switch (member.Kind) {
       case VbMemberKind.Method:
-        return new(callee.AsPrimary + "(" + this.Arguments(arguments, member.Overloads.FirstOrDefault(o => Accepts(o, arguments)) ?? member.Overloads.FirstOrDefault()) + ")");
+        return new(callee.AsPrimary + "(" + this.Arguments(arguments, member.Overloads) + ")");
       case VbMemberKind.Property when member.IsParameterized: {
         var prefix = callee.Text[..^member.Name.Length];
         return new(prefix + "Get" + member.Name + "(" + this.Arguments(arguments, null) + ")");
@@ -670,10 +670,31 @@ internal sealed partial class VbConverter {
   }
 
   /// <summary>
+  /// The arguments of a call to one of <paramref name="overloads"/>. The number of arguments names the method, or else
+  /// their types do; where they do not decide, the values are left as they are for C# to choose by.
+  /// </summary>
+  private string Arguments(IReadOnlyList<VbArgument> arguments, IReadOnlyList<VbMethod>? overloads) {
+    var accepting = (overloads ?? []).Where(o => Accepts(o, arguments)).ToList();
+    if (accepting.Count < 2)
+      return this.Arguments(arguments, accepting.FirstOrDefault() ?? overloads?.FirstOrDefault());
+    var types = arguments.Select(a => a.Value is null || IsNothing(a.Value) ? null : this.InferType(a.Value)).ToList();
+    int Matches(VbMethod method) => arguments.Select((a, i) => types[i] is { } type && ParameterFor(method, a, i) is { } parameter && this.ParameterType(parameter) == type).Count(m => m);
+    return this.Arguments(arguments, accepting.MaxBy(Matches), overloaded: true);
+  }
+
+  private static VbParameter? ParameterFor(VbMethod method, VbArgument argument, int index) {
+    if (argument.Name is { } name)
+      return method.Parameters.FirstOrDefault(p => p.Name.Identifier.Equals(VbProjectModel.Identifier(name), StringComparison.OrdinalIgnoreCase));
+    if (index < method.Parameters.Count)
+      return method.Parameters[index];
+    return method.Parameters.Count > 0 && method.Parameters[^1].Has("ParamArray") ? method.Parameters[^1] : null;
+  }
+
+  /// <summary>
   /// Call arguments. Against a known method, a <c>ByRef</c> parameter gets <c>ref</c> where the argument is a
   /// variable, and an omitted argument makes the ones after it named.
   /// </summary>
-  private string Arguments(IReadOnlyList<VbArgument> arguments, VbMethod? method) {
+  private string Arguments(IReadOnlyList<VbArgument> arguments, VbMethod? method, bool overloaded = false) {
     var items = new List<string>();
     var named = false;
     for (var i = 0; i < arguments.Count; ++i) {
@@ -684,22 +705,19 @@ internal sealed partial class VbConverter {
         named = true;
         continue;
       }
-      VbParameter? parameter = null;
-      if (method is not null) {
-        if (argument.Name is { } argName)
-          parameter = method.Parameters.FirstOrDefault(p => p.Name.Identifier.Equals(VbProjectModel.Identifier(argName), StringComparison.OrdinalIgnoreCase));
-        else if (i < method.Parameters.Count)
-          parameter = method.Parameters[i];
-        else if (method.Parameters.Count > 0 && method.Parameters[^1].Has("ParamArray"))
-          parameter = method.Parameters[^1];
-      }
+      var parameter = method is null ? null : ParameterFor(method, argument, i);
       var type = parameter is null ? null : this.ParameterType(parameter);
-      var value = parameter is not null && parameter.Has("ParamArray") ? this.Expr(argument.Value) : this.Converted(argument.Value, type);
-      var text = value.Text;
-      if (parameter is not null && parameter.Has("ByRef") && this.IsVariable(argument.Value)) {
-        var isOut = parameter.Attributes.SelectMany(a => a.Attributes).Any(a => VbProjectModel.LastName(a.Name) is "Out" or "OutAttribute");
+      var byRef = parameter is not null && parameter.Has("ByRef");
+      var isVariable = byRef && this.IsVariable(argument.Value);
+      // A variable passed ByRef receives a value: it stays itself, and C# checks its type.
+      var asWritten = parameter is not null && parameter.Has("ParamArray") || isVariable || overloaded && !IsNothing(argument.Value);
+      var text = (asWritten ? this.Expr(argument.Value) : this.Converted(argument.Value, type)).Text;
+      if (isVariable) {
+        var isOut = parameter!.Attributes.SelectMany(a => a.Attributes).Any(a => VbProjectModel.LastName(a.Name) is "Out" or "OutAttribute");
         text = (isOut ? "out " : "ref ") + text;
-      }
+      } else if (byRef && !overloaded && method!.TypeParameters.Count == 0 && !IsNothing(argument.Value) && argument.Value is VbParenthesized or VbCast or VbLiteral or VbUnary or VbBinary or VbNew)
+        // A value has no place to pass: Visual Basic passes a copy, also of a variable in parentheses.
+        text = "ref new" + (char.IsLower(type![0]) || parameter!.Type is { } declared && _project.ResolveType(declared, _file, _type, _ns) is not null ? " " + type : "") + "[] { " + text + " }[0]";
       if (argument.Name is { } name)
         items.Add(CSharpWriter.Name(parameter?.Name.Identifier ?? VbProjectModel.Identifier(name)) + ": " + text);
       else if (named && parameter is not null)
@@ -1041,7 +1059,7 @@ internal sealed partial class VbConverter {
 
   private CsExpr New(VbNew creation) {
     var type = this.TypeName(creation.Type);
-    var args = creation.Arguments is null ? "()" : "(" + this.Arguments(creation.Arguments, this.ConstructorOf(creation.Type, creation.Arguments)) + ")";
+    var args = creation.Arguments is null ? "()" : "(" + this.Arguments(creation.Arguments, this.ConstructorsOf(creation.Type)) + ")";
     if (creation.Members is { } members)
       return new("new " + type + args + " { " + string.Join(", ", members.Select(this.FieldInitializer)) + " }");
     if (creation.Collection is { } collection)
@@ -1052,16 +1070,9 @@ internal sealed partial class VbConverter {
   private string CollectionItem(VbExpression item)
     => item is VbCollectionLiteral pair ? "{ " + string.Join(", ", pair.Items.Select(this.CollectionItem)) + " }" : this.Expr(item).Text;
 
-  private VbMethod? ConstructorOf(VbType type, IReadOnlyList<VbArgument> arguments) {
-    if (_project.ResolveType(type, _file, _type, _ns) is not { } symbol)
-      return null;
-    foreach (var (_, declaration) in symbol.Parts)
-      if (declaration is VbTypeBlock block)
-        foreach (var constructor in block.Members.OfType<VbMethod>().Where(m => m.Kind == VbMethodKind.Constructor && !m.Has("Shared")))
-          if (Accepts(constructor, arguments))
-            return constructor;
-    return null;
-  }
+  private List<VbMethod> ConstructorsOf(VbType type)
+    => _project.ResolveType(type, _file, _type, _ns) is not { } symbol ? []
+      : [.. symbol.Parts.Select(p => p.Declaration).OfType<VbTypeBlock>().SelectMany(b => b.Members).OfType<VbMethod>().Where(m => m.Kind == VbMethodKind.Constructor && !m.Has("Shared"))];
 
   private CsExpr ArrayCreation(VbArrayCreation array) {
     var element = this.TypeName(array.Element);
