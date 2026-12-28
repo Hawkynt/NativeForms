@@ -124,6 +124,11 @@ public static class ChartRenderers {
     ChartType.BubbleMap => PlaceMapRenderer.BubbleMap,
     ChartType.ConnectionMap => PlaceMapRenderer.ConnectionMap,
     ChartType.DotMap => PlaceMapRenderer.DotMap,
+    ChartType.Timeline => TimelineRenderer.Timeline,
+    ChartType.Gantt => GanttRenderer.Gantt,
+    ChartType.CalendarHeatmap => CalendarHeatmapRenderer.CalendarHeatmap,
+    ChartType.Seasonal => SeasonalRenderer.Seasonal,
+    ChartType.Spiral => SpiralRenderer.Spiral,
     _ => null,
   };
 }

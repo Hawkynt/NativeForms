@@ -247,6 +247,21 @@ public enum ChartType {
 
   /// <summary>A small dot per place on a map.</summary>
   DotMap,
+
+  /// <summary>Events (<see cref="TimelineEvent"/>) on a line of dates, each on a card beside it.</summary>
+  Timeline,
+
+  /// <summary>Tasks (<see cref="GanttTask"/>) as bars from their start to their end, with progress, milestones and dependencies.</summary>
+  Gantt,
+
+  /// <summary>A cell per day, weeks side by side, the stronger the colour the higher the value.</summary>
+  CalendarHeatmap,
+
+  /// <summary>The values of the same month, quarter, week or day of all years over each other, and their mean as a line.</summary>
+  Seasonal,
+
+  /// <summary>The points along a spiral, the stronger the colour the higher the value.</summary>
+  Spiral,
 }
 
 /// <summary>The shape drawn at a data point.</summary>

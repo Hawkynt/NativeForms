@@ -133,6 +133,12 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `GeographicHeatmap` | A glow where weighted places lie close together. | y, weight |
 | `ConnectionMap` | Places and the `ChartLink`s between them, the wider the higher the value. | y, size |
 | `TileMap` | Equal tiles: `ChartCell`s named by `AxisLabel`, or filled in row by row (`Options.Columns`). | |
+| **Time** | | |
+| `Timeline` | `new TimelineEvent(date, title, description)`: cards on both sides of a line of dates. | |
+| `Gantt` | `new GanttTask(id, name, start, end, dependencies…)`: bars with their `Progress`, a diamond for a milestone, arrows from what they wait for. | end |
+| `CalendarHeatmap` | A cell per day; more than a year stands year under year. | |
+| `Seasonal` | The values of each month, quarter, week or day (`Options.Period`) over each other and their mean. X is a date with `XAxis.ScaleType = DateTime`, else a running number. | |
+| `Spiral` | Shaded pieces along a spiral of `Options.Turns` turns. | |
 
 Maps run from 0 to 100 to the right and upwards, or over the `Minimum` and `Maximum` of the axes, so projected
 coordinates fit as they are; no map data is included. The regions of a map that is not a choropleth are drawn as
@@ -153,7 +159,7 @@ series.Points.Add(new ChartNode("photos", "Photos", 74, parentId: "media"));
 
 Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Columns`, `UnitValue`,
 `TreemapLayout`, `Bands`, `LowColor`, `CenterX`, `CenterY`,
-`QuadrantNames`, `Levels`.
+`QuadrantNames`, `Levels`, `Period`, `Turns`, `ShowToday`.
 
 A renderer of your own derives from `ShapeRenderer`: override `LayoutShapes` and add rectangles, ellipses,
 polygons, lines and texts to the `ChartShapes` it is given, each with the index of its series and point.
