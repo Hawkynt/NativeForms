@@ -54,6 +54,8 @@ internal static partial class ShootInputMac {
 
   /// <summary>NSEventModifierFlagShift.</summary>
   private const nint _Shift = 1 << 17;
+  private const nint _Option = 1 << 19;
+  private const nint _Function = 1 << 23;
 
   [LibraryImport(_ObjC, EntryPoint = "objc_getClass", StringMarshalling = StringMarshalling.Utf8)]
   private static partial nint objc_getClass(string name);
@@ -399,13 +401,36 @@ internal static partial class ShootInputMac {
   /// arrows and the function keys sit where they sit on every layout, which is exactly why the
   /// backend reads them off the key code and not off what they type.
   /// </remarks>
-  public static bool Press(ushort keyCode, char character) {
+  public static bool Press(ushort keyCode, char character) => Press(keyCode, character, 0);
+
+  /// <summary>Presses one of the keys the dialog-key steps need, with its modifiers.</summary>
+  public static bool Press(Keys key) {
+    var shift = (key & Keys.Shift) != 0;
+    (ushort Code, char Character) stroke = (key & Keys.KeyCode) switch {
+      Keys.Enter => (0x24, '\r'),
+      Keys.Escape => (0x35, '\u001B'),
+      Keys.Tab => (0x30, shift ? '\u0019' : '\t'),
+      Keys.Space => (0x31, ' '),
+      Keys.Down => (0x7D, '\uF701'),
+      Keys.End => (0x77, '\uF72B'),
+      Keys.F5 => (0x60, '\uF708'),
+      Keys.K => (0x28, 'k'),
+      _ => throw new ArgumentOutOfRangeException(nameof(key), key, "has no key code here"),
+    };
+    var function = stroke.Character >= '\uF700' ? _Function : 0;
+    return Press(stroke.Code, stroke.Character, (shift ? _Shift : 0) | ((key & Keys.Alt) != 0 ? _Option : 0) | function);
+  }
+
+  /// <summary>Whether a native check box or radio button shows as checked.</summary>
+  public static bool IsChecked(nint button) => Send(button, sel_registerName("state")) == 1;
+
+  private static bool Press(ushort keyCode, char character, nint modifiers) {
     // The key window, as the window server addresses a real key: a drop-down's while a control in it has the keyboard.
     var number = Send(SharedApplication(), sel_registerName("keyWindow")) is var key and not 0
         ? Send(key, sel_registerName("windowNumber"))
         : WindowNumber();
-    var down = KeyEvent(_KeyDown, keyCode, character, number);
-    var up = KeyEvent(_KeyUp, keyCode, character, number);
+    var down = KeyEvent(_KeyDown, keyCode, character, number, modifiers);
+    var up = KeyEvent(_KeyUp, keyCode, character, number, modifiers);
     return down != 0 && up != 0 && Post(down) && Post(up);
   }
 
@@ -545,7 +570,7 @@ internal static partial class ShootInputMac {
   }
 
   /// <summary>Builds one key event, or zero.</summary>
-  private static nint KeyEvent(nint type, ushort keyCode, char character, nint windowNumber) {
+  private static nint KeyEvent(nint type, ushort keyCode, char character, nint windowNumber, nint modifiers = 0) {
     var events = objc_getClass("NSEvent");
     if (events == 0)
       return 0;
@@ -564,7 +589,7 @@ internal static partial class ShootInputMac {
         sel_registerName("keyEventWithType:location:modifierFlags:timestamp:windowNumber:context:characters:charactersIgnoringModifiers:isARepeat:keyCode:"),
         type,
         default,
-        shifted ? _Shift : 0,
+        modifiers | (shifted ? _Shift : 0),
         Timestamp(),
         windowNumber,
         0, // the graphics context argument is ignored on every OS that still has this selector

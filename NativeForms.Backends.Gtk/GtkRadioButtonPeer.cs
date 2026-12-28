@@ -16,7 +16,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// widget is therefore always in a two-member group, so it can be turned off, and cross-button exclusion
 /// stays where the core already implements it. The keyboard follows the grouping: GTK would move the
 /// focus among a group's members and stop Tab on every one of them, so the widget's keys reach the core
-/// first (<see cref="KeyDown"/>), which walks its own group with the arrows and its own order with Tab.
+/// first, as every widget's do, which walks its own group with the arrows and its own order with Tab.
 /// </remarks>
 internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
   private nint _anchor;
@@ -25,9 +25,6 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
 
   /// <inheritdoc />
   public event EventHandler? CheckedChanged;
-
-  /// <inheritdoc />
-  public event EventHandler<KeyEventArgs>? KeyDown;
 
   /// <inheritdoc />
   protected override nint CreateWidget() {
@@ -65,58 +62,23 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
 
     var data = this.PinSelf();
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnToggled;
-      NativeMethods.g_signal_connect_data(_widget, "toggled", callback, data, 0, 0);
-
-      // Connected ahead of the class handler, and the focused widget hears a key before the window's
-      // own Tab and arrow bindings do, so a key the core consumes is one GTK never acts on.
-      var keyPressed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPress;
-      NativeMethods.g_signal_connect_data(_widget, "key-press-event", keyPressed, data, 0, 0);
+      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnClicked;
+      NativeMethods.g_signal_connect_data(_widget, "clicked", callback, data, 0, 0);
     }
   }
 
   /// <summary>
   /// Reports a user activation. GTK has already switched the widget on by the time this runs, so the
   /// core is told about the click and decides the state — including unchecking the siblings — exactly
-  /// as it does for the owner-drawn button.
+  /// as it does for the owner-drawn button. A click on the checked button changes nothing and is a click all the same,
+  /// so "clicked" is what is listened to; GTK emits it for a state set from code too, which is no click.
   /// </summary>
-  private void RaiseToggled() {
-    if (_suppressToggle || !this.GetChecked())
+  private void RaiseClicked() {
+    if (_suppressToggle)
       return;
 
-    _checked = true;
+    _checked = this.GetChecked();
     CheckedChanged?.Invoke(this, EventArgs.Empty);
-  }
-
-  /// <summary>Raises <see cref="KeyDown"/> and reports whether a handler consumed the key.</summary>
-  private bool RaiseKeyDown(Keys key, KeyModifiers modifiers) {
-    if (KeyDown is not { } handler)
-      return false;
-
-    var args = new KeyEventArgs(key, modifiers);
-    handler(this, args);
-    return args.Handled;
-  }
-
-  /// <summary>
-  /// Native "key-press-event" handler, shaped as <c>gboolean (GtkWidget*, GdkEvent*, gpointer)</c>:
-  /// <c>GDK_EVENT_STOP</c> for a key the core claimed, so neither the widget nor the window acts on it.
-  /// </summary>
-  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
-  private static int OnKeyPress(nint widget, nint eventPtr, nint userData) {
-    try {
-      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRadioButtonPeer peer)
-        return 0;
-
-      unsafe {
-        ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-        return peer.RaiseKeyDown(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State)) ? 1 : 0;
-      }
-    } catch (Exception exception) {
-      Application.OnNativeCallbackException(exception);
-    }
-
-    return 0;
   }
 
   /// <inheritdoc />
@@ -130,15 +92,15 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
   }
 
   /// <summary>
-  /// Native handler for the radio button's "toggled" signal, shaped as
+  /// Native handler for the radio button's "clicked" signal, shaped as
   /// <c>void (GtkWidget *widget, gpointer user_data)</c>; recovers the peer from
   /// <paramref name="userData"/>.
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
-  private static void OnToggled(nint widget, nint userData) {
+  private static void OnClicked(nint widget, nint userData) {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRadioButtonPeer peer)
-        peer.RaiseToggled();
+        peer.RaiseClicked();
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }

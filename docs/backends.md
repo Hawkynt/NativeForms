@@ -286,11 +286,22 @@ each platform accepts there (`GtkFocusValidationTests` runs it on real GTK). A W
 check box, radio button) sends its two only with `BS_NOTIFY`, and then answers the second press of a fast
 double click with `BN_DBLCLK` instead of a click; the peer hands that press on as an ordinary one, so each
 release clicks. The form makes a focused button its default in the middle of the press that focuses it, so
-`BM_SETSTYLE` changes the live window. No dialog manager runs, so a focused button or check box offers Tab to
-the core itself (`Win32ButtonFocusTests`). A Win32 track bar, scroll
-bar or link label sends no focus notification, so moving the focus onto one validates nothing. A macOS
-push button takes no focus when clicked, so its click validates the active control itself, as
+`BM_SETSTYLE` changes the live window. A Win32 track bar
+and link label send no notification either, so theirs is read off `WM_SETFOCUS`/`WM_KILLFOCUS`; a scroll bar
+reports none. A GTK combo box lends the keyboard to its own open list and keeps the focus meanwhile. A macOS
+button takes no focus when clicked, so its click validates the active control itself, as
 `PerformClick` does.
+
+A key that goes down on a focused platform widget takes one route on every backend (`Control.OfferWidgetKey`, #1061):
+the form's or drop-down's dialog keys, the form's preview, `KeyDown`, and only then the widget. No dialog manager
+runs on Win32, GTK would click a check box on Enter and move the focus in its own order, and AppKit's key-view loop
+skips what the desktop's settings leave out, so none of the three can be left to answer Tab, Enter or Escape. Win32
+offers `WM_KEYDOWN`/`WM_SYSKEYDOWN` from the child subclass and takes the character of a consumed key back out of the
+queue, GTK offers "key-press-event" of the widget that takes the focus ahead of its class handler, and Cocoa looks at
+the first responder before the event is dispatched. There the peer also clicks a focused button on Space, which AppKit
+leaves to the desktop's keyboard navigation setting, and ends an Enter the core left alone, which AppKit would give to
+the button with Return as its key equivalent. The text boxes have a seam of their own that ends in the same
+chain, and the browser keeps its keys.
 
 ## The Win32 backend, specifically
 

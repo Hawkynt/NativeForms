@@ -305,7 +305,7 @@ internal sealed class RadioButtonKeyboardTests {
     Assume.That(first.IsNativeWidget, Is.True);
     first.Focus();
 
-    var handled = backend.RadioButtons.Single(p => p.Text == "a").RaiseKeyDown(Keys.Down);
+    var handled = backend.RadioButtons.Single(p => p.Text == "a").RaiseWidgetKey(Keys.Down);
 
     Assert.Multiple(() => {
       Assert.That(handled, Is.True, "the widget must not act on the key as well");
@@ -327,7 +327,7 @@ internal sealed class RadioButtonKeyboardTests {
     Realize(form, backend);
     first.Focus();
 
-    var handled = backend.RadioButtons.Single(p => p.Text == "a").RaiseKeyDown(Keys.Tab);
+    var handled = backend.RadioButtons.Single(p => p.Text == "a").RaiseWidgetKey(Keys.Tab);
 
     Assert.Multiple(() => {
       Assert.That(handled, Is.True);
@@ -343,7 +343,7 @@ internal sealed class RadioButtonKeyboardTests {
     form.Controls.Add(first);
     Realize(form, backend);
 
-    var handled = backend.RadioButtons.Single().RaiseKeyDown(Keys.Space);
+    var handled = backend.RadioButtons.Single().RaiseWidgetKey(Keys.Space);
 
     Assert.That(handled, Is.False, "Space is the widget's own");
   }
@@ -360,7 +360,7 @@ internal sealed class RadioButtonKeyboardTests {
     Assume.That(native.IsNativeWidget && !drawn.IsNativeWidget, Is.True);
     native.Focus();
 
-    backend.RadioButtons.Single().RaiseKeyDown(Keys.Right);
+    backend.RadioButtons.Single().RaiseWidgetKey(Keys.Right);
     Assert.That(drawn.Focused && drawn.Checked, Is.True);
 
     CanvasOf(drawn).RaiseKeyDown(Keys.Left);

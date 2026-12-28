@@ -144,8 +144,8 @@ public class CheckBox : ButtonBase {
   }
 
   /// <summary>
-  /// The three-valued state. Setting it raises <see cref="CheckStateChanged"/>, and
-  /// <see cref="CheckedChanged"/> as well whenever the change moved <see cref="Checked"/> — a box
+  /// The three-valued state. Setting it raises <see cref="CheckStateChanged"/>, and before it
+  /// <see cref="CheckedChanged"/> whenever the change moved <see cref="Checked"/> — a box
   /// going from checked to indeterminate has changed state without changing that answer.
   /// </summary>
   public CheckState CheckState {
@@ -158,9 +158,9 @@ public class CheckBox : ButtonBase {
       field = value;
       _native?.SetCheckState(value); // silent: the peer must not re-raise what we are about to raise
       this.Invalidate();
-      this.OnCheckStateChanged(EventArgs.Empty);
       if (this.Checked != wasChecked)
         this.OnCheckedChanged(EventArgs.Empty);
+      this.OnCheckStateChanged(EventArgs.Empty);
     }
   }
 
@@ -214,11 +214,15 @@ public class CheckBox : ButtonBase {
     base.OnUnrealized();
   }
 
-  /// <summary>The widget toggled itself; mirror it into the managed state and raise the public event
-  /// exactly once, so a handler cannot tell which path it is on.</summary>
+  /// <summary>
+  /// The user clicked the widget, which toggled itself: runs the click the painted box runs, so a handler cannot tell
+  /// which path it is on, and then has the widget show what came of it. The two differ when validation refused the
+  /// click or a handler set another state.
+  /// </summary>
   private void OnNativeCheckedChanged(object? sender, EventArgs e) {
-    if (_native is { } peer)
-      this.CheckState = peer.GetCheckState();
+    this.OnUserClick();
+    if (_native is { } peer && peer.GetCheckState() != this.CheckState)
+      peer.SetCheckState(this.CheckState);
   }
 
   /// <summary>Raised when <see cref="Checked"/> changes.</summary>

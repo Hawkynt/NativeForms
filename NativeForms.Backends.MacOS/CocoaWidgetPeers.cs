@@ -76,6 +76,9 @@ internal class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
   public bool GetChecked() => this.GetCheckState() is not CheckState.Unchecked;
 
   /// <inheritdoc/>
+  private protected override bool ActOnKey(Keys key, bool repeated) => this.ClickOnSpace(key, repeated);
+
+  /// <inheritdoc/>
   /// <remarks>NSControlStateValue: mixed −1, off 0, on 1.</remarks>
   public void SetCheckState(CheckState value) {
     _state = value;
@@ -95,9 +98,9 @@ internal class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
 
   /// <inheritdoc/>
   /// <remarks>
-  /// <c>allowsMixedState</c> makes AppKit's own click cycle three-stepped — off, on, mixed — which is
-  /// the cycle <see cref="CheckBox"/> runs, so the state read back after a click keeps agreeing with
-  /// the core rather than needing to be corrected.
+  /// <c>allowsMixedState</c> makes AppKit's own click cycle three-stepped, but in another order than
+  /// <see cref="CheckBox"/> has it: a click on a checked one clears it. The core works out the next state itself and
+  /// puts the widget right.
   /// </remarks>
   public void SetThreeState(bool value) {
     if (this.Handle != 0)
@@ -133,56 +136,10 @@ internal class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
 /// rule to radio buttons sharing a superview, and a peer's superview is its control's parent, so the
 /// two cannot reach different answers — which is why this asks for the real radio type rather than
 /// dressing a switch up as one and losing the platform's keyboard behaviour with it.
-/// The keyboard, though, is the core's on every backend (<see cref="KeyDown"/>): the arrows walk the
-/// core's group in tab order and Tab follows the core's order, in which only the checked button stops.
+/// The keyboard, though, is the core's, as every widget's (<see cref="CocoaControlPeer.InterceptWidgetKey"/>): the arrows walk
+/// the core's group in tab order and Tab follows the core's order, in which only the checked button stops.
 /// </remarks>
-internal sealed class CocoaRadioButtonPeer : CocoaCheckBoxPeer, IRadioButtonPeer {
-  /// <summary>The live radio buttons by their <c>NSButton</c>, so the event loop can find the focused one.</summary>
-  private static readonly ConcurrentDictionary<nint, CocoaRadioButtonPeer> _radios = new();
-
-  public CocoaRadioButtonPeer()
-      : base(_Radio) {
-    if (this.Handle != 0)
-      _radios[this.Handle] = this;
-  }
-
-  /// <inheritdoc/>
-  public event EventHandler<KeyEventArgs>? KeyDown;
-
-  /// <summary>
-  /// Offers a key to the radio button that is first responder, before AppKit dispatches it, and
-  /// answers whether the toolkit consumed it — the place the text box's
-  /// <see cref="CocoaTextBoxPeer.InterceptKey"/> stands, for the same reason: an <c>NSButton</c>'s
-  /// class is AppKit's, and the window's key-view loop and the radio's own arrow handling run before
-  /// anything this backend could add to it.
-  /// </summary>
-  internal static bool InterceptKey(nint theEvent) {
-    // NSEventTypeKeyDown.
-    if (theEvent == 0 || _radios.IsEmpty
-        || (int)CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type")) != 10)
-      return false;
-
-    var window = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("window"));
-    var responder = window == 0
-        ? 0
-        : CocoaRuntime.SendPointer(window, CocoaRuntime.sel_registerName("firstResponder"));
-
-    if (responder == 0 || !_radios.TryGetValue(responder, out var radio) || radio.KeyDown is not { } handler)
-      return false;
-
-    var args = new KeyEventArgs(CocoaCanvasPeer.KeyOf(theEvent), CocoaCanvasPeer.ModifiersOf(theEvent));
-    handler(radio, args);
-    return args.Handled;
-  }
-
-  /// <inheritdoc/>
-  public override void Dispose() {
-    if (this.Handle != 0)
-      _radios.TryRemove(this.Handle, out _);
-
-    base.Dispose();
-  }
-}
+internal sealed class CocoaRadioButtonPeer() : CocoaCheckBoxPeer(_Radio), IRadioButtonPeer;
 
 /// <summary>
 /// A caption frame: a real <c>NSBox</c>, filling a plain view that carries the control's own
@@ -324,6 +281,16 @@ internal sealed unsafe class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPe
   /// <inheritdoc/>
   public event EventHandler? LinkActivated;
 
+  /// <inheritdoc/>
+  /// <remarks>A text field follows its link on a click only.</remarks>
+  private protected override bool ActOnKey(Keys key, bool repeated) {
+    if (key != Keys.Enter)
+      return false;
+
+    LinkActivated?.Invoke(this, EventArgs.Empty);
+    return true;
+  }
+
   private static nint Create() {
     EnsureClass();
     if (_class == 0)
@@ -365,8 +332,26 @@ internal sealed unsafe class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPe
         (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, byte>)&ClickedOnLink,
         "c@:@@Q");
 
+    // "c@:": a field that is selectable but not editable refuses the keyboard, and a link takes it.
+    CocoaRuntime.class_addMethod(
+        created,
+        CocoaRuntime.sel_registerName("acceptsFirstResponder"),
+        (nint)(delegate* unmanaged<nint, nint, byte>)&AcceptsFirstResponder,
+        "c@:");
+
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;
+  }
+
+  [UnmanagedCallersOnly]
+  private static byte AcceptsFirstResponder(nint self, nint selector) {
+    try {
+      return _links.ContainsKey(self) ? (byte)1 : (byte)0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 
   [UnmanagedCallersOnly]

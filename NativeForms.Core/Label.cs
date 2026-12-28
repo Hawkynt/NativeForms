@@ -465,8 +465,8 @@ public class Label : OwnerDrawnControl, IAutomationLiveRegion {
   /// <summary>
   /// Whether <c>&amp;</c> in <see cref="Control.Text"/> marks the following character as a mnemonic
   /// and renders it underlined (<c>&amp;&amp;</c> escapes a literal ampersand). Alt+mnemonic
-  /// focuses the next tab stop after the label through the owning form's dialog-key chain — fed by
-  /// owner-drawn surfaces; keys held inside native widgets cannot trigger it yet. Defaults to
+  /// focuses the next tab stop after the label through the owning form's dialog-key chain, whatever
+  /// control has the focus. Defaults to
   /// <see langword="true"/>.
   /// </summary>
   public bool UseMnemonic {

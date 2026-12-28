@@ -4,8 +4,8 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 
 /// <summary>
 /// Base for the peers built on the stock <c>BUTTON</c> class that take the keyboard: push button, check box and
-/// radio button. Holds what the class does the same way for all three: reporting the focus, the second press of a
-/// fast double click, and Tab.
+/// radio button. Holds what the class does the same way for all three: reporting the focus and the second press of a
+/// fast double click.
 /// </summary>
 /// <remarks>
 /// A <c>BUTTON</c> sends <c>BN_SETFOCUS</c> and <c>BN_KILLFOCUS</c> only with the style <c>BS_NOTIFY</c>; without it
@@ -49,10 +49,4 @@ internal abstract class Win32ButtonClassPeer : Win32ChildPeer {
   /// </remarks>
   private protected override nint PassToStock(nint hwnd, uint msg, nint wParam, nint lParam)
       => base.PassToStock(hwnd, msg == NativeMethods.WM_LBUTTONDBLCLK ? NativeMethods.WM_LBUTTONDOWN : msg, wParam, lParam);
-
-  /// <inheritdoc/>
-  /// <remarks>No dialog manager runs here, so Tab moves on only when the core is asked; the other keys stay the widget's.</remarks>
-  private protected override bool OnKeyDownMessage(nint virtualKey)
-      => virtualKey == NativeMethods.VK_TAB && this.Owner is { } owner
-         && DropDownSurface.OfferDialogKey(owner, new KeyEventArgs(Keys.Tab, Win32CanvasPeer.CurrentModifiers()));
 }

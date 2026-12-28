@@ -413,8 +413,10 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
       if (CanvasOf(self) is not { } canvas)
         return;
 
-      var modifiers = ModifiersOf(theEvent);
-      canvas.KeyDown?.Invoke(canvas, new(KeyOf(theEvent), modifiers));
+      // A key a widget inside left alone comes up the responder chain; the core has heard of it already.
+      var window = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("window"));
+      if (window == 0 || CocoaFocus.Resolve(CocoaRuntime.SendPointer(window, CocoaRuntime.sel_registerName("firstResponder"))) is not CocoaControlPeer)
+        canvas.KeyDown?.Invoke(canvas, new(KeyOf(theEvent), ModifiersOf(theEvent)));
 
       // The typed characters come separately from the key, because a keystroke and the text it
       // produces are different things — dead keys and IME make one keystroke none or several.

@@ -508,6 +508,9 @@ public class TrackBar : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
+    if (e.IsWidgetKey)
+      return; // the platform widget moves its own thumb
+
     switch (e.KeyCode) {
       case Keys.Left:
       case Keys.Up:

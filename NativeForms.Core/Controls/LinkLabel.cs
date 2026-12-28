@@ -765,6 +765,7 @@ public partial class LinkLabel : Label {
   /// </summary>
   protected override bool IsInputKey(Keys keyData) => keyData switch {
     Keys.Enter => true,
+    Keys.Tab or (Keys.Tab | Keys.Shift) when this.IsNativeWidget => false, // its one link has the focus already
     Keys.Tab => this.NextLink(forward: true) is not null,
     Keys.Tab | Keys.Shift => this.NextLink(forward: false) is not null,
     _ => base.IsInputKey(keyData),
@@ -790,8 +791,8 @@ public partial class LinkLabel : Label {
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
     base.OnKeyDown(e);
-    if (e.Handled)
-      return;
+    if (e.Handled || e.IsWidgetKey)
+      return; // the platform widget opens its own link
 
     switch (e.KeyData) {
       case Keys.Tab or Keys.Right or Keys.Down or (Keys.Tab | Keys.Shift) or Keys.Left or Keys.Up:

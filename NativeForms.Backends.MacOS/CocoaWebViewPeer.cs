@@ -33,6 +33,9 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// </para>
 /// </remarks>
 internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebViewPeer {
+  /// <inheritdoc/>
+  private protected override bool OffersKeys => false;
+
   private const string _WebKitPath = "/System/Library/Frameworks/WebKit.framework/WebKit";
   private const string _ObjC = "/usr/lib/libobjc.A.dylib";
 

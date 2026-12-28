@@ -50,7 +50,7 @@ form.Controls.Add(check);
 | Name | Description |
 |---|---|
 | `CheckedChanged` | Raised when `Checked` changes — whether toggled by the user or set in code. |
-| `CheckStateChanged` | Raised when `CheckState` changes, **including** the moves between checked and indeterminate that leave `Checked` alone. |
+| `CheckStateChanged` | Raised when `CheckState` changes, after `CheckedChanged`, **including** the moves between checked and indeterminate that leave `Checked` alone. |
 | `AppearanceChanged` | Raised when `Appearance` changes. |
 | `CommandChanged` | Raised when `Command` changes. |
 | `CommandParameterChanged` | Raised when `CommandParameter` changes. |
@@ -87,9 +87,9 @@ should not change its rendering out from under the user. See
 
 - **Default size.** A new check box is 104×24, the Windows Forms `DefaultSize`.
 - Painted with the platform `ITheme` (`FieldBackground` box, `Accent` checkmark and checked border, `ControlText`/`DisabledText` label), so it matches the host desktop; testable headlessly through the test backend's recording canvas. The 14 px check square itself is drawn by the shared `GlyphRenderer` (`DrawCheckBox`), the same glyph `DateTimePicker`'s check box uses.
-- A left mouse-button release inside the bounds toggles `Checked` (unless `AutoCheck` is off); so does the Space key when focused (the control is focusable). Each user toggle raises `CheckedChanged` and the inherited `Click`.
+- A left mouse-button release inside the bounds toggles `Checked` (unless `AutoCheck` is off); so does the Space key when focused (the control is focusable). Each user toggle, on the painted box or the platform widget, raises `CheckedChanged`, `CheckStateChanged` and then the inherited `Click`, the WinForms order. Setting `Checked` from code raises no `Click`, and Enter goes to the form's `AcceptButton`.
 - With an `Image`, the icon and text lay out via the shared `ContentLayout` (`ImageBeforeText`, middle-left) in the area right of the glyph; without one, the classic text placement stays untouched.
-- **The third state.** The click cycle is unchecked → checked → indeterminate → unchecked under `ThreeState`; a box left indeterminate *without* it clears on the next click rather than sticking, since an application that assigned the state directly otherwise leaves the user no way out. The painted mixed mark is a filled square, not a dimmed check — at fourteen pixels a dimmed check reads as a disabled *checked* box. Each backend keeps its own indicator: `BS_AUTO3STATE`, `gtk_toggle_button_set_inconsistent`, `allowsMixedState`. Win32 and AppKit run the three-step click cycle themselves and the core mirrors what the widget reached; GTK has no such cycle and treats inconsistent as presentation only, so its peer takes that step itself — otherwise the box would skip from checked straight back to unchecked on one desktop out of three.
+- **The third state.** The click cycle is unchecked → checked → indeterminate → unchecked under `ThreeState`; a box left indeterminate *without* it clears on the next click rather than sticking, since an application that assigned the state directly otherwise leaves the user no way out. The painted mixed mark is a filled square, not a dimmed check — at fourteen pixels a dimmed check reads as a disabled *checked* box. Each backend keeps its own indicator: `BS_AUTO3STATE`, `gtk_toggle_button_set_inconsistent`, `allowsMixedState`. Their own click cycles differ — AppKit clears a checked box before it shows the mixed mark, GTK treats inconsistent as presentation only — so the core takes the step and puts the widget right where the two disagree.
 - `OwnerDrawnControlTests` pin the behavior: two clicks toggle on then off with two `CheckedChanged` events, Space toggles, and the label text is painted. `CheckBoxImageTests` pin the icon placement, the text shift and the invalidation on image change. `CheckBoxThreeStateTests` pin the cycle, the two events and how they differ, and the same behaviour on the promoted native path.
 
 ## Differences from System.Windows.Forms.CheckBox

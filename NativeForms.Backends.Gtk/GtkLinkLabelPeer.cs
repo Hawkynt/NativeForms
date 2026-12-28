@@ -21,6 +21,9 @@ internal sealed class GtkLinkLabelPeer : GtkControlPeer, ILinkLabelPeer {
   public event EventHandler? LinkActivated;
 
   /// <inheritdoc />
+  private protected override bool ActsOnEnter => true;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() => NativeMethods.gtk_link_button_new_with_label(string.Empty, _text);
 
   /// <inheritdoc />

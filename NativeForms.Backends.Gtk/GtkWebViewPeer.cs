@@ -65,6 +65,9 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   /// <inheritdoc/>
   public bool CanGoForward => _widget != 0 && GtkWebKit.can_go_forward(_widget) != 0;
 
+  /// <inheritdoc />
+  private protected override bool OffersKeys => false;
+
   /// <inheritdoc/>
   protected override nint CreateWidget() => GtkWebKit.web_view_new();
 

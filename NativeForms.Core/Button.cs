@@ -145,8 +145,9 @@ public class Button : ButtonBase, IButtonControl {
   /// <summary>A button takes the keyboard on either path.</summary>
   protected override bool Focusable => true;
 
-  /// <summary>Space and Enter work the button rather than reaching the form's accept routing.</summary>
-  protected override bool IsInputKey(Keys keyData) => keyData is Keys.Space or Keys.Enter;
+  /// <summary>Space works the button. Enter is a dialog key: the form clicks its default button, which is this one
+  /// while it has the focus.</summary>
+  protected override bool IsInputKey(Keys keyData) => keyData is Keys.Space;
 
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {
@@ -174,10 +175,10 @@ public class Button : ButtonBase, IButtonControl {
   /// <inheritdoc/>
   private protected override bool ValidatesBeforeClick => true;
 
-  /// <summary>Space and Enter activate on the key <em>release</em>, like the Windows Forms button
-  /// base — a held key must not auto-repeat the click.</summary>
+  /// <summary>Space activates on the key <em>release</em>, like the Windows Forms button base — a held key must
+  /// not auto-repeat the click. Enter clicks when it goes down, through the form's dialog keys.</summary>
   protected override void OnKeyUp(KeyEventArgs e) {
-    if (e.KeyCode is not (Keys.Space or Keys.Enter))
+    if (e.KeyCode is not Keys.Space)
       return;
 
     this.OnClick(EventArgs.Empty);

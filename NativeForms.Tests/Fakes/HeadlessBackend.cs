@@ -732,6 +732,9 @@ internal abstract class HeadlessPeer : IControlPeer {
 
   public void AttachAccessible(Control owner) => this.AccessibleOwner = owner;
 
+  /// <summary>Simulates a key pressed on the platform widget with the focus, as the backends offer it; returns whether the core consumed it.</summary>
+  public bool RaiseWidgetKey(Keys key, KeyModifiers modifiers = KeyModifiers.None) => this.AccessibleOwner!.OfferWidgetKey(new(key, modifiers));
+
   public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element)
       => (this.AccessibleEvents ??= []).Add((kind, element));
 
@@ -2509,15 +2512,6 @@ internal sealed class HeadlessRadioButtonPeer : HeadlessPeer, IRadioButtonPeer {
   public void RaiseUserSelect() {
     _checked = true;
     CheckedChanged?.Invoke(this, EventArgs.Empty);
-  }
-
-  public event EventHandler<KeyEventArgs>? KeyDown;
-
-  /// <summary>Simulates a key pressed while the widget has the focus; returns whether the core consumed it.</summary>
-  public bool RaiseKeyDown(Keys key, KeyModifiers modifiers = KeyModifiers.None) {
-    var e = new KeyEventArgs(key, modifiers);
-    this.KeyDown?.Invoke(this, e);
-    return e.Handled;
   }
 }
 

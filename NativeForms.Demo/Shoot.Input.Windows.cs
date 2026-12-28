@@ -30,6 +30,7 @@ internal static unsafe partial class ShootInput {
   private const uint _MouseEventLeftUp = 0x0004;
   private const uint _KeyEventKeyUp = 0x0002;
   private const uint _KeyEventUnicode = 0x0004;
+  private const uint _BmGetCheck = 0x00F0;
   private const int _SmCxScreen = 0;
   private const int _SmCyScreen = 1;
 
@@ -83,6 +84,9 @@ internal static unsafe partial class ShootInput {
   private static partial bool TranslateMessage(in MSG msg);
 
   [LibraryImport("user32.dll")]
+  private static partial nint SendMessageW(nint hwnd, uint message, nint wParam, nint lParam);
+
+  [LibraryImport("user32.dll")]
   private static partial nint DispatchMessageW(in MSG msg);
 
   [LibraryImport("user32.dll")]
@@ -133,6 +137,26 @@ internal static unsafe partial class ShootInput {
     return Send(inputs, 2);
   }
 
+  /// <summary>Presses one key with its modifiers held, reporting whether it was accepted.</summary>
+  public static bool Press(Keys key) {
+    var inputs = stackalloc INPUT[6];
+    var count = 0u;
+    if ((key & Keys.Shift) != 0)
+      inputs[count++] = Virtual(Keys.ShiftKey, 0);
+    if ((key & Keys.Alt) != 0)
+      inputs[count++] = Virtual(Keys.Menu, 0);
+    inputs[count++] = Virtual(key & Keys.KeyCode, 0);
+    inputs[count++] = Virtual(key & Keys.KeyCode, _KeyEventKeyUp);
+    if ((key & Keys.Alt) != 0)
+      inputs[count++] = Virtual(Keys.Menu, _KeyEventKeyUp);
+    if ((key & Keys.Shift) != 0)
+      inputs[count++] = Virtual(Keys.ShiftKey, _KeyEventKeyUp);
+    return Send(inputs, count);
+  }
+
+  /// <summary>Whether a native check box or radio button shows as checked.</summary>
+  public static bool IsChecked(nint button) => SendMessageW(button, _BmGetCheck, 0, 0) != 0;
+
   /// <summary>
   /// Runs the pending messages, so an injected event has been delivered and handled before anything
   /// asks whether it arrived. Injected input joins the queue; it is not a function call, and checking
@@ -148,6 +172,9 @@ internal static unsafe partial class ShootInput {
 
   private static INPUT Mouse(int x, int y, uint flags)
       => new() { type = _InputMouse, union = new() { mouse = new() { dx = x, dy = y, dwFlags = flags } } };
+
+  private static INPUT Virtual(Keys key, uint flags)
+      => new() { type = _InputKeyboard, union = new() { keyboard = new() { wVk = (ushort)key, dwFlags = flags } } };
 
   private static INPUT Key(char character, uint flags)
       => new() { type = _InputKeyboard, union = new() { keyboard = new() { wScan = character, dwFlags = flags } } };

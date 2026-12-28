@@ -651,13 +651,12 @@ public partial class Form : Control, IContainerControl {
   }
 
   /// <summary>
-  /// The form-level dialog-key chain, run by a focused owner-drawn control before its own key
-  /// handling: registered menu shortcuts, Alt+mnemonics, Tab/Shift+Tab navigation, Enter →
-  /// <see cref="AcceptButton"/> and Escape → <see cref="CancelButton"/>. Returns whether the key
+  /// The form-level dialog-key chain, run by the focused control before its own key
+  /// handling: registered menu shortcuts, Alt+mnemonics, Tab/Shift+Tab navigation, Enter → the
+  /// focused button or else the <see cref="AcceptButton"/>, and Escape → <see cref="CancelButton"/>. Returns whether the key
   /// was consumed. A control that needs one of these keys claims it via
-  /// <see cref="Control.IsInputKey"/> and handles it itself. Native widgets (text boxes) consume
-  /// their keys inside the widget, so their keystrokes never reach this chain — a documented
-  /// platform limit until peer key previews exist.
+  /// <see cref="Control.IsInputKey"/> and handles it itself. Platform widgets offer their keys here
+  /// before they act on them (<see cref="Control.OfferWidgetKey"/>).
   /// </summary>
   internal bool ProcessDialogKey(Control source, KeyEventArgs e) {
     var keyData = e.KeyData;
@@ -718,8 +717,9 @@ public partial class Form : Control, IContainerControl {
         return CycleEnclosingTabControl(source, forward: (keyData & Keys.Shift) == 0)
             || (this.Parent is MdiClient client && client.ActivateNextChild(forward: (keyData & Keys.Shift) == 0));
 
+      // A focused button is the default button while it has the focus (UpdateDefaultButton).
       case Keys.Enter:
-        return PerformDialogClick(this.AcceptButton);
+        return PerformDialogClick(source as IButtonControl ?? this.AcceptButton);
 
       case Keys.Escape:
         return PerformDialogClick(this.CancelButton);
@@ -737,8 +737,7 @@ public partial class Form : Control, IContainerControl {
 
   /// <summary>
   /// F1 as the window sees it, before any control does: the backends call this from their top-level
-  /// key hook, because a native widget (a button, a list, a check box) keeps its keys to itself and
-  /// would otherwise never ask for help. The key runs the same dialog-key chain a focused owner-drawn
+  /// key hook, so help is asked for whatever has the focus, a browser too. The key runs the same dialog-key chain a focused owner-drawn
   /// control runs — a control claiming F1 keeps it, an F1 menu shortcut wins, and help is asked for
   /// last — starting at the <see cref="ActiveControl"/>, or at the form when nothing has the focus.
   /// Returns whether the key was consumed; an unconsumed F1 goes on to the focused widget.

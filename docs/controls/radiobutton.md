@@ -72,7 +72,7 @@ The radio buttons sharing a parent are one group to the keyboard, as in Windows 
   arrives any other way (an arrow, a label's mnemonic, `Focus()`, the form's first focus) selects the
   button, as Windows Forms does.
 
-The painted button and the platform widget take the same path: a promoted button reports its keys to
+The painted button and the platform widget take the same path: a promoted button, like every widget, offers its keys to
 the core before the widget or the platform's focus handling acts on them (a subclassed `BUTTON` on
 Windows, the widget's `key-press-event` on GTK, the event loop on macOS), so a mixed group walks the
 same way in both directions. `RadioButtonKeyboardTests` pins each case.
@@ -112,7 +112,7 @@ showing should not change its rendering out from under the user. See [PRD §12](
 - **Default size.** A new radio button is 104×24, the Windows Forms `DefaultSize`.
 - Painted with the platform `ITheme` (`FieldBackground` ring fill, `Accent` dot and checked ring, `ControlText`/`DisabledText` label), so it matches the host desktop; testable headlessly through the test backend's recording canvas.
 - **Grouping**: the group is the parent container — setting `Checked = true` clears `Checked` on every other automatic (`AutoCheck`) `RadioButton` in `Parent.Controls` (direct siblings only, not nested containers). Put each group in its own `Panel` or `GroupBox` to separate them. Clearing `Checked` directly in code is permitted, leaving the group with no selection.
-- A left mouse-button release inside the bounds selects the button; so does the Space key when focused (the control is focusable). Selection raises `CheckedChanged` and the inherited `Click`; the unchecked sibling raises only `CheckedChanged`.
+- A left mouse-button release inside the bounds selects the button; so does the Space key when focused (the control is focusable). Selection raises `CheckedChanged` and the inherited `Click`, a click on the checked button `Click` alone; the unchecked sibling raises only `CheckedChanged`.
 - With an `Image`, the icon and text lay out via the shared `ContentLayout` (`ImageBeforeText`, middle-left) in the area right of the 14 px ring; without one, the classic text placement stays untouched.
 - `RadioGroupTests` pin the exclusivity: selecting the second of two siblings unchecks the first. `RadioButtonImageTests` pin the icon placement, the text shift and the invalidation on image change.
 - **Focus checks**: receiving focus other than by Tab or the mouse (an arrow key, a mnemonic, `Focus()`) checks an unchecked button; a focus gained by the mouse press itself does not double-fire (the press is detected and the click does the checking).

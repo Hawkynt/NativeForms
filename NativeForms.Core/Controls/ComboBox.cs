@@ -519,6 +519,9 @@ public partial class ComboBox : ListControl, ITextEditorHost {
 
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
+    if (e.IsWidgetKey)
+      return; // the platform widget moves its own selection
+
     if (e.KeyCode == Keys.F4 || (e.KeyCode == Keys.Down && e.Alt)) {
       if (_droppedDown && e.KeyCode == Keys.F4)
         this.CloseDropDown();

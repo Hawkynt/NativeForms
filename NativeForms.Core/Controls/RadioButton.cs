@@ -207,7 +207,6 @@ public class RadioButton : ButtonBase {
         _native = peer;
         peer.SetChecked(this.Checked);
         peer.CheckedChanged += this.OnNativeCheckedChanged;
-        peer.KeyDown += this.OnNativeKeyDown;
         return peer;
       }
     }
@@ -218,27 +217,22 @@ public class RadioButton : ButtonBase {
   /// <summary>
   /// Adopts a click the widget reported. The peers are non-automatic, so the widget has not changed
   /// its own state yet and this runs the same <see cref="OnClick"/> path as the owner-drawn button —
-  /// which checks it, unchecks the siblings and raises <see cref="Control.Click"/>.
+  /// which checks it, unchecks the siblings and raises <see cref="Control.Click"/>. A platform whose widget checks
+  /// itself all the same, or clears its neighbours, is put right afterwards: validation may have refused the click, and
+  /// one without <see cref="AutoCheck"/> checks nothing.
   /// </summary>
-  private void OnNativeCheckedChanged(object? sender, EventArgs e) => this.OnUserClick();
+  private void OnNativeCheckedChanged(object? sender, EventArgs e) {
+    this.OnUserClick();
+    this.SyncWidget();
+    if (this.Parent?.ChildrenOrNull is { } siblings)
+      for (var i = 0; i < siblings.Count; ++i)
+        (siblings[i] as RadioButton)?.SyncWidget();
+  }
 
-  /// <summary>
-  /// Gives the core first refusal on a key the widget reported, as the painted button's canvas does: the
-  /// form's dialog-key chain (Tab in the core's order — the platform's own would stop on every button of
-  /// the group — the arrows through the group, Enter and Escape to the dialog buttons), then
-  /// <see cref="Control.KeyDown"/>. A consumed key never reaches the widget; Space stays the widget's own.
-  /// F1 was already offered at the top level, before the widget saw it.
-  /// </summary>
-  private void OnNativeKeyDown(object? sender, KeyEventArgs e) {
-    if (!this.Enabled || e.KeyData == Keys.F1)
-      return;
-
-    if (DropDownSurface.OfferDialogKey(this, e)) {
-      e.Handled = true;
-      return;
-    }
-
-    this.DispatchKeyDown(e);
+  /// <summary>Has the widget show <see cref="Checked"/>.</summary>
+  private void SyncWidget() {
+    if (_native is { } peer && peer.GetChecked() != this.Checked)
+      peer.SetChecked(this.Checked);
   }
 
   /// <summary>
@@ -288,7 +282,6 @@ public class RadioButton : ButtonBase {
   private protected override void OnUnrealized() {
     if (_native is { } peer) {
       peer.CheckedChanged -= this.OnNativeCheckedChanged;
-      peer.KeyDown -= this.OnNativeKeyDown;
       _native = null;
     }
 

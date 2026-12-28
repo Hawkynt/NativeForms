@@ -36,8 +36,8 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
   /// </remarks>
   private static readonly ConcurrentDictionary<nint, Win32ChildPeer> _pointerPeers = new();
 
-  /// <summary>Whether the window belongs to a peer that offers its keys to the core.</summary>
-  private protected static bool OffersKeys(nint hwnd) => _pointerPeers.TryGetValue(hwnd, out var peer) && peer is TextBoxPeer or RadioButtonPeer;
+  /// <summary>Whether the window belongs to a peer that offers its keys to the core: every one but the browser, which keeps them.</summary>
+  private protected static bool OffersKeys(nint hwnd) => _pointerPeers.TryGetValue(hwnd, out var peer) && peer is not WebViewPeer;
 
   /// <summary>Whether leave tracking is currently armed, so it is re-armed once per crossing.</summary>
   private bool _leaveTracked;
@@ -169,7 +169,7 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
           if (peer.OnContextMenu(lParam))
             return 0;
           break;
-        case NativeMethods.WM_KEYDOWN:
+        case NativeMethods.WM_KEYDOWN or NativeMethods.WM_SYSKEYDOWN:
           if (peer.OnKeyDownMessage(wParam))
             return 0;
           break;
@@ -182,6 +182,13 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
           if (peer.OnKeyUpMessage(wParam))
             return 0;
           break;
+        case NativeMethods.WM_SETFOCUS or NativeMethods.WM_KILLFOCUS when peer.ReportsFocusItself && !peer.IsRebuilding:
+          var result = peer.PassToStock(hwnd, msg, wParam, lParam);
+          if (msg == NativeMethods.WM_SETFOCUS)
+            peer.RaiseGotFocus();
+          else
+            peer.RaiseLostFocus();
+          return result;
         default:
           break;
       }
@@ -200,10 +207,41 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
         : DefaultHandling(this, m.HWnd, (uint)m.Msg, m.WParam, m.LParam);
 
   /// <summary>
-  /// Offers a <c>WM_KEYDOWN</c> to the peer before the stock control sees it; returning
-  /// <see langword="true"/> swallows it. The base offers nothing — a peer with a key seam overrides.
+  /// Whether the focus is read off <c>WM_SETFOCUS</c> and <c>WM_KILLFOCUS</c>, for a class that has no
+  /// <c>WM_COMMAND</c> notification for it (a trackbar, a link).
   /// </summary>
-  private protected virtual bool OnKeyDownMessage(nint virtualKey) => false;
+  private protected virtual bool ReportsFocusItself => false;
+
+  /// <summary>
+  /// Offers a <c>WM_KEYDOWN</c> (<c>WM_SYSKEYDOWN</c> with Alt) to the core before the stock control sees it;
+  /// <see langword="true"/> swallows it. No dialog manager runs here, so without this a stock control keeps Tab, Enter
+  /// and Escape to itself (#1061). A peer with a key route of its own overrides it.
+  /// </summary>
+  private protected virtual bool OnKeyDownMessage(nint virtualKey) {
+    if (this.Owner is not { } owner)
+      return false;
+
+    var e = new KeyEventArgs((Keys)(int)virtualKey, Win32CanvasPeer.CurrentModifiers());
+    var handled = owner.OfferWidgetKey(e);
+    if (e.SuppressKeyPress)
+      this.DiscardQueuedCharacter();
+    return handled;
+  }
+
+  /// <summary>
+  /// Takes the character of the key being handled back out of the queue: <c>TranslateMessage</c> put its
+  /// <c>WM_CHAR</c> there before the key reached the core, and WinForms never dispatches a key its preprocessing took.
+  /// </summary>
+  private protected void DiscardQueuedCharacter() {
+    if (Handle == 0)
+      return;
+
+    RuntimeNative.PeekMessageW(out _, Handle, NativeMethods.WM_CHAR, NativeMethods.WM_CHAR, RuntimeNative.PM_REMOVE);
+    RuntimeNative.PeekMessageW(out _, Handle, _WM_SYSCHAR, _WM_SYSCHAR, RuntimeNative.PM_REMOVE);
+  }
+
+  /// <summary>The character of an Alt chord, queued after its <c>WM_SYSKEYDOWN</c>.</summary>
+  private const uint _WM_SYSCHAR = 0x0106;
 
   /// <summary>
   /// Offers a <c>WM_CHAR</c> to the peer before the stock control types it: <see langword="false"/> swallows it, and

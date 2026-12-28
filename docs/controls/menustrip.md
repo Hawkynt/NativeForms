@@ -204,4 +204,4 @@ model — tracked in [docs/PRD.md](../PRD.md) §7.1/§7.6.
 - **`CheckedGroup` is a NativeForms extension**: sibling items sharing a group string are mutually
   exclusive and paint radio bullets — WinForms has no built-in radio grouping for menu items.
 - Alt bar activation and form-wide shortcut dispatch run through the form's dialog-key chain, which
-  sees keys from owner-drawn surfaces only (see [form.md](form.md)).
+  sees the keys of owner-drawn controls and native widgets alike (see [form.md](form.md)).

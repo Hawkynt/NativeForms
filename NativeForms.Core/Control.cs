@@ -687,8 +687,7 @@ public abstract partial class Control : IWin32Window {
   /// key code.
   /// </summary>
   /// <remarks>
-  /// It runs where the form's key chain runs: for owner-drawn controls, a <see cref="TextBox"/> and a radio button
-  /// on every backend; a native widget that keeps its keys (a native button or list) does not ask.
+  /// It runs for owner-drawn controls and native widgets on every backend; only a <see cref="WebView"/> keeps its keys.
   /// </remarks>
   protected virtual bool ProcessCmdKey(ref Message msg, Keys keyData) => this.Parent is { } parent && parent.ProcessCmdKey(ref msg, keyData);
 
@@ -2179,8 +2178,8 @@ public abstract partial class Control : IWin32Window {
   /// <see cref="Form.CancelButton"/>, shortcuts, mnemonics) passed on it. As on a native control the
   /// event fires before the control acts on the key; a handler that sets
   /// <see cref="KeyEventArgs.Handled"/> keeps the key from the control. Owner-drawn controls and the
-  /// composites hosting an editor raise it for every key; a native <see cref="TextBox"/> raises it
-  /// through its key seam.
+  /// composites hosting an editor raise it for every key, and so does a native widget before it
+  /// acts on the key; only a <see cref="WebView"/> keeps its keys.
   /// </summary>
   public event EventHandler<KeyEventArgs>? KeyDown {
     add => (_pointer ??= new()).KeyDown += value;
@@ -2193,8 +2192,8 @@ public abstract partial class Control : IWin32Window {
   /// <see cref="Form.CancelButton"/>, shortcuts, mnemonics) sees it. A handler that sets
   /// <see cref="PreviewKeyDownEventArgs.IsInputKey"/> claims the key, so it reaches
   /// <see cref="KeyDown"/> instead — how a popup the app shows beside an editor takes
-  /// Up/Down/Enter/Tab/Escape while the editor keeps focus. Owner-drawn controls and a
-  /// <see cref="TextBox"/> raise it while they sit on a form.
+  /// Up/Down/Enter/Tab/Escape while the editor keeps focus. Owner-drawn controls and native
+  /// widgets raise it while they sit on a form or in a drop-down.
   /// </summary>
   public event EventHandler<PreviewKeyDownEventArgs>? PreviewKeyDown {
     add => (_pointer ??= new()).PreviewKeyDown += value;
@@ -2269,6 +2268,27 @@ public abstract partial class Control : IWin32Window {
     _pointer?.KeyDown?.Invoke(this, e);
     if (!e.Handled)
       this.OnKeyDown(e);
+  }
+
+  /// <summary>
+  /// The one route for a key that goes down on a platform widget with the focus, taken before the widget sees it: the
+  /// dialog keys of the form or the drop-down (<see cref="ProcessCmdKey"/>, menu shortcuts, Alt+mnemonics, Tab, Enter
+  /// and Escape), then the form's preview and <see cref="KeyDown"/>. Returns whether the key was consumed and must not
+  /// reach the widget; anything else is the widget's. F1 was offered at the top level already
+  /// (<see cref="Form.ProcessHelpKey"/>).
+  /// </summary>
+  internal bool OfferWidgetKey(KeyEventArgs e) {
+    if (!this.Enabled || e.KeyData == Keys.F1)
+      return false;
+
+    e.IsWidgetKey = true;
+    if (DragDropSession.RouteKey(this, e, down: true) || DropDownSurface.OfferDialogKey(this, e)) {
+      e.SuppressKeyPress = true; // a key the core took types nothing either
+      return true;
+    }
+
+    this.DispatchKeyDown(e);
+    return e.Handled;
   }
 
   /// <summary>Delivers a key release: <see cref="KeyUp"/>, then <see cref="OnKeyUp"/> if unhandled.</summary>
