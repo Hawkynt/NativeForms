@@ -2801,11 +2801,19 @@ strategy (may differ per platform; note exceptions inline).
         compatibility packages' renderers have them by the original's names and defaults. Given such a setting, when it
         is set before or after the first paint, then the next paint shows it; a node never gets smaller than its text.
         What the original ignores (`ColorSteps`, `ActivationWidth`, a decision tree's `VerticalSpacing`) compiles without
-        effect. Without a counterpart stay `MinRadius` and `RadiusIncrement` of the mind map, which has no rings here:
-        the assignment goes and is reported, a read gets the original's default
-  - [x] Parts of a control an application creates itself (`new DiagramNodeCollection(diagram)`, …): the toolkit only
-        creates them with the control. Given such code, when it is converted, then it is reported, compiles, and throws
-        `NotSupportedException` where it runs
+        effect
+  - [x] `MindMapRenderer.RingRadius`, `RingGap` (#1126): thoughts on rings around the one they belong to, each in its
+        share of the angle; without a radius they stand to the right and left as before. The original's `MinRadius` and
+        `RadiusIncrement` set them
+  - [x] Collections an application creates itself (#1126; `new DiagramNodeCollection(diagram)`,
+        `new ChartSeriesCollection(chart)`, …): the original's control never shows one, it is a list that repaints the
+        control. `DiagramList<T>`, `ChartSeriesList` and `ChartPointList` of the compatibility packages are such lists.
+        Given one, when an element goes in or out, then the control repaints, shows what it did before, and the element
+        stays with the diagram or chart it is in. Given a class of the application that derives from a collection of the
+        original, when it is converted, then it derives from these, or from the compatibility package's own collection
+  - [x] Objects of the application in `RegisterHitTestRect` (#1126) that are none of the diagram's data: given one is
+        clicked, when the converted handler reads `e.Element`, then it gets that object; `ElementTypeName` names its
+        type. `new DiagramElementEventArgs(object, RectangleF)` takes any object
   - [x] `ToImage` and `SaveAsImage` of all three come from `Hawkynt.NativeForms.WinForms` for every owner-drawn control
         (`OwnerDrawnControl.DrawTo` on an off-screen image, `Image.Save`), so neither control's package needs the other
   - [x] References: the charting packages only where a chart is used, the diagram packages only where a diagram is;
