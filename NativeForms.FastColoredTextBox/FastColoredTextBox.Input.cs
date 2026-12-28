@@ -130,6 +130,7 @@ partial class FastColoredTextBox {
       return;
 
     base.OnKeyDown(e);
+    keyReachedEditor = true;
 
     if (Focused)//???
       lastModifiers = (e.KeyData & Keys.Modifiers);
@@ -650,7 +651,16 @@ partial class FastColoredTextBox {
     if (m.Msg == WM_CHAR)
       ProcessMnemonic(Convert.ToChar(m.WParam.ToInt32()));
 
-    return base.ProcessKeyMessage(ref m);
+    if (m.Msg is not (WM_KEYDOWN or WM_SYSKEYDOWN))
+      return base.ProcessKeyMessage(ref m);
+
+    //a KeyDown handler that claims the key keeps it from OnKeyDown; the key's character is claimed with it
+    keyReachedEditor = false;
+    var handled = base.ProcessKeyMessage(ref m);
+    if (handled && !keyReachedEditor)
+      handledChar = true;
+
+    return handled;
   }
 
   /// <summary>

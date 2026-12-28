@@ -459,6 +459,20 @@ internal sealed class EditorViewTests {
   }
 
   [Test]
+  public void Choosing_an_item_with_Enter_types_no_line_break() {
+    var host = new EditorHost("");
+    var menu = new AutocompleteMenu(host.Editor) { MinFragmentLength = 1 };
+    menu.Items.SetAutocompleteItems(["alpha", "alpine"]);
+    host.Type("al");
+    menu.Show(forced: true);
+
+    host.Canvas.RaiseKeyDown(Keys.Enter);
+    host.Type("\r");
+
+    Assert.That(host.Editor.Text, Is.EqualTo("alpha"));
+  }
+
+  [Test]
   public void Snippets_and_methods_are_completed_their_way() {
     var host = new EditorHost("");
     var tb = host.Editor;
