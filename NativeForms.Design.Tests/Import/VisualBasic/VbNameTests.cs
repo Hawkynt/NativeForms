@@ -446,4 +446,22 @@ internal sealed class VbNameTests {
     Assert.That(cs, Does.Contain("using Timer = global::System.Threading.Timer;"));
     Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("done"), cs);
   }
+
+  [Test]
+  public void Code_an_If_switches_off_is_completed_too() {
+    var (cs, _) = VbTestConverter.Convert("""
+      Module M
+        Function Run() As String
+          Dim parts = "a?b".Split("?"c)
+      #If VERBOSE Then
+          Dim e As New Exception("x")
+          Console.WriteLine("Failed: " & e.Message & parts(0).Length & e.Message.Split("?"c)(0))
+      #End If
+          Return parts(1)
+        End Function
+      End Module
+      """);
+    Assert.That(cs, Does.Not.Contain("__Vb").And.Contain("e.Message.Split('?')[0]"));
+    Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("b"), cs);
+  }
 }

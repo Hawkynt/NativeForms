@@ -27,13 +27,32 @@ internal static partial class VbSemanticRepair {
       metadata.Add(CSharpCompilation.Create("ReferencedProjects", references.Sources.Select(s => CSharpSyntaxTree.ParseText(s, Parse, cancellationToken: token)),
         metadata, new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true)).ToMetadataReference());
 
+    // Code an #if switches off is no code to the compiler; it is completed with every symbol the files ask for.
+    var symbols = current.Values.SelectMany(t => CSharpSyntaxTree.ParseText(t, Parse, cancellationToken: token).GetRoot(token).DescendantTrivia(descendIntoTrivia: true))
+      .Where(t => t.IsKind(SyntaxKind.IfDirectiveTrivia) || t.IsKind(SyntaxKind.ElifDirectiveTrivia)).SelectMany(t => t.GetStructure()!.DescendantTokens())
+      .Where(t => t.IsKind(SyntaxKind.IdentifierToken)).Select(t => t.ValueText).Distinct().ToList();
+    // The usings such code needs, which the rest of its file may not.
+    var needed = new HashSet<(string File, string Using)>();
+    if (symbols.Count > 0 && Complete(current, metadata, Parse.WithPreprocessorSymbols(symbols), null, report, root, imports, token).Compilation is { } whole)
+      foreach (var tree in whole.SyntaxTrees.Where(t => t.GetRoot(token).ContainsDirectives)) {
+        var unused = Unused(whole, tree, token).Select(s => Directive(tree, s)).ToHashSet(StringComparer.Ordinal);
+        needed.UnionWith(tree.GetCompilationUnitRoot(token).Usings.Select(u => u.ToString().Trim()).Where(u => !unused.Contains(u)).Select(u => (tree.FilePath, u)));
+      }
+    var (compilation, diagnostics) = Complete(current, metadata, Parse, needed, report, root, imports, token);
+    if (compilation is not null)
+      ReportLateBinding(compilation, diagnostics, report, root, token);
+    return current;
+  }
+
+  private static (CSharpCompilation? Compilation, Dictionary<SyntaxTree, List<Diagnostic>> Diagnostics) Complete(Dictionary<string, string> current, List<MetadataReference> metadata, CSharpParseOptions options,
+      HashSet<(string File, string Using)>? needed, MigrationReport report, string root, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports, CancellationToken token) {
     var force = false;
     CSharpCompilation? compilation = null;
     Dictionary<SyntaxTree, List<Diagnostic>> diagnostics = [];
     for (var round = 0; round < Rounds; ++round) {
       token.ThrowIfCancellationRequested();
       var last = round == Rounds - 1;
-      var trees = current.Select(f => CSharpSyntaxTree.ParseText(f.Value, Parse, f.Key, cancellationToken: token)).ToList();
+      var trees = current.Select(f => CSharpSyntaxTree.ParseText(f.Value, options, f.Key, cancellationToken: token)).ToList();
       compilation = CSharpCompilation.Create("VisualBasicImport", trees, metadata, new(OutputKind.WindowsApplication, allowUnsafe: true));
       diagnostics = compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.SourceTree is not null && !ImportDiagnostics.ImplementedByGenerator(d, token))
         .GroupBy(d => d.Location.SourceTree!).ToDictionary(g => g.Key, g => g.ToList());
@@ -59,13 +78,12 @@ internal static partial class VbSemanticRepair {
           force = true;
           continue;
         }
-        RemoveUnusedUsings(current, compilation, diagnostics, token);
+        if (needed is not null)
+          RemoveUnusedUsings(current, compilation, diagnostics, needed, token);
         break;
       }
     }
-    if (compilation is not null)
-      ReportLateBinding(compilation, diagnostics, report, root, token);
-    return current;
+    return (compilation, diagnostics);
   }
 
   /// <summary>
@@ -90,6 +108,7 @@ internal static partial class VbSemanticRepair {
     if (renamed.Count == 0)
       return false;
     var spellings = renamed.Keys.Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
+    var edited = false;
     foreach (var tree in compilation.SyntaxTrees) {
       var changes = new List<TextChange>();
       SemanticModel? model = null;
@@ -100,10 +119,12 @@ internal static partial class VbSemanticRepair {
         if (symbol is not null && renamed.TryGetValue(symbol.OriginalDefinition, out var name))
           changes.Add(new(identifier.Span, name));
       }
-      if (changes.Count > 0)
-        files[tree.FilePath] = tree.GetText(token).WithChanges(changes).ToString();
+      if (changes.Count == 0)
+        continue;
+      files[tree.FilePath] = tree.GetText(token).WithChanges(changes).ToString();
+      edited = true;
     }
-    return true;
+    return edited;
   }
 
   /// <summary>
@@ -134,12 +155,17 @@ internal static partial class VbSemanticRepair {
     }
   }
 
+  private static List<TextSpan> Unused(CSharpCompilation compilation, SyntaxTree tree, CancellationToken token)
+    => compilation.GetSemanticModel(tree).GetDiagnostics(cancellationToken: token).Where(d => d.Id == "CS8019").Select(d => d.Location.SourceSpan).ToList();
+
+  private static string Directive(SyntaxTree tree, TextSpan span) => tree.GetText().ToString(span).Trim();
+
   /// <summary>Drops the project-wide imports a file does not use; VB imports them into every file, C# needs them written.</summary>
-  private static void RemoveUnusedUsings(Dictionary<string, string> files, CSharpCompilation compilation, Dictionary<SyntaxTree, List<Diagnostic>> errors, CancellationToken token) {
+  private static void RemoveUnusedUsings(Dictionary<string, string> files, CSharpCompilation compilation, Dictionary<SyntaxTree, List<Diagnostic>> errors, HashSet<(string File, string Using)> needed, CancellationToken token) {
     foreach (var tree in compilation.SyntaxTrees) {
       if (errors.ContainsKey(tree))
         continue;
-      var unused = compilation.GetSemanticModel(tree).GetDiagnostics(cancellationToken: token).Where(d => d.Id == "CS8019").Select(d => d.Location.SourceSpan).ToList();
+      var unused = Unused(compilation, tree, token).Where(s => !needed.Contains((tree.FilePath, Directive(tree, s)))).ToList();
       if (unused.Count == 0)
         continue;
       var root = tree.GetRoot(token);
