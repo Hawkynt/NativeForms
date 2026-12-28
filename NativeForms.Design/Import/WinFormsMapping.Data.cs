@@ -48,11 +48,11 @@ public sealed partial class WinFormsMapping {
         Enum("Dock"),
         Convert("Font", WinFormsConversion.Font),
         Enum("RightToLeft"),
-        Drop("ImeMode", "The platform's input method handles text entry; NativeForms has no per-control IME mode."),
+        Drop("ImeMode", "The platform's input method handles text entry; NativeForms has no per-control IME mode.", Toolkit + "ImeMode.NoControl"),
         Compat("UseWaitCursor"),
         Compat("Region", "Kept on the control; no backend applies it as a shape yet, so the control stays rectangular."),
         Rename("ContextMenu", "ContextMenuStrip", "The .NET Framework ContextMenu becomes a ContextMenuStrip (#468)."),
-        Drop("CheckForIllegalCrossThreadCalls", "NativeForms does not check the calling thread of a control call; marshal to the UI thread with Invoke or BeginInvoke, as WinForms requires anyway."),
+        Drop("CheckForIllegalCrossThreadCalls", "NativeForms does not check the calling thread of a control call; marshal to the UI thread with Invoke or BeginInvoke, as WinForms requires anyway.", "false"),
       ],
       Events = [
         ..Same("Click", "DoubleClick", "DragDrop", "DragEnter", "DragLeave", "DragOver", "Enter", "HelpRequested", "KeyDown", "KeyPress", "KeyUp", "Leave", "LocationChanged", "MouseDoubleClick", "MouseDown", "MouseEnter", "MouseLeave", "MouseMove", "MouseUp", "Move", "PreviewKeyDown", "Resize", "SizeChanged", "TextChanged"),
@@ -114,8 +114,8 @@ public sealed partial class WinFormsMapping {
         Enum("TextAlign"),
         Enum("TextImageRelation").DefaultDiffers(Forms + "TextImageRelation.Overlay", "Image", "ImageIndex", "ImageKey"),
         Compat("FlatAppearance", "The toolkit keeps the colours as FlatBorderColor, FlatBorderSize, FlatMouseDownBackColor, FlatMouseOverBackColor and FlatCheckedBackColor; the package's FlatAppearance writes through to them."),
-        Drop("UseVisualStyleBackColor", VisualStyles),
-        Drop("UseCompatibleTextRendering", TextRendering),
+        Drop("UseVisualStyleBackColor", VisualStyles, "true"),
+        Drop("UseCompatibleTextRendering", TextRendering, "false"),
       ],
       Events = [
         ..Same("AutoSizeChanged", "CommandCanExecuteChanged", "CommandChanged", "CommandParameterChanged"),
@@ -177,7 +177,7 @@ public sealed partial class WinFormsMapping {
       IsBase = true,
       Properties = [
         ..Same("LargeChange", "Maximum", "Minimum", "SmallChange", "Value"),
-        Drop("ScaleScrollBarForDpiChange", "A NativeForms scroll bar always takes the platform's thickness for the display scale."),
+        Drop("ScaleScrollBarForDpiChange", "A NativeForms scroll bar always takes the platform's thickness for the display scale.", "true"),
       ],
       Events = [
         ..Same("Scroll", "ValueChanged"),
@@ -407,7 +407,7 @@ public sealed partial class WinFormsMapping {
         ..Same("AutoSize"),
         Enum("AutoSizeMode"),
         Enum("FlatStyle"),
-        Drop("UseCompatibleTextRendering", TextRendering),
+        Drop("UseCompatibleTextRendering", TextRendering, "false"),
       ],
       Events = [
         ..Same("AutoSizeChanged"),
@@ -468,7 +468,7 @@ public sealed partial class WinFormsMapping {
     Map("TabPage", "Panel", "TabPage") with {
       Properties = [
         ..Same("ImageIndex", "ImageKey", "ToolTipText"),
-        Drop("UseVisualStyleBackColor", VisualStyles),
+        Drop("UseVisualStyleBackColor", VisualStyles, "true"),
       ],
     },
 
@@ -509,7 +509,7 @@ public sealed partial class WinFormsMapping {
         Enum("ImageAlign"),
         Enum("LiveSetting"),
         Enum("TextAlign"),
-        Drop("UseCompatibleTextRendering", TextRendering),
+        Drop("UseCompatibleTextRendering", TextRendering, "false"),
       ],
       Events = [
         ..Same("AutoSizeChanged", "TextAlignChanged"),
@@ -583,7 +583,7 @@ public sealed partial class WinFormsMapping {
     Map("CheckedListBox", "ListBox", "CheckedListBox") with {
       Properties = [
         ..Same("CheckOnClick", "ThreeDCheckBoxes"),
-        Drop("UseCompatibleTextRendering", TextRendering),
+        Drop("UseCompatibleTextRendering", TextRendering, "false"),
       ],
       Events = [
         ..Same("ItemCheck"),
@@ -715,7 +715,7 @@ public sealed partial class WinFormsMapping {
         Enum("Sorting"),
         Enum("View").DefaultDiffers(Forms + "View.LargeIcon"),
         ..Same("RightToLeftLayout"),
-        Drop("UseCompatibleStateImageBehavior", "NativeForms has one state image behaviour, WinForms' with this off (what its designer writes): StateImageList images sit before the icon, and with CheckBoxes on images 0 and 1 stand for the check box."),
+        Drop("UseCompatibleStateImageBehavior", "NativeForms has one state image behaviour, WinForms' with this off (what its designer writes): StateImageList images sit before the icon, and with CheckBoxes on images 0 and 1 stand for the check box.", "false"),
       ],
       Events = [
         ..Same("AfterLabelEdit", "BeforeLabelEdit", "CacheVirtualItems", "ColumnClick", "ColumnReordered", "ColumnWidthChanged", "ColumnWidthChanging", "GroupCollapsedStateChanged", "GroupTaskLinkClick", "ItemActivate", "ItemCheck", "ItemChecked", "ItemDrag", "ItemMouseHover", "ItemSelectionChanged", "RetrieveVirtualItem", "SearchForVirtualItem", "SelectedIndexChanged", "VirtualItemsSelectionRangeChanged"),
@@ -908,7 +908,7 @@ public sealed partial class WinFormsMapping {
         SameWith("HeaderCell", "A view over the row: its Value, kept with the row item, paints in the row header; one assigned whole hands its settings over."),
         SameWith("Height", "Kept with the row item, at least its MinimumHeight; the row keeps the height the user drags it to."),
         SameWith("MinimumHeight", "Kept with the row item; 4 pixels while unset, where WinForms' default is 3."),
-        Drop("DividerHeight", "Rows have no divider of their own; the grid lines separate them."),
+        Drop("DividerHeight", "Rows have no divider of their own; the grid lines separate them.", "0"),
       ],
     },
     // The column types: the rewriter turns `new DataGridViewXxxColumn()` into an unbound DataGridViewColumn of the
@@ -928,7 +928,7 @@ public sealed partial class WinFormsMapping {
         SameWith("Visible", "A hidden column takes no space and the current cell leaves it, as in WinForms."),
         SameWith("ToolTipText", "The header's tip, shown while ShowCellToolTips is on; the column's TooltipSelector gives the cells theirs."),
         ..Same("Tag"),
-        Drop("DividerWidth", "Columns have no divider of their own; the grid lines separate them."),
+        Drop("DividerWidth", "Columns have no divider of their own; the grid lines separate them.", "0"),
         Drop("CellTemplate", "The grid keeps no cell objects: the column's Kind, which the column type gives, and its selectors stand for the template."),
         SameWith("HeaderCell", "A view over the column: its Value is HeaderText, its ToolTipText the column's; one assigned whole hands its settings over."),
       ],
@@ -1057,8 +1057,8 @@ public sealed partial class WinFormsMapping {
         Convert("PropertySort", WinFormsConversion.Enum, "NativeForms groups by category in the order the rows are added unless sorted; WinForms' default sorts by category and name.")
           .DefaultDiffers(Forms + "PropertySort.CategorizedAlphabetical"),
         SameWith("SelectedObject", "The object describes itself through IGridEditable instead of reflection: the importer marks each class of the project assigned to it [GridEditable] (and partial), so the source generator writes its rows, and reports any other object."),
-        SameWith("ToolbarVisible", "NativeForms hides the toolbar unless asked; WinForms shows it by default.").DefaultDiffers("true"),
-        Drop("UseCompatibleTextRendering", TextRendering),
+        SameWith("ToolbarVisible", "NativeForms hides the toolbar unless asked; WinForms shows it by default, and its designer writes nothing for it.").DefaultDiffers("true"),
+        Drop("UseCompatibleTextRendering", TextRendering, "false"),
         ..NoScrolling("a property grid").Where(static m => m.Source != "Scroll"),
         ..NoContainer("a property grid"),
       ],
@@ -1129,7 +1129,7 @@ public sealed partial class WinFormsMapping {
         Enum("LayoutStyle"),
         Enum("RenderMode"),
         Enum("TextDirection"),
-        Drop("AllowClickThrough", "NativeForms strips always act on the click that activates their window, which is what AllowClickThrough = true asks for; the designer writes it only then."),
+        Drop("AllowClickThrough", "NativeForms strips always act on the click that activates their window, which is what AllowClickThrough = true asks for; the designer writes it only then.", "true"),
         Enum("Dock").DefaultDiffers(Forms + "DockStyle.Top"),
       ],
       Events = [
@@ -1321,7 +1321,7 @@ public sealed partial class WinFormsMapping {
         Rename("Active", "Enabled", "The toolkit's own Active reads whether a tip is up."),
         ..Same("AutoPopDelay", "AutomaticDelay", "BackColor", "ForeColor", "InitialDelay", "IsBalloon", "OwnerDraw", "ReshowDelay", "StripAmpersands", "Tag", "ToolTipTitle", "UseAnimation", "UseFading"),
         Enum("ToolTipIcon"),
-        Drop("ShowAlways", "Tips always show, over an inactive form too, which is what ShowAlways = true asks for; the designer writes nothing for the default."),
+        Drop("ShowAlways", "Tips always show, over an inactive form too, which is what ShowAlways = true asks for; the designer writes nothing for the default.", "true"),
       ],
       Events = [
         ..Same("Draw", "Popup"),
@@ -1726,7 +1726,7 @@ public sealed partial class WinFormsMapping {
     Map("PrintPreviewControl", "Control", "PrintPreviewControl") with {
       Properties = [
         ..Same("AutoZoom", "Columns", "Document", "Rows", "StartPage", "Zoom"),
-        Drop("UseAntiAlias", AntiAliasedPreview),
+        Drop("UseAntiAlias", AntiAliasedPreview, "true"),
       ],
       Events = [
         ..Same("StartPageChanged"),
@@ -1735,7 +1735,7 @@ public sealed partial class WinFormsMapping {
     Map("PrintPreviewDialog", "Form", "PrintPreviewDialog") with {
       Properties = [
         ..Same("Document"),
-        Drop("UseAntiAlias", AntiAliasedPreview),
+        Drop("UseAntiAlias", AntiAliasedPreview, "true"),
       ],
     },
     // No NativeForms counterpart (yet).
@@ -1989,10 +1989,10 @@ public sealed partial class WinFormsMapping {
   /// its sizes from the designer on it (Browsable(false)), so it never shows bars and Scroll never fires.
   /// </summary>
   private static IEnumerable<WinFormsMemberMap> NoScrolling(string control) => [
-    Drop("AutoScroll", $"WinForms hides it on {control}, which does not scroll its own content."),
+    Drop("AutoScroll", $"WinForms hides it on {control}, which does not scroll its own content.", "false"),
     Drop("AutoScrollMargin", $"Only counts while AutoScroll is on, which WinForms hides on {control}: it does not scroll its own content."),
     Drop("AutoScrollMinSize", $"Only counts while AutoScroll is on, which WinForms hides on {control}: it does not scroll its own content."),
-    Drop("AutoScrollPosition", $"{char.ToUpperInvariant(control[0])}{control[1..]} does not scroll its own content, so it stays at the origin; assigning it moves nothing."),
+    Drop("AutoScrollPosition", $"{char.ToUpperInvariant(control[0])}{control[1..]} does not scroll its own content, so it stays at the origin; assigning it moves nothing.", "global::System.Drawing.Point.Empty"),
     Drop("HorizontalScroll", $"{char.ToUpperInvariant(control[0])}{control[1..]} does not scroll its own content, so it has no scroll bars of its own."),
     Drop("VerticalScroll", $"{char.ToUpperInvariant(control[0])}{control[1..]} does not scroll its own content, so it has no scroll bars of its own."),
     Drop("DockPadding", $"WinForms hides DockPadding on {control}, which docks no children of its own; set Padding instead."),
@@ -2074,7 +2074,7 @@ public sealed partial class WinFormsMapping {
   private static WinFormsMemberMap RenameHandler(string source, string target, string args, string note)
     => new(source, WinFormsMemberKind.Rename, target, WinFormsConversion.EventArgs, note, Args: args);
 
-  private static WinFormsMemberMap Drop(string name, string reason) => new(name, WinFormsMemberKind.Drop, Note: reason);
+  private static WinFormsMemberMap Drop(string name, string reason, string? readsAs = null) => new(name, WinFormsMemberKind.Drop, Note: reason) { ReadsAs = readsAs };
 
   /// <summary>A member the legacy-control conversion (#468) rewrites from the whole form; <paramref name="how"/> says what it does.</summary>
   private static WinFormsMemberMap Restructure(string name, string how) => Translate(name, new() { Structure = how });

@@ -246,7 +246,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return node;
     if (node.IsVar && _drawing)
       return node;
-    if ((this.TranslateRead(node, null, node.Identifier.ValueText) ?? this.CompatMember(node, null, node.Identifier.ValueText)) is { } tier)
+    if ((this.TranslateRead(node, null, node.Identifier.ValueText) ?? this.DroppedRead(node, null, node.Identifier.ValueText) ?? this.CompatMember(node, null, node.Identifier.ValueText)) is { } tier)
       return tier;
     // An event of the form itself, subscribed without "this." (Closing += Ask): renamed as this.Closing would be.
     if (model.GetSymbolInfo(node).Symbol is IEventSymbol { IsStatic: false, ContainingType: { } eventOwner }
@@ -306,7 +306,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return runtime;
     this.DrawingCompatMember(node);
 
-    if ((this.TranslateRead(node, node.Expression, name) ?? this.CompatMember(node, node.Expression, name)) is { } tier)
+    if ((this.TranslateRead(node, node.Expression, name) ?? this.DroppedRead(node, node.Expression, name) ?? this.CompatMember(node, node.Expression, name)) is { } tier)
       return tier;
 
     if (this.ThirdPartyRename(node) is { } renamedPath)

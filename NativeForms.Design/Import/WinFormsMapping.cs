@@ -155,6 +155,13 @@ public sealed record WinFormsMemberMap(
   public string? WinFormsDefault { get; init; }
 
   /// <summary>
+  /// For a <see cref="WinFormsMemberKind.Drop"/> property: the value a read of it becomes, as a C# expression in
+  /// toolkit terms (<c>false</c>), where NativeForms always behaves as that one value says (#716).
+  /// <see langword="null"/>: a read has no answer, so the import reports it.
+  /// </summary>
+  public string? ReadsAs { get; init; }
+
+  /// <summary>
   /// With <see cref="WinFormsDefault"/>: the members of which <c>InitializeComponent</c> must assign at least
   /// one before the default is written, because the default changes nothing without them (a button's
   /// <c>TextImageRelation</c> without an image). Empty: always.

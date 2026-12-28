@@ -4780,6 +4780,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       sample's user control) goes and is reported as adjusted, as `InitializeComponent`'s do; a receiver or
       value with a call or a creation stays for the compiler check. A converted `Program.cs` keeps
       `[STAThread]` unguarded under the SDK's implicit usings (#626, `WinFormsRuntimeApiTests`)
+- [x] A code-behind read of a property the table drops is the importer's own (#716): where NativeForms always
+      behaves as one value says (`ImeMode.NoControl`, `UseCompatibleTextRendering` false; `WinFormsMemberMap.ReadsAs`)
+      the read becomes that value; any other read, `?.` and property patterns included, is reported under the
+      member's name with the reason it is dropped, and its statement kept under `#if WINFORMS_ORIGINAL`
+      (`DroppedReadsTests`)
 - [x] `DataBindings.Add` used as a value (an expression body, a local, a return) gets compiled members too (#626):
       the call that returns the binding stays and passes them as the `memberPath:`/`propertyMember:` arguments the
       toolkit's name-based `Add` takes (`DataBindingsImportTests`, `DataBindingsTests`)
