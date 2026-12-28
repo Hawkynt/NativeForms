@@ -497,6 +497,19 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public byte[]? GetFontTable(Font font, string tag) => this.FontTables?.Invoke(font, tag);
 
+  /// <summary>The families the platform plays to have installed; none by default.</summary>
+  public string[] FontFamilies { get; set; } = [];
+
+  public IReadOnlyList<string> GetFontFamilies() => this.FontFamilies;
+
+  /// <summary>The fonts the application brought along, with where their files lie.</summary>
+  public List<(byte[] File, string? Path)> AddedFonts { get; } = [];
+
+  public bool AddFont(byte[] file, string? path) {
+    this.AddedFonts.Add((file, path));
+    return true;
+  }
+
   public Size MeasureLabelText(string text, Font font)
       => this.LabelTextMeasure is { } measure ? measure(text, font) : this.MeasureText(text, font);
 

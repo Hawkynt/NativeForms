@@ -1135,6 +1135,66 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_FontsOfTheApplicationAndThePlatform_Then_TheyConvertBuildAndRun() {
+    const string drawing = """
+      using System;
+      using System.Drawing;
+      using System.Drawing.Text;
+      using System.IO;
+      using System.Linq;
+      using System.Runtime.InteropServices;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        private readonly PrivateFontCollection fonts = new PrivateFontCollection();
+        private readonly ComboBox names = new ComboBox();
+        public string Load(string path) {
+          byte[] data = File.ReadAllBytes(path);
+          IntPtr memory = Marshal.AllocCoTaskMem(data.Length);
+          Marshal.Copy(data, 0, memory, data.Length);
+          fonts.AddMemoryFont(memory, data.Length);
+          Marshal.FreeCoTaskMem(memory);
+          fonts.AddFontFile(path);
+          names.Font = new Font(fonts.Families[0], 12f, FontStyle.Bold);
+          using (var family = new FontFamily("NativeForms Shapes", fonts))
+            return names.Font.Name + "/" + fonts.Families.Length + "/" + family.GetName(0);
+        }
+        public string List() {
+          using (InstalledFontCollection installed = new InstalledFontCollection()) {
+            FontCollection all = installed;
+            foreach (FontFamily family in all.Families)
+              if (family.IsStyleAvailable(FontStyle.Regular))
+                names.Items.Add(family.Name);
+          }
+          return names.Items.Count + "/" + FontFamily.Families.Count() + "/" + FontFamily.Families.Any(f => f.Name == "Arial");
+        }
+        protected override void OnPaint(PaintEventArgs e) {
+          base.OnPaint(e);
+          e.Graphics.DrawString(FontFamily.GetFamilies(e.Graphics)[0].Name, names.Font, Brushes.Black, 0, 0);
+        }
+      }
+      """;
+    var result = Convert(drawing, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+    });
+
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    try {
+      var path = Path.Combine(TestContext.CurrentContext.TestDirectory, "shapes.ttf");
+      Assert.That(form.GetType().GetMethod("Load")!.Invoke(form, [path]), Is.EqualTo("NativeForms Shapes/1/NativeForms Shapes"));
+      Assert.That(form.GetType().GetMethod("List")!.Invoke(form, []), Is.EqualTo("2/2/True"));
+    } finally {
+      BackendRegistry.Clear();
+    }
+  }
+
+  [Test]
   public void Given_ContainersPartsOfImagesAndWhatFits_Then_TheyConvertBuildAndRun() {
     const string drawing = """
       using System;

@@ -283,6 +283,21 @@ public interface IPlatformBackend {
   byte[]? GetFontTable(Font font, string tag) => null;
 
   /// <summary>
+  /// The names of the installed font families that have outlines, sorted; those <see cref="AddFont"/> added are not
+  /// among them. Empty where the platform lists none.
+  /// </summary>
+  IReadOnlyList<string> GetFontFamilies() => [];
+
+  /// <summary>
+  /// Lends the application a font it brings along: until the process ends, <see cref="Font"/>s of the family names in
+  /// <paramref name="file"/> are drawn with it, and no other application sees it.
+  /// </summary>
+  /// <param name="file">The font file, a collection included.</param>
+  /// <param name="path">Where the file lies, or <see langword="null"/> for one that is in memory only.</param>
+  /// <returns>Whether the platform took it.</returns>
+  bool AddFont(byte[] file, string? path) => false;
+
+  /// <summary>
   /// Shows the platform's native message box, application-modal, and blocks until the user picks a
   /// button. With an <paramref name="owner"/> the box is owned by (transient to) that window.
   /// Returns which button was pressed.

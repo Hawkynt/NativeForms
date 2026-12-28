@@ -37,6 +37,7 @@ internal sealed class LoopBackend : IPlatformBackend {
   public IBitmapSurface CreateBitmapSurface(int width, int height, Color background) => new LoopBitmap(width, height, background);
   public ITimerPeer CreateTimer() => throw new NotSupportedException();
   public INotifyIconPeer CreateNotifyIcon() => throw new NotSupportedException();
+  public IReadOnlyList<string> GetFontFamilies() => ["Arial", "Verdana"];
   public Size GetScreenSize() => new(1920, 1080);
   public Size MeasureText(string text, Font font) => new(text.Length * 7, 16);
   public DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer? owner = null) => DialogResult.OK;

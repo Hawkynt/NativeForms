@@ -23,9 +23,6 @@ public sealed partial class GdiPlusMapping {
   /// <summary>Why drawing on or capturing the screen outside a window has no counterpart.</summary>
   internal const string NoScreen = "Drawing on or capturing the screen outside the application's windows has no counterpart: Wayland and macOS let an application draw only in its own windows.";
 
-  /// <summary>Why font collections have no counterpart.</summary>
-  internal const string NoFontCollections = "The backends offer no list of installed or private font families: a font is named by its family, and the platform finds it.";
-
   /// <summary>Why device-context state and cached device bitmaps have no counterpart.</summary>
   internal const string NoDeviceContext = "GDI device-context state and device-dependent cached bitmaps have no counterpart: each backend owns its drawing state.";
 
@@ -45,7 +42,7 @@ public sealed partial class GdiPlusMapping {
   internal const string NoStringUnit = "No public member takes a StringUnit: text is measured and drawn in pixels.";
 
   /// <summary>The notes of members and types that are out of scope for good, not merely unsupported yet.</summary>
-  internal static readonly HashSet<string> OutOfScopeNotes = [Win32Handles, NoCmyk, NoMetafiles, NoScreen, NoFontCollections, NoDeviceContext, NoDesignerChrome, NoExecutableIcons, NoDigitSubstitution, NoTypeConverters, NoStringUnit];
+  internal static readonly HashSet<string> OutOfScopeNotes = [Win32Handles, NoCmyk, NoMetafiles, NoScreen, NoDeviceContext, NoDesignerChrome, NoExecutableIcons, NoDigitSubstitution, NoTypeConverters, NoStringUnit];
 
   private static GdiPlusMemberMap No(string member, string area, string note) => new(member, WinFormsTier.Unsupported, area, note);
 
@@ -752,7 +749,7 @@ public sealed partial class GdiPlusMapping {
       ],
     },
     new("System.Drawing.FontFamily", "Hawkynt.NativeForms.WinForms.Drawing.FontFamily", "text") {
-      Note = "A family name, which converts to the name where the toolkit's font takes one (`new Font(family, 9f)`); the generic families are the platform's faces; every style is available, as the backend synthesises it; metrics are the font's own, in its design units.",
+      Note = "A family name, which converts to the name where the toolkit's font takes one (`new Font(family, 9f)`); the generic families are the platform's faces; every style is available, as the backend synthesises it; metrics are the font's own, in its design units; `new FontFamily(name)` takes any name, installed or not, as the platform finds a font for it.",
       Members = [
         Ok("Name", "text"),
         Ok("GetName", "text"),
@@ -765,21 +762,24 @@ public sealed partial class GdiPlusMapping {
         Ok("Dispose", "text"),
         Ok("GetCellAscent", "text"),
         Ok("GetCellDescent", "text"),
-        No("Families", "text", NoFontCollections),
-        No("GetFamilies", "text", NoFontCollections),
+        Ok("Families", "text"),
+        Ok("GetFamilies", "text"),
       ],
     },
     new("System.Drawing.Text.GenericFontFamilies", "Hawkynt.NativeForms.WinForms.Drawing.GenericFontFamilies", "text") {
       AllMembers = true,
     },
-    new("System.Drawing.Text.PrivateFontCollection", null, "text") {
-      Note = NoFontCollections,
+    new("System.Drawing.Text.PrivateFontCollection", "Hawkynt.NativeForms.WinForms.Drawing.PrivateFontCollection", "text") {
+      AllMembers = true,
+      Note = "The platform lends the fonts of the file or the memory to the process until it ends, so they are also found by name; a variable font is there under its own name, without its named instances.",
     },
-    new("System.Drawing.Text.InstalledFontCollection", null, "text") {
-      Note = NoFontCollections,
+    new("System.Drawing.Text.InstalledFontCollection", "Hawkynt.NativeForms.WinForms.Drawing.InstalledFontCollection", "text") {
+      AllMembers = true,
+      Note = "The outline families the platform lists (GDI, fontconfig, Core Text).",
     },
-    new("System.Drawing.Text.FontCollection", null, "text") {
-      Note = NoFontCollections,
+    new("System.Drawing.Text.FontCollection", "Hawkynt.NativeForms.WinForms.Drawing.FontCollection", "text") {
+      AllMembers = true,
+      Note = "The families, sorted by name.",
     },
     new("System.Drawing.Imaging.Metafile", null, "images") {
       Note = NoMetafiles,

@@ -150,6 +150,12 @@ internal sealed class OpenTypeFace {
     }
   }
 
+  /// <summary>Drops the faces read so far: a name may stand for another one once a font is added.</summary>
+  internal static void Forget() {
+    lock (_faces)
+      _faces.Clear();
+  }
+
   /// <summary>Reads the tables, or gives <see langword="null"/> when they are no font.</summary>
   internal static OpenTypeFace? Read(Func<string, byte[]?> table) {
     if (table("head") is not { Length: >= 54 } head || table("hhea") is not { Length: >= 36 } horizontal || U16(head, 18) == 0)
