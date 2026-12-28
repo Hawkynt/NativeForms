@@ -40,7 +40,7 @@ internal sealed partial class WinFormsRewriter {
       return null;
 
     var (draws, missing) = this.DrawingUse(node);
-    var uncreatable = this.UnconvertedImageCreations(node, draws).ToList();
+    var uncreatable = this.UnconvertedImageCreations(node).ToList();
     if (!draws && uncreatable.Count == 0)
       return null;
     missing.UnionWith(uncreatable);
@@ -128,7 +128,7 @@ internal sealed partial class WinFormsRewriter {
   /// <c>new Bitmap(…)</c> of a file, a stream or another image, as the package's <c>Bitmaps</c>: the loaded image, or
   /// an off-screen bitmap with the image drawn on it; <see langword="null"/> for any other constructor.
   /// </summary>
-  private ExpressionSyntax? BitmapCreation(ObjectCreationExpressionSyntax node, ObjectCreationExpressionSyntax result) {
+  private ExpressionSyntax? BitmapCreation(BaseObjectCreationExpressionSyntax node, BaseObjectCreationExpressionSyntax result) {
     if (designer || node.ArgumentList?.Arguments is not { Count: > 0 } original || result.ArgumentList?.Arguments is not { Count: > 0 } visited)
       return null;
     if (this.BitmapLoad(original) is not { } method)
@@ -153,34 +153,44 @@ internal sealed partial class WinFormsRewriter {
     };
   }
 
-  /// <summary>Whether <c>new Bitmap(…)</c> is an empty off-screen bitmap: (width, height).</summary>
+  /// <summary>Whether <c>new Bitmap(…)</c> is an empty off-screen bitmap: (width, height), alone or with a pixel format or a surface.</summary>
   private bool IsEmptyBitmap(SeparatedSyntaxList<ArgumentSyntax> arguments)
-    => arguments.Count == 2
-      && model.GetTypeInfo(arguments[0].Expression).Type?.SpecialType == SpecialType.System_Int32
-      && model.GetTypeInfo(arguments[1].Expression).Type?.SpecialType == SpecialType.System_Int32;
-
-  /// <summary>
-  /// Whether <c>new Bitmap(…)</c> is an empty bitmap of a pixel format or for a surface: (width, height, format) or
-  /// (width, height, graphics).
-  /// </summary>
-  private bool IsFormattedBitmap(SeparatedSyntaxList<ArgumentSyntax> arguments)
-    => arguments.Count == 3
+    => arguments.Count is 2 or 3
       && model.GetTypeInfo(arguments[0].Expression).Type?.SpecialType == SpecialType.System_Int32
       && model.GetTypeInfo(arguments[1].Expression).Type?.SpecialType == SpecialType.System_Int32
-      && model.GetTypeInfo(arguments[2].Expression).Type?.ToDisplayString() is "System.Drawing.Imaging.PixelFormat" or "System.Drawing.Graphics";
+      && (arguments.Count == 2 || model.GetTypeInfo(arguments[2].Expression).Type?.ToDisplayString() is "System.Drawing.Imaging.PixelFormat" or "System.Drawing.Graphics");
+
+  /// <summary><c>Bitmap b = new(8, 4)</c>: a target-typed <c>new</c> of an image converts as the named one does; any other keeps its type from the target.</summary>
+  public override SyntaxNode? VisitImplicitObjectCreationExpression(ImplicitObjectCreationExpressionSyntax node) {
+    var result = (ImplicitObjectCreationExpressionSyntax)base.VisitImplicitObjectCreationExpression(node)!;
+    return this.ImageCreation(node, result, model.GetTypeInfo(node).Type?.ToDisplayString()) ?? result;
+  }
+
+  /// <summary>
+  /// <c>new Bitmap(…)</c> or <c>new Icon(…)</c> as the package's factory, in drawing code or not: a toolkit image is an
+  /// interface, so a plain <c>new</c> of it would not compile. A bitmap of a pixel format or for a surface is 32-bit
+  /// and at 96 DPI whatever was asked.
+  /// </summary>
+  private ExpressionSyntax? ImageCreation(BaseObjectCreationExpressionSyntax node, BaseObjectCreationExpressionSyntax result, string? source)
+    => source switch {
+      "System.Drawing.Bitmap" when !designer && node.ArgumentList is { } sides && this.IsEmptyBitmap(sides.Arguments)
+        => ParseExpression($"global::{Shim}.Bitmaps.Create({string.Join(", ", result.ArgumentList!.Arguments)})").WithTriviaFrom(node),
+      "System.Drawing.Bitmap" => this.BitmapCreation(node, result),
+      "System.Drawing.Icon" => this.IconCreation(node, result),
+      _ => null,
+    };
 
   /// <summary>
   /// The image constructors in the member the importer cannot turn into the package's <c>Bitmaps</c>: a toolkit image
-  /// is an interface, so such a <c>new</c> would not compile anywhere, in drawing code or not. A bitmap of a pixel
-  /// format converts only in a member that <paramref name="draws"/>.
+  /// is an interface, so such a <c>new</c> would not compile anywhere, in drawing code or not.
   /// </summary>
-  private IEnumerable<string> UnconvertedImageCreations(SyntaxNode member, bool draws) {
-    foreach (var creation in member.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()) {
+  private IEnumerable<string> UnconvertedImageCreations(SyntaxNode member) {
+    foreach (var creation in member.DescendantNodes().OfType<BaseObjectCreationExpressionSyntax>()) {
       if (model.GetSymbolInfo(creation).Symbol is not IMethodSymbol { ContainingType: { } owner } constructor)
         continue;
       var arguments = creation.ArgumentList?.Arguments ?? default;
       var converts = owner.ToDisplayString() switch {
-        "System.Drawing.Bitmap" => this.IsEmptyBitmap(arguments) || draws && this.IsFormattedBitmap(arguments) || arguments.Count > 0 && this.BitmapLoad(arguments) is not null,
+        "System.Drawing.Bitmap" => this.IsEmptyBitmap(arguments) || arguments.Count > 0 && this.BitmapLoad(arguments) is not null,
         "System.Drawing.Icon" => this.IconLoad(arguments) is not null,
         "System.Drawing.Image" => false,
         _ => true,
@@ -207,7 +217,7 @@ internal sealed partial class WinFormsRewriter {
   /// <c>new Icon(…)</c> of a file, a stream or another icon, with or without a size, as the package's <c>Icons</c>:
   /// the loaded entry closest to the size, or the icon scaled; <see langword="null"/> for any other constructor.
   /// </summary>
-  private ExpressionSyntax? IconCreation(ObjectCreationExpressionSyntax node, ObjectCreationExpressionSyntax result) {
+  private ExpressionSyntax? IconCreation(BaseObjectCreationExpressionSyntax node, BaseObjectCreationExpressionSyntax result) {
     if (designer || node.ArgumentList?.Arguments is not { Count: >= 1 and <= 3 } original || result.ArgumentList?.Arguments is not { } visited)
       return null;
     if (this.IconLoad(original) is not { } method)
