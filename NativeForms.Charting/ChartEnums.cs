@@ -572,3 +572,21 @@ public enum ChartColorPalette {
   /// <summary><see cref="Chart.CustomColors"/>; the theme palette while those are empty.</summary>
   Custom,
 }
+
+/// <summary>How a chart's data appears (<see cref="Chart.AnimationStyle"/>).</summary>
+public enum ChartAnimationStyle {
+  /// <summary>At once.</summary>
+  None,
+
+  /// <summary>Fading in.</summary>
+  Fade,
+
+  /// <summary>Growing out of the zero line, or from the middle where there are no axes.</summary>
+  Grow,
+
+  /// <summary>Moving in from the left.</summary>
+  Slide,
+
+  /// <summary>Growing, and swinging back a few times before coming to rest.</summary>
+  Bounce,
+}

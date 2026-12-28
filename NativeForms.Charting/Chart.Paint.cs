@@ -11,6 +11,7 @@ public partial class Chart {
     ArgumentNullException.ThrowIfNull(e);
     var g = e.Graphics;
     this.EnsureLayout(g);
+    this.BeginAnimation();
     var theme = this.Theme;
     var client = new Rectangle(0, 0, this.Width, this.Height);
     g.FillRectangle(this.BackColor, client);
@@ -81,14 +82,20 @@ public partial class Chart {
 
     // Markers on the edge of the plot stay whole; data beyond a fixed axis range is cut off.
     var overhang = this.Scale(8);
+    var slides = context.UsesAxes && this.IsSliding;
+    if (slides)
+      g.PushClip(plot);
     g.PushClip(context.UsesAxes ? Rectangle.Intersect(Rectangle.Inflate(plot, overhang, overhang), context.Bounds) : context.Bounds);
+    var data = this.Animated(g, context);
     for (var i = 0; i < context.GroupCount; ++i)
-      context.Use(i).Render(context, g);
+      context.Use(i).Render(context, data);
 
     g.PopClip();
     for (var i = 0; i < context.GroupCount; ++i)
       foreach (var series in context.Groups[i].Series)
-        ChartRenderer.DrawLabels(context, g, series);
+        ChartRenderer.DrawLabels(context, data, series);
+    if (slides)
+      g.PopClip();
 
     if (!context.UsesAxes)
       return;

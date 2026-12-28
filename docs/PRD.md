@@ -2615,7 +2615,9 @@ strategy (may differ per platform; note exceptions inline).
         `Renko`, `PointFigure`; `Options.BoxSize` and `ReversalAmount` (`FinancialChartTests`)
   - [x] Specialized: `Funnel`, `Pyramid`, `Gauge`, `CircularGauge` (zones by `ChartAxis.StripLines`),
         `WordCloud`, `Pictogram`, `IconArray`, `Venn`, `EulerDiagram` (`SetOverlap`) (`SpecializedChartTests`)
-  - [ ] Animation styles without per-frame allocation
+  - [x] Animation: `EnableAnimation`, `AnimationStyle` (`Fade`, `Grow`, `Slide`, `Bounce`), `AnimationDuration`,
+        `Animate()`; one reused surface over the paint's own moves the shapes of every type, no allocation per
+        frame, nothing with reduced motion or in lite mode (`ChartAnimationTests`)
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search
       result never materialises every item. Currently every row is a live object

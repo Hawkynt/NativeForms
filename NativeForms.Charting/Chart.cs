@@ -332,6 +332,7 @@ public partial class Chart : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override void OnUnrealized() {
     base.OnUnrealized();
+    this.DropAnimationTimer();
     _tip?.Dispose();
     _tip = null;
   }
