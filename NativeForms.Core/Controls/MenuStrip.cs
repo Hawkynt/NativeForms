@@ -37,10 +37,10 @@ public partial class MenuStrip : ToolStripBase {
   /// <summary>The control that had the focus before the bar took it for a menu, which gets it back after.</summary>
   private Control? _focusReturn;
 
-  /// <summary>Cached per-item pixel widths, index-aligned with <see cref="ToolStripBase.Items"/>; 0 marks an
+  /// <summary>Cached size per item, index-aligned with <see cref="ToolStripBase.Items"/>; width 0 marks an
   /// unmeasured slot. Invalidated by the Items.Changed hook, by (un)realization and by a theme
   /// font swap, so per-event hit-testing stops re-measuring text natively on every mouse move.</summary>
-  private int[]? _itemWidths;
+  private Size[]? _itemSizes;
 
   /// <summary>The theme font the cache was measured with; a different snapshot voids it.</summary>
   private Font _measuredFont;
@@ -81,7 +81,9 @@ public partial class MenuStrip : ToolStripBase {
   public MenuStrip() {
     this.AutoSize = true;
     this.Items.Changed += (_, _) => {
-      _itemWidths = null;
+      _itemSizes = null;
+      if (!_measuring) // a MeasureItem handler that changes its item has the next pass measure it again, not this one
+        this.GrowToContentHeight();
       this.Invalidate();
     };
   }
@@ -271,6 +273,9 @@ public partial class MenuStrip : ToolStripBase {
   /// <summary>Set while one top-level menu replaces another, so the close in between is no deactivation.</summary>
   private bool _switching;
 
+  /// <summary>Set while an item's <see cref="ToolStripMenuItem.MeasureItem"/> runs.</summary>
+  private bool _measuring;
+
   /// <summary>Raised when the bar enters menu mode: the first of its drop-downs opens.</summary>
   public event EventHandler? MenuActivate;
 
@@ -286,13 +291,27 @@ public partial class MenuStrip : ToolStripBase {
   /// <summary>The Windows Forms default of 200×24.</summary>
   protected override Size DefaultSize => new(200, 24);
 
-  /// <summary>One text line plus the padding above and below it.</summary>
-  private protected override int MinimumContentHeight
-      => this.AutoSize ? (this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + 8 : 0;
+  /// <summary>One text line plus the padding above and below it, or more for an item with a taller font or one the application measures taller.</summary>
+  private protected override int MinimumContentHeight {
+    get {
+      if (!this.AutoSize)
+        return 0;
+
+      var height = this.LineHeight(this.Theme.DefaultFont);
+      for (var i = 0; i < this.Items.Count; ++i)
+        if (this.Items[i] is { Available: true } item && (item.Font is not null || item is ToolStripMenuItem { OwnerDraw: true }))
+          height = Math.Max(height, this.ItemSize(i, item).Height);
+
+      return height;
+    }
+  }
+
+  /// <summary>The height a caption in <paramref name="font"/> needs on the bar.</summary>
+  private int LineHeight(Font font) => (this.Backend?.MeasureText("Ag", font).Height ?? 0) + 8;
 
   private protected override void OnRealized(IControlPeer peer) {
+    _itemSizes = null; // measurements now come from the live backend
     base.OnRealized(peer);
-    _itemWidths = null; // measurements now come from the live backend
   }
 
   private protected override void OnUnrealized() {
@@ -300,7 +319,7 @@ public partial class MenuStrip : ToolStripBase {
     _dropDown?.CloseAll();
     _dropDown = null;
     _openIndex = -1;
-    _itemWidths = null;
+    _itemSizes = null;
     _focusReturn = null;
   }
 
@@ -374,7 +393,7 @@ public partial class MenuStrip : ToolStripBase {
       text.Selected = active;
       text.Pressed = open;
       text.Text = item.DisplayText;
-      text.TextFont = theme.DefaultFont;
+      text.TextFont = item.Font ?? theme.DefaultFont;
       text.TextColor = !item.Enabled ? theme.DisabledText : active ? theme.SelectionText : theme.ControlText;
       text.TextDirection = ToolStripTextDirection.Horizontal;
       text.TextFormat = TextFormatFlags.VerticalCenter | TextFormatFlags.Left;
@@ -570,37 +589,45 @@ public partial class MenuStrip : ToolStripBase {
 
   /// <summary>The pixel width of the top-level item at <paramref name="index"/>, from the cache
   /// when it is warm, measured (and cached) otherwise.</summary>
-  private int ItemWidth(int index, ToolStripItem item) {
+  private int ItemWidth(int index, ToolStripItem item) => this.ItemSize(index, item).Width;
+
+  /// <summary>As <see cref="ItemWidth"/>, with the height the item needs.</summary>
+  private Size ItemSize(int index, ToolStripItem item) {
     var font = this.Theme.DefaultFont;
-    var cache = _itemWidths;
+    var cache = _itemSizes;
     if (cache is null || cache.Length != this.Items.Count || _measuredFont != font) {
-      _itemWidths = cache = new int[this.Items.Count];
+      _itemSizes = cache = new Size[this.Items.Count];
       _measuredFont = font;
     }
 
-    var width = cache[index];
-    if (width == 0)
-      cache[index] = width = this.MeasureItemWidth(index, item);
+    var size = cache[index];
+    if (size.Width == 0)
+      cache[index] = size = this.MeasureItem(index, item);
 
-    return width;
+    return size;
   }
 
   /// <summary>Measures one top-level item: padded caption plus an optional icon.</summary>
-  private int MeasureItemWidth(int index, ToolStripItem item) {
+  private Size MeasureItem(int index, ToolStripItem item) {
+    var height = this.LineHeight(item.Font ?? this.Theme.DefaultFont);
     if (!item.AutoSize && item.Size.Width > 0)
-      return item.Size.Width;
+      return new(item.Size.Width, height);
 
     var width = (2 * ItemPadding) + this.MeasureItemText(item);
     if (item.HasIcon)
       width += 20;
 
     if (item is not ToolStripMenuItem { OwnerDraw: true } drawn || this.Backend is not { } backend)
-      return width;
+      return new(width, height);
 
     IBitmapSurface? surface = null;
+    var outer = _measuring;
+    _measuring = true;
     try {
-      return (2 * ItemPadding) + drawn.MeasureOwnerDrawn(backend, ref surface, this.Theme, index, new(width - (2 * ItemPadding), this.Height)).Width;
+      var size = drawn.MeasureOwnerDrawn(backend, ref surface, this.Theme, index, new(width - (2 * ItemPadding), height));
+      return new((2 * ItemPadding) + size.Width, size.Height);
     } finally {
+      _measuring = outer;
       surface?.Dispose();
     }
   }
@@ -652,7 +679,7 @@ public partial class MenuStrip : ToolStripBase {
 
   /// <summary>Measures an item's caption with the backend's text engine (falls back to zero before realization).</summary>
   private int MeasureItemText(ToolStripItem item)
-      => this.Backend?.MeasureText(item.DisplayText, this.Theme.DefaultFont).Width ?? 0;
+      => this.Backend?.MeasureText(item.DisplayText, item.Font ?? this.Theme.DefaultFont).Width ?? 0;
 
   /// <summary>Depth-first shortcut dispatch over an item tree, through each item's <see cref="ToolStripItem.ProcessCmdKey"/>.</summary>
   private bool DispatchShortcut(ToolStripItemCollection items, Keys keyData) {

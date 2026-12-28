@@ -73,9 +73,9 @@ public static class MenuCompat {
     /// <summary>
     /// A copy of the item with copies of its drop-down items, as WinForms' <c>MenuItem.CloneMenu()</c>. Clicking a
     /// copy clicks the original, so the original's <c>Click</c> handlers run, with the original as sender, and
-    /// highlighting it runs the original's <c>Highlighted</c> handlers; its <c>DropDownOpening</c>,
-    /// <c>SelectedChanged</c>, <c>DrawItem</c> and <c>MeasureItem</c> handlers stay with the original, so the menu draws
-    /// the copy of an owner-drawn item in the theme.
+    /// highlighting it runs the original's <c>Highlighted</c> handlers. The original measures and draws the copy of an
+    /// owner-drawn item, its overrides included. Its <c>DropDownOpening</c> and <c>SelectedChanged</c> handlers stay
+    /// with the original.
     /// </summary>
     public ToolStripMenuItem CloneMenu() {
       var copy = new ToolStripMenuItem();
@@ -113,8 +113,11 @@ public static class MenuCompat {
       item.RightToLeft = source.RightToLeft;
       item.Break = source.Break;
       item.BarBreak = source.BarBreak;
+      item.OwnerDraw = source.OwnerDraw;
       item.Click += (_, _) => source.PerformClick();
       item.Highlighted += (_, _) => source.PerformHighlight();
+      item.MeasureItem += (_, e) => source.PerformMeasureItem(e);
+      item.DrawItem += (_, e) => source.PerformDrawItem(e);
       foreach (var child in source.DropDownItems)
         item.DropDownItems.Add(CloneItem(child));
     }

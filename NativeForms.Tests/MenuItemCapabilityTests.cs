@@ -1,6 +1,8 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
+using Font = Hawkynt.NativeForms.Drawing.Font;
+using FontStyle = Hawkynt.NativeForms.Drawing.FontStyle;
 
 namespace Hawkynt.NativeForms.Tests;
 
@@ -13,10 +15,10 @@ internal sealed class MenuItemCapabilityTests {
   private static HeadlessPopupPeer Popup(HeadlessBackend backend, int index = 0)
       => backend.Created.OfType<HeadlessPopupPeer>().ElementAt(index);
 
-  private static HeadlessPopupPeer Show(ContextMenuStrip menu, out HeadlessBackend backend, Panel? panel = null) {
+  private static HeadlessPopupPeer Show(ContextMenuStrip menu, out HeadlessBackend backend, Panel? panel = null, Func<string, Font, Size>? measure = null) {
     panel ??= new Panel();
     panel.Bounds = new(10, 10, 200, 150);
-    backend = new HeadlessBackend();
+    backend = new HeadlessBackend { TextMeasure = measure };
     var form = new Form();
     form.Controls.Add(panel);
     Application.Run(form, backend);
@@ -25,9 +27,9 @@ internal sealed class MenuItemCapabilityTests {
     return Popup(backend);
   }
 
-  private static HeadlessCanvasPeer ShowBar(MenuStrip strip, out HeadlessBackend backend) {
+  private static HeadlessCanvasPeer ShowBar(MenuStrip strip, out HeadlessBackend backend, Func<string, Font, Size>? measure = null) {
     strip.Bounds = new(0, 0, 300, 24);
-    backend = new HeadlessBackend();
+    backend = new HeadlessBackend { TextMeasure = measure };
     var form = new Form();
     form.Controls.Add(strip);
     Application.Run(form, backend);
@@ -183,6 +185,110 @@ internal sealed class MenuItemCapabilityTests {
     Assert.Multiple(() => {
       Assert.That(drawn.Distinct(), Is.EqualTo(new[] { new Rectangle(0, 0, 70 + (2 * MenuStrip.ItemPadding), 24) }));
       Assert.That(g.DrewText("File"), Is.False);
+    });
+  }
+
+  [Test]
+  public void Given_AnOwnerDrawnBarItem_When_ItMeasuresTaller_Then_TheBarGrowsToIt() {
+    var strip = new MenuStrip();
+    var item = new ToolStripMenuItem("File") { OwnerDraw = true };
+    var asked = new List<int>();
+    item.MeasureItem += (_, e) => {
+      asked.Add(e.ItemHeight);
+      e.ItemHeight += 20;
+    };
+    strip.Items.Add(item);
+    var canvas = ShowBar(strip, out var backend);
+    var line = backend.MeasureText("Ag", backend.Theme.DefaultFont).Height + 8;
+    canvas.RaisePaint();
+    strip.Items.Add(new ToolStripMenuItem("Edit"));
+    canvas.RaisePaint();
+    Assert.Multiple(() => {
+      Assert.That(strip.Height, Is.EqualTo(line + 20), "measured again, the item starts at the themed height and not at the bar's");
+      Assert.That(asked, Is.All.EqualTo(line));
+      Assert.That(item.Bounds.Height, Is.EqualTo(strip.Height));
+    });
+  }
+
+  [Test]
+  public void Given_AShownBar_When_ATallOwnerDrawnItemIsAdded_Then_TheBarGrowsUnlessItsHeightIsFixed() {
+    static int HeightWith(bool autoSize) {
+      var strip = new MenuStrip { AutoSize = autoSize };
+      strip.Items.Add(new ToolStripMenuItem("File"));
+      ShowBar(strip, out _);
+      var item = new ToolStripMenuItem("Logo") { OwnerDraw = true };
+      item.MeasureItem += (_, e) => e.ItemHeight = 50;
+      strip.Items.Add(item);
+      return strip.Height;
+    }
+
+    Assert.That((HeightWith(true), HeightWith(false)), Is.EqualTo((50, 24)));
+  }
+
+  [Test]
+  public void Given_AMeasureHandlerThatChangesItsItem_Then_MeasuringEnds() {
+    var strip = new MenuStrip();
+    var item = new ToolStripMenuItem("0") { OwnerDraw = true };
+    var count = 0;
+    item.MeasureItem += (_, _) => {
+      if (++count < 1000)
+        item.Text = count.ToString();
+    };
+    strip.Items.Add(item);
+    ShowBar(strip, out _).RaisePaint();
+    Assert.That(count, Is.LessThan(20));
+  }
+
+  // --- Fonts ------------------------------------------------------------------------------------
+
+  [Test]
+  public void Given_AnItemWithAFont_When_TheDropDownShows_Then_ItsRowIsMeasuredAndDrawnInIt() {
+    var menu = new ContextMenuStrip();
+    var bold = new Font("Tahoma", 9, FontStyle.Bold);
+    menu.Items.AddRange(new ToolStripMenuItem("open") { Font = bold, ShortcutKeys = Keys.Control | Keys.O }, new ToolStripMenuItem("close"));
+    var popup = Show(menu, out var backend, measure: static (text, font) => new(text.Length * (font.Style == FontStyle.Bold ? 20 : 7), 16));
+    var g = popup.RaisePaint();
+    var size = popup.ShowCalls.Single().Size;
+    Assert.Multiple(() => {
+      Assert.That(g.TextDraws.Single(t => t.Text == "open").Font, Is.EqualTo(bold));
+      Assert.That(g.TextDraws.Single(t => t.Text == "Ctrl+O").Font, Is.EqualTo(bold), "the shortcut goes with the caption");
+      Assert.That(g.TextDraws.Single(t => t.Text == "close").Font, Is.EqualTo(backend.Theme.DefaultFont));
+      Assert.That(size.Height, Is.EqualTo(2 + (2 * backend.Theme.RowHeight)), "a font of the usual height keeps the row");
+      Assert.That(size.Width, Is.GreaterThanOrEqualTo(MenuDropDown.IconColumnWidth + (4 * 20) + (6 * 20) + MenuDropDown.ArrowColumnWidth));
+    });
+  }
+
+  [Test]
+  public void Given_AnItemWithATallFont_When_TheDropDownShows_Then_ItsRowGrowsAndTheRowsBelowMoveDown() {
+    var menu = new ContextMenuStrip();
+    var clicked = "";
+    var tall = new ToolStripMenuItem("tall") { Font = new Font("Tahoma", 30) };
+    var below = new ToolStripMenuItem("below");
+    below.Click += (_, _) => clicked = "below";
+    menu.Items.AddRange(tall, below);
+    var popup = Show(menu, out var backend, measure: static (text, font) => new(text.Length * 7, font.SizeInPoints > 20 ? 48 : 16));
+    var height = popup.ShowCalls.Single().Size.Height;
+    popup.RaiseMouseMove(20, height - 5);
+    popup.RaiseMouseDown(20, height - 5);
+    popup.RaiseMouseUp(20, height - 5);
+    Assert.Multiple(() => {
+      Assert.That(height, Is.GreaterThanOrEqualTo(2 + 48 + backend.Theme.RowHeight));
+      Assert.That(clicked, Is.EqualTo("below"));
+    });
+  }
+
+  [Test]
+  public void Given_ABarItemWithAFont_When_TheBarPaints_Then_ItIsMeasuredAndDrawnInItAndTheBarFits() {
+    var strip = new MenuStrip();
+    var big = new Font("Tahoma", 30, FontStyle.Bold);
+    var item = new ToolStripMenuItem("File") { Font = big };
+    strip.Items.AddRange(item, new ToolStripMenuItem("Edit"));
+    var g = ShowBar(strip, out var backend, static (text, font) => font.SizeInPoints > 20 ? new(text.Length * 25, 48) : new(text.Length * 7, 16)).RaisePaint();
+    Assert.Multiple(() => {
+      Assert.That(g.TextDraws.Single(t => t.Text == "File").Font, Is.EqualTo(big));
+      Assert.That(g.TextDraws.Single(t => t.Text == "Edit").Font, Is.EqualTo(backend.Theme.DefaultFont));
+      Assert.That(item.Bounds.Width, Is.EqualTo((4 * 25) + (2 * MenuStrip.ItemPadding)));
+      Assert.That(strip.Height, Is.EqualTo(48 + 8));
     });
   }
 
