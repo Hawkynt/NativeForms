@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.WinForms`
 
-[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`DropDownCompat`](#dropdowncompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`HtmlDocument`](#htmldocument) · [`HtmlElement`](#htmlelement) · [`HtmlElementCollection`](#htmlelementcollection) · [`HtmlElementErrorEventArgs`](#htmlelementerroreventargs) · [`HtmlElementEventArgs`](#htmlelementeventargs) · [`HtmlElementInsertionOrientation`](#htmlelementinsertionorientation) · [`HtmlHistory`](#htmlhistory) · [`HtmlWindow`](#htmlwindow) · [`HtmlWindowCollection`](#htmlwindowcollection) · [`ImageCompat`](#imagecompat) · [`ImageEditCompat`](#imageeditcompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat) · [`MenuCompat`](#menucompat) · [`PrintingCompat`](#printingcompat) · [`StatusBarCompat`](#statusbarcompat) · [`StatusBarPanelAutoSize`](#statusbarpanelautosize) · [`StatusBarPanelBorderStyle`](#statusbarpanelborderstyle) · [`StatusBarPanelStyle`](#statusbarpanelstyle) · [`StockIconCompat`](#stockiconcompat) · [`ToolBarAppearance`](#toolbarappearance) · [`ToolBarButtonStyle`](#toolbarbuttonstyle) · [`ToolBarCompat`](#toolbarcompat) · [`ToolBarTextAlign`](#toolbartextalign) · [`WebBrowserCompat`](#webbrowsercompat) · [`WebBrowserDocumentCompat`](#webbrowserdocumentcompat) · [`WebBrowserEncryptionLevel`](#webbrowserencryptionlevel) · [`WebBrowserReadyState`](#webbrowserreadystate) · [`WebBrowserRefreshOption`](#webbrowserrefreshoption)
+[`ApplicationCompat`](#applicationcompat) · [`BaseCollection`](#basecollection) · [`BindableComponent`](#bindablecomponent) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`DataGridCell`](#datagridcell) · [`DataGridCompat`](#datagridcompat) · [`DataGridLineStyle`](#datagridlinestyle) · [`DataGridParentRowsLabelStyle`](#datagridparentrowslabelstyle) · [`DropDownCompat`](#dropdowncompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`HtmlDocument`](#htmldocument) · [`HtmlElement`](#htmlelement) · [`HtmlElementCollection`](#htmlelementcollection) · [`HtmlElementErrorEventArgs`](#htmlelementerroreventargs) · [`HtmlElementEventArgs`](#htmlelementeventargs) · [`HtmlElementInsertionOrientation`](#htmlelementinsertionorientation) · [`HtmlHistory`](#htmlhistory) · [`HtmlWindow`](#htmlwindow) · [`HtmlWindowCollection`](#htmlwindowcollection) · [`ImageCompat`](#imagecompat) · [`ImageEditCompat`](#imageeditcompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat) · [`MenuCompat`](#menucompat) · [`PrintingCompat`](#printingcompat) · [`StatusBarCompat`](#statusbarcompat) · [`StatusBarPanelAutoSize`](#statusbarpanelautosize) · [`StatusBarPanelBorderStyle`](#statusbarpanelborderstyle) · [`StatusBarPanelStyle`](#statusbarpanelstyle) · [`StockIconCompat`](#stockiconcompat) · [`ToolBarAppearance`](#toolbarappearance) · [`ToolBarButtonStyle`](#toolbarbuttonstyle) · [`ToolBarCompat`](#toolbarcompat) · [`ToolBarTextAlign`](#toolbartextalign) · [`WebBrowserCompat`](#webbrowsercompat) · [`WebBrowserDocumentCompat`](#webbrowserdocumentcompat) · [`WebBrowserEncryptionLevel`](#webbrowserencryptionlevel) · [`WebBrowserReadyState`](#webbrowserreadystate) · [`WebBrowserRefreshOption`](#webbrowserrefreshoption)
 
 #### `ApplicationCompat`
 
@@ -23,6 +23,37 @@ WinForms members of `System.Windows.Forms.Application` that the toolkit's `Appli
 | `get_VisualStyleState` | `static VisualStyleState get_VisualStyleState()` | Where visual styles apply, as WinForms' `Application.VisualStyleState`: client and non-client areas until set. `IsSupported` follows the client area, so ported owner-draw code takes its classic path when the client area is turned off. The backends draw their own widgets and window frames in the platform's style either way. |
 | `set_UseWaitCursor` | `static void set_UseWaitCursor(bool value)` | Whether every open form shows the wait cursor, as WinForms' `Application.UseWaitCursor`: setting it sets `UseWaitCursor` on each form in `OpenForms`, and so on all their controls. A form opened while it is on does not pick it up. |
 | `set_VisualStyleState` | `static void set_VisualStyleState(VisualStyleState value)` | Where visual styles apply, as WinForms' `Application.VisualStyleState`: client and non-client areas until set. `IsSupported` follows the client area, so ported owner-draw code takes its classic path when the client area is turned off. The backends draw their own widgets and window frames in the platform's style either way. |
+
+#### `BaseCollection`
+
+WinForms' `BaseCollection` (#771): the base of a read-only collection over the `List` a derived class hands out. The toolkit's own collections do not derive from it.
+
+Inherits `MarshalByRefObject`. Implements `ICollection`, `IEnumerable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BaseCollection` | `BaseCollection()` |  |
+| `Count` | `virtual int Count { get; }` | The number of items. |
+| `IsReadOnly` | `bool IsReadOnly { get; }` | Always `false`, as in WinForms. |
+| `IsSynchronized` | `bool IsSynchronized { get; }` | Always `false`. |
+| `List` | `protected virtual ArrayList List { get; }` | The items; a derived class returns its list, and without one the collection cannot be counted, copied or enumerated. |
+| `SyncRoot` | `object SyncRoot { get; }` | The collection itself. |
+| `CopyTo` | `void CopyTo(Array ar, int index)` | Copies the items to `ar`, starting at `index`. |
+| `GetEnumerator` | `IEnumerator GetEnumerator()` | Enumerates the items. |
+
+#### `BindableComponent`
+
+WinForms' `BindableComponent` (#771): the base of a component of the application's own that has `DataBindings` as a control has.
+
+Inherits `Component`. Implements `IBindableComponent`, `IComponent`, `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BindableComponent` | `BindableComponent()` |  |
+| `BindingContext` | `BindingContext BindingContext { get; set; }` | The currencies the bindings follow; one of the component's own until another is set. |
+| `DataBindings` | `ControlBindingsCollection DataBindings { get; }` | The component's simple data bindings. |
+| `OnBindingContextChanged` | `protected virtual void OnBindingContextChanged(EventArgs e)` | Has the bindings follow the new `BindingContext`, then raises `BindingContextChanged`. |
+| `BindingContextChanged` | `event EventHandler BindingContextChanged` | Raised after `BindingContext` was set to another one. |
 
 #### `ButtonBaseCompat`
 
@@ -55,6 +86,59 @@ The members of WinForms' `System.Windows.Forms.Cursor` that draw it with GDI+ (#
 | `DrawStretched` | `static void DrawStretched(this Cursor cursor, Graphics g, Rectangle targetRect)` | Draws the cursor stretched to fill `targetRect`, as WinForms' `Cursor.DrawStretched`; a stock cursor draws nothing (see `Draw`). |
 | `Draw` | `static void Draw(this Cursor cursor, Graphics g, Rectangle targetRect)` | Draws the cursor at its own size at `targetRect`'s top-left corner, clipped to the rectangle, as WinForms' `Cursor.Draw`. A bitmap cursor draws its pixels; a stock cursor is the platform's own, which offers no image to draw, and draws nothing. |
 
+#### `DataGridCell`
+
+A cell of the .NET Framework `DataGrid` by its row and column number, as `System.Windows.Forms.DataGridCell` (#762). The import turns a `DataGrid` into a `DataGridView`; code that passes cells around keeps this value, and `DataGridCompat` takes it where the grid did.
+
+Implements `IEquatable<DataGridCell>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DataGridCell` | `DataGridCell(int r, int c)` | A cell at `r`, `c`. |
+| `ColumnNumber` | `int ColumnNumber { get; set; }` | The column, from 0. |
+| `RowNumber` | `int RowNumber { get; set; }` | The row, from 0. |
+| `Equals` | `bool Equals(DataGridCell other)` |  |
+| `Equals` | `override bool Equals(object obj)` |  |
+| `GetHashCode` | `override int GetHashCode()` | The hash WinForms gives a cell, from its row and column. |
+| `ToString` | `override string ToString()` | The cell as WinForms writes it: `DataGridCell {RowNumber = 1, ColumnNumber = 0}`. |
+
+#### `DataGridCompat`
+
+The members of the .NET Framework `DataGrid` and `DataGridTableStyle` that their successor, `DataGridView`, carries under other names or with other parameters (#762). The import folds the table style that applies into the grid, so both types' members land here.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BeginEdit` | `static bool BeginEdit(this DataGridView grid, DataGridViewColumn gridColumn, int rowNumber)` | Starts editing a cell, as WinForms' `DataGrid.BeginEdit(DataGridColumnStyle, int)`: the cell of `gridColumn` in row `rowNumber`; `false` when the grid refuses. |
+| `EndEdit` | `static bool EndEdit(this DataGridView grid, DataGridViewColumn gridColumn, int rowNumber, bool shouldAbort)` | Ends editing, as WinForms' `DataGrid.EndEdit(DataGridColumnStyle, int, bool)`: with `shouldAbort` the edit is cancelled, else committed; `false` when the commit is refused. The column and row are those being edited, as in WinForms, which ignores them too. |
+| `GetCellBounds` | `static Rectangle GetCellBounds(this DataGridView grid, DataGridCell dgc)` | The bounds of a cell, as WinForms' `DataGrid.GetCellBounds(DataGridCell)`. |
+| `GetCurrentCellBounds` | `static Rectangle GetCurrentCellBounds(this DataGridView grid)` | The bounds of the current cell, as WinForms' `DataGrid.GetCurrentCellBounds`. |
+| `HitTest` | `static HitTestInfo HitTest(this DataGridView grid, Point position)` | What is at a point of the grid, as WinForms' `DataGrid.HitTest(Point)`. |
+| `IsExpanded` | `static bool IsExpanded(this DataGridView grid, int rowNumber)` | Whether a row shows the links to its related rows, as WinForms' `DataGrid.IsExpanded`: never, since a `DataGridView` shows one table without relations. |
+| `IsSelected` | `static bool IsSelected(this DataGridView grid, int row)` | Whether a row is selected, as WinForms' `DataGrid.IsSelected`: the selected row (where `Select` and `CurrentRowIndex` put it) or a row selected as a whole. |
+| `UnSelect` | `static void UnSelect(this DataGridView grid, int row)` | Takes a row out of the selection, as WinForms' `DataGrid.UnSelect`: a row selected as a whole is deselected, and the selected row leaves no row selected. |
+| `get_GridLineStyle` | `static DataGridLineStyle get_GridLineStyle(DataGridView grid)` | Whether lines are drawn between the cells, as WinForms' `DataGrid.GridLineStyle`: `ShowGridLines`. |
+| `set_GridLineStyle` | `static void set_GridLineStyle(DataGridView grid, DataGridLineStyle value)` | Whether lines are drawn between the cells, as WinForms' `DataGrid.GridLineStyle`: `ShowGridLines`. |
+
+#### `DataGridLineStyle`
+
+Whether a .NET Framework `DataGrid` draws lines between its cells (#762).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | No lines: `ShowGridLines` off. |
+| `Solid` | `1` | Solid lines: `ShowGridLines` on. |
+
+#### `DataGridParentRowsLabelStyle`
+
+What a .NET Framework `DataGrid` wrote in its parent rows (#762). The import drops the parent rows, which only show after navigating to related rows; the value stays for code that keeps it.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | No label. |
+| `TableName` | `1` | The parent table's name. |
+| `ColumnName` | `2` | The parent column's name. |
+| `Both` | `3` | Both names. |
+
 #### `DropDownCompat`
 
 WinForms members around drop-downs and dragged data that have another shape in NativeForms.
@@ -62,8 +146,8 @@ WinForms members around drop-downs and dragged data that have another shape in N
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `get_DataObject` | `static IDataObject get_DataObject(DragEventArgs e)` | The dragged data as an `IDataObject`, as WinForms' `DragEventArgs.Data`: the data object that was dragged, or a new one of the plain object given to `DoDragDrop`. |
-| `get_DropDownParent` | `static ToolStripDropDown get_DropDownParent(Control control)` | The drop-down a control sits in, where WinForms code sets and reads it as `Control.Parent`: a WinForms drop-down is a control, a NativeForms one a component. It only keeps the link; a `ToolStripControlHost` is what puts the control on a strip. |
-| `set_DropDownParent` | `static void set_DropDownParent(Control control, ToolStripDropDown value)` | The drop-down a control sits in, where WinForms code sets and reads it as `Control.Parent`: a WinForms drop-down is a control, a NativeForms one a component. It only keeps the link; a `ToolStripControlHost` is what puts the control on a strip. |
+| `get_DropDownParent` | `static ToolStripDropDown get_DropDownParent(Control control)` | The drop-down a control sits in, where WinForms code sets and reads it as `Control.Parent`: a WinForms drop-down is a control, a NativeForms one a component. Setting it only keeps the link; a `ToolStripControlHost` is what puts the control on a strip. While none was set it is the drop-down that hosts the control, from its first opening on. |
+| `set_DropDownParent` | `static void set_DropDownParent(Control control, ToolStripDropDown value)` | The drop-down a control sits in, where WinForms code sets and reads it as `Control.Parent`: a WinForms drop-down is a control, a NativeForms one a component. Setting it only keeps the link; a `ToolStripControlHost` is what puts the control on a strip. While none was set it is the drop-down that hosts the control, from its first opening on. |
 
 #### `FlatButtonAppearance`
 
@@ -437,7 +521,7 @@ The members of the .NET Framework `Menu`, `MainMenu`, `ContextMenu` and `MenuIte
 | --- | --- | --- |
 | `CloneMenu` | `static ContextMenuStrip CloneMenu(this ContextMenuStrip menu)` | A new context menu strip with copies of the items; see `CloneMenu()` of an item. |
 | `CloneMenu` | `static MenuStrip CloneMenu(this MenuStrip menu)` | A new menu strip with copies of the items, as WinForms' `MainMenu.CloneMenu()`; see `CloneMenu()` of an item. |
-| `CloneMenu` | `static ToolStripMenuItem CloneMenu(this ToolStripMenuItem item)` | A copy of the item with copies of its drop-down items, as WinForms' `MenuItem.CloneMenu()`. Clicking a copy clicks the original, so the original's `Click` handlers run, with the original as sender, and highlighting it runs the original's `Highlighted` handlers; its `DropDownOpening`, `SelectedChanged`, `DrawItem` and `MeasureItem` handlers stay with the original, so the menu draws the copy of an owner-drawn item in the theme. |
+| `CloneMenu` | `static ToolStripMenuItem CloneMenu(this ToolStripMenuItem item)` | A copy of the item with copies of its drop-down items, as WinForms' `MenuItem.CloneMenu()`. Clicking a copy clicks the original, so the original's `Click` handlers run, with the original as sender, and highlighting it runs the original's `Highlighted` handlers. The original measures and draws the copy of an owner-drawn item, its overrides included. Its `DropDownOpening` and `SelectedChanged` handlers stay with the original. |
 | `CloneMenu` | `static void CloneMenu(this IToolStrip menu, IToolStrip source)` | Makes the strip hold copies of `source`'s items after its own, as WinForms' protected `Menu.CloneMenu(Menu)`; see `CloneMenu()` of an item for what a copy keeps. |
 | `CloneMenu` | `static void CloneMenu(this ToolStripMenuItem item, ToolStripMenuItem source)` | Makes the item a copy of `source`, as WinForms' protected `MenuItem.CloneMenu(MenuItem)`: its settings, and copies of its drop-down items after the item's own. |
 | `FindMergePosition` | `static int FindMergePosition(this IToolStrip menu, int mergeOrder)` | Where an item of the merge order goes among the strip's items, as WinForms' protected `Menu.FindMergePosition`. |
@@ -642,7 +726,7 @@ WinForms' `System.Windows.Forms.WebBrowserRefreshOption`: how thoroughly a page 
 
 ### Namespace `Hawkynt.NativeForms.WinForms.Drawing`
 
-[`BitmapData`](#bitmapdata) · [`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Border3DSide`](#border3dside) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`BufferedGraphics`](#bufferedgraphics) · [`BufferedGraphicsContext`](#bufferedgraphicscontext) · [`BufferedGraphicsManager`](#bufferedgraphicsmanager) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonRenderer`](#buttonrenderer) · [`ButtonState`](#buttonstate) · [`CaptionButton`](#captionbutton) · [`CharacterRange`](#characterrange) · [`CheckBoxRenderer`](#checkboxrenderer) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`ComboBoxRenderer`](#comboboxrenderer) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`CoordinateSpace`](#coordinatespace) · [`DashCap`](#dashcap) · [`FontFamily`](#fontfamily) · [`GenericFontFamilies`](#genericfontfamilies) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`GroupBoxRenderer`](#groupboxrenderer) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`Icons`](#icons) · [`ImageAnimator`](#imageanimator) · [`ImageFormat`](#imageformat) · [`ImageLockMode`](#imagelockmode) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`MenuGlyph`](#menuglyph) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelFormat`](#pixelformat) · [`PixelOffsetMode`](#pixeloffsetmode) · [`ProgressBarRenderer`](#progressbarrenderer) · [`RadioButtonRenderer`](#radiobuttonrenderer) · [`Region`](#region) · [`RotateFlipType`](#rotatefliptype) · [`ScrollBarRenderer`](#scrollbarrenderer) · [`ScrollButton`](#scrollbutton) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StockIconId`](#stockiconid) · [`StockIconOptions`](#stockiconoptions) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemFonts`](#systemfonts) · [`SystemPens`](#systempens) · [`TabRenderer`](#tabrenderer) · [`TextBoxRenderer`](#textboxrenderer) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`TrackBarRenderer`](#trackbarrenderer) · [`WrapMode`](#wrapmode)
+[`BitmapData`](#bitmapdata) · [`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Border3DSide`](#border3dside) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`BufferedGraphics`](#bufferedgraphics) · [`BufferedGraphicsContext`](#bufferedgraphicscontext) · [`BufferedGraphicsManager`](#bufferedgraphicsmanager) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonRenderer`](#buttonrenderer) · [`ButtonState`](#buttonstate) · [`CaptionButton`](#captionbutton) · [`CharacterRange`](#characterrange) · [`CheckBoxRenderer`](#checkboxrenderer) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`ComboBoxRenderer`](#comboboxrenderer) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`CoordinateSpace`](#coordinatespace) · [`DashCap`](#dashcap) · [`FontFamily`](#fontfamily) · [`GenericFontFamilies`](#genericfontfamilies) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`GroupBoxRenderer`](#groupboxrenderer) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`Icons`](#icons) · [`ImageAnimator`](#imageanimator) · [`ImageFormat`](#imageformat) · [`ImageLockMode`](#imagelockmode) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`MenuGlyph`](#menuglyph) · [`PathData`](#pathdata) · [`PathGradientBrush`](#pathgradientbrush) · [`PathPointType`](#pathpointtype) · [`Pen`](#pen) · [`PenAlignment`](#penalignment) · [`PenType`](#pentype) · [`Pens`](#pens) · [`PixelFormat`](#pixelformat) · [`PixelOffsetMode`](#pixeloffsetmode) · [`ProgressBarRenderer`](#progressbarrenderer) · [`RadioButtonRenderer`](#radiobuttonrenderer) · [`Region`](#region) · [`RotateFlipType`](#rotatefliptype) · [`ScrollBarRenderer`](#scrollbarrenderer) · [`ScrollButton`](#scrollbutton) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StockIconId`](#stockiconid) · [`StockIconOptions`](#stockiconoptions) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemFonts`](#systemfonts) · [`SystemPens`](#systempens) · [`TabRenderer`](#tabrenderer) · [`TextBoxRenderer`](#textboxrenderer) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`TrackBarRenderer`](#trackbarrenderer) · [`WrapMode`](#wrapmode)
 
 #### `BitmapData`
 
@@ -1383,8 +1467,14 @@ Implements `ICloneable`, `IDisposable`.
 | --- | --- | --- |
 | `GraphicsPath` | `GraphicsPath()` | An empty path filled by the alternate rule. |
 | `GraphicsPath` | `GraphicsPath(FillMode fillMode)` | An empty path filled by `fillMode`. |
+| `GraphicsPath` | `GraphicsPath(PointF[] pts, byte[] types, FillMode fillMode = 0)` | The figures that `pts` and their `PathPointType`s describe, as GDI+ builds them: a `Start` begins a figure, a `Line` continues it, three `Bezier` points make a cubic curve from the point before, flattened, and `CloseSubpath` closes the figure. |
+| `GraphicsPath` | `GraphicsPath(Point[] pts, byte[] types, FillMode fillMode = 0)` | The figures that `pts` and their `PathPointType`s describe, as GDI+ builds them: a `Start` begins a figure, a `Line` continues it, three `Bezier` points make a cubic curve from the point before, flattened, and `CloseSubpath` closes the figure. |
+| `GraphicsPath` | `GraphicsPath(ReadOnlySpan<Point> pts, ReadOnlySpan<byte> types, FillMode fillMode = 0)` | The figures that `pts` and their `PathPointType`s describe, as GDI+ builds them: a `Start` begins a figure, a `Line` continues it, three `Bezier` points make a cubic curve from the point before, flattened, and `CloseSubpath` closes the figure. |
+| `GraphicsPath` | `GraphicsPath(ReadOnlySpan<PointF> pts, ReadOnlySpan<byte> types, FillMode fillMode = 0)` | The figures that `pts` and their `PathPointType`s describe, as GDI+ builds them: a `Start` begins a figure, a `Line` continues it, three `Bezier` points make a cubic curve from the point before, flattened, and `CloseSubpath` closes the figure. |
 | `FillMode` | `FillMode FillMode { get; set; }` | Which points a fill counts as inside. |
+| `PathData` | `PathData PathData { get; }` | The points and their types together, as GDI+'s `PathData`. |
 | `PathPoints` | `PointF[] PathPoints { get; }` | The flattened points, every figure after the other. |
+| `PathTypes` | `byte[] PathTypes { get; }` | The type of each point, as GDI+'s `PathTypes` gives it for a flattened path: a figure's first point `Start`, the others `Line`, a closed figure's last point marked `CloseSubpath`. |
 | `PointCount` | `int PointCount { get; }` | How many points the flattened figures have. |
 | `AddArc` | `void AddArc(Rectangle rect, float startAngle, float sweepAngle)` | Appends an elliptical arc to the current figure. |
 | `AddArc` | `void AddArc(RectangleF rect, float startAngle, float sweepAngle)` | Appends an elliptical arc to the current figure. |
@@ -1434,11 +1524,22 @@ Implements `ICloneable`, `IDisposable`.
 | `Flatten` | `void Flatten()` | Does nothing: curves are flattened as they are added. |
 | `GetBounds` | `RectangleF GetBounds()` | The box around every point. |
 | `GetLastPoint` | `PointF GetLastPoint()` | The last point added. |
+| `GetPathPoints` | `int GetPathPoints(Span<PointF> destination)` | Copies as many points as `destination` holds; returns how many it copied. |
+| `GetPathTypes` | `int GetPathTypes(Span<byte> destination)` | Copies as many point types as `destination` holds; returns how many it copied. |
+| `IsOutlineVisible` | `bool IsOutlineVisible(Point point, Pen pen)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
+| `IsOutlineVisible` | `bool IsOutlineVisible(Point pt, Pen pen, Graphics graphics)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
+| `IsOutlineVisible` | `bool IsOutlineVisible(PointF point, Pen pen)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
+| `IsOutlineVisible` | `bool IsOutlineVisible(PointF pt, Pen pen, Graphics graphics)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
+| `IsOutlineVisible` | `bool IsOutlineVisible(float x, float y, Pen pen)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
+| `IsOutlineVisible` | `bool IsOutlineVisible(float x, float y, Pen pen, Graphics graphics)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
+| `IsOutlineVisible` | `bool IsOutlineVisible(int x, int y, Pen pen)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
+| `IsOutlineVisible` | `bool IsOutlineVisible(int x, int y, Pen pen, Graphics graphics)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
 | `IsVisible` | `bool IsVisible(Point point)` | Whether a fill would cover the point. |
 | `IsVisible` | `bool IsVisible(PointF point)` | Whether a fill would cover the point, by `FillMode`; every figure counts as closed. |
 | `IsVisible` | `bool IsVisible(float x, float y)` | Whether a fill would cover the point. |
 | `IsVisible` | `bool IsVisible(int x, int y)` | Whether a fill would cover the point. |
 | `Reset` | `void Reset()` | Empties the path. |
+| `Reverse` | `void Reverse()` | Reverses the points: the figures run in reverse order, each backwards, each still closed or open. |
 | `StartFigure` | `void StartFigure()` | Starts a new figure without closing the current one. |
 | `Transform` | `void Transform(Matrix matrix)` | Transforms every point. |
 
@@ -1773,6 +1874,16 @@ WinForms' `System.Windows.Forms.MenuGlyph`: the menu glyph `ControlPaint.DrawMen
 | `Min` | `0` | The smallest value. |
 | `Max` | `2` | The largest value. |
 
+#### `PathData`
+
+GDI+'s `System.Drawing.Drawing2D.PathData`: a path's points and their `PathPointType`s.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PathData` | `PathData()` |  |
+| `Points` | `PointF[] Points { get; set; }` | The points. |
+| `Types` | `byte[] Types { get; set; }` | The type of each point. |
+
 #### `PathGradientBrush`
 
 GDI+'s `System.Drawing.Drawing2D.PathGradientBrush`: the colour runs from `CenterColor` at `CenterPoint` out to the `SurroundColors` on the boundary, blended between neighbouring boundary points, shaped by `Blend` or replaced by `InterpolationColors`.
@@ -1804,6 +1915,21 @@ Inherits `Brush`. Implements `ICloneable`, `IDisposable`.
 | `SetSigmaBellShape` | `void SetSigmaBellShape(float focus, float scale = 1)` | A bell-shaped fall-off (two standard deviations of a normal distribution each side) peaking at `focus` with `scale`. |
 | `TranslateTransform` | `void TranslateTransform(float dx, float dy, MatrixOrder order = 0)` | Adds a translation. |
 
+#### `PathPointType`
+
+GDI+'s `System.Drawing.Drawing2D.PathPointType`: what a point of a `GraphicsPath` is, with GDI+'s values.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Start` | `0` | The first point of a figure. |
+| `Line` | `1` | The end of a line from the point before. |
+| `Bezier` | `3` | A cubic Bezier point: two control points, then the end. |
+| `PathTypeMask` | `7` | The bits that hold the kind of point. |
+| `DashMode` | `16` | Unused by GDI+. |
+| `PathMarker` | `32` | A marker; kept out, as the path holds none. |
+| `CloseSubpath` | `128` | The last point of a closed figure. |
+| `Bezier3` | `3` | A cubic Bezier point. |
+
 #### `Pen`
 
 GDI+'s `System.Drawing.Pen`: the colour, width and dash pattern a `Graphics` strokes with.
@@ -1816,6 +1942,7 @@ Implements `ICloneable`, `IDisposable`.
 | `Pen` | `Pen(Brush brush, float width)` | A pen `width` pixels wide in the colour of `brush`. |
 | `Pen` | `Pen(Color color)` | A one-pixel pen. |
 | `Pen` | `Pen(Color color, float width)` | A pen `width` pixels wide. |
+| `Alignment` | `PenAlignment Alignment { get; set; }` | Kept for imported code; strokes are centred on the line. |
 | `Brush` | `Brush Brush { get; set; }` | The brush the pen was made from; a stroke uses its single colour. |
 | `Color` | `Color Color { get; set; }` | The colour. |
 | `DashCap` | `DashCap DashCap { get; set; }` | Kept for imported code; dashes end flat, as the backend ends a line. |
@@ -1824,11 +1951,43 @@ Implements `ICloneable`, `IDisposable`.
 | `DashStyle` | `DashStyle DashStyle { get; set; }` | The dash pattern: one of the toolkit's styles, or `Custom` for `DashPattern` (solid until a pattern is set). |
 | `EndCap` | `LineCap EndCap { get; set; }` | Kept for imported code; lines end as the backend ends them. |
 | `LineJoin` | `LineJoin LineJoin { get; set; }` | Kept for imported code; corners join as the backend joins them. |
+| `MiterLimit` | `float MiterLimit { get; set; }` | Kept for imported code, 10 by default as in GDI+; corners join as the backend joins them. |
+| `PenType` | `PenType PenType { get; }` | The kind of brush the pen was made from: `SolidColor` without one. |
 | `StartCap` | `LineCap StartCap { get; set; }` | Kept for imported code; lines end as the backend ends them. |
+| `Transform` | `Matrix Transform { get; set; }` | A copy of the pen's own transform; setting it copies the matrix in. A stroke's width grows by its area scale, as by the graphics' transform; its shear and direction are left out. |
 | `Width` | `float Width { get; set; }` | The width in pixels, before the graphics' transform scales it. |
 | `Clone` | `object Clone()` |  |
 | `Dispose` | `void Dispose()` | Does nothing: the pen holds no native resource. |
+| `MultiplyTransform` | `void MultiplyTransform(Matrix matrix, MatrixOrder order = 0)` | Combines the transform with `matrix`. |
+| `ResetTransform` | `void ResetTransform()` | Resets the transform. |
+| `RotateTransform` | `void RotateTransform(float angle, MatrixOrder order = 0)` | Adds a clockwise rotation. |
+| `ScaleTransform` | `void ScaleTransform(float sx, float sy, MatrixOrder order = 0)` | Adds a scale. |
 | `SetLineCap` | `void SetLineCap(LineCap startCap, LineCap endCap, DashCap dashCap)` | Sets the three caps at once. |
+| `TranslateTransform` | `void TranslateTransform(float dx, float dy, MatrixOrder order = 0)` | Adds a translation. |
+
+#### `PenAlignment`
+
+GDI+'s `System.Drawing.Drawing2D.PenAlignment`. Kept on a `Pen` for imported code; strokes are centred on the line.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Center` | `0` | Centred on the line. |
+| `Inset` | `1` | Inside the shape. |
+| `Outset` | `2` | Outside the shape. |
+| `Left` | `3` | Left of the line. |
+| `Right` | `4` | Right of the line. |
+
+#### `PenType`
+
+GDI+'s `System.Drawing.Drawing2D.PenType`: the kind of brush a `Pen` was made from.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `SolidColor` | `0` | A solid colour. |
+| `HatchFill` | `1` | A hatch. |
+| `TextureFill` | `2` | A texture. |
+| `PathGradient` | `3` | A path gradient. |
+| `LinearGradient` | `4` | A linear gradient. |
 
 #### `Pens`
 
@@ -5066,3 +5225,20 @@ WinForms' `System.Windows.Forms.VisualStyles.VisualStyleState`: where visual sty
 | `ClientAreaEnabled` | `2` |  |
 | `NonClientAreaEnabled` | `1` |  |
 | `ClientAndNonClientAreasEnabled` | `3` |  |
+
+### Namespace `Hawkynt.NativeForms.WinForms.VisualBasic`
+
+[`LateBound`](#latebound)
+
+#### `LateBound`
+
+Visual Basic's comparisons of `Object` values (`Option Strict Off`), for code imported from Visual Basic: the operands are compared by the types they have at run time, so `1` equals `1.0`, `"1"` and `True` equals `-1` (#1029).
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Equal` | `static bool Equal(object left, object right, bool ignoreCase = false)` | Visual Basic's `left = right`. |
+| `GreaterOrEqual` | `static bool GreaterOrEqual(object left, object right, bool ignoreCase = false)` | Visual Basic's `left >= right`. |
+| `Greater` | `static bool Greater(object left, object right, bool ignoreCase = false)` | Visual Basic's `left > right`. |
+| `LessOrEqual` | `static bool LessOrEqual(object left, object right, bool ignoreCase = false)` | Visual Basic's `left <= right`. |
+| `Less` | `static bool Less(object left, object right, bool ignoreCase = false)` | Visual Basic's `left < right`. |
+| `NotEqual` | `static bool NotEqual(object left, object right, bool ignoreCase = false)` | Visual Basic's `left <> right`. |

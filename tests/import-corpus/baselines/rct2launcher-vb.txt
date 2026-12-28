@@ -1074,8 +1074,6 @@ Forms/Options.vb | cmdReset.Click | Adjusted | 1
 Funcs.cs | CS1503 | NeedsAttention | 2
 Funcs.cs | Invoke | Adjusted | 1
 Funcs.cs | System.Windows.Forms | Adjusted | 1
-GameConfig.cs | CS1510 | NeedsAttention | 34
-GameConfig.cs | System.Windows.Forms | Adjusted | 1
 HelperLibrary.csproj | AssemblyInfo | Adjusted | 1
 HelperLibrary.csproj | AssemblyVersion | Adjusted | 1
 HelperLibrary.csproj | Hawkynt.NativeForms | Adjusted | 1

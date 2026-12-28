@@ -38,17 +38,17 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 124 |
-| partial | 4 |
+| mapped | 127 |
+| partial | 1 |
 | unsupported | 3 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1490 |
-| translate | 56 |
-| compat | 137 |
-| drop | 122 |
-| unsupported | 57 |
+| native | 1508 |
+| translate | 77 |
+| compat | 139 |
+| drop | 147 |
+| unsupported | 0 |
 | not mapped yet | 6 |
 
 | WinForms | NativeForms | Status | Properties | Events |
@@ -67,9 +67,9 @@ only where its behaviour is clear.
 | `ComboBox` | `ComboBox` | mapped | 14/14 | 8/8 |
 | `ContextMenu` | `ContextMenuStrip` | mapped | 1/1 | 2/2 |
 | `ContextMenuStrip` | `ContextMenuStrip` | mapped | – | – |
-| `DataGrid` | `DataGridView` | partial | 25/33 | 3/14 |
-| `DataGridBoolColumn` | `DataGridViewColumn` | partial | 4/4 | 0/3 |
-| `DataGridTableStyle` | `DataGridView` | partial | 13/21 | 0/20 |
+| `DataGrid` | `DataGridView` | mapped | 38/38 | 14/14 |
+| `DataGridBoolColumn` | `DataGridViewColumn` | mapped | 4/4 | 3/3 |
+| `DataGridTableStyle` | `DataGridView` | mapped | 22/22 | 20/20 |
 | `DataGridTextBox` | – | unsupported | 0/1 | – |
 | `DataGridTextBoxColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
 | `DataGridView` | `DataGridView` | mapped | 50/50 | 117/117 |
@@ -375,12 +375,12 @@ Derives from `Menu`. Control.ContextMenu becomes Control.ContextMenuStrip.
 
 Derives from `ToolStripDropDownMenu`. NativeForms' ContextMenuStrip is a component, not a control: the ToolStripDropDown members carry over, the ones it inherits from a control do not beyond its colours, font, size and renderer.
 
-### `DataGrid` → `DataGridView` (partial)
+### `DataGrid` → `DataGridView` (mapped)
 
 Derives from `Control`. One table: the table style for DataMember gives typed columns bound by name; relations, parent rows and navigation have no counterpart.
 
 - Properties:
-  - mapped: `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `PreferredRowHeight` (→ `RowHeight`), `ReadOnly`, `RowHeaderWidth`, `RowHeadersVisible` (→ `ShowRowHeaders`)
+  - mapped: `BackgroundColor`, `BorderStyle` (enum), `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `GridLineColor` (→ `GridColor`), `PreferredRowHeight` (→ `RowHeight`), `ReadOnly`, `RowHeaderWidth`, `RowHeadersVisible` (→ `ShowRowHeaders`)
   - mapped with a difference:
     - `DataSource`: A DataTable shows its rows, a DataSet the table DataMember names.
   - translated:
@@ -391,57 +391,83 @@ Derives from `Control`. One table: the table style for DataMember gives typed co
     - `CaptionForeColor` (The caption is a Label of its own above the grid, named after the grid with Caption appended, in the WinForms caption colours and bold font; CaptionVisible = false leaves it out.)
     - `CaptionText` (The caption is a Label of its own above the grid, named after the grid with Caption appended, in the WinForms caption colours and bold font; CaptionVisible = false leaves it out.)
     - `CaptionVisible` (The caption is a Label of its own above the grid, named after the grid with Caption appended, in the WinForms caption colours and bold font; CaptionVisible = false leaves it out.)
+    - `CurrentCell` (set: `{target}.SelectedRowIndex = ({value}).RowNumber; {target}.CurrentColumnIndex = ({value}).ColumnNumber;`; read: `new WinForms.DataGridCell({target}.SelectedRowIndex, {target}.CurrentColumnIndex)`): The selected row and the current column, as a DataGridCell of the compatibility package.
     - `CurrentRowIndex` (set: `{target}.SelectedRowIndex = {value};`; read: `{target}.SelectedRowIndex`)
     - `DataMember` (Picks the table of a DataSet DataSource, and the table style of that name.)
-    - `GridLineStyle` (None hides the grid lines (ShowGridLines), Solid shows them.)
+    - `FirstVisibleColumn` (read: `{target}.FirstDisplayedScrollingColumnIndex`)
+    - `HeaderBackColor` (set: `{target}.ColumnHeaderDefaultCellStyle = {target}.ColumnHeaderDefaultCellStyle with { BackColor = {value} }; {target}.RowHeaderDefaultCellStyle = {target}.RowHeaderDefaultCellStyle with { BackColor = {value} };`; read: `{target}.ColumnHeaderDefaultCellStyle.BackColor`): The column and row headers' cell styles; unset, the theme's (the grid's font).
+    - `HeaderFont` (set: `{target}.ColumnHeaderDefaultCellStyle = {target}.ColumnHeaderDefaultCellStyle with { Font = {value} }; {target}.RowHeaderDefaultCellStyle = {target}.RowHeaderDefaultCellStyle with { Font = {value} };`; read: `({target}.ColumnHeaderDefaultCellStyle.Font ?? {target}.Font)`): The column and row headers' cell styles; unset, the theme's (the grid's font).
+    - `HeaderForeColor` (set: `{target}.ColumnHeaderDefaultCellStyle = {target}.ColumnHeaderDefaultCellStyle with { ForeColor = {value} }; {target}.RowHeaderDefaultCellStyle = {target}.RowHeaderDefaultCellStyle with { ForeColor = {value} };`; read: `{target}.ColumnHeaderDefaultCellStyle.ForeColor`): The column and row headers' cell styles; unset, the theme's (the grid's font).
     - `PreferredColumnWidth` (The width of the columns that set none.)
-    - `TableStyles` (The table style for DataMember, or the only one, gives the columns and its settings apply to the grid; other table styles are reported.)
+    - `SelectionBackColor` (set: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionBackColor = {value} };`; read: `{target}.DefaultCellStyle.SelectionBackColor`): The cells' default style; unset, the theme's.
+    - `SelectionForeColor` (set: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionForeColor = {value} };`; read: `{target}.DefaultCellStyle.SelectionForeColor`): The cells' default style; unset, the theme's.
+    - `TableStyles` (The table style for DataMember, or the only one, gives the columns and its settings apply to the grid; other table styles are reported. In code, TableStyles[i] is the grid itself.)
+    - `VisibleColumnCount` (read: `{target}.DisplayedColumnCount(true)`): The columns on screen, the last one perhaps in part.
+    - `VisibleRowCount` (read: `{target}.DisplayedRowCount(true)`): The rows on screen, the last one perhaps in part.
+  - compat:
+    - `GridLineStyle` (from `Hawkynt.NativeForms.WinForms`): ShowGridLines: None hides the grid lines, Solid shows them.
   - dropped:
     - `AllowNavigation`: DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for.
     - `FlatMode`: The grid is drawn flat, in the theme.
     - `LinkColor`: No links to related rows are shown.
+    - `LinkHoverColor`: No links to related rows are shown.
     - `ParentRowsBackColor`: Parent rows only show after navigating to related rows, which DataGridView does not do.
     - `ParentRowsForeColor`: Parent rows only show after navigating to related rows, which DataGridView does not do.
     - `ParentRowsLabelStyle`: Parent rows only show after navigating to related rows, which DataGridView does not do.
     - `ParentRowsVisible`: Parent rows only show after navigating to related rows, which DataGridView does not do.
-  - unsupported:
-    - `BackgroundColor` (`#if WINFORMS_ORIGINAL`): The area below the rows has the theme's colour (DataGridView.BackgroundColor, #448).
-    - `BorderStyle` (`#if WINFORMS_ORIGINAL`): The grid draws the theme's border.
-    - `GridLineColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
-    - `HeaderBackColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
-    - `HeaderFont` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
-    - `HeaderForeColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
-    - `SelectionBackColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
-    - `SelectionForeColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
 
 - Events:
-  - mapped: `DataSourceChanged`, `ReadOnlyChanged`
+  - mapped: `BackgroundColorChanged`, `BorderStyleChanged`, `DataSourceChanged`, `ReadOnlyChanged`
   - mapped with a difference:
     - `CurrentCellChanged` (→ `SelectionChanged`): Raised when the selected row changes; moving to another column of the same row does not raise it.
-  - unsupported:
-    - `AllowNavigationChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
-    - `BackButtonClick` (`#if WINFORMS_ORIGINAL`): DataGridView shows one table and never navigates to related rows.
-    - `BackgroundColorChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
-    - `BorderStyleChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
-    - `CaptionVisibleChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
-    - `FlatModeChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
-    - `Navigate` (`#if WINFORMS_ORIGINAL`): DataGridView shows one table and never navigates to related rows.
-    - `ParentRowsLabelStyleChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
-    - `ParentRowsVisibleChanged` (`#if WINFORMS_ORIGINAL`): DataGridView raises no event when this setting changes.
-    - `Scroll` (`#if WINFORMS_ORIGINAL`): DataGridView's Scroll passes ScrollEventArgs where DataGrid's passes EventArgs; subscribe the handler to it by hand.
-    - `ShowParentDetailsButtonClick` (`#if WINFORMS_ORIGINAL`): DataGridView shows one table and never navigates to related rows.
+  - translated:
+    - `CaptionVisibleChanged` (The caption Label's VisibleChanged.)
+    - `Scroll` (on `Scroll`): DataGridView's Scroll passes ScrollEventArgs, an EventArgs, so the handler method takes it; a handler held in an EventHandler variable does not convert.
+  - dropped:
+    - `AllowNavigationChanged`: The setting is dropped, so it never changes.
+    - `BackButtonClick`: DataGridView shows one table and never navigates to related rows, so nothing raises it.
+    - `FlatModeChanged`: The setting is dropped, so it never changes.
+    - `Navigate`: DataGridView shows one table and never navigates to related rows, so nothing raises it.
+    - `ParentRowsLabelStyleChanged`: The setting is dropped, so it never changes.
+    - `ParentRowsVisibleChanged`: The setting is dropped, so it never changes.
+    - `ShowParentDetailsButtonClick`: DataGridView shows one table and never navigates to related rows, so nothing raises it.
 
 - Methods:
+  - mapped: `ResetAlternatingBackColor` (→ `ResetAlternatingRowColor`)
   - translated:
     - `SetDataBinding` (DataSource is the table DataMember names.)
     - `TableStyles.Add` (See TableStyles.)
     - `TableStyles.AddRange` (See TableStyles.)
     - `Select` (call: `{target}.SelectedRowIndex = {0};`)
+    - `ResetGridLineColor` (call: `{target}.GridColor = default;`): The theme's colour.
+    - `ResetHeaderBackColor` (call: `{target}.ColumnHeaderDefaultCellStyle = {target}.ColumnHeaderDefaultCellStyle with { BackColor = default }; {target}.RowHeaderDefaultCellStyle = {target}.RowHeaderDefaultCellStyle with { BackColor = default };`): The theme's again.
+    - `ResetHeaderForeColor` (call: `{target}.ColumnHeaderDefaultCellStyle = {target}.ColumnHeaderDefaultCellStyle with { ForeColor = default }; {target}.RowHeaderDefaultCellStyle = {target}.RowHeaderDefaultCellStyle with { ForeColor = default };`): The theme's again.
+    - `ResetHeaderFont` (call: `{target}.ColumnHeaderDefaultCellStyle = {target}.ColumnHeaderDefaultCellStyle with { Font = null }; {target}.RowHeaderDefaultCellStyle = {target}.RowHeaderDefaultCellStyle with { Font = null };`): The theme's again.
+    - `ResetSelectionBackColor` (call: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionBackColor = default };`): The theme's colour.
+    - `ResetSelectionForeColor` (call: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionForeColor = default };`): The theme's colour.
+  - compat:
+    - `BeginEdit` (from `Hawkynt.NativeForms.WinForms`): Edits the cell of the column in the row.
+    - `EndEdit` (from `Hawkynt.NativeForms.WinForms`): Cancels the edit when it should abort, else commits it.
+    - `GetCellBounds` (from `Hawkynt.NativeForms.WinForms`): Also of a DataGridCell.
+    - `GetCurrentCellBounds` (from `Hawkynt.NativeForms.WinForms`): The bounds of the selected row's cell in the current column.
+    - `HitTest` (from `Hawkynt.NativeForms.WinForms`): Also at a Point.
+    - `IsSelected` (from `Hawkynt.NativeForms.WinForms`): Whether the row is selected.
+    - `UnSelect` (from `Hawkynt.NativeForms.WinForms`): Takes the row out of the selection.
+    - `IsExpanded` (from `Hawkynt.NativeForms.WinForms`): Always false: no row shows links to related rows.
   - dropped:
+    - `ResetLinkColor`: No links to related rows are shown.
+    - `ResetLinkHoverColor`: No links to related rows are shown.
+    - `Collapse`: DataGridView shows one table and never navigates to related rows.
+    - `Expand`: DataGridView shows one table and never navigates to related rows.
+    - `NavigateBack`: DataGridView shows one table and never navigates to related rows.
+    - `NavigateTo`: DataGridView shows one table and never navigates to related rows.
+    - `SubObjectsSiteChange`: Sites the table and column styles in the Visual Studio designer's container; the import folds them into the grid.
+    - `BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+    - `EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
 
-### `DataGridBoolColumn` → `DataGridViewColumn` (partial)
+### `DataGridBoolColumn` → `DataGridViewColumn` (mapped)
 
 Derives from `DataGridColumnStyle`. A check column.
 
@@ -454,64 +480,78 @@ Derives from `DataGridColumnStyle`. A check column.
     - `AllowNull`: A check column has two states, which is what AllowNull = false asks for; a DBNull cell shows unchecked.
 
 - Events:
-  - unsupported:
-    - `AllowNullChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
-    - `FalseValueChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
-    - `TrueValueChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
+  - dropped:
+    - `AllowNullChanged`: The setting is folded into the column's selectors at import, so it never changes.
+    - `FalseValueChanged`: The setting is folded into the column's selectors at import, so it never changes.
+    - `TrueValueChanged`: The setting is folded into the column's selectors at import, so it never changes.
 
-### `DataGridTableStyle` → `DataGridView` (partial)
+### `DataGridTableStyle` → `DataGridView` (mapped)
 
-The table style that applies is folded into the grid and its columns at import.
+The table style that applies is folded into the grid and its columns at import; code reaching the style reaches the grid.
 
 - Properties:
-  - mapped: `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `PreferredRowHeight` (→ `RowHeight`), `ReadOnly`, `RowHeaderWidth`, `RowHeadersVisible` (→ `ShowRowHeaders`)
+  - mapped: `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `GridLineColor` (→ `GridColor`), `PreferredRowHeight` (→ `RowHeight`), `ReadOnly`, `RowHeaderWidth`, `RowHeadersVisible` (→ `ShowRowHeaders`)
   - translated:
     - `AllowSorting` (Each column's SortMode is Automatic, or NotSortable when it is false.)
     - `AlternatingBackColor` (set: `{target}.AlternatingRows = true; {target}.AlternatingRowColor = {value};`; read: `{target}.AlternatingRowColor`)
+    - `BackColor` (set: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { BackColor = {value} };`; read: `{target}.DefaultCellStyle.BackColor`): The cells' default style; unset, the theme's.
     - `DataGrid` (The grid the settings go to.)
-    - `GridColumnStyles` (The grid's columns, in order.)
-    - `GridLineStyle` (None hides the grid lines (ShowGridLines), Solid shows them.)
+    - `ForeColor` (set: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { ForeColor = {value} };`; read: `{target}.DefaultCellStyle.ForeColor`): The cells' default style; unset, the theme's.
+    - `GridColumnStyles` (read: `{target}.Columns`): The grid's columns, in order; the designer's AddRange adds them.
+    - `HeaderBackColor` (set: `{target}.ColumnHeaderDefaultCellStyle = {target}.ColumnHeaderDefaultCellStyle with { BackColor = {value} }; {target}.RowHeaderDefaultCellStyle = {target}.RowHeaderDefaultCellStyle with { BackColor = {value} };`; read: `{target}.ColumnHeaderDefaultCellStyle.BackColor`): The column and row headers' cell styles; unset, the theme's (the grid's font).
+    - `HeaderFont` (set: `{target}.ColumnHeaderDefaultCellStyle = {target}.ColumnHeaderDefaultCellStyle with { Font = {value} }; {target}.RowHeaderDefaultCellStyle = {target}.RowHeaderDefaultCellStyle with { Font = {value} };`; read: `({target}.ColumnHeaderDefaultCellStyle.Font ?? {target}.Font)`): The column and row headers' cell styles; unset, the theme's (the grid's font).
+    - `HeaderForeColor` (set: `{target}.ColumnHeaderDefaultCellStyle = {target}.ColumnHeaderDefaultCellStyle with { ForeColor = {value} }; {target}.RowHeaderDefaultCellStyle = {target}.RowHeaderDefaultCellStyle with { ForeColor = {value} };`; read: `{target}.ColumnHeaderDefaultCellStyle.ForeColor`): The column and row headers' cell styles; unset, the theme's (the grid's font).
     - `MappingName` (Picks the table style for the grid's DataMember.)
     - `PreferredColumnWidth` (The width of the columns that set none.)
+    - `SelectionBackColor` (set: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionBackColor = {value} };`; read: `{target}.DefaultCellStyle.SelectionBackColor`): The cells' default style; unset, the theme's.
+    - `SelectionForeColor` (set: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionForeColor = {value} };`; read: `{target}.DefaultCellStyle.SelectionForeColor`): The cells' default style; unset, the theme's.
+  - compat:
+    - `GridLineStyle` (from `Hawkynt.NativeForms.WinForms`): ShowGridLines: None hides the grid lines, Solid shows them.
   - dropped:
     - `LinkColor`: No links to related rows are shown.
-  - unsupported:
-    - `BackColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
-    - `ForeColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
-    - `GridLineColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
-    - `HeaderBackColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
-    - `HeaderFont` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
-    - `HeaderForeColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
-    - `SelectionBackColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
-    - `SelectionForeColor` (`#if WINFORMS_ORIGINAL`): Grid colours and fonts follow the theme (DataGridView cell styles, #448).
+    - `LinkHoverColor`: No links to related rows are shown.
 
 - Events:
-  - unsupported:
-    - `AllowSortingChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `AlternatingBackColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `BackColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `ColumnHeadersVisibleChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `ForeColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `GridLineColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `GridLineStyleChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `HeaderBackColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `HeaderFontChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `HeaderForeColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `LinkColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `LinkHoverColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `MappingNameChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `PreferredColumnWidthChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `PreferredRowHeightChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `ReadOnlyChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `RowHeaderWidthChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `RowHeadersVisibleChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `SelectionBackColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
-    - `SelectionForeColorChanged` (`#if WINFORMS_ORIGINAL`): The table style is folded into the grid at import; nothing raises its change events.
+  - mapped: `GridLineColorChanged` (→ `GridColorChanged`), `ReadOnlyChanged`, `RowHeaderWidthChanged`
+  - mapped with a difference:
+    - `BackColorChanged` (→ `DefaultCellStyleChanged`): Raised when the cells' default style changes, any of its settings.
+    - `ForeColorChanged` (→ `DefaultCellStyleChanged`): Raised when the cells' default style changes, any of its settings.
+    - `HeaderBackColorChanged` (→ `ColumnHeaderDefaultCellStyleChanged`): Raised when the header style changes, any of its settings.
+    - `HeaderFontChanged` (→ `ColumnHeaderDefaultCellStyleChanged`): Raised when the header style changes, any of its settings.
+    - `HeaderForeColorChanged` (→ `ColumnHeaderDefaultCellStyleChanged`): Raised when the header style changes, any of its settings.
+    - `PreferredRowHeightChanged` (→ `RowHeightChanged`): Raised when a row's height changes, the grid's RowHeight among them.
+    - `SelectionBackColorChanged` (→ `DefaultCellStyleChanged`): Raised when the cells' default style changes, any of its settings.
+    - `SelectionForeColorChanged` (→ `DefaultCellStyleChanged`): Raised when the cells' default style changes, any of its settings.
+  - dropped:
+    - `AllowSortingChanged`: The table style is folded into the grid at import, which raises no event for this setting.
+    - `AlternatingBackColorChanged`: The table style is folded into the grid at import, which raises no event for this setting.
+    - `ColumnHeadersVisibleChanged`: The table style is folded into the grid at import, which raises no event for this setting.
+    - `GridLineStyleChanged`: The table style is folded into the grid at import, which raises no event for this setting.
+    - `LinkColorChanged`: The table style is folded into the grid at import, which raises no event for this setting.
+    - `LinkHoverColorChanged`: The table style is folded into the grid at import, which raises no event for this setting.
+    - `MappingNameChanged`: The table style is folded into the grid at import, which raises no event for this setting.
+    - `PreferredColumnWidthChanged`: The table style is folded into the grid at import, which raises no event for this setting.
+    - `RowHeadersVisibleChanged`: The table style is folded into the grid at import, which raises no event for this setting.
 
 - Methods:
+  - mapped: `ResetAlternatingBackColor` (→ `ResetAlternatingRowColor`)
   - translated:
     - `GridColumnStyles.Add` (See GridColumnStyles.)
     - `GridColumnStyles.AddRange` (See GridColumnStyles.)
+    - `ResetBackColor` (call: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { BackColor = default };`): The theme's colour.
+    - `ResetForeColor` (call: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { ForeColor = default };`): The theme's colour.
+    - `ResetGridLineColor` (call: `{target}.GridColor = default;`): The theme's colour.
+    - `ResetHeaderBackColor` (call: `{target}.ColumnHeaderDefaultCellStyle = {target}.ColumnHeaderDefaultCellStyle with { BackColor = default }; {target}.RowHeaderDefaultCellStyle = {target}.RowHeaderDefaultCellStyle with { BackColor = default };`): The theme's again.
+    - `ResetHeaderForeColor` (call: `{target}.ColumnHeaderDefaultCellStyle = {target}.ColumnHeaderDefaultCellStyle with { ForeColor = default }; {target}.RowHeaderDefaultCellStyle = {target}.RowHeaderDefaultCellStyle with { ForeColor = default };`): The theme's again.
+    - `ResetHeaderFont` (call: `{target}.ColumnHeaderDefaultCellStyle = {target}.ColumnHeaderDefaultCellStyle with { Font = null }; {target}.RowHeaderDefaultCellStyle = {target}.RowHeaderDefaultCellStyle with { Font = null };`): The theme's again.
+    - `ResetSelectionBackColor` (call: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionBackColor = default };`): The theme's colour.
+    - `ResetSelectionForeColor` (call: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionForeColor = default };`): The theme's colour.
+  - compat:
+    - `BeginEdit` (from `Hawkynt.NativeForms.WinForms`): Edits the cell of the column in the row.
+    - `EndEdit` (from `Hawkynt.NativeForms.WinForms`): Cancels the edit when it should abort, else commits it.
+  - dropped:
+    - `ResetLinkColor`: No links to related rows are shown.
+    - `ResetLinkHoverColor`: No links to related rows are shown.
 
 ### `DataGridTextBoxColumn` → `DataGridViewColumn` (mapped)
 
@@ -633,7 +673,7 @@ Derives from `BaseCollection`.
 
 - Events:
   - dropped:
-    - `CollectionChanged`: A row's cells follow the grid's columns; Columns raises no change events.
+    - `CollectionChanged`: A row's cells follow the grid's columns, whose CollectionChanged reports the change.
 
 ### `DataGridViewCellStyle` → `DataGridViewCellStyle` (mapped)
 
@@ -691,8 +731,7 @@ Derives from `BaseCollection`.
   - mapped: `Count`
 
 - Events:
-  - dropped:
-    - `CollectionChanged`: ColumnAdded and ColumnRemoved report the same changes on the grid.
+  - mapped: `CollectionChanged`
 
 - Methods:
   - mapped: `Add`, `AddRange`, `Insert`, `Remove`, `RemoveAt`, `Clear`, `Contains`, `IndexOf`
@@ -2321,18 +2360,27 @@ A column style of the table style that applies becomes a typed DataGridView colu
 - Properties:
   - mapped: `Alignment` (enum), `HeaderText`, `ReadOnly`, `Width`
   - translated:
+    - `DataGridTableStyle` (read: `{target}.DataGridView`): The grid the column is in, which the table style is folded into.
     - `MappingName` (The column reads the field of this name from each DataRow or DataRowView row.)
     - `NullText` (Shown for a DBNull cell; "(null)" unless set, as in WinForms.)
+  - dropped:
+    - `PropertyDescriptor`: Set by the grid at run time from MappingName; the column reads the field by name.
 
 - Events:
-  - unsupported:
-    - `AlignmentChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
-    - `FontChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
-    - `HeaderTextChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
-    - `MappingNameChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
-    - `NullTextChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
-    - `ReadOnlyChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
-    - `WidthChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
+  - translated:
+    - `AlignmentChanged` (The grid's ColumnWidthChanged, ColumnStateChanged, ColumnAlignmentChanged or ColumnHeaderTextChanged for this column, with the column as sender; the column is in its grid by then.)
+    - `HeaderTextChanged` (The grid's ColumnWidthChanged, ColumnStateChanged, ColumnAlignmentChanged or ColumnHeaderTextChanged for this column, with the column as sender; the column is in its grid by then.)
+    - `ReadOnlyChanged` (The grid's ColumnWidthChanged, ColumnStateChanged, ColumnAlignmentChanged or ColumnHeaderTextChanged for this column, with the column as sender; the column is in its grid by then.)
+    - `WidthChanged` (The grid's ColumnWidthChanged, ColumnStateChanged, ColumnAlignmentChanged or ColumnHeaderTextChanged for this column, with the column as sender; the column is in its grid by then.)
+  - dropped:
+    - `FontChanged`: A column style has no font of its own: the grid's font applies to every column.
+    - `MappingNameChanged`: The setting is folded into the column's selectors at import, so it never changes.
+    - `NullTextChanged`: The setting is folded into the column's selectors at import, so it never changes.
+    - `PropertyDescriptorChanged`: The column reads the field by MappingName and is given no property descriptor, so this never changes.
+
+- Methods:
+  - translated:
+    - `ResetHeaderText` (call: `{target}.HeaderText = "";`)
 
 ### `MarshalByRefObject`
 
@@ -2416,6 +2464,8 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.ColumnHeaderStyle` | `Hawkynt.NativeForms.ColumnHeaderStyle` | – | – |
 | `System.Windows.Forms.ComboBoxStyle` | `Hawkynt.NativeForms.ComboBoxStyle` | – | – |
 | `System.Windows.Forms.ControlUpdateMode` | `Hawkynt.NativeForms.ControlUpdateMode` | – | – |
+| `System.Windows.Forms.DataGridLineStyle` | `Hawkynt.NativeForms.WinForms.DataGridLineStyle` | – | – |
+| `System.Windows.Forms.DataGridParentRowsLabelStyle` | `Hawkynt.NativeForms.WinForms.DataGridParentRowsLabelStyle` | – | – |
 | `System.Windows.Forms.DataGridViewAutoSizeColumnMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeColumnMode` | `NotSet` → `None`, `ColumnHeader` → `AllCells`, `AllCellsExceptHeader` → `AllCells`, `DisplayedCellsExceptHeader` → `AllCells`, `DisplayedCells` → `AllCells` | – |
 | `System.Windows.Forms.DataGridViewAutoSizeColumnsMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeColumnMode` | `ColumnHeader` → `AllCells`, `AllCellsExceptHeader` → `AllCells`, `DisplayedCellsExceptHeader` → `AllCells`, `DisplayedCells` → `AllCells` | – |
 | `System.Windows.Forms.DataGridViewAutoSizeRowsMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeRowsMode` | `AllHeaders` → `AllCells`, `AllCellsExceptHeaders` → `AllCells`, `DisplayedHeaders` → `AllCells`, `DisplayedCellsExceptHeaders` → `AllCells`, `DisplayedCells` → `AllCells` | – |
@@ -2541,15 +2591,15 @@ same way, and the project references the package only when converted drawing is 
 | Area | Types | Mapped members | Unsupported members | Unsupported types |
 | --- | ---: | ---: | ---: | --- |
 | shapes | 17 | 47 | 6 | – |
-| text | 14 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection`, `FontCollection` |
-| images | 19 | 60 | 16 | `Metafile`, `MetafileHeader`, `MetaHeader`, `WmfPlaceableFileHeader`, `EmfType`, `EmfPlusRecordType`, `MetafileFrameUnit`, `PlayRecordCallback`, `CachedBitmap`, `ToolboxBitmapAttribute`, `BitmapSuffixInSameAssemblyAttribute`, `BitmapSuffixInSatelliteAssemblyAttribute` |
-| transforms | 4 | 47 | 6 | – |
+| text | 14 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection`, `FontCollection`, `FontConverter`, `FontNameConverter`, `FontUnitConverter`, `StringDigitSubstitute`, `StringUnit` |
+| images | 19 | 60 | 16 | `Metafile`, `MetafileHeader`, `MetaHeader`, `WmfPlaceableFileHeader`, `EmfType`, `EmfPlusRecordType`, `MetafileFrameUnit`, `PlayRecordCallback`, `CachedBitmap`, `IconConverter`, `ImageConverter`, `ImageFormatConverter`, `EnumerateMetafileProc`, `MetafileType`, `ColorPalette`, `PaletteFlags`, `PaletteType`, `DitherType`, `ToolboxBitmapAttribute`, `BitmapSuffixInSameAssemblyAttribute`, `BitmapSuffixInSatelliteAssemblyAttribute` |
+| transforms | 4 | 53 | 0 | – |
 | clipping | 2 | 27 | 4 | – |
-| paths | 2 | 30 | 11 | – |
+| paths | 4 | 36 | 5 | – |
 | gradients | 6 | 20 | 0 | – |
 | hatches | 3 | 7 | 0 | – |
 | compositing | 6 | 8 | 0 | – |
-| pens and brushes | 12 | 17 | 7 | `CustomLineCap`, `AdjustableArrowCap`, `PenAlignment` |
+| pens and brushes | 14 | 20 | 4 | `CustomLineCap`, `AdjustableArrowCap` |
 | state | 5 | 19 | 10 | `CopyPixelOperation`, `IDeviceContext` |
 | visual styles | 59 | 29 | 1 | – |
 
@@ -2676,6 +2726,16 @@ same way, and the project references the package only when converted drawing is 
 
 - `System.Drawing.Text.FontCollection` → unsupported: The backends offer no list of installed or private font families: a font is named by its family, and the platform finds it.
 
+- `System.Drawing.FontConverter` → unsupported: A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.
+
+- `System.Drawing.FontConverter.FontNameConverter` → unsupported: A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.
+
+- `System.Drawing.FontConverter.FontUnitConverter` → unsupported: A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.
+
+- `System.Drawing.StringDigitSubstitute` → unsupported: Digits are shaped by the platform's text engine for the user's locale; there is no per-string substitution to set.
+
+- `System.Drawing.StringUnit` → unsupported: No public member takes a StringUnit: text is measured and drawn in pixels.
+
 - `System.Drawing.CharacterRange` → `Hawkynt.NativeForms.WinForms.Drawing.CharacterRange`
   - mapped: every member
 
@@ -2774,6 +2834,24 @@ same way, and the project references the package only when converted drawing is 
 
 - `System.Drawing.Imaging.CachedBitmap` → unsupported: GDI device-context state and device-dependent cached bitmaps have no counterpart: each backend owns its drawing state.
 
+- `System.Drawing.IconConverter` → unsupported: A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.
+
+- `System.Drawing.ImageConverter` → unsupported: A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.
+
+- `System.Drawing.ImageFormatConverter` → unsupported: A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.
+
+- `System.Drawing.Graphics.EnumerateMetafileProc` → unsupported: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
+
+- `System.Drawing.Imaging.MetafileType` → unsupported: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
+
+- `System.Drawing.Imaging.ColorPalette` → unsupported: Indexed colour palettes have no counterpart: every image is 32-bit ARGB.
+
+- `System.Drawing.Imaging.PaletteFlags` → unsupported: Indexed colour palettes have no counterpart: every image is 32-bit ARGB.
+
+- `System.Drawing.Imaging.PaletteType` → unsupported: Indexed colour palettes have no counterpart: every image is 32-bit ARGB.
+
+- `System.Drawing.Imaging.DitherType` → unsupported: Indexed colour palettes have no counterpart: every image is 32-bit ARGB.
+
 - `System.Drawing.ToolboxBitmapAttribute` → unsupported: A Visual Studio designer adornment or toolbox picture; the NativeForms designer draws its own.
 
 - `System.Drawing.BitmapSuffixInSameAssemblyAttribute` → unsupported: A Visual Studio designer adornment or toolbox picture; the NativeForms designer draws its own.
@@ -2832,18 +2910,18 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Drawing2D.FillMode` → `Hawkynt.NativeForms.Drawing.FillMode`: The toolkit's own fill rules (IGraphics.FillPath).
   - mapped: every member
 
+- `System.Drawing.Drawing2D.PathPointType` → `Hawkynt.NativeForms.WinForms.Drawing.PathPointType`: GDI+'s values; a flattened path has starts, lines and closes, and a path built from points flattens its Beziers.
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.PathData` → `Hawkynt.NativeForms.WinForms.Drawing.PathData`
+  - mapped: every member
+
 - `System.Drawing.Drawing2D.GraphicsPath` → `Hawkynt.NativeForms.WinForms.Drawing.GraphicsPath`: Curves are flattened into points as they are added; a fill covers every figure as one shape by FillMode, so an inner figure is a hole by default.
-  - mapped: `AddArc`, `AddBezier`, `AddBeziers`, `AddClosedCurve`, `AddCurve`, `AddEllipse`, `AddLine`, `AddLines`, `AddPath`, `AddPie`, `AddPolygon`, `AddRectangle`, `AddRectangles`, `AddRoundedRectangle`, `CloseAllFigures`, `CloseFigure`, `StartFigure`, `Reset`, `FillMode`, `Flatten`, `GetBounds`, `GetLastPoint`, `IsVisible`, `PathPoints`, `PointCount`, `Transform`, `Clone`, `Dispose`
+  - mapped: `AddArc`, `AddBezier`, `AddBeziers`, `AddClosedCurve`, `AddCurve`, `AddEllipse`, `AddLine`, `AddLines`, `AddPath`, `AddPie`, `AddPolygon`, `AddRectangle`, `AddRectangles`, `AddRoundedRectangle`, `CloseAllFigures`, `CloseFigure`, `StartFigure`, `Reset`, `FillMode`, `Flatten`, `GetBounds`, `GetLastPoint`, `IsVisible`, `PathPoints`, `PointCount`, `Transform`, `Clone`, `Dispose`, `GetPathPoints`, `GetPathTypes`, `PathTypes`, `PathData`, `IsOutlineVisible`, `Reverse`
   - unsupported:
     - `AddString`: Text outlines have no counterpart.
     - `ClearMarkers`: No markers.
     - `SetMarkers`: No markers.
-    - `GetPathPoints`: Use PathPoints.
-    - `GetPathTypes`: Points carry no types once flattened.
-    - `PathTypes`: Points carry no types once flattened.
-    - `PathData`: Points carry no types once flattened.
-    - `IsOutlineVisible`: No hit test against a widened outline.
-    - `Reverse`: No reversal.
     - `Warp`: No warping.
     - `Widen`: No widening.
 
@@ -2903,22 +2981,13 @@ same way, and the project references the package only when converted drawing is 
 
 ### Pens and brushes
 
-- `System.Drawing.Pen` → `Hawkynt.NativeForms.WinForms.Drawing.Pen`: Holds no native resource; `using` blocks and Dispose stay and do nothing. A DashPattern (DashStyle.Custom) is cut into solid dashes in multiples of the width, from DashOffset, the phase running on across corners; dashes end flat.
-  - mapped: `Color`, `Width`, `Brush`, `DashStyle`, `StartCap`, `EndCap`, `LineJoin`, `SetLineCap`, `Clone`, `Dispose`, `DashPattern`, `DashOffset`, `DashCap`
+- `System.Drawing.Pen` → `Hawkynt.NativeForms.WinForms.Drawing.Pen`: Holds no native resource; `using` blocks and Dispose stay and do nothing. A DashPattern (DashStyle.Custom) is cut into solid dashes in multiples of the width, from DashOffset, the phase running on across corners; dashes end flat. A pen transform scales the stroke width by its area; Alignment and MiterLimit are kept, strokes centred.
+  - mapped: `Color`, `Width`, `Brush`, `DashStyle`, `StartCap`, `EndCap`, `LineJoin`, `SetLineCap`, `Clone`, `Dispose`, `Alignment`, `DashPattern`, `DashOffset`, `DashCap`, `MiterLimit`, `PenType`
+  - mapped (transforms): `Transform`, `MultiplyTransform`, `ResetTransform`, `RotateTransform`, `ScaleTransform`, `TranslateTransform`
   - unsupported:
-    - `Alignment`: Strokes are centred.
     - `CompoundArray`: No compound lines.
     - `CustomEndCap`: No custom caps.
     - `CustomStartCap`: No custom caps.
-    - `MiterLimit`: Corners join as the backend joins them.
-    - `PenType`: Every pen is a solid colour.
-  - unsupported (transforms):
-    - `Transform`: No pen transforms.
-    - `MultiplyTransform`: No pen transforms.
-    - `ResetTransform`: No pen transforms.
-    - `RotateTransform`: No pen transforms.
-    - `ScaleTransform`: No pen transforms.
-    - `TranslateTransform`: No pen transforms.
 
 - `System.Drawing.Brush` → `Hawkynt.NativeForms.WinForms.Drawing.Brush`: Holds no native resource.
   - mapped: `Clone`, `Dispose`
@@ -2956,7 +3025,11 @@ same way, and the project references the package only when converted drawing is 
 
 - `System.Drawing.Drawing2D.AdjustableArrowCap` → unsupported: No custom caps.
 
-- `System.Drawing.Drawing2D.PenAlignment` → unsupported: Strokes are centred.
+- `System.Drawing.Drawing2D.PenAlignment` → `Hawkynt.NativeForms.WinForms.Drawing.PenAlignment`: GDI+'s values; kept on the pen, strokes centred.
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.PenType` → `Hawkynt.NativeForms.WinForms.Drawing.PenType`: GDI+'s values; the kind of brush the pen was made from.
+  - mapped: every member
 
 - `System.Drawing.Drawing2D.DashCap` → `Hawkynt.NativeForms.WinForms.Drawing.DashCap`: Kept for Pen.SetLineCap; dashes end as the backend ends them.
   - mapped: every member

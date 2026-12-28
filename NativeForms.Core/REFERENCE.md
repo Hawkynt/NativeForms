@@ -2923,6 +2923,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `CellValueNeeded` | `event EventHandler<DataGridViewCellValueEventArgs> CellValueNeeded` | A cell in `VirtualMode` without a `RetrieveVirtualRow` handler needs its value; set `Value`. Raised for every painted cell on every paint, so keep it cheap. |
 | `CellValuePushed` | `event EventHandler<DataGridViewCellValueEventArgs> CellValuePushed` | A cell in `VirtualMode` without a `RetrieveVirtualRow` handler took a new value: an edit, a toggle, a paste or `Value`; store it. |
 | `ColumnAdded` | `event EventHandler<DataGridViewColumnEventArgs> ColumnAdded` | A column joined `Columns`. |
+| `ColumnAlignmentChanged` | `event EventHandler<DataGridViewColumnEventArgs> ColumnAlignmentChanged` | A column's `Alignment` changed. |
 | `ColumnContextMenuStripChanged` | `event EventHandler<DataGridViewColumnEventArgs> ColumnContextMenuStripChanged` | A column's `ContextMenuStrip` changed. |
 | `ColumnDataPropertyNameChanged` | `event EventHandler<DataGridViewColumnEventArgs> ColumnDataPropertyNameChanged` | A column's `DataPropertyName` changed. |
 | `ColumnDefaultCellStyleChanged` | `event EventHandler<DataGridViewColumnEventArgs> ColumnDefaultCellStyleChanged` | A column's `DefaultCellStyle` changed. |
@@ -2936,6 +2937,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `ColumnHeaderHeightSizeModeChanged` | `event EventHandler ColumnHeaderHeightSizeModeChanged` | Raised after `ColumnHeaderHeightSizeMode` changed. |
 | `ColumnHeaderMouseClick` | `event EventHandler<DataGridViewCellMouseEventArgs> ColumnHeaderMouseClick` | Raised for a mouse press on a column header cell — any button — before the grid acts on it (a left press then sorts an `Automatic` column). To replace the built-in sort, make the column `NotSortable` and sort here. A press on a column divider (a resize) or on the filter funnel (`FilterButtonClick`) is not a header click. |
 | `ColumnHeaderMouseDoubleClick` | `event EventHandler<DataGridViewCellMouseEventArgs> ColumnHeaderMouseDoubleClick` | A column header was double-clicked. |
+| `ColumnHeaderTextChanged` | `event EventHandler<DataGridViewColumnEventArgs> ColumnHeaderTextChanged` | A column's `HeaderText` changed. |
 | `ColumnMinimumWidthChanged` | `event EventHandler<DataGridViewColumnEventArgs> ColumnMinimumWidthChanged` | A column's `MinimumWidth` changed. |
 | `ColumnNameChanged` | `event EventHandler<DataGridViewColumnEventArgs> ColumnNameChanged` | A column's `Name` changed. |
 | `ColumnRemoved` | `event EventHandler<DataGridViewColumnEventArgs> ColumnRemoved` | A column left `Columns`. |
@@ -3625,6 +3627,7 @@ Implements `ICollection<DataGridViewColumn>`, `IEnumerable`, `IEnumerable<DataGr
 | `RemoveAt` | `void RemoveAt(int index)` | Removes the column at `index`. |
 | `Remove` | `bool Remove(DataGridViewColumn dataGridViewColumn)` | Removes `dataGridViewColumn`; `false` when it is not one of these columns. |
 | `Remove` | `void Remove(string columnName)` | Removes the column named `columnName`; throws `ArgumentException` when no column has that name, as in Windows Forms. |
+| `CollectionChanged` | `event CollectionChangeEventHandler CollectionChanged` | Raised after the columns changed, as in Windows Forms: `Add` or `Remove` with the column, or one `Refresh` without one for `AddRange`, `Clear` and a column replaced at its index. |
 
 #### `DataGridViewColumnCollection.Enumerator`
 
@@ -9080,11 +9083,12 @@ Inherits `Control`. Implements `IBindableComponent`, `IDisposable`, `IDropTarget
 | `OnMouseMove` | `protected virtual void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected virtual void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected virtual void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaintBackground` | `protected virtual void OnPaintBackground(PaintEventArgs e)` | Paints the control's background, as Windows Forms' `Control.OnPaintBackground`: the base paints `BackColor` and `BackgroundImage` over the client rectangle (`PaintBackground`). `Panel`, `Label`, `LinkLabel`, `CheckBox`, `RadioButton`, `GroupBox` and `ListView` call it at the start of their `OnPaint`, so a subclass of one of them overrides it to paint a background of its own, or to paint none. Other controls paint their whole face in `OnPaint`; a control deriving from `OwnerDrawnControl` itself calls it first in its own `OnPaint` when it wants it. |
+| `OnPaintBackground` | `protected virtual void OnPaintBackground(PaintEventArgs e)` | Paints the control's background, as Windows Forms' `Control.OnPaintBackground`: the base paints `BackColor` and `BackgroundImage` over the client rectangle (`PaintBackground`). A `Panel` calls it before `OnPaint`. `Label`, `LinkLabel`, `CheckBox`, `RadioButton`, `GroupBox` and `ListView` call it at the start of their `OnPaint`, so a subclass of one of them overrides it to paint a background of its own, or to paint none. Other controls paint their whole face in `OnPaint`; a control deriving from `OwnerDrawnControl` itself calls it first in its own `OnPaint` when it wants it. |
 | `OnPaint` | `protected virtual void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnRightToLeftChanged` | `protected override void OnRightToLeftChanged(EventArgs e)` | Raises `RightToLeftChanged`; owner-drawn controls also repaint here. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 | `PaintBackground` | `protected void PaintBackground(PaintEventArgs e, Rectangle bounds)` | Paints the control's background into `bounds`: `BackColor`, then `BackgroundImage` laid out by `BackgroundImageLayout` and clipped to the bounds — what Windows Forms' `OnPaintBackground` paints. An `OnPaint` override calls it first, in place of filling the background colour itself. Allocation-free, a tiled image included. |
+| `ProcessKeyMessage` | `protected virtual bool ProcessKeyMessage(ref Message m)` | Handles a key message the control received (`WM_KEYDOWN`, `WM_KEYUP`, their `WM_SYSKEY…` forms, `WM_CHAR`), as `System.Windows.Forms.Control.ProcessKeyMessage` does: `WndProc`'s base calls it, and the base raises `KeyDown`, `KeyUp` or `KeyPress`. |
 | `WndProc` | `protected override void WndProc(ref Message m)` | Receives the control's own input as window messages, as `System.Windows.Forms.Control.WndProc` does: `WM_KEYDOWN`/`WM_KEYUP` (`WM_SYSKEY…` with Alt), `WM_CHAR`, `WM_MOUSEMOVE`, the left, right, middle and X button down/up/double-click messages and `WM_MOUSEWHEEL`, packed as the message filters see them (`docs/backends.md`). They come after the form's dialog keys and a drag in flight, and before the control's own handling, which `base.WndProc(ref m)` runs there and then: an override that does not call it swallows the input, and so does `DefWndProc`, since a canvas has no platform handling of its own. No other message arrives here. |
 
 #### `Padding`
@@ -9182,7 +9186,6 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
-| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnResize` | `protected override void OnResize(EventArgs e)` | The viewport changed size: the child peers were trimmed to the old one (a panel realized while still 0×0 trims them to nothing), so they are placed again, and the scroll offset is kept within the content. |
 | `OnScroll` | `protected virtual void OnScroll(ScrollEventArgs se)` | Raises `Scroll`. |
 | `ScrollControlIntoView` | `void ScrollControlIntoView(Control activeControl)` | Scrolls so `activeControl`, a descendant, is in view — nothing when `AutoScroll` is off or no bar shows. Moving focus onto a control does this for every scrolling container around it. |
@@ -12571,7 +12574,7 @@ Inherits `EventArgs`.
 
 #### `ToolStripControlHost`
 
-A toolbar item that hosts a real `Control` — a combo box, a date/time picker, a colour button, a check box — among the buttons, the toolbar counterpart of WinForms `ToolStripControlHost`. The `ToolStrip` parents the control into its own `Controls`, positions it from the item layout, and hides its peer while the item is pushed into the overflow.
+A toolbar item that hosts a real `Control` — a combo box, a date/time picker, a colour button, a check box — among the buttons, the toolbar counterpart of WinForms `ToolStripControlHost`. The `ToolStrip` parents the control into its own `Controls`, positions it from the item layout, and hides its peer while the item is pushed into the overflow. In a `ToolStripDropDown` the control is live inside the popup, in a row as large as the control.
 
 Inherits `ToolStripItem`. Implements `IBindableComponent`, `IDisposable`.
 
@@ -12628,7 +12631,7 @@ Inherits `Component`. Implements `IDisposable`, `IToolStrip`.
 | `DefaultDropDownDirection` | `ToolStripDropDownDirection DefaultDropDownDirection { get; set; }` | Where the drop-downs of this drop-down's items open: `Right` of their row by default (`Left` of it while the drop-down is right to left), `Left` for the left side, and the `Above…` directions align a submenu's bottom with its row. |
 | `DropShadowEnabled` | `bool DropShadowEnabled { get; set; }` | Whether the platform draws a shadow under the drop-down, where it can (Win32, Cocoa); a GTK popup is drawn as the compositor and theme decide. Defaults to `true`. |
 | `Enabled` | `bool Enabled { get; set; }` | Whether the items react to the user; off, every item is greyed and none can be clicked. |
-| `Focused` | `bool Focused { get; }` | Always `false`: an open menu gets its keys from the window underneath, which keeps the focus. |
+| `Focused` | `bool Focused { get; }` | Whether a control the drop-down hosts has the focus, or is just being given it. An open menu without one gets its keys from the window underneath, which keeps the focus. |
 | `Font` | `Font Font { get; set; }` | The font of the captions, the theme's by default. The rows keep the theme's height. |
 | `ForeColor` | `Color ForeColor { get; set; }` | The colour of the captions; `Empty` goes back to the theme's. |
 | `Height` | `int Height { get; set; }` | The height of `Size`. |
@@ -12640,7 +12643,7 @@ Inherits `Component`. Implements `IDisposable`, `IToolStrip`.
 | `MinimumSize` | `Size MinimumSize { get; set; }` | The least size the drop-down opens with; 0 in a dimension leaves it to the items. |
 | `Name` | `string Name { get; set; }` | The name code finds the drop-down by; the toolkit never reads it. Defaults to the empty string. |
 | `OwnerItem` | `ToolStripItem OwnerItem { get; set; }` | The item whose drop-down this is, or `null` for a free-standing one such as a context menu. Setting it changes what the drop-down opens next to and whose `BindingContext` its items follow; it does not make it that item's `DropDown`. |
-| `Padding` | `Padding Padding { get; set; }` | Kept for code that reads it: the rows of a menu reach its border on every platform. Empty by default. |
+| `Padding` | `Padding Padding { get; set; }` | The space around the items of a drop-down that hosts controls. Kept for code that reads it in a menu without any, whose rows reach its border on every platform. Empty by default. |
 | `RenderMode` | `ToolStripRenderMode RenderMode { get; set; }` | Which renderer the menu takes its colours from, as `RenderMode`. Assigning `Renderer` switches it to `Custom`, which cannot be chosen directly. |
 | `Renderer` | `ToolStripRenderer Renderer { get; set; }` | The renderer the menu takes its colours from: the one assigned, else the one `RenderMode` selects; the drop-down an item made itself follows the strip or menu the item is on. Assigning `null` goes back to `ManagerRenderMode`. |
 | `RightToLeft` | `RightToLeft RightToLeft { get; set; }` | Whether the drop-down lays its rows out right to left: marks and icons on the right, captions aligned to them, shortcuts and submenu arrows on the left, columns and submenus towards the left, and a menu opened at a point to the left of it. `Inherit` (the default) follows the item the drop-down belongs to, that item's strip or drop-down, and for a `ContextMenuStrip` the control it opened for. |
@@ -12658,6 +12661,7 @@ Inherits `Component`. Implements `IDisposable`, `IToolStrip`.
 | `OnOpened` | `protected virtual void OnOpened(EventArgs e)` | Raises `Opened`. |
 | `OnOpening` | `protected virtual void OnOpening(CancelEventArgs e)` | Raises `Opening`. |
 | `PerformLayout` | `void PerformLayout()` | Does nothing, as `SuspendLayout`. |
+| `ProcessDialogKey` | `protected virtual bool ProcessDialogKey(Keys keyData)` | Offers a key that went down in the open drop-down, before its rows act on it and before Tab and Escape do what they do among the hosted controls. The item or hosted control with the keyboard had it first. Returns whether it was handled. |
 | `ResumeLayout` | `void ResumeLayout()` | Does nothing, as `SuspendLayout`. |
 | `ResumeLayout` | `void ResumeLayout(bool performLayout)` | Does nothing, as `SuspendLayout`. |
 | `Show` | `void Show()` | Opens the drop-down where it was last shown; one never shown opens at the pointer. |
@@ -13263,11 +13267,13 @@ Inherits `ToolStripDropDownItem`. Implements `IBindableComponent`, `IDisposable`
 | `OnClick` | `protected override void OnClick(EventArgs e)` | Raises `Click`. Subclasses toggle their check state before delegating here. |
 | `OnDrawItem` | `protected virtual void OnDrawItem(DrawItemEventArgs e)` | Raises `DrawItem`. |
 | `OnMeasureItem` | `protected virtual void OnMeasureItem(MeasureItemEventArgs e)` | Raises `MeasureItem`. |
+| `PerformDrawItem` | `void PerformDrawItem(DrawItemEventArgs e)` | Raises `DrawItem` with the arguments of another item, which this one paints. |
+| `PerformMeasureItem` | `void PerformMeasureItem(MeasureItemEventArgs e)` | Raises `MeasureItem` with the arguments of another item, which this one sizes. |
 | `ProcessCmdKey` | `protected override bool ProcessCmdKey(ref Message m, Keys keyData)` | Clicks the item when `keyData` is its `ShortcutKeys` and it is enabled. |
 | `CheckStateChanged` | `event EventHandler CheckStateChanged` | Raised after `CheckState` changes, including between the two marked states, which leave `Checked` alone. |
 | `CheckedChanged` | `event EventHandler CheckedChanged` | Raised after `Checked` changes. |
 | `DrawItem` | `event EventHandler<DrawItemEventArgs> DrawItem` | Raised to paint the item while `OwnerDraw` is on: draw the whole `Bounds`, to which the surface is clipped. The arguments are reused, so a handler must not keep them. |
-| `MeasureItem` | `event EventHandler<MeasureItemEventArgs> MeasureItem` | Raised to size the item while `OwnerDraw` is on. `ItemWidth` is the width between the mark column and the arrow column, which the menu adds as Windows does; both sizes start at those of a themed row. A menu bar keeps its height and takes only the width. |
+| `MeasureItem` | `event EventHandler<MeasureItemEventArgs> MeasureItem` | Raised to size the item while `OwnerDraw` is on. `ItemWidth` is the width between the mark column and the arrow column, which the menu adds as Windows does; both sizes start at those of a themed row. A menu bar grows to the tallest of its items. |
 
 #### `ToolStripOverflow`
 
@@ -14345,7 +14351,10 @@ Inherits `Panel`. Implements `IBindableComponent`, `IContainerControl`, `IDispos
 | `ClientSize` | `override Size ClientSize { get; set; }` | The size of the area its controls are laid out in, which a `.Designer.cs` sets as for a form. The same as `Size`, as for a `Form`. |
 | `CurrentAutoScaleDimensions` | `SizeF CurrentAutoScaleDimensions { get; }` | The `CurrentAutoScaleDimensions` of the form it is on, which scales it; empty off a form. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 150×150 — what a user control whose designer sets no size shows at. |
+| `Focusable` | `protected override bool Focusable { get; }` | As in Windows Forms, a user control with nothing inside that takes the focus takes it itself, by Tab and by a click: one that paints itself and handles the keys. Otherwise the focus goes to the controls inside. |
 | `OnAutoValidateChanged` | `protected virtual void OnAutoValidateChanged(EventArgs e)` | Raises `AutoValidateChanged`. |
+| `OnControlAdded` | `protected override void OnControlAdded(ControlEventArgs e)` | Raises `ControlAdded`. |
+| `OnControlRemoved` | `protected override void OnControlRemoved(ControlEventArgs e)` | Raises `ControlRemoved`. |
 | `OnCreateControl` | `protected override void OnCreateControl()` | Runs once in the control's life, the first time it gets its native peer: after `OnHandleCreated`, with its children's peers in place, as Windows Forms' `Control.OnCreateControl`. A later re-creation (a peer swap, or removal from a form and adding again) does not run it again. `Created` is already `true` here. `UserControl` raises its `Load` from it. |
 | `OnLoad` | `protected virtual void OnLoad(EventArgs e)` | Raises `Load`. |
 | `ProcessTabKey` | `protected virtual bool ProcessTabKey(bool forward)` | Moves the focus to the next (or previous) control inside this user control in tab order, from its `ActiveControl`, as Windows Forms' `ContainerControl.ProcessTabKey`; `false` at the last (first) one, so the form's Tab walk goes on past it. Tab and Shift+Tab inside the user control ask it first; an override that returns `true` keeps the key. |
@@ -15130,6 +15139,7 @@ Implements `ICanvasPeer`, `IContainerPeer`, `IControlPeer`, `IDisposable`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `DropShadow` | `bool DropShadow { get; set; }` | Whether the platform draws a drop shadow under the surface, the way it does under its own menus. Set it before `ShowAt`. Off by default — a tooltip or a list wants none; the menu engine turns it on for menus whose `DropShadowEnabled` is set. A backend that cannot shadow a top-level surface ignores it, hence the no-op default. |
+| `HostsControls` | `bool HostsControls { get; set; }` | Whether the surface holds controls the user works in (added with `AddChild`) rather than only what its owner paints. Their windows then get the mouse themselves, one of them may take the keyboard, and light dismiss must not get in the way: the surface watches for a press outside it instead of catching every press, and neither the keyboard moving into it nor a popup one of the controls opens dismisses it. The keyboard stays where it is until a control on the surface is focused or clicked, and goes back there when the surface hides. Set it before `ShowAt`. Off by default. |
 | `LightDismiss` | `bool LightDismiss { get; set; }` | Whether showing the surface arms light dismiss — the pointer grab that routes the next click anywhere in the application to this surface so it can close itself. Defaults to `true`, which is what a menu, a drop-down list or a fly-out calendar wants: the click that closes them belongs to them. |
 | `OutsidePointerMove` | `Action<Point> OutsidePointerMove { get; set; }` | Offered pointer motion that landed outside this surface, in screen coordinates. The grab that keeps a menu's deepest level catching outside clicks also redirects motion over shallower levels to it, so without this hook moving back onto a parent menu would neither re-highlight its rows nor open a sibling submenu — the hover would freeze the moment a submenu opened. A backend delivers this only when its grab reports out-of-surface motion (GTK); one whose capture reports motion to the surface's own canvas instead (Win32) leaves it unused, and a passive surface never sets it. |
 | `OutsidePress` | `Func<Point, bool> OutsidePress { get; set; }` | Offered a press that landed outside this surface, in screen coordinates, before it light-dismisses. The owner returns `true` when it consumed the press — a menu whose deepest level holds the grab uses this to recognize a click on a shallower level of the same cascade and route it there rather than tearing the whole menu down. A false result, or no handler, dismisses as usual. Without it the grab that catches genuine outside clicks also swallows clicks on the parent menu. |

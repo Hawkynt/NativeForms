@@ -1,4 +1,3 @@
- | FastColoredTextBox (third-party): 1 type without a mapping | NeedsAttention | 1
 FastColoredTextBox.sln | api | System.Drawing.Bitmap | 36
 FastColoredTextBox.sln | api | System.Drawing.Brush | 25
 FastColoredTextBox.sln | api | System.Drawing.Brush.Dispose() | 4
@@ -1415,15 +1414,14 @@ FastColoredTextBox.sln | api | System.Windows.Forms.WebBrowser.ShowPrintPreviewD
 FastColoredTextBox.sln | api | System.Windows.Forms.WebBrowser.StatusText then Contains | 1
 FastColoredTextBox.sln | api | System.Windows.Forms.WebBrowser.StatusText | 1
 FastColoredTextBox.sln | api | System.Windows.Forms.WebBrowser.StatusTextChanged | 1
-FastColoredTextBox.sln | build | Failed | 1
+FastColoredTextBox.sln | build | Succeeded | 1
 FastColoredTextBox.sln | forms | 70 | 1
 FastColoredTextBox/AutocompleteItem.cs | System.Drawing.Printing | Adjusted | 1
 FastColoredTextBox/AutocompleteMenu.cs | Browsable | Adjusted | 1
-FastColoredTextBox/AutocompleteMenu.cs | CS0029 | NeedsAttention | 1
-FastColoredTextBox/AutocompleteMenu.cs | CS0039 | NeedsAttention | 1
 FastColoredTextBox/AutocompleteMenu.cs | DefaultValue | Adjusted | 2
 FastColoredTextBox/AutocompleteMenu.cs | KeyEventArgs.Modifiers | Adjusted | 1
 FastColoredTextBox/AutocompleteMenu.cs | OnMouseDoubleClick | Adjusted | 1
+FastColoredTextBox/AutocompleteMenu.cs | Parent | Adjusted | 2
 FastColoredTextBox/AutocompleteMenu.cs | SetStyle | Adjusted | 1
 FastColoredTextBox/AutocompleteMenu.cs | System.Windows.Forms | Adjusted | 1
 FastColoredTextBox/AutocompleteMenu.cs | ToolTip.ShowAlways | Adjusted | 3
@@ -1439,17 +1437,14 @@ FastColoredTextBox/FastColoredTextBox.cs | BackColor | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | BeginInvoke | Adjusted | 2
 FastColoredTextBox/FastColoredTextBox.cs | Bindable | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | Browsable | Adjusted | 87
-FastColoredTextBox/FastColoredTextBox.cs | CS0234 | NeedsAttention | 2
-FastColoredTextBox/FastColoredTextBox.cs | CS1061 | NeedsAttention | 4
-FastColoredTextBox/FastColoredTextBox.cs | CS1503 | NeedsAttention | 1
-FastColoredTextBox/FastColoredTextBox.cs | CS1674 | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | Cursor | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | DefaultValue | Adjusted | 63
 FastColoredTextBox/FastColoredTextBox.cs | Description | Adjusted | 84
 FastColoredTextBox/FastColoredTextBox.cs | DesignerSerializationVisibility | Adjusted | 19
+FastColoredTextBox/FastColoredTextBox.cs | DragEventArgs.Data | Adjusted | 4
 FastColoredTextBox/FastColoredTextBox.cs | Editor | NeedsAttention | 4
 FastColoredTextBox/FastColoredTextBox.cs | FastColoredTextBox | NeedsAttention | 2
-FastColoredTextBox/FastColoredTextBox.cs | Font | Adjusted | 2
+FastColoredTextBox/FastColoredTextBox.cs | Font | Adjusted | 3
 FastColoredTextBox/FastColoredTextBox.cs | Font | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | ForeColor | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | Invoke | Adjusted | 1
@@ -1459,12 +1454,13 @@ FastColoredTextBox/FastColoredTextBox.cs | Keys.Prior | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | Localizable | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | Navigate | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | OnMouseDoubleClick | Adjusted | 1
-FastColoredTextBox/FastColoredTextBox.cs | ProcessKeyMessage | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | SetStyle | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | ShowPageSetupDialog | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | ShowPrintDialog | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | ShowPrintPreviewDialog | Adjusted | 1
+FastColoredTextBox/FastColoredTextBox.cs | System.Drawing.Design | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | System.Windows.Forms | Adjusted | 1
+FastColoredTextBox/FastColoredTextBox.cs | System.Windows.Forms.Design | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | TypeConverter | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | UserControl.ImeMode | Adjusted | 3
 FastColoredTextBox/FastColoredTextBox.cs | WndProc | NeedsAttention | 1
@@ -1705,10 +1701,10 @@ FastColoredTextBox/GoToForm.Designer.cs | this.tbLineNumber.TabIndex | Mapped | 
 FastColoredTextBox/GoToForm.cs | System.Windows.Forms | Adjusted | 1
 FastColoredTextBox/Hints.cs | KeyEventArgs.Modifiers | Adjusted | 1
 FastColoredTextBox/Hints.cs | System.Windows.Forms | Adjusted | 1
-FastColoredTextBox/Hotkeys.cs | CS0103 | NeedsAttention | 1
-FastColoredTextBox/Hotkeys.cs | CS0234 | NeedsAttention | 2
-FastColoredTextBox/Hotkeys.cs | CS0246 | NeedsAttention | 6
+FastColoredTextBox/Hotkeys.cs | HotkeysEditor | NeedsAttention | 1
+FastColoredTextBox/Hotkeys.cs | System.Drawing.Design | Adjusted | 1
 FastColoredTextBox/Hotkeys.cs | System.Windows.Forms | Adjusted | 1
+FastColoredTextBox/Hotkeys.cs | System.Windows.Forms.Design | Adjusted | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Button.Anchor | Convert | 5
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Button.Click | Same | 3
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Button.DialogResult | Convert | 2
@@ -1717,7 +1713,6 @@ FastColoredTextBox/HotkeysEditorForm.Designer.cs | Button.Name | Same | 5
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Button.Size | Same | 5
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Button.TabIndex | Same | 5
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Button.Text | Same | 5
-FastColoredTextBox/HotkeysEditorForm.Designer.cs | CS0234 | NeedsAttention | 2
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Columns.AddRange | Adjusted | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | DataGridView.AllowUserToAddRows | Same | 1
@@ -2061,8 +2056,7 @@ FastColoredTextBox/Ruler.cs | DefaultValue | Adjusted | 3
 FastColoredTextBox/Ruler.cs | Description | Adjusted | 1
 FastColoredTextBox/Ruler.cs | SetStyle | Adjusted | 1
 FastColoredTextBox/Ruler.cs | System.Windows.Forms | Adjusted | 1
-FastColoredTextBox/Style.cs | CS1674 | NeedsAttention | 2
-FastColoredTextBox/Style.cs | Font | Adjusted | 2
+FastColoredTextBox/Style.cs | Font | Adjusted | 4
 FastColoredTextBox/TypeDescriptor.cs | System.Windows.Forms | Adjusted | 1
 FastColoredTextBox/UnfocusablePanel.cs | SetStyle | Adjusted | 2
 FastColoredTextBox/UnfocusablePanel.cs | System.Windows.Forms | Adjusted | 1
@@ -5391,7 +5385,7 @@ Tester/OpenTypeFontSample.Designer.cs | this.panel1.ResumeLayout | Mapped | 1
 Tester/OpenTypeFontSample.Designer.cs | this.panel1.Size | Mapped | 1
 Tester/OpenTypeFontSample.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 Tester/OpenTypeFontSample.Designer.cs | this.panel1.TabIndex | Mapped | 1
-Tester/OpenTypeFontSample.cs | CS1061 | NeedsAttention | 2
+Tester/OpenTypeFontSample.cs | CS1061 | NeedsAttention | 1
 Tester/OpenTypeFontSample.cs | Draw | NeedsAttention | 1
 Tester/OpenTypeFontSample.cs | OnLoad | NeedsAttention | 1
 Tester/OpenTypeFontSample.cs | OpenTypeFontStyle | NeedsAttention | 1

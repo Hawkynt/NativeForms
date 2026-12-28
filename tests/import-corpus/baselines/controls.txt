@@ -1888,6 +1888,7 @@ Dialogs.cs | CS0103 | NeedsAttention | 1
 Dialogs.cs | CS0246 | NeedsAttention | 20
 Dialogs.cs | DesignerCategory | Adjusted | 1
 Dialogs.cs | SelectedObject | NeedsAttention | 4
+Dialogs.cs | System.Drawing.Design | Adjusted | 1
 Dialogs.resx | OpenDialog | Adjusted | 1
 DockLayoutTests.Designer.cs | Button.Dock | Convert | 5
 DockLayoutTests.Designer.cs | Button.Location | Same | 5
@@ -2138,10 +2139,11 @@ DragDrop.cs | CS0103 | NeedsAttention | 16
 DragDrop.cs | CS0117 | NeedsAttention | 2
 DragDrop.cs | CS0123 | NeedsAttention | 2
 DragDrop.cs | CS0144 | NeedsAttention | 6
-DragDrop.cs | CS0165 | NeedsAttention | 8
+DragDrop.cs | CS0165 | NeedsAttention | 1
 DragDrop.cs | CS0246 | NeedsAttention | 6
-DragDrop.cs | CS1061 | NeedsAttention | 28
+DragDrop.cs | CS1061 | NeedsAttention | 3
 DragDrop.cs | DesignerCategory | Adjusted | 1
+DragDrop.cs | DragEventArgs.Data | Adjusted | 32
 ErrorProviderTest.Designer.cs | Button.Click | Same | 1
 ErrorProviderTest.Designer.cs | Button.Location | Same | 1
 ErrorProviderTest.Designer.cs | Button.Name | Same | 1
@@ -5421,6 +5423,7 @@ UserControls/UserControlWithFontNameEditor.cs | Category | Adjusted | 8
 UserControls/UserControlWithFontNameEditor.cs | DesignerCategory | Adjusted | 1
 UserControls/UserControlWithFontNameEditor.cs | DesignerSerializationVisibility | Adjusted | 8
 UserControls/UserControlWithFontNameEditor.cs | Editor | NeedsAttention | 8
+UserControls/UserControlWithFontNameEditor.cs | System.Drawing.Design | Adjusted | 1
 UserControls/UserControlWithFontNameEditor.cs | UserControl.AutoScaleMode | Adjusted | 1
 UserControls/UserControlWithObjectCollectionEditor.cs | Browsable | Adjusted | 1
 UserControls/UserControlWithObjectCollectionEditor.cs | CS0246 | NeedsAttention | 6
@@ -5429,6 +5432,7 @@ UserControls/UserControlWithObjectCollectionEditor.cs | Category | Adjusted | 1
 UserControls/UserControlWithObjectCollectionEditor.cs | DesignerCategory | Adjusted | 1
 UserControls/UserControlWithObjectCollectionEditor.cs | DesignerSerializationVisibility | Adjusted | 1
 UserControls/UserControlWithObjectCollectionEditor.cs | Editor | NeedsAttention | 1
+UserControls/UserControlWithObjectCollectionEditor.cs | System.Drawing.Design | Adjusted | 1
 UserControls/UserControlWithObjectCollectionEditor.cs | TypeConverter | NeedsAttention | 1
 UserControls/UserControlWithObjectCollectionEditor.cs | UserControl.AutoScaleMode | Adjusted | 1
 VisualStylesButtons.cs | BorderColor | Adjusted | 1
