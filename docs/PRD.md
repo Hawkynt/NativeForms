@@ -3828,7 +3828,7 @@ constructors work. The details are in [`designer.md`](designer.md).
       declaration decides; overrides inherit attributes.
 - [x] `ShouldSerialize` semantics: a property is written when it differs from its default, the
       `[DesignerDefault]` value or a fresh instance's. A fresh instance of every toolbox type writes
-      nothing (except the clock-derived `DateTimePicker.Value`).
+      nothing (except the clock-derived `DateTimePicker.Value` and `TimePicker.Value`).
 - [x] `[DesignerBrowsable]`, `[DesignerCategory]`, `[DesignerDefault]` in
       `Hawkynt.NativeForms.ComponentModel`; `NFG010` (unusable target) and `NFG011` (default of the
       wrong type) diagnostics.
