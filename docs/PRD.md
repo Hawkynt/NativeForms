@@ -2618,6 +2618,26 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Animation: `EnableAnimation`, `AnimationStyle` (`Fade`, `Grow`, `Slide`, `Bounce`), `AnimationDuration`,
         `Animate()`; one reused surface over the paint's own moves the shapes of every type, no allocation per
         frame, nothing with reduced motion or in lite mode (`ChartAnimationTests`)
+- [ ] `DiagramControl` (owner, separate package `Hawkynt.NativeForms.Diagrams`, #556) — FrameworkExtensions'
+      `DiagramControl` with all 45 of its diagram types, one `DiagramRenderer` per type behind a static table.
+      A package of its own beside the charts, so an app takes only what it draws; it references Core alone.
+  - [ ] Core: the control, the model (nodes, edges, links, hierarchy nodes and the elements of each family,
+        named as in the original), title, subtitle, legend of the node groups, palettes, hit testing of the
+        drawn shapes, tips, none/single/multiple selection, wheel zoom about the pointer, pan, zoom
+        indicator with slider and typed zoom, animation. A renderer lays out into a retained scene once per
+        change; zoom, pan, hover and animation replay it, and a repaint allocates nothing
+  - [ ] General (8): `Sankey`, `Chord`, `Arc`, `Network`, `Tree`, `Dendrogram`, `CirclePacking`, `FlowChart`
+  - [ ] Hierarchy (3): `OrgChart`, `MindMap`, `WBS`
+  - [ ] UML (12): `ClassDiagram`, `SequenceDiagram`, `StateDiagram`, `UseCaseDiagram`, `ActivityDiagram`,
+        `ComponentDiagram`, `DeploymentDiagram`, `ObjectDiagram`, `PackageDiagram`, `CommunicationDiagram`,
+        `TimingDiagram`, `InteractionOverview`
+  - [ ] Data (2): `EntityRelationship`, `DataFlow`
+  - [ ] Business (8): `VennDiagram`, `Fishbone`, `DecisionTree`, `Matrix`, `SWOT`, `JourneyMap`, `BPMN`, `Kanban`
+  - [ ] Architecture (6): `C4Context`, `C4Container`, `C4Component`, `C4Deployment`, `Gitgraph`, `Requirement`
+  - [ ] Technical (6): `BlockDiagram`, `RackDiagram`, `NetworkTopology`, `PacketDiagram`, `ByteField`, `Waveform`
+  - [ ] `CirclePacking` and `VennDiagram` compile the circle packing and lens geometry of `CircularTreemap` and
+        `Venn` from the chart package's source, so neither is written twice and no package reference is needed
+  - [ ] Its own package: packed with symbols, checked by the release job, listed in the designer's toolbox, a demo page
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search
       result never materialises every item. Currently every row is a live object
