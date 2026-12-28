@@ -4550,6 +4550,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       flip, GDI+'s values; the bottom-left pixel's colour, as GDI+ keys it); any other receiver keeps the method.
       `Clone(rectangle, format)` crops, `GetThumbnailImage` scales by area averaging, `GetBounds` gives the pixels and
       `SetResolution` does nothing, the resolution staying 96 (`WinFormsImageEditTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+'s image effects in the compatibility package (#768, `Effect` and its 21 types, `CurveChannel`,
+      `ImageEffectsCompat`): the importer turns `bitmap.ApplyEffect(effect[, area])`, as a statement on a plain chain
+      of names it can assign, into `bitmap = bitmap.WithEffect(effect[, area])`; anywhere else `ApplyEffect` edits an
+      off-screen bitmap in place and refuses a loaded image, which never changes. The pixels are GDI+'s: its float
+      arithmetic rounds toward minus infinity, the curves, levels, balance and brightness are its 256-entry tables,
+      and a blur below a radius of 20 blurs the rows only, as GDI+ 10.0.19041 and 10.0.26100 both do. Checked against
+      pixels captured from GDI+ 10.0.26100 on Windows Server 2025 (`Fixtures/GdiPlus/effects.txt`): every value equal,
+      but one of the levels' (highlight 25, midtone 50, shadow 25), which is one step off (`WinFormsImageEffectTests`,
+      `WinFormsDrawingConversionTests`).
 - [x] GDI+'s `Matrix` from a parallelogram or a `Matrix3x2` (#768): `new Matrix(rectangle, points)` maps the rectangle's
       top-left, top-right and bottom-left corners onto the three points and refuses other counts or an empty
       rectangle; `new Matrix(Matrix3x2)`, `MatrixElements` and `VectorTransformPoints` (rounded, no translation)

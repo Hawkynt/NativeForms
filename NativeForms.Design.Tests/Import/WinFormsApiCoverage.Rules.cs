@@ -112,6 +112,7 @@ internal static partial class WinFormsApiCoverage {
     ("System.Drawing.Image", "RotateFlip", "RotateFlip(RotateFlipType)", "as a statement on an assignable image: `image = image.RotateFlipped(type)`, the package's turned copy"),
     ("System.Drawing.Bitmap", "MakeTransparent", "MakeTransparent()", "as a statement on an assignable bitmap: `bitmap = bitmap.MadeTransparent()`, the package's copy keyed on the bottom-left pixel"),
     ("System.Drawing.Bitmap", "MakeTransparent", "MakeTransparent(Color)", "as a statement on an assignable bitmap: `bitmap = bitmap.MadeTransparent(color)`, the package's keyed copy"),
+    ("System.Drawing.Bitmap", "ApplyEffect", null, "as a statement on an assignable bitmap: `bitmap = bitmap.WithEffect(effect, area)`; elsewhere the off-screen bitmap is edited in place"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(int, int, PixelFormat)", "in drawing code: the compatibility package's off-screen `Bitmaps.Create(width, height, format)`, 32-bit whatever the format"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(int, int, Graphics)", "in drawing code: the compatibility package's off-screen `Bitmaps.Create(width, height, graphics)`, at 96 DPI as every surface"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(string)", "the compatibility package's `Bitmaps.FromFile`: the loaded image"),

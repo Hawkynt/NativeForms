@@ -247,20 +247,21 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>
-  /// GDI+'s in-place image edits, <c>image.RotateFlip(type)</c> and <c>bitmap.MakeTransparent([colour])</c>, as a
-  /// statement on an image the code can assign: <c>image = image.RotateFlipped(type)</c>, as a NativeForms image never
-  /// changes and the package makes the edited copy. Any other receiver is left to the compiler check.
+  /// GDI+'s in-place image edits, <c>image.RotateFlip(type)</c>, <c>bitmap.MakeTransparent([colour])</c> and
+  /// <c>bitmap.ApplyEffect(effect[, area])</c>, as a statement on an image the code can assign:
+  /// <c>image = image.RotateFlipped(type)</c>, as a NativeForms image never changes and the package makes the edited
+  /// copy. Any other receiver is left to the compiler check; <c>ApplyEffect</c> then edits an off-screen bitmap in place.
   /// </summary>
   private ExpressionSyntax? InPlaceImageEdit(InvocationExpressionSyntax node) {
     // GDI+'s edits return nothing, so the call is a statement or a void member's expression body.
-    if (node.Parent is not (ExpressionStatementSyntax or ArrowExpressionClauseSyntax) || node.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "RotateFlip" or "MakeTransparent" } access
+    if (node.Parent is not (ExpressionStatementSyntax or ArrowExpressionClauseSyntax) || node.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "RotateFlip" or "MakeTransparent" or "ApplyEffect" } access
         || model.GetSymbolInfo(node).Symbol is not IMethodSymbol { ContainingType: var owner } method
         || owner.ToDisplayString() is not ("System.Drawing.Image" or "System.Drawing.Bitmap") || !IsAssignable(access.Expression))
       return null;
 
     var receiver = ((ExpressionSyntax)this.Visit(access.Expression)!).WithoutTrivia();
     var arguments = (ArgumentListSyntax)this.Visit(node.ArgumentList)!;
-    var edit = method.Name == "RotateFlip" ? "RotateFlipped" : "MadeTransparent";
+    var edit = method.Name switch { "RotateFlip" => "RotateFlipped", "ApplyEffect" => "WithEffect", _ => "MadeTransparent" };
     this.Record(node, method.Name, $"An image never changes: {method.Name} assigns the edited copy {edit} makes; dispose the old one where the code owns it.");
     _imports.Add(WinFormsMapping.CompatNamespace);
     this.UsesCompat = true;
@@ -268,7 +269,7 @@ internal sealed partial class WinFormsRewriter {
 
     // Only a plain chain of names: the receiver is read and written once each, so it must have no side effects.
     bool IsAssignable(ExpressionSyntax expression) => IsChain(expression) && model.GetSymbolInfo(expression).Symbol switch {
-      ILocalSymbol or IParameterSymbol { RefKind: RefKind.None } => true,
+      ILocalSymbol { IsUsing: false, IsForEach: false, IsConst: false } or IParameterSymbol { RefKind: RefKind.None } => true,
       IFieldSymbol { IsReadOnly: false, IsConst: false } => true,
       IPropertySymbol { SetMethod: not null } => true,
       _ => false,
@@ -340,5 +341,5 @@ internal sealed partial class WinFormsRewriter {
   /// <summary>Whether a using directive only brings in GDI+ names the conversion writes in full.</summary>
   private bool DrawingNamespace(UsingDirectiveSyntax node)
     => !designer && node.Alias is null && node.StaticKeyword.IsKind(SyntaxKind.None)
-       && node.Name?.ToString() is "System.Drawing.Drawing2D" or "System.Drawing.Text" or "System.Drawing.Imaging" or "System.Windows.Forms.VisualStyles";
+       && node.Name?.ToString() is "System.Drawing.Drawing2D" or "System.Drawing.Text" or "System.Drawing.Imaging" or "System.Drawing.Imaging.Effects" or "System.Windows.Forms.VisualStyles";
 }

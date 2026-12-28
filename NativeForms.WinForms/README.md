@@ -37,6 +37,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - `LateBound` for code converted from Visual Basic: `Object` values compare by the types they have at run time, as `Option Strict Off` did, without reflection.
 - `SystemFonts`: every role is the theme's user interface font.
 - GDI+'s image edits as copies: `RotateFlip` and `MakeTransparent` (assigned by the importer), `Clone(rectangle, format)` and `GetThumbnailImage`.
+- GDI+'s image effects (`System.Drawing.Imaging.Effects`): blur, sharpen, tint, levels, colour balance, brightness and contrast, the eight curves, lookup tables and colour matrices, with GDI+'s own pixels; `ApplyEffect` on a `Bitmaps.Create` bitmap, `WithEffect` for a changed copy of any image (assigned by the importer).
 - `PrinterSettings.IsDirectPrintingSupported` for an image or a format: always `false`, as every page is drawn by the document.
 - `WebBrowser`'s members on the toolkit's `WebView`: `ReadyState`, `EncryptionLevel`, `IsOffline`, `GoHome`, `GoSearch`, `Navigate` into a new window, a named frame or with a request, the engine's `Version`, and the print, page setup, properties and save dialogs.
 - `WebBrowser.Document` and its HTML objects (`HtmlDocument`, `HtmlElement`, `HtmlWindow`, `HtmlHistory`, the collections and event arguments) over the page's scripts, and `DocumentText`, `DocumentStream`, `DocumentType`.
