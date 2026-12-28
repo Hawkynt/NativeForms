@@ -33,4 +33,8 @@
     <None Include="VisualBasic\THIRD-PARTY-NOTICE.runtime.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The image codecs are checked against captured files byte by byte. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+  </ItemGroup>
 </Project>

@@ -32,6 +32,9 @@ public static class ImageAnimator {
     if (image is not AnimatedImage { IsAnimated: true } animated)
       return;
 
+    // From here on the time selects the frame again.
+    if (ImageFile.Of(image) is { } file)
+      file.Selected = -1;
     var entry = Find(animated);
     if (entry is null)
       _entries.Add(entry = new(animated));

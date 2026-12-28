@@ -23,6 +23,7 @@ public sealed class AnimatedImage : IImage {
   private IImage?[] _grayImages;
   private long _pausedAtTick;   // 0 = running; otherwise the tick the animation was frozen at
   private long _pausedTotalMs;  // total time spent paused, subtracted from the elapsed clock
+  private int _held = -1;       // the frame shown whatever the time, or -1
 
   /// <summary>Wraps a decoded image.</summary>
   public AnimatedImage(DecodedImage decoded) {
@@ -40,17 +41,36 @@ public sealed class AnimatedImage : IImage {
   /// <summary>The decoded frames, for consumers that need raw pixels (a tray icon).</summary>
   internal DecodedImage Decoded => _decoded;
 
-  /// <summary>The pixel width, shared by every frame.</summary>
-  public int Width => _decoded.Width;
+  /// <summary>The pixel width, shared by every frame, or that of the held page.</summary>
+  public int Width => _held >= 0 ? this.WidthOf(_held) : _decoded.Width;
 
-  /// <summary>The pixel height, shared by every frame.</summary>
-  public int Height => _decoded.Height;
+  /// <summary>The pixel height, shared by every frame, or that of the held page.</summary>
+  public int Height => _held >= 0 ? this.HeightOf(_held) : _decoded.Height;
 
   /// <summary>The number of frames.</summary>
   public int FrameCount => _decoded.Frames.Count;
 
-  /// <summary>Whether there is more than one frame.</summary>
-  public bool IsAnimated => _decoded.IsAnimated;
+  /// <summary>Whether there is more than one frame and none is held.</summary>
+  public bool IsAnimated => _held < 0 && _decoded.IsAnimated;
+
+  /// <summary>
+  /// The one frame to show, standing still: a page of a document. -1, the default, lets the time select it. The image
+  /// then has that page's size and gives its pixels.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">There is no such frame.</exception>
+  public int HeldFrame {
+    get => _held;
+    set {
+      ArgumentOutOfRangeException.ThrowIfLessThan(value, -1);
+      ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(value, _decoded.Frames.Count);
+      if (_held == value)
+        return;
+
+      // Only the page that shows keeps its bitmap: a document may have many.
+      this.DisposeImages();
+      _held = value;
+    }
+  }
 
   /// <summary>How many times the animation plays before it stops on the last frame: 0 loops forever,
   /// 1 plays once (no loop), N plays N times. Defaults to the value the format declared.</summary>
@@ -115,6 +135,8 @@ public sealed class AnimatedImage : IImage {
   /// <summary>The current frame's index for a monotonic <paramref name="nowTick"/>, holding still
   /// while paused and excluding paused time so a resume continues where it froze.</summary>
   internal int CurrentFrameIndex(long nowTick) {
+    if (_held >= 0)
+      return _held;
     if (Application.IsLite || AnimationClock.Instance.Suspended)
       return 0; // Lite mode, or a held clock, does not animate: the first frame stands for the image
 
@@ -125,16 +147,29 @@ public sealed class AnimatedImage : IImage {
   /// <summary>The frame showing now: the one a paint draws, so code that repaints on a change of it stays in step.</summary>
   public int FrameIndex => this.CurrentFrameIndex(Environment.TickCount64);
 
+  private int WidthOf(int index) => _decoded.Frames[index].Width is > 0 and var own ? own : _decoded.Width;
+
+  private int HeightOf(int index) => _decoded.Frames[index].Height is > 0 and var own ? own : _decoded.Height;
+
+  /// <summary>Copies the pixels of a still image or of the held page; an animation gives none, as they change.</summary>
+  public bool TryCopyPixels(Span<int> argb) {
+    if (this.IsAnimated || argb.Length < this.Width * this.Height)
+      return false;
+
+    _decoded.Frames[Math.Max(0, _held)].Argb.AsSpan(0, this.Width * this.Height).CopyTo(argb);
+    return true;
+  }
+
   /// <summary>Realizes (and caches) the given frame's <see cref="IImage"/> for a backend.</summary>
   internal IImage FrameImage(IPlatformBackend backend, int index) {
     this.EnsureBackend(backend);
-    return _images[index] ??= backend.CreateImage(_decoded.Width, _decoded.Height, _decoded.Frames[index].Argb);
+    return _images[index] ??= backend.CreateImage(this.WidthOf(index), this.HeightOf(index), _decoded.Frames[index].Argb);
   }
 
   /// <summary>Realizes (and caches) a grayscale version of the given frame — the disabled look.</summary>
   internal IImage FrameImageGray(IPlatformBackend backend, int index) {
     this.EnsureBackend(backend);
-    return _grayImages[index] ??= backend.CreateImage(_decoded.Width, _decoded.Height, Grayscale(_decoded.Frames[index].Argb));
+    return _grayImages[index] ??= backend.CreateImage(this.WidthOf(index), this.HeightOf(index), Grayscale(_decoded.Frames[index].Argb));
   }
 
   /// <summary>
@@ -151,10 +186,10 @@ public sealed class AnimatedImage : IImage {
         if ((argb[i] & 0x00FFFFFF) == rgb)
           argb[i] = 0;
 
-      frames[f] = new(argb, source.DelayMilliseconds);
+      frames[f] = source.Width > 0 ? new(source.Width, source.Height, () => argb) : new(argb, source.DelayMilliseconds);
     }
 
-    return new(new DecodedImage(_decoded.Width, _decoded.Height, frames, _decoded.LoopCount));
+    return new(new DecodedImage(_decoded.Width, _decoded.Height, frames, _decoded.LoopCount)) { HeldFrame = _held };
   }
 
   /// <inheritdoc/>

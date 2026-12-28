@@ -85,10 +85,19 @@ internal sealed class WinFormsImageSaveTests {
   }
 
   [Test]
-  public void Given_AFormatWithoutAnEncoder_When_ItIsSaved_Then_ItIsRefusedByName() {
+  public void Given_AFormatWithoutAnEncoder_When_ItIsSaved_Then_AStreamIsRefusedAndAFileBecomesAPng() {
     using var image = Image();
+    var path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "nativeforms-" + Guid.NewGuid().ToString("N") + ".emf");
+    try {
+      image.Save(path, G.ImageFormat.Emf);
 
-    Assert.That(() => image.Save(new MemoryStream(), G.ImageFormat.Gif), Throws.InstanceOf<NotSupportedException>().With.Message.Contains("Gif"));
+      Assert.Multiple(() => {
+        Assert.That(File.ReadAllBytes(path)[1..4], Is.EqualTo("PNG"u8.ToArray()), "as GDI+ writes it");
+        Assert.That(() => image.Save(new MemoryStream(), G.ImageFormat.Emf), Throws.ArgumentNullException.With.Property("ParamName").EqualTo("encoder"));
+      });
+    } finally {
+      File.Delete(path);
+    }
   }
 
   [Test]

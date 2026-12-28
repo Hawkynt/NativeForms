@@ -48,8 +48,8 @@ public static partial class ImageEncoder {
     0xf9, 0xfa,
   ];
 
-  /// <summary>The quality GDI+'s JPEG encoder uses when no quality is given.</summary>
-  public const int DefaultJpegQuality = 75;
+  /// <summary>The quality GDI+'s JPEG encoder uses when no quality is given: 90, by the tables Windows 11's writes (10.0.26100).</summary>
+  public const int DefaultJpegQuality = 90;
 
   /// <summary>
   /// Baseline sequential JPEG (ITU-T T.81) in a JFIF 1.01 file at 96 DPI: YCbCr (JFIF's conversion), the chroma
@@ -62,24 +62,36 @@ public static partial class ImageEncoder {
   /// <param name="quality">1 (smallest) to 100 (best); values beyond are clamped.</param>
   /// <exception cref="ArgumentOutOfRangeException">A side is zero, negative or over 65535.</exception>
   /// <exception cref="ArgumentException"><paramref name="argb"/> holds fewer than width × height pixels.</exception>
-  public static byte[] EncodeJpeg(int width, int height, ReadOnlySpan<int> argb, int quality = DefaultJpegQuality) {
+  public static byte[] EncodeJpeg(int width, int height, ReadOnlySpan<int> argb, int quality = DefaultJpegQuality)
+    => EncodeJpeg(width, height, argb, LuminanceTable(quality), ChrominanceTable(quality), []);
+
+  /// <summary>The luminance table of Annex K scaled for a quality of 1 to 100, in natural order.</summary>
+  internal static int[] LuminanceTable(int quality) => Scaled(_LuminanceQuantization, quality);
+
+  /// <summary>The chrominance table of Annex K scaled for a quality of 1 to 100, in natural order.</summary>
+  internal static int[] ChrominanceTable(int quality) => Scaled(_ChrominanceQuantization, quality);
+
+  /// <summary>The natural index of each coefficient in zig-zag order (T.81 figure A.6).</summary>
+  internal static ReadOnlySpan<int> ZigZagOrder => _ZigZag;
+
+  private static readonly int[] _ZigZag = ZigZag();
+
+  /// <summary>As above with quantization tables of 1 to 255 in natural order, and a segment (its marker and length included) to put behind the JFIF header.</summary>
+  internal static byte[] EncodeJpeg(int width, int height, ReadOnlySpan<int> argb, int[] luma, int[] chroma, ReadOnlySpan<byte> segment) {
     Check(width, height, argb);
     ArgumentOutOfRangeException.ThrowIfGreaterThan(width, 65535);
     ArgumentOutOfRangeException.ThrowIfGreaterThan(height, 65535);
-    quality = Math.Clamp(quality, 1, 100);
-    var scale = quality < 50 ? 5000 / quality : 200 - (quality * 2);
-    var luma = Scaled(_LuminanceQuantization, scale);
-    var chroma = Scaled(_ChrominanceQuantization, scale);
-    var zigzag = ZigZag();
+    var zigzag = _ZigZag;
 
     using var jpeg = new MemoryStream();
     jpeg.Write([0xFF, 0xD8]);
     // APP0 JFIF 1.01, density in dots per inch.
     jpeg.Write([0xFF, 0xE0, 0, 16, (byte)'J', (byte)'F', (byte)'I', (byte)'F', 0, 1, 1, 1, 0, 96, 0, 96, 0, 0]);
-    jpeg.Write([0xFF, 0xDB, 0, 132, 0]);
+    jpeg.Write(segment);
+    jpeg.Write([0xFF, 0xDB, 0, 67, 0]);
     for (var k = 0; k < 64; ++k)
       jpeg.WriteByte((byte)luma[zigzag[k]]);
-    jpeg.WriteByte(1);
+    jpeg.Write([0xFF, 0xDB, 0, 67, 1]);
     for (var k = 0; k < 64; ++k)
       jpeg.WriteByte((byte)chroma[zigzag[k]]);
     jpeg.Write([0xFF, 0xC0, 0, 17, 8, (byte)(height >> 8), (byte)height, (byte)(width >> 8), (byte)width, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1]);
@@ -94,31 +106,52 @@ public static partial class ImageEncoder {
     var dcChroma = Codes(_DcChrominanceBits, _DcValues);
     var acChroma = Codes(_AcChrominanceBits, _AcChrominanceValues);
     var bits = new BitWriter(jpeg);
-    var block = new float[64];
-    var cb = new float[64];
-    var cr = new float[64];
+    Span<int> samples = stackalloc int[64];
+    Span<int> cb = stackalloc int[64];
+    Span<int> cr = stackalloc int[64];
+    Span<int> coded = stackalloc int[64];
+    var (across, down, even) = ((width + 7) / 8, (height + 7) / 8, (height + 1) & ~1);
     int previousY = 0, previousCb = 0, previousCr = 0;
     for (var my = 0; my < height; my += 16)
       for (var mx = 0; mx < width; mx += 16) {
-        Array.Clear(cb);
-        Array.Clear(cr);
+        cb.Clear();
+        cr.Clear();
         for (var b = 0; b < 4; ++b) {
           var (bx, by) = (mx + ((b & 1) * 8), my + ((b >> 1) * 8));
           for (var y = 0; y < 8; ++y)
             for (var x = 0; x < 8; ++x) {
+              // Beyond the edge the last pixel repeats.
               var p = argb[(Math.Min(by + y, height - 1) * width) + Math.Min(bx + x, width - 1)];
               var (r, g, bl) = ((p >> 16) & 0xFF, (p >> 8) & 0xFF, p & 0xFF);
-              block[(y * 8) + x] = (0.299f * r) + (0.587f * g) + (0.114f * bl) - 128;
+              // JFIF's conversion in 16-bit fixed point.
+              samples[(y * 8) + x] = (((19595 * r) + (38470 * g) + (7471 * bl) + 32768) >> 16) - 128;
+              if (by + y >= even) {
+                // The colours repeat below the edge once they are halved: the last pair of rows does.
+                p = argb[(Math.Min(even - 2 + (y & 1), height - 1) * width) + Math.Min(bx + x, width - 1)];
+                (r, g, bl) = ((p >> 16) & 0xFF, (p >> 8) & 0xFF, p & 0xFF);
+              }
+
               var c = ((((b >> 1) * 4) + (y >> 1)) * 8) + ((b & 1) * 4) + (x >> 1);
-              cb[c] += ((-0.168736f * r) - (0.331264f * g) + (0.5f * bl)) / 4;
-              cr[c] += ((0.5f * r) - (0.418688f * g) - (0.081312f * bl)) / 4;
+              cb[c] += ((-11059 * r) - (21709 * g) + (32768 * bl) + (128 << 16) + 32767) >> 16;
+              cr[c] += ((32768 * r) - (27439 * g) - (5329 * bl) + (128 << 16) + 32767) >> 16;
             }
 
-          previousY = Block(bits, block, luma, zigzag, previousY, dcLuma, acLuma);
+          if (bx / 8 < across && by / 8 < down)
+            Quantize(samples, coded, luma);
+          else
+            // A block past the picture only fills the group: it repeats the DC value before it, which costs next to nothing.
+            coded[1..].Clear();
+          previousY = Entropy(bits, coded, previousY, dcLuma, acLuma);
         }
 
-        previousCb = Block(bits, cb, chroma, zigzag, previousCb, dcChroma, acChroma);
-        previousCr = Block(bits, cr, chroma, zigzag, previousCr, dcChroma, acChroma);
+        // Four samples to one, rounded up in every other column, so the mean stays.
+        for (var i = 0; i < 64; ++i)
+          (cb[i], cr[i]) = (((cb[i] + 1 + (i & 1)) >> 2) - 128, ((cr[i] + 1 + (i & 1)) >> 2) - 128);
+        Quantize(cb, coded, chroma);
+        previousCb = Entropy(bits, coded, previousCb, dcChroma, acChroma);
+        Quantize(cr, coded, chroma);
+        previousCr = Entropy(bits, coded, previousCr, dcChroma, acChroma);
+        coded[0] = previousY;
       }
 
     bits.Flush();
@@ -126,7 +159,9 @@ public static partial class ImageEncoder {
     return jpeg.ToArray();
   }
 
-  private static int[] Scaled(byte[] table, int scale) {
+  private static int[] Scaled(byte[] table, int quality) {
+    quality = Math.Clamp(quality, 1, 100);
+    var scale = quality < 50 ? 5000 / quality : 200 - (quality * 2);
     var scaled = new int[64];
     for (var i = 0; i < 64; ++i)
       scaled[i] = Math.Clamp(((table[i] * scale) + 50) / 100, 1, 255);
@@ -167,17 +202,20 @@ public static partial class ImageEncoder {
     return codes;
   }
 
-  /// <summary>Transforms, quantizes and writes one 8×8 block; returns its DC value for the next block's difference.</summary>
-  private static int Block(BitWriter bits, float[] samples, int[] quantization, int[] zigzag, int previousDc,
-      (ushort Code, byte Length)[] dc, (ushort Code, byte Length)[] ac) {
-    Span<float> coefficients = stackalloc float[64];
-    Dct(samples, coefficients);
-    Span<int> q = stackalloc int[64];
+  /// <summary>Transforms the samples and divides them by the table, rounding to the nearest: the coefficients in zig-zag order.</summary>
+  private static void Quantize(Span<int> samples, Span<int> coded, int[] table) {
+    Dct(samples);
     for (var k = 0; k < 64; ++k) {
-      var n = zigzag[k];
-      q[k] = (int)MathF.Round(coefficients[n] / quantization[n], MidpointRounding.AwayFromZero);
+      var n = _ZigZag[k];
+      // The transform leaves its results eight times too large.
+      var (value, divisor) = (samples[n], table[n] * 8);
+      var size = (Math.Abs(value) + (divisor >> 1)) / divisor;
+      coded[k] = value < 0 ? -size : size;
     }
+  }
 
+  /// <summary>Writes the coefficients of one block, in zig-zag order; returns its DC value for the next block's difference.</summary>
+  private static int Entropy(BitWriter bits, ReadOnlySpan<int> q, int previousDc, (ushort Code, byte Length)[] dc, (ushort Code, byte Length)[] ac) {
     var diff = q[0] - previousDc;
     var size = Magnitude(diff);
     bits.Write(dc[size]);
@@ -202,36 +240,42 @@ public static partial class ImageEncoder {
     return q[0];
   }
 
-  /// <summary>The two-dimensional forward DCT of T.81 A.3.3, separably, rows then columns.</summary>
-  private static void Dct(float[] samples, Span<float> result) {
-    Span<float> rows = stackalloc float[64];
-    for (var y = 0; y < 8; ++y)
-      for (var u = 0; u < 8; ++u) {
-        var sum = 0f;
-        for (var x = 0; x < 8; ++x)
-          sum += samples[(y * 8) + x] * _Cosines[(x * 8) + u];
-        rows[(y * 8) + u] = sum * (u == 0 ? 0.353553391f : 0.5f);
-      }
-
-    for (var u = 0; u < 8; ++u)
-      for (var v = 0; v < 8; ++v) {
-        var sum = 0f;
-        for (var y = 0; y < 8; ++y)
-          sum += rows[(y * 8) + u] * _Cosines[(y * 8) + v];
-        result[(v * 8) + u] = sum * (v == 0 ? 0.353553391f : 0.5f);
-      }
+  /// <summary>
+  /// The forward DCT in integers, in place: rows, then columns, as jfdctint.c of the IJG library computes it after
+  /// Loeffler, Ligtenberg and Moschytz with 13-bit constants, so a file agrees with what GDI+ and that library write.
+  /// </summary>
+  private static void Dct(Span<int> data) {
+    for (var row = 0; row < 64; row += 8)
+      Transform(data[row..], 1, 11, 2);
+    for (var column = 0; column < 8; ++column)
+      Transform(data[column..], 8, 15, -2);
   }
 
-  /// <summary>cos((2x + 1) u π / 16) at [x * 8 + u].</summary>
-  private static readonly float[] _Cosines = BuildCosines();
+  /// <summary>Eight samples, <paramref name="step"/> apart; the odd and rotated results lose <paramref name="shift"/> bits, the plain sums gain <paramref name="gain"/>.</summary>
+  private static void Transform(Span<int> d, int step, int shift, int gain) {
+    var (t0, t7) = (d[0] + d[7 * step], d[0] - d[7 * step]);
+    var (t1, t6) = (d[step] + d[6 * step], d[step] - d[6 * step]);
+    var (t2, t5) = (d[2 * step] + d[5 * step], d[2 * step] - d[5 * step]);
+    var (t3, t4) = (d[3 * step] + d[4 * step], d[3 * step] - d[4 * step]);
+    var (t10, t13, t11, t12) = (t0 + t3, t0 - t3, t1 + t2, t1 - t2);
+    d[0] = gain > 0 ? (t10 + t11) << gain : Descale(t10 + t11, -gain);
+    d[4 * step] = gain > 0 ? (t10 - t11) << gain : Descale(t10 - t11, -gain);
+    var z1 = (t12 + t13) * 4433;
+    d[2 * step] = Descale(z1 + (t13 * 6270), shift);
+    d[6 * step] = Descale(z1 - (t12 * 15137), shift);
 
-  private static float[] BuildCosines() {
-    var table = new float[64];
-    for (var x = 0; x < 8; ++x)
-      for (var u = 0; u < 8; ++u)
-        table[(x * 8) + u] = (float)Math.Cos(((2 * x) + 1) * u * Math.PI / 16);
-    return table;
+    var z5 = (t4 + t6 + t5 + t7) * 9633;
+    var z3 = z5 - ((t4 + t6) * 16069);
+    var z4 = z5 - ((t5 + t7) * 3196);
+    z1 = (t4 + t7) * -7373;
+    var z2 = (t5 + t6) * -20995;
+    d[7 * step] = Descale((t4 * 2446) + z1 + z3, shift);
+    d[5 * step] = Descale((t5 * 16819) + z2 + z4, shift);
+    d[3 * step] = Descale((t6 * 25172) + z2 + z3, shift);
+    d[step] = Descale((t7 * 12299) + z1 + z4, shift);
   }
+
+  private static int Descale(int value, int bits) => (value + (1 << (bits - 1))) >> bits;
 
   /// <summary>The magnitude category of a value (T.81 F.1.2.1): the bits its absolute value needs.</summary>
   private static int Magnitude(int value) {

@@ -43,10 +43,49 @@ public static partial class ImageDecoder {
   /// </summary>
   /// <exception cref="FormatException">The data is not a JPEG or uses an unsupported feature.</exception>
   public static (int Width, int Height, int[] Argb) DecodeJpeg(ReadOnlySpan<byte> data) {
+    var (width, height, components, quantization, adobeTransform) = ReadJpeg(data);
+    var (maxH, maxV) = (1, 1);
+    foreach (var component in components)
+      (maxH, maxV) = (Math.Max(maxH, component.H), Math.Max(maxV, component.V));
+
+    var planes = new byte[components.Length][];
+    for (var i = 0; i < components.Length; ++i) {
+      var component = components[i];
+      var table = quantization[component.QuantizationTable]!;
+      var stride = component.BlocksWide * 8;
+      var plane = new byte[stride * component.BlocksHigh * 8];
+      for (var blockY = 0; blockY < component.BlocksHigh; ++blockY)
+        for (var blockX = 0; blockX < component.BlocksWide; ++blockX)
+          InverseJpegDct(
+              component.Coefficients,
+              (blockY * component.BlocksWide + blockX) * 64,
+              table,
+              plane,
+              blockY * 8 * stride + blockX * 8,
+              stride);
+
+      planes[i] = plane;
+    }
+
+    // Three components are YCbCr unless the file says otherwise: Adobe's transform byte reads 0 for
+    // untransformed data, and the component ids spell RGB in files that carry no APP14 at all.
+    var untransformed = components.Length == 3
+        && (adobeTransform == 0
+            || (components[0].Id == 'R' && components[1].Id == 'G' && components[2].Id == 'B'));
+
+    return (width, height, JpegPlanesToArgb(components, planes, width, height, maxH, maxV, untransformed));
+  }
+
+  /// <summary>
+  /// The coefficients of a JPEG as its scans hold them, not yet dequantized or transformed: its components, the
+  /// quantization tables they name, and Adobe's colour transform, or -1.
+  /// </summary>
+  /// <exception cref="FormatException">The data is not a JPEG or uses an unsupported feature.</exception>
+  internal static (int Width, int Height, JpegComponent[] Components, int[]?[] Quantization, int AdobeTransform) ReadJpeg(ReadOnlySpan<byte> data) {
     if (data.Length < 4 || data[0] != 0xFF || data[1] != 0xD8)
       throw new FormatException("Not a JPEG: the file signature is missing.");
 
-    var quantization = new int[4][];
+    var quantization = new int[]?[4];
     var dcTables = new JpegHuffman[4];
     var acTables = new JpegHuffman[4];
     JpegComponent[]? components = null;
@@ -154,34 +193,10 @@ public static partial class ImageDecoder {
     if (components is null)
       throw new FormatException("Not a JPEG we can read: the frame header is missing.");
 
-    var planes = new byte[components.Length][];
-    for (var i = 0; i < components.Length; ++i) {
-      var component = components[i];
-      var table = quantization[component.QuantizationTable]
-          ?? throw new FormatException($"JPEG component {component.Id} names quantization table {component.QuantizationTable}, which was never defined.");
-
-      var stride = component.BlocksWide * 8;
-      var plane = new byte[stride * component.BlocksHigh * 8];
-      for (var blockY = 0; blockY < component.BlocksHigh; ++blockY)
-        for (var blockX = 0; blockX < component.BlocksWide; ++blockX)
-          InverseJpegDct(
-              component.Coefficients,
-              (blockY * component.BlocksWide + blockX) * 64,
-              table,
-              plane,
-              blockY * 8 * stride + blockX * 8,
-              stride);
-
-      planes[i] = plane;
-    }
-
-    // Three components are YCbCr unless the file says otherwise: Adobe's transform byte reads 0 for
-    // untransformed data, and the component ids spell RGB in files that carry no APP14 at all.
-    var untransformed = components.Length == 3
-        && (adobeTransform == 0
-            || (components[0].Id == 'R' && components[1].Id == 'G' && components[2].Id == 'B'));
-
-    return (width, height, JpegPlanesToArgb(components, planes, width, height, maxH, maxV, untransformed));
+    foreach (var component in components)
+      if (quantization[component.QuantizationTable] is null)
+        throw new FormatException($"JPEG component {component.Id} names quantization table {component.QuantizationTable}, which was never defined.");
+    return (width, height, components, quantization, adobeTransform);
   }
 
   /// <summary>Reads a <c>SOF</c> segment and allocates the coefficient storage each component needs.</summary>
@@ -978,7 +993,7 @@ public static partial class ImageDecoder {
   }
 
   /// <summary>One component of a frame, and the coefficients decoded for it.</summary>
-  private sealed class JpegComponent {
+  internal sealed class JpegComponent {
     /// <summary>The component's identifier, matched by a scan header against this frame.</summary>
     public byte Id { get; init; }
 

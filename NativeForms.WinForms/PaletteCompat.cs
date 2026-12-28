@@ -50,7 +50,7 @@ public static class PaletteCompat {
       }
 
       var store = new ImageStore(old.Format, palette.Copy(), indices);
-      return ImageStore.Keep(BackendRegistry.Resolve().CreateImage(image.Width, image.Height, store.Colors(indices)), store);
+      return ImageFile.Carry(image, ImageStore.Keep(BackendRegistry.Resolve().CreateImage(image.Width, image.Height, store.Colors(indices)), store));
     }
 
     /// <summary>
@@ -108,7 +108,7 @@ public static class PaletteCompat {
 
       var (pixels, store) = ImageStore.Convert(ImageStore.Source(image), image.Width, format, ditherType, paletteType, palette, alphaThresholdPercent);
       if (image is not IBitmapSurface surface)
-        return ImageStore.Keep(BackendRegistry.Resolve().CreateImage(image.Width, image.Height, pixels), store);
+        return ImageFile.CarryItems(image, ImageStore.Keep(BackendRegistry.Resolve().CreateImage(image.Width, image.Height, pixels), store));
 
       ImageStore.Replace(surface, pixels, new(0, 0, image.Width, image.Height));
       return ImageStore.Keep(image, store);

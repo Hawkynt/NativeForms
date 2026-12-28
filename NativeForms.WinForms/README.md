@@ -33,7 +33,8 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - GDI+'s icons: `new Icon(file, stream or icon[, size])` as `Icons`, `ToBitmap`, and every image's `Size`, `Tag` and resolution.
 - `LockBits`/`UnlockBits` with `BitmapData` in GDI+'s byte layout, in every `PixelFormat` GDI+ keeps a bitmap in, from 1-bit indexed to 64-bit.
 - GDI+'s palettes: `ColorPalette` with the fixed halftones and `CreateOptimalPalette`, `Image.Palette`, indexed bitmaps, and `ConvertFormat` with every `DitherType`, with GDI+'s own pixels; `WithFormat` and `WithPalette` for a changed copy of any image (assigned by the importer).
-- `Image.Save` as PNG, JPEG, BMP (alpha kept) or an icon, encoded in-house, with GDI+'s `ImageFormat`.
+- `Image.Save` as PNG, JPEG, BMP (alpha kept), GIF, TIFF or an icon, encoded in-house, with GDI+'s `ImageFormat`, or with an `ImageCodecInfo` and `EncoderParameters`: JPEG quality and lossless turns, TIFF compression and colour depth, `SaveAdd` for pages and frames.
+- What a loaded image knows: `RawFormat`, `Flags`, its frames (`GetFrameCount`, `SelectActiveFrame`) and its Exif, TIFF, GIF and PNG `PropertyItems`, which can be read, set and saved.
 - `BufferedGraphics` for code that buffers a frame by hand: an off-screen bitmap rendered onto the surface.
 - `LateBound` for code converted from Visual Basic: `Object` values compare by the types they have at run time, as `Option Strict Off` did, without reflection.
 - `SystemFonts`: every role is the theme's user interface font.

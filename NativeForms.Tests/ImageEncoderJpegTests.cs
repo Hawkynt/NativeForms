@@ -40,7 +40,7 @@ internal sealed class ImageEncoderJpegTests {
       Assert.That(System.Text.Encoding.ASCII.GetString(bytes, 6, 4), Is.EqualTo("JFIF"));
       Assert.That(bytes[^2..], Is.EqualTo(new byte[] { 0xFF, 0xD9 }));
       Assert.That((decoded.Width, decoded.Height), Is.EqualTo((37, 21)));
-      Assert.That(MeanError(argb, decoded.Frames[0].Argb), Is.LessThan(10), "libjpeg's own encoder at 75 comes to 6.9 against libjpeg's decode");
+      Assert.That(MeanError(argb, decoded.Frames[0].Argb), Is.LessThan(10), "libjpeg's own encoder at quality 75 comes to 6.9");
     });
   }
 

@@ -19,14 +19,13 @@ leading bytes and returns a `DecodedImage` (one frame for the stills, several fo
 | **CUR** | An ICO with directory type 2; the hotspot is read from the entry. |
 | **ANI** | RIFF/ACON: the `fram` list of ICO/CUR frames with the `anih` rate and optional `rate`/`seq` chunks; loops forever. |
 
-Every decoder produces row-major **0xAARRGGBB** pixels (straight alpha). The encoders live only in the
-test project, so the shipped library carries a decoder alone.
+Every decoder produces row-major **0xAARRGGBB** pixels (straight alpha).
 
 To get pixels *out* of something you drew, paint it on an off-screen surface
 (`IPlatformBackend.CreateBitmapSurface`, see
 [custom-controls.md](custom-controls.md#api)) and read it back with `CopyPixels`: the same
-row-major 0xAARRGGBB layout, every pixel opaque. Since the library ships no encoder, writing a PNG
-from those pixels is up to the application's own encoder.
+row-major 0xAARRGGBB layout, every pixel opaque. `ImageEncoder` writes such pixels as a PNG, JPEG, BMP or
+icon file; the WinForms compatibility package adds GIF and TIFF.
 
 `ImageList.AddPng` / `ImageList.AddIco` are conveniences that decode and store (nearest-neighbor
 resampled to the list's `ImageSize`).

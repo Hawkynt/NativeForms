@@ -22,9 +22,10 @@ public static class ImageCompat {
 
   extension(IImage) {
     /// <summary>
-    /// Loads the image in the file, as GDI+'s <c>Image.FromFile</c>: PNG, BMP, JPEG, GIF, ICO, CUR, ANI or PCX,
+    /// Loads the image in the file, as GDI+'s <c>Image.FromFile</c>: PNG, BMP, JPEG, GIF, TIFF, ICO, CUR, ANI or PCX,
     /// decoded in-house (<see cref="ImageDecoder"/>) into the running backend's bitmap; an animated GIF or ANI
-    /// becomes an <see cref="AnimatedImage"/>, which the toolkit's controls animate.
+    /// becomes an <see cref="AnimatedImage"/>, which the toolkit's controls animate, and a TIFF of several pages one
+    /// that shows the page <c>SelectActiveFrame</c> chose.
     /// </summary>
     /// <exception cref="ArgumentNullException"><paramref name="filename"/> is <see langword="null"/>.</exception>
     /// <exception cref="FileNotFoundException">There is no such file.</exception>
@@ -109,50 +110,47 @@ public static class ImageCompat {
     /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
     public IImage ToBitmap() => image.Clone();
 
-    /// <summary><c>MemoryBmp</c>: NativeForms keeps no file format with an image, as GDI+ answers for a bitmap made in memory.</summary>
-    public Drawing.ImageFormat RawFormat => Drawing.ImageFormat.MemoryBmp;
+    /// <summary>The format of the file the image was loaded from, as GDI+'s <c>Image.RawFormat</c>; <c>MemoryBmp</c> for a bitmap made in memory.</summary>
+    public Drawing.ImageFormat RawFormat => Drawing.ImageFile.Of(image)?.Format ?? Drawing.ImageFormat.MemoryBmp;
 
-    /// <summary>Writes the image to the file as PNG, as GDI+'s <c>Image.Save(filename)</c> writes a bitmap made in memory.</summary>
+    /// <summary>Writes the image to the file in the format it was loaded from, as GDI+'s <c>Image.Save(filename)</c>; as PNG where GDI+ has no encoder for that.</summary>
     /// <exception cref="ArgumentNullException"><paramref name="filename"/> is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
-    public void Save(string filename) => image.Save(filename, Drawing.ImageFormat.Png);
+    public void Save(string filename) => image.Save(filename, image.RawFormat is var format && format.Equals(Drawing.ImageFormat.Icon) ? Drawing.ImageFormat.Png : format);
 
     /// <summary>Writes the image to the file in <paramref name="format"/>, as GDI+'s <c>Image.Save(filename, format)</c>; see <c>Save(Stream, ImageFormat)</c>.</summary>
+    /// <remarks>A format without an encoder (a metafile) is written as PNG, as in GDI+.</remarks>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    /// <exception cref="NotSupportedException">NativeForms has no encoder for the format.</exception>
-    /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
     public void Save(string filename, Drawing.ImageFormat format) {
       ArgumentNullException.ThrowIfNull(filename);
-      var bytes = Encode(image, format);
-      File.WriteAllBytes(filename, bytes);
+      ArgumentNullException.ThrowIfNull(format);
+      Drawing.ImageWriter.Save(image, filename, null, HasEncoder(format) ? format : Drawing.ImageFormat.Png, null);
     }
 
     /// <summary>Writes the icon to the stream as an icon file of one PNG entry, as GDI+'s <c>Icon.Save(stream)</c>.</summary>
     /// <exception cref="ArgumentNullException"><paramref name="outputStream"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A side is over 256 pixels, the most an icon holds.</exception>
-    /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
     public void Save(Stream outputStream) {
       ArgumentNullException.ThrowIfNull(outputStream);
-      outputStream.Write(Encode(image, Drawing.ImageFormat.Icon));
+      Drawing.ImageWriter.Save(image, null, outputStream, Drawing.ImageFormat.Icon, null);
     }
 
     /// <summary>
     /// Writes the image to the stream in <paramref name="format"/>, as GDI+'s <c>Image.Save(stream, format)</c>, encoded
-    /// in-house (<see cref="ImageEncoder"/>): PNG (and <c>MemoryBmp</c> as PNG), a baseline JPEG at GDI+'s default
-    /// quality (75), a 32-bit BMP that keeps the alpha, or an icon of one PNG entry.
+    /// in-house: PNG (and <c>MemoryBmp</c> as PNG), a baseline JPEG at GDI+'s default quality, a GIF of 256 colours, a
+    /// TIFF compressed with LZW, a BMP whose 32-bit pixels keep the alpha, or an icon of one PNG entry. PNG, BMP, GIF and
+    /// TIFF keep an indexed image's palette; an animated GIF that was loaded is written back as it was.
     /// </summary>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    /// <exception cref="NotSupportedException">NativeForms has no encoder for the format (GIF, TIFF, the metafiles).</exception>
-    /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>, or GDI+ has no encoder for the format (a metafile).</exception>
     public void Save(Stream stream, Drawing.ImageFormat format) {
       ArgumentNullException.ThrowIfNull(stream);
-      stream.Write(Encode(image, format));
+      ArgumentNullException.ThrowIfNull(format);
+      Drawing.ImageWriter.Save(image, null, stream, HasEncoder(format) ? format : throw new ArgumentNullException("encoder"), null);
     }
 
     /// <summary>
     /// A copy, as GDI+'s <c>Image.Clone()</c>: of a loaded image a new bitmap of its pixels, of an off-screen
-    /// surface a new surface with the same picture, which can be drawn on in its turn. An image that gives no
-    /// pixels (an animated one) is its own copy, as it never changes.
+    /// surface a new surface with the same picture, which can be drawn on in its turn. Its file format and property
+    /// items go with it. An animated image is its own copy, as it never changes.
     /// </summary>
     /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
     public IImage Clone() {
@@ -160,27 +158,24 @@ public static class ImageCompat {
       if (image is IBitmapSurface surface) {
         var copy = BackendRegistry.Resolve().CreateBitmapSurface(surface.Width, surface.Height, Color.White);
         copy.Graphics.DrawImage(surface, new Rectangle(0, 0, surface.Width, surface.Height));
-        return Drawing.ImageStore.Keep(copy, Drawing.ImageStore.Of(image)?.Copy());
+        return Drawing.ImageFile.Carry(image, Drawing.ImageStore.Keep(copy, Drawing.ImageStore.Of(image)?.Copy()));
       }
 
       var pixels = new int[image.Width * image.Height];
       return image.TryCopyPixels(pixels)
-        ? Drawing.ImageStore.Keep(BackendRegistry.Resolve().CreateImage(image.Width, image.Height, pixels), Drawing.ImageStore.Of(image)?.Copy())
+        ? Drawing.ImageFile.Carry(image, Drawing.ImageStore.Keep(BackendRegistry.Resolve().CreateImage(image.Width, image.Height, pixels), Drawing.ImageStore.Of(image)?.Copy()))
         : image;
     }
 
     /// <summary>The colour of the pixel, as GDI+'s <c>Bitmap.GetPixel</c>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The pixel lies outside the image.</exception>
     /// <exception cref="InvalidOperationException">The image gives no pixels.</exception>
-    /// <remarks>A loaded image is read once; an off-screen surface is read on every call, as it may have been drawn on.</remarks>
+    /// <remarks>A loaded image is read once; an off-screen surface is read on every call, as it may have been drawn on, and so is an image of several frames.</remarks>
     public Color GetPixel(int x, int y) {
       ArgumentNullException.ThrowIfNull(image);
       Check(image, x, y);
-      if (image is IBitmapSurface surface) {
-        var all = new int[surface.Width * surface.Height];
-        surface.CopyPixels(all);
-        return Color.FromArgb(all[(y * surface.Width) + x]);
-      }
+      if (image is IBitmapSurface or AnimatedImage)
+        return Color.FromArgb(ImageEditCompat.Pixels(image)[(y * image.Width) + x]);
 
       if (!_pixels.TryGetValue(image, out var pixels)) {
         pixels = new int[image.Width * image.Height];
@@ -211,25 +206,8 @@ public static class ImageCompat {
     }
   }
 
-  private static byte[] Encode(IImage image, Drawing.ImageFormat format) {
-    ArgumentNullException.ThrowIfNull(image);
-    ArgumentNullException.ThrowIfNull(format);
-    var pixels = new int[image.Width * image.Height];
-    if (image is IBitmapSurface surface)
-      surface.CopyPixels(pixels);
-    else if (!image.TryCopyPixels(pixels))
-      throw new InvalidOperationException("The image gives no pixels to save.");
-
-    if (format.Equals(Drawing.ImageFormat.Png) || format.Equals(Drawing.ImageFormat.MemoryBmp))
-      return ImageEncoder.EncodePng(image.Width, image.Height, pixels);
-    if (format.Equals(Drawing.ImageFormat.Bmp))
-      return ImageEncoder.EncodeBmp(image.Width, image.Height, pixels);
-    if (format.Equals(Drawing.ImageFormat.Icon))
-      return ImageEncoder.EncodeIco(image.Width, image.Height, pixels);
-    if (format.Equals(Drawing.ImageFormat.Jpeg))
-      return ImageEncoder.EncodeJpeg(image.Width, image.Height, pixels);
-    throw new NotSupportedException($"NativeForms has no {format} encoder; save as Png, Jpeg, Bmp or Icon.");
-  }
+  private static bool HasEncoder(Drawing.ImageFormat format) => !format.Equals(Drawing.ImageFormat.Emf) && !format.Equals(Drawing.ImageFormat.Wmf)
+    && !format.Equals(Drawing.ImageFormat.Exif) && !format.Equals(Drawing.ImageFormat.Heif) && !format.Equals(Drawing.ImageFormat.Webp);
 
   private static void Check(IImage image, int x, int y) {
     if ((uint)x >= (uint)image.Width)
@@ -238,12 +216,6 @@ public static class ImageCompat {
       throw new ArgumentOutOfRangeException(nameof(y), y, "The pixel lies outside the image.");
   }
 
-  /// <summary>The decoded image as the running backend's bitmap, or an <see cref="AnimatedImage"/> for more than one frame.</summary>
-  internal static IImage Load(ReadOnlySpan<byte> data) {
-    var decoded = ImageDecoder.Decode(data);
-    if (decoded.IsAnimated)
-      return new AnimatedImage(decoded);
-
-    return BackendRegistry.Resolve().CreateImage(decoded.Width, decoded.Height, decoded.Frames[0].Argb);
-  }
+  /// <summary>The image the bytes hold; see <see cref="Drawing.ImageFile"/>.</summary>
+  internal static IImage Load(ReadOnlySpan<byte> data) => Drawing.ImageFile.Load(data);
 }
