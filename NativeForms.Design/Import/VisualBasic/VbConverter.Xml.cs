@@ -33,6 +33,16 @@ internal sealed partial class VbConverter {
   /// <summary>The type of the element and descendant axes.</summary>
   private const string XmlSequence = "IEnumerable<XElement>";
 
+  // An IEnumerable<T>, which has no default property of its own.
+  private bool IsSequence(VbExpression expression) => this.InferType(expression)?.StartsWith("IEnumerable<", StringComparison.Ordinal) == true && !this.TakesArguments(expression);
+
+  // Whether an expression names a method with parameters: parentheses after it hold its arguments, not an index.
+  private bool TakesArguments(VbExpression expression) => expression switch {
+    VbName name when this.FindLocal(name.Identifier) is null => this.MemberOfScope(name.Identifier)?.Member,
+    VbMemberAccess access => (access.Target is null ? this.WithType() : this.IsTypeReference(access.Target) ?? this.TypeSymbolOf(access.Target))?.Find(access.Identifier),
+    _ => null,
+  } is { Kind: VbMemberKind.Method } method && method.Overloads.Any(o => o.Parameters.Count > 0);
+
   private bool IsXmlSequence(VbExpression expression) => this.InferType(expression) == XmlSequence;
 
   // The first element of a sequence, or null: what Visual Basic's Value and attribute axis act on for a sequence.
@@ -170,6 +180,11 @@ internal sealed partial class VbConverter {
     // name=<%= value %>: Visual Basic leaves the attribute out when the value is Nothing.
     private string ComputedAttribute(VbXmlName name, VbXmlEmbedded value) {
       var variable = converter.Fresh("attributeValue");
+      // A query clause cannot declare a pattern variable.
+      if (converter._queries > 0) {
+        converter.Using("System.Linq");
+        return "new object[] { " + this.Hole(value).Text + " }.OfType<object>().Select(" + variable + " => new XAttribute(" + this.Name(name, attribute: true) + ", " + variable + "))";
+      }
       return this.Hole(value).At(CsExpr.Shift) + " is { } " + variable + " ? new XAttribute(" + this.Name(name, attribute: true) + ", " + variable + ") : null";
     }
 

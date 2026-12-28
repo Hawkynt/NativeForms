@@ -148,7 +148,7 @@ internal sealed class VbLexer {
     }
   }
 
-  // An XML axis property: "." or "..." then "<name>", or ".@" then "name" or "<name>" (VB spec 11.24). A "." is
+  // An XML axis property: "." or "..." then "<name>", or ".@" then "name", "p:name" or "<name>" (VB spec 11.24). A "." is
   // never followed by "<" or "@" otherwise, so this reads no member access or comparison as an axis.
   private string? ScanXmlAxis() {
     var p = _position + 1;
@@ -169,7 +169,8 @@ internal sealed class VbLexer {
       p = end + 1;
     } else if (attribute && p < _text.Length && IsIdentifierStart(_text[p])) {
       var end = p + 1;
-      while (end < _text.Length && IsIdentifierPart(_text[end]))
+      // ".@p:name": a colon right before a name belongs to it.
+      while (end < _text.Length && (IsIdentifierPart(_text[end]) || _text[end] == ':' && end + 1 < _text.Length && IsIdentifierStart(_text[end + 1]) && !_text.AsSpan(p, end - p).Contains(':')))
         ++end;
       name = _text[p..end];
       p = end;

@@ -4881,6 +4881,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       assigned) become `Elements`, `Descendants`, `Attribute`/`SetAttributeValue` with the imported namespaces, a
       sequence's `.Value`, `.@a` and `(i)` act on its first element or `ElementAtOrDefault`, and `GetXmlNamespace(p)`
       becomes `XNamespace.Get`, with the results vbc gives (`VbLexerTests`, `VbParserTests`, `VbConversionTests`).
+- [x] Visual Basic query expressions convert (#758), those over XML axis properties included: every clause of the
+      language (`From`, `Aggregate`, `Where`, `Let`, `Select`, `Order By`, `Distinct`, `Skip`, `Take`, `Skip While`,
+      `Take While`, `Join`, `Group Join`, `Group By … Into`) becomes a C# query expression, or a call of the operator
+      where C# has no clause; the range variables' declared types convert the elements, `q(i)` is
+      `ElementAtOrDefault(i)`, and a query over several lines ends where Visual Basic ends it. Results agree with the
+      same code compiled by `vbc` (`VbQueryTests`, `VbParserTests`, `VbLexerTests`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes
       a `[LibraryImport]` `static partial` method in a partial type, with the marshalling the runtime gave it
       (a `Declare`'s `SetLastError`, the exact entry point for `Ansi`/`Unicode`, the `A`/`W` export the runtime

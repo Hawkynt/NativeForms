@@ -456,11 +456,11 @@ internal sealed class VbConversionTests {
 
   [Test]
   public void Unconvertible_statement_is_kept_and_reported_with_its_line() {
-    var (cs, report) = VbTestConverter.Convert("Module M\nSub Run()\nDim x = 1\nDim q = From c In \"ab\" Select c\nEnd Sub\nEnd Module");
+    var (cs, report) = VbTestConverter.Convert("Module M\nSub Run()\nDim x = 1\nDim q = GetXmlNamespace(none)\nEnd Sub\nEnd Module");
     Assert.That(cs, Does.Contain("#if " + VbConverter.OriginalSymbol));
-    Assert.That(cs, Does.Contain("Dim q = From c In \"ab\" Select c"));
+    Assert.That(cs, Does.Contain("Dim q = GetXmlNamespace(none)"));
     var item = report.Items.Single(i => i.Outcome == MigrationOutcome.NeedsAttention);
-    Assert.That((item.File, item.Line, item.Item), Is.EqualTo(("Test.vb", 4, "Query expression")));
+    Assert.That((item.File, item.Line, item.Item), Is.EqualTo(("Test.vb", 4, "GetXmlNamespace")));
   }
 
   [Test]

@@ -39,11 +39,12 @@ internal sealed class VbLexerTests {
 
   [Test]
   public void Xml_axis_properties_are_one_token_each_with_their_xml_name() {
-    var tokens = Tokens("doc...<p:item>.<first-name>.@<k-1> & e.@id");
+    var tokens = Tokens("doc...<p:item>.<first-name>.@<k-1> & e.@id & e.@p:id");
     Assert.Multiple(() => {
       Assert.That(tokens.Select(t => t.Kind), Is.EqualTo(new[] {
-        VbTokenKind.Identifier, VbTokenKind.XmlAxis, VbTokenKind.XmlAxis, VbTokenKind.XmlAxis, VbTokenKind.Punctuation, VbTokenKind.Identifier, VbTokenKind.XmlAxis }));
-      Assert.That(tokens.Where(t => t.Kind == VbTokenKind.XmlAxis).Select(t => t.Text), Is.EqualTo(new[] { "...<p:item>", ".<first-name>", ".@<k-1>", ".@id" }));
+        VbTokenKind.Identifier, VbTokenKind.XmlAxis, VbTokenKind.XmlAxis, VbTokenKind.XmlAxis, VbTokenKind.Punctuation, VbTokenKind.Identifier, VbTokenKind.XmlAxis,
+        VbTokenKind.Punctuation, VbTokenKind.Identifier, VbTokenKind.XmlAxis }));
+      Assert.That(tokens.Where(t => t.Kind == VbTokenKind.XmlAxis).Select(t => t.Text), Is.EqualTo(new[] { "...<p:item>", ".<first-name>", ".@<k-1>", ".@id", ".@p:id" }));
     });
   }
 

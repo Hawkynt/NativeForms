@@ -279,11 +279,59 @@ internal sealed class VbParserTests {
   }
 
   [Test]
-  public void Xml_literal_parses_its_embedded_expressions_and_query_is_kept_as_unsupported() {
+  public void Xml_literal_parses_its_embedded_expressions() {
     var xml = (VbXmlLiteral)Expression("<a b=<%= x %>><%= y + 1 %></a>");
     Assert.That(xml.Embedded.Select(e => e.GetType()), Is.EqualTo(new[] { typeof(VbName), typeof(VbBinary) }));
-    Assert.That(((VbUnsupportedExpression)Expression("From x In xs Where x > 1 Select x")).What, Is.EqualTo("Query expression"));
   }
+
+  [Test]
+  public void Query_expression_parses_into_its_clauses() {
+    var query = (VbQuery)Expression("""
+      From x As Integer In xs, y In ys
+      Let z = x, w As Long = y
+      Join a In b Join c In d On a.K Equals c.K On x.Id Equals a.Id And a.J Equals y
+      Group Join e In f On e.K Equals x Into Group, Total = Sum(e.P)
+      Where x > 1
+      Skip While x < 2 Take 3
+      Order By x Descending, y Ascending
+      Group x, n = y By k = x Into Count(), items = Group
+      Aggregate t In x.Tags Where t = 1 Into Max(t)
+      Select k, Count
+      Distinct
+      """);
+    var clauses = query.Clauses;
+    var join = (VbJoinClause)clauses[2];
+    var groupJoin = (VbJoinClause)clauses[3];
+    var group = (VbGroupByClause)clauses[8];
+    Assert.Multiple(() => {
+      Assert.That(clauses.Select(c => c.GetType()), Is.EqualTo(new[] {
+        typeof(VbFromClause), typeof(VbLetClause), typeof(VbJoinClause), typeof(VbJoinClause), typeof(VbWhereClause), typeof(VbPartitionClause), typeof(VbPartitionClause),
+        typeof(VbOrderByClause), typeof(VbGroupByClause), typeof(VbAggregateClause), typeof(VbSelectClause), typeof(VbDistinctClause) }));
+      Assert.That(((VbFromClause)clauses[0]).Ranges.Select(r => (r.Name.Text, r.Type is not null)), Is.EqualTo(new[] { ("x", true), ("y", false) }));
+      Assert.That((join.Range.Joins.Count, join.Conditions.Count, join.Into), Is.EqualTo((1, 2, (IReadOnlyList<VbAggregation>?)null)));
+      Assert.That(groupJoin.Into!.Select(a => (a.Name.Text, a.IsGroup, a.Argument is not null)), Is.EqualTo(new[] { ("Group", true, false), ("Total", false, true) }));
+      Assert.That(((VbPartitionClause)clauses[5]).IsWhile, Is.True);
+      Assert.That(((VbOrderByClause)clauses[7]).Keys.Select(k => k.Descending), Is.EqualTo(new[] { true, false }));
+      Assert.That((group.Items.Count, group.Keys.Count, group.Into.Count), Is.EqualTo((2, 1, 2)));
+    });
+  }
+
+  [Test]
+  public void Query_ends_before_a_Select_Case_statement_on_the_next_line() {
+    var statements = Body("Dim q = From x In xs\nSelect Case a\nCase 1\nEnd Select");
+    Assert.That(statements.Select(s => s.GetType()), Is.EqualTo(new[] { typeof(VbLocalDeclaration), typeof(VbSelect) }));
+  }
+
+  [Test]
+  public void Query_ends_at_a_blank_line() {
+    var statements = Body("Dim q = From x In xs\n\ntake = 5\ngroup.Add(1)");
+    Assert.That(statements.Select(s => s.GetType()), Is.EqualTo(new[] { typeof(VbLocalDeclaration), typeof(VbAssignment), typeof(VbExpressionStatement) }));
+  }
+
+  [TestCase("From")]
+  [TestCase("From.Length")]
+  [TestCase("Aggregate(1)")]
+  public void From_and_Aggregate_are_names_without_a_range_variable(string text) => Assert.That(Expression(text), Is.Not.TypeOf<VbQuery>());
 
   // ---- Recovery ---------------------------------------------------------------------------------------
 
