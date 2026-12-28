@@ -42,9 +42,21 @@ internal static partial class DiagramGallery {
       DiagramType.PacketDiagram => "A TCP segment",
       DiagramType.ByteField => "A control register",
       DiagramType.Waveform => "A transfer over SPI",
+      DiagramType.CirclePacking => "What fills the disk",
+      DiagramType.OrgChart => "Who leads whom",
+      DiagramType.MindMap => "Thoughts about a holiday",
+      DiagramType.WBS => "Building a house",
+      DiagramType.VennDiagram => "Who we reach",
+      DiagramType.Fishbone => "Why parcels are late",
+      DiagramType.DecisionTree => "Whether to launch",
+      DiagramType.Matrix => "What to build next",
+      DiagramType.SWOT => "A bicycle shop",
+      DiagramType.JourneyMap => "Buying a bicycle online",
+      DiagramType.BPMN => "From order to parcel",
+      DiagramType.Kanban => "The current sprint",
       _ => "An order",
     };
-    if (ShowUml(diagram, type) || ShowTechnical(diagram, type))
+    if (ShowUml(diagram, type) || ShowTechnical(diagram, type) || ShowBusiness(diagram, type))
       return;
 
     switch (type) {
