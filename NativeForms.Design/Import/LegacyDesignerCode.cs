@@ -481,7 +481,10 @@ internal sealed partial class ProjectConversion {
     foreach (var file in files.Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) && !f.EndsWith(WinFormsConverter.DesignerSuffix, StringComparison.OrdinalIgnoreCase))) {
       token.ThrowIfCancellationRequested();
       var designer = LegacyDesignerCode.DesignerFileOf(file);
-      if (files.Any(f => f.Equals(designer, StringComparison.OrdinalIgnoreCase)))
+      // A file of that name is the form's designer file, or a resource class generated from the form's own .resx
+      // (#1030). The form reads its resources by itself, so the class makes room for the designer file.
+      var present = files.FirstOrDefault(f => f.Equals(designer, StringComparison.OrdinalIgnoreCase));
+      if (present is not null && !IsResourceClass(present))
         continue;
 
       string text;
@@ -496,6 +499,13 @@ internal sealed partial class ProjectConversion {
       if (!LegacyDesignerCode.DeclaresInitializeComponent(text) || LegacyDesignerCode.Split(Path.GetRelativePath(_root, file), text, _report) is not { } split)
         continue;
 
+      if (present is not null) {
+        foreach (var generated in _xml.Descendants("Compile").Where(e => Include(e) is { Length: > 0 } path && !path.Contains('*') && ProjectImporter.Paths.Equals(ProjectImporter.Resolve(_folder, path), present)).ToList())
+          generated.Remove();
+        File.Delete(present);
+        result.Remove(present);
+        this.Change(_xml, Path.GetFileName(present), $"Removed: the resource class generated from {Path.GetFileNameWithoutExtension(file)}.resx, which the form itself reads. Its name belongs to the form's designer file.");
+      }
       File.WriteAllText(file, split.CodeBehind, encoding);
       using (var stream = new FileStream(designer, FileMode.CreateNew, FileAccess.Write))
       using (var writer = new StreamWriter(stream, encoding))
@@ -510,5 +520,10 @@ internal sealed partial class ProjectConversion {
           new XElement("DependentUpon", Path.GetFileName(file))));
     }
     return [.. result];
+
+    static bool IsResourceClass(string file) {
+      var text = File.ReadAllText(file);
+      return text.Contains("ResourceManager", StringComparison.Ordinal) && !text.Contains("InitializeComponent", StringComparison.Ordinal);
+    }
   }
 }
