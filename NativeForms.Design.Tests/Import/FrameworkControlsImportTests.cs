@@ -353,6 +353,64 @@ internal sealed class FrameworkControlsImportTests : ImportFixture {
   }
 
   [Test]
+  public void Given_DerivedControlsThatRaiseTheEvents_When_Converted_Then_CallsAndOverridesStay() {
+    var result = Convert(("Tool.cs", """
+      using System.Collections.Generic;
+      using System.Drawing;
+      using System.Windows.Forms;
+      using System.Windows.Forms.Charting;
+      using System.Windows.Forms.Charting.Diagrams;
+      namespace Store {
+        public class Plain : DiagramControl {
+          public string Seen = ""; public bool Silent;
+          public Plain() { NodeClicked += (s, e) => Seen += "NodeClicked! "; EdgeClicked += (s, e) => Seen += "EdgeClicked! "; LinkClicked += (s, e) => Seen += "LinkClicked! "; ElementClicked += (s, e) => Seen += "ElementClicked! "; NodeHovered += (s, e) => Seen += "NodeHovered! "; EdgeHovered += (s, e) => Seen += "EdgeHovered! "; ElementHovered += (s, e) => Seen += "ElementHovered! "; }
+          public string Raise() { var node = new DiagramNode("n"); OnNodeClicked(new DiagramNodeEventArgs(node)); this.OnEdgeClicked(new DiagramEdgeEventArgs(new DiagramEdge("a", "b"))); OnLinkClicked(new DiagramLinkEventArgs(new DiagramSankeyLink("a", "b", 1))); OnElementClicked(new DiagramElementEventArgs(node, new RectangleF())); OnNodeHovered(new DiagramNodeEventArgs(node)); this.OnEdgeHovered(new DiagramEdgeEventArgs(new DiagramEdge("a", "b"))); OnElementHovered(new DiagramElementEventArgs(node, new RectangleF())); return Seen; }
+        }
+        public class Own : DiagramControl {
+          public string Seen = ""; public bool Silent;
+          public Own() { NodeClicked += (s, e) => Seen += "NodeClicked! "; EdgeClicked += (s, e) => Seen += "EdgeClicked! "; LinkClicked += (s, e) => Seen += "LinkClicked! "; ElementClicked += (s, e) => Seen += "ElementClicked! "; NodeHovered += (s, e) => Seen += "NodeHovered! "; EdgeHovered += (s, e) => Seen += "EdgeHovered! "; ElementHovered += (s, e) => Seen += "ElementHovered! "; }
+          protected override void OnNodeClicked(DiagramNodeEventArgs e) { Seen += "NodeClicked "; if (!Silent) base.OnNodeClicked(e); }
+          protected override void OnEdgeClicked(DiagramEdgeEventArgs e) { Seen += "EdgeClicked "; if (!Silent) base.OnEdgeClicked(e); }
+          protected override void OnLinkClicked(DiagramLinkEventArgs e) { Seen += "LinkClicked "; if (!Silent) base.OnLinkClicked(e); }
+          protected override void OnElementClicked(DiagramElementEventArgs e) { Seen += "ElementClicked "; if (!Silent) base.OnElementClicked(e); }
+          protected override void OnNodeHovered(DiagramNodeEventArgs e) { Seen += "NodeHovered "; if (!Silent) base.OnNodeHovered(e); }
+          protected override void OnEdgeHovered(DiagramEdgeEventArgs e) { Seen += "EdgeHovered "; if (!Silent) base.OnEdgeHovered(e); }
+          protected override void OnElementHovered(DiagramElementEventArgs e) { Seen += "ElementHovered "; if (!Silent) base.OnElementHovered(e); }
+          public string Raise() { var node = new DiagramNode("n"); OnNodeClicked(new DiagramNodeEventArgs(node)); this.OnEdgeClicked(new DiagramEdgeEventArgs(new DiagramEdge("a", "b"))); OnLinkClicked(new DiagramLinkEventArgs(new DiagramSankeyLink("a", "b", 1))); OnElementClicked(new DiagramElementEventArgs(node, new RectangleF())); OnNodeHovered(new DiagramNodeEventArgs(node)); this.OnEdgeHovered(new DiagramEdgeEventArgs(new DiagramEdge("a", "b"))); OnElementHovered(new DiagramElementEventArgs(node, new RectangleF())); return Seen; }
+        }
+        public class PlainChart : AdvancedChart {
+          public string Seen = ""; public bool Silent;
+          public PlainChart() { DataPointClicked += (s, e) => Seen += "DataPointClicked! "; DataPointHovered += (s, e) => Seen += "DataPointHovered! "; SelectionChanged += (s, e) => Seen += "SelectionChanged! "; ZoomChanged += (s, e) => Seen += "ZoomChanged! "; }
+          public string Raise() { var series = AddSeries("S"); series.AddPoint(1, 2); var point = series.Points[0]; OnDataPointClicked(new ChartClickEventArgs(point, series, MouseButtons.Left)); OnDataPointHovered(new ChartHoverEventArgs(point, series)); OnSelectionChanged(new ChartSelectionEventArgs(new List<ChartPoint> { point })); OnZoomChanged(new ChartZoomEventArgs(2, 3)); return Seen; }
+        }
+        public class OwnChart : AdvancedChart {
+          public string Seen = ""; public bool Silent;
+          public OwnChart() { DataPointClicked += (s, e) => Seen += "DataPointClicked! "; DataPointHovered += (s, e) => Seen += "DataPointHovered! "; SelectionChanged += (s, e) => Seen += "SelectionChanged! "; ZoomChanged += (s, e) => Seen += "ZoomChanged! "; }
+          protected override void OnDataPointClicked(ChartClickEventArgs e) { Seen += "DataPointClicked "; if (!Silent) base.OnDataPointClicked(e); }
+          protected override void OnDataPointHovered(ChartHoverEventArgs e) { Seen += "DataPointHovered "; if (!Silent) base.OnDataPointHovered(e); }
+          protected override void OnSelectionChanged(ChartSelectionEventArgs e) { Seen += "SelectionChanged "; if (!Silent) base.OnSelectionChanged(e); }
+          protected override void OnZoomChanged(ChartZoomEventArgs e) { Seen += "ZoomChanged "; if (!Silent) base.OnZoomChanged(e); }
+          public string Raise() { var series = AddSeries("S"); series.AddPoint(1, 2); var point = series.Points[0]; OnDataPointClicked(new ChartClickEventArgs(point, series, MouseButtons.Left)); OnDataPointHovered(new ChartHoverEventArgs(point, series)); OnSelectionChanged(new ChartSelectionEventArgs(new List<ChartPoint> { point })); OnZoomChanged(new ChartZoomEventArgs(2, 3)); return Seen; }
+        }
+        public class Tool {
+          public string Run() => new Plain().Raise() + "|" + new Own().Raise() + "|" + new Own { Silent = true }.Raise() + "|" + new PlainChart().Raise() + "|" + new OwnChart().Raise() + "|" + new OwnChart { Silent = true }.Raise();
+        }
+      }
+      """));
+    WinFormsConversionTests.Compile(result.Files);
+    string[] diagram = ["NodeClicked", "EdgeClicked", "LinkClicked", "ElementClicked", "NodeHovered", "EdgeHovered", "ElementHovered"];
+    string[] chart = ["DataPointClicked", "DataPointHovered", "SelectionChanged", "ZoomChanged"];
+    var expected = string.Join("|", new[] { diagram, chart }.SelectMany(static names => new[] {
+      string.Concat(names.Select(static n => n + "! ")), string.Concat(names.Select(static n => $"{n} {n}! ")), string.Concat(names.Select(static n => n + " ")),
+    }));
+    Assert.Multiple(() => {
+      Assert.That(Open(result.Report), Is.Empty, string.Join("\n", Open(result.Report)));
+      Assert.That(result.Files["Tool.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(Run(result, "Store.Tool"), Is.EqualTo(expected), result.Files["Tool.cs"]);
+    });
+  }
+
+  [Test]
   public void Given_ADerivedChartWithEventOverrides_When_Converted_Then_TheyStillRun() {
     var result = Convert(("Shop.cs", """
       using System.Windows.Forms;

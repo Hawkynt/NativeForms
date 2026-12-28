@@ -113,7 +113,7 @@ internal static class FrameworkControlsUsage {
     }
 
     code.AppendLine("  void Helpers() {");
-    foreach (var method in protecteds.Where(static m => m is { IsVirtual: false, IsOverride: false, IsAbstract: false, IsGenericMethod: false }))
+    foreach (var method in protecteds.Where(static m => m is { IsOverride: false, IsAbstract: false, IsGenericMethod: false }))
       code.AppendLine($"    {method.Name}({string.Join(", ", method.Parameters.Select(Argument))});");
     code.AppendLine("  }");
     code.AppendLine("}");

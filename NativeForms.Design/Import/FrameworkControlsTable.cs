@@ -102,7 +102,6 @@ internal static class FrameworkControlsTable {
     [Charts + "AdvancedChart.Refresh"] = new("Redraw"),
     [Charts + "AdvancedChart.TriggerAnimation"] = new("Animate"),
     [Charts + "AdvancedChart.Legend"] = new("DefaultLegend"),
-    [Charts + "AdvancedChart.SelectionChanged"] = new("FrameworkEvents.SelectionChanged"),
     [Charts + "AdvancedChart.ZoomChanged"] = new("FrameworkEvents.ZoomChanged"),
     [Charts + "AdvancedChart.CustomRenderer"] = new() { Read = "({0}.CustomRenderer as global::" + ChartCompat + "GraphicsChartRenderer)" },
     [Charts + "AdvancedChart.TooltipTrigger"] = new() { Dropped = "The tip shows while the pointer rests on a point, as in the original whatever this says.", Read = "global::" + ChartCompat + "ChartTooltipTrigger.Hover" },

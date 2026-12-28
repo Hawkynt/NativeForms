@@ -522,8 +522,7 @@ internal sealed class FrameworkControlsRewriter(SemanticModel model, MigrationRe
   #region Derived controls
 
   /// <summary>
-  /// A class derived from one of the controls: its constructors give it the original's defaults, and an <c>On…</c> method
-  /// the toolkit's control does not have becomes a handler of the event.
+  /// A class derived from one of the controls: its constructors give it the original's defaults.
   /// </summary>
   public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node) {
     var visited = (ClassDeclarationSyntax)base.VisitClassDeclaration(node)!;
@@ -537,12 +536,6 @@ internal sealed class FrameworkControlsRewriter(SemanticModel model, MigrationRe
       statements.AddRange(defaults.Select(d => $"this.{d.Member} = {this.Fill(d.Value, node)};"));
     }
 
-    foreach (var method in node.Members.OfType<MethodDeclarationSyntax>())
-      if (this.RaisedEvent(method) is var (raised, import)) {
-        if (import is not null)
-          this.Imports.Add(import);
-        statements.Add($"this.{raised} += (_, e) => this.{method.Identifier.ValueText}(e);");
-      }
     if (statements.Count == 0)
       return visited;
 
@@ -565,31 +558,6 @@ internal sealed class FrameworkControlsRewriter(SemanticModel model, MigrationRe
       return constructor.WithExpressionBody(null).WithSemicolonToken(default).WithBody(body.WithStatements(body.Statements.InsertRange(0, added)));
     });
   }
-
-  /// <summary>The event an override raises in the original, as the toolkit names it, where the toolkit has no such method.</summary>
-  private (string Path, string? Import)? RaisedEvent(MethodDeclarationSyntax method) {
-    if (model.GetDeclaredSymbol(method)?.OverriddenMethod is not { } overridden || !IsOriginal(overridden) || !overridden.Name.StartsWith("On", StringComparison.Ordinal)
-        || FrameworkControlsTable.Find(overridden) is not null
-        || overridden.ContainingType.GetMembers(overridden.Name[2..]).OfType<IEventSymbol>().FirstOrDefault() is not { } raised || FrameworkControlsTable.Find(raised) is not var (found, import))
-      return null;
-    return (found.Path ?? raised.Name, import);
-  }
-
-  public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node) {
-    if (this.RaisedEvent(node) is null)
-      return base.VisitMethodDeclaration(node);
-
-    // Its base raised the event, which happens before this is called now.
-    var name = node.Identifier.ValueText;
-    var calls = node.DescendantNodes().OfType<ExpressionStatementSyntax>().Where(s => s.Parent is BlockSyntax && s.Expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax, Name.Identifier.ValueText: var called } } && called == name).ToHashSet();
-    _raising.UnionWith(calls);
-    var visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
-    return visited.WithModifiers(TokenList(visited.Modifiers.Select(static m => m.IsKind(SyntaxKind.OverrideKeyword) ? Token(SyntaxKind.VirtualKeyword).WithTriviaFrom(m) : m)));
-  }
-
-  private readonly HashSet<ExpressionStatementSyntax> _raising = [];
-
-  public override SyntaxNode? Visit(SyntaxNode? node) => node is ExpressionStatementSyntax statement && _raising.Contains(statement) ? null : base.Visit(node);
 
   #endregion
 

@@ -97,8 +97,7 @@ internal static class FrameworkControlsStub {
       public class ChartSeriesList : {{Chart}}ChartSeriesCollection { public ChartSeriesList({{Chart}}Chart owner) : base(owner) { } }
       public class ChartPointList : {{Chart}}ChartPointCollection { public ChartPointList({{Chart}}Chart owner) : base(owner) { } }
       public class FrameworkChartEvents {
-      public event System.EventHandler<{{ChartCompat}}ChartSelectionEventArgs> SelectionChanged;
-      public event System.EventHandler<{{ChartCompat}}ChartZoomEventArgs> ZoomChanged;
+      public event System.EventHandler<{{Chart}}ChartZoomEventArgs> ZoomChanged;
       public static extern {{FrameworkControls.Charting}}.ChartPointEventArgs PointArgs({{FrameworkControls.Charting}}.ChartPoint point, {{FrameworkControls.Charting}}.ChartSeries series = null, System.Windows.Forms.MouseButtons button = System.Windows.Forms.MouseButtons.None);
       }
       }
