@@ -103,7 +103,7 @@ internal sealed class ContainerClippingTests {
           canvas.ChildrenOutsideClientRectangle,
           Has.Count.EqualTo(1),
           "the first child is now scrolled above the panel and must be clipped, not drawn over its neighbours");
-      Assert.That(first.Bounds, Is.EqualTo(new Rectangle(0, 0, 80, 30)), "logical bounds stay untouched");
+      Assert.That(first.Bounds, Is.EqualTo(new Rectangle(0, -90, 80, 30)));
     });
   }
 

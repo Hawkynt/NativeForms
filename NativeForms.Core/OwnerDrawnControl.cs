@@ -473,8 +473,21 @@ public abstract partial class OwnerDrawnControl : Control {
       image = animated.FrameImage(backend, animated.CurrentFrameIndex(Environment.TickCount64));
     }
 
-    if (image is not null)
+    if (image is null)
+      return;
+
+    // The image of a scrolled container lies under its content and moves with it.
+    if (this.Scroller?.BackgroundArea is not { IsEmpty: false } content || bounds != this.ClientRectangle) {
       BackgroundImageRenderer.Paint(graphics, image, this.BackgroundImageLayout, bounds, clip, this.IsRightToLeft);
+      return;
+    }
+
+    graphics.PushClip(bounds);
+    try {
+      BackgroundImageRenderer.Paint(graphics, image, this.BackgroundImageLayout, content, Rectangle.Intersect(bounds, clip), this.IsRightToLeft);
+    } finally {
+      graphics.PopClip();
+    }
   }
 
   /// <summary>

@@ -1103,8 +1103,14 @@ public partial class Form : Control, IContainerControl {
     if (image is AnimatedImage animated)
       image = this.Backend is { } backend ? animated.FrameImage(backend, animated.CurrentFrameIndex(Environment.TickCount64)) : null;
 
+    if (image is not null)
+      this.PushBackgroundImageArea();
     window.SetBackgroundImage(image, this.BackgroundImageLayout);
   }
+
+  /// <summary>Tells the window what the background image lies under: the content while the form scrolls.</summary>
+  private void PushBackgroundImageArea()
+      => _window?.SetBackgroundImageArea(this.IsScrolling ? _scroller!.BackgroundArea : Rectangle.Empty);
 
   /// <summary>Wires the window peer and flushes the buffered window-management state into it.</summary>
   private protected override void OnRealized(IControlPeer peer) {

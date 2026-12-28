@@ -1113,6 +1113,11 @@ internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : Head
   /// <summary>The layout the background image was handed over with.</summary>
   public ImageLayout BackgroundImageLayout { get; private set; }
 
+  /// <summary>The area handed over for the background image; empty for the whole client.</summary>
+  public Rectangle BackgroundImageArea { get; private set; }
+
+  public void SetBackgroundImageArea(Rectangle area) => this.BackgroundImageArea = area;
+
   public void SetBackgroundImage(IImage? image, ImageLayout layout) {
     this.BackgroundImage = image;
     this.BackgroundImageLayout = layout;

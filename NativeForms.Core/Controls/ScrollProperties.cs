@@ -192,8 +192,7 @@ public abstract class ScrollProperties {
 
     var offset = state.Offset;
     var value = _visible ? Math.Clamp(_value, _minimum, _maximum) : 0;
-    state.Offset = this.IsHorizontal ? new(value, offset.Y) : new(offset.X, value);
-    state.Refresh(force: true);
+    state.MoveTo(this.IsHorizontal ? new(value, offset.Y) : new(offset.X, value));
   }
 }
 

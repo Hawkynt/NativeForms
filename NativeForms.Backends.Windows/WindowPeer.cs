@@ -610,6 +610,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
 
   private IImage? _backgroundImage;
   private ImageLayout _backgroundLayout;
+  private Rectangle _backgroundArea;
   private Win32Graphics? _eraseGraphics;
 
   /// <inheritdoc/>
@@ -617,6 +618,16 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
     _backgroundImage = image;
     _backgroundLayout = layout;
     if (Handle != 0)
+      NativeMethods.InvalidateRect(Handle, null, true);
+  }
+
+  /// <inheritdoc/>
+  public void SetBackgroundImageArea(Rectangle area) {
+    if (_backgroundArea == area)
+      return;
+
+    _backgroundArea = area;
+    if (Handle != 0 && _backgroundImage is not null)
       NativeMethods.InvalidateRect(Handle, null, true);
   }
 
@@ -634,7 +645,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
     var bounds = Rectangle.FromLTRB(client.left, client.top, client.right, client.bottom);
     var graphics = _eraseGraphics ??= new Win32Graphics(hdc);
     graphics.Bind(hdc);
-    BackgroundImageRenderer.Paint(graphics, image, _backgroundLayout, bounds, bounds);
+    BackgroundImageRenderer.Paint(graphics, image, _backgroundLayout, _backgroundArea.IsEmpty ? bounds : _backgroundArea, bounds);
     return true;
   }
 

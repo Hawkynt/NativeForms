@@ -1841,6 +1841,11 @@ public abstract partial class Control : IWin32Window {
 
   /// <summary>Scales this control, its anchor reference and then its children, under one layout suspension.</summary>
   private void ScaleTree(SizeF factor) {
+    // The children scale from where the unscrolled content has them; the scroll position scales along after.
+    var scrolled = this.Scroller?.Offset ?? default;
+    if (scrolled != default)
+      this.Scroller!.ScrollTo(0, 0);
+
     this.SuspendLayout();
     try {
       this.ScaleControl(factor, BoundsSpecified.All);
@@ -1857,6 +1862,9 @@ public abstract partial class Control : IWin32Window {
 
       this.ResumeLayout();
     }
+
+    if (scrolled != default)
+      this.Scroller!.ScrollTo(ScaleLength(scrolled.X, factor.Width), ScaleLength(scrolled.Y, factor.Height));
   }
 
   /// <summary>
@@ -3289,10 +3297,32 @@ public abstract partial class Control : IWin32Window {
 
   /// <summary>
   /// Maps a child's logical <see cref="Bounds"/> to the rectangle its peer occupies inside this
-  /// container. The default is the identity; scrolling containers shift the result by their scroll
-  /// offset so native children physically move while the child's logical bounds stay put.
+  /// container. The default is the identity; scrolling containers trim the result to their viewport
+  /// so a native child never covers their bars.
   /// </summary>
   private protected virtual Rectangle GetChildPeerBounds(Control child) => child.Bounds;
+
+  /// <summary>
+  /// Moves every child by a scroll step, as Windows Forms does: a scrolled child's <see cref="Bounds"/> are where it
+  /// sits in the client area. The layout baseline moves along, so no pass reads the step as an edge that moved, and
+  /// no layout runs. The caller places the peers and then raises
+  /// <see cref="LocationChanged"/> through <see cref="RaiseChildrenMoved"/>.
+  /// </summary>
+  internal void MoveChildrenWithContent(int deltaX, int deltaY) {
+    if (_layoutBounds != default)
+      _layoutBounds.Offset(deltaX, deltaY);
+
+    if (_controls is { } children)
+      for (var i = 0; i < children.Count; ++i)
+        children[i]._bounds.Offset(deltaX, deltaY);
+  }
+
+  /// <summary>Raises <see cref="LocationChanged"/> for every child after <see cref="MoveChildrenWithContent"/>, once their peers are in place.</summary>
+  internal void RaiseChildrenMoved() {
+    if (_controls is { } children)
+      for (var i = 0; i < children.Count; ++i)
+        children[i].OnLocationChanged(EventArgs.Empty);
+  }
 
   /// <summary>
   /// Whether a child's peer should currently be shown. The default honors the child's own local

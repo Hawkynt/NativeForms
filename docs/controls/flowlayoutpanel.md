@@ -50,9 +50,8 @@ common members of [`Control`](control.md).
 - The flow never resizes a child — each keeps the `Size` it was given and consumes it plus its
   `Margin` along the flow. A new row (or column) starts below (beside) the tallest (widest)
   child-plus-margin of the previous one.
-- Layout runs in logical space: children get logical `Bounds` along the flow, so with the inherited
-  `AutoScroll` on, an overflowing flow paints themed scrollbars and scrolls by moving the child
-  peers — the logical bounds stay put.
+- With the inherited `AutoScroll` on, an overflowing flow paints themed scrollbars and scrolls by
+  moving its children; the flow starts at the corner of `DisplayRectangle`, which scrolls along.
 - Re-flow triggers: panel resize (which re-wraps), `Controls.Add`/`Remove`, a child's `Bounds` or
   `Margin` change, and any change to `FlowDirection`, `WrapContents` or a child's flow break.
 - Not yet implemented (see [docs/PRD.md](../PRD.md) §7.2): `Anchor`/`Dock` interplay and skipping

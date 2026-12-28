@@ -37,9 +37,9 @@ internal interface IScrollHost {
 /// bar takes room from the other axis, so showing one can call for the other.
 /// </para>
 /// <para>
-/// Unlike Windows Forms, the children's logical <see cref="Control.Bounds"/> never change: scrolling
-/// shifts the rectangle pushed to each child's peer (the container's <c>GetChildPeerBounds</c>), so
-/// layout keeps working in content coordinates and no child is re-realized.
+/// Scrolling moves the children, as in Windows Forms: their <see cref="Control.Bounds"/> are where they sit in
+/// the client area, and the container's <see cref="Control.DisplayRectangle"/> starts at the negated offset. Each
+/// child's peer is only trimmed to the viewport (the container's <c>GetChildPeerBounds</c>), and no layout runs.
 /// </para>
 /// </remarks>
 internal sealed class ScrollState(Control host, IScrollHost callbacks) {
@@ -63,7 +63,21 @@ internal sealed class ScrollState(Control host, IScrollHost callbacks) {
   public Size MinSize;
 
   /// <summary>The scroll offset, positive: how far the content has moved left and up.</summary>
-  public Point Offset;
+  public Point Offset { get; private set; }
+
+  /// <summary>
+  /// Takes a new offset and moves the children by the step, without placing their peers; whether anything moved. The
+  /// caller places the peers and then calls <see cref="Control.RaiseChildrenMoved"/> on the container.
+  /// </summary>
+  internal bool SetOffset(Point offset) {
+    var before = this.Offset;
+    if (offset == before)
+      return false;
+
+    this.Offset = offset;
+    _host.MoveChildrenWithContent(before.X - offset.X, before.Y - offset.Y);
+    return true;
+  }
 
   /// <summary>The horizontal bar's properties, made on the first request.</summary>
   public HScrollProperties? Horizontal;
@@ -92,10 +106,7 @@ internal sealed class ScrollState(Control host, IScrollHost callbacks) {
         return;
 
       _autoScroll = value;
-      if (!value)
-        this.Offset = this.ManualOffset();
-
-      this.Refresh(force: true);
+      this.MoveTo(value ? this.Offset : this.ManualOffset());
     }
   }
 
@@ -203,8 +214,8 @@ internal sealed class ScrollState(Control host, IScrollHost callbacks) {
         continue;
 
       var bounds = child.Bounds;
-      var right = bounds.Right + marginWidth;
-      var bottom = bounds.Bottom + marginHeight;
+      var right = bounds.Right + this.Offset.X + marginWidth;
+      var bottom = bounds.Bottom + this.Offset.Y + marginHeight;
       if (!defaultLayout) {
         var childMargin = child.Margin;
         right += childMargin.Right;
@@ -255,17 +266,26 @@ internal sealed class ScrollState(Control host, IScrollHost callbacks) {
     }
   }
 
-  /// <summary>The rectangle a child's peer takes: shifted by the offset, its trailing edges pulled
-  /// back to the viewport so a native child never paints over the bars or past the container.</summary>
+  /// <summary>The rectangle a child's peer takes: its trailing edges pulled back to the viewport, so a
+  /// native child never paints over the bars or past the container.</summary>
   public Rectangle MapChild(Rectangle bounds) {
     var viewport = this.Viewport;
-    var x = bounds.X - this.Offset.X;
-    var y = bounds.Y - this.Offset.Y;
     return new(
-        x,
-        y,
-        Math.Max(0, Math.Min(bounds.Width, viewport.Width - x)),
-        Math.Max(0, Math.Min(bounds.Height, viewport.Height - y)));
+        bounds.X,
+        bounds.Y,
+        Math.Max(0, Math.Min(bounds.Width, viewport.Width - bounds.X)),
+        Math.Max(0, Math.Min(bounds.Height, viewport.Height - bounds.Y)));
+  }
+
+  /// <summary>
+  /// What the container's background image is laid out over while a bar shows: the whole scrolled content, so the
+  /// image moves with it. Empty while no bar shows and the client area is the content.
+  /// </summary>
+  public Rectangle BackgroundArea {
+    get {
+      this.Measure(out var extent, out var horizontal, out var vertical, out _);
+      return horizontal || vertical ? new(-this.Offset.X, -this.Offset.Y, extent.Width, extent.Height) : Rectangle.Empty;
+    }
   }
 
   /// <summary>The highest offset on each axis.</summary>
@@ -282,12 +302,12 @@ internal sealed class ScrollState(Control host, IScrollHost callbacks) {
     var clamped = new Point(
         Math.Clamp(x, 0, Math.Max(0, extent.Width - viewport.Width)),
         Math.Clamp(y, 0, Math.Max(0, extent.Height - viewport.Height)));
-    if (clamped == this.Offset)
+    if (!this.SetOffset(clamped))
       return false;
 
-    this.Offset = clamped;
     this.PlaceChildren(viewport);
     _callbacks.OnScrollChanged();
+    _host.RaiseChildrenMoved();
     return true;
   }
 
@@ -349,12 +369,22 @@ internal sealed class ScrollState(Control host, IScrollHost callbacks) {
     if (!changed)
       return;
 
-    this.Offset = clamped;
+    var moved = this.SetOffset(clamped);
     _appliedHorizontal = horizontal;
     _appliedVertical = vertical;
     _appliedViewport = viewport;
     this.PlaceChildren(viewport);
     _callbacks.OnScrollChanged();
+    if (moved)
+      _host.RaiseChildrenMoved();
+  }
+
+  /// <summary>Takes an offset a manual bar was given and refreshes whatever moved with it.</summary>
+  public void MoveTo(Point offset) {
+    var moved = this.SetOffset(offset);
+    this.Refresh(force: true);
+    if (moved)
+      _host.RaiseChildrenMoved();
   }
 
   /// <summary>Re-pushes every child peer against one held viewport.</summary>
@@ -428,16 +458,12 @@ internal sealed class ScrollState(Control host, IScrollHost callbacks) {
     return new(xCalc + extra.X, yCalc + extra.Y);
   }
 
-  /// <summary>A descendant's rectangle in the container's viewport: its logical bounds moved through
-  /// every container in between, less each one's scroll offset.</summary>
+  /// <summary>A descendant's rectangle in the container's client area: its bounds moved through every container in between.</summary>
   private Rectangle VisibleBoundsOf(Control descendant) {
     var bounds = descendant.Bounds;
-    for (var parent = descendant.Parent; parent is not null && !ReferenceEquals(parent, _host); parent = parent.Parent) {
-      var offset = parent.Scroller?.Offset ?? Point.Empty;
-      bounds.Offset(parent.Left - offset.X, parent.Top - offset.Y);
-    }
+    for (var parent = descendant.Parent; parent is not null && !ReferenceEquals(parent, _host); parent = parent.Parent)
+      bounds.Offset(parent.Left, parent.Top);
 
-    bounds.Offset(-this.Offset.X, -this.Offset.Y);
     return bounds;
   }
 }

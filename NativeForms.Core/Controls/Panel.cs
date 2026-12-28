@@ -19,8 +19,8 @@ public enum BorderStyle {
 /// <summary>
 /// A simple owner-drawn container that fills itself with the theme's control background and optionally
 /// draws a border. A grouping surface for other controls. With <see cref="AutoScroll"/> enabled it
-/// paints themed scrollbars whenever children overflow the client area and scrolls by physically
-/// moving the child peers — each child's logical <see cref="Control.Bounds"/> stays untouched.
+/// paints themed scrollbars whenever children overflow the client area and scrolls by moving the
+/// children, whose <see cref="Control.Bounds"/> follow <see cref="AutoScrollPosition"/> as in Windows Forms.
 /// </summary>
 /// <remarks>
 /// The scroll members are those of Windows Forms' <c>ScrollableControl</c> (#439): <see cref="AutoScroll"/>,
@@ -242,8 +242,8 @@ public class Panel : OwnerDrawnControl, IScrollHost {
   /// <summary>
   /// The client rectangle available to content, with the band a visible scrollbar occupies taken
   /// out — exactly like Windows Forms, where showing a scrollbar shrinks the client area so docked
-  /// and anchored children are never laid out underneath one. It stays at the unscrolled origin:
-  /// children keep their logical bounds while the panel scrolls.
+  /// and anchored children are never laid out underneath one. Its corner follows
+  /// <see cref="AutoScrollPosition"/>, as the children do.
   /// </summary>
   public override Rectangle DisplayRectangle {
     get {
@@ -254,16 +254,15 @@ public class Panel : OwnerDrawnControl, IScrollHost {
       _scroller!.Measure(out _, out var horizontalBar, out var verticalBar, out _);
       var barSize = _scroller.BarSize;
       return new(
-          display.X,
-          display.Y,
+          display.X - _scroller.Offset.X,
+          display.Y - _scroller.Offset.Y,
           Math.Max(0, display.Width - (verticalBar ? barSize : 0)),
           Math.Max(0, display.Height - (horizontalBar ? barSize : 0)));
     }
   }
 
   /// <summary>
-  /// The scroll offset applied to a child's peer, with any trailing edge that would reach past the
-  /// viewport pulled back to it.
+  /// A child's bounds, with any trailing edge that would reach past the viewport pulled back to it.
   ///
   /// Only the trailing edges are touched: the leading ones must stay free to go negative — that is
   /// what scrolling a child up and out of view means — and cutting a child's top or left off would

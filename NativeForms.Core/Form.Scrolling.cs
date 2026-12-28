@@ -150,9 +150,9 @@ public partial class Form : IScrollHost {
 
   /// <summary>
   /// The client rectangle available to content, with the band of each visible scroll bar taken out,
-  /// so docked and anchored children are never laid out underneath one. It stays at the unscrolled
-  /// origin: children keep their logical bounds while the form scrolls. An MDI child starts from the
-  /// area inside its caption and frame.
+  /// so docked and anchored children are never laid out underneath one. Its corner follows
+  /// <see cref="AutoScrollPosition"/>, as the children do. An MDI child starts from the area inside its
+  /// caption and frame.
   /// </summary>
   public override Rectangle DisplayRectangle {
     get {
@@ -163,14 +163,14 @@ public partial class Form : IScrollHost {
       _scroller!.Measure(out _, out var horizontalBar, out var verticalBar, out _);
       var barSize = _scroller.BarSize;
       return new(
-          display.X,
-          display.Y,
+          display.X - _scroller.Offset.X,
+          display.Y - _scroller.Offset.Y,
           Math.Max(0, display.Width - (verticalBar ? barSize : 0)),
           Math.Max(0, display.Height - (horizontalBar ? barSize : 0)));
     }
   }
 
-  /// <summary>A child's peer sits shifted by the offset and trimmed to the viewport; the form's own bars sit where they are.
+  /// <summary>A child's peer is trimmed to the viewport; the form's own bars sit where they are.
   /// Inside an MDI container both move past the child's caption and frame.</summary>
   private protected override Rectangle GetChildPeerBounds(Control child)
       => this.OffsetIntoMdiFrame(!this.IsScrolling || ReferenceEquals(child, _horizontalBar) || ReferenceEquals(child, _verticalBar)
@@ -184,7 +184,11 @@ public partial class Form : IScrollHost {
 
   bool IScrollHost.UsesDefaultLayout => true;
 
-  void IScrollHost.OnScrollChanged() => this.SyncScrollBars();
+  void IScrollHost.OnScrollChanged() {
+    this.SyncScrollBars();
+    if (this.BackgroundImage is not null)
+      this.PushBackgroundImageArea();
+  }
 
   void IScrollHost.RaiseScroll(ScrollEventType type, int oldValue, int newValue, ScrollOrientation orientation) {
     if (this.GetHandler(ScrollState.ScrollEvent) is not null || this.GetType() != typeof(Form))

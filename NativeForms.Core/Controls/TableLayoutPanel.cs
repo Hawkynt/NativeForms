@@ -374,7 +374,10 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
     var border = this.CellBorderStyle == TableLayoutPanelCellBorderStyle.Single ? 1 : 0;
     // DisplayRectangle, not Width/Height: it deflates Padding and — through Panel's override — the
     // band a visible AutoScroll scrollbar occupies, so tracks never lay out under the bar.
+    // The tracks are kept in content coordinates, which a scroll leaves alone; only the children are placed scrolled.
+    var scroll = this.AutoScrollPosition;
     var display = this.DisplayRectangle;
+    display.Offset(-scroll.X, -scroll.Y);
     this.SizeAxis(horizontal: true, columns, children, border, display);
     this.SizeAxis(horizontal: false, rows, children, border, display);
 
@@ -390,8 +393,8 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
         var width = SpanExtent(_columnWidths, placement.Column, placement.ColumnSpan, border);
         var height = SpanExtent(_rowHeights, placement.Row, placement.RowSpan, border);
         var cell = new Rectangle(
-            _columnOffsets[placement.Column] + margin.Left,
-            _rowOffsets[placement.Row] + margin.Top,
+            _columnOffsets[placement.Column] + scroll.X + margin.Left,
+            _rowOffsets[placement.Row] + scroll.Y + margin.Top,
             Math.Max(0, width - margin.Horizontal),
             Math.Max(0, height - margin.Vertical));
         child.Bounds = ArrangeInCell(child, cell, placement.Preferred);
@@ -776,7 +779,7 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
     var g = e.Graphics;
     var args = _cellPaintArgs ??= new();
     var display = this.DisplayRectangle; // stops short of a visible scrollbar
-    g.PushClip(new Rectangle(0, 0, display.Right, display.Bottom));
+    g.PushClip(new Rectangle(0, 0, display.Right - scroll.X, display.Bottom - scroll.Y));
     try {
       for (var row = 0; row < rows; ++row)
         for (var column = 0; column < columns; ++column) {
@@ -803,7 +806,7 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
       return;
 
     var borderColor = this.Theme.Border;
-    var origin = this.DisplayRectangle.Location; // Padding/scrollbar inset the grid, so start there
+    var origin = this.DisplayRectangle.Location; // Padding insets the grid and scrolling moves it
 
     var totalWidth = columns + 1;
     for (var i = 0; i < columns; ++i)
@@ -813,8 +816,8 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
     for (var i = 0; i < rows; ++i)
       totalHeight += _rowHeights[i];
 
-    var left = origin.X + scroll.X;
-    var top = origin.Y + scroll.Y;
+    var left = origin.X;
+    var top = origin.Y;
     var x = left;
     for (var i = 0; i <= columns; ++i) {
       g.DrawLine(borderColor, x, top, x, top + totalHeight - 1);
