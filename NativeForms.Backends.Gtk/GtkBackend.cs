@@ -451,6 +451,36 @@ public sealed partial class GtkBackend : IPlatformBackend {
   }
 
   /// <inheritdoc />
+  public unsafe byte[]? GetFontTable(Font font, string tag) {
+    if (tag.Length != 4)
+      return null;
+
+    EnsureInitialized();
+    var description = GtkGraphics.CreateFontDescription(font);
+    var loaded = NativeMethods.pango_font_map_load_font(NativeMethods.pango_cairo_font_map_get_default(), MeasureContext(), description);
+    NativeMethods.pango_font_description_free(description);
+    if (loaded == 0)
+      return null;
+
+    try {
+      var shaper = NativeMethods.pango_font_get_hb_font(loaded);
+      if (shaper == 0)
+        return null;
+
+      var name = (uint)(tag[0] << 24 | tag[1] << 16 | tag[2] << 8 | tag[3]);
+      var blob = NativeMethods.hb_face_reference_table(NativeMethods.hb_font_get_face(shaper), name);
+      try {
+        var data = NativeMethods.hb_blob_get_data(blob, out var length);
+        return data == 0 || length == 0 ? null : new ReadOnlySpan<byte>((void*)data, (int)length).ToArray();
+      } finally {
+        NativeMethods.hb_blob_destroy(blob);
+      }
+    } finally {
+      NativeMethods.g_object_unref(loaded);
+    }
+  }
+
+  /// <inheritdoc />
   public IWindowPeer CreateWindow() {
     EnsureInitialized();
     return new GtkWindowPeer();

@@ -40,6 +40,14 @@ internal static partial class CocoaNative {
   [LibraryImport(_CoreFoundation)]
   internal static partial void CFRelease(nint handle);
 
+  /// <summary>How many bytes a <c>CFData</c> holds.</summary>
+  [LibraryImport(_CoreFoundation)]
+  internal static partial nint CFDataGetLength(nint data);
+
+  /// <summary>The bytes of a <c>CFData</c>, valid while it lives.</summary>
+  [LibraryImport(_CoreFoundation)]
+  internal static partial nint CFDataGetBytePtr(nint data);
+
   [LibraryImport(_CoreFoundation)]
   private static partial nint CFDictionaryCreate(nint allocator, nint[] keys, nint[] values, nint count, nint keyCallbacks, nint valueCallbacks);
 
@@ -175,6 +183,10 @@ internal static partial class CocoaNative {
   }
 
   // --- CoreText -------------------------------------------------------------------------------
+
+  /// <summary>A table of the font's file as a <c>CFData</c> the caller releases, by its tag with the first letter highest; null when it has none.</summary>
+  [LibraryImport(_CoreText)]
+  internal static partial nint CTFontCopyTable(nint font, uint table, uint options);
 
   [LibraryImport(_CoreText)]
   internal static partial nint CTFontCreateWithName(nint name, double size, nint matrix);

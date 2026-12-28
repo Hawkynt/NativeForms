@@ -19,8 +19,8 @@ public enum GenericFontFamilies {
 /// </summary>
 /// <remarks>
 /// The backend resolves the name when it draws, and synthesises a style the face lacks, so every style is
-/// available. Metrics are in design units of an em of 2048, the usual TrueType grid; the line spacing is the line
-/// the running backend measures.
+/// available. Metrics are those of the font the running backend draws the family with; where it gives none they are in
+/// design units of an em of 2048, the usual TrueType grid, and the line spacing is the line it measures.
 /// </remarks>
 public sealed class FontFamily : IEquatable<FontFamily>, IDisposable {
   /// <summary>The em height in design units every metric is given in.</summary>
@@ -54,12 +54,26 @@ public sealed class FontFamily : IEquatable<FontFamily>, IDisposable {
   /// <summary>Whether the style can be drawn: always, as the backend synthesises bold and italic where the face has none.</summary>
   public bool IsStyleAvailable(FontStyle style) => true;
 
-  /// <summary>The em height in design units: 2048.</summary>
-  public int GetEmHeight(FontStyle style) => Em;
+  /// <summary>The em height in design units: the font's own, or 2048.</summary>
+  public int GetEmHeight(FontStyle style) => this.Face(style)?.UnitsPerEm ?? Em;
 
-  /// <summary>The line spacing in design units: the line the running backend measures for the style, over its em.</summary>
+  /// <summary>The height of the cell above the baseline in design units.</summary>
+  public int GetCellAscent(FontStyle style) => this.Face(style)?.WinAscent ?? this.GetLineSpacing(style) * 4 / 5;
+
+  /// <summary>The height of the cell below the baseline in design units.</summary>
+  public int GetCellDescent(FontStyle style) => this.Face(style)?.WinDescent ?? this.GetLineSpacing(style) / 5;
+
+  private OpenTypeFace? Face(FontStyle style) => OpenTypeFace.Of(this.Name, style);
+
+  /// <summary>
+  /// The distance between two baselines in design units: the font's own, or the line the running backend measures for
+  /// the style, over its em.
+  /// </summary>
   /// <remarks>Without a registered backend it is 1.2 em.</remarks>
   public int GetLineSpacing(FontStyle style) {
+    if (this.Face(style) is { } face)
+      return face.LineSpacing;
+
     // A large size keeps the backend's whole-pixel line from rounding the ratio.
     var font = new Font(this.Name, 72f, style);
     var line = font.GetHeight();

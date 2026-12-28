@@ -369,6 +369,33 @@ public sealed partial class Win32Backend : IPlatformBackend {
   }
 
   /// <inheritdoc/>
+  public byte[]? GetFontTable(Font font, string tag) {
+    if (tag.Length != 4)
+      return null;
+
+    var hdc = NativeMethods.CreateCompatibleDC(0);
+    if (hdc == 0)
+      return null;
+
+    try {
+      var previous = NativeMethods.SelectObject(hdc, Win32FontCache.Get(font, 96));
+      try {
+        var name = (uint)(tag[0] | tag[1] << 8 | tag[2] << 16 | tag[3] << 24);
+        var size = NativeMethods.GetFontData(hdc, name, 0, null, 0);
+        if (size is 0 or uint.MaxValue)
+          return null;
+
+        var table = new byte[size];
+        return NativeMethods.GetFontData(hdc, name, 0, table, size) == size ? table : null;
+      } finally {
+        NativeMethods.SelectObject(hdc, previous);
+      }
+    } finally {
+      NativeMethods.DeleteDC(hdc);
+    }
+  }
+
+  /// <inheritdoc/>
   public Size MeasureLabelText(string text, Font font) {
     var hdc = NativeMethods.GetDC(0);
     if (hdc == 0)

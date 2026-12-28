@@ -518,16 +518,24 @@ public sealed class StringFormat : IDisposable, ICloneable {
     this.FormatFlags = format.FormatFlags;
     this.Trimming = format.Trimming;
     this.HotkeyPrefix = format.HotkeyPrefix;
+    this.IsTypographic = format.IsTypographic;
+    this.FirstTabOffset = format.FirstTabOffset;
     _ranges = format._ranges;
+    _tabStops = format._tabStops;
   }
+
+  private float[] _tabStops = [];
 
   private CharacterRange[] _ranges = [];
 
   /// <summary>A new default format.</summary>
-  public static StringFormat GenericDefault => new() { Trimming = StringTrimming.Character };
+  public static StringFormat GenericDefault => new();
 
   /// <summary>A new typographic format: no wrapping padding, no clipping.</summary>
-  public static StringFormat GenericTypographic => new(StringFormatFlags.FitBlackBox | StringFormatFlags.LineLimit | StringFormatFlags.NoClip);
+  public static StringFormat GenericTypographic => new(StringFormatFlags.FitBlackBox | StringFormatFlags.LineLimit | StringFormatFlags.NoClip) { Trimming = StringTrimming.None, IsTypographic = true };
+
+  /// <summary>Whether the format came from <see cref="GenericTypographic"/>, which lays text out without room around it.</summary>
+  internal bool IsTypographic { get; private init; }
 
   /// <summary>Horizontal alignment.</summary>
   public StringAlignment Alignment { get; set; }
@@ -539,10 +547,53 @@ public sealed class StringFormat : IDisposable, ICloneable {
   public StringFormatFlags FormatFlags { get; set; }
 
   /// <summary>How text that does not fit is cut.</summary>
-  public StringTrimming Trimming { get; set; }
+  public StringTrimming Trimming { get; set; } = StringTrimming.Character;
 
   /// <summary>What an ampersand does.</summary>
   public HotkeyPrefix HotkeyPrefix { get; set; }
+
+  /// <summary>
+  /// Sets where tabs end: each stop is a distance from the one before it, the first from
+  /// <paramref name="firstTabOffset"/>; past the last one its distance repeats. Text with tabs is drawn a line per hard
+  /// break, not wrapped; in a path it is wrapped too.
+  /// </summary>
+  /// <exception cref="ArgumentException">The offset is negative.</exception>
+  /// <exception cref="NotImplementedException">A stop is negative.</exception>
+  public void SetTabStops(float firstTabOffset, float[] tabStops) {
+    ArgumentNullException.ThrowIfNull(tabStops);
+    if (firstTabOffset < 0)
+      throw new ArgumentException($"Value of '{firstTabOffset}' is not valid for 'firstTabOffset'.", nameof(firstTabOffset));
+    if (tabStops.AsSpan().ContainsAnyInRange(float.NegativeInfinity, -float.Epsilon))
+      throw new NotImplementedException("A tab stop cannot be negative.");
+
+    this.FirstTabOffset = firstTabOffset;
+    _tabStops = (float[])tabStops.Clone();
+  }
+
+  /// <summary>The distances between the tab stops and, in <paramref name="firstTabOffset"/>, where they start.</summary>
+  public float[] GetTabStops(out float firstTabOffset) {
+    firstTabOffset = this.FirstTabOffset;
+    return (float[])_tabStops.Clone();
+  }
+
+  internal ReadOnlySpan<float> TabStops => _tabStops;
+
+  /// <summary>Where a tab at <paramref name="position"/> ends, both from the start of the line; without stops where it is.</summary>
+  internal double NextTab(double position) {
+    const double near = 1e-6;
+    double stop = this.FirstTabOffset;
+    foreach (var distance in _tabStops) {
+      stop += distance;
+      if (stop > position + near)
+        return stop;
+    }
+
+    // Past the stops the last distance repeats, from the start of the line.
+    double last = _tabStops is [.., var end] ? end : 0;
+    return last > 0 ? (Math.Floor(position / last + near) + 1) * last : position;
+  }
+
+  internal float FirstTabOffset { get; private set; }
 
   /// <summary>The ranges <see cref="Graphics.MeasureCharacterRanges"/> measures, at most 32 as in GDI+.</summary>
   /// <exception cref="OverflowException">More than 32 ranges.</exception>

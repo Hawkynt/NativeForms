@@ -11,6 +11,7 @@ internal static partial class NativeMethods {
   private const string Cairo = "libcairo.so.2";
   private const string Pango = "libpango-1.0.so.0";
   private const string PangoCairo = "libpangocairo-1.0.so.0";
+  private const string HarfBuzz = "libharfbuzz.so.0";
 
   /// <summary>Value of <c>CAIRO_FORMAT_ARGB32</c> — 32-bit, premultiplied, native-endian ARGB.</summary>
   internal const int CAIRO_FORMAT_ARGB32 = 0;
@@ -246,6 +247,30 @@ internal static partial class NativeMethods {
   /// <summary>Creates a new <c>PangoContext</c> connected to the font map; caller unrefs it.</summary>
   [LibraryImport(Pango)]
   internal static partial nint pango_font_map_create_context(nint fontMap);
+
+  /// <summary>Loads the font of the map closest to the description; the caller unrefs it.</summary>
+  [LibraryImport(Pango)]
+  internal static partial nint pango_font_map_load_font(nint fontMap, nint context, nint description);
+
+  /// <summary>The font's HarfBuzz side (owned by the font; Pango 1.44).</summary>
+  [LibraryImport(Pango)]
+  internal static partial nint pango_font_get_hb_font(nint font);
+
+  /// <summary>The face of a HarfBuzz font (owned by the font).</summary>
+  [LibraryImport(HarfBuzz)]
+  internal static partial nint hb_font_get_face(nint font);
+
+  /// <summary>A table of the face by its tag, first letter highest; an empty blob when it has none. The caller destroys it.</summary>
+  [LibraryImport(HarfBuzz)]
+  internal static partial nint hb_face_reference_table(nint face, uint tag);
+
+  /// <summary>The blob's bytes, valid until it is destroyed.</summary>
+  [LibraryImport(HarfBuzz)]
+  internal static partial nint hb_blob_get_data(nint blob, out uint length);
+
+  /// <summary>Drops a reference to the blob.</summary>
+  [LibraryImport(HarfBuzz)]
+  internal static partial void hb_blob_destroy(nint blob);
 
   /// <summary>Creates an empty <c>PangoLayout</c> for the given context; caller unrefs it.</summary>
   [LibraryImport(Pango)]
