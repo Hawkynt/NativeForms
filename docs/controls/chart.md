@@ -56,6 +56,8 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 | `SelectionMode` | `ChartSelectionMode` | `None` | `Single`, `Multiple` or `Series`: clicking selects points. |
 | `EnableCrosshair` | `bool` | `false` | A crosshair follows the pointer over the plot. |
 | `BorderlineColor` / `BorderlineWidth` / `BorderlineDashStyle` | | `Empty` / `0` / `Solid` | A frame around the whole chart. |
+| `EnableAnimation` | `bool` | `false` | Whether the data appears in motion when it is first shown; not where the desktop asks for reduced motion. |
+| `AnimationStyle` / `AnimationDuration` | `ChartAnimationStyle` / `int` | `Grow` / `500` | `Fade`, `Grow`, `Slide`, `Bounce` or `None`, and the milliseconds it takes. |
 | `ChartPadding` | `int` | `8` | The room around the content. |
 
 ### Methods and events
@@ -63,6 +65,7 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 | Name | Description |
 |---|---|
 | `HitTest(x, y)` | What is under a point: `ChartHitTestResult` with `ElementType` (`DataPoint`, `DataPointLabel`, `Legend`, `LegendItem`, `Axis`, `AxisTitle`, `Title`, `PlotArea`, `None`), the series and point index. |
+| `Animate()` | Shows the data in motion again, as after new data. |
 | `DataPointClicked` / `DataPointHovered` | A point was clicked or came under the pointer. |
 | `LegendItemClicked` | A legend item was clicked; unless handled, it hides or shows its series (or its slice). |
 | `SelectionChanged` | The selected points changed. |
