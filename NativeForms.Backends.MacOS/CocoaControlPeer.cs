@@ -185,17 +185,32 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget, IRig
   /// </summary>
   private protected virtual bool ActOnKey(Keys key, bool repeated) => key == Keys.Enter;
 
+  /// <summary>Whether the widget looks something up by the characters typed, which a consumed character has to stop.</summary>
+  private protected virtual bool ActsOnCharacters => false;
+
+  /// <summary>The button Space went down on and has not come up from yet.</summary>
+  private static CocoaControlPeer? _pressedBySpace;
+
   /// <summary>
-  /// <see cref="ActOnKey"/> of an <c>NSButton</c>: Space clicks it. AppKit leaves that to the desktop's setting for
-  /// keyboard navigation, which is off on a new Mac, while the core gives the button the focus whatever it says.
+  /// <see cref="ActOnKey"/> of an <c>NSButton</c>: Space presses it and clicks it when it goes up. AppKit leaves Space to
+  /// the desktop's setting for keyboard navigation, which is off on a new Mac, while the core gives the button the focus
+  /// whatever it says.
   /// </summary>
   private protected bool ClickOnSpace(Keys key, bool repeated) {
     if (key != Keys.Space)
       return key == Keys.Enter;
 
-    if (!repeated) // a held key must not go on clicking
-      CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("performClick:"), 0);
+    if (!repeated) {
+      _pressedBySpace = this;
+      this.Highlight(true);
+    }
+
     return true;
+  }
+
+  private void Highlight(bool pressed) {
+    if (this.Handle != 0)
+      CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("highlight:"), pressed);
   }
 
   /// <summary>The peer whose widget is the first responder <paramref name="responder"/> and offers its keys to the core.</summary>
@@ -205,14 +220,14 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget, IRig
   internal static bool OffersKeysOf(nint responder) => KeySource(responder) is not null;
 
   /// <summary>
-  /// Offers a key to the widget that is first responder, before AppKit dispatches it, and answers whether it was
-  /// consumed (#1061) — the place the text box's <see cref="CocoaTextBoxPeer.InterceptKey"/> stands, for the same
+  /// Offers a key that goes down or up to the widget that is first responder, before AppKit dispatches it, and
+  /// answers whether it was consumed (#1061, #1075) — the place the text box's <see cref="CocoaTextBoxPeer.InterceptKey"/> stands, for the same
   /// reason: the widget's class is AppKit's, and the window's key-view loop, its key equivalents and the widget's own
   /// handling run before anything this backend could add to it.
   /// </summary>
   internal static bool InterceptWidgetKey(nint theEvent) {
-    // NSEventTypeKeyDown.
-    if (theEvent == 0 || (int)CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type")) != 10)
+    var type = theEvent == 0 ? 0 : (int)CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type"));
+    if (type is not (_KeyDown or _KeyUp))
       return false;
 
     var window = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("window"));
@@ -220,8 +235,34 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget, IRig
       return false;
 
     var e = new KeyEventArgs(CocoaCanvasPeer.KeyOf(theEvent), CocoaCanvasPeer.ModifiersOf(theEvent));
-    return owner.OfferWidgetKey(e)
-        || peer.ActOnKey(e.KeyData, CocoaRuntime.SendBool(theEvent, CocoaRuntime.sel_registerName("isARepeat")));
+    if (type == _KeyUp)
+      return peer.OnWidgetKeyUp(owner, e);
+
+    var repeated = CocoaRuntime.SendBool(theEvent, CocoaRuntime.sel_registerName("isARepeat"));
+    var typed = CocoaCanvasPeer.TypedCharacter(theEvent, e.KeyCode);
+    var taken = owner.OfferWidgetKey(e);
+
+    // The character follows even a handled key, as Windows posts it before the key is handled.
+    if (typed != '\0' && !e.SuppressKeyPress && peer.Handle != 0)
+      taken |= owner.OfferWidgetCharacter(ref typed) && peer.ActsOnCharacters;
+
+    return taken || peer.Handle == 0 || peer.ActOnKey(e.KeyData, repeated); // a handler may have closed the window
+  }
+
+  /// <summary>NSEventTypeKeyDown and NSEventTypeKeyUp.</summary>
+  private const int _KeyDown = 10, _KeyUp = 11;
+
+  /// <summary>A key going up, which clicks the button Space went down on unless a handler took the release.</summary>
+  private bool OnWidgetKeyUp(Control owner, KeyEventArgs e) {
+    var taken = owner.OfferWidgetKeyUp(e);
+    if (e.KeyCode != Keys.Space || _pressedBySpace is not { } pressed)
+      return taken;
+
+    _pressedBySpace = null;
+    pressed.Highlight(false);
+    if (!taken && ReferenceEquals(pressed, this) && this.Handle != 0)
+      CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("performClick:"), 0);
+    return true;
   }
 
   /// <inheritdoc/>
@@ -311,6 +352,9 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget, IRig
   public void ShowToolTip(string? text) => CocoaToolTip.Apply(this.Handle, text);
 
   public virtual void Dispose() {
+    if (ReferenceEquals(_pressedBySpace, this))
+      _pressedBySpace = null;
+
     CocoaFocus.Forget(this.Handle);
     CocoaCursor.Forget(this.Handle);
     CocoaPointerTarget.Forget(this.Handle);
@@ -323,7 +367,14 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget, IRig
   void ICocoaFocusTarget.RaiseGotFocus() => GotFocus?.Invoke(this, EventArgs.Empty);
 
   /// <inheritdoc cref="ICocoaFocusTarget.RaiseGotFocus"/>
-  void ICocoaFocusTarget.RaiseLostFocus() => LostFocus?.Invoke(this, EventArgs.Empty);
+  void ICocoaFocusTarget.RaiseLostFocus() {
+    if (ReferenceEquals(_pressedBySpace, this)) {
+      _pressedBySpace = null;
+      this.Highlight(false);
+    }
+
+    LostFocus?.Invoke(this, EventArgs.Empty);
+  }
 
   /// <summary>
   /// Keeps the one event a native widget never raises referenced, so the compiler does not report it

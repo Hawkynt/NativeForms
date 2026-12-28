@@ -415,10 +415,10 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
       if (CanvasOf(self) is not { } canvas)
         return;
 
-      // A key a widget inside left alone comes up the responder chain; the core has heard of it already.
-      var window = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("window"));
-      if (window == 0 || CocoaFocus.Resolve(CocoaRuntime.SendPointer(window, CocoaRuntime.sel_registerName("firstResponder"))) is not CocoaControlPeer)
-        canvas.KeyDown?.Invoke(canvas, new(KeyOf(theEvent), ModifiersOf(theEvent)));
+      if (CameFromWidget(theEvent))
+        return;
+
+      canvas.KeyDown?.Invoke(canvas, new(KeyOf(theEvent), ModifiersOf(theEvent)));
 
       // The typed characters come separately from the key, because a keystroke and the text it
       // produces are different things — dead keys and IME make one keystroke none or several.
@@ -437,12 +437,31 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void KeyUpEvent(nint self, nint selector, nint theEvent) {
     try {
-      if (CanvasOf(self) is { } canvas)
+      if (CanvasOf(self) is { } canvas && !CameFromWidget(theEvent))
         canvas.KeyUp?.Invoke(canvas, new(KeyOf(theEvent), ModifiersOf(theEvent)));
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }
   }
+
+  /// <summary>Whether the key was a widget's inside, which left it alone, and came up the responder chain: the core has heard of it already.</summary>
+  private static bool CameFromWidget(nint theEvent) {
+    var window = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("window"));
+    return window != 0 && CocoaFocus.Resolve(CocoaRuntime.SendPointer(window, CocoaRuntime.sel_registerName("firstResponder"))) is CocoaControlPeer;
+  }
+
+  /// <summary>
+  /// The character a key types, as <c>WM_CHAR</c> has it; <c>'\0'</c> for a key that types none. AppKit has characters of
+  /// its own for Backspace, a Shift+Tab and the keypad's Enter, and private ones for the arrows and function keys.
+  /// </summary>
+  internal static char TypedCharacter(nint theEvent, Keys key) => key switch {
+    Keys.Enter => '\r',
+    Keys.Back => '\b',
+    Keys.Tab => '\t',
+    Keys.Escape => '\x1b',
+    Keys.Delete => '\0',
+    _ => CocoaMessageFilter.Typed(theEvent) is var typed && typed is < '\uF700' or > '\uF8FF' ? typed : '\0',
+  };
 
   /// <summary>The toolkit key for an event, read from its key code and then from what it types.</summary>
   /// <remarks>

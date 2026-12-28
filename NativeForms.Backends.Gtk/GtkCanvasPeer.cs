@@ -685,13 +685,13 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   private static int OnKeyPress(nint widget, nint eventPtr, nint userData) {
     try {
       var peer = FromData(userData);
-      if (peer is null)
+      if (peer is null || peer.WasOffered(eventPtr))
         return 0;
 
       bool handled;
       unsafe {
         ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-        handled = !peer.WasOffered(eventPtr) && peer.RaiseKeyDown(ToKey(in e), ToModifiers(e.State));
+        handled = peer.RaiseKeyDown(ToKey(in e), ToModifiers(e.State));
 
         // The key may have closed the window it went to.
         if (peer._widget != 0 && TypedCharacter(e.KeyVal, ToModifiers(e.State)) is not '\0' and var typed)
@@ -711,7 +711,7 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   private static int OnKeyRelease(nint widget, nint eventPtr, nint userData) {
     try {
       var peer = FromData(userData);
-      if (peer is null)
+      if (peer is null || peer.WasOffered(eventPtr))
         return 0;
 
       bool handled;

@@ -32,6 +32,9 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
   private protected override bool ActsOnEnter => true;
 
   /// <inheritdoc />
+  private protected override bool ActsOnCharacters => true;
+
+  /// <inheritdoc />
   private protected override nint FocusWidget => _widget != 0 ? _treeView : 0;
 
   /// <inheritdoc />

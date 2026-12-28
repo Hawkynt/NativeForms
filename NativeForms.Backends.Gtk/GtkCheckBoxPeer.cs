@@ -32,6 +32,9 @@ internal sealed class GtkCheckBoxPeer : GtkControlPeer, ICheckBoxPeer {
   public event EventHandler? CheckedChanged;
 
   /// <inheritdoc />
+  private protected override bool ClicksOnSpace => true;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() => NativeMethods.gtk_check_button_new_with_label(_text);
 
   /// <inheritdoc />

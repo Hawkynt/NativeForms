@@ -27,6 +27,9 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
   public event EventHandler? CheckedChanged;
 
   /// <inheritdoc />
+  private protected override bool ClicksOnSpace => true;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() {
     // Owned outright (the constructor hands back a floating reference), and never shown.
     _anchor = NativeMethods.g_object_ref_sink(NativeMethods.gtk_radio_button_new(0));

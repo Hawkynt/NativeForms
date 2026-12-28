@@ -38,6 +38,9 @@ internal sealed class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
   private protected override bool HasListOpen => _shown;
 
   /// <inheritdoc />
+  private protected override bool ActsOnCharacters => true;
+
+  /// <inheritdoc />
   protected override unsafe nint CreateWidget() {
     var combo = NativeMethods.gtk_combo_box_text_new();
     nint button = 0;

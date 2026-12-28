@@ -178,7 +178,7 @@ public class Button : ButtonBase, IButtonControl {
   /// <summary>Space activates on the key <em>release</em>, like the Windows Forms button base — a held key must
   /// not auto-repeat the click. Enter clicks when it goes down, through the form's dialog keys.</summary>
   protected override void OnKeyUp(KeyEventArgs e) {
-    if (e.KeyCode is not Keys.Space)
+    if (e.KeyCode is not Keys.Space || e.IsWidgetKey) // the platform widget clicks itself
       return;
 
     this.OnClick(EventArgs.Empty);

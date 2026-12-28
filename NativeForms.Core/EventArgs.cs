@@ -278,6 +278,9 @@ public sealed class KeyPressEventArgs(char keyChar) : EventArgs {
 
   /// <summary>Set by a handler to indicate the character was consumed.</summary>
   public bool Handled { get; set; }
+
+  /// <summary>Whether a platform widget reported the character and acts on it itself (<see cref="KeyEventArgs.IsWidgetKey"/>).</summary>
+  internal bool IsWidgetKey { get; init; }
 }
 
 /// <summary>

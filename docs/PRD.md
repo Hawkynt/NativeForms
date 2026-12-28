@@ -623,6 +623,15 @@ strategy (may differ per platform; note exceptions inline).
         multi-line box and a `PreviewKeyDown` claim keep theirs. A Win32 track bar and link and a GTK list and combo
         box report the focus (`WidgetKeyTests`; the same steps in real windows in `GtkDialogKeyTests`,
         `Win32DialogKeyTests` and, on Windows and macOS, the gallery's shoot run)
+  - [x] `KeyPress` and `KeyUp` on focused native widgets (#1075): a button, check box, radio button, list, combo box,
+        track bar and link raise them after `KeyDown` on every backend, the form first with `KeyPreview`. As in Windows
+        Forms the character follows a `KeyDown` that was only handled, `SuppressKeyPress` drops it, a key the dialog took
+        types none, and a Tab's `KeyUp` goes to the control it went to. A button clicks when Space goes up, after its
+        `KeyUp`, and not if that was handled. Shift+Enter and Shift+Escape click the dialog buttons, F4 and Alt+Down open
+        the list of a native combo box on every backend, the arrows of a GTK list go on from a `SelectedIndex` set by
+        code, and a scroll bar takes the focus as in Windows Forms, no tab stop, its keys scrolling (GTK's and AppKit's own
+        bars take none) (`WidgetKeyTests`; the steps in real windows as above;
+        `Win32ScrollBarFocusTests`, `ScrollBarTests`)
 - [x] Tab order and page switching: Tab/Shift+Tab walk the flattened order; `Ctrl+Tab`/`Ctrl+Shift+Tab`
       cycle the innermost enclosing `TabControl`'s pages from anywhere inside them, and are not swallowed
       when there is none; `SelectNextControl(control, forward, tabStopOnly, nested, wrap)` (on any container) drives the
@@ -635,8 +644,7 @@ strategy (may differ per platform; note exceptions inline).
       form dialog-key chain done; a native `TextBox` now previews its keys through that chain over the
       peer key seam (Enter → `AcceptButton`, Escape → `CancelButton`, Tab/Shift+Tab navigation, menu
       shortcuts), with `AcceptsReturn`/`AcceptsTab` keeping the key for a multiline editor. The other
-      native widgets offer their keys the same way and raise `KeyDown` (#1061); their `KeyUp` and `KeyPress`
-      are the remaining gap.
+      native widgets offer their keys the same way and raise all three events (#1061, #1075).
   - [x] Key members of WinForms (#769): `KeyEventArgs(Keys keyData)`, `SuppressKeyPress` (sets `Handled`; the
         character is dropped on owner-drawn controls everywhere and on a Win32 `TextBox` through its `WM_CHAR`),
         a settable `KeyPressEventArgs.KeyChar` the later handlers and `OnKeyPress` see,
