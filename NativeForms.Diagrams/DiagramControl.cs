@@ -121,6 +121,30 @@ public partial class DiagramControl : OwnerDrawnControl {
   /// <summary>The fields of a register by their bits.</summary>
   public DiagramCollection<DiagramByteField> ByteFields => this.Data.ByteFields;
 
+  /// <summary>The sets of a Venn diagram.</summary>
+  public DiagramCollection<DiagramSet> Sets => this.Data.Sets;
+
+  /// <summary>What the <see cref="Sets"/> have in common.</summary>
+  public DiagramCollection<DiagramSetIntersection> SetIntersections => this.Data.SetIntersections;
+
+  /// <summary>The headings and axes of a matrix or SWOT diagram; the first one counts.</summary>
+  public DiagramCollection<DiagramQuadrant> Quadrants => this.Data.Quadrants;
+
+  /// <summary>The items of a matrix or SWOT diagram.</summary>
+  public DiagramCollection<DiagramMatrixItem> MatrixItems => this.Data.MatrixItems;
+
+  /// <summary>The stages of a journey map.</summary>
+  public DiagramCollection<DiagramJourneyStage> JourneyStages => this.Data.JourneyStages;
+
+  /// <summary>The tasks, events, gateways, pools and lanes of a process.</summary>
+  public DiagramCollection<DiagramBPMNElement> BPMNElements => this.Data.BPMNElements;
+
+  /// <summary>The columns of a board.</summary>
+  public DiagramCollection<DiagramKanbanColumn> KanbanColumns => this.Data.KanbanColumns;
+
+  /// <summary>The cards on the <see cref="KanbanColumns"/>.</summary>
+  public DiagramCollection<DiagramKanbanCard> KanbanCards => this.Data.KanbanCards;
+
   /// <summary>How the data is drawn.</summary>
   public DiagramType DiagramType {
     get;

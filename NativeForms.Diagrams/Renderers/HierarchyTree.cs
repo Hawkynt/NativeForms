@@ -158,6 +158,23 @@ internal sealed class HierarchyTree {
     return span;
   }
 
+  /// <summary>Joins an item to one below it at right angles, halfway between their levels, and returns the way.</summary>
+  public static PointF[] Join(DiagramLayoutContext context, Item parent, Item child, TreeOrientation orientation) {
+    PointF from = Port(parent.Box, orientation, toChildren: true), to = Port(child.Box, orientation, toChildren: false);
+    PointF[] route;
+    if (orientation is TreeOrientation.LeftRight or TreeOrientation.RightLeft) {
+      // Boxes of a level may differ in size; the turn is near the children, where all of them begin in one line.
+      var turn = to.X + Math.Sign(from.X - to.X) * Math.Min(Math.Abs(from.X - to.X) / 2, 22);
+      route = [from, new(turn, from.Y), new(turn, to.Y), to];
+    } else {
+      var turn = to.Y + Math.Sign(from.Y - to.Y) * Math.Min(Math.Abs(from.Y - to.Y) / 2, 22);
+      route = [from, new(from.X, turn), new(to.X, turn), to];
+    }
+
+    context.Scene.Line(route, context.LineColor, 1.5f);
+    return route;
+  }
+
   /// <summary>The middle of the side of a box that faces the children, or the parent.</summary>
   public static PointF Port(RectangleF box, TreeOrientation orientation, bool toChildren) => (orientation, toChildren) switch {
     (TreeOrientation.TopDown, true) or (TreeOrientation.BottomUp, false) => new(box.X + box.Width / 2, box.Bottom),

@@ -88,5 +88,15 @@ internal static class DiagramSamples {
     diagram.RackDevices.AddRange(new DiagramRackDevice("sw", "Switch", "r1", 12, 1, "switch"), new DiagramRackDevice("db", "Database", "r1", 1, 4, "server"), new DiagramRackDevice("web", "Web", "r2", 2, 2, "server"));
     diagram.PacketFields.AddRange(new DiagramPacketField("Source port", 16), new DiagramPacketField("Target port", 16), new DiagramPacketField("Sequence", 32, "1"), new DiagramPacketField("Data", 700));
     diagram.ByteFields.AddRange(new DiagramByteField("Mode", 0, 2, "010"), new DiagramByteField("On", 7, 7));
+    diagram.Sets.AddRange(new DiagramSet("a", "Readers", 10), new DiagramSet("b", "Writers", 6), new DiagramSet("c", "Editors", 3));
+    diagram.SetIntersections.Add(new(["a", "b"], 2, "Both"));
+    diagram.Quadrants.Add(new() { TopLeftLabel = "Now", XAxisLabel = "Effort", YAxisLabel = "Benefit" });
+    diagram.MatrixItems.AddRange(new DiagramMatrixItem("m1", "Search", 20, 80), new DiagramMatrixItem("m2", "Print", 70, 30) { Size = 2 });
+    diagram.JourneyStages.AddRange(new DiagramJourneyStage("look", "Look") { Actions = { new("Customer", "searches", 1) } }, new DiagramJourneyStage("buy", "Buy") { Actions = { new("Customer", "pays", -2) } });
+    diagram.BPMNElements.AddRange(
+      new DiagramBPMNElement("pool", "Shop", DiagramBPMNType.Pool), new DiagramBPMNElement("lane", "Office", DiagramBPMNType.Lane, "pool"), new DiagramBPMNElement("start", "Begin", DiagramBPMNType.StartEvent, "lane"),
+      new DiagramBPMNElement("read", "Read", DiagramBPMNType.Task, "lane"), new DiagramBPMNElement("ok", "Good?", DiagramBPMNType.Gateway, "lane"), new DiagramBPMNElement("store", "Store", DiagramBPMNType.SubProcess, "lane"), new DiagramBPMNElement("end", null, DiagramBPMNType.EndEvent, "lane"));
+    diagram.KanbanColumns.AddRange(new DiagramKanbanColumn("todo", "To do"), new DiagramKanbanColumn("done", "Done", 1, 1));
+    diagram.KanbanCards.AddRange(new DiagramKanbanCard("k1", "Search", "todo", "Eva"), new DiagramKanbanCard("k2", "Print", "done"));
   }
 }

@@ -100,6 +100,42 @@ public enum DiagramType {
 
   /// <summary>Signals over time, from <see cref="DiagramControl.Signals"/>.</summary>
   Waveform,
+
+  /// <summary>A hierarchy as circles in circles, as large as their <see cref="DiagramHierarchyNode.Value"/>, from <see cref="DiagramControl.HierarchyNodes"/>.</summary>
+  CirclePacking,
+
+  /// <summary>Who leads whom, from <see cref="DiagramControl.HierarchyNodes"/>.</summary>
+  OrgChart,
+
+  /// <summary>Thoughts on both sides of a subject, from <see cref="DiagramControl.HierarchyNodes"/>.</summary>
+  MindMap,
+
+  /// <summary>The numbered parts of a project, from <see cref="DiagramControl.HierarchyNodes"/>.</summary>
+  WBS,
+
+  /// <summary>Sets and what they share, from <see cref="DiagramControl.Sets"/>.</summary>
+  VennDiagram,
+
+  /// <summary>What leads to an effect, from <see cref="DiagramControl.HierarchyNodes"/>.</summary>
+  Fishbone,
+
+  /// <summary>Decisions and where they lead, from <see cref="DiagramControl.HierarchyNodes"/>; the value of a node is its probability.</summary>
+  DecisionTree,
+
+  /// <summary>Items in four quarters, from <see cref="DiagramControl.MatrixItems"/>.</summary>
+  Matrix,
+
+  /// <summary>Strengths, weaknesses, opportunities and threats, from <see cref="DiagramControl.MatrixItems"/>.</summary>
+  SWOT,
+
+  /// <summary>What someone goes through and how it feels, from <see cref="DiagramControl.JourneyStages"/>.</summary>
+  JourneyMap,
+
+  /// <summary>A business process, from <see cref="DiagramControl.BPMNElements"/> and <see cref="DiagramControl.Edges"/>.</summary>
+  BPMN,
+
+  /// <summary>Cards in the columns of a board, from <see cref="DiagramControl.KanbanColumns"/>.</summary>
+  Kanban,
 }
 
 /// <summary>The direction a hierarchy grows in.</summary>
@@ -250,6 +286,18 @@ public enum DiagramNodeShape {
 
   /// <summary>A load balancer: a disc in which one way becomes three; the text stands beside it.</summary>
   LoadBalancer,
+
+  /// <summary>A task: a rounded rectangle.</summary>
+  Task,
+
+  /// <summary>A gateway: a diamond.</summary>
+  Gateway,
+
+  /// <summary>An event: a circle.</summary>
+  Event,
+
+  /// <summary>A pool: a rectangle.</summary>
+  Pool,
 }
 
 /// <summary>Where the legend of a diagram stands.</summary>
@@ -628,4 +676,49 @@ public enum NetworkLayout {
 
   /// <summary>On a circle, with a faint line between any two that have no link.</summary>
   FullMesh,
+}
+
+/// <summary>The parts of a business process.</summary>
+public enum DiagramBPMNType {
+  /// <summary>Work: a rounded rectangle.</summary>
+  Task,
+
+  /// <summary>Where ways part or meet: a diamond.</summary>
+  Gateway,
+
+  /// <summary>Where it begins: a thin circle.</summary>
+  StartEvent,
+
+  /// <summary>Where it ends: a thick circle.</summary>
+  EndEvent,
+
+  /// <summary>What happens on the way: a double circle.</summary>
+  IntermediateEvent,
+
+  /// <summary>Who takes part: a band with lanes in it.</summary>
+  Pool,
+
+  /// <summary>Who does what: a band with the elements in it.</summary>
+  Lane,
+
+  /// <summary>Work with a process of its own: a rounded rectangle with a plus.</summary>
+  SubProcess,
+}
+
+/// <summary>How a gateway decides.</summary>
+public enum DiagramGatewayType {
+  /// <summary>One of the ways: a cross.</summary>
+  Exclusive,
+
+  /// <summary>One or more of the ways: a circle.</summary>
+  Inclusive,
+
+  /// <summary>All of the ways: a plus.</summary>
+  Parallel,
+
+  /// <summary>The way of what happens first: two circles.</summary>
+  EventBased,
+
+  /// <summary>A rule of its own: a star.</summary>
+  Complex,
 }

@@ -2643,7 +2643,7 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Animation: `EnableAnimation`, `AnimationStyle` (`Fade`, `Grow`, `Slide`, `Bounce`), `AnimationDuration`,
         `Animate()`; one reused surface over the paint's own moves the shapes of every type, no allocation per
         frame, nothing with reduced motion or in lite mode (`ChartAnimationTests`)
-- [ ] `DiagramControl` (owner, separate package `Hawkynt.NativeForms.Diagrams`, #556) — FrameworkExtensions'
+- [x] `DiagramControl` (owner, separate package `Hawkynt.NativeForms.Diagrams`, #556) — FrameworkExtensions'
       `DiagramControl` with all 45 of its diagram types, one `DiagramRenderer` per type behind a static table.
       A package of its own beside the charts, so an app takes only what it draws; it references Core alone.
   - [x] Core: the control, the model (nodes, edges, links, hierarchy nodes and the elements of each family,
@@ -2651,24 +2651,26 @@ strategy (may differ per platform; note exceptions inline).
         drawn shapes, tips, none/single/multiple selection, wheel zoom about the pointer, pan, zoom
         indicator with slider and typed zoom, animation. A renderer lays out into a retained scene once per
         change; zoom, pan, hover and animation replay it, and a repaint allocates nothing
-  - [ ] General (8): `Sankey`, `Chord`, `Arc`, `Network`, `Tree`, `Dendrogram`, `CirclePacking`, `FlowChart` —
-        all but `CirclePacking` are done: Sankey from d3-sankey (circles run back), network from d3-force
-        (repeatable, names apart), flow chart on `LayeredGraphLayout` with own ports and tracks for the edges
-  - [ ] Hierarchy (3): `OrgChart`, `MindMap`, `WBS`
+  - [x] General (8): `Sankey`, `Chord`, `Arc`, `Network`, `Tree`, `Dendrogram`, `CirclePacking`, `FlowChart` —
+        Sankey from d3-sankey (circles run back), network from d3-force (repeatable, names apart), flow chart on
+        `LayeredGraphLayout` with own ports and tracks for the edges
+  - [x] Hierarchy (3): `OrgChart`, `MindMap`, `WBS`
   - [x] UML (12): `ClassDiagram`, `SequenceDiagram`, `StateDiagram`, `UseCaseDiagram`, `ActivityDiagram`,
         `ComponentDiagram`, `DeploymentDiagram`, `ObjectDiagram`, `PackageDiagram`, `CommunicationDiagram`,
         `TimingDiagram`, `InteractionOverview` — on one box graph with frames, lanes and labels that avoid each other.
         Beyond the original: activities stand in their lanes, nested packages and nodes stand inside their parents,
         multiplicities and all eight relation types are drawn, timing knows bus, analog and undefined levels
   - [x] Data (2): `EntityRelationship` (keys, not null, all five cardinalities), `DataFlow`
-  - [ ] Business (8): `VennDiagram`, `Fishbone`, `DecisionTree`, `Matrix`, `SWOT`, `JourneyMap`, `BPMN`, `Kanban`
+  - [x] Business (8): `VennDiagram`, `Fishbone`, `DecisionTree`, `Matrix`, `SWOT`, `JourneyMap`, `BPMN`, `Kanban`.
+        Beyond the original: Venn circles and overlaps follow their values, causes behind causes, processes are laid
+        out in the lanes of their pools with message flows between them, no card or list item is cut off
   - [x] Architecture (6): `C4Context`, `C4Container`, `C4Component`, `C4Deployment`, `Gitgraph`, `Requirement`
   - [x] Technical (6): `BlockDiagram`, `RackDiagram`, `NetworkTopology`, `PacketDiagram`, `ByteField`, `Waveform`.
         Beyond the original: bus, tree and hybrid networks have layouts of their own, devices are symbols, half-width
         devices share a unit, fields of many rows are cut short
-  - [ ] `CirclePacking` and `VennDiagram` compile the circle packing and lens geometry of `CircularTreemap` and
+  - [x] `CirclePacking` and `VennDiagram` compile the circle packing and lens geometry of `CircularTreemap` and
         `Venn` from the chart package's source, so neither is written twice and no package reference is needed
-  - [ ] Its own package: packed with symbols, checked by the release job, listed in the designer's toolbox, a demo page
+  - [x] Its own package: packed with symbols, checked by the release job, listed in the designer's toolbox, a demo page
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search
       result never materialises every item. Currently every row is a live object

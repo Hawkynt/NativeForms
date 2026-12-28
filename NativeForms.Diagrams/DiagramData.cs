@@ -29,6 +29,14 @@ internal sealed class DiagramData(DiagramControl owner) {
   private DiagramCollection<DiagramRackDevice>? _rackDevices;
   private DiagramCollection<DiagramPacketField>? _packetFields;
   private DiagramCollection<DiagramByteField>? _byteFields;
+  private DiagramCollection<DiagramSet>? _sets;
+  private DiagramCollection<DiagramSetIntersection>? _setIntersections;
+  private DiagramCollection<DiagramQuadrant>? _quadrants;
+  private DiagramCollection<DiagramMatrixItem>? _matrixItems;
+  private DiagramCollection<DiagramJourneyStage>? _journeyStages;
+  private DiagramCollection<DiagramBPMNElement>? _bpmnElements;
+  private DiagramCollection<DiagramKanbanColumn>? _kanbanColumns;
+  private DiagramCollection<DiagramKanbanCard>? _kanbanCards;
 
   internal DiagramCollection<DiagramNode> Nodes => _nodes ??= new(owner);
   internal DiagramCollection<DiagramEdge> Edges => _edges ??= new(owner);
@@ -57,6 +65,14 @@ internal sealed class DiagramData(DiagramControl owner) {
   internal DiagramCollection<DiagramRackDevice> RackDevices => _rackDevices ??= new(owner);
   internal DiagramCollection<DiagramPacketField> PacketFields => _packetFields ??= new(owner);
   internal DiagramCollection<DiagramByteField> ByteFields => _byteFields ??= new(owner);
+  internal DiagramCollection<DiagramSet> Sets => _sets ??= new(owner);
+  internal DiagramCollection<DiagramSetIntersection> SetIntersections => _setIntersections ??= new(owner);
+  internal DiagramCollection<DiagramQuadrant> Quadrants => _quadrants ??= new(owner);
+  internal DiagramCollection<DiagramMatrixItem> MatrixItems => _matrixItems ??= new(owner);
+  internal DiagramCollection<DiagramJourneyStage> JourneyStages => _journeyStages ??= new(owner);
+  internal DiagramCollection<DiagramBPMNElement> BPMNElements => _bpmnElements ??= new(owner);
+  internal DiagramCollection<DiagramKanbanColumn> KanbanColumns => _kanbanColumns ??= new(owner);
+  internal DiagramCollection<DiagramKanbanCard> KanbanCards => _kanbanCards ??= new(owner);
 
   /// <summary>Nodes that stand for ids only edges or links name.</summary>
   internal Dictionary<string, DiagramNode> Implied => field ??= new(StringComparer.Ordinal);
@@ -89,6 +105,14 @@ internal sealed class DiagramData(DiagramControl owner) {
     _rackDevices?.Clear();
     _packetFields?.Clear();
     _byteFields?.Clear();
+    _sets?.Clear();
+    _setIntersections?.Clear();
+    _quadrants?.Clear();
+    _matrixItems?.Clear();
+    _journeyStages?.Clear();
+    _bpmnElements?.Clear();
+    _kanbanColumns?.Clear();
+    _kanbanCards?.Clear();
     this.Implied.Clear();
   }
 }

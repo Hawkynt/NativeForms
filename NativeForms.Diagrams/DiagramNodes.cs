@@ -147,6 +147,9 @@ public sealed class DiagramHierarchyNode : DiagramElement {
     this.Value = value;
   }
 
+  /// <summary>Creates a node of a value.</summary>
+  public DiagramHierarchyNode(string id, string? label, double value, string? parentId = null) : this(id, label, parentId, value) { }
+
   /// <summary>What children refer to the node by.</summary>
   public string Id { get; set => this.Set(ref field, value ?? string.Empty); } = string.Empty;
 
