@@ -55,7 +55,9 @@ menu item's drop-down as well.
 | `AutoSize` | `bool` (default `true`) | Whether the menu is as large as its items need. Off, it opens with `Size`. |
 | `Size`, `Width`, `Height`, `MinimumSize` | `Size`, `int` | The size with `AutoSize` off, else the size the items need; never below `MinimumSize`. |
 | `Enabled` | `bool` (default `true`) | Off, every item reads and paints disabled. |
-| `Name`, `Padding`, `Margin` | `string`, `Padding` | Kept for code that reads them; the rows have the theme's spacing. |
+| `Focused` | `bool` | Whether a control the menu hosts has the focus, or is just being given it, which a handler of its owner's `LostFocus` may ask. |
+| `Padding` | `Padding` | The space around the items while the menu hosts a control ([toolstrip.md](toolstrip.md#toolstripcontrolhost)); otherwise kept for code that reads it, as the rows have the theme's spacing. |
+| `Name`, `Margin` | `string`, `Padding` | Kept for code that reads them. |
 | `Show(Control control, Point clientLocation)` | method | Opens the menu at a position given in `control`'s client space. The control must be realized — only a live widget knows its screen position; before that the call is a no-op. |
 | `Show(Control, Point, ToolStripDropDownDirection)` | method | As above, extending in the given direction from the point (`AboveLeft` puts the menu's bottom-right corner on it). |
 | `Show(Control, int x, int y)` | method | `Show(control, new Point(x, y))`. |

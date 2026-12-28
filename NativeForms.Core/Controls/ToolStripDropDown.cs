@@ -158,6 +158,13 @@ public partial class ToolStripDropDown : Component, IToolStrip {
   /// <summary>Raises <see cref="Opening"/>.</summary>
   protected virtual void OnOpening(CancelEventArgs e) => this.Opening?.Invoke(this, e);
 
+  /// <summary>
+  /// Offers a key that went down in the open drop-down, before its rows act on it and before Tab and Escape do what they
+  /// do among the hosted controls. The item or hosted control with the keyboard had it first. Returns whether it was handled.
+  /// </summary>
+  /// <remarks>The base answers <see langword="false"/>, which leaves the key to the drop-down.</remarks>
+  protected internal virtual bool ProcessDialogKey(Keys keyData) => false;
+
   /// <summary>Raises <see cref="Opened"/>.</summary>
   protected virtual void OnOpened(EventArgs e) => this.Opened?.Invoke(this, e);
 

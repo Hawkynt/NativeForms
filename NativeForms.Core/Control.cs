@@ -636,8 +636,15 @@ public abstract partial class Control : IWin32Window {
     var target = this.FocusTarget;
     for (var next = target.FocusTarget; !ReferenceEquals(next, target); next = target.FocusTarget)
       target = next;
-    if (target.CanFocus)
+    if (!target.CanFocus)
+      return;
+
+    var from = DropDownSurface.EnterFocus(target);
+    try {
       target._peer!.Focus();
+    } finally {
+      DropDownSurface.LeaveFocus(from);
+    }
   }
 
   /// <summary>The form this control sits on — itself for a form — or <see langword="null"/> while unparented.</summary>

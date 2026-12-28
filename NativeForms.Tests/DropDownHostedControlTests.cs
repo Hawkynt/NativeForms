@@ -254,6 +254,29 @@ internal sealed class DropDownHostedControlTests {
   }
 
   [Test]
+  public void The_drop_down_is_focused_when_the_focus_goes_to_a_control_in_it() {
+    _editor.Focus();
+    var list = new ListBox { Size = new(80, 60) };
+    var dropDown = DropDown(list);
+    dropDown.AutoClose = false;
+    var asked = new List<bool>();
+    _editor.LostFocus += (_, _) => asked.Add(dropDown.Focused); // a completion list closes itself on false
+    dropDown.Show(_editor, 0, 24);
+    var before = dropDown.Focused;
+
+    list.Focus();
+    var inside = dropDown.Focused;
+    _editor.Focus();
+
+    Assert.Multiple(() => {
+      Assert.That(before, Is.False);
+      Assert.That(asked, Is.EqualTo(new[] { true }));
+      Assert.That(inside, Is.True);
+      Assert.That(dropDown.Focused, Is.False, "back in the editor");
+    });
+  }
+
+  [Test]
   public void The_keyboard_in_the_drop_down_neither_validates_nor_changes_the_forms_active_control() {
     _editor.Focus();
     var validating = 0;
@@ -305,6 +328,88 @@ internal sealed class DropDownHostedControlTests {
     ((HeadlessTextBoxPeer)first.Peer!).SimulateKeyDown(Keys.Tab, KeyModifiers.Shift);
 
     Assert.That(order, Is.EqualTo(new Control[] { inner, last, first, last }));
+  }
+
+  [Test]
+  public void The_padding_of_the_drop_down_goes_around_the_hosted_controls() {
+    var list = new ListBox { Size = new(100, 60) };
+    var dropDown = DropDown(list);
+    dropDown.Padding = new(3, 4, 5, 6);
+
+    dropDown.Show(_editor, 0, 24);
+    var padded = (this.Popup().ShowCalls.Single().Size, PeerOf(list).Bounds);
+    dropDown.Padding = Padding.Empty;
+
+    Assert.Multiple(() => {
+      Assert.That(padded, Is.EqualTo((new Size(110, 72), new Rectangle(4, 5, 100, 60))));
+      Assert.That(dropDown.Size, Is.EqualTo(new Size(102, 62)), "set while it is open");
+      Assert.That(PeerOf(list).Bounds, Is.EqualTo(new Rectangle(1, 1, 100, 60)));
+    });
+  }
+
+  [Test]
+  public void A_drop_down_of_a_set_size_keeps_it_and_the_hosted_controls_theirs() {
+    var list = new ListBox { Size = new(100, 60) };
+    var dropDown = DropDown(list);
+    dropDown.AutoSize = false;
+    dropDown.Size = new(200, 150);
+
+    dropDown.Show(_editor, 0, 24);
+    var opened = this.Popup().ShowCalls.Single().Size;
+    dropDown.Size = new(180, 90); // what a resize grip on the drop-down does
+
+    Assert.Multiple(() => {
+      Assert.That(opened, Is.EqualTo(new Size(200, 150)));
+      Assert.That(this.Popup().ResizeCalls[^1], Is.EqualTo(new Size(180, 90)));
+      Assert.That(PeerOf(list).Bounds.Size, Is.EqualTo(list.Size).And.EqualTo(new Size(100, 60)));
+    });
+  }
+
+  [Test]
+  public void The_minimum_size_of_the_drop_down_widens_its_menu_rows() {
+    var menu = new ContextMenuStrip { MinimumSize = new(400, 0) };
+    menu.Items.Add(new ToolStripMenuItem("Copy"));
+    menu.Items.Add(new ToolStripControlHost(new TextBox { Size = new(100, 24) }));
+
+    menu.Show(_editor, 0, 24);
+    var clicked = 0;
+    menu.Items[0].Click += (_, _) => ++clicked;
+    this.Popup().RaiseMouseDown(390, 5);
+
+    Assert.Multiple(() => {
+      Assert.That(this.Popup().ShowCalls.Single().Size.Width, Is.EqualTo(400));
+      Assert.That(clicked, Is.EqualTo(1));
+    });
+  }
+
+  private sealed class KeyedDropDown : ToolStripDropDown {
+    public List<Keys> Seen { get; } = [];
+
+    protected internal override bool ProcessDialogKey(Keys keyData) {
+      this.Seen.Add(keyData);
+      return keyData == Keys.F4 || base.ProcessDialogKey(keyData);
+    }
+  }
+
+  [Test]
+  public void A_drop_down_of_ones_own_gets_the_dialog_keys_of_its_controls_and_rows() {
+    var box = new TextBox();
+    var dropDown = new KeyedDropDown();
+    dropDown.Items.Add(new ToolStripControlHost(box));
+    dropDown.Show(_editor, 0, 24);
+
+    this.Popup().RaiseKeyDown(Keys.F5); // while the form has the focus
+    box.Focus();
+    var peer = (HeadlessTextBoxPeer)box.Peer!;
+    var kept = peer.SimulateKeyDown(Keys.F4);
+    var passed = peer.SimulateKeyDown(Keys.F6);
+    peer.SimulateKeyDown(Keys.Escape);
+
+    Assert.Multiple(() => {
+      Assert.That((kept, passed), Is.EqualTo((true, false)));
+      Assert.That(dropDown.Seen, Is.EqualTo(new[] { Keys.F5, Keys.F4, Keys.F6, Keys.Escape }));
+      Assert.That(dropDown.IsOpen, Is.False, "the base leaves Escape to close it");
+    });
   }
 
   [Test]
