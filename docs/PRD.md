@@ -2814,6 +2814,10 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Objects of the application in `RegisterHitTestRect` (#1126) that are none of the diagram's data: given one is
         clicked, when the converted handler reads `e.Element`, then it gets that object; `ElementTypeName` names its
         type. `new DiagramElementEventArgs(object, RectangleF)` takes any object
+  - [x] `On…` methods (#1126): both controls raise every event of a click, a hover, the selection and the zoom through a
+        `protected virtual` method, `Chart.SelectionChanged` with the selected points. Given a class that derives from one
+        of the original's controls and overrides or calls such a method, when it is converted, then both stay as they
+        are; an override that does not call its base keeps the event from being raised
   - [x] `ToImage` and `SaveAsImage` of all three come from `Hawkynt.NativeForms.WinForms` for every owner-drawn control
         (`OwnerDrawnControl.DrawTo` on an off-screen image, `Image.Save`), so neither control's package needs the other
   - [x] References: the charting packages only where a chart is used, the diagram packages only where a diagram is;
