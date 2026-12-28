@@ -186,6 +186,16 @@ internal static partial class ShootInputMac {
       float pressure);
 
   [LibraryImport(_CoreGraphics)]
+  private static partial nint CGEventCreateScrollWheelEvent2(nint source, uint units, uint wheels, int first, int second, int third);
+
+  /// <summary>Hands a view one line of scrolling towards the user, as AppKit does the view under the pointer.</summary>
+  public static void Scroll(nint view) {
+    var turn = CGEventCreateScrollWheelEvent2(0, 1, 1, -1, 0, 0); // kCGScrollEventUnitLine
+    Send(view, sel_registerName("scrollWheel:"), Send(objc_getClass("NSEvent"), sel_registerName("eventWithCGEvent:"), turn));
+    CFRelease(turn);
+  }
+
+  [LibraryImport(_CoreGraphics)]
   private static partial uint CGMainDisplayID();
 
   [LibraryImport(_CoreGraphics)]

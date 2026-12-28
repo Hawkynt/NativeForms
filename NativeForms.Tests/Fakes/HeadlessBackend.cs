@@ -1129,6 +1129,11 @@ internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : Head
 
   public event EventHandler? MoveSizeStarted;
   public event EventHandler? MoveSizeEnded;
+  public event EventHandler<MouseEventArgs>? MouseWheel;
+
+  /// <summary>Reports a turn of the wheel no native child took.</summary>
+  public void RaiseMouseWheel(int delta, int x = 0, int y = 0)
+      => this.MouseWheel?.Invoke(this, new MouseEventArgs(MouseButtons.None, x, y, delta));
 
   /// <summary>The user grabs the window's frame to move or resize it.</summary>
   public void FireMoveSizeStarted() => this.MoveSizeStarted?.Invoke(this, EventArgs.Empty);

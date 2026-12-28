@@ -206,6 +206,9 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
   public event EventHandler? MoveSizeEnded;
 
   /// <inheritdoc/>
+  public event EventHandler<MouseEventArgs>? MouseWheel;
+
+  /// <inheritdoc/>
   public event EventHandler? Activated;
 
   /// <inheritdoc/>
@@ -1097,6 +1100,15 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
           changing.Invoke(requestingWindow, request);
           if (request.Cancel)
             return 0;
+        }
+
+        break;
+
+      case NativeMethods.WM_MOUSEWHEEL:
+        // Also what a stock child has no use for: DefWindowProc sends an unhandled turn up the parents.
+        if (_windows.TryGetValue(hwnd, out var wheelWindow) && wheelWindow.MouseWheel is { } wheel) {
+          wheel.Invoke(wheelWindow, Win32CanvasPeer.WheelArgs(hwnd, wParam, lParam));
+          return 0;
         }
 
         break;

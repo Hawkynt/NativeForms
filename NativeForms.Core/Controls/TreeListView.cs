@@ -630,6 +630,11 @@ public class TreeListView : OwnerDrawnControl, ITreeNodeHost {
       return;
     }
 
+    if (!_rows.Overflows) {
+      base.OnMouseWheel(e); // nothing to scroll here: the container's turn
+      return;
+    }
+
     _rows.ScrollBy(-Math.Sign(e.Delta) * 3);
     this.Invalidate();
   }

@@ -1759,6 +1759,11 @@ public partial class ListView : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseWheel(MouseEventArgs e) {
+    if (!this.Scrollable || this.FlatRowCount <= this.VisibleRowCount) {
+      base.OnMouseWheel(e); // nothing to scroll here: the container's turn
+      return;
+    }
+
     _topIndex -= Math.Sign(e.Delta) * 3;
     this.ClampScroll();
     this.Invalidate();

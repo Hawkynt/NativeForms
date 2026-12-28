@@ -2519,6 +2519,11 @@ public partial class DataGridView : OwnerDrawnControl {
       return;
     }
 
+    if (!this.IsVerticalScrollBarVisible && this.DisplayRowCount <= Math.Max(this.FrozenRowCount, this.ScrollPageSize)) {
+      base.OnMouseWheel(e); // nothing to scroll here: the container's turn
+      return;
+    }
+
     this.ScrollRows(-Math.Sign(e.Delta) * _WheelRows);
   }
 

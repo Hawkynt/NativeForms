@@ -1008,6 +1008,9 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Children move with the content as in Windows Forms (#549): `Location` and `LocationChanged`, the corner of
         `DisplayRectangle` and a `BackgroundImage` follow `AutoScrollPosition`; docked, anchored, flowed, gridded,
         mirrored and scaled children keep their place in the content (`ScrolledChildrenTests`)
+  - [x] The wheel scrolls the container around the control under the pointer (#549): a turn a control has no use for
+        climbs its parents, over platform widgets too, until one scrolls or a handler sets `Handled`
+        (`WheelScrollTests`, `GtkWheelScrollTests`)
 
 ### 7.3 Buttons & simple inputs
 - [x] Button, CheckBox and RadioButton mnemonic parsing, literal mode, painted captions and
@@ -4927,8 +4930,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `OnTextBoxResize`, `OnChanged`), `ChangingText` and a settable `UserEdit` (bits of the existing options byte),
         `Select(start, length)`; `NumericUpDown.ParseEditText`, `BeginInit`/`EndInit` on `NumericUpDown` and
         `TrackBar`, `TrackBar.SetRange`, `ProgressBar.Increment`. `HandledMouseEventArgs` derives from
-        `MouseEventArgs` (now unsealed), and an owner-drawn control's `MouseWheel` arrives as one; the toolkit routes
-        the wheel to the control under the pointer only, so `Handled` changes nothing there. `UpDownEventArgs` is out
+        `MouseEventArgs` (now unsealed), and an owner-drawn control's `MouseWheel` arrives as one, whose `Handled` keeps
+        the turn from the containers around the control (#549). `UpDownEventArgs` is out
         of scope: no public WinForms member raises it (`UpDownHooksTests`, `WinFormsMappingTests.ApiCoverage`, the
         `SpinnerHooks` runtime sample).
   - [x] Property grid items: a `PropertyGridRow` reads as WinForms' `GridItem` (`Label`, `Value`, `Tag`,

@@ -344,6 +344,12 @@ public interface IWindowPeer : IContainerPeer {
   event EventHandler? MoveSizeEnded { add { } remove { } }
 
   /// <summary>
+  /// Raised for a turn of the wheel over the window that no child took: over its own client area or over a platform
+  /// widget that leaves the wheel to its parent. In client coordinates, 120 a notch, positive away from the user.
+  /// </summary>
+  event EventHandler<MouseEventArgs>? MouseWheel { add { } remove { } }
+
+  /// <summary>
   /// Whether the caption carries the window menu and its buttons (<see cref="Form.ControlBox"/>). Win32 toggles
   /// <c>WS_SYSMENU</c>, which takes the close, minimize, maximize and help buttons with it; GTK sets
   /// <c>gtk_window_set_deletable</c>, and macOS drops the closable, miniaturizable and resizable caption buttons.

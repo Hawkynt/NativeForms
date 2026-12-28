@@ -153,8 +153,8 @@ children exactly like an auto-scrolling [`Panel`](panel.md) — the same engine 
 the bars, the viewport and the scroll-into-view on focus. The bars are an `HScrollBar` and a
 `VScrollBar` the form owns outside its `Controls`, made the first time the form scrolls: platform
 scroll bars where the backend offers them (`Application.PreferNativeWidgets`), owner-drawn in the
-theme elsewhere. They take their band out of `DisplayRectangle`, the wheel over a bar scrolls along
-it, and children move with the content: their `Location`, `DisplayRectangle` and a `BackgroundImage`
+theme elsewhere. They take their band out of `DisplayRectangle`, the wheel scrolls the
+form wherever the pointer is in it (see [`Panel`](panel.md#notes)) and along the horizontal bar over that one, and children move with the content: their `Location`, `DisplayRectangle` and a `BackgroundImage`
 follow `AutoScrollPosition`.
 
 ## MDI: container and child forms
@@ -320,8 +320,8 @@ Methods:
 - **`RightToLeftLayout` mirrors the client area, not the title bar.** The toolkit places the children
   mirrored itself on every backend; the caption keeps the arrangement the window manager gives it
   (WinForms' `WS_EX_LAYOUTRTL` mirrors both on Windows).
-- **The scroll bars are toolkit controls** rather than the window's own `WS_HSCROLL`/`WS_VSCROLL`. The wheel scrolls the form over its bars; over a native child the child
-  keeps the wheel. `Scroll` is also raised when focus brings a child into view.
+- **The scroll bars are toolkit controls** rather than the window's own `WS_HSCROLL`/`WS_VSCROLL`. `Scroll` is
+  also raised for the wheel and when focus brings a child into view.
 - **MDI is a non-goal** (see Notes).
 - **MDI children are drawn by the toolkit** on every platform, including Win32, instead of living in a native
   `MDICLIENT`: the menu bar is owner-drawn (there is no `HMENU` for `DefFrameProc` to put a maximized child's

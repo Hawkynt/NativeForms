@@ -633,6 +633,11 @@ public partial class ListBox : ListControl {
   protected override void OnMouseWheel(MouseEventArgs e) {
     // A multi-column list scrolls sideways, a column a notch, as its scroll bar does.
     var layout = this.ComputeLayout();
+    if (layout.MultiColumn ? layout.Columns <= layout.VisibleColumns : this.MaxTopIndex(layout.ClientHeight) == 0) {
+      base.OnMouseWheel(e); // nothing to scroll here: the container's turn
+      return;
+    }
+
     if (layout.MultiColumn)
       _topIndex -= Math.Sign(e.Delta) * layout.RowsPerColumn;
     else

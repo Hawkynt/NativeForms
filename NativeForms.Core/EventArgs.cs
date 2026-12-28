@@ -134,6 +134,9 @@ public class HandledMouseEventArgs : MouseEventArgs {
 
   /// <summary>Whether a handler took the event, so nothing else acts on it.</summary>
   public bool Handled { get; set; }
+
+  /// <summary>Whether the control has no use of its own for the wheel, so the container around it gets the turn.</summary>
+  internal bool PassedOn { get; set; }
 }
 
 /// <summary>Describes a key-down/up event.</summary>

@@ -69,6 +69,9 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   public event EventHandler? MoveSizeEnded;
 
   /// <inheritdoc />
+  public event EventHandler<MouseEventArgs>? MouseWheel;
+
+  /// <inheritdoc />
   public event EventHandler? Activated;
 
   /// <inheritdoc />
@@ -157,6 +160,10 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
       var scaleCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnScaleFactorChanged;
       NativeMethods.g_signal_connect_data(_widget, "notify::scale-factor", scaleCallback, userData, 0, 0);
 
+      NativeMethods.gtk_widget_add_events(_widget, NativeMethods.GDK_SCROLL_MASK | NativeMethods.GDK_SMOOTH_SCROLL_MASK);
+      var scrollCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnScroll;
+      NativeMethods.g_signal_connect_data(_widget, "scroll-event", scrollCallback, userData, 0, 0);
+
       var drawnCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnDrawn;
       NativeMethods.g_signal_connect_data(_widget, "draw", drawnCallback, userData, 0, NativeMethods.G_CONNECT_AFTER);
     }
@@ -173,6 +180,37 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
         NativeMethods.GDK_ACTION_COPY);
     NativeMethods.gtk_drag_dest_add_uri_targets(_widget);
     _uiCues = this.UICues;
+  }
+
+  private GtkWheel _wheel;
+
+  /// <summary>
+  /// Native "scroll-event": a turn over the client area, or one a widget in it let through, which GTK
+  /// hands up to the window with the point still in that widget's coordinates.
+  /// </summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+  private static int OnScroll(nint widget, nint eventPtr, nint userData) {
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkWindowPeer peer || peer.MouseWheel is not { } wheel)
+        return 0;
+
+      unsafe {
+        ref var e = ref System.Runtime.CompilerServices.Unsafe.AsRef<GdkEventScroll>((void*)eventPtr);
+        var notches = peer._wheel.Notches(in e);
+        if (notches == 0)
+          return 0;
+
+        var origin = peer.PointToScreen(Point.Empty);
+        for (; notches != 0; notches -= Math.Sign(notches))
+          wheel(peer, new(MouseButtons.None, (int)e.XRoot - origin.X, (int)e.YRoot - origin.Y, 120 * Math.Sign(notches), GtkCanvasPeer.ToModifiers(e.State)));
+      }
+
+      return 1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Native "notify::focus-visible": <c>void (GObject*, GParamSpec*, gpointer)</c>.</summary>
