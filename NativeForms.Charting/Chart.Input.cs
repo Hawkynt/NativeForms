@@ -276,7 +276,7 @@ public partial class Chart {
     var x = !string.IsNullOrEmpty(point.AxisLabel) ? point.AxisLabel
       : series.Indexed ? (index + 1).ToString(CultureInfo.CurrentCulture)
       : this.AreaOf(series).XAxis.FormatValue(point.XValue);
-    var y = point.YValues.Length == 1 ? FormatNumber(point.Y, series.LabelFormat) : JoinValues(point.YValues, series.LabelFormat);
+    var y = series.Renderer?.DescribeValues(series, index) is { } described ? described : point.YValues.Length == 1 ? FormatNumber(point.Y, series.LabelFormat) : JoinValues(point.YValues, series.LabelFormat);
     return string.IsNullOrEmpty(series.Name) ? $"{x}: {y}" : $"{series.Name}\n{x}: {y}";
   }
 

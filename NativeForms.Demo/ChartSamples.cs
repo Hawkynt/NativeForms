@@ -19,6 +19,11 @@ internal static class ChartSamples {
       ChartType.Sunburst, ChartType.Waffle, ChartType.Icicle, ChartType.Mosaic, ChartType.Marimekko,
       ChartType.Parliament, ChartType.Unit,
     ]),
+    ("Distribution", [
+      ChartType.Histogram, ChartType.RadialHistogram, ChartType.BoxPlot, ChartType.Violin, ChartType.Density,
+      ChartType.Beeswarm, ChartType.StripPlot, ChartType.JitterPlot, ChartType.Ridgeline, ChartType.Horizon,
+      ChartType.Cumulative, ChartType.PopulationPyramid, ChartType.OneDimensionalHeatmap,
+    ]),
   ];
 
   /// <summary>A chart of <paramref name="type"/> with sample data.</summary>
@@ -178,6 +183,78 @@ internal static class ChartSamples {
         chart.Title = "Volunteers";
         Labelled(chart, "Volunteers", ["North", "South", "East"], 42, 27, 18);
         break;
+
+      case ChartType.Histogram:
+        chart.Title = "Parcel weight, kg";
+        chart.ShowLegend = false;
+        chart.Series.Add("Parcels").Points.AddRange(ChartStatistics.Histogram(Bell(400, 12, 3.5, 1), 14));
+        break;
+      case ChartType.RadialHistogram: {
+        chart.Title = "Calls by hour";
+        chart.ShowLegend = false;
+        var hours = chart.Series.Add("Calls");
+        for (var hour = 0; hour < 24; ++hour)
+          hours.Points.AddXY($"{hour}h", Math.Round(8 + 30 * Math.Max(0, Math.Sin((hour - 6) / 14.0 * Math.PI)) + hour * 5 % 4));
+        break;
+      }
+      case ChartType.BoxPlot:
+      case ChartType.Violin: {
+        chart.Title = type == ChartType.BoxPlot ? "Marks by class" : "Waiting time, min";
+        chart.ShowLegend = false;
+        var groups = chart.Series.Add("Values");
+        string[] names = type == ChartType.BoxPlot ? ["7a", "7b", "8a", "8b"] : ["Mon", "Wed", "Fri", "Sat"];
+        for (var i = 0; i < names.Length; ++i)
+          groups.Points.Add(new SampledPoint(names[i], Bell(80, 50 + i % 3 * 9, 9 + i * 2, i + 2)));
+        break;
+      }
+      case ChartType.Density:
+        chart.Title = "Height, cm";
+        chart.Series.Add("Women").Points.AddRange(ChartStatistics.Density(Bell(300, 166, 6.5, 3)));
+        chart.Series.Add("Men").Points.AddRange(ChartStatistics.Density(Bell(300, 179, 7, 4)));
+        chart.YAxis.LabelStyle.Format = "P0";
+        break;
+      case ChartType.Beeswarm:
+      case ChartType.StripPlot:
+      case ChartType.JitterPlot:
+        chart.Title = type switch { ChartType.Beeswarm => "Reaction time, ms", ChartType.StripPlot => "Load time, ms", _ => "Queue length" };
+        chart.ShowLegend = false;
+        for (var group = 0; group < 3; ++group)
+          Values(chart, $"Group {group + 1}", Bell(60, 240 + group * 40, 32, group + 5));
+        break;
+      case ChartType.Ridgeline:
+        chart.Title = "Temperature by month";
+        for (var month = 0; month < 6; ++month)
+          chart.Series.Add(Months[month]).Points.AddRange(ChartStatistics.Density(Bell(200, 2 + month * 3.4, 3.4, month + 9)));
+        break;
+      case ChartType.Horizon:
+        chart.Title = "Deviation from plan";
+        for (var plant = 0; plant < 5; ++plant)
+          for (var row = chart.Series.Add($"Plant {plant + 1}").Points; row.Count < 80;)
+            row.AddY(8 * Math.Sin(row.Count * 0.09 + plant * 1.3) + 4 * Math.Sin(row.Count * 0.31 + plant));
+        chart.XAxis.Interval = 10;
+        break;
+      case ChartType.Cumulative: {
+        chart.Title = "Orders delivered within … days";
+        foreach (var (carrier, mean) in new (string, double)[] { ("Post", 3.4), ("Courier", 1.8) }) {
+          var orders = chart.Series.Add(carrier);
+          orders.ShowMarkers = false;
+          foreach (var days in Bell(60, mean, 0.8, (int)(mean * 10)))
+            orders.Points.AddXY(Math.Max(0.2, days), 1d);
+        }
+
+        break;
+      }
+      case ChartType.PopulationPyramid:
+        chart.Title = "Members by age";
+        string[] ages = ["80+", "70–79", "60–69", "50–59", "40–49", "30–39", "20–29", "10–19", "0–9"];
+        Labelled(chart, "Women", ages, 210, 340, 480, 610, 560, 520, 470, 430, 390);
+        Labelled(chart, "Men", ages, 120, 270, 440, 630, 590, 560, 500, 450, 410);
+        break;
+      case ChartType.OneDimensionalHeatmap:
+        chart.Title = "Sunshine hours";
+        Labelled(chart, "Hamburg", Months, 46, 71, 129, 187, 233, 224, 231, 213, 156, 108, 55, 37);
+        Labelled(chart, "Freiburg", Months, 56, 83, 137, 171, 201, 223, 249, 228, 167, 112, 66, 48);
+        break;
     }
 
     return chart;
@@ -197,6 +274,15 @@ internal static class ChartSamples {
     foreach (var value in values)
       series.Points.AddY(value);
     return series;
+  }
+
+  /// <summary>Repeatable values spread normally around <paramref name="mean"/>.</summary>
+  private static double[] Bell(int count, double mean, double deviation, int seed) {
+    var values = new double[count];
+    var random = new Random(seed);
+    for (var i = 0; i < count; ++i)
+      values[i] = Math.Round(mean + deviation * Math.Sqrt(-2 * Math.Log(1 - random.NextDouble())) * Math.Cos(2 * Math.PI * random.NextDouble()), 2);
+    return values;
   }
 
   /// <summary>A repeatable up and down with a little unrest.</summary>

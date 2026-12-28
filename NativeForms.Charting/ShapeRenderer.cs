@@ -135,6 +135,21 @@ public abstract class ShapeRenderer : ChartRenderer {
     return ((series - (context.Series.Count - 1) / 2.0) * width, width);
   }
 
+  /// <summary>The indices of the points of a series that are drawn, by their place on the category axis.</summary>
+  protected static int[] ShownByX(ChartRenderContext context, ChartSeries series) {
+    ArgumentNullException.ThrowIfNull(context);
+    ArgumentNullException.ThrowIfNull(series);
+    var order = new List<int>(series.Points.Count);
+    for (var i = 0; i < series.Points.Count; ++i)
+      if (IsShown(series.Points.Items[i]) && double.IsFinite(series.Points.Items[i].XValue))
+        order.Add(i);
+    order.Sort((a, b) => {
+      var by = context.PlotX(series, a).CompareTo(context.PlotX(series, b));
+      return by != 0 ? by : a.CompareTo(b);
+    });
+    return [.. order];
+  }
+
   /// <summary>Adds the vertices of a band between two edges with as many points each, smoothed or straight; the caller ends the polygon.</summary>
   protected static void Ribbon(ChartShapes shapes, Span<Point> upper, Span<Point> lower, bool smooth, bool level = false) {
     ArgumentNullException.ThrowIfNull(shapes);

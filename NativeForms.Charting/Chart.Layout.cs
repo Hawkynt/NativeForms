@@ -457,15 +457,7 @@ public partial class Chart {
     context.SetCategories(_categoryBuffer ?? [], 0);
     double min = double.PositiveInfinity, max = double.NegativeInfinity;
     for (var g = 0; g < context.GroupCount; ++g)
-      foreach (var series in context.Groups[g].Series)
-        for (var i = 0; i < series.Points.Count; ++i) {
-          var x = series.Indexed ? i + 1 : series.Points.Items[i].XValue;
-          if (!double.IsFinite(x))
-            continue;
-
-          min = Math.Min(min, x);
-          max = Math.Max(max, x);
-        }
+      context.Use(g).MeasureX(context, ref min, ref max);
 
     if (min > max)
       (min, max) = (0, 1);

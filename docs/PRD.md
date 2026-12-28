@@ -2569,7 +2569,10 @@ strategy (may differ per platform; note exceptions inline).
         dice, binary), `CircularTreemap`, `ConvexTreemap`, `Sunburst`, `Waffle`, `Icicle`, `Mosaic`,
         `Marimekko`, `Parliament`, `Unit`; hierarchies as `ChartNode` points naming their parent
         (`PartToWholeChartTests`)
-  - [ ] Distribution: histograms, box plot, violin, density, beeswarm, strip, jitter, ridgeline, horizon, cumulative, population pyramid, one-dimensional heatmap
+  - [x] Distribution: `Histogram`, `RadialHistogram`, `BoxPlot` (WinForms' value order), `Violin`,
+        `Density`, `Beeswarm`, `StripPlot`, `JitterPlot`, `Ridgeline`, `Horizon`, `Cumulative`,
+        `PopulationPyramid`, `OneDimensionalHeatmap`; `ChartStatistics` bins, summarizes and smooths raw
+        values, `SampledPoint` carries them (`DistributionChartTests`)
   - [ ] Correlation: categorical and connected scatter, heatmap, correlogram, scatter matrix, hexbin, contour, quadrant, matrix
   - [ ] Ranking: ordered bar, slope, bump, parallel coordinates, radial bar, table heatmap, table
   - [ ] Geospatial: choropleth, geographic heatmap, tile map, bubble map, connection map, dot map

@@ -83,6 +83,26 @@ public abstract class ChartRenderer {
     }
   }
 
+  /// <summary>
+  /// Widens <paramref name="min"/> and <paramref name="max"/> to what the series of <paramref name="context"/>
+  /// cover of a continuous category axis; the default takes every point's X value (its index when indexed).
+  /// </summary>
+  public virtual void MeasureX(ChartRenderContext context, ref double min, ref double max) {
+    ArgumentNullException.ThrowIfNull(context);
+    foreach (var series in context.Series)
+      for (var i = 0; i < series.Points.Count; ++i) {
+        var x = context.PlotX(series, i);
+        if (!double.IsFinite(x))
+          continue;
+
+        min = Math.Min(min, x);
+        max = Math.Max(max, x);
+      }
+  }
+
+  /// <summary>The values of a point as its hover tip shows them, or <see langword="null"/> (the default) for a list of its Y values.</summary>
+  public virtual string? DescribeValues(ChartSeries series, int index) => null;
+
   /// <summary>Computes the geometry of the series of <paramref name="context"/> into their <see cref="SeriesGeometry"/>.</summary>
   public abstract void Layout(ChartRenderContext context);
 
