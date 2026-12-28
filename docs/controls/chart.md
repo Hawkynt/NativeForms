@@ -114,6 +114,16 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `Cumulative` | The running share of the total in steps, 0 to 100 %. | |
 | `PopulationPyramid` | Two series back to back, amounts without a sign. | |
 | `OneDimensionalHeatmap` | A row of shaded cells per series with a key. | |
+| **Correlation** | | |
+| `CategoricalScatter`, `ConnectedScatter` | Markers over categories, or joined in point order with arrows. | |
+| `QuadrantChart` | A scatter chart in quarters named by `Options.QuadrantNames`, meeting at `Options.CenterX`/`CenterY`. | |
+| `Heatmap`, `MatrixChart` | A grid of shaded cells with a key; the matrix writes the values. | |
+| `Contour` | The same grid as `Options.Levels` steps of height with lines between. | |
+| `Correlogram`, `ScatterMatrix` | Every series against every other: the correlation coefficient, or a small scatter. | |
+| `Hexbin` | Hexagons shaded by how many points they hold. | |
+
+A grid is a row per series, or one series of `new ChartCell(row, column, value)`. Where the values lie on both
+sides of zero the lower ones take `Options.LowColor`.
 
 `ChartStatistics` turns raw values into points: `Histogram(values, bins)`, `Density(values)` and
 `BoxPlot(values)`; `new SampledPoint("7a", values)` keeps the values for a violin.
@@ -126,7 +136,8 @@ series.Points.Add(new ChartNode("photos", "Photos", 74, parentId: "media"));
 ```
 
 Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Columns`, `UnitValue`,
-`TreemapLayout`, `Bands`, `LowColor`.
+`TreemapLayout`, `Bands`, `LowColor`, `CenterX`, `CenterY`,
+`QuadrantNames`, `Levels`.
 
 A renderer of your own derives from `ShapeRenderer`: override `LayoutShapes` and add rectangles, ellipses,
 polygons, lines and texts to the `ChartShapes` it is given, each with the index of its series and point.

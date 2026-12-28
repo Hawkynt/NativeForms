@@ -2573,7 +2573,9 @@ strategy (may differ per platform; note exceptions inline).
         `Density`, `Beeswarm`, `StripPlot`, `JitterPlot`, `Ridgeline`, `Horizon`, `Cumulative`,
         `PopulationPyramid`, `OneDimensionalHeatmap`; `ChartStatistics` bins, summarizes and smooths raw
         values, `SampledPoint` carries them (`DistributionChartTests`)
-  - [ ] Correlation: categorical and connected scatter, heatmap, correlogram, scatter matrix, hexbin, contour, quadrant, matrix
+  - [x] Correlation: `CategoricalScatter`, `ConnectedScatter`, `QuadrantChart`, `Heatmap`, `MatrixChart`,
+        `Correlogram` (Pearson's coefficient), `ScatterMatrix`, `Hexbin`, `Contour`; grids are `ChartCell`s or a
+        row per series, values on both sides of zero take two colours (`CorrelationChartTests`)
   - [ ] Ranking: ordered bar, slope, bump, parallel coordinates, radial bar, table heatmap, table
   - [ ] Geospatial: choropleth, geographic heatmap, tile map, bubble map, connection map, dot map
   - [ ] Temporal: timeline, Gantt, calendar heatmap, seasonal, spiral

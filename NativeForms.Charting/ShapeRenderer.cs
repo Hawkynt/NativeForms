@@ -84,6 +84,14 @@ public abstract class ShapeRenderer : ChartRenderer {
     return context.Chart!.IsIndexed(series) ? (index + 1).ToString(CultureInfo.CurrentCulture) : context.XAxis.FormatValue(point.XValue);
   }
 
+  internal static string PointName(ChartRenderContext context, ChartSeries series, int index) => NameOf(context, series, index);
+
+  internal static bool Shown(ChartPoint point) => IsShown(point);
+
+  internal static Color ShadeOf(ChartRenderContext context, Color color, double share) => Shade(context, color, share);
+
+  internal static Color SurfaceOf(ChartRenderContext context) => Surface(context);
+
   /// <summary>The text of a value in the series' label format.</summary>
   protected static string ValueText(ChartSeries series, double value) {
     ArgumentNullException.ThrowIfNull(series);

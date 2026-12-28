@@ -24,6 +24,10 @@ internal static class ChartSamples {
       ChartType.Beeswarm, ChartType.StripPlot, ChartType.JitterPlot, ChartType.Ridgeline, ChartType.Horizon,
       ChartType.Cumulative, ChartType.PopulationPyramid, ChartType.OneDimensionalHeatmap,
     ]),
+    ("Correlation", [
+      ChartType.CategoricalScatter, ChartType.ConnectedScatter, ChartType.QuadrantChart, ChartType.Heatmap, ChartType.MatrixChart,
+      ChartType.Correlogram, ChartType.ScatterMatrix, ChartType.Hexbin, ChartType.Contour,
+    ]),
   ];
 
   /// <summary>A chart of <paramref name="type"/> with sample data.</summary>
@@ -255,6 +259,84 @@ internal static class ChartSamples {
         Labelled(chart, "Hamburg", Months, 46, 71, 129, 187, 233, 224, 231, 213, 156, 108, 55, 37);
         Labelled(chart, "Freiburg", Months, 56, 83, 137, 171, 201, 223, 249, 228, 167, 112, 66, 48);
         break;
+
+      case ChartType.CategoricalScatter: {
+        chart.Title = "Test runs, s";
+        string[] machines = ["linux", "windows", "macos", "arm"];
+        Labelled(chart, "Debug", machines, 41, 58, 47, 66);
+        Labelled(chart, "Release", machines, 33, 44, 36, 52);
+        Labelled(chart, "AOT", machines, 21, 29, 24, 31);
+        break;
+      }
+      case ChartType.ConnectedScatter: {
+        chart.Title = "Price and demand by year";
+        chart.ShowLegend = false;
+        chart.XAxis.IsStartedFromZero = false;
+        chart.YAxis.IsStartedFromZero = false;
+        var years = chart.Series.Add("Years");
+        (double Price, double Demand)[] path = [(42, 80), (48, 74), (56, 72), (60, 61), (54, 56), (47, 60), (44, 68), (51, 86)];
+        for (var i = 0; i < path.Length; ++i)
+          years.Points.Add(new ChartPoint(path[i].Price, path[i].Demand, $"{2018 + i}"));
+        break;
+      }
+      case ChartType.QuadrantChart: {
+        chart.Title = "Effort and benefit";
+        chart.ShowLegend = false;
+        var ideas = chart.Series.Add("Ideas");
+        ideas.Options.QuadrantNames = ["Plan", "Do first", "Fill in", "Drop"];
+        ideas.MarkerSize = 10;
+        foreach (var (name, effort, benefit) in new[] { ("Search", 2.5, 8), ("Export", 4, 6.2), ("Sync", 8.2, 8.8), ("Skins", 6.4, 2.4), ("Icons", 1.5, 2.8), ("Mobile", 9, 5.8) })
+          ideas.Points.Add(new ChartPoint(effort, benefit, name));
+        (chart.XAxis.Minimum, chart.XAxis.Maximum, chart.YAxis.Minimum, chart.YAxis.Maximum) = (0, 10, 0, 10);
+        break;
+      }
+      case ChartType.Heatmap: {
+        chart.Title = "Visits by hour";
+        string[] hours = ["8", "9", "10", "11", "12", "13", "14", "15", "16", "17"];
+        var noise = new Random(4);
+        foreach (var day in new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" })
+          Labelled(chart, day, hours, Array.ConvertAll(hours, hour => Math.Round(40 + 30 * Math.Sin((int.Parse(hour) - 7) / 3.2) + noise.Next(20) - (day == "Sat" ? 25 : 0))));
+        break;
+      }
+      case ChartType.MatrixChart: {
+        chart.Title = "Recognized as";
+        string[] shapes = ["Circle", "Square", "Star", "Cross"];
+        double[,] counts = { { 48, 1, 0, 1 }, { 2, 45, 1, 2 }, { 0, 3, 41, 6 }, { 1, 0, 5, 44 } };
+        var cells = chart.Series.Add("Answers");
+        for (var row = 0; row < 4; ++row)
+          for (var column = 0; column < 4; ++column)
+            cells.Points.Add(new ChartCell(row, column, counts[row, column]) { RowLabel = shapes[row], AxisLabel = shapes[column] });
+        break;
+      }
+      case ChartType.Correlogram:
+      case ChartType.ScatterMatrix: {
+        chart.Title = type == ChartType.Correlogram ? "What goes with what" : "Cars: every measure against every other";
+        double[] weight = Bell(60, 1400, 220, 1), noise = Bell(180, 0, 1, 2);
+        Values(chart, "Weight", weight);
+        Values(chart, "Power", Array.ConvertAll(Enumerable(60), i => weight[i] / 11 + 14 * noise[i]));
+        Values(chart, "Range", Array.ConvertAll(Enumerable(60), i => 900 - weight[i] / 4 + 40 * noise[i + 60]));
+        Values(chart, "Age", Array.ConvertAll(Enumerable(60), i => 6 + 2 * noise[i + 120]));
+        break;
+      }
+      case ChartType.Hexbin: {
+        chart.Title = "Clicks on the page";
+        chart.ShowLegend = false;
+        var clicks = chart.Series.Add("Clicks");
+        double[] x = Bell(900, 40, 14, 5), y = Bell(900, 55, 16, 6), x2 = Bell(300, 75, 7, 7), y2 = Bell(300, 30, 7, 8);
+        for (var i = 0; i < x.Length; ++i)
+          clicks.Points.AddXY(Math.Clamp(x[i], 1, 99), Math.Clamp(y[i], 1, 99));
+        for (var i = 0; i < x2.Length; ++i)
+          clicks.Points.AddXY(Math.Clamp(x2[i], 1, 99), Math.Clamp(y2[i], 1, 99));
+        break;
+      }
+      case ChartType.Contour: {
+        chart.Title = "Terrain, m";
+        var heights = chart.Series.Add("Height");
+        for (var row = 0; row < 10; ++row)
+          for (var column = 0; column < 14; ++column)
+            heights.Points.Add(new ChartCell(row, column, Math.Round(200 + 420 * Math.Exp(-(Math.Pow(column - 4, 2) + Math.Pow(row - 3.5, 2)) / 9) + 300 * Math.Exp(-(Math.Pow(column - 10, 2) / 6 + Math.Pow(row - 6.5, 2) / 4)))));
+        break;
+      }
     }
 
     return chart;
@@ -274,6 +356,13 @@ internal static class ChartSamples {
     foreach (var value in values)
       series.Points.AddY(value);
     return series;
+  }
+
+  private static int[] Enumerable(int count) {
+    var indices = new int[count];
+    for (var i = 0; i < count; ++i)
+      indices[i] = i;
+    return indices;
   }
 
   /// <summary>Repeatable values spread normally around <paramref name="mean"/>.</summary>

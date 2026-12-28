@@ -102,6 +102,15 @@ public static class ChartRenderers {
     ChartType.Cumulative => CumulativeRenderer.Cumulative,
     ChartType.PopulationPyramid => PopulationPyramidRenderer.PopulationPyramid,
     ChartType.OneDimensionalHeatmap => HeatStripRenderer.OneDimensionalHeatmap,
+    ChartType.CategoricalScatter => CategoricalScatterRenderer.CategoricalScatter,
+    ChartType.ConnectedScatter => ConnectedScatterRenderer.ConnectedScatter,
+    ChartType.QuadrantChart => QuadrantRenderer.QuadrantChart,
+    ChartType.Heatmap => HeatmapRenderer.Heatmap,
+    ChartType.MatrixChart => HeatmapRenderer.MatrixChart,
+    ChartType.Correlogram => CorrelogramRenderer.Correlogram,
+    ChartType.ScatterMatrix => ScatterMatrixRenderer.ScatterMatrix,
+    ChartType.Hexbin => HexbinRenderer.Hexbin,
+    ChartType.Contour => ContourRenderer.Contour,
     _ => null,
   };
 }
