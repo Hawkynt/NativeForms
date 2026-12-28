@@ -34,6 +34,7 @@ public static class PaletteCompat {
 
         if (image is not IBitmapSurface surface)
           throw new InvalidOperationException("A loaded image never changes; assign image.WithPalette(palette), or set the palette of a bitmap made by Bitmaps.Create.");
+        BitmapMemory.Load(image);
         store.Palette = value.Copy();
         ImageStore.Replace(surface, store.Colors(indices), new(0, 0, image.Width, image.Height));
       }
@@ -110,6 +111,7 @@ public static class PaletteCompat {
       if (image is not IBitmapSurface surface)
         return ImageFile.CarryItems(image, ImageStore.Keep(BackendRegistry.Resolve().CreateImage(image.Width, image.Height, pixels), store));
 
+      BitmapMemory.Detach(image);
       ImageStore.Replace(surface, pixels, new(0, 0, image.Width, image.Height));
       return ImageStore.Keep(image, store);
     }

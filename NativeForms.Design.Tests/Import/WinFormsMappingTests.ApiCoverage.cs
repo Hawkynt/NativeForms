@@ -260,6 +260,7 @@ internal sealed partial class WinFormsMappingTests {
   [TestCase("System.Drawing.ToolboxBitmapAttribute", ".ctor(Type, string)", "toolbox")]
   [TestCase("System.Drawing.Icon", "ExtractIcon(string, int, int)", "executables")]
   [TestCase("System.Drawing.StringFormat", "SetDigitSubstitution(int, StringDigitSubstitute)", "Digits")]
+  [TestCase("System.Drawing.Image", "Dispose(bool)", "sealed")]
   [TestCase("System.Windows.Forms.ControlPaint", "CreateHBitmapColorMask(Bitmap, nint)", "Win32 GDI handles")]
   public void Given_AGdiPlusMemberWithNoCounterpartForGood_Then_ItIsOutOfScopeWithItsReason(string type, string member, string reason) {
     var row = RowOf(Api, type, member);
@@ -318,9 +319,6 @@ internal sealed partial class WinFormsMappingTests {
     });
   }
 
-  [TestCase("System.Drawing.FontConverter", "reflection")]
-  [TestCase("System.Drawing.FontConverter.FontNameConverter", "reflection")]
-  [TestCase("System.Drawing.ImageConverter", "reflection")]
   [TestCase("System.Drawing.Graphics.EnumerateMetafileProc", "Metafiles")]
   [TestCase("System.Drawing.Imaging.MetafileType", "Metafiles")]
   [TestCase("System.Drawing.StringDigitSubstitute", "Digits")]

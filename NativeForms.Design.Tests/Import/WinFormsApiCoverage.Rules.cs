@@ -119,6 +119,9 @@ internal static partial class WinFormsApiCoverage {
     ("System.Drawing.Bitmap", ".ctor", ".ctor(string, bool)", "the compatibility package's `Bitmaps.FromFile`; colour management is not applied"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(Stream)", "the compatibility package's `Bitmaps.FromStream`: the loaded image"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(Stream, bool)", "the compatibility package's `Bitmaps.FromStream`; colour management is not applied"),
+    ("System.Drawing.Bitmap", ".ctor", ".ctor(Type, string)", "the compatibility package's `Bitmaps.FromResource`: the image in the resource"),
+    ("System.Drawing.Bitmap", ".ctor", ".ctor(int, int, int, PixelFormat, nint)", "the compatibility package's off-screen `Bitmaps.Create(width, height, stride, format, scan0)`, which takes up the pixels there when it is drawn or read; `Bitmaps.Refresh` for a control that shows it"),
+    ("System.Drawing.Icon", ".ctor", ".ctor(Type, string)", "the compatibility package's `Icons.FromResource`: the icon in the resource"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(Image)", "the compatibility package's off-screen `Bitmaps.Create(image)`"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(Image, Size)", "the compatibility package's off-screen `Bitmaps.Create(image, size)`, the image scaled"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(Image, int, int)", "the compatibility package's off-screen `Bitmaps.Create(image, width, height)`, the image scaled"),
@@ -641,6 +644,8 @@ internal static partial class WinFormsApiCoverage {
       return "the Win32 window handle of the dialog while it shows; the dialog the toolkit composes where the platform has none owns no such handle, and NativeForms changes a shown dialog through its page";
     if (name == Forms + "TaskDialogIcon" && member.Name is "IconHandle")
       return "the Win32 icon handle (HICON) of a custom icon; a NativeForms TaskDialogIcon carries an image that each backend turns into its own icon";
+    if (name == "System.Drawing.Image" && member is IMethodSymbol { Name: "Dispose", Parameters: [_] })
+      return "the protected half of the dispose pattern; Image has no constructor outside its assembly and Bitmap and Metafile are sealed, so no app can override or call it";
     if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is { } scoped
         && scoped is not (GdiPlusMapping.NoCmyk or GdiPlusMapping.Win32Handles) && GdiPlusMapping.OutOfScopeNotes.Contains(scoped))
       return Plain(scoped);

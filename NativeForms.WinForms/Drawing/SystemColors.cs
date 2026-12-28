@@ -9,10 +9,22 @@ namespace Hawkynt.NativeForms.WinForms.Drawing;
 /// for is <c>System.Drawing.SystemColors</c>' own.
 /// </summary>
 public static class SystemColors {
-  private static ITheme Theme => Application.Theme ?? Application.SystemTheme;
+  /// <summary>The theme, unless the alternative colours are asked for.</summary>
+  private static ITheme? Theme => UseAlternativeColorSet ? null : Application.Theme ?? Application.SystemTheme;
+
+#pragma warning disable SYSLIB5002 // The switch is .NET's own and marked as experimental there.
+  /// <summary>
+  /// Whether every colour is that of .NET's dark set instead of the theme's or the system's, as WinForms'
+  /// <c>SystemColors.UseAlternativeColorSet</c>, which this sets as well.
+  /// </summary>
+  public static bool UseAlternativeColorSet {
+    get => System.Drawing.SystemColors.UseAlternativeColorSet;
+    set => System.Drawing.SystemColors.UseAlternativeColorSet = value;
+  }
+#pragma warning restore SYSLIB5002
 
   /// <summary>Active border: the theme's <see cref="ITheme.Border"/>.</summary>
-  public static Color ActiveBorder => Theme.Border;
+  public static Color ActiveBorder => Theme?.Border ?? System.Drawing.SystemColors.ActiveBorder;
 
   /// <summary>Active caption: <c>System.Drawing.SystemColors.ActiveCaption</c>.</summary>
   public static Color ActiveCaption => System.Drawing.SystemColors.ActiveCaption;
@@ -21,13 +33,13 @@ public static class SystemColors {
   public static Color ActiveCaptionText => System.Drawing.SystemColors.ActiveCaptionText;
 
   /// <summary>App workspace: the theme's <see cref="ITheme.WindowBackground"/>.</summary>
-  public static Color AppWorkspace => Theme.WindowBackground;
+  public static Color AppWorkspace => Theme?.WindowBackground ?? System.Drawing.SystemColors.AppWorkspace;
 
   /// <summary>Control: the theme's <see cref="ITheme.ControlBackground"/>.</summary>
-  public static Color Control => Theme.ControlBackground;
+  public static Color Control => Theme?.ControlBackground ?? System.Drawing.SystemColors.Control;
 
   /// <summary>Control dark: the theme's <see cref="ITheme.Border"/>.</summary>
-  public static Color ControlDark => Theme.Border;
+  public static Color ControlDark => Theme?.Border ?? System.Drawing.SystemColors.ControlDark;
 
   /// <summary>Control dark dark: <c>System.Drawing.SystemColors.ControlDarkDark</c>.</summary>
   public static Color ControlDarkDark => System.Drawing.SystemColors.ControlDarkDark;
@@ -39,25 +51,25 @@ public static class SystemColors {
   public static Color ControlLightLight => System.Drawing.SystemColors.ControlLightLight;
 
   /// <summary>Control text: the theme's <see cref="ITheme.ControlText"/>.</summary>
-  public static Color ControlText => Theme.ControlText;
+  public static Color ControlText => Theme?.ControlText ?? System.Drawing.SystemColors.ControlText;
 
   /// <summary>Desktop: <c>System.Drawing.SystemColors.Desktop</c>.</summary>
   public static Color Desktop => System.Drawing.SystemColors.Desktop;
 
   /// <summary>Gray text: the theme's <see cref="ITheme.DisabledText"/>.</summary>
-  public static Color GrayText => Theme.DisabledText;
+  public static Color GrayText => Theme?.DisabledText ?? System.Drawing.SystemColors.GrayText;
 
   /// <summary>Highlight: the theme's <see cref="ITheme.SelectionBackground"/>.</summary>
-  public static Color Highlight => Theme.SelectionBackground;
+  public static Color Highlight => Theme?.SelectionBackground ?? System.Drawing.SystemColors.Highlight;
 
   /// <summary>Highlight text: the theme's <see cref="ITheme.SelectionText"/>.</summary>
-  public static Color HighlightText => Theme.SelectionText;
+  public static Color HighlightText => Theme?.SelectionText ?? System.Drawing.SystemColors.HighlightText;
 
   /// <summary>Hot track: the theme's <see cref="ITheme.Accent"/>.</summary>
-  public static Color HotTrack => Theme.Accent;
+  public static Color HotTrack => Theme?.Accent ?? System.Drawing.SystemColors.HotTrack;
 
   /// <summary>Inactive border: the theme's <see cref="ITheme.Border"/>.</summary>
-  public static Color InactiveBorder => Theme.Border;
+  public static Color InactiveBorder => Theme?.Border ?? System.Drawing.SystemColors.InactiveBorder;
 
   /// <summary>Inactive caption: <c>System.Drawing.SystemColors.InactiveCaption</c>.</summary>
   public static Color InactiveCaption => System.Drawing.SystemColors.InactiveCaption;
@@ -72,31 +84,31 @@ public static class SystemColors {
   public static Color InfoText => System.Drawing.SystemColors.InfoText;
 
   /// <summary>Menu: the theme's <see cref="ITheme.FieldBackground"/>.</summary>
-  public static Color Menu => Theme.FieldBackground;
+  public static Color Menu => Theme?.FieldBackground ?? System.Drawing.SystemColors.Menu;
 
   /// <summary>Menu text: the theme's <see cref="ITheme.ControlText"/>.</summary>
-  public static Color MenuText => Theme.ControlText;
+  public static Color MenuText => Theme?.ControlText ?? System.Drawing.SystemColors.MenuText;
 
   /// <summary>Scroll bar: <c>System.Drawing.SystemColors.ScrollBar</c>.</summary>
   public static Color ScrollBar => System.Drawing.SystemColors.ScrollBar;
 
   /// <summary>Window: the theme's <see cref="ITheme.FieldBackground"/>.</summary>
-  public static Color Window => Theme.FieldBackground;
+  public static Color Window => Theme?.FieldBackground ?? System.Drawing.SystemColors.Window;
 
   /// <summary>Window frame: the theme's <see cref="ITheme.Border"/>.</summary>
-  public static Color WindowFrame => Theme.Border;
+  public static Color WindowFrame => Theme?.Border ?? System.Drawing.SystemColors.WindowFrame;
 
   /// <summary>Window text: the theme's <see cref="ITheme.ControlText"/>.</summary>
-  public static Color WindowText => Theme.ControlText;
+  public static Color WindowText => Theme?.ControlText ?? System.Drawing.SystemColors.WindowText;
 
   /// <summary>Button face: the theme's <see cref="ITheme.ControlBackground"/>.</summary>
-  public static Color ButtonFace => Theme.ControlBackground;
+  public static Color ButtonFace => Theme?.ControlBackground ?? System.Drawing.SystemColors.ButtonFace;
 
   /// <summary>Button highlight: <c>System.Drawing.SystemColors.ButtonHighlight</c>.</summary>
   public static Color ButtonHighlight => System.Drawing.SystemColors.ButtonHighlight;
 
   /// <summary>Button shadow: the theme's <see cref="ITheme.Border"/>.</summary>
-  public static Color ButtonShadow => Theme.Border;
+  public static Color ButtonShadow => Theme?.Border ?? System.Drawing.SystemColors.ButtonShadow;
 
   /// <summary>Gradient active caption: <c>System.Drawing.SystemColors.GradientActiveCaption</c>.</summary>
   public static Color GradientActiveCaption => System.Drawing.SystemColors.GradientActiveCaption;
@@ -105,8 +117,8 @@ public static class SystemColors {
   public static Color GradientInactiveCaption => System.Drawing.SystemColors.GradientInactiveCaption;
 
   /// <summary>Menu bar: the theme's <see cref="ITheme.ControlBackground"/>.</summary>
-  public static Color MenuBar => Theme.ControlBackground;
+  public static Color MenuBar => Theme?.ControlBackground ?? System.Drawing.SystemColors.MenuBar;
 
   /// <summary>Menu highlight: the theme's <see cref="ITheme.SelectionBackground"/>.</summary>
-  public static Color MenuHighlight => Theme.SelectionBackground;
+  public static Color MenuHighlight => Theme?.SelectionBackground ?? System.Drawing.SystemColors.MenuHighlight;
 }

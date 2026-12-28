@@ -131,6 +131,7 @@ public static class ImageEditCompat {
 
   internal static int[] Pixels(IImage image) {
     ArgumentNullException.ThrowIfNull(image);
+    BitmapMemory.Load(image);
     var pixels = new int[image.Width * image.Height];
     if (image is IBitmapSurface surface)
       surface.CopyPixels(pixels);

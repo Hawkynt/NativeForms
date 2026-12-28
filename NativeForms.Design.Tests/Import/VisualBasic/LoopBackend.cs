@@ -87,8 +87,10 @@ internal sealed class LoopImage(int width, int height, int[] pixels) : IImage {
   public void Dispose() { }
 }
 
-/// <summary>An off-screen bitmap that keeps its background and measures text as the backend does; drawing on it is dropped.</summary>
+/// <summary>An off-screen bitmap that keeps its background, opaque rectangles and images at their own size, and measures text as the backend does; other drawing is dropped.</summary>
 internal sealed class LoopBitmap(int width, int height, Color background) : IBitmapSurface, IGraphics {
+  private readonly int[] _pixels = Enumerable.Repeat(background.ToArgb(), width * height).ToArray();
+
   public int Width => width;
   public int Height => height;
   public IGraphics Graphics => this;
@@ -96,11 +98,16 @@ internal sealed class LoopBitmap(int width, int height, Color background) : IBit
   /// <summary>Where images were drawn, in order.</summary>
   public List<Rectangle> Images { get; } = [];
 
-  public void CopyPixels(Span<int> argb) => argb[..(width * height)].Fill(background.ToArgb());
+  public void CopyPixels(Span<int> argb) => _pixels.CopyTo(argb);
 
   public void Dispose() { }
 
-  public void FillRectangle(Color color, Rectangle bounds) { }
+  public void FillRectangle(Color color, Rectangle bounds) {
+    bounds.Intersect(new(0, 0, width, height));
+    for (var y = bounds.Top; y < bounds.Bottom; ++y)
+      _pixels.AsSpan(y * width + bounds.Left, bounds.Width).Fill(color.ToArgb());
+  }
+
   public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1) { }
   public void FillEllipse(Color color, Rectangle bounds) { }
   public void DrawEllipse(Color color, Rectangle bounds, int thickness = 1) { }
@@ -109,7 +116,19 @@ internal sealed class LoopBitmap(int width, int height, Color background) : IBit
   public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1) { }
   public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment = ContentAlignment.TopLeft) { }
   public Size MeasureText(string text, Font font) => new(text.Length * 7, 16);
-  public void DrawImage(IImage image, Rectangle bounds) => this.Images.Add(bounds);
+
+  public void DrawImage(IImage image, Rectangle bounds) {
+    this.Images.Add(bounds);
+    var source = new int[image.Width * image.Height];
+    if (bounds.Size != new Size(image.Width, image.Height) || !image.TryCopyPixels(source))
+      return;
+
+    for (var y = 0; y < bounds.Height; ++y)
+      for (var x = 0; x < bounds.Width; ++x)
+        if (new Rectangle(0, 0, width, height).Contains(bounds.X + x, bounds.Y + y) && (source[y * bounds.Width + x] >>> 24) != 0)
+          _pixels[(bounds.Y + y) * width + bounds.X + x] = source[y * bounds.Width + x];
+  }
+
   public void PushClip(Rectangle bounds) { }
   public void PopClip() { }
 }

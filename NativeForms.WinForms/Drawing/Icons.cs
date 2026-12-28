@@ -64,6 +64,18 @@ public static class Icons {
   }
 
   /// <summary>
+  /// The icon in the resource <paramref name="resource"/> next to <paramref name="type"/>, as GDI+'s
+  /// <c>new Icon(type, resource)</c>: its largest entry.
+  /// </summary>
+  /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentException">There is no such resource, or it is no icon NativeForms reads.</exception>
+  /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+  public static IImage FromResource(Type type, string resource) {
+    using var stream = Bitmaps.Resource(type, resource);
+    return FromStream(stream);
+  }
+
+  /// <summary>
   /// <paramref name="original"/> in <paramref name="size"/>, as GDI+'s <c>new Icon(original, size)</c>. GDI+ picks
   /// the closest entry of the original's file; a NativeForms icon holds one picture, so it is scaled, each pixel
   /// the average of those it covers, transparency included. The same size gives a copy.

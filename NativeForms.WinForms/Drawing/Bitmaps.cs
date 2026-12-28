@@ -50,6 +50,54 @@ public static class Bitmaps {
     return Create(width, height, Color.White);
   }
 
+  /// <summary>
+  /// A bitmap over the caller's pixels, as GDI+'s <c>new Bitmap(width, height, stride, format, scan0)</c>: rows of
+  /// <paramref name="stride"/> bytes from <paramref name="scan0"/> on, upwards when it is negative. What is written there
+  /// later shows when the bitmap is next drawn or read through this package, what is drawn on the bitmap is written
+  /// there once its <see cref="Graphics"/> is flushed or disposed. A control shows the bitmap itself: call
+  /// <see cref="Refresh"/> before invalidating it. The memory must stay as long as the bitmap is used.
+  /// </summary>
+  /// <remarks>Without memory (<paramref name="scan0"/> 0) it is the plain bitmap of that format, as in GDI+.</remarks>
+  /// <exception cref="ArgumentOutOfRangeException">A side is zero or negative.</exception>
+  /// <exception cref="ArgumentException">GDI+ keeps no bitmap in the format, or <paramref name="stride"/> is no multiple of 4.</exception>
+  /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+  public static IBitmapSurface Create(int width, int height, int stride, PixelFormat format, nint scan0) {
+    if (stride % 4 != 0)
+      throw new ArgumentException("Parameter is not valid.", nameof(stride));
+
+    var bitmap = Create(width, height, format);
+    return scan0 == 0 ? bitmap : BitmapMemory.Attach(bitmap, scan0, stride, format);
+  }
+
+  /// <summary>
+  /// Takes up what was written into the memory <paramref name="image"/> lies over, for a control that shows it; does
+  /// nothing for any other image.
+  /// </summary>
+  public static void Refresh(IImage image) {
+    ArgumentNullException.ThrowIfNull(image);
+    BitmapMemory.Load(image);
+  }
+
+  /// <summary>
+  /// The image in the resource <paramref name="resource"/> next to <paramref name="type"/>, as GDI+'s
+  /// <c>new Bitmap(type, resource)</c>: its name is the type's namespace, a dot and <paramref name="resource"/>.
+  /// </summary>
+  /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentException">There is no such resource, or it is no image NativeForms reads.</exception>
+  /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+  public static IImage FromResource(Type type, string resource) {
+    using var stream = Resource(type, resource);
+    return IImage.FromStream(stream);
+  }
+
+  /// <summary>The resource of that name in the type's namespace and assembly.</summary>
+  internal static Stream Resource(Type type, string resource) {
+    ArgumentNullException.ThrowIfNull(type);
+    ArgumentNullException.ThrowIfNull(resource);
+    return type.Module.Assembly.GetManifestResourceStream(type, resource)
+      ?? throw new ArgumentException($"Resource '{resource}' cannot be found in class '{type}'.");
+  }
+
   /// <summary>A bitmap of <paramref name="width"/> × <paramref name="height"/> pixels filled with the opaque <paramref name="background"/>.</summary>
   /// <exception cref="ArgumentOutOfRangeException">A side is zero or negative.</exception>
   /// <exception cref="ArgumentException"><paramref name="background"/> is not opaque.</exception>

@@ -138,6 +138,7 @@ public static class LockBitsCompat {
 
         using var written = BackendRegistry.Resolve().CreateImage(rect.Width, rect.Height, argb);
         surface.Graphics.DrawImage(written, rect);
+        BitmapMemory.Save(image);
       }
 
       if (bitmapdata.Allocated)
@@ -148,8 +149,10 @@ public static class LockBitsCompat {
   }
 
   /// <summary>The palette indices of every pixel: the image's own, or the nearest of the format's own colours.</summary>
-  private static byte[] Indices(IImage image, Drawing.PixelFormat format)
-    => ImageStore.Of(image) is { Indices: { } own } store && store.Format == format
+  private static byte[] Indices(IImage image, Drawing.PixelFormat format) {
+    BitmapMemory.Load(image);
+    return ImageStore.Of(image) is { Indices: { } own } store && store.Format == format
       ? own
       : Halftone.Quantize(ImageStore.Source(image), image.Width, PaletteType.Custom, DitherType.Solid, Halftone.DefaultPalette(format).ToArgb(), 0);
+  }
 }

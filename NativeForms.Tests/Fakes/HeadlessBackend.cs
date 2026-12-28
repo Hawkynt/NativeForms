@@ -421,7 +421,13 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// <summary>Makes the images <see cref="CreateImage"/> hands out instead of <see cref="HeadlessImage"/>s —
   /// a real backend's, so a control realized here can be painted onto that backend's surface.</summary>
   public Func<int, int, int[], IImage>? ImageFactory { get; set; }
-  public IBitmapSurface CreateBitmapSurface(int width, int height, Color background) => this.LastBitmapSurface = new HeadlessBitmapSurface(width, height, background);
+
+  public IBitmapSurface CreateBitmapSurface(int width, int height, Color background)
+      => this.SurfaceFactory is { } factory ? factory(width, height, background) : this.LastBitmapSurface = new HeadlessBitmapSurface(width, height, background);
+
+  /// <summary>Makes the surfaces <see cref="CreateBitmapSurface"/> hands out instead of <see cref="HeadlessBitmapSurface"/>s —
+  /// a real backend's, so what is drawn on them can be read back.</summary>
+  public Func<int, int, Color, IBitmapSurface>? SurfaceFactory { get; set; }
 
   /// <summary>The bitmap surface <see cref="CreateBitmapSurface"/> made last, so a test can see whether it was released.</summary>
   public HeadlessBitmapSurface? LastBitmapSurface { get; private set; }

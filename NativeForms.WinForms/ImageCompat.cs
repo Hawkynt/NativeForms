@@ -156,6 +156,7 @@ public static class ImageCompat {
     public IImage Clone() {
       ArgumentNullException.ThrowIfNull(image);
       if (image is IBitmapSurface surface) {
+        Drawing.BitmapMemory.Load(image);
         var copy = BackendRegistry.Resolve().CreateBitmapSurface(surface.Width, surface.Height, Color.White);
         copy.Graphics.DrawImage(surface, new Rectangle(0, 0, surface.Width, surface.Height));
         return Drawing.ImageFile.Carry(image, Drawing.ImageStore.Keep(copy, Drawing.ImageStore.Of(image)?.Copy()));
@@ -202,7 +203,9 @@ public static class ImageCompat {
 
       if (Drawing.PixelCodec.IsIndexed(image.PixelFormat))
         throw new InvalidOperationException("SetPixel is not supported for images with indexed pixel formats.");
+      Drawing.BitmapMemory.Load(image);
       surface.Graphics.FillRectangle(color, new Rectangle(x, y, 1, 1));
+      Drawing.BitmapMemory.Save(image);
     }
   }
 
