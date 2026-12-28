@@ -65,6 +65,7 @@ public sealed partial class GtkMessageFilterTests {
     public nint PadHandle;
     public List<Message> Typed = [];
     public List<string> TypedInput = [];
+    public List<string> EditingInput = [];
     public List<Message> Swallowed = [];
     public List<string> SwallowedInput = [];
     public List<Message> Clicked = [];
@@ -150,6 +151,12 @@ public sealed partial class GtkMessageFilterTests {
       observations.Typed = [.. recorder.Seen];
       observations.TypedInput = [.. pad.Input];
 
+      pad.Input.Clear();
+      Key(window, _GdkReturn);
+      Key(window, _GdkBackSpace);
+      Pump();
+      observations.EditingInput = [.. pad.Input];
+
       recorder.Seen.Clear();
       pad.Input.Clear();
       recorder.Swallow = InputMessages.WM_KEYDOWN;
@@ -202,6 +209,10 @@ public sealed partial class GtkMessageFilterTests {
     }));
     Assert.That(observed.TypedInput, Is.EqualTo(new[] { "down A", "press a" }));
   }
+
+  [Test]
+  public void Enter_and_Backspace_type_their_control_characters_into_an_owner_drawn_control()
+    => Assert.That(Result().EditingInput, Is.EqualTo(new[] { "down Return", "press \r", "down Back", "press \b" }));
 
   [Test]
   public void A_swallowed_WM_KEYDOWN_keeps_the_key_from_the_control() {
@@ -378,6 +389,8 @@ public sealed partial class GtkMessageFilterTests {
   private const int _GdkKeyPress = 8;
   private const int _GdkKeyRelease = 9;
   private const uint _Button1Mask = 1 << 8;
+  private const uint _GdkBackSpace = 0xFF08;
+  private const uint _GdkReturn = 0xFF0D;
 
   /// <summary>The C layout of <c>GdkEventKey</c> up to the keyboard group.</summary>
   [StructLayout(LayoutKind.Sequential)]

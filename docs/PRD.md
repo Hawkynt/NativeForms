@@ -626,6 +626,8 @@ strategy (may differ per platform; note exceptions inline).
         a settable `KeyPressEventArgs.KeyChar` the later handlers and `OnKeyPress` see,
         `PreviewKeyDownEventArgs.KeyValue`, and `KeysConverter` (WinForms' shortcut text and terms, converted from
         dotnet/winforms) (`KeyEventMembersTests`, converted unguarded in `WinFormsKeyMembersTests`).
+  - [x] The control characters Windows types on owner-drawn controls on GTK too: Enter `\r`, Backspace `\b`, Tab `\t`,
+        Escape and Ctrl+letter reach `KeyPress` (#755; `GtkKeyMappingTests`, seen in a real window under Xvfb).
   - [~] Typed characters in native text controls (`TextBox`, `MaskedTextBox`, `RichTextBox` and the
         hosted editor of the editable `ComboBox` and the up-downs): `KeyDown` → `KeyPress` → `KeyUp`, as
         in WinForms. `KeyPress` fires once per typed character — an input method's committed text once
