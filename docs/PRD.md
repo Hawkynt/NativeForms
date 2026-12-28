@@ -5047,6 +5047,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       assigned) become `Elements`, `Descendants`, `Attribute`/`SetAttributeValue` with the imported namespaces, a
       sequence's `.Value`, `.@a` and `(i)` act on its first element or `ElementAtOrDefault`, and `GetXmlNamespace(p)`
       becomes `XNamespace.Get`, with the results vbc gives (`VbLexerTests`, `VbParserTests`, `VbConversionTests`).
+- [x] Visual Basic tuples convert (#1029): tuple types with and without element names, arrays, generics and nullables of
+      them, and tuple literals with named and inferred elements, whose values convert to the types the tuple declares.
+      Results agree with the same code compiled by `vbc` (`VbTupleTests`).
 - [x] Visual Basic query expressions convert (#758), those over XML axis properties included: every clause of the
       language (`From`, `Aggregate`, `Where`, `Let`, `Select`, `Order By`, `Distinct`, `Skip`, `Take`, `Skip While`,
       `Take While`, `Join`, `Group Join`, `Group By … Into`) becomes a C# query expression, or a call of the operator

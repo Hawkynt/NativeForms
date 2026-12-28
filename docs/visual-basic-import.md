@@ -83,6 +83,7 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `If(a, b)`, `If(c, a, b)`, `IIf` | `a ?? b`, `c ? a : b` |
 | Lambdas, `Function(x) …`, multi-line `Sub(x) … End Sub` | lambdas |
 | `New T With {.X = 1}`, `From {…}`, `New With {.Id = 1}`, array literals | object, collection and anonymous initializers, `new T[] {…}` |
+| Tuples: `(X As Integer, Y As Integer)`, `(1, "a")`, `(Value:=i, Square:=i * i)` | `(int X, int Y)`, `(1, "a")`, `(Value: i, Square: i * i)`; a value converts to the type its element has |
 | `#1/2/2000#`, `&HFF`, `&B101`, `&O17`, `"x"c`, type suffixes | `new DateTime(…)`, hex, binary and decimal literals, `'x'`, C# suffixes or casts |
 | String functions (`Len`, `Mid`, `Left`, `UCase`, `InStr`, …), `vbCrLf`, `ControlChars` | `Microsoft.VisualBasic.Strings` calls, character and string literals |
 | String literal spanning lines (Visual Basic 14) | string literal with the same line breaks |
