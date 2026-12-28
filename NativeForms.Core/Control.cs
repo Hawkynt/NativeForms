@@ -603,6 +603,8 @@ public abstract partial class Control : IWin32Window {
   /// </summary>
   protected virtual bool Focusable => true;
 
+  internal bool TakesFocus => this.Focusable;
+
   /// <summary>Whether Tab stops here until <see cref="TabStop"/> is assigned. Follows <see cref="Focusable"/>.</summary>
   private protected virtual bool DefaultTabStop => this.Focusable;
 
