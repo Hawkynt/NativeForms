@@ -145,6 +145,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return Toolkit + ".DataGridViewColumnCollection";
     if (relative == "DataGridCell")
       return WinFormsMapping.CompatNamespace + ".DataGridCell";
+    // The bases of an application's own bindable component and read-only collection are the compatibility package's
+    // where the table names no counterpart (#771).
+    if (relative is "BindableComponent" or "BaseCollection" && mapping.FindType(type)?.Target is null)
+      return WinFormsMapping.CompatNamespace + "." + relative;
     if (relative.IndexOf('.') is var dot and > 0 && mapping.FindType(Forms + "." + relative[..dot]) is { Target: [var first, ..] } outer && char.IsLetter(first))
       return Toolkit + "." + outer.Target + relative[dot..];
     // The toolkit keeps a list item's cell types nested as WinForms does (ListViewItem.ListViewSubItem, #765).
