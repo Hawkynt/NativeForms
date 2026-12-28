@@ -1129,4 +1129,15 @@ internal static partial class NativeMethods {
       nint data,
       nint destroyData,
       int connectFlags);
+
+  /// <summary><c>GSignalMatchType</c>: match handlers by their user data.</summary>
+  internal const int G_SIGNAL_MATCH_DATA = 1 << 4;
+
+  /// <summary>The id of the first handler of <paramref name="instance"/> that matches <paramref name="mask"/>, or 0.</summary>
+  [LibraryImport(GObject)]
+  internal static partial nuint g_signal_handler_find(nint instance, int mask, uint signalId, uint detail, nint closure, nint func, nint data);
+
+  /// <summary>Disconnects every handler of <paramref name="instance"/> that matches <paramref name="mask"/>.</summary>
+  [LibraryImport(GObject)]
+  internal static partial uint g_signal_handlers_disconnect_matched(nint instance, int mask, uint signalId, uint detail, nint closure, nint func, nint data);
 }

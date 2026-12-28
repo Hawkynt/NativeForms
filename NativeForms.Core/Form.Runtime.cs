@@ -14,7 +14,7 @@ public partial class Form {
   /// costs nothing extra; disposing a dialog while it still runs modally does nothing.
   /// </summary>
   protected override void Dispose(bool disposing) {
-    if (!_modal)
+    if (_modal != ModalPhase.Running)
       base.Dispose(disposing);
   }
 }

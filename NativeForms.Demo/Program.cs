@@ -349,6 +349,9 @@ if (shooting) {
     }
   };
 
+  if (pages is not null && (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()))
+    Shoot.ApplicationExits(Note, ref shootFailures);
+
   Note("gallery constructed, waiting for the window");
 }
 

@@ -171,6 +171,9 @@ public static partial class Application {
   /// <summary>Whether the running loop's context raised <see cref="ApplicationContext.ThreadExit"/> already.</summary>
   private static bool _threadExited;
 
+  /// <summary>Whether the backend's loop was entered: a quit sent before that would be lost, or end the next loop.</summary>
+  private static bool _looping;
+
   /// <summary>
   /// Whether a message loop is running and the caller is not on its thread — the condition under
   /// which UI state must be reached through <see cref="Control.Invoke"/> instead of directly.
@@ -223,6 +226,8 @@ public static partial class Application {
     Current = backend;
     var previousContext = _context;
     var previousThreadExited = _threadExited;
+    var previousLooping = _looping;
+    _looping = false;
     _context = context;
     _threadExited = false;
     context.ThreadExit += OnContextThreadExit;
@@ -240,8 +245,14 @@ public static partial class Application {
       var window = context.MainForm?.RealizeWindow(backend);
       Timer.ArmPendingTimers();
       AttachRuntime(backend);
-      backend.Run(window);
+
+      // Load may have ended the application already (a login that was refused): no loop then, nothing would end it.
+      if (!_threadExited) {
+        _looping = true;
+        backend.Run(window);
+      }
     } finally {
+      _looping = previousLooping;
       DetachRuntime(backend);
       DetachRenderingMode(backend);
       SynchronizationContext.SetSynchronizationContext(previousSynchronizationContext);
@@ -265,8 +276,19 @@ public static partial class Application {
   private static void OnContextThreadExit(object? sender, EventArgs e) {
     if (!ReferenceEquals(sender, _context) || _threadExited)
       return;
+    QuitLoop();
+  }
+
+  /// <summary>Ends the backend's loop, from its own thread: a platform quits the loop of the thread that asks.</summary>
+  private static void QuitLoop() {
     _threadExited = true;
-    Current?.Quit();
+    if (!_looping || Current is not { } backend)
+      return;
+
+    if (InvokeRequired)
+      backend.Post(backend.Quit);
+    else
+      backend.Quit();
   }
 
   /// <summary>
@@ -306,8 +328,38 @@ public static partial class Application {
   /// Closes the open forms and ends the running message loop like <see cref="Exit()"/>, telling the caller through
   /// <paramref name="e"/> when a form's <see cref="Form.FormClosing"/> cancelled.
   /// </summary>
+  /// <remarks>Another thread may call it: the forms are asked and closed on the loop's thread while the caller waits.</remarks>
   /// <param name="e">Set to cancelled when a form kept the application open; may be <see langword="null"/>.</param>
   public static void Exit(System.ComponentModel.CancelEventArgs? e) {
+    if (InvokeRequired && Current is { } running)
+      ExitFromWorker(running, e);
+    else
+      ExitOnLoop(e);
+  }
+
+  /// <summary>
+  /// Runs the exit on the loop's thread and waits for it, but no longer than the loop runs: when it ended meanwhile
+  /// nobody takes the work any more, and the caller would keep the process alive.
+  /// </summary>
+  private static void ExitFromWorker(IPlatformBackend backend, System.ComponentModel.CancelEventArgs? e) {
+    var completed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    backend.Post(() => {
+      try {
+        ExitOnLoop(e);
+        completed.SetResult();
+      } catch (Exception exception) {
+        completed.SetException(exception);
+      }
+    });
+
+    while (ReferenceEquals(Current, backend))
+      if (((IAsyncResult)completed.Task).AsyncWaitHandle.WaitOne(50)) {
+        completed.Task.GetAwaiter().GetResult();
+        return;
+      }
+  }
+
+  private static void ExitOnLoop(System.ComponentModel.CancelEventArgs? e) {
     // A FormClosing or FormClosed handler that calls Exit again is already part of this exit.
     if (Current is not { } backend || _exiting)
       return;
@@ -340,14 +392,17 @@ public static partial class Application {
     var exiting = _exiting;
     _exiting = true;
     try {
-      foreach (var form in FormsOn(backend))
+      var forms = FormsOn(backend);
+      foreach (var form in forms)
+        form.PrepareExit(reason);
+      foreach (var form in forms)
         form.CloseForExit(reason);
 
       // As Windows Forms does, the loop ends through its context; closing the main form may have ended it already.
       if (_context is { } context && !_threadExited)
         context.ExitThread();
       if (!_threadExited)
-        backend.Quit();
+        QuitLoop();
     } finally {
       _exiting = exiting;
     }

@@ -924,6 +924,9 @@ public sealed partial class CocoaBackend : IPlatformBackend {
         CocoaRuntime.SendVoid(app, sendEvent, next);
     }
 
+    // The quit was this loop's (a login window's, say). Reset here and not at the next start: a window painted at once
+    // raises Shown before its loop runs, and a dialog opened there would close itself.
+    _quitting = false;
     if (mode != 0)
       CocoaNative.CFRelease(mode);
   }
@@ -1048,7 +1051,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// Separate from <see cref="_running"/> on purpose. That flag says the loop is turning, and it is
   /// false both before <see cref="Run"/> starts and after it ends — so a modal dialog reading it
   /// would close itself instantly when one is shown from an application that never called
-  /// <see cref="Run"/> at all. This one only ever goes true, and only because somebody said so.
+  /// <see cref="Run"/> at all. This one only goes true because somebody said so, until the loop it ends has returned.
   /// </remarks>
   private volatile bool _quitting;
 

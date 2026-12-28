@@ -230,7 +230,7 @@ The static services WinForms code-behind reaches for, served by the running back
 
 **Modal interplay.** `Form.ShowDialog` runs a *nested* native loop inside the one `Run` pumps; the outer loop keeps running underneath and `Run` does not return while a dialog is up. See [form.md](form.md).
 
-**Exit/Quit semantics.** `Application.Exit()` is a *request*: it calls `IPlatformBackend.Quit()` on the backend the current `Run` selected, which posts a quit to the native loop. Before any `Run` (or after it returned), `Exit()` is a harmless no-op. Closing the main window ends the loop on its own — `Exit` is only needed to end it programmatically.
+**Exit/Quit semantics.** `Application.Exit()` asks every open form through `FormClosing` (`CloseReason.ApplicationExitCall`) and, when none cancels, closes them all (`FormClosed`) and ends the loop. It works from `Load`: `Run` then returns without starting a loop. It works from another thread: the forms are asked and closed on the loop's thread while the caller waits, so do not call it from a thread the UI thread is waiting for. Before any `Run` (or after it returned), `Exit()` is a harmless no-op. Closing the main window ends the loop on its own.
 
 **Threading.** The thread that calls `Run` becomes the UI thread: its id anchors `Control.InvokeRequired`, and a `NativeFormsSynchronizationContext` is installed on it for the duration of the loop — `Post` queues onto the loop, `Send` runs inline on the loop thread or blocks from any other, so `await` continuations inside event handlers resume on the UI thread. WinForms' `WindowsFormsSynchronizationContext` imports as this type: `NativeFormsSynchronizationContext.AutoInstall = false` (per thread) keeps `Run` from installing it, `Uninstall()` puts the thread's earlier context back and turns `AutoInstall` off, and `new NativeFormsSynchronizationContext()` marshals onto the running loop. From worker threads, marshal through `Control.Invoke(Action)` (blocking, exception-propagating) or `Control.BeginInvoke(Action)` (fire-and-forget) — see [control.md](control.md). `Run` also arms any `Timer` started before the loop existed.
 
@@ -248,9 +248,7 @@ Application.Run(new MainForm());
 
 - `Run` always takes a `Form` — there is no form-less `Application.Run()` overload and no `ApplicationContext`.
 - No `ThreadExit` event and no `ApplicationContext`. There is no `EnableVisualStyles`, `SetCompatibleTextRenderingDefault` or `SetHighDpiMode`: the platform's styles and DPI handling always apply, and the importer drops those calls from `Program.cs`.
-- `Exit()` only requests the loop to quit; it does not close forms individually or raise `FormClosing`. `ApplicationExit` follows when `Run` returns.
 - Message filters see every queued message only on Win32. GTK and Cocoa synthesize the key, character, pointer and wheel messages from their own events; a filter's changes to a message are not dispatched, and there is no `IMessageModifyAndFilter`.
 - No `DoEvents()` (the loop is never pumped manually), no `Idle` event, no `OpenForms` collection, no `ApplicationExit`/`ThreadExit` events, no `EnableVisualStyles`/`SetHighDpiMode` bootstrap calls.
-- `Exit()` only requests the loop to quit; it raises no events and does not close forms individually.
 - `SetUnhandledExceptionMode` may be called at any time; Windows Forms throws once a window exists. The exception dialog's details leave out the loaded assemblies (listing them needs reflection), and its caption is the active form's text or the application's name rather than "Microsoft .NET".
 - Cocoa-specific differences and remaining gaps are listed in [Backends compared](../backends.md) and tracked in [../PRD.md](../PRD.md) §10 (M9).
