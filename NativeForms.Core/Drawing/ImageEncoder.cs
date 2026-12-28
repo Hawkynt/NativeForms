@@ -5,9 +5,9 @@ namespace Hawkynt.NativeForms.Drawing;
 
 /// <summary>
 /// A small pure-managed image encoder, the counterpart of <see cref="ImageDecoder"/>: row-major 32-bit ARGB pixels
-/// as PNG, BMP or ICO bytes, each laid out as its specification says and read back by <see cref="ImageDecoder"/>.
+/// as PNG, BMP, ICO or baseline JPEG bytes, each laid out as its specification says and read back by <see cref="ImageDecoder"/>.
 /// </summary>
-public static class ImageEncoder {
+public static partial class ImageEncoder {
   private static readonly uint[] _Crc = BuildCrcTable();
 
   /// <summary>

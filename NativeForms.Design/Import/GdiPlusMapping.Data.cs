@@ -585,7 +585,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Imaging.ImageFormat", "Hawkynt.NativeForms.WinForms.Drawing.ImageFormat", "images") {
-      Note = "GDI+'s GUIDs and names; Save encodes PNG, BMP (32-bit, alpha kept) and icons in-house, and refuses the formats without an encoder (JPEG, GIF, TIFF, the metafiles).",
+      Note = "GDI+'s GUIDs and names; Save encodes PNG, baseline JPEG (quality 75), BMP (32-bit, alpha kept) and icons in-house, and refuses the formats without an encoder (GIF, TIFF, the metafiles).",
       AllMembers = true,
     },
     new("System.Drawing.Imaging.ImageLockMode", "Hawkynt.NativeForms.WinForms.Drawing.ImageLockMode", "images") {
@@ -809,7 +809,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Image", "Hawkynt.NativeForms.Drawing.IImage", "images") {
-      Note = "The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone), and reads its Size, Tag and resolution (96 DPI); writes it (Save: PNG, BMP or an icon, encoded in-house); a member IImage lacks fails the compiler check, and a drawing method using one is kept whole.",
+      Note = "The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone), and reads its Size, Tag and resolution (96 DPI); writes it (Save: PNG, JPEG, BMP or an icon, encoded in-house); a member IImage lacks fails the compiler check, and a drawing method using one is kept whole.",
       AllMembers = true,
       Members = [
         Ok("FromFile", "images"),

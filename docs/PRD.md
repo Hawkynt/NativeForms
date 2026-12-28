@@ -4497,8 +4497,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] GDI+'s `Image.Save` and `ImageFormat` in the compatibility package (#768, `ImageEncoder`): Core's encoder, the
       counterpart of `ImageDecoder`, writes PNG (RGB or RGBA), a 32-bit BMP whose `BITMAPV4HEADER` bit fields keep the
       alpha, and an icon of one PNG entry, each read back by the decoder; the Designer's `PngWriter` uses it.
-      `Save(file)` writes PNG, as GDI+ writes a bitmap made in memory; `Save(file or stream, format)` PNG, BMP or an
-      icon (`MemoryBmp` as PNG) and refuses a format without an encoder by name; `Icon.Save(stream)` an icon file;
+      `Save(file)` writes PNG, as GDI+ writes a bitmap made in memory; `Save(file or stream, format)` PNG, JPEG, BMP or
+      an icon (`MemoryBmp` as PNG) and refuses a format without an encoder by name; `Icon.Save(stream)` an icon file;
       `RawFormat` is `MemoryBmp`. `ImageFormat` carries GDI+'s GUIDs and names (`WinFormsImageSaveTests`,
       `WinFormsDrawingConversionTests`).
 - [x] GDI+'s `BufferedGraphics` in the compatibility package (#768): `BufferedGraphicsManager.Current.Allocate(graphics,
@@ -4658,6 +4658,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [ ] Runtime API left for later (#471, #578): the parts of the Cocoa runtime services that need a person at a Mac,
       which the hosted macOS runner cannot check: typing and pointing with real hardware, horizontal scrolling's
       sign, several screens.
+- [x] JPEG saving (#768, `ImageEncoder.EncodeJpeg`): baseline sequential JPEG (ITU-T T.81) in a JFIF 1.01 file at
+      96 DPI, YCbCr with the chroma halved both ways (4:2:0) as GDI+ writes it, the Annex K quantization tables scaled
+      by quality as the IJG library scales them (GDI+'s default 75), the Annex K Huffman tables, the alpha dropped;
+      read back close to the original by the decoder and by libjpeg, closer at a higher quality. `Image.Save(…,
+      ImageFormat.Jpeg)` uses it (`ImageEncoderJpegTests`, `WinFormsImageSaveTests`).
 - [x] GDI+'s path points and types in the compatibility package (#768, `PathPointType`, `PathData`, GDI+'s values): a
       flattened path's `PathTypes` (and `GetPathTypes(span)`, `PathData`) mark each figure's first point `Start`,
       the others `Line` and a closed figure's last point `CloseSubpath`; `GetPathPoints(span)` copies as many points
