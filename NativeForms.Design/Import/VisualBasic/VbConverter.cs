@@ -121,7 +121,7 @@ internal sealed partial class VbConverter {
   private Local? FindLocal(string name) {
     for (var i = _scopes.Count - 1; i >= 0; --i)
       if (_scopes[i].TryGetValue(name, out var local))
-        return local;
+        return _queries > 0 && QueryKeywords.Contains(local.Name) ? local with { Name = "@" + local.Name } : local;
     return null;
   }
 

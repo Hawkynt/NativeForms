@@ -139,12 +139,14 @@ internal sealed partial class VbConverter {
     VbXmlLiteral xml => this.XmlLiteral(xml),
     VbXmlMemberAccess axis => this.XmlMemberAccess(axis),
     VbGetXmlNamespace getXmlNamespace => this.GetXmlNamespace(getXmlNamespace),
+    VbQuery query => this.Query(query),
     VbUnsupportedExpression unsupported => throw NotConverted(unsupported.What, $"{unsupported.What}s have no C# counterpart."),
     _ => throw NotConverted(expression.GetType().Name[2..], "This expression is not converted."),
   };
 
   private string FieldInitializer(VbFieldInitializer member)
-    => member.Name is null ? this.Expr(member.Value).Text : CSharpWriter.Name(VbProjectModel.Identifier(member.Name)) + " = " + this.Expr(member.Value).Text;
+    => member is { Name: null, Value: VbXmlMemberAccess axis } && InferredName(axis) is { } inferred ? CSharpWriter.Name(inferred) + " = " + this.Expr(axis).Text
+      : member.Name is null ? this.Expr(member.Value).Text : CSharpWriter.Name(VbProjectModel.Identifier(member.Name)) + " = " + this.Expr(member.Value).Text;
 
   // ---- Literals -----------------------------------------------------------------------------------------
 
@@ -225,7 +227,7 @@ internal sealed partial class VbConverter {
       return new(result);
 
     if (this.MemberOfScope(identifier) is { } member) {
-      var spelled = CSharpWriter.Name(member.Member.Name) + typeArguments;
+      var spelled = this.InQuery(CSharpWriter.Name(member.Member.Name)) + typeArguments;
       if (member.Member.Kind == VbMemberKind.Type)
         return new(spelled);
       var qualified = member.Qualifier is null ? spelled : member.Qualifier + "." + spelled;
@@ -249,7 +251,7 @@ internal sealed partial class VbConverter {
       return new("this." + CSharpWriter.Name(identifier) + typeArguments);
     if (_project.ResolveNamespace([identifier], _file, _ns) is { } ns)
       return new(ns.Split('.')[^1]);
-    return new(CSharpWriter.Name(identifier) + typeArguments);
+    return new(this.InQuery(CSharpWriter.Name(identifier)) + typeArguments);
   }
 
   /// <summary>A member reachable by a simple name, and the qualifier C# needs for it (a module's name), if any.</summary>
@@ -421,11 +423,11 @@ internal sealed partial class VbConverter {
   private string MemberName(VbTypeSymbol? type, string identifier, bool callee, IReadOnlyList<VbType?>? typeArguments) {
     if (type?.Find(identifier) is { } member)
       return this.MemberText(member, callee, typeArguments);
-    return CSharpWriter.Name(identifier) + this.TypeArguments(typeArguments);
+    return this.InQuery(CSharpWriter.Name(identifier)) + this.TypeArguments(typeArguments);
   }
 
   private string MemberText(VbMemberSymbol member, bool callee, IReadOnlyList<VbType?>? typeArguments) {
-    var name = CSharpWriter.Name(member.Name) + this.TypeArguments(typeArguments);
+    var name = this.InQuery(CSharpWriter.Name(member.Name)) + this.TypeArguments(typeArguments);
     if (!callee && member.Kind == VbMemberKind.Method)
       return name + "()";
     if (!callee && member.IsParameterized)
@@ -490,8 +492,8 @@ internal sealed partial class VbConverter {
     var arguments = invocation.Arguments;
     var open = invocation.NullConditional ? "?[" : "[";
 
-    // A sequence of XML elements indexed as Visual Basic indexes a queryable source: ElementAtOrDefault.
-    if (!invocation.NullConditional && arguments is [{ Name: null, Value: { } index }] && this.IsXmlSequence(target)) {
+    // A sequence (XML elements, a query) indexed as Visual Basic indexes a queryable source: ElementAtOrDefault.
+    if (!invocation.NullConditional && arguments is [{ Name: null, Value: { } index }] && this.IsSequence(target)) {
       this.Using("System.Linq");
       return new(this.Expr(target).AsPrimary + ".ElementAtOrDefault(" + this.Expr(index).Text + ")");
     }
@@ -1192,14 +1194,16 @@ internal sealed partial class VbConverter {
         };
       case VbInterpolatedString:
         return "string";
+      case VbQuery query:
+        return this.InferType(query);
       case VbXmlMemberAccess axis:
         return axis.Axis == VbXmlAxis.Attribute ? "string" : XmlSequence;
       case VbGetXmlNamespace:
         return "XNamespace";
       case VbMemberAccess { Operator: ".", Target: { } sequence } value when value.Identifier.Equals("Value", StringComparison.OrdinalIgnoreCase) && this.IsXmlSequence(sequence):
         return "string";
-      case VbInvocation { Arguments: [{ Name: null, Value: not null }], NullConditional: false } element when this.IsXmlSequence(element.Target):
-        return "XElement";
+      case VbInvocation { Arguments: [{ Name: null, Value: not null }], NullConditional: false } element when this.IsSequence(element.Target):
+        return ElementTypeOf(this.InferType(element.Target));
       case VbXmlLiteral xml:
         return xml.Root switch {
           VbXmlDocument => "XDocument",
@@ -1250,6 +1254,8 @@ internal sealed partial class VbConverter {
           case VbName name when this.MemberOfScope(name.Identifier) is { Member: { Kind: VbMemberKind.Field, Arrays.Count: > 0 } field }:
             return field.Type is null ? null : this.TypeName(field.Type);
         }
+        if (invocation.Arguments.Count == 0)
+          return type;
         if (type == "string")
           return "char";
         if (type is not null && type.EndsWith(']'))

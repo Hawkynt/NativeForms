@@ -41,6 +41,7 @@ internal static class VbSemanticRepair {
         var fixer = new Fixer(compilation.GetSemanticModel(tree), tree, token);
         fixer.Placeholders(force: force || last || round >= 6);
         fixer.RedundantConversions();
+        fixer.Queries();
         foreach (var diagnostic in diagnostics.GetValueOrDefault(tree, []))
           fixer.Fix(diagnostic);
         if (fixer.Apply() is { } text) {
@@ -172,6 +173,102 @@ internal static class VbSemanticRepair {
       }
     }
 
+    /// <summary>
+    /// What a query expression leaves to the types: methods named without parentheses, and the range variables of a
+    /// collection that is not generic (Visual Basic reads its elements as <c>Object</c>) or that declare another type
+    /// than its elements have, which Visual Basic converts where C#'s <c>Cast&lt;T&gt;()</c> only unboxes.
+    /// </summary>
+    internal void Queries() {
+      foreach (var node in _root.DescendantNodes()) {
+        ExpressionSyntax[] values = node switch {
+          FromClauseSyntax from => [from.Expression],
+          JoinClauseSyntax join => [join.InExpression, join.LeftExpression, join.RightExpression],
+          LetClauseSyntax let => [let.Expression],
+          WhereClauseSyntax where => [where.Condition],
+          OrderingSyntax ordering => [ordering.Expression],
+          SelectClauseSyntax select => [select.Expression],
+          GroupClauseSyntax group => [group.GroupExpression, group.ByExpression],
+          _ => [],
+        };
+        foreach (var value in values)
+          if (this.IsUncalledMethod(value))
+            this.Replace(value, value + "()");
+        switch (node) {
+          case FromClauseSyntax from:
+            this.RangeVariable(from.Type, from.Identifier, from.Expression);
+            break;
+          case JoinClauseSyntax join:
+            this.RangeVariable(join.Type, join.Identifier, join.InExpression);
+            this.JoinKeys(join.LeftExpression, join.RightExpression);
+            break;
+        }
+      }
+    }
+
+    /// <summary>C# wants both keys of a join to have one type; Visual Basic converts the narrower one.</summary>
+    private void JoinKeys(ExpressionSyntax left, ExpressionSyntax right) {
+      if (left is AnonymousObjectCreationExpressionSyntax { Initializers: var outer } && right is AnonymousObjectCreationExpressionSyntax { Initializers: var inner }) {
+        foreach (var (a, b) in outer.Zip(inner))
+          this.JoinKeys(a.Expression, b.Expression);
+        return;
+      }
+      if (model.GetTypeInfo(left, token).Type is not { } from || model.GetTypeInfo(right, token).Type is not { } to || from is IErrorTypeSymbol || to is IErrorTypeSymbol
+          || SymbolEqualityComparer.Default.Equals(from, to))
+        return;
+      if (model.Compilation.ClassifyConversion(from, to).IsImplicit)
+        this.Replace(left, "(" + to.ToMinimalDisplayString(model, left.SpanStart) + ")" + Operand(left));
+      else if (model.Compilation.ClassifyConversion(to, from).IsImplicit)
+        this.Replace(right, "(" + from.ToMinimalDisplayString(model, right.SpanStart) + ")" + Operand(right));
+    }
+
+    /// <summary>Whether an expression names a method that takes no arguments without calling it.</summary>
+    private bool IsUncalledMethod(ExpressionSyntax expression) {
+      if (expression is not (IdentifierNameSyntax or MemberAccessExpressionSyntax) || model.GetTypeInfo(expression, token).Type is not (null or IErrorTypeSymbol))
+        return false;
+      if (model.GetMemberGroup(expression, token).Any(s => s is IMethodSymbol { Parameters.Length: 0 }))
+        return true;
+      return expression is MemberAccessExpressionSyntax access && model.GetTypeInfo(access.Expression, token).Type is { } receiver and not IErrorTypeSymbol
+        && model.LookupSymbols(access.Name.SpanStart, receiver, access.Name.Identifier.ValueText, includeReducedExtensionMethods: true).Any(s => s is IMethodSymbol { Parameters.Length: 0 });
+    }
+
+    private void RangeVariable(TypeSyntax? type, SyntaxToken variable, ExpressionSyntax source) {
+      // Inside a query that does not bind, the model gives no type; the source on its own has one.
+      if ((model.GetTypeInfo(source, token).Type ?? model.GetSpeculativeTypeInfo(source.SpanStart, source, SpeculativeBindingOption.BindAsExpression).Type) is not { } collection || collection is IErrorTypeSymbol)
+        return;
+      var element = ElementType(collection);
+      var generic = element is not null;
+      if (!generic) {
+        if (collection.AllInterfaces.Append(collection).All(i => i.SpecialType != SpecialType.System_Collections_IEnumerable)) {
+          // Visual Basic queries a DataTable, or any type with AsEnumerable, through that method.
+          if (model.LookupSymbols(source.SpanStart, collection, "AsEnumerable", includeReducedExtensionMethods: true).Any(s => s is IMethodSymbol { Parameters.Length: 0 }))
+            this.Replace(source, Operand(source) + ".AsEnumerable()");
+          return;
+        }
+        element = model.Compilation.GetSpecialType(SpecialType.System_Object);
+        if (type is null)
+          this.Replace(new TextSpan(variable.SpanStart, 0), "object ");
+      }
+      if (type is null || element is IErrorTypeSymbol || model.GetTypeInfo(type, token).Type is not { } declared || declared is IErrorTypeSymbol)
+        return;
+      if (SymbolEqualityComparer.Default.Equals(element, declared)) {
+        // The elements of a collection that is not generic take their type from the clause.
+        if (generic)
+          this.Replace(TextSpan.FromBounds(type.SpanStart, variable.SpanStart), "");
+        return;
+      }
+      var item = SyntaxFactory.IdentifierName(variable);
+      var widened = model.Compilation.ClassifyConversion(element!, declared) is { IsImplicit: true, IsReference: false, IsBoxing: false } ? "(" + type + ")" + item : null;
+      if ((declared.IsValueType || declared.SpecialType == SpecialType.System_String) && (this.Convert(item, element!, declared) ?? widened) is { } converted
+          && this.Replace(source, Operand(source) + (generic ? "" : ".Cast<object>()") + ".Select(" + variable.Text + " => " + converted + ")"))
+        this.Replace(TextSpan.FromBounds(type.SpanStart, variable.SpanStart), "");
+    }
+
+    /// <summary>The <c>T</c> of the one <c>IEnumerable&lt;T&gt;</c> a type is or implements.</summary>
+    private static ITypeSymbol? ElementType(ITypeSymbol type) {
+      var sequences = type.AllInterfaces.Append(type).OfType<INamedTypeSymbol>().Where(i => i.OriginalDefinition.SpecialType == SpecialType.System_Collections_Generic_IEnumerable_T).ToList();
+      return sequences.Count == 1 ? sequences[0].TypeArguments[0] : null;
+    }
+
     private static bool NeedsParentheses(ExpressionSyntax expression) => expression.Parent is ExpressionSyntax and not ParenthesizedExpressionSyntax;
 
     private string Divide(List<ExpressionSyntax> args, List<ITypeSymbol?> types) {
@@ -226,6 +323,21 @@ internal static class VbSemanticRepair {
         case "CS8917" when node is ExpressionSyntax inferred && model.GetSymbolInfo(inferred, token).CandidateSymbols.Any(s => s is IMethodSymbol { Parameters.Length: 0 }):
           this.Replace(inferred, inferred + "()");
           break;
+        case "CS0446" when node is ExpressionSyntax sequence && this.IsUncalledMethod(sequence):
+          this.Replace(sequence, sequence + "()");
+          break;
+        case "CS0119" when (node.Parent is MemberAccessExpressionSyntax named && named.Name == node ? named : node) is ExpressionSyntax uncalled && this.IsUncalledMethod(uncalled):
+          this.Replace(uncalled, uncalled + "()");
+          break;
+        case "CS0828" when node.FirstAncestorOrSelf<AnonymousObjectMemberDeclaratorSyntax>() is { } member && this.IsUncalledMethod(member.Expression):
+          // C# names the member after the method only while it is not called.
+          this.Replace(member, (member.NameEquals ?? SyntaxFactory.NameEquals(((member.Expression as MemberAccessExpressionSyntax)?.Name ?? (SimpleNameSyntax)member.Expression).Identifier.ValueText + " ")).ToString().TrimEnd() + " " + member.Expression + "()");
+          break;
+        case "CS8122" when node.FirstAncestorOrSelf<IsPatternExpressionSyntax>() is { } test:
+          // An expression tree (a query on an IQueryable) takes no pattern.
+          if (test.Pattern is ConstantPatternSyntax or UnaryPatternSyntax { Pattern: ConstantPatternSyntax })
+            this.Replace(TextSpan.FromBounds(test.IsKeyword.SpanStart, test.Pattern.Span.End), test.Pattern is ConstantPatternSyntax ? "== null" : "!= null");
+          break;
         case "CS0428":
           if (node is ExpressionSyntax group)
             this.Replace(group, group + "()");
@@ -268,10 +380,17 @@ internal static class VbSemanticRepair {
 
     private void CallToElementAccess(SyntaxNode node) {
       var call = node.AncestorsAndSelf().OfType<InvocationExpressionSyntax>().FirstOrDefault(i => i.Expression.Span.Contains(node.Span));
-      if (call is null || call.ArgumentList.Arguments.Count == 0)
+      if (call is null)
         return;
+      if (call.ArgumentList.Arguments.Count == 0) {
+        // Visual Basic allows empty parentheses after a property.
+        if (model.GetSymbolInfo(call.Expression, token) is { CandidateReason: CandidateReason.NotInvocable, CandidateSymbols: [IPropertySymbol, ..] })
+          this.Replace(call, call.Expression.ToString());
+        return;
+      }
       var symbol = model.GetSymbolInfo(call.Expression, token);
-      if (symbol.Symbol is IMethodSymbol || symbol.CandidateSymbols.Any(s => s is IMethodSymbol) && symbol.Symbol is null && symbol.CandidateReason != CandidateReason.NotInvocable)
+      // F()(0) indexes what the method F returns.
+      if (call.Expression is not InvocationExpressionSyntax && symbol.Symbol is IMethodSymbol || symbol.CandidateSymbols.Any(s => s is IMethodSymbol) && symbol.Symbol is null && symbol.CandidateReason != CandidateReason.NotInvocable)
         return;
       if (model.GetTypeInfo(call.Expression, token).Type?.TypeKind == TypeKind.Delegate)
         return;
@@ -279,7 +398,13 @@ internal static class VbSemanticRepair {
     }
 
     private void ElementAccessToCall(SyntaxNode node) {
-      if (node.AncestorsAndSelf().OfType<ElementAccessExpressionSyntax>().FirstOrDefault() is { } access)
+      if (node.AncestorsAndSelf().OfType<ElementAccessExpressionSyntax>().FirstOrDefault() is not { } access)
+        return;
+      // Visual Basic indexes any sequence, as the result of a query.
+      if (access.ArgumentList.Arguments.Count == 1 && model.GetTypeInfo(access.Expression, token).Type is { } type && ElementType(type) is not null) {
+        _usings.Add("System.Linq");
+        this.Replace(access, access.Expression + ".ElementAtOrDefault(" + access.ArgumentList.Arguments + ")");
+      } else
         this.Replace(access, access.Expression + "(" + access.ArgumentList.Arguments + ")");
     }
 

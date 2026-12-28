@@ -28,6 +28,10 @@ internal static class VbWalker {
 
   private static IEnumerable<VbNode> Arguments(IEnumerable<VbArgument> arguments) => arguments.SelectMany(a => Of(a.LowerBound, a.Value));
 
+  private static IEnumerable<VbNode> Range(VbCollectionRange range) => range.Joins.Prepend<VbNode>(range.Source);
+
+  private static IEnumerable<VbNode> Into(IEnumerable<VbAggregation>? aggregations) => (aggregations ?? []).SelectMany(a => Of(a.Argument));
+
   internal static IEnumerable<VbNode> Children(VbNode node) => node switch {
     VbMemberAccess n => Of(n.Target),
     VbInvocation n => Of(n.Target).Concat(Arguments(n.Arguments)),
@@ -46,6 +50,16 @@ internal static class VbWalker {
     VbInterpolatedString n => n.Parts.Select(p => p.Expression).OfType<VbNode>(),
     VbXmlLiteral n => n.Embedded,
     VbXmlMemberAccess n => Of(n.Target),
+    VbQuery n => n.Clauses,
+    VbFromClause n => n.Ranges.SelectMany(Range),
+    VbWhereClause n => Of(n.Condition),
+    VbLetClause n => n.Items.Select(i => i.Value),
+    VbSelectClause n => n.Items.Select(i => i.Value),
+    VbPartitionClause n => Of(n.Value),
+    VbOrderByClause n => n.Keys.Select(k => k.Key),
+    VbJoinClause n => Range(n.Range).Concat(n.Conditions.SelectMany(c => Of(c.Left, c.Right))).Concat(Into(n.Into)),
+    VbGroupByClause n => n.Items.Concat(n.Keys).Select(i => i.Value).Concat(Into(n.Into)),
+    VbAggregateClause n => n.Clauses.Concat(Into(n.Into)),
     VbLocalDeclaration n => n.Declarators.SelectMany(d => Of(d.Value).Concat(d.Names.SelectMany(m => m.Arrays.SelectMany(a => Arguments(a.Bounds ?? []))))),
     VbAssignment n => Of(n.Target, n.Value),
     VbExpressionStatement n => Of(n.Expression),

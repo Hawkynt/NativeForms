@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Design.VisualBasic;
 /// <remarks>
 /// Implicit line continuation (VB spec 13.3.2) is applied where the grammar allows a break: after a comma, an
 /// opening parenthesis or brace, a binary or assignment operator, <c>:=</c> and a member access dot; before a
-/// closing parenthesis or brace; and after an attribute block that precedes a declaration. A statement the
+/// closing parenthesis or brace; around the words of a query; and after an attribute block that precedes a declaration. A statement the
 /// parser cannot read becomes <see cref="VbUnsupportedStatement"/> or <see cref="VbUnsupportedDeclaration"/>,
 /// with a diagnostic, and parsing resumes on the next line.
 /// </remarks>
@@ -1208,6 +1208,7 @@ internal sealed class VbParser {
     this.Next();
     var variable = this.LoopVariable();
     this.ExpectKeyword("In");
+    this.SkipLineEnds();
     var collection = this.Expression();
     this.EndStatement();
     var block = this.Block(t => t.IsKeyword("Next"));
@@ -1539,10 +1540,8 @@ internal sealed class VbParser {
     if (!token.Escaped && token.TypeCharacter is null) {
       if ((token.IsWord("Async") || token.IsWord("Iterator")) && this.PeekAt(1) is { Kind: VbTokenKind.Keyword, Keyword: "Function" or "Sub" })
         return this.Lambda(first);
-      if ((token.IsWord("From") || token.IsWord("Aggregate")) && this.PeekAt(1).Kind == VbTokenKind.Identifier && this.PeekAt(2).IsKeyword("In") || token.IsWord("From") && this.PeekAt(2).IsKeyword("As")) {
-        this.SkipQuery();
-        return this.Node(new VbUnsupportedExpression("Query expression"), first);
-      }
+      if (this.AtQuery(_p))
+        return this.Query();
     }
     this.Next();
     var typeArguments = this.Current.Is("(") && this.PeekAt(1).IsKeyword("Of") ? this.TypeArgumentList() : null;
@@ -1690,7 +1689,8 @@ internal sealed class VbParser {
       this.Next();
       return this.Node(new VbNew(type, arguments) { Members = this.FieldInitializers() }, first);
     }
-    if (this.Current.IsWord("From")) {
+    // "In New List(Of T) From y In …" goes on with a query clause, not with a collection initializer.
+    if (this.Current.IsWord("From") && _tokens[this.SkipLineEndsFrom(_p + 1)].Is("{")) {
       this.Next();
       this.SkipLineEnds();
       return this.Node(new VbNew(type, arguments) { Collection = (VbCollectionLiteral)this.CollectionLiteral() }, first);
@@ -1822,18 +1822,230 @@ internal sealed class VbParser {
     }
   }
 
-  private void SkipQuery() {
-    var depth = 0;
-    while (this.Current.Kind != VbTokenKind.EndOfFile) {
-      if (this.Current.Is("(") || this.Current.Is("{"))
-        ++depth;
-      else if (this.Current.Is(")") || this.Current.Is("}")) {
-        if (depth == 0)
-          return;
-        --depth;
-      } else if (depth == 0 && (this.Current.IsTerminator || this.Current.Is(",")))
-        return;
-      this.Next();
+  // ---- Query expressions (VB spec 11.21) ---------------------------------------------------------------
+
+  /// <summary>The index of the first token at or after <paramref name="i"/> that is no line end.</summary>
+  private int SkipLineEndsFrom(int i) {
+    while (_tokens[i].Kind == VbTokenKind.EndOfLine)
+      ++i;
+    return i;
+  }
+
+  /// <summary>Whether <c>From</c> or <c>Aggregate</c> at <paramref name="i"/> starts a query: a range variable and <c>In</c> or <c>As</c> follow.</summary>
+  private bool AtQuery(int i) {
+    if (!_tokens[i].IsWord("From") && !_tokens[i].IsWord("Aggregate"))
+      return false;
+    return this.AtCollectionRange(i + 1);
+  }
+
+  private bool AtCollectionRange(int i) {
+    i = this.SkipLineEndsFrom(i);
+    if (_tokens[i].Kind != VbTokenKind.Identifier)
+      return false;
+    if (_tokens[++i].Is("?"))
+      ++i;
+    i = this.SkipLineEndsFrom(i);
+    return _tokens[i].IsKeyword("In") || _tokens[i].IsKeyword("As");
+  }
+
+  /// <summary>
+  /// Whether a query clause follows, on this line or after line ends (VB spec 13.3.2 continues a line before a query
+  /// operator); steps over the line ends if so. As for the Visual Basic compiler, any line that starts with such a
+  /// word goes on with the query, except <c>Select Case</c>; a blank or comment line in between ends the query.
+  /// </summary>
+  private bool AtClause() {
+    var i = this.Current.Kind == VbTokenKind.EndOfLine ? _p + 1 : _p;
+    var token = _tokens[i];
+    if (token.Kind is not (VbTokenKind.Identifier or VbTokenKind.Keyword) || token.Escaped)
+      return false;
+    // An identifier or keyword always has a token after it: the end of the file at the least.
+    var next = _tokens[i + 1];
+    var clause = token.Keyword switch {
+      "Select" => !next.IsKeyword("Case"),
+      "Let" => true,
+      not null => false,
+      _ => token.IsWord("Where") || token.IsWord("Skip") || token.IsWord("Take") || token.IsWord("Group") || token.IsWord("Distinct")
+        || token.IsWord("Order") && _tokens[this.SkipLineEndsFrom(i + 1)].IsWord("By")
+        || token.IsWord("Join") && this.AtCollectionRange(i + 1)
+        || this.AtQuery(i),
+    };
+    if (clause)
+      _p = i;
+    return clause;
+  }
+
+  /// <summary>Accepts a word of a query clause, with line ends allowed before and after it.</summary>
+  private bool AcceptQueryWord(string word) {
+    var i = this.SkipLineEndsFrom(_p);
+    if (!_tokens[i].IsWord(word))
+      return false;
+    _p = i + 1;
+    this.SkipLineEnds();
+    return true;
+  }
+
+  private void ExpectQueryWord(string word) {
+    if (!this.AcceptQueryWord(word))
+      throw new SyntaxError($"Expected '{word}' but found '{Describe(this.Current)}'.");
+  }
+
+  private VbQuery Query() {
+    var first = _p;
+    var clauses = new List<VbQueryClause>();
+    if (this.Current.IsWord("Aggregate"))
+      clauses.Add(this.QueryClause());
+    else
+      do
+        clauses.Add(this.QueryClause());
+      while (this.AtClause());
+    return this.Node(new VbQuery(clauses), first);
+  }
+
+  private VbQueryClause QueryClause() {
+    var first = _p;
+    var token = this.Next();
+    this.SkipLineEnds();
+    switch (token.Keyword ?? token.Identifier!.ToUpperInvariant()) {
+      case "FROM":
+        return this.Node(new VbFromClause(this.CollectionRanges()), first);
+      case "WHERE":
+        return this.Node(new VbWhereClause(this.Expression()), first);
+      case "Let":
+        return this.Node(new VbLetClause(this.ExpressionRanges()), first);
+      case "Select":
+        return this.Node(new VbSelectClause(this.ExpressionRanges()), first);
+      case "DISTINCT":
+        // A line end after Distinct may end the statement.
+        while (_p > first + 1)
+          --_p;
+        return this.Node(new VbDistinctClause(), first);
+      case "SKIP" or "TAKE":
+        return this.Node(new VbPartitionClause(token.IsWord("Skip") ? "Skip" : "Take", this.AcceptQueryWord("While"), this.Expression()), first);
+      case "ORDER": {
+        this.ExpectQueryWord("By");
+        var keys = new List<(VbExpression, bool)>();
+        do {
+          this.SkipLineEnds();
+          var key = this.Expression();
+          var end = _p;
+          var descending = this.AcceptQueryWord("Descending");
+          if (descending || this.AcceptQueryWord("Ascending"))
+            // As after Distinct: only the word itself belongs to the clause.
+            _p = this.SkipLineEndsFrom(end) + 1;
+          keys.Add((key, descending));
+        } while (this.Accept(","));
+        return this.Node(new VbOrderByClause(keys), first);
+      }
+      case "JOIN":
+        return this.Join(first, group: false);
+      case "GROUP": {
+        if (this.Current.IsWord("Join") && this.AtCollectionRange(_p + 1)) {
+          this.Next();
+          this.SkipLineEnds();
+          return this.Join(first, group: true);
+        }
+        var items = this.AcceptQueryWord("By") ? null : this.ExpressionRanges();
+        if (items is not null)
+          this.ExpectQueryWord("By");
+        var keys = this.ExpressionRanges();
+        this.ExpectQueryWord("Into");
+        return this.Node(new VbGroupByClause(items ?? [], keys, this.Aggregations()), first);
+      }
+      case "AGGREGATE": {
+        var start = _p;
+        var clauses = new List<VbQueryClause> { this.Node(new VbFromClause(this.CollectionRanges()), start) };
+        while (this.AtClause())
+          clauses.Add(this.QueryClause());
+        this.ExpectQueryWord("Into");
+        return this.Node(new VbAggregateClause(clauses, this.Aggregations()), first);
+      }
     }
+    throw new SyntaxError($"Unexpected '{token.Text}' in a query.");
+  }
+
+  private List<VbCollectionRange> CollectionRanges() {
+    var result = new List<VbCollectionRange>();
+    do {
+      this.SkipLineEnds();
+      result.Add(this.CollectionRange());
+    } while (this.Accept(","));
+    return result;
+  }
+
+  private VbCollectionRange CollectionRange() {
+    var name = this.ExpectIdentifier();
+    this.Accept("?");
+    var type = this.AcceptQueryWord("As") ? this.Type() : null;
+    this.ExpectQueryWord("In");
+    return new(name, type, this.Expression());
+  }
+
+  private List<VbExpressionRange> ExpressionRanges() {
+    var result = new List<VbExpressionRange>();
+    do {
+      this.SkipLineEnds();
+      VbToken? name = null;
+      VbType? type = null;
+      if (this.Current.Kind == VbTokenKind.Identifier && (this.PeekAt(1).Is("=") || this.PeekAt(1).IsKeyword("As") || this.PeekAt(1).Is("?") && this.PeekAt(2).Is("="))) {
+        name = this.Next();
+        this.Accept("?");
+        type = this.AcceptKeyword("As") ? this.Type() : null;
+        this.Expect("=");
+        this.SkipLineEnds();
+      }
+      result.Add(new(name, type, this.Expression()));
+    } while (this.Accept(","));
+    return result;
+  }
+
+  /// <summary><c>y In ys [Join …] On a Equals b [And …] [Into …]</c>, after the word <c>Join</c>.</summary>
+  private VbJoinClause Join(int first, bool group) {
+    var range = this.CollectionRange();
+    var joins = new List<VbJoinClause>();
+    while (this.AtClause() && (this.Current.IsWord("Join") || this.Current.IsWord("Group") && this.PeekAt(1).IsWord("Join")))
+      joins.Add((VbJoinClause)this.QueryClause());
+    this.ExpectQueryWord("On");
+    var conditions = new List<(VbExpression, VbExpression)>();
+    do {
+      // The keys bind tighter than a comparison, so And joins conditions.
+      var left = this.Shift();
+      this.ExpectQueryWord("Equals");
+      conditions.Add((left, this.Shift()));
+    } while (this.AcceptQueryWord("And"));
+    IReadOnlyList<VbAggregation>? into = null;
+    if (group) {
+      this.ExpectQueryWord("Into");
+      into = this.Aggregations();
+    }
+    return this.Node(new VbJoinClause(range with { Joins = joins }, conditions, into), first);
+  }
+
+  private List<VbAggregation> Aggregations() {
+    var result = new List<VbAggregation>();
+    do {
+      this.SkipLineEnds();
+      VbToken? alias = null;
+      if (this.Current.Kind == VbTokenKind.Identifier && this.PeekAt(1).Is("=")) {
+        alias = this.Next();
+        this.Next();
+        this.SkipLineEnds();
+      }
+      var function = this.ExpectIdentifier();
+      if (function.IsWord("Group") && !this.Current.Is("(")) {
+        result.Add(new(alias, function, null, true));
+        continue;
+      }
+      VbExpression? argument = null;
+      if (this.Accept("(")) {
+        if (!this.BeforeClosing(")")) {
+          this.SkipLineEnds();
+          argument = this.Expression();
+          this.BeforeClosing(")");
+        }
+        this.Expect(")");
+      }
+      result.Add(new(alias, function, argument, false));
+    } while (this.Accept(","));
+    return result;
   }
 }

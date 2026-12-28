@@ -202,9 +202,80 @@ internal sealed class VbGetXmlNamespace(string prefix) : VbExpression {
   internal string Prefix { get; } = prefix;
 }
 
-/// <summary>An expression the converter does not translate (malformed XML literals, query expressions); <see cref="What"/> names it.</summary>
+/// <summary>An expression the converter does not translate (malformed XML literals); <see cref="What"/> names it.</summary>
 internal sealed class VbUnsupportedExpression(string what) : VbExpression {
   internal string What { get; } = what;
+}
+
+// ---- Query expressions (VB spec 11.21) --------------------------------------------------------------------
+
+/// <summary><c>From x In xs Where … Select …</c>, or a query that starts with <c>Aggregate</c> and gives one value.</summary>
+internal sealed class VbQuery(IReadOnlyList<VbQueryClause> clauses) : VbExpression {
+  internal IReadOnlyList<VbQueryClause> Clauses { get; } = clauses;
+}
+
+internal abstract class VbQueryClause : VbNode;
+
+/// <summary><c>x As T In source</c>. In a <c>Join</c>, <see cref="Joins"/> are the joins nested between it and its <c>On</c>.</summary>
+internal sealed record VbCollectionRange(VbToken Name, VbType? Type, VbExpression Source) {
+  internal IReadOnlyList<VbJoinClause> Joins { get; init; } = [];
+}
+
+/// <summary>An item of <c>Select</c>, <c>Let</c> or <c>Group By</c>: <c>x.Name</c>, or <c>n As T = x.Name</c>.</summary>
+internal sealed record VbExpressionRange(VbToken? Name, VbType? Type, VbExpression Value);
+
+/// <summary>An item of <c>Into</c>: <c>n = Sum(x.Price)</c>, <c>Count()</c>, or <c>Group</c> (<see cref="IsGroup"/>).</summary>
+internal sealed record VbAggregation(VbToken? Alias, VbToken Function, VbExpression? Argument, bool IsGroup) {
+  internal VbToken Name => this.Alias ?? this.Function;
+}
+
+internal sealed class VbFromClause(IReadOnlyList<VbCollectionRange> ranges) : VbQueryClause {
+  internal IReadOnlyList<VbCollectionRange> Ranges { get; } = ranges;
+}
+
+internal sealed class VbWhereClause(VbExpression condition) : VbQueryClause {
+  internal VbExpression Condition { get; } = condition;
+}
+
+internal sealed class VbLetClause(IReadOnlyList<VbExpressionRange> items) : VbQueryClause {
+  internal IReadOnlyList<VbExpressionRange> Items { get; } = items;
+}
+
+internal sealed class VbSelectClause(IReadOnlyList<VbExpressionRange> items) : VbQueryClause {
+  internal IReadOnlyList<VbExpressionRange> Items { get; } = items;
+}
+
+internal sealed class VbDistinctClause : VbQueryClause;
+
+/// <summary><c>Skip n</c>, <c>Take n</c>, or with <see cref="IsWhile"/> <c>Skip While c</c>, <c>Take While c</c>.</summary>
+internal sealed class VbPartitionClause(string @operator, bool isWhile, VbExpression value) : VbQueryClause {
+  internal string Operator { get; } = @operator;
+  internal bool IsWhile { get; } = isWhile;
+  internal VbExpression Value { get; } = value;
+}
+
+internal sealed class VbOrderByClause(IReadOnlyList<(VbExpression Key, bool Descending)> keys) : VbQueryClause {
+  internal IReadOnlyList<(VbExpression Key, bool Descending)> Keys { get; } = keys;
+}
+
+/// <summary><c>Join y In ys On x.Id Equals y.Id</c>; <c>Group Join</c> also has <see cref="Into"/>.</summary>
+internal sealed class VbJoinClause(VbCollectionRange range, IReadOnlyList<(VbExpression Left, VbExpression Right)> conditions, IReadOnlyList<VbAggregation>? into) : VbQueryClause {
+  internal VbCollectionRange Range { get; } = range;
+  internal IReadOnlyList<(VbExpression Left, VbExpression Right)> Conditions { get; } = conditions;
+  internal IReadOnlyList<VbAggregation>? Into { get; } = into;
+}
+
+/// <summary><c>Group items By keys Into …</c>; no items means every range variable.</summary>
+internal sealed class VbGroupByClause(IReadOnlyList<VbExpressionRange> items, IReadOnlyList<VbExpressionRange> keys, IReadOnlyList<VbAggregation> into) : VbQueryClause {
+  internal IReadOnlyList<VbExpressionRange> Items { get; } = items;
+  internal IReadOnlyList<VbExpressionRange> Keys { get; } = keys;
+  internal IReadOnlyList<VbAggregation> Into { get; } = into;
+}
+
+/// <summary><c>Aggregate y In ys … Into …</c>; <see cref="Clauses"/> starts with its collections as a <c>From</c>.</summary>
+internal sealed class VbAggregateClause(IReadOnlyList<VbQueryClause> clauses, IReadOnlyList<VbAggregation> into) : VbQueryClause {
+  internal IReadOnlyList<VbQueryClause> Clauses { get; } = clauses;
+  internal IReadOnlyList<VbAggregation> Into { get; } = into;
 }
 
 // ---- Declarators and parameters ---------------------------------------------------------------------------

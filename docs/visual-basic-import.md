@@ -29,8 +29,9 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 5. **Repair** compiles the converted project against the .NET desktop reference assemblies and the
    project's references, and fixes what the errors point at, repeating until nothing changes: calls that are
    element accesses, methods called without parentheses, names in another case, partially qualified
-   namespaces (`IO.File` under `Imports System`), and implicit conversions, which become Visual Basic's
-   explicit ones. Integer and floating division, `\` and `Not` on operands of unknown type are settled here.
+   namespaces (`IO.File` under `Imports System`), the sources and join keys of queries, and implicit
+   conversions, which become Visual Basic's explicit ones. Integer and floating division, `\` and `Not` on
+   operands of unknown type are settled here.
 6. **Project conversion** turns the `.vbproj` into a `.csproj` (Visual Basic properties, imports and
    generated items removed, `My Project` designer files replaced), renames project references and solution
    entries, and writes `Program.cs` when Visual Basic generated the entry point.
@@ -101,6 +102,11 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `Error number` | `throw ProjectData.CreateProjectError(number)`, the exception the runtime maps the number to, with `Err` set |
 | XML literal `<a b=<%= x %>>text<%= y %></a>`, `<?xml …?>` document, `<!-- -->`, `<![CDATA[…]]>`, `<?pi …?>` | `new XElement("a", …)`, `XDocument`, `XComment`, `XCData`, `XProcessingInstruction`, built as Visual Basic builds them: whitespace-only text dropped, an attribute whose value is `Nothing` left out, `<a></a>` non-empty, prefixes resolved from the literal's `xmlns` attributes and `Imports <xmlns:p="…">` (declared on the root element) |
 | XML axis properties `x.<a>`, `x...<a>`, `x.@a`, `x.@a = v`; `GetXmlNamespace(p)` | `x.Elements(name)`, `x.Descendants(name)`, `(string)x.Attribute(name)`, `x.SetAttributeValue(name, v)` (removes the attribute for `Nothing`); `XNamespace.Get("…")`. Element names take the imported default namespace, attribute names only an explicit prefix. On a sequence of elements `.Value` and `.@a` act on its first element (`FirstOrDefault()?.Value`) and `(i)` is `ElementAtOrDefault(i)`, as in Visual Basic |
+| Query expressions, on one line or several: `From x In xs`, `Where`, `Order By`, `Let`, `Join`, `Select`, several range variables | the C# query expression; the `select` Visual Basic implies is written out, `new { x, y }` for several range variables. A declared type (`x As Long`) converts the elements as Visual Basic does |
+| `Group x By k = x.Cat Into Group, Count(), Total = Sum(x.Price)`, `Group Join … Into` | `group x by x.Cat into Group`, `join … into Group`, with `let Count = Group.Count()` for each function that a later clause reads |
+| `Distinct`, `Skip`, `Take`, `Skip While`, `Take While` | the operator called on the query so far, `(from … select …).Distinct()`; clauses after it go on with a new `from` |
+| `Aggregate x In xs Into Sum(x.Price)`; as a clause inside a query | `xs.Sum(x => x.Price)`, several functions `new { Sum = …, Max = … }`; a `let` |
+| `q(i)` on a query result or another `IEnumerable(Of T)` | `q.ElementAtOrDefault(i)` |
 | `CallByName(o, "Name", CallType.Get / Let / Set / Method, args…)` with a literal name | the member access itself: `o.Name`, `o.Name = value;`, `o.Name(args)`, converted as if written so (an indexed property becomes its accessor call or indexer) |
 | Comments, `'''` documentation comments, `#Region` | `//`, `///`, `#region` |
 
@@ -132,6 +138,8 @@ name the `.vb` line it came from as `convertedFrom`.
 - **Unstructured error handling** other than the shapes above (loops or `Select Case` after `On Error Resume
   Next`, `Resume` and `Resume Next` in a handler, several handlers): the statement stays as Visual Basic.
 - **XML literals that are not well-formed**: kept as Visual Basic.
+- **A query `Join` whose `On` does not compare the joined collection with the query**: Visual Basic rejects it too; kept
+  as Visual Basic.
 - **Arrays with a lower bound** other than 0 (`Dim a(1 To 3)`): Visual Basic .NET rejects them (BC32059), so
   such a line is Visual Basic 6 code that never compiled; it is kept as Visual Basic and reported. `0 To n`
   converts.
