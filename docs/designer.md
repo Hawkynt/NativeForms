@@ -2246,6 +2246,8 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   shortcut)`, `new MenuItem(text, items)`, `new ContextMenu(items)`) and `MenuItems.Add(text)` convert too; the
   eight-argument one with merge settings, handlers and items becomes `MenuCompat.SetUp` on a new item, also as the
   `base(…)` call of a deriving class (#1020).
+  A deriving class's `base(text, onClick[, shortcut])` and `base(text, items)` calls get the image argument the
+  `ToolStripMenuItem` constructors take (#1054).
   `MdiList` makes the item the strip's `MdiWindowListItem`, `MergeType` and `MergeOrder` become `MergeAction`
   and `MergeIndex` (`MenuMerge` values to `MergeAction` ones), `GetForm` becomes `FindForm`, and `Parent` reads
   the owner item or strip. `MenuItems[i]` reads the `ToolStripMenuItem` it holds, a `foreach` over `MenuItems`
@@ -2291,6 +2293,15 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   `ShowPanels` in code comes from the compatibility package: a bar the code creates, held in a local or a field,
   shows its `Text` and hides its panels until it is set; for a bar of `InitializeComponent` the label and the
   panels take turns (#1020).
+  A class deriving from `StatusBar` starts the same way: `ShowPanels = false` is the first statement of its
+  constructors (#1054).
+- **Object initializers and deriving classes** (#1054): members set in `new MenuItem { … }`, `new StatusBarPanel { … }`,
+  `new ToolBar { … }` and the like translate in place, one that becomes several members as several, and items listed
+  in `MenuItems`, `Buttons` or `Panels` become the successor's items, a text too. An item with the text `-` or the style
+  `Separator` becomes a `ToolStripSeparator`, and a button with the style `DropDownButton` a `ToolStripDropDownButton`.
+  A member the successor has nothing for is left out and reported. A class that derives from a removed menu, tool bar or
+  status bar, itself or through a class of the project, has the members it inherits translated with and without `this.`,
+  unless it declares one of that name.
 - **`DataGrid`** becomes a `DataGridView`. The table style named by `DataMember` (or the first one) is
   folded into the grid, and its column styles become text and check columns. Each column reads its
   `MappingName` from each `DataRow` or `DataRowView`, with `NullText`, `Format` and `TrueValue`/`FalseValue`.

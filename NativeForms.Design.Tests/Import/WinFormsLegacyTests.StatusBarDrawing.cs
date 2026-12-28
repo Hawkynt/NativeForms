@@ -40,6 +40,7 @@ internal sealed partial class WinFormsLegacyTests {
     namespace Store;
     public class LoggingBar : StatusBar {
       public string Drawn = "";
+      public LoggingBar() => this.ShowPanels = true;
       protected override void OnDrawItem(StatusBarDrawItemEventArgs e) {
         this.Drawn += e.Panel.Text + e.Index + ";";
         base.OnDrawItem(e);

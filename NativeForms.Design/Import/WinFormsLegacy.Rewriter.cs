@@ -85,7 +85,7 @@ internal static partial class WinFormsLegacy {
             members = members.Add(ParseMemberDeclaration(string.Join("\n", member.Split('\n').Select((l, i) => i == 0 ? l : indent + l)))!
               .WithLeadingTrivia(LineFeed, Whitespace(indent)).WithTrailingTrivia(LineFeed));
         }
-        visited = visited.WithMembers(members);
+        visited = visited.WithMembers(this.StatusBarDefaults(node, members, model));
       }
       _class = outer;
       return visited;
@@ -97,7 +97,7 @@ internal static partial class WinFormsLegacy {
         return null;
       }
       if (node.Modifiers.Any(SyntaxKind.OverrideKeyword) && node.ParameterList.Parameters is [var parameter]
-          && this.BaseKind(node) is not Kind.None and var kind && Overrides.TryGetValue((kind, node.Identifier.ValueText), out var target))
+          && project.BaseKind(_class) is not Kind.None and var kind && Overrides.TryGetValue((kind, node.Identifier.ValueText), out var target))
         return this.Override(node, parameter, target);
       return this.WithStatements((MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!);
     }
@@ -230,7 +230,7 @@ internal static partial class WinFormsLegacy {
 
     public override SyntaxNode? VisitArrayCreationExpression(ArrayCreationExpressionSyntax node) {
       var element = node.Type.ElementType;
-      if (project.TypeKind(element, _usesForms) is Kind.MenuItem or Kind.ToolBarButton or Kind.StatusBarPanel && node.Parent is ArgumentSyntax or EqualsValueClauseSyntax) {
+      if (project.TypeKind(element, _usesForms) is Kind.MenuItem or Kind.ToolBarButton or Kind.StatusBarPanel && node.Parent is ArgumentSyntax or EqualsValueClauseSyntax && !this.IsOwnArgument(node.Parent)) {
         var visited = (ArrayCreationExpressionSyntax)base.VisitArrayCreationExpression(node)!;
         return visited.WithType(visited.Type.WithElementType(this.Modern(element, "ToolStripItem")));
       }
@@ -336,7 +336,7 @@ internal static partial class WinFormsLegacy {
       var visited = (ConstructorDeclarationSyntax)base.VisitConstructorDeclaration(node)!;
       if (this.TakeBody(node.SemicolonToken) is { } body)
         visited = visited.WithExpressionBody(null).WithSemicolonToken(default).WithBody(body);
-      return this.MergeItemBase(node, visited);
+      return this.ItemBase(node, this.MergeItemBase(node, visited));
     }
 
     public override SyntaxNode? VisitDestructorDeclaration(DestructorDeclarationSyntax node) {
@@ -386,9 +386,9 @@ internal static partial class WinFormsLegacy {
           this.Record(statement, "StatusBar.ShowPanels", $"The bar shows its panels, or its Text through {label}.");
           return [ParseStatement($"{StatusBarCompat}.SetShowPanels({this.Visit(shown.Expression)}, this.{label}, {this.Visit(show)});").WithLeadingTrivia(statement.GetLeadingTrivia())];
         case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax left, Right: var right }
-            when this.KindOf(left.Expression) is not (Kind.None or Kind.Form) and var kind
+            when this.OwnerKind(left) is not (Kind.None or Kind.Form) and var kind
               && Mapping.FindProperty(Source(kind), left.Name.Identifier.ValueText) is { Translation.Set: { } set } map: {
-          var target = this.Visit(left.Expression)!.ToString();
+          var target = left.Expression is BaseExpressionSyntax ? "this" : this.Visit(left.Expression)!.ToString();
           var value = this.Visit(right)!.ToString();
           if (right is ConditionalExpressionSyntax or BinaryExpressionSyntax && set.Contains("{value} ==", StringComparison.Ordinal))
             value = $"({value})"; // compared as a whole
@@ -405,7 +405,7 @@ internal static partial class WinFormsLegacy {
           return [ParseStatement($"{{ var __index = {at}; {items}.RemoveAt(__index); {items}.Insert(__index, {this.Visit(item)}); }}").WithLeadingTrivia(statement.GetLeadingTrivia())];
         }
         case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee, ArgumentList.Arguments: var arguments }
-            when this.KindOf(callee.Expression) is not (Kind.None or Kind.Form) and var kind
+            when this.OwnerKind(callee) is not (Kind.None or Kind.Form) and var kind
               && Mapping.FindMethod(Source(kind), callee.Name.Identifier.ValueText) is { Translation.Call: { } call } map: {
           var filled = call.Replace("{target}", this.Visit(callee.Expression)!.ToString(), StringComparison.Ordinal);
           for (var i = 0; i < arguments.Count; ++i)
@@ -417,12 +417,12 @@ internal static partial class WinFormsLegacy {
         // (DataGrid.Expand, NavigateTo, …) stays under #if WINFORMS_ORIGINAL instead.
         case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee }
             when callee.Name.Identifier.ValueText is "BeginInit" or "EndInit"
-              && this.KindOf(callee.Expression) is not (Kind.None or Kind.Form) and var kind
+              && this.OwnerKind(callee) is not (Kind.None or Kind.Form) and var kind
               && Mapping.FindMethod(Source(kind), callee.Name.Identifier.ValueText) is { Kind: WinFormsMemberKind.Drop } map:
           this.Record(statement, $"{Source(kind)}.{map.Source}", "Left out: " + map.Note);
           return [];
         case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression or (int)SyntaxKind.SubtractAssignmentExpression, Left: MemberAccessExpressionSyntax left, Right: var right } subscription
-            when this.KindOf(left.Expression) is not (Kind.None or Kind.Form) and var kind
+            when this.OwnerKind(left) is not (Kind.None or Kind.Form) and var kind
               && Mapping.FindEvent(Source(kind), left.Name.Identifier.ValueText) is { Translation.Event: { } target } map: {
           var receiver = this.Visit(left.Expression)!.ToString();
           var handler = (ExpressionSyntax)this.Visit(right is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var method] } ? method.Expression : right)!;
@@ -506,7 +506,7 @@ internal static partial class WinFormsLegacy {
       }
 
       // The form's own members (Form.Menu among them) are the WinForms mapping's.
-      var kind = this.KindOf(node.Expression);
+      var kind = this.OwnerKind(node);
       if (kind is Kind.None or Kind.Form)
         return base.VisitMemberAccessExpression(node);
 
@@ -516,6 +516,9 @@ internal static partial class WinFormsLegacy {
       }
 
       var receiver = (ExpressionSyntax)this.Visit(node.Expression)!;
+      // What the rules and the compatibility package write takes the object as an argument, which base cannot be.
+      if (receiver is BaseExpressionSyntax && (Mapping.FindProperty(Source(kind), name) ?? Mapping.FindMethod(Source(kind), name)) is { Kind: WinFormsMemberKind.Translate or WinFormsMemberKind.Compat })
+        receiver = ThisExpression().WithTriviaFrom(receiver);
       if (this.Special(node, kind, receiver) is { } special)
         return special.WithTriviaFrom(node);
 
@@ -606,9 +609,13 @@ internal static partial class WinFormsLegacy {
         case ParenthesizedExpressionSyntax p:
           return this.KindOf(p.Expression);
         case CastExpressionSyntax c:
-          return project.TypeKind(c.Type, _usesForms);
+          return project.KindOrStrip(c.Type, _usesForms);
         case BinaryExpressionSyntax { RawKind: (int)SyntaxKind.AsExpression, Right: TypeSyntax type }:
-          return project.TypeKind(type, _usesForms);
+          return project.KindOrStrip(type, _usesForms);
+        case ObjectCreationExpressionSyntax creation:
+          return project.KindOrStrip(creation.Type, _usesForms);
+        case ThisExpressionSyntax or BaseExpressionSyntax when project.BaseKind(_class) is var own && IsStrip(own):
+          return own;
         case ThisExpressionSyntax when _class?.IsForm == true:
           return Kind.Form;
         case ElementAccessExpressionSyntax { Expression: MemberAccessExpressionSyntax collection }:
@@ -628,14 +635,18 @@ internal static partial class WinFormsLegacy {
             ("Menu", Kind.Form) => Kind.MainMenu,
             ("ContextMenu", _) => Kind.ContextMenu,
             ("DropDownMenu", Kind.ToolBarButton) => Kind.ContextMenu,
-            _ => _class?.FieldOf(expression) is { } f ? _class.KindOfField(f) : Kind.None,
+            _ => _class?.FieldOf(expression) is { } f ? this.HeldKind(_class, f) : Kind.None,
           };
         case MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Menu" } when _class?.IsForm == true && !_class.AllFields.Contains("Menu"):
           return Kind.MainMenu;
         case MemberAccessExpressionSyntax or IdentifierNameSyntax when _class?.FieldOf(expression) is { } field && !this.Shadowed(expression):
-          return _class.KindOfField(field);
+          return this.HeldKind(_class, field);
         case IdentifierNameSyntax identifier:
-          return this.LocalKind(identifier);
+          return this.LocalType(identifier) switch {
+            ({ } type, _) => project.KindOrStrip(type, _usesForms),
+            (_, { } value) => this.KindOf(value),
+            _ => Kind.None,
+          };
         case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "HitTest" } hit } when this.KindOf(hit.Expression) == Kind.DataGrid:
           return Kind.HitTestInfo;
         default:
@@ -645,33 +656,27 @@ internal static partial class WinFormsLegacy {
 
     private bool Shadowed(ExpressionSyntax expression) => expression is IdentifierNameSyntax identifier && IsLocal(identifier);
 
-    /// <summary>The kind of a local or parameter, from its declared type.</summary>
-    private Kind LocalKind(IdentifierNameSyntax identifier) {
+    /// <summary>The declared type of a local or parameter, or the value a <c>var</c> starts with.</summary>
+    private (TypeSyntax? Type, ExpressionSyntax? Value) LocalType(IdentifierNameSyntax identifier) {
       var name = identifier.Identifier.ValueText;
       for (SyntaxNode? scope = identifier.Parent; scope is not null and not TypeDeclarationSyntax; scope = scope.Parent) {
         switch (scope) {
           case BaseMethodDeclarationSyntax method when method.ParameterList.Parameters.FirstOrDefault(p => p.Identifier.ValueText == name) is { } parameter:
-            return project.TypeKind(parameter.Type, _usesForms);
+            return (parameter.Type, null);
           case LocalFunctionStatementSyntax function when function.ParameterList.Parameters.FirstOrDefault(p => p.Identifier.ValueText == name) is { } parameter:
-            return project.TypeKind(parameter.Type, _usesForms);
+            return (parameter.Type, null);
           case ParenthesizedLambdaExpressionSyntax lambda when lambda.ParameterList.Parameters.FirstOrDefault(p => p.Identifier.ValueText == name) is { } parameter:
-            return project.TypeKind(parameter.Type, _usesForms);
+            return (parameter.Type, null);
           case ForEachStatementSyntax loop when loop.Identifier.ValueText == name:
-            return project.TypeKind(loop.Type, _usesForms);
+            return (loop.Type, null);
           case BlockSyntax block:
             foreach (var local in block.Statements.OfType<LocalDeclarationStatementSyntax>().TakeWhile(s => s.SpanStart < identifier.SpanStart))
               if (local.Declaration.Variables.FirstOrDefault(v => v.Identifier.ValueText == name) is { } variable)
-                return local.Declaration.Type.IsVar
-                  ? variable.Initializer?.Value switch {
-                    ObjectCreationExpressionSyntax creation => project.TypeKind(creation.Type, _usesForms),
-                    { } value => this.KindOf(value),
-                    null => Kind.None,
-                  }
-                  : project.TypeKind(local.Declaration.Type, _usesForms);
+                return local.Declaration.Type.IsVar ? (null, variable.Initializer?.Value) : (local.Declaration.Type, null);
             break;
         }
       }
-      return Kind.None;
+      return default;
     }
 
     #endregion

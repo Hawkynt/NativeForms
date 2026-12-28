@@ -52,6 +52,7 @@ internal sealed partial class WinFormsLegacyTests {
     namespace Store;
     public class CountingBar : StatusBar {
       public string Clicked = "";
+      public CountingBar() => this.ShowPanels = true;
       protected override void OnPanelClick(StatusBarPanelClickEventArgs e) {
         this.Clicked += e.StatusBarPanel.Text + ";";
         base.OnPanelClick(e);
