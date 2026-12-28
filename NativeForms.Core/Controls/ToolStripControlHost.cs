@@ -8,7 +8,8 @@ namespace Hawkynt.NativeForms;
 /// button, a check box — among the buttons, the toolbar counterpart of WinForms
 /// <c>ToolStripControlHost</c>. The <see cref="ToolStrip"/> parents the control into its own
 /// <see cref="Control.Controls"/>, positions it from the item layout, and hides its peer while the
-/// item is pushed into the overflow.
+/// item is pushed into the overflow. In a <see cref="ToolStripDropDown"/> the control is live inside the
+/// popup, in a row as large as the control.
 /// </summary>
 public class ToolStripControlHost : ToolStripItem {
   /// <summary>Creates a host item for the given control.</summary>
@@ -75,9 +76,47 @@ public class ToolStripControlHost : ToolStripItem {
     }
   }
 
+  /// <summary>The size the control asked for before a drop-down stretched it to its row; empty while none did.</summary>
+  private Size _wanted;
+
+  /// <summary>
+  /// What the item takes in a drop-down, <see cref="ToolStripItem.Margin"/> and <see cref="ToolStripItem.Padding"/>
+  /// included: the hosted control's size, or the item's <see cref="ToolStripItem.Size"/> while its
+  /// <see cref="ToolStripItem.AutoSize"/> is off.
+  /// </summary>
+  internal Size DropDownSlotSize {
+    get {
+      var wanted = _wanted.IsEmpty ? this.Control.Size : _wanted;
+      if (this is ToolStripTextBox or ToolStripComboBox)
+        wanted.Width = this.HostWidth;
+
+      var set = this.AutoSize ? Size.Empty : this.Size;
+      return new(
+          (set.Width > 0 ? set.Width : wanted.Width + this.Padding.Horizontal) + this.Margin.Horizontal,
+          (set.Height > 0 ? set.Height : wanted.Height + this.Padding.Vertical) + this.Margin.Vertical);
+    }
+  }
+
+  /// <summary>Gives the hosted control its row of a drop-down, without <see cref="ToolStripItem.Margin"/> and <see cref="ToolStripItem.Padding"/>.</summary>
+  internal void PlaceInDropDown(Rectangle row) {
+    if (_wanted.IsEmpty)
+      _wanted = this.Control.Size;
+
+    var (margin, padding) = (this.Margin, this.Padding);
+    this.PlaceControl(new(
+        row.X + margin.Left + padding.Left,
+        row.Y + margin.Top + padding.Top,
+        Math.Max(0, row.Width - margin.Horizontal - padding.Horizontal),
+        Math.Max(0, row.Height - margin.Vertical - padding.Vertical)));
+  }
+
   private void OnControlResize(object? sender, EventArgs e) {
-    if (!_placing)
-      this.OnHostedControlResize(e);
+    if (_placing)
+      return;
+
+    _wanted = Size.Empty;
+    this.OnHostedControlResize(e);
+    (this.Owner as ToolStripDropDown)?.Host?.Refit();
   }
 
   /// <summary>

@@ -36,6 +36,9 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
   /// </remarks>
   private static readonly ConcurrentDictionary<nint, Win32ChildPeer> _pointerPeers = new();
 
+  /// <summary>Whether the window belongs to a peer that offers its keys to the core.</summary>
+  private protected static bool OffersKeys(nint hwnd) => _pointerPeers.TryGetValue(hwnd, out var peer) && peer is TextBoxPeer or RadioButtonPeer;
+
   /// <summary>Whether leave tracking is currently armed, so it is re-armed once per crossing.</summary>
   private bool _leaveTracked;
 

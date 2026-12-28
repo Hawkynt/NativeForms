@@ -408,6 +408,13 @@ capture, so a cascade passes it along: the parent announces the handoff before t
 parent takes the capture back (`Regrab`). Without that, the parent closed as the submenu opened, and
 with the capture gone a submenu worked only while a button was held.
 
+**A drop-down that hosts controls holds no capture.** The capture would keep every press from the hosted
+windows, so `IPopupPeer.HostsControls` turns it off, and the message loop looks for a press outside the popup
+instead, as Windows Forms does with a message filter. The popup is activated only when a control in it takes the
+focus; the form keeps its active caption, raises no `Deactivate`, and gets the focus back when the popup hides.
+GTK never gives a `GTK_WINDOW_POPUP` the keyboard, so the owner's window passes the keys on while a hosted widget
+has the focus. On macOS the panel becomes the key window for that time.
+
 **A painted surface does not paint over the native windows it hosts.** Its buffered paint is blitted
 onto the window, and the children are not repainted with it, so the blit wiped them until something
 else repainted them: the flicker. The surface now excludes its hosted children from the paint DC. It

@@ -106,7 +106,7 @@ public abstract partial class Control {
       if (this.Focused)
         return true;
 
-      var active = this.FindForm()?.ActiveControl;
+      var active = this.FindForm() is { } form ? form.ActiveControl : DropDownSurface.Of(this)?.ActiveControl;
       return active is { Focused: true } && this.IsAncestorOf(active);
     }
   }
@@ -170,7 +170,9 @@ public abstract partial class Control {
   /// <returns>Whether the focus moved; <see langword="false"/> as well off a form.</returns>
   /// <remarks>Hidden, disabled and unrealized controls are skipped, as are the MDI children of an MDI container.</remarks>
   public bool SelectNextControl(Control? control, bool forward, bool tabStopOnly, bool nested, bool wrap)
-    => this.FindForm() is { } form && form.SelectWithin(this, control, forward, tabStopOnly, nested, wrap);
+    => this.FindForm() is { } form
+      ? form.SelectWithin(this, control, forward, tabStopOnly, nested, wrap)
+      : DropDownSurface.Of(this) is { } surface && surface.SelectWithin(this, control, forward, tabStopOnly, nested, wrap);
 
   /// <summary>
   /// The top-level form this control sits in — itself for one — or <see langword="null"/> while it sits in none.

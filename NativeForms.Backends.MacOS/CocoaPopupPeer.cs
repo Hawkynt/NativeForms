@@ -24,7 +24,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// tearing itself down.
 /// </para>
 /// </remarks>
-internal sealed class CocoaPopupPeer : IPopupPeer {
+internal sealed partial class CocoaPopupPeer : IPopupPeer {
   /// <summary>
   /// Every surface currently up that wants light dismiss, deepest last. A passive surface — a
   /// tooltip — never joins, because it must not consume the click the user aimed past it.
@@ -185,6 +185,8 @@ internal sealed class CocoaPopupPeer : IPopupPeer {
     _open.Remove(this);
     if (_window != 0)
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("orderOut:"), 0);
+
+    this.ReturnKey();
   }
 
   /// <summary>
@@ -206,7 +208,7 @@ internal sealed class CocoaPopupPeer : IPopupPeer {
     // NSEventTypeKeyDown, and 0x35 is Escape — which closes the deepest surface wherever it is
     // typed, because a popup here is never the key window and would otherwise never hear it.
     if (type == 10)
-      return CocoaRuntime.SendUShort(theEvent, CocoaRuntime.sel_registerName("keyCode")) == 0x35 && deepest.Dismiss();
+      return CocoaRuntime.SendUShort(theEvent, CocoaRuntime.sel_registerName("keyCode")) == 0x35 && !deepest.LeavesKeyToControl(theEvent) && deepest.Dismiss();
 
     // NSEventTypeLeftMouseDown, RightMouseDown, OtherMouseDown.
     if (type is not (1 or 3 or 25))
@@ -300,6 +302,7 @@ internal sealed class CocoaPopupPeer : IPopupPeer {
 
   public void Dispose() {
     this.Hide();
+    this.HostsControls = false;
     _canvas.Dispose();
   }
 

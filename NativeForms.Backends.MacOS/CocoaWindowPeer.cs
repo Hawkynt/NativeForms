@@ -213,10 +213,12 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
         this.SyncFrame();
         break;
       case CocoaWindowNotice.DidBecomeKey:
-        Activated?.Invoke(this, EventArgs.Empty);
+        if (!CocoaPopupPeer.KeyReturnedTo(_window))
+          Activated?.Invoke(this, EventArgs.Empty);
         break;
       case CocoaWindowNotice.DidResignKey:
-        Deactivated?.Invoke(this, EventArgs.Empty);
+        if (!CocoaPopupPeer.IsTakingKeyFrom(_window))
+          Deactivated?.Invoke(this, EventArgs.Empty);
         break;
       case CocoaWindowNotice.DidChangeBackingProperties:
         this.OnBackingScaleChanged();

@@ -1926,6 +1926,12 @@ strategy (may differ per platform; note exceptions inline).
           smaller size than its slot (tool and status strips) sits at `ControlAlign` (default `MiddleCenter`); a
           control resizing itself, not placed by the strip, calls the overridable `OnHostedControlResize`, whose
           base lays the strip out again (`ToolStripControlHostAlignTests`)
+    - [x] Controls hosted in a drop-down (#1037): a `ToolStripControlHost` in a `ToolStripDropDown` or
+          `ContextMenuStrip` shows its control in the popup, which takes the mouse, the keyboard and Tab; the popup
+          follows the control's size, Escape and a press outside close it as `AutoClose` says and give the focus
+          back; the form stays active and `AutoClose = false` leaves the focus in the owner
+          (`DropDownHostedControlTests`, `GtkDropDownHostedControlTests`, `Win32DropDownHostedControlTests`, and the
+          `--shoot` probe on Win32 and Cocoa)
 - [x] `ToolStripContainer` / `ToolStripPanel` (#349) — tool strips docked into edge panels, in rows, movable
       between rows and panels
   - [x] `ToolStripPanel` with `ToolStripPanelRow` rows: strips side by side at the offsets they ask for (pushed

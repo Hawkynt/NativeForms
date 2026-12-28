@@ -1515,8 +1515,11 @@ public abstract partial class Control : IWin32Window {
       return;
 
     _state |= State.Focused;
-    if (this.FindForm() is { } form && !form.NotifyFocusGained(this))
-      return; // validation kept the focus on the control it was leaving
+    if (this.FindForm() is { } form) {
+      if (!form.NotifyFocusGained(this))
+        return; // validation kept the focus on the control it was leaving
+    } else
+      DropDownSurface.Of(this)?.NotifyFocusGained(this);
 
     this.OnEnter(EventArgs.Empty);
     this.OnGotFocus(EventArgs.Empty);
@@ -1933,7 +1936,7 @@ public abstract partial class Control : IWin32Window {
   internal IWindowPeer? OwnerWindowPeer {
     get {
       for (var control = this; control is not null; control = control.Parent)
-        if (control is Form { WindowPeer: { } window })
+        if ((control is Form form ? form.WindowPeer : (control as DropDownSurface)?.OwnerWindow) is { } window)
           return window;
 
       return null;

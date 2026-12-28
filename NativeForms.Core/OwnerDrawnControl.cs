@@ -325,7 +325,7 @@ public abstract partial class OwnerDrawnControl : Control {
 
       // The form's dialog-key chain previews every key ahead of the control — Tab navigation,
       // Enter/Escape routing, menu shortcuts and Alt+mnemonics — unless IsInputKey claims it.
-      if (this.FindForm() is { } form && form.ProcessDialogKey(this, e))
+      if (DropDownSurface.OfferDialogKey(this, e))
         e.Handled = true;
       else
         this.Route(InputKind.KeyDown, e, e);

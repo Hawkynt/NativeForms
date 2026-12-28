@@ -301,6 +301,19 @@ var zoom = new ComboBox { /* … */ };
 strip.Items.Add(new ToolStripControlHost(zoom) { HostWidth = 90 });
 ```
 
+In a `ToolStripDropDown` or `ContextMenuStrip` the control is shown in the popup at its own size and margin, and
+the popup follows when it resizes itself. Opening leaves the focus where it was; a click or Tab takes it into the
+popup, and closing gives it back. Escape and a press outside close the popup, unless `AutoClose` is `false`: then it
+stays until `Close()`, which is what a completion list under a text box wants. A hosted control is on no form there
+(`FindForm()` is `null`, as in Windows Forms), so the form neither loses its `ActiveControl` nor validates it.
+
+```csharp
+var list = new ListBox { Size = new(200, 120) };
+var popup = new ToolStripDropDown { AutoClose = false };
+popup.Items.Add(new ToolStripControlHost(list));
+popup.Show(textBox, 0, textBox.Height);
+```
+
 `Focus()` focuses the hosted control, and the host forwards its `TextChanged`, `KeyDown`, `KeyUp`,
 `KeyPress`, `Enter`, `Leave`, `GotFocus`, `LostFocus`, `Validating` and `Validated` events (the sender
 is the hosted control) and its `CausesValidation`.
@@ -364,5 +377,6 @@ control's text.
 - **Hosted controls are not hosted in the overflow drop-down**: an overflowed `ToolStripControlHost`
   is listed as a menu row (its caption; a combo or text box item shows the control's text), and its
   control is hidden until the bar has room again.
+- **A drop-down that hosted nothing when it opened** shows a host added to it from its next opening on.
 - `AllowClickThrough` is not offered: every backend's canvas already takes the click that activates
   its window.

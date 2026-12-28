@@ -38,6 +38,19 @@ public interface IPopupPeer : ICanvasPeer {
     set { }
   }
 
+  /// <summary>
+  /// Whether the surface holds controls the user works in (added with <see cref="IContainerPeer.AddChild"/>) rather
+  /// than only what its owner paints. Their windows then get the mouse themselves, one of them may take the
+  /// keyboard, and light dismiss must not get in the way: the surface watches for a press outside it instead of
+  /// catching every press, and neither the keyboard moving into it nor a popup one of the controls opens dismisses
+  /// it. The keyboard stays where it is until a control on the surface is focused or clicked, and goes back there
+  /// when the surface hides. Set it before <see cref="ShowAt"/>. Off by default.
+  /// </summary>
+  bool HostsControls {
+    get => false;
+    set { }
+  }
+
   /// <summary>Shows the surface at the given screen position with the given size, arming light
   /// dismiss unless <see cref="LightDismiss"/> was turned off.</summary>
   void ShowAt(Point screenLocation, Size size);

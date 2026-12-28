@@ -36,6 +36,8 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
         return true;
 
       DispatchUICues(in message);
+      if (Win32PopupPeer.Intercept(in message))
+        return true;
       return DispatchMnemonic(in message) || DispatchHelp(in message);
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
@@ -1018,6 +1020,10 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
         return 0;
 
       case NativeMethods.WM_ACTIVATE:
+        // The keyboard going into a drop-down of this window, or coming back, leaves the form the active one.
+        if (Win32PopupPeer.IsActivationWithin(hwnd, wParam, lParam))
+          break;
+
         if (_windows.TryGetValue(hwnd, out var activatedWindow)) {
           if ((int)(wParam & 0xFFFF) == NativeMethods.WA_INACTIVE)
             activatedWindow.Deactivated?.Invoke(activatedWindow, EventArgs.Empty);

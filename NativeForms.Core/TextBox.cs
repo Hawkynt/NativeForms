@@ -595,7 +595,7 @@ public partial class TextBox : Control {
   private void OnPeerKeyDown(object? sender, KeyEventArgs e) {
     if (!this.ShortcutsEnabled && IsEditingShortcut(e.KeyData) || this.IsDisabledFormattingShortcut(e.KeyData)
         || this.ExtrasOrNull?.Completion is { } completion && completion.HandleKey(e)
-        || this.FindForm() is { } form && form.ProcessDialogKey(this, e)) {
+        || DropDownSurface.OfferDialogKey(this, e)) {
       this.ConsumeKey(e);
       return;
     }

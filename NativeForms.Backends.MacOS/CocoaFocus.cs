@@ -222,6 +222,8 @@ internal static unsafe class CocoaFocus {
 
     // "c@:@": answers a BOOL, takes self, _cmd and the responder being installed.
     CocoaRuntime.class_addMethod(created, selector, implementation, "c@:@");
+    if (superName == "NSPanel")
+      CocoaRuntime.class_addMethod(created, CocoaRuntime.sel_registerName("canBecomeKeyWindow"), (nint)(delegate* unmanaged<nint, nint, byte>)&PanelCanBecomeKey, "c@:");
     CocoaRuntime.objc_registerClassPair(created);
     return cls = created;
   }
@@ -266,6 +268,18 @@ internal static unsafe class CocoaFocus {
     return default;
   }
 
+  /// <summary>A borderless panel is never key by itself; a popup is once a control it hosts takes the keyboard.</summary>
+  [UnmanagedCallersOnly]
+  private static byte PanelCanBecomeKey(nint self, nint selector) {
+    try {
+      return CocoaPopupPeer.MayBeKey(self) ? (byte)1 : (byte)0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
+  }
+
   /// <inheritdoc cref="WindowMakeFirstResponder"/>
   [UnmanagedCallersOnly]
   private static byte PanelMakeFirstResponder(nint self, nint selector, nint responder) {
@@ -288,7 +302,7 @@ internal static unsafe class CocoaFocus {
       --_depth;
     }
 
-    if (_depth == 0)
+    if (_depth == 0 && CocoaPopupPeer.ResponderMoved(self))
       Moved(CocoaRuntime.SendPointer(self, CocoaRuntime.sel_registerName("firstResponder")));
 
     return accepted;
