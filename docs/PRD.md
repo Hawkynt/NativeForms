@@ -5164,6 +5164,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Convert WinForms resource managers, localized forms, application accessors, bitmap and icon
       bytes and ImageList streams into typed resources (#238, #240). Verify a real WinForms stream,
       alpha masks, named PNGs, generated C#, neutral and translated captions, and damaged resources.
+- [x] A form's resources read outside `InitializeComponent` (#755): given a constructor or method that makes its own
+      `ComponentResourceManager(typeof(Form1))`, when the form is imported, then each `GetObject`/`GetString` with a
+      literal name becomes the value (typed image bytes, text, a serialized object as code) and the idle manager goes;
+      any other read is reported, because no manifest resource is embedded (`ResourceImportTests`).
 - [x] A `ResourceManager` the code builds itself over a converted `.resx`
       (`new ResourceManager("App.Resources", assembly)`, `new ResourceManager(typeof(Resources))`) reads
       the generated accessor's `ResourceManager` (strings and byte resources, culture-aware, no manifest

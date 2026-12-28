@@ -23,6 +23,9 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
   /// <summary>The accessor properties of byte-array resources, which read as an array where the code uses them.</summary>
   internal IReadOnlySet<string> ByteProperties { get; init; } = new HashSet<string>();
 
+  /// <summary>The resources of the form class of a name, for a manager over it outside <c>InitializeComponent</c>.</summary>
+  internal Func<string, FormResources?> FormNamed { get; init; } = static _ => null;
+
   internal string Rewrite(CompilationUnitSyntax root) {
     var before = root.ToFullString();
     foreach (var declaration in root.DescendantNodes().OfType<FieldDeclarationSyntax>())
@@ -61,8 +64,14 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
   }
 
   public override SyntaxNode? VisitBlock(BlockSyntax node) {
-    if (form is null || node.Parent is not MethodDeclarationSyntax { Identifier.ValueText: "InitializeComponent" })
-      return base.VisitBlock(node);
+    if (form is null || node.Parent is not MethodDeclarationSyntax { Identifier.ValueText: "InitializeComponent" }) {
+      var visited = (BlockSyntax)base.VisitBlock(node)!;
+      // A manager over a form is in the way once every read of it became a value.
+      var idle = node.Statements.OfType<LocalDeclarationStatementSyntax>().Where(s => s.Declaration.Variables is [var v] && this.FormOf(v) is not null
+        && IsRead(node, v.Identifier.ValueText) && !IsRead(visited, v.Identifier.ValueText)).Select(s => s.Declaration.Variables[0].Identifier.ValueText).ToHashSet(StringComparer.Ordinal);
+      return idle.Count == 0 ? visited
+        : visited.WithStatements(List(visited.Statements.Where(s => s is not LocalDeclarationStatementSyntax { Declaration.Variables: [var v] } || !idle.Contains(v.Identifier.ValueText))));
+    }
 
     var output = new List<StatementSyntax>();
     foreach (var statement in node.Statements) {
@@ -233,7 +242,8 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
   // A ResourceManager the code builds itself over a converted .resx (#608): the converted project embeds
   // no manifest resources, so the manager reads the generated accessor's tables instead.
   public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) {
-    if (managers.Count == 0 || DesignValue.LastIdentifier(node.Type) != "ResourceManager" || node.ArgumentList?.Arguments is not [var first, ..] arguments)
+    if (managers.Count == 0 || DesignValue.LastIdentifier(node.Type) != "ResourceManager" || node.ArgumentList?.Arguments is not [var first, ..] arguments
+        || first.Expression is TypeOfExpressionSyntax over && this.FormNamed(DesignValue.LastIdentifier(over.Type)) is not null)
       return base.VisitObjectCreationExpression(node);
     var name = first.Expression switch {
       LiteralExpressionSyntax { Token.Value: string literal } when arguments.Count is 2 or 3 => literal,
@@ -272,10 +282,51 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
     }
   }
 
+  private static bool IsRead(BlockSyntax block, string manager) => block.DescendantNodes().OfType<IdentifierNameSyntax>().Any(i => i.Identifier.ValueText == manager);
+
+  /// <summary>The resources of the form a <c>new ComponentResourceManager(typeof(Form1))</c> is over, or <see langword="null"/>.</summary>
+  private FormResources? FormOf(VariableDeclaratorSyntax? manager)
+    => manager?.Initializer?.Value is BaseObjectCreationExpressionSyntax { ArgumentList.Arguments: [{ Expression: TypeOfExpressionSyntax type }] } creation
+      && DesignValue.LastIdentifier((creation as ObjectCreationExpressionSyntax)?.Type ?? ((VariableDeclarationSyntax)manager.Parent!).Type) is "ComponentResourceManager" or "ResourceManager"
+      ? this.FormNamed(DesignValue.LastIdentifier(type.Type)) : null;
+
+  /// <summary>
+  /// A form resource read by code outside <c>InitializeComponent</c> through a manager of its own (#755), as its value:
+  /// the converted project embeds no form resources, so the read would fail when the form opens.
+  /// </summary>
+  private ExpressionSyntax? CodeResource(ExpressionSyntax node) {
+    var value = Unwrapped(node);
+    if (value is not InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "GetObject" or "GetString" or "GetStream", Expression: var receiver },
+          ArgumentList.Arguments: [{ Expression: var argument }, ..] })
+      return null;
+    var name = DesignValue.LastIdentifier(receiver);
+    var scope = (SyntaxNode?)node.Ancestors().OfType<BaseMethodDeclarationSyntax>().FirstOrDefault() ?? node.Ancestors().OfType<AccessorDeclarationSyntax>().FirstOrDefault();
+    var manager = scope?.DescendantNodes().OfType<VariableDeclaratorSyntax>().FirstOrDefault(v => v.Identifier.ValueText == name)
+      ?? node.Ancestors().OfType<TypeDeclarationSyntax>().SelectMany(t => t.Members).OfType<FieldDeclarationSyntax>().SelectMany(f => f.Declaration.Variables).FirstOrDefault(v => v.Identifier.ValueText == name);
+    if (this.FormOf(manager) is not { } resources)
+      return null;
+
+    if (argument is LiteralExpressionSyntax { Token.Value: string key }) {
+      if (resources.Images.TryGetValue(key, out var image) && !image.IsList && image.Keys.Count == 1) {
+        this.Record(node, key, "Use the typed image bytes.");
+        return ParseExpression($"{Drawing}AnimatedImage.Decode({image.Keys[0]})").WithTriviaFrom(node);
+      }
+      if (resources.Entries.FirstOrDefault(e => e.Name == key) is { } entry && (DesignResourceValue.FromEntry(entry)?.Code ?? this.SerializedCode(node, entry)) is { } code) {
+        if (entry.Kind != ResxValueKind.Serialized)
+          this.Record(node, key, "Use the neutral value of the form's resources.");
+        return Operand(code).WithTriviaFrom(node);
+      }
+    }
+    if (node == value)
+      this.Record(node, argument.ToString(), "Reads the form's resources by name, which the converted project does not embed: the call fails when it runs. Use the value itself.", MigrationOutcome.NeedsAttention);
+    return null;
+  }
+
   /// <summary>A resource read inside an expression (an AddRange element, a local's initializer), as its value.</summary>
   private ExpressionSyntax? NestedResource(ExpressionSyntax node) {
-    if (form is null || this.ResourceKey(node) is not { } key
-        || node.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault()?.Identifier.ValueText != "InitializeComponent")
+    if (node.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault()?.Identifier.ValueText != "InitializeComponent")
+      return this.CodeResource(node);
+    if (form is null || this.ResourceKey(node) is not { } key)
       return null;
     if (form.Images.TryGetValue(key, out var image) && !image.IsList && image.Keys.Count == 1) {
       this.Record(node, key, "Use the typed image bytes.");
@@ -289,10 +340,13 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
     if (entry.Kind != ResxValueKind.Serialized)
       this.Record(node, key, "Use the neutral value in the form.");
     form.Data.Remove(key);
-    var value = ParseExpression(code);
-    return (value is ObjectCreationExpressionSyntax or LiteralExpressionSyntax or ArrayCreationExpressionSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax
-      ? value : ParenthesizedExpression(value)).WithTriviaFrom(node);
+    return Operand(code).WithTriviaFrom(node);
   }
+
+  /// <summary>Code as an expression that can stand anywhere, in parentheses where it needs them.</summary>
+  private static ExpressionSyntax Operand(string code)
+    => ParseExpression(code) is var value && value is ObjectCreationExpressionSyntax or LiteralExpressionSyntax or ArrayCreationExpressionSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax
+      ? value : ParenthesizedExpression(value);
 
   public override SyntaxNode? VisitCastExpression(CastExpressionSyntax node) => this.NestedResource(node) ?? base.VisitCastExpression(node);
 

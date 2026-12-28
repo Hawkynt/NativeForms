@@ -314,6 +314,56 @@ internal sealed class ResourceImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task A_form_resource_read_in_the_constructor_becomes_its_value() {
+    this.WriteForm("""
+        private System.Windows.Forms.ToolStripMenuItem copy;
+        private System.Windows.Forms.PictureBox picture;
+        """, """
+        this.copy = new System.Windows.Forms.ToolStripMenuItem();
+        this.picture = new System.Windows.Forms.PictureBox();
+        this.picture.Image = ((System.Drawing.Image)(resources.GetObject("picture.Image")));
+        this.Controls.Add(this.picture);
+        """);
+    this.Write("Home.cs", """
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Home : Form {
+        public Home() {
+          InitializeComponent();
+          //the menu shares the picture
+          System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Home));
+          copy.Image = ((System.Drawing.Image)(resources.GetObject("picture.Image")));
+          copy.Text = resources.GetString("copy.Hint").Trim();
+        }
+
+        string Named(string key) {
+          var texts = new System.Resources.ResourceManager(typeof(Home));
+          return texts.GetString(key);
+        }
+      }
+      """);
+    File.WriteAllBytes(Path.Combine(this.Input, "Mark.png"), PngWriter.EncodeRgba(1, 1, [0x55555555]));
+    this.Write("Home.resx", """
+      <root>
+        <data name="picture.Image" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>Mark.png;System.Drawing.Bitmap, System.Drawing</value></data>
+        <data name="copy.Hint" xml:space="preserve"><value>Copy "it"</value></data>
+      </root>
+      """);
+
+    var result = await this.Import();
+
+    var code = this.Read("Home.cs");
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("copy.Image = global::Hawkynt.NativeForms.Drawing.AnimatedImage.Decode(global::Store.HomeAssets.picture_Image);")
+        .And.Contain("""copy.Text = "Copy \"it\"".Trim();""").And.Not.Contain("ComponentResourceManager"), code);
+      Assert.That(code, Does.Contain("return texts.GetString(key);"), "a name only known at run time stays");
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => (i.File, i.Item, i.Line)), Is.EqualTo(new[] { ("Home.cs", "key", 14) }),
+        string.Join("\n", result.Report.Items));
+    });
+    this.Compile(result);
+  }
+
+  [Test]
   public async Task Only_a_form_icon_becomes_SetIcon_and_component_icons_are_assigned_as_images() {
     this.WriteIconForm();
     var result = await this.Import();
