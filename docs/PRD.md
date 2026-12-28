@@ -5096,6 +5096,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `base(…)`, sets the item up through `MenuCompat.SetUp`; `ShowPanels` in code, on a bar held in a local too,
       comes from the compatibility package, and a `StatusBar` created in code shows its `Text` until it is set
       (`WinFormsLegacyTests.CodeShapes`, `WinFormsStatusBarCompatTests`).
+- [x] Removed controls in object initializers and as base classes (#1054): `new MenuItem { MergeOrder = 3,
+      Shortcut = Shortcut.CtrlO }`, `new StatusBarPanel { AutoSize = StatusBarPanelAutoSize.Spring }` and
+      `new StatusBar { Panels = { … } }` set the successors' members, and the items of a `MenuItems`, `Buttons` or
+      `Panels` initializer become the items `Add` makes of them; a member with nothing to set is left out and
+      reported. A class deriving from `MenuItem` calls the `ToolStripMenuItem` constructor for `base(text, onClick[,
+      shortcut])` and `base(text, items)`; members of a removed menu, tool bar or status bar a class inherits convert
+      with `this.` and without it, also through a base class of the project; a class deriving from `StatusBar`
+      shows its `Text` until `ShowPanels` is set. Verified by converted classes that compile and run
+      (`WinFormsLegacyTests.Initializers`).
 - [x] Owner-drawn status panels (#762): `ToolStripStatusLabel.OwnerDraw` and `StatusStrip.DrawItem`
       (`StatusStripDrawItemEventArgs`: the panel and the bounds inside its border, clipped, allocation-free). The
       removed `StatusBarPanel.Style`, `StatusBar.DrawItem`, `OnDrawItem` and `StatusBarDrawItemEventArgs` convert

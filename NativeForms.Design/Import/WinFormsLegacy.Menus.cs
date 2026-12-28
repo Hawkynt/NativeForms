@@ -136,6 +136,11 @@ internal static partial class WinFormsLegacy {
       if (node.Parent is AssignmentExpressionSyntax { Left: var left } && _class?.FieldOf(left) is { } field && _class.FieldTypes.TryGetValue(field, out var type))
         return node.WithType(this.Modern(node.Type, type)).WithArgumentList(node.ArgumentList is null ? null : ArgumentList());
 
+      if (this.IsSeparator(node, legacy))
+        return this.Separator(node);
+      if (IsDropDown(node, legacy))
+        return this.DropDownButton(node);
+
       var arguments = node.ArgumentList?.Arguments ?? default;
       var visited = (ObjectCreationExpressionSyntax)base.VisitObjectCreationExpression(node)!;
       var args = visited.ArgumentList?.Arguments ?? default;

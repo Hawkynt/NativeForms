@@ -100,11 +100,15 @@ internal static partial class WinFormsLegacy {
 
     var trees = files.Where(f => f.Key.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
       .Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key, cancellationToken: token)).ToList();
+    // What the files leave unsaid is written out first; the classes are then read from that, with what they report.
+    var classes = new Project(trees, new());
+    trees = trees.ConvertAll(t => new Speller(classes, t).Visit(t.GetRoot(token)) is { } root && root != t.GetRoot(token)
+      ? CSharpSyntaxTree.ParseText(root.ToFullString(), path: t.FilePath, cancellationToken: token) : t);
     var project = new Project(trees, report);
     foreach (var tree in trees) {
       token.ThrowIfCancellationRequested();
       var before = files[tree.FilePath];
-      if (!Legacy.IsMatch(before) && !project.Holds(tree))
+      if (!Legacy.IsMatch(before) && !project.Holds(tree) && !project.Derives(tree))
         continue;
 
       var rewriter = new Rewriter(project, tree);
@@ -120,7 +124,7 @@ internal static partial class WinFormsLegacy {
   #region The project model
 
   /// <summary>Every class of the project, its parts and what <c>InitializeComponent</c> says about its removed controls.</summary>
-  private sealed class Project {
+  private sealed partial class Project {
     public readonly Dictionary<string, ClassModel> Classes = new(StringComparer.Ordinal);
     public readonly HashSet<string> Declared = new(StringComparer.Ordinal);
     public readonly MigrationReport Report;
@@ -144,12 +148,15 @@ internal static partial class WinFormsLegacy {
           model.Parts.Add((tree, type));
           if (type.BaseList?.Types.Any(b => Simple(b.Type.ToString()) is "Form") == true)
             model.IsForm = true;
+          if (type.BaseList?.Types is [var first, ..] && (model.BaseType is null || this.TypeKind(first.Type, usesForms) != Kind.None))
+            (model.BaseType, model.BaseUsesForms) = (first.Type, usesForms);
           foreach (var member in type.Members) {
             switch (member) {
               case FieldDeclarationSyntax field:
                 foreach (var variable in field.Declaration.Variables) {
                   model.Members.Add(variable.Identifier.ValueText);
                   model.AllFields.Add(variable.Identifier.ValueText);
+                  model.DeclaredTypes[variable.Identifier.ValueText] = (field.Declaration.Type, usesForms);
                   if (this.TypeKind(field.Declaration.Type, usesForms) is not Kind.None and var kind)
                     model.Fields[variable.Identifier.ValueText] = kind;
                 }
@@ -214,6 +221,13 @@ internal static partial class WinFormsLegacy {
     public readonly List<(SyntaxTree Tree, MethodDeclarationSyntax Method)> Methods = [];
     public MethodDeclarationSyntax? Initialize;
     public bool IsForm;
+
+    /// <summary>The type each field is declared with, and whether its file uses the WinForms namespace.</summary>
+    public readonly Dictionary<string, (TypeSyntax Type, bool UsesForms)> DeclaredTypes = new(StringComparer.Ordinal);
+
+    /// <summary>The first type the class derives from or implements, and whether its file uses the WinForms namespace.</summary>
+    public TypeSyntax? BaseType;
+    public bool BaseUsesForms;
 
     /// <summary>The last value <c>InitializeComponent</c> assigns: (field or "" for the form, member path) → value.</summary>
     public readonly Dictionary<(string Field, string Member), ExpressionSyntax> Values = [];
