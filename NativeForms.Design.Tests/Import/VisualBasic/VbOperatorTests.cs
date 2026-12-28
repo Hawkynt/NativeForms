@@ -316,4 +316,28 @@ internal sealed class VbOperatorTests {
       """);
     Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("eqnene;gtlegt;57878??;2.6?41F"), cs);
   }
+
+  [Test]
+  public void Joining_to_a_member_of_an_unknown_type_stays_a_compound_assignment() {
+    var (cs, _) = VbTestConverter.Convert("""
+      Class Form1
+        Private box As Vendor.TextBox
+        Private Sub Run(name As String, count As Integer)
+          box.Text &= name
+          box.Text &= count
+          box.Text &= name & count
+          box.Text &= box.Caption
+          name &= box.Text
+        End Sub
+      End Class
+      """);
+    Assert.Multiple(() => {
+      Assert.That(cs, Does.Not.Contain("__Vb").And.Not.Contain("string.Concat"));
+      Assert.That(cs, Does.Contain("box.Text += name;"));
+      Assert.That(cs, Does.Contain("box.Text += count;"));
+      Assert.That(cs, Does.Contain("box.Text += name + count;"));
+      Assert.That(cs, Does.Contain("box.Text += box.Caption;"));
+      Assert.That(cs, Does.Contain("name += box.Text;"));
+    });
+  }
 }
