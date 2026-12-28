@@ -8,9 +8,11 @@ namespace Hawkynt.NativeForms.Design;
 /// keeps its binding even when a toolkit type has its name, and its converted code is checked against
 /// their converted sources.
 /// </summary>
-internal sealed class ImportSolution {
+internal sealed partial class ImportSolution {
   private readonly Dictionary<string, string[]> _files = new(ProjectImporter.Paths);
   private readonly Dictionary<string, string[]> _references = new(ProjectImporter.Paths);
+  // The sources and resources each project builds from its own folder.
+  private readonly Dictionary<string, string[]> _built = new(ProjectImporter.Paths);
   private readonly Dictionary<string, string> _original = new(ProjectImporter.Paths);
   private readonly Dictionary<string, string> _converted = new(ProjectImporter.Paths);
 
@@ -26,11 +28,13 @@ internal sealed class ImportSolution {
         continue;
       }
       _references[project] = [.. Includes(xml, "ProjectReference").Select(p => Path.GetRelativePath(root, ProjectImporter.Resolve(folder, p)))];
-      _files[project] = [.. Sources(root, folder, xml, token)];
+      _files[project] = [.. Sources(root, folder, xml, token, out var built)];
+      _built[project] = built;
       // The text only feeds name binding: an undecodable byte in a comment must not end the import.
       foreach (var file in _files[project])
         _original.TryAdd(file, File.ReadAllText(file));
     }
+    this.ReadShared(root, _built.Values.SelectMany(f => f));
   }
 
   private static IEnumerable<string> Includes(XElement xml, string item)
@@ -38,9 +42,10 @@ internal sealed class ImportSolution {
       .Where(p => !p.Contains("$(", StringComparison.Ordinal));
 
   // Several projects can share a folder (DockPanelSuite's themes): the item lists say which files are whose.
-  private static IEnumerable<string> Sources(string root, string folder, XElement xml, CancellationToken token) {
+  private static IEnumerable<string> Sources(string root, string folder, XElement xml, CancellationToken token, out string[] built) {
     var files = ProjectConversion.Files(folder, token).ToList();
     var items = new ProjectItems(folder, xml, files);
+    built = [.. files.Where(f => Path.GetExtension(f).ToLowerInvariant() is ".cs" or ".resx" or ".settings" && items.Takes(f))];
     return files.Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) && items.Takes(f))
       .Concat(items.Sources.Where(f => ProjectImporter.Within(root, f) && File.Exists(f))).Distinct(ProjectImporter.Paths);
   }

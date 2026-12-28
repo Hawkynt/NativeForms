@@ -55,7 +55,7 @@ internal static class ImportDiagnostics {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key, cancellationToken: token)).ToList();
     if (implicitUsings)
       trees.Add(CSharpSyntaxTree.ParseText(SdkImplicitUsings, cancellationToken: token));
-    var compilation = Generate(CSharpCompilation.Create("AfterImport", trees, references, new(OutputKind.DynamicallyLinkedLibrary)), generated ?? GeneratorInputs.None, token);
+    var compilation = Generate(CSharpCompilation.Create("AfterImport", trees, references, new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true)), generated ?? GeneratorInputs.None, token);
     for (var pass = 0; pass < 4; ++pass) {
       token.ThrowIfCancellationRequested();
       var changed = false;

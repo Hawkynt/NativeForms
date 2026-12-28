@@ -1948,6 +1948,8 @@ Common-Controls 6.0 dependency and per-monitor v2 DPI awareness, which `EnableVi
 `SetHighDpiMode` used to supply; one already in the folder is left alone. Conversion reads project XML without running the build steps.
 before building. Conversion reads project XML without running the build steps. A wildcard
 `AssemblyVersion("1.0.*")` turns deterministic builds off, as it needs.
+A pre- or post-build event becomes a target that runs its commands on Windows only, and is reported: they are
+written for the Windows command prompt.
 
 Visual Studio .NET 2002 and 2003 projects (`<VisualStudioProject>` with `<CSHARP>` or `<VisualBasic>`, before
 MSBuild) import directly, from their `.sln` (format 8.00), the `.csproj` or the `.vbproj` (`VisualStudioProject`). The `Settings`
