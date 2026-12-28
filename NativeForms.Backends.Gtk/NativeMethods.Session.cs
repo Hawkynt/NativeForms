@@ -33,6 +33,23 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport(GLib)]
   internal static partial nint g_variant_get_string(nint value, nint length);
 
+  /// <summary>The name the bus gave this connection, which the connection owns.</summary>
+  [LibraryImport(Gio)]
+  internal static partial nint g_dbus_connection_get_unique_name(nint connection);
+
+  [LibraryImport(GLib)]
+  internal static partial int g_variant_get_boolean(nint value);
+
+  [LibraryImport(GLib)]
+  internal static partial nint g_variant_new_variant(nint value);
+
+  [LibraryImport(GLib)]
+  internal static partial nint g_variant_new_dict_entry(nint key, nint value);
+
+  /// <summary>A dictionary's value under a key, taken out of its variant: a new reference, or 0. An expected type of 0 accepts any.</summary>
+  [LibraryImport(GLib, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial nint g_variant_lookup_value(nint dictionary, string key, nint expectedType);
+
   /// <summary>How many <see cref="gtk_main"/> calls are nested; 0 outside any.</summary>
   [LibraryImport("libgtk-3.so.0")]
   internal static partial uint gtk_main_level();

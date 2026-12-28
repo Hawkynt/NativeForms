@@ -1438,13 +1438,23 @@ yet (#162).
 | `TaskManagerClosing` | a `WM_CLOSE` that follows neither `SC_CLOSE` nor `Close()`, as Windows Forms reads it | never: a `delete-event` does not say who asked | never |
 
 GTK registers with GNOME's session manager (`org.gnome.SessionManager`, which Cinnamon and MATE provide too) or
-Xfce's while the loop runs, the protocol `GtkApplication` speaks. KDE Plasma's session manager speaks only the older
-X session protocol (XSMP), and a sandboxed application sees only the desktop portal: neither is used, so there the
-session end is not announced. An application without a window hears nothing on Win32, because Windows asks windows. An
+Xfce's while the loop runs, the protocol `GtkApplication` speaks. Two more announce it where those are not reached (#1026):
+
+| | X session protocol (XSMP), KDE Plasma | desktop portal, Flatpak and Snap |
+| --- | --- | --- |
+| Used when | there is no manager on D-Bus and `SESSION_MANAGER` is set | `/.flatpak-info`, `$SNAP` or `GTK_USE_PORTAL=1`; without the portal, the managers on D-Bus |
+| The forms are asked | `SaveYourself` for a shut-down, once the manager grants the interaction | `StateChanged` with `query-end`, on a monitor of `org.freedesktop.portal.Inhibit` |
+| `Cancel` | `InteractDone` with the cancel flag: the log-out is called off | `Inhibit` for the log-out, then `QueryEndResponse`; released when the session goes on |
+| The forms take long | the manager waits | the portal waits about a second: after half a second the log-out is inhibited until the forms agree |
+| The forms close | `Die` | `StateChanged` with `ending` |
+
+XSMP goes through `libSM` and `libICE`, which are loaded only when `SESSION_MANAGER` is set. The application asks not to
+be restarted with the next session. An application without a window hears nothing on Win32, because Windows asks windows. An
 ordinary Quit on macOS (⌘Q, the Dock) terminates at once, without `FormClosing`.
 
 `SessionEndTests` cover the core. `Win32SessionEndTests` send the messages to a real window on Windows,
-`GtkSessionEndTests` run a stand-in session manager on a private bus, and the macOS probe sends itself the log-out's
+`GtkSessionEndTests` run a stand-in session manager and a stand-in portal on a private bus, `GtkXsmpSessionEndTests` a
+manager made of `libSM`'s own manager side, and the macOS probe sends itself the log-out's
 Apple event. No test ends a real session.
 
 ## Printing

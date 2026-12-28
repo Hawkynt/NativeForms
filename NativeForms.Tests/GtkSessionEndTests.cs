@@ -21,6 +21,7 @@ public sealed unsafe partial class GtkSessionEndTests {
   private static readonly string[] _Xfce = ["org.xfce.SessionManager", "/org/xfce/SessionManager", "org.xfce.Session.Manager", "org.xfce.Session.Client"];
 
   private Process? _daemon;
+  private string? _configuration;
   private string _address = "";
   private static readonly List<string> _events = [];
   private static Action<string>? _called;
@@ -30,8 +31,18 @@ public sealed unsafe partial class GtkSessionEndTests {
     if (!OperatingSystem.IsLinux() || string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")))
       Assert.Ignore("Needs a GTK display.");
 
+    // A session bus without the installed services: the usual one would start the real desktop portal when it is asked for.
+    _configuration = Path.GetTempFileName();
+    File.WriteAllText(_configuration, $"""
+      <busconfig>
+        <type>session</type>
+        <listen>unix:tmpdir={Path.GetTempPath()}</listen>
+        <policy context="default"><allow send_destination="*" eavesdrop="true"/><allow eavesdrop="true"/><allow own="*"/></policy>
+      </busconfig>
+      """);
+
     try {
-      _daemon = Process.Start(new ProcessStartInfo("dbus-daemon", ["--session", "--nofork", "--print-address"]) { RedirectStandardOutput = true });
+      _daemon = Process.Start(new ProcessStartInfo("dbus-daemon", [$"--config-file={_configuration}", "--nofork", "--print-address"]) { RedirectStandardOutput = true });
     } catch (System.ComponentModel.Win32Exception) {
       Assert.Ignore("Needs dbus-daemon.");
     }
@@ -40,6 +51,8 @@ public sealed unsafe partial class GtkSessionEndTests {
 
   [OneTimeTearDown]
   public void StopBus() {
+    if (_configuration is not null)
+      File.Delete(_configuration);
     if (_daemon is null)
       return;
     _daemon.Kill();
@@ -50,6 +63,7 @@ public sealed unsafe partial class GtkSessionEndTests {
   [TearDown]
   public void Restore() {
     GtkSessionManager.BusForTest = 0;
+    GtkSessionPortal.SandboxedForTest = null;
     _called = null;
     _events.Clear();
   }
@@ -61,14 +75,20 @@ public sealed unsafe partial class GtkSessionEndTests {
     return connection;
   }
 
-  /// <summary>Puts a session manager with <paramref name="names"/> on the private bus.</summary>
-  private nint ServeManager(string[] names) {
-    var manager = Connect();
-    var arguments = stackalloc nint[2] { Glib.g_variant_new_string(names[0]), Glib.g_variant_new_uint32(0) };
-    var reply = Glib.g_dbus_connection_call_sync(manager, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
+  /// <summary>A connection to the private bus that owns <paramref name="name"/>.</summary>
+  private nint Own(string name) {
+    var connection = this.Connect();
+    var arguments = stackalloc nint[2] { Glib.g_variant_new_string(name), Glib.g_variant_new_uint32(0) };
+    var reply = Glib.g_dbus_connection_call_sync(connection, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
       Glib.g_variant_new_tuple(arguments, 2), 0, 0, -1, 0, out var error);
     Assert.That(error, Is.EqualTo(nint.Zero));
     Glib.g_variant_unref(reply);
+    return connection;
+  }
+
+  /// <summary>Puts a session manager with <paramref name="names"/> on the private bus.</summary>
+  private nint ServeManager(string[] names) {
+    var manager = this.Own(names[0]);
 
     var node = g_dbus_node_info_new_for_xml($"""
       <node>
@@ -80,7 +100,7 @@ public sealed unsafe partial class GtkSessionEndTests {
           <method name='EndSessionResponse'><arg type='b' direction='in'/><arg type='s' direction='in'/></method>
         </interface>
       </node>
-      """, out error);
+      """, out var error);
     Assert.That(error, Is.EqualTo(nint.Zero));
 
     // GDBusInterfaceVTable: method_call, get_property, set_property and eight reserved pointers; GIO copies it.
@@ -128,7 +148,7 @@ public sealed unsafe partial class GtkSessionEndTests {
   }
 
   /// <summary>Runs <paramref name="main"/> as a client of the stand-in, with a guard that ends a loop which should have ended by itself.</summary>
-  private void Run(Form main) {
+  private void Run(Form main, string left = _Left) {
     GtkSessionManager.BusForTest = this.Connect();
     using var guard = new Timer { Interval = 10000 };
     guard.Tick += (_, _) => {
@@ -140,7 +160,7 @@ public sealed unsafe partial class GtkSessionEndTests {
     Application.Run(main, new GtkBackend());
 
     // What the ended loop still sent is delivered here, not to the next test.
-    Settle(static () => _events.Contains(_Left));
+    Settle(() => _events.Contains(left));
   }
 
   /// <summary>Lets the private bus deliver what the ended loop still sent.</summary>
