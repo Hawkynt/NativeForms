@@ -2647,6 +2647,13 @@ strategy (may differ per platform; note exceptions inline).
           notification from the canvas's provider or the stock control's host provider. ATK also hears
           selection-add/remove, selection-within, show/hide, description and parent changes
           (`PlatformAccessibilityMappingTests`).
+    - [x] The grid's parts as WinForms' accessible types (#269): `DataGridView.DataGridViewAccessibleObject`, the row's,
+          each cell class's (text, check box, combo box, button, link, image) and the column header's make the tree;
+          `DataGridViewTopRowAccessibleObject` and the row header's can be constructed. `DataGridViewRow`/`DataGridViewCell`
+          `.AccessibilityObject` hand out the tree's elements; check cells report checked/mixed and toggle through their
+          default action, button and link cells raise `CellContentClick`, cells and rows select through `Select`, a
+          cell's `Value` setter stores it, `HitTest` finds the cell, `AccessibilityNotifyCurrentCellChanged` focuses it.
+          The top-left header's element is out of scope with its cell (`DataGridViewAccessibleObjectTests`).
   - [ ] macOS/NSAccessibility (`CocoaAccessibility.Describe` ships: it sets `setAccessibilityLabel:`,
         `setAccessibilityHelp:` and a real AppKit role constant — resolved out of the framework's
         exported symbols rather than hardcoded — behind a `respondsToSelector:` guard, and both

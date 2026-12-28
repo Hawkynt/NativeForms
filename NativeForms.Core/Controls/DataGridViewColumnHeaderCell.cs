@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms;
 /// hands out a view over the column, so <see cref="Value"/> is its <see cref="DataGridViewColumn.HeaderText"/>. One made
 /// with <c>new</c> keeps its settings until a column's <see cref="DataGridViewColumn.HeaderCell"/> takes them.
 /// </summary>
-public sealed class DataGridViewColumnHeaderCell : IEquatable<DataGridViewColumnHeaderCell> {
+public sealed partial class DataGridViewColumnHeaderCell : IEquatable<DataGridViewColumnHeaderCell> {
   private object? _value;
   private string _toolTipText = string.Empty;
   private DataGridViewCellStyle _style;

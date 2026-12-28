@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms;
 // choices.
 
 /// <summary>A cell of a <see cref="DataGridViewColumnKind.Text"/> or <see cref="DataGridViewColumnKind.MaskedText"/> column.</summary>
-public sealed class DataGridViewTextBoxCell : DataGridViewCell {
+public sealed partial class DataGridViewTextBoxCell : DataGridViewCell {
   internal DataGridViewTextBoxCell(DataGridView grid, int columnIndex, int rowIndex) : base(grid, columnIndex, rowIndex) { }
 
   /// <summary>The most characters the cell's editor takes: the column's <see cref="DataGridViewColumn.MaxInputLength"/>.</summary>
@@ -16,7 +16,7 @@ public sealed class DataGridViewTextBoxCell : DataGridViewCell {
 }
 
 /// <summary>A cell of a <see cref="DataGridViewColumnKind.Check"/> column.</summary>
-public sealed class DataGridViewCheckBoxCell : DataGridViewCell {
+public sealed partial class DataGridViewCheckBoxCell : DataGridViewCell {
   internal DataGridViewCheckBoxCell(DataGridView grid, int columnIndex, int rowIndex) : base(grid, columnIndex, rowIndex) { }
 
   /// <summary>Whether the cell has an indeterminate state: the column's <see cref="DataGridViewColumn.ThreeState"/>.</summary>
@@ -33,7 +33,7 @@ public sealed class DataGridViewCheckBoxCell : DataGridViewCell {
 }
 
 /// <summary>A cell of a <see cref="DataGridViewColumnKind.ComboBox"/> column, which can list choices of its own.</summary>
-public sealed class DataGridViewComboBoxCell : DataGridViewCell {
+public sealed partial class DataGridViewComboBoxCell : DataGridViewCell {
   internal DataGridViewComboBoxCell(DataGridView grid, int columnIndex, int rowIndex) : base(grid, columnIndex, rowIndex) { }
 
   /// <summary>
@@ -73,7 +73,7 @@ public sealed class DataGridViewComboBoxCell : DataGridViewCell {
 }
 
 /// <summary>A cell of a <see cref="DataGridViewColumnKind.Button"/> column.</summary>
-public sealed class DataGridViewButtonCell : DataGridViewCell {
+public sealed partial class DataGridViewButtonCell : DataGridViewCell {
   internal DataGridViewButtonCell(DataGridView grid, int columnIndex, int rowIndex) : base(grid, columnIndex, rowIndex) { }
 
   /// <summary>Whether the button shows the column's text: the column's <see cref="DataGridViewColumn.UseColumnTextForValue"/>.</summary>
@@ -81,7 +81,7 @@ public sealed class DataGridViewButtonCell : DataGridViewCell {
 }
 
 /// <summary>A cell of a <see cref="DataGridViewColumnKind.Link"/> column.</summary>
-public sealed class DataGridViewLinkCell : DataGridViewCell {
+public sealed partial class DataGridViewLinkCell : DataGridViewCell {
   internal DataGridViewLinkCell(DataGridView grid, int columnIndex, int rowIndex) : base(grid, columnIndex, rowIndex) { }
 
   /// <summary>Whether the link shows the column's text: the column's <see cref="DataGridViewColumn.UseColumnTextForValue"/>.</summary>
@@ -89,7 +89,7 @@ public sealed class DataGridViewLinkCell : DataGridViewCell {
 }
 
 /// <summary>A cell of an <see cref="DataGridViewColumnKind.Image"/> column.</summary>
-public sealed class DataGridViewImageCell : DataGridViewCell {
+public sealed partial class DataGridViewImageCell : DataGridViewCell {
   internal DataGridViewImageCell(DataGridView grid, int columnIndex, int rowIndex) : base(grid, columnIndex, rowIndex) { }
 
   /// <summary>How the image is laid out: the column's <see cref="DataGridViewColumn.ImageLayout"/>.</summary>

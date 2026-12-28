@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// so two views of the same row are equal rather than the same object; the row's own settings (<see cref="Height"/>,
 /// <see cref="Visible"/>, <see cref="Tag"/>, …) are kept with its item and need one (the new row has none).
 /// </summary>
-public sealed class DataGridViewRow : IEquatable<DataGridViewRow> {
+public sealed partial class DataGridViewRow : IEquatable<DataGridViewRow> {
   private DataGridViewCellCollection? _cells;
 
   internal DataGridViewRow(DataGridView grid, int index) {

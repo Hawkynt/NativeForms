@@ -181,6 +181,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       or "RadioButton.RadioButtonAccessibleObject" or "DateTimePicker.DateTimePickerAccessibleObject"
       or "DomainUpDown.DomainUpDownAccessibleObject" or "ToolStrip.ToolStripAccessibleObject" => "ControlAccessibleObject",
     "ToolStripDropDownItemAccessibleObject" or "ToolStripSplitButton.ToolStripSplitButtonAccessibleObject" => "ToolStripItem.ToolStripItemAccessibleObject",
+    // The grid's cell classes keep their elements nested, as WinForms does (DataGridViewCheckBoxCell.DataGridViewCheckBoxCellAccessibleObject).
+    _ when relative.StartsWith("DataGridView", StringComparison.Ordinal) && relative.EndsWith("AccessibleObject", StringComparison.Ordinal) && relative.Contains('.') => relative,
     _ => null,
   };
 

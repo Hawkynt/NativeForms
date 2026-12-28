@@ -2185,6 +2185,20 @@ public partial class DataGridView : OwnerDrawnControl {
     };
   }
 
+  /// <summary>Moves a check cell to its next state, as a click on it does; a read-only cell stays as it is.</summary>
+  private void ToggleCheckCell(int rowIndex, int columnIndex, DataGridViewColumn column, object? item) {
+    if (this.IsCellReadOnly(item, column))
+      return;
+
+    if (column.CheckedSetter is { } checkedSetter)
+      checkedSetter(item, !(column.CheckedSelector?.Invoke(item) ?? false));
+    else if (column.CheckedSelector is not null || !this.TryStoreCellValue(columnIndex, item, NextCheckValue(column, this.CheckStateOf(column, item))))
+      return;
+    this.InvalidateDisplayText(rowIndex);
+    this.Invalidate();
+    this.ReportStored(rowIndex, columnIndex, validated: false);
+  }
+
   /// <summary>The value a click stores in a check cell in <paramref name="state"/>: the next state (unchecked,
   /// checked, then indeterminate under <see cref="DataGridViewColumn.ThreeState"/>) as the column's value for it,
   /// else as a <see cref="CheckState"/> (three states) or a <see cref="bool"/>.</summary>
@@ -2248,16 +2262,7 @@ public partial class DataGridView : OwnerDrawnControl {
     switch (column.Kind) {
       case DataGridViewColumnKind.Check: {
           this.ContentClicked(rowIndex, columnIndex, isDouble);
-          if (this.IsCellReadOnly(item, column))
-            break;
-
-          if (column.CheckedSetter is { } checkedSetter)
-            checkedSetter(item, !(column.CheckedSelector?.Invoke(item) ?? false));
-          else if (column.CheckedSelector is not null || !this.TryStoreCellValue(columnIndex, item, NextCheckValue(column, this.CheckStateOf(column, item))))
-            break;
-          this.InvalidateDisplayText(rowIndex);
-          this.Invalidate();
-          this.ReportStored(rowIndex, columnIndex, validated: false);
+          this.ToggleCheckCell(rowIndex, columnIndex, column, item);
           break;
         }
 
