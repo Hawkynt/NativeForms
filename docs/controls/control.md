@@ -300,7 +300,7 @@ mirrors the coordinate system and lives on the controls WinForms offers it on �
 | `Disposed` | Raised once, after `Dispose()` has run |
 | `HandleCreated` / `HandleDestroyed` | Raised when the native peer has been created and flushed (after the children's, so their handles exist too), and just before it is disposed (handle still valid). Register and unregister native interop here |
 | `MouseDoubleClick` / `DoubleClick` | Raised on a double-click over an owner-drawn control (detected from press timing and slop) |
-| `MouseDown` / `MouseUp` / `MouseWheel` | Raised on button presses, releases and wheel turns over an **owner-drawn** control; native widgets consume these themselves. The wheel's arguments are a `HandledMouseEventArgs`, as in WinForms |
+| `MouseDown` / `MouseUp` / `MouseWheel` | Raised on button presses, releases and wheel turns over an **owner-drawn** control; native widgets consume these themselves. The wheel's arguments are a `HandledMouseEventArgs`, as in WinForms: a turn the control has no use for climbs to the containers around it, which raise `MouseWheel` too, until one scrolls or a handler sets `Handled` |
 | `MouseMove` / `MouseEnter` / `MouseLeave` | Raised as the pointer moves over, enters and leaves the control — for every control, native or owner-drawn |
 | `TextChanged` | Raised after `Text` changes to a different value (realized or not) |
 | `BackColorChanged` / `ForeColorChanged` / `FontChanged` / `CursorChanged` | Raised after the **effective** ambient value changed — set or reset here, inherited from an ancestor that changed, or picked up by being added to (or removed from) a container. A child with its own value hears nothing when its parent's changes. Realizing or unrealizing is never reported as a change |

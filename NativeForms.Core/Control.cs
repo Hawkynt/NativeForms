@@ -3303,6 +3303,31 @@ public abstract partial class Control : IWin32Window {
   private protected virtual Rectangle GetChildPeerBounds(Control child) => child.Bounds;
 
   /// <summary>
+  /// A turn of the wheel arrived from a control inside this one that has no use for it, as an unhandled
+  /// <c>WM_MOUSEWHEEL</c> climbs the windows in Windows Forms: this control's <see cref="MouseWheel"/> handlers see
+  /// it, then the container around it, until one takes it.
+  /// </summary>
+  internal virtual void ReceiveWheel(MouseEventArgs e) {
+    if (this.Enabled) {
+      var args = new HandledMouseEventArgs(e, e.X);
+      this.RaiseMouseWheel(args);
+      if (args.Handled)
+        return;
+    }
+
+    this.PassWheelOn(e);
+  }
+
+  /// <summary>Hands a turn of the wheel to the container, at the same point in its client area.</summary>
+  private protected void PassWheelOn(MouseEventArgs e) {
+    if (this.Parent is not { } parent)
+      return;
+
+    var at = parent.GetChildPeerBounds(this).Location;
+    parent.ReceiveWheel(new(MouseButtons.None, e.X + at.X, e.Y + at.Y, e.Delta, e.Modifiers));
+  }
+
+  /// <summary>
   /// Moves every child by a scroll step, as Windows Forms does: a scrolled child's <see cref="Bounds"/> are where it
   /// sits in the client area. The layout baseline moves along, so no pass reads the step as an edge that moved, and
   /// no layout runs. The caller places the peers and then raises

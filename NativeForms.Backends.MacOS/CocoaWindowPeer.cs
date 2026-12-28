@@ -111,6 +111,7 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
     if (_window != 0 && CocoaCanvasPeer.CreateFlippedView() is var content && content != 0) {
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setContentView:"), content);
       CocoaExternalDrop.Attach(content, this);
+      _contents[content] = this;
     }
 
     _delegate = CocoaWindowDelegate.Attach(_window, this);
@@ -405,6 +406,7 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
       var content = CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView"));
       CocoaExternalDrop.Forget(content);
       _backgrounds.TryRemove(content, out _);
+      _contents.TryRemove(content, out _);
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("close"));
     }
 
@@ -544,6 +546,24 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
     var content = _window == 0 || _backgroundImage is null ? 0 : CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView"));
     if (content != 0)
       CocoaRuntime.SendVoid(content, CocoaRuntime.sel_registerName("setNeedsDisplay:"), true);
+  }
+
+  /// <summary>The window behind each content view, which the view's own <c>scrollWheel:</c> asks.</summary>
+  private static readonly System.Collections.Concurrent.ConcurrentDictionary<nint, CocoaWindowPeer> _contents = new();
+
+  /// <inheritdoc/>
+  public event EventHandler<MouseEventArgs>? MouseWheel;
+
+  /// <summary>
+  /// Raises <see cref="MouseWheel"/> for the window whose content view is <paramref name="view"/>: a turn over the
+  /// client area, or one a control in it passed up the responder chain. <see langword="false"/> for any other view.
+  /// </summary>
+  internal static bool RaiseWheel(nint view, MouseEventArgs e) {
+    if (!_contents.TryGetValue(view, out var window))
+      return false;
+
+    window.MouseWheel?.Invoke(window, e);
+    return true;
   }
 
   /// <summary>Paints the background image of the window whose content view is <paramref name="view"/>; <see langword="false"/> when it has none.</summary>

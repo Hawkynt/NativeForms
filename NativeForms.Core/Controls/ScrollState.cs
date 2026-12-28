@@ -353,6 +353,26 @@ internal sealed class ScrollState(Control host, IScrollHost callbacks) {
   }
 
   /// <summary>
+  /// Scrolls for a turn of the wheel: the vertical bar first, the most common use, the horizontal one when only that
+  /// shows; <see langword="false"/> when no bar does and the turn is somebody else's. A turn at the end of the content
+  /// is taken too, as in Windows Forms, so a container around this one does not start moving there.
+  /// </summary>
+  public bool Wheel(int delta, int step) {
+    this.Measure(out _, out var horizontal, out var vertical, out _);
+    if (!horizontal && !vertical)
+      return false;
+
+    var distance = Math.Sign(delta) * step;
+    var type = delta > 0 ? ScrollEventType.SmallDecrement : ScrollEventType.SmallIncrement;
+    if (vertical)
+      this.ScrollBy(this.Offset.X, this.Offset.Y - distance, type);
+    else
+      this.ScrollBy(this.Offset.X - distance, this.Offset.Y, type);
+
+    return true;
+  }
+
+  /// <summary>
   /// The children, the margin or the size changed: keeps the offset inside the content and, when the
   /// viewport changed, places the child peers again (they were trimmed to the old one).
   /// </summary>

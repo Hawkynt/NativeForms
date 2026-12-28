@@ -305,6 +305,7 @@ if (shooting) {
         Note("  " + appearance);
 
       if (pages is not null && (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())) {
+        Shoot.WheelScroll(form, Note, ref shootFailures);
         Shoot.HostedDropDown(form, Note, ref shootFailures);
         Shoot.DialogKeys(form, Note, ref shootFailures);
       }

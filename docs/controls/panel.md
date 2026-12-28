@@ -74,6 +74,10 @@ they do on `TabPage`, `UserControl`, `FlowLayoutPanel` and `TableLayoutPanel`, w
   [`TableLayoutPanel`](tablelayoutpanel.md) count every child with its `Margin`, as their WinForms
   namesakes do. The wheel scrolls three theme rows per notch (the horizontal bar when only that one
   shows), the thumb drags, and a click in the track pages by `LargeChange`.
+- The wheel reaches the panel from every control inside it that has no use for it, as in Windows Forms: labels,
+  buttons, plain containers, disabled controls, and a list, grid or tree whose rows all show. Each container on the
+  way raises `MouseWheel`; the first one with a bar scrolls and keeps the turn, also at the end of its content. A
+  handler that sets `HandledMouseEventArgs.Handled` ends it.
 - Moving focus onto a control scrolls every auto-scrolling container around it, innermost first, so
   the control is in view — Tab, a click or `Focus()` alike, as in Windows Forms. Override
   `ScrollToControl` to return `AutoScrollPosition` where that jump is unwanted.

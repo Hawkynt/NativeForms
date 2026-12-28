@@ -56,6 +56,14 @@ internal sealed class TreeRowList {
     this.ClampScroll();
   }
 
+  /// <summary>Whether there are more rows than fit, so the list has somewhere to scroll.</summary>
+  public bool Overflows {
+    get {
+      this.EnsureFlat();
+      return _rows.Count > _visibleRows();
+    }
+  }
+
   /// <summary>Moves the scroll position by the given number of rows, clamped to the valid range.</summary>
   public void ScrollBy(int rowDelta) {
     this.EnsureFlat();

@@ -412,19 +412,8 @@ public class Panel : OwnerDrawnControl, IScrollHost {
 
   /// <inheritdoc/>
   protected override void OnMouseWheel(MouseEventArgs e) {
-    if (!this.IsScrolling)
-      return;
-
-    var scroller = _scroller!;
-    var step = Math.Sign(e.Delta) * 3 * this.Theme.RowHeight;
-    var type = e.Delta > 0 ? ScrollEventType.SmallDecrement : ScrollEventType.SmallIncrement;
-
-    // The vertical bar first, the most common use; the wheel turns the horizontal one when only that shows.
-    scroller.Measure(out _, out var horizontalBar, out var verticalBar, out _);
-    if (!verticalBar && horizontalBar)
-      scroller.ScrollBy(scroller.Offset.X - step, scroller.Offset.Y, type);
-    else
-      scroller.ScrollBy(scroller.Offset.X, scroller.Offset.Y - step, type);
+    if (!this.IsScrolling || !_scroller!.Wheel(e.Delta, 3 * this.Theme.RowHeight))
+      base.OnMouseWheel(e);
   }
 
   /// <inheritdoc/>

@@ -766,8 +766,10 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
   /// <inheritdoc/>
   protected override void OnMouseWheel(MouseEventArgs e) {
-    if (!this.Scrollable)
+    if (!this.Scrollable || !_rows.Overflows) {
+      base.OnMouseWheel(e); // nothing to scroll here: the container's turn
       return;
+    }
 
     this.HideNodeTip(); // the rows move out from under the pointer
     this.EndHover();

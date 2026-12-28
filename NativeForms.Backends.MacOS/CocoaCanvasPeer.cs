@@ -395,13 +395,15 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnScrollWheel(nint self, nint selector, nint theEvent) {
     try {
-      if (CanvasOf(self) is not { } canvas)
-        return;
-
       var at = LocationOf(self, theEvent);
       // AppKit reports the wheel in points; the toolkit counts notches of 120 like every other backend.
       var delta = (int)(CocoaRuntime.SendDouble(theEvent, CocoaRuntime.sel_registerName("scrollingDeltaY")) * 120);
-      canvas.MouseWheel?.Invoke(canvas, new(MouseButtons.None, at.X, at.Y, delta, ModifiersOf(theEvent)));
+      var e = new MouseEventArgs(MouseButtons.None, at.X, at.Y, delta, ModifiersOf(theEvent));
+      if (CanvasOf(self) is { } canvas)
+        canvas.MouseWheel?.Invoke(canvas, e);
+      else if (!CocoaWindowPeer.RaiseWheel(self, e)
+               && CocoaRuntime.SendPointer(self, CocoaRuntime.sel_registerName("nextResponder")) is var next and not 0)
+        CocoaRuntime.SendVoid(next, CocoaRuntime.sel_registerName("scrollWheel:"), theEvent); // a bare host has no use for it
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }

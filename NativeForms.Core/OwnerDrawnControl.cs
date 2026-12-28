@@ -304,10 +304,7 @@ public abstract partial class OwnerDrawnControl : Control {
       if (this.Enabled)
         this.Route(InputKind.MouseMove, this.MirrorInput(e), e);
     };
-    canvas.MouseWheel += (_, e) => {
-      if (this.Enabled)
-        this.Route(InputKind.MouseWheel, this.WheelInput(e), e);
-    };
+    canvas.MouseWheel += (_, e) => this.ReceiveWheel(e);
     canvas.MouseLeave += (_, _) => {
       // Deliberately not gated: a control disabled mid-hover must still clear its hot state.
       this.OnMouseLeave(EventArgs.Empty);
@@ -393,6 +390,19 @@ public abstract partial class OwnerDrawnControl : Control {
   /// </summary>
   private MouseEventArgs MirrorInput(MouseEventArgs e)
       => this.IsMirroredSurface ? new(e.Button, this.Width - 1 - e.X, e.Y, e.Delta, e.Modifiers, e.Clicks) : e;
+
+  /// <inheritdoc/>
+  internal override void ReceiveWheel(MouseEventArgs e) {
+    if (this.Enabled) {
+      var args = this.WheelInput(e);
+      args.PassedOn = false;
+      this.Route(InputKind.MouseWheel, args, e);
+      if (args.Handled || !args.PassedOn)
+        return;
+    }
+
+    this.PassWheelOn(e);
+  }
 
   /// <summary>
   /// A wheel event as the handlers see it: <see cref="HandledMouseEventArgs"/>, as WinForms raises <c>MouseWheel</c>, so a
@@ -530,8 +540,15 @@ public abstract partial class OwnerDrawnControl : Control {
   /// <summary>Handles pointer movement.</summary>
   protected virtual void OnMouseMove(MouseEventArgs e) { }
 
-  /// <summary>Handles a mouse-wheel turn.</summary>
-  protected virtual void OnMouseWheel(MouseEventArgs e) { }
+  /// <summary>
+  /// Handles a mouse-wheel turn. The base has no use for it and leaves it to the container around the control, so a
+  /// scrolling panel or form scrolls whatever the pointer is over; an override that acts on the turn does not call
+  /// it. <see cref="HandledMouseEventArgs.Handled"/> set by a <see cref="Control.MouseWheel"/> handler keeps the turn too.
+  /// </summary>
+  protected virtual void OnMouseWheel(MouseEventArgs e) {
+    if (e is HandledMouseEventArgs args)
+      args.PassedOn = true;
+  }
 
   /// <summary>Handles the pointer leaving the control.</summary>
   protected virtual void OnMouseLeave(EventArgs e) { }

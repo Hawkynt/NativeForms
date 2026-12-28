@@ -354,7 +354,8 @@ public partial class Form : IScrollHost {
     bar.Visible = false;
     bar.SetParentCore(this);
     bar.Scroll += this.OnScrollBarScroll;
-    bar.MouseWheel += this.OnScrollBarWheel;
+    if (bar is HScrollBar)
+      bar.MouseWheel += this.OnHorizontalBarWheel;
     return bar;
   }
 
@@ -376,17 +377,34 @@ public partial class Form : IScrollHost {
       scroller.ScrollBy(e.NewValue, offset.Y, e.Type);
   }
 
-  /// <summary>The wheel over a bar scrolls the form along that bar.</summary>
-  private void OnScrollBarWheel(object? sender, MouseEventArgs e) {
-    if (_scroller is not { } scroller)
+  /// <summary>
+  /// The wheel over the horizontal bar scrolls along it. Over the vertical one it scrolls the form, which the turn
+  /// reaches from the bar as it does from any child.
+  /// </summary>
+  private void OnHorizontalBarWheel(object? sender, MouseEventArgs e) {
+    if (_scroller is not { } scroller || e is not HandledMouseEventArgs args)
       return;
 
     var step = Math.Sign(e.Delta) * 3 * this.ScrollTheme.RowHeight;
     var type = e.Delta > 0 ? ScrollEventType.SmallDecrement : ScrollEventType.SmallIncrement;
-    var offset = scroller.Offset;
-    if (ReferenceEquals(sender, _horizontalBar))
-      scroller.ScrollBy(offset.X - step, offset.Y, type);
-    else
-      scroller.ScrollBy(offset.X, offset.Y - step, type);
+    scroller.ScrollBy(scroller.Offset.X - step, scroller.Offset.Y, type);
+    args.Handled = true;
+  }
+
+  /// <summary>The window, or a control with no use for it, reported a turn of the wheel.</summary>
+  private void OnPeerMouseWheel(object? sender, MouseEventArgs e) => this.ReceiveWheel(e);
+
+  /// <inheritdoc/>
+  /// <remarks>The form scrolls while a bar shows, then its <see cref="Control.MouseWheel"/> handlers see the turn.</remarks>
+  internal override void ReceiveWheel(MouseEventArgs e) {
+    if (this.Enabled) {
+      var args = new HandledMouseEventArgs(e, e.X);
+      args.Handled = this.IsScrolling && _scroller!.Wheel(e.Delta, 3 * this.ScrollTheme.RowHeight);
+      this.RaiseMouseWheel(args);
+      if (args.Handled)
+        return;
+    }
+
+    this.PassWheelOn(e);
   }
 }

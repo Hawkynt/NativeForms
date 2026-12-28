@@ -586,7 +586,11 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
 
   /// <summary>Raises <see cref="MouseWheel"/>, extracting the signed notch delta from the high word
   /// and the modifier keys from the low-word key-state flags.</summary>
-  private void OnMouseWheelMessage(nint wParam, nint lParam) {
+  private void OnMouseWheelMessage(nint wParam, nint lParam)
+      => this.MouseWheel?.Invoke(this, WheelArgs(Handle, wParam, lParam));
+
+  /// <summary>A <c>WM_MOUSEWHEEL</c> as toolkit arguments; its point is the pointer's on the screen, unlike every other mouse message.</summary>
+  internal static MouseEventArgs WheelArgs(nint hwnd, nint wParam, nint lParam) {
     var delta = (short)((wParam >> 16) & 0xFFFF);
     var keyState = (uint)(wParam & 0xFFFF);
     var modifiers = KeyModifiers.None;
@@ -595,7 +599,9 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
     if ((keyState & NativeMethods.MK_CONTROL) != 0)
       modifiers |= KeyModifiers.Control;
 
-    this.MouseWheel?.Invoke(this, new MouseEventArgs(MouseButtons.None, LoWord(lParam), HiWord(lParam), delta, modifiers));
+    var at = new NativeMethods.POINT { x = LoWord(lParam), y = HiWord(lParam) };
+    NativeMethods.ScreenToClient(hwnd, ref at);
+    return new(MouseButtons.None, at.x, at.y, delta, modifiers);
   }
 
   /// <summary>Raises a key-changed event, mapping the virtual key and current modifier state.</summary>

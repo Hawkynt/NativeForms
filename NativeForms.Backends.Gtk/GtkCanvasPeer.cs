@@ -287,22 +287,8 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   private void RaiseMouseWheel(int delta, int x, int y, KeyModifiers modifiers)
       => MouseWheel?.Invoke(this, new MouseEventArgs(MouseButtons.None, x, y, delta, modifiers));
 
-  /// <summary>Whole notches still owed from the fractional part of previous smooth-scroll events.</summary>
-  private double _smoothScroll;
-
-  /// <summary>Turns a smooth-scroll amount (positive downwards) into whole ±120 notches.</summary>
-  private void RaiseSmoothScroll(double deltaY, int x, int y, KeyModifiers modifiers) {
-    _smoothScroll -= deltaY;
-    while (_smoothScroll >= 1) {
-      _smoothScroll -= 1;
-      this.RaiseMouseWheel(120, x, y, modifiers);
-    }
-
-    while (_smoothScroll <= -1) {
-      _smoothScroll += 1;
-      this.RaiseMouseWheel(-120, x, y, modifiers);
-    }
-  }
+  /// <summary>The fraction of a notch smooth scrolling still owes this canvas.</summary>
+  private GtkWheel _wheel;
 
   private void RaiseMouseLeave() {
     MouseLeave?.Invoke(this, EventArgs.Empty);
@@ -475,12 +461,8 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   // return GDK_EVENT_STOP: the innermost canvas is the control at that pixel, exactly like a native
   // GtkButton or GtkEntry, and no ancestor has any business seeing them.
   //
-  // Two deliberate exceptions keep returning GDK_EVENT_PROPAGATE:
-  //   * "draw", so GtkFixed's default container handler still paints the native children on top of
-  //     the owner-drawn background;
-  //   * "scroll-event", so a control that does not scroll lets a scrollable ancestor take the wheel
-  //     (the Windows Forms contract). This is safe precisely because every wheel handler in the
-  //     toolkit reads only MouseEventArgs.Delta and never the coordinates.
+  // One deliberate exception keeps returning GDK_EVENT_PROPAGATE: "draw", so GtkFixed's default
+  // container handler still paints the native children on top of the owner-drawn background.
   // Key events stop only once a managed handler has set Handled, which keeps unconsumed keys
   // bubbling to the form's dialog-key chain and to the popup surface's Escape dismissal.
 
@@ -612,11 +594,7 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   /// <summary>
   /// Native "scroll-event" handler: maps the wheel to the Windows Forms ±120-per-notch delta.
   ///
-  /// Both GDK forms are honored. The discrete <c>GDK_SCROLL_UP</c>/<c>_DOWN</c> pair is one notch
-  /// each; <c>GDK_SCROLL_SMOOTH</c> — what XI2 and Wayland deliver for a real wheel, and what a
-  /// touchpad delivers exclusively — instead carries a continuous <c>delta_y</c>, positive
-  /// downwards. Its fractions are accumulated so a touchpad's sub-notch steps are neither lost nor
-  /// magnified into a full notch each.
+  /// It stops here: the core hands a turn the control has no use for to the container around it.
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnScroll(nint widget, nint eventPtr, nint userData) {
@@ -625,21 +603,12 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
       if (peer is not null) {
         unsafe {
           ref var e = ref Unsafe.AsRef<GdkEventScroll>((void*)eventPtr);
-          if (e.Direction == NativeMethods.GDK_SCROLL_SMOOTH)
-            peer.RaiseSmoothScroll(e.DeltaY, (int)e.X, (int)e.Y, ToModifiers(e.State));
-          else {
-            var delta = e.Direction switch {
-              NativeMethods.GDK_SCROLL_UP => 120,
-              NativeMethods.GDK_SCROLL_DOWN => -120,
-              _ => 0,
-            };
-            if (delta != 0)
-              peer.RaiseMouseWheel(delta, (int)e.X, (int)e.Y, ToModifiers(e.State));
-          }
+          for (var notches = peer._wheel.Notches(in e); notches != 0; notches -= Math.Sign(notches))
+            peer.RaiseMouseWheel(120 * Math.Sign(notches), (int)e.X, (int)e.Y, ToModifiers(e.State));
         }
       }
 
-      return 0;
+      return peer is null ? 0 : 1;
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }

@@ -1120,6 +1120,9 @@ public partial class Form : Control, IContainerControl {
       else if (peer is ICanvasPeer hosted && _hosted)
         this.AttachHosted(hosted);
 
+      if (peer is ICanvasPeer surface)
+        surface.MouseWheel += this.OnPeerMouseWheel;
+
       return;
     }
 
@@ -1141,6 +1144,7 @@ public partial class Form : Control, IContainerControl {
     window.WindowStateChanged += this.OnPeerWindowStateChanged;
     window.MoveSizeStarted += this.OnPeerMoveSizeStarted;
     window.MoveSizeEnded += this.OnPeerMoveSizeEnded;
+    window.MouseWheel += this.OnPeerMouseWheel;
     this.HookWindowNotices(window, attach: true);
     window.UICuesChanged += this.OnPeerUICuesChanged;
     window.SetBorderStyle(this.FormBorderStyle);
@@ -1177,6 +1181,7 @@ public partial class Form : Control, IContainerControl {
     window.WindowStateChanged -= this.OnPeerWindowStateChanged;
     window.MoveSizeStarted -= this.OnPeerMoveSizeStarted;
     window.MoveSizeEnded -= this.OnPeerMoveSizeEnded;
+    window.MouseWheel -= this.OnPeerMouseWheel;
     this.HookWindowNotices(window, attach: false);
     this.IsInMoveSizeLoop = false;
     this.TrackOpenWindow(false);
