@@ -54,22 +54,20 @@ internal sealed partial class WinFormsMappingTests {
 
   [Test]
   public void Given_AMissingMemberThatGetsAMappingRow_Then_ItsStatusFlipsAndTheTotalsMove() {
-    // Any property still missing on a mapped top-level type will do: the first one the report lists.
-    var (type, member) = Api
-      .Where(t => t.Type.StartsWith(Forms, StringComparison.Ordinal) && !t.Type[Forms.Length..].Contains('.') && Mapping.FindType(t.Type[Forms.Length..]) is not null)
-      .SelectMany(t => t.Members.Where(m => m.Status == Status.Missing && m.Id.All(char.IsLetterOrDigit)).Select(m => (t.Type, m.Id)))
-      .First(c => WinFormsReference.Instance.WinForms.GetTypeByMetadataName(c.Type)?.GetMembers(c.Id).OfType<Microsoft.CodeAnalysis.IPropertySymbol>().Any() == true);
-    var mapped = Mapping.FindType(type[Forms.Length..])!;
-    var withTarget = new WinFormsMapping(1, [
+    // The table without the row is the state before; the row gives the member its counterpart.
+    const string type = Forms + "MenuItem";
+    const string member = "MergeOrder";
+    var mapped = Mapping.FindType("MenuItem")!;
+    var withoutRow = new WinFormsMapping(1, [
       .. Mapping.Types.Where(t => t != mapped),
-      mapped with { Properties = [.. mapped.Properties, new(member, WinFormsMemberKind.Compat, member)] },
+      mapped with { Properties = [.. mapped.Properties.Where(p => p.Source != member)] },
     ], Mapping.Enums);
-    var after = Classify(withTarget, GdiPlusMapping.Default, WinFormsReference.Instance);
-    var (was, now) = (Measure(Api), Measure(after));
+    var after = Api;
+    var (was, now) = (Measure(Classify(withoutRow, GdiPlusMapping.Default, WinFormsReference.Instance)), Measure(after));
 
     var improvement = Compare(was, now);
     Assert.Multiple(() => {
-      Assert.That(RowOf(after, type, member), Is.EqualTo(new Row(type, member, Status.Mapped, "from `Hawkynt.NativeForms.WinForms`")));
+      Assert.That(RowOf(after, type, member), Is.EqualTo(new Row(type, member, Status.Mapped, "→ `MergeIndex`")));
       Assert.That(improvement.Worse, Is.Empty);
       Assert.That(improvement.Better, Is.EqualTo(new[] { $"member {type}.{member}: missing → mapped or rewritten" }));
       Assert.That(improvement.Counts, Is.EquivalentTo(new[] {
@@ -504,12 +502,16 @@ internal sealed partial class WinFormsMappingTests {
       }
       """;
     var uses = WinFormsApiUses.Count(WinFormsApiUses.Compile([("Settings.cs", source)], WinFormsReference.Instance.WinForms.References));
-    var all = Api.SelectMany(t => t.Members.Prepend(t.Self)).ToList();
+    // The base class without a counterpart of its own: only the types deriving from it have one.
+    var collection = Mapping.FindType("BaseCollection")!;
+    var api = Classify(new(1, [.. Mapping.Types.Where(t => t != collection), collection with { Target = "NoCounterpart" }], Mapping.Enums),
+      GdiPlusMapping.Default, WinFormsReference.Instance);
+    var all = api.SelectMany(t => t.Members.Prepend(t.Self)).ToList();
 
     var weights = Weigh(all, Uses(new Dictionary<string, string[]> { ["sample"] = [.. WinFormsApiUses.Rows("App.csproj", uses)] }));
 
     const string member = "IsReadOnly";
-    var names = RowOf(Api, Forms + "BaseCollection", member);
+    var names = RowOf(api, Forms + "BaseCollection", member);
     Assert.Multiple(() => {
       Assert.That(uses, Does.ContainKey($"{Forms}BaseCollection.{member}").WithValue(2));
       Assert.That(uses, Does.ContainKey($"{Forms}BaseCollection.{member} on {Forms}DataGridViewColumnCollection").WithValue(1));

@@ -193,6 +193,63 @@ internal sealed class DataBindingsImportTests {
   }
 
   [Test]
+  public void Classes_deriving_from_BindableComponent_and_BaseCollection_convert_and_run() {
+    // #771: both come from the compatibility package.
+    const string code = """
+      using System;
+      using System.Collections;
+      using System.Windows.Forms;
+      namespace Store;
+      public class Order {
+        public string Title { get; set; } = "Tea";
+      }
+      public class Command : BindableComponent {
+        private string _caption = "";
+        public string Log = "";
+        public string Caption {
+          get => _caption;
+          set { _caption = value; CaptionChanged?.Invoke(this, EventArgs.Empty); }
+        }
+        public event EventHandler CaptionChanged;
+        protected override void OnBindingContextChanged(EventArgs e) { base.OnBindingContextChanged(e); Log += "context;"; }
+        protected override void Dispose(bool disposing) { Log += "disposed;"; base.Dispose(disposing); }
+      }
+      public class CommandCollection : BaseCollection {
+        private readonly ArrayList _commands = new ArrayList();
+        protected override ArrayList List { get { return _commands; } }
+        public Command this[int index] => (Command)List[index];
+        public void Add(Command command) => List.Add(command);
+      }
+      public partial class Shop : Form {
+        public readonly Order Order = new();
+        public readonly CommandCollection Commands = new();
+        public Shop() {
+          var command = new Command();
+          command.BindingContext = BindingContext;
+          command.DataBindings.Add("Caption", Order, "Title", true, DataSourceUpdateMode.OnPropertyChanged);
+          Commands.Add(command);
+          BaseCollection all = Commands;
+          IBindableComponent first = Commands[0];
+          foreach (Command c in all)
+            c.Caption += "!" + all.Count + (first == c) + all.IsReadOnly;
+          command.Dispose();
+        }
+        public string Result => Order.Title + "|" + Commands[0].Log;
+      }
+      """;
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> { ["Shop.cs"] = code }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Shop.cs"];
+    Assert.Multiple(() => {
+      Assert.That(result.UsesCompat, Is.True, "the project references the package");
+      Assert.That(result.Report.Items.Where(i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback), Is.Empty, result.Report.ToMarkdown());
+      Assert.That(converted, Does.Not.Contain("#if").And.Not.Contain("System.Windows.Forms"), converted);
+    });
+
+    var shop = Run(result.Files);
+    Assert.That(shop.GetType().GetProperty("Result")!.GetValue(shop), Is.EqualTo("Tea!1TrueFalse|context;disposed;"));
+  }
+
+  [Test]
   public void Classes_named_at_run_time_are_marked_Bindable() {
     var code = Convert().Files["Shop.cs"].ReplaceLineEndings("\n");
 

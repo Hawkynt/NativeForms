@@ -4806,7 +4806,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `Control.Invalidated` / `OnInvalidated` and `InvalidateEventArgs`: raised after every `Invalidate`, with the
         part in client coordinates, on owner-drawn, native and MDI-child controls; the arguments are reused, so an
         invalidation allocates nothing (`ControlInvalidatedTests`, `WinFormsInvalidatedTests`).
-- [ ] Remaining controls and types (#771): the members no other group takes (button appearance, up-down, date and
+- [x] Remaining controls and types (#771): the members no other group takes (button appearance, up-down, date and
       calendar, property grid, ResX and other small types), each with a counterpart or a reason
       (`docs/winforms-api-coverage.md`).
   - [x] Buttons: `IButtonControl` in Core, which `Button` implements and `Form.AcceptButton`/`CancelButton` take, so a
@@ -4836,6 +4836,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         COM and designer hooks, the property-pages picture, the toolbar's `ToolStripRenderer` and
         `GridItem.PropertyDescriptor` are out of scope with reasons (`PropertyGridItemTests`,
         `WinFormsMappingTests.ApiCoverage`, the `GridItems` runtime sample).
+  - [x] Bases an application derives its own types from: `BindableComponent` (its `DataBindings` follow the
+        `BindingContext` set on it) and `BaseCollection` (a read-only collection over the overridden `List`), in the
+        compatibility package (`WinFormsBindingCompatTests`, `DataBindingsImportTests`).
   - [x] `ITypedDataObject`: the four `TryGetData<T>` overloads as an interface, which `DataObject` implements, so a
         clipboard or drag object tested for it reads typed values (`DataObjectTests`, `WinFormsMappingTests.ApiCoverage`).
   - [x] Types without a counterpart, each out of scope with its reason: the designer's type converters (image
