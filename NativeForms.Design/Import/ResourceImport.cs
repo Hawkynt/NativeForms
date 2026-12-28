@@ -42,11 +42,13 @@ internal sealed partial class ProjectConversion {
         || data.FindMetadata(DesignLocalization.LocalizableKey)?.Value?.Equals("true", StringComparison.OrdinalIgnoreCase) == true);
       FormResources? resources = null;
       if (form) {
-        resources = new(file, data, localize);
+        resources = new(file, data, localize) { ClassName = set.BaseName };
         _formResources.Add(relative, resources);
         data.SetMetadata(new(DesignLocalization.LocalizableKey, localize ? "True" : "False", TypeName: "System.Boolean, mscorlib"));
       }
       this.ConvertEntries(set, file, data, resources, neutral: true, token);
+      if (resources is not null)
+        resources.Entries = [.. data.Entries];
       foreach (var satellite in set.Cultures.Values) {
         token.ThrowIfCancellationRequested();
         this.ConvertEntries(set, satellite, ResxDocument.Load(satellite), resources, neutral: false, token);
@@ -233,11 +235,16 @@ internal sealed partial class ProjectConversion {
       var form = _formResources.GetValueOrDefault(file);
       if (form is null && file.EndsWith(WinFormsConverter.DesignerSuffix, StringComparison.OrdinalIgnoreCase) && source.Contains("ImageList", StringComparison.Ordinal))
         form = new("", ResxDocument.CreateEmpty(), false);
-      if (form is null && _imageProperties.Count == 0 && _byteProperties.Count == 0 && (_resourceManagers.Count == 0 || !source.Contains("ResourceManager", StringComparison.Ordinal)))
+      if (form is null && _imageProperties.Count == 0 && _byteProperties.Count == 0 && (_resourceManagers.Count + _formResources.Count == 0 || !source.Contains("ResourceManager", StringComparison.Ordinal)))
         continue;
       var tree = CSharpSyntaxTree.ParseText(source, path: file, cancellationToken: token);
       forms ??= FormClasses(sources.Values, token);
-      var rewriter = new ResourceRewriter(file, form, _imageProperties, _resourceManagers, forms, _report) { ByteProperties = _byteProperties };
+      var rewriter = new ResourceRewriter(file, form, _imageProperties, _resourceManagers, forms, _report) {
+        ByteProperties = _byteProperties,
+        // Two forms of one name in different folders: the one next to the code.
+        FormNamed = name => _formResources.Where(f => f.Value.ClassName == name).ToList() is { Count: > 0 } named
+          ? named is [var only] ? only.Value : named.FirstOrDefault(f => Path.GetDirectoryName(f.Key) == Path.GetDirectoryName(file)).Value : null,
+      };
       result[file] = rewriter.Rewrite(tree.GetCompilationUnitRoot(token));
       if (form is { Path.Length: > 0 } && form.Data.IsModified)
         form.Data.Save(form.Path);
@@ -269,6 +276,12 @@ internal sealed partial class ProjectConversion {
 
 internal sealed record FormResources(string Path, ResxDocument Data, bool Localizable) {
   public Dictionary<string, ImportedImages> Images { get; } = new(StringComparer.Ordinal);
+
+  /// <summary>The form's own class: its designer file's name.</summary>
+  public string ClassName { get; init; } = "";
+
+  /// <summary>The entries before the form's designer code took any, for code that reads them elsewhere.</summary>
+  public IReadOnlyList<ResxEntry> Entries { get; set; } = [];
 }
 
 internal sealed record ImportedImages(int Width, int Height, IReadOnlyList<string> Keys, bool IsList);
