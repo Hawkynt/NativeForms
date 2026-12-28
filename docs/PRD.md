@@ -4356,7 +4356,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] GDI+ painting in the compatibility package (#470, `Hawkynt.NativeForms.WinForms.Drawing`): a `Graphics`
       over `IGraphics` (shapes, lines, polygons, arcs, pies, Bezier and cardinal curves, paths, text with
       `StringFormat` alignment (right to left too, #755), wrapping and ellipsis, images including a source part and the pictures of the resources, #755, `Clear`), GDI+'s world
-      transform (translate, scale, rotate, `Matrix`, both `MatrixOrder`s; rotated shapes become polygons),
+      transform (translate, scale, rotate, letters squeezed by a scale of one axis, `Matrix`, both `MatrixOrder`s; rotated shapes become polygons),
       a rectangular clip balanced on the surface's clip stack, `Save`/`Restore`, and the quality settings kept;
       `Pen`, `SolidBrush`, `LinearGradientBrush` (through `FillGradient`), shared `Brushes`/`Pens`, theme-backed
       `SystemColors`/`SystemBrushes`/`SystemPens`, `GraphicsPath` (figures with holes through

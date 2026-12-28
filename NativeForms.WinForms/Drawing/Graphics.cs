@@ -910,7 +910,7 @@ public sealed partial class Graphics : IDisposable {
     }
 
     var wraps = format is null || (format.FormatFlags & StringFormatFlags.NoWrap) == 0;
-    if (!_transform.IsAxisAligned) {
+    if (!_transform.KeepsLetterShapes) {
       var world = Device(layoutRectangle);
       if (layoutRectangle.Width <= 0)
         world.Width = short.MaxValue;
@@ -941,7 +941,7 @@ public sealed partial class Graphics : IDisposable {
     var text = Prefix(s, format?.HotkeyPrefix ?? HotkeyPrefix.None);
     var h = Horizontal(format);
     var v = (int)(format?.LineAlignment ?? StringAlignment.Near);
-    if (!_transform.IsAxisAligned) {
+    if (!_transform.KeepsLetterShapes) {
       var unscaled = this.Measure(text, font, int.MaxValue);
       var at = new Point(Round(point.X), Round(point.Y));
       var world = new Rectangle(at.X - (h * unscaled.Width / 2), at.Y - (v * unscaled.Height / 2), unscaled.Width, unscaled.Height);

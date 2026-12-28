@@ -15,6 +15,9 @@ internal readonly record struct Affine(float M11, float M12, float M21, float M2
   /// <summary>Whether rectangles stay rectangles: no rotation or shear, only scale and offset.</summary>
   public bool IsAxisAligned => this.M12 == 0 && this.M21 == 0;
 
+  /// <summary>Whether text keeps its shape, so that a larger font stands for the transform: one scale for both axes.</summary>
+  public bool KeepsLetterShapes => this.IsAxisAligned && MathF.Abs(MathF.Abs(this.M11) - MathF.Abs(this.M22)) <= 0.01f * MathF.Abs(this.M11);
+
   /// <summary>How much a length grows, on average over both axes (the square root of the determinant).</summary>
   public float LineScale => MathF.Sqrt(MathF.Abs(this.Determinant));
 

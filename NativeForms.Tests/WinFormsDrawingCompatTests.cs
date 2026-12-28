@@ -371,4 +371,15 @@ internal sealed class WinFormsDrawingCompatTests {
       BackendRegistry.Clear();
     }
   }
+
+  [Test]
+  public void Text_under_a_scale_of_its_own_for_each_axis_is_squeezed_not_shrunk() {
+    var (recorder, g) = Surface();
+    g.TranslateTransform(20, 0);
+    g.ScaleTransform(0.5f, 1);
+
+    g.DrawString("W", _Font, G.Brushes.Black, 0, 0);
+
+    Assert.That(recorder.Operations.Single(o => o.StartsWith("text", StringComparison.Ordinal)), Does.EndWith(" 0.5,0,0,1,20,0"));
+  }
 }
