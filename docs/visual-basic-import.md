@@ -63,13 +63,17 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `For … Step`, `For Each`, `Do While/Until … Loop`, `Do … Loop While/Until`, `While` | `for` (bounds and step evaluated once), `foreach`, `while`, `do … while` |
 | `Exit For/Do/While/Select`, `Continue For/Do/While` | `break`, `continue`, or `goto` to a label for an outer loop |
 | `If c Then : a : Else : b : End If`, `If c Then SyncLock x : … : End SyncLock` | the block `if` the colons make, and blocks inside a single-line `If` |
-| `Select Case` with constants, ranges `1 To 5`, `Is > 100` | `switch` with patterns; otherwise an `if` chain |
+| `Select Case` with constants, ranges `1 To 5`, `Is > 100` | `switch` with patterns; otherwise an `if` chain. A label that is no C# constant or repeats another becomes `case var value when value == limit:`; a label of another type converts to the selector's type (`Case 5` beside a string is `"5"`), as in Visual Basic |
 | `With` | the target named once (a local `withObject` for an expression) |
 | `Using`, `SyncLock`, `Try … Catch … When … Finally` | `using`, `lock`, `try … catch … when … finally` |
 | `On Error GoTo handler` before the method's `Exit`, after any statements | `try` around the rest of the body, `catch (Exception ex)` that sets `Err` as the runtime does (`ProjectData.SetProjectError`), so `Err.Number` and `Err.Description` are Visual Basic's; a handler ending in `Resume exitLabel` runs the statements at that label after the `try`/`catch` |
 | `On Error Resume Next` before simple statements, declarations, `Return` and `If` blocks | each statement in its own `try`/`catch`; a failing `If` or `ElseIf` condition enters its block, a failed initializer or assignment leaves the old value, a failed `Return` returns the function's current value (as in Visual Basic) |
 | `/` on integers, `\`, `Mod`, `^` | `(double)a / b`, integer `/` (`Conversions.ToLong` for other types), `%`, `Math.Pow` |
-| `&` | `+` with a string operand, otherwise `string.Concat` |
+| `&`, `&=` | `+` with a string operand, otherwise `string.Concat`; an enum joins as its number, a date through `Conversions.ToString` (no time at midnight), an `Object` through `LateBound.Text` |
+| `+`, `-`, `*`, `/`, `<`, `=` with a string and a number: `"3" + 4`, `text > 5` | the number the string holds, `Conversions.ToDouble(text) > 5`; `+` joins only two strings |
+| Arithmetic on an `Object`: `o + 1`, `cell.Value -= 1`, `Not o` | `LateBound.Add(o, 1)`, … of the compatibility package, which computes in the type Visual Basic picks at run time (reported as adjusted) |
+| `Chr(a) + Chr(b)`, `ch & "b"c`, `ch += "b"c` on `Char` | text as in Visual Basic, `Strings.Chr(a).ToString() + Strings.Chr(b)`, `string.Concat(…)`: C# would add the character codes |
+| `x -= 1.4` where the result does not fit `x` | `x = (int)Math.Round(x - 1.4)` |
 | `And`, `Or`, `Xor`, `Not` | `&`, `\|`, `^`, `!` or `~` (by operand type) |
 | `AndAlso`, `OrElse` | `&&`, `\|\|` |
 | `s = ""`, `s <> Nothing` on strings | `string.IsNullOrEmpty(s)`, `!string.IsNullOrEmpty(s)` (Visual Basic treats `Nothing` as `""`) |
@@ -112,7 +116,21 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `Aggregate x In xs Into Sum(x.Price)`; as a clause inside a query | `xs.Sum(x => x.Price)`, several functions `new { Sum = …, Max = … }`; a `let` |
 | A lambda as the result of a query, a `Let` or another lambda: `From x In xs Select Function(y As Integer) x * y` | the lambda cast to its delegate type, `select (Func<int, int>)((int y) => x * y)`; a parameter without a type is `object` |
 | A range variable or another value without a place passed `ByRef`: `Select F(x)`, `F(7)` | a copy, as in Visual Basic: `F(ref new[] { x }[0])` |
+| A property, or a variable of another type, passed `ByRef`: `F(box.Text)`, `If F(box.Text) Then` | a local that is written back after the call: `var text = box.Text; F(ref text); box.Text = text;`, inside an expression `(text = box.Text, F(ref text), box.Text = text).Item2` |
+| A `For Each` variable that the loop assigns or passes `ByRef` | a variable of its own in the loop, `foreach (var wItem in words) { var w = wItem; …` |
 | `q(i)` on a query result or another `IEnumerable(Of T)` | `q.ElementAtOrDefault(i)` |
+| `o(i)`, `o(i) = v` on an `Object` | `LateBound.Index(o, i)`, `LateBound.SetIndex(o, [i], v)` of the compatibility package: arrays, strings, lists, dictionaries, name-value collections, data rows and records; the value converts to the element's type (reported as adjusted) |
+| A type nested in a module, named without the module | `Module.Type` |
+| Optional `ByRef` parameters a call leaves out | a local with the parameter's default, as the Visual Basic compiler passes it |
+| A field initializer that reads the instance: `Private _cells(_width) As Integer`, `= AddressOf Bump` | an assignment at the start of the constructor, in the order of the declarations |
+| `AddHandler x.Tick, AddressOf OnTick` where the handler's parameters differ but convert | a lambda that converts them, as in Visual Basic |
+| `_X`, the field behind an auto-implemented property `X` | the property; a `ReadOnly` one the code assigns this way gets a `private set` |
+| A member named like its type: `Property Offset` in `Class Offset` | `OffsetMember`, wherever the project names it (reported): C# keeps the name for constructors |
+| `Protected Overrides Sub Finalize()` | the finalizer `~T()`, without the call of `MyBase.Finalize()`, which C# makes itself |
+| `Const` with `ChrW(27) & "x"` or `10 ^ -19` | `static readonly`, a local a variable: C# does not count these as constants |
+| A type that a file's own `Imports` and the project's both name (`Timer`) | the file's own, through `using Timer = global::System.Threading.Timer;` |
+| `XEvent` (the delegate behind an event) | the event itself, `X is not null` |
+| `MyProject.ThreadSafeObjectProvider(Of T)`, `.GetInstance` | `ThreadLocal<T>`, `.Value` |
 | `CallByName(o, "Name", CallType.Get / Let / Set / Method, args…)` with a literal name | the member access itself: `o.Name`, `o.Name = value;`, `o.Name(args)`, converted as if written so (an indexed property becomes its accessor call or indexer) |
 | Comments, `'''` documentation comments, `#Region` | `//`, `///`, `#region` |
 
@@ -130,7 +148,9 @@ restores and activates the main form) and `NetworkAvailabilityChanged` on the UI
 assembly has, are declared in `My` beside it. `ShutdownMode` `AfterAllFormsClose` becomes an `ApplicationContext`
 in `Program.cs` that, when the main form closes, makes another open form the main form, so the application ends
 with its last form as the framework's own context did. A project whose
-`StartupObject` names a form gets the `Main` Visual Basic generated for it. `My Project/AssemblyInfo.vb`
+`StartupObject` names a form gets the `Main` Visual Basic generated for it. The start form is the one `Application.Designer.vb`
+assigns to `Me.MainForm`, as the compiler reads that file and not `Application.myapp`; without it, the name in
+`Application.myapp` counts below the root namespace (`App.MainForm` in the project `App` is `App.App.MainForm` where that exists). `My Project/AssemblyInfo.vb`
 converts like any other file.
 
 ## What is reported and left for you
@@ -139,7 +159,7 @@ Each entry names the `.vb` file and line it is about and, as `convertedTo`, the 
 file. The report window opens that line. Entries the C# check and the C# import report in a converted file
 name the `.vb` line it came from as `convertedFrom`.
 
-- **Late binding** of members (comparisons convert, see above): a member called on an `Object` under `Option Strict Off` binds at run time in Visual
+- **Late binding** of members (comparisons, arithmetic and `o(i)` convert, see above; `o(i)` throws a `MissingMemberException` for a class of the project with a default property): a member called on an `Object` under `Option Strict Off` binds at run time in Visual
   Basic. C# needs the type: the report names each call, and the import keeps the statement aside.
 - **Unstructured error handling** other than the shapes above (loops or `Select Case` after `On Error Resume
   Next`, `Resume` and `Resume Next` in a handler, several handlers): the statement stays as Visual Basic.

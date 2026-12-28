@@ -241,7 +241,9 @@ internal static class VbRuntime {
       return new(new(title is null ? $"MessageBox.Show({text})" : $"MessageBox.Show({text}, {title})"), ["System.Windows.Forms"]);
     string? buttons = null, icon = null;
     var numeric = false;
-    foreach (var part in args[1].Text.Split(['|', '+'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)) {
+    // A sum whose types are still open is written as __Vb.Add(a, b).
+    var style = args[1].Text.StartsWith("__Vb.Add(", StringComparison.Ordinal) ? args[1].Text[9..^1] : args[1].Text;
+    foreach (var part in style.Split(['|', '+', ','], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)) {
       // A number (MsgBox("x", 4 + 32), &H40) is the MsgBoxStyle flags themselves: buttons in the low bits, then the icon.
       if (StyleNumber(part) is { } flags) {
         numeric = true;

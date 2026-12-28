@@ -202,7 +202,18 @@ internal sealed partial class VbConverter {
         var type = this.DeclaredType(declarator, name) ?? (declarator.Value is null ? "object" : this.InferType(declarator.Value) ?? "object");
         var field = this.Fresh("_" + char.ToLowerInvariant(_method!.Name[0]) + _method.Name[1..] + "_" + name.Identifier);
         var value = declarator.Value is null ? "" : " = " + this.Initializer(declarator.Value, type);
-        _method.StaticFields.Add("private " + (_method.IsShared ? "static " : "") + type + " " + field + value + ";");
+        var modifiers = "private " + (_method.IsShared ? "static " : "");
+        if (declarator.Value is { } initial && _type is not null && this.ReadsInstance(_type, [initial])) {
+          // Visual Basic runs the initializer when the statement is first reached.
+          var ready = this.Fresh(field + "Set");
+          _method.StaticFields.Add(modifiers + type + " " + field + ";");
+          _method.StaticFields.Add(modifiers + "bool " + ready + ";");
+          _w.Open("if (!" + ready + ")");
+          _w.Line(ready + " = true;");
+          _w.Line(field + value + ";");
+          _w.Close();
+        } else
+          _method.StaticFields.Add(modifiers + type + " " + field + value + ";");
         _scopes[^1][name.Identifier] = new(field, type, type.EndsWith(']'));
         this.Report(declaration, name.Identifier, MigrationOutcome.Adjusted, $"The Static local became the field {field}; its initializer runs once per {(_method.IsShared ? "type" : "instance")}.");
       }
@@ -231,11 +242,14 @@ internal sealed partial class VbConverter {
       case "=":
         _w.Line(target.Text + " = " + this.Converted(assignment.Value, type).Text + ";");
         return;
+      case "+=" when !(IsNumeric(type) && IsNumeric(this.InferType(assignment.Value)) || type == "string" && this.InferType(assignment.Value) is "string" or "char"):
+        _w.Line(target.Text + " = __Vb.Add(" + target.Text + ", " + this.Expr(assignment.Value).Text + ");");
+        return;
       case "+=" or "-=" or "*=" or "<<=" or ">>=":
         _w.Line(target.Text + " " + assignment.Operator + " " + this.Expr(assignment.Value).Text + ";");
         return;
       case "&=":
-        _w.Line(type == "string" || this.InferType(assignment.Value) == "string"
+        _w.Line(type == "string" && JoinsAlike(this.InferType(assignment.Value))
           ? target.Text + " += " + this.Expr(assignment.Value).Text + ";"
           : target.Text + " = __Vb.Concat(" + target.Text + ", " + this.Expr(assignment.Value).Text + ");");
         return;
@@ -459,7 +473,7 @@ internal sealed partial class VbConverter {
       var type = variable.Type is null ? "var" : this.TypeName(variable.Type);
       var name = this.Declare(declared.Identifier, type == "var" ? null : type).Name;
       _w.Line("foreach (" + type + " " + name + " in " + collection + ")");
-    } else if (variable.Variable is VbName simple && this.FindLocal(simple.Identifier) is null && _type?.Find(simple.Identifier) is null) {
+    } else if (variable.Variable is VbName simple && this.FindLocal(simple.Identifier) is null && this.MemberOfScope(simple.Identifier) is not { Member.Kind: VbMemberKind.Field or VbMemberKind.Property }) {
       var name = this.Declare(simple.Identifier, null).Name;
       _w.Line("foreach (var " + name + " in " + collection + ")");
     } else {
@@ -731,7 +745,13 @@ internal sealed partial class VbConverter {
   }
 
   private string Pattern(VbCaseClause clause) {
-    var value = this.Expr(clause.Value);
+    var label = clause.Value;
+    while (label is VbParenthesized parenthesized)
+      label = parenthesized.Inner;
+    var value = this.Expr(label);
+    // A label that starts with a call would read as a pattern; the repair pass takes the plus away with the placeholder.
+    if (value.Text.StartsWith("__Vb.", StringComparison.Ordinal))
+      value = new("+" + value.Text, CsExpr.Unary);
     return clause.Kind switch {
       VbCaseClauseKind.Value => value.Text,
       VbCaseClauseKind.Range => ">= " + value.At(CsExpr.Relational) + " and <= " + this.Expr(clause.Upper!).At(CsExpr.Relational),
@@ -787,21 +807,35 @@ internal sealed partial class VbConverter {
 
   private CsExpr CaseCondition(string selector, VbCaseClause clause, bool compareText, string? selectorType) {
     var value = this.Expr(clause.Value);
-    string Compare(string op, CsExpr right) {
+    string Compare(string op, CsExpr right, VbExpression label) {
       if (compareText) {
-        if (selectorType != "string" || this.InferType(clause.Value) != "string")
+        if (selectorType != "string" || this.InferType(label) != "string")
           return TextPlaceholder(op, selector, right.Text).Text;
         this.Using("System");
         return op == "=="
           ? "string.Equals(" + selector + ", " + right.Text + ", StringComparison.CurrentCultureIgnoreCase)"
           : "string.Compare(" + selector + ", " + right.Text + ", StringComparison.CurrentCultureIgnoreCase) " + op + " 0";
       }
+      // A label converts to the selector's type, so beside a string it is a text.
+      if (selectorType == "string" && this.InferType(label) is { } type) {
+        if (type != "string" && JoinsAlike(type)) {
+          if (right.Text.All(char.IsAsciiDigit))
+            right = new("\"" + right.Text + "\"");
+          else {
+            this.Using("Microsoft.VisualBasic.CompilerServices");
+            right = new("Conversions.ToString(" + right.Text + ")");
+          }
+          type = "string";
+        }
+        if (type == "string" && op is not ("==" or "!="))
+          return "string.CompareOrdinal(" + selector + ", " + right.Text + ") " + op + " 0";
+      }
       return selector + " " + op + " " + right.At(CsExpr.Relational);
     }
     return clause.Kind switch {
-      VbCaseClauseKind.Value => new(Compare("==", value), CsExpr.Equality),
-      VbCaseClauseKind.Range => new(Compare(">=", value) + " && " + Compare("<=", this.Expr(clause.Upper!)), CsExpr.And),
-      _ => new(Compare(clause.Operator switch { "=" => "==", "<>" => "!=", var op => op! }, value), CsExpr.Equality),
+      VbCaseClauseKind.Value => new(Compare("==", value, clause.Value), CsExpr.Equality),
+      VbCaseClauseKind.Range => new(Compare(">=", value, clause.Value) + " && " + Compare("<=", this.Expr(clause.Upper!), clause.Upper!), CsExpr.And),
+      _ => new(Compare(clause.Operator switch { "=" => "==", "<>" => "!=", var op => op! }, value, clause.Value), CsExpr.Equality),
     };
   }
 

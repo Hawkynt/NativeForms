@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms.Design.VisualBasic;
 /// with VB's rules (rounding to even, string parsing). It compiles the files, fixes what the errors point at, and
 /// repeats until nothing changes.
 /// </summary>
-internal static class VbSemanticRepair {
+internal static partial class VbSemanticRepair {
   private const string CompilerServices = "Microsoft.VisualBasic.CompilerServices";
   internal const string LateBoundNamespace = "Hawkynt.NativeForms.WinForms.VisualBasic";
   private const int Rounds = 12;
@@ -20,26 +20,47 @@ internal static class VbSemanticRepair {
   private static readonly CSharpParseOptions Parse = new(LanguageVersion.Latest);
 
   internal static Dictionary<string, string> Repair(IReadOnlyDictionary<string, string> files, (IReadOnlyList<MetadataReference> Metadata, IReadOnlyList<string> Sources) references,
-      MigrationReport report, string root, CancellationToken token) {
+      MigrationReport report, string root, CancellationToken token, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports = null) {
     var current = new Dictionary<string, string>(files, ProjectImporter.Paths);
     var metadata = WinFormsConverter.DesktopReferences().Append(ImportDiagnostics.Compat).Concat(references.Metadata).ToList();
     if (references.Sources.Count > 0)
       metadata.Add(CSharpCompilation.Create("ReferencedProjects", references.Sources.Select(s => CSharpSyntaxTree.ParseText(s, Parse, cancellationToken: token)),
         metadata, new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true)).ToMetadataReference());
 
+    // Code an #if switches off is no code to the compiler; it is completed with every symbol the files ask for.
+    var symbols = current.Values.SelectMany(t => CSharpSyntaxTree.ParseText(t, Parse, cancellationToken: token).GetRoot(token).DescendantTrivia(descendIntoTrivia: true))
+      .Where(t => t.IsKind(SyntaxKind.IfDirectiveTrivia) || t.IsKind(SyntaxKind.ElifDirectiveTrivia)).SelectMany(t => t.GetStructure()!.DescendantTokens())
+      .Where(t => t.IsKind(SyntaxKind.IdentifierToken)).Select(t => t.ValueText).Distinct().ToList();
+    // The usings such code needs, which the rest of its file may not.
+    var needed = new HashSet<(string File, string Using)>();
+    if (symbols.Count > 0 && Complete(current, metadata, Parse.WithPreprocessorSymbols(symbols), null, report, root, imports, token).Compilation is { } whole)
+      foreach (var tree in whole.SyntaxTrees.Where(t => t.GetRoot(token).ContainsDirectives)) {
+        var unused = Unused(whole, tree, token).Select(s => Directive(tree, s)).ToHashSet(StringComparer.Ordinal);
+        needed.UnionWith(tree.GetCompilationUnitRoot(token).Usings.Select(u => u.ToString().Trim()).Where(u => !unused.Contains(u)).Select(u => (tree.FilePath, u)));
+      }
+    var (compilation, diagnostics) = Complete(current, metadata, Parse, needed, report, root, imports, token);
+    if (compilation is not null)
+      ReportLateBinding(compilation, diagnostics, report, root, token);
+    return current;
+  }
+
+  private static (CSharpCompilation? Compilation, Dictionary<SyntaxTree, List<Diagnostic>> Diagnostics) Complete(Dictionary<string, string> current, List<MetadataReference> metadata, CSharpParseOptions options,
+      HashSet<(string File, string Using)>? needed, MigrationReport report, string root, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports, CancellationToken token) {
     var force = false;
     CSharpCompilation? compilation = null;
     Dictionary<SyntaxTree, List<Diagnostic>> diagnostics = [];
     for (var round = 0; round < Rounds; ++round) {
       token.ThrowIfCancellationRequested();
       var last = round == Rounds - 1;
-      var trees = current.Select(f => CSharpSyntaxTree.ParseText(f.Value, Parse, f.Key, cancellationToken: token)).ToList();
+      var trees = current.Select(f => CSharpSyntaxTree.ParseText(f.Value, options, f.Key, cancellationToken: token)).ToList();
       compilation = CSharpCompilation.Create("VisualBasicImport", trees, metadata, new(OutputKind.WindowsApplication, allowUnsafe: true));
       diagnostics = compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.SourceTree is not null && !ImportDiagnostics.ImplementedByGenerator(d, token))
         .GroupBy(d => d.Location.SourceTree!).ToDictionary(g => g.Key, g => g.ToList());
+      if (RenameNamesakes(current, compilation, diagnostics, report, root, token))
+        continue;
       var changed = false;
       foreach (var tree in trees) {
-        var fixer = new Fixer(compilation.GetSemanticModel(tree), tree, token);
+        var fixer = new Fixer(compilation.GetSemanticModel(tree), tree, imports?.GetValueOrDefault(tree.FilePath) ?? [], token);
         fixer.Placeholders(force: force || last || round >= 6);
         fixer.RedundantConversions();
         fixer.LateComparisons();
@@ -57,13 +78,56 @@ internal static class VbSemanticRepair {
           force = true;
           continue;
         }
-        RemoveUnusedUsings(current, compilation, diagnostics, token);
+        if (needed is not null)
+          RemoveUnusedUsings(current, compilation, diagnostics, needed, token);
         break;
       }
     }
-    if (compilation is not null)
-      ReportLateBinding(compilation, diagnostics, report, root, token);
-    return current;
+    return (compilation, diagnostics);
+  }
+
+  /// <summary>What a member named like its type gets after its name.</summary>
+  private const string NamesakeSuffix = "Member";
+
+  /// <summary>
+  /// A member named like its type, which Visual Basic allows and C# keeps for the constructor, gets <c>Member</c> after
+  /// its name wherever the project names it.
+  /// </summary>
+  private static bool RenameNamesakes(Dictionary<string, string> files, CSharpCompilation compilation, Dictionary<SyntaxTree, List<Diagnostic>> diagnostics, MigrationReport report, string root, CancellationToken token) {
+    var renamed = new Dictionary<ISymbol, string>(SymbolEqualityComparer.Default);
+    foreach (var (tree, errors) in diagnostics)
+      foreach (var error in errors.Where(e => e.Id == "CS0542")) {
+        var declaration = tree.GetRoot(token).FindToken(error.Location.SourceSpan.Start).Parent;
+        if (declaration?.FirstAncestorOrSelf<SyntaxNode>(n => n is MemberDeclarationSyntax or VariableDeclaratorSyntax) is not { } node
+            || compilation.GetSemanticModel(tree).GetDeclaredSymbol(node, token) is not { ContainingType: { } type } member)
+          continue;
+        var name = member.Name + NamesakeSuffix;
+        while (type.GetMembers(name).Length > 0)
+          name += "_";
+        if (renamed.TryAdd(member, name))
+          report.Add(new(root.Length > 0 ? Path.GetRelativePath(root, tree.FilePath) : tree.FilePath, error.Location.GetLineSpan().StartLinePosition.Line + 1, type.Name + "." + member.Name, MigrationOutcome.Adjusted,
+            $"C# keeps the name of a type for its constructors; the member became '{name}'."));
+      }
+    if (renamed.Count == 0)
+      return false;
+    var spellings = renamed.Keys.Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
+    var edited = false;
+    foreach (var tree in compilation.SyntaxTrees) {
+      var changes = new List<TextChange>();
+      SemanticModel? model = null;
+      foreach (var identifier in tree.GetRoot(token).DescendantTokens().Where(t => t.IsKind(SyntaxKind.IdentifierToken) && spellings.Contains(t.ValueText) && t.Parent is not (BaseTypeDeclarationSyntax or ConstructorDeclarationSyntax))) {
+        model ??= compilation.GetSemanticModel(tree);
+        var info = model.GetSymbolInfo(identifier.Parent!, token);
+        var symbol = model.GetDeclaredSymbol(identifier.Parent!, token) ?? info.Symbol ?? info.CandidateSymbols.FirstOrDefault();
+        if (symbol is not null && renamed.TryGetValue(symbol.OriginalDefinition, out var name))
+          changes.Add(new(identifier.Span, name));
+      }
+      if (changes.Count == 0)
+        continue;
+      files[tree.FilePath] = tree.GetText(token).WithChanges(changes).ToString();
+      edited = true;
+    }
+    return edited;
   }
 
   /// <summary>
@@ -74,10 +138,12 @@ internal static class VbSemanticRepair {
   private static void ReportLateBinding(CSharpCompilation compilation, Dictionary<SyntaxTree, List<Diagnostic>> diagnostics, MigrationReport report, string root, CancellationToken token) {
     foreach (var tree in compilation.SyntaxTrees.Where(t => t.GetCompilationUnitRoot(token).Usings.Any(u => u.Name?.ToString() == LateBoundNamespace)))
       foreach (var line in tree.GetRoot(token).DescendantNodes().OfType<InvocationExpressionSyntax>()
-                 .Where(c => c.Expression is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "LateBound" } })
+                 .Where(c => IsLateBound(c) && !c.Ancestors().Any(IsLateBound))
                  .GroupBy(c => c.GetLocation().GetLineSpan().StartLinePosition.Line))
         report.Add(new(root.Length > 0 ? Path.GetRelativePath(root, tree.FilePath) : tree.FilePath, line.Key + 1, "Late binding: " + string.Join(", ", line), MigrationOutcome.Adjusted,
-          "An Object is compared by the type it has at run time, as in Visual Basic, through the compatibility package. Cast it to its type to compare with a C# operator."));
+          "An Object is compared, computed with or indexed by the type it has at run time, as in Visual Basic, through the compatibility package. Cast it to its type to use a C# operator."));
+    // LateBound.Text only writes a value; there is nothing to clarify.
+    static bool IsLateBound(SyntaxNode node) => node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "LateBound" }, Name.Identifier.ValueText: not "Text" } };
     foreach (var (tree, errors) in diagnostics) {
       var model = compilation.GetSemanticModel(tree);
       var syntax = tree.GetRoot(token);
@@ -92,12 +158,17 @@ internal static class VbSemanticRepair {
     }
   }
 
+  private static List<TextSpan> Unused(CSharpCompilation compilation, SyntaxTree tree, CancellationToken token)
+    => compilation.GetSemanticModel(tree).GetDiagnostics(cancellationToken: token).Where(d => d.Id == "CS8019").Select(d => d.Location.SourceSpan).ToList();
+
+  private static string Directive(SyntaxTree tree, TextSpan span) => tree.GetText().ToString(span).Trim();
+
   /// <summary>Drops the project-wide imports a file does not use; VB imports them into every file, C# needs them written.</summary>
-  private static void RemoveUnusedUsings(Dictionary<string, string> files, CSharpCompilation compilation, Dictionary<SyntaxTree, List<Diagnostic>> errors, CancellationToken token) {
+  private static void RemoveUnusedUsings(Dictionary<string, string> files, CSharpCompilation compilation, Dictionary<SyntaxTree, List<Diagnostic>> errors, HashSet<(string File, string Using)> needed, CancellationToken token) {
     foreach (var tree in compilation.SyntaxTrees) {
       if (errors.ContainsKey(tree))
         continue;
-      var unused = compilation.GetSemanticModel(tree).GetDiagnostics(cancellationToken: token).Where(d => d.Id == "CS8019").Select(d => d.Location.SourceSpan).ToList();
+      var unused = Unused(compilation, tree, token).Where(s => !needed.Contains((tree.FilePath, Directive(tree, s)))).ToList();
       if (unused.Count == 0)
         continue;
       var root = tree.GetRoot(token);
@@ -112,7 +183,7 @@ internal static class VbSemanticRepair {
     "==" => "Equal", "!=" => "NotEqual", "<" => "Less", "<=" => "LessOrEqual", ">" => "Greater", _ => "GreaterOrEqual",
   };
 
-  private sealed class Fixer(SemanticModel model, SyntaxTree tree, CancellationToken token) {
+  private sealed partial class Fixer(SemanticModel model, SyntaxTree tree, IReadOnlyList<string> imports, CancellationToken token) {
     private readonly CompilationUnitSyntax _root = (CompilationUnitSyntax)tree.GetRoot(token);
     private readonly List<TextChange> _changes = [];
     private readonly HashSet<string> _usings = new(StringComparer.Ordinal);
@@ -141,38 +212,11 @@ internal static class VbSemanticRepair {
       return true;
     }
 
-    // ---- Placeholders ---------------------------------------------------------------------------------
-
-    internal void Placeholders(bool force) {
-      foreach (var call in _root.DescendantNodes().OfType<InvocationExpressionSyntax>().Reverse()) {
-        if (call.Expression is not MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "__Vb" } } access)
-          continue;
-        if (call.ArgumentList.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => i.Expression is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "__Vb" } }))
-          continue;
-        var args = call.ArgumentList.Arguments.Select(a => a.Expression).ToList();
-        var types = args.Select(a => model.GetTypeInfo(a, token).Type).ToList();
-        if (args.FirstOrDefault(this.IsUncalledMethod) is { } uncalled) {
-          this.Replace(uncalled, uncalled + "()");
-          continue;
-        }
-        var known = types.All(t => t is not null and not IErrorTypeSymbol);
-        if (!known && !force)
-          continue;
-        var text = access.Name.Identifier.ValueText switch {
-          "Divide" when args.Count == 2 => Divide(args, types),
-          "IntDiv" when args.Count == 2 => IntegerDivide(args, types),
-          "Not" when args.Count == 1 => IsIntegral(types[0]) || types[0]?.TypeKind == TypeKind.Enum ? "~" + Operand(args[0]) : "!" + Operand(args[0]),
-          "Is" when args.Count == 2 => types.Any(IsObject) ? "ReferenceEquals(" + args[0] + ", " + args[1] + ")" : Operand(args[0]) + " == " + Operand(args[1]),
-          "Empty" when args.Count == 1 => IsObject(types[0]) ? this.LateBound("==", args[0], "\"\"") : "string.IsNullOrEmpty(" + args[0] + ")",
-          ['T', 'e', 'x', 't', .. var comparison] when args.Count == 2 => this.CompareText(Array.Find(_comparisons, o => LateBoundName(o) == comparison)!, args, types),
-          _ => null,
-        };
-        if (text is not null)
-          this.Replace(call, NeedsParentheses(call) && SyntaxFactory.ParseExpression(text) is not InvocationExpressionSyntax ? "(" + text + ")" : text);
-      }
-    }
-
     private static readonly string[] _comparisons = ["==", "!=", "<", "<=", ">", ">="];
+
+    /// <summary>Whether a value is a <c>Char</c> or <c>Char?</c>.</summary>
+    private bool IsCharacter(ExpressionSyntax value) => model.GetTypeInfo(value, token).Type is { } type
+      && (type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [{ } underlying] } ? underlying : type).SpecialType == SpecialType.System_Char;
 
     private static bool IsObject(ITypeSymbol? type) => type?.SpecialType == SpecialType.System_Object;
 
@@ -190,7 +234,7 @@ internal static class VbSemanticRepair {
 
     private string LateBound(string op, object left, object right) {
       _usings.Add(LateBoundNamespace);
-      return "LateBound." + LateBoundName(op) + "(" + left + ", " + right + ")";
+      return "LateBound." + LateBoundName(op) + "(" + Bare(left) + ", " + Bare(right) + ")";
     }
 
     /// <summary>
@@ -202,6 +246,13 @@ internal static class VbSemanticRepair {
         if (node is BinaryExpressionSyntax { RawKind: (int)SyntaxKind.EqualsExpression or (int)SyntaxKind.NotEqualsExpression or (int)SyntaxKind.LessThanExpression
               or (int)SyntaxKind.LessThanOrEqualExpression or (int)SyntaxKind.GreaterThanExpression or (int)SyntaxKind.GreaterThanOrEqualExpression } binary)
           this.LateComparison(binary);
+        else if (node is BinaryExpressionSyntax { RawKind: (int)SyntaxKind.AddExpression } sum && this.IsCharacter(sum.Left) && this.IsCharacter(sum.Right))
+          // Two Char make a String in Visual Basic, the sum of their codes in C#.
+          this.Replace(sum.Left, Operand(sum.Left) + ".ToString()");
+        else if (node is BinaryExpressionSyntax arithmetic && LateName(arithmetic.OperatorToken.Text) is not null)
+          this.LateOperands(arithmetic);
+        else if (node is PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.UnaryMinusExpression or (int)SyntaxKind.BitwiseNotExpression or (int)SyntaxKind.LogicalNotExpression } unary && IsObject(model.GetTypeInfo(unary.Operand, token).Type))
+          this.Replace(unary, this.LateUnary(unary.OperatorToken.Text == "-" ? "Negate" : "Not", unary.Operand));
         else if (node is SwitchStatementSyntax { Expression: var selector } && this.IsUncalledMethod(selector))
           this.Replace(selector, selector + "()");
         else if (node is VariableDeclarationSyntax { Type.IsVar: true, Variables: [{ Initializer.Value: { } value }] } && this.IsUncalledMethod(value))
@@ -247,20 +298,28 @@ internal static class VbSemanticRepair {
     });
 
     /// <summary>A C# <c>switch</c> tests the type with the value; Visual Basic compares an <c>Object</c> with each case.</summary>
-    private void LateSwitch(SwitchStatementSyntax select) {
+    private void LateSwitch(SwitchStatementSyntax select) => this.CompareCases(select, select.Sections, late: true);
+
+    /// <summary>Writes the labels of sections as comparisons, <c>case var value when value == x:</c>.</summary>
+    private void CompareCases(SwitchStatementSyntax select, IEnumerable<SwitchSectionSyntax> sections, bool late) {
       var taken = (select.Ancestors().OfType<MemberDeclarationSyntax>().FirstOrDefault() ?? (SyntaxNode)_root).DescendantTokens().Where(t => t.IsKind(SyntaxKind.IdentifierToken)).Select(t => t.ValueText).ToHashSet(StringComparer.Ordinal);
       if (select.Ancestors().Any(a => a is AccessorDeclarationSyntax { Keyword.RawKind: not (int)SyntaxKind.GetKeyword }))
         taken.Add("value");
+      // A name an earlier round gave another section of this switch serves again.
+      foreach (var designation in select.Sections.SelectMany(s => s.Labels).OfType<CasePatternSwitchLabelSyntax>().Select(l => l.Pattern).OfType<VarPatternSyntax>())
+        if (!select.Ancestors().OfType<SwitchStatementSyntax>().Any())
+          taken.Remove(designation.Designation.ToString());
       // One switch in another needs its own name.
       var number = 1 + select.Ancestors().OfType<SwitchStatementSyntax>().Count();
       var name = number == 1 ? "value" : "value" + number;
       while (taken.Contains(name))
         name = "value" + ++number;
-      foreach (var section in select.Sections) {
+      var selector = model.GetTypeInfo(select.Expression, token).Type;
+      foreach (var section in sections) {
         var labels = section.Labels.Where(l => l is not DefaultSwitchLabelSyntax).ToList();
         var tests = labels.Select(l => l switch {
-          CaseSwitchLabelSyntax constant => this.LateBound("==", name, constant.Value),
-          CasePatternSwitchLabelSyntax { WhenClause: null } pattern => this.LatePattern(name, pattern.Pattern),
+          CaseSwitchLabelSyntax constant => this.CaseTest("==", name, constant.Value, selector, late),
+          CasePatternSwitchLabelSyntax { WhenClause: null } pattern => this.CasePattern(name, pattern.Pattern, selector, late),
           _ => null,
         }).ToList();
         if (labels.Count == 0 || tests.Contains(null))
@@ -272,11 +331,40 @@ internal static class VbSemanticRepair {
       }
     }
 
-    private string? LatePattern(string name, PatternSyntax pattern) => pattern switch {
-      ConstantPatternSyntax constant => this.LateBound("==", name, constant.Expression),
-      UnaryPatternSyntax { Pattern: ConstantPatternSyntax constant } => this.LateBound("!=", name, constant.Expression),
-      RelationalPatternSyntax relational => this.LateBound(relational.OperatorToken.Text, name, relational.Expression),
-      BinaryPatternSyntax { RawKind: (int)SyntaxKind.AndPattern } both when this.LatePattern(name, both.Left) is { } from && this.LatePattern(name, both.Right) is { } to => from + " && " + to,
+    /// <summary>A label as a comparison: Visual Basic converts the label to the selector's type, and orders strings as text.</summary>
+    private string CaseTest(string op, string name, ExpressionSyntax value, ITypeSymbol? selector, bool late) {
+      if (late)
+        return this.LateBound(op, name, value);
+      var label = this.CaseLabel(value, selector) ?? Operand(value);
+      return IsString(selector) && op is not ("==" or "!=") ? "string.CompareOrdinal(" + name + ", " + label + ") " + op + " 0" : name + " " + op + " " + label;
+    }
+
+    private string? CasePattern(string name, PatternSyntax pattern, ITypeSymbol? selector, bool late) => pattern switch {
+      ConstantPatternSyntax constant => this.CaseTest("==", name, constant.Expression, selector, late),
+      UnaryPatternSyntax { Pattern: ConstantPatternSyntax constant } => this.CaseTest("!=", name, constant.Expression, selector, late),
+      RelationalPatternSyntax relational => this.CaseTest(relational.OperatorToken.Text, name, relational.Expression, selector, late),
+      BinaryPatternSyntax { RawKind: (int)SyntaxKind.AndPattern } both when this.CasePattern(name, both.Left, selector, late) is { } from && this.CasePattern(name, both.Right, selector, late) is { } to => from + " && " + to,
+      _ => null,
+    };
+
+    /// <summary>A label converted to the selector's type; null where C# compares the two as they are.</summary>
+    private string? CaseLabel(ExpressionSyntax value, ITypeSymbol? selector) {
+      if (selector is null or IErrorTypeSymbol || model.GetTypeInfo(value, token).Type is not { } type || type is IErrorTypeSymbol || SymbolEqualityComparer.Default.Equals(type, selector))
+        return null;
+      if (this.ConstantLabel(value, type, selector) is { } constant)
+        return constant;
+      if (IsString(selector) && IsComputed(type) || IsBoolean(selector) && IsNumeric(type))
+        return this.Conversion(IsString(selector) ? "ToString" : "ToBoolean", Underlying(type) is { } number ? "(" + number + ")" + Operand(value) : value);
+      var fits = model.Compilation.ClassifyConversion(type, selector).IsImplicit || model.Compilation.ClassifyConversion(selector, type).IsImplicit && !IsFloating(type);
+      return fits || this.Convert(value, type, selector) is not { } text ? null : Operand(text);
+    }
+
+    /// <summary>A constant label as a literal of the selector's type: <c>5</c> beside a string is <c>"5"</c>.</summary>
+    private string? ConstantLabel(ExpressionSyntax value, ITypeSymbol type, ITypeSymbol selector) => type.TypeKind == TypeKind.Enum ? null : model.GetConstantValue(value, token).Value switch {
+      char character when IsString(selector) => SymbolDisplay.FormatLiteral(character.ToString(), quote: true),
+      IFormattable number and (int or long or short or byte) when IsString(selector) => "\"" + number.ToString(null, System.Globalization.CultureInfo.InvariantCulture) + "\"",
+      IConvertible number and (int or long or short or byte or double or float or decimal) when IsBoolean(selector) => number.ToBoolean(null) ? "true" : "false",
+      IConvertible number and (double or float or decimal) when IsIntegral(selector) && Math.Abs(number.ToDouble(null)) < int.MaxValue => Math.Round(number.ToDecimal(null)).ToString("0", System.Globalization.CultureInfo.InvariantCulture),
       _ => null,
     };
 
@@ -297,7 +385,7 @@ internal static class VbSemanticRepair {
         if (target == SpecialType.None || model.GetTypeInfo(argument, token).Type?.SpecialType != target
             || model.GetSymbolInfo(call, token).Symbol is not IMethodSymbol { ContainingType: { Name: "Conversions" } type } || type.ContainingNamespace.ToDisplayString() != CompilerServices)
           continue;
-        this.Replace(call, NeedsParentheses(call) && Operand(argument)[0] == '(' ? "(" + argument + ")" : argument.ToString());
+        this.Replace(call, Embedded(call, argument.ToString()));
       }
     }
 
@@ -440,25 +528,6 @@ internal static class VbSemanticRepair {
       return sequences.Count == 1 ? sequences[0].TypeArguments[0] : null;
     }
 
-    private static bool NeedsParentheses(ExpressionSyntax expression) => expression.Parent is ExpressionSyntax and not ParenthesizedExpressionSyntax;
-
-    private string Divide(List<ExpressionSyntax> args, List<ITypeSymbol?> types) {
-      if (types.Any(IsFloating))
-        return Operand(args[0]) + " / " + Operand(args[1]);
-      if (types.All(t => IsIntegral(t) || t?.TypeKind == TypeKind.Enum))
-        return "(double)" + Operand(args[0]) + " / " + Operand(args[1]);
-      _usings.Add(CompilerServices);
-      return "Conversions.ToDouble(" + args[0] + ") / Conversions.ToDouble(" + args[1] + ")";
-    }
-
-    private string IntegerDivide(List<ExpressionSyntax> args, List<ITypeSymbol?> types) {
-      if (types.All(IsIntegral))
-        return Operand(args[0]) + " / " + Operand(args[1]);
-      // VB converts both operands to Long, rounding to even.
-      _usings.Add(CompilerServices);
-      return "Conversions.ToLong(" + args[0] + ") / Conversions.ToLong(" + args[1] + ")";
-    }
-
     /// <summary>An expression as the operand of a binary operator.</summary>
     private static string Operand(ExpressionSyntax e) => e is IdentifierNameSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax or ElementAccessExpressionSyntax
       or LiteralExpressionSyntax or ParenthesizedExpressionSyntax or ThisExpressionSyntax or ObjectCreationExpressionSyntax ? e.ToString() : "(" + e + ")";
@@ -487,11 +556,38 @@ internal static class VbSemanticRepair {
       var span = diagnostic.Location.SourceSpan;
       var node = _root.FindNode(span, getInnermostNodeForTie: true);
       switch (diagnostic.Id) {
+        case "CS0121":
+          this.Overload(node);
+          break;
+        case "CS1929" when node.AncestorsAndSelf().OfType<MemberAccessExpressionSyntax>().FirstOrDefault(m => m.Parent is InvocationExpressionSyntax) is { } property
+            && model.GetTypeInfo(property.Expression, token).Type is { } holding && model.LookupSymbols(property.SpanStart, holding, property.Name.Identifier.ValueText).Any(s => s is IPropertySymbol):
+          this.Replace((InvocationExpressionSyntax)property.Parent!, property + "[" + ((InvocationExpressionSyntax)property.Parent!).ArgumentList.Arguments + "]");
+          break;
+        case "CS1501" when node.AncestorsAndSelf().OfType<MemberAccessExpressionSyntax>().FirstOrDefault(m => m.Parent is InvocationExpressionSyntax) is { Parent: InvocationExpressionSyntax indexedCall } indexed
+            && model.GetTypeInfo(indexed.Expression, token).Type is { } owning && model.LookupSymbols(indexed.SpanStart, owning, indexed.Name.Identifier.ValueText).Any(s => s is IPropertySymbol):
+          this.Replace(indexedCall, indexed + "[" + indexedCall.ArgumentList.Arguments + "]");
+          break;
+        case "CS0411" when node.AncestorsAndSelf().OfType<InvocationExpressionSyntax>().FirstOrDefault() is { ArgumentList.Arguments.Count: 0, Expression: MemberAccessExpressionSyntax read }
+            && model.GetTypeInfo(read.Expression, token).Type is { } counted && model.LookupSymbols(read.SpanStart, counted, read.Name.Identifier.ValueText).Any(s => s is IPropertySymbol):
+          this.Replace((InvocationExpressionSyntax)read.Parent!, read.ToString());
+          break;
+        case "CS0133" when node.FirstAncestorOrSelf<FieldDeclarationSyntax>() is { } constant && constant.Modifiers.FirstOrDefault(m => m.IsKind(SyntaxKind.ConstKeyword)) is { RawKind: not 0 } keyword:
+          // ChrW(27) & "x" and 10 ^ -19 are constants in Visual Basic only.
+          this.Replace(keyword.Span, "static readonly");
+          break;
+        case "CS0133" when node.FirstAncestorOrSelf<LocalDeclarationStatementSyntax>() is { } constant && constant.Modifiers.FirstOrDefault(m => m.IsKind(SyntaxKind.ConstKeyword)) is { RawKind: not 0 } keyword:
+          this.Replace(TextSpan.FromBounds(keyword.SpanStart, constant.Declaration.SpanStart), "");
+          break;
         case "CS1955" or "CS0118" or "CS0149" or "CS1593":
           this.CallToElementAccess(node);
           break;
         case "CS0021":
           this.ElementAccessToCall(node);
+          break;
+        case "CS1061" when node.FirstAncestorOrSelf<MemberAccessExpressionSyntax>() is { Name.Identifier.ValueText: "GetUpperBound" or "GetLowerBound" } bound && IsObject(model.GetTypeInfo(bound.Expression, token).Type):
+          // UBound takes any Object that holds an array.
+          _usings.Add("System");
+          this.Replace(bound.Expression, "((Array)" + Operand(bound.Expression) + ")");
           break;
         case "CS1061" or "CS0117":
           this.MissingMember(node);
@@ -507,6 +603,9 @@ internal static class VbSemanticRepair {
           break;
         case "CS0446" when node is ExpressionSyntax sequence && this.IsUncalledMethod(sequence):
           this.Replace(sequence, sequence + "()");
+          break;
+        case "CS0837" when node.FirstAncestorOrSelf<IsPatternExpressionSyntax>() is { } unset && this.IsUncalledMethod(unset.Expression):
+          this.Replace(unset.Expression, unset.Expression + "()");
           break;
         case "CS0119" when (node.Parent is MemberAccessExpressionSyntax named && named.Name == node ? named : node) is ExpressionSyntax uncalled && this.IsUncalledMethod(uncalled):
           this.Replace(uncalled, uncalled + "()");
@@ -528,9 +627,30 @@ internal static class VbSemanticRepair {
           if (node.FirstAncestorOrSelf<PrefixUnaryExpressionSyntax>() is { OperatorToken.Text: "!" } not && model.GetTypeInfo(not.Operand, token).Type is var operand
               && (IsIntegral(operand) || operand?.TypeKind == TypeKind.Enum))
             this.Replace(not.OperatorToken.Span, "~");
+          else if (node.FirstAncestorOrSelf<PrefixUnaryExpressionSyntax>() is { OperatorToken.Text: "-" } minus && IsBoolean(model.GetTypeInfo(minus.Operand, token).Type))
+            this.Replace(minus.Operand, this.Conversion("ToInteger", minus.Operand));
           break;
         case "CS0029" or "CS0266" or "CS0030":
           this.Conversion(node, diagnostic);
+          break;
+        case "CS0123":
+          var method = node is AssignmentExpressionSyntax subscription ? subscription.Right : node as ExpressionSyntax;
+          if (method is not null)
+            this.Relaxed(method, model.GetTypeInfo(method, token).ConvertedType is INamedTypeSymbol { TypeKind: TypeKind.Delegate } converted ? converted
+              : method.Parent is AssignmentExpressionSyntax { Left: var @event } ? (model.GetTypeInfo(@event, token).Type ?? (model.GetSymbolInfo(@event, token).Symbol as IEventSymbol)?.Type) as INamedTypeSymbol : null);
+          break;
+        case "CS1615" when node.FirstAncestorOrSelf<ArgumentSyntax>() is { RefKindKeyword.RawKind: not 0 } byValue:
+          this.Replace(TextSpan.FromBounds(byValue.RefKindKeyword.SpanStart, byValue.Expression.SpanStart), "");
+          break;
+        case "CS0037":
+          // IsNothing of a structure, and Nothing as its default value.
+          if (node.FirstAncestorOrSelf<IsPatternExpressionSyntax>() is { Pattern: ConstantPatternSyntax or UnaryPatternSyntax { Pattern: ConstantPatternSyntax } } nothing)
+            this.Replace(nothing, nothing.Pattern is ConstantPatternSyntax ? "false" : "true");
+          else if (node.IsKind(SyntaxKind.NullLiteralExpression))
+            this.Replace(node, "default");
+          break;
+        case "CS0826" when node.FirstAncestorOrSelf<ImplicitArrayCreationExpressionSyntax>() is { } untyped:
+          this.ArrayOf(untyped);
           break;
         case "CS1503":
           this.ArgumentConversion(node, diagnostic);
@@ -548,9 +668,13 @@ internal static class VbSemanticRepair {
         case "CS1939" or "CS1510":
           this.CopyByReference(node);
           break;
-        case "CS0206" when node is ExpressionSyntax read && model.GetSymbolInfo(read, token) is var info && (info.Symbol ?? info.CandidateSymbols.FirstOrDefault()) is IPropertySymbol { SetMethod: null }:
-          // A range variable read from a row or a group is such a property too.
+        case "CS0206" or "CS0192" or "CS0199" or "CS1605":
+          // A range variable read from a row or a group is a property too, one without a setter.
           this.CopyByReference(node);
+          break;
+        case "CS1654" or "CS1655" or "CS1656" or "CS1657":
+          if (!this.LoopVariable(node) && diagnostic.Id == "CS1657")
+            this.CopyByReference(node);
           break;
         case "CS0411":
           this.ReturnedLambdas(node);
@@ -566,6 +690,10 @@ internal static class VbSemanticRepair {
         case "CS0176":
           if (node.FirstAncestorOrSelf<MemberAccessExpressionSyntax>() is { } staticAccess && model.GetSymbolInfo(staticAccess, token).CandidateSymbols.FirstOrDefault()?.ContainingType is { } owner)
             this.Replace(staticAccess.Expression, owner.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
+          break;
+        case "CS9135" or "CS0150" or "CS0152" or "CS8120" or "CS8781" when node.FirstAncestorOrSelf<SwitchLabelSyntax>() is { Parent: SwitchSectionSyntax { Parent: SwitchStatementSyntax choice } section }:
+          // Visual Basic compares with any value, a variable or one it already compared with.
+          this.CompareCases(choice, [section], late: false);
           break;
         case "CS0170":
           // A field of a tuple or structure: the variable that holds it needs the value.
@@ -589,11 +717,48 @@ internal static class VbSemanticRepair {
       }
       var symbol = model.GetSymbolInfo(call.Expression, token);
       // F()(0) indexes what the method F returns.
-      if (call.Expression is not InvocationExpressionSyntax && symbol.Symbol is IMethodSymbol || symbol.CandidateSymbols.Any(s => s is IMethodSymbol) && symbol.Symbol is null && symbol.CandidateReason != CandidateReason.NotInvocable)
+      if (call.Expression is not (InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax) && symbol.Symbol is IMethodSymbol || symbol.CandidateSymbols.Any(s => s is IMethodSymbol) && symbol.Symbol is null && symbol.CandidateReason != CandidateReason.NotInvocable)
         return;
-      if (model.GetTypeInfo(call.Expression, token).Type?.TypeKind == TypeKind.Delegate)
+      if (model.GetTypeInfo(call.Expression, token).Type?.TypeKind == TypeKind.Delegate || this.LateIndex(call, call.Expression, call.ArgumentList.Arguments))
         return;
       this.Replace(call, Operand(call.Expression) + "[" + call.ArgumentList.Arguments.ToString() + "]");
+    }
+
+    /// <summary>
+    /// A call C# finds ambiguous. Visual Basic also widens a <c>Decimal</c> to <c>Single</c> and <c>Double</c>, so a whole
+    /// number passed where all three are possible is a <c>Decimal</c>; and the anonymous method the converter writes
+    /// for <c>AddressOf</c> fits delegates with and without parameters, the method itself only its own.
+    /// </summary>
+    private void Overload(SyntaxNode node) {
+      if (node.AncestorsAndSelf().Select(a => a switch { InvocationExpressionSyntax i => (i, i.ArgumentList), BaseObjectCreationExpressionSyntax c => (c, c.ArgumentList), _ => default((ExpressionSyntax Call, ArgumentListSyntax? List)) }).FirstOrDefault(a => a.List is not null) is not { List: { } list } found)
+        return;
+      var candidates = model.GetSymbolInfo(found.Call, token).CandidateSymbols.OfType<IMethodSymbol>().ToList();
+      foreach (var argument in list.Arguments) {
+        if (argument.Expression is AnonymousMethodExpressionSyntax { ParameterList: null, Block.Statements: [ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { ArgumentList.Arguments.Count: 0 } called }] }) {
+          this.Replace(argument.Expression, called.Expression.ToString());
+          continue;
+        }
+        var index = list.Arguments.IndexOf(argument);
+        if (argument.NameColon is null && argument.RefKindKeyword.RawKind == 0 && model.GetTypeInfo(argument.Expression, token).Type is { } whole && IsIntegral(whole)
+            && candidates.Select(c => c.Parameters.ElementAtOrDefault(index)?.Type).Where(t => t is not null && !IsObject(t) && model.Compilation.ClassifyConversion(whole, t).IsImplicit).Select(t => t!.SpecialType).ToHashSet() is var types && types.Contains(SpecialType.System_Decimal)
+            && types.All(t => t is SpecialType.System_Decimal or SpecialType.System_Single or SpecialType.System_Double))
+          this.Replace(argument.Expression, "(decimal)" + Operand(argument.Expression));
+      }
+    }
+
+    /// <summary>An <c>Object</c> indexed with parentheses, whose default property Visual Basic looks up at run time.</summary>
+    private bool LateIndex(ExpressionSyntax place, ExpressionSyntax indexed, SeparatedSyntaxList<ArgumentSyntax> indices) {
+      if (model.GetTypeInfo(indexed, token).Type is not { SpecialType: SpecialType.System_Object or SpecialType.System_Array } || indices.Any(i => i.NameColon is not null || i.RefKindKeyword.RawKind != 0))
+        return false;
+      _usings.Add(LateBoundNamespace);
+      var read = "LateBound.Index(" + Unparenthesized(indexed) + ", " + indices + ")";
+      if (place.Parent is AssignmentExpressionSyntax { Parent: ExpressionStatementSyntax } assignment && assignment.Left == place) {
+        var op = assignment.OperatorToken.Text[..^1];
+        if (op.Length > 0 && LateName(op) is null)
+          return true;
+        return this.Replace(assignment, "LateBound.SetIndex(" + Unparenthesized(indexed) + ", [" + indices + "], " + (op.Length == 0 ? Unparenthesized(assignment.Right).ToString() : this.Late(op, read, assignment.Right)) + ")") || true;
+      }
+      return this.Replace(place, read) || true;
     }
 
     private void ElementAccessToCall(SyntaxNode node) {
@@ -603,7 +768,7 @@ internal static class VbSemanticRepair {
       if (access.ArgumentList.Arguments.Count == 1 && model.GetTypeInfo(access.Expression, token).Type is { } type && ElementType(type) is not null) {
         _usings.Add("System.Linq");
         this.Replace(access, access.Expression + ".ElementAtOrDefault(" + access.ArgumentList.Arguments + ")");
-      } else
+      } else if (!this.LateIndex(access, access.Expression, access.ArgumentList.Arguments))
         this.Replace(access, access.Expression + "(" + access.ArgumentList.Arguments + ")");
     }
 
@@ -620,11 +785,19 @@ internal static class VbSemanticRepair {
         this.Replace(call, Operand(access.Expression) + "[" + call.ArgumentList.Arguments + "]");
         return;
       }
+      if (name.Equals("Item", StringComparison.OrdinalIgnoreCase) && access.Parent is ElementAccessExpressionSyntax && receiver is not null) {
+        this.Replace(access, access.Expression.ToString());
+        return;
+      }
       IEnumerable<ISymbol> candidates = namespaceSymbol is not null ? namespaceSymbol.GetMembers()
         : model.LookupSymbols(access.Name.SpanStart, receiver, includeReducedExtensionMethods: true);
       if (receiver is not null && model.GetSymbolInfo(access.Expression, token).Symbol is ITypeSymbol)
         candidates = model.LookupStaticMembers(access.Name.SpanStart, receiver);
       var match = candidates.FirstOrDefault(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && s.Name != name);
+      // A referenced project's member named like its type got its new name when that project was converted.
+      for (var type = receiver; match is null && type is not null; type = type.BaseType)
+        if (type.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+          match = type.GetMembers().FirstOrDefault(m => m.Name.TrimEnd('_') == type.Name + NamesakeSuffix);
       if (match is not null)
         this.Replace(access.Name.Identifier.Span, match.Name);
     }
@@ -691,13 +864,15 @@ internal static class VbSemanticRepair {
     private void CopyByReference(SyntaxNode node) {
       if (node.FirstAncestorOrSelf<ArgumentSyntax>() is not { RefKindKeyword.RawKind: not 0 } argument)
         return;
+      if (this.LoopVariable(argument.Expression) || this.CopyBack(argument))
+        return;
       if (argument.RefKindKeyword.IsKind(SyntaxKind.OutKeyword)) {
         this.Replace(argument.Expression, "_");
         return;
       }
       var type = model.GetTypeInfo(argument.Expression, token).Type;
       var declared = this.ParameterOf(argument)?.Type;
-      if (type is IErrorTypeSymbol || this.ReceivesValue(argument.Expression))
+      if (type is IErrorTypeSymbol)
         return;
       if (declared is null or ITypeParameterSymbol || SymbolEqualityComparer.Default.Equals(declared, type)) {
         // The array takes its type from the value.
@@ -709,34 +884,6 @@ internal static class VbSemanticRepair {
       var value = type is null || model.Compilation.ClassifyConversion(type, declared).IsImplicit ? argument.Expression.ToString() : this.Convert(argument.Expression, type, declared);
       if (value is not null)
         this.Replace(argument.Expression, "new " + declared.ToMinimalDisplayString(model, argument.SpanStart) + "[] { " + value + " }[0]");
-    }
-
-    /// <summary>
-    /// Whether an argument is a conversion of a variable or property: what the method writes to it goes back there in
-    /// Visual Basic, so a copy would lose it. The compiler's error stays.
-    /// </summary>
-    private bool ReceivesValue(ExpressionSyntax argument) {
-      var value = argument;
-      while (true)
-        switch (value) {
-          case ParenthesizedExpressionSyntax inner:
-            value = inner.Expression;
-            break;
-          case CastExpressionSyntax cast:
-            value = cast.Expression;
-            break;
-          case InvocationExpressionSyntax { ArgumentList.Arguments: [var only] } call when call.Expression.ToString() is var name && (name.StartsWith("Conversions.", StringComparison.Ordinal) || name.EndsWith("Math.Round", StringComparison.Ordinal)):
-            value = only.Expression;
-            break;
-          default:
-            return value != argument && (model.GetSymbolInfo(value, token).Symbol switch {
-              IFieldSymbol field => !field.IsConst,
-              ILocalSymbol local => !local.IsConst,
-              IPropertySymbol property => property.SetMethod is not null,
-              IParameterSymbol => true,
-              _ => value is ElementAccessExpressionSyntax,
-            });
-        }
     }
 
     /// <summary>The parameter an argument is for, when the call names one method.</summary>
@@ -762,19 +909,37 @@ internal static class VbSemanticRepair {
     private void Conversion(SyntaxNode node, Diagnostic diagnostic) {
       if (node is not ExpressionSyntax expression)
         return;
+      if (expression is AssignmentExpressionSyntax { RawKind: not (int)SyntaxKind.SimpleAssignmentExpression } compound) {
+        this.ExpandAssignment(compound);
+        return;
+      }
       if (expression is CastExpressionSyntax cast && diagnostic.Id == "CS0030") {
         var castTarget = model.GetTypeInfo(cast.Type, token).Type;
         var castSource = model.GetTypeInfo(cast.Expression, token).Type;
-        if (castTarget is not null && castSource is not null && this.Convert(cast.Expression, castSource, castTarget) is { } converted)
-          this.Replace(cast, converted);
+        if (castSource is null && this.IsUncalledMethod(Unparenthesized(cast.Expression)))
+          this.Replace(cast.Expression, cast.Expression + "()");
+        else if (castTarget is not null && castSource is not null && this.Convert(cast.Expression, castSource, castTarget) is { } converted)
+          this.Replace(cast, Embedded(cast, converted));
         return;
       }
       var info = model.GetTypeInfo(expression, token);
       var target = info.ConvertedType;
+      // The condition of an If or a loop: the model gives it no other type than its own.
+      if (diagnostic.Id is "CS0029" or "CS0266" && SymbolEqualityComparer.Default.Equals(info.Type, target) && diagnostic.GetMessage().Contains(" to 'bool'", StringComparison.Ordinal))
+        target = this.Special(SpecialType.System_Boolean);
       if (info.Type is null || target is null || target is IErrorTypeSymbol || SymbolEqualityComparer.Default.Equals(info.Type, target))
         return;
-      if (this.Convert(expression, info.Type, target) is { } text)
-        this.Replace(expression, NeedsParentheses(expression) && expression.Parent is not (EqualsValueClauseSyntax or ReturnStatementSyntax or AssignmentExpressionSyntax) ? "(" + text + ")" : text);
+      if (expression.FirstAncestorOrSelf<SwitchLabelSyntax>() is not null && this.ConstantLabel(expression, info.Type, target) is { } literal) {
+        this.Replace(expression, literal);
+        return;
+      }
+      if ((this.Convert(expression, info.Type, target) ?? (expression.FirstAncestorOrSelf<SwitchLabelSyntax>() is null ? null : this.CaseLabel(expression, target))) is not { } text)
+        return;
+      if (expression.FirstAncestorOrSelf<SwitchLabelSyntax>() is { Parent: SwitchSectionSyntax { Parent: SwitchStatementSyntax choice } section } && SyntaxFactory.ParseExpression(text) is not CastExpressionSyntax { Expression: LiteralExpressionSyntax })
+        // A label takes a constant; a comparison converts its operands like any other.
+        this.CompareCases(choice, [section], late: false);
+      else
+        this.Replace(expression, Embedded(expression, text));
     }
 
     private void ArgumentConversion(SyntaxNode node, Diagnostic diagnostic) {
@@ -788,11 +953,38 @@ internal static class VbSemanticRepair {
       }
       var source = model.GetTypeInfo(argument.Expression, token).Type;
       var message = diagnostic.GetMessage();
-      // A method VB calls without parentheses.
-      if (source is null && message.Contains("'method group'", StringComparison.Ordinal) && model.GetSymbolInfo(argument.Expression, token).CandidateSymbols.Any(s => s is IMethodSymbol)) {
-        this.Replace(argument.Expression, argument.Expression + "()");
+      if (argument.RefKindKeyword.RawKind != 0) {
+        // A copy of a value that has another type than the parameter.
+        if (argument.Expression is ElementAccessExpressionSyntax { Expression: ImplicitArrayCreationExpressionSyntax { Initializer.Expressions: [{ } copied] } } && this.ParameterOf(argument)?.Type is { TypeKind: not TypeKind.TypeParameter } wanted
+            && model.GetTypeInfo(copied, token).Type is { } own && this.Convert(copied, own, wanted) is { } copy)
+          this.Replace(argument.Expression, "new " + wanted.ToMinimalDisplayString(model, argument.SpanStart) + "[] { " + copy + " }[0]");
+        else
+          this.CopyBack(argument);
         return;
       }
+      if (argument.Expression.IsKind(SyntaxKind.NullLiteralExpression)) {
+        // Nothing for a structure or a type parameter.
+        this.Replace(argument.Expression, "default");
+        return;
+      }
+      if (message.Contains(" to 'ref ", StringComparison.Ordinal) || message.Contains(" to 'out ", StringComparison.Ordinal)) {
+        this.Replace(new TextSpan(argument.Expression.SpanStart, 0), message.Contains(" to 'ref ", StringComparison.Ordinal) ? "ref " : "out ");
+        return;
+      }
+      // A method VB calls without parentheses, or one AddressOf names whose parameters differ from the delegate's.
+      if (source is null && message.Contains("'method group'", StringComparison.Ordinal) && model.GetSymbolInfo(argument.Expression, token).CandidateSymbols.Any(s => s is IMethodSymbol)) {
+        if (this.IsUncalledMethod(argument.Expression) || !this.CandidateParameters(argument).OfType<INamedTypeSymbol>().Any(t => this.Relaxed(argument.Expression, t)))
+          this.Replace(argument.Expression, argument.Expression + "()");
+        return;
+      }
+      if (source is null && argument.Expression is ConditionalExpressionSyntax conditional) {
+        foreach (var branch in new[] { conditional.WhenTrue, conditional.WhenFalse })
+          if (this.IsUncalledMethod(branch))
+            this.Replace(branch, branch + "()");
+        return;
+      }
+      if (this.ConvertArguments(argument))
+        return;
       var to = message.LastIndexOf(" to '", StringComparison.Ordinal);
       if (source is null || to < 0)
         return;
@@ -800,8 +992,79 @@ internal static class VbSemanticRepair {
       var target = SpecialTypeNamed(model.Compilation, targetName);
       if (target is null && model.Compilation.GetSymbolsWithName(targetName.Split('.')[^1], SymbolFilter.Type, token).OfType<ITypeSymbol>().FirstOrDefault(t => t.ToDisplayString() == targetName) is { } named)
         target = named;
-      if (target is not null && this.Convert(argument.Expression, source, target) is { } text)
+      if (target is not null && this.Convert(argument.Expression, source, target) is { } text) {
         this.Replace(argument.Expression, text);
+      }
+    }
+
+    /// <summary>The types the methods a call may mean have for one of its arguments.</summary>
+    private IEnumerable<ITypeSymbol> CandidateParameters(ArgumentSyntax argument)
+      => argument is not { NameColon: null, Parent: ArgumentListSyntax { Parent: { } call } list } ? []
+        : Candidates(model.GetSymbolInfo(call, token)).Select(m => m.Parameters.ElementAtOrDefault(list.Arguments.IndexOf(argument))?.Type).OfType<ITypeSymbol>();
+
+    private static IEnumerable<IMethodSymbol> Candidates(SymbolInfo info) => info.CandidateSymbols.Prepend(info.Symbol).OfType<IMethodSymbol>();
+
+    /// <summary>
+    /// Converts the arguments of a call no method takes as they are, for the method that needs the fewest conversions:
+    /// the compiler's message names a parameter of any of them.
+    /// </summary>
+    private bool ConvertArguments(ArgumentSyntax argument) {
+      if (argument.Parent is not ArgumentListSyntax { Parent: { } call } list || list.Arguments.Any(a => a.NameColon is not null))
+        return false;
+      var sources = list.Arguments.Select(a => model.GetTypeInfo(a.Expression, token).Type).ToList();
+      var best = Candidates(model.GetSymbolInfo(call, token)).Where(m => m.Parameters.Length >= sources.Count && m.Parameters.Skip(sources.Count).All(p => p.IsOptional))
+        .Select(m => (Method: m, Cost: sources.Select((s, i) => this.Cost(list.Arguments[i], s, m.Parameters[i])).Sum())).Where(m => m.Cost < Impossible).OrderBy(m => m.Cost).ToList();
+      if (best.Count == 0 || best.Count > 1 && best[0].Cost == best[1].Cost)
+        return false;
+      var changed = false;
+      for (var i = 0; i < sources.Count; ++i)
+        if (sources[i] is { } source && best[0].Method.Parameters[i] is { RefKind: RefKind.None, Type: var type } && !model.Compilation.ClassifyConversion(source, type).IsImplicit && this.Convert(list.Arguments[i].Expression, source, type) is { } text)
+          changed |= this.Replace(list.Arguments[i].Expression, text);
+      return changed;
+    }
+
+    private const int Impossible = 1000;
+
+    private int Cost(ArgumentSyntax argument, ITypeSymbol? source, IParameterSymbol parameter) {
+      if ((parameter.RefKind != RefKind.None) != (argument.RefKindKeyword.RawKind != 0))
+        return Impossible;
+      if (source is null || source is IErrorTypeSymbol)
+        return 0;
+      var conversion = model.Compilation.ClassifyConversion(source, parameter.Type);
+      if (conversion.IsIdentity)
+        return 0;
+      if (conversion.IsImplicit)
+        return parameter.Type.SpecialType == SpecialType.System_Object ? 2 : 1;
+      if (parameter.RefKind != RefKind.None || this.Convert(argument.Expression, source, parameter.Type) is null)
+        return Impossible;
+      if (IsString(source) && model.GetConstantValue(argument.Expression, token).Value is string text)
+        return parameter.Type.SpecialType == SpecialType.System_Char ? text.Length == 1 ? 1 : Impossible : IsNumeric(parameter.Type) && !double.TryParse(text, out _) ? Impossible : 10;
+      return 10;
+    }
+
+    /// <summary>
+    /// A method that <c>AddressOf</c> gives to a delegate with other parameters: Visual Basic converts the arguments, and a
+    /// method without parameters takes any.
+    /// </summary>
+    private bool Relaxed(ExpressionSyntax group, INamedTypeSymbol? type) {
+      if (type?.DelegateInvokeMethod is not { } invoke)
+        return false;
+      var methods = model.GetMemberGroup(group, token).OfType<IMethodSymbol>().ToList();
+      if (methods.Any(m => m.Parameters.Length == 0) && invoke.ReturnsVoid)
+        return this.Replace(group, "delegate { " + group + "(); }");
+      foreach (var method in methods.Where(m => m.Parameters.Length == invoke.Parameters.Length && m.Parameters.All(p => p.RefKind == RefKind.None))) {
+        var names = invoke.Parameters.Select((p, i) => SyntaxFacts.GetKeywordKind(p.Name) != SyntaxKind.None || p.Name.Length == 0 ? "p" + i : p.Name).ToList();
+        var arguments = method.Parameters.Select((p, i) => this.Implicitly(SyntaxFactory.IdentifierName(names[i]), invoke.Parameters[i].Type, p.Type)).ToList();
+        if (arguments.All(a => a is not null))
+          return this.Replace(group, (names.Count == 1 ? names[0] : "(" + string.Join(", ", names) + ")") + " => " + group + "(" + string.Join(", ", arguments) + ")");
+      }
+      return false;
+    }
+
+    /// <summary><c>{a, b}</c> without a type both have: an array of the parameter it is passed for, else of <c>Object</c>.</summary>
+    private void ArrayOf(ImplicitArrayCreationExpressionSyntax array) {
+      var element = array.Parent is ArgumentSyntax argument ? this.CandidateParameters(argument).OfType<IArrayTypeSymbol>().Select(a => a.ElementType).FirstOrDefault(e => e is not ITypeParameterSymbol) : null;
+      this.Replace(TextSpan.FromBounds(array.NewKeyword.Span.End, array.CloseBracketToken.Span.End), " " + ((element?.IsReferenceType == true ? element.WithNullableAnnotation(NullableAnnotation.None) : element)?.ToMinimalDisplayString(model, array.SpanStart) ?? "object") + "[]");
     }
 
     private static ITypeSymbol? SpecialTypeNamed(Compilation compilation, string name) => name switch {
@@ -826,13 +1089,15 @@ internal static class VbSemanticRepair {
 
     /// <summary>The expression converted from <paramref name="source"/> to <paramref name="target"/> as VB converts it implicitly; null if VB would not.</summary>
     private string? Convert(ExpressionSyntax expression, ITypeSymbol source, ITypeSymbol target) {
-      var type = target.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
+      var type = (target.IsReferenceType ? target.WithNullableAnnotation(NullableAnnotation.None) : target).ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
       if (target is IErrorTypeSymbol || source is IErrorTypeSymbol)
         return null;
       if (IsIntegral(target) && IsFloating(source))
         return "(" + type + ")global::System.Math.Round(" + expression + ")";
       if (target.SpecialType == SpecialType.System_String && (IsNumeric(source) || source.SpecialType is SpecialType.System_Boolean or SpecialType.System_Char || source.TypeKind == TypeKind.Enum))
         return Operand(expression) + ".ToString()";
+      if (IsBoolean(target) && (IsNumeric(source) || source.TypeKind == TypeKind.Enum))
+        return Operand(expression) + " != 0";
       if (IsIntegral(target) && source.SpecialType == SpecialType.System_Boolean)
         return "(" + Operand(expression) + " ? (" + type + ")(-1) : (" + type + ")0)";
       if (ConversionMethod(target.SpecialType) is { } method && source.SpecialType is SpecialType.System_String or SpecialType.System_Object or SpecialType.System_Char or SpecialType.System_Boolean
@@ -840,6 +1105,23 @@ internal static class VbSemanticRepair {
         _usings.Add(CompilerServices);
         return "Conversions." + method + "(" + expression + ")";
       }
+      if (target.SpecialType == SpecialType.System_String && source.SpecialType == SpecialType.System_DateTime) {
+        _usings.Add(CompilerServices);
+        return "Conversions.ToString(" + expression + ")";
+      }
+      if (target.SpecialType == SpecialType.System_String && source is IArrayTypeSymbol { Rank: 1, ElementType.SpecialType: SpecialType.System_Char })
+        return "new string(" + expression + ")";
+      if (target.TypeKind == TypeKind.Enum && (IsString(source) || IsObject(source))) {
+        _usings.Add(CompilerServices);
+        return "(" + type + ")Conversions." + (ConversionMethod(((INamedTypeSymbol)target).EnumUnderlyingType!.SpecialType) ?? "ToInteger") + "(" + expression + ")";
+      }
+      // Nullable values, pointers and numbers, and what only a cast can tell.
+      if (target is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [{ } underlying] } && !SymbolEqualityComparer.Default.Equals(underlying, source) && this.Convert(expression, source, underlying) is { } inner)
+        return inner;
+      if (target.SpecialType is SpecialType.System_IntPtr or SpecialType.System_UIntPtr && (IsIntegral(source) || source.TypeKind == TypeKind.Enum)
+          || source.SpecialType is SpecialType.System_IntPtr or SpecialType.System_UIntPtr && (IsIntegral(target) || target.TypeKind == TypeKind.Enum)
+          || target is ITypeParameterSymbol && IsObject(source))
+        return "(" + type + ")" + Operand(expression);
       if (target.TypeKind == TypeKind.Enum && (IsIntegral(source) || source.TypeKind == TypeKind.Enum) || source.TypeKind == TypeKind.Enum && IsIntegral(target)
           || IsNumeric(target) && IsNumeric(source) || target.SpecialType == SpecialType.System_Char && IsIntegral(source))
         return "(" + type + ")" + Operand(expression);
@@ -859,13 +1141,19 @@ internal static class VbSemanticRepair {
 
     /// <summary>
     /// A name that two imported namespaces declare. The sources were written against .NET Framework, which lacks the
-    /// newer <c>System</c> types (<c>System.Range</c>), so the other one is meant: an alias says so.
+    /// newer <c>System</c> types (<c>System.Range</c>), so the other one is meant: an alias says so. Of two <c>System</c>
+    /// types it is the one the file itself imports, which Visual Basic asks before the project's imports.
     /// </summary>
     private void Ambiguous(SyntaxNode node, Diagnostic diagnostic) {
       if (node is not SimpleNameSyntax name)
         return;
       var candidates = System.Text.RegularExpressions.Regex.Matches(diagnostic.GetMessage(), "'([^']+)'").Select(m => m.Groups[1].Value).Skip(1).ToList();
       var chosen = candidates.Where(c => !c.StartsWith("System.", StringComparison.Ordinal)).ToList();
+      if (chosen.Count != 1)
+        chosen = candidates.Where(c => c.LastIndexOf('.') is var dot and > 0 && imports.Contains(c[..dot], StringComparer.OrdinalIgnoreCase)).ToList();
+      // What MsgBox became.
+      if (chosen.Count != 1 && candidates.Contains("System.Windows.Forms.MessageBox"))
+        chosen = ["System.Windows.Forms.MessageBox"];
       if (chosen.Count != 1 || _aliases.Contains(name.Identifier.ValueText))
         return;
       _aliases.Add(name.Identifier.ValueText);
@@ -875,65 +1163,5 @@ internal static class VbSemanticRepair {
     }
 
     private readonly HashSet<string> _aliases = new(StringComparer.Ordinal);
-
-    // ---- Operators ------------------------------------------------------------------------------------
-
-    private void Operator(SyntaxNode node) {
-      if (node.FirstAncestorOrSelf<BinaryExpressionSyntax>() is not { } binary)
-        return;
-      var left = model.GetTypeInfo(binary.Left, token).Type;
-      var right = model.GetTypeInfo(binary.Right, token).Type;
-      var op = binary.OperatorToken.Text;
-      var leftString = left?.SpecialType == SpecialType.System_String;
-      var rightString = right?.SpecialType == SpecialType.System_String;
-      if (leftString && rightString && op is "<" or ">" or "<=" or ">=") {
-        this.Replace(binary, "string.CompareOrdinal(" + binary.Left + ", " + binary.Right + ") " + op + " 0");
-        return;
-      }
-      // VB compares a string and a character as strings.
-      if (op is "==" or "!=" && (leftString && right?.SpecialType == SpecialType.System_Char || rightString && left?.SpecialType == SpecialType.System_Char)) {
-        var character = leftString ? binary.Right : binary.Left;
-        this.Replace(character, Operand(character) + ".ToString()");
-        return;
-      }
-      // A method called without parentheses.
-      foreach (var operand in new[] { binary.Left, binary.Right })
-        if (model.GetTypeInfo(operand, token).Type is null && model.GetSymbolInfo(operand, token) is { Symbol: null, CandidateSymbols: [IMethodSymbol { Parameters.Length: 0 }, ..] }) {
-          this.Replace(operand, operand + "()");
-          return;
-        }
-      // VB computes with the number an enum value stands for; C# only with one enum type at a time.
-      if (op is not ("&&" or "||") && (Underlying(left) is not null && IsNumber(right) || Underlying(right) is not null && IsNumber(left)) && !SymbolEqualityComparer.Default.Equals(left, right)) {
-        foreach (var (operand, type) in new[] { (binary.Left, left), (binary.Right, right) })
-          if (Underlying(type) is { } number)
-            this.Replace(operand, "(" + number + ")" + Operand(operand));
-          else if (type?.SpecialType == SpecialType.System_String) {
-            _usings.Add(CompilerServices);
-            this.Replace(operand, "Conversions.ToDouble(" + operand + ")");
-          }
-        return;
-      }
-      // VB converts a number to Boolean for AndAlso and OrElse.
-      if (op is "&&" or "||") {
-        foreach (var operand in new[] { binary.Left, binary.Right })
-          if (model.GetTypeInfo(operand, token).Type is { } type && (IsNumeric(type) || type.TypeKind == TypeKind.Enum))
-            this.Replace(operand, "(" + Operand(operand) + " != 0)");
-        return;
-      }
-      // Double and Decimal mix to Double in VB; C# has no implicit conversion between them.
-      if (op is "+" or "-" or "*" or "/" or "%" && (left?.SpecialType == SpecialType.System_Decimal && right?.SpecialType is SpecialType.System_Double or SpecialType.System_Single
-          || right?.SpecialType == SpecialType.System_Decimal && left?.SpecialType is SpecialType.System_Double or SpecialType.System_Single)) {
-        var decimalSide = left!.SpecialType == SpecialType.System_Decimal ? binary.Left : binary.Right;
-        this.Replace(decimalSide, "(double)" + Operand(decimalSide));
-        return;
-      }
-      // Arithmetic on Boolean or Char, which VB does on their numeric values.
-      if (op is "+" or "-" or "*" && (left?.SpecialType == SpecialType.System_Boolean || right?.SpecialType == SpecialType.System_Boolean)) {
-        _usings.Add(CompilerServices);
-        foreach (var operand in new[] { binary.Left, binary.Right })
-          if (model.GetTypeInfo(operand, token).Type?.SpecialType == SpecialType.System_Boolean)
-            this.Replace(operand, "Conversions.ToInteger(" + operand + ")");
-      }
-    }
   }
 }

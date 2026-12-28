@@ -68,13 +68,13 @@ internal sealed class VbLexer {
     return lexer._tokens;
   }
 
-  /// <summary>The source text the tokens came from, rebuilt from their trivia and text.</summary>
+  /// <summary>The source text the tokens came from, rebuilt from their trivia and positions.</summary>
   internal static string FullText(string text, IReadOnlyList<VbToken> tokens) {
     var sb = new StringBuilder(text.Length);
     foreach (var token in tokens) {
       foreach (var trivia in token.Leading)
         sb.Append(text, trivia.Start, trivia.Length);
-      sb.Append(token.Text);
+      sb.Append(text, token.Start, token.Length);
     }
     return sb.ToString();
   }
@@ -115,7 +115,7 @@ internal sealed class VbLexer {
       if (IsLineBreak(c)) {
         _position += c == '\r' && this.Peek(1) == '\n' ? 2 : 1;
         this.Add(VbTokenKind.EndOfLine, start, _position - start);
-      } else if (c == ':' && this.Peek(1) != '=') {
+      } else if (Halfwidth(c) == ':' && Halfwidth(this.Peek(1)) != '=') {
         ++_position;
         this.Add(VbTokenKind.Colon, start, 1);
       } else if (IsIdentifierStart(c) || c == '_' && IsIdentifierPart(this.Peek(1)))
@@ -140,7 +140,7 @@ internal sealed class VbLexer {
         this.Add(VbTokenKind.XmlAxis, start, _position - start, identifier: axisName);
       else if (this.MatchOperator() is { } op) {
         _position += op.Length;
-        this.Add(VbTokenKind.Punctuation, start, op.Length);
+        this.Add(VbTokenKind.Punctuation, start, op.Length, text: op);
       } else {
         ++_position;
         this.Add(VbTokenKind.Bad, start, 1);
@@ -191,18 +191,28 @@ internal sealed class VbLexer {
 
   private string? MatchOperator() {
     foreach (var op in Operators)
-      if (string.CompareOrdinal(_text, _position, op, 0, op.Length) == 0)
+      if (this.Follows(op))
         return op;
     return null;
   }
 
+  private bool Follows(string op) {
+    for (var i = 0; i < op.Length; ++i)
+      if (Halfwidth(this.Peek(i)) != op[i])
+        return false;
+    return true;
+  }
+
+  /// <summary>East Asian input methods write punctuation in full width, which Visual Basic reads as the ASCII sign.</summary>
+  private static char Halfwidth(char c) => c is >= '\uFF01' and <= '\uFF5E' ? (char)(c - 0xFEE0) : c;
+
   private void Add(VbTokenKind kind, int start, int length, string? keyword = null, string? identifier = null, bool escaped = false,
       string? typeCharacter = null, object? value = null, VbLiteralType literalType = VbLiteralType.None, char radix = '\0',
-      IReadOnlyList<VbInterpolationPart>? parts = null, VbXmlNode? xml = null) {
+      IReadOnlyList<VbInterpolationPart>? parts = null, VbXmlNode? xml = null, string? text = null) {
     var line = LineOf(_lineStarts, start);
     _tokens.Add(new() {
       Kind = kind, Start = start, Length = length, FullStart = _triviaStart, Line = line, Column = start - _lineStarts[line - 1] + 1,
-      Text = _text.Substring(start, length), Leading = [.. _trivia], Keyword = keyword, Identifier = identifier, Escaped = escaped,
+      Text = text ?? _text.Substring(start, length), Leading = [.. _trivia], Keyword = keyword, Identifier = identifier, Escaped = escaped,
       TypeCharacter = typeCharacter, Value = value, LiteralType = literalType, Radix = radix, Parts = parts, Xml = xml,
     });
     _trivia.Clear();

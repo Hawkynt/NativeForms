@@ -10,6 +10,8 @@ internal sealed class VbMemberSymbol(string name, VbMemberKind kind, VbTypeSymbo
   internal bool IsShared { get; set; }
   internal bool IsConst { get; set; }
   internal bool WithEvents { get; set; }
+  /// <summary>Whether only the declaring type sees it: no declaration has a wider access.</summary>
+  internal bool IsPrivate { get; set; }
   /// <summary>The declared type; for an array field, the element type with <see cref="Arrays"/>.</summary>
   internal VbType? Type { get; set; }
   internal IReadOnlyList<VbArraySuffix> Arrays { get; set; } = [];
@@ -112,9 +114,34 @@ internal sealed class VbProjectModel {
   internal void Bind() {
     foreach (var file in this.Files)
       this.Declare(file);
+    this.PromoteModules();
     foreach (var type in this.Types.Values)
       this.ResolveBase(type);
   }
+
+  /// <summary>Types nested in modules under the name Visual Basic reaches them by, without the module: <c>Root.Color</c> for <c>Root.Enums.Color</c>.</summary>
+  private readonly Dictionary<string, VbTypeSymbol> _moduleTypes = new(StringComparer.OrdinalIgnoreCase);
+  private readonly Dictionary<string, VbMemberSymbol> _moduleMembers = new(StringComparer.OrdinalIgnoreCase);
+
+  private void PromoteModules() {
+    foreach (var type in this.Types.Values) {
+      var module = type;
+      while (module.Container is { } outer)
+        module = outer;
+      if (!module.IsModule)
+        continue;
+      if (module != type) {
+        if (!type.Parts.Any(p => p.Declaration.Has("Private")))
+          _moduleTypes.TryAdd((module.Namespace.Length > 0 ? module.Namespace + "." : "") + type.FullName[(module.FullName.Length + 1)..], type);
+        continue;
+      }
+      foreach (var member in module.Members.Values)
+        if (member is { Kind: not VbMemberKind.Type, IsPrivate: false })
+          _moduleMembers.TryAdd((module.Namespace.Length > 0 ? module.Namespace + "." : "") + member.Name, member);
+    }
+  }
+
+  private VbTypeSymbol? TypeNamed(string name) => this.Types.GetValueOrDefault(name) ?? _moduleTypes.GetValueOrDefault(name);
 
   private void AddNamespace(string ns) {
     var parts = ns.Split('.');
@@ -234,6 +261,7 @@ internal sealed class VbProjectModel {
               symbol.IsShared = shared;
               symbol.IsConst = field.Has("Const");
               symbol.WithEvents |= field.Has("WithEvents");
+              symbol.IsPrivate = module && !field.Has("Public") && !field.Has("Friend");
               symbol.Type = declarator.Type ?? (declarator.Value as VbNew)?.Type;
               symbol.Arrays = name.Arrays;
             }
@@ -247,6 +275,7 @@ internal sealed class VbProjectModel {
         case VbMethod method: {
           var symbol = Add(method.Identifier, VbMemberKind.Method);
           symbol.IsShared = shared;
+          symbol.IsPrivate = method.Has("Private") && (symbol.IsPrivate || symbol.Overloads.Count == 0);
           symbol.Overloads.Add(method);
           symbol.Type = method.ReturnType;
           foreach (var item in method.Handles)
@@ -261,6 +290,7 @@ internal sealed class VbProjectModel {
           var symbol = Add(property.Identifier, VbMemberKind.Property);
           symbol.IsShared = shared;
           symbol.Property = property;
+          symbol.IsPrivate = property.Has("Private");
           symbol.Type = property.Type;
           symbol.IsDefault = property.Has("Default");
           break;
@@ -322,12 +352,12 @@ internal sealed class VbProjectModel {
 
     foreach (var prefix in this.Prefixes(file, ns)) {
       var candidate = prefix.Length == 0 ? string.Join('.', parts) : prefix + "." + string.Join('.', parts);
-      if (this.Types.TryGetValue(candidate, out var found))
+      if (this.TypeNamed(candidate) is { } found)
         return found;
     }
     if (file is not null && file.Aliases.TryGetValue(parts[0], out var aliased)) {
       var candidate = aliased + (parts.Count > 1 ? "." + string.Join('.', parts.Skip(1)) : "");
-      if (this.Types.TryGetValue(candidate, out var found))
+      if (this.TypeNamed(candidate) is { } found)
         return found;
     }
     return null;
@@ -361,12 +391,18 @@ internal sealed class VbProjectModel {
         yield return this.RootNamespace + "." + import;
   }
 
-  /// <summary>The module of an enclosing or imported namespace that declares <paramref name="name"/> (VB promotes module members).</summary>
+  /// <summary>
+  /// The module member Visual Basic promotes to the namespace of its module, looked up from an enclosing or imported
+  /// namespace; a type of the namespace comes before a module's member of the same name.
+  /// </summary>
   internal VbMemberSymbol? ModuleMember(string name, VbFile? file, string ns) {
-    var prefixes = this.Prefixes(file, ns).ToHashSet(StringComparer.OrdinalIgnoreCase);
-    foreach (var module in this.Modules)
-      if (module.Container is null && prefixes.Contains(module.Namespace) && module.Members.TryGetValue(name, out var member) && member.Kind != VbMemberKind.Type)
+    foreach (var prefix in this.Prefixes(file, ns)) {
+      var candidate = prefix.Length == 0 ? name : prefix + "." + name;
+      if (this.TypeNamed(candidate) is not null)
+        return null;
+      if (_moduleMembers.TryGetValue(candidate, out var member))
         return member;
+    }
     return null;
   }
 

@@ -222,14 +222,45 @@ internal sealed partial class VbConverter {
   /// <summary>The statements VB runs in every instance constructor before its body: <c>WithEvents … As New</c> fields and <c>Handles Me.X</c> wiring.</summary>
   private List<string> InstanceInitialization(VbTypeSymbol symbol, bool designer) {
     var statements = new List<string>();
-    foreach (var field in EventFields(symbol).Where(f => !f.IsShared))
-      if (this.WithEventsInitializer(symbol, field) is { } value)
-        statements.Add(CSharpWriter.Name(field.Name) + " = " + value + ";");
+    var events = EventFields(symbol).Where(f => !f.IsShared).ToList();
+    foreach (var (_, declaration) in symbol.Parts)
+      foreach (var field in (declaration as VbTypeBlock)?.Members.OfType<VbField>() ?? [])
+        foreach (var declarator in field.Declarators)
+          foreach (var name in declarator.Names)
+            if (events.FirstOrDefault(e => field.Has("WithEvents") && e.Name.Equals(name.Identifier, StringComparison.OrdinalIgnoreCase)) is { } @event) {
+              if (declarator.Value is { } value)
+                statements.Add(CSharpWriter.Name(@event.Name) + " = " + this.Expr(value).Text + ";");
+            } else if (this.NeedsInstance(symbol, field, declarator) && this.InitialValue(declarator, name) is { } initial)
+              statements.Add("this." + CSharpWriter.Name(name.Identifier) + " = " + initial + ";");
     if (!designer)
       foreach (var (method, item) in symbol.Handlers)
         if (item.Path.Count == 2 && item.Container is "Me" or "MyBase" or "MyClass" && !method.Has("Shared"))
           statements.Add("this." + CSharpWriter.Name(this.EventName(symbol, item)) + " += " + this.HandlerExpression(symbol, method, "this.") + ";");
     return statements;
+  }
+
+  /// <summary>
+  /// Whether an initializer reads the instance, which C# allows only in a constructor: Visual Basic runs the
+  /// initializers there, after the base class's constructor. Not where a constructor's parameter would hide a name.
+  /// </summary>
+  private bool NeedsInstance(VbTypeSymbol symbol, VbField field, VbDeclarator declarator) {
+    if (symbol.Kind != "Class" || field.Has("Shared") || field.Has("Const"))
+      return false;
+    var sources = declarator.Names.SelectMany(n => n.Arrays).SelectMany(a => a.Bounds ?? []).SelectMany(b => new VbExpression?[] { b.LowerBound, b.Value }).Append(declarator.Value).OfType<VbExpression>().ToList();
+    var nodes = sources.SelectMany(VbWalker.DescendantsAndSelf).ToList();
+    if (!this.ReadsInstance(symbol, sources))
+      return false;
+    return !ConstructorsOf(symbol).SelectMany(c => c.Parameters).Any(p => nodes.OfType<VbName>().Any(n => n.Identifier.Equals(p.Name.Identifier, StringComparison.OrdinalIgnoreCase)));
+  }
+
+  private bool ReadsInstance(VbTypeSymbol symbol, IEnumerable<VbExpression> expressions)
+    => !symbol.IsModule && expressions.SelectMany(VbWalker.DescendantsAndSelf).Any(n => n is VbKeywordExpression { Keyword: "Me" or "MyBase" or "MyClass" }
+      || n is VbName name && this.FindLocal(name.Identifier) is null && symbol.Find(name.Identifier) is { IsShared: false, IsConst: false, Kind: VbMemberKind.Field or VbMemberKind.Property or VbMemberKind.Method });
+
+  private string? InitialValue(VbDeclarator declarator, VbModifiedName name) {
+    if (name.Arrays.Count > 0 && name.Arrays[0].Bounds is { } bounds && declarator.Value is null)
+      return this.ArrayAllocation(declarator.Type is null ? TypeCharacter(name.Name.TypeCharacter) ?? "object" : this.TypeName(declarator.Type), bounds, name.Arrays);
+    return declarator.Value is { } value ? this.Initializer(value, this.DeclaredType(declarator, name)) : null;
   }
 
   private List<string> SharedInitialization(VbTypeSymbol symbol) {
@@ -338,7 +369,7 @@ internal sealed partial class VbConverter {
       if (_type is not null && field.Has("WithEvents") && _report is not null && declarator.Names.Any(n => !_type.DesignerFields.Contains(n.Identifier))
           && !_type.Handlers.Any(h => declarator.Names.Any(n => n.Identifier.Equals(h.Item.Container, StringComparison.OrdinalIgnoreCase))))
         this.Report(field, "WithEvents", MigrationOutcome.Adjusted, "No Handles clause uses this field; it became a plain field.");
-      _w.Line(modifiers + this.Declarator(declarator, isConst, local: false) + ";");
+      _w.Line(modifiers + this.Declarator(declarator, isConst, local: false, initialized: _type is null || !this.NeedsInstance(_type, field, declarator), modifiers) + ";");
     }
     this.After(field);
   }
@@ -392,16 +423,12 @@ internal sealed partial class VbConverter {
   };
 
   /// <summary>One declarator as C#: <c>int a = 5</c>, <c>int[] a = new int[6]</c>, or several names that share a type.</summary>
-  private string Declarator(VbDeclarator declarator, bool isConst, bool local) {
+  private string Declarator(VbDeclarator declarator, bool isConst, bool local, bool initialized = true, string modifiers = "") {
     var parts = new List<string>();
     string? sharedType = null;
     foreach (var name in declarator.Names) {
       var type = this.DeclaredType(declarator, name);
-      string? value = null;
-      if (name.Arrays.Count > 0 && name.Arrays[0].Bounds is { } bounds && declarator.Value is null)
-        value = this.ArrayAllocation(declarator.Type is null ? TypeCharacter(name.Name.TypeCharacter) ?? "object" : this.TypeName(declarator.Type), bounds, name.Arrays);
-      else if (declarator.Value is { } initializer)
-        value = this.Initializer(initializer, type);
+      var value = initialized ? this.InitialValue(declarator, name) : null;
       if (type is null) {
         if (local && _file.Options.Infer && value is not null && !isConst && declarator.Value is not VbLiteral { Token.Keyword: "Nothing" })
           type = "var";
@@ -411,16 +438,18 @@ internal sealed partial class VbConverter {
           type = "object";
       }
       sharedType ??= type;
-      if (local)
-        this.Declare(name.Identifier, type == "var" ? (declarator.Value is null ? null : this.InferType(declarator.Value)) : type, name.Arrays.Count > 0 || type.EndsWith(']'),
-          name.Arrays.Count > 0 ? this.TypeName(declarator.Type, "object") : null);
+      if (local) {
+        var known = type != "var" ? type : declarator.Value is null ? null : this.InferType(declarator.Value);
+        this.Declare(name.Identifier, known, name.Arrays.Count > 0 || known?.EndsWith(']') == true,
+          name.Arrays.Count > 0 ? this.TypeName(declarator.Type, "object") : known?.EndsWith(']') == true ? known[..known.LastIndexOf('[')] : null);
+      }
       parts.Add(CSharpWriter.Name(name.Identifier) + (value is null ? "" : " = " + value));
     }
     // C# shares a type across names only if all have the same one.
     var types = declarator.Names.Select(n => this.DeclaredType(declarator, n) ?? sharedType).Distinct().Count();
     if (types == 1)
       return sharedType + " " + string.Join(", ", parts);
-    return string.Join("; ", declarator.Names.Select((n, i) => (this.DeclaredType(declarator, n) ?? sharedType) + " " + parts[i]));
+    return string.Join("; " + modifiers, declarator.Names.Select((n, i) => (this.DeclaredType(declarator, n) ?? sharedType) + " " + parts[i]));
   }
 
   private string Initializer(VbExpression value, string? type) {
@@ -468,6 +497,7 @@ internal sealed partial class VbConverter {
   /// <param name="extension">Whether the method is an <c>&lt;Extension&gt;</c> method, whose first parameter becomes a <c>this</c> parameter.</param>
   private string ParameterList(IReadOnlyList<VbParameter> parameters, PlatformInvoke? invoke = null, bool library = false, bool extension = false) {
     var items = new List<string>();
+    var required = LastOptionalByRef(parameters);
     foreach (var parameter in parameters) {
       var attributes = string.Concat(parameter.Attributes.Select(a => this.AttributeList(a, null) + " "));
       var type = this.ParameterType(parameter);
@@ -484,9 +514,13 @@ internal sealed partial class VbConverter {
       }
       if (parameter.Has("ParamArray"))
         prefix = "params ";
-      if (extension && items.Count == 0)
+      if (extension && items.Count == 0) {
+        // C# passes only a structure's receiver by reference.
+        if (prefix == "ref " && (type is "string" or "object" || type.EndsWith(']') || this.ProjectType(type) is { Kind: "Class" or "Module" or "Interface" or "Delegate" } || type.StartsWith("List<", StringComparison.Ordinal) || type.StartsWith("Dictionary<", StringComparison.Ordinal)))
+          prefix = "";
         prefix = "this " + prefix;
-      var value = parameter.Default is null ? "" : " = " + this.DefaultValue(parameter, type);
+      }
+      var value = parameter.Default is null || items.Count <= required ? "" : " = " + this.DefaultValue(parameter, type);
       items.Add(attributes + prefix + type + " " + CSharpWriter.Name(parameter.Name.Identifier) + value);
     }
     return string.Join(", ", items);
@@ -554,6 +588,12 @@ internal sealed partial class VbConverter {
       if (this.AttributeList(list, "return") is { Length: > 0 } returns)
         _w.Line(returns);
     var name = CSharpWriter.Name(method.Identifier);
+    if (_type is { Kind: "Class" } && method is { Kind: VbMethodKind.Sub, Parameters.Count: 0, Body: { } finalizer } && method.Has("Overrides") && name.Equals("Finalize", StringComparison.OrdinalIgnoreCase)) {
+      // C# calls the base class's finalizer itself.
+      this.Body("~" + CSharpWriter.Name(_type.Name) + "()", [.. finalizer.Where(s => !IsBaseFinalize(s))], new() { Name = method.Identifier }, [], method);
+      this.After(method);
+      return;
+    }
     if (_type is not null)
       foreach (var item in method.Handles)
         this.Report(method, item.Container + "." + item.Event, MigrationOutcome.Adjusted, this.HandlesTarget(_type, item));
@@ -569,6 +609,9 @@ internal sealed partial class VbConverter {
     var returnType = method.Kind == VbMethodKind.Function ? this.TypeName(method.ReturnType, TypeCharacter(method.Name.TypeCharacter) ?? "object") : "void";
     if (method.Has("Async") && method.Kind == VbMethodKind.Sub)
       returnType = "void";
+    // What Return takes: of an Async Function the value of its task, if that has one.
+    var returned = returnType == "void" || method.Has("Async") && returnType.Split('.')[^1] == "Task" ? null
+      : method.Has("Async") && returnType.EndsWith('>') && returnType.IndexOf('<') is var open and > 0 ? returnType[(open + 1)..^1] : returnType;
     var modifiers = this.MemberModifiers(method, VbMemberContext.Member, shared);
     var partial = method.Has("Partial") || _type?.Members.GetValueOrDefault(method.Identifier)?.Overloads.Any(o => o != method && o.Has("Partial")) == true;
     if (partial) {
@@ -585,7 +628,7 @@ internal sealed partial class VbConverter {
     }
 
     this.Body(modifiers + signature, method.Body, new() {
-      Name = method.Identifier, IsFunction = method.Kind == VbMethodKind.Function, ReturnType = returnType == "void" ? null : returnType, IsShared = shared,
+      Name = method.Identifier, IsFunction = method.Kind == VbMethodKind.Function && returned is not null, ReturnType = returned, IsShared = shared,
       IsIterator = method.Has("Iterator"),
       InitializeComponent = method.Identifier.Equals("InitializeComponent", StringComparison.OrdinalIgnoreCase) && _type is not null,
     }, method.Parameters, method);
@@ -593,6 +636,11 @@ internal sealed partial class VbConverter {
       this.ForwardImplementation(method, implemented, returnType);
     this.After(method);
   }
+
+  private static bool IsBaseFinalize(VbStatement statement)
+    => statement is VbExpressionStatement { Expression: var call }
+      && (call is VbInvocation { Arguments.Count: 0 } invocation ? invocation.Target : call) is VbMemberAccess { Target: VbKeywordExpression { Keyword: "MyBase" } } access
+      && access.Identifier.Equals("Finalize", StringComparison.OrdinalIgnoreCase);
 
   private static bool IsExtension(VbMethod method)
     => method.Parameters.Count > 0
@@ -649,10 +697,14 @@ internal sealed partial class VbConverter {
 
     var lastLine = _source.Line;
     _source.Line = headerLine;
-    foreach (var field in context.StaticFields)
-      _w.Line(field);
-    if (context.StaticFields.Count > 0)
-      _w.BlankLine();
+    if (_accessorFields is not null) {
+      _accessorFields.AddRange(context.StaticFields);
+    } else {
+      foreach (var field in context.StaticFields)
+        _w.Line(field);
+      if (context.StaticFields.Count > 0)
+        _w.BlankLine();
+    }
     _w.Line(header + (initializer is null ? "" : initializer));
     _w.Line("{");
     _w.Raw(text);
@@ -686,7 +738,12 @@ internal sealed partial class VbConverter {
     string? initializer = null;
     if (body.Count > 0 && body[0] is VbExpressionStatement { Expression: VbInvocation { Target: VbMemberAccess { Target: VbKeywordExpression keyword, Identifier: var member } } call }
         && member.Equals("New", StringComparison.OrdinalIgnoreCase)) {
-      initializer = " : " + (keyword.Keyword == "MyBase" ? "base" : "this") + "(" + this.Arguments(call.Arguments, null) + ")";
+      // The arguments see the constructor's parameters.
+      this.PushScope();
+      this.DeclareParameters(method.Parameters);
+      var constructors = keyword.Keyword == "MyBase" ? symbol?.BaseSymbol : symbol;
+      initializer = " : " + (keyword.Keyword == "MyBase" ? "base" : "this") + "(" + this.Arguments(call.Arguments, constructors is null ? null : ConstructorsOf(constructors)) + ")";
+      this.PopScope();
       body = body.Skip(1).ToList();
     } else if (body.Count > 0 && body[0] is VbExpressionStatement { Expression: VbMemberAccess { Target: VbKeywordExpression keyword2, Identifier: var member2 } }
         && member2.Equals("New", StringComparison.OrdinalIgnoreCase)) {
@@ -986,7 +1043,7 @@ internal sealed partial class VbConverter {
     var header = modifiers + type + " " + (isDefault ? "this[" + this.ParameterList(property.Parameters) + "]" : name);
     if (property.Accessors is null) {
       // Auto-implemented, abstract or an interface member.
-      var accessors = readOnly ? "{ get; }" : writeOnly ? "{ set; }" : "{ get; set; }";
+      var accessors = readOnly ? this.NamesBackingField(property) ? "{ get; private set; }" : "{ get; }" : writeOnly ? "{ set; }" : "{ get; set; }";
       var value = property.Initializer is null ? "" : " = " + this.Initializer(property.Initializer, type) + ";";
       _w.Line(header + " " + accessors + value);
       this.After(property);
@@ -996,6 +1053,7 @@ internal sealed partial class VbConverter {
     _w.Line(header);
     _w.Line("{");
     ++_w.Indent;
+    _accessorFields = [];
     foreach (var accessor in property.Accessors) {
       this.Before(accessor);
       var access = accessor.Modifiers.Count > 0 ? this.Access(accessor, VbMemberContext.Member) : "";
@@ -1010,8 +1068,20 @@ internal sealed partial class VbConverter {
     this.Flush(_tree.Tokens[property.Last].Start);
     --_w.Indent;
     _w.Line("}");
+    var fields = _accessorFields;
+    _accessorFields = null;
+    foreach (var field in fields)
+      _w.Line(field);
     this.After(property);
   }
+
+  /// <summary>Whether the type names <c>_X</c>, the field Visual Basic stores a <c>ReadOnly</c> auto-implemented property in and lets it assign.</summary>
+  private bool NamesBackingField(VbProperty property)
+    => _type is { Kind: not "Interface" } type && !property.Has("MustOverride") && type.Members.GetValueOrDefault("_" + property.Identifier) is null
+      && type.Parts.Any(p => p.File.Tree.Tokens.Any(t => t.Kind == VbTokenKind.Identifier && VbProjectModel.Identifier(t).Equals("_" + property.Identifier, StringComparison.OrdinalIgnoreCase)));
+
+  /// <summary>The fields that <c>Static</c> locals of a property's accessors became; they stand after the property.</summary>
+  private List<string>? _accessorFields;
 
   /// <summary>A property with parameters that is not the default one: C# has none, so it becomes <c>GetX(…)</c> and <c>SetX(…, value)</c>.</summary>
   private void ParameterizedProperty(VbProperty property, string modifiers, string type) {

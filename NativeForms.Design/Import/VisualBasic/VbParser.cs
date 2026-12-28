@@ -817,6 +817,9 @@ internal sealed class VbParser {
       }
       var parts = new List<VbNamePart>();
       do {
+        // A line may end after the dot.
+        if (parts.Count > 0)
+          this.SkipLineEnds();
         var name = parts.Count == 0 && !global && !allowKeywordNames ? this.TypeNameToken() : this.ExpectName();
         IReadOnlyList<VbType?>? arguments = null;
         if (allowGenericArguments && this.Current.Is("(") && this.PeekAt(1).IsKeyword("Of"))
@@ -829,9 +832,12 @@ internal sealed class VbParser {
       this.Next();
       type = this.Node(new VbNullableType(type), first);
     }
-    if (allowArray && this.Current.Is("(") && this.PeekAt(1) is var after && (after.Is(")") || after.Is(","))) {
+    if (allowArray && (this.Current.Is("(") || this.Current.Is("?(")) && this.PeekAt(1) is var after && (after.Is(")") || after.Is(","))) {
       var ranks = new List<int>();
-      while (this.Current.Is("(") && this.PeekAt(1) is var next && (next.Is(")") || next.Is(","))) {
+      // "As Date?()": the two signs are one token.
+      if (this.Current.Is("?("))
+        type = this.Node(new VbNullableType(type), first);
+      while ((this.Current.Is("(") || ranks.Count == 0) && this.PeekAt(1) is var next && (next.Is(")") || next.Is(","))) {
         this.Next();
         var rank = 1;
         while (this.Accept(","))
@@ -1454,12 +1460,16 @@ internal sealed class VbParser {
     var expression = this.Primary();
     while (true) {
       var token = this.Current;
-      if (token.Is(".") || token.Is("?.")) {
+      // The line may continue between the two signs of "?.".
+      var split = token.Is("?") && this.PeekAt(1).Is(".");
+      if (split || token.Is(".") || token.Is("?.")) {
         this.Next();
+        if (split)
+          this.Next();
         this.SkipLineEnds();
         var name = this.ExpectName();
         var typeArguments = this.Current.Is("(") && this.PeekAt(1).IsKeyword("Of") ? this.TypeArgumentList() : null;
-        expression = this.Node(new VbMemberAccess(expression, token.Text, name, typeArguments), first);
+        expression = this.Node(new VbMemberAccess(expression, split ? "?." : token.Text, name, typeArguments), first);
       } else if (token.Is("!") && this.PeekAt(1).Kind is VbTokenKind.Identifier or VbTokenKind.Keyword) {
         this.Next();
         var name = this.Next();
@@ -1709,6 +1719,11 @@ internal sealed class VbParser {
     List<VbArgument>? arguments = null;
     if (this.Current.Is("("))
       arguments = this.Arguments();
+    else if (this.Current.Is("?(")) {
+      // "New Date?(value)": the two signs are one token.
+      type = this.Node(new VbNullableType(type), first + 1);
+      arguments = this.Arguments(open: "?(");
+    }
     // "New T(5) {}", "New T() {1, 2}", "New T(,) {{…}}", "New T(2)() {}": an array creation.
     var ranks = new List<int>();
     if (arguments is not null && (this.Current.Is("{") || this.Current.Is("("))) {

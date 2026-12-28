@@ -5220,6 +5220,35 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       every pair of the types it compares, without reflection; `Select Case` on an `Object` and `Option Compare Text`
       included. `Is` stays a comparison of references, a comparison of known types stays an operator, and a class
       library that needs only this gets only that package (`LateBoundTests`, `VbComparisonTests`, `VisualBasicImportTests`).
+- [x] Visual Basic operators convert their operands (#1056): `+`, `-`, `*`, `/`, `\`, `Mod`, `^`, `And`, `Or`, `Xor`,
+      `Not`, shifts and `&` on an `Object` compute at run time through `LateBound`, whose results and result types agree
+      with the Visual Basic runtime for every pair of the types it computes with; a string beside a number is the number
+      it holds, an enum its number, `True` -1; a compound assignment converts its result (`LateBoundTests`, `VbOperatorTests`).
+- [x] Visual Basic `ByRef` arguments that C# cannot pass by reference (#1056): a property or a variable of another type is
+      copied into a local and written back after the call, in Visual Basic's order; a `For Each` variable the loop changes
+      gets a variable of its own (`VbOperatorTests`).
+- [x] Visual Basic `Select Case` labels that are no constants, repeat or have another type than the selector (#1056):
+      comparisons that convert the label to the selector's type, as `vbc` does, also in parentheses (`VbOperatorTests`,
+      `VbNameTests`).
+- [x] Visual Basic names, calls and default properties resolve as `vbc` resolves them (#1056): types nested in a module are
+      found without its name and come before promoted members, private members of a module do not hide others, a method
+      without parentheses is called, also beside `Is Nothing`, omitted optional `ByRef` arguments get a local, handlers with convertible parameters
+      are adapted, and an initializer that reads the instance runs in the constructor in declaration order. The file's own
+      imports come before the project's, `_X` is the field behind an auto-implemented property, `Finalize` a finalizer,
+      and a member named like its type is renamed. Code an `#If` switches off is completed with the types it has when it
+      is on (`VbNameTests`).
+- [x] Visual Basic `Char` values join to a `String` with `+` and `&`, `UCase` and `LCase` of a `Char` and `Char?` included
+      (#1056): results agree with the same code compiled by `vbc` (`VbNameTests`).
+- [x] The converted program starts the form the original starts (#1056): the one `Application.Designer.vb` assigns, else the
+      one `Application.myapp` names below the root namespace, else the `StartupObject` by its full name, also where
+      several namespaces have a form of that name (`VisualBasicImportTests`).
+- [x] A Visual Basic project that references another one converts against its converted code (#1056): the referenced
+      project comes first, so spelling, calls and renamed members agree across projects (`VisualBasicImportTests`).
+- [x] Visual Basic `o(i)` on an `Object` reads and stores by the type of the value at run time through `LateBound.Index`
+      and `SetIndex`, with the results of the Visual Basic runtime for arrays, strings, lists, dictionaries, name-value
+      collections and data rows (#1056) (`LateBoundTests`, `VbNameTests`).
+- [x] Visual Basic full-width punctuation, a line break after the dot in a type name and `? _` before `.Member` are read
+      (#1056) (`VbLexerTests`, `VbParserTests`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes
       a `[LibraryImport]` `static partial` method in a partial type, with the marshalling the runtime gave it
       (a `Declare`'s `SetLastError`, the exact entry point for `Ansi`/`Unicode`, the `A`/`W` export the runtime

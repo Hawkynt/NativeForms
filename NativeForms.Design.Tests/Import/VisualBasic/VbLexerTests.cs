@@ -181,6 +181,15 @@ internal sealed class VbLexerTests {
   }
 
   [Test]
+  public void Full_width_punctuation_reads_as_its_ascii_sign() {
+    const string text = "Foo\uFF08a\uFF0C 1\uFF09\uFF1Ax \uFF1C\uFF1D 2";
+    var tokens = VbLexer.Tokenize(text);
+    Assert.That(tokens.Where(t => t.Kind == VbTokenKind.Punctuation).Select(t => t.Text), Is.EqualTo(new[] { "(", ",", ")", "<=" }));
+    Assert.That(tokens.Count(t => t.Kind == VbTokenKind.Colon), Is.EqualTo(1));
+    Assert.That(VbLexer.FullText(text, tokens), Is.EqualTo(text));
+  }
+
+  [Test]
   public void Lines_and_columns_are_one_based() {
     var y = VbLexer.Tokenize("x = 1\n  y = 2").First(t => t.Identifier == "y");
     Assert.That((y.Line, y.Column), Is.EqualTo((2, 3)));
