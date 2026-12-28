@@ -33,6 +33,20 @@ internal static class RuntimeCheck {
         Application.DoEvents();
       Expect(worker.IsCompletedSuccessfully && seen == ui, $"ran on thread {seen}, the UI thread is {ui}");
     }),
+    ("loop: a tick lets the waiting keys go first and does not pile up", static s => {
+      s.Box.Text = "";
+      s.Box.Focus();
+      Application.DoEvents();
+      List<string> order = [];
+      using var timer = new Timer { Interval = 250 };
+      timer.Tick += (_, _) => order.Add($"tick after \"{s.Box.Text}\"");
+      timer.Start();
+      SendKeys.Send("ab");
+      Thread.Sleep(900);
+      Application.DoEvents();
+      // GTK handles its timeouts and events in turn, so there the tick may come between the keys.
+      Expect(order.Count == 1 && (!OperatingSystem.IsMacOS() || order[0] == "tick after \"ab\""), string.Join(", ", order));
+    }),
     ("screens: the primary screen holds its working area", static _ => {
       var primary = Screen.PrimaryScreen;
       Expect(Screen.AllScreens.Length > 0 && Screen.AllScreens[0].Primary, "the primary screen is not first");
@@ -245,12 +259,18 @@ internal static class RuntimeCheck {
     var exits = 0;
     Application.ApplicationExit += (_, _) => ++exits;
 
-    // Late enough for the platform to have shown and activated the window.
-    var timer = new Timer { Interval = 1000 };
+    // Once the platform has shown and activated the window and the loop has been idle, however long a busy machine
+    // takes; the first two checks say which of them never came.
+    var deadline = 0L;
+    var timer = new Timer { Interval = 100 };
     timer.Tick += (_, _) => {
+      if ((state.IdleCount == 0 || state.Activated == 0) && Environment.TickCount64 < deadline) {
+        if (state.Activated == 0)
+          state.Form.Activate();
+        return;
+      }
+
       timer.Stop();
-      state.Form.Activate();
-      Application.DoEvents();
       foreach (var (name, run) in Checks)
         try {
           run(state);
@@ -264,6 +284,7 @@ internal static class RuntimeCheck {
     };
     state.Form.Load += (_, _) => {
       Application.Idle += OnIdle;
+      deadline = Environment.TickCount64 + 60000;
       timer.Start();
     };
     Application.Run(state.Form);

@@ -14,11 +14,12 @@ public sealed partial class CocoaBackend {
   private bool _idleRaised;
 
   /// <inheritdoc/>
-  /// <remarks>Runs the work posted from other threads, then <see cref="PumpEvents"/>.</remarks>
+  /// <remarks>Runs the work posted from other threads, then <see cref="PumpEvents"/>, then the timers that are due.</remarks>
   public void DoEvents() {
     while (_posted.TryDequeue(out var action))
       action();
     this.PumpEvents();
+    this.RunDueTicks();
   }
 
   /// <inheritdoc/>
