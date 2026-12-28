@@ -77,6 +77,15 @@ public class ChartArea : ChartNamedElement {
     }
   } = true;
 
+  /// <summary>Where the area is, in percent of the chart; areas left automatic share the room beside titles and legends.</summary>
+  public ChartElementPosition Position => this.OuterPlace ??= new(this);
+
+  /// <summary>Where the plot is, in percent of the area; automatic leaves the axes the room their labels need.</summary>
+  public ChartElementPosition InnerPlotPosition => this.InnerPlace ??= new(this);
+
+  internal ChartElementPosition? OuterPlace { get; private set; }
+  internal ChartElementPosition? InnerPlace { get; private set; }
+
   /// <summary>What the last layout pass computed for the area.</summary>
   internal ChartRenderContext Context { get; } = new();
 }
