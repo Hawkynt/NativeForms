@@ -375,6 +375,69 @@ internal sealed class VisualBasicImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Comparisons_of_an_object_use_the_compatibility_package() {
+    this.Write("Names.vbproj", """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <OutputType>WinExe</OutputType>
+          <TargetFramework>net8.0-windows</TargetFramework>
+          <StartupObject>Names.Form1</StartupObject>
+          <UseWindowsForms>true</UseWindowsForms>
+        </PropertyGroup>
+        <ItemGroup>
+          <Import Include="System.Drawing" />
+          <Import Include="System.Windows.Forms" />
+        </ItemGroup>
+      </Project>
+      """);
+    this.Write("Form1.vb", """
+      Public Class Form1
+          Private Sub btnAdd_Click(sender As Object, e As EventArgs) Handles btnAdd.Click
+              If btnAdd.Tag = 1 AndAlso sender Is btnAdd Then txtName.Text = "one"
+          End Sub
+      End Class
+      """);
+    this.Write("Form1.Designer.vb", FormDesigner);
+
+    var result = await this.Import("Names.vbproj");
+
+    var code = this.Read("Form1.cs");
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("LateBound.Equal(btnAdd.Tag, 1) && ReferenceEquals(sender, btnAdd)"));
+      Assert.That(Packages(result.EntryPoint), Does.Contain("Hawkynt.NativeForms.WinForms"));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => i.Detail), Is.Empty);
+    });
+  }
+
+  [Test]
+  public async Task A_class_library_that_compares_an_object_gets_only_the_compatibility_package() {
+    this.Write("Rules.vbproj", """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <TargetFramework>net8.0</TargetFramework>
+        </PropertyGroup>
+      </Project>
+      """);
+    this.Write("Rules.vb", """
+      Public Module Rules
+          Public Function IsOne(value As Object) As Boolean
+              Return value = 1
+          End Function
+      End Module
+      """);
+
+    var result = await this.Import("Rules.vbproj");
+
+    Assert.Multiple(() => {
+      Assert.That(this.Read("Rules.cs"), Does.Contain("return LateBound.Equal(value, 1);"));
+      Assert.That(Packages(result.EntryPoint), Is.EqualTo(new[] { "Hawkynt.NativeForms.WinForms" }));
+    });
+  }
+
+  private static string[] Packages(string project)
+    => [.. XElement.Load(project).Descendants().Where(e => e.Name.LocalName == "PackageReference").Select(e => (string)e.Attribute("Include")!)];
+
+  [Test]
   public async Task Legacy_projects_in_a_solution_are_renamed_with_their_references() {
     this.Write("Games.sln", """
 

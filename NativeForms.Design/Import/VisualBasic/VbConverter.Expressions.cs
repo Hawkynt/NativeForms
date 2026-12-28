@@ -870,6 +870,9 @@ internal sealed partial class VbConverter {
           return new(this.Expr(binary.Left).At(CsExpr.Relational) + (negated ? " is not null" : " is null"), CsExpr.Relational);
         if (IsNothing(binary.Left))
           return new(this.Expr(binary.Right).At(CsExpr.Relational) + (negated ? " is not null" : " is null"), CsExpr.Relational);
+        // Beside an Object, == means the comparison of the values: only the types say which it is.
+        if (this.InferType(binary.Left) is null or "object" || this.InferType(binary.Right) is null or "object")
+          return new((negated ? "!" : "") + "__Vb.Is(" + this.Expr(binary.Left).Text + ", " + this.Expr(binary.Right).Text + ")", negated ? CsExpr.Unary : CsExpr.Primary);
         return this.Infix(binary, negated ? "!=" : "==", CsExpr.Equality);
       }
       case "Like":
@@ -909,7 +912,7 @@ internal sealed partial class VbConverter {
       else if (IsEmptyString(binary.Left) || IsNothing(binary.Left) && rightType == "string")
         other = binary.Right;
       if (other is not null && (this.InferType(other) is "string" or null) && !IsNothing(other) && !IsEmptyString(other)) {
-        var test = "string.IsNullOrEmpty(" + this.Expr(other).Text + ")";
+        var test = (this.InferType(other) is null ? "__Vb.Empty(" : "string.IsNullOrEmpty(") + this.Expr(other).Text + ")";
         return op == "=" ? new(test) : new("!" + test, CsExpr.Unary);
       }
       if (IsNothing(binary.Right) || IsNothing(binary.Left)) {
@@ -921,6 +924,8 @@ internal sealed partial class VbConverter {
       }
     }
     var cs = op switch { "=" => "==", "<>" => "!=", _ => op };
+    if (_file.Options.CompareText && MayBeText(leftType) && MayBeText(rightType) && !(leftType == "string" && rightType == "string"))
+      return TextPlaceholder(cs, this.Expr(binary.Left).Text, this.Expr(binary.Right).Text);
     if (strings && _file.Options.CompareText) {
       this.Using("System");
       var left = this.Expr(binary.Left).Text;
@@ -935,6 +940,13 @@ internal sealed partial class VbConverter {
     var precedence = op is "=" or "<>" ? CsExpr.Equality : CsExpr.Relational;
     return new(this.Expr(binary.Left).At(precedence) + " " + cs + " " + this.Expr(binary.Right).At(precedence + 1), precedence);
   }
+
+  /// <summary>Whether an operand of an inferred type can be a string, which <c>Option Compare Text</c> compares ignoring the case.</summary>
+  private static bool MayBeText(string? type) => type is null or "string" or "object" or "char";
+
+  /// <summary>A comparison under <c>Option Compare Text</c> that ignores the case if its operands turn out to be strings.</summary>
+  private static CsExpr TextPlaceholder(string op, string left, string right)
+    => new("__Vb.Text" + VbSemanticRepair.LateBoundName(op) + "(" + left + ", " + right + ")");
 
   /// <summary><c>a &amp; b &amp; c</c>: <c>+</c> when a string starts the chain, else <c>string.Concat</c>, which takes any operands.</summary>
   private CsExpr Concat(VbBinary binary) {

@@ -11,6 +11,9 @@ internal static class VbTestConverter {
     "Microsoft.VisualBasic", "System", "System.Collections", "System.Collections.Generic", "System.Diagnostics", "System.Linq", "System.Drawing", "System.Windows.Forms",
   ];
 
+  /// <summary>What converted code compiles against: WinForms and the compatibility package.</summary>
+  private static IEnumerable<MetadataReference> References => WinFormsConverter.DesktopReferences().Append(ImportDiagnostics.Compat);
+
   /// <summary>Converts the files (path to VB source) of one project; the result maps each <c>.vb</c> path to its C#.</summary>
   internal static (Dictionary<string, string> Files, MigrationReport Report) ConvertProject(IReadOnlyDictionary<string, string> files, VbOptions? options = null,
       string rootNamespace = "App", IReadOnlyList<string>? imports = null, IReadOnlyDictionary<string, object?>? constants = null, bool repair = true) {
@@ -40,7 +43,7 @@ internal static class VbTestConverter {
   /// <param name="sources">The C# sources.</param>
   internal static List<string> Errors(IEnumerable<string> sources, bool libraryImports = false) {
     var trees = sources.Select((s, i) => CSharpSyntaxTree.ParseText(s, path: "File" + i + ".cs")).ToList();
-    Compilation compilation = CSharpCompilation.Create("Converted", trees, WinFormsConverter.DesktopReferences(), new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
+    Compilation compilation = CSharpCompilation.Create("Converted", trees, References, new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
     if (libraryImports) {
       var generators = LibraryImportGenerator.Value.GetGenerators(LanguageNames.CSharp);
       Assert.That(generators, Is.Not.Empty, "The LibraryImport generator of the reference pack did not load.");
@@ -52,7 +55,7 @@ internal static class VbTestConverter {
 
   /// <summary>Compiles the C# and calls the parameterless static method <paramref name="method"/> of the type named <paramref name="type"/>.</summary>
   internal static object? Run(string cs, string type, string method) {
-    var compilation = CSharpCompilation.Create("Converted" + Guid.NewGuid().ToString("N"), [CSharpSyntaxTree.ParseText(cs)], WinFormsConverter.DesktopReferences(),
+    var compilation = CSharpCompilation.Create("Converted" + Guid.NewGuid().ToString("N"), [CSharpSyntaxTree.ParseText(cs)], References,
       new(OutputKind.DynamicallyLinkedLibrary));
     using var image = new MemoryStream();
     var emitted = compilation.Emit(image);

@@ -5096,6 +5096,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       number, a string or another enum uses its number; a lambda that a query, a `Let` or another lambda returns gets its
       delegate type; a range variable or a value without a place passed `ByRef` is passed as a copy. Results agree with
       the same code compiled by `vbc` (`VbComparisonTests`, `VbQueryTests`).
+- [x] Visual Basic comparisons of an `Object` compare at run time by the values' types (#1029): the converted code calls
+      `LateBound.Equal`, `Less`, … of the compatibility package, whose results agree with the Visual Basic runtime for
+      every pair of the types it compares, without reflection; `Select Case` on an `Object` and `Option Compare Text`
+      included. `Is` stays a comparison of references, a comparison of known types stays an operator, and a class
+      library that needs only this gets only that package (`LateBoundTests`, `VbComparisonTests`, `VisualBasicImportTests`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes
       a `[LibraryImport]` `static partial` method in a partial type, with the marshalling the runtime gave it
       (a `Declare`'s `SetLastError`, the exact entry point for `Ansi`/`Unicode`, the `A`/`W` export the runtime

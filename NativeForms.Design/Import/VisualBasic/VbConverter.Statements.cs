@@ -674,7 +674,7 @@ internal sealed partial class VbConverter {
   private void Select(VbSelect select) {
     var selectorType = this.InferType(select.Expression);
     var exitsLoop = VbWalker.DescendantsOf(select.Cases.SelectMany(c => c.Block)).Any(n => n is VbExit { What: "For" or "Do" or "While" });
-    var useSwitch = !exitsLoop && !(selectorType == "string" && _file.Options.CompareText)
+    var useSwitch = !exitsLoop && !(MayBeText(selectorType) && _file.Options.CompareText && select.Cases.Any(c => c.Clauses.Any(k => MayBeText(this.InferType(k.Value)))))
       && select.Cases.All(c => c.Clauses.All(k => this.IsConstant(k.Value) && (k.Upper is null || this.IsConstant(k.Upper))
         && (k.Kind == VbCaseClauseKind.Value || selectorType != "string")));
     if (useSwitch)
@@ -751,7 +751,7 @@ internal sealed partial class VbConverter {
       name = this.Fresh("selector");
       _w.Line("var " + name + " = " + selector.Text + ";");
     }
-    var text = selectorType == "string" && _file.Options.CompareText;
+    var text = MayBeText(selectorType) && _file.Options.CompareText;
     var breakable = new Breakable { Kind = "Select", BreakTarget = false };
     _breakables.Add(breakable);
     var first = true;
@@ -774,7 +774,7 @@ internal sealed partial class VbConverter {
         }
         continue;
       }
-      var conditions = @case.Clauses.Select(c => this.CaseCondition(name, c, text)).ToList();
+      var conditions = @case.Clauses.Select(c => this.CaseCondition(name, c, text, selectorType)).ToList();
       var condition = conditions.Count == 1 ? conditions[0].Text : string.Join(" || ", conditions.Select(c => c.At(CsExpr.Or + 1)));
       _w.Line((first ? "if (" : "else if (") + condition + ")");
       this.Block(@case.Block, next);
@@ -785,10 +785,12 @@ internal sealed partial class VbConverter {
       _w.Line(label + ":;");
   }
 
-  private CsExpr CaseCondition(string selector, VbCaseClause clause, bool compareText) {
+  private CsExpr CaseCondition(string selector, VbCaseClause clause, bool compareText, string? selectorType) {
     var value = this.Expr(clause.Value);
     string Compare(string op, CsExpr right) {
       if (compareText) {
+        if (selectorType != "string" || this.InferType(clause.Value) != "string")
+          return TextPlaceholder(op, selector, right.Text).Text;
         this.Using("System");
         return op == "=="
           ? "string.Equals(" + selector + ", " + right.Text + ", StringComparison.CurrentCultureIgnoreCase)"

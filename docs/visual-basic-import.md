@@ -75,8 +75,9 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `s = ""`, `s <> Nothing` on strings | `string.IsNullOrEmpty(s)`, `!string.IsNullOrEmpty(s)` (Visual Basic treats `Nothing` as `""`) |
 | `<`, `>` on strings | `string.CompareOrdinal`; with `Option Compare Text` culture comparisons ignoring case |
 | An enum compared or computed with a number, a string or another enum: `level = 2`, `(flags And 2) = 2` | the enum's number, `(int)level == 2`, `((int)flags & 2) == 2` |
+| An `Object` compared with anything: `o = True`, `o1 < o2`, `list.SelectedItem = "a"`, `Select Case o` | `LateBound.Equal(o, true)`, `case var value when LateBound.Equal(value, 1):` of the compatibility package, which compares by the types the values have at run time (reported as adjusted); a type of the project with its own operator is cast to |
 | `Like` | `LikeOperator.LikeString` |
-| `Is`, `IsNot`, `TypeOf … Is` | `is null`, `is not null`, `is T` |
+| `Is`, `IsNot`, `TypeOf … Is` | `is null`, `is not null`, `==`, or `ReferenceEquals` beside an `Object`, `is T` |
 | `CInt`, `CLng`, `CShort`, `CByte` on floating values | `(int)Math.Round(x)`: rounding to even, as Visual Basic does |
 | `CInt(o)`, `CStr(o)`, `CDbl(s)`, `CType` on strings and objects | `Conversions.ToInteger`, `ToString`, `ToDouble` (Visual Basic's parsing rules) |
 | `DirectCast`, `TryCast` | cast, `as` |
@@ -138,7 +139,7 @@ Each entry names the `.vb` file and line it is about and, as `convertedTo`, the 
 file. The report window opens that line. Entries the C# check and the C# import report in a converted file
 name the `.vb` line it came from as `convertedFrom`.
 
-- **Late binding**: a member called on an `Object` under `Option Strict Off` binds at run time in Visual
+- **Late binding** of members (comparisons convert, see above): a member called on an `Object` under `Option Strict Off` binds at run time in Visual
   Basic. C# needs the type: the report names each call, and the import keeps the statement aside.
 - **Unstructured error handling** other than the shapes above (loops or `Select Case` after `On Error Resume
   Next`, `Resume` and `Resume Next` in a handler, several handlers): the statement stays as Visual Basic.

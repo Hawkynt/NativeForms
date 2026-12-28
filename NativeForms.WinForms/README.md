@@ -33,6 +33,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - `LockBits`/`UnlockBits` with `BitmapData` in GDI+'s byte layout (24-bit and 32-bit RGB, ARGB, premultiplied), and `PixelFormat`.
 - `Image.Save` as PNG, BMP (alpha kept) or an icon, encoded in-house, with GDI+'s `ImageFormat`.
 - `BufferedGraphics` for code that buffers a frame by hand: an off-screen bitmap rendered onto the surface.
+- `LateBound` for code converted from Visual Basic: `Object` values compare by the types they have at run time, as `Option Strict Off` did, without reflection.
 - `SystemFonts`: every role is the theme's user interface font.
 - GDI+'s image edits as copies: `RotateFlip` and `MakeTransparent` (assigned by the importer), `Clone(rectangle, format)` and `GetThumbnailImage`.
 - `PrinterSettings.IsDirectPrintingSupported` for an image or a format: always `false`, as every page is drawn by the document.
