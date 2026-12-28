@@ -86,6 +86,9 @@ internal static partial class VbSemanticRepair {
     return (compilation, diagnostics);
   }
 
+  /// <summary>What a member named like its type gets after its name.</summary>
+  private const string NamesakeSuffix = "Member";
+
   /// <summary>
   /// A member named like its type, which Visual Basic allows and C# keeps for the constructor, gets <c>Member</c> after
   /// its name wherever the project names it.
@@ -98,7 +101,7 @@ internal static partial class VbSemanticRepair {
         if (declaration?.FirstAncestorOrSelf<SyntaxNode>(n => n is MemberDeclarationSyntax or VariableDeclaratorSyntax) is not { } node
             || compilation.GetSemanticModel(tree).GetDeclaredSymbol(node, token) is not { ContainingType: { } type } member)
           continue;
-        var name = member.Name + "Member";
+        var name = member.Name + NamesakeSuffix;
         while (type.GetMembers(name).Length > 0)
           name += "_";
         if (renamed.TryAdd(member, name))
@@ -791,6 +794,10 @@ internal static partial class VbSemanticRepair {
       if (receiver is not null && model.GetSymbolInfo(access.Expression, token).Symbol is ITypeSymbol)
         candidates = model.LookupStaticMembers(access.Name.SpanStart, receiver);
       var match = candidates.FirstOrDefault(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && s.Name != name);
+      // A referenced project's member named like its type got its new name when that project was converted.
+      for (var type = receiver; match is null && type is not null; type = type.BaseType)
+        if (type.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+          match = type.GetMembers().FirstOrDefault(m => m.Name.TrimEnd('_') == type.Name + NamesakeSuffix);
       if (match is not null)
         this.Replace(access.Name.Identifier.Span, match.Name);
     }

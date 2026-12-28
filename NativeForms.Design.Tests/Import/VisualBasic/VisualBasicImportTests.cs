@@ -600,6 +600,46 @@ internal sealed class VisualBasicImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Given_AMemberNamedLikeItsType_When_AnotherProjectCallsIt_Then_ItCallsTheNewName() {
+    static string Project(string name, string file, string references) => $"""
+      <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+        <PropertyGroup>
+          <OutputType>Library</OutputType>
+          <RootNamespace>{name}</RootNamespace>
+          <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+        </PropertyGroup>
+        <ItemGroup><Compile Include="{file}" />{references}</ItemGroup>
+        <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
+      </Project>
+      """;
+    this.Write("App/App.vbproj", Project("App", "Caller.vb", """<ProjectReference Include="..\Packer\Packer.vbproj"><Name>Packer</Name></ProjectReference>"""));
+    this.Write("App/Caller.vb", """
+      Public Class Caller
+          Private Class BigPack
+              Inherits Packer.Pack
+          End Class
+          Public Function Total() As Integer
+              Dim p As New Packer.Pack, big As New BigPack
+              Return p.Pack(1) + big.pack(2)
+          End Function
+      End Class
+      """);
+    this.Write("Packer/Packer.vbproj", Project("Packer", "Pack.vb", ""));
+    this.Write("Packer/Pack.vb", """
+      Public Class Pack
+          Public Function Pack(n As Integer) As Integer
+              Return n
+          End Function
+      End Class
+      """);
+
+    await this.Import(Path.Combine("App", "App.vbproj"));
+
+    Assert.That(this.Read(Path.Combine("Packer", "Pack.cs")), Does.Contain("int PackMember(int n)"));
+    Assert.That(this.Read(Path.Combine("App", "Caller.cs")), Does.Contain("return p.PackMember(1) + big.PackMember(2);"));
+  }
+
+  [Test]
   public async Task My_settings_become_the_imported_settings_class() {
     this.Write("Notes.vbproj", """
       <Project Sdk="Microsoft.NET.Sdk">

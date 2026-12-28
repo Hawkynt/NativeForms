@@ -70,9 +70,14 @@ internal sealed class VisualBasicProject {
     if (vb.Count == 0)
       return [.. projects];
     var sources = projects.Where(p => !IsVisualBasic(p)).ToList();
-    foreach (var project in vb) {
+    // A referenced project comes first: its converted sources tell the others which members it has and how they are spelled.
+    var waiting = vb.Select(p => new VisualBasicProject(root, p, report, maps)).ToList();
+    while (waiting.Count > 0) {
       token.ThrowIfCancellationRequested();
-      new VisualBasicProject(root, project, report, maps).Convert(sources, token);
+      var next = waiting.Find(p => !waiting.Exists(o => o != p && p.IsReferencing(o))) ?? waiting[0];
+      waiting.Remove(next);
+      next.Convert(sources, token);
+      sources.Add(Path.ChangeExtension(next.Relative(next._path), ".csproj"));
     }
     var renamed = projects.Select(p => IsVisualBasic(p) ? Path.ChangeExtension(p, ".csproj") : p).ToList();
     foreach (var project in renamed)
@@ -100,6 +105,8 @@ internal sealed class VisualBasicProject {
   private void Report(string file, int line, string item, MigrationOutcome outcome, string detail) => _report.Add(new(this.Relative(file), line, item, outcome, detail));
 
   private IEnumerable<XElement> Items(string name) => _xml.Descendants(_ns + name);
+
+  private bool IsReferencing(VisualBasicProject other) => this.Items("ProjectReference").Any(r => ProjectImporter.Paths.Equals(ProjectImporter.Resolve(_folder, Include(r)), other._path));
 
   private static string Include(XElement item) => (string?)item.Attribute("Include") ?? "";
 
@@ -260,8 +267,10 @@ internal sealed class VisualBasicProject {
         metadata.Add(ProjectCatalog.Reference(dll));
     }
     var sources = new List<string>();
-    foreach (var reference in this.Items("ProjectReference").Select(Include).Where(i => i.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))) {
+    foreach (var reference in this.Items("ProjectReference").Select(Include).Where(i => i.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) || IsVisualBasic(i))) {
       var path = ProjectImporter.Resolve(_folder, reference);
+      if (IsVisualBasic(path))
+        path = Path.ChangeExtension(path, ".csproj");
       var relative = Path.GetRelativePath(_root, path);
       if (!otherProjects.Contains(relative, ProjectImporter.Paths) || !File.Exists(path))
         continue;

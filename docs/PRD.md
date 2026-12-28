@@ -5227,6 +5227,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] The converted program starts the form the original starts (#1056): the one `Application.Designer.vb` assigns, else the
       one `Application.myapp` names below the root namespace, else the `StartupObject` by its full name, also where
       several namespaces have a form of that name (`VisualBasicImportTests`).
+- [x] A Visual Basic project that references another one converts against its converted code (#1056): the referenced
+      project comes first, so spelling, calls and renamed members agree across projects (`VisualBasicImportTests`).
 - [x] Visual Basic `o(i)` on an `Object` reads and stores by the type of the value at run time through `LateBound.Index`
       and `SetIndex`, with the results of the Visual Basic runtime for arrays, strings, lists, dictionaries, name-value
       collections and data rows (#1056) (`LateBoundTests`, `VbNameTests`).
