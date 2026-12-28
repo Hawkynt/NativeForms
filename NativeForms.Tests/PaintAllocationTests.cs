@@ -934,6 +934,39 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void Owner_drawn_columned_right_to_left_drop_down_repaint_allocates_nothing() {
+    // The rows with a layout of their own (#762): owner-drawn on the bar and in the drop-down, two columns, mirrored.
+    var strip = new MenuStrip { Bounds = new(0, 0, 320, 24) };
+    var file = new ToolStripMenuItem("&File") { OwnerDraw = true };
+    file.DrawItem += static (_, e) => e.DrawBackground();
+    file.DropDown.RightToLeft = RightToLeft.Yes;
+    var drawn = new ToolStripMenuItem("Open") { OwnerDraw = true, Checked = true };
+    drawn.DrawItem += static (_, e) => e.Graphics.DrawText("Open", e.Font, e.ForeColor, e.Bounds);
+    var second = new ToolStripMenuItem("E&xit") { BarBreak = true };
+    second.DropDownItems.Add(new ToolStripMenuItem("Now"));
+    file.DropDownItems.AddRange(drawn, second);
+    strip.Items.Add(file);
+
+    var backend = new HeadlessBackend();
+    var form = new Form { Bounds = new(0, 0, 640, 480) };
+    form.Controls.Add(strip);
+    Application.Run(form, backend);
+    backend.Created.OfType<HeadlessCanvasPeer>().First().RaiseMouseDown(5, 5);
+
+    var canvases = backend.Created.OfType<HeadlessCanvasPeer>().ToArray();
+    var graphics = new NullGraphics();
+    foreach (var canvas in canvases)
+      canvas.RaisePaint(graphics);
+
+    var allocated = AllocationMeter.Measure(() => {
+      foreach (var canvas in canvases)
+        canvas.RaisePaint(graphics);
+    }, _Frames, warmups: 0);
+
+    Assert.That((canvases.Length, allocated), Is.EqualTo((2, 0L)));
+  }
+
+  [Test]
   public void ToolStrip_steady_state_repaint_allocates_nothing() {
     var strip = new ToolStrip { Bounds = new(0, 0, 320, 28) };
     strip.Items.Add(new ToolStripButton("Run"));

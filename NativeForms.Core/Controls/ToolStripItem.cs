@@ -481,9 +481,19 @@ public abstract partial class ToolStripItem : IDisposable {
       strip.Invalidate(new(slot.X + r.X, slot.Y + r.Y, r.Width, r.Height));
   }
 
-  /// <summary>Makes the item the strip's highlighted one, as if the keyboard had moved to it;
-  /// <see cref="Selected"/> turns true and <see cref="SelectedChanged"/> is raised.</summary>
-  public void Select() => (this.Owner as ToolStripBase)?.SelectItem(this);
+  /// <summary>Makes the item the highlighted one of its strip or open drop-down, as if the keyboard had moved to it;
+  /// <see cref="Selected"/> turns true, and <see cref="SelectedChanged"/> and <see cref="Highlighted"/> are raised.
+  /// In a closed drop-down nothing is highlighted.</summary>
+  public void Select() {
+    switch (this.Owner) {
+      case ToolStripBase strip:
+        strip.SelectItem(this);
+        break;
+      case ToolStripDropDown { Host: { } menu }:
+        menu.Highlight(this);
+        break;
+    }
+  }
 
   /// <summary>The size the strip lays the item out at; <paramref name="constrainingSize"/> is ignored,
   /// as items take their own measured size. Off a strip that measures, the designed <see cref="Size"/>.</summary>

@@ -264,6 +264,7 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("AllowMerge", "AutoClose", "DropShadowEnabled"),
         Enum("DefaultDropDownDirection"),
+        Enum("RightToLeft"),
       ],
       Events = [
         ..Same("Closed", "Closing", "Opened", "Opening"),
@@ -1435,7 +1436,7 @@ public sealed partial class WinFormsMapping {
     Map("ContextMenu", "Menu", "ContextMenuStrip") with {
       Note = "Control.ContextMenu becomes Control.ContextMenuStrip.",
       Properties = [
-        Unsupported("RightToLeft", WinFormsFallback.ConditionalCode, "NativeForms drop-downs lay their items out left to right."),
+        Enum("RightToLeft"),
       ],
       Events = [
         RenameHandler("Popup", "Opening", "CancelEventArgs", "The handler can also cancel the menu through e.Cancel."),
@@ -1464,21 +1465,20 @@ public sealed partial class WinFormsMapping {
         RenameEnum("MergeType", "MergeAction"),
         Rename("MergeOrder", "MergeIndex", "The order is the index the item is merged at, which keeps the order of items whose orders count up from 0."),
         Translate("Parent", new() { Get = "((object){target}.OwnerItem ?? {target}.Owner)" }, "The item's owner item, or the strip it is on; read as object, as the successors share no base."),
-        Unsupported("OwnerDraw", WinFormsFallback.ConditionalCode, "The menu draws its items in the theme; there is no owner draw."),
+        ..Same("BarBreak", "Break", "OwnerDraw"),
       ],
       Events = [
         ..Same("Click"),
         Rename("Popup", "DropDownOpening"),
-        Unsupported("Select", WinFormsFallback.ConditionalCode, "Drop-down menus raise no event when the pointer or the keyboard highlights an item."),
-        Unsupported("DrawItem", WinFormsFallback.ConditionalCode, "The menu draws its items in the theme; there is no owner draw."),
-        Unsupported("MeasureItem", WinFormsFallback.ConditionalCode, "The menu measures its items itself; there is no owner draw."),
+        Rename("Select", "Highlighted"),
+        ..Same("DrawItem", "MeasureItem"),
       ],
       Methods = [
         Rename("MenuItems.Add", "DropDownItems.Add"),
         Rename("MenuItems.AddRange", "DropDownItems.AddRange"),
         ..Same("PerformClick"),
         Compat("CloneMenu", "A copy with copies of the items; clicking a copied item clicks the original, so its Click handlers run with the original as sender."),
-        Unsupported("PerformSelect", WinFormsFallback.ConditionalCode, "Drop-down menus raise no event when the pointer or the keyboard highlights an item."),
+        Rename("PerformSelect", "PerformHighlight"),
       ],
     },
     Map("ToolBar", "Control", "ToolStrip") with {

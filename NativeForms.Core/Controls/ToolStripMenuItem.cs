@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// an item unchecks every sibling in the same group and both paint as radio bullets, sparing the
 /// manual sibling bookkeeping classic Windows Forms demands.
 /// </summary>
-public class ToolStripMenuItem : ToolStripDropDownItem {
+public partial class ToolStripMenuItem : ToolStripDropDownItem {
   private CheckState _checkState;
 
   /// <summary>Creates an empty menu item.</summary>

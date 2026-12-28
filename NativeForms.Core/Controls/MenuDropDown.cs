@@ -27,7 +27,12 @@ namespace Hawkynt.NativeForms;
 /// <see cref="ToolStripDropDown.AutoClose"/>) and <c>Closed</c> with the reason; and
 /// <see cref="ToolStripDropDown.ItemClicked"/> before a committed item's click. Its
 /// <see cref="ToolStripDropDownMenu"/> margins shape the leading columns, and its
-/// <see cref="ToolStripDropDown.DefaultDropDownDirection"/> the side its submenus open on.
+/// <see cref="ToolStripDropDown.DefaultDropDownDirection"/> the side its submenus open on. A right-to-left
+/// drop-down (<see cref="ToolStripDropDown.RightToLeft"/>) is the mirror image of a left-to-right one.
+/// </para>
+/// <para>
+/// The rows of a level are one column of uniform height, computed as they are needed. Only a level with an
+/// owner-drawn item or a column break keeps a rectangle per row (<c>Level.Slots</c>).
 /// </para>
 /// </remarks>
 internal sealed class MenuDropDown {
@@ -45,6 +50,9 @@ internal sealed class MenuDropDown {
 
   /// <summary>The minimum gap between an item's text and its shortcut text.</summary>
   internal const int ShortcutGap = 16;
+
+  /// <summary>The room between two columns for the line of a <see cref="ToolStripMenuItem.BarBreak"/>.</summary>
+  internal const int ColumnBarWidth = 5;
 
   private readonly IPlatformBackend _backend;
   private readonly ITheme _theme;
@@ -64,7 +72,16 @@ internal sealed class MenuDropDown {
     public ToolStripDropDownItem? OwnerItem { get; init; }
     public Point Location;
     public Size Size;
+
+    /// <summary>The highlighted row, or -1; moved by <see cref="SetHover"/>, which tells the items.</summary>
     public int HoverIndex = -1;
+
+    /// <summary>Whether the level is laid out right to left.</summary>
+    public bool RightToLeft;
+
+    /// <summary>Each item's row, empty for one not shown; <see langword="null"/> while the rows are one column of
+    /// uniform height.</summary>
+    public Rectangle[]? Slots;
 
     /// <summary>Whether this level carries a search field, which only a root level ever does.</summary>
     public bool Searchable;
@@ -132,6 +149,8 @@ internal sealed class MenuDropDown {
       return false;
 
     var level = this.CreateLevel(dropDown.Items, dropDown, owner, searchable);
+    if (direction == ToolStripDropDownDirection.Default && level.RightToLeft)
+      direction = ToolStripDropDownDirection.BelowLeft;
     level.Location = Place(point, level.Size, direction);
     this.ShowLevel(level);
     return true;
@@ -281,6 +300,10 @@ internal sealed class MenuDropDown {
 
   /// <summary>The size a level needs as it currently stands, filter and search field included.</summary>
   private Size ComputeLevelSize(Level level) {
+    if (NeedsSlots(level.Items))
+      return this.ArrangeSlots(level);
+
+    level.Slots = null;
     var size = this.ComputeSize(level.Items, level);
     return new(Math.Max(size.Width, _MinSearchableWidth * (level.Searchable ? 1 : 0)), size.Height);
   }
@@ -292,7 +315,92 @@ internal sealed class MenuDropDown {
   /// Computes the popup size a set of items needs: an icon column, the widest text, the widest
   /// shortcut (when any item declares one), an arrow column and a 1-pixel border all around.
   /// </summary>
-  internal Size ComputeSize(IReadOnlyList<ToolStripItem> items) => this.ComputeSize(items, level: null);
+  internal Size ComputeSize(IReadOnlyList<ToolStripItem> items)
+      => NeedsSlots(items) ? this.ArrangeSlots(new() { Items = items }) : this.ComputeSize(items, level: null);
+
+  /// <summary>Whether a list has a row of its own size or a second column.</summary>
+  private static bool NeedsSlots(IReadOnlyList<ToolStripItem> items) {
+    for (var i = 0; i < items.Count; ++i)
+      if (items[i] is ToolStripMenuItem { HasOwnRowLayout: true })
+        return true;
+
+    return false;
+  }
+
+  /// <summary>
+  /// Places the rows of a level with owner-drawn items or columns into <see cref="Level.Slots"/> and returns the size
+  /// they need. Each column is as wide as its own widest row; the popup is as tall as the tallest column.
+  /// </summary>
+  private Size ArrangeSlots(Level level) {
+    var items = level.Items;
+    var slots = new Rectangle[items.Count];
+    level.Slots = slots;
+
+    var font = _theme.DefaultFont;
+    var margins = LeadingWidth(level) + ArrowColumnWidth;
+    var top = 1 + this.SearchHeight(level);
+    var left = 1;
+    var y = top;
+    var bottom = top;
+    var first = 0; // the first item of the column being filled
+    var text = 0;
+    var shortcut = 0;
+    var own = 0;
+    IBitmapSurface? surface = null;
+    try {
+      for (var i = 0; i < items.Count; ++i) {
+        var item = items[i];
+        if (!RowVisible(level, item))
+          continue;
+
+        var menuItem = item as ToolStripMenuItem;
+        if (y > top && menuItem is { StartsColumn: true }) {
+          left += CloseColumn(i, 0) + (menuItem.BarBreak ? ColumnBarWidth : 0);
+          first = i;
+          y = top;
+          text = shortcut = own = 0;
+        }
+
+        var height = SeparatorHeight;
+        if (item is not ToolStripSeparator) {
+          height = _theme.RowHeight;
+          var textWidth = _backend.MeasureText(item.DisplayText, font).Width;
+          var shortcutWidth = menuItem is { ShortcutText.Length: > 0 } ? _backend.MeasureText(menuItem.ShortcutText, font).Width : 0;
+          if (menuItem is { OwnerDraw: true }) {
+            var size = menuItem.MeasureOwnerDrawn(_backend, ref surface, _theme, i, new(textWidth + (shortcutWidth > 0 ? ShortcutGap + shortcutWidth : 0), height));
+            own = Math.Max(own, size.Width);
+            height = size.Height;
+          } else {
+            text = Math.Max(text, textWidth);
+            shortcut = Math.Max(shortcut, shortcutWidth);
+          }
+        }
+
+        slots[i] = new(left, y, 0, height);
+        y += height;
+        bottom = Math.Max(bottom, y);
+      }
+    } finally {
+      surface?.Dispose();
+    }
+
+    var width = left + CloseColumn(items.Count, level.Searchable ? _MinSearchableWidth - left - 1 : 0) + 1;
+    if (level.RightToLeft)
+      for (var i = 0; i < slots.Length; ++i)
+        if (slots[i].Height > 0)
+          slots[i].X = width - slots[i].Right;
+
+    return new(width, bottom + 1);
+
+    int CloseColumn(int end, int minimum) {
+      var columnWidth = Math.Max(minimum, margins + Math.Max(own, text + (shortcut > 0 ? ShortcutGap + shortcut : 0)));
+      for (var i = first; i < end; ++i)
+        if (slots[i].Height > 0)
+          slots[i].Width = columnWidth;
+
+      return columnWidth;
+    }
+  }
 
   private Size ComputeSize(IReadOnlyList<ToolStripItem> items, Level? level) {
     var font = _theme.DefaultFont;
@@ -360,15 +468,19 @@ internal sealed class MenuDropDown {
         this.SetFilter(level, level.Filter[..^1]);
         return true;
 
-      case Keys.Right:
-        if (level.HoverIndex >= 0 && level.Items[level.HoverIndex] is ToolStripDropDownItem { CanOpenDropDown: true } parent && parent.Enabled) {
+      // The arrow towards the submenus descends or moves a column on; the other one moves a column back or closes.
+      case Keys.Right or Keys.Left when e.KeyCode == Keys.Right != level.RightToLeft:
+        if (Hovered(level) is ToolStripDropDownItem { CanOpenDropDown: true, Enabled: true } parent) {
           this.OpenSubmenu(level, level.HoverIndex, parent);
           return true;
         }
 
-        return false;
+        return this.MoveColumn(level, e.KeyCode == Keys.Right);
 
-      case Keys.Left:
+      case Keys.Right or Keys.Left:
+        if (this.MoveColumn(level, e.KeyCode == Keys.Right))
+          return true;
+
         if (_levels.Count > 1) {
           this.CloseDeepest(ToolStripDropDownCloseReason.Keyboard);
           return true;
@@ -384,6 +496,55 @@ internal sealed class MenuDropDown {
   /// <summary>The item the keyboard is on in <paramref name="level"/>, or <see langword="null"/>.</summary>
   private static ToolStripItem? Hovered(Level level)
       => level.HoverIndex >= 0 && level.HoverIndex < level.Items.Count ? level.Items[level.HoverIndex] : null;
+
+  /// <summary>Whether <paramref name="item"/> is the highlighted row of an open level.</summary>
+  internal bool IsHighlighted(ToolStripItem item) {
+    for (var i = 0; i < _levels.Count; ++i)
+      if (ReferenceEquals(Hovered(_levels[i]), item))
+        return true;
+
+    return false;
+  }
+
+  /// <summary>Highlights <paramref name="item"/> in the open level that shows it.</summary>
+  internal void Highlight(ToolStripItem item) {
+    for (var i = 0; i < _levels.Count; ++i) {
+      var level = _levels[i];
+      if (!ReferenceEquals(level.DropDown, item.Owner))
+        continue;
+
+      for (var index = 0; index < level.Items.Count; ++index)
+        if (ReferenceEquals(level.Items[index], item) && item is not ToolStripSeparator && RowVisible(level, item)) {
+          if (index != level.HoverIndex) {
+            this.CloseBelow(level);
+            this.SetHover(level, index);
+          }
+
+          return;
+        }
+    }
+  }
+
+  /// <summary>
+  /// Moves a level's highlight and repaints it; the item that lost it and the one that got it hear so. Returns whether
+  /// the level is still open afterwards, as their handlers may close the menu.
+  /// </summary>
+  private bool SetHover(Level level, int index) {
+    if (index == level.HoverIndex)
+      return true;
+
+    var old = Hovered(level);
+    level.HoverIndex = index;
+    level.Popup.InvalidateAll();
+    if (level.DropDown is null)
+      return true; // a plain list shows items that belong to another strip
+
+    old?.RaiseSelectedChanged();
+    if (level.HoverIndex == index)
+      Hovered(level)?.RaiseSelectedChanged();
+
+    return _levels.Contains(level);
+  }
 
   /// <summary>Activates the first item in the deepest level whose mnemonic matches
   /// <paramref name="c"/>; returns whether one did.</summary>
@@ -412,8 +573,7 @@ internal sealed class MenuDropDown {
       if (!item.Available || item.MnemonicIndex < 0 || char.ToUpperInvariant(item.DisplayText[item.MnemonicIndex]) != upper)
         continue;
 
-      level.HoverIndex = i;
-      if (!item.ProcessMnemonic(c))
+      if (this.SetHover(level, i) && !item.ProcessMnemonic(c))
         this.ActivateHover(level);
       return true;
     }
@@ -436,7 +596,8 @@ internal sealed class MenuDropDown {
 
     // The highlighted row keeps its highlight only if it survived the narrowing.
     if (level.HoverIndex >= 0 && (level.HoverIndex >= level.Items.Count || !RowVisible(level, level.Items[level.HoverIndex])))
-      level.HoverIndex = -1;
+      if (!this.SetHover(level, -1))
+        return;
 
     level.Size = this.ComputeLevelSize(level);
     level.Popup.Resize(level.Size);
@@ -467,13 +628,16 @@ internal sealed class MenuDropDown {
     if (ReferenceEquals(dropDown.Host, this))
       dropDown.Host = null;
 
+    var highlighted = Hovered(level);
+    level.HoverIndex = -1;
+    highlighted?.RaiseSelectedChanged();
     dropDown.RaiseClosed(reason);
     level.OwnerItem?.RaiseDropDownClosed();
   }
 
   /// <summary>A level for <paramref name="items"/>, measured but not yet placed or shown.</summary>
   private Level CreateLevel(IReadOnlyList<ToolStripItem> items, ToolStripDropDown? dropDown, ToolStripDropDownItem? owner, bool searchable) {
-    var level = new Level { Items = items, DropDown = dropDown, OwnerItem = owner, Searchable = searchable };
+    var level = new Level { Items = items, DropDown = dropDown, OwnerItem = owner, Searchable = searchable, RightToLeft = dropDown?.IsRightToLeft ?? false };
     level.Size = this.ComputeLevelSize(level);
     return level;
   }
@@ -546,13 +710,14 @@ internal sealed class MenuDropDown {
       return false;
 
     var child = this.CreateLevel(dropDown.Items, dropDown, parent, searchable: false);
-    var rowTop = level.Location.Y + this.ItemTop(level, index);
+    var row = this.RowBounds(level, index);
+    var rowTop = level.Location.Y + row.Y;
     var direction = level.DropDown?.DefaultDropDownDirection ?? ToolStripDropDownDirection.Right;
     var x = direction is ToolStripDropDownDirection.Left or ToolStripDropDownDirection.AboveLeft or ToolStripDropDownDirection.BelowLeft
-        ? level.Location.X - child.Size.Width
-        : level.Location.X + level.Size.Width;
+        ? level.Location.X + row.X - 1 - child.Size.Width
+        : level.Location.X + row.Right + 1;
     var y = direction is ToolStripDropDownDirection.AboveLeft or ToolStripDropDownDirection.AboveRight
-        ? rowTop + _theme.RowHeight - child.Size.Height
+        ? rowTop + row.Height - child.Size.Height
         : rowTop;
     child.Location = new(x, y);
     this.ShowLevel(child);
@@ -625,10 +790,40 @@ internal sealed class MenuDropDown {
       if (item is ToolStripSeparator || !RowVisible(level, item))
         continue;
 
-      level.HoverIndex = i;
-      level.Popup.InvalidateAll();
+      this.SetHover(level, i);
       return;
     }
+  }
+
+  /// <summary>Moves the highlight to the nearest row of the next column to the right or left. Returns whether there is one.</summary>
+  private bool MoveColumn(Level level, bool right) {
+    if (level.Slots is not { } slots || Hovered(level) is null || level.HoverIndex >= slots.Length)
+      return false;
+
+    var from = slots[level.HoverIndex];
+    var best = -1;
+    var bestAcross = 0;
+    var bestDown = 0;
+    for (var i = 0; i < slots.Length && i < level.Items.Count; ++i) {
+      var slot = slots[i];
+      var across = right ? slot.X - from.X : from.X - slot.X;
+      if (slot.Height == 0 || across <= 0 || level.Items[i] is ToolStripSeparator)
+        continue;
+
+      var down = Math.Abs((2 * slot.Y) + slot.Height - (2 * from.Y) - from.Height);
+      if (best >= 0 && (across > bestAcross || (across == bestAcross && down >= bestDown)))
+        continue;
+
+      best = i;
+      bestAcross = across;
+      bestDown = down;
+    }
+
+    if (best < 0)
+      return false;
+
+    this.SetHover(level, best);
+    return true;
   }
 
   /// <summary>
@@ -673,12 +868,9 @@ internal sealed class MenuDropDown {
       return;
     }
 
-    var index = this.ItemAt(level, e.Y);
-    if (index == level.HoverIndex)
+    var index = this.ItemAt(level, e.X, e.Y);
+    if (index == level.HoverIndex || !this.SetHover(level, index))
       return;
-
-    level.HoverIndex = index;
-    level.Popup.InvalidateAll();
 
     if (index >= 0 && level.Items[index] is ToolStripDropDownItem { CanOpenDropDown: true } parent && parent.Enabled)
       this.OpenSubmenu(level, index, parent);
@@ -691,12 +883,9 @@ internal sealed class MenuDropDown {
     if (e.Button != MouseButtons.Left)
       return;
 
-    var index = this.ItemAt(level, e.Y);
-    if (index < 0)
-      return;
-
-    level.HoverIndex = index;
-    this.ActivateHover(level);
+    var index = this.ItemAt(level, e.X, e.Y);
+    if (index >= 0 && this.SetHover(level, index))
+      this.ActivateHover(level);
   }
 
   /// <summary>
@@ -723,8 +912,16 @@ internal sealed class MenuDropDown {
     return false;
   }
 
-  /// <summary>The index of the visible row at client-space <paramref name="y"/>, or -1.</summary>
-  private int ItemAt(Level level, int y) {
+  /// <summary>The index of the visible row at a client-space point, or -1.</summary>
+  private int ItemAt(Level level, int x, int y) {
+    if (level.Slots is { } slots) {
+      for (var i = 0; i < slots.Length && i < level.Items.Count; ++i)
+        if (slots[i].Contains(x, y))
+          return level.Items[i] is ToolStripSeparator ? -1 : i;
+
+      return -1;
+    }
+
     var top = 1 + this.SearchHeight(level);
     for (var i = 0; i < level.Items.Count; ++i) {
       var item = level.Items[i];
@@ -741,8 +938,11 @@ internal sealed class MenuDropDown {
     return -1;
   }
 
-  /// <summary>The y-offset of the row at <paramref name="index"/> within its popup.</summary>
-  private int ItemTop(Level level, int index) {
+  /// <summary>The row at <paramref name="index"/> within its popup.</summary>
+  private Rectangle RowBounds(Level level, int index) {
+    if (level.Slots is { } slots)
+      return index < slots.Length ? slots[index] : Rectangle.Empty;
+
     var top = 1 + this.SearchHeight(level);
     for (var i = 0; i < index; ++i) {
       var item = level.Items[i];
@@ -750,8 +950,12 @@ internal sealed class MenuDropDown {
         top += item is ToolStripSeparator ? SeparatorHeight : _theme.RowHeight;
     }
 
-    return top;
+    return new(1, top, level.Size.Width - 2, level.Items[index] is ToolStripSeparator ? SeparatorHeight : _theme.RowHeight);
   }
+
+  /// <summary><paramref name="part"/> of a row as it is, or its mirror image in the row when the level is right to left.</summary>
+  private static Rectangle InRow(Level level, Rectangle row, Rectangle part)
+      => level.RightToLeft ? part with { X = row.X + row.Right - part.Right } : part;
 
   /// <summary>Paints one level: background, rows (mark/icon, text, shortcut, arrow), border.</summary>
   private void PaintLevel(Level level, IGraphics g) {
@@ -787,52 +991,77 @@ internal sealed class MenuDropDown {
     var checkMargin = level.DropDown is ToolStripDropDownMenu { ShowCheckMargin: true };
     var imageMargin = level.DropDown is not ToolStripDropDownMenu { ShowImageMargin: false };
     var imageColumn = checkMargin ? IconColumnWidth : 0;
+    var rightToLeft = level.RightToLeft;
+    var slots = level.Slots;
+    var columnTop = top;
     for (var i = 0; i < level.Items.Count; ++i) {
       var item = level.Items[i];
       if (!RowVisible(level, item))
         continue;
 
+      Rectangle row;
+      if (slots is null) {
+        row = new(1, top, size.Width - 2, item is ToolStripSeparator ? SeparatorHeight : theme.RowHeight);
+        top += row.Height;
+      } else if (i < slots.Length && slots[i].Height > 0)
+        row = slots[i];
+      else
+        continue; // added since the level was laid out
+
       if (item is ToolStripSeparator) {
-        var mid = top + (SeparatorHeight / 2);
-        g.DrawLine(theme.Border, 1 + leading, mid, size.Width - 2, mid);
-        top += SeparatorHeight;
+        var line = InRow(level, row, new(row.X + leading, row.Y + (SeparatorHeight / 2), row.Width - leading, 1));
+        g.DrawLine(theme.Border, line.X, line.Y, line.Right - 1, line.Y);
         continue;
       }
 
-      var rowHeight = theme.RowHeight;
-      var row = new Rectangle(1, top, size.Width - 2, rowHeight);
+      if (slots is not null && item is ToolStripMenuItem { BarBreak: true } && row.Y == columnTop && (rightToLeft ? row.Right < size.Width - 1 : row.X > 1)) {
+        var bar = rightToLeft ? row.Right + (ColumnBarWidth / 2) : row.X - ColumnBarWidth + (ColumnBarWidth / 2);
+        g.DrawLine(theme.Border, bar, row.Y, bar, size.Height - 2);
+      }
+
+      var rowHeight = row.Height;
       var hovered = i == level.HoverIndex && item.Enabled;
+      var textColor = !item.Enabled ? theme.DisabledText : hovered ? theme.SelectionText : theme.ControlText;
+      if (item is ToolStripMenuItem { OwnerDraw: true } drawn) {
+        drawn.PaintOwnerDrawn(g, theme, i, row, hovered);
+        PaintArrow();
+        continue;
+      }
+
       item.PaintBackgroundImage(g, row, _backend);
       if (hovered)
         GlyphRenderer.FillSelection(g, theme, row);
-
-      var textColor = !item.Enabled ? theme.DisabledText : hovered ? theme.SelectionText : theme.ControlText;
 
       var edge = rowHeight - 6;
       var icon = imageMargin
           ? item.ResolveImage(_backend, IconPlacement.DeviceSize(g, new Size(edge, edge)), theme, hovered ? ImageDrawState.Selected : ImageDrawState.Normal)
           : null;
       if (icon is not null)
-        IconPlacement.Draw(g, icon, new(row.X + imageColumn + ((IconColumnWidth - edge) / 2), row.Y + 3, edge, edge), item.IconScaling);
+        item.DrawIcon(g, icon, InRow(level, row, new(row.X + imageColumn + ((IconColumnWidth - edge) / 2), row.Y + 3, edge, edge)), rightToLeft);
 
-      if ((checkMargin || (imageMargin && icon is null)) && item is ToolStripMenuItem { Checked: true } checkedItem)
+      if ((checkMargin || (imageMargin && icon is null)) && item is ToolStripMenuItem { Checked: true } checkedItem) {
+        var markX = rightToLeft ? row.Right - IconColumnWidth : row.X;
         if (checkedItem.CheckState == CheckState.Indeterminate)
-          ToolStripRenderer.PaintMixedMark(g, textColor, row.X, row.Y, IconColumnWidth, rowHeight);
+          ToolStripRenderer.PaintMixedMark(g, textColor, markX, row.Y, IconColumnWidth, rowHeight);
         else if (checkedItem.CheckedGroup is not null)
-          ToolStripRenderer.PaintRadioMark(g, textColor, row.X, row.Y, IconColumnWidth, rowHeight);
+          ToolStripRenderer.PaintRadioMark(g, textColor, markX, row.Y, IconColumnWidth, rowHeight);
         else
-          ToolStripRenderer.PaintCheckMark(g, textColor, row.X, row.Y, IconColumnWidth, rowHeight);
+          ToolStripRenderer.PaintCheckMark(g, textColor, markX, row.Y, IconColumnWidth, rowHeight);
+      }
 
-      var textRect = new Rectangle(row.X + leading, row.Y, row.Width - leading - ArrowColumnWidth, rowHeight);
-      ToolStripRenderer.PaintMnemonicText(g, theme.DefaultFont, textColor, item, textRect);
+      var textRect = InRow(level, row, new(row.X + leading, row.Y, row.Width - leading - ArrowColumnWidth, rowHeight));
+      ToolStripRenderer.PaintMnemonicText(g, theme.DefaultFont, textColor, item, textRect, rightToLeft);
 
       if (item is ToolStripMenuItem { ShortcutText.Length: > 0 } withShortcut)
-        g.DrawText(withShortcut.ShortcutText, theme.DefaultFont, textColor, textRect, ContentAlignment.MiddleRight);
+        g.DrawText(withShortcut.ShortcutText, theme.DefaultFont, textColor, textRect, rightToLeft ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleRight);
 
-      if (item is ToolStripDropDownItem { CanOpenDropDown: true })
-        Glyphs.PaintTriangle(g, textColor, new(row.Right - ArrowColumnWidth + 5, row.Y + ((rowHeight - 7) / 2), 4, 7), GlyphDirection.Right);
+      PaintArrow();
 
-      top += rowHeight;
+      void PaintArrow() {
+        if (item is ToolStripDropDownItem { CanOpenDropDown: true })
+          Glyphs.PaintTriangle(g, textColor, InRow(level, row, new(row.Right - ArrowColumnWidth + 5, row.Y + ((rowHeight - 7) / 2), 4, 7)),
+              rightToLeft ? GlyphDirection.Left : GlyphDirection.Right);
+      }
     }
 
     g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));

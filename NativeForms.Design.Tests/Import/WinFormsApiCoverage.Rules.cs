@@ -81,6 +81,7 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "StatusBar", "OnPanelClick", null, "an override becomes one of `OnItemClicked`, its `base` call too; the strip calls it for every click on a label (#762)"),
     (Forms + "StatusBarPanelClickEventArgs", ".ctor", null, "`new ToolStripItemClickedEventArgs(panel)`: the button, the click count and the position are not passed (#762)"),
     (Forms + "StatusBarPanelClickEventArgs", "StatusBarPanel", null, "read as `ClickedItem`, the clicked label (#762)"),
+    (Forms + "MenuItem", "OnSelect", null, "an override becomes one of `OnHighlighted`, its `base` call too (#762)"),
     ("System.Drawing.Font", ".ctor", ".ctor(Font, FontStyle)", "`WithStyle`: a NativeForms font is immutable and derives a styled copy"),
     ("System.Drawing.Font", ".ctor", ".ctor(string, float, FontStyle, GraphicsUnit)", "family, point size and style kept; the unit is dropped"),
     ("System.Drawing.Font", ".ctor", ".ctor(string, float, FontStyle, GraphicsUnit, byte)", "family, point size and style kept; the unit and character set are dropped"),

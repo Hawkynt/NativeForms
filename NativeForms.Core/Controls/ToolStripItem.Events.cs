@@ -13,6 +13,7 @@ public abstract partial class ToolStripItem {
   private static readonly object _rightToLeftChangedEvent = new();
   private static readonly object _ownerChangedEvent = new();
   private static readonly object _selectedChangedEvent = new();
+  private static readonly object _highlightedEvent = new();
   private static readonly object _locationChangedEvent = new();
   private static readonly object _commandChangedEvent = new();
   private static readonly object _commandParameterChangedEvent = new();
@@ -49,8 +50,13 @@ public abstract partial class ToolStripItem {
   /// strip, in a free-standing drop-down such as a context menu, or detached.</summary>
   public ToolStripItem? OwnerItem => this.Owner is ToolStripDropDown dropDown ? dropDown.OwnerItem : null;
 
-  /// <summary>Whether the item is the strip's highlighted one: under the pointer, or reached with the keyboard.</summary>
-  public bool Selected => this.Owner is ToolStripBase strip && ReferenceEquals(strip.SelectedItem, this);
+  /// <summary>Whether the item is the highlighted one of its strip or open drop-down: under the pointer, or reached
+  /// with the keyboard.</summary>
+  public bool Selected => this.Owner switch {
+    ToolStripBase strip => ReferenceEquals(strip.SelectedItem, this),
+    ToolStripDropDown { Host: { } menu } => menu.IsHighlighted(this),
+    _ => false,
+  };
 
   /// <summary>Whether the item is being pressed right now.</summary>
   public bool Pressed => this.Owner is ToolStripBase strip && ReferenceEquals(strip.PressedItem, this);
@@ -134,6 +140,20 @@ public abstract partial class ToolStripItem {
     add => (_events ??= new()).Add(_selectedChangedEvent, value);
     remove => _events?.Remove(_selectedChangedEvent, value);
   }
+
+  /// <summary>
+  /// Raised when the pointer or the keyboard highlights the item on its strip or in its open drop-down: when
+  /// <see cref="Selected"/> turns <see langword="true"/>, right after <see cref="SelectedChanged"/>. A disabled item
+  /// is highlighted too, though it does not look it. The place to show what a command does in a status bar.
+  /// </summary>
+  public event EventHandler? Highlighted {
+    add => (_events ??= new()).Add(_highlightedEvent, value);
+    remove => _events?.Remove(_highlightedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="Highlighted"/> as if the user had highlighted the item; the highlight itself stays
+  /// where it is (<see cref="Select"/> moves it).</summary>
+  public void PerformHighlight() => this.OnHighlighted(EventArgs.Empty);
 
   /// <summary>Raised after a layout pass moved the item's slot (<see cref="Bounds"/>).</summary>
   public event EventHandler? LocationChanged {
@@ -235,6 +255,9 @@ public abstract partial class ToolStripItem {
   /// <summary>Raises <see cref="SelectedChanged"/>.</summary>
   protected virtual void OnSelectedChanged(EventArgs e) => this.Raise(_selectedChangedEvent, e);
 
+  /// <summary>Raises <see cref="Highlighted"/>.</summary>
+  protected virtual void OnHighlighted(EventArgs e) => this.Raise(_highlightedEvent, e);
+
   /// <summary>Raises <see cref="LocationChanged"/>.</summary>
   protected virtual void OnLocationChanged(EventArgs e) => this.Raise(_locationChangedEvent, e);
 
@@ -275,6 +298,15 @@ public abstract partial class ToolStripItem {
   protected virtual void OnQueryAccessibilityHelp(QueryAccessibilityHelpEventArgs e)
       => (_events?[_queryAccessibilityHelpEvent] as EventHandler<QueryAccessibilityHelpEventArgs>)?.Invoke(this, e);
 
+  /// <summary>Adds a handler of a derived item's own rare event to the item's one event list.</summary>
+  private protected void AddItemHandler(object key, Delegate? handler) => (_events ??= new()).Add(key, handler);
+
+  /// <summary>Removes a handler <see cref="AddItemHandler"/> added.</summary>
+  private protected void RemoveItemHandler(object key, Delegate? handler) => _events?.Remove(key, handler);
+
+  /// <summary>The handlers of a derived item's own rare event, or <see langword="null"/>.</summary>
+  private protected Delegate? ItemHandler(object key) => _events?[key];
+
   private void Raise(object key, EventArgs e) => (_events?[key] as EventHandler)?.Invoke(this, e);
 
   // The strip's side: it decides when these happen and calls in.
@@ -294,7 +326,14 @@ public abstract partial class ToolStripItem {
     this.OnParentChanged(before as ToolStripBase, this.Owner as ToolStripBase);
     this.OnOwnerChanged(EventArgs.Empty);
   }
-  internal void RaiseSelectedChanged() => this.OnSelectedChanged(EventArgs.Empty);
+
+  /// <summary>The item was highlighted, or no longer is.</summary>
+  internal void RaiseSelectedChanged() {
+    this.OnSelectedChanged(EventArgs.Empty);
+    if (this.Selected)
+      this.OnHighlighted(EventArgs.Empty);
+  }
+
   internal void RaiseLocationChanged() => this.OnLocationChanged(EventArgs.Empty);
   internal void RaiseDoubleClick() => this.OnDoubleClick(EventArgs.Empty);
   internal void RaiseMouseDown(MouseEventArgs e) => this.OnMouseDown(e);
