@@ -46,7 +46,7 @@ internal sealed class WinFormsPathTests {
   }
 
   [Test]
-  public void Given_PointsAndTypes_When_APathIsBuiltFromThem_Then_ItHasTheirFiguresAndFlattensTheBeziers() {
+  public void Given_PointsAndTypes_When_APathIsBuiltFromThem_Then_ItHasTheirFiguresAndKeepsTheBeziers() {
     using var lines = new G.GraphicsPath(
       new PointF[] { new(0, 0), new(10, 0), new(10, 10), new(20, 0), new(30, 0) },
       new[] { Start, Line, (byte)(Line | Close), Start, Line }, Hawkynt.NativeForms.Drawing.FillMode.Winding);
@@ -56,9 +56,9 @@ internal sealed class WinFormsPathTests {
       Assert.That(lines.PathPoints, Is.EqualTo(TwoFigures().PathPoints));
       Assert.That(lines.PathTypes, Is.EqualTo(TwoFigures().PathTypes));
       Assert.That(lines.FillMode, Is.EqualTo(Hawkynt.NativeForms.Drawing.FillMode.Winding));
-      Assert.That(curve.PointCount, Is.GreaterThan(4), "the curve is flattened");
+      Assert.That(curve.PathTypes, Is.EqualTo(new[] { Start, Bezier, Bezier, Bezier }));
       Assert.That((curve.PathPoints[0], curve.PathPoints[^1]), Is.EqualTo((new PointF(0, 0), new PointF(10, 0))));
-      Assert.That(curve.GetBounds().Bottom, Is.EqualTo(7.5f).Within(0.1f), "a cubic reaches three quarters of its control points' height");
+      Assert.That(curve.GetBounds().Bottom, Is.EqualTo(10), "GDI+ takes the box of the control points");
     });
   }
 

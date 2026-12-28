@@ -162,7 +162,7 @@ public sealed class GraphicsContainer {
 /// An infinite region is GDI+'s huge square from -4194304 to 4194304. Clipping to a region clips to its bounds less
 /// the gaps between its rectangles (<see cref="Graphics.SetClip(Region, CombineMode)"/>); filling it fills each one.
 /// </remarks>
-public sealed class Region : IDisposable, ICloneable {
+public sealed partial class Region : IDisposable, ICloneable {
   /// <summary>GDI+'s infinite region.</summary>
   private static readonly RectangleF _Huge = new(-4194304, -4194304, 8388608, 8388608);
 
@@ -173,13 +173,20 @@ public sealed class Region : IDisposable, ICloneable {
   public Region() => this.MakeInfinite();
 
   /// <summary>The rectangle.</summary>
-  public Region(RectangleF rect) => Add(_parts, rect);
+  public Region(RectangleF rect) {
+    Add(_parts, rect);
+    _shape = RegionNode.Of(rect);
+  }
 
   /// <summary>The rectangle.</summary>
   public Region(Rectangle rect) : this((RectangleF)rect) { }
 
   /// <summary>The box around the path.</summary>
-  public Region(GraphicsPath path) : this((path ?? throw new ArgumentNullException(nameof(path))).GetBounds()) { }
+  public Region(GraphicsPath path) {
+    ArgumentNullException.ThrowIfNull(path);
+    Add(_parts, path.Flat().Bounds);
+    _shape = RegionNode.Of(path);
+  }
 
   internal bool Infinite => _infinite;
 
@@ -204,12 +211,14 @@ public sealed class Region : IDisposable, ICloneable {
     _parts.Clear();
     _parts.Add(_Huge);
     _infinite = true;
+    _shape = RegionNode.Infinite;
   }
 
   /// <summary>Makes it empty.</summary>
   public void MakeEmpty() {
     _parts.Clear();
     _infinite = false;
+    _shape = RegionNode.Empty;
   }
 
   /// <summary>Keeps only the part inside <paramref name="rect"/>.</summary>
@@ -224,6 +233,7 @@ public sealed class Region : IDisposable, ICloneable {
   /// <summary>Keeps only the part inside <paramref name="region"/>.</summary>
   public void Intersect(Region region) {
     ArgumentNullException.ThrowIfNull(region);
+    _shape = _shape.Combine(region._shape, CombineMode.Intersect);
     var result = new List<RectangleF>();
     foreach (var a in _parts)
       foreach (var b in region._parts)
@@ -243,6 +253,7 @@ public sealed class Region : IDisposable, ICloneable {
   /// <summary>Adds <paramref name="region"/>.</summary>
   public void Union(Region region) {
     ArgumentNullException.ThrowIfNull(region);
+    _shape = _shape.Combine(region._shape, CombineMode.Union);
     if (_infinite || region._infinite) {
       this.MakeInfinite();
       return;
@@ -265,6 +276,7 @@ public sealed class Region : IDisposable, ICloneable {
   /// <summary>Takes <paramref name="region"/> out.</summary>
   public void Exclude(Region region) {
     ArgumentNullException.ThrowIfNull(region);
+    _shape = _shape.Combine(region._shape, CombineMode.Exclude);
     this.Become(Subtract(_parts, region._parts), false);
   }
 
@@ -280,6 +292,7 @@ public sealed class Region : IDisposable, ICloneable {
   /// <summary>Becomes the part of <paramref name="region"/> outside it.</summary>
   public void Complement(Region region) {
     ArgumentNullException.ThrowIfNull(region);
+    _shape = _shape.Combine(region._shape, CombineMode.Complement);
     this.Become(Subtract(region._parts, _parts), false);
   }
 
@@ -295,6 +308,7 @@ public sealed class Region : IDisposable, ICloneable {
   /// <summary>Keeps what exactly one of it and <paramref name="region"/> covers.</summary>
   public void Xor(Region region) {
     ArgumentNullException.ThrowIfNull(region);
+    _shape = _shape.Combine(region._shape, CombineMode.Xor);
     var result = Subtract(_parts, region._parts);
     result.AddRange(Subtract(region._parts, _parts));
     this.Become(result, false);
@@ -305,6 +319,7 @@ public sealed class Region : IDisposable, ICloneable {
     if (_infinite)
       return;
 
+    _shape = _shape.Map(Affine.Translation(dx, dy));
     for (var i = 0; i < _parts.Count; ++i) {
       var part = _parts[i];
       part.Offset(dx, dy);
@@ -321,6 +336,7 @@ public sealed class Region : IDisposable, ICloneable {
     if (_infinite)
       return;
 
+    _shape = _shape.Map(matrix.Value);
     var result = new List<RectangleF>(_parts.Count);
     foreach (var part in _parts)
       result.AddRange(Subtract([matrix.Value.Bounds(part)], result));
@@ -373,7 +389,7 @@ public sealed class Region : IDisposable, ICloneable {
   /// <inheritdoc/>
   public object Clone() => this.Copy();
 
-  internal Region Copy() => new() { _parts = [.. _parts], _infinite = _infinite };
+  internal Region Copy() => new() { _parts = [.. _parts], _infinite = _infinite, _shape = _shape };
 
   /// <summary>Does nothing: the region holds no native resource.</summary>
   public void Dispose() => GC.SuppressFinalize(this);

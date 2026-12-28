@@ -21,6 +21,16 @@ internal readonly record struct Affine(float M11, float M12, float M21, float M2
   /// <summary>How much a length grows, on average over both axes (the square root of the determinant).</summary>
   public float LineScale => MathF.Sqrt(MathF.Abs(this.Determinant));
 
+  /// <summary>How much a length grows at most and at least: the half axes of the ellipse a unit circle becomes.</summary>
+  public (float Major, float Minor) AxisScales {
+    get {
+      var (a, b, c) = ((this.M11 * this.M11) + (this.M12 * this.M12), (this.M21 * this.M21) + (this.M22 * this.M22), (this.M11 * this.M21) + (this.M12 * this.M22));
+      var (mean, half) = ((a + b) / 2, (a - b) / 2);
+      var spread = MathF.Sqrt((half * half) + (c * c));
+      return (MathF.Sqrt(mean + spread), MathF.Sqrt(MathF.Max(0, mean - spread)));
+    }
+  }
+
   public float Determinant => (this.M11 * this.M22) - (this.M12 * this.M21);
 
   public Affine Then(Affine b) => new(

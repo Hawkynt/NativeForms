@@ -85,8 +85,8 @@ public sealed class PathGradientBrush : Brush {
   /// <summary>A gradient over the polygon through <paramref name="points"/>.</summary>
   public PathGradientBrush(Point[] points, WrapMode wrapMode) : this(Floats(points), wrapMode) { }
 
-  /// <summary>A gradient over the points of <paramref name="path"/>.</summary>
-  public PathGradientBrush(GraphicsPath path) : this((path ?? throw new ArgumentNullException(nameof(path))).PathPoints, WrapMode.Clamp) { }
+  /// <summary>A gradient over the points of <paramref name="path"/>, its curves cut into chords.</summary>
+  public PathGradientBrush(GraphicsPath path) : this((path ?? throw new ArgumentNullException(nameof(path))).Flat().Points.ToArray(), WrapMode.Clamp) { }
 
   private PathGradientBrush(PathGradientBrush source) {
     _points = source._points;

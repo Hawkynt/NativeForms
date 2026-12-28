@@ -139,7 +139,7 @@ public sealed partial class GdiPlusMapping {
       ],
     },
     new("System.Drawing.Pen", "Hawkynt.NativeForms.WinForms.Drawing.Pen", "pens and brushes") {
-      Note = "Holds no native resource; `using` blocks and Dispose stay and do nothing. A DashPattern (DashStyle.Custom) is cut into solid dashes in multiples of the width, from DashOffset, the phase running on across corners; dashes end flat. A pen transform scales the stroke width by its area; Alignment and MiterLimit are kept, strokes centred.",
+      Note = "Holds no native resource; `using` blocks and Dispose stay and do nothing. A DashPattern (DashStyle.Custom) is cut into solid dashes in multiples of the width, from DashOffset, the phase running on across corners; dashes end flat. A pen transform scales the stroke width by its area; Alignment and MiterLimit are kept, strokes centred; GraphicsPath.Widen honours both. Anchors, custom caps and the lines of a CompoundArray are drawn as filled outlines.",
       Members = [
         Ok("Color", "pens and brushes"),
         Ok("Width", "pens and brushes"),
@@ -152,9 +152,9 @@ public sealed partial class GdiPlusMapping {
         Ok("Clone", "pens and brushes"),
         Ok("Dispose", "pens and brushes"),
         Ok("Alignment", "pens and brushes"),
-        No("CompoundArray", "pens and brushes", "No compound lines."),
-        No("CustomEndCap", "pens and brushes", "No custom caps."),
-        No("CustomStartCap", "pens and brushes", "No custom caps."),
+        Ok("CompoundArray", "pens and brushes"),
+        Ok("CustomEndCap", "pens and brushes"),
+        Ok("CustomStartCap", "pens and brushes"),
         Ok("DashPattern", "pens and brushes"),
         Ok("DashOffset", "pens and brushes"),
         Ok("DashCap", "pens and brushes"),
@@ -382,11 +382,11 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Drawing2D.LineCap", "Hawkynt.NativeForms.WinForms.Drawing.LineCap", "pens and brushes") {
-      Note = "Kept on the pen; lines end and join as the backend draws them.",
+      Note = "The anchors are drawn, and every cap is in the outline GraphicsPath.Widen makes; a plain line ends as the backend draws it.",
       AllMembers = true,
     },
     new("System.Drawing.Drawing2D.LineJoin", "Hawkynt.NativeForms.WinForms.Drawing.LineJoin", "pens and brushes") {
-      Note = "Kept on the pen; lines end and join as the backend draws them.",
+      Note = "Every join is in the outline GraphicsPath.Widen makes; a plain line joins as the backend draws it.",
       AllMembers = true,
     },
     new("System.Drawing.Drawing2D.DashStyle", "Hawkynt.NativeForms.Drawing.DashStyle", "pens and brushes") {
@@ -398,14 +398,14 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Drawing2D.PathPointType", "Hawkynt.NativeForms.WinForms.Drawing.PathPointType", "paths") {
-      Note = "GDI+'s values; a flattened path has starts, lines and closes, and a path built from points flattens its Beziers.",
+      Note = "GDI+'s values; a path keeps its curves and markers.",
       AllMembers = true,
     },
     new("System.Drawing.Drawing2D.PathData", "Hawkynt.NativeForms.WinForms.Drawing.PathData", "paths") {
       AllMembers = true,
     },
     new("System.Drawing.Drawing2D.GraphicsPath", "Hawkynt.NativeForms.WinForms.Drawing.GraphicsPath", "paths") {
-      Note = "Curves are flattened into points as they are added; a fill covers every figure as one shape by FillMode, so an inner figure is a hole by default.",
+      Note = "Points, types, flattening, outlines and warps as GDI+ makes them; a fill covers every figure as one shape by FillMode, so an inner figure is a hole by default.",
       Members = [
         Ok("AddArc", "paths"),
         Ok("AddBezier", "paths"),
@@ -436,16 +436,16 @@ public sealed partial class GdiPlusMapping {
         Ok("Clone", "paths"),
         Ok("Dispose", "paths"),
         No("AddString", "paths", "Text outlines have no counterpart."),
-        No("ClearMarkers", "paths", "No markers."),
-        No("SetMarkers", "paths", "No markers."),
+        Ok("ClearMarkers", "paths"),
+        Ok("SetMarkers", "paths"),
         Ok("GetPathPoints", "paths"),
         Ok("GetPathTypes", "paths"),
         Ok("PathTypes", "paths"),
         Ok("PathData", "paths"),
         Ok("IsOutlineVisible", "paths"),
         Ok("Reverse", "paths"),
-        No("Warp", "paths", "No warping."),
-        No("Widen", "paths", "No widening."),
+        Ok("Warp", "paths"),
+        Ok("Widen", "paths"),
       ],
     },
     new("System.Drawing.Drawing2D.Matrix", "Hawkynt.NativeForms.WinForms.Drawing.Matrix", "transforms") {
@@ -486,7 +486,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Region", "Hawkynt.NativeForms.WinForms.Drawing.Region", "clipping") {
-      Note = "A set of disjoint rectangles, combined exactly; a region from a path is the box around it. Clipping to one clips to its bounds less the gaps between its rectangles; filling it fills each.",
+      Note = "A set of disjoint rectangles, combined exactly; a region from a path is the box around it. Clipping to one clips to its bounds less the gaps between its rectangles; filling it fills each. RegionData is GDI+'s, byte for byte, with the shapes it was made of.",
       Members = [
         Ok("Intersect", "clipping"),
         Ok("Union", "clipping"),
@@ -507,17 +507,36 @@ public sealed partial class GdiPlusMapping {
         No("FromHrgn", "clipping", Win32Handles),
         No("GetHrgn", "clipping", Win32Handles),
         No("ReleaseHrgn", "clipping", Win32Handles),
-        No("GetRegionData", "clipping", "No native regions."),
+        Ok("GetRegionData", "clipping"),
+        Ok("Equals", "clipping"),
       ],
     },
-    new("System.Drawing.Drawing2D.CustomLineCap", null, "pens and brushes") {
-      Note = "No custom caps.",
+    new("System.Drawing.Drawing2D.CustomLineCap", "Hawkynt.NativeForms.WinForms.Drawing.CustomLineCap", "pens and brushes") {
+      Note = "The figure is drawn and widened as GDI+ does: a cap with both figures shows the stroked one, and the line under a cap ends flat.",
+      AllMembers = true,
     },
-    new("System.Drawing.Drawing2D.AdjustableArrowCap", null, "pens and brushes") {
-      Note = "No custom caps.",
+    new("System.Drawing.Drawing2D.AdjustableArrowCap", "Hawkynt.NativeForms.WinForms.Drawing.AdjustableArrowCap", "pens and brushes") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Drawing2D.GraphicsPathIterator", "Hawkynt.NativeForms.WinForms.Drawing.GraphicsPathIterator", "paths") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Drawing2D.WarpMode", "Hawkynt.NativeForms.WinForms.Drawing.WarpMode", "paths") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Drawing2D.RegionData", "Hawkynt.NativeForms.WinForms.Drawing.RegionData", "clipping") {
+      Note = "GDI+'s bytes; damaged ones are refused with its ExternalException.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Drawing2D.QualityMode", "Hawkynt.NativeForms.WinForms.Drawing.QualityMode", "compositing") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Drawing2D.FlushIntention", "Hawkynt.NativeForms.WinForms.Drawing.FlushIntention", "state") {
+      Note = "Every call is drawn at once, so there is nothing to flush.",
+      AllMembers = true,
     },
     new("System.Drawing.Drawing2D.PenAlignment", "Hawkynt.NativeForms.WinForms.Drawing.PenAlignment", "pens and brushes") {
-      Note = "GDI+'s values; kept on the pen, strokes centred.",
+      Note = "GDI+'s values; drawn strokes are centred, GraphicsPath.Widen honours Inset.",
       AllMembers = true,
     },
     new("System.Drawing.Drawing2D.PenType", "Hawkynt.NativeForms.WinForms.Drawing.PenType", "pens and brushes") {
@@ -525,7 +544,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Drawing2D.DashCap", "Hawkynt.NativeForms.WinForms.Drawing.DashCap", "pens and brushes") {
-      Note = "Kept for Pen.SetLineCap; dashes end as the backend ends them.",
+      Note = "In the outline GraphicsPath.Widen makes; drawn dashes end flat.",
       AllMembers = true,
     },
     new("System.Drawing.Drawing2D.CoordinateSpace", "Hawkynt.NativeForms.WinForms.Drawing.CoordinateSpace", "transforms") {

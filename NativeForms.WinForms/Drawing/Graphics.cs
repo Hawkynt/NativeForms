@@ -516,6 +516,9 @@ public sealed partial class Graphics : IDisposable {
   /// <summary>Does nothing: every call draws at once.</summary>
   public void Flush() { }
 
+  /// <summary>Does nothing: every call draws at once.</summary>
+  public void Flush(FlushIntention intention) { }
+
   /// <summary>The colour itself: every surface draws in true colour.</summary>
   public Color GetNearestColor(Color color) => color;
 
@@ -572,7 +575,7 @@ public sealed partial class Graphics : IDisposable {
   /// <summary>Strokes a rectangle's outline, covering <c>Width + 1</c> by <c>Height + 1</c> pixels as GDI+ does.</summary>
   public void DrawRectangle(Pen pen, RectangleF rect) {
     ArgumentNullException.ThrowIfNull(pen);
-    if (!_transform.IsAxisAligned || pen.DashStyle != DashStyle.Solid) {
+    if (!_transform.IsAxisAligned || pen.DashStyle != DashStyle.Solid || pen.IsCompound) {
       this.StrokeLines(pen, this.Corners(rect), this.Stroke(pen), closed: true);
       return;
     }
@@ -611,7 +614,7 @@ public sealed partial class Graphics : IDisposable {
     ArgumentNullException.ThrowIfNull(pen);
     var a = this.DevicePoint(x1, y1);
     var b = this.DevicePoint(x2, y2);
-    if (pen.CustomPattern.IsEmpty)
+    if (pen.CustomPattern.IsEmpty && !pen.IsShaped)
       _surface.DrawLine(pen.Ink, a.X, a.Y, b.X, b.Y, this.Stroke(pen), pen.DashStyle);
     else
       this.StrokeLines(pen, [a, b], this.Stroke(pen), closed: false);
@@ -695,7 +698,7 @@ public sealed partial class Graphics : IDisposable {
   /// <summary>Strokes the ellipse inscribed in the rectangle, covering <c>Width + 1</c> by <c>Height + 1</c> pixels as GDI+ does.</summary>
   public void DrawEllipse(Pen pen, RectangleF rect) {
     ArgumentNullException.ThrowIfNull(pen);
-    if (_transform.IsAxisAligned && pen.DashStyle == DashStyle.Solid) {
+    if (_transform.IsAxisAligned && pen.DashStyle == DashStyle.Solid && !pen.IsCompound) {
       var device = this.DeviceRect(rect);
       _surface.DrawEllipse(pen.Ink, new(device.X, device.Y, device.Width + 1, device.Height + 1), this.Stroke(pen));
       return;
@@ -796,7 +799,7 @@ public sealed partial class Graphics : IDisposable {
   /// <summary>Draws a cubic Bezier curve.</summary>
   public void DrawBezier(Pen pen, PointF pt1, PointF pt2, PointF pt3, PointF pt4) {
     ArgumentNullException.ThrowIfNull(pen);
-    if (!pen.CustomPattern.IsEmpty) {
+    if (!pen.CustomPattern.IsEmpty || pen.IsShaped) {
       var flat = this.Scratch();
       flat.Add(pt1);
       Geometry.AppendBezier(flat, pt1, pt2, pt3, pt4);
@@ -867,13 +870,10 @@ public sealed partial class Graphics : IDisposable {
     ArgumentNullException.ThrowIfNull(pen);
     ArgumentNullException.ThrowIfNull(path);
     var width = this.Stroke(pen);
-    for (var f = 0; f < path.FigureCount; ++f) {
-      var (start, count, closed) = path.Figure(f);
-      var points = this.DevicePoints(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(path.Points).Slice(start, count));
-      if (closed)
-        this.StrokeLines(pen, points, width, closed: true);
-      else
-        this.StrokeLines(pen, points, width, closed: false);
+    var flat = path.Flat(_transform.LineScale);
+    for (var f = 0; f < flat.FigureCount; ++f) {
+      var (start, count, closed) = flat.Figure(f);
+      this.StrokeLines(pen, this.DevicePoints(flat.Points.Slice(start, count)), width, closed);
     }
   }
 
@@ -881,10 +881,11 @@ public sealed partial class Graphics : IDisposable {
   public void FillPath(Brush brush, GraphicsPath path) {
     ArgumentNullException.ThrowIfNull(brush);
     ArgumentNullException.ThrowIfNull(path);
-    var all = this.DevicePoints(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(path.Points));
-    Span<int> lengths = path.FigureCount <= 32 ? stackalloc int[path.FigureCount] : new int[path.FigureCount];
-    for (var f = 0; f < path.FigureCount; ++f)
-      lengths[f] = path.Figure(f).Count;
+    var flat = path.Flat(_transform.LineScale);
+    var all = this.DevicePoints(flat.Points);
+    Span<int> lengths = flat.FigureCount <= 32 ? stackalloc int[flat.FigureCount] : new int[flat.FigureCount];
+    for (var f = 0; f < flat.FigureCount; ++f)
+      lengths[f] = flat.Figure(f).Count;
     if (brush.IsPattern)
       brush.FillPattern(this, all, lengths, path.FillMode);
     else
@@ -1353,6 +1354,13 @@ public sealed partial class Graphics : IDisposable {
   /// style, or, for a custom pattern, cut here into solid dashes whose phase runs on across the corners.
   /// </summary>
   private void StrokeLines(Pen pen, ReadOnlySpan<Point> points, int width, bool closed) {
+    if (pen.IsCompound || (!closed && pen.IsShaped))
+      this.StrokeShaped(pen, points, width, closed);
+    else
+      this.StrokePlain(pen, points, width, closed);
+  }
+
+  private void StrokePlain(Pen pen, ReadOnlySpan<Point> points, int width, bool closed) {
     var pattern = pen.CustomPattern;
     if (pattern.IsEmpty) {
       if (closed)

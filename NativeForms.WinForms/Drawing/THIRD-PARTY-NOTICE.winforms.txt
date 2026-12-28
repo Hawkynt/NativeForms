@@ -8,7 +8,8 @@ of the same repository (src/System.Windows.Forms/System/Windows/Forms/Rendering/
 The types in Effects, Palettes and Codecs that carry GDI+'s names (the effects and their parameters, ColorPalette,
 Encoder, EncoderParameter, EncoderParameters, ImageCodecInfo, FrameDimension, PropertyItem and their enumerations)
 convert System.Drawing.Common of the same repository (src/System.Drawing.Common/src/System/Drawing/Imaging): their
-members, values, GUIDs and argument checks.
+members, values, GUIDs and argument checks. So do CustomLineCap, AdjustableArrowCap, GraphicsPathIterator, RegionData
+and WarpMode, QualityMode and FlushIntention (src/System.Drawing.Common/src/System/Drawing/Drawing2D).
 
 The MIT License (MIT)
 

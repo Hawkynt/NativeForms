@@ -1,19 +1,24 @@
 using System.Drawing;
+using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.WinForms.Drawing;
 
 /// <summary>
-/// GDI+'s <c>System.Drawing.Drawing2D.GraphicsPath</c>: figures of lines and curves, flattened into points as
-/// they are added. <see cref="Graphics.FillPath"/> fills every figure as one shape by <see cref="FillMode"/>
+/// GDI+'s <c>System.Drawing.Drawing2D.GraphicsPath</c>: figures of lines and cubic Bezier curves, kept as the points
+/// GDI+ keeps (an ellipse is four curves). <see cref="Graphics.FillPath"/> fills every figure as one shape by
+/// <see cref="FillMode"/>
 /// (<see cref="IGraphics.FillPath(Color, ReadOnlySpan{Point}, ReadOnlySpan{int}, Hawkynt.NativeForms.Drawing.FillMode)"/>), so an inner figure is a hole by default; <see cref="Graphics.DrawPath"/>
-/// strokes each figure, closed or open as it was built.
+/// strokes each figure, closed or open as it was built. Both draw the curves as chords, cut once and kept.
 /// </summary>
-public sealed class GraphicsPath : IDisposable, ICloneable {
+public sealed partial class GraphicsPath : IDisposable, ICloneable {
   private readonly List<PointF> _points = [];
-  private readonly List<int> _starts = [];
-  private readonly List<bool> _closed = [];
+  private readonly List<byte> _types = [];
+
+  /// <summary>Whether the last figure can be continued.</summary>
   private bool _open;
+
+  private FlatPath? _flat;
 
   /// <summary>An empty path filled by the alternate rule.</summary>
   public GraphicsPath() { }
@@ -22,12 +27,13 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
   public GraphicsPath(FillMode fillMode) => this.FillMode = fillMode;
 
   /// <summary>
-  /// The figures that <paramref name="pts"/> and their <see cref="PathPointType"/>s describe, as GDI+ builds them: a
+  /// The figures that <paramref name="pts"/> and their <see cref="PathPointType"/>s describe: a
   /// <see cref="PathPointType.Start"/> begins a figure, a <see cref="PathPointType.Line"/> continues it, three
-  /// <see cref="PathPointType.Bezier"/> points make a cubic curve from the point before, flattened, and
+  /// <see cref="PathPointType.Bezier"/> points make a cubic curve from the point before, and
   /// <see cref="PathPointType.CloseSubpath"/> closes the figure.
   /// </summary>
-  /// <exception cref="ArgumentException">The arrays differ in length.</exception>
+  /// <remarks>Types that describe no path leave it empty, as in GDI+.</remarks>
+  /// <exception cref="ArgumentException">The arrays differ in length or are empty.</exception>
   public GraphicsPath(PointF[] pts, byte[] types, FillMode fillMode = FillMode.Alternate) : this(fillMode) {
     ArgumentNullException.ThrowIfNull(pts);
     ArgumentNullException.ThrowIfNull(types);
@@ -46,43 +52,56 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
   private void Build(ReadOnlySpan<PointF> pts, ReadOnlySpan<byte> types) {
     if (pts.Length != types.Length)
       throw new ArgumentException("A path needs one type for each point.", nameof(types));
+    if (types.IsEmpty)
+      throw new ArgumentException("Parameter is not valid.", nameof(types));
+    if (!IsPath(types))
+      return;
 
-    for (var i = 0; i < pts.Length; ++i) {
-      var kind = (PathPointType)(types[i] & (byte)PathPointType.PathTypeMask);
-      if (kind == PathPointType.Start || _points.Count == 0)
-        this.StartFigure();
-      if (kind == PathPointType.Bezier && i + 2 < pts.Length && _open) {
-        this.AddBezier(_points[^1], pts[i], pts[i + 1], pts[i + 2]);
-        i += 2;
-      } else
-        this.Continue(pts[i]);
-
-      if ((types[i] & (byte)PathPointType.CloseSubpath) != 0)
-        this.CloseFigure();
-    }
+    _points.AddRange(pts);
+    _types.AddRange(types);
+    _types[0] = (byte)(_types[0] & ~(int)(PathPointType.PathTypeMask | PathPointType.CloseSubpath));
+    _open = (types[^1] & (byte)PathPointType.CloseSubpath) == 0;
   }
+
+  /// <summary>Whether the types make figures of two or more points and of whole curves, or are a point alone.</summary>
+  private static bool IsPath(ReadOnlySpan<byte> types) {
+    for (var i = 1; i < types.Length;) {
+      if (Kind(types[i]) == PathPointType.Start)
+        return false;
+
+      do {
+        if (Kind(types[i]) == PathPointType.Line)
+          ++i;
+        else if (i + 2 < types.Length && Kind(types[i]) == PathPointType.Bezier && Kind(types[i + 1]) == PathPointType.Bezier && Kind(types[i + 2]) == PathPointType.Bezier)
+          i += 3;
+        else
+          return false;
+      } while (i < types.Length && (types[i - 1] & (byte)PathPointType.CloseSubpath) == 0 && Kind(types[i]) != PathPointType.Start);
+
+      if (i++ == types.Length - 1)
+        return false; // the next figure would be a point alone
+    }
+
+    return true;
+  }
+
+  internal static PathPointType Kind(byte type) => (PathPointType)(type & (byte)PathPointType.PathTypeMask);
 
   /// <summary>Which points a fill counts as inside.</summary>
   public FillMode FillMode { get; set; }
 
-  /// <summary>How many points the flattened figures have.</summary>
+  /// <summary>How many points the path has, a curve's control points among them.</summary>
   public int PointCount => _points.Count;
 
-  /// <summary>The flattened points, every figure after the other.</summary>
+  /// <summary>The points, a curve's control points among them, every figure after the other.</summary>
   public PointF[] PathPoints => [.. _points];
 
   /// <summary>
-  /// The type of each point, as GDI+'s <c>PathTypes</c> gives it for a flattened path: a figure's first point
-  /// <see cref="PathPointType.Start"/>, the others <see cref="PathPointType.Line"/>, a closed figure's last point
-  /// marked <see cref="PathPointType.CloseSubpath"/>.
+  /// The type of each point: a figure's first one <see cref="PathPointType.Start"/>, the others
+  /// <see cref="PathPointType.Line"/> or <see cref="PathPointType.Bezier"/>, a closed figure's last point marked
+  /// <see cref="PathPointType.CloseSubpath"/> and one with a marker <see cref="PathPointType.PathMarker"/>.
   /// </summary>
-  public byte[] PathTypes {
-    get {
-      var types = new byte[_points.Count];
-      this.GetPathTypes(types);
-      return types;
-    }
-  }
+  public byte[] PathTypes => [.. _types];
 
   /// <summary>The points and their types together, as GDI+'s <c>PathData</c>.</summary>
   public PathData PathData => new() { Points = this.PathPoints, Types = this.PathTypes };
@@ -97,59 +116,71 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
 
   /// <summary>Copies as many point types as <paramref name="destination"/> holds; returns how many it copied.</summary>
   public int GetPathTypes(Span<byte> destination) {
-    var count = Math.Min(destination.Length, _points.Count);
-    for (var f = 0; f < this.FigureCount; ++f) {
-      var (start, length, closed) = this.Figure(f);
-      for (var i = start; i < start + length && i < count; ++i)
-        destination[i] = (byte)(i == start ? PathPointType.Start
-          : i == start + length - 1 && closed ? PathPointType.Line | PathPointType.CloseSubpath
-          : PathPointType.Line);
-    }
-
+    var count = Math.Min(destination.Length, _types.Count);
+    for (var i = 0; i < count; ++i)
+      destination[i] = _types[i];
     return count;
   }
 
-  internal int FigureCount => _starts.Count;
+  internal ReadOnlySpan<PointF> RawPoints => CollectionsMarshal.AsSpan(_points);
+  internal ReadOnlySpan<byte> RawTypes => CollectionsMarshal.AsSpan(_types);
 
-  internal (int Start, int Count, bool Closed) Figure(int index) {
-    var start = _starts[index];
-    var end = index + 1 < _starts.Count ? _starts[index + 1] : _points.Count;
-    return (start, end - start, _closed[index]);
+  /// <summary>The figures with their curves cut into chords for a surface that enlarges them <paramref name="scale"/> times.</summary>
+  internal FlatPath Flat(float scale = 1) {
+    // Chords a little finer than asked for do as well, so a scale that changes slightly does not cut anew.
+    var flatness = BezierFlattener.DefaultFlatness / MathF.Pow(2, MathF.Ceiling(MathF.Log2(Math.Clamp(scale, 1, 1024))));
+    if (_flat is { } flat && flat.Flatness == flatness)
+      return flat;
+
+    return _flat = new(this.RawPoints, this.RawTypes, Affine.Identity, flatness);
   }
-
-  internal List<PointF> Points => _points;
 
   /// <summary>Starts a new figure without closing the current one.</summary>
   public void StartFigure() => _open = false;
 
   /// <summary>Closes the current figure and starts a new one.</summary>
   public void CloseFigure() {
-    if (_open && _closed.Count > 0)
-      _closed[^1] = true;
+    if (_open && _types.Count > 0)
+      this.Close(_types.Count - 1);
     _open = false;
+  }
+
+  private void Close(int index) {
+    _types[index] |= (byte)PathPointType.CloseSubpath;
+    _flat = null;
   }
 
   /// <summary>Closes every figure.</summary>
   public void CloseAllFigures() {
-    for (var i = 0; i < _closed.Count; ++i)
-      _closed[i] = true;
+    for (var i = 1; i <= _types.Count; ++i)
+      if (i == _types.Count || Kind(_types[i]) == PathPointType.Start)
+        this.Close(i - 1);
     _open = false;
+  }
+
+  /// <summary>Marks the last point, so that a <see cref="GraphicsPathIterator"/> can stop there.</summary>
+  public void SetMarkers() {
+    if (_types.Count > 1)
+      _types[^1] |= (byte)PathPointType.PathMarker;
+  }
+
+  /// <summary>Takes every marker away.</summary>
+  public void ClearMarkers() {
+    for (var i = 0; i < _types.Count; ++i)
+      _types[i] = (byte)(_types[i] & ~(int)PathPointType.PathMarker);
   }
 
   /// <summary>Empties the path.</summary>
   public void Reset() {
     _points.Clear();
-    _starts.Clear();
-    _closed.Clear();
+    _types.Clear();
+    _flat = null;
     _open = false;
     this.FillMode = FillMode.Alternate;
   }
 
   /// <summary>Appends a line to the current figure.</summary>
-  public void AddLine(PointF pt1, PointF pt2) {
-    this.Continue(pt1);
-    _points.Add(pt2);
-  }
+  public void AddLine(PointF pt1, PointF pt2) => this.Append([pt1, pt2], PathPointType.Line);
 
   /// <summary>Appends a line to the current figure.</summary>
   public void AddLine(Point pt1, Point pt2) => this.AddLine((PointF)pt1, (PointF)pt2);
@@ -161,25 +192,35 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
   public void AddLine(int x1, int y1, int x2, int y2) => this.AddLine(new PointF(x1, y1), new PointF(x2, y2));
 
   /// <summary>Appends connected lines to the current figure.</summary>
-  public void AddLines(PointF[] points) {
+  /// <exception cref="ArgumentException">There are no points.</exception>
+  public void AddLines(params PointF[] points) {
     ArgumentNullException.ThrowIfNull(points);
-    if (points.Length == 0)
-      return;
-    this.Continue(points[0]);
-    for (var i = 1; i < points.Length; ++i)
-      _points.Add(points[i]);
+    this.AddLines((ReadOnlySpan<PointF>)points);
   }
 
   /// <summary>Appends connected lines to the current figure.</summary>
-  public void AddLines(Point[] points) => this.AddLines(Floats(points));
+  /// <exception cref="ArgumentException">There are no points.</exception>
+  public void AddLines(ReadOnlySpan<PointF> points) {
+    Need(points.Length > 0, nameof(points));
+    this.Append(points, PathPointType.Line);
+  }
+
+  /// <summary>Appends connected lines to the current figure.</summary>
+  public void AddLines(params Point[] points) => this.AddLines(Floats(points));
 
   /// <summary>Appends an elliptical arc to the current figure.</summary>
+  /// <remarks>A whole turn closes the figure.</remarks>
+  /// <exception cref="ArgumentException">The rectangle is empty.</exception>
   public void AddArc(RectangleF rect, float startAngle, float sweepAngle) {
-    var start = _points.Count;
-    var first = this.Begin();
-    Geometry.AppendArc(_points, rect, startAngle, sweepAngle);
-    if (!first && start > 0 && _points[start] == _points[start - 1])
-      _points.RemoveAt(start);
+    Need(rect is { Width: > 0, Height: > 0 }, nameof(rect));
+    Span<PointF> points = stackalloc PointF[Geometry.MostArcPoints];
+    var count = Geometry.ArcCurves(points, rect, startAngle, sweepAngle);
+    if (count == 0)
+      return;
+
+    this.Append(points[..count], PathPointType.Bezier);
+    if (MathF.Abs(sweepAngle) >= 360)
+      this.CloseFigure();
   }
 
   /// <summary>Appends an elliptical arc to the current figure.</summary>
@@ -192,10 +233,7 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
   public void AddArc(int x, int y, int width, int height, float startAngle, float sweepAngle) => this.AddArc(new RectangleF(x, y, width, height), startAngle, sweepAngle);
 
   /// <summary>Appends a cubic Bezier curve to the current figure.</summary>
-  public void AddBezier(PointF pt1, PointF pt2, PointF pt3, PointF pt4) {
-    this.Continue(pt1);
-    Geometry.AppendBezier(_points, pt1, pt2, pt3, pt4);
-  }
+  public void AddBezier(PointF pt1, PointF pt2, PointF pt3, PointF pt4) => this.Append([pt1, pt2, pt3, pt4], PathPointType.Bezier);
 
   /// <summary>Appends a cubic Bezier curve to the current figure.</summary>
   public void AddBezier(Point pt1, Point pt2, Point pt3, Point pt4) => this.AddBezier((PointF)pt1, pt2, pt3, pt4);
@@ -209,13 +247,17 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
     => this.AddBezier(new PointF(x1, y1), new PointF(x2, y2), new PointF(x3, y3), new PointF(x4, y4));
 
   /// <summary>Appends connected Bezier curves: a start point, then three points per curve.</summary>
+  /// <exception cref="ArgumentException">The points are not one more than a multiple of three.</exception>
   public void AddBeziers(params PointF[] points) {
     ArgumentNullException.ThrowIfNull(points);
-    if (points.Length == 0)
-      return;
-    this.Continue(points[0]);
-    for (var i = 1; i + 2 < points.Length; i += 3)
-      Geometry.AppendBezier(_points, points[i - 1], points[i], points[i + 1], points[i + 2]);
+    this.AddBeziers((ReadOnlySpan<PointF>)points);
+  }
+
+  /// <summary>Appends connected Bezier curves: a start point, then three points per curve.</summary>
+  /// <exception cref="ArgumentException">The points are not one more than a multiple of three.</exception>
+  public void AddBeziers(ReadOnlySpan<PointF> points) {
+    Need(points.Length >= 4 && points.Length % 3 == 1, nameof(points));
+    this.Append(points, PathPointType.Bezier);
   }
 
   /// <summary>Appends connected Bezier curves: a start point, then three points per curve.</summary>
@@ -227,13 +269,22 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
   /// <summary>Appends a cardinal spline through the points to the current figure.</summary>
   public void AddCurve(PointF[] points, float tension) {
     ArgumentNullException.ThrowIfNull(points);
-    if (points.Length == 0)
-      return;
-    this.Continue(points[0]);
-    var start = _points.Count;
-    Geometry.AppendCardinal(_points, points, tension, closed: false);
-    _points.RemoveAt(start); // Continue already added the first point
+    this.AddCurve(points, 0, points.Length - 1, tension);
   }
+
+  /// <summary>
+  /// Appends <paramref name="numberOfSegments"/> segments of the cardinal spline through the points, from the point at
+  /// <paramref name="offset"/> on; the points outside still bend it.
+  /// </summary>
+  /// <exception cref="ArgumentException">There are fewer than two points, or not that many segments.</exception>
+  public void AddCurve(PointF[] points, int offset, int numberOfSegments, float tension) {
+    ArgumentNullException.ThrowIfNull(points);
+    Need(points.Length >= 2 && offset >= 0 && numberOfSegments >= 1 && offset + numberOfSegments < points.Length, nameof(points));
+    this.Append(Geometry.CardinalCurves(points, offset, numberOfSegments, tension, closed: false), PathPointType.Bezier);
+  }
+
+  /// <inheritdoc cref="AddCurve(PointF[], int, int, float)"/>
+  public void AddCurve(Point[] points, int offset, int numberOfSegments, float tension) => this.AddCurve(Floats(points), offset, numberOfSegments, tension);
 
   /// <summary>Appends a cardinal spline through the points to the current figure.</summary>
   public void AddCurve(Point[] points) => this.AddCurve(Floats(points), 0.5f);
@@ -245,10 +296,12 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
   public void AddClosedCurve(PointF[] points) => this.AddClosedCurve(points, 0.5f);
 
   /// <summary>Adds a closed cardinal spline through the points as a figure of its own.</summary>
+  /// <exception cref="ArgumentException">There are fewer than three points.</exception>
   public void AddClosedCurve(PointF[] points, float tension) {
     ArgumentNullException.ThrowIfNull(points);
-    this.NewFigure();
-    Geometry.AppendCardinal(_points, points, tension, closed: true);
+    Need(points.Length >= 3, nameof(points));
+    this.StartFigure();
+    this.Append(Geometry.CardinalCurves(points, 0, points.Length, tension, closed: true), PathPointType.Bezier);
     this.CloseFigure();
   }
 
@@ -259,31 +312,35 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
   public void AddClosedCurve(Point[] points, float tension) => this.AddClosedCurve(Floats(points), tension);
 
   /// <summary>Adds the rectangle as a closed figure of its own.</summary>
+  /// <remarks>A rectangle without a width or height adds nothing, as in GDI+.</remarks>
   public void AddRectangle(RectangleF rect) {
-    this.NewFigure();
-    _points.Add(new(rect.Left, rect.Top));
-    _points.Add(new(rect.Right, rect.Top));
-    _points.Add(new(rect.Right, rect.Bottom));
-    _points.Add(new(rect.Left, rect.Bottom));
-    this.CloseFigure();
+    if (rect is { Width: > 0, Height: > 0 })
+      this.AddFigure([new(rect.Left, rect.Top), new(rect.Right, rect.Top), new(rect.Right, rect.Bottom), new(rect.Left, rect.Bottom)], PathPointType.Line);
   }
 
   /// <summary>Adds the rectangle as a closed figure of its own.</summary>
   public void AddRectangle(Rectangle rect) => this.AddRectangle((RectangleF)rect);
 
-  /// <summary>Adds a rectangle with rounded corners as a closed figure of its own; <paramref name="radius"/> is each corner's ellipse radius.</summary>
+  /// <summary>
+  /// Adds a rectangle with rounded corners as a closed figure of its own. As in GDI+ <paramref name="radius"/> is the size
+  /// of the ellipse each corner is a quarter of, so the corners are half as round as the name says.
+  /// </summary>
+  /// <exception cref="ArgumentException">The radius is empty.</exception>
   public void AddRoundedRectangle(RectangleF rect, SizeF radius) {
-    this.NewFigure();
-    Geometry.AppendRoundedRectangle(_points, rect, radius);
+    var (w, h) = (radius.Width, radius.Height);
+    this.StartFigure();
+    this.AddArc(rect.Right - w, rect.Top, w, h, 270, 90);
+    this.AddArc(rect.Right - w, rect.Bottom - h, w, h, 0, 90);
+    this.AddArc(rect.Left, rect.Bottom - h, w, h, 90, 90);
+    this.AddArc(rect.Left, rect.Top, w, h, 180, 90);
     this.CloseFigure();
   }
 
   /// <summary>Adds a rectangle with rounded corners as a closed figure of its own.</summary>
   public void AddRoundedRectangle(Rectangle rect, Size radius) => this.AddRoundedRectangle((RectangleF)rect, (SizeF)radius);
 
-  /// <summary>The last point added.</summary>
-  /// <exception cref="ArgumentException">The path is empty.</exception>
-  public PointF GetLastPoint() => _points.Count > 0 ? _points[^1] : throw new ArgumentException("The path has no points.");
+  /// <summary>The last point added; the origin while there is none.</summary>
+  public PointF GetLastPoint() => _points.Count > 0 ? _points[^1] : PointF.Empty;
 
   /// <summary>Adds each rectangle as a closed figure of its own.</summary>
   public void AddRectangles(RectangleF[] rects) {
@@ -301,9 +358,9 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
 
   /// <summary>Adds the ellipse inscribed in the rectangle as a closed figure of its own.</summary>
   public void AddEllipse(RectangleF rect) {
-    this.NewFigure();
-    Geometry.AppendEllipse(_points, rect);
-    this.CloseFigure();
+    Span<PointF> points = stackalloc PointF[Geometry.MostArcPoints];
+    Geometry.EllipseCurves(points, rect);
+    this.AddFigure(points, PathPointType.Bezier);
   }
 
   /// <summary>Adds the ellipse inscribed in the rectangle as a closed figure of its own.</summary>
@@ -317,9 +374,9 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
 
   /// <summary>Adds a pie slice — the arc and the two radii — as a closed figure of its own.</summary>
   public void AddPie(RectangleF rect, float startAngle, float sweepAngle) {
-    this.NewFigure();
-    _points.Add(new(rect.X + (rect.Width / 2), rect.Y + (rect.Height / 2)));
-    Geometry.AppendArc(_points, rect, startAngle, sweepAngle);
+    this.StartFigure();
+    this.Append([new(rect.X + (rect.Width / 2), rect.Y + (rect.Height / 2))], PathPointType.Line);
+    this.AddArc(rect, startAngle, sweepAngle);
     this.CloseFigure();
   }
 
@@ -333,51 +390,90 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
   public void AddPie(int x, int y, int width, int height, float startAngle, float sweepAngle) => this.AddPie(new RectangleF(x, y, width, height), startAngle, sweepAngle);
 
   /// <summary>Adds the polygon as a closed figure of its own.</summary>
-  public void AddPolygon(PointF[] points) {
+  /// <exception cref="ArgumentException">There are fewer than three points.</exception>
+  public void AddPolygon(params PointF[] points) {
     ArgumentNullException.ThrowIfNull(points);
-    this.NewFigure();
-    _points.AddRange(points);
-    this.CloseFigure();
+    this.AddPolygon((ReadOnlySpan<PointF>)points);
   }
 
   /// <summary>Adds the polygon as a closed figure of its own.</summary>
-  public void AddPolygon(Point[] points) => this.AddPolygon(Floats(points));
-
-  /// <summary>Adds the figures of another path; with <paramref name="connect"/> its first figure continues the current one.</summary>
-  public void AddPath(GraphicsPath addingPath, bool connect) {
-    ArgumentNullException.ThrowIfNull(addingPath);
-    for (var i = 0; i < addingPath.FigureCount; ++i) {
-      var (start, count, closed) = addingPath.Figure(i);
-      if (i == 0 && connect && _open && count > 0)
-        this.Continue(addingPath._points[start]);
-      else
-        this.NewFigure();
-      for (var p = start + (i == 0 && connect && _points.Count > 0 && _points[^1] == addingPath._points[start] ? 1 : 0); p < start + count; ++p)
-        _points.Add(addingPath._points[p]);
-      if (closed)
-        this.CloseFigure();
-    }
+  /// <exception cref="ArgumentException">There are fewer than three points.</exception>
+  public void AddPolygon(ReadOnlySpan<PointF> points) {
+    Need(points.Length >= 3, nameof(points));
+    this.AddFigure(points.Length > 3 && points[0] == points[^1] ? points[..^1] : points, PathPointType.Line);
   }
 
-  /// <summary>Does nothing: curves are flattened as they are added.</summary>
-  public void Flatten() { }
+  /// <summary>Adds the polygon as a closed figure of its own.</summary>
+  public void AddPolygon(params Point[] points) => this.AddPolygon(Floats(points));
+
+  /// <summary>
+  /// Adds the figures of another path; with <paramref name="connect"/> a line joins its first figure, unless that is
+  /// closed, to the current one.
+  /// </summary>
+  /// <exception cref="ArgumentException">The other path is empty.</exception>
+  public void AddPath(GraphicsPath addingPath, bool connect) {
+    ArgumentNullException.ThrowIfNull(addingPath);
+    Need(addingPath._points.Count > 0, nameof(addingPath));
+    var joined = _types.Count;
+    var last = connect && _open && joined > 0 && !addingPath.Flat().Figure(0).Closed ? _points[^1] : (PointF?)null;
+    PointF[] points = [.. addingPath._points];
+    byte[] types = [.. addingPath._types];
+    var skip = last is { } end && Near(end, points[0]) ? 1 : 0;
+    _points.AddRange(points.AsSpan(skip));
+    _types.AddRange(types.AsSpan(skip));
+    if (last is not null && skip == 0)
+      _types[joined] |= (byte)PathPointType.Line;
+    _open = _types.Count > 0 && (_types[^1] & (byte)PathPointType.CloseSubpath) == 0;
+    _flat = null;
+  }
+
+  /// <summary>Replaces the curves by chords that lie at most a quarter of a unit off them.</summary>
+  public void Flatten() => this.Flatten(null);
+
+  /// <summary>Maps the path through <paramref name="matrix"/> and replaces its curves by chords.</summary>
+  public void Flatten(Matrix? matrix) => this.Flatten(matrix, BezierFlattener.DefaultFlatness);
+
+  /// <summary>
+  /// Maps the path through <paramref name="matrix"/> and replaces its curves by chords that lie at most
+  /// <paramref name="flatness"/> off them. The chords end where GDI+'s do.
+  /// </summary>
+  public void Flatten(Matrix? matrix, float flatness) => this.Become(new FlatPath(this.RawPoints, this.RawTypes, matrix?.Value ?? Affine.Identity, flatness));
+
+  /// <summary>Takes over the points and types of <paramref name="path"/>, whose chords are its own.</summary>
+  private void Become(FlatPath path) {
+    var points = path.Points;
+    var types = path.Types;
+    _points.Clear();
+    _types.Clear();
+    _points.AddRange(points);
+    _types.AddRange(types);
+    _flat = null;
+  }
 
   /// <summary>Reverses the points: the figures run in reverse order, each backwards, each still closed or open.</summary>
   public void Reverse() {
-    var count = this.FigureCount;
-    var figures = new (int Count, bool Closed)[count];
-    for (var f = 0; f < count; ++f) {
-      var (_, length, closed) = this.Figure(count - 1 - f);
-      figures[f] = (length, closed);
+    var count = _types.Count;
+    var types = new byte[count];
+    var closed = false;
+    for (var (i, into) = (count - 1, 0); i >= 0; --i, ++into) {
+      // A type tells how its point is reached, so backwards it belongs to the point before.
+      var isFigureEnd = i == count - 1 || Kind(_types[i + 1]) == PathPointType.Start;
+      if (isFigureEnd)
+        closed = (_types[i] & (byte)PathPointType.CloseSubpath) != 0;
+      types[into] = (byte)(isFigureEnd ? PathPointType.Start : Kind(_types[i + 1]));
+      if (Kind(_types[i]) == PathPointType.Start && closed && !isFigureEnd)
+        types[into] |= (byte)PathPointType.CloseSubpath;
     }
 
+    // A marker ends the points before it; those are now the ones behind it.
+    for (var i = 0; i < count; ++i)
+      if ((_types[i] & (byte)PathPointType.PathMarker) != 0)
+        types[i == count - 1 ? count - 1 : count - 2 - i] |= (byte)PathPointType.PathMarker;
+
     _points.Reverse();
-    var start = 0;
-    for (var f = 0; f < count; ++f) {
-      _starts[f] = start;
-      _closed[f] = figures[f].Closed;
-      start += figures[f].Count;
-    }
+    _types.Clear();
+    _types.AddRange(types);
+    _flat = null;
   }
 
   /// <summary>
@@ -388,13 +484,15 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
     ArgumentNullException.ThrowIfNull(pen);
     var reach = pen.StrokeWidth / 2;
     var reach2 = reach * reach;
-    for (var f = 0; f < this.FigureCount; ++f) {
-      var (start, count, closed) = this.Figure(f);
-      if (count == 1 && Distance2(point, _points[start], _points[start]) <= reach2)
+    var flat = this.Flat();
+    var points = flat.Points;
+    for (var f = 0; f < flat.FigureCount; ++f) {
+      var (start, count, closed) = flat.Figure(f);
+      if (count == 1 && Distance2(point, points[start], points[start]) <= reach2)
         return true;
       var segments = closed ? count : count - 1;
       for (var i = 0; i < segments; ++i)
-        if (Distance2(point, _points[start + i], _points[start + ((i + 1) % count)]) <= reach2)
+        if (Distance2(point, points[start + i], points[start + ((i + 1) % count)]) <= reach2)
           return true;
     }
 
@@ -437,12 +535,24 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
     ArgumentNullException.ThrowIfNull(matrix);
     for (var i = 0; i < _points.Count; ++i)
       _points[i] = matrix.Value.Apply(_points[i].X, _points[i].Y);
+    _flat = null;
   }
 
-  /// <summary>The box around every point.</summary>
-  public RectangleF GetBounds() {
+  /// <summary>The box around every point, a curve's control points among them.</summary>
+  public RectangleF GetBounds() => this.GetBounds(null, null);
+
+  /// <summary>The box, mapped through <paramref name="matrix"/>, around every point.</summary>
+  public RectangleF GetBounds(Matrix? matrix) => this.GetBounds(matrix, null);
+
+  /// <summary>
+  /// The box, mapped through <paramref name="matrix"/>, around every point, with the room <paramref name="pen"/> may take
+  /// at most: as in GDI+ that of its caps and of the longest miter, wherever the figures bend.
+  /// </summary>
+  public RectangleF GetBounds(Matrix? matrix, Pen? pen) {
+    const float Tiny = 0.00059604645f, ThinnestLine = 1.42f;
     if (_points.Count == 0)
       return RectangleF.Empty;
+
     float left = float.MaxValue, top = float.MaxValue, right = float.MinValue, bottom = float.MinValue;
     foreach (var p in _points) {
       left = MathF.Min(left, p.X);
@@ -451,18 +561,39 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
       bottom = MathF.Max(bottom, p.Y);
     }
 
-    return RectangleF.FromLTRB(left, top, right, bottom);
+    var box = right - left <= Tiny && bottom - top <= Tiny ? RectangleF.Empty : RectangleF.FromLTRB(left, top, right, bottom);
+    var map = matrix?.Value ?? Affine.Identity;
+    if (!map.IsIdentity)
+      box = map.Bounds(box);
+    if (box.Width <= Tiny)
+      box.Width = 0;
+    if (box.Height <= Tiny)
+      box.Height = 0;
+    if (pen is null || (box.Width == 0 && box.Height == 0))
+      return box;
+
+    var (major, minor) = map.AxisScales;
+    var width = pen.StrokeWidth * minor < ThinnestLine ? ThinnestLine : pen.StrokeWidth * major;
+    var room = MathF.Max(width, MathF.Max(pen.StartShape?.Extent(width) ?? 0, pen.EndShape?.Extent(width) ?? 0));
+    if (_points.Count > 2) {
+      var join = pen.LineJoin is LineJoin.Miter or LineJoin.MiterClipped ? pen.MiterLimit * width : width;
+      room = MathF.Max(room, pen.Alignment == PenAlignment.Center ? join / 2 : join);
+    }
+
+    box.Inflate(room, room);
+    return box;
   }
 
   /// <summary>Whether a fill would cover the point, by <see cref="FillMode"/>; every figure counts as closed.</summary>
   public bool IsVisible(PointF point) {
     var winding = 0;
     var crossings = 0;
-    for (var f = 0; f < this.FigureCount; ++f) {
-      var (start, count, _) = this.Figure(f);
+    var flat = this.Flat();
+    for (var f = 0; f < flat.FigureCount; ++f) {
+      var (start, count, _) = flat.Figure(f);
       for (var i = 0; i < count; ++i) {
-        var a = _points[start + i];
-        var b = _points[start + ((i + 1) % count)];
+        var a = flat.Points[start + i];
+        var b = flat.Points[start + ((i + 1) % count)];
         if ((a.Y <= point.Y) == (b.Y <= point.Y))
           continue;
         var x = a.X + ((point.Y - a.Y) * (b.X - a.X) / (b.Y - a.Y));
@@ -487,34 +618,51 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
 
   /// <inheritdoc/>
   public object Clone() {
-    var copy = new GraphicsPath(this.FillMode);
-    copy.AddPath(this, connect: false);
-    copy._open = _open;
+    var copy = new GraphicsPath(this.FillMode) { _open = _open };
+    copy._points.AddRange(_points);
+    copy._types.AddRange(_types);
     return copy;
   }
 
   /// <summary>Does nothing: the path holds no native resource.</summary>
   public void Dispose() => GC.SuppressFinalize(this);
 
-  /// <summary>Starts a figure unless one is open; returns whether a new one was started.</summary>
-  private bool Begin() {
-    if (_open)
-      return false;
-    this.NewFigure();
-    _open = true;
-    return true;
-  }
+  /// <summary>Appends the points to the current figure, or as a new one; the first is left out where the figure already ends there.</summary>
+  private void Append(ReadOnlySpan<PointF> points, PathPointType kind) {
+    var first = _open && _points.Count > 0 ? PathPointType.Line : PathPointType.Start;
+    if (first == PathPointType.Line && Near(_points[^1], points[0]))
+      points = points[1..];
+    else {
+      _points.Add(points[0]);
+      _types.Add((byte)first);
+      points = points[1..];
+    }
 
-  /// <summary>Makes <paramref name="point"/> the next point of the current figure, unless it already ends there.</summary>
-  private void Continue(PointF point) {
-    if (this.Begin() || _points.Count == 0 || _points[^1] != point)
+    foreach (var point in points) {
       _points.Add(point);
+      _types.Add((byte)kind);
+    }
+
+    _open = true;
+    _flat = null;
   }
 
-  private void NewFigure() {
-    _starts.Add(_points.Count);
-    _closed.Add(false);
-    _open = true;
+  /// <summary>Adds the points as a closed figure of its own.</summary>
+  private void AddFigure(ReadOnlySpan<PointF> points, PathPointType kind) {
+    this.StartFigure();
+    this.Append(points, kind);
+    this.CloseFigure();
+  }
+
+  /// <summary>Whether GDI+ takes two points for one.</summary>
+  private static bool Near(PointF a, PointF b) {
+    const float Same = 1.1920929e-7f;
+    return MathF.Abs(a.X - b.X) < Same && MathF.Abs(a.Y - b.Y) < Same;
+  }
+
+  private static void Need(bool condition, string parameter) {
+    if (!condition)
+      throw new ArgumentException("Parameter is not valid.", parameter);
   }
 
   private static PointF[] Floats(Point[] points) {
@@ -539,7 +687,7 @@ public enum PathPointType {
   PathTypeMask = 0x7,
   /// <summary>Unused by GDI+.</summary>
   DashMode = 0x10,
-  /// <summary>A marker; kept out, as the path holds none.</summary>
+  /// <summary>A marker of <see cref="GraphicsPath.SetMarkers"/>.</summary>
   PathMarker = 0x20,
   /// <summary>The last point of a closed figure.</summary>
   CloseSubpath = 0x80,
