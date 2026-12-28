@@ -141,7 +141,11 @@ internal sealed class DiagramControlTests {
   }
 
   private static IEnumerable<DiagramElement> Elements(DiagramControl diagram)
-    => [.. diagram.Nodes, .. diagram.Edges, .. diagram.SankeyLinks, .. diagram.HierarchyNodes];
+    => [
+      .. diagram.Nodes, .. diagram.Edges, .. diagram.SankeyLinks, .. diagram.HierarchyNodes, .. diagram.ClassNodes, .. diagram.ClassRelations, .. diagram.Lifelines, .. diagram.Messages, .. diagram.Activations,
+      .. diagram.Actors, .. diagram.UseCases, .. diagram.Swimlanes, .. diagram.Components, .. diagram.DeploymentNodes, .. diagram.Packages, .. diagram.Signals, .. diagram.Entities, .. diagram.Relationships,
+      .. diagram.DataFlowElements,
+    ];
 
   [Test]
   public void Title_and_legend_take_their_room_from_the_plot([Values] DiagramLegendPosition position) {

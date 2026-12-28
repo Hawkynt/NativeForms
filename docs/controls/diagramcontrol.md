@@ -1,6 +1,6 @@
 # DiagramControl
 
-> An owner-drawn diagram in its own package: Sankey, chord, arc, network, tree, dendrogram and flow chart, each laid out from the data it is given. The reader zooms, pans, points and selects. For showing how things flow, depend and belong together; to let the user edit a graph, use [GraphView](graphview.md).
+> An owner-drawn diagram in its own package: Sankey, chord, arc, network, tree, dendrogram and flow chart, the twelve diagrams of UML, entity relationship and data flow, each laid out from the data it is given. The reader zooms, pans, points and selects. For showing how things flow, depend and belong together; to let the user edit a graph, use [GraphView](graphview.md).
 
 `Hawkynt.NativeForms.Diagrams.DiagramControl` · package: `Hawkynt.NativeForms.Diagrams` · strategy: **owner-drawn** · peer: `ICanvasPeer`
 
@@ -32,6 +32,20 @@ the chart package. The designer lists it in the toolbox under *Data & visualizat
 | `Tree` | `HierarchyNodes` | Boxes level by level. `TreeRenderer.Orientation` turns it. |
 | `Dendrogram` | `HierarchyNodes` | Right-angled branches, all leaves in one column. |
 | `FlowChart` | `Nodes`, `Edges` | Shapes in the direction of the arrows, from the first node added; what leads back runs back. `FlowChartRenderer.Direction` turns it. |
+| `ClassDiagram` | `ClassNodes`, `ClassRelations` | Classes with fields and methods; a base stands above what derives from it, a whole above its parts. |
+| `ObjectDiagram` | `ClassNodes`, `ClassRelations` | Objects as `id : ClassName`; the `Type` of a field is its value. |
+| `SequenceDiagram` | `Lifelines`, `Messages`, `Activations` | Messages by their `SequenceNumber`; create, destroy, found, lost and self calls. The stereotype `actor` draws a person. |
+| `StateDiagram` | `Nodes`, `Edges` | States with initial, final, history, choice, junction, entry and exit symbols from `Shape`. |
+| `ActivityDiagram` | `Nodes`, `Edges`, `Swimlanes` | Actions, decisions, forks, signals. A node stands in the lane its `Group` names. |
+| `InteractionOverview` | `Nodes`, `Edges` | Interactions as `ref` frames in their order. |
+| `CommunicationDiagram` | `Nodes`, `Edges` | Objects and messages, numbered in the order of `Edges`. |
+| `UseCaseDiagram` | `Actors`, `UseCases`, `Edges` | People left, other systems right, a frame per `SystemBoundary`. An edge labelled `include` or `extend` is dashed. |
+| `ComponentDiagram` | `Components`, `Edges` | Components with balls for provided and sockets for required interfaces. |
+| `DeploymentDiagram` | `DeploymentNodes`, `Components`, `Edges` | Boxes in space, nested by `ParentId`, with their `ArtifactIds` inside. |
+| `PackageDiagram` | `Packages`, `Edges` | Folders, nested by `ParentId` or `ContainedElements`. |
+| `TimingDiagram` | `Signals`, `Lifelines`, `Activations` | Digital, clock, analog and bus signals over one axis; a lifeline is up during its activations. |
+| `EntityRelationship` | `Entities`, `Relationships` | Tables with PK, FK and U marks, `*` for not null, crow's feet at the ends. |
+| `DataFlow` | `DataFlowElements`, `Edges` | Numbered processes, open data stores, external entities. |
 
 An id that only edges or links name gets a node of that name. In a hierarchy a child names its parent in `ParentId` or
 stands in the parent's `Children`; a node whose parent is missing becomes a root.
@@ -44,6 +58,11 @@ stands in the parent's `Children`; a node whose parent is missing becomes a root
 | `DiagramEdge` | `Source`, `Target`, `Weight` (thickness), `Directed` (arrowhead), `Label`, `Color`, `Tag`. |
 | `DiagramSankeyLink` | `Source`, `Target`, `Value`, `Label`, `Color`, `Tag`. |
 | `DiagramHierarchyNode` | `Id`, `Label`, `ParentId`, `Children`, `Value`, `Color`, `Tag`. |
+| `DiagramClassNode`, `DiagramClassMember`, `DiagramClassRelation` | A class with `Fields` and `Methods`; a relation of a `DiagramRelationType` with label and multiplicities. |
+| `DiagramLifeline`, `DiagramMessage`, `DiagramActivation` | Who takes part, what is sent (`DiagramMessageType`), when a lifeline is busy. |
+| `DiagramActor`, `DiagramUseCase`, `DiagramSwimlane`, `DiagramComponent`, `DiagramDeploymentNode`, `DiagramPackage` | The boxes of the other UML diagrams. |
+| `DiagramSignal`, `DiagramSignalTransition` | A signal and its levels over time. |
+| `DiagramEntity`, `DiagramEntityAttribute`, `DiagramRelationship`, `DiagramDataFlowElement` | Tables, columns and cardinalities; the parts of a data flow. |
 
 A changed property or collection shows with the next paint; several changes lay out once.
 
@@ -72,7 +91,7 @@ A changed property or collection shows with the next paint; several changes lay 
 
 | Name | Description |
 |---|---|
-| `HitTest(x, y)` | The node, edge or link under a point, or legend, title and plot. |
+| `HitTest(x, y)` | The element under a point (relations and messages count as edges), or legend, title and plot. |
 | `ZoomAt(zoom, point)` | Zooms and keeps what is at the point there. |
 | `ResetZoom()`, `ZoomToFit()` | Fits the whole picture again. |
 | `Animate()` | Shows the picture in motion again. |

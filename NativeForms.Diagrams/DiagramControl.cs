@@ -6,8 +6,8 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms.Diagrams;
 
 /// <summary>
-/// An owner-drawn diagram: Sankey, chord, arc, network, tree, dendrogram and flow chart, laid out on its own from the
-/// data it is given and drawn in the colours of the theme. The reader zooms with the wheel, drags the picture around,
+/// An owner-drawn diagram: Sankey, chord, arc, network, tree, dendrogram and flow chart, the diagrams of UML, entity
+/// relationship and data flow, laid out on its own from the data it is given and drawn in the colours of the theme. The reader zooms with the wheel, drags the picture around,
 /// and points at what is in it.
 /// </summary>
 /// <remarks>
@@ -40,7 +40,7 @@ public partial class DiagramControl : OwnerDrawnControl {
 
   private DiagramData Data => _data ??= new(this);
 
-  /// <summary>The nodes of network, arc and flow chart diagrams, and those of Sankey and chord diagrams that need more than an id.</summary>
+  /// <summary>The nodes of network, arc, flow chart, state, activity, communication and interaction overview diagrams, and those of Sankey and chord diagrams that need more than an id.</summary>
   public DiagramCollection<DiagramNode> Nodes => this.Data.Nodes;
 
   /// <summary>The connections between <see cref="Nodes"/>. An id no node has stands for a node of that name.</summary>
@@ -51,6 +51,51 @@ public partial class DiagramControl : OwnerDrawnControl {
 
   /// <summary>The nodes of trees and other hierarchies.</summary>
   public DiagramCollection<DiagramHierarchyNode> HierarchyNodes => this.Data.HierarchyNodes;
+
+  /// <summary>The classes of a class diagram, or the objects of an object diagram.</summary>
+  public DiagramCollection<DiagramClassNode> ClassNodes => this.Data.ClassNodes;
+
+  /// <summary>What connects <see cref="ClassNodes"/>.</summary>
+  public DiagramCollection<DiagramClassRelation> ClassRelations => this.Data.ClassRelations;
+
+  /// <summary>Who takes part in a sequence diagram, and rows of a timing diagram.</summary>
+  public DiagramCollection<DiagramLifeline> Lifelines => this.Data.Lifelines;
+
+  /// <summary>What <see cref="Lifelines"/> send each other.</summary>
+  public DiagramCollection<DiagramMessage> Messages => this.Data.Messages;
+
+  /// <summary>When <see cref="Lifelines"/> are busy.</summary>
+  public DiagramCollection<DiagramActivation> Activations => this.Data.Activations;
+
+  /// <summary>Who uses the <see cref="UseCases"/>.</summary>
+  public DiagramCollection<DiagramActor> Actors => this.Data.Actors;
+
+  /// <summary>What a system does for its <see cref="Actors"/>.</summary>
+  public DiagramCollection<DiagramUseCase> UseCases => this.Data.UseCases;
+
+  /// <summary>The lanes of an activity diagram.</summary>
+  public DiagramCollection<DiagramSwimlane> Swimlanes => this.Data.Swimlanes;
+
+  /// <summary>The parts of a component diagram, and the artifacts of a deployment.</summary>
+  public DiagramCollection<DiagramComponent> Components => this.Data.Components;
+
+  /// <summary>The machines and runtimes of a deployment diagram.</summary>
+  public DiagramCollection<DiagramDeploymentNode> DeploymentNodes => this.Data.DeploymentNodes;
+
+  /// <summary>The packages of a package diagram.</summary>
+  public DiagramCollection<DiagramPackage> Packages => this.Data.Packages;
+
+  /// <summary>The signals of a timing diagram.</summary>
+  public DiagramCollection<DiagramSignal> Signals => this.Data.Signals;
+
+  /// <summary>The tables of an entity relationship diagram.</summary>
+  public DiagramCollection<DiagramEntity> Entities => this.Data.Entities;
+
+  /// <summary>What connects <see cref="Entities"/>.</summary>
+  public DiagramCollection<DiagramRelationship> Relationships => this.Data.Relationships;
+
+  /// <summary>The processes, stores and outsiders of a data flow diagram.</summary>
+  public DiagramCollection<DiagramDataFlowElement> DataFlowElements => this.Data.DataFlowElements;
 
   /// <summary>How the data is drawn.</summary>
   public DiagramType DiagramType {
@@ -337,22 +382,5 @@ public partial class DiagramControl : OwnerDrawnControl {
     _tip?.Dispose();
     _tip = null;
     this.DropAnimationTimer();
-  }
-}
-
-/// <summary>The collections of a diagram, each created when it is first asked for.</summary>
-internal sealed class DiagramData(DiagramControl owner) {
-  internal DiagramCollection<DiagramNode> Nodes => field ??= new(owner);
-  internal DiagramCollection<DiagramEdge> Edges => field ??= new(owner);
-  internal DiagramCollection<DiagramSankeyLink> SankeyLinks => field ??= new(owner);
-  internal DiagramCollection<DiagramHierarchyNode> HierarchyNodes => field ??= new(owner);
-  internal Dictionary<string, DiagramNode> Implied => field ??= new(StringComparer.Ordinal);
-
-  internal void Clear() {
-    this.Nodes.Clear();
-    this.Edges.Clear();
-    this.SankeyLinks.Clear();
-    this.HierarchyNodes.Clear();
-    this.Implied.Clear();
   }
 }

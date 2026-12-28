@@ -14,6 +14,15 @@ public enum DiagramArrow : byte {
 
   /// <summary>In two strokes.</summary>
   Open,
+
+  /// <summary>In a hollow triangle: UML's generalization.</summary>
+  Triangle,
+
+  /// <summary>In a hollow diamond: UML's aggregation.</summary>
+  Diamond,
+
+  /// <summary>In a solid diamond: UML's composition.</summary>
+  FilledDiamond,
 }
 
 /// <summary>
@@ -152,10 +161,10 @@ public sealed class DiagramScene {
     var beforeHead = Before(points, head, fromStart: false);
     var afterTail = Before(points, tail, fromStart: true);
     // A line of some width would stick out beside the tip of its head, so it ends inside.
-    this.Vertex(start == DiagramArrow.Filled ? Toward(tail, afterTail, HeadLength(width) * 0.6f) : tail);
+    this.Vertex(Toward(tail, afterTail, Hidden(start, width)));
     for (var i = 1; i < points.Length - 1; ++i)
       this.Vertex(points[i]);
-    this.Vertex(end == DiagramArrow.Filled ? Toward(head, beforeHead, HeadLength(width) * 0.6f) : head);
+    this.Vertex(Toward(head, beforeHead, Hidden(end, width)));
     this.EndLine(color, width, dash);
     this.Head(end, head, beforeHead, color, width);
     this.Head(start, tail, afterTail, color, width);
@@ -214,19 +223,42 @@ public sealed class DiagramScene {
     if (arrow == DiagramArrow.None || tip == from)
       return;
 
-    var length = HeadLength(width);
+    var length = HeadLength(arrow, width);
     var back = Toward(tip, from, length);
     var across = new PointF((tip.Y - back.Y) * 0.45f, (back.X - tip.X) * 0.45f);
+    if (arrow is DiagramArrow.Diamond or DiagramArrow.FilledDiamond) {
+      PointF middle = new((tip.X + back.X) / 2, (tip.Y + back.Y) / 2);
+      across = new(across.X * 0.7f, across.Y * 0.7f);
+      ReadOnlySpan<PointF> diamond = [tip, new(middle.X + across.X, middle.Y + across.Y), back, new(middle.X - across.X, middle.Y - across.Y)];
+      this.Polygon(diamond, arrow == DiagramArrow.FilledDiamond ? color : Color.Empty, color, width);
+      return;
+    }
+
     ReadOnlySpan<PointF> head = [new(back.X + across.X, back.Y + across.Y), tip, new(back.X - across.X, back.Y - across.Y)];
     if (arrow == DiagramArrow.Filled)
       this.Polygon(head, color);
+    else if (arrow == DiagramArrow.Triangle)
+      this.Polygon(head, Color.Empty, color, width);
     else {
       this.Vertices(head);
       this.EndLine(color, width);
     }
   }
 
-  private static float HeadLength(float width) => 7 + width * 2;
+  /// <summary>How long a head is.</summary>
+  internal static float HeadLength(DiagramArrow arrow, float width) => arrow switch {
+    DiagramArrow.None => 0,
+    DiagramArrow.Triangle => 11 + width * 2,
+    DiagramArrow.Diamond or DiagramArrow.FilledDiamond => 14 + width * 2,
+    _ => 7 + width * 2,
+  };
+
+  /// <summary>How far before its end a line stops, so that it neither sticks out beside a head nor shows inside a hollow one.</summary>
+  private static float Hidden(DiagramArrow arrow, float width) => arrow switch {
+    DiagramArrow.None or DiagramArrow.Open => 0,
+    DiagramArrow.Filled => HeadLength(arrow, width) * 0.6f,
+    _ => HeadLength(arrow, width),
+  };
 
   private static PointF Before(ReadOnlySpan<PointF> points, PointF end, bool fromStart) {
     for (var i = 1; i < points.Length; ++i) {

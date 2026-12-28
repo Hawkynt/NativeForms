@@ -44,6 +44,20 @@ public static class DiagramRenderers {
     DiagramType.Tree => TreeRenderer.Default,
     DiagramType.Dendrogram => DendrogramRenderer.Default,
     DiagramType.FlowChart => FlowChartRenderer.Default,
+    DiagramType.ClassDiagram => ClassDiagramRenderer.Default,
+    DiagramType.SequenceDiagram => SequenceDiagramRenderer.Default,
+    DiagramType.StateDiagram => StateDiagramRenderer.Default,
+    DiagramType.UseCaseDiagram => UseCaseDiagramRenderer.Default,
+    DiagramType.ActivityDiagram => ActivityDiagramRenderer.Default,
+    DiagramType.ComponentDiagram => ComponentDiagramRenderer.Default,
+    DiagramType.DeploymentDiagram => DeploymentDiagramRenderer.Default,
+    DiagramType.ObjectDiagram => ObjectDiagramRenderer.Default,
+    DiagramType.PackageDiagram => PackageDiagramRenderer.Default,
+    DiagramType.CommunicationDiagram => CommunicationDiagramRenderer.Default,
+    DiagramType.TimingDiagram => TimingDiagramRenderer.Default,
+    DiagramType.InteractionOverview => InteractionOverviewRenderer.Default,
+    DiagramType.EntityRelationship => EntityRelationshipRenderer.Default,
+    DiagramType.DataFlow => DataFlowRenderer.Default,
     _ => throw new ArgumentOutOfRangeException(nameof(type)),
   };
 }
@@ -233,7 +247,7 @@ public sealed class DiagramLayoutContext {
   }
 
   /// <summary>Writes several lines of text, one below the other, in the middle of a box.</summary>
-  public void Write(List<string> lines, Font font, Color color, RectangleF box, ContentAlignment alignment = ContentAlignment.MiddleCenter) {
+  public void Write(List<string> lines, Font font, Color color, RectangleF box, ContentAlignment alignment = ContentAlignment.MiddleCenter, bool underlined = false) {
     ArgumentNullException.ThrowIfNull(lines);
     if (lines.Count == 0)
       return;
@@ -241,8 +255,21 @@ public sealed class DiagramLayoutContext {
     var height = this.Measure(lines, font).Height;
     var line = height / lines.Count;
     var top = box.Y + (box.Height - height) / 2;
-    for (var i = 0; i < lines.Count; ++i)
-      this.Scene.Text(lines[i], font, color, new(box.X, top + i * line, box.Width, line), alignment);
+    for (var i = 0; i < lines.Count; ++i) {
+      var row = new RectangleF(box.X, top + i * line, box.Width, line);
+      this.Scene.Text(lines[i], font, color, row, alignment);
+      if (underlined)
+        this.Underline(lines[i], font, color, row);
+    }
+  }
+
+  /// <summary>Draws a line below a text in the middle of a box; not every backend does that by the font.</summary>
+  internal void Underline(string text, Font font, Color color, RectangleF box, bool atLeft = false) {
+    var size = this.Measure(text, font);
+    var width = Math.Min(size.Width, box.Width);
+    var left = atLeft ? box.X : box.X + (box.Width - width) / 2;
+    var y = box.Y + (box.Height + size.Height) / 2 - 1.5f;
+    this.Scene.Line(new(left, y), new(left + width, y), color);
   }
 
   /// <summary>
@@ -297,8 +324,8 @@ public sealed class DiagramLayoutContext {
   }
 
   /// <summary>
-  /// Writes on an edge, at the first place along its route that no node and no other label takes, on a patch of the
-  /// background. Call it after everything it must not cover was given to <see cref="Occupy"/>
+  /// Writes on an edge, at the first place along its route or beside it that no node and no other label takes, on a
+  /// patch of the background. Call it after everything it must not cover was given to <see cref="Occupy"/>
   /// and <see cref="Cross"/>.
   /// </summary>
   public void LabelEdge(DiagramElement? edge, string? text, PointF[] route) {
@@ -310,25 +337,24 @@ public sealed class DiagramLayoutContext {
     size.Width += 6;
     var best = RectangleF.Empty;
     var bestCovered = float.MaxValue;
-    foreach (var part in (ReadOnlySpan<float>)[0.5f, 0.4f, 0.6f, 0.3f, 0.7f, 0.2f, 0.8f]) {
-      var at = Along(route, part);
-      var box = new RectangleF(at.X - size.Width / 2, at.Y - size.Height / 2, size.Width, size.Height);
-      var covered = 0f;
-      foreach (var other in _occupied) {
-        var common = RectangleF.Intersect(box, other);
-        covered += Math.Max(0, common.Width) * Math.Max(0, common.Height);
+    // On the line first; where another text or line is in the way everywhere, beside it.
+    foreach (var (aside, down) in (ReadOnlySpan<(float, float)>)[(0, 0), (1, 0), (-1, 0), (0, -1), (0, 1)]) {
+      foreach (var part in (ReadOnlySpan<float>)[0.5f, 0.4f, 0.6f, 0.3f, 0.7f, 0.2f, 0.8f]) {
+        var at = Along(route, part);
+        var box = new RectangleF(at.X - size.Width / 2 + aside * (size.Width / 2 + 3), at.Y - size.Height / 2 + down * (size.Height / 2 + 3), size.Width, size.Height);
+        var covered = this.Covered(box, route);
+        if ((aside != 0 || down != 0) && Touches(route, box))
+          covered += 60;
+        if (covered >= bestCovered)
+          continue;
+
+        best = box;
+        bestCovered = covered;
+        if (covered <= 0)
+          break;
       }
 
-      foreach (var other in _crossings)
-        if (!ReferenceEquals(other, route) && Touches(other, box))
-          covered += 60;
-
-      if (covered >= bestCovered)
-        continue;
-
-      best = box;
-      bestCovered = covered;
-      if (covered <= 0)
+      if (bestCovered <= 0)
         break;
     }
 
@@ -337,6 +363,53 @@ public sealed class DiagramLayoutContext {
     this.Scene.Rectangle(best, this.Background);
     this.Scene.Text(text, this.SmallFont, this.Muted, best);
     this.Scene.Element = null;
+  }
+
+  /// <summary>
+  /// Writes beside one end of a route, for instance how many take part there: on the side where less is in the way,
+  /// clear of a head of <paramref name="head"/>.
+  /// </summary>
+  public void LabelEnd(DiagramElement? edge, string? text, PointF[] route, bool atStart, float head = 0) {
+    ArgumentNullException.ThrowIfNull(route);
+    if (string.IsNullOrEmpty(text) || route.Length < 2)
+      return;
+
+    var tip = atStart ? route[0] : route[^1];
+    var next = atStart ? route[1] : route[^2];
+    var size = this.Measure(text, this.SmallFont);
+    float dx = next.X - tip.X, dy = next.Y - tip.Y;
+    RectangleF one, other;
+    if (Math.Abs(dy) >= Math.Abs(dx)) {
+      var y = dy > 0 ? tip.Y + 3 : tip.Y - 3 - size.Height;
+      var clear = 4 + head * 0.45f + Math.Abs(dx / Math.Max(1, Math.Abs(dy))) * size.Height;
+      one = new(tip.X + clear, y, size.Width, size.Height);
+      other = new(tip.X - clear - size.Width, y, size.Width, size.Height);
+    } else {
+      var x = dx > 0 ? tip.X + 4 : tip.X - 4 - size.Width;
+      var clear = 2 + head * 0.45f + Math.Abs(dy / Math.Max(1, Math.Abs(dx))) * size.Width;
+      one = new(x, tip.Y - clear - size.Height, size.Width, size.Height);
+      other = new(x, tip.Y + clear, size.Width, size.Height);
+    }
+
+    var box = this.Covered(other, route) < this.Covered(one, route) ? other : one;
+    this.Occupy(box);
+    this.Scene.Element = edge;
+    this.Scene.Text(text, this.SmallFont, this.Muted, box);
+    this.Scene.Element = null;
+  }
+
+  /// <summary>How much of a box is taken by what must stay readable.</summary>
+  private float Covered(RectangleF box, PointF[] route) {
+    var covered = 0f;
+    foreach (var other in _occupied) {
+      var common = RectangleF.Intersect(box, other);
+      covered += Math.Max(0, common.Width) * Math.Max(0, common.Height);
+    }
+
+    foreach (var other in _crossings)
+      if (!ReferenceEquals(other, route) && Touches(other, box))
+        covered += 60;
+    return covered;
   }
 
   private static bool Touches(PointF[] route, RectangleF box) {
