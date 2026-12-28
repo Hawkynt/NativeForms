@@ -1,21 +1,6 @@
 namespace Hawkynt.NativeForms.Charting.WinForms;
 
-/// <summary>The points a <see cref="FrameworkChartEvents.SelectionChanged"/> is about.</summary>
-public class ChartSelectionEventArgs(IList<ChartPoint> selectedPoints) : EventArgs {
-  /// <summary>The selected points.</summary>
-  public IList<ChartPoint> SelectedPoints { get; } = selectedPoints;
-}
-
-/// <summary>How far a <see cref="FrameworkChartEvents.ZoomChanged"/> brought the data closer.</summary>
-public class ChartZoomEventArgs(double xZoomFactor, double yZoomFactor) : EventArgs {
-  /// <summary>How many times the whole range of X values is wider than the one shown.</summary>
-  public double XZoomFactor { get; } = xZoomFactor;
-
-  /// <summary>How many times the whole range of Y values is higher than the one shown.</summary>
-  public double YZoomFactor { get; } = yZoomFactor;
-}
-
-/// <summary>The events of an <c>AdvancedChart</c> the toolkit's chart does not raise in that form; get them from <c>chart.FrameworkEvents</c>.</summary>
+/// <summary>The event of an <c>AdvancedChart</c> the toolkit's chart does not have; get it from <c>chart.FrameworkEvents</c>.</summary>
 public sealed class FrameworkChartEvents {
   private readonly Chart _chart;
 
@@ -31,26 +16,8 @@ public sealed class FrameworkChartEvents {
     return new(series, series.Chart?.IndexOf(series) ?? -1, series.Points.IndexOf(point), default, button);
   }
 
-  private EventHandler<ChartSelectionEventArgs>? _selectionChanged;
-
-  /// <summary>Raised when the selected points changed.</summary>
-  public event EventHandler<ChartSelectionEventArgs>? SelectionChanged {
-    add {
-      if (_selectionChanged is null)
-        _chart.SelectionChanged += this.OnSelectionChanged;
-      _selectionChanged += value;
-    }
-    remove {
-      _selectionChanged -= value;
-      if (_selectionChanged is null)
-        _chart.SelectionChanged -= this.OnSelectionChanged;
-    }
-  }
-
-  /// <summary>Raised when the zoom changed.</summary>
+  /// <summary>Raised by <c>OnZoomChanged</c> of the chart when the zoom changed.</summary>
   public event EventHandler<ChartZoomEventArgs>? ZoomChanged;
 
-  private void OnSelectionChanged(object? sender, EventArgs e) => _selectionChanged?.Invoke(_chart, new([.. _chart.SelectedPoints]));
-
-  internal void OnZoomChanged(double x, double y) => this.ZoomChanged?.Invoke(_chart, new(x, y));
+  internal void RaiseZoomChanged(ChartZoomEventArgs e) => this.ZoomChanged?.Invoke(_chart, e);
 }

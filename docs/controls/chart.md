@@ -132,7 +132,7 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 | `Animate()` | Shows the data in motion again, as after new data. |
 | `DataPointClicked` / `DataPointHovered` | A point was clicked or came under the pointer. |
 | `LegendItemClicked` | A legend item was clicked; unless handled, it hides or shows its series (or its slice). |
-| `SelectionChanged` | The selected points changed. |
+| `SelectionChanged` | The selected points changed; `e.SelectedPoints` are those selected now. |
 | `Customize` | Before each layout pass: adjust series, axes or labels from the data. |
 | `AxisViewChanging` / `AxisViewChanged` | The user zooms or scrolls; the first can change the position and size. |
 | `AxisScrollBarClicked` | A part of a scroll bar was clicked; `IsHandled` keeps the chart from acting on it. |

@@ -81,3 +81,18 @@ public sealed class ChartLegendItemEventArgs(LegendItem item) : EventArgs {
   /// <summary>Set to keep the chart from toggling what the item stands for.</summary>
   public bool Handled { get; set; }
 }
+
+/// <summary>The points that are selected after a change of the selection.</summary>
+public class ChartSelectionEventArgs(IList<ChartPoint> selectedPoints) : EventArgs {
+  /// <summary>The selected points, in no particular order.</summary>
+  public IList<ChartPoint> SelectedPoints { get; } = selectedPoints;
+}
+
+/// <summary>How far a zoom brought the data closer.</summary>
+public class ChartZoomEventArgs(double xZoomFactor, double yZoomFactor) : EventArgs {
+  /// <summary>How many times the whole range of X values is wider than the one shown.</summary>
+  public double XZoomFactor { get; } = xZoomFactor;
+
+  /// <summary>How many times the whole range of Y values is higher than the one shown.</summary>
+  public double YZoomFactor { get; } = yZoomFactor;
+}

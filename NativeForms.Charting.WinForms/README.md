@@ -19,7 +19,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 
 - The data collections of `AdvancedChart` on the toolkit's `Chart` (`GanttTasks`, `OHLCData`, `BoxPlotData`, `HierarchicalData`, `HeatmapData`, `FunnelStages`, …): their items go into a series of their own, and an item added, removed, replaced or changed later shows with the next paint.
 - The control-wide settings the toolkit has per axis or legend: `ShowGrid`, `GridColor`, `GridLineStyle`, `LegendPosition`, `XAxisTitle`, `XAxisMin`, `AutoScale`.
-- `EnableZoom`, `EnablePan` and `ResetZoom`, and the original's `SelectionChanged` and `ZoomChanged` on `chart.FrameworkEvents`.
+- `EnableZoom`, `EnablePan` and `ResetZoom`, and the original's `ZoomChanged` on `chart.FrameworkEvents`, raised through `Chart.OnZoomChanged`.
 - `GraphicsChartRenderer`: a renderer written against the original's `ChartRenderer` keeps its code. It gets a GDI+ `Graphics`, the plot area, the ranges and the hit-test registration of the original, and its helpers (`ValueToPixelX`, `DrawMarker`, `FillRoundedRectangle`, `GetGradientColor`, …).
 - The original's built-in renderers by name, to derive from or to set: each draws as the toolkit's renderer of its type and keeps its settings (`NeckWidth`, `BullishColor`, `ArcThickness`, …) with the original's defaults.
 - `ChartSeriesList` and `ChartPointList`: lists that belong to no chart, for code that creates or derives from the original's collections; the data collections can be derived from too.

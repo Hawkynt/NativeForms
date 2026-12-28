@@ -77,7 +77,7 @@ internal sealed class FrameworkChartTests {
   public void A_selection_is_told_with_its_points() {
     var chart = Scatter();
     ChartSelectionEventArgs? told = null;
-    chart.FrameworkEvents.SelectionChanged += (_, e) => told = e;
+    chart.SelectionChanged += (_, e) => told = e;
     chart.SetSelected(chart.Series[0].Points[1], true);
     Assert.That(told!.SelectedPoints, Is.EqualTo(new[] { chart.Series[0].Points[1] }));
   }

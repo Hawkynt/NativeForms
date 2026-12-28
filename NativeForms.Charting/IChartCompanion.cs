@@ -16,4 +16,7 @@ internal interface IChartCompanion {
 
   /// <summary>Changes the value ranges of an area after they were measured and before the axes are laid out.</summary>
   void AdjustRanges(ChartRenderContext context);
+
+  /// <summary>Raises the event of a changed zoom.</summary>
+  void RaiseZoomChanged(ChartZoomEventArgs e);
 }

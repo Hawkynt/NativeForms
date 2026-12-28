@@ -25,13 +25,19 @@ public partial class Chart {
   public event EventHandler<ChartLegendItemEventArgs>? LegendItemClicked;
 
   /// <summary>Raised when <see cref="SelectedPoints"/> changed.</summary>
-  public event EventHandler? SelectionChanged;
+  public event EventHandler<ChartSelectionEventArgs>? SelectionChanged;
 
   /// <summary>Raises <see cref="DataPointClicked"/>.</summary>
   protected virtual void OnDataPointClicked(ChartPointEventArgs e) => this.DataPointClicked?.Invoke(this, e);
 
   /// <summary>Raises <see cref="DataPointHovered"/>.</summary>
   protected virtual void OnDataPointHovered(ChartPointEventArgs e) => this.DataPointHovered?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="SelectionChanged"/>.</summary>
+  protected virtual void OnSelectionChanged(ChartSelectionEventArgs e) => this.SelectionChanged?.Invoke(this, e);
+
+  /// <summary>Raises the <c>ZoomChanged</c> event of <c>FrameworkEvents</c>; the zoom is part of the package <c>Hawkynt.NativeForms.Charting.WinForms</c>.</summary>
+  protected internal virtual void OnZoomChanged(ChartZoomEventArgs e) => this.Companion?.RaiseZoomChanged(e);
 
   /// <summary>The selected points, in no particular order.</summary>
   public IReadOnlyCollection<ChartPoint> SelectedPoints => (IReadOnlyCollection<ChartPoint>?)_selected ?? [];
@@ -46,7 +52,7 @@ public partial class Chart {
 
     _selected.Clear();
     this.Invalidate();
-    this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+    this.OnSelectionChanged(new([.. this.SelectedPoints]));
   }
 
   /// <summary>Selects or unselects a point.</summary>
@@ -57,7 +63,7 @@ public partial class Chart {
       return;
 
     this.Invalidate();
-    this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+    this.OnSelectionChanged(new([.. this.SelectedPoints]));
   }
 
   /// <summary>Whether a point is selected.</summary>
@@ -322,7 +328,7 @@ public partial class Chart {
     }
 
     this.Invalidate();
-    this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+    this.OnSelectionChanged(new([.. this.SelectedPoints]));
   }
 
   /// <summary>The tip of the hovered point: its own, its series', or "series: x, y".</summary>

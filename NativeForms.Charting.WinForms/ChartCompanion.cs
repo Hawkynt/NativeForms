@@ -285,10 +285,13 @@ internal sealed class ChartCompanion : IChartCompanion {
     }
   }
 
+  /// <inheritdoc/>
+  public void RaiseZoomChanged(ChartZoomEventArgs e) => this.Events.RaiseZoomChanged(e);
+
   public void ResetZoom() {
     _zoomed = false;
     _chart.ModelChanged();
-    this.Events.OnZoomChanged(1, 1);
+    _chart.OnZoomChanged(new(1, 1));
   }
 
   /// <inheritdoc/>
@@ -334,7 +337,7 @@ internal sealed class ChartCompanion : IChartCompanion {
     Scale(ref _shown.XMin, ref _shown.XMax, alongX);
     Scale(ref _shown.YMin, ref _shown.YMax, alongY);
     _chart.ModelChanged();
-    this.Events.OnZoomChanged((_whole.XMax - _whole.XMin) / (_shown.XMax - _shown.XMin), (_whole.YMax - _whole.YMin) / (_shown.YMax - _shown.YMin));
+    _chart.OnZoomChanged(new((_whole.XMax - _whole.XMin) / (_shown.XMax - _shown.XMin), (_whole.YMax - _whole.YMin) / (_shown.YMax - _shown.YMin)));
 
     void Scale(ref double min, ref double max, double at) {
       var pivot = min + at * (max - min);
