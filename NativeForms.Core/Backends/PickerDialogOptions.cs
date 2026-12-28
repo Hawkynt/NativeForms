@@ -46,6 +46,9 @@ public readonly struct ColorDialogOptions {
   /// </summary>
   public int[]? CustomColors { get; init; }
 
+  /// <summary>The window the dialog opens over and blocks, or <see langword="null"/> for none (<see cref="CommonDialog.ShowDialog(IWin32Window?)"/>).</summary>
+  public IWindowPeer? Owner { get; init; }
+
   /// <summary>Whether <paramref name="flag"/> is set in <see cref="Flags"/>.</summary>
   public bool Has(ColorDialogFlags flag) => (this.Flags & flag) == flag;
 }
@@ -116,6 +119,9 @@ public readonly struct FontDialogOptions {
 
   /// <summary>Called with the current choice when the user presses Apply (<see cref="FontDialogFlags.ShowApply"/>).</summary>
   public Action<FontDialogResult>? Apply { get; init; }
+
+  /// <summary>The window the dialog opens over and blocks, or <see langword="null"/> for none (<see cref="CommonDialog.ShowDialog(IWin32Window?)"/>).</summary>
+  public IWindowPeer? Owner { get; init; }
 
   /// <summary>Whether <paramref name="flag"/> is set in <see cref="Flags"/>.</summary>
   public bool Has(FontDialogFlags flag) => (this.Flags & flag) == flag;

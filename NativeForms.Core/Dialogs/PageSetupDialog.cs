@@ -141,6 +141,7 @@ public sealed class PageSetupDialog : CommonDialog {
       MinMarginBottom = min?.Bottom ?? 0,
       Flags = _flags,
       HelpRequested = this.ShowHelp ? this.RaiseHelpRequest : null,
+      Owner = this.OwnerWindow,
     };
 
     if (system.ShowPageSetupDialog(in options) is not { } chosen)

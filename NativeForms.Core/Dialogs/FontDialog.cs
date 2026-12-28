@@ -147,6 +147,7 @@ public sealed class FontDialog : CommonDialog {
       MinSize = this.MinSize,
       MaxSize = this.MaxSize,
       HelpRequested = this.ShowHelp ? this.RaiseHelpRequest : null,
+      Owner = this.OwnerWindow,
       Apply = this.ShowApply ? this.Take : null,
     };
 

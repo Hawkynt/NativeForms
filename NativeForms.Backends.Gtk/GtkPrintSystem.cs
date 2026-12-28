@@ -65,7 +65,7 @@ internal sealed unsafe class GtkPrintSystem : IPrintSystem {
   public PrinterChoice? ShowPrintDialog(in PrintDialogOptions options) {
     GtkBackend.EnsureReady();
     var printer = options.Printer;
-    var dialog = NativeMethods.gtk_print_unix_dialog_new("Print", 0);
+    var dialog = NativeMethods.gtk_print_unix_dialog_new("Print", GtkBackend.ParentOf(options.Owner));
     var settings = CreateSettings(printer, options.Has(PrintDialogFlags.AllowSomePages));
     try {
       NativeMethods.gtk_print_unix_dialog_set_settings(dialog, settings);
@@ -110,7 +110,7 @@ internal sealed unsafe class GtkPrintSystem : IPrintSystem {
   public PageSetupChoice? ShowPageSetupDialog(in PageSetupDialogOptions options) {
     GtkBackend.EnsureReady();
     var page = options.Page;
-    var dialog = NativeMethods.gtk_page_setup_unix_dialog_new("Page Setup", 0);
+    var dialog = NativeMethods.gtk_page_setup_unix_dialog_new("Page Setup", GtkBackend.ParentOf(options.Owner));
     var setup = CreatePageSetup(page.Landscape, page.PaperRawKind, page.PaperName, page.PaperWidth, page.PaperHeight);
     var settings = CreateSettings(new PrinterChoice { PrinterName = page.PrinterName, Copies = 1 }, false);
     try {

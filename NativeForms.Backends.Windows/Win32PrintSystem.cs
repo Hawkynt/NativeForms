@@ -250,7 +250,7 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
         var range = new NativeMethods.PRINTPAGERANGE { nFromPage = (uint)from, nToPage = (uint)to };
         var ex = new NativeMethods.PRINTDLGEXW {
           lStructSize = (uint)sizeof(NativeMethods.PRINTDLGEXW),
-          hwndOwner = Owner(),
+          hwndOwner = Owner(options.Owner),
           hDevMode = devMode,
           hDevNames = devNames,
           Flags = flags,
@@ -272,7 +272,7 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
       } else {
         var pd = new NativeMethods.PRINTDLGW {
           lStructSize = (uint)sizeof(NativeMethods.PRINTDLGW),
-          hwndOwner = Owner(),
+          hwndOwner = Owner(options.Owner),
           hDevMode = devMode,
           hDevNames = devNames,
           Flags = flags,
@@ -348,7 +348,7 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
     int From(int value) => (int)Math.Round(value * fromDialog);
     var psd = new NativeMethods.PAGESETUPDLGW {
       lStructSize = (uint)sizeof(NativeMethods.PAGESETUPDLGW),
-      hwndOwner = Owner(),
+      hwndOwner = Owner(options.Owner),
       hDevMode = devMode,
       hDevNames = devNames,
       Flags = flags,
@@ -407,8 +407,14 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
     return new Win32PrintJob(name, WithChoice(devMode, name, options.Printer, options.Page), options);
   }
 
-  /// <summary>The owner a dialog needs: <c>PrintDlgExW</c> refuses none, so the desktop stands in.</summary>
-  private static nint Owner() => NativeMethods.GetActiveWindow() is var active and not 0 ? active : NativeMethods.GetDesktopWindow();
+  /// <summary>
+  /// The window a dialog opens over: the owner it was given, else the active window. <c>PrintDlgExW</c> refuses none,
+  /// so without either the desktop stands in.
+  /// </summary>
+  private static nint Owner(IWindowPeer? owner)
+      => Win32Backend.OwnerHandle(owner) is var given and not 0 ? given
+          : NativeMethods.GetActiveWindow() is var active and not 0 ? active
+          : NativeMethods.GetDesktopWindow();
 
   /// <summary>The printer's default <c>DEVMODEW</c>, or <see langword="null"/> when it cannot be opened.</summary>
   internal static byte[]? DevMode(string printer) {

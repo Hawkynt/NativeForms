@@ -125,7 +125,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   public double TextUnitsPerPoint => 1.0;
 
   /// <inheritdoc/>
-  public IPrintSystem? Printing => _printing ??= new CocoaPrintSystem();
+  public IPrintSystem? Printing => _printing ??= new CocoaPrintSystem(this);
 
   /// <inheritdoc/>
   public IWindowPeer CreateWindow() => new CocoaWindowPeer(this);
@@ -276,7 +276,6 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
   /// <inheritdoc/>
   public DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer? owner = null) {
-    _ = owner;
     var alert = CocoaRuntime.Allocate("NSAlert");
     if (alert != 0)
       alert = CocoaRuntime.SendPointer(alert, CocoaRuntime.sel_registerName("init"));
@@ -316,8 +315,9 @@ public sealed partial class CocoaBackend : IPlatformBackend {
       foreach (var choice in choices)
         SetString(alert, "addButtonWithTitle:", choice.Title);
 
-      // runModal answers NSAlertFirstButtonReturn (1000) plus the button's index.
-      var chosen = (int)(CocoaRuntime.SendInteger(alert, CocoaRuntime.sel_registerName("runModal")) - 1000);
+      // Both ways answer NSAlertFirstButtonReturn (1000) plus the button's index.
+      var response = this.RunSheet(alert, SheetParent(owner)) ?? CocoaRuntime.SendInteger(alert, CocoaRuntime.sel_registerName("runModal"));
+      var chosen = (int)(response - 1000);
       return (uint)chosen < (uint)choices.Length ? choices[chosen].Result : DialogResult.Cancel;
     } finally {
       CocoaRuntime.SendVoid(alert, CocoaRuntime.sel_registerName("release"));
@@ -354,7 +354,8 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// <para>
   /// A panel can be run again after it answered, keeping its folder and selection, so a confirmed
   /// choice <see cref="FileDialogOptions.Validate"/> refuses runs it once more and the user carries on
-  /// where they were. The read-only box is the panel's accessory view. A save panel always asks
+  /// where they were. With an owner on screen the panel is a sheet on its window. The read-only box is
+  /// the panel's accessory view. A save panel always asks
   /// before replacing a file and an open panel answers existing items only, which is what
   /// <see cref="HandledFileDialogFlags"/> reports. Help, pinned places, the interaction requirement,
   /// the legacy dialog and the compact save panel have no AppKit counterpart (docs/backends.md).
@@ -395,7 +396,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
     while (true) {
       // NSModalResponseOK
-      if (CocoaRuntime.SendInteger(panel, CocoaRuntime.sel_registerName("runModal")) != 1)
+      if ((this.RunSheet(panel, SheetParent(options.Owner)) ?? CocoaRuntime.SendInteger(panel, CocoaRuntime.sel_registerName("runModal"))) != 1)
         return null;
 
       if (ReadPanel(panel, !saving && options.Multiselect) is not { } paths)
@@ -544,7 +545,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
     if (options.Has(ColorDialogFlags.FullOpen))
       CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setMode:"), (nint)1);
 
-    if (!RunPanel(panel))
+    if (!RunPanel(panel, SheetParent(options.Owner)))
       return null;
 
     var chosen = ReadColor(CocoaRuntime.SendPointer(panel, CocoaRuntime.sel_registerName("color")));
@@ -579,8 +580,9 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   private static int Channel(double component) => (int)Math.Clamp(Math.Round(component * 255), 0, 255);
 
   /// <summary>
-  /// Shows a shared panel and pumps events until the user closes it, answering whether it ever
-  /// appeared; <paramref name="tick"/>, when given, runs every tenth of a second meanwhile.
+  /// Shows a shared panel, above the window <paramref name="parent"/> unless that is 0, and pumps events
+  /// until the user closes it, answering whether it ever appeared; <paramref name="tick"/>, when given, runs every
+  /// tenth of a second meanwhile.
   /// </summary>
   /// <remarks>
   /// The loop's exit condition is the panel's own visibility rather than the session's return value
@@ -588,36 +590,24 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// appear ends the wait at once — a call that blocked forever on a window nobody can see is the one
   /// failure worse than answering as if cancelled, which is what this seam did before.
   /// </remarks>
-  private static bool RunPanel(nint panel, Action? tick = null) {
-    var app = CocoaRuntime.SendToClass("NSApplication", "sharedApplication");
-    if (app == 0)
-      return false;
-
+  private bool RunPanel(nint panel, nint parent, Action? tick = null) {
     CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("makeKeyAndOrderFront:"), 0);
     if (!CocoaRuntime.SendBool(panel, CocoaRuntime.sel_registerName("isVisible")))
       return false;
 
-    var session = CocoaRuntime.SendPointer(app, CocoaRuntime.sel_registerName("beginModalSessionForWindow:"), panel);
-    if (session == 0)
-      return false;
-
+    AttachPanel(panel, parent);
     try {
-      // NSModalResponseContinue
-      const nint running = -1002;
-      var run = CocoaRuntime.sel_registerName("runModalSession:");
-      var visible = CocoaRuntime.sel_registerName("isVisible");
-
       var clock = System.Diagnostics.Stopwatch.StartNew();
-      while (CocoaRuntime.SendInteger(app, run, session) == running
-          && CocoaRuntime.SendBool(panel, visible)) {
-        System.Threading.Thread.Sleep(5); // the session returns at once when the queue is empty
+      this.RunSession(panel, () => {
         if (tick is not null && clock.ElapsedMilliseconds >= 100) {
           tick();
           clock.Restart();
         }
-      }
+
+        return false; // the panel leaving the screen is what ends it
+      });
     } finally {
-      CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("endModalSession:"), session);
+      DetachPanel(panel);
     }
 
     return true;
@@ -682,7 +672,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
         apply(current);
       }
 
-      if (!RunPanel(panel, Poll))
+      if (!RunPanel(panel, SheetParent(options.Owner), Poll))
         return null;
 
       Poll();
@@ -691,7 +681,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
         return null;
 
       if (options.Has(FontDialogFlags.FixedPitchOnly) && !IsFixedPitch(manager, initial)) {
-        this.ShowMessageBox("Choose a fixed-pitch font.", "Font", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        this.ShowMessageBox("Choose a fixed-pitch font.", "Font", MessageBoxButtons.OK, MessageBoxIcon.Warning, options.Owner);
         continue;
       }
 
@@ -1074,10 +1064,12 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// — while there is still only one place the toolkit stands ahead of the platform.
   /// </para>
   /// </remarks>
-  internal void RunModal(CocoaWindowPeer peer) {
+  internal void RunModal(CocoaWindowPeer peer) => this.RunSession(peer.Handle, () => peer.IsClosed);
+
+  /// <summary>Pumps a modal session on <paramref name="window"/> until <paramref name="ended"/>, it is off screen or the application quits.</summary>
+  private void RunSession(nint window, Func<bool> ended) {
     var app = CocoaRuntime.SendToClass("NSApplication", "sharedApplication");
     var visible = CocoaRuntime.sel_registerName("isVisible");
-    var window = peer.Handle;
     if (app == 0 || window == 0 || !CocoaRuntime.SendBool(window, visible))
       return; // a window nobody can see is not something to block on
 
@@ -1092,7 +1084,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
       const nint running = -1002;
       var run = CocoaRuntime.sel_registerName("runModalSession:");
 
-      while (!_quitting && !peer.IsClosed) {
+      while (!_quitting && !ended()) {
         // Ahead of the session's turn, so a press the toolkit wants is gone before the session
         // can dispatch it to whatever sits behind the popup it should have closed.
         InterceptPending(app, mode);
