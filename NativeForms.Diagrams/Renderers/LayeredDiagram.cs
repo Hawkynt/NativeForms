@@ -110,7 +110,8 @@ internal sealed class LayeredDiagram {
     for (var i = 0; i < boxes.Length; ++i)
       boxes[i] = new(nodes[i].Position, nodes[i].Size);
 
-    var ranks = Ranks(boxes, links, out var rankOf);
+    // Around frames the layout puts ranks of its own; there only those of boxes count.
+    var ranks = Ranks(boxes, options.FrameOf is null ? links : [], out var middles, out var rankOf);
     // Where boxes were only put in order, the layout may have turned another edge than FindCircles did.
     foreach (var way in ways)
       if (rankOf(boxes[way.To].Y + boxes[way.To].Height / 2) < rankOf(boxes[way.From].Y + boxes[way.From].Height / 2))
@@ -119,7 +120,7 @@ internal sealed class LayeredDiagram {
     if (options.LaneOf is { } lanes)
       this.LaneEdges = IntoLanes(boxes, lanes, options.LaneWidths, rankOf);
     for (var i = 0; i < ways.Length; ++i)
-      Follow(ways[i], boxes, options.LaneOf is null ? links[i].Route : null, rankOf);
+      Follow(ways[i], boxes, options.LaneOf is null ? links[i].Route : null, middles, rankOf);
     if (options.LaneOf is not null)
       Evade(ways, boxes, ranks.Length, rankOf);
     if (options.Margins is { } margins)
@@ -130,7 +131,7 @@ internal sealed class LayeredDiagram {
     if (options.LaneOf is not null)
       Straighten(ways);
     if (options.FrameOf is not null)
-      this.MakeRoomForFrames(boxes, ranks, rankOf);
+      this.MakeRoomForFrames(boxes, ranks, middles, rankOf, rankGap);
     if (!options.Slanted)
       Tracks(ways, boxes, ranks, rankOf);
 
@@ -167,18 +168,22 @@ internal sealed class LayeredDiagram {
     void Include(int frame, RectangleF box) => frames[frame] = frames[frame].IsEmpty ? box : RectangleF.Union(frames[frame], box);
   }
 
-  /// <summary>Lets a rank reach as far as the frames that begin or end in it, so no edge runs along a frame's name.</summary>
-  private void MakeRoomForFrames(RectangleF[] boxes, (float Top, float Bottom)[] ranks, Func<float, int> rankOf) {
-    if (_direction is not (LayeredGraphDirection.TopDown or LayeredGraphDirection.BottomUp))
-      return;
-
+  /// <summary>
+  /// Lets a rank reach as far as the frames that begin or end in it, so no edge runs along a frame's name, and puts the
+  /// ranks one gap apart.
+  /// </summary>
+  private void MakeRoomForFrames(RectangleF[] boxes, (float Top, float Bottom)[] ranks, List<float> middles, Func<float, int> rankOf, float rankGap) {
+    // The name of a frame stands above its boxes, so it takes room between ranks only where those follow downwards.
     var up = _direction == LayeredGraphDirection.BottomUp;
+    var sideways = _direction is LayeredGraphDirection.LeftRight or LayeredGraphDirection.RightLeft;
+    var header = sideways ? 0 : _options.Header;
     var ends = new (int First, int Last, float Top, float Bottom)[this.Frames.Length];
     Array.Fill(ends, (int.MaxValue, -1, float.MaxValue, float.MinValue));
     for (var i = 0; i < boxes.Length; ++i)
       if (_options.FrameOf![i] is >= 0 and var frame) {
         var rank = rankOf(boxes[i].Y + boxes[i].Height / 2);
-        Include(frame, (rank, rank, boxes[i].Top, boxes[i].Bottom));
+        var margin = sideways ? _options.Margins?[i] ?? 0 : 0;
+        Include(frame, (rank, rank, boxes[i].Top - margin, boxes[i].Bottom + margin));
       }
 
     for (var i = ends.Length - 1; i >= 0; --i) {
@@ -186,13 +191,26 @@ internal sealed class LayeredDiagram {
       if (end.Last < 0)
         continue;
 
-      end.Top -= _FramePadding + (up ? 0 : _options.Header);
-      end.Bottom += _FramePadding + (up ? _options.Header : 0);
+      end.Top -= _FramePadding + (up ? 0 : header);
+      end.Bottom += _FramePadding + (up ? header : 0);
       ranks[end.First].Top = Math.Min(ranks[end.First].Top, end.Top);
       ranks[end.Last].Bottom = Math.Max(ranks[end.Last].Bottom, end.Bottom);
       if (_options.FrameParents[i] >= 0)
         Include(_options.FrameParents[i], end);
     }
+
+    var rankOfBox = new int[boxes.Length];
+    for (var i = 0; i < boxes.Length; ++i)
+      rankOfBox[i] = rankOf(boxes[i].Y + boxes[i].Height / 2);
+    var moved = new float[ranks.Length];
+    for (var i = 1; i < ranks.Length; ++i) {
+      moved[i] = ranks[i - 1].Bottom + rankGap - ranks[i].Top;
+      ranks[i] = (ranks[i].Top + moved[i], ranks[i].Bottom + moved[i]);
+      middles[i] += moved[i];
+    }
+
+    for (var i = 0; i < boxes.Length; ++i)
+      boxes[i].Y += moved[rankOfBox[i]];
 
     void Include(int frame, (int First, int Last, float Top, float Bottom) part) {
       ref var end = ref ends[frame];
@@ -346,7 +364,7 @@ internal sealed class LayeredDiagram {
   }
 
   /// <summary>The heights the layout put nodes and bends at, from the top, with the part of the picture each rank takes.</summary>
-  private static (float Top, float Bottom)[] Ranks(RectangleF[] boxes, GraphLayoutEdge[] links, out Func<float, int> rankOf) {
+  private static (float Top, float Bottom)[] Ranks(RectangleF[] boxes, GraphLayoutEdge[] links, out List<float> middles, out Func<float, int> rankOf) {
     var heights = new List<float>();
     foreach (var box in boxes)
       heights.Add(box.Y + box.Height / 2);
@@ -355,15 +373,15 @@ internal sealed class LayeredDiagram {
         heights.Add(bend.Y);
 
     heights.Sort();
-    var middles = new List<float>();
+    var found = middles = [];
     foreach (var height in heights)
       if (middles.Count == 0 || height - middles[^1] > 1)
         middles.Add(height);
 
     rankOf = y => {
-      var at = middles.BinarySearch(y);
+      var at = found.BinarySearch(y);
       at = at < 0 ? ~at : at;
-      return at > 0 && (at == middles.Count || y - middles[at - 1] < middles[at] - y) ? at - 1 : at;
+      return at > 0 && (at == found.Count || y - found[at - 1] < found[at] - y) ? at - 1 : at;
     };
     var ranks = new (float Top, float Bottom)[middles.Count];
     for (var i = 0; i < ranks.Length; ++i)
@@ -377,7 +395,7 @@ internal sealed class LayeredDiagram {
   }
 
   /// <summary>Notes where a way passes each rank between its ends.</summary>
-  private static void Follow(Way way, RectangleF[] boxes, PointF[]? bends, Func<float, int> rankOf) {
+  private static void Follow(Way way, RectangleF[] boxes, PointF[]? bends, List<float> middles, Func<float, int> rankOf) {
     if (way.From == way.To)
       return;
 
@@ -390,7 +408,7 @@ internal sealed class LayeredDiagram {
     Array.Fill(way.X, float.NaN);
     foreach (var bend in bends ?? []) {
       var rank = rankOf(bend.Y) - way.First;
-      if (rank > 0 && rank < way.X.Length - 1)
+      if (rank > 0 && rank < way.X.Length - 1 && Math.Abs(bend.Y - middles[way.First + rank]) <= 1)
         way.X[rank] = bend.X;
     }
 
