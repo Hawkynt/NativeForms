@@ -46,17 +46,8 @@ public sealed class NetworkRenderer : DiagramRenderer {
     var radii = NodeSizes.Radii(nodes, this.MinNodeSize, this.MaxNodeSize);
     var anyFixed = false;
     for (var i = 0; i < bodies.Length; ++i) {
-      var label = context.Measure(nodes[i].Text);
-      ref var body = ref bodies[i];
       index.Add(nodes[i], i);
-      body.Radius = radii[i];
-      body.LabelWidth = Math.Min(_WidestLabel, label.Width);
-      body.LabelHeight = label.Height;
-      body.Reach = radii[i] + 14;
-      var radius = 10 * Math.Sqrt(0.5 + i);
-      var angle = i * Math.PI * (3 - Math.Sqrt(5));
-      body.X = radius * Math.Cos(angle);
-      body.Y = radius * Math.Sin(angle);
+      bodies[i] = Start(i, radii[i], context.Measure(nodes[i].Text));
       anyFixed |= nodes[i].Position != PointF.Empty;
     }
 
@@ -100,6 +91,37 @@ public sealed class NetworkRenderer : DiagramRenderer {
     Simulate(bodies, springs, middleX, middleY);
     Separate(bodies);
     this.Draw(context, nodes, bodies, edges);
+  }
+
+  /// <summary>Places boxes of a size, with their names below, by the links between them; the result is the middle of each box.</summary>
+  internal static PointF[] Arrange(ReadOnlySpan<SizeF> names, float radius, List<(int Source, int Target, float LabelWidth)> links) {
+    var bodies = new Body[names.Length];
+    for (var i = 0; i < bodies.Length; ++i)
+      bodies[i] = Start(i, radius, names[i]);
+
+    var springs = new List<Spring>(links.Count);
+    foreach (var (source, target, width) in links) {
+      if (source == target)
+        continue;
+
+      ++bodies[source].Links;
+      ++bodies[target].Links;
+      springs.Add(new(source, target, 2 * radius + 55 + width));
+    }
+
+    Simulate(bodies, springs, 0, 0);
+    Separate(bodies);
+    var places = new PointF[bodies.Length];
+    for (var i = 0; i < places.Length; ++i)
+      places[i] = new((float)bodies[i].X, (float)bodies[i].Y);
+    return places;
+  }
+
+  /// <summary>A body at its place on d3's spiral.</summary>
+  private static Body Start(int index, float radius, SizeF label) {
+    var way = 10 * Math.Sqrt(0.5 + index);
+    var (sin, cos) = Math.SinCos(index * Math.PI * (3 - Math.Sqrt(5)));
+    return new() { Radius = radius, LabelWidth = Math.Min(_WidestLabel, label.Width), LabelHeight = label.Height, Reach = radius + 14, X = way * cos, Y = way * sin };
   }
 
   private static void Simulate(Body[] bodies, List<Spring> springs, double middleX, double middleY) {

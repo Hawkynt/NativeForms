@@ -21,6 +21,14 @@ internal sealed class DiagramData(DiagramControl owner) {
   private DiagramCollection<DiagramEntity>? _entities;
   private DiagramCollection<DiagramRelationship>? _relationships;
   private DiagramCollection<DiagramDataFlowElement>? _dataFlowElements;
+  private DiagramCollection<DiagramGitCommit>? _gitCommits;
+  private DiagramCollection<DiagramGitBranch>? _gitBranches;
+  private DiagramCollection<DiagramRequirement>? _requirements;
+  private DiagramCollection<DiagramRequirementRelation>? _requirementRelations;
+  private DiagramCollection<DiagramRack>? _racks;
+  private DiagramCollection<DiagramRackDevice>? _rackDevices;
+  private DiagramCollection<DiagramPacketField>? _packetFields;
+  private DiagramCollection<DiagramByteField>? _byteFields;
 
   internal DiagramCollection<DiagramNode> Nodes => _nodes ??= new(owner);
   internal DiagramCollection<DiagramEdge> Edges => _edges ??= new(owner);
@@ -41,6 +49,14 @@ internal sealed class DiagramData(DiagramControl owner) {
   internal DiagramCollection<DiagramEntity> Entities => _entities ??= new(owner);
   internal DiagramCollection<DiagramRelationship> Relationships => _relationships ??= new(owner);
   internal DiagramCollection<DiagramDataFlowElement> DataFlowElements => _dataFlowElements ??= new(owner);
+  internal DiagramCollection<DiagramGitCommit> GitCommits => _gitCommits ??= new(owner);
+  internal DiagramCollection<DiagramGitBranch> GitBranches => _gitBranches ??= new(owner);
+  internal DiagramCollection<DiagramRequirement> Requirements => _requirements ??= new(owner);
+  internal DiagramCollection<DiagramRequirementRelation> RequirementRelations => _requirementRelations ??= new(owner);
+  internal DiagramCollection<DiagramRack> Racks => _racks ??= new(owner);
+  internal DiagramCollection<DiagramRackDevice> RackDevices => _rackDevices ??= new(owner);
+  internal DiagramCollection<DiagramPacketField> PacketFields => _packetFields ??= new(owner);
+  internal DiagramCollection<DiagramByteField> ByteFields => _byteFields ??= new(owner);
 
   /// <summary>Nodes that stand for ids only edges or links name.</summary>
   internal Dictionary<string, DiagramNode> Implied => field ??= new(StringComparer.Ordinal);
@@ -65,6 +81,14 @@ internal sealed class DiagramData(DiagramControl owner) {
     _entities?.Clear();
     _relationships?.Clear();
     _dataFlowElements?.Clear();
+    _gitCommits?.Clear();
+    _gitBranches?.Clear();
+    _requirements?.Clear();
+    _requirementRelations?.Clear();
+    _racks?.Clear();
+    _rackDevices?.Clear();
+    _packetFields?.Clear();
+    _byteFields?.Clear();
     this.Implied.Clear();
   }
 }

@@ -5,7 +5,7 @@
     <RootNamespace>Hawkynt.NativeForms.Diagrams</RootNamespace>
     <PackageId>Hawkynt.NativeForms.Diagrams</PackageId>
     <Version>1.0.0</Version>
-    <Description>Diagrams for NativeForms: an owner-drawn DiagramControl with Sankey, chord, arc, network, tree, dendrogram, flow chart, the twelve UML diagrams, entity relationship and data flow diagrams, automatic layout, zoom, pan, hit testing, selection, tips and animation, drawn through the toolkit's graphics in the platform's theme. A separate package, so the core stays small.</Description>
+    <Description>Diagrams for NativeForms: an owner-drawn DiagramControl with Sankey, chord, arc, network, tree, dendrogram, flow chart, the twelve UML diagrams, entity relationship and data flow diagrams, the C4 model, Git graphs, requirements, blocks, racks, networks, packets, registers and waveforms, automatic layout, zoom, pan, hit testing, selection, tips and animation, drawn through the toolkit's graphics in the platform's theme. A separate package, so the core stays small.</Description>
     <PackageTags>ui;winforms;gui;cross-platform;native;diagram;uml;erd;flowchart;sankey;network;tree;aot;trimming</PackageTags>
 
     <!-- Ships a .snupkg to nuget.org's symbol server, which needs a real portable PDB; this

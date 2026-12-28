@@ -33,6 +33,9 @@ public sealed class DiagramNode : DiagramElement {
   /// <summary>What the node belongs to: nodes of a group share a colour, which the legend names.</summary>
   public string? Group { get; set => this.Set(ref field, value); }
 
+  /// <summary>A sentence about the node, which the C4 types write below its name.</summary>
+  public string? Description { get; set => this.Set(ref field, value); }
+
   /// <summary>The outline of the node where the type draws one.</summary>
   public DiagramNodeShape Shape { get; set => this.Set(ref field, value); } = DiagramNodeShape.RoundedRectangle;
 

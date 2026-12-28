@@ -349,7 +349,7 @@ internal sealed class UmlDiagramTests {
       for (var x = plot.Left; x < plot.Right; x += 7)
         if (diagram.HitTest(x, y) is { Element: { } element } hit)
           Assert.That(hit.ElementType, Is.EqualTo(element switch {
-            DiagramEdge or DiagramClassRelation or DiagramMessage or DiagramRelationship => DiagramHitTestElement.Edge,
+            DiagramEdge or DiagramClassRelation or DiagramMessage or DiagramRelationship or DiagramRequirementRelation => DiagramHitTestElement.Edge,
             DiagramSankeyLink => DiagramHitTestElement.Link,
             _ => DiagramHitTestElement.Node,
           }), element.ToString());
