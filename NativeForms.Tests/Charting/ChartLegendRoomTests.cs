@@ -111,4 +111,14 @@ internal sealed class ChartLegendRoomTests {
       Assert.That(labels.Cut);
     });
   }
+
+  [Test]
+  public void Given_a_short_plot_Then_its_axis_still_has_steps_that_fit_the_values() {
+    var chart = Realize(ChartType.RangePlot, new(272, 150), ChartDocking.None, ["Temperature"], ["Jan"]);
+    chart.Series[0].Points.Clear();
+    chart.Series[0].Points.AddXY("Jan", -2, 4);
+    chart.Series[0].Points.AddXY("Jul", 14, 26);
+    chart.EnsureLayout(null);
+    Assert.That((chart.DefaultArea.Context.YMin, chart.DefaultArea.Context.YMax), Is.EqualTo((-20d, 40d)));
+  }
 }
