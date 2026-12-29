@@ -422,7 +422,7 @@ public partial class Chart {
   protected override void OnMouseUp(MouseEventArgs e) {
     ArgumentNullException.ThrowIfNull(e);
     base.OnMouseUp(e);
-    if (_view is not { } state || e.Button != MouseButtons.Left)
+    if (this.ReleaseAnnotation(new(e.X, e.Y), e.Button) || _view is not { } state || e.Button != MouseButtons.Left)
       return;
 
     state.Bar = null;

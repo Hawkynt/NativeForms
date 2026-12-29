@@ -38,6 +38,7 @@ public partial class Chart {
     } else if (_implicitLegend is { } implicitLegend && this.ShowLegend)
       this.PaintLegend(g, theme, implicitLegend);
 
+    this.PaintAnnotations(g);
     if (borderWidth > 0 && !skinned) {
       var width = borderWidth;
       var frame = new Rectangle(width / 2, width / 2, Math.Max(0, this.Width - width), Math.Max(0, this.Height - width));

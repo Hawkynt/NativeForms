@@ -38,7 +38,7 @@ public abstract class ChartElement {
   }
 
   /// <summary>The element changed in a way that moves geometry: the chart lays itself out again.</summary>
-  private protected void Changed() => this.Chart?.ModelChanged();
+  private protected virtual void Changed() => this.Chart?.ModelChanged();
 
   /// <summary>The element changed only in how it is painted: the chart repaints from its cached geometry.</summary>
   private protected void Repaint() => this.Chart?.Invalidate();

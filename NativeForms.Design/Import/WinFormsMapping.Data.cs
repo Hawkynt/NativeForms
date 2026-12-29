@@ -1897,10 +1897,11 @@ public sealed partial class WinFormsMapping {
         Drop("SuppressExceptions", "The NativeForms chart does not throw while it lays out or paints."),
       ],
       Events = [
-        ..Same("Customize", "PrePaint", "PostPaint", "AxisViewChanging", "AxisViewChanged", "AxisScrollBarClicked", "CursorPositionChanging", "CursorPositionChanged", "SelectionRangeChanging", "SelectionRangeChanged"),
+        ..Same("Customize", "PrePaint", "PostPaint", "AxisViewChanging", "AxisViewChanged", "AxisScrollBarClicked", "CursorPositionChanging", "CursorPositionChanged", "SelectionRangeChanging", "SelectionRangeChanged",
+          "AnnotationPositionChanging", "AnnotationPositionChanged", "AnnotationSelectionChanged", "AnnotationPlaced"),
       ],
       Methods = [
-        ..Same("ChartAreas.Add", "Series.Add", "Legends.Add", "Titles.Add", "ResetAutoValues"),
+        ..Same("ChartAreas.Add", "Series.Add", "Legends.Add", "Titles.Add", "Annotations.Add", "ResetAutoValues"),
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
       ],
@@ -2067,6 +2068,62 @@ public sealed partial class WinFormsMapping {
         Convert("HeaderFont", WinFormsConversion.Font),
       ],
     },
+    Base(Charting + "Annotation", Charting + "ChartNamedElement", ChartTarget + "ChartAnnotation") with {
+      Properties = [
+        ..Same("X", "Y", "Width", "Height", "IsSizeAlwaysRelative", "AnchorX", "AnchorY", "AnchorOffsetX", "AnchorOffsetY", "AnchorAlignment", "AnchorDataPoint", "AnchorDataPointName", "AxisX", "AxisY", "AxisXName",
+          "ClipToChartArea", "BackColor", "BackHatchStyle", "BackGradientStyle", "BackSecondaryColor", "LineColor", "LineWidth", "LineDashStyle", "ForeColor", "Alignment", "TextStyle", "ShadowColor", "ShadowOffset",
+          "Visible", "ToolTip", "AllowSelecting", "AllowMoving", "AllowAnchorMoving", "AllowResizing", "IsSelected", "AnnotationGroup"),
+        Rename("YAxisName", "AxisYName"),
+        Convert("Font", WinFormsConversion.Font),
+        Drop("AllowTextEditing", NoAnnotationEditing, "false") with { Loss = NoAnnotationEditing },
+      ],
+      Methods = [..Same("SetAnchor", "ResizeToContent", "BringToFront", "SendToBack", "BeginPlacement", "EndPlacement")],
+    },
+    Map(Charting + "TextAnnotation", Charting + "Annotation", ChartTarget + "TextAnnotation") with {
+      Properties = [
+        ..Same("Text"),
+        Drop("IsMultiline", "It only says whether the user can type several lines; the text is drawn with its line breaks."),
+      ],
+    },
+    Map(Charting + "RectangleAnnotation", Charting + "TextAnnotation", ChartTarget + "RectangleAnnotation"),
+    Map(Charting + "EllipseAnnotation", Charting + "TextAnnotation", ChartTarget + "EllipseAnnotation"),
+    Map(Charting + "Border3DAnnotation", Charting + "RectangleAnnotation", ChartTarget + "Border3DAnnotation") with {
+      Properties = [..Same("BorderSkin")],
+    },
+    Map(Charting + "CalloutAnnotation", Charting + "TextAnnotation", ChartTarget + "CalloutAnnotation") with {
+      Properties = [..Same("CalloutStyle", "CalloutAnchorCap")],
+    },
+    Map(Charting + "LineAnnotation", Charting + "Annotation", ChartTarget + "LineAnnotation") with {
+      Properties = [
+        ..Same("StartCap", "EndCap"),
+        Rename("IsInfinitive", "IsInfinite"),
+      ],
+    },
+    Map(Charting + "VerticalLineAnnotation", Charting + "LineAnnotation", ChartTarget + "VerticalLineAnnotation"),
+    Map(Charting + "HorizontalLineAnnotation", Charting + "LineAnnotation", ChartTarget + "HorizontalLineAnnotation"),
+    Map(Charting + "ArrowAnnotation", Charting + "Annotation", ChartTarget + "ArrowAnnotation") with {
+      Properties = [..Same("ArrowStyle", "ArrowSize")],
+    },
+    Map(Charting + "PolylineAnnotation", Charting + "Annotation", ChartTarget + "PolylineAnnotation") with {
+      Properties = [
+        ..Same("StartCap", "EndCap", "IsFreeDrawPlacement", "AllowPathEditing"),
+        Rename("GraphicsPathPoints", "PathPoints"),
+        Translate("GraphicsPath", new() { Set = "{target}.SetPath({value}.PathPoints, {value}.PathTypes);" }, "The points of the path are copied; later changes of the path do not reach the annotation.") with { SourceType = "global::Hawkynt.NativeForms.WinForms.Drawing.GraphicsPath" },
+      ],
+      Methods = [Rename("GraphicsPathPoints.Add", "PathPoints.Add")],
+    },
+    Map(Charting + "PolygonAnnotation", Charting + "PolylineAnnotation", ChartTarget + "PolygonAnnotation"),
+    Map(Charting + "AnnotationPathPoint", null, ChartTarget + "AnnotationPathPoint") with {
+      Properties = [..Same("X", "Y")],
+    },
+    Map(Charting + "AnnotationGroup", Charting + "Annotation", ChartTarget + "ChartAnnotationGroup") with {
+      Note = "The group draws nothing itself; its look is that of its annotations.",
+      Properties = [..Same("Annotations")],
+      Methods = [..Same("Annotations.Add")],
+    },
+    Map(Charting + "AnnotationPositionChangingEventArgs", null, ChartTarget + "ChartAnnotationPositionChangingEventArgs") with {
+      Properties = [..Same("Annotation", "NewLocationX", "NewLocationY", "NewSizeWidth", "NewSizeHeight", "NewAnchorLocationX", "NewAnchorLocationY", "NewPosition", "NewAnchorLocation")],
+    },
     Map(Charting + "Margins", null, ChartTarget + "LegendMargins") with {
       Properties = [..Same("Top", "Bottom", "Left", "Right")],
     },
@@ -2232,6 +2289,10 @@ public sealed partial class WinFormsMapping {
     EnumMap(Charting + "GridTickTypes", "Charting.ChartGridTickTypes", "None", "TickMark", "Gridline", "All"),
     EnumMap(Charting + "ChartDashStyle", "Charting.ChartLineStyle", "NotSet=Solid", "Dash", "DashDot", "DashDotDot", "Dot", "Solid"),
     EnumMap(Charting + "LabelAutoFitStyles", "Charting.ChartLabelAutoFitStyles", "None", "IncreaseFont", "DecreaseFont", "StaggeredLabels", "LabelsAngleStep30", "LabelsAngleStep45", "LabelsAngleStep90", "WordWrap"),
+    EnumMap(Charting + "ArrowStyle", "Charting.ChartArrowAnnotationStyle", "Simple", "DoubleArrow", "Tailed"),
+    EnumMap(Charting + "CalloutStyle", "Charting.ChartCalloutStyle", "SimpleLine", "Borderline", "Cloud", "Rectangle", "RoundedRectangle", "Ellipse", "Perspective"),
+    EnumMap(Charting + "LineAnchorCapStyle", "Charting.ChartLineCapStyle", "None", "Arrow", "Diamond", "Square", "Round"),
+    EnumMap(Charting + "TextStyle", "Charting.ChartTextStyle", "Default", "Shadow", "Emboss", "Embed", "Frame"),
     EnumMap(Charting + "AxisArrowStyle", "Charting.ChartAxisArrowStyle", "None", "Triangle", "SharpTriangle", "Lines"),
     EnumMap(Charting + "IntervalAutoMode", "Charting.ChartIntervalAutoMode", "FixedCount", "VariableCount"),
     EnumMap(Charting + "BreakLineStyle", "Charting.ChartBreakLineStyle", "None", "Straight", "Wave", "Ragged"),
@@ -2242,7 +2303,7 @@ public sealed partial class WinFormsMapping {
     EnumMap(Charting + "Docking", "Charting.ChartDocking", "Top", "Right", "Bottom", "Left"),
     EnumMap(Charting + "AxisType", "Charting.ChartAxisType", "Primary", "Secondary"),
     EnumMap(Charting + "ChartColorPalette", "Charting.ChartColorPalette", "None=Custom", "Bright", "Grayscale", "Excel", "Light", "Pastel", "EarthTones", "SemiTransparent", "Berry", "Chocolate", "Fire", "SeaGreen", "BrightPastel"),
-    EnumMap(Charting + "ChartElementType", "Charting.ChartHitTestElement", "Nothing=None", "Title", "PlottingArea=PlotArea", "Axis", "TickMarks", "Gridlines", "StripLines", "AxisLabelImage=Axis", "AxisLabels=AxisLabel", "AxisTitle", "ScrollBarThumbTracker", "ScrollBarSmallDecrement", "ScrollBarSmallIncrement", "ScrollBarLargeDecrement", "ScrollBarLargeIncrement", "ScrollBarZoomReset", "DataPoint", "DataPointLabel", "LegendArea=Legend", "LegendTitle", "LegendHeader", "LegendItem", "Annotation="),
+    EnumMap(Charting + "ChartElementType", "Charting.ChartHitTestElement", "Nothing=None", "Title", "PlottingArea=PlotArea", "Axis", "TickMarks", "Gridlines", "StripLines", "AxisLabelImage=Axis", "AxisLabels=AxisLabel", "AxisTitle", "ScrollBarThumbTracker", "ScrollBarSmallDecrement", "ScrollBarSmallIncrement", "ScrollBarLargeDecrement", "ScrollBarLargeIncrement", "ScrollBarZoomReset", "DataPoint", "DataPointLabel", "LegendArea=Legend", "LegendTitle", "LegendHeader", "LegendItem", "Annotation"),
   ];
 
   /// <summary>
@@ -2310,6 +2371,8 @@ public sealed partial class WinFormsMapping {
 
   /// <summary>A member under the same name whose use differs a little; the note says how.</summary>
   private static WinFormsMemberMap SameWith(string name, string note) => new(name, WinFormsMemberKind.Same, name, Note: note);
+
+  private const string NoAnnotationEditing = "The user cannot type into an annotation; its Text can be set by code.";
 
   /// <summary>One member under the same name, for a mapping that needs more (<see cref="WinFormsMemberMap.DefaultDiffers"/>).</summary>
   private static WinFormsMemberMap Plain(string name) => new(name, WinFormsMemberKind.Same, name);

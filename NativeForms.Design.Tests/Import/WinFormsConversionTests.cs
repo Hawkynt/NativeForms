@@ -2702,6 +2702,46 @@ internal sealed class WinFormsConversionTests {
     Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
   }
 
+  [Test]
+  public void Given_a_chart_with_annotations_Then_they_convert_and_compile() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                System.Windows.Forms.DataVisualization.Charting.CalloutAnnotation calloutAnnotation1 = new System.Windows.Forms.DataVisualization.Charting.CalloutAnnotation();
+                calloutAnnotation1.AnchorDataPointName = "Sales\\r0";
+                calloutAnnotation1.CalloutStyle = System.Windows.Forms.DataVisualization.Charting.CalloutStyle.Cloud;
+                calloutAnnotation1.YAxisName = "ChartArea1\\rY";
+                calloutAnnotation1.Font = new System.Drawing.Font("Arial", 9F);
+                calloutAnnotation1.Name = "Callout1";
+                calloutAnnotation1.Text = "Here";
+                this.chart1.Annotations.Add(calloutAnnotation1);
+                this.chart1.AnnotationPositionChanging += new System.EventHandler<System.Windows.Forms.DataVisualization.Charting.AnnotationPositionChangingEventArgs>(this.chart1_Moving);
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            var line = new LineAnnotation { IsInfinitive = true, EndCap = LineAnchorCapStyle.Arrow, LineDashStyle = ChartDashStyle.Dash };
+            line.AxisX = chart1.ChartAreas[0].AxisX;
+            line.SetAnchor(chart1.Series[0].Points[0], chart1.Series[0].Points[1]);
+            chart1.Annotations.Add(line);
+            var path = new System.Drawing.Drawing2D.GraphicsPath();
+            path.AddPolygon(new[] { new System.Drawing.PointF(0, 0), new System.Drawing.PointF(100, 0), new System.Drawing.PointF(50, 100) });
+            var star = new AnnotationGroup();
+            PolygonAnnotation shape = new PolygonAnnotation { Name = "Star" };
+            shape.GraphicsPath = path;
+            shape.GraphicsPathPoints.Add(new AnnotationPathPoint(5, 5));
+            star.Annotations.Add(shape);
+            star.Annotations["Star"].BackColor = System.Drawing.Color.Yellow;
+            chart1.Annotations.Add(star);
+            ((CalloutAnnotation)chart1.Annotations["Callout1"]).CalloutAnchorCap = LineAnchorCapStyle.Round;
+            chart1.Annotations[0].TextStyle = TextStyle.Emboss;
+            if (chart1.HitTest(1, 1).ChartElementType == ChartElementType.Annotation) chart1.Annotations[0].BringToFront();
+        """).Replace("public Report()", "private void chart1_Moving(object sender, AnnotationPositionChangingEventArgs e) { Annotation moved = e.Annotation; e.NewLocationX = e.NewPosition.X + 1; moved.LineWidth = 2; } public Report()"),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+    Assert.That(result.Files["Report.cs"], Does.Contain("shape.SetPath(path.PathPoints, path.PathTypes);").And.Contain("ChartAnnotationGroup").And.Contain("IsInfinite = true"));
+  }
+
   // #1098: a solution's own type in a namespace below System.Windows.Forms is none of the framework's.
   [Test]
   public void Given_a_nested_type_declared_below_the_Windows_Forms_namespace_Then_it_keeps_its_name() {

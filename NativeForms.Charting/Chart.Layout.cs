@@ -17,8 +17,11 @@ public partial class Chart {
   /// <summary>Lays the chart out if the data, size or theme changed since the last pass.</summary>
   internal void EnsureLayout(IGraphics? graphics) {
     var size = new Size(this.Width, this.Height);
-    if (_layoutValid && size == _layoutSize && ReferenceEquals(_layoutTheme, this.Theme) && _layoutBackColor == this.BackColor)
+    if (_layoutValid && size == _layoutSize && ReferenceEquals(_layoutTheme, this.Theme) && _layoutBackColor == this.BackColor) {
+      if (_notes is { IsStale: true })
+        this.LayoutAnnotations();
       return;
+    }
 
     _inLayout = true;
     _measuring = graphics;
@@ -52,7 +55,7 @@ public partial class Chart {
   }
 
   /// <summary>The corner radius of a border skin in pixels at 96 dpi.</summary>
-  private const float SkinRadius = 15;
+  internal const float SkinRadius = 15;
 
   private double DpiScale => this.Backend?.GetDpiScale() ?? 1;
 
@@ -87,6 +90,7 @@ public partial class Chart {
     this.LayoutTitles(ref bounds, font, titleBand);
     this.LayoutLegends(ref bounds, font);
     this.LayoutAreas(bounds, font);
+    this.LayoutAnnotations();
   }
 
   private static bool AllAtZero(ChartSeries series) {

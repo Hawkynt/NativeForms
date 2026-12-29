@@ -656,6 +656,9 @@ public enum ChartHitTestElement {
   /// <summary>The headings of a legend's columns.</summary>
   LegendHeader,
 
+  /// <summary>An annotation (<see cref="Charting.Chart.Annotations"/>); the object of the result is the <see cref="ChartAnnotation"/>.</summary>
+  Annotation,
+
   /// <summary>The plot area of a chart area, where nothing else is.</summary>
   PlotArea,
 
