@@ -2836,6 +2836,96 @@ internal sealed class WinFormsConversionTests {
     Assert.That(result.Files["Report.cs"], Does.Contain("chart1.SaveImage(System.IO.Stream.Null, (__picture, __stream) => __picture.Save(__stream, ").And.Contain("PrintPaint(ev.Graphics, place)").And.Contain("PrintPaint(g.Surface, "));
   }
 
+  // #1098: GDI+ drawing over the parts of a chart, tips of the application's own, points found and copied, items in order.
+  [Test]
+  public void Given_a_chart_with_paint_and_tip_handlers_Then_they_convert_and_compile() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                this.chart1.PostPaint += new System.EventHandler<System.Windows.Forms.DataVisualization.Charting.ChartPaintEventArgs>(this.chart1_PostPaint);
+                this.chart1.GetToolTipText += new System.EventHandler<System.Windows.Forms.DataVisualization.Charting.ToolTipEventArgs>(this.chart1_Tip);
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            DataPoint most = chart1.Series[0].Points.FindMaxByValue();
+            chart1.Series[0].Points.Add(most.Clone());
+            chart1.Legends[0].LegendItemOrder = LegendItemOrder.ReversedSeriesOrder;
+            if (Text.Length > 3)
+                chart1.AntiAliasing = AntiAliasingStyles.All;
+            else
+                chart1.AntiAliasing = AntiAliasingStyles.Graphics;
+            double at = chart1.ChartAreas[0].AxisY.GetPosition(most.YValues[0]);
+        """).Replace("public Report()", """
+        private void chart1_Tip(object sender, System.Windows.Forms.DataVisualization.Charting.ToolTipEventArgs e) {
+            if (e.HitTestResult.ChartElementType == ChartElementType.Axis) e.Text = e.HitTestResult.Axis.Name + e.X;
+        }
+        private void Mark(ChartGraphics on, System.Drawing.PointF at) {
+            on.Graphics.DrawEllipse(System.Drawing.Pens.Red, at.X, at.Y, 5, 5);
+        }
+        private void chart1_PostPaint(object sender, ChartPaintEventArgs e) {
+            Mark(e.ChartGraphics, e.ChartGraphics.GetAbsolutePoint(new System.Drawing.PointF(50, 50)));
+            if (e.ChartElement is ChartArea) {
+                ChartArea area = (ChartArea)e.ChartElement;
+                System.Drawing.RectangleF rect = e.ChartGraphics.GetAbsoluteRectangle(area.Position.ToRectangleF());
+                System.Drawing.SizeF size = e.ChartGraphics.GetRelativeSize(e.ChartGraphics.Graphics.MeasureString("Total", Font));
+                rect.X = (float)e.ChartGraphics.GetPositionFromAxis("ChartArea1", AxisName.X, 1) + size.Width;
+                e.ChartGraphics.Graphics.DrawRectangle(new System.Drawing.Pen(System.Drawing.Color.Red), rect.X, rect.Y, rect.Width, rect.Height);
+            }
+        }
+        public Report()
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+    Assert.That(result.Files["Report.cs"], Does.Contain("LegendItemOrder.SameAsSeriesOrder").And.Contain("using var __graphics = new global::Hawkynt.NativeForms.WinForms.Drawing.Graphics(e.ChartGraphics.Graphics);").And.Not.Contain("AntiAliasing"));
+  }
+
+  // #1096, #1098: images by name or path, on surfaces, as markers, in legends and as annotations, and patterns of surfaces.
+  [Test]
+  public void Given_a_chart_with_images_Then_they_convert_and_compile() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                System.Windows.Forms.DataVisualization.Charting.LegendItem item1 = new System.Windows.Forms.DataVisualization.Charting.LegendItem();
+                System.Windows.Forms.DataVisualization.Charting.LegendCell cell1 = new System.Windows.Forms.DataVisualization.Charting.LegendCell();
+                cell1.CellType = System.Windows.Forms.DataVisualization.Charting.LegendCellType.Image;
+                cell1.Image = "arrow.png";
+                cell1.ImageSize = new System.Drawing.Size(150, 100);
+                cell1.ImageTransparentColor = System.Drawing.Color.Red;
+                item1.Cells.Add(cell1);
+                legend1.CustomItems.Add(item1);
+                chartArea1.BackHatchStyle = System.Windows.Forms.DataVisualization.Charting.ChartHatchStyle.Cross;
+                chartArea1.BackImageAlignment = System.Windows.Forms.DataVisualization.Charting.ChartImageAlignmentStyle.Center;
+                chartArea1.BackImageWrapMode = System.Windows.Forms.DataVisualization.Charting.ChartImageWrapMode.Unscaled;
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.Series[0].SmartLabelStyle.Enabled = true;
+            chart1.Series[0].SmartLabelStyle.CalloutStyle = LabelCalloutStyle.Box;
+            chart1.Series[0].SmartLabelStyle.AllowOutsidePlotArea = (LabelOutsidePlotAreaStyle)System.Enum.Parse(typeof(LabelOutsidePlotAreaStyle), "Partial");
+            chart1.Series[0].SmartLabelStyle.MovingDirection = LabelAlignmentStyles.Top | LabelAlignmentStyles.Bottom;
+            chart1.Series[0].EmptyPointStyle.Color = System.Drawing.Color.Gray;
+            chart1.Series[0].EmptyPointStyle.CustomProperties = "EmptyPointValue=Zero";
+            chart1.Images.Add(new NamedImage("Logo", new System.Drawing.Bitmap(20, 10)));
+            chart1.BackImage = "Logo";
+            chart1.BackImageTransparentColor = System.Drawing.Color.Red;
+            chart1.BackImageWrapMode = (ChartImageWrapMode)System.Enum.Parse(typeof(ChartImageWrapMode), "TileFlipX");
+            chart1.Series[0].MarkerImage = "Logo";
+            chart1.Series[0].Points[0].BackImage = "Logo";
+            chart1.Series[0].Points[0].MarkerImageTransparentColor = System.Drawing.Color.White;
+            ImageAnnotation annotation = new ImageAnnotation();
+            annotation.Image = "Logo";
+            annotation.ImageWrapMode = ChartImageWrapMode.Unscaled;
+            chart1.Annotations.Add(annotation);
+            LegendItem legendItem = new LegendItem("Split", System.Drawing.Color.Red, "");
+            legendItem.MarkerImage = "Logo";
+            chart1.Legends[0].CustomItems.Add(legendItem);
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+  }
+
   // #1098: a solution's own type in a namespace below System.Windows.Forms is none of the framework's.
   [Test]
   public void Given_a_nested_type_declared_below_the_Windows_Forms_namespace_Then_it_keeps_its_name() {

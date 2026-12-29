@@ -2681,8 +2681,18 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Saved and printed charts (#1098): `Chart.SaveImage` as PNG, JPEG, BMP, TIFF and GIF or through an encoder of the
     caller's, `CreateImage`, `Chart.Printing` with `PrintDocument`, `PrintPaint`, `PageSetup`, `PrintPreview` and `Print`;
     a page keeps turned text, paths and pattern fills (`ChartOutputTests`, `PrintDocumentTests`)
+  - [x] Hooks of the application (#1098): `PrePaint`/`PostPaint` for each part of the chart with its place and
+    `ChartGraphics`, `GetToolTipText`, `LegendItemOrder`, `FindByValue` and its kin, `ChartPoint.Clone`; an automatic
+    place tells where it lies; GDI+ drawing on `ChartGraphics.Graphics` converts on import (`ChartHookTests`)
   - [ ] Charts saved as metafiles (`ChartImageFormat.Emf`, `EmfPlus`, `EmfDual`) (#1098)
-  - [ ] Annotations: images and typing into a text (#1098)
+  - [x] Images (#1096, #1098): `Chart.Images` by name or files by path, over the chart, areas, legends, titles, strips, skins
+    and points (stretched, repeated or in their own size), as markers, bubbles, legend cells and `ImageAnnotation`, with a
+    colour left out; patterns on every surface, gradients on strips (`ChartImageTests`)
+  - [x] Labels make room (#1098): `ChartSeries.SmartLabelStyle` and `ChartAnnotation.SmartLabelStyle` with the sides, steps, limits
+    and callout lines of DataVisualization (`ChartSmartLabelTests`)
+  - [x] Empty points (#1098): `ChartSeries.EmptyPointStyle` draws lines, areas and markers over a gap, between the values around it
+    or at 0 (`ChartEmptyPointTests`)
+  - [ ] Annotations: typing into a text (#1098)
   - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
   - [ ] Series on `X2Axis` with a scale of its own (#1098)
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot

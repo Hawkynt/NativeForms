@@ -129,6 +129,8 @@ public sealed class AreaRenderer : ChartRenderer {
       }
 
       LineRenderer.DrawLines(context, graphics, series, series.BorderColor.IsEmpty ? series.EffectiveColor : series.BorderColor, false);
+      if (!this.IsStacked)
+        series.Look?.Empty?.Render(context, graphics, series, false, context.Baseline(series.YAxisType));
       DrawMarkers(context, graphics, series);
     }
   }

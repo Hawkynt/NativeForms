@@ -14,6 +14,12 @@ internal sealed class ChartCustomProperties {
 
   public string this[string name] => this.Find(name) is var at and >= 0 ? _all[at].Value : string.Empty;
 
+  public ChartCustomProperties Clone() {
+    var copy = new ChartCustomProperties();
+    copy._all.AddRange(_all);
+    return copy;
+  }
+
   public bool Contains(string name) => this.Find(name) >= 0;
 
   private int Find(string name) => _all.FindIndex(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));

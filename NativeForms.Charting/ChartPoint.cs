@@ -195,7 +195,7 @@ public partial class ChartPoint : ChartElement {
 /// or to items through selectors (<see cref="DataBind{T}(IEnumerable{T}, Func{T, double}, Func{T, double})"/>).
 /// Nothing reads members by name, so it is trim- and NativeAOT-safe.
 /// </summary>
-public sealed class ChartPointCollection : ChartElementCollection<ChartPoint> {
+public sealed partial class ChartPointCollection : ChartElementCollection<ChartPoint> {
   private readonly ChartSeries _series;
 
   internal ChartPointCollection(ChartSeries owner) : base(owner) => _series = owner;

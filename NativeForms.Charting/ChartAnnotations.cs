@@ -196,14 +196,50 @@ public class RectangleAnnotation : TextAnnotation {
     if (box.Width <= 0 || box.Height <= 0)
       return;
 
-    if (this.BackHatchStyle != ChartHatchStyle.None) {
-      Span<Point> corners = [box.Location, new(box.Right, box.Top), new(box.Right, box.Bottom), new(box.Left, box.Bottom)];
-      ShapePainter.Paint(g, chart, this, corners, shadow: shadow);
-      return;
-    }
-
-    SurfacePainter.Paint(g, box, this.BackColor, this.Surface, ShapePainter.LineColor(chart, this), chart.Scaled(this.LineWidth), shadow ? chart.ScaledOffset(this.ShadowOffset) : 0);
+    SurfacePainter.Paint(g, chart, box, this.BackColor, this.Surface, ShapePainter.LineColor(chart, this), chart.Scaled(this.LineWidth), shadow ? chart.ScaledOffset(this.ShadowOffset) : 0);
   }
+}
+
+/// <summary>An image over the chart, in its own size unless one is set.</summary>
+public class ImageAnnotation : ChartAnnotation {
+  /// <summary>An annotation without an image, which draws nothing.</summary>
+  public ImageAnnotation() { }
+
+  /// <summary>The image: a name in <see cref="Chart.Images"/> or the path of a file.</summary>
+  public string Image {
+    get => field;
+    set => this.Set(ref field, value ?? string.Empty);
+  } = string.Empty;
+
+  /// <summary>The colour of the image that is left out; <see cref="Color.Empty"/> (the default) for none.</summary>
+  public Color ImageTransparentColor {
+    get => field;
+    set => this.Look(ref field, value);
+  }
+
+  /// <summary>How the image fills the annotation; an unscaled one lies at <see cref="ChartAnnotation.Alignment"/>.</summary>
+  public ChartImageWrapMode ImageWrapMode {
+    get => field;
+    set => this.Look(ref field, value);
+  } = ChartImageWrapMode.Scaled;
+
+  internal override (double Width, double Height) ContentSize(Chart chart)
+    => chart.Picture(this.Image, this.ImageTransparentColor) is { } picture
+      ? (chart.Scaled(picture.Width) * 100.0 / chart.Extent.Width, chart.Scaled(picture.Height) * 100.0 / chart.Extent.Height)
+      : (double.NaN, double.NaN);
+
+  internal override void Paint(IGraphics g, Chart chart) => ImagePainter.Fill(g, chart, this.Box, this.Image, this.ImageTransparentColor, this.ImageWrapMode,
+    (TextAnnotation.Vertical(this.Alignment), TextAnnotation.Horizontal(this.Alignment)) switch {
+      (0, 0) => ChartImageAlignmentStyle.TopLeft,
+      (0, 1) => ChartImageAlignmentStyle.Top,
+      (0, _) => ChartImageAlignmentStyle.TopRight,
+      (1, 0) => ChartImageAlignmentStyle.Left,
+      (1, 1) => ChartImageAlignmentStyle.Center,
+      (1, _) => ChartImageAlignmentStyle.Right,
+      (_, 0) => ChartImageAlignmentStyle.BottomLeft,
+      (_, 1) => ChartImageAlignmentStyle.Bottom,
+      _ => ChartImageAlignmentStyle.BottomRight,
+    });
 }
 
 /// <summary>A text in an ellipse.</summary>
@@ -222,7 +258,7 @@ public class EllipseAnnotation : TextAnnotation {
 
   internal override void Paint(IGraphics g, Chart chart) {
     var box = this.Box;
-    if (this.BackHatchStyle == ChartHatchStyle.None && this.BackGradientStyle == ChartGradientStyle.None && this.LineDashStyle == ChartLineStyle.Solid && this.ShadowOffset == 0) {
+    if (this.Surface is not { Fills: true } && this.LineDashStyle == ChartLineStyle.Solid && this.ShadowOffset == 0) {
       if (this.BackColor.A > 0)
         g.FillEllipse(this.BackColor, box);
       if (this.LineWidth > 0)
@@ -266,7 +302,7 @@ public class Border3DAnnotation : RectangleAnnotation {
     if (this.BorderSkin.SkinStyle == ChartBorderSkinStyle.None)
       this.PaintBox(g, chart, true);
     else
-      BorderSkinPainter.Paint(g, this.BorderSkin, this.Box, chart.SkinCorner, chart.SkinCorner / Chart.SkinRadius, this.BackColor, this.BackGradientStyle, this.BackSecondaryColor, ShapePainter.LineColor(chart, this), chart.Scaled(this.LineWidth));
+      BorderSkinPainter.Paint(g, this.BorderSkin, this.Box, chart.SkinCorner, chart.SkinCorner / Chart.SkinRadius, this.BackColor, this.Surface, ShapePainter.LineColor(chart, this), chart.Scaled(this.LineWidth));
     this.PaintText(g, chart);
   }
 }

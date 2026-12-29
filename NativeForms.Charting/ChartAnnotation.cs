@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Globalization;
+using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Charting;
@@ -209,11 +210,15 @@ public abstract class ChartAnnotation : ChartSurfaceElement {
     set => this.Look(ref field, value);
   }
 
-  /// <summary>The pattern the surface is drawn in.</summary>
-  public ChartHatchStyle BackHatchStyle {
-    get => field;
-    set => this.Look(ref field, value);
-  }
+  /// <summary>How a text at an anchor makes room for the labels and for other annotations; it does unless it is switched off or placed by <see cref="X"/> and <see cref="Y"/>.</summary>
+  [DesignerBrowsable(false)]
+  public ChartSmartLabelStyle SmartLabelStyle => _smartLabels ??= new() { Parent = this };
+
+  private ChartSmartLabelStyle? _smartLabels;
+
+  /// <summary>The settings for making room, or <see langword="null"/> when the annotation keeps its place.</summary>
+  internal ChartSmartLabelStyle? MovesBy
+    => this is TextAnnotation && this.HasAnchor && double.IsNaN(this.X) && double.IsNaN(this.Y) && (_smartLabels ?? ChartSmartLabelStyle.Default) is { Enabled: true } style ? style : null;
 
   /// <summary>The colour of its lines; <see cref="Color.Empty"/> (the default) takes the theme's text colour.</summary>
   public Color LineColor {
@@ -266,7 +271,7 @@ public abstract class ChartAnnotation : ChartSurfaceElement {
   /// <summary>The text of the tip shown over it; empty for none.</summary>
   public string ToolTip { get; set => field = value ?? string.Empty; } = string.Empty;
 
-  private void Look<T>(ref T storage, T value) {
+  private protected void Look<T>(ref T storage, T value) {
     if (EqualityComparer<T>.Default.Equals(storage, value))
       return;
 

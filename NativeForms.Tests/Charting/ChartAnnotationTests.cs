@@ -66,12 +66,12 @@ internal sealed class ChartAnnotationTests {
 
   [Test]
   public void Attached_to_a_point_it_stands_above_its_bar() {
-    var text = this.Add(new RectangleAnnotation { Text = "Best", AnchorDataPoint = _chart.Series[0].Points[1] });
-    var top = this.TopOf(1);
+    var text = this.Add(new RectangleAnnotation { Text = "Best", AnchorDataPoint = _chart.Series[0].Points[0] });
+    var top = this.TopOf(0);
     Assert.Multiple(() => {
       Assert.That(text.Box.Bottom, Is.EqualTo(top.Y).Within(1));
       Assert.That(text.Box.X + text.Box.Width / 2, Is.EqualTo(top.X).Within(1));
-      Assert.That(text.AnchorDataPointName, Is.EqualTo(@"Sales\r1"));
+      Assert.That(text.AnchorDataPointName, Is.EqualTo(@"Sales\r0"));
     });
   }
 

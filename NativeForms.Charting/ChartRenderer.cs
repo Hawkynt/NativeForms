@@ -120,6 +120,8 @@ public abstract class ChartRenderer {
       Visible = series.Visible,
       ShowMarker = series.HasMarkers,
       MarkerStyle = series.MarkerStyle,
+      MarkerImage = series.MarkerImage,
+      MarkerImageTransparentColor = series.MarkerImageTransparentColor,
       Series = series,
       Tag = series,
     });
@@ -269,6 +271,8 @@ public abstract class ChartRenderer {
     for (var i = 0; i < geometry.LabelCount; ++i) {
       var point = series.Points.Items[geometry.LabelPoints[i]];
       var box = geometry.LabelBounds[i];
+      if (geometry.LabelCallouts is { } callouts && callouts[i].Side != 0)
+        LabelArranger.PaintCallout(graphics, context.Chart!, series.SmartLabelsOrDefault, box, callouts[i]);
       if (series.Look is not null || point.Look is not null) {
         // The ground reaches a little beyond the text.
         var ground = Rectangle.Inflate(box, context.Scale(2), context.Scale(1));
@@ -299,6 +303,12 @@ public abstract class ChartRenderer {
       var style = point.MarkerStyle ?? (series.HasMarkers ? series.MarkerStyle : fallback);
       if (step > 1 && pointIndex % step != 0 && point.MarkerStyle is null)
         style = ChartMarkerStyle.None;
+      else if ((point.Look ?? series.Look) is not null && point.MarkerImage is { Length: > 0 } image && ImagePainter.Marker(graphics, chart, geometry.Markers[i], image, point.MarkerImageTransparentColor, shadow: shadow)) {
+        if (chart.IsSelected(point))
+          graphics.DrawEllipse(context.Theme.SelectionBackground, Rectangle.Inflate(new Rectangle(geometry.Markers[i], Size.Empty), context.Scale(point.MarkerSize), context.Scale(point.MarkerSize)), 2);
+        continue;
+      }
+
       if (style == ChartMarkerStyle.None) {
         // A line without markers still shows which point the pointer rests on.
         if (!hovered)
@@ -343,6 +353,9 @@ public sealed class ChartRenderContext {
 
   /// <summary>The whole area, axes and labels included.</summary>
   public Rectangle Bounds { get; internal set; }
+
+  /// <summary>What the arranged labels of the area cover, for the annotations; <see langword="null"/> without any.</summary>
+  internal LabelObstacles? Labels { get; set; }
 
   /// <summary>Where the data is drawn.</summary>
   public Rectangle PlotArea { get; internal set; }
@@ -593,7 +606,7 @@ public sealed class ChartRenderContext {
 
     // Inside a shape the text's ink follows the fill, not the background.
     var fill = point.Color.IsEmpty ? series.EffectiveColor : point.Color;
-    geometry.AddLabel(text, box, index, size.Width <= inside.Width && size.Height <= inside.Height ? ShapeRenderer.InkOn(this, fill) : default);
+    geometry.AddLabel(text, box, index, size.Width <= inside.Width && size.Height <= inside.Height ? ShapeRenderer.InkOn(this, fill) : default, inside.IsEmpty ? anchor : SeriesGeometry.Fixed);
   }
 
   private static int Clamp(double pixel) => double.IsNaN(pixel) ? 0 : (int)Math.Round(Math.Clamp(pixel, -1e6, 1e6));
@@ -676,6 +689,34 @@ public sealed class SeriesGeometry {
 
   /// <summary>How many labels there are.</summary>
   public int LabelCount;
+
+  /// <summary>Stands in <see cref="LabelAnchors"/> for a label that keeps its place.</summary>
+  internal static readonly Point Fixed = new(int.MinValue, int.MinValue);
+
+  /// <summary>The point each label stands at and may move around, or <see cref="Fixed"/>.</summary>
+  internal Point[] LabelAnchors = [];
+
+  /// <summary>The labels that moved away from their points, by index; <see langword="null"/> while none ever did.</summary>
+  internal LabelCallout[]? LabelCallouts;
+
+  /// <summary>Puts a label in its final place, at an index at or before its own.</summary>
+  internal void MoveLabel(int from, int to, Rectangle bounds, LabelCallout callout) {
+    if (from != to) {
+      this.Labels[to] = this.Labels[from];
+      this.LabelInks[to] = this.LabelInks[from];
+      this.LabelPoints[to] = this.LabelPoints[from];
+      this.LabelAnchors[to] = this.LabelAnchors[from];
+    }
+
+    this.LabelBounds[to] = bounds;
+    if (this.LabelCallouts is null && callout.Side == 0)
+      return;
+
+    var callouts = this.LabelCallouts ?? [];
+    Grow(ref callouts, this.LabelCount);
+    callouts[to] = callout;
+    this.LabelCallouts = callouts;
+  }
 
   /// <summary>The font of the labels.</summary>
   public Font LabelFont;
@@ -760,8 +801,13 @@ public sealed class SeriesGeometry {
   }
 
   /// <summary>Adds a label, in an <paramref name="ink"/> of its own unless that is empty.</summary>
-  public void AddLabel(string text, Rectangle bounds, int pointIndex, Color ink = default) {
+  public void AddLabel(string text, Rectangle bounds, int pointIndex, Color ink = default) => this.AddLabel(text, bounds, pointIndex, ink, Fixed);
+
+  /// <summary>Adds a label that may move around <paramref name="anchor"/> to make room.</summary>
+  internal void AddLabel(string text, Rectangle bounds, int pointIndex, Color ink, Point anchor) {
     var n = this.LabelCount + 1;
+    Grow(ref this.LabelAnchors, n);
+    this.LabelAnchors[this.LabelCount] = anchor;
     Grow(ref this.Labels, n);
     Grow(ref this.LabelBounds, n);
     Grow(ref this.LabelPoints, n);

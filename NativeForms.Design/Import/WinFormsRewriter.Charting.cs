@@ -89,11 +89,18 @@ internal sealed partial class WinFormsRewriter {
     ("Chart", "Titles") => "Title[]",
     ("Chart" or "Border3DAnnotation", "BorderSkin") => "BorderSkin",
     ("Chart" or "AnnotationGroup", "Annotations") => "Annotation[]",
+    ("Chart", "Images") => "NamedImage[]",
     ("PolylineAnnotation" or "PolygonAnnotation", "GraphicsPathPoints") => "AnnotationPathPoint[]",
     ("AnnotationPositionChangingEventArgs", "Annotation") => "Annotation",
     (_, "AxisX" or "AxisY") when owner.EndsWith("Annotation", StringComparison.Ordinal) || owner == "AnnotationGroup" => "Axis",
     (_, "AnchorDataPoint") => "DataPoint",
     (_, "AnnotationGroup") => "AnnotationGroup",
+    (_, "SmartLabelStyle") => "SmartLabelStyle",
+    ("Series", "EmptyPointStyle") => "DataPoint",
+    ("ChartPaintEventArgs", "ChartGraphics") => "ChartGraphics",
+    ("ChartPaintEventArgs", "Chart") => "Chart",
+    ("ChartPaintEventArgs", "Position") => "ElementPosition",
+    ("ToolTipEventArgs", "HitTestResult") => "HitTestResult",
     ("Chart", "Printing") => "PrintingManager",
     ("ChartArea", "AxisX" or "AxisY" or "AxisX2" or "AxisY2") => "Axis",
     ("ChartArea", "Area3DStyle") => "ChartArea3DStyle",
@@ -134,7 +141,7 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>Settings by name (<c>series["FunnelStyle"]</c>) the charting package keeps but does not draw yet.</summary>
   private static readonly HashSet<string> _undrawnChartSettings = new([
-    "PriceUpColor", "PriceDownColor", "OpenCloseStyle", "ShowOpenClose", "LabelValueType", "CircularLabelsStyle", "PolarDrawingStyle", "EmptyPointValue", "MinimumRelativePieSize",
+    "PriceUpColor", "PriceDownColor", "OpenCloseStyle", "ShowOpenClose", "LabelValueType", "CircularLabelsStyle", "PolarDrawingStyle", "MinimumRelativePieSize",
     "FunnelStyle", "FunnelLabelStyle", "FunnelNeckWidth", "FunnelNeckHeight", "FunnelMinPointHeight", "FunnelPointGap", "FunnelInsideLabelAlignment", "FunnelOutsideLabelPlacement",
     "PyramidLabelStyle", "PyramidMinPointHeight", "PyramidPointGap", "PyramidInsideLabelAlignment", "PyramidOutsideLabelPlacement", "PyramidValueType", "CalloutLineColor",
     "ErrorBarStyle", "ErrorBarCenterMarkerStyle", "ErrorBarSeries", "ErrorBarType", "UsedYValue", "UsedYValueHigh", "UsedYValueLow", "ProportionalSymbols", "NumberOfLinesInBreak",
@@ -163,7 +170,9 @@ internal sealed partial class WinFormsRewriter {
       return null;
 
     var name = node.Name.Identifier.ValueText;
-    var map = Mapping.FindProperty(owner, name) ?? Mapping.FindEvent(owner, name);
+    var map = node.Parent is InvocationExpressionSyntax call && call.Expression == node
+      ? Mapping.FindMethod(owner, name)
+      : Mapping.FindProperty(owner, name) ?? Mapping.FindEvent(owner, name);
     if (map is not { Kind: WinFormsMemberKind.Rename, Target: { } renamed })
       return null;
 
@@ -181,6 +190,10 @@ internal sealed partial class WinFormsRewriter {
     this.Record(node, node.Identifier.ValueText, $"Renamed to {renamed}.");
     return IdentifierName(renamed).WithTriviaFrom(node);
   }
+
+  /// <summary><c>e.ChartGraphics.Graphics</c>, the GDI+ surface of a chart's paint handler, whose type never resolves.</summary>
+  private bool IsChartingSurface(MemberAccessExpressionSyntax node)
+    => this.Charting && node.Name.Identifier.ValueText == "Graphics" && this.ChartingType(node.Expression) == "ChartGraphics";
 
   /// <summary>
   /// <c>SaveImage</c> with a GDI+ image format, whose encoders are the compatibility package's: the chart hands its

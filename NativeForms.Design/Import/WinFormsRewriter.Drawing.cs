@@ -43,6 +43,7 @@ internal sealed partial class WinFormsRewriter {
       return null;
 
     var (draws, missing) = this.DrawingUse(node);
+    draws |= node.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(this.IsChartingSurface);
     var uncreatable = this.UnconvertedImageCreations(node).ToList();
     if (!draws && uncreatable.Count == 0)
       return null;
@@ -278,7 +279,7 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary><c>e.Graphics</c> as the package's Graphics: the handler's local, or a new one around the surface where there is none.</summary>
   private ExpressionSyntax? DrawingSurface(MemberAccessExpressionSyntax node) {
-    if (!_drawing || !IsSurface(model, node))
+    if (!_drawing || !IsSurface(model, node) && !this.IsChartingSurface(node))
       return null;
     if (this.SurfaceLocal(node.Expression) is { } local)
       return IdentifierName(local).WithTriviaFrom(node);
@@ -385,6 +386,8 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>The local a block-bodied handler wraps its parameter's surface in, or <see langword="null"/> when it has no block to hold it.</summary>
   private string? SurfaceLocal(ExpressionSyntax receiver) {
+    if (receiver is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax paint } && this.ChartingType(receiver) == "ChartGraphics")
+      receiver = paint;
     if (receiver is not IdentifierNameSyntax || model.GetSymbolInfo(receiver).Symbol is not IParameterSymbol parameter
         || parameter.ContainingSymbol.DeclaringSyntaxReferences is not [var reference] || Body(reference.GetSyntax()) is null)
       return null;
@@ -406,11 +409,13 @@ internal sealed partial class WinFormsRewriter {
 
     var seen = new HashSet<string>(StringComparer.Ordinal);
     foreach (var access in original.DescendantNodes().OfType<MemberAccessExpressionSyntax>()) {
-      if (!IsSurface(model, access) || this.SurfaceLocal(access.Expression) is not { } local
-          || model.GetSymbolInfo(access.Expression).Symbol is not IParameterSymbol parameter
+      // The chart's surface is on the event's ChartGraphics, or on one handed to the method.
+      var through = this.IsChartingSurface(access) ? access.Expression as MemberAccessExpressionSyntax : null;
+      if (!this.IsChartingSurface(access) && !IsSurface(model, access) || this.SurfaceLocal(access.Expression) is not { } local
+          || model.GetSymbolInfo(through?.Expression ?? access.Expression).Symbol is not IParameterSymbol parameter
           || parameter.ContainingSymbol.DeclaringSyntaxReferences[0].GetSyntax() != original.Parent || !seen.Add(local))
         continue;
-      yield return ParseStatement($"using var {local} = new global::{Shim}.Graphics({parameter.Name}.Graphics);");
+      yield return ParseStatement($"using var {local} = new global::{Shim}.Graphics({parameter.Name}{(through is null ? "" : ".ChartGraphics")}.Graphics);");
     }
   }
 
