@@ -110,6 +110,12 @@ var treeIndex = Array.IndexOf(args, "--a11y-tree");
 if (caseIndex >= 0 && caseIndex + 1 < args.Length && treeIndex >= 0 && treeIndex + 1 < args.Length)
   return AccessibilityTree.DumpCase(args[caseIndex + 1], args[treeIndex + 1]);
 
+// --a11y-show NAME shows overlapping siblings for an accessibility client in another process; AccessibilityTreeTests is
+// that client on macOS.
+var showIndex = Array.IndexOf(args, "--a11y-show");
+if (showIndex >= 0 && showIndex + 1 < args.Length)
+  return AccessibilityTree.Show(args[showIndex + 1]);
+
 // --runtime-check FILE uses the backend's runtime services from a running window and writes what works,
 // then exits. CocoaRuntimeServicesTests starts it on macOS.
 var runtimeIndex = Array.IndexOf(args, "--runtime-check");

@@ -99,11 +99,14 @@ public sealed class AccessibilityTreeTests {
       [Values] bool overlap) {
     var name = SiblingOrder.ReadingCase(container, order, overlap);
     AccessibleNode? shown = null, raised = null;
-    if (OperatingSystem.IsMacOS()) {
-      var trees = AccessibilityTreeHost.MacTrees(name);
-      shown = trees.GetValueOrDefault("case " + name);
-      raised = trees.GetValueOrDefault("raised " + name);
-    } else {
+    if (OperatingSystem.IsMacOS())
+      AccessibilityTreeHost.ShowOnMac(["--a11y-show", name], (section, read) => {
+        if (section.StartsWith("raised ", StringComparison.Ordinal))
+          raised = read();
+        else
+          shown = read();
+      });
+    else {
       var (form, last) = SiblingOrder.ReadingForm(name)!.Value;
       var failure = AccessibilityTreeHost.Run(form, session => {
         shown = session.Read();
