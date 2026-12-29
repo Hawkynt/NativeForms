@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms;
 /// draw on.
 /// </summary>
 /// <remarks>The table rebinds one instance for every cell and frame, so keep the values, not the instance.</remarks>
-public sealed class TableLayoutCellPaintEventArgs : EventArgs {
+public class TableLayoutCellPaintEventArgs : EventArgs {
   /// <summary>Rebinds the reused instance. Callers never construct one.</summary>
   internal void Rebind(IGraphics graphics, Rectangle clipRectangle, Rectangle cellBounds, int column, int row) {
     this.Graphics = graphics;

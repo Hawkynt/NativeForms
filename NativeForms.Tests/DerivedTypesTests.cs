@@ -182,4 +182,12 @@ internal sealed class DerivedTypesTests {
       Assert.That(copy.ContextMenuStrip, Is.SameAs(FolderNode.Menu));
     });
   }
+
+  private sealed class ShiftedKey(Keys key) : KeyEventArgs(key) {
+    public override bool Shift => true;
+  }
+
+  [Test]
+  public void Given_DerivedKeyData_Then_TheOverrideAnswersShiftAlone()
+    => Assert.That((new ShiftedKey(Keys.A).Shift, new ShiftedKey(Keys.A).KeyData), Is.EqualTo((true, Keys.A)));
 }

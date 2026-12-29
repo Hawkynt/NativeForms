@@ -4,7 +4,7 @@ namespace Hawkynt.NativeForms;
 /// A row about to be deleted by the user (<see cref="DataGridView.UserDeletingRow"/>); setting
 /// <see cref="Cancel"/> keeps it.
 /// </summary>
-public sealed class DataGridViewRowCancelEventArgs : EventArgs {
+public class DataGridViewRowCancelEventArgs : EventArgs {
   /// <summary>Arguments for the row at <paramref name="rowIndex"/> holding <paramref name="item"/>, of no grid.</summary>
   public DataGridViewRowCancelEventArgs(int rowIndex, object? item) => (this.RowIndex, this.Item) = (rowIndex, item);
 

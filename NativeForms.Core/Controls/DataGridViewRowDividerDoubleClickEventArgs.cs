@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms;
 /// (<see cref="DataGridView.RowDividerDoubleClick"/>). Unless a handler sets <see cref="Handled"/>, the row then
 /// sizes itself to its contents, as in WinForms.
 /// </summary>
-public sealed class DataGridViewRowDividerDoubleClickEventArgs(int rowIndex, MouseButtons button, KeyModifiers modifiers) : EventArgs {
+public class DataGridViewRowDividerDoubleClickEventArgs(int rowIndex, MouseButtons button, KeyModifiers modifiers) : EventArgs {
   /// <summary>The row whose bottom divider was double-clicked.</summary>
   public int RowIndex { get; } = rowIndex;
 

@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="DataGridView.ColumnHeaderMouseClick"/>, …): the cell, the point inside it, the button and the clicks. A
 /// column header cell has a <see cref="RowIndex"/> of -1, a row header cell a <see cref="ColumnIndex"/> of -1.
 /// </summary>
-public sealed class DataGridViewCellMouseEventArgs(int columnIndex, int rowIndex, int x, int y, MouseButtons button, KeyModifiers modifiers, int clicks = 1) : EventArgs {
+public class DataGridViewCellMouseEventArgs(int columnIndex, int rowIndex, int x, int y, MouseButtons button, KeyModifiers modifiers, int clicks = 1) : EventArgs {
   /// <summary>The column's index into <see cref="DataGridView.Columns"/>, or -1 for the row header.</summary>
   public int ColumnIndex { get; } = columnIndex;
 

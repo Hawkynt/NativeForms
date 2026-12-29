@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="DataGridView.UserDeletedRow"/>, <see cref="DataGridView.DefaultValuesNeeded"/>): its index into
 /// <see cref="DataGridView.Items"/> and its item — the WinForms row object's place.
 /// </summary>
-public sealed class DataGridViewRowEventArgs : EventArgs {
+public class DataGridViewRowEventArgs : EventArgs {
   private readonly DataGridView? _grid;
   private DataGridViewRow? _row;
 

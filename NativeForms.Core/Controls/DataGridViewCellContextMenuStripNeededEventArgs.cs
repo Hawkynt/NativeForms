@@ -3,7 +3,7 @@ namespace Hawkynt.NativeForms;
 /// <summary>A cell is right-clicked (<see cref="DataGridView.CellContextMenuStripNeeded"/>): set
 /// <see cref="ContextMenuStrip"/> to the menu it opens. A column header cell has <see cref="RowIndex"/> -1, a row header
 /// cell <see cref="ColumnIndex"/> -1.</summary>
-public sealed class DataGridViewCellContextMenuStripNeededEventArgs(int columnIndex, int rowIndex) : EventArgs {
+public class DataGridViewCellContextMenuStripNeededEventArgs(int columnIndex, int rowIndex) : EventArgs {
   /// <summary>The column's index into <see cref="DataGridView.Columns"/>, -1 for a row header cell.</summary>
   public int ColumnIndex { get; } = columnIndex;
 

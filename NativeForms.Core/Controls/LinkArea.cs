@@ -15,7 +15,7 @@ public readonly record struct LinkArea(int Start, int Length) {
 
 /// <summary>What <see cref="LinkLabel.LinkClicked"/> reports: the link that was activated and the mouse
 /// button that did it (<see cref="MouseButtons.Left"/> for the keyboard).</summary>
-public sealed class LinkLabelLinkClickedEventArgs(LinkLabel.Link? link, MouseButtons button) : EventArgs {
+public class LinkLabelLinkClickedEventArgs(LinkLabel.Link? link, MouseButtons button) : EventArgs {
   /// <summary>Reports an activation by the primary button or the keyboard.</summary>
   public LinkLabelLinkClickedEventArgs(LinkLabel.Link? link) : this(link, MouseButtons.Left) { }
 

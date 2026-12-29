@@ -11,26 +11,9 @@ namespace Hawkynt.NativeForms.Design.Tests;
 internal sealed class SealedTypesTests {
   /// <summary>Sealed so far, to be unsealed (#1175). A type leaves this list with its seal.</summary>
   private static readonly HashSet<string> Unsealing = [
-    "Charting.ChartAnnotationPositionChangingEventArgs", "Charting.ChartScaleBreakStyle", "CacheVirtualItemsEventArgs", "ColumnClickEventArgs",
-    "ColumnReorderedEventArgs", "ColumnWidthChangedEventArgs", "ColumnWidthChangingEventArgs", "ContentsResizedEventArgs", "ControlEventArgs",
-    "DataGridViewAutoSizeColumnModeEventArgs", "DataGridViewBindingCompleteEventArgs", "DataGridViewCellCancelEventArgs",
-    "DataGridViewCellContextMenuStripNeededEventArgs", "DataGridViewCellEventArgs", "DataGridViewCellFormattingEventArgs", "DataGridViewCellMouseEventArgs",
-    "DataGridViewCellParsingEventArgs", "DataGridViewCellStateChangedEventArgs", "DataGridViewCellValueEventArgs", "DataGridViewColumnDividerDoubleClickEventArgs",
-    "DataGridViewColumnEventArgs", "DataGridViewColumnStateChangedEventArgs", "DataGridViewDataErrorEventArgs", "DataGridViewEditingControlShowingEventArgs",
-    "DataGridViewRowCancelEventArgs", "DataGridViewRowContextMenuStripNeededEventArgs", "DataGridViewRowDividerDoubleClickEventArgs", "DataGridViewRowEventArgs",
-    "DataGridViewRowStateChangedEventArgs", "DataGridViewRowsAddedEventArgs", "DataGridViewRowsRemovedEventArgs", "DataGridViewSortCompareEventArgs",
-    "DateRangeEventArgs", "DragEventArgs", "DrawListViewColumnHeaderEventArgs", "DrawListViewItemEventArgs", "DrawListViewSubItemEventArgs", "DrawToolTipEventArgs",
-    "DrawTreeNodeEventArgs", "FormClosedEventArgs", "FormClosingEventArgs", "GiveFeedbackEventArgs", "HelpEventArgs", "InputLanguageChangedEventArgs",
-    "InputLanguageChangingEventArgs", "InvalidateEventArgs", "ItemCheckEventArgs", "ItemCheckedEventArgs", "ItemDragEventArgs", "KeyEventArgs", "KeyPressEventArgs",
-    "LabelEditEventArgs", "LinkClickedEventArgs", "LinkLabelLinkClickedEventArgs", "ListViewGroupEventArgs", "ListViewItemMouseHoverEventArgs",
-    "ListViewItemSelectionChangedEventArgs", "ListViewVirtualItemsSelectionRangeChangedEventArgs", "MaskInputRejectedEventArgs", "MeasureItemEventArgs",
-    "NodeLabelEditEventArgs", "PopupEventArgs", "PreviewKeyDownEventArgs", "PropertyValueChangedEventArgs", "QueryAccessibilityHelpEventArgs",
-    "QueryContinueDragEventArgs", "RetrieveVirtualItemEventArgs", "ScrollEventArgs", "SearchForVirtualItemEventArgs", "SelectedRowChangedEventArgs",
-    "TableLayoutCellPaintEventArgs", "ToolStripArrowRenderEventArgs", "ToolStripGripRenderEventArgs", "ToolStripItemImageRenderEventArgs",
-    "ToolStripItemTextRenderEventArgs", "ToolStripSeparatorRenderEventArgs", "TreeNodeMouseClickEventArgs", "TreeNodeMouseHoverEventArgs", "TreeViewCancelEventArgs",
-    "TreeViewEventArgs", "TypeValidationEventArgs", "UICuesEventArgs", "WebViewNavigatedEventArgs", "WebViewNavigatingEventArgs", "WebViewProgressChangedEventArgs",
-    "Charting.ChartArea3DStyle", "Charting.ChartBorderSkin", "Charting.ChartCursorEventArgs", "Charting.ChartElementPosition", "Charting.ChartLabelStyle",
-    "Charting.ChartScrollBarEventArgs", "Charting.ChartTickMark", "Charting.ChartViewEventArgs", "Charting.ChartToolTipEventArgs", "Charting.LegendItem", "Charting.LegendMargins",
+    "Charting.ChartAnnotationPositionChangingEventArgs", "Charting.ChartScaleBreakStyle", "Charting.ChartToolTipEventArgs", "Charting.ChartArea3DStyle", "Charting.ChartBorderSkin",
+    "Charting.ChartCursorEventArgs", "Charting.ChartElementPosition", "Charting.ChartLabelStyle", "Charting.ChartScrollBarEventArgs", "Charting.ChartTickMark",
+    "Charting.ChartViewEventArgs", "Charting.LegendItem", "Charting.LegendMargins",
   ];
 
   private static bool CanDerive(INamedTypeSymbol type)
