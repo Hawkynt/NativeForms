@@ -171,10 +171,16 @@ public static class ProjectImporter {
           using var shared = solution.Shared(project, done);
           conversion.Convert(forms, cancellationToken);
           shared.Complete();
-        } catch (Exception e) when (e is not (OperationCanceledException or WinFormsMappingException) && !single) {
+        } catch (Exception e) when (e is not (OperationCanceledException or WinFormsMappingException) && (!single || e is UnreadableViewException)) {
           // One project that cannot be converted does not end the import: it stays as it was, with the reason.
           // A broken mapping file is the import's own input and still stops it, with its line.
           forms.RemoveRange(converted, forms.Count - converted);
+          if (single) {
+            // The copy of the view is all there is, and it has not changed.
+            staged.Add(((UnreadableViewException)e).Item);
+            continue;
+          }
+
           var folder = Path.GetDirectoryName(project)!;
           Restore(Under(options.InPlace ? original : source, folder), Under(stage, folder), OwnFiles(root), OwnFiles(Under(stage, Path.GetRelativePath(source, root))),
             options.LegacyCodePage, cancellationToken);
@@ -229,6 +235,9 @@ public static class ProjectImporter {
 
   /// <summary>Where an exception points, relative to the root of the copy: the file and line of unreadable XML, or a missing file.</summary>
   private static (string? File, int Line) Location(Exception e, string stage) {
+    if (e is UnreadableViewException view)
+      return (view.Item.File, view.Item.Line);
+
     string? file = e switch {
       XmlException { SourceUri: { Length: > 0 } uri } when Uri.TryCreate(uri, UriKind.Absolute, out var parsed) && parsed.IsFile => parsed.LocalPath,
       FileNotFoundException { FileName: { Length: > 0 } name } => name,

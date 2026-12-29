@@ -50,6 +50,9 @@ internal sealed class XamlObject(XamlPosition position, XamlTypeName type, XamlF
   internal XamlTypeName Type => type;
   internal XamlForm Form => form;
 
+  /// <summary>An extension as the file writes it; <see langword="null"/> for an element, and for an extension within another.</summary>
+  internal string? Source { get; set; }
+
   /// <summary>Gives the namespace of a prefix where the object is; <see langword="null"/> for an unknown one.</summary>
   internal Func<string, string?> Resolve => resolve;
 

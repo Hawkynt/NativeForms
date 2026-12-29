@@ -7,14 +7,10 @@ MainPage.xaml | BoxView | Adjusted | 1
 MainPage.xaml | ColumnSpacing | NeedsAttention | 1
 MainPage.xaml | ContentPage | Adjusted | 1
 MainPage.xaml | CurrentCalculation | Mapped | 1
-MainPage.xaml | FontAttributes | NeedsAttention | 1
-MainPage.xaml | FontSize | NeedsAttention | 2
 MainPage.xaml | Grid | Adjusted | 1
-MainPage.xaml | HorizontalTextAlignment | NeedsAttention | 2
 MainPage.xaml | LineBreakMode | NeedsAttention | 2
 MainPage.xaml | RowSpacing | NeedsAttention | 1
 MainPage.xaml | TextColor | NeedsAttention | 2
-MainPage.xaml | VerticalTextAlignment | NeedsAttention | 2
 MainPage.xaml | button1 | Mapped | 1
 MainPage.xaml | button10 | Mapped | 1
 MainPage.xaml | button11 | Mapped | 1

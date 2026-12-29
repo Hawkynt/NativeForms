@@ -61,7 +61,7 @@ NativeFormsViews/SettingsPage.Designer.cs | component | Panel | 1
 NativeFormsViews/SettingsPage.Designer.cs | component | RadioButton | 3
 NativeFormsViews/SettingsPage.Designer.cs | component | TableLayoutPanel | 1
 S1_UpdateReboot.xaml | Background | NeedsAttention | 1
-S1_UpdateReboot.xaml | FontWeight | NeedsAttention | 1
+S1_UpdateReboot.xaml | Header | NeedsAttention | 1
 S1_UpdateReboot.xaml | Page | Adjusted | 1
 S1_UpdateReboot.xaml | Spacing | NeedsAttention | 1
 S1_UpdateReboot.xaml | Style | NeedsAttention | 2
@@ -89,7 +89,6 @@ S1_UpdateReboot.xaml.cs | register_Click | NeedsAttention | 1
 S1_UpdateReboot.xaml.cs | setRecoveredMassage | NeedsAttention | 1
 S1_UpdateReboot.xaml.cs | unregister_Click | NeedsAttention | 1
 S2_CrashRecovery.xaml | Background | NeedsAttention | 1
-S2_CrashRecovery.xaml | FontWeight | NeedsAttention | 1
 S2_CrashRecovery.xaml | Page | Adjusted | 1
 S2_CrashRecovery.xaml | Spacing | NeedsAttention | 2
 S2_CrashRecovery.xaml | Style | NeedsAttention | 2
@@ -130,6 +129,7 @@ S3_RebootTypeDetection.xaml.cs | restart_Click | NeedsAttention | 1
 S3_RebootTypeDetection.xaml.cs | setRestartTypeText | NeedsAttention | 1
 SampleConfiguration.cs | Source | NeedsAttention | 1
 SettingsPage.xaml | Background | NeedsAttention | 1
+SettingsPage.xaml | Checked | NeedsAttention | 3
 SettingsPage.xaml | Page | Adjusted | 1
 SettingsPage.xaml | RadioButton.Tag | NeedsAttention | 3
 SettingsPage.xaml | Spacing | NeedsAttention | 2
