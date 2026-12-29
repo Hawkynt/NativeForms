@@ -2692,7 +2692,8 @@ example, stays under `#if WINFORMS_ORIGINAL` with all its parts (#1175). Its rep
 instead; a use of the class elsewhere is reported with a reference to that entry. What an application creates itself can be derived
 from: items, nodes, styles, components, dialogs, paper and printer settings, and event data. An override of `Clone` returns the
 toolkit's type there, and its `return` values are cast. An item or node class with state of its own
-gets a `CreateCloneInstance` that runs its parameterless constructor for a copy, as Windows Forms does. `SubItems` inside a class derived from `ListViewItem` becomes `Cells`.
+gets a `CreateCloneInstance` that runs its parameterless constructor for a copy, as Windows Forms does. A class without a public one gets
+none: `Clone` throws in Windows Forms, here it copies the fields. `SubItems` inside a class derived from `ListViewItem` becomes `Cells`.
 
 Code that names the type of a control's collection gets the toolkit's (#1182): `ListView.ListViewItemCollection`,
 `ListView.ColumnHeaderCollection` and `ListViewGroupCollection` become an `ObservableList<T>` of items, columns and groups, the

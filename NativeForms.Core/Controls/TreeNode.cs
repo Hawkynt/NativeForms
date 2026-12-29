@@ -439,7 +439,8 @@ public class TreeNode {
   /// <summary>
   /// The node <see cref="Clone"/> fills: of this node's class, in no collection, without children and collapsed. Here it
   /// has the fields of a derived class as they are, the subscribers of its own events among them. Windows Forms runs the
-  /// class's parameterless constructor instead; a class that wants that returns <c>new</c> of itself.
+  /// class's parameterless constructor instead; a class that wants that returns <c>new</c> of itself. For a class
+  /// without a public one Windows Forms throws; here the copy is made all the same.
   /// </summary>
   protected virtual TreeNode CreateCloneInstance() {
     var copy = (TreeNode)this.MemberwiseClone();

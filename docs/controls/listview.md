@@ -189,7 +189,7 @@ the two-string constructor takes a column text, so the importer writes `new List
 | Method | Description |
 |---|---|
 | `BeginEdit()` | Starts a label edit on the owning control; throws while detached or while the owner's `LabelEdit` is off. |
-| `Clone()` | A copy with the text, column texts, icon, images, tip, the same `Tag`, the group, the check state, the colours, fonts and indent; in no list, not selected, and like WinForms without a `Name`. The copy of a derived class is of that class: `CreateCloneInstance()` (protected virtual) copies its fields as they are, subscribers of its own events included, where WinForms runs the parameterless constructor; override it with `=> new MyClass()` for that. An override of `Clone` returns `ListViewItem`. |
+| `Clone()` | A copy with the text, column texts, icon, images, tip, the same `Tag`, the group, the check state, the colours, fonts and indent; in no list, not selected, and like WinForms without a `Name`. The copy of a derived class is of that class: `CreateCloneInstance()` (protected virtual) copies its fields as they are, subscribers of its own events included, where WinForms runs the parameterless constructor; override it with `=> new MyClass()` for that. For a class without a public parameterless constructor WinForms' `Clone` throws a `MissingMethodException`; here it copies. An override of `Clone` returns `ListViewItem`. |
 | `EnsureVisible()` | Scrolls the item's list until the item is on screen. |
 | `FindNearestItem(SearchDirectionHint dir)` | The list's `FindNearestItem` from the centre of the item's cell. |
 | `GetBounds(ItemBoundsPortion portion)` | The list's `GetItemRect(Index, portion)`; empty in no list. |

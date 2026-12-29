@@ -185,7 +185,8 @@ public partial class ListViewItem {
   /// <summary>
   /// The item <see cref="Clone"/> fills: of this item's class, in no list and not selected. Here it has the fields of a
   /// derived class as they are, the subscribers of its own events among them. Windows Forms runs the class's
-  /// parameterless constructor instead; a class that wants that returns <c>new</c> of itself.
+  /// parameterless constructor instead; a class that wants that returns <c>new</c> of itself. For a class without a
+  /// public one Windows Forms throws; here the copy is made all the same.
   /// </summary>
   protected virtual ListViewItem CreateCloneInstance() {
     var copy = (ListViewItem)this.MemberwiseClone();
