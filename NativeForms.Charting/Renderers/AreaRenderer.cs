@@ -63,7 +63,7 @@ public sealed class AreaRenderer : ChartRenderer {
       var series = all[s];
       var geometry = series.Geometry;
       var points = series.Points.Items;
-      var fill = WithAlpha(series.EffectiveColor, Math.Min((int)series.EffectiveColor.A, 220));
+      var fill = Filled(series, series.EffectiveColor, 220);
       geometry.BeginRun();
       geometry.BeginFill(fill);
       var hit = context.Scale(6);
@@ -91,7 +91,7 @@ public sealed class AreaRenderer : ChartRenderer {
   private static void FillDown(ChartRenderContext context, ChartSeries series, bool curved) {
     var geometry = series.Geometry;
     var baseline = context.Baseline(series.YAxisType);
-    var fill = WithAlpha(series.EffectiveColor, Math.Min((int)series.EffectiveColor.A, 200));
+    var fill = Filled(series, series.EffectiveColor, 200);
     for (var r = 0; r < geometry.RunCount; ++r) {
       var run = geometry.Run(r);
       if (run.Length == 0)
@@ -111,7 +111,7 @@ public sealed class AreaRenderer : ChartRenderer {
     ArgumentNullException.ThrowIfNull(graphics);
     foreach (var series in context.Series) {
       var geometry = series.Geometry;
-      var fill = WithAlpha(series.EffectiveColor, Math.Min((int)series.EffectiveColor.A, this.IsStacked ? 220 : 200));
+      var fill = Filled(series, series.EffectiveColor, this.IsStacked ? 220 : 200);
       if (context.Chart!.IsHighlighted(series))
         fill = Lighten(fill, 0.25f);
 

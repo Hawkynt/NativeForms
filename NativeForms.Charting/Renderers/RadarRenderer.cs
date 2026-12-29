@@ -53,7 +53,7 @@ public sealed class RadarRenderer : ShapeRenderer {
         for (var i = 0; i < spokes; ++i)
           if (points[i] >= 0)
             shapes.Vertex(ChartShapes.OnCircle(center, values[i], 360.0 * i / spokes));
-        shapes.EndPolygon(s, -1, style == ChartRadarDrawingStyle.Line ? default : WithAlpha(series.EffectiveColor, 50), series.EffectiveColor, context.Scale(series.LineWidth));
+        shapes.EndPolygon(s, -1, style == ChartRadarDrawingStyle.Line ? default : series.OptionsOrDefault.SolidFill ? series.EffectiveColor : WithAlpha(series.EffectiveColor, 50), series.EffectiveColor, context.Scale(series.LineWidth));
       }
 
       for (var i = 0; i < spokes; ++i)

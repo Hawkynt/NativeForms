@@ -56,7 +56,7 @@ public sealed class RangeAreaRenderer : ShapeRenderer {
 
         Point[] under = this.Edge(series, low), over = this.Edge(series, high);
         Ribbon(shapes, over, (Point[])under.Clone(), false);
-        shapes.EndPolygon(s, -1, WithAlpha(color, 90));
+        shapes.EndPolygon(s, -1, series.OptionsOrDefault.SolidFill ? color : WithAlpha(color, 90));
         foreach (var edge in (ReadOnlySpan<Point[]>)[under, over]) {
           foreach (var at in edge)
             shapes.Vertex(at);

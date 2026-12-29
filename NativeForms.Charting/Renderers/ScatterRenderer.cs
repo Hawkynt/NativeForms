@@ -127,7 +127,8 @@ public sealed class ScatterRenderer : ChartRenderer {
       for (var i = 0; i < geometry.MarkerCount; ++i) {
         var color = geometry.Colors[i];
         var pointIndex = geometry.MarkerPoints[i];
-        var fill = WithAlpha(color, chart.IsHovered(series, pointIndex) ? 230 : 170);
+        var hovered = chart.IsHovered(series, pointIndex);
+        var fill = series.OptionsOrDefault.SolidFill ? hovered ? Lighten(color, 0.15f) : color : WithAlpha(color, hovered ? 230 : 170);
         var point = series.Points.Items[pointIndex];
         if ((point.Look ?? series.Look) is not null && point.MarkerImage is { Length: > 0 } image
             && ImagePainter.Marker(graphics, chart, geometry.Markers[i], image, point.MarkerImageTransparentColor, geometry.Rects[i], context.Scale(series.ShadowOffset))) {

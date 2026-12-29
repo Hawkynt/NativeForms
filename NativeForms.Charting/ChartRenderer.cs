@@ -271,6 +271,9 @@ public abstract class ChartRenderer {
     Math.Min(255, (int)(color.G + (255 - color.G) * factor)),
     Math.Min(255, (int)(color.B + (255 - color.B) * factor)));
 
+  /// <summary>The colour a series fills a shape with: at most this opaque, unless it fills solid.</summary>
+  private protected static Color Filled(ChartSeries series, Color color, int alpha) => series.OptionsOrDefault.SolidFill ? color : WithAlpha(color, Math.Min((int)color.A, alpha));
+
   /// <summary>A colour moved <paramref name="factor"/> of the way to black.</summary>
   protected internal static Color Darken(Color color, float factor = 0.3f) => Color.FromArgb(color.A,
     Math.Max(0, (int)(color.R * (1 - factor))),

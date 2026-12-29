@@ -2694,6 +2694,23 @@ internal sealed class WinFormsConversionTests {
   }
 
   // #1098
+  [TestCase("SeriesChartType.Range", true)]
+  [TestCase("SeriesChartType.Radar", true)]
+  [TestCase("SeriesChartType.Line", false)]
+  [TestCase("(SeriesChartType)System.Enum.Parse(typeof(SeriesChartType), Text)", true)]
+  public void Given_a_chart_whose_type_is_filled_Then_it_keeps_the_full_colour(string type, bool isSolid) {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", $$"""
+        InitializeComponent();
+            chart1.Series[0].ChartType = {{type}};
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Files["Report.Designer.cs"].Contains("series1.Options.SolidFill = true;"), Is.EqualTo(isSolid));
+  }
+
+  // #1098
   [TestCase("RangeBar", "PointWidth=0.4, DrawSideBySide=false")]
   [TestCase("RangeColumn", "DrawingStyle=Wedge")]
   [TestCase("ThreeLineBreak", "NumberOfLinesInBreak=2, PriceUpColor=White")]

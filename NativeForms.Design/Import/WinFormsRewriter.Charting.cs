@@ -300,15 +300,39 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>
   /// The defaults of a series that depend on its type: a funnel or pyramid shows its values by height, the latter from its
-  /// base up, a stock chart labels closing prices, and point and figure columns follow the high and the low.
+  /// base up, a stock chart labels closing prices, point and figure columns follow the high and the low, and areas, ranges,
+  /// radars and bubbles are filled in their full colour.
   /// </summary>
-  private static string[] TypeDefaults(string type, IEnumerable<AssignmentExpressionSyntax> settings, string prefix)
-    => type != "Series" ? [] : (settings.LastOrDefault(a => a.Left.ToString() == prefix + "ChartType")?.Right as MemberAccessExpressionSyntax)?.Name.Identifier.ValueText switch {
-      "Funnel" or "Pyramid" => [$"StageLayout = global::{ChartingTarget}.ChartStageLayout.Height"],
+  private string[] TypeDefaults(SyntaxNode creation, string type, IEnumerable<AssignmentExpressionSyntax> settings, string prefix) {
+    if (type != "Series")
+      return [];
+
+    var own = (settings.LastOrDefault(a => a.Left.ToString() == prefix + "ChartType")?.Right as MemberAccessExpressionSyntax)?.Name.Identifier.ValueText switch {
+      "Funnel" or "Pyramid" => (string[])[$"StageLayout = global::{ChartingTarget}.ChartStageLayout.Height"],
       "Stock" or "Candlestick" => [$"LabelPrice = global::{ChartingTarget}.ChartPriceValue.Close"],
       "PointAndFigure" => ["UsedHighValue = 0", "UsedLowValue = 1"],
+      { } written when _filledTypes.Contains(written) => ["SolidFill = true"],
       _ => [],
     };
+    return own is ["SolidFill = true"] || !this.MayBecomeFilled(creation) ? own : [.. own, "SolidFill = true"];
+  }
+
+  private static readonly HashSet<string> _filledTypes = new(["Area", "SplineArea", "StackedArea", "StackedArea100", "Range", "SplineRange", "Radar", "Bubble"], StringComparer.Ordinal);
+
+  /// <summary>
+  /// Whether the class gives a series a type later on, beside the statements that create it, which may be one that is
+  /// filled: a type of these, or one that is only known at run time.
+  /// </summary>
+  private bool MayBecomeFilled(SyntaxNode creation) {
+    if (creation.FirstAncestorOrSelf<TypeDeclarationSyntax>() is not { } type)
+      return false;
+
+    var block = creation.FirstAncestorOrSelf<BlockSyntax>();
+    var parts = model.GetDeclaredSymbol(type)?.DeclaringSyntaxReferences.Select(static r => r.GetSyntax()) ?? [type];
+    return parts.SelectMany(static p => p.DescendantNodes().OfType<AssignmentExpressionSyntax>())
+      .Any(a => DesignValue.LastIdentifier(a.Left) == "ChartType" && a.FirstAncestorOrSelf<BlockSyntax>() != block
+        && (a.Right is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: var name } right || !right.Expression.ToString().EndsWith("SeriesChartType", StringComparison.Ordinal) || _filledTypes.Contains(name)));
+  }
 
   /// <summary>
   /// The line widths to set to 1: a DataVisualization line is one pixel wide but not drawn before it has a dash style,
@@ -348,7 +372,7 @@ internal sealed partial class WinFormsRewriter {
     var later = settings.Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal);
     var statements = defaults.Where(d => !later.Contains(target + "." + d.Source)).Select(d => $"{target}.{d.Target};")
       .Concat(BorderWidths(type, settings, target + ".").Select(w => $"{target}.{w} = 1;"))
-      .Concat(TypeDefaults(type, settings, target + ".").Select(d => $"{target}.Options.{d};")).ToArray();
+      .Concat(this.TypeDefaults(statement, type, settings, target + ".").Select(d => $"{target}.Options.{d};")).ToArray();
     if (statements.Length == 0)
       return [];
 
@@ -367,7 +391,7 @@ internal sealed partial class WinFormsRewriter {
     var members = defaults.Where(d => !set.Contains(d.Source) && !set.Contains(d.Target[..d.Target.IndexOf(' ')]))
       .Select(d => d.Target.Replace(".MajorGrid.Enabled = true", " = { MajorGrid = { Enabled = true } }", StringComparison.Ordinal))
       .Concat(BorderWidths(type, original.Initializer?.Expressions.OfType<AssignmentExpressionSyntax>() ?? [], "").Where(static w => !w.Contains('.')).Select(static w => w + " = 1"))
-      .Concat(TypeDefaults(type, original.Initializer?.Expressions.OfType<AssignmentExpressionSyntax>() ?? [], "") is { Length: > 0 } own ? ["Options = { " + string.Join(", ", own) + " }"] : []).ToArray();
+      .Concat(this.TypeDefaults(original, type, original.Initializer?.Expressions.OfType<AssignmentExpressionSyntax>() ?? [], "") is { Length: > 0 } own ? ["Options = { " + string.Join(", ", own) + " }"] : []).ToArray();
     if (members.Length == 0)
       return result;
 

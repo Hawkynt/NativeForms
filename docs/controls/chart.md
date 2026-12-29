@@ -91,6 +91,7 @@ Shapes and labels follow `ChartSeries.Options`:
 |---|---|
 | `PointWidth`, `PixelPointWidth`, `MinPixelPointWidth`, `MaxPixelPointWidth`, `DrawSideBySide`, `StackedGroupName`, `DrawingStyle` | Width and shading (`Cylinder`, `Emboss`, `LightToDark`, `Wedge`) of bars; bars behind each other; stacks beside each other. |
 | `LabelPlacement` | Where value labels stand: around a point, inside a lying bar. |
+| `SolidFill` | Areas, ranges, radars and bubbles in the full colour of the series instead of a translucent one. |
 | `LineTension`, `ShowMarkerLines` | How far a spline swings; lines from the points of an area down to its base. |
 | `PieStartAngle`, `PieDrawingStyle`, `PieLabelStyle`, `PieLineColor`, `LabelsRadialLineSize`, `LabelsHorizontalLineSize`, `Exploded`, `HoleRatio` | Turn, shading, labels beside the pie, slices pulled out, the hole of a donut. |
 | `CollectedThreshold`, `CollectedLabel`, `CollectedLegendText`, `CollectedColor`, `CollectedToolTip`, `CollectedSliceExploded` | Small slices drawn as one. |
@@ -374,7 +375,7 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | `AxisScaleView`, `AxisScrollBar`, `Cursor` | `ChartScaleView`, `ChartScrollBar`, `ChartCursor` |
 | `StripLine` | `ChartStripLine`; without a colour of its own it takes one of the theme instead of staying invisible |
 | `SeriesChartType.Range`, `PointAndFigure` | `RangeArea`, `PointFigure` |
-| Areas and ranges in the full colour of the series | Translucent, so that the grid and the series behind show; the edges are full |
+| Areas, ranges, radars and bubbles in the full colour of the series | Translucent by default, so that the grid and the series behind show; `Options.SolidFill` fills them, and the importer sets it |
 | `Axis.LabelAutoFitStyle` starts with the largest font allowed (`IncreaseFont`) | The default starts with the labels' own font; set `IncreaseFont` for the other. Labels that fit in no way are left out instead of overlapping |
 | 3-D areas | The settings are kept in `ChartArea.Area3DStyle`; the area is drawn flat so far |
 | `LegendItemOrder.SameAsSeriesOrder` turns the items round, `ReversedSeriesOrder` does not | As the names say; the importer swaps the two |

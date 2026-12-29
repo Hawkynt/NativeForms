@@ -259,6 +259,12 @@ public sealed partial class ChartSeriesOptions {
     set => this.Set(ref field, double.IsNaN(value) ? 0.5 : Math.Clamp(value, 0, 2));
   } = 0.5;
 
+  /// <summary>Whether areas, ranges, radars and bubbles are filled in the full colour of the series, as in DataVisualization, instead of a translucent one.</summary>
+  public bool SolidFill {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
   /// <summary>Whether an area shows a line from each point down to its base.</summary>
   public bool ShowMarkerLines {
     get => field;

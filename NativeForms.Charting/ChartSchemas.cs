@@ -233,6 +233,7 @@ internal static class ChartSchemas {
     .Value("DrawingStyle", ChartKinds.Choice<ChartBarDrawingStyle>(), static o => o.DrawingStyle, static (o, v) => o.DrawingStyle = v)
     .Value("LabelPlacement", ChartKinds.Choice<ChartLabelPlacement>(), static o => o.LabelPlacement, static (o, v) => o.LabelPlacement = v)
     .Value("LineTension", Number, static o => o.LineTension, static (o, v) => o.LineTension = v)
+    .Value("SolidFill", Flag, static o => o.SolidFill, static (o, v) => o.SolidFill = v)
     .Value("ShowMarkerLines", Flag, static o => o.ShowMarkerLines, static (o, v) => o.ShowMarkerLines = v)
     .Value("PieStartAngle", Number, static o => o.PieStartAngle, static (o, v) => o.PieStartAngle = v)
     .Value("PieDrawingStyle", ChartKinds.Choice<ChartPieDrawingStyle>(), static o => o.PieDrawingStyle, static (o, v) => o.PieDrawingStyle = v)
