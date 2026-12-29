@@ -51,7 +51,14 @@ public partial class DataGridView {
   internal AccessibleObject AccessibleRowOf(int modelIndex)
       => this.AccessibilityObject is DataGridViewAccessibleObject grid
           ? grid.RowFor(modelIndex)
-          : new DataGridViewRow(this, modelIndex).CreateAccessibleObject();
+          : this.CreateAccessibleRow(modelIndex);
+
+  /// <summary>Makes the element of a row; a grid whose rows show more than their cells makes its own.</summary>
+  private protected virtual DataGridViewRow.DataGridViewRowAccessibleObject CreateAccessibleRow(int modelIndex)
+      => new DataGridViewRow(this, modelIndex).CreateAccessibleObject();
+
+  /// <summary>The height of what lies over the top of the column header row and is no header.</summary>
+  private protected virtual int HeaderBandHeight => 0;
 
   /// <summary>The element of a cell, the same way as <see cref="AccessibleRowOf"/>.</summary>
   internal AccessibleObject AccessibleCellOf(int columnIndex, int modelIndex)
@@ -98,6 +105,9 @@ public partial class DataGridView {
     var first = Rectangle.Empty;
     for (var column = 0; column < _columns.Count && first.IsEmpty; ++column)
       first = this.GetCellBounds(modelIndex, column);
+    // A row of a grid without columns shows what lies below its cells.
+    if (_columns.Count == 0 && this.TryGetRowTop(modelIndex, out var top, out var height))
+      first = new(0, top, 1, height);
 
     return first.IsEmpty ? Rectangle.Empty : this.AccessibleScreenBounds(new(0, first.Y, this.Width, first.Height + this.RowStripHeightAt(modelIndex)));
   }
@@ -188,11 +198,11 @@ public partial class DataGridView {
       return Rectangle.Empty;
 
     var cell = this.GetCellBounds(this.ToModelIndex(Math.Max(0, _topRow)), column);
-    return cell.IsEmpty ? Rectangle.Empty : this.AccessibleScreenBounds(new(cell.X, 0, cell.Width, this.HeaderHeight));
+    return cell.IsEmpty ? Rectangle.Empty : this.AccessibleScreenBounds(new(cell.X, this.HeaderBandHeight, cell.Width, this.HeaderHeight - this.HeaderBandHeight));
   }
 
   internal Rectangle AccessibleTopRowBounds()
-      => this.ShowColumnHeaders ? this.AccessibleScreenBounds(new(0, 0, this.Width, this.HeaderHeight)) : Rectangle.Empty;
+      => this.ShowColumnHeaders ? this.AccessibleScreenBounds(new(0, this.HeaderBandHeight, this.Width, this.HeaderHeight - this.HeaderBandHeight)) : Rectangle.Empty;
 
   /// <summary>
   /// The grid as a table: the column headers, then one row per shown data row (sorted and filtered as painted), each
@@ -224,7 +234,7 @@ public partial class DataGridView {
         return null;
 
       if (index < columns)
-        return this.HeaderFor(owner.AccessibleColumnOrder()[index]);
+        return this.HeaderAt(index);
 
       index -= columns;
       return index < this.ShownRows() ? this.RowFor(this.ModelRowAt(index)) : null;
@@ -259,10 +269,13 @@ public partial class DataGridView {
     internal DataGridViewRow.DataGridViewRowAccessibleObject RowFor(int modelIndex) {
       _rows ??= [];
       if (!_rows.TryGetValue(modelIndex, out var row))
-        _rows[modelIndex] = row = new DataGridViewRow(owner, modelIndex).CreateAccessibleObject();
+        _rows[modelIndex] = row = owner.CreateAccessibleRow(modelIndex);
 
       return row;
     }
+
+    /// <summary>The header of the column shown at <paramref name="index"/>.</summary>
+    internal AccessibleObject HeaderAt(int index) => this.HeaderFor(owner.AccessibleColumnOrder()[index]);
 
     private AccessibleObject HeaderFor(int column) {
       _headers ??= [];
@@ -357,8 +370,8 @@ public partial class DataGridView {
 
     /// <inheritdoc/>
     public override AccessibleObject? GetChild(int index)
-        => _owner is { ShowColumnHeaders: true } grid && grid.AccessibilityObject is DataGridViewAccessibleObject table
-            ? table.GetChild(index) is { Role: AccessibleRole.ColumnHeader } header ? header : null
+        => _owner is { ShowColumnHeaders: true } grid && index >= 0 && index < grid._columns.Count && grid.AccessibilityObject is DataGridViewAccessibleObject table
+            ? table.HeaderAt(index)
             : null;
   }
 }

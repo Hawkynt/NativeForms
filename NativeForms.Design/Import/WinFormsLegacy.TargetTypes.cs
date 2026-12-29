@@ -367,6 +367,12 @@ internal static partial class WinFormsLegacy {
       return expression is IdentifierNameSyntax name && this.TypeOfLocal(name).Known ? null : this.TypeOf(expression);
     }
 
+    /// <summary>The type of an expression in a class; <see langword="null"/> where the project's own declarations do not tell.</summary>
+    public Written? TypeOf(ExpressionSyntax expression, ClassModel model) {
+      _class = model;
+      return this.TypeOf(expression);
+    }
+
     /// <summary>Whether a name is a local, a parameter or a loop's variable, and its type.</summary>
     private (bool Known, Written? Type) TypeOfLocal(IdentifierNameSyntax name) {
       var text = name.Identifier.ValueText;

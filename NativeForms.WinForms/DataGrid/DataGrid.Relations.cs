@@ -59,6 +59,9 @@ public partial class DataGrid {
 
     /// <summary>The name of the table, then the header and the text of each field with their widths; made when they are painted.</summary>
     public string? Label;
+
+    /// <summary>What a screen reader reads of the row, made when it asks.</summary>
+    public AccessibleObject? Accessible;
     public (string Header, int HeaderWidth, string Text, int TextWidth)[] Fields = [];
   }
 
@@ -178,6 +181,7 @@ public partial class DataGrid {
     } else
       expanded.Clear();
     this.Relayout();
+    this.TellExpanded(row);
     if (this.ContainsFocus && _relations.Focused.Row < 0)
       this.StartSession(null);
   }
@@ -482,6 +486,7 @@ public partial class DataGrid {
         return;
       field = value;
       this.Relayout();
+      this.TellParentRows();
       this.OnParentRowsVisibleChanged(EventArgs.Empty);
     }
   } = true;
@@ -526,6 +531,9 @@ public partial class DataGrid {
   /// <summary>The height of the caption with the parent rows, which lie over the top of the column headers.</summary>
   private int BandHeight => this.CaptionHeight + this.ParentRowsHeight;
 
+  /// <summary>The row navigated from as its table has it now.</summary>
+  private static object? ItemOf(ParentRow parent) => parent.Manager.Position is >= 0 and var row && row < parent.Manager.Count ? parent.Manager.List[row] : null;
+
   /// <summary>Makes the texts of a parent row and measures them.</summary>
   private void Label(IGraphics g, ParentRow parent) {
     var labels = this.ParentRowsLabelStyle;
@@ -533,7 +541,7 @@ public partial class DataGrid {
     var columns = parent.Columns;
     if (parent.Fields.Length != columns.Length)
       parent.Fields = new (string, int, string, int)[columns.Length];
-    var item = parent.Manager.Position is >= 0 and var row && row < parent.Manager.Count ? parent.Manager.List[row] : null;
+    var item = ItemOf(parent);
     for (var i = 0; i < columns.Length; ++i) {
       var header = (labels & DataGridParentRowsLabelStyle.ColumnName) != 0 ? columns[i].HeaderText + ": " : string.Empty;
       var text = columns[i].TextOf(item);
@@ -690,6 +698,7 @@ public partial class DataGrid {
     if (_relations is not { } relations || relations.Focused == (row, link))
       return;
     relations.Focused = (row, link);
+    this.TellFocusedLink();
     this.Invalidate();
   }
 
@@ -752,6 +761,7 @@ public partial class DataGrid {
       this.EndSession(abort: false);
     }
 
+    this.TellFocusedLink();
     this.Invalidate();
     return true;
   }

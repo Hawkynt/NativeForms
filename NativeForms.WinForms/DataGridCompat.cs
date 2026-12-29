@@ -130,20 +130,28 @@ public static class DataGridCompat {
     /// Whether a row shows the links to its related rows, as WinForms' <c>DataGrid.IsExpanded</c>: never, since a
     /// <see cref="DataGridView"/> shows one table without relations. The package's <see cref="DataGrid"/> has rows that expand.
     /// </summary>
+    [Obsolete(OneTable)]
     public bool IsExpanded(int rowNumber) => false;
 
     /// <summary>Does nothing, where WinForms' <c>DataGrid.Expand</c> showed a row's links: the package's <see cref="DataGrid"/> does (#1136).</summary>
+    [Obsolete(OneTable)]
     public void Expand(int row) { }
 
     /// <summary>Does nothing, where WinForms' <c>DataGrid.Collapse</c> hid a row's links: the package's <see cref="DataGrid"/> does (#1136).</summary>
+    [Obsolete(OneTable)]
     public void Collapse(int row) { }
 
     /// <summary>Does nothing, where WinForms' <c>DataGrid.NavigateTo</c> showed the related rows: the package's <see cref="DataGrid"/> does (#1136).</summary>
+    [Obsolete(OneTable)]
     public void NavigateTo(int rowNumber, string relationName) { }
 
     /// <summary>Does nothing, where WinForms' <c>DataGrid.NavigateBack</c> left the related rows: the package's <see cref="DataGrid"/> does (#1136).</summary>
+    [Obsolete(OneTable)]
     public void NavigateBack() { }
   }
+
+  /// <summary>What the compiler says of a navigation member on a grid that cannot navigate (#1153).</summary>
+  private const string OneTable = "A DataGridView shows one table and does not navigate to related rows, so this has no effect. Hawkynt.NativeForms.WinForms.DataGrid does.";
 
   /// <summary>The field each column of a <c>MappingName</c> reads.</summary>
   private static readonly ConditionalWeakTable<DataGridViewColumn, string> _mappings = new();

@@ -115,8 +115,9 @@ internal static partial class WinFormsLegacy {
     }
 
     /// <summary>
-    /// Grids that navigate (#1136): one whose navigation InitializeComponent subscribes to, and any the user may navigate in
-    /// while the project's code relates tables, since the grid then shows links to the related rows by itself.
+    /// Grids that navigate (#1136, #1153): one whose navigation InitializeComponent subscribes to or code calls, one that shows a
+    /// data set without a table named, and any the user may navigate in while the project's code relates tables or reads
+    /// a schema that may, since the grid then shows links to the related rows by itself.
     /// </summary>
     private void FindNavigation(IReadOnlyList<SyntaxTree> trees) {
       foreach (var model in this.Classes.Values)
@@ -124,14 +125,113 @@ internal static partial class WinFormsLegacy {
           if (Navigating.Contains(handled) && model.Fields.GetValueOrDefault(field) == Kind.DataGrid)
             this.KeepGrids(handled);
 
-      if (trees.Any(tree => tree.GetRoot().DescendantNodes().Any(RelatesTables))
-          && this.Classes.Values.Any(model => model.Fields.Any(field => field.Value == Kind.DataGrid && !StaysOnItsTable(model, field.Key))))
+      var grids = this.Classes.Values.SelectMany(model => model.Fields.Where(field => field.Value == Kind.DataGrid).Select(field => (Model: model, Field: field.Key))).ToList();
+      if (grids.Count == 0)
+        return;
+
+      foreach (var model in this.Classes.Values)
+        foreach (var (tree, type) in model.Parts) {
+          var speller = new Speller(this, tree, this.Report);
+          foreach (var node in type.DescendantNodes())
+            if (this.NavigatesSomewhere(node, model, speller) is { } member)
+              this.KeepGrids(member);
+            else if (this.ShowsTables(node, model, speller))
+              this.KeepGrids("a DataSet without a DataMember");
+        }
+
+      if (!grids.TrueForAll(grid => StaysOnItsTable(grid.Model, grid.Field)) && trees.Any(tree => tree.GetRoot().DescendantNodes().Any(node => RelatesTables(node) || this.ReadsRelations(node, tree))))
         this.KeepGrids("related tables");
+    }
+
+    /// <summary>
+    /// The navigation member a call names on something whose type the project's code does not tell, or that is a grid the
+    /// rewrite does not follow (<c>grid?.Expand(-1)</c>, a pattern's or a loop's variable); <see langword="null"/> for any other node.
+    /// </summary>
+    private string? NavigatesSomewhere(SyntaxNode node, ClassModel model, Speller speller) {
+      if (node is not InvocationExpressionSyntax { Expression: var callee, ArgumentList.Arguments: var arguments })
+        return null;
+
+      var (receiver, name) = callee switch {
+        MemberAccessExpressionSyntax access => (access.Expression, access.Name.Identifier.ValueText),
+        MemberBindingExpressionSyntax binding => (binding.Ancestors().OfType<ConditionalAccessExpressionSyntax>().First().Expression, binding.Name.Identifier.ValueText),
+        _ => (null, ""),
+      };
+      // A TreeNode's Expand() and Collapse(bool) take other arguments.
+      var fits = name switch {
+        "NavigateTo" => arguments.Count == 2,
+        "NavigateBack" => arguments.Count == 0,
+        "Expand" or "Collapse" or "IsExpanded" => arguments is [{ Expression.RawKind: not ((int)SyntaxKind.TrueLiteralExpression or (int)SyntaxKind.FalseLiteralExpression) }],
+        _ => false,
+      };
+      if (!fits || receiver is null or ThisExpressionSyntax or BaseExpressionSyntax || this.ClassNamed(ParseTypeName(receiver.ToString())) is not null)
+        return null;
+      return speller.TypeOf(receiver, model) is not { } type || this.KindOrStrip(type.Type, type.UsesForms) == Kind.DataGrid || type.Type.ToString() == "dynamic" ? name : null;
+    }
+
+    /// <summary>
+    /// Whether code gives a grid a <c>DataSet</c>, or its view manager, without naming one of its tables: the grid then has one
+    /// row whose links are the tables.
+    /// </summary>
+    private bool ShowsTables(SyntaxNode node, ClassModel model, Speller speller) {
+      if (node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "SetDataBinding", Expression: var bound }, ArgumentList.Arguments: [var data, var member] })
+        return IsEmpty(member.Expression) && IsGrid(bound) && !Stays(bound) && this.IsDataSet(data.Expression, model, speller);
+
+      if (node is not AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: var left, Right: var source })
+        return false;
+      if (left is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "DataSource", Expression: var grid })
+        return this.IsDataSet(source, model, speller) && IsGrid(grid) && !Stays(grid)
+          && !model.Parts.SelectMany(part => part.Type.DescendantNodes()).Any(other => other is AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "DataMember", Expression: var named }, Right: var table }
+            && !IsEmpty(table) && Same(named, grid));
+
+      // new DataGrid { DataSource = data }
+      return left is IdentifierNameSyntax { Identifier.ValueText: "DataSource" } && node.Parent is InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax made } settings
+        && IsGrid(made) && this.IsDataSet(source, model, speller)
+        && !settings.Expressions.OfType<AssignmentExpressionSyntax>().Any(other => other.Left.ToString() switch {
+          "DataMember" => !IsEmpty(other.Right),
+          "AllowNavigation" => other.Right.IsKind(SyntaxKind.FalseLiteralExpression),
+          _ => false,
+        });
+
+      bool IsGrid(ExpressionSyntax expression) => model.FieldOf(expression) is { } field && model.Fields.TryGetValue(field, out var kind) ? kind == Kind.DataGrid
+        : speller.TypeOf(expression, model) is { } type && this.KindOrStrip(type.Type, type.UsesForms) == Kind.DataGrid;
+      bool Stays(ExpressionSyntax expression) => model.FieldOf(expression) is { } field && StaysOnItsTable(model, field);
+      static bool IsEmpty(ExpressionSyntax value) => value is LiteralExpressionSyntax { Token.ValueText: "" or "null" } || value.ToString() is "string.Empty" or "String.Empty" or "System.String.Empty";
+      static bool Same(ExpressionSyntax one, ExpressionSyntax other) => Bare(one) == Bare(other);
+      static string Bare(ExpressionSyntax expression) => expression.ToString().Replace("this.", "", StringComparison.Ordinal);
+    }
+
+    /// <summary>Whether an expression is a <c>DataSet</c>, a data set class of the project, or the view manager of one.</summary>
+    private bool IsDataSet(ExpressionSyntax expression, ClassModel model, Speller speller)
+      => expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "DefaultViewManager" } || speller.TypeOf(expression, model) is { } type && this.IsDataSet(type.Type);
+
+    private bool IsDataSet(TypeSyntax? type) {
+      HashSet<string> seen = new(StringComparer.Ordinal);
+      while (type is not null && seen.Add(type.ToString())) {
+        if (this.ClassNamed(type) is not { } model)
+          return Simple(type.ToString().TrimEnd('?')) is "DataSet" or "DataViewManager";
+        type = model.BaseType;
+      }
+
+      return false;
     }
 
     /// <summary>Whether code makes a relation between two tables: <c>new DataRelation(…)</c> or <c>data.Relations.Add(…)</c>.</summary>
     private static bool RelatesTables(SyntaxNode node) => node is ObjectCreationExpressionSyntax { Type: var type } && Simple(type.ToString()) == "DataRelation"
       || node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Add" or "AddRange", Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Relations" } } };
+
+    /// <summary>
+    /// Whether code reads a schema into a data set at run time, which may relate its tables: <c>data.ReadXmlSchema(…)</c>,
+    /// <c>data.ReadXml(…)</c> or <c>data.InferXmlSchema(…)</c>. What a data set class does with its own schema does not count.
+    /// </summary>
+    private bool ReadsRelations(SyntaxNode node, SyntaxTree tree) {
+      if (node is not InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ReadXmlSchema" or "ReadXml" or "InferXmlSchema", Expression: var receiver and not (ThisExpressionSyntax or BaseExpressionSyntax) } })
+        return false;
+
+      var declaring = node.Ancestors().OfType<ClassDeclarationSyntax>().ToList();
+      return !declaring.Exists(type => this.IsDataSet(type.BaseList?.Types.FirstOrDefault()?.Type))
+        && declaring.Count > 0 && this.ClassNamed(ParseTypeName(declaring[0].Identifier.ValueText)) is { } model
+        && this.IsDataSet(receiver, model, new Speller(this, tree, this.Report));
+    }
 
     /// <summary>Whether a class sets <c>AllowNavigation = false</c> on a grid of its own.</summary>
     private static bool StaysOnItsTable(ClassModel model, string grid)

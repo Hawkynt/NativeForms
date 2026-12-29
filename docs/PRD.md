@@ -5367,6 +5367,18 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         without expanded rows pays nothing for it,
   - [x] a project whose code navigates, handles the navigation or relates its tables while a grid of it allows navigation keeps its grid, and
         the report no longer asks for attention; `AllowNavigation = false` alone converts to the plain `DataGridView`.
+- [x] What #1136 left open for the `DataGrid` (#1153; `WinFormsLegacyTests.GridNavigation`, `WinFormsDataGridRelationTests`,
+      `WinFormsDataGridAccessibilityTests`)
+  - [x] a project that binds a grid to a `DataSet` (or its `DefaultViewManager`) without a `DataMember` keeps the grid, which shows one row whose
+        links are the tables; with a table named, or `AllowNavigation = false`, it converts to the plain `DataGridView`,
+  - [x] a project that reads a schema into a `DataSet` at run time (`ReadXmlSchema`, `ReadXml`, `InferXmlSchema`) while a grid allows navigation
+        keeps the grid; tables and relations that come to a bound data set, or go, change the links (`CurrencyManager.MetaDataChanged`),
+  - [x] accessible elements: a row expands and collapses by its default action and has a link per relation after its cells, invisible until it is
+        expanded; the parent rows are a list whose items tell the table and the fields, and whose action goes back; the caption's two buttons are
+        push buttons; all with name, role, state, bounds, focus and hit testing, and the grid tells of what expands and where the focus is,
+  - [x] navigation members have no meaning on a plain `DataGridView`, which shows one table: a call on a grid reached in any way (`grid?.Expand(-1)`,
+        a pattern's, a loop's or a `dynamic` variable) keeps the grid, the members never convert to calls without effect, and those of
+        `DataGridCompat`, kept for projects converted before, are obsolete and the compiler says why.
 - [x] The obsolete `Form.Closing` and `Form.Closed` events convert (#620): they become `FormClosing` and
       `FormClosed` in designer and code-behind (also subscribed without `this.`), and the existing handler binds
       unchanged because `FormClosingEventArgs` is a `CancelEventArgs` (`WinFormsConversionTests`; corpus

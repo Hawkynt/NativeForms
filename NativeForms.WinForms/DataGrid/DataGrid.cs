@@ -105,6 +105,7 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
     if (_manager is { } old) {
       old.PositionChanged -= this.PositionMoved;
       old.ListChanged -= this.ListChanged;
+      old.MetaDataChanged -= this.MetaDataChanged;
     }
 
     _manager = manager;
@@ -112,6 +113,7 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
       return;
     manager.PositionChanged += this.PositionMoved;
     manager.ListChanged += this.ListChanged;
+    manager.MetaDataChanged += this.MetaDataChanged;
     this.TakePosition();
   }
 
@@ -266,6 +268,9 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
       this.ForgetGoneRows();
     this.TakePosition();
   }
+
+  /// <summary>A table, a column or a relation came to the data set or went: the columns and the links are made anew.</summary>
+  private void MetaDataChanged(object? sender, EventArgs e) => this.StylesChanged();
 
   /// <summary>Whether the columns shown are those of the list's fields still.</summary>
   private bool ShowsFields() {

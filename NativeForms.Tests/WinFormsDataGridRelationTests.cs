@@ -555,4 +555,32 @@ internal sealed class WinFormsDataGridRelationTests {
     public bool Key(Keys keyData) => this.ProcessGridKey(new(keyData));
     public bool Takes(Keys keyData) => this.IsInputKey(keyData);
   }
+
+  [Test]
+  public void Given_AnEmptyDataSet_When_ASchemaIsReadIntoIt_Then_ItsTablesAndRelationsShowAsLinks() {
+    var full = Shop();
+    using var schema = new StringWriter();
+    full.WriteXmlSchema(schema);
+    var data = new DataSet();
+    var grid = new DataGrid { DataSource = data };
+    var canvas = Realize(grid);
+    data.ReadXmlSchema(new StringReader(schema.ToString()));
+    grid.Expand(0);
+    Assert.That(Texts(canvas), Does.Contain("Customers"));
+
+    grid.NavigateTo(0, "Customers");
+    data.Tables["Customers"]!.Rows.Add(1, "Ada");
+    data.Relations.Clear();
+    grid.Expand(0);
+    Assert.That((grid.RowCount, grid.IsExpanded(0)), Is.EqualTo((1, false)));
+    data.Relations.Add("Again", data.Tables["Customers"]!.Columns[0], data.Tables["Orders"]!.Columns[0], false);
+    grid.Expand(0);
+    Assert.That((grid.IsExpanded(0), Texts(canvas).Contains("Again"), Texts(canvas).Contains("Ada")), Is.EqualTo((true, true, true)));
+  }
+
+  [TestCase("Expand"), TestCase("Collapse"), TestCase("IsExpanded"), TestCase("NavigateTo"), TestCase("NavigateBack")]
+  public void Given_APlainDataGridView_When_CodeNavigates_Then_TheCompilerSaysItHasNoEffect(string member) {
+    var told = typeof(DataGridCompat).GetMethod(member)!.GetCustomAttributes(typeof(ObsoleteAttribute), false).Cast<ObsoleteAttribute>().Single();
+    Assert.That((told.IsError, told.Message), Is.EqualTo((false, "A DataGridView shows one table and does not navigate to related rows, so this has no effect. Hawkynt.NativeForms.WinForms.DataGrid does.")));
+  }
 }

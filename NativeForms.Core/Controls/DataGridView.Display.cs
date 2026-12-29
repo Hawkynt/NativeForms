@@ -371,6 +371,9 @@ public partial class DataGridView {
 
   /// <summary>Where a row starts and how high it is, while it lies in the visible window.</summary>
   private bool TryGetRowTop(int rowIndex, out int top, out int height) {
+    if (_columns.Count == 0)
+      return this.TryGetRowPlace(rowIndex, out top, out height);
+
     var bounds = this.GetCellBounds(rowIndex, this.FirstCellBoundsColumn());
     if (bounds.IsEmpty) {
       top = height = 0;
