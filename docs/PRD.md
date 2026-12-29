@@ -2764,6 +2764,8 @@ strategy (may differ per platform; note exceptions inline).
     series behind each other keep a width of their own (`RangeBarChartTests`)
   - [x] Spline areas and spline ranges (#1098): fill and edges along the curve of `Spline`, by `LineTension`
     (`SplineAreaChartTests`)
+  - [x] `Chart.BarsAtXValues` (#1171): columns, bars, stacks, range bars and box plots at their X values, numbers or dates, instead
+    of one slot each; set by the importer (`ChartBarsAtXValuesTests`)
   - [x] `Options.SolidFill` (#1098): areas, ranges, radars and bubbles in the full colour of the series; set by the importer,
     also where the code gives a series its type at run time (`SplineAreaChartTests`, `WinFormsConversionTests`)
   - [x] Three line break charts (#1098): the rule of DataVisualization with `LinesInBreak`, the price by `UsedYValue`,

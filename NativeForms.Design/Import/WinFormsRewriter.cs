@@ -471,6 +471,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return invoke;
     if (this.CreatedGraphics(node) is { } graphics)
       return graphics;
+    if (this.ChartingAdd(node) is { } added)
+      return added;
     if (this.ChartingParse(node) is { } named)
       return named;
     if (this.InPlaceImageEdit(node) is { } edited)

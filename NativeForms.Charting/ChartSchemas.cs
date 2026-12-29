@@ -772,6 +772,7 @@ internal static class ChartSchemas {
     .Value("SubtitleColor", Paint, static o => o.SubtitleColor, static (o, v) => o.SubtitleColor = v)
     .Value("ShowLegend", Flag, static o => o.ShowLegend, static (o, v) => o.ShowLegend = v)
     .Value("ShowDataLabels", Flag, static o => o.ShowDataLabels, static (o, v) => o.ShowDataLabels = v)
+    .Value("BarsAtXValues", Flag, static o => o.BarsAtXValues, static (o, v) => o.BarsAtXValues = v)
     .Value("DataLabelsShowNames", Flag, static o => o.DataLabelsShowNames, static (o, v) => o.DataLabelsShowNames = v)
     .Value("DataLabelPosition", ChartKinds.Choice<ChartDataLabelPosition>(), static o => o.DataLabelPosition, static (o, v) => o.DataLabelPosition = v)
     .Value("EnableTooltips", Flag, static o => o.EnableTooltips, static (o, v) => o.EnableTooltips = v)

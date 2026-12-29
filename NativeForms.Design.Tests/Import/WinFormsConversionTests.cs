@@ -2948,12 +2948,17 @@ internal sealed class WinFormsConversionTests {
             System.Drawing.Brush text = new System.Drawing.SolidBrush(chart1.ChartAreas[0].AxisX.LabelStyle.ForeColor);
             System.Drawing.Brush swatch = new System.Drawing.SolidBrush(chart1.Series[0].Color);
             bool isPlain = chart1.Series[0].Color.IsEmpty;
+            Series late = chart1.Series.Add("Late");
+            chart1.ChartAreas.Add("Lower").AxisX.Title = "Hours";
+            chart1.Titles.Add("Sales of " + 2020);
             chart1.EndInit();
         """),
     }, referenceDirectory: WinFormsReference.Instance.Folder);
     Compile(result.Files);
     Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
-    Assert.That(result.Files["Report.cs"], Does.Contain("each.LineWidth = 3").And.Contain("SolidBrush((chart1.ChartAreas[0].XAxis.LabelStyle.ForeColor.IsEmpty ? global::System.Drawing.Color.Black : chart1.ChartAreas[0].XAxis.LabelStyle.ForeColor))").And.Contain("SolidBrush(chart1.Series[0].EffectiveColor)").And.Contain("chart1.Series[0].Color.IsEmpty").And.Contain("star.AddPath(__path.PathPoints, __path.PathTypes);").And.Contain("__path.PathTypes, true);").And.Contain("star.PathPoints.Clear();")
+    Assert.That(result.Files["Report.cs"], Does.Contain("each.LineWidth = 3").And.Contain("SolidBrush((chart1.ChartAreas[0].XAxis.LabelStyle.ForeColor.IsEmpty ? global::System.Drawing.Color.Black : chart1.ChartAreas[0].XAxis.LabelStyle.ForeColor))").And.Contain("SolidBrush(chart1.Series[0].EffectiveColor)").And.Contain("chart1.Series[0].Color.IsEmpty")
+      .And.Contain("late = chart1.Series.Append(new global::Hawkynt.NativeForms.Charting.ChartSeries(\"Late\") { LineWidth = 1, ").And.Contain("chart1.ChartAreas.Append(new global::Hawkynt.NativeForms.Charting.ChartArea(\"Lower\") { XAxis = { MajorGrid = { Enabled = true } } }).XAxis.Title")
+      .And.Contain("chart1.Titles.Add(new global::Hawkynt.NativeForms.Charting.ChartTitle(\"Sales of \" + 2020));").And.Contain("star.AddPath(__path.PathPoints, __path.PathTypes);").And.Contain("__path.PathTypes, true);").And.Contain("star.PathPoints.Clear();")
       .And.Contain("Charting.ChartNames.Parse<global::Hawkynt.NativeForms.Charting.ChartType>(Text.Trim(), true)").And.Contain("ChartNames.TryParse<global::Hawkynt.NativeForms.Charting.ChartMarkerStyle>(\"Star5\", out mark)").And.Contain("each.Visible").And.Contain("chart1.BorderlineWidth = 2").And.Not.Contain("AntiAliasing").And.Not.Contain("chart1.EndInit"));
   }
 

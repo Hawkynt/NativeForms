@@ -190,6 +190,22 @@ public partial class Chart : OwnerDrawnControl {
     }
   }
 
+  /// <summary>
+  /// Whether columns, bars and boxes stand at their X values, numbers or dates, as in DataVisualization, instead of one
+  /// slot each: gaps between the values show, and the axis' <c>Interval</c> counts in values. Points without X
+  /// values and logarithmic axes keep their slots.
+  /// </summary>
+  public bool BarsAtXValues {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.ModelChanged();
+    }
+  }
+
   /// <summary>Whether the labels of <see cref="ShowDataLabels"/> show a point's <see cref="ChartPoint.AxisLabel"/> instead of its value, where it has one.</summary>
   public bool DataLabelsShowNames {
     get => field;

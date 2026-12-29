@@ -26,6 +26,9 @@ public sealed class BoxPlotRenderer : ShapeRenderer {
   public override bool IsCategorical => true;
 
   /// <inheritdoc/>
+  internal override bool StandsAtXValues => this.ChartType == ChartType.BoxPlot;
+
+  /// <inheritdoc/>
   public override bool StartsFromZero => false;
 
   /// <inheritdoc/>
@@ -90,7 +93,7 @@ public sealed class BoxPlotRenderer : ShapeRenderer {
         if (!IsShown(point))
           continue;
 
-        var across = context.XToPixel(context.CategoryOf(series, i)) + offset;
+        var across = context.XToPixel(context.PlotX(series, i)) + offset;
         if (this.ChartType == ChartType.Violin)
           this.Body(context, shapes, s, i, across, width);
         else

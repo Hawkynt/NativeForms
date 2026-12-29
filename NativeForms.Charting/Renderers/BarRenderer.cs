@@ -45,6 +45,9 @@ public sealed class BarRenderer : ChartRenderer {
   public override bool IsCategorical => true;
 
   /// <inheritdoc/>
+  internal override bool StandsAtXValues => true;
+
+  /// <inheritdoc/>
   public override ChartOrientation DefaultOrientation
     => this.ChartType is ChartType.Bar or ChartType.StackedBar or ChartType.StackedBar100 or ChartType.RangeBar ? ChartOrientation.Horizontal : ChartOrientation.Vertical;
 
@@ -105,7 +108,7 @@ public sealed class BarRenderer : ChartRenderer {
         if (!double.IsFinite(to))
           continue;
 
-        var center = context.XToPixel(context.CategoryOf(series, i));
+        var center = context.XToPixel(context.PlotX(series, i));
         var start = this.IsStacked || this.IsRange ? context.YToPixel(from, series.YAxisType) : context.Baseline(series.YAxisType);
         var end = context.YToPixel(to, series.YAxisType);
         var offset = -group / 2 + lane * width;

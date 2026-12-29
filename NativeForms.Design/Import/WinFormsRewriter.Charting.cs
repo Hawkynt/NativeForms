@@ -197,6 +197,26 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>
+  /// <c>chart.Series.Add("Sales")</c> and the like for areas, legends and titles, which create the element: created with the
+  /// defaults of DataVisualization, a title with its text. <see langword="null"/> for any other call.
+  /// </summary>
+  private InvocationExpressionSyntax? ChartingAdd(InvocationExpressionSyntax node) {
+    if (!this.Charting || node is not { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Add" } method, ArgumentList.Arguments: [{ Expression: var name } argument] }
+        || this.ChartingType(method.Expression) is not { } list || (list == "Series[]" ? "ChartSeries" : list == "ChartArea[]" ? "ChartArea" : list == "Legend[]" ? "ChartLegend" : list == "Title[]" ? "ChartTitle" : null) is not { } target
+        || model.GetTypeInfo(name).Type?.SpecialType != SpecialType.System_String)
+      return null;
+
+    var type = list[..^2];
+    var defaults = (ChartingDefaults(type) ?? []).Select(static d => d.Target.Replace(".MajorGrid.Enabled = true", " = { MajorGrid = { Enabled = true } }", StringComparison.Ordinal))
+      .Concat(this.TypeDefaults(node, type, [], "") is { Length: > 0 } own ? ["Options = { " + string.Join(", ", own) + " }"] : []).ToArray();
+    this.Record(node, type, defaults.Length == 0 ? "Created with its text." : "Keep the DataVisualization look: " + string.Join(", ", defaults) + ".");
+    var visited = ((ArgumentSyntax)this.Visit(argument)!).WithoutTrivia();
+    var created = ParseExpression($"new global::{ChartingTarget}.{target}({visited})" + (defaults.Length == 0 ? "" : " { " + string.Join(", ", defaults) + " }"));
+    var call = (ExpressionSyntax)this.Visit(method.Expression)!;
+    return InvocationExpression(method.WithExpression(call).WithName(IdentifierName(node.Parent is ExpressionStatementSyntax ? "Add" : "Append")), ArgumentList(SingletonSeparatedList(Argument(created)))).WithTriviaFrom(node);
+  }
+
+  /// <summary>
   /// <c>Enum.Parse(typeof(SeriesChartType), "Point")</c> and <c>Enum.TryParse&lt;MarkerStyle&gt;(…)</c>, whose names are not all
   /// those of the charting package: read by <c>ChartNames</c>, which knows both. <see langword="null"/> for any other call.
   /// </summary>
@@ -369,6 +389,7 @@ internal sealed partial class WinFormsRewriter {
       ("ChartType", $"ChartType = global::{ChartingTarget}.ChartType.Column"),
       ("Palette", $"ColorPalette = global::{ChartingTarget}.ChartColorPalette.BrightPastel"),
       ("ShowLegend", "ShowLegend = false"),
+      ("BarsAtXValues", "BarsAtXValues = true"),
     ],
     "Series" => [
       ("BorderWidth", "LineWidth = 1"),
