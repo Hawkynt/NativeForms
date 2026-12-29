@@ -10,6 +10,9 @@ namespace Hawkynt.NativeForms;
 /// manual sibling bookkeeping classic Windows Forms demands.
 /// </summary>
 public partial class ToolStripMenuItem : ToolStripDropDownItem {
+  /// <inheritdoc/>
+  private protected override Padding WindowsFormsMargin(bool status) => Padding.Empty;
+
   private CheckState _checkState;
 
   /// <summary>Creates an empty menu item.</summary>

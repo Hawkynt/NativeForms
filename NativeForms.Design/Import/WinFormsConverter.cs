@@ -178,6 +178,7 @@ public static class WinFormsConverter {
         files[file] = kept;
     }
 
+    var removedBars = files.Select(f => (f.Key, Bars: WinFormsRewriter.RemovedBarsOf(f.Value, options))).Where(f => f.Bars.Count > 0).ToDictionary(f => f.Key, f => f.Bars, ProjectImporter.Paths);
     var legacyCompat = WinFormsLegacy.Apply(files, report, keeps, formsUsing, cancellationToken, options);
     var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report).ToList();
     var lateBound = files.Values.Any(ComparesLateBound);
@@ -210,6 +211,7 @@ public static class WinFormsConverter {
         Planned = planned,
         Charting = charting,
         LegacyCompat = legacyCompat.Contains(tree.FilePath),
+        RemovedBars = removedBars.GetValueOrDefault(tree.FilePath) ?? [],
       };
       var rewritten = rewriter.Rewrite(tree.GetCompilationUnitRoot(cancellationToken));
       usesCompat |= rewriter.UsesCompat;

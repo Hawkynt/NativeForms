@@ -45,6 +45,7 @@ form.Controls.Add(strip);
 | `MenuActivate` | event | Raised when the bar enters menu mode: the first of its drop-downs opens. |
 | `MenuDeactivate` | event | Raised when it leaves menu mode: the open drop-down closed and none replaced it. Sliding from one menu to the next raises neither. |
 | `OpenIndex` | `int` (get) | Index of the top-level item whose drop-down is open, `-1` for none. |
+| `ChildSpacing` | `ContainerSpacing` | With `WindowsForms` (default `None`), items without an assigned `Margin` have the one of Windows Forms, and an auto-sized bar is as high as there. Converted bars use it; a derived class overrides `DefaultChildSpacing`. |
 | `Padding` | `Padding` | Keeps the top-level items off the bar's edges, 0 by default; an auto-sized bar grows by it, and a menu opens below its item. |
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of
@@ -197,6 +198,8 @@ model — tracked in [docs/PRD.md](../PRD.md) §7.1/§7.6.
 
 - **`Dock` defaults to `None`**, where WinForms docks the strip at the top. The WinForms importer writes
   WinForms' `Dock` out for a strip whose form does not set it (#546).
+- **`Padding` starts at 0** (WinForms: 6, 2, 0, 2). The importer writes it out and sets
+  `ChildSpacing = ContainerSpacing.WindowsForms`.
 - **Items are not controls**: `ToolStripItem` owns no peer — the hosting strip lays out and paints it
   and raises its mouse and paint events. `ItemClicked` is raised by the bar, a drop-down and the item
   (`DropDownItemClicked`) alike.

@@ -1063,6 +1063,11 @@ strategy (may differ per platform; note exceptions inline).
     - [x] `Padding` of a `ToolStrip`, `MenuStrip` or `StatusStrip` insets its items, grip, overflow button, hosted controls
           and springs, moves the hit test and the menus with them, and adds to an auto-sized height and to the size in a
           `ToolStripPanel`; it had no effect before (`StripPaddingTests`)
+    - [x] Item margins and default paddings of strips: `ToolStripBase.ChildSpacing` (or an overridden `DefaultChildSpacing`)
+          gives items without an assigned `Margin` the one of WinForms, rows and grip its size, and a status bar's right
+          `Padding` the size grip; `MenuStrip` and `StatusStrip` honour an item's `Margin`. The importer sets it and writes
+          the default `Padding` for every strip the original creates, not for a former `MainMenu`, `ToolBar` or `StatusBar`
+          (`ContainerMarginTests`, `WinFormsStripSpacingImportTests`)
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;
         `TableLayoutPanel.LayoutSettings`/`FlowLayoutPanel.LayoutSettings` as views of the panel

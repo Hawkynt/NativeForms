@@ -19,7 +19,8 @@ internal sealed class ContainerMarginTests {
     foreach (var line in Fixture("ContainerMargins.txt")) {
       var at = line.IndexOf(" => ", StringComparison.Ordinal);
       var (layout, expected) = (line[..at], line[(at + 4)..]);
-      if (layout.Split(' ')[0] is "tool" or "menu" or "status" || Differs(layout))
+      // Windows Forms hides a status panel that reaches under the size grip, and keeps a pixel of one with no height left.
+      if (Differs(layout) || layout.StartsWith("status", StringComparison.Ordinal) && (expected.Contains("| None", StringComparison.Ordinal) || expected.EndsWith(",1", StringComparison.Ordinal)))
         continue;
 
       ++count;
@@ -36,6 +37,9 @@ internal sealed class ContainerMarginTests {
   private static bool Differs(string layout) {
     var parts = layout.Split(" | ");
     var (head, docks) = (Fields(parts[0]), parts[1..].Select(p => Fields(p).GetValueOrDefault("dock")).ToArray());
+    if (head.ContainsKey("tool") || head.ContainsKey("menu") || head.ContainsKey("status"))
+      return false;
+
     return head.GetValueOrDefault("pad", "0") != "0" && head.GetValueOrDefault("dir") is "RightToLeft" or "BottomUp"
       || head.ContainsKey("nowrap") && layout.Contains(" break", StringComparison.Ordinal)
       || docks.Contains("Fill") && docks.Count(d => d is not null) > 1
@@ -51,7 +55,7 @@ internal sealed class ContainerMarginTests {
       new Splitter(), new StatusStrip(), new TabControl(), new TableLayoutPanel(), new TextBox(), new ToolStrip(), new ToolStripContainer(), new TrackBar(),
       new TreeView(), new UserControl(), new VScrollBar(),
     ];
-    var measured = Fixture("ControlSpacing.txt").Select(l => l.Split(' ')).ToDictionary(f => f[0], f => f[1]);
+    var measured = Fixture("ControlSpacing.txt").Where(l => !l.Contains('/')).Select(l => l.Split(' ')).ToDictionary(f => f[0], f => f[1]);
     var panel = new Panel { ChildSpacing = ContainerSpacing.WindowsForms };
     panel.Controls.AddRange(controls);
 
@@ -115,9 +119,64 @@ internal sealed class ContainerMarginTests {
 
   private sealed class Window : Form { protected override ContainerSpacing DefaultChildSpacing => ContainerSpacing.WindowsForms; }
 
+  [Test]
+  public void Given_StripItemsWithoutAMargin_When_TheStripFollowsWindowsForms_Then_EachReadsTheMarginItHasThere() {
+    var measured = Fixture("ControlSpacing.txt").Where(l => l.Contains('/')).Select(l => l.Split(' ')).ToDictionary(f => f[0], f => f[1]);
+    foreach (var create in new Func<ToolStripBase>[] { static () => new ToolStrip(), static () => new MenuStrip(), static () => new StatusStrip() })
+      foreach (var item in new ToolStripItem[] {
+        new ToolStripButton(), new ToolStripComboBox(), new ToolStripDropDownButton(), new ToolStripLabel(), new ToolStripMenuItem(), new ToolStripProgressBarItem(),
+        new ToolStripSeparator(), new ToolStripSplitButton(), new ToolStripStatusLabel(), new ToolStripTextBox(),
+      }) {
+        var strip = create();
+        strip.Items.Add(item);
+        var (name, before) = ($"{strip.GetType().Name}/{item.GetType().Name}".Replace("BarItem", "Bar", StringComparison.Ordinal), item.Margin);
+        strip.ChildSpacing = ContainerSpacing.WindowsForms;
+        Assert.That((before, $"margin={Edges(item.Margin)}"), Is.EqualTo((Padding.Empty, measured[name])), name);
+        item.Margin = Padding.Empty;
+        Assert.That(item.Margin, Is.EqualTo(Padding.Empty), "an assigned margin counts, zero too");
+        item.ResetMargin();
+        Assert.That($"margin={Edges(item.Margin)}", Is.EqualTo(measured[name]));
+      }
+  }
+
+  private static string MeasureStrip(string[] parts, Dictionary<string, string> head) {
+    var kind = parts[0].Split(' ')[0];
+    ToolStripBase strip = kind switch { "menu" => new MenuStrip(), "status" => new StatusStrip { SizingGrip = !head.ContainsKey("nogrip") }, _ => new ToolStrip() };
+    strip.ChildSpacing = ContainerSpacing.WindowsForms;
+    strip.AutoSize = false;
+    strip.Size = Pair(head["size"]);
+    // The paddings the importer writes where none is assigned.
+    strip.Padding = head.TryGetValue("pad", out var pad) ? Sides(pad) : kind switch { "menu" => new(6, 2, 0, 2), "status" => new(1, 0, 14, 0), _ => new(0, 0, 1, 0) };
+    strip.GripStyle = head.ContainsKey("grip") ? ToolStripGripStyle.Visible : ToolStripGripStyle.Hidden;
+    if (head.TryGetValue("layout", out var layout))
+      strip.LayoutStyle = Enum.Parse<ToolStripLayoutStyle>(layout);
+    foreach (var part in parts[1..]) {
+      var fields = Fields(part);
+      ToolStripItem item = part.Split(' ')[0] switch { "label" => new ToolStripStatusLabel(), "menu" => new ToolStripMenuItem(), _ => new ToolStripButton() };
+      item.AutoSize = false;
+      item.Size = Pair(fields["size"]);
+      if (fields.TryGetValue("margin", out var margin))
+        item.Margin = Sides(margin);
+      if (fields.ContainsKey("right"))
+        item.Alignment = ToolStripItemAlignment.Right;
+      if (fields.ContainsKey("spring"))
+        ((ToolStripStatusLabel)item).Spring = true;
+      strip.Items.Add(item);
+    }
+
+    // A tool strip's grip is not in the display rectangle here.
+    var shown = strip.DisplayRectangle;
+    var grip = strip.GripStyle == ToolStripGripStyle.Visible ? 7 : 0;
+    return $"{shown.X + grip},{shown.Y},{shown.Width - grip},{shown.Height} | "
+      + string.Join(" | ", strip.Items.Select(i => i.Placement != ToolStripItemPlacement.Main ? i.Placement.ToString() : $"{i.Bounds.X},{i.Bounds.Y},{i.Bounds.Width},{i.Bounds.Height}"));
+  }
+
   private static string Measure(string line) {
     var parts = line.Split(" | ");
     var head = Fields(parts[0]);
+    if (head.ContainsKey("tool") || head.ContainsKey("menu") || head.ContainsKey("status"))
+      return MeasureStrip(parts, head);
+
     var outer = new Panel { Size = new(600, 500) };
     Control container = parts[0].Split(' ')[0] switch {
       "flow" => new FlowLayoutPanel { ChildSpacing = ContainerSpacing.WindowsForms },

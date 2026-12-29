@@ -31,6 +31,7 @@ progress.Value = 50; // repaints the embedded gauge
 | `GetItemWidth(int index)` | method | | The pixel width panel `index` currently occupies — fixed panels their measured width, springs their equal share of the leftover. |
 | `ImageList` | `ImageList?` | `null` | The icons panels without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms. |
 | `Items` | `ToolStripItemCollection` | empty | The panels. Mutating the collection (or any item in it) repaints the bar. |
+| `ChildSpacing` | `ContainerSpacing` | `None` | With `WindowsForms`, items without an assigned `Margin` have the one of Windows Forms (0, 3, 0, 2 for a status label), and the right `Padding` holds the size grip instead of adding to it. Converted bars use it; a derived class overrides `DefaultChildSpacing`. |
 | `Padding` | `Padding` | `0` | Keeps the panels off the bar's edges, on the right in addition to the size grip; an auto-sized bar grows by it. |
 | `SizingGrip` | `bool` | `true` | Whether the diagonal-dot resize grip is painted in the bottom-right corner. Its 14 px square is reserved from the spring budget; hiding it returns the width to the springs. |
 | `SizeGripBounds` | `Rectangle` (get) | | The grip's square at the right end in strip coordinates; empty without a grip. |
@@ -126,6 +127,8 @@ eport.ftv` reads correctly; set `UseMnemonic = true` to get a mnemonic underline
 
 - **`Dock` defaults to `None`**, where WinForms docks the strip at the bottom. The WinForms importer writes
   WinForms' `Dock` out for a strip whose form does not set it (#546).
+- **`Padding` starts at 0** (WinForms: 1, 0, 14, 0). The importer writes it out and sets
+  `ChildSpacing = ContainerSpacing.WindowsForms`. A panel that reaches under the size grip stays visible, where WinForms hides it.
 - **`ToolStripProgressBarItem` replaces `ToolStripProgressBar`** — an owner-drawn item painting
   through the shared gauge renderer, not a hosted `ProgressBar` control; its marquee runs on the
   strip's clock.

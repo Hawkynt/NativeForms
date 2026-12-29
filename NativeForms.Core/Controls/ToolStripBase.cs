@@ -70,8 +70,43 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
   /// <summary>Creates an empty strip.</summary>
   private protected ToolStripBase() {
     this.Items = new(this);
+    this.ChildSpacingCore = this.DefaultChildSpacing;
     if (this.DefaultDock is var dock and not DockStyle.None)
       this.Dock = dock;
+  }
+
+  /// <summary>
+  /// The <see cref="ToolStripItem.Margin"/> of items none was assigned: zero (<see cref="ContainerSpacing.None"/>, the
+  /// default) or the one Windows Forms starts them with (<see cref="ContainerSpacing.WindowsForms"/>), which converted
+  /// strips use. A strip of the latter kind also counts its rows, its grip and the end of a status bar as Windows Forms
+  /// does: an auto-sized row is one line and the largest margin high, and the right <see cref="Control.Padding"/> of a
+  /// status bar has the size grip in it.
+  /// </summary>
+  public ContainerSpacing ChildSpacing {
+    get => this.ChildSpacingCore;
+    set {
+      if (value == this.ChildSpacingCore)
+        return;
+
+      this.ChildSpacingCore = value;
+      this.OnStripLayoutChanged();
+      this.GrowToContentHeight();
+    }
+  }
+
+  /// <summary>The <see cref="ChildSpacing"/> a new strip of this class starts with. Read by the constructor.</summary>
+  protected virtual ContainerSpacing DefaultChildSpacing => ContainerSpacing.None;
+
+  /// <summary>Whether the strip spaces its items as Windows Forms does.</summary>
+  private protected bool IsWindowsForms => this.ChildSpacingCore == ContainerSpacing.WindowsForms;
+
+  /// <summary>The room the items' margins take above and below a row with the spacing of Windows Forms, at least <paramref name="least"/>.</summary>
+  private protected int RowMargin(int least) {
+    for (var i = 0; i < this.Items.Count; ++i)
+      if (this.Items[i] is { Available: true } item)
+        least = Math.Max(least, item.Margin.Vertical);
+
+    return least;
   }
 
   /// <inheritdoc/>

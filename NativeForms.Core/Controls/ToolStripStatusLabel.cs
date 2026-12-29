@@ -10,6 +10,9 @@ namespace Hawkynt.NativeForms;
 /// in a <see cref="BorderStyle"/>.
 /// </summary>
 public class ToolStripStatusLabel : ToolStripLabel, IAutomationLiveRegion {
+  /// <inheritdoc/>
+  private protected override Padding WindowsFormsMargin(bool status) => new(0, 3, 0, 2);
+
   /// <summary>Creates an empty status label.</summary>
   public ToolStripStatusLabel() { }
 

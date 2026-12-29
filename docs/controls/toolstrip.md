@@ -53,6 +53,7 @@ holds the members below; the defaults in brackets are the ones `MenuStrip`/`Stat
 | `GripRectangle` | `Rectangle` (get) | | Where the grip is; empty while hidden. |
 | `ImageList` | `ImageList?` | `null` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms (the only image list WinForms has); an item's own list wins. Kept on `Items`, so the strip has no extra field. |
 | `ImageScalingSize` | `Size` | `16×16` | The icon box of items with `ImageScaling = SizeToFit`. Icons scale by whole factors only, so they stay crisp. |
+| `ChildSpacing` | `ContainerSpacing` | `None` | With `WindowsForms`, items without an assigned `Margin` have the one of Windows Forms (0, 1, 0, 2 for most), and rows and the grip are as large as there. Converted strips use it; a derived class overrides `DefaultChildSpacing`. |
 | `Padding` | `Padding` | `0` | Keeps the items, the grip and the overflow button off the strip's edges, inside a `BorderStyle`; an auto-sized strip grows by it. |
 | `RenderMode` | `ToolStripRenderMode` | `ManagerRenderMode` | `Professional` or `System` picks a stock renderer, `ManagerRenderMode` follows `ToolStripManager.Renderer`. Setting `Custom` throws; assigning a renderer sets it. |
 | `Renderer` | `ToolStripRenderer` | | The renderer that paints the bar. Assigning `null` returns to `ManagerRenderMode`. `RendererChanged` follows. |
@@ -370,6 +371,8 @@ control's text.
 
 - **`Dock` defaults to `None`**, where WinForms docks the strip at the top. The WinForms importer writes
   WinForms' `Dock` out for a strip whose form does not set it (#546).
+- **Paddings and item margins start at 0** (WinForms: a `Padding` of 0, 0, 1, 0 and items with 0, 1, 0, 2). The importer
+  writes the padding out and sets `ChildSpacing = ContainerSpacing.WindowsForms`, so a converted strip looks the same.
 - **`GripStyle` defaults to `Hidden` outside a `ToolStripPanel`** (WinForms: `Visible`): only a strip in a panel
   (a `ToolStripContainer`'s edges included) can be dragged by it, so only there does it show one unless set.
 - **An item's `Paint` handler draws in strip coordinates**, with the item's `Bounds` as

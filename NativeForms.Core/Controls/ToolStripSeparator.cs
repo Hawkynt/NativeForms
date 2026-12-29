@@ -5,6 +5,9 @@ namespace Hawkynt.NativeForms;
 /// and no keyboard hover, and every strip paints it in the theme border color.
 /// </summary>
 public sealed class ToolStripSeparator : ToolStripItem {
+  /// <inheritdoc/>
+  private protected override Padding WindowsFormsMargin(bool status) => Padding.Empty;
+
   /// <summary>A separator never takes the highlight.</summary>
   public override bool CanSelect => false;
 }

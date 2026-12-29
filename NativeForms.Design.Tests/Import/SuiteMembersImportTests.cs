@@ -63,7 +63,7 @@ internal sealed class SuiteMembersImportTests {
     using (Assert.EnterMultipleScope()) {
       Assert.That(code, Does.Contain("ApplyTo(global::Hawkynt.NativeForms.IToolStrip strip)"));
       Assert.That(code, Does.Contain("foreach (global::Hawkynt.NativeForms.IToolStrip strip in _before.Keys)"));
-      Assert.That(code, Does.Contain("theme.ApplyTo(new ToolStrip())"), "a new strip stays the tool strip it was");
+      Assert.That(code, Does.Contain("theme.ApplyTo(new ToolStrip() {"), "a new strip stays the tool strip it was");
       Assert.That(result.Report.Items.Where(i => i.Item == "ToolStrip").Select(i => i.Outcome), Has.Some.EqualTo(MigrationOutcome.Adjusted));
     }
   }

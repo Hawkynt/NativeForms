@@ -2806,6 +2806,11 @@ sets `ChildSpacing = ContainerSpacing.WindowsForms` where a `FlowLayoutPanel` or
 or a form, the only place where those count margins. A child added later has its WinForms margin there too, and reads it. A
 `GroupBox` also gets its `Padding` of 3. Elsewhere a `Margin` nobody assigned reads 0: each read in code is a report entry.
 
+A `ToolStrip`, `MenuStrip`, `StatusStrip` or `BindingNavigator` gets the same `ChildSpacing` and its default `Padding`
+(0, 0, 1, 0; 6, 2, 0, 2; 1, 0, 14, 0) the same way (#1165), so its items start where they did and those added later have
+their WinForms margins. A strip that was a `MainMenu`, `ToolBar` or `StatusBar` keeps the toolkit's spacing: those had
+other metrics.
+
 Left as documented differences, not written out: `MonthCalendar.FirstDayOfWeek` (WinForms follows the locale), `PictureBox.ErrorImage`
 and `InitialImage` (WinForms' built-in bitmaps have no toolkit counterpart), theme colours where WinForms reports
 system colours (`TreeView.LineColor`, the calendar and tool tip colours), `RichTextBox.MaxLength` (both

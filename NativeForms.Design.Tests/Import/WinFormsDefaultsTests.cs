@@ -174,7 +174,8 @@ internal sealed class WinFormsDefaultsTests {
     var dock = Array.FindIndex(lines, l => l.Contains("this.menu.Dock =", StringComparison.Ordinal));
 
     Assert.Multiple(() => {
-      Assert.That(lines[dock - 1].Trim(), Is.EqualTo("//"), "the block's comment header stays above it");
+      Assert.That(lines[dock - 2].Trim(), Is.EqualTo("//"), "the block's comment header stays above it");
+      Assert.That(lines[dock - 1].Trim(), Does.StartWith("this.menu.Padding ="));
       Assert.That(lines[dock + 1].Trim(), Does.StartWith("this.menu.Location ="));
       Assert.That(lines[dock], Does.StartWith("    this.menu.Dock"), "the block's indentation");
       Assert.That(result.Report.Items.Where(i => i.Item == "this.menu.Dock").Select(i => (i.File, i.Outcome)),
@@ -268,7 +269,7 @@ internal sealed class WinFormsDefaultsTests {
 
     Assert.Multiple(() => {
       Assert.That(dock, Is.GreaterThan(0).And.EqualTo(lines.IndexOf("resources.ApplyResources(this.menu, \"menu\");") - 1));
-      Assert.That(report.Items.Select(i => (i.Line, i.Item)), Is.EqualTo(new[] { (dock + 1, "this.menu.Dock") }), "the report points at the written statement");
+      Assert.That(report.Items.Select(i => (i.Line, i.Item)), Is.EqualTo(new[] { (dock, "this.menu.Padding"), (dock + 1, "this.menu.Dock") }), "the report points at the written statement");
     });
   }
 

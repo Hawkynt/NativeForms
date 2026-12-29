@@ -13,6 +13,9 @@ namespace Hawkynt.NativeForms;
 /// item sits in the overflow, where the item is listed with the box's text.
 /// </summary>
 public class ToolStripTextBox : ToolStripControlHost {
+  /// <inheritdoc/>
+  private protected override Padding WindowsFormsMargin(bool status) => new(1, 0, 1, 0);
+
   private static readonly object _acceptsTabChangedEvent = new();
   private static readonly object _borderStyleChangedEvent = new();
   private static readonly object _hideSelectionChangedEvent = new();

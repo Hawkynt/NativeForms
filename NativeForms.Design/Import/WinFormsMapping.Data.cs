@@ -1193,6 +1193,7 @@ public sealed partial class WinFormsMapping {
         Enum("TextDirection"),
         Drop("AllowClickThrough", "NativeForms strips always act on the click that activates their window, which is what AllowClickThrough = true asks for; the designer writes it only then.", "true"),
         Enum("Dock").DefaultDiffers(Forms + "DockStyle.Top"),
+        Plain("Padding").DefaultDiffers("new System.Windows.Forms.Padding(0, 0, 1, 0)"),
       ],
       Events = [
         ..NoScrolling("a tool strip").Where(static m => m.Source == "Scroll"),
@@ -1260,6 +1261,7 @@ public sealed partial class WinFormsMapping {
     Map("MenuStrip", "ToolStrip", "MenuStrip") with {
       Properties = [
         ..Same("MdiWindowListItem"),
+        Plain("Padding").DefaultDiffers("new System.Windows.Forms.Padding(6, 2, 0, 2)"),
       ],
       Events = [
         ..Same("MenuActivate", "MenuDeactivate"),
@@ -1269,6 +1271,7 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("SizingGrip"),
         Enum("Dock").DefaultDiffers(Forms + "DockStyle.Bottom"),
+        Plain("Padding").DefaultDiffers("new System.Windows.Forms.Padding(1, 0, 14, 0)"),
       ],
     },
     Map("ContextMenuStrip", "ToolStripDropDownMenu", "ContextMenuStrip") with {

@@ -70,7 +70,7 @@ public class StatusStrip : ToolStripBase {
 
   /// <summary>A 16 px icon or a text line, whichever is taller, plus the room above and below and the bar's padding.</summary>
   private protected override int MinimumContentHeight
-      => this.AutoSize ? Math.Max(IconSize, this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + 6 + this.Padding.Vertical : 0;
+      => this.AutoSize ? Math.Max(IconSize, this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + (this.IsWindowsForms ? 1 + this.RowMargin(5) : 6) + this.Padding.Vertical : 0;
 
   /// <summary>A status bar lays its panels out as a table row, as in Windows Forms.</summary>
   private protected override ToolStripLayoutStyle DefaultLayoutStyle => ToolStripLayoutStyle.Table;
@@ -109,6 +109,9 @@ public class StatusStrip : ToolStripBase {
   /// their measured width, springs their equal share of the leftover.</summary>
   public int GetItemWidth(int index) => this.ComputeSlots()[index].Width;
 
+  /// <summary>What the size grip takes from the panels: its square, or nothing with the spacing of Windows Forms, whose padding holds it.</summary>
+  private int GripExtent => this.SizingGrip && !this.IsWindowsForms ? GripSize : 0;
+
   /// <summary>The slot of every panel, index-aligned with <see cref="ToolStripBase.Items"/>, reused between passes.</summary>
   private Rectangle[]? _slots;
 
@@ -137,19 +140,21 @@ public class StatusStrip : ToolStripBase {
         continue;
 
       var width = springs ? this.PanelWidth(item, springWidth, springRemainder, ref springsSeen) : this.FixedWidth(item);
-      slots[i] = new(x, top, width, height);
-      x += width;
+      var margin = item.Margin;
+      slots[i] = new(x + margin.Left, top + margin.Top, width, Math.Max(0, height - margin.Vertical));
+      x += width + margin.Horizontal;
     }
 
-    var right = this.Width - padding.Right - (this.SizingGrip ? GripSize : 0);
+    var right = this.Width - padding.Right - this.GripExtent;
     for (var i = 0; i < count; ++i) {
       var item = this.Items[i];
       if (!item.Available || item.Alignment != ToolStripItemAlignment.Right)
         continue;
 
       var width = springs ? this.PanelWidth(item, springWidth, springRemainder, ref springsSeen) : this.FixedWidth(item);
-      right -= width;
-      slots[i] = new(right, top, width, height);
+      var margin = item.Margin;
+      right -= width + margin.Horizontal;
+      slots[i] = new(right + margin.Left, top + margin.Top, width, Math.Max(0, height - margin.Vertical));
     }
 
     return slots;
@@ -171,9 +176,9 @@ public class StatusStrip : ToolStripBase {
     if (item is not ToolStripStatusLabel { Spring: true })
       return this.FixedWidth(item);
 
-    var width = springWidth + (springsSeen < springRemainder ? 1 : 0);
+    var width = springWidth + (springsSeen < springRemainder ? 1 : 0) - item.Margin.Horizontal;
     ++springsSeen;
-    return width;
+    return Math.Max(0, width);
   }
 
   /// <inheritdoc/>
@@ -546,10 +551,10 @@ public class StatusStrip : ToolStripBase {
   /// <summary>
   /// Splits the bar's width into the fixed part and the spring share: each spring gets
   /// <paramref name="springWidth"/> pixels and the first <paramref name="springRemainder"/> springs
-  /// one extra, so the panels always tile the width within the padding exactly.
+  /// one extra, so the panels always tile the width within the padding exactly; a share includes the spring's margin.
   /// </summary>
   private void MeasureSprings(out int springWidth, out int springRemainder, out int springCount) {
-    var fixedTotal = this.Padding.Horizontal + (this.SizingGrip ? GripSize : 0);
+    var fixedTotal = this.Padding.Horizontal + this.GripExtent;
     springCount = 0;
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
@@ -559,11 +564,11 @@ public class StatusStrip : ToolStripBase {
       if (item is ToolStripStatusLabel { Spring: true })
         ++springCount;
       else
-        fixedTotal += this.FixedWidth(item);
+        fixedTotal += this.FixedWidth(item) + item.Margin.Horizontal;
     }
 
     var leftover = Math.Max(0, this.Width - fixedTotal);
     springWidth = springCount > 0 ? leftover / springCount : 0;
-    springRemainder = springCount > 0 ? leftover % springCount : 0;
+    springRemainder = springCount > 0 && !this.IsWindowsForms ? leftover % springCount : 0; // Windows Forms leaves the rest
   }
 }

@@ -8,6 +8,9 @@ namespace Hawkynt.NativeForms;
 /// hosting strip every <see cref="MarqueeAnimationSpeed"/> milliseconds.
 /// </summary>
 public class ToolStripProgressBarItem : ToolStripItem {
+  /// <inheritdoc/>
+  private protected override Padding WindowsFormsMargin(bool status) => status ? new(1, 3, 1, 3) : new(1, 2, 1, 1);
+
   private int _minimum;
   private int _maximum = 100;
   private int _value;

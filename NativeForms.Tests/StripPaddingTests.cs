@@ -69,6 +69,19 @@ internal sealed class StripPaddingTests {
     Assert.That(padded.Height, Is.EqualTo(plain.Height + 6));
   }
 
+  [TestCase("tool", 25)]
+  [TestCase("menu", 24)]
+  [TestCase("status", 22)]
+  public void Given_AStripWithTheSpacingOfWindowsForms_When_ItSizesItself_Then_ItIsAsHighAsThere(string kind, int height) {
+    var strip = Strip(kind);
+    strip.ChildSpacing = ContainerSpacing.WindowsForms;
+    strip.Padding = kind switch { "menu" => new(6, 2, 0, 2), "status" => new(1, 0, 14, 0), _ => new(0, 0, 1, 0) };
+    strip.Bounds = new(0, 0, 300, 5);
+    strip.Items.Add(Item(kind, "One"));
+    Show(strip, out _);
+    Assert.That(strip.Height, Is.EqualTo(height), "a text line is 16 pixels here");
+  }
+
   [Test]
   public void Given_AStatusStrip_When_ItHasAPadding_Then_TheSpringsAndRightPanelsEndBeforeIt() {
     var strip = new StatusStrip { AutoSize = false, Bounds = new(0, 0, 300, 40), Padding = _padding };
