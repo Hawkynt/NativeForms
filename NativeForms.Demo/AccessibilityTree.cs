@@ -44,6 +44,60 @@ internal static partial class AccessibilityTree {
     return Drive(form, file, 1, (_, _) => "case " + name);
   }
 
+  /// <summary>
+  /// <c>--a11y-show NAME</c>: shows one case of <see cref="SiblingOrder.ReadingForm"/> for a client in another process. Each time
+  /// the window stands it writes <c>ready SECTION</c> to the standard output and goes on after a line on the standard input:
+  /// <c>case NAME</c>, then, with the last sibling brought to the front, <c>raised NAME</c>.
+  /// </summary>
+  public static int Show(string name) {
+    if (SiblingOrder.ReadingForm(name) is not { } siblings) {
+      Console.Error.WriteLine($"No sibling case \"{name}\".");
+      return 2;
+    }
+
+    return Show(siblings.Form, 2, (_, read) => {
+      if (read == 0)
+        return "case " + name;
+
+      siblings.Last.BringToFront();
+      return "raised " + name;
+    });
+  }
+
+  private static int Show(Form form, int reads, Func<Form, int, string> prepare) {
+    var (ticks, read, answered) = (0, 0, 0);
+    string? section = null;
+    form.Load += (_, _) => {
+      var timer = new Timer { Interval = 200 };
+      timer.Tick += (_, _) => {
+        if (++ticks < 5 || read > Volatile.Read(ref answered))
+          return; // AppKit still lays the window out, or the client still reads
+
+        if (section is not null) {
+          ++read;
+          Console.Out.WriteLine("ready " + section);
+          section = null;
+        } else if (read < reads)
+          section = prepare(form, read);
+        else {
+          timer.Stop();
+          form.Close();
+        }
+      };
+      timer.Start();
+    };
+
+    new Thread(() => {
+      while (Console.In.ReadLine() is not null)
+        Interlocked.Increment(ref answered);
+
+      Volatile.Write(ref answered, int.MaxValue); // the client is gone
+    }) { IsBackground = true }.Start();
+
+    Application.Run(form);
+    return 0;
+  }
+
   /// <summary>Writes the tree of the gallery with each page in front in turn, as sections <c>page N</c>.</summary>
   public static int Dump(MainForm gallery, string file) {
     if (Unsupported())

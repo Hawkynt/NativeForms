@@ -410,6 +410,7 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
       CocoaCursor.Forget(content, this);
       _backgrounds.TryRemove(content, out _);
       _contents.TryRemove(content, out _);
+      CocoaChildOrder.Forget(content);
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("close"));
     }
 
@@ -655,6 +656,12 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
 
   public void SetFont(Font font) { }
 
+  /// <summary>The form this window realizes.</summary>
+  private Control? _owner;
+
+  /// <inheritdoc/>
+  public void AttachAccessible(Control owner) => _owner = owner;
+
   /// <summary>
   /// Puts a child's view into the window's content view, which is what makes it appear at all.
   /// </summary>
@@ -663,8 +670,11 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
       return;
 
     var content = CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView"));
-    if (content != 0)
-      CocoaRuntime.SendVoid(content, CocoaRuntime.sel_registerName("addSubview:"), view);
+    if (content == 0)
+      return;
+
+    CocoaChildOrder.Follow(content, _owner);
+    CocoaRuntime.SendVoid(content, CocoaRuntime.sel_registerName("addSubview:"), view);
   }
 
   /// <inheritdoc/>

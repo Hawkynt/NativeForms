@@ -74,10 +74,18 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
         controlId,
         NativeMethods.GetModuleHandleW(null),
         0);
+    this.Host?.RequestArrange(); // Windows creates it under its siblings
 
     this.InstallPointerSubclass();
     FlushState();
   }
+
+  /// <summary>The peer the window is a child of, which stacks its children (<see cref="Win32SiblingOrder"/>).</summary>
+  internal Win32ControlPeer? Host { get; set; }
+
+  /// <summary>Moves the window right below <paramref name="sibling"/>, or on top of all siblings for 0.</summary>
+  internal void PlaceBelow(nint sibling)
+      => NativeMethods.SetWindowPos(Handle, sibling, 0, 0, 0, 0, NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
 
   /// <inheritdoc/>
   /// <remarks>
@@ -330,6 +338,7 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
     this.IsRebuilding = true;
     try {
       this.CreateChildHandle(_parent, _controlId);
+      this.PlaceBelow(old);
       if (focused)
         NativeMethods.SetFocus(Handle);
       NativeMethods.DestroyWindow(old);

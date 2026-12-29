@@ -122,7 +122,7 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
     // reports a minimum of zero, because it is scrollable and expects to be smaller than its
     // content. That breaks the feedback loop without changing where a single child sits.
     _layout = NativeMethods.gtk_layout_new(0, 0);
-    _fixed = NativeMethods.gtk_fixed_new();
+    _fixed = GtkAccessibility.CreateCanvasWidget();
     NativeMethods.gtk_layout_put(_layout, _fixed, 0, 0);
     NativeMethods.gtk_container_add(_widget, _layout);
 
@@ -519,6 +519,12 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   /// children and the GDK window down. The base frees the handle every callback finds the peer through, so the
   /// handlers go first (#705).
   /// </remarks>
+  public override void AttachAccessible(Control owner) {
+    base.AttachAccessible(owner);
+    GtkAccessibility.AttachContainer(_fixed, owner);
+  }
+
+  /// <inheritdoc />
   public override void Dispose() {
     if (_destroying && _widget != 0) {
       var data = this.CallbackData;
@@ -527,6 +533,7 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
     }
 
     base.Dispose();
+    GtkAccessibility.DetachContainer(_fixed);
     _backgroundGraphics?.Dispose();
     _backgroundGraphics = null;
   }

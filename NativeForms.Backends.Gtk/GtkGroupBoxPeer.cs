@@ -23,7 +23,7 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
 
   /// <inheritdoc />
   protected override nint CreateWidget() {
-    var fixedContainer = NativeMethods.gtk_fixed_new();
+    var fixedContainer = GtkAccessibility.CreateCanvasWidget();
     _frame = NativeMethods.gtk_frame_new(null);
     this.ApplyText(_text);
     NativeMethods.gtk_fixed_put(fixedContainer, _frame, 0, _top);
@@ -62,6 +62,8 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
   /// <inheritdoc />
   protected override void OnWidgetRealized() {
     this.SizeFrame();
+    if (this.Owner is { } owner)
+      GtkAccessibility.AttachContainer(_widget, owner);
 
     // Children handed over before the widget existed are placed now, in the order they arrived.
     if (_children is not { } children)
@@ -87,6 +89,13 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
     // removes it from this GtkFixed.
     if (child is GtkControlPeer peer)
       _children?.Remove(peer);
+  }
+
+  /// <inheritdoc />
+  public override void Dispose() {
+    var widget = _widget;
+    base.Dispose();
+    GtkAccessibility.DetachContainer(widget);
   }
 
   /// <summary>Stretches the frame over the whole surface, which a <c>GtkFixed</c> will not do for it.</summary>

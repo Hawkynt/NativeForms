@@ -675,6 +675,15 @@ internal static unsafe partial class NativeMethods {
   /// <summary><see cref="GetWindow"/>: the window's owner.</summary>
   internal const uint GW_OWNER = 4;
 
+  /// <summary><see cref="GetWindow"/>: the sibling right above the window.</summary>
+  internal const uint GW_HWNDPREV = 3;
+
+  /// <summary><see cref="GetWindow"/>: the sibling right below the window.</summary>
+  internal const uint GW_HWNDNEXT = 2;
+
+  /// <summary><see cref="GetWindow"/>: the topmost child.</summary>
+  internal const uint GW_CHILD = 5;
+
   /// <summary>A window related to another (owner, first child, next sibling, …).</summary>
   [LibraryImport("user32.dll")]
   internal static partial nint GetWindow(nint hWnd, uint uCmd);

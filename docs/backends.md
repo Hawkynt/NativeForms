@@ -469,6 +469,15 @@ are no longer overpainted by the window below them, which used to show one windo
 went to another. Floating dock panes are owned by their form, so clicking the form no longer sends
 them behind it.
 
+**One window order for covering and reading.** The topmost sibling window covers the others, and UI Automation reads the
+siblings from the top one down; a window cannot tell it another order. So the children keep the order they were added in,
+the first one on top, and a control whose window is rebuilt for a style keeps its place. A container with `ChildOrder =
+WindowsForms` stacks its children in the order of `Controls`, where both orders agree (#1165, #1174). Tab, arrow keys and
+mnemonics go through the core and do not depend on it, nor does docking. GTK paints and reads one list from its first child
+on, so there such a container holds its children in reverse to stack them, and its ATK object reports them in the order of
+`Controls`: by index, in `children-changed` and in what a child says of its place. The child at a point is the topmost one. macOS is alike: there the container's view answers
+`accessibilityChildren` in that order.
+
 **Text is measured at the scale it is painted at.** `MeasureText` used the screen DC's `LOGPIXELSY`, which is the system DPI. A per-monitor-aware window paints at its own monitor's DPI, so measurements and painting could disagree, and callers rescaled by hand. It now measures at the DPI `GetDpiScale()` reports, which is the `IPlatformBackend` contract.
 
 **A measured width covers the ink.** `GetTextExtentPoint32` answers where the next character would start, and a last glyph whose ink reaches its advance or past it (`v`, `r`, any italic) painted a column further, ClearType's fringe included, so a box sized from the measurement cut it. `MeasureText` adds that overhang, read once per font and character by painting the glyph alone (ABC widths describe the outline, not what ClearType paints), so the width is at least the ink and at most a pixel past it or the advance (#427). GTK does the same from Pango's ink rectangle.

@@ -313,10 +313,12 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
     if (Handle == 0)
       return;
 
+    var above = NativeMethods.GetWindow(Handle, NativeMethods.GW_HWNDPREV);
     this.Unsubclass();
     NativeMethods.DestroyWindow(Handle);
     Handle = 0;
     this.CreateChildHandle(_parentHandle, _controlId);
+    this.PlaceBelow(above);
   }
 
   /// <inheritdoc/>
@@ -393,10 +395,12 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
 
     this.SetText(this.GetText());
     (_selectionStart, _selectionLength) = this.GetSelection();
+    var above = NativeMethods.GetWindow(Handle, NativeMethods.GW_HWNDPREV);
     this.Unsubclass();
     NativeMethods.DestroyWindow(Handle);
     Handle = 0;
     this.CreateChildHandle(_parentHandle, _controlId);
+    this.PlaceBelow(above);
   }
 
   /// <inheritdoc/>

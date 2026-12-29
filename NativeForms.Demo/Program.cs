@@ -110,11 +110,23 @@ var treeIndex = Array.IndexOf(args, "--a11y-tree");
 if (caseIndex >= 0 && caseIndex + 1 < args.Length && treeIndex >= 0 && treeIndex + 1 < args.Length)
   return AccessibilityTree.DumpCase(args[caseIndex + 1], args[treeIndex + 1]);
 
+// --a11y-show NAME shows overlapping siblings for an accessibility client in another process; AccessibilityTreeTests is
+// that client on macOS.
+var showIndex = Array.IndexOf(args, "--a11y-show");
+if (showIndex >= 0 && showIndex + 1 < args.Length)
+  return AccessibilityTree.Show(args[showIndex + 1]);
+
 // --runtime-check FILE uses the backend's runtime services from a running window and writes what works,
 // then exits. CocoaRuntimeServicesTests starts it on macOS.
 var runtimeIndex = Array.IndexOf(args, "--runtime-check");
 if (runtimeIndex >= 0 && runtimeIndex + 1 < args.Length)
   return RuntimeCheck.Run(args[runtimeIndex + 1]);
+
+// --sibling-order FILE CONTAINER ORDER writes which of a container's overlapping children are on top, then
+// exits. SiblingOrderTests starts it.
+var orderIndex = Array.IndexOf(args, "--sibling-order");
+if (orderIndex >= 0 && orderIndex + 3 < args.Length)
+  return SiblingOrder.Run(args[orderIndex + 1], args[orderIndex + 2], Enum.Parse<ContainerChildOrder>(args[orderIndex + 3]));
 
 // --measure-startup-minimal isolates the toolkit's cold floor from the gallery's construction cost:
 // a bare one-label window instead of the whole tabbed showcase.

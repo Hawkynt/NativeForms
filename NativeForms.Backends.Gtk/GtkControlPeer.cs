@@ -629,6 +629,7 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
 
     _parentFixed = parentFixed;
     NativeMethods.gtk_fixed_put(parentFixed, _widget, _bounds.X, _bounds.Y);
+    GtkAccessibility.ChildAdded(parentFixed, _widget);
     NativeMethods.gtk_widget_set_size_request(_widget, _bounds.Width, _bounds.Height);
     NativeMethods.gtk_widget_set_sensitive(_widget, Bool(_enabled));
     if (_layoutRtl)

@@ -259,6 +259,7 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
 
     var controlId = this._nextControlId++;
     (this._children ??= new())[controlId] = childPeer;
+    childPeer.Host = this;
     if (this.Handle != 0)
       childPeer.CreateChildHandle(this.Handle, controlId);
   }
@@ -692,6 +693,10 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
         return 0;
 
       switch (msg) {
+        case Win32SiblingOrder.Message:
+          peer.Arrange();
+          return 0;
+
         case NativeMethods.WM_ERASEBKGND:
           // Report the background as erased so Windows never paints it under us.
           return 1;

@@ -1057,7 +1057,7 @@ strategy (may differ per platform; note exceptions inline).
         group box's default `Padding` of 3, and reports reads of `Margin`. Acceptance: 189 containers and the margins of 36
         controls measured on real WinForms (`tests/container-margins`) agree (`ContainerMarginTests`,
         `WinFormsContainerSpacingImportTests`)
-  - [ ] Converted containers and strips look like the original (#1165): the toolkit's defaults stay, the importer writes values
+  - [x] Converted containers and strips look like the original (#1165): the toolkit's defaults stay, the importer writes values
         that give the look of WinForms, and opts in where no value can. Acceptance: 401 containers and strips and the
         margins of 30 strip items measured on real WinForms (`tests/container-margins`) agree (`ContainerMarginTests`)
     - [x] `Padding` of a `ToolStrip`, `MenuStrip` or `StatusStrip` insets its items, grip, overflow button, hosted controls
@@ -1078,6 +1078,22 @@ strategy (may differ per platform; note exceptions inline).
           those of a panel out whose `WrapContents` is only ever `false`, and reports one that switches
     - [x] A `GroupBox` without a `Text`: with `ChildSpacing = WindowsForms` it keeps a text line above its children, with the
           frame through its middle, as WinForms does; the toolkit's default stays the frame line's pixel
+    - [x] Child order: `ChildOrder = WindowsForms` on a `Panel`, `GroupBox` or `Form` puts the first child on top and docks a
+          `Fill` child at its turn, under the docked ones before it; `BringToFront` then makes a child the first one. The
+          toolkit's default stays (last on top, `Fill` takes the rest). A state bit, no field. The importer writes it
+          where it shows (`ContainerChildOrderTests`, `WinFormsChildOrderImportTests`)
+    - [x] Win32: such a container stacks its child windows in the order of `Controls`, `BringToFront` included, under the
+          form's size grip; any other keeps the order Windows gives them, and with it the reading order of a screen
+          reader. A child whose window is rebuilt keeps its place (`Win32SiblingOrderTests`, `AccessibilityTreeTests`)
+    - [x] GTK: such a container is read in the order of `Controls` although its last child is painted first: the child at an
+          index, its index and `children-changed` agree, the child at a point is the topmost one, and no accessible object
+          outlives its control (`GtkChildOrderAccessibilityTests`)
+    - [x] macOS: such a container answers `accessibilityChildren` in the order of `Controls` although its last child is the
+          lowest view; the hit test stays AppKit's and finds the topmost one, no view outlives its control
+          (`SiblingOrderTests`, `AccessibilityTreeTests`, the `views:` checks of `CocoaRuntimeServicesTests`)
+    - [x] The stacking and the reading order are the same on Windows, macOS and GTK (`SiblingOrderTests`,
+          `AccessibilityTreeTests`)
+    - [ ] Win32 without `ChildOrder`: the last child on top, as documented, without turning the reading order round (#1174)
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;
         `TableLayoutPanel.LayoutSettings`/`FlowLayoutPanel.LayoutSettings` as views of the panel

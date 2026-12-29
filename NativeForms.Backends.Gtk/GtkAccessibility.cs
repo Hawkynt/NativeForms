@@ -22,8 +22,12 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// request, and an element's ATK object when the canvas's accessible is asked for that child. The objects
 /// are kept (so a client sees the same one every time) until the control's items change or its peer goes.
 /// </para>
+/// <para>
+/// The child widgets are GTK's to report, in the order it stacks them. Only a container with
+/// <see cref="ContainerChildOrder.WindowsForms"/> reports them in the order of its <see cref="Control.Controls"/>.
+/// </para>
 /// </remarks>
-internal static unsafe class GtkAccessibility {
+internal static unsafe partial class GtkAccessibility {
   // AtkObjectClass vfunc offsets (after GObjectClass, 136 bytes).
   private const int GetNameSlot = 136;
   private const int GetDescriptionSlot = 144;
@@ -32,8 +36,10 @@ internal static unsafe class GtkAccessibility {
   private const int GetIndexInParentSlot = 176;
   private const int GetRoleSlot = 192;
   private const int RefStateSetSlot = 216;
+  private const int InitializeSlot = 272;
 
   // AtkComponentIface and AtkActionIface vfunc offsets (after GTypeInterface, 16 bytes).
+  private const int ComponentRefAtPointSlot = 32;
   private const int ComponentGetExtentsSlot = 40;
   private const int ComponentGrabFocusSlot = 64;
   private const int ActionDoActionSlot = 16;
@@ -222,6 +228,8 @@ internal static unsafe class GtkAccessibility {
     // The accessible first: the canvas class names it when its class is initialised.
     _canvasAccessibleType = Register(NativeMethods.gtk_container_accessible_get_type(), "NativeFormsCanvasAccessible",
         (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&CanvasAccessibleClassInit);
+    var hit = new NativeMethods.GInterfaceInfo { InterfaceInit = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&CanvasComponentInit };
+    NativeMethods.g_type_add_interface_static(_canvasAccessibleType, NativeMethods.atk_component_get_type(), &hit);
     _canvasType = Register(NativeMethods.gtk_fixed_get_type(), "NativeFormsCanvas",
         (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&CanvasClassInit);
     _elementType = Register(NativeMethods.atk_object_get_type(), "NativeFormsAccessibleElement",
@@ -269,6 +277,7 @@ internal static unsafe class GtkAccessibility {
       Write(klass, RefChildSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&CanvasRefChild);
       Write(klass, RefStateSetSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&CanvasRefStateSet);
       Write(klass, GetDescriptionSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&CanvasDescription);
+      OverrideChildOrder(klass);
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }
@@ -338,7 +347,9 @@ internal static unsafe class GtkAccessibility {
     try {
       var widgets = _parentNChildren(accessible);
       if (index < widgets)
-        return _parentRefChild(accessible, index);
+        return Ordered(accessible, out var widget, out var owner)
+            ? RefOrderedChild(widget, owner, index)
+            : _parentRefChild(accessible, index);
 
       try {
         return RootOf(accessible)?.GetChild(index - widgets) is { } child && ElementOf(child) is var handle && handle != 0

@@ -170,6 +170,7 @@ internal sealed class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
   /// <inheritdoc/>
   public override void Dispose() {
     _box = 0;
+    CocoaChildOrder.Forget(this.Handle);
     base.Dispose();
   }
 
@@ -209,6 +210,7 @@ internal sealed class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
     if (this.Handle == 0 || ViewOf(child) is not { } view)
       return;
 
+    CocoaChildOrder.Follow(this.Handle, this.Owner);
     CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("addSubview:"), view);
   }
 

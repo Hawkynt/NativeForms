@@ -87,6 +87,44 @@ public sealed class AccessibilityTreeTests {
     Assert.That(after?.Find("Row 2")?.States, Does.Not.Contain("selected"), after?.Format());
   }
 
+  /// <summary>
+  /// #1165: UI Automation reads sibling windows from the top one down, AT-SPI and NSAccessibility from the first added on,
+  /// so what lies on top must not turn the reading order round: it is the order of <see cref="Control.Controls"/> on
+  /// every platform, whether the siblings overlap or not.
+  /// </summary>
+  [Test]
+  public void Siblings_are_read_in_the_order_of_the_collection(
+      [ValueSource(typeof(SiblingOrder), nameof(SiblingOrder.Containers))] string container,
+      [Values(ContainerChildOrder.LastOnTop, ContainerChildOrder.WindowsForms)] ContainerChildOrder order,
+      [Values] bool overlap) {
+    var name = SiblingOrder.ReadingCase(container, order, overlap);
+    AccessibleNode? shown = null, raised = null;
+    if (OperatingSystem.IsMacOS())
+      AccessibilityTreeHost.ShowOnMac(["--a11y-show", name], (section, read) => {
+        if (section.StartsWith("raised ", StringComparison.Ordinal))
+          raised = read();
+        else
+          shown = read();
+      });
+    else {
+      var (form, last) = SiblingOrder.ReadingForm(name)!.Value;
+      var failure = AccessibilityTreeHost.Run(form, session => {
+        shown = session.Read();
+        session.OnUiThread(last.BringToFront);
+        raised = session.Read();
+      });
+      Assert.That(failure, Is.Null, failure);
+    }
+
+    // With the first on top, the raised one becomes the first; else it is the last already.
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(Names(shown), Is.EqualTo("B0 B1 B2 B3"), shown?.Format());
+      Assert.That(Names(raised), Is.EqualTo(order == ContainerChildOrder.WindowsForms ? "B3 B0 B1 B2" : "B0 B1 B2 B3"), raised?.Format());
+    }
+
+    static string Names(AccessibleNode? tree) => string.Join(' ', (tree?.Format() ?? "").Split('"').Where(static t => t is ['B', >= '0' and <= '9']));
+  }
+
   private const string BasicsFirstCaption = "Button + MVVM counter";
 
   /// <summary>Roles a user acts on, per platform API; each needs a name to be announced as more than its role.</summary>

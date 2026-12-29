@@ -146,9 +146,9 @@ public abstract partial class Control {
     if (_controls is not { Count: > 0 } children)
       return null;
 
-    // Later children paint over earlier ones.
-    for (var i = children.Count - 1; i >= 0; --i) {
-      var child = children[i];
+    // From the top of the z-order down.
+    for (var i = 0; i < children.Count; ++i) {
+      var child = children[this.FirstChildOnTop ? i : children.Count - 1 - i];
       if ((skip & GetChildAtPointSkip.Invisible) != 0 && !child.Visible || (skip & GetChildAtPointSkip.Disabled) != 0 && !child.Enabled)
         continue;
       if (child.Bounds.Contains(point))
@@ -287,8 +287,12 @@ public abstract partial class Control {
   public virtual void ResetText() => this.Text = string.Empty;
 
   /// <summary>Moves this control to the top of its parent's z-order, over its siblings.</summary>
+  /// <remarks>
+  /// On Windows this holds for a <see cref="Panel"/>, <see cref="GroupBox"/> or <see cref="Form"/> whose <c>ChildOrder</c> is
+  /// <see cref="ContainerChildOrder.WindowsForms"/>; in any other parent the control goes under its siblings there (#1174).
+  /// </remarks>
   public void BringToFront() {
-    if (this.Parent is not { } parent || !parent.Controls.MoveToEnd(this))
+    if (this.Parent is not { } parent || !(parent.FirstChildOnTop ? parent.Controls.MoveToStart(this) : parent.Controls.MoveToEnd(this)))
       return;
 
     this.RerealizePeer();
@@ -296,20 +300,51 @@ public abstract partial class Control {
   }
 
   /// <summary>Moves this control to the bottom of its parent's z-order, under its siblings.</summary>
+  /// <remarks>
+  /// On Windows this holds for a <see cref="Panel"/>, <see cref="GroupBox"/> or <see cref="Form"/> whose <c>ChildOrder</c> is
+  /// <see cref="ContainerChildOrder.WindowsForms"/>; in any other parent the control comes over its siblings there (#1174).
+  /// </remarks>
   public void SendToBack() {
-    if (this.Parent is not { } parent || !parent.Controls.MoveToStart(this))
+    if (this.Parent is not { } parent || !(parent.FirstChildOnTop ? parent.Controls.MoveToEnd(this) : parent.Controls.MoveToStart(this)))
       return;
 
     // A native container stacks its children in the order they were added: put every sibling back on top.
-    parent.RestackChildren(1);
+    parent.RestackChildren(1, parent.Controls.Count - 2);
     parent.PerformLayout(this, "ChildIndex");
   }
 
-  /// <summary>Realizes the children from <paramref name="start"/> on again, so the native ones stack in the collection's order.</summary>
-  internal void RestackChildren(int start) {
+  /// <summary>Realizes the children again that lie over or at one of two positions, so the native ones stack in the collection's order.</summary>
+  internal void RestackChildren(int first, int last) {
     var children = this.Controls;
-    for (var i = start; i < children.Count; ++i)
-      children[i].RerealizePeer();
+    if (this.FirstChildOnTop)
+      for (var i = last; i >= 0; --i)
+        children[i].RealizeOnTop();
+    else
+      for (var i = first; i < children.Count; ++i)
+        children[i].RealizeOnTop();
+  }
+
+  /// <summary>
+  /// With the first child on top, puts what lies over <paramref name="child"/>, whose native widget has just come on top of
+  /// its siblings, back there. Only siblings it can overlap are realized again, so a list built row by row does not rebuild itself.
+  /// </summary>
+  internal void RaiseSiblingsOver(Control child) {
+    if (_peer is null)
+      return;
+
+    var children = this.Controls;
+    var (raised, fills) = (child.Bounds, child.Dock == DockStyle.Fill);
+    for (var i = children.IndexOf(child) - 1; i >= 0; --i) {
+      var sibling = children[i];
+      // Docked children do not overlap unless one fills; before a suspended layout ran, their bounds say nothing yet.
+      if (!fills && sibling.Dock != DockStyle.Fill && !sibling.Bounds.IntersectsWith(raised)
+          && (_layoutSuspend == 0 || (child.Dock == DockStyle.None) == (sibling.Dock == DockStyle.None)))
+        continue;
+
+      sibling.RealizeOnTop();
+      raised = Rectangle.Union(raised, sibling.Bounds);
+      fills |= sibling.Dock == DockStyle.Fill;
+    }
   }
 
   /// <summary>

@@ -128,21 +128,58 @@ internal static class AccessibilityTreeHost {
   public static AccessibleNode? MacCase(string name)
       => RunGallery(["--a11y-case", name]).GetValueOrDefault("case " + name);
 
-  private static Dictionary<string, AccessibleNode> RunGallery(string[] extra) {
-    var directory = Path.Combine(Path.GetTempPath(), "nativeforms-a11y-" + Environment.ProcessId);
-    Directory.CreateDirectory(directory);
-    var file = Path.Combine(directory, Guid.NewGuid().ToString("N") + ".txt");
-    var demo = Path.Combine(AppContext.BaseDirectory, "Hawkynt.NativeForms.Demo.dll");
+  /// <summary>
+  /// Starts the gallery with <paramref name="arguments"/> and, each time it says a window stands, calls
+  /// <paramref name="read"/> with the section's name and what reads the window's tree from outside, as VoiceOver does.
+  /// </summary>
+  public static void ShowOnMac(string[] arguments, Action<string, Func<AccessibleNode?>> read) {
+    if (!AxTreeReader.IsTrusted()) {
+      const string reason = "This process may not read the accessibility tree of others: allow it in System Settings, Privacy & Security, Accessibility.";
+      if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CI")))
+        Assert.Ignore(reason);
+
+      Assert.Fail(reason);
+    }
+
+    var start = GalleryStart(arguments);
+    start.RedirectStandardInput = true;
+    using var process = Process.Start(start) ?? throw new InvalidOperationException("the gallery did not start");
+    var errors = process.StandardError.ReadToEndAsync();
+    using var overdue = new System.Threading.Timer(_ => process.Kill(true), null, TimeSpan.FromMinutes(3), Timeout.InfiniteTimeSpan);
+    try {
+      while (process.StandardOutput.ReadLine() is { } line)
+        if (line.StartsWith("ready ", StringComparison.Ordinal)) {
+          read(line["ready ".Length..], () => AxTreeReader.ReadWindow(process.Id));
+          process.StandardInput.WriteLine();
+        }
+
+      process.WaitForExit();
+      if (process.ExitCode != 0)
+        throw new InvalidOperationException($"the gallery exited {process.ExitCode}:\n{errors.Result}");
+    } finally {
+      if (!process.HasExited)
+        process.Kill(true);
+    }
+  }
+
+  private static ProcessStartInfo GalleryStart(string[] arguments) {
     var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } host ? host : "dotnet") {
       UseShellExecute = false,
       RedirectStandardOutput = true,
       RedirectStandardError = true,
     };
-    start.ArgumentList.Add(demo);
-    start.ArgumentList.Add("--a11y-tree");
-    start.ArgumentList.Add(file);
-    foreach (var argument in extra)
+    start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "Hawkynt.NativeForms.Demo.dll"));
+    foreach (var argument in arguments)
       start.ArgumentList.Add(argument);
+
+    return start;
+  }
+
+  private static Dictionary<string, AccessibleNode> RunGallery(string[] extra) {
+    var directory = Path.Combine(Path.GetTempPath(), "nativeforms-a11y-" + Environment.ProcessId);
+    Directory.CreateDirectory(directory);
+    var file = Path.Combine(directory, Guid.NewGuid().ToString("N") + ".txt");
+    var start = GalleryStart(["--a11y-tree", file, .. extra]);
 
     using var process = Process.Start(start) ?? throw new InvalidOperationException("the gallery did not start");
     var output = process.StandardOutput.ReadToEndAsync();
