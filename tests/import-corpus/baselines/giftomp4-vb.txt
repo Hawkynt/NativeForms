@@ -304,6 +304,7 @@ GIFtoMP4.csproj | app.manifest | Adjusted | 1
 GIFtoMP4.csproj | build | Failed | 1
 GIFtoMP4.csproj | forms | 1 | 1
 GIFtoMP4.vbproj | Application framework | Adjusted | 1
+GIFtoMP4.vbproj | CheckForOverflowUnderflow | Adjusted | 1
 GIFtoMP4.vbproj | Project | Adjusted | 1
 My Project/Resources.resx | ffmpeg | NeedsAttention | 1
 My Project/Settings.settings | MySettings | Adjusted | 1

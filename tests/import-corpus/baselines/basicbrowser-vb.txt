@@ -561,12 +561,9 @@ BasicBrowser.Designer.cs | this.timerDelayedTab | Adjusted | 1
 BasicBrowser.Designer.cs | this.timerDelayedTab.Interval | Mapped | 1
 BasicBrowser.Designer.cs | this.timerDelayedTab.Tick | Mapped | 1
 BasicBrowser.Designer.cs | this.timerDelayedTab_Tick | Mapped | 1
-BasicBrowser.cs | CS0019 | NeedsAttention | 1
 BasicBrowser.cs | CS0103 | NeedsAttention | 4
-BasicBrowser.cs | CS0117 | NeedsAttention | 2
 BasicBrowser.cs | CS0123 | NeedsAttention | 1
 BasicBrowser.cs | CS0246 | NeedsAttention | 2
-BasicBrowser.cs | CS1503 | NeedsAttention | 1
 BasicBrowser.cs | DocumentText | Adjusted | 2
 BasicBrowser.cs | GoHome | Adjusted | 2
 BasicBrowser.cs | Navigate | Adjusted | 6
@@ -1014,7 +1011,7 @@ BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.ShowSaveAsDialog() |
 BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.StatusText | 1
 BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.StatusTextChanged | 1
 BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.Stop() | 1
-BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.Url then ToString | 3
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.Url then ToString | 5
 BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.Url | 6
 BasicBrowser.csproj | app.manifest | Adjusted | 1
 BasicBrowser.csproj | build | Failed | 1
@@ -1069,6 +1066,7 @@ BasicBrowser.vb | ToolStripUp.Click | Adjusted | 1
 BasicBrowser.vb | timerDelayedTab.Tick | Adjusted | 1
 BasicBrowser.vbproj | Application framework events | Adjusted | 1
 BasicBrowser.vbproj | Application framework | Adjusted | 1
+BasicBrowser.vbproj | CheckForOverflowUnderflow | Adjusted | 1
 BasicBrowser.vbproj | Project | Adjusted | 1
 BasicBrowser.vbproj | ShutdownMode | Adjusted | 1
 BasicBrowser.vbproj | SingleInstance | Adjusted | 1

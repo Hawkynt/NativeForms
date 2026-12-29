@@ -469,6 +469,7 @@ Patterns.csproj | app.manifest | Adjusted | 1
 Patterns.csproj | build | Failed | 1
 Patterns.csproj | forms | 3 | 1
 Patterns.vbproj | AllowUnsafeBlocks | Adjusted | 1
+Patterns.vbproj | CheckForOverflowUnderflow | Adjusted | 1
 Patterns.vbproj | Project | Adjusted | 1
 Patterns.vbproj | StartupObject | Adjusted | 1
 Program.cs | Application.Run | Adjusted | 1

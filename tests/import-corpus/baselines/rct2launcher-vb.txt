@@ -1,5 +1,5 @@
 Class1.cs | CS0234 | NeedsAttention | 1
-Class1.cs | CS0542 | NeedsAttention | 1
+Class1.cs | UnPackMod.UnPackMod | Adjusted | 1
 Forms/Extras.Designer.cs | CS0234 | NeedsAttention | 1
 Forms/Extras.Designer.cs | Dispose(bool) | Adjusted | 1
 Forms/Extras.Designer.cs | Font | Adjusted | 2
@@ -133,6 +133,7 @@ Forms/FirstRunDialog.Designer.cs | Font | Adjusted | 2
 Forms/FirstRunDialog.Designer.cs | PictureBox2.BeginInit | Adjusted | 1
 Forms/FirstRunDialog.Designer.cs | PictureBox2.EndInit | Adjusted | 1
 Forms/FirstRunDialog.Designer.cs | System.Windows.Forms | Adjusted | 1
+Forms/FirstRunDialog.Designer.cs | TableLayoutPanel | Adjusted | 1
 Forms/FirstRunDialog.Designer.cs | this.AcceptButton | Mapped | 1
 Forms/FirstRunDialog.Designer.cs | this.AutoScaleDimensions | Mapped | 1
 Forms/FirstRunDialog.Designer.cs | this.AutoScaleMode | Mapped | 1
@@ -1055,7 +1056,6 @@ Forms/Options.Designer.cs | this.tcMain.SelectedIndex | Mapped | 1
 Forms/Options.Designer.cs | this.tcMain.Size | Mapped | 1
 Forms/Options.Designer.cs | this.tcMain.SuspendLayout | Mapped | 1
 Forms/Options.Designer.cs | this.tcMain.TabIndex | Mapped | 1
-Forms/Options.cs | CS0029 | NeedsAttention | 2
 Forms/Options.cs | CS0103 | NeedsAttention | 25
 Forms/Options.cs | CS0234 | NeedsAttention | 1
 Forms/Options.cs | CS1061 | NeedsAttention | 6
@@ -1172,8 +1172,6 @@ Launcher.cs | CS0103 | NeedsAttention | 39
 Launcher.cs | CS0234 | NeedsAttention | 1
 Launcher.cs | CS1061 | NeedsAttention | 1
 Launcher.cs | CS1503 | NeedsAttention | 1
-Launcher.cs | CS1997 | NeedsAttention | 2
-Launcher.cs | Constants | Adjusted | 1
 Launcher.cs | System.Windows.Forms | Adjusted | 1
 Launcher.cs | WebBrowserNavigatingEventArgs.Url | Adjusted | 3
 Launcher.csproj | ../ORCT2ModPacker/ORCT2ModPacker/ORCT2ModPacker.csproj | Mapped | 1
@@ -1671,6 +1669,7 @@ Launcher.vb | frmLauncher() | Adjusted | 1
 Launcher.vb | frmLauncher.Default | Adjusted | 1
 Launcher.vb | wbSlideshow.Navigating | Adjusted | 1
 Launcher.vbproj | AllowUnsafeBlocks | Adjusted | 1
+Launcher.vbproj | CheckForOverflowUnderflow | Adjusted | 1
 Launcher.vbproj | Project | Adjusted | 1
 Launcher/Forms/Extras.Designer.cs | Button.Click | Same | 10
 Launcher/Forms/Extras.Designer.cs | Button.Enabled | Same | 1
@@ -2008,6 +2007,7 @@ ORCT2ModPacker.csproj | System.IO.Compression | NeedsAttention | 1
 ORCT2ModPacker.csproj | System.IO.Compression.FileSystem | NeedsAttention | 1
 ORCT2ModPacker.csproj | TargetFrameworkProfile | Adjusted | 1
 ORCT2ModPacker.csproj | TargetFrameworkVersion | Adjusted | 1
+ORCT2ModPacker.vbproj | CheckForOverflowUnderflow | Adjusted | 1
 ORCT2ModPacker.vbproj | Project | Adjusted | 2
 OpenRCTdotNet/OpenRCTdotNetConfigure.Designer.cs | CS0234 | NeedsAttention | 1
 OpenRCTdotNet/OpenRCTdotNetConfigure.Designer.cs | ChkUploadTime.UseVisualStyleBackColor | Adjusted | 1
@@ -2219,7 +2219,6 @@ OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.tsslStatus.Text | Map
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS0103 | NeedsAttention | 4
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS0234 | NeedsAttention | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS0246 | NeedsAttention | 2
-OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS1503 | NeedsAttention | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | System.Windows.Forms | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | WebBrowserNavigatingEventArgs.Url | Adjusted | 2
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.vb | DllImport UrlMkSetSessionOption | Adjusted | 1
@@ -2282,7 +2281,6 @@ OpenRCTdotNet/OpenRCTdotNetSyncSaves.vb | cmdSync.Click | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetWebActions.cs | CS0103 | NeedsAttention | 33
 OpenRCTdotNet/OpenRCTdotNetWebActions.cs | CS0234 | NeedsAttention | 1
 OpenRCTdotNet/OpenRCTdotNetWebActions.cs | CS0246 | NeedsAttention | 9
-OpenRCTdotNet/OpenRCTdotNetWebActions.cs | CS1997 | NeedsAttention | 3
 OpenRCTdotNet/OpenRCTdotNetWebActions.cs | System.Windows.Forms | Adjusted | 1
 Settings.settings | MySettings | Adjusted | 1
 Settings.settings | Settings | Adjusted | 1

@@ -1573,6 +1573,7 @@ Example/Forms/Dialogs/DialogControls.Designer.cs | Panel.Name | Same | 8
 Example/Forms/Dialogs/DialogControls.Designer.cs | Panel.Padding | Same | 5
 Example/Forms/Dialogs/DialogControls.Designer.cs | Panel.Size | Same | 8
 Example/Forms/Dialogs/DialogControls.Designer.cs | Panel.TabIndex | Same | 8
+Example/Forms/Dialogs/DialogControls.Designer.cs | TableLayoutPanel | Adjusted | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | TableLayoutPanel.ColumnCount | Same | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | TableLayoutPanel.Dock | Convert | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | TableLayoutPanel.Location | Same | 1

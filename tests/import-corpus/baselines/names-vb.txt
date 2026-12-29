@@ -171,6 +171,7 @@ Names.csproj | app.manifest | Adjusted | 1
 Names.csproj | build | Succeeded | 1
 Names.csproj | forms | 1 | 1
 Names.vbproj | Application framework | Adjusted | 1
+Names.vbproj | CheckForOverflowUnderflow | Adjusted | 1
 Names.vbproj | Project | Adjusted | 1
 Program.cs | Application.Run | Adjusted | 1
 Program.cs | EnableVisualStyles | Adjusted | 1

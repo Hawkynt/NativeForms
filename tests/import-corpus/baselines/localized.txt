@@ -380,6 +380,7 @@ RemindLaterDialog.Designer.cs | RadioButton.Size | Same | 2
 RemindLaterDialog.Designer.cs | RadioButton.TabIndex | Same | 2
 RemindLaterDialog.Designer.cs | RadioButton.TabStop | Same | 1
 RemindLaterDialog.Designer.cs | RadioButton.Text | Same | 2
+RemindLaterDialog.Designer.cs | TableLayoutPanel | Adjusted | 1
 RemindLaterDialog.Designer.cs | TableLayoutPanel.ColumnCount | Same | 1
 RemindLaterDialog.Designer.cs | TableLayoutPanel.Dock | Convert | 1
 RemindLaterDialog.Designer.cs | TableLayoutPanel.Location | Same | 1
@@ -712,6 +713,9 @@ UpdateDialog.Designer.cs | this.webView2.Visible | Mapped | 1
 UpdateDialog.Designer.cs | this.webView2.ZoomFactor | Mapped | 1
 UpdateDialog.Designer.cs | webBrowser | Adjusted | 1
 UpdateDialog.Designer.cs | webView2 | Adjusted | 1
+UpdateDialog.cs | $"$this.Text" | NeedsAttention | 1
+UpdateDialog.cs | $"{nameof(labelDescription)}.Text" | NeedsAttention | 1
+UpdateDialog.cs | $"{nameof(labelUpdate)}.Text" | NeedsAttention | 1
 UpdateDialog.cs | CS0103 | NeedsAttention | 3
 UpdateDialog.cs | CS0234 | NeedsAttention | 1
 UpdateDialog.cs | CS0246 | NeedsAttention | 3

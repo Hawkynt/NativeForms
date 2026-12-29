@@ -9,8 +9,8 @@ tested when the original designer code of a corpus form creates it; a member cou
 corpus form sets or subscribes it. Each member is counted for the type that declares it, so `Font` set on
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
-53 samples, 376 converted forms and user controls; 67 of
-128 mapped designable types are used, 61 are untested.
+57 samples, 443 converted forms and user controls; 67 of
+130 mapped designable types are used, 63 are untested.
 
 ## Types
 
@@ -19,23 +19,23 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Drawing.Printing.PrintDocument` | `Printing.PrintDocument` | 1 | 1 of 6 |
 | `System.Windows.Forms.BindingNavigator` | `BindingNavigator` | 0 | 0 of 11 |
 | `System.Windows.Forms.BindingSource` | `BindingSource` | 1 | 1 of 14 |
-| `System.Windows.Forms.Button` | `Button` | 37 | 2 of 2 |
+| `System.Windows.Forms.Button` | `Button` | 42 | 2 of 2 |
 | `System.Windows.Forms.ButtonBase` (base) | `ButtonBase` | 0 | 6 of 18 |
-| `System.Windows.Forms.CheckBox` | `CheckBox` | 9 | 7 of 9 |
+| `System.Windows.Forms.CheckBox` | `CheckBox` | 10 | 7 of 9 |
 | `System.Windows.Forms.CheckedListBox` | `CheckedListBox` | 2 | 1 of 3 |
 | `System.Windows.Forms.ColorDialog` | `ColorDialog` | 0 | 1 of 6 |
 | `System.Windows.Forms.ColumnHeader` | `ColumnHeader` | 1 | 2 of 7 |
-| `System.Windows.Forms.ComboBox` | `ComboBox` | 11 | 8 of 20 |
+| `System.Windows.Forms.ComboBox` | `ComboBox` | 13 | 8 of 20 |
 | `System.Windows.Forms.CommonDialog` (base) | `CommonDialog` | 0 | 0 of 2 |
 | `System.Windows.Forms.ContextMenu` | `ContextMenuStrip` | 0 | 0 of 3 |
-| `System.Windows.Forms.ContextMenuStrip` | `ContextMenuStrip` | 4 | – |
+| `System.Windows.Forms.ContextMenuStrip` | `ContextMenuStrip` | 6 | – |
 | `System.Windows.Forms.Control` (base) | `Control` | 0 | 48 of 92 |
 | `System.Windows.Forms.DataGrid` | `DataGridView` | 0 | 0 of 37 |
 | `System.Windows.Forms.DataGridBoolColumn` | `DataGridViewColumn` | 0 | 0 of 3 |
 | `System.Windows.Forms.DataGridColumnStyle` (base) | `DataGridViewColumn` | 0 | 0 of 11 |
 | `System.Windows.Forms.DataGridTableStyle` | `DataGridView` | 0 | 0 of 31 |
 | `System.Windows.Forms.DataGridTextBoxColumn` | `DataGridViewColumn` | 0 | 0 of 2 |
-| `System.Windows.Forms.DataGridView` | `DataGridView` | 10 | 18 of 162 |
+| `System.Windows.Forms.DataGridView` | `DataGridView` | 11 | 18 of 162 |
 | `System.Windows.Forms.DataGridViewButtonColumn` | `DataGridViewColumn` | 1 | 0 of 2 |
 | `System.Windows.Forms.DataGridViewCell` | `DataGridViewCell` | 0 | 0 of 14 |
 | `System.Windows.Forms.DataGridViewCellCollection` | `DataGridViewCellCollection` | 0 | 0 of 1 |
@@ -46,7 +46,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DataGridViewColumnHeaderCell` | `DataGridViewColumnHeaderCell` | 0 | 0 of 4 |
 | `System.Windows.Forms.DataGridViewComboBoxColumn` | `DataGridViewColumn` | 3 | 0 of 10 |
 | `System.Windows.Forms.DataGridViewComboBoxEditingControl` | `DataGridViewComboBoxEditingControl` | 0 | 0 of 4 |
-| `System.Windows.Forms.DataGridViewImageColumn` | `DataGridViewColumn` | 2 | 0 of 4 |
+| `System.Windows.Forms.DataGridViewImageColumn` | `DataGridViewColumn` | 3 | 0 of 4 |
 | `System.Windows.Forms.DataGridViewLinkColumn` | `DataGridViewColumn` | 0 | 0 of 2 |
 | `System.Windows.Forms.DataGridViewRow` | `DataGridViewRow` | 0 | 0 of 12 |
 | `System.Windows.Forms.DataGridViewRowCollection` | `DataGridViewRowCollection` | 0 | 0 of 1 |
@@ -54,20 +54,22 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DataGridViewSelectedCellCollection` | `DataGridViewSelectedCellCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewSelectedColumnCollection` | `DataGridViewSelectedColumnCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewSelectedRowCollection` | `DataGridViewSelectedRowCollection` | 0 | 0 of 1 |
-| `System.Windows.Forms.DataGridViewTextBoxColumn` | `DataGridViewColumn` | 3 | 0 of 2 |
+| `System.Windows.Forms.DataGridViewTextBoxColumn` | `DataGridViewColumn` | 4 | 0 of 2 |
 | `System.Windows.Forms.DataGridViewTextBoxEditingControl` | `DataGridViewTextBoxEditingControl` | 0 | 0 of 4 |
-| `System.Windows.Forms.DataVisualization.Charting.Axis` | `Hawkynt.NativeForms.Charting.ChartAxis` | 0 | 0 of 16 |
+| `System.Windows.Forms.DataVisualization.Charting.Axis` | `Hawkynt.NativeForms.Charting.ChartAxis` | 0 | 0 of 17 |
 | `System.Windows.Forms.DataVisualization.Charting.Chart` | `Hawkynt.NativeForms.Charting.Chart` | 1 | 4 of 8 |
-| `System.Windows.Forms.DataVisualization.Charting.ChartArea` | `Hawkynt.NativeForms.Charting.ChartArea` | 0 | 0 of 7 |
+| `System.Windows.Forms.DataVisualization.Charting.ChartArea` | `Hawkynt.NativeForms.Charting.ChartArea` | 0 | 0 of 9 |
 | `System.Windows.Forms.DataVisualization.Charting.ChartElement` (base) | `Hawkynt.NativeForms.Charting.ChartElement` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataVisualization.Charting.ChartNamedElement` (base) | `Hawkynt.NativeForms.Charting.ChartNamedElement` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataVisualization.Charting.ChartPaintEventArgs` | `Hawkynt.NativeForms.Charting.ChartPaintEventArgs` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataVisualization.Charting.DataPoint` | `Hawkynt.NativeForms.Charting.ChartPoint` | 0 | 0 of 11 |
+| `System.Windows.Forms.DataVisualization.Charting.ElementPosition` | `Hawkynt.NativeForms.Charting.ChartElementPosition` | 0 | 0 of 5 |
 | `System.Windows.Forms.DataVisualization.Charting.Grid` | `Hawkynt.NativeForms.Charting.ChartGrid` | 0 | 0 of 5 |
 | `System.Windows.Forms.DataVisualization.Charting.HitTestResult` | `Hawkynt.NativeForms.Charting.ChartHitTestResult` | 0 | 0 of 6 |
 | `System.Windows.Forms.DataVisualization.Charting.LabelStyle` | `Hawkynt.NativeForms.Charting.ChartLabelStyle` | 0 | 0 of 4 |
 | `System.Windows.Forms.DataVisualization.Charting.Legend` | `Hawkynt.NativeForms.Charting.ChartLegend` | 0 | 0 of 7 |
 | `System.Windows.Forms.DataVisualization.Charting.Series` | `Hawkynt.NativeForms.Charting.ChartSeries` | 0 | 0 of 20 |
+| `System.Windows.Forms.DataVisualization.Charting.StripLine` | `Hawkynt.NativeForms.Charting.ChartStripLine` | 0 | 0 of 11 |
 | `System.Windows.Forms.DataVisualization.Charting.Title` | `Hawkynt.NativeForms.Charting.ChartTitle` | 0 | 0 of 7 |
 | `System.Windows.Forms.DateTimePicker` | `DateTimePicker` | 2 | 3 of 21 |
 | `System.Windows.Forms.DomainUpDown` | `DomainUpDown` | 2 | 0 of 3 |
@@ -77,9 +79,9 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.FlowLayoutPanel` | `FlowLayoutPanel` | 5 | 1 of 2 |
 | `System.Windows.Forms.FolderBrowserDialog` | `FolderBrowserDialog` | 1 | 4 of 12 |
 | `System.Windows.Forms.FontDialog` | `FontDialog` | 0 | 1 of 16 |
-| `System.Windows.Forms.Form` | `Form` | 196 | 26 of 62 |
+| `System.Windows.Forms.Form` | `Form` | 237 | 26 of 62 |
 | `System.Windows.Forms.GroupBox` | `GroupBox` | 5 | 0 of 4 |
-| `System.Windows.Forms.HScrollBar` | `HScrollBar` | 2 | – |
+| `System.Windows.Forms.HScrollBar` | `HScrollBar` | 3 | – |
 | `System.Windows.Forms.HelpProvider` | `HelpProvider` | 0 | 0 of 2 |
 | `System.Windows.Forms.HtmlDocument` | `Hawkynt.NativeForms.WinForms.HtmlDocument` | 0 | 0 of 30 |
 | `System.Windows.Forms.HtmlElement` | `Hawkynt.NativeForms.WinForms.HtmlElement` | 0 | 0 of 42 |
@@ -90,9 +92,9 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.HtmlWindow` | `Hawkynt.NativeForms.WinForms.HtmlWindow` | 0 | 0 of 19 |
 | `System.Windows.Forms.HtmlWindowCollection` | `Hawkynt.NativeForms.WinForms.HtmlWindowCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.IWin32Window` | `IWin32Window` | 0 | 0 of 1 |
-| `System.Windows.Forms.ImageList` | `ImageList` | 8 | 3 of 5 |
-| `System.Windows.Forms.Label` | `Label` | 65 | 8 of 14 |
-| `System.Windows.Forms.LinkLabel` | `LinkLabel` | 2 | 5 of 8 |
+| `System.Windows.Forms.ImageList` | `ImageList` | 11 | 3 of 5 |
+| `System.Windows.Forms.Label` | `Label` | 95 | 8 of 14 |
+| `System.Windows.Forms.LinkLabel` | `LinkLabel` | 3 | 5 of 8 |
 | `System.Windows.Forms.ListBox` | `ListBox` | 2 | 9 of 15 |
 | `System.Windows.Forms.ListControl` (base) | `ListControl` | 0 | 2 of 16 |
 | `System.Windows.Forms.ListView` | `ListView` | 3 | 12 of 53 |
@@ -100,13 +102,13 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.MaskedTextBox` | `MaskedTextBox` | 3 | 3 of 23 |
 | `System.Windows.Forms.MdiClient` | `MdiClient` | 0 | – |
 | `System.Windows.Forms.MenuItem` | `ToolStripMenuItem` | 0 | 0 of 22 |
-| `System.Windows.Forms.MenuStrip` | `MenuStrip` | 7 | 1 of 3 |
+| `System.Windows.Forms.MenuStrip` | `MenuStrip` | 11 | 1 of 3 |
 | `System.Windows.Forms.MonthCalendar` | `MonthCalendar` | 1 | 0 of 21 |
 | `System.Windows.Forms.NotifyIcon` | `NotifyIcon` | 0 | 0 of 18 |
 | `System.Windows.Forms.NumericUpDown` | `NumericUpDown` | 6 | 5 of 8 |
-| `System.Windows.Forms.OpenFileDialog` | `OpenFileDialog` | 5 | 1 of 5 |
+| `System.Windows.Forms.OpenFileDialog` | `OpenFileDialog` | 8 | 1 of 5 |
 | `System.Windows.Forms.PageSetupDialog` | `PageSetupDialog` | 0 | 0 of 9 |
-| `System.Windows.Forms.Panel` | `Panel` | 11 | 2 of 4 |
+| `System.Windows.Forms.Panel` | `Panel` | 14 | 2 of 4 |
 | `System.Windows.Forms.PictureBox` | `PictureBox` | 6 | 6 of 10 |
 | `System.Windows.Forms.PrintDialog` | `PrintDialog` | 2 | 1 of 9 |
 | `System.Windows.Forms.PrintPreviewControl` | `PrintPreviewControl` | 0 | 0 of 7 |
@@ -115,50 +117,50 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.PropertyGrid` | `PropertyGrid` | 6 | 5 of 29 |
 | `System.Windows.Forms.RadioButton` | `RadioButton` | 4 | 3 of 6 |
 | `System.Windows.Forms.RichTextBox` | `RichTextBox` | 5 | 1 of 14 |
-| `System.Windows.Forms.SaveFileDialog` | `SaveFileDialog` | 3 | 0 of 4 |
+| `System.Windows.Forms.SaveFileDialog` | `SaveFileDialog` | 5 | 0 of 4 |
 | `System.Windows.Forms.ScrollBar` (base) | `ScrollBar` | 0 | 4 of 7 |
-| `System.Windows.Forms.SplitContainer` | `SplitContainer` | 3 | 3 of 13 |
-| `System.Windows.Forms.Splitter` | `Splitter` | 3 | 4 of 5 |
+| `System.Windows.Forms.SplitContainer` | `SplitContainer` | 4 | 3 of 13 |
+| `System.Windows.Forms.Splitter` | `Splitter` | 6 | 4 of 5 |
 | `System.Windows.Forms.SplitterPanel` | `Panel` | 0 | – |
 | `System.Windows.Forms.StatusBar` | `StatusStrip` | 0 | 0 of 5 |
 | `System.Windows.Forms.StatusBarPanel` | `ToolStripStatusLabel` | 0 | 0 of 11 |
-| `System.Windows.Forms.StatusStrip` | `StatusStrip` | 4 | 2 of 2 |
+| `System.Windows.Forms.StatusStrip` | `StatusStrip` | 5 | 2 of 2 |
 | `System.Windows.Forms.TabControl` | `TabControl` | 3 | 6 of 18 |
 | `System.Windows.Forms.TabPage` | `TabPage` | 4 | 1 of 3 |
 | `System.Windows.Forms.TableLayoutPanel` | `TableLayoutPanel` | 5 | 4 of 5 |
-| `System.Windows.Forms.TextBox` | `TextBox` | 26 | 7 of 11 |
+| `System.Windows.Forms.TextBox` | `TextBox` | 30 | 7 of 11 |
 | `System.Windows.Forms.TextBoxBase` (base) | `TextBox` | 0 | 5 of 15 |
 | `System.Windows.Forms.ThreadExceptionDialog` | `ThreadExceptionDialog` | 0 | – |
-| `System.Windows.Forms.Timer` | `Timer` | 4 | 3 of 4 |
+| `System.Windows.Forms.Timer` | `Timer` | 7 | 3 of 4 |
 | `System.Windows.Forms.ToolBar` | `ToolStrip` | 0 | 0 of 12 |
 | `System.Windows.Forms.ToolBarButton` | `ToolStripButton` | 0 | 0 of 13 |
-| `System.Windows.Forms.ToolStrip` | `ToolStrip` | 5 | 13 of 24 |
-| `System.Windows.Forms.ToolStripButton` | `ToolStripButton` | 6 | 4 of 5 |
+| `System.Windows.Forms.ToolStrip` | `ToolStrip` | 7 | 13 of 24 |
+| `System.Windows.Forms.ToolStripButton` | `ToolStripButton` | 8 | 4 of 5 |
 | `System.Windows.Forms.ToolStripComboBox` | `ToolStripComboBox` | 1 | 3 of 16 |
 | `System.Windows.Forms.ToolStripContainer` | `ToolStripContainer` | 0 | 0 of 9 |
 | `System.Windows.Forms.ToolStripContentPanel` | `ToolStripContentPanel` | 0 | 0 of 4 |
 | `System.Windows.Forms.ToolStripControlHost` (base) | `ToolStripControlHost` | 0 | 2 of 8 |
 | `System.Windows.Forms.ToolStripDropDown` (base) | `ToolStripDropDown` | 0 | 2 of 15 |
-| `System.Windows.Forms.ToolStripDropDownButton` | `ToolStripDropDownButton` | 3 | 0 of 1 |
+| `System.Windows.Forms.ToolStripDropDownButton` | `ToolStripDropDownButton` | 5 | 0 of 1 |
 | `System.Windows.Forms.ToolStripDropDownItem` (base) | `ToolStripDropDownItem` | 0 | 2 of 5 |
 | `System.Windows.Forms.ToolStripDropDownMenu` (base) | `ToolStripDropDownMenu` | 0 | 0 of 2 |
 | `System.Windows.Forms.ToolStripItem` (base) | `ToolStripItem` | 0 | 22 of 60 |
 | `System.Windows.Forms.ToolStripItemCollection` | `ToolStripItemCollection` | 0 | 0 of 1 |
-| `System.Windows.Forms.ToolStripLabel` | `ToolStripLabel` | 2 | 1 of 6 |
-| `System.Windows.Forms.ToolStripMenuItem` | `ToolStripMenuItem` | 12 | 5 of 8 |
+| `System.Windows.Forms.ToolStripLabel` | `ToolStripLabel` | 3 | 1 of 6 |
+| `System.Windows.Forms.ToolStripMenuItem` | `ToolStripMenuItem` | 17 | 5 of 8 |
 | `System.Windows.Forms.ToolStripPanel` | `ToolStripPanel` | 0 | 0 of 9 |
 | `System.Windows.Forms.ToolStripPanelRow` | `ToolStripPanelRow` | 0 | 0 of 7 |
 | `System.Windows.Forms.ToolStripProgressBar` | `ToolStripProgressBarItem` | 1 | 0 of 8 |
-| `System.Windows.Forms.ToolStripSeparator` | `ToolStripSeparator` | 7 | – |
-| `System.Windows.Forms.ToolStripSplitButton` | `ToolStripSplitButton` | 2 | 0 of 4 |
-| `System.Windows.Forms.ToolStripStatusLabel` | `ToolStripStatusLabel` | 4 | 1 of 4 |
-| `System.Windows.Forms.ToolStripTextBox` | `ToolStripTextBox` | 2 | 1 of 21 |
+| `System.Windows.Forms.ToolStripSeparator` | `ToolStripSeparator` | 10 | – |
+| `System.Windows.Forms.ToolStripSplitButton` | `ToolStripSplitButton` | 3 | 0 of 4 |
+| `System.Windows.Forms.ToolStripStatusLabel` | `ToolStripStatusLabel` | 5 | 1 of 4 |
+| `System.Windows.Forms.ToolStripTextBox` | `ToolStripTextBox` | 3 | 1 of 21 |
 | `System.Windows.Forms.ToolTip` | `ToolTip` | 4 | 7 of 17 |
 | `System.Windows.Forms.TrackBar` | `TrackBar` | 1 | 4 of 14 |
 | `System.Windows.Forms.TreeView` | `TreeView` | 3 | 17 of 39 |
 | `System.Windows.Forms.UpDownBase` (base) | `UpDownBase` | 0 | 1 of 7 |
-| `System.Windows.Forms.UserControl` | `UserControl` | 147 | 2 of 7 |
-| `System.Windows.Forms.VScrollBar` | `VScrollBar` | 2 | – |
+| `System.Windows.Forms.UserControl` | `UserControl` | 148 | 2 of 7 |
+| `System.Windows.Forms.VScrollBar` | `VScrollBar` | 3 | – |
 | `System.Windows.Forms.WebBrowser` | `WebView` | 1 | 0 of 28 |
 
 ## Untested types
@@ -191,11 +193,13 @@ Mapped designable types no corpus form creates.
 - `System.Windows.Forms.DataVisualization.Charting.ChartArea`
 - `System.Windows.Forms.DataVisualization.Charting.ChartPaintEventArgs`
 - `System.Windows.Forms.DataVisualization.Charting.DataPoint`
+- `System.Windows.Forms.DataVisualization.Charting.ElementPosition`
 - `System.Windows.Forms.DataVisualization.Charting.Grid`
 - `System.Windows.Forms.DataVisualization.Charting.HitTestResult`
 - `System.Windows.Forms.DataVisualization.Charting.LabelStyle`
 - `System.Windows.Forms.DataVisualization.Charting.Legend`
 - `System.Windows.Forms.DataVisualization.Charting.Series`
+- `System.Windows.Forms.DataVisualization.Charting.StripLine`
 - `System.Windows.Forms.DataVisualization.Charting.Title`
 - `System.Windows.Forms.FlatButtonAppearance`
 - `System.Windows.Forms.FontDialog`
@@ -269,18 +273,20 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `DataGridViewSelectedRowCollection`: `Count`
 - `DataGridViewTextBoxColumn`: `MaxInputLength`, `SortMode`
 - `DataGridViewTextBoxEditingControl`: `EditingControlDataGridView`, `EditingControlFormattedValue`, `EditingControlRowIndex`, `EditingControlValueChanged`
-- `Axis`: `Interval`, `IsLogarithmic`, `IsMarginVisible`, `IsReversed`, `IsStartedFromZero`, `LabelStyle`, `LineColor`, `LineWidth`, `MajorGrid`, `Maximum`, `Minimum`, `MinorGrid`, `Tag`, `Title`, `TitleFont`, `TitleForeColor`
+- `Axis`: `Interval`, `IsLogarithmic`, `IsMarginVisible`, `IsReversed`, `IsStartedFromZero`, `LabelStyle`, `LineColor`, `LineWidth`, `MajorGrid`, `Maximum`, `Minimum`, `MinorGrid`, `StripLines`, `Tag`, `Title`, `TitleFont`, `TitleForeColor`
 - `Chart`: `Customize`, `Palette`, `PaletteCustomColors`, `PostPaint`
-- `ChartArea`: `AxisX`, `AxisY`, `AxisY2`, `BackColor`, `BorderColor`, `BorderWidth`, `Visible`
+- `ChartArea`: `AxisX`, `AxisY`, `AxisY2`, `BackColor`, `BorderColor`, `BorderWidth`, `InnerPlotPosition`, `Position`, `Visible`
 - `ChartElement`: `Tag`
 - `ChartNamedElement`: `Name`
 - `ChartPaintEventArgs`: `Chart`
 - `DataPoint`: `AxisLabel`, `Color`, `IsEmpty`, `IsValueShownAsLabel`, `Label`, `LegendText`, `MarkerStyle`, `Tag`, `ToolTip`, `XValue`, `YValues`
+- `ElementPosition`: `Auto`, `Height`, `Width`, `X`, `Y`
 - `Grid`: `Enabled`, `Interval`, `LineColor`, `LineDashStyle`, `LineWidth`
 - `HitTestResult`: `Axis`, `ChartArea`, `ChartElementType`, `Object`, `PointIndex`, `Series`
 - `LabelStyle`: `Enabled`, `Font`, `ForeColor`, `Format`
 - `Legend`: `BackColor`, `BorderColor`, `BorderWidth`, `Docking`, `Enabled`, `Font`, `ForeColor`
 - `Series`: `BorderColor`, `BorderDashStyle`, `BorderWidth`, `ChartArea`, `ChartType`, `Color`, `Enabled`, `Font`, `IsValueShownAsLabel`, `IsVisibleInLegend`, `IsXValueIndexed`, `LabelForeColor`, `LabelFormat`, `Legend`, `LegendText`, `MarkerColor`, `MarkerSize`, `MarkerStyle`, `ToolTip`, `YAxisType`
+- `StripLine`: `BackColor`, `BorderColor`, `BorderDashStyle`, `BorderWidth`, `Font`, `ForeColor`, `Interval`, `IntervalOffset`, `StripWidth`, `Tag`, `Text`
 - `Title`: `Alignment`, `BackColor`, `Docking`, `Font`, `ForeColor`, `Text`, `Visible`
 - `DateTimePicker`: `CalendarFont`, `CalendarForeColor`, `CalendarMonthBackground`, `CalendarTitleBackColor`, `CalendarTitleForeColor`, `CalendarTrailingForeColor`, `Checked`, `CloseUp`, `CustomFormat`, `DropDown`, `DropDownAlign`, `FormatChanged`, `MaxDate`, `MinDate`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Value`, `ValueChanged`
 - `DomainUpDown`: `SelectedItemChanged`, `Sorted`, `Wrap`

@@ -866,7 +866,7 @@ MaterialSkin.sln | api | System.Windows.Forms.ToolStripSeparatorRenderEventArgs 
 MaterialSkin.sln | api | System.Windows.Forms.UICuesEventHandler | 1
 MaterialSkin.sln | api | System.Windows.Forms.View | 2
 MaterialSkin.sln | api | System.Windows.Forms.View.Details | 2
-MaterialSkin.sln | build | Failed | 1
+MaterialSkin.sln | build | Succeeded | 1
 MaterialSkin.sln | forms | 1 | 1
 MaterialSkin/Animations/AnimationManager.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/Controls/MaterialCheckbox.cs | Browsable | Adjusted | 4
@@ -938,14 +938,11 @@ MaterialSkin/MaterialSkin.csproj | Properties/Resources.Designer.cs | Adjusted |
 MaterialSkin/MaterialSkin.csproj | Reference | Adjusted | 4
 MaterialSkin/MaterialSkin.csproj | TargetFrameworkProfile | Adjusted | 1
 MaterialSkin/MaterialSkin.csproj | TargetFrameworkVersion | Adjusted | 1
-MaterialSkin/MaterialSkinManager.cs | CS0103 | NeedsAttention | 8
 MaterialSkin/MaterialSkinManager.cs | CS1061 | NeedsAttention | 1
-MaterialSkin/MaterialSkinManager.cs | LoadFont | NeedsAttention | 1
 MaterialSkin/MaterialSkinManager.cs | Resources.Roboto_Medium | Adjusted | 3
 MaterialSkin/MaterialSkinManager.cs | Resources.Roboto_Regular | Adjusted | 1
 MaterialSkin/MaterialSkinManager.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/MaterialSkinManager.cs | ToolStrip | Adjusted | 1
-MaterialSkin/MaterialSkinManager.cs | privateFontCollection | NeedsAttention | 1
 MaterialSkin/Properties/Resources.resx | Roboto_Medium | Adjusted | 1
 MaterialSkin/Properties/Resources.resx | Roboto_Regular | Adjusted | 1
 MaterialSkinExample/MainForm.Designer.cs | Button.UseVisualStyleBackColor | Adjusted | 7

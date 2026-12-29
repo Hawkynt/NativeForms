@@ -2,7 +2,7 @@ ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | AxisX | Adju
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | AxisY | Adjusted | 4
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | BackColor | Adjusted | 2
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | CS0234 | NeedsAttention | 14
-ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | CS1061 | NeedsAttention | 51
+ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | CS1061 | NeedsAttention | 47
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | Chart | Adjusted | 1
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | Chart.BackColor | Same | 1
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -260,7 +260,7 @@ ChartAppearance/AntiAliasingSample/AntiAliasingSample.cs | System.Windows.Forms.
 ChartAppearance/Appearance/ChartAppearance.Designer.cs | AxisX | Adjusted | 5
 ChartAppearance/Appearance/ChartAppearance.Designer.cs | AxisY | Adjusted | 4
 ChartAppearance/Appearance/ChartAppearance.Designer.cs | BackColor | Adjusted | 1
-ChartAppearance/Appearance/ChartAppearance.Designer.cs | CS1061 | NeedsAttention | 38
+ChartAppearance/Appearance/ChartAppearance.Designer.cs | CS1061 | NeedsAttention | 33
 ChartAppearance/Appearance/ChartAppearance.Designer.cs | Chart | Adjusted | 1
 ChartAppearance/Appearance/ChartAppearance.Designer.cs | Chart.BackColor | Same | 1
 ChartAppearance/Appearance/ChartAppearance.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -1809,7 +1809,7 @@ ChartFeatures/Annotations/AnnotationEditing/AnnotationEditing.Designer.cs | Axis
 ChartFeatures/Annotations/AnnotationEditing/AnnotationEditing.Designer.cs | AxisY2 | Adjusted | 14
 ChartFeatures/Annotations/AnnotationEditing/AnnotationEditing.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/Annotations/AnnotationEditing/AnnotationEditing.Designer.cs | CS0234 | NeedsAttention | 3
-ChartFeatures/Annotations/AnnotationEditing/AnnotationEditing.Designer.cs | CS1061 | NeedsAttention | 70
+ChartFeatures/Annotations/AnnotationEditing/AnnotationEditing.Designer.cs | CS1061 | NeedsAttention | 60
 ChartFeatures/Annotations/AnnotationEditing/AnnotationEditing.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Annotations/AnnotationEditing/AnnotationEditing.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Annotations/AnnotationEditing/AnnotationEditing.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -2054,7 +2054,7 @@ ChartFeatures/Annotations/AnnotationPositionChanging/AnnotationPositionChanging.
 ChartFeatures/Annotations/AnnotationPositionChanging/AnnotationPositionChanging.Designer.cs | Button.TabIndex | Same | 1
 ChartFeatures/Annotations/AnnotationPositionChanging/AnnotationPositionChanging.Designer.cs | Button.Text | Same | 1
 ChartFeatures/Annotations/AnnotationPositionChanging/AnnotationPositionChanging.Designer.cs | CS0234 | NeedsAttention | 2
-ChartFeatures/Annotations/AnnotationPositionChanging/AnnotationPositionChanging.Designer.cs | CS1061 | NeedsAttention | 33
+ChartFeatures/Annotations/AnnotationPositionChanging/AnnotationPositionChanging.Designer.cs | CS1061 | NeedsAttention | 23
 ChartFeatures/Annotations/AnnotationPositionChanging/AnnotationPositionChanging.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Annotations/AnnotationPositionChanging/AnnotationPositionChanging.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Annotations/AnnotationPositionChanging/AnnotationPositionChanging.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -2503,7 +2503,7 @@ ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | AxisX 
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | CS0234 | NeedsAttention | 12
-ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | CS1061 | NeedsAttention | 23
+ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | CS1061 | NeedsAttention | 20
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -2743,7 +2743,7 @@ ChartFeatures/Annotations/FreeDrawAnnotation/FreeDrawAnnotation.Designer.cs | Bu
 ChartFeatures/Annotations/FreeDrawAnnotation/FreeDrawAnnotation.Designer.cs | Button.TabIndex | Same | 2
 ChartFeatures/Annotations/FreeDrawAnnotation/FreeDrawAnnotation.Designer.cs | Button.Text | Same | 2
 ChartFeatures/Annotations/FreeDrawAnnotation/FreeDrawAnnotation.Designer.cs | CS0234 | NeedsAttention | 14
-ChartFeatures/Annotations/FreeDrawAnnotation/FreeDrawAnnotation.Designer.cs | CS1061 | NeedsAttention | 54
+ChartFeatures/Annotations/FreeDrawAnnotation/FreeDrawAnnotation.Designer.cs | CS1061 | NeedsAttention | 49
 ChartFeatures/Annotations/FreeDrawAnnotation/FreeDrawAnnotation.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Annotations/FreeDrawAnnotation/FreeDrawAnnotation.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Annotations/FreeDrawAnnotation/FreeDrawAnnotation.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -3731,7 +3731,7 @@ ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | AxisY | Adjusted | 5
 ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | AxisY2 | Adjusted | 3
 ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | CS0234 | NeedsAttention | 8
-ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | CS1061 | NeedsAttention | 48
+ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | CS1061 | NeedsAttention | 43
 ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -4059,8 +4059,6 @@ ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | title1.ShadowOffset | Mapp
 ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | title1.Visible | Mapped | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.cs | AxisTitle | Adjusted | 1
-ChartFeatures/Axis/Axis Title/AxisTitle.cs | AxisTitle | NeedsAttention | 1
-ChartFeatures/Axis/Axis Title/AxisTitle.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.cs | CS1061 | NeedsAttention | 5
 ChartFeatures/Axis/Axis Title/AxisTitle.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
@@ -5195,9 +5193,7 @@ ChartFeatures/Axis/HighlightDateRanges/HighlightDateRange.Designer.cs | this.pan
 ChartFeatures/Axis/HighlightDateRanges/HighlightDateRange.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Axis/HighlightDateRanges/HighlightDateRange.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartFeatures/Axis/HighlightDateRanges/HighlightDateRange.cs | AxisX | Adjusted | 3
-ChartFeatures/Axis/HighlightDateRanges/HighlightDateRange.cs | CS0103 | NeedsAttention | 6
-ChartFeatures/Axis/HighlightDateRanges/HighlightDateRange.cs | CS0246 | NeedsAttention | 4
-ChartFeatures/Axis/HighlightDateRanges/HighlightDateRange.cs | CS1061 | NeedsAttention | 3
+ChartFeatures/Axis/HighlightDateRanges/HighlightDateRange.cs | CS1061 | NeedsAttention | 6
 ChartFeatures/Axis/HighlightDateRanges/HighlightDateRange.cs | HighlightDateRange | Adjusted | 1
 ChartFeatures/Axis/HighlightDateRanges/HighlightDateRange.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/HighlightDateRanges/HighlightDateRange.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
@@ -5794,7 +5790,8 @@ ChartFeatures/Axis/MultipleYAxis/MultipleYAxis.Designer.cs | this.panel1.Suspend
 ChartFeatures/Axis/MultipleYAxis/MultipleYAxis.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartFeatures/Axis/MultipleYAxis/MultipleYAxis.cs | AxisX | Adjusted | 7
 ChartFeatures/Axis/MultipleYAxis/MultipleYAxis.cs | AxisY | Adjusted | 10
-ChartFeatures/Axis/MultipleYAxis/MultipleYAxis.cs | CS1061 | NeedsAttention | 13
+ChartFeatures/Axis/MultipleYAxis/MultipleYAxis.cs | CS0200 | NeedsAttention | 2
+ChartFeatures/Axis/MultipleYAxis/MultipleYAxis.cs | CS1061 | NeedsAttention | 3
 ChartFeatures/Axis/MultipleYAxis/MultipleYAxis.cs | MultipleYAxis | Adjusted | 1
 ChartFeatures/Axis/MultipleYAxis/MultipleYAxis.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/MultipleYAxis/MultipleYAxis.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
@@ -6240,8 +6237,7 @@ ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | AxisX | Adjus
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | AxisY | Adjusted | 5
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | AxisY2 | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | CS0234 | NeedsAttention | 2
-ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | CS1061 | NeedsAttention | 18
+ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | CS1061 | NeedsAttention | 17
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -6463,7 +6459,7 @@ ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | this.panel1.S
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.cs | AxisX | Adjusted | 9
-ChartFeatures/Axis/Strip Lines Offset/StripIntervals.cs | CS1061 | NeedsAttention | 6
+ChartFeatures/Axis/Strip Lines Offset/StripIntervals.cs | CS1061 | NeedsAttention | 3
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.cs | StripIntervals | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
@@ -6473,8 +6469,7 @@ ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | AxisY | Adjust
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | AxisY2 | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | BorderWidth | Adjusted | 3
-ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | CS0234 | NeedsAttention | 2
-ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | CS1061 | NeedsAttention | 30
+ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | CS1061 | NeedsAttention | 29
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -6781,10 +6776,8 @@ ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | this.panel1.Re
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | ControlChange | NeedsAttention | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | StripLineTitle | Adjusted | 1
-ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | StripLineTitle | NeedsAttention | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -6792,8 +6785,7 @@ ChartFeatures/Axis/StripLines/StripLines.Designer.cs | AxisX | Adjusted | 5
 ChartFeatures/Axis/StripLines/StripLines.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/Axis/StripLines/StripLines.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/Axis/StripLines/StripLines.Designer.cs | BorderWidth | Adjusted | 1
-ChartFeatures/Axis/StripLines/StripLines.Designer.cs | CS0234 | NeedsAttention | 2
-ChartFeatures/Axis/StripLines/StripLines.Designer.cs | CS1061 | NeedsAttention | 18
+ChartFeatures/Axis/StripLines/StripLines.Designer.cs | CS1061 | NeedsAttention | 17
 ChartFeatures/Axis/StripLines/StripLines.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Axis/StripLines/StripLines.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Axis/StripLines/StripLines.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -7075,7 +7067,7 @@ ChartFeatures/Axis/StripLines/StripLines.Designer.cs | title1.ShadowOffset | Map
 ChartFeatures/Axis/StripLines/StripLines.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/Axis/StripLines/StripLines.cs | AxisX | Adjusted | 10
 ChartFeatures/Axis/StripLines/StripLines.cs | CS0234 | NeedsAttention | 2
-ChartFeatures/Axis/StripLines/StripLines.cs | CS1061 | NeedsAttention | 10
+ChartFeatures/Axis/StripLines/StripLines.cs | CS1061 | NeedsAttention | 5
 ChartFeatures/Axis/StripLines/StripLines.cs | StripLines | Adjusted | 1
 ChartFeatures/Axis/StripLines/StripLines.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/StripLines/StripLines.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
@@ -7356,7 +7348,7 @@ ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | AligningCh
 ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | AxisX | Adjusted | 7
 ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | AxisY | Adjusted | 10
 ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | AxisY2 | Adjusted | 2
-ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | CS1061 | NeedsAttention | 34
+ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | CS1061 | NeedsAttention | 14
 ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 ChartFeatures/ChartArea/AligningChartAreas/AligningChartingAreas.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -7699,7 +7691,7 @@ ChartFeatures/ChartArea/Appearance/Appearance.Designer.cs | AxisX | Adjusted | 9
 ChartFeatures/ChartArea/Appearance/Appearance.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/ChartArea/Appearance/Appearance.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/ChartArea/Appearance/Appearance.Designer.cs | CS0234 | NeedsAttention | 8
-ChartFeatures/ChartArea/Appearance/Appearance.Designer.cs | CS1061 | NeedsAttention | 40
+ChartFeatures/ChartArea/Appearance/Appearance.Designer.cs | CS1061 | NeedsAttention | 35
 ChartFeatures/ChartArea/Appearance/Appearance.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/ChartArea/Appearance/Appearance.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/ChartArea/Appearance/Appearance.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -8301,7 +8293,7 @@ ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | AxisX 
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | CS0234 | NeedsAttention | 8
-ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | CS1061 | NeedsAttention | 37
+ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | CS1061 | NeedsAttention | 32
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -8645,7 +8637,6 @@ ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | this.p
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.cs | CS1061 | NeedsAttention | 10
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.cs | Chart1_PrePaint | NeedsAttention | 1
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.cs | ChartAreaPosition | Adjusted | 1
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.cs | System.Windows.Forms | Adjusted | 1
@@ -8856,7 +8847,8 @@ ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | title1.S
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | AxisX | Adjusted | 5
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | AxisY | Adjusted | 5
-ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | CS1061 | NeedsAttention | 14
+ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | CS0200 | NeedsAttention | 2
+ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | CS1061 | NeedsAttention | 12
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | ChartInDataPoint | Adjusted | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | SeriesChartType.Bubble | Adjusted | 2
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | System.Windows.Forms | Adjusted | 1
@@ -9035,7 +9027,7 @@ ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.Designer.cs | this.panel1
 ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | CS0021 | NeedsAttention | 3
-ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | CS1061 | NeedsAttention | 16
+ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | CS1061 | NeedsAttention | 7
 ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | ChartInDoughnut | Adjusted | 1
 ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | Enabled | Adjusted | 4
 ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | System.Windows.Forms | Adjusted | 1
@@ -9043,7 +9035,7 @@ ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | System.Windows.Forms
 ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.Designer.cs | AxisX | Adjusted | 8
 ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.Designer.cs | AxisY | Adjusted | 8
-ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.Designer.cs | CS1061 | NeedsAttention | 43
+ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.Designer.cs | CS1061 | NeedsAttention | 33
 ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -9278,7 +9270,7 @@ ChartFeatures/ChartArea/Series and Chart Areas/SeriesAndChartAreas.cs | System.W
 ChartFeatures/ChartArea/Z Order/ZOrder.Designer.cs | AxisX | Adjusted | 12
 ChartFeatures/ChartArea/Z Order/ZOrder.Designer.cs | AxisY | Adjusted | 11
 ChartFeatures/ChartArea/Z Order/ZOrder.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/ChartArea/Z Order/ZOrder.Designer.cs | CS1061 | NeedsAttention | 31
+ChartFeatures/ChartArea/Z Order/ZOrder.Designer.cs | CS1061 | NeedsAttention | 16
 ChartFeatures/ChartArea/Z Order/ZOrder.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/ChartArea/Z Order/ZOrder.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/ChartArea/Z Order/ZOrder.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -9538,7 +9530,6 @@ ChartFeatures/ChartArea/Z Order/ZOrder.Designer.cs | title1.ForeColor | Mapped |
 ChartFeatures/ChartArea/Z Order/ZOrder.Designer.cs | title1.Name | Mapped | 1
 ChartFeatures/ChartArea/Z Order/ZOrder.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartFeatures/ChartArea/Z Order/ZOrder.Designer.cs | title1.ShadowOffset | Mapped | 1
-ChartFeatures/ChartArea/Z Order/ZOrder.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/ChartArea/Z Order/ZOrder.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/ChartArea/Z Order/ZOrder.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 ChartFeatures/ChartArea/Z Order/ZOrder.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -9546,7 +9537,7 @@ ChartFeatures/ChartArea/Z Order/ZOrder.cs | ZOrder | Adjusted | 1
 ChartFeatures/Customizations/CustomImage/CustomDrawnTitles.Designer.cs | AxisX | Adjusted | 5
 ChartFeatures/Customizations/CustomImage/CustomDrawnTitles.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/Customizations/CustomImage/CustomDrawnTitles.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/Customizations/CustomImage/CustomDrawnTitles.Designer.cs | CS1061 | NeedsAttention | 39
+ChartFeatures/Customizations/CustomImage/CustomDrawnTitles.Designer.cs | CS1061 | NeedsAttention | 34
 ChartFeatures/Customizations/CustomImage/CustomDrawnTitles.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Customizations/CustomImage/CustomDrawnTitles.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Customizations/CustomImage/CustomDrawnTitles.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -11972,7 +11963,7 @@ ChartFeatures/DataSeries/UsingLabels/UsingLabels.Designer.cs | AxisX | Adjusted 
 ChartFeatures/DataSeries/UsingLabels/UsingLabels.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/DataSeries/UsingLabels/UsingLabels.Designer.cs | BackColor | Adjusted | 2
 ChartFeatures/DataSeries/UsingLabels/UsingLabels.Designer.cs | CS0234 | NeedsAttention | 14
-ChartFeatures/DataSeries/UsingLabels/UsingLabels.Designer.cs | CS1061 | NeedsAttention | 53
+ChartFeatures/DataSeries/UsingLabels/UsingLabels.Designer.cs | CS1061 | NeedsAttention | 48
 ChartFeatures/DataSeries/UsingLabels/UsingLabels.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/DataSeries/UsingLabels/UsingLabels.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/DataSeries/UsingLabels/UsingLabels.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -12672,7 +12663,7 @@ ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | UsingMarkers | Adjusted 
 ChartFeatures/Events/CursorPositionChanged/CursorPositionChanged.Designer.cs | AxisX | Adjusted | 7
 ChartFeatures/Events/CursorPositionChanged/CursorPositionChanged.Designer.cs | AxisY | Adjusted | 5
 ChartFeatures/Events/CursorPositionChanged/CursorPositionChanged.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/Events/CursorPositionChanged/CursorPositionChanged.Designer.cs | CS1061 | NeedsAttention | 36
+ChartFeatures/Events/CursorPositionChanged/CursorPositionChanged.Designer.cs | CS1061 | NeedsAttention | 31
 ChartFeatures/Events/CursorPositionChanged/CursorPositionChanged.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Events/CursorPositionChanged/CursorPositionChanged.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Events/CursorPositionChanged/CursorPositionChanged.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -12871,7 +12862,7 @@ ChartFeatures/Events/ScrollBarEvents/ScrollBarEvents.Designer.cs | AxisX | Adjus
 ChartFeatures/Events/ScrollBarEvents/ScrollBarEvents.Designer.cs | AxisY | Adjusted | 8
 ChartFeatures/Events/ScrollBarEvents/ScrollBarEvents.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/Events/ScrollBarEvents/ScrollBarEvents.Designer.cs | BorderWidth | Adjusted | 1
-ChartFeatures/Events/ScrollBarEvents/ScrollBarEvents.Designer.cs | CS1061 | NeedsAttention | 43
+ChartFeatures/Events/ScrollBarEvents/ScrollBarEvents.Designer.cs | CS1061 | NeedsAttention | 33
 ChartFeatures/Events/ScrollBarEvents/ScrollBarEvents.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Events/ScrollBarEvents/ScrollBarEvents.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Events/ScrollBarEvents/ScrollBarEvents.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -13200,7 +13191,7 @@ ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.Desi
 ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.Designer.cs | AxisY | Adjusted | 6
 ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.Designer.cs | BorderWidth | Adjusted | 1
-ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.Designer.cs | CS1061 | NeedsAttention | 37
+ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.Designer.cs | CS1061 | NeedsAttention | 27
 ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -14010,7 +14001,7 @@ ChartFeatures/InteractiveCharting/Cursors/KeyboardZoomScroll/KeyboardZoomScroll.
 ChartFeatures/InteractiveCharting/Cursors/KeyboardZoomScroll/KeyboardZoomScroll.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/InteractiveCharting/Cursors/KeyboardZoomScroll/KeyboardZoomScroll.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/KeyboardZoomScroll/KeyboardZoomScroll.Designer.cs | BorderWidth | Adjusted | 1
-ChartFeatures/InteractiveCharting/Cursors/KeyboardZoomScroll/KeyboardZoomScroll.Designer.cs | CS1061 | NeedsAttention | 35
+ChartFeatures/InteractiveCharting/Cursors/KeyboardZoomScroll/KeyboardZoomScroll.Designer.cs | CS1061 | NeedsAttention | 25
 ChartFeatures/InteractiveCharting/Cursors/KeyboardZoomScroll/KeyboardZoomScroll.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/KeyboardZoomScroll/KeyboardZoomScroll.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/InteractiveCharting/Cursors/KeyboardZoomScroll/KeyboardZoomScroll.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -14172,7 +14163,7 @@ ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCur
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | AxisY | Adjusted | 12
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | BorderWidth | Adjusted | 1
-ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | CS1061 | NeedsAttention | 56
+ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | CS1061 | NeedsAttention | 46
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -14343,7 +14334,7 @@ ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCur
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | this.panel1.Name | Mapped | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.cs | CS1061 | NeedsAttention | 5
+ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.cs | CS1061 | NeedsAttention | 3
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.cs | MultiChartAreaCursor | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
@@ -14616,7 +14607,7 @@ ChartFeatures/InteractiveCharting/Selection/DrillDown/DrillDown.Designer.cs | Ax
 ChartFeatures/InteractiveCharting/Selection/DrillDown/DrillDown.Designer.cs | AxisY | Adjusted | 3
 ChartFeatures/InteractiveCharting/Selection/DrillDown/DrillDown.Designer.cs | AxisY2 | Adjusted | 1
 ChartFeatures/InteractiveCharting/Selection/DrillDown/DrillDown.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/InteractiveCharting/Selection/DrillDown/DrillDown.Designer.cs | CS1061 | NeedsAttention | 24
+ChartFeatures/InteractiveCharting/Selection/DrillDown/DrillDown.Designer.cs | CS1061 | NeedsAttention | 19
 ChartFeatures/InteractiveCharting/Selection/DrillDown/DrillDown.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/InteractiveCharting/Selection/DrillDown/DrillDown.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/InteractiveCharting/Selection/DrillDown/DrillDown.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -14799,8 +14790,7 @@ ChartFeatures/InteractiveCharting/Selection/InteractivePie/InteractivePie.Design
 ChartFeatures/InteractiveCharting/Selection/InteractivePie/InteractivePie.Designer.cs | AxisY | Adjusted | 5
 ChartFeatures/InteractiveCharting/Selection/InteractivePie/InteractivePie.Designer.cs | AxisY2 | Adjusted | 1
 ChartFeatures/InteractiveCharting/Selection/InteractivePie/InteractivePie.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/InteractiveCharting/Selection/InteractivePie/InteractivePie.Designer.cs | CS0234 | NeedsAttention | 2
-ChartFeatures/InteractiveCharting/Selection/InteractivePie/InteractivePie.Designer.cs | CS1061 | NeedsAttention | 36
+ChartFeatures/InteractiveCharting/Selection/InteractivePie/InteractivePie.Designer.cs | CS1061 | NeedsAttention | 25
 ChartFeatures/InteractiveCharting/Selection/InteractivePie/InteractivePie.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/InteractiveCharting/Selection/InteractivePie/InteractivePie.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/InteractiveCharting/Selection/InteractivePie/InteractivePie.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -15380,8 +15370,7 @@ ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | Ax
 ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | AxisY2 | Adjusted | 1
 ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | CS0234 | NeedsAttention | 2
-ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | CS1061 | NeedsAttention | 24
+ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | CS1061 | NeedsAttention | 23
 ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -15576,8 +15565,7 @@ ChartFeatures/InteractiveCharting/ToolTips/CustomToolTips/CustomToolTips.Designe
 ChartFeatures/InteractiveCharting/ToolTips/CustomToolTips/CustomToolTips.Designer.cs | AxisY | Adjusted | 7
 ChartFeatures/InteractiveCharting/ToolTips/CustomToolTips/CustomToolTips.Designer.cs | AxisY2 | Adjusted | 1
 ChartFeatures/InteractiveCharting/ToolTips/CustomToolTips/CustomToolTips.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/InteractiveCharting/ToolTips/CustomToolTips/CustomToolTips.Designer.cs | CS0234 | NeedsAttention | 2
-ChartFeatures/InteractiveCharting/ToolTips/CustomToolTips/CustomToolTips.Designer.cs | CS1061 | NeedsAttention | 32
+ChartFeatures/InteractiveCharting/ToolTips/CustomToolTips/CustomToolTips.Designer.cs | CS1061 | NeedsAttention | 31
 ChartFeatures/InteractiveCharting/ToolTips/CustomToolTips/CustomToolTips.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/InteractiveCharting/ToolTips/CustomToolTips/CustomToolTips.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/InteractiveCharting/ToolTips/CustomToolTips/CustomToolTips.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -16277,7 +16265,7 @@ ChartFeatures/InteractiveCharting/ZoomingScrolling/BasicZooming/BasicZooming.cs 
 ChartFeatures/InteractiveCharting/ZoomingScrolling/KeyboardScrolling/KeyboardScrolling.Designer.cs | AxisX | Adjusted | 9
 ChartFeatures/InteractiveCharting/ZoomingScrolling/KeyboardScrolling/KeyboardScrolling.Designer.cs | AxisY | Adjusted | 7
 ChartFeatures/InteractiveCharting/ZoomingScrolling/KeyboardScrolling/KeyboardScrolling.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/InteractiveCharting/ZoomingScrolling/KeyboardScrolling/KeyboardScrolling.Designer.cs | CS1061 | NeedsAttention | 37
+ChartFeatures/InteractiveCharting/ZoomingScrolling/KeyboardScrolling/KeyboardScrolling.Designer.cs | CS1061 | NeedsAttention | 27
 ChartFeatures/InteractiveCharting/ZoomingScrolling/KeyboardScrolling/KeyboardScrolling.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/InteractiveCharting/ZoomingScrolling/KeyboardScrolling/KeyboardScrolling.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/InteractiveCharting/ZoomingScrolling/KeyboardScrolling/KeyboardScrolling.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -16683,7 +16671,7 @@ ChartFeatures/InteractiveCharting/ZoomingScrolling/ScrollBarAppearance/ScrollBar
 ChartFeatures/InteractiveCharting/ZoomingScrolling/SmallScrollSize/SmallScrollSize.Designer.cs | AxisX | Adjusted | 10
 ChartFeatures/InteractiveCharting/ZoomingScrolling/SmallScrollSize/SmallScrollSize.Designer.cs | AxisY | Adjusted | 8
 ChartFeatures/InteractiveCharting/ZoomingScrolling/SmallScrollSize/SmallScrollSize.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/InteractiveCharting/ZoomingScrolling/SmallScrollSize/SmallScrollSize.Designer.cs | CS1061 | NeedsAttention | 39
+ChartFeatures/InteractiveCharting/ZoomingScrolling/SmallScrollSize/SmallScrollSize.Designer.cs | CS1061 | NeedsAttention | 29
 ChartFeatures/InteractiveCharting/ZoomingScrolling/SmallScrollSize/SmallScrollSize.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/InteractiveCharting/ZoomingScrolling/SmallScrollSize/SmallScrollSize.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/InteractiveCharting/ZoomingScrolling/SmallScrollSize/SmallScrollSize.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -17340,7 +17328,7 @@ ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.Designer.cs | AxisX |
 ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.Designer.cs | AxisY2 | Adjusted | 2
 ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.Designer.cs | CS1061 | NeedsAttention | 28
+ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.Designer.cs | CS1061 | NeedsAttention | 18
 ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Labels/AxisLabelsInterval/AxisLabelsInterval.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -18005,8 +17993,8 @@ ChartFeatures/Labels/CustomLabels/CustomLabels.Designer.cs | this.panel1.TabInde
 ChartFeatures/Labels/CustomLabels/CustomLabels.cs | AxisX | Adjusted | 1
 ChartFeatures/Labels/CustomLabels/CustomLabels.cs | AxisY | Adjusted | 6
 ChartFeatures/Labels/CustomLabels/CustomLabels.cs | CS0103 | NeedsAttention | 5
-ChartFeatures/Labels/CustomLabels/CustomLabels.cs | CS0246 | NeedsAttention | 12
-ChartFeatures/Labels/CustomLabels/CustomLabels.cs | CS1061 | NeedsAttention | 16
+ChartFeatures/Labels/CustomLabels/CustomLabels.cs | CS0246 | NeedsAttention | 4
+ChartFeatures/Labels/CustomLabels/CustomLabels.cs | CS1061 | NeedsAttention | 11
 ChartFeatures/Labels/CustomLabels/CustomLabels.cs | ChartElementType | Adjusted | 2
 ChartFeatures/Labels/CustomLabels/CustomLabels.cs | ChartElementType.AxisLabels | Adjusted | 2
 ChartFeatures/Labels/CustomLabels/CustomLabels.cs | CustomLabels | Adjusted | 1
@@ -18826,7 +18814,7 @@ ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.Designer.cs | AxisX | Adjus
 ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.Designer.cs | BackColor | Adjusted | 2
 ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.Designer.cs | CS0234 | NeedsAttention | 14
-ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.Designer.cs | CS1061 | NeedsAttention | 53
+ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.Designer.cs | CS1061 | NeedsAttention | 48
 ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -19168,7 +19156,7 @@ ChartFeatures/Labels/LabelsTextStyle/LabelsTextStyle.cs | System.Windows.Forms.D
 ChartFeatures/Labels/MultilineLabels/MultilineLabels.Designer.cs | AxisX | Adjusted | 5
 ChartFeatures/Labels/MultilineLabels/MultilineLabels.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/Labels/MultilineLabels/MultilineLabels.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/Labels/MultilineLabels/MultilineLabels.Designer.cs | CS1061 | NeedsAttention | 41
+ChartFeatures/Labels/MultilineLabels/MultilineLabels.Designer.cs | CS1061 | NeedsAttention | 36
 ChartFeatures/Labels/MultilineLabels/MultilineLabels.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Labels/MultilineLabels/MultilineLabels.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Labels/MultilineLabels/MultilineLabels.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -19705,7 +19693,7 @@ ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | AxisX | Adj
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | CS0234 | NeedsAttention | 8
-ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | CS1061 | NeedsAttention | 41
+ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | CS1061 | NeedsAttention | 37
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -21401,8 +21389,7 @@ ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.Designer.cs | title1.Sh
 ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | AxisY | Adjusted | 1
-ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | CS0246 | NeedsAttention | 2
-ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | CS1061 | NeedsAttention | 17
+ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | CS1061 | NeedsAttention | 16
 ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | LegendCustomItems | Adjusted | 1
 ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | MarkerStyle.Circle | Adjusted | 1
 ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | MarkerStyle.Cross | Adjusted | 1
@@ -21412,7 +21399,7 @@ ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | System.Windows.For
 ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.Designer.cs | AxisX | Adjusted | 3
 ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.Designer.cs | CS1061 | NeedsAttention | 29
+ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.Designer.cs | CS1061 | NeedsAttention | 24
 ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -21647,7 +21634,7 @@ ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.Designer.cs | tit
 ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.Designer.cs | title1.Text | Mapped | 1
-ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.cs | CS0246 | NeedsAttention | 3
+ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.cs | CS0029 | NeedsAttention | 3
 ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.cs | LegendCustomPosition | Adjusted | 1
 ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Legend/LegendCustomPosition/LegendCustomPosition.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
@@ -21870,11 +21857,9 @@ ChartFeatures/Legend/LegendFont/LegendFont.Designer.cs | this.panel1.ResumeLayou
 ChartFeatures/Legend/LegendFont/LegendFont.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/Legend/LegendFont/LegendFont.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Legend/LegendFont/LegendFont.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/Legend/LegendFont/LegendFont.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/Legend/LegendFont/LegendFont.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/Legend/LegendFont/LegendFont.cs | ForeColor | Adjusted | 1
 ChartFeatures/Legend/LegendFont/LegendFont.cs | LegendFont | Adjusted | 1
-ChartFeatures/Legend/LegendFont/LegendFont.cs | LegendFont | NeedsAttention | 1
 ChartFeatures/Legend/LegendFont/LegendFont.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Legend/LegendFont/LegendFont.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 ChartFeatures/Legend/LegendFont/LegendFont.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -23270,7 +23255,7 @@ ChartFeatures/Legend/MultipleLegends/MultipleLegends.cs | System.Windows.Forms.D
 ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | AxisX | Adjusted | 6
 ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | AxisY | Adjusted | 6
 ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | CS1061 | NeedsAttention | 42
+ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | CS1061 | NeedsAttention | 32
 ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -23475,7 +23460,7 @@ ChartFeatures/Palettes/Palettes.Designer.cs | AxisY | Adjusted | 17
 ChartFeatures/Palettes/Palettes.Designer.cs | AxisY2 | Adjusted | 12
 ChartFeatures/Palettes/Palettes.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | BorderWidth | Adjusted | 4
-ChartFeatures/Palettes/Palettes.Designer.cs | CS1061 | NeedsAttention | 99
+ChartFeatures/Palettes/Palettes.Designer.cs | CS1061 | NeedsAttention | 89
 ChartFeatures/Palettes/Palettes.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -25628,10 +25613,8 @@ ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | title1.Name | Mapped | 
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | title1.Text | Mapped | 1
-ChartFeatures/Titles/ChartTitle/ChartTitle.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.cs | CS1061 | NeedsAttention | 4
 ChartFeatures/Titles/ChartTitle/ChartTitle.cs | ChartTitle | Adjusted | 1
-ChartFeatures/Titles/ChartTitle/ChartTitle.cs | ChartTitle | NeedsAttention | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -25927,7 +25910,7 @@ ChartFeatures/Titles/TitlePosition/TitleCustomPosition.Designer.cs | AxisX | Adj
 ChartFeatures/Titles/TitlePosition/TitleCustomPosition.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/Titles/TitlePosition/TitleCustomPosition.Designer.cs | BackColor | Adjusted | 1
 ChartFeatures/Titles/TitlePosition/TitleCustomPosition.Designer.cs | CS0234 | NeedsAttention | 8
-ChartFeatures/Titles/TitlePosition/TitleCustomPosition.Designer.cs | CS1061 | NeedsAttention | 43
+ChartFeatures/Titles/TitlePosition/TitleCustomPosition.Designer.cs | CS1061 | NeedsAttention | 38
 ChartFeatures/Titles/TitlePosition/TitleCustomPosition.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Titles/TitlePosition/TitleCustomPosition.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Titles/TitlePosition/TitleCustomPosition.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -28784,7 +28767,7 @@ ChartTypes/BarColumnCharts/BarColumn/BarColumnChartType.cs | System.Windows.Form
 ChartTypes/BarColumnCharts/Stacked/StackedChartType.Designer.cs | AxisX | Adjusted | 3
 ChartTypes/BarColumnCharts/Stacked/StackedChartType.Designer.cs | AxisY | Adjusted | 3
 ChartTypes/BarColumnCharts/Stacked/StackedChartType.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/BarColumnCharts/Stacked/StackedChartType.Designer.cs | CS1061 | NeedsAttention | 15
+ChartTypes/BarColumnCharts/Stacked/StackedChartType.Designer.cs | CS1061 | NeedsAttention | 10
 ChartTypes/BarColumnCharts/Stacked/StackedChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/BarColumnCharts/Stacked/StackedChartType.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/BarColumnCharts/Stacked/StackedChartType.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -29017,7 +29000,7 @@ ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | AxisY | Adjusted | 
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | BackColor | Adjusted | 1
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | BorderWidth | Adjusted | 2
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | CS0234 | NeedsAttention | 2
-ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | CS1061 | NeedsAttention | 36
+ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | CS1061 | NeedsAttention | 31
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -29248,8 +29231,7 @@ ChartTypes/CircularCharts/Polar/PolarChartType.cs | System.Windows.Forms.DataVis
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | AxisX | Adjusted | 3
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | AxisY | Adjusted | 4
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | CS0117 | NeedsAttention | 2
-ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | CS1061 | NeedsAttention | 29
+ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | CS1061 | NeedsAttention | 24
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -29282,6 +29264,7 @@ ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | Panel.Name | Same |
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | Panel.Size | Same | 1
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | Panel.TabIndex | Same | 1
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | Series | Adjusted | 2
+ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | SeriesChartType.Radar | Adjusted | 2
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartArea... | NeedsAttention | 1
@@ -29861,8 +29844,7 @@ ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | System.Windows.Forms.
 ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | AxisX | Adjusted | 8
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | AxisY | Adjusted | 9
-ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | CS0234 | NeedsAttention | 1
-ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | CS1061 | NeedsAttention | 39
+ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | CS1061 | NeedsAttention | 29
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -29911,6 +29893,7 @@ ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | System.
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.DataPoint... | NeedsAttention | 8
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Legend le... | NeedsAttention | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Series se... | NeedsAttention | 3
+ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.BoxPlot | Adjusted | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Point | Adjusted | 2
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Title tit... | NeedsAttention | 2
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | UserControl.BackColor | Same | 1
@@ -30130,7 +30113,7 @@ ChartTypes/DataDistributionCharts/Histogram/Histogram.Designer.cs | AxisX | Adju
 ChartTypes/DataDistributionCharts/Histogram/Histogram.Designer.cs | AxisY | Adjusted | 12
 ChartTypes/DataDistributionCharts/Histogram/Histogram.Designer.cs | AxisY2 | Adjusted | 4
 ChartTypes/DataDistributionCharts/Histogram/Histogram.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/DataDistributionCharts/Histogram/Histogram.Designer.cs | CS1061 | NeedsAttention | 48
+ChartTypes/DataDistributionCharts/Histogram/Histogram.Designer.cs | CS1061 | NeedsAttention | 38
 ChartTypes/DataDistributionCharts/Histogram/Histogram.Designer.cs | Chart | Adjusted | 1
 ChartTypes/DataDistributionCharts/Histogram/Histogram.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/DataDistributionCharts/Histogram/Histogram.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -30574,7 +30557,7 @@ ChartTypes/ErrorBar/ErrorBarChartType.cs | System.Windows.Forms.DataVisualizatio
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | AxisX | Adjusted | 10
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | AxisY | Adjusted | 10
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | CS1061 | NeedsAttention | 53
+ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | CS1061 | NeedsAttention | 43
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -30808,7 +30791,7 @@ ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | System.Windows.Forms.Da
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | AxisX | Adjusted | 3
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | AxisY | Adjusted | 3
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | CS1061 | NeedsAttention | 28
+ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | CS1061 | NeedsAttention | 23
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | Chart | Adjusted | 1
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -32242,7 +32225,7 @@ ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.Designer.cs | thi
 ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.cs | CS0021 | NeedsAttention | 2
-ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.cs | CS1061 | NeedsAttention | 2
+ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.cs | CS1061 | NeedsAttention | 1
 ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.cs | Encoding | Adjusted | 1
 ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.cs | PieCollectedData | Adjusted | 1
 ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.cs | System.Windows.Forms | Adjusted | 1
@@ -32713,7 +32696,6 @@ ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | AxisX | Ad
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | AxisY | Adjusted | 4
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | BackColor | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | BorderWidth | Adjusted | 1
-ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | CS0234 | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | CS1061 | NeedsAttention | 21
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | Chart.BackColor | Same | 1
@@ -32754,6 +32736,7 @@ ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | System.Win
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid | Adjusted | 2
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Legend le... | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Series se... | NeedsAttention | 1
+ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Kagi | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Title tit... | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | UserControl.BackColor | Same | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | UserControl.Font | Convert | 1
@@ -32879,16 +32862,15 @@ ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | title1.Sha
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | title1.Text | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.cs | CS0021 | NeedsAttention | 2
-ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.cs | CS0117 | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.cs | CS1061 | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.cs | KagiChartType | Adjusted | 1
+ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.cs | SeriesChartType.Kagi | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | AxisX | Adjusted | 4
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | AxisY | Adjusted | 4
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | CS0234 | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | CS1061 | NeedsAttention | 20
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | Chart.BackColor | Same | 1
@@ -32939,6 +32921,7 @@ ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Desi
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid | Adjusted | 2
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Legend le... | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Series se... | NeedsAttention | 1
+ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.PointAndFigure | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Title tit... | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | UserControl.BackColor | Same | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | UserControl.Font | Convert | 1
@@ -33088,17 +33071,16 @@ ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Desi
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | title1.Text | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | CS0021 | NeedsAttention | 4
-ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | CS0117 | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | CS1061 | NeedsAttention | 2
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | Encoding | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | PointAndFigureChartType | Adjusted | 1
+ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | SeriesChartType.PointAndFigure | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | AxisX | Adjusted | 4
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | AxisY | Adjusted | 4
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | CS0234 | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | CS1061 | NeedsAttention | 17
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | Chart.BackColor | Same | 1
@@ -33139,6 +33121,7 @@ ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | System.W
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Legend le... | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Series se... | NeedsAttention | 1
+ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Renko | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Title tit... | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | UserControl.BackColor | Same | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | UserControl.Font | Convert | 1
@@ -33258,9 +33241,9 @@ ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | title1.S
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | title1.Text | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.cs | CS0021 | NeedsAttention | 3
-ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.cs | CS0117 | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.cs | CS1061 | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.cs | RenkoChartType | Adjusted | 1
+ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.cs | SeriesChartType.Renko | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -33436,8 +33419,7 @@ ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.cs |
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | AxisX | Adjusted | 3
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | AxisY | Adjusted | 3
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | CS0117 | NeedsAttention | 1
-ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | CS1061 | NeedsAttention | 26
+ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | CS1061 | NeedsAttention | 21
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -33486,6 +33468,7 @@ ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | Panel.Name |
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | Panel.Size | Same | 1
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | Panel.TabIndex | Same | 1
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | Series | Adjusted | 1
+ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | SeriesChartType.Funnel | Adjusted | 1
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartArea... | NeedsAttention | 1
@@ -33730,8 +33713,7 @@ ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.cs | System.Windows.Forms.
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | AxisX | Adjusted | 3
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | AxisY | Adjusted | 3
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | CS0117 | NeedsAttention | 1
-ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | CS1061 | NeedsAttention | 26
+ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | CS1061 | NeedsAttention | 21
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -33782,6 +33764,7 @@ ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | Panel.Name
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | Panel.Size | Same | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | Panel.TabIndex | Same | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | Series | Adjusted | 1
+ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | SeriesChartType.Pyramid | Adjusted | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartArea... | NeedsAttention | 1
@@ -34030,8 +34013,7 @@ ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.cs | System.Windows.Form
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | AxisX | Adjusted | 4
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | AxisY | Adjusted | 3
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | CS0234 | NeedsAttention | 2
-ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | CS1061 | NeedsAttention | 24
+ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | CS1061 | NeedsAttention | 20
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | Chart | Adjusted | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -34077,6 +34059,7 @@ ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | System.Windows.Forms.DataVi
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid | Adjusted | 2
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Legend le... | NeedsAttention | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Series se... | NeedsAttention | 2
+ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.SplineRange | Adjusted | 2
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | UserControl.BackColor | Same | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | UserControl.Font | Convert | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | UserControl.Load | Same | 1
@@ -34251,9 +34234,10 @@ ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | this.panel1.SuspendLayout |
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartTypes/RangeCharts/3DRange/Range3D.cs | AxisX | Adjusted | 1
 ChartTypes/RangeCharts/3DRange/Range3D.cs | CS0021 | NeedsAttention | 2
-ChartTypes/RangeCharts/3DRange/Range3D.cs | CS0117 | NeedsAttention | 2
 ChartTypes/RangeCharts/3DRange/Range3D.cs | CS1061 | NeedsAttention | 6
 ChartTypes/RangeCharts/3DRange/Range3D.cs | Range3D | Adjusted | 1
+ChartTypes/RangeCharts/3DRange/Range3D.cs | SeriesChartType.Range | Adjusted | 1
+ChartTypes/RangeCharts/3DRange/Range3D.cs | SeriesChartType.SplineRange | Adjusted | 1
 ChartTypes/RangeCharts/3DRange/Range3D.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/RangeCharts/3DRange/Range3D.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 ChartTypes/RangeCharts/3DRange/Range3D.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -34470,7 +34454,6 @@ ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.cs | chart1_PostPaint | NeedsAttent
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | AxisX | Adjusted | 4
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | AxisY | Adjusted | 3
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | CS0234 | NeedsAttention | 2
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | CS1061 | NeedsAttention | 15
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | Chart.BackColor | Same | 1
@@ -34517,6 +34500,7 @@ ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | System.Windows.Forms.D
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid | Adjusted | 2
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Legend le... | NeedsAttention | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Series se... | NeedsAttention | 2
+ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.SplineRange | Adjusted | 2
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | UserControl.BackColor | Same | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | UserControl.Font | Convert | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | UserControl.Load | Same | 1
@@ -34658,9 +34642,10 @@ ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | this.panel1.SuspendLay
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartTypes/RangeCharts/Range/RangeChartType.cs | AxisX | Adjusted | 1
 ChartTypes/RangeCharts/Range/RangeChartType.cs | CS0021 | NeedsAttention | 1
-ChartTypes/RangeCharts/Range/RangeChartType.cs | CS0117 | NeedsAttention | 2
 ChartTypes/RangeCharts/Range/RangeChartType.cs | CS1061 | NeedsAttention | 3
 ChartTypes/RangeCharts/Range/RangeChartType.cs | RangeChartType | Adjusted | 1
+ChartTypes/RangeCharts/Range/RangeChartType.cs | SeriesChartType.Range | Adjusted | 1
+ChartTypes/RangeCharts/Range/RangeChartType.cs | SeriesChartType.SplineRange | Adjusted | 1
 ChartTypes/RangeCharts/Range/RangeChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/RangeCharts/Range/RangeChartType.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 ChartTypes/RangeCharts/Range/RangeChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -34668,7 +34653,7 @@ ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | AxisX | Adjusted
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | AxisY | Adjusted | 4
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | BackColor | Adjusted | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | CS0234 | NeedsAttention | 2
-ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | CS1061 | NeedsAttention | 30
+ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | CS1061 | NeedsAttention | 25
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -35054,7 +35039,7 @@ GettingStarted/BasicPopulatingData/BasicPopulatingData.Designer.cs | AxisY | Adj
 GettingStarted/BasicPopulatingData/BasicPopulatingData.Designer.cs | AxisY2 | Adjusted | 1
 GettingStarted/BasicPopulatingData/BasicPopulatingData.Designer.cs | BackColor | Adjusted | 1
 GettingStarted/BasicPopulatingData/BasicPopulatingData.Designer.cs | CS0103 | NeedsAttention | 1
-GettingStarted/BasicPopulatingData/BasicPopulatingData.Designer.cs | CS1061 | NeedsAttention | 27
+GettingStarted/BasicPopulatingData/BasicPopulatingData.Designer.cs | CS1061 | NeedsAttention | 17
 GettingStarted/BasicPopulatingData/BasicPopulatingData.Designer.cs | Chart | Adjusted | 1
 GettingStarted/BasicPopulatingData/BasicPopulatingData.Designer.cs | Chart.BackColor | Same | 1
 GettingStarted/BasicPopulatingData/BasicPopulatingData.Designer.cs | Chart.BorderlineColor | Same | 1
@@ -35723,7 +35708,7 @@ Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | BorderWidth | Adjus
 Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | CS0021 | NeedsAttention | 1
 Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | CS0103 | NeedsAttention | 1
 Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | CS0246 | NeedsAttention | 2
-Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | CS1061 | NeedsAttention | 23
+Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | CS1061 | NeedsAttention | 11
 Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | CS1503 | NeedsAttention | 1
 Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | ChartArea | Adjusted | 1
 Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | Series | Adjusted | 1
