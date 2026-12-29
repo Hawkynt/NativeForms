@@ -45,7 +45,7 @@ internal static partial class WinFormsLegacy {
 
   /// <summary>Rewrites one file: types, members, values and, in <c>InitializeComponent</c>, whole statements.</summary>
   private sealed partial class Rewriter(Project project, SyntaxTree tree) : CSharpSyntaxRewriter {
-    private readonly bool _usesForms = UsesForms(tree.GetCompilationUnitRoot());
+    private readonly bool _usesForms = project.UsesForms(tree);
     private ClassModel? _class;
     private int _line;
 
@@ -117,7 +117,7 @@ internal static partial class WinFormsLegacy {
       visited = visited.ReplaceNodes(visited.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
           .Where(a => a.Expression is BaseExpressionSyntax && a.Name.Identifier.ValueText == original),
         (_, access) => access.WithName(IdentifierName(target.Name).WithTriviaFrom(access.Name)));
-      if (target.Parameter is { } type)
+      if ((target.Parameter ?? (original == "OnPanelClick" && project.KeepsPanels ? Forms + "ToolStripItemClickedEventArgs" : null)) is { } type)
         visited = visited.WithParameterList(visited.ParameterList.WithParameters(SingletonSeparatedList(
           visited.ParameterList.Parameters[0].WithType(ParseTypeName(type).WithTriviaFrom(visited.ParameterList.Parameters[0].Type!)))));
       if (target.Guard is { } guard && visited.Body is { } body)
@@ -157,7 +157,7 @@ internal static partial class WinFormsLegacy {
       if (node.Parent is QualifiedNameSyntax or AliasQualifiedNameSyntax or NameEqualsSyntax or NameColonSyntax
           || node.Parent is MemberAccessExpressionSyntax access && access.Name == node)
         return node;
-      if (project.LegacyName(node, _usesForms) is { } legacy && Successors.TryGetValue(legacy, out var successor) && (legacy == "Menu" ? IsDeclaredType(node) : IsTypePosition(node)))
+      if (project.LegacyName(node, _usesForms) is { } legacy && project.Successor(legacy, out var successor) && (legacy == "Menu" ? IsDeclaredType(node) : IsTypePosition(node)))
         return this.Modern(node, successor);
       return node;
     }
@@ -179,7 +179,7 @@ internal static partial class WinFormsLegacy {
     };
 
     public override SyntaxNode? VisitQualifiedName(QualifiedNameSyntax node)
-      => project.LegacyName(node, _usesForms) is { } legacy && Successors.TryGetValue(legacy, out var successor) ? this.Modern(node, successor) : base.VisitQualifiedName(node);
+      => project.LegacyName(node, _usesForms) is { } legacy && project.Successor(legacy, out var successor) ? this.Modern(node, successor) : base.VisitQualifiedName(node);
 
     /// <summary>Whether a simple name stands for a type (and not for a member, a local or a field of that name).</summary>
     private bool IsTypePosition(IdentifierNameSyntax node) => node.Parent switch {
@@ -437,6 +437,16 @@ internal static partial class WinFormsLegacy {
               && Mapping.FindMethod(Source(kind), callee.Name.Identifier.ValueText) is { Kind: WinFormsMemberKind.Drop } map:
           this.Record(statement, $"{Source(kind)}.{map.Source}", "Left out: " + map.Note);
           return [];
+        // Code that asks for the button or the place gets them for a click of every button (#1135).
+        case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression or (int)SyntaxKind.SubtractAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "PanelClick" } clicked, Right: var called } panelClick
+            when project.KeepsPanels && this.OwnerKind(clicked) == Kind.StatusBar: {
+          this.UsesCompat = true;
+          this.Record(statement, "StatusBar.PanelClick", $"The handler runs for a click of any button on a panel, through {WinFormsMapping.CompatPackage}.");
+          var bar = clicked.Expression is BaseExpressionSyntax ? "this" : this.Visit(clicked.Expression)!.ToString();
+          var method = this.Visit(called is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var named] } ? named.Expression : called)!;
+          var adds = panelClick.IsKind(SyntaxKind.AddAssignmentExpression);
+          return [ParseStatement($"{StatusBarCompat}.{(adds ? "Add" : "Remove")}PanelClick({bar}, {method}{(adds && this.TextLabelOf(clicked) is { } shownText ? $", this.{shownText}" : "")});").WithLeadingTrivia(statement.GetLeadingTrivia())];
+        }
         case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression or (int)SyntaxKind.SubtractAssignmentExpression, Left: MemberAccessExpressionSyntax left, Right: var right } subscription
             when this.OwnerKind(left) is not (Kind.None or Kind.Form) and var kind
               && Mapping.FindEvent(Source(kind), left.Name.Identifier.ValueText) is { Translation.Event: { } target } map: {
@@ -532,6 +542,8 @@ internal static partial class WinFormsLegacy {
         return ParseExpression($"this.{redirect.Field}.{redirect.Member}").WithTriviaFrom(node);
       }
 
+      if (!_designer && kind is Kind.DataGrid or Kind.TableStyle && GridLosses.ContainsKey(name))
+        project.KeepGrids(name);
       if (kind == Kind.DataGrid && GridLosses.TryGetValue(name, out var lost))
         this.Record(node, "DataGrid." + name, lost, MigrationOutcome.NeedsAttention);
 
@@ -569,7 +581,7 @@ internal static partial class WinFormsLegacy {
         map = Mapping.FindMethod(source, name + "." + call.Name.Identifier.ValueText);
       if (map is { Kind: WinFormsMemberKind.Compat }) {
         this.UsesCompat = true;
-        this.Record(node, $"{source}.{name}", $"Served by {WinFormsMapping.CompatPackage}. {map.Note}".TrimEnd());
+        this.Record(node, $"{source}.{name}", $"Served by {WinFormsMapping.CompatPackage}. {map.Note}".TrimEnd(), Navigation.Contains(name) ? MigrationOutcome.NeedsAttention : MigrationOutcome.Adjusted);
       }
       if (map?.Target is not { } target)
         return name switch {
@@ -603,6 +615,12 @@ internal static partial class WinFormsLegacy {
     /// <summary>The members that change shape rather than name.</summary>
     private ExpressionSyntax? Special(MemberAccessExpressionSyntax node, Kind kind, ExpressionSyntax receiver) {
       var name = node.Name.Identifier.ValueText;
+      if (kind == Kind.PanelArgs && !node.Ancestors().OfType<MethodDeclarationSyntax>().Any(m => m.Identifier.ValueText == "OnPanelClick" && m.Modifiers.Any(SyntaxKind.OverrideKeyword))) {
+        if (project.KeepsPanels)
+          return null;
+        if (name is "Button" or "Clicks" or "X" or "Y" or "Location" or "Delta")
+          project.KeepsPanels = true;
+      }
       switch (kind, name) {
         case (Kind.StatusBar, "ShowPanels") when this.TextLabelOf(node) is { } label:
           this.Record(node, "StatusBar.ShowPanels", $"Reads whether {label}, which shows the bar's Text, is hidden.");
@@ -676,7 +694,8 @@ internal static partial class WinFormsLegacy {
           return this.LocalType(identifier) switch {
             ({ } type, _) => project.KindOrStrip(type, _usesForms),
             (_, { } value) => this.KindOf(value),
-            _ => this.HandlerArgument(identifier),
+            _ => this.HandlerArgument(identifier) is not Kind.None and var args ? args
+              : new Speller(project, tree, project.Report).LambdaParameter(identifier, _class) is { } given ? project.KindOrStrip(given.Type, given.UsesForms) : Kind.None,
           };
         case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "HitTest" } hit } when this.KindOf(hit.Expression) == Kind.DataGrid:
           return Kind.HitTestInfo;

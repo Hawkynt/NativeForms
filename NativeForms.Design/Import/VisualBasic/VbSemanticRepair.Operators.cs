@@ -189,9 +189,13 @@ internal static partial class VbSemanticRepair {
         return (this.Number(left, leftType) + " + " + this.Number(right, rightType), this.Special(SpecialType.System_Double));
       if (IsComputed(leftType) && IsComputed(rightType)) {
         if (IsBoolean(leftType) || IsBoolean(rightType) || leftType.TypeKind == TypeKind.Enum || rightType.TypeKind == TypeKind.Enum) {
-          left = this.Whole(left, leftType);
-          right = this.Whole(right, rightType);
-          return (Term(left, first: true) + " + " + Term(right, first: false), IsFloating(leftType) ? leftType : IsFloating(rightType) ? rightType : this.Special(SpecialType.System_Int32));
+          (left, right) = (this.Whole(left, leftType, rightType), this.Whole(right, rightType, leftType));
+          return (Term(left, first: true) + " + " + Term(right, first: false), IsFloating(leftType) ? leftType : IsFloating(rightType) ? rightType
+            : this.Special((leftType.SpecialType, rightType.SpecialType) switch {
+              (SpecialType.System_Boolean, SpecialType.System_SByte) or (SpecialType.System_SByte, SpecialType.System_Boolean) => SpecialType.System_SByte,
+              (SpecialType.System_Boolean, SpecialType.System_Boolean or SpecialType.System_Byte or SpecialType.System_Int16) or (SpecialType.System_Byte or SpecialType.System_Int16, SpecialType.System_Boolean) => SpecialType.System_Int16,
+              _ => SpecialType.System_Int32,
+            }));
         }
         return (plain, IsFloating(leftType) && leftType.SpecialType != SpecialType.System_Decimal ? leftType : IsFloating(rightType) ? rightType : leftType);
       }
@@ -214,8 +218,24 @@ internal static partial class VbSemanticRepair {
     };
 
     /// <summary>An operand as the number it stands for: an enum value's, and -1 for <c>True</c>.</summary>
-    private string Whole(object value, ITypeSymbol? type)
-      => IsBoolean(type) ? this.Conversion("ToInteger", value) : Underlying(type) is { } number ? "(" + number + ")" + Operand(value.ToString()!) : Term(value.ToString()!, first: false);
+    private string Whole(object value, ITypeSymbol? type, ITypeSymbol? other = null)
+      => IsBoolean(type) ? this.Conversion(other?.SpecialType == SpecialType.System_SByte ? "ToSByte" : "ToShort", value) : Underlying(type) is { } number ? "(" + number + ")" + Operand(value.ToString()!) : Term(value.ToString()!, first: false);
+
+    /// <summary>
+    /// A Boolean operand as Visual Basic computes with it: a <c>Short</c>, or an <c>SByte</c> beside one (Visual Basic Language
+    /// Specification, 11.13.2). Beside a larger number C# takes that one's type for the result.
+    /// </summary>
+    private string Minus1(ExpressionSyntax value, ExpressionSyntax other) {
+      return this.Conversion(IsSByte(other) ? "ToSByte" : "ToShort", value);
+
+      bool IsSByte(ExpressionSyntax part) => part switch {
+        ParenthesizedExpressionSyntax inner => IsSByte(inner.Expression),
+        // C# computes the parts as int.
+        PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.UnaryMinusExpression or (int)SyntaxKind.UnaryPlusExpression or (int)SyntaxKind.BitwiseNotExpression } unary => IsSByte(unary.Operand),
+        BinaryExpressionSyntax { OperatorToken.Text: "+" or "-" or "*" or "%" or "&" or "|" or "^" } binary => IsSByte(binary.Left) && IsSByte(binary.Right),
+        _ => model.GetTypeInfo(part, token).Type?.SpecialType == SpecialType.System_SByte,
+      };
+    }
 
     private static string Operand(string text) => Operand(SyntaxFactory.ParseExpression(text));
 
@@ -241,8 +261,12 @@ internal static partial class VbSemanticRepair {
         return (this.Late("\\", args[0], args[1]), this.Special(SpecialType.System_Object));
       if (types.All(IsIntegral))
         return (Operand(args[0]) + " / " + Operand(args[1]), types[0]);
+      if (types.All(t => IsIntegral(t) && t!.SpecialType != SpecialType.System_UInt64 || IsBoolean(t)))
+        return (Part(0) + " / " + Part(1), null);
       // VB converts both operands to Long, rounding to even.
       return (Rounded(0) + " / " + Rounded(1), this.Special(SpecialType.System_Int64));
+
+      string Part(int i) => IsBoolean(types[i]) ? this.Minus1(args[i], args[1 - i]) : Operand(args[i]);
 
       string Rounded(int i) => IsIntegral(types[i]) && types[i]!.SpecialType != SpecialType.System_UInt64 && types.Any(t => t is not null and not IErrorTypeSymbol && !IsIntegral(t)) ? Operand(args[i]) : this.Conversion("ToLong", args[i]);
     }
@@ -354,7 +378,8 @@ internal static partial class VbSemanticRepair {
       }
       // True is the number -1.
       if (IsBoolean(left) && IsComputed(right) || IsBoolean(right) && IsComputed(left)) {
-        this.Operands(binary, (o, t) => IsBoolean(t) ? this.Conversion("ToInteger", o) : Underlying(t) is { } number ? "(" + number + ")" + Operand(o) : null);
+        this.Operands(binary, (o, t) => IsBoolean(t) ? op is "+" or "-" or "*" or "%" or "&" or "|" or "^" ? this.Minus1(o, o == binary.Left ? binary.Right : binary.Left)
+          : this.Conversion(op is "<<" or ">>" && o == binary.Left ? "ToShort" : "ToInteger", o) : Underlying(t) is { } number ? "(" + number + ")" + Operand(o) : null);
         return;
       }
       // Bits are those of whole numbers.

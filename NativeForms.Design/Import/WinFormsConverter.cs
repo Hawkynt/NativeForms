@@ -44,7 +44,7 @@ public static class WinFormsConverter {
   public static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources,
       string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null,
       bool implicitUsings = false)
-    => Convert(sources, [], [], referenceDirectory, report, cancellationToken, mapping, implicitUsings: implicitUsings);
+    => Convert(sources, [], [], referenceDirectory, report, cancellationToken, mapping, implicitUsings: implicitUsings, formsUsing: implicitUsings);
 
   /// <summary>
   /// Converts the C# sources of one project. <paramref name="referenced"/> holds the original sources of the
@@ -53,11 +53,13 @@ public static class WinFormsConverter {
   /// <paramref name="accessors"/> names the resource classes the build generates, <c>global::Namespace.Name</c>: no
   /// source declares them, and a name bound to one still has to be told from a toolkit type (<c>Strings</c>).
   /// <paramref name="project"/> is the project's path for report entries about it as a whole.
+  /// <paramref name="formsUsing"/> says its project file imports <c>System.Windows.Forms</c> into every source.
   /// </summary>
   internal static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources, IReadOnlyCollection<string> referenced,
       IReadOnlyCollection<string> referencedConverted,
       string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null,
-      bool keepFrameworkFont = false, bool implicitUsings = false, GeneratorInputs? generated = null, IEnumerable<string>? accessors = null, string project = "") {
+      bool keepFrameworkFont = false, bool implicitUsings = false, GeneratorInputs? generated = null, IEnumerable<string>? accessors = null, string project = "",
+      bool formsUsing = false) {
     ArgumentNullException.ThrowIfNull(sources);
     report ??= new();
     mapping ??= WinFormsMapping.Default;
@@ -88,6 +90,8 @@ public static class WinFormsConverter {
       files[file] = split.CodeBehind;
       files[designerFile] = split.Designer;
     }
+
+    var keeps = WinFormsLegacy.Keep(files, referenced, report, formsUsing, cancellationToken);
 
     // After the split, so a single-file form counts as designed too.
     var designed = keepFrameworkFont ? DesignedTypes(files) : null;
@@ -124,7 +128,7 @@ public static class WinFormsConverter {
       // The form's own defaults only where it derives from Form itself: a base class of the project's or a library's sets its own.
       var directBase = inherited is null && CodeBehind.BaseTypeName(code, model.Header) is "Form" or "UserControl" ? rootType : null;
       var withDefaults = WinFormsDefaults.Apply(file, designer, mapping, report, directBase);
-      var fallback = WinFormsFallbacks.Apply(file, withDefaults, codeFile, code, mapping, report, inherited);
+      var fallback = WinFormsFallbacks.Apply(file, withDefaults, codeFile, code, mapping, report, inherited, keeps.Grids ? WinFormsLegacy.KeptTypes : null);
       files[file] = fallback.Designer;
       if (fallback.CodeBehind.Length > 0)
         files[codeFile] = fallback.CodeBehind;
@@ -132,7 +136,7 @@ public static class WinFormsConverter {
         files[file] = kept;
     }
 
-    var legacyCompat = WinFormsLegacy.Apply(files, report, cancellationToken);
+    var legacyCompat = WinFormsLegacy.Apply(files, report, keeps, formsUsing, cancellationToken);
     var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report).ToList();
     var lateBound = files.Values.Any(ComparesLateBound);
     if (lateBound)
@@ -144,10 +148,10 @@ public static class WinFormsConverter {
       references.Add(CSharpCompilation.Create(ReferencedProjects,
         [.. referenced.Select(code => CSharpSyntaxTree.ParseText(code, cancellationToken: cancellationToken)), assumed],
         references, new(OutputKind.DynamicallyLinkedLibrary)).ToMetadataReference());
-    var original = CSharpCompilation.Create("BeforeImport", [.. trees, assumed, .. (accessors ?? []).Select(Declaration)], references, new(OutputKind.DynamicallyLinkedLibrary));
+    var original = CSharpCompilation.Create("BeforeImport", [.. trees, assumed, .. (accessors ?? []).Select(Declaration), .. keeps.Grids || keeps.Panels ? [CSharpSyntaxTree.ParseText(WinFormsLegacy.Shape(keeps), cancellationToken: cancellationToken)] : Array.Empty<SyntaxTree>()], references, new(OutputKind.DynamicallyLinkedLibrary));
     var clashes = new HashSet<string>(StringComparer.Ordinal);
     var formSet = new HashSet<string>(forms, ProjectImporter.Paths);
-    var usesCompat = lateBound;
+    var usesCompat = lateBound || keeps.Grids || keeps.Panels;
     var described = WinFormsRewriter.DescribedTypes(original, trees, report);
     var lists = WinFormsRewriter.ListBindings(original, trees, report);
     var planned = WinFormsRewriter.Plan(original, trees, formSet);
@@ -367,7 +371,7 @@ internal sealed partial class ProjectConversion {
     var implicitUsings = _xml.Descendants("ImplicitUsings").Any(e => e.Value.Trim().ToLowerInvariant() is "enable" or "true");
     var result = WinFormsConverter.Convert(prepared, _solution?.Referenced(_project, own) ?? [], _solution?.ReferencedConverted(_project, own) ?? [],
       report: _report, cancellationToken: token, mapping: mapping, keepFrameworkFont: _netFramework, implicitUsings: implicitUsings,
-      generated: GeneratorInputs.FromFiles(this.AdditionalFiles(), this.RootNamespace, _folder), accessors: _resourceManagers.Values, project: _project);
+      generated: GeneratorInputs.FromFiles(this.AdditionalFiles(), this.RootNamespace, _folder), accessors: _resourceManagers.Values, project: _project, formsUsing: _formsUsing);
     this.SwapSuitePackages(mapping, result);
     if (result.Report.Items.Any(i => i.Item == "MetroForm" && i.Outcome == MigrationOutcome.Fallback && sources.ContainsKey(i.File))
         && !result.Files.Values.Any(t => t.Contains("MetroFramework.", StringComparison.Ordinal)))

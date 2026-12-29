@@ -122,7 +122,8 @@ internal sealed partial class WinFormsLegacyTests {
     var result = Convert(MemberGridDesigner, MemberGridCode);
     Assert.That(result.UsesCompat, Is.True, "DataGridCell and the moved members come from the compatibility package");
     var code = result.Files["Shop.cs"];
-    Assert.That(code, Does.Match(@"#if WINFORMS_ORIGINAL\s+dataGrid1\.Expand\(-1\);\s+#endif"), "navigation is dropped, the original kept for reference");
+    Assert.That(code, Does.Contain("\n    dataGrid1.Expand(-1);").And.Not.Match(@"#if WINFORMS_ORIGINAL\s+dataGrid1\.Expand"), "navigation is there and does nothing");
+    Assert.That(result.Report.Items.Single(i => i.Item == "DataGrid.Expand").Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
     var designer = result.Files["Shop.Designer.cs"];
     Assert.That(DesignDocument.Parse(designer).Diagnostics, Is.Empty, designer);
 

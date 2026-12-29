@@ -27,8 +27,10 @@ internal static partial class WinFormsLegacy {
         var chosen = styles.FirstOrDefault(s => string.Equals(Text(this.Value(s, "MappingName")), member, StringComparison.OrdinalIgnoreCase)) ?? styles.FirstOrDefault();
         foreach (var style in styles) {
           this.Removed.Add(style);
-          if (style != chosen)
+          if (style != chosen) {
+            project.KeepGrids("TableStyles for several tables");
             this.Report(project, style, MigrationOutcome.NeedsAttention, $"Only one table style applies to a DataGridView; {style} (for \"{Text(this.Value(style, "MappingName"))}\") is left out.");
+          }
         }
         if (chosen is not null) {
           this.Folded[chosen] = grid;
@@ -62,6 +64,9 @@ internal static partial class WinFormsLegacy {
     ["ResetSelection"] = "ClearSelection",
     ["RowHeaderClick"] = "RowHeaderMouseClick",
   };
+
+  /// <summary>A DataMember like <c>Customers.Orders</c>, the rows of another list's current one: only the kept grid follows that list.</summary>
+  private const string Relation = "a relation as the DataMember";
 
   /// <summary>The DataGrid types the compatibility package serves (#762); a file naming one needs it.</summary>
   private static readonly HashSet<string> GridCompatTypes = new(StringComparer.Ordinal) { "DataGridCell", "DataGridLineStyle", "DataGridParentRowsLabelStyle" };
@@ -126,6 +131,7 @@ internal static partial class WinFormsLegacy {
       var part = node.Name.Identifier.ValueText;
       if (part is "None" or "Cell" or "ColumnHeader" or "RowHeader")
         return ParseExpression($"global::{Successors["DataGrid.HitTestType"]}.{part}").WithTriviaFrom(node);
+      project.KeepGrids("HitTestType." + part);
       this.Record(node, "DataGrid.HitTestType." + part, "A DataGridView has no such part: the caption is a Label of its own, there are no parent rows, and a divider is in its header.", MigrationOutcome.NeedsAttention);
       return null;
     }
@@ -171,7 +177,8 @@ internal static partial class WinFormsLegacy {
           var invocation = (InvocationExpressionSyntax)((ExpressionStatementSyntax)statement).Expression;
           var columns = invocation.ArgumentList.Arguments.SelectMany(a => Elements(a.Expression) ?? [a.Expression]).Select(model.FieldOf).OfType<string>().ToList();
           this.Record(statement, $"{style}.GridColumnStyles", $"The columns of {grid}.");
-          return columns.Select(c => $"this.{grid}.Columns.Add(this.{c});");
+          // The table shows the style's columns only.
+          return [$"this.{grid}.AutoGenerateColumns = false;", .. columns.Select(c => $"this.{grid}.Columns.Add(this.{c});")];
         case "GridLineStyle":
           return this.GridStatement(statement, model, grid, member, ((AssignmentExpressionSyntax)((ExpressionStatementSyntax)statement).Expression).Right) ?? [];
         default:
@@ -208,13 +215,22 @@ internal static partial class WinFormsLegacy {
           this.Record(statement, grid, $"The caption is the Label {caption} above the grid.");
           return lines;
         case "CaptionText" or "CaptionVisible" or "CaptionBackColor" or "CaptionForeColor" or "CaptionFont" or "TableStyles.Add" or "TableStyles.AddRange"
-            or "DataMember" or "AllowSorting" or "PreferredColumnWidth":
+            or "AllowSorting" or "PreferredColumnWidth":
+          return [];
+        // The code sets the data source; the table waits for it.
+        case "DataMember" when Text(value) is { Length: > 0 } waiting && model.Value(grid, "DataSource") is null:
+          if (waiting.Contains('.', StringComparison.Ordinal))
+            project.KeepGrids(Relation);
+          this.Record(statement, $"{grid}.DataMember", $"The table \"{waiting}\" of the data set the code binds.");
+          return [statement.WithoutTrivia().ToString()];
+        case "DataMember":
           return [];
         case "GridLineStyle":
           this.Record(statement, $"{grid}.GridLineStyle", Member(value) == "None" ? "No grid lines." : "Grid lines are shown.");
           return Member(value) == "None" ? [$"this.{grid}.ShowGridLines = false;"] : [];
         case "DataSource" when value is not null && Text(model.Value(grid, "DataMember")) is { Length: > 0 } table:
           if (table.Contains('.', StringComparison.Ordinal)) {
+            project.KeepGrids(Relation);
             this.Record(statement, $"{grid}.DataMember", $"\"{table}\" names a relation; DataGridView shows one table, so bind the child table yourself.", MigrationOutcome.NeedsAttention);
             return null;
           }
@@ -286,14 +302,20 @@ internal static partial class WinFormsLegacy {
         case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "SetDataBinding" } call, ArgumentList.Arguments: [var source, var member] }
             when this.KindOf(call.Expression) == Kind.DataGrid:
           var table = Text(member.Expression);
-          this.Record(statement, "DataGrid.SetDataBinding", table is { Length: > 0 } ? $"DataSource is the table \"{table}\"." : "DataSource is the data source.");
-          return [table is { Length: > 0 } || member.Expression is not LiteralExpressionSyntax
-            ? $"{call.Expression}.DataSource = ((System.Data.DataSet)({source})).Tables[{member}];"
-            : $"{call.Expression}.DataSource = {source};"];
+          if (table?.Contains('.') == true)
+            project.KeepGrids(Relation);
+          this.Record(statement, "DataGrid.SetDataBinding", table is { Length: 0 } ? "DataSource is the data source." : "DataSource and the DataMember that names its table.");
+          return table is { Length: 0 } && (_class?.FieldOf(call.Expression) is not { } bound || Text(_class.Value(bound, "DataMember")) is null or "")
+            ? [$"{call.Expression}.DataSource = {source};"]
+            : [$"{call.Expression}.DataSource = {source};", $"{call.Expression}.DataMember = {member};"];
         case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "CurrentCell" } left, Right: ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var row, var column] } }
             when this.KindOf(left.Expression) == Kind.DataGrid:
           this.Record(statement, "DataGrid.CurrentCell", "Selects the row and makes the column current.");
           return [$"{left.Expression}.SelectedRowIndex = {row};", $"{left.Expression}.CurrentColumnIndex = {column};"];
+        case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "DataMember" } path, Right: var relation }
+            when Text(relation)?.Contains('.') == true && this.KindOf(path.Expression) == Kind.DataGrid:
+          project.KeepGrids(Relation);
+          return null;
         // A column code creates binds by name through the compatibility package; the ones of InitializeComponent have their selectors.
         case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "MappingName" or "NullText" or "Format" } setting, Right: var set }
             when !_designer && IsColumn(this.KindOf(setting.Expression)): {

@@ -2303,9 +2303,13 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   status bar, itself or through a class of the project, has the members it inherits translated with and without `this.`,
   unless it declares one of that name. A target-typed `new() { … }` converts as `new MenuItem { … }` does wherever the
   project's declarations tell its type: an assignment, an argument, an element of an array, a list or a dictionary, a result
-  (#1124). In a lambda, or as an argument of a method the project does not declare, the report asks for the type.
+  (#1124), and in a lambda the delegate's (#1135): one the project declares, `Func`, `Action`, `Predicate`, an event's handler, or what
+  a list, a `ConcurrentDictionary` or a `Lazy` calls. As an argument of another method the project does not declare, the report
+  asks for the type.
 - **`PanelClick` in code** (#1124): `bar.PanelClick += …` becomes `ItemClicked`, with `e.StatusBarPanel` as `e.ClickedItem`. The strip
-  raises it for a click of the left button; a handler that reads `e.X` or `e.Y` is reported.
+  raises it for a click of the left button. In a project that reads `e.Button`, `e.Clicks` or the position, handlers keep
+  `StatusBarPanelClickEventArgs` and are attached through the compatibility package, `StatusBarCompat.AddPanelClick(bar, handler)`,
+  which calls them for every button (#1135).
 - **`DataGrid`** becomes a `DataGridView`. The table style named by `DataMember` (or the first one) is
   folded into the grid, and its column styles become text and check columns. Each column reads its
   `MappingName` from each `DataRow` or `DataRowView`, with `NullText`, `Format` and `TrueValue`/`FalseValue`.
@@ -2328,9 +2332,15 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   Code that works on a `DataGrid` directly, as a class deriving from it does, has its members converted the same way (#1124):
   `this[row, column]`, `CurrentRowIndex`, `Select(row)`, the colours, and overrides of `OnRowHeaderClick` and `OnScroll`. A
   `DataGridTableStyle` a method creates in a local variable and adds to the grid is the grid itself, and a column's
-  `MappingName` comes from the compatibility package. What only `InitializeComponent` can restructure (`CaptionText`,
-  `AllowSorting`, `PreferredColumnWidth`) and what `DataGridView` does not have (`ListManager`, `VertScrollBar`, `OnNavigate`,
-  `ColumnStartedEditing`) stays under `#if WINFORMS_ORIGINAL`, and the report says what to use.
+  `MappingName` comes from the compatibility package.
+- **A `DataGrid` the project keeps** (#1135): code that uses what only the original has makes the project keep its grids, table styles and
+  column styles, as the compatibility package's classes of these names. That is code that sets the caption, `AllowSorting` or
+  `PreferredColumnWidth`, reads `ListManager` or the scroll bars, overrides an editing hook, adds table styles for several tables, binds a
+  relation (`Customers.Orders`) or derives a class from a column style. The report names what it was. The package's `DataGrid` is a
+  `DataGridView`: it draws the caption inside its bounds, applies the table style of the table it shows, and lets a class deriving from a
+  column style paint, read, edit and commit its cells in `Paint`, `GetColumnValueAtRow`, `Edit` and `Commit`. Its rows and its
+  current row are those of the `BindingContext`'s `CurrencyManager`. `Expand`, `NavigateTo` and the like are there and do
+  nothing: the grid shows one table, and the report marks each use.
 Code-behind that calls the WinForms runtime API converts unguarded: `Application` (`DoEvents`,
 `StartupPath`, `ProductName`, `OpenForms`, `ThreadException`, `Idle`, `ApplicationExit`), `MessageBox.Show`
 with every overload including default button and options, `Invoke`/`BeginInvoke`/`EndInvoke`, the
@@ -2438,6 +2448,9 @@ close but not exact. Check forms with other fonts on the surface. In code-behind
 **Implicit usings.** A .NET 6+ project usually turns on `<ImplicitUsings>`. The importer then checks
 the converted code with the SDK's implicit usings, as the real build does.
 `WinFormsConverter.Convert(..., implicitUsings: true)` does the same in memory.
+The controls .NET removed are found the same way: a simple `DataGrid` or `MenuItem` is the WinForms one where the file's own `using`,
+a `global using` of another file, a `Using` item or the implicit usings of a WinForms project import the namespace. `Using` items for
+`System.Windows.Forms` and `System.Drawing` leave the project file, as each converted file imports what it uses.
 
 ### Custom controls, user controls and inherited forms
 

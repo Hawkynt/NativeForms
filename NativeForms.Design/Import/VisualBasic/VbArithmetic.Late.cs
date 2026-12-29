@@ -80,6 +80,8 @@ internal sealed partial class VbArithmetic {
     var place = Outer(node);
     if (place.Parent is ExpressionSyntax and not CastExpressionSyntax && this.IsLateArithmetic((ExpressionSyntax)place.Parent))
       return visited;
+    if (place.Parent is BinaryExpressionSyntax shift && shift.Left == place && IsShift(shift.Kind()) && this.IsLateShift(shift))
+      return visited;
     var (limit, operations) = this.Measure(node);
     if (limit <= int.MaxValue)
       // It fits; the narrowing of Byte + Byte must not happen here, nor when the code is read again.
@@ -87,16 +89,7 @@ internal sealed partial class VbArithmetic {
 
     // CInt and its like.
     var converts = place.Parent is ArgumentSyntax { Parent.Parent: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "Conversions" } } } call } && Of(model.GetTypeInfo(call, token).Type) is not null ? call : null;
-    var target = place.Parent switch {
-      EqualsValueClauseSyntax { Parent.Parent: VariableDeclarationSyntax { Type.IsVar: true } } => null,
-      _ when converts is not null => model.GetTypeInfo(converts, token).Type,
-      CastExpressionSyntax cast => model.GetTypeInfo(cast.Type, token).Type,
-      EqualsValueClauseSyntax or ArgumentSyntax or ReturnStatementSyntax or ArrowExpressionClauseSyntax or LambdaExpressionSyntax or InitializerExpressionSyntax
-        or AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression } => model.GetTypeInfo(place, token).ConvertedType,
-      _ => null,
-    };
-    if (place.Parent is BinaryExpressionSyntax shift && IsShift(shift.Kind()))
-      return visited;
+    var target = this.TargetOf(place, converts);
     if (Of(target) is { Nullable: false } number) {
       // One operation that does not fit does not fit the target either.
       if (operations == 1 && number.Type <= Of(model.GetTypeInfo(node, token).Type)!.Value.Type)
@@ -113,6 +106,52 @@ internal sealed partial class VbArithmetic {
     if (target is { SpecialType: SpecialType.System_Object })
       return SyntaxFactory.ParseExpression(this.LateCall(node, visited)).WithTriviaFrom(visited);
     return this.Wide(node, visited, "long").WithTriviaFrom(visited);
+  }
+
+  /// <summary>The type the place of a late-bound result asks for; <see langword="null"/> where Visual Basic infers or goes on computing.</summary>
+  private ITypeSymbol? TargetOf(ExpressionSyntax place, InvocationExpressionSyntax? converts) => place.Parent switch {
+    EqualsValueClauseSyntax { Parent.Parent: VariableDeclarationSyntax { Type.IsVar: true } } => null,
+    _ when converts is not null => model.GetTypeInfo(converts, token).Type,
+    CastExpressionSyntax cast => model.GetTypeInfo(cast.Type, token).Type,
+    EqualsValueClauseSyntax or ArgumentSyntax or ReturnStatementSyntax or ArrowExpressionClauseSyntax or LambdaExpressionSyntax or InitializerExpressionSyntax
+      or AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression } => model.GetTypeInfo(place, token).ConvertedType,
+    _ => null,
+  };
+
+  /// <summary>
+  /// A shift of a late-bound sum whose type depends on the values: the sum widens where it does not fit, and the shift drops
+  /// the bits of, and takes its count modulo, the type the sum has then.
+  /// </summary>
+  private bool IsLateShift(BinaryExpressionSyntax shift) => IsShift(shift.Kind()) && Bare(shift.Left) is var sum && this.IsLateArithmetic(sum)
+    && this.Natural(sum) is var type && (new Number(type, false).IsNarrow || this.Measure(sum).Limit > (type switch {
+      SpecialType.System_Int32 => int.MaxValue, SpecialType.System_UInt32 => uint.MaxValue, _ => LongLimit,
+    }));
+
+  /// <summary>The type a late-bound sum has in Visual Basic while it fits.</summary>
+  private SpecialType Natural(ExpressionSyntax node) {
+    node = Bare(node);
+    switch (node) {
+      case BinaryExpressionSyntax binary when this.IsLateArithmetic(binary):
+        var (left, right) = (new Number(this.Natural(binary.Left), false), new Number(this.Natural(binary.Right), false));
+        if (left.IsNarrow && right.IsNarrow)
+          return Common(left.Type, right.Type);
+        break;
+      case PrefixUnaryExpressionSyntax minus when this.IsLateArithmetic(minus) && new Number(this.Natural(minus.Operand), false) is { IsNarrow: true } operand:
+        return operand.Type switch { SpecialType.System_Byte => SpecialType.System_Int16, SpecialType.System_UInt16 => SpecialType.System_Int32, _ => operand.Type };
+    }
+    return Of(model.GetTypeInfo(node, token).Type)?.Type ?? SpecialType.None;
+  }
+
+  /// <summary>The shift through the compatibility package, converted to what its place takes.</summary>
+  private ExpressionSyntax LateShift(BinaryExpressionSyntax node, BinaryExpressionSyntax visited) {
+    var call = "LateBound." + (node.IsKind(SyntaxKind.LeftShiftExpression) ? "ShiftLeft" : "ShiftRight") + "(" + this.LateCall(node.Left, visited.Left) + ", " + Bare(visited.Right).WithoutTrivia() + ")";
+    var place = Outer(node);
+    var target = this.TargetOf(place, null);
+    if (target is not { SpecialType: SpecialType.System_Object } && !(place.Parent is ArgumentSyntax { Parent.Parent: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "Conversions" } } } })) {
+      this.Usings.Add("Microsoft.VisualBasic.CompilerServices");
+      call = "Conversions." + Conversion(Of(target) is { Nullable: false } number ? number.Type : SpecialType.System_Int64) + "(" + call + ")";
+    }
+    return SyntaxFactory.ParseExpression(call).WithTriviaFrom(visited);
   }
 
   private static string Conversion(SpecialType type) => type switch {
@@ -133,6 +172,9 @@ internal sealed partial class VbArithmetic {
       case PrefixUnaryExpressionSyntax minus when this.IsLateArithmetic(minus):
         var operand = this.Measure(minus.Operand);
         return (operand.Limit, operand.Operations + (operand.Limit > int.MaxValue ? 1 : 0));
+      // Written as a long.
+      case BinaryExpressionSyntax shift when this.IsLateShift(shift):
+        return (LongLimit * 1.01, 1);
     }
     return (Of(model.GetTypeInfo(node, token).Type)?.Type switch {
       SpecialType.System_Byte => byte.MaxValue, SpecialType.System_SByte => 128, SpecialType.System_Int16 => 32768, SpecialType.System_UInt16 => ushort.MaxValue,

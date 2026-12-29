@@ -226,8 +226,11 @@ public static class ProjectCatalog {
         byName.TryAdd(Path.GetFileName(path), path);
 
     var platform = (AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
-    // The ports the importer checks against lie beside the designer too; a project has them only from its own packages.
-    foreach (var path in platform.Where(p => !WinFormsPort.All.Any(port => port.Package == Path.GetFileNameWithoutExtension(p))))
+    // The ports and the compatibility package the importer checks against lie beside the designer too. A project has a
+    // port only from its own packages, and the compatibility package once it names it, restored or not.
+    var compat = projectPath is null || ReferencesPackage(projectPath, WinFormsMapping.CompatPackage);
+    foreach (var path in platform.Where(p => Path.GetFileNameWithoutExtension(p) is var name
+                 && !WinFormsPort.All.Any(port => port.Package == name) && (compat || name != WinFormsMapping.CompatPackage)))
       byName.TryAdd(Path.GetFileName(path), path);
 
     var toolkit = Path.Combine(AppContext.BaseDirectory, ToolkitAssembly + ".dll");
@@ -235,6 +238,16 @@ public static class ProjectCatalog {
       byName.TryAdd(Path.GetFileName(toolkit), toolkit);
 
     return [.. byName.Values.Select(Reference)];
+  }
+
+  private static bool ReferencesPackage(string projectPath, string package) {
+    try {
+      return XElement.Load(projectPath).Descendants().Any(e => e.Name.LocalName is "PackageReference" or "ProjectReference"
+        && Path.GetFileName(((string?)e.Attribute("Include") ?? "").Replace('\\', '/')) is var name
+        && (name.Equals(package, StringComparison.OrdinalIgnoreCase) || name.Equals(package + ".csproj", StringComparison.OrdinalIgnoreCase)));
+    } catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Xml.XmlException) {
+      return false;
+    }
   }
 
   /// <summary>A reference to an assembly, with its XML documentation when the file lies beside it (packages and reference packs ship one).</summary>

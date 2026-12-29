@@ -245,6 +245,19 @@ internal sealed class DataGridViewCellStyleTests {
   }
 
   [Test]
+  public void The_header_styles_padding_moves_the_sort_arrow_with_the_caption() {
+    var grid = Grid();
+    grid.ColumnHeaderHeight = 60;
+    grid.ColumnHeaderDefaultCellStyle = new() { Padding = new(0, 40, 0, 0) };
+    var canvas = Realize(grid);
+    var plain = canvas.RaisePaint().Operations.FindAll(o => o.StartsWith("line ", StringComparison.Ordinal));
+
+    grid.Sort(grid.Columns[0], SortOrder.Ascending);
+    var arrow = canvas.RaisePaint().Operations.FindAll(o => o.StartsWith("line ", StringComparison.Ordinal)).FindAll(o => !plain.Contains(o));
+    Assert.That(arrow.ConvertAll(o => int.Parse(o.Split(',')[^1], System.Globalization.CultureInfo.InvariantCulture)), Is.EqualTo(new[] { 48, 49, 50, 51 }));
+  }
+
+  [Test]
   public void Header_style_colours_apply_only_without_visual_styles() {
     var grid = Grid();
     grid.ColumnHeaderDefaultCellStyle = new() { BackColor = _Blue, ForeColor = _Green };

@@ -174,6 +174,8 @@ internal static partial class WinFormsLegacy {
           // A new panel is 100 wide with a sunken border, as the removed one was; the initializer still has the last word.
           this.Record(node, "StatusBarPanel", "A fixed-width label, 100 wide, with a sunken border on all sides, as a new StatusBarPanel.");
           return WithDefaults(visited, "AutoSize = false", "Width = 100", $"BorderSides = {Toolkit}ToolStripStatusLabelBorderSides.All", $"BorderStyle = {Toolkit}Border3DStyle.SunkenOuter").WithTriviaFrom(node);
+        case "StatusBarPanelClickEventArgs" when args.Count > 1 && project.KeepsPanels:
+          return visited;
         case "StatusBarPanelClickEventArgs" when args.Count > 1:
           this.Record(node, "StatusBarPanelClickEventArgs", "The arguments carry the clicked label; the button, the click count and the position are not passed.");
           return visited.WithArgumentList(ArgumentList(SingletonSeparatedList(args[0])));

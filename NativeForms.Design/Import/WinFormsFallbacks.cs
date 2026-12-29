@@ -62,8 +62,10 @@ public static class WinFormsFallbacks {
   /// <param name="inherited">For a form or user control that derives from another one of the project: the WinForms
   /// base it ends in (<c>System.Windows.Forms.Form</c>) and the base's designer fields it can reach, with their types,
   /// so its statements on inherited controls map as on its own; <see langword="null"/> for none.</param>
+  /// <param name="kept">The simple names of the types the project keeps as the compatibility package's, whose statements all stay (#1135).</param>
   public static WinFormsFallbackResult Apply(string designerFile, string designer, string codeBehindFile, string codeBehind,
-      WinFormsMapping? mapping = null, MigrationReport? report = null, WinFormsInheritance? inherited = null) {
+      WinFormsMapping? mapping = null, MigrationReport? report = null, WinFormsInheritance? inherited = null,
+      IReadOnlySet<string>? kept = null) {
     ArgumentNullException.ThrowIfNull(designerFile);
     ArgumentNullException.ThrowIfNull(designer);
     ArgumentNullException.ThrowIfNull(codeBehindFile);
@@ -163,7 +165,7 @@ public static class WinFormsFallbacks {
 
       if (target is { Member: { } member }) {
         var owner = target.Field is null ? formType : FieldType(type, target.Field) ?? inherited?.Fields.GetValueOrDefault(target.Field);
-        if (owner is null || FindType(mapping, owner) is not { IsSupported: true } ownerMap)
+        if (owner is null || kept?.Contains(Simple(owner)) == true || FindType(mapping, owner) is not { IsSupported: true } ownerMap)
           continue;
 
         var source = ownerMap.Source;

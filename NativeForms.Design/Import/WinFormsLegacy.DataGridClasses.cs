@@ -19,7 +19,6 @@ internal static partial class WinFormsLegacy {
     ["CaptionVisibleChanged"] = NoCaption,
     ["AllowSorting"] = "Set the SortMode of each column.",
     ["PreferredColumnWidth"] = "Set the Width of each column.",
-    ["DataMember"] = "DataGridView shows the table its DataSource is; assign the table, not the data set.",
     ["TableStyles"] = "Only a table style InitializeComponent sets up, or a new one held in a local variable of the method that adds it, is folded into the grid. Set its settings on the grid and add its column styles to Columns.",
     ["VertScrollBar"] = Scrolled, ["HorizScrollBar"] = Scrolled, ["GridHScrolled"] = Scrolled, ["GridVScrolled"] = Scrolled,
     ["ListManager"] = "DataGridView has no CurrencyManager; use SelectedRowIndex, or the Position of a BindingSource as the DataSource.",
@@ -107,7 +106,7 @@ internal static partial class WinFormsLegacy {
           return ($"{Source(kind)}.{name}", reason, false);
         var map = expression is InvocationExpressionSyntax && access == ((InvocationExpressionSyntax)expression).Expression ? Mapping.FindMethod(Source(kind), name) : Mapping.FindProperty(Source(kind), name) ?? Mapping.FindEvent(Source(kind), name);
         if (map is { Kind: WinFormsMemberKind.Drop })
-          return ($"{Source(kind)}.{name}", map.Note ?? "DataGridView has no such setting.", expression is AssignmentExpressionSyntax);
+          return ($"{Source(kind)}.{name}", map.Note ?? "DataGridView has no such setting.", expression is AssignmentExpressionSyntax || name is "ResetLinkColor" or "ResetLinkHoverColor" or "SubObjectsSiteChange");
       }
       return null;
 
@@ -121,6 +120,8 @@ internal static partial class WinFormsLegacy {
     private IReadOnlyList<StatementSyntax>? Lose(StatementSyntax statement) {
       if (this.Lost(Expression(statement)) is not var (item, reason, harmless))
         return null;
+      if (!harmless && !_designer)
+        project.KeepGrids(item[(item.LastIndexOf('.') + 1)..]);
       this.Record(statement, item, (harmless || _designer ? "Left out: " : $"Statement kept under #if {WinFormsFallbacks.OriginalSymbol}: ") + reason, harmless ? MigrationOutcome.Adjusted : MigrationOutcome.NeedsAttention);
       return harmless || _designer ? [] : [(StatementSyntax)Guarded(statement)];
     }
@@ -138,6 +139,7 @@ internal static partial class WinFormsLegacy {
     private SyntaxNode? LostOverride(MethodDeclarationSyntax node) {
       if (!node.Modifiers.Any(SyntaxKind.OverrideKeyword) || project.BaseKind(_class) != Kind.DataGrid || !GridOverrides.TryGetValue(node.Identifier.ValueText, out var reason))
         return null;
+      project.KeepGrids(node.Identifier.ValueText);
       this.Record(node, node.Identifier.ValueText, $"Override kept under #if {WinFormsFallbacks.OriginalSymbol}: {reason}", MigrationOutcome.NeedsAttention);
       return Guarded(node);
     }

@@ -60,7 +60,7 @@ internal static partial class WinFormsLegacy {
   /// removed control (<c>ShowPanels = true;</c>), and the type where a <c>new()</c> creates one. Lines stay where they are.
   /// </summary>
   private sealed partial class Speller(Project project, SyntaxTree tree, MigrationReport report) : CSharpSyntaxRewriter {
-    private readonly bool _usesForms = UsesForms(tree.GetCompilationUnitRoot());
+    private readonly bool _usesForms = project.UsesForms(tree);
 
     private ClassModel? _class;
     private Kind _kind;
@@ -180,6 +180,8 @@ internal static partial class WinFormsLegacy {
       }
       if (kind == Kind.DataGrid && (GridLosses.GetValueOrDefault(name)
           ?? (Mapping.FindProperty(source, name)?.Translation?.Set?.Split(" = ", 2) is [_, var right] && right.Contains("{target}", StringComparison.Ordinal) ? "The value goes into a cell style the new grid has; set it in a statement after the grid is created." : null)) is { } lost) {
+        if (GridLosses.ContainsKey(name))
+          project.KeepGrids(name);
         this.Record(assignment, $"{source}.{name}", "Left out: " + lost, MigrationOutcome.NeedsAttention);
         return [];
       }

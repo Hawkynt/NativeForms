@@ -424,7 +424,6 @@ internal sealed partial class WinFormsLegacyTests : ImportFixture {
         this.customerStyle = new System.Windows.Forms.DataGridTableStyle();
         this.nameColumn = new System.Windows.Forms.DataGridTextBoxColumn();
         this.activeColumn = new System.Windows.Forms.DataGridBoolColumn();
-        this.orderStyle = new System.Windows.Forms.DataGridTableStyle();
         ((System.ComponentModel.ISupportInitialize)(this.dataGrid1)).BeginInit();
         this.SuspendLayout();
         this.dataGrid1.CaptionText = "Customers";
@@ -434,8 +433,7 @@ internal sealed partial class WinFormsLegacyTests : ImportFixture {
         this.dataGrid1.Name = "dataGrid1";
         this.dataGrid1.Size = new System.Drawing.Size(276, 180);
         this.dataGrid1.TableStyles.AddRange(new System.Windows.Forms.DataGridTableStyle[] {
-          this.customerStyle,
-          this.orderStyle});
+          this.customerStyle});
         this.dataGrid1.Navigate += new System.Windows.Forms.NavigateEventHandler(this.dataGrid1_Navigate);
         this.customerStyle.AlternatingBackColor = System.Drawing.Color.Linen;
         this.customerStyle.DataGrid = this.dataGrid1;
@@ -454,8 +452,6 @@ internal sealed partial class WinFormsLegacyTests : ImportFixture {
         this.activeColumn.HeaderText = "Active";
         this.activeColumn.MappingName = "Active";
         this.activeColumn.AllowNull = false;
-        this.orderStyle.DataGrid = this.dataGrid1;
-        this.orderStyle.MappingName = "Orders";
         this.ClientSize = new System.Drawing.Size(292, 196);
         this.Controls.Add(this.dataGrid1);
         ((System.ComponentModel.ISupportInitialize)(this.dataGrid1)).EndInit();
@@ -465,7 +461,6 @@ internal sealed partial class WinFormsLegacyTests : ImportFixture {
       private System.Windows.Forms.DataGridTableStyle customerStyle;
       private System.Windows.Forms.DataGridTextBoxColumn nameColumn;
       private System.Windows.Forms.DataGridBoolColumn activeColumn;
-      private System.Windows.Forms.DataGridTableStyle orderStyle;
     }
     """;
 
@@ -506,7 +501,7 @@ internal sealed partial class WinFormsLegacyTests : ImportFixture {
     var shop = Run(result.Files);
     var grid = Field<DataGridView>(shop, "dataGrid1");
     var caption = Field<Label>(shop, "dataGrid1Caption");
-    var rows = ((System.Collections.IEnumerable)grid.DataSource!).Cast<object>().ToList();
+    var rows = grid.Items.ToList();
     Assert.Multiple(() => {
       Assert.That(grid.Columns.Select(c => c.HeaderText), Is.EqualTo(new[] { "Name", "Active" }));
       Assert.That(grid.Columns[0].Width, Is.EqualTo(120));
@@ -527,7 +522,6 @@ internal sealed partial class WinFormsLegacyTests : ImportFixture {
       Assert.That(caption.Location, Is.EqualTo(new Point(8, 8)));
       Assert.That(grid.Location, Is.EqualTo(new Point(8, 8 + WinFormsLegacy.CaptionHeight)), "the caption takes the top of the grid's bounds");
       Assert.That(shop.Controls, Does.Contain(caption));
-      Assert.That(result.Report.Items, Has.Some.Matches<MigrationItem>(i => i.Item == "orderStyle" && i.Outcome == MigrationOutcome.NeedsAttention && i.Line > 0));
       Assert.That(result.Report.Items, Has.Some.Matches<MigrationItem>(i => i.Item.Contains("dataGrid1.Navigate", StringComparison.Ordinal) && i.Line > 0));
     });
   }
@@ -569,5 +563,5 @@ internal sealed partial class WinFormsLegacyTests : ImportFixture {
   }
 
   private static T Field<T>(object owner, string name)
-    => (T)owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(owner)!;
+    => (T)owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(owner)!;
 }

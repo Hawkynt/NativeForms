@@ -274,20 +274,85 @@ partial class WinFormsLegacyTests {
     });
   }
 
+  /// <summary>#1135: a new() a lambda returns, or that depends on what a lambda is given, takes its type from the delegate.</summary>
+  [Test]
+  public void Given_ATargetTypedNewInALambda_Then_TheDelegateTellsItsType() {
+    var result = ConvertCode("""
+      using System;
+      using System.Collections.Concurrent;
+      using System.Collections.Generic;
+      using System.Linq.Expressions;
+      using System.Threading.Tasks;
+      using System.Windows.Forms;
+      namespace Store;
+      public delegate MenuItem Maker(int order);
+      public delegate T Maker<in TKey, out T>(TKey order);
+      public delegate void Filler(MenuItem parent, List<MenuItem> more);
+      public class Factory {
+        public Maker Make { get; set; }
+        public event Filler Fill;
+        public Factory(Func<int, MenuItem> make = null) { if (make != null) Make = n => make(n); }
+        public MenuItem Run(int order) { MenuItem item = Make(order); List<MenuItem> more = []; Fill?.Invoke(item, more); foreach (var m in more) item.MenuItems.Add(m); return item; }
+      }
+      public class Shop : Form {
+        public Func<MenuItem> First = () => new() { MergeOrder = 1 };
+        private readonly Dictionary<string, Func<int, MenuItem>> _makers = new() { ["a"] = n => new() { MergeOrder = n } };
+        private readonly Lazy<MenuItem> _lazy = new(() => new() { MergeOrder = 3 });
+        private readonly ConcurrentDictionary<int, MenuItem> _known = new();
+        private readonly List<MenuItem> _items = new() { new MenuItem("a") };
+        public List<int> Orders = new();
+        public Shop() {
+          Note(First());
+          Note(_makers["a"](2));
+          Note(_lazy.Value);
+          Note(_known.GetOrAdd(4, n => new() { MergeOrder = n }));
+          Maker maker = delegate(int order) { if (order < 0) return null; return new() { MergeOrder = order }; };
+          Note(maker(5));
+          Maker<int, MenuItem> generic = order => { return new() { MergeOrder = order }; };
+          Note(generic(6));
+          Note(With(() => new() { MergeOrder = 7 }));
+          var factory = new Factory(n => new() { MergeOrder = n });
+          factory.Fill += (parent, more) => { parent.MenuItems.Add(new() { MergeOrder = 9 }); more.Add(new() { MergeOrder = 10 }); };
+          MenuItem made = factory.Run(8);
+          Note(made); foreach (MenuItem child in made.MenuItems) Note(child);
+          Func<Task<MenuItem>> later = async () => { await Task.Yield(); return new() { MergeOrder = 11 }; };
+          Note(Task.Run(later).Result);
+          _items.ForEach(i => { i.MenuItems.Add(new() { MergeOrder = 12 }); });
+          MenuItem first = _items[0];
+          foreach (MenuItem child in first.MenuItems) Note(child);
+          Action<MenuItem> replace = i => { i = new() { MergeOrder = 13 }; Note(i); };
+          replace(null);
+          Expression<Func<MenuItem>> tree = () => new() { MergeOrder = 14 };
+          Note(tree.Compile()());
+          Note(new Func<int, Func<MenuItem>>(n => () => new() { MergeOrder = n })(15)());
+          factory.Make = order => order > 0 ? new() { MergeOrder = order } : null;
+          factory.Fill += delegate { };
+          Note(factory.Make(16));
+        }
+        private MenuItem With(Func<MenuItem> make) => make();
+        private void Note(MenuItem item) => Orders.Add(item.MergeOrder);
+      }
+      """);
+    Assert.That(result.Report.Items, Has.None.Matches<MigrationItem>(i => i.Outcome == MigrationOutcome.NeedsAttention), string.Join("\n", result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention)));
+    var shop = Run(result.Files);
+    Assert.That(shop.GetType().GetField("Orders")!.GetValue(shop), Is.EqualTo(Enumerable.Range(1, 16)));
+  }
+
   /// <summary>#1124: a new() whose type the project's declarations do not tell is reported, not guessed.</summary>
   [Test]
   public void Given_ATargetTypedNewWhoseTypeIsNotDeclaredInTheProject_Then_ItIsReported() {
     var result = ConvertCode("""
       using System;
+      using System.Linq;
       using System.Windows.Forms;
       namespace Store;
       public class Shop : Form {
-        public Func<MenuItem> Make = () => new() { Text = "&Open", MergeOrder = 3 };
+        public MenuItem[] Make(string[] names) => names.Select<string, MenuItem>(n => new() { Text = n, MergeOrder = 3 }).ToArray();
         public Func<Button> Press = () => new() { Text = "Press", Enabled = false };
       }
       """);
     var entry = result.Report.Items.Single(i => i.Item == "new()");
-    Assert.That((entry.Outcome, entry.Line), Is.EqualTo((MigrationOutcome.NeedsAttention, 5)));
+    Assert.That((entry.Outcome, entry.Line), Is.EqualTo((MigrationOutcome.NeedsAttention, 6)));
     Assert.That(entry.Detail, Does.Contain("Write the type out"));
   }
 }

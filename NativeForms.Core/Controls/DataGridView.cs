@@ -2823,6 +2823,8 @@ public partial class DataGridView : OwnerDrawnControl {
     // The funnel takes the trailing corner and the sort arrow sits inboard of it, so the
     // two never share pixels and the caption is told what both cost.
     var (x, header) = (bounds.X, bounds.Height);
+    // The style's padding keeps the glyphs off as it does the caption.
+    var (glyphTop, glyphHeight) = (headerStyle.Padding.Top, Math.Max(0, header - headerStyle.Padding.Vertical));
     var filterReserve = this.AllowUserToFilterColumns ? _FilterZoneWidth : 0;
     var glyph = column.SortGlyph ?? (ReferenceEquals(column, _sortedColumn) ? _sortOrder : SortOrder.None);
     var sorted = glyph != SortOrder.None;
@@ -2840,14 +2842,14 @@ public partial class DataGridView : OwnerDrawnControl {
       GlyphRenderer.DrawSortArrow(
           g,
           headerText,
-          new Rectangle(x + column.Width - _SortArrowZoneWidth - filterReserve, 0, 10, header),
+          new Rectangle(x + column.Width - _SortArrowZoneWidth - filterReserve, glyphTop, 10, glyphHeight),
           glyph == SortOrder.Ascending);
 
     if (filterReserve > 0)
       GlyphRenderer.DrawFilterFunnel(
           g,
           column.Filter is null ? headerText : theme.Accent,
-          new Rectangle(x + column.Width - _FilterZoneWidth, 0, _FilterGlyphWidth, header),
+          new Rectangle(x + column.Width - _FilterZoneWidth, glyphTop, _FilterGlyphWidth, glyphHeight),
           active: column.Filter is not null);
   }
 

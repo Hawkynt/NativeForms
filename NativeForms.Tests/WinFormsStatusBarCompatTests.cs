@@ -53,4 +53,38 @@ internal sealed class WinFormsStatusBarCompatTests {
     StatusBarCompat.SetShowPanels(bar, text, false);
     Assert.That((text.Available, panel.Available), Is.EqualTo((true, false)));
   }
+
+  [Test]
+  public void Given_APanelClickHandler_When_AnyButtonClicksAPanel_Then_ItGetsThePanelTheButtonAndThePlace() {
+    var bar = Realize(out var canvas);
+    List<(string, MouseButtons, int, int, int)> clicks = [];
+    StatusBarPanelClickEventHandler handler = (_, e) => clicks.Add((e.StatusBarPanel.Text, e.Button, e.Clicks, e.X, e.Y));
+    StatusBarCompat.AddPanelClick(bar, handler);
+    canvas.RaisePaint();
+    var x = bar.Items[0].Bounds.X + 3;
+
+    canvas.RaiseMouseDown(x, 8, MouseButtons.Right);
+    canvas.RaiseMouseUp(x, 8, MouseButtons.Right);
+    canvas.RaiseMouseDown(x, 9);
+    canvas.RaiseMouseUp(x, 9);
+    Assert.That(clicks, Is.EqualTo(new[] { ("One", MouseButtons.Right, 1, x, 8), ("One", MouseButtons.Left, 1, x, 9) }));
+
+    canvas.RaiseMouseDown(x, 9);
+    canvas.RaiseMouseUp(190, 9);
+    StatusBarCompat.RemovePanelClick(bar, handler);
+    canvas.RaiseMouseDown(x, 9);
+    canvas.RaiseMouseUp(x, 9);
+    Assert.That(clicks, Has.Count.EqualTo(2), "a press released elsewhere and a removed handler do nothing");
+  }
+
+  [Test]
+  public void Given_TheLabelThatShowsTheBarsText_When_ItIsClicked_Then_NoPanelWas() {
+    var bar = Realize(out var canvas);
+    var clicks = 0;
+    StatusBarCompat.AddPanelClick(bar, (_, _) => ++clicks, (ToolStripStatusLabel)bar.Items[0]);
+    canvas.RaisePaint();
+    canvas.RaiseMouseDown(bar.Items[0].Bounds.X + 3, 8);
+    canvas.RaiseMouseUp(bar.Items[0].Bounds.X + 3, 8);
+    Assert.That(clicks, Is.Zero);
+  }
 }

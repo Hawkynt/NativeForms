@@ -24,6 +24,7 @@ internal sealed partial class ProjectConversion {
   private bool _usesCharting;
   private readonly List<WinFormsPort> _ports = [];
   private bool _netFramework;
+  private bool _formsUsing;
 
   internal ProjectConversion(string root, string project, MigrationReport report, string? packageVersion = null, ImportSolution? solution = null,
       WinFormsMappingSources? mappings = null) {
@@ -64,6 +65,7 @@ internal sealed partial class ProjectConversion {
     }
 
     _netFramework = TargetsNetFramework(_xml, legacy);
+    _formsUsing = ImportsForms(_xml);
     var winForms = _xml.Descendants("UseWindowsForms").Any(IsTrue) || _xml.Descendants("Reference").Any(e => Include(e).Split(',')[0] == "System.Windows.Forms")
       || _xml.Descendants("ProjectReference").Any(e => Path.GetFileNameWithoutExtension(Include(e).Replace('\\', '/')).Equals("System.Windows.Forms", StringComparison.OrdinalIgnoreCase));
     var executable = _xml.Descendants("OutputType").Any(e => e.Value.ToLowerInvariant() is "exe" or "winexe");
@@ -195,6 +197,43 @@ internal sealed partial class ProjectConversion {
     return first.Length is >= 5 and <= 6 && first.StartsWith("net", StringComparison.OrdinalIgnoreCase) && first.Skip(3).All(char.IsAsciiDigit);
   }
 
+  /// <summary>
+  /// Whether a project file imports <c>System.Windows.Forms</c> into every source: a WinForms project with
+  /// <c>ImplicitUsings</c>, or one with a <c>Using</c> item for it, unless a later item removes it.
+  /// </summary>
+  internal static bool ImportsForms(XElement xml) {
+    var imports = On("UseWindowsForms") && On("ImplicitUsings");
+    foreach (var item in xml.Descendants().Where(e => e.Name.LocalName == "Using"))
+      if (Namespaces(item, "Remove").Contains(FormsNamespace, StringComparer.Ordinal))
+        imports = false;
+      else if (Namespaces(item, "Include").Contains(FormsNamespace, StringComparer.Ordinal) && item.Attribute("Alias") is null && item.Attribute("Static") is null)
+        imports = true;
+    return imports;
+
+    bool On(string property) => xml.Descendants().Any(e => e.Name.LocalName == property && e.Value.Trim().ToLowerInvariant() is "enable" or "true");
+  }
+
+  private const string FormsNamespace = "System.Windows.Forms";
+
+  private static string[] Namespaces(XElement item, string attribute)
+    => ((string?)item.Attribute(attribute))?.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+
+  /// <summary>Takes the namespaces the converted sources import themselves out of the project file's <c>Using</c> items.</summary>
+  private void ConvertUsings() {
+    foreach (var item in _xml.Descendants("Using").Where(u => u.Attribute("Alias") is null && u.Attribute("Static") is null).ToList()) {
+      var names = Namespaces(item, "Include");
+      var kept = names.Where(n => n is not (FormsNamespace or "System.Drawing")).ToArray();
+      if (kept.Length == names.Length)
+        continue;
+      if (kept.Length == 0) {
+        this.Remove(item, "Each converted file imports the NativeForms namespaces it uses.");
+        continue;
+      }
+      item.SetAttributeValue("Include", string.Join(';', kept));
+      this.Change(item, "Using", "Each converted file imports the NativeForms namespaces it uses.");
+    }
+  }
+
   // UseWPF needs a Windows target framework (NETSDK1136 on net10.0), so a WinForms project loses it. Its WPF
   // markup and code stay as they are, each reported: WPF import is a milestone of its own (#491).
   private void DropWpf(XElement property, IReadOnlyList<string> files) {
@@ -300,6 +339,7 @@ internal sealed partial class ProjectConversion {
         this.Review(reference, name, "Assembly reference kept. Check the target framework and HintPath.");
     }
 
+    this.ConvertUsings();
     foreach (var reference in _xml.Descendants("FrameworkReference").Where(r => Include(r).StartsWith("Microsoft.WindowsDesktop.App", StringComparison.Ordinal)).ToList())
       this.Remove(reference, "NativeForms supplies the user interface.");
     foreach (var reference in _xml.Descendants("ProjectReference").ToList()) {

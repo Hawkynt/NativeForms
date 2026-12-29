@@ -5197,14 +5197,42 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Removed controls in event code, `DataGrid` subclasses and target-typed `new()` (#1124). Verified by converted classes that
       compile and run (`WinFormsLegacyTests.StatusBar`, `.DataGridClasses`, `.Initializers`)
   - [x] `bar.PanelClick += h` and `-= h` in plain code subscribe `ItemClicked`, also a lambda or an anonymous method;
-        `e.StatusBarPanel` is `e.ClickedItem`, `e.Button` and `e.Clicks` the left button and one click, the position is reported,
+        `e.StatusBarPanel` is `e.ClickedItem`, `e.Button` and `e.Clicks` the left button and one click, a handler that reads more of them gets the original arguments (#1135),
   - [x] a class deriving from `DataGrid`, itself or through a class of the project, has the members it inherits converted with and
         without `this.`, and `OnRowHeaderClick` and `OnScroll` override their successors; a grid of such a class on a form is set
         up as a `DataGrid` is. A new table style a method adds to the grid is folded into it, and the columns read their
-        `MappingName` through the compatibility package. Caption, navigation, sorting per grid, scroll bars and cell editing hooks
-        stay under `#if WINFORMS_ORIGINAL` with the reason in the report,
+        `MappingName` through the compatibility package. Code that uses the caption, sorting per grid, the scroll bars or
+        the cell editing hooks keeps the grid (#1135),
   - [x] `new()` takes the type of the variable, field, property, parameter, collection or result it is for; where no declaration of the
         project tells it, the report asks for the type.
+- [x] The rest of the removed `DataGrid`, panel clicks of every button, `new()` in lambdas (#1135). By how many public C# files on GitHub use a
+      member: `DataMember` 1460, `TableStyles.Add` 583, `CaptionVisible` 343, `AllowSorting` 256, `CaptionText` 244,
+      `PreferredColumnWidth` 179; of overrides, a column's `Commit` 182, `Paint` 132, `GetColumnValueAtRow` 125, `Edit` 86 and the
+      grid's `ColumnStartedEditing` 29; `ListManager` 9, the scroll bars 2. Verified by converted classes that compile and run
+      (`WinFormsLegacyTests`) and by the package's own tests (`WinFormsDataGridCompatTests`, `WinFormsStatusBarCompatTests`)
+  - [x] a project whose code uses a member only the original grid has (one of these outside what `InitializeComponent` restructures, or a class deriving
+        from a column style) keeps its `DataGrid`, table styles and column styles as the compatibility package's classes of these names, with
+        `InitializeComponent` unchanged but for the namespaces; any other project gets the plain `DataGridView` as before,
+  - [x] a `DataMember` set in code names the table on either grid; one that names a relation (`Customers.Orders`) keeps the grid, which
+        shows the rows of the parent list's current one,
+  - [x] a file names the removed controls without a `using` of its own: a `global using`, a `Using` item or `ImplicitUsings` of the project,
+        the other half of a partial class or fully qualified names; a type or alias of the project by such a name stays its own,
+  - [x] the designer knows the package's `DataGrid` in a project that references the package, restored or not, and leaves it out of the toolbox
+        (`ProjectCatalogTests`),
+  - [x] the package's `DataGrid` is a `DataGridView` that shows the caption inside its bounds, sorts by `AllowSorting`, gives columns without a
+        width `PreferredColumnWidth`, applies the table style whose `MappingName` is the table shown, and has `ListManager`, `VertScrollBar`
+        and `HorizScrollBar`,
+  - [x] a class deriving from `DataGridTextBoxColumn`, `DataGridBoolColumn` or `DataGridColumnStyle` paints, reads, edits and commits its cells through its
+        overrides of `Paint`, `GetColumnValueAtRow`, `SetColumnValueAtRow`, `Edit`, `Commit`, `Abort` and `ConcedeFocus`; a class deriving from
+        `DataGrid` has its `ColumnStartedEditing`, `CreateGridColumn`, `GridHScrolled` and `GridVScrolled` called and can call `ProcessGridKey`,
+  - [x] navigation to related rows stays without effect, and the report says so,
+  - [x] `PanelClick` of a project that reads the button, the clicks or the position runs for every button, with those values
+        (`StatusBarPanelClickEventArgs` of the compatibility package); other projects keep `ItemClicked`,
+  - [x] `new()` in a lambda takes the type of the delegate's result or of what the lambda assigns, for the project's delegates, `Func<>`, `Action<>`,
+        `Predicate<>`, `Lazy<>` and event handlers,
+  - [x] Visual Basic: a `Boolean` beside a `Byte`, a `Short` or another `Boolean` computes in `Short`, beside an `SByte` in `SByte`
+        (Visual Basic Language Specification, 11.13.2), and overflows there; a shift of a late-bound sum drops the bits of the type the
+        sum has widened to (`VbArithmeticTests`).
 - [x] Owner-drawn status panels (#762): `ToolStripStatusLabel.OwnerDraw` and `StatusStrip.DrawItem`
       (`StatusStripDrawItemEventArgs`: the panel and the bounds inside its border, clipped, allocation-free). The
       removed `StatusBarPanel.Style`, `StatusBar.DrawItem`, `OnDrawItem` and `StatusBarDrawItemEventArgs` convert
@@ -5241,7 +5269,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `ColumnWidthChanged`, `ColumnStateChanged`, `ColumnAlignmentChanged` and `ColumnHeaderTextChanged` for that
       column, and the column styles' `CollectionChanged` is that of `Columns`. Navigation, parent rows and links are dropped, as `DataGridView`
       shows one table; `NavigateEventArgs` and its handler type are written as `EventArgs` and `EventHandler`. The code compiles and behaves (`WinFormsLegacyTests.DataGrid`). Custom
-      column styles' painting and editing contract and `PropertyDescriptor` members are out of scope (`docs/winforms-api-coverage.md`).
+      column styles' painting and editing contract and `PropertyDescriptor` members are those of the kept grid (#1135).
+- [ ] The compatibility package's `DataGrid` navigates to related rows (#1136): expander and links, `Expand`, `Collapse`, `NavigateTo`,
+      `NavigateBack`, `Navigate` and the parent rows. Until then the members do nothing, and the report lists each use
 - [x] The obsolete `Form.Closing` and `Form.Closed` events convert (#620): they become `FormClosing` and
       `FormClosed` in designer and code-behind (also subscribed without `this.`), and the existing handler binds
       unchanged because `FormClosingEventArgs` is a `CancelEventArgs` (`WinFormsConversionTests`; corpus
