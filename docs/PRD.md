@@ -2326,6 +2326,9 @@ strategy (may differ per platform; note exceptions inline).
       `PageSetupDialog`, `PrintPreviewDialog`, `PrintPreviewControl` with their designer members;
       `System.Drawing.Printing` becomes `Hawkynt.NativeForms.Printing`; a `PrintPage` handler drawing with
       GDI+ is converted as a paint handler is (#1168), and kept only for a member without a counterpart
+- [x] `SynchronizingObject` of `System.Timers.Timer`, `FileSystemWatcher` and `Process` (#1168): the import hands the control
+      in as the compatibility package's `SynchronizeInvoke`; the events come on the UI thread, without reflection
+      (`WinFormsSynchronizeInvokeTests`, `WinFormsConversionTests`)
 
 ### 7.9 Modern extras (controls users expect today; owner-drawn, native-themed)
 - [x] `ToggleSwitch` (owner) — themed pill + thumb, accent when on, optional caption, click/Space (snap, no animation yet)

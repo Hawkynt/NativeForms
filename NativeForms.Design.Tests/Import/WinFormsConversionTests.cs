@@ -367,6 +367,62 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  // #1168: what a control is to components of .NET that raise their events elsewhere, and a page laid out with GDI+.
+  [Test]
+  public void Given_a_timer_and_a_page_handler_When_converted_Then_both_compile_whole() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Clock.Designer.cs"] = """
+        namespace Store;
+        partial class Clock {
+          private void InitializeComponent() {
+            this.timer = new System.Timers.Timer();
+            this.document = new System.Drawing.Printing.PrintDocument();
+            ((System.ComponentModel.ISupportInitialize)(this.timer)).BeginInit();
+            this.SuspendLayout();
+            this.timer.Enabled = true;
+            this.timer.SynchronizingObject = this;
+            this.timer.Elapsed += new System.Timers.ElapsedEventHandler(this.OnElapsed);
+            this.document.PrintPage += new System.Drawing.Printing.PrintPageEventHandler(this.OnPage);
+            this.Name = "Clock";
+            ((System.ComponentModel.ISupportInitialize)(this.timer)).EndInit();
+            this.ResumeLayout(false);
+          }
+          private System.Timers.Timer timer;
+          private System.Drawing.Printing.PrintDocument document;
+        }
+        """,
+      ["Clock.cs"] = """
+        using System;
+        using System.Drawing;
+        using System.Drawing.Printing;
+        using System.IO;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Clock : Form {
+          private readonly FileSystemWatcher _watcher = new FileSystemWatcher();
+          public Clock() { InitializeComponent(); _watcher.SynchronizingObject = this; if (Text.Length > 100) _watcher.SynchronizingObject = null; }
+          private void OnElapsed(object sender, System.Timers.ElapsedEventArgs e) { Text = e.SignalTime.ToString(); }
+          private void OnPage(object sender, PrintPageEventArgs ev) {
+            Rectangle place = new Rectangle(ev.MarginBounds.X, ev.MarginBounds.Y, ev.MarginBounds.Width, ev.MarginBounds.Height);
+            Font font = new Font("Times New Roman", 16);
+            SizeF size = ev.Graphics.MeasureString("Two on a page", font);
+            place.Height = (int)size.Height;
+            StringFormat format = new StringFormat();
+            format.Alignment = StringAlignment.Center;
+            ev.Graphics.DrawString("Two on a page", font, Brushes.Black, place, format);
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Clock.Designer.cs"], Does.Contain("this.timer.SynchronizingObject = new global::Hawkynt.NativeForms.WinForms.SynchronizeInvoke(this);"));
+      Assert.That(result.Files["Clock.cs"], Does.Contain("_watcher.SynchronizingObject = new global::Hawkynt.NativeForms.WinForms.SynchronizeInvoke(this);").And.Contain("_watcher.SynchronizingObject = null;"));
+      Assert.That(string.Join("\n", result.Files.Values), Does.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+    });
+  }
+
   [Test]
   public void Given_PrintSetupCodeReadingTheirCapabilities_When_Converted_Then_ItCompilesUnguardedAgainstTheToolkit() {
     // #767: trays, resolutions, units and a printer's capabilities carry over.
