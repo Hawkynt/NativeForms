@@ -4,7 +4,7 @@
 
 ![Timer in the NativeForms demo](../screenshots/01-basics.png)
 
-`Hawkynt.NativeForms.Timer` · not a control — a `sealed class : IDisposable` over an `ITimerPeer` (`WM_TIMER` on Win32, `g_timeout` on GTK, a pool-thread timer handed to the loop on macOS)
+`Hawkynt.NativeForms.Timer` · not a control — a `class : Component` over an `ITimerPeer` (`WM_TIMER` on Win32, `g_timeout` on GTK, a pool-thread timer handed to the loop on macOS)
 
 ## Usage
 
@@ -37,6 +37,7 @@ timer.Start(); // == Enabled = true
 | Name | Description |
 |---|---|
 | `Tick` | Raised on the UI thread every `Interval` milliseconds while `Enabled`. Sender is the timer, args is `EventArgs.Empty` — the forwarding path allocates nothing. |
+| `OnTick(EventArgs)` | Protected virtual: raises `Tick`. A derived timer overrides it; `Enabled` is virtual too, and `Start` and `Stop` set it. |
 
 ## Notes
 

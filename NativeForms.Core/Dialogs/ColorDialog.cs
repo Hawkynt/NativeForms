@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms;
 /// The options follow <c>System.Windows.Forms.ColorDialog</c> with the same defaults; which platform
 /// honours which is listed in <c>docs/backends.md</c>.
 /// </remarks>
-public sealed class ColorDialog : CommonDialog {
+public class ColorDialog : CommonDialog {
   private ColorDialogFlags _flags = ColorDialogFlags.AllowFullOpen;
   private int[] _customColors = WhiteSlots();
 
@@ -26,31 +26,31 @@ public sealed class ColorDialog : CommonDialog {
   public Color Color { get; set; } = Color.Black;
 
   /// <summary>Whether the user may open the custom-colour editor. Default <see langword="true"/>.</summary>
-  public bool AllowFullOpen {
+  public virtual bool AllowFullOpen {
     get => this.Get(ColorDialogFlags.AllowFullOpen);
     set => this.Set(ColorDialogFlags.AllowFullOpen, value);
   }
 
   /// <summary>Whether the custom-colour editor is open when the dialog appears. Default <see langword="false"/>.</summary>
-  public bool FullOpen {
+  public virtual bool FullOpen {
     get => this.Get(ColorDialogFlags.FullOpen);
     set => this.Set(ColorDialogFlags.FullOpen, value);
   }
 
   /// <summary>Whether every available colour is offered among the basic ones. Default <see langword="false"/>.</summary>
-  public bool AnyColor {
+  public virtual bool AnyColor {
     get => this.Get(ColorDialogFlags.AnyColor);
     set => this.Set(ColorDialogFlags.AnyColor, value);
   }
 
   /// <summary>Whether only solid (undithered) colours may be picked. Default <see langword="false"/>.</summary>
-  public bool SolidColorOnly {
+  public virtual bool SolidColorOnly {
     get => this.Get(ColorDialogFlags.SolidColorOnly);
     set => this.Set(ColorDialogFlags.SolidColorOnly, value);
   }
 
   /// <summary>Whether the dialog shows a Help button, which raises <see cref="CommonDialog.HelpRequest"/>. Default <see langword="false"/>.</summary>
-  public bool ShowHelp {
+  public virtual bool ShowHelp {
     get => this.Get(ColorDialogFlags.ShowHelp);
     set => this.Set(ColorDialogFlags.ShowHelp, value);
   }
@@ -86,7 +86,8 @@ public sealed class ColorDialog : CommonDialog {
     var custom = (int[])_customColors.Clone();
     var options = new ColorDialogOptions {
       Color = this.Color,
-      Flags = _flags,
+      Flags = Flag(this.AllowFullOpen, ColorDialogFlags.AllowFullOpen) | Flag(this.FullOpen, ColorDialogFlags.FullOpen) | Flag(this.AnyColor, ColorDialogFlags.AnyColor)
+        | Flag(this.SolidColorOnly, ColorDialogFlags.SolidColorOnly) | Flag(this.ShowHelp, ColorDialogFlags.ShowHelp),
       HelpRequested = this.ShowHelp ? this.RaiseHelpRequest : null,
       Owner = this.OwnerWindow,
       CustomColors = custom,
@@ -100,6 +101,8 @@ public sealed class ColorDialog : CommonDialog {
     _customColors = custom;
     return DialogResult.OK;
   }
+
+  private static ColorDialogFlags Flag(bool set, ColorDialogFlags flag) => set ? flag : 0;
 
   /// <summary>Sixteen white slots, as a new Windows Forms dialog has them.</summary>
   private static int[] WhiteSlots() {
