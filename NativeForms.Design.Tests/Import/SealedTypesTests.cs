@@ -166,6 +166,36 @@ internal sealed class SealedTypesTests {
   }
 
   [Test]
+  public void Given_ItemsAndNodesWithStateOfTheirOwn_When_Converted_Then_ACopyRunsTheirConstructor() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Items.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        public class NoteItem : ListViewItem {
+          public event EventHandler Changed;
+          public void Change() { Changed?.Invoke(this, EventArgs.Empty); }
+        }
+        public sealed class LastItem : NoteItem { }
+        public class NoteNode<T> : TreeNode { public T Value { get; set; } }
+        public class PlainNode : TreeNode { }
+        public class GivenNode : TreeNode {
+          private readonly int size;
+          public GivenNode(int size) { this.size = size; }
+          public int Size { get { return size; } }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["Items.cs"];
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("ListViewItem CreateCloneInstance() => this.GetType() == typeof(NoteItem) ? new NoteItem() : base.CreateCloneInstance();"));
+      Assert.That(code, Does.Contain("ListViewItem CreateCloneInstance() => new LastItem();"));
+      Assert.That(code, Does.Contain("TreeNode CreateCloneInstance() => this.GetType() == typeof(NoteNode<T>) ? new NoteNode<T>() : base.CreateCloneInstance();"));
+      Assert.That(code, Does.Not.Contain("PlainNode()").And.Not.Contain("GivenNode()"));
+    });
+    WinFormsConversionTests.Compile(result.Files);
+  }
+
+  [Test]
   public void Given_AnItemReadingItsOwnCells_When_Converted_Then_TheyStillStartWithItsText() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Item.cs"] = "using System.Windows.Forms;\npublic class NoteItem : ListViewItem {\n  public void Fill() { SubItems.Add(\"b\"); SubItems[1].Text = SubItems[0].Text + this.SubItems.Count + base.SubItems[1].Text; }\n}\n",

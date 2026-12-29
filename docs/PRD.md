@@ -6094,7 +6094,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] What an application creates itself can be derived from as in Windows Forms: `Timer`, `ToolTip`, `ErrorProvider`,
       `HelpProvider`, `ColorDialog`, `FontDialog`, `ToolStripSeparator`, list items, nodes, styles, printing values, event data
       and the chart's elements. `Timer.OnTick`, `FontDialog.OnApply`, `ErrorProvider.OnRightToLeftChanged`, `ListViewItem.Clone`,
-      `TreeNode.Clone` and the virtual properties are there and called; an override of any other member is reported by name
+      `TreeNode.Clone` and the virtual properties are there and called; a copy has no owner, selection or subscribers of the
+      original in an imported app; an override of any other member is reported by name
       (#1175, `DerivedTypesTests`, `SealedTypesTests`).
 - [x] Designer attributes (#472): `[Category]`, `[Browsable]`, `[DefaultValue]`, `[DefaultEvent]`,
       `[ToolboxItem(false)]`, `[DesignerSerializationVisibility(Hidden)]` become the toolkit's `Designer*`

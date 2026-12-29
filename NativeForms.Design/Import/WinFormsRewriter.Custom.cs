@@ -423,6 +423,32 @@ internal sealed partial class WinFormsRewriter {
     return rewritten.WithMembers(rewritten.Members.Insert(0, constructor));
   }
 
+  /// <summary>
+  /// Gives a class derived from <c>ListViewItem</c> or <c>TreeNode</c> that has state of its own a <c>CreateCloneInstance</c>
+  /// that runs its parameterless constructor, as Windows Forms' <c>Clone</c> does: the toolkit has no reflection to do so
+  /// and would copy the fields, subscribers of the class's events included (#1175). A class without such a constructor
+  /// cannot be cloned in Windows Forms.
+  /// </summary>
+  private ClassDeclarationSyntax AddCloneInstance(ClassDeclarationSyntax original, ClassDeclarationSyntax rewritten) {
+    if (model.GetDeclaredSymbol(original) is not { IsAbstract: false } type || FormsBase(type)?.Name is not ("ListViewItem" or "TreeNode")
+        || FormsBase(type) is not { } formsBase || type.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() != original
+        || !type.InstanceConstructors.Any(static c => c.Parameters.Length == 0 && c.DeclaredAccessibility == Accessibility.Public))
+      return rewritten;
+
+    var state = false;
+    for (var t = type; t is not null && !SymbolEqualityComparer.Default.Equals(t, formsBase); t = t.BaseType)
+      state |= t.GetMembers().Any(static m => m is IFieldSymbol { IsStatic: false, IsConst: false } or IEventSymbol { IsStatic: false });
+    if (!state)
+      return rewritten;
+
+    var indent = original.Members.FirstOrDefault()?.GetLeadingTrivia().LastOrDefault(static t => t.IsKind(SyntaxKind.WhitespaceTrivia)).ToString() is { Length: > 0 } own ? own
+      : original.GetLeadingTrivia().LastOrDefault(static t => t.IsKind(SyntaxKind.WhitespaceTrivia)) + "  ";
+    var name = type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
+    var created = type.IsSealed ? $"new {name}()" : $"this.GetType() == typeof({name}) ? new {name}() : base.CreateCloneInstance()";
+    this.Record(original, type.Name + ".Clone", "CreateCloneInstance runs the parameterless constructor for a copy, as Windows Forms does.");
+    return rewritten.AddMembers(ParseMemberDeclaration($"\n{indent}protected override global::{Toolkit}.{formsBase.Name} CreateCloneInstance() => {created};\n")!);
+  }
+
   /// <summary>The toolkit controls whose <c>OnPaint</c> starts with <c>OnPaintBackground</c>, as Windows Forms paints it first.</summary>
   private static readonly HashSet<string> PaintsBackgroundFirst = new(StringComparer.Ordinal) { "Panel", "Label", "CheckBox", "RadioButton", "GroupBox", "ListView" };
 
