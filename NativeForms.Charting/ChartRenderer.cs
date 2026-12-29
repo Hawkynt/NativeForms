@@ -457,7 +457,7 @@ public sealed class ChartRenderContext {
   /// <summary>The Y position of a value on the series' axis; the horizontal position in a horizontal area.</summary>
   public int YToPixel(double y, ChartAxisType axis = ChartAxisType.Primary) {
     var (scale, min, max) = axis == ChartAxisType.Secondary ? (this.Y2Axis, this.Y2Min, this.Y2Max) : (this.YAxis, this.YMin, this.YMax);
-    var position = scale.ValueToPosition(y, min, max);
+    var position = scale.PlaceOf(y, min, max);
     if (this.InvertsValues)
       position = 1 - position;
     return this.IsHorizontal

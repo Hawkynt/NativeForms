@@ -88,6 +88,9 @@ public partial class Chart {
     this.PaintSurface(g, area, context.UsesAxes ? plot : context.Bounds, area.BackColor, default, 0);
 
     if (context.UsesAxes) {
+      this.PaintInterlaced(g, theme, context, area.XAxis);
+      this.PaintInterlaced(g, theme, context, area.YAxis);
+      this.PaintInterlaced(g, theme, context, area.Y2Axis);
       PaintGrid(g, theme, context, area.XAxis);
       PaintGrid(g, theme, context, area.YAxis);
       if (area.Y2Axis.Layout.Shown && !area.YAxis.MajorGrid.Enabled)
@@ -117,6 +120,8 @@ public partial class Chart {
     if (!context.UsesAxes)
       return;
 
+    this.PaintBreaks(g, theme, context, area.YAxis);
+    this.PaintBreaks(g, theme, context, area.Y2Axis);
     this.PaintCursors(g, context);
 
     if (area.BorderWidth > 0)
@@ -347,7 +352,7 @@ public partial class Chart {
     if (major && axis.Custom is { } labels && labels.Draw(ChartGridTickTypes.TickMark)) {
       foreach (var label in labels.Items)
         if ((label.GridTicks & ChartGridTickTypes.TickMark) != 0 && PlaceOf(context, axis, label.Center) is var place && place >= layout.Min && place <= layout.Max)
-          if (DrawTick(g, context.PlotArea, layout.Edge, PixelOf(context, axis, place), outside, inside, color, width, dash, at))
+          if (DrawTick(g, layout.Marks, layout.Edge, PixelOf(context, axis, place), outside, inside, color, width, dash, at))
             return true;
       return false;
     }
@@ -355,38 +360,38 @@ public partial class Chart {
     if (axis.ScaleType == ChartScaleType.Logarithmic || major && !layout.OwnLabels && mark is not { HasOwnInterval: true }) {
       if (major)
         for (var i = 0; i < layout.Count; ++i)
-          if (DrawTick(g, context.PlotArea, layout.Edge, layout.Pixels[i], outside, inside, color, width, dash, at))
+          if (DrawTick(g, layout.Marks, layout.Edge, layout.Pixels[i], outside, inside, color, width, dash, at))
             return true;
       return false;
     }
 
     for (var walk = major ? ChartIntervals.Walk(axis, mark) : MinorWalk(axis, mark!); walk.MoveNext();)
-      if (DrawTick(g, context.PlotArea, layout.Edge, PixelOf(context, axis, walk.Current), outside, inside, color, width, dash, at))
+      if (DrawTick(g, layout.Marks, layout.Edge, PixelOf(context, axis, walk.Current), outside, inside, color, width, dash, at))
         return true;
     return false;
   }
 
-  private static bool DrawTick(IGraphics? g, Rectangle plot, AxisEdge edge, int pixel, int outside, int inside, Color color, int width, DashStyle dash, Point at) {
+  private static bool DrawTick(IGraphics? g, int line, AxisEdge edge, int pixel, int outside, int inside, Color color, int width, DashStyle dash, Point at) {
     if (g is null)
       return edge switch {
-        AxisEdge.Left => Near(at.Y, at.X, plot.Left - outside, plot.Left + inside),
-        AxisEdge.Right => Near(at.Y, at.X, plot.Right - inside, plot.Right + outside),
-        AxisEdge.Top => Near(at.X, at.Y, plot.Top - outside, plot.Top + inside),
-        _ => Near(at.X, at.Y, plot.Bottom - inside, plot.Bottom + outside),
+        AxisEdge.Left => Near(at.Y, at.X, line - outside, line + inside),
+        AxisEdge.Right => Near(at.Y, at.X, line - inside, line + outside),
+        AxisEdge.Top => Near(at.X, at.Y, line - outside, line + inside),
+        _ => Near(at.X, at.Y, line - inside, line + outside),
       };
 
     switch (edge) {
       case AxisEdge.Left:
-        g.DrawLine(color, plot.Left - outside, pixel, plot.Left + inside, pixel, width, dash);
+        g.DrawLine(color, line - outside, pixel, line + inside, pixel, width, dash);
         break;
       case AxisEdge.Right:
-        g.DrawLine(color, plot.Right - inside, pixel, plot.Right + outside, pixel, width, dash);
+        g.DrawLine(color, line - inside, pixel, line + outside, pixel, width, dash);
         break;
       case AxisEdge.Top:
-        g.DrawLine(color, pixel, plot.Top - outside, pixel, plot.Top + inside, width, dash);
+        g.DrawLine(color, pixel, line - outside, pixel, line + inside, width, dash);
         break;
       default:
-        g.DrawLine(color, pixel, plot.Bottom - inside, pixel, plot.Bottom + outside, width, dash);
+        g.DrawLine(color, pixel, line - inside, pixel, line + outside, width, dash);
         break;
     }
 
@@ -413,23 +418,9 @@ public partial class Chart {
     if (!layout.Shown)
       return;
 
-    var plot = context.PlotArea;
     var lineColor = axis.LineColor.IsEmpty ? theme.Border : axis.LineColor;
     var width = this.Scale(axis.LineWidth);
-    switch (layout.Edge) {
-      case AxisEdge.Left:
-        g.DrawLine(lineColor, plot.Left, plot.Top, plot.Left, plot.Bottom, width);
-        break;
-      case AxisEdge.Right:
-        g.DrawLine(lineColor, plot.Right, plot.Top, plot.Right, plot.Bottom, width);
-        break;
-      case AxisEdge.Top:
-        g.DrawLine(lineColor, plot.Left, plot.Top, plot.Right, plot.Top, width);
-        break;
-      default:
-        g.DrawLine(lineColor, plot.Left, plot.Bottom, plot.Right, plot.Bottom, width);
-        break;
-    }
+    this.PaintLine(g, context, axis, lineColor, width);
 
     var labelColor = axis.LabelStyle.ForeColor.IsEmpty ? theme.ControlText : axis.LabelStyle.ForeColor;
     this.PaintTicks(g, context, axis, axis.MinorMark, false, lineColor);

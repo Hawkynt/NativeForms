@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// A plot region of a chart with its own axes; series pick theirs by <see cref="ChartSeries.ChartArea"/>.
 /// A chart with no areas uses one implicit area, so a simple chart never has to create one.
 /// </summary>
-public class ChartArea : ChartSurfaceElement {
+public partial class ChartArea : ChartSurfaceElement {
   /// <summary>An unnamed area.</summary>
   public ChartArea() {
     this.XAxis = new(true, ChartAxisType.Primary) { Parent = this };

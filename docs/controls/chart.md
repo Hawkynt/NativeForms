@@ -40,6 +40,7 @@ The designer lists it in the toolbox under *Data & visualization*.
 | `ChartScrollBar` | Moves the view, beside the plot while the axis is zoomed: `Enabled`, `Size`, `ButtonStyle` (scroll buttons and one that takes the last zoom back), `IsPositionedInside`, `BackColor`, `ButtonColor`, `LineColor`. |
 | `ChartCursor` | A line at a value and a range beside it: `Position`, `SelectionStart`, `SelectionEnd`, `Interval` they are rounded to, `IsUserEnabled` (a click sets it), `IsUserSelectionEnabled` (a drag selects, and zooms where the view is `Zoomable`), `AutoScroll`, colours and line style. |
 | `ChartCustomLabel` | A label between two values of an axis: `FromPosition`, `ToPosition`, `Text`, `RowIndex` (0 replaces the automatic labels, further rows lie beyond), `LabelMark` (`SideMark`, `Box`, `LineSideMark`), `GridTicks`, `ForeColor`, `MarkColor`, `ToolTip`. |
+| `ChartScaleBreakStyle` | `ChartAxis.ScaleBreakStyle`: `Enabled` leaves out the ranges the data skips, up to `MaxNumberOfBreaks`, once they take `CollapsibleSpaceThreshold` percent of the axis; `BreakLineStyle` (`Ragged`, `Wave`, `Straight`, `None`), `Spacing`, `StartFromZero`, `LineColor`, `LineWidth`, `LineDashStyle`. |
 | `ChartStripLine` | A band or line at a value of an axis: `IntervalOffset`, `StripWidth` (0 is a line), `Interval` to repeat it, `Text` with `TextAlignment` (or its column `Alignment` and row `LineAlignment`) and `TextOrientation`, `BackColor`, `BorderColor`, `BorderWidth`, `BorderDashStyle`. |
 | `ChartLegend` | `Name`, `Position` (`ChartDocking`), `Alignment` (`Near`, `Center`, `Far`), `LegendStyle` and `TableStyle` (or `Orientation`), `TextColor`, `BackgroundColor`, `BorderColor`, `BorderWidth`, `Font`, `IsTextAutoFit`, `AutoFitMinFontSize`, `Title` with its font, colours, alignment and `TitleSeparator`, `InterlacedRows`, `Visible`. Empty `Legends` shows one implicit legend on the right while `ShowLegend` is on. |
 | `LegendItem` | An entry of the application's own in `CustomItems`, after those of the series: `Text`, `Color`, `SymbolType` (`Rectangle`, `Circle`, `Line`, `Marker`), marker, border and shadow settings, `ToolTip`, `Enabled`. With `Cells` it is a row of `LegendCell`s (`CellType`, `Text`, `CellSpan`, `Alignment`, colours, `Font`, `ToolTip`). |
@@ -51,6 +52,14 @@ Labels (`LabelStyle`), grids, tick marks (`MajorTickMark`, `MinorTickMark`: `Ena
 `LineWidth`, `LineDashStyle`) and strip lines have an `Interval`, `IntervalType` and `IntervalOffset` of their own; left alone they
 follow the axis. Dates added to a series give the axis steps of the calendar; `XValueType` and `YValueType` say so for numbers
 that stand for dates.
+
+`Crossing` is the value of an axis at which the axis across it runs (`YAxis.Crossing = 0` puts the categories at zero);
+`IsMarksNextToAxis = false` leaves marks and labels at the edge. `ArrowStyle` ends an axis in an arrow, `IsInterlaced` shades
+every second step, `LogarithmBase` sets the factor between two steps of a logarithmic axis, and `IntervalAutoMode` says whether
+an axis takes about five steps or as many as it has room for.
+
+An area with `AlignWithChartArea` lines up with the area of that name: `AlignmentOrientation` picks the edges, `AlignmentStyle`
+whether outer edges, plots, views and cursors go together.
 
 A title or a legend sits at its side of the chart. `Position` of a title and `ElementPosition` of a legend put it at a place in
 percent of the chart instead, where it takes no room; `DockedToChartArea` names the area it belongs to, on its plot or, with

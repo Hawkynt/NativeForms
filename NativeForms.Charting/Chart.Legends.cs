@@ -28,7 +28,7 @@ public partial class Chart {
   }
 
   /// <summary>The shown area a title or a legend is placed by, or <see langword="null"/> for the chart.</summary>
-  private ChartArea? AreaNamed(string name) => name.Length > 0 && _areas?.FindByName(name) is { Visible: true } area ? area : null;
+  internal ChartArea? AreaNamed(string name) => name.Length > 0 && _areas?.FindByName(name) is { Visible: true } area ? area : null;
 
   /// <summary>Places the titles and legends that belong to an area, on its plot or beside its axes.</summary>
   private void LayoutDocked(ChartArea area, ref Rectangle bounds, Font font, bool inside) {

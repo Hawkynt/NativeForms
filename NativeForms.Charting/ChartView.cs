@@ -77,6 +77,7 @@ public sealed class ChartScaleView : ChartElement {
 
     storage = value;
     this.Changed();
+    (_axis.Parent as ChartArea)?.ShareView(_axis);
   }
 
   /// <summary>Where the view starts; <see cref="double.NaN"/> (the default) at the start of the axis.</summary>
@@ -336,6 +337,7 @@ public sealed class ChartCursor : ChartElement {
 
     storage = value;
     this.Repaint();
+    _area.ShareCursor(this);
   }
 
   /// <summary>Which of the area's axes the cursor belongs to.</summary>

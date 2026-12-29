@@ -2648,6 +2648,9 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Hit testing tells grid lines, strip lines, tick marks, a legend's title and header and the parts of a scroll bar
     apart (#1098); `Series.Label` and `AxisLabel` stand for points without their own, places are settable as a whole,
     the text of a strip line has a column, a row and a direction.
+  - [x] Axes (#1098): `Crossing` with marks beside the axis or at the edge, arrows, interlaced steps, the base of a
+    logarithmic scale, five or as many steps as fit; scale breaks after DataVisualization's rules. Areas line up their
+    edges, plots, views and cursors.
   - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
   - [ ] Series on `X2Axis` with a scale of its own (#1098)
   - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,

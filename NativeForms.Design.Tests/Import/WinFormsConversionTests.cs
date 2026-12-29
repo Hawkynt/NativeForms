@@ -2673,6 +2673,35 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  // #1098: where axes run, what they leave out, and areas in line.
+  [Test]
+  public void Given_a_chart_with_crossing_and_broken_axes_and_aligned_areas_Then_they_convert_and_compile() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            var main = chart1.ChartAreas[0];
+            main.AxisX.Crossing = double.MaxValue;
+            main.AxisX.IsMarksNextToAxis = false;
+            main.AxisX.ArrowStyle = AxisArrowStyle.SharpTriangle;
+            main.AxisX.IntervalAutoMode = IntervalAutoMode.VariableCount;
+            main.AxisY.IsInterlaced = true;
+            main.AxisY.InterlacedColor = System.Drawing.Color.Beige;
+            main.AxisY.LogarithmBase = 2;
+            main.AxisY.ScaleBreakStyle.Enabled = true;
+            main.AxisY.ScaleBreakStyle.BreakLineStyle = (BreakLineStyle)BreakLineStyle.Parse(typeof(BreakLineStyle), "Wave");
+            main.AxisY.ScaleBreakStyle.StartFromZero = StartFromZero.No;
+            main.AxisY.ScaleBreakStyle.LineDashStyle = ChartDashStyle.Dash;
+            var second = new ChartArea("Volume") { AlignWithChartArea = "ChartArea1", AlignmentStyle = AreaAlignmentStyles.PlotPosition | AreaAlignmentStyles.Cursor };
+            second.AlignmentOrientation = AreaAlignmentOrientations.All;
+            chart1.ChartAreas.Add(second);
+            chart1.ResetAutoValues();
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+  }
+
   // #1098: a solution's own type in a namespace below System.Windows.Forms is none of the framework's.
   [Test]
   public void Given_a_nested_type_declared_below_the_Windows_Forms_namespace_Then_it_keeps_its_name() {

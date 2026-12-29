@@ -99,6 +99,7 @@ internal sealed partial class WinFormsRewriter {
     ("ChartArea", "Axes") => "Axis[]",
     ("Axis", "ScaleView") => "AxisScaleView",
     ("Axis", "ScrollBar") => "AxisScrollBar",
+    ("Axis", "ScaleBreakStyle") => "AxisScaleBreakStyle",
     ("ViewEventArgs" or "CursorEventArgs" or "ScrollBarEventArgs" or "AxisScrollBar" or "HitTestResult", "Axis") => "Axis",
     ("ViewEventArgs" or "CursorEventArgs" or "ScrollBarEventArgs" or "AxisScrollBar" or "HitTestResult", "ChartArea") => "ChartArea",
     ("HitTestResult", "Series") => "Series",
