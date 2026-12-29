@@ -2357,7 +2357,8 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `ToggleSwitch` (owner) — themed pill + thumb, accent when on, optional caption, click/Space (snap, no animation yet)
 - [x] `SplitButton` / `DropDownButton` (owner) — shared `DropDownButtonBase` over the MenuDropDown engine; SplitButton gates its main action through `ICommand`
 - [x] `Expander` (owner) — collapsible header (themed triangle + caption, click/Space) +
-      content whose child peers hide while collapsed; height restores on expand
+      content whose child peers hide while collapsed; height restores on expand. Docked children lie
+      below the header (`ExpanderTests`)
 - [x] `Accordion` / `AccordionPane` (owner) — Outlook-style stack of collapsible panes hosting real
       nested children; `Single`/`Multiple` `ExpandMode`, `SelectedIndex`/`SelectedPane` +
       `SelectedIndexChanged`, cancelable `PaneExpanding` plus `PaneExpanded`/`PaneCollapsed`,
