@@ -18,6 +18,8 @@
     <None Include="Import/Mappings/*.json" Link="mappings/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- The public API of the controls the toolkit ports (WinFormsPort.cs), for binding an application's code, and of the DataVisualization chart (ChartSourceCopy.cs). -->
     <EmbeddedResource Include="Import/Ports/*.api.txt" LogicalName="%(Filename)%(Extension)" />
+    <!-- The types of WPF, WinUI and MAUI for the XAML import (XamlDialect.cs), written by tests/xaml-model/types. -->
+    <EmbeddedResource Include="Import/Xaml/Types/*.txt" LogicalName="xaml-types.%(Filename)" />
   </ItemGroup>
 
   <ItemGroup>

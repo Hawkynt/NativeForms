@@ -36,6 +36,7 @@
     <None Include="Assist\Transcripts\*.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- Recorded HTTP responses for the vendor providers (AnthropicChatProviderTests, ...). -->
     <None Include="Assist\Fixtures\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Import\Fixtures\*" CopyToOutputDirectory="PreserveNewest" />
     <!-- A font of our own (WinFormsDrawingConversionTests). -->
     <None Include="..\NativeForms.Tests\Fixtures\Fonts\shapes.ttf" Link="shapes.ttf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
