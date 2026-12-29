@@ -7,6 +7,50 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms.Charting;
 
 public partial class Chart {
+  /// <summary>
+  /// What a docked legend may take of the chart: one part in <paramref name="Share"/> of its width or height, nothing at
+  /// 0; at its own side or, <paramref name="Moved"/>, below (beside, when it is docked above or below). Where it has to be
+  /// <paramref name="Whole"/>, a cut or missing item rules the step out.
+  /// </summary>
+  private readonly record struct LegendRoom(int Share, bool Moved = false, bool Whole = false);
+
+  /// <summary>One try to lay the chart out: what legends may take, and what became of them.</summary>
+  private struct LegendPass {
+    public LegendRoom Room;
+    public bool TakesWidth, TakesHeight, Cut;
+  }
+
+  // Half of the chart is DataVisualization's Legend.MaximumAutoSize. There the axis labels may use up the other half; the
+  // steps after the first are the toolkit's own.
+  private static readonly LegendRoom[] _legendRooms = [new(2), new(3, Whole: true), new(2, Moved: true, Whole: true), new(3, Moved: true, Whole: true), new(3), new(0)];
+
+  private LegendPass _legendPass;
+
+  /// <summary>Whether every plot keeps a third of the chart in the direction the legends take room from.</summary>
+  private bool LeavesPlots(Size chart) {
+    var pass = _legendPass;
+    if (!pass.TakesWidth && !pass.TakesHeight)
+      return true;
+    if (_areas is not { Count: > 0 } areas)
+      return Leaves(this.ImplicitArea, 1);
+
+    var stacked = 0;
+    foreach (var area in areas.Items)
+      if (area.Visible && area.OuterPlace is not { Auto: false })
+        ++stacked;
+    foreach (var area in areas.Items)
+      if (area.Visible && area.OuterPlace is not { Auto: false } && !Leaves(area, stacked))
+        return false;
+    return true;
+
+    // A plot the application placed is where it is, whatever the legends do. A pie or a radar has the whole area.
+    bool Leaves(ChartArea area, int count) {
+      var plot = area.Context.UsesAxes ? area.Context.PlotArea : area.Context.Bounds;
+      return area.InnerPlace is { Auto: false }
+        || (!pass.TakesWidth || plot.Width * 3 >= chart.Width) && (!pass.TakesHeight || plot.Height * 3 * count >= chart.Height);
+    }
+  }
+
   private void LayoutLegends(ref Rectangle bounds, Font font) {
     if (_legends is { Count: > 0 } legends) {
       foreach (var legend in legends.Items)
@@ -43,7 +87,7 @@ public partial class Chart {
     if (_legends is { Count: > 0 } legends)
       foreach (var legend in legends.Items)
         if (legend.IsDockedInsideChartArea == inside && legend.Place is not { Auto: false } && ReferenceEquals(this.AreaNamed(legend.DockedToChartArea), area))
-          this.LayoutLegend(legend, ref bounds, font);
+          this.LayoutLegend(legend, ref bounds, font, inside);
   }
 
   /// <summary>An element's place at a side of the room there is, which it takes from the room.</summary>
@@ -82,13 +126,22 @@ public partial class Chart {
   private static Font Smaller(Font font, ChartLegend legend, float by)
     => by <= 0 || font.SizeInPoints <= legend.AutoFitMinFontSize ? font : new(font.Family, Math.Max(legend.AutoFitMinFontSize, font.SizeInPoints - by), font.Style);
 
-  private void LayoutLegend(ChartLegend legend, ref Rectangle bounds, Font font) {
+  private void LayoutLegend(ChartLegend legend, ref Rectangle bounds, Font font, bool inside = false) {
     legend.Items.Clear();
     legend.Bounds = Rectangle.Empty;
     var own = legend.Font ?? font;
     legend.ResolvedFont = own;
-    if (!legend.Visible || legend.Position == ChartDocking.None)
+    var position = legend.Position;
+    if (!legend.Visible || position == ChartDocking.None)
       return;
+
+    // Only a legend at a side takes room from a plot; one in a corner, inside or placed by percent lies over it.
+    var allowed = _legendPass.Room;
+    var takes = !inside && legend.Place is not { Auto: false } && position is ChartDocking.Left or ChartDocking.Right or ChartDocking.Top or ChartDocking.Bottom;
+    if (takes && allowed.Share == 0)
+      return;
+    if (takes && allowed.Moved)
+      position = position is ChartDocking.Left or ChartDocking.Right ? ChartDocking.Bottom : ChartDocking.Right;
 
     if (_series is not null)
       foreach (var series in _series.Items)
@@ -105,7 +158,6 @@ public partial class Chart {
 
     var padding = this.Scale(legend.Padding);
     var spacing = this.Scale(legend.ItemSpacing);
-    var position = legend.Position;
     var sideways = position is ChartDocking.Left or ChartDocking.Right or ChartDocking.Floating;
     var vertical = (legend.LegendStyle, legend.TableStyle) switch {
       (LegendStyle.Column, _) => true,
@@ -126,7 +178,9 @@ public partial class Chart {
     var room = placed?.Size ?? bounds.Size;
     if (placed is { } small) // a small place given by the application is used up to its edges
       padding = Math.Min(padding, Math.Min(small.Width, small.Height) / 10);
-    var maxWidth = vertical && placed is null ? Math.Max(1, room.Width / 2) : Math.Max(1, room.Width - padding * 2);
+    var share = takes ? allowed.Share : 2;
+    var maxWidth = Math.Max(1, ((vertical || takes && sideways) && placed is null ? room.Width / share : room.Width) - padding * 2);
+    var maxHeight = Math.Max(0, takes && !sideways ? room.Height / share : room.Height);
 
     var table = details?.IsTable == true;
     if (table)
@@ -138,10 +192,11 @@ public partial class Chart {
 
     // The own font, or a smaller one in which everything is shown whole; the own one again when none is small enough.
     Size content;
+    bool tooTall;
     for (var smaller = 0;; ++smaller) {
       legend.ResolvedFont = Smaller(own, legend, smaller);
       content = table ? this.MeasureTable(legend, details!, smaller, maxWidth, vertical, spacing) : this.MeasureItems(legend, maxWidth, vertical, spacing);
-      var tooTall = content.Height + headingHeight + padding * 2 > room.Height;
+      tooTall = content.Height + headingHeight + padding * 2 > maxHeight;
       if (!legend.IsTextAutoFit || !vertical && placed is null && !tooTall || content.Width <= maxWidth && !tooTall)
         break;
       if (legend.ResolvedFont.SizeInPoints > legend.AutoFitMinFontSize)
@@ -154,7 +209,16 @@ public partial class Chart {
       break;
     }
 
-    var extent = new Size(Math.Max(Math.Min(content.Width, maxWidth), Math.Min(heading.Width, maxWidth)) + padding * 2, Math.Min(content.Height + headingHeight + padding * 2, Math.Max(0, room.Height)));
+    var extent = new Size(Math.Max(Math.Min(content.Width, maxWidth), Math.Min(heading.Width, maxWidth)) + padding * 2, Math.Min(content.Height + headingHeight + padding * 2, maxHeight));
+    if (takes) {
+      _legendPass.TakesWidth |= sideways;
+      _legendPass.TakesHeight |= !sideways;
+      _legendPass.Cut |= tooTall || content.Width > maxWidth || heading.Width > maxWidth;
+      if (!vertical && !table)
+        foreach (var item in legend.Items) // clamped to the width of a row
+          _legendPass.Cut |= item.Bounds.Width >= maxWidth;
+    }
+
     var gap = this.Scale(8);
     var box = placed is { } given ? legend.Place!.HasSize ? given : new(given.Location, extent) : position switch {
       ChartDocking.TopLeft => new(bounds.Location, extent),

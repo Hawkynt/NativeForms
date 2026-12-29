@@ -626,6 +626,9 @@ internal sealed class AxisLayout {
   public bool Staggered;
   public bool Fitted;
 
+  /// <summary>Whether labels beside the plot were too long in every look and end in an ellipsis.</summary>
+  public bool Cut;
+
   /// <summary>The lines of the labels broken into several, or <see langword="null"/> while none is.</summary>
   public string[]?[]? Lines;
 
@@ -674,7 +677,7 @@ internal sealed class AxisLayout {
   public void Reset() {
     this.Count = this.Slots = 0;
     this.Segments = null;
-    this.Shown = this.OwnLabels = this.HasCustomLabels = this.Zoomed = false;
+    this.Shown = this.Cut = this.OwnLabels = this.HasCustomLabels = this.Zoomed = false;
     this.IntervalType = ChartIntervalType.Number;
     this.ValueType = ChartValueType.Auto;
     this.Bounds = this.TitleBounds = Rectangle.Empty;

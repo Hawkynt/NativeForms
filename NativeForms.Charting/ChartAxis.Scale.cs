@@ -64,8 +64,8 @@ public partial class ChartAxis {
     }
   }
 
-  /// <summary>How many steps to aim at along a length.</summary>
-  internal int StepsFor(int length, int stepLength) => this.IntervalAutoMode == ChartIntervalAutoMode.FixedCount ? 5 : Math.Clamp(length / stepLength, 2, 10);
+  /// <summary>How many ticks to aim at along a length; fewer than three would leave most of a short plot empty.</summary>
+  internal int StepsFor(int length, int stepLength) => this.IntervalAutoMode == ChartIntervalAutoMode.FixedCount ? 5 : Math.Clamp(length / stepLength, 3, 10);
 
   /// <summary>The base of a logarithmic axis: the factor between two of its steps.</summary>
   public double LogarithmBase {
