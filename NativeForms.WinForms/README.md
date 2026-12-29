@@ -56,6 +56,8 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - `BindableComponent`, the base of an own component with `DataBindings` and a `BindingContext`, and `BaseCollection`, the base of a read-only collection over an `ArrayList`.
 - `SystemIcons.GetStockIcon`: the platform's own icon where `SystemIcons` has one for the stock icon, the application icon otherwise, at 16 pixels with `SmallIcon` or the size asked for.
 - The .NET Framework `DataGrid`'s members on its successor, `DataGridView`: `DataGridCell`, `GridLineStyle` with `DataGridLineStyle`, `HitTest(Point)`, `GetCellBounds(DataGridCell)`, `GetCurrentCellBounds`, `BeginEdit`/`EndEdit` with a column, `IsSelected`, `UnSelect`, `IsExpanded` and a column's `MappingName`, which binds it to the field of a `DataTable`.
+- `DataGrid`, `DataGridTableStyle`, `DataGridColumnStyle`, `DataGridTextBoxColumn` and `DataGridBoolColumn` of the .NET Framework for code that derives from them or uses the caption, per-grid sorting, `ListManager`, the scroll bars or several table styles: a `DataGridView` whose column styles paint, read, edit and commit their own cells. It shows one table; the navigation members do nothing.
+- `StatusBarCompat.AddPanelClick`: the .NET Framework's `StatusBar.PanelClick` on a `StatusStrip`, for every mouse button, with `StatusBarPanelClickEventArgs`.
 - No reflection: trim- and NativeAOT-safe.
 
 ## 🚀 Quick start

@@ -131,6 +131,18 @@ public static class DataGridCompat {
     /// <see cref="DataGridView"/> shows one table without relations.
     /// </summary>
     public bool IsExpanded(int rowNumber) => false;
+
+    /// <summary>Does nothing, where WinForms' <c>DataGrid.Expand</c> showed a row's links: the grid shows one table (#1135).</summary>
+    public void Expand(int row) { }
+
+    /// <summary>Does nothing, where WinForms' <c>DataGrid.Collapse</c> hid a row's links (#1135).</summary>
+    public void Collapse(int row) { }
+
+    /// <summary>Does nothing, where WinForms' <c>DataGrid.NavigateTo</c> showed the related rows: show them in a grid of their own (#1135).</summary>
+    public void NavigateTo(int rowNumber, string relationName) { }
+
+    /// <summary>Does nothing, where WinForms' <c>DataGrid.NavigateBack</c> left the related rows (#1135).</summary>
+    public void NavigateBack() { }
   }
 
   /// <summary>The field each column of a <c>MappingName</c> reads.</summary>

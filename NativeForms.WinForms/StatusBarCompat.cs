@@ -40,10 +40,24 @@ public enum StatusBarPanelStyle {
   OwnerDraw = 2,
 }
 
+/// <summary>A click on a panel of a removed <c>StatusBar</c>, as <c>System.Windows.Forms.StatusBarPanelClickEventArgs</c> (#1135):
+/// the status label the panel became, and the button, clicks and place in the bar.</summary>
+public class StatusBarPanelClickEventArgs : MouseEventArgs {
+  /// <summary>A click on <paramref name="statusBarPanel"/>.</summary>
+  public StatusBarPanelClickEventArgs(ToolStripStatusLabel statusBarPanel, MouseButtons button, int clicks, int x, int y) : base(button, clicks, x, y, 0)
+    => this.StatusBarPanel = statusBarPanel;
+
+  /// <summary>The label clicked.</summary>
+  public ToolStripStatusLabel StatusBarPanel { get; }
+}
+
+/// <summary>Handles a click on a panel, as <c>System.Windows.Forms.StatusBarPanelClickEventHandler</c> (#1135).</summary>
+public delegate void StatusBarPanelClickEventHandler(object sender, StatusBarPanelClickEventArgs e);
+
 /// <summary>
-/// What the removed status bar (#762) had and the status strip it becomes does not: <c>StatusBar.ShowPanels</c>, and
-/// <c>StatusBarPanel.MinWidth</c>, the narrowest a panel of a fixed width gets. Raising it widens such a label that is
-/// narrower.
+/// What the removed status bar (#762) had and the status strip it becomes does not: <c>StatusBar.ShowPanels</c>,
+/// <c>StatusBar.PanelClick</c> of every mouse button (#1135), and <c>StatusBarPanel.MinWidth</c>, the narrowest a panel of
+/// a fixed width gets. Raising it widens such a label that is narrower.
 /// </summary>
 public static class StatusBarCompat {
   /// <summary>The minimum width of a panel that never set one, as in Windows Forms.</summary>
@@ -94,6 +108,54 @@ public static class StatusBarCompat {
     ArgumentNullException.ThrowIfNull(text);
     foreach (var item in bar.Items)
       item.Available = value != (item == text);
+  }
+
+  /// <summary>The handlers of each bar's panel clicks, and the label that shows its text, which is no panel.</summary>
+  private static readonly ConditionalWeakTable<StatusStrip, PanelClicks> _clicks = new();
+
+  private sealed class PanelClicks {
+    public StatusBarPanelClickEventHandler? Handler;
+    public ToolStripStatusLabel? Text;
+    public ToolStripItem? Pressed;
+    public int Clicks;
+  }
+
+  /// <summary>
+  /// Calls <paramref name="handler"/> for a click of any mouse button on a label of the bar, as WinForms'
+  /// <c>StatusBar.PanelClick</c>.
+  /// </summary>
+  /// <param name="bar">The status bar.</param>
+  /// <param name="handler">What to call.</param>
+  /// <param name="text">The label that shows the bar's text where the import gave it one; clicks on it are not a panel's.</param>
+  public static void AddPanelClick(StatusStrip bar, StatusBarPanelClickEventHandler? handler, ToolStripStatusLabel? text = null) {
+    ArgumentNullException.ThrowIfNull(bar);
+    if (!_clicks.TryGetValue(bar, out var clicks)) {
+      _clicks.Add(bar, clicks = new());
+      bar.MouseDown += PressPanel;
+      bar.MouseUp += ReleasePanel;
+    }
+
+    clicks.Handler += handler;
+    clicks.Text ??= text;
+  }
+
+  /// <summary>Takes a handler <see cref="AddPanelClick"/> added away again.</summary>
+  public static void RemovePanelClick(StatusStrip bar, StatusBarPanelClickEventHandler? handler) {
+    ArgumentNullException.ThrowIfNull(bar);
+    if (_clicks.TryGetValue(bar, out var clicks))
+      clicks.Handler -= handler;
+  }
+
+  private static void PressPanel(object? sender, MouseEventArgs e) {
+    if (sender is StatusStrip bar && _clicks.TryGetValue(bar, out var clicks))
+      (clicks.Pressed, clicks.Clicks) = (bar.GetItemAt(e.Location), Math.Max(1, e.Clicks));
+  }
+
+  private static void ReleasePanel(object? sender, MouseEventArgs e) {
+    if (sender is not StatusStrip bar || !_clicks.TryGetValue(bar, out var clicks) || clicks.Handler is not { } handler)
+      return;
+    if (bar.GetItemAt(e.Location) is ToolStripStatusLabel { Enabled: true } panel && ReferenceEquals(panel, clicks.Pressed) && !ReferenceEquals(panel, clicks.Text))
+      handler(bar, new(panel, e.Button, clicks.Clicks, e.X, e.Y));
   }
 
   private static void HideAdded(object? sender, ToolStripItemEventArgs e) {
