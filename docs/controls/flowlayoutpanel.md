@@ -64,7 +64,8 @@ common members of [`Control`](control.md).
   stretching within a row/column); every child keeps its own `Size` at the flow position.
 - **Children start without a margin** (WinForms gives most 3 on every side). `ChildSpacing = ContainerSpacing.WindowsForms`
   spaces them as WinForms does; converted forms use it.
-- **A flow break also counts with `WrapContents` off**, where WinForms ignores it.
+- **A flow break also counts with `WrapContents` off**, where WinForms ignores it. The importer leaves out the breaks of a
+  panel that never wraps.
 - The container's `Padding` insets the flow area like WinForms, but `RightToLeft` and `BottomUp` flows start at the padded
-  edge, where WinForms shifts them by the left or top padding once more; `FlowDirection`/`WrapContents`
-  match.
+  edge, where WinForms puts the children off by the left or top padding once more, away from that edge. The importer writes
+  such a padding with all of it on the right (bottom), which looks the same; `FlowDirection`/`WrapContents` match.

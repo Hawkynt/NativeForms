@@ -14,9 +14,11 @@ SnippetForm.Designer.cs | Form.MainMenuStrip | Same | 1
 SnippetForm.Designer.cs | Form.Name | Same | 1
 SnippetForm.Designer.cs | Form.StartPosition | Convert | 1
 SnippetForm.Designer.cs | Form.Text | Same | 1
+SnippetForm.Designer.cs | MenuStrip | Adjusted | 1
 SnippetForm.Designer.cs | MenuStrip.Dock | Convert | 1
 SnippetForm.Designer.cs | MenuStrip.Location | Same | 1
 SnippetForm.Designer.cs | MenuStrip.Name | Same | 1
+SnippetForm.Designer.cs | MenuStrip.Padding | Same | 1
 SnippetForm.Designer.cs | MenuStrip.Size | Same | 1
 SnippetForm.Designer.cs | MenuStrip.TabIndex | Same | 1
 SnippetForm.Designer.cs | ToolStripMenuItem.Click | Same | 3
@@ -99,6 +101,7 @@ SnippetForm.Designer.cs | this.menuStrip1.Dock | Mapped | 1
 SnippetForm.Designer.cs | this.menuStrip1.Items.AddRange | Mapped | 1
 SnippetForm.Designer.cs | this.menuStrip1.Location | Mapped | 1
 SnippetForm.Designer.cs | this.menuStrip1.Name | Mapped | 1
+SnippetForm.Designer.cs | this.menuStrip1.Padding | Mapped | 1
 SnippetForm.Designer.cs | this.menuStrip1.PerformLayout | Mapped | 1
 SnippetForm.Designer.cs | this.menuStrip1.ResumeLayout | Mapped | 1
 SnippetForm.Designer.cs | this.menuStrip1.Size | Mapped | 1

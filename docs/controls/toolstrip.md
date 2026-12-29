@@ -48,11 +48,13 @@ holds the members below; the defaults in brackets are the ones `MenuStrip`/`Stat
 | `HasOverflow` | `bool` (get) | | Whether the bar currently shows the chevron. |
 | `OverflowButtonBounds` | `Rectangle` (get) | | Where the chevron is; empty without one. |
 | `OverflowButton` | `ToolStripOverflowButton` (get) | | The chevron as an item: its `Bounds` and `Placement` follow the overflow, `ShowDropDown()` opens it, its `DropDown` is a `ToolStripOverflow`. The strip's own, not one of its `Items` (`Owner` is `null`). |
-| `GripStyle` | `ToolStripGripStyle` | `Hidden` | `Visible` paints a dotted grip at the leading edge and moves the items past it. |
+| `GripStyle` | `ToolStripGripStyle` | `Hidden` | `Visible` paints a dotted grip at the leading edge and moves the items past it. A derived strip changes the default with `DefaultGripStyle`. |
 | `GripMargin` | `Padding` | `2` | The space around the grip; a derived strip changes the default with `DefaultGripMargin`. |
 | `GripRectangle` | `Rectangle` (get) | | Where the grip is; empty while hidden. |
 | `ImageList` | `ImageList?` | `null` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms (the only image list WinForms has); an item's own list wins. Kept on `Items`, so the strip has no extra field. |
 | `ImageScalingSize` | `Size` | `16×16` | The icon box of items with `ImageScaling = SizeToFit`. Icons scale by whole factors only, so they stay crisp. |
+| `ChildSpacing` | `ContainerSpacing` | `None` | With `WindowsForms`, items without an assigned `Margin` have the one of Windows Forms (0, 1, 0, 2 for most), and rows and the grip are as large as there. Converted strips use it; a derived class overrides `DefaultChildSpacing`. |
+| `Padding` | `Padding` | `0` | Keeps the items, the grip and the overflow button off the strip's edges, inside a `BorderStyle`; an auto-sized strip grows by it. |
 | `RenderMode` | `ToolStripRenderMode` | `ManagerRenderMode` | `Professional` or `System` picks a stock renderer, `ManagerRenderMode` follows `ToolStripManager.Renderer`. Setting `Custom` throws; assigning a renderer sets it. |
 | `Renderer` | `ToolStripRenderer` | | The renderer that paints the bar. Assigning `null` returns to `ManagerRenderMode`. `RendererChanged` follows. |
 | `ShowItemToolTips` | `bool` | `true` (`false`) | Whether hovering an item shows its `ToolTipText`. A derived strip changes the default with `DefaultShowItemToolTips`. |
@@ -369,8 +371,11 @@ control's text.
 
 - **`Dock` defaults to `None`**, where WinForms docks the strip at the top. The WinForms importer writes
   WinForms' `Dock` out for a strip whose form does not set it (#546).
+- **Paddings and item margins start at 0** (WinForms: a `Padding` of 0, 0, 1, 0 and items with 0, 1, 0, 2). The importer
+  writes the padding out and sets `ChildSpacing = ContainerSpacing.WindowsForms`, so a converted strip looks the same.
 - **`GripStyle` defaults to `Hidden` outside a `ToolStripPanel`** (WinForms: `Visible`): only a strip in a panel
   (a `ToolStripContainer`'s edges included) can be dragged by it, so only there does it show one unless set.
+  The importer writes `Visible` out where the original does not set it, as the items start behind the grip.
 - **An item's `Paint` handler draws in strip coordinates**, with the item's `Bounds` as
   `ClipRectangle`; WinForms translates the graphics to the item.
 - **Icons scale by whole factors** to `ImageScalingSize`, so a 16 px icon in a 24 px box stays 16 px

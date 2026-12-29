@@ -397,6 +397,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     if (this.InPlacePalette(node) is { } recoloured)
       return recoloured;
     this.NoteLoss(node);
+    if (this.FlowPadding(node) is { } padding)
+      return node.WithLeft((ExpressionSyntax)this.Visit(node.Left)!).WithRight(padding);
     var visited = (AssignmentExpressionSyntax)base.VisitAssignmentExpression(node)!;
     if (this.SynchronizingObject(node, visited) is { } synchronized)
       return synchronized;

@@ -62,7 +62,7 @@ internal sealed partial class WinFormsRewriter {
           rewritten.Add(parsed.WithLeadingTrivia(leading).WithTrailingTrivia(statement.GetTrailingTrivia()));
         }
       } else {
-        rewritten = this.Statements(statement).ToList();
+        rewritten = this.IgnoredFlowBreak(statement) ? [] : this.Statements(statement).ToList();
         if (_initializing && rewritten.Count != 0)
           rewritten.AddRange(this.ChartingDefaults(statement));
         if (rewritten.Count != 0)

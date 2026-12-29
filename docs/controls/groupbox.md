@@ -22,7 +22,7 @@ form.Controls.Add(group);
 |---|---|---|---|
 | `AutoSize` | `bool` | `false` | Fits the group box to its children plus its frame lines, its caption band and its `Padding`, the same rules as [`Panel.AutoSize`](panel.md). `AutoSizeChanged` reports a change |
 | `AutoSizeMode` | `AutoSizeMode` | `GrowOnly` | `GrowOnly` grows to fit and never shrinks; `GrowAndShrink` fits exactly |
-| `ChildSpacing` | `ContainerSpacing` | `None` | With `WindowsForms`, children without an assigned `Margin` have the one of Windows Forms (it counts for `AutoSize`), the frame line lies within the `Padding`, and `AutoSize` leaves the caption's height free below the children; otherwise the frame takes a pixel beside the padding and the box ends at its children. A derived class overrides `DefaultChildSpacing` |
+| `ChildSpacing` | `ContainerSpacing` | `None` | With `WindowsForms`, children without an assigned `Margin` have the one of Windows Forms (it counts for `AutoSize`), the frame line lies within the `Padding`, a box without a `Text` keeps the height of a text line above them, and `AutoSize` leaves the caption's height free below the children; otherwise the frame takes a pixel beside the padding and the box ends at its children. A derived class overrides `DefaultChildSpacing` |
 | `FlatStyle` | `FlatStyle` | `Standard` | `Standard` and `System` take the platform's frame where the backend offers one (see below); `Flat` and `Popup` always paint the toolkit's single-line frame in the theme's colours. Changing it on a live control swaps the peer, keeping the children. |
 | `Image` | `IImage?` | `null` | An optional icon rendered with the caption in the frame gap; `TextImageRelation` places it before or after the text. Changing it invalidates the control. |
 | `TextImageRelation` | `TextImageRelation` | `ImageBeforeText` | Where the `Image` sits relative to the caption; `TextBeforeImage` puts the icon after the text. The header is one horizontal strip, so the before/after values are the meaningful ones. |
@@ -66,7 +66,8 @@ showing should not change its rendering out from under the user. See [PRD §12](
 ## Differences from System.Windows.Forms.GroupBox
 
 - **Spacing**: `Padding` starts at 0 (WinForms: 3) and the frame line takes a pixel beside it. Converted forms set
-  `ChildSpacing = ContainerSpacing.WindowsForms` and a `Padding` of 3, so docked children cover the same rectangle.
+  `ChildSpacing = ContainerSpacing.WindowsForms` and a `Padding` of 3, so docked children cover the same rectangle, also
+  in a box without a `Text`, where the toolkit otherwise takes only the frame line's pixel.
 - **`AutoSize`** fits the content; WinForms, and `ContainerSpacing.WindowsForms`, add the caption's height once more below it.
 - **`FlatStyle`**: WinForms draws `Standard`, `Flat` and `Popup` the same (themed) and hands only `System`
   to the OS. NativeForms treats `Standard` like `System` — the platform frame where the backend has one,

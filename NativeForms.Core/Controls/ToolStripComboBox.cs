@@ -10,6 +10,9 @@ namespace Hawkynt.NativeForms;
 /// while the item sits in the overflow, where the item is listed with the combo's text.
 /// </summary>
 public class ToolStripComboBox : ToolStripControlHost {
+  /// <inheritdoc/>
+  private protected override Padding WindowsFormsMargin(bool status) => new(1, 0, 1, 0);
+
   private static readonly object _dropDownStyleChangedEvent = new();
   private static readonly object _textUpdateEvent = new();
   private static readonly object _selectedIndexChangedEvent = new();

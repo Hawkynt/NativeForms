@@ -285,16 +285,20 @@ public abstract partial class ToolStripItem {
 
   /// <summary>
   /// The space kept free around the item on the strip. Defaults to none — the button padding inside an
-  /// item already spaces a toolbar the way the platform does.
+  /// item already spaces a toolbar the way the platform does — or to what Windows Forms starts the item with on a
+  /// strip whose <see cref="ToolStripBase.ChildSpacing"/> says so.
   /// </summary>
   public Padding Margin {
     get => _settings?.Margin ?? this.DefaultMargin;
     set {
-      if (value == this.Margin)
+      // Kept even when it equals the default, which depends on the strip the item joins.
+      if (value == _settings?.Margin)
         return;
 
+      var old = this.Margin;
       this.Settings.Margin = value;
-      this.NotifyOwner();
+      if (old != value)
+        this.NotifyOwner();
     }
   }
 

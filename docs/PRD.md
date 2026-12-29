@@ -1057,6 +1057,27 @@ strategy (may differ per platform; note exceptions inline).
         group box's default `Padding` of 3, and reports reads of `Margin`. Acceptance: 189 containers and the margins of 36
         controls measured on real WinForms (`tests/container-margins`) agree (`ContainerMarginTests`,
         `WinFormsContainerSpacingImportTests`)
+  - [ ] Converted containers and strips look like the original (#1165): the toolkit's defaults stay, the importer writes values
+        that give the look of WinForms, and opts in where no value can. Acceptance: 401 containers and strips and the
+        margins of 30 strip items measured on real WinForms (`tests/container-margins`) agree (`ContainerMarginTests`)
+    - [x] `Padding` of a `ToolStrip`, `MenuStrip` or `StatusStrip` insets its items, grip, overflow button, hosted controls
+          and springs, moves the hit test and the menus with them, and adds to an auto-sized height and to the size in a
+          `ToolStripPanel`; it had no effect before (`StripPaddingTests`)
+    - [x] Item margins and default paddings of strips: `ToolStripBase.ChildSpacing` (or an overridden `DefaultChildSpacing`)
+          gives items without an assigned `Margin` the one of WinForms, rows and grip its size, and a status bar's right
+          `Padding` the size grip; `MenuStrip` and `StatusStrip` honour an item's `Margin`. The importer sets it and writes
+          the default `Padding` for every strip the original creates, not for a former `MainMenu`, `ToolBar` or `StatusBar`
+          (`ContainerMarginTests`, `WinFormsStripSpacingImportTests`)
+    - [x] The grip a tool strip starts with in WinForms: the importer writes `GripStyle = Visible` (an overridden
+          `DefaultGripStyle` in a derived strip), as the items start 7 pixels further right behind it
+    - [x] Padded flows from the right or the bottom: WinForms puts the children off by the left (top) padding once more, away
+          from the edge they start at; the importer writes the same padding with all of it on the right (bottom), which gives
+          those places, and reports a panel whose direction or padding is only known at run time
+          (`ContainerMarginTests`, `WinFormsLayoutLooksImportTests`)
+    - [x] Flow breaks of a panel that does not wrap: WinForms ignores them, the toolkit honours them; the importer leaves
+          those of a panel out whose `WrapContents` is only ever `false`, and reports one that switches
+    - [x] A `GroupBox` without a `Text`: with `ChildSpacing = WindowsForms` it keeps a text line above its children, with the
+          frame through its middle, as WinForms does; the toolkit's default stays the frame line's pixel
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;
         `TableLayoutPanel.LayoutSettings`/`FlowLayoutPanel.LayoutSettings` as views of the panel

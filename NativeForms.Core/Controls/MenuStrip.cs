@@ -68,7 +68,7 @@ public partial class MenuStrip : ToolStripBase {
   /// <inheritdoc/>
   internal override Rectangle ItemBounds(ToolStripItem item) {
     var index = this.Items.IndexOf(item);
-    return index < 0 || !item.Available ? Rectangle.Empty : new(this.ItemLeft(index), 0, this.ItemWidth(index, item), this.Height);
+    return index < 0 || !item.Available ? Rectangle.Empty : this.ItemSlot(index, item);
   }
 
   /// <summary>A menu bar creates a <see cref="ToolStripMenuItem"/>, or a <see cref="ToolStripSeparator"/> for the text <c>"-"</c>, as in Windows Forms.</summary>
@@ -290,7 +290,7 @@ public partial class MenuStrip : ToolStripBase {
   /// <summary>The Windows Forms default of 200×24.</summary>
   protected override Size DefaultSize => new(200, 24);
 
-  /// <summary>One text line plus the padding above and below it, or more for an item with a taller font or one the application measures taller.</summary>
+  /// <summary>One text line plus the room above and below it and the bar's padding, or more for an item with a taller font or one the application measures taller.</summary>
   private protected override int MinimumContentHeight {
     get {
       if (!this.AutoSize)
@@ -301,12 +301,18 @@ public partial class MenuStrip : ToolStripBase {
         if (this.Items[i] is { Available: true } item && (item.Font is not null || item is ToolStripMenuItem { OwnerDraw: true }))
           height = Math.Max(height, this.ItemSize(i, item).Height);
 
-      return height;
+      return height + this.RowMargin(0) + this.Padding.Vertical;
     }
   }
 
   /// <summary>The height a caption in <paramref name="font"/> needs on the bar.</summary>
-  private int LineHeight(Font font) => (this.Backend?.MeasureText("Ag", font).Height ?? 0) + 8;
+  private int LineHeight(Font font) => (this.Backend?.MeasureText("Ag", font).Height ?? 0) + (this.IsWindowsForms ? 4 : 8);
+
+  /// <inheritdoc/>
+  private protected override void OnStripLayoutChanged() {
+    _itemSizes = null; // the spacing counts in an item's height
+    base.OnStripLayoutChanged();
+  }
 
   private protected override void OnRealized(IControlPeer peer) {
     _itemSizes = null; // measurements now come from the live backend
@@ -364,17 +370,20 @@ public partial class MenuStrip : ToolStripBase {
     this.PaintBackgroundImage(g, full, e.ClipRectangle);
     this.PaintMdiGlyphs(g, theme);
 
-    var x = this.MdiLeadingWidth;
+    var padding = this.Padding;
+    var x = this.ItemsLeft;
+    var rowHeight = Math.Max(0, this.Height - padding.Vertical);
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
       if (!item.Available)
         continue;
 
       var width = this.ItemWidth(i, item);
-      var rect = new Rectangle(x, 0, width, this.Height);
+      var margin = item.Margin;
+      var rect = new Rectangle(x + margin.Left, padding.Top + margin.Top, width, Math.Max(0, rowHeight - margin.Vertical));
       var open = i == _openIndex;
       var active = open || (i == _hoverIndex && item.Enabled);
-      x += width;
+      x += width + margin.Horizontal;
       item.PaintBackgroundImage(g, rect, this.Backend);
       if (item is ToolStripMenuItem { OwnerDraw: true } drawn) {
         drawn.PaintOwnerDrawn(g, theme, i, rect, active);
@@ -396,7 +405,7 @@ public partial class MenuStrip : ToolStripBase {
       text.TextColor = !item.Enabled ? theme.DisabledText : active ? theme.SelectionText : theme.ControlText;
       text.TextDirection = ToolStripTextDirection.Horizontal;
       text.TextFormat = TextFormatFlags.VerticalCenter | TextFormatFlags.Left;
-      text.TextRectangle = new(rect.X + ItemPadding, 0, width - (2 * ItemPadding), this.Height);
+      text.TextRectangle = new(rect.X + ItemPadding, rect.Y, width - (2 * ItemPadding), rect.Height);
       renderer.DrawItemText(text);
     }
 
@@ -631,8 +640,14 @@ public partial class MenuStrip : ToolStripBase {
     }
   }
 
-  /// <summary>The top-level item's box on the bar: its offset and width, the bar's height.</summary>
-  private Rectangle ItemSlot(int index, ToolStripItem item) => new(this.ItemLeft(index), 0, this.ItemWidth(index, item), this.Height);
+  /// <summary>Where the first top-level item starts: within the padding, after a maximized child's window icon.</summary>
+  private int ItemsLeft => this.MdiLeadingWidth + this.Padding.Left;
+
+  /// <summary>The top-level item's box on the bar: its offset and width, the bar's height within its padding, less its margin.</summary>
+  private Rectangle ItemSlot(int index, ToolStripItem item) {
+    var (padding, margin) = (this.Padding, item.Margin);
+    return new(this.ItemLeft(index) + margin.Left, padding.Top + margin.Top, this.ItemWidth(index, item), Math.Max(0, this.Height - padding.Vertical - margin.Vertical));
+  }
 
   /// <inheritdoc/>
   internal override void ShowItemDropDown(ToolStripDropDownItem item) => this.OpenDropDown(this.Items.IndexOf(item));
@@ -646,13 +661,13 @@ public partial class MenuStrip : ToolStripBase {
     return this.PointToScreen(DropDownOrigin(this.ItemSlot(index, item), item.DropDownDirection, this.Engine.ComputeSize(item.DropDownItems)));
   }
 
-  /// <summary>The x-offset of the visible item at <paramref name="index"/>.</summary>
+  /// <summary>The x-offset of the visible item at <paramref name="index"/>, before its margin.</summary>
   private int ItemLeft(int index) {
-    var x = this.MdiLeadingWidth;
+    var x = this.ItemsLeft;
     for (var i = 0; i < index; ++i) {
       var item = this.Items[i];
       if (item.Available)
-        x += this.ItemWidth(i, item);
+        x += this.ItemWidth(i, item) + item.Margin.Horizontal;
     }
 
     return x;
@@ -660,17 +675,19 @@ public partial class MenuStrip : ToolStripBase {
 
   /// <summary>The index of the visible item under x-coordinate <paramref name="x"/>, or -1.</summary>
   private int ItemAt(int x) {
-    var left = this.MdiLeadingWidth;
+    var left = this.ItemsLeft;
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
       if (!item.Available)
         continue;
 
       var width = this.ItemWidth(i, item);
+      var margin = item.Margin;
+      left += margin.Left;
       if (x >= left && x < left + width)
         return i;
 
-      left += width;
+      left += width + margin.Right;
     }
 
     return -1;

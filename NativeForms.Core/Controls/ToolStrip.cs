@@ -44,6 +44,9 @@ public partial class ToolStrip : ToolStripBase {
   /// <summary>The thickness of the grip's dots column.</summary>
   internal const int GripThickness = 4;
 
+  /// <summary>The room the grip takes beside its margin: its dots, or the 3 pixels of Windows Forms' grip with its spacing.</summary>
+  private int GripExtent => this.IsWindowsForms ? 3 : GripThickness;
+
   private MenuDropDown? _dropDown;
   private int _hoverIndex = -1;
   private int _pressedIndex = -1;
@@ -186,7 +189,7 @@ public partial class ToolStrip : ToolStripBase {
   };
 
   /// <summary>In a <see cref="ToolStripPanel"/> the grip moves the strip, so it shows there by default.</summary>
-  private protected override ToolStripGripStyle DefaultGripStyle => this.Parent is ToolStripPanel ? ToolStripGripStyle.Visible : ToolStripGripStyle.Hidden;
+  protected override ToolStripGripStyle DefaultGripStyle => this.Parent is ToolStripPanel ? ToolStripGripStyle.Visible : ToolStripGripStyle.Hidden;
 
   /// <summary>Joining or leaving a panel turns the strip and shows or hides its default grip.</summary>
   protected override void OnParentChanged(EventArgs e) {
@@ -237,14 +240,16 @@ public partial class ToolStrip : ToolStripBase {
     if (always && this.CanOverflow)
       length += ChevronWidth;
     if (this.GripStyle == ToolStripGripStyle.Visible)
-      length += GripThickness + (vertical ? this.GripMargin.Vertical : this.GripMargin.Horizontal);
+      length += this.GripExtent + (vertical ? this.GripMargin.Vertical : this.GripMargin.Horizontal);
 
     var border = 2 * this.BorderWidth;
-    length = Math.Max(length, ChevronWidth) + border;
+    var padding = this.Padding;
+    length = Math.Max(length, ChevronWidth) + border + (vertical ? padding.Vertical : padding.Horizontal);
+    var beside = border + (vertical ? padding.Horizontal : padding.Vertical);
     var row = Math.Max(this.ImageScalingSize.Height, this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + (2 * ButtonPadding) + 1;
     var thickness = !this.AutoSize ? (vertical ? this.Width : this.Height)
-        : vertical ? Math.Max(across, this.ImageScalingSize.Width + (2 * ButtonPadding) + 1) + border
-        : Math.Max(row, across) + border;
+        : vertical ? Math.Max(across, this.ImageScalingSize.Width + (2 * ButtonPadding) + 1) + beside
+        : Math.Max(row, across) + beside;
     return new(length, thickness);
   }
 
@@ -311,14 +316,15 @@ public partial class ToolStrip : ToolStripBase {
   private protected override ToolStripLayoutStyle DefaultLayoutStyle => ToolStripLayoutStyle.StackWithOverflow;
 
   /// <summary>One row of items: an icon or a text line, whichever is taller, plus the button
-  /// padding above and below and the bottom border.</summary>
+  /// padding above and below, the bottom border and the strip's padding.</summary>
   private protected override int MinimumContentHeight {
     get {
       if (!this.AutoSize)
         return 0;
 
       var line = this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0;
-      return Math.Max(this.ImageScalingSize.Height, line) + (2 * ButtonPadding) + 1 + (2 * this.BorderWidth);
+      var around = this.RowPadding + (this.IsWindowsForms ? this.RowMargin(3) : 1);
+      return Math.Max(this.ImageScalingSize.Height, line) + around + (2 * this.BorderWidth) + this.Padding.Vertical;
     }
   }
 
@@ -337,6 +343,7 @@ public partial class ToolStrip : ToolStripBase {
   /// <summary>A new font measures the items anew, which moves the hosts behind them.</summary>
   private protected override void OnAppearanceChanged() {
     base.OnAppearanceChanged();
+    _sizes = null; // a separator of a vertical strip is as wide as the padding leaves it
     _layoutDirty = true;
     this.PerformLayout();
   }
@@ -562,7 +569,7 @@ public partial class ToolStrip : ToolStripBase {
   /// </summary>
   protected virtual void SetDisplayedItems() { }
 
-  /// <summary>The area the items share: the strip's client area less the grip and its margin.</summary>
+  /// <summary>The area the items share: the strip's client area less the border, the padding, the grip and its margin.</summary>
   protected internal override Size MaxItemSize => this.DisplayArea(this.IsVertical, out _).Size;
 
   /// <inheritdoc/>
@@ -587,23 +594,28 @@ public partial class ToolStrip : ToolStripBase {
     return true;
   }
 
-  /// <summary>The area the items share: the client area less the grip and its margin.</summary>
+  /// <summary>The area the items share: the client area less the border, the padding, the grip and its margin.</summary>
   private Rectangle DisplayArea(bool vertical, out Rectangle grip) {
     var border = this.BorderWidth;
-    var area = new Rectangle(border, border, Math.Max(0, this.Width - (2 * border)), Math.Max(0, this.Height - (2 * border)));
+    var padding = this.Padding;
+    var area = new Rectangle(
+        border + padding.Left,
+        border + padding.Top,
+        Math.Max(0, this.Width - (2 * border) - padding.Horizontal),
+        Math.Max(0, this.Height - (2 * border) - padding.Vertical));
     grip = Rectangle.Empty;
     if (this.GripStyle != ToolStripGripStyle.Visible)
       return area;
 
     var margin = this.GripMargin;
     if (vertical) {
-      grip = new(area.X + margin.Left, area.Y + margin.Top, Math.Max(0, area.Width - margin.Horizontal), GripThickness);
-      var used = margin.Vertical + GripThickness;
+      grip = new(area.X + margin.Left, area.Y + margin.Top, Math.Max(0, area.Width - margin.Horizontal), this.GripExtent);
+      var used = margin.Vertical + this.GripExtent;
       return new(area.X, area.Y + used, area.Width, Math.Max(0, area.Height - used));
     }
 
-    grip = new(area.X + margin.Left, area.Y + margin.Top, GripThickness, Math.Max(0, area.Height - margin.Vertical));
-    var width = margin.Horizontal + GripThickness;
+    grip = new(area.X + margin.Left, area.Y + margin.Top, this.GripExtent, Math.Max(0, area.Height - margin.Vertical));
+    var width = margin.Horizontal + this.GripExtent;
     return new(area.X + width, area.Y, Math.Max(0, area.Width - width), area.Height);
   }
 
@@ -737,7 +749,7 @@ public partial class ToolStrip : ToolStripBase {
       }
 
       slots[i] = vertical
-          ? new(display.X + margin.Left, start, Math.Max(0, display.Width - margin.Horizontal), size.Height)
+          ? new(display.X + margin.Left, start, Math.Max(0, display.Width - margin.Horizontal - (this.IsWindowsForms ? 1 : 0)), size.Height) // a pixel less there
           : new(start, display.Y + margin.Top, size.Width, Math.Max(0, display.Height - margin.Vertical));
     }
 
@@ -967,10 +979,13 @@ public partial class ToolStrip : ToolStripBase {
     return size;
   }
 
+  /// <summary>How much taller than its content a button is; with the spacing of Windows Forms as much as there.</summary>
+  private int RowPadding => this.IsWindowsForms ? 6 : 2 * ButtonPadding;
+
   /// <summary>The height of one row of items: an image or a text line, whichever is taller, and the button padding.</summary>
   private int RowHeight(Font font) {
     var line = this.Backend?.MeasureText("Ag", font).Height ?? 0;
-    return Math.Max(this.ImageScalingSize.Height, line) + (2 * ButtonPadding);
+    return Math.Max(this.ImageScalingSize.Height, line) + this.RowPadding;
   }
 
   /// <summary>Measures one item: padding, image, caption and arrow zone as applicable.</summary>
@@ -984,14 +999,14 @@ public partial class ToolStrip : ToolStripBase {
       return new(gauge.Width, this.RowHeight(font));
 
     if (item is ToolStripSeparator)
-      return vertical ? new(Math.Max(0, this.Width - (2 * this.BorderWidth)), SeparatorWidth) : new(SeparatorWidth, this.RowHeight(font));
+      return vertical ? new(Math.Max(0, this.Width - (2 * this.BorderWidth) - this.Padding.Horizontal), SeparatorWidth) : new(SeparatorWidth, this.RowHeight(font));
 
     var content = this.ContentSize(item, font);
     var padding = item.Padding;
     var width = !item.AutoSize && item.Size.Width > 0
         ? item.Size.Width
         : (2 * ButtonPadding) + padding.Horizontal + content.Width + ArrowWidth(item);
-    var height = Math.Max((2 * ButtonPadding) + padding.Vertical + content.Height, this.RowHeight(font));
+    var height = Math.Max(this.RowPadding + padding.Vertical + content.Height, this.RowHeight(font));
     return new(Math.Max(1, width), height);
   }
 

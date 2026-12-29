@@ -15,6 +15,10 @@ internal sealed partial class WinFormsRewriter {
   private const string WindowsFormsSpacing = $"global::{Toolkit}.ContainerSpacing.WindowsForms";
   private const string SpacingOverride = $"global::{Toolkit}.ContainerSpacing DefaultChildSpacing";
 
+  private const string StripSpacingReason = "Keep the spacing of Windows Forms: an item without a Margin has the one it starts with there, and the row is as high as there.";
+  private const string StripPaddingReason = "Keep the padding a strip starts with in Windows Forms.";
+  private const string PaddingOverride = $"global::{Toolkit}.Padding DefaultPadding";
+
   /// <summary>What containers of a Windows Forms class start with there and not in the toolkit.</summary>
   /// <param name="Type">The Windows Forms class.</param>
   /// <param name="Member">The member to set.</param>
@@ -28,8 +32,57 @@ internal sealed partial class WinFormsRewriter {
     new(Forms + ".TableLayoutPanel", "CellLayout", $"global::{Toolkit}.TableLayoutPanelCellLayout.WindowsForms", $"global::{Toolkit}.TableLayoutPanelCellLayout DefaultCellLayout", TableCellsReason),
     new(Forms + ".FlowLayoutPanel", "ChildSpacing", WindowsFormsSpacing, SpacingOverride, SpacingReason),
     new(Forms + ".GroupBox", "ChildSpacing", WindowsFormsSpacing, SpacingOverride, SpacingReason),
-    new(Forms + ".GroupBox", "Padding", $"new global::{Toolkit}.Padding(3)", $"global::{Toolkit}.Padding DefaultPadding", "Keep the padding of 3 a group box starts with in Windows Forms.", InDesigner: false),
+    new(Forms + ".GroupBox", "Padding", $"new global::{Toolkit}.Padding(3)", PaddingOverride, "Keep the padding of 3 a group box starts with in Windows Forms.", InDesigner: false),
+    ..Strip("ToolStrip", "0, 0, 1, 0"),
+    Grip("ToolStrip"),
+    ..Strip("BindingNavigator", "0, 0, 1, 0"),
+    Grip("BindingNavigator"),
+    ..Strip("MenuStrip", "6, 2, 0, 2"),
+    ..Strip("StatusStrip", "1, 0, 14, 0"),
   ];
+
+  private static ContainerDefault[] Strip(string type, string padding) => [
+    new($"{Forms}.{type}", "ChildSpacing", WindowsFormsSpacing, SpacingOverride, StripSpacingReason),
+    new($"{Forms}.{type}", "Padding", $"new global::{Toolkit}.Padding({padding})", PaddingOverride, StripPaddingReason, InDesigner: false),
+  ];
+
+  private static ContainerDefault Grip(string type) => new($"{Forms}.{type}", "GripStyle", $"global::{Toolkit}.ToolStripGripStyle.Visible",
+    $"global::{Toolkit}.ToolStripGripStyle DefaultGripStyle", "Show the grip a tool strip starts with in Windows Forms; its items start behind it.", InDesigner: false);
+
+  /// <summary>The strips that were a <c>MainMenu</c>, <c>ToolBar</c> or <c>StatusBar</c>, by <see cref="StripKey"/>: those had
+  /// other metrics than the strips of Windows Forms and keep the toolkit's.</summary>
+  internal IReadOnlySet<string> RemovedBars { get; init; } = new HashSet<string>();
+
+  /// <summary>The removed bars a source creates or derives from.</summary>
+  internal static HashSet<string> RemovedBarsOf(string code, CSharpParseOptions? options) {
+    var keys = new HashSet<string>(StringComparer.Ordinal);
+    if (!code.Contains("MainMenu", StringComparison.Ordinal) && !code.Contains("ToolBar", StringComparison.Ordinal) && !code.Contains("StatusBar", StringComparison.Ordinal))
+      return keys;
+
+    foreach (var node in CSharpSyntaxTree.ParseText(code, options).GetRoot().DescendantNodes())
+      if (node switch {
+        ObjectCreationExpressionSyntax creation => creation.Type,
+        ImplicitObjectCreationExpressionSyntax { Parent.Parent.Parent: VariableDeclarationSyntax declaration } => declaration.Type,
+        ClassDeclarationSyntax { BaseList.Types: [var first, ..] } => first.Type,
+        _ => null,
+      } is { } type && Simple(type.ToString()) is "MainMenu" or "ToolBar" or "StatusBar")
+        keys.Add(StripKey(node));
+
+    return keys;
+  }
+
+  /// <summary>What names a created strip across the conversion of the removed bars: its variable, else the member that creates it.</summary>
+  private static string StripKey(SyntaxNode node) => node switch {
+    ClassDeclarationSyntax type => type.Identifier.ValueText,
+    { Parent: AssignmentExpressionSyntax { Left: var left } } => Simple(left.ToString()),
+    { Parent: EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax variable } } => variable.Identifier.ValueText,
+    { Parent: EqualsValueClauseSyntax { Parent: PropertyDeclarationSyntax property } } => property.Identifier.ValueText,
+    _ => "in " + (node.FirstAncestorOrSelf<MethodDeclarationSyntax>()?.Identifier.ValueText ?? node.FirstAncestorOrSelf<TypeDeclarationSyntax>()?.Identifier.ValueText),
+  };
+
+  /// <summary>The defaults of what <paramref name="node"/> creates or derives from, none for a removed bar.</summary>
+  private IEnumerable<ContainerDefault> DefaultsOf(string? type, SyntaxNode node)
+    => type is null || RemovedBars.Count > 0 && type.EndsWith("Strip", StringComparison.Ordinal) && RemovedBars.Contains(StripKey(node)) ? [] : _containerDefaults.Where(d => d.Type == type);
 
   /// <summary>The assignments after a statement that creates a container in the designer, or that auto-sizes one anywhere.</summary>
   private IEnumerable<StatementSyntax> ContainerStatements(StatementSyntax statement) {
@@ -44,7 +97,7 @@ internal sealed partial class WinFormsRewriter {
       return [];
 
     var type = model.GetTypeInfo(creation).Type?.ToDisplayString();
-    var defaults = _containerDefaults.Where(d => d.Type == type && d.InDesigner).ToArray();
+    var defaults = this.DefaultsOf(type, creation).Where(d => d.InDesigner).ToArray();
     foreach (var item in defaults)
       this.Record(statement, Simple(item.Type), item.Reason);
     return defaults.Select(d => ParseStatement($"{target}.{d.Member} = {d.Value};\n").WithLeadingTrivia(indent));
@@ -62,8 +115,8 @@ internal sealed partial class WinFormsRewriter {
     var own = _initializing && CreatedBy(original.FirstAncestorOrSelf<StatementSyntax>()) is { Creation: var assigned } && assigned == original;
     var set = original.Initializer?.Expressions.OfType<AssignmentExpressionSyntax>().ToArray() ?? [];
     var members = new List<string>();
-    foreach (var item in _containerDefaults)
-      if (!own && item.Type == source && !set.Any(a => a.Left.ToString() == item.Member)) {
+    foreach (var item in this.DefaultsOf(source, original))
+      if (!own && !set.Any(a => a.Left.ToString() == item.Member)) {
         this.Record(original, Simple(item.Type), item.Reason);
         members.Add($"{item.Member} = {item.Value}");
       }
@@ -98,7 +151,7 @@ internal sealed partial class WinFormsRewriter {
       return rewritten;
 
     var source = type.BaseType?.ToDisplayString();
-    var defaults = _containerDefaults.Where(d => d.Type == source && type.GetMembers(d.Override[(d.Override.LastIndexOf(' ') + 1)..]).IsEmpty).ToArray();
+    var defaults = this.DefaultsOf(source, original).Where(d => type.GetMembers(d.Override[(d.Override.LastIndexOf(' ') + 1)..]).IsEmpty).ToArray();
     if (defaults.Length == 0)
       return rewritten;
 

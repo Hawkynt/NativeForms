@@ -6,8 +6,13 @@ namespace Hawkynt.NativeForms;
 // methods, the default margin and padding a derived item may change, the parent and selection queries and the
 // hooks for a parent change and for a click that should keep the menu open.
 public abstract partial class ToolStripItem {
-  /// <summary>The <see cref="Margin"/> an item has until one is set: none, as the button padding already spaces a strip.</summary>
-  protected virtual Padding DefaultMargin => default;
+  /// <summary>The <see cref="Margin"/> an item has until one is set: none, as the button padding already spaces a strip, or
+  /// the one of Windows Forms on a strip whose <see cref="ToolStripBase.ChildSpacing"/> says so.</summary>
+  protected virtual Padding DefaultMargin
+      => this.Owner is ToolStripBase { ChildSpacing: ContainerSpacing.WindowsForms } strip ? this.WindowsFormsMargin(strip is StatusStrip) : default;
+
+  /// <summary>The margin Windows Forms starts this kind of item with, on a status strip or another strip.</summary>
+  private protected virtual Padding WindowsFormsMargin(bool status) => status ? new(0, 2, 0, 0) : new(0, 1, 0, 2);
 
   /// <summary>The <see cref="Padding"/> an item has until one is set: none.</summary>
   protected virtual Padding DefaultPadding => default;

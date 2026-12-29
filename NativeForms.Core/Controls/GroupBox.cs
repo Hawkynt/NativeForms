@@ -20,12 +20,15 @@ public class GroupBox : OwnerDrawnControl {
   /// The <see cref="Control.Margin"/> of children none was assigned: zero (<see cref="ContainerSpacing.None"/>, the
   /// default) or the one Windows Forms starts them with (<see cref="ContainerSpacing.WindowsForms"/>), which converted
   /// group boxes use. It counts where the group box sizes itself to its children; the frame line then lies within
-  /// <see cref="Control.Padding"/> too, where it otherwise adds a pixel, and the auto-size leaves the caption's height free
-  /// below the children.
+  /// <see cref="Control.Padding"/> too, where it otherwise adds a pixel, the auto-size leaves the caption's height free
+  /// below the children, and a group box without a <see cref="Control.Text"/> keeps the height of a text line on top.
   /// </summary>
   public ContainerSpacing ChildSpacing {
     get => this.ChildSpacingCore;
-    set => this.ChildSpacingCore = value;
+    set {
+      this.ChildSpacingCore = value;
+      this.PushFrameTop();
+    }
   }
 
   /// <summary>The <see cref="ChildSpacing"/> a new group box of this class starts with. Read by the constructor.</summary>
@@ -199,16 +202,48 @@ public class GroupBox : OwnerDrawnControl {
   private protected override int MeasuredFrom(Rectangle display)
       => this.ChildSpacing == ContainerSpacing.WindowsForms ? display.Y - this.CaptionBandHeight : display.Y;
 
+  /// <summary>Whether the room of a caption stays free without one, as in Windows Forms.</summary>
+  private bool KeepsCaptionLine => this.ChildSpacing == ContainerSpacing.WindowsForms;
+
+  /// <summary>Tells the platform's frame where its top line is: a widget without a caption draws it at the very top, and
+  /// through the middle of the room kept for one with the spacing of Windows Forms.</summary>
+  private void PushFrameTop() => _native?.SetFrameTop(this.KeepsCaptionLine && this.Text.Length == 0 ? this.CaptionBandHeight / 2 : 0);
+
+  /// <inheritdoc/>
+  private protected override void OnRealized(IControlPeer peer) {
+    base.OnRealized(peer);
+    this.PushFrameTop();
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The caption can be measured only now: docked children move below it.</remarks>
+  private protected override void OnChildrenRealized(IContainerPeer container, IPlatformBackend backend) {
+    base.OnChildrenRealized(container, backend);
+    this.PerformLayout();
+  }
+
+  /// <inheritdoc/>
+  protected override void OnTextChanged(EventArgs e) {
+    this.PushFrameTop();
+    base.OnTextChanged(e);
+  }
+
+  /// <inheritdoc/>
+  private protected override void OnAppearanceChanged() {
+    base.OnAppearanceChanged();
+    this.PushFrameTop();
+  }
+
   /// <summary>What the frame line takes beside the padding: one pixel, or none where it lies within the padding.</summary>
   private int FrameInset => this.ChildSpacing == ContainerSpacing.WindowsForms ? 0 : 1;
 
   /// <summary>The height of the top frame band: the caption (text or image, whichever is taller), or
-  /// the one-pixel frame line without one.</summary>
+  /// the one-pixel frame line without one (a text line with the spacing of Windows Forms).</summary>
   private int CaptionBandHeight {
     get {
       var captionHeight = 0;
-      if (this.Text.Length > 0 && this.Backend is { } backend)
-        captionHeight = backend.MeasureText(Mnemonics.Strip(this.Text), this.Font).Height;
+      if ((this.Text.Length > 0 || this.KeepsCaptionLine) && this.Backend is { } backend)
+        captionHeight = backend.MeasureText(this.Text.Length > 0 ? Mnemonics.Strip(this.Text) : "Ag", this.Font).Height;
 
       if (this.Image is { } image)
         captionHeight = Math.Max(captionHeight, image.Height);
@@ -243,7 +278,7 @@ public class GroupBox : OwnerDrawnControl {
     var contentHeight = Math.Max(captionSize.Height, imageSize.Height);
 
     // Drop the frame so its top edge runs through the caption strip's vertical middle.
-    var frameTop = contentHeight / 2;
+    var frameTop = (contentHeight == 0 && this.KeepsCaptionLine ? this.CaptionBandHeight : contentHeight) / 2;
     g.DrawRectangle(theme.Border, new Rectangle(0, frameTop, this.Width, this.Height - frameTop));
 
     if (contentWidth <= 0)
