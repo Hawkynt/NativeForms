@@ -214,7 +214,7 @@ jobs:
         with:
           mode: write
       # docs/winforms-import.md, docs/winforms-import-third-party.md, docs/import-corpus-coverage.md (from
-      # the baselines above) and WinFormsCoverage.baseline. A mapping row that regressed fails the tests
+      # the baselines above), docs/wpf-import.md and the coverage baselines. A mapping row that regressed fails the tests
       # without being written; the other documents are still committed.
       - name: Regenerate the import documents
         continue-on-error: true
@@ -222,7 +222,7 @@ jobs:
           NATIVEFORMS_REGENERATE_DOCS: '1'
         run: >
           dotnet test NativeForms.Design.Tests --configuration Release --no-build
-          --filter "FullyQualifiedName~WinFormsMappingTests|FullyQualifiedName~WinFormsThirdPartyCoverageTests"
+          --filter "FullyQualifiedName~WinFormsMappingTests|FullyQualifiedName~WinFormsThirdPartyCoverageTests|FullyQualifiedName~WpfMappingTests"
       # Main only, and only through the generated/refresh pull request: never onto a working branch.
       - name: Commit what changed
         if: ${{ github.ref_name == github.event.repository.default_branch }}
