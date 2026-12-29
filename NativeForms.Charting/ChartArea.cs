@@ -83,6 +83,23 @@ public class ChartArea : ChartNamedElement {
   /// <summary>Where the plot is, in percent of the area; automatic leaves the axes the room their labels need.</summary>
   public ChartElementPosition InnerPlotPosition => this.InnerPlace ??= new(this);
 
+  /// <summary>The 3-D settings of the area. They are kept, but the area is drawn flat so far (#1096).</summary>
+  public ChartArea3DStyle Area3DStyle {
+    get => this.Style3D ??= new(this);
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      if (this.Style3D == value)
+        return;
+
+      value.Parent = this;
+      this.Style3D = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The 3-D settings, or <see langword="null"/> while nobody asked for them.</summary>
+  internal ChartArea3DStyle? Style3D { get; private set; }
+
   internal ChartElementPosition? OuterPlace { get; private set; }
   internal ChartElementPosition? InnerPlace { get; private set; }
 

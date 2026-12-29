@@ -66,6 +66,38 @@ internal sealed class WinFormsDrawingConversionTests {
     }
     """;
 
+  /// <summary>A Graphics the project hands around in members of its own is the converted one already.</summary>
+  [Test]
+  public void Given_a_Graphics_in_a_property_of_the_project_Then_it_is_not_wrapped_again() {
+    const string engine = """
+      using System.Drawing;
+      using System.Drawing.Drawing2D;
+      using System.Windows.Forms;
+      namespace Store;
+      public class Engine {
+        public Graphics Graphics { get; set; }
+        public Graphics Surface() => this.Graphics;
+      }
+      public class Board : Control {
+        private readonly Engine engine = new Engine();
+        protected override void OnPaint(PaintEventArgs e) {
+          engine.Graphics = e.Graphics;
+          Matrix before = engine.Graphics.Transform.Clone();
+          Dot(engine.Graphics);
+          Dot(engine.Surface());
+          engine.Graphics.Transform = before;
+        }
+        private static void Dot(Graphics g) => g.FillRectangle(Brushes.Red, 0, 0, 1, 1);
+      }
+      """;
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> { ["Engine.cs"] = engine }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["Engine.cs"];
+    Assert.Multiple(() => {
+      Assert.That(result.Report.Items, Has.None.Matches<MigrationItem>(static i => i.Outcome == MigrationOutcome.NeedsAttention), string.Join("\n", result.Report.Items));
+      Assert.That(code, Does.Contain("Dot(engine.Graphics);").And.Contain("Dot(engine.Surface());").And.Not.Contain("WINFORMS_ORIGINAL"));
+    });
+  }
+
   /// <summary>A surface that records the draw calls the test reads.</summary>
   private sealed class Recording : IGraphics {
     public readonly List<string> Calls = [];

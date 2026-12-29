@@ -213,6 +213,62 @@ public class ChartAxis : ChartElement {
   /// <summary>How the labels look and are formatted.</summary>
   public ChartLabelStyle LabelStyle { get; }
 
+  /// <summary>
+  /// Whether the labels change their look where they would touch each other (<see cref="LabelAutoFitStyle"/>). An
+  /// <see cref="ChartLabelStyle.Angle"/> or <see cref="ChartLabelStyle.IsStaggered"/> of the style comes first.
+  /// </summary>
+  public bool IsLabelAutoFit {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = true;
+
+  /// <summary>
+  /// What crowded labels may do, tried in this order: a smaller font, two rows, line breaks, turned text. When nothing
+  /// helps they keep their look, and those in the way of another are left out.
+  /// </summary>
+  public ChartLabelAutoFitStyles LabelAutoFitStyle {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = ChartLabelAutoFitStyles.DecreaseFont | ChartLabelAutoFitStyles.StaggeredLabels | ChartLabelAutoFitStyles.LabelsAngleStep30 | ChartLabelAutoFitStyles.WordWrap;
+
+  /// <summary>The smallest font auto-fit takes, in points.</summary>
+  public int LabelAutoFitMinFontSize {
+    get => field;
+    set {
+      value = Math.Max(5, value);
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = 6;
+
+  /// <summary>The largest font auto-fit takes when it may increase it, in points.</summary>
+  public int LabelAutoFitMaxFontSize {
+    get => field;
+    set {
+      value = Math.Max(5, value);
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = 10;
+
   /// <summary>Bands and lines across the plot at values of the axis; the zones of a gauge on the value axis.</summary>
   public ChartStripLineCollection StripLines => this.Strips ??= new(this);
 
@@ -422,6 +478,35 @@ public sealed class ChartLabelStyle : ChartElement {
     }
   }
 
+  /// <summary>How far the labels are turned in degrees, clockwise, -90 to 90. Anything but 0 ends <see cref="ChartAxis.IsLabelAutoFit"/>'s choice.</summary>
+  public int Angle {
+    get => field;
+    set {
+      value = Math.Clamp(value, -90, 90);
+      if (field == value)
+        return;
+
+      field = value;
+      if (value is not (0 or 90 or -90))
+        this.IsStaggered = false;
+      this.Changed();
+    }
+  }
+
+  /// <summary>Whether the labels stand in two rows by turns; sets <see cref="Angle"/> back to 0.</summary>
+  public bool IsStaggered {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      if (value)
+        this.Angle = 0;
+      this.Changed();
+    }
+  }
+
   /// <summary>The labels' font; <see langword="null"/> takes the chart's.</summary>
   public Font? Font {
     get => field;
@@ -435,6 +520,34 @@ public sealed class ChartLabelStyle : ChartElement {
   }
 }
 
+/// <summary>What the labels of a crowded axis may do to find room (<see cref="ChartAxis.LabelAutoFitStyle"/>).</summary>
+[Flags]
+public enum ChartLabelAutoFitStyles {
+  /// <summary>Nothing.</summary>
+  None = 0,
+
+  /// <summary>Start with the largest font allowed instead of their own.</summary>
+  IncreaseFont = 1,
+
+  /// <summary>Take a smaller font.</summary>
+  DecreaseFont = 2,
+
+  /// <summary>Stand in two rows by turns.</summary>
+  StaggeredLabels = 4,
+
+  /// <summary>Turn by 30, 60 or 90 degrees.</summary>
+  LabelsAngleStep30 = 8,
+
+  /// <summary>Turn by 45 or 90 degrees.</summary>
+  LabelsAngleStep45 = 16,
+
+  /// <summary>Turn by 90 degrees.</summary>
+  LabelsAngleStep90 = 32,
+
+  /// <summary>Break lines at spaces.</summary>
+  WordWrap = 64,
+}
+
 /// <summary>The ticks and labels of an axis as the last layout pass computed them.</summary>
 internal sealed class AxisLayout {
   public double[] Values = [];
@@ -442,6 +555,15 @@ internal sealed class AxisLayout {
   public string[] Labels = [];
   public Rectangle[] LabelBounds = [];
   public int Count;
+
+  /// <summary>The look of the labels: their own, or the one auto-fit chose.</summary>
+  public Font Font;
+  public int Angle;
+  public bool Staggered;
+  public bool Fitted;
+
+  /// <summary>The lines of the labels broken into several, or <see langword="null"/> while none is.</summary>
+  public string[]?[]? Lines;
 
   /// <summary>Whether the axis is drawn at all in its area.</summary>
   public bool Shown;

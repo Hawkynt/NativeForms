@@ -96,6 +96,9 @@ internal sealed partial class WinFormsRewriter {
           if (type?.ToDisplayString() != DrawingGraphics)
             break;
           draws = true;
+          // A member the project declares itself returns the converted Graphics already.
+          if (IsOwn(owner))
+            break;
           // The surface an event hands to its handler and a control's CreateGraphics become a Graphics; nothing else does.
           if (symbol is not IPropertySymbol { Name: "Graphics" } && !IsCreateGraphics(symbol))
             missing.Add($"{owner.Name}.{symbol.Name}");
@@ -369,9 +372,12 @@ internal sealed partial class WinFormsRewriter {
     => symbol is IMethodSymbol { Name: "CreateGraphics", Parameters.Length: 0, ReturnType: var type, ContainingType: var owner }
        && type.ToDisplayString() == DrawingGraphics && !GdiPlusMapping.IsDrawingType(owner.OriginalDefinition.ToDisplayString());
 
+  /// <summary>Whether the solution declares the type, here or in a project this one references.</summary>
+  private static bool IsOwn(INamedTypeSymbol type) => type.Locations.Any(static l => l.IsInSource) || type.ContainingAssembly?.Name == WinFormsConverter.ReferencedProjects;
+
   private static bool IsSurface(SemanticModel model, MemberAccessExpressionSyntax node)
     => node.Name.Identifier.ValueText == "Graphics"
-       && model.GetSymbolInfo(node).Symbol is IPropertySymbol { Type: var type, ContainingType: var owner }
+       && model.GetSymbolInfo(node).Symbol is IPropertySymbol { Type: var type, ContainingType: var owner } && !IsOwn(owner)
        && type.ToDisplayString() == DrawingGraphics && !GdiPlusMapping.IsDrawingType(owner.OriginalDefinition.ToDisplayString());
 
   /// <summary>The local a block-bodied handler wraps its parameter's surface in, or <see langword="null"/> when it has no block to hold it.</summary>

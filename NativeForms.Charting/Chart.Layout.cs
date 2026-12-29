@@ -152,6 +152,24 @@ public partial class Chart {
     }
   }
 
+  /// <summary>The largest font, from the legend's own down, in which every item of a column is shown whole; the own font when none is.</summary>
+  private Font FitLegend(ChartLegend legend, int width, int height, int symbolHeight, int spacing) {
+    var own = legend.ResolvedFont;
+    for (var font = own;; font = new(own.Family, Math.Max(legend.AutoFitMinFontSize, font.SizeInPoints - 1), own.Style)) {
+      int widest = 0, total = -spacing;
+      foreach (var item in legend.Items) {
+        var text = this.Measure(item.Text, font);
+        widest = Math.Max(widest, text.Width);
+        total += Math.Max(symbolHeight, text.Height) + spacing;
+      }
+
+      if (widest <= width && total <= height)
+        return font;
+      if (font.SizeInPoints <= legend.AutoFitMinFontSize)
+        return total <= height ? font : own;
+    }
+  }
+
   private void LayoutLegend(ChartLegend legend, ref Rectangle bounds, Font font) {
     legend.Items.Clear();
     legend.Bounds = Rectangle.Empty;
@@ -176,6 +194,8 @@ public partial class Chart {
 
     // Item sizes first, then the legend's extent: a column, or rows wrapped to the room there is.
     var maxWidth = vertical ? Math.Max(1, bounds.Width / 2) : Math.Max(1, bounds.Width - padding * 2);
+    if (vertical && legend.IsTextAutoFit)
+      legend.ResolvedFont = this.FitLegend(legend, maxWidth - symbol.Width - spacing, bounds.Height - padding * 2, symbol.Height, spacing);
     int width = 0, height = 0, rowWidth = 0, rowHeight = 0;
     foreach (var item in legend.Items) {
       var text = this.Measure(item.Text, legend.ResolvedFont);
@@ -585,18 +605,20 @@ public partial class Chart {
     int left = gap, right = gap, top = 0, bottom = gap;
     var textHeight = this.Measure("0", font).Height;
     var titleAbove = 0;
-    foreach (var axis in (ReadOnlySpan<ChartAxis>)[x, y, y2]) {
+    // The upright axes first: what they take is what the level ones have to share.
+    foreach (var axis in horizontal ? (ReadOnlySpan<ChartAxis>)[x, y, y2] : [y, y2, x]) {
       var layout = axis.Layout;
       if (!layout.Shown)
         continue;
 
-      var labelFont = axis.LabelStyle.Font ?? font;
-      int widest = 0, tallest = 0;
-      for (var i = 0; i < layout.Count; ++i) {
-        var measured = axis.LabelStyle.Enabled ? this.Measure(layout.Labels[i], labelFont) : Size.Empty;
-        layout.LabelBounds[i] = new(Point.Empty, measured);
-        widest = Math.Max(widest, measured.Width);
-        tallest = Math.Max(tallest, measured.Height);
+      var level = layout.Edge is AxisEdge.Bottom or AxisEdge.Top;
+      context.PlotArea = new(bounds.X + left, bounds.Y, Math.Max(1, bounds.Width - left - right), Math.Max(1, bounds.Height - (level ? 0 : textHeight * 3 / 2 + tick + gap * 2)));
+      this.FitLabels(context, axis, font, (level ? bounds.Height : bounds.Width) / 2);
+      int widest = LabelRoom(layout), tallest = widest;
+      if (level && layout.Angle != 0) {
+        var (before, after) = Overhang(layout, context.PlotArea);
+        left += before;
+        right += after;
       }
 
       var title = axis.Title.Length > 0 ? this.Measure(axis.Title, axis.TitleFont ?? font).Height + gap : 0;
@@ -611,9 +633,9 @@ public partial class Chart {
           break;
         case AxisEdge.Bottom:
           bottom = Math.Max(bottom, tallest + tick + gap + title);
-          if (layout.Count > 0 && !showSecondary)
+          if (layout.Count > 0 && !showSecondary && layout.Angle == 0)
             right = Math.Max(right, layout.LabelBounds[layout.Count - 1].Width / 2 + gap);
-          if (layout.Count > 0 && !y.Layout.Shown && !context.IsCategorical)
+          if (layout.Count > 0 && !y.Layout.Shown && !context.IsCategorical && layout.Angle == 0)
             left = Math.Max(left, layout.LabelBounds[0].Width / 2);
           break;
         case AxisEdge.Top:
@@ -634,26 +656,40 @@ public partial class Chart {
         continue;
 
       var union = Rectangle.Empty;
-      var lastKept = Rectangle.Empty;
+      int last = -1, lastButOne = -1;
       for (var i = 0; i < layout.Count; ++i) {
         var value = layout.Values[i];
         var pixel = axis.IsXAxis ? context.XToPixel(value) : context.YToPixel(value, axis.AxisType);
         layout.Pixels[i] = pixel;
         var size = layout.LabelBounds[i].Size;
-        var box = layout.Edge switch {
-          AxisEdge.Left => new Rectangle(plot.Left - tick - gap - size.Width, pixel - size.Height / 2, size.Width, size.Height),
-          AxisEdge.Right => new Rectangle(plot.Right + tick + gap, pixel - size.Height / 2, size.Width, size.Height),
-          AxisEdge.Top => new Rectangle(pixel - size.Width / 2, plot.Top - tick - gap - size.Height, size.Width, size.Height),
-          _ => new Rectangle(pixel - size.Width / 2, plot.Bottom + tick + gap, size.Width, size.Height),
-        };
-
-        // Labels that would run into the previous one are left out, so dense axes stay legible.
-        if (size.IsEmpty || (!lastKept.IsEmpty && Rectangle.Inflate(box, gap / 2, gap / 2).IntersectsWith(lastKept))) {
+        // Labels that would run into the previous one are left out, so an axis too dense for any fit stays legible. What
+        // auto-fit chose was tried before the plot was final: ticks a pixel closer by rounding may use up the gap.
+        var previous = layout.Staggered ? lastButOne : last;
+        if (size.IsEmpty || previous >= 0 && !this.Apart(layout, i, previous, Math.Abs(pixel - layout.Pixels[previous]) + (layout.Fitted ? gap / 2 : 0))) {
           layout.LabelBounds[i] = Rectangle.Empty;
           continue;
         }
 
-        lastKept = box;
+        (lastButOne, last) = (last, i);
+      }
+
+      // Every second label in the outer row; the sizes make way for the places only now, as the distances need them.
+      var row = layout.Staggered ? LabelRoom(layout) / 2 : 0;
+      var outer = false;
+      for (var i = 0; i < layout.Count; ++i) {
+        var size = layout.LabelBounds[i].Size;
+        if (size.IsEmpty)
+          continue;
+
+        var away = tick + gap + (outer ? row : 0);
+        var pixel = layout.Pixels[i];
+        var box = LabelBox(layout, layout.Edge switch {
+          AxisEdge.Left => new(plot.Left - away, pixel),
+          AxisEdge.Right => new(plot.Right + away, pixel),
+          AxisEdge.Top => new(pixel, plot.Top - away),
+          _ => new(pixel, plot.Bottom + away),
+        }, size);
+        outer = layout.Staggered && !outer;
         layout.LabelBounds[i] = box;
         union = union.IsEmpty ? box : Rectangle.Union(union, box);
       }

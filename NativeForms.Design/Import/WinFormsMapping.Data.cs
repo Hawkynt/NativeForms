@@ -1912,6 +1912,14 @@ public sealed partial class WinFormsMapping {
         Rename("AxisY2", "Y2Axis"),
         SameWith("Position", "In percent of the chart, as in Windows Forms."),
         SameWith("InnerPlotPosition", "In percent of the area, as in Windows Forms."),
+        SameWith("Area3DStyle", "Kept; the area is drawn flat so far."),
+      ],
+    },
+    Map(Charting + "ChartArea3DStyle", null, ChartTarget + "ChartArea3DStyle") with {
+      Note = "The settings are kept; NativeForms draws the area flat so far: the same series, axes and labels without depth.",
+      Properties = [
+        Same("Enable3D").Single() with { Loss = "The 3-D area is drawn flat: the same series, axes and labels without depth. Its settings are kept." },
+        ..Same("Inclination", "Rotation", "Perspective", "IsRightAngleAxes", "IsClustered", "LightStyle", "WallWidth", "PointDepth", "PointGapDepth"),
       ],
     },
     Map(Charting + "ElementPosition", null, ChartTarget + "ChartElementPosition") with {
@@ -1922,7 +1930,8 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Axis", Charting + "ChartNamedElement", ChartTarget + "ChartAxis") with {
       InheritsMembers = false,
       Properties = [
-        ..Same("Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Interval", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "LabelStyle", "StripLines"),
+        ..Same("Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Interval", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "LabelStyle", "StripLines",
+          "IsLabelAutoFit", "LabelAutoFitStyle", "LabelAutoFitMinFontSize", "LabelAutoFitMaxFontSize"),
         Convert("TitleFont", WinFormsConversion.Font),
         Rename("TitleForeColor", "TitleColor"),
         Rename("IsReversed", "Inverted"),
@@ -1945,7 +1954,7 @@ public sealed partial class WinFormsMapping {
     },
     Map(Charting + "LabelStyle", null, ChartTarget + "ChartLabelStyle") with {
       Properties = [
-        ..Same("Enabled", "Format", "ForeColor"),
+        ..Same("Enabled", "Format", "ForeColor", "Angle", "IsStaggered"),
         Convert("Font", WinFormsConversion.Font),
       ],
     },
@@ -1957,6 +1966,7 @@ public sealed partial class WinFormsMapping {
         Rename("BorderDashStyle", "LineStyle"),
         Rename("Enabled", "Visible"),
         Convert("Font", WinFormsConversion.Font),
+        Drop("YValuesPerPoint", "A NativeForms point holds as many values as it is given."),
       ],
       Methods = [
         ..Same("Points.Add", "Points.AddXY", "Points.AddY", "Points.DataBindXY", "Points.DataBindY", "Points.Clear"),
@@ -1970,7 +1980,7 @@ public sealed partial class WinFormsMapping {
     },
     Map(Charting + "Legend", Charting + "ChartNamedElement", ChartTarget + "ChartLegend") with {
       Properties = [
-        ..Same("BorderColor", "BorderWidth"),
+        ..Same("BorderColor", "BorderWidth", "IsTextAutoFit", "AutoFitMinFontSize"),
         Rename("Docking", "Position"),
         Rename("ForeColor", "TextColor"),
         Rename("BackColor", "BackgroundColor"),
@@ -2117,6 +2127,8 @@ public sealed partial class WinFormsMapping {
     EnumMap(Charting + "SeriesChartType", "Charting.ChartType", "Point=Scatter", "FastPoint=Scatter", "Bubble", "Line", "Spline", "StepLine=Step", "FastLine=Line", "Bar", "StackedBar", "StackedBar100", "Column", "StackedColumn", "StackedColumn100", "Area", "SplineArea=Area", "StackedArea", "StackedArea100", "Pie", "Doughnut=Donut", "Stock=OHLC", "Candlestick", "Range=RangeArea", "SplineRange=RangeArea", "RangeBar=", "RangeColumn=", "Radar", "Polar=", "ErrorBar=", "BoxPlot", "Renko", "ThreeLineBreak=", "Kagi", "PointAndFigure=PointFigure", "Funnel", "Pyramid"),
     EnumMap(Charting + "MarkerStyle", "Charting.ChartMarkerStyle", "None", "Square", "Circle", "Diamond", "Triangle", "Cross", "Star4=Star", "Star5=Star", "Star6=Star", "Star10=Star"),
     EnumMap(Charting + "ChartDashStyle", "Charting.ChartLineStyle", "NotSet=Solid", "Dash", "DashDot", "DashDotDot", "Dot", "Solid"),
+    EnumMap(Charting + "LabelAutoFitStyles", "Charting.ChartLabelAutoFitStyles", "None", "IncreaseFont", "DecreaseFont", "StaggeredLabels", "LabelsAngleStep30", "LabelsAngleStep45", "LabelsAngleStep90", "WordWrap"),
+    EnumMap(Charting + "LightStyle", "Charting.ChartLightStyle", "None", "Simplistic", "Realistic"),
     EnumMap(Charting + "Docking", "Charting.ChartDocking", "Top", "Right", "Bottom", "Left"),
     EnumMap(Charting + "AxisType", "Charting.ChartAxisType", "Primary", "Secondary"),
     EnumMap(Charting + "ChartColorPalette", "Charting.ChartColorPalette", "None=Custom", "Bright", "Grayscale", "Excel", "Light", "Pastel", "EarthTones", "SemiTransparent", "Berry", "Chocolate", "Fire", "SeaGreen", "BrightPastel"),

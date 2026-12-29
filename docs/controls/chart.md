@@ -34,10 +34,10 @@ The designer lists it in the toolbox under *Data & visualization*.
 | `ChartSeries` | `Name`, `Points`, `ChartType` (`null` takes the chart's), `Color`, `BorderColor`, `LineWidth`, `LineStyle`, `ShowMarkers`, `MarkerStyle`, `MarkerSize`, `MarkerColor`, `ChartArea`, `Legend`, `LegendText`, `IsVisibleInLegend`, `IsValueShownAsLabel`, `LabelFormat`, `YAxisType` (primary or secondary value axis), `IsXValueIndexed`, `ToolTip`, `Visible`. |
 | `ChartPoint` | `XValue`, `YValues` (one value; high, low, open, close for financial types; value and size for bubbles), `AxisLabel`, `Label`, `LegendText`, `ToolTip`, `Color`, `MarkerStyle`, `IsValueShownAsLabel`, `IsEmpty`. |
 | `ChartPointCollection` | `AddXY(x, y…)` (a string or date X becomes a category or date), `AddY(y…)`, `DataBindXY(xs, ys…)`, `DataBindY(ys…)`, typed `DataBind(items, x, y)` / `DataBindY(items, y)`. |
-| `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `BackColor`, `BorderColor`, `BorderWidth`, `Position` and `InnerPlotPosition` (percent; automatic until set), `Visible`. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
-| `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval`, `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`), `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `StripLines`, `Categories`, `Visible`. |
+| `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `BackColor`, `BorderColor`, `BorderWidth`, `Position` and `InnerPlotPosition` (percent; automatic until set), `Visible`, `Area3DStyle` (kept, but drawn flat so far). Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
+| `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval`, `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`, `Angle`, `IsStaggered`), `IsLabelAutoFit`, `LabelAutoFitStyle`, `LabelAutoFitMinFontSize`/`MaxFontSize`, `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `StripLines`, `Categories`, `Visible`. |
 | `ChartStripLine` | A band or line at a value of an axis: `IntervalOffset`, `StripWidth` (0 is a line), `Interval` to repeat it, `Text`, `BackColor`, `BorderColor`, `BorderWidth`, `BorderDashStyle`. |
-| `ChartLegend` | `Name`, `Position` (`ChartDocking`), `TextColor`, `BackgroundColor`, `BorderColor`, `BorderWidth`, `Font`, `Visible`. Empty `Legends` shows one implicit legend on the right while `ShowLegend` is on. |
+| `ChartLegend` | `Name`, `Position` (`ChartDocking`), `TextColor`, `BackgroundColor`, `BorderColor`, `BorderWidth`, `Font`, `IsTextAutoFit`, `AutoFitMinFontSize`, `Visible`. Empty `Legends` shows one implicit legend on the right while `ShowLegend` is on. |
 | `ChartTitle` | `Text`, `Font`, `ForeColor`, `BackColor`, `Docking`, `Alignment`, `Visible`; `chart.Title` and `chart.Subtitle` are the quick way to one heading. |
 
 Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.ChartArea = "Prices"`).
@@ -183,6 +183,10 @@ Painting, hover, selection and hit testing follow from that list.
 
 - Axes pick round ranges and intervals (1, 2 or 5 × 10ⁿ); labels that would overlap are thinned out,
   and the secondary value axis appears once a series uses it.
+- Axis labels that would touch each other take a smaller font, then two rows, line breaks, or a turn by 30, 60 or
+  90 degrees (`LabelAutoFitStyle`). When nothing helps they keep their look, and those in the way of another are
+  left out. An `Angle` or `IsStaggered` of the style is used as set.
+- A legend in a column takes a smaller font, down to `AutoFitMinFontSize`, before it cuts texts or leaves items out.
 - Labels and markers stay inside the chart; the plot clips lines to a margin around it.
 - Text, grid and axis colours come from the theme; series colours from the palette unless set.
 - Binding by member name (`DataSource`, `XValueMember`, `YValueMembers`) is not supported: it needs
@@ -202,7 +206,10 @@ Painting, hover, selection and hit testing follow from that list.
 | Defaults: column series, `BrightPastel`, no legend unless added, thin lines without markers | `Line`, `Theme`, an implicit legend, 2 px lines with markers (the importer restores the WinForms defaults) |
 | `StripLine` | `ChartStripLine`; without a colour of its own it takes one of the theme instead of staying invisible |
 | `SeriesChartType.Range`, `SplineRange`, `PointAndFigure` | `RangeArea`, `RangeArea`, `PointFigure` |
-| 3-D, border skins, shadows and gradients, annotations, custom labels, zoom and scroll bars, data manipulator, range bar, range column, polar, error bar and three line break types | Not available yet |
+| `Axis.LabelAutoFitStyle` starts with the largest font allowed (`IncreaseFont`) | The default starts with the labels' own font; set `IncreaseFont` for the other. Labels that fit in no way are left out instead of overlapping |
+| 3-D areas | The settings are kept in `ChartArea.Area3DStyle`; the area is drawn flat so far |
+| `Series.YValuesPerPoint` | Left out: a point holds as many values as it is given |
+| Border skins, shadows and gradients, annotations, custom labels, zoom and scroll bars, data manipulator, range bar, range column, polar, error bar and three line break types | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and
 code and swaps the DataVisualization package for `Hawkynt.NativeForms.Charting`.

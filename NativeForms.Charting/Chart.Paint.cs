@@ -265,7 +265,6 @@ public partial class Chart {
     }
 
     var labelColor = axis.LabelStyle.ForeColor.IsEmpty ? theme.ControlText : axis.LabelStyle.ForeColor;
-    var labelFont = axis.LabelStyle.Font ?? this.Font;
     for (var i = 0; i < layout.Count; ++i) {
       var pixel = layout.Pixels[i];
       if (tick > 0)
@@ -284,9 +283,8 @@ public partial class Chart {
             break;
         }
 
-      var box = layout.LabelBounds[i];
-      if (!box.IsEmpty)
-        g.DrawText(layout.Labels[i], labelFont, labelColor, box, ContentAlignment.MiddleCenter);
+      if (!layout.LabelBounds[i].IsEmpty)
+        PaintLabel(g, layout, i, labelColor);
     }
 
     if (!layout.TitleBounds.IsEmpty) {

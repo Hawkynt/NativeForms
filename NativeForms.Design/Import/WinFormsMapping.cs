@@ -162,6 +162,12 @@ public sealed record WinFormsMemberMap(
   public string? ReadsAs { get; init; }
 
   /// <summary>
+  /// For a switch NativeForms keeps without its effect: what the user sees instead, reported as a
+  /// <see cref="MigrationOutcome.Fallback"/> where it is set to anything but <see langword="false"/>.
+  /// </summary>
+  public string? Loss { get; init; }
+
+  /// <summary>
   /// With <see cref="WinFormsDefault"/>: the members of which <c>InitializeComponent</c> must assign at least
   /// one before the default is written, because the default changes nothing without them (a button's
   /// <c>TextImageRelation</c> without an image). Empty: always.
