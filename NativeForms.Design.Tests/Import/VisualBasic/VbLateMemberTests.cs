@@ -344,6 +344,65 @@ internal sealed class VbLateMemberTests {
   }
 
   [Test]
+  public void An_untyped_local_or_private_field_is_declared_with_the_type_it_holds() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Class Shape
+        Public Name As String = "shape"
+      End Class
+      Class Circle
+        Inherits Shape
+      End Class
+      Class Other
+        Public Name As String = "other"
+      End Class
+      Class Holder
+        Private current
+        Private item As Object = New Circle
+        Private mixed As Object = New Shape
+        Friend seen As Object = New Shape
+        Private Sub Fill(ByRef target As Object)
+          target = New Other
+        End Sub
+        Public Function Run() As String
+          Dim found
+          found = New Shape
+          Dim typed As Object = New Circle
+          Dim either As Object = New Shape
+          Dim handed As Object = New Shape
+          current = New Shape
+          current = Nothing
+          current = New Circle
+          Dim text = found.Name & typed.Name & current.Name & item.Name & either.Name & mixed.Name & seen.Name
+          either = New Other
+          mixed = New Other
+          Fill(handed)
+          Return text & ";" & either.Name & mixed.Name & handed.Name
+        End Function
+      End Class
+      Module M
+        Function Run() As String
+          Return New Holder().Run()
+        End Function
+      End Module
+      """);
+
+    Assert.Multiple(() => {
+      Assert.That(cs, Does.Match(@"\bShape found\b"), "a local without a type");
+      Assert.That(cs, Does.Match(@"\bCircle typed\b"), "a local As Object");
+      Assert.That(cs, Does.Match(@"private Shape current\b"), "a field without a type; the values share a base type");
+      Assert.That(cs, Does.Match(@"private Circle item\b"), "a field As Object");
+      Assert.That(cs, Does.Match(@"\bobject either\b"), "two types");
+      Assert.That(cs, Does.Match(@"private object mixed\b"), "two types");
+      Assert.That(cs, Does.Match(@"\bobject handed\b"), "a call stores in it by reference");
+      Assert.That(cs, Does.Match(@"internal object seen\b"), "other classes can store in it");
+      Assert.That(cs, Does.Contain("found.Name").And.Contain("typed.Name").And.Contain("current.Name").And.Contain("item.Name"), "no cast where the type is declared");
+      Assert.That(report.Items.Where(i => i.Detail.Contains("declared with this type")).Select(i => i.Item),
+        Is.EquivalentTo(new[] { "found", "typed", "current", "item" }.Select(n => "Late binding: " + n)));
+    });
+    Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("shapeshapeshapeshapeshapeshapeshape;otherotherother"), cs);
+  }
+
+  [Test]
   public void What_stays_undecided_is_reported_with_its_reason() {
     var (_, report) = VbTestConverter.Convert("""
       Class Hider
@@ -419,5 +478,98 @@ internal sealed class VbLateMemberTests {
 
     VbTestConverter.AssertCompiles(cs);
     Assert.That(cs.Split("static class LateMembers", 2)[1], Does.Contain("is App.Board").And.Contain("is App.Wall").And.Not.Contain("App.Row"));
+  }
+
+  [Test]
+  public void For_Each_runs_over_what_a_member_of_an_object_returns() {
+    var (cs, _) = VbTestConverter.Convert("""
+      Module M
+        Class Group
+          Public ReadOnly Property Items As New List(Of String) From {"a", "b"}
+        End Class
+        Class Panel
+          Public Items As Integer() = {1, 2}
+        End Class
+        Function Join(o As Object) As String
+          Dim s = ""
+          For Each item In o.Items
+            s &= item & ","
+          Next
+          For Each item As String In o.Items
+            s &= item.Length
+          Next
+          Return s
+        End Function
+        Function All(o As Object) As Integer
+          Dim n = 0
+          For Each item In o
+            n += item
+          Next
+          Return n
+        End Function
+        Function Run() As String
+          Return Join(New Group) & ";" & Join(New Panel) & ";" & All(New Integer() {1, 2, 3}) & ";" & All(New ArrayList From {4, 5})
+        End Function
+      End Module
+      """);
+
+    Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("a,b,11;1,2,11;6;9"), cs);
+  }
+
+  // C# finds an extension method of that name (MemoryExtensions.Contains) and complains about the receiver instead.
+  [Test]
+  public void A_member_of_what_a_late_call_returned_is_bound_as_well() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Module M
+        Class Label
+          Public Name As String = "label"
+          Public Tag As Object = "a-b"
+        End Class
+        Class Holder
+          Public Name As Object = "holder"
+        End Class
+        Function Has(o As Object) As Boolean
+          Return o.Name.Contains("l")
+        End Function
+        Function Run() As String
+          Dim groups As New ArrayList From {New ArrayList From {New Label, New Holder}}
+          Dim s = ""
+          For Each item In groups(0)
+            If item.Name.Contains("lab") Then s &= item.Tag.Replace("-", "+")
+          Next
+          Dim l As New Label
+          Return s & "," & Has(New Label) & "," & Has(New Holder) & "," & l.Tag.Replace("a", "c")
+        End Function
+      End Module
+      """);
+
+    Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("a+b,True,True,c-b"), cs);
+    Assert.That(report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+  }
+
+  // vbc: Select is an extension method, which late binding does not find; the call throws a MissingMemberException.
+  [Test]
+  public void A_call_with_a_function_is_not_cast_to_a_type_whose_method_takes_a_text() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Module M
+        Public Table As New System.Data.DataTable
+        Function Rows() As Object
+          Return Table.Select("a = 1")
+        End Function
+        Function Doubled(values As Double()) As String
+          Dim copy = values.Clone()
+          Try
+            Return copy.Select(Function(v) v * 2).ToArray().Length
+          Catch ex As MissingMemberException
+            Return "missing"
+          End Try
+        End Function
+      End Module
+      """);
+
+    var entry = report.Items.Single(i => i.Item == "Late binding: copy.Select");
+    Assert.That(cs, Does.Not.Contain("DataTable)copy"));
+    Assert.That(entry.Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
+    Assert.That(entry.Detail, Does.Contain("Select").And.Contain("takes a function").Or.Contain("is no member of"));
   }
 }

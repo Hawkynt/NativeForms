@@ -24,7 +24,8 @@ internal static partial class VbSemanticRepair {
   private static readonly CSharpParseOptions Parse = new(LanguageVersion.Latest);
 
   internal static Dictionary<string, string> Repair(IReadOnlyDictionary<string, string> files, (IReadOnlyList<MetadataReference> Metadata, IReadOnlyList<string> Sources) references,
-      MigrationReport report, string root, CancellationToken token, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports = null, bool library = false, bool checks = true, bool wraps = false) {
+      MigrationReport report, string root, CancellationToken token, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports = null, bool library = false, bool checks = true, bool wraps = false,
+      List<OpenCall>? open = null) {
     var current = new Dictionary<string, string>(files, ProjectImporter.Paths);
     var metadata = WinFormsConverter.DesktopReferences().Append(ImportDiagnostics.Compat).Concat(references.Metadata).ToList();
     if (references.Sources.Count > 0)
@@ -47,9 +48,13 @@ internal static partial class VbSemanticRepair {
     var (compilation, diagnostics) = Complete(current, metadata, Parse, needed, report, root, imports, library, checks, wraps, reasons, entries, token);
     if (compilation is not null)
       ReportLateBinding(compilation, diagnostics, reasons, report, root, token);
+    foreach (var (path, text) in current.Where(f => f.Value.Contains(VbArithmetic.LateMark, StringComparison.Ordinal)).ToList())
+      current[path] = text.Replace(VbArithmetic.LateMark, "", StringComparison.Ordinal);
     foreach (var entry in entries) {
-      var (_, moved) = LineMatch.Map(Lines(entry.Text), Lines(current[entry.Path]));
+      var (_, moved) = LineMatch.Map(Lines(entry.Text.Replace(VbArithmetic.LateMark, "", StringComparison.Ordinal)), Lines(current[entry.Path]));
       report.Add(new(root.Length > 0 ? Path.GetRelativePath(root, entry.Path) : entry.Path, moved[entry.Line] + 1, entry.Item, MigrationOutcome.Adjusted, entry.Detail));
+      if (entry.Open is { } call)
+        open?.Add(call with { Line = moved[entry.Line] + 1 });
     }
     return current;
   }
@@ -58,7 +63,7 @@ internal static partial class VbSemanticRepair {
       HashSet<(string File, string Using)>? needed, MigrationReport report, string root, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports, bool library, bool checks, bool wraps, Dictionary<string, string> reasons, List<LateEntry> entries, CancellationToken token) {
     var force = false;
     var late = 0;
-    var computed = false;
+    var computed = 0;
     CSharpCompilation? compilation = null;
     Dictionary<SyntaxTree, List<Diagnostic>> diagnostics = [];
     for (var round = 0; round < Rounds; ++round) {
@@ -74,7 +79,7 @@ internal static partial class VbSemanticRepair {
       foreach (var tree in trees) {
         var fixer = new Fixer(compilation.GetSemanticModel(tree), tree, imports?.GetValueOrDefault(tree.FilePath) ?? [], token, wraps);
         fixer.Placeholders(force: force || last || round >= 6);
-        fixer.RedundantConversions();
+        fixer.RedundantConversions(computed > 0);
         fixer.LateComparisons();
         fixer.Queries();
         foreach (var diagnostic in diagnostics.GetValueOrDefault(tree, []))
@@ -96,8 +101,7 @@ internal static partial class VbSemanticRepair {
           continue;
         }
         // Every operand has its type now.
-        if (!computed) {
-          computed = true;
+        if (computed++ == 0 || computed < Rounds && current.Values.Any(t => t.Contains(VbArithmetic.LateMark, StringComparison.Ordinal))) {
           if (Compute(current, compilation, checks, wraps, token)) {
             round = -1;
             continue;
@@ -117,10 +121,14 @@ internal static partial class VbSemanticRepair {
     var changed = false;
     foreach (var tree in compilation.SyntaxTrees) {
       var root = tree.GetRoot(token);
-      var computed = new VbArithmetic(compilation.GetSemanticModel(tree), checks, wraps, token).Visit(root);
-      if (computed == root)
+      var arithmetic = new VbArithmetic(compilation.GetSemanticModel(tree), checks, wraps, token);
+      var text = arithmetic.Visit(root)!.ToFullString().Replace(VbArithmetic.LateMark, "", StringComparison.Ordinal);
+      if (text == files[tree.FilePath])
         continue;
-      files[tree.FilePath] = computed!.ToFullString();
+      var usings = ((CompilationUnitSyntax)root).Usings;
+      foreach (var needed in arithmetic.Usings.Where(ns => !usings.Any(u => u.Name?.ToString() == ns && u.Alias is null && u.StaticKeyword.IsKind(SyntaxKind.None))))
+        text = text.Insert(usings.FirstOrDefault()?.SpanStart ?? 0, "using " + needed + ";\r\n");
+      files[tree.FilePath] = text;
       changed = true;
     }
     return changed;
@@ -405,11 +413,14 @@ internal static partial class VbSemanticRepair {
 
     /// <summary>
     /// Drops <c>Conversions.ToX(e)</c> where <c>e</c> already is an X: the converter writes VB's general conversion
-    /// when it cannot see the operand's type, as for a member of a referenced assembly.
+    /// when it cannot see the operand's type, as for a member of a referenced assembly. Arithmetic keeps it until
+    /// <see cref="VbArithmetic"/> has run, for which it is where a late-bound sum overflows.
     /// </summary>
-    internal void RedundantConversions() {
+    internal void RedundantConversions(bool computed) {
       foreach (var call in _root.DescendantNodes().OfType<InvocationExpressionSyntax>()) {
         if (call.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: var name } || call.ArgumentList.Arguments is not [{ RefKindKeyword.RawKind: 0, Expression: var argument }])
+          continue;
+        if (!computed && Unparenthesized(argument) is BinaryExpressionSyntax or PrefixUnaryExpressionSyntax)
           continue;
         var target = name switch {
           "ToInteger" => SpecialType.System_Int32, "ToLong" => SpecialType.System_Int64, "ToShort" => SpecialType.System_Int16, "ToByte" => SpecialType.System_Byte,
@@ -689,6 +700,17 @@ internal static partial class VbSemanticRepair {
           break;
         case "CS1503":
           this.ArgumentConversion(node, diagnostic);
+          break;
+        // For Each converts any Object to IEnumerable.
+        case "CS1579" when node is ExpressionSyntax sequence && IsObject(model.GetTypeInfo(sequence, token).Type):
+          _usings.Add("System.Collections");
+          var elements = "(IEnumerable)" + Operand(sequence);
+          // Visual Basic converts each element to the declared type, where C# only unboxes it.
+          if (sequence.Parent is ForEachStatementSyntax { Type.IsVar: false } loop && model.GetTypeInfo(loop.Type, token).Type is { } declared && ConversionMethod(declared.SpecialType) is { } conversion) {
+            _usings.Add("System.Linq");
+            elements = "(" + elements + ").Cast<object>().Select(" + loop.Identifier.Text + " => " + this.Conversion(conversion, loop.Identifier.Text) + ")";
+          }
+          this.Replace(sequence, elements);
           break;
         case "CS0031" or "CS0221" when wraps:
           this.WrapConstant(node);

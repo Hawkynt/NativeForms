@@ -797,6 +797,56 @@ internal sealed class VisualBasicImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task A_late_call_of_a_library_is_reported_for_the_types_of_a_project_that_references_it() {
+    static string Project(string references) => $"""
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <TargetFramework>net8.0-windows</TargetFramework>
+          <UseWindowsForms>true</UseWindowsForms>
+        </PropertyGroup>
+        <ItemGroup>{references}</ItemGroup>
+      </Project>
+      """;
+    this.Write("App/App.vbproj", Project("""<ProjectReference Include="..\Shelf\Shelf.vbproj" />"""));
+    this.Write("App/Code.vb", """
+      Public Class Customer
+          Public Property Title As String = "c"
+      End Class
+      Public Class Special
+          Inherits Shelf.Book
+      End Class
+      Public Class Unused
+          Public Property Title As String
+      End Class
+      Public Module Code
+          Public Function Run() As String
+              Return Shelf.Printer.Print(New Customer) & Shelf.Printer.Print(New Special) & Shelf.Printer.Print(New Shelf.Book)
+          End Function
+      End Module
+      """);
+    this.Write("Shelf/Shelf.vbproj", Project(""));
+    this.Write("Shelf/Printer.vb", """
+      Public Class Book
+          Public Property Title As String = "b"
+      End Class
+      Public Module Printer
+          Public Function Print(item As Object) As String
+              Return item.Title
+          End Function
+      End Module
+      """);
+
+    var result = await this.Import(Path.Combine("App", "App.vbproj"));
+
+    var entry = result.Report.Items.Single(i => i.Item == "Late binding: item.Title" && i.Outcome == MigrationOutcome.NeedsAttention);
+    Assert.Multiple(() => {
+      Assert.That(entry.File, Does.EndWith("Printer.cs").Or.EndsWith("Printer.vb"));
+      Assert.That(entry.Line, Is.GreaterThan(0));
+      Assert.That(entry.Detail, Does.Contain("Customer in App").And.Not.Contain("Special").And.Not.Contain("Unused"));
+    });
+  }
+
+  [Test]
   public async Task My_settings_become_the_imported_settings_class() {
     this.Write("Notes.vbproj", """
       <Project Sdk="Microsoft.NET.Sdk">

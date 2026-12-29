@@ -5361,7 +5361,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Members Visual Basic calls on an `Object` bind without reflection (#1069), decided from the values the project
       stores: assignments, arguments of every caller, results, the elements of untyped collections, the argument of
       `RaiseEvent`, and the control whose event a handler is attached to. In this order
-  - [x] a local or private field all of whose values have one type is declared with it,
+  - [x] a local or private field all of whose values have one type is declared with it (`VbLateMemberTests`),
   - [x] an `Object` whose values have one type, or take the member from one base type, is cast to it; a structure is changed
         in its box, as Visual Basic does,
   - [x] for several types, or a value from outside the project (then the types the project turns into an `Object`
@@ -5369,7 +5369,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         throws what the Visual Basic runtime throws for any other (`LateBound.Missing`),
   - [x] what stays undecided keeps its line and is reported with the reason: a COM object with its ProgID and
         what replaces it, a member that is not public, an overload that depends on the run-time type of an argument, an anonymous
-        type, a type that is missing from the project, a member no known type has.
+        type, a type that is missing from the project, a member no known type has, a call with a lambda no method takes,
+  - [x] integers of such a member compute as on an `Object` (#1123): `+`, `-`, `*` and unary `-` widen to `Long` (beyond it through
+        `LateBound`) until something converts them, which overflows with and without integer checks,
+  - [x] `For Each` runs over an `Object`, and converts its elements to the declared type (#1123),
+  - [x] a library that finds a member only on its own types is reported when a project that references it uses a type of its
+        own with that member as an `Object` (#1123).
         Converted programs print what the `vbc`-compiled original prints (`VbLateMemberTests`, `VbNameTests`, `VisualBasicImportTests`).
 - [x] Integer arithmetic and conversions of a Visual Basic project overflow as before (#1123): Visual Basic checks them
       unless the project sets `RemoveIntegerChecks`, C# only under `CheckForOverflowUnderflow`

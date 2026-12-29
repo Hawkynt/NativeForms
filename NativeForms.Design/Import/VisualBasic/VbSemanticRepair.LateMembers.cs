@@ -11,13 +11,55 @@ internal static partial class VbSemanticRepair {
   private const string LateClass = "LateMembers";
 
   /// <summary>How code uses a member of an <c>Object</c>.</summary>
-  private enum LateUse { Read, Call, Write, Other }
+  internal enum LateUse { Read, Call, Write, Other }
 
   /// <summary>A report entry for a line that later rounds may still move.</summary>
-  private sealed record LateEntry(string Path, string Text, int Line, string Item, string Detail);
+  private sealed record LateEntry(string Path, string Text, int Line, string Item, string Detail, OpenCall? Open = null);
 
   /// <summary>What binds one member of an <c>Object</c>: a type to cast to, or the types a generated method tells apart.</summary>
-  private sealed record LateBinding(ITypeSymbol? Cast, IReadOnlyList<(ITypeSymbol Type, ISymbol Member)> Arms, bool Wait, string Reason);
+  private sealed record LateBinding(ITypeSymbol? Cast, IReadOnlyList<(ITypeSymbol Type, ISymbol Member)> Arms, bool Wait, string Reason) {
+    /// <summary>Whether the object can also come from code the project does not contain.</summary>
+    internal bool IsGuess { get; init; }
+  }
+
+  /// <summary>A member called on an <c>Object</c> that a project referencing this one may hand over.</summary>
+  /// <param name="Path">The converted file.</param>
+  /// <param name="Line">Its line, from 1.</param>
+  /// <param name="Item">The call, as the report names it.</param>
+  /// <param name="Name">The member.</param>
+  /// <param name="Use">What the code does with it.</param>
+  /// <param name="Count">The number of arguments.</param>
+  /// <param name="Types">The types the converted code finds it on.</param>
+  internal sealed record OpenCall(string Path, int Line, string Item, string Name, LateUse Use, int Count, IReadOnlyList<string> Types);
+
+  /// <summary>
+  /// The types a project turns into an <c>Object</c> that have the member a library it references calls on one, and that
+  /// the library does not know.
+  /// </summary>
+  internal static List<(OpenCall Call, IReadOnlyList<string> Types)> Unknown(IReadOnlyList<OpenCall> calls, IEnumerable<string> sources, IEnumerable<string> referenced, CancellationToken token) {
+    var metadata = WinFormsConverter.DesktopReferences().Append(ImportDiagnostics.Compat).ToList();
+    metadata.Add(CSharpCompilation.Create(ReferencedProjects, referenced.Select(s => CSharpSyntaxTree.ParseText(s, Parse, cancellationToken: token)), metadata, new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true)).ToMetadataReference());
+    var compilation = CSharpCompilation.Create("Referencing", sources.Select(s => CSharpSyntaxTree.ParseText(s, Parse, cancellationToken: token)), metadata, new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
+    var flow = new LateFlow(compilation, library: false, token);
+    var binder = new LateBinder(compilation, flow, token);
+    var own = flow.Boxed.Where(t => SymbolEqualityComparer.Default.Equals(t.ContainingAssembly, compilation.Assembly) && !t.IsAnonymousType).ToList();
+    var result = new List<(OpenCall, IReadOnlyList<string>)>();
+    foreach (var call in calls) {
+      ISymbol? hidden = null;
+      var types = own.Where(t => binder.Member(t, call.Name, call.Use, call.Count, ref hidden) is not null && !Bases(t).Any(b => call.Types.Contains(b.ToDisplayString())))
+        .Select(LateBinder.Named).Distinct().Order(StringComparer.Ordinal).ToList();
+      if (types.Count > 0)
+        result.Add((call, types));
+    }
+    return result;
+
+    static IEnumerable<ITypeSymbol> Bases(ITypeSymbol type) {
+      for (var t = type; t is not null; t = t.BaseType)
+        yield return t;
+      foreach (var implemented in type.AllInterfaces)
+        yield return implemented;
+    }
+  }
 
   /// <summary>
   /// Binds the members Visual Basic looks up at run time (<c>sender.Left</c>) without reflection: a variable whose values
@@ -46,7 +88,7 @@ internal static partial class VbSemanticRepair {
         // The lines move with every later round; the entry finds its line again through the text it was made for.
         var (_, moved) = LineMatch.Map(Lines(group.Key.GetText(token).ToString()), Lines(text));
         foreach (var (line, item, detail) in notes)
-          entries.Add(new(group.Key.FilePath, text, line < moved.Length ? moved[line] : line, item, detail));
+          entries.Add(new(group.Key.FilePath, text, line < moved.Length ? moved[line] : line, item, detail, fixer.OpenCalls.GetValueOrDefault((line, item))));
         changed = true;
       }
       if (changed)
@@ -66,7 +108,10 @@ internal static partial class VbSemanticRepair {
     if (error.Id is not ("CS1061" or "CS1929" or "CS0411" or "CS1501" or "CS1503" or "CS7036"))
       return null;
     var node = tree.GetRoot(token).FindNode(error.Location.SourceSpan, getInnermostNodeForTie: true).FirstAncestorOrSelf<ExpressionSyntax>(n => n is MemberAccessExpressionSyntax or MemberBindingExpressionSyntax or InvocationExpressionSyntax);
-    if (node is InvocationExpressionSyntax call)
+    // CS1929 is about the receiver, which can be a call or a member itself: o.Name.Contains("x").
+    if (error.Id == "CS1929" && node?.Span == error.Location.SourceSpan && node.Parent is MemberAccessExpressionSyntax member && member.Expression == node)
+      node = member;
+    else if (node is InvocationExpressionSyntax call)
       node = call.Expression;
     return LateReceiver(node) is { } receiver && LateMember(node!) is not (nameof(ToString) or nameof(Equals) or nameof(GetHashCode) or nameof(GetType) or nameof(ReferenceEquals)) && compilation.GetSemanticModel(tree).GetTypeInfo(receiver, token).Type?.SpecialType == SpecialType.System_Object ? node : null;
   }
@@ -122,10 +167,17 @@ internal static partial class VbSemanticRepair {
       // x.Items(point) cannot read a list by a point: Visual Basic throws there, so it is no type the code is meant for.
       if (count > 0 && arms.Any(a => Indexes(a.Member)))
         arms.RemoveAll(a => a.Member is not IMethodSymbol && !Indexes(a.Member));
+      // A function is no text: Visual Basic finds no method that takes it.
+      if (arguments is not null)
+        for (var i = 0; i < count; ++i)
+          if (arguments.Arguments[i].Expression is AnonymousFunctionExpressionSyntax)
+            arms.RemoveAll(a => a.Member is IMethodSymbol && !Members(a.Type).OfType<IMethodSymbol>().Any(m => m.Name == a.Member.Name && Takes(m, count)
+              && (m.Parameters.ElementAtOrDefault(i) ?? m.Parameters[^1]).Type is { } taken && (taken.TypeKind == TypeKind.Delegate || taken.SpecialType is SpecialType.System_Object or SpecialType.System_Delegate || taken.Name == "Expression")));
       if (arms.Count == 0)
         return Undecided(origin.Missing is { } missing ? $"The object comes from '{missing}', which the project does not contain. Add the reference and cast the object to its type."
           : hidden is not null ? $"{hidden.ContainingType.Name}.{hidden.Name} is not public; Visual Basic finds only public members at run time, so the original throws a MissingMemberException here."
           : origin.Types.Count > 0 && !origin.Open ? $"'{name}' is no member of {Listed(origin.Types)}, which is what the object holds here; the original throws a MissingMemberException."
+          : arguments?.Arguments.Any(a => a.Expression is AnonymousFunctionExpressionSyntax) == true ? $"No type the project declares or uses has a method '{name}' that takes a function. Visual Basic finds no extension methods at run time, so the original throws a MissingMemberException here; cast the object to its type."
           : $"No type the project declares or uses has a public member '{name}' that fits. Cast the object to the type that declares it.");
 
       arms = this.Merged(arms, name, use, count, origin.IsExact);
@@ -137,8 +189,8 @@ internal static partial class VbSemanticRepair {
         if (use is LateUse.Call or LateUse.Other && this.Ambiguity(type, member, arguments!) is { } ambiguity)
           return Undecided(ambiguity);
       if (arms.Count == 1 && !IsCaughtByType(access))
-        return new(arms[0].Type, arms, false, guessed ? $"{Named(arms[0].Type)} is the only type of the project that fits; another one throws an InvalidCastException." : "");
-      return new(null, arms, false, $"The member is one of {Listed(arms.Select(a => a.Type))}; an object of any other type throws a MissingMemberException, as in Visual Basic.");
+        return new(arms[0].Type, arms, false, guessed ? $"{Named(arms[0].Type)} is the only type of the project that fits; another one throws an InvalidCastException." : "") { IsGuess = guessed };
+      return new(null, arms, false, $"The member is one of {Listed(arms.Select(a => a.Type))}; an object of any other type throws a MissingMemberException, as in Visual Basic.") { IsGuess = guessed };
 
       bool Indexes(ISymbol member) {
         if (member is IMethodSymbol)
@@ -331,6 +383,9 @@ internal static partial class VbSemanticRepair {
   private sealed partial class Fixer {
     private readonly Dictionary<string, string> _lateMethods = new(StringComparer.Ordinal);
     private readonly List<string> _lateSources = [];
+
+    /// <summary>The calls bound to the types this project knows, by the line and item of their entry.</summary>
+    internal Dictionary<(int Line, string Item), OpenCall> OpenCalls { get; } = [];
     private readonly HashSet<ISymbol> _declared = new(SymbolEqualityComparer.Default);
 
     /// <summary>Binds the uses that can be decided; the line, item and text of each entry come back for the report.</summary>
@@ -352,19 +407,25 @@ internal static partial class VbSemanticRepair {
           reasons[key] = binding.Reason;
           continue;
         }
+        if (binding.IsGuess)
+          this.OpenCalls.TryAdd((line, item), new(tree.FilePath, 0, item, LateMember(access), LateBinder.UseOf(access).Use, LateBinder.UseOf(access).Arguments?.Arguments.Count ?? 0, [.. binding.Arms.Select(a => a.Type.ToDisplayString())]));
         // A method without parentheses is called; left alone, C# would make a delegate of it.
         if (binding.Cast is not null && binding.Arms[0].Member is IMethodSymbol && LateBinder.UseOf(access).Use == LateUse.Read)
           this.Replace(new TextSpan(access.Span.End, 0), "()");
-        if (this.Declare(binder.Flow, receiver, binding, notes))
+        if (this.Declare(binder.Flow, receiver, binding, notes)) {
+          this.MarkLate(access);
           continue;
+        }
         if (binding.Cast is { } type) {
           var place = LateFlow.Unwrapped(receiver);
           var name = type.ToMinimalDisplayString(model, receiver.SpanStart);
           // Visual Basic changes a structure in its box; a cast would change a copy.
           var text = type.IsValueType && binding.Arms[0].Member is var member && (LateBinder.UseOf(access).Use == LateUse.Write || member is IMethodSymbol { IsReadOnly: false, DeclaringSyntaxReferences.Length: > 0 })
             ? "global::System.Runtime.CompilerServices.Unsafe.Unbox<" + name + ">(" + place + ")" : "((" + name + ")" + Operand(place) + ")";
-          if (this.Replace(receiver, text))
+          if (this.Replace(receiver, text)) {
             this.KeepUntyped(binder.Flow, access);
+            this.MarkLate(access);
+          }
           if (_changes.Any(c => c.Span == receiver.Span))
             notes.Add((line, item, $"Visual Basic binds the member at run time; the object is cast to {LateBinder.Named(type)}. {binding.Reason}".TrimEnd()));
           continue;
@@ -377,6 +438,12 @@ internal static partial class VbSemanticRepair {
       if (_lateSources.Count > 0)
         this.WriteLateClass();
       return notes;
+    }
+
+    /// <summary>Marks a member that was bound late: what is computed with it widens (<see cref="VbArithmetic"/>).</summary>
+    private void MarkLate(ExpressionSyntax access) {
+      if (access is MemberAccessExpressionSyntax { Name.SpanStart: var start })
+        this.Replace(new TextSpan(start, 0), VbArithmetic.LateMark);
     }
 
     /// <summary>

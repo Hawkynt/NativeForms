@@ -701,10 +701,221 @@ internal sealed class VbArithmeticTests {
     sbyte abs: SByte 3
     """;
 
+  private const string LateBound = """
+    Module M
+      Class Box
+        Public Property Count As Integer = 2000000000
+        Public Property Low As Integer = 5
+        Public Level As Byte = 200
+        Public Small As Short = 30000
+        Public Big As Long = Long.MaxValue
+        Public Word As UInteger = 4000000000UI
+        Public Ratio As Double = 2.5
+        Public Items As New List(Of Integer) From {1, 2, 3}
+        Public Function Twice(n As Integer) As Integer
+          Return n * 2
+        End Function
+      End Class
+      Dim Log As String = ""
+      Dim Held As Object = New Box()
+      Sub T(name As String, f As Func(Of Object))
+        Dim r As String
+        Try
+          Dim o = f()
+          r = If(o Is Nothing, "Nothing", Convert.ToString(o, Globalization.CultureInfo.InvariantCulture))
+        Catch ex As Exception
+          r = ex.GetType().Name
+        End Try
+        Log &= name & ": " & r & vbLf
+      End Sub
+      Sub Show(o As Object, n As Integer)
+        T("boxed", Function() o.Count + 1000000000)
+        T("boxed *", Function() o.Count * 2)
+        T("boxed -", Function() -o.Count - o.Count)
+        T("boxed long", Function() o.Big - 1)
+        T("text", Function() "x" & o.Count * 2 & "," & (o.Low + 1))
+        T("compare", Function() o.Count + o.Count > n)
+        T("compare long", Function() o.Count * 3 = 6000000000)
+        T("divide", Function() o.Count * 2 / 4)
+        T("whole", Function() (o.Count * 2) \ 4)
+        T("mod", Function() (o.Count * 2) Mod 7)
+        T("bytes", Function() o.Level + o.Level)
+        T("bytes *", Function() o.Level * o.Level)
+        T("byte lit", Function() o.Level + 100)
+        T("shorts", Function() o.Small + o.Small)
+        T("shorts *", Function() o.Small * o.Small * o.Small)
+        T("words", Function() o.Word + o.Word)
+        T("ratio", Function() o.Count * o.Ratio)
+        T("call", Function() o.Twice(1000000000) + 1000000000)
+        T("to int", Function()
+            Dim x As Integer = o.Count + 1000000000
+            Return x
+          End Function)
+        T("to int ok", Function()
+            Dim x As Integer = o.Count + 1
+            Return x
+          End Function)
+        T("to int through", Function()
+            Dim x As Integer = o.Count + o.Count - o.Count
+            Return x
+          End Function)
+        T("to int cint", Function() CInt(o.Count * 2))
+        T("to int half", Function() CInt(o.Count * 2 / 4))
+        T("to long", Function()
+            Dim x As Long = o.Count * 4
+            Return x
+          End Function)
+        T("to double", Function()
+            Dim x As Double = o.Count * 4
+            Return x
+          End Function)
+        T("to byte", Function()
+            Dim x As Byte = o.Level + o.Level
+            Return x
+          End Function)
+        T("to byte ok", Function()
+            Dim x As Byte = o.Level + o.Level - o.Level
+            Return x
+          End Function)
+        T("argument", Function() Math.Max(CInt(o.Low + 1), 3))
+        T("argument long", Function() Wide(o.Count * 2))
+        T("argument int", Function() Narrow(o.Count * 2))
+        T("index", Function() (New Integer() {1, 2, 3, 4, 5, 6, 7})(o.Low + 1))
+        T("local", Function()
+            Dim c = o.Count
+            Dim twice = c * 2
+            Return twice + 1
+          End Function)
+        T("local int", Function()
+            Dim c As Integer = o.Count
+            Return c * 2
+          End Function)
+        T("local loop", Function()
+            Dim total = 0
+            For i = 1 To o.Low - 2
+              total += o.Low * i
+            Next
+            Return total
+          End Function)
+        T("sum", Function()
+            Dim total As Integer
+            total += o.Count
+            total += o.Count
+            Return total
+          End Function)
+        T("sum long", Function()
+            Dim total As Long
+            total += o.Count * 2
+            Return total
+          End Function)
+        T("write", Function()
+            Dim b As Object = New Box()
+            b.Low += 1
+            b.Count += 1000000000
+            Return b.Count
+          End Function)
+        T("write ok", Function()
+            Dim b As Object = New Box()
+            b.Low += 1
+            b.Low = b.Low * 2 + 1
+            Return b.Low
+          End Function)
+        T("select", Function()
+            Select Case o.Low + 1
+              Case 6 : Return "six"
+              Case Else : Return "else"
+            End Select
+          End Function)
+        T("if", Function() If(o.Low + 1 > 5, o.Low * 2, 0))
+        T("items", Function() o.Items(0) + o.Items(2))
+        T("held", Function() Held.Count + Held.Count)
+        T("typed", Function() CType(o, Box).Count + 1000000000)
+        T("typed bytes", Function() CType(o, Box).Level + CType(o, Box).Level)
+        T("shift", Function() (o.Low + 1) << 2)
+        T("and", Function() (o.Count * 2) And 255)
+        T("neg", Function() -o.Level)
+        T("nested", Function() (o.Low + 1) * (o.Low - 1))
+        T("interp", Function() $"{o.Count * 2}")
+        T("each", Function()
+            Dim s = 0
+            For Each i In o.Items
+              s += i
+            Next
+            Return s
+          End Function)
+      End Sub
+      Function Wide(x As Long) As Long
+        Return x
+      End Function
+      Function Narrow(x As Integer) As Integer
+        Return x
+      End Function
+      Function Run() As String
+        Show(New Box(), 5)
+        Return Log
+      End Function
+    End Module
+    """;
+
+  private const string LateBoundResults = """
+    boxed: 3000000000
+    boxed *: 4000000000
+    boxed -: -4000000000
+    boxed long: 9223372036854775806
+    text: x4000000000,6
+    compare: True
+    compare long: True
+    divide: 1000000000
+    whole: 1000000000
+    mod: 3
+    bytes: 400
+    bytes *: 40000
+    byte lit: 300
+    shorts: 60000
+    shorts *: 27000000000000
+    words: 8000000000
+    ratio: 5000000000
+    call: 3000000000
+    to int: OverflowException
+    to int ok: 2000000001
+    to int through: 2000000000
+    to int cint: OverflowException
+    to int half: 1000000000
+    to long: 8000000000
+    to double: 8000000000
+    to byte: OverflowException
+    to byte ok: 200
+    argument: 6
+    argument long: 4000000000
+    argument int: OverflowException
+    index: 7
+    local: 4000000001
+    local int: OverflowException | -294967296
+    local loop: 30
+    sum: OverflowException
+    sum long: 4000000000
+    write: OverflowException
+    write ok: 13
+    select: six
+    if: 10
+    items: 4
+    held: 4000000000
+    typed: OverflowException | -1294967296
+    typed bytes: OverflowException | 144
+    shift: 24
+    and: 0
+    neg: -200
+    nested: 24
+    interp: 4000000000
+    each: 6
+    """;
+
   [TestCase(Operators, OperatorResults, true, TestName = "Operators_and_conversions_that_do_not_fit_overflow")]
   [TestCase(Operators, OperatorResults, false, TestName = "Operators_and_conversions_that_do_not_fit_wrap_without_checks")]
   [TestCase(Code, CodeResults, true, TestName = "Checksums_colors_and_loops_overflow_where_Visual_Basic_does")]
   [TestCase(Code, CodeResults, false, TestName = "Checksums_colors_and_loops_wrap_without_checks")]
+  [TestCase(LateBound, LateBoundResults, true, TestName = "Late_bound_integers_widen_until_they_are_converted")]
+  [TestCase(LateBound, LateBoundResults, false, TestName = "Late_bound_integers_widen_without_checks_too")]
   public void Results_overflow_or_wrap_as_the_project_sets_it(string program, string results, bool checks) {
     var (cs, _) = VbTestConverter.Convert(program, checks: checks);
     var actual = ((string)VbTestConverter.Run(cs, "M", "Run", checks)!).TrimEnd('\n').Split('\n');
