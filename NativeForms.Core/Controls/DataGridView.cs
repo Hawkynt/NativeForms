@@ -4260,15 +4260,45 @@ public partial class DataGridView : OwnerDrawnControl {
       return Rectangle.Empty;
 
     this.ApplyFillWidths();
-    this.EnsureSortMap();
+    if (!this.TryGetRowPlace(rowIndex, out var rowTop, out var rowHeight))
+      return Rectangle.Empty;
+
     this.EnsureDisplayMap();
+    var map = _displayMap!;
+    var contentLeft = this.ContentLeft;
+    var scrollEdge = contentLeft + this.FrozenWidth;
+    var x = contentLeft;
+    var passedFrozen = false;
+    for (var d = 0; d < map.Length; ++d) {
+      var column = _columns[map[d]];
+      if (!passedFrozen && !column.Frozen) {
+        passedFrozen = true;
+        x -= this.HorizontalOffset;
+      }
+
+      if (map[d] == columnIndex) {
+        if (x >= this.Width || (!column.Frozen && x + column.Width <= scrollEdge))
+          return Rectangle.Empty; // scrolled out of the viewport or fully under the frozen run
+
+        return new Rectangle(x, rowTop, column.Width, rowHeight);
+      }
+
+      x += column.Width;
+    }
+
+    return Rectangle.Empty;
+  }
+
+  /// <summary>Where a row's cells start and how high they are; <see langword="false"/> for a row out of view.</summary>
+  private bool TryGetRowPlace(int rowIndex, out int rowTop, out int rowHeight) {
+    this.EnsureSortMap();
 
     var count = this.RowSourceCount;
     var height = this.Height;
     var y = this.HeaderHeight;
     var display = this.FirstWalkRow;
-    var rowTop = -1;
-    var rowHeight = 0;
+    rowTop = -1;
+    rowHeight = 0;
     while (y < height && display < count) {
       var modelIndex = this.ToModelIndex(display);
       // The unknown-size virtual source only reveals the end when asked, so a row the loop
@@ -4294,32 +4324,7 @@ public partial class DataGridView : OwnerDrawnControl {
       rowHeight = this.RowHeight;
     }
 
-    if (rowTop < 0)
-      return Rectangle.Empty;
-
-    var map = _displayMap!;
-    var contentLeft = this.ContentLeft;
-    var scrollEdge = contentLeft + this.FrozenWidth;
-    var x = contentLeft;
-    var passedFrozen = false;
-    for (var d = 0; d < map.Length; ++d) {
-      var column = _columns[map[d]];
-      if (!passedFrozen && !column.Frozen) {
-        passedFrozen = true;
-        x -= this.HorizontalOffset;
-      }
-
-      if (map[d] == columnIndex) {
-        if (x >= this.Width || (!column.Frozen && x + column.Width <= scrollEdge))
-          return Rectangle.Empty; // scrolled out of the viewport or fully under the frozen run
-
-        return new Rectangle(x, rowTop, column.Width, rowHeight);
-      }
-
-      x += column.Width;
-    }
-
-    return Rectangle.Empty;
+    return rowTop >= 0;
   }
 
   // --- The edit popup (combo choices / calendar) -------------------------------------------------
