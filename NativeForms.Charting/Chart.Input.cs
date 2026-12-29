@@ -56,10 +56,10 @@ public partial class Chart {
   public bool IsSelected(ChartPoint point) => _selected is { Count: > 0 } selected && selected.Contains(point);
 
   /// <summary>Whether the pointer rests on a point.</summary>
-  internal bool IsHovered(ChartSeries series, int pointIndex) => ReferenceEquals(series, _hotSeries) && pointIndex == _hotPoint;
+  internal bool IsHovered(ChartSeries series, int pointIndex) => ReferenceEquals(series, _hotSeries) && pointIndex == _hotPoint && !this.IsStill;
 
   /// <summary>Whether the pointer rests on a series' legend item, which brings the series forward.</summary>
-  internal bool IsHighlighted(ChartSeries series) => _hotLegendItem is { } item && ReferenceEquals(item.Series, series) && item.PointIndex < 0;
+  internal bool IsHighlighted(ChartSeries series) => _hotLegendItem is { } item && ReferenceEquals(item.Series, series) && item.PointIndex < 0 && !this.IsStill;
 
   /// <summary>What lies at a point of the chart: a data point, a legend item, a title, an axis, a plot.</summary>
   public ChartHitTestResult HitTest(int x, int y) {

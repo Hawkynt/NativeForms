@@ -1888,7 +1888,7 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Chart", "Control", ChartTarget + "Chart") with {
       Note = "Series of every 2-D type but polar, range bar, range column, error bar and three line break.",
       Properties = [
-        ..Same("BorderlineColor", "BorderlineWidth", "BorderlineDashStyle", "BackGradientStyle", "BackSecondaryColor", "BorderSkin"),
+        ..Same("BorderlineColor", "BorderlineWidth", "BorderlineDashStyle", "BackGradientStyle", "BackSecondaryColor", "BorderSkin", "Printing"),
         Rename("Palette", "ColorPalette"),
         Rename("PaletteCustomColors", "CustomColors"),
         Drop("AntiAliasing", "NativeForms always draws lines, shapes and text antialiased."),
@@ -1901,10 +1901,14 @@ public sealed partial class WinFormsMapping {
           "AnnotationPositionChanging", "AnnotationPositionChanged", "AnnotationSelectionChanged", "AnnotationPlaced"),
       ],
       Methods = [
-        ..Same("ChartAreas.Add", "Series.Add", "Legends.Add", "Titles.Add", "Annotations.Add", "ResetAutoValues"),
+        ..Same("ChartAreas.Add", "Series.Add", "Legends.Add", "Titles.Add", "Annotations.Add", "ResetAutoValues", "SaveImage"),
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
       ],
+    },
+    Map(Charting + "PrintingManager", null, ChartTarget + "ChartPrinting") with {
+      Properties = [..Same("PrintDocument")],
+      Methods = [..Same("Print", "PrintPreview", "PageSetup", "PrintPaint")],
     },
     Map(Charting + "ChartArea", Charting + "ChartNamedElement", ChartTarget + "ChartArea") with {
       Properties = [
@@ -2265,6 +2269,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("UnhandledExceptionMode", "UnhandledExceptionMode", "Automatic", "ThrowException", "CatchException"),
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
     EnumMap(Charting + "SeriesChartType", "Charting.ChartType", "Point=Scatter", "FastPoint=Scatter", "Bubble", "Line", "Spline", "StepLine=Step", "FastLine=Line", "Bar", "StackedBar", "StackedBar100", "Column", "StackedColumn", "StackedColumn100", "Area", "SplineArea=Area", "StackedArea", "StackedArea100", "Pie", "Doughnut=Donut", "Stock=OHLC", "Candlestick", "Range=RangeArea", "SplineRange=RangeArea", "RangeBar=", "RangeColumn=", "Radar", "Polar=", "ErrorBar=", "BoxPlot", "Renko", "ThreeLineBreak=", "Kagi", "PointAndFigure=PointFigure", "Funnel", "Pyramid"),
+    EnumMap(Charting + "ChartImageFormat", "Charting.ChartImageFormat", "Jpeg", "Png", "Bmp", "Tiff", "Gif", "Emf=", "EmfDual=", "EmfPlus="),
     EnumMap(Charting + "MarkerStyle", "Charting.ChartMarkerStyle", "None", "Square", "Circle", "Diamond", "Triangle", "Cross", "Star4=Star", "Star5=Star", "Star6=Star", "Star10=Star"),
     EnumMap(Charting + "GradientStyle", "Charting.ChartGradientStyle", "None", "LeftRight", "TopBottom", "Center", "DiagonalLeft", "DiagonalRight", "HorizontalCenter", "VerticalCenter"),
     EnumMap(Charting + "ChartHatchStyle", "Charting.ChartHatchStyle", "None", "Horizontal", "Vertical", "ForwardDiagonal", "BackwardDiagonal", "Cross", "DiagonalCross", "Percent05", "Percent10", "Percent20", "Percent25", "Percent30", "Percent40", "Percent50", "Percent60", "Percent70", "Percent75", "Percent80", "Percent90", "LightDownwardDiagonal", "LightUpwardDiagonal", "DarkDownwardDiagonal", "DarkUpwardDiagonal", "WideDownwardDiagonal", "WideUpwardDiagonal", "LightVertical", "LightHorizontal", "NarrowVertical", "NarrowHorizontal", "DarkVertical", "DarkHorizontal", "DashedDownwardDiagonal", "DashedUpwardDiagonal", "DashedHorizontal", "DashedVertical", "SmallConfetti", "LargeConfetti", "ZigZag", "Wave", "DiagonalBrick", "HorizontalBrick", "Weave", "Plaid", "Divot", "DottedGrid", "DottedDiamond", "Shingle", "Trellis", "Sphere", "SmallGrid", "SmallCheckerBoard", "LargeCheckerBoard", "OutlinedDiamond", "SolidDiamond"),

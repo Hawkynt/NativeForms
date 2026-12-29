@@ -112,8 +112,8 @@ public partial class Chart {
     if (group is not null) {
       // Places in a group are percent of it.
       (across, down) = (null, null);
-      (groupX, groupY) = (group.Place.X * 100.0 / this.Width, group.Place.Y * 100.0 / this.Height);
-      (scaleX, scaleY) = (group.Place.Width / (double)this.Width, group.Place.Height / (double)this.Height);
+      (groupX, groupY) = (group.Place.X * 100.0 / this.Extent.Width, group.Place.Y * 100.0 / this.Extent.Height);
+      (scaleX, scaleY) = (group.Place.Width / (double)this.Extent.Width, group.Place.Height / (double)this.Extent.Height);
     }
 
     double anchorX = annotation.AnchorX, anchorY = annotation.AnchorY;
@@ -124,15 +124,15 @@ public partial class Chart {
     var at = group is null && annotation.AnchorDataPoint is { } point ? this.PlaceOf(point) : null;
     if (at is { } drawn) {
       if (double.IsNaN(anchorX))
-        anchorX = drawn.X * 100.0 / this.Width;
+        anchorX = drawn.X * 100.0 / this.Extent.Width;
       if (double.IsNaN(anchorY))
-        anchorY = drawn.Y * 100.0 / this.Height;
+        anchorY = drawn.Y * 100.0 / this.Extent.Height;
     }
 
     var fixedSize = annotation.IsSizeAlwaysRelative;
     double width = annotation.Width * scaleX, height = annotation.Height * scaleY;
     if (at is { } from && annotation.SecondPoint is { } second && this.PlaceOf(second) is { } to)
-      (width, height, fixedSize) = ((to.X - from.X) * 100.0 / this.Width, (to.Y - from.Y) * 100.0 / this.Height, true);
+      (width, height, fixedSize) = ((to.X - from.X) * 100.0 / this.Extent.Width, (to.Y - from.Y) * 100.0 / this.Extent.Height, true);
     else if (double.IsNaN(width) || double.IsNaN(height)) {
       var content = annotation.ContentSize(this);
       if (double.IsNaN(width))
@@ -150,8 +150,8 @@ public partial class Chart {
       ? Beside(axisY, anchorY, annotation.AnchorOffsetY, 2 - TextAnnotation.Vertical(annotation.AnchorAlignment), ref height, fixedSize || down is null) * scaleY + groupY
       : At(axisY, y, ref height, fixedSize || down is null, scaleY, groupY);
 
-    anchorAt = new((float)((anchorX * scaleX + groupX) * this.Width / 100), (float)((anchorY * scaleY + groupY) * this.Height / 100));
-    return new((float)(x * this.Width / 100), (float)(y * this.Height / 100), (float)(width * this.Width / 100), (float)(height * this.Height / 100));
+    anchorAt = new((float)((anchorX * scaleX + groupX) * this.Extent.Width / 100), (float)((anchorY * scaleY + groupY) * this.Extent.Height / 100));
+    return new((float)(x * this.Extent.Width / 100), (float)(y * this.Extent.Height / 100), (float)(width * this.Extent.Width / 100), (float)(height * this.Extent.Height / 100));
 
     double At(ChartAxis? axis, double value, ref double size, bool percent, double scale, double offset) {
       if (axis is null)
@@ -201,13 +201,13 @@ public partial class Chart {
       return value;
 
     var context = ((ChartArea)axis.Parent!).Context;
-    return PixelOf(context, axis, PlaceOf(context, axis, value)) * 100.0 / (axis.IsXAxis != context.IsHorizontal ? this.Width : this.Height);
+    return PixelOf(context, axis, PlaceOf(context, axis, value)) * 100.0 / (axis.IsXAxis != context.IsHorizontal ? this.Extent.Width : this.Extent.Height);
   }
 
   /// <summary>The value of an axis at a place in percent of the chart.</summary>
   private double ValueOf(ChartAxis axis, double percent) {
     var context = ((ChartArea)axis.Parent!).Context;
-    return axis.ValueAt(context, percent * (axis.IsXAxis != context.IsHorizontal ? this.Width : this.Height) / 100);
+    return axis.ValueAt(context, percent * (axis.IsXAxis != context.IsHorizontal ? this.Extent.Width : this.Extent.Height) / 100);
   }
 
   /// <summary>Where a data point is drawn: the end of its bar, the middle of its marker or slice.</summary>
@@ -500,7 +500,7 @@ public partial class Chart {
       // Its points are taken in percent of the chart; the end of the placement fits the place to them.
       if (notes.PlacedFrom is null) {
         path.PathPoints.Clear();
-        this.Put(path, new(0, 0, this.Width, this.Height), new(float.NaN, float.NaN), false);
+        this.Put(path, new(Point.Empty, this.Extent), new(float.NaN, float.NaN), false);
       }
 
       this.AddPathPoint(path, location, notes.PlacedFrom is null);
@@ -512,7 +512,7 @@ public partial class Chart {
   }
 
   private void AddPathPoint(PolylineAnnotation path, Point location, bool first)
-    => path.PathPoints.Add(new(location.X * 100f / this.Width, location.Y * 100f / this.Height, first ? (byte)0 : (byte)1));
+    => path.PathPoints.Add(new(location.X * 100f / this.Extent.Width, location.Y * 100f / this.Extent.Height, first ? (byte)0 : (byte)1));
 
   private void GoOnPlacing(AnnotationState notes, ChartAnnotation annotation, Point start, Point location) {
     if (annotation is PolylineAnnotation path) {
@@ -532,16 +532,16 @@ public partial class Chart {
   /// <summary>Gives an annotation a place in pixels, in the units it has; <see cref="float.NaN"/> leaves a coordinate to the anchor or the content.</summary>
   internal void Put(ChartAnnotation annotation, RectangleF place, PointF anchor, bool byUser) {
     var (across, down) = AxesOf(annotation);
-    double x = At(across, place.X, this.Width), y = At(down, place.Y, this.Height);
-    double width = place.Width * 100.0 / this.Width, height = place.Height * 100.0 / this.Height;
+    double x = At(across, place.X, this.Extent.Width), y = At(down, place.Y, this.Extent.Height);
+    double width = place.Width * 100.0 / this.Extent.Width, height = place.Height * 100.0 / this.Extent.Height;
     if (!annotation.IsSizeAlwaysRelative) {
       if (across is not null)
-        width = float.IsNaN(place.Width) ? double.NaN : At(across, place.Right, this.Width) - x;
+        width = float.IsNaN(place.Width) ? double.NaN : At(across, place.Right, this.Extent.Width) - x;
       if (down is not null)
-        height = float.IsNaN(place.Height) ? double.NaN : At(down, place.Bottom, this.Height) - y;
+        height = float.IsNaN(place.Height) ? double.NaN : At(down, place.Bottom, this.Extent.Height) - y;
     }
 
-    double anchorX = At(across, anchor.X, this.Width), anchorY = At(down, anchor.Y, this.Height);
+    double anchorX = At(across, anchor.X, this.Extent.Width), anchorY = At(down, anchor.Y, this.Extent.Height);
     if (byUser && _notes?.Changing is { } changing) {
       var args = new ChartAnnotationPositionChangingEventArgs(annotation) {
         NewLocationX = x, NewLocationY = y, NewSizeWidth = width, NewSizeHeight = height, NewAnchorLocationX = anchorX, NewAnchorLocationY = anchorY,

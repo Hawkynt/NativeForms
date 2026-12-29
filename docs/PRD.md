@@ -2657,6 +2657,10 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Annotations (#1098): text, rectangle, ellipse, framed text, seven kinds of callouts, lines, arrows, polylines,
     polygons and groups, placed in percent, by axis values or beside a point; selected, moved, resized, re-anchored and
     drawn by the user where allowed, with their events; changing one lays out only the annotations; converted on import
+  - [x] Saved and printed charts (#1098): `Chart.SaveImage` as PNG, JPEG, BMP, TIFF and GIF or through an encoder of the
+    caller's, `CreateImage`, `Chart.Printing` with `PrintDocument`, `PrintPaint`, `PageSetup`, `PrintPreview` and `Print`;
+    a page keeps turned text, paths and pattern fills (`ChartOutputTests`, `PrintDocumentTests`)
+  - [ ] Charts saved as metafiles (`ChartImageFormat.Emf`, `EmfPlus`, `EmfDual`) (#1098)
   - [ ] Annotations: images and typing into a text (#1098)
   - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
   - [ ] Series on `X2Axis` with a scale of its own (#1098)

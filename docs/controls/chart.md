@@ -252,6 +252,23 @@ Painting, hover, selection and hit testing follow from that list.
 - Binding by member name (`DataSource`, `XValueMember`, `YValueMembers`) is not supported: it needs
   reflection. Use the typed `DataBind` overloads.
 
+## Saving and printing
+
+`SaveImage` writes the chart as it shows, without the pointer's highlight and with all data in place, to a file or a
+stream as PNG, JPEG, BMP, TIFF or GIF. `CreateImage` returns the picture itself.
+
+```csharp
+chart.SaveImage("sales.png", ChartImageFormat.Png);
+chart.Printing.PrintPreview();
+chart.Printing.Print(showPrintDialog: true);
+
+// Anywhere on a page of your own, laid out for that place:
+document.PrintPage += (_, e) => chart.Printing.PrintPaint(e.Graphics, new(100, 100, 400, 250));
+```
+
+`Printing.PrintDocument` prints the chart as large as the margins allow, in its proportions. A document set there
+instead prints what its own handlers draw.
+
 ## Differences from WinForms
 
 | WinForms (`System.Windows.Forms.DataVisualization.Charting`) | NativeForms |
@@ -277,7 +294,11 @@ Painting, hover, selection and hit testing follow from that list.
 | `BackImage`, and `BackHatchStyle` of areas, legends and titles | Not available yet |
 | Custom properties of stock, funnel, pyramid, polar and error bar charts, `CircularLabelsStyle`, `EmptyPointValue` | Kept, but without effect so far; the import report names them |
 | `DoughnutRadius`, `AreaDrawingStyle=Circle` | `Options.HoleRatio`, `Options.RoundWeb` |
-| Annotations, data manipulator, range bar, range column, polar, error bar and three line break types | Not available yet |
+| `PrintingManager` | `ChartPrinting` |
+| `SaveImage(stream, ImageFormat)` | `SaveImage(stream, (picture, stream) => …)` with an encoder of the caller's |
+| `ChartImageFormat.Emf`, `EmfPlus`, `EmfDual` | Not available yet |
+| Images in annotations and `AllowTextEditing` | Not available yet |
+| Data manipulator, range bar, range column, polar, error bar and three line break types | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and
 code and swaps the DataVisualization package for `Hawkynt.NativeForms.Charting`.

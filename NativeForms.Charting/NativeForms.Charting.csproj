@@ -31,6 +31,7 @@
 
   <ItemGroup>
     <Compile Include="..\NativeForms.WinForms\Drawing\HatchTiles.cs" Link="Shared\HatchTiles.cs" />
+    <Compile Include="..\NativeForms.WinForms\Drawing\Codecs\Lzw.cs" Link="Shared\Lzw.cs" />
   </ItemGroup>
 
   <ItemGroup>
