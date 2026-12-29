@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// the one face no platform button can express, an image beside a caption (PRD §12).
 /// </summary>
 [DesignerCategory("Common controls")]
-public class Button : ButtonBase, IButtonControl {
+public partial class Button : ButtonBase, IButtonControl {
   /// <inheritdoc cref="Control.AutoSize"/>
   /// <remarks>The button fits its caption (and image) plus its padding and the face's own margins, scaled for the DPI; the container applies it in its layout pass.</remarks>
   [DesignerBrowsable(true)]
@@ -95,7 +95,7 @@ public class Button : ButtonBase, IButtonControl {
   /// while the peer is being created — the one moment this question is actually asked.
   /// </param>
   private bool IsNativeEligible(IPlatformBackend? backend)
-      => (!this.HasImage || this.Text.Length == 0 || (backend?.ButtonRendersImageWithText ?? false)) && !this.HasPaintedFace;
+      => (!this.HasImage || this.Text.Length == 0 || (backend?.ButtonRendersImageWithText ?? false)) && !this.HasPaintedFace && this.RepeatInterval == 0;
 
   /// <inheritdoc/>
   private protected override bool WouldBeNative(IPlatformBackend? backend)
@@ -125,6 +125,7 @@ public class Button : ButtonBase, IButtonControl {
   /// <inheritdoc/>
   private protected override void OnUnrealized() {
     _buttonPeer = null;
+    this.EndRepeat(release: true);
     base.OnUnrealized();
   }
 
@@ -181,7 +182,11 @@ public class Button : ButtonBase, IButtonControl {
     if (e.KeyCode is not Keys.Space || e.IsWidgetKey) // the platform widget clicks itself
       return;
 
-    this.OnClick(EventArgs.Empty);
+    if (this.ClicksOnPress)
+      this.EndRepeat();
+    else
+      this.OnClick(EventArgs.Empty);
+
     e.Handled = true;
   }
 

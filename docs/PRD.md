@@ -1147,6 +1147,10 @@ strategy (may differ per platform; note exceptions inline).
         release, Enter through the form's dialog keys, a press cancelled by sliding off the face, the `DialogResult` walk — and the swap
         runs both ways on a live control, invisibly to the application. `FlatStyle.Flat`/`Popup` are
         painted everywhere, since no platform button offers either
+  - [x] A click that repeats while the button is held (#1195): `RepeatInterval` (0, the default, clicks once at the release)
+        and `RepeatDelay` (500 ms), WPF's `RepeatButton`. The first click comes at the press, by mouse or Space; the repeat
+        rests while the pointer is off the button and ends with a dialog, a lost mouse or focus, or a disabled button.
+        Painted everywhere; a button without it keeps its size in memory (`ButtonRepeatTests`)
 - [x] `CheckBox` (native, or owner-drawn — §12) — `Checked` + `CheckedChanged`, click/Space toggle, themed checkmark;
       image + text via `ContentLayout`; tri-state `CheckState`/`ThreeState`/`CheckStateChanged`
       (`Indeterminate` reads as `Checked`, the Windows Forms rule; the click cycle only reaches it with
