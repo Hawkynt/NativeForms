@@ -2056,6 +2056,32 @@ following snapshots.
 | [maui-samples](https://github.com/dotnet/maui-samples/tree/a04fa61c7102b925f889c2d9ece93f4f8ba2fef2/10.0/Apps/Calculator/src/Calculator) | Calculator, including the original arithmetic helper and button handlers |
 | [AspNetDocs](https://github.com/dotnet/AspNetDocs/blob/cb9441a5ef5ac5cf006cee3ef602082a4fe47576/aspnet/config-builder/MyConfigBuilders/Default.aspx) | Standalone WebForms page |
 
+### WPF layout
+
+WPF measures what an element wants and arranges it in the room its panel gives it. `TableLayoutPanel` does the same with tracks,
+so the panels of WPF and WinUI become tables (#481), and a converted window follows a resize:
+
+| WPF | becomes |
+|---|---|
+| `Grid` | a table; `*` tracks are percent, `Auto` auto-sized, lengths absolute; `ShowGridLines` draws the lines |
+| `StackPanel`, `VirtualizingStackPanel` | one column (or row, when horizontal) of auto-sized tracks and a last one for the room that is left |
+| `DockPanel` | a table in which each docked child takes a row or column across what the children before it left; the last child gets the middle, or with `LastChildFill="False"` its edge |
+| `UniformGrid` | a table of equal tracks; without `Rows` or `Columns` as many as WPF makes, `FirstColumn` moves the first child |
+| `WrapPanel` | a wrapping `FlowLayoutPanel`, from the left unless `Orientation` says otherwise |
+| `Canvas` | a `Panel`; `Right` and `Bottom` keep their distance to that edge where `Left` or `Top` is not set; `Panel.ZIndex` orders its children |
+| `Border`, `ScrollViewer`, `GroupBox`, a window | the child fills it; the child's margin becomes padding, and a child that is aligned gets a table of one cell |
+
+A child stretches in its cell unless it is aligned (`HorizontalAlignment`, `VerticalAlignment`) or has a size of its own, which
+centres it, as in WPF; that is its `Anchor`. `TextBlock` and `Label` fill the cell and align their text instead.
+`MinWidth`, `MinHeight`, `MaxWidth` and `MaxHeight` become `MinimumSize` and `MaximumSize`.
+
+`Visibility="Collapsed"` takes no space in an `Auto` track, a stack or a dock, also when the code hides the control later;
+`Hidden` keeps the space it had, by a panel of that size around the control.
+
+A table that has auto-sized tracks lays out as in Windows Forms (`CellLayout = WindowsForms`), so its children have an explicit
+margin. Tracks with a least or greatest size, `SharedSizeGroup` (#1187), `GridSplitter` (#1188) and
+`Viewbox` (#1189) are not converted; the report has them.
+
 ### WPF coverage
 
 [wpf-import.md](wpf-import.md) lists what the import does with each WPF element, markup extension, value converter and
