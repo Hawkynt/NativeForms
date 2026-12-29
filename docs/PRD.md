@@ -5964,5 +5964,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] agrees with WPF's own reader and converters (`tests/xaml-model`)
   - [x] `MarkupView` works on the model: property elements count as attributes do, formatted text keeps its words, spacing and
         lengths follow the dialect, and each member that is not converted is reported with its own line
+- [x] The coverage of the WPF import (#480), generated as `docs/wpf-import.md` from `WpfMapping`:
+  - [x] every element, markup extension, value converter and member of the reference assemblies as mapped, partial, out of
+        scope with a reason, or not mapped with the issue that has it
+  - [x] the import takes its controls from the table, and a probe checks that it reads what the table says and no more
+        (`WpfMappingTests`); `WpfCoverage.baseline` fails on a regression with its row
+  - [x] what is not mapped, ranked by its use in Microsoft's WPF, WinUI, UWP, MAUI and Xamarin.Forms samples
+  - [x] the import's report names the issue for a placeholder and the reason for what stays out (`MarkupImportTests`)
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.

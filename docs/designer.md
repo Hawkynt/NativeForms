@@ -2056,6 +2056,18 @@ following snapshots.
 | [maui-samples](https://github.com/dotnet/maui-samples/tree/a04fa61c7102b925f889c2d9ece93f4f8ba2fef2/10.0/Apps/Calculator/src/Calculator) | Calculator, including the original arithmetic helper and button handlers |
 | [AspNetDocs](https://github.com/dotnet/AspNetDocs/blob/cb9441a5ef5ac5cf006cee3ef602082a4fe47576/aspnet/config-builder/MyConfigBuilders/Default.aspx) | Standalone WebForms page |
 
+### WPF coverage
+
+[wpf-import.md](wpf-import.md) lists what the import does with each WPF element, markup extension, value converter and
+member (#480), and ranks the open ones by their use in 5,931 XAML files of Microsoft's samples. It is generated from
+`WpfMapping`, the table the import itself takes its controls from; an issue that converts more adds rows to it. Tests hold
+the table to WPF's reference assemblies and to what the import really reads, and `WpfCoverage.baseline` ratchets the result
+as `WinFormsCoverage.baseline` does. In the report, a placeholder names the issue that has the element, and what stays out
+for good (3-D, XPS pages, rendering hints) says why.
+
+`NATIVEFORMS_XAML_SAMPLES=<folder>` makes `WpfMappingTests` count the samples again; the folder has clones named `wpf`,
+`winui`, `uwp`, `maui` and `xf`. The counts and commits are in `WpfSamples.txt`.
+
 ### The XAML model
 
 The WPF, WinUI and MAUI imports share one reader (`Import/Xaml`, #479). It reads a file as data: it loads no type,

@@ -19,8 +19,10 @@ docs/winforms-import.md
 docs/winforms-import-third-party.md
 docs/import-corpus-coverage.md
 docs/winforms-api-coverage.md
+docs/wpf-import.md
 NativeForms.Design.Tests/Import/WinFormsCoverage.baseline
 NativeForms.Design.Tests/Import/WinFormsApiCoverage.baseline
+NativeForms.Design.Tests/Import/WpfCoverage.baseline
 
 # The wide import-corpus baselines. The core ones are exact and owned by each pull request.
 tests/import-corpus/baselines/*.txt

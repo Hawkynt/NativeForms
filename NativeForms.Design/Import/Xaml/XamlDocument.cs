@@ -239,7 +239,8 @@ internal sealed class XamlDocument {
     var owner = new XamlTypeName(name.NamespaceName.Length == 0 ? Resolve(element, "")! : space, name.LocalName[..dot]);
     var own = name.LocalName[(dot + 1)..];
     var info = this.Dialect.Find(owner);
-    if (owner.Name == target.Type.Name && owner.Namespace == target.Type.Namespace
+    // Grid.Row on a grid within a grid is the outer grid's, not its own.
+    if (owner.Name == target.Type.Name && owner.Namespace == target.Type.Namespace && (info?.Attached(own) is null || info.Property(own) is not null)
         || info is not null && info.Attached(own) is null && this.Dialect.Find(target.Type)?.Bases.Contains(info) == true)
       return new(position, XamlMemberKind.Own, null, own);
 

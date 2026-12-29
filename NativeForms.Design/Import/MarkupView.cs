@@ -25,6 +25,7 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
   private readonly MigrationReport _model = new();
   private bool _hasApart;
   private string? _hostedPage;
+  internal bool IsWpf { get; private set; }
   internal bool NavigationHost { get; private set; }
   internal string Path => path;
 
@@ -118,6 +119,7 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
   /// <summary>Reads a XAML file; <see langword="null"/> when it is no view, which the report then says.</summary>
   private XamlViewElement? Xaml(string file) {
     var document = XamlDocument.Read(new StringReader(SourceEncoding.Decode(File.ReadAllBytes(file), 1252, xml: true).Text), path, _model, dialect);
+    this.IsWpf = document.Dialect == XamlDialect.Wpf;
     var isView = document.Root?.Type.Name is "Window" or "Page" or "ContentPage" or "ContentView" or "UserControl" or "NavigationWindow" or "FlyoutPage" or "TabbedPage";
     if (document.Root is { } root && !isView) {
       this.Record(root.Position.Line, root.Type.Name, "Kept as original markup. Review application startup, resources and navigation separately.");
@@ -229,22 +231,15 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
   private void Add(ViewElement element, string parent, string container, int availableWidth, int availableHeight, int index) {
     var kind = element.Kind;
     this.NavigationHost |= kind == "NavigationView";
-    var type = kind switch {
-      "TextBlock" or "Label" or "Run" => "Label",
-      "Button" or "HyperlinkButton" => "Button",
-      "TextBox" or "Entry" or "Editor" or "SearchBar" or "PasswordBox" => "TextBox",
-      "ToggleSwitch" or "Switch" or "ToggleButton" or "CheckBox" => "CheckBox",
-      "RadioButton" => "RadioButton", "Image" => "PictureBox",
-      "ComboBox" or "Picker" => "ComboBox",
-      "ListView" or "ListBox" or "CollectionView" => "ListBox",
-      "Slider" => "TrackBar", "ProgressBar" => "ProgressBar",
-      "DatePicker" => "DateTimePicker", "Calendar" => "MonthCalendar",
-      "DataGrid" or "GridView" => "DataGridView",
-      "Grid" => "TableLayoutPanel",
-      "StackPanel" or "StackLayout" or "HorizontalStackLayout" or "VerticalStackLayout" or "WrapPanel" or "FlexLayout" => "FlowLayoutPanel",
-      "GroupBox" => "GroupBox",
-      "Border" or "Canvas" or "AbsoluteLayout" or "ScrollViewer" or "ScrollView" or "Frame" or "ContentView" or "Panel" or "DockPanel" => "Panel",
-      _ => "",
+    var type = this.IsWpf ? WpfMapping.Default.Find(kind) is { Kind: WpfElementKind.Control } known ? known.Target : "" : kind switch {
+      "Run" => "Label", "HyperlinkButton" => "Button",
+      "Entry" or "Editor" or "SearchBar" => "TextBox",
+      "ToggleSwitch" or "Switch" => "CheckBox",
+      "Picker" => "ComboBox", "CollectionView" => "ListBox", "GridView" => "DataGridView",
+      "StackLayout" or "HorizontalStackLayout" or "VerticalStackLayout" or "FlexLayout" => "FlowLayoutPanel",
+      "AbsoluteLayout" or "ScrollView" or "Frame" or "ContentView" or "Panel" => "Panel",
+      // The other names WPF has too.
+      _ => WpfMapping.Default.Find(kind) is { Kind: WpfElementKind.Control } shared ? shared.Target : "",
     };
     var fallback = type.Length == 0;
     if (fallback)
@@ -256,7 +251,7 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
       for (var n = 1; !_names.Add(name = prefix + n.ToString(CultureInfo.InvariantCulture)); ++n) { }
     }
     var target = "this." + name;
-    this.Record(element.Line, name, $"{kind} → {type}", fallback ? MigrationOutcome.Fallback : MigrationOutcome.Mapped);
+    this.Record(element.Line, name, $"{kind} → {type}{(fallback && this.IsWpf && WpfMapping.Default.WhyNot(kind) is { } why ? ". " + why : "")}", fallback ? MigrationOutcome.Fallback : MigrationOutcome.Mapped);
     _converted.Add(element);
     _fields.AppendLine($"  private Hawkynt.NativeForms.{type} {name};");
     this.Emit($"{target} = new Hawkynt.NativeForms.{type}();");
@@ -271,7 +266,7 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
     var children = this.Children(element).ToList();
     if (kind == "Grid")
       this.GroupOverlappingLabels(children);
-    var horizontal = kind == "HorizontalStackLayout" || element.Get("Orientation") == "Horizontal";
+    var horizontal = kind == "HorizontalStackLayout" || type == "FlowLayoutPanel" && element.Get("Orientation") == "Horizontal";
     var nested = type is "Panel" or "GroupBox" or "FlowLayoutPanel" or "TableLayoutPanel";
     var height = Math.Clamp(element.Number("Height", element.Number("HeightRequest", nested ? Math.Max(48, children.Count * 42) : 32)), 1, 32000);
     var width = Math.Clamp(element.Number("Width", element.Number("WidthRequest", container == "Horizontal" ? 120 : availableWidth - 12)), 1, 32000);

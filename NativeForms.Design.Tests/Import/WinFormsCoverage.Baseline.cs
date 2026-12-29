@@ -15,9 +15,9 @@ internal static partial class WinFormsCoverage {
     public bool IsUnchanged => this.Worse.Count == 0 && this.Better.Count == 0 && this.Counts.Count == 0;
   }
 
-  private const string NotMapped = "not mapped";
+  internal const string NotMapped = "not mapped";
   private const string Unsupported = "unsupported";
-  private const string Partial = "partial";
+  internal const string Partial = "partial";
 
   /// <summary>Measures the table: the types placed on a form, and the own members of every type, bases included.</summary>
   public static Baseline Measure(WinFormsMapping mapping, WinFormsReference reference) {
@@ -74,13 +74,16 @@ internal static partial class WinFormsCoverage {
     _ => throw new FormatException($"Unknown coverage state '{state}'."),
   };
 
-  public static string Write(Baseline baseline) {
-    var text = new StringBuilder("""
+  public static string Write(Baseline baseline) => Write(baseline, """
       # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
       # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
       # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 
       """);
+
+  /// <summary>Writes a baseline below <paramref name="header"/>.</summary>
+  public static string Write(Baseline baseline, string header) {
+    var text = new StringBuilder(header);
     foreach (var (key, value) in baseline.Counts)
       text.Append(CultureInfo.InvariantCulture, $"{key}: {value}\n");
     text.Append('\n');

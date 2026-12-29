@@ -202,7 +202,9 @@ internal sealed class XamlViewElement : ViewElement {
   internal override void Review(MarkupView view) {
     foreach (var member in _node.Members.Where(m => !_read.Contains(m) && !(m.Kind == XamlMemberKind.Directive && m.Name is "Name" or "Class" or "space" or "lang" or "base"))) {
       var name = member.Kind switch { XamlMemberKind.Directive => "x:" + member.Name, XamlMemberKind.Attached => $"{member.Owner!.Name}.{member.Name}", _ => member.Name };
-      if (member.Value is XamlObject { Form: XamlForm.Extension } extension)
+      if (view.IsWpf && (member.Kind == XamlMemberKind.Attached ? WpfMapping.Default.Reason(member.Owner!.Name, member.Name) : WpfMapping.Default.ReasonOn(this.Kind, member.Name)) is { } reason)
+        view.Record(member.Position.Line, name, $"Left out: {reason}", MigrationOutcome.Adjusted);
+      else if (member.Value is XamlObject { Form: XamlForm.Extension } extension)
         view.Record(member.Position.Line, name, $"Recreate the binding, resource or expression {extension.Source}.");
       else if (member.Text is { } text)
         view.Record(member.Position.Line, name, $"Review {this.Kind}.{name} = {text} in the original view.");
