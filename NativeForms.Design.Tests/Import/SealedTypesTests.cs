@@ -11,8 +11,7 @@ namespace Hawkynt.NativeForms.Design.Tests;
 internal sealed class SealedTypesTests {
   /// <summary>Sealed so far, to be unsealed (#1175). A type leaves this list with its seal.</summary>
   private static readonly HashSet<string> Unsealing = [
-    "Charting.ChartAnnotationPositionChangingEventArgs", "Charting.ChartScaleBreakStyle", "Printing.InvalidPrinterException", "Printing.Margins", "Printing.PageSettings",
-    "Printing.PaperSize", "Printing.PaperSource", "Printing.PrinterResolution", "Printing.PrinterSettings", "CacheVirtualItemsEventArgs", "ColumnClickEventArgs",
+    "Charting.ChartAnnotationPositionChangingEventArgs", "Charting.ChartScaleBreakStyle", "CacheVirtualItemsEventArgs", "ColumnClickEventArgs",
     "ColumnReorderedEventArgs", "ColumnWidthChangedEventArgs", "ColumnWidthChangingEventArgs", "ContentsResizedEventArgs", "ControlEventArgs",
     "DataGridViewAutoSizeColumnModeEventArgs", "DataGridViewBindingCompleteEventArgs", "DataGridViewCellCancelEventArgs",
     "DataGridViewCellContextMenuStripNeededEventArgs", "DataGridViewCellEventArgs", "DataGridViewCellFormattingEventArgs", "DataGridViewCellMouseEventArgs",
