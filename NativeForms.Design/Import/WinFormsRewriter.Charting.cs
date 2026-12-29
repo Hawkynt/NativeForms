@@ -153,7 +153,7 @@ internal sealed partial class WinFormsRewriter {
     "OpenCloseStyle", "ShowOpenClose", "LabelValueType", "CircularLabelsStyle", "PolarDrawingStyle", "MinimumRelativePieSize",
     "FunnelStyle", "FunnelLabelStyle", "FunnelNeckWidth", "FunnelNeckHeight", "FunnelMinPointHeight", "FunnelPointGap", "FunnelInsideLabelAlignment", "FunnelOutsideLabelPlacement",
     "PyramidLabelStyle", "PyramidMinPointHeight", "PyramidPointGap", "PyramidInsideLabelAlignment", "PyramidOutsideLabelPlacement", "PyramidValueType", "CalloutLineColor",
-    "ErrorBarStyle", "ErrorBarCenterMarkerStyle", "ErrorBarSeries", "ErrorBarType", "UsedYValueHigh", "UsedYValueLow", "ProportionalSymbols",
+    "UsedYValueHigh", "UsedYValueLow", "ProportionalSymbols",
   ], StringComparer.OrdinalIgnoreCase);
 
   /// <summary>Reports settings by name that have no effect yet, where the source writes the name.</summary>

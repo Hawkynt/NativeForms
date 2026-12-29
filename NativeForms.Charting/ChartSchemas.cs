@@ -260,7 +260,13 @@ internal static class ChartSchemas {
     .Value("ShowUnusualValues", Flag, static o => o.ShowUnusualValues, static (o, v) => o.ShowUnusualValues = v)
     .Text("BoxPlotSeries", static o => o.BoxPlotSeries, static (o, v) => o.BoxPlotSeries = v ?? string.Empty)
     .Value("BoxPlotPercentile", Number, static o => o.BoxPlotPercentile, static (o, v) => o.BoxPlotPercentile = v)
-    .Value("BoxPlotWhiskerPercentile", Number, static o => o.BoxPlotWhiskerPercentile, static (o, v) => o.BoxPlotWhiskerPercentile = v);
+    .Value("BoxPlotWhiskerPercentile", Number, static o => o.BoxPlotWhiskerPercentile, static (o, v) => o.BoxPlotWhiskerPercentile = v)
+    .Text("ErrorBarSeries", static o => o.ErrorBarSeries, static (o, v) => o.ErrorBarSeries = v ?? string.Empty)
+    .Text("ErrorBarType", static o => o.ErrorBarType?.ToString(), static (o, v) => o.ErrorBarType = Enum.TryParse<ChartErrorBarType>(v, true, out var type) && Enum.IsDefined(type) ? type : null)
+    .Value("ErrorBarAmount", Number, static o => o.ErrorBarAmount, static (o, v) => o.ErrorBarAmount = v)
+    .Value("ErrorBarStyle", ChartKinds.Choice<ChartErrorBarStyle>(), static o => o.ErrorBarStyle, static (o, v) => o.ErrorBarStyle = v)
+    .Value("ErrorBarCenterMarkerStyle", ChartKinds.Choice<ChartMarkerStyle>(), static o => o.ErrorBarCenterMarkerStyle, static (o, v) => o.ErrorBarCenterMarkerStyle = v)
+    .Value("ErrorBarCenterLine", Flag, static o => o.ErrorBarCenterLine, static (o, v) => o.ErrorBarCenterLine = v);
 
   private static readonly ChartSchema Series = new ChartSchema<ChartSeries>("Series", static () => new() { ChartType = ChartType.Column, LineWidth = 1, MarkerStyle = ChartMarkerStyle.None, MarkerSize = 5 })
     .Named()

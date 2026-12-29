@@ -310,6 +310,9 @@ public enum ChartType {
 
   /// <summary>A line for every new high or low of a price, turning once it breaks the last three.</summary>
   ThreeLineBreak,
+
+  /// <summary>How far values may be off: a line with caps (<c>YValues</c>: value, lower, upper), or worked out from another series.</summary>
+  ErrorBar,
 }
 
 /// <summary>The shape drawn at a data point.</summary>

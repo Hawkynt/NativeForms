@@ -155,6 +155,7 @@ public static class ChartRenderers {
     ChartType.RangeColumn => BarRenderer.RangeColumn,
     ChartType.RangeBar => BarRenderer.RangeBar,
     ChartType.ThreeLineBreak => BrickRenderer.ThreeLineBreak,
+    ChartType.ErrorBar => ErrorBarRenderer.ErrorBar,
     _ => null,
   };
 }

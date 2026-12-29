@@ -97,6 +97,7 @@ Shapes and labels follow `ChartSeries.Options`:
 | `BubbleMaxSize`, `BubbleMinSize`, `BubbleScaleMin`, `BubbleScaleMax`, `BubbleUseSizeForLabel` | How large bubbles are. |
 | `RadarDrawingStyle`, `RoundWeb` | A radar's series as area, line or markers; round rings. |
 | `BoxPlotSeries`, `BoxPlotPercentile`, `BoxPlotWhiskerPercentile`, `ShowAverage`, `ShowMedian`, `ShowUnusualValues` | Boxes worked out from other series, and what they show. |
+| `ErrorBarSeries`, `ErrorBarType`, `ErrorBarAmount`, `ErrorBarStyle`, `ErrorBarCenterMarkerStyle`, `ErrorBarCenterLine` | Whose values error bars stand on, how long they are (`FixedValue`, `Percentage`, `StandardDeviation`, `StandardError`), which half shows, and what marks the value. |
 
 A point has `DrawingStyle`, `LabelPlacement`, `PieLabelStyle` and `Exploded` of its own.
 
@@ -191,6 +192,7 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `Cumulative` | The running share of the total in steps, 0 to 100 %. | |
 | `PopulationPyramid` | Two series back to back, amounts without a sign. | |
 | `OneDimensionalHeatmap` | A row of shaded cells per series with a key. | |
+| `ErrorBar` | How far each value may be off: a line with caps between two bounds. `Options.ErrorBarSeries` takes values, places and axes from another series, `ErrorBarType` works out the bounds. | value, lower, upper |
 | **Correlation** | | |
 | `CategoricalScatter`, `ConnectedScatter` | Markers over categories, or joined in point order with arrows. | |
 | `QuadrantChart` | A scatter chart in quarters named by `Options.QuadrantNames`, meeting at `Options.CenterX`/`CenterY`. | |
@@ -372,15 +374,16 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | `BorderDashStyle.NotSet` hides a line, whatever its width | A line shows when its `BorderWidth` is not 0; the importer sets 1 where a dash style was set without a width |
 | `BorderSkin.BorderDashStyle` | Not available: the line around a skin is solid |
 | `BackImage`, `MarkerImage`, `LegendCell.Image` from a web address | A name in `Images` or a file; what cannot be read is left out instead of an exception |
-| Custom properties of stock, funnel, pyramid, polar and error bar charts, `CircularLabelsStyle` | Kept, but without effect so far; the import report names them |
+| Custom properties of stock, funnel, pyramid and polar charts, `CircularLabelsStyle` | Kept, but without effect so far; the import report names them |
 | `DoughnutRadius`, `AreaDrawingStyle=Circle` | `Options.HoleRatio`, `Options.RoundWeb` |
 | `PriceUpColor`, `PriceDownColor`, `NumberOfLinesInBreak` | `Options.RisingColor`, `Options.FallingColor`, `Options.LinesInBreak` |
+| `ErrorBarType=StandardError(2)` | `Options.ErrorBarType` and `ErrorBarAmount`. The standard error is worked out as there, from the squares of the values and not of their distances from the mean |
 | `PrintingManager` | `ChartPrinting` |
-| `ChartSerializer.Format` | Left out: files are always XML. `Polar` and `ErrorBar` in a file are values the charts do not know yet |
+| `ChartSerializer.Format` | Left out: files are always XML. `Polar` in a file is a value the charts do not know yet |
 | `SaveImage(stream, ImageFormat)` | `SaveImage(stream, (picture, stream) => …)` with an encoder of the caller's |
 | `ChartImageFormat.EmfPlus`, `EmfDual` | `Emf`, which every reader of metafiles knows |
 | `AllowTextEditing` of annotations | Not available yet |
-| Polar and error bar types | Not available yet |
+| The polar type | Not available yet |
 | `DataManipulator.FinancialFormula`, `ExportSeriesValues`, the tests and distributions of `Statistics` | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and

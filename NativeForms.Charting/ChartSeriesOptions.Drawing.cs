@@ -77,6 +77,36 @@ public enum ChartPieDrawingStyle : byte {
   Concave,
 }
 
+/// <summary>How long error bars are.</summary>
+public enum ChartErrorBarType : byte {
+  /// <summary>As the points say, by their second and third value.</summary>
+  None,
+
+  /// <summary><see cref="ChartSeriesOptions.ErrorBarAmount"/>, 10 by default, to both sides.</summary>
+  FixedValue,
+
+  /// <summary><see cref="ChartSeriesOptions.ErrorBarAmount"/> percent of the value, 10 by default.</summary>
+  Percentage,
+
+  /// <summary>The standard deviation of the values, <see cref="ChartSeriesOptions.ErrorBarAmount"/> times.</summary>
+  StandardDeviation,
+
+  /// <summary>The standard error as DataVisualization works it out, <see cref="ChartSeriesOptions.ErrorBarAmount"/> times: half the root of the sum of squares over n(n − 1).</summary>
+  StandardError,
+}
+
+/// <summary>Which halves of error bars show.</summary>
+public enum ChartErrorBarStyle : byte {
+  /// <summary>Both.</summary>
+  Both,
+
+  /// <summary>The one above the value.</summary>
+  UpperError,
+
+  /// <summary>The one below the value.</summary>
+  LowerError,
+}
+
 /// <summary>How the series of a radar are drawn.</summary>
 public enum ChartRadarDrawingStyle : byte {
   /// <summary>Filled, with an outline.</summary>
@@ -312,4 +342,40 @@ public sealed partial class ChartSeriesOptions {
     get => field;
     set => this.Set(ref field, double.IsNaN(value) ? 10 : Math.Clamp(value, 0, 50));
   } = 10;
+
+  /// <summary>The name of the series error bars take their values, places and axes from; <c>"Name:Y2"</c> takes its second values.</summary>
+  public string ErrorBarSeries {
+    get => field;
+    set => this.Set(ref field, value ?? string.Empty);
+  } = string.Empty;
+
+  /// <summary>How long error bars are; <see langword="null"/> (the default) is the standard error with an <see cref="ErrorBarSeries"/> and the points' own values without.</summary>
+  public ChartErrorBarType? ErrorBarType {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The amount or factor of <see cref="ErrorBarType"/>; <see cref="double.NaN"/> (the default) takes the one of the type.</summary>
+  public double ErrorBarAmount {
+    get => field;
+    set => this.Set(ref field, value);
+  } = double.NaN;
+
+  /// <summary>Which halves of error bars show.</summary>
+  public ChartErrorBarStyle ErrorBarStyle {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The marker at the value of error bars, in the size and colour of the points' markers.</summary>
+  public ChartMarkerStyle ErrorBarCenterMarkerStyle {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Whether a line as wide as the caps marks the value of error bars.</summary>
+  public bool ErrorBarCenterLine {
+    get => field;
+    set => this.Set(ref field, value);
+  }
 }

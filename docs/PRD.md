@@ -2763,7 +2763,9 @@ strategy (may differ per platform; note exceptions inline).
     series behind each other keep a width of their own (`RangeBarChartTests`)
   - [x] Three line break charts (#1098): the rule of DataVisualization with `LinesInBreak`, the price by `UsedYValue`,
     `PriceUpColor` as `RisingColor` (`LineBreakChartTests`)
-  - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
+  - [x] Error bars (#1098): own bounds, or those of another series with the amounts of DataVisualization, on its columns and
+    axes; half bars, caps, markers (`ErrorBarChartTests`)
+  - [ ] Custom properties of stock, funnel, pyramid and polar charts (#1098)
   - [x] Series on `X2Axis` with a scale of its own (#1098): `ChartSeries.XAxisType`; range, categories, dates, zoom, grid and
     strip lines per category axis, at no cost while no series is on it (`ChartSecondXAxisTests`)
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot

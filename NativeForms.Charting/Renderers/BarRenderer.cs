@@ -81,14 +81,7 @@ public sealed class BarRenderer : ChartRenderer {
       return;
 
     // One series may set the width for all; bars drawn behind each other have the whole of it, or a width of their own.
-    var options = ChartSeriesOptions.Default;
-    var beside = true;
-    foreach (var series in all) {
-      if (ReferenceEquals(options, ChartSeriesOptions.Default))
-        options = series.OptionsOrDefault;
-      beside &= series.OptionsOrDefault.DrawSideBySide;
-    }
-
+    var (options, beside) = Shared(all);
     var lanes = this.IsStacked ? Stacking.GroupOf(all, all.Count).Count : beside ? all.Count : 1;
     var shared = WidthOf(context, options, lanes);
     var minimum = context.Scale(3);
@@ -144,6 +137,33 @@ public sealed class BarRenderer : ChartRenderer {
           context.AddLabel(series, i, tip);
       }
     }
+  }
+
+  private static (ChartSeriesOptions Options, bool Beside) Shared(ChartSeriesView all) {
+    var options = ChartSeriesOptions.Default;
+    var beside = true;
+    foreach (var series in all) {
+      if (ReferenceEquals(options, ChartSeriesOptions.Default))
+        options = series.OptionsOrDefault;
+      beside &= series.OptionsOrDefault.DrawSideBySide;
+    }
+
+    return (options, beside);
+  }
+
+  /// <summary>How far the bars of a series stand from the middle of their slots, for what belongs to them; 0 for a series of another kind.</summary>
+  internal static double OffsetOf(ChartRenderContext context, ChartSeries series) {
+    for (var g = 0; g < context.GroupCount; ++g)
+      if (context.Groups[g] is { Renderer: BarRenderer { IsStacked: false } } group && group.Series.IndexOf(series) is >= 0 and var lane) {
+        var (options, beside) = Shared(new(group.Series));
+        if (!beside)
+          return 0;
+
+        var offset = (lane - (group.Series.Count - 1) / 2.0) * WidthOf(context, options, group.Series.Count);
+        return context.IsHorizontal ? -offset : offset;
+      }
+
+    return 0;
   }
 
   private static double WidthOf(ChartRenderContext context, ChartSeriesOptions options, int lanes) {

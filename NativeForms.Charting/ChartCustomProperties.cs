@@ -190,6 +190,23 @@ internal sealed class ChartCustomProperties {
       case "REVERSALAMOUNT":
         options.ReversalAmount = Number(value.TrimEnd('%'), 0);
         break;
+      case "ERRORBARSERIES":
+        options.ErrorBarSeries = value;
+        break;
+      case "ERRORBARTYPE": {
+        // "StandardError(2)": the name, and in brackets the amount.
+        var bracket = value.IndexOf('(', StringComparison.Ordinal);
+        options.ErrorBarType = System.Enum.TryParse<ChartErrorBarType>(bracket < 0 ? value : value[..bracket], true, out var amount) && System.Enum.IsDefined(amount) ? amount : null;
+        options.ErrorBarAmount = bracket < 0 ? double.NaN : Number(value[(bracket + 1)..].TrimEnd(')'), double.NaN);
+        break;
+      }
+      case "ERRORBARSTYLE":
+        options.ErrorBarStyle = Enum(value, standard.ErrorBarStyle);
+        break;
+      case "ERRORBARCENTERMARKERSTYLE":
+        options.ErrorBarCenterLine = Is(value, "Line");
+        options.ErrorBarCenterMarkerStyle = value.StartsWith("Star", StringComparison.OrdinalIgnoreCase) ? ChartMarkerStyle.Star : Enum(value, ChartMarkerStyle.None);
+        break;
       case "NUMBEROFLINESINBREAK":
         options.LinesInBreak = (int)Number(value, standard.LinesInBreak);
         break;

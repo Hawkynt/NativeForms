@@ -23,7 +23,7 @@ internal static class ChartSamples {
     ("Distribution", [
       ChartType.Histogram, ChartType.RadialHistogram, ChartType.BoxPlot, ChartType.Violin, ChartType.Density,
       ChartType.Beeswarm, ChartType.StripPlot, ChartType.JitterPlot, ChartType.Ridgeline, ChartType.Horizon,
-      ChartType.Cumulative, ChartType.PopulationPyramid, ChartType.OneDimensionalHeatmap,
+      ChartType.Cumulative, ChartType.PopulationPyramid, ChartType.OneDimensionalHeatmap, ChartType.ErrorBar,
     ]),
     ("Correlation", [
       ChartType.CategoricalScatter, ChartType.ConnectedScatter, ChartType.QuadrantChart, ChartType.Heatmap, ChartType.MatrixChart,
@@ -246,6 +246,16 @@ internal static class ChartSamples {
         var hours = chart.Series.Add("Calls");
         for (var hour = 0; hour < 24; ++hour)
           hours.Points.AddXY($"{hour}h", Math.Round(8 + 30 * Math.Max(0, Math.Sin((hour - 6) / 14.0 * Math.PI)) + hour * 5 % 4));
+        break;
+      }
+      case ChartType.ErrorBar: {
+        chart.Title = "Growth, cm";
+        var growth = Labelled(chart, "Mean", ["Sand", "Loam", "Clay", "Peat"], 14, 23, 17, 26);
+        growth.ChartType = ChartType.Column;
+        var error = chart.Series.Add("Deviation");
+        error.Options.ErrorBarSeries = "Mean";
+        error.Options.ErrorBarType = ChartErrorBarType.Percentage;
+        error.Options.ErrorBarAmount = 15;
         break;
       }
       case ChartType.BoxPlot:
