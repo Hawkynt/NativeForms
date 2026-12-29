@@ -453,6 +453,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
     if (this.ImageListDraw(node, visited) is { } drawn)
       return drawn;
+    if (this.ChartingSave(node, visited) is { } saved)
+      return saved;
+    if (this.ChartingPrint(node, visited) is { } printed)
+      return printed;
     if (this.SurfaceCall(node, visited) is { } surfaced)
       return surfaced;
     var method = DesignValue.LastIdentifier(node.Expression);

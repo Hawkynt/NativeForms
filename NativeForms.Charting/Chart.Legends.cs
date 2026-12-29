@@ -168,9 +168,9 @@ public partial class Chart {
     };
     Rectangle? placed = null;
     if (legend.Place is { Auto: false } place) {
-      placed = place.Within(new(0, 0, this.Width, this.Height));
+      placed = place.Within(new(Point.Empty, this.Extent));
       if (!place.HasSize)
-        placed = placed.Value with { Width = Math.Max(1, this.Width - placed.Value.X), Height = Math.Max(1, this.Height - placed.Value.Y) };
+        placed = placed.Value with { Width = Math.Max(1, this.Extent.Width - placed.Value.X), Height = Math.Max(1, this.Extent.Height - placed.Value.Y) };
       else if (legend is { LegendStyle: LegendStyle.Table, TableStyle: LegendTableStyle.Auto })
         vertical = placed.Value.Height >= placed.Value.Width; // the shape of its place, whatever its side
     }

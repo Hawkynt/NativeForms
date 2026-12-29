@@ -94,6 +94,7 @@ internal sealed partial class WinFormsRewriter {
     (_, "AxisX" or "AxisY") when owner.EndsWith("Annotation", StringComparison.Ordinal) || owner == "AnnotationGroup" => "Axis",
     (_, "AnchorDataPoint") => "DataPoint",
     (_, "AnnotationGroup") => "AnnotationGroup",
+    ("Chart", "Printing") => "PrintingManager",
     ("ChartArea", "AxisX" or "AxisY" or "AxisX2" or "AxisY2") => "Axis",
     ("ChartArea", "Area3DStyle") => "ChartArea3DStyle",
     ("ChartArea", "Position" or "InnerPlotPosition") or ("Legend" or "Title", "Position") => "ElementPosition",
@@ -179,6 +180,35 @@ internal sealed partial class WinFormsRewriter {
 
     this.Record(node, node.Identifier.ValueText, $"Renamed to {renamed}.");
     return IdentifierName(renamed).WithTriviaFrom(node);
+  }
+
+  /// <summary>
+  /// <c>SaveImage</c> with a GDI+ image format, whose encoders are the compatibility package's: the chart hands its
+  /// picture to them. <see langword="null"/> for any other call.
+  /// </summary>
+  private SyntaxNode? ChartingSave(InvocationExpressionSyntax node, InvocationExpressionSyntax visited) {
+    if (!this.Charting || node.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "SaveImage" } call || this.ChartingType(call.Expression) != "Chart"
+        || node.ArgumentList.Arguments is not [_, { Expression: var format }] || visited.ArgumentList.Arguments is not [_, var converted]
+        || model.GetTypeInfo(format).Type?.ToDisplayString() != "System.Drawing.Imaging.ImageFormat")
+      return null;
+
+    _imports.Add(WinFormsMapping.CompatNamespace);
+    this.UsesCompat = true;
+    this.Record(node, "SaveImage", "The picture is written by the encoder of the image format.");
+    var write = ParseExpression($"(__picture, __stream) => __picture.Save(__stream, {converted.Expression.WithoutTrivia()})");
+    return visited.WithArgumentList(visited.ArgumentList.ReplaceNode(converted.Expression, write.WithLeadingTrivia(converted.Expression.GetLeadingTrivia())));
+  }
+
+  /// <summary>
+  /// <c>chart.Printing.PrintPaint(g, bounds)</c> in converted drawing code: the chart draws on the toolkit's surface, not
+  /// on the compatibility package's Graphics around it. <see langword="null"/> for any other call.
+  /// </summary>
+  private InvocationExpressionSyntax? ChartingPrint(InvocationExpressionSyntax node, InvocationExpressionSyntax visited) {
+    if (!this.Charting || !_drawing || node.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "PrintPaint" } call || this.ChartingType(call.Expression) != "PrintingManager"
+        || node.ArgumentList.Arguments is not [var graphics, _] || visited.ArgumentList.Arguments is not [var converted, _])
+      return null;
+
+    return visited.WithArgumentList(visited.ArgumentList.ReplaceNode(converted.Expression, this.SurfaceOf(graphics.Expression, converted.Expression)));
   }
 
   /// <summary>

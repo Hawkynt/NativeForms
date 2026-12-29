@@ -16,7 +16,7 @@ public partial class Chart {
 
   /// <summary>Lays the chart out if the data, size or theme changed since the last pass.</summary>
   internal void EnsureLayout(IGraphics? graphics) {
-    var size = new Size(this.Width, this.Height);
+    var size = this.Extent;
     if (_layoutValid && size == _layoutSize && ReferenceEquals(_layoutTheme, this.Theme) && _layoutBackColor == this.BackColor) {
       if (_notes is { IsStale: true })
         this.LayoutAnnotations();
@@ -57,7 +57,7 @@ public partial class Chart {
   /// <summary>The corner radius of a border skin in pixels at 96 dpi.</summary>
   internal const float SkinRadius = 15;
 
-  private double DpiScale => this.Backend?.GetDpiScale() ?? 1;
+  private double DpiScale => _output is { OnPaper: true } ? 1 : this.Backend?.GetDpiScale() ?? 1;
 
   private int Scale(int logical) => logical <= 0 ? logical : Math.Max(1, (int)Math.Round(logical * this.DpiScale));
 
@@ -163,7 +163,7 @@ public partial class Chart {
     if (!title.Visible || title.Text.Length == 0)
       return;
 
-    var chart = new Rectangle(0, 0, this.Width, this.Height);
+    var chart = new Rectangle(Point.Empty, this.Extent);
     var measured = Size.Empty;
     foreach (var line in title.Lines) {
       var size = this.Measure(line.Length == 0 ? " " : line, title.ResolvedFont);
@@ -209,7 +209,7 @@ public partial class Chart {
       foreach (var area in explicitAreas.Items)
         if (area.Visible)
           this.LayoutArea(area, area.OuterPlace is { Auto: false } place
-            ? place.Within(new(0, 0, this.Width, this.Height))
+            ? place.Within(new(Point.Empty, this.Extent))
             : new(bounds.X, bounds.Y + index++ * (height + gap), bounds.Width, height), font);
     } else
       this.LayoutArea(this.ImplicitArea, bounds, font);
@@ -769,7 +769,7 @@ public partial class Chart {
       return default;
 
     var length = mark is { Size: > 0 and var size }
-      ? Math.Max(1, (int)Math.Round(size * (axis.Layout.Edge is AxisEdge.Top or AxisEdge.Bottom ? this.Height : this.Width) / 100))
+      ? Math.Max(1, (int)Math.Round(size * (axis.Layout.Edge is AxisEdge.Top or AxisEdge.Bottom ? this.Extent.Height : this.Extent.Width) / 100))
       : this.Scale(major ? axis.MajorTickLength : (axis.MajorTickLength + 1) / 2);
     return (mark?.TickMarkStyle ?? ChartTickMarkStyle.OutsideArea) switch {
       ChartTickMarkStyle.OutsideArea => (length, 0),

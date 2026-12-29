@@ -2798,6 +2798,44 @@ internal sealed class WinFormsConversionTests {
     Assert.That(result.Files["Report.cs"], Does.Contain("shape.SetPath(path.PathPoints, path.PathTypes);").And.Contain("ChartAnnotationGroup").And.Contain("IsInfinite = true"));
   }
 
+  // #1098: saved and printed charts; the encoders of GDI+ image formats are the compatibility package's.
+  [Test]
+  public void Given_a_chart_that_is_saved_and_printed_Then_it_converts_and_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            ChartImageFormat format = Text.EndsWith("png") ? ChartImageFormat.Png : ChartImageFormat.Tiff;
+            chart1.SaveImage(Text, format);
+            chart1.SaveImage(System.IO.Stream.Null, System.Drawing.Imaging.ImageFormat.Bmp);
+            chart1.Printing.PrintDocument.DefaultPageSettings.Landscape = true;
+            chart1.Printing.PrintDocument.PrintPage += new System.Drawing.Printing.PrintPageEventHandler(this.OnPage);
+            chart1.Printing.PrintDocument.PrintPage += this.OnTitledPage;
+            chart1.Printing.PageSetup();
+            chart1.Printing.PrintPreview();
+            chart1.Printing.Print(true);
+        """).Replace("public Report()", """
+        private void OnPage(object sender, System.Drawing.Printing.PrintPageEventArgs ev) {
+            System.Drawing.Rectangle place = new System.Drawing.Rectangle(ev.MarginBounds.X, ev.MarginBounds.Y, chart1.Width, chart1.Height);
+            chart1.Printing.PrintPaint(ev.Graphics, place);
+        }
+        private void OnTitledPage(object sender, System.Drawing.Printing.PrintPageEventArgs ev) {
+            System.Drawing.Font font = new System.Drawing.Font("Times New Roman", 16);
+            System.Drawing.SizeF size = ev.Graphics.MeasureString("Sales", font);
+            ev.Graphics.DrawString("Sales", font, System.Drawing.Brushes.Black, ev.MarginBounds);
+            chart1.Printing.PrintPaint(ev.Graphics, new System.Drawing.Rectangle(ev.MarginBounds.X, (int)size.Height, chart1.Width, chart1.Height));
+            using (System.Drawing.Bitmap picture = new System.Drawing.Bitmap(300, 200))
+            using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(picture))
+                chart1.Printing.PrintPaint(g, new System.Drawing.Rectangle(0, 0, 300, 200));
+        }
+        public Report()
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+    Assert.That(result.Files["Report.cs"], Does.Contain("chart1.SaveImage(System.IO.Stream.Null, (__picture, __stream) => __picture.Save(__stream, ").And.Contain("PrintPaint(ev.Graphics, place)").And.Contain("PrintPaint(g.Surface, "));
+  }
+
   // #1098: a solution's own type in a namespace below System.Windows.Forms is none of the framework's.
   [Test]
   public void Given_a_nested_type_declared_below_the_Windows_Forms_namespace_Then_it_keeps_its_name() {

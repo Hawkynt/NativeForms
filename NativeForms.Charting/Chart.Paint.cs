@@ -13,7 +13,7 @@ public partial class Chart {
     this.EnsureLayout(g);
     this.BeginAnimation();
     var theme = this.Theme;
-    var client = new Rectangle(0, 0, this.Width, this.Height);
+    var client = new Rectangle(Point.Empty, this.Extent);
     var borderWidth = this.Scale(this.BorderlineWidth);
     var borderColor = this.BorderlineColor.IsEmpty ? theme.Border : this.BorderlineColor;
     var skinned = _look?.Skin is { SkinStyle: not ChartBorderSkinStyle.None };
@@ -41,7 +41,7 @@ public partial class Chart {
     this.PaintAnnotations(g);
     if (borderWidth > 0 && !skinned) {
       var width = borderWidth;
-      var frame = new Rectangle(width / 2, width / 2, Math.Max(0, this.Width - width), Math.Max(0, this.Height - width));
+      var frame = new Rectangle(width / 2, width / 2, Math.Max(0, this.Extent.Width - width), Math.Max(0, this.Extent.Height - width));
       Span<Point> corners = [frame.Location, new(frame.Right, frame.Top), new(frame.Right, frame.Bottom), new(frame.Left, frame.Bottom)];
       g.DrawPolygon(borderColor, corners, width, ToDash(this.BorderlineDashStyle));
     }
@@ -134,7 +134,7 @@ public partial class Chart {
     if (area.SecondX is { } secondX)
       this.PaintAxis(g, theme, context, secondX);
     this.PaintBars(g, theme, context);
-    if (this.EnableCrosshair && _pointerInside && plot.Contains(_pointer)) {
+    if (this.EnableCrosshair && _pointerInside && !this.IsStill && plot.Contains(_pointer)) {
       g.DrawLine(theme.DisabledText, _pointer.X, plot.Top, _pointer.X, plot.Bottom, 1, DashStyle.Dash);
       g.DrawLine(theme.DisabledText, plot.Left, _pointer.Y, plot.Right, _pointer.Y, 1, DashStyle.Dash);
     }
