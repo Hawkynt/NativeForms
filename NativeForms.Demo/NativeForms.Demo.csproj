@@ -23,6 +23,7 @@
   <!-- The measure-startup switch writes the same startup report as the startup probe (PRD §4, #277). -->
   <ItemGroup>
     <Compile Include="..\NativeForms.StartupProbe\StartupReport.cs" Link="StartupReport.cs" />
+    <Compile Include="..\NativeForms.StartupProbe\ManagedHeap.cs" Link="ManagedHeap.cs" />
   </ItemGroup>
 
   <ItemGroup>

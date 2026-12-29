@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Backends;
@@ -30,8 +29,6 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// </remarks>
 internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
   private readonly nint _table;
-  private readonly nint _source;
-  private readonly nint _doubleTarget;
 
   /// <inheritdoc/>
   private protected override bool ActsOnCharacters => true;
@@ -72,19 +69,21 @@ internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
     if (this.Handle == 0 || _table == 0)
       return;
 
-    _source = CocoaTableSource.Create(this);
-    if (_source != 0) {
-      CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("setDataSource:"), _source);
-      CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("setDelegate:"), _source);
+    // The table names itself in everything it asks and sends, so this is how it is answered.
+    CocoaFocus.Watch(_table, this);
+    var source = CocoaTableSource.Shared;
+    if (source != 0) {
+      CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("setDataSource:"), source);
+      CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("setDelegate:"), source);
     }
 
     // Activation is the double click. AppKit's own doubleAction fires for the user only, so this
     // needs none of the suppression the selection does.
-    _doubleTarget = CocoaAction.Create(this.OnActivated);
-    if (_doubleTarget == 0)
+    var target = CocoaAction.Shared;
+    if (target == 0)
       return;
 
-    CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("setTarget:"), _doubleTarget);
+    CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("setTarget:"), target);
     CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("setDoubleAction:"), CocoaAction.Selector);
   }
 
@@ -279,7 +278,7 @@ internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
   }
 
   /// <summary>A row was double-clicked. A click below the last row selects nothing and is not one.</summary>
-  private void OnActivated() {
+  internal override void OnAction() {
     if (this.GetSelectedIndex() >= 0)
       ItemActivated?.Invoke(this, EventArgs.Empty);
   }
@@ -287,14 +286,13 @@ internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
   /// <inheritdoc/>
   public override void Dispose() {
     // The table outlives this call only if AppKit still holds it, and a data source is not
-    // retained by the view it feeds — so it is unhooked before the map that finds it is emptied.
+    // retained by the view it feeds — so it is unhooked before the table is forgotten.
     if (_table != 0) {
       CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("setDataSource:"), 0);
       CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("setDelegate:"), 0);
     }
 
-    CocoaTableSource.Forget(_source);
-    CocoaAction.Forget(_doubleTarget);
+    CocoaFocus.Forget(_table, this);
     ReleaseItems();
     base.Dispose();
   }
@@ -316,34 +314,27 @@ internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
 /// <see cref="CocoaAction"/>'s pattern with three methods instead of one, two of which answer. The
 /// encoded signatures matter more here than they do for a void action — <c>q</c> is an
 /// <c>NSInteger</c> and <c>@</c> an object — because they are what the runtime consults when anything
-/// asks the class about itself.
+/// asks the class about itself. One source answers for every list: each method names the table it is about.
 /// </remarks>
 internal static unsafe class CocoaTableSource {
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _class;
 
-  /// <summary>The list each source speaks for, by source pointer.</summary>
-  private static readonly ConcurrentDictionary<nint, CocoaListBoxPeer> _lists = new();
+  private static nint _shared;
 
-  /// <summary>Builds a source feeding <paramref name="list"/>, or zero.</summary>
-  internal static nint Create(CocoaListBoxPeer list) {
-    EnsureClass();
-    if (_class == 0)
-      return 0;
+  /// <summary>The source every list's table shares, built on first use and never released, or zero.</summary>
+  internal static nint Shared {
+    get {
+      if (_shared != 0)
+        return _shared;
 
-    var allocated = CocoaRuntime.SendPointer(_class, CocoaRuntime.sel_registerName("alloc"));
-    var source = allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("init"));
-    if (source != 0)
-      _lists[source] = list;
-
-    return source;
+      EnsureClass();
+      var allocated = _class == 0 ? 0 : CocoaRuntime.SendPointer(_class, CocoaRuntime.sel_registerName("alloc"));
+      return _shared = allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("init"));
+    }
   }
 
-  /// <summary>Forgets a source, so a disposed peer is not held alive by this map.</summary>
-  internal static void Forget(nint source) {
-    if (source != 0)
-      _lists.TryRemove(source, out _);
-  }
+  private static CocoaListBoxPeer? ListOf(nint table) => CocoaFocus.PeerOf(table) as CocoaListBoxPeer;
 
   private static void EnsureClass() {
     if (_class != 0 || !CocoaRuntime.Available)
@@ -385,7 +376,7 @@ internal static unsafe class CocoaTableSource {
   [UnmanagedCallersOnly]
   private static nint NumberOfRows(nint self, nint selector, nint table) {
     try {
-      return _lists.TryGetValue(self, out var list) ? list.RowCount : 0;
+      return ListOf(table) is { } list ? list.RowCount : 0;
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }
@@ -396,7 +387,7 @@ internal static unsafe class CocoaTableSource {
   [UnmanagedCallersOnly]
   private static nint ObjectValue(nint self, nint selector, nint table, nint column, nint row) {
     try {
-      return _lists.TryGetValue(self, out var list) ? list.RowValue((int)row) : 0;
+      return ListOf(table) is { } list ? list.RowValue((int)row) : 0;
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }
@@ -407,8 +398,7 @@ internal static unsafe class CocoaTableSource {
   [UnmanagedCallersOnly]
   private static void SelectionDidChange(nint self, nint selector, nint notification) {
     try {
-      if (_lists.TryGetValue(self, out var list))
-        list.OnSelectionChanged();
+      ListOf(CocoaRuntime.SendPointer(notification, CocoaRuntime.sel_registerName("object")))?.OnSelectionChanged();
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }

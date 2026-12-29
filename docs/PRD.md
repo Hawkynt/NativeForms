@@ -204,10 +204,17 @@ Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded g
       (observed by the first `OnPaint` of an owner-drawn strip docked to the top edge), working set and managed heap after it. The
       medians are held against per-profile JSON budgets (`desktop`, `low` = 1 core / 512 MiB, `tiny` =
       1 core / 256 MiB, per operating system) with a tolerance per metric; the heap is read after
-      a collection, and a slow runner widens the timing limit by what fixed reference work takes on it (#705). A
+      a collection, as the collector's heap size without free space, since `GC.GetTotalMemory` counts surviving objects
+      twice on the macOS runtime (#1087, `ManagedHeapTests`), and a slow runner widens the timing limit by what fixed
+      reference work takes on it (#705). A
       regression exits 1 and names the metric. A budgeted metric that was not reported fails too, and a crashed or silent run exits 2.
       Budget file, verdicts, report parsing and command line are unit-tested (`StartupBudgetTests`), and
       the fixtures are pinned to the designer's output (`StartupFixtureTests`).
+- [x] Cocoa peers share what they need once (#1087): one action target, one table source and one map from a view to its
+      peer serve every control, so a promoted widget holds its peer and one map entry per view, without a target, a
+      delegate or an observer of its own. Each still reports its own events only, also after a text box changed between
+      one line and several, and a disposed control leaves nothing behind, also when AppKit gives its address to the
+      next one (`CocoaPeerMapTests`; `CocoaRuntimeServicesTests`, on macOS).
 - [x] Constrained runs on Linux: each process of a profile with limits runs in a transient systemd scope
       (`MemoryMax`, `MemorySwapMax=0`, `CPUQuota`), through `systemd-run --user` or `sudo -n systemd-run
       --uid`. The runtime sees one processor under `low` and `tiny` (verified under Xvfb, cgroup applied).

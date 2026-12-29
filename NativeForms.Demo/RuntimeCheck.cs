@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms.Demo;
 /// <c>CocoaRuntimeServicesTests</c> starts this on macOS (#578), where AppKit works only on the process's main thread,
 /// which a test runner's thread is not. It runs on GTK 3 as well.
 /// </remarks>
-internal static class RuntimeCheck {
+internal static partial class RuntimeCheck {
   private const int WM_KEYDOWN = 0x0100;
 
   /// <summary>Every check, in the order it runs.</summary>
@@ -176,6 +176,7 @@ internal static class RuntimeCheck {
       label.Dispose();
       Expect(label.IsDisposed && !s.Form.Controls.Contains(label), "it is still there");
     }),
+    .. Widgets,
   ];
 
   /// <summary>What the checks work on.</summary>

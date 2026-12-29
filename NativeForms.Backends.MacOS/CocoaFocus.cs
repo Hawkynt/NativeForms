@@ -45,7 +45,11 @@ internal interface ICocoaFocusTarget {
 /// </para>
 /// </remarks>
 internal static unsafe class CocoaFocus {
-  /// <summary>The peers that can hold the keyboard, by the view AppKit would name.</summary>
+  /// <summary>The peers by every view AppKit names one of them with.</summary>
+  /// <remarks>
+  /// The one map from a view to its peer: the keyboard, an action's sender, a table's questions, a menu's
+  /// announcements and the canvas callbacks all look here, so a control costs one entry per view (#1087).
+  /// </remarks>
   private static readonly ConcurrentDictionary<nint, ICocoaFocusTarget> _targets = new();
 
   /// <summary>Whoever the toolkit last said had it, so a change is reported once and only once.</summary>
@@ -58,7 +62,10 @@ internal static unsafe class CocoaFocus {
   /// </remarks>
   private static ICocoaFocusTarget? _focused;
 
-  /// <summary>Makes a peer findable by the view AppKit will hand the keyboard to.</summary>
+  /// <summary>The peer registered for exactly this view, or null.</summary>
+  internal static ICocoaFocusTarget? PeerOf(nint view) => view != 0 && _targets.TryGetValue(view, out var target) ? target : null;
+
+  /// <summary>Makes a peer findable by a view (or menu) AppKit will name it with.</summary>
   internal static void Watch(nint view, ICocoaFocusTarget target) {
     if (view != 0)
       _targets[view] = target;
@@ -70,9 +77,11 @@ internal static unsafe class CocoaFocus {
   /// <remarks>
   /// The current holder is dropped along with it. A peer that goes away while it has the keyboard
   /// would otherwise stay in <see cref="_focused"/> and swallow the next arrival as a repeat.
+  /// Only <paramref name="target"/>'s own entry goes: AppKit hands the address of a freed view to the next one, and
+  /// a peer let go late must not unhook the control that lives there now.
   /// </remarks>
-  internal static void Forget(nint view) {
-    if (view == 0 || !_targets.TryRemove(view, out var target))
+  internal static void Forget(nint view, ICocoaFocusTarget target) {
+    if (view == 0 || !_targets.TryRemove(new(view, target)))
       return;
 
     if (ReferenceEquals(target, _focused))
