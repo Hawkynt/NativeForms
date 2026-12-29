@@ -73,7 +73,7 @@ internal sealed class WinFormsStripSpacingImportTests {
       """));
     var shop = WinFormsLegacyTests.Run(result.Files);
     Assert.That(Field<ToolStripItem>(shop, "file").Bounds.Location, Is.EqualTo(new Point(6, 2)));
-    Assert.That((Field<ToolStripItem>(shop, "open").Bounds, Field<ToolStripItem>(shop, "Later").Bounds.Y), Is.EqualTo((new Rectangle(0, 1, 23, 22), 1)));
+    Assert.That((Field<ToolStripItem>(shop, "open").Bounds, Field<ToolStripItem>(shop, "Later").Bounds.Y), Is.EqualTo((new Rectangle(7, 1, 23, 22), 1)));
     Assert.That(Field<ToolStripItem>(shop, "ready").Bounds, Is.EqualTo(new Rectangle(1, 3, 285, 17)));
     Assert.That(Field<StatusStrip>(shop, "wide").Padding, Is.EqualTo(new Padding(2, 0, 21, 0)));
     Assert.That(result.Files["Shop.Designer.cs"], Does.Not.Contain("context.Padding").And.Not.Contain("context.ChildSpacing"));
@@ -97,6 +97,7 @@ internal sealed class WinFormsStripSpacingImportTests {
     var strips = new[] { "Tools", "Padded", "Menu", "Status", "Own" }.Select(n => Field<ToolStripBase>(shop, n)).ToArray();
     Assert.That(strips.Select(s => s.ChildSpacing), Is.All.EqualTo(ContainerSpacing.WindowsForms));
     Assert.That(strips.Select(s => s.Padding), Is.EqualTo(new Padding[] { new(0, 0, 1, 0), new(9), new(6, 2, 0, 2), new(1, 0, 14, 0), new(0, 0, 1, 0) }));
+    Assert.That(strips.Select(s => s.GripStyle == ToolStripGripStyle.Visible), Is.EqualTo(new[] { true, true, false, false, true }), "only a tool strip has a grip");
   }
 
   [Test]
@@ -118,6 +119,7 @@ internal sealed class WinFormsStripSpacingImportTests {
     var shop = WinFormsLegacyTests.Run(result.Files);
     Assert.That(new[] { "Tools", "Status", "Strip" }.Select(n => Field<ToolStripBase>(shop, n)).Select(s => (s.ChildSpacing, s.Padding)),
         Is.EqualTo(new[] { (ContainerSpacing.None, Padding.Empty), (ContainerSpacing.None, Padding.Empty), (ContainerSpacing.WindowsForms, new Padding(1, 0, 14, 0)) }));
+    Assert.That(Field<ToolStrip>(shop, "Tools").GripStyle, Is.EqualTo(ToolStripGripStyle.Hidden));
     Assert.That(result.Files["Shop.cs"].Split("ChildSpacing").Length - 1, Is.EqualTo(1), result.Files["Shop.cs"]);
   }
 }

@@ -214,8 +214,8 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
     }
   }
 
-  /// <summary>The <see cref="GripStyle"/> of a strip nobody set it on.</summary>
-  private protected virtual ToolStripGripStyle DefaultGripStyle => ToolStripGripStyle.Hidden;
+  /// <summary>The <see cref="GripStyle"/> of a strip nobody set it on; a derived strip may return another.</summary>
+  protected virtual ToolStripGripStyle DefaultGripStyle => ToolStripGripStyle.Hidden;
 
   /// <summary>The <see cref="GripMargin"/> a strip has until one is set: 2 pixels on every side, as in Windows Forms.</summary>
   protected virtual Padding DefaultGripMargin => new(2);

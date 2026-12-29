@@ -189,7 +189,7 @@ public partial class ToolStrip : ToolStripBase {
   };
 
   /// <summary>In a <see cref="ToolStripPanel"/> the grip moves the strip, so it shows there by default.</summary>
-  private protected override ToolStripGripStyle DefaultGripStyle => this.Parent is ToolStripPanel ? ToolStripGripStyle.Visible : ToolStripGripStyle.Hidden;
+  protected override ToolStripGripStyle DefaultGripStyle => this.Parent is ToolStripPanel ? ToolStripGripStyle.Visible : ToolStripGripStyle.Hidden;
 
   /// <summary>Joining or leaving a panel turns the strip and shows or hides its default grip.</summary>
   protected override void OnParentChanged(EventArgs e) {

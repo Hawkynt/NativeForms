@@ -1187,7 +1187,7 @@ public sealed partial class WinFormsMapping {
         ..NoScrolling("a tool strip").Where(static m => m.Source != "Scroll"),
         ..Same("AllowItemReorder", "AllowMerge", "AutoSize", "CanOverflow", "GripMargin", "ImageScalingSize", "ShowItemToolTips", "Stretch"),
         ..Same("ImageList"),
-        Enum("GripStyle"),
+        Enum("GripStyle").DefaultDiffers(Forms + "ToolStripGripStyle.Visible"),
         Enum("LayoutStyle"),
         Enum("RenderMode"),
         Enum("TextDirection"),
@@ -1261,6 +1261,7 @@ public sealed partial class WinFormsMapping {
     Map("MenuStrip", "ToolStrip", "MenuStrip") with {
       Properties = [
         ..Same("MdiWindowListItem"),
+        Enum("GripStyle"),
         Plain("Padding").DefaultDiffers("new System.Windows.Forms.Padding(6, 2, 0, 2)"),
       ],
       Events = [
@@ -1270,6 +1271,7 @@ public sealed partial class WinFormsMapping {
     Map("StatusStrip", "ToolStrip", "StatusStrip") with {
       Properties = [
         ..Same("SizingGrip"),
+        Enum("GripStyle"),
         Enum("Dock").DefaultDiffers(Forms + "DockStyle.Bottom"),
         Plain("Padding").DefaultDiffers("new System.Windows.Forms.Padding(1, 0, 14, 0)"),
       ],

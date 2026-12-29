@@ -1068,6 +1068,8 @@ strategy (may differ per platform; note exceptions inline).
           `Padding` the size grip; `MenuStrip` and `StatusStrip` honour an item's `Margin`. The importer sets it and writes
           the default `Padding` for every strip the original creates, not for a former `MainMenu`, `ToolBar` or `StatusBar`
           (`ContainerMarginTests`, `WinFormsStripSpacingImportTests`)
+    - [x] The grip a tool strip starts with in WinForms: the importer writes `GripStyle = Visible` (an overridden
+          `DefaultGripStyle` in a derived strip), as the items start 7 pixels further right behind it
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;
         `TableLayoutPanel.LayoutSettings`/`FlowLayoutPanel.LayoutSettings` as views of the panel

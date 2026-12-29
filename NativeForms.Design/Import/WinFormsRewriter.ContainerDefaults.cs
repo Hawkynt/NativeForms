@@ -34,7 +34,9 @@ internal sealed partial class WinFormsRewriter {
     new(Forms + ".GroupBox", "ChildSpacing", WindowsFormsSpacing, SpacingOverride, SpacingReason),
     new(Forms + ".GroupBox", "Padding", $"new global::{Toolkit}.Padding(3)", PaddingOverride, "Keep the padding of 3 a group box starts with in Windows Forms.", InDesigner: false),
     ..Strip("ToolStrip", "0, 0, 1, 0"),
+    Grip("ToolStrip"),
     ..Strip("BindingNavigator", "0, 0, 1, 0"),
+    Grip("BindingNavigator"),
     ..Strip("MenuStrip", "6, 2, 0, 2"),
     ..Strip("StatusStrip", "1, 0, 14, 0"),
   ];
@@ -43,6 +45,9 @@ internal sealed partial class WinFormsRewriter {
     new($"{Forms}.{type}", "ChildSpacing", WindowsFormsSpacing, SpacingOverride, StripSpacingReason),
     new($"{Forms}.{type}", "Padding", $"new global::{Toolkit}.Padding({padding})", PaddingOverride, StripPaddingReason, InDesigner: false),
   ];
+
+  private static ContainerDefault Grip(string type) => new($"{Forms}.{type}", "GripStyle", $"global::{Toolkit}.ToolStripGripStyle.Visible",
+    $"global::{Toolkit}.ToolStripGripStyle DefaultGripStyle", "Show the grip a tool strip starts with in Windows Forms; its items start behind it.", InDesigner: false);
 
   /// <summary>The strips that were a <c>MainMenu</c>, <c>ToolBar</c> or <c>StatusBar</c>, by <see cref="StripKey"/>: those had
   /// other metrics than the strips of Windows Forms and keep the toolkit's.</summary>

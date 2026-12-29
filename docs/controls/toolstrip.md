@@ -48,7 +48,7 @@ holds the members below; the defaults in brackets are the ones `MenuStrip`/`Stat
 | `HasOverflow` | `bool` (get) | | Whether the bar currently shows the chevron. |
 | `OverflowButtonBounds` | `Rectangle` (get) | | Where the chevron is; empty without one. |
 | `OverflowButton` | `ToolStripOverflowButton` (get) | | The chevron as an item: its `Bounds` and `Placement` follow the overflow, `ShowDropDown()` opens it, its `DropDown` is a `ToolStripOverflow`. The strip's own, not one of its `Items` (`Owner` is `null`). |
-| `GripStyle` | `ToolStripGripStyle` | `Hidden` | `Visible` paints a dotted grip at the leading edge and moves the items past it. |
+| `GripStyle` | `ToolStripGripStyle` | `Hidden` | `Visible` paints a dotted grip at the leading edge and moves the items past it. A derived strip changes the default with `DefaultGripStyle`. |
 | `GripMargin` | `Padding` | `2` | The space around the grip; a derived strip changes the default with `DefaultGripMargin`. |
 | `GripRectangle` | `Rectangle` (get) | | Where the grip is; empty while hidden. |
 | `ImageList` | `ImageList?` | `null` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms (the only image list WinForms has); an item's own list wins. Kept on `Items`, so the strip has no extra field. |
@@ -375,6 +375,7 @@ control's text.
   writes the padding out and sets `ChildSpacing = ContainerSpacing.WindowsForms`, so a converted strip looks the same.
 - **`GripStyle` defaults to `Hidden` outside a `ToolStripPanel`** (WinForms: `Visible`): only a strip in a panel
   (a `ToolStripContainer`'s edges included) can be dragged by it, so only there does it show one unless set.
+  The importer writes `Visible` out where the original does not set it, as the items start behind the grip.
 - **An item's `Paint` handler draws in strip coordinates**, with the item's `Bounds` as
   `ClipRectangle`; WinForms translates the graphics to the item.
 - **Icons scale by whole factors** to `ImageScalingSize`, so a 16 px icon in a 24 px box stays 16 px

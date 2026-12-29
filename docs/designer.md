@@ -2808,7 +2808,7 @@ or a form, the only place where those count margins. A child added later has its
 
 A `ToolStrip`, `MenuStrip`, `StatusStrip` or `BindingNavigator` gets the same `ChildSpacing` and its default `Padding`
 (0, 0, 1, 0; 6, 2, 0, 2; 1, 0, 14, 0) the same way (#1165), so its items start where they did and those added later have
-their WinForms margins. A strip that was a `MainMenu`, `ToolBar` or `StatusBar` keeps the toolkit's spacing: those had
+their WinForms margins; a tool strip or binding navigator also gets its default `GripStyle` of `Visible`. A strip that was a `MainMenu`, `ToolBar` or `StatusBar` keeps the toolkit's spacing: those had
 other metrics.
 
 Left as documented differences, not written out: `MonthCalendar.FirstDayOfWeek` (WinForms follows the locale), `PictureBox.ErrorImage`
