@@ -61,14 +61,14 @@ internal sealed partial class ProjectConversion {
     foreach (var file in code.Helpers.Keys)
       _items.Add(new XElement("Compile", new XAttribute("Include", Path.GetRelativePath(_folder, Path.Combine(_root, file)))));
 
-    this.AddPackageForView("Hawkynt.NativeForms", this.Toolkit("1.0.0.336"));
+    this.AddPackageForView("Hawkynt.NativeForms");
     _properties.Add(new XElement("TargetFramework", "net10.0"), new XElement(Marker, true),
       new XElement("EnableDefaultItems", false), new XElement("ImplicitUsings", "enable"));
     if (!main.UserControl) {
       _properties.Add(new XElement("OutputType", "WinExe"), new XElement("StartupObject", "NativeFormsStartup"));
-      this.AddPackageForView("Hawkynt.NativeForms.Backends.Windows", this.Toolkit("1.0.0.90"));
-      this.AddPackageForView("Hawkynt.NativeForms.Backends.Gtk", this.Toolkit("1.0.0.102"));
-      this.AddPackageForView("Hawkynt.NativeForms.Backends.MacOS", this.Toolkit("1.0.0.111"));
+      this.AddPackageForView("Hawkynt.NativeForms.Backends.Windows");
+      this.AddPackageForView("Hawkynt.NativeForms.Backends.Gtk");
+      this.AddPackageForView("Hawkynt.NativeForms.Backends.MacOS");
       Write("NativeFormsStartup.g.cs", $$"""
         using Hawkynt.NativeForms;
         using Hawkynt.NativeForms.Backends;
@@ -106,8 +106,8 @@ internal sealed partial class ProjectConversion {
       : Sets("UseWPF") || _xml.Descendants("Reference").Any(e => Include(e).Split(',')[0] == "PresentationFramework") ? XamlDialect.Wpf : null;
   }
 
-  private void AddPackageForView(string name, string version)
-    => _items.Add(new XElement("PackageReference", new XAttribute("Include", name), new XAttribute("Version", version)));
+  private void AddPackageForView(string name)
+    => _items.Add(new XElement("PackageReference", new XAttribute("Include", name), new XAttribute("Version", this.ToolkitVersion(name))));
 }
 
 /// <summary>A project whose only views cannot be read. The import reports it with its place and goes on.</summary>

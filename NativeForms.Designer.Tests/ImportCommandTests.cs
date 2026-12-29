@@ -264,7 +264,9 @@ internal sealed class ImportCommandTests {
     // macOS /var is itself a link: the build used to see ProjectDir through it and the resx without it.
     var physical = Directory.CreateDirectory(scratch.File("physical"));
     var link = Directory.CreateSymbolicLink(scratch.File("alias"), physical.FullName);
-    var result = await ProjectMigration.RunAsync(new(file, Path.Combine(link.FullName, "output")));
+    // Built against nuget.org: a tree with stamped versions references packages that are published after its tests only (#1185).
+    var released = new ToolkitPackages("Hawkynt.NativeForms=1.0.0").Find("Hawkynt.NativeForms").Version;
+    var result = await ProjectMigration.RunAsync(new(file, Path.Combine(link.FullName, "output"), PackageVersion: released));
     Assert.That(result.Built, Is.True, result.Project.Report.ToMarkdown());
   }
 
