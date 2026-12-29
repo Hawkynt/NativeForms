@@ -81,6 +81,7 @@ internal sealed partial class WinFormsRewriter {
     ("Chart", "Series") => "Series[]",
     ("Chart", "Legends") => "Legend[]",
     ("Chart", "Titles") => "Title[]",
+    ("Chart", "BorderSkin") => "BorderSkin",
     ("ChartArea", "AxisX" or "AxisY" or "AxisX2" or "AxisY2") => "Axis",
     ("ChartArea", "Area3DStyle") => "ChartArea3DStyle",
     ("ChartArea", "Position" or "InnerPlotPosition") => "ElementPosition",
@@ -135,8 +136,24 @@ internal sealed partial class WinFormsRewriter {
       ("MarkerSize", "MarkerSize = 5"),
     ],
     "ChartArea" => [("AxisX.MajorGrid.Enabled", "XAxis.MajorGrid.Enabled = true")],
+    "Legend" or "Title" => [],
     _ => null,
   };
+
+  /// <summary>
+  /// The line widths to set to 1: a DataVisualization line is one pixel wide but not drawn before it has a dash style,
+  /// the charting package's is a line of no width.
+  /// </summary>
+  private static IEnumerable<string> BorderWidths(string type, IEnumerable<AssignmentExpressionSyntax> settings, string prefix) {
+    if (type == "Series") // its line has a width among the defaults
+      yield break;
+
+    var all = settings.ToArray();
+    foreach (var (dash, width) in ((string, string)[])[("BorderDashStyle", "BorderWidth"), ("BorderlineDashStyle", "BorderlineWidth"), ("BorderSkin.BorderDashStyle", "BorderSkin.BorderWidth")])
+      if (all.Any(a => a.Left.ToString() == prefix + dash && a.Right is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "NotSet" })
+          && all.All(a => a.Left.ToString() != prefix + width))
+        yield return width;
+  }
 
   /// <summary>
   /// The statements that restore the DataVisualization defaults after a designer statement creating a chart
@@ -154,11 +171,13 @@ internal sealed partial class WinFormsRewriter {
     if (target is null || this.ChartingName(creation?.Type) is not { } type || ChartingDefaults(type) is not { } defaults)
       return [];
 
-    var later = statement.Parent is BlockSyntax block
+    var settings = statement.Parent is BlockSyntax block
       ? block.Statements.SkipWhile(s => s != statement).Skip(1).OfType<ExpressionStatementSyntax>()
-        .Select(s => s.Expression).OfType<AssignmentExpressionSyntax>().Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal)
+        .Select(s => s.Expression).OfType<AssignmentExpressionSyntax>().ToArray()
       : [];
-    var statements = defaults.Where(d => !later.Contains(target + "." + d.Source)).Select(d => $"{target}.{d.Target};").ToArray();
+    var later = settings.Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal);
+    var statements = defaults.Where(d => !later.Contains(target + "." + d.Source)).Select(d => $"{target}.{d.Target};")
+      .Concat(BorderWidths(type, settings, target + ".").Select(w => $"{target}.{w} = 1;")).ToArray();
     if (statements.Length == 0)
       return [];
 
@@ -175,7 +194,8 @@ internal sealed partial class WinFormsRewriter {
     var init = result.Initializer;
     var set = init?.Expressions.OfType<AssignmentExpressionSyntax>().Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal) ?? [];
     var members = defaults.Where(d => !set.Contains(d.Source) && !set.Contains(d.Target[..d.Target.IndexOf(' ')]))
-      .Select(d => d.Target.Replace(".MajorGrid.Enabled = true", " = { MajorGrid = { Enabled = true } }", StringComparison.Ordinal)).ToArray();
+      .Select(d => d.Target.Replace(".MajorGrid.Enabled = true", " = { MajorGrid = { Enabled = true } }", StringComparison.Ordinal))
+      .Concat(BorderWidths(type, original.Initializer?.Expressions.OfType<AssignmentExpressionSyntax>() ?? [], "").Where(static w => !w.Contains('.')).Select(static w => w + " = 1")).ToArray();
     if (members.Length == 0)
       return result;
 

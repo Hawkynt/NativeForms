@@ -2614,6 +2614,11 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Crowded axis labels fit (#1098): smaller font, two rows, line breaks, turned text, in DataVisualization's order;
         `LabelStyle.Angle` and `IsStaggered`; legends in a column shrink their font before items are lost
         (`ChartLabelFitTests`, `WinFormsConversionTests`)
+  - [x] Surfaces (#1096): `BackGradientStyle`, `BackSecondaryColor`, `ShadowColor`, `ShadowOffset` and `BorderDashStyle`
+        of areas, legends and titles, the chart's own gradient, and `Chart.BorderSkin` with every skin of
+        DataVisualization, its room and its title band. Held in objects a plain chart does not have; painting them
+        allocates nothing (`ChartSurfaceTests`, `WinFormsConversionTests`)
+  - [ ] Gradients and shadows of series and points (#1096)
   - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,
         perspective and walls; a flat chart pays nothing for it. Flat until then
 - [x] Chart families (owner, #555) — the other renderer families of FrameworkExtensions' `AdvancedChart`,

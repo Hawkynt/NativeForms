@@ -14,7 +14,13 @@ public partial class Chart {
     this.BeginAnimation();
     var theme = this.Theme;
     var client = new Rectangle(0, 0, this.Width, this.Height);
-    g.FillRectangle(this.BackColor, client);
+    var borderWidth = this.Scale(this.BorderlineWidth);
+    var borderColor = this.BorderlineColor.IsEmpty ? theme.Border : this.BorderlineColor;
+    var skinned = _look?.Skin is { SkinStyle: not ChartBorderSkinStyle.None };
+    if (skinned)
+      BorderSkinPainter.Paint(g, _look!.Skin!, client, SkinRadius * (float)this.DpiScale, (float)this.DpiScale, this.BackColor, _look.Gradient, _look.Secondary, borderColor, borderWidth);
+    else
+      SurfacePainter.Fill(g, client, this.BackColor, this.BackGradientStyle, this.BackSecondaryColor);
     if (this.PrePaint is { } prePaint)
       prePaint(this, (_paintArgs ??= new(this)).Reset(g, client));
 
@@ -32,11 +38,11 @@ public partial class Chart {
     } else if (_implicitLegend is { } implicitLegend && this.ShowLegend)
       this.PaintLegend(g, theme, implicitLegend);
 
-    if (this.BorderlineWidth > 0) {
-      var width = this.Scale(this.BorderlineWidth);
+    if (borderWidth > 0 && !skinned) {
+      var width = borderWidth;
       var frame = new Rectangle(width / 2, width / 2, Math.Max(0, this.Width - width), Math.Max(0, this.Height - width));
       Span<Point> corners = [frame.Location, new(frame.Right, frame.Top), new(frame.Right, frame.Bottom), new(frame.Left, frame.Bottom)];
-      g.DrawPolygon(this.BorderlineColor.IsEmpty ? theme.Border : this.BorderlineColor, corners, width, ToDash(this.BorderlineDashStyle));
+      g.DrawPolygon(borderColor, corners, width, ToDash(this.BorderlineDashStyle));
     }
 
     this.PostPaint?.Invoke(this, (_paintArgs ??= new(this)).Reset(g, client));
@@ -55,11 +61,23 @@ public partial class Chart {
       if (title.Bounds.IsEmpty)
         continue;
 
-      if (!title.BackColor.IsEmpty)
-        g.FillRectangle(title.BackColor, title.Bounds);
+      this.PaintSurface(g, title, title.Bounds, title.BackColor, title.BorderColor.IsEmpty ? theme.Border : title.BorderColor, this.Scale(title.BorderWidth));
+      if (title.Surface is { ShadowOffset: not 0 } shadow && title.BackColor.A == 0 && shadow.Gradient == ChartGradientStyle.None) {
+        // Without a surface the letters cast the shadow, in a mixed colour as text need not be translucent.
+        var offset = this.ScaleOffset(shadow.ShadowOffset);
+        var color = SurfacePainter.Mix(this.BackColor, Color.FromArgb(255, shadow.ShadowColor), shadow.ShadowColor.A / 255.0);
+        g.DrawText(title.Text, title.ResolvedFont, color, title.Bounds with { X = title.Bounds.X + offset, Y = title.Bounds.Y + offset }, title.Alignment, TextTrimming.Ellipsis);
+      }
+
       g.DrawText(title.Text, title.ResolvedFont, title.ForeColor.IsEmpty ? theme.ControlText : title.ForeColor, title.Bounds, title.Alignment, TextTrimming.Ellipsis);
     }
   }
+
+  /// <summary>The shadow, the fill and the frame behind an element.</summary>
+  private void PaintSurface(IGraphics g, ChartSurfaceElement element, Rectangle bounds, Color back, Color border, int borderWidth)
+    => SurfacePainter.Paint(g, bounds, back, element.Surface, border, borderWidth, element.Surface is { } surface ? this.ScaleOffset(surface.ShadowOffset) : 0);
+
+  private int ScaleOffset(int offset) => Math.Sign(offset) * this.Scale(Math.Abs(offset));
 
   private void PaintArea(IGraphics g, ITheme theme, ChartArea area) {
     var context = area.Context;
@@ -67,8 +85,7 @@ public partial class Chart {
     if (plot.IsEmpty)
       return;
 
-    if (!area.BackColor.IsEmpty)
-      g.FillRectangle(area.BackColor, context.UsesAxes ? plot : context.Bounds);
+    this.PaintSurface(g, area, context.UsesAxes ? plot : context.Bounds, area.BackColor, default, 0);
 
     if (context.UsesAxes) {
       PaintGrid(g, theme, context, area.XAxis);
@@ -101,7 +118,7 @@ public partial class Chart {
       return;
 
     if (area.BorderWidth > 0)
-      g.DrawRectangle(area.BorderColor.IsEmpty ? theme.Border : area.BorderColor, plot, this.Scale(area.BorderWidth));
+      SurfacePainter.Frame(g, plot, area.BorderColor.IsEmpty ? theme.Border : area.BorderColor, this.Scale(area.BorderWidth), area.BorderDashStyle);
 
     this.PaintAxis(g, theme, context, area.XAxis);
     this.PaintAxis(g, theme, context, area.YAxis);
@@ -301,10 +318,7 @@ public partial class Chart {
     if (legend.Bounds.IsEmpty || legend.Items.Count == 0)
       return;
 
-    if (!legend.BackgroundColor.IsEmpty)
-      g.FillRectangle(legend.BackgroundColor, legend.Bounds);
-    if (legend.BorderWidth > 0)
-      g.DrawRectangle(legend.BorderColor.IsEmpty ? theme.Border : legend.BorderColor, legend.Bounds, this.Scale(legend.BorderWidth));
+    this.PaintSurface(g, legend, legend.Bounds, legend.BackgroundColor, legend.BorderColor.IsEmpty ? theme.Border : legend.BorderColor, this.Scale(legend.BorderWidth));
 
     var textColor = legend.TextColor.IsEmpty ? theme.ControlText : legend.TextColor;
     foreach (var item in legend.Items) {

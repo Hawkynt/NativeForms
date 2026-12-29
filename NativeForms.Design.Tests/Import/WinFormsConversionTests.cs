@@ -2402,6 +2402,45 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  // #1096
+  [Test]
+  public void Given_a_chart_with_a_skin_gradients_and_shadows_Then_every_setting_converts() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                chartArea1.BackGradientStyle = System.Windows.Forms.DataVisualization.Charting.GradientStyle.TopBottom;
+                chartArea1.BackSecondaryColor = System.Drawing.Color.White;
+                chartArea1.BorderDashStyle = System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid;
+                chartArea1.ShadowColor = System.Drawing.Color.Transparent;
+                legend1.BorderDashStyle = System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.NotSet;
+                legend1.ShadowOffset = 2;
+                title1.BorderDashStyle = System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Dash;
+                title1.BorderWidth = 2;
+                title1.ShadowOffset = 3;
+                this.chart1.BackGradientStyle = System.Windows.Forms.DataVisualization.Charting.GradientStyle.DiagonalLeft;
+                this.chart1.BorderlineDashStyle = System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid;
+                this.chart1.BorderSkin.SkinStyle = System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss;
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.BorderSkin.PageColor = System.Drawing.Color.AliceBlue;
+            chart1.ChartAreas[0].BackGradientStyle = (GradientStyle)Enum.Parse(typeof(GradientStyle), "Center");
+            chart1.BorderSkin = new BorderSkin { SkinStyle = BorderSkinStyle.FrameTitle1 };
+            var framed = new ChartArea { BorderDashStyle = ChartDashStyle.Dot };
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    var all = string.Join("\n", result.Files.Values);
+    Assert.Multiple(() => {
+      Assert.That(all, Does.Contain("chartArea1.BackGradientStyle = global::Hawkynt.NativeForms.Charting.ChartGradientStyle.TopBottom;")
+        .And.Contain("chart1.BorderSkin.SkinStyle = global::Hawkynt.NativeForms.Charting.ChartBorderSkinStyle.Emboss;").And.Contain("title1.ShadowOffset = 3;"));
+      Assert.That(all, Does.Contain("chartArea1.BorderWidth = 1;").And.Contain("chart1.BorderlineWidth = 1;"), "a line with a dash style is one pixel wide");
+      Assert.That(all, Does.Not.Contain("legend1.BorderWidth").And.Not.Contain("title1.BorderWidth = 1;").And.Not.Contain("series1.BorderWidth"));
+      Assert.That(result.Files["Report.cs"], Does.Match(@"new ChartArea \{.*BorderWidth = 1"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);
+    });
+  }
+
   // #1096: the settings are kept, the area is drawn flat so far.
   [Test]
   public void Given_a_chart_with_3D_settings_Then_they_are_kept_and_only_a_3D_area_is_a_loss() {

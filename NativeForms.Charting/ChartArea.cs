@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// A plot region of a chart with its own axes; series pick theirs by <see cref="ChartSeries.ChartArea"/>.
 /// A chart with no areas uses one implicit area, so a simple chart never has to create one.
 /// </summary>
-public class ChartArea : ChartNamedElement {
+public class ChartArea : ChartSurfaceElement {
   /// <summary>An unnamed area.</summary>
   public ChartArea() {
     this.XAxis = new(true, ChartAxisType.Primary) { Parent = this };
@@ -113,7 +113,7 @@ public sealed class ChartAreaCollection : ChartNamedElementCollection<ChartArea>
 }
 
 /// <summary>A text over, under or beside the chart areas.</summary>
-public class ChartTitle : ChartNamedElement {
+public class ChartTitle : ChartSurfaceElement {
   /// <summary>An empty title.</summary>
   public ChartTitle() { }
 
@@ -165,6 +165,31 @@ public class ChartTitle : ChartNamedElement {
         return;
 
       field = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The colour of the line around the title; <see cref="Color.Empty"/> takes the theme's border colour.</summary>
+  public Color BorderColor {
+    get => this.Surface?.BorderColor ?? default;
+    set {
+      if (this.BorderColor == value)
+        return;
+
+      (this.Surface ??= new()).BorderColor = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The width of the line around the title in pixels at 96 dpi; 0 (the default) draws none.</summary>
+  public int BorderWidth {
+    get => this.Surface?.BorderWidth ?? 0;
+    set {
+      value = Math.Max(0, value);
+      if (this.BorderWidth == value)
+        return;
+
+      (this.Surface ??= new()).BorderWidth = value;
       this.Repaint();
     }
   }

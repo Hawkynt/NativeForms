@@ -1887,12 +1887,12 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Chart", "Control", ChartTarget + "Chart") with {
       Note = "Series of every 2-D type but polar, range bar, range column, error bar and three line break.",
       Properties = [
-        ..Same("BorderlineColor", "BorderlineWidth", "BorderlineDashStyle"),
+        ..Same("BorderlineColor", "BorderlineWidth", "BorderlineDashStyle", "BackGradientStyle", "BackSecondaryColor", "BorderSkin"),
         Rename("Palette", "ColorPalette"),
         Rename("PaletteCustomColors", "CustomColors"),
         Drop("AntiAliasing", "NativeForms always draws lines, shapes and text antialiased."),
         Drop("TextAntiAliasingQuality", "Text is drawn by the platform's text engine at its quality."),
-        Drop("IsSoftShadows", "NativeForms charts draw no shadows; without ShadowOffset the setting shows nothing."),
+        Drop("IsSoftShadows", "NativeForms always draws shadows with soft edges."),
         Drop("SuppressExceptions", "The NativeForms chart does not throw while it lays out or paints."),
       ],
       Events = [
@@ -1906,7 +1906,7 @@ public sealed partial class WinFormsMapping {
     },
     Map(Charting + "ChartArea", Charting + "ChartNamedElement", ChartTarget + "ChartArea") with {
       Properties = [
-        ..Same("BackColor", "BorderColor", "BorderWidth", "Visible"),
+        ..Same("BackColor", "BorderColor", "BorderWidth", "Visible", "BackGradientStyle", "BackSecondaryColor", "ShadowColor", "ShadowOffset", "BorderDashStyle"),
         Rename("AxisX", "XAxis"),
         Rename("AxisY", "YAxis"),
         Rename("AxisY2", "Y2Axis"),
@@ -1920,6 +1920,12 @@ public sealed partial class WinFormsMapping {
       Properties = [
         Same("Enable3D").Single() with { Loss = "The 3-D area is drawn flat: the same series, axes and labels without depth. Its settings are kept." },
         ..Same("Inclination", "Rotation", "Perspective", "IsRightAngleAxes", "IsClustered", "LightStyle", "WallWidth", "PointDepth", "PointGapDepth"),
+      ],
+    },
+    Map(Charting + "BorderSkin", Charting + "ChartElement", ChartTarget + "ChartBorderSkin") with {
+      Properties = [
+        ..Same("SkinStyle", "PageColor", "BackColor", "BackGradientStyle", "BackSecondaryColor", "BorderColor", "BorderWidth"),
+        Drop("BorderDashStyle", "The line around a skin is solid; its BorderWidth shows it."),
       ],
     },
     Map(Charting + "ElementPosition", null, ChartTarget + "ChartElementPosition") with {
@@ -1980,7 +1986,7 @@ public sealed partial class WinFormsMapping {
     },
     Map(Charting + "Legend", Charting + "ChartNamedElement", ChartTarget + "ChartLegend") with {
       Properties = [
-        ..Same("BorderColor", "BorderWidth", "IsTextAutoFit", "AutoFitMinFontSize"),
+        ..Same("BorderColor", "BorderWidth", "BackGradientStyle", "BackSecondaryColor", "ShadowColor", "ShadowOffset", "BorderDashStyle", "IsTextAutoFit", "AutoFitMinFontSize"),
         Rename("Docking", "Position"),
         Rename("ForeColor", "TextColor"),
         Rename("BackColor", "BackgroundColor"),
@@ -1990,7 +1996,7 @@ public sealed partial class WinFormsMapping {
     },
     Map(Charting + "Title", Charting + "ChartNamedElement", ChartTarget + "ChartTitle") with {
       Properties = [
-        ..Same("Text", "ForeColor", "BackColor", "Docking", "Alignment", "Visible"),
+        ..Same("Text", "ForeColor", "BackColor", "Docking", "Alignment", "Visible", "BorderColor", "BorderWidth", "BackGradientStyle", "BackSecondaryColor", "ShadowColor", "ShadowOffset", "BorderDashStyle"),
         Convert("Font", WinFormsConversion.Font),
       ],
     },
@@ -2126,6 +2132,9 @@ public sealed partial class WinFormsMapping {
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
     EnumMap(Charting + "SeriesChartType", "Charting.ChartType", "Point=Scatter", "FastPoint=Scatter", "Bubble", "Line", "Spline", "StepLine=Step", "FastLine=Line", "Bar", "StackedBar", "StackedBar100", "Column", "StackedColumn", "StackedColumn100", "Area", "SplineArea=Area", "StackedArea", "StackedArea100", "Pie", "Doughnut=Donut", "Stock=OHLC", "Candlestick", "Range=RangeArea", "SplineRange=RangeArea", "RangeBar=", "RangeColumn=", "Radar", "Polar=", "ErrorBar=", "BoxPlot", "Renko", "ThreeLineBreak=", "Kagi", "PointAndFigure=PointFigure", "Funnel", "Pyramid"),
     EnumMap(Charting + "MarkerStyle", "Charting.ChartMarkerStyle", "None", "Square", "Circle", "Diamond", "Triangle", "Cross", "Star4=Star", "Star5=Star", "Star6=Star", "Star10=Star"),
+    EnumMap(Charting + "GradientStyle", "Charting.ChartGradientStyle", "None", "LeftRight", "TopBottom", "Center", "DiagonalLeft", "DiagonalRight", "HorizontalCenter", "VerticalCenter"),
+    EnumMap(Charting + "BorderSkinStyle", "Charting.ChartBorderSkinStyle", "None", "Emboss", "Raised", "Sunken", "FrameThin1", "FrameThin2", "FrameThin3", "FrameThin4", "FrameThin5", "FrameThin6",
+      "FrameTitle1", "FrameTitle2", "FrameTitle3", "FrameTitle4", "FrameTitle5", "FrameTitle6", "FrameTitle7", "FrameTitle8"),
     EnumMap(Charting + "ChartDashStyle", "Charting.ChartLineStyle", "NotSet=Solid", "Dash", "DashDot", "DashDotDot", "Dot", "Solid"),
     EnumMap(Charting + "LabelAutoFitStyles", "Charting.ChartLabelAutoFitStyles", "None", "IncreaseFont", "DecreaseFont", "StaggeredLabels", "LabelsAngleStep30", "LabelsAngleStep45", "LabelsAngleStep90", "WordWrap"),
     EnumMap(Charting + "LightStyle", "Charting.ChartLightStyle", "None", "Simplistic", "Realistic"),

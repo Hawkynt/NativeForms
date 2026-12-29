@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// the chart. Series pick theirs by <see cref="ChartSeries.Legend"/>; a chart with no legends uses one
 /// implicit legend on the right.
 /// </summary>
-public class ChartLegend : ChartNamedElement {
+public class ChartLegend : ChartSurfaceElement {
   /// <summary>An unnamed legend.</summary>
   public ChartLegend() { }
 

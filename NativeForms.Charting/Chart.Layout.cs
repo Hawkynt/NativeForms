@@ -51,6 +51,9 @@ public partial class Chart {
     return new(text.Length * Math.Max(1, em * 3 / 5), em + 4);
   }
 
+  /// <summary>The corner radius of a border skin in pixels at 96 dpi.</summary>
+  private const float SkinRadius = 15;
+
   private double DpiScale => this.Backend?.GetDpiScale() ?? 1;
 
   private int Scale(int logical) => logical <= 0 ? logical : Math.Max(1, (int)Math.Round(logical * this.DpiScale));
@@ -60,7 +63,15 @@ public partial class Chart {
 
   private void ComputeLayout(Size size) {
     var font = this.Font;
-    var bounds = Rectangle.Inflate(new Rectangle(Point.Empty, size), -this.Scale(this.ChartPadding), -this.Scale(this.ChartPadding));
+    var bounds = new Rectangle(Point.Empty, size);
+    var titleBand = Rectangle.Empty;
+    if (_look?.Skin is { SkinStyle: not ChartBorderSkinStyle.None and var skin }) {
+      var radius = SkinRadius * (float)this.DpiScale;
+      titleBand = BorderSkinPainter.TitleBand(skin, bounds, radius);
+      bounds = BorderSkinPainter.Inside(skin, bounds, radius);
+    }
+
+    bounds.Inflate(-this.Scale(this.ChartPadding), -this.Scale(this.ChartPadding));
 
     var color = 0;
     if (_series is { } all)
@@ -73,7 +84,7 @@ public partial class Chart {
         series.Geometry.LabelFont = series.Font ?? font;
       }
 
-    this.LayoutTitles(ref bounds, font);
+    this.LayoutTitles(ref bounds, font, titleBand);
     this.LayoutLegends(ref bounds, font);
     this.LayoutAreas(bounds, font);
   }
@@ -88,13 +99,18 @@ public partial class Chart {
 
   #region Titles
 
-  private void LayoutTitles(ref Rectangle bounds, Font font) {
+  private void LayoutTitles(ref Rectangle bounds, Font font, Rectangle band) {
     var gap = this.Scale(4);
     _titleBounds = _subtitleBounds = Rectangle.Empty;
     if (this.Title.Length > 0) {
       var height = this.Measure(this.Title, this.TitleFont).Height;
-      _titleBounds = new(bounds.X, bounds.Y, bounds.Width, height);
-      bounds = Shrink(bounds, top: height + gap);
+      if (band.IsEmpty) {
+        _titleBounds = new(bounds.X, bounds.Y, bounds.Width, height);
+        bounds = Shrink(bounds, top: height + gap);
+      } else {
+        _titleBounds = band;
+        band = Rectangle.Empty;
+      }
     }
 
     if (this.Subtitle.Length > 0) {
@@ -111,6 +127,12 @@ public partial class Chart {
       title.Bounds = Rectangle.Empty;
       if (!title.Visible || title.Text.Length == 0)
         continue;
+
+      if (!band.IsEmpty && title.Docking == ChartDocking.Top) {
+        title.Bounds = band;
+        band = Rectangle.Empty;
+        continue;
+      }
 
       var measured = this.Measure(title.Text, title.ResolvedFont);
       switch (title.Docking) {
