@@ -116,6 +116,12 @@ var runtimeIndex = Array.IndexOf(args, "--runtime-check");
 if (runtimeIndex >= 0 && runtimeIndex + 1 < args.Length)
   return RuntimeCheck.Run(args[runtimeIndex + 1]);
 
+// --sibling-order FILE CONTAINER ORDER writes which of a container's overlapping children are on top, then
+// exits. SiblingOrderTests starts it.
+var orderIndex = Array.IndexOf(args, "--sibling-order");
+if (orderIndex >= 0 && orderIndex + 3 < args.Length)
+  return SiblingOrder.Run(args[orderIndex + 1], args[orderIndex + 2], Enum.Parse<ContainerChildOrder>(args[orderIndex + 3]));
+
 // --measure-startup-minimal isolates the toolkit's cold floor from the gallery's construction cost:
 // a bare one-label window instead of the whole tabbed showcase.
 Form form = minimalStartup

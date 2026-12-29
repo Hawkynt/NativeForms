@@ -128,6 +128,9 @@ internal static class AccessibilityTreeHost {
   public static AccessibleNode? MacCase(string name)
       => RunGallery(["--a11y-case", name]).GetValueOrDefault("case " + name);
 
+  /// <summary>Every macOS tree the gallery writes for one case: those of a sibling order case are <c>case …</c> and <c>raised …</c>.</summary>
+  public static IReadOnlyDictionary<string, AccessibleNode> MacTrees(string name) => RunGallery(["--a11y-case", name]);
+
   private static Dictionary<string, AccessibleNode> RunGallery(string[] extra) {
     var directory = Path.Combine(Path.GetTempPath(), "nativeforms-a11y-" + Environment.ProcessId);
     Directory.CreateDirectory(directory);

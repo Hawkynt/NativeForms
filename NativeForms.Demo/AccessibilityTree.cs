@@ -34,6 +34,16 @@ internal static partial class AccessibilityTree {
     if (Unsupported())
       return 2;
 
+    // The order of siblings is read as added, and again after the last one was brought to the front.
+    if (SiblingOrder.ReadingForm(name) is { } siblings)
+      return Drive(siblings.Form, file, 2, (_, read) => {
+        if (read == 0)
+          return "case " + name;
+
+        siblings.Last.BringToFront();
+        return "raised " + name;
+      });
+
     var found = AccessibilityCases.All.FirstOrDefault(c => c.Name == name);
     if (found.Create is null) {
       Console.Error.WriteLine($"No accessibility case \"{name}\".");
