@@ -18,6 +18,8 @@ reflection-free.
 Printing/PrinterUnitConvert.cs converts System.Drawing.Printing.PrinterUnitConvert (its units per
 hundredth of an inch and its rounding), and the four quality levels Printing/PrinterSettings.cs puts
 before a printer's resolutions follow PrinterSettings.PrinterResolutions.
+Controls/TableLayoutPanel.WindowsForms.cs converts Layout/TableLayout.cs: the placement of the children, the
+sizes of the tracks, the place inside a cell and the order of children that compare equal.
 https://github.com/dotnet/winforms
 
 The MIT License (MIT)

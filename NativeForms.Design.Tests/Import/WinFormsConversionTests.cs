@@ -178,7 +178,7 @@ internal sealed class WinFormsConversionTests {
       Assert.That(table.Parent, Is.SameAs(split.Panel1));
       Assert.That(table.GetCellPosition(label), Is.EqualTo(new TableLayoutPanelCellPosition(1, 0)));
       Assert.That(table.ColumnStyles.Count, Is.EqualTo(2));
-      Assert.That(label.Left, Is.EqualTo(25));
+      Assert.That(label.Left, Is.EqualTo(28), "the first column and the margin a label has in Windows Forms");
       Assert.That(label.TextAlign, Is.EqualTo(ContentAlignment.MiddleCenter));
       Assert.That(label.Font.Style, Is.EqualTo(FontStyle.Bold));
       Assert.That(grid.Columns.Select(c => c.Kind), Is.EqualTo(new[] { DataGridViewColumnKind.Text, DataGridViewColumnKind.Check, DataGridViewColumnKind.Link }));

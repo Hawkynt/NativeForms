@@ -18,6 +18,9 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 public abstract class ScrollBar : OwnerDrawnControl {
   /// <inheritdoc/>
+  private protected override Padding WindowsFormsMargin => Padding.Empty;
+
+  /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.ScrollBar;
 
   private int _minimum;

@@ -378,7 +378,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       this.Record(node, "Font", "Keep family, point size and style. Check the original graphics unit and character set.");
       return result.WithArgumentList(font.WithArguments(SeparatedList(font.Arguments.Take(3))));
     }
-    return this.ChartingDefaults(node, result);
+    return this.TableCells(node, this.ChartingDefaults(node, result), source);
   }
 
   public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node) {

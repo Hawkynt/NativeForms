@@ -23,7 +23,7 @@ internal sealed partial class WinFormsRewriter {
       return this.KeepOriginal(node, type.Name, "NativeForms uses column kinds and typed selectors. Port custom cell behaviour to the column.");
     var enclosing = _clickableLabels;
     _clickableLabels = null;
-    var rewritten = this.MarkScriptObject(node, this.MarkBindable(node, this.DescribeForPropertyGrid(node, this.DesignerAttributesOf(node, this.AddRelays(node, this.PaintBackgroundFirst(node, (ClassDeclarationSyntax)base.VisitClassDeclaration(node)!))))));
+    var rewritten = this.MarkScriptObject(node, this.MarkBindable(node, this.DescribeForPropertyGrid(node, this.DesignerAttributesOf(node, this.AddRelays(node, this.TableCells(node, this.PaintBackgroundFirst(node, (ClassDeclarationSyntax)base.VisitClassDeclaration(node)!)))))));
     var needsClicks = _clickableLabels is not null;
     _clickableLabels = enclosing;
     if (!needsClicks)

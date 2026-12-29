@@ -1017,13 +1017,20 @@ strategy (may differ per platform; note exceptions inline).
       on GTK/X11 with XTest; not runtime-tested on Win32 or macOS; does not follow on Wayland).
       Empty manager ≈544 B, empty
       pane ≈368 B, populated repaint 0 B/frame
-- [~] `FlowLayoutPanel` (all four `FlowDirection`s, `WrapContents`, `Control.Margin`,
+- [x] `FlowLayoutPanel` (all four `FlowDirection`s, `WrapContents`, `Control.Margin`,
       AutoScroll interplay) and `TableLayoutPanel` (absolute/percent/auto-size styles, spans,
       auto-placement, cell borders, in-cell Dock/Anchor for explicitly assigned children,
       `Controls.Add(control, column, row)` via `TableLayoutControlCollection`, `GrowStyle` auto-grow
       (`AddRows`/`AddColumns` with WinForms' placement, `FixedSize` throwing `ArgumentException` from the layout of
-      a table too small for its controls, #538), `CellPaint` per cell with reused `IGraphics`-based args (#454)) done;
-      invisible-child skip pending
+      a table too small for its controls, #538), `CellPaint` per cell with reused `IGraphics`-based args (#454)) done
+  - [x] Table cells as in Windows Forms (#1083): the toolkit's defaults stay (a child without `Anchor`/`Dock` fills its
+        cell, a hidden child keeps its cell, an unstyled track shares the space left); `TableLayoutPanel.CellLayout =
+        WindowsForms` (or an overridden `DefaultCellLayout`) keeps a child's own size top left, leaves hidden children
+        out, auto-sizes unstyled tracks, gives children without an assigned `Margin` the one they have in WinForms and
+        scales absolute tracks. No field on `Control`, no allocation per layout. The importer writes it for every table
+        the original creates, in the designer, in code and in derived classes, so children, styles and visibility
+        changed at run time follow it too. Acceptance: 432 tables measured on real WinForms (`tests/table-cells`) agree
+        in every cell rectangle, track and preferred size (`TableLayoutWinFormsCellsTests`, `WinFormsTableCellsImportTests`)
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;
         `TableLayoutPanel.LayoutSettings`/`FlowLayoutPanel.LayoutSettings` as views of the panel

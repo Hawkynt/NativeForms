@@ -1,0 +1,432 @@
+size=200x100 cols=2 rows=1 | 20x10 | 20x10
+size=200x100 cols=2 rows=1 cs=A,A rs=A | 20x10 | 20x10
+size=200x100 cols=2 rows=2 cs=P50,P50 rs=P50,P50 | 20x10 | 20x10 | 20x10 | 20x10
+size=200x100 cols=2 rows=2 cs=P50 rs=P50 | 20x10 | 20x10 | 20x10 | 20x10
+size=200x100 cols=3 rows=1 cs=F40,F50 rs=F30 | 20x10 | 20x10 | 20x10
+size=200x100 cols=3 rows=1 cs=F40,F50,F30 rs=F30 | 20x10 | 20x10 | 20x10 dock=Fill
+size=200x100 cols=2 rows=1 cs=P50,P50 rs=P100 | 20x10 anchor=None | 20x10 anchor=BR
+size=200x100 cols=2 rows=1 cs=P50,P50 rs=P100 | 20x10 dock=Fill | 20x10 anchor=LR
+size=200x100 cols=2 rows=1 cs=P50,P50 rs=P100 | 20x10 dock=Top | 20x10 dock=Bottom
+size=200x100 cols=2 rows=1 cs=P50,P50 rs=P100 | 20x10 dock=Left | 20x10 dock=Right
+size=200x100 cols=2 rows=1 cs=P50,P50 rs=P100 | 20x10 hidden | 20x10 | 20x10
+size=200x100 cols=2 rows=2 cs=A,P100 rs=A,A | 60x10 hidden | 20x10 | 30x12 | 20x10
+size=200x100 cols=2 rows=1 cs=F30,F30 rs=F20 | 80x40 | 80x40 anchor=TBLR
+size=200x100 cols=2 rows=2 border=1 cs=P50,P50 rs=P50,P50 | 20x10 | 20x10 dock=Fill | 20x10 anchor=BR | 20x10 anchor=None
+size=200x100 cols=2 rows=2 pad=5 cs=P50,P50 rs=P50,P50 | 20x10 | 20x10 dock=Fill | 20x10 anchor=BR | 20x10 anchor=None
+size=200x100 | 20x10 | 30x10 | 40x10
+size=200x100 | 20x10 cell=1,0 | 30x10 cell=0,0 | 40x10 cell=0,1
+size=200x100 cols=1 rows=1 | 20x10 cell=1,0 | 30x10 cell=0,3
+size=200x100 cols=2 rows=2 | 20x10 cell=1,4 | 30x10
+size=200x100 cols=2 rows=2 grow=AddColumns | 20x10 | 30x10 | 40x10 | 50x10 | 60x10
+size=200x100 rows=2 grow=AddColumns | 20x10 | 30x10 | 40x10
+size=200x100 cols=2 rows=2 grow=FixedSize | 20x10 | 30x10 cell=1,1
+size=200x100 cols=3 rows=2 cs=A,A,A rs=A,A | 90x10 span=2,1 | 20x10 | 20x10 | 20x10 | 20x10
+size=200x100 cols=3 rows=2 cs=A,A,P100 rs=A,A | 90x10 span=3,1 | 20x10 | 20x10 | 20x10
+size=200x100 cols=2 rows=3 cs=P30,P70 rs=A,A,A | 20x60 span=1,2 | 20x10 | 20x10 | 20x10
+size=100x50 cols=3 rows=1 cs=P33.3,P33.3,P33.4 rs=P100 | 60x10 | 60x10 | 60x10
+size=100x50 cols=2 rows=1 cs=A,P100 rs=A | 90x10 | 60x10 dock=Fill
+size=100x50 autosize cols=2 rows=1 cs=A,A rs=A | 90x10 | 60x40
+size=100x50 autosize cols=2 rows=1 cs=P50,P50 rs=P100 | 90x10 | 60x40
+size=100x50 autosize cols=2 rows=1 border=1 pad=4 | 90x10 | 60x40 hidden
+size=200x100 autosize cols=2 rows=2 cs=P50,F70 rs=A | 90x10 dock=Fill | 60x40 | 20x20
+size=200x100 cols=2 rows=1 cs=A,A rs=A | 20x10 auto=40x15 | 20x10 auto=50x20 dock=Fill
+size=284x119 cols=2 rows=3 cs=A,F40 rs=P50,F0,P10 | 36x17 anchor=BR margin=7 span=3,3 | 59x30 cell=0,3 hidden | 13x26 anchor=TLR span=1,1 | 8x57 margin=8
+size=314x157 cols=3 rows=1 cs=P10,F62.5,A rs=A | 26x6 | 17x37 cell=1,0 | 15x30 dock=Top margin=8 span=1,2 | 57x57 margin=2 cell=2,0 | 81x5 margin=5 hidden | 41x40 dock=Right
+size=66x181 cols=2 rows=1 pad=7 cs=A,A rs=F40,A | 10x40 | 11x23 anchor=TBL span=3,3 | 85x33 anchor=TR span=1,2
+size=189x216 cols=2 rows=3 cs=P50,A rs=A | 19x25 hidden | 38x57 anchor=BR cell=0,3 | 82x50 margin=5 | 5x42 dock=Left margin=3 | 16x26 | 80x43 anchor=B margin=1 | 71x54 anchor=BL margin=3
+size=78x102 autosize cols=4 rows=4 rs=A,P33.3,F15 | 24x38 anchor=BLR margin=8 | 83x50 anchor=TBLR
+size=205x64 autosize cols=3 rows=4 pad=7 cs=A,P50,P33.3,P50 | 67x36 | 69x24 anchor=TR span=1,3 | 53x48
+size=197x216 cols=4 rows=3 cs=P50,F62.5,A,F40 | 13x42 cell=4,2 span=3,2 | 29x47 margin=4 cell=3,3 | 87x37 cell=1,0 span=1,3 | 41x31 margin=4 span=3,2
+size=225x66 cols=1 rows=1 cs=A | 74x40 anchor=BL margin=5 cell=0,0 | 58x42 dock=Bottom margin=0 cell=0,1 | 29x18 anchor=None margin=5 | 26x45 anchor=TBLR cell=0,0 hidden | 53x24 anchor=TL | 57x23 dock=Right | 74x31 dock=Top margin=7
+size=208x149 cols=1 rows=4 cs=P50 rs=A,A,P25,F15,P25 | 51x60 anchor=TBL cell=1,3 | 75x59 dock=Right | 32x57 margin=4 cell=1,4 | 31x14 anchor=BLR margin=0 | 33x47 dock=Fill margin=5 cell=1,1
+size=60x231 cols=3 rows=4 pad=3 cs=A,F40,A,F0 rs=A,A,P100,A,A | 59x11 cell=0,4 span=3,2 | 73x46 dock=Top | 20x7 anchor=TLR cell=2,1 | 33x29 anchor=TR | 66x8 dock=Top | 59x27 dock=Fill margin=4 span=2,1
+size=169x210 autosize cols=3 rows=3 pad=7 rs=F40,P50,P25,A | 35x9 margin=3 cell=0,0 span=2,3
+size=88x45 autosize cols=3 rows=4 cs=A,A,P10 | 8x9 anchor=BLR | 89x33 anchor=TBLR cell=0,0 span=1,2 | 43x7 dock=Right margin=3 | 50x39 cell=1,2
+size=261x169 cols=2 rows=1 cs=A,A rs=A | 80x29 anchor=B margin=0 cell=0,1 hidden | 83x51 margin=8 span=2,2 | 49x45 | 24x54
+size=310x173 cols=4 rows=1 rs=P100 | 55x12 dock=Left margin=3 | 12x29 margin=4 span=3,3 | 66x37 anchor=B cell=0,0 | 47x59 margin=6 | 85x37 cell=4,1 | 46x5 span=3,1 | 10x58 anchor=BR cell=3,1
+size=157x181 cols=2 rows=1 border=1 pad=1 cs=P25,P50 rs=A | 35x39 cell=1,1 hidden | 17x38 dock=Left margin=2 span=3,1 | 59x20 dock=Top margin=5 | 70x38 anchor=TL
+size=81x223 cols=3 rows=2 | 33x33 | 41x7 anchor=TB margin=4 cell=2,0 | 51x38 | 8x19 | 39x17 dock=Left | 26x52 anchor=LR cell=3,0
+size=52x133 cols=3 rows=1 cs=A,A rs=P25,P50 | 45x14 anchor=TLR | 33x51 span=2,2
+size=67x198 cols=4 pad=5 cs=A,A,P33.3,A,A rs=P25,P10 | 61x56 | 18x54 anchor=TB margin=8 | 56x54 anchor=TLR margin=2 span=1,1 hidden
+size=159x132 cols=2 rows=1 grow=AddColumns cs=A,A rs=A | 46x57 dock=Left margin=2 cell=1,0 | 72x26 margin=1 span=2,2 | 57x45 margin=8 cell=2,1 span=2,2 | 21x42 anchor=BR cell=2,0
+size=141x105 cols=2 rows=3 border=1 cs=P10,P100 rs=A,F62.5,F40 | 63x36 | 52x30 dock=Bottom | 66x20 anchor=L
+size=302x77 cols=4 rows=1 cs=A,P10,A,A | 51x36 dock=Top margin=2 span=2,3 | 26x46 anchor=B | 33x25 hidden | 88x53 anchor=TB margin=1 cell=1,0 | 54x28 dock=Bottom margin=1
+size=218x111 cols=3 rows=2 rs=P33.3 | 63x12 anchor=TBL margin=5 cell=3,2
+size=109x228 autosize cols=2 rows=2 rs=A | 18x26 dock=Right cell=1,0 | 70x24 anchor=None margin=4 | 30x50 anchor=TL margin=1 cell=0,1 | 42x12 cell=1,0 | 53x59 dock=Top margin=7 | 5x40 margin=5 | 5x11 anchor=TB span=2,2
+size=193x164 cols=3 rows=4 cs=P25,A,A,A rs=P10 | 31x42 anchor=None span=2,1 | 64x36 dock=Fill cell=3,4 | 55x9 | 69x14 dock=Fill | 31x19 anchor=None cell=3,2 hidden | 45x22 | 51x28 dock=Fill margin=1 cell=3,4
+size=280x209 cols=3 rows=1 cs=A,P25,F40,P10 rs=P10 | 87x6 anchor=BLR cell=1,1 | 27x20 span=2,1
+size=275x201 cols=4 rows=4 border=1 cs=A,P50,A,P33.3 rs=P10,A | 63x31 anchor=TBLR | 41x22 margin=8
+size=145x207 autosize cols=1 rows=4 cs=A,P100 | 54x30 margin=3 cell=0,2 | 64x60 anchor=B | 13x31 dock=Top
+size=212x171 cols=4 rows=1 cs=F62.5,P50,P25 | 25x44 cell=3,0 hidden | 48x17 cell=1,0 | 17x55 margin=8 cell=3,1 | 88x10 cell=3,0 | 73x24 margin=5 | 82x52 anchor=L cell=2,1
+size=302x148 cols=3 rows=2 pad=7 cs=P100,P25 | 55x28 margin=7 cell=2,2 | 9x22 dock=Top | 69x5 anchor=BLR margin=0 | 31x54 margin=2
+size=311x168 cols=2 cs=A,A rs=P25 | 81x54 cell=2,0
+size=276x198 autosize rows=3 rs=F15,P100,A,A | 48x6
+size=127x139 autosize cols=1 rows=4 cs=P25,F40 rs=A,A,P10,P25 | 75x27 anchor=TR cell=0,3 span=3,1 hidden | 13x51 dock=Fill span=3,3 | 59x30 dock=Top cell=0,4
+size=159x216 cols=4 rows=4 cs=A,A,A,P50,A rs=A,P10,F62.5,P25,A | 51x19 | 22x50 cell=2,0 span=3,1
+size=138x231 autosize cols=1 rows=4 border=1 rs=P10,P33.3 | 53x22 | 77x12 cell=0,4 | 33x39 anchor=BLR margin=7 span=2,1 | 90x25 anchor=TBR | 89x54 anchor=TBR
+size=153x84 cols=1 rows=4 border=1 rs=A,P50 | 16x28 anchor=LR | 45x5 | 84x24 | 75x60 dock=Fill margin=3 | 75x36 dock=Bottom margin=3 cell=0,3 span=1,3
+size=141x140 cols=2 rows=1 cs=P10,A | 26x51 anchor=LR | 17x46 anchor=TBLR
+size=169x225 autosize cols=3 rows=4 grow=AddColumns pad=4 rs=A,A,P33.3,P100,A | 45x13 dock=Fill cell=3,2 span=1,3 | 32x45 cell=2,0 span=1,1
+size=293x125 autosize rows=2 pad=3 cs=F40,A rs=F62.5,F15 | 80x36 anchor=L margin=3 hidden
+size=191x112 cols=4 border=1 cs=P50,A,P33.3,P33.3,A rs=P25,A | 53x38 anchor=R margin=2
+size=171x127 cols=4 rows=3 border=1 rs=F0,P50,A | 58x46 dock=Fill margin=2 | 54x8 anchor=TBL | 73x31 anchor=TBL | 36x8 cell=4,0 span=2,1
+size=301x179 cols=4 cs=A,P100,F62.5,A | 63x37 margin=7 cell=3,1 hidden | 14x25 margin=1 span=3,2 hidden
+size=288x112 rows=2 pad=6 rs=F0,A | 12x60 dock=Bottom margin=0 cell=1,1 | 41x40 dock=Right cell=1,1 | 29x26 span=2,1 | 81x50 margin=3 cell=2,0 span=3,2 | 26x54 span=2,3 | 22x17 margin=0 cell=3,0 span=1,3 | 33x32 anchor=TLR margin=5 cell=3,1
+size=197x113 rows=1 border=1 cs=A | 58x58 dock=Fill | 81x17 dock=Bottom | 89x39 margin=6 | 39x45 margin=8
+size=146x85 cols=2 rows=2 rs=P10,A | 13x51 margin=1
+size=86x218 cols=1 rows=4 grow=AddColumns border=1 pad=4 rs=P100,A,F40,A,A | 45x53 anchor=TL margin=1 | 26x14 cell=1,2 | 25x10 anchor=BL cell=0,4 hidden | 17x29 dock=Fill cell=1,4 | 43x56 dock=Fill margin=5 | 75x57 hidden | 48x31 cell=0,3 span=3,1
+size=191x206 cols=4 rows=1 pad=4 cs=P50,F62.5,P25 rs=A,F62.5 | 13x24 dock=Top span=1,3
+size=195x122 cols=1 rows=3 rs=A,F15 | 14x55 | 68x60 anchor=TBL cell=0,0 | 7x59 cell=0,1 | 65x10 cell=1,3 | 5x52 anchor=BR | 64x17 dock=Left | 38x38 cell=0,2 span=3,2 hidden
+size=82x78 cols=4 grow=AddColumns border=1 rs=P100,F62.5,F15 | 44x7 dock=Left | 22x20 anchor=TBL margin=8 cell=1,1 | 78x58 cell=3,3
+size=195x52 autosize cols=2 rows=4 cs=A,F15,A rs=F62.5 | 73x30 cell=2,0 | 12x11 dock=Top | 84x37 dock=Fill | 39x26 dock=Top margin=3 | 22x19 | 7x25 span=1,3 hidden
+size=274x190 cols=1 rows=2 pad=7 cs=P33.3 rs=A,F0 | 76x18 anchor=TBR margin=1 cell=1,1 | 25x22 dock=Left
+size=269x58 cols=2 rows=4 cs=F62.5 rs=A,A | 71x19 dock=Fill margin=5 | 12x57 anchor=TBR | 47x21 margin=3 span=2,1 hidden
+size=95x60 cols=3 rows=4 border=1 rs=A,P10,P10,P25 | 58x15 anchor=TL span=3,1
+size=254x233 cols=1 rows=3 cs=A | 45x37 dock=Left cell=1,0
+size=166x188 rows=1 cs=A,A rs=F15,A | 26x47 anchor=TR hidden | 37x10 margin=4 | 62x47 anchor=TL hidden | 32x49 dock=Top
+size=277x167 autosize cols=3 rows=2 cs=A | 28x20 margin=4 | 73x22 margin=7 cell=3,0 | 56x16 dock=Left | 40x36 margin=1 cell=0,1 | 49x5 dock=Fill cell=1,2 | 35x6 anchor=B margin=8 | 43x17 anchor=TR cell=1,0 hidden
+size=189x105 cs=A,P50,A rs=F15,A,P100 | 56x57 margin=3 | 17x34 margin=0 span=3,1 | 47x14 dock=Fill cell=1,1
+size=176x181 rows=4 cs=A,P100,A,A rs=P25,A,P33.3 | 88x38 dock=Right margin=3 cell=0,3 hidden | 53x32 span=3,1 | 6x45 anchor=TR margin=1 cell=1,3 hidden
+size=127x170 cols=4 rows=4 cs=A,A,P25 | 52x44 margin=2 cell=3,1 | 27x18 dock=Bottom | 23x56 cell=3,1 | 26x29 anchor=None margin=1 cell=2,4
+size=289x219 cols=2 rows=1 pad=2 | 40x8 dock=Right | 50x29 margin=1 | 47x23 dock=Bottom margin=4 hidden | 61x35 margin=6 | 56x29 dock=Fill | 26x39 margin=4 hidden | 45x33 dock=Right margin=3
+size=105x204 autosize cols=2 rows=2 cs=P10,A,A | 82x18 | 32x55 margin=6 cell=2,2 | 40x51 anchor=B | 38x30 dock=Fill hidden
+size=204x195 cols=3 rows=2 cs=A,F0 rs=A | 26x21 | 41x50 anchor=BLR margin=5 | 86x44 dock=Top cell=3,2 span=1,1 | 63x52 dock=Fill margin=1 | 74x57 margin=6 cell=0,0 span=3,1
+size=200x32 autosize cols=1 rows=3 pad=6 cs=F15 rs=A,A,P33.3 | 69x16 cell=1,3 | 12x17 dock=Top span=3,3 | 16x5 anchor=BR | 86x47 dock=Left cell=1,2 | 52x38 dock=Fill margin=1
+size=111x78 cols=2 rows=2 pad=4 cs=P100,A rs=F0 | 35x17
+size=76x49 cols=1 rows=3 border=1 cs=P25,A rs=F40,P33.3 | 5x34 anchor=R
+size=156x222 cols=1 rows=3 cs=A,A | 73x46 span=3,2 | 43x10
+size=147x104 cols=2 rows=2 grow=AddColumns cs=P10,A rs=P25 | 74x14 anchor=TLR hidden | 90x34 anchor=TB cell=0,2 hidden | 62x35 anchor=B margin=7 cell=1,2 | 13x35 dock=Fill | 32x39 | 22x39 anchor=BLR cell=0,2 hidden | 38x5 dock=Right margin=1 cell=2,2
+size=42x91 cols=3 rows=2 cs=A,A,A | 39x42 dock=Fill margin=2 hidden | 84x26 | 37x24 dock=Fill margin=4 span=3,2 | 48x8 anchor=BL margin=4 cell=0,1 hidden | 67x21 cell=2,2 | 49x37
+size=134x47 cols=4 rows=4 border=1 cs=A | 20x53 dock=Fill | 25x25 dock=Fill | 46x38 anchor=R margin=1 | 69x12 cell=2,1 | 31x47 anchor=TLR cell=3,2 hidden | 17x58 margin=8 span=2,1 | 63x14
+size=59x187 cols=3 rows=4 border=1 cs=A,F40 | 25x43 | 39x59 dock=Bottom margin=0 hidden | 80x36 dock=Top margin=8
+size=317x191 autosize cols=3 rows=3 border=1 cs=P33.3,A,P25,P50 rs=F40,P33.3,P33.3 | 27x12 anchor=TL cell=3,1 | 63x8 anchor=TR | 17x18 anchor=BL
+size=282x135 cols=4 rows=1 | 21x26 dock=Bottom cell=0,0 | 82x17 margin=1 cell=2,0
+size=199x152 cols=1 rows=2 grow=AddColumns pad=4 cs=P10 | 66x52 dock=Bottom cell=0,0 hidden | 21x57 anchor=L margin=5 | 18x52 dock=Fill cell=0,0 | 25x22 cell=1,2 | 33x52 margin=6 cell=0,2 | 48x58 anchor=BL margin=6 cell=0,2 | 42x40 margin=5 cell=0,1
+size=263x57 cols=4 rows=1 | 15x17 anchor=B margin=2 | 78x23 | 70x36 anchor=BR cell=0,1 | 74x12 dock=Bottom margin=4 | 8x41 cell=2,0
+size=113x80 cols=1 rows=3 border=1 cs=P50,P50 | 38x24 dock=Left span=2,3 | 48x54 anchor=LR margin=1 | 79x29 anchor=TBR span=3,3 | 41x20 margin=3 cell=1,0 | 18x58 dock=Left | 7x17 dock=Bottom margin=5 cell=1,0
+size=85x153 cols=1 cs=P33.3,P50 rs=A,P100 | 12x25 anchor=B margin=8 cell=1,3 | 18x19 cell=1,2 | 38x23 anchor=TBLR margin=8 cell=1,1 | 51x53 cell=0,2 | 78x21 margin=4 hidden | 46x22 anchor=BR margin=3 span=2,3 | 17x52 dock=Fill margin=7 cell=1,1
+size=206x217 cols=1 rows=3 rs=P100,F40 | 74x23 anchor=BL span=2,1 | 72x13 anchor=TL cell=1,3 | 75x59 margin=5 span=3,2 | 89x35 | 90x28 margin=7 cell=1,2 | 8x37 | 15x17 anchor=TB margin=4
+size=302x81 cols=1 rows=2 border=1 cs=A,F0 rs=P33.3,A | 33x60 anchor=BR margin=4 | 68x23 anchor=TR margin=6
+size=270x74 cols=3 rows=2 rs=P25,P33.3,A | 63x33 margin=4 | 36x35 margin=1 hidden | 88x39 anchor=R margin=3 | 72x28 dock=Bottom
+size=230x106 rows=3 cs=F15,P50,P10,A,P10 rs=A,P50,P100 | 70x50 margin=5 | 19x44 anchor=TBR margin=7 cell=2,1 | 80x59 dock=Top | 42x29 margin=1 hidden | 37x12 margin=8 span=3,3
+size=108x67 autosize cols=3 rows=3 cs=P25,A rs=P100 | 73x14 dock=Right
+size=289x96 autosize cols=2 rows=3 cs=A,F15,P100 rs=P50 | 45x36 anchor=TBR cell=2,2 span=1,1 | 40x33 dock=Right span=2,2 | 85x40 margin=0 | 89x46 | 61x39 span=1,2 hidden | 14x48 dock=Top margin=5 | 83x33 anchor=None hidden
+size=54x228 cols=2 cs=A,P100,F40 | 86x55 cell=0,1
+size=197x209 cols=4 rows=3 border=1 pad=7 cs=P10,A,P33.3,P50 rs=P25 | 34x52 anchor=BR | 74x39 margin=8 span=2,1 hidden | 57x58 anchor=TL cell=3,0 | 86x6 cell=3,0 | 68x14 cell=0,1
+size=71x48 autosize cols=1 rows=2 border=1 cs=A rs=P10 | 84x49 anchor=B | 17x20 anchor=T cell=0,0 | 13x46 cell=0,1
+size=216x232 autosize cols=1 rows=2 grow=AddColumns border=1 rs=P100,A | 26x19 cell=1,0 span=3,1 | 34x60 dock=Right | 36x42 hidden | 71x42 dock=Fill span=2,1 | 69x31 dock=Right span=3,2
+size=40x85 autosize cols=3 rows=4 rs=A | 84x36 anchor=B | 27x22 | 48x39 cell=0,0 | 56x41 anchor=BL | 82x29 | 24x47 anchor=TB
+size=216x48 cols=1 rows=1 rs=A | 86x58 | 58x41 dock=Top | 68x23 dock=Top
+size=157x59 cols=4 rows=1 border=1 cs=A,A,A,F62.5,P25 rs=F0,A | 73x45
+size=141x70 cols=1 rows=1 cs=A | 21x41 anchor=TBLR
+size=156x197 cols=1 rows=3 | 67x7 margin=1 cell=1,2 hidden | 87x56 anchor=TBL margin=6 cell=1,3 span=3,1 | 25x56 margin=5 | 70x57 anchor=TL margin=2 | 47x51 dock=Right span=2,2
+size=302x38 autosize cols=2 rows=2 cs=A,A,F15 rs=P50 | 58x20
+size=223x220 rows=4 cs=P10 rs=P25,F15,F40 | 69x8 anchor=T cell=1,1 span=1,2 | 51x10 dock=Fill | 11x15 dock=Top span=2,1 | 87x35 anchor=None | 29x58 anchor=BLR margin=1 | 66x35 dock=Top margin=4 span=3,2
+size=136x63 autosize cols=3 rows=2 rs=A,A | 17x26
+size=168x129 cols=1 rows=3 cs=A rs=A,P100,A,A | 79x8 dock=Bottom | 80x45 cell=0,2 | 5x9 dock=Fill cell=0,0
+size=320x79 autosize cols=1 rows=4 border=1 cs=A,A rs=P25,P100,A,P25 | 55x17 margin=6 | 10x21 anchor=TBL margin=6
+size=310x169 rows=3 cs=A rs=P100,P25 | 14x45 anchor=TB margin=0 cell=0,2 span=2,3 | 20x28 dock=Fill margin=6 span=2,3 | 14x11 cell=1,3 | 32x36 margin=2 span=1,1 hidden
+size=247x130 cols=4 rows=2 pad=5 rs=A | 39x26 anchor=R
+size=76x184 autosize cols=3 rows=1 cs=A rs=P10 | 25x37 margin=2 cell=3,0 span=1,1
+size=242x131 cols=1 rows=4 cs=A,A rs=F0,P50,A,P25,A | 12x32 | 60x40 anchor=B | 14x34 cell=1,2 | 53x49 anchor=BR hidden | 63x17 anchor=TR
+size=241x137 cols=4 rows=4 border=1 cs=P25,P50,P33.3 rs=A,A,P33.3,P10,F62.5 | 74x39 anchor=TB | 71x51 anchor=L margin=8 hidden | 41x35 anchor=BLR span=1,3
+size=211x175 cols=1 rows=3 grow=AddColumns cs=F0,F0 rs=P50 | 9x52 anchor=BL margin=5 hidden | 73x42 margin=6 | 11x11 | 46x59 anchor=BR hidden | 19x49 dock=Top | 8x31 dock=Right margin=5 cell=0,3
+size=196x211 autosize cols=1 rows=4 rs=P50,P100,A | 57x39 dock=Fill
+size=214x43 cols=1 rows=3 border=1 cs=F62.5,F0 | 19x18 dock=Bottom margin=7 span=3,3 hidden | 37x10 dock=Fill margin=6 cell=1,3 | 30x29 anchor=None margin=7 | 86x6 cell=1,3
+size=303x102 cols=4 rows=2 grow=AddColumns border=1 cs=P10,A,F0 | 5x20 dock=Bottom margin=6 span=3,3 | 16x59 margin=1 | 54x43 anchor=LR
+size=293x126 cols=3 pad=5 cs=A,A | 23x49 anchor=B
+size=163x208 cols=2 rows=2 cs=P33.3 | 55x48 dock=Top | 70x54 dock=Right | 39x59 margin=8 | 9x48 anchor=B margin=2 | 60x50 margin=6 cell=2,0
+size=62x112 cols=1 | 89x11 anchor=BL cell=1,2 | 17x30 anchor=B margin=2 span=1,3 | 33x59 anchor=TLR | 15x25 | 86x17 dock=Left | 46x25 dock=Fill span=2,2 | 85x56 anchor=TBR cell=1,3
+size=130x177 cols=3 border=1 pad=3 cs=F15,A,P100 | 67x7 anchor=L | 62x44 cell=2,0 hidden | 68x14 anchor=TBR margin=1 cell=0,0 | 38x59 anchor=TR | 12x30 margin=6 | 28x43 dock=Top hidden | 43x53 anchor=L span=1,3
+size=232x177 cols=2 rows=2 border=1 cs=P25,P50 | 67x55 | 62x49 | 72x37 dock=Left margin=6 hidden | 71x9 margin=6 | 73x56 | 36x9 cell=2,0
+size=75x160 cols=3 rows=1 pad=5 cs=P50 rs=A | 17x51 dock=Top | 64x15 dock=Bottom cell=2,0 | 16x39 dock=Top cell=3,0 | 39x7 dock=Top margin=5 cell=3,1 | 40x31 margin=5 cell=2,0
+size=45x113 cols=3 rows=2 grow=AddColumns border=1 cs=F62.5,A,A | 79x59 | 72x51 cell=3,1
+size=281x121 cols=4 rows=2 cs=F15 | 75x43 dock=Bottom span=1,3
+size=82x71 cols=2 rows=4 cs=A,A rs=A | 51x10 anchor=BLR margin=2 cell=2,0 span=2,2 | 32x57 cell=0,4 | 44x56 dock=Bottom
+size=60x81 cols=3 rows=2 rs=A,A | 67x37 cell=3,1 span=2,3 | 83x16 dock=Top cell=3,2
+size=65x92 cols=4 rows=4 pad=3 cs=F0,A,P25,F40,P10 rs=A,A,A,A | 45x44 | 50x38 dock=Left cell=2,1 | 87x21 dock=Top span=2,1 hidden | 39x58 dock=Right margin=4
+size=290x199 cols=4 rows=3 border=1 cs=A,P25,A,A,A rs=A,P10,F0,P33.3 | 72x54 dock=Left margin=6 | 66x30 dock=Top margin=1 cell=2,3 span=2,3 | 52x5 margin=2
+size=79x202 cols=2 rows=1 border=1 cs=A,P25 rs=F0,A | 56x17 anchor=BR | 6x21 margin=7 cell=2,0 span=3,1 | 43x56 dock=Top margin=8
+size=174x111 cols=2 rows=1 border=1 cs=A rs=A,P10 | 47x31 dock=Fill margin=0
+size=185x86 autosize cols=3 rows=3 cs=F62.5,P33.3,A rs=F0,P10,P100,F0 | 82x32 cell=0,3 span=3,3 hidden | 90x39 anchor=TR cell=1,3 hidden | 17x15 anchor=BL margin=7 span=3,2 | 24x14
+size=275x146 cols=2 rows=4 border=1 cs=P50,F0 rs=A | 33x52 anchor=TL margin=4 hidden | 78x8 | 77x41 cell=0,1 | 46x43 dock=Bottom margin=3 | 24x38 anchor=TBLR margin=1 | 6x35 dock=Top margin=0
+size=85x78 cols=3 rows=2 cs=A,A,A rs=F15 | 18x51 dock=Fill cell=2,0 span=1,1 | 56x16 margin=5 | 44x16 cell=3,2 | 29x21 anchor=TLR cell=3,2
+size=299x190 cols=3 rows=4 cs=P33.3,A,A,P33.3 rs=F0,P50,A,A,F15 | 6x6 margin=6 cell=1,4 | 54x33 dock=Right cell=3,1 hidden | 75x48 dock=Left | 33x55 margin=3 cell=2,2 | 80x38 anchor=TBL | 29x21 margin=3 cell=3,4 span=1,1 | 22x28 margin=6
+size=124x156 cols=3 rows=3 pad=3 cs=F40,P33.3 rs=A,A | 10x40 | 60x12 dock=Fill span=1,2 | 31x28 cell=1,3 | 90x11 dock=Right cell=1,3
+size=104x120 cols=3 rows=3 grow=AddColumns pad=4 cs=P100,A | 50x38 margin=4 | 47x8 margin=1 cell=1,2 | 14x15 anchor=TLR hidden | 45x7 margin=2 cell=3,1
+size=170x239 cols=3 rows=3 border=1 pad=9 cs=P25,P50,P33.3 rs=F40,A | 85x10 hidden | 71x40 cell=0,3 span=2,1 hidden | 8x47 cell=1,3 | 29x49 dock=Left cell=3,3
+size=214x240 autosize cols=1 cs=A,P10 | 59x24 dock=Bottom | 18x32 anchor=None margin=7 | 64x55 anchor=L hidden | 88x30 anchor=LR margin=2 | 87x48 dock=Fill cell=1,0 | 5x11 margin=0 span=1,2 hidden
+size=303x139 cols=2 rows=4 grow=AddColumns rs=A,A | 34x39 margin=0 | 85x52 margin=3 | 69x8 dock=Left margin=5 cell=1,4 span=2,3 | 77x11 margin=7 hidden
+size=62x120 cols=3 rows=3 cs=P33.3,F40,A,A rs=A,P10 | 83x9 | 75x59 anchor=L cell=3,0 | 19x41 dock=Fill cell=1,1 hidden | 89x36 cell=0,2
+size=134x111 cols=2 rows=2 border=1 cs=P25,A rs=F15,P10 | 47x55 anchor=TR margin=5 | 78x15 cell=2,0 span=3,1 hidden
+size=269x170 autosize cols=4 rows=2 cs=A rs=F62.5,A | 7x39 dock=Left cell=4,0 | 31x23 anchor=L span=1,2 | 66x39 dock=Bottom margin=6 cell=3,2 | 85x18 margin=4 span=3,3
+size=47x75 cols=3 pad=4 cs=P25,A rs=A,A,F62.5 | 46x22 anchor=BLR margin=8 | 13x18 anchor=LR | 82x8 dock=Left | 36x31 dock=Left span=1,3 | 59x40 margin=3 cell=1,2
+size=137x57 cols=1 rows=3 border=1 pad=3 cs=A rs=A,A | 40x52 dock=Fill margin=3 | 46x9 span=3,3 | 11x33 dock=Right margin=4 hidden | 66x36 dock=Right | 32x32 dock=Right margin=8 cell=1,1 span=1,3 | 74x26 anchor=B cell=1,0 span=1,1 | 70x22
+size=95x179 autosize rows=1 pad=3 cs=P10,A rs=F40,A | 22x15 anchor=TBR margin=4 cell=0,0 | 62x38 anchor=LR margin=5 | 88x21 anchor=TL | 83x11 | 80x10 anchor=TB margin=0 | 43x7 margin=8 cell=1,1 | 32x47 dock=Left cell=0,0
+size=155x106 cols=4 rows=3 grow=AddColumns cs=A,P50,P25,P33.3,F15 rs=P100,P50,A,A | 10x6 span=3,3
+size=92x164 cols=2 rows=3 cs=P50,A rs=A,A | 15x17 anchor=None margin=1 span=1,2 | 38x36 dock=Bottom span=1,2 | 57x33 dock=Bottom cell=1,0
+size=163x113 cols=1 rows=2 pad=9 | 87x6 span=2,2 | 25x41 margin=8 | 75x8 dock=Left margin=2 | 83x39 dock=Right cell=1,2 | 23x7 anchor=R | 25x7 margin=6 span=1,2 | 59x24 anchor=L
+size=49x207 autosize cols=4 rows=2 cs=P50 rs=P25 | 40x26 dock=Left | 28x27 dock=Left margin=0
+size=233x134 cols=3 cs=P33.3 rs=F15,P50,P10 | 7x16 cell=0,2 span=2,3 | 60x17 cell=3,4 span=2,3 | 28x17 anchor=TBL | 64x56 span=3,3 | 30x50 dock=Left cell=3,1 hidden | 57x30 cell=1,2 | 21x26 margin=3
+size=195x203 cols=2 rows=2 cs=P100,F62.5,A rs=P50,P50,P10 | 64x29 anchor=LR margin=1
+size=129x240 cols=1 rows=4 grow=AddColumns cs=P25,P100 rs=A,P100,A | 10x55 anchor=BR cell=1,3 | 59x39 dock=Fill margin=7 span=1,1 | 68x11 dock=Top | 20x31 anchor=LR span=3,3 | 87x29 margin=1 span=3,3 | 61x44 cell=1,2
+size=135x218 cols=3 rows=4 cs=A,F40,A rs=P100,P100,A | 88x15 dock=Fill margin=1 hidden | 48x54 margin=1 cell=1,1 span=2,1 | 46x52 anchor=TBL
+size=118x136 cols=1 rows=3 grow=AddColumns border=1 cs=P25 rs=A,F15,A,A | 12x32 dock=Right | 5x21 | 85x19 dock=Right margin=4 cell=1,2 | 87x12 anchor=T margin=6 span=3,3 | 20x59 margin=4
+size=172x112 cols=3 rows=4 border=1 pad=1 cs=P25,P100,A,F15 | 17x23 anchor=R cell=0,2 | 40x19 anchor=BR cell=3,0 | 26x41 anchor=T margin=2 | 31x5 anchor=TLR margin=8 span=2,2 | 88x17 cell=0,2
+size=266x225 cols=1 rows=4 cs=F15,P100 | 67x24 dock=Bottom margin=1 cell=0,4 | 65x10
+size=229x171 cols=3 rows=3 rs=P50,F15 | 37x45 margin=5 cell=2,3 | 5x23 anchor=LR | 61x13 margin=5 | 42x29 | 11x36 dock=Right cell=3,3
+size=103x105 cols=3 rows=4 border=1 pad=5 cs=P25,A,P10,A | 65x8 anchor=None
+size=186x219 rows=4 rs=P25,P33.3,F40 | 8x8 anchor=T margin=3 | 58x12 anchor=TBL margin=8 cell=2,4 | 16x6 anchor=L margin=0 | 29x24 anchor=R
+size=55x202 cols=4 rows=2 grow=AddColumns cs=P100,F15 | 19x12 dock=Fill margin=6 span=1,3 | 16x14 anchor=L margin=3 | 38x26 dock=Top cell=0,0 | 58x58 cell=4,1 | 37x35 margin=7 | 66x22 anchor=TBR margin=0
+size=109x38 autosize cols=3 rows=1 grow=AddColumns border=1 cs=P33.3,A,A,F40 rs=A,A | 44x34 margin=5 | 8x23 anchor=L
+size=102x184 cols=4 rows=4 pad=3 rs=F0,P50 | 75x43 dock=Left span=1,1 | 31x18 margin=0 cell=4,0 | 27x11 anchor=TL margin=3 | 46x50 dock=Fill
+size=134x69 cols=2 rows=3 border=1 | 56x36 margin=4 | 26x5 cell=0,3 | 7x27 span=1,1 | 36x42 dock=Top cell=2,2 | 77x36 dock=Bottom margin=4 cell=0,0
+size=316x68 autosize cols=3 cs=P25,A,P100 rs=P33.3,F40 | 14x36 dock=Right margin=0 | 44x17 dock=Fill cell=1,1
+size=140x74 cols=4 rows=3 border=1 cs=P33.3,P25,A,P50 rs=F40,P100,F15 | 17x27 anchor=LR cell=0,1 | 46x58 anchor=TBR | 68x15 cell=0,2 span=2,3
+size=146x160 cols=4 rows=2 cs=P25,P100,F62.5,P100 | 5x54 dock=Fill margin=8 cell=0,0 | 22x6 anchor=T margin=8 cell=3,0
+size=254x119 cols=2 rows=3 pad=9 cs=F62.5,P25 rs=P100,A,P25,F15 | 86x5
+size=305x236 cols=3 rows=2 grow=AddColumns cs=A,P33.3,P33.3 rs=A | 31x47 anchor=TL margin=5 | 56x60 span=1,1 | 83x35 dock=Bottom margin=8 cell=0,2 hidden
+size=86x68 cols=1 rows=4 rs=P33.3,A,P33.3,A,F40 | 73x35 dock=Fill margin=2 | 77x37 margin=6 | 43x9 | 5x13 anchor=BR margin=1 | 78x53 anchor=BR margin=0 | 86x14 dock=Right
+size=265x119 cols=1 rows=2 cs=F62.5,F15 | 30x50 cell=0,0 | 34x13 anchor=BLR margin=7
+size=108x119 cols=4 rows=2 grow=AddColumns cs=A,F0,A,A | 18x10 anchor=TL cell=0,2 | 26x30 anchor=BLR margin=4
+size=81x113 cols=3 rows=1 border=1 pad=8 cs=P10,F40,P50 rs=A,F15 | 30x46 anchor=T margin=8 cell=3,1 span=1,3 | 76x22 margin=2 span=3,3 | 68x19 dock=Fill margin=6 | 88x9 anchor=BLR hidden
+size=77x32 cols=1 rows=4 cs=A rs=P25,A,P25 | 24x33 margin=7 | 54x46 dock=Fill margin=3 cell=1,4 | 63x11 dock=Left cell=0,2
+size=228x42 cols=4 rows=4 grow=AddColumns rs=P10,F40,P33.3 | 40x56 dock=Bottom hidden | 38x25 dock=Bottom margin=6 | 86x30 dock=Left hidden | 70x35
+size=157x217 cols=1 rows=2 border=1 pad=6 rs=P25,A,F0 | 66x42 margin=3 hidden | 30x23 dock=Top margin=0 cell=1,1 | 50x60 dock=Top | 25x14 anchor=TL margin=0 hidden | 88x38 margin=5 cell=1,2 span=1,3 | 70x59 margin=7 span=3,1
+size=209x119 cols=2 rows=3 cs=A,F15 | 39x56 | 44x18 | 86x57 dock=Right hidden | 32x18 anchor=BR margin=7
+size=288x78 rows=1 cs=P33.3,A | 75x33 span=3,1 hidden | 57x36 anchor=TB margin=2 hidden
+size=255x202 cs=P50,A,A rs=A,P33.3,P50 | 31x24 | 69x60 anchor=TL | 42x32 dock=Fill hidden | 39x50 dock=Left margin=0 | 23x6 anchor=L | 33x30 dock=Bottom
+size=63x55 cols=4 rows=1 grow=AddColumns pad=3 rs=P10 | 53x36 dock=Left | 62x22 dock=Top margin=4 cell=4,0 span=2,3 | 29x34 margin=6 span=1,1 | 71x33 anchor=R margin=7 cell=4,1 | 77x50
+size=80x164 cols=3 rows=3 cs=A,P100,P50 | 53x9 dock=Right | 28x56 dock=Right margin=5 cell=1,0 | 83x21 cell=3,2 | 9x53 dock=Fill margin=5 cell=1,1 span=2,1 hidden | 81x57 anchor=BR span=2,3
+size=45x33 cols=4 rows=3 border=1 pad=3 cs=P100,A,P50 rs=P100,P100 | 78x46 | 81x42 dock=Right hidden | 83x32 anchor=T margin=5 | 6x43 dock=Left | 15x18 anchor=T margin=6 | 9x10 dock=Bottom span=3,1 | 86x32 dock=Top cell=4,3
+size=204x207 cols=4 rows=2 | 85x19 anchor=TBL margin=3 | 52x44 dock=Fill | 74x39 anchor=LR margin=8 cell=1,0 span=3,1 | 74x47 margin=2 hidden
+size=101x58 cols=1 cs=P25 rs=P33.3,P10 | 57x35 anchor=TBL | 59x51 dock=Left margin=7 | 34x34 anchor=TLR cell=0,3 | 55x22 anchor=TLR margin=6
+size=99x230 autosize cols=1 rows=3 cs=F0 rs=A,P100,P10,A | 13x27 cell=1,0 hidden | 51x14 | 63x17 cell=0,1 | 56x45 dock=Fill span=3,1 | 46x57 span=1,3 | 74x34 anchor=TBR span=3,3 | 9x52 span=1,2
+size=161x155 cols=3 cs=P25,A,P10 rs=A | 68x53 anchor=TBLR margin=2 cell=3,1 span=3,1 | 66x15 anchor=TB cell=0,1 | 15x47 anchor=B margin=6 cell=1,0 | 89x9 dock=Left margin=8 cell=0,1 span=3,3
+size=68x197 autosize cols=1 rows=3 cs=P50,A rs=A,P10,P50,P10 | 87x54 anchor=LR cell=1,2 | 87x49 anchor=TB span=3,3 | 36x36 | 51x19 anchor=BR
+size=231x191 cols=3 rows=3 | 6x51 dock=Fill | 52x12 margin=7 cell=1,3 hidden | 60x38 dock=Top margin=6 | 83x13 anchor=R margin=4 | 42x56 anchor=B margin=0 span=3,1
+size=238x85 cols=2 rows=2 cs=P50,A,P25 | 8x56 dock=Right
+size=317x198 cols=1 rows=3 cs=P50 rs=F40,P100,P50,P100 | 58x13 hidden | 33x53 dock=Fill margin=5 span=2,2 | 72x58 | 57x34 hidden
+size=141x106 cols=3 rows=2 pad=7 cs=P50,A,F15 rs=A,F15,F0 | 90x16 | 11x56 dock=Right margin=3
+size=81x123 cols=3 rows=2 cs=A rs=A | 65x34 dock=Bottom margin=8
+size=246x31 autosize cols=3 rows=1 cs=A,A,P50 | 55x21 cell=3,1 span=3,2 | 89x26 margin=8 | 62x47 dock=Left margin=6 | 23x23 | 45x32 | 81x11 cell=2,0 | 30x14 anchor=BLR margin=5 cell=1,1
+size=72x50 cols=4 rows=2 cs=P100,A,F0 rs=P25,A,F40 | 25x60 anchor=None cell=3,1 | 60x48 dock=Bottom hidden | 64x60 anchor=TBLR hidden | 72x19
+size=43x34 rows=1 pad=1 cs=A,A rs=F62.5,A | 66x25 margin=5 cell=1,0
+size=131x82 cols=4 rows=1 border=1 cs=A | 43x32 margin=7 cell=0,1 span=2,3 | 47x52 span=2,2 | 31x39 anchor=BLR | 16x25 cell=3,0 | 47x57 margin=6 span=1,3 hidden
+size=233x69 cols=2 rows=1 border=1 cs=A,P25 rs=A | 67x11 margin=1 cell=1,0
+size=263x162 cols=1 rows=3 cs=P10 rs=F62.5 | 62x24 dock=Fill cell=0,1
+size=249x56 cols=4 rows=4 cs=P50,A,P33.3 rs=F40,A,A,A | 77x10 anchor=BR margin=1 cell=0,3 | 66x55 anchor=TR margin=6 | 79x42 dock=Right cell=0,3 hidden | 32x7 cell=0,0 | 46x43 margin=6 cell=0,3 | 60x36 margin=3 cell=2,4 span=3,3
+size=152x98 cols=2 rows=1 grow=AddColumns | 72x25 margin=3 span=2,2 | 57x46 anchor=TLR margin=7 hidden | 38x5 anchor=LR | 79x31
+size=220x52 cols=2 rs=A | 37x9 cell=1,3 | 36x53 dock=Right cell=2,0 hidden | 60x46 dock=Left margin=8 cell=1,3 | 17x48 cell=2,0 span=3,3 | 32x26 anchor=TBR hidden | 85x17 anchor=BR
+size=118x190 cols=4 rows=2 border=1 pad=2 cs=F62.5,F62.5,P25,F15 rs=P50,F62.5 | 26x15 span=1,2
+size=86x99 cols=3 rows=1 border=1 cs=F0,A rs=F62.5 | 71x26 margin=7 span=3,2 | 85x38 anchor=TB
+size=156x90 cols=4 rows=1 cs=A,A,A,F40,A rs=A,A | 59x26 dock=Bottom | 32x34 margin=3 | 42x34 cell=4,1 span=1,3 | 28x12 cell=0,1 | 17x52 anchor=TBLR margin=0 | 89x10 anchor=T margin=6 | 38x19
+size=164x31 rows=4 cs=A rs=F62.5,A,A,A | 61x10 anchor=LR margin=1 | 68x26 cell=0,4 | 13x55 dock=Top | 17x31 margin=6 cell=3,0 | 15x49 | 42x48 dock=Top cell=0,4 | 50x27
+size=103x222 cols=2 rows=3 border=1 cs=P50,P100 | 68x57 dock=Left | 53x27 margin=3 cell=2,1 span=2,3 hidden | 38x17 margin=2
+size=200x182 cols=1 rows=3 grow=AddColumns cs=P50 rs=A,A,P100 | 67x55 dock=Left margin=1 span=3,2 | 43x6 | 42x42
+size=276x113 cols=2 rows=4 cs=A,A rs=P100 | 7x26 anchor=TL span=1,1 hidden | 85x59 anchor=R margin=6 | 51x44 anchor=T hidden | 6x38 dock=Right cell=1,2
+size=51x196 cols=4 rows=3 cs=P25,A rs=A,F40 | 44x52 margin=5 cell=1,1 span=3,3 | 28x34 hidden | 57x8 dock=Fill
+size=212x157 cols=3 rows=3 rs=A,A,P100,A | 28x13 dock=Fill margin=1
+size=184x104 cols=4 rows=2 | 9x30 dock=Left margin=6 span=2,1 | 80x25 hidden | 15x50 anchor=B span=1,1 | 86x16 cell=2,2 | 57x24 anchor=TB margin=7 | 28x60 dock=Fill cell=3,2
+size=104x180 cols=1 rows=1 border=1 rs=F62.5 | 13x39 hidden | 81x11 anchor=TBL span=2,2 | 18x26 dock=Top | 9x21 dock=Bottom cell=0,1 | 19x60 dock=Bottom margin=2
+size=60x205 cols=1 rows=4 grow=AddColumns border=1 pad=1 cs=A rs=P10,A,P33.3,P25 | 17x50 anchor=TBR hidden | 35x10 dock=Fill cell=0,3 span=1,3 hidden | 82x28 span=1,1 | 71x27 dock=Left | 19x36 dock=Left | 87x20 anchor=BR | 40x31 anchor=T margin=7
+size=46x177 cols=2 rows=1 grow=AddColumns cs=F15 | 31x21 span=2,3 hidden
+size=319x108 cols=3 rows=3 grow=AddColumns pad=9 rs=A,P33.3 | 21x46 margin=8
+size=106x107 autosize cols=4 rows=4 cs=F40,P33.3,A,F0,A rs=P25 | 9x15 anchor=None margin=2 | 12x7 | 62x12 anchor=TR | 40x10 dock=Fill margin=7 cell=0,1 hidden
+size=314x32 cols=2 rows=2 cs=P50,P33.3,A rs=A,A | 63x21 dock=Left cell=0,2 | 23x6 margin=8 | 6x50 anchor=TBLR margin=7 hidden | 53x57 dock=Fill margin=5
+size=252x32 autosize cols=2 rows=1 rs=P100,P25 | 19x31 dock=Top margin=3 cell=0,1 | 49x59 anchor=B cell=2,1 | 86x38 dock=Right span=1,3
+size=133x104 cols=2 rows=4 grow=AddColumns cs=A rs=F0,P25 | 14x60 dock=Left margin=6 cell=0,4 | 89x7 dock=Top | 64x28 anchor=None cell=0,0
+size=247x72 cols=2 border=1 pad=6 cs=A,P25,P25 rs=A,P100 | 38x33 dock=Bottom span=1,2 | 56x28 margin=0 | 23x36 dock=Right margin=7 cell=0,2
+size=171x71 rows=4 grow=AddColumns cs=F15,F0,P100,A | 13x6 anchor=LR margin=6 hidden | 51x21 anchor=B hidden | 40x27 | 83x23 anchor=TBR margin=2 | 89x44 anchor=R margin=6 span=3,1 | 11x49 anchor=BR
+size=303x103 cols=2 cs=A | 54x18 margin=6
+size=207x198 cols=1 rows=2 rs=P100,F62.5 | 48x30 margin=1 hidden | 88x18 dock=Bottom margin=4 cell=0,2 span=1,3 | 46x52 span=2,1 | 59x37 cell=0,2 | 55x49 | 84x21 anchor=BL cell=0,0
+size=45x100 cols=2 rows=2 border=1 cs=F62.5 rs=A | 29x54 span=2,2 | 51x19 dock=Fill margin=1 cell=2,2 | 7x15 cell=1,1 hidden
+size=147x155 autosize cols=2 rows=2 border=1 cs=P50,P100,A | 15x21 cell=2,2 span=3,1 | 23x28 anchor=B cell=0,1 | 81x53 cell=2,2
+size=143x124 cols=3 rows=3 grow=AddColumns cs=P100 rs=A,A,P50 | 69x34 | 51x42 dock=Left cell=0,3 | 44x50 margin=4 cell=1,1 span=3,1 | 70x5 anchor=TR span=2,3 | 5x16 anchor=BR | 85x22 dock=Right
+size=147x193 cols=3 rows=3 pad=7 cs=F15,A,P10 rs=P10 | 37x41 cell=0,2 | 57x5 dock=Fill margin=8 | 50x43 span=2,2
+size=213x89 rows=1 grow=AddColumns pad=8 cs=P33.3,P10,P100,P25 rs=A,P10 | 90x11 cell=3,1 span=2,3 | 58x47 anchor=TB cell=1,0 hidden | 73x41 margin=0 hidden
+size=259x191 rows=4 rs=P50,A,P25,F0,A | 55x53 anchor=R cell=2,1 | 43x26 anchor=T cell=1,3 | 11x6 span=2,3
+size=99x133 cols=3 rows=4 pad=2 cs=A rs=P50 | 56x45 margin=0 cell=2,4 | 77x46 | 78x32 anchor=BR | 40x33 dock=Right margin=4 span=2,3
+size=69x211 autosize cols=3 rows=4 border=1 cs=F40,A rs=P100,F15 | 29x7 hidden | 44x31 margin=7 hidden | 71x60 margin=5 hidden
+size=144x85 cols=1 rows=4 grow=AddColumns border=1 | 67x25 anchor=None hidden | 49x5 margin=1 | 74x27 anchor=B span=1,2 | 6x7
+size=264x85 cols=2 rows=3 cs=F62.5,A rs=A | 13x15 | 77x32 anchor=TBR | 37x33 margin=0 hidden | 33x21 span=1,1 | 63x57 span=3,3
+size=318x84 rows=2 cs=A,A,P10 | 15x58 anchor=TBL | 85x50 anchor=R span=2,3 | 37x58 dock=Fill margin=3
+size=112x240 cols=2 rows=3 cs=A,P100,P33.3 rs=P33.3,P33.3,A,P100 | 28x47 margin=0 | 57x10 hidden | 58x21 dock=Bottom margin=3
+size=205x212 autosize cols=1 rows=1 grow=AddColumns pad=6 cs=F40,P100 rs=A | 87x29 dock=Bottom
+size=222x41 cols=1 rows=2 rs=P100,P50,A | 38x24 span=1,2 | 82x19 cell=0,1
+size=288x146 autosize cols=3 rows=1 cs=A,P33.3,A,A | 20x10 dock=Bottom | 49x15 dock=Top | 62x40 margin=1 hidden | 40x39 anchor=BLR margin=5 hidden | 86x58
+size=104x118 cols=1 grow=AddColumns rs=A,P33.3 | 59x35 cell=0,0 | 45x55 dock=Fill | 24x22 anchor=BR cell=0,1 hidden | 23x21 dock=Fill | 85x56 margin=3 | 42x10 anchor=TB
+size=220x73 cols=2 rows=1 cs=A rs=F15,P25 | 15x43 margin=6 span=1,2 | 26x35 dock=Fill | 59x16 dock=Fill | 43x50 anchor=L margin=0 cell=2,0 | 18x22 dock=Fill margin=6 cell=2,0 | 36x46
+size=241x239 cols=4 rows=1 border=1 cs=P100,F0,F15,P25,A | 54x28 | 79x9 dock=Bottom margin=7 span=2,2 | 5x56 anchor=TLR margin=8 cell=4,1 | 20x60 anchor=LR span=2,1 | 36x29 anchor=L span=2,1 | 87x48 dock=Fill margin=6 cell=1,0
+size=283x83 cols=2 rows=2 border=1 pad=5 cs=A | 56x25 dock=Right margin=5 cell=1,1 span=3,1 hidden | 10x55 dock=Right margin=6 | 6x40 cell=0,2 | 38x59 anchor=BR cell=0,2 | 6x6 margin=5 span=2,1 | 25x46 anchor=TLR cell=2,0
+size=81x103 cols=4 rows=1 border=1 cs=A,A,A,A,A rs=A,F15 | 36x48 cell=1,1 | 72x25 | 55x51 dock=Left margin=8 hidden | 26x54 anchor=BLR | 38x52 anchor=B margin=7
+size=274x35 autosize cols=3 rows=4 cs=P33.3,F40,F0,A rs=P33.3,P25,P25 | 29x25 margin=2 span=1,1 | 15x33 | 75x21 anchor=LR | 77x60 dock=Top margin=7 | 49x19 margin=1 cell=2,0 | 62x30 margin=6 span=1,1
+size=182x94 cols=3 rows=2 cs=A,A,P100 rs=P33.3,F0 | 19x16 | 66x52 margin=7 | 22x55 dock=Left margin=5 cell=3,0 span=1,2
+size=218x110 cols=4 rows=1 grow=AddColumns border=1 pad=2 cs=A | 88x30 margin=7
+size=174x41 autosize cols=3 rows=2 pad=4 cs=A rs=P10,P33.3,A | 82x20 cell=3,0 | 63x6 dock=Left margin=3 span=2,3 hidden
+size=83x222 autosize cols=4 rows=1 cs=F62.5,F15,P10,A | 83x34 anchor=TBL | 21x49 | 28x40 span=1,3 | 39x24 dock=Top | 79x6 dock=Bottom margin=6 span=1,1 | 83x57 | 55x24 margin=1
+size=224x237 autosize cols=4 grow=AddColumns cs=P10,A,A,P10,A rs=A,A | 23x56 anchor=TLR hidden | 82x33 margin=4 span=3,1 | 26x28 anchor=BL | 43x33 anchor=TBL margin=1 cell=4,0 | 76x26 dock=Fill margin=0 cell=3,2 | 22x34 cell=0,2 | 17x33 anchor=TBL margin=0 span=1,1 hidden
+size=190x222 cols=2 rows=2 pad=4 cs=P100 rs=A | 34x27 margin=7 cell=2,0 | 79x16 cell=2,1 hidden | 81x24 dock=Bottom margin=8 span=2,2 | 51x38 dock=Right hidden | 40x22 dock=Left margin=6 hidden | 65x33 anchor=L hidden | 50x13 anchor=B
+size=211x85 cols=1 rows=3 rs=F62.5,P50,P10,P10 | 37x41 anchor=LR span=2,3 | 13x54 span=3,1 hidden
+size=151x84 rows=3 | 36x18 anchor=LR cell=2,1 | 79x57 cell=1,3 span=2,1 hidden | 85x23 dock=Top margin=7 | 34x31 cell=2,3
+size=97x186 cols=4 rows=2 border=1 cs=A rs=A,P100 | 73x52 anchor=BL
+size=232x51 cols=4 rows=1 pad=7 cs=A,P10,P33.3,P10,A rs=A,A | 47x15 | 25x12 anchor=None cell=4,1 | 59x53 margin=0 | 58x16 anchor=B margin=4 cell=1,0 hidden | 45x47 margin=7 span=2,1
+size=223x115 cs=F40,A rs=A,P50 | 39x5 dock=Right cell=1,1 span=1,1 hidden | 81x21 | 47x60 span=3,2 | 79x54 dock=Top margin=3 cell=0,0 | 65x55 margin=5 | 18x32 cell=1,3 hidden
+size=172x37 cols=2 rows=3 cs=F62.5 rs=A,F0 | 60x13 anchor=TBL margin=6 | 39x26 margin=1 | 87x41 anchor=TB hidden | 39x47 margin=0 cell=0,3 span=2,1 | 79x37 anchor=B | 70x32 | 14x40 dock=Bottom
+size=123x190 cols=2 rows=3 grow=AddColumns cs=P50,F40 rs=A,F0 | 28x50 | 39x23 hidden | 40x25 dock=Left margin=7
+size=215x65 autosize cols=1 rows=1 pad=5 cs=A,A rs=P100 | 86x5 | 23x50 margin=3 | 29x24 span=1,3 | 86x24 anchor=TB | 16x31 anchor=TR margin=2 cell=1,1
+size=203x145 autosize cols=1 rows=1 rs=P100 | 62x19 dock=Left hidden | 5x33 dock=Left margin=2 span=3,3 | 6x46 anchor=BLR | 74x30 span=2,2 | 76x6 margin=8 | 50x34 dock=Fill cell=0,1 hidden | 41x14 anchor=BL margin=6 cell=0,0 hidden
+size=108x182 rows=4 cs=A,A rs=P50,P50,F62.5 | 74x39 | 60x45 anchor=BR margin=5 span=3,2 | 55x18 margin=4 | 49x18 margin=0 | 82x34 margin=0 | 46x8 dock=Left | 35x25 dock=Bottom span=2,1
+size=267x129 cols=4 rows=1 cs=A,P100 rs=A,P50 | 51x59 anchor=BLR
+size=146x200 cols=4 rows=2 border=1 pad=6 cs=F0,F0,A rs=P100,P25 | 35x30 margin=2 | 15x12 dock=Fill | 41x16 margin=3 span=3,1 | 37x7 dock=Right
+size=259x162 cols=3 rows=4 cs=A rs=F15,A,P10 | 65x43 dock=Right cell=3,0 span=2,1 | 72x55 dock=Fill margin=1 | 8x49 anchor=TB | 60x53 | 84x18 margin=1 | 32x30 dock=Right margin=1
+size=164x51 autosize cols=3 rows=1 cs=F15 | 7x8 dock=Left span=3,1
+size=142x40 rows=4 border=1 pad=1 cs=F0 rs=P100 | 76x52 anchor=TLR | 74x18 anchor=R span=1,2 hidden | 56x46 dock=Fill | 16x7 margin=8 cell=0,3 span=1,3
+size=72x161 autosize cols=3 rows=2 grow=AddColumns rs=A,A,F0 | 5x12 dock=Bottom cell=0,2 span=1,2 | 41x55 dock=Top margin=3 span=2,2 | 10x59 anchor=LR | 38x12 | 16x24 margin=6
+size=304x121 autosize cols=4 rows=3 pad=5 | 15x15 dock=Left span=1,2 | 86x19 dock=Right span=3,2 | 57x7 dock=Top margin=7 hidden | 57x14 anchor=TBR | 6x7
+size=86x105 autosize cols=2 rows=2 cs=A,F62.5,P50 rs=P25,F15,F0 | 38x34 dock=Right | 30x49 dock=Top cell=2,2
+size=220x138 cols=4 rows=2 grow=AddColumns cs=A,F40,P100,A | 72x34 cell=3,1 | 25x10 anchor=BL cell=1,2 span=2,2 | 70x41 margin=6 cell=0,0 | 10x48 anchor=None margin=2 | 87x8 anchor=R | 81x9 anchor=T span=2,1
+size=73x118 cols=1 rows=1 border=1 cs=A,A | 84x58 dock=Top margin=1 | 87x5 dock=Right cell=1,1 | 75x48 anchor=TB span=2,1 | 60x14 anchor=TB span=1,2 | 59x23 dock=Fill margin=3 hidden
+size=57x107 cols=1 grow=AddColumns border=1 rs=P50 | 65x46 dock=Fill margin=4 | 84x52 | 40x47 dock=Top | 30x37 margin=2
+size=219x59 cols=1 rows=1 grow=AddColumns | 78x48 dock=Right margin=1 cell=0,0 hidden | 43x58 span=3,1 | 54x35 cell=0,0 | 51x44 anchor=TBR margin=6 span=2,2
+size=284x234 cols=1 rows=2 cs=A rs=P100 | 16x29 dock=Bottom margin=5 | 57x33 dock=Bottom margin=1 cell=1,2 | 74x16 cell=0,1
+size=237x135 cols=2 rows=1 cs=A rs=P50,A | 57x7 anchor=BL | 58x54 anchor=BL margin=1 cell=1,0 | 70x25 anchor=TBLR cell=1,1 | 6x47 anchor=TBL span=3,1
+size=255x108 cols=1 rows=3 cs=A,A rs=P25 | 7x51 | 83x29 margin=8 | 38x32 anchor=TL
+size=75x54 rows=4 cs=A rs=F15,P10 | 45x10 anchor=BR margin=7 | 38x45 dock=Bottom hidden | 63x14 anchor=TBL margin=5 | 83x46 anchor=BLR cell=4,0 | 34x25 anchor=TR margin=5 | 29x37 anchor=TBR cell=4,0 | 41x37 dock=Left
+size=283x92 cols=2 rows=1 rs=A,A | 28x54 margin=2 cell=1,0 hidden
+size=124x71 cols=1 cs=P10 rs=P100 | 56x46 cell=0,1 | 53x44 dock=Fill | 9x25 dock=Right margin=1 | 55x41 cell=1,0 span=1,2 | 28x37 margin=8 cell=0,0 hidden
+size=161x90 cols=4 rows=4 cs=A,A,F0,A,A rs=P100,A | 46x10 dock=Fill cell=3,1 | 82x25 dock=Left cell=0,4 | 44x36 cell=0,3 hidden | 31x49 anchor=TR cell=2,2 | 35x51 hidden
+size=191x160 cols=4 rows=1 cs=F15,P25,A,P33.3,P10 rs=P33.3,F15 | 87x33 dock=Bottom | 82x54 | 5x35 dock=Top | 12x50 cell=1,1
+size=109x189 cols=4 rows=1 cs=A,A,A rs=F40,P33.3 | 54x21 anchor=LR margin=7 | 32x60 anchor=BL margin=8 cell=1,0
+size=234x214 cols=4 rows=4 border=1 pad=6 cs=A,A,P100,F15,P100 | 48x7 dock=Fill hidden | 62x43 dock=Fill | 44x59 dock=Left | 89x35 dock=Top span=1,1 hidden
+size=308x169 autosize cols=1 rows=1 grow=AddColumns cs=P100 | 72x9 anchor=BR margin=0 cell=1,0 | 22x44 anchor=R cell=1,0 hidden
+size=160x166 rows=1 cs=A | 83x47 anchor=BR | 67x53 | 82x50 anchor=BLR cell=3,0 | 33x38 dock=Fill | 77x38 dock=Right
+size=266x179 rows=3 border=1 cs=A,F0,P25 rs=P50 | 79x27 dock=Fill margin=1 span=3,2 | 28x59 dock=Bottom margin=1 cell=2,0 | 69x27 anchor=TBLR margin=6 span=3,1 | 49x55 dock=Right cell=1,1
+size=231x167 cols=1 rows=3 border=1 rs=A,A,P25 | 53x34 anchor=R | 17x34 anchor=None cell=0,3 span=2,1 | 53x56 cell=0,1 | 75x35 dock=Right | 44x19 margin=5 | 78x21 cell=1,1 span=2,3 | 52x54 anchor=TR cell=0,3
+size=236x98 cols=2 rows=1 border=1 cs=A,A | 54x39 margin=1 cell=0,0 | 6x57 cell=2,1 span=1,3 | 7x32 anchor=BL cell=1,1 | 55x32 | 11x33 margin=6 hidden | 28x59 cell=0,0 | 89x17 dock=Top hidden
+size=65x196 cols=3 rows=1 pad=8 cs=P10,P33.3,P100 rs=A | 15x33 hidden | 83x15 dock=Top span=2,3 | 30x7 anchor=T cell=1,0 | 23x24 anchor=TBLR margin=1 cell=3,0 hidden | 60x19 dock=Top | 13x14 cell=3,0 | 25x7 dock=Right cell=0,1
+size=301x115 rows=1 cs=F0 rs=P10 | 43x49
+size=298x199 cols=3 rows=3 cs=F15,A,A rs=A,P100,A | 83x42 dock=Right margin=1 hidden
+size=204x172 cols=3 cs=P10,P25 rs=P33.3,P33.3 | 40x7 dock=Right margin=4 | 75x37 | 43x15 anchor=T | 90x14 anchor=BR margin=7 | 84x59 anchor=BR margin=3 | 58x38 anchor=L margin=6 cell=3,0
+size=100x35 cols=2 rows=2 border=1 rs=F62.5,P33.3,F15 | 47x15 margin=2 span=1,1 | 31x56 anchor=BLR cell=2,2 span=2,1 | 6x34 margin=4 cell=2,1 span=2,1 hidden | 64x47 | 50x55 margin=6
+size=289x236 cols=4 rows=1 cs=F40,A,P100 rs=A | 20x52 | 81x8 anchor=LR | 53x25 dock=Bottom | 36x52 | 75x42 margin=0
+size=288x159 cols=4 rows=2 grow=AddColumns cs=P33.3,P25,P50,A,P100 rs=P25,A,A | 68x27 margin=8 | 67x40 dock=Top margin=2 hidden | 79x47 cell=3,1 hidden | 35x25 anchor=TR cell=3,0 | 22x40 anchor=TBLR | 47x16 dock=Top margin=3 | 26x56 anchor=L
+size=127x86 cols=4 rows=2 grow=AddColumns cs=F0 | 39x29 cell=2,1 | 87x27 anchor=TBR margin=5 | 21x5 margin=1 cell=1,2 | 62x40 dock=Bottom cell=3,2 | 44x16 anchor=TB | 7x38 anchor=T | 33x55 margin=3
+size=83x31 cols=2 rows=3 pad=5 cs=A,P33.3,P25 rs=P25,P50,P33.3,A | 84x13 dock=Fill hidden | 87x55 dock=Right hidden | 54x15 dock=Bottom hidden | 52x7 cell=0,1 | 24x8 cell=2,0 hidden | 16x55 span=1,2 | 47x22 dock=Fill margin=3 cell=1,1 span=2,3
+size=305x40 autosize cols=1 rows=4 border=1 cs=P100,A rs=F0,P10,A,A,A | 81x47 anchor=L margin=4 | 47x19 dock=Fill span=2,3 | 19x5 cell=0,2 hidden | 25x55 anchor=R margin=8 | 42x24
+size=41x184 autosize cols=4 rows=1 cs=A,A,P25,A rs=F0 | 45x49 dock=Right margin=0 | 9x48 cell=4,1 hidden | 78x58 margin=0 span=3,1 | 29x52 cell=3,1
+size=141x108 cols=2 rows=2 cs=A,F15 rs=A,A | 74x25 anchor=T | 67x52 dock=Right cell=0,2 hidden | 39x7 anchor=None | 15x29 anchor=T margin=0 | 56x60 dock=Top span=3,2 | 72x6 dock=Fill margin=0 cell=1,2 span=2,2
+size=81x39 cols=3 rows=1 border=1 rs=A | 32x34 hidden
+size=120x66 cols=3 rows=4 cs=P10,F15 rs=P25,P100 | 15x9 | 40x16 dock=Fill margin=0 | 77x59 | 66x24 dock=Top margin=7 | 63x11 dock=Left margin=5 cell=2,3 | 57x39 anchor=R margin=5 cell=2,3
+size=247x141 cols=4 rows=3 border=1 pad=4 cs=A,F62.5 rs=A,A,P100,P10 | 16x32 margin=0 | 41x25 anchor=LR | 8x52 anchor=T margin=0 span=1,3 | 82x7 dock=Right | 87x6 dock=Fill margin=3 hidden | 63x13 dock=Top margin=3 cell=2,3
+size=298x170 cols=2 rows=2 cs=F15 rs=P50,F15 | 73x43 anchor=LR | 57x13 anchor=LR margin=3 span=2,3 | 29x35 cell=0,0 | 33x19 anchor=BL margin=5 span=1,3 | 20x60 anchor=R margin=0 | 75x51 anchor=BLR margin=7
+size=287x67 cols=2 rows=3 cs=F40 | 13x21 margin=0
+size=82x93 cols=2 rows=4 pad=3 cs=A rs=P25,P100,A,A | 36x41 margin=5 | 75x9 | 18x33 anchor=B margin=6
+size=256x30 cols=2 rows=4 border=1 rs=P100,P25,P25,P10,P33.3 | 69x23 anchor=B cell=0,0 | 65x10 margin=4 hidden | 65x48 cell=1,3
+size=78x221 cols=1 rows=1 border=1 pad=9 cs=P25,A | 79x23 margin=6 | 86x56 dock=Right cell=0,1 span=1,3
+size=192x236 cols=1 rows=2 border=1 cs=P25,P50 rs=F62.5 | 5x31 anchor=TLR margin=6 cell=1,2 | 15x41 dock=Right margin=3 span=1,3 | 5x45 dock=Fill margin=5 cell=0,0 | 79x33 anchor=TL margin=4 cell=1,2 hidden | 48x36 dock=Fill
+size=162x189 cols=1 rows=3 grow=AddColumns border=1 rs=P33.3,P33.3,F15,P50 | 65x16 cell=0,3 | 62x41 cell=0,3
+size=193x39 pad=6 cs=P10 rs=A,F40,A,P25,A | 88x47 | 68x22 dock=Fill | 68x33 anchor=R
+size=73x81 cols=2 rows=4 rs=A,F62.5,P25 | 20x34 | 64x13 anchor=TBR span=1,2 hidden | 53x59 dock=Bottom | 70x39 span=3,1
+size=192x197 cols=2 rows=4 cs=A | 35x10 margin=3 | 32x51 margin=2 | 14x35 anchor=TBR margin=3 cell=1,4
+size=249x163 cols=1 rows=1 rs=P10,P25 | 65x11 dock=Fill cell=1,1
+size=319x131 cols=2 rows=4 grow=AddColumns cs=A rs=P33.3,P100 | 89x29 dock=Right | 68x42 anchor=TLR margin=1 | 29x30 margin=0 | 39x25 cell=0,1 | 13x12 anchor=TLR margin=7 cell=1,1 hidden
+size=203x198 cols=4 rows=2 cs=P100 | 56x29 cell=4,2
+size=184x122 cols=1 rows=1 cs=P33.3,A | 41x18 | 35x25 anchor=TL margin=2 span=1,1
+size=202x212 autosize cols=4 rows=4 pad=7 cs=F0,A,P10 rs=A | 83x17 dock=Right
+size=233x195 cols=2 rows=3 border=1 pad=8 cs=A,A,P33.3 rs=F40 | 20x49 | 56x17 span=1,3 | 9x22 anchor=TBR | 29x19 dock=Left | 43x38 cell=2,0 | 36x18 cell=0,0 | 67x32 anchor=TB cell=2,1
+size=72x48 autosize rows=3 border=1 pad=9 cs=A,P10 rs=A,A,A | 54x13 | 65x39 dock=Top margin=4 cell=1,3 span=1,3 | 52x6 dock=Left | 90x33 anchor=TBR margin=5 cell=1,1 hidden
+size=187x192 cols=2 rows=3 grow=AddColumns cs=F40,P25,A rs=A | 29x18
+size=90x50 cols=1 rows=3 cs=A,P10 | 79x22 margin=5
+size=252x109 cols=2 rows=2 pad=6 cs=A,A,A rs=A,F40,F0 | 23x9 anchor=T cell=0,1 | 23x53 cell=0,1 span=3,2 hidden | 29x18 dock=Top margin=0
+size=205x37 rows=3 cs=F62.5 rs=F15,A,A,A | 42x31 anchor=BR
+size=117x53 cols=1 rows=1 pad=7 cs=P100 rs=F40,P10 | 48x7 anchor=None cell=1,0 | 61x43 dock=Bottom hidden | 7x34 dock=Right margin=7 | 35x11 margin=3 cell=0,0 span=1,2 | 20x47 dock=Fill margin=1 span=1,2
+size=122x181 autosize cols=2 rows=3 grow=AddColumns cs=A rs=P100,F40 | 14x45 dock=Fill margin=8 cell=0,1 | 6x45 dock=Right margin=1 | 81x32 | 29x30 anchor=TLR cell=2,1 | 80x54 dock=Fill margin=1
+size=175x38 cols=1 rows=4 pad=1 cs=A,F0 rs=P50,P33.3,A | 63x6 dock=Fill | 84x21 margin=7
+size=73x52 rows=1 cs=F62.5,A rs=A | 26x60 anchor=LR | 66x60
+size=246x240 autosize cols=4 rows=2 grow=AddColumns cs=A,A,P100,A rs=A,P100 | 89x49 dock=Bottom margin=4 cell=0,1 span=3,1
+size=304x48 cols=1 rows=4 grow=AddColumns border=1 pad=9 cs=P50 rs=F15 | 40x35 margin=4 | 84x47 dock=Fill margin=4 cell=1,2 | 56x38 anchor=R cell=0,1 | 73x37 dock=Top margin=5 cell=1,2 | 37x21 dock=Fill
+size=131x142 autosize cols=1 rows=1 cs=A,P100 rs=A,P100 | 76x54 anchor=TL | 52x33 anchor=LR cell=1,1
+size=50x156 cols=4 rows=1 pad=4 rs=P33.3,A | 85x7 dock=Top margin=4 | 48x17 margin=4 cell=0,0 span=3,1 | 66x57 margin=1 | 23x50 dock=Bottom | 11x23 anchor=TL margin=6 cell=4,1 hidden
+size=57x132 cols=2 rows=1 pad=4 cs=F0,A,A | 39x55 | 27x23 anchor=T margin=6
+size=256x50 cols=4 rows=3 cs=P10,P10,F62.5 rs=A | 86x46
+size=232x121 cols=3 rows=3 rs=P33.3 | 66x23 cell=3,3 hidden | 37x27 | 62x36 anchor=T | 77x53 margin=3 cell=2,0 | 30x43 anchor=TBL span=1,1 hidden
+size=182x117 cols=1 rows=3 cs=P10 rs=P10,P33.3,A,A | 43x23 dock=Fill cell=0,2 span=1,1 | 79x14 anchor=LR margin=3 cell=0,2 | 20x34 anchor=TL
+size=253x173 cols=3 rows=1 grow=AddColumns border=1 pad=8 | 63x60 anchor=TBLR | 10x52 cell=0,1 | 21x54
+size=185x120 autosize rows=3 cs=A,P10,F15,P50 | 84x54 anchor=B cell=1,1 | 69x47 margin=1 | 62x39 anchor=TL | 15x50 dock=Bottom margin=0 | 70x24 | 22x59 anchor=TR cell=1,1
+size=227x78 cols=4 rows=4 grow=AddColumns cs=A,A,A rs=A,P10 | 28x26 anchor=None | 44x48 anchor=R span=3,2
+size=204x78 cols=1 rows=4 rs=F15,F62.5 | 77x55 hidden | 58x32 dock=Left margin=1 cell=0,3 | 21x59 margin=5 cell=0,2 | 20x54 | 76x17 margin=8 cell=0,0 hidden | 31x18 dock=Left margin=3
+size=46x173 cols=4 rows=3 border=1 cs=F0,F15,F15,F0 rs=A,P25,A,F40 | 53x52 anchor=BR cell=2,2 span=2,2 | 13x10 dock=Left
+size=172x239 cols=1 cs=P10 | 49x25 anchor=TB | 39x39 margin=2 cell=1,1 span=1,1 | 62x8 span=1,1 | 73x32 margin=0 span=2,3 | 24x55 anchor=None cell=0,1 span=2,1
+size=167x35 rows=2 border=1 cs=P25,A,A rs=A,P25 | 45x45 cell=3,0 | 10x8 dock=Left cell=2,0
+size=47x115 autosize cols=2 rows=4 cs=A,F40 | 30x24 dock=Left cell=0,2 | 89x24 margin=3 | 35x9 | 22x17 | 66x51 | 34x22 dock=Fill margin=5
+size=225x33 cs=P25 | 70x22 cell=1,0 hidden | 19x22 anchor=BLR | 58x52 cell=1,0 | 45x21 dock=Fill | 69x57 dock=Top
+size=98x34 cols=3 rows=3 cs=P10,A,A,F62.5 rs=P10,A,P25 | 28x15 hidden | 62x41 span=2,1 | 62x52 anchor=BL margin=5 hidden | 38x12 dock=Fill | 16x21 anchor=BLR | 51x23 margin=2 cell=0,1
+size=40x48 cols=3 | 17x22 margin=6 hidden | 44x46 margin=8 cell=2,1 | 43x50 margin=3 cell=1,1
+size=199x163 cols=3 rows=2 cs=P25,P10,P100,A | 32x16 dock=Bottom margin=5 cell=0,1 span=3,3 | 34x17 anchor=TBL cell=2,2 | 59x60 dock=Right
+size=158x72 cols=4 rows=4 border=1 cs=P100,P25 rs=A,P33.3,A | 48x50 anchor=B cell=0,3 | 10x44 margin=1 | 31x16 cell=2,0 | 47x40 dock=Fill margin=4 cell=1,3 span=2,1 | 59x9 span=3,1 | 35x17 dock=Fill span=3,2 | 89x40 margin=2
+size=214x77 cols=3 rows=3 border=1 pad=8 cs=A,P33.3,F40 rs=P100,P25,A | 64x50 dock=Bottom cell=0,0 span=2,2 | 71x53 anchor=TBR | 21x46 dock=Bottom cell=2,0 | 73x36 cell=3,3 hidden | 21x50 dock=Left margin=6 cell=2,0 span=3,1 | 64x29 margin=3 cell=2,0 span=2,3 hidden
+size=151x127 cols=4 rows=4 cs=A,P33.3,A,F0,A rs=A,F0,P100 | 37x12 margin=6 cell=1,2 hidden
+size=277x84 cols=4 rows=1 border=1 cs=A | 62x54 dock=Fill hidden
+size=102x93 cols=2 rows=4 border=1 rs=A,P10 | 36x12 anchor=T margin=6 cell=0,0
+size=59x81 autosize cols=2 rows=1 pad=3 cs=P33.3,F0,P50 rs=A | 78x29 margin=4 | 17x29 dock=Top margin=1 cell=2,1 | 16x17 anchor=TBLR cell=1,0 | 47x36 dock=Fill cell=2,1 span=2,1 | 45x58 anchor=None margin=6 span=1,3
+size=152x110 autosize cols=2 rows=3 grow=AddColumns pad=1 rs=P25,P50,A,P100 | 34x43 anchor=T margin=1 span=3,2 hidden
+size=305x189 cols=1 grow=AddColumns cs=P25 rs=P10 | 71x25 dock=Right margin=1 cell=1,0 span=2,1 | 16x50 margin=7 | 44x22 anchor=TLR margin=8
+size=101x56 cols=4 rows=2 grow=AddColumns cs=P10,F15 rs=F62.5,P25 | 26x34 anchor=TBL cell=1,2 | 38x45 span=3,1
+size=119x38 cols=3 rows=2 border=1 cs=P25 rs=F15 | 40x47 hidden | 50x20 anchor=TLR margin=3 | 88x52 dock=Fill margin=4 hidden | 74x38 | 84x55 anchor=L cell=1,0 | 62x45 dock=Bottom margin=3 span=3,1 | 41x18 anchor=R margin=6 cell=0,1 hidden
+size=71x37 autosize cols=2 rows=4 cs=F15,A,P25 rs=A | 84x37 anchor=BR | 73x26 margin=5 | 7x44 hidden | 14x19 anchor=TB span=1,3
+size=300x49 cols=1 rows=3 border=1 cs=A rs=P25 | 32x37 anchor=TL cell=0,1
+size=91x213 cols=3 rows=1 cs=P33.3 rs=A,F15 | 36x53 cell=1,0 | 36x34 anchor=TBR cell=1,0 | 33x37 anchor=TBR span=3,1 | 50x17 hidden
+size=150x186 cols=2 rows=2 cs=P33.3,P33.3,A rs=A | 9x11 hidden | 20x29 dock=Fill cell=2,1 | 88x54 margin=7 | 75x26 margin=5 hidden
+size=93x196 cols=4 rows=4 cs=P25,A,A,F0 rs=P100,A,A,P25,P50 | 89x19 margin=5 cell=4,0 | 78x16 dock=Left margin=0 | 76x28 | 90x24 dock=Top margin=7
+size=190x141 autosize cols=3 rows=3 grow=AddColumns border=1 rs=P33.3,P50 | 9x45 dock=Top margin=0 cell=1,0 span=2,3
+size=236x157 autosize cols=2 rows=4 cs=A,F40 | 14x36 dock=Top margin=6 cell=2,2 span=3,1 | 28x52 cell=1,1 span=3,3 | 22x56 margin=0 | 30x29 anchor=TLR margin=5
+size=124x158 cols=3 rows=4 cs=P25 rs=P100,P50,P100,A,F0 | 41x45 margin=4 cell=1,3 | 10x10 anchor=TL margin=5
+size=197x169 cols=2 rows=4 cs=A,P33.3 rs=F62.5,A,F62.5,P50,A | 19x40 dock=Fill | 59x26
+size=98x94 autosize cols=2 rows=4 border=1 rs=F15,P10,F62.5,A,A | 13x12 margin=6 hidden | 79x25 cell=0,1 | 73x21 | 11x54 | 24x37 | 75x7 margin=2
+size=85x57 cols=1 rows=4 cs=A,P33.3 rs=P10,A | 26x46 anchor=LR | 48x23 dock=Left margin=1 cell=1,4 | 5x28 anchor=TLR cell=0,0 span=1,3 | 51x39 anchor=B | 18x36 | 40x49 hidden
+size=140x133 autosize cols=1 rows=1 grow=AddColumns border=1 pad=3 cs=A | 10x8 cell=1,1
+size=55x110 cols=3 rows=3 pad=3 rs=A,P25,F62.5,P50 | 58x51 margin=1 cell=2,0 | 33x31 | 8x10 margin=6 | 36x20 cell=0,3 | 49x54 margin=6 hidden
+size=156x53 cols=2 rows=4 pad=7 cs=P50 rs=A,P25 | 16x12 dock=Left margin=3 cell=2,1 hidden | 82x32 dock=Fill cell=1,3
+size=172x55 cols=2 rows=1 pad=7 cs=P33.3,A rs=F15 | 68x53 dock=Fill margin=3 span=1,2 | 36x42 | 54x31 anchor=BR cell=1,1 span=2,3 | 83x16 dock=Left margin=8 span=1,1 | 7x34 anchor=LR margin=8 cell=2,1 | 12x59 anchor=TB cell=0,1 | 29x44 dock=Top cell=2,0
+size=218x194 cols=2 rows=4 border=1 cs=P33.3 | 56x10 anchor=L cell=0,3 | 47x22 dock=Fill margin=6 | 6x57 | 49x41 anchor=BL
+size=192x71 autosize cols=3 rows=3 cs=P33.3,A,P10 rs=P50,P100 | 78x56 dock=Bottom margin=6 | 38x51 dock=Fill margin=8 span=1,2 | 43x14 cell=0,2
+size=279x112 cols=3 rs=A,P10,F15 | 51x33 span=3,2 | 55x41 margin=6 cell=3,1 | 24x5 margin=2 | 18x38 margin=1 cell=3,2
+size=75x63 cols=1 border=1 rs=P10,A,A,A,P10 | 76x5 dock=Fill cell=0,1 | 44x21 cell=1,0 hidden | 40x46 anchor=BLR | 40x11 anchor=BL | 11x54 anchor=TL | 75x49 dock=Right | 37x5 margin=6
+size=201x138 cols=1 rows=2 border=1 pad=1 cs=A,A | 52x48 anchor=R margin=1 | 35x5 dock=Left
+size=261x66 cols=1 rows=1 cs=P10,A rs=F0 | 90x54 dock=Right cell=1,0 | 10x16 cell=1,0
+size=262x211 rows=3 cs=F0,P33.3,A rs=P10,P33.3,A | 61x60 dock=Fill margin=7 cell=2,2 | 63x57 anchor=TBL | 83x33 margin=2 hidden | 38x60 anchor=BR
+size=46x87 autosize cols=2 rows=2 border=1 cs=P10,P50 rs=F62.5,A | 49x9 hidden | 6x18 margin=8 cell=2,1 hidden | 28x12 dock=Left margin=7 | 31x35 dock=Top cell=2,0
+size=188x183 cols=4 rows=3 cs=A,P50,P33.3,A rs=P10,P50,P10,A | 14x18 cell=2,2 | 45x17 dock=Top margin=8 | 58x44 dock=Left | 23x5 anchor=TR | 23x24 dock=Fill span=2,2
+size=276x185 cols=4 rows=1 cs=F0,A,F40,F62.5,P25 | 88x7 cell=1,1 | 32x27 anchor=BR margin=7 hidden
+size=194x167 autosize cols=1 grow=AddColumns cs=F15,A rs=F15,F40,A,P33.3 | 88x35 anchor=TR | 25x43 dock=Right cell=1,3
+size=99x231 cols=1 rows=3 pad=6 rs=P33.3,F15 | 57x47 span=1,2 | 79x15 dock=Top span=1,2 | 77x34 dock=Right margin=6 cell=1,1 span=1,3 | 8x10
+size=168x111 cols=3 rows=3 grow=AddColumns border=1 pad=9 cs=A,F62.5,P33.3 rs=P25,F40,P50 | 24x24 anchor=BR | 86x33 dock=Fill | 64x46 dock=Fill margin=0 cell=2,3 | 29x5 dock=Bottom | 37x56 span=1,2 | 81x28 span=2,1
+size=112x198 cols=3 rows=2 border=1 pad=9 cs=P50 rs=F0,F0 | 29x40 margin=5 span=2,1 | 20x41 | 39x5 anchor=TLR margin=2
+size=266x126 cols=1 rows=4 grow=AddColumns pad=9 cs=F15,A rs=F15,F0 | 23x11 | 14x49 margin=6 cell=0,3 | 20x51 | 9x59 anchor=BR margin=8
+size=259x188 autosize cols=2 rows=3 rs=A,P33.3 | 44x39 dock=Bottom | 45x43 margin=8 | 25x14 anchor=TR | 61x28 anchor=TB margin=3 hidden | 87x6 cell=2,2 span=1,3 hidden
+size=162x175 cols=3 rows=2 pad=2 cs=P25,A,F62.5,P25 rs=P50,A,A | 25x32
+size=115x200 cols=3 rows=2 border=1 pad=1 cs=P10,P100,A rs=A | 23x38 margin=4 | 8x53 margin=6 | 14x20 anchor=TBR margin=8 | 51x26 dock=Bottom cell=3,0 | 62x59 span=3,3 | 79x17 dock=Fill margin=3 cell=3,0 | 16x37
+size=209x154 rows=3 cs=F15 rs=A | 56x37 margin=6 cell=1,1 | 88x55 anchor=TBL cell=0,0 span=1,1 | 75x52 margin=6 cell=1,2 | 37x55 dock=Bottom | 24x24 cell=0,2 | 80x25 margin=1 cell=0,2 | 18x38 cell=0,1
+size=139x149 cols=3 rows=4 border=1 cs=A,A,A,P25 rs=A | 63x11 dock=Top margin=4 cell=3,0 | 34x33 | 76x44 cell=0,3 | 55x49 dock=Left cell=2,1
+size=159x210 cols=4 rows=1 cs=F62.5,A rs=A,F40 | 56x14 margin=7 cell=2,0 span=2,3 | 47x18 dock=Left margin=4
+size=190x63 autosize cols=3 rows=1 cs=P50,P10,P10 rs=A,A | 89x56 dock=Bottom margin=0 | 43x37 margin=8 cell=1,1
+size=212x92 cols=4 grow=AddColumns border=1 cs=P10,F15,P33.3,A rs=P50,A,P33.3,P10 | 27x39 anchor=TBLR cell=3,0 span=2,2 | 14x47 margin=8 | 28x19 dock=Top cell=3,3 | 90x37 margin=3 cell=0,2 | 9x22 dock=Right hidden
+size=88x202 cols=2 rows=2 grow=AddColumns cs=F40,P100 | 46x8 anchor=LR margin=5 cell=2,0 | 21x25 anchor=B | 38x52 margin=4
+size=155x38 cols=3 rows=1 | 76x52 margin=6 cell=3,0 | 65x12 anchor=R | 15x51 margin=3 | 88x11
+size=173x105 cols=1 rows=1 border=1 pad=9 cs=A | 81x53 cell=1,1 hidden | 49x38 cell=0,0 | 68x32 dock=Fill margin=4 | 18x53 margin=2 | 80x59 dock=Top margin=6 hidden
+size=51x215 cols=4 rows=2 pad=5 cs=F40,P10,A,F0,P10 rs=F40,P25,P25 | 59x37 dock=Top margin=0 | 38x35 dock=Bottom margin=4 span=2,1 | 5x32 margin=5 | 83x27 anchor=None | 71x39 anchor=TBR margin=1 cell=1,2
+size=117x74 cols=3 rows=3 | 70x56 dock=Left margin=8 cell=2,1 | 38x52 dock=Right | 70x20 anchor=T | 38x8 dock=Top span=3,3
+size=93x238 autosize cols=3 rows=3 cs=F0,F40,A,A rs=F0,P10 | 60x32 anchor=TR | 75x26 dock=Left hidden | 58x59 anchor=TBL
+size=145x144 cols=1 rows=4 grow=AddColumns border=1 cs=P25,A rs=F62.5,A | 48x16 anchor=TLR | 56x11 dock=Fill | 45x16 margin=2 cell=0,1 | 77x49 anchor=TBLR margin=0 cell=0,2 hidden | 55x51 span=2,2
+size=260x73 cols=4 rows=3 cs=P50,F62.5 rs=A,P33.3,F0 | 42x8 anchor=TBLR margin=2 | 58x42 dock=Fill span=2,3 | 19x36 anchor=TB margin=1 span=1,3 | 64x29 margin=1 span=2,1 | 26x50 | 49x21 dock=Bottom span=2,2
+size=128x108 cols=1 rows=3 pad=1 cs=P33.3 | 87x26 anchor=None margin=1 | 19x26 | 48x42 anchor=BLR cell=0,2 hidden | 69x24 margin=3 | 66x39 span=3,2 | 26x24 margin=1 | 75x28 dock=Bottom margin=5
+size=99x195 cols=2 rows=3 pad=1 cs=P25 rs=A | 84x55 margin=7 | 84x46 dock=Fill margin=0 cell=2,1 | 31x25 anchor=B margin=0 | 26x12 anchor=TB margin=6
+size=312x60 cols=3 pad=3 rs=A,P25,F15 | 23x44 cell=1,2 | 80x9 anchor=TBR margin=3 cell=0,0 | 78x40 anchor=TBR | 14x27 cell=0,2 | 68x23 cell=0,1 | 8x43 hidden
+size=275x78 cols=4 pad=3 cs=P100 | 56x31 anchor=L
+size=185x106 cols=4 rows=2 border=1 pad=9 cs=P100,P33.3,A,A | 11x53 anchor=TB
+size=311x139 rows=2 cs=A,P25,A rs=A | 29x13 margin=2 cell=4,0 | 63x10 cell=0,2
+size=149x212 cols=1 rows=1 rs=P10 | 83x40 anchor=TR margin=8 hidden | 72x30 anchor=TL cell=0,1 | 62x26 anchor=LR margin=5 cell=1,1 | 81x45 cell=1,0 | 53x11 anchor=TB margin=7 | 46x18 dock=Fill margin=6 cell=1,0
+size=46x145 cols=1 rows=2 cs=P10,A rs=F15,P10,F40 | 19x38 dock=Right cell=1,0 | 77x54 | 36x31 dock=Top cell=0,1 | 7x22 cell=0,0 | 14x20 anchor=T margin=2 | 53x18 | 90x14 anchor=BLR
+size=128x112 cols=4 rows=1 | 6x54 anchor=BLR margin=4 cell=1,0 | 90x16 span=2,1 | 10x32 margin=8 | 46x6 dock=Right margin=0 cell=1,0 span=2,1
+size=106x240 autosize cols=3 rows=4 cs=A rs=P25 | 42x8 dock=Left hidden | 89x60 margin=3 cell=1,0 | 32x56 margin=0 | 6x35 margin=8 | 12x30 dock=Right | 57x47 anchor=TBR cell=1,2 | 38x21 anchor=BL margin=5

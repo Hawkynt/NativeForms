@@ -2714,11 +2714,16 @@ leaves them to that base. Each written-out default is a report entry.
 `WinFormsMappingTests` checks that every such row is mapped, compiles as WinForms code and agrees with the
 member's `[DefaultValue]`; [winforms-import.md](winforms-import.md#defaults-written-out) lists the rows.
 
+A `TableLayoutPanel` differs in rules rather than in one value (a child's own size, hidden children, tracks without a
+style, #1083). The rewrite sets `CellLayout = TableLayoutPanelCellLayout.WindowsForms` where a table is created: after the
+designer's statement, in the object initializer in code, and as `DefaultCellLayout` in a class derived from it. Code that
+adds children or styles later needs nothing further. See [the control's page](controls/tablelayoutpanel.md#cells-as-in-windows-forms).
+
 Left as documented differences, not written out: `MonthCalendar.FirstDayOfWeek` (WinForms follows the locale), `PictureBox.ErrorImage`
 and `InitialImage` (WinForms' built-in bitmaps have no toolkit counterpart), theme colours where WinForms reports
 system colours (`TreeView.LineColor`, the calendar and tool tip colours), `RichTextBox.MaxLength` (both
-effectively unlimited), `MaskedTextBox.MaxLength` (the mask sets the length), `TableLayoutPanel.ColumnCount`/`RowCount` (the toolkit
-keeps at least one) and `ComboBox.DropDownHeight` (the toolkit sizes the list by `MaxDropDownItems`).
+effectively unlimited), `MaskedTextBox.MaxLength` (the mask sets the length)
+and `ComboBox.DropDownHeight` (the toolkit sizes the list by `MaxDropDownItems`).
 
 ### Fallbacks and the migration report
 

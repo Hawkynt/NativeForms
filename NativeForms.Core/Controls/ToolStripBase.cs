@@ -21,6 +21,9 @@ namespace Hawkynt.NativeForms;
 /// code keeps them.</para>
 /// </remarks>
 public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
+  /// <inheritdoc/>
+  private protected override Padding WindowsFormsMargin => Padding.Empty;
+
   private static readonly object _itemAddedEvent = new();
   private static readonly object _itemRemovedEvent = new();
   private static readonly object _itemClickedEvent = new();

@@ -16,6 +16,9 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 [DesignerCategory("Date and time")]
 public class MonthCalendar : OwnerDrawnControl {
+  /// <inheritdoc/>
+  private protected override Padding WindowsFormsMargin => new(9);
+
   /// <summary>
   /// Whether the control mirrors its layout when <see cref="Control.RightToLeft"/> resolves to
   /// <see cref="NativeForms.RightToLeft.Yes"/>: the weekdays run from the right and the month arrows swap sides. Painting, mouse coordinates and hosted children
