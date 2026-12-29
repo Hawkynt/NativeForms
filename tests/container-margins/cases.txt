@@ -197,3 +197,205 @@ flow size=259x120 dir=RightToLeft | label size=72x39 | scroll size=58x35 | label
 panel size=164x88 autosize | button size=79x29 at=31x90 | button size=86x73 at=104x107
 flow size=190x190 pad=7 dir=LeftToRight | label size=30x84
 flow size=293x154 dir=RightToLeft | button size=68x86 | label size=60x66 | scroll size=28x32 | scroll size=31x30 | button size=80x84 margin=7 | button size=38x74
+flow size=300x100 nowrap | button size=75x23 break | button size=75x23
+flow size=100x200 nowrap dir=TopDown pad=5 | button size=75x23 break | button size=60x20 break | label size=60x20
+panel size=200x100 | button size=75x23 dock=Top | button size=75x23 dock=Fill
+panel size=200x100 | button size=75x23 dock=Fill | button size=75x23 dock=Top
+panel size=200x100 pad=6 | button size=75x23 dock=Left | button size=75x23 dock=Fill | button size=40x20 dock=Bottom
+panel size=200x100 | button size=75x23 dock=Fill | button size=75x23 dock=Top | button size=40x20 dock=Fill
+group size=200x100 untitled | button size=75x23 dock=Fill
+group size=200x100 untitled | button size=75x23 dock=Top | button size=75x23 dock=Left
+group size=200x100 untitled pad=0 | button size=75x23 dock=Bottom | button size=75x23 dock=Right
+tool size=300x25 | button size=23x22 | button size=40x22 | button size=23x22 right
+tool size=300x25 grip | button size=23x22 | button size=40x22
+tool size=300x40 pad=9,4,7,2 | button size=23x22 | button size=40x22 margin=3 | button size=23x22 right
+tool size=60x300 pad=2,5,3,8 layout=VerticalStackWithOverflow | button size=23x22 | button size=40x22
+tool size=120x80 pad=4 layout=Flow | button size=50x22 | button size=40x22 margin=3 | button size=50x22
+tool size=100x25 pad=6,0,10,0 | button size=50x22 | button size=50x22 | button size=20x22
+menu size=300x24 | menu size=37x20 | menu size=60x20
+menu size=300x24 pad=0 | menu size=37x20 | menu size=60x20
+menu size=300x40 pad=11,3,5,7 | menu size=37x20 margin=2 | button size=60x20
+status size=300x22 | label size=60x17 | label size=50x17 spring
+status size=300x22 pad=0 | label size=60x17 | label size=50x17 spring
+status size=300x22 nogrip | label size=60x17 spring | label size=50x17
+status size=300x30 pad=9,3,20,2 | label size=60x17 margin=4 | label size=50x17 spring | label size=30x17 spring
+group size=146x214 untitled pad=2,0,4,0 | button size=32x32 dock=Top | button size=29x37 dock=Bottom | button size=22x29 dock=Left
+group size=200x205 untitled | button size=25x32 dock=Left | button size=18x26 dock=Bottom | button size=37x20 dock=Fill | button size=27x22 dock=Top | button size=24x24 dock=Bottom
+group size=297x270 pad=4,8,6,3 | button size=20x28 dock=Top | button size=20x28 dock=Top
+group size=173x120 | button size=22x34 dock=Top | button size=25x19 dock=Bottom | button size=29x19 dock=Fill
+group size=289x241 untitled | button size=25x32 dock=Fill | button size=23x32 dock=Left | button size=37x34 dock=Fill
+group size=249x153 untitled | button size=30x19 dock=Fill | button size=24x31 dock=Fill | button size=36x32 dock=Right | button size=37x30 dock=Fill
+panel size=298x134 | button size=36x24 dock=Bottom | button size=32x19 dock=Bottom | button size=22x19 dock=Fill | button size=29x28 dock=Right | button size=30x36 dock=Left
+group size=153x188 untitled | button size=20x35 dock=Top | button size=36x27 dock=Left | button size=40x26 dock=Right | button size=19x18 dock=Fill | button size=21x31 dock=Top
+group size=197x272 pad=4,12,6,10 | button size=26x22 dock=Bottom | button size=23x33 dock=Fill | button size=23x32 dock=Top
+panel size=156x170 pad=7,2,1,6 | button size=38x27 dock=Fill | button size=25x24 dock=Fill
+group size=162x126 | button size=36x35 dock=Left | button size=21x20 dock=Bottom | button size=22x19 dock=Right | button size=18x23 dock=Top
+group size=283x237 untitled pad=1,9,7,2 | button size=25x31 dock=Bottom | button size=27x23 dock=Fill
+group size=139x226 pad=12,4,11,12 | button size=25x22 dock=Fill | button size=27x38 dock=Fill | button size=20x23 dock=Right
+group size=238x208 | button size=24x27 dock=Top | button size=40x25 dock=Right
+panel size=264x171 | button size=30x30 dock=Fill | button size=24x36 dock=Bottom | button size=18x36 dock=Top | button size=24x40 dock=Fill | button size=24x27 dock=Left
+group size=278x282 | button size=20x25 dock=Fill | button size=21x38 dock=Bottom
+panel size=217x167 | button size=23x32 dock=Right | button size=18x25 dock=Top | button size=32x29 dock=Left | button size=18x19 dock=Top | button size=19x18 dock=Right
+group size=173x196 untitled pad=12,8,4,11 | button size=22x32 dock=Fill | button size=39x20 dock=Fill | button size=37x28 dock=Right | button size=21x28 dock=Fill | button size=38x27 dock=Fill
+group size=227x246 untitled pad=3,10,6,9 | button size=21x33 dock=Fill | button size=19x24 dock=Left | button size=37x24 dock=Right | button size=30x32 dock=Top
+group size=124x218 pad=5,0,12,12 | button size=32x25 dock=Top | button size=33x37 dock=Right
+group size=134x172 | button size=33x27 dock=Fill | button size=33x26 dock=Fill
+group size=162x220 | button size=33x32 dock=Fill | button size=30x21 dock=Bottom | button size=39x31 dock=Fill | button size=19x22 dock=Right | button size=40x28 dock=Fill
+group size=145x187 pad=2,8,2,11 | button size=27x38 dock=Fill | button size=30x33 dock=Fill | button size=24x27 dock=Fill | button size=40x39 dock=Fill | button size=27x31 dock=Left
+group size=205x144 untitled | button size=24x38 dock=Bottom | button size=20x19 dock=Fill | button size=22x24 dock=Fill
+group size=258x148 untitled pad=7,7,12,9 | button size=22x31 dock=Bottom | button size=38x18 dock=Fill | button size=22x39 dock=Fill | button size=32x21 dock=Top | button size=40x34 dock=Top
+group size=296x200 pad=12,12,5,9 | button size=34x32 dock=Left | button size=22x29 dock=Fill
+group size=228x234 pad=9,10,10,6 | button size=20x35 dock=Right | button size=20x21 dock=Bottom | button size=37x39 dock=Top
+group size=120x151 | button size=28x24 dock=Bottom | button size=31x40 dock=Bottom | button size=18x33 dock=Left | button size=21x34 dock=Fill | button size=33x25 dock=Fill
+group size=290x159 | button size=21x29 dock=Top | button size=26x38 dock=Top | button size=35x31 dock=Bottom | button size=27x19 dock=Fill
+panel size=167x187 | button size=40x18 dock=Fill | button size=40x34 dock=Top | button size=36x34 dock=Fill | button size=28x37 dock=Top
+group size=190x220 untitled | button size=36x24 dock=Left | button size=24x18 dock=Right | button size=31x34 dock=Fill | button size=28x24 dock=Right | button size=38x26 dock=Left
+panel size=252x165 pad=6,9,7,0 | button size=25x18 dock=Bottom | button size=40x37 dock=Bottom
+group size=216x293 untitled | button size=25x31 dock=Fill | button size=34x39 dock=Top | button size=28x20 dock=Bottom
+panel size=196x253 | button size=33x21 dock=Fill | button size=25x26 dock=Fill
+group size=162x296 untitled | button size=21x20 dock=Fill | button size=21x29 dock=Fill
+group size=200x267 untitled | button size=39x22 dock=Top | button size=37x23 dock=Top | button size=34x29 dock=Fill | button size=18x34 dock=Left | button size=31x25 dock=Fill
+panel size=148x122 | button size=18x32 dock=Top | button size=40x27 dock=Fill | button size=24x28 dock=Right | button size=32x22 dock=Fill | button size=25x27 dock=Fill
+panel size=182x261 | button size=20x36 dock=Fill | button size=38x31 dock=Left | button size=38x19 dock=Bottom | button size=21x22 dock=Fill
+group size=160x166 untitled pad=11,8,2,11 | button size=27x36 dock=Bottom | button size=35x40 dock=Fill | button size=21x19 dock=Fill
+group size=222x242 | button size=27x25 dock=Right | button size=25x26 dock=Fill
+group size=204x195 pad=9,0,7,1 | button size=28x19 dock=Right | button size=33x25 dock=Top | button size=28x25 dock=Left | button size=35x32 dock=Top | button size=29x36 dock=Bottom
+group size=235x237 untitled pad=0,6,5,2 | button size=38x29 dock=Right | button size=20x20 dock=Bottom | button size=38x23 dock=Bottom | button size=19x37 dock=Fill
+group size=149x256 pad=10,0,9,10 | button size=40x37 dock=Fill | button size=19x36 dock=Fill | button size=30x21 dock=Left | button size=23x18 dock=Fill
+group size=277x266 pad=8,6,12,11 | button size=23x34 dock=Fill | button size=37x39 dock=Fill | button size=19x19 dock=Fill | button size=21x40 dock=Fill | button size=31x38 dock=Top
+group size=178x249 pad=7,9,4,1 | button size=26x20 dock=Fill | button size=36x35 dock=Left | button size=37x31 dock=Fill | button size=22x27 dock=Fill | button size=35x18 dock=Fill
+panel size=299x142 | button size=35x30 dock=Left | button size=24x26 dock=Bottom | button size=34x34 dock=Bottom | button size=24x22 dock=Top
+group size=288x257 untitled | button size=19x31 dock=Bottom | button size=31x34 dock=Fill | button size=21x38 dock=Bottom | button size=31x19 dock=Fill
+panel size=221x177 | button size=34x36 dock=Top | button size=40x28 dock=Right | button size=34x28 dock=Left | button size=19x24 dock=Right | button size=31x32 dock=Bottom
+group size=295x215 | button size=36x27 dock=Bottom | button size=24x35 dock=Fill | button size=35x40 dock=Right
+group size=252x282 | button size=36x23 dock=Top | button size=30x31 dock=Right | button size=26x27 dock=Right
+group size=220x240 | button size=37x24 dock=Bottom | button size=18x30 dock=Fill | button size=20x27 dock=Right | button size=34x33 dock=Fill
+group size=151x235 pad=6,4,1,9 | button size=23x34 dock=Fill | button size=39x35 dock=Top
+group size=257x279 untitled pad=8,1,9,11 | button size=25x32 dock=Fill | button size=40x35 dock=Bottom | button size=37x35 dock=Right
+group size=247x265 untitled | button size=34x35 dock=Right | button size=23x25 dock=Right | button size=39x37 dock=Bottom | button size=18x24 dock=Fill
+group size=195x154 pad=5,7,2,2 | button size=40x30 dock=Left | button size=38x20 dock=Fill
+panel size=296x281 | button size=27x33 dock=Top | button size=39x21 dock=Top | button size=21x22 dock=Top | button size=28x20 dock=Top | button size=22x20 dock=Bottom
+panel size=283x239 pad=5,6,1,9 | button size=34x20 dock=Top | button size=26x19 dock=Bottom | button size=25x39 dock=Fill | button size=23x33 dock=Bottom
+group size=237x237 untitled | button size=39x23 dock=Left | button size=30x36 dock=Fill | button size=19x22 dock=Left | button size=26x40 dock=Bottom
+panel size=290x128 pad=1,9,0,2 | button size=27x23 dock=Fill | button size=21x39 dock=Top | button size=37x27 dock=Fill
+group size=235x147 untitled pad=12,1,9,11 | button size=24x34 dock=Left | button size=36x26 dock=Fill | button size=38x26 dock=Fill | button size=33x18 dock=Fill | button size=24x29 dock=Right
+menu size=404x52 pad=7,1,0,11 | menu size=36x21 | label size=17x20 margin=0,5,5,0 | menu size=44x16 margin=5,4,2,2 | menu size=38x22 | menu size=38x24
+status size=458x36 pad=5,7,6,9 | label size=23x18
+status size=331x27 nogrip | label size=25x23 spring | label size=46x22 | label size=32x17 | menu size=20x24 | button size=44x20
+menu size=298x43 | menu size=18x23 margin=5,0,2,3 | menu size=22x21 | menu size=22x19 margin=5,1,1,1 | menu size=39x18 | menu size=41x21
+menu size=387x31 | menu size=43x17 | menu size=41x17 margin=0,3,5,2 | menu size=26x20
+status size=388x32 pad=5,6,5,4 | label size=38x21 margin=3,4,3,2 | label size=40x21 margin=3,4,1,2 spring
+tool size=351x34 | button size=35x23 | button size=29x23 right | button size=28x19 margin=5,5,3,5 | menu size=23x23 | menu size=41x23
+tool size=310x51 pad=6,10,10,10 | label size=35x18 margin=2,2,3,0 | button size=27x20 margin=2,4,1,3
+status size=338x46 pad=12,8,11,5 nogrip | label size=37x19 | label size=34x16
+status size=360x37 pad=8,9,11,6 | button size=46x24
+status size=432x29 pad=8,7,6,5 nogrip | label size=48x23 | label size=20x19 | label size=42x20
+menu size=284x39 | menu size=30x18 | menu size=29x23 | menu size=25x21
+menu size=416x41 | button size=49x17 | menu size=32x17 margin=3,0,0,2
+tool size=395x53 pad=2,6,6,2 | button size=37x20 margin=3,4,4,5 right | button size=33x21 right | menu size=22x19
+menu size=434x44 pad=5,0,3,4 | menu size=45x19
+status size=361x32 nogrip | button size=47x24
+status size=410x43 pad=12,8,12,8 | button size=44x16 | label size=20x18 | label size=40x20 | label size=19x16
+status size=475x60 pad=6,1,11,0 | label size=28x18 margin=0,3,3,1
+menu size=313x44 pad=12,6,5,5 | menu size=18x19 margin=3,5,2,5 | label size=34x20 | menu size=35x20
+status size=476x51 pad=8,9,9,6 nogrip | label size=32x17
+tool size=494x58 pad=9,0,10,0 | button size=30x24 | button size=47x16 margin=4,4,2,5 right
+status size=324x43 pad=2,9,9,10 | label size=50x16 spring | label size=47x17 spring | label size=40x19 spring
+tool size=334x45 pad=1,10,5,2 | button size=27x20 margin=3,4,2,2 | button size=18x16 right | menu size=38x17 margin=0,1,1,3 right | button size=46x23 margin=3,0,1,2 right
+tool size=453x26 pad=5,0,9,8 | button size=38x17
+status size=287x27 pad=9,12,12,6 nogrip | label size=39x17 margin=3,1,4,2 spring
+menu size=363x43 | menu size=29x20 margin=4,1,3,4 | menu size=45x24 margin=2,4,1,4 | menu size=19x18 margin=3,0,2,2 | label size=38x17 margin=5,5,2,3
+status size=436x28 pad=11,12,10,5 | label size=29x19
+menu size=342x38 pad=12,8,3,4 | menu size=35x20 | menu size=43x18
+status size=260x43 | menu size=38x18 | label size=34x23 margin=4,3,3,0 | label size=42x24
+menu size=476x32 pad=0,0,10,1 | button size=25x19 | button size=18x21 | button size=25x19
+menu size=313x53 pad=2,4,2,10 | menu size=43x18 margin=0,5,1,0 | menu size=41x24 | menu size=32x24
+menu size=456x59 pad=3,4,1,4 | menu size=24x16
+status size=285x51 pad=6,5,1,2 nogrip | label size=42x22 | label size=38x19 | label size=17x21 | label size=42x22 spring | button size=44x23
+tool size=382x28 pad=5,9,0,8 | label size=16x20 | button size=18x20
+status size=402x54 pad=11,8,7,6 nogrip | button size=44x18 | label size=44x16 spring | label size=45x23 margin=4,3,1,0 spring | button size=17x16 | label size=25x23
+tool size=260x26 pad=2,3,10,9 | button size=20x22 margin=1,1,2,5 | label size=44x18 margin=0,3,4,2
+menu size=427x42 | menu size=39x23 margin=3,0,4,5 | label size=29x22 | menu size=41x23
+tool size=401x46 pad=5,2,6,5 | button size=35x18 margin=1,3,3,2 right | button size=26x16 margin=1,1,3,2 | button size=48x23
+status size=315x42 pad=4,5,7,0 | button size=47x20
+status size=478x51 | label size=31x21 margin=4,3,0,2 spring | label size=40x24 margin=1,2,5,5 spring | label size=26x20 spring
+menu size=449x59 pad=11,4,6,10 | button size=33x18 | menu size=42x19
+menu size=282x24 | menu size=25x22 margin=2,2,1,2
+status size=371x50 pad=0,2,0,12 nogrip | label size=22x22 | label size=24x17 | button size=21x23 margin=4,4,0,3 | label size=20x21 spring
+tool size=398x30 pad=1,0,12,1 | button size=41x22 margin=0,4,4,0 | button size=27x24 right | button size=47x22
+status size=365x38 | menu size=31x24
+menu size=310x46 pad=7,12,3,5 | menu size=48x16 | menu size=40x23 margin=4,1,1,1 | menu size=46x24 | menu size=24x16 | menu size=36x20
+status size=260x56 pad=5,2,10,9 | label size=24x17 margin=0,4,0,3 | label size=25x22 | label size=20x22 | button size=50x23 | menu size=43x18
+menu size=433x46 pad=5,6,1,7 | menu size=27x22 | menu size=43x23 margin=4,4,5,2 | menu size=37x20 | menu size=21x17
+status size=330x40 pad=3,3,2,5 nogrip | label size=35x21 margin=4,4,2,4 | label size=24x18 spring | menu size=35x20 | label size=37x24
+status size=304x36 | label size=16x18 margin=4,0,2,0 | label size=27x21 margin=3,5,5,4 | button size=26x16 margin=4,2,0,0 | label size=34x24 | label size=37x23 margin=3,0,2,3
+menu size=384x58 pad=10,4,11,3 | menu size=45x22 | label size=50x22
+menu size=346x38 | menu size=50x20 | menu size=46x21 margin=2,5,2,0 | label size=22x22
+tool size=419x37 pad=10,5,8,6 | button size=39x21 | button size=32x18
+status size=495x29 | label size=36x22 | label size=36x16 margin=5,0,4,0 | label size=34x22 | label size=48x18 spring | label size=25x19 spring
+tool size=370x49 pad=0,8,11,8 | button size=20x19 right | button size=16x19 | button size=28x24 margin=4,2,5,5 | label size=27x24 right | button size=22x16
+tool size=482x33 pad=8,9,2,1 | button size=16x24 margin=3,3,4,1 | button size=29x16
+status size=324x43 pad=8,11,12,12 | label size=34x21
+tool size=435x43 pad=8,6,6,1 | button size=41x17
+tool size=431x27 pad=9,5,9,3 | button size=22x18 right | label size=32x23
+tool size=406x43 | label size=40x22 margin=4,3,3,0 | button size=41x24 right | button size=41x17
+status size=275x42 pad=1,8,10,0 nogrip | label size=31x22 spring | button size=46x17 margin=3,2,0,3 | label size=40x20 | button size=41x21
+status size=470x36 pad=5,3,2,3 nogrip | label size=36x18 | menu size=37x22 | label size=29x18 margin=1,4,2,4
+status size=354x33 pad=0,9,6,4 | label size=27x22 margin=1,0,4,1 | label size=22x17 spring | label size=16x20 margin=5,3,1,3 | button size=42x17 margin=3,3,1,5 | label size=28x16
+tool size=371x34 pad=12,7,0,4 | button size=23x24 margin=5,1,4,3 | button size=45x24 margin=1,5,4,3 | label size=23x20 margin=0,5,0,2 right | label size=21x19
+status size=433x33 pad=11,4,7,6 | label size=47x23 | label size=16x17 spring | label size=30x20 margin=1,4,2,2 | label size=39x20 spring
+menu size=322x46 pad=11,10,5,4 | menu size=47x17 | menu size=41x16 margin=5,4,1,2 | menu size=27x17 | menu size=33x22
+menu size=294x58 pad=4,4,3,10 | menu size=41x17 margin=0,4,0,3 | menu size=45x23 margin=3,0,2,3 | menu size=36x20 | menu size=30x16 | menu size=31x18
+menu size=301x45 pad=12,4,11,7 | menu size=16x24 | menu size=20x18 | menu size=50x22 | menu size=16x23 | button size=17x18
+menu size=489x56 pad=6,8,9,0 | menu size=39x24 margin=4,3,1,5 | menu size=23x22 | menu size=28x22 margin=0,4,0,4
+status size=336x34 pad=2,8,1,4 nogrip | label size=20x22 margin=0,0,2,1 | button size=16x22 | button size=24x20
+menu size=318x33 pad=3,2,5,2 | menu size=41x24 | menu size=35x20 margin=1,2,5,1 | button size=49x22 | menu size=31x24
+status size=281x26 pad=3,4,2,7 | label size=42x20 margin=0,3,5,0
+menu size=478x43 pad=2,11,11,2 | menu size=29x18 margin=2,2,2,5
+status size=435x54 pad=10,5,7,12 nogrip | label size=21x16 | label size=42x24 margin=5,0,3,2 | label size=31x16 spring | label size=21x21 margin=0,4,3,2 spring | label size=25x22 margin=5,4,5,5 spring
+status size=439x60 nogrip | label size=25x19 | label size=22x20 margin=1,3,5,3 spring | menu size=46x23
+menu size=367x40 | menu size=38x21 | menu size=33x24 | menu size=36x17
+status size=261x39 pad=3,3,10,0 nogrip | label size=22x23 | label size=35x16 | menu size=45x19
+tool size=327x39 pad=10,4,7,7 | button size=31x24 margin=1,2,5,2 | menu size=35x24 right
+tool size=408x56 pad=11,6,0,9 | button size=45x17
+status size=398x53 pad=5,7,11,6 nogrip | label size=25x21 | label size=21x18 | label size=19x17
+status size=451x55 nogrip | label size=29x19 margin=0,4,0,4 | button size=17x21 | label size=43x21 spring | label size=45x24 margin=0,5,1,5
+tool size=270x56 | label size=24x16 | button size=29x22 right | button size=38x16
+tool size=452x56 pad=10,3,11,7 | button size=23x17 margin=0,5,5,2 right | button size=45x20 right
+tool size=449x54 pad=11,6,7,6 | button size=36x23 | button size=43x23 right | button size=30x20 | button size=38x20 margin=1,4,3,0
+menu size=430x32 | button size=27x21
+menu size=319x30 pad=11,5,8,8 | menu size=35x19 | menu size=36x19 margin=4,1,0,4 | menu size=47x20 margin=0,5,2,5 | menu size=35x20 | menu size=18x22 margin=1,4,3,5
+tool size=455x36 pad=7,5,9,5 | button size=20x20 right
+status size=343x26 pad=10,2,1,9 | button size=39x19 margin=1,2,0,5
+menu size=346x39 pad=5,7,5,3 | menu size=20x23 | menu size=42x20 | menu size=31x20
+menu size=413x34 pad=6,12,0,2 | menu size=36x17 | menu size=41x20
+menu size=386x54 pad=12,1,1,3 | menu size=37x17 | menu size=21x19 | menu size=39x19 | menu size=16x17 | menu size=42x21
+tool size=384x39 pad=6,8,3,5 | button size=49x22 margin=0,2,4,5 | button size=16x16 margin=3,0,5,4 | label size=39x24 margin=0,5,1,2 right
+menu size=394x40 pad=11,4,6,11 | menu size=40x16 | menu size=21x21 | menu size=50x22 margin=5,5,4,5 | menu size=39x22 margin=2,3,2,0
+status size=466x57 nogrip | label size=30x17 | label size=39x19 | label size=43x22 spring | label size=30x24 | label size=45x16
+menu size=450x44 | menu size=50x16
+status size=485x59 pad=11,11,12,8 nogrip | label size=47x23 | label size=27x18 margin=1,3,1,4 spring | menu size=38x24 margin=3,0,3,4
+status size=397x55 pad=3,6,6,8 nogrip | label size=41x22 | label size=43x21 | label size=23x18
+status size=399x42 pad=8,8,11,0 | label size=47x20 spring | menu size=37x16 | label size=50x16 spring | label size=38x16 spring | label size=43x22
+menu size=368x39 pad=4,1,3,8 | menu size=18x19
+status size=396x31 | label size=34x21 | label size=41x22 margin=1,2,2,4 spring | label size=22x24 margin=4,0,5,4
+status size=305x56 pad=9,3,8,7 nogrip | label size=22x20 margin=0,4,4,4 | button size=23x16 | label size=43x17 margin=2,1,3,5
+tool size=313x54 pad=9,6,7,5 | button size=19x16
+status size=470x54 pad=2,7,3,10 | label size=34x24
+menu size=333x60 pad=2,12,2,6 | menu size=27x16 | menu size=50x22 | button size=34x18 margin=5,2,3,2 | menu size=32x23
+status size=264x45 pad=11,3,12,7 nogrip | menu size=19x23 | button size=37x21 margin=5,4,2,3 | label size=48x16 margin=1,1,5,5 | label size=43x21 | button size=19x24
+tool size=428x51 pad=6,0,8,10 | button size=42x20 right | button size=25x20 margin=1,4,5,2 | button size=34x16 margin=0,2,1,3 | button size=33x18
+status size=493x44 pad=2,10,2,0 | menu size=42x16
+menu size=272x26 pad=2,1,8,8 | menu size=49x19 margin=3,4,5,2 | button size=35x18 margin=3,0,4,5 | menu size=40x20
+tool size=481x41 pad=8,2,5,5 | button size=38x17
+menu size=307x48 | menu size=41x20 | menu size=49x16 | menu size=38x19 margin=0,1,0,4
+menu size=292x52 pad=0,5,0,8 | menu size=16x19 | menu size=38x17 margin=5,0,3,4
+status size=340x58 pad=12,9,6,11 nogrip | menu size=21x18 | label size=37x19 | label size=46x22 margin=0,1,5,5 | label size=46x22 margin=5,1,4,4
+tool size=394x48 | label size=18x16 right
+menu size=492x57 | menu size=34x21 margin=5,1,5,5 | menu size=50x17 margin=0,3,3,1
+status size=400x57 pad=6,9,7,2 | label size=48x18 spring
+menu size=349x41 | menu size=27x20
+menu size=458x60 pad=9,0,12,1 | menu size=29x18
+status size=372x26 pad=1,12,1,11 nogrip | label size=37x24
+menu size=363x59 pad=1,9,2,1 | menu size=49x20 | menu size=33x17 margin=5,1,0,2
+status size=371x47 pad=11,7,8,3 | label size=49x21 | label size=18x18 spring

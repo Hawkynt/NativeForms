@@ -23,6 +23,32 @@ group size=200x100 pad=1 | button size=75x23 dock=Left
 group size=200x100 pad=10 | button size=75x23 dock=Fill
 """
 
+# Breaks without wrapping, filling children behind docked ones, group boxes without a text, strips (#1165).
+LOOKS = """
+flow size=300x100 nowrap | button size=75x23 break | button size=75x23
+flow size=100x200 nowrap dir=TopDown pad=5 | button size=75x23 break | button size=60x20 break | label size=60x20
+panel size=200x100 | button size=75x23 dock=Top | button size=75x23 dock=Fill
+panel size=200x100 | button size=75x23 dock=Fill | button size=75x23 dock=Top
+panel size=200x100 pad=6 | button size=75x23 dock=Left | button size=75x23 dock=Fill | button size=40x20 dock=Bottom
+panel size=200x100 | button size=75x23 dock=Fill | button size=75x23 dock=Top | button size=40x20 dock=Fill
+group size=200x100 untitled | button size=75x23 dock=Fill
+group size=200x100 untitled | button size=75x23 dock=Top | button size=75x23 dock=Left
+group size=200x100 untitled pad=0 | button size=75x23 dock=Bottom | button size=75x23 dock=Right
+tool size=300x25 | button size=23x22 | button size=40x22 | button size=23x22 right
+tool size=300x25 grip | button size=23x22 | button size=40x22
+tool size=300x40 pad=9,4,7,2 | button size=23x22 | button size=40x22 margin=3 | button size=23x22 right
+tool size=60x300 pad=2,5,3,8 layout=VerticalStackWithOverflow | button size=23x22 | button size=40x22
+tool size=120x80 pad=4 layout=Flow | button size=50x22 | button size=40x22 margin=3 | button size=50x22
+tool size=100x25 pad=6,0,10,0 | button size=50x22 | button size=50x22 | button size=20x22
+menu size=300x24 | menu size=37x20 | menu size=60x20
+menu size=300x24 pad=0 | menu size=37x20 | menu size=60x20
+menu size=300x40 pad=11,3,5,7 | menu size=37x20 margin=2 | button size=60x20
+status size=300x22 | label size=60x17 | label size=50x17 spring
+status size=300x22 pad=0 | label size=60x17 | label size=50x17 spring
+status size=300x22 nogrip | label size=60x17 spring | label size=50x17
+status size=300x30 pad=9,3,20,2 | label size=60x17 margin=4 | label size=50x17 spring | label size=30x17 spring
+"""
+
 random.seed(1139)
 
 
@@ -53,6 +79,45 @@ def case():
     return " | ".join([" ".join(head), *children])
 
 
+def sides():
+    return "pad=" + ",".join(str(random.randint(0, 12)) for _ in range(4))
+
+
+def docked():
+    head = [random.choice(["panel", "group", "group"]), "size=" + pair(120, 300)]
+    if head[0] == "group" and random.random() < .5:
+        head.append("untitled")
+    if random.random() < .4:
+        head.append(sides())
+    children = [f"button size={pair(18, 40)} dock={random.choice(['Fill', 'Fill', 'Top', 'Bottom', 'Left', 'Right'])}" for _ in range(random.randint(2, 5))]
+    return " | ".join([" ".join(head), *children])
+
+
+def strip():
+    kind = random.choice(["tool", "menu", "status"])
+    head = [kind, f"size={random.randint(260, 500)}x{random.randint(24, 60)}"]
+    if random.random() < .7:
+        head.append(sides())
+    if kind == "status" and random.random() < .4:
+        head.append("nogrip")
+    items = []
+    for _ in range(random.randint(1, 5)):
+        item = [{"tool": "button", "menu": "menu", "status": "label"}[kind] if random.random() < .7 else random.choice(["button", "menu", "label"]), "size=" + f"{random.randint(16, 50)}x{random.randint(16, 24)}"]
+        if random.random() < .3:
+            item.append("margin=" + ",".join(str(random.randint(0, 5)) for _ in range(4)))
+        if kind == "tool" and random.random() < .25:
+            item.append("right")
+        if kind == "status" and item[0] == "label" and random.random() < .4:
+            item.append("spring")
+        items.append(" ".join(item))
+    return " | ".join([" ".join(head), *items])
+
+
 print(PICKED.strip())
 for _ in range(180):
     print(case())
+print(LOOKS.strip())
+for _ in range(60):
+    print(docked())
+for _ in range(120):
+    print(strip())
