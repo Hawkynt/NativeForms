@@ -358,8 +358,8 @@ public partial class Form : Control, IContainerControl {
   protected virtual ContainerSpacing DefaultChildSpacing => ContainerSpacing.None;
 
   /// <summary>
-  /// The order children stack and dock in: the last one is on top and a filling child takes what the others leave
-  /// (<see cref="ContainerChildOrder.LastOnTop"/>, the default), or both as in Windows Forms
+  /// The order children stack and dock in: the last one is on top, on Windows the first one (#1174), and a filling child
+  /// takes what the others leave (<see cref="ContainerChildOrder.LastOnTop"/>, the default), or both as in Windows Forms
   /// (<see cref="ContainerChildOrder.WindowsForms"/>), which converted containers use where it shows.
   /// </summary>
   public ContainerChildOrder ChildOrder {
