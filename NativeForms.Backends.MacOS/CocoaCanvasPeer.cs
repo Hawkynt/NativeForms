@@ -25,11 +25,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _viewClass;
 
-  /// <summary>Live canvases by view pointer, so the static callback can find the one being painted.</summary>
-  private static readonly System.Collections.Concurrent.ConcurrentDictionary<nint, CocoaCanvasPeer> _canvases = new();
-
   /// <summary>Whether the view is an owner-drawn surface.</summary>
-  internal static bool IsCanvas(nint view) => _canvases.ContainsKey(view);
+  internal static bool IsCanvas(nint view) => CanvasOf(view) is not null;
 
   private readonly nint _view;
   private Rectangle _bounds;
@@ -44,7 +41,6 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     if (_view == 0)
       return;
 
-    _canvases[_view] = this;
     CocoaFocus.Watch(_view, this);
     InstallTrackingArea(_view);
   }
@@ -287,7 +283,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     return modifiers;
   }
 
-  private static CocoaCanvasPeer? CanvasOf(nint self) => _canvases.TryGetValue(self, out var canvas) ? canvas : null;
+  private static CocoaCanvasPeer? CanvasOf(nint self) => CocoaFocus.PeerOf(self) as CocoaCanvasPeer;
 
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnMouseDown(nint self, nint selector, nint theEvent) {
@@ -585,7 +581,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void DrawRect(nint self, nint selector, CocoaRuntime.CGRect dirty) {
     try {
-      if (!_canvases.TryGetValue(self, out var canvas)) {
+      if (CanvasOf(self) is not { } canvas) {
         // A window's content view is of this class too, with no canvas behind it: it paints the
         // window's background image, if the window has one.
         if (CocoaNative.CurrentContext() is var windowContext and not 0)
@@ -782,8 +778,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     if (_view == 0)
       return;
 
-    _canvases.TryRemove(_view, out _);
-    CocoaFocus.Forget(_view);
+    CocoaFocus.Forget(_view, this);
     CocoaCursor.Forget(_view);
   }
 }

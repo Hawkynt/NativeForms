@@ -35,8 +35,6 @@ internal sealed class CocoaScrollBarPeer : CocoaControlPeer, IScrollBarPeer {
   private const nint _DecrementLine = 4;
   private const nint _IncrementLine = 5;
 
-  private readonly nint _target;
-
   private int _minimum;
   private int _maximum = 100;
   private int _largeChange = 10;
@@ -45,15 +43,7 @@ internal sealed class CocoaScrollBarPeer : CocoaControlPeer, IScrollBarPeer {
 
   public CocoaScrollBarPeer(bool vertical)
       : base(Create(vertical)) {
-    if (this.Handle == 0)
-      return;
-
-    _target = CocoaAction.Create(this.OnScrolled);
-    if (_target == 0)
-      return;
-
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setTarget:"), _target);
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setAction:"), CocoaAction.Selector);
+    CocoaAction.Attach(this);
   }
 
   /// <inheritdoc/>
@@ -127,7 +117,7 @@ internal sealed class CocoaScrollBarPeer : CocoaControlPeer, IScrollBarPeer {
   /// The user worked the scroller. Which gesture it was comes from the part that was hit, and what it
   /// means for the value comes from the range the widget does not hold.
   /// </summary>
-  private void OnScrolled() {
+  internal override void OnAction() {
     if (this.Handle == 0)
       return;
 
@@ -147,12 +137,6 @@ internal sealed class CocoaScrollBarPeer : CocoaControlPeer, IScrollBarPeer {
     this.Push();
     Scrolled?.Invoke(this, gesture);
   }
-
-  /// <inheritdoc/>
-  public override void Dispose() {
-    CocoaAction.Forget(_target);
-    base.Dispose();
-  }
 }
 
 /// <summary>A slider: a real <c>NSSlider</c>, which is what AppKit has where Win32 has a trackbar.</summary>
@@ -165,19 +149,9 @@ internal sealed class CocoaScrollBarPeer : CocoaControlPeer, IScrollBarPeer {
 /// is refused and said out loud rather than half-answered.
 /// </remarks>
 internal sealed class CocoaTrackBarPeer : CocoaControlPeer, ITrackBarPeer {
-  private readonly nint _target;
-
   public CocoaTrackBarPeer(bool vertical)
       : base(Create(vertical)) {
-    if (this.Handle == 0)
-      return;
-
-    _target = CocoaAction.Create(this.OnValueChanged);
-    if (_target == 0)
-      return;
-
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setTarget:"), _target);
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setAction:"), CocoaAction.Selector);
+    CocoaAction.Attach(this);
   }
 
   /// <inheritdoc/>
@@ -237,11 +211,5 @@ internal sealed class CocoaTrackBarPeer : CocoaControlPeer, ITrackBarPeer {
   /// <inheritdoc cref="CocoaTrackBarPeer"/>
   public void SetSteps(int smallChange, int largeChange) { }
 
-  private void OnValueChanged() => ValueChanged?.Invoke(this, EventArgs.Empty);
-
-  /// <inheritdoc/>
-  public override void Dispose() {
-    CocoaAction.Forget(_target);
-    base.Dispose();
-  }
+  internal override void OnAction() => ValueChanged?.Invoke(this, EventArgs.Empty);
 }

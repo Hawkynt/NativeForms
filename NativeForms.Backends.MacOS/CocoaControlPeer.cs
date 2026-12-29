@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
@@ -41,11 +40,14 @@ internal abstract class CocoaControlPeer : IControlPeer, ISpaceClickPeer, ICocoa
       if (_handle == value)
         return;
 
-      CocoaFocus.Forget(_handle);
+      CocoaFocus.Forget(_handle, this);
       _handle = value;
       CocoaFocus.Watch(_handle, this);
     }
   }
+
+  /// <summary>The user worked the widget: the action it sends to <see cref="CocoaAction.Shared"/>.</summary>
+  internal virtual void OnAction() { }
 
   /// <summary>Where the widget was last put, so a replacement can be given the same frame.</summary>
   private protected Rectangle BoundsValue => _bounds;
@@ -383,7 +385,7 @@ internal abstract class CocoaControlPeer : IControlPeer, ISpaceClickPeer, ICocoa
     if (ReferenceEquals(_pressedBySpace, this))
       _pressedBySpace = null;
 
-    CocoaFocus.Forget(this.Handle);
+    CocoaFocus.Forget(this.Handle, this);
     CocoaCursor.Forget(this.Handle);
     CocoaPointerTarget.Forget(this.Handle);
   }
@@ -800,15 +802,13 @@ internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
 /// <remarks>
 /// The press comes back through AppKit's target/action, which is the only route an <c>NSControl</c>
 /// has: there is no click signal to connect and no callback to register, so an object has to be the
-/// target and a selector has to be the action. Both are <see cref="CocoaAction"/>'s, exactly as the
-/// promoted check box, radio button and tray item already use them — one target per peer, so a button
-/// cannot report for another one.
+/// target and a selector has to be the action. Both are <see cref="CocoaAction"/>'s, which every promoted
+/// control shares: the action names the button that sent it, so a button cannot report for another one.
 /// </remarks>
 internal sealed class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
   /// <inheritdoc/>
   private protected override bool ActOnKey(Keys key, bool repeated) => this.ClickOnSpace(key, repeated);
 
-  private readonly nint _target;
   private char _mnemonic;
   private bool _isDefault;
 
@@ -818,13 +818,7 @@ internal sealed class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
       return;
 
     CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setBezelStyle:"), _BezelFlexible);
-
-    _target = CocoaAction.Create(this.OnClicked);
-    if (_target == 0)
-      return;
-
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setTarget:"), _target);
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setAction:"), CocoaAction.Selector);
+    CocoaAction.Attach(this);
   }
 
   /// <inheritdoc/>
@@ -967,13 +961,7 @@ internal sealed class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
   /// A key equivalent counts as a press here, which is what makes <see cref="SetDefault"/> work: the
   /// Return key sends the same action to the same target as the pointer does.
   /// </remarks>
-  private void OnClicked() => Clicked?.Invoke(this, EventArgs.Empty);
-
-  /// <inheritdoc/>
-  public override void Dispose() {
-    CocoaAction.Forget(_target);
-    base.Dispose();
-  }
+  internal override void OnAction() => Clicked?.Invoke(this, EventArgs.Empty);
 }
 
 /// <summary>
@@ -1010,10 +998,11 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   private protected override bool OffersKeys => false;
 
   /// <summary>
-  /// The boxes currently editing, by the object AppKit will make first responder for each — the text
-  /// view of a multiline box, the field of a single-line one.
+  /// The box edited through <paramref name="editor"/>, the object AppKit makes first responder for it — the text
+  /// view of a multiline box, the field of a single-line one — or null.
   /// </summary>
-  private static readonly ConcurrentDictionary<nint, CocoaTextBoxPeer> _boxes = new();
+  internal static CocoaTextBoxPeer? BoxOf(nint editor)
+      => CocoaFocus.PeerOf(editor) is CocoaTextBoxPeer box && (box._textView != 0 ? box._textView : box.Handle) == editor ? box : null;
 
   private bool _secure;
 
@@ -1051,10 +1040,8 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   private int _wrapWidth;
 
   public CocoaTextBoxPeer()
-      : base(Create(secure: false)) {
-    this.Bind();
-    this.AttachEditorDelegate();
-  }
+      : base(Create(secure: false))
+      => this.EnsureEditorDelegate();
 
   /// <inheritdoc/>
   public event EventHandler? TextChangedByUser;
@@ -1250,10 +1237,10 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
 
     var carried = this.GetText();
     var replaced = this.Handle;
-    this.Unbind();
+    CocoaFocus.Forget(_textView, this);
     _textView = editor;
     this.Handle = host;
-    this.Bind();
+    CocoaFocus.Watch(_textView, this);
 
     var superview = replaced == 0 ? 0 : CocoaRuntime.SendPointer(replaced, CocoaRuntime.sel_registerName("superview"));
     if (superview != 0)
@@ -1325,17 +1312,9 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   /// it is a different object than it was a moment ago.
   /// </summary>
   private protected virtual void OnEditorChanged() {
-    this.AttachEditorDelegate();
+    this.EnsureEditorDelegate();
     this.ApplyMaxLength();
   }
-
-  /// <summary>Attaches the delegate and points its change notification at this peer.</summary>
-  /// <remarks>
-  /// Not virtual, because the constructor calls it: a box reports the user's edits from the moment it
-  /// exists rather than from the first time something else happens to need a delegate.
-  /// </remarks>
-  private void AttachEditorDelegate()
-      => CocoaTextViewDelegate.ReportChanges(this.EnsureEditorDelegate(), this.OnTextChanged);
 
   /// <summary>The widget reporting that the user changed the text.</summary>
   /// <remarks>
@@ -1343,7 +1322,7 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   /// already advanced its caret past what was inserted, and the seam promises the caret as it stood
   /// before the edit.
   /// </remarks>
-  private void OnTextChanged() {
+  internal void OnTextChanged() {
     _inChange = true;
     try {
       TextChangedByUser?.Invoke(this, EventArgs.Empty);
@@ -1352,7 +1331,7 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
     }
   }
 
-  /// <summary>The editor's delegate, built and attached on the first thing that needs one.</summary>
+  /// <summary>The editor's delegate, built and attached by the constructor: a box reports the user's edits from the moment it exists.</summary>
   /// <remarks>
   /// One object for every job AppKit routes through a delegate, because an editor has one: a second
   /// one attached would silently unhook the first. Which object it goes on is the box's current half
@@ -1371,23 +1350,6 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
       CocoaRuntime.SendVoid(editor, CocoaRuntime.sel_registerName("setDelegate:"), _editorDelegate);
 
     return _editorDelegate;
-  }
-
-  /// <summary>Makes this box findable by whatever AppKit will make first responder for it.</summary>
-  private void Bind() {
-    if (_textView != 0)
-      _boxes[_textView] = this;
-    else if (this.Handle != 0)
-      _boxes[this.Handle] = this;
-  }
-
-  /// <summary>The counterpart of <see cref="Bind"/>, so a swapped-out object stops answering.</summary>
-  private void Unbind() {
-    if (_textView != 0)
-      _boxes.TryRemove(_textView, out _);
-
-    if (this.Handle != 0)
-      _boxes.TryRemove(this.Handle, out _);
   }
 
   /// <summary>
@@ -1412,7 +1374,7 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   /// </remarks>
   internal static bool InterceptKey(nint theEvent) {
     // NSEventTypeKeyDown, NSEventTypeKeyUp.
-    var type = theEvent == 0 || _boxes.IsEmpty ? 0 : (int)CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type"));
+    var type = theEvent == 0 ? 0 : (int)CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type"));
     if (type is not (10 or 11))
       return false;
 
@@ -1453,19 +1415,19 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
     if (responder == 0)
       return null;
 
-    if (_boxes.TryGetValue(responder, out var box))
+    if (BoxOf(responder) is { } box)
       return box;
 
     var lender = CocoaRuntime.Responds(responder, "delegate")
         ? CocoaRuntime.SendPointer(responder, CocoaRuntime.sel_registerName("delegate"))
         : 0;
 
-    return lender != 0 && _boxes.TryGetValue(lender, out box) ? box : null;
+    return BoxOf(lender);
   }
 
   /// <summary>Whether <paramref name="client"/> is the field of a single-line box that types through <see cref="CocoaTyping"/>.</summary>
   internal static bool IsTypingField(nint client)
-      => client != 0 && _boxes.TryGetValue(client, out var box) && box._textView == 0 && !box._secure && box.KeyPress is not null;
+      => BoxOf(client) is { _textView: 0, _secure: false } box && box.KeyPress is not null;
 
   /// <summary>
   /// Offers the control character the key types on Windows (Enter, Backspace, Escape, the Ctrl chords), unless an
@@ -1660,7 +1622,7 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
 
   /// <inheritdoc/>
   public override void Dispose() {
-    this.Unbind();
+    CocoaFocus.Forget(_textView, this);
     CocoaTextViewDelegate.Forget(_editorDelegate);
     CocoaLengthFormatter.Forget(_formatter);
     if (_formatter != 0) {

@@ -276,6 +276,10 @@ internal static partial class CocoaRuntime {
   [LibraryImport(_ObjC, EntryPoint = "objc_msgSend")]
   internal static partial nint SendRectInit(nint receiver, nint selector, CGRect frame, [MarshalAs(UnmanagedType.U1)] bool flag);
 
+  /// <summary>Sends a three-object message, such as no longer hearing one sender's notifications.</summary>
+  [LibraryImport(_ObjC, EntryPoint = "objc_msgSend")]
+  internal static partial void SendVoid(nint receiver, nint selector, nint first, nint second, nint third);
+
   /// <summary>Sends a four-object message, such as registering for one notification from one sender.</summary>
   [LibraryImport(_ObjC, EntryPoint = "objc_msgSend")]
   internal static partial void SendVoid(nint receiver, nint selector, nint first, nint second, nint third, nint fourth);

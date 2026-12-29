@@ -899,7 +899,7 @@ so here rather than leaving it to be discovered.
 
 The list is the first promotion here that has to be fed rather than merely set. A table asks a data
 source how many rows there are and what is in each, so this one needs a second runtime class — three
-methods this time, two of them answering — and the row strings are built once when the list is set
+methods this time, two of them answering, one object for all lists since each call names its table — and the row strings are built once when the list is set
 rather than minted inside the draw call that asks for them, which would put an allocation on the paint
 path and leave its lifetime to be guessed at. Two things about it are worth stating rather than
 discovering. A programmatic selection produces the same `tableViewSelectionDidChange:` a clicked one
@@ -1044,8 +1044,9 @@ than for either job, and the probe counts it as what it is.
 A button now reports its press and a text box its edit, which is where this backend was least honest:
 both events existed, nothing ever raised them, and a screenshot of a gallery full of working-looking
 widgets said nothing about it. The button is the easy half — an `NSControl` reports a press by sending
-a selector to a target object, so it gets the same `CocoaAction` the promoted check box, radio button
-and tray item have used all along, one per peer so a button cannot answer for another one. A key
+a selector to a target object, so it gets the `CocoaAction` target every promoted control shares. The
+action carries its sender, and the one map from a view to its peer finds the button by it, so a button
+cannot answer for another one and costs no target or delegate of its own (#1087). A key
 equivalent sends the same action, which is what makes the default button's Return work without a
 second path.
 
