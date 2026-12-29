@@ -164,18 +164,34 @@ public partial class ListViewItem {
   /// (the same object), group and check state. The copy is in no list and not selected; like WinForms it has no
   /// <see cref="Name"/>.
   /// </summary>
-  /// <remarks>
-  /// The copy of a derived item is of that class. Its own fields come along as they are, where Windows Forms runs the
-  /// class's parameterless constructor and leaves them to the override.
-  /// </remarks>
+  /// <remarks>The copy of a derived item is of that class, made by <see cref="CreateCloneInstance"/>.</remarks>
   public virtual ListViewItem Clone() {
+    var copy = this.CreateCloneInstance();
+    copy.Text = this.Text;
+    copy.SubItems = [.. this.SubItems];
+    copy._cells = null;
+    copy.Image = this.Image;
+    copy.ImageIndex = this.ImageIndex;
+    copy.ImageKey = this.ImageKey;
+    copy.StateImageIndex = this.StateImageIndex;
+    copy.ToolTipText = this.ToolTipText;
+    copy.Tag = this.Tag;
+    copy.Group = this.Group;
+    copy.Checked = this.Checked;
+    this.CopyStylesTo(copy);
+    return copy;
+  }
+
+  /// <summary>
+  /// The item <see cref="Clone"/> fills: of this item's class, in no list and not selected. Here it has the fields of a
+  /// derived class as they are, the subscribers of its own events among them. Windows Forms runs the class's
+  /// parameterless constructor instead; a class that wants that returns <c>new</c> of itself.
+  /// </summary>
+  protected virtual ListViewItem CreateCloneInstance() {
     var copy = (ListViewItem)this.MemberwiseClone();
     copy.Owner = null;
     copy._selected = false;
-    copy._cells = null;
-    copy.SubItems = [.. this.SubItems];
     copy.Name = string.Empty;
-    this.CopyStylesTo(copy);
     return copy;
   }
 

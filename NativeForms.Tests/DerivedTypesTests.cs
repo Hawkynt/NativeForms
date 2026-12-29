@@ -183,6 +183,131 @@ internal sealed class DerivedTypesTests {
     });
   }
 
+  private sealed class WatchedItem : ListViewItem {
+    public event EventHandler? Changed;
+    public string Note = "new";
+    public bool Fresh;
+
+    public void Change() => this.Changed?.Invoke(this, EventArgs.Empty);
+
+    protected override ListViewItem CreateCloneInstance() => this.Fresh ? new WatchedItem() : base.CreateCloneInstance();
+
+    public override ListViewItem Clone() {
+      var copy = (WatchedItem)base.Clone();
+      copy.Note = this.Note + " copy";
+      return copy;
+    }
+  }
+
+  private sealed class WatchedNode : TreeNode {
+    public event EventHandler? Changed;
+    public string Note = "new";
+
+    public WatchedNode() : base("made") { }
+
+    public void Change() => this.Changed?.Invoke(this, EventArgs.Empty);
+
+    protected override TreeNode CreateCloneInstance() => new WatchedNode();
+
+    public override TreeNode Clone() {
+      var copy = (WatchedNode)base.Clone();
+      copy.Note = this.Note + " copy";
+      return copy;
+    }
+  }
+
+  [TestCase(false, 2)]
+  [TestCase(true, 1)]
+  public void Given_AnAttachedItemWithAnOverriddenClone_When_Cloned_Then_NothingTiesTheCopyToTheList(bool fresh, int raisedByBoth) {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    var list = new ListView { View = ListViewView.Details, Bounds = new(0, 0, 300, 200), CheckBoxes = true };
+    list.Columns.Add(new ColumnHeader("a"));
+    form.Controls.Add(list);
+    var item = new WatchedItem { Text = "a", Name = "key", Note = "mine", Fresh = fresh, Tag = this, ToolTipText = "tip" };
+    item.SubItems.Add("b");
+    list.Items.Add(new ListViewItem("first"));
+    list.Items.Add(item);
+    Application.Run(form, backend);
+    item.Selected = item.Checked = item.Focused = true;
+    var cell = item.Cells[1];
+    cell.ForeColor = Color.Green;
+    var raised = 0;
+    item.Changed += (_, _) => ++raised;
+    var selections = 0;
+    var checks = 0;
+    list.SelectedIndexChanged += (_, _) => ++selections;
+    list.ItemChecked += (_, _) => ++checks;
+
+    var copy = (WatchedItem)item.Clone();
+    item.Change();
+    copy.Change();
+    copy.Selected = true;
+    copy.Checked = false;
+    copy.Remove();
+    copy.Cells[1].Text = "changed";
+    copy.Cells[1].ForeColor = Color.Blue;
+
+    Assert.Multiple(() => {
+      Assert.That((copy.ListView, copy.Index, copy.Focused, copy.Bounds), Is.EqualTo(((ListView?)null, -1, false, Rectangle.Empty)));
+      Assert.That(((WatchedItem)item.Clone()).Selected, Is.False);
+      Assert.That((copy.Text, copy.Note, copy.Name, copy.Tag, copy.ToolTipText), Is.EqualTo(("a", "mine copy", "", (object)this, "tip")));
+      Assert.That(copy.SubItems, Is.Not.SameAs(item.SubItems));
+      Assert.That(copy.Cells[1], Is.Not.SameAs(cell));
+      Assert.That((item.SubItems[0], cell.ForeColor, item.Cells[1]), Is.EqualTo(("b", Color.Green, cell)));
+      Assert.That((selections, checks), Is.EqualTo((0, 0)), "the list hears nothing of the copy");
+      Assert.That((list.Items.Count, item.Selected, item.Checked, item.Note), Is.EqualTo((2, true, true, "mine")));
+      Assert.That(raised, Is.EqualTo(raisedByBoth), "a copy made by the constructor has no subscribers, as in Windows Forms");
+    });
+
+    list.Items.Add(copy);
+    Assert.That((copy.ListView, copy.Index, item.Index), Is.EqualTo(((ListView?)list, 2, 1)), "the copy can join the same list");
+  }
+
+  [Test]
+  public void Given_AnAttachedNodeWithAnOverriddenClone_When_Cloned_Then_NothingTiesTheCopyToTheTree() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    var tree = new TreeView { Bounds = new(0, 0, 300, 200), CheckBoxes = true };
+    form.Controls.Add(tree);
+    var root = new TreeNode("root");
+    var node = new WatchedNode { Text = "node", Name = "key", Note = "mine", ForeColor = Color.Green };
+    var child = new WatchedNode { Text = "child", Note = "small" };
+    node.Nodes.Add(child);
+    root.Nodes.Add(new TreeNode("first"));
+    root.Nodes.Add(node);
+    tree.Nodes.Add(root);
+    Application.Run(form, backend);
+    root.Expand();
+    node.Expand();
+    tree.SelectedNode = node;
+    var raised = 0;
+    node.Changed += (_, _) => ++raised;
+    var checks = 0;
+    tree.AfterCheck += (_, _) => ++checks;
+
+    var copy = (WatchedNode)node.Clone();
+    copy.Change();
+    copy.Checked = true;
+    copy.ForeColor = Color.Blue;
+    copy.Nodes[0].Text = "changed";
+    copy.Remove();
+
+    Assert.Multiple(() => {
+      Assert.That((copy.TreeView, copy.Parent, copy.Index, copy.IsSelected, copy.IsExpanded), Is.EqualTo(((TreeView?)null, (TreeNode?)null, 0, false, false)), "a node in no collection has index 0, as in Windows Forms");
+      Assert.That((copy.NextNode, copy.PrevNode, copy.Level), Is.EqualTo(((TreeNode?)null, (TreeNode?)null, 0)));
+      Assert.That((copy.Text, copy.Name, copy.Note), Is.EqualTo(("node", "key", "mine copy")));
+      Assert.That(copy.Nodes, Is.Not.SameAs(node.Nodes));
+      Assert.That((copy.Nodes.Count, ((WatchedNode)copy.Nodes[0]).Note, copy.Nodes[0].Parent), Is.EqualTo((1, "small copy", (TreeNode?)copy)), "children are cloned through their own override");
+      Assert.That((child.Text, child.Parent, node.ForeColor, node.Checked), Is.EqualTo(("child", (TreeNode?)node, Color.Green, false)));
+      Assert.That((raised, checks), Is.EqualTo((0, 0)), "neither the class's subscribers nor the tree hear of the copy");
+      Assert.That((tree.SelectedNode, root.Nodes.Count, node.IsExpanded), Is.EqualTo(((TreeNode?)node, 2, true)));
+    });
+
+    root.Nodes.Add(copy);
+    Assert.That((copy.TreeView, copy.Index, node.Index), Is.EqualTo(((TreeView?)tree, 2, 1)), "the copy can join the same tree");
+  }
+
   private sealed class ShiftedKey(Keys key) : KeyEventArgs(key) {
     public override bool Shift => true;
   }

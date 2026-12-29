@@ -417,25 +417,40 @@ public class TreeNode {
   /// colours, font, tip, menu, check state and <see cref="Tag"/> (the same object). The copy is in no collection and
   /// starts collapsed; a child loader that has not run yet is not copied.
   /// </summary>
-  /// <remarks>
-  /// The copy of a derived node is of that class. Its own fields come along as they are, where Windows Forms runs the
-  /// class's parameterless constructor and leaves them to the override.
-  /// </remarks>
+  /// <remarks>The copy of a derived node is of that class, made by <see cref="CreateCloneInstance"/>.</remarks>
   public virtual TreeNode Clone() {
+    var copy = this.CreateCloneInstance();
+    copy.Text = this.Text;
+    copy.Name = this.Name;
+    copy.ImageIndex = this.ImageIndex;
+    copy.ImageKey = this.ImageKey;
+    copy.SelectedImageIndex = this.SelectedImageIndex;
+    copy.SelectedImageKey = this.SelectedImageKey;
+    copy.Checked = this.Checked;
+    copy.Tag = this.Tag;
+    copy._style = _style?.Clone();
+    if (_nodes is { Count: > 0 } nodes)
+      for (var i = 0; i < nodes.Count; ++i)
+        copy.Nodes.Add(nodes[i].Clone());
+
+    return copy;
+  }
+
+  /// <summary>
+  /// The node <see cref="Clone"/> fills: of this node's class, in no collection, without children and collapsed. Here it
+  /// has the fields of a derived class as they are, the subscribers of its own events among them. Windows Forms runs the
+  /// class's parameterless constructor instead; a class that wants that returns <c>new</c> of itself.
+  /// </summary>
+  protected virtual TreeNode CreateCloneInstance() {
     var copy = (TreeNode)this.MemberwiseClone();
     copy._host = null;
     copy._nodes = null;
     copy._childLoader = null;
     copy._childrenLoaded = false;
-    copy._style = _style?.Clone();
     copy.OwnerCollection = null;
     copy.SiblingIndex = -1;
     copy.Parent = null;
     copy.IsExpanded = false;
-    if (_nodes is { Count: > 0 } nodes)
-      for (var i = 0; i < nodes.Count; ++i)
-        copy.Nodes.Add(nodes[i].Clone());
-
     return copy;
   }
 
