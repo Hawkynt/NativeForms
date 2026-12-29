@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// While the item is attached to a control, <see cref="Selected"/> and <see cref="Checked"/> writes
 /// route through the owner so its selection set, events and paint stay consistent.
 /// </summary>
-public sealed partial class ListViewItem {
+public partial class ListViewItem {
   private bool _selected;
   private bool _checked;
 
@@ -42,7 +42,7 @@ public sealed partial class ListViewItem {
   } = string.Empty;
 
   /// <summary>The texts for the additional Details-view columns, in column order.</summary>
-  public List<string> SubItems { get; } = [];
+  public List<string> SubItems { get; private set; } = [];
 
   /// <summary>The item's explicit icon; <see langword="null"/> falls back to <see cref="ImageIndex"/>.</summary>
   public IImage? Image { get; set; }
@@ -151,31 +151,30 @@ public sealed partial class ListViewItem {
   }
 
   /// <summary>Scrolls the item's list until the item is on screen; see <see cref="ListView.EnsureVisible(int)"/>.</summary>
-  public void EnsureVisible() {
+  public virtual void EnsureVisible() {
     if (this.Owner is { } owner && this.Index is >= 0 and var index)
       owner.EnsureVisible(index);
   }
 
   /// <summary>Removes the item from its list; a no-op for an item in no list.</summary>
-  public void Remove() => this.Owner?.Items.Remove(this);
+  public virtual void Remove() => this.Owner?.Items.Remove(this);
 
   /// <summary>
   /// A copy of the item, as WinForms' <c>Clone</c>: its text and column texts, icon, images, tip, <see cref="Tag"/>
   /// (the same object), group and check state. The copy is in no list and not selected; like WinForms it has no
   /// <see cref="Name"/>.
   /// </summary>
-  public ListViewItem Clone() {
-    var copy = new ListViewItem(this.Text) {
-      Image = this.Image,
-      ImageIndex = this.ImageIndex,
-      ImageKey = this.ImageKey,
-      StateImageIndex = this.StateImageIndex,
-      ToolTipText = this.ToolTipText,
-      Tag = this.Tag,
-      Group = this.Group,
-      Checked = this.Checked,
-    };
-    copy.SubItems.AddRange(this.SubItems);
+  /// <remarks>
+  /// The copy of a derived item is of that class. Its own fields come along as they are, where Windows Forms runs the
+  /// class's parameterless constructor and leaves them to the override.
+  /// </remarks>
+  public virtual ListViewItem Clone() {
+    var copy = (ListViewItem)this.MemberwiseClone();
+    copy.Owner = null;
+    copy._selected = false;
+    copy._cells = null;
+    copy.SubItems = [.. this.SubItems];
+    copy.Name = string.Empty;
     this.CopyStylesTo(copy);
     return copy;
   }

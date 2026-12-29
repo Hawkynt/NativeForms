@@ -154,7 +154,7 @@ writes nested nodes; a child that already has a parent throws.
 | Method | Description |
 |---|---|
 | `BeginEdit()` | Starts renaming the node in its tree, as `TreeView.BeginEdit(node)`; a no-op outside a tree. |
-| `Clone()` | A copy of the node and of all its children, copied in turn: label, key, images, colours, font, tip, menu, check state and the same `Tag`. The copy is in no collection and starts collapsed. |
+| `Clone()` | A copy of the node and of all its children, copied in turn: label, key, images, colours, font, tip, menu, check state and the same `Tag`. The copy is in no collection and starts collapsed. The copy of a derived class is of that class with its own fields as they are (WinForms runs its parameterless constructor instead); an override returns `TreeNode`. |
 | `Collapse()` | Hides the children (same pipeline). When the selected node vanishes under the collapsing one, the selection moves up to this node. |
 | `EndEdit(bool cancel)` | Ends renaming the node, committing the text unless `cancel`; a no-op while it is not being renamed. |
 | `EnsureVisible()` | Expands every ancestor and scrolls the attached control until this node is on screen. |

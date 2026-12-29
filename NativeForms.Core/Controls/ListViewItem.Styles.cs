@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms;
 
 // The item's colours, font and indent, as WinForms' (#765). They are the first cell's style: an item's ForeColor is
 // Cells[0].ForeColor, so they are made only when set, and unset ones fall back to the list's.
-public sealed partial class ListViewItem {
+public partial class ListViewItem {
   private bool _ownCellStyles;
   private int _indentCount;
 

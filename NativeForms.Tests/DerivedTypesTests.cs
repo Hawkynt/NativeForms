@@ -128,4 +128,58 @@ internal sealed class DerivedTypesTests {
     provider.RightToLeft = true;
     Assert.That((provider.Changes, raised), Is.EqualTo((1, 1)));
   }
+
+  private sealed class NoteItem(string text, string note) : ListViewItem(text) {
+    public string Note { get; } = note;
+  }
+
+  [Test]
+  public void Given_ADerivedItemInAList_When_Cloned_Then_TheCopyIsOfItsClassAndOnItsOwn() {
+    var list = new ListView { View = ListViewView.Details };
+    var item = new NoteItem("a", "remember") { Name = "key", ImageIndex = 2, ForeColor = Color.Red };
+    item.SubItems.Add("b");
+    list.Items.Add(item);
+    item.Selected = true;
+
+    var copy = (NoteItem)item.Clone();
+    copy.SubItems.Add("c");
+    copy.Cells[0].BackColor = Color.Blue;
+
+    Assert.Multiple(() => {
+      Assert.That((copy.Text, copy.Note, copy.ImageIndex, copy.ForeColor, copy.Name), Is.EqualTo(("a", "remember", 2, Color.Red, "")));
+      Assert.That((copy.ListView, copy.Selected), Is.EqualTo(((ListView?)null, false)));
+      Assert.That(item.SubItems, Is.EqualTo(new[] { "b" }));
+      Assert.That(item.BackColor, Is.Not.EqualTo(Color.Blue));
+      Assert.That((list.Items.Count, item.Selected), Is.EqualTo((1, true)));
+    });
+  }
+
+  private sealed class FolderNode(string text, int size) : TreeNode(text) {
+    public static readonly ContextMenuStrip Menu = new();
+
+    public int Size { get; } = size;
+
+    public override ContextMenuStrip? ContextMenuStrip => Menu;
+  }
+
+  [Test]
+  public void Given_ADerivedNodeInATree_When_Cloned_Then_TheCopiesAreOfTheirClassesAndOnTheirOwn() {
+    var tree = new TreeView();
+    var node = new FolderNode("root", 7) { ToolTipText = "tip" };
+    node.Nodes.Add(new FolderNode("child", 3));
+    tree.Nodes.Add(node);
+    node.Expand();
+
+    var copy = (FolderNode)node.Clone();
+    copy.ToolTipText = "other";
+    copy.Nodes.Add(new TreeNode("new"));
+
+    Assert.Multiple(() => {
+      Assert.That((copy.Text, copy.Size, ((FolderNode)copy.Nodes[0]).Size), Is.EqualTo(("root", 7, 3)));
+      Assert.That((copy.TreeView, copy.Parent, copy.IsExpanded), Is.EqualTo(((TreeView?)null, (TreeNode?)null, false)));
+      Assert.That(copy.Nodes[0].Parent, Is.SameAs(copy));
+      Assert.That((node.ToolTipText, node.Nodes.Count, node.Nodes[0].Parent), Is.EqualTo(("tip", 1, (TreeNode?)node)));
+      Assert.That(copy.ContextMenuStrip, Is.SameAs(FolderNode.Menu));
+    });
+  }
 }

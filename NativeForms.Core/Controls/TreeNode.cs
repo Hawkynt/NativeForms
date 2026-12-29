@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms;
 /// their control is realized — they can be built, nested and expanded long before (or without) a
 /// backend existing, exactly like their Windows Forms namesake.
 /// </summary>
-public sealed class TreeNode {
+public class TreeNode {
   private TreeNodeCollection? _nodes;
   private ITreeNodeHost? _host;
   private Func<TreeNode, IEnumerable<TreeNode>>? _childLoader;
@@ -26,6 +26,8 @@ public sealed class TreeNode {
     public string? StateImageKey;
     public Drawing.Font? NodeFont;
     public ContextMenuStrip? ContextMenuStrip;
+
+    public Style Clone() => (Style)this.MemberwiseClone();
   }
 
   private Style? _style;
@@ -129,7 +131,7 @@ public sealed class TreeNode {
 
   /// <summary>The menu a right-click on the node's row opens instead of the tree's <see cref="Control.ContextMenuStrip"/>,
   /// or <see langword="null"/> (the default) for the tree's.</summary>
-  public ContextMenuStrip? ContextMenuStrip {
+  public virtual ContextMenuStrip? ContextMenuStrip {
     get => _style?.ContextMenuStrip;
     set {
       if (value is null && _style is null)
@@ -415,27 +417,21 @@ public sealed class TreeNode {
   /// colours, font, tip, menu, check state and <see cref="Tag"/> (the same object). The copy is in no collection and
   /// starts collapsed; a child loader that has not run yet is not copied.
   /// </summary>
-  public TreeNode Clone() {
-    var copy = new TreeNode(this.Text) {
-      Name = this.Name,
-      ImageIndex = this.ImageIndex,
-      ImageKey = this.ImageKey,
-      SelectedImageIndex = this.SelectedImageIndex,
-      SelectedImageKey = this.SelectedImageKey,
-      Checked = this.Checked,
-      Tag = this.Tag,
-    };
-    if (_style is { } style)
-      copy._style = new() {
-        ForeColor = style.ForeColor,
-        BackColor = style.BackColor,
-        ToolTipText = style.ToolTipText,
-        StateImageIndex = style.StateImageIndex,
-        StateImageKey = style.StateImageKey,
-        NodeFont = style.NodeFont,
-        ContextMenuStrip = style.ContextMenuStrip,
-      };
-
+  /// <remarks>
+  /// The copy of a derived node is of that class. Its own fields come along as they are, where Windows Forms runs the
+  /// class's parameterless constructor and leaves them to the override.
+  /// </remarks>
+  public virtual TreeNode Clone() {
+    var copy = (TreeNode)this.MemberwiseClone();
+    copy._host = null;
+    copy._nodes = null;
+    copy._childLoader = null;
+    copy._childrenLoaded = false;
+    copy._style = _style?.Clone();
+    copy.OwnerCollection = null;
+    copy.SiblingIndex = -1;
+    copy.Parent = null;
+    copy.IsExpanded = false;
     if (_nodes is { Count: > 0 } nodes)
       for (var i = 0; i < nodes.Count; ++i)
         copy.Nodes.Add(nodes[i].Clone());
