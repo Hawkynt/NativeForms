@@ -1049,6 +1049,14 @@ strategy (may differ per platform; note exceptions inline).
         the original creates, in the designer, in code and in derived classes, so children, styles and visibility
         changed at run time follow it too. Acceptance: 432 tables measured on real WinForms (`tests/table-cells`) agree
         in every cell rectangle, track and preferred size (`TableLayoutWinFormsCellsTests`, `WinFormsTableCellsImportTests`)
+  - [x] Child margins as in Windows Forms (#1139): the toolkit's default stays (none); `ChildSpacing = ContainerSpacing.WindowsForms`
+        on `Panel` (so flow, table, user control, tab page), `GroupBox` and `Form` (or an overridden `DefaultChildSpacing`)
+        gives children without an assigned `Margin` the one they start with in WinForms, for the flow, the auto-size and
+        a read of `Margin`; a group box then counts its frame line within its `Padding` and its caption twice when auto-sized. A state bit, no field. The
+        importer writes it for every flow panel and group box and for auto-sized panels, user controls and forms, writes a
+        group box's default `Padding` of 3, and reports reads of `Margin`. Acceptance: 189 containers and the margins of 36
+        controls measured on real WinForms (`tests/container-margins`) agree (`ContainerMarginTests`,
+        `WinFormsContainerSpacingImportTests`)
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;
         `TableLayoutPanel.LayoutSettings`/`FlowLayoutPanel.LayoutSettings` as views of the panel

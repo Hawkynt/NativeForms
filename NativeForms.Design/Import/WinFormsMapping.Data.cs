@@ -425,6 +425,7 @@ public sealed partial class WinFormsMapping {
     Map("GroupBox", "Control", "GroupBox") with {
       Properties = [
         ..Same("AutoSize"),
+        Plain("Padding").DefaultDiffers("new System.Windows.Forms.Padding(3)"),
         Enum("AutoSizeMode"),
         Enum("FlatStyle"),
         Drop("UseCompatibleTextRendering", TextRendering, "false"),

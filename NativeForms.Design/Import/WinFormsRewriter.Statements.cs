@@ -68,7 +68,9 @@ internal sealed partial class WinFormsRewriter {
       } else {
         rewritten = this.Statements(statement).ToList();
         if (_initializing && rewritten.Count != 0)
-          rewritten.AddRange(this.ChartingDefaults(statement).Concat(this.TableCells(statement)));
+          rewritten.AddRange(this.ChartingDefaults(statement));
+        if (rewritten.Count != 0)
+          rewritten.AddRange(this.ContainerStatements(statement));
       }
       this.KeepUnreadable(statement, rewritten);
       if (_initializing && statement is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax {

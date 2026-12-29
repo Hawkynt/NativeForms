@@ -169,7 +169,7 @@ internal sealed partial class WinFormsRewriter {
   public override SyntaxNode? VisitImplicitObjectCreationExpression(ImplicitObjectCreationExpressionSyntax node) {
     var result = (ImplicitObjectCreationExpressionSyntax)base.VisitImplicitObjectCreationExpression(node)!;
     var source = model.GetTypeInfo(node).Type?.ToDisplayString();
-    return this.ImageCreation(node, result, source) ?? this.TableCells(node, result, source);
+    return this.ImageCreation(node, result, source) ?? this.ContainerDefaults(node, result, source);
   }
 
   /// <summary>
