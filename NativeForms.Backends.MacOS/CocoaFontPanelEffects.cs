@@ -100,6 +100,7 @@ internal static unsafe class CocoaFontPanelEffects {
   [UnmanagedCallersOnly]
   private static void ChangeAttributes(nint self, nint selector, nint sender) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (Attributes == 0 || CocoaRuntime.SendPointer(sender, CocoaRuntime.sel_registerName("convertAttributes:"), Attributes) is not (var converted and not 0))
         return;
 
@@ -108,6 +109,7 @@ internal static unsafe class CocoaFontPanelEffects {
       Attributes = converted;
       _changed?.Invoke();
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -116,8 +118,10 @@ internal static unsafe class CocoaFontPanelEffects {
   [UnmanagedCallersOnly]
   private static void ChangeFont(nint self, nint selector, nint sender) {
     try {
+      using var held = CocoaLifetime.Hold();
       _changed?.Invoke();
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }

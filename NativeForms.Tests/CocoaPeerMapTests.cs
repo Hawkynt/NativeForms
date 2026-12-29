@@ -64,6 +64,23 @@ internal sealed class CocoaPeerMapTests {
   }
 
   [Test]
+  public void Given_a_reused_address_When_the_old_control_is_let_go_late_Then_the_new_one_keeps_its_cursor() {
+    Peer old = new(), next = new();
+    CocoaCursor.Set(View, Other, old);
+    CocoaCursor.Set(View, Other, next);
+
+    CocoaCursor.Forget(View, old);
+    var (owner, cursor) = (CocoaCursor.OwnerOf(View), CocoaCursor.For(View));
+    CocoaCursor.Set(View, 0, next);
+
+    Assert.Multiple(() => {
+      Assert.That(owner, Is.SameAs(next));
+      Assert.That(cursor, Is.EqualTo(Other));
+      Assert.That(CocoaCursor.For(View), Is.EqualTo((nint)0));
+    });
+  }
+
+  [Test]
   public void No_view_has_no_peer() {
     CocoaFocus.Watch(0, new Peer());
 

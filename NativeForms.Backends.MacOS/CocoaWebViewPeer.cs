@@ -167,6 +167,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   [UnmanagedCallersOnly]
   private static void DidReceiveScriptMessage(nint self, nint selector, nint controller, nint message) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (message == 0 || From(CocoaRuntime.SendPointer(message, CocoaRuntime.sel_registerName("webView"))) is not { } peer || peer.MessageReceived is not { } handler)
         return;
 
@@ -174,6 +175,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
       var text = body == 0 ? string.Empty : CocoaNative.ReadString(CocoaRuntime.SendPointer(body, CocoaRuntime.sel_registerName("description")));
       handler(peer, new(text));
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -541,6 +543,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   [UnmanagedCallersOnly]
   private static void ScriptCompleted(nint block, nint result, nint error) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (!_scripts.TryRemove(((BlockLiteral*)block)->Captured, out var call) || call.Peer._disposed)
         return;
 
@@ -549,6 +552,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
       else
         call.Completed(Json(result), null);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -610,6 +614,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   [UnmanagedCallersOnly]
   private static void DecidePolicy(nint self, nint selector, nint view, nint action, nint decision) {
     try {
+      using var held = CocoaLifetime.Hold();
       var policy = _PolicyAllow;
       try {
         var frame = CocoaRuntime.SendPointer(action, CocoaRuntime.sel_registerName("targetFrame"));
@@ -631,6 +636,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
       if (decision != 0)
         ((delegate* unmanaged<nint, nint, void>)((BlockLiteral*)decision)->Invoke)(decision, policy);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -639,6 +645,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   [UnmanagedCallersOnly]
   private static void DecideResponse(nint self, nint selector, nint view, nint navigationResponse, nint decision) {
     try {
+      using var held = CocoaLifetime.Hold();
       var policy = _ResponseAllow;
       try {
         if (From(view) is { } peer && peer.DownloadStarting is { } handler
@@ -661,6 +668,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
       if (decision != 0)
         ((delegate* unmanaged<nint, nint, void>)((BlockLiteral*)decision)->Invoke)(decision, policy);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -669,11 +677,13 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   [UnmanagedCallersOnly]
   private static nint CreateWebView(nint self, nint selector, nint view, nint configuration, nint action, nint features) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (From(view) is { } peer && peer.NewWindowRequested is { } handler) {
         var request = action == 0 ? 0 : CocoaRuntime.SendPointer(action, CocoaRuntime.sel_registerName("request"));
         handler(peer, new(request == 0 ? string.Empty : Address(CocoaRuntime.SendPointer(request, CocoaRuntime.sel_registerName("URL")))));
       }
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
 
@@ -683,6 +693,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   [UnmanagedCallersOnly]
   private static void DidStart(nint self, nint selector, nint view, nint navigation) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (From(view) is not { } peer)
         return;
 
@@ -690,6 +701,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
       peer._progress = -1;
       peer.ReportProgress(0);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -705,6 +717,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   [UnmanagedCallersOnly]
   private static void DidFinish(nint self, nint selector, nint view, nint navigation) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (From(view) is not { } peer)
         return;
 
@@ -712,6 +725,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
       peer.Navigated?.Invoke(peer, new(Address(CocoaRuntime.SendPointer(view, CocoaRuntime.sel_registerName("URL")))));
       peer.ReadTitle();
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -719,6 +733,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   [UnmanagedCallersOnly]
   private static void DidFail(nint self, nint selector, nint view, nint navigation, nint error) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (From(view) is not { } peer || error == 0)
         return;
 
@@ -736,6 +751,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
 
       peer.NavigationFailed?.Invoke(peer, new(url.Length > 0 ? url : peer._loadingUrl, MapError(domain, (int)code), (int)code));
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -743,6 +759,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   [UnmanagedCallersOnly]
   private static void ObserveValue(nint self, nint selector, nint keyPath, nint target, nint change, nint context) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (From(target) is not { } peer)
         return;
 
@@ -753,6 +770,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
         peer.ReadTitle();
       }
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -787,7 +805,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   /// <remarks>An <c>NSView</c> has no <c>setEnabled:</c>, and sending it would end the process.</remarks>
   public override void SetEnabled(bool enabled) { }
 
-  /// <summary>Stops observing, forgets the view and its scripts, and takes the view out of its window.</summary>
+  /// <summary>Stops observing and forgets the view and its scripts; the base class releases the view.</summary>
   public override void Dispose() {
     if (!_disposed) {
       _disposed = true;
@@ -813,12 +831,9 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
         CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("setNavigationDelegate:"), 0);
         CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("setUIDelegate:"), 0);
         CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("stopLoading"));
-        CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("removeFromSuperview"));
       }
 
       base.Dispose();
-      if (view != 0)
-        CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("release"));
     }
   }
 }

@@ -79,6 +79,7 @@ internal static unsafe class CocoaApplicationDelegate {
   [UnmanagedCallersOnly]
   private static nint ShouldTerminate(nint self, nint selector, nint app) {
     try {
+      using var held = CocoaLifetime.Hold();
       _sessionEnds = false;
       if (!IsSessionEnd(CurrentQuitReason()))
         return _TerminateNow;
@@ -86,6 +87,7 @@ internal static unsafe class CocoaApplicationDelegate {
       _sessionEnds = Application.QuerySessionEnd();
       return _sessionEnds ? _TerminateNow : _TerminateCancel;
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
 
@@ -95,9 +97,11 @@ internal static unsafe class CocoaApplicationDelegate {
   [UnmanagedCallersOnly]
   private static void WillTerminate(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (_sessionEnds)
         Application.EndSession(loopReturns: false);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }

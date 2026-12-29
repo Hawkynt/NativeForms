@@ -101,11 +101,13 @@ internal static unsafe class CocoaAction {
   [UnmanagedCallersOnly]
   private static void Perform(nint self, nint selector, nint sender) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (self == _shared)
         (CocoaFocus.PeerOf(sender) as CocoaControlPeer)?.OnAction();
       else if (_handlers.TryGetValue(self, out var handler))
         handler();
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -113,8 +115,10 @@ internal static unsafe class CocoaAction {
   [UnmanagedCallersOnly]
   private static void MenuOpened(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       ComboOf(notification)?.OnDropDownOpened();
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -122,8 +126,10 @@ internal static unsafe class CocoaAction {
   [UnmanagedCallersOnly]
   private static void MenuClosed(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       ComboOf(notification)?.OnDropDownClosed();
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -232,9 +238,11 @@ internal static unsafe class CocoaAppearanceObserver {
   [UnmanagedCallersOnly]
   private static void ObserveValue(nint self, nint selector, nint keyPath, nint changed, nint change, nint context) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (_handlers.TryGetValue(self, out var handler))
         handler();
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -399,9 +407,11 @@ internal static unsafe class CocoaTextViewDelegate {
   [UnmanagedCallersOnly]
   private static void SelectionDidChange(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (_selections.TryGetValue(self, out var handler))
         handler();
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -410,10 +420,12 @@ internal static unsafe class CocoaTextViewDelegate {
   [UnmanagedCallersOnly]
   private static void TextDidChange(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       // The notification's object is the text view or the field, which the box is registered under.
       var editor = CocoaRuntime.SendPointer(notification, CocoaRuntime.sel_registerName("object"));
       CocoaTextBoxPeer.BoxOf(editor)?.OnTextChanged();
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -421,12 +433,14 @@ internal static unsafe class CocoaTextViewDelegate {
   [UnmanagedCallersOnly]
   private static byte ClickedOnLink(nint self, nint selector, nint textView, nint link, nint index) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (!_handlers.TryGetValue(self, out var handler) || UrlOf(link) is not { Length: > 0 } url)
         return 0;
 
       handler(url, (int)index);
       return 1; // handled here, so AppKit does not also open it
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
 
@@ -446,6 +460,7 @@ internal static unsafe class CocoaTextViewDelegate {
   [UnmanagedCallersOnly]
   private static byte ShouldChangeText(nint self, nint selector, nint textView, CocoaRuntime.NSRange range, nint replacement) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (_guards.TryGetValue(self, out var mayChange) && !mayChange(range))
         return 0;
 
@@ -457,6 +472,7 @@ internal static unsafe class CocoaTextViewDelegate {
       var current = (int)CocoaRuntime.SendInteger(content, CocoaRuntime.sel_registerName("length"));
       return current - (int)range.Length + added <= limit ? (byte)1 : (byte)0;
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
 

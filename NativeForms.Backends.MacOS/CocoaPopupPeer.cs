@@ -32,7 +32,7 @@ internal sealed partial class CocoaPopupPeer : IPopupPeer {
   private static readonly List<CocoaPopupPeer> _open = [];
 
   private readonly CocoaCanvasPeer _canvas = new();
-  private readonly nint _window;
+  private nint _window;
   private Rectangle _bounds;
   private bool _shown;
 
@@ -304,6 +304,9 @@ internal sealed partial class CocoaPopupPeer : IPopupPeer {
     this.Hide();
     this.HostsControls = false;
     _canvas.Dispose();
+    var window = _window;
+    _window = 0;
+    CocoaLifetime.Release(window);
   }
 
   /// <summary>
@@ -343,8 +346,8 @@ internal sealed class CocoaNotifyIconPeer : INotifyIconPeer {
   /// <summary>NSVariableStatusItemLength: the item is as wide as what it shows.</summary>
   private const double _Variable = -1;
 
-  private readonly nint _item;
-  private readonly nint _target;
+  private nint _item;
+  private nint _target;
   private nint _image;
 
   public CocoaNotifyIconPeer() {
@@ -535,16 +538,16 @@ internal sealed class CocoaNotifyIconPeer : INotifyIconPeer {
   public void Dispose() {
     this.ForgetNote();
     CocoaAction.Forget(_target);
-    if (_image != 0)
-      CocoaRuntime.SendVoid(_image, CocoaRuntime.sel_registerName("release"));
+    if (this.Button() is { } button)
+      CocoaRuntime.SendVoid(button, CocoaRuntime.sel_registerName("setTarget:"), 0);
 
-    if (_item == 0)
-      return;
+    var (item, target, image) = (_item, _target, _image);
+    _item = _target = _image = 0;
+    if (item != 0 && CocoaRuntime.SendToClass("NSStatusBar", "systemStatusBar") is var bar and not 0)
+      CocoaRuntime.SendVoid(bar, CocoaRuntime.sel_registerName("removeStatusItem:"), item);
 
-    var bar = CocoaRuntime.SendToClass("NSStatusBar", "systemStatusBar");
-    if (bar != 0)
-      CocoaRuntime.SendVoid(bar, CocoaRuntime.sel_registerName("removeStatusItem:"), _item);
-
-    CocoaRuntime.SendVoid(_item, CocoaRuntime.sel_registerName("release"));
+    CocoaLifetime.Release(item);
+    CocoaLifetime.Release(target);
+    CocoaLifetime.Release(image);
   }
 }

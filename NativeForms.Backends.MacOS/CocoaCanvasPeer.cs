@@ -28,7 +28,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// <summary>Whether the view is an owner-drawn surface.</summary>
   internal static bool IsCanvas(nint view) => CanvasOf(view) is not null;
 
-  private readonly nint _view;
+  private nint _view;
   private Rectangle _bounds;
 
   public CocoaCanvasPeer() {
@@ -84,8 +84,10 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
         view,
         0);
 
-    if (area != 0)
+    if (area != 0) {
       CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("addTrackingArea:"), area);
+      CocoaLifetime.HandOver(area);
+    }
   }
 
   /// <summary>
@@ -288,12 +290,14 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnMouseDown(nint self, nint selector, nint theEvent) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (CanvasOf(self) is not { } canvas)
         return;
 
       var at = LocationOf(self, theEvent);
       canvas.MouseDown?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -301,12 +305,14 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnMouseUp(nint self, nint selector, nint theEvent) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (CanvasOf(self) is not { } canvas)
         return;
 
       var at = LocationOf(self, theEvent);
       canvas.MouseUp?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -314,12 +320,14 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnOtherMouseDown(nint self, nint selector, nint theEvent) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (CanvasOf(self) is not { } canvas)
         return;
 
       var at = LocationOf(self, theEvent);
       canvas.MouseDown?.Invoke(canvas, new(OtherButtonOf(theEvent), at.X, at.Y, 0, ModifiersOf(theEvent)));
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -327,12 +335,14 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnOtherMouseUp(nint self, nint selector, nint theEvent) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (CanvasOf(self) is not { } canvas)
         return;
 
       var at = LocationOf(self, theEvent);
       canvas.MouseUp?.Invoke(canvas, new(OtherButtonOf(theEvent), at.X, at.Y, 0, ModifiersOf(theEvent)));
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -350,6 +360,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnMouseMoved(nint self, nint selector, nint theEvent) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (CanvasOf(self) is not { } canvas)
         return;
 
@@ -358,6 +369,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
       canvas.MouseMove?.Invoke(canvas, motion);
       canvas.PointerMove?.Invoke(canvas, motion);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -365,11 +377,13 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnMouseExited(nint self, nint selector, nint theEvent) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (CanvasOf(self) is { } canvas) {
         canvas.MouseLeave?.Invoke(canvas, EventArgs.Empty);
         canvas.PointerLeave?.Invoke(canvas, EventArgs.Empty);
       }
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -377,6 +391,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnRightMouseDown(nint self, nint selector, nint theEvent) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (CanvasOf(self) is not { } canvas)
         return;
 
@@ -384,6 +399,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
       canvas.MouseDown?.Invoke(canvas, new(MouseButtons.Right, at.X, at.Y, 0, ModifiersOf(theEvent)));
       canvas.ContextMenuRequested?.Invoke(canvas, new(at));
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -391,6 +407,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void OnScrollWheel(nint self, nint selector, nint theEvent) {
     try {
+      using var held = CocoaLifetime.Hold();
       var at = LocationOf(self, theEvent);
       // AppKit reports the wheel in points; the toolkit counts notches of 120 like every other backend.
       var delta = (int)(CocoaRuntime.SendDouble(theEvent, CocoaRuntime.sel_registerName("scrollingDeltaY")) * 120);
@@ -401,6 +418,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
                && CocoaRuntime.SendPointer(self, CocoaRuntime.sel_registerName("nextResponder")) is var next and not 0)
         CocoaRuntime.SendVoid(next, CocoaRuntime.sel_registerName("scrollWheel:"), theEvent); // a bare host has no use for it
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -408,6 +426,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void KeyDownEvent(nint self, nint selector, nint theEvent) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (CanvasOf(self) is not { } canvas)
         return;
 
@@ -426,6 +445,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
         if (!char.IsControl(c))
           canvas.KeyPress?.Invoke(canvas, new(c));
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -433,9 +453,11 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void KeyUpEvent(nint self, nint selector, nint theEvent) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (CanvasOf(self) is { } canvas && !CameFromWidget(theEvent))
         canvas.KeyUp?.Invoke(canvas, new(KeyOf(theEvent), ModifiersOf(theEvent)));
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -581,6 +603,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static void DrawRect(nint self, nint selector, CocoaRuntime.CGRect dirty) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (CanvasOf(self) is not { } canvas) {
         // A window's content view is of this class too, with no canvas behind it: it paints the
         // window's background image, if the window has one.
@@ -598,6 +621,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
       using var graphics = new CocoaGraphics(context);
       canvas.Paint?.Invoke(canvas, new(graphics, area));
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -692,6 +716,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   [System.Runtime.InteropServices.UnmanagedCallersOnly]
   private static nint AccessibilityHelp(nint self, nint selector) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (CanvasOf(self) is not { } canvas)
         return 0;
 
@@ -710,6 +735,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
 
       return CocoaRuntime.SendPointer(text, CocoaRuntime.sel_registerName("autorelease"));
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
 
@@ -719,7 +745,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// <inheritdoc/>
   /// <remarks>Parked for the view's own <see cref="ResetCursorRects"/> to claim, since AppKit asks
   /// rather than being told.</remarks>
-  public void SetCursor(Cursor cursor) => CocoaCursor.Apply(_view, cursor);
+  public void SetCursor(Cursor cursor) => CocoaCursor.Apply(_view, cursor, this);
 
   /// <inheritdoc/>
   /// <remarks>
@@ -775,10 +801,10 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   public void SetColors(Color foreColor, Color backColor) { }
 
   public void Dispose() {
-    if (_view == 0)
-      return;
-
-    CocoaFocus.Forget(_view, this);
-    CocoaCursor.Forget(_view);
+    var view = _view;
+    _view = 0;
+    CocoaFocus.Forget(view, this);
+    CocoaCursor.Forget(view, this);
+    CocoaLifetime.Discard(view);
   }
 }

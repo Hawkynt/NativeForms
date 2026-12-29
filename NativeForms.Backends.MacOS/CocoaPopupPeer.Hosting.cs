@@ -72,6 +72,12 @@ internal sealed partial class CocoaPopupPeer {
     return true;
   }
 
+  /// <summary>The window is about to be released, so nobody gives it the keyboard back.</summary>
+  internal static void WindowGone(nint window) {
+    if (window != 0 && _keyOwner == window)
+      _keyOwner = 0;
+  }
+
   /// <summary>Gives the keyboard back to the form's window when the popup that has it hides.</summary>
   private void ReturnKey() {
     if (!ReferenceEquals(_key, this))

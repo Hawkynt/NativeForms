@@ -72,7 +72,7 @@ internal static unsafe class CocoaTyping {
   /// <summary>Lets go of the field editor lent in a window whose delegate is going.</summary>
   internal static void Forget(nint windowDelegate) {
     if (_fieldEditors.TryRemove(windowDelegate, out var editor))
-      CocoaRuntime.SendVoid(editor, CocoaRuntime.sel_registerName("release"));
+      CocoaLifetime.Release(editor); // it may be typing the key that closed the window
   }
 
   private static void EnsureClass() {
@@ -108,6 +108,7 @@ internal static unsafe class CocoaTyping {
   [UnmanagedCallersOnly]
   private static void InsertText(nint self, nint selector, nint text, CocoaRuntime.NSRange range) {
     try {
+      using var held = CocoaLifetime.Hold();
       var box = CocoaTextBoxPeer.EditingBox(self);
       var typed = box is null || text == 0 ? null : ReadText(text);
       var replacement = typed is null ? null : box!.FilterTyped(typed);
@@ -127,6 +128,7 @@ internal static unsafe class CocoaTyping {
       Inherited(self, selector, edited, range);
       CocoaNative.CFRelease(edited);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }

@@ -40,9 +40,13 @@ internal abstract class CocoaControlPeer : IControlPeer, ISpaceClickPeer, ICocoa
       if (_handle == value)
         return;
 
-      CocoaFocus.Forget(_handle, this);
+      var replaced = _handle;
+      CocoaFocus.Forget(replaced, this);
       _handle = value;
-      CocoaFocus.Watch(_handle, this);
+      CocoaFocus.Watch(value, this);
+      CocoaCursor.Move(replaced, value, this);
+      if (CocoaPointerTarget.Forget(replaced, this))
+        CocoaPointerTarget.Track(this);
     }
   }
 
@@ -365,8 +369,8 @@ internal abstract class CocoaControlPeer : IControlPeer, ISpaceClickPeer, ICocoa
     if (this.Handle == 0)
       return;
 
-    CocoaCursor.Track(this.Handle);
-    CocoaCursor.Apply(this.Handle, cursor);
+    CocoaCursor.Track(this.Handle, this);
+    CocoaCursor.Apply(this.Handle, cursor, this);
   }
 
   /// <inheritdoc/>
@@ -381,13 +385,18 @@ internal abstract class CocoaControlPeer : IControlPeer, ISpaceClickPeer, ICocoa
   /// </remarks>
   public void ShowToolTip(string? text) => CocoaToolTip.Apply(this.Handle, text);
 
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The peer owns the one reference its view was made with and gives it back here (#1138). The view is forgotten
+  /// first, so nothing AppKit still says about it finds the peer, and nothing the peer is still asked reaches the view.
+  /// </remarks>
   public virtual void Dispose() {
     if (ReferenceEquals(_pressedBySpace, this))
       _pressedBySpace = null;
 
-    CocoaFocus.Forget(this.Handle, this);
-    CocoaCursor.Forget(this.Handle);
-    CocoaPointerTarget.Forget(this.Handle);
+    var view = this.Handle;
+    this.Handle = 0;
+    CocoaLifetime.Discard(view);
   }
 
   /// <inheritdoc/>
@@ -618,6 +627,7 @@ internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
     if (superview != 0)
       CocoaRuntime.SendVoid(superview, CocoaRuntime.sel_registerName("replaceSubview:with:"), replaced, replacement);
 
+    CocoaLifetime.Discard(replaced);
     this.SetBounds(this.BoundsValue);
     this.Apply();
   }
@@ -1237,6 +1247,7 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
 
     var carried = this.GetText();
     var replaced = this.Handle;
+    Unhook(_textView != 0 ? _textView : replaced);
     CocoaFocus.Forget(_textView, this);
     _textView = editor;
     this.Handle = host;
@@ -1246,6 +1257,7 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
     if (superview != 0)
       CocoaRuntime.SendVoid(superview, CocoaRuntime.sel_registerName("replaceSubview:with:"), replaced, host);
 
+    CocoaLifetime.Discard(replaced);
     this.SetBounds(this.BoundsValue);
     this.SetText(carried);
     this.SetEnabled(_enabled);
@@ -1521,6 +1533,7 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
     CocoaRuntime.SendVoid(scroll, CocoaRuntime.sel_registerName("setHasVerticalScroller:"), true);
     CocoaRuntime.SendVoid(scroll, CocoaRuntime.sel_registerName("setAutohidesScrollers:"), true);
     CocoaRuntime.SendVoid(scroll, CocoaRuntime.sel_registerName("setDocumentView:"), view);
+    CocoaLifetime.HandOver(view);
     return (scroll, view);
   }
 
@@ -1621,15 +1634,22 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   }
 
   /// <inheritdoc/>
+  /// <remarks>An editor does not keep its delegate alive, so the delegate is taken off before it goes.</remarks>
   public override void Dispose() {
+    Unhook(_textView != 0 ? _textView : this.Handle);
     CocoaFocus.Forget(_textView, this);
     CocoaTextViewDelegate.Forget(_editorDelegate);
     CocoaLengthFormatter.Forget(_formatter);
-    if (_formatter != 0) {
-      CocoaRuntime.SendVoid(_formatter, CocoaRuntime.sel_registerName("release"));
-      _formatter = 0;
-    }
-
+    var (editorDelegate, formatter) = (_editorDelegate, _formatter);
+    _textView = _editorDelegate = _formatter = 0;
     base.Dispose();
+    CocoaLifetime.Release(editorDelegate);
+    CocoaLifetime.Release(formatter);
+  }
+
+  /// <summary>Takes the delegate off an editor the box is done with.</summary>
+  private static void Unhook(nint editor) {
+    if (editor != 0)
+      CocoaRuntime.SendVoid(editor, CocoaRuntime.sel_registerName("setDelegate:"), 0);
   }
 }

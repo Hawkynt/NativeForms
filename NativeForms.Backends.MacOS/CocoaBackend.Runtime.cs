@@ -16,6 +16,7 @@ public sealed partial class CocoaBackend {
   /// <inheritdoc/>
   /// <remarks>Runs the work posted from other threads, then <see cref="PumpEvents"/>, then the timers that are due.</remarks>
   public void DoEvents() {
+    using var turn = CocoaLifetime.Turn();
     while (_posted.TryDequeue(out var action))
       action();
     this.PumpEvents();

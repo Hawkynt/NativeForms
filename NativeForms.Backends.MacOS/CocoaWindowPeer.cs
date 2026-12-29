@@ -35,7 +35,7 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
   /// <summary>NSBackingStoreBuffered.</summary>
   private const nint _Buffered = 2;
 
-  private readonly nint _window;
+  private nint _window;
   private Rectangle _bounds = new(0, 0, 400, 300);
   private nint _style = _Titled | _Closable | _Miniaturizable | _Resizable;
 
@@ -59,7 +59,7 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
   private bool _maximizeBox = true;
 
   /// <summary>The window's delegate, which reports its moves and resizes (#162).</summary>
-  private readonly nint _delegate;
+  private nint _delegate;
 
   /// <summary>The user's move or resize in flight, if any (#162).</summary>
   private CocoaMoveSizeGesture _gesture;
@@ -110,6 +110,7 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
     // coordinates its children were laid out in. The same view is the external file-drop destination.
     if (_window != 0 && CocoaCanvasPeer.CreateFlippedView() is var content && content != 0) {
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setContentView:"), content);
+      CocoaLifetime.HandOver(content);
       CocoaExternalDrop.Attach(content, this);
       _contents[content] = this;
     }
@@ -403,8 +404,10 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
 
     if (_window != 0) {
       CocoaWindowDelegate.Detach(_window, _delegate);
+      _delegate = 0;
       var content = CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView"));
       CocoaExternalDrop.Forget(content);
+      CocoaCursor.Forget(content, this);
       _backgrounds.TryRemove(content, out _);
       _contents.TryRemove(content, out _);
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("close"));
@@ -477,6 +480,7 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
   }
 
   public void SetWindowState(FormWindowState state) {
+    var previous = _windowState;
     _windowState = state;
     if (_window == 0)
       return;
@@ -490,7 +494,11 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
           CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("zoom:"), 0);
         break;
       default:
-        CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("deminiaturize:"), 0);
+        // Only a window that is in the Dock or on its way there: the window server answers later, and AppKit then
+        // brings the window to the front whatever became of it, so a form closed at once would come back (#1138).
+        if (previous == FormWindowState.Minimized || CocoaRuntime.SendBool(_window, CocoaRuntime.sel_registerName("isMiniaturized")))
+          CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("deminiaturize:"), 0);
+
         // zoom: toggles, so a zoomed window goes back to the frame it had.
         if (CocoaRuntime.SendBool(_window, CocoaRuntime.sel_registerName("isZoomed")))
           CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("zoom:"), 0);
@@ -602,7 +610,7 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
   /// </remarks>
   public void SetCursor(Cursor cursor) {
     if (_window != 0)
-      CocoaCursor.Apply(CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView")), cursor);
+      CocoaCursor.Apply(CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView")), cursor, this);
   }
 
   /// <inheritdoc/>
@@ -770,7 +778,18 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
 
   public void SetQuitsOnClose(bool quits) => _quitsOnClose = quits;
 
-  public void Dispose() => this.Close();
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The peer owns the window, which takes its content view along (#1138). A window closed by a button of its own is
+  /// still sending that button's event, and the release waits for it.
+  /// </remarks>
+  public void Dispose() {
+    this.Close();
+    var window = _window;
+    _window = 0;
+    CocoaPopupPeer.WindowGone(window);
+    CocoaLifetime.Release(window);
+  }
 
   /// <summary>Keeps the compiler from warning that these are never raised while AppKit events are pending.</summary>
   private void Unused() {

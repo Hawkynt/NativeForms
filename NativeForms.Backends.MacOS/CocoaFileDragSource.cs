@@ -281,6 +281,7 @@ internal static unsafe class CocoaFileDragSource {
   [UnmanagedCallersOnly]
   private static void Ended(nint self, nint selector, nint session, CocoaRuntime.CGPoint screenPoint, nuint operation) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (!_sessions.TryRemove(self, out var state))
         return;
 
@@ -293,6 +294,7 @@ internal static unsafe class CocoaFileDragSource {
 
       state.Completed(ToEffects(operation) & state.Allowed);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }

@@ -27,18 +27,17 @@ internal static unsafe partial class CocoaCursor {
   /// <summary>What each view wants under the pointer, by view pointer.</summary>
   private static readonly ConcurrentDictionary<nint, Entry> _byView = new();
 
-  /// <summary>The cursor-update target watching a native widget, by view pointer.</summary>
-  private static readonly ConcurrentDictionary<nint, nint> _targetsByView = new();
+  /// <summary>The cursor-update target and its tracking area on a native widget and the peer they are for, by view pointer.</summary>
+  private static readonly ConcurrentDictionary<nint, (object Owner, nint Target, nint Area)> _targetsByView = new();
 
   /// <summary>Which view a cursor-update target speaks for, by target pointer.</summary>
   private static readonly ConcurrentDictionary<nint, nint> _viewsByTarget = new();
 
-  /// <summary>A resolved shape, and whether this backend owns it and must release it.</summary>
-  /// <remarks>
-  /// The stock shapes are AppKit's own singletons and are borrowed; a custom bitmap cursor is built
-  /// here with <c>alloc</c>/<c>init…</c> and is therefore ours to release when it is replaced.
-  /// </remarks>
-  private readonly record struct Entry(nint Cursor, bool Owned);
+  /// <summary>A resolved shape with the reference this map holds, and the peer it is for.</summary>
+  private readonly record struct Entry(nint Cursor, object Owner);
+
+  /// <summary>Which peer's shape a view has; for the tests of an address in use again.</summary>
+  internal static object? OwnerOf(nint view) => _byView.TryGetValue(view, out var entry) ? entry.Owner : null;
 
   /// <summary>
   /// Records the shape <paramref name="view"/> wants and asks AppKit to pick it up.
@@ -49,37 +48,66 @@ internal static unsafe partial class CocoaCursor {
   /// to rebuild its cursor rectangles on every step across a control would cost far more than the
   /// property is worth.
   /// </remarks>
-  internal static void Apply(nint view, Cursor? cursor) {
+  internal static void Apply(nint view, Cursor? cursor, object owner) {
     if (view == 0)
       return;
 
-    var resolved = Resolve(cursor);
+    var (resolved, created) = Resolve(cursor);
     _byView.TryGetValue(view, out var previous);
-    if (previous.Cursor == resolved.Cursor && !resolved.Owned)
+    if (previous.Cursor == resolved && !created && (resolved == 0 || previous.Owner == owner))
       return;
 
-    if (previous.Owned && previous.Cursor != 0)
-      CocoaRuntime.SendVoid(previous.Cursor, CocoaRuntime.sel_registerName("release"));
+    // A stock shape is only borrowed, and the pool of this turn may be all that keeps it.
+    if (!created && resolved != 0)
+      CocoaRuntime.SendPointer(resolved, CocoaRuntime.sel_registerName("retain"));
 
-    if (resolved.Cursor == 0)
+    Set(view, resolved, owner);
+    CocoaLifetime.Release(previous.Cursor);
+    Invalidate(view);
+  }
+
+  /// <summary>Records the shape of a view, whose reference passes to the map.</summary>
+  internal static void Set(nint view, nint cursor, object owner) {
+    if (cursor == 0)
       _byView.TryRemove(view, out _);
     else
-      _byView[view] = resolved;
-
-    Invalidate(view);
+      _byView[view] = new(cursor, owner);
   }
 
   /// <summary>The shape a view asked for, or zero — what the canvas's <c>resetCursorRects</c> reads.</summary>
   internal static nint For(nint view)
       => _byView.TryGetValue(view, out var entry) ? entry.Cursor : 0;
 
-  /// <summary>Drops a disposed view's shape, releasing it if this backend built it.</summary>
-  internal static void Forget(nint view) {
-    if (view != 0 && _byView.TryRemove(view, out var entry) && entry.Owned && entry.Cursor != 0)
-      CocoaRuntime.SendVoid(entry.Cursor, CocoaRuntime.sel_registerName("release"));
+  /// <summary>
+  /// Drops and releases the shape <paramref name="owner"/> gave a view and what watched the view for it. The entry of
+  /// another peer, whose view was put at the same address since, stays.
+  /// </summary>
+  internal static void Forget(nint view, object owner) {
+    if (view == 0)
+      return;
 
-    if (view != 0 && _targetsByView.TryRemove(view, out var target))
-      _viewsByTarget.TryRemove(target, out _);
+    if (_byView.TryGetValue(view, out var entry) && entry.Owner == owner && _byView.TryRemove(view, out _))
+      CocoaLifetime.Release(entry.Cursor);
+
+    if (!_targetsByView.TryGetValue(view, out var tracked) || tracked.Owner != owner || !_targetsByView.TryRemove(view, out _))
+      return;
+
+    _viewsByTarget.TryRemove(tracked.Target, out _);
+    if (tracked.Area != 0)
+      CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("removeTrackingArea:"), tracked.Area);
+
+    CocoaLifetime.Release(tracked.Area);
+    CocoaLifetime.Release(tracked.Target); // after the area, which does not keep its owner alive
+  }
+
+  /// <summary>Gives the shape of a view to the one that replaces it; to none, when there is no replacement.</summary>
+  internal static void Move(nint replaced, nint replacement, object owner) {
+    if (replaced != 0 && replacement != 0 && _byView.TryGetValue(replaced, out var entry) && entry.Owner == owner && _byView.TryRemove(replaced, out _)) {
+      Set(replacement, entry.Cursor, owner);
+      Track(replacement, owner);
+    }
+
+    Forget(replaced, owner);
   }
 
   /// <summary>
@@ -92,7 +120,7 @@ internal static unsafe partial class CocoaCursor {
   /// the reason the canvas's hover area gives: the widget is built at 1x1 and moved by every layout
   /// afterwards, so a rectangle passed once would drift away from the control it was meant for.
   /// </remarks>
-  internal static void Track(nint view) {
+  internal static void Track(nint view, object owner) {
     if (view == 0 || CocoaCanvasPeer.IsOwnView(view) || _targetsByView.ContainsKey(view))
       return;
 
@@ -114,6 +142,7 @@ internal static unsafe partial class CocoaCursor {
             target,
             0);
 
+    _targetsByView[view] = (owner, target, area);
     if (area != 0)
       CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("addTrackingArea:"), area);
   }
@@ -144,7 +173,7 @@ internal static unsafe partial class CocoaCursor {
   /// arrow here either.
   /// </para>
   /// </remarks>
-  private static Entry Resolve(Cursor? cursor) {
+  private static (nint Cursor, bool Created) Resolve(Cursor? cursor) {
     if (cursor is null)
       return default;
 
@@ -162,7 +191,7 @@ internal static unsafe partial class CocoaCursor {
       _ => "arrowCursor",
     };
 
-    return new(CocoaRuntime.SendToClass("NSCursor", name), false);
+    return (CocoaRuntime.SendToClass("NSCursor", name), false);
   }
 
   /// <summary>Builds an <c>NSCursor</c> from a custom cursor's own pixels and hotspot.</summary>
@@ -171,7 +200,7 @@ internal static unsafe partial class CocoaCursor {
   /// at the top left, which is the corner the toolkit counts from as well. The image is released
   /// once the cursor holds it, so the pair is one object to account for rather than two.
   /// </remarks>
-  private static Entry Custom(Cursor cursor) {
+  private static (nint Cursor, bool Created) Custom(Cursor cursor) {
     if (cursor.Pixels is not { } pixels)
       return default;
 
@@ -189,7 +218,7 @@ internal static unsafe partial class CocoaCursor {
             new() { X = cursor.HotspotX, Y = cursor.HotspotY });
 
     CocoaRuntime.SendVoid(image, CocoaRuntime.sel_registerName("release"));
-    return new(built, built != 0);
+    return (built, built != 0);
   }
 
   /// <summary>The run-time class answering <c>cursorUpdate:</c>, built on first use.</summary>
@@ -207,7 +236,6 @@ internal static unsafe partial class CocoaCursor {
       return 0;
 
     _viewsByTarget[target] = view;
-    _targetsByView[view] = target;
     return target;
   }
 
