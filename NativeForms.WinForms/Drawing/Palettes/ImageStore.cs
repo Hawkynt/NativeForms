@@ -38,7 +38,10 @@ internal sealed class ImageStore(PixelFormat format, ColorPalette? palette = nul
   }
 
   /// <summary>The image's pixels as ARGB, an indexed one's from its palette, alpha included.</summary>
-  public static int[] Source(IImage image) => Of(image) is { Indices: { } indices } store ? store.Colors(indices) : ImageEditCompat.Pixels(image);
+  public static int[] Source(IImage image) {
+    BitmapMemory.Load(image);
+    return Of(image) is { Indices: { } indices } store ? store.Colors(indices) : ImageEditCompat.Pixels(image);
+  }
 
   /// <summary>The palette's colours of the indices; an index it does not have is black, as in GDI+.</summary>
   public int[] Colors(ReadOnlySpan<byte> indices) {

@@ -429,6 +429,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return graphics;
     if (this.InPlaceImageEdit(node) is { } edited)
       return edited;
+    if (this.GdiPlusConverter(node) is { } converter)
+      return converter;
     if (this.DataBindingValue(node) is { } binding)
       return binding;
     var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;

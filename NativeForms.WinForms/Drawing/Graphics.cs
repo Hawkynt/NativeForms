@@ -33,6 +33,9 @@ public sealed partial class Graphics : IDisposable {
   private List<PointF>? _scratch;
   private IDisposable? _owned;
 
+  /// <summary>The off-screen bitmap this draws on, whose memory gets what was drawn.</summary>
+  private IBitmapSurface? _image;
+
   /// <summary>Wraps <paramref name="surface"/>.</summary>
   public Graphics(IGraphics surface) => _surface = surface ?? throw new ArgumentNullException(nameof(surface));
 
@@ -47,8 +50,9 @@ public sealed partial class Graphics : IDisposable {
     if (PixelCodec.IsIndexed(image.PixelFormat))
       throw new ArgumentException("A Graphics object cannot be created from an image that has an indexed pixel format.", nameof(image));
 
+    BitmapMemory.Load(image);
     return image is IBitmapSurface bitmap
-      ? new(bitmap.Graphics)
+      ? new(bitmap.Graphics) { _image = bitmap }
       : throw new ArgumentException("Only an off-screen bitmap (Bitmaps.Create, IPlatformBackend.CreateBitmapSurface) can be drawn on.", nameof(image));
   }
 
@@ -532,13 +536,18 @@ public sealed partial class Graphics : IDisposable {
       created.Dispose();
     _owned?.Dispose();
     _owned = null;
+    this.Flush();
+    _image = null;
   }
 
-  /// <summary>Does nothing: every call draws at once.</summary>
-  public void Flush() { }
+  /// <summary>Every call draws at once; a bitmap over a caller's memory writes there what was drawn so far.</summary>
+  public void Flush() {
+    if (_image is { } image)
+      BitmapMemory.Save(image);
+  }
 
-  /// <summary>Does nothing: every call draws at once.</summary>
-  public void Flush(FlushIntention intention) { }
+  /// <summary>As <see cref="Flush()"/>, whatever is intended.</summary>
+  public void Flush(FlushIntention intention) => this.Flush();
 
   /// <summary>The colour itself: every surface draws in true colour.</summary>
   public Color GetNearestColor(Color color) => color;
@@ -1222,10 +1231,12 @@ public sealed partial class Graphics : IDisposable {
   /// What the surface can paint of an image: the frame <c>SelectActiveFrame</c> chose or the one an <see cref="AnimatedImage"/> shows now, as the running
   /// backend's bitmap (kept by the image). Every picture a converted project reads from its resources is one.
   /// </summary>
-  internal static IImage Frame(IImage image)
-    => image is AnimatedImage animated && FontCompat.Backend() is { } backend
+  internal static IImage Frame(IImage image) {
+    BitmapMemory.Load(image);
+    return image is AnimatedImage animated && FontCompat.Backend() is { } backend
       ? animated.FrameImage(backend, animated.HeldFrame < 0 && ImageFile.Of(image) is { Selected: >= 0 and var selected } ? selected : animated.FrameIndex)
       : image;
+  }
 
   /// <summary>Draws the image scaled into the rectangle.</summary>
   /// <remarks>Under a rotation or shear the surface draws it through the world transform.</remarks>

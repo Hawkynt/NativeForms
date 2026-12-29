@@ -45,6 +45,12 @@ public sealed class ImageFormat(Guid guid) : IEquatable<ImageFormat> {
   /// <summary>WebP.</summary>
   public static ImageFormat Webp { get; } = new(new("b96b3cb7-0728-11d3-9d7b-0000f81ef32e"));
 
+  /// <summary>The formats by GDI+'s names, in its order.</summary>
+  internal static (string Name, ImageFormat Format)[] Named { get; } = [
+    ("MemoryBMP", MemoryBmp), ("Bmp", Bmp), ("Emf", Emf), ("Wmf", Wmf), ("Gif", Gif), ("Jpeg", Jpeg), ("Png", Png),
+    ("Tiff", Tiff), ("Exif", Exif), ("Icon", Icon), ("Heif", Heif), ("Webp", Webp),
+  ];
+
   /// <summary>Whether <paramref name="other"/> names the same format.</summary>
   public bool Equals(ImageFormat? other) => other is not null && other.Guid == guid;
 
@@ -56,10 +62,7 @@ public sealed class ImageFormat(Guid guid) : IEquatable<ImageFormat> {
 
   /// <summary>The format's name as GDI+ gives it (<c>MemoryBMP</c>, <c>Png</c>, …), or <c>[ImageFormat: guid]</c>.</summary>
   public override string ToString() {
-    (ImageFormat Format, string Name)[] names = [
-      (MemoryBmp, "MemoryBMP"), (Bmp, "Bmp"), (Emf, "Emf"), (Wmf, "Wmf"), (Gif, "Gif"), (Jpeg, "Jpeg"), (Png, "Png"),
-      (Tiff, "Tiff"), (Exif, "Exif"), (Icon, "Icon"), (Heif, "Heif"), (Webp, "Webp")];
-    foreach (var (format, name) in names)
+    foreach (var (name, format) in Named)
       if (format.Guid == guid)
         return name;
     return $"[ImageFormat: {guid}]";

@@ -10,6 +10,8 @@ Encoder, EncoderParameter, EncoderParameters, ImageCodecInfo, FrameDimension, Pr
 convert System.Drawing.Common of the same repository (src/System.Drawing.Common/src/System/Drawing/Imaging): their
 members, values, GUIDs and argument checks. So do CustomLineCap, AdjustableArrowCap, GraphicsPathIterator, RegionData
 and WarpMode, QualityMode and FlushIntention (src/System.Drawing.Common/src/System/Drawing/Drawing2D).
+The converters in Converters convert those of src/System.Drawing.Common/src/System/Drawing: their texts, checks and
+messages, without the reflection.
 
 The MIT License (MIT)
 

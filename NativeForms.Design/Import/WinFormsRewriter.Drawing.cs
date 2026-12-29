@@ -125,8 +125,9 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>
-  /// <c>new Bitmap(…)</c> of a file, a stream or another image, as the package's <c>Bitmaps</c>: the loaded image, or
-  /// an off-screen bitmap with the image drawn on it; <see langword="null"/> for any other constructor.
+  /// <c>new Bitmap(…)</c> of a file, a stream, a resource or another image, as the package's <c>Bitmaps</c>: the loaded
+  /// image, or an off-screen bitmap with the image drawn on it; over the caller's pixels, an off-screen bitmap that
+  /// takes them up; <see langword="null"/> for any other constructor.
   /// </summary>
   private ExpressionSyntax? BitmapCreation(BaseObjectCreationExpressionSyntax node, BaseObjectCreationExpressionSyntax result) {
     if (designer || node.ArgumentList?.Arguments is not { Count: > 0 } original || result.ArgumentList?.Arguments is not { Count: > 0 } visited)
@@ -135,20 +136,24 @@ internal sealed partial class WinFormsRewriter {
       return null;
 
     // The flag of (string, bool) and (Stream, bool) asks for colour management, which NativeForms does not apply.
-    var arguments = method == "Create" ? string.Join(", ", visited) : visited[0].ToString();
+    var arguments = method is "Create" or "FromResource" ? string.Join(", ", visited) : visited[0].ToString();
     this.Record(node, "Bitmap", method == "Create"
-      ? "Use Bitmaps.Create: an off-screen bitmap with the image drawn on it; transparent parts come out white."
+      ? original.Count == 5
+        ? "Use Bitmaps.Create: an off-screen bitmap that takes up the pixels in memory when it is drawn or read, without their transparency; call Bitmaps.Refresh(bitmap) after writing there when a control shows it."
+        : "Use Bitmaps.Create: an off-screen bitmap with the image drawn on it; transparent parts come out white."
       : $"Use Bitmaps.{method}: the loaded image, which never changes; set pixels on a Bitmaps.Create copy.");
     return ParseExpression($"global::{Shim}.Bitmaps.{method}({arguments})").WithTriviaFrom(node);
   }
 
-  /// <summary>The <c>Bitmaps</c> method a <c>new Bitmap(…)</c> of a file, stream or image becomes, or <see langword="null"/>.</summary>
+  /// <summary>The <c>Bitmaps</c> method a <c>new Bitmap(…)</c> of a file, stream, resource, image or pixels becomes, or <see langword="null"/>.</summary>
   private string? BitmapLoad(SeparatedSyntaxList<ArgumentSyntax> original) {
     var type = model.GetTypeInfo(original[0].Expression).Type;
     return type switch {
       { SpecialType: SpecialType.System_String } when original.Count <= 2 => "FromFile",
       _ when Derives(type, "System.IO.Stream") && original.Count <= 2 => "FromStream",
       _ when Derives(type, "System.Drawing.Image") && original.Count <= 3 => "Create",
+      _ when Derives(type, "System.Type") && original.Count == 2 => "FromResource",
+      { SpecialType: SpecialType.System_Int32 } when original.Count == 5 => "Create",
       _ => null,
     };
   }
@@ -200,13 +205,14 @@ internal sealed partial class WinFormsRewriter {
     }
   }
 
-  /// <summary>The <c>Icons</c> method a <c>new Icon(…)</c> of a file, stream or icon becomes, or <see langword="null"/>.</summary>
+  /// <summary>The <c>Icons</c> method a <c>new Icon(…)</c> of a file, stream, resource or icon becomes, or <see langword="null"/>.</summary>
   private string? IconLoad(SeparatedSyntaxList<ArgumentSyntax> original) {
     if (original.Count is < 1 or > 3)
       return null;
     var type = model.GetTypeInfo(original[0].Expression).Type;
     return type switch {
       { SpecialType: SpecialType.System_String } => "FromFile",
+      _ when Derives(type, "System.Type") && original.Count == 2 => "FromResource",
       _ when Derives(type, "System.IO.Stream") => "FromStream",
       _ when Derives(type, "System.Drawing.Icon") && original.Count >= 2 => "Create",
       _ => null,
@@ -228,6 +234,32 @@ internal sealed partial class WinFormsRewriter {
       : $"Use Icons.{method}: the loaded entry closest to the size, which never changes.");
     this.UsesCompat = true;
     return ParseExpression($"global::{Shim}.Icons.{method}({string.Join(", ", visited)})").WithTriviaFrom(node);
+  }
+
+  /// <summary>
+  /// <c>TypeDescriptor.GetConverter(…)</c> of a font, image, icon or image format as the package's converter: the type
+  /// carries none here, so the lookup would find one that converts nothing. <see langword="null"/> for any other call.
+  /// </summary>
+  private ExpressionSyntax? GdiPlusConverter(InvocationExpressionSyntax node) {
+    if (designer || node.ArgumentList.Arguments is not [{ Expression: var asked }]
+        || model.GetSymbolInfo(node).Symbol is not IMethodSymbol { Name: "GetConverter" } method || method.ContainingType.ToDisplayString() != "System.ComponentModel.TypeDescriptor")
+      return null;
+
+    var type = asked is TypeOfExpressionSyntax named ? model.GetTypeInfo(named.Type).Type
+      : asked is IdentifierNameSyntax or MemberAccessExpressionSyntax ? model.GetTypeInfo(asked).Type : null;
+    var converter = type switch {
+      _ when Derives(type, "System.Drawing.Font") => "FontConverter",
+      _ when Derives(type, "System.Drawing.Image") => "ImageConverter",
+      _ when Derives(type, "System.Drawing.Icon") => "IconConverter",
+      _ when Derives(type, "System.Drawing.Imaging.ImageFormat") => "ImageFormatConverter",
+      _ => null,
+    };
+    if (converter is null)
+      return null;
+
+    this.Record(node, "TypeDescriptor.GetConverter", $"Use the package's {converter}: nothing is looked up by reflection.");
+    this.UsesCompat = true;
+    return ParseExpression($"new global::{Shim}.{converter}()").WithTriviaFrom(node);
   }
 
   private static bool Derives(ITypeSymbol? type, string name) {

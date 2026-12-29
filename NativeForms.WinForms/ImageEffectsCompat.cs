@@ -40,6 +40,7 @@ public static class ImageEffectsCompat {
       }
 
       ImageStore.Replace(surface, changed, area);
+      BitmapMemory.Save(image);
     }
 
     /// <summary>

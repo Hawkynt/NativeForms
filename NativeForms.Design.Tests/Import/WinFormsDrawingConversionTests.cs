@@ -1195,6 +1195,80 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_ConvertersAndPixelsInMemory_Then_TheyConvertBuildAndRun() {
+    const string drawing = """
+      using System;
+      using System.ComponentModel;
+      using System.Drawing;
+      using System.Drawing.Imaging;
+      using System.Runtime.InteropServices;
+      using System.Windows.Forms;
+      namespace Store;
+      public sealed class DirectBitmap : IDisposable {
+        public Bitmap Bitmap { get; private set; }
+        public Int32[] Bits { get; private set; }
+        private GCHandle BitsHandle;
+        public DirectBitmap(int width, int height) {
+          Bits = new Int32[width * height];
+          BitsHandle = GCHandle.Alloc(Bits, GCHandleType.Pinned);
+          Bitmap = new Bitmap(width, height, width * 4, PixelFormat.Format32bppPArgb, BitsHandle.AddrOfPinnedObject());
+        }
+        public void Dispose() { Bitmap.Dispose(); BitsHandle.Free(); }
+      }
+      public partial class Sketch : Form {
+        private Image logo;
+        private readonly TypeConverter images = TypeDescriptor.GetConverter(typeof(Bitmap));
+        public void Load() {
+          logo = new Bitmap(typeof(Sketch), "logo.png");
+          Icon = new Icon(GetType(), "app.ico");
+        }
+        public string Fonts(string text) {
+          var converter = new FontConverter();
+          Font font = (Font)converter.ConvertFromInvariantString(text);
+          Font again = (Font)TypeDescriptor.GetConverter(typeof(Font)).ConvertFromInvariantString(text);
+          string unit = new FontConverter.FontUnitConverter().ConvertToInvariantString(GraphicsUnit.Point);
+          string name = (string)new FontConverter.FontNameConverter().ConvertFrom("ari");
+          return TypeDescriptor.GetConverter(font).ConvertToInvariantString(font) + "/" + again.Size.ToString(System.Globalization.CultureInfo.InvariantCulture) + "/" + unit + "/" + name;
+        }
+        public string Pictures() {
+          using (var direct = new DirectBitmap(2, 1)) {
+            direct.Bits[1] = unchecked((int)0xFF102030);
+            byte[] bytes = (byte[])images.ConvertTo(direct.Bitmap, typeof(byte[]));
+            using (Image image = (Image)new ImageConverter().ConvertFrom(bytes)) {
+              ImageFormat format = (ImageFormat)TypeDescriptor.GetConverter(typeof(ImageFormat)).ConvertFromString("Png");
+              return image.Width + "/" + ((Bitmap)image).GetPixel(1, 0).ToArgb().ToString("x8") + "/" + format;
+            }
+          }
+        }
+        protected override void OnPaint(PaintEventArgs e) {
+          base.OnPaint(e);
+          e.Graphics.DrawImage(logo, 0, 0);
+        }
+      }
+      """;
+    var result = Convert(drawing, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Bitmaps.FromResource(typeof(Sketch), \"logo.png\")"), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Icons.FromResource(GetType(), \"app.ico\")"), code);
+      Assert.That(code, Does.Not.Contain("TypeDescriptor.GetConverter"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+    });
+
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    try {
+      Assert.That(form.GetType().GetMethod("Fonts")!.Invoke(form, ["Arial, 9.75pt, style=Bold"]), Is.EqualTo("Arial, 9.75pt, style=Bold/9.75/Point/Arial"));
+      Assert.That(form.GetType().GetMethod("Pictures")!.Invoke(form, []), Is.EqualTo("2/ff102030/Png"));
+    } finally {
+      BackendRegistry.Clear();
+    }
+  }
+
+  [Test]
   public void Given_ContainersPartsOfImagesAndWhatFits_Then_TheyConvertBuildAndRun() {
     const string drawing = """
       using System;
@@ -1770,8 +1844,7 @@ internal sealed class WinFormsDrawingConversionTests {
     Assert.Multiple(() => {
       Assert.That(code, Does.Not.Contain("new global::Hawkynt.NativeForms.Drawing.IImage"), code);
       Assert.That(code, Does.Contain("Bitmaps.Create(16, 16)").And.Contain("Bitmaps.Create(32, 2)"), code);
-      Assert.That(code, Does.Match(@"#if WINFORMS_ORIGINAL\s+public Bitmap Resource\("), code);
-      Assert.That(result.Report.Items.Single(i => i.Item == "Resource").Detail, Does.Contain("Bitmap..ctor(Type, String)"));
+      Assert.That(code, Does.Contain("Bitmaps.FromResource(typeof(Sketch), \"logo.png\")").And.Not.Contain("WINFORMS_ORIGINAL"), code);
       Assert.That(() => Run(result.Files), Throws.Nothing);
     });
   }
@@ -1886,7 +1959,7 @@ internal sealed class WinFormsDrawingConversionTests {
         continue;
       var available = shim.GetMembers().Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
       foreach (var member in type.AllMembers ? members.Where(type.Maps) : type.Members.Where(m => m.IsMapped).Select(m => m.Source))
-        if (!available.Contains(member))
+        if (!available.Contains(member) && GdiPlusMapping.Default.Types.All(t => t.Source != $"{type.Source}.{member}"))
           problems.Add($"{type.Source}.{member}: {target} has no {member}");
     }
 

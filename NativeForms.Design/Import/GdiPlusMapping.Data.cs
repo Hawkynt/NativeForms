@@ -35,14 +35,11 @@ public sealed partial class GdiPlusMapping {
   /// <summary>Why digit substitution has no counterpart.</summary>
   internal const string NoDigitSubstitution = "Digits are shaped by the platform's text engine for the user's locale; there is no per-string substitution to set.";
 
-  /// <summary>Why the GDI+ type converters have no counterpart.</summary>
-  internal const string NoTypeConverters = "A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.";
-
   /// <summary>Why <c>StringUnit</c> has no counterpart.</summary>
   internal const string NoStringUnit = "No public member takes a StringUnit: text is measured and drawn in pixels.";
 
   /// <summary>The notes of members and types that are out of scope for good, not merely unsupported yet.</summary>
-  internal static readonly HashSet<string> OutOfScopeNotes = [Win32Handles, NoCmyk, NoMetafiles, NoScreen, NoDeviceContext, NoDesignerChrome, NoExecutableIcons, NoDigitSubstitution, NoTypeConverters, NoStringUnit];
+  internal static readonly HashSet<string> OutOfScopeNotes = [Win32Handles, NoCmyk, NoMetafiles, NoScreen, NoDeviceContext, NoDesignerChrome, NoExecutableIcons, NoDigitSubstitution, NoStringUnit];
 
   private static GdiPlusMemberMap No(string member, string area, string note) => new(member, WinFormsTier.Unsupported, area, note);
 
@@ -226,11 +223,8 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.SystemColors", "Hawkynt.NativeForms.WinForms.Drawing.SystemColors", "pens and brushes") {
-      Note = "In code-behind, read from the NativeForms theme (application theme, else the desktop's); colours the theme has no role for keep System.Drawing's value. Designer files keep System.Drawing.SystemColors.",
+      Note = "In code-behind, read from the NativeForms theme (application theme, else the desktop's); colours the theme has no role for keep System.Drawing's value. `UseAlternativeColorSet` gives .NET's dark set whatever the theme is. Designer files keep System.Drawing.SystemColors.",
       AllMembers = true,
-      Members = [
-        No("UseAlternativeColorSet", "pens and brushes", "Dark mode follows the NativeForms theme."),
-      ],
     },
     new("System.Drawing.Drawing2D.LinearGradientBrush", "Hawkynt.NativeForms.WinForms.Drawing.LinearGradientBrush", "gradients") {
       Note = "A rectangle is filled with IGraphics.FillGradient along the axis nearer the brush's angle; other shapes in the middle colour. Shaped by a blend, made of several colours, transformed or mirrored, the gradient is computed into device pixels at the brush's angle, through its transform, tiled beyond its rectangle, and fills every shape through a PixelPattern.",
@@ -808,23 +802,29 @@ public sealed partial class GdiPlusMapping {
     new("System.Drawing.Imaging.CachedBitmap", null, "images") {
       Note = NoDeviceContext,
     },
-    new("System.Drawing.FontConverter", null, "text") {
-      Note = NoTypeConverters,
+    new("System.Drawing.FontConverter", "Hawkynt.NativeForms.WinForms.Drawing.FontConverter", "text") {
+      AllMembers = true,
+      Note = "A font to and from its text and properties; sizes are read as points, whatever their unit. `TypeDescriptor.GetConverter(typeof(Font))` becomes `new FontConverter()`.",
     },
-    new("System.Drawing.FontConverter.FontNameConverter", null, "text") {
-      Note = NoTypeConverters,
+    new("System.Drawing.FontConverter.FontNameConverter", "Hawkynt.NativeForms.WinForms.Drawing.FontNameConverter", "text") {
+      AllMembers = true,
+      Note = "The installed families by name.",
     },
-    new("System.Drawing.FontConverter.FontUnitConverter", null, "text") {
-      Note = NoTypeConverters,
+    new("System.Drawing.FontConverter.FontUnitConverter", "Hawkynt.NativeForms.WinForms.Drawing.FontUnitConverter", "text") {
+      AllMembers = true,
+      Note = "The units a font size may have.",
     },
-    new("System.Drawing.IconConverter", null, "images") {
-      Note = NoTypeConverters,
+    new("System.Drawing.IconConverter", "Hawkynt.NativeForms.WinForms.Drawing.IconConverter", "images") {
+      AllMembers = true,
+      Note = "An icon to and from the bytes of an icon file; `TypeDescriptor.GetConverter(typeof(Icon))` becomes `new IconConverter()`.",
     },
-    new("System.Drawing.ImageConverter", null, "images") {
-      Note = NoTypeConverters,
+    new("System.Drawing.ImageConverter", "Hawkynt.NativeForms.WinForms.Drawing.ImageConverter", "images") {
+      AllMembers = true,
+      Note = "An image to and from the bytes of its file, also of a picture Access stored; `TypeDescriptor.GetConverter(typeof(Image))` becomes `new ImageConverter()`.",
     },
-    new("System.Drawing.ImageFormatConverter", null, "images") {
-      Note = NoTypeConverters,
+    new("System.Drawing.ImageFormatConverter", "Hawkynt.NativeForms.WinForms.Drawing.ImageFormatConverter", "images") {
+      AllMembers = true,
+      Note = "A format to and from its name.",
     },
     new("System.Drawing.Graphics.EnumerateMetafileProc", null, "images") {
       Note = NoMetafiles,
@@ -988,7 +988,7 @@ public sealed partial class GdiPlusMapping {
       ],
     },
     new("System.Drawing.Bitmap", "Hawkynt.NativeForms.Drawing.IImage", "images") {
-      Note = "The toolkit's image through the WinForms mapping's image conversion; `new Bitmap(width, height)` in drawing code and `new Bitmap(image[, size])` become the package's opaque off-screen `Bitmaps.Create`, `new Bitmap(file or stream)` the loaded image (`Bitmaps.FromFile`, `FromStream`). GetPixel reads any image; SetPixel and LockBits for writing work on an off-screen bitmap, as a loaded image never changes; RotateFlip, MakeTransparent, ApplyEffect, ConvertFormat and setting Palette assign the changed copy the package makes. A member IImage lacks fails the compiler check, and a drawing method using one is kept whole.",
+      Note = "The toolkit's image through the WinForms mapping's image conversion; `new Bitmap(width, height)` in drawing code and `new Bitmap(image[, size])` become the package's opaque off-screen `Bitmaps.Create`, `new Bitmap(file, stream or resource)` the loaded image (`Bitmaps.FromFile`, `FromStream`, `FromResource`), a bitmap over the caller's pixels an off-screen one that takes them up when it is drawn or read (`Bitmaps.Refresh` for a control that shows it). GetPixel reads any image; SetPixel and LockBits for writing work on an off-screen bitmap, as a loaded image never changes; RotateFlip, MakeTransparent, ApplyEffect, ConvertFormat and setting Palette assign the changed copy the package makes. A member IImage lacks fails the compiler check, and a drawing method using one is kept whole.",
       AllMembers = true,
       Members = [
         Ok("GetPixel", "images"),
@@ -1006,7 +1006,7 @@ public sealed partial class GdiPlusMapping {
       ],
     },
     new("System.Drawing.Icon", "Hawkynt.NativeForms.Drawing.IImage", "images") {
-      Note = "The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon; `new Icon(file, stream or icon[, size])` becomes the package's `Icons`, ToBitmap a copy that keeps the transparency, Save an icon file. A member IImage lacks (ExtractIcon) fails the compiler check, and a drawing method using one is kept whole.",
+      Note = "The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon; `new Icon(file, stream or icon[, size])` or a resource becomes the package's `Icons`, ToBitmap a copy that keeps the transparency, Save an icon file. A member IImage lacks (ExtractIcon) fails the compiler check, and a drawing method using one is kept whole.",
       AllMembers = true,
       Members = [
         Ok("ToBitmap", "images"),

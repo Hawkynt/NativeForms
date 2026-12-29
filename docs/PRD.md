@@ -4714,13 +4714,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `WinFormsDrawingConversionTests`).
 - [x] GDI+ members with no counterpart for good are out of scope with their reason (#768, `GdiPlusMapping.OutOfScopeNotes`):
       metafiles (`Metafile` and its headers, record types, `EnumerateMetafile`, `AddMetafileComment`), drawing on or
-      capturing the screen (`CopyFromScreen`, `CopyPixelOperation`, the reversible frames of `ControlPaint`), device-context state and cached device
-      bitmaps (`GetContextInfo`, `CachedBitmap`), toolbox pictures (`ToolboxBitmapAttribute`; `ControlPaint`'s grab
-      handles and frames are drawn), icons inside executables (`Icon.ExtractIcon`), digit
-      substitution (`StringDigitSubstitute`), and `ControlPaint`'s HBITMAP masks with the Win32 handles. Whole types
-      too: the `TypeDescriptor` converters (`FontConverter` and its nested ones, `IconConverter`, `ImageConverter`,
-      `ImageFormatConverter`), `EnumerateMetafileProc` and `MetafileType`, and `StringUnit`, which no member takes. Members that could be
-      drawn later keep their "not yet" note and stay missing (`WinFormsMappingTests`).
+      capturing the screen (`CopyFromScreen`, `CopyPixelOperation`, the reversible frames of `ControlPaint`),
+      device-context state and cached device bitmaps (`GetContextInfo`, `CachedBitmap`), toolbox pictures
+      (`ToolboxBitmapAttribute`; `ControlPaint`'s grab handles and frames are drawn), icons inside executables
+      (`Icon.ExtractIcon`), digit substitution (`StringDigitSubstitute`), and `ControlPaint`'s HBITMAP masks with the
+      Win32 handles. Whole types too: `EnumerateMetafileProc` and `MetafileType`, and `StringUnit`, which no member
+      takes; `Image.Dispose(bool)`, which no app can reach. Every other member of System.Drawing has its counterpart;
+      one added later is missing until it has one (`WinFormsMappingTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
       that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),
@@ -4880,6 +4880,17 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       and `GetName(language)` from the font's own names. Names and exceptions follow GDI+ 10.0.26100. A variable font is
       there under its own name, without its named instances; `new FontFamily(name)` still takes a name that is not
       installed (`WinFormsFontCollectionTests`, `NativeFontTableTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+'s converters in the compatibility package (#768): `FontConverter` with its name and unit converters,
+      `ImageConverter` (a picture's file bytes, also behind the OLE header Access writes), `IconConverter` and
+      `ImageFormatConverter`, their properties listed by name instead of reflected; the importer turns
+      `TypeDescriptor.GetConverter(…)` of a font, image, icon or format into `new …Converter()`. Texts, bytes and
+      messages are those of System.Drawing.Common 10; a size in another unit is read as points
+      (`WinFormsConverterTests`, `WinFormsDrawingConversionTests`).
+- [x] The last GDI+ constructors in the compatibility package (#768): `new Bitmap(width, height, stride, format, scan0)`
+      as an off-screen bitmap that takes up the caller's pixels when it is next drawn or read and writes back what is
+      drawn on it (`Bitmaps.Refresh` for a control that shows it; transparency is lost, as a surface is opaque);
+      `new Bitmap(type, resource)` and `new Icon(type, resource)`; `SystemColors.UseAlternativeColorSet`
+      (`WinFormsBitmapMemoryTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+'s pen settings in the compatibility package (#768, `PenType`, `PenAlignment`, GDI+'s values): `PenType` tells
       the kind of brush the pen was made from (solid colour, hatch, texture, path or linear gradient); a pen
       `Transform` (with `MultiplyTransform`, `ResetTransform`, `Rotate`/`Scale`/`TranslateTransform`) scales the stroke
