@@ -197,6 +197,35 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>
+  /// <c>annotation.GraphicsPath.AddPolygon(points)</c>, which draws on in the path of a line annotation: the shape as a
+  /// path of its own, whose points the annotation takes over. <see langword="null"/> for any other call.
+  /// </summary>
+  private string[]? ChartingPathCall(ExpressionSyntax expression) {
+    if (!this.Charting || expression is not InvocationExpressionSyntax {
+          Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: var shape, Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "GraphicsPath", Expression: var annotation } },
+          ArgumentList.Arguments: var arguments,
+        } || this.ChartingType(annotation) is not ("PolylineAnnotation" or "PolygonAnnotation"))
+      return null;
+
+    bool? joins = shape switch {
+      "AddLine" or "AddLines" or "AddArc" or "AddBezier" or "AddBeziers" or "AddCurve" => true,
+      "AddPolygon" or "AddRectangle" or "AddRectangles" or "AddEllipse" or "AddPie" or "AddClosedCurve" or "AddString" => false,
+      _ => null,
+    };
+    var target = this.Visit(annotation)!.WithoutTrivia();
+    if (shape == "Reset") {
+      this.Record(expression, "GraphicsPath.Reset", "Clears PathPoints.");
+      return [$"{target}.PathPoints.Clear();"];
+    }
+    if (joins is not { } connect)
+      return null;
+
+    this.UsesCompat = true;
+    this.Record(expression, "GraphicsPath." + shape, "The shape is a path of its own, and its points are added to PathPoints.");
+    return [$"using (var __path = new global::{Shim}.GraphicsPath()) {{ __path.{shape}({string.Join(", ", arguments.Select(a => this.Visit(a)!.WithoutTrivia()))}); {target}.AddPath(__path.PathPoints, __path.PathTypes{(connect ? ", true" : "")}); }}"];
+  }
+
+  /// <summary>
   /// <c>chart.Printing.PrintPaint(g, bounds)</c> in converted drawing code: the chart draws on the toolkit's surface, not
   /// on the compatibility package's Graphics around it. <see langword="null"/> for any other call.
   /// </summary>
@@ -269,6 +298,11 @@ internal sealed partial class WinFormsRewriter {
       return null;
 
     this.Record(node, node.Name.Identifier.ValueText, "None until it is set; the default font stands in.");
+    if (node.Parent is MemberAccessExpressionSyntax) {
+      // Font.Name, Font.Size and the like are the package's.
+      _imports.Add(WinFormsMapping.CompatNamespace);
+      this.UsesCompat = true;
+    }
     return ParseExpression($"({base.VisitMemberAccessExpression(node)!.WithoutTrivia()} ?? global::{Toolkit}.Control.DefaultFont)").WithTriviaFrom(node);
   }
 

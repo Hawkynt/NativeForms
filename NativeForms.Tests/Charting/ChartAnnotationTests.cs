@@ -147,6 +147,17 @@ internal sealed class ChartAnnotationTests {
     });
   }
 
+  // #1098: what GraphicsPath.AddLine and AddPolygon of an imported annotation become.
+  [Test]
+  public void Given_ALine_When_PathsAreAdded_Then_OnlyAnOpenFigureIsJoined() {
+    var line = new PolylineAnnotation();
+    line.AddPath([new(0, 0), new(10, 0)], [0, 1], true);
+    line.AddPath([new(20, 5), new(30, 5)], [0, 1], true);
+    line.AddPath([new(50, 50), new(60, 50), new(55, 60)], [0, 1, 129]);
+    line.AddPath([new(70, 70), new(80, 70)], [0, 1], true);
+    Assert.That(line.PathPoints.Select(static p => (int)p.PointType), Is.EqualTo(new[] { 0, 1, 1, 1, 0, 1, 129, 0, 1 }));
+  }
+
   [Test]
   public void Every_callout_reaches_its_anchor([Values] ChartCalloutStyle style) {
     var callout = this.Add(new CalloutAnnotation { Text = "Look here", CalloutStyle = style, BackColor = Color.Yellow, LineColor = Color.Red, X = 60, Y = 20, AnchorX = 40, AnchorY = 70 });

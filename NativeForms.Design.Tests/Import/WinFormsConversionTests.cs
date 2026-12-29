@@ -2708,6 +2708,7 @@ internal sealed class WinFormsConversionTests {
     }, referenceDirectory: WinFormsReference.Instance.Folder);
     Compile(result.Files);
     Assert.That(result.Files["Report.Designer.cs"].Contains("series1.Options.SolidFill = true;"), Is.EqualTo(isSolid));
+    Assert.That(result.Report.Items.Where(static i => i.Detail.StartsWith("The design view", StringComparison.Ordinal)), Is.Empty, "it shows areas and series (#1169)");
   }
 
   // #1098
@@ -2932,13 +2933,20 @@ internal sealed class WinFormsConversionTests {
             var align = (System.Drawing.StringAlignment)System.Enum.Parse(typeof(System.Drawing.StringAlignment), "Far", true);
             chart1.Legends[0].Alignment = align;
             float size = chart1.Legends[0].Font.SizeInPoints;
+            this.Text = this.chart1.Legends[0].Font.Name;
+            PolygonAnnotation star = new PolygonAnnotation();
+            System.Drawing.PointF[] corners = new System.Drawing.PointF[3];
+            corners[1].X = 100;
+            star.GraphicsPath.AddPolygon(corners);
+            if (size > 100) star.GraphicsPath.AddLine(0, 0, 100, 100);
+            star.GraphicsPath.Reset();
             System.Drawing.Font title = chart1.ChartAreas[0].AxisX.TitleFont;
             chart1.EndInit();
         """),
     }, referenceDirectory: WinFormsReference.Instance.Folder);
     Compile(result.Files);
     Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
-    Assert.That(result.Files["Report.cs"], Does.Contain("each.LineWidth = 3").And.Contain("each.Visible").And.Contain("chart1.BorderlineWidth = 2").And.Not.Contain("AntiAliasing").And.Not.Contain("chart1.EndInit"));
+    Assert.That(result.Files["Report.cs"], Does.Contain("each.LineWidth = 3").And.Contain("star.AddPath(__path.PathPoints, __path.PathTypes);").And.Contain("__path.PathTypes, true);").And.Contain("star.PathPoints.Clear();").And.Contain("each.Visible").And.Contain("chart1.BorderlineWidth = 2").And.Not.Contain("AntiAliasing").And.Not.Contain("chart1.EndInit"));
   }
 
   // A font set to null is the parent's again, and TreeNodeCollection.Add told the index.

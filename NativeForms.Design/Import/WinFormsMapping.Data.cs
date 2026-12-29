@@ -1891,7 +1891,6 @@ public sealed partial class WinFormsMapping {
       Note = "Series and DataPoint share these in WinForms; NativeForms lists them on ChartSeries and ChartPoint.",
     },
     Map(Charting + "Chart", "Control", ChartTarget + "Chart") with {
-      Note = "Series of every 2-D type but polar, range bar, range column, error bar and three line break.",
       Properties = [
         Rename("BorderColor", "BorderlineColor"),
         Rename("BorderWidth", "BorderlineWidth"),
