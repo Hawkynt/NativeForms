@@ -147,7 +147,7 @@ internal sealed class ViewCode(string root, MigrationReport report) {
       }
       var rewritten = member;
       if (member is MethodDeclarationSyntax method && view.Events.Any(e => e.Method == name) && method.ParameterList.Parameters.Count == 2 &&
-          method.ParameterList.Parameters[1].Type is { } eventType && eventType.ToString().EndsWith("EventArgs", StringComparison.Ordinal))
+          method.ParameterList.Parameters[1].Type is { } eventType && eventType.ToString().Split('<')[0].EndsWith("EventArgs", StringComparison.Ordinal))
         rewritten = method.ReplaceNode(eventType, SyntaxFactory.ParseTypeName("EventArgs").WithTriviaFrom(eventType));
       members.Add(new(file, line, name, rewritten.ToString()));
     }

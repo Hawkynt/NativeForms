@@ -70,6 +70,8 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       children = [new AddedElement("StackPanel", root.Line, children)];
     foreach (var child in children)
       this.Add(child, "this", "Form", width, height, 0);
+    if (this.IsWpf)
+      this.Hook(root, "Loaded", "this", "Load");
     foreach (var element in _converted)
       element.Review(this);
     foreach (var item in _model.Items)
@@ -248,30 +250,24 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     var fallback = type.Length == 0;
     if (fallback)
       type = "Panel";
-    var sourceName = element.Get("Name") ?? element.Get("ID");
-    var name = sourceName;
-    if (string.IsNullOrEmpty(name) || !CodeNames.IsValid(name) || CodeNames.Escape(name) != name || !_names.Add(name)) {
-      var prefix = char.ToLowerInvariant(type[0]) + type[1..];
-      for (var n = 1; !_names.Add(name = prefix + n.ToString(CultureInfo.InvariantCulture)); ++n) { }
-    }
+    type = Chosen(element, type);
+    var name = this.Declare(element, type);
     var target = "this." + name;
     this.Record(element.Line, name, $"{kind} → {type}{(fallback && this.IsWpf && WpfMapping.Default.WhyNot(kind) is { } why ? ". " + why : "")}", fallback ? MigrationOutcome.Fallback : MigrationOutcome.Mapped);
     _converted.Add(element);
-    _fields.AppendLine($"  private Hawkynt.NativeForms.{type} {name};");
-    this.Emit($"{target} = new Hawkynt.NativeForms.{type}();");
-    this.Emit($"{target}.Name = {Quote(name)};");
     // The text of a caption is no child.
     var caption = type switch {
       "TextBox" => element.Caption("Text", "Value"),
       "Label" or "Button" or "CheckBox" or "RadioButton" => element.Caption("Text", "Content", "Header", "Value"),
       "GroupBox" => element.Get("Header"),
+      "Expander" => element.Get("Header") ?? element.Part("Header")?.Caption(),
       _ => null,
     };
     var children = this.Children(element).ToList();
     if (kind == "Grid")
       this.GroupOverlappingLabels(children);
-    var horizontal = kind == "HorizontalStackLayout" || type == "FlowLayoutPanel" && (element.Get("Orientation") ?? (kind == "WrapPanel" && this.Arranges ? "Horizontal" : null)) == "Horizontal";
-    var nested = type is "Panel" or "GroupBox" or "FlowLayoutPanel" or "TableLayoutPanel";
+    var horizontal = kind == "HorizontalStackLayout" || type == "FlowLayoutPanel" && (element.Get("Orientation") ?? (kind is "WrapPanel" or "ToolBarTray" && this.Arranges ? "Horizontal" : null)) == "Horizontal";
+    var nested = type is "Panel" or "GroupBox" or "FlowLayoutPanel" or "TableLayoutPanel" or "Expander";
     int width, height;
     if (this.Arranges)
       (width, height) = this.Arrange(element, target, type, nested, parent, container, caption, availableWidth, availableHeight, index, room);
@@ -322,7 +318,8 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
 
     if (caption is { Length: > 0 } && kind != "PasswordBox") {
       if (type != "TextBox")
-        caption = caption.Replace("&", "&&", StringComparison.Ordinal);
+        caption = type == "Expander" ? AccessKey(caption, false).Replace("&&", "&", StringComparison.Ordinal)
+          : this.IsWpf && kind != "TextBlock" ? AccessKey(caption) : caption.Replace("&", "&&", StringComparison.Ordinal);
       this.Emit($"{target}.Text = {Quote(caption)};");
     }
     if (element.Get("IsEnabled") is "False" or "false" || element.Get("Enabled") is "False" or "false")
@@ -353,6 +350,9 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
           break;
         }
 
+    this.Details(element, kind, type, target);
+    this.Common(element, kind, type, target);
+
     // What a canvas places from its right or bottom edge needs the size it has before it is laid out itself.
     var joins = $"{parent}.Controls.Add({target});";
     if (this.Arranges && kind == "Canvas") {
@@ -370,6 +370,8 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
         if (span is > 1 and <= 256)
           this.Emit($"{parent}.Set{axis}Span({target}, {span});");
     }
+    if (this.Parts(element, type, target, children, width, height))
+      return;
     if (type is "ComboBox" or "ListBox") {
       foreach (var child in children) {
         var value = child.Caption("Content", "Text");
@@ -387,6 +389,8 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       return;
     }
     if (!nested) {
+      if (kind == "Separator")
+        return;
       if (children.Count > 0 || type is "DataGridView" or "PictureBox")
         this.Record(element.Line, name, "Connect the original data, image or nested content.");
       return;

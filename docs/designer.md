@@ -2082,6 +2082,26 @@ A table that has auto-sized tracks lays out as in Windows Forms (`CellLayout = W
 margin. Tracks with a least or greatest size, `SharedSizeGroup` (#1187), `GridSplitter` (#1188) and
 `Viewbox` (#1189) are not converted; the report has them.
 
+### WPF controls
+
+[wpf-import.md](wpf-import.md) has every control and member. Those with parts of their own (#482):
+
+| WPF | becomes |
+|---|---|
+| `Menu`, `ContextMenu`, `MenuItem`, `Separator` | `MenuStrip`, the control's `ContextMenuStrip`, `ToolStripMenuItem`, `ToolStripSeparator`; `InputGestureText` becomes the shortcut where its keys can be one, else the text beside the item |
+| `ToolBar`, `StatusBar` | `ToolStrip`, `StatusStrip`; buttons, texts, combo boxes, text boxes and progress bars in them become items, anything else is reported |
+| `TabControl`, `TabItem` | `TabControl`, `TabPage` with the content filling it |
+| `TreeView`, `TreeViewItem` | `TreeView`, nested `TreeNode`s |
+| `ListView` | with a `GridView` a `ListView` in details with its columns, else a `ListBox` |
+| `DataGrid` | `DataGridView`; a column's `Binding` of one name becomes its `DataPropertyName`, stars share the width, `Auto` measures the cells |
+| `Expander` | `Expander`, closed unless `IsExpanded` says otherwise |
+| `Slider`, `ScrollBar`, `ProgressBar` | `TrackBar`, `HScrollBar`/`VScrollBar`, `ProgressBar`; they count in whole numbers, and the report names a value that is none |
+
+An access key (`_File`) becomes a mnemonic (`&File`), or goes where the control has none (`TabPage`, `Expander`). `ToolTip` texts go to
+a `ToolTip` component, `IsDefault` and `IsCancel` to the window's `AcceptButton` and `CancelButton`, `AutomationProperties.Name` and
+`HelpText` to the accessible name and description, `Loaded` of the window to `Load`. `Popup`, `MediaElement` and the ink controls become
+a placeholder; `Checked` and `Unchecked` handlers are reported, because `CheckedChanged` comes for both.
+
 ### WPF coverage
 
 [wpf-import.md](wpf-import.md) lists what the import does with each WPF element, markup extension, value converter and

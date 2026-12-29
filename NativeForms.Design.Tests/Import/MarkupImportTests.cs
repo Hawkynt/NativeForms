@@ -279,12 +279,12 @@ internal sealed class MarkupImportTests : ImportFixture {
   public async Task Given_WhatIsNotConvertedYet_When_Imported_Then_ThePlaceholderNamesTheIssue() {
     var (_, result) = await this.View($"""
       <Window {Wpf}><StackPanel>
-        <TabControl/>
-        <Slider Orientation="Vertical"/>
+        <MediaElement/>
+        <Slider Ticks="1,2"/>
       </StackPanel></Window>
       """);
-    Assert.That(result.Report.Items.Single(static i => i.Line == 2).Detail, Is.EqualTo("TabControl → Panel. Not converted yet (#482)."));
-    Assert.That(Attention(result), Does.Contain("3 Orientation"));
+    Assert.That(result.Report.Items.Single(static i => i.Line == 2).Detail, Is.EqualTo("MediaElement → Panel. Not converted yet (#482)."));
+    Assert.That(Attention(result), Does.Contain("3 Ticks"));
   }
 
   [Test]

@@ -35,6 +35,8 @@ internal static class WpfProbe {
       "String" or "Object" => ["Go"],
       "FontWeight" => ["Bold", "Light"],
       "Brush" => ["Red"],
+      "DateTime" => ["2020-02-03"],
+      "Uri" => ["https://example.com/"],
       "GridLength" or "DataGridLength" => ["2*"],
       _ => ["{Binding Go}"],
     };
@@ -62,12 +64,16 @@ internal static class WpfProbe {
     var (before, after) = type switch {
       "ListBoxItem" => ("<ListBox>", "</ListBox>"), "ListViewItem" => ("<ListView>", "</ListView>"), "ComboBoxItem" => ("<ComboBox>", "</ComboBox>"),
       "RowDefinition" => ("<Grid><Grid.RowDefinitions>", "</Grid.RowDefinitions></Grid>"), "ColumnDefinition" => ("<Grid><Grid.ColumnDefinitions>", "</Grid.ColumnDefinitions></Grid>"),
+      "MenuItem" => ("<Menu>", "</Menu>"), "TabItem" => ("<TabControl>", "</TabControl>"), "TreeViewItem" => ("<TreeView>", "</TreeView>"), "StatusBarItem" => ("<StatusBar>", "</StatusBar>"),
+      "ContextMenu" => ("<Button><Button.ContextMenu>", "</Button.ContextMenu></Button>"),
+      "GridView" => ("<ListView><ListView.View>", "</ListView.View></ListView>"), "GridViewColumn" => ("<ListView><ListView.View><GridView>", "</GridView></ListView.View></ListView>"),
+      _ when type.StartsWith("DataGrid", StringComparison.Ordinal) && type.EndsWith("Column", StringComparison.Ordinal) => ("<DataGrid><DataGrid.Columns>", "</DataGrid.Columns></DataGrid>"),
       "Run" or "Bold" or "Italic" or "Underline" or "Span" or "Hyperlink" or "LineBreak" => ("<TextBlock>", "</TextBlock>"),
       _ => ("", ""),
     };
     var text = new StringBuilder($"<Window {Space}>\n<Canvas>\n");
     // An item without a text is only reported as a whole.
-    var content = type.EndsWith("Item", StringComparison.Ordinal) ? "Content=\"x\" " : "";
+    var content = type is "ListBoxItem" or "ListViewItem" or "ComboBoxItem" or "StatusBarItem" ? "Content=\"x\" " : "";
     foreach (var use in uses)
       text.Append($"{before}<{type} {(use.Name == "Content" ? "" : content)}{Written(use)}/>{after}\n");
     text.Append("</Canvas>\n</Window>");
