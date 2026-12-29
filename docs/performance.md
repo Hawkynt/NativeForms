@@ -16,7 +16,7 @@ Each scenario is a fresh process. A run counts as one measurement once it has re
 | `main_to_paint_ms` | `Main` to the first paint: backend registration, construction, realization and painting. Reported, not budgeted. |
 | `main_to_loaded_ms` | `Main` to the form's `Load`, with the whole peer tree realized. Reported, not budgeted. |
 | `working_set_kb` | `Environment.WorkingSet` once the first paint has returned. |
-| `managed_heap_kb` | `GC.GetTotalMemory(true)` right after, once a collection ran: what the form holds, not when the runtime last collected. |
+| `managed_heap_kb` | The managed heap right after, once two blocking collections ran: the collector's heap size without the free space in it (`GC.GetGCMemoryInfo`), so what the form holds, not when the runtime last collected. |
 | `controls` | Controls in the form's tree, counting the children that composite controls create. Reported, not budgeted. |
 
 The first paint is observed, not assumed. A 2-pixel owner-drawn strip is docked to the form's top
@@ -27,6 +27,16 @@ put a sibling over the strip, as the demo's menu bar does, so on Win32 the strip
 to the top of its siblings once it exists. (GTK draws covered siblings anyway, and a Cocoa view added
 last is already on top.) The next timer tick reads the memory, writes
 the report and closes the form.
+
+`GC.GetTotalMemory` is not used for the heap, because it cannot be compared across platforms. The macOS runtime
+is built without regions, and there it adds generations 1 and 2 to an ephemeral segment that holds them already.
+Once anything survived a collection it answers about twice the heap: 30 000 plain arrays without the toolkit,
+3.2 MB of heap, read as 5.8 MB, on macOS and on Linux with the segment collector (`DOTNET_GCName=libclrgc.so`)
+alike (#1087).
+
+Free gaps between live objects do not count, as they did not before: they show in `working_set_kb` instead. Objects
+kept alive do, whatever the collector: `ManagedHeapTests` keeps 1 KB more per control for 1 000 controls and
+expects the figure to rise by that megabyte, with the runtime's own collector and with the one without regions.
 
 The scenarios:
 

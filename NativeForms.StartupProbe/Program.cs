@@ -17,6 +17,11 @@ if (scenario == "reference") {
   return 0;
 }
 
+if (scenario == "held") {
+  HeldObjects.Report();
+  return 0;
+}
+
 BackendRegistry.Register(new Win32Backend());
 BackendRegistry.Register(new GtkBackend());
 BackendRegistry.Register(new CocoaBackend());
@@ -29,7 +34,7 @@ Form? form = scenario switch {
 };
 
 if (form is null) {
-  Console.Error.WriteLine($"unknown scenario '{scenario}'; use fixture-100, fixture-1000, minimal or reference");
+  Console.Error.WriteLine($"unknown scenario '{scenario}'; use fixture-100, fixture-1000, minimal, held or reference");
   return 2;
 }
 

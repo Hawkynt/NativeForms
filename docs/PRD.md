@@ -204,7 +204,9 @@ Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded g
       (observed by the first `OnPaint` of an owner-drawn strip docked to the top edge), working set and managed heap after it. The
       medians are held against per-profile JSON budgets (`desktop`, `low` = 1 core / 512 MiB, `tiny` =
       1 core / 256 MiB, per operating system) with a tolerance per metric; the heap is read after
-      a collection, and a slow runner widens the timing limit by what fixed reference work takes on it (#705). A
+      a collection, as the collector's heap size without free space, since `GC.GetTotalMemory` counts surviving objects
+      twice on the macOS runtime (#1087, `ManagedHeapTests`), and a slow runner widens the timing limit by what fixed
+      reference work takes on it (#705). A
       regression exits 1 and names the metric. A budgeted metric that was not reported fails too, and a crashed or silent run exits 2.
       Budget file, verdicts, report parsing and command line are unit-tested (`StartupBudgetTests`), and
       the fixtures are pinned to the designer's output (`StartupFixtureTests`).

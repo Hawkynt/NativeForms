@@ -62,6 +62,8 @@
     <ProjectReference Include="..\NativeForms.FastColoredTextBox\NativeForms.FastColoredTextBox.csproj" />
     <!-- The startup harness of #277: budget parsing, verdicts and the cgroup command line (StartupBudgetTests). -->
     <ProjectReference Include="..\NativeForms.Benchmarks\NativeForms.Benchmarks.csproj" />
+    <!-- The startup probe, which ManagedHeapTests runs under both garbage collectors. -->
+    <ProjectReference Include="..\NativeForms.StartupProbe\NativeForms.StartupProbe.csproj" />
     <!-- The property-grid populator source generator (compile-time only; no runtime assembly). -->
     <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
