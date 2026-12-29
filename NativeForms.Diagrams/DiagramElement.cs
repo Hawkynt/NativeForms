@@ -17,6 +17,9 @@ public abstract class DiagramElement {
 
   internal virtual void Attach(DiagramControl? owner) => this.Owner = owner;
 
+  /// <summary>What a hit test calls the element.</summary>
+  internal virtual DiagramHitTestElement Kind => DiagramHitTestElement.Node;
+
   /// <summary>What the tip over the element says; <see langword="null"/> shows none.</summary>
   internal virtual string? Describe() => null;
 

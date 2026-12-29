@@ -103,12 +103,7 @@ public partial class DiagramControl {
     if (this.ElementAt(location) is not { } element)
       return new(DiagramHitTestElement.PlotArea);
 
-    var type = element switch {
-      DiagramEdge => DiagramHitTestElement.Edge,
-      DiagramSankeyLink => DiagramHitTestElement.Link,
-      _ => DiagramHitTestElement.Node,
-    };
-    return new(type, element, this.HitBounds(element));
+    return new(element.Kind, element, this.HitBounds(element));
   }
 
   private DiagramElement? ElementAt(Point location) {

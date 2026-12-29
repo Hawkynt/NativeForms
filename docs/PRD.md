@@ -2649,10 +2649,12 @@ strategy (may differ per platform; note exceptions inline).
         all but `CirclePacking` are done: Sankey from d3-sankey (circles run back), network from d3-force
         (repeatable, names apart), flow chart on `LayeredGraphLayout` with own ports and tracks for the edges
   - [ ] Hierarchy (3): `OrgChart`, `MindMap`, `WBS`
-  - [ ] UML (12): `ClassDiagram`, `SequenceDiagram`, `StateDiagram`, `UseCaseDiagram`, `ActivityDiagram`,
+  - [x] UML (12): `ClassDiagram`, `SequenceDiagram`, `StateDiagram`, `UseCaseDiagram`, `ActivityDiagram`,
         `ComponentDiagram`, `DeploymentDiagram`, `ObjectDiagram`, `PackageDiagram`, `CommunicationDiagram`,
-        `TimingDiagram`, `InteractionOverview`
-  - [ ] Data (2): `EntityRelationship`, `DataFlow`
+        `TimingDiagram`, `InteractionOverview` — on one box graph with frames, lanes and labels that avoid each other.
+        Beyond the original: activities stand in their lanes, nested packages and nodes stand inside their parents,
+        multiplicities and all eight relation types are drawn, timing knows bus, analog and undefined levels
+  - [x] Data (2): `EntityRelationship` (keys, not null, all five cardinalities), `DataFlow`
   - [ ] Business (8): `VennDiagram`, `Fishbone`, `DecisionTree`, `Matrix`, `SWOT`, `JourneyMap`, `BPMN`, `Kanban`
   - [ ] Architecture (6): `C4Context`, `C4Container`, `C4Component`, `C4Deployment`, `Gitgraph`, `Requirement`
   - [ ] Technical (6): `BlockDiagram`, `RackDiagram`, `NetworkTopology`, `PacketDiagram`, `ByteField`, `Waveform`

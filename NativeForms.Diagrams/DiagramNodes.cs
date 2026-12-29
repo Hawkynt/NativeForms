@@ -77,6 +77,8 @@ public sealed class DiagramEdge : DiagramElement {
   /// <summary>The text on the edge.</summary>
   public string? Label { get; set => this.Set(ref field, value); }
 
+  internal override DiagramHitTestElement Kind => DiagramHitTestElement.Edge;
+
   internal override string? Describe() {
     var ends = $"{this.Source} → {this.Target}";
     if (!string.IsNullOrEmpty(this.Label))
@@ -114,6 +116,8 @@ public sealed class DiagramSankeyLink : DiagramElement {
 
   /// <summary>What the tip calls the link.</summary>
   public string? Label { get; set => this.Set(ref field, value); }
+
+  internal override DiagramHitTestElement Kind => DiagramHitTestElement.Link;
 
   internal override string? Describe() {
     var text = $"{this.Source} → {this.Target}\n{DiagramNode.Number(this.Value)}";

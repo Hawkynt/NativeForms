@@ -241,7 +241,7 @@ Hawkynt.NativeForms.Backends.MacOS      Cocoa   via objc_msgSend      — under 
 Hawkynt.NativeForms.Flags               optional asset package: country/region flag PNGs (16/24/32 px)
 Hawkynt.NativeForms.WinForms            WinForms compatibility members for imported projects (C# 14 extensions)
 Hawkynt.NativeForms.Charting            the owner-drawn Chart: line, area, bar, pie, scatter, bubble, financial series
-Hawkynt.NativeForms.Diagrams            the owner-drawn DiagramControl: Sankey, chord, arc, network, tree, dendrogram, flow chart
+Hawkynt.NativeForms.Diagrams            the owner-drawn DiagramControl: Sankey, chord, arc, network, tree, flow chart, UML, entities, data flow
 Hawkynt.NativeForms.FastColoredTextBox  FastColoredTextBox ported, for applications that use the FCTB package
 Hawkynt.NativeForms.Designer            the designer app, dotnet tool `nativeforms-designer` (Roslyn, tool side)
 Hawkynt.NativeForms.Templates           the `dotnet new nativeforms-form` item template

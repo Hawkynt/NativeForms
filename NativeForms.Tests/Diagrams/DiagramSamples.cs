@@ -49,5 +49,33 @@ internal static class DiagramSamples {
       new DiagramHierarchyNode("ui", "User interface", "dev"),
       new DiagramHierarchyNode("core", "Core", "dev"),
       new DiagramHierarchyNode("eu", "Europe", "sales"));
+    diagram.ClassNodes.AddRange(
+      new DiagramClassNode("shape", "Shape", "abstract") { Fields = { new("id", "int", DiagramVisibility.Protected) }, Methods = { new("Area", "double") { IsAbstract = true } } },
+      new DiagramClassNode("circle", "Circle") { Fields = { new("Radius", "double"), new("Count", "int") { IsStatic = true } } },
+      new DiagramClassNode("canvas", "Canvas"));
+    diagram.ClassRelations.AddRange(
+      new DiagramClassRelation("circle", "shape", DiagramRelationType.Inheritance),
+      new DiagramClassRelation("shape", "canvas", DiagramRelationType.Aggregation) { FromMultiplicity = "0..*", ToMultiplicity = "1", Label = "shows" });
+    diagram.Lifelines.AddRange(new DiagramLifeline("user", "User", "actor"), new DiagramLifeline("shop", "Shop"), new DiagramLifeline("bill", "Invoice"));
+    diagram.Messages.AddRange(
+      new DiagramMessage("user", "shop", "order", DiagramMessageType.Sync, 1), new DiagramMessage("shop", "shop", "check", DiagramMessageType.SelfCall, 2),
+      new DiagramMessage("shop", "bill", null, DiagramMessageType.Create, 3), new DiagramMessage("shop", "user", "done", DiagramMessageType.Return, 4));
+    diagram.Activations.Add(new("shop", 1, 4));
+    diagram.Actors.AddRange(new DiagramActor("reader", "Reader"), new DiagramActor("bank", "Bank", isSystem: true));
+    diagram.UseCases.AddRange(new DiagramUseCase("lend", "Borrow a book", "Library"), new DiagramUseCase("pay", "Pay a fine", "Library") { ExtensionPoints = { "late" } });
+    diagram.Swimlanes.AddRange(new DiagramSwimlane("Control"), new DiagramSwimlane("Input"));
+    diagram.Components.AddRange(new DiagramComponent("web", "Web") { RequiredInterfaces = { "IOrders" } }, new DiagramComponent("api", "Orders") { ProvidedInterfaces = { "IOrders" } });
+    diagram.DeploymentNodes.AddRange(new DiagramDeploymentNode("server", "Server"), new DiagramDeploymentNode("iis", "Web server") { ParentId = "server", ArtifactIds = { "web", "settings.json" } }, new DiagramDeploymentNode("phone", "Phone"));
+    diagram.Packages.AddRange(new DiagramPackage("app", "App"), new DiagramPackage("ui", "UI") { ParentId = "app", ContainedElements = { "Pages" } }, new DiagramPackage("data", "Data"));
+    diagram.Signals.AddRange(
+      new DiagramSignal("clk", "Clock", DiagramSignalType.Clock), new DiagramSignal("req", "Request") { Transitions = { new(2, DiagramSignalLevel.High), new(5, DiagramSignalLevel.Low) } },
+      new DiagramSignal("bus", "Data", DiagramSignalType.Bus) { Transitions = { new(1, DiagramSignalLevel.X), new(3, DiagramSignalLevel.Data, "0x1F") } });
+    diagram.Entities.AddRange(
+      new DiagramEntity("customer", "Customer") { Attributes = { new("Id", "int", true) } },
+      new DiagramEntity("order", "Order") { Attributes = { new("Id", "int", true), new("CustomerId", "int") { IsForeignKey = true } } });
+    diagram.Relationships.Add(new("customer", "order") { Label = "places" });
+    diagram.DataFlowElements.AddRange(
+      new DiagramDataFlowElement("start", "Customer", DiagramDFDType.ExternalEntity), new DiagramDataFlowElement("read", "Take the order") { ProcessNumber = 1 },
+      new DiagramDataFlowElement("store", "Orders", DiagramDFDType.DataStore) { ProcessNumber = 1 });
   }
 }

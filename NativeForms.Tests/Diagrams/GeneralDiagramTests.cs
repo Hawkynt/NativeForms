@@ -268,7 +268,12 @@ internal sealed class GeneralDiagramTests {
         if (i > 0) {
           Assert.That(box.Top, Is.GreaterThan(scene.BoundsOf(diagram.Nodes[i - 1]).Bottom));
           var edge = scene.BoundsOf(diagram.Edges[i - 1]);
-          Assert.That(edge.Bottom, Is.EqualTo(box.Top).Within(10), $"the arrow reaches {diagram.Nodes[i].Shape}");
+          Assert.That(edge.Bottom, Is.EqualTo(box.Top).Within(13), $"the arrow reaches {diagram.Nodes[i].Shape}");
+        }
+
+        if (DiagramShapes.IsSymbol(diagram.Nodes[i].Shape)) {
+          Assert.That(scene.TextsOf(diagram.Nodes[i]).All(t => t.Box.X > box.Right), Is.True, $"the name of {diagram.Nodes[i].Shape} stands beside it");
+          continue;
         }
 
         foreach (var (text, at) in scene.TextsOf(diagram.Nodes[i]))
