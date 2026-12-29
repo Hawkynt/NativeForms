@@ -86,6 +86,17 @@ internal sealed class WpfLayoutImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Given_ARowOfButtonsInAnAutoRow_Then_ItIsAsHighAsAButton() {
+    var view = await this.Show("""
+      <Grid><Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Button x:Name="rest"/>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right"><Button x:Name="ok" Content="OK" Width="80"/><Button x:Name="cancel" Content="Cancel" Width="80" Margin="8,0,0,0"/></StackPanel></Grid>
+      """);
+    var height = view["ok"].Height;
+    Assert.That(height, Is.InRange(20, 40));
+    Assert.That((view["ok"], view["cancel"], view["rest"].Height), Is.EqualTo((new Rectangle(132, 200 - height, 80, height), new Rectangle(220, 200 - height, 80, height), 200 - height)));
+  }
+
+  [Test]
   public async Task Given_ADockPanel_Then_EachChildTakesAnEdgeOfWhatIsLeftAndTheLastOneTheRest() {
     var view = await this.Show("""
       <DockPanel><Button x:Name="top" DockPanel.Dock="Top" Height="30"/><Button x:Name="left" Width="50"/>

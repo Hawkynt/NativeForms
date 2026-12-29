@@ -5,8 +5,8 @@ namespace Hawkynt.NativeForms.Design;
 /// <summary>The panels of WPF and WinUI (#481): what an element wants, and where in its cell it goes. <c>docs/designer.md</c> has the rules.</summary>
 internal sealed partial class MarkupView {
   /// <summary>Whether an element has as much room as it wants to an axis: in an <c>Auto</c> track, a stack, what scrolls. In a stack
-  /// nothing stretches along that axis.</summary>
-  private readonly record struct Room(bool Wide, bool High, bool Stacks = false);
+  /// nothing stretches along its axis.</summary>
+  private readonly record struct Room(bool Wide, bool High, bool StacksAcross = false, bool StacksDown = false);
 
   /// <summary>Whether the view is laid out as WPF does.</summary>
   private bool Arranges { get; set; }
@@ -102,10 +102,10 @@ internal sealed partial class MarkupView {
       this.Emit($"{target}.Dock = DockStyle.Fill;");
     else if (container == "Scroll")
       this.Emit($"{target}.Dock = DockStyle.{(!room.Wide ? "Top" : !room.High ? "Left" : "None")};");
-    else if (container == "Table" && fillsWidth && fillsHeight && !room.Stacks)
+    else if (container == "Table" && fillsWidth && fillsHeight && !room.StacksAcross && !room.StacksDown)
       this.Emit($"{target}.Dock = DockStyle.Fill;");
     else if (container == "Table")
-      this.Emit($"{target}.Anchor = {Anchors(Edges(Alignment(element, true), fillsWidth, room is { Stacks: true, Wide: true }, "Left", "Right"), Edges(Alignment(element, false), fillsHeight, room is { Stacks: true, High: true }, "Top", "Bottom"))};");
+      this.Emit($"{target}.Anchor = {Anchors(Edges(Alignment(element, true), fillsWidth, room is { StacksAcross: true, Wide: true }, "Left", "Right"), Edges(Alignment(element, false), fillsHeight, room is { StacksDown: true, High: true }, "Top", "Bottom"))};");
 
     var (x, y) = (left, top);
     if (container == "Canvas") {
@@ -223,9 +223,12 @@ internal sealed partial class MarkupView {
 
     Write("Column", columns);
     Write("Row", rows);
+    var stacks = element.Kind is "StackPanel" or "VirtualizingStackPanel";
+    var across = element.Get("Orientation") == "Horizontal";
     for (var i = 0; i < children.Count; ++i) {
       var cell = children[i].Cell;
-      var free = new Room(IsAuto(columns, cell.Column, cell.ColumnSpan), IsAuto(rows, cell.Row, cell.RowSpan), element.Kind is "StackPanel" or "VirtualizingStackPanel");
+      // A star has nothing to share where the table is as large as what is in it.
+      var free = new Room(room.Wide || IsAuto(columns, cell.Column, cell.ColumnSpan), room.High || IsAuto(rows, cell.Row, cell.RowSpan), stacks && across, stacks && !across);
       this.Add(children[i], target, "Table", Math.Max(1, Extent(columns, cell.Column, cell.ColumnSpan, width)), Math.Max(1, Extent(rows, cell.Row, cell.RowSpan, height)), i, free);
     }
 
