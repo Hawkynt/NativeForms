@@ -1,3 +1,5 @@
+using Hawkynt.NativeForms.Design;
+
 namespace Hawkynt.NativeForms.Designer;
 
 /// <summary>How <c>nativeforms-designer mcp</c> serves the form, or that it does not.</summary>
@@ -44,7 +46,8 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
            nativeforms-designer resx <Strings.resx>
            nativeforms-designer report <migration.json>
            nativeforms-designer import <project.csproj|project.vbproj|solution.sln|solution.slnx|view.xaml|page.aspx|control.ascx>
-             [--out <directory> | --in-place] [--report <path>] [--mapping <file|directory>]... [--code-page <page>] [--no-build]
+             [--out <directory> | --in-place] [--report <path>] [--mapping <file|directory>]... [--code-page <page>]
+             [--chart-source package|convert] [--no-build]
            nativeforms-designer mcp [--stdio | --http <port>] <MyForm.cs> [--project <path.csproj>]
 
     Opens a NativeForms form or user control in the designer. Either half of the
@@ -71,6 +74,10 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
       --code-page <page> Read sources that have no byte-order mark and are not UTF-8 in this
                         ANSI code page, by number or name (1253, shift_jis), unless their project
                         sets CodePage (default: 1252, Western European).
+      --chart-source <package|convert>
+                        A solution's own copy of the DataVisualization chart source: leave it out for
+                        the charting package, or convert it like the solution's own code (default:
+                        leave it out unless other code uses a member the copy added).
       --no-build        Skip running dotnet build on the converted files.
 
     mcp serves the form to MCP clients without a window (the tools are the designer's
@@ -188,6 +195,7 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
   private static DesignerCommandLine ParseImport(IReadOnlyList<string> args) {
     string? input = null, output = null, report = null;
     int? codePage = null;
+    var chartSource = ChartSourceHandling.Auto;
     List<string> mappings = [];
     var seen = new HashSet<string>(StringComparer.Ordinal);
     for (var i = 1; i < args.Count; ++i) {
@@ -207,14 +215,18 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
         return Refuse($"{option} is given twice.");
       if (split < 0 && option is "--in-place" or "--no-build")
         continue;
-      if (option is not ("--out" or "--report" or "--mapping" or "--code-page"))
+      if (option is not ("--out" or "--report" or "--mapping" or "--code-page" or "--chart-source"))
         return Refuse($"Unknown import option '{arg}'.");
       var value = split >= 0 ? arg[(split + 1)..] : ++i < args.Count && !args[i].StartsWith('-') ? args[i] : null;
       if (string.IsNullOrWhiteSpace(value))
-        return Refuse(option == "--code-page" ? "--code-page needs a code page, such as 1253 or shift_jis." : $"{option} needs a path.");
+        return Refuse(option == "--chart-source" ? "--chart-source needs package or convert." : option == "--code-page" ? "--code-page needs a code page, such as 1253 or shift_jis." : $"{option} needs a path.");
       if (option == "--code-page") {
         if ((codePage = LegacyCodePage(value)) is null)
           return Refuse($"'{value}' is no ANSI code page. Give its number or name, such as 1253 or shift_jis.");
+      } else if (option == "--chart-source") {
+        if (value is not ("package" or "convert"))
+          return Refuse($"'{value}' is unknown. --chart-source needs package or convert.");
+        chartSource = value == "package" ? ChartSourceHandling.Package : ChartSourceHandling.Convert;
       } else if (option == "--out")
         output = value;
       else if (option == "--mapping")
@@ -228,7 +240,7 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
     var inPlace = seen.Contains("--in-place");
     if (inPlace && output is not null)
       return Refuse("Choose either --out or --in-place.");
-    return new(null, null, false, null) { Import = new(input, output, inPlace, report, !seen.Contains("--no-build")) { Mappings = mappings, LegacyCodePage = codePage } };
+    return new(null, null, false, null) { Import = new(input, output, inPlace, report, !seen.Contains("--no-build")) { Mappings = mappings, LegacyCodePage = codePage, ChartSource = chartSource } };
   }
 
   /// <summary>A code page by number or name; <see langword="null"/> for an unknown one or a Unicode encoding, which the importer reads before any code page.</summary>

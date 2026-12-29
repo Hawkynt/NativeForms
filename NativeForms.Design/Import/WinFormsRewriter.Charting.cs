@@ -21,7 +21,10 @@ internal sealed partial class WinFormsRewriter {
   /// </summary>
   internal bool Charting { get; init; }
 
-  private static bool IsChartingSource(string? type) => type?.StartsWith(ChartingSource + ".", StringComparison.Ordinal) == true;
+  /// <summary>Whether sources bring the chart control themselves, so its types are not the package's (#1097).</summary>
+  internal static bool DeclaresChart(IReadOnlySet<string> declared) => declared.Contains(ChartingSource + ".Chart");
+
+  internal static bool IsChartingSource(string? type) => type?.StartsWith(ChartingSource + ".", StringComparison.Ordinal) == true;
 
   /// <summary>The simple DataVisualization type name a type written in the source names, or <see langword="null"/>.</summary>
   private string? ChartingName(TypeSyntax? syntax) {

@@ -366,7 +366,8 @@ public sealed partial class WinFormsMapping {
   /// comes from the package is mapped. <paramref name="declared"/> holds full type names and their namespaces.
   /// </summary>
   internal WinFormsMapping Without(IReadOnlySet<string> declared) {
-    if (!this.Suites.Any(s => declared.Any(s.Contains)))
+    var chart = WinFormsRewriter.DeclaresChart(declared);
+    if (!chart && !this.Suites.Any(s => declared.Any(s.Contains)))
       return this;
 
     // A listed type whose base is declared here inherits the mapped members of the next base still mapped.
@@ -376,7 +377,8 @@ public sealed partial class WinFormsMapping {
       return name;
     }
 
-    bool Own(string name) => !IsFramework(name) && declared.Contains(name);
+    // A converted copy of the chart source keeps the framework's name for its types (#1097).
+    bool Own(string name) => chart && WinFormsRewriter.IsChartingSource(name) || !IsFramework(name) && declared.Contains(name);
     return new(this.Version, this.Types.Where(t => !Own(t.Source)).Select(t => t with { Base = Base(t.Base) }), this.Enums.Where(e => !Own(e.Source)), this.Suites) {
       _declared = declared,
     };

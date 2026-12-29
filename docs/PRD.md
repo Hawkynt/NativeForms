@@ -5725,6 +5725,16 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] A suite imported as source (#1018): a project that declares types a mapping file lists keeps them, and so do
       the projects that reference it, directly or not; one report entry per suite and project says so. The
       mapping applies only to what comes from the package, in the same solution too (`SuiteSourceImportTests`).
+- [x] A solution's own copy of the chart source (#1097, `ChartSourceImportTests`): a project, or a folder of one, that
+      declares `System.Windows.Forms.DataVisualization.Charting.Chart` is recognized as a copy of
+      dotnet/winforms-datavisualization. Its public API is compared with the original's (`Ports/DataVisualization.api.txt`).
+      - [x] By default the copy is left out and the code that uses it converts to `Hawkynt.NativeForms.Charting`: the
+            project, its references and its solution entry go, or the folder and its item list entries.
+      - [x] The report states the decision and lists the public members the copy added, which are lost with it.
+      - [x] The copy is converted like the solution's own code when other code uses a member whose name it added, when one of its
+            files declares types of another namespace too, or when it is the selected project itself.
+            `ProjectImportOptions.ChartSource` and `--chart-source package|convert` override the default; the last two cases are always converted.
+      - [x] A type merely named `Chart`, in any other namespace, is not touched.
 - [x] Custom controls and strips as suites hand them around (#1030, `SuiteMembersImportTests`): declarations of
       `ToolStrip` that take a menu, a drop-down or a status bar become `IToolStrip` or `ToolStripBase` by the flow of the
       whole project; component containers of hand-written code, fonts that are `null` or in a `using`, drop-downs as
