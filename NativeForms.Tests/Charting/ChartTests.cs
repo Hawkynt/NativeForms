@@ -740,4 +740,32 @@ internal sealed class ChartTests {
       Assert.That(g.Operations, Has.None.StartsWith($"fill {Hex(Color.Gold)} {context.XToPixel(0.5)},"));
     });
   }
+
+  // ---- positions ----
+
+  [Test]
+  public void A_chart_area_sits_where_its_position_says_and_the_others_share_the_rest() {
+    var chart = Line(1, 2, 3);
+    chart.ChartAreas.Add(new ChartArea("Free"));
+    var pinned = new ChartArea("Pinned");
+    pinned.Position.X = 50;
+    pinned.Position.Y = 25;
+    pinned.Position.Width = 50;
+    pinned.Position.Height = 50;
+    pinned.InnerPlotPosition.FromRectangleF(new(10, 20, 80, 60));
+    chart.ChartAreas.Add(pinned);
+    chart.Series.Add("Other").ChartArea = "Pinned";
+    chart.Series[1].Points.AddY(1);
+    Realize(chart, out _).RaisePaint();
+    Assert.Multiple(() => {
+      Assert.That(pinned.Position.Auto, Is.False);
+      Assert.That(pinned.Context.Bounds, Is.EqualTo(new Rectangle(200, 75, 200, 150)));
+      Assert.That(pinned.Context.PlotArea, Is.EqualTo(new Rectangle(220, 105, 160, 90)));
+      Assert.That(chart.ChartAreas[0].Context.Bounds.Height, Is.GreaterThan(250), "nothing else shares its room");
+    });
+
+    pinned.Position.Auto = true;
+    chart.UpdateLayout();
+    Assert.That(pinned.Context.Bounds.Width, Is.GreaterThan(300));
+  }
 }

@@ -2302,6 +2302,7 @@ internal sealed class WinFormsConversionTests {
       private System.ComponentModel.IContainer components = null;
       private void InitializeComponent() {
         System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+        System.Windows.Forms.DataVisualization.Charting.StripLine stripLine1 = new System.Windows.Forms.DataVisualization.Charting.StripLine();
         System.Windows.Forms.DataVisualization.Charting.Legend legend1 = new System.Windows.Forms.DataVisualization.Charting.Legend();
         System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
         System.Windows.Forms.DataVisualization.Charting.Title title1 = new System.Windows.Forms.DataVisualization.Charting.Title();
@@ -2311,7 +2312,16 @@ internal sealed class WinFormsConversionTests {
         chartArea1.AxisX.Title = "Month";
         chartArea1.AxisY.Maximum = 100D;
         chartArea1.AxisY.IsReversed = true;
+        stripLine1.BackColor = System.Drawing.Color.Gold;
+        stripLine1.IntervalOffset = 40D;
+        stripLine1.StripWidth = 10D;
+        chartArea1.AxisY.StripLines.Add(stripLine1);
         chartArea1.Name = "ChartArea1";
+        chartArea1.Position.Auto = false;
+        chartArea1.Position.Height = 80F;
+        chartArea1.Position.Width = 90F;
+        chartArea1.Position.X = 5F;
+        chartArea1.Position.Y = 10F;
         this.chart1.ChartAreas.Add(chartArea1);
         legend1.Docking = System.Windows.Forms.DataVisualization.Charting.Docking.Bottom;
         legend1.Name = "Legend1";
@@ -2356,6 +2366,9 @@ internal sealed class WinFormsConversionTests {
         series.IsValueShownAsLabel = true;
         chart1.ChartAreas[0].AxisY.IsLogarithmic = false;
         chart1.ChartAreas[0].AxisX.MajorGrid.Enabled = false;
+        var funnel = new Series("Leads") { ChartType = SeriesChartType.Funnel };
+        chart1.ChartAreas[0].AxisY.StripLines.Add(new StripLine { Interval = 10, StripWidth = 5 });
+        chart1.ChartAreas[0].InnerPlotPosition.X = 10;
         var extra = new Series("Costs") { ChartType = SeriesChartType.Column };
         chart1.Series.Add(extra);
         var area = new ChartArea();
@@ -2388,6 +2401,10 @@ internal sealed class WinFormsConversionTests {
       Assert.That(converted, Does.Not.Contain("series1.LineWidth = 1;"), "the designer sets the width itself");
       Assert.That(converted, Does.Contain("chartArea1.XAxis.MajorGrid.Enabled = true;"));
       Assert.That(converted, Does.Contain("ChartDocking.Bottom"));
+      Assert.That(converted, Does.Contain("chartArea1.Position.Height = 80F;"));
+      Assert.That(converted, Does.Contain(".YAxis.StripLines.Add(stripLine1);"));
+      Assert.That(code, Does.Contain("ChartType.Funnel"));
+      Assert.That(code, Does.Contain(".YAxis.StripLines.Add(new global::Hawkynt.NativeForms.Charting.ChartStripLine { Interval = 10, StripWidth = 5 });"));
       Assert.That(converted, Does.Not.Contain("DataVisualization"));
       Assert.That(code, Does.Contain("using Hawkynt.NativeForms.Charting;"));
       Assert.That(code, Does.Contain("ScaleType"));

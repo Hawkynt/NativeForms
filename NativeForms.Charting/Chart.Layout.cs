@@ -276,21 +276,20 @@ public partial class Chart {
     var count = 0;
     if (_areas is { Count: > 0 } areas) {
       foreach (var area in areas.Items)
-        if (area.Visible)
+        if (area.Visible && area.OuterPlace is not { Auto: false })
           ++count;
     } else
       count = 1;
 
-    if (count == 0)
-      return;
-
     var gap = this.Scale(8);
-    var height = Math.Max(1, (bounds.Height - gap * (count - 1)) / count);
+    var height = count == 0 ? 0 : Math.Max(1, (bounds.Height - gap * (count - 1)) / count);
     var index = 0;
     if (_areas is { Count: > 0 } explicitAreas) {
       foreach (var area in explicitAreas.Items)
         if (area.Visible)
-          this.LayoutArea(area, new(bounds.X, bounds.Y + index++ * (height + gap), bounds.Width, height), font);
+          this.LayoutArea(area, area.OuterPlace is { Auto: false } place
+            ? place.Within(new(0, 0, this.Width, this.Height))
+            : new(bounds.X, bounds.Y + index++ * (height + gap), bounds.Width, height), font);
     } else
       this.LayoutArea(this.ImplicitArea, bounds, font);
   }
@@ -333,6 +332,8 @@ public partial class Chart {
       context.IsCategorical = alone.IsCategorical;
       if (alone.IsCategorical)
         this.ComputeXRange(context, allIndexed, maxCount);
+      if (area.InnerPlace is { Auto: false } inner)
+        context.PlotArea = context.Bounds = inner.Within(bounds);
       context.Use(0).Layout(context);
       return;
     }
@@ -623,6 +624,8 @@ public partial class Chart {
 
     top = Math.Max(top + titleAbove, textHeight / 2 + titleAbove);
     var plot = new Rectangle(bounds.X + left, bounds.Y + top, Math.Max(1, bounds.Width - left - right), Math.Max(1, bounds.Height - top - bottom));
+    if (area.InnerPlace is { Auto: false } inner)
+      plot = inner.Within(bounds);
     context.PlotArea = plot;
 
     foreach (var axis in (ReadOnlySpan<ChartAxis>)[x, y, y2]) {

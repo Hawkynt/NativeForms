@@ -34,7 +34,7 @@ The designer lists it in the toolbox under *Data & visualization*.
 | `ChartSeries` | `Name`, `Points`, `ChartType` (`null` takes the chart's), `Color`, `BorderColor`, `LineWidth`, `LineStyle`, `ShowMarkers`, `MarkerStyle`, `MarkerSize`, `MarkerColor`, `ChartArea`, `Legend`, `LegendText`, `IsVisibleInLegend`, `IsValueShownAsLabel`, `LabelFormat`, `YAxisType` (primary or secondary value axis), `IsXValueIndexed`, `ToolTip`, `Visible`. |
 | `ChartPoint` | `XValue`, `YValues` (one value; high, low, open, close for financial types; value and size for bubbles), `AxisLabel`, `Label`, `LegendText`, `ToolTip`, `Color`, `MarkerStyle`, `IsValueShownAsLabel`, `IsEmpty`. |
 | `ChartPointCollection` | `AddXY(x, y…)` (a string or date X becomes a category or date), `AddY(y…)`, `DataBindXY(xs, ys…)`, `DataBindY(ys…)`, typed `DataBind(items, x, y)` / `DataBindY(items, y)`. |
-| `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `BackColor`, `BorderColor`, `BorderWidth`, `Visible`. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
+| `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `BackColor`, `BorderColor`, `BorderWidth`, `Position` and `InnerPlotPosition` (percent; automatic until set), `Visible`. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
 | `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval`, `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`), `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `StripLines`, `Categories`, `Visible`. |
 | `ChartStripLine` | A band or line at a value of an axis: `IntervalOffset`, `StripWidth` (0 is a line), `Interval` to repeat it, `Text`, `BackColor`, `BorderColor`, `BorderWidth`, `BorderDashStyle`. |
 | `ChartLegend` | `Name`, `Position` (`ChartDocking`), `TextColor`, `BackgroundColor`, `BorderColor`, `BorderWidth`, `Font`, `Visible`. Empty `Legends` shows one implicit legend on the right while `ShowLegend` is on. |
@@ -56,6 +56,8 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 | `SelectionMode` | `ChartSelectionMode` | `None` | `Single`, `Multiple` or `Series`: clicking selects points. |
 | `EnableCrosshair` | `bool` | `false` | A crosshair follows the pointer over the plot. |
 | `BorderlineColor` / `BorderlineWidth` / `BorderlineDashStyle` | | `Empty` / `0` / `Solid` | A frame around the whole chart. |
+| `EnableAnimation` | `bool` | `false` | Whether the data appears in motion when it is first shown; not where the desktop asks for reduced motion. |
+| `AnimationStyle` / `AnimationDuration` | `ChartAnimationStyle` / `int` | `Grow` / `500` | `Fade`, `Grow`, `Slide`, `Bounce` or `None`, and the milliseconds it takes. |
 | `ChartPadding` | `int` | `8` | The room around the content. |
 
 ### Methods and events
@@ -63,6 +65,7 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 | Name | Description |
 |---|---|
 | `HitTest(x, y)` | What is under a point: `ChartHitTestResult` with `ElementType` (`DataPoint`, `DataPointLabel`, `Legend`, `LegendItem`, `Axis`, `AxisTitle`, `Title`, `PlotArea`, `None`), the series and point index. |
+| `Animate()` | Shows the data in motion again, as after new data. |
 | `DataPointClicked` / `DataPointHovered` | A point was clicked or came under the pointer. |
 | `LegendItemClicked` | A legend item was clicked; unless handled, it hides or shows its series (or its slice). |
 | `SelectionChanged` | The selected points changed. |
@@ -198,7 +201,8 @@ Painting, hover, selection and hit testing follow from that list.
 | `SeriesChartType.Point`, `StepLine`, `Doughnut`, `Stock` | `Scatter`, `Step`, `Donut`, `OHLC` |
 | Defaults: column series, `BrightPastel`, no legend unless added, thin lines without markers | `Line`, `Theme`, an implicit legend, 2 px lines with markers (the importer restores the WinForms defaults) |
 | `StripLine` | `ChartStripLine`; without a colour of its own it takes one of the theme instead of staying invisible |
-| 3-D, annotations, zoom and scroll bars, data manipulator, range column types | Not available yet |
+| `SeriesChartType.Range`, `SplineRange`, `PointAndFigure` | `RangeArea`, `RangeArea`, `PointFigure` |
+| 3-D, border skins, shadows and gradients, annotations, custom labels, zoom and scroll bars, data manipulator, range bar, range column, polar, error bar and three line break types | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and
 code and swaps the DataVisualization package for `Hawkynt.NativeForms.Charting`.

@@ -1890,7 +1890,7 @@ public sealed partial class WinFormsMapping {
       Note = "Series and DataPoint share these in WinForms; NativeForms lists them on ChartSeries and ChartPoint.",
     },
     Map(Charting + "Chart", "Control", ChartTarget + "Chart") with {
-      Note = "Series of every 2-D type but radar, polar, range, error bar, box plot, funnel, pyramid and the price-change charts (Kagi, Renko, point and figure, three line break).",
+      Note = "Series of every 2-D type but polar, range bar, range column, error bar and three line break.",
       Properties = [
         ..Same("BorderlineColor", "BorderlineWidth", "BorderlineDashStyle"),
         Rename("Palette", "ColorPalette"),
@@ -1915,13 +1915,19 @@ public sealed partial class WinFormsMapping {
         Rename("AxisX", "XAxis"),
         Rename("AxisY", "YAxis"),
         Rename("AxisY2", "Y2Axis"),
+        SameWith("Position", "In percent of the chart, as in Windows Forms."),
+        SameWith("InnerPlotPosition", "In percent of the area, as in Windows Forms."),
       ],
+    },
+    Map(Charting + "ElementPosition", null, ChartTarget + "ChartElementPosition") with {
+      Properties = [..Same("Auto", "X", "Y", "Width", "Height")],
+      Methods = [..Same("ToRectangleF", "FromRectangleF")],
     },
     // WinForms names its axes; a NativeForms axis is the area's XAxis, YAxis or Y2Axis.
     Map(Charting + "Axis", Charting + "ChartNamedElement", ChartTarget + "ChartAxis") with {
       InheritsMembers = false,
       Properties = [
-        ..Same("Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Interval", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "LabelStyle"),
+        ..Same("Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Interval", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "LabelStyle", "StripLines"),
         Convert("TitleFont", WinFormsConversion.Font),
         Rename("TitleForeColor", "TitleColor"),
         Rename("IsReversed", "Inverted"),
@@ -1929,6 +1935,14 @@ public sealed partial class WinFormsMapping {
           Set = "{target}.ScaleType = {value} is true ? global::Hawkynt.NativeForms.Charting.ChartScaleType.Logarithmic : global::Hawkynt.NativeForms.Charting.ChartScaleType.Linear;",
           Get = "({target}.ScaleType == global::Hawkynt.NativeForms.Charting.ChartScaleType.Logarithmic)",
         }),
+      ],
+      Methods = [..Same("StripLines.Add")],
+    },
+    Map(Charting + "StripLine", null, ChartTarget + "ChartStripLine") with {
+      Note = "A line or band without a colour of its own takes one of the theme; in Windows Forms it stays invisible.",
+      Properties = [
+        ..Same("Tag", "Interval", "IntervalOffset", "StripWidth", "BackColor", "BorderColor", "BorderWidth", "BorderDashStyle", "Text", "ForeColor"),
+        Convert("Font", WinFormsConversion.Font),
       ],
     },
     Map(Charting + "Grid", null, ChartTarget + "ChartGrid") with {
@@ -2105,7 +2119,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("TreeViewDrawMode", "TreeViewDrawMode", "Normal", "OwnerDrawText", "OwnerDrawAll"),
     EnumMap("UnhandledExceptionMode", "UnhandledExceptionMode", "Automatic", "ThrowException", "CatchException"),
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
-    EnumMap(Charting + "SeriesChartType", "Charting.ChartType", "Point=Scatter", "FastPoint=Scatter", "Bubble", "Line", "Spline", "StepLine=Step", "FastLine=Line", "Bar", "StackedBar", "StackedBar100", "Column", "StackedColumn", "StackedColumn100", "Area", "SplineArea=Area", "StackedArea", "StackedArea100", "Pie", "Doughnut=Donut", "Stock=OHLC", "Candlestick", "Range=", "SplineRange=", "RangeBar=", "RangeColumn=", "Radar=", "Polar=", "ErrorBar=", "BoxPlot=", "Renko=", "ThreeLineBreak=", "Kagi=", "PointAndFigure=", "Funnel=", "Pyramid="),
+    EnumMap(Charting + "SeriesChartType", "Charting.ChartType", "Point=Scatter", "FastPoint=Scatter", "Bubble", "Line", "Spline", "StepLine=Step", "FastLine=Line", "Bar", "StackedBar", "StackedBar100", "Column", "StackedColumn", "StackedColumn100", "Area", "SplineArea=Area", "StackedArea", "StackedArea100", "Pie", "Doughnut=Donut", "Stock=OHLC", "Candlestick", "Range=RangeArea", "SplineRange=RangeArea", "RangeBar=", "RangeColumn=", "Radar", "Polar=", "ErrorBar=", "BoxPlot", "Renko", "ThreeLineBreak=", "Kagi", "PointAndFigure=PointFigure", "Funnel", "Pyramid"),
     EnumMap(Charting + "MarkerStyle", "Charting.ChartMarkerStyle", "None", "Square", "Circle", "Diamond", "Triangle", "Cross", "Star4=Star", "Star5=Star", "Star6=Star", "Star10=Star"),
     EnumMap(Charting + "ChartDashStyle", "Charting.ChartLineStyle", "NotSet=Solid", "Dash", "DashDot", "DashDotDot", "Dot", "Solid"),
     EnumMap(Charting + "Docking", "Charting.ChartDocking", "Top", "Right", "Bottom", "Left"),
