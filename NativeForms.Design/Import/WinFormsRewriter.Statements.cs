@@ -137,6 +137,9 @@ internal sealed partial class WinFormsRewriter {
   }
 
   public override SyntaxNode? VisitExpressionStatement(ExpressionStatementSyntax node) {
+    // The body of an if or else that is dropped leaves an empty one.
+    if (node.Parent is not (BlockSyntax or GlobalStatementSyntax) && (this.IsDroppedAssignment(node) || this.IsDroppedCall(node)))
+      return Block().WithTriviaFrom(node);
     // A statement on its own (the body of an if) that a rule turns into several needs a block.
     if (node.Parent is not (BlockSyntax or GlobalStatementSyntax) && this.TranslateStatement(node) is { } translated)
       return translated is [var single]

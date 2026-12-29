@@ -2482,7 +2482,7 @@ what each one still leaves for review. A test fails when a shape converts worse.
 |---|---|
 | A .NET 1.x single-file form: `InitializeComponent` in `Form1.cs`, inside `#region Windows Form Designer generated code`, no partial class | `Form1.cs` and a partial `Form1.Designer.cs`, see below |
 | `System.Windows.Forms.` qualified names, or `using` and simple names; `this.` or none (.NET 8) | Either way, as written; bare `SuspendLayout()`, `ResumeLayout(false)` and `PerformLayout()` are layout calls |
-| `((System.ComponentModel.ISupportInitialize)(x)).BeginInit()` / `EndInit()` | Dropped with a report entry; toolkit controls need no bracket |
+| `((System.ComponentModel.ISupportInitialize)(x)).BeginInit()` / `EndInit()` | Dropped with a report entry; toolkit controls need no bracket. Also for the project's own controls derived from one, unless they implement the interface themselves |
 | `Controls.AddRange(new Control[] { ... })`, `Items.AddRange(new object[] { ... })` | Kept; the surface shows the children and items |
 | `new System.EventHandler(this.x_Click)` or a method group | The method group |
 | `new System.Decimal(new int[] { 50, 0, 0, 0 })` (CodeDom's decimal) | `50M` |

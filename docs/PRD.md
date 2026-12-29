@@ -5856,6 +5856,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] A suite imported as source (#1018): a project that declares types a mapping file lists keeps them, and so do
       the projects that reference it, directly or not; one report entry per suite and project says so. The
       mapping applies only to what comes from the package, in the same solution too (`SuiteSourceImportTests`).
+- [x] `BeginInit` and `EndInit` on the project's own components (#1173, `OwnControlInitializationTests`): one derived from a
+  `PictureBox`, `NumericUpDown`, `TrackBar`, `SplitContainer`, `DataGridView`, `BindingSource`, `BindingNavigator`
+  or `Chart` loses the calls as the base does, in C# and Visual Basic, in the designer file and in code; one
+  that implements `ISupportInitialize` itself keeps them
 - [x] A solution's own copy of the chart source (#1097, `ChartSourceImportTests`): a project, or a folder of one, that
       declares `System.Windows.Forms.DataVisualization.Charting.Chart` is recognized as a copy of
       dotnet/winforms-datavisualization. Its public API is compared with the original's (`Ports/DataVisualization.api.txt`).
