@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Drawing;
+using System.Numerics;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Printing;
@@ -65,6 +66,18 @@ public sealed class PageRecording {
           if ((fontScale == 1 && c.Font.Family is not null && c.Font.SizeInPoints >= 0.5f ? c.Font : ScaleFont(c.Font, fontScale)) is { } font)
             target.DrawText(c.Text!, font, c.A, map.Rect(c.R), (ContentAlignment)c.I0);
           break;
+        case Op.MappedText:
+          if (ScaleFont(c.Font, fontScale) is { } mapped)
+            target.DrawText(c.Text!, mapped, c.A, map.Rect(c.R), (ContentAlignment)c.I0, (TextTrimming)c.I1, map.Through((Matrix3x2)c.Extra!));
+          break;
+        case Op.TurnedText:
+          if (ScaleFont(c.Font, fontScale) is { } turned)
+            target.DrawTextRotated(c.Text!, turned, c.A, map.Rect(c.R), c.I0 != 0);
+          break;
+        case Op.PushPath:
+          this.RenderPath(target, in c, in map);
+          ++depth;
+          break;
         case Op.Image:
           if (c.I0 < 0)
             target.DrawImage(c.Image!, map.Rect(c.R));
@@ -81,7 +94,7 @@ public sealed class PageRecording {
             --depth;
           }
           break;
-        case Op.Polyline or Op.Polygon or Op.FillPolygon or Op.Bezier:
+        case Op.Polyline or Op.Polygon or Op.FillPolygon or Op.Bezier or Op.FillPath:
           this.RenderPath(target, in c, in map);
           break;
         case Op.Gradient:
@@ -111,6 +124,11 @@ public sealed class PageRecording {
         case Op.Polyline: target.DrawPolyline(c.A, buffer, map.Stroke(c.I2), (DashStyle)c.I3); break;
         case Op.Polygon: target.DrawPolygon(c.A, buffer, map.Stroke(c.I2), (DashStyle)c.I3); break;
         case Op.FillPolygon: target.FillPolygon(c.A, buffer); break;
+        case Op.PushPath: target.PushClip(buffer, ((Figures)c.Extra!).Lengths, (FillMode)c.I2); break;
+        case Op.FillPath when c.Extra is PatternFigures p:
+          target.FillPath(new PixelPattern(p.Argb, p.Width, p.Height, map.After(p.Transform), p.Wrap), buffer, p.Lengths, (FillMode)c.I2);
+          break;
+        case Op.FillPath: target.FillPath(c.A, buffer, ((Figures)c.Extra!).Lengths, (FillMode)c.I2); break;
         default: target.DrawBezier(c.A, buffer[0], buffer[1], buffer[2], buffer[3], map.Stroke(c.I2), (DashStyle)c.I3); break;
       }
     } finally {
@@ -129,7 +147,7 @@ public sealed class PageRecording {
 
   private enum Op : byte {
     FillRectangle, DrawRectangle, FillEllipse, DrawEllipse, FillRoundedRectangle, DrawRoundedRectangle, Line, Text, Image,
-    PushClip, PopClip, Polyline, Polygon, FillPolygon, Bezier, Gradient, Shadow,
+    PushClip, PopClip, Polyline, Polygon, FillPolygon, Bezier, Gradient, Shadow, MappedText, TurnedText, PushPath, FillPath,
   }
 
   private struct Command {
@@ -140,6 +158,23 @@ public sealed class PageRecording {
     public Font Font;
     public string? Text;
     public IImage? Image;
+
+    /// <summary>What few commands need: the figures of a path, or the transform of a text.</summary>
+    public object? Extra;
+  }
+
+  /// <summary>How many points each figure of a path has.</summary>
+  private class Figures(int[] lengths) {
+    public readonly int[] Lengths = lengths;
+  }
+
+  /// <summary>The figures of a path filled with a picture, and a copy of the picture.</summary>
+  private sealed class PatternFigures(int[] lengths, in PixelPattern pattern, Matrix3x2 transform) : Figures(lengths) {
+    public readonly int[] Argb = pattern.Argb[..(pattern.Width * pattern.Height)].ToArray();
+    public readonly int Width = pattern.Width;
+    public readonly int Height = pattern.Height;
+    public readonly PatternWrap Wrap = pattern.Wrap;
+    public readonly Matrix3x2 Transform = transform;
   }
 
   /// <summary>Page units to target units; edges are mapped, not sizes, so adjoining boxes stay adjoining.</summary>
@@ -152,6 +187,12 @@ public sealed class PageRecording {
       var (left, top) = (this.X(r.X), this.Y(r.Y));
       return new Rectangle(left, top, this.X(r.Right) - left, this.Y(r.Bottom) - top);
     }
+
+    /// <summary>A transform within the page as one within the target: back to the page, through it, and out again.</summary>
+    public Matrix3x2 Through(Matrix3x2 m) => new Matrix3x2(1 / (float)scale, 0, 0, 1 / (float)scale, -offsetX / (float)scale, -offsetY / (float)scale) * this.After(m);
+
+    /// <summary>A transform onto the page, continued onto the target.</summary>
+    public Matrix3x2 After(Matrix3x2 m) => m * new Matrix3x2((float)scale, 0, 0, (float)scale, offsetX, offsetY);
 
     public int Length(int value) => (int)Math.Round(value * scale);
 
@@ -199,6 +240,19 @@ public sealed class PageRecording {
       page._commands.Add(new Command { Op = Op.Text, A = color, R = this.Move(bounds), I0 = (int)alignment, Font = font, Text = text });
     }
 
+    public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, Matrix3x2 transform) {
+      if (string.IsNullOrEmpty(text))
+        return;
+
+      var moved = Matrix3x2.CreateTranslation(-origin.X, -origin.Y) * transform * Matrix3x2.CreateTranslation(origin.X, origin.Y);
+      page._commands.Add(new Command { Op = Op.MappedText, A = color, R = this.Move(bounds), I0 = (int)alignment, I1 = (int)trimming, Font = font, Text = text, Extra = moved });
+    }
+
+    public void DrawTextRotated(string text, Font font, Color color, Rectangle bounds, bool clockwise) {
+      if (!string.IsNullOrEmpty(text))
+        page._commands.Add(new Command { Op = Op.TurnedText, A = color, R = this.Move(bounds), I0 = clockwise ? 1 : 0, Font = font, Text = text });
+    }
+
     public Size MeasureText(string text, Font font) => string.IsNullOrEmpty(text) ? Size.Empty : measure(text, font);
 
     public void DrawImage(IImage image, Rectangle bounds) {
@@ -214,6 +268,19 @@ public sealed class PageRecording {
     public void PushClip(Rectangle bounds) {
       this.Add(Op.PushClip, default, bounds);
       ++_depth;
+    }
+
+    public void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+      this.AddPath(Op.PushPath, default, points, (int)fillMode, DashStyle.Solid, new Figures(figureLengths.ToArray()));
+      ++_depth;
+    }
+
+    public void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+        => this.AddPath(Op.FillPath, color, points, (int)fillMode, DashStyle.Solid, new Figures(figureLengths.ToArray()));
+
+    public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+      var transform = pattern.Transform * Matrix3x2.CreateTranslation(origin.X, origin.Y);
+      this.AddPath(Op.FillPath, default, points, (int)fillMode, DashStyle.Solid, new PatternFigures(figureLengths.ToArray(), pattern, transform));
     }
 
     public void PopClip() {
@@ -248,12 +315,12 @@ public sealed class PageRecording {
     public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
         => this.AddPath(Op.Bezier, color, [start, control1, control2, end], thickness, dashStyle);
 
-    private void AddPath(Op op, Color color, ReadOnlySpan<Point> points, int thickness, DashStyle dashStyle) {
+    private void AddPath(Op op, Color color, ReadOnlySpan<Point> points, int thickness, DashStyle dashStyle, object? extra = null) {
       var start = page._points.Count;
       foreach (var p in points)
         page._points.Add(new Point(p.X + origin.X, p.Y + origin.Y));
 
-      page._commands.Add(new Command { Op = op, A = color, I0 = start, I1 = points.Length, I2 = thickness, I3 = (int)dashStyle });
+      page._commands.Add(new Command { Op = op, A = color, I0 = start, I1 = points.Length, I2 = thickness, I3 = (int)dashStyle, Extra = extra });
     }
   }
 }
