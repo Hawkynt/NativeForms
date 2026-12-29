@@ -472,6 +472,111 @@ public enum LegendSymbolType {
 
   /// <summary>A translucent rectangle with a solid top edge.</summary>
   Area,
+
+  /// <summary>The marker alone.</summary>
+  Marker,
+}
+
+/// <summary>Where something is along a side, or how a text is aligned.</summary>
+public enum ChartAlignment : byte {
+  /// <summary>At the left or top.</summary>
+  Near,
+
+  /// <summary>In the middle.</summary>
+  Center,
+
+  /// <summary>At the right or bottom.</summary>
+  Far,
+}
+
+/// <summary>How the text of a title runs.</summary>
+public enum ChartTextOrientation : byte {
+  /// <summary>Upwards at the left, downwards at the right, else from left to right.</summary>
+  Auto,
+
+  /// <summary>From left to right.</summary>
+  Horizontal,
+
+  /// <summary>Downwards.</summary>
+  Rotated90,
+
+  /// <summary>Upwards.</summary>
+  Rotated270,
+
+  /// <summary>Upright letters under each other.</summary>
+  Stacked,
+}
+
+/// <summary>How the items of a legend are arranged.</summary>
+public enum LegendStyle : byte {
+  /// <summary>As <see cref="ChartLegend.TableStyle"/> says.</summary>
+  Table,
+
+  /// <summary>Under each other.</summary>
+  Column,
+
+  /// <summary>Side by side, in as many rows as they need.</summary>
+  Row,
+}
+
+/// <summary>The shape of a legend that is a table.</summary>
+public enum LegendTableStyle : byte {
+  /// <summary>Tall at the left and right, wide at the top and bottom.</summary>
+  Auto,
+
+  /// <summary>Items side by side.</summary>
+  Wide,
+
+  /// <summary>Items under each other.</summary>
+  Tall,
+}
+
+/// <summary>A line in a legend.</summary>
+public enum LegendSeparatorStyle : byte {
+  /// <summary>None.</summary>
+  None,
+
+  /// <summary>A line.</summary>
+  Line,
+
+  /// <summary>A line of twice the width.</summary>
+  ThickLine,
+
+  /// <summary>Two lines.</summary>
+  DoubleLine,
+
+  /// <summary>A dashed line.</summary>
+  DashLine,
+
+  /// <summary>A dotted line.</summary>
+  DotLine,
+
+  /// <summary>A line that fades towards its ends.</summary>
+  GradientLine,
+
+  /// <summary>A line of twice the width that fades towards its ends.</summary>
+  ThickGradientLine,
+}
+
+/// <summary>What a cell of a legend item shows.</summary>
+public enum LegendCellType : byte {
+  /// <summary>Its text.</summary>
+  Text,
+
+  /// <summary>The item's symbol.</summary>
+  SeriesSymbol,
+
+  /// <summary>Its image.</summary>
+  Image,
+}
+
+/// <summary>What a column of a legend shows of each series.</summary>
+public enum LegendCellColumnType : byte {
+  /// <summary>A text.</summary>
+  Text,
+
+  /// <summary>The series' symbol.</summary>
+  SeriesSymbol,
 }
 
 /// <summary>What a <see cref="Chart.HitTest(int, int)"/> found.</summary>

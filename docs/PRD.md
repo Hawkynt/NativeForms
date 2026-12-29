@@ -2626,6 +2626,10 @@ strategy (may differ per platform; note exceptions inline).
   - [x] `ChartAxis.CustomLabels` (#1098): labels between two values, several rows with a box or marks around the range,
         grid lines and tick marks at labels only, own colours and tips, found by `HitTest`; painting them allocates
         nothing (`ChartCustomLabelTests`, `PaintAllocationTests`, `WinFormsConversionTests`)
+  - [x] Legends and titles (#1098): `Alignment`, a place in percent, docked to an area (on its plot or beside it);
+        `LegendStyle`/`TableStyle`, `CustomItems`, `Cells` with spans, `CellColumns` with headers and `#TOTAL`/`#AVG`/…,
+        heading, separators, striped rows, tips; titles with offsets, turned or stacked text and line breaks. A plain
+        legend holds none of it; painting allocates nothing (`ChartLegendTests`, `PaintAllocationTests`, `WinFormsConversionTests`)
   - [ ] Series on `X2Axis` with a scale of its own (#1098)
   - [ ] Gradients and shadows of series and points (#1096)
   - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,

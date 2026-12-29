@@ -51,6 +51,14 @@ public abstract class ChartSurfaceElement : ChartNamedElement {
   /// <summary>The gradient and shadow, or <see langword="null"/> while the surface is a plain one.</summary>
   internal ChartSurfaceStyle? Surface { get; private protected set; }
 
+  private protected void Set<T>(ref T storage, T value) {
+    if (EqualityComparer<T>.Default.Equals(storage, value))
+      return;
+
+    storage = value;
+    this.Changed();
+  }
+
   /// <summary>How the surface runs from its back colour to <see cref="BackSecondaryColor"/>.</summary>
   public ChartGradientStyle BackGradientStyle {
     get => this.Surface?.Gradient ?? default;

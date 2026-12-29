@@ -1277,6 +1277,23 @@ internal sealed class PaintAllocationTests {
     Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
   }
 
+  [Test]
+  public void Chart_legend_table_and_turned_title_repaint_allocates_nothing() {
+    var chart = new Hawkynt.NativeForms.Charting.Chart { Bounds = new(0, 0, 480, 320) };
+    chart.Titles.Add(new Hawkynt.NativeForms.Charting.ChartTitle("Units\nsold") { Docking = Hawkynt.NativeForms.Charting.ChartDocking.Left });
+    var legend = new Hawkynt.NativeForms.Charting.ChartLegend("Key") {
+      Title = "Regions", InterlacedRows = true, TitleSeparator = Hawkynt.NativeForms.Charting.LegendSeparatorStyle.GradientLine,
+      HeaderSeparator = Hawkynt.NativeForms.Charting.LegendSeparatorStyle.DoubleLine,
+    };
+    legend.CellColumns.Add(new Hawkynt.NativeForms.Charting.LegendCellColumn("", Hawkynt.NativeForms.Charting.LegendCellColumnType.SeriesSymbol, ""));
+    legend.CellColumns.Add(new Hawkynt.NativeForms.Charting.LegendCellColumn("Total", Hawkynt.NativeForms.Charting.LegendCellColumnType.Text, "#TOTAL"));
+    legend.CustomItems.Add(System.Drawing.Color.Red, "Goal").ShadowOffset = 2;
+    chart.Legends.Add(legend);
+    chart.Series.Add("A").Points.DataBindY(new[] { 3d, 5d, 2d, 6d });
+
+    Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
+  }
+
   [TestCaseSource(typeof(Charting.ChartTypeTests), nameof(Charting.ChartTypeTests.Sampled))]
   public void Chart_type_steady_state_repaint_allocates_nothing(Hawkynt.NativeForms.Charting.ChartType type) {
     // The gallery's sample of every further chart type, value labels on: its shapes are laid out once and replayed.

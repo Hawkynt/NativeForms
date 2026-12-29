@@ -124,190 +124,52 @@ public partial class Chart {
 
     foreach (var title in _titles.Items) {
       title.ResolvedFont = title.Font ?? font;
+      title.Lines = title.TextOrientation == ChartTextOrientation.Stacked ? [.. title.Text.EnumerateRunes().Select(static r => r.ToString())]
+        : title.Text.Contains('\n', StringComparison.Ordinal) || title.Text.Contains("\\n", StringComparison.Ordinal) ? title.Text.ReplaceLineEndings("\n").Replace("\\n", "\n", StringComparison.Ordinal).Split('\n')
+        : [title.Text];
       title.Bounds = Rectangle.Empty;
-      if (!title.Visible || title.Text.Length == 0)
+      var placed = title.Place is { Auto: false };
+      if (!placed && this.AreaNamed(title.DockedToChartArea) is not null)
         continue;
 
-      if (!band.IsEmpty && title.Docking == ChartDocking.Top) {
+      if (!band.IsEmpty && title.Docking == ChartDocking.Top && !placed && title is { Visible: true, Text.Length: > 0 }) {
         title.Bounds = band;
         band = Rectangle.Empty;
         continue;
       }
 
-      var measured = this.Measure(title.Text, title.ResolvedFont);
-      switch (title.Docking) {
-        case ChartDocking.Bottom:
-          title.Bounds = new(bounds.X, bounds.Bottom - measured.Height, bounds.Width, measured.Height);
-          bounds = Shrink(bounds, bottom: measured.Height + gap);
-          break;
-        case ChartDocking.Left:
-          title.Bounds = new(bounds.X, bounds.Y, measured.Width, bounds.Height);
-          bounds = Shrink(bounds, left: measured.Width + gap);
-          break;
-        case ChartDocking.Right:
-          title.Bounds = new(bounds.Right - measured.Width, bounds.Y, measured.Width, bounds.Height);
-          bounds = Shrink(bounds, right: measured.Width + gap);
-          break;
-        default:
-          title.Bounds = new(bounds.X, bounds.Y, bounds.Width, measured.Height);
-          bounds = Shrink(bounds, top: measured.Height + gap);
-          break;
-      }
+      this.LayoutTitle(title, ref bounds);
     }
   }
 
-  #endregion
-
-  #region Legends
-
-  private void LayoutLegends(ref Rectangle bounds, Font font) {
-    if (_legends is { Count: > 0 } legends) {
-      foreach (var legend in legends.Items)
-        this.LayoutLegend(legend, ref bounds, font);
-      if (_implicitLegend is { } unused)
-        unused.Items.Clear();
-    } else if (this.ShowLegend)
-      this.LayoutLegend(this.ImplicitLegend, ref bounds, font);
-    else if (_implicitLegend is { } hidden) {
-      hidden.Items.Clear();
-      hidden.Bounds = Rectangle.Empty;
-    }
-  }
-
-  /// <summary>The largest font, from the legend's own down, in which every item of a column is shown whole; the own font when none is.</summary>
-  private Font FitLegend(ChartLegend legend, int width, int height, int symbolHeight, int spacing) {
-    var own = legend.ResolvedFont;
-    for (var font = own;; font = new(own.Family, Math.Max(legend.AutoFitMinFontSize, font.SizeInPoints - 1), own.Style)) {
-      int widest = 0, total = -spacing;
-      foreach (var item in legend.Items) {
-        var text = this.Measure(item.Text, font);
-        widest = Math.Max(widest, text.Width);
-        total += Math.Max(symbolHeight, text.Height) + spacing;
-      }
-
-      if (widest <= width && total <= height)
-        return font;
-      if (font.SizeInPoints <= legend.AutoFitMinFontSize)
-        return total <= height ? font : own;
-    }
-  }
-
-  private void LayoutLegend(ChartLegend legend, ref Rectangle bounds, Font font) {
-    legend.Items.Clear();
-    legend.Bounds = Rectangle.Empty;
-    legend.ResolvedFont = legend.Font ?? font;
-    if (!legend.Visible || legend.Position == ChartDocking.None || _series is null)
+  private void LayoutTitle(ChartTitle title, ref Rectangle bounds) {
+    if (!title.Visible || title.Text.Length == 0)
       return;
 
-    foreach (var series in _series.Items)
-      if (series.IsVisibleInLegend && ReferenceEquals(this.LegendOf(series), legend))
-        (series.Renderer ?? ChartRenderers.Get(series.EffectiveType(this))).GetLegendItems(series, legend.Items);
+    var chart = new Rectangle(0, 0, this.Width, this.Height);
+    var measured = Size.Empty;
+    foreach (var line in title.Lines) {
+      var size = this.Measure(line.Length == 0 ? " " : line, title.ResolvedFont);
+      measured = new(Math.Max(measured.Width, size.Width), Math.Max(measured.Height, size.Height));
+    }
 
-    if (legend.Items.Count == 0)
+    title.LineHeight = measured.Height;
+    measured.Height *= title.Lines.Length;
+    if (title.ResolvedOrientation is ChartTextOrientation.Rotated90 or ChartTextOrientation.Rotated270)
+      measured = new(measured.Height, measured.Width);
+    if (title.Place is { Auto: false } place) {
+      title.Bounds = place.HasSize ? place.Within(chart) : new(place.Within(chart).Location, measured);
       return;
-
-    var padding = this.Scale(legend.Padding);
-    var spacing = this.Scale(legend.ItemSpacing);
-    var symbol = new Size(this.Scale(legend.SymbolWidth), this.Scale(legend.SymbolHeight));
-    var position = legend.Position;
-    var sideways = position is ChartDocking.Left or ChartDocking.Right or ChartDocking.Floating;
-    var vertical = legend.Orientation is { } orientation ? orientation == ChartOrientation.Vertical : sideways;
-    var gap = this.Scale(8);
-
-    // Item sizes first, then the legend's extent: a column, or rows wrapped to the room there is.
-    var maxWidth = vertical ? Math.Max(1, bounds.Width / 2) : Math.Max(1, bounds.Width - padding * 2);
-    if (vertical && legend.IsTextAutoFit)
-      legend.ResolvedFont = this.FitLegend(legend, maxWidth - symbol.Width - spacing, bounds.Height - padding * 2, symbol.Height, spacing);
-    int width = 0, height = 0, rowWidth = 0, rowHeight = 0;
-    foreach (var item in legend.Items) {
-      var text = this.Measure(item.Text, legend.ResolvedFont);
-      var itemSize = new Size(Math.Min(maxWidth, symbol.Width + spacing + text.Width), Math.Max(symbol.Height, text.Height));
-      item.Bounds = new(Point.Empty, itemSize);
-      if (vertical) {
-        width = Math.Max(width, itemSize.Width);
-        height += (height > 0 ? spacing : 0) + itemSize.Height;
-        continue;
-      }
-
-      if (rowWidth > 0 && rowWidth + spacing * 2 + itemSize.Width > maxWidth) {
-        width = Math.Max(width, rowWidth);
-        height += (height > 0 ? spacing : 0) + rowHeight;
-        rowWidth = rowHeight = 0;
-      }
-
-      rowWidth += (rowWidth > 0 ? spacing * 2 : 0) + itemSize.Width;
-      rowHeight = Math.Max(rowHeight, itemSize.Height);
     }
 
-    if (!vertical) {
-      width = Math.Max(width, rowWidth);
-      height += (height > 0 ? spacing : 0) + rowHeight;
-    }
-
-    var extent = new Size(width + padding * 2, Math.Min(height + padding * 2, Math.Max(0, bounds.Height)));
-    Rectangle box;
-    switch (position) {
-      case ChartDocking.Left:
-        box = new(bounds.X, bounds.Y + (bounds.Height - extent.Height) / 2, extent.Width, extent.Height);
-        bounds = Shrink(bounds, left: extent.Width + gap);
-        break;
-      case ChartDocking.Top:
-        box = new(bounds.X + (bounds.Width - extent.Width) / 2, bounds.Y, extent.Width, extent.Height);
-        bounds = Shrink(bounds, top: extent.Height + gap);
-        break;
-      case ChartDocking.Bottom:
-        box = new(bounds.X + (bounds.Width - extent.Width) / 2, bounds.Bottom - extent.Height, extent.Width, extent.Height);
-        bounds = Shrink(bounds, bottom: extent.Height + gap);
-        break;
-      case ChartDocking.TopLeft:
-        box = new(bounds.X, bounds.Y, extent.Width, extent.Height);
-        break;
-      case ChartDocking.TopRight:
-        box = new(bounds.Right - extent.Width, bounds.Y, extent.Width, extent.Height);
-        break;
-      case ChartDocking.BottomLeft:
-        box = new(bounds.X, bounds.Bottom - extent.Height, extent.Width, extent.Height);
-        break;
-      case ChartDocking.BottomRight:
-        box = new(bounds.Right - extent.Width, bounds.Bottom - extent.Height, extent.Width, extent.Height);
-        break;
-      case ChartDocking.Floating:
-        box = new(legend.FloatingPosition, extent);
-        break;
-      default:
-        box = new(bounds.Right - extent.Width, bounds.Y + (bounds.Height - extent.Height) / 2, extent.Width, extent.Height);
-        bounds = Shrink(bounds, right: extent.Width + gap);
-        break;
-    }
-
-    legend.Bounds = box;
-
-    // Place the items; those that no longer fit the box keep empty bounds and are not drawn.
-    int x = box.X + padding, y = box.Y + padding;
-    rowHeight = 0;
-    foreach (var item in legend.Items) {
-      var itemSize = item.Bounds.Size;
-      if (!vertical && x > box.X + padding && x + itemSize.Width > box.Right - padding) {
-        x = box.X + padding;
-        y += rowHeight + spacing;
-        rowHeight = 0;
-      }
-
-      if (y + itemSize.Height > box.Bottom - padding + 1) {
-        item.Bounds = item.SymbolBounds = item.TextBounds = Rectangle.Empty;
-        continue;
-      }
-
-      item.Bounds = new(x, y, itemSize.Width, itemSize.Height);
-      item.SymbolBounds = new(x, y + (itemSize.Height - symbol.Height) / 2, symbol.Width, symbol.Height);
-      item.TextBounds = new(x + symbol.Width + spacing, y, Math.Max(0, itemSize.Width - symbol.Width - spacing), itemSize.Height);
-      if (vertical)
-        y += itemSize.Height + spacing;
-      else {
-        x += itemSize.Width + spacing * 2;
-        rowHeight = Math.Max(rowHeight, itemSize.Height);
-      }
-    }
+    var sideways = title.Docking is ChartDocking.Left or ChartDocking.Right;
+    var side = sideways || title.Docking == ChartDocking.Bottom ? title.Docking : ChartDocking.Top;
+    title.Bounds = AtSide(ref bounds, side, ChartAlignment.Near, sideways ? measured with { Height = bounds.Height } : measured with { Width = bounds.Width }, this.Scale(4));
+    if (title.DockingOffset != 0)
+      title.Bounds = title.Bounds with {
+        X = title.Bounds.X + (sideways ? chart.Width * title.DockingOffset / 100 : 0),
+        Y = title.Bounds.Y + (sideways ? 0 : chart.Height * title.DockingOffset / 100),
+      };
   }
 
   #endregion
@@ -337,6 +199,13 @@ public partial class Chart {
   }
 
   private void LayoutArea(ChartArea area, Rectangle bounds, Font font) {
+    this.LayoutDocked(area, ref bounds, font, false);
+    this.LayoutPlot(area, bounds, font);
+    var plot = Rectangle.Inflate(area.Context.PlotArea, -this.Scale(4), -this.Scale(4));
+    this.LayoutDocked(area, ref plot, font, true);
+  }
+
+  private void LayoutPlot(ChartArea area, Rectangle bounds, Font font) {
     var context = area.Context;
     context.Chart = this;
     context.Area = area;

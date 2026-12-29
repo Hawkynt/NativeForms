@@ -2504,6 +2504,62 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  // #1098
+  [Test]
+  public void Given_a_chart_with_legend_items_cells_and_places_Then_they_convert_in_designer_and_code() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                System.Windows.Forms.DataVisualization.Charting.Legend legend9 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+                System.Windows.Forms.DataVisualization.Charting.LegendItem legendItem1 = new System.Windows.Forms.DataVisualization.Charting.LegendItem();
+                System.Windows.Forms.DataVisualization.Charting.LegendCell legendCell1 = new System.Windows.Forms.DataVisualization.Charting.LegendCell();
+                System.Windows.Forms.DataVisualization.Charting.Title title9 = new System.Windows.Forms.DataVisualization.Charting.Title();
+                legendCell1.CellType = System.Windows.Forms.DataVisualization.Charting.LegendCellType.SeriesSymbol;
+                legendCell1.Name = "Cell1";
+                legendCell1.SeriesSymbolSize = new System.Drawing.Size(200, 50);
+                legendItem1.Cells.Add(legendCell1);
+                legendItem1.ImageStyle = System.Windows.Forms.DataVisualization.Charting.LegendImageStyle.Marker;
+                legendItem1.Name = "Last Week";
+                legend9.Alignment = System.Drawing.StringAlignment.Center;
+                legend9.CustomItems.Add(legendItem1);
+                legend9.DockedToChartArea = "ChartArea1";
+                legend9.Docking = System.Windows.Forms.DataVisualization.Charting.Docking.Bottom;
+                legend9.LegendStyle = System.Windows.Forms.DataVisualization.Charting.LegendStyle.Row;
+                legend9.Name = "Second";
+                legend9.Position.Auto = false;
+                legend9.Position.Height = 5F;
+                this.chart1.Legends.Add(legend9);
+                title9.Position.Auto = false;
+                title9.Position.X = 4F;
+                this.chart1.Titles.Add(title9);
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            Legend key = chart1.Legends["Second"];
+            var total = new LegendCellColumn { HeaderText = "Total", Text = "#TOTAL{N1}", Name = "Total", HeaderAlignment = System.Drawing.StringAlignment.Near };
+            key.CellColumns.Add(total);
+            key.CustomItems.Clear();
+            key.CustomItems.Add(new LegendItem());
+            key.CustomItems[0].Cells.Add(new LegendCell(LegendCellType.Text, "x", System.Drawing.ContentAlignment.MiddleRight));
+            key.CustomItems[0].Cells[0].ForeColor = System.Drawing.Color.Red;
+            key.HeaderSeparator = LegendSeparatorStyle.Line;
+            if (key.Alignment != System.Drawing.StringAlignment.Far)
+              key.Alignment = Text.Length > 3 ? System.Drawing.StringAlignment.Far : System.Drawing.StringAlignment.Near;
+            chart1.Titles[0].Position.Width = 80;
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    var all = string.Join("\n", result.Files.Values);
+    Assert.Multiple(() => {
+      Assert.That(all, Does.Contain("legend9.ElementPosition.Height = 5F;").And.Contain("legend9.Position = global::Hawkynt.NativeForms.Charting.ChartDocking.Bottom;")
+        .And.Contain("legend9.Alignment = global::Hawkynt.NativeForms.Charting.ChartAlignment.Center;").And.Contain("legendItem1.Text = \"Last Week\";")
+        .And.Contain("legendItem1.SymbolType = global::Hawkynt.NativeForms.Charting.LegendSymbolType.Marker;").And.Contain("legendItem1.BorderWidth = 1;")
+        .And.Contain("title9.Position.X = 4F;"));
+      Assert.That(all, Does.Not.Contain("StringAlignment"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);
+    });
+  }
+
   // #1096: the settings are kept, the area is drawn flat so far.
   [Test]
   public void Given_a_chart_with_3D_settings_Then_they_are_kept_and_only_a_3D_area_is_a_loss() {

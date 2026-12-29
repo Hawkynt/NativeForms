@@ -303,7 +303,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   }
 
   public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node) {
-    if ((this.DrawingSurface(node) ?? this.DragData(node)) is { } surface)
+    if ((this.DrawingSurface(node) ?? this.DragData(node) ?? this.ChartingAlignment(node)) is { } surface)
       return surface;
     var name = node.Name.Identifier.ValueText;
     var type = this.SourceType(node.Expression);

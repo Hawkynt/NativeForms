@@ -228,6 +228,49 @@ public class ChartTitle : ChartSurfaceElement {
     }
   } = ContentAlignment.MiddleCenter;
 
+  /// <summary>Where the title is, in percent of the chart, instead of at its side; it then takes no room from the areas.</summary>
+  public ChartElementPosition Position => this.Place ??= new(this);
+
+  internal ChartElementPosition? Place { get; private set; }
+
+  /// <summary>The name of the <see cref="ChartArea"/> the title is placed by; empty (or unknown) places it by the chart.</summary>
+  public string DockedToChartArea {
+    get => field;
+    set => this.Set(ref field, value ?? string.Empty);
+  } = string.Empty;
+
+  /// <summary>Whether a title with <see cref="DockedToChartArea"/> lies on the plot of the area, or beside its axes.</summary>
+  public bool IsDockedInsideChartArea {
+    get => field;
+    set => this.Set(ref field, value);
+  } = true;
+
+  /// <summary>How far the title is moved, down at the top and bottom and right at the other sides, in percent of the chart (-100 to 100).</summary>
+  public int DockingOffset {
+    get => field;
+    set => this.Set(ref field, Math.Clamp(value, -100, 100));
+  }
+
+  /// <summary>How the text runs; automatic turns it at the left and right.</summary>
+  public ChartTextOrientation TextOrientation {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>How the text runs on its side of the chart.</summary>
+  internal ChartTextOrientation ResolvedOrientation => (this.TextOrientation, this.Docking) switch {
+    (ChartTextOrientation.Auto, ChartDocking.Left) => ChartTextOrientation.Rotated270,
+    (ChartTextOrientation.Auto, ChartDocking.Right) => ChartTextOrientation.Rotated90,
+    (ChartTextOrientation.Auto, _) => ChartTextOrientation.Horizontal,
+    var (orientation, _) => orientation,
+  };
+
+  /// <summary>The tip shown while the pointer rests on the title.</summary>
+  public string ToolTip {
+    get => field;
+    set => field = value ?? string.Empty;
+  } = string.Empty;
+
   /// <summary>Whether the title is shown.</summary>
   public bool Visible {
     get => field;
@@ -239,6 +282,12 @@ public class ChartTitle : ChartSurfaceElement {
       this.Changed();
     }
   } = true;
+
+  /// <summary>The lines the text is drawn in: those of the text (broken at a line feed or a written <c>\n</c>, as in Windows Forms), or a letter each when they are stacked.</summary>
+  internal string[] Lines { get; set; } = [];
+
+  /// <summary>The height of each of <see cref="Lines"/>.</summary>
+  internal int LineHeight { get; set; }
 
   /// <summary>Where the last layout pass put the title.</summary>
   internal Rectangle Bounds { get; set; }

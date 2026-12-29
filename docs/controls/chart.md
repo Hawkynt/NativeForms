@@ -38,14 +38,20 @@ The designer lists it in the toolbox under *Data & visualization*.
 | `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval` with `IntervalType` (a number or years to milliseconds) and `IntervalOffset`, `Enabled` (`Auto`, `True`, `False`), `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`, `Angle`, `IsStaggered`), `IsLabelAutoFit`, `LabelAutoFitStyle`, `LabelAutoFitMinFontSize`/`MaxFontSize`, `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `StripLines`, `CustomLabels`, `Categories`, `Visible`. |
 | `ChartCustomLabel` | A label between two values of an axis: `FromPosition`, `ToPosition`, `Text`, `RowIndex` (0 replaces the automatic labels, further rows lie beyond), `LabelMark` (`SideMark`, `Box`, `LineSideMark`), `GridTicks`, `ForeColor`, `MarkColor`, `ToolTip`. |
 | `ChartStripLine` | A band or line at a value of an axis: `IntervalOffset`, `StripWidth` (0 is a line), `Interval` to repeat it, `Text`, `BackColor`, `BorderColor`, `BorderWidth`, `BorderDashStyle`. |
-| `ChartLegend` | `Name`, `Position` (`ChartDocking`), `TextColor`, `BackgroundColor`, `BorderColor`, `BorderWidth`, `Font`, `IsTextAutoFit`, `AutoFitMinFontSize`, `Visible`. Empty `Legends` shows one implicit legend on the right while `ShowLegend` is on. |
-| `ChartTitle` | `Text`, `Font`, `ForeColor`, `BackColor`, `Docking`, `Alignment`, `Visible`; `chart.Title` and `chart.Subtitle` are the quick way to one heading. |
+| `ChartLegend` | `Name`, `Position` (`ChartDocking`), `Alignment` (`Near`, `Center`, `Far`), `LegendStyle` and `TableStyle` (or `Orientation`), `TextColor`, `BackgroundColor`, `BorderColor`, `BorderWidth`, `Font`, `IsTextAutoFit`, `AutoFitMinFontSize`, `Title` with its font, colours, alignment and `TitleSeparator`, `InterlacedRows`, `Visible`. Empty `Legends` shows one implicit legend on the right while `ShowLegend` is on. |
+| `LegendItem` | An entry of the application's own in `CustomItems`, after those of the series: `Text`, `Color`, `SymbolType` (`Rectangle`, `Circle`, `Line`, `Marker`), marker, border and shadow settings, `ToolTip`, `Enabled`. With `Cells` it is a row of `LegendCell`s (`CellType`, `Text`, `CellSpan`, `Alignment`, colours, `Font`, `ToolTip`). |
+| `LegendCellColumn` | What a legend shows of every series, in `CellColumns`: a symbol or a `Text` with `#LEGENDTEXT`, `#SERIESNAME`, `#TOTAL`, `#AVG`, `#MIN`, `#MAX`, `#FIRST`, `#LAST` and an optional `{format}`, under a `HeaderText`. |
+| `ChartTitle` | `Text`, `Font`, `ForeColor`, `BackColor`, `Docking`, `DockingOffset`, `Alignment`, `TextOrientation` (turned at the sides unless set), `ToolTip`, `Visible`; `chart.Title` and `chart.Subtitle` are the quick way to one heading. |
 | `ChartBorderSkin` | The frame around the chart, `chart.BorderSkin`: `SkinStyle` (`Emboss`, `Raised`, `Sunken`, `FrameThin1`–`6`, `FrameTitle1`–`8`), `PageColor`, `BackColor`, `BackGradientStyle`, `BackSecondaryColor`, `BorderColor`, `BorderWidth`. The chart moves inside; the `FrameTitle` skins show its first top title in the frame. |
 
 Labels (`LabelStyle`), grids, tick marks (`MajorTickMark`, `MinorTickMark`: `Enabled`, `TickMarkStyle`, `Size`, `LineColor`,
 `LineWidth`, `LineDashStyle`) and strip lines have an `Interval`, `IntervalType` and `IntervalOffset` of their own; left alone they
 follow the axis. Dates added to a series give the axis steps of the calendar; `XValueType` and `YValueType` say so for numbers
 that stand for dates.
+
+A title or a legend sits at its side of the chart. `Position` of a title and `ElementPosition` of a legend put it at a place in
+percent of the chart instead, where it takes no room; `DockedToChartArea` names the area it belongs to, on its plot or, with
+`IsDockedInsideChartArea` off, beside its axes.
 
 Areas, legends and titles share the settings of a surface: `BackGradientStyle` (`LeftRight`, `TopBottom`, `Center`,
 `DiagonalLeft`, `DiagonalRight`, `HorizontalCenter`, `VerticalCenter`) runs from the back colour to `BackSecondaryColor`,

@@ -84,7 +84,11 @@ internal sealed partial class WinFormsRewriter {
     ("Chart", "BorderSkin") => "BorderSkin",
     ("ChartArea", "AxisX" or "AxisY" or "AxisX2" or "AxisY2") => "Axis",
     ("ChartArea", "Area3DStyle") => "ChartArea3DStyle",
-    ("ChartArea", "Position" or "InnerPlotPosition") => "ElementPosition",
+    ("ChartArea", "Position" or "InnerPlotPosition") or ("Legend" or "Title", "Position") => "ElementPosition",
+    ("Legend", "CustomItems") => "LegendItem[]",
+    ("Legend", "CellColumns") => "LegendCellColumn[]",
+    ("LegendItem", "Cells") => "LegendCell[]",
+    ("LegendCell" or "LegendCellColumn", "Margins") => "Margins",
     ("Axis", "StripLines") => "StripLine[]",
     ("Axis", "CustomLabels") => "CustomLabel[]",
     ("Axis", "MajorGrid" or "MinorGrid") => "Grid",
@@ -122,6 +126,39 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>
+  /// A GDI+ StringAlignment set to or compared with a legend's alignment, which is the charting package's own, or
+  /// <see langword="null"/>.
+  /// </summary>
+  private SyntaxNode? ChartingAlignment(MemberAccessExpressionSyntax node) {
+    if (!this.Charting || node.Expression.ToString() is not { } written || Simple(written) != "StringAlignment")
+      return null;
+
+    ExpressionSyntax? other = null;
+    SyntaxNode child = node;
+    for (var at = node.Parent; at is ExpressionSyntax && other is null; child = at, at = at.Parent)
+      switch (at) {
+        case AssignmentExpressionSyntax set when set.Right == child:
+          other = set.Left;
+          break;
+        case BinaryExpressionSyntax { RawKind: (int)SyntaxKind.EqualsExpression or (int)SyntaxKind.NotEqualsExpression } equality:
+          other = equality.Left == child ? equality.Right : equality.Left;
+          break;
+        case ParenthesizedExpressionSyntax or ConditionalExpressionSyntax:
+          break;
+        default:
+          return null;
+      }
+
+    var owner = other switch {
+      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment" } member => this.ChartingOwner(member.Expression),
+      IdentifierNameSyntax { Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment", Parent.Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax creation } }
+        when this.ChartingName(creation.Type) is { } created => ChartingSource + "." + created,
+      _ => null,
+    };
+    return owner is null ? null : ParseExpression($"global::{ChartingTarget}.ChartAlignment.{node.Name}").WithTriviaFrom(node);
+  }
+
+  /// <summary>
   /// The DataVisualization defaults that differ from the charting package's, for a chart element: a column chart in
   /// the BrightPastel palette with no implicit legend, thin series without markers and grid lines on both axes. Each
   /// is the WinForms member a later statement may set instead, and the NativeForms assignment.
@@ -138,7 +175,12 @@ internal sealed partial class WinFormsRewriter {
       ("MarkerSize", "MarkerSize = 5"),
     ],
     "ChartArea" => [("AxisX.MajorGrid.Enabled", "XAxis.MajorGrid.Enabled = true")],
-    "Legend" or "Title" => [],
+    "Legend" => [("Alignment", $"Alignment = global::{ChartingTarget}.ChartAlignment.Near")],
+    "LegendItem" => [
+      ("BorderColor", "BorderColor = global::System.Drawing.Color.Black"),
+      ("BorderWidth", "BorderWidth = 1"),
+    ],
+    "Title" => [],
     _ => null,
   };
 

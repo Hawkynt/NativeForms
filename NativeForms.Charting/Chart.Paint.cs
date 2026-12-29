@@ -24,7 +24,6 @@ public partial class Chart {
     if (this.PrePaint is { } prePaint)
       prePaint(this, (_paintArgs ??= new(this)).Reset(g, client));
 
-    this.PaintTitles(g, theme);
     if (_areas is { Count: > 0 } areas) {
       foreach (var area in areas.Items)
         if (area.Visible)
@@ -32,6 +31,7 @@ public partial class Chart {
     } else
       this.PaintArea(g, theme, this.ImplicitArea);
 
+    this.PaintTitles(g, theme);
     if (_legends is { Count: > 0 } legends) {
       foreach (var legend in legends.Items)
         this.PaintLegend(g, theme, legend);
@@ -66,10 +66,10 @@ public partial class Chart {
         // Without a surface the letters cast the shadow, in a mixed colour as text need not be translucent.
         var offset = this.ScaleOffset(shadow.ShadowOffset);
         var color = SurfacePainter.Mix(this.BackColor, Color.FromArgb(255, shadow.ShadowColor), shadow.ShadowColor.A / 255.0);
-        g.DrawText(title.Text, title.ResolvedFont, color, title.Bounds with { X = title.Bounds.X + offset, Y = title.Bounds.Y + offset }, title.Alignment, TextTrimming.Ellipsis);
+        DrawTitle(g, title, color, title.Bounds with { X = title.Bounds.X + offset, Y = title.Bounds.Y + offset });
       }
 
-      g.DrawText(title.Text, title.ResolvedFont, title.ForeColor.IsEmpty ? theme.ControlText : title.ForeColor, title.Bounds, title.Alignment, TextTrimming.Ellipsis);
+      DrawTitle(g, title, title.ForeColor.IsEmpty ? theme.ControlText : title.ForeColor, title.Bounds);
     }
   }
 
@@ -373,45 +373,6 @@ public partial class Chart {
         _ => ContentAlignment.MiddleCenter,
       };
       g.DrawText(axis.Title, axis.TitleFont ?? this.Font, axis.TitleColor.IsEmpty ? theme.ControlText : axis.TitleColor, layout.TitleBounds, alignment, TextTrimming.Ellipsis);
-    }
-  }
-
-  private void PaintLegend(IGraphics g, ITheme theme, ChartLegend legend) {
-    if (legend.Bounds.IsEmpty || legend.Items.Count == 0)
-      return;
-
-    this.PaintSurface(g, legend, legend.Bounds, legend.BackgroundColor, legend.BorderColor.IsEmpty ? theme.Border : legend.BorderColor, this.Scale(legend.BorderWidth));
-
-    var textColor = legend.TextColor.IsEmpty ? theme.ControlText : legend.TextColor;
-    foreach (var item in legend.Items) {
-      if (item.Bounds.IsEmpty)
-        continue;
-
-      var hot = ReferenceEquals(item, _hotLegendItem) && legend.InteractiveHighlight;
-      if (hot)
-        g.FillRectangle(theme.SelectionBackground, Rectangle.Inflate(item.Bounds, this.Scale(2), this.Scale(1)));
-
-      var color = item.Visible ? item.Color : Blend(item.Color, this.BackColor);
-      var symbol = item.SymbolBounds;
-      switch (item.SymbolType) {
-        case LegendSymbolType.Line: {
-          var middle = symbol.Top + symbol.Height / 2;
-          g.DrawLine(color, symbol.Left, middle, symbol.Right, middle, this.Scale(2));
-          if (item.ShowMarker)
-            ChartRenderer.DrawMarker(g, new(symbol.Left + symbol.Width / 2, middle), item.MarkerStyle, Math.Min(symbol.Height, this.Scale(8)), color, Color.Empty);
-          break;
-        }
-        case LegendSymbolType.Circle: {
-          var diameter = Math.Min(symbol.Width, symbol.Height);
-          g.FillEllipse(color, new(symbol.Left + (symbol.Width - diameter) / 2, symbol.Top, diameter, diameter));
-          break;
-        }
-        default:
-          g.FillRectangle(color, symbol);
-          break;
-      }
-
-      g.DrawText(item.Text, legend.ResolvedFont, item.Visible ? (hot ? theme.ControlText : textColor) : theme.DisabledText, item.TextBounds, ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
     }
   }
 

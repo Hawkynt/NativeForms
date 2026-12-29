@@ -142,7 +142,12 @@ public partial class Chart {
     var hit = this.HitTest(e.X, e.Y);
     var legendItem = hit.ElementType == ChartHitTestElement.LegendItem ? hit.Object as LegendItem : null;
     var (series, point) = hit.ElementType is ChartHitTestElement.DataPoint or ChartHitTestElement.DataPointLabel ? (hit.Series, hit.PointIndex) : (null, -1);
-    var label = hit.Object is ChartCustomLabel { ToolTip.Length: > 0 } custom ? custom : null;
+    var label = hit.Object switch {
+      ChartCustomLabel { ToolTip.Length: > 0 } custom => custom,
+      ChartTitle { ToolTip.Length: > 0 } title => title,
+      LegendItem item when item.TipAt(_pointer).Length > 0 => item,
+      _ => (ChartElement?)null,
+    };
     var changed = !ReferenceEquals(series, _hotSeries) || point != _hotPoint || !ReferenceEquals(label, _hotLabel);
     _hotLabel = label;
     var legendChanged = !ReferenceEquals(legendItem, _hotLegendItem);
@@ -257,8 +262,15 @@ public partial class Chart {
 
   /// <summary>The tip of the hovered point: its own, its series', or "series: x, y".</summary>
   private string? HoveredTipText() {
-    if (_hotLabel is { } label)
-      return label.ToolTip;
+    switch (_hotLabel) {
+      case ChartCustomLabel label:
+        return label.ToolTip;
+      case ChartTitle title:
+        return title.ToolTip;
+      case LegendItem item:
+        return item.TipAt(_pointer);
+    }
+
     if (_hotSeries is not { } series || _hotPoint < 0 || _hotPoint >= series.Points.Count)
       return null;
 

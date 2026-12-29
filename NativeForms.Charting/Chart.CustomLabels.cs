@@ -144,7 +144,7 @@ public partial class Chart {
   }
 
   /// <summary>The custom label the pointer rests on, when it has a tip.</summary>
-  private ChartCustomLabel? _hotLabel;
+  private ChartElement? _hotLabel;
 
   /// <summary>The custom label at a point of the chart, in any row.</summary>
   private static ChartCustomLabel? CustomLabelAt(ChartRenderContext context, ChartAxis axis, Point location) {

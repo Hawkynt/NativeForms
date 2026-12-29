@@ -1992,18 +1992,50 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map(Charting + "Legend", Charting + "ChartNamedElement", ChartTarget + "ChartLegend") with {
+      Note = "Docking is the legend's Position here, so its place in percent is ElementPosition.",
       Properties = [
-        ..Same("BorderColor", "BorderWidth", "BackGradientStyle", "BackSecondaryColor", "ShadowColor", "ShadowOffset", "BorderDashStyle", "IsTextAutoFit", "AutoFitMinFontSize"),
+        ..Same("BorderColor", "BorderWidth", "BackGradientStyle", "BackSecondaryColor", "ShadowColor", "ShadowOffset", "BorderDashStyle", "IsTextAutoFit", "AutoFitMinFontSize",
+          "LegendStyle", "TableStyle", "Alignment", "DockedToChartArea", "IsDockedInsideChartArea", "CustomItems", "CellColumns", "IsEquallySpacedItems", "InterlacedRows", "InterlacedRowsColor",
+          "Title", "TitleForeColor", "TitleBackColor", "TitleAlignment", "TitleSeparator", "TitleSeparatorColor", "HeaderSeparator", "HeaderSeparatorColor", "ItemColumnSeparator", "ItemColumnSeparatorColor"),
         Rename("Docking", "Position"),
+        Rename("Position", "ElementPosition"),
         Rename("ForeColor", "TextColor"),
         Rename("BackColor", "BackgroundColor"),
         Rename("Enabled", "Visible"),
         Convert("Font", WinFormsConversion.Font),
+        Convert("TitleFont", WinFormsConversion.Font),
       ],
+      Methods = [..Same("CustomItems.Add", "CellColumns.Add")],
+    },
+    Map(Charting + "LegendItem", null, ChartTarget + "LegendItem") with {
+      InheritsMembers = false,
+      Properties = [
+        ..Same("Tag", "Color", "BorderColor", "BorderWidth", "BorderDashStyle", "MarkerStyle", "MarkerSize", "MarkerColor", "MarkerBorderColor", "ShadowColor", "ShadowOffset", "ToolTip", "Enabled", "Cells"),
+        Rename("Name", "Text"),
+        Rename("ImageStyle", "SymbolType"),
+      ],
+      Methods = [..Same("Cells.Add")],
+    },
+    Map(Charting + "LegendCell", Charting + "ChartNamedElement", ChartTarget + "LegendCell") with {
+      Properties = [
+        ..Same("CellType", "Text", "ForeColor", "BackColor", "Alignment", "CellSpan", "SeriesSymbolSize", "Margins", "ToolTip"),
+        Convert("Font", WinFormsConversion.Font),
+      ],
+    },
+    Map(Charting + "LegendCellColumn", Charting + "ChartNamedElement", ChartTarget + "LegendCellColumn") with {
+      Properties = [
+        ..Same("ColumnType", "Text", "ForeColor", "BackColor", "Alignment", "SeriesSymbolSize", "Margins", "ToolTip", "MinimumWidth", "MaximumWidth", "HeaderText", "HeaderForeColor", "HeaderBackColor", "HeaderAlignment"),
+        Convert("Font", WinFormsConversion.Font),
+        Convert("HeaderFont", WinFormsConversion.Font),
+      ],
+    },
+    Map(Charting + "Margins", null, ChartTarget + "LegendMargins") with {
+      Properties = [..Same("Top", "Bottom", "Left", "Right")],
     },
     Map(Charting + "Title", Charting + "ChartNamedElement", ChartTarget + "ChartTitle") with {
       Properties = [
-        ..Same("Text", "ForeColor", "BackColor", "Docking", "Alignment", "Visible", "BorderColor", "BorderWidth", "BackGradientStyle", "BackSecondaryColor", "ShadowColor", "ShadowOffset", "BorderDashStyle"),
+        ..Same("Text", "ForeColor", "BackColor", "Docking", "Alignment", "Visible", "BorderColor", "BorderWidth", "BackGradientStyle", "BackSecondaryColor", "ShadowColor", "ShadowOffset", "BorderDashStyle",
+          "Position", "DockedToChartArea", "IsDockedInsideChartArea", "DockingOffset", "TextOrientation", "ToolTip"),
         Convert("Font", WinFormsConversion.Font),
       ],
     },
@@ -2146,6 +2178,13 @@ public sealed partial class WinFormsMapping {
     EnumMap(Charting + "ChartValueType", "Charting.ChartValueType", "Auto", "Double", "Single", "Int32", "Int64", "UInt32", "UInt64", "String", "DateTime", "Date", "Time", "DateTimeOffset"),
     EnumMap(Charting + "AxisEnabled", "Charting.ChartAxisEnabled", "Auto", "True", "False"),
     EnumMap(Charting + "TickMarkStyle", "Charting.ChartTickMarkStyle", "None", "OutsideArea", "InsideArea", "AcrossAxis"),
+    EnumMap(Charting + "LegendStyle", "Charting.LegendStyle", "Table", "Column", "Row"),
+    EnumMap(Charting + "LegendTableStyle", "Charting.LegendTableStyle", "Auto", "Wide", "Tall"),
+    EnumMap(Charting + "LegendImageStyle", "Charting.LegendSymbolType", "Rectangle", "Line", "Marker"),
+    EnumMap(Charting + "LegendCellType", "Charting.LegendCellType", "Text", "SeriesSymbol", "Image"),
+    EnumMap(Charting + "LegendCellColumnType", "Charting.LegendCellColumnType", "Text", "SeriesSymbol"),
+    EnumMap(Charting + "LegendSeparatorStyle", "Charting.LegendSeparatorStyle", "None", "Line", "ThickLine", "DoubleLine", "DashLine", "DotLine", "GradientLine", "ThickGradientLine"),
+    EnumMap(Charting + "TextOrientation", "Charting.ChartTextOrientation", "Auto", "Horizontal", "Rotated90", "Rotated270", "Stacked"),
     EnumMap(Charting + "LabelMarkStyle", "Charting.ChartLabelMarkStyle", "None", "SideMark", "Box", "LineSideMark"),
     EnumMap(Charting + "GridTickTypes", "Charting.ChartGridTickTypes", "None", "TickMark", "Gridline", "All"),
     EnumMap(Charting + "ChartDashStyle", "Charting.ChartLineStyle", "NotSet=Solid", "Dash", "DashDot", "DashDotDot", "Dot", "Solid"),
