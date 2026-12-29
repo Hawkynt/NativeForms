@@ -159,7 +159,9 @@ public sealed class Matrix : IDisposable, ICloneable {
   public void VectorTransformPoints(params ReadOnlySpan<Point> pts) => this.TransformVectors(pts);
 
   /// <inheritdoc/>
-  public object Clone() => new Matrix(this.Value);
+  public Matrix Clone() => new(this.Value);
+
+  object ICloneable.Clone() => this.Clone();
 
   /// <summary>Does nothing: the matrix holds no native resource.</summary>
   public void Dispose() => GC.SuppressFinalize(this);
@@ -443,7 +445,9 @@ public sealed partial class Region : IDisposable, ICloneable {
   public bool IsVisible(int x, int y, int width, int height, Graphics? g) => this.IsVisible(new RectangleF(x, y, width, height));
 
   /// <inheritdoc/>
-  public object Clone() => this.Copy();
+  public Region Clone() => this.Copy();
+
+  object ICloneable.Clone() => this.Clone();
 
   internal Region Copy() => new() { _parts = [.. _parts], _infinite = _infinite, _shape = _shape };
 
