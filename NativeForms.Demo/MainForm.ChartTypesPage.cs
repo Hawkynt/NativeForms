@@ -10,11 +10,11 @@ internal sealed partial class MainForm {
   /// </summary>
   private TabPage BuildChartTypesPage() {
     var page = new TabPage("Chart types") { ImageIndex = _IconBlue };
-    var families = new ListBox { Bounds = new(16, 12, 150, 530) };
+    var families = new ListBox { Bounds = new(16, 12, 150, 592) };
     foreach (var (name, _) in ChartSamples.Families)
       families.Items.Add(name);
 
-    var panel = new Panel { Bounds = new(176, 12, 1112, 530) };
+    var panel = new Panel { Bounds = new(176, 12, 1112, 592) };
     page.Controls.AddRange(families, panel);
     families.SelectedIndexChanged += (_, _) => ShowFamily();
     families.SelectedIndex = 0;

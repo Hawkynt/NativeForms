@@ -78,7 +78,7 @@ internal static class ChartSamples {
         chart.ShowDataLabels = true;
         break;
       case ChartType.Bullet: {
-        chart.Title = "This quarter against target";
+        chart.Title = "Quarter and target";
         chart.ShowLegend = false;
         var actual = chart.Series.Add("Actual");
         actual.Points.AddXY("Revenue", 268, 250, 150, 225, 300);
@@ -88,13 +88,13 @@ internal static class ChartSamples {
       }
       case ChartType.Radar:
         chart.Title = "Bike test";
-        string[] criteria = ["Comfort", "Handling", "Brakes", "Weight", "Range", "Price"];
+        string[] criteria = ["Comfort", "Grip", "Brakes", "Weight", "Range", "Price"];
         Labelled(chart, "Tourer", criteria, 9, 6, 8, 4, 9, 5);
         Labelled(chart, "Racer", criteria, 4, 9, 7, 9, 5, 3);
         break;
       case ChartType.PolarArea:
       case ChartType.Nightingale:
-        chart.Title = type == ChartType.PolarArea ? "Calls by weekday (radius)" : "Calls by weekday (area)";
+        chart.Title = type == ChartType.PolarArea ? "Calls (radius)" : "Calls (area)";
         Labelled(chart, "Calls", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], 62, 48, 51, 39, 57, 18);
         break;
       case ChartType.RangePlot: {
