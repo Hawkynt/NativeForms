@@ -1116,6 +1116,8 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Children move with the content as in Windows Forms (#549): `Location` and `LocationChanged`, the corner of
         `DisplayRectangle` and a `BackgroundImage` follow `AutoScrollPosition`; docked, anchored, flowed, gridded,
         mirrored and scaled children keep their place in the content (`ScrolledChildrenTests`)
+  - [x] A bar that comes or goes with the size of a child places docked and anchored children beside it in the same pass (#481,
+        `AutoScrollTests`)
   - [x] The wheel scrolls the container around the control under the pointer (#549): a turn a control has no use for
         climbs its parents, over platform widgets too, until one scrolls or a handler sets `Handled`
         (`WheelScrollTests`, `GtkWheelScrollTests`)
