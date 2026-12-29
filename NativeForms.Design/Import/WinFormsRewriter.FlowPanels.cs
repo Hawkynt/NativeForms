@@ -5,8 +5,9 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Hawkynt.NativeForms.Design;
 
-// A look of a Windows Forms flow panel the toolkit does not share (#1165). A flow from the right (the bottom) puts its
-// children off by the left (top) padding once more: the same padding, all of it on the right (bottom), gives that place.
+// Two looks of a Windows Forms flow panel the toolkit does not share (#1165). A flow from the right (the bottom) puts its
+// children off by the left (top) padding once more: the same padding, all of it on the right (bottom), gives that place. And
+// a flow break counts only while the panel wraps: one of a panel that never does is left out.
 internal sealed partial class WinFormsRewriter {
   private const string FlowPanel = Forms + ".FlowLayoutPanel";
 
@@ -33,6 +34,29 @@ internal sealed partial class WinFormsRewriter {
       ? "Keep the look of Windows Forms: a flow from the right puts its children off by the left padding once more, so all of it is on the right."
       : "Keep the look of Windows Forms: a flow from the bottom puts its children off by the top padding once more, so all of it is at the bottom.");
     return ParseExpression($"new global::{Toolkit}.Padding({(across ? $"0, {top}, {left + right}, {bottom}" : $"{left}, 0, {right}, {top + bottom}")})").WithTriviaFrom(node.Right);
+  }
+
+  /// <summary>Whether the statement sets a flow break Windows Forms ignores, because the panel never wraps.</summary>
+  private bool IgnoredFlowBreak(StatementSyntax statement) {
+    if (statement is not ExpressionStatementSyntax { Expression: InvocationExpressionSyntax {
+          Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "SetFlowBreak", Expression: var receiver },
+          ArgumentList.Arguments: [{ Expression: var child }, { Expression: var set }],
+        } call }
+        || !Derives(model.GetTypeInfo(receiver).Type, FlowPanel) || model.GetSymbolInfo(receiver).Symbol is not { } panel
+        || this.FlowValues(panel, statement, "WrapContents") is not { Count: > 0 } wraps)
+      return false;
+
+    var values = wraps.Select(static w => w.Model.GetConstantValue(w.Value) is { HasValue: true, Value: bool value } ? value : (bool?)null).Distinct().ToArray();
+    if (!values.Contains(false) && !values.Contains(null))
+      return false;
+
+    if (values is [false] && IsPlain(child) && model.GetConstantValue(set).HasValue) {
+      this.Record(call, "SetFlowBreak", "Left out: the panel does not wrap, and Windows Forms ignores the flow breaks of such a panel. NativeForms starts a new line there.");
+      return true;
+    }
+
+    this.Record(call, "SetFlowBreak", "While WrapContents is off, Windows Forms ignores flow breaks and NativeForms starts a new line at them. Set the break only while the panel wraps.", MigrationOutcome.NeedsAttention);
+    return false;
   }
 
   /// <summary>The member of a flow panel an assignment sets, and the variable, field or class that is the panel.</summary>

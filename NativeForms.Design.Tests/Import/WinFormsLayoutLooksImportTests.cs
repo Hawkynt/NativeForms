@@ -72,4 +72,35 @@ internal sealed class WinFormsLayoutLooksImportTests {
     Assert.That(result.Files["Shop.cs"], Does.Contain("Padding(5)"));
     Assert.That(result.Report.Items.Where(i => i.Item == "flow.Padding").Select(i => (i.Line, i.Outcome)), Is.EqualTo(new[] { (5, MigrationOutcome.NeedsAttention) }));
   }
+
+  [Test]
+  public void Given_AFlowThatDoesNotWrap_When_ItHasABreak_Then_TheBreakIsLeftOutAsWindowsFormsIgnoresIt() {
+    var result = Convert(("Shop.cs", """
+      using System.Windows.Forms;
+      namespace Store {
+        public class Shop : Form {
+          public FlowLayoutPanel Row = new FlowLayoutPanel { WrapContents = false }, Lines = new FlowLayoutPanel(), Both = new FlowLayoutPanel();
+          public Shop() {
+            Fill(Row);
+            var first = Row.Controls[0];
+            Row.SetFlowBreak(first, true);
+            Fill(Lines);
+            Lines.SetFlowBreak(Lines.Controls[0], true);
+            Both.WrapContents = false;
+            Both.WrapContents = true;
+            Both.SetFlowBreak(first, true);
+          }
+          private static void Fill(FlowLayoutPanel panel) {
+            panel.Controls.Add(new Button { Width = 30, Height = 20 });
+            panel.Controls.Add(new Button { Width = 30, Height = 20 });
+          }
+        }
+      }
+      """));
+    var shop = WinFormsLegacyTests.Run(result.Files);
+    Assert.That(Field<FlowLayoutPanel>(shop, "Row").Controls[1].Location, Is.EqualTo(new Point(39, 3)));
+    Assert.That(Field<FlowLayoutPanel>(shop, "Lines").Controls[1].Location, Is.EqualTo(new Point(3, 29)));
+    Assert.That(result.Report.Items.Where(i => i.Item == "SetFlowBreak").Select(i => (i.Line, i.Outcome)),
+        Is.EqualTo(new[] { (8, MigrationOutcome.Adjusted), (13, MigrationOutcome.NeedsAttention) }));
+  }
 }

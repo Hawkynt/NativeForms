@@ -40,8 +40,7 @@ internal sealed class ContainerMarginTests {
     if (head.ContainsKey("tool") || head.ContainsKey("menu") || head.ContainsKey("status"))
       return false;
 
-    return head.ContainsKey("nowrap") && layout.Contains(" break", StringComparison.Ordinal)
-      || docks.Contains("Fill") && docks.Count(d => d is not null) > 1
+    return docks.Contains("Fill") && docks.Count(d => d is not null) > 1
       || head.ContainsKey("untitled");
   }
 
@@ -215,7 +214,8 @@ internal sealed class ContainerMarginTests {
       if (fields.TryGetValue("dock", out var dock))
         child.Dock = Enum.Parse<DockStyle>(dock);
       container.Controls.Add(child);
-      if (fields.ContainsKey("break"))
+      // Windows Forms ignores the breaks of a panel that does not wrap; the importer leaves them out.
+      if (fields.ContainsKey("break") && !head.ContainsKey("nowrap"))
         ((FlowLayoutPanel)container).SetFlowBreak(child, true);
     }
 

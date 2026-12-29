@@ -1074,6 +1074,8 @@ strategy (may differ per platform; note exceptions inline).
           from the edge they start at; the importer writes the same padding with all of it on the right (bottom), which gives
           those places, and reports a panel whose direction or padding is only known at run time
           (`ContainerMarginTests`, `WinFormsLayoutLooksImportTests`)
+    - [x] Flow breaks of a panel that does not wrap: WinForms ignores them, the toolkit honours them; the importer leaves
+          those of a panel out whose `WrapContents` is only ever `false`, and reports one that switches
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;
         `TableLayoutPanel.LayoutSettings`/`FlowLayoutPanel.LayoutSettings` as views of the panel
