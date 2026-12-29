@@ -68,6 +68,7 @@ jobs:
                     Hawkynt.NativeForms.Backends.MacOS \
                     Hawkynt.NativeForms.WinForms \
                     Hawkynt.NativeForms.Charting \
+                    Hawkynt.NativeForms.Diagrams \
                     Hawkynt.NativeForms.FastColoredTextBox; do
             for ext in nupkg snupkg; do
               if ! ls dist/"$id".*."$ext" >/dev/null 2>&1; then
