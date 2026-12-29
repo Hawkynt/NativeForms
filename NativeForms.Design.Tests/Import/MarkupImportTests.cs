@@ -248,6 +248,17 @@ internal sealed class MarkupImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Given_AGridWithinAGrid_When_Imported_Then_ItKeepsItsCell() {
+    var (designer, result) = await this.View($"""
+      <Window {Wpf}><Grid>
+        <Grid Grid.Row="1" Grid.Column="2"/>
+      </Grid></Window>
+      """);
+    Assert.That(designer, Does.Contain("SetCellPosition(this.tableLayoutPanel2, 2, 1)"));
+    Assert.That(Attention(result), Is.Empty);
+  }
+
+  [Test]
   public async Task Given_ABrokenViewAmongOthers_When_Imported_Then_ItIsReportedAndTheOthersAreConverted() {
     this.Write("Store.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>");
     this.Write("Broken.xaml", $"<Window {Wpf}>\n<Grid></Window>");
