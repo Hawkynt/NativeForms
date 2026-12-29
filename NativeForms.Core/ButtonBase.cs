@@ -494,6 +494,14 @@ public abstract class ButtonBase : OwnerDrawnControl {
     base.OnBackgroundImageSettingsChanged();
   }
 
+  /// <inheritdoc/>
+  /// <remarks>No platform button shows a colour of its own on its face, so setting or clearing <see cref="Control.BackColor"/>
+  /// moves the control too.</remarks>
+  private protected override void OnAppearanceChanged() {
+    this.ReconsiderPromotion();
+    base.OnAppearanceChanged();
+  }
+
   /// <summary>Moves the control between the widget and the canvas when a property change crossed the gate.
   /// The swap runs both ways and is invisible to the application.</summary>
   private protected void ReconsiderPromotion() {
@@ -644,6 +652,8 @@ public abstract class ButtonBase : OwnerDrawnControl {
   /// one under the pointer for popup), the <c>Flat…</c> colours where the style is flat or popup, and the
   /// pressed fill while it is held or <paramref name="checked"/>.
   /// </summary>
+  /// <remarks>A <see cref="Control.BackColor"/> of its own is the face, as in Windows Forms, and moves toward the caption's
+  /// colour under the pointer and while held or checked. One inherited from the parent leaves the theme's face.</remarks>
   /// <returns>The colour the caption takes on this face: the theme's selection text over its selection fill,
   /// else <see cref="Control.ForeColor"/>, and the disabled text colour while disabled.</returns>
   private protected Color PaintButtonFace(IGraphics g, bool @checked) {
@@ -661,6 +671,8 @@ public abstract class ButtonBase : OwnerDrawnControl {
         : @checked ? FlatColor(flat, state?.FlatCheckedBackColor)
         : hovered ? FlatColor(flat, state?.FlatMouseOverBackColor)
         : null;
+    if (own is null && this.ExplicitBackColor is { IsEmpty: false } backColor)
+      own = this.OwnFace(backColor, pressed || @checked ? 20 : hovered ? 10 : 0);
     var selected = own is null && (pressed || @checked);
     var fill = selected ? theme.SelectionBackground : own;
 
@@ -726,6 +738,18 @@ public abstract class ButtonBase : OwnerDrawnControl {
 
   /// <summary>The frame of a flat check glyph: <see cref="FlatBorderColor"/> where it is set, else the theme's.</summary>
   private protected Color? FlatGlyphBorder => FlatColor(true, _state?.FlatBorderColor);
+
+  /// <summary>The own back colour <paramref name="percent"/> of the way to the caption's; a see-through one lies on the parent's.</summary>
+  private Color OwnFace(Color face, int percent) {
+    if (face.A < 255)
+      face = Mix(this.Parent?.BackColor ?? this.Theme.ControlBackground, face, face.A * 100 / 255);
+    return percent == 0 ? face : Mix(face, this.ForeColor, percent);
+
+    static Color Mix(Color from, Color to, int percent) => Color.FromArgb(
+        from.R + (((to.R - from.R) * percent) / 100),
+        from.G + (((to.G - from.G) * percent) / 100),
+        from.B + (((to.B - from.B) * percent) / 100));
+  }
 
   private static Color? FlatColor(bool flat, Color? color) => flat && color is { IsEmpty: false } c ? c : null;
 

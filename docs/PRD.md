@@ -1177,6 +1177,9 @@ strategy (may differ per platform; note exceptions inline).
       them), and `Command`. The rarely set members live in one lazily created part, so a default button
       allocates nothing more. The widget stays wherever it can draw the face; a flat or popup style, a
       caption aligned away from the widget's place and an ellipsised caption are painted (§12)
+  - [x] A `BackColor` of the button's own fills its face in every `FlatStyle`, also with `Appearance.Button`, and moves toward
+        `ForeColor` under the pointer and while pressed; such a button is painted, and gets its widget back when the colour is
+        cleared. An inherited colour leaves the face alone (#1197, `ButtonBaseTests`)
   - [x] `CheckBox`/`RadioButton`: `Appearance.Button` (a toggle button in the platform's button style,
         pressed while checked, painted) + `AppearanceChanged`; `AutoCheck` (off: the click raises `Click`
         and runs the command only; a manual radio is left out of the group's automatic unchecking);

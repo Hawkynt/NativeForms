@@ -322,6 +322,80 @@ internal sealed class ButtonBaseTests {
     });
   }
 
+  // --- An own back colour (#1197) ------------------------------------------------------------------
+
+  [TestCase(FlatStyle.Standard)]
+  [TestCase(FlatStyle.Flat)]
+  [TestCase(FlatStyle.Popup)]
+  public void Given_AnOwnBackColor_Then_TheFaceHasItAndHoverAndPressDiffer(FlatStyle style) {
+    var button = new Button { Text = "Go", Bounds = new(0, 0, 100, 28), FlatStyle = style, UseNativeWidget = false, BackColor = Color.FromArgb(200, 0, 0), ForeColor = Color.White };
+    var canvas = Realize(button, out _);
+
+    var rest = canvas.RaisePaint().Operations;
+    canvas.RaiseMouseMove(50, 14);
+    var hovered = canvas.RaisePaint().Operations;
+    canvas.RaiseMouseDown(50, 14);
+    var pressed = canvas.RaisePaint().Operations;
+
+    Assert.Multiple(() => {
+      Assert.That(rest, Has.Some.Contains("#FFC80000").And.Contains("0,0,100,28"));
+      Assert.That(hovered, Has.Some.Contains("#FFCD1919").And.Contains("0,0,100,28"));
+      Assert.That(pressed, Has.Some.Contains("#FFD33333").And.Contains("0,0,100,28"));
+      Assert.That(pressed, Has.Some.StartsWith("text").And.Contains("#FFFFFFFF"), "the caption keeps its colour");
+    });
+  }
+
+  [Test]
+  public void Given_AnOwnBackColor_Then_TheButtonIsPaintedUntilItIsCleared() {
+    var backend = new HeadlessBackend();
+    var button = new Button { Text = "Go", Bounds = new(0, 0, 100, 28) };
+    Realize(backend, button);
+    Assert.That(button.IsNativeWidget, Is.True);
+
+    button.BackColor = Color.Red;
+    Assert.That(button.IsNativeWidget, Is.False);
+    button.ResetBackColor();
+    Assert.That(button.IsNativeWidget, Is.True);
+    button.Parent!.BackColor = Color.Red;
+    Assert.That(button.IsNativeWidget, Is.True, "a colour of the parent is not the button's");
+  }
+
+  [Test]
+  public void Given_ABackColorOfTheParent_Then_TheFaceKeepsTheThemes() {
+    var button = new Button { Text = "Go", Bounds = new(0, 0, 100, 28), UseNativeWidget = false };
+    var canvas = Realize(button, out var backend);
+    button.Parent!.BackColor = Color.Red;
+
+    Assert.That(canvas.RaisePaint().Operations, Has.Some.Contains(Hex(backend.Theme.ControlBackground)).And.Contains("0,0,100,28"));
+  }
+
+  [Test]
+  public void Given_ATransparentBackColor_Then_TheParentShows() {
+    var button = new Button { Text = "Go", Bounds = new(0, 0, 100, 28), FlatStyle = FlatStyle.Flat, BackColor = Color.Transparent };
+    var canvas = Realize(button, out var backend);
+    button.Parent!.BackColor = Color.Red;
+
+    var fills = canvas.RaisePaint().Operations.Where(static o => o.StartsWith("fill", StringComparison.Ordinal) && o.Contains("0,0,100,28", StringComparison.Ordinal));
+    Assert.That(fills, Has.All.Contains("#FFFF0000").And.Not.Empty, backend.Theme.ToString());
+  }
+
+  [Test]
+  public void Given_AnOwnBackColorAndFlatColors_Then_TheFlatOnesWin() {
+    var button = new Button { Text = "Go", Bounds = new(0, 0, 100, 28), FlatStyle = FlatStyle.Flat, BackColor = Color.Red, FlatMouseOverBackColor = Color.Lime };
+    var canvas = Realize(button, out _);
+    canvas.RaiseMouseMove(50, 14);
+
+    Assert.That(canvas.RaisePaint().Operations, Has.Some.Contains("#FF00FF00").And.Contains("0,0,100,28"));
+  }
+
+  [Test]
+  public void Given_ACheckedToggleWithAnOwnBackColor_Then_ItsFaceIsThatColourPressed() {
+    var box = new CheckBox { Bounds = new(0, 0, 80, 28), Appearance = Appearance.Button, BackColor = Color.FromArgb(200, 0, 0), ForeColor = Color.White, Checked = true };
+    var canvas = Realize(box, out _);
+
+    Assert.That(canvas.RaisePaint().Operations, Has.Some.Contains("#FFD33333").And.Contains("0,0,80,28"));
+  }
+
   // --- Flat colours --------------------------------------------------------------------------------
 
   [Test]
