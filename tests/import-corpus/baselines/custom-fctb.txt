@@ -120,6 +120,7 @@ Snippets.csproj | Project | Adjusted | 1
 Snippets.csproj | SnippetForm.Designer.cs | Adjusted | 1
 Snippets.csproj | TargetFramework | Adjusted | 1
 Snippets.csproj | UseWindowsForms | Adjusted | 1
+Snippets.csproj | WindowsFormsBehavior.cs | Adjusted | 1
 Snippets.csproj | api | System.Drawing.Brushes | 1
 Snippets.csproj | api | System.Drawing.Brushes.Blue | 1
 Snippets.csproj | api | System.Drawing.Color | 4

@@ -381,6 +381,69 @@ internal sealed class ProjectImportTests {
   }
 
   [Test]
+  public async Task A_converted_library_asks_for_the_event_behaviour_of_Windows_Forms() {
+    var library = this.Write("Lib/Lib.csproj", Sdk.Replace("<OutputType>WinExe</OutputType>", ""));
+    this.Write("Lib/Pane.cs", "using System.Windows.Forms; namespace Lib { public class Pane : UserControl { } }");
+    var output = Path.Combine(_root, "LibOut");
+    var result = await ProjectImporter.ImportAsync(library, new() { OutputDirectory = output, PackageVersion = "1.0.0.99999" });
+    var code = File.ReadAllText(Path.Combine(output, "WindowsFormsBehavior.cs"));
+    WinFormsConversionTests.Compile(new Dictionary<string, string> { ["WindowsFormsBehavior.cs"] = code, ["Pane.cs"] = File.ReadAllText(Path.Combine(output, "Pane.cs")) });
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("[ModuleInitializer]"), "a library has no Main");
+      Assert.That(code, Does.Contain("SetDefaultControlBehavior(global::Hawkynt.NativeForms.ControlBehavior.WindowsForms)"));
+      Assert.That(result.Report.Items.Count(i => i.Item == "WindowsFormsBehavior.cs" && i.Outcome == MigrationOutcome.Adjusted), Is.EqualTo(1));
+    });
+  }
+
+  [TestCase("1.0.0.692", true)]
+  [TestCase("1.0.0", false, Description = "no stamped version: the last released toolkit, which has no switch")]
+  public async Task The_behaviour_file_follows_the_toolkit_the_importer_was_built_with(string built, bool written) {
+    this.Write("Store.csproj", Sdk);
+    this.Write("Main.cs", "using System.Windows.Forms; public class Main : Form { }");
+    var toolkit = new ToolkitPackages(string.Join(' ', ToolkitPackages.Current.Built.Keys.Select(id => id + "=" + built)));
+
+    await ProjectImporter.ImportAsync(Path.Combine(this.Input, "Store.csproj"), new() { OutputDirectory = this.Output, Toolkit = toolkit });
+
+    Assert.That(File.Exists(Path.Combine(this.Output, "WindowsFormsBehavior.cs")), Is.EqualTo(written));
+  }
+
+  [Test]
+  public async Task Projects_that_list_their_sources_in_one_folder_compile_the_behaviour_each() {
+    const string project = """
+      <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><UseWindowsForms>true</UseWindowsForms><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+      <TargetFramework>net8.0-windows</TargetFramework></PropertyGroup><ItemGroup><Compile Include="NAME.cs" /></ItemGroup></Project>
+      """;
+    foreach (var name in (string[])["A", "B"]) {
+      this.Write($"{name}.csproj", project.Replace("NAME", name));
+      this.Write($"{name}.cs", $"using System.Windows.Forms; public class {name} : UserControl {{ }}");
+    }
+    this.Write("Both.slnx", """<Solution><Project Path="A.csproj" /><Project Path="B.csproj" /></Solution>""");
+    await ProjectImporter.ImportAsync(Path.Combine(this.Input, "Both.slnx"), new() { OutputDirectory = this.Output, PackageVersion = "1.0.0.99999" });
+    foreach (var name in (string[])["A", "B"])
+      Assert.That(XElement.Load(Path.Combine(this.Output, name + ".csproj")).Descendants("Compile").Count(c => (string?)c.Attribute("Include") == "WindowsFormsBehavior.cs"), Is.EqualTo(1), name);
+  }
+
+  [Test]
+  public async Task A_project_on_a_toolkit_without_the_switch_is_told_that_the_behaviour_file_is_left_out_and_one_without_forms_is_not() {
+    var app = this.Write("App/App.csproj", Sdk);
+    this.Write("App/Main.cs", "using System.Windows.Forms; public class Main : Form { }");
+    var plain = this.Write("Plain/Plain.csproj", Sdk);
+    this.Write("Plain/Sum.cs", "public class Sum { }");
+    var old = Path.Combine(_root, "Old");
+    var none = Path.Combine(_root, "None");
+    var released = await ProjectImporter.ImportAsync(app, new() { OutputDirectory = old, PackageVersion = "1.0.0.336" });
+    var without = await ProjectImporter.ImportAsync(plain, new() { OutputDirectory = none, PackageVersion = "1.0.0.99999" });
+    Assert.Multiple(() => {
+      Assert.That(File.Exists(Path.Combine(old, "WindowsFormsBehavior.cs")), Is.False);
+      Assert.That(File.Exists(Path.Combine(none, "WindowsFormsBehavior.cs")), Is.False);
+      var entry = released.Report.Items.Single(i => i.Item == "WindowsFormsBehavior.cs");
+      Assert.That(entry.Outcome, Is.EqualTo(MigrationOutcome.Adjusted));
+      Assert.That(entry.Detail, Does.StartWith("Left out: Hawkynt.NativeForms 1.0.0.336"));
+      Assert.That(without.Report.Items.Any(i => i.Item == "WindowsFormsBehavior.cs"), Is.False);
+    });
+  }
+
+  [Test]
   public async Task A_library_or_a_project_with_its_own_manifest_file_gets_none_added() {
     var library = this.Write("Lib/Lib.csproj", Sdk.Replace("<OutputType>WinExe</OutputType>", ""));
     var app = this.Write("App/App.csproj", Sdk);

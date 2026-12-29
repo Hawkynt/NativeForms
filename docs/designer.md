@@ -1955,7 +1955,10 @@ came from a `Directory.Packages.props` above the selected folder, gets that vers
 there is none, it is removed and reported. Check the report for custom targets, imports and assembly references
 before building. An executable that names no manifest gets an `app.manifest` with the
 Common-Controls 6.0 dependency and per-monitor v2 DPI awareness, which `EnableVisualStyles` and
-`SetHighDpiMode` used to supply; one already in the folder is left alone. Conversion reads project XML without running the build steps.
+`SetHighDpiMode` used to supply; one already in the folder is left alone. A project whose
+converted code uses the toolkit gets a `WindowsFormsBehavior.cs`, whose module initializer sets
+[`Application.ControlBehavior`](controls/application.md#events-of-changes-made-in-code) to `WindowsForms` (where the
+referenced toolkit release has it; the report says so where it does not); remove the file for the toolkit's own behaviour. Conversion reads project XML without running the build steps.
 before building. Conversion reads project XML without running the build steps. A wildcard
 `AssemblyVersion("1.0.*")` turns deterministic builds off, as it needs.
 A pre- or post-build event becomes a target that runs its commands on Windows only, and is reported: they are

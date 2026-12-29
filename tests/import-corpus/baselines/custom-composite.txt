@@ -7,6 +7,7 @@ AddressBook.csproj | MainForm.Designer.cs | Adjusted | 1
 AddressBook.csproj | Project | Adjusted | 1
 AddressBook.csproj | TargetFramework | Adjusted | 1
 AddressBook.csproj | UseWindowsForms | Adjusted | 1
+AddressBook.csproj | WindowsFormsBehavior.cs | Adjusted | 1
 AddressBook.csproj | api | System.Drawing.Point | 7
 AddressBook.csproj | api | System.Drawing.Point..ctor(int, int) | 7
 AddressBook.csproj | api | System.Drawing.Size | 9

@@ -35,6 +35,7 @@ Shapes.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 Shapes.csproj | Project | Adjusted | 1
 Shapes.csproj | TargetFramework | Adjusted | 1
 Shapes.csproj | UseWindowsForms | Adjusted | 1
+Shapes.csproj | WindowsFormsBehavior.cs | Adjusted | 1
 Shapes.csproj | api | System.Drawing.Color | 3
 Shapes.csproj | api | System.Drawing.Color.LightSkyBlue | 1
 Shapes.csproj | api | System.Drawing.Graphics.DrawRectangle(Pen, Rectangle) | 1

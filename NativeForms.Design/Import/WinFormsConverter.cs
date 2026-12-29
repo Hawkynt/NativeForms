@@ -435,5 +435,6 @@ internal sealed partial class ProjectConversion {
       if (sources.GetValueOrDefault(file) != text)
         File.WriteAllText(Path.Combine(_root, file), text, encodings.GetValueOrDefault(file, new UTF8Encoding(false)));
     }
+    this.AddBehavior(result.Files.Values);
   }
 }

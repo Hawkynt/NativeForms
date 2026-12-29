@@ -3,6 +3,7 @@ Company.ControlLibrary1.csproj | Project | Adjusted | 1
 Company.ControlLibrary1.csproj | TargetFramework | Adjusted | 2
 Company.ControlLibrary1.csproj | UseWindowsForms | Adjusted | 1
 Company.ControlLibrary1.csproj | UserControl1.Designer.cs | Adjusted | 1
+Company.ControlLibrary1.csproj | WindowsFormsBehavior.cs | Adjusted | 1
 Company.ControlLibrary1.csproj | api | System.Drawing.Size | 1
 Company.ControlLibrary1.csproj | api | System.Drawing.Size..ctor(int, int) | 1
 Company.ControlLibrary1.csproj | api | System.Windows.Forms.AutoScaleMode | 1
