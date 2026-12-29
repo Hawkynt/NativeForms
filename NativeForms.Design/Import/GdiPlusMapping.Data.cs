@@ -83,7 +83,6 @@ public sealed partial class GdiPlusMapping {
         Ok("DrawImage", "images"),
         Ok("DrawImageUnscaled", "images"),
         Ok("DrawImageUnscaledAndClipped", "images"),
-        No("DrawImageAbort", "images", "No callback stops an image while it is drawn."),
         No("EnumerateMetafileProc", "images", NoMetafiles),
         No("DrawCachedBitmap", "images", NoDeviceContext),
         Ok("DrawPath", "paths"),
@@ -942,6 +941,14 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.ContentAlignment", "Hawkynt.NativeForms.Drawing.ContentAlignment", "text") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Graphics.DrawImageAbort", "Hawkynt.NativeForms.WinForms.Drawing.DrawImageAbort", "images") {
+      Note = "Asked once, before an image is drawn.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Image.GetThumbnailImageAbort", "Hawkynt.NativeForms.WinForms.Drawing.GetThumbnailImageAbort", "images") {
+      Note = "Never called, as in GDI+.",
       AllMembers = true,
     },
     new("System.Drawing.Image", "Hawkynt.NativeForms.Drawing.IImage", "images") {

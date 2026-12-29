@@ -105,32 +105,58 @@ public sealed class Matrix : IDisposable, ICloneable {
   public void Invert() => this.Value = this.Value.Inverse() ?? throw new ArgumentException("The matrix is not invertible.");
 
   /// <summary>Transforms the points in place.</summary>
-  public void TransformPoints(PointF[] pts) {
+  public void TransformPoints(params PointF[] pts) {
     ArgumentNullException.ThrowIfNull(pts);
-    for (var i = 0; i < pts.Length; ++i)
-      pts[i] = this.Value.Apply(pts[i].X, pts[i].Y);
+    this.TransformPoints((ReadOnlySpan<PointF>)pts);
+  }
+
+  /// <summary>Transforms the points in place: those the span looks at, as GDI+'s overload changes them.</summary>
+  public void TransformPoints(params ReadOnlySpan<PointF> pts) {
+    foreach (ref var p in Graphics.Writable(pts))
+      p = this.Value.Apply(p.X, p.Y);
   }
 
   /// <summary>Transforms the points in place, rounded to whole pixels.</summary>
-  public void TransformPoints(Point[] pts) {
+  public void TransformPoints(params Point[] pts) {
     ArgumentNullException.ThrowIfNull(pts);
-    for (var i = 0; i < pts.Length; ++i)
-      pts[i] = Point.Round(this.Value.Apply(pts[i].X, pts[i].Y));
+    this.TransformPoints((ReadOnlySpan<Point>)pts);
+  }
+
+  /// <summary>Transforms the points in place, rounded to whole pixels: those the span looks at, as GDI+'s overload changes them.</summary>
+  public void TransformPoints(params ReadOnlySpan<Point> pts) {
+    foreach (ref var p in Graphics.Writable(pts))
+      p = Point.Round(this.Value.Apply(p.X, p.Y));
   }
 
   /// <summary>Transforms the vectors in place, without the translation.</summary>
-  public void TransformVectors(PointF[] pts) {
+  public void TransformVectors(params PointF[] pts) {
     ArgumentNullException.ThrowIfNull(pts);
-    for (var i = 0; i < pts.Length; ++i)
-      pts[i] = this.Value.ApplyVector(pts[i].X, pts[i].Y);
+    this.TransformVectors((ReadOnlySpan<PointF>)pts);
+  }
+
+  /// <summary>Transforms the vectors in place, without the translation: those the span looks at, as GDI+'s overload changes them.</summary>
+  public void TransformVectors(params ReadOnlySpan<PointF> pts) {
+    foreach (ref var p in Graphics.Writable(pts))
+      p = this.Value.ApplyVector(p.X, p.Y);
+  }
+
+  /// <summary>Transforms the vectors in place, without the translation, rounded to whole pixels.</summary>
+  public void TransformVectors(params Point[] pts) {
+    ArgumentNullException.ThrowIfNull(pts);
+    this.TransformVectors((ReadOnlySpan<Point>)pts);
+  }
+
+  /// <summary>Transforms the vectors in place, without the translation, rounded to whole pixels: those the span looks at, as GDI+'s overload changes them.</summary>
+  public void TransformVectors(params ReadOnlySpan<Point> pts) {
+    foreach (ref var p in Graphics.Writable(pts))
+      p = Point.Round(this.Value.ApplyVector(p.X, p.Y));
   }
 
   /// <summary>Transforms the vectors in place, without the translation, rounded to whole pixels, as GDI+'s <c>VectorTransformPoints</c>.</summary>
-  public void VectorTransformPoints(params Point[] pts) {
-    ArgumentNullException.ThrowIfNull(pts);
-    for (var i = 0; i < pts.Length; ++i)
-      pts[i] = Point.Round(this.Value.ApplyVector(pts[i].X, pts[i].Y));
-  }
+  public void VectorTransformPoints(params Point[] pts) => this.TransformVectors(pts);
+
+  /// <summary>Transforms the vectors in place, without the translation, rounded to whole pixels: those the span looks at, as GDI+'s overload changes them.</summary>
+  public void VectorTransformPoints(params ReadOnlySpan<Point> pts) => this.TransformVectors(pts);
 
   /// <inheritdoc/>
   public object Clone() => new Matrix(this.Value);
@@ -385,6 +411,36 @@ public sealed partial class Region : IDisposable, ICloneable {
 
   /// <summary>Whether any part of the rectangle is inside.</summary>
   public bool IsVisible(Rectangle rect) => this.IsVisible((RectangleF)rect);
+
+  /// <summary>Whether any part of the rectangle lies inside.</summary>
+  public bool IsVisible(float x, float y, float width, float height) => this.IsVisible(new RectangleF(x, y, width, height));
+
+  /// <summary>Whether any part of the rectangle lies inside.</summary>
+  public bool IsVisible(int x, int y, int width, int height) => this.IsVisible(new RectangleF(x, y, width, height));
+
+  /// <summary>Whether the point lies inside; the graphics' transform is not looked at.</summary>
+  public bool IsVisible(PointF point, Graphics? g) => this.IsVisible(point);
+
+  /// <summary>Whether the point lies inside; the graphics' transform is not looked at.</summary>
+  public bool IsVisible(Point point, Graphics? g) => this.IsVisible((PointF)point);
+
+  /// <summary>Whether the point lies inside; the graphics' transform is not looked at.</summary>
+  public bool IsVisible(float x, float y, Graphics? g) => this.IsVisible(new PointF(x, y));
+
+  /// <summary>Whether the point lies inside; the graphics' transform is not looked at.</summary>
+  public bool IsVisible(int x, int y, Graphics? g) => this.IsVisible(new PointF(x, y));
+
+  /// <summary>Whether any part of the rectangle lies inside; the graphics' transform is not looked at.</summary>
+  public bool IsVisible(RectangleF rect, Graphics? g) => this.IsVisible(rect);
+
+  /// <summary>Whether any part of the rectangle lies inside; the graphics' transform is not looked at.</summary>
+  public bool IsVisible(Rectangle rect, Graphics? g) => this.IsVisible((RectangleF)rect);
+
+  /// <summary>Whether any part of the rectangle lies inside; the graphics' transform is not looked at.</summary>
+  public bool IsVisible(float x, float y, float width, float height, Graphics? g) => this.IsVisible(new RectangleF(x, y, width, height));
+
+  /// <summary>Whether any part of the rectangle lies inside; the graphics' transform is not looked at.</summary>
+  public bool IsVisible(int x, int y, int width, int height, Graphics? g) => this.IsVisible(new RectangleF(x, y, width, height));
 
   /// <inheritdoc/>
   public object Clone() => this.Copy();

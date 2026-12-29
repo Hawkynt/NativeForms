@@ -1135,6 +1135,69 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_ContainersPartsOfImagesAndWhatFits_Then_TheyConvertBuildAndRun() {
+    const string drawing = """
+      using System;
+      using System.Drawing;
+      using System.Drawing.Drawing2D;
+      using System.Drawing.Imaging;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        private int asked;
+        private bool Stop(IntPtr data) { asked += (int)data; return false; }
+        private static bool Never() { return false; }
+        protected override void OnPaint(PaintEventArgs e) {
+          base.OnPaint(e);
+          GraphicsContainer container = e.Graphics.BeginContainer(ClientRectangle, new Rectangle(0, 0, 100, 100), GraphicsUnit.Pixel);
+          e.Graphics.DrawCurve(Pens.Black, new Point[] { new Point(1, 1), new Point(5, 9), new Point(9, 1) }, 0, 1, 0.5f);
+          e.Graphics.EndContainer(container);
+        }
+        public int Draw() {
+          using (var canvas = new Bitmap(20, 20))
+          using (var picture = new Bitmap(4, 4))
+          using (Graphics g = Graphics.FromImage(canvas))
+          using (var attributes = new ImageAttributes()) {
+            Point[] corners = { new Point(9, 0), new Point(9, 9), new Point(0, 0) };
+            g.DrawImage(picture, corners, new Rectangle(1, 1, 2, 2), GraphicsUnit.Pixel, attributes);
+            g.DrawImage(picture, 1, 2, new Rectangle(1, 1, 2, 2), GraphicsUnit.Pixel);
+            g.DrawImage(picture, new Rectangle(0, 0, 9, 9), 0, 0, 4, 4, GraphicsUnit.Pixel, attributes, new Graphics.DrawImageAbort(Stop), new IntPtr(40));
+            Graphics.DrawImageAbort stop = Stop;
+            g.DrawImage(picture, corners, new Rectangle(0, 0, 4, 4), GraphicsUnit.Pixel, attributes, stop, 2);
+            Image.GetThumbnailImageAbort never = new Image.GetThumbnailImageAbort(Never);
+            using (Image small = picture.GetThumbnailImage(2, 2, never, IntPtr.Zero))
+              return asked + small.Width;
+          }
+        }
+        public string Pages(string text) {
+          using (Graphics g = CreateGraphics()) {
+            int characters, lines;
+            g.MeasureString(text, Font, new SizeF(1000, 1000), StringFormat.GenericTypographic, out characters, out lines);
+            return characters + "/" + lines;
+          }
+        }
+      }
+      """;
+    var result = Convert(drawing, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+    });
+
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    try {
+      Assert.That(form.GetType().GetMethod("Draw")!.Invoke(form, []), Is.EqualTo(44));
+      Assert.That(form.GetType().GetMethod("Pages")!.Invoke(form, ["one\ntwo\nthree"]), Is.EqualTo("13/3"));
+    } finally {
+      BackendRegistry.Clear();
+    }
+  }
+
+  [Test]
   public void Given_EncodersFramesAndPropertyItems_Then_TheyConvertBuildAndWriteTheFile() {
     const string exporting = """
       using System.Drawing;
@@ -1749,7 +1812,8 @@ internal sealed class WinFormsDrawingConversionTests {
         if (!members.Contains(member.Source))
           problems.Add($"{type.Source}.{member.Source}: not in the reference pack");
       if (!type.AllMembers && type.IsSupported)
-        foreach (var member in members.Where(m => type.Members.All(l => l.Source != m)))
+        // A nested type may have a row of its own instead.
+        foreach (var member in members.Where(m => type.Members.All(l => l.Source != m) && GdiPlusMapping.Default.Types.All(t => t.Source != $"{type.Source}.{m}")))
           problems.Add($"{type.Source}.{member}: not listed");
 
       if (type.Target is not { } target)

@@ -61,6 +61,16 @@ public static class ImageEffectsCompat {
     }
   }
 
+  /// <summary>The part <paramref name="area"/> of the image after the effect, which sees nothing beyond it, as a new image.</summary>
+  internal static IImage Changed(IImage image, Effect effect, Rectangle area) {
+    ObjectDisposedException.ThrowIf(effect.IsDisposed, effect);
+    var pixels = ImageStore.Source(image);
+    if (area.Size != new Size(image.Width, image.Height))
+      pixels = ImageEditCompat.Crop(pixels, image.Width, area);
+    effect.Apply(pixels, area.Width, new(Point.Empty, area.Size));
+    return BackendRegistry.Resolve().CreateImage(area.Width, area.Height, pixels);
+  }
+
   /// <summary>The image's pixels after the effect, <paramref name="area"/> cut to the image; <see langword="null"/> when nothing of it lies in the image.</summary>
   private static int[]? Run(IImage image, Effect effect, ref Rectangle area) {
     ArgumentNullException.ThrowIfNull(effect);

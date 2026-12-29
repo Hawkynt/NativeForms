@@ -23,7 +23,9 @@ namespace Hawkynt.NativeForms.WinForms.Drawing;
 /// </remarks>
 public sealed partial class Graphics : IDisposable {
   private readonly IGraphics _surface;
+  private Affine _world = Affine.Identity;
   private Affine _transform = Affine.Identity;
+  private Container? _container;
   private RectangleF? _clip;
   private List<Rectangle>? _holes;
   private bool _pushed;
@@ -97,7 +99,7 @@ public sealed partial class Graphics : IDisposable {
   /// <summary>Where, in device pixels, the 8 × 8 tile of a <see cref="HatchBrush"/> starts.</summary>
   public Point RenderingOrigin { get; set; }
 
-  /// <summary>The world transform, for the brushes that place a picture by it.</summary>
+  /// <summary>The way from the world to the device, containers included, for the brushes that place a picture by it.</summary>
   internal Affine WorldTransform => _transform;
 
   /// <summary>Horizontal resolution: 96 dots per inch times the surface's <see cref="IGraphics.DeviceScale"/>.</summary>
@@ -110,36 +112,28 @@ public sealed partial class Graphics : IDisposable {
 
   /// <summary>A copy of the world transform; setting it copies the matrix in.</summary>
   public Matrix Transform {
-    get => new(_transform);
-    set => _transform = (value ?? throw new ArgumentNullException(nameof(value))).Value;
+    get => new(_world);
+    set => this.World = (value ?? throw new ArgumentNullException(nameof(value))).Value;
   }
 
   /// <summary>The world transform's elements; setting them sets the transform.</summary>
   public System.Numerics.Matrix3x2 TransformElements {
-    get => _transform.ToMatrix();
-    set => _transform = new(value.M11, value.M12, value.M21, value.M22, value.M31, value.M32);
+    get => _world.ToMatrix();
+    set => this.World = new(value.M11, value.M12, value.M21, value.M22, value.M31, value.M32);
   }
 
   /// <summary>Converts <paramref name="pts"/> in place from <paramref name="srcSpace"/> to <paramref name="destSpace"/>; page and device are the same, as drawing is in pixels.</summary>
   /// <exception cref="ArgumentException">The world transform cannot be inverted for a conversion into the world.</exception>
   public void TransformPoints(CoordinateSpace destSpace, CoordinateSpace srcSpace, params PointF[] pts) {
     ArgumentNullException.ThrowIfNull(pts);
-    if (this.SpaceTransform(destSpace, srcSpace) is not { } map)
-      return;
-    for (var i = 0; i < pts.Length; ++i)
-      pts[i] = map.Apply(pts[i].X, pts[i].Y);
+    this.TransformPoints(destSpace, srcSpace, (ReadOnlySpan<PointF>)pts);
   }
 
   /// <summary>Converts <paramref name="pts"/> in place from <paramref name="srcSpace"/> to <paramref name="destSpace"/>, rounded to whole pixels.</summary>
   /// <exception cref="ArgumentException">The world transform cannot be inverted for a conversion into the world.</exception>
   public void TransformPoints(CoordinateSpace destSpace, CoordinateSpace srcSpace, params Point[] pts) {
     ArgumentNullException.ThrowIfNull(pts);
-    if (this.SpaceTransform(destSpace, srcSpace) is not { } map)
-      return;
-    for (var i = 0; i < pts.Length; ++i) {
-      var p = map.Apply(pts[i].X, pts[i].Y);
-      pts[i] = new((int)MathF.Round(p.X), (int)MathF.Round(p.Y));
-    }
+    this.TransformPoints(destSpace, srcSpace, (ReadOnlySpan<Point>)pts);
   }
 
   /// <summary>The map from one space to another; <see langword="null"/> where they are the same.</summary>
@@ -153,40 +147,52 @@ public sealed partial class Graphics : IDisposable {
   }
 
   /// <summary>Adds a translation to the world transform.</summary>
-  public void TranslateTransform(float dx, float dy, MatrixOrder order = MatrixOrder.Prepend) => _transform = _transform.Combine(Affine.Translation(dx, dy), order);
+  public void TranslateTransform(float dx, float dy, MatrixOrder order = MatrixOrder.Prepend) => this.World = _world.Combine(Affine.Translation(dx, dy), order);
 
   /// <summary>Adds a scale to the world transform.</summary>
-  public void ScaleTransform(float sx, float sy, MatrixOrder order = MatrixOrder.Prepend) => _transform = _transform.Combine(Affine.Scaling(sx, sy), order);
+  public void ScaleTransform(float sx, float sy, MatrixOrder order = MatrixOrder.Prepend) => this.World = _world.Combine(Affine.Scaling(sx, sy), order);
 
   /// <summary>Adds a clockwise rotation to the world transform.</summary>
-  public void RotateTransform(float angle, MatrixOrder order = MatrixOrder.Prepend) => _transform = _transform.Combine(Affine.Rotation(angle), order);
+  public void RotateTransform(float angle, MatrixOrder order = MatrixOrder.Prepend) => this.World = _world.Combine(Affine.Rotation(angle), order);
 
   /// <summary>Combines the world transform with <paramref name="matrix"/>.</summary>
   public void MultiplyTransform(Matrix matrix, MatrixOrder order = MatrixOrder.Prepend) {
     ArgumentNullException.ThrowIfNull(matrix);
-    _transform = _transform.Combine(matrix.Value, order);
+    this.World = _world.Combine(matrix.Value, order);
   }
 
   /// <summary>Resets the world transform to the identity.</summary>
-  public void ResetTransform() => _transform = Affine.Identity;
+  public void ResetTransform() => this.World = Affine.Identity;
 
   // ---- state --------------------------------------------------------------------------------------
 
   /// <summary>Everything <see cref="Save"/> keeps.</summary>
   internal readonly record struct State(Affine Transform, RectangleF? Clip, Rectangle[] Holes, SmoothingMode Smoothing, TextRenderingHint Hint,
-    InterpolationMode Interpolation, CompositingQuality Quality, CompositingMode Compositing, PixelOffsetMode Offset);
+    InterpolationMode Interpolation, CompositingQuality Quality, CompositingMode Compositing, PixelOffsetMode Offset,
+    int Contrast, GraphicsUnit Unit, float Scale, Point Origin, Container? Container);
 
-  private State Current => new(_transform, _clip, _holes is { Count: > 0 } holes ? [.. holes] : [], this.SmoothingMode,
-    this.TextRenderingHint, this.InterpolationMode, this.CompositingQuality, this.CompositingMode, this.PixelOffsetMode);
+  private State Current => new(_world, _clip, _holes is { Count: > 0 } holes ? [.. holes] : [], this.SmoothingMode,
+    this.TextRenderingHint, this.InterpolationMode, this.CompositingQuality, this.CompositingMode, this.PixelOffsetMode,
+    this.TextContrast, this.PageUnit, this.PageScale, this.RenderingOrigin, _container);
 
   private void Apply(State state) {
-    _transform = state.Transform;
+    while (_container is { } inner && inner.Depth > (state.Container?.Depth ?? 0)) {
+      this.PopClip();
+      _pushed = inner.Pushed;
+      _container = inner.Outer;
+    }
+
+    this.World = state.Transform;
     this.SmoothingMode = state.Smoothing;
     this.TextRenderingHint = state.Hint;
     this.InterpolationMode = state.Interpolation;
     this.CompositingQuality = state.Quality;
     this.CompositingMode = state.Compositing;
     this.PixelOffsetMode = state.Offset;
+    this.TextContrast = state.Contrast;
+    this.PageUnit = state.Unit;
+    this.PageScale = state.Scale;
+    this.RenderingOrigin = state.Origin;
     _clip = state.Clip;
     _holes?.Clear();
     if (state.Holes.Length > 0)
@@ -200,21 +206,15 @@ public sealed partial class Graphics : IDisposable {
   /// <summary>Restores what <see cref="Save"/> saved.</summary>
   public void Restore(GraphicsState gstate) => this.Apply((gstate ?? throw new ArgumentNullException(nameof(gstate))).Saved);
 
-  /// <summary>Saves the state, as <see cref="Save"/>.</summary>
-  public GraphicsContainer BeginContainer() => new(this.Current);
-
-  /// <summary>Restores what <see cref="BeginContainer()"/> saved.</summary>
-  public void EndContainer(GraphicsContainer container) => this.Apply((container ?? throw new ArgumentNullException(nameof(container))).Saved);
-
   // ---- clip ---------------------------------------------------------------------------------------
 
   /// <summary>The clip, in world coordinates; infinite when none is set.</summary>
   public Region Clip {
     get {
-      var region = _clip is { } clip ? new Region(this.World(clip)) : new Region();
+      var region = _clip is { } clip ? new Region(this.ToWorld(clip)) : new Region();
       if (_holes is { Count: > 0 } holes)
         foreach (var hole in holes)
-          region.Exclude(this.World(hole));
+          region.Exclude(this.ToWorld(hole));
       return region;
     }
     set => this.SetClip(value ?? throw new ArgumentNullException(nameof(value)), CombineMode.Replace);
@@ -223,8 +223,19 @@ public sealed partial class Graphics : IDisposable {
   /// <summary>The clip's bounds in world coordinates.</summary>
   public RectangleF ClipBounds => this.Clip.GetBounds(this);
 
-  /// <summary>The clip's bounds in world coordinates.</summary>
-  public RectangleF VisibleClipBounds => this.ClipBounds;
+  /// <summary>The bounds in world coordinates of the clip and those outside the containers together.</summary>
+  public RectangleF VisibleClipBounds {
+    get {
+      if (_container is null)
+        return this.ClipBounds;
+
+      var clip = _clip;
+      for (var container = _container; container is not null; container = container.Outer)
+        if (container.Clip is { } outer)
+          clip = clip is { } inner ? RectangleF.Intersect(inner, outer) : outer;
+      return clip is { } bounds ? this.ToWorld(bounds) : this.ClipBounds;
+    }
+  }
 
   /// <summary>Whether the clip is empty: no area, or all of it cut out.</summary>
   public bool IsClipEmpty {
@@ -245,8 +256,8 @@ public sealed partial class Graphics : IDisposable {
     }
   }
 
-  /// <summary>Whether the clip is empty.</summary>
-  public bool IsVisibleClipEmpty => this.IsClipEmpty;
+  /// <summary>Whether the clip, together with those outside the containers, is empty.</summary>
+  public bool IsVisibleClipEmpty => this.IsClipEmpty || (_container is not null && this.VisibleClipBounds is { Width: <= 0 } or { Height: <= 0 });
 
   /// <summary>Clips to <paramref name="rect"/>, combined with the current clip by <paramref name="combineMode"/>.</summary>
   public void SetClip(RectangleF rect, CombineMode combineMode = CombineMode.Replace) => this.Combine(_transform.Bounds(rect), combineMode);
@@ -359,7 +370,7 @@ public sealed partial class Graphics : IDisposable {
       foreach (var hole in holes)
         if (((RectangleF)hole).Contains(device))
           return false;
-    return true;
+    return _container is null || _container.Shows(new(device, SizeF.Empty));
   }
 
   /// <summary>Whether the point lies inside the clip.</summary>
@@ -384,11 +395,17 @@ public sealed partial class Graphics : IDisposable {
           return false;
     }
 
-    return true;
+    return _container is null || _container.Shows(device);
   }
 
   /// <summary>Whether any part of the rectangle lies inside the clip.</summary>
   public bool IsVisible(Rectangle rect) => this.IsVisible((RectangleF)rect);
+
+  /// <summary>Whether any part of the rectangle lies inside the clip.</summary>
+  public bool IsVisible(float x, float y, float width, float height) => this.IsVisible(new RectangleF(x, y, width, height));
+
+  /// <summary>Whether any part of the rectangle lies inside the clip.</summary>
+  public bool IsVisible(int x, int y, int width, int height) => this.IsVisible(new RectangleF(x, y, width, height));
 
   private void Combine(RectangleF device, CombineMode mode) {
     switch (mode) {
@@ -467,11 +484,14 @@ public sealed partial class Graphics : IDisposable {
   /// <summary>How far out, in device pixels, an unclipped surface is taken to reach when something is cut out of it.</summary>
   private const int _Far = 1 << 22;
 
-  private void ApplyClip() {
-    if (_pushed) {
+  private void PopClip() {
+    if (_pushed)
       _surface.PopClip();
-      _pushed = false;
-    }
+    _pushed = false;
+  }
+
+  private void ApplyClip() {
+    this.PopClip();
 
     if (_holes is { Count: > 0 } holes) {
       // The clip with its cut-outs as one even-odd path: the outer rectangle, then each disjoint hole inside it.
@@ -498,13 +518,14 @@ public sealed partial class Graphics : IDisposable {
     into[3] = new(r.Left, r.Bottom);
   }
 
-  private RectangleF World(RectangleF device) => _transform.Inverse() is { } inverse ? inverse.Bounds(device) : device;
+  private RectangleF ToWorld(RectangleF device) => _transform.Inverse() is { } inverse ? inverse.Bounds(device) : device;
 
-  /// <summary>Pops the clip this pushed onto the surface, and disposes a control's <see cref="ControlGraphics"/> it wraps (an imported <c>CreateGraphics()</c>) or the off-screen surface <see cref="FromHwnd"/> made.</summary>
+  /// <summary>Pops the clips this pushed onto the surface, and disposes a control's <see cref="ControlGraphics"/> it wraps (an imported <c>CreateGraphics()</c>) or the off-screen surface <see cref="FromHwnd"/> made.</summary>
   public void Dispose() {
-    if (_pushed) {
-      _surface.PopClip();
-      _pushed = false;
+    this.PopClip();
+    for (; _container is { } inner; _container = inner.Outer) {
+      _pushed = inner.Pushed;
+      this.PopClip();
     }
 
     if (_surface is ControlGraphics created)
@@ -561,15 +582,13 @@ public sealed partial class Graphics : IDisposable {
   /// <summary>Fills each rectangle.</summary>
   public void FillRectangles(Brush brush, params RectangleF[] rects) {
     ArgumentNullException.ThrowIfNull(rects);
-    foreach (var rect in rects)
-      this.FillRectangle(brush, rect);
+    this.FillRectangles(brush, (ReadOnlySpan<RectangleF>)rects);
   }
 
   /// <summary>Fills each rectangle.</summary>
   public void FillRectangles(Brush brush, params Rectangle[] rects) {
     ArgumentNullException.ThrowIfNull(rects);
-    foreach (var rect in rects)
-      this.FillRectangle(brush, rect);
+    this.FillRectangles(brush, (ReadOnlySpan<Rectangle>)rects);
   }
 
   /// <summary>Strokes a rectangle's outline, covering <c>Width + 1</c> by <c>Height + 1</c> pixels as GDI+ does.</summary>
@@ -596,15 +615,13 @@ public sealed partial class Graphics : IDisposable {
   /// <summary>Strokes each rectangle's outline.</summary>
   public void DrawRectangles(Pen pen, params RectangleF[] rects) {
     ArgumentNullException.ThrowIfNull(rects);
-    foreach (var rect in rects)
-      this.DrawRectangle(pen, rect);
+    this.DrawRectangles(pen, (ReadOnlySpan<RectangleF>)rects);
   }
 
   /// <summary>Strokes each rectangle's outline.</summary>
   public void DrawRectangles(Pen pen, params Rectangle[] rects) {
     ArgumentNullException.ThrowIfNull(rects);
-    foreach (var rect in rects)
-      this.DrawRectangle(pen, rect);
+    this.DrawRectangles(pen, (ReadOnlySpan<Rectangle>)rects);
   }
 
   // ---- lines --------------------------------------------------------------------------------------
@@ -631,26 +648,26 @@ public sealed partial class Graphics : IDisposable {
 
   /// <summary>Draws connected lines through the points.</summary>
   public void DrawLines(Pen pen, params PointF[] points) {
-    ArgumentNullException.ThrowIfNull(pen);
-    this.StrokeLines(pen, this.DevicePoints(points), this.Stroke(pen), closed: false);
+    ArgumentNullException.ThrowIfNull(points);
+    this.DrawLines(pen, (ReadOnlySpan<PointF>)points);
   }
 
   /// <summary>Draws connected lines through the points.</summary>
   public void DrawLines(Pen pen, params Point[] points) {
-    ArgumentNullException.ThrowIfNull(pen);
-    this.StrokeLines(pen, this.DevicePoints(points), this.Stroke(pen), closed: false);
+    ArgumentNullException.ThrowIfNull(points);
+    this.DrawLines(pen, (ReadOnlySpan<Point>)points);
   }
 
   /// <summary>Strokes the closed polygon through the points.</summary>
   public void DrawPolygon(Pen pen, params PointF[] points) {
-    ArgumentNullException.ThrowIfNull(pen);
-    this.StrokeLines(pen, this.DevicePoints(points), this.Stroke(pen), closed: true);
+    ArgumentNullException.ThrowIfNull(points);
+    this.DrawPolygon(pen, (ReadOnlySpan<PointF>)points);
   }
 
   /// <summary>Strokes the closed polygon through the points.</summary>
   public void DrawPolygon(Pen pen, params Point[] points) {
-    ArgumentNullException.ThrowIfNull(pen);
-    this.StrokeLines(pen, this.DevicePoints(points), this.Stroke(pen), closed: true);
+    ArgumentNullException.ThrowIfNull(points);
+    this.DrawPolygon(pen, (ReadOnlySpan<Point>)points);
   }
 
   /// <summary>Fills the polygon through the points by the alternate rule, as GDI+ does by default.</summary>
@@ -658,8 +675,8 @@ public sealed partial class Graphics : IDisposable {
 
   /// <summary>Fills the polygon through the points by <paramref name="fillMode"/>.</summary>
   public void FillPolygon(Brush brush, PointF[] points, FillMode fillMode) {
-    ArgumentNullException.ThrowIfNull(brush);
-    this.FillFigure(brush, this.DevicePoints(points), fillMode);
+    ArgumentNullException.ThrowIfNull(points);
+    this.FillPolygon(brush, (ReadOnlySpan<PointF>)points, fillMode);
   }
 
   /// <summary>Fills the polygon through the points by the alternate rule, as GDI+ does by default.</summary>
@@ -667,8 +684,8 @@ public sealed partial class Graphics : IDisposable {
 
   /// <summary>Fills the polygon through the points by <paramref name="fillMode"/>.</summary>
   public void FillPolygon(Brush brush, Point[] points, FillMode fillMode) {
-    ArgumentNullException.ThrowIfNull(brush);
-    this.FillFigure(brush, this.DevicePoints(points), fillMode);
+    ArgumentNullException.ThrowIfNull(points);
+    this.FillPolygon(brush, (ReadOnlySpan<Point>)points, fillMode);
   }
 
   // ---- ellipses, arcs, pies -----------------------------------------------------------------------
@@ -816,54 +833,6 @@ public sealed partial class Graphics : IDisposable {
   /// <summary>Draws a cubic Bezier curve.</summary>
   public void DrawBezier(Pen pen, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4)
     => this.DrawBezier(pen, new PointF(x1, y1), new PointF(x2, y2), new PointF(x3, y3), new PointF(x4, y4));
-
-  /// <summary>Draws connected Bezier curves: a start point, then three points per curve.</summary>
-  public void DrawBeziers(Pen pen, params PointF[] points) {
-    ArgumentNullException.ThrowIfNull(pen);
-    ArgumentNullException.ThrowIfNull(points);
-    var flat = this.Scratch();
-    if (points.Length > 0)
-      flat.Add(points[0]);
-    for (var i = 1; i + 2 < points.Length; i += 3)
-      Geometry.AppendBezier(flat, points[i - 1], points[i], points[i + 1], points[i + 2]);
-    this.StrokeLines(pen, this.DevicePoints(flat), this.Stroke(pen), closed: false);
-  }
-
-  /// <summary>Draws connected Bezier curves: a start point, then three points per curve.</summary>
-  public void DrawBeziers(Pen pen, params Point[] points) => this.DrawBeziers(pen, Floats(points));
-
-  /// <summary>Draws a cardinal spline through the points.</summary>
-  public void DrawCurve(Pen pen, PointF[] points, float tension = 0.5f) {
-    ArgumentNullException.ThrowIfNull(pen);
-    var flat = this.Scratch();
-    Geometry.AppendCardinal(flat, points, tension, closed: false);
-    this.StrokeLines(pen, this.DevicePoints(flat), this.Stroke(pen), closed: false);
-  }
-
-  /// <summary>Draws a cardinal spline through the points.</summary>
-  public void DrawCurve(Pen pen, Point[] points, float tension = 0.5f) => this.DrawCurve(pen, Floats(points), tension);
-
-  /// <summary>Draws a closed cardinal spline through the points.</summary>
-  public void DrawClosedCurve(Pen pen, PointF[] points) {
-    ArgumentNullException.ThrowIfNull(pen);
-    var flat = this.Scratch();
-    Geometry.AppendCardinal(flat, points, 0.5f, closed: true);
-    this.StrokeLines(pen, this.DevicePoints(flat), this.Stroke(pen), closed: true);
-  }
-
-  /// <summary>Draws a closed cardinal spline through the points.</summary>
-  public void DrawClosedCurve(Pen pen, Point[] points) => this.DrawClosedCurve(pen, Floats(points));
-
-  /// <summary>Fills a closed cardinal spline through the points.</summary>
-  public void FillClosedCurve(Brush brush, PointF[] points, FillMode fillmode = FillMode.Alternate, float tension = 0.5f) {
-    ArgumentNullException.ThrowIfNull(brush);
-    var flat = this.Scratch();
-    Geometry.AppendCardinal(flat, points, tension, closed: true);
-    this.FillFigure(brush, this.DevicePoints(flat), fillmode);
-  }
-
-  /// <summary>Fills a closed cardinal spline through the points.</summary>
-  public void FillClosedCurve(Brush brush, Point[] points, FillMode fillmode = FillMode.Alternate, float tension = 0.5f) => this.FillClosedCurve(brush, Floats(points), fillmode, tension);
 
   /// <summary>Strokes every figure of the path: a closed figure as a polygon, an open one as a polyline.</summary>
   public void DrawPath(Pen pen, GraphicsPath path) {
@@ -1052,23 +1021,7 @@ public sealed partial class Graphics : IDisposable {
       if (range.First < 0 || range.Length < 0 || range.First + range.Length > text.Length)
         throw new ArgumentException("A character range reaches outside the text.", nameof(stringFormat));
 
-    // The drawn text, without its hotkey ampersands, and where each character of the original went.
-    var prefix = stringFormat?.HotkeyPrefix ?? HotkeyPrefix.None;
-    var drawn = Prefix(text, prefix);
-    var at = new int[text.Length + 1];
-    var j = 0;
-    for (var i = 0; i < text.Length; ++i) {
-      at[i] = j;
-      if (ReferenceEquals(drawn, text))
-        ++j;
-      else if (text[i] == '&' && i + 1 < text.Length) {
-        at[++i] = j++;
-      } else if (text[i] != '&')
-        ++j;
-    }
-
-    at[text.Length] = j;
-
+    var (drawn, at) = Placed(text, stringFormat);
     var wraps = (stringFormat is null || (stringFormat.FormatFlags & StringFormatFlags.NoWrap) == 0) && layoutRect.Width > 0;
     var segments = this.Segments(drawn, font, wraps ? (int)layoutRect.Width : int.MaxValue);
     var height = _surface.MeasureText("Ag", font).Height;
@@ -1099,6 +1052,25 @@ public sealed partial class Graphics : IDisposable {
     }
 
     return regions;
+  }
+
+  /// <summary>The drawn text, without its hotkey ampersands, and where each character of the original went.</summary>
+  private static (string Drawn, int[] At) Placed(string text, StringFormat? format) {
+    var drawn = Prefix(text, format?.HotkeyPrefix ?? HotkeyPrefix.None);
+    var at = new int[text.Length + 1];
+    var j = 0;
+    for (var i = 0; i < text.Length; ++i) {
+      at[i] = j;
+      if (ReferenceEquals(drawn, text))
+        ++j;
+      else if (text[i] == '&' && i + 1 < text.Length) {
+        at[++i] = j++;
+      } else if (text[i] != '&')
+        ++j;
+    }
+
+    at[text.Length] = j;
+    return (drawn, at);
   }
 
   /// <summary>
@@ -1297,11 +1269,13 @@ public sealed partial class Graphics : IDisposable {
   public void DrawImage(IImage image, Point point) => this.DrawImage(image, (float)point.X, point.Y);
 
   /// <summary>
-  /// Draws the part <paramref name="srcRect"/> of the image (in its pixels) scaled into <paramref name="destRect"/>:
-  /// the whole image is scaled to match and clipped to the destination.
+  /// Draws the part <paramref name="srcRect"/> of the image (in <paramref name="srcUnit"/>, at 96 dots per inch) scaled
+  /// into <paramref name="destRect"/>: the whole image is scaled to match and clipped to the destination.
   /// </summary>
+  /// <exception cref="ArgumentException"><paramref name="srcUnit"/> is <see cref="GraphicsUnit.World"/> or <see cref="GraphicsUnit.Display"/>.</exception>
   public void DrawImage(IImage image, RectangleF destRect, RectangleF srcRect, GraphicsUnit srcUnit) {
     ArgumentNullException.ThrowIfNull(image);
+    srcRect = Pixels(srcRect, srcUnit);
     if (srcRect.Width <= 0 || srcRect.Height <= 0)
       return;
 
@@ -1476,10 +1450,7 @@ public sealed partial class Graphics : IDisposable {
 
   private ReadOnlySpan<Point> DevicePoints(List<PointF> points) => this.DevicePoints(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(points));
 
-  private ReadOnlySpan<Point> DevicePoints(PointF[] points) => this.DevicePoints((ReadOnlySpan<PointF>)(points ?? throw new ArgumentNullException(nameof(points))));
-
-  private ReadOnlySpan<Point> DevicePoints(Point[] points) {
-    ArgumentNullException.ThrowIfNull(points);
+  private ReadOnlySpan<Point> DevicePoints(ReadOnlySpan<Point> points) {
     var device = this.Buffer(points.Length);
     for (var i = 0; i < points.Length; ++i)
       device[i] = this.DevicePoint(points[i].X, points[i].Y);
@@ -1519,13 +1490,5 @@ public sealed partial class Graphics : IDisposable {
     var scratch = _scratch ??= [];
     scratch.Clear();
     return scratch;
-  }
-
-  private static PointF[] Floats(Point[] points) {
-    ArgumentNullException.ThrowIfNull(points);
-    var floats = new PointF[points.Length];
-    for (var i = 0; i < points.Length; ++i)
-      floats[i] = points[i];
-    return floats;
   }
 }

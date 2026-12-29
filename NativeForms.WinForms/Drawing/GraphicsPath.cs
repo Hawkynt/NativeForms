@@ -47,7 +47,7 @@ public sealed partial class GraphicsPath : IDisposable, ICloneable {
   public GraphicsPath(ReadOnlySpan<PointF> pts, ReadOnlySpan<byte> types, FillMode fillMode = FillMode.Alternate) : this(fillMode) => this.Build(pts, types);
 
   /// <inheritdoc cref="GraphicsPath(PointF[], byte[], FillMode)"/>
-  public GraphicsPath(ReadOnlySpan<Point> pts, ReadOnlySpan<byte> types, FillMode fillMode = FillMode.Alternate) : this(Floats(pts.ToArray()), types.ToArray(), fillMode) { }
+  public GraphicsPath(ReadOnlySpan<Point> pts, ReadOnlySpan<byte> types, FillMode fillMode = FillMode.Alternate) : this(Floats(pts), types.ToArray(), fillMode) { }
 
   private void Build(ReadOnlySpan<PointF> pts, ReadOnlySpan<byte> types) {
     if (pts.Length != types.Length)
@@ -200,13 +200,16 @@ public sealed partial class GraphicsPath : IDisposable, ICloneable {
 
   /// <summary>Appends connected lines to the current figure.</summary>
   /// <exception cref="ArgumentException">There are no points.</exception>
-  public void AddLines(ReadOnlySpan<PointF> points) {
+  public void AddLines(params ReadOnlySpan<PointF> points) {
     Need(points.Length > 0, nameof(points));
     this.Append(points, PathPointType.Line);
   }
 
   /// <summary>Appends connected lines to the current figure.</summary>
   public void AddLines(params Point[] points) => this.AddLines(Floats(points));
+
+  /// <summary>Appends connected lines to the current figure.</summary>
+  public void AddLines(params ReadOnlySpan<Point> points) => this.AddLines(Floats(points));
 
   /// <summary>Appends an elliptical arc to the current figure.</summary>
   /// <remarks>A whole turn closes the figure.</remarks>
@@ -255,13 +258,16 @@ public sealed partial class GraphicsPath : IDisposable, ICloneable {
 
   /// <summary>Appends connected Bezier curves: a start point, then three points per curve.</summary>
   /// <exception cref="ArgumentException">The points are not one more than a multiple of three.</exception>
-  public void AddBeziers(ReadOnlySpan<PointF> points) {
+  public void AddBeziers(params ReadOnlySpan<PointF> points) {
     Need(points.Length >= 4 && points.Length % 3 == 1, nameof(points));
     this.Append(points, PathPointType.Bezier);
   }
 
   /// <summary>Appends connected Bezier curves: a start point, then three points per curve.</summary>
   public void AddBeziers(params Point[] points) => this.AddBeziers(Floats(points));
+
+  /// <summary>Appends connected Bezier curves: a start point, then three points per curve.</summary>
+  public void AddBeziers(params ReadOnlySpan<Point> points) => this.AddBeziers(Floats(points));
 
   /// <summary>Appends a cardinal spline through the points to the current figure.</summary>
   public void AddCurve(PointF[] points) => this.AddCurve(points, 0.5f);
@@ -287,6 +293,12 @@ public sealed partial class GraphicsPath : IDisposable, ICloneable {
   public void AddCurve(Point[] points, int offset, int numberOfSegments, float tension) => this.AddCurve(Floats(points), offset, numberOfSegments, tension);
 
   /// <summary>Appends a cardinal spline through the points to the current figure.</summary>
+  public void AddCurve(ReadOnlySpan<PointF> points, float tension = 0.5f) => this.AddCurve(points.ToArray(), tension);
+
+  /// <summary>Appends a cardinal spline through the points to the current figure.</summary>
+  public void AddCurve(ReadOnlySpan<Point> points, float tension = 0.5f) => this.AddCurve(Floats(points), tension);
+
+  /// <summary>Appends a cardinal spline through the points to the current figure.</summary>
   public void AddCurve(Point[] points) => this.AddCurve(Floats(points), 0.5f);
 
   /// <summary>Appends a cardinal spline through the points to the current figure.</summary>
@@ -304,6 +316,14 @@ public sealed partial class GraphicsPath : IDisposable, ICloneable {
     this.Append(Geometry.CardinalCurves(points, 0, points.Length, tension, closed: true), PathPointType.Bezier);
     this.CloseFigure();
   }
+
+  /// <summary>Adds a closed cardinal spline through the points as a figure of its own.</summary>
+  /// <exception cref="ArgumentException">There are fewer than three points.</exception>
+  public void AddClosedCurve(ReadOnlySpan<PointF> points, float tension = 0.5f) => this.AddClosedCurve(points.ToArray(), tension);
+
+  /// <summary>Adds a closed cardinal spline through the points as a figure of its own.</summary>
+  /// <exception cref="ArgumentException">There are fewer than three points.</exception>
+  public void AddClosedCurve(ReadOnlySpan<Point> points, float tension = 0.5f) => this.AddClosedCurve(Floats(points), tension);
 
   /// <summary>Adds a closed cardinal spline through the points as a figure of its own.</summary>
   public void AddClosedCurve(Point[] points) => this.AddClosedCurve(Floats(points), 0.5f);
@@ -345,6 +365,11 @@ public sealed partial class GraphicsPath : IDisposable, ICloneable {
   /// <summary>Adds each rectangle as a closed figure of its own.</summary>
   public void AddRectangles(RectangleF[] rects) {
     ArgumentNullException.ThrowIfNull(rects);
+    this.AddRectangles((ReadOnlySpan<RectangleF>)rects);
+  }
+
+  /// <summary>Adds each rectangle as a closed figure of its own.</summary>
+  public void AddRectangles(params ReadOnlySpan<RectangleF> rects) {
     foreach (var rect in rects)
       this.AddRectangle(rect);
   }
@@ -352,6 +377,11 @@ public sealed partial class GraphicsPath : IDisposable, ICloneable {
   /// <summary>Adds each rectangle as a closed figure of its own.</summary>
   public void AddRectangles(Rectangle[] rects) {
     ArgumentNullException.ThrowIfNull(rects);
+    this.AddRectangles((ReadOnlySpan<Rectangle>)rects);
+  }
+
+  /// <summary>Adds each rectangle as a closed figure of its own.</summary>
+  public void AddRectangles(params ReadOnlySpan<Rectangle> rects) {
     foreach (var rect in rects)
       this.AddRectangle(rect);
   }
@@ -398,13 +428,16 @@ public sealed partial class GraphicsPath : IDisposable, ICloneable {
 
   /// <summary>Adds the polygon as a closed figure of its own.</summary>
   /// <exception cref="ArgumentException">There are fewer than three points.</exception>
-  public void AddPolygon(ReadOnlySpan<PointF> points) {
+  public void AddPolygon(params ReadOnlySpan<PointF> points) {
     Need(points.Length >= 3, nameof(points));
     this.AddFigure(points.Length > 3 && points[0] == points[^1] ? points[..^1] : points, PathPointType.Line);
   }
 
   /// <summary>Adds the polygon as a closed figure of its own.</summary>
   public void AddPolygon(params Point[] points) => this.AddPolygon(Floats(points));
+
+  /// <summary>Adds the polygon as a closed figure of its own.</summary>
+  public void AddPolygon(params ReadOnlySpan<Point> points) => this.AddPolygon(Floats(points));
 
   /// <summary>
   /// Adds the figures of another path; with <paramref name="connect"/> a line joins its first figure, unless that is
@@ -616,6 +649,18 @@ public sealed partial class GraphicsPath : IDisposable, ICloneable {
   /// <summary>Whether a fill would cover the point.</summary>
   public bool IsVisible(int x, int y) => this.IsVisible(new PointF(x, y));
 
+  /// <summary>Whether the point lies inside the path; the graphics' transform is not looked at, as in GDI+.</summary>
+  public bool IsVisible(PointF pt, Graphics? graphics) => this.IsVisible(pt);
+
+  /// <summary>Whether the point lies inside the path; the graphics' transform is not looked at, as in GDI+.</summary>
+  public bool IsVisible(Point pt, Graphics? graphics) => this.IsVisible((PointF)pt);
+
+  /// <summary>Whether the point lies inside the path; the graphics' transform is not looked at, as in GDI+.</summary>
+  public bool IsVisible(float x, float y, Graphics? graphics) => this.IsVisible(new PointF(x, y));
+
+  /// <summary>Whether the point lies inside the path; the graphics' transform is not looked at, as in GDI+.</summary>
+  public bool IsVisible(int x, int y, Graphics? graphics) => this.IsVisible(new PointF(x, y));
+
   /// <inheritdoc/>
   public object Clone() {
     var copy = new GraphicsPath(this.FillMode) { _open = _open };
@@ -667,6 +712,10 @@ public sealed partial class GraphicsPath : IDisposable, ICloneable {
 
   private static PointF[] Floats(Point[] points) {
     ArgumentNullException.ThrowIfNull(points);
+    return Floats((ReadOnlySpan<Point>)points);
+  }
+
+  private static PointF[] Floats(ReadOnlySpan<Point> points) {
     var floats = new PointF[points.Length];
     for (var i = 0; i < points.Length; ++i)
       floats[i] = points[i];

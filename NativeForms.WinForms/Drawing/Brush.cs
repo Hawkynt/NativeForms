@@ -595,7 +595,7 @@ public sealed class StringFormat : IDisposable, ICloneable {
 
   internal float FirstTabOffset { get; private set; }
 
-  /// <summary>The ranges <see cref="Graphics.MeasureCharacterRanges"/> measures, at most 32 as in GDI+.</summary>
+  /// <summary>The ranges <see cref="Graphics.MeasureCharacterRanges(string, Font, RectangleF, StringFormat)"/> measures, at most 32 as in GDI+.</summary>
   /// <exception cref="OverflowException">More than 32 ranges.</exception>
   public void SetMeasurableCharacterRanges(CharacterRange[] ranges) {
     ArgumentNullException.ThrowIfNull(ranges);

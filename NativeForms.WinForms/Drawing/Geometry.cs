@@ -89,17 +89,19 @@ internal static class Geometry {
   /// the neighbours' chord. A closed spline joins the last point back to the first.
   /// </summary>
   internal static void AppendCardinal(List<PointF> into, ReadOnlySpan<PointF> points, float tension, bool closed) {
-    var n = points.Length;
-    if (n == 0)
-      return;
+    if (points.Length > 0)
+      AppendCardinal(into, points, tension, 0, closed ? points.Length : points.Length - 1, closed);
+  }
 
-    into.Add(points[0]);
+  /// <summary>Appends <paramref name="segments"/> segments of the spline from the point at <paramref name="offset"/> on.</summary>
+  internal static void AppendCardinal(List<PointF> into, ReadOnlySpan<PointF> points, float tension, int offset, int segments, bool closed = false) {
+    var n = points.Length;
+    into.Add(points[offset]);
     if (n == 1)
       return;
 
     var k = tension / 3;
-    var segments = closed ? n : n - 1;
-    for (var i = 0; i < segments; ++i) {
+    for (var i = offset; i < offset + segments; ++i) {
       var p0 = points[Index(i - 1, n, closed)];
       var p1 = points[Index(i, n, closed)];
       var p2 = points[Index(i + 1, n, closed)];
@@ -199,7 +201,7 @@ internal static class Geometry {
 
   /// <summary>
   /// The curves of <paramref name="segments"/> segments of a cardinal spline from the point at <paramref name="offset"/>,
-  /// as <see cref="AppendCardinal"/> bends them.
+  /// as <see cref="AppendCardinal(List{PointF}, ReadOnlySpan{PointF}, float, bool)"/> bends them.
   /// </summary>
   internal static PointF[] CardinalCurves(ReadOnlySpan<PointF> points, int offset, int segments, float tension, bool closed) {
     var n = points.Length;

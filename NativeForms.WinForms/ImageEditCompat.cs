@@ -82,7 +82,7 @@ public static class ImageEditCompat {
     /// <exception cref="ArgumentOutOfRangeException">A side is zero or negative.</exception>
     /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
     /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
-    public IImage GetThumbnailImage(int thumbWidth, int thumbHeight, Func<bool>? callback, nint callbackData) {
+    public IImage GetThumbnailImage(int thumbWidth, int thumbHeight, Drawing.GetThumbnailImageAbort? callback, nint callbackData) {
       ArgumentOutOfRangeException.ThrowIfNegativeOrZero(thumbWidth);
       ArgumentOutOfRangeException.ThrowIfNegativeOrZero(thumbHeight);
       var source = Pixels(image);
@@ -122,7 +122,7 @@ public static class ImageEditCompat {
     return result;
   }
 
-  private static T[] Crop<T>(T[] source, int width, Rectangle rect) {
+  internal static T[] Crop<T>(T[] source, int width, Rectangle rect) {
     var result = new T[rect.Width * rect.Height];
     for (var y = 0; y < rect.Height; ++y)
       source.AsSpan(((rect.Y + y) * width) + rect.X, rect.Width).CopyTo(result.AsSpan(y * rect.Width));

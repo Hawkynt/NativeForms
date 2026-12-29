@@ -46,6 +46,11 @@ public sealed partial class GraphicsPath {
   /// </summary>
   public void Warp(PointF[] destPoints, RectangleF srcRect, Matrix? matrix, WarpMode warpMode, float flatness) {
     ArgumentNullException.ThrowIfNull(destPoints);
+    this.Warp((ReadOnlySpan<PointF>)destPoints, srcRect, matrix, warpMode, flatness);
+  }
+
+  /// <inheritdoc cref="Warp(PointF[], RectangleF, Matrix?, WarpMode, float)"/>
+  public void Warp(ReadOnlySpan<PointF> destPoints, RectangleF srcRect, Matrix? matrix = null, WarpMode warpMode = WarpMode.Perspective, float flatness = BezierFlattener.DefaultFlatness) {
     if (_points.Count == 0)
       return;
 

@@ -4839,6 +4839,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       character the font lacks is its box, as no other font steps in (GDI+ has one for U+FFFD at least); a font's
       instructions are not run (1.5 of 2048 units in the four faces that move points by them) and made-bold letters
       are within 1.9 % of the em; Arabic letters are not joined; letters that run to the left stand up to 3 % of their width aside in a line of both directions.
+- [x] The remaining `Graphics`, `Matrix`, `GraphicsPath` and brush overloads in the compatibility package (#768): spans
+      wherever GDI+ takes them, `DrawCurve`/`FillClosedCurve` with their segments and tension, `BeginContainer` with and
+      without rectangles (settings back to GDI+'s defaults, transform and clip of the outside kept), `MeasureString`
+      with `charactersFitted` and `linesFilled`, every `DrawImage` (three points, part in any unit, `DrawImageAbort`,
+      `Effect`), `DrawImageUnscaled`, and `TextureBrush` with `ImageAttributes`. Pixels, matrices and exceptions follow
+      GDI+ 10.0.26100 on Windows Server 2025; a translucent blurred pixel may differ by one step. Lines are counted
+      as the platform breaks the text, and scaled effect parts leave out GDI+'s half-pixel shift
+      (`WinFormsDrawingOverloadTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+'s pen settings in the compatibility package (#768, `PenType`, `PenAlignment`, GDI+'s values): `PenType` tells
       the kind of brush the pen was made from (solid colour, hatch, texture, path or linear gradient); a pen
       `Transform` (with `MultiplyTransform`, `ResetTransform`, `Rotate`/`Scale`/`TranslateTransform`) scales the stroke
