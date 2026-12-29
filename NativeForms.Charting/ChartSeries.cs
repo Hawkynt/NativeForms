@@ -166,6 +166,18 @@ public partial class ChartSeries : ChartNamedElement {
     }
   } = true;
 
+  /// <summary>The category axis the series runs along: <see cref="ChartArea.XAxis"/>, or <see cref="ChartArea.X2Axis"/> with a range of its own.</summary>
+  public ChartAxisType XAxisType {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+
   /// <summary>The value axis the series is plotted against.</summary>
   public ChartAxisType YAxisType {
     get => field;

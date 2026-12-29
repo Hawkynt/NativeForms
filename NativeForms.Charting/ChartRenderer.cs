@@ -381,8 +381,51 @@ public sealed class ChartRenderContext {
   /// <summary>Where the data is drawn.</summary>
   public Rectangle PlotArea { get; internal set; }
 
-  /// <summary>The category axis.</summary>
-  public ChartAxis XAxis => this.Area!.XAxis;
+  /// <summary>The category axis of the series at work.</summary>
+  public ChartAxis XAxis => this.OnSecondX ? this.Area!.X2Axis : this.Area!.XAxis;
+
+  /// <summary>Whether series run along the second category axis, so that it has a scale of its own.</summary>
+  internal bool SplitsX { get; private set; }
+
+  /// <summary>Whether the X range and the categories here are those of the second axis.</summary>
+  internal bool OnSecondX { get; private set; }
+
+  private sealed class XScale {
+    public double Min, Max;
+    public double[] Categories = [];
+    public int Count;
+    public bool IsCategorical, AllIndexed;
+  }
+
+  /// <summary>The X range and categories of the axis that is not at work; only an area with two scales has one.</summary>
+  private XScale? _otherX;
+
+  /// <summary>Starts a layout pass with one X scale or two.</summary>
+  internal void SplitX(bool split) {
+    this.Turn(false);
+    this.SplitsX = split;
+  }
+
+  /// <summary>Turns the context to the scale of an X axis; the value axes leave it as it is.</summary>
+  internal ChartRenderContext For(ChartAxis axis) {
+    if (axis.IsXAxis)
+      this.Turn(axis.AxisType == ChartAxisType.Secondary);
+    return this;
+  }
+
+  internal void Turn(bool second) {
+    if (second == this.OnSecondX || !this.SplitsX)
+      return;
+
+    var other = _otherX ??= new();
+    (this.XMin, other.Min) = (other.Min, this.XMin);
+    (this.XMax, other.Max) = (other.Max, this.XMax);
+    (this.Categories, other.Categories) = (other.Categories, this.Categories);
+    (this.CategoryCount, other.Count) = (other.Count, this.CategoryCount);
+    (this.IsCategorical, other.IsCategorical) = (other.IsCategorical, this.IsCategorical);
+    (this.AllIndexed, other.AllIndexed) = (other.AllIndexed, this.AllIndexed);
+    this.OnSecondX = second;
+  }
 
   /// <summary>The primary value axis.</summary>
   public ChartAxis YAxis => this.Area!.YAxis;
@@ -449,6 +492,7 @@ public sealed class ChartRenderContext {
     this.GroupIndex = group;
     _group = this.Groups[group];
     _series = _group.Series;
+    this.Turn(_group.OnSecondX);
     return _group.Renderer;
   }
 
@@ -885,6 +929,9 @@ public sealed class ChartHitTestResult {
 internal sealed class RendererGroup {
   public ChartRenderer Renderer = null!;
   public readonly List<ChartSeries> Series = [];
+
+  /// <summary>Whether its series run along the second category axis.</summary>
+  public bool OnSecondX;
 
   /// <summary>What a <see cref="ShapeRenderer"/> laid out; the others keep their geometry with each series.</summary>
   public ChartShapes Shapes => field ??= new();

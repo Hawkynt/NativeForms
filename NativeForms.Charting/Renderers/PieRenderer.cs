@@ -52,7 +52,7 @@ public sealed class PieRenderer : ChartRenderer {
         continue;
 
       items.Add(new LegendItem {
-        Text = point.LegendText ?? point.ShownAxisLabel ?? (series.Indexed || chart is null ? (i + 1).ToString(System.Globalization.CultureInfo.CurrentCulture) : chart.AreaOf(series).XAxis.FormatValue(point.XValue)),
+        Text = point.LegendText ?? point.ShownAxisLabel ?? (series.Indexed || chart is null ? (i + 1).ToString(System.Globalization.CultureInfo.CurrentCulture) : chart.XAxisOf(series).FormatValue(point.XValue)),
         Color = SliceColor(series, i),
         SymbolType = LegendSymbolType.Rectangle,
         Visible = series.Visible && !point.Hidden,

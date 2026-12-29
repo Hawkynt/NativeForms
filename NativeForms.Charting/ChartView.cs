@@ -347,7 +347,7 @@ public sealed class ChartCursor : ChartElement {
   }
 
   /// <summary>The axis the cursor belongs to.</summary>
-  internal ChartAxis Axis => this.IsX ? _area.XAxis : this.AxisType == ChartAxisType.Secondary && _area.Y2Axis.Layout.Shown ? _area.Y2Axis : _area.YAxis;
+  internal ChartAxis Axis => this.IsX ? this.AxisType == ChartAxisType.Secondary && _area.SecondX is { Layout.Shown: true } second ? second : _area.XAxis : this.AxisType == ChartAxisType.Secondary && _area.Y2Axis.Layout.Shown ? _area.Y2Axis : _area.YAxis;
 
   /// <summary>Whether a click moves the line.</summary>
   public bool IsUserEnabled { get; set; }

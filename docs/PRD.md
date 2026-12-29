@@ -2759,7 +2759,8 @@ strategy (may differ per platform; note exceptions inline).
     element is in the tables, which a test compares with the public properties (`ChartSerializerTests`)
   - [ ] Annotations: typing into a text (#1098)
   - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
-  - [ ] Series on `X2Axis` with a scale of its own (#1098)
+  - [x] Series on `X2Axis` with a scale of its own (#1098): `ChartSeries.XAxisType`; range, categories, dates, zoom, grid and
+    strip lines per category axis, at no cost while no series is on it (`ChartSecondXAxisTests`)
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot
         keeps a third of it; otherwise a smaller font, then the other side, then cut texts, then no legend. Labels
         beside the plot leave it half of the area (`ChartLegendRoomTests`)

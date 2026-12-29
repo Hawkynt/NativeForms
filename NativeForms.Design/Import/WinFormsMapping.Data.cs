@@ -1943,7 +1943,7 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("BackColor", "BorderColor", "BorderWidth", "Visible", "BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "ShadowColor", "ShadowOffset", "BorderDashStyle"),
         Rename("AxisX", "XAxis"),
-        SameWith("AxisX2", "Shows the range of AxisX; series on it are not scaled apart.") with { Kind = WinFormsMemberKind.Rename, Target = "X2Axis" },
+        Rename("AxisX2", "X2Axis"),
         Rename("AxisY", "YAxis"),
         Rename("AxisY2", "Y2Axis"),
         SameWith("Position", "In percent of the chart, as in Windows Forms."),
@@ -2039,7 +2039,7 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Series", Charting + "DataPointCustomProperties", ChartTarget + "ChartSeries") with {
       Note = "An imported series keeps the WinForms look: a column series of 1-pixel lines without markers unless it says otherwise.",
       Properties = [
-        ..Same("Palette", "LegendToolTip", "LabelToolTip", "ChartType", "ChartArea", "Legend", "LegendText", "IsVisibleInLegend", "IsValueShownAsLabel", "LabelFormat", "LabelForeColor", "Color", "BorderColor", "MarkerStyle", "MarkerSize", "MarkerColor", "ToolTip", "IsXValueIndexed", "YAxisType", "XValueType", "YValueType"),
+        ..Same("Palette", "LegendToolTip", "LabelToolTip", "ChartType", "ChartArea", "Legend", "LegendText", "IsVisibleInLegend", "IsValueShownAsLabel", "LabelFormat", "LabelForeColor", "Color", "BorderColor", "MarkerStyle", "MarkerSize", "MarkerColor", "ToolTip", "IsXValueIndexed", "XAxisType", "YAxisType", "XValueType", "YValueType"),
         ..Same("BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "MarkerImage", "MarkerImageTransparentColor", "SmartLabelStyle", "EmptyPointStyle", "ShadowColor", "ShadowOffset", "MarkerBorderColor", "MarkerBorderWidth", "MarkerStep", "LabelAngle", "LabelBackColor", "LabelBorderColor", "LabelBorderWidth", "LabelBorderDashStyle", "CustomProperties", "Label", "AxisLabel"),
         Rename("BorderWidth", "LineWidth"),
         Rename("BorderDashStyle", "LineStyle"),

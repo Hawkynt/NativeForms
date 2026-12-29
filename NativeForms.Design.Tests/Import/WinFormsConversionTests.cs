@@ -2503,6 +2503,7 @@ internal sealed class WinFormsConversionTests {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
                 chartArea1.AxisX2.Enabled = System.Windows.Forms.DataVisualization.Charting.AxisEnabled.False;
+                series1.XAxisType = System.Windows.Forms.DataVisualization.Charting.AxisType.Secondary;
                 chartArea1.AxisX2.MajorGrid.Enabled = false;
                 chartArea1.AxisX.IntervalType = System.Windows.Forms.DataVisualization.Charting.DateTimeIntervalType.Months;
                 chartArea1.AxisX.LabelStyle.IntervalOffsetType = System.Windows.Forms.DataVisualization.Charting.DateTimeIntervalType.Auto;
@@ -2525,6 +2526,7 @@ internal sealed class WinFormsConversionTests {
     var all = string.Join("\n", result.Files.Values);
     Assert.Multiple(() => {
       Assert.That(all, Does.Contain("chartArea1.X2Axis.Enabled = global::Hawkynt.NativeForms.Charting.ChartAxisEnabled.False;")
+        .And.Contain("series1.XAxisType = global::Hawkynt.NativeForms.Charting.ChartAxisType.Secondary;")
         .And.Contain("chartArea1.YAxis.MajorTickMark.TickMarkStyle = global::Hawkynt.NativeForms.Charting.ChartTickMarkStyle.InsideArea;")
         .And.Contain("ChartAreas[0].X2Axis.MajorTickMark.LineColor").And.Contain("ChartIntervalType.Weeks"));
       Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);

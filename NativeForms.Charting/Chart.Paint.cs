@@ -105,13 +105,19 @@ public partial class Chart {
       this.PaintInterlaced(g, theme, context, area.XAxis);
       this.PaintInterlaced(g, theme, context, area.YAxis);
       this.PaintInterlaced(g, theme, context, area.Y2Axis);
+      if (area.SecondX is { } x2)
+        this.PaintInterlaced(g, theme, context, x2);
       PaintGrid(g, theme, context, area.XAxis);
       PaintGrid(g, theme, context, area.YAxis);
       if (area.Y2Axis.Layout.Shown && !area.YAxis.MajorGrid.Enabled)
         PaintGrid(g, theme, context, area.Y2Axis);
+      if (context.SplitsX && !area.XAxis.MajorGrid.Enabled)
+        PaintGrid(g, theme, context, area.X2Axis);
       this.PaintStrips(g, theme, context, area.XAxis);
       this.PaintStrips(g, theme, context, area.YAxis);
       this.PaintStrips(g, theme, context, area.Y2Axis);
+      if (area.SecondX is { } other)
+        this.PaintStrips(g, theme, context, other);
     }
 
     // Markers on the edge of the plot stay whole; data beyond a fixed axis range is cut off.
@@ -169,7 +175,7 @@ public partial class Chart {
 
     ChartStripLine? found = null;
 
-    var (min, max) = axis.IsXAxis ? (context.XMin, context.XMax) : axis.AxisType == ChartAxisType.Secondary ? (context.Y2Min, context.Y2Max) : (context.YMin, context.YMax);
+    var (min, max) = axis.IsXAxis ? (context.For(axis).XMin, context.XMax) : axis.AxisType == ChartAxisType.Secondary ? (context.Y2Min, context.Y2Max) : (context.YMin, context.YMax);
     g?.PushClip(context.PlotArea);
     foreach (var strip in strips.Items) {
       // Categories have no calendar.
@@ -223,7 +229,7 @@ public partial class Chart {
     to = Math.Min(to, (upright ? plot.Right : plot.Bottom) + 100);
     return upright ? new(from, plot.Top, to - from, plot.Height) : new(plot.Left, from, plot.Width, to - from);
 
-    int Pixel(double value) => axis.IsXAxis ? context.XToPixel(context.IsCategorical ? context.SlotOfValue(value) : value) : context.YToPixel(value, axis.AxisType);
+    int Pixel(double value) => axis.IsXAxis ? context.For(axis).XToPixel(context.IsCategorical ? context.SlotOfValue(value) : value) : context.YToPixel(value, axis.AxisType);
   }
 
   private void PaintStrip(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis, ChartStripLine strip, Rectangle band, double size) {
@@ -333,7 +339,7 @@ public partial class Chart {
       return false;
     }
 
-    if (axis.IsXAxis && context.IsCategorical) {
+    if (axis.IsXAxis && context.For(axis).IsCategorical) {
       // Between the slots rather than through the bars.
       var step = major.Interval >= 1 ? (int)Math.Min(context.CategoryCount, Math.Round(major.Interval)) : 1;
       for (var slot = 0; slot <= context.CategoryCount; slot += step)
@@ -348,7 +354,7 @@ public partial class Chart {
     return false;
   }
 
-  private static int PixelOf(ChartRenderContext context, ChartAxis axis, double value) => axis.IsXAxis ? context.XToPixel(value) : context.YToPixel(value, axis.AxisType);
+  private static int PixelOf(ChartRenderContext context, ChartAxis axis, double value) => axis.IsXAxis ? context.For(axis).XToPixel(value) : context.YToPixel(value, axis.AxisType);
 
   /// <summary>The values between the major ones: a fifth of their distance, or a shorter unit of the calendar.</summary>
   private static TickWalk MinorWalk(ChartAxis axis, ChartIntervalElement minor) {

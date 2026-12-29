@@ -43,7 +43,7 @@ public partial class ChartAxis : ChartIntervalElement {
     if (this.Laid is not { Shown: true } || this.Parent is not ChartArea { Context: var context })
       return double.NaN;
 
-    return this.IsXAxis ? context.XToPixel(context.IsCategorical ? context.SlotOfValue(axisValue) : axisValue) : context.YToPixel(axisValue, this.AxisType);
+    return this.IsXAxis ? context.For(this).XToPixel(context.IsCategorical ? context.SlotOfValue(axisValue) : axisValue) : context.YToPixel(axisValue, this.AxisType);
   }
 
   /// <summary>Where a value is in percent of the chart, across at a level axis and down at an upright one.</summary>
@@ -63,7 +63,7 @@ public partial class ChartAxis : ChartIntervalElement {
     if (this.IsXAxis ? context.FirstCategoryOnTop && context.IsHorizontal : context.InvertsValues)
       position = 1 - position;
     var value = this.ValueOf(position, layout.Min, layout.Max);
-    return this.IsXAxis && context.IsCategorical ? context.ValueOfSlot(value) : value;
+    return this.IsXAxis && context.For(this).IsCategorical ? context.ValueOfSlot(value) : value;
   }
 
   /// <summary>Whether this is the category (X) axis.</summary>
