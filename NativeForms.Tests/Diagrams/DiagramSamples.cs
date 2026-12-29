@@ -77,5 +77,16 @@ internal static class DiagramSamples {
     diagram.DataFlowElements.AddRange(
       new DiagramDataFlowElement("start", "Customer", DiagramDFDType.ExternalEntity), new DiagramDataFlowElement("read", "Take the order") { ProcessNumber = 1 },
       new DiagramDataFlowElement("store", "Orders", DiagramDFDType.DataStore) { ProcessNumber = 1 });
+    diagram.GitBranches.AddRange(new DiagramGitBranch("main"), new DiagramGitBranch("work", 1));
+    diagram.GitCommits.AddRange(
+      new DiagramGitCommit("a1", "Begin", "main"), new DiagramGitCommit("b2", "Try", "work", "a1"), new DiagramGitCommit("c3", "More", "main", "a1") { TagName = "v1.0" },
+      new DiagramGitCommit("d4", "Join", "main", "c3", "b2") { Type = DiagramGitCommitType.Merge });
+    diagram.Requirements.AddRange(
+      new DiagramRequirement("R1", "Fast", "An answer takes no longer than a second.") { Type = DiagramRequirementType.PerformanceReq, Risk = "high", VerifyMethod = "test" }, new DiagramRequirement("R2", "Search"));
+    diagram.RequirementRelations.AddRange(new DiagramRequirementRelation("R1", "R2"), new DiagramRequirementRelation("Index", "R1", DiagramRequirementRelationType.Satisfies));
+    diagram.Racks.AddRange(new DiagramRack("r1", "Rack 1", 12), new DiagramRack("r2", null, 8));
+    diagram.RackDevices.AddRange(new DiagramRackDevice("sw", "Switch", "r1", 12, 1, "switch"), new DiagramRackDevice("db", "Database", "r1", 1, 4, "server"), new DiagramRackDevice("web", "Web", "r2", 2, 2, "server"));
+    diagram.PacketFields.AddRange(new DiagramPacketField("Source port", 16), new DiagramPacketField("Target port", 16), new DiagramPacketField("Sequence", 32, "1"), new DiagramPacketField("Data", 700));
+    diagram.ByteFields.AddRange(new DiagramByteField("Mode", 0, 2, "010"), new DiagramByteField("On", 7, 7));
   }
 }

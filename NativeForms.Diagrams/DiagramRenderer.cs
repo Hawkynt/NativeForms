@@ -58,6 +58,18 @@ public static class DiagramRenderers {
     DiagramType.InteractionOverview => InteractionOverviewRenderer.Default,
     DiagramType.EntityRelationship => EntityRelationshipRenderer.Default,
     DiagramType.DataFlow => DataFlowRenderer.Default,
+    DiagramType.C4Context => C4ContextRenderer.Default,
+    DiagramType.C4Container => C4ContainerRenderer.Default,
+    DiagramType.C4Component => C4ComponentRenderer.Default,
+    DiagramType.C4Deployment => C4DeploymentRenderer.Default,
+    DiagramType.Gitgraph => GitgraphRenderer.Default,
+    DiagramType.Requirement => RequirementDiagramRenderer.Default,
+    DiagramType.BlockDiagram => BlockDiagramRenderer.Default,
+    DiagramType.RackDiagram => RackDiagramRenderer.Default,
+    DiagramType.NetworkTopology => NetworkTopologyRenderer.Default,
+    DiagramType.PacketDiagram => PacketDiagramRenderer.Default,
+    DiagramType.ByteField => ByteFieldRenderer.Default,
+    DiagramType.Waveform => WaveformRenderer.Default,
     _ => throw new ArgumentOutOfRangeException(nameof(type)),
   };
 }

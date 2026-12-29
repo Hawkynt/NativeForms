@@ -2662,8 +2662,10 @@ strategy (may differ per platform; note exceptions inline).
         multiplicities and all eight relation types are drawn, timing knows bus, analog and undefined levels
   - [x] Data (2): `EntityRelationship` (keys, not null, all five cardinalities), `DataFlow`
   - [ ] Business (8): `VennDiagram`, `Fishbone`, `DecisionTree`, `Matrix`, `SWOT`, `JourneyMap`, `BPMN`, `Kanban`
-  - [ ] Architecture (6): `C4Context`, `C4Container`, `C4Component`, `C4Deployment`, `Gitgraph`, `Requirement`
-  - [ ] Technical (6): `BlockDiagram`, `RackDiagram`, `NetworkTopology`, `PacketDiagram`, `ByteField`, `Waveform`
+  - [x] Architecture (6): `C4Context`, `C4Container`, `C4Component`, `C4Deployment`, `Gitgraph`, `Requirement`
+  - [x] Technical (6): `BlockDiagram`, `RackDiagram`, `NetworkTopology`, `PacketDiagram`, `ByteField`, `Waveform`.
+        Beyond the original: bus, tree and hybrid networks have layouts of their own, devices are symbols, half-width
+        devices share a unit, fields of many rows are cut short
   - [ ] `CirclePacking` and `VennDiagram` compile the circle packing and lens geometry of `CircularTreemap` and
         `Venn` from the chart package's source, so neither is written twice and no package reference is needed
   - [ ] Its own package: packed with symbols, checked by the release job, listed in the designer's toolbox, a demo page

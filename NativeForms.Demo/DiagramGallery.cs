@@ -30,9 +30,21 @@ internal static partial class DiagramGallery {
       DiagramType.InteractionOverview => "A visit to the shop",
       DiagramType.EntityRelationship => "Tables of a web shop",
       DiagramType.DataFlow => "What happens to an order",
+      DiagramType.C4Context => "A web shop and its surroundings",
+      DiagramType.C4Container => "What the web shop consists of",
+      DiagramType.C4Component => "Inside the orders service",
+      DiagramType.C4Deployment => "Where the web shop runs",
+      DiagramType.Gitgraph => "Two versions of a program",
+      DiagramType.Requirement => "What a search must do",
+      DiagramType.BlockDiagram => "A hearing aid",
+      DiagramType.RackDiagram => "The server room",
+      DiagramType.NetworkTopology => "The network of an office",
+      DiagramType.PacketDiagram => "A TCP segment",
+      DiagramType.ByteField => "A control register",
+      DiagramType.Waveform => "A transfer over SPI",
       _ => "An order",
     };
-    if (ShowUml(diagram, type))
+    if (ShowUml(diagram, type) || ShowTechnical(diagram, type))
       return;
 
     switch (type) {

@@ -85,7 +85,7 @@ public partial class DiagramControl : OwnerDrawnControl {
   /// <summary>The packages of a package diagram.</summary>
   public DiagramCollection<DiagramPackage> Packages => this.Data.Packages;
 
-  /// <summary>The signals of a timing diagram.</summary>
+  /// <summary>The signals of a timing diagram or waveform.</summary>
   public DiagramCollection<DiagramSignal> Signals => this.Data.Signals;
 
   /// <summary>The tables of an entity relationship diagram.</summary>
@@ -96,6 +96,30 @@ public partial class DiagramControl : OwnerDrawnControl {
 
   /// <summary>The processes, stores and outsiders of a data flow diagram.</summary>
   public DiagramCollection<DiagramDataFlowElement> DataFlowElements => this.Data.DataFlowElements;
+
+  /// <summary>The commits of a Git graph, oldest first.</summary>
+  public DiagramCollection<DiagramGitCommit> GitCommits => this.Data.GitCommits;
+
+  /// <summary>The branches of a Git graph, for their order and colours.</summary>
+  public DiagramCollection<DiagramGitBranch> GitBranches => this.Data.GitBranches;
+
+  /// <summary>What a requirement diagram asks for.</summary>
+  public DiagramCollection<DiagramRequirement> Requirements => this.Data.Requirements;
+
+  /// <summary>What connects <see cref="Requirements"/> with each other and with what meets them.</summary>
+  public DiagramCollection<DiagramRequirementRelation> RequirementRelations => this.Data.RequirementRelations;
+
+  /// <summary>The racks of a rack diagram.</summary>
+  public DiagramCollection<DiagramRack> Racks => this.Data.Racks;
+
+  /// <summary>What stands in the <see cref="Racks"/>.</summary>
+  public DiagramCollection<DiagramRackDevice> RackDevices => this.Data.RackDevices;
+
+  /// <summary>The fields of a packet, one after the other.</summary>
+  public DiagramCollection<DiagramPacketField> PacketFields => this.Data.PacketFields;
+
+  /// <summary>The fields of a register by their bits.</summary>
+  public DiagramCollection<DiagramByteField> ByteFields => this.Data.ByteFields;
 
   /// <summary>How the data is drawn.</summary>
   public DiagramType DiagramType {

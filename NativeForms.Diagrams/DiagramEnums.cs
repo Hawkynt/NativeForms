@@ -64,6 +64,42 @@ public enum DiagramType {
 
   /// <summary>Processes, stores and outsiders with the data between them (<see cref="DiagramControl.DataFlowElements"/>, <see cref="DiagramControl.Edges"/>).</summary>
   DataFlow,
+
+  /// <summary>People and systems of the C4 model, from <see cref="DiagramControl.Nodes"/> and <see cref="DiagramControl.Edges"/>.</summary>
+  C4Context,
+
+  /// <summary>The applications and stores of a system, in a frame per <see cref="DiagramNode.Group"/>.</summary>
+  C4Container,
+
+  /// <summary>The components of an application; <see cref="DiagramNode.Group"/> is the technology.</summary>
+  C4Component,
+
+  /// <summary>Where containers run: <see cref="DiagramNode.Group"/> names the machine around them.</summary>
+  C4Deployment,
+
+  /// <summary>Commits on their branches, from <see cref="DiagramControl.GitCommits"/>.</summary>
+  Gitgraph,
+
+  /// <summary>Requirements and what meets them, from <see cref="DiagramControl.Requirements"/>.</summary>
+  Requirement,
+
+  /// <summary>Blocks and what connects them, from left to right, from <see cref="DiagramControl.Nodes"/> and <see cref="DiagramControl.Edges"/>.</summary>
+  BlockDiagram,
+
+  /// <summary>Devices in racks, from <see cref="DiagramControl.Racks"/> and <see cref="DiagramControl.RackDevices"/>.</summary>
+  RackDiagram,
+
+  /// <summary>Devices of a network as symbols, from <see cref="DiagramControl.Nodes"/> and <see cref="DiagramControl.Edges"/>.</summary>
+  NetworkTopology,
+
+  /// <summary>The fields of a packet in rows of bits, from <see cref="DiagramControl.PacketFields"/>.</summary>
+  PacketDiagram,
+
+  /// <summary>The fields of a register, from <see cref="DiagramControl.ByteFields"/>.</summary>
+  ByteField,
+
+  /// <summary>Signals over time, from <see cref="DiagramControl.Signals"/>.</summary>
+  Waveform,
 }
 
 /// <summary>The direction a hierarchy grows in.</summary>
@@ -187,6 +223,33 @@ public enum DiagramNodeShape {
 
   /// <summary>A box open to the right: stored data in a data flow.</summary>
   DataStore,
+
+  /// <summary>A router: a disc with arrows in and out; the text stands beside it.</summary>
+  Router,
+
+  /// <summary>A switch: a box with arrows both ways; the text stands beside it.</summary>
+  Switch,
+
+  /// <summary>A hub: a flat box with ports; the text stands beside it.</summary>
+  Hub,
+
+  /// <summary>A firewall: a wall of bricks; the text stands beside it.</summary>
+  Firewall,
+
+  /// <summary>A server: a tower; the text stands beside it.</summary>
+  Server,
+
+  /// <summary>A computer with its screen; the text stands beside it.</summary>
+  Workstation,
+
+  /// <summary>A cloud, for a network nobody looks into; the text stands beside it.</summary>
+  Cloud,
+
+  /// <summary>A database: a small cylinder; the text stands beside it.</summary>
+  Database,
+
+  /// <summary>A load balancer: a disc in which one way becomes three; the text stands beside it.</summary>
+  LoadBalancer,
 }
 
 /// <summary>Where the legend of a diagram stands.</summary>
@@ -481,4 +544,88 @@ public enum DiagramSignalLevel {
 
   /// <summary>Undefined: hatched.</summary>
   X,
+}
+
+/// <summary>What a commit is.</summary>
+public enum DiagramGitCommitType {
+  /// <summary>A change: a disc.</summary>
+  Normal,
+
+  /// <summary>Joins two branches: a ring.</summary>
+  Merge,
+
+  /// <summary>A change taken from another branch: a ring around a dot.</summary>
+  CherryPick,
+
+  /// <summary>Takes a change back: a crossed disc.</summary>
+  Revert,
+
+  /// <summary>A change with a tag; without a name of its own the tag shows the id.</summary>
+  Tag,
+}
+
+/// <summary>The kinds of requirements.</summary>
+public enum DiagramRequirementType {
+  /// <summary>Any requirement.</summary>
+  Requirement,
+
+  /// <summary>What the system does.</summary>
+  FunctionalReq,
+
+  /// <summary>How well it does it.</summary>
+  PerformanceReq,
+
+  /// <summary>How it meets others.</summary>
+  InterfaceReq,
+
+  /// <summary>What limits how it is built.</summary>
+  DesignConstraint,
+}
+
+/// <summary>What a relation of a requirement says.</summary>
+public enum DiagramRequirementRelationType {
+  /// <summary>The first consists of the second, among others.</summary>
+  Contains,
+
+  /// <summary>The first repeats the second.</summary>
+  Copies,
+
+  /// <summary>The first follows from the second.</summary>
+  Derives,
+
+  /// <summary>The first says the second in more detail.</summary>
+  Refines,
+
+  /// <summary>The first has to do with the second.</summary>
+  Traces,
+
+  /// <summary>The first does what the second asks for.</summary>
+  Satisfies,
+
+  /// <summary>The first shows that the second is met.</summary>
+  Verifies,
+}
+
+/// <summary>How the devices of a network stand.</summary>
+public enum NetworkLayout {
+  /// <summary>Around the device with the most links, those behind others further out.</summary>
+  Star,
+
+  /// <summary>On a circle, in the order they were added.</summary>
+  Ring,
+
+  /// <summary>On a circle, with the links there are.</summary>
+  Mesh,
+
+  /// <summary>On both sides of one cable that carries all links.</summary>
+  Bus,
+
+  /// <summary>Level by level below the first device.</summary>
+  Tree,
+
+  /// <summary>Where the links pull them.</summary>
+  Hybrid,
+
+  /// <summary>On a circle, with a faint line between any two that have no link.</summary>
+  FullMesh,
 }

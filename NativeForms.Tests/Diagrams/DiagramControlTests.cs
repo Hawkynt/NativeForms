@@ -144,7 +144,8 @@ internal sealed class DiagramControlTests {
     => [
       .. diagram.Nodes, .. diagram.Edges, .. diagram.SankeyLinks, .. diagram.HierarchyNodes, .. diagram.ClassNodes, .. diagram.ClassRelations, .. diagram.Lifelines, .. diagram.Messages, .. diagram.Activations,
       .. diagram.Actors, .. diagram.UseCases, .. diagram.Swimlanes, .. diagram.Components, .. diagram.DeploymentNodes, .. diagram.Packages, .. diagram.Signals, .. diagram.Entities, .. diagram.Relationships,
-      .. diagram.DataFlowElements,
+      .. diagram.DataFlowElements, .. diagram.GitCommits, .. diagram.GitBranches, .. diagram.Requirements, .. diagram.RequirementRelations, .. diagram.Racks, .. diagram.RackDevices,
+      .. diagram.PacketFields, .. diagram.ByteFields,
     ];
 
   [Test]

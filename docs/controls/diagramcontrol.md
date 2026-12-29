@@ -1,6 +1,6 @@
 # DiagramControl
 
-> An owner-drawn diagram in its own package: Sankey, chord, arc, network, tree, dendrogram and flow chart, the twelve diagrams of UML, entity relationship and data flow, each laid out from the data it is given. The reader zooms, pans, points and selects. For showing how things flow, depend and belong together; to let the user edit a graph, use [GraphView](graphview.md).
+> An owner-drawn diagram in its own package: Sankey, chord, arc, network, tree, dendrogram and flow chart, the twelve diagrams of UML, entity relationship and data flow, the C4 model, Git graphs, requirements, blocks, racks, networks, packets, registers and waveforms, each laid out from the data it is given. The reader zooms, pans, points and selects. For showing how things flow, depend and belong together; to let the user edit a graph, use [GraphView](graphview.md).
 
 `Hawkynt.NativeForms.Diagrams.DiagramControl` · package: `Hawkynt.NativeForms.Diagrams` · strategy: **owner-drawn** · peer: `ICanvasPeer`
 
@@ -46,6 +46,18 @@ the chart package. The designer lists it in the toolbox under *Data & visualizat
 | `TimingDiagram` | `Signals`, `Lifelines`, `Activations` | Digital, clock, analog and bus signals over one axis; a lifeline is up during its activations. |
 | `EntityRelationship` | `Entities`, `Relationships` | Tables with PK, FK and U marks, `*` for not null, crow's feet at the ends. |
 | `DataFlow` | `DataFlowElements`, `Edges` | Numbered processes, open data stores, external entities. |
+| `C4Context` | `Nodes`, `Edges` | People (`Group` is `Person`, or the shape `Actor`) and systems with their `Description`. |
+| `C4Container` | `Nodes`, `Edges` | Applications and stores (shape `Cylinder`), with a dashed frame around those of one `Group`. |
+| `C4Component` | `Nodes`, `Edges` | Components; `Group` is the technology, written as `[…]`. |
+| `C4Deployment` | `Nodes`, `Edges` | Containers in the machine their `Group` names, from left to right. `C4DeploymentRenderer.Direction` turns it. |
+| `Gitgraph` | `GitCommits`, `GitBranches` | Commits from left to right in the order they were added, a row and colour per branch, tags above. |
+| `Requirement` | `Requirements`, `RequirementRelations`, `Nodes` | Requirements with id, text, risk and verification above what satisfies or verifies them. |
+| `BlockDiagram` | `Nodes`, `Edges` | Blocks from left to right; without edges in a grid. `BlockDiagramRenderer.Direction` turns it. |
+| `RackDiagram` | `Racks`, `RackDevices` | Racks on one floor, unit 1 at the bottom; devices of one `DeviceType` share a colour. Two in one unit share its width. |
+| `NetworkTopology` | `Nodes`, `Edges` | Devices as symbols, from `Shape` or, without one, from a word such as *router* or *PC* in the name. `NetworkTopologyRenderer.Arrangement` picks star, ring, mesh, full mesh, bus, tree or hybrid. |
+| `PacketDiagram` | `PacketFields` | Fields one after the other in rows of `PacketDiagramRenderer.BitsPerRow`; a field of many rows is cut short. |
+| `ByteField` | `ByteFields` | Fields over their bits; `ByteFieldRenderer.HighestBitFirst` turns the order round. |
+| `Waveform` | `Signals` | The signals of `TimingDiagram` alone. |
 
 An id that only edges or links name gets a node of that name. In a hierarchy a child names its parent in `ParentId` or
 stands in the parent's `Children`; a node whose parent is missing becomes a root.
@@ -54,7 +66,7 @@ stands in the parent's `Children`; a node whose parent is missing becomes a root
 
 | Type | What it is |
 |---|---|
-| `DiagramNode` | `Id`, `Label` (`null` shows the id), `Size`, `Color`, `Group` (nodes of a group share a colour, which the legend names), `Shape`, `Position` (percent of the plot, 0 to 100; empty lets the diagram place it), `Tag`. |
+| `DiagramNode` | `Id`, `Label` (`null` shows the id), `Size`, `Color`, `Group` (nodes of a group share a colour, which the legend names), `Shape`, `Description` (C4), `Position` (percent of the plot, 0 to 100; empty lets the diagram place it), `Tag`. |
 | `DiagramEdge` | `Source`, `Target`, `Weight` (thickness), `Directed` (arrowhead), `Label`, `Color`, `Tag`. |
 | `DiagramSankeyLink` | `Source`, `Target`, `Value`, `Label`, `Color`, `Tag`. |
 | `DiagramHierarchyNode` | `Id`, `Label`, `ParentId`, `Children`, `Value`, `Color`, `Tag`. |
@@ -63,6 +75,10 @@ stands in the parent's `Children`; a node whose parent is missing becomes a root
 | `DiagramActor`, `DiagramUseCase`, `DiagramSwimlane`, `DiagramComponent`, `DiagramDeploymentNode`, `DiagramPackage` | The boxes of the other UML diagrams. |
 | `DiagramSignal`, `DiagramSignalTransition` | A signal and its levels over time. |
 | `DiagramEntity`, `DiagramEntityAttribute`, `DiagramRelationship`, `DiagramDataFlowElement` | Tables, columns and cardinalities; the parts of a data flow. |
+| `DiagramGitCommit`, `DiagramGitBranch` | A commit with branch, `ParentIds`, `DiagramGitCommitType` and tag; the order and colour of a branch. |
+| `DiagramRequirement`, `DiagramRequirementRelation` | What is asked for, and what a `DiagramRequirementRelationType` ties to it. |
+| `DiagramRack`, `DiagramRackDevice` | A rack and its units; a device from its lowest unit upwards. |
+| `DiagramPacketField`, `DiagramByteField` | A field by its length, and one by its first and last bit. |
 
 A changed property or collection shows with the next paint; several changes lay out once.
 
@@ -135,6 +151,12 @@ sealed class Steps : DiagramRenderer {
 }
 
 diagram.CustomRenderer = new Steps();
+```
+
+The built-in renderers take their options the same way:
+
+```csharp
+diagram.CustomRenderer = new NetworkTopologyRenderer { Arrangement = NetworkLayout.Tree };
 ```
 
 Coordinates are 1/96 inch before zoom. A renderer that does not read `context.Viewport` draws at its natural size: the

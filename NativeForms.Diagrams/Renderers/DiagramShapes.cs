@@ -13,6 +13,9 @@ internal static class DiagramShapes {
   /// <summary>The height of the figure of an actor, and of the tab of a package.</summary>
   private const float _Figure = 40, _Tab = 12;
 
+  /// <summary>Whether a shape is a device of a network.</summary>
+  public static bool IsDevice(DiagramNodeShape shape) => shape is >= DiagramNodeShape.Router and <= DiagramNodeShape.LoadBalancer;
+
   /// <summary>Whether a shape has a size of its own and its text beside it.</summary>
   public static bool IsSymbol(DiagramNodeShape shape) => SymbolSize(shape) != SizeF.Empty;
 
@@ -25,6 +28,14 @@ internal static class DiagramShapes {
     DiagramNodeShape.EntryPoint or DiagramNodeShape.ExitPoint or DiagramNodeShape.Interface => new(18, 18),
     DiagramNodeShape.Fork or DiagramNodeShape.Join => new(90, 6),
     DiagramNodeShape.TimeEvent => new(20, 26),
+    DiagramNodeShape.Router or DiagramNodeShape.LoadBalancer => new(40, 40),
+    DiagramNodeShape.Switch => new(48, 32),
+    DiagramNodeShape.Hub => new(48, 22),
+    DiagramNodeShape.Firewall => new(42, 34),
+    DiagramNodeShape.Server => new(26, 40),
+    DiagramNodeShape.Workstation => new(42, 36),
+    DiagramNodeShape.Cloud => new(56, 36),
+    DiagramNodeShape.Database => new(34, 40),
     _ => SizeF.Empty,
   };
 
@@ -148,7 +159,8 @@ internal static class DiagramShapes {
         scene.Rectangle(box, fill);
         scene.Line([new(box.Right, box.Y), box.Location, new(box.X, box.Bottom), new(box.Right, box.Bottom)], stroke, width);
         return;
-      case DiagramNodeShape.Cylinder: {
+      case DiagramNodeShape.Cylinder:
+      case DiagramNodeShape.Database: {
         var middle = box.X + box.Width / 2;
         scene.Vertex(new(box.Right, box.Y + _Curl));
         scene.Arc(new(middle, box.Bottom - _Curl), box.Width / 2, _Curl, 0, 180);
@@ -165,6 +177,79 @@ internal static class DiagramShapes {
         scene.EndPolygon(fill, stroke, width);
         return;
       }
+      case DiagramNodeShape.Router: {
+        scene.Ellipse(box, fill, stroke, width);
+        var middle = Center(box);
+        float near = box.Width * 0.1f, far = box.Width * 0.4f;
+        Arrow(scene, new(middle.X - far, middle.Y), new(middle.X - near, middle.Y), stroke);
+        Arrow(scene, new(middle.X + far, middle.Y), new(middle.X + near, middle.Y), stroke);
+        Arrow(scene, new(middle.X, middle.Y - near), new(middle.X, middle.Y - far), stroke);
+        Arrow(scene, new(middle.X, middle.Y + near), new(middle.X, middle.Y + far), stroke);
+        return;
+      }
+      case DiagramNodeShape.LoadBalancer: {
+        scene.Ellipse(box, fill, stroke, width);
+        var middle = Center(box);
+        var reach = box.Width * 0.36f;
+        scene.Line(new(middle.X - reach, middle.Y), new(middle.X, middle.Y), stroke, width);
+        foreach (var way in (ReadOnlySpan<float>)[-0.75f, 0, 0.75f])
+          Arrow(scene, middle, new(middle.X + reach * (way == 0 ? 1 : 0.75f), middle.Y + reach * way), stroke);
+        return;
+      }
+      case DiagramNodeShape.Switch:
+        scene.Rounded(box, 4, fill, stroke, width);
+        for (var i = 0; i < 4; ++i) {
+          var y = box.Y + box.Height * (0.2f + 0.2f * i);
+          float left = box.X + box.Width * 0.18f, right = box.Right - box.Width * 0.18f;
+          Arrow(scene, new(i % 2 == 0 ? left : right, y), new(i % 2 == 0 ? right : left, y), stroke);
+        }
+
+        return;
+      case DiagramNodeShape.Hub:
+        scene.Rounded(box, 4, fill, stroke, width);
+        for (var i = 0; i < 5; ++i)
+          scene.Rectangle(new(box.X + box.Width * (0.12f + 0.16f * i), box.Y + box.Height * 0.4f, box.Width * 0.1f, box.Height * 0.32f), stroke);
+        return;
+      case DiagramNodeShape.Firewall: {
+        scene.Rectangle(box, fill, stroke, width);
+        const int rows = 4;
+        var height = box.Height / rows;
+        for (var row = 0; row < rows; ++row) {
+          var y = box.Y + row * height;
+          if (row > 0)
+            scene.Line(new(box.X, y), new(box.Right, y), stroke);
+          for (var x = row % 2 == 0 ? 1 / 3f : 1 / 6f; x < 0.99f; x += 1 / 3f)
+            scene.Line(new(box.X + box.Width * x, y), new(box.X + box.Width * x, y + height), stroke);
+        }
+
+        return;
+      }
+      case DiagramNodeShape.Server:
+        scene.Rounded(box, 3, fill, stroke, width);
+        for (var i = 0; i < 3; ++i) {
+          var y = box.Y + 9 + i * 7;
+          scene.Line(new(box.X + 5, y), new(box.Right - 5, y), stroke, width);
+        }
+
+        scene.Circle(new(box.X + box.Width / 2, box.Bottom - 7), 2, stroke);
+        return;
+      case DiagramNodeShape.Workstation: {
+        var middle = box.X + box.Width / 2;
+        var screen = new RectangleF(box.X, box.Y, box.Width, box.Height - 9);
+        scene.Polygon([new(middle - 4, screen.Bottom), new(middle + 4, screen.Bottom), new(middle + 9, box.Bottom), new(middle - 9, box.Bottom)], fill, stroke, width);
+        scene.Rounded(screen, 3, fill, stroke, width);
+        scene.Rectangle(RectangleF.Inflate(screen, -4, -4), Color.Empty, stroke);
+        return;
+      }
+      case DiagramNodeShape.Cloud: {
+        PointF At(float x, float y) => new(box.X + box.Width * x, box.Y + box.Height * y);
+        scene.Curve(At(0.2f, 1), At(-0.07f, 1), At(-0.07f, 0.5f), At(0.17f, 0.48f));
+        scene.Curve(At(0.17f, 0.48f), At(0.12f, 0.12f), At(0.42f, 0.02f), At(0.5f, 0.24f));
+        scene.Curve(At(0.5f, 0.24f), At(0.62f, -0.1f), At(0.92f, 0.08f), At(0.83f, 0.44f));
+        scene.Curve(At(0.83f, 0.44f), At(1.06f, 0.46f), At(1.06f, 1), At(0.8f, 1));
+        scene.EndPolygon(fill, stroke, width);
+        return;
+      }
       default: {
         Span<PointF> corners = stackalloc PointF[6];
         var count = Corners(shape, box, corners);
@@ -176,6 +261,8 @@ internal static class DiagramShapes {
       }
     }
   }
+
+  private static void Arrow(DiagramScene scene, PointF from, PointF to, Color color) => scene.Line([from, to], color, 1, end: DiagramArrow.Open);
 
   /// <summary>Draws a stick figure below a point.</summary>
   public static void Figure(DiagramScene scene, PointF top, float height, Color fill, Color stroke, float width) {
@@ -224,7 +311,7 @@ internal static class DiagramShapes {
     float dx = inside.X - outside.X, dy = inside.Y - outside.Y;
     if (shape is DiagramNodeShape.Circle or DiagramNodeShape.Ellipse or DiagramNodeShape.UseCase or DiagramNodeShape.InitialState or DiagramNodeShape.FinalState
         or DiagramNodeShape.ShallowHistory or DiagramNodeShape.DeepHistory or DiagramNodeShape.Junction or DiagramNodeShape.EntryPoint or DiagramNodeShape.ExitPoint
-        or DiagramNodeShape.Interface) {
+        or DiagramNodeShape.Interface or DiagramNodeShape.Router or DiagramNodeShape.LoadBalancer) {
       float rx = box.Width / 2, ry = box.Height / 2;
       if (rx <= 0 || ry <= 0)
         return inside;
