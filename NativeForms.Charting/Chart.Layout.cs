@@ -17,8 +17,11 @@ public partial class Chart {
   /// <summary>Lays the chart out if the data, size or theme changed since the last pass.</summary>
   internal void EnsureLayout(IGraphics? graphics) {
     var size = new Size(this.Width, this.Height);
-    if (_layoutValid && size == _layoutSize && ReferenceEquals(_layoutTheme, this.Theme) && _layoutBackColor == this.BackColor)
+    if (_layoutValid && size == _layoutSize && ReferenceEquals(_layoutTheme, this.Theme) && _layoutBackColor == this.BackColor) {
+      if (_notes is { IsStale: true })
+        this.LayoutAnnotations();
       return;
+    }
 
     _inLayout = true;
     _measuring = graphics;
@@ -52,7 +55,7 @@ public partial class Chart {
   }
 
   /// <summary>The corner radius of a border skin in pixels at 96 dpi.</summary>
-  private const float SkinRadius = 15;
+  internal const float SkinRadius = 15;
 
   private double DpiScale => this.Backend?.GetDpiScale() ?? 1;
 
@@ -87,6 +90,7 @@ public partial class Chart {
     this.LayoutTitles(ref bounds, font, titleBand);
     this.LayoutLegends(ref bounds, font);
     this.LayoutAreas(bounds, font);
+    this.LayoutAnnotations();
   }
 
   private static bool AllAtZero(ChartSeries series) {
@@ -196,10 +200,15 @@ public partial class Chart {
             : new(bounds.X, bounds.Y + index++ * (height + gap), bounds.Width, height), font);
     } else
       this.LayoutArea(this.ImplicitArea, bounds, font);
+    this.AlignAreas(font);
   }
 
   private void LayoutArea(ChartArea area, Rectangle bounds, Font font) {
     this.LayoutDocked(area, ref bounds, font, false);
+    this.LayoutInside(area, bounds, font);
+  }
+
+  private void LayoutInside(ChartArea area, Rectangle bounds, Font font) {
     this.LayoutPlot(area, bounds, font);
     var plot = Rectangle.Inflate(area.Context.PlotArea, -this.Scale(4), -this.Scale(4));
     this.LayoutDocked(area, ref plot, font, true);
@@ -390,11 +399,11 @@ public partial class Chart {
       (min, max) = (1 - margin, Math.Max(1, maxCount) + margin);
       interval = 1;
     } else if (axis.ScaleType == ChartScaleType.Logarithmic)
-      (min, max, interval) = LogBounds(min, max);
+      (min, max, interval) = LogBounds(min, max, axis.LogarithmBase);
     else if (min == max)
       (min, max, interval) = (min - 1, max + 1, 1);
     else
-      (min, max, interval) = ChartAxis.CalculateNiceBounds(min, max);
+      (min, max, interval) = ChartAxis.CalculateNiceBounds(min, max, axis.StepsFor(context.IsHorizontal ? context.Bounds.Height : context.Bounds.Width, 80));
 
     if (!axis.AutoMinimum)
       min = axis.Minimum;
@@ -443,13 +452,13 @@ public partial class Chart {
     }
 
     var length = context.IsHorizontal ? bounds.Width : bounds.Height;
-    var ticks = Math.Clamp(length / 50, 2, 10);
+    var ticks = axis.StepsFor(length, 50);
     double interval;
     var unit = ChartIntervalType.Number;
     if (dates)
       (min, max, interval, unit) = DateBounds(axis, min, max);
     else if (logarithmic)
-      (min, max, interval) = LogBounds(min, max);
+      (min, max, interval) = LogBounds(min, max, axis.LogarithmBase);
     else if (fixedRange is { } range)
       (min, max, interval) = range;
     else
@@ -464,6 +473,10 @@ public partial class Chart {
     if (max <= min)
       max = min + 1;
     axis.Layout.IntervalType = unit;
+    if (fixedRange is null && !dates && !context.InvertsValues && ScaleBreaks.Find(context, axis, min, max, ticks) is { } parts) {
+      axis.Layout.Segments = parts;
+      (min, max, interval) = (parts[0].Min, parts[^1].Max, parts[0].Interval);
+    }
 
     if (type == ChartAxisType.Secondary) {
       context.Y2Min = min;
@@ -513,17 +526,17 @@ public partial class Chart {
     return (start, end, size, unit);
   }
 
-  /// <summary>Whole decades around a positive range; the interval counts decades.</summary>
-  private static (double Min, double Max, double Interval) LogBounds(double min, double max) {
+  /// <summary>Whole powers of the base around a positive range; the interval counts them.</summary>
+  private static (double Min, double Max, double Interval) LogBounds(double min, double max, double @base) {
     if (max <= 0)
-      return (1, 10, 1);
+      return (1, @base, 1);
 
     if (min <= 0)
       min = max / 1000;
 
-    var low = Math.Pow(10, Math.Floor(Math.Log10(min)));
-    var high = Math.Pow(10, Math.Ceiling(Math.Log10(max)));
-    return (low, high <= low ? low * 10 : high, 1);
+    var low = Math.Pow(@base, Math.Floor(Math.Log(min, @base) + 1e-9));
+    var high = Math.Pow(@base, Math.Ceiling(Math.Log(max, @base) - 1e-9));
+    return (low, high <= low ? low * @base : high, 1);
   }
 
   private void LayoutAxes(ChartRenderContext context, Font font, bool allIndexed, bool showValues, bool showSecondary) {
@@ -578,6 +591,7 @@ public partial class Chart {
       context.PlotArea = new(bounds.X + left, bounds.Y, Math.Max(1, bounds.Width - left - beyond), Math.Max(1, bounds.Height - (level ? 0 : textHeight * 3 / 2 + tick + gap * 2)));
       this.FitLabels(context, axis, font, (level ? bounds.Height : bounds.Width) / 2);
       int widest = LabelRoom(layout) + this.CustomRoom(axis, font), tallest = widest;
+      var crossing = CrossingRoom(context, axis, bounds);
       if (level && layout.Angle != 0) {
         var (before, after) = Overhang(layout, context.PlotArea);
         left += before;
@@ -587,30 +601,44 @@ public partial class Chart {
       var title = axis.Title.Length > 0 ? this.Measure(axis.Title, axis.TitleFont ?? font).Height + gap : 0;
       switch (layout.Edge) {
         case AxisEdge.Left:
-          left = Math.Max(left, widest + tick + gap * 2);
+          left = Math.Max(left, widest + tick + gap * 2 - crossing);
           titleAbove = Math.Max(titleAbove, title);
           break;
         case AxisEdge.Right:
-          right = Math.Max(right, widest + tick + gap * 2);
+          right = Math.Max(right, widest + tick + gap * 2 - crossing);
           titleAbove = Math.Max(titleAbove, title);
           break;
         case AxisEdge.Bottom:
-          bottom = Math.Max(bottom, tallest + tick + gap + title);
+          bottom = Math.Max(bottom, Math.Max(0, tallest + tick + gap - crossing) + title);
           if (layout.Count > 0 && !showSecondary && layout.Angle == 0)
             right = Math.Max(right, layout.LabelBounds[layout.Count - 1].Width / 2 + gap);
           if (layout.Count > 0 && !y.Layout.Shown && !context.IsCategorical && layout.Angle == 0)
             left = Math.Max(left, layout.LabelBounds[0].Width / 2);
           break;
         case AxisEdge.Top:
-          top = Math.Max(top, tallest + tick + gap + title);
+          top = Math.Max(top, Math.Max(0, tallest + tick + gap - crossing) + title);
           break;
       }
     }
 
     top = Math.Max(top + titleAbove, textHeight / 2 + titleAbove);
+    foreach (var axis in (ReadOnlySpan<ChartAxis?>)[x, x2, y, y2])
+      if (axis is { Layout.Shown: true, ArrowStyle: not ChartAxisArrowStyle.None }) {
+        ref var room = ref top;
+        if (IsLevel(axis))
+          room = ref axis.Inverted ? ref left : ref right;
+        else if (axis.Inverted)
+          room = ref bottom;
+        room = Math.Max(room, this.ArrowRoom(axis) + gap / 2 + (IsLevel(axis) || axis.Inverted ? 0 : titleAbove));
+      }
+
     var plot = new Rectangle(bounds.X + left, bounds.Y + top, Math.Max(1, bounds.Width - left - right), Math.Max(1, bounds.Height - top - bottom));
     if (area.InnerPlace is { Auto: false } inner)
       plot = inner.Within(bounds);
+    if (area.PlotAcross is var (from, to))
+      plot = plot with { X = from, Width = to - from };
+    if (area.PlotDown is var (upper, lower))
+      plot = plot with { Y = upper, Height = lower - upper };
     context.PlotArea = plot;
 
     foreach (var axis in (ReadOnlySpan<ChartAxis?>)[x, y, y2, x2]) {
@@ -622,7 +650,9 @@ public partial class Chart {
       var union = Rectangle.Empty;
       for (var i = 0; i < layout.Count; ++i)
         layout.Pixels[i] = axis.IsXAxis ? context.XToPixel(layout.Values[i]) : context.YToPixel(layout.Values[i], axis.AxisType);
-      this.ThinNumbers(layout);
+      if (layout.Segments is null)
+        this.ThinNumbers(layout);
+      PlaceLine(context, axis);
 
       int last = -1, lastButOne = -1;
       for (var i = 0; i < layout.Count; ++i) {
@@ -650,17 +680,17 @@ public partial class Chart {
         var away = tick + gap + (outer ? row : 0);
         var pixel = layout.Pixels[i];
         var box = LabelBox(layout, layout.Edge switch {
-          AxisEdge.Left => new(plot.Left - away, pixel),
-          AxisEdge.Right => new(plot.Right + away, pixel),
-          AxisEdge.Top => new(pixel, plot.Top - away),
-          _ => new(pixel, plot.Bottom + away),
+          AxisEdge.Left => new(layout.Marks - away, pixel),
+          AxisEdge.Right => new(layout.Marks + away, pixel),
+          AxisEdge.Top => new(pixel, layout.Marks - away),
+          _ => new(pixel, layout.Marks + away),
         }, size);
         outer = layout.Staggered && !outer;
         layout.LabelBounds[i] = box;
         union = union.IsEmpty ? box : Rectangle.Union(union, box);
       }
 
-      var custom = this.LayoutCustomRows(context, axis, font, tick + gap + LabelRoomOf(layout, plot, tick + gap));
+      var custom = this.LayoutCustomRows(context, axis, font, tick + gap + LabelRoomOf(layout, tick + gap));
       if (!custom.IsEmpty)
         union = union.IsEmpty ? custom : Rectangle.Union(union, custom);
 
@@ -677,10 +707,10 @@ public partial class Chart {
       }
 
       var line = layout.Edge switch {
-        AxisEdge.Left => new Rectangle(plot.Left - tick, plot.Top, tick, plot.Height),
-        AxisEdge.Right => new Rectangle(plot.Right, plot.Top, tick, plot.Height),
-        AxisEdge.Top => new Rectangle(plot.Left, plot.Top - tick, plot.Width, tick),
-        _ => new Rectangle(plot.Left, plot.Bottom, plot.Width, tick),
+        AxisEdge.Left => new Rectangle(layout.Marks - tick, plot.Top, tick, plot.Height),
+        AxisEdge.Right => new Rectangle(layout.Marks, plot.Top, tick, plot.Height),
+        AxisEdge.Top => new Rectangle(plot.Left, layout.Marks - tick, plot.Width, tick),
+        _ => new Rectangle(plot.Left, layout.Marks, plot.Width, tick),
       };
       layout.Bounds = union.IsEmpty ? line : Rectangle.Union(union, line);
     }
@@ -688,16 +718,16 @@ public partial class Chart {
     this.PlaceBars(context);
   }
 
-  /// <summary>How far the placed labels reach beyond <paramref name="away"/> pixels from the plot.</summary>
-  private static int LabelRoomOf(AxisLayout layout, Rectangle plot, int away) {
+  /// <summary>How far the placed labels reach beyond <paramref name="away"/> pixels from where the marks start.</summary>
+  private static int LabelRoomOf(AxisLayout layout, int away) {
     var room = 0;
     for (var i = 0; i < layout.Count; ++i)
       if (layout.LabelBounds[i] is { IsEmpty: false } box)
         room = Math.Max(room, layout.Edge switch {
-          AxisEdge.Left => plot.Left - box.Left,
-          AxisEdge.Right => box.Right - plot.Right,
-          AxisEdge.Top => plot.Top - box.Top,
-          _ => box.Bottom - plot.Bottom,
+          AxisEdge.Left => layout.Marks - box.Left,
+          AxisEdge.Right => box.Right - layout.Marks,
+          AxisEdge.Top => layout.Marks - box.Top,
+          _ => box.Bottom - layout.Marks,
         } - away);
     return room;
   }
@@ -773,6 +803,14 @@ public partial class Chart {
       return;
     }
 
+    if (layout.Segments is { } segments) {
+      layout.OwnLabels = false;
+      foreach (var part in segments)
+        for (var value = Math.Ceiling(part.Min / part.Interval - 1e-9) * part.Interval + 0d; value <= part.Max + part.Interval * 1e-9 && layout.Count < 100; value += part.Interval)
+          layout.Add(value, axis.FormatValue(value));
+      return;
+    }
+
     var interval = layout.Interval;
     if (!(interval > 0))
       return;
@@ -791,8 +829,8 @@ public partial class Chart {
       return;
 
     var step = Math.Max(1, (int)Math.Round(layout.Interval));
-    for (var exponent = Math.Ceiling(Math.Log10(layout.Min) - 1e-9); exponent <= Math.Log10(layout.Max) + 1e-9 && layout.Count < 100; exponent += step) {
-      var value = Math.Pow(10, exponent);
+    for (var exponent = Math.Ceiling(Math.Log(layout.Min, axis.LogarithmBase) - 1e-9); exponent <= Math.Log(layout.Max, axis.LogarithmBase) + 1e-9 && layout.Count < 100; exponent += step) {
+      var value = Math.Pow(axis.LogarithmBase, exponent);
       layout.Add(value, axis.FormatValue(value));
     }
   }

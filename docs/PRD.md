@@ -2648,6 +2648,13 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Hit testing tells grid lines, strip lines, tick marks, a legend's title and header and the parts of a scroll bar
     apart (#1098); `Series.Label` and `AxisLabel` stand for points without their own, places are settable as a whole,
     the text of a strip line has a column, a row and a direction.
+  - [x] Axes (#1098): `Crossing` with marks beside the axis or at the edge, arrows, interlaced steps, the base of a
+    logarithmic scale, five or as many steps as fit; scale breaks after DataVisualization's rules. Areas line up their
+    edges, plots, views and cursors.
+  - [x] Annotations (#1098): text, rectangle, ellipse, framed text, seven kinds of callouts, lines, arrows, polylines,
+    polygons and groups, placed in percent, by axis values or beside a point; selected, moved, resized, re-anchored and
+    drawn by the user where allowed, with their events; changing one lays out only the annotations; converted on import
+  - [ ] Annotations: images and typing into a text (#1098)
   - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
   - [ ] Series on `X2Axis` with a scale of its own (#1098)
   - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,

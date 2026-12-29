@@ -345,10 +345,13 @@ internal static class PointPainter {
       SurfacePainter.Frame(g, box, color, context.Scale(width), dash);
   }
 
-  private static void Hatch(IGraphics g, ReadOnlySpan<Point> corners, Color color, ChartPoint? point, ChartSeries? series = null) {
+  private static void Hatch(IGraphics g, ReadOnlySpan<Point> corners, Color color, ChartPoint? point, ChartSeries? series = null)
+    => Hatch(g, corners, color, point?.BackHatchStyle ?? series!.BackHatchStyle, point?.BackSecondaryColor ?? series!.BackSecondaryColor);
+
+  /// <summary>Fills a polygon with a pattern; an empty secondary colour takes white.</summary>
+  public static void Hatch(IGraphics g, ReadOnlySpan<Point> corners, Color color, ChartHatchStyle style, Color secondary) {
     Span<int> tile = stackalloc int[64];
-    var secondary = point?.BackSecondaryColor ?? series!.BackSecondaryColor;
-    HatchTiles.Write((int)(point?.BackHatchStyle ?? series!.BackHatchStyle) - 1, color, secondary.IsEmpty ? Color.White : secondary, tile);
+    HatchTiles.Write((int)style - 1, color, secondary.IsEmpty ? Color.White : secondary, tile);
     ReadOnlySpan<int> lengths = [corners.Length];
     g.FillPath(new PixelPattern(tile, 8, 8, Matrix3x2.Identity), corners, lengths);
   }

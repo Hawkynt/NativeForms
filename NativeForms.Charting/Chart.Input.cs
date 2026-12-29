@@ -65,6 +65,9 @@ public partial class Chart {
   public ChartHitTestResult HitTest(int x, int y) {
     this.EnsureLayout(null);
     var location = new Point(x, y);
+    if (this.AnnotationAt(location) is { } annotation)
+      return new() { ElementType = ChartHitTestElement.Annotation, Object = annotation };
+
     foreach (var legend in this.ShownLegends()) {
       if (!legend.Bounds.Contains(location))
         continue;
@@ -161,7 +164,7 @@ public partial class Chart {
     base.OnMouseMove(e);
     _pointer = new(e.X, e.Y);
     _pointerInside = true;
-    if (this.DragView(_pointer))
+    if (this.DragAnnotation(_pointer) || this.DragView(_pointer))
       return;
 
     var hit = this.HitTest(e.X, e.Y);
@@ -170,6 +173,7 @@ public partial class Chart {
     var label = hit.Object switch {
       ChartCustomLabel { ToolTip.Length: > 0 } custom => custom,
       ChartTitle { ToolTip.Length: > 0 } title => title,
+      ChartAnnotation { ToolTip.Length: > 0 } annotation => annotation,
       LegendItem item when item.TipAt(_pointer).Length > 0 => item,
       _ => (ChartElement?)null,
     };
@@ -220,7 +224,7 @@ public partial class Chart {
   protected override void OnMouseDown(MouseEventArgs e) {
     ArgumentNullException.ThrowIfNull(e);
     base.OnMouseDown(e);
-    if (e.Button == MouseButtons.Left && this.PressView(new(e.X, e.Y)))
+    if (this.PressAnnotation(new(e.X, e.Y), e.Button, e.Modifiers) || e.Button == MouseButtons.Left && this.PressView(new(e.X, e.Y)))
       return;
 
     var hit = this.HitTest(e.X, e.Y);
@@ -295,6 +299,8 @@ public partial class Chart {
         return label.ToolTip;
       case ChartTitle title:
         return title.ToolTip;
+      case ChartAnnotation annotation:
+        return annotation.ToolTip;
       case LegendItem item:
         return item.TipAt(_pointer);
     }

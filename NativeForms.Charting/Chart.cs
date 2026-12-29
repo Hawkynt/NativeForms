@@ -310,6 +310,7 @@ public partial class Chart : OwnerDrawnControl {
     _areas?.Clear();
     _legends?.Clear();
     _titles?.Clear();
+    _notes?.Items.Clear();
     this.ClearSelection();
   }
 

@@ -57,7 +57,6 @@ public partial class Chart {
       return union;
 
     var layout = axis.Layout;
-    var plot = context.PlotArea;
     var row = this.CustomRow(axis, font);
     foreach (var label in labels.Items) {
       label.Bounds = Rectangle.Empty;
@@ -69,10 +68,10 @@ public partial class Chart {
       var (start, length) = (Math.Min(a, b), Math.Max(1, Math.Abs(b - a)));
       var distance = away + (label.RowIndex - 1) * row;
       label.Bounds = layout.Edge switch {
-        AxisEdge.Left => new(plot.Left - distance - row, start, row, length),
-        AxisEdge.Right => new(plot.Right + distance, start, row, length),
-        AxisEdge.Top => new(start, plot.Top - distance - row, length, row),
-        _ => new(start, plot.Bottom + distance, length, row),
+        AxisEdge.Left => new(layout.Marks - distance - row, start, row, length),
+        AxisEdge.Right => new(layout.Marks + distance, start, row, length),
+        AxisEdge.Top => new(start, layout.Marks - distance - row, length, row),
+        _ => new(start, layout.Marks + distance, length, row),
       };
       union = union.IsEmpty ? label.Bounds : Rectangle.Union(union, label.Bounds);
     }

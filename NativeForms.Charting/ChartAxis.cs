@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// One axis of a <see cref="ChartArea"/>: its range (automatic unless <see cref="Minimum"/> or
 /// <see cref="Maximum"/> is set), interval, scale, title, labels and grid lines.
 /// </summary>
-public class ChartAxis : ChartIntervalElement {
+public partial class ChartAxis : ChartIntervalElement {
   internal ChartAxis(bool isXAxis, ChartAxisType axisType) : base(ChartIntervalType.Auto) {
     this.IsXAxis = isXAxis;
     this.AxisType = axisType;
@@ -61,7 +61,7 @@ public class ChartAxis : ChartIntervalElement {
     var position = level ? (pixel - plot.Left) / plot.Width : (plot.Bottom - pixel) / plot.Height;
     if (this.IsXAxis ? context.FirstCategoryOnTop && context.IsHorizontal : context.InvertsValues)
       position = 1 - position;
-    var value = this.PositionToValue(position, layout.Min, layout.Max);
+    var value = this.ValueOf(position, layout.Min, layout.Max);
     return this.IsXAxis && context.IsCategorical ? context.ValueOfSlot(value) : value;
   }
 
@@ -635,6 +635,12 @@ internal sealed class AxisLayout {
   /// <summary>Which edge of the plot the axis runs along.</summary>
   public AxisEdge Edge;
 
+  /// <summary>Where the line of the axis runs, and where its marks and labels start: the edge of the plot unless axes cross.</summary>
+  public int Line, Marks;
+
+  /// <summary>The parts of an axis with scale breaks, or <see langword="null"/> while it is whole.</summary>
+  public ScaleSegment[]? Segments;
+
   /// <summary>The range and interval in effect.</summary>
   public double Min, Max, Interval;
 
@@ -667,6 +673,7 @@ internal sealed class AxisLayout {
 
   public void Reset() {
     this.Count = this.Slots = 0;
+    this.Segments = null;
     this.Shown = this.OwnLabels = this.HasCustomLabels = this.Zoomed = false;
     this.IntervalType = ChartIntervalType.Number;
     this.ValueType = ChartValueType.Auto;

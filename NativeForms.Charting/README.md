@@ -22,6 +22,7 @@ A separate package so the core stays small: install it where charts are wanted. 
 - Axes with automatic round ranges, `Minimum`/`Maximum`/`Interval`, logarithmic and date scales, inverted axes, major and minor grids, a secondary value axis, and labels thinned out where they would overlap.
 - A palette derived from the theme's accent (pure colours in high contrast), or one of the WinForms and FrameworkExtensions palettes, or your own.
 - `HitTest(x, y)` names the point, label, legend item, axis, title or plot under a point; hover tips, single/multiple/series selection, a crosshair, and legend items that hide and show their series or slice.
+- Annotations over the chart: texts, callouts, rectangles, ellipses, lines, arrows, polygons and groups of them, placed in percent, by axis values or beside a data point, and moved, resized, selected or drawn by the user where allowed.
 - `Customize`, `PrePaint` and `PostPaint` events, `DataPointClicked`, `DataPointHovered`, `LegendItemClicked`, `SelectionChanged`.
 - Laid out once per change of data, size or theme; a repaint draws the stored geometry and allocates nothing. No reflection: trim- and NativeAOT-safe.
 
@@ -63,7 +64,8 @@ Every public and protected member of all 122 types, generated from the built ass
 ## ⚠️ Limitations
 
 - Binding by member name (`DataSource`, `XValueMember`, `YValueMembers`) is not there yet; bind with `DataBindXY`, `DataBindY` or the selector overloads `DataBind(items, x, y)`.
-- 3-D charts, the remaining WinForms chart types (radar, polar, range, funnel, pyramid, Kagi, Renko, point and figure, three line break, box plot, error bar) and annotations are not drawn; nor are zooming, scrolling and animation.
+- 3-D areas are drawn flat, and the WinForms chart types polar, range bar, range column, three line break and error bar are not drawn.
+- The user cannot type into an annotation, and annotations show no images.
 
 ## ❤️ Support
 
