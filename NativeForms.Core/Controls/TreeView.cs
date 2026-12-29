@@ -56,6 +56,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
   private readonly TreeRowList _rows;
   private TreeNode? _selectedNode;
+  private bool _selectionRemoved; // the last structural change took the selected node out
   private int? _itemHeight;
   private TreeNode? _lastClickNode;
   private long _lastClickTicks;
@@ -89,7 +90,9 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
   /// <summary>The root nodes. Mutating any level of the hierarchy re-flattens and repaints.</summary>
   public TreeNodeCollection Nodes { get; }
 
-  /// <summary>The selected node, or <see langword="null"/>. Setting it scrolls the node into view.</summary>
+  /// <summary>The selected node, or <see langword="null"/>. Setting it scrolls the node into view. With
+  /// <see cref="ControlBehavior.WindowsForms"/> a node selected before the tree is shown raises <see cref="BeforeSelect"/> and
+  /// <see cref="AfterSelect"/> when it is.</summary>
   /// <exception cref="ArgumentException">The node belongs to a different tree.</exception>
   public TreeNode? SelectedNode {
     get => _selectedNode;
@@ -100,7 +103,8 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
       if (value is not null && !ReferenceEquals(value.Host, this))
         throw new ArgumentException("The node is not attached to this tree.", nameof(value));
 
-      if (value is not null) {
+      var told = this.TellsOfChanges;
+      if (value is not null && told) {
         var pending = new TreeViewCancelEventArgs(value, false, TreeGesture.Current);
         this.OnBeforeSelect(pending);
         if (pending.Cancel)
@@ -117,8 +121,31 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
         if (this.Focused)
           this.NotifyAccessibleNode(value, AccessibleEvent.Focus);
 
-        this.OnAfterSelect(new TreeViewEventArgs(value, TreeGesture.Current));
+        if (told)
+          this.OnAfterSelect(new TreeViewEventArgs(value, TreeGesture.Current));
+        else
+          this.TellBindings(nameof(this.SelectedNode));
       }
+    }
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>With <see cref="ControlBehavior.WindowsForms"/> tells of the nodes that were expanded and selected before.</remarks>
+  protected override void OnCreateControl() {
+    if (Application.FollowsWindowsForms)
+      this.TellOfState();
+
+    base.OnCreateControl();
+  }
+
+  private void TellOfState() {
+    for (var i = this.Nodes.Count - 1; i >= 0; --i)
+      if (i < this.Nodes.Count) // a handler may take nodes out
+        this.Nodes[i].TellExpanded();
+
+    if (_selectedNode is { } node) {
+      _selectedNode = null;
+      this.SelectedNode = node;
     }
   }
 
@@ -368,16 +395,50 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
   protected virtual void OnNodeDrop(TreeNodeDragEventArgs e) => this.NodeDrop?.Invoke(this, e);
 
   void ITreeNodeHost.OnBeforeCheck(TreeViewCancelEventArgs e) => this.OnBeforeCheck(e);
-  void ITreeNodeHost.OnBeforeExpand(TreeViewCancelEventArgs e) => this.OnBeforeExpand(e);
-  void ITreeNodeHost.OnAfterExpand(TreeViewEventArgs e) {
-    this.NotifyAccessibleNode(e.Node, AccessibleEvent.StateChange);
-    this.OnAfterExpand(e);
+  void ITreeNodeHost.OnBeforeExpand(TreeViewCancelEventArgs e) {
+    if (this.TellsOfChanges) // else OnCreateControl tells of it
+      this.OnBeforeExpand(e);
   }
 
-  void ITreeNodeHost.OnBeforeCollapse(TreeViewCancelEventArgs e) => this.OnBeforeCollapse(e);
+  void ITreeNodeHost.OnAfterExpand(TreeViewEventArgs e) {
+    this.NotifyAccessibleNode(e.Node, AccessibleEvent.StateChange);
+    if (this.TellsOfChanges)
+      this.OnAfterExpand(e);
+  }
+
+  void ITreeNodeHost.OnBeforeCollapse(TreeViewCancelEventArgs e) {
+    if (this.TellsOfChanges)
+      this.OnBeforeCollapse(e);
+  }
+
   void ITreeNodeHost.OnAfterCollapse(TreeViewEventArgs e) {
     this.NotifyAccessibleNode(e.Node, AccessibleEvent.StateChange);
-    this.OnAfterCollapse(e);
+    if (this.TellsOfChanges)
+      this.OnAfterCollapse(e);
+  }
+
+  /// <summary>Windows Forms raises no select event for it.</summary>
+  void ITreeNodeHost.SelectCollapsed(TreeNode node) {
+    if (!Application.FollowsWindowsForms) {
+      this.SelectedNode = node;
+      return;
+    }
+
+    _selectedNode = node;
+    this.ScrollNodeIntoView(node);
+    this.NotifyAccessibleNode(node, AccessibleEvent.Selection);
+    this.Invalidate();
+    this.TellBindings(nameof(this.SelectedNode));
+  }
+
+  /// <summary>The selected node was taken out: as Windows Forms has it, in a shown tree its next sibling takes over, else the parent, and of the roots the previous one.</summary>
+  void ITreeNodeHost.OnNodeRemoved(TreeNodeCollection siblings, int index, TreeNode? parent) {
+    if (!_selectionRemoved)
+      return;
+
+    _selectionRemoved = false;
+    if (this.IsRealized && _selectedNode is null && Application.FollowsWindowsForms)
+      this.SelectedNode = index < siblings.Count ? siblings[index] : parent ?? (index > 0 ? siblings[index - 1] : null);
   }
 
   void ITreeNodeHost.OnStructureChanged() => this.OnStructureChanged();
@@ -388,7 +449,8 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
   internal void OnStructureChanged() {
     _rows.MarkDirty();
     this.NotifyAccessible(AccessibleEvent.Reorder);
-    if (_selectedNode is not null && !ReferenceEquals(_selectedNode.Host, this))
+    _selectionRemoved = _selectedNode is not null && !ReferenceEquals(_selectedNode.Host, this);
+    if (_selectionRemoved)
       _selectedNode = null;
 
     this.Invalidate();

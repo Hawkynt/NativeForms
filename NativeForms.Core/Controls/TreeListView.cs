@@ -428,6 +428,8 @@ public class TreeListView : OwnerDrawnControl, ITreeNodeHost {
   void ITreeNodeHost.OnAfterExpand(TreeViewEventArgs e) => this.OnAfterExpand(e);
   void ITreeNodeHost.OnBeforeCollapse(TreeViewCancelEventArgs e) => this.OnBeforeCollapse(e);
   void ITreeNodeHost.OnAfterCollapse(TreeViewEventArgs e) => this.OnAfterCollapse(e);
+  void ITreeNodeHost.SelectCollapsed(TreeNode node) => this.SelectedNode = node;
+  void ITreeNodeHost.OnNodeRemoved(TreeNodeCollection siblings, int index, TreeNode? parent) { }
   void ITreeNodeHost.OnStructureChanged() => this.OnStructureChanged();
   void ITreeNodeHost.OnNodeChecked(TreeNode node) => this.OnNodeChecked(node);
   void ITreeNodeHost.ScrollNodeIntoView(TreeNode node) => this.ScrollNodeIntoView(node);

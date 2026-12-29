@@ -192,6 +192,7 @@ public sealed class TreeNodeCollection : IReadOnlyList<TreeNode> {
     _items.RemoveAt(index);
     this.ReindexFrom(index);
     host?.OnStructureChanged();
+    host?.OnNodeRemoved(this, index, _ownerNode);
   }
 
   /// <summary>Removes all children (and their subtrees).</summary>
