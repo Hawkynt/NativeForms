@@ -330,6 +330,9 @@ internal sealed partial class WinFormsRewriter {
   /// name or constant keeps the statement for the compiler check to report.
   /// </summary>
   private bool IsDroppedCall(ExpressionStatementSyntax statement) {
+    if (this.IsDroppedInitialization(statement))
+      return true;
+
     if (statement.Expression is not InvocationExpressionSyntax { Expression: var callee, ArgumentList.Arguments: var arguments }
         || Member(callee) is not var (receiver, name, node) || !IsPlain(receiver) || arguments.Any(static a => !IsPlain(a.Expression))
         || model.GetSymbolInfo(node).Symbol is not IMethodSymbol { IsStatic: false } method
@@ -338,6 +341,39 @@ internal sealed partial class WinFormsRewriter {
       return false;
 
     this.Record(statement, $"{owner[(owner.LastIndexOf('.') + 1)..]}.{name}", "Dropped: " + (map.Note ?? "NativeForms has no such call."));
+    return true;
+  }
+
+  /// <summary>
+  /// Whether the statement is <c>((ISupportInitialize)(this.box)).BeginInit()</c> or <c>EndInit()</c>, or the call without
+  /// the cast, on a component that has the method from WinForms only, itself or through its base (#1173): such a cast
+  /// builds, and throws when it runs.
+  /// </summary>
+  private bool IsDroppedInitialization(ExpressionStatementSyntax statement) {
+    if (statement.Expression is not InvocationExpressionSyntax {
+          ArgumentList.Arguments.Count: 0,
+          Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "BeginInit" or "EndInit" } call,
+        })
+      return false;
+
+    var cast = call.Expression is ParenthesizedExpressionSyntax { Expression: CastExpressionSyntax c } && Simple(c.Type.ToString()) == "ISupportInitialize" ? c : null;
+    var component = cast?.Expression ?? call.Expression;
+    if (!IsPlain(component) || cast is null && model.GetSymbolInfo(call).Symbol is { ContainingType.DeclaringSyntaxReferences.IsEmpty: false })
+      return false;
+
+    var type = model.GetTypeInfo(component).Type as INamedTypeSymbol;
+    var known = type;
+    for (; known is { DeclaringSyntaxReferences.IsEmpty: false }; known = known.BaseType)
+      if (cast is not null && known.Interfaces.Any(static i => i.Name == "ISupportInitialize" || i.AllInterfaces.Any(static b => b.Name == "ISupportInitialize")))
+        return false; // the project's own, which stays
+
+    // Without the reference pack the base is known by its name only.
+    var owner = this.MappedOwner(type) ?? (known is { TypeKind: TypeKind.Error } ? Mapping.FindType(known.Name)?.Source : null);
+    var name = call.Name.Identifier.ValueText;
+    if (owner is null || Mapping.FindMethod(owner, "ISupportInitialize." + name) is not { Kind: WinFormsMemberKind.Drop } map)
+      return false;
+
+    this.Record(statement, $"{Simple(owner)}.{name}", "Dropped: " + (map.Note ?? "NativeForms has no such call."));
     return true;
   }
 
