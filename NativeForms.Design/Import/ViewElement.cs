@@ -44,6 +44,9 @@ internal abstract class ViewElement(string kind, int line) {
   /// <summary>Distances from the four sides; <see langword="null"/> when they are not set.</summary>
   internal abstract XamlThickness? Spacing(string name);
 
+  /// <summary>The colour of a brush: a <see cref="System.Drawing.Color"/>, or the name of the theme's colour it follows; <see langword="null"/> when it is not set or no single colour.</summary>
+  internal virtual object? Colour(string name) => null;
+
   /// <summary>The heights of a grid's <c>Row</c>s or the widths of its <c>Column</c>s.</summary>
   internal virtual IReadOnlyList<XamlGridLength> Tracks(string axis) => [];
 
@@ -80,13 +83,24 @@ internal sealed class AddedElement(string kind, int line, params IReadOnlyList<V
 internal sealed class XamlViewElement : ViewElement {
   private readonly XamlDocument _document;
   private readonly XamlObject _node;
-  private readonly HashSet<XamlMember> _read = [];
+  private readonly XamlResources _resources;
+  private readonly XamlScope _scope;
+  private readonly XamlStyle? _style;
+
+  /// <summary>The <see cref="XamlMember"/>s of the element and the <see cref="XamlSetter"/>s of its style that were asked for.</summary>
+  private readonly HashSet<object> _read = new(ReferenceEqualityComparer.Instance);
   private readonly List<XamlObject> _formatted = [];
   private readonly List<XamlViewElement> _tracks = [];
   private Dictionary<string, XamlViewElement[]>? _parts;
 
-  internal XamlViewElement(XamlDocument document, XamlObject node) : base(node.Type.Name, node.Position.Line) {
-    (_document, _node) = (document, node);
+  /// <param name="document">Its file.</param>
+  /// <param name="node">The element.</param>
+  /// <param name="resources">The project's resources.</param>
+  /// <param name="around">Those known around it.</param>
+  internal XamlViewElement(XamlDocument document, XamlObject node, XamlResources resources, XamlScope around) : base(node.Type.Name, node.Position.Line) {
+    (_document, _node, _resources) = (document, node, resources);
+    _scope = resources.Enter(node, document, document.Path, around);
+    _style = resources.Style(node, document, _scope);
     this.Cell = (this.Number("Grid.Row"), this.Number("Grid.Column"), this.Number("Grid.RowSpan", 1), this.Number("Grid.ColumnSpan", 1));
   }
 
@@ -98,41 +112,67 @@ internal sealed class XamlViewElement : ViewElement {
 
   internal override int LineOf(string name) => this.Find(name)?.Position.Line ?? this.Line;
 
-  /// <summary>A member's value by its type; <see langword="null"/> when it is not set, no literal, or not one its type takes.</summary>
-  private object? Value(string name) {
-    if (this.Find(name) is not { Value: XamlText text } member)
-      return null;
-    if (member.Kind == XamlMemberKind.Directive) {
-      _read.Add(member);
-      return text.Text;
+  /// <summary>A member's value by its type: what the element sets, whatever it is, else what its style does. References to resources are followed.</summary>
+  /// <returns>The value, and the text it is made of; no value when it is not set, no literal, or not one its type takes.</returns>
+  private (object? Value, string? Text) Value(string name) {
+    if (this.Find(name) is not { } member) {
+      if (_style?.Value(name, _node.Type) is not { } styled)
+        return default;
+      // A value its type does not take, or a resource that is not there, has its report entry already.
+      if (styled.Value is null)
+        _read.Add(styled.Setter);
+      return (styled.Value, styled.Text);
     }
 
-    var value = _document.Value(_node, member.Name, member.Owner?.Name);
-    // A value its type does not take has its report entry already.
+    if (member is { Kind: XamlMemberKind.Directive, Text: { } directive }) {
+      _read.Add(member);
+      return (directive, directive);
+    }
+    if (member.Value is not { } written)
+      return default;
+
+    var resolved = _resources.Resolve(written, _node, _document.Path, _scope);
+    var value = resolved is null ? null : _document.Value(_node.Type, member.Name, member.Owner?.Name, member, resolved);
     if (value is null)
       _read.Add(member);
-    return value;
+    return (value, (resolved as XamlText)?.Text);
   }
 
   private T Read<T>(string name, T value) {
-    _read.Add(this.Find(name)!);
+    this.Take(name);
     return value;
   }
 
-  internal override bool Has(string name) => this.Find(name) is not null;
+  /// <summary>Notes that a member did what it says, wherever it is set.</summary>
+  private void Take(string name) {
+    if (this.Find(name) is { } member)
+      _read.Add(member);
+    else if (_style?.Setters.GetValueOrDefault(name) is { } setter)
+      _read.Add(setter);
+  }
 
-  internal override string? Get(string name) => this.Value(name) switch {
-    null => null,
+  internal override bool Has(string name) => this.Find(name) is not null || _style?.Setters.ContainsKey(name) == true;
+
+  internal override object? Colour(string name) => this.Value(name).Value switch {
+    System.Drawing.Color { A: 0 or 255 } color => this.Read<object>(name, color),
+    XamlObject { Form: XamlForm.Extension } reference when XamlResources.ThemeColour(reference) is { } follows => this.Read(name, follows),
+    // No brush: what is behind it shows.
+    XamlObject { Form: XamlForm.Extension, Type.Name: "Null" } => this.Read<object>(name, System.Drawing.Color.Transparent),
+    _ => null,
+  };
+
+  internal override string? Get(string name) => this.Value(name) is var (value, written) ? value switch {
+    null or XamlObject => null,
     XamlEnum values => this.Read(name, string.Join(", ", values.Values)),
     bool flag => this.Read(name, flag ? "True" : "False"),
     // Only bold is a weight of a font here.
     XamlFontWeight { Value: >= 700 } => this.Read(name, "Bold"),
     XamlFontWeight { Value: 400 } => this.Read(name, "Normal"),
     XamlFontWeight => null,
-    _ => this.Read(name, this.Find(name)!.Text),
-  };
+    _ => this.Read(name, written),
+  } : null;
 
-  internal override int Number(string name, int fallback = 0) => this.Value(name) switch {
+  internal override int Number(string name, int fallback = 0) => this.Value(name).Value switch {
     double number => this.Read(name, double.IsFinite(number) ? Whole(number) : fallback),
     int number => this.Read(name, Whole(number)),
     // A member of a type the import does not know.
@@ -141,7 +181,7 @@ internal sealed class XamlViewElement : ViewElement {
   };
 
   internal override XamlThickness? Spacing(string name)
-    => (this.Value(name) switch { XamlThickness known => known, string text => XamlValues.Thickness(text, _document.Dialect), _ => (XamlThickness?)null }) is { } sides
+    => (this.Value(name).Value switch { XamlThickness known => known, string text => XamlValues.Thickness(text, _document.Dialect), _ => (XamlThickness?)null }) is { } sides
       && new[] { sides.Left, sides.Top, sides.Right, sides.Bottom }.All(side => side is >= 0 and <= 10000) ? this.Read(name, sides) : null;
 
   internal override IReadOnlyList<XamlGridLength> Tracks(string axis) {
@@ -158,16 +198,29 @@ internal sealed class XamlViewElement : ViewElement {
     if (definitions.Length != member.Values.Count)
       return [];
 
-    _tracks.AddRange(definitions.Select(d => new XamlViewElement(_document, d)));
-    return this.Read(name, _tracks[^definitions.Length..].Select(t => t.Value(measure) is XamlGridLength length ? t.Read(measure, length) : new(1, XamlGridUnit.Star)).ToArray());
+    _tracks.AddRange(definitions.Select(d => new XamlViewElement(_document, d, _resources, _scope)));
+    return this.Read(name, _tracks[^definitions.Length..].Select(t => t.Value(measure).Value is XamlGridLength length ? t.Read(measure, length) : new(1, XamlGridUnit.Star)).ToArray());
   }
 
   internal override string? Caption(params ReadOnlySpan<string> names) {
     foreach (var name in names)
       if (this.Find(name) is { } member)
-        return this.Flat(member);
+        return this.Flat(member) ?? this.Referenced(name, member);
+      else if (_style?.Setters.ContainsKey(name) == true && (_node.Content ?? _node["Inlines"]) is null)
+        return this.Get(name);
 
     return (_node.Content ?? _node["Inlines"] ?? _node["FormattedText"]) is { } content ? this.Flat(content) : null;
+  }
+
+  /// <summary>The text of a member that refers to a resource.</summary>
+  private string? Referenced(string name, XamlMember member) {
+    if (member.Value is not XamlObject { Form: XamlForm.Extension } reference)
+      return null;
+
+    var resolved = _resources.Resolve(reference, _node, _document.Path, _scope);
+    if (resolved is null)
+      _read.Add(member);
+    return resolved is XamlText text ? this.Read(name, text.Text) : null;
   }
 
   /// <summary>The text of a member where it has nothing but text, with or without formatting.</summary>
@@ -217,7 +270,7 @@ internal sealed class XamlViewElement : ViewElement {
       return [];
 
     _read.Add(member);
-    return (_parts ??= [])[name] = member.Values.Select(v => new XamlViewElement(_document, (XamlObject)v)).ToArray();
+    return (_parts ??= [])[name] = member.Values.Select(v => new XamlViewElement(_document, (XamlObject)v, _resources, _scope)).ToArray();
   }
 
   internal override string? Path(string name) {
@@ -239,14 +292,15 @@ internal sealed class XamlViewElement : ViewElement {
       _read.Add(member);
       foreach (var value in member.Values)
         if (value is XamlObject child)
-          yield return new XamlViewElement(_document, child);
+          yield return new XamlViewElement(_document, child, _resources, _scope);
         else if (value is XamlText text && !string.IsNullOrWhiteSpace(text.Text))
           yield return new AddedElement("Label", text.Position.Line) { Text = text.Text };
     }
   }
 
   internal override void Review(MarkupView view) {
-    foreach (var member in _node.Members.Where(m => !_read.Contains(m) && !(m.Kind == XamlMemberKind.Directive && m.Name is "Name" or "Class" or "space" or "lang" or "base"))) {
+    // The resources have their own entries, and the style those of its setters.
+    foreach (var member in _node.Members.Where(m => !_read.Contains(m) && !(m is { Kind: XamlMemberKind.Own, Name: "Resources" or "Style" }) && !(m.Kind == XamlMemberKind.Directive && m.Name is "Name" or "Class" or "space" or "lang" or "base"))) {
       var name = member.Kind switch { XamlMemberKind.Directive => "x:" + member.Name, XamlMemberKind.Attached => $"{member.Owner!.Name}.{member.Name}", _ => member.Name };
       if (view.IsWpf && (member.Kind == XamlMemberKind.Attached ? WpfMapping.Default.Reason(member.Owner!.Name, member.Name) : WpfMapping.Default.ReasonOn(this.Kind, member.Name)) is { } reason)
         view.Record(member.Position.Line, name, $"Left out: {reason}", MigrationOutcome.Adjusted);
@@ -257,6 +311,10 @@ internal sealed class XamlViewElement : ViewElement {
       else
         view.Record(member.Position.Line, member.Kind == XamlMemberKind.Own ? $"{this.Kind}.{name}" : name, "Review this property or template in the original view.");
     }
+
+    foreach (var (name, setter) in _style?.Setters ?? new Dictionary<string, XamlSetter>())
+      if (!_read.Contains(setter) && (name.IndexOf('.') is > 0 and var dot ? _node.Attached(name[..dot], name[(dot + 1)..]) : _node[name]) is null)
+        setter.Missed.Add(this.Kind);
 
     foreach (var part in _formatted)
       view.Record(part.Position.Line, part.Type.Name, (part["Text"] ?? part.Content)?.Value is XamlObject { Form: XamlForm.Extension } expression

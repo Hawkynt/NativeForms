@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -11,19 +12,32 @@ internal sealed partial class ProjectConversion {
   private bool ConvertViews(string[] files, List<string> forms, CancellationToken token) {
     var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     var views = new List<MarkupView>();
+    var dictionaries = new List<(MarkupView View, int Line)>();
     MigrationItem? unreadable = null;
     var dialect = this.XamlDialectOf();
+    var resources = this.ReadResources(files, dialect ?? XamlDialect.Wpf);
     foreach (var file in files.Where(IsView)) {
       token.ThrowIfCancellationRequested();
-      var view = new MarkupView(Path.GetRelativePath(_root, file), _report, dialect);
+      var view = new MarkupView(Path.GetRelativePath(_root, file), _report, dialect, resources);
       if (view.Read(file, this.RootNamespace, used))
         views.Add(view);
       unreadable ??= view.Unreadable;
+      if (view.Dictionary is { } line)
+        dictionaries.Add((view, line));
     }
     if (views.Count == 0 && unreadable is not null)
       throw new UnreadableViewException(unreadable);
     if (views.Count == 0)
       throw new InvalidDataException($"No supported visual root in {_project}. Choose a window, page or user control.");
+
+    foreach (var (view, line) in dictionaries)
+      if (resources.IsMerged(view.Path))
+        view.Record(line, "ResourceDictionary", "What the views take from it are plain values there. The file stays as it is.", MigrationOutcome.Adjusted);
+      else
+        view.Record(line, "ResourceDictionary", "Kept as original markup: no view and not the application merges it.");
+    if (resources.Finish(views.Exists(static v => v.IsWpf)) is { } styles)
+      _report.Add(new(Path.GetRelativePath(_root, _path), 1, "Styles", MigrationOutcome.Adjusted, styles));
+    this.ReportReplacedResources(files, resources);
 
     // Keep an exact copy of the input project. An explicit compile list avoids platform
     // targets, server lifecycle code, duplicate generated sources and old entry points.
@@ -96,6 +110,38 @@ internal sealed partial class ProjectConversion {
         parent is null ? null : new XElement("DependentUpon", parent)));
     }
   }
+
+  /// <summary>Reads the resources of the application, and gives access to the dictionaries of the project.</summary>
+  private XamlResources ReadResources(string[] files, XamlDialect dialect) {
+    // Windows, where the project comes from, does not mind the case of a path.
+    var known = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    foreach (var file in files.Where(static f => f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)))
+      known.TryAdd(Path.GetRelativePath(_root, file).Replace('\\', '/'), file);
+    var home = Path.GetRelativePath(_root, _folder).Replace('\\', '/');
+    var resources = new XamlResources(Read, home == "." ? "" : home, _xml.Descendants("AssemblyName").FirstOrDefault()?.Value.Trim() ?? Path.GetFileNameWithoutExtension(_path), _report, dialect);
+    // MAUI has one more for each platform, deeper down.
+    var application = known.Keys.Where(static f => f.Split('/')[^1].Equals("App.xaml", StringComparison.OrdinalIgnoreCase)).MinBy(static f => f.Count(static c => c == '/'))
+      ?? known.Keys.FirstOrDefault(f => Read(f)!.Contains("<Application", StringComparison.Ordinal));
+    if (application is not null)
+      resources.ReadApplication(application);
+    return resources;
+
+    string? Read(string file) => known.TryGetValue(file, out var path) ? SourceEncoding.Decode(File.ReadAllBytes(path), 1252, xml: true).Text : null;
+  }
+
+  /// <summary>Reports code that replaces a resource the views have as a plain value.</summary>
+  private void ReportReplacedResources(string[] files, XamlResources resources) {
+    foreach (var file in files.Where(static f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))) {
+      var text = File.ReadAllText(file);
+      foreach (Match match in ReplacedResource().Matches(text))
+        if (resources.IsDynamic(match.Groups[1].Value))
+          _report.Add(new(Path.GetRelativePath(_root, file), text.AsSpan(0, match.Index).Count('\n') + 1, match.Groups[1].Value, MigrationOutcome.NeedsAttention,
+            "The code replaces this resource, whose value the views have as a plain one. Set the properties of the controls here."));
+    }
+  }
+
+  [GeneratedRegex("""\bResources\s*\[\s*"([^"]+)"\s*\]\s*=(?!=)""", RegexOptions.CultureInvariant)]
+  private static partial Regex ReplacedResource();
 
   /// <summary>The XAML dialect the project's build settings name; <see langword="null"/> when they name none.</summary>
   private XamlDialect? XamlDialectOf() {

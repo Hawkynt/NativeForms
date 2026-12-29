@@ -5990,5 +5990,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `Slider`, `ScrollBar`, `ProgressBar`, `DatePicker`, `Calendar`, `ToggleButton`, `RepeatButton`, `RichTextBox`, `WebBrowser`, `Separator`
   - [x] hints, accessible names, tab order, default and cancel buttons
   - [ ] a `RepeatButton` that repeats and a `Popup`, which the toolkit does not have (#1195, #1196)
+- [ ] Styles and resources of WPF (#483), specified in `docs/designer.md` ("WPF styles and resources"), tested by `XamlStyleTests` and
+      `WpfStyleImportTests`:
+  - [x] keyed and implicit styles by WPF's lookup, `BasedOn`, and values of the element before those of its style
+  - [x] resources of elements, views, App.xaml and merged dictionaries, by relative, component, pack and `ms-appx` address
+  - [x] one solid colour as `BackColor` or `ForeColor`, without handing it on where WPF does not
+  - [x] colours of the system and of the Fluent themes follow `ITheme`, also when it changes
+  - [x] the report has each setter, trigger and resource that is not converted once, and what became of the styles
+  - [ ] a named resource stays one place to edit (#1192)
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.

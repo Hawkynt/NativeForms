@@ -2044,7 +2044,7 @@ project uses an explicit compile list and NativeForms packages. Review any other
 build settings and assets you need to bring back.
 
 Look in the report for unsupported controls represented by panels, original C# outside the
-compile list, markup expressions, resource dictionaries and bindings. Navigation shells may
+compile list, markup expressions, resources without a plain value and bindings. Navigation shells may
 use buttons to open separate forms. Templates, CSS, browser links, master pages, ASP.NET server
 events and postbacks need application-specific work. The sample checks on Linux used the
 following snapshots.
@@ -2101,6 +2101,30 @@ An access key (`_File`) becomes a mnemonic (`&File`), or goes where the control 
 a `ToolTip` component, `IsDefault` and `IsCancel` to the window's `AcceptButton` and `CancelButton`, `AutomationProperties.Name` and
 `HelpText` to the accessible name and description, `Loaded` of the window to `Load`. `Popup`, `MediaElement` and the ink controls become
 a placeholder; `Checked` and `Unchecked` handlers are reported, because `CheckedChanged` comes for both.
+
+### WPF styles and resources
+
+The import resolves styles and resources itself (#483); it reads App.xaml, the dictionaries it merges and the resources of the
+views, and runs nothing. Each element gets the values as if they were written on it:
+
+- **Which style** an element has is WPF's choice: the one `Style` names, else one without a key for exactly its type, looked for
+  from the element outwards to the application. A style for a base class needs its key. `BasedOn` is followed, also
+  `{StaticResource {x:Type Button}}`; the nearest setter counts, and whatever the element sets itself beats the style, also a
+  default or a binding.
+- **Dictionaries** are merged by relative path, `/Styles/A.xaml`, `/Store;component/…`, `pack://application:,,,/…` or WinUI's `ms-appx:///…`; own keys
+  come before merged ones, later files before earlier ones. One of another assembly is reported.
+- **Values** come from `StaticResource`, `DynamicResource` and WinUI's `ThemeResource`: styles, colours, solid brushes, numbers,
+  lengths, distances and texts. A `StaticResource` before its definition fails in WPF, and the report says so.
+- **`Background` and `Foreground`** of one solid colour become `BackColor` and `ForeColor`. The toolkit hands both on to what is
+  inside, as Windows Forms does, while in WPF a field or a button keeps its own; the import gives those the theme's colour back.
+- **Colours of the system** (`SystemColors`, and the keys of the Fluent themes such as `TextFillColorPrimaryBrush`) follow the
+  toolkit's theme: a generated `ApplyThemeColors` takes them from `ITheme` when the view loads and when the theme changes. The
+  design view does not run it and shows the default colour. Nothing is written where the control has that colour anyway.
+
+The generated code has plain values, so a style is no longer one place to edit (#1192); the report says once per project how many
+styles went to how many elements. It also has every setter that an element of the style does not take, once, with the issue
+for it: templates (#486), triggers (#487), gradients, images and borders (#488); and each line of code that replaces a resource at
+run time.
 
 ### WPF coverage
 

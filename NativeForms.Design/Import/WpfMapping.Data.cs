@@ -7,7 +7,7 @@ internal sealed partial class WpfMapping {
     new("NavigationWindow", "Form", "Buttons open the pages; there is no history (#490).") { Kind = WpfElementKind.Root },
     new("UserControl", "UserControl") { Kind = WpfElementKind.Root },
 
-    new("Border", "Panel", "Without its background and rounded corners."),
+    new("Border", "Panel", "Without its rounded corners."),
     new("Canvas", "Panel"),
     new("DockPanel", "TableLayoutPanel"),
     new("Grid", "TableLayoutPanel"),
@@ -85,12 +85,15 @@ internal sealed partial class WpfMapping {
   private static readonly string[] _columns = ["DataGridTextColumn", "DataGridCheckBoxColumn", "DataGridComboBoxColumn", "DataGridHyperlinkColumn", "DataGridTemplateColumn"];
 
   private const string OnlyBold = "Bold and heavier are bold, normal is regular; the report has any other weight.";
+  private const string OneColour = "One colour without transparency. A colour of the system follows the theme.";
   private const string InCell = "Of a text, also its TextAlign.";
 
   private static readonly WpfMemberMap[] _defaultMembers = [
     new("UIElement", "IsEnabled", "Enabled"),
     new("UIElement", "Visibility", "Visible", Note: "Hidden keeps its place in a panel that has room for what is in it."),
     new("FrameworkElement", "Name", "Name"),
+    new("FrameworkElement", "Style", "what its setters set", Note: "As plain values on each element. Triggers are reported, and setters of members that are not converted.") { IsOnRoots = true },
+    new("FrameworkElement", "Resources", "the values that refer to them", Note: "Styles, colours, solid brushes, numbers and texts; others are reported.") { IsOnRoots = true },
     new("FrameworkElement", "Width", "Width") { IsOnRoots = true },
     new("FrameworkElement", "Height", "Height") { IsOnRoots = true },
     new("FrameworkElement", "Margin", "Margin"),
@@ -100,6 +103,10 @@ internal sealed partial class WpfMapping {
     new("FrameworkElement", "MaxHeight", "MaximumSize"),
     new("FrameworkElement", "HorizontalAlignment", "Anchor", Note: InCell),
     new("FrameworkElement", "VerticalAlignment", "Anchor", Note: InCell),
+    new("FrameworkElement", "Style", "what its setters set", [.. _items, .. _parts], "As plain values on each element."),
+    new("FrameworkElement", "Resources", "the values that refer to them", [.. _items, .. _parts]),
+    new("FrameworkContentElement", "Style", "what its setters set", ["RowDefinition", "ColumnDefinition"], "As plain values on each element."),
+    new("FrameworkContentElement", "Resources", "the values that refer to them", ["RowDefinition", "ColumnDefinition"]),
     new("Control", "FontSize", "Font", Note: "In points instead of 1/96 inch."),
     new("Control", "FontWeight", "Font", Note: OnlyBold) { IsPartial = true },
     new("Control", "Padding", "Padding"),
@@ -114,6 +121,15 @@ internal sealed partial class WpfMapping {
     new("FrameworkElement", "Loaded", "Load", ["Window", "Page", "NavigationWindow", "UserControl"]) { IsOnRoots = true },
     new("AutomationProperties", "Name", "AccessibleName"),
     new("AutomationProperties", "HelpText", "AccessibleDescription"),
+    new("Control", "Background", "BackColor", Note: OneColour) { IsOnRoots = true, IsPartial = true },
+    new("Control", "Foreground", "ForeColor", Note: OneColour) { IsOnRoots = true, IsPartial = true },
+    new("Panel", "Background", "BackColor", Note: OneColour) { IsPartial = true },
+    new("Border", "Background", "BackColor", Note: OneColour) { IsPartial = true },
+    new("ToolBarTray", "Background", "BackColor", Note: OneColour) { IsPartial = true },
+    new("Page", "Background", "BackColor", Note: OneColour) { IsOnRoots = true, IsPartial = true },
+    new("Page", "Foreground", "ForeColor", Note: OneColour) { IsOnRoots = true, IsPartial = true },
+    new("TextBlock", "Background", "BackColor", ["TextBlock"], Note: OneColour) { IsPartial = true },
+    new("TextBlock", "Foreground", "ForeColor", ["TextBlock"], Note: OneColour) { IsPartial = true },
 
     new("ContentControl", "Content", "Text, or the controls in it", ["Window", "NavigationWindow", "UserControl", "ScrollViewer", "Button", "RepeatButton", "GroupBox", "Expander", "TabItem", "StatusBarItem", "Label", .. _toggles, .. _items]) { IsOnRoots = true },
     new("HeaderedContentControl", "Header", "Text", _headed),
