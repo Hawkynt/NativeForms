@@ -2053,6 +2053,63 @@ following snapshots.
 | [maui-samples](https://github.com/dotnet/maui-samples/tree/a04fa61c7102b925f889c2d9ece93f4f8ba2fef2/10.0/Apps/Calculator/src/Calculator) | Calculator, including the original arithmetic helper and button handlers |
 | [AspNetDocs](https://github.com/dotnet/AspNetDocs/blob/cb9441a5ef5ac5cf006cee3ef602082a4fe47576/aspnet/config-builder/MyConfigBuilders/Default.aspx) | Standalone WebForms page |
 
+### The XAML model
+
+The WPF, WinUI and MAUI imports share one reader (`Import/Xaml`, #479). It reads a file as data: it loads no type,
+creates no object and evaluates no extension. This section is its specification.
+
+**Input.** `XmlReader` with DTDs prohibited and without a resolver, so no entity reaches another file. A file that is
+not well-formed XML, has a DTD, or nests deeper than 150 elements gives a report entry with file and line; it never
+ends the import.
+
+**Nodes.** Every node has its line and column in the file.
+
+| Node | What it is |
+|---|---|
+| object | An element, or a markup extension in braces. Both forms of `x:Static` give the same node. Has a type (namespace, name, type arguments) and members |
+| member | *Own* (`Content`), *attached* (`Grid.Row`, with its owner) or *directive* (`x:Name`, `x:Key`, `x:Class`, `x:Uid`, `xml:space`), and its values. The attribute, the property element and the implicit content give the same member |
+| text | A string |
+
+`Owner.Member` is an own member where the owner is the element's type or one of its base types and does not declare it
+as attached. Children without a property element go to the type's content property, or are the items of a collection
+or dictionary. Where a collection wraps text, as inlines do in a `Run`, the text is such an object, marked as implicit.
+
+**Extensions.** An attribute value that starts with `{` is an extension; `{}` escapes it. Arguments without a name get
+the name the extension gives them: `{Binding Title}` has a `Path`, `{x:Type Button}` a `TypeName`. Values nest, take
+quotes and backslashes, and keep commas inside the brackets of a path. A value that does not parse stays text and is
+reported. MAUI reads a quoted value as text even where it starts with a brace.
+
+**Whitespace.** Runs of whitespace are one space, and none is left at the start and end of the content. Next to an
+element it is dropped, unless the collection keeps it (inlines do) and the element does not swallow it (`LineBreak`
+does). A line break between two East Asian characters disappears. `xml:space="preserve"` keeps everything. MAUI trims
+each text.
+
+**Markup compatibility.** Members and elements of a namespace in `mc:Ignorable` that the import does not know are kept
+apart from the others, those of the design-time namespace (`d:`) always. `mc:ProcessContent` reads the children of
+such an element in its place. `mc:AlternateContent` gives the first choice whose required namespaces are all known,
+else the fallback. A namespace in `mc:MustUnderstand` that is not known is reported.
+
+**Values.** A member's text is read by the type the dialect gives the member. A text the type does not take is
+reported with its line and never becomes a default. Differences between the dialects:
+
+| | WPF | WinUI, UWP | MAUI, Xamarin.Forms |
+|---|---|---|---|
+| Thickness `1 2` | left/right 1, top/bottom 2 | as WPF | top/bottom 1, left/right 2 (`1,2` is as WPF) |
+| Thickness `1 2 3 4` | left, top, right, bottom | as WPF | top, right, bottom, left (`1,2,3,4` is as WPF) |
+| Corner radius `1,2,3,4` | top left, top right, bottom right, bottom left | as WPF | top left, top right, bottom left, bottom right |
+| Color | names, `#RGB`, `#ARGB`, `#RRGGBB`, `#AARRGGBB`, `sc#` | without `sc#` | without `sc#`, with `rgb()`, `rgba()`, `hsl()`, `hsla()` |
+| Length units | `px`, `in`, `cm`, `pt` | none | none |
+
+**Dialects.** The root's namespace decides: the MAUI and Xamarin.Forms addresses for MAUI, the presentation address for
+WPF, or for WinUI where the file declares a `using:` namespace. The caller can say which one the project uses. The tables
+in `Import/Xaml/Types` name the types with their base types, content properties, members, events and enumeration
+values. `tests/xaml-model/types` writes them from the frameworks' assemblies.
+
+**Unknown names.** An unknown element or member is kept with its position and its children, and reported.
+
+`tests/xaml-model/oracle` answers the cases of `tests/xaml-model/cases.txt` with WPF's own XAML reader and type
+converters; `XamlOracleTests` compares the model with the answers.
+
 ### Repeating the sample conversions
 
 Run `python tests/import-corpus/run.py` from the repository root with .NET 10 and Python 3.10+

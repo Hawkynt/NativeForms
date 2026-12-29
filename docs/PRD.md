@@ -5898,5 +5898,18 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       sources and project. Report expressions, unsupported elements and incompatible members.
 - [x] Build converted Microsoft examples and exercise designer open, render, edit and save
       under GTK. Verify calculator input, alignment, paragraph wrapping and page navigation.
+- [ ] One XAML front end for WPF, WinUI/UWP and MAUI/Xamarin.Forms (#479), specified in `docs/designer.md`
+      ("The XAML model"):
+  - [ ] a model with namespaces, own and attached members, directives, implicit content and collections, and the
+        file's line on every node; `{Binding …}` and every other extension as nodes, nothing loaded or evaluated
+  - [ ] XAML whitespace rules and `xml:space`; `mc:Ignorable`, `mc:ProcessContent`, `mc:MustUnderstand` and
+        `mc:AlternateContent`; design-time members (`d:`) kept apart; no DTDs and no external entities
+  - [ ] value grammars: thickness, corner radius, grid length, length, color and brush, font weight and family, point,
+        rectangle, geometry, enumerations and flags, duration, key time and time span
+  - [ ] one profile per dialect with the types of the framework's own assemblies
+  - [ ] whatever cannot be read has a report entry with file and line: malformed XML, unknown elements and members,
+        malformed extensions and values
+  - [ ] agrees with WPF's own reader and converters (`tests/xaml-model`)
+  - [ ] `MarkupView` works on the model
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.
