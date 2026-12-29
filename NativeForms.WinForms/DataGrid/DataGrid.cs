@@ -22,6 +22,7 @@ namespace Hawkynt.NativeForms.WinForms;
 /// The grid shows one table. What navigates to related rows (<see cref="AllowNavigation"/>, <see cref="Expand"/>,
 /// <see cref="NavigateTo"/>, the parent rows and the links) keeps its values and does nothing.
 /// </remarks>
+[Hawkynt.NativeForms.ComponentModel.DesignerBrowsable(false)]
 public partial class DataGrid : DataGridView, ISupportInitialize {
   /// <summary>The width of a column that sets none.</summary>
   internal const int DefaultPreferredColumnWidth = 75;

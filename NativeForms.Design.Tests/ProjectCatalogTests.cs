@@ -160,6 +160,17 @@ internal sealed class ProjectCatalogTests {
     });
   }
 
+  /// <summary>#1135: an imported project that keeps its DataGrid opens before its packages are restored; the toolbox offers only DataGridView.</summary>
+  [Test]
+  public void Given_AProjectWithTheCompatibilityPackage_When_Loaded_Then_ItsDataGridIsKnownButNotInTheToolbox() {
+    var project = this.Project("App/App.csproj", "<ItemGroup><PackageReference Include=\"Hawkynt.NativeForms.WinForms\" Version=\"1.0.0\" /></ItemGroup>");
+    var catalog = ProjectCatalog.Load(project);
+    Assert.Multiple(() => {
+      Assert.That(catalog.Find("Hawkynt.NativeForms.WinForms.DataGrid")?.Type, Is.EqualTo(typeof(DataGridView)));
+      Assert.That(catalog.Toolbox, Is.Empty);
+    });
+  }
+
   [Test]
   public void Given_BasesTheToolkitCannotCreate_When_Loaded_Then_AControlStandsInAsAPanelAndAComponentAsAPlainOne() {
     var project = this.Project("App/App.csproj", "<PropertyGroup><AssemblyName>Acme.App</AssemblyName></PropertyGroup>");

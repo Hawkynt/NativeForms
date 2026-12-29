@@ -5186,6 +5186,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         shows the rows of the parent list's current one,
   - [x] a file names the removed controls without a `using` of its own: a `global using`, a `Using` item or `ImplicitUsings` of the project,
         the other half of a partial class or fully qualified names; a type or alias of the project by such a name stays its own,
+  - [x] the designer knows the package's `DataGrid` in a project that references the package, restored or not, and leaves it out of the toolbox
+        (`ProjectCatalogTests`),
   - [x] the package's `DataGrid` is a `DataGridView` that shows the caption inside its bounds, sorts by `AllowSorting`, gives columns without a
         width `PreferredColumnWidth`, applies the table style whose `MappingName` is the table shown, and has `ListManager`, `VertScrollBar`
         and `HorizScrollBar`,

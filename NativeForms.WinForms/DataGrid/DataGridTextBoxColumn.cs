@@ -8,6 +8,7 @@ using SolidBrush = Hawkynt.NativeForms.WinForms.Drawing.SolidBrush;
 namespace Hawkynt.NativeForms.WinForms;
 
 /// <summary>The text box a <see cref="DataGridTextBoxColumn"/> edits in, as <c>System.Windows.Forms.DataGridTextBox</c> (#1135).</summary>
+[Hawkynt.NativeForms.ComponentModel.DesignerBrowsable(false)]
 public class DataGridTextBox : TextBox {
   /// <summary>Whether the box shows the cell unchanged; typing ends that.</summary>
   public bool IsInEditOrNavigateMode { get; set; } = true;
