@@ -411,6 +411,8 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | Areas, ranges, radars and bubbles in the full colour of the series | Translucent by default, so that the grid and the series behind show; `Options.SolidFill` fills them, and the importer sets it |
 | `Axis.LabelAutoFitStyle` starts with the largest font allowed (`IncreaseFont`) | The default starts with the labels' own font; set `IncreaseFont` for the other. Labels that fit in no way are left out instead of overlapping |
 | 3-D areas | Drawn with `ChartArea.Area3DStyle`; cursors and scroll bars are for flat areas |
+| `ForeColor` and `LineColor` of an axis, title or legend read black before they are set; `Series.Color` in a paint handler is the palette's | Empty, for the theme's; `Series.EffectiveColor` is the palette's. The importer writes both where drawing code reads them |
+| A slice in the legend is named by `LegendText`, `Label`, `AxisLabel`, its X value, "Point 1" | By `LegendText`, `AxisLabel`, `Label`, its X value, its number |
 | `LegendItemOrder.SameAsSeriesOrder` turns the items round, `ReversedSeriesOrder` does not | As the names say; the importer swaps the two |
 | `TickMark.Size` is 1 percent | 0, which takes `MajorTickLength` in pixels |
 | `BorderDashStyle.NotSet` hides a line, whatever its width | A line shows when its `BorderWidth` is not 0; the importer sets 1 where a dash style was set without a width |

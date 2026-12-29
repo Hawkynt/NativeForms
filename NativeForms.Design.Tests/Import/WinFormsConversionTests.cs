@@ -2688,7 +2688,7 @@ internal sealed class WinFormsConversionTests {
     var all = string.Join("\n", result.Files.Values);
     Assert.Multiple(() => {
       Assert.That(all, Does.Contain("series1.CustomProperties = \"DrawingStyle=Cylinder, PointWidth=0.6\";").And.Contain("chart1.Series[0].Points[0][\"Exploded\"] = \"true\";")
-        .And.Contain("ChartHatchStyle.Percent25").And.Contain("System.Enum.Parse("));
+        .And.Contain("ChartHatchStyle.Percent25").And.Contain("ChartNames.Parse<"));
       Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item), Is.Empty);
     });
   }
@@ -2945,12 +2945,15 @@ internal sealed class WinFormsConversionTests {
             if (size > 100) star.GraphicsPath.AddLine(0, 0, 100, 100);
             star.GraphicsPath.Reset();
             System.Drawing.Font title = chart1.ChartAreas[0].AxisX.TitleFont;
+            System.Drawing.Brush text = new System.Drawing.SolidBrush(chart1.ChartAreas[0].AxisX.LabelStyle.ForeColor);
+            System.Drawing.Brush swatch = new System.Drawing.SolidBrush(chart1.Series[0].Color);
+            bool isPlain = chart1.Series[0].Color.IsEmpty;
             chart1.EndInit();
         """),
     }, referenceDirectory: WinFormsReference.Instance.Folder);
     Compile(result.Files);
     Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
-    Assert.That(result.Files["Report.cs"], Does.Contain("each.LineWidth = 3").And.Contain("star.AddPath(__path.PathPoints, __path.PathTypes);").And.Contain("__path.PathTypes, true);").And.Contain("star.PathPoints.Clear();")
+    Assert.That(result.Files["Report.cs"], Does.Contain("each.LineWidth = 3").And.Contain("SolidBrush((chart1.ChartAreas[0].XAxis.LabelStyle.ForeColor.IsEmpty ? global::System.Drawing.Color.Black : chart1.ChartAreas[0].XAxis.LabelStyle.ForeColor))").And.Contain("SolidBrush(chart1.Series[0].EffectiveColor)").And.Contain("chart1.Series[0].Color.IsEmpty").And.Contain("star.AddPath(__path.PathPoints, __path.PathTypes);").And.Contain("__path.PathTypes, true);").And.Contain("star.PathPoints.Clear();")
       .And.Contain("Charting.ChartNames.Parse<global::Hawkynt.NativeForms.Charting.ChartType>(Text.Trim(), true)").And.Contain("ChartNames.TryParse<global::Hawkynt.NativeForms.Charting.ChartMarkerStyle>(\"Star5\", out mark)").And.Contain("each.Visible").And.Contain("chart1.BorderlineWidth = 2").And.Not.Contain("AntiAliasing").And.Not.Contain("chart1.EndInit"));
   }
 

@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Globalization;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Charting;
@@ -975,6 +976,13 @@ public partial class Chart {
       foreach (var series in context.Groups[g].OnSecondX == context.OnSecondX ? context.Groups[g].Series : [])
         if (index < series.Points.Count && series.Points.Items[index].ShownAxisLabel is { Length: > 0 } label)
           return label;
+
+    // Points without X values of a series of dates count the days, as in DataVisualization, once there is a format for them.
+    if (context.XAxis.LabelStyle.Format is { Length: > 0 } format)
+      for (var g = 0; g < context.GroupCount; ++g)
+        foreach (var series in context.Groups[g].OnSecondX == context.OnSecondX ? context.Groups[g].Series : [])
+          if (ChartIntervals.IsDate(series.XValueType) && AllAtZero(series))
+            return DateTime.FromOADate(index + 1).ToString(format, CultureInfo.CurrentCulture);
 
     return null;
   }

@@ -377,7 +377,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return ((MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(node)!).WithName(IdentifierName(renamed).WithTriviaFrom(node.Name));
       }
     }
-    return this.ChartingFont(node) ?? this.ChartingRename(node) ?? base.VisitMemberAccessExpression(node);
+    return this.ChartingFont(node) ?? this.ChartingColor(node) ?? this.ChartingRename(node) ?? base.VisitMemberAccessExpression(node);
   }
 
   public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) {

@@ -208,11 +208,12 @@ internal sealed partial class WinFormsRewriter {
     var arguments = node.ArgumentList.Arguments;
     var type = method is GenericNameSyntax { TypeArgumentList.Arguments: [var given] } ? given
       : method.Identifier.ValueText == "Parse" && arguments is [{ Expression: TypeOfExpressionSyntax { Type: var asked } }, _, ..] ? asked : null;
-    if (type is null || this.ChartingName(type) is not ("SeriesChartType" or "MarkerStyle" or "ChartDashStyle" or "ChartImageFormat" or "ChartColorPalette" or "LegendItemOrder") || this.ChartingName(type) is not { } name
-        || Mapping.FindEnum(ChartingSource + "." + name) is not { } map)
+    var asks = type is null ? null : this.SourceType(type) is { } full && IsChartingSource(full) ? full : IsChartingSource(type.ToString()) ? type.ToString() : null;
+    if (asks is null || Simple(asks) is not ("SeriesChartType" or "MarkerStyle" or "ChartDashStyle" or "ChartImageFormat" or "ChartColorPalette" or "LegendItemOrder")
+        || Mapping.FindEnum(asks) is not { } map)
       return null;
 
-    this.Record(node, method.Identifier.ValueText + " " + name, $"Read by ChartNames, which knows the names of {name} and of {map.Target}.");
+    this.Record(node, method.Identifier.ValueText + " " + Simple(asks), $"Read by ChartNames, which knows the names of {Simple(asks)} and of {map.Target}.");
     var visited = ArgumentList(SeparatedList(arguments.Skip(method is GenericNameSyntax ? 0 : 1).Select(a => ((ArgumentSyntax)this.Visit(a)!).WithoutTrivia())))
       .NormalizeWhitespace();
     return InvocationExpression(ParseExpression($"global::{ChartingTarget}.ChartNames.{method.Identifier.ValueText}<global::{map.Target}>"), visited).WithTriviaFrom(node);
@@ -326,6 +327,36 @@ internal sealed partial class WinFormsRewriter {
       this.UsesCompat = true;
     }
     return ParseExpression($"({base.VisitMemberAccessExpression(node)!.WithoutTrivia()} ?? global::{Toolkit}.Control.DefaultFont)").WithTriviaFrom(node);
+  }
+
+  /// <summary>
+  /// A colour read from a chart element, which has none of its own until one is set: then black stands in, as in
+  /// DataVisualization, and for the brush or pen of a series the colour of its palette. <see langword="null"/> for any other member.
+  /// </summary>
+  private SyntaxNode? ChartingColor(MemberAccessExpressionSyntax node) {
+    var name = node.Name.Identifier.ValueText;
+    if (!this.Charting || name is not ("Color" or "ForeColor" or "TitleForeColor" or "LabelForeColor" or "LineColor") || !IsRead(node)
+        || node.Parent is BinaryExpressionSyntax or IsPatternExpressionSyntax or MemberAccessExpressionSyntax
+        || node.Parent is AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax target } && this.ChartingOwner(target.Expression) is not null
+        || this.ChartingOwner(node.Expression) is not { } owner || Mapping.FindProperty(owner, name) is null)
+      return null;
+
+    if (name == "Color") {
+      if (Simple(owner) != "Series" || node.Parent?.Parent?.Parent is not ObjectCreationExpressionSyntax { Type: var made } || Simple(made.ToString()) is not ("SolidBrush" or "Pen"))
+        return null;
+
+      this.Record(node, name, "The colour the series is drawn in, from the palette when it has none of its own.");
+      return ParseExpression($"{((ExpressionSyntax)this.Visit(node.Expression)!).WithoutTrivia()}.EffectiveColor").WithTriviaFrom(node);
+    }
+
+    // The element is read twice; one that a call returns is left alone.
+    if (Simple(owner) is not ("Axis" or "LabelStyle" or "Title" or "Legend" or "Grid" or "TickMark" or "StripLine" or "Series" or "DataPoint")
+        || node.DescendantNodes().Any(static n => n is InvocationExpressionSyntax or AssignmentExpressionSyntax or PostfixUnaryExpressionSyntax or PrefixUnaryExpressionSyntax))
+      return null;
+
+    this.Record(node, name, "Empty until it is set; black stands in.");
+    var read = base.VisitMemberAccessExpression(node)!.WithoutTrivia();
+    return ParseExpression($"({read}.IsEmpty ? global::System.Drawing.Color.Black : {read})").WithTriviaFrom(node);
   }
 
   /// <summary>
