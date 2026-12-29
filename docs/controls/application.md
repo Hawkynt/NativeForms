@@ -44,6 +44,32 @@ The controls that take part are [`CheckBox`](checkbox.md), [`RadioButton`](radio
 candidates are in
 [PRD §12](../PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one).
 
+## Events of changes made in code
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ControlBehavior` | `ControlBehavior` | `NativeForms` | Whether the controls follow the toolkit's own choices or, with `WindowsForms`, the peculiarities of Windows Forms where code changes a selection or a value. Set it before the first control is made. |
+| `SetDefaultControlBehavior(ControlBehavior)` | | | What `ControlBehavior` is while the application sets none. For libraries: a converted project calls it from a module initializer (`WindowsFormsBehavior.cs`), which runs before the first control of its assembly is made, also without a `Main`. |
+
+| Change made in code | `NativeForms` | `WindowsForms` |
+|---|---|---|
+| Before the control is shown | told at once | `TabControl`: not told; `ListView`, `TreeView`: told when shown; `DateTimePicker`: no `TextChanged` |
+| Selected `TabPage` removed | the neighbour, `SelectedIndexChanged` | the first page, all five selection events |
+| Selected item removed | `ListBox`: the neighbour in `One` mode; `ComboBox`: none, told | none; a `ComboBox` does not tell, a `ListBox` once shown |
+| Selected item replaced by another | told | told once shown |
+| Selected `TreeNode` removed | none | in a shown tree the next node |
+| `TreeNode` collapsed over the selection | the selection moves with select events | without |
+| `SelectedItem` set to an unknown object | none | stays |
+| `ComboBox.Text` set | selects the exact item in the `DropDownList` style | selects in either style, ignoring case |
+| `ListBox.SelectionMode` set | clears the selection, told | keeps what the mode allows, not told |
+| Range moved past the value | told | `TrackBar`: not told; `DateTimePicker`: no `TextChanged` |
+| `CheckBox.Checked = true` while indeterminate | checked | stays indeterminate |
+
+The switch is one for the whole application, not one per form or container: a control is created, filled and selected before it
+is added to a parent, so what it inherited would come too late. An application that hosts a converted library therefore gets the
+behaviour of Windows Forms everywhere; `Application.ControlBehavior = ControlBehavior.NativeForms;` in its `Main` takes it back.
+Data bindings follow a change that raises no event in either behaviour.
+
 ## Application theme
 
 | Name | Type | Default | Description |
