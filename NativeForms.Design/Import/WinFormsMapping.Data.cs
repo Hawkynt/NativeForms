@@ -2319,7 +2319,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("UnhandledExceptionMode", "UnhandledExceptionMode", "Automatic", "ThrowException", "CatchException"),
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
     EnumMap(Charting + "SeriesChartType", "Charting.ChartType", "Point=Scatter", "FastPoint=Scatter", "Bubble", "Line", "Spline", "StepLine=Step", "FastLine=Line", "Bar", "StackedBar", "StackedBar100", "Column", "StackedColumn", "StackedColumn100", "Area", "SplineArea=Area", "StackedArea", "StackedArea100", "Pie", "Doughnut=Donut", "Stock=OHLC", "Candlestick", "Range=RangeArea", "SplineRange=RangeArea", "RangeBar=", "RangeColumn=", "Radar", "Polar=", "ErrorBar=", "BoxPlot", "Renko", "ThreeLineBreak=", "Kagi", "PointAndFigure=PointFigure", "Funnel", "Pyramid"),
-    EnumMap(Charting + "ChartImageFormat", "Charting.ChartImageFormat", "Jpeg", "Png", "Bmp", "Tiff", "Gif", "Emf=", "EmfDual=", "EmfPlus="),
+    EnumMap(Charting + "ChartImageFormat", "Charting.ChartImageFormat", "Jpeg", "Png", "Bmp", "Tiff", "Gif", "Emf", "EmfDual=Emf", "EmfPlus=Emf"),
     EnumMap(Charting + "IntervalType", "Charting.ChartIntervalType", "Number", "Years", "Months", "Weeks", "Days", "Hours", "Minutes", "Seconds", "Milliseconds"),
     EnumMap(Charting + "PointSortOrder", "Charting.ChartPointSortOrder", "Ascending", "Descending"),
     EnumMap(Charting + "DateRangeType", "Charting.ChartDateRange", "Year", "Month", "DayOfWeek", "DayOfMonth", "Hour", "Minute"),

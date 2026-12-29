@@ -281,7 +281,10 @@ Painting, hover, selection and hit testing follow from that list.
 ## Saving and printing
 
 `SaveImage` writes the chart as it shows, without the pointer's highlight and with all data in place, to a file or a
-stream as PNG, JPEG, BMP, TIFF or GIF. `CreateImage` returns the picture itself.
+stream as PNG, JPEG, BMP, TIFF, GIF or enhanced metafile (`Emf`, whose lines and texts stay sharp at any size).
+`CreateImage` returns the picture itself.
+In a metafile, translucent dashes, curves, outlines and texts take the colour they have over the chart's background.
+LibreOffice shows light translucent areas too dark and does not clip a picture scaled into a pie slice; GDI and GDI+ draw both as they are.
 
 ```csharp
 chart.SaveImage("sales.png", ChartImageFormat.Png);
@@ -372,7 +375,7 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | `PrintingManager` | `ChartPrinting` |
 | `ChartSerializer.Format` | Left out: files are always XML. `RangeBar`, `RangeColumn`, `Polar`, `ErrorBar` and `ThreeLineBreak` in a file are values the charts do not know yet |
 | `SaveImage(stream, ImageFormat)` | `SaveImage(stream, (picture, stream) => …)` with an encoder of the caller's |
-| `ChartImageFormat.Emf`, `EmfPlus`, `EmfDual` | Not available yet |
+| `ChartImageFormat.EmfPlus`, `EmfDual` | `Emf`, which every reader of metafiles knows |
 | `AllowTextEditing` of annotations | Not available yet |
 | Range bar, range column, polar, error bar and three line break types | Not available yet |
 | `DataManipulator.FinancialFormula`, `ExportSeriesValues`, the tests and distributions of `Statistics` | Not available yet |

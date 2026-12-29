@@ -2740,7 +2740,8 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Hooks of the application (#1098): `PrePaint`/`PostPaint` for each part of the chart with its place and
     `ChartGraphics`, `GetToolTipText`, `LegendItemOrder`, `FindByValue` and its kin, `ChartPoint.Clone`; an automatic
     place tells where it lies; GDI+ drawing on `ChartGraphics.Graphics` converts on import (`ChartHookTests`)
-  - [ ] Charts saved as metafiles (`ChartImageFormat.Emf`, `EmfPlus`, `EmfDual`) (#1098)
+  - [x] Charts saved as metafiles (`ChartImageFormat.Emf`; `EmfPlus` and `EmfDual` import as it) (#1098): lines, areas and texts
+    as records of [MS-EMF], translucent areas blended (`ChartMetafileTests`)
   - [x] Images (#1096, #1098): `Chart.Images` by name or files by path, over the chart, areas, legends, titles, strips, skins
     and points (stretched, repeated or in their own size), as markers, bubbles, legend cells and `ImageAnnotation`, with a
     colour left out; patterns on every surface, gradients on strips (`ChartImageTests`)

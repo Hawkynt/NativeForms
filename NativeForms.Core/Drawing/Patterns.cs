@@ -84,7 +84,7 @@ internal static class Patterns {
     }
   }
 
-  private static int Sample(in PixelPattern pattern, Matrix3x2 inverse, int x, int y) {
+  internal static int Sample(in PixelPattern pattern, Matrix3x2 inverse, int x, int y) {
     var at = Vector2.Transform(new Vector2(x + 0.5f, y + 0.5f), inverse);
     return pattern.Sample(at.X, at.Y);
   }
