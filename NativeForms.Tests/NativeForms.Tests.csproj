@@ -32,6 +32,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The cases SelectionEventTests runs here and tests/selection-events runs on Windows Forms. -->
+    <Compile Include="..\tests\selection-events\Cases.cs" Link="SelectionEventCases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Typed resource accessors (#227): the generator turns these into Resources.TestStrings. -->
     <AdditionalFiles Include="Resources\TestStrings*.resx" />
     <!-- A localizable form (#231): the generator writes its ApplyCultureResources from these. The typed

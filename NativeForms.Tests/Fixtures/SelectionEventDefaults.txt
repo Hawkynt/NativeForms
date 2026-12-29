@@ -1,0 +1,140 @@
+# What the toolkit does by default where Application.ControlBehavior = WindowsForms does otherwise.
+ComboBox Items.RemoveAt the selected | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1: | nothing -> -1:
+ComboBox Items.RemoveAt the selected | shown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1:
+ComboBox Items.Remove the selected | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1: | nothing -> -1:
+ComboBox Items.Remove the selected | shown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1:
+ComboBox Items.RemoveAt the last selected | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1: | nothing -> -1:
+ComboBox Items.RemoveAt the last selected | shown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1:
+ComboBox Items[selected] = other | unshown => TextChanged(1:x) SelectedValueChanged(1:x) SelectedIndexChanged(1:x) -> 1:x | nothing -> 1:x
+ComboBox Items[selected] = same | shown => nothing -> 1:b
+ComboBox SelectedItem = unknown | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1: | nothing -> -1:
+ComboBox SelectedItem = unknown | shown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1:
+ComboBox DropDown Items.RemoveAt the selected | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1: | nothing -> -1:
+ComboBox DropDown Items.RemoveAt the selected | shown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1:
+ComboBox DropDown Items.Remove the selected | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1: | nothing -> -1:
+ComboBox DropDown Items.Remove the selected | shown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1:
+ComboBox DropDown Items.RemoveAt the last selected | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1: | nothing -> -1:
+ComboBox DropDown Items.RemoveAt the last selected | shown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1:
+ComboBox DropDown Items[selected] = other | unshown => TextChanged(1:x) SelectedValueChanged(1:x) SelectedIndexChanged(1:x) -> 1:x | nothing -> 1:x
+ComboBox DropDown Items[selected] = same | shown => nothing -> 1:b
+ComboBox DropDown SelectedItem = unknown | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1: | nothing -> -1:
+ComboBox DropDown SelectedItem = unknown | shown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1:
+ComboBox DropDown Text = other item | unshown => TextChanged(1:c) -> 1:c | nothing -> 1:c
+ComboBox DropDown Text = other item | shown => TextChanged(1:c) -> 1:c
+ListBox Items.RemoveAt the selected | unshown => SelectedValueChanged(1:c) SelectedIndexChanged(1:c) -> 1:c | nothing -> 1:c
+ListBox Items.RemoveAt the selected | shown => SelectedValueChanged(1:c) SelectedIndexChanged(1:c) -> 1:c
+ListBox Items.Remove the selected | unshown => SelectedValueChanged(1:c) SelectedIndexChanged(1:c) -> 1:c | nothing -> 1:c
+ListBox Items.Remove the selected | shown => SelectedValueChanged(1:c) SelectedIndexChanged(1:c) -> 1:c
+ListBox Items.RemoveAt the last selected | unshown => SelectedValueChanged(1:b) SelectedIndexChanged(1:b) -> 1:b | nothing -> 1:b
+ListBox Items.RemoveAt the last selected | shown => SelectedValueChanged(1:b) SelectedIndexChanged(1:b) -> 1:b
+ListBox Items[selected] = other | unshown => SelectedValueChanged(1:x) SelectedIndexChanged(1:x) -> 1:x | nothing -> 1:x
+ListBox Items[selected] = same | shown => nothing -> 1:b
+ListBox SelectedItem = unknown | unshown => SelectedValueChanged(:) SelectedIndexChanged(:) -> : | nothing -> :
+ListBox SelectedItem = unknown | shown => SelectedValueChanged(:) SelectedIndexChanged(:) -> :
+ListBox SelectionMode = None | unshown => SelectedValueChanged(:) SelectedIndexChanged(:) -> : | nothing -> :
+ListBox SelectionMode = None | shown => SelectedValueChanged(:) SelectedIndexChanged(:) -> :
+ListBox SelectionMode = MultiSimple | unshown => SelectedValueChanged(:) SelectedIndexChanged(:) -> : | nothing -> :
+ListBox SelectionMode = MultiSimple | shown => SelectedValueChanged(:) SelectedIndexChanged(:) -> :
+ListBox MultiExtended Items.RemoveAt the selected | unshown => SelectedValueChanged(:) SelectedIndexChanged(:) -> : | nothing -> :
+ListBox MultiExtended Items.Remove the selected | unshown => SelectedValueChanged(:) SelectedIndexChanged(:) -> : | nothing -> :
+ListBox MultiExtended Items.RemoveAt the last selected | unshown => SelectedValueChanged(:) SelectedIndexChanged(:) -> : | nothing -> :
+ListBox MultiExtended Items[selected] = other | unshown => SelectedValueChanged(1:x) SelectedIndexChanged(1:x) -> 1:x | nothing -> 1:x
+ListBox MultiExtended Items[selected] = same | shown => nothing -> 1:b
+ListBox MultiExtended SelectedItem = unknown | unshown => SelectedValueChanged(:) SelectedIndexChanged(:) -> : | nothing -> :
+ListBox MultiExtended SelectedItem = unknown | shown => SelectedValueChanged(:) SelectedIndexChanged(:) -> :
+ListBox MultiExtended SelectionMode = None | unshown => SelectedValueChanged(:) SelectedIndexChanged(:) -> : | nothing -> :
+ListBox MultiExtended SelectionMode = None | shown => SelectedValueChanged(:) SelectedIndexChanged(:) -> :
+ListBox MultiExtended SelectionMode = MultiSimple | unshown => SelectedValueChanged(:) SelectedIndexChanged(:) -> : | nothing -> :
+ListBox MultiExtended SelectionMode = MultiSimple | shown => SelectedValueChanged(:) SelectedIndexChanged(:) -> :
+CheckedListBox Items.RemoveAt the selected | unshown => SelectedValueChanged(1:) SelectedIndexChanged(1:) -> 1: | nothing -> 1:
+CheckedListBox Items.RemoveAt the selected | shown => SelectedValueChanged(1:) SelectedIndexChanged(1:) -> 1:
+ListView Items.RemoveAt the selected | unshown => ItemSelectionChanged(1:False) SelectedIndexChanged() ->  | nothing -> 
+ListView Items.RemoveAt before | unshown => nothing -> b | nothing -> b
+ListView Items.RemoveAt after | unshown => nothing -> b | nothing -> b
+ListView Items.Insert before | unshown => nothing -> b | nothing -> b
+ListView Items.Add | unshown => nothing -> b | nothing -> b
+ListView Items.Add selected | unshown => ItemSelectionChanged(3:True) SelectedIndexChanged(b,x) -> b,x | nothing -> b,x
+ListView Items[selected] = other | unshown => ItemSelectionChanged(1:False) SelectedIndexChanged() ->  | nothing -> 
+ListView Selected = same | unshown => nothing -> b | nothing -> b
+ListView Selected = true on another | unshown => ItemSelectionChanged(2:True) SelectedIndexChanged(b,c) -> b,c | nothing -> b,c
+ListView Selected = false | unshown => ItemSelectionChanged(1:False) SelectedIndexChanged() ->  | nothing -> 
+ListView Selected = false again | unshown => nothing -> b | nothing -> b
+ListView SelectedIndices.Add | unshown => ItemSelectionChanged(2:True) SelectedIndexChanged(b,c) -> b,c | nothing -> b,c
+ListView SelectedIndices.Clear | unshown => ItemSelectionChanged(1:False) SelectedIndexChanged() ->  | nothing -> 
+ListView SelectedItems.Clear | unshown => ItemSelectionChanged(1:False) SelectedIndexChanged() ->  | nothing -> 
+ListView single Items.RemoveAt the selected | unshown => ItemSelectionChanged(1:False) SelectedIndexChanged() ->  | nothing -> 
+ListView single Items.RemoveAt before | unshown => nothing -> b | nothing -> b
+ListView single Items.RemoveAt after | unshown => nothing -> b | nothing -> b
+ListView single Items.Insert before | unshown => nothing -> b | nothing -> b
+ListView single Items.Add | unshown => nothing -> b | nothing -> b
+ListView single Items.Add selected | unshown => ItemSelectionChanged(1:False) ItemSelectionChanged(3:True) SelectedIndexChanged(x) -> x | nothing -> x
+ListView single Items[selected] = other | unshown => ItemSelectionChanged(1:False) SelectedIndexChanged() ->  | nothing -> 
+ListView single Selected = same | unshown => nothing -> b | nothing -> b
+ListView single Selected = true on another | unshown => ItemSelectionChanged(1:False) ItemSelectionChanged(2:True) SelectedIndexChanged(c) -> c | nothing -> c
+ListView single Selected = false | unshown => ItemSelectionChanged(1:False) SelectedIndexChanged() ->  | nothing -> 
+ListView single Selected = false again | unshown => nothing -> b | nothing -> b
+ListView single SelectedIndices.Add | unshown => ItemSelectionChanged(1:False) ItemSelectionChanged(2:True) SelectedIndexChanged(c) -> c | nothing -> c
+ListView single SelectedIndices.Clear | unshown => ItemSelectionChanged(1:False) SelectedIndexChanged() ->  | nothing -> 
+ListView single SelectedItems.Clear | unshown => ItemSelectionChanged(1:False) SelectedIndexChanged() ->  | nothing -> 
+ListView Checked = true | unshown => ItemCheck(0:Unchecked>Checked) ItemChecked(a:True) -> b | nothing -> b
+ListView Checked = same | unshown => nothing -> b | nothing -> b
+ListView Checked = false | unshown => ItemCheck(1:Checked>Unchecked) ItemChecked(b:False) -> b | nothing -> b
+ListView Items.Add checked | unshown => nothing -> b | nothing -> b
+TreeView Nodes.RemoveAt the selected | shown => nothing -> none
+TreeView Nodes.RemoveAt the last selected | shown => nothing -> none
+TreeView Nodes.RemoveAt before | unshown => nothing -> b | nothing -> b
+TreeView Nodes.RemoveAt the selected child | unshown => BeforeExpand(a:Expand) AfterExpand(a:Expand) BeforeSelect(more0:Unknown b) AfterSelect(more0:Unknown more0) -> none | nothing -> none
+TreeView Nodes.RemoveAt the selected child | shown => BeforeExpand(a:Expand) AfterExpand(a:Expand) BeforeSelect(more0:Unknown b) AfterSelect(more0:Unknown more0) -> none
+TreeView Nodes.RemoveAt the last selected child | unshown => BeforeExpand(a:Expand) AfterExpand(a:Expand) BeforeSelect(more1:Unknown b) AfterSelect(more1:Unknown more1) -> none | nothing -> none
+TreeView Nodes.RemoveAt the last selected child | shown => BeforeExpand(a:Expand) AfterExpand(a:Expand) BeforeSelect(more1:Unknown b) AfterSelect(more1:Unknown more1) -> none
+TreeView Nodes.RemoveAt the only selected child | unshown => BeforeExpand(a:Expand) AfterExpand(a:Expand) BeforeSelect(a1:Unknown b) AfterSelect(a1:Unknown a1) -> none | nothing -> none
+TreeView Nodes.RemoveAt the only selected child | shown => BeforeExpand(a:Expand) AfterExpand(a:Expand) BeforeSelect(a1:Unknown b) AfterSelect(a1:Unknown a1) -> none
+TreeView Nodes.RemoveAt over the selected child | unshown => BeforeExpand(b:Expand) AfterExpand(b:Expand) BeforeSelect(b1:Unknown b) AfterSelect(b1:Unknown b1) -> none | nothing -> none
+TreeView Nodes.RemoveAt over the selected child | shown => BeforeExpand(b:Expand) AfterExpand(b:Expand) BeforeSelect(b1:Unknown b) AfterSelect(b1:Unknown b1) -> none
+TreeView Nodes.Insert before | unshown => nothing -> b | nothing -> b
+TreeView SelectedNode = same | unshown => nothing -> b | nothing -> b
+TreeView SelectedNode = other | unshown => BeforeSelect(c:Unknown b) AfterSelect(c:Unknown c) -> c | nothing -> c
+TreeView SelectedNode without a selection | unshown => BeforeSelect(a:Unknown none) AfterSelect(a:Unknown a) -> a | nothing -> a
+TreeView Checked = true | unshown => BeforeCheck(a:False:Unknown) AfterCheck(a:True:Unknown) -> b | nothing -> b
+TreeView Checked = same | unshown => nothing -> b | nothing -> b
+TreeView CheckBoxes, Checked = true | unshown => BeforeCheck(a:False:Unknown) AfterCheck(a:True:Unknown) -> b | nothing -> b
+TreeView Expand | unshown => BeforeExpand(a:Expand) AfterExpand(a:Expand) -> b | nothing -> b
+TreeView Expand again | unshown => BeforeExpand(a:Expand) AfterExpand(a:Expand) -> b | nothing -> b
+TreeView Collapse without expanding | unshown => nothing -> b | nothing -> b
+TreeView Expand, Collapse | unshown => BeforeExpand(a:Expand) AfterExpand(a:Expand) BeforeCollapse(a:Collapse) AfterCollapse(a:Collapse) -> b | nothing -> b
+TreeView Collapse over the selected child | unshown => BeforeExpand(a:Expand) AfterExpand(a:Expand) BeforeSelect(a1:Unknown b) AfterSelect(a1:Unknown a1) BeforeCollapse(a:Collapse) BeforeSelect(a:Unknown a1) AfterSelect(a:Unknown a) AfterCollapse(a:Collapse) -> a | nothing -> a
+TreeView Collapse over the selected child | shown => BeforeExpand(a:Expand) AfterExpand(a:Expand) BeforeSelect(a1:Unknown b) AfterSelect(a1:Unknown a1) BeforeCollapse(a:Collapse) BeforeSelect(a:Unknown a1) AfterSelect(a:Unknown a) AfterCollapse(a:Collapse) -> a
+TreeView ExpandAll | unshown => BeforeExpand(a:Expand) AfterExpand(a:Expand) BeforeExpand(b:Expand) AfterExpand(b:Expand) BeforeExpand(c:Expand) AfterExpand(c:Expand) -> b | nothing -> b
+TabControl TabPages.Clear | unshown => SelectedIndexChanged(0:a) -> -1: | nothing -> -1:
+TabControl TabPages.Clear | shown => SelectedIndexChanged(0:a) -> -1:
+TabControl TabPages.RemoveAt the selected | unshown => SelectedIndexChanged(1:c) -> 1:c | nothing -> 1:c
+TabControl TabPages.RemoveAt the selected | shown => SelectedIndexChanged(1:c) -> 1:c
+TabControl TabPages.RemoveAt the first selected | unshown => SelectedIndexChanged(0:b) -> 0:b | nothing -> 0:b
+TabControl TabPages.RemoveAt the first selected | shown => SelectedIndexChanged(0:b) -> 0:b
+TabControl TabPages.RemoveAt the last selected | unshown => SelectedIndexChanged(1:b) -> 1:b | nothing -> 1:b
+TabControl TabPages.RemoveAt the last selected | shown => SelectedIndexChanged(1:b) -> 1:b
+TabControl TabPages.RemoveAt the only | shown => nothing -> -1:
+TabControl SelectedIndex = other | unshown => SelectedIndexChanged(2:c) -> 2:c | nothing -> 2:c
+TabControl SelectedIndex = -1 | unshown => SelectedIndexChanged(-1:) -> -1: | nothing -> -1:
+TabControl SelectedTab = other | unshown => SelectedIndexChanged(0:a) -> 0:a | nothing -> 0:a
+TabControl SelectTab(index) | unshown => SelectedIndexChanged(0:a) -> 0:a | nothing -> 0:a
+TabControl DeselectTab(selected) | unshown => SelectedIndexChanged(2:c) -> 2:c | nothing -> 2:c
+TrackBar Maximum below the value | unshown => ValueChanged(10) -> 10 | nothing -> 10
+TrackBar Maximum below the value | shown => ValueChanged(10) -> 10
+TrackBar Minimum above the value | unshown => ValueChanged(60) -> 60 | nothing -> 60
+TrackBar Minimum above the value | shown => ValueChanged(60) -> 60
+TrackBar Maximum below the minimum | unshown => ValueChanged(-5) -> -5 | nothing -> -5
+TrackBar Maximum below the minimum | shown => ValueChanged(-5) -> -5
+TrackBar BeginInit, Maximum below the value, EndInit | unshown => ValueChanged(10) -> 10 | nothing -> 10
+TrackBar BeginInit, Maximum below the value, EndInit | shown => ValueChanged(10) -> 10
+TrackBar SetRange below the value | unshown => ValueChanged(10) -> 10 | nothing -> 10
+TrackBar SetRange below the value | shown => ValueChanged(10) -> 10
+DateTimePicker Value = other | unshown => ValueChanged(2026-06-01 00:00:True) TextChanged -> 2026-06-01 00:00:True | nothing -> 2026-06-01 00:00:True
+DateTimePicker Value out of range | unshown => ValueChanged(1753-01-01 00:00:True) TextChanged -> 1753-01-01 00:00:True | nothing -> 1753-01-01 00:00:True
+DateTimePicker MaxDate below the value | unshown => ValueChanged(2026-01-01 00:00:True) TextChanged -> 2026-01-01 00:00:True | nothing -> 2026-01-01 00:00:True
+DateTimePicker MaxDate below the value | shown => ValueChanged(2026-01-01 00:00:True) TextChanged -> 2026-01-01 00:00:True
+DateTimePicker MinDate above the value | unshown => ValueChanged(2027-01-01 00:00:True) TextChanged -> 2027-01-01 00:00:True | nothing -> 2027-01-01 00:00:True
+DateTimePicker MinDate above the value | shown => ValueChanged(2027-01-01 00:00:True) TextChanged -> 2027-01-01 00:00:True
+DateTimePicker Text = other | unshown => ValueChanged(2026-07-04 00:00:True) TextChanged -> 2026-07-04 00:00:True | nothing -> 2026-07-04 00:00:True
+CheckBox Checked = true from Indeterminate | unshown => CheckStateChanged(True:Checked) -> True:Checked | nothing -> True:Checked
+CheckBox Checked = true from Indeterminate | shown => CheckStateChanged(True:Checked) -> True:Checked

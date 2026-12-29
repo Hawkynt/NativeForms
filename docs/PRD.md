@@ -1405,6 +1405,15 @@ strategy (may differ per platform; note exceptions inline).
         GTK and Cocoa have no such shortcuts of their own
 
 ### 7.4 Lists & selection
+- [x] Events of changes made in code (#1177): an event tells of a change that happened, once and in the order of WinForms, on
+      `ComboBox`, `ListBox`, `CheckedListBox`, `ListView`, `TreeView`, `TabControl`, `NumericUpDown`, `TrackBar`,
+      `DateTimePicker`, `CheckBox` and `RadioButton`; clearing a list tells of no selection. What is a peculiarity of WinForms
+      (nothing told before the control is shown, the first page for a removed one, `Checked = true` on an indeterminate box, …)
+      takes `Application.ControlBehavior = ControlBehavior.WindowsForms`, one switch for the application, which the importer
+      sets in every converted project, class libraries included; the toolkit's own behaviour stays the default. Bindings
+      follow in both. Acceptance: 312 changes measured on real WinForms before and after the control is shown
+      (`tests/selection-events`); `SelectionEventTests` runs them with the switch on and off and holds what differs in
+      `Fixtures/SelectionEventDifferences.txt` and `Fixtures/SelectionEventDefaults.txt`
 - [x] `ListBox` (native, or owner-drawn — §12) — items, per-item icons, wheel/keyboard scroll, `DataSource` binding,
       `SelectionMode` (None/One/MultiSimple/MultiExtended: Ctrl/Shift click + keyboard, sorted
       `SelectedIndices`, anchor ranges, caret via `FocusedIndex`); `FindString`/`FindStringExact` with
@@ -5513,6 +5522,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Converted executables get an application manifest (#602): a project that names none and has no
       `app.manifest` gets one with the Common-Controls 6.0 dependency, per-monitor v2 DPI awareness and the
       supported-OS list, in place of the dropped `EnableVisualStyles`/`SetHighDpiMode` (`ProjectImportTests`).
+- [x] Converted projects keep the event behaviour of WinForms (#1177): each project whose converted sources use the toolkit,
+      class libraries and user controls without a `Main` included, gets a `WindowsFormsBehavior.cs` with a module initializer
+      that asks for `ControlBehavior.WindowsForms`; the application's own setting wins (`ProjectImportTests`).
 - [x] Read sources in any encoding (#586): C#, resx, project and settings files with a byte-order mark,
       UTF-16 without one, an XML-declared code page, UTF-8, else the project's `CodePage` or
       `ProjectImportOptions.LegacyCodePage` (Windows-1252); staged as UTF-8 (with a byte-order mark when the
