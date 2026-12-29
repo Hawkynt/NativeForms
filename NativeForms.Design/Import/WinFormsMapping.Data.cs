@@ -1636,7 +1636,7 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("BackgroundColor", "ReadOnly", "RowHeaderWidth"),
         Enum("BorderStyle"),
-        SameWith("DataSource", "A DataTable shows its rows, a DataSet the table DataMember names."),
+        SameWith("DataSource", "A DataTable shows its rows, a DataSet the table DataMember names. A DataSet without a DataMember keeps the grid a DataGrid, which lists the tables as links."),
         Rename("ColumnHeadersVisible", "ShowColumnHeaders"),
         Rename("RowHeadersVisible", "ShowRowHeaders"),
         Rename("PreferredRowHeight", "RowHeight"),
@@ -1652,7 +1652,7 @@ public sealed partial class WinFormsMapping {
         Compat("GridLineStyle", "ShowGridLines: None hides the grid lines, Solid shows them."),
         Restructure("PreferredColumnWidth", "The width of the columns that set none."),
         Restructure("TableStyles", "The table style for DataMember, or the only one, gives the columns and its settings apply to the grid; a grid with table styles for several tables keeps them (see DataGrid). In code, TableStyles[i] is the grid itself."),
-        Drop("AllowNavigation", "DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for. While it is not false and the project's code relates tables, the grid stays a DataGrid, which has the links."),
+        Drop("AllowNavigation", "DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for. While it is not false and the project's code relates tables or reads the schema of a DataSet, the grid stays a DataGrid, which has the links."),
         Drop("FlatMode", "The grid is drawn flat, in the theme."),
         Drop("LinkColor", NoLinks),
         Drop("LinkHoverColor", NoLinks),
@@ -2222,7 +2222,7 @@ public sealed partial class WinFormsMapping {
   private static WinFormsMemberMap Restructure(string name, string how) => Translate(name, new() { Structure = how });
 
   /// <summary>Members of a grid that navigates to related rows, whose use keeps it.</summary>
-  private static IEnumerable<WinFormsMemberMap> Navigating(params string[] names) => names.Select(static n => Compat(n, Navigates));
+  private static IEnumerable<WinFormsMemberMap> Navigating(params string[] names) => names.Select(static n => Restructure(n, Navigates));
 
   /// <summary>Change events of settings the conversion folds away, which nothing raises any more.</summary>
   private static IEnumerable<WinFormsMemberMap> NoChangeEvents(string reason, params string[] names)

@@ -112,4 +112,99 @@ partial class WinFormsLegacyTests {
       }
     });
   }
+
+  /// <summary>A form that binds its grid with <paramref name="binding"/> to the set <c>data</c>, whose tables <paramref name="schema"/> makes.</summary>
+  private static string BindingForm(string binding, string schema = "data.Tables.Add(\"Customers\").Columns.Add(\"Name\"); data.Tables.Add(\"Orders\");", string members = "") => $$"""
+    using System.Collections.Generic;
+    using System.Data;
+    using System.IO;
+    using System.Linq;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Shop : Form {
+      private readonly DataSet data = new DataSet("Shop");
+      public Shop() {
+        InitializeComponent();
+        {{schema}}
+        {{binding}}
+      }
+      {{members}}
+    }
+    """;
+
+  /// <summary>A schema with two tables and a relation, as code reads it at run time.</summary>
+  private const string ReadSchema = """
+    data.ReadXmlSchema(new StringReader(@"<xs:schema id='Shop' xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:msdata='urn:schemas-microsoft-com:xml-msdata'>
+      <xs:element name='Shop' msdata:IsDataSet='true' msdata:UseCurrentLocale='true'><xs:complexType><xs:choice maxOccurs='unbounded'>
+        <xs:element name='Customers'><xs:complexType><xs:sequence><xs:element name='Name' type='xs:string' minOccurs='0'/></xs:sequence></xs:complexType></xs:element>
+        <xs:element name='Orders'><xs:complexType><xs:sequence><xs:element name='Name' type='xs:string' minOccurs='0'/></xs:sequence></xs:complexType></xs:element>
+      </xs:choice></xs:complexType></xs:element>
+      <xs:annotation><xs:appinfo><msdata:Relationship name='Placed' msdata:parent='Customers' msdata:child='Orders' msdata:parentkey='Name' msdata:childkey='Name'/></xs:appinfo></xs:annotation>
+    </xs:schema>"));
+    data.Tables["Customers"].Rows.Add("Ada");
+    """;
+
+  private static bool KeepsGrid(WinFormsConversionResult result) => result.Files["Shop.Designer.cs"].Contains("WinForms.DataGrid grid;", StringComparison.Ordinal);
+
+  [TestCase("grid.DataSource = data;")]
+  [TestCase("grid.SetDataBinding(data, \"\");")]
+  [TestCase("grid.SetDataBinding(data, null);")]
+  [TestCase("grid.DataMember = string.Empty; grid.DataSource = data;")]
+  [TestCase("DataSet other = data; grid.DataSource = other;")]
+  [TestCase("grid.DataSource = data.DefaultViewManager;")]
+  public void Given_ADataSetWithoutADataMember_When_Converted_Then_TheGridListsItsTables(string binding) {
+    var result = Convert(NavigationForm(""), BindingForm(binding));
+    ReportsNothing(result);
+    Assert.That(KeepsGrid(result), Is.True, result.Files["Shop.Designer.cs"]);
+    var grid = Field<Compat.DataGrid>(Run(result.Files), "grid");
+    grid.Expand(0);
+    Assert.That((grid.RowCount, grid.IsExpanded(0)), Is.EqualTo((1, true)));
+    grid.NavigateTo(0, "Customers");
+    Assert.That(grid.DataMember, Is.EqualTo("Customers"));
+  }
+
+  [TestCase("grid.DataSource = data; grid.DataMember = \"Customers\";")]
+  [TestCase("grid.SetDataBinding(data, \"Customers\");")]
+  [TestCase("grid.DataSource = data.Tables[0];")]
+  [TestCase("grid.AllowNavigation = false; grid.DataSource = data;")]
+  public void Given_ATableOfADataSet_When_Converted_Then_TheGridBecomesADataGridView(string binding) {
+    var result = Convert(NavigationForm(""), BindingForm(binding));
+    Assert.That(KeepsGrid(result), Is.False);
+  }
+
+  [Test]
+  public void Given_ASchemaReadAtRunTime_When_Converted_Then_ItsRelationsShowAsLinks() {
+    var result = Convert(NavigationForm(""), BindingForm("grid.SetDataBinding(data, \"Customers\");", ReadSchema));
+    ReportsNothing(result);
+    Assert.That(KeepsGrid(result), Is.True, result.Files["Shop.Designer.cs"]);
+    var grid = Field<Compat.DataGrid>(Run(result.Files), "grid");
+    grid.NavigateTo(0, "Placed");
+    Assert.That(grid.DataMember, Is.EqualTo("Customers.Placed"));
+  }
+
+  [TestCase("new Settings().ReadXml(\"a\");", "class Settings { public void ReadXml(string file) { } }")]
+  [TestCase("new DataTable().ReadXmlSchema(new StringReader(\"\"));", "")]
+  public void Given_AnXmlReaderThatFillsNoDataSet_When_Converted_Then_TheGridBecomesADataGridView(string call, string members) {
+    var result = Convert(NavigationForm(""), BindingForm("grid.DataSource = data.Tables[0];", members: "void Load2() { " + call + " } " + members));
+    Assert.That(KeepsGrid(result), Is.False);
+  }
+
+  [TestCase("grid?.Expand(-1);")]
+  [TestCase("foreach (var g in All()) g.Expand(-1);")]
+  [TestCase("if (Controls[0] is DataGrid h) h.Collapse(0);")]
+  [TestCase("Make(out var o); o.NavigateBack();")]
+  [TestCase("All().First().NavigateBack();")]
+  [TestCase("(grid.Visible ? grid : null).NavigateTo(0, \"Placed\");")]
+  [TestCase("((dynamic)grid).NavigateBack();")]
+  public void Given_NavigationOnAGridReachedInAnyWay_When_Converted_Then_TheGridIsKept(string code) {
+    var result = Convert(NavigationForm(""), BindingForm("", members: "IEnumerable<DataGrid> All() { yield return grid; } void Make(out DataGrid g) { g = grid; } void Go() { " + code + " }"));
+    ReportsNothing(result);
+    Assert.That(KeepsGrid(result), Is.True);
+  }
+
+  [Test]
+  public void Given_OtherControlsThatExpand_When_Converted_Then_TheGridBecomesADataGridView() {
+    var result = Convert(NavigationForm(""), BindingForm("", members: "TreeView tree = new TreeView(); void Go() { tree.ExpandAll(); tree.Nodes[0].Expand(); tree.Nodes[0].Collapse(true); }"));
+    Assert.That(KeepsGrid(result), Is.False);
+  }
 }

@@ -688,6 +688,9 @@ public partial class BindingSource : Component, IList, INotifyListChanged, INoti
     };
     if (change is not null)
       this.OnInnerListChanged(sender, change);
+    else
+      // A field of the rows came, changed or went.
+      _currencyManager?.OnMetaDataChanged(EventArgs.Empty);
   }
 
   private void OnInnerCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)

@@ -2346,13 +2346,14 @@ code-behind, so the reference pack is not needed. Each change is in the report w
 - **A `DataGrid` the project keeps** (#1135): code that uses what only the original has makes the project keep its grids, table styles and
   column styles, as the compatibility package's classes of these names. That is code that sets the caption, `AllowSorting` or
   `PreferredColumnWidth`, reads `ListManager` or the scroll bars, overrides an editing hook, adds table styles for several tables, binds a
-  relation (`Customers.Orders`), navigates to related rows (`Expand`, `NavigateTo`, `Navigate` and the like), relates its tables while a
-  grid allows navigation (#1136) or derives a class from a column style. The report names what it was. The package's `DataGrid` is a
+  relation (`Customers.Orders`), navigates to related rows (`Expand`, `NavigateTo`, `Navigate` and the like), relates its tables or
+  reads the schema of a `DataSet` (`ReadXmlSchema`, `ReadXml`) while a grid allows navigation (#1136), shows a `DataSet` without a `DataMember` (#1153) or derives a class from a column style. The report names what it was. The package's `DataGrid` is a
   `DataGridView`: it draws the caption inside its bounds, applies the table style of the table it shows, and lets a class deriving from a
   column style paint, read, edit and commit its cells in `Paint`, `GetColumnValueAtRow`, `Edit` and `Commit`. Its rows and its
   current row are those of the `BindingContext`'s `CurrencyManager`. A row
   with related rows expands to show a link per relation; a link leads to the related rows, with the row left as a parent row under the
-  caption and the caption's button leading back.
+  caption and the caption's button leading back. A `DataSet` without a `DataMember` is one row whose links are its tables. A screen reader
+  reaches the links, the parent rows and the caption's buttons.
 Code-behind that calls the WinForms runtime API converts unguarded: `Application` (`DoEvents`,
 `StartupPath`, `ProductName`, `OpenForms`, `ThreadException`, `Idle`, `ApplicationExit`), `MessageBox.Show`
 with every overload including default button and options, `Invoke`/`BeginInvoke`/`EndInvoke`, the
