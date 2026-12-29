@@ -57,7 +57,7 @@ public sealed class ScatterRenderer : ChartRenderer {
             continue;
 
           var pixel = context.ToPixel(context.PlotX(series, i), point.Y, series.YAxisType);
-          geometry.AddMarker(pixel, Rectangle.Empty, point.Color.IsEmpty ? series.EffectiveColor : point.Color, i);
+          geometry.AddMarker(pixel, Rectangle.Empty, series.ColorOf(i), i);
           geometry.AddHit(new(pixel.X - hit, pixel.Y - hit, hit * 2, hit * 2), i);
           context.AddLabel(series, i, pixel);
         }
@@ -98,7 +98,7 @@ public sealed class ScatterRenderer : ChartRenderer {
         var share = largest > smallest ? Math.Sqrt(Math.Clamp((measure - smallest) / (largest - smallest), 0, 1)) : 1;
         var radius = (int)Math.Round(minRadius + share * (maxRadius - minRadius));
         var box = new Rectangle(pixel.X - radius, pixel.Y - radius, radius * 2, radius * 2);
-        geometry.AddMarker(pixel, box, point.Color.IsEmpty ? series.EffectiveColor : point.Color, i);
+        geometry.AddMarker(pixel, box, series.ColorOf(i), i);
         geometry.AddHit(box, i);
         if (series.OptionsOrDefault.BubbleUseSizeForLabel && point.ShownLabel is null && (series.IsValueShownAsLabel || point.IsValueShownAsLabel || context.ShowDataLabels))
           context.AddLabel(series, i, Chart.FormatNumber(point.Value(1, 0), point.LabelFormat), pixel, box);

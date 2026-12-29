@@ -22,6 +22,33 @@ public partial class ChartPoint {
     this.Repaint();
   }
 
+  /// <summary>Whether the legend lists the point, where it lists points (pies); unset, as every value here, the series'.</summary>
+  public bool IsVisibleInLegend {
+    get => _look?.InLegend ?? (this.Parent as ChartSeries)?.IsVisibleInLegend ?? true;
+    set {
+      if (_look?.InLegend != value)
+        this.Change(ref this.OwnLook.InLegend, value);
+    }
+  }
+
+  /// <summary>The tip of the point's item in the legend.</summary>
+  public string LegendToolTip {
+    get => _look?.LegendToolTip ?? (this.Parent as ChartSeries)?.LegendToolTip ?? string.Empty;
+    set {
+      if (_look?.LegendToolTip != value)
+        this.Change(ref this.OwnLook.LegendToolTip, value);
+    }
+  }
+
+  /// <summary>The tip of the point's value label.</summary>
+  public string LabelToolTip {
+    get => _look?.LabelToolTip ?? (this.Parent as ChartSeries)?.LabelToolTip ?? string.Empty;
+    set {
+      if (_look?.LabelToolTip != value)
+        this.OwnLook.LabelToolTip = value;
+    }
+  }
+
   /// <summary>The line around the point's shape; unset, as every value here, the series'.</summary>
   public Color BorderColor {
     get => _look?.BorderColor ?? (this.Parent as ChartSeries)?.BorderColor ?? default;

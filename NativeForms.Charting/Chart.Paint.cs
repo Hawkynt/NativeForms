@@ -457,7 +457,11 @@ public partial class Chart {
       var alignment = layout.Edge switch {
         AxisEdge.Left => ContentAlignment.MiddleLeft,
         AxisEdge.Right => ContentAlignment.MiddleRight,
-        _ => ContentAlignment.MiddleCenter,
+        _ => axis.TitleAlignment switch {
+          ChartAlignment.Near => ContentAlignment.MiddleLeft,
+          ChartAlignment.Far => ContentAlignment.MiddleRight,
+          _ => ContentAlignment.MiddleCenter,
+        },
       };
       g.DrawText(axis.Title, axis.TitleFont ?? this.Font, axis.TitleColor.IsEmpty ? theme.ControlText : axis.TitleColor, layout.TitleBounds, alignment, TextTrimming.Ellipsis);
     }

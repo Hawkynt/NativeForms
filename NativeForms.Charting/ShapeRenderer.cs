@@ -12,6 +12,8 @@ public abstract class ShapeRenderer : ChartRenderer {
   /// <summary>Whether the points of a series, rather than the series, carry the palette's colours and the legend's items (as a pie's slices do).</summary>
   protected virtual bool ColorsByPoint => false;
 
+  internal bool GivesPointsColors => this.ColorsByPoint;
+
   /// <summary>Adds the shapes of the context's series to <see cref="ChartRenderContext.Shapes"/>.</summary>
   protected abstract void LayoutShapes(ChartRenderContext context, ChartShapes shapes);
 
@@ -67,8 +69,7 @@ public abstract class ShapeRenderer : ChartRenderer {
     if (this.ColorsByPoint)
       return Renderers.PieRenderer.SliceColor(series, index);
 
-    var own = series.Points.Items[index].Color;
-    return own.IsEmpty ? series.EffectiveColor : own;
+    return series.ColorOf(index);
   }
 
   /// <summary>The name of a point: its axis label, the axis' category at its index, or its X value (its number when it has none).</summary>

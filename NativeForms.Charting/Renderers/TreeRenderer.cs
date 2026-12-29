@@ -24,6 +24,11 @@ public abstract class TreeRenderer : ShapeRenderer {
     var place = 0;
     foreach (var index in ChartTree.TopLevel(series)) {
       var point = series.Points.Items[index];
+      if (!point.IsVisibleInLegend) {
+        ++place;
+        continue;
+      }
+
       items.Add(new() {
         Text = point.LegendText ?? point.ShownAxisLabel ?? (index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture),
         Color = point.Color.IsEmpty ? series.Chart?.PaletteColor(place) ?? series.EffectiveColor : point.Color,

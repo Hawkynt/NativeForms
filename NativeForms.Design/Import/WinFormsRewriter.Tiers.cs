@@ -104,6 +104,10 @@ internal sealed partial class WinFormsRewriter {
       return true;
     if (this.IsButtonColourReset(assignment))
       return false; // TranslateStatement writes it
+    if (_initializing && this.IsFontReset(assignment)) {
+      this.Record(statement, "Font", "Left out: a control takes the font of its parent anyway.");
+      return true;
+    }
 
     var subscription = assignment.Kind() is SyntaxKind.AddAssignmentExpression or SyntaxKind.SubtractAssignmentExpression;
     if (!subscription && !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) || !(IsPure(value) || subscription && IsHandler(value)))
@@ -128,14 +132,21 @@ internal sealed partial class WinFormsRewriter {
       _ => false,
     };
 
+    // An enum parsed from a text is as good as its name.
     static bool IsPure(ExpressionSyntax expression) => expression.DescendantNodesAndSelf().All(static n => n
-      is LiteralExpressionSyntax or IdentifierNameSyntax or MemberAccessExpressionSyntax or QualifiedNameSyntax or AliasQualifiedNameSyntax
+      is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Parse" }, ArgumentList.Arguments: [{ Expression: TypeOfExpressionSyntax }, ..] } or ArgumentListSyntax or ArgumentSyntax
+      or LiteralExpressionSyntax or IdentifierNameSyntax or MemberAccessExpressionSyntax or QualifiedNameSyntax or AliasQualifiedNameSyntax
       or ThisExpressionSyntax or BaseExpressionSyntax or ParenthesizedExpressionSyntax or CastExpressionSyntax or PredefinedTypeSyntax
       or BinaryExpressionSyntax or DefaultExpressionSyntax or TypeOfExpressionSyntax or GenericNameSyntax or TypeArgumentListSyntax
       or PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.UnaryMinusExpression or (int)SyntaxKind.LogicalNotExpression or (int)SyntaxKind.BitwiseNotExpression });
 
     static string Simple(string type) => type[(type.LastIndexOf('.') + 1)..];
   }
+
+  /// <summary><c>control.Font = null</c>, which gives a control its parent's font again; a NativeForms font is never null.</summary>
+  private bool IsFontReset(AssignmentExpressionSyntax node)
+    => node is { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Right.RawKind: (int)SyntaxKind.NullLiteralExpression, Parent: ExpressionStatementSyntax }
+      && model.GetSymbolInfo(node.Left).Symbol is IPropertySymbol { Name: "Font", ContainingType: { } owner } && owner.ToDisplayString() == Forms + ".Control";
 
   /// <summary>A statement that uses a Translate member, as the statements its rule makes, or <see langword="null"/> to leave it as it is.</summary>
   private string[]? TranslateStatement(ExpressionStatementSyntax statement) {
@@ -345,10 +356,13 @@ internal sealed partial class WinFormsRewriter {
       return true;
 
     if (statement.Expression is not InvocationExpressionSyntax { Expression: var callee, ArgumentList.Arguments: var arguments }
-        || Member(callee) is not var (receiver, name, node) || !IsPlain(receiver) || arguments.Any(static a => !IsPlain(a.Expression))
-        || model.GetSymbolInfo(node).Symbol is not IMethodSymbol { IsStatic: false } method
-        || method.ContainingType?.ContainingNamespace?.ToDisplayString() != Forms
-        || this.TierOwner(receiver, node, method) is not { } owner || Mapping.FindMethod(owner, name) is not { Kind: WinFormsMemberKind.Drop } map)
+        || Member(callee) is not var (receiver, name, node) || !IsPlain(receiver) && !(receiver is not null && this.IsChartElement(receiver)) || arguments.Any(static a => !IsPlain(a.Expression)))
+      return false;
+
+    var method = model.GetSymbolInfo(node).Symbol as IMethodSymbol;
+    if (method is null ? receiver is null || !this.IsChartElement(receiver) : method.IsStatic || method.ContainingType?.ContainingNamespace?.ToDisplayString() != Forms)
+      return false;
+    if (this.TierOwner(receiver, node, method) is not { } owner || Mapping.FindMethod(owner, name) is not { Kind: WinFormsMemberKind.Drop } map)
       return false;
 
     this.Record(statement, $"{owner[(owner.LastIndexOf('.') + 1)..]}.{name}", "Dropped: " + (map.Note ?? "NativeForms has no such call."));

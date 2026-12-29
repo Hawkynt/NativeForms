@@ -194,6 +194,9 @@ internal sealed class ChartLook {
   public ChartPieLabelStyle? PieLabels;
   public bool? Exploded;
   public ChartCustomProperties? Custom;
+  public string? LegendToolTip, LabelToolTip;
+  public bool? InLegend;
+  public ChartColorPalette Palette = ChartColorPalette.Custom;
 
   public ChartLook Clone() {
     var copy = (ChartLook)this.MemberwiseClone();

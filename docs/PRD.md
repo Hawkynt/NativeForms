@@ -2748,6 +2748,8 @@ strategy (may differ per platform; note exceptions inline).
     and callout lines of DataVisualization (`ChartSmartLabelTests`)
   - [x] Empty points (#1098): `ChartSeries.EmptyPointStyle` draws lines, areas and markers over a gap, between the values around it
     or at 0 (`ChartEmptyPointTests`)
+  - [x] Seldom used chart members (#1098): palettes for the points of a series, tips of legend items, value labels and axes,
+    points left out of the legend, dashed axis lines, one label size for all axes (`ChartLastMembersTests`)
   - [x] Chart data manipulator (#1098): `Chart.DataManipulator` and `ChartSeries.Sort` sort, fill, filter, group and copy the
     points of series as DataVisualization does, with mean, median, variance, covariance and correlation
     (`ChartDataManipulatorTests`)

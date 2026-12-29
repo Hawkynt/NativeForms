@@ -48,6 +48,9 @@ public sealed class PieRenderer : ChartRenderer {
         continue;
       }
 
+      if (!point.IsVisibleInLegend)
+        continue;
+
       items.Add(new LegendItem {
         Text = point.LegendText ?? point.ShownAxisLabel ?? (series.Indexed || chart is null ? (i + 1).ToString(System.Globalization.CultureInfo.CurrentCulture) : chart.AreaOf(series).XAxis.FormatValue(point.XValue)),
         Color = SliceColor(series, i),
@@ -102,7 +105,7 @@ public sealed class PieRenderer : ChartRenderer {
     if (!point.Color.IsEmpty)
       return point.Color;
 
-    return series.Chart?.PaletteColor(index) ?? series.EffectiveColor;
+    return series.Palette != ChartColorPalette.Custom ? series.ColorOf(index) : series.Chart?.PaletteColor(index) ?? series.EffectiveColor;
   }
 
   private static bool Counts(ChartPoint point) => !point.IsEmpty && !point.Hidden && double.IsFinite(point.Y) && point.Y != 0;

@@ -77,6 +77,12 @@ internal sealed partial class WinFormsRewriter {
             return declaration.Type.IsVar ? this.ChartingType(declarator.Initializer?.Value) : this.ChartingName(declaration.Type);
           case ParameterSyntax parameter:
             return this.ChartingName(parameter.Type);
+          case ForEachStatementSyntax { Type.IsVar: false } each:
+            return this.ChartingName(each.Type);
+          case ForEachStatementSyntax each when this.ChartingType(each.Expression) is { } all && all.EndsWith("[]", StringComparison.Ordinal):
+            return all[..^2];
+          case SingleVariableDesignationSyntax { Parent: DeclarationPatternSyntax pattern }:
+            return this.ChartingName(pattern.Type);
         }
     return symbol is null && _fields.TryGetValue(name.Identifier.ValueText, out var type) && IsChartingSource(type) ? Simple(type) : null;
   }
@@ -252,12 +258,43 @@ internal sealed partial class WinFormsRewriter {
       }
 
     var owner = other switch {
-      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment" or "TextAlignment" or "TextLineAlignment" } member => this.ChartingOwner(member.Expression),
-      IdentifierNameSyntax { Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment" or "TextAlignment" or "TextLineAlignment", Parent.Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax creation } }
-        when this.ChartingName(creation.Type) is { } created => ChartingSource + "." + created,
+      MemberAccessExpressionSyntax { Name.Identifier.ValueText: var name } member when IsAlignment(name) => this.ChartingOwner(member.Expression),
+      IdentifierNameSyntax { Identifier.ValueText: var name, Parent.Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax creation } }
+        when IsAlignment(name) && this.ChartingName(creation.Type) is { } created => ChartingSource + "." + created,
       _ => null,
     };
     return owner is null ? null : ParseExpression($"global::{ChartingTarget}.ChartAlignment.{node.Name}").WithTriviaFrom(node);
+  }
+
+  private static bool IsAlignment(string member) => member is "Alignment" or "TitleAlignment" or "HeaderAlignment" or "TextAlignment" or "TextLineAlignment";
+
+  /// <summary>
+  /// A GDI+ StringAlignment that is not written out (parsed from a list, held in a variable) and set to one of a chart
+  /// element, as the charting package's with the same value; <see langword="null"/> for any other assignment.
+  /// </summary>
+  private SyntaxNode? ChartingAlignment(AssignmentExpressionSyntax node, AssignmentExpressionSyntax visited) {
+    if (!this.Charting || node.Left is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: var name } member || !IsAlignment(name)
+        || node.Right.DescendantNodesAndSelf().OfType<MemberAccessExpressionSyntax>().Any(m => this.ChartingAlignment(m) is not null)
+        || model.GetTypeInfo(node.Right).Type?.ToDisplayString() != "System.Drawing.StringAlignment" || this.ChartingOwner(member.Expression) is null)
+      return null;
+
+    this.Record(node, name, $"Cast to {ChartingTarget}.ChartAlignment, which has the same values.");
+    return visited.WithRight(ParseExpression($"(global::{ChartingTarget}.ChartAlignment)({visited.Right.WithoutTrivia()})").WithTriviaFrom(visited.Right));
+  }
+
+  /// <summary>
+  /// A font read from a chart element, which has none of its own until one is set: then the default font stands in, as
+  /// in DataVisualization. <see langword="null"/> for any other member.
+  /// </summary>
+  private SyntaxNode? ChartingFont(MemberAccessExpressionSyntax node) {
+    if (!this.Charting || node.Name.Identifier.ValueText is not ("Font" or "TitleFont" or "HeaderFont") || !IsRead(node)
+        || node.Parent is BinaryExpressionSyntax { RawKind: (int)SyntaxKind.EqualsExpression or (int)SyntaxKind.NotEqualsExpression or (int)SyntaxKind.CoalesceExpression } or IsPatternExpressionSyntax
+        || node.Parent is AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax target } && this.ChartingOwner(target.Expression) is not null
+        || this.ChartingOwner(node.Expression) is not { } owner || Simple(owner) == "Chart" || Mapping.FindProperty(owner, node.Name.Identifier.ValueText) is not { Conversion: WinFormsConversion.Font })
+      return null;
+
+    this.Record(node, node.Name.Identifier.ValueText, "None until it is set; the default font stands in.");
+    return ParseExpression($"({base.VisitMemberAccessExpression(node)!.WithoutTrivia()} ?? global::{Toolkit}.Control.DefaultFont)").WithTriviaFrom(node);
   }
 
   /// <summary>

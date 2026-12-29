@@ -626,7 +626,7 @@ public sealed class ChartRenderContext {
     }
 
     // Inside a shape the text's ink follows the fill, not the background.
-    var fill = point.Color.IsEmpty ? series.EffectiveColor : point.Color;
+    var fill = series.ColorOf(index);
     geometry.AddLabel(text, box, index, size.Width <= inside.Width && size.Height <= inside.Height ? ShapeRenderer.InkOn(this, fill) : default, inside.IsEmpty ? anchor : SeriesGeometry.Fixed);
   }
 

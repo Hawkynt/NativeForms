@@ -319,7 +319,14 @@ public partial class Chart {
     if (context.GroupCount == 1)
       context.Use(0).AdjustRanges(context);
     this.Companion?.AdjustRanges(context);
+    ApplyViews(context);
     this.LayoutAxes(context, font, allIndexed, showsValues, usesSecondary || area.Y2Axis.Visible);
+    if (area.IsSameFontSizeForAllAxes && SmallestLabels(area) is > 0 and var smallest) {
+      _labelSize = smallest;
+      this.LayoutAxes(context, font, allIndexed, showsValues, usesSecondary || area.Y2Axis.Visible);
+      _labelSize = float.MaxValue;
+    }
+
     for (var g = 0; g < context.GroupCount; ++g)
       context.Use(g).Layout(context);
     context.Labels = LabelArranger.Arrange(this, context);
@@ -593,7 +600,6 @@ public partial class Chart {
     x.Layout.Shown = x.Visible;
     y.Layout.Shown = y.Visible && showValues;
     y2.Layout.Shown = showSecondary;
-    ApplyViews(context);
     bounds = this.WithoutBars(bounds, area);
     x.Layout.Min = context.XMin;
     x.Layout.Max = context.XMax;

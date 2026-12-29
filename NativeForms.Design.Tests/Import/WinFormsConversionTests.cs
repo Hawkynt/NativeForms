@@ -2836,6 +2836,84 @@ internal sealed class WinFormsConversionTests {
     Assert.That(result.Files["Report.cs"], Does.Contain("chart1.SaveImage(System.IO.Stream.Null, (__picture, __stream) => __picture.Save(__stream, ").And.Contain("PrintPaint(ev.Graphics, place)").And.Contain("PrintPaint(g.Surface, "));
   }
 
+  // #1098: what Microsoft's chart samples use here and there.
+  [Test]
+  public void Given_a_chart_with_seldom_used_members_Then_it_converts_and_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.BeginInit();
+            chart1.AntiAliasing = (AntiAliasingStyles)System.Enum.Parse(typeof(AntiAliasingStyles), this.Text, true);
+            chart1.BorderColor = System.Drawing.Color.Red;
+            chart1.BorderWidth = 2;
+            chart1.BorderDashStyle = ChartDashStyle.Dash;
+            foreach (Series each in chart1.Series) {
+              each.BorderWidth = 3;
+              if (each.Enabled)
+                each.Palette = ChartColorPalette.Fire;
+            }
+            foreach (var zone in chart1.ChartAreas)
+              zone.AxisX.IsReversed = true;
+            chart1.ChartAreas[0].AxisY.RoundAxisValues();
+            chart1.ChartAreas[0].IsSameFontSizeForAllAxes = true;
+            chart1.ChartAreas[0].AxisX.LineDashStyle = ChartDashStyle.Dot;
+            chart1.ChartAreas[0].AxisX.ToolTip = "Months";
+            chart1.Series[0].LegendToolTip = chart1.Series[0].LabelToolTip = "#VALY";
+            DataPoint point = new DataPoint(chart1.Series[0]);
+            point.IsVisibleInLegend = false;
+            float right = chart1.ChartAreas[0].Position.Right + chart1.ChartAreas[0].Position.Size.Width;
+            var align = (System.Drawing.StringAlignment)System.Enum.Parse(typeof(System.Drawing.StringAlignment), "Far", true);
+            chart1.Legends[0].Alignment = align;
+            float size = chart1.Legends[0].Font.SizeInPoints;
+            System.Drawing.Font title = chart1.ChartAreas[0].AxisX.TitleFont;
+            chart1.EndInit();
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+    Assert.That(result.Files["Report.cs"], Does.Contain("each.LineWidth = 3").And.Contain("each.Visible").And.Contain("chart1.BorderlineWidth = 2").And.Not.Contain("AntiAliasing").And.Not.Contain("chart1.EndInit"));
+  }
+
+  // A font set to null is the parent's again, and TreeNodeCollection.Add told the index.
+  [Test]
+  public void Given_a_font_reset_and_the_index_of_an_added_node_Then_both_convert_and_compile() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Page.Designer.cs"] = """
+        namespace Shop;
+        partial class Page {
+          private System.Windows.Forms.Panel panel1;
+          private System.Windows.Forms.TreeView tree;
+          private void InitializeComponent() {
+            this.panel1 = new System.Windows.Forms.Panel();
+            this.tree = new System.Windows.Forms.TreeView();
+            this.panel1.Font = null;
+            this.panel1.Name = "panel1";
+            this.Controls.Add(this.panel1);
+            this.Controls.Add(this.tree);
+          }
+        }
+        """,
+      ["Page.cs"] = """
+        using System.Windows.Forms;
+        namespace Shop;
+        public partial class Page : Form {
+          public Page() {
+            InitializeComponent();
+            int index = tree.Nodes.Add(new TreeNode("a"));
+            index = tree.Nodes[index].Nodes.Add(new TreeNode("b"));
+            tree.Nodes.Add(new TreeNode("c"));
+            panel1.Font = null;
+            this.Font = null;
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Files["Page.cs"], Does.Contain("panel1.ResetFont();").And.Contain("this.ResetFont();").And.Contain("Add(new TreeNode(\"b\")).Index;").And.Contain("Add(new TreeNode(\"c\"));"));
+    Assert.That(result.Files["Page.Designer.cs"], Does.Not.Contain("Font"));
+  }
+
   // #1098: points sorted, filled, filtered and grouped, and their statistics.
   [Test]
   public void Given_a_chart_whose_points_are_manipulated_Then_it_converts_and_compiles() {

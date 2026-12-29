@@ -100,6 +100,18 @@ public partial class ChartArea : ChartSurfaceElement {
     }
   }
 
+  /// <summary>Whether <see cref="ChartAxis.IsLabelAutoFit"/> gives the labels of all axes the size of the smallest.</summary>
+  public bool IsSameFontSizeForAllAxes {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+
   /// <summary>Where the plot is, in percent of the area; automatic leaves the axes the room their labels need.</summary>
   public ChartElementPosition InnerPlotPosition {
     get => this.InnerPlace ??= new(this);

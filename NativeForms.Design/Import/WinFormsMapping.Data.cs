@@ -1893,6 +1893,9 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Chart", "Control", ChartTarget + "Chart") with {
       Note = "Series of every 2-D type but polar, range bar, range column, error bar and three line break.",
       Properties = [
+        Rename("BorderColor", "BorderlineColor"),
+        Rename("BorderWidth", "BorderlineWidth"),
+        Rename("BorderDashStyle", "BorderlineDashStyle"),
         ..Same("BorderlineColor", "BorderlineWidth", "BorderlineDashStyle", "BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "BorderSkin", "Images", "Printing", "Serializer", "DataManipulator"),
         Rename("Palette", "ColorPalette"),
         Rename("PaletteCustomColors", "CustomColors"),
@@ -1909,6 +1912,8 @@ public sealed partial class WinFormsMapping {
         ..Same("ChartAreas.Add", "Series.Add", "Legends.Add", "Titles.Add", "Annotations.Add", "Images.Add", "ResetAutoValues", "SaveImage", "LoadTemplate"),
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+        Drop("BeginInit", NoIsupportInitialize),
+        Drop("EndInit", NoIsupportInitialize),
       ],
     },
     Map(Charting + "PrintingManager", null, ChartTarget + "ChartPrinting") with {
@@ -1944,7 +1949,7 @@ public sealed partial class WinFormsMapping {
         SameWith("Position", "In percent of the chart, as in Windows Forms."),
         SameWith("InnerPlotPosition", "In percent of the area, as in Windows Forms."),
         SameWith("Area3DStyle", "Kept; the area is drawn flat so far."),
-        ..Same("CursorX", "CursorY", "Axes", "AlignWithChartArea", "AlignmentOrientation", "AlignmentStyle"),
+        ..Same("CursorX", "CursorY", "Axes", "AlignWithChartArea", "AlignmentOrientation", "AlignmentStyle", "IsSameFontSizeForAllAxes"),
       ],
       Methods = [..Same("RecalculateAxesScale")],
     },
@@ -1962,14 +1967,14 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map(Charting + "ElementPosition", null, ChartTarget + "ChartElementPosition") with {
-      Properties = [..Same("Auto", "X", "Y", "Width", "Height")],
+      Properties = [..Same("Auto", "X", "Y", "Width", "Height", "Right", "Bottom", "Size")],
       Methods = [..Same("ToRectangleF", "FromRectangleF")],
     },
     // WinForms names its axes; a NativeForms axis is the area's XAxis, YAxis or Y2Axis.
     Map(Charting + "Axis", Charting + "ChartNamedElement", ChartTarget + "ChartAxis") with {
       InheritsMembers = false,
       Properties = [
-        ..Same("AxisName", "Name", "Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Enabled", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "MajorTickMark", "MinorTickMark", "CustomLabels", "ScaleView", "ScrollBar", "LabelStyle", "StripLines",
+        ..Same("AxisName", "Name", "Tag", "Title", "TitleAlignment", "ToolTip", "LineDashStyle", "LineColor", "LineWidth", "Minimum", "Maximum", "Enabled", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "MajorTickMark", "MinorTickMark", "CustomLabels", "ScaleView", "ScrollBar", "LabelStyle", "StripLines",
           "IsLabelAutoFit", "LabelAutoFitStyle", "LabelAutoFitMinFontSize", "LabelAutoFitMaxFontSize",
           "Crossing", "IsMarksNextToAxis", "ArrowStyle", "LogarithmBase", "IsInterlaced", "InterlacedColor", "ScaleBreakStyle"),
         SameWith("IntervalAutoMode", "Left alone, a value axis takes as many steps as it has room for (VariableCount)."),
@@ -1981,7 +1986,7 @@ public sealed partial class WinFormsMapping {
           Get = "({target}.ScaleType == global::Hawkynt.NativeForms.Charting.ChartScaleType.Logarithmic)",
         }),
       ],
-      Methods = [..Same("StripLines.Add", "CustomLabels.Add", "ValueToPixelPosition", "PixelPositionToValue", "ValueToPosition", "PositionToValue"), Rename("GetPosition", "ValueToPosition")],
+      Methods = [..Same("StripLines.Add", "CustomLabels.Add", "ValueToPixelPosition", "PixelPositionToValue", "ValueToPosition", "PositionToValue"), Rename("GetPosition", "ValueToPosition"), Drop("RoundAxisValues", "A category axis with numbers or dates always starts and ends at a whole step.")],
     },
     Map(Charting + "AxisScaleBreakStyle", null, ChartTarget + "ChartScaleBreakStyle") with {
       Properties = [..Same("Enabled", "BreakLineStyle", "Spacing", "MaxNumberOfBreaks", "CollapsibleSpaceThreshold", "StartFromZero", "LineColor", "LineWidth", "LineDashStyle")],
@@ -2034,7 +2039,7 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Series", Charting + "DataPointCustomProperties", ChartTarget + "ChartSeries") with {
       Note = "An imported series keeps the WinForms look: a column series of 1-pixel lines without markers unless it says otherwise.",
       Properties = [
-        ..Same("ChartType", "ChartArea", "Legend", "LegendText", "IsVisibleInLegend", "IsValueShownAsLabel", "LabelFormat", "LabelForeColor", "Color", "BorderColor", "MarkerStyle", "MarkerSize", "MarkerColor", "ToolTip", "IsXValueIndexed", "YAxisType", "XValueType", "YValueType"),
+        ..Same("Palette", "LegendToolTip", "LabelToolTip", "ChartType", "ChartArea", "Legend", "LegendText", "IsVisibleInLegend", "IsValueShownAsLabel", "LabelFormat", "LabelForeColor", "Color", "BorderColor", "MarkerStyle", "MarkerSize", "MarkerColor", "ToolTip", "IsXValueIndexed", "YAxisType", "XValueType", "YValueType"),
         ..Same("BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "MarkerImage", "MarkerImageTransparentColor", "SmartLabelStyle", "EmptyPointStyle", "ShadowColor", "ShadowOffset", "MarkerBorderColor", "MarkerBorderWidth", "MarkerStep", "LabelAngle", "LabelBackColor", "LabelBorderColor", "LabelBorderWidth", "LabelBorderDashStyle", "CustomProperties", "Label", "AxisLabel"),
         Rename("BorderWidth", "LineWidth"),
         Rename("BorderDashStyle", "LineStyle"),
@@ -2051,7 +2056,7 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "DataPoint", Charting + "DataPointCustomProperties", ChartTarget + "ChartPoint") with {
       InheritsMembers = false,
       Properties = [
-        ..Same("Tag", "XValue", "YValues", "Label", "AxisLabel", "LegendText", "ToolTip", "Color", "MarkerStyle", "IsValueShownAsLabel", "IsEmpty"),
+        ..Same("LegendToolTip", "LabelToolTip", "IsVisibleInLegend", "Tag", "XValue", "YValues", "Label", "AxisLabel", "LegendText", "ToolTip", "Color", "MarkerStyle", "IsValueShownAsLabel", "IsEmpty"),
         ..Same("BorderColor", "BorderWidth", "BorderDashStyle", "BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "MarkerImage", "MarkerImageTransparentColor", "MarkerSize", "MarkerColor", "MarkerBorderColor", "MarkerBorderWidth",
           "LabelFormat", "LabelForeColor", "LabelAngle", "LabelBackColor", "LabelBorderColor", "LabelBorderWidth", "LabelBorderDashStyle", "CustomProperties"),
         Convert("Font", WinFormsConversion.Font),

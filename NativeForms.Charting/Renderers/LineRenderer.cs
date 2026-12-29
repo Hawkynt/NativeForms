@@ -52,7 +52,7 @@ public sealed class LineRenderer : ChartRenderer {
 
       geometry.AddPath(pixel);
       previous = pixel;
-      geometry.AddMarker(pixel, Rectangle.Empty, point.Color.IsEmpty ? series.EffectiveColor : point.Color, i);
+      geometry.AddMarker(pixel, Rectangle.Empty, series.ColorOf(i), i);
       geometry.AddHit(new(pixel.X - hit, pixel.Y - hit, hit * 2, hit * 2), i);
       context.AddLabel(series, i, pixel);
     }

@@ -139,9 +139,9 @@ public partial class Chart {
     var plot = context.PlotArea;
     var (level, line) = (IsLevel(axis), axis.Layout.Line);
     if (level)
-      g.DrawLine(color, plot.Left, line, plot.Right, line, width);
+      g.DrawLine(color, plot.Left, line, plot.Right, line, width, ToDash(axis.LineDashStyle));
     else
-      g.DrawLine(color, line, plot.Top, line, plot.Bottom, width);
+      g.DrawLine(color, line, plot.Top, line, plot.Bottom, width, ToDash(axis.LineDashStyle));
     if (axis.ArrowStyle == ChartAxisArrowStyle.None)
       return;
 
