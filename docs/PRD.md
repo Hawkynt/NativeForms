@@ -4694,8 +4694,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `WinFormsDrawingConversionTests`).
 - [x] GDI+ members with no counterpart for good are out of scope with their reason (#768, `GdiPlusMapping.OutOfScopeNotes`):
       metafiles (`Metafile` and its headers, record types, `EnumerateMetafile`, `AddMetafileComment`), drawing on or
-      capturing the screen (`CopyFromScreen`, `CopyPixelOperation`, the reversible frames of `ControlPaint`), font
-      collections (`InstalledFontCollection`, `PrivateFontCollection`), device-context state and cached device
+      capturing the screen (`CopyFromScreen`, `CopyPixelOperation`, the reversible frames of `ControlPaint`), device-context state and cached device
       bitmaps (`GetContextInfo`, `CachedBitmap`), toolbox pictures (`ToolboxBitmapAttribute`; `ControlPaint`'s grab
       handles and frames are drawn), icons inside executables (`Icon.ExtractIcon`), digit
       substitution (`StringDigitSubstitute`), and `ControlPaint`'s HBITMAP masks with the Win32 handles. Whole types
@@ -4853,6 +4852,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       GDI+ 10.0.26100 on Windows Server 2025; a translucent blurred pixel may differ by one step. Lines are counted
       as the platform breaks the text, and scaled effect parts leave out GDI+'s half-pixel shift
       (`WinFormsDrawingOverloadTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+'s font collections in the compatibility package (#768): `InstalledFontCollection`, `FontFamily.Families` and
+      `GetFamilies` list the platform's outline families (`IPlatformBackend.GetFontFamilies`: GDI, fontconfig, Core
+      Text), sorted; `PrivateFontCollection` takes TrueType and OpenType files and memory, reads the family names from
+      them and lends them to the process (`IPlatformBackend.AddFont`: `AddFontMemResourceEx`, fontconfig's application
+      fonts, Core Text's process scope) until it ends, so a font finds them by name too; `FontFamily(name, collection)`
+      and `GetName(language)` from the font's own names. Names and exceptions follow GDI+ 10.0.26100. A variable font is
+      there under its own name, without its named instances; `new FontFamily(name)` still takes a name that is not
+      installed (`WinFormsFontCollectionTests`, `NativeFontTableTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+'s pen settings in the compatibility package (#768, `PenType`, `PenAlignment`, GDI+'s values): `PenType` tells
       the kind of brush the pen was made from (solid colour, hatch, texture, path or linear gradient); a pen
       `Transform` (with `MultiplyTransform`, `ResetTransform`, `Rotate`/`Scale`/`TranslateTransform`) scales the stroke

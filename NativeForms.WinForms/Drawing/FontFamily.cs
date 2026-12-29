@@ -33,6 +33,13 @@ public sealed class FontFamily : IEquatable<FontFamily>, IDisposable {
     this.Name = name;
   }
 
+  /// <summary>The family of that name in <paramref name="fontCollection"/>; without one as <see cref="FontFamily(string)"/>.</summary>
+  /// <exception cref="ArgumentException"><paramref name="name"/> is <see langword="null"/> or empty, or the collection has no such family.</exception>
+  public FontFamily(string name, FontCollection? fontCollection) : this(name) {
+    if (fontCollection is not null)
+      this.Name = fontCollection.Find(name)?.Name ?? throw new ArgumentException($"Font '{name}' cannot be found.", nameof(name));
+  }
+
   /// <summary>The platform's face of the generic family.</summary>
   public FontFamily(GenericFontFamilies genericFamily) => this.Name = GenericName(genericFamily);
 
@@ -48,8 +55,26 @@ public sealed class FontFamily : IEquatable<FontFamily>, IDisposable {
   /// <summary>The platform's fixed-pitch face: Courier New on Windows, Courier on macOS, fontconfig's Monospace elsewhere.</summary>
   public static FontFamily GenericMonospace => new(GenericFontFamilies.Monospace);
 
-  /// <summary>The family name in a language: the one name NativeForms knows.</summary>
-  public string GetName(int language) => this.Name;
+  /// <summary>The installed families, as <see cref="InstalledFontCollection"/> has them.</summary>
+  public static FontFamily[] Families => new InstalledFontCollection().Families;
+
+  /// <summary>The installed families, whatever draws.</summary>
+  /// <exception cref="ArgumentNullException"><paramref name="graphics"/> is <see langword="null"/>.</exception>
+  public static FontFamily[] GetFamilies(Graphics graphics) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    return Families;
+  }
+
+  /// <summary>
+  /// The family name in a Windows language (<c>0x0409</c> is English): the font's own, in English where it has none in
+  /// that one, or <see cref="Name"/> when the platform gives no names.
+  /// </summary>
+  public string GetName(int language) {
+    // A platform without the family answers with the font it draws instead, whose names are not this family's.
+    if (language == 0 || FontCompat.Backend()?.GetFontTable(new(this.Name, 12f), "name") is not { } names || !FontNames.Has(names, this.Name))
+      return this.Name;
+    return FontNames.Family(names, language) ?? this.Name;
+  }
 
   /// <summary>Whether the style can be drawn: always, as the backend synthesises bold and italic where the face has none.</summary>
   public bool IsStyleAvailable(FontStyle style) => true;

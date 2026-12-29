@@ -80,6 +80,7 @@ Every backend type compiles on every OS; `IsSupported` gates it at run time, so 
 | `CreateImage(int, int, ReadOnlySpan<int>)` | A native bitmap from 32-bit ARGB pixels, decoder-free |
 | `CreateTimer()` / `CreateNotifyIcon()` | Create a stopped UI-thread timer / a hidden tray icon (throws `NotSupportedException` where the platform has no tray) |
 | `CreateWindow()` / `CreateButton()` / `CreateLabel()` / `CreateTextBox()` / `CreateRichTextBox()` | Create an unrealized peer of that native-widget kind |
+| `GetFontFamilies()`, `AddFont(byte[], string?)`, `GetFontTable(Font, string)` | The installed outline families, a font the application brings along, and a table of the file a font is drawn with |
 | `GetScreenSize()` | Pixel size of the primary screen (used for `Form.StartPosition` centering) |
 | `IsSupported` | Whether this backend can run on the current OS |
 | `MeasureText(string, Font)` | Text measurement without a paint surface, same engine as `IGraphics.MeasureText` |
