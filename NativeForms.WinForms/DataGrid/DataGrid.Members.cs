@@ -4,7 +4,7 @@ using SystemColors = Hawkynt.NativeForms.WinForms.Drawing.SystemColors;
 
 namespace Hawkynt.NativeForms.WinForms;
 
-// The caption, the grid's own style, scrolling, hit testing and the navigation members that do nothing (#1135).
+// The caption, the grid's own style, scrolling and hit testing (#1135).
 public partial class DataGrid {
   // ---- caption
 
@@ -293,6 +293,8 @@ public partial class DataGrid {
   public new HitTestInfo HitTest(int x, int y) {
     if (y >= 0 && y < this.CaptionHeight && x >= 0 && x < this.Width)
       return new(HitTestType.Caption, -1, -1);
+    if (y >= 0 && y < this.BandHeight && x >= 0 && x < this.Width)
+      return new(HitTestType.ParentRows, -1, -1);
 
     var hit = base.HitTest(x, y);
     return hit.Type switch {
@@ -330,7 +332,7 @@ public partial class DataGrid {
     /// <summary>The caption.</summary>
     Caption = 32,
 
-    /// <summary>The parent rows, which the grid does not show.</summary>
+    /// <summary>The parent rows.</summary>
     ParentRows = 64,
   }
 
@@ -372,8 +374,16 @@ public partial class DataGrid {
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
     ArgumentNullException.ThrowIfNull(e);
-    if (e.Y < this.CaptionHeight)
+    _pressTaken = e.Y < this.BandHeight;
+    if (_pressTaken) {
+      this.PressBand(e);
       return;
+    }
+
+    if (e.Button == MouseButtons.Left && this.PressRelation(e)) {
+      _pressTaken = true;
+      return;
+    }
 
     base.OnMouseDown(e);
     if (e.Button == MouseButtons.Left && base.HitTest(e.X, e.Y).Type == DataGridViewHitTestType.RowHeader)
@@ -383,22 +393,17 @@ public partial class DataGrid {
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
     ArgumentNullException.ThrowIfNull(e);
+    // The release of a press on a link lies over the rows it led to.
+    if (_pressTaken) {
+      _pressTaken = false;
+      return;
+    }
+
     // A drag that ends over the caption ends still.
-    base.OnMouseUp(e.Y < this.CaptionHeight ? new(e.Button, e.X, int.MinValue / 2, e.Delta, e.Modifiers) : e);
+    base.OnMouseUp(e.Y < this.BandHeight ? new(e.Button, e.X, int.MinValue / 2, e.Delta, e.Modifiers) : e);
   }
 
-  // ---- related rows, which the grid does not show
-
-  /// <summary>Whether the user could navigate to related rows; the grid shows none.</summary>
-  public bool AllowNavigation {
-    get => field;
-    set {
-      if (field == value)
-        return;
-      field = value;
-      this.OnAllowNavigationChanged(EventArgs.Empty);
-    }
-  } = true;
+  // ---- the style's links and the flat look
 
   /// <summary>Whether the original drew itself flat; the grid is drawn in the theme.</summary>
   public bool FlatMode {
@@ -411,102 +416,23 @@ public partial class DataGrid {
     }
   }
 
-  /// <summary>Whether parent rows would show; the grid has none.</summary>
-  public bool ParentRowsVisible {
-    get => field;
-    set {
-      if (field == value)
-        return;
-      field = value;
-      this.OnParentRowsVisibleChanged(EventArgs.Empty);
-    }
-  } = true;
+  /// <summary>Raised after <see cref="FlatMode"/> changed.</summary>
+  public event EventHandler? FlatModeChanged;
 
-  /// <summary>What parent rows would be labelled with; the grid has none.</summary>
-  public DataGridParentRowsLabelStyle ParentRowsLabelStyle {
-    get => field;
-    set {
-      if (field == value)
-        return;
-      field = value;
-      this.OnParentRowsLabelStyleChanged(EventArgs.Empty);
-    }
-  } = DataGridParentRowsLabelStyle.Both;
+  /// <summary>Raises <see cref="FlatModeChanged"/>.</summary>
+  protected virtual void OnFlatModeChanged(EventArgs e) => this.FlatModeChanged?.Invoke(this, e);
 
-  /// <summary>The background of parent rows, which the grid does not show.</summary>
-  public Color ParentRowsBackColor { get; set; } = SystemColors.Control;
-
-  /// <summary>The text colour of parent rows, which the grid does not show.</summary>
-  public Color ParentRowsForeColor { get; set; } = SystemColors.WindowText;
-
-  /// <summary>The colour of the links to related rows, which the grid does not show.</summary>
+  /// <summary>The colour of the links to related rows.</summary>
   public Color LinkColor { get => _own.LinkColor; set => _own.LinkColor = value; }
 
   /// <summary>Takes <see cref="LinkColor"/> back to its default.</summary>
   public void ResetLinkColor() => _own.ResetLinkColor();
 
-  /// <summary>The colour of a link under the pointer; the grid shows none.</summary>
+  /// <summary>The colour of a link under the pointer; <see cref="LinkColor"/> until it is set.</summary>
   public Color LinkHoverColor { get => _own.LinkHoverColor; set => _own.LinkHoverColor = value; }
 
   /// <summary>Takes <see cref="LinkHoverColor"/> back to its default.</summary>
   public void ResetLinkHoverColor() => _own.ResetLinkHoverColor();
-
-  /// <summary>Does nothing: the grid shows no related rows.</summary>
-  public void Expand(int row) { }
-
-  /// <summary>Does nothing: the grid shows no related rows.</summary>
-  public void Collapse(int row) { }
-
-  /// <summary>Always <see langword="false"/>: the grid shows no related rows.</summary>
-  public bool IsExpanded(int rowNumber) => false;
-
-  /// <summary>Does nothing: the grid shows no related rows.</summary>
-  public void NavigateTo(int rowNumber, string relationName) { }
-
-  /// <summary>Does nothing: the grid shows no related rows.</summary>
-  public void NavigateBack() { }
-
-  /// <summary>Raised after <see cref="AllowNavigation"/> changed.</summary>
-  public event EventHandler? AllowNavigationChanged;
-
-  /// <summary>Raised after <see cref="FlatMode"/> changed.</summary>
-  public event EventHandler? FlatModeChanged;
-
-  /// <summary>Raised after <see cref="ParentRowsVisible"/> changed.</summary>
-  public event EventHandler? ParentRowsVisibleChanged;
-
-  /// <summary>Raised after <see cref="ParentRowsLabelStyle"/> changed.</summary>
-  public event EventHandler? ParentRowsLabelStyleChanged;
-
-  /// <summary>Never raised by the grid, which does not navigate.</summary>
-  public event NavigateEventHandler? Navigate;
-
-  /// <summary>Never raised by the grid, which has no back button.</summary>
-  public event EventHandler? BackButtonClick;
-
-  /// <summary>Never raised by the grid, which has no parent rows.</summary>
-  public event EventHandler? ShowParentDetailsButtonClick;
-
-  /// <summary>Raises <see cref="AllowNavigationChanged"/>.</summary>
-  protected virtual void OnAllowNavigationChanged(EventArgs e) => this.AllowNavigationChanged?.Invoke(this, e);
-
-  /// <summary>Raises <see cref="FlatModeChanged"/>.</summary>
-  protected virtual void OnFlatModeChanged(EventArgs e) => this.FlatModeChanged?.Invoke(this, e);
-
-  /// <summary>Raises <see cref="ParentRowsVisibleChanged"/>.</summary>
-  protected virtual void OnParentRowsVisibleChanged(EventArgs e) => this.ParentRowsVisibleChanged?.Invoke(this, e);
-
-  /// <summary>Raises <see cref="ParentRowsLabelStyleChanged"/>.</summary>
-  protected virtual void OnParentRowsLabelStyleChanged(EventArgs e) => this.ParentRowsLabelStyleChanged?.Invoke(this, e);
-
-  /// <summary>Raises <see cref="Navigate"/>; the grid does not call it.</summary>
-  protected void OnNavigate(NavigateEventArgs e) => this.Navigate?.Invoke(this, e);
-
-  /// <summary>Raises <see cref="BackButtonClick"/>; the grid does not call it.</summary>
-  protected void OnBackButtonClicked(object? sender, EventArgs e) => this.BackButtonClick?.Invoke(sender, e);
-
-  /// <summary>Raises <see cref="ShowParentDetailsButtonClick"/>; the grid does not call it.</summary>
-  protected void OnShowParentDetailsButtonClicked(object? sender, EventArgs e) => this.ShowParentDetailsButtonClick?.Invoke(sender, e);
 }
 
 /// <summary>Which way a grid navigated, as <c>System.Windows.Forms.NavigateEventArgs</c> (#1135).</summary>

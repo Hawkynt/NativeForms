@@ -70,7 +70,7 @@ public partial class DataGridView {
       return Rectangle.Empty;
 
     var right = Math.Min(this.Width, this.ContentLeft + this.TotalColumnWidth - this.HorizontalOffset);
-    var bounds = new Rectangle(0, top, Math.Max(0, right), height);
+    var bounds = new Rectangle(0, top, Math.Max(0, right), height + this.RowStripHeightAt(rowIndex));
     return cutOverflow ? this.CutOverflow(bounds, frozen: true, header: false) : bounds;
   }
 

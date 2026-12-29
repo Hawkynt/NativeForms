@@ -371,7 +371,7 @@ public partial class DataGridView {
 
       var width = backend.MeasureText(this.GetDisplayText(column, item, row), font).Width;
       if (column.ImageSelector?.Invoke(item) is not null)
-        width += this.GetRowHeightFor(item, row) - 4 + _IconGap;
+        width += this.CellsHeightFor(item, row) - 4 + _IconGap;
       widest = Math.Max(widest, width);
     }
 

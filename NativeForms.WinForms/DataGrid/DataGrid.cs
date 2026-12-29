@@ -19,8 +19,8 @@ namespace Hawkynt.NativeForms.WinForms;
 /// (<see cref="ListManager"/>) and the scroll hooks a class deriving from it overrides.
 /// </summary>
 /// <remarks>
-/// The grid shows one table. What navigates to related rows (<see cref="AllowNavigation"/>, <see cref="Expand"/>,
-/// <see cref="NavigateTo"/>, the parent rows and the links) keeps its values and does nothing.
+/// The grid shows one table at a time (#1136): a row with relations expands to links, a link leads to the related rows, and
+/// the row left shows above them until the user goes back.
 /// </remarks>
 [Hawkynt.NativeForms.ComponentModel.DesignerBrowsable(false)]
 public partial class DataGrid : DataGridView, ISupportInitialize {
@@ -92,7 +92,10 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
     CurrencyManager? manager = null;
     if (this.DataSource is { } source)
       try {
-        manager = this.BindingContext?[source, this.DataMember] as CurrencyManager;
+        // A data set without a table named is a list of one row, whose relations are its tables.
+        manager = (this.DataMember.Length == 0 && source is IListSource { ContainsListCollection: true } tables
+          ? this.BindingContext?[tables.GetList()]
+          : this.BindingContext?[source, this.DataMember]) as CurrencyManager;
       } catch (ArgumentException) {
         // The member is not there yet: a table still to be added to its data set.
       }
@@ -116,6 +119,7 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
     if (_initializing > 0)
       return;
     this.EndSession(abort: true);
+    this.ForgetWay();
     this.Follow();
     this.FillRelated();
     this.StylesChanged();
@@ -124,7 +128,7 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
 
   /// <summary>Shows the rows of a relation (<c>Customers.Orders</c>), which belong to the parent list's current one.</summary>
   private void FillRelated() {
-    if (_manager is { } manager && this.DataMember.Contains('.'))
+    if (_manager is { } manager && (this.DataMember.Contains('.') || this.DataMember.Length > 0 && this.DataSource is not IListSource { ContainsListCollection: true }))
       this.Items.ReplaceAll(RowsOf(manager.List));
   }
 
@@ -142,12 +146,12 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
       this.Rebind();
   }
 
-  /// <summary>The fields of the table shown that get a column: no lists, as related rows are not shown.</summary>
+  /// <summary>The fields of the table shown that get a column; a list of related rows gets a link instead.</summary>
   private List<PropertyDescriptor> Fields() {
     var fields = new List<PropertyDescriptor>();
     if (_manager is { } manager)
       foreach (PropertyDescriptor property in manager.GetItemProperties())
-        if (property.IsBrowsable && (property.PropertyType == typeof(string) || !typeof(IList).IsAssignableFrom(property.PropertyType)))
+        if (property.IsBrowsable && !typeof(IList).IsAssignableFrom(property.PropertyType))
           fields.Add(property);
     return fields;
   }
@@ -186,6 +190,7 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
         this.Columns.Add(column.Column);
       if (Array.Exists(_columns, static column => column.IsCustom))
         this.CellPainting += this.PaintCustomCell;
+      this.FindRelations();
       this.ApplyStyle();
     } finally {
       _rebuilding = false;
@@ -195,6 +200,7 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
   /// <summary>Gives the grid the colours, sizes and switches of the style that applies.</summary>
   internal void ApplyStyle() {
     var style = this.Shown;
+    this.RemeasureRelations();
     this.DefaultCellStyle = this.DefaultCellStyle with {
       BackColor = style.BackColorSet,
       ForeColor = style.ForeColorSet,
@@ -207,7 +213,7 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
     this.ShowRowHeaders = style.RowHeadersVisible;
     base.RowHeaderWidth = this.LogicalToDevice(style.RowHeaderWidth);
 
-    var caption = this.CaptionHeight;
+    var caption = this.BandHeight;
     this.EnableHeadersVisualStyles = style.HeaderBackColorSet.IsEmpty && style.HeaderForeColorSet.IsEmpty;
     this.ColumnHeaderDefaultCellStyle = this.ColumnHeaderDefaultCellStyle with {
       BackColor = style.HeaderBackColorSet,
@@ -215,7 +221,7 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
       Font = style.HeaderFontSet,
       Padding = new(0, caption, 0, 0),
     };
-    // The caption lies over the top of the header row, which is there for it alone when the headers are hidden.
+    // The caption and the parent rows lie over the top of the header row, which is there for them alone when the headers are hidden.
     this.ShowColumnHeaders = style.ColumnHeadersVisible || caption > 0;
     this.ColumnHeaderHeight = caption + (style.ColumnHeadersVisible ? Math.Max(this.LogicalToDevice(20), this.LineHeight(style.HeaderFont) + 6) : 0);
 
@@ -256,6 +262,8 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
 
     if (e.ListChangedType is ListChangedType.Reset && !this.ShowsFields())
       this.StylesChanged();
+    if (e.ListChangedType is ListChangedType.Reset or ListChangedType.ItemDeleted)
+      this.ForgetGoneRows();
     this.TakePosition();
   }
 
@@ -497,13 +505,16 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
 
   /// <summary>A key pressed in a column's editor that belongs to the grid.</summary>
   internal bool EditorKey(KeyEventArgs e)
-    => (e.KeyCode is Keys.Enter or Keys.Tab or Keys.Escape or Keys.Up or Keys.Down or Keys.PageUp or Keys.PageDown || (e.KeyCode == Keys.D0 && e.Control))
+    => (e.KeyCode is Keys.Enter or Keys.Tab or Keys.Escape or Keys.Up or Keys.Down or Keys.PageUp or Keys.PageDown || (e.KeyCode == Keys.D0 && e.Control) || IsNavigationKey(e))
        && this.ProcessGridKey(e);
 
   /// <summary>Handles a key as the grid does: moving, editing and copying; <see langword="false"/> when the key means nothing to it.</summary>
   protected bool ProcessGridKey(KeyEventArgs ke) {
     ArgumentNullException.ThrowIfNull(ke);
-    if (!this.IsEditing)
+    if (!this.IsEditing) {
+      if (this.ProcessRelationKey(ke))
+        return true;
+
       switch (ke.KeyCode) {
         case Keys.Escape when _session is not null:
           this.EndSession(abort: true);
@@ -521,6 +532,7 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
           }
           return true;
       }
+    }
 
     base.OnKeyDown(ke);
     return ke.Handled;
@@ -529,6 +541,8 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
   /// <summary>Moves by the Tab key; <see langword="false"/> when the key leaves the grid.</summary>
   protected bool ProcessTabKey(Keys keyData) {
     var e = new KeyEventArgs(Keys.Tab, (keyData & Keys.Shift) != 0 ? KeyModifiers.Shift : KeyModifiers.None);
+    if (this.ProcessRelationKey(e))
+      return true;
     base.OnKeyDown(e);
     return e.Handled;
   }
@@ -559,17 +573,20 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
         || _manager is not { } manager || e.RowIndex >= manager.Count)
       return;
 
-    if (!ReferenceEquals(_surface, e.Graphics)) {
-      _graphics?.Dispose();
-      _graphics = new(_surface = e.Graphics);
-    }
-
     var selected = (e.State & DataGridViewElementStates.Selected) != 0 && this.IsSelected(e.RowIndex);
     var table = this.Shown;
     var back = selected ? table.SelectionBackColor : this.IsAlternate(e.RowIndex) ? table.AlternatingBackColor : table.BackColor;
-    style.Paint(_graphics!, this.Inside(e.CellBounds), manager, e.RowIndex,
+    style.Paint(this.CompatGraphics(e.Graphics), this.Inside(e.CellBounds), manager, e.RowIndex,
       BrushOf(ref _back, back), BrushOf(ref _fore, selected ? table.SelectionForeColor : table.ForeColor), this.RightToLeft == RightToLeft.Yes);
     e.Handled = true;
+  }
+
+  /// <summary>The package's graphics over a surface, kept while the surface stays the same.</summary>
+  private Graphics CompatGraphics(IGraphics surface) {
+    if (_graphics is not null && ReferenceEquals(_surface, surface))
+      return _graphics;
+    _graphics?.Dispose();
+    return _graphics = new(_surface = surface);
   }
 
   private bool IsAlternate(int row) => (row & 1) != 0 && !this.Shown.AlternatingBackColorSet.IsEmpty;
@@ -598,11 +615,16 @@ public partial class DataGrid : DataGridView, ISupportInitialize {
     ArgumentNullException.ThrowIfNull(e);
     this.Follow();
     base.OnPaint(e);
+    this.PaintParentRows(e.Graphics);
     if (this.CaptionHeight is not (> 0 and var height))
       return;
 
     var bounds = new Rectangle(0, 0, this.Width, height);
     e.Graphics.FillRectangle(this.CaptionBackColor, bounds);
+    var end = this.HasBackButton ? this.CaptionButton(back: true).X : this.HasDetailsButton ? this.CaptionButton(back: false).X : bounds.Right;
+    e.Graphics.PushClip(bounds with { Width = Math.Max(0, end) });
     e.Graphics.DrawText(this.CaptionText, this.CaptionFont, this.CaptionForeColor, Rectangle.Inflate(bounds, -CaptionMargin, 0), ContentAlignment.MiddleLeft);
+    e.Graphics.PopClip();
+    this.PaintCaptionButtons(e.Graphics);
   }
 }

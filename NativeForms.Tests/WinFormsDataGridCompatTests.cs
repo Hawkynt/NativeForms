@@ -306,16 +306,6 @@ internal sealed class WinFormsDataGridCompatTests {
   }
 
   [Test]
-  public void Given_NavigationMembers_When_TheyAreUsed_Then_TheyKeepTheirValuesAndDoNothing() {
-    var grid = new DataGrid { DataSource = Orders(), AllowNavigation = false, ParentRowsVisible = false, FlatMode = true };
-    Realize(grid);
-    grid.Expand(-1);
-    grid.NavigateTo(0, "Lines");
-    grid.NavigateBack();
-    Assert.That((grid.AllowNavigation, grid.ParentRowsVisible, grid.FlatMode, grid.IsExpanded(0)), Is.EqualTo((false, false, true, false)));
-  }
-
-  [Test]
   public void Given_ACheckColumnWithItsOwnValues_When_ACellIsToggled_Then_TheyAreStored() {
     var table = new DataTable("T");
     table.Columns.Add("Flag", typeof(string));

@@ -12,6 +12,9 @@ members, values, GUIDs and argument checks. So do CustomLineCap, AdjustableArrow
 and WarpMode, QualityMode and FlushIntention (src/System.Drawing.Common/src/System/Drawing/Drawing2D).
 The converters in Converters convert those of src/System.Drawing.Common/src/System/Drawing: their texts, checks and
 messages, without the reflection.
+DataGrid/DataGrid.Relations.cs follows the behaviour of DataGrid, DataGridRelationshipRow, DataGridParentRows,
+DataGridCaption and DataGridState of dotnet/winforms v3.0.0 (src/System.Windows.Forms/src/System/Windows/Forms): what
+expands, what a link and the back button do, the keys, and what the parent rows show.
 
 The MIT License (MIT)
 

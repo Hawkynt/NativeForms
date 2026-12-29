@@ -60,7 +60,7 @@ public partial class DataGridView {
   }
 
   /// <summary>The rows' heights, visibility or own error glyphs changed: lay out and paint again.</summary>
-  private void OnRowLayoutChanged() {
+  private protected void OnRowLayoutChanged() {
     this.ClampScroll();
     this.Invalidate();
     this.SyncEditorToScroll();
@@ -83,7 +83,7 @@ public partial class DataGridView {
           : this.AllowUserToResizeRows;
 
   internal int GetRowViewHeight(int rowIndex)
-      => this.RowItemOrNull(rowIndex) is { } item ? this.GetRowHeightFor(item, rowIndex) : this.RowHeight;
+      => this.RowItemOrNull(rowIndex) is { } item ? this.CellsHeightFor(item, rowIndex) : this.RowHeight;
 
   internal void SetRowViewHeight(int rowIndex, int height) {
     var minimum = this.GetRowViewMinimumHeight(rowIndex);

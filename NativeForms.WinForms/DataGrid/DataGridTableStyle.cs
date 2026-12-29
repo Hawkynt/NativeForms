@@ -219,7 +219,7 @@ public class DataGridTableStyle : Component {
   /// <summary>Raised after <see cref="HeaderForeColor"/> changed.</summary>
   public event EventHandler? HeaderForeColorChanged;
 
-  /// <summary>The colour of the links to related rows, which this grid does not show.</summary>
+  /// <summary>The colour of the links to related rows.</summary>
   public Color LinkColor {
     get => this.LinkColorSet.IsEmpty ? SystemColors.HotTrack : this.LinkColorSet;
     set {
@@ -238,7 +238,7 @@ public class DataGridTableStyle : Component {
   /// <summary>Raised after <see cref="LinkColor"/> changed.</summary>
   public event EventHandler? LinkColorChanged;
 
-  /// <summary>The colour of a link under the pointer; this grid shows none.</summary>
+  /// <summary>The colour of a link under the pointer; <see cref="LinkColor"/> until it is set.</summary>
   public Color LinkHoverColor {
     get => this.LinkHoverColorSet.IsEmpty ? this.LinkColor : this.LinkHoverColorSet;
     set {

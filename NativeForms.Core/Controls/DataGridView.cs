@@ -1137,7 +1137,7 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   // The new row follows every sorted row, so past the items both maps are the identity.
-  private int ToModelIndex(int displayIndex) {
+  private protected int ToModelIndex(int displayIndex) {
     var map = _sortMap;
     return map is null || displayIndex >= map.Length ? displayIndex : map[displayIndex];
   }
@@ -1468,7 +1468,7 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   // Avoid probing arbitrary items from a virtual provider just to size its scroll thumb.
-  private bool MeasureRows => this.AutoSizeRowsMode != DataGridViewAutoSizeRowsMode.None && this.Backend is not null && !this.VirtualMode;
+  private bool MeasureRows => (this.AutoSizeRowsMode != DataGridViewAutoSizeRowsMode.None || this.HasRowStrips) && this.Backend is not null && !this.VirtualMode;
   private int DataHeight => this.Height - this.HeaderHeight - this.FrozenRowsHeight - (_horizontalScrollBarVisible ? this.Theme.ScrollBarSize : 0);
 
   private int ScrollPageSize {
@@ -1497,7 +1497,9 @@ public partial class DataGridView : OwnerDrawnControl {
     var height = this.OwnRowHeightFor(item, modelIndex);
     if (_rowState?.AnyMinimumHeight ?? false)
       height = Math.Max(this.OwnMinimumRowHeight(item), height);
-    return this.GetHandler(_rowHeightInfoNeededEvent) is null ? height : this.RowHeightThroughEvent(modelIndex, height, item);
+    if (this.GetHandler(_rowHeightInfoNeededEvent) is not null)
+      height = this.RowHeightThroughEvent(modelIndex, height, item);
+    return height + this.RowStripHeight(item);
   }
 
   /// <summary>A row's height before its minimum and <see cref="RowHeightInfoNeeded"/>: its own, the selector's, the
@@ -1650,7 +1652,8 @@ public partial class DataGridView : OwnerDrawnControl {
       => this.CellValue(column, item)?.ToString() ?? string.Empty;
 
   /// <summary>Finds the data row at the given y-coordinate by walking the visible window (skipping
-  /// hidden rows, honoring per-row heights). Returns the model index, or -1.</summary>
+  /// hidden rows, honoring per-row heights). Returns the model index, or -1; the height is that of the cells, without
+  /// the strip a derived grid may have below them.</summary>
   private int HitTestRow(int y, out int rowTop, out int rowHeight) {
     this.EnsureSortMap();
     rowTop = 0;
@@ -1670,7 +1673,7 @@ public partial class DataGridView : OwnerDrawnControl {
       var h = this.GetRowHeightFor(item, modelIndex);
       if (y < currentY + h) {
         rowTop = currentY;
-        rowHeight = h;
+        rowHeight = h - this.RowStripHeight(item);
         return modelIndex;
       }
 
@@ -2679,14 +2682,15 @@ public partial class DataGridView : OwnerDrawnControl {
       if (this.IsRowHidden(item))
         continue;
 
-      var rowHeight = this.GetRowHeightFor(item, modelIndex);
+      var strip = this.RowStripHeight(item);
+      var rowHeight = this.GetRowHeightFor(item, modelIndex) - strip;
       var selected = this.IsRowSelected(modelIndex);
       var rowLevel = this.RowLevelStyle(item, IsAlternateDisplayRow(displayIndex));
       var rowBounds = new Rectangle(0, y, rowsRight, rowHeight);
       var parts = DataGridViewPaintParts.All;
       if (prePaint) {
         var row = new RowPaint(item, modelIndex, rowBounds, selected, rowLevel, this.RowFillOf(theme, rowLevel, gridDefault, selected, fieldBack));
-        parts = this.RaiseRowPrePaint(g, row, displayIndex, first: rowParts!.Count == 0, last: y + rowHeight >= height || (display >= count && !this.ShowsNewRow));
+        parts = this.RaiseRowPrePaint(g, row, displayIndex, first: rowParts!.Count == 0, last: y + rowHeight + strip >= height || (display >= count && !this.ShowsNewRow));
         rowParts.Add(parts);
         if (modelIndex == _selectedRowIndex)
           focusParts = parts;
@@ -2707,7 +2711,7 @@ public partial class DataGridView : OwnerDrawnControl {
       if (horizontalLines && (parts & DataGridViewPaintParts.Border) != 0)
         this.DrawCellEdge(g, theme, 0, y + rowHeight - 1, rowsRight - 1, y + rowHeight - 1, vertical: false, relief);
 
-      y += rowHeight;
+      y += rowHeight + strip;
       if (displayIndex < frozenRows)
         frozenBottom = y;
     }
@@ -2759,6 +2763,9 @@ public partial class DataGridView : OwnerDrawnControl {
 
     if (this.ShowRowHeaders)
       this.PaintRowHeaders(g, theme, header, Math.Min(height, rowsBottom), count, rowParts);
+
+    if (this.HasRowStrips)
+      this.PaintRowStrips(g, header, height, count, rowsRight);
 
     if (this.GetHandler(_rowPostPaintEvent) is not null)
       this.RaiseRowPostPaints(g, theme, header, height, count, rowsRight, gridDefault, fieldBack, rowParts);
@@ -2950,7 +2957,8 @@ public partial class DataGridView : OwnerDrawnControl {
       if (this.IsRowHidden(item))
         continue;
 
-      var rowHeight = this.GetRowHeightFor(item, modelIndex);
+      var strip = this.RowStripHeight(item);
+      var rowHeight = this.GetRowHeightFor(item, modelIndex) - strip;
       var parts = rowParts is not null && ordinal < rowParts.Count ? rowParts[ordinal] : DataGridViewPaintParts.All;
       ++ordinal;
       if ((parts & _ContentParts) != 0 && this.MergedTextOf(item) is null) {
@@ -2959,7 +2967,7 @@ public partial class DataGridView : OwnerDrawnControl {
         this.PaintRowCells(g, theme, item, modelIndex, y, rowHeight, selected, frozen, rowLevel, this.RowFillOf(theme, rowLevel, gridDefault, selected, fieldBack));
       }
 
-      y += rowHeight;
+      y += rowHeight + strip;
     }
   }
 
@@ -3392,7 +3400,8 @@ public partial class DataGridView : OwnerDrawnControl {
       if (this.IsRowHidden(item))
         continue;
 
-      var rowHeight = this.GetRowHeightFor(item, modelIndex);
+      var strip = this.RowStripHeight(item);
+      var rowHeight = this.GetRowHeightFor(item, modelIndex) - strip;
       var cell = new Rectangle(0, y, rowHeaderWidth, rowHeight);
       // A row a RowPrePaint handler painted itself keeps its header to the handler too.
       if (rowParts is null || ordinal >= rowParts.Count || rowParts[ordinal] != DataGridViewPaintParts.None) {
@@ -3403,7 +3412,7 @@ public partial class DataGridView : OwnerDrawnControl {
       }
 
       ++ordinal;
-      y += rowHeight;
+      y += rowHeight + strip;
     }
 
     // The new row's header carries the star, after the marker while the new row is current.
@@ -3456,6 +3465,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
     if (this.RowHeaderText(item) is { Length: > 0 } headerText)
       this.PaintRowHeaderText(g, theme, headerText, cell, style);
+    this.PaintRowHeaderExtra(g, cell, item);
   }
 
   /// <summary>How far the marker sits from a row header's left edge, as WinForms places its glyphs.</summary>
@@ -3502,7 +3512,7 @@ public partial class DataGridView : OwnerDrawnControl {
         var rowHeight = this.GetRowHeightFor(item, modelIndex);
         var cellWidth = g.MeasureText(this.GetDisplayText(column, item, modelIndex), font).Width;
         if (column.ImageSelector?.Invoke(item) is not null)
-          cellWidth += rowHeight - 4 + _IconGap;
+          cellWidth += rowHeight - this.RowStripHeight(item) - 4 + _IconGap;
 
         if (cellWidth > widest)
           widest = cellWidth;
@@ -4272,7 +4282,7 @@ public partial class DataGridView : OwnerDrawnControl {
       var h = this.GetRowHeightFor(item, modelIndex);
       if (modelIndex == rowIndex) {
         rowTop = y;
-        rowHeight = h;
+        rowHeight = h - this.RowStripHeight(item);
         break;
       }
 

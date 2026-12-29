@@ -551,7 +551,7 @@ public partial class DataGridView {
     if (rowIndex < 0 || rowIndex >= this.RowSourceCount)
       return null;
 
-    if (y < top + height - _DividerZone) {
+    if (y < top + height + this.RowStripHeightAt(rowIndex) - _DividerZone) {
       // The top edge of a row is the bottom edge of the one above it.
       if (y >= top + _DividerZone || top <= this.HeaderHeight)
         return null;
@@ -571,7 +571,7 @@ public partial class DataGridView {
 
     var minimum = this.OwnMinimumRowHeight(item);
     var height = Math.Max(minimum, state.ResizeStartHeight + (e.Y - state.ResizeStart));
-    if (height == this.GetRowHeightFor(item, state.ResizeIndex))
+    if (height == this.CellsHeightFor(item, state.ResizeIndex))
       return true;
 
     if (this.PushRowHeight(state.ResizeIndex, height, minimum)) {

@@ -170,6 +170,24 @@ public abstract class DataGridColumnStyle : Component {
   /// <summary>The field's value of an item, <see langword="null"/> without a field.</summary>
   private protected object? Field(object? item) => item is null ? null : this.PropertyDescriptor?.GetValue(item);
 
+  /// <summary>The text of the field in a parent row.</summary>
+  internal string TextOf(object? item) => item is null ? string.Empty : this.Read(item)?.ToString() ?? string.Empty;
+
+  /// <summary>Whether a class of the project paints the column, and still belongs to a grid.</summary>
+  private bool PaintsItself => this.IsCustom && this.DataGridTableStyle is not null;
+
+  /// <summary>The width the field takes in a parent row.</summary>
+  internal int WidthOf(Graphics g, object? item, string text, IGraphics surface, Font font)
+    => this.PaintsItself ? this.GetPreferredSize(g, this.Field(item)).Width : text.Length == 0 ? 0 : surface.MeasureText(text, font).Width;
+
+  /// <summary>Has a class that paints its cells itself paint the field of the list's current row; <see langword="false"/> for the package's own.</summary>
+  internal bool PaintParent(Graphics g, Rectangle bounds, CurrencyManager source, Brush back, Brush fore, bool alignToRight) {
+    if (!this.PaintsItself || source.Position is not (>= 0 and var row) || row >= source.Count)
+      return false;
+    this.Paint(g, bounds, source, row, back, fore, alignToRight);
+    return true;
+  }
+
   /// <summary>Takes the field, width and editing the grid gives the column when it shows it.</summary>
   internal void Attach(PropertyDescriptor property) {
     this.PropertyDescriptor = property;
