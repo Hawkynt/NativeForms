@@ -71,7 +71,7 @@ public sealed class RingRenderer : ShapeRenderer {
       var color = this.ColorOf(series, i);
       shapes.Sector(index, i, center, inner, outer, start, part, color, series.BorderColor.IsEmpty ? context.Chart!.BackColor : series.BorderColor, context.Scale(1));
       if (WantsLabel(context, series, points[i]))
-        TextInSector(context, context.Chart!.FormatLabel(series, i, share), series.Geometry.LabelFont, color, center, inner, outer, start, part);
+        TextInSector(context, context.Chart!.FormatLabel(series, i, share), series.Geometry.LabelFont, color, center, inner, outer, start, part, series.LabelForeColor);
       start += part;
     }
   }

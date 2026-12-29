@@ -104,6 +104,35 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `Waffle` | A hundred squares shared out by percent. | |
 | `Unit`, `Parliament` | A dot per unit of the values, in a block or as seats in a half circle. | |
 | `Mosaic`, `Marimekko` | A column per series, as wide as its total, divided by the shares of its points. | |
+| **Distribution** | | |
+| `Histogram`, `RadialHistogram` | Bars without gaps from `XValue` to the upper bound, or bent around a circle. | count, upper bound |
+| `BoxPlot` | Box, whiskers, median, mean (a diamond) and outliers per point. | low, high, lower quartile, upper quartile, mean, median, outliers… |
+| `Violin` | The density of a `SampledPoint`'s values, mirrored; a point with only the summary shows how dense each quarter is. | as `BoxPlot` |
+| `Density`, `Ridgeline` | Smooth curves filled to the axis, over each other or a row per series. | |
+| `Beeswarm`, `StripPlot`, `JitterPlot` | Every value of a series a dot in its column: moved aside, on one line, or scattered (the same way every time). | |
+| `Horizon` | A row per series folded into `Options.Bands` bands, negative values in `Options.LowColor`. | |
+| `Cumulative` | The running share of the total in steps, 0 to 100 %. | |
+| `PopulationPyramid` | Two series back to back, amounts without a sign. | |
+| `OneDimensionalHeatmap` | A row of shaded cells per series with a key. | |
+| **Correlation** | | |
+| `CategoricalScatter`, `ConnectedScatter` | Markers over categories, or joined in point order with arrows. | |
+| `QuadrantChart` | A scatter chart in quarters named by `Options.QuadrantNames`, meeting at `Options.CenterX`/`CenterY`. | |
+| `Heatmap`, `MatrixChart` | A grid of shaded cells with a key; the matrix writes the values. | |
+| `Contour` | The same grid as `Options.Levels` steps of height with lines between. | |
+| `Correlogram`, `ScatterMatrix` | Every series against every other: the correlation coefficient, or a small scatter. | |
+| `Hexbin` | Hexagons shaded by how many points they hold. | |
+| **Ranking** | | |
+| `OrderedBar` | Lying bars, the largest on top. | |
+| `Slope`, `Bump` | A line per series named at its ends: from first to last value, or its rank at every category. | |
+| `ParallelCoordinates` | An upright axis with its own scale per category, a line across them per series. | |
+| `RadialBar` | A ring per point over three quarters of a circle, names in the gap. | |
+| `TableChart`, `TableHeatmap` | The numbers: a column per series in its `LabelFormat`, a row per category; shaded on a scale per column. | |
+
+A grid is a row per series, or one series of `new ChartCell(row, column, value)`. Where the values lie on both
+sides of zero the lower ones take `Options.LowColor`.
+
+`ChartStatistics` turns raw values into points: `Histogram(values, bins)`, `Density(values)` and
+`BoxPlot(values)`; `new SampledPoint("7a", values)` keeps the values for a violin.
 
 Hierarchies are `ChartNode` points in one series; each has an `Id` and names its parent with `ParentId`:
 
@@ -112,7 +141,9 @@ series.Points.Add(new ChartNode("media", "Media", 0));
 series.Points.Add(new ChartNode("photos", "Photos", 74, parentId: "media"));
 ```
 
-Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Columns`, `UnitValue`, `TreemapLayout`.
+Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Columns`, `UnitValue`,
+`TreemapLayout`, `Bands`, `LowColor`, `CenterX`, `CenterY`,
+`QuadrantNames`, `Levels`.
 
 A renderer of your own derives from `ShapeRenderer`: override `LayoutShapes` and add rectangles, ellipses,
 polygons, lines and texts to the `ChartShapes` it is given, each with the index of its series and point.

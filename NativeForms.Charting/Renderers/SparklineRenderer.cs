@@ -84,7 +84,7 @@ public sealed class SparklineRenderer : ShapeRenderer {
       if (names > 0)
         shapes.Text(series.LegendText ?? series.Name, chart.Font, context.Theme.ControlText, new(bounds.X + margin, row.Y + (row.Height - text) / 2, names, text), ContentAlignment.MiddleLeft);
       if (values > 0 && WantsLabel(context, series, series.Points.Items[last]))
-        shapes.Text(chart.FormatLabel(series, last, double.NaN), series.Geometry.LabelFont, context.Theme.ControlText,
+        shapes.Text(chart.FormatLabel(series, last, double.NaN), series.Geometry.LabelFont, LabelInk(context, series),
           new(right + margin, Math.Clamp(pixels[last].Y - text / 2, bounds.Y, bounds.Bottom - text), values, text), ContentAlignment.MiddleLeft);
     }
   }

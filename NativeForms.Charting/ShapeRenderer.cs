@@ -84,6 +84,14 @@ public abstract class ShapeRenderer : ChartRenderer {
     return context.Chart!.IsIndexed(series) ? (index + 1).ToString(CultureInfo.CurrentCulture) : context.XAxis.FormatValue(point.XValue);
   }
 
+  internal static string PointName(ChartRenderContext context, ChartSeries series, int index) => NameOf(context, series, index);
+
+  internal static bool Shown(ChartPoint point) => IsShown(point);
+
+  internal static Color ShadeOf(ChartRenderContext context, Color color, double share) => Shade(context, color, share);
+
+  internal static Color SurfaceOf(ChartRenderContext context) => Surface(context);
+
   /// <summary>The text of a value in the series' label format.</summary>
   protected static string ValueText(ChartSeries series, double value) {
     ArgumentNullException.ThrowIfNull(series);
@@ -111,7 +119,7 @@ public abstract class ShapeRenderer : ChartRenderer {
     ArgumentNullException.ThrowIfNull(context);
     ArgumentNullException.ThrowIfNull(series);
     if (WantsLabel(context, series, series.Points.Items[index]))
-      TextInside(context, context.Chart!.FormatLabel(series, index, percent), series.Geometry.LabelFont, fill, box);
+      TextInside(context, context.Chart!.FormatLabel(series, index, percent), series.Geometry.LabelFont, fill, box, series.LabelForeColor);
   }
 
   /// <summary>Widens a range to every value of the points of an axis' series, not only the first.</summary>
@@ -133,6 +141,21 @@ public abstract class ShapeRenderer : ChartRenderer {
     ArgumentNullException.ThrowIfNull(context);
     var width = context.SlotSize * share / Math.Max(1, context.Series.Count);
     return ((series - (context.Series.Count - 1) / 2.0) * width, width);
+  }
+
+  /// <summary>The indices of the points of a series that are drawn, by their place on the category axis.</summary>
+  protected static int[] ShownByX(ChartRenderContext context, ChartSeries series) {
+    ArgumentNullException.ThrowIfNull(context);
+    ArgumentNullException.ThrowIfNull(series);
+    var order = new List<int>(series.Points.Count);
+    for (var i = 0; i < series.Points.Count; ++i)
+      if (IsShown(series.Points.Items[i]) && double.IsFinite(series.Points.Items[i].XValue))
+        order.Add(i);
+    order.Sort((a, b) => {
+      var by = context.PlotX(series, a).CompareTo(context.PlotX(series, b));
+      return by != 0 ? by : a.CompareTo(b);
+    });
+    return [.. order];
   }
 
   /// <summary>Adds the vertices of a band between two edges with as many points each, smoothed or straight; the caller ends the polygon.</summary>
@@ -200,8 +223,8 @@ public abstract class ShapeRenderer : ChartRenderer {
     return scale;
   }
 
-  /// <summary>Adds a text centred in <paramref name="box"/> in the ink that reads on <paramref name="fill"/>, unless it does not fit.</summary>
-  protected static bool TextInside(ChartRenderContext context, string text, Font font, Color fill, Rectangle box) {
+  /// <summary>Adds a text centred in <paramref name="box"/> in <paramref name="ink"/>, or what reads on <paramref name="fill"/>, unless it does not fit.</summary>
+  protected static bool TextInside(ChartRenderContext context, string text, Font font, Color fill, Rectangle box, Color ink = default) {
     ArgumentNullException.ThrowIfNull(context);
     if (string.IsNullOrEmpty(text))
       return false;
@@ -210,8 +233,15 @@ public abstract class ShapeRenderer : ChartRenderer {
     if (size.Width + context.Scale(4) > box.Width || size.Height > box.Height)
       return false;
 
-    context.Shapes.Text(text, font, InkOn(context, fill), box);
+    context.Shapes.Text(text, font, ink.IsEmpty ? InkOn(context, fill) : ink, box);
     return true;
+  }
+
+  /// <summary>The colour of a series' value labels: its own, else what reads on <paramref name="fill"/>, or on the background when there is none.</summary>
+  protected static Color LabelInk(ChartRenderContext context, ChartSeries series, Color fill = default) {
+    ArgumentNullException.ThrowIfNull(context);
+    ArgumentNullException.ThrowIfNull(series);
+    return !series.LabelForeColor.IsEmpty ? series.LabelForeColor : fill.IsEmpty ? context.Theme.ControlText : InkOn(context, fill);
   }
 
   /// <summary>Black or white, whichever has more contrast on <paramref name="fill"/> over the chart's background.</summary>
@@ -248,7 +278,7 @@ public abstract class ShapeRenderer : ChartRenderer {
   /// Adds a text centred on the middle of a ring's slice in the ink that reads on <paramref name="fill"/>, unless
   /// one of its corners would leave the slice.
   /// </summary>
-  protected static bool TextInSector(ChartRenderContext context, string text, Font font, Color fill, Point center, double inner, double outer, double start, double sweep) {
+  protected static bool TextInSector(ChartRenderContext context, string text, Font font, Color fill, Point center, double inner, double outer, double start, double sweep, Color ink = default) {
     ArgumentNullException.ThrowIfNull(context);
     if (string.IsNullOrEmpty(text))
       return false;
@@ -268,7 +298,7 @@ public abstract class ShapeRenderer : ChartRenderer {
         return false;
     }
 
-    context.Shapes.Text(text, font, InkOn(context, fill), box);
+    context.Shapes.Text(text, font, ink.IsEmpty ? InkOn(context, fill) : ink, box);
     return true;
   }
 
@@ -289,6 +319,25 @@ public abstract class ShapeRenderer : ChartRenderer {
   protected static Color Surface(ChartRenderContext context, double strength = 0.08) {
     ArgumentNullException.ThrowIfNull(context);
     return Mix(context.Chart!.BackColor, context.Theme.ControlText, context.Theme.IsHighContrast ? strength * 1.4 : strength);
+  }
+
+  /// <summary>
+  /// Moves the middles of texts apart, each as little as it takes, so that they are at least <paramref name="line"/>
+  /// apart and stay between <paramref name="top"/> and <paramref name="bottom"/> as far as there is room.
+  /// </summary>
+  protected internal static void Spread(Span<int> middles, int line, int top, int bottom) {
+    Span<int> order = middles.Length <= 64 ? stackalloc int[middles.Length] : new int[middles.Length];
+    for (var i = 0; i < order.Length; ++i)
+      order[i] = i;
+    // An insertion sort: few texts, and equal ones keep their order.
+    for (var i = 1; i < order.Length; ++i)
+      for (var k = i; k > 0 && middles[order[k]] < middles[order[k - 1]]; --k)
+        (order[k], order[k - 1]) = (order[k - 1], order[k]);
+
+    for (var i = 0; i < order.Length; ++i)
+      middles[order[i]] = Math.Max(middles[order[i]], i == 0 ? top + line / 2 : middles[order[i - 1]] + line);
+    for (var i = order.Length - 1; i >= 0; --i)
+      middles[order[i]] = Math.Min(middles[order[i]], i == order.Length - 1 ? bottom - line / 2 : middles[order[i + 1]] - line);
   }
 
   /// <summary>The largest square centred in the area, less a margin; it becomes the plot.</summary>

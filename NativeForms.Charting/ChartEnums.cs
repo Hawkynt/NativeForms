@@ -142,6 +142,93 @@ public enum ChartType {
 
   /// <summary>A dot for every unit (or every ten, hundred …) of the values.</summary>
   Unit,
+
+  /// <summary>Bars without gaps over ranges of values, as high as the number of values in each (<see cref="ChartStatistics.Histogram"/>).</summary>
+  Histogram,
+
+  /// <summary>A histogram bent around a circle, for hours, months or directions.</summary>
+  RadialHistogram,
+
+  /// <summary>A box from the lower to the upper quartile, whiskers, median, mean and outliers per point (<see cref="SampledPoint"/>).</summary>
+  BoxPlot,
+
+  /// <summary>A shape as wide as the values are dense, mirrored, with the quartiles and median inside (<see cref="SampledPoint"/>).</summary>
+  Violin,
+
+  /// <summary>A smooth curve filled down to the axis (<see cref="ChartStatistics.Density"/>).</summary>
+  Density,
+
+  /// <summary>Every value of a series a dot in its column, moved aside just enough not to cover another.</summary>
+  Beeswarm,
+
+  /// <summary>Every value of a series a translucent dot on one line.</summary>
+  StripPlot,
+
+  /// <summary>Every value of a series a translucent dot, scattered across its column.</summary>
+  JitterPlot,
+
+  /// <summary>The density curves of the series in rows that overlap a little.</summary>
+  Ridgeline,
+
+  /// <summary>A row per series: an area folded into bands of ever stronger colour, negative values in a second colour.</summary>
+  Horizon,
+
+  /// <summary>The running share of the total in steps from 0 to 100 %.</summary>
+  Cumulative,
+
+  /// <summary>Lying bars back to back: the first series to the left, the second to the right.</summary>
+  PopulationPyramid,
+
+  /// <summary>One row of cells per series, the stronger the colour the higher the value.</summary>
+  OneDimensionalHeatmap,
+
+  /// <summary>Markers over categories instead of a number axis.</summary>
+  CategoricalScatter,
+
+  /// <summary>Markers joined in the order of the points, arrows showing the way.</summary>
+  ConnectedScatter,
+
+  /// <summary>A scatter chart cut into four named quarters.</summary>
+  QuadrantChart,
+
+  /// <summary>A grid of cells (<see cref="ChartCell"/>, or a row per series), the stronger the colour the higher the value.</summary>
+  Heatmap,
+
+  /// <summary>A heatmap that writes the value into every cell.</summary>
+  MatrixChart,
+
+  /// <summary>How closely every two series go together: a grid of correlation coefficients from -1 to 1.</summary>
+  Correlogram,
+
+  /// <summary>A grid of small scatter charts, every series against every other.</summary>
+  ScatterMatrix,
+
+  /// <summary>Hexagons over a scatter of many points, the stronger the colour the more points in them.</summary>
+  Hexbin,
+
+  /// <summary>The heights of a grid of values (<see cref="ChartCell"/>) as shaded steps with lines between them.</summary>
+  Contour,
+
+  /// <summary>Lying bars, the largest on top whatever the order of the points.</summary>
+  OrderedBar,
+
+  /// <summary>A line per series from its first to its last value, named at both ends.</summary>
+  Slope,
+
+  /// <summary>The rank of each series among the others over time, the highest value on top.</summary>
+  Bump,
+
+  /// <summary>A line per series across upright axes, one per category, each with a scale of its own.</summary>
+  ParallelCoordinates,
+
+  /// <summary>Bars bent around a centre, a ring per point.</summary>
+  RadialBar,
+
+  /// <summary>A table of the values, a column per series, each column shaded on its own scale.</summary>
+  TableHeatmap,
+
+  /// <summary>A table of the values, a column per series and a row per category.</summary>
+  TableChart,
 }
 
 /// <summary>The shape drawn at a data point.</summary>

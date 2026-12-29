@@ -83,6 +83,26 @@ public abstract class ChartRenderer {
     }
   }
 
+  /// <summary>
+  /// Widens <paramref name="min"/> and <paramref name="max"/> to what the series of <paramref name="context"/>
+  /// cover of a continuous category axis; the default takes every point's X value (its index when indexed).
+  /// </summary>
+  public virtual void MeasureX(ChartRenderContext context, ref double min, ref double max) {
+    ArgumentNullException.ThrowIfNull(context);
+    foreach (var series in context.Series)
+      for (var i = 0; i < series.Points.Count; ++i) {
+        var x = context.PlotX(series, i);
+        if (!double.IsFinite(x))
+          continue;
+
+        min = Math.Min(min, x);
+        max = Math.Max(max, x);
+      }
+  }
+
+  /// <summary>The values of a point as its hover tip shows them, or <see langword="null"/> (the default) for a list of its Y values.</summary>
+  public virtual string? DescribeValues(ChartSeries series, int index) => null;
+
   /// <summary>Computes the geometry of the series of <paramref name="context"/> into their <see cref="SeriesGeometry"/>.</summary>
   public abstract void Layout(ChartRenderContext context);
 
@@ -246,7 +266,7 @@ public abstract class ChartRenderer {
 
     var color = series.LabelForeColor.IsEmpty ? context.Theme.ControlText : series.LabelForeColor;
     for (var i = 0; i < geometry.LabelCount; ++i)
-      graphics.DrawText(geometry.Labels[i], geometry.LabelFont, color, geometry.LabelBounds[i], ContentAlignment.MiddleCenter);
+      graphics.DrawText(geometry.Labels[i], geometry.LabelFont, series.LabelForeColor.IsEmpty && !geometry.LabelInks[i].IsEmpty ? geometry.LabelInks[i] : color, geometry.LabelBounds[i], ContentAlignment.MiddleCenter);
   }
 
   /// <summary>Draws the stored markers of a series (one per hit box), the hovered one larger, selected ones ringed.</summary>
@@ -496,7 +516,9 @@ public sealed class ChartRenderContext {
       box.Y = Math.Max(area.Top, Math.Min(box.Y, area.Bottom - box.Height));
     }
 
-    geometry.AddLabel(text, box, index);
+    // Inside a shape the text's ink follows the fill, not the background.
+    var fill = point.Color.IsEmpty ? series.EffectiveColor : point.Color;
+    geometry.AddLabel(text, box, index, size.Width <= inside.Width && size.Height <= inside.Height ? ShapeRenderer.InkOn(this, fill) : default);
   }
 
   private static int Clamp(double pixel) => double.IsNaN(pixel) ? 0 : (int)Math.Round(Math.Clamp(pixel, -1e6, 1e6));
@@ -573,6 +595,9 @@ public sealed class SeriesGeometry {
 
   /// <summary>The point each label belongs to.</summary>
   public int[] LabelPoints = [];
+
+  /// <summary>The colour of each label; empty is the text colour.</summary>
+  public Color[] LabelInks = [];
 
   /// <summary>How many labels there are.</summary>
   public int LabelCount;
@@ -655,12 +680,14 @@ public sealed class SeriesGeometry {
     this.HitPoints[this.HitCount++] = pointIndex;
   }
 
-  /// <summary>Adds a label.</summary>
-  public void AddLabel(string text, Rectangle bounds, int pointIndex) {
+  /// <summary>Adds a label, in an <paramref name="ink"/> of its own unless that is empty.</summary>
+  public void AddLabel(string text, Rectangle bounds, int pointIndex, Color ink = default) {
     var n = this.LabelCount + 1;
     Grow(ref this.Labels, n);
     Grow(ref this.LabelBounds, n);
     Grow(ref this.LabelPoints, n);
+    Grow(ref this.LabelInks, n);
+    this.LabelInks[this.LabelCount] = ink;
     this.Labels[this.LabelCount] = text;
     this.LabelBounds[this.LabelCount] = bounds;
     this.LabelPoints[this.LabelCount] = pointIndex;

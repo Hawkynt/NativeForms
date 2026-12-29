@@ -2578,9 +2578,15 @@ strategy (may differ per platform; note exceptions inline).
         dice, binary), `CircularTreemap`, `ConvexTreemap`, `Sunburst`, `Waffle`, `Icicle`, `Mosaic`,
         `Marimekko`, `Parliament`, `Unit`; hierarchies as `ChartNode` points naming their parent
         (`PartToWholeChartTests`)
-  - [ ] Distribution: histograms, box plot, violin, density, beeswarm, strip, jitter, ridgeline, horizon, cumulative, population pyramid, one-dimensional heatmap
-  - [ ] Correlation: categorical and connected scatter, heatmap, correlogram, scatter matrix, hexbin, contour, quadrant, matrix
-  - [ ] Ranking: ordered bar, slope, bump, parallel coordinates, radial bar, table heatmap, table
+  - [x] Distribution: `Histogram`, `RadialHistogram`, `BoxPlot` (WinForms' value order), `Violin`,
+        `Density`, `Beeswarm`, `StripPlot`, `JitterPlot`, `Ridgeline`, `Horizon`, `Cumulative`,
+        `PopulationPyramid`, `OneDimensionalHeatmap`; `ChartStatistics` bins, summarizes and smooths raw
+        values, `SampledPoint` carries them (`DistributionChartTests`)
+  - [x] Correlation: `CategoricalScatter`, `ConnectedScatter`, `QuadrantChart`, `Heatmap`, `MatrixChart`,
+        `Correlogram` (Pearson's coefficient), `ScatterMatrix`, `Hexbin`, `Contour`; grids are `ChartCell`s or a
+        row per series, values on both sides of zero take two colours (`CorrelationChartTests`)
+  - [x] Ranking: `OrderedBar`, `Slope`, `Bump` (ranks worked out from the values), `ParallelCoordinates`,
+        `RadialBar`, `TableHeatmap` (a scale per column), `TableChart` (`RankingChartTests`)
   - [ ] Geospatial: choropleth, geographic heatmap, tile map, bubble map, connection map, dot map
   - [ ] Temporal: timeline, Gantt, calendar heatmap, seasonal, spiral
   - [ ] Financial: Kagi, Renko, waterfall, point and figure

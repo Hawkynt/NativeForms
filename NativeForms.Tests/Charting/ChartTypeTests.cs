@@ -79,7 +79,13 @@ internal sealed class ChartTypeTests {
         if (chart.HitTest(x, y) is { ElementType: ChartHitTestElement.DataPoint } found)
           hit.Add((found.SeriesIndex, found.PointIndex));
 
-    var points = chart.Series.Sum(static s => s.Points.Count);
+    if (type == ChartType.Correlogram) {
+      Assert.That(hit, Is.Empty, "its cells stand for pairs of series, not for points");
+      return;
+    }
+
+    // Dots on one line cover each other by design.
+    var points = chart.Series.Sum(static s => s.Points.Count) * (type == ChartType.StripPlot ? 6 : 10) / 10;
     Assert.That(hit, Has.Count.GreaterThanOrEqualTo(points * 6 / 10), $"{hit.Count} of {points} points can be pointed at");
   }
 
@@ -93,6 +99,34 @@ internal sealed class ChartTypeTests {
                Plain(type, [-3, 4, -5, 0], [1, double.PositiveInfinity]),
              })
       Assert.That(() => Realize(chart, 40, 30).RaisePaint(), Throws.Nothing);
+  }
+
+  [Test]
+  public void A_value_inside_a_bar_is_written_in_ink_that_reads_on_the_bar() {
+    foreach (var type in new[] { ChartType.StackedBar, ChartType.StackedColumn, ChartType.DivergingStackedBar })
+      foreach (var (fill, ink) in new[] { (Color.Yellow, Color.Black), (Color.DarkBlue, Color.White) }) {
+        var chart = Plain(type, [500, 400]);
+        chart.Series[0].Color = fill;
+        chart.Series[0].IsValueShownAsLabel = true;
+        Assert.That(Paint(chart).Operations, Has.Some.Matches<string>(o => o.StartsWith("text \"500\" " + Hex(ink), StringComparison.Ordinal)), $"{type} {fill}");
+
+        chart.Series[0].LabelForeColor = Color.Red;
+        Assert.That(Paint(chart).Operations, Has.Some.Matches<string>(static o => o.StartsWith("text \"500\" " + Hex(Color.Red), StringComparison.Ordinal)), "an own colour wins");
+      }
+  }
+
+  [Test]
+  public void Colours_and_dashes_of_a_series_reach_shapes_that_are_laid_out() {
+    var chart = Plain(ChartType.DivergingStackedBar, [5]);
+    var canvas = Realize(chart);
+    canvas.RaisePaint();
+    var before = canvas.RaisePaint().Operations.ToArray();
+    chart.Series[0].BorderColor = Color.Magenta;
+    Assert.That(canvas.RaisePaint().Operations.ToArray(), Is.Not.EqualTo(before));
+
+    chart.Series[0].BorderColor = Color.Empty;
+    chart.BackColor = Color.Black;
+    Assert.That(canvas.RaisePaint().Operations.Count(static o => o.Contains("#FF000000")), Is.GreaterThan(1), "gaps between shapes show the background");
   }
 
   [TestCaseSource(nameof(Sampled))]

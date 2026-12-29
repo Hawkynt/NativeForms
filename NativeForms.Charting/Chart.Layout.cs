@@ -8,6 +8,7 @@ public partial class Chart {
   private bool _inLayout;
   private Size _layoutSize;
   private ITheme? _layoutTheme;
+  private Color _layoutBackColor;
   private IGraphics? _measuring;
   private Rectangle _titleBounds;
   private Rectangle _subtitleBounds;
@@ -16,7 +17,7 @@ public partial class Chart {
   /// <summary>Lays the chart out if the data, size or theme changed since the last pass.</summary>
   internal void EnsureLayout(IGraphics? graphics) {
     var size = new Size(this.Width, this.Height);
-    if (_layoutValid && size == _layoutSize && ReferenceEquals(_layoutTheme, this.Theme))
+    if (_layoutValid && size == _layoutSize && ReferenceEquals(_layoutTheme, this.Theme) && _layoutBackColor == this.BackColor)
       return;
 
     _inLayout = true;
@@ -32,6 +33,7 @@ public partial class Chart {
     _layoutValid = true;
     _layoutSize = size;
     _layoutTheme = this.Theme;
+    _layoutBackColor = this.BackColor;
   }
 
   /// <summary>Measures text with the surface at hand: the paint's graphics, the backend, or an estimate while unrealized.</summary>
@@ -457,15 +459,7 @@ public partial class Chart {
     context.SetCategories(_categoryBuffer ?? [], 0);
     double min = double.PositiveInfinity, max = double.NegativeInfinity;
     for (var g = 0; g < context.GroupCount; ++g)
-      foreach (var series in context.Groups[g].Series)
-        for (var i = 0; i < series.Points.Count; ++i) {
-          var x = series.Indexed ? i + 1 : series.Points.Items[i].XValue;
-          if (!double.IsFinite(x))
-            continue;
-
-          min = Math.Min(min, x);
-          max = Math.Max(max, x);
-        }
+      context.Use(g).MeasureX(context, ref min, ref max);
 
     if (min > max)
       (min, max) = (0, 1);
