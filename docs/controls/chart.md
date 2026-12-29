@@ -40,7 +40,7 @@ The designer lists it in the toolbox under *Data & visualization*.
 | `ChartScrollBar` | Moves the view, beside the plot while the axis is zoomed: `Enabled`, `Size`, `ButtonStyle` (scroll buttons and one that takes the last zoom back), `IsPositionedInside`, `BackColor`, `ButtonColor`, `LineColor`. |
 | `ChartCursor` | A line at a value and a range beside it: `Position`, `SelectionStart`, `SelectionEnd`, `Interval` they are rounded to, `IsUserEnabled` (a click sets it), `IsUserSelectionEnabled` (a drag selects, and zooms where the view is `Zoomable`), `AutoScroll`, colours and line style. |
 | `ChartCustomLabel` | A label between two values of an axis: `FromPosition`, `ToPosition`, `Text`, `RowIndex` (0 replaces the automatic labels, further rows lie beyond), `LabelMark` (`SideMark`, `Box`, `LineSideMark`), `GridTicks`, `ForeColor`, `MarkColor`, `ToolTip`. |
-| `ChartStripLine` | A band or line at a value of an axis: `IntervalOffset`, `StripWidth` (0 is a line), `Interval` to repeat it, `Text`, `BackColor`, `BorderColor`, `BorderWidth`, `BorderDashStyle`. |
+| `ChartStripLine` | A band or line at a value of an axis: `IntervalOffset`, `StripWidth` (0 is a line), `Interval` to repeat it, `Text` with `TextAlignment` (or its column `Alignment` and row `LineAlignment`) and `TextOrientation`, `BackColor`, `BorderColor`, `BorderWidth`, `BorderDashStyle`. |
 | `ChartLegend` | `Name`, `Position` (`ChartDocking`), `Alignment` (`Near`, `Center`, `Far`), `LegendStyle` and `TableStyle` (or `Orientation`), `TextColor`, `BackgroundColor`, `BorderColor`, `BorderWidth`, `Font`, `IsTextAutoFit`, `AutoFitMinFontSize`, `Title` with its font, colours, alignment and `TitleSeparator`, `InterlacedRows`, `Visible`. Empty `Legends` shows one implicit legend on the right while `ShowLegend` is on. |
 | `LegendItem` | An entry of the application's own in `CustomItems`, after those of the series: `Text`, `Color`, `SymbolType` (`Rectangle`, `Circle`, `Line`, `Marker`), marker, border and shadow settings, `ToolTip`, `Enabled`. With `Cells` it is a row of `LegendCell`s (`CellType`, `Text`, `CellSpan`, `Alignment`, colours, `Font`, `ToolTip`). |
 | `LegendCellColumn` | What a legend shows of every series, in `CellColumns`: a symbol or a `Text` with `#LEGENDTEXT`, `#SERIESNAME`, `#TOTAL`, `#AVG`, `#MIN`, `#MAX`, `#FIRST`, `#LAST` and an optional `{format}`, under a `HeaderText`. |
@@ -108,7 +108,7 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 
 | Name | Description |
 |---|---|
-| `HitTest(x, y)` | What is under a point: `ChartHitTestResult` with `ElementType` (`DataPoint`, `DataPointLabel`, `Legend`, `LegendItem`, `Axis`, `AxisTitle`, `Title`, `ScrollBar`, `PlotArea`, `None`), the series and point index. |
+| `HitTest(x, y)` | What is under a point: `ChartHitTestResult` with `ElementType` (`DataPoint`, `DataPointLabel`, `Legend`, `LegendItem`, `LegendTitle`, `LegendHeader`, `Axis`, `AxisLabel`, `AxisTitle`, `TickMarks`, `Gridlines`, `StripLines`, `Title`, the parts of a scroll bar such as `ScrollBarThumbTracker`, `PlotArea`, `None`), the `Object` that was hit, the series and point index. |
 | `Animate()` | Shows the data in motion again, as after new data. |
 | `DataPointClicked` / `DataPointHovered` | A point was clicked or came under the pointer. |
 | `LegendItemClicked` | A legend item was clicked; unless handled, it hides or shows its series (or its slice). |

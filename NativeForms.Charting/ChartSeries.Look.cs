@@ -22,6 +22,24 @@ public partial class ChartSeries {
     this.Repaint();
   }
 
+  /// <summary>The data label of every point without one of its own (<see cref="ChartPoint.Label"/>), with the same keywords.</summary>
+  public string? Label {
+    get => _look?.Label;
+    set {
+      if (this.Label != value)
+        this.Change(ref this.OwnLook.Label, value);
+    }
+  }
+
+  /// <summary>The axis label of every point without one of its own (<see cref="ChartPoint.AxisLabel"/>).</summary>
+  public string? AxisLabel {
+    get => _look?.AxisLabel;
+    set {
+      if (this.AxisLabel != value)
+        this.Change(ref this.OwnLook.AxisLabel, value);
+    }
+  }
+
   /// <summary>How bars, areas and slices run from the colour to <see cref="BackSecondaryColor"/>.</summary>
   public ChartGradientStyle BackGradientStyle {
     get => _look?.Gradient ?? default;

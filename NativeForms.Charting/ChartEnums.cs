@@ -623,10 +623,40 @@ public enum ChartHitTestElement {
   /// <summary>A title.</summary>
   Title,
 
-  /// <summary>The scroll bar of an axis.</summary>
-  ScrollBar,
+  /// <summary>The thumb of an axis' scroll bar; the object of the result is the <see cref="ChartScrollBar"/>, as for its other parts.</summary>
+  ScrollBarThumbTracker,
 
-  /// <summary>The plot area of a chart area, where no point is.</summary>
+  /// <summary>The arrow a step back of a scroll bar.</summary>
+  ScrollBarSmallDecrement,
+
+  /// <summary>The arrow a step forward of a scroll bar.</summary>
+  ScrollBarSmallIncrement,
+
+  /// <summary>The track before the thumb of a scroll bar.</summary>
+  ScrollBarLargeDecrement,
+
+  /// <summary>The track behind the thumb of a scroll bar.</summary>
+  ScrollBarLargeIncrement,
+
+  /// <summary>The button of a scroll bar that leaves the last zoom.</summary>
+  ScrollBarZoomReset,
+
+  /// <summary>A band or line of an axis (<see cref="ChartAxis.StripLines"/>); the object of the result is the <see cref="ChartStripLine"/>.</summary>
+  StripLines,
+
+  /// <summary>A grid line; the object of the result is the <see cref="ChartGrid"/>.</summary>
+  Gridlines,
+
+  /// <summary>A tick mark; the object of the result is the <see cref="ChartTickMark"/> when the axis has one of its own.</summary>
+  TickMarks,
+
+  /// <summary>The title of a legend.</summary>
+  LegendTitle,
+
+  /// <summary>The headings of a legend's columns.</summary>
+  LegendHeader,
+
+  /// <summary>The plot area of a chart area, where nothing else is.</summary>
   PlotArea,
 
   /// <summary>The chart's background.</summary>

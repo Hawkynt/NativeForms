@@ -110,6 +110,24 @@ public class ChartStripLine : ChartElement {
     get => field;
     set => this.Set(ref field, value);
   } = Drawing.ContentAlignment.TopRight;
+
+  /// <summary>Where the text sits from left to right: the columns of <see cref="TextAlignment"/>.</summary>
+  public ChartAlignment Alignment {
+    get => (ChartAlignment)((int)this.TextAlignment % 3);
+    set => this.TextAlignment = (Drawing.ContentAlignment)((int)this.TextAlignment / 3 * 3 + (int)value);
+  }
+
+  /// <summary>Where the text sits from top to bottom: the rows of <see cref="TextAlignment"/>.</summary>
+  public ChartAlignment LineAlignment {
+    get => (ChartAlignment)((int)this.TextAlignment / 3);
+    set => this.TextAlignment = (Drawing.ContentAlignment)((int)value * 3 + (int)this.TextAlignment % 3);
+  }
+
+  /// <summary>How the text runs; automatic lets it lie.</summary>
+  public ChartTextOrientation TextOrientation {
+    get => field;
+    set => this.Set(ref field, value);
+  }
 }
 
 /// <summary>The strip lines of an axis.</summary>

@@ -81,7 +81,7 @@ public sealed class WaterfallRenderer : ShapeRenderer {
         continue;
 
       // The change over a rise and under a fall, with its sign; the sum over a total.
-      var text = point.Label is not null ? context.Chart!.FormatLabel(series, i, double.NaN) : isTotal ? ValueText(series, to) : (point.Y > 0 ? "+" : "") + ValueText(series, point.Y);
+      var text = point.ShownLabel is not null ? context.Chart!.FormatLabel(series, i, double.NaN) : isTotal ? ValueText(series, to) : (point.Y > 0 ? "+" : "") + ValueText(series, point.Y);
       var size = context.MeasureText(text, series.Geometry.LabelFont);
       var gap = context.Scale(2);
       var up = to >= from;

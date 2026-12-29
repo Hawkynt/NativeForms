@@ -818,8 +818,8 @@ public partial class Chart {
     for (var g = 0; g < context.GroupCount; ++g)
       foreach (var series in context.Groups[g].Series)
         foreach (var point in series.Points.Items)
-          if (point.XValue == x && !string.IsNullOrEmpty(point.AxisLabel))
-            return point.AxisLabel;
+          if (point.XValue == x && !string.IsNullOrEmpty(point.ShownAxisLabel))
+            return point.ShownAxisLabel;
 
     return axis.FormatValue(x);
   }
@@ -831,7 +831,7 @@ public partial class Chart {
 
     for (var g = 0; g < context.GroupCount; ++g)
       foreach (var series in context.Groups[g].Series)
-        if (index < series.Points.Count && series.Points.Items[index].AxisLabel is { Length: > 0 } label)
+        if (index < series.Points.Count && series.Points.Items[index].ShownAxisLabel is { Length: > 0 } label)
           return label;
 
     return null;

@@ -52,13 +52,13 @@ public sealed class SetDiagramRenderer : ShapeRenderer {
       var series = context.Series[s];
       var several = false;
       foreach (var point in series.Points.Items)
-        several |= point is not SetOverlap && !string.IsNullOrEmpty(point.AxisLabel);
+        several |= point is not SetOverlap && !string.IsNullOrEmpty(point.ShownAxisLabel);
       for (var i = 0; i < series.Points.Count && sets.Count < most; ++i) {
         var point = series.Points.Items[i];
         if (point is SetOverlap || !IsShown(point) || point.Y <= 0)
           continue;
 
-        sets.Add(new(s, i, several ? point.AxisLabel ?? string.Empty : series.Name, point.Y, several ? PieRenderer.SliceColor(series, i) : point.Color.IsEmpty ? series.EffectiveColor : point.Color));
+        sets.Add(new(s, i, several ? point.ShownAxisLabel ?? string.Empty : series.Name, point.Y, several ? PieRenderer.SliceColor(series, i) : point.Color.IsEmpty ? series.EffectiveColor : point.Color));
         if (!several)
           break;
       }

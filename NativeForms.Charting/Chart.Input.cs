@@ -71,7 +71,12 @@ public partial class Chart {
 
       var index = legend.HitTest(location);
       if (index < 0)
-        return new() { ElementType = ChartHitTestElement.Legend, Object = legend };
+        return new() {
+          ElementType = legend.Details is not { } details ? ChartHitTestElement.Legend
+            : details.TitleBounds.Contains(location) ? ChartHitTestElement.LegendTitle
+            : details.HeaderBounds.Contains(location) ? ChartHitTestElement.LegendHeader : ChartHitTestElement.Legend,
+          Object = legend,
+        };
 
       var item = legend.Items[index];
       return new() {
@@ -98,7 +103,7 @@ public partial class Chart {
         continue;
 
       if (this.BarAt(location) is { } bar)
-        return new() { ElementType = ChartHitTestElement.ScrollBar, ChartArea = area, Axis = bar.Axis, Object = bar };
+        return new() { ElementType = ChartHitTestElement.ScrollBarThumbTracker + (int)bar.PartAt(location), ChartArea = area, Axis = bar.Axis, Object = bar };
 
       for (var g = context.GroupCount - 1; g >= 0 && (!context.IsZoomed || context.PlotArea.Contains(location)); --g)
         if (context.Use(g).HitTest(context, location) is { } hit)
@@ -122,15 +127,29 @@ public partial class Chart {
       if (context.UsesAxes)
         foreach (var axis in (ReadOnlySpan<ChartAxis?>)[area.XAxis, area.YAxis, area.Y2Axis, area.SecondX])
           if (axis is not null && axis.Layout.Shown && axis.Layout.Bounds.Contains(location))
-            return HitAxis(context, axis, location);
+            return this.HitAxis(context, axis, location);
 
       if (context.PlotArea.Contains(location))
-        return new() { ElementType = ChartHitTestElement.PlotArea, ChartArea = area, Object = area };
+        return context.UsesAxes && this.HitLines(area, context, location) is { } line ? line : new() { ElementType = ChartHitTestElement.PlotArea, ChartArea = area, Object = area };
     }
 
     return new Rectangle(0, 0, this.Width, this.Height).Contains(location)
       ? new() { ElementType = ChartHitTestElement.Chart, Object = this }
       : new() { ElementType = ChartHitTestElement.None };
+  }
+
+  /// <summary>The grid line or, below it, the strip line at a point of the plot, or <see langword="null"/>.</summary>
+  private ChartHitTestResult? HitLines(ChartArea area, ChartRenderContext context, Point location) {
+    ReadOnlySpan<ChartAxis> axes = [area.XAxis, area.YAxis, area.Y2Axis];
+    foreach (var axis in axes)
+      if (axis.AxisType == ChartAxisType.Primary || axis.Layout.Shown)
+        if ((this.PaintMajorGrid(null, this.Theme, context, axis, location) ? axis.MajorGrid : this.PaintMinorGrid(null, this.Theme, context, axis, location) ? axis.MinorGrid : null) is { } grid)
+          return new() { ElementType = ChartHitTestElement.Gridlines, Axis = axis, ChartArea = area, Object = grid };
+
+    foreach (var axis in axes)
+      if (this.PaintStrips(null, this.Theme, context, axis, location) is { } strip)
+        return new() { ElementType = ChartHitTestElement.StripLines, Axis = axis, ChartArea = area, Object = strip };
+    return null;
   }
 
   /// <summary>What lies at a point of the chart.</summary>
@@ -296,7 +315,7 @@ public partial class Chart {
     if (!string.IsNullOrEmpty(series.ToolTip))
       return this.Expand(series.ToolTip, series, index, double.NaN);
 
-    var x = !string.IsNullOrEmpty(point.AxisLabel) ? point.AxisLabel
+    var x = !string.IsNullOrEmpty(point.ShownAxisLabel) ? point.ShownAxisLabel
       : series.Indexed ? (index + 1).ToString(CultureInfo.CurrentCulture)
       : this.AreaOf(series).XAxis.FormatValue(point.XValue);
     var y = series.Renderer?.DescribeValues(series, index) is { } described ? described : point.YValues.Length == 1 ? FormatNumber(point.Y, point.LabelFormat) : JoinValues(point.YValues, point.LabelFormat);
@@ -306,7 +325,7 @@ public partial class Chart {
   /// <summary>The data label of a point: its label with keywords filled in, or its value in the series' format.</summary>
   internal string FormatLabel(ChartSeries series, int index, double percent) {
     var point = series.Points.Items[index];
-    if (point.Label is { } label)
+    if (point.ShownLabel is { } label)
       return this.Expand(label, series, index, percent);
 
     return FormatNumber(point.Y, point.LabelFormat);
@@ -365,14 +384,14 @@ public partial class Chart {
         "VALY2" => FormatNumber(point.Value(1, double.NaN), format ?? point.LabelFormat),
         "VALY3" => FormatNumber(point.Value(2, double.NaN), format ?? point.LabelFormat),
         "VALY4" => FormatNumber(point.Value(3, double.NaN), format ?? point.LabelFormat),
-        "VALX" => series.Indexed && point.AxisLabel is { Length: > 0 } axisLabel ? axisLabel : FormatNumber(series.Indexed ? index + 1 : point.XValue, format),
+        "VALX" => series.Indexed && point.ShownAxisLabel is { Length: > 0 } axisLabel ? axisLabel : FormatNumber(series.Indexed ? index + 1 : point.XValue, format),
         "PERCENT" => FormatNumber(double.IsNaN(percent) ? Percent(series, point) : percent, format ?? "P2"),
         "TOTAL" => FormatNumber(Total(series), format ?? series.LabelFormat),
         "INDEX" => index.ToString(CultureInfo.CurrentCulture),
-        "AXISLABEL" => point.AxisLabel ?? string.Empty,
+        "AXISLABEL" => point.ShownAxisLabel ?? string.Empty,
         "SERIESNAME" or "SER" => series.Name,
         "LEGENDTEXT" => point.LegendText ?? series.LegendText ?? series.Name,
-        "LABEL" => point.Label ?? string.Empty,
+        "LABEL" => point.ShownLabel ?? string.Empty,
         _ => string.Empty,
       });
       i = end - 1;

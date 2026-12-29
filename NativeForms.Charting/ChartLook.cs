@@ -181,7 +181,7 @@ internal sealed class ChartLook {
   public int? BorderWidth, MarkerSize, MarkerBorderWidth, MarkerStep, LabelAngle, LabelBorderWidth, ShadowOffset;
   public ChartLineStyle? BorderDash, LabelBorderDash;
   public Font? Font;
-  public string? LabelFormat;
+  public string? LabelFormat, Label, AxisLabel;
   public ChartBarDrawingStyle? Drawing;
   public ChartLabelPlacement? LabelPlacement;
   public ChartPieLabelStyle? PieLabels;

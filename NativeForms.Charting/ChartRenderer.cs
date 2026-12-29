@@ -533,7 +533,7 @@ public sealed class ChartRenderContext {
 
   /// <summary>Whether the point, its series or the chart asks for a label.</summary>
   internal bool Wants(ChartSeries series, int index)
-    => series.Points.Items[index] is { IsEmpty: false } point && (series.IsValueShownAsLabel || point.IsValueShownAsLabel || point.Label is not null || this.ShowDataLabels);
+    => series.Points.Items[index] is { IsEmpty: false } point && (series.IsValueShownAsLabel || point.IsValueShownAsLabel || point.ShownLabel is not null || this.ShowDataLabels);
 
   /// <summary>
   /// Adds the data label of a point, when its series, the point or the chart asks for one, next to

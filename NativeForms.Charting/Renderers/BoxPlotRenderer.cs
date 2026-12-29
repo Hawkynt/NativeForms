@@ -103,7 +103,7 @@ public sealed class BoxPlotRenderer : ShapeRenderer {
 
         if (WantsLabel(context, series, point) && double.IsFinite(point.Value(5, double.NaN))) {
           // The median, beside the shape.
-          var text = point.Label is null ? ValueText(series, point.YValues[5]) : context.Chart!.FormatLabel(series, i, double.NaN);
+          var text = point.ShownLabel is null ? ValueText(series, point.YValues[5]) : context.Chart!.FormatLabel(series, i, double.NaN);
           var size = context.MeasureText(text, series.Geometry.LabelFont);
           var y = context.YToPixel(point.YValues[5], series.YAxisType);
           var x = (int)(across + width / 2) + context.Scale(4);

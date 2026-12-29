@@ -56,7 +56,7 @@ public sealed class RangePlotRenderer : ShapeRenderer {
         if (!WantsLabel(context, series, point))
           continue;
 
-        if (point.Label is not null) {
+        if (point.ShownLabel is not null) {
           context.AddLabel(series, i, At(context, Math.Min(low, high), across));
           continue;
         }

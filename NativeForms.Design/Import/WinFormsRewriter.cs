@@ -65,7 +65,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     if (symbol is IAliasSymbol alias)
       symbol = alias.Target;
     if (symbol is INamedTypeSymbol { TypeKind: not TypeKind.Error } type)
-      return type.ToDisplayString();
+      // A type the solution declares in a namespace below System.Windows.Forms is its own.
+      return type.ToDisplayString() is var full && full.StartsWith(Forms + ".", StringComparison.Ordinal) && type.Locations.Any(static l => l.IsInSource) ? null : full;
     if (symbol is not null && symbol.Kind != SymbolKind.ErrorType)
       return null;
 
@@ -269,6 +270,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return node;
     if (node.IsVar && _drawing)
       return node;
+    if (this.ChartingRename(node) is { } initialized)
+      return initialized;
     if ((this.TranslateRead(node, null, node.Identifier.ValueText) ?? this.DroppedRead(node, null, node.Identifier.ValueText) ?? this.CompatMember(node, null, node.Identifier.ValueText)) is { } tier)
       return tier;
     // An event of the form itself, subscribed without "this." (Closing += Ask): renamed as this.Closing would be.

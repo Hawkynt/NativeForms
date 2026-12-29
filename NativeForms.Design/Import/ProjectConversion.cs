@@ -143,7 +143,7 @@ internal sealed partial class ProjectConversion {
       this.Change(analyzer, Include(analyzer), AnalysisCarriedOver, MigrationOutcome.Mapped);
 
     this.ConvertPackages();
-    this.ConvertUnrestorablePackages(files);
+    this.ConvertUnrestorablePackages(files, winForms);
     this.MatchItemCasing();
     if (winForms)
       files = this.SplitSingleFileForms(files, token);

@@ -189,7 +189,17 @@ public class ChartLegend : ChartSurfaceElement {
   } = ChartAlignment.Center;
 
   /// <summary>Where the legend is, in percent of the chart, instead of at its side; it then takes no room from the areas.</summary>
-  public ChartElementPosition ElementPosition => this.Place ??= new(this);
+  public ChartElementPosition ElementPosition {
+    get => this.Place ??= new(this);
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      if (this.Place == value)
+        return;
+
+      this.Place = value.For(this);
+      this.Changed();
+    }
+  }
 
   internal ChartElementPosition? Place { get; private set; }
 

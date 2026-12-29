@@ -47,7 +47,7 @@ internal sealed class CellGrid {
         cells[row * columns + column] = (s, i);
         if (point is ChartCell cell) {
           rowNames[row] ??= cell.RowLabel!;
-          columnNames[column] ??= cell.AxisLabel!;
+          columnNames[column] ??= cell.ShownAxisLabel!;
         } else {
           rowNames[row] ??= series.LegendText ?? series.Name;
           columnNames[column] ??= ShapeRenderer.PointName(context, series, i);

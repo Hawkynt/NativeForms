@@ -8,7 +8,19 @@ namespace Hawkynt.NativeForms.Charting;
 /// <see cref="ChartArea.InnerPlotPosition"/> of the area. Setting a coordinate ends the automatic layout.
 /// </summary>
 public sealed class ChartElementPosition : ChartElement {
+  /// <summary>An automatic place.</summary>
+  public ChartElementPosition() { }
+
+  /// <summary>A place in percent of what holds the element.</summary>
+  public ChartElementPosition(float x, float y, float width, float height) => (this.X, this.Y, this.Width, this.Height) = (x, y, width, height);
+
   internal ChartElementPosition(ChartElement owner) => this.Parent = owner;
+
+  /// <summary>Hands the place to an element.</summary>
+  internal ChartElementPosition For(ChartElement owner) {
+    this.Parent = owner;
+    return this;
+  }
 
   /// <summary>Whether the chart finds the place itself (the default).</summary>
   public bool Auto {

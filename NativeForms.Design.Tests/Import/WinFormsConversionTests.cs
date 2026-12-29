@@ -2635,6 +2635,54 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  // #1098: small members of areas, series, strip lines, legends and the hit test.
+  [Test]
+  public void Given_a_chart_with_places_common_labels_and_a_hit_test_Then_they_convert_and_compile() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.ChartAreas[0].Position = new ElementPosition(25, 10, 68, 85);
+            chart1.ChartAreas[0].InnerPlotPosition = new ElementPosition(10, 0, 90, 90);
+            chart1.Series[0].Points.Add(34);
+            chart1.Series[0].Points.Add(3.5, 4).Label = "x";
+            chart1.Series[0].Label = "#PERCENT";
+            chart1.Series[0].AxisLabel = "all";
+            var strip = new StripLine { TextAlignment = System.Drawing.StringAlignment.Near };
+            strip.TextLineAlignment = System.Drawing.StringAlignment.Center;
+            strip.TextOrientation = TextOrientation.Rotated90;
+            chart1.ChartAreas[0].AxisY.StripLines.Add(strip);
+            switch (chart1.HitTest(1, 2).ChartElementType) {
+              case ChartElementType.Axis: Text = "axis"; break;
+              case ChartElementType.TickMarks: Text = "mark"; break;
+              case ChartElementType.Gridlines: Text = "grid"; break;
+              case ChartElementType.StripLines: Text = "strip"; break;
+              case ChartElementType.PlottingArea: Text = "plot"; break;
+              case ChartElementType.LegendArea: Text = "legend"; break;
+              case ChartElementType.LegendTitle: Text = "title"; break;
+              case ChartElementType.LegendHeader: Text = "header"; break;
+              case ChartElementType.ScrollBarLargeDecrement: Text = "page"; break;
+              case ChartElementType.ScrollBarZoomReset: Text = "reset"; break;
+            }
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Report.cs"], Does.Contain("ChartAlignment.Near").And.Contain(".LineAlignment = ").And.Contain("ChartHitTestElement.StripLines"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+    });
+  }
+
+  // #1098: a solution's own type in a namespace below System.Windows.Forms is none of the framework's.
+  [Test]
+  public void Given_a_nested_type_declared_below_the_Windows_Forms_namespace_Then_it_keeps_its_name() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Band.cs"] = "namespace System.Windows.Forms.DataVisualization.Charting.Utilities { public class Band { public enum Kind { Top, Bottom } public Kind Type; } }",
+      ["Use.cs"] = "using System.Windows.Forms; namespace System.Windows.Forms.DataVisualization.Charting.Utilities { class Use { Band.Kind Of(Band b) => b.Type == Band.Kind.Top ? Band.Kind.Bottom : b.Type; } }",
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Assert.That(result.Files["Use.cs"], Does.Contain("Band.Kind Of(Band b) => b.Type == Band.Kind.Top ? Band.Kind.Bottom : b.Type"));
+  }
+
   // #1096: the settings are kept, the area is drawn flat so far.
   [Test]
   public void Given_a_chart_with_3D_settings_Then_they_are_kept_and_only_a_3D_area_is_a_loss() {

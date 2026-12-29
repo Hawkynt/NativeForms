@@ -88,10 +88,30 @@ public class ChartArea : ChartSurfaceElement {
   } = true;
 
   /// <summary>Where the area is, in percent of the chart; areas left automatic share the room beside titles and legends.</summary>
-  public ChartElementPosition Position => this.OuterPlace ??= new(this);
+  public ChartElementPosition Position {
+    get => this.OuterPlace ??= new(this);
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      if (this.OuterPlace == value)
+        return;
+
+      this.OuterPlace = value.For(this);
+      this.Changed();
+    }
+  }
 
   /// <summary>Where the plot is, in percent of the area; automatic leaves the axes the room their labels need.</summary>
-  public ChartElementPosition InnerPlotPosition => this.InnerPlace ??= new(this);
+  public ChartElementPosition InnerPlotPosition {
+    get => this.InnerPlace ??= new(this);
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      if (this.InnerPlace == value)
+        return;
+
+      this.InnerPlace = value.For(this);
+      this.Changed();
+    }
+  }
 
   /// <summary>The axes: the categories, the values, and the second axis of each.</summary>
   public ChartAxis[] Axes => [this.XAxis, this.YAxis, this.X2Axis, this.Y2Axis];
@@ -244,7 +264,17 @@ public class ChartTitle : ChartSurfaceElement {
   } = ContentAlignment.MiddleCenter;
 
   /// <summary>Where the title is, in percent of the chart, instead of at its side; it then takes no room from the areas.</summary>
-  public ChartElementPosition Position => this.Place ??= new(this);
+  public ChartElementPosition Position {
+    get => this.Place ??= new(this);
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      if (this.Place == value)
+        return;
+
+      this.Place = value.For(this);
+      this.Changed();
+    }
+  }
 
   internal ChartElementPosition? Place { get; private set; }
 

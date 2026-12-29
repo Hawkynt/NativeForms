@@ -62,7 +62,7 @@ public sealed class DivergingBarRenderer : ShapeRenderer {
         var box = Box(context, context.YToPixel(below, series.YAxisType), context.YToPixel(above, series.YAxisType), context.XToPixel(context.CategoryOf(series, i)), thickness);
         shapes.Rectangle(s, i, box, color, series.BorderColor.IsEmpty ? context.Chart!.BackColor : series.BorderColor);
         if (WantsLabel(context, series, point))
-          TextInside(context, point.Label is null ? ValueText(series, Math.Abs(point.Y)) : context.Chart!.FormatLabel(series, i, double.NaN), series.Geometry.LabelFont, color, box, series.LabelForeColor);
+          TextInside(context, point.ShownLabel is null ? ValueText(series, Math.Abs(point.Y)) : context.Chart!.FormatLabel(series, i, double.NaN), series.Geometry.LabelFont, color, box, series.LabelForeColor);
       }
     }
 

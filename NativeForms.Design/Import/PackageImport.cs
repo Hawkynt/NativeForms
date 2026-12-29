@@ -4,6 +4,8 @@ using System.Xml.Linq;
 namespace Hawkynt.NativeForms.Design;
 
 internal sealed partial class ProjectConversion {
+  private const string ChartNamespace = "System.Windows.Forms.DataVisualization";
+
   /// <summary>
   /// Packages built on System.Windows.Forms, by package id or id prefix (a trailing dot), with the namespaces
   /// their types live in. They target .NET Framework or <c>net*-windows</c> only, so a net10.0 project cannot
@@ -22,7 +24,9 @@ internal sealed partial class ProjectConversion {
     ("Guna.UI2.WinForms", ["Guna.UI2.WinForms"]),
     ("ObjectListView.Official", ["BrightIdeasSoftware"]),
     ("DockPanelSuite", ["WeifenLuo.WinFormsUI"]),
-    ("System.Windows.Forms.DataVisualization", ["System.Windows.Forms.DataVisualization"]),
+    (ChartNamespace, [ChartNamespace]),
+    ("HIC.System.Windows.Forms.DataVisualization", [ChartNamespace]),
+    ("WinForms.DataVisualization", [ChartNamespace]),
     ("Microsoft.ReportingServices.ReportViewerControl.Winforms", ["Microsoft.Reporting.WinForms"]),
     ("CefSharp.WinForms", ["CefSharp.WinForms"]),
     ("ScottPlot.WinForms", ["ScottPlot.WinForms"]),
@@ -44,7 +48,7 @@ internal sealed partial class ProjectConversion {
   /// package with the code that used it, and a reference without a version whose central version
   /// (<c>Directory.Packages.props</c>) stays behind. A central version found beside the original is written in.
   /// </summary>
-  private void ConvertUnrestorablePackages(IReadOnlyList<string> files) {
+  private void ConvertUnrestorablePackages(IReadOnlyList<string> files, bool winForms) {
     Dictionary<string, string>? central = null;
     var centralInCopy = this.CentralVersions(_folder, _root) is not null;
     var removed = new Dictionary<string[], List<string>>(ReferenceEqualityComparer.Instance);
@@ -54,6 +58,12 @@ internal sealed partial class ProjectConversion {
         continue;
       if (WinFormsOnly(id) is { } namespaces) {
         var uses = this.Uses(files, namespaces);
+        // The code moves to the charting package, which names what it lacks itself.
+        if (winForms && uses > 0 && namespaces is [ChartNamespace]) {
+          this.Remove(package, "Replaced by the NativeForms charting package.");
+          continue;
+        }
+
         this.Change(package, id, FormattableString.Invariant(
           $"Built on WinForms for .NET Framework or Windows only: net10.0 cannot restore it. Removed; files that use it: {uses}."),
           MigrationOutcome.NeedsAttention);

@@ -101,6 +101,12 @@ public partial class ChartPoint : ChartElement {
     }
   }
 
+  /// <summary>The label shown: the point's own, or that of its series.</summary>
+  internal string? ShownLabel => this.Label ?? (this.Parent as ChartSeries)?.Label;
+
+  /// <summary>The axis label shown: the point's own, or that of its series.</summary>
+  internal string? ShownAxisLabel => string.IsNullOrEmpty(this.AxisLabel) ? (this.Parent as ChartSeries)?.AxisLabel : this.AxisLabel;
+
   /// <summary>The text the category axis shows for the point instead of its X value.</summary>
   public string? AxisLabel {
     get => field;
@@ -202,6 +208,13 @@ public sealed class ChartPointCollection : ChartElementCollection<ChartPoint> {
       _series.YValueType = TypeOf(y);
 
     static ChartValueType TypeOf(object value) => value is TimeSpan ? ChartValueType.Time : ChartValueType.DateTime;
+  }
+
+  /// <summary>Adds a point with one or several values, placed by its index; returns the point.</summary>
+  public ChartPoint Add(params double[] y) {
+    var point = new ChartPoint(0, y);
+    this.Add(point);
+    return point;
   }
 
   /// <summary>Adds a point at <paramref name="x"/> with the value <paramref name="y"/>; returns its index.</summary>

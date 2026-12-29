@@ -1979,7 +1979,9 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "StripLine", null, ChartTarget + "ChartStripLine") with {
       Note = "A line or band without a colour of its own takes one of the theme; in Windows Forms it stays invisible.",
       Properties = [
-        ..Same("Tag", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "StripWidth", "StripWidthType", "BackColor", "BorderColor", "BorderWidth", "BorderDashStyle", "Text", "ForeColor"),
+        ..Same("Tag", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "StripWidth", "StripWidthType", "BackColor", "BorderColor", "BorderWidth", "BorderDashStyle", "Text", "ForeColor", "TextOrientation"),
+        Rename("TextAlignment", "Alignment"),
+        Rename("TextLineAlignment", "LineAlignment"),
         Convert("Font", WinFormsConversion.Font),
       ],
     },
@@ -1999,7 +2001,7 @@ public sealed partial class WinFormsMapping {
       Note = "An imported series keeps the WinForms look: a column series of 1-pixel lines without markers unless it says otherwise.",
       Properties = [
         ..Same("ChartType", "ChartArea", "Legend", "LegendText", "IsVisibleInLegend", "IsValueShownAsLabel", "LabelFormat", "LabelForeColor", "Color", "BorderColor", "MarkerStyle", "MarkerSize", "MarkerColor", "ToolTip", "IsXValueIndexed", "YAxisType", "XValueType", "YValueType"),
-        ..Same("BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "ShadowColor", "ShadowOffset", "MarkerBorderColor", "MarkerBorderWidth", "MarkerStep", "LabelAngle", "LabelBackColor", "LabelBorderColor", "LabelBorderWidth", "LabelBorderDashStyle", "CustomProperties"),
+        ..Same("BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "ShadowColor", "ShadowOffset", "MarkerBorderColor", "MarkerBorderWidth", "MarkerStep", "LabelAngle", "LabelBackColor", "LabelBorderColor", "LabelBorderWidth", "LabelBorderDashStyle", "CustomProperties", "Label", "AxisLabel"),
         Rename("BorderWidth", "LineWidth"),
         Rename("BorderDashStyle", "LineStyle"),
         Rename("Enabled", "Visible"),
@@ -2029,6 +2031,7 @@ public sealed partial class WinFormsMapping {
           "Title", "TitleForeColor", "TitleBackColor", "TitleAlignment", "TitleSeparator", "TitleSeparatorColor", "HeaderSeparator", "HeaderSeparatorColor", "ItemColumnSeparator", "ItemColumnSeparatorColor"),
         Rename("Docking", "Position"),
         Rename("Position", "ElementPosition"),
+        Rename("InsideChartArea", "DockedToChartArea"),
         Rename("ForeColor", "TextColor"),
         Rename("BackColor", "BackgroundColor"),
         Rename("Enabled", "Visible"),
@@ -2228,7 +2231,7 @@ public sealed partial class WinFormsMapping {
     EnumMap(Charting + "Docking", "Charting.ChartDocking", "Top", "Right", "Bottom", "Left"),
     EnumMap(Charting + "AxisType", "Charting.ChartAxisType", "Primary", "Secondary"),
     EnumMap(Charting + "ChartColorPalette", "Charting.ChartColorPalette", "None=Custom", "Bright", "Grayscale", "Excel", "Light", "Pastel", "EarthTones", "SemiTransparent", "Berry", "Chocolate", "Fire", "SeaGreen", "BrightPastel"),
-    EnumMap(Charting + "ChartElementType", "Charting.ChartHitTestElement", "Nothing=None", "Title", "PlottingArea=PlotArea", "Axis", "TickMarks=Axis", "Gridlines=PlotArea", "StripLines=PlotArea", "AxisLabelImage=Axis", "AxisLabels=AxisLabel", "AxisTitle", "ScrollBarThumbTracker=ScrollBar", "ScrollBarSmallDecrement=ScrollBar", "ScrollBarSmallIncrement=ScrollBar", "ScrollBarLargeDecrement=ScrollBar", "ScrollBarLargeIncrement=ScrollBar", "ScrollBarZoomReset=ScrollBar", "DataPoint", "DataPointLabel", "LegendArea=Legend", "LegendTitle=Legend", "LegendHeader=Legend", "LegendItem", "Annotation="),
+    EnumMap(Charting + "ChartElementType", "Charting.ChartHitTestElement", "Nothing=None", "Title", "PlottingArea=PlotArea", "Axis", "TickMarks", "Gridlines", "StripLines", "AxisLabelImage=Axis", "AxisLabels=AxisLabel", "AxisTitle", "ScrollBarThumbTracker", "ScrollBarSmallDecrement", "ScrollBarSmallIncrement", "ScrollBarLargeDecrement", "ScrollBarLargeIncrement", "ScrollBarZoomReset", "DataPoint", "DataPointLabel", "LegendArea=Legend", "LegendTitle", "LegendHeader", "LegendItem", "Annotation="),
   ];
 
   /// <summary>

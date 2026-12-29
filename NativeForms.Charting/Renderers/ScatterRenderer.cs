@@ -98,7 +98,7 @@ public sealed class ScatterRenderer : ChartRenderer {
         var box = new Rectangle(pixel.X - radius, pixel.Y - radius, radius * 2, radius * 2);
         geometry.AddMarker(pixel, box, point.Color.IsEmpty ? series.EffectiveColor : point.Color, i);
         geometry.AddHit(box, i);
-        if (series.OptionsOrDefault.BubbleUseSizeForLabel && point.Label is null && (series.IsValueShownAsLabel || point.IsValueShownAsLabel || context.ShowDataLabels))
+        if (series.OptionsOrDefault.BubbleUseSizeForLabel && point.ShownLabel is null && (series.IsValueShownAsLabel || point.IsValueShownAsLabel || context.ShowDataLabels))
           context.AddLabel(series, i, Chart.FormatNumber(point.Value(1, 0), point.LabelFormat), pixel, box);
         else
           context.AddLabel(series, i, pixel, box);

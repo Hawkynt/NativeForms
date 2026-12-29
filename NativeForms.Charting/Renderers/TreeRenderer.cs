@@ -25,7 +25,7 @@ public abstract class TreeRenderer : ShapeRenderer {
     foreach (var index in ChartTree.TopLevel(series)) {
       var point = series.Points.Items[index];
       items.Add(new() {
-        Text = point.LegendText ?? point.AxisLabel ?? (index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture),
+        Text = point.LegendText ?? point.ShownAxisLabel ?? (index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture),
         Color = point.Color.IsEmpty ? series.Chart?.PaletteColor(place) ?? series.EffectiveColor : point.Color,
         Visible = series.Visible && !point.Hidden,
         Series = series,
@@ -43,7 +43,7 @@ public abstract class TreeRenderer : ShapeRenderer {
 
     var series = context.Series[node.Series];
     var point = series.Points.Items[node.Point];
-    return point.Label is not null ? context.Chart!.FormatLabel(series, node.Point, double.NaN)
+    return point.ShownLabel is not null ? context.Chart!.FormatLabel(series, node.Point, double.NaN)
       : WantsLabel(context, series, point) ? $"{node.Name} {ValueText(series, node.Value)}"
       : node.Name;
   }

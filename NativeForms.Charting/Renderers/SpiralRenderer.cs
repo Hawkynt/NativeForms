@@ -43,7 +43,7 @@ public sealed class SpiralRenderer : ShapeRenderer {
     var perTurn = count / turns;
     var widest = 0;
     for (var i = Math.Max(0, (int)(count - perTurn)); i < count; ++i)
-      if (series.Points.Items[i].AxisLabel is { Length: > 0 } label)
+      if (series.Points.Items[i].ShownAxisLabel is { Length: > 0 } label)
         widest = Math.Max(widest, context.MeasureText(label, font).Width);
     var margin = widest == 0 ? 2 : Math.Min(Math.Max(widest, line), Math.Min(frame.Width, frame.Height) / 5) + context.Scale(4);
     var outer = Math.Max(1.0, Math.Min(frame.Width, frame.Height) / 2.0 - margin);
@@ -63,7 +63,7 @@ public sealed class SpiralRenderer : ShapeRenderer {
         shapes.EndPolygon(0, i, point.Color.IsEmpty ? scale.Of(point.Y) : point.Color, perTurn <= 60 ? context.Chart.BackColor : default);
       }
 
-      if (widest == 0 || i < count - perTurn || point.AxisLabel is not { Length: > 0 } name || perTurn > 24)
+      if (widest == 0 || i < count - perTurn || point.ShownAxisLabel is not { Length: > 0 } name || perTurn > 24)
         continue;
 
       var size = context.MeasureText(name, font);

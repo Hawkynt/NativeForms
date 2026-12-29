@@ -2645,9 +2645,11 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Options by type, also as DataVisualization's custom properties (#1098): bar width, shading and groups, label
         placement, spline tension, marker lines, pie turn, shading, outside labels, exploded and collected slices,
         bubble scale, radar style, box plots of other series
+  - [x] Hit testing tells grid lines, strip lines, tick marks, a legend's title and header and the parts of a scroll bar
+    apart (#1098); `Series.Label` and `AxisLabel` stand for points without their own, places are settable as a whole,
+    the text of a strip line has a column, a row and a direction.
   - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
   - [ ] Series on `X2Axis` with a scale of its own (#1098)
-  - [ ] Gradients and shadows of series and points (#1096)
   - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,
         perspective and walls; a flat chart pays nothing for it. Flat until then
 - [x] Chart families (owner, #555) — the other renderer families of FrameworkExtensions' `AdvancedChart`,

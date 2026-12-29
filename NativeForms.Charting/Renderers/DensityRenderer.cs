@@ -86,7 +86,7 @@ public sealed class DensityRenderer : ShapeRenderer {
       for (var k = 0; k < order.Length; ++k) {
         var reach = Reach(curve, k);
         shapes.Hit(s, order[k], new(curve[k].X - reach, Math.Min(curve[k].Y, baseline), reach * 2, Math.Max(context.Scale(4), Math.Abs(baseline - curve[k].Y))), curve[k]);
-        if (series.Points.Items[order[k]] is { } point && (point.IsValueShownAsLabel || point.Label is not null || series.IsValueShownAsLabel))
+        if (series.Points.Items[order[k]] is { } point && (point.IsValueShownAsLabel || point.ShownLabel is not null || series.IsValueShownAsLabel))
           context.AddLabel(series, order[k], curve[k]);
       }
     }

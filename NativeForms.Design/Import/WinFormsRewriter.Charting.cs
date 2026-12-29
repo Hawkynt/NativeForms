@@ -55,6 +55,12 @@ internal sealed partial class WinFormsRewriter {
         return this.ChartingVariable(field);
       case MemberAccessExpressionSyntax m:
         return this.ChartingType(m.Expression) is { } owner ? ChartingMember(owner, m.Name.Identifier.ValueText) : null;
+      case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: var receiver, Name: var method } }:
+        return (method.Identifier.ValueText, this.ChartingType(receiver)) switch {
+          ("HitTest", "Chart") => "HitTestResult",
+          ("Add", { } list) when list.EndsWith("[]", StringComparison.Ordinal) => list[..^2],
+          _ => null,
+        };
       case IdentifierNameSyntax i:
         return this.ChartingVariable(i);
       default:
@@ -157,6 +163,17 @@ internal sealed partial class WinFormsRewriter {
     return ((MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(node)!).WithName(IdentifierName(renamed).WithTriviaFrom(node.Name));
   }
 
+  /// <summary>A renamed member set by the initializer of a chart element (<c>new Series { BorderWidth = 2 }</c>), or <see langword="null"/>.</summary>
+  private SyntaxNode? ChartingRename(IdentifierNameSyntax node) {
+    if (!this.Charting || node.Parent is not AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax creation } } set || set.Left != node
+        || this.ChartingName(creation.Type) is not { } created
+        || Mapping.FindProperty(ChartingSource + "." + created, node.Identifier.ValueText) is not { Kind: WinFormsMemberKind.Rename, Target: { } renamed })
+      return null;
+
+    this.Record(node, node.Identifier.ValueText, $"Renamed to {renamed}.");
+    return IdentifierName(renamed).WithTriviaFrom(node);
+  }
+
   /// <summary>
   /// A GDI+ StringAlignment set to or compared with a legend's alignment, which is the charting package's own, or
   /// <see langword="null"/>.
@@ -182,8 +199,8 @@ internal sealed partial class WinFormsRewriter {
       }
 
     var owner = other switch {
-      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment" } member => this.ChartingOwner(member.Expression),
-      IdentifierNameSyntax { Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment", Parent.Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax creation } }
+      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment" or "TextAlignment" or "TextLineAlignment" } member => this.ChartingOwner(member.Expression),
+      IdentifierNameSyntax { Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment" or "TextAlignment" or "TextLineAlignment", Parent.Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax creation } }
         when this.ChartingName(creation.Type) is { } created => ChartingSource + "." + created,
       _ => null,
     };
