@@ -13,6 +13,12 @@ internal sealed class ChartLegendRoomTests {
 
   private static HeadlessBackend _backend = null!;
 
+  /// <summary>The boxes of the texts painted within the plot.</summary>
+  private static Rectangle[] TextBounds(Chart chart) {
+    var plot = Plot(chart);
+    return [.. _backend.Created.OfType<HeadlessCanvasPeer>().Single().RaisePaint().TextRects.Select(static t => t.Bounds).Where(plot.IntersectsWith)];
+  }
+
   /// <summary>A chart measured with text that grows with its font: 7 by 16 pixels a character at 9 points.</summary>
   private static Chart Realize(ChartType type, Size size, ChartDocking side, string[] series, string[] categories) {
     var chart = new Chart { Bounds = new(Point.Empty, size), ChartType = type, Title = "Survey", Font = new("Sans", 9) };
@@ -120,5 +126,26 @@ internal sealed class ChartLegendRoomTests {
     chart.Series[0].Points.AddXY("Jul", 14, 26);
     chart.EnsureLayout(null);
     Assert.That((chart.DefaultArea.Context.YMin, chart.DefaultArea.Context.YMax), Is.EqualTo((-20d, 40d)));
+  }
+
+  [Test]
+  public void Given_tight_rows_Then_the_labels_of_a_dumbbell_do_not_touch() {
+    var chart = Realize(ChartType.Dumbbell, new(272, 130), ChartDocking.None, ["2015"], ["Wind", "Solar", "Biomass", "Hydro"]);
+    chart.Series[0].Points.Clear();
+    var later = chart.Series.Add("2024");
+    foreach (var (name, low, high) in new[] { ("Wind", 12.3, 26.9), ("Solar", 6.0, 14.4), ("Biomass", 6.9, 7.2), ("Hydro", 2.9, 4.1) }) {
+      chart.Series[0].Points.AddXY(name, low);
+      later.Points.AddXY(name, high);
+    }
+
+    chart.ShowDataLabels = true;
+    chart.EnsureLayout(null);
+    var labels = TextBounds(chart);
+    Assert.Multiple(() => {
+      Assert.That(labels, Has.Length.GreaterThanOrEqualTo(4));
+      for (var i = 0; i < labels.Length; ++i)
+        for (var j = i + 1; j < labels.Length; ++j)
+          Assert.That(labels[i].IntersectsWith(labels[j]), Is.False, $"{labels[i]} {labels[j]}");
+    });
   }
 }

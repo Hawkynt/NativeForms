@@ -323,6 +323,15 @@ public sealed class ChartShapes {
     }
   }
 
+  /// <summary>Whether a text added so far would be covered by <paramref name="box"/>.</summary>
+  internal bool CoversText(Rectangle box) {
+    foreach (ref readonly var label in _labels.AsSpan(0, _labelCount))
+      if (label.Box.IntersectsWith(box))
+        return true;
+
+    return false;
+  }
+
   /// <summary>The topmost shape of a point under <paramref name="location"/>.</summary>
   internal bool HitTest(Point location, int slack, out int series, out int point) {
     for (var i = _shapeCount - 1; i >= 0; --i) {

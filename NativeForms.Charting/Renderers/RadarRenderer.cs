@@ -55,9 +55,10 @@ public sealed class RadarRenderer : ShapeRenderer {
       shapes.Line(-1, -1, center, ChartShapes.OnCircle(center, radius, angle), grid);
       var name = context.CategoryText(i);
       var size = context.MeasureText(name, chart.Font);
-      var width = Math.Min(size.Width, side + (Math.Abs(Math.Sin(angle * Math.PI / 180)) > 0.05 ? 0 : bounds.Width / 2));
       var at = ChartShapes.OnCircle(center, radius + gap, angle);
       var sin = Math.Sin(angle * Math.PI / 180);
+      // Up to the edge: a slanting spoke ends before the web's widest point.
+      var width = Math.Min(size.Width, Math.Abs(sin) < 0.05 ? side + bounds.Width / 2 : Math.Max(side, sin > 0 ? bounds.Right - at.X : at.X - bounds.Left));
       var x = Math.Abs(sin) < 0.05 ? at.X - width / 2 : sin > 0 ? at.X : at.X - width;
       var y = at.Y - (int)Math.Round(size.Height * (1 + Math.Cos(angle * Math.PI / 180)) / 2);
       shapes.Text(name, chart.Font, context.Theme.ControlText, new(x, y, width, size.Height));

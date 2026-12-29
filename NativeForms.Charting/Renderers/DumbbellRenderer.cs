@@ -49,29 +49,44 @@ public sealed class DumbbellRenderer : ShapeRenderer {
 
     for (var s = 0; s < all.Count; ++s) {
       var series = all[s];
-      var size = context.Scale(series.MarkerSize * 2);
       for (var i = 0; i < series.Points.Count; ++i) {
         var point = series.Points.Items[i];
-        if (!IsShown(point))
-          continue;
-
-        var tip = At(context, context.YToPixel(point.Y, series.YAxisType), context.XToPixel(context.CategoryOf(series, i)));
-        shapes.Marker(s, i, tip, point.MarkerStyle ?? (series.HasMarkers ? series.MarkerStyle : ChartMarkerStyle.Circle), size, this.ColorOf(series, i), context.Chart!.BackColor);
-        if (!WantsLabel(context, series, point))
-          continue;
-
-        // The left end is labelled on its left, everything else on its right, so labels stay off the line;
-        // where the plot ends there, above.
-        var text = context.Chart!.FormatLabel(series, i, double.NaN);
-        var font = series.Geometry.LabelFont;
-        var measured = context.MeasureText(text, font);
-        var gap = size / 2 + context.Scale(4);
-        var x = IsLowest(context, series, i) ? tip.X - gap - measured.Width : tip.X + gap;
-        var beside = x >= context.PlotArea.Left && x + measured.Width <= context.PlotArea.Right;
-        shapes.Text(text, font, context.Theme.ControlText, beside
-          ? new(x, tip.Y - measured.Height / 2, measured.Width, measured.Height)
-          : new(tip.X - measured.Width / 2, tip.Y - size / 2 - measured.Height, measured.Width, measured.Height));
+        if (IsShown(point))
+          shapes.Marker(s, i, Tip(series, i), point.MarkerStyle ?? (series.HasMarkers ? series.MarkerStyle : ChartMarkerStyle.Circle), context.Scale(series.MarkerSize * 2), this.ColorOf(series, i), context.Chart!.BackColor);
       }
+    }
+
+    // Those beside their tips come first; one that would cover another is left out, as its tip tells the value too.
+    Labels(beside: true);
+    Labels(beside: false);
+
+    Point Tip(ChartSeries series, int index) => At(context, context.YToPixel(series.Points.Items[index].Y, series.YAxisType), context.XToPixel(context.CategoryOf(series, index)));
+
+    void Labels(bool beside) {
+      foreach (var series in all)
+        for (var i = 0; i < series.Points.Count; ++i) {
+          var point = series.Points.Items[i];
+          if (!IsShown(point) || !WantsLabel(context, series, point))
+            continue;
+
+          // The left end is labelled on its left, everything else on its right, so labels stay off the line;
+          // where the plot ends there, above.
+          var tip = Tip(series, i);
+          var size = context.Scale(series.MarkerSize * 2);
+          var text = context.Chart!.FormatLabel(series, i, double.NaN);
+          var font = series.Geometry.LabelFont;
+          var measured = context.MeasureText(text, font);
+          var gap = size / 2 + context.Scale(4);
+          var x = IsLowest(context, series, i) ? tip.X - gap - measured.Width : tip.X + gap;
+          if (beside != (x >= context.PlotArea.Left && x + measured.Width <= context.PlotArea.Right))
+            continue;
+
+          var box = beside
+            ? new Rectangle(x, tip.Y - measured.Height / 2, measured.Width, measured.Height)
+            : new(tip.X - measured.Width / 2, tip.Y - size / 2 - measured.Height, measured.Width, measured.Height);
+          if (!shapes.CoversText(box))
+            shapes.Text(text, font, context.Theme.ControlText, box);
+        }
     }
   }
 

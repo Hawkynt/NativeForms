@@ -67,7 +67,7 @@ public sealed class SmallMultiplesRenderer : ShapeRenderer {
       foreach (var value in (ReadOnlySpan<double>)[scale.Min, scale.Max]) {
         var y = Y(plot, value);
         shapes.Line(-1, -1, new(plot.Left, y), new(plot.Right, y), context.Theme.GridLine);
-        if (s % columns == 0 && plot.Height > line * 2)
+        if (s % columns == 0 && plot.Height > line * 3)
           shapes.Text(context.YAxis.FormatValue(value), chart.Font, text, new(plot.X, value == scale.Max ? y : y - line, plot.Width, line), Hawkynt.NativeForms.Drawing.ContentAlignment.MiddleLeft);
       }
 
