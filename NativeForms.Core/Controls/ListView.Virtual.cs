@@ -86,6 +86,25 @@ public partial class ListView {
   private static bool Matches(string candidate, string text, bool prefix)
       => prefix ? candidate.StartsWith(text, StringComparison.CurrentCultureIgnoreCase) : string.Equals(candidate, text, StringComparison.CurrentCultureIgnoreCase);
 
+  /// <summary>
+  /// Asks <see cref="RetrieveVirtualItem"/> for a row, with the one instance of the arguments: it is taken while a handler
+  /// has it, so a handler that asks the list for another row gets its own.
+  /// </summary>
+  private (ListViewItem? Item, bool EndOfList) Retrieve(int index) {
+    if (this.RetrieveVirtualItem is not { } handler)
+      return default;
+
+    var options = this.Opt;
+    var args = options.RetrieveArgs ?? new(index);
+    options.RetrieveArgs = null;
+    args.ItemIndex = index;
+    handler(this, args);
+    var answer = (args.Item, args.EndOfList);
+    (args.Item, args.EndOfList) = (null, false); // the row is the handler's, and the next request starts clean
+    options.RetrieveArgs = args;
+    return answer;
+  }
+
   /// <summary>Raises <see cref="CacheVirtualItems"/> for the rows this paint shows, when they differ from the last ones.</summary>
   private void HintVirtualCache() {
     if (_options is not { CacheVirtualItems: not null } options)
@@ -103,6 +122,10 @@ public partial class ListView {
 
     options.CacheStart = start;
     options.CacheEnd = end;
-    this.OnCacheVirtualItems(new CacheVirtualItemsEventArgs(start, end));
+    var args = options.CacheArgs ?? new(start, end);
+    options.CacheArgs = null;
+    (args.StartIndex, args.EndIndex) = (start, end);
+    this.OnCacheVirtualItems(args);
+    options.CacheArgs = args;
   }
 }

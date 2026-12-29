@@ -7,10 +7,11 @@ public sealed class ColumnClickEventArgs(int column) : EventArgs {
 }
 
 /// <summary>Requests the row at <see cref="ItemIndex"/> while a <see cref="ListView"/> is in
-/// <see cref="ListView.VirtualMode"/>; the handler assigns <see cref="Item"/>.</summary>
+/// <see cref="ListView.VirtualMode"/>; the handler assigns <see cref="Item"/>. The list reuses the instance for the
+/// next row, so a handler must not keep it.</summary>
 public sealed class RetrieveVirtualItemEventArgs(int itemIndex) : EventArgs {
   /// <summary>The zero-based index of the row being fetched.</summary>
-  public int ItemIndex { get; } = itemIndex;
+  public int ItemIndex { get; internal set; } = itemIndex;
 
   /// <summary>Set by the handler to the item that represents the row.</summary>
   public ListViewItem? Item { get; set; }
@@ -65,13 +66,14 @@ public sealed class ItemDragEventArgs(MouseButtons button, object? item) : Event
 }
 
 /// <summary>Names the rows a <see cref="ListView"/> in <see cref="ListView.VirtualMode"/> is about to show,
-/// so the handler can fetch them in one go; see <see cref="ListView.CacheVirtualItems"/>.</summary>
+/// so the handler can fetch them in one go; see <see cref="ListView.CacheVirtualItems"/>. The list reuses the instance,
+/// so a handler must not keep it.</summary>
 public sealed class CacheVirtualItemsEventArgs(int startIndex, int endIndex) : EventArgs {
   /// <summary>The first row that will be asked for.</summary>
-  public int StartIndex { get; } = startIndex;
+  public int StartIndex { get; internal set; } = startIndex;
 
   /// <summary>The last row that will be asked for (inclusive).</summary>
-  public int EndIndex { get; } = endIndex;
+  public int EndIndex { get; internal set; } = endIndex;
 }
 
 /// <summary>A column header dropped at a new display position; setting <see cref="System.ComponentModel.CancelEventArgs.Cancel"/>
