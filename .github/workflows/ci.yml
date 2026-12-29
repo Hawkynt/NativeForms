@@ -24,12 +24,6 @@ jobs:
     with:
       repo-readme: true
       repo-readme-gui: true
-      # The pictures of two new demo pages (#1100, #1119). ReadmeGalleryTests wants a page's gallery row at
-      # once, but only the refresh on main commits its picture (.github/generated-files.txt), so the link
-      # points to nothing until then. Remove both entries once the refresh has committed the pictures.
-      repo-readme-allow: |
-        link-broken-relative:docs/screenshots/36-chart-types.png
-        link-broken-relative:docs/screenshots/37-diagrams.png
       solution: NativeForms.sln
       dotnet-version: '10.0.x'
       os-matrix: '["ubuntu-latest","windows-latest","macos-latest"]'
