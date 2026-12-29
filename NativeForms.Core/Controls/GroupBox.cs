@@ -13,6 +13,24 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 [DesignerCategory("Containers and layout")]
 public class GroupBox : OwnerDrawnControl {
+  /// <summary>Creates a group box.</summary>
+  public GroupBox() => this.ChildSpacingCore = this.DefaultChildSpacing;
+
+  /// <summary>
+  /// The <see cref="Control.Margin"/> of children none was assigned: zero (<see cref="ContainerSpacing.None"/>, the
+  /// default) or the one Windows Forms starts them with (<see cref="ContainerSpacing.WindowsForms"/>), which converted
+  /// group boxes use. It counts where the group box sizes itself to its children; the frame line then lies within
+  /// <see cref="Control.Padding"/> too, where it otherwise adds a pixel, and the auto-size leaves the caption's height free
+  /// below the children.
+  /// </summary>
+  public ContainerSpacing ChildSpacing {
+    get => this.ChildSpacingCore;
+    set => this.ChildSpacingCore = value;
+  }
+
+  /// <summary>The <see cref="ChildSpacing"/> a new group box of this class starts with. Read by the constructor.</summary>
+  protected virtual ContainerSpacing DefaultChildSpacing => ContainerSpacing.None;
+
   /// <summary>The Windows Forms default of 200×100.</summary>
   protected override Size DefaultSize => new(200, 100);
 
@@ -160,19 +178,29 @@ public class GroupBox : OwnerDrawnControl {
   /// <summary>
   /// The area available to children: the client area inside the frame line and the caption
   /// strip, deflated by <see cref="Control.Padding"/> — the owner-drawn counterpart of the
-  /// WinForms group-box display rectangle.
+  /// WinForms group-box display rectangle. With <see cref="ContainerSpacing.WindowsForms"/> the frame
+  /// line lies within the padding, as there.
   /// </summary>
   public override Rectangle DisplayRectangle {
     get {
       var padding = this.Padding;
+      var frame = this.FrameInset;
       var top = this.CaptionBandHeight + padding.Top;
       return new(
-          1 + padding.Left,
+          frame + padding.Left,
           top,
-          Math.Max(0, this.Width - 2 - padding.Horizontal),
-          Math.Max(0, this.Height - top - 1 - padding.Bottom));
+          Math.Max(0, this.Width - 2 * frame - padding.Horizontal),
+          Math.Max(0, this.Height - top - frame - padding.Bottom));
     }
   }
+
+  /// <inheritdoc/>
+  /// <remarks>Windows Forms counts the caption a second time, below the children.</remarks>
+  private protected override int MeasuredFrom(Rectangle display)
+      => this.ChildSpacing == ContainerSpacing.WindowsForms ? display.Y - this.CaptionBandHeight : display.Y;
+
+  /// <summary>What the frame line takes beside the padding: one pixel, or none where it lies within the padding.</summary>
+  private int FrameInset => this.ChildSpacing == ContainerSpacing.WindowsForms ? 0 : 1;
 
   /// <summary>The height of the top frame band: the caption (text or image, whichever is taller), or
   /// the one-pixel frame line without one.</summary>
@@ -191,7 +219,7 @@ public class GroupBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   /// <remarks>The frame lines on three sides and the caption band on top, plus the padding.</remarks>
-  private protected override Size ChromeSize => new(2 + this.Padding.Horizontal, this.CaptionBandHeight + 1 + this.Padding.Vertical);
+  private protected override Size ChromeSize => new(2 * this.FrameInset + this.Padding.Horizontal, this.CaptionBandHeight + this.FrameInset + this.Padding.Vertical);
 
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {

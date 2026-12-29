@@ -24,6 +24,9 @@ namespace Hawkynt.NativeForms;
 public partial class Form : Control, IContainerControl {
   private IWindowPeer? _window;
 
+  /// <summary>Creates a form.</summary>
+  public Form() => this.ChildSpacingCore = this.DefaultChildSpacing;
+
   /// <summary>The backend whose theme notifications the shown form follows, kept for the unsubscribe
   /// (the control's own backend reference is gone by the time it unrealizes).</summary>
   private IPlatformBackend? _themeSource;
@@ -340,6 +343,19 @@ public partial class Form : Control, IContainerControl {
     add => base.AutoSizeChanged += value;
     remove => base.AutoSizeChanged -= value;
   }
+
+  /// <summary>
+  /// The <see cref="Control.Margin"/> of children none was assigned: zero (<see cref="ContainerSpacing.None"/>, the
+  /// default) or the one Windows Forms starts them with (<see cref="ContainerSpacing.WindowsForms"/>), which converted
+  /// forms use. It counts where the form sizes itself to its children.
+  /// </summary>
+  public ContainerSpacing ChildSpacing {
+    get => this.ChildSpacingCore;
+    set => this.ChildSpacingCore = value;
+  }
+
+  /// <summary>The <see cref="ChildSpacing"/> a new form of this class starts with. Read by the constructor.</summary>
+  protected virtual ContainerSpacing DefaultChildSpacing => ContainerSpacing.None;
 
   /// <summary>
   /// How the auto-sized form follows its content: <see cref="AutoSizeMode.GrowOnly"/> (the default,

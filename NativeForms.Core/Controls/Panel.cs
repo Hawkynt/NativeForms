@@ -16,6 +16,16 @@ public enum BorderStyle {
   Fixed3D,
 }
 
+/// <summary>The room a container keeps around its children where nothing is assigned, see <see cref="Panel.ChildSpacing"/>.</summary>
+public enum ContainerSpacing {
+  /// <summary>None: children sit side by side.</summary>
+  None,
+
+  /// <summary>The one Windows Forms starts each kind of control with: 3 on every side, labels 3 left and right,
+  /// a month calendar 9, strips and scroll bars none.</summary>
+  WindowsForms,
+}
+
 /// <summary>
 /// A simple owner-drawn container that fills itself with the theme's control background and optionally
 /// draws a border. A grouping surface for other controls. With <see cref="AutoScroll"/> enabled it
@@ -33,6 +43,22 @@ public enum BorderStyle {
 /// </remarks>
 [DesignerCategory("Containers and layout")]
 public class Panel : OwnerDrawnControl, IScrollHost {
+  /// <summary>Creates a panel.</summary>
+  public Panel() => this.ChildSpacingCore = this.DefaultChildSpacing;
+
+  /// <summary>
+  /// The <see cref="Control.Margin"/> of children none was assigned: zero (<see cref="ContainerSpacing.None"/>, the
+  /// default) or the one Windows Forms starts them with (<see cref="ContainerSpacing.WindowsForms"/>), which converted
+  /// panels use. It counts where the panel arranges its children by their margins or sizes itself to them.
+  /// </summary>
+  public ContainerSpacing ChildSpacing {
+    get => this.ChildSpacingCore;
+    set => this.ChildSpacingCore = value;
+  }
+
+  /// <summary>The <see cref="ChildSpacing"/> a new panel of this class starts with. Read by the constructor.</summary>
+  protected virtual ContainerSpacing DefaultChildSpacing => ContainerSpacing.None;
+
   /// <summary>The Windows Forms default of 200×100.</summary>
   protected override Size DefaultSize => new(200, 100);
 

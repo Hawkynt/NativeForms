@@ -153,6 +153,8 @@ internal sealed class TableLayoutWinFormsCellsTests {
     Control[] children = [new Button { Size = new(20, 10) }, new Label { Size = new(20, 10) }, new Button { Size = new(20, 10), Margin = default }, new HScrollBar { Size = new(20, 10) }];
     table.Controls.AddRange(children);
     Assert.That(children.Select(c => c.Location), Is.EqualTo(new Point[] { new(3, 3), new(3, 16), new(0, 26), new(0, 36) }));
+    Assert.That(children[0].Margin, Is.EqualTo(new Padding(3)), "it reads as it counts (#1139)");
+    table.Controls.Remove(children[0]);
     Assert.That(children[0].Margin, Is.EqualTo(default(Padding)), "it only counts in the table");
   }
 

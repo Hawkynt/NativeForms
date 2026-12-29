@@ -1,0 +1,199 @@
+flow size=300x100 | button size=75x23 | button size=75x23 | button size=75x23 => 300x100 0,0,300,100 243x29 | 3,3,75,23 | 84,3,75,23 | 165,3,75,23
+flow size=170x100 | button size=75x23 | button size=75x23 | button size=75x23 => 170x100 0,0,170,100 243x29 | 3,3,75,23 | 84,3,75,23 | 3,32,75,23
+flow size=300x100 | label size=60x20 | button size=75x23 | scroll size=80x17 | text size=50x30 => 300x100 0,0,300,100 283x36 | 3,0,60,20 | 69,3,75,23 | 147,0,80,17 | 230,3,50,30
+flow size=300x100 | button size=75x23 margin=0 | button size=75x23 margin=6 | button size=75x23 => 300x100 0,0,300,100 243x35 | 0,0,75,23 | 81,6,75,23 | 165,3,75,23
+flow size=300x100 dir=RightToLeft | button size=75x23 | label size=60x20 => 300x100 0,0,300,100 147x29 | 222,3,75,23 | 156,0,60,20
+flow size=100x200 dir=TopDown | button size=75x23 | label size=60x20 | scroll size=80x17 => 100x200 0,0,100,200 81x66 | 3,3,75,23 | 3,29,60,20 | 0,49,80,17
+flow size=100x200 dir=BottomUp | button size=75x23 | label size=60x20 => 100x200 0,0,100,200 81x49 | 3,174,75,23 | 3,151,60,20
+flow size=300x100 autosize | button size=75x23 | button size=75x23 => 162x29 0,0,162,29 162x29 | 3,3,75,23 | 84,3,75,23
+flow size=300x100 pad=5 autosize | button size=75x23 | label size=60x20 break | button size=75x23 => 157x68 5,5,147,58 157x68 | 8,8,75,23 | 89,5,60,20 | 8,37,75,23
+panel size=200x100 autosize | button at=10x10 size=75x23 => 88x36 0,0,88,36 88x36 | 10,10,75,23
+panel size=200x100 autosize pad=4 | button at=10x10 size=75x23 | label at=5x60 size=60x20 => 92x84 4,4,84,76 92x84 | 10,10,75,23 | 5,60,60,20
+panel size=200x100 autosize | button at=10x10 size=75x23 margin=0 => 85x33 0,0,85,33 85x33 | 10,10,75,23
+panel size=200x100 autosize | button size=75x23 dock=Top | button at=10x30 size=60x20 => 73x53 0,0,73,53 73x53 | 0,0,73,23 | 10,30,60,20
+user size=200x100 autosize | button at=10x10 size=75x23 | scroll at=5x50 size=80x17 => 88x67 0,0,88,67 88x67 | 10,10,75,23 | 5,50,80,17
+group size=200x100 | button size=75x23 dock=Fill => 200x100 3,3,194,94 6x6 | 3,3,194,94
+group size=200x100 | button size=75x23 dock=Top | button size=75x23 dock=Left | button size=40x20 dock=Right => 200x100 3,3,194,94 121x29 | 78,3,79,23 | 3,3,75,94 | 157,3,40,94
+group size=200x100 pad=0 | button size=75x23 dock=Left => 200x100 0,0,200,100 75x0 | 0,0,75,100
+group size=200x100 pad=1 | button size=75x23 dock=Left => 200x100 1,1,198,98 77x2 | 1,1,75,98
+group size=200x100 pad=10 | button size=75x23 dock=Fill => 200x100 10,10,180,80 20x20 | 10,10,180,80
+flow size=306x88 autosize dir=LeftToRight | button size=89x35 => 95x41 0,0,95,41 95x41 | 3,3,89,35
+flow size=73x135 dir=TopDown | text size=83x48 | label size=87x73 | button size=18x75 => 73x135 0,0,73,135 93x208 | 3,3,83,48 | 3,54,87,73 | 96,3,18,75
+flow size=117x112 dir=LeftToRight nowrap | button size=55x24 | button size=67x23 | text size=31x60 margin=7 | button size=83x89 => 117x112 0,0,117,112 268x95 | 3,3,55,24 | 64,3,67,23 | 141,7,31,60 | 182,3,83,89
+group size=127x188 | label size=47x41 at=66x88 | label size=33x19 dock=Top | button size=36x36 at=94x40 | label size=71x18 at=13x34 | text size=81x87 at=69x12 => 127x188 3,3,121,182 156x132 | 66,88,47,41 | 3,3,121,19 | 94,40,36,36 | 13,34,71,18 | 69,12,81,87
+flow size=108x91 dir=BottomUp | button size=45x46 | label size=21x87 | text size=43x74 => 108x91 0,0,108,91 51x219 | 3,42,45,46 | 54,4,21,87 | 81,14,43,74
+user size=167x103 autosize | label size=44x85 dock=Bottom | label size=57x89 at=74x8 | text size=59x75 at=100x12 | button size=90x61 at=32x2 | scroll size=57x75 at=78x106 | text size=38x42 at=6x12 => 162x181 0,0,162,181 162x181 | 0,96,162,85 | 74,8,57,89 | 100,12,59,75 | 32,2,90,61 | 78,106,57,75 | 6,12,38,42
+flow size=264x122 dir=TopDown | scroll size=18x34 | button size=83x26 => 264x122 0,0,264,122 89x66 | 0,0,18,34 | 3,37,83,26
+flow size=266x148 dir=LeftToRight | scroll size=20x41 | button size=80x64 | scroll size=51x19 margin=5 | scroll size=82x24 | scroll size=85x70 | text size=21x32 => 266x148 0,0,266,148 361x70 | 0,0,20,41 | 23,3,80,64 | 111,5,51,19 | 167,0,82,24 | 0,70,85,70 | 88,73,21,32
+flow size=316x217 autosize dir=RightToLeft | button size=83x26 | label size=24x28 => 119x32 0,0,119,32 119x32 | 33,3,83,26 | 3,0,24,28
+flow size=162x140 pad=4 dir=LeftToRight | scroll size=85x30 | button size=31x40 | scroll size=67x37 | label size=68x43 => 162x140 4,4,154,132 271x54 | 4,4,85,30 | 92,7,31,40 | 4,50,67,37 | 74,50,68,43
+flow size=93x120 autosize pad=11 dir=RightToLeft | button size=25x43 margin=9 => 65x83 11,11,43,61 65x83 | 9,20,25,43
+flow size=142x183 autosize dir=BottomUp | button size=76x36 | text size=55x24 | button size=18x33 | text size=65x59 | scroll size=35x31 => 82x207 0,0,82,207 82x207 | 3,168,76,36 | 3,138,55,24 | 3,99,18,33 | 3,34,65,59 | 0,0,35,31
+flow size=212x58 pad=10 dir=LeftToRight | text size=55x20 => 212x58 10,10,192,38 81x46 | 13,13,55,20
+group size=142x142 pad=1 | button size=58x57 margin=9 at=31x54 => 142x142 1,1,140,140 99x121 | 31,54,58,57
+user size=301x61 autosize pad=6 | button size=70x79 at=72x11 | scroll size=40x75 margin=0 at=102x35 | button size=21x37 at=100x16 | label size=60x41 at=12x6 | text size=79x26 at=73x71 | text size=62x46 at=7x40 => 161x116 6,6,149,104 161x116 | 72,11,70,79 | 102,35,40,75 | 100,16,21,37 | 12,6,60,41 | 73,71,79,26 | 7,40,62,46
+flow size=220x237 dir=RightToLeft nowrap | button size=24x70 margin=5 | text size=86x69 | text size=59x68 | label size=68x27 | button size=89x79 | text size=39x24 => 220x237 0,0,220,237 405x85 | 191,5,24,70 | 97,3,86,69 | 32,3,59,68 | -42,0,68,27 | -137,3,89,79 | -182,3,39,24
+flow size=91x156 dir=LeftToRight | text size=47x75 => 91x156 0,0,91,156 53x81 | 3,3,47,75
+flow size=293x152 autosize dir=BottomUp | scroll size=58x79 | label size=59x57 | text size=48x35 | button size=52x89 | label size=53x47 | text size=20x62 margin=0 => 65x381 0,0,65,381 65x381 | 0,302,58,79 | 3,245,59,57 | 3,207,48,35 | 3,112,52,89 | 3,62,53,47 | 0,0,20,62
+panel size=225x171 autosize | text size=30x78 margin=5 at=1x87 | button size=66x83 at=8x108 | label size=30x71 at=83x81 | scroll size=40x79 dock=Bottom | text size=18x59 at=4x18 | button size=50x50 dock=Bottom => 116x194 0,0,116,194 116x194 | 1,87,30,78 | 8,108,66,83 | 83,81,30,71 | 0,65,116,79 | 4,18,18,59 | 0,144,116,50
+flow size=68x217 dir=LeftToRight | label size=45x43 | button size=21x33 margin=2 | button size=36x88 | label size=82x32 => 68x217 0,0,68,217 206x94 | 3,0,45,43 | 2,45,21,33 | 28,46,36,88 | 3,137,82,32
+panel size=116x213 autosize | label size=83x21 at=25x91 => 111x112 0,0,111,112 111x112 | 25,91,83,21
+group size=86x205 pad=0 | text size=36x21 at=116x102 | text size=39x88 at=24x76 => 86x205 0,0,86,205 155x167 | 116,102,36,21 | 24,76,39,88
+flow size=115x123 dir=LeftToRight | button size=63x71 | button size=48x32 margin=3 | scroll size=67x62 | label size=53x64 margin=1 | label size=30x73 margin=4 => 115x123 0,0,115,123 283x81 | 3,3,63,71 | 3,80,48,32 | 0,115,67,62 | 1,178,53,64 | 59,181,30,73
+panel size=306x50 autosize pad=8 | label size=64x30 at=41x34 | button size=78x31 at=100x118 | scroll size=83x62 margin=9 at=44x54 | button size=89x61 margin=0 dock=Right | label size=79x40 at=14x69 => 189x160 8,8,173,144 189x160 | 41,34,64,30 | 100,118,78,31 | 44,54,83,62 | 92,8,89,144 | 14,69,79,40
+group size=142x54 pad=4 | label size=44x87 dock=Top | label size=75x55 at=82x86 => 142x54 4,4,134,46 164x145 | 4,4,134,87 | 82,86,75,55
+panel size=176x153 autosize | text size=29x34 at=47x86 | label size=72x46 at=7x107 | scroll size=23x88 margin=8 dock=Left | scroll size=59x30 at=16x65 => 82x153 0,0,82,153 82x153 | 47,86,29,34 | 7,107,72,46 | 0,0,23,153 | 16,65,59,30
+flow size=191x105 dir=LeftToRight | label size=69x43 => 191x105 0,0,191,105 75x43 | 3,0,69,43
+flow size=69x138 autosize dir=BottomUp | label size=87x51 | label size=67x18 margin=9 | scroll size=52x35 margin=2 => 93x126 0,0,93,126 93x126 | 3,75,87,51 | 9,48,67,18 | 2,2,52,35
+flow size=232x215 dir=TopDown | scroll size=25x70 | button size=83x54 | button size=70x51 => 232x215 0,0,232,215 89x187 | 0,0,25,70 | 3,73,83,54 | 3,133,70,51
+flow size=316x130 autosize dir=LeftToRight | label size=83x38 | scroll size=79x41 | scroll size=56x75 | scroll size=47x76 margin=3 => 277x82 0,0,277,82 277x82 | 3,0,83,38 | 89,0,79,41 | 168,0,56,75 | 227,3,47,76
+flow size=295x175 pad=1 dir=BottomUp nowrap | text size=72x84 | button size=49x88 | button size=63x86 | label size=20x31 margin=7 => 295x175 1,1,293,173 80x323 | 4,86,72,84 | 4,-8,49,88 | 4,-100,63,86 | 8,-141,20,31
+user size=245x122 autosize | button size=55x21 margin=5 at=45x74 | button size=45x87 margin=0 at=67x5 | scroll size=52x38 margin=3 at=49x75 | text size=58x64 margin=7 at=34x22 => 112x116 0,0,112,116 112x116 | 45,74,55,21 | 67,5,45,87 | 49,75,52,38 | 34,22,58,64
+flow size=273x133 autosize dir=TopDown | button size=61x36 margin=5 | button size=52x22 | text size=72x33 | scroll size=86x61 | scroll size=88x75 | scroll size=53x54 => 88x303 0,0,88,303 88x303 | 5,5,61,36 | 3,49,52,22 | 3,77,72,33 | 0,113,86,61 | 0,174,88,75 | 0,249,53,54
+flow size=65x96 autosize pad=5 dir=TopDown | text size=45x46 margin=3 | text size=88x59 margin=3 | button size=31x57 margin=5 | text size=67x41 margin=6 => 104x247 5,5,94,237 104x247 | 8,8,45,46 | 8,60,88,59 | 10,127,31,57 | 11,195,67,41
+panel size=280x154 autosize pad=1 | text size=50x38 at=112x66 | button size=57x86 margin=9 at=105x63 => 172x159 1,1,170,157 172x159 | 112,66,50,38 | 105,63,57,86
+panel size=130x84 autosize | button size=51x62 at=78x113 | button size=21x31 at=66x7 | label size=20x59 margin=5 at=68x6 | button size=66x27 dock=Right => 132x178 0,0,132,178 132x178 | 78,113,51,62 | 66,7,21,31 | 68,6,20,59 | 66,0,66,178
+flow size=199x169 pad=2 dir=LeftToRight | text size=80x85 margin=9 => 199x169 2,2,195,165 102x107 | 11,11,80,85
+group size=206x235 | button size=55x57 dock=Top | label size=19x83 margin=0 at=89x48 | label size=74x23 at=22x12 => 206x235 3,3,200,229 111x134 | 3,3,200,57 | 89,48,19,83 | 22,12,74,23
+group size=184x156 | button size=66x25 dock=Top => 184x156 3,3,178,150 6x31 | 3,3,178,25
+user size=109x130 autosize | text size=19x68 at=90x94 => 112x165 0,0,112,165 112x165 | 90,94,19,68
+flow size=290x166 dir=LeftToRight | button size=32x66 | text size=42x48 | button size=57x28 margin=0 => 290x166 0,0,290,166 143x72 | 3,3,32,66 | 41,3,42,48 | 86,0,57,28
+user size=196x233 autosize | scroll size=79x24 dock=Top => 0x24 0,0,0,24 0x24 | 0,0,0,24
+panel size=90x117 autosize | text size=18x67 dock=Bottom | button size=61x87 at=24x5 | label size=29x85 margin=9 at=112x48 | scroll size=25x84 dock=Bottom | button size=24x86 margin=2 dock=Left | scroll size=45x74 dock=Bottom => 150x225 0,0,150,225 150x225 | 24,0,126,67 | 24,5,61,87 | 112,48,29,85 | 24,67,126,84 | 0,0,24,151 | 0,151,150,74
+flow size=112x234 dir=BottomUp | label size=57x72 | text size=67x81 | text size=27x64 | button size=68x80 | button size=18x52 => 112x234 0,0,112,234 74x373 | 3,162,57,72 | 3,78,67,81 | 3,8,27,64 | 76,151,68,80 | 76,93,18,52
+flow size=233x155 autosize dir=RightToLeft | button size=63x29 margin=4 | button size=51x21 | scroll size=26x80 | label size=41x70 margin=2 => 199x80 0,0,199,80 199x80 | 132,4,63,29 | 74,3,51,21 | 45,0,26,80 | 2,2,41,70
+user size=274x190 autosize | button size=66x86 at=71x106 | scroll size=36x50 at=73x76 | text size=67x67 at=61x3 => 140x195 0,0,140,195 140x195 | 71,106,66,86 | 73,76,36,50 | 61,3,67,67
+flow size=164x216 dir=LeftToRight | button size=31x42 margin=2 => 164x216 0,0,164,216 35x46 | 2,2,31,42
+group size=281x114 | button size=69x58 dock=Left | button size=84x39 at=85x41 | button size=57x50 at=83x112 | text size=42x34 margin=0 dock=Left | scroll size=79x21 at=82x78 => 281x114 3,3,275,108 175x168 | 45,3,69,108 | 85,41,84,39 | 83,112,57,50 | 3,3,42,108 | 82,78,79,21
+flow size=291x232 autosize dir=LeftToRight | label size=38x43 margin=3 | text size=68x87 | scroll size=27x53 | button size=44x45 => 195x93 0,0,195,93 195x93 | 3,3,38,43 | 47,3,68,87 | 118,0,27,53 | 148,3,44,45
+user size=91x188 autosize | button size=48x50 at=98x39 | button size=72x69 at=25x51 | scroll size=80x22 dock=Top | scroll size=39x83 at=80x107 | button size=54x77 margin=1 at=113x40 => 168x190 0,0,168,190 168x190 | 98,39,48,50 | 25,51,72,69 | 0,0,168,22 | 80,107,39,83 | 113,40,54,77
+user size=60x198 autosize | label size=43x25 dock=Top | button size=41x81 margin=2 at=50x94 | button size=21x41 margin=6 at=3x81 | label size=53x25 at=42x85 | text size=67x20 dock=Right => 98x177 0,0,98,177 98x177 | 0,0,31,25 | 50,94,41,81 | 3,81,21,41 | 42,85,53,25 | 31,0,67,177
+group size=297x88 | button size=35x43 margin=0 at=39x13 | text size=28x68 at=117x108 | scroll size=43x24 at=91x27 | button size=23x47 at=8x45 | button size=76x27 dock=Left => 297x88 3,3,291,82 151x182 | 39,13,35,43 | 117,108,28,68 | 91,27,43,24 | 8,45,23,47 | 3,3,76,82
+panel size=316x62 autosize pad=10 | button size=69x46 dock=Left | button size=89x30 at=37x37 | scroll size=73x27 at=61x52 => 144x89 10,10,124,69 144x89 | 10,10,69,69 | 37,37,89,30 | 61,52,73,27
+panel size=174x146 autosize | button size=78x80 dock=Bottom | text size=68x29 at=22x113 | button size=67x32 margin=9 at=88x27 | label size=57x65 dock=Bottom | text size=46x36 at=44x37 | button size=52x77 at=90x17 => 164x145 0,0,164,145 164x145 | 0,0,164,80 | 22,113,68,29 | 88,27,67,32 | 0,80,164,65 | 44,37,46,36 | 90,17,52,77
+flow size=185x132 dir=RightToLeft | scroll size=89x41 | button size=40x22 | scroll size=42x22 | label size=29x35 margin=7 | label size=18x89 | scroll size=79x73 margin=1 => 185x132 0,0,185,132 325x89 | 96,0,89,41 | 53,3,40,22 | 8,0,42,22 | 149,48,29,35 | 121,41,18,89 | 38,42,79,73
+panel size=223x122 autosize | text size=34x50 margin=7 dock=Top | text size=25x26 at=38x52 | button size=68x41 at=6x94 | button size=61x23 at=64x42 => 128x138 0,0,128,138 128x138 | 0,0,128,50 | 38,52,25,26 | 6,94,68,41 | 64,42,61,23
+user size=127x180 autosize | scroll size=27x49 margin=9 at=78x86 | label size=53x52 dock=Top | label size=49x43 margin=7 at=44x28 | label size=73x74 at=118x44 => 194x144 0,0,194,144 194x144 | 78,86,27,49 | 0,0,194,52 | 44,28,49,43 | 118,44,73,74
+flow size=230x51 dir=LeftToRight nowrap | label size=90x20 | label size=68x29 | label size=36x48 | text size=45x73 | label size=24x34 margin=1 | text size=79x27 => 230x51 0,0,230,51 374x79 | 3,0,90,20 | 99,0,68,29 | 173,0,36,48 | 215,3,45,73 | 264,1,24,34 | 292,3,79,27
+panel size=208x159 autosize | scroll size=90x55 dock=Left | label size=46x76 at=106x31 | button size=90x76 margin=1 at=9x109 | label size=55x88 dock=Left | button size=38x24 margin=0 at=100x75 => 155x186 0,0,155,186 155x186 | 55,0,90,186 | 106,31,46,76 | 9,109,90,76 | 0,0,55,186 | 100,75,38,24
+flow size=69x147 pad=10 dir=LeftToRight nowrap | text size=76x63 margin=6 | text size=26x73 margin=7 => 69x147 10,10,49,127 148x107 | 16,16,76,63 | 105,17,26,73
+flow size=235x207 autosize pad=9 dir=LeftToRight | text size=35x68 | button size=86x29 | text size=64x73 margin=3 | scroll size=74x18 | button size=85x88 | button size=69x55 margin=6 => 467x112 9,9,449,94 467x112 | 12,12,35,68 | 53,12,86,29 | 145,12,64,73 | 212,9,74,18 | 289,12,85,88 | 383,15,69,55
+flow size=106x124 autosize dir=LeftToRight | label size=34x28 | text size=56x39 | label size=79x54 | scroll size=44x48 | label size=67x75 => 304x75 0,0,304,75 304x75 | 3,0,34,28 | 43,3,56,39 | 105,0,79,54 | 187,0,44,48 | 234,0,67,75
+group size=319x180 | text size=82x52 at=92x14 | button size=59x50 dock=Bottom => 319x180 3,3,313,174 180x72 | 92,14,82,52 | 3,111,313,50
+flow size=313x204 autosize dir=RightToLeft | scroll size=37x83 margin=8 | scroll size=52x60 | label size=60x38 | scroll size=23x34 => 194x99 0,0,194,99 194x99 | 149,8,37,83 | 89,0,52,60 | 26,0,60,38 | 0,0,23,34
+flow size=222x95 autosize dir=TopDown | scroll size=79x43 | scroll size=38x56 | label size=57x32 | scroll size=67x48 margin=9 => 85x197 0,0,85,197 85x197 | 0,0,79,43 | 0,43,38,56 | 3,99,57,32 | 9,140,67,48
+flow size=166x159 autosize dir=LeftToRight | text size=24x30 margin=2 | label size=48x36 margin=8 => 92x52 0,0,92,52 92x52 | 2,2,24,30 | 36,8,48,36
+group size=191x222 | scroll size=48x68 at=88x23 | scroll size=37x50 at=56x105 | label size=59x61 at=6x0 | button size=21x83 margin=6 at=25x26 | button size=48x60 dock=Right => 191x222 3,3,185,216 139x158 | 88,23,48,68 | 56,105,37,50 | 6,0,59,61 | 25,26,21,83 | 140,3,48,216
+flow size=158x216 dir=RightToLeft | scroll size=39x86 => 158x216 0,0,158,216 39x86 | 119,0,39,86
+flow size=170x122 dir=LeftToRight | button size=54x18 | label size=84x40 | label size=90x76 | button size=45x70 | scroll size=45x71 | button size=25x35 => 170x122 0,0,170,122 373x76 | 3,3,54,18 | 63,0,84,40 | 3,40,90,76 | 99,43,45,70 | 0,116,45,71 | 48,119,25,35
+flow size=273x179 dir=LeftToRight nowrap | label size=39x35 | scroll size=59x78 | text size=26x82 | button size=70x21 | scroll size=83x60 => 273x179 0,0,273,179 295x88 | 3,0,39,35 | 45,0,59,78 | 107,3,26,82 | 139,3,70,21 | 212,0,83,60
+flow size=302x199 autosize pad=11 dir=BottomUp | button size=50x41 margin=0 => 72x63 11,11,50,41 72x63 | 11,0,50,41
+flow size=240x192 autosize dir=RightToLeft | button size=89x72 | label size=69x76 | button size=70x32 | button size=80x73 | text size=57x32 margin=7 => 403x79 0,0,403,79 403x79 | 311,3,89,72 | 236,0,69,76 | 160,3,70,32 | 74,3,80,73 | 7,7,57,32
+flow size=176x168 dir=TopDown | label size=71x85 | button size=38x63 => 176x168 0,0,176,168 77x154 | 3,0,71,85 | 3,88,38,63
+flow size=96x50 dir=LeftToRight nowrap | text size=54x80 | button size=84x24 => 96x50 0,0,96,50 150x86 | 3,3,54,80 | 63,3,84,24
+flow size=123x77 dir=LeftToRight nowrap | label size=84x67 | scroll size=58x20 margin=0 | button size=30x62 margin=5 | label size=82x67 | button size=44x77 margin=4 => 123x77 0,0,123,77 328x85 | 3,0,84,67 | 90,0,58,20 | 153,5,30,62 | 191,0,82,67 | 280,4,44,77
+flow size=124x114 dir=LeftToRight | text size=57x73 | scroll size=88x68 margin=1 | button size=42x40 | text size=37x55 | button size=18x86 => 124x114 0,0,124,114 268x92 | 3,3,57,73 | 1,80,88,68 | 3,152,42,40 | 51,152,37,55 | 94,152,18,86
+flow size=159x80 dir=RightToLeft | label size=69x27 | button size=27x74 | button size=28x82 | button size=76x73 | scroll size=41x54 | label size=83x42 => 159x80 0,0,159,80 354x88 | 87,0,69,27 | 54,3,27,74 | 20,3,28,82 | 80,91,76,73 | 36,88,41,54 | 73,167,83,42
+group size=134x128 pad=1 | text size=88x24 at=54x85 | button size=39x21 at=80x22 | button size=28x70 margin=5 at=9x103 | label size=18x40 margin=5 dock=Left | button size=81x55 dock=Top => 134x128 1,1,132,126 146x179 | 54,85,88,24 | 80,22,39,21 | 9,103,28,70 | 1,56,18,71 | 1,1,132,55
+flow size=188x151 dir=LeftToRight | label size=84x43 | button size=53x53 | button size=43x90 | scroll size=47x69 | scroll size=38x82 => 188x151 0,0,188,151 283x96 | 3,0,84,43 | 93,3,53,53 | 3,62,43,90 | 49,59,47,69 | 96,59,38,82
+flow size=247x139 dir=RightToLeft | button size=41x31 | label size=70x24 | text size=32x28 | button size=68x75 | button size=26x35 => 247x139 0,0,247,139 267x81 | 203,3,41,31 | 127,0,70,24 | 89,3,32,28 | 15,3,68,75 | 218,84,26,35
+flow size=102x94 pad=5 dir=LeftToRight | button size=18x42 => 102x94 5,5,92,84 34x58 | 8,8,18,42
+flow size=199x218 autosize dir=RightToLeft | label size=35x22 | button size=48x38 | button size=83x70 | text size=35x18 => 225x76 0,0,225,76 225x76 | 187,0,35,22 | 133,3,48,38 | 44,3,83,70 | 3,3,35,18
+flow size=239x108 dir=BottomUp | button size=19x27 => 239x108 0,0,239,108 25x33 | 3,78,19,27
+panel size=132x77 autosize pad=12 | button size=61x33 at=88x114 | scroll size=31x27 at=30x55 | text size=36x38 at=16x7 | button size=90x23 margin=5 at=10x17 | button size=89x46 dock=Right => 164x162 12,12,140,138 164x162 | 88,114,61,33 | 30,55,31,27 | 16,7,36,38 | 10,17,90,23 | 63,12,89,138
+flow size=106x61 autosize dir=RightToLeft | label size=60x80 | text size=18x59 | button size=20x40 | button size=30x70 | button size=76x76 margin=6 | text size=72x32 => 318x88 0,0,318,88 318x88 | 255,0,60,80 | 231,3,18,59 | 205,3,20,40 | 169,3,30,70 | 84,6,76,76 | 3,3,72,32
+panel size=102x123 autosize pad=0 | button size=45x28 at=112x24 => 160x55 0,0,160,55 160x55 | 112,24,45,28
+flow size=168x230 autosize pad=3 dir=TopDown | button size=46x37 margin=6 | button size=54x46 => 66x107 3,3,60,101 66x107 | 9,9,46,37 | 6,55,54,46
+flow size=80x106 dir=RightToLeft | button size=85x87 | button size=77x24 | scroll size=38x84 | text size=48x67 | button size=27x58 => 80x106 0,0,80,106 299x93 | -8,3,85,87 | 0,96,77,24 | 42,123,38,84 | 29,210,48,67 | 50,283,27,58
+panel size=145x232 autosize | text size=66x89 margin=6 at=69x107 | button size=31x24 at=115x42 | label size=57x18 at=36x16 | button size=63x53 margin=3 at=36x62 | label size=29x20 at=5x29 => 149x202 0,0,149,202 149x202 | 69,107,66,89 | 115,42,31,24 | 36,16,57,18 | 36,62,63,53 | 5,29,29,20
+flow size=279x156 autosize pad=8 dir=RightToLeft | button size=29x35 margin=5 | text size=27x30 margin=3 => 88x61 8,8,72,45 88x61 | 38,13,29,35 | 3,11,27,30
+user size=100x223 autosize pad=2 | text size=74x81 dock=Left => 78x4 2,2,74,0 78x4 | 2,2,74,0
+flow size=77x119 autosize dir=BottomUp | button size=83x42 margin=8 | button size=71x65 | button size=32x34 => 99x169 0,0,99,169 99x169 | 8,119,83,42 | 3,43,71,65 | 3,3,32,34
+flow size=219x103 autosize dir=RightToLeft | button size=83x27 | scroll size=63x77 | text size=87x62 | button size=31x41 | text size=68x47 => 356x77 0,0,356,77 356x77 | 270,3,83,27 | 204,0,63,77 | 114,3,87,62 | 77,3,31,41 | 3,3,68,47
+flow size=109x64 dir=LeftToRight | text size=52x19 | scroll size=55x72 | label size=83x24 margin=5 => 109x64 0,0,109,64 206x72 | 3,3,52,19 | 0,25,55,72 | 5,102,83,24
+panel size=160x62 autosize | label size=70x43 at=57x81 | text size=79x74 margin=3 at=58x28 | label size=25x74 at=90x80 | button size=74x75 at=81x62 | text size=71x78 margin=3 at=50x83 => 158x164 0,0,158,164 158x164 | 57,81,70,43 | 58,28,79,74 | 90,80,25,74 | 81,62,74,75 | 50,83,71,78
+user size=168x206 autosize pad=8 | button size=74x64 margin=3 at=82x46 | text size=78x62 dock=Bottom | button size=72x77 at=31x44 | label size=59x20 margin=8 at=49x17 | label size=29x76 at=43x11 | button size=48x38 at=44x71 => 167x132 8,8,151,116 167x132 | 82,46,74,64 | 8,62,151,62 | 31,44,72,77 | 49,17,59,20 | 43,11,29,76 | 44,71,48,38
+flow size=223x204 dir=LeftToRight | scroll size=52x76 | scroll size=76x35 | label size=72x49 | button size=44x88 => 223x204 0,0,223,204 256x94 | 0,0,52,76 | 52,0,76,35 | 131,0,72,49 | 3,79,44,88
+flow size=320x64 autosize dir=LeftToRight | scroll size=55x48 margin=6 | button size=36x32 | scroll size=28x83 margin=8 | text size=51x46 => 210x99 0,0,210,99 210x99 | 6,6,55,48 | 70,3,36,32 | 117,8,28,83 | 156,3,51,46
+panel size=133x199 autosize pad=10 | text size=79x79 dock=Left | text size=85x44 margin=9 at=39x104 | button size=28x47 at=112x15 => 153x167 10,10,133,147 153x167 | 10,10,79,147 | 39,104,85,44 | 112,15,28,47
+user size=268x101 autosize | button size=52x83 at=27x33 | text size=43x32 dock=Top | label size=56x90 at=54x47 | text size=30x21 at=27x117 => 113x141 0,0,113,141 113x141 | 27,33,52,83 | 0,0,113,32 | 54,47,56,90 | 27,117,30,21
+flow size=223x146 dir=LeftToRight | label size=84x38 => 223x146 0,0,223,146 90x38 | 3,0,84,38
+panel size=223x71 autosize | scroll size=43x63 at=20x25 => 63x88 0,0,63,88 63x88 | 20,25,43,63
+panel size=183x116 autosize | button size=61x84 at=18x109 => 82x196 0,0,82,196 82x196 | 18,109,61,84
+flow size=228x236 autosize pad=7 dir=LeftToRight | scroll size=81x19 | button size=22x55 => 123x75 7,7,109,61 123x75 | 7,7,81,19 | 91,10,22,55
+user size=157x209 autosize | button size=59x54 at=25x89 | button size=66x73 dock=Bottom | text size=22x34 at=26x120 | label size=31x25 at=66x36 | button size=38x29 margin=8 at=16x33 | button size=25x65 at=9x48 => 100x157 0,0,100,157 100x157 | 25,89,59,54 | 0,84,100,73 | 26,120,22,34 | 66,36,31,25 | 16,33,38,29 | 9,48,25,65
+flow size=132x183 autosize dir=RightToLeft nowrap | text size=83x30 margin=9 | scroll size=58x28 | text size=56x90 => 221x96 0,0,221,96 221x96 | 129,9,83,30 | 62,0,58,28 | 3,3,56,90
+flow size=239x50 dir=TopDown | button size=65x58 | scroll size=20x44 | button size=77x63 => 239x50 0,0,239,50 83x177 | 3,3,65,58 | 71,0,20,44 | 94,3,77,63
+flow size=82x204 pad=12 dir=TopDown | label size=65x59 | button size=58x19 margin=7 => 82x204 12,12,58,180 96x116 | 15,12,65,59 | 19,78,58,19
+flow size=215x222 autosize dir=LeftToRight | button size=69x25 | label size=85x68 | button size=58x72 | button size=39x50 => 275x78 0,0,275,78 275x78 | 3,3,69,25 | 78,0,85,68 | 169,3,58,72 | 233,3,39,50
+group size=95x102 | button size=71x58 at=41x26 | button size=47x59 margin=4 dock=Bottom | button size=90x31 dock=Bottom | button size=39x59 at=55x58 | label size=41x44 dock=Right => 95x102 3,3,89,96 118x123 | 41,26,71,58 | 3,-7,48,59 | 3,52,48,31 | 55,58,39,59 | 51,3,41,96
+group size=114x72 | label size=65x21 dock=Top | button size=84x77 at=96x107 | button size=57x18 margin=4 at=76x107 => 114x72 3,3,108,66 186x190 | 3,3,108,21 | 96,107,84,77 | 76,107,57,18
+flow size=289x230 autosize dir=LeftToRight nowrap | button size=84x48 margin=5 | scroll size=46x55 => 140x58 0,0,140,58 140x58 | 5,5,84,48 | 94,0,46,55
+panel size=214x161 autosize pad=3 | scroll size=62x44 margin=5 at=101x9 | text size=29x74 margin=8 at=13x70 => 171x155 3,3,165,149 171x155 | 101,9,62,44 | 13,70,29,74
+flow size=91x112 pad=10 dir=TopDown nowrap | button size=32x44 | button size=33x29 margin=5 | text size=69x43 | scroll size=90x24 | button size=46x53 | label size=79x39 margin=2 => 91x112 10,10,71,92 110x284 | 13,13,32,44 | 15,65,33,29 | 13,102,69,43 | 10,148,90,24 | 13,175,46,53 | 12,233,79,39
+flow size=248x51 pad=11 dir=LeftToRight | text size=35x31 | label size=31x20 | button size=31x74 | text size=45x39 | scroll size=30x74 margin=8 => 248x51 11,11,226,29 234x112 | 14,14,35,31 | 55,11,31,20 | 92,14,31,74 | 129,14,45,39 | 185,19,30,74
+flow size=229x168 autosize dir=TopDown | button size=39x47 | button size=36x48 | label size=21x25 => 45x132 0,0,45,132 45x132 | 3,3,39,47 | 3,56,36,48 | 3,107,21,25
+flow size=163x145 autosize pad=11 dir=TopDown | button size=52x37 | button size=87x29 margin=4 => 117x102 11,11,95,80 117x102 | 14,14,52,37 | 15,58,87,29
+panel size=248x190 autosize | text size=73x50 at=2x112 => 78x165 0,0,78,165 78x165 | 2,112,73,50
+flow size=159x120 dir=LeftToRight nowrap | button size=50x55 margin=0 | text size=61x22 | label size=28x45 | scroll size=47x22 => 159x120 0,0,159,120 198x55 | 0,0,50,55 | 53,3,61,22 | 120,0,28,45 | 151,0,47,22
+flow size=193x123 pad=1 dir=LeftToRight | text size=83x34 margin=5 | scroll size=20x65 margin=0 | scroll size=62x58 margin=6 => 193x123 1,1,191,121 189x72 | 6,6,83,34 | 94,1,20,65 | 120,7,62,58
+flow size=304x207 dir=TopDown | label size=50x51 | label size=35x40 | scroll size=40x80 | scroll size=25x34 margin=0 => 304x207 0,0,304,207 56x205 | 3,0,50,51 | 3,51,35,40 | 0,91,40,80 | 0,171,25,34
+flow size=319x164 dir=TopDown nowrap | button size=85x54 | label size=38x85 | label size=78x62 margin=4 | label size=18x51 | text size=39x84 => 319x164 0,0,319,164 91x356 | 3,3,85,54 | 3,60,38,85 | 4,149,78,62 | 3,215,18,51 | 3,269,39,84
+user size=310x148 autosize | label size=40x27 margin=5 at=110x5 => 155x37 0,0,155,37 155x37 | 110,5,40,27
+panel size=119x185 autosize pad=12 | label size=60x81 at=70x42 => 145x135 12,12,121,111 145x135 | 70,42,60,81
+flow size=263x186 dir=LeftToRight | text size=38x90 | scroll size=83x57 | button size=50x80 | label size=50x57 => 263x186 0,0,263,186 239x96 | 3,3,38,90 | 44,0,83,57 | 130,3,50,80 | 186,0,50,57
+flow size=237x192 autosize pad=5 dir=RightToLeft | text size=45x51 | scroll size=24x73 | scroll size=55x35 | button size=89x33 | label size=48x55 | label size=83x40 => 378x83 5,5,368,73 378x83 | 320,8,45,51 | 293,5,24,73 | 238,5,55,35 | 146,8,89,33 | 92,5,48,55 | 3,5,83,40
+user size=249x82 autosize | scroll size=45x84 at=118x115 => 163x199 0,0,163,199 163x199 | 118,115,45,84
+flow size=317x152 autosize dir=LeftToRight | scroll size=62x61 | text size=27x45 margin=4 | scroll size=71x73 | label size=42x19 => 216x73 0,0,216,73 216x73 | 0,0,62,61 | 66,4,27,45 | 97,0,71,73 | 171,0,42,19
+group size=140x185 | button size=87x83 at=111x43 => 140x185 3,3,134,179 204x132 | 111,43,87,83
+flow size=81x216 pad=12 dir=RightToLeft nowrap | text size=77x58 | scroll size=47x62 | scroll size=49x49 | text size=63x71 margin=9 | button size=51x61 => 81x216 12,12,57,192 341x113 | -23,15,77,58 | -73,12,47,62 | -122,12,49,49 | -194,21,63,71 | -257,15,51,61
+flow size=251x162 autosize dir=LeftToRight nowrap | scroll size=51x90 | button size=57x65 margin=8 | button size=65x62 | button size=85x68 => 286x90 0,0,286,90 286x90 | 0,0,51,90 | 59,8,57,65 | 127,3,65,62 | 198,3,85,68
+panel size=201x136 autosize pad=7 | button size=24x18 at=85x103 | label size=42x75 margin=9 at=107x77 | text size=80x40 at=78x74 | text size=42x71 dock=Bottom | button size=70x70 at=101x105 | label size=60x67 at=59x3 => 181x185 7,7,167,171 181x185 | 85,103,24,18 | 107,77,42,75 | 78,74,80,40 | 7,107,167,71 | 101,105,70,70 | 59,3,60,67
+group size=130x108 | text size=70x36 at=107x113 | scroll size=74x29 at=73x107 => 130x108 3,3,124,102 183x155 | 107,113,70,36 | 73,107,74,29
+panel size=263x155 autosize pad=6 | button size=72x64 at=108x40 | text size=36x62 at=67x33 | button size=59x58 at=9x42 => 189x113 6,6,177,101 189x113 | 108,40,72,64 | 67,33,36,62 | 9,42,59,58
+flow size=288x106 dir=RightToLeft | text size=74x65 | button size=37x81 | button size=60x88 | button size=68x55 | button size=62x41 => 288x106 0,0,288,106 331x94 | 211,3,74,65 | 168,3,37,81 | 102,3,60,88 | 28,3,68,55 | 223,97,62,41
+panel size=219x189 autosize | scroll size=54x57 margin=2 at=14x28 | button size=87x59 at=12x44 => 102x106 0,0,102,106 102x106 | 14,28,54,57 | 12,44,87,59
+user size=100x216 autosize | button size=81x35 at=2x16 | button size=26x82 at=24x91 | text size=69x20 at=69x64 => 141x176 0,0,141,176 141x176 | 2,16,81,35 | 24,91,26,82 | 69,64,69,20
+group size=136x55 | button size=63x45 dock=Top => 136x55 3,3,130,49 6x51 | 3,3,130,45
+flow size=258x53 pad=4 dir=RightToLeft | scroll size=37x75 | button size=61x29 => 258x53 4,4,250,45 112x83 | 213,4,37,75 | 149,7,61,29
+panel size=184x127 autosize | scroll size=20x64 margin=3 at=71x35 | button size=58x77 at=10x36 | label size=28x78 dock=Bottom | label size=34x47 at=3x103 => 94x150 0,0,94,150 94x150 | 71,35,20,64 | 10,36,58,77 | 0,72,94,78 | 3,103,34,47
+flow size=64x60 autosize dir=TopDown | scroll size=51x48 | label size=19x22 margin=7 | button size=47x49 | text size=57x87 => 63x232 0,0,63,232 63x232 | 0,0,51,48 | 7,55,19,22 | 3,87,47,49 | 3,142,57,87
+flow size=87x94 dir=LeftToRight | scroll size=32x47 | text size=43x47 margin=2 | button size=42x33 margin=0 => 87x94 0,0,87,94 121x51 | 0,0,32,47 | 34,2,43,47 | 0,51,42,33
+flow size=290x150 dir=LeftToRight nowrap | button size=88x26 margin=1 | button size=32x39 => 290x150 0,0,290,150 128x45 | 1,1,88,26 | 93,3,32,39
+flow size=293x178 dir=TopDown | text size=70x81 | label size=28x38 margin=2 => 293x178 0,0,293,178 76x129 | 3,3,70,81 | 2,89,28,38
+group size=275x235 pad=11 | text size=75x43 dock=Left | label size=77x62 at=102x72 | scroll size=78x73 dock=Bottom => 275x235 11,11,253,213 193x145 | 11,11,75,140 | 102,72,77,62 | 11,135,253,73
+group size=253x174 pad=12 | text size=39x37 margin=2 at=62x59 | button size=79x78 at=58x61 | text size=43x65 dock=Right | text size=28x34 at=9x18 | text size=77x60 dock=Left => 253x174 12,12,229,150 152x154 | 62,59,39,37 | 58,61,79,78 | 198,12,43,150 | 9,18,28,34 | 12,12,77,150
+panel size=207x157 autosize | scroll size=52x67 at=34x117 | label size=78x44 at=24x113 | label size=82x18 margin=0 dock=Top | text size=82x82 at=51x52 | button size=38x63 at=5x31 => 136x184 0,0,136,184 136x184 | 34,117,52,67 | 24,113,78,44 | 0,0,136,18 | 51,52,82,82 | 5,31,38,63
+flow size=123x111 autosize dir=TopDown nowrap | button size=21x85 | scroll size=76x52 margin=4 | text size=38x24 | scroll size=43x37 | scroll size=42x39 => 84x257 0,0,84,257 84x257 | 3,3,21,85 | 4,95,76,52 | 3,154,38,24 | 0,181,43,37 | 0,218,42,39
+flow size=230x50 autosize pad=2 dir=LeftToRight nowrap | text size=42x34 | button size=74x84 margin=5 => 136x98 2,2,132,94 136x98 | 5,5,42,34 | 55,7,74,84
+panel size=182x138 autosize | button size=67x72 margin=7 at=37x101 | label size=45x20 at=114x107 | scroll size=29x78 dock=Right | button size=70x69 dock=Bottom => 162x180 0,0,162,180 162x180 | 37,101,67,72 | 114,107,45,20 | 133,0,29,111 | 0,111,162,69
+user size=179x116 autosize | button size=88x70 at=1x7 | scroll size=87x36 at=70x26 | text size=90x77 margin=3 dock=Top | text size=31x64 at=66x19 => 157x86 0,0,157,86 157x86 | 1,7,88,70 | 70,26,87,36 | 0,0,157,77 | 66,19,31,64
+flow size=87x128 dir=BottomUp nowrap | text size=71x39 => 87x128 0,0,87,128 77x45 | 3,86,71,39
+flow size=208x123 pad=2 dir=RightToLeft | button size=50x76 | text size=31x25 | button size=35x49 | text size=25x31 | scroll size=54x31 margin=5 | scroll size=38x60 => 208x123 2,2,204,119 271x86 | 151,5,50,76 | 114,5,31,25 | 73,5,35,49 | 42,5,25,31 | 145,89,54,31 | 102,84,38,60
+flow size=282x89 autosize pad=12 dir=LeftToRight | button size=87x25 | button size=53x86 | button size=44x64 | button size=85x85 | button size=37x67 | scroll size=55x48 => 415x116 12,12,391,92 415x116 | 15,15,87,25 | 108,15,53,86 | 167,15,44,64 | 217,15,85,85 | 308,15,37,67 | 348,12,55,48
+group size=255x169 | scroll size=80x85 margin=9 at=116x57 | text size=60x78 at=20x16 | button size=87x85 at=66x100 => 255x169 3,3,249,163 208x191 | 116,57,80,85 | 20,16,60,78 | 66,100,87,85
+panel size=306x222 autosize | button size=59x65 margin=8 at=74x96 | button size=72x35 margin=8 at=65x35 | scroll size=28x49 margin=5 at=6x57 | button size=90x64 dock=Left | label size=66x67 margin=6 at=61x79 => 145x169 0,0,145,169 145x169 | 74,96,59,65 | 65,35,72,35 | 6,57,28,49 | 0,0,90,169 | 61,79,66,67
+user size=86x193 autosize | scroll size=38x54 margin=2 at=38x36 | scroll size=89x78 at=87x62 | text size=43x68 at=110x61 | button size=62x28 margin=6 at=37x81 | text size=80x19 at=58x102 => 176x140 0,0,176,140 176x140 | 38,36,38,54 | 87,62,89,78 | 110,61,43,68 | 37,81,62,28 | 58,102,80,19
+user size=139x168 autosize pad=1 | label size=76x82 at=41x69 => 121x152 1,1,119,150 121x152 | 41,69,76,82
+panel size=229x225 autosize | scroll size=21x19 at=69x106 | scroll size=66x46 at=2x93 | button size=25x24 at=72x94 => 100x139 0,0,100,139 100x139 | 69,106,21,19 | 2,93,66,46 | 72,94,25,24
+flow size=200x230 autosize pad=3 dir=RightToLeft | button size=65x30 | scroll size=45x87 | text size=61x26 margin=1 | button size=51x46 | button size=25x70 margin=4 | button size=25x37 => 306x93 3,3,300,87 306x93 | 232,6,65,30 | 184,3,45,87 | 122,4,61,26 | 67,6,51,46 | 35,7,25,70 | 3,6,25,37
+flow size=272x138 dir=LeftToRight | button size=54x42 | button size=58x73 margin=2 | label size=57x80 margin=6 | label size=66x79 | scroll size=68x61 => 272x138 0,0,272,138 331x92 | 3,3,54,42 | 62,2,58,73 | 128,6,57,80 | 194,0,66,79 | 0,92,68,61
+panel size=306x102 autosize pad=11 | scroll size=35x55 at=100x92 | text size=60x32 at=65x59 | scroll size=19x21 dock=Bottom | scroll size=55x55 dock=Bottom | label size=71x65 margin=9 at=73x21 => 164x158 11,11,142,136 164x158 | 100,92,35,55 | 65,59,60,32 | 11,71,142,21 | 11,92,142,55 | 73,21,71,65
+flow size=288x55 dir=LeftToRight | scroll size=58x66 | scroll size=56x39 margin=9 | text size=38x72 | text size=80x71 | label size=64x62 => 288x55 0,0,288,55 332x78 | 0,0,58,66 | 67,9,56,39 | 135,3,38,72 | 179,3,80,71 | 3,78,64,62
+group size=205x95 pad=5 | button size=66x82 margin=2 at=115x12 | text size=21x27 at=50x97 | label size=67x69 at=87x85 | scroll size=50x89 at=111x97 | button size=24x84 at=102x21 | scroll size=87x35 at=109x11 => 205x95 5,5,195,85 201x191 | 115,12,66,82 | 50,97,21,27 | 87,85,67,69 | 111,97,50,89 | 102,21,24,84 | 109,11,87,35
+user size=164x203 autosize | button size=38x80 margin=3 at=78x119 | scroll size=70x54 at=120x82 | text size=24x60 at=72x64 | scroll size=55x57 dock=Top | scroll size=23x54 dock=Bottom | button size=20x87 at=63x78 => 190x202 0,0,190,202 190x202 | 78,119,38,80 | 120,82,70,54 | 72,64,24,60 | 0,0,190,57 | 0,148,190,54 | 63,78,20,87
+flow size=203x127 autosize dir=BottomUp | button size=33x33 margin=2 | text size=84x38 | button size=44x60 | scroll size=81x64 | button size=62x19 => 90x236 0,0,90,236 90x236 | 2,201,33,33 | 3,158,84,38 | 3,92,44,60 | 0,25,81,64 | 3,3,62,19
+flow size=121x234 autosize dir=BottomUp | label size=60x34 => 66x34 0,0,66,34 66x34 | 3,0,60,34
+flow size=311x212 dir=BottomUp | text size=80x75 => 311x212 0,0,311,212 86x81 | 3,134,80,75
+flow size=308x151 autosize pad=1 dir=TopDown | text size=23x63 => 31x71 1,1,29,69 31x71 | 4,4,23,63
+panel size=295x123 autosize | button size=53x45 at=107x57 | text size=34x64 at=28x117 | scroll size=34x79 at=98x12 => 163x184 0,0,163,184 163x184 | 107,57,53,45 | 28,117,34,64 | 98,12,34,79
+flow size=197x198 autosize dir=LeftToRight | scroll size=47x36 | button size=71x61 | button size=89x61 | label size=80x72 | scroll size=79x45 => 384x72 0,0,384,72 384x72 | 0,0,47,36 | 50,3,71,61 | 127,3,89,61 | 222,0,80,72 | 305,0,79,45
+flow size=300x113 dir=TopDown nowrap | text size=63x86 margin=3 | button size=55x52 | scroll size=68x48 | label size=35x41 | button size=42x61 margin=1 => 300x113 0,0,300,113 69x302 | 3,3,63,86 | 3,95,55,52 | 0,150,68,48 | 3,198,35,41 | 1,240,42,61
+flow size=117x199 pad=12 dir=RightToLeft nowrap | scroll size=62x40 | label size=55x52 | button size=20x66 | button size=37x49 margin=7 | text size=49x68 | label size=51x44 margin=9 => 117x199 12,12,93,175 348x98 | 31,12,62,40 | -27,12,55,52 | -53,15,20,66 | -100,19,37,49 | -159,15,49,68 | -222,21,51,44
+flow size=195x87 dir=TopDown | text size=90x88 margin=0 | scroll size=39x25 => 195x87 0,0,195,87 90x113 | 0,0,90,88 | 90,0,39,25
+panel size=120x91 autosize | label size=74x85 margin=9 at=84x106 | button size=22x85 at=89x43 | text size=43x78 at=24x105 | text size=72x84 margin=9 at=50x5 | label size=48x42 at=31x5 => 167x200 0,0,167,200 167x200 | 84,106,74,85 | 89,43,22,85 | 24,105,43,78 | 50,5,72,84 | 31,5,48,42
+flow size=284x139 dir=BottomUp | button size=86x43 margin=6 | scroll size=53x71 margin=4 => 284x139 0,0,284,139 98x134 | 6,90,86,43 | 4,9,53,71
+flow size=259x120 dir=RightToLeft | label size=72x39 | scroll size=58x35 | label size=25x63 | scroll size=78x75 | button size=70x35 | button size=19x35 => 259x120 0,0,259,120 346x75 | 184,0,72,39 | 123,0,58,35 | 95,0,25,63 | 14,0,78,75 | 186,78,70,35 | 161,78,19,35
+panel size=164x88 autosize | button size=79x29 at=31x90 | button size=86x73 at=104x107 => 193x183 0,0,193,183 193x183 | 31,90,79,29 | 104,107,86,73
+flow size=190x190 pad=7 dir=LeftToRight | label size=30x84 => 190x190 7,7,176,176 50x98 | 10,7,30,84
+flow size=293x154 dir=RightToLeft | button size=68x86 | label size=60x66 | scroll size=28x32 | scroll size=31x30 | button size=80x84 margin=7 | button size=38x74 => 293x154 0,0,293,154 337x98 | 222,3,68,86 | 156,0,60,66 | 125,0,28,32 | 94,0,31,30 | 7,7,80,84 | 252,101,38,74

@@ -26,6 +26,9 @@ public partial class TableLayoutPanel {
 
   private bool IsWindowsForms => this.CellLayout == TableLayoutPanelCellLayout.WindowsForms;
 
+  /// <inheritdoc/>
+  private protected override bool GivesWindowsFormsMargins => this.IsWindowsForms || base.GivesWindowsFormsMargins;
+
   private int CellBorder => this.CellBorderStyle == TableLayoutPanelCellBorderStyle.Single ? 1 : 0;
 
   /// <summary>Lays the children out as Windows Forms does.</summary>
@@ -53,7 +56,7 @@ public partial class TableLayoutPanel {
         continue;
 
       var child = this.Controls[i];
-      var margin = child.CellMargin;
+      var margin = child.Margin;
       var cell = new Rectangle(
           _columnOffsets[placement.Column] + scroll.X + margin.Left,
           _rowOffsets[placement.Row] + scroll.Y + margin.Top,
@@ -466,8 +469,8 @@ public partial class TableLayoutPanel {
       }
 
       var stop = (int)Math.Min((long)placement.Column + span, columns);
-      this.Distribute(horizontal: true, _columnStrips, columns, placement.Column, stop, min + child.CellMargin.Horizontal, border, max: false);
-      this.Distribute(horizontal: true, _columnStrips, columns, placement.Column, stop, max + child.CellMargin.Horizontal, border, max: true);
+      this.Distribute(horizontal: true, _columnStrips, columns, placement.Column, stop, min + child.Margin.Horizontal, border, max: false);
+      this.Distribute(horizontal: true, _columnStrips, columns, placement.Column, stop, max + child.Margin.Horizontal, border, max: true);
     }
 
     var width = this.DistributeStyles(horizontal: true, _columnStrips, columns, space, border, unlimited);
@@ -511,7 +514,7 @@ public partial class TableLayoutPanel {
         width += spareWidth;
 
       var child = this.Controls[_order[i]];
-      var margin = child.CellMargin;
+      var margin = child.Margin;
       var height = MeasureChild(child, placement.Preferred, new(width - margin.Horizontal, 0)).Height + margin.Vertical;
       var stop = (int)Math.Min((long)placement.Row + placement.RowSpan, rows);
       this.Distribute(horizontal: false, _rowStrips, rows, placement.Row, stop, height, border, max: false);
