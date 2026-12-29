@@ -5692,9 +5692,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       - [x] By default the copy is left out and the code that uses it converts to `Hawkynt.NativeForms.Charting`: the
             project, its references and its solution entry go, or the folder and its item list entries.
       - [x] The report states the decision and lists the public members the copy added, which are lost with it.
-      - [x] The copy is converted like the solution's own code when other code uses a member whose name it added, when one of its
+      - [x] The copy is converted like the solution's own code when other code uses a member or an overload it added, when one of its
             files declares types of another namespace too, or when it is the selected project itself.
             `ProjectImportOptions.ChartSource` and `--chart-source package|convert` override the default; the last two cases are always converted.
+      - [x] An SDK project is WinForms without `UseWindowsForms` too: by a `FrameworkReference` to
+            `Microsoft.WindowsDesktop.App.WindowsForms`, or by sources in or using `System.Windows.Forms` unless it is
+            WPF. dotnet/winforms-datavisualization sets only the desktop SDK.
       - [x] A type merely named `Chart`, in any other namespace, is not touched.
 - [x] Custom controls and strips as suites hand them around (#1030, `SuiteMembersImportTests`): declarations of
       `ToolStrip` that take a menu, a drop-down or a status bar become `IToolStrip` or `ToolStripBase` by the flow of the

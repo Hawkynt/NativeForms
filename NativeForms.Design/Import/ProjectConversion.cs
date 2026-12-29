@@ -76,6 +76,8 @@ internal sealed partial class ProjectConversion {
     // Read before a single-file form is split: its new designer file is in no item list.
     var orphaned = present.Where(f => own.Takes(f) && this.IsOfUncompiledForm(own, f)).ToArray();
     var files = present.Where(own.Takes).Except(orphaned).ToArray();
+    if (!winForms && this.UsesFormsWithoutProperty(files))
+      winForms = usesToolkit = true;
     if (!winForms && files.Any(IsView) && this.ConvertViews(files, forms, token))
       return;
     _xml.SetAttributeValue("Sdk", "Microsoft.NET.Sdk");
@@ -180,6 +182,22 @@ internal sealed partial class ProjectConversion {
       _xml.Add(_items);
     _xml.Save(_path);
   }
+
+  /// <summary>
+  /// Whether an SDK project builds on WinForms without <c>UseWindowsForms</c> (#1097): it references the desktop
+  /// framework's WinForms part, or uses the desktop SDK, that framework or neither and has sources in or using
+  /// <c>System.Windows.Forms</c>, as dotnet/winforms-datavisualization does. WPF projects and views are not WinForms.
+  /// </summary>
+  private bool UsesFormsWithoutProperty(IReadOnlyList<string> files) {
+    if (_xml.Descendants("FrameworkReference").Any(r => Include(r).Equals("Microsoft.WindowsDesktop.App.WindowsForms", StringComparison.OrdinalIgnoreCase)))
+      return true;
+    return !_xml.Descendants("UseWPF").Any(IsTrue) && !files.Any(IsView)
+      && files.Any(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) && FormsSource().IsMatch(File.ReadAllText(f)));
+  }
+
+  [System.Text.RegularExpressions.GeneratedRegex(@"^\s*(?:(?:global\s+)?using\s+(?:static\s+|\w+\s*=\s*)?|namespace\s+)(?:global::)?System\.Windows\.Forms\b",
+    System.Text.RegularExpressions.RegexOptions.Multiline | System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+  private static partial System.Text.RegularExpressions.Regex FormsSource();
 
   [System.Text.RegularExpressions.GeneratedRegex(@"AssemblyVersion(Attribute)?\s*\(\s*""[^""]*\*")]
   private static partial System.Text.RegularExpressions.Regex WildcardVersion();

@@ -181,13 +181,54 @@ internal sealed class ChartSourceImportTests : ImportFixture {
 
     var decision = result.Report.Items.Single(i => i.Item == "DataVisualization chart source");
     Assert.Multiple(() => {
-      Assert.That(decision.Detail, Does.Contain("ZoomSteps, which the copy added").And.Contain(Path.Combine("Shop", "Report.cs") + "(7)"));
+      Assert.That(decision.Detail, Does.Contain("Chart.ZoomSteps(int), which the copy added").And.Contain(Path.Combine("Shop", "Report.cs") + "(7)"));
       Assert.That(result.Projects, Has.Count.EqualTo(2));
       Assert.That(this.Read("Charting/Chart.cs"), Does.Contain("namespace System.Windows.Forms.DataVisualization.Charting").And.Contain("using Hawkynt.NativeForms;"));
       Assert.That(this.Read("Shop/Report.cs"), Does.Contain("using System.Windows.Forms.DataVisualization.Charting;").And.Not.Contain("NativeForms.Charting").And.Contain("SeriesChartType.Funnel"));
       Assert.That(this.Read("Shop/Report.Designer.cs"), Does.Contain("new System.Windows.Forms.DataVisualization.Charting.Chart()"));
       Assert.That(this.Packages("Shop/Shop.csproj"), Does.Not.ContainKey("Hawkynt.NativeForms.Charting"));
       Assert.That(this.Read("Shop.sln"), Does.Contain("Charting.csproj"));
+    });
+  }
+
+  [Test]
+  public async Task Given_AnOverloadTheSolutionAdded_When_ItsCodeUsesIt_Then_TheCopyIsConverted() {
+    this.WriteSolution("public void BeginInit(string reason) { }", "this.chart1.BeginInit(\"load\");");
+
+    var result = await this.Import("Shop.sln");
+
+    Assert.Multiple(() => {
+      Assert.That(result.Report.Items.Single(i => i.Item == "DataVisualization chart source").Detail, Does.Contain("Chart.BeginInit(string), which the copy added"));
+      Assert.That(result.Projects, Has.Count.EqualTo(2));
+    });
+  }
+
+  [Test]
+  public async Task Given_AnOverloadTheSolutionAdded_When_ItsCodeUsesAnotherOne_Then_TheCopyIsLeftOut() {
+    this.WriteSolution("public void BeginInit(string reason) { } public void EndInit(string reason) { }", "this.chart1.BeginInit(); System.Func<string, int> EndInit = s => 1; EndInit(\"x\");");
+
+    var result = await this.Import("Shop.sln");
+
+    Assert.Multiple(() => {
+      Assert.That(result.Projects, Has.Count.EqualTo(1));
+      Assert.That(Open(result.Report), Does.Contain("BeginInit(string): void").And.Contain("EndInit(string): void"));
+    });
+  }
+
+  // The project file of dotnet/winforms-datavisualization: the desktop SDK and no UseWindowsForms.
+  [TestCase("Microsoft.NET.Sdk.WindowsDesktop", "")]
+  [TestCase("Microsoft.NET.Sdk", """<ItemGroup><FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" /></ItemGroup>""")]
+  [TestCase("Microsoft.NET.Sdk", """<ItemGroup><FrameworkReference Include="Microsoft.WindowsDesktop.App" /></ItemGroup>""")]
+  public async Task Given_ACopyWithoutUseWindowsForms_When_Converted_Then_ItIsAWinFormsProject(string sdk, string items) {
+    this.WriteSolution();
+    this.Write("Charting/Charting.csproj", $"""<Project Sdk="{sdk}"><PropertyGroup><TargetFramework>netcoreapp3.0</TargetFramework></PropertyGroup>{items}</Project>""");
+
+    await this.ImportWith(ChartSourceHandling.Convert);
+
+    Assert.Multiple(() => {
+      Assert.That(this.Read("Charting/Chart.cs"), Does.Contain("using Hawkynt.NativeForms;"));
+      Assert.That(this.Packages("Charting/Charting.csproj"), Does.ContainKey("Hawkynt.NativeForms"));
+      Assert.That(this.Read("Charting/Charting.csproj"), Does.Not.Contain("WindowsDesktop"));
     });
   }
 

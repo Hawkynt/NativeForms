@@ -304,7 +304,7 @@ public static class WinFormsConverter {
     return result;
   }
 
-  private static IEnumerable<MetadataReference> SourceReferences(string? directory, MigrationReport report) {
+  internal static IEnumerable<MetadataReference> SourceReferences(string? directory, MigrationReport report) {
     if (directory is null || !File.Exists(Path.Combine(directory, "System.Windows.Forms.dll"))) {
       report.Add(new("", 0, "Microsoft.WindowsDesktop.App.Ref", MigrationOutcome.NeedsAttention,
         "Windows Desktop reference pack not found. Unresolved WinForms names use the syntax mapping. Check aliases and custom types."));
@@ -326,7 +326,7 @@ public static class WinFormsConverter {
     return Platform.Value.Where(r => !names.Contains(Path.GetFileName(r.Display))).Concat(refs.Select(ProjectCatalog.Reference));
   }
 
-  private static string? LocateReferencePack() {
+  internal static string? LocateReferencePack() {
     var cache = Environment.GetEnvironmentVariable("NUGET_PACKAGES") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
     var packs = new[] {
       Path.GetFullPath("../../../packs/Microsoft.WindowsDesktop.App.Ref", Path.GetDirectoryName(typeof(object).Assembly.Location)!),
