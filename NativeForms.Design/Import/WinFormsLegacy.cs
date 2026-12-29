@@ -94,21 +94,23 @@ internal static partial class WinFormsLegacy {
   /// compatibility package serves (<see cref="WinFormsMemberKind.Compat"/>), which need its namespace.
   /// <paramref name="formsUsing"/> says the project file imports the WinForms namespace into every source.
   /// </summary>
-  internal static IReadOnlySet<string> Apply(Dictionary<string, string> files, MigrationReport report, Kept kept, bool formsUsing, CancellationToken token)
-    => Apply(files, report, kept, formsUsing, token, out _);
+  internal static IReadOnlySet<string> Apply(Dictionary<string, string> files, MigrationReport report, Kept kept, bool formsUsing, CancellationToken token,
+      CSharpParseOptions? options = null)
+    => Apply(files, report, kept, formsUsing, token, out _, options);
 
-  private static HashSet<string> Apply(Dictionary<string, string> files, MigrationReport report, Kept kept, bool formsUsing, CancellationToken token, out Project? read) {
+  private static HashSet<string> Apply(Dictionary<string, string> files, MigrationReport report, Kept kept, bool formsUsing, CancellationToken token, out Project? read,
+      CSharpParseOptions? options = null) {
     read = null;
     var compat = new HashSet<string>(kept.Files, ProjectImporter.Paths);
     if (!files.Values.Any(Legacy.IsMatch))
       return compat;
 
     var trees = files.Where(f => f.Key.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
-      .Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key, cancellationToken: token)).ToList();
+      .Select(f => CSharpSyntaxTree.ParseText(f.Value, options, f.Key, cancellationToken: token)).ToList();
     // What the files leave unsaid is written out first; the classes are then read from that, with what they report.
     var classes = new Project(trees, new(), kept, formsUsing);
     trees = trees.ConvertAll(t => new Speller(classes, t, report).Visit(t.GetRoot(token)) is { } root && root != t.GetRoot(token)
-      ? CSharpSyntaxTree.ParseText(root.ToFullString(), path: t.FilePath, cancellationToken: token) : t);
+      ? CSharpSyntaxTree.ParseText(root.ToFullString(), options, t.FilePath, cancellationToken: token) : t);
     var project = read = new Project(trees, report, kept, formsUsing);
     foreach (var tree in trees) {
       token.ThrowIfCancellationRequested();

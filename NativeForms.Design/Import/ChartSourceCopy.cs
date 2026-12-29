@@ -56,8 +56,7 @@ internal sealed record ChartSourceCopy(IReadOnlyList<string> Projects, IReadOnly
       var read = files.Select(f => (File: f, Text: File.ReadAllText(f))).ToList();
       if (!read.Any(r => r.Text.Contains(WinFormsRewriter.ChartingMarker, StringComparison.Ordinal)))
         continue;
-      var symbols = xml.Descendants().Where(e => e.Name.LocalName == "DefineConstants").SelectMany(e => e.Value.Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        .Where(SyntaxFacts.IsValidIdentifier);
+      var symbols = ProjectConversion.Symbols(xml);
       var parsed = sources[project] = [.. read.Select(r => Parse(r.File, r.Text, symbols, token))];
       if (!xml.Descendants("NativeFormsImported").Any() && parsed.Any(s => s.Chart && DeclaresChart(s.Tree, token)))
         copies.Add(new(project, xml, parsed));

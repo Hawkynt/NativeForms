@@ -2462,6 +2462,10 @@ The controls .NET removed are found the same way: a simple `DataGrid` or `MenuIt
 a `global using` of another file, a `Using` item or the implicit usings of a WinForms project import the namespace. `Using` items for
 `System.Windows.Forms` and `System.Drawing` leave the project file, as each converted file imports what it uses.
 
+**Conditional code.** Code under `#if` is converted and checked with the constants of its project: every `DefineConstants` of the
+project file and the SDK's for .NET 10 (`NET`, `NET8_0_OR_GREATER`, …). A referenced project keeps its own constants. `DEBUG` counts as
+not set, as in the Release build. A branch these constants switch off is not compiled and stays as it is, `#if NETFRAMEWORK` for example.
+
 ### Custom controls, user controls and inherited forms
 
 A project's own controls keep their class and derive from the toolkit counterpart of their WinForms

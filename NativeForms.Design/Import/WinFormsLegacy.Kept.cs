@@ -39,7 +39,8 @@ internal static partial class WinFormsLegacy {
   /// then names the kept types by the package's namespace where the code writes the original one. The sources of
   /// referenced projects count too, so that both sides of a reference decide alike.
   /// </summary>
-  internal static Kept Keep(Dictionary<string, string> files, IReadOnlyCollection<string> referenced, MigrationReport report, bool formsUsing, CancellationToken token) {
+  internal static Kept Keep(Dictionary<string, string> files, IReadOnlyCollection<string> referenced, MigrationReport report, bool formsUsing, CancellationToken token,
+      CSharpParseOptions? options = null) {
     if (!files.Values.Any(Keepable.IsMatch))
       return Kept.None;
 
@@ -56,7 +57,7 @@ internal static partial class WinFormsLegacy {
       foreach (var file in files.Keys.Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).ToList()) {
         if (!files[file].Contains("DataGrid", StringComparison.Ordinal) && !files[file].Contains("Navigate", StringComparison.Ordinal) && !files[file].Contains("Grid", StringComparison.Ordinal))
           continue;
-        var root = CSharpSyntaxTree.ParseText(files[file], path: file, cancellationToken: token).GetCompilationUnitRoot(token);
+        var root = CSharpSyntaxTree.ParseText(files[file], options, file, cancellationToken: token).GetCompilationUnitRoot(token);
         var renamer = new KeptNames(needs);
         var renamed = renamer.Visit(root);
         if (renamed != root)

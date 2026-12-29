@@ -1,5 +1,6 @@
 using System.Xml;
 using System.Xml.Linq;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace Hawkynt.NativeForms.Design;
 
@@ -230,6 +231,26 @@ internal sealed partial class ProjectConversion {
 
     bool On(string property) => xml.Descendants().Any(e => e.Name.LocalName == property && e.Value.Trim().ToLowerInvariant() is "enable" or "true");
   }
+
+  /// <summary>
+  /// The constants the converted project is compiled with: those its file defines in any configuration, and the SDK's
+  /// for .NET 10. Without <c>DEBUG</c>, as in the Release build that is shipped.
+  /// </summary>
+  internal static IReadOnlyCollection<string> Symbols(XElement xml) {
+    var symbols = xml.Descendants().Where(e => e.Name.LocalName == "DefineConstants")
+      .SelectMany(e => e.Value.Split([';', ',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+      .Select(s => s.EndsWith("=True", StringComparison.OrdinalIgnoreCase) || s.EndsWith("=1", StringComparison.Ordinal) ? s[..s.IndexOf('=', StringComparison.Ordinal)] : s)
+      .Where(SyntaxFacts.IsValidIdentifier).ToHashSet(StringComparer.Ordinal);
+    symbols.Remove("DEBUG");
+    symbols.UnionWith(SdkSymbols);
+    return symbols;
+  }
+
+  private static readonly string[] SdkSymbols = [
+    "TRACE", "NET", "NETCOREAPP", "NET10_0", .. Enumerable.Range(5, 6).Select(v => $"NET{v}_0_OR_GREATER"),
+    "NETCOREAPP1_0_OR_GREATER", "NETCOREAPP1_1_OR_GREATER", "NETCOREAPP2_0_OR_GREATER", "NETCOREAPP2_1_OR_GREATER",
+    "NETCOREAPP2_2_OR_GREATER", "NETCOREAPP3_0_OR_GREATER", "NETCOREAPP3_1_OR_GREATER",
+  ];
 
   private const string FormsNamespace = "System.Windows.Forms";
 

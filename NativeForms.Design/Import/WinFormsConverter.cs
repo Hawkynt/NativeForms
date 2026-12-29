@@ -54,13 +54,15 @@ public static class WinFormsConverter {
   /// source declares them, and a name bound to one still has to be told from a toolkit type (<c>Strings</c>).
   /// <paramref name="project"/> is the project's path for report entries about it as a whole.
   /// <paramref name="formsUsing"/> says its project file imports <c>System.Windows.Forms</c> into every source.
+  /// <paramref name="symbols"/> are the constants it is compiled with: code under <c>#if</c> is converted and checked by them.
   /// </summary>
   internal static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources, IReadOnlyCollection<string> referenced,
       IReadOnlyCollection<string> referencedConverted,
       string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null,
       bool keepFrameworkFont = false, bool implicitUsings = false, GeneratorInputs? generated = null, IEnumerable<string>? accessors = null, string project = "",
-      bool formsUsing = false) {
+      bool formsUsing = false, IEnumerable<string>? symbols = null) {
     ArgumentNullException.ThrowIfNull(sources);
+    var options = CSharpParseOptions.Default.WithPreprocessorSymbols(symbols ?? []);
     report ??= new();
     mapping ??= WinFormsMapping.Default;
     // A suite imported as source keeps its own types, here and in the projects that reference it (#1018).
@@ -91,7 +93,7 @@ public static class WinFormsConverter {
       files[designerFile] = split.Designer;
     }
 
-    var keeps = WinFormsLegacy.Keep(files, referenced, report, formsUsing, cancellationToken);
+    var keeps = WinFormsLegacy.Keep(files, referenced, report, formsUsing, cancellationToken, options);
 
     // After the split, so a single-file form counts as designed too.
     var designed = keepFrameworkFont ? DesignedTypes(files) : null;
@@ -136,12 +138,12 @@ public static class WinFormsConverter {
         files[file] = kept;
     }
 
-    var legacyCompat = WinFormsLegacy.Apply(files, report, keeps, formsUsing, cancellationToken);
+    var legacyCompat = WinFormsLegacy.Apply(files, report, keeps, formsUsing, cancellationToken, options);
     var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report).ToList();
     var lateBound = files.Values.Any(ComparesLateBound);
     if (lateBound)
       references.Add(ImportDiagnostics.Compat);
-    var trees = files.Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key, cancellationToken: cancellationToken)).ToArray();
+    var trees = files.Select(f => CSharpSyntaxTree.ParseText(f.Value, options, f.Key, cancellationToken: cancellationToken)).ToArray();
     var assumed = CSharpSyntaxTree.ParseText("global using System; global using System.Drawing; global using System.Windows.Forms;"
       + (implicitUsings ? ImportDiagnostics.SdkImplicitUsings.Replace("global using global::System;", "", StringComparison.Ordinal) : ""));
     if (referenced.Count > 0)
@@ -183,9 +185,9 @@ public static class WinFormsConverter {
         files[tree.FilePath] = rewritten.ReplaceLineEndings(before.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n");
     }
 
-    var unparsed = sources.Where(s => CSharpSyntaxTree.ParseText(s.Value, cancellationToken: cancellationToken).GetDiagnostics(cancellationToken).Any(d => d.Severity == DiagnosticSeverity.Error))
+    var unparsed = sources.Where(s => CSharpSyntaxTree.ParseText(s.Value, options, cancellationToken: cancellationToken).GetDiagnostics(cancellationToken).Any(d => d.Severity == DiagnosticSeverity.Error))
       .Select(s => s.Key).ToHashSet(ProjectImporter.Paths);
-    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted, drawing, implicitUsings, generated, [.. ports.Select(p => p.Reference)]);
+    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted, drawing, implicitUsings, generated, [.. ports.Select(p => p.Reference)], options);
     // A method kept whole: what the conversion did inside it no longer happens.
     foreach (var (file, methods) in drawingItems)
       foreach (var (method, items) in methods)
@@ -371,7 +373,7 @@ internal sealed partial class ProjectConversion {
     var implicitUsings = _xml.Descendants("ImplicitUsings").Any(e => e.Value.Trim().ToLowerInvariant() is "enable" or "true");
     var result = WinFormsConverter.Convert(prepared, _solution?.Referenced(_project, own) ?? [], _solution?.ReferencedConverted(_project, own) ?? [],
       report: _report, cancellationToken: token, mapping: mapping, keepFrameworkFont: _netFramework, implicitUsings: implicitUsings,
-      generated: GeneratorInputs.FromFiles(this.AdditionalFiles(), this.RootNamespace, _folder), accessors: _resourceManagers.Values, project: _project, formsUsing: _formsUsing);
+      generated: GeneratorInputs.FromFiles(this.AdditionalFiles(), this.RootNamespace, _folder), accessors: _resourceManagers.Values, project: _project, formsUsing: _formsUsing, symbols: Symbols(_xml));
     this.SwapSuitePackages(mapping, result);
     if (result.Report.Items.Any(i => i.Item == "MetroForm" && i.Outcome == MigrationOutcome.Fallback && sources.ContainsKey(i.File))
         && !result.Files.Values.Any(t => t.Contains("MetroFramework.", StringComparison.Ordinal)))

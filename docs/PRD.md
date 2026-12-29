@@ -5701,6 +5701,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
             `Microsoft.WindowsDesktop.App.WindowsForms`, or by sources in or using `System.Windows.Forms` unless it is
             WPF. dotnet/winforms-datavisualization sets only the desktop SDK.
       - [x] A type merely named `Chart`, in any other namespace, is not touched.
+- [x] Code under `#if` (`ConditionalCodeImportTests`): converted, bound and checked with the project's `DefineConstants` and the
+      SDK's constants for .NET 10, without `DEBUG`; a referenced project's sources with its own. Before, such code was neither
+      converted nor checked, and a type in a namespace a constant picks was not found.
 - [x] Custom controls and strips as suites hand them around (#1030, `SuiteMembersImportTests`): declarations of
       `ToolStrip` that take a menu, a drop-down or a status bar become `IToolStrip` or `ToolStripBase` by the flow of the
       whole project; component containers of hand-written code, fonts that are `null` or in a `using`, drop-downs as
