@@ -1085,6 +1085,9 @@ strategy (may differ per platform; note exceptions inline).
     - [x] Win32: such a container stacks its child windows in the order of `Controls`, `BringToFront` included, under the
           form's size grip; any other keeps the order Windows gives them, and with it the reading order of a screen
           reader. A child whose window is rebuilt keeps its place (`Win32SiblingOrderTests`, `AccessibilityTreeTests`)
+    - [x] GTK: such a container is read in the order of `Controls` although its last child is painted first: the child at an
+          index, its index and `children-changed` agree, the child at a point is the topmost one, and no accessible object
+          outlives its control (`GtkChildOrderAccessibilityTests`)
     - [ ] Win32 without `ChildOrder`: the last child on top, as documented, without turning the reading order round (#1174)
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;

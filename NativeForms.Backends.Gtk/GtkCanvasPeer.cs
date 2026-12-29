@@ -264,10 +264,12 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
 
   /// <inheritdoc />
   public override void Dispose() {
-    GtkAccessibility.Detach(_widget, this.Owner);
+    var widget = _widget;
+    GtkAccessibility.Detach(widget, this.Owner);
     _graphics?.Dispose();
     _graphics = null;
     base.Dispose();
+    GtkAccessibility.DetachContainer(widget);
   }
 
   private void RaiseMouseDown(MouseButtons button, int x, int y, KeyModifiers modifiers, int clicks = 1)

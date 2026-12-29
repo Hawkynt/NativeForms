@@ -36,6 +36,45 @@ internal static unsafe partial class NativeMethods {
     public nint InterfaceData;
   }
 
+  /// <summary><c>GSignalQuery</c>: a signal's parameters.</summary>
+  [StructLayout(LayoutKind.Sequential)]
+  internal struct GSignalQuery {
+    public uint Id;
+    public nint Name;
+    public nuint Owner;
+    public int Flags;
+    public nuint ReturnType;
+    public uint ParameterCount;
+    public nuint* ParameterTypes;
+  }
+
+  [LibraryImport(GObject)]
+  internal static partial void g_signal_query(uint signal, GSignalQuery* query);
+
+  [LibraryImport(GObject)]
+  internal static partial nuint g_type_parent(nuint type);
+
+  [LibraryImport(GObject)]
+  internal static partial void g_value_set_uint(ref GValue value, uint number);
+
+  [LibraryImport(GLib, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial uint g_quark_from_string(string text);
+
+  [LibraryImport(GLib)]
+  internal static partial void g_list_free(nint list);
+
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_container_get_children(nint container);
+
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_widget_get_parent(nint widget);
+
+  [LibraryImport(Gtk)]
+  internal static partial int gtk_widget_get_mapped(nint widget);
+
+  [LibraryImport(Atk)]
+  internal static partial int atk_component_contains(nint component, int x, int y, int coordinates);
+
   [LibraryImport(GObject, StringMarshalling = StringMarshalling.Utf8)]
   internal static partial nuint g_type_register_static(nuint parent, string name, GTypeInfo* info, int flags);
 
