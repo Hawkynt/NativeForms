@@ -386,7 +386,13 @@ public class Panel : OwnerDrawnControl, IScrollHost {
 
   /// <inheritdoc/>
   private protected override void OnLayout() {
+    var room = this.IsScrolling ? this.DisplayRectangle.Size : default;
     base.OnLayout();
+
+    // The children that just got their size may have brought a bar or taken one away: they are placed again beside it.
+    if (this.IsScrolling && this.DisplayRectangle.Size != room)
+      base.OnLayout();
+
     this.RefreshAutoScroll();
   }
 
