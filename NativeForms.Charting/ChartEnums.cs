@@ -316,6 +316,12 @@ public enum ChartType {
 
   /// <summary>Points by angle (X, clockwise from the top) and distance (Y), joined by a line.</summary>
   Polar,
+
+  /// <summary>An area under a smooth curve through the points.</summary>
+  SplineArea,
+
+  /// <summary>The band between smooth curves through the low and the high values (<c>YValues</c>: low, high, middle).</summary>
+  SplineRange,
 }
 
 /// <summary>The shape drawn at a data point.</summary>

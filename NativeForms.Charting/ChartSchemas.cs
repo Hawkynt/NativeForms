@@ -34,7 +34,7 @@ internal static class ChartSchemas {
 
   private static readonly ChartKind<ChartType> Types = ChartKinds.Choice(
     [("Point", ChartType.Scatter), ("StepLine", ChartType.Step), ("Doughnut", ChartType.Donut), ("Stock", ChartType.OHLC), ("Range", ChartType.RangeArea), ("PointAndFigure", ChartType.PointFigure)],
-    [("FastPoint", ChartType.Scatter), ("FastLine", ChartType.Line), ("SplineArea", ChartType.Area), ("SplineRange", ChartType.RangeArea)]);
+    [("FastPoint", ChartType.Scatter), ("FastLine", ChartType.Line)]);
 
   #region Shared
 

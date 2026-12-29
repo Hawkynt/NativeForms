@@ -148,7 +148,7 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 ### Chart types
 
 Each type is drawn by a `ChartRenderer`; `ChartRenderers.Register` replaces one or adds your own for a
-type, statically and without reflection. The basic types are `Line`, `Spline`, `Step`, `Area`, `StepArea`,
+type, statically and without reflection. The basic types are `Line`, `Spline`, `Step`, `Area`, `SplineArea`, `StepArea`,
 `StackedArea`, `StackedArea100`, `Column`, `Bar`, `StackedColumn`, `StackedBar`, `StackedColumn100`,
 `StackedBar100`, `Pie`, `Donut`, `Scatter`, `Bubble`, `Candlestick` and `OHLC`. A renderer computes its
 geometry in `Layout` (once per change of data, size or theme) into reusable buffers, and `Render` only
@@ -173,7 +173,7 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | **Trend** | | |
 | `StreamGraph` | Smooth bands stacked around a middle line; the band's width is the value, so the value axis is hidden. | |
 | `Sparkline` | A bare line per series, each in its own row and scale, with a dot (and on request the value) at its end. | |
-| `RangeArea` | The band between two values, with a line at an optional middle. | low, high, middle |
+| `RangeArea`, `SplineRange` | The band between two values, with a line at an optional middle; `SplineRange` in curves. | low, high, middle |
 | `BumpArea` | A band per series at its rank, rank 1 on top. | rank, optional width |
 | `Barcode` | A stripe at each X value, the stronger the higher the value; a row per series. | |
 | **Part to whole** | | |
@@ -373,7 +373,8 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | Defaults: column series, `BrightPastel`, no legend unless added, thin lines without markers | `Line`, `Theme`, an implicit legend, 2 px lines with markers (the importer restores the WinForms defaults) |
 | `AxisScaleView`, `AxisScrollBar`, `Cursor` | `ChartScaleView`, `ChartScrollBar`, `ChartCursor` |
 | `StripLine` | `ChartStripLine`; without a colour of its own it takes one of the theme instead of staying invisible |
-| `SeriesChartType.Range`, `SplineRange`, `PointAndFigure` | `RangeArea`, `RangeArea`, `PointFigure` |
+| `SeriesChartType.Range`, `PointAndFigure` | `RangeArea`, `PointFigure` |
+| Areas and ranges in the full colour of the series | Translucent, so that the grid and the series behind show; the edges are full |
 | `Axis.LabelAutoFitStyle` starts with the largest font allowed (`IncreaseFont`) | The default starts with the labels' own font; set `IncreaseFont` for the other. Labels that fit in no way are left out instead of overlapping |
 | 3-D areas | The settings are kept in `ChartArea.Area3DStyle`; the area is drawn flat so far |
 | `LegendItemOrder.SameAsSeriesOrder` turns the items round, `ReversedSeriesOrder` does not | As the names say; the importer swaps the two |

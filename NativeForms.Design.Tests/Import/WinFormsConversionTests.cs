@@ -2697,6 +2697,8 @@ internal sealed class WinFormsConversionTests {
   [TestCase("RangeBar", "PointWidth=0.4, DrawSideBySide=false")]
   [TestCase("RangeColumn", "DrawingStyle=Wedge")]
   [TestCase("ThreeLineBreak", "NumberOfLinesInBreak=2, PriceUpColor=White")]
+  [TestCase("SplineArea", "LineTension=0.8")]
+  [TestCase("SplineRange", "LineTension=0.8")]
   [TestCase("Funnel", "FunnelStyle=YIsWidth, FunnelLabelStyle=Outside, FunnelPointGap=2")]
   [TestCase("Pyramid", "PyramidValueType=Surface, PyramidMinPointHeight=1")]
   [TestCase("Candlestick", "LabelValueType=High")]

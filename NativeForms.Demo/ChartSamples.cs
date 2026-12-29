@@ -14,6 +14,7 @@ internal static class ChartSamples {
     ]),
     ("Trend", [
       ChartType.StreamGraph, ChartType.Sparkline, ChartType.RangeArea, ChartType.BumpArea, ChartType.Barcode,
+      ChartType.SplineArea, ChartType.SplineRange,
     ]),
     ("Part-to-whole", [
       ChartType.SemiCircleDonut, ChartType.NestedDonut, ChartType.Treemap, ChartType.CircularTreemap, ChartType.ConvexTreemap,
@@ -168,7 +169,13 @@ internal static class ChartSamples {
         Values(chart, "Memory", Wave(30, 60, 8, 4));
         Values(chart, "Disk", Wave(30, 30, 16, 7));
         break;
-      case ChartType.RangeArea: {
+      case ChartType.SplineArea:
+        chart.Title = "Visitors and buyers";
+        Values(chart, "Visitors", Wave(12, 60, 22, 1));
+        Values(chart, "Buyers", Wave(12, 25, 10, 4));
+        break;
+      case ChartType.RangeArea:
+      case ChartType.SplineRange: {
         chart.Title = "Forecast with its range";
         chart.ShowLegend = false;
         var forecast = chart.Series.Add("Forecast");

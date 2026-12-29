@@ -2761,6 +2761,8 @@ strategy (may differ per platform; note exceptions inline).
   - [ ] Annotations: typing into a text (#1098)
   - [x] Range columns and range bars (#1098): bars from one value to another, with the widths, shades and places of columns;
     series behind each other keep a width of their own (`RangeBarChartTests`)
+  - [x] Spline areas and spline ranges (#1098): fill and edges along the curve of `Spline`, by `LineTension`
+    (`SplineAreaChartTests`)
   - [x] Three line break charts (#1098): the rule of DataVisualization with `LinesInBreak`, the price by `UsedYValue`,
     `PriceUpColor` as `RisingColor` (`LineBreakChartTests`)
   - [x] Error bars (#1098): own bounds, or those of another series with the amounts of DataVisualization, on its columns and
