@@ -2900,6 +2900,12 @@ internal sealed class WinFormsConversionTests {
         """),
       ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
         InitializeComponent();
+            chart1.Series[0].SmartLabelStyle.Enabled = true;
+            chart1.Series[0].SmartLabelStyle.CalloutStyle = LabelCalloutStyle.Box;
+            chart1.Series[0].SmartLabelStyle.AllowOutsidePlotArea = (LabelOutsidePlotAreaStyle)System.Enum.Parse(typeof(LabelOutsidePlotAreaStyle), "Partial");
+            chart1.Series[0].SmartLabelStyle.MovingDirection = LabelAlignmentStyles.Top | LabelAlignmentStyles.Bottom;
+            chart1.Series[0].EmptyPointStyle.Color = System.Drawing.Color.Gray;
+            chart1.Series[0].EmptyPointStyle.CustomProperties = "EmptyPointValue=Zero";
             chart1.Images.Add(new NamedImage("Logo", new System.Drawing.Bitmap(20, 10)));
             chart1.BackImage = "Logo";
             chart1.BackImageTransparentColor = System.Drawing.Color.Red;

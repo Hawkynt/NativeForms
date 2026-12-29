@@ -2688,6 +2688,10 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Images (#1096, #1098): `Chart.Images` by name or files by path, over the chart, areas, legends, titles, strips, skins
     and points (stretched, repeated or in their own size), as markers, bubbles, legend cells and `ImageAnnotation`, with a
     colour left out; patterns on every surface, gradients on strips (`ChartImageTests`)
+  - [x] Labels make room (#1098): `ChartSeries.SmartLabelStyle` and `ChartAnnotation.SmartLabelStyle` with the sides, steps, limits
+    and callout lines of DataVisualization (`ChartSmartLabelTests`)
+  - [x] Empty points (#1098): `ChartSeries.EmptyPointStyle` draws lines, areas and markers over a gap, between the values around it
+    or at 0 (`ChartEmptyPointTests`)
   - [ ] Annotations: typing into a text (#1098)
   - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
   - [ ] Series on `X2Axis` with a scale of its own (#1098)

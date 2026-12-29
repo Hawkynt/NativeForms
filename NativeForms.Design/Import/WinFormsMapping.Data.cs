@@ -2016,7 +2016,7 @@ public sealed partial class WinFormsMapping {
       Note = "An imported series keeps the WinForms look: a column series of 1-pixel lines without markers unless it says otherwise.",
       Properties = [
         ..Same("ChartType", "ChartArea", "Legend", "LegendText", "IsVisibleInLegend", "IsValueShownAsLabel", "LabelFormat", "LabelForeColor", "Color", "BorderColor", "MarkerStyle", "MarkerSize", "MarkerColor", "ToolTip", "IsXValueIndexed", "YAxisType", "XValueType", "YValueType"),
-        ..Same("BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "MarkerImage", "MarkerImageTransparentColor", "ShadowColor", "ShadowOffset", "MarkerBorderColor", "MarkerBorderWidth", "MarkerStep", "LabelAngle", "LabelBackColor", "LabelBorderColor", "LabelBorderWidth", "LabelBorderDashStyle", "CustomProperties", "Label", "AxisLabel"),
+        ..Same("BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "MarkerImage", "MarkerImageTransparentColor", "SmartLabelStyle", "EmptyPointStyle", "ShadowColor", "ShadowOffset", "MarkerBorderColor", "MarkerBorderWidth", "MarkerStep", "LabelAngle", "LabelBackColor", "LabelBorderColor", "LabelBorderWidth", "LabelBorderDashStyle", "CustomProperties", "Label", "AxisLabel"),
         Rename("BorderWidth", "LineWidth"),
         Rename("BorderDashStyle", "LineStyle"),
         Rename("Enabled", "Visible"),
@@ -2036,6 +2036,7 @@ public sealed partial class WinFormsMapping {
         ..Same("BorderColor", "BorderWidth", "BorderDashStyle", "BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "MarkerImage", "MarkerImageTransparentColor", "MarkerSize", "MarkerColor", "MarkerBorderColor", "MarkerBorderWidth",
           "LabelFormat", "LabelForeColor", "LabelAngle", "LabelBackColor", "LabelBorderColor", "LabelBorderWidth", "LabelBorderDashStyle", "CustomProperties"),
         Convert("Font", WinFormsConversion.Font),
+        Drop("Name", "A point has no name; EmptyPointStyle is one."),
       ],
       Methods = [..Same("Clone", "GetValueByName", "IsCustomPropertySet", "GetCustomProperty", "SetCustomProperty", "DeleteCustomProperty")],
     },
@@ -2082,7 +2083,7 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("X", "Y", "Width", "Height", "IsSizeAlwaysRelative", "AnchorX", "AnchorY", "AnchorOffsetX", "AnchorOffsetY", "AnchorAlignment", "AnchorDataPoint", "AnchorDataPointName", "AxisX", "AxisY", "AxisXName",
           "ClipToChartArea", "BackColor", "BackHatchStyle", "BackGradientStyle", "BackSecondaryColor", "LineColor", "LineWidth", "LineDashStyle", "ForeColor", "Alignment", "TextStyle", "ShadowColor", "ShadowOffset",
-          "Visible", "ToolTip", "AllowSelecting", "AllowMoving", "AllowAnchorMoving", "AllowResizing", "IsSelected", "AnnotationGroup"),
+          "Visible", "ToolTip", "AllowSelecting", "AllowMoving", "AllowAnchorMoving", "AllowResizing", "IsSelected", "AnnotationGroup", "SmartLabelStyle"),
         Rename("YAxisName", "AxisYName"),
         Convert("Font", WinFormsConversion.Font),
         Drop("AllowTextEditing", NoAnnotationEditing, "false") with { Loss = NoAnnotationEditing },
@@ -2158,6 +2159,12 @@ public sealed partial class WinFormsMapping {
     },
     Map(Charting + "ChartPaintEventArgs", null, ChartTarget + "ChartPaintEventArgs") with {
       Properties = [..Same("Chart", "ChartElement", "ChartGraphics", "Position")],
+    },
+    Map(Charting + "SmartLabelStyle", null, ChartTarget + "ChartSmartLabelStyle") with {
+      Properties = [
+        ..Same("Enabled", "IsMarkerOverlappingAllowed", "IsOverlappedHidden", "MovingDirection", "MinMovingDistance", "MaxMovingDistance", "AllowOutsidePlotArea",
+          "CalloutStyle", "CalloutLineColor", "CalloutLineDashStyle", "CalloutBackColor", "CalloutLineWidth", "CalloutLineAnchorCapStyle"),
+      ],
     },
     Map(Charting + "ChartGraphics", null, ChartTarget + "ChartGraphics") with {
       Note = "GDI+ drawing on its Graphics goes through the compatibility package.",
@@ -2303,6 +2310,9 @@ public sealed partial class WinFormsMapping {
     EnumMap(Charting + "LegendItemOrder", "Charting.LegendItemOrder", "Auto", "SameAsSeriesOrder=ReversedSeriesOrder", "ReversedSeriesOrder=SameAsSeriesOrder"),
     EnumMap(Charting + "LegendTableStyle", "Charting.LegendTableStyle", "Auto", "Wide", "Tall"),
     EnumMap(Charting + "LegendImageStyle", "Charting.LegendSymbolType", "Rectangle", "Line", "Marker"),
+    EnumMap(Charting + "LabelAlignmentStyles", "Charting.ChartLabelAlignmentStyles", "Top", "Bottom", "Right", "Left", "TopLeft", "TopRight", "BottomLeft", "BottomRight", "Center"),
+    EnumMap(Charting + "LabelCalloutStyle", "Charting.ChartLabelCalloutStyle", "None", "Underlined", "Box"),
+    EnumMap(Charting + "LabelOutsidePlotAreaStyle", "Charting.ChartLabelOutsidePlotAreaStyle", "Yes", "No", "Partial"),
     EnumMap(Charting + "ChartImageWrapMode", "Charting.ChartImageWrapMode", "Tile", "TileFlipX", "TileFlipY", "TileFlipXY", "Scaled", "Unscaled"),
     EnumMap(Charting + "ChartImageAlignmentStyle", "Charting.ChartImageAlignmentStyle", "TopLeft", "Top", "TopRight", "Right", "BottomRight", "Bottom", "BottomLeft", "Left", "Center"),
     EnumMap(Charting + "LegendCellType", "Charting.LegendCellType", "Text", "SeriesSymbol", "Image"),

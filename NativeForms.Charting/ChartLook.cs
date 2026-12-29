@@ -184,6 +184,8 @@ internal sealed class ChartLook {
   public string? LabelFormat, Label, AxisLabel, MarkerImage;
   public Color? MarkerImageTransparent;
   public ChartBackImage? Image;
+  public ChartSmartLabelStyle? SmartLabels;
+  public EmptyPointHolder? Empty;
 
   public ChartBackImage OwnImage => this.Image ??= new();
 

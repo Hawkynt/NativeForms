@@ -86,20 +86,43 @@ public partial class Chart {
       return;
 
     notes.IsStale = false;
-    foreach (var annotation in notes.Items.Items)
-      this.LayoutAnnotation(annotation, null);
+    LabelObstacles? taken = null;
+    foreach (var annotation in notes.Items.Items) {
+      this.LayoutAnnotation(annotation, null, ref taken);
+      if (taken is not null && annotation.IsPlaced && annotation.MovesBy is not null)
+        taken.Add(annotation.Box);
+    }
   }
 
-  private void LayoutAnnotation(ChartAnnotation annotation, ChartAnnotation? group) {
+  /// <summary>Moves a text that stands at an anchor off the labels and the texts before it, or out of sight, as DataVisualization does.</summary>
+  private void MakeRoom(ChartAnnotation annotation, ChartSmartLabelStyle style, ref LabelObstacles? taken) {
+    taken ??= new();
+    var anchor = Point.Round(annotation.AnchorAt);
+    var area = annotation.AnchorDataPoint?.Parent is ChartSeries series ? this.AreaOf(series) : (annotation.AxisX ?? annotation.AxisY)?.Parent as ChartArea;
+    var plot = area?.Context.PlotArea;
+    var box = annotation.Box;
+    if (!LabelArranger.Collides(this, plot, style, box, false, area?.Context.Labels, taken))
+      return;
+
+    var offset = new SizeF((float)(annotation.AnchorOffsetX * this.Extent.Width / 100), (float)(annotation.AnchorOffsetY * this.Extent.Height / 100));
+    if (LabelArranger.Move(this, plot, style, ref box, anchor, offset, Math.Max(0, Math.Max(offset.Width, offset.Height)), area?.Context.Labels, taken, out _, out _))
+      annotation.Place = box;
+    else if (style.IsOverlappedHidden)
+      annotation.Place = new(float.NaN, float.NaN, annotation.Place.Width, annotation.Place.Height);
+  }
+
+  private void LayoutAnnotation(ChartAnnotation annotation, ChartAnnotation? group, ref LabelObstacles? taken) {
     annotation.Place = this.PlaceOf(annotation, group, out annotation.AnchorAt);
     annotation.CompletePlace();
+    if (group is null && annotation.Visible && annotation.IsPlaced && annotation.MovesBy is { } style)
+      this.MakeRoom(annotation, style, ref taken);
     if (!annotation.Visible || !annotation.IsPlaced)
       return;
 
     annotation.Shape(this);
     if (annotation is ChartAnnotationGroup inner)
       foreach (var child in inner.Annotations.Items)
-        this.LayoutAnnotation(child, inner);
+        this.LayoutAnnotation(child, inner, ref taken);
   }
 
   /// <summary>

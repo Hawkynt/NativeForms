@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Charting;
@@ -156,6 +157,20 @@ public partial class ChartSeries {
         this.Repaint(ref this.OwnLook.MarkerImageTransparent, value);
     }
   }
+
+  /// <summary>
+  /// How a line runs over the empty points of the series: with a <see cref="ChartPoint.Color"/> it is drawn from the
+  /// point before a gap to the one after it, with a <see cref="ChartPoint.MarkerStyle"/> the points show. Neither is set at first,
+  /// so a gap stays one.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public ChartPoint EmptyPointStyle => (this.OwnLook.Empty ??= new(this)).Style;
+
+  /// <summary>How value labels make room for each other; they do unless it is switched off.</summary>
+  [DesignerBrowsable(false)]
+  public ChartSmartLabelStyle SmartLabelStyle => this.OwnLook.SmartLabels ??= new() { Parent = this };
+
+  internal ChartSmartLabelStyle SmartLabelsOrDefault => _look?.SmartLabels ?? ChartSmartLabelStyle.Default;
 
   /// <summary>Every how many points one has a marker.</summary>
   public int MarkerStep {

@@ -301,6 +301,7 @@ public partial class Chart {
     this.LayoutAxes(context, font, allIndexed, showsValues, usesSecondary || area.Y2Axis.Visible);
     for (var g = 0; g < context.GroupCount; ++g)
       context.Use(g).Layout(context);
+    context.Labels = LabelArranger.Arrange(this, context);
   }
 
   private void GroupSeries(ChartArea area, ChartRenderContext context) {

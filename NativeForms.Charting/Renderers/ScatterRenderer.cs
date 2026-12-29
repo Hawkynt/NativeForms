@@ -61,6 +61,8 @@ public sealed class ScatterRenderer : ChartRenderer {
           geometry.AddHit(new(pixel.X - hit, pixel.Y - hit, hit * 2, hit * 2), i);
           context.AddLabel(series, i, pixel);
         }
+
+        series.Look?.Empty?.Layout(context, series, false, false);
       }
 
       return;
@@ -111,8 +113,11 @@ public sealed class ScatterRenderer : ChartRenderer {
     ArgumentNullException.ThrowIfNull(context);
     ArgumentNullException.ThrowIfNull(graphics);
     if (this.ChartType == ChartType.Scatter) {
-      foreach (var series in context.Series)
+      foreach (var series in context.Series) {
+        series.Look?.Empty?.Render(context, graphics, series, false);
         DrawMarkers(context, graphics, series, ChartMarkerStyle.Circle);
+      }
+
       return;
     }
 

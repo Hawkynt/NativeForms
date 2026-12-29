@@ -58,7 +58,7 @@ internal static class ShapePainter {
   public static void PaintLine(IGraphics g, Chart chart, ChartAnnotation annotation, Point from, Point to, ChartLineCapStyle start, ChartLineCapStyle end)
     => PaintLine(g, chart, annotation, [from, to], start, end);
 
-  private static void Cap(IGraphics g, Chart chart, Color color, Point at, Point next, ChartLineCapStyle style, int lineWidth) {
+  public static void Cap(IGraphics g, Chart chart, Color color, Point at, Point next, ChartLineCapStyle style, int lineWidth) {
     if (style == ChartLineCapStyle.None)
       return;
 

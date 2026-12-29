@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Globalization;
+using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Charting;
@@ -208,6 +209,16 @@ public abstract class ChartAnnotation : ChartSurfaceElement {
     get => field;
     set => this.Look(ref field, value);
   }
+
+  /// <summary>How a text at an anchor makes room for the labels and for other annotations; it does unless it is switched off or placed by <see cref="X"/> and <see cref="Y"/>.</summary>
+  [DesignerBrowsable(false)]
+  public ChartSmartLabelStyle SmartLabelStyle => _smartLabels ??= new() { Parent = this };
+
+  private ChartSmartLabelStyle? _smartLabels;
+
+  /// <summary>The settings for making room, or <see langword="null"/> when the annotation keeps its place.</summary>
+  internal ChartSmartLabelStyle? MovesBy
+    => this is TextAnnotation && this.HasAnchor && double.IsNaN(this.X) && double.IsNaN(this.Y) && (_smartLabels ?? ChartSmartLabelStyle.Default) is { Enabled: true } style ? style : null;
 
   /// <summary>The colour of its lines; <see cref="Color.Empty"/> (the default) takes the theme's text colour.</summary>
   public Color LineColor {

@@ -95,6 +95,8 @@ internal sealed partial class WinFormsRewriter {
     (_, "AxisX" or "AxisY") when owner.EndsWith("Annotation", StringComparison.Ordinal) || owner == "AnnotationGroup" => "Axis",
     (_, "AnchorDataPoint") => "DataPoint",
     (_, "AnnotationGroup") => "AnnotationGroup",
+    (_, "SmartLabelStyle") => "SmartLabelStyle",
+    ("Series", "EmptyPointStyle") => "DataPoint",
     ("ChartPaintEventArgs", "ChartGraphics") => "ChartGraphics",
     ("ChartPaintEventArgs", "Chart") => "Chart",
     ("ChartPaintEventArgs", "Position") => "ElementPosition",
@@ -139,7 +141,7 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>Settings by name (<c>series["FunnelStyle"]</c>) the charting package keeps but does not draw yet.</summary>
   private static readonly HashSet<string> _undrawnChartSettings = new([
-    "PriceUpColor", "PriceDownColor", "OpenCloseStyle", "ShowOpenClose", "LabelValueType", "CircularLabelsStyle", "PolarDrawingStyle", "EmptyPointValue", "MinimumRelativePieSize",
+    "PriceUpColor", "PriceDownColor", "OpenCloseStyle", "ShowOpenClose", "LabelValueType", "CircularLabelsStyle", "PolarDrawingStyle", "MinimumRelativePieSize",
     "FunnelStyle", "FunnelLabelStyle", "FunnelNeckWidth", "FunnelNeckHeight", "FunnelMinPointHeight", "FunnelPointGap", "FunnelInsideLabelAlignment", "FunnelOutsideLabelPlacement",
     "PyramidLabelStyle", "PyramidMinPointHeight", "PyramidPointGap", "PyramidInsideLabelAlignment", "PyramidOutsideLabelPlacement", "PyramidValueType", "CalloutLineColor",
     "ErrorBarStyle", "ErrorBarCenterMarkerStyle", "ErrorBarSeries", "ErrorBarType", "UsedYValue", "UsedYValueHigh", "UsedYValueLow", "ProportionalSymbols", "NumberOfLinesInBreak",

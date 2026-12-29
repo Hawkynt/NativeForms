@@ -56,6 +56,8 @@ public sealed class LineRenderer : ChartRenderer {
       geometry.AddHit(new(pixel.X - hit, pixel.Y - hit, hit * 2, hit * 2), i);
       context.AddLabel(series, i, pixel);
     }
+
+    series.Look?.Empty?.Layout(context, series, steps, true);
   }
 
   /// <inheritdoc/>
@@ -64,6 +66,7 @@ public sealed class LineRenderer : ChartRenderer {
     ArgumentNullException.ThrowIfNull(graphics);
     foreach (var series in context.Series) {
       DrawLines(context, graphics, series, series.EffectiveColor, this.ChartType == ChartType.Spline, true);
+      series.Look?.Empty?.Render(context, graphics, series, this.ChartType == ChartType.Spline);
       DrawMarkers(context, graphics, series);
     }
   }
@@ -83,21 +86,21 @@ public sealed class LineRenderer : ChartRenderer {
       if (shadow && series.ShadowOffset != 0) {
         var offset = Math.Sign(series.ShadowOffset) * context.Scale(Math.Abs(series.ShadowOffset));
         if (smooth && run.Length > 2)
-          Curve(graphics, run, series, series.ShadowColor, width, offset);
+          Curve(graphics, run, series.OptionsOrDefault.LineTension, series.ShadowColor, width, series.Dash, offset);
         else
           PointPainter.Shadow(graphics, context, run, series, false);
       }
 
       if (smooth && run.Length > 2)
-        Curve(graphics, run, series, color, width, 0);
+        Curve(graphics, run, series.OptionsOrDefault.LineTension, color, width, series.Dash, 0);
       else
         graphics.DrawPolyline(color, run, width, series.Dash);
     }
   }
 
   /// <summary>A smooth line through every point of a run, moved to the right and down by <paramref name="offset"/>.</summary>
-  private static void Curve(IGraphics graphics, ReadOnlySpan<Point> run, ChartSeries series, Color color, int width, int offset) {
-    var swing = series.OptionsOrDefault.LineTension / 3;
+  internal static void Curve(IGraphics graphics, ReadOnlySpan<Point> run, double tension, Color color, int width, DashStyle dash, int offset) {
+    var swing = tension / 3;
     for (var i = 0; i < run.Length - 1; ++i) {
       var p0 = run[Math.Max(0, i - 1)];
       var p1 = run[i];
@@ -105,7 +108,7 @@ public sealed class LineRenderer : ChartRenderer {
       var p3 = run[Math.Min(run.Length - 1, i + 2)];
       var c1 = new Point(p1.X + Swing(p2.X - p0.X, swing) + offset, p1.Y + Swing(p2.Y - p0.Y, swing) + offset);
       var c2 = new Point(p2.X - Swing(p3.X - p1.X, swing) + offset, p2.Y - Swing(p3.Y - p1.Y, swing) + offset);
-      graphics.DrawBezier(color, new(p1.X + offset, p1.Y + offset), c1, c2, new(p2.X + offset, p2.Y + offset), width, series.Dash);
+      graphics.DrawBezier(color, new(p1.X + offset, p1.Y + offset), c1, c2, new(p2.X + offset, p2.Y + offset), width, dash);
     }
   }
 
