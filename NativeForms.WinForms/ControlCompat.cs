@@ -139,11 +139,12 @@ public static class ControlCompat {
     if (children.Count == 0)
       return;
 
-    // The end of Controls is the top of the z-order, so it paints last.
+    var order = control switch { Panel panel => panel.ChildOrder, GroupBox group => group.ChildOrder, Form form => form.ChildOrder, _ => ContainerChildOrder.LastOnTop };
+    // The top of the z-order paints last: the end of Controls, or its start.
     target.PushClip(bounds);
     try {
       for (var i = 0; i < children.Count; ++i) {
-        var child = children[i];
+        var child = children[order == ContainerChildOrder.WindowsForms ? children.Count - 1 - i : i];
         if (child.Visible)
           PaintTree(child, target, new(at.X + child.Left, at.Y + child.Top), backend);
       }

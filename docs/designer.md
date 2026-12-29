@@ -2826,6 +2826,13 @@ A `ToolStrip`, `MenuStrip`, `StatusStrip` or `BindingNavigator` gets the same `C
 their WinForms margins; a tool strip or binding navigator also gets its default `GripStyle` of `Visible`. A strip that was a `MainMenu`, `ToolBar` or `StatusBar` keeps the toolkit's spacing: those had
 other metrics.
 
+The first child of a WinForms container is on top, and a child with `Dock = Fill` docks at its turn: siblings added before
+it lie over it (#1165). The toolkit has the last child on top and fills what is left. The rewrite sets `ChildOrder =
+ContainerChildOrder.WindowsForms` after the first `Controls.Add` of a form, panel, user control or group box where that
+shows: a filling child added after a docked or a placed one, placed children that overlap, or docked children with a
+filling one whose order code decides at run time (`Controls.Add`, `Dock` or `BringToFront` outside `InitializeComponent`).
+A container filled only inside an expression lambda is reported with its line instead.
+
 Left as documented differences, not written out: `MonthCalendar.FirstDayOfWeek` (WinForms follows the locale), `PictureBox.ErrorImage`
 and `InitialImage` (WinForms' built-in bitmaps have no toolkit counterpart), theme colours where WinForms reports
 system colours (`TreeView.LineColor`, the calendar and tool tip colours), `RichTextBox.MaxLength` (both

@@ -75,6 +75,9 @@ public abstract partial class Control : IWin32Window {
 
     /// <summary>The children without an assigned <see cref="Margin"/> have the one of Windows Forms; see <see cref="ContainerSpacing"/>.</summary>
     WindowsFormsChildSpacing = 1 << 22,
+
+    /// <summary>The first child is on top and a filling one docks at its turn; see <see cref="ContainerChildOrder"/>.</summary>
+    FirstChildOnTop = 1 << 23,
   }
 
   /// <summary>The bit position of the packed <see cref="AnchorStyles"/> flags inside <see cref="_state"/>.</summary>
@@ -526,6 +529,25 @@ public abstract partial class Control : IWin32Window {
       _state ^= State.WindowsFormsChildSpacing;
       if (_controls is { Count: > 0 })
         this.PerformLayout();
+    }
+  }
+
+  /// <summary>Whether the start of <see cref="Controls"/> is the top of the z-order, and not the end.</summary>
+  internal bool FirstChildOnTop => (_state & State.FirstChildOnTop) != 0;
+
+  /// <summary>The store behind the containers' <c>ChildOrder</c>.</summary>
+  private protected ContainerChildOrder ChildOrderCore {
+    get => this.FirstChildOnTop ? ContainerChildOrder.WindowsForms : ContainerChildOrder.LastOnTop;
+    set {
+      if (this.ChildOrderCore == value)
+        return;
+
+      _state ^= State.FirstChildOnTop;
+      if (_controls is not { Count: > 0 })
+        return;
+
+      this.RestackChildren(0, _controls.Count - 1);
+      this.PerformLayout();
     }
   }
 
@@ -3196,7 +3218,7 @@ public abstract partial class Control : IWin32Window {
   /// of the <see cref="DisplayRectangle"/> in <em>reverse</em> <see cref="Controls"/> order — the
   /// last-added child docks first, so designer-style <c>Add(fill); Add(toolbar); Add(menu)</c>
   /// stacks the menu topmost, exactly like Windows Forms — with <see cref="DockStyle.Fill"/>
-  /// children taking the final remainder. Then every undocked child repositions per its
+  /// children taking the final remainder (at their turn with <see cref="ContainerChildOrder.WindowsForms"/>). Then every undocked child repositions per its
   /// <see cref="Anchor"/> against how each display-rectangle edge moved since the previous pass —
   /// anchored edges hold their distance, opposing anchors stretch, unanchored axes drift by half.
   /// The engine keeps one rectangle per container (the display rectangle it last laid out) and
@@ -3250,6 +3272,9 @@ public abstract partial class Control : IWin32Window {
           size.Width = WidthAt(child, remaining.Height, size.Width);
           child.Bounds = new(remaining.Right - size.Width, remaining.Y, size.Width, remaining.Height);
           remaining.Width = Math.Max(0, remaining.Width - size.Width);
+          break;
+        case DockStyle.Fill when this.FirstChildOnTop:
+          child.Bounds = remaining; // as in Windows Forms, at its turn: the children docked after it lie over it
           break;
         case DockStyle.Fill:
           fills = true;
@@ -3601,8 +3626,9 @@ public abstract partial class Control : IWin32Window {
     if (peer is IContainerPeer container) {
       if (_controls is { } children)
         for (var i = 0; i < children.Count; ++i) {
-          container.AddChild(children[i].RealizeSelf(backend));
-          children[i].RegisterMessageTargets(backend);
+          var child = children[this.FirstChildOnTop ? children.Count - 1 - i : i];
+          container.AddChild(child.RealizeSelf(backend));
+          child.RegisterMessageTargets(backend);
         }
 
       this.OnChildrenRealized(container, backend);
@@ -3653,6 +3679,13 @@ public abstract partial class Control : IWin32Window {
   /// one had, and keyboard focus is re-established on the new widget when the old one held it.
   /// </remarks>
   private protected void RerealizePeer() {
+    this.RealizeOnTop();
+    if (this.Parent is { FirstChildOnTop: true } parent)
+      parent.RaiseSiblingsOver(this);
+  }
+
+  /// <summary>The swap itself: the new peer is the topmost native child.</summary>
+  private void RealizeOnTop() {
     if (_peer is null || this.Parent is not { } parent)
       return;
 
