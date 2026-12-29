@@ -22,6 +22,9 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 [DesignerCategory("Menus and navigation")]
 public partial class ToolStripPanel : Panel {
+  /// <inheritdoc/>
+  private protected override Padding WindowsFormsMargin => Padding.Empty;
+
   private static readonly object _rendererChangedEvent = new();
 
   /// <summary>The flow of a row along its panel: <see cref="Rectangle.X"/> and <see cref="Rectangle.Width"/> for a horizontal panel.</summary>

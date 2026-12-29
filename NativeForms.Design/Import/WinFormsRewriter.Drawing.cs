@@ -163,7 +163,8 @@ internal sealed partial class WinFormsRewriter {
   /// <summary><c>Bitmap b = new(8, 4)</c>: a target-typed <c>new</c> of an image converts as the named one does; any other keeps its type from the target.</summary>
   public override SyntaxNode? VisitImplicitObjectCreationExpression(ImplicitObjectCreationExpressionSyntax node) {
     var result = (ImplicitObjectCreationExpressionSyntax)base.VisitImplicitObjectCreationExpression(node)!;
-    return this.ImageCreation(node, result, model.GetTypeInfo(node).Type?.ToDisplayString()) ?? result;
+    var source = model.GetTypeInfo(node).Type?.ToDisplayString();
+    return this.ImageCreation(node, result, source) ?? this.TableCells(node, result, source);
   }
 
   /// <summary>

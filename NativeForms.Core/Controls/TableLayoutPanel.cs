@@ -21,7 +21,7 @@ namespace Hawkynt.NativeForms;
 /// Children that no free cell can hold keep their bounds untouched.
 /// </remarks>
 [DesignerCategory("Containers and layout")]
-public class TableLayoutPanel : Panel, ITableLayoutHost {
+public partial class TableLayoutPanel : Panel, ITableLayoutHost {
   /// <summary>Weight marker for an auto-sized track while measuring.</summary>
   private const float _AutoSizeWeight = -1f;
 
@@ -32,6 +32,9 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
     public int ColumnSpan;
     public int RowSpan;
     public Size Preferred;
+
+    /// <summary>The size the last layout gave the child (<see cref="TableLayoutPanelCellLayout.WindowsForms"/> only).</summary>
+    public Size Arranged;
   }
 
   private readonly Dictionary<Control, Slot> _slots = [];
@@ -58,34 +61,62 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
   public TableLayoutPanel() {
     this.ColumnStyles = new(this);
     this.RowStyles = new(this);
+    this.CellLayout = this.DefaultCellLayout;
     this.PerformLayout();
   }
 
-  /// <summary>The number of columns; at least one.</summary>
+  /// <summary>
+  /// How the children get their cells and the tracks their sizes. <see cref="TableLayoutPanelCellLayout.FillCells"/>, the
+  /// default, fills a cell with a child that has no <see cref="Control.Anchor"/> or <see cref="Control.Dock"/> of its own,
+  /// keeps the cell of a hidden child and shares the space among the tracks without a style.
+  /// <see cref="TableLayoutPanelCellLayout.WindowsForms"/> does all of it as Windows Forms does; converted forms use it.
+  /// </summary>
+  public TableLayoutPanelCellLayout CellLayout {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.PerformLayout();
+    }
+  }
+
+  /// <summary>The <see cref="CellLayout"/> a new table of this class starts with. Read by the constructor.</summary>
+  protected virtual TableLayoutPanelCellLayout DefaultCellLayout => TableLayoutPanelCellLayout.FillCells;
+
+  /// <summary>
+  /// The number of columns; at least one. With <see cref="TableLayoutPanelCellLayout.WindowsForms"/> it starts at zero,
+  /// which lets the pinned children say how many there are.
+  /// </summary>
   public int ColumnCount {
-    get => field;
-    set {
-      value = Math.Max(1, value);
-      if (field == value)
-        return;
+    get => Counted(_columnCount);
+    set => this.SetCount(ref _columnCount, value);
+  }
 
-      field = value;
-      this.PerformLayout();
-    }
-  } = 1;
-
-  /// <summary>The number of rows; at least one.</summary>
+  /// <summary>The number of rows; at least one, or zero with <see cref="TableLayoutPanelCellLayout.WindowsForms"/>, where it starts.</summary>
   public int RowCount {
-    get => field;
-    set {
-      value = Math.Max(1, value);
-      if (field == value)
-        return;
+    get => Counted(_rowCount);
+    set => this.SetCount(ref _rowCount, value);
+  }
 
-      field = value;
+  private int _columnCount;
+  private int _rowCount;
+
+  private int Counted(int count) => this.IsWindowsForms ? count : Math.Max(1, count);
+
+  private void SetCount(ref int count, int value) {
+    if (this.IsWindowsForms)
+      ArgumentOutOfRangeException.ThrowIfNegative(value);
+    value = Math.Max(0, value);
+    if (count == value)
+      return;
+
+    var was = this.Counted(count);
+    count = value;
+    if (this.Counted(value) != was)
       this.PerformLayout();
-    }
-  } = 1;
+  }
 
   /// <summary>The sizing rules per column, in track order.</summary>
   public TableLayoutStyleCollection<ColumnStyle> ColumnStyles { get; }
@@ -238,14 +269,18 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
   }
 
   /// <summary>The widths of the columns the last layout used, in pixels.</summary>
-  public int[] GetColumnWidths() => Tracks(_columnWidths, _layoutColumns);
+  public int[] GetColumnWidths() => this.Tracks(_columnWidths, _layoutColumns);
 
   /// <summary>The heights of the rows the last layout used, in pixels.</summary>
-  public int[] GetRowHeights() => Tracks(_rowHeights, _layoutRows);
+  public int[] GetRowHeights() => this.Tracks(_rowHeights, _layoutRows);
 
-  private static int[] Tracks(int[] sizes, int count) {
+  // Windows Forms counts the grid line beside a track to it.
+  private int[] Tracks(int[] sizes, int count) {
     var tracks = new int[count];
     Array.Copy(sizes, tracks, Math.Min(count, sizes.Length));
+    if (this.IsWindowsForms && this.CellBorder is > 0 and var line)
+      foreach (ref var track in tracks.AsSpan())
+        track += line;
     return tracks;
   }
 
@@ -343,6 +378,13 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
     this.PerformLayout();
   }
 
+  /// <inheritdoc/>
+  private protected override void OnChildVisibilityChanged(Control child) {
+    base.OnChildVisibilityChanged(child);
+    if (this.IsWindowsForms)
+      this.PerformLayout();
+  }
+
   /// <summary>The child's slot, or a fresh auto-placed single-span one.</summary>
   private Slot GetSlot(Control control)
       => _slots.TryGetValue(control, out var slot)
@@ -355,7 +397,11 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
   /// </summary>
   private void RecordPreferredSize(Control child) {
     var slot = this.GetSlot(child);
-    slot.Preferred = child.Size;
+    var size = child.Size;
+    // An axis still as the layout left it says nothing about the child's own size.
+    if (this.IsWindowsForms)
+      size = new(size.Width == slot.Arranged.Width ? slot.Preferred.Width : size.Width, size.Height == slot.Arranged.Height ? slot.Preferred.Height : size.Height);
+    slot.Preferred = size;
     _slots[child] = slot;
   }
 
@@ -367,6 +413,22 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
   /// </summary>
   private protected override void OnLayout() {
     var children = this.Controls.Count;
+    if (this.IsWindowsForms) {
+      var offset = this.AutoScrollPosition;
+      var area = this.DisplayRectangle;
+      area.Offset(-offset.X, -offset.Y);
+      _layingOut = true;
+      try {
+        this.LayoutWindowsForms(children, area, offset);
+      } finally {
+        _layingOut = false;
+      }
+
+      this.RefreshAutoScroll();
+      this.Invalidate();
+      return;
+    }
+
     this.PlaceChildren(children, out var columns, out var rows);
     _layoutColumns = columns;
     _layoutRows = rows;
@@ -416,6 +478,11 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
   /// <see cref="TableLayoutPanelGrowStyle.FixedSize"/> keeps the grid and throws when it is too small.
   /// </summary>
   private void PlaceChildren(int children, out int columns, out int rows) {
+    if (this.IsWindowsForms) {
+      this.PlaceWindowsForms(children, out columns, out rows);
+      return;
+    }
+
     columns = this.ColumnCount;
     rows = this.RowCount;
     var growStyle = this.GrowStyle;
@@ -722,6 +789,11 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
   /// its margin), and the grid lines between them.
   /// </remarks>
   private protected override Size GetPreferredSizeCore(Size proposedSize) {
+    if (this.IsWindowsForms) {
+      var frame = this.ChromeSize;
+      return this.MeasureWindowsForms(new(Math.Max(0, proposedSize.Width - frame.Width), Math.Max(0, proposedSize.Height - frame.Height))) + frame;
+    }
+
     var columns = this.ColumnCount;
     var rows = this.RowCount;
     var children = this.Controls.Count;
@@ -832,6 +904,22 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
         y += _rowHeights[i] + 1;
     }
   }
+}
+
+/// <summary>How a <see cref="TableLayoutPanel"/> places its children and sizes its tracks (<see cref="TableLayoutPanel.CellLayout"/>).</summary>
+public enum TableLayoutPanelCellLayout {
+  /// <summary>
+  /// A child without an assigned anchor or dock fills its cell, a hidden child keeps its cell, and tracks without a style
+  /// share the space that is left. The default.
+  /// </summary>
+  FillCells = 0,
+
+  /// <summary>
+  /// As Windows Forms: a child keeps its size at the cell's top left unless anchored or docked, a hidden child takes no
+  /// cell, a track without a style is auto-sized, a spanning child widens the tracks under it, the last track takes the
+  /// space that is left, and the counts may be zero.
+  /// </summary>
+  WindowsForms = 1,
 }
 
 /// <summary>What <see cref="TableLayoutPanel.GrowStyle"/> does with a child no free cell can hold, matching

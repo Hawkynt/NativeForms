@@ -23,6 +23,9 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 [DesignerCategory("Common controls")]
 public class Label : OwnerDrawnControl, IAutomationLiveRegion {
+  /// <inheritdoc/>
+  private protected override Padding WindowsFormsMargin => new(3, 0, 3, 0);
+
   private ILabelPeer? _labelPeer;
   private WrapCache? _wrap;
   private bool _pressed;

@@ -165,6 +165,12 @@ internal sealed partial class WinFormsRewriter {
       return result;
 
     this.Record(original, type, "Keep the DataVisualization look: " + string.Join(", ", members) + ".");
+    return (ObjectCreationExpressionSyntax)WithMembers(result, members);
+  }
+
+  /// <summary>A creation whose object initializer starts with these member assignments.</summary>
+  private static BaseObjectCreationExpressionSyntax WithMembers(BaseObjectCreationExpressionSyntax result, params string[] members) {
+    var init = result.Initializer;
     var comma = Token(SyntaxKind.CommaToken).WithTrailingTrivia(Space);
     var expressions = members.Select(m => ParseExpression(m));
     if (init is null || init.Expressions.Count == 0) {
@@ -173,8 +179,8 @@ internal sealed partial class WinFormsRewriter {
         .WithOpenBraceToken(Token(SyntaxKind.OpenBraceToken).WithLeadingTrivia(Space).WithTrailingTrivia(Space))
         .WithCloseBraceToken(Token(SyntaxKind.CloseBraceToken).WithLeadingTrivia(Space));
       var call = result.ArgumentList ?? ArgumentList();
-      return result.WithType(result.Type.WithoutTrailingTrivia()).WithArgumentList(call.WithoutTrailingTrivia()).WithInitializer(created)
-        .WithTrailingTrivia(result.GetTrailingTrivia());
+      var bare = result is ObjectCreationExpressionSyntax named ? named.WithType(named.Type.WithoutTrailingTrivia()) : result;
+      return bare.WithArgumentList(call.WithoutTrailingTrivia()).WithInitializer(created).WithTrailingTrivia(result.GetTrailingTrivia());
     }
     var all = SeparatedList(expressions.Concat(init.Expressions), Enumerable.Repeat(comma, members.Length).Concat(init.Expressions.GetSeparators()));
     return result.WithInitializer(init.WithExpressions(all));

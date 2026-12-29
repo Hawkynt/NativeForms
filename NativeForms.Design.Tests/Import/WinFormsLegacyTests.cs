@@ -549,7 +549,7 @@ internal sealed partial class WinFormsLegacyTests : ImportFixture {
       referenceDirectory: WinFormsReference.Instance.Folder);
 
   /// <summary>Compiles the converted files against the toolkit and creates the form.</summary>
-  private static Form Run(IReadOnlyDictionary<string, string> files) {
+  internal static Form Run(IReadOnlyDictionary<string, string> files) {
     WinFormsConversionTests.Compile(files);
     var compilation = WinFormsReference.Instance.Toolkit
       .AddSyntaxTrees(files.Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key)))
