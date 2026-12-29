@@ -2051,7 +2051,9 @@ labels, lists, grids, stacks, positions, simple text and checked state. An attri
 parts. A member the conversion does not use has a report entry with its own line, and so does a definition of a row or
 column. A view that is not well-formed is reported with its line and left out; the others are converted. Roslyn checks the
 generated classes together with candidate methods and helper files. Compatible handlers can
-run in the new app. Review them before starting it. The original source stays alongside the
+run in the new app. Review them before starting it. Where the project's own namespaces or types have the name of one the
+designer code uses, such as `Store.Point` or a class `Size`, that code says `global::System.Drawing.Point`, and the designer
+keeps it so when it changes the value (#1200). The original source stays alongside the
 generated files. The original project is saved with the suffix `.csproj.original`. The new SDK
 project uses an explicit compile list and NativeForms packages. Review any other dependencies,
 build settings and assets you need to bring back.
