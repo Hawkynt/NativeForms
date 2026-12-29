@@ -2466,7 +2466,11 @@ a `global using` of another file, a `Using` item or the implicit usings of a Win
 
 **Conditional code.** Code under `#if` is converted and checked with the constants of its project: every `DefineConstants` of the
 project file and the SDK's for .NET 10 (`NET`, `NET8_0_OR_GREATER`, …). A referenced project keeps its own constants. `DEBUG` counts as
-not set, as in the Release build. A branch these constants switch off is not compiled and stays as it is, `#if NETFRAMEWORK` for example.
+not set, as in the Release build. A branch these constants switch off (`#if DEBUG`, the other side of an `#else`) is converted
+in a second pass with the fewest constants changed that switch it on, and put into the converted file; report entries about it
+start with `With DEBUG:` (#1145). Where the branch needs a line outside it, that line goes under the same condition. Six further
+combinations of constants are converted per project; past that, and where a pass does not line up with the file, the report says
+which code keeps its Windows Forms names. A branch no build of the converted project reaches stays as it is, `#if NETFRAMEWORK` for example.
 
 ### Custom controls, user controls and inherited forms
 

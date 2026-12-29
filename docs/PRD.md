@@ -5779,6 +5779,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Code under `#if` (`ConditionalCodeImportTests`): converted, bound and checked with the project's `DefineConstants` and the
       SDK's constants for .NET 10, without `DEBUG`; a referenced project's sources with its own. Before, such code was neither
       converted nor checked, and a type in a namespace a constant picks was not found.
+  - [x] Branches these constants switch off (#1145): `#if DEBUG` and the other sides of `#if A … #elif B … #else` are
+        converted by further passes (`ConditionalCode`, at most six) and merged, so every such build of the converted project
+        compiles; lines a branch needs outside itself go under its condition. The merge is only taken when each build
+        reads from it what its own pass gave, otherwise the branch is reported. Constants of the target framework are not varied
 - [x] Custom controls and strips as suites hand them around (#1030, `SuiteMembersImportTests`): declarations of
       `ToolStrip` that take a menu, a drop-down or a status bar become `IToolStrip` or `ToolStripBase` by the flow of the
       whole project; component containers of hand-written code, fonts that are `null` or in a `using`, drop-downs as
