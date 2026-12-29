@@ -2623,6 +2623,9 @@ strategy (may differ per platform; note exceptions inline).
         `ChartArea.X2Axis`, `IsEndLabelVisible`; `XValueType`/`YValueType`, dates added to a series get an axis of dates
         with steps of the calendar. A chart that asks for none of it holds none (`ChartIntervalTests`,
         `PaintAllocationTests`, `WinFormsConversionTests`)
+  - [x] `ChartAxis.CustomLabels` (#1098): labels between two values, several rows with a box or marks around the range,
+        grid lines and tick marks at labels only, own colours and tips, found by `HitTest`; painting them allocates
+        nothing (`ChartCustomLabelTests`, `PaintAllocationTests`, `WinFormsConversionTests`)
   - [ ] Series on `X2Axis` with a scale of its own (#1098)
   - [ ] Gradients and shadows of series and points (#1096)
   - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,

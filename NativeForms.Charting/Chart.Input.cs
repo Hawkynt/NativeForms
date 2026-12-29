@@ -119,12 +119,7 @@ public partial class Chart {
       if (context.UsesAxes)
         foreach (var axis in (ReadOnlySpan<ChartAxis?>)[area.XAxis, area.YAxis, area.Y2Axis, area.SecondX])
           if (axis is not null && axis.Layout.Shown && axis.Layout.Bounds.Contains(location))
-            return new() {
-              ElementType = axis.Layout.TitleBounds.Contains(location) ? ChartHitTestElement.AxisTitle : ChartHitTestElement.Axis,
-              Axis = axis,
-              ChartArea = area,
-              Object = axis,
-            };
+            return HitAxis(context, axis, location);
 
       if (context.PlotArea.Contains(location))
         return new() { ElementType = ChartHitTestElement.PlotArea, ChartArea = area, Object = area };
@@ -147,7 +142,9 @@ public partial class Chart {
     var hit = this.HitTest(e.X, e.Y);
     var legendItem = hit.ElementType == ChartHitTestElement.LegendItem ? hit.Object as LegendItem : null;
     var (series, point) = hit.ElementType is ChartHitTestElement.DataPoint or ChartHitTestElement.DataPointLabel ? (hit.Series, hit.PointIndex) : (null, -1);
-    var changed = !ReferenceEquals(series, _hotSeries) || point != _hotPoint;
+    var label = hit.Object is ChartCustomLabel { ToolTip.Length: > 0 } custom ? custom : null;
+    var changed = !ReferenceEquals(series, _hotSeries) || point != _hotPoint || !ReferenceEquals(label, _hotLabel);
+    _hotLabel = label;
     var legendChanged = !ReferenceEquals(legendItem, _hotLegendItem);
     _hotSeries = series;
     _hotPoint = point;
@@ -164,7 +161,7 @@ public partial class Chart {
     if (!this.EnableTooltips)
       return;
 
-    if (series is null) {
+    if (series is null && label is null) {
       _tip?.Hide();
       return;
     }
@@ -178,6 +175,7 @@ public partial class Chart {
   protected override void OnMouseLeave(EventArgs e) {
     base.OnMouseLeave(e);
     _pointerInside = false;
+    _hotLabel = null;
     _tip?.Hide();
     if (_hotSeries is null && _hotLegendItem is null && !this.EnableCrosshair)
       return;
@@ -259,6 +257,8 @@ public partial class Chart {
 
   /// <summary>The tip of the hovered point: its own, its series', or "series: x, y".</summary>
   private string? HoveredTipText() {
+    if (_hotLabel is { } label)
+      return label.ToolTip;
     if (_hotSeries is not { } series || _hotPoint < 0 || _hotPoint >= series.Points.Count)
       return null;
 

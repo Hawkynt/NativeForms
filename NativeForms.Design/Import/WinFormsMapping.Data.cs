@@ -1937,7 +1937,7 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Axis", Charting + "ChartNamedElement", ChartTarget + "ChartAxis") with {
       InheritsMembers = false,
       Properties = [
-        ..Same("Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Enabled", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "MajorTickMark", "MinorTickMark", "LabelStyle", "StripLines",
+        ..Same("Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Enabled", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "MajorTickMark", "MinorTickMark", "CustomLabels", "LabelStyle", "StripLines",
           "IsLabelAutoFit", "LabelAutoFitStyle", "LabelAutoFitMinFontSize", "LabelAutoFitMaxFontSize"),
         Convert("TitleFont", WinFormsConversion.Font),
         Rename("TitleForeColor", "TitleColor"),
@@ -1947,7 +1947,10 @@ public sealed partial class WinFormsMapping {
           Get = "({target}.ScaleType == global::Hawkynt.NativeForms.Charting.ChartScaleType.Logarithmic)",
         }),
       ],
-      Methods = [..Same("StripLines.Add")],
+      Methods = [..Same("StripLines.Add", "CustomLabels.Add")],
+    },
+    Map(Charting + "CustomLabel", Charting + "ChartNamedElement", ChartTarget + "ChartCustomLabel") with {
+      Properties = [..Same("FromPosition", "ToPosition", "Text", "RowIndex", "LabelMark", "GridTicks", "ForeColor", "MarkColor", "ToolTip")],
     },
     Map(Charting + "StripLine", null, ChartTarget + "ChartStripLine") with {
       Note = "A line or band without a colour of its own takes one of the theme; in Windows Forms it stays invisible.",
@@ -2143,13 +2146,15 @@ public sealed partial class WinFormsMapping {
     EnumMap(Charting + "ChartValueType", "Charting.ChartValueType", "Auto", "Double", "Single", "Int32", "Int64", "UInt32", "UInt64", "String", "DateTime", "Date", "Time", "DateTimeOffset"),
     EnumMap(Charting + "AxisEnabled", "Charting.ChartAxisEnabled", "Auto", "True", "False"),
     EnumMap(Charting + "TickMarkStyle", "Charting.ChartTickMarkStyle", "None", "OutsideArea", "InsideArea", "AcrossAxis"),
+    EnumMap(Charting + "LabelMarkStyle", "Charting.ChartLabelMarkStyle", "None", "SideMark", "Box", "LineSideMark"),
+    EnumMap(Charting + "GridTickTypes", "Charting.ChartGridTickTypes", "None", "TickMark", "Gridline", "All"),
     EnumMap(Charting + "ChartDashStyle", "Charting.ChartLineStyle", "NotSet=Solid", "Dash", "DashDot", "DashDotDot", "Dot", "Solid"),
     EnumMap(Charting + "LabelAutoFitStyles", "Charting.ChartLabelAutoFitStyles", "None", "IncreaseFont", "DecreaseFont", "StaggeredLabels", "LabelsAngleStep30", "LabelsAngleStep45", "LabelsAngleStep90", "WordWrap"),
     EnumMap(Charting + "LightStyle", "Charting.ChartLightStyle", "None", "Simplistic", "Realistic"),
     EnumMap(Charting + "Docking", "Charting.ChartDocking", "Top", "Right", "Bottom", "Left"),
     EnumMap(Charting + "AxisType", "Charting.ChartAxisType", "Primary", "Secondary"),
     EnumMap(Charting + "ChartColorPalette", "Charting.ChartColorPalette", "None=Custom", "Bright", "Grayscale", "Excel", "Light", "Pastel", "EarthTones", "SemiTransparent", "Berry", "Chocolate", "Fire", "SeaGreen", "BrightPastel"),
-    EnumMap(Charting + "ChartElementType", "Charting.ChartHitTestElement", "Nothing=None", "Title", "PlottingArea=PlotArea", "Axis", "TickMarks=Axis", "Gridlines=PlotArea", "StripLines=PlotArea", "AxisLabelImage=Axis", "AxisLabels=Axis", "AxisTitle", "ScrollBarThumbTracker=", "ScrollBarSmallDecrement=", "ScrollBarSmallIncrement=", "ScrollBarLargeDecrement=", "ScrollBarLargeIncrement=", "ScrollBarZoomReset=", "DataPoint", "DataPointLabel", "LegendArea=Legend", "LegendTitle=Legend", "LegendHeader=Legend", "LegendItem", "Annotation="),
+    EnumMap(Charting + "ChartElementType", "Charting.ChartHitTestElement", "Nothing=None", "Title", "PlottingArea=PlotArea", "Axis", "TickMarks=Axis", "Gridlines=PlotArea", "StripLines=PlotArea", "AxisLabelImage=Axis", "AxisLabels=AxisLabel", "AxisTitle", "ScrollBarThumbTracker=", "ScrollBarSmallDecrement=", "ScrollBarSmallIncrement=", "ScrollBarLargeDecrement=", "ScrollBarLargeIncrement=", "ScrollBarZoomReset=", "DataPoint", "DataPointLabel", "LegendArea=Legend", "LegendTitle=Legend", "LegendHeader=Legend", "LegendItem", "Annotation="),
   ];
 
   /// <summary>

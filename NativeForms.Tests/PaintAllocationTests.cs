@@ -1267,6 +1267,8 @@ internal sealed class PaintAllocationTests {
     chart.YAxis.MinorGrid.Enabled = true;
     chart.YAxis.MinorTickMark.Enabled = true;
     chart.YAxis.LabelStyle.Interval = 4;
+    chart.XAxis.CustomLabels.Add(0.5, 2.5, "Half", 1, Hawkynt.NativeForms.Charting.ChartLabelMarkStyle.LineSideMark);
+    chart.X2Axis.CustomLabels.Add(0.5, 1.5, "First", 0, gridTicks: Hawkynt.NativeForms.Charting.ChartGridTickTypes.All);
     chart.X2Axis.Enabled = Hawkynt.NativeForms.Charting.ChartAxisEnabled.True;
     chart.Titles.Add(new Hawkynt.NativeForms.Charting.ChartTitle("Subtitle"));
     chart.Series.Add("A").Points.DataBindY(new[] { 3d, 5d, 2d, 6d }, new[] { 6d, 7d, 4d, 8d }, new[] { 4d, 6d, 3d, 7d }, new[] { 5d, 6.5d, 2.5d, 7.5d });

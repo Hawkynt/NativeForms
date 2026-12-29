@@ -2475,6 +2475,35 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  // #1098
+  [Test]
+  public void Given_a_chart_with_custom_labels_Then_they_convert_in_designer_and_code() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                System.Windows.Forms.DataVisualization.Charting.CustomLabel customLabel1 = new System.Windows.Forms.DataVisualization.Charting.CustomLabel();
+                customLabel1.FromPosition = 0.5D;
+                customLabel1.Text = "John";
+                customLabel1.ToPosition = 1.5D;
+                chartArea1.AxisX.CustomLabels.Add(customLabel1);
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            Axis axisX = chart1.ChartAreas[0].AxisX;
+            axisX.CustomLabels.Clear();
+            var label = axisX.CustomLabels.Add(1.0, 5.0, "Year", 2, LabelMarkStyle.LineSideMark);
+            label.GridTicks = GridTickTypes.All;
+            axisX.CustomLabels[0].ToolTip = "tip";
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    var all = string.Join("\n", result.Files.Values);
+    Assert.Multiple(() => {
+      Assert.That(all, Does.Contain("chartArea1.XAxis.CustomLabels.Add(customLabel1);").And.Contain("ChartLabelMarkStyle.LineSideMark").And.Contain("ChartGridTickTypes.All"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);
+    });
+  }
+
   // #1096: the settings are kept, the area is drawn flat so far.
   [Test]
   public void Given_a_chart_with_3D_settings_Then_they_are_kept_and_only_a_3D_area_is_a_loss() {

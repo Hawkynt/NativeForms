@@ -244,6 +244,13 @@ public partial class Chart {
 
     var lineColor = major.LineColor.IsEmpty ? theme.GridLine : major.LineColor;
     var width = this.Scale(major.LineWidth);
+    if (axis.Custom is { } labels && labels.Draw(ChartGridTickTypes.Gridline)) {
+      foreach (var label in labels.Items)
+        if ((label.GridTicks & ChartGridTickTypes.Gridline) != 0)
+          DrawGridLine(g, lineColor, width, major.Dash, plot, along, PixelOf(context, axis, PlaceOf(context, axis, label.Center)));
+      return;
+    }
+
     if ((layout.OwnLabels || major.HasOwnInterval) && axis.ScaleType != ChartScaleType.Logarithmic && layout.Slots == 0) {
       for (var walk = ChartIntervals.Walk(axis, major); walk.MoveNext();)
         DrawGridLine(g, lineColor, width, major.Dash, plot, along, PixelOf(context, axis, walk.Current));
@@ -285,6 +292,13 @@ public partial class Chart {
     var color = mark is null || mark.LineColor.IsEmpty ? lineColor : mark.LineColor;
     var width = this.Scale(mark?.LineWidth ?? axis.LineWidth);
     var dash = mark?.Dash ?? DashStyle.Solid;
+    if (major && axis.Custom is { } labels && labels.Draw(ChartGridTickTypes.TickMark)) {
+      foreach (var label in labels.Items)
+        if ((label.GridTicks & ChartGridTickTypes.TickMark) != 0 && PlaceOf(context, axis, label.Center) is var place && place >= layout.Min && place <= layout.Max)
+          DrawTick(g, context.PlotArea, layout.Edge, PixelOf(context, axis, place), outside, inside, color, width, dash);
+      return;
+    }
+
     if (axis.ScaleType == ChartScaleType.Logarithmic || major && !layout.OwnLabels && mark is not { HasOwnInterval: true }) {
       if (major)
         for (var i = 0; i < layout.Count; ++i)
@@ -349,7 +363,8 @@ public partial class Chart {
     this.PaintTicks(g, context, axis, axis.MajorMark, true, lineColor);
     for (var i = 0; i < layout.Count; ++i)
       if (!layout.LabelBounds[i].IsEmpty)
-        PaintLabel(g, layout, i, labelColor);
+        PaintLabel(g, layout, i, CustomLabelAt(context, axis, layout.Values[i]) is { ForeColor: { IsEmpty: false } own } ? own : labelColor);
+    this.PaintCustomRows(g, axis, labelColor, lineColor);
 
     if (!layout.TitleBounds.IsEmpty) {
       var alignment = layout.Edge switch {

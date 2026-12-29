@@ -202,6 +202,14 @@ public class ChartAxis : ChartIntervalElement {
     }
   }
 
+  /// <summary>
+  /// Labels of the application's own. Those of the first row take the place of the automatic ones, further rows lie beyond.
+  /// </summary>
+  public ChartCustomLabelCollection CustomLabels => this.Custom ??= new(this);
+
+  /// <summary>The custom labels, or <see langword="null"/> while nobody asked for them.</summary>
+  internal ChartCustomLabelCollection? Custom { get; private set; }
+
   /// <summary>The grid lines at every label.</summary>
   public ChartGrid MajorGrid { get; }
 
@@ -586,6 +594,9 @@ internal sealed class AxisLayout {
   /// <summary>Whether the labels are repeated otherwise than the axis, so that its lines and marks are not at the labels.</summary>
   public bool OwnLabels;
 
+  /// <summary>Whether the labels are custom ones.</summary>
+  public bool HasCustomLabels;
+
   /// <summary>Where the labels and the title went; hit testing uses it.</summary>
   public Rectangle Bounds;
 
@@ -594,7 +605,7 @@ internal sealed class AxisLayout {
 
   public void Reset() {
     this.Count = this.Slots = 0;
-    this.Shown = this.OwnLabels = false;
+    this.Shown = this.OwnLabels = this.HasCustomLabels = false;
     this.IntervalType = ChartIntervalType.Number;
     this.ValueType = ChartValueType.Auto;
     this.Bounds = this.TitleBounds = Rectangle.Empty;

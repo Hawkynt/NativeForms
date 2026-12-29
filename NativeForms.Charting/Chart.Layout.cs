@@ -706,7 +706,7 @@ public partial class Chart {
       var beyond = level && layout.Count > 0 && !context.IsCategorical ? Math.Max(right, this.Measure(layout.Labels[layout.Count - 1], axis.LabelStyle.Font ?? font).Width / 2 + gap) : right;
       context.PlotArea = new(bounds.X + left, bounds.Y, Math.Max(1, bounds.Width - left - beyond), Math.Max(1, bounds.Height - (level ? 0 : textHeight * 3 / 2 + tick + gap * 2)));
       this.FitLabels(context, axis, font, (level ? bounds.Height : bounds.Width) / 2);
-      int widest = LabelRoom(layout), tallest = widest;
+      int widest = LabelRoom(layout) + this.CustomRoom(axis, font), tallest = widest;
       if (level && layout.Angle != 0) {
         var (before, after) = Overhang(layout, context.PlotArea);
         left += before;
@@ -787,6 +787,10 @@ public partial class Chart {
         union = union.IsEmpty ? box : Rectangle.Union(union, box);
       }
 
+      var custom = this.LayoutCustomRows(context, axis, font, tick + gap + LabelRoomOf(layout, plot, tick + gap));
+      if (!custom.IsEmpty)
+        union = union.IsEmpty ? custom : Rectangle.Union(union, custom);
+
       layout.TitleBounds = Rectangle.Empty;
       if (axis.Title.Length > 0) {
         var measured = this.Measure(axis.Title, axis.TitleFont ?? font);
@@ -807,6 +811,20 @@ public partial class Chart {
       };
       layout.Bounds = union.IsEmpty ? line : Rectangle.Union(union, line);
     }
+  }
+
+  /// <summary>How far the placed labels reach beyond <paramref name="away"/> pixels from the plot.</summary>
+  private static int LabelRoomOf(AxisLayout layout, Rectangle plot, int away) {
+    var room = 0;
+    for (var i = 0; i < layout.Count; ++i)
+      if (layout.LabelBounds[i] is { IsEmpty: false } box)
+        room = Math.Max(room, layout.Edge switch {
+          AxisEdge.Left => plot.Left - box.Left,
+          AxisEdge.Right => box.Right - plot.Right,
+          AxisEdge.Top => plot.Top - box.Top,
+          _ => box.Bottom - plot.Bottom,
+        } - away);
+    return room;
   }
 
   /// <summary>The second category axis shows the range of the first, in steps of its own when it asks for them.</summary>
@@ -850,6 +868,9 @@ public partial class Chart {
     if (!layout.Shown)
       return;
 
+    if (CustomTicks(context, axis))
+      return;
+
     if (context.XAxis.ScaleType == ChartScaleType.Logarithmic && !context.IsCategorical) {
       LogTicks(axis);
       return;
@@ -869,7 +890,7 @@ public partial class Chart {
   private static void ValueTicks(ChartRenderContext context, ChartAxis axis) {
     var layout = axis.Layout;
     layout.Count = 0;
-    if (!layout.Shown)
+    if (!layout.Shown || CustomTicks(context, axis))
       return;
 
     if (axis.ScaleType == ChartScaleType.Logarithmic) {

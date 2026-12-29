@@ -491,6 +491,9 @@ public enum ChartHitTestElement {
   /// <summary>An axis title.</summary>
   AxisTitle,
 
+  /// <summary>A label of an axis; the object of the result is the <see cref="ChartCustomLabel"/> when it is one.</summary>
+  AxisLabel,
+
   /// <summary>A legend, outside its items.</summary>
   Legend,
 
