@@ -96,7 +96,7 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | the column header element of the removed .NET Framework `DataGrid`; the grid converts to `DataGridView`, which publishes its column headers itself | 1 | 5 | 0 |
 | the result of `TreeView.GetItemRenderStyles`, the Win32 custom-draw hook, which is out of scope: set the node's ForeColor, BackColor and NodeFont, or draw it in DrawNode | 1 | 5 | 0 |
 | the untyped base of the column and row style collections, which NativeForms types per axis: reach the styles through `ColumnStyles` (`TableLayoutStyleCollection<ColumnStyle>`) or `RowStyles` | 1 | 5 | 0 |
-| navigation to related rows, which DataGridView does not do: it shows one table | 0 | 5 | 0 |
+| navigation to related rows, which DataGridView does not do; code that calls or handles it keeps the grid as the compatibility package's `DataGrid`, which has it | 0 | 5 | 0 |
 | no public WinForms member raises or takes it: the arguments of the month calendar's internal bolding request; set BoldedDates, AnnuallyBoldedDates and MonthlyBoldedDates | 2 | 3 | 0 |
 | the measuring helpers of a custom-painted cell; code measures with `TextRenderer.MeasureText` | 0 | 5 | 0 |
 | the module handle and the OFN_/CC_/CF_ flags of a Win32 common dialog structure; each backend builds its own dialog from the dialog's properties | 0 | 5 | 0 |
@@ -2468,7 +2468,7 @@ Out of scope (36):
 
 - `CreateGridColumn(PropertyDescriptor)`, `CreateGridColumn(PropertyDescriptor, bool)`: a `PropertyDescriptor`, which is `TypeDescriptor` reflection that trimming and NativeAOT cannot keep; a column reads its field by `MappingName`
 - `ProcessGridKey(KeyEventArgs)`, `ProcessTabKey(Keys)`: an internal of a derived grid: the NativeForms grid handles its keys in `OnKeyDown`, paints in `OnPaint`, and keeps selection and the current cell behind `CurrentCell`, `Selected` and `ClearSelection`
-- `OnBackButtonClicked(object, EventArgs)`, `OnNavigate(NavigateEventArgs)`, `OnShowParentDetailsButtonClicked(object, EventArgs)`: navigation to related rows, which DataGridView does not do: it shows one table
+- `OnBackButtonClicked(object, EventArgs)`, `OnNavigate(NavigateEventArgs)`, `OnShowParentDetailsButtonClicked(object, EventArgs)`: navigation to related rows, which DataGridView does not do; code that calls or handles it keeps the grid as the compatibility package's `DataGrid`, which has it
 - `OnRowHeaderClick(EventArgs)`, `OnScroll(EventArgs)`: not virtual: a subclass calls it to raise the event, which the NativeForms grid raises only itself, from the mouse (`RowHeaderMouseClick`) and its scrolling (`Scroll`)
 - `ShouldSerializeAlternatingBackColor()`, `ShouldSerializeBackgroundColor()`, `ShouldSerializeCaptionBackColor()`, `ShouldSerializeCaptionForeColor()`, `ShouldSerializeGridLineColor()`, `ShouldSerializeHeaderBackColor()`, `ShouldSerializeHeaderFont()`, `ShouldSerializeHeaderForeColor()`, `ShouldSerializeLinkHoverColor()`, `ShouldSerializeParentRowsBackColor()`, `ShouldSerializeParentRowsForeColor()`, `ShouldSerializePreferredRowHeight()`, `ShouldSerializeSelectionBackColor()`, `ShouldSerializeSelectionForeColor()`: the Visual Studio designer's test whether to write a setting; the import writes what `InitializeComponent` sets, and the NativeForms designer writes what differs from the default itself
 - `ListManager`: the `CurrencyManager` of the bound list in the form's `BindingContext`; DataGridView binds its `DataSource` itself, and its position is `SelectedRowIndex`
@@ -2487,17 +2487,16 @@ Rewritten (59):
 - `OnBorderStyleChanged(EventArgs)`: an override runs from the `BorderStyleChanged` event
 - `OnDataSourceChanged(EventArgs)`: an override runs from the `DataSourceChanged` event
 - `OnReadOnlyChanged(EventArgs)`: an override runs from the `ReadOnlyChanged` event
-- `BackButtonClick`, `Navigate`, `ShowParentDetailsButtonClick`: dropped: DataGridView shows one table and never navigates to related rows, so nothing raises it.
-- `AllowNavigation`: dropped: DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for.
+- `LinkColor`, `LinkHoverColor`, `ResetLinkColor()`, `ResetLinkHoverColor()`: dropped: DataGridView shows no links to related rows; a grid whose code navigates stays a DataGrid and has it.
+- `AllowNavigation`: dropped: DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for. While it is not false and the project's code relates tables, the grid stays a DataGrid, which has the links.
 - `BeginInit()`, `EndInit()`: dropped: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
-- `LinkColor`, `LinkHoverColor`, `ResetLinkColor()`, `ResetLinkHoverColor()`: dropped: No links to related rows are shown.
-- `ParentRowsBackColor`, `ParentRowsForeColor`, `ParentRowsLabelStyle`, `ParentRowsVisible`: dropped: Parent rows only show after navigating to related rows, which DataGridView does not do.
+- `ParentRowsBackColor`, `ParentRowsForeColor`, `ParentRowsLabelStyle`, `ParentRowsVisible`: dropped: Parent rows only show after navigating to related rows, which DataGridView does not do; a grid whose code navigates stays a DataGrid and has it.
 - `SubObjectsSiteChange(bool)`: dropped: Sites the table and column styles in the Visual Studio designer's container; the import folds them into the grid.
 - `FlatMode`: dropped: The grid is drawn flat, in the theme.
 - `AllowNavigationChanged`, `FlatModeChanged`, `ParentRowsLabelStyleChanged`, `ParentRowsVisibleChanged`: dropped: The setting is dropped, so it never changes.
 - `this[int, int]`: the value of the cell at `[column, row]`: `grid[column, row].Value`, read or assigned (#762)
 - `this[DataGridCell]`: the value of the cell at the `DataGridCell`'s column and row: `grid[cell.ColumnNumber, cell.RowNumber].Value`, read or assigned (#762)
-- `AllowSorting`, `AlternatingBackColor`, `CaptionBackColor`, `CaptionFont`, `CaptionForeColor`, `CaptionText`, `CaptionVisible`, `CaptionVisibleChanged`, `CurrentRowIndex`, `DataMember`, `FirstVisibleColumn`, `PreferredColumnWidth`, `Select(int)`, `SetDataBinding(object, string)`, `TableStyles`: translated
+- `AllowSorting`, `AlternatingBackColor`, `BackButtonClick`, `CaptionBackColor`, `CaptionFont`, `CaptionForeColor`, `CaptionText`, `CaptionVisible`, `CaptionVisibleChanged`, `CurrentRowIndex`, `DataMember`, `FirstVisibleColumn`, `Navigate`, `PreferredColumnWidth`, `Select(int)`, `SetDataBinding(object, string)`, `ShowParentDetailsButtonClick`, `TableStyles`: translated
 - `Scroll`: translated: DataGridView's Scroll passes ScrollEventArgs, an EventArgs, so the handler method takes it; a handler held in an EventHandler variable does not convert.
 - `SelectionBackColor`, `SelectionForeColor`: translated: The cells' default style; unset, the theme's.
 - `HeaderBackColor`, `HeaderFont`, `HeaderForeColor`: translated: The column and row headers' cell styles; unset, the theme's (the grid's font).
@@ -2625,7 +2624,7 @@ Rewritten (43):
 - `OnReadOnlyChanged(EventArgs)`: an override runs from the `ReadOnlyChanged` event
 - `OnRowHeaderWidthChanged(EventArgs)`: an override runs from the `RowHeaderWidthChanged` event
 - `OnPreferredRowHeightChanged(EventArgs)`: an override runs from the `RowHeightChanged` event
-- `LinkColor`, `LinkHoverColor`, `ResetLinkColor()`, `ResetLinkHoverColor()`: dropped: No links to related rows are shown.
+- `LinkColor`, `LinkHoverColor`, `ResetLinkColor()`, `ResetLinkHoverColor()`: dropped: DataGridView shows no links to related rows; a grid whose code navigates stays a DataGrid and has it.
 - `AllowSortingChanged`, `AlternatingBackColorChanged`, `ColumnHeadersVisibleChanged`, `GridLineStyleChanged`, `LinkColorChanged`, `LinkHoverColorChanged`, `MappingNameChanged`, `PreferredColumnWidthChanged`, `RowHeadersVisibleChanged`: dropped: The table style is folded into the grid at import, which raises no event for this setting.
 - `AllowSorting`, `AlternatingBackColor`, `DataGrid`, `MappingName`, `PreferredColumnWidth`: translated
 - `BackColor`, `ForeColor`, `SelectionBackColor`, `SelectionForeColor`: translated: The cells' default style; unset, the theme's.
@@ -5390,7 +5389,7 @@ rewritten: written as `EventArgs`, so a handler of the dropped `Navigate` still 
 
 Out of scope (2):
 
-- `.ctor(bool)`, `Forward`: navigation to related rows, which DataGridView does not do: it shows one table
+- `.ctor(bool)`, `Forward`: navigation to related rows, which DataGridView does not do; code that calls or handles it keeps the grid as the compatibility package's `DataGrid`, which has it
 
 #### `NavigateEventHandler`
 

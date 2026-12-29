@@ -45,9 +45,9 @@ only where its behaviour is clear.
 | Tier | Members |
 | --- | ---: |
 | native | 1527 |
-| translate | 76 |
+| translate | 79 |
 | compat | 140 |
-| drop | 147 |
+| drop | 144 |
 | unsupported | 0 |
 | not mapped yet | 6 |
 
@@ -385,7 +385,7 @@ Derives from `ToolStripDropDownMenu`. NativeForms' ContextMenuStrip is a compone
 
 ### `DataGrid` → `DataGridView` (mapped)
 
-Derives from `Control`. One table: the table style for DataMember gives typed columns bound by name. Code that uses what only a DataGrid has (the caption, AllowSorting, ListManager, the scroll bars, several table styles, a column style of its own) keeps it as the compatibility package's DataGrid. Parent rows and navigation have no counterpart.
+Derives from `Control`. One table: the table style for DataMember gives typed columns bound by name. Code that uses what only a DataGrid has (the caption, AllowSorting, ListManager, the scroll bars, several table styles, a column style of its own) or navigates to related rows keeps it as the compatibility package's DataGrid.
 
 - Properties:
   - mapped: `BackgroundColor`, `BorderStyle` (enum), `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `GridLineColor` (→ `GridColor`), `PreferredRowHeight` (→ `RowHeight`), `ReadOnly`, `RowHeaderWidth`, `RowHeadersVisible` (→ `ShowRowHeaders`)
@@ -415,30 +415,30 @@ Derives from `Control`. One table: the table style for DataMember gives typed co
   - compat:
     - `GridLineStyle` (from `Hawkynt.NativeForms.WinForms`): ShowGridLines: None hides the grid lines, Solid shows them.
   - dropped:
-    - `AllowNavigation`: DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for.
+    - `AllowNavigation`: DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for. While it is not false and the project's code relates tables, the grid stays a DataGrid, which has the links.
     - `FlatMode`: The grid is drawn flat, in the theme.
-    - `LinkColor`: No links to related rows are shown.
-    - `LinkHoverColor`: No links to related rows are shown.
-    - `ParentRowsBackColor`: Parent rows only show after navigating to related rows, which DataGridView does not do.
-    - `ParentRowsForeColor`: Parent rows only show after navigating to related rows, which DataGridView does not do.
-    - `ParentRowsLabelStyle`: Parent rows only show after navigating to related rows, which DataGridView does not do.
-    - `ParentRowsVisible`: Parent rows only show after navigating to related rows, which DataGridView does not do.
+    - `LinkColor`: DataGridView shows no links to related rows; a grid whose code navigates stays a DataGrid and has it.
+    - `LinkHoverColor`: DataGridView shows no links to related rows; a grid whose code navigates stays a DataGrid and has it.
+    - `ParentRowsBackColor`: Parent rows only show after navigating to related rows, which DataGridView does not do; a grid whose code navigates stays a DataGrid and has it.
+    - `ParentRowsForeColor`: Parent rows only show after navigating to related rows, which DataGridView does not do; a grid whose code navigates stays a DataGrid and has it.
+    - `ParentRowsLabelStyle`: Parent rows only show after navigating to related rows, which DataGridView does not do; a grid whose code navigates stays a DataGrid and has it.
+    - `ParentRowsVisible`: Parent rows only show after navigating to related rows, which DataGridView does not do; a grid whose code navigates stays a DataGrid and has it.
 
 - Events:
   - mapped: `BackgroundColorChanged`, `BorderStyleChanged`, `DataSourceChanged`, `ReadOnlyChanged`
   - mapped with a difference:
     - `CurrentCellChanged` (→ `SelectionChanged`): Raised when the selected row changes; moving to another column of the same row does not raise it.
   - translated:
+    - `BackButtonClick` (Code that uses it keeps the grid as the compatibility package's DataGrid, which navigates to related rows.)
     - `CaptionVisibleChanged` (The caption Label's VisibleChanged.)
+    - `Navigate` (Code that uses it keeps the grid as the compatibility package's DataGrid, which navigates to related rows.)
     - `Scroll` (on `Scroll`): DataGridView's Scroll passes ScrollEventArgs, an EventArgs, so the handler method takes it; a handler held in an EventHandler variable does not convert.
+    - `ShowParentDetailsButtonClick` (Code that uses it keeps the grid as the compatibility package's DataGrid, which navigates to related rows.)
   - dropped:
     - `AllowNavigationChanged`: The setting is dropped, so it never changes.
-    - `BackButtonClick`: DataGridView shows one table and never navigates to related rows, so nothing raises it.
     - `FlatModeChanged`: The setting is dropped, so it never changes.
-    - `Navigate`: DataGridView shows one table and never navigates to related rows, so nothing raises it.
     - `ParentRowsLabelStyleChanged`: The setting is dropped, so it never changes.
     - `ParentRowsVisibleChanged`: The setting is dropped, so it never changes.
-    - `ShowParentDetailsButtonClick`: DataGridView shows one table and never navigates to related rows, so nothing raises it.
 
 - Methods:
   - mapped: `ResetAlternatingBackColor` (→ `ResetAlternatingRowColor`)
@@ -461,14 +461,14 @@ Derives from `Control`. One table: the table style for DataMember gives typed co
     - `HitTest` (from `Hawkynt.NativeForms.WinForms`): Also at a Point.
     - `IsSelected` (from `Hawkynt.NativeForms.WinForms`): Whether the row is selected.
     - `UnSelect` (from `Hawkynt.NativeForms.WinForms`): Takes the row out of the selection.
-    - `IsExpanded` (from `Hawkynt.NativeForms.WinForms`): Always false: no row shows links to related rows.
-    - `Collapse` (from `Hawkynt.NativeForms.WinForms`): DataGridView shows one table and never navigates to related rows: the call is there and does nothing.
-    - `Expand` (from `Hawkynt.NativeForms.WinForms`): DataGridView shows one table and never navigates to related rows: the call is there and does nothing.
-    - `NavigateBack` (from `Hawkynt.NativeForms.WinForms`): DataGridView shows one table and never navigates to related rows: the call is there and does nothing.
-    - `NavigateTo` (from `Hawkynt.NativeForms.WinForms`): DataGridView shows one table and never navigates to related rows: the call is there and does nothing.
+    - `Expand` (from `Hawkynt.NativeForms.WinForms`): Code that uses it keeps the grid as the compatibility package's DataGrid, which navigates to related rows.
+    - `Collapse` (from `Hawkynt.NativeForms.WinForms`): Code that uses it keeps the grid as the compatibility package's DataGrid, which navigates to related rows.
+    - `IsExpanded` (from `Hawkynt.NativeForms.WinForms`): Code that uses it keeps the grid as the compatibility package's DataGrid, which navigates to related rows.
+    - `NavigateTo` (from `Hawkynt.NativeForms.WinForms`): Code that uses it keeps the grid as the compatibility package's DataGrid, which navigates to related rows.
+    - `NavigateBack` (from `Hawkynt.NativeForms.WinForms`): Code that uses it keeps the grid as the compatibility package's DataGrid, which navigates to related rows.
   - dropped:
-    - `ResetLinkColor`: No links to related rows are shown.
-    - `ResetLinkHoverColor`: No links to related rows are shown.
+    - `ResetLinkColor`: DataGridView shows no links to related rows; a grid whose code navigates stays a DataGrid and has it.
+    - `ResetLinkHoverColor`: DataGridView shows no links to related rows; a grid whose code navigates stays a DataGrid and has it.
     - `SubObjectsSiteChange`: Sites the table and column styles in the Visual Studio designer's container; the import folds them into the grid.
     - `BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
@@ -516,8 +516,8 @@ The table style that applies is folded into the grid and its columns at import; 
   - compat:
     - `GridLineStyle` (from `Hawkynt.NativeForms.WinForms`): ShowGridLines: None hides the grid lines, Solid shows them.
   - dropped:
-    - `LinkColor`: No links to related rows are shown.
-    - `LinkHoverColor`: No links to related rows are shown.
+    - `LinkColor`: DataGridView shows no links to related rows; a grid whose code navigates stays a DataGrid and has it.
+    - `LinkHoverColor`: DataGridView shows no links to related rows; a grid whose code navigates stays a DataGrid and has it.
 
 - Events:
   - mapped: `GridLineColorChanged` (→ `GridColorChanged`), `ReadOnlyChanged`, `RowHeaderWidthChanged`
@@ -558,8 +558,8 @@ The table style that applies is folded into the grid and its columns at import; 
     - `BeginEdit` (from `Hawkynt.NativeForms.WinForms`): Edits the cell of the column in the row.
     - `EndEdit` (from `Hawkynt.NativeForms.WinForms`): Cancels the edit when it should abort, else commits it.
   - dropped:
-    - `ResetLinkColor`: No links to related rows are shown.
-    - `ResetLinkHoverColor`: No links to related rows are shown.
+    - `ResetLinkColor`: DataGridView shows no links to related rows; a grid whose code navigates stays a DataGrid and has it.
+    - `ResetLinkHoverColor`: DataGridView shows no links to related rows; a grid whose code navigates stays a DataGrid and has it.
 
 ### `DataGridTextBoxColumn` → `DataGridViewColumn` (mapped)
 

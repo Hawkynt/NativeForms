@@ -1765,7 +1765,6 @@ FastColoredTextBox/HotkeysEditorForm.Designer.cs | Label.Text | Same | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | RowHeadersBorderStyle | Adjusted | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | RowHeadersVisible | Adjusted | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | RowHeadersWidthSizeMode | Adjusted | 1
-FastColoredTextBox/HotkeysEditorForm.Designer.cs | System.Windows.Forms.DataGridViewCellStyle dataGridViewCe... | NeedsAttention | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft | Adjusted | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | btAdd.UseVisualStyleBackColor | Adjusted | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | btCancel.UseVisualStyleBackColor | Adjusted | 1
