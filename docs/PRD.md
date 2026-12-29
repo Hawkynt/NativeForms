@@ -3892,7 +3892,9 @@ constructors work. The details are in [`designer.md`](designer.md).
       references), event wiring (method group or `new EventHandler(this.H)`),
       `Controls`/`Items` `Add`/`AddRange`, `components.Add`, layout calls.
 - [x] Statements outside the subset are kept verbatim and in place: `Opaque` when they touch a
-      component (read-only in the designer), `Foreign` otherwise.
+      component (read-only in the designer), `Foreign` otherwise. An object created in a local variable that ends up in
+      a component (`series1` of `this.chart1.Series.Add(series1)`, `point1` of `series1.Points.Add(point1)`) is that
+      component's initialization, with the calls on it: it stays, and no report asks to move it (#1098).
 - [x] Type header copied verbatim (type parameters, constraints, modifiers, attributes, nesting); root
       type mapped to `Form`/`UserControl`; the user's type is never instantiated.
 - [x] Malformed input gives diagnostics with line and column instead of throwing, and blocks saving.

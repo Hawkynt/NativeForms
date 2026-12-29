@@ -471,7 +471,7 @@ Each statement of `InitializeComponent` becomes a `DesignStatement` with a `Kind
 | `ComponentsAdd` | `this.components.Add(this.x);` |
 | `Layout` | `SuspendLayout()`, `ResumeLayout(...)`, `PerformLayout()` |
 | `Extender` | `this.toolTip1.SetToolTip(this.button1, "Saves");`: an [extender property](#extender-properties) the provider's catalogued type declares, with a readable value; the control may be `this` |
-| `Opaque` | UI initialization outside the subset (it touches a component): `this.button1.Text = Strings.Ok;`, `this.grid.Columns.Add(MakeColumn());`, a lambda handler, a loop over a component |
+| `Opaque` | UI initialization outside the subset (it touches a component): `this.button1.Text = Strings.Ok;`, `this.grid.Columns.Add(MakeColumn());`, a lambda handler, a loop over a component, an object created in a local variable that ends up in a component, with the calls on it (`series1.Points.Add(point1);`) |
 | `Foreign` | a statement that touches no component: `LoadSettings();`, `_cache = new();`, logging. A save [moves it](#moving-code-out-of-the-designer-file-on-save) to `MyForm.cs` |
 | `ComponentsInitialized` | `this.OnComponentsInitialized();`, the call that runs the moved statements |
 
