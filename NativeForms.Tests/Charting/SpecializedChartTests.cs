@@ -109,10 +109,10 @@ internal sealed class SpecializedChartTests {
   [Test]
   public void The_lens_of_two_circles_has_the_area_asked_for() {
     foreach (var area in new[] { 0.1, 0.5, 1.2 })
-      Assert.That(SetDiagramRenderer.Lens(1, 0.7, SetDiagramRenderer.Distance(1, 0.7, area)), Is.EqualTo(area).Within(1e-6));
+      Assert.That(CircleSets.Lens(1, 0.7, CircleSets.Distance(1, 0.7, area)), Is.EqualTo(area).Within(1e-6));
     Assert.Multiple(() => {
-      Assert.That(SetDiagramRenderer.Distance(1, 0.7, 0), Is.GreaterThan(1.7));
-      Assert.That(SetDiagramRenderer.Distance(1, 0.5, 5), Is.LessThan(0.5), "all of the small one is inside");
+      Assert.That(CircleSets.Distance(1, 0.7, 0), Is.GreaterThan(1.7));
+      Assert.That(CircleSets.Distance(1, 0.5, 5), Is.LessThan(0.5), "all of the small one is inside");
     });
   }
 

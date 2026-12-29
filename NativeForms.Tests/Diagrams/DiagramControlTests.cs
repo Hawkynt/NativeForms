@@ -146,6 +146,7 @@ internal sealed class DiagramControlTests {
       .. diagram.Actors, .. diagram.UseCases, .. diagram.Swimlanes, .. diagram.Components, .. diagram.DeploymentNodes, .. diagram.Packages, .. diagram.Signals, .. diagram.Entities, .. diagram.Relationships,
       .. diagram.DataFlowElements, .. diagram.GitCommits, .. diagram.GitBranches, .. diagram.Requirements, .. diagram.RequirementRelations, .. diagram.Racks, .. diagram.RackDevices,
       .. diagram.PacketFields, .. diagram.ByteFields,
+      .. diagram.Sets, .. diagram.SetIntersections, .. diagram.MatrixItems, .. diagram.JourneyStages, .. diagram.JourneyStages.SelectMany(static s => s.Actions), .. diagram.BPMNElements, .. diagram.KanbanColumns, .. diagram.KanbanCards,
     ];
 
   [Test]

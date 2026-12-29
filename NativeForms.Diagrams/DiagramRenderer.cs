@@ -70,6 +70,18 @@ public static class DiagramRenderers {
     DiagramType.PacketDiagram => PacketDiagramRenderer.Default,
     DiagramType.ByteField => ByteFieldRenderer.Default,
     DiagramType.Waveform => WaveformRenderer.Default,
+    DiagramType.CirclePacking => CirclePackingRenderer.Default,
+    DiagramType.OrgChart => OrgChartRenderer.Default,
+    DiagramType.MindMap => MindMapRenderer.Default,
+    DiagramType.WBS => WBSRenderer.Default,
+    DiagramType.VennDiagram => VennDiagramRenderer.Default,
+    DiagramType.Fishbone => FishboneRenderer.Default,
+    DiagramType.DecisionTree => DecisionTreeRenderer.Default,
+    DiagramType.Matrix => MatrixRenderer.Default,
+    DiagramType.SWOT => SWOTRenderer.Default,
+    DiagramType.JourneyMap => JourneyMapRenderer.Default,
+    DiagramType.BPMN => BPMNRenderer.Default,
+    DiagramType.Kanban => KanbanRenderer.Default,
     _ => throw new ArgumentOutOfRangeException(nameof(type)),
   };
 }
@@ -408,6 +420,39 @@ public sealed class DiagramLayoutContext {
     this.Scene.Element = edge;
     this.Scene.Text(text, this.SmallFont, this.Muted, box);
     this.Scene.Element = null;
+  }
+
+  /// <summary>
+  /// Writes beside a mark, on the first side where no mark and no other text is in the way, inside an area. Give the
+  /// marks to <see cref="Occupy"/> first.
+  /// </summary>
+  public void LabelBeside(string? text, Font font, Color color, RectangleF mark, RectangleF within) {
+    if (string.IsNullOrEmpty(text))
+      return;
+
+    const float gap = 4;
+    var size = this.Measure(text, font);
+    float x = mark.X + (mark.Width - size.Width) / 2, y = mark.Y + (mark.Height - size.Height) / 2;
+    var best = RectangleF.Empty;
+    var bestCovered = float.MaxValue;
+    foreach (var (left, top) in (ReadOnlySpan<(float, float)>)[
+               (mark.Right + gap, y), (mark.X - gap - size.Width, y), (x, mark.Bottom + 1), (x, mark.Y - 1 - size.Height),
+               (mark.Right, mark.Bottom), (mark.Right, mark.Y - size.Height), (mark.X - size.Width, mark.Bottom), (mark.X - size.Width, mark.Y - size.Height),
+             ]) {
+      var box = new RectangleF(left, top, size.Width, size.Height);
+      var inside = RectangleF.Intersect(box, within);
+      var covered = this.Covered(box, []) + size.Width * size.Height - Math.Max(0, inside.Width) * Math.Max(0, inside.Height);
+      if (covered >= bestCovered - 0.01f)
+        continue;
+
+      best = box;
+      bestCovered = covered;
+      if (covered <= 0.01f)
+        break;
+    }
+
+    this.Occupy(best);
+    this.Scene.Text(text, font, color, best);
   }
 
   /// <summary>How much of a box is taken by what must stay readable.</summary>

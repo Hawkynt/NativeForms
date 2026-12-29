@@ -5,13 +5,16 @@
     <RootNamespace>Hawkynt.NativeForms.Diagrams</RootNamespace>
     <PackageId>Hawkynt.NativeForms.Diagrams</PackageId>
     <Version>1.0.0</Version>
-    <Description>Diagrams for NativeForms: an owner-drawn DiagramControl with Sankey, chord, arc, network, tree, dendrogram, flow chart, the twelve UML diagrams, entity relationship and data flow diagrams, the C4 model, Git graphs, requirements, blocks, racks, networks, packets, registers and waveforms, automatic layout, zoom, pan, hit testing, selection, tips and animation, drawn through the toolkit's graphics in the platform's theme. A separate package, so the core stays small.</Description>
+    <Description>Diagrams for NativeForms: an owner-drawn DiagramControl with Sankey, chord, arc, network, tree, dendrogram, flow chart, the twelve UML diagrams, entity relationship and data flow diagrams, the C4 model, Git graphs, requirements, blocks, racks, networks, packets, registers, waveforms, hierarchies, sets and the diagrams of business from fishbone to BPMN and Kanban, automatic layout, zoom, pan, hit testing, selection, tips and animation, drawn through the toolkit's graphics in the platform's theme. A separate package, so the core stays small.</Description>
     <PackageTags>ui;winforms;gui;cross-platform;native;diagram;uml;erd;flowchart;sankey;network;tree;aot;trimming</PackageTags>
 
     <!-- Ships a .snupkg to nuget.org's symbol server, which needs a real portable PDB; this
          overrides the repo-wide Release DebugType=none (see Directory.Build.props). -->
     <DebugType>portable</DebugType>
     <DebugSymbols>true</DebugSymbols>
+
+    <!-- The sources shared with the charts take this package's namespace. -->
+    <DefineConstants>$(DefineConstants);NATIVEFORMS_DIAGRAMS</DefineConstants>
 
     <!-- No reflection: the renderer for a diagram type comes from a static table, never from scanning
          assemblies, and a trim or AOT warning fails the build instead of reaching an app. -->
@@ -38,6 +41,7 @@
     <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="THIRD-PARTY-NOTICE.*.txt" Pack="true" PackagePath="\" />
+    <None Include="..\NativeForms.Charting\THIRD-PARTY-NOTICE.d3-hierarchy.txt" Pack="true" PackagePath="\" Link="THIRD-PARTY-NOTICE.d3-hierarchy.txt" />
   </ItemGroup>
 
 </Project>

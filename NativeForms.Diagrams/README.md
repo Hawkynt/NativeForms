@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/badge/license-LGPL--3.0--or--later-blue)](https://www.gnu.org/licenses/lgpl-3.0.html)
 [![CI](https://img.shields.io/github/actions/workflow/status/Hawkynt/NativeForms/ci.yml?branch=main&label=CI)](https://github.com/Hawkynt/NativeForms/actions/workflows/ci.yml)
 
-> An owner-drawn `DiagramControl` for NativeForms: Sankey, chord, arc, network, tree, dendrogram, flow chart, the twelve UML diagrams, entity relationship and data flow diagrams, the C4 model, Git graphs, requirements, blocks, racks, networks, packets, registers and waveforms, laid out from their data, with zoom, pan, hit testing, tips, selection and animation, drawn in the platform's theme.
+> An owner-drawn `DiagramControl` for NativeForms: Sankey, chord, arc, network, tree, dendrogram, flow chart, the twelve UML diagrams, entity relationship and data flow diagrams, the C4 model, Git graphs, requirements, blocks, racks, networks, packets, registers, waveforms, hierarchies, sets and the diagrams of business from fishbone to BPMN and Kanban, laid out from their data, with zoom, pan, hit testing, tips, selection and animation, drawn in the platform's theme.
 
 ## 📦 Installation
 
@@ -20,6 +20,7 @@ A separate package so the core stays small, and independent of the chart package
 - One control, one property: `DiagramType` picks how the data is drawn; nodes, edges, links and hierarchies are plain objects in collections, and a changed property shows at once.
 - UML with its own model classes: classes and objects, sequences, states, activities in lanes, use cases, components, deployment, packages, communication, timing and interaction overview; entities with keys and crow's feet; data flow.
 - Architecture and technology: the four C4 levels, Git graphs, requirements, blocks, server racks, networks with device symbols, packet and register layouts, waveforms.
+- Hierarchies and business: circle packing, organizations, mind maps, numbered work breakdown, Venn circles as large as their values, fishbone, decision trees, matrix, SWOT, journey maps, BPMN in pools and lanes, Kanban boards.
 - Automatic layout: d3's Sankey and force layouts, Dagre's layered layout with an own line for every edge, tidy trees. A node with a `Position` stands where it says.
 - Zoom with the wheel about the pointer, with keys, or with an indicator that has a slider and takes a typed zoom; drag to pan.
 - `HitTest` names the element under a point; hover tips, single and multiple selection, click and hover events per kind of element.
@@ -75,4 +76,4 @@ If this project saves you time or money, consider supporting its development:
 
 ## 📜 License
 
-The code is licensed under LGPL-3.0-or-later — see the repository [LICENSE](https://github.com/Hawkynt/NativeForms/blob/main/LICENSE). The network layout is converted from d3-force (ISC — [THIRD-PARTY-NOTICE.d3-force.txt](https://github.com/Hawkynt/NativeForms/blob/main/NativeForms.Diagrams/THIRD-PARTY-NOTICE.d3-force.txt)), the Sankey layout from d3-sankey (BSD-3-Clause — [THIRD-PARTY-NOTICE.d3-sankey.txt](https://github.com/Hawkynt/NativeForms/blob/main/NativeForms.Diagrams/THIRD-PARTY-NOTICE.d3-sankey.txt)).
+The code is licensed under LGPL-3.0-or-later — see the repository [LICENSE](https://github.com/Hawkynt/NativeForms/blob/main/LICENSE). The network layout is converted from d3-force (ISC — [THIRD-PARTY-NOTICE.d3-force.txt](https://github.com/Hawkynt/NativeForms/blob/main/NativeForms.Diagrams/THIRD-PARTY-NOTICE.d3-force.txt)), the Sankey layout from d3-sankey (BSD-3-Clause — [THIRD-PARTY-NOTICE.d3-sankey.txt](https://github.com/Hawkynt/NativeForms/blob/main/NativeForms.Diagrams/THIRD-PARTY-NOTICE.d3-sankey.txt)), the circle packing from d3-hierarchy (ISC — [THIRD-PARTY-NOTICE.d3-hierarchy.txt](https://github.com/Hawkynt/NativeForms/blob/main/NativeForms.Charting/THIRD-PARTY-NOTICE.d3-hierarchy.txt)).

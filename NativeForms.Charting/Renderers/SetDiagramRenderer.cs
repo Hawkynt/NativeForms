@@ -17,9 +17,7 @@ public sealed class SetDiagramRenderer : ShapeRenderer {
 
   private const int _MostSets = 12;
 
-  private record struct Set(int Series, int Point, string Name, double Value, Color Color) {
-    public double X, Y, Radius;
-  }
+  private readonly record struct Set(int Series, int Point, string Name, double Value, Color Color);
 
   private SetDiagramRenderer(ChartType type) => this.ChartType = type;
 
@@ -40,11 +38,12 @@ public sealed class SetDiagramRenderer : ShapeRenderer {
     if (sets.Length == 0)
       return;
 
+    var discs = new CircleSets.Disc[sets.Length];
     if (this.ChartType == ChartType.Venn)
-      Arrange(sets);
+      CircleSets.Arrange(discs);
     else
-      Relax(context, sets);
-    this.Draw(context, shapes, sets);
+      Relax(context, sets, discs);
+    this.Draw(context, shapes, sets, discs);
   }
 
   private static Set[] Sets(ChartRenderContext context, int most) {
@@ -75,28 +74,12 @@ public sealed class SetDiagramRenderer : ShapeRenderer {
     return -1;
   }
 
-  /// <summary>Circles of radius 1 whose middles are 1.1 apart.</summary>
-  private static void Arrange(Set[] sets) {
-    const double apart = 1.1;
-    for (var i = 0; i < sets.Length; ++i) {
-      sets[i].Radius = 1;
-      var angle = (sets.Length == 2 ? 180 + 180 * i : -90 + 120.0 * i) * Math.PI / 180;
-      var distance = sets.Length == 1 ? 0 : sets.Length == 2 ? apart / 2 : apart / Math.Sqrt(3);
-      (sets[i].X, sets[i].Y) = (distance * Math.Cos(angle), distance * Math.Sin(angle));
-    }
-  }
-
-  /// <summary>Moves circles by their areas until the pairs are as far apart as their overlaps ask.</summary>
-  private static void Relax(ChartRenderContext context, Set[] sets) {
+  /// <summary>Places circles as large as their values, with overlaps as large as what the pairs share.</summary>
+  private static void Relax(ChartRenderContext context, Set[] sets, CircleSets.Disc[] discs) {
     var count = sets.Length;
-    var most = 0d;
-    foreach (var set in sets)
-      most = Math.Max(most, set.Value);
-    for (var i = 0; i < count; ++i) {
-      sets[i].Radius = Math.Sqrt(sets[i].Value / most);
-      var angle = (-90 + 360.0 * i / count) * Math.PI / 180;
-      (sets[i].X, sets[i].Y) = (Math.Cos(angle), Math.Sin(angle));
-    }
+    var values = new double[count];
+    for (var i = 0; i < count; ++i)
+      values[i] = sets[i].Value;
 
     var shared = new double[count * count];
     foreach (var series in context.Series)
@@ -109,77 +92,22 @@ public sealed class SetDiagramRenderer : ShapeRenderer {
                 shared[i * count + k] = Math.Max(shared[i * count + k], point.Y);
             }
 
-    var wanted = new double[count * count];
-    for (var i = 0; i < count; ++i)
-      for (var k = 0; k < count; ++k)
-        if (i != k)
-          wanted[i * count + k] = Distance(sets[i].Radius, sets[k].Radius, shared[i * count + k] / most * Math.PI);
-
-    for (var step = 0; step < 600; ++step) {
-      // Sets nothing holds together drift to the middle in the first half.
-      if (step < 300)
-        for (var i = 0; i < count; ++i)
-          (sets[i].X, sets[i].Y) = (sets[i].X * 0.99, sets[i].Y * 0.99);
-      for (var i = 0; i < count; ++i)
-        for (var k = i + 1; k < count; ++k) {
-          double dx = sets[k].X - sets[i].X, dy = sets[k].Y - sets[i].Y, now = Math.Sqrt(dx * dx + dy * dy);
-          var target = wanted[i * count + k];
-          if (shared[i * count + k] <= 0 && now >= target)
-            continue;
-
-          if (now < 1e-6)
-            (dx, dy, now) = (1e-3 * (i + 1), 1e-3, 1e-3);
-          var move = (target - now) / now * 0.25;
-          (sets[i].X, sets[i].Y) = (sets[i].X - dx * move, sets[i].Y - dy * move);
-          (sets[k].X, sets[k].Y) = (sets[k].X + dx * move, sets[k].Y + dy * move);
-        }
-    }
+    CircleSets.Relax(discs, values, shared);
   }
 
-  /// <summary>How far apart two circles are whose overlap has the area <paramref name="area"/>; a little apart for none.</summary>
-  internal static double Distance(double a, double b, double area) {
-    if (area <= 0)
-      return (a + b) * 1.04;
-
-    var small = Math.Min(a, b);
-    double low = Math.Abs(a - b), high = a + b;
-    if (area >= Math.PI * small * small)
-      return low * 0.94;
-
-    for (var i = 0; i < 50; ++i) {
-      var middle = (low + high) / 2;
-      if (Lens(a, b, middle) > area)
-        low = middle;
-      else
-        high = middle;
-    }
-
-    return low;
-  }
-
-  /// <summary>The area two circles share.</summary>
-  internal static double Lens(double a, double b, double distance) {
-    if (distance >= a + b)
-      return 0;
-    if (distance <= Math.Abs(a - b))
-      return Math.PI * Math.Min(a, b) * Math.Min(a, b);
-
-    double x = (distance * distance + a * a - b * b) / (2 * distance), y = distance - x;
-    return a * a * Math.Acos(Math.Clamp(x / a, -1, 1)) - x * Math.Sqrt(Math.Max(0, a * a - x * x))
-      + b * b * Math.Acos(Math.Clamp(y / b, -1, 1)) - y * Math.Sqrt(Math.Max(0, b * b - y * y));
-  }
-
-  private void Draw(ChartRenderContext context, ChartShapes shapes, Set[] sets) {
+  private void Draw(ChartRenderContext context, ChartShapes shapes, Set[] sets, CircleSets.Disc[] discs) {
     var font = context.Chart!.Font;
     double left = double.MaxValue, top = double.MaxValue, right = double.MinValue, bottom = double.MinValue;
     var names = 0;
-    foreach (var set in sets) {
-      left = Math.Min(left, set.X - set.Radius);
-      right = Math.Max(right, set.X + set.Radius);
-      top = Math.Min(top, set.Y - set.Radius);
-      bottom = Math.Max(bottom, set.Y + set.Radius);
-      names = Math.Max(names, context.MeasureText(set.Name, font).Width);
+    foreach (var disc in discs) {
+      left = Math.Min(left, disc.X - disc.Radius);
+      right = Math.Max(right, disc.X + disc.Radius);
+      top = Math.Min(top, disc.Y - disc.Radius);
+      bottom = Math.Max(bottom, disc.Y + disc.Radius);
     }
+
+    foreach (var set in sets)
+      names = Math.Max(names, context.MeasureText(set.Name, font).Width);
 
     var bounds = context.Bounds;
     var line = context.MeasureText("0", font).Height;
@@ -192,29 +120,30 @@ public sealed class SetDiagramRenderer : ShapeRenderer {
 
     double middleX = bounds.X + bounds.Width / 2.0 - (left + right) / 2 * scale, middleY = bounds.Y + bounds.Height / 2.0 - (top + bottom) / 2 * scale;
     context.PlotArea = new((int)(middleX + left * scale), (int)(middleY + top * scale), (int)((right - left) * scale), (int)((bottom - top) * scale));
-    for (var i = 0; i < sets.Length; ++i)
-      (sets[i].X, sets[i].Y, sets[i].Radius) = (middleX + sets[i].X * scale, middleY + sets[i].Y * scale, sets[i].Radius * scale);
+    for (var i = 0; i < discs.Length; ++i)
+      (discs[i].X, discs[i].Y, discs[i].Radius) = (middleX + discs[i].X * scale, middleY + discs[i].Y * scale, discs[i].Radius * scale);
 
     // Large ones first, so a set inside another stays on top.
     var order = new int[sets.Length];
     for (var i = 0; i < order.Length; ++i)
       order[i] = i;
-    Array.Sort(order, (a, b) => sets[b].Radius != sets[a].Radius ? sets[b].Radius.CompareTo(sets[a].Radius) : a.CompareTo(b));
+    Array.Sort(order, (a, b) => discs[b].Radius != discs[a].Radius ? discs[b].Radius.CompareTo(discs[a].Radius) : a.CompareTo(b));
     foreach (var i in order) {
       ref readonly var set = ref sets[i];
-      shapes.Circle(set.Series, set.Point, new((int)Math.Round(set.X), (int)Math.Round(set.Y)), Math.Max(1, (int)Math.Round(set.Radius)), Color.FromArgb(context.Theme.IsHighContrast ? 60 : 90, set.Color), set.Color, context.Scale(2));
+      ref readonly var disc = ref discs[i];
+      shapes.Circle(set.Series, set.Point, new((int)Math.Round(disc.X), (int)Math.Round(disc.Y)), Math.Max(1, (int)Math.Round(disc.Radius)), Color.FromArgb(context.Theme.IsHighContrast ? 60 : 90, set.Color), set.Color, context.Scale(2));
     }
 
     Span<bool> inside = stackalloc bool[sets.Length];
     for (var i = 0; i < sets.Length; ++i) {
       ref readonly var set = ref sets[i];
-      this.Name(context, shapes, sets, i, line, gap);
+      this.Name(context, shapes, set.Name, discs, i, line, gap);
       if (!WantsLabel(context, context.Series[set.Series], context.Series[set.Series].Points.Items[set.Point]))
         continue;
 
       inside.Clear();
       inside[i] = true;
-      this.Value(context, shapes, sets, inside, set.Series, set.Point);
+      this.Value(context, shapes, discs, inside, set.Series, set.Point);
     }
 
     for (var s = 0; s < context.Series.Count; ++s)
@@ -233,15 +162,15 @@ public sealed class SetDiagramRenderer : ShapeRenderer {
         }
 
         if (known)
-          this.Value(context, shapes, sets, inside, s, p);
+          this.Value(context, shapes, discs, inside, s, p);
       }
   }
 
   /// <summary>A name outside its circle, on the side away from the others.</summary>
-  private void Name(ChartRenderContext context, ChartShapes shapes, Set[] sets, int index, int line, int gap) {
+  private void Name(ChartRenderContext context, ChartShapes shapes, string name, CircleSets.Disc[] sets, int index, int line, int gap) {
     ref readonly var set = ref sets[index];
     var font = context.Chart!.Font;
-    var size = context.MeasureText(set.Name, font);
+    var size = context.MeasureText(name, font);
     var bounds = context.Bounds;
     Rectangle best = default;
     var least = double.MaxValue;
@@ -264,11 +193,11 @@ public sealed class SetDiagramRenderer : ShapeRenderer {
     // A set inside another has its name in it.
     if (least > 1.2)
       best = new((int)(set.X - size.Width / 2.0), (int)(set.Y - set.Radius + gap), size.Width, line);
-    shapes.Text(set.Name, font, context.Theme.ControlText, best);
+    shapes.Text(name, font, context.Theme.ControlText, best);
   }
 
   /// <summary>How much of a box a circle covers, by its corners and middle: 0 to 1.</summary>
-  private static double Covered(Rectangle box, in Set set) {
+  private static double Covered(Rectangle box, in CircleSets.Disc set) {
     var hits = 0;
     foreach (var corner in (ReadOnlySpan<Point>)[box.Location, new(box.Right, box.Y), new(box.X, box.Bottom), new(box.Right, box.Bottom), new(box.X + box.Width / 2, box.Y + box.Height / 2)]) {
       double dx = corner.X - set.X, dy = corner.Y - set.Y;
@@ -280,24 +209,10 @@ public sealed class SetDiagramRenderer : ShapeRenderer {
   }
 
   /// <summary>A value in the middle of what is in all of the sets of <paramref name="inside"/> and none of the others.</summary>
-  private void Value(ChartRenderContext context, ChartShapes shapes, Set[] sets, ReadOnlySpan<bool> inside, int series, int point) {
-    double best = 0, atX = 0, atY = 0;
+  private void Value(ChartRenderContext context, ChartShapes shapes, CircleSets.Disc[] sets, ReadOnlySpan<bool> inside, int series, int point) {
     var plot = context.PlotArea;
-    const int steps = 48;
-    for (var row = 0; row <= steps; ++row)
-      for (var column = 0; column <= steps; ++column) {
-        double x = plot.X + plot.Width * column / (double)steps, y = plot.Y + plot.Height * row / (double)steps, room = double.MaxValue;
-        for (var i = 0; i < sets.Length; ++i) {
-          double dx = x - sets[i].X, dy = y - sets[i].Y;
-          var depth = sets[i].Radius - Math.Sqrt(dx * dx + dy * dy);
-          room = Math.Min(room, inside[i] ? depth : -depth);
-        }
-
-        // Of equal places the one nearest the middle of the first.
-        if (room > best + 1e-6)
-          (best, atX, atY) = (room, x, y);
-      }
-
+    var place = CircleSets.Deepest(sets, inside, plot.X, plot.Y, plot.Width, plot.Height);
+    double best = place.Radius, atX = place.X, atY = place.Y;
     if (best <= 0)
       return;
 

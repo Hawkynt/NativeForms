@@ -220,7 +220,7 @@ internal sealed class GeneralDiagramTests {
   }
 
   [Test]
-  public void Circles_duplicates_and_missing_parents_do_not_lose_a_node([Values(DiagramType.Tree, DiagramType.Dendrogram)] DiagramType type) {
+  public void Circles_duplicates_and_missing_parents_do_not_lose_a_node([Values(DiagramType.Tree, DiagramType.Dendrogram, DiagramType.OrgChart, DiagramType.MindMap, DiagramType.WBS, DiagramType.DecisionTree)] DiagramType type) {
     var diagram = DiagramSamples.Bare(type);
     diagram.HierarchyNodes.AddRange(
       new DiagramHierarchyNode("a", parentId: "b"), new DiagramHierarchyNode("b", parentId: "a"),
@@ -232,7 +232,8 @@ internal sealed class GeneralDiagramTests {
   }
 
   [Test]
-  public void A_deep_hierarchy_does_not_exhaust_the_stack([Values(DiagramType.Tree, DiagramType.Dendrogram)] DiagramType type) {
+  public void A_deep_hierarchy_does_not_exhaust_the_stack(
+      [Values(DiagramType.Tree, DiagramType.Dendrogram, DiagramType.OrgChart, DiagramType.MindMap, DiagramType.DecisionTree, DiagramType.Fishbone, DiagramType.CirclePacking)] DiagramType type) {
     var diagram = DiagramSamples.Bare(type);
     for (var i = 0; i < 20000; ++i)
       diagram.HierarchyNodes.Add(new($"n{i}", parentId: i == 0 ? null : $"n{i - 1}"));

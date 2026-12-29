@@ -1,6 +1,6 @@
 # DiagramControl
 
-> An owner-drawn diagram in its own package: Sankey, chord, arc, network, tree, dendrogram and flow chart, the twelve diagrams of UML, entity relationship and data flow, the C4 model, Git graphs, requirements, blocks, racks, networks, packets, registers and waveforms, each laid out from the data it is given. The reader zooms, pans, points and selects. For showing how things flow, depend and belong together; to let the user edit a graph, use [GraphView](graphview.md).
+> An owner-drawn diagram in its own package: Sankey, chord, arc, network, tree, dendrogram and flow chart, the twelve diagrams of UML, entity relationship and data flow, the C4 model, Git graphs, requirements, blocks, racks, networks, packets, registers and waveforms, circle packing, organizations, mind maps, work breakdown, Venn, fishbone, decision trees, matrix, SWOT, journeys, BPMN and Kanban, each laid out from the data it is given. The reader zooms, pans, points and selects. For showing how things flow, depend and belong together; to let the user edit a graph, use [GraphView](graphview.md).
 
 `Hawkynt.NativeForms.Diagrams.DiagramControl` · package: `Hawkynt.NativeForms.Diagrams` · strategy: **owner-drawn** · peer: `ICanvasPeer`
 
@@ -58,6 +58,18 @@ the chart package. The designer lists it in the toolbox under *Data & visualizat
 | `PacketDiagram` | `PacketFields` | Fields one after the other in rows of `PacketDiagramRenderer.BitsPerRow`; a field of many rows is cut short. |
 | `ByteField` | `ByteFields` | Fields over their bits; `ByteFieldRenderer.HighestBitFirst` turns the order round. |
 | `Waveform` | `Signals` | The signals of `TimingDiagram` alone. |
+| `CirclePacking` | `HierarchyNodes` | Circles in circles, a leaf as large as its `Value`; the legend names the top groups. |
+| `OrgChart` | `HierarchyNodes` | Boxes of one size, joined at right angles. `OrgChartRenderer.Orientation` turns it. |
+| `MindMap` | `HierarchyNodes` | The root in the middle, its branches right and left of it, a colour for each. |
+| `WBS` | `HierarchyNodes` | The first level side by side, all below in a column, numbered 1, 1.1, 1.1.1. |
+| `Fishbone` | `HierarchyNodes` | The root is the effect at the head, its children the bones, all below them causes. `FishboneRenderer.BoneAngle` leans the bones. |
+| `DecisionTree` | `HierarchyNodes` | Diamonds for what has children, boxes for outcomes; `Value` is the probability on the way to a node, 0.25 for 25 %. `DecisionTreeRenderer.Orientation` turns it. |
+| `VennDiagram` | `Sets`, `SetIntersections` | Circles that overlap. Once an intersection has a `Value`, circles and overlaps are as large as their values. |
+| `Matrix` | `MatrixItems`, `Quadrants` | Circles at `X` and `Y` (percent, from the lower left) in four quarters; the first quadrant element names quarters and axes. |
+| `SWOT` | `MatrixItems`, `Quadrants` | Four lists; `X` below 50 is left, `Y` from 50 up is above. |
+| `JourneyMap` | `JourneyStages` | Stages by `Order` with their actions, the `Score` of each, and the curve of the averages. |
+| `BPMN` | `BPMNElements`, `Edges` | Tasks, events and gateways from left to right in the lanes and pools their `LaneId` names; flows between pools, or to a pool, are dashed. The height in `Position` orders pools and lanes; without them it places the elements. |
+| `Kanban` | `KanbanColumns`, `KanbanCards` | Columns by `Order` with count and `WipLimit`; one over its limit has a red frame and a `!`. |
 
 An id that only edges or links name gets a node of that name. In a hierarchy a child names its parent in `ParentId` or
 stands in the parent's `Children`; a node whose parent is missing becomes a root.
@@ -79,6 +91,11 @@ stands in the parent's `Children`; a node whose parent is missing becomes a root
 | `DiagramRequirement`, `DiagramRequirementRelation` | What is asked for, and what a `DiagramRequirementRelationType` ties to it. |
 | `DiagramRack`, `DiagramRackDevice` | A rack and its units; a device from its lowest unit upwards. |
 | `DiagramPacketField`, `DiagramByteField` | A field by its length, and one by its first and last bit. |
+| `DiagramSet`, `DiagramSetIntersection` | A set with its `Size`, and what the sets of some ids share. |
+| `DiagramQuadrant`, `DiagramMatrixItem` | Names and colours of four quarters and their axes; an item by two measures. |
+| `DiagramJourneyStage`, `DiagramJourneyAction` | A stage and its `Actions`: who does what, and how it feels from -2 to 2. |
+| `DiagramBPMNElement` | A task, sub-process, event, gateway (`DiagramGatewayType`), lane or pool. |
+| `DiagramKanbanColumn`, `DiagramKanbanCard` | A column with its limit, and a card with its assignee. |
 
 A changed property or collection shows with the next paint; several changes lay out once.
 
@@ -168,4 +185,6 @@ control centres the picture and makes it smaller until it fits. One that does is
   picture, which allocates nothing.
 - The Sankey layout is converted from d3-sankey, the network from d3-force, the flow chart uses
   [`LayeredGraphLayout`](graphview.md) (Dagre) and routes its edges itself.
+- Circle packing and the circles of a Venn diagram are the same source as in the chart package, compiled into both;
+  neither package needs the other.
 - The network compares all pairs of nodes; a thousand nodes take a noticeable moment.

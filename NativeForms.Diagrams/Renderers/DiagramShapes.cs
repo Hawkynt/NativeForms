@@ -46,7 +46,8 @@ internal static class DiagramShapes {
 
     float width = text.Width + 24, height = text.Height + 16;
     switch (shape) {
-      case DiagramNodeShape.Circle: {
+      case DiagramNodeShape.Circle:
+      case DiagramNodeShape.Event: {
         var diameter = MathF.Sqrt(text.Width * text.Width + text.Height * text.Height) + 14;
         return new(diameter, diameter);
       }
@@ -54,6 +55,7 @@ internal static class DiagramShapes {
       case DiagramNodeShape.UseCase:
         return new(text.Width * 1.42f + 14, text.Height * 1.42f + 12);
       case DiagramNodeShape.Diamond:
+      case DiagramNodeShape.Gateway:
       case DiagramNodeShape.Decision:
         // A text in the middle of a diamond fits when w/W + h/H is at most 1.
         return new(text.Width * 1.5f + 28, text.Height * 3f + 14);
@@ -99,11 +101,13 @@ internal static class DiagramShapes {
   public static void Draw(DiagramScene scene, DiagramNodeShape shape, RectangleF box, Color fill, Color stroke, float width = 1.5f) {
     switch (shape) {
       case DiagramNodeShape.Rectangle:
+      case DiagramNodeShape.Pool:
       case DiagramNodeShape.SystemBoundary:
       case DiagramNodeShape.Port:
         scene.Rectangle(box, fill, stroke, width);
         return;
       case DiagramNodeShape.Circle:
+      case DiagramNodeShape.Event:
       case DiagramNodeShape.Ellipse:
       case DiagramNodeShape.UseCase:
       case DiagramNodeShape.EntryPoint:
@@ -292,7 +296,7 @@ internal static class DiagramShapes {
     float x = box.X + box.Width / 2, y = box.Y + box.Height / 2;
     var slant = Math.Min(_Slant, box.Width / 3);
     ReadOnlySpan<PointF> points = shape switch {
-      DiagramNodeShape.Diamond or DiagramNodeShape.Decision or DiagramNodeShape.Choice or DiagramNodeShape.MergeNode => [new(x, box.Y), new(box.Right, y), new(x, box.Bottom), new(box.X, y)],
+      DiagramNodeShape.Diamond or DiagramNodeShape.Gateway or DiagramNodeShape.Decision or DiagramNodeShape.Choice or DiagramNodeShape.MergeNode => [new(x, box.Y), new(box.Right, y), new(x, box.Bottom), new(box.X, y)],
       DiagramNodeShape.Triangle => [new(x, box.Y), new(box.Right, box.Bottom), new(box.X, box.Bottom)],
       DiagramNodeShape.Hexagon => [new(box.X + slant, box.Y), new(box.Right - slant, box.Y), new(box.Right, y), new(box.Right - slant, box.Bottom), new(box.X + slant, box.Bottom), new(box.X, y)],
       DiagramNodeShape.Parallelogram => [new(box.X + slant, box.Y), new(box.Right, box.Y), new(box.Right - slant, box.Bottom), new(box.X, box.Bottom)],
@@ -309,7 +313,7 @@ internal static class DiagramShapes {
   /// <summary>Where the way from <paramref name="outside"/> to <paramref name="inside"/> first meets the outline.</summary>
   public static PointF Border(DiagramNodeShape shape, RectangleF box, PointF inside, PointF outside) {
     float dx = inside.X - outside.X, dy = inside.Y - outside.Y;
-    if (shape is DiagramNodeShape.Circle or DiagramNodeShape.Ellipse or DiagramNodeShape.UseCase or DiagramNodeShape.InitialState or DiagramNodeShape.FinalState
+    if (shape is DiagramNodeShape.Circle or DiagramNodeShape.Event or DiagramNodeShape.Ellipse or DiagramNodeShape.UseCase or DiagramNodeShape.InitialState or DiagramNodeShape.FinalState
         or DiagramNodeShape.ShallowHistory or DiagramNodeShape.DeepHistory or DiagramNodeShape.Junction or DiagramNodeShape.EntryPoint or DiagramNodeShape.ExitPoint
         or DiagramNodeShape.Interface or DiagramNodeShape.Router or DiagramNodeShape.LoadBalancer) {
       float rx = box.Width / 2, ry = box.Height / 2;

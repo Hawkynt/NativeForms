@@ -472,7 +472,7 @@ internal sealed class LayeredDiagram {
   }
 
   private float Reach(RectangleF box, int node) => _shapes[node] switch {
-    DiagramNodeShape.Rectangle or DiagramNodeShape.RoundedRectangle or DiagramNodeShape.Cylinder or DiagramNodeShape.Document or DiagramNodeShape.Action
+    DiagramNodeShape.Rectangle or DiagramNodeShape.RoundedRectangle or DiagramNodeShape.Task or DiagramNodeShape.Pool or DiagramNodeShape.Cylinder or DiagramNodeShape.Document or DiagramNodeShape.Action
       or DiagramNodeShape.SystemBoundary or DiagramNodeShape.Component or DiagramNodeShape.DataStore or DiagramNodeShape.Fork or DiagramNodeShape.Join => box.Width * 0.38f,
     DiagramNodeShape.Parallelogram or DiagramNodeShape.Hexagon or DiagramNodeShape.ManualInput or DiagramNodeShape.Package
       or DiagramNodeShape.AcceptEvent or DiagramNodeShape.SendSignal => box.Width * 0.3f,
