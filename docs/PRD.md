@@ -2955,7 +2955,7 @@ keeps every line; it lives in a package of its own, so nobody else pays for it, 
         in the toolkit.
   - [x] **Accessibility-tree tests per backend** (#270): `AccessibilityTreeTests` dumps the tree of real
         windows as assistive technology reads it (AT-SPI over D-Bus on Linux, the UI Automation client on
-        Windows, the NSAccessibility attributes on macOS through the gallery's `--a11y-tree` switch) and
+        Windows, an AXUIElement client of a gallery process (`--a11y-show`) on macOS) and
         compares it with committed per-platform snapshots: one window per control, the gallery's Basics
         page, and a pass over every gallery page that fails on an unknown role or an unnamed button,
         check box, radio button, link, tab or menu item. Reading the GTK tree back this way found 20 of the
