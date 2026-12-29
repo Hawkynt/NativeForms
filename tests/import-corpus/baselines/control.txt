@@ -16,9 +16,10 @@ Company.ControlLibrary1.csproj | api | System.Windows.Forms.Control.ClientSize |
 Company.ControlLibrary1.csproj | api | System.Windows.Forms.UserControl | 1
 Company.ControlLibrary1.csproj | build | Succeeded | 1
 Company.ControlLibrary1.csproj | forms | 1 | 1
-UserControl1.Designer.cs | ClientSize | Mapped | 1
-UserControl1.Designer.cs | Dispose | Adjusted | 1
-UserControl1.Designer.cs | components | Mapped | 1
+UserControl1.Designer.cs | ClientSize | Mapped | 2
+UserControl1.Designer.cs | Dispose | Adjusted | 2
+UserControl1.Designer.cs | UserControl.AutoScaleMode | Adjusted | 1
+UserControl1.Designer.cs | components | Mapped | 2
 UserControl1.Designer.cs | source | UserControl | 1
 UserControl1.Designer.cs | this.AutoScaleMode | Adjusted | 1
 UserControl1.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1

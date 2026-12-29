@@ -62,8 +62,48 @@ public static class WinFormsConverter {
       bool keepFrameworkFont = false, bool implicitUsings = false, GeneratorInputs? generated = null, IEnumerable<string>? accessors = null, string project = "",
       bool formsUsing = false, IEnumerable<string>? symbols = null) {
     ArgumentNullException.ThrowIfNull(sources);
-    var options = CSharpParseOptions.Default.WithPreprocessorSymbols(symbols ?? []);
+    var own = (symbols ?? []).ToHashSet(StringComparer.Ordinal);
     report ??= new();
+    var result = Build(own, report);
+    // What these constants switch off, from a conversion with those that switch it on (#1145).
+    if (ConditionalCode.Builds(sources, own, report, project, cancellationToken) is not { Count: > 0 } builds)
+      return result;
+
+    var others = builds.Select(b => (Build: b, Result: Build(b.Symbols, new()))).ToArray();
+    var files = new Dictionary<string, string>(result.Files, ProjectImporter.Paths);
+    foreach (var (file, text) in result.Files) {
+      var texts = others.Where(o => o.Result.Files.ContainsKey(file)).Select(o => (o.Build, o.Result.Files[file])).ToArray();
+      if (!file.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || texts.All(t => t.Item2 == text))
+        continue;
+      if (ConditionalCode.Merge(text, own, texts, cancellationToken) is { } merged)
+        files[file] = merged;
+      else
+        report.Add(new(file, 0, "#if", MigrationOutcome.NeedsAttention,
+          $"Code compiled only with {string.Join(" or with ", builds.Select(b => b.Condition))} keeps its Windows Forms names: its conversion does not line up with the rest of the file. Port it by hand."));
+    }
+
+    var known = report.Items.ToHashSet();
+    foreach (var (build, other) in others) {
+      foreach (var entry in ConditionalCode.Entries(other.Report, known, build, own, sources, other.Files, cancellationToken))
+        report.Add(entry);
+      known.UnionWith(other.Report.Items);
+    }
+    return result with {
+      Files = files,
+      UsesCompat = result.UsesCompat || others.Any(o => o.Result.UsesCompat),
+      UsesCharting = result.UsesCharting || others.Any(o => o.Result.UsesCharting),
+      UsesSuites = [.. result.UsesSuites.Union(others.SelectMany(o => o.Result.UsesSuites))],
+    };
+
+    WinFormsConversionResult Build(IReadOnlyCollection<string> constants, MigrationReport entries)
+      => ConvertBuild(sources, referenced, referencedConverted, referenceDirectory, entries, cancellationToken, mapping, keepFrameworkFont, implicitUsings, generated, accessors, project, formsUsing, constants);
+  }
+
+  /// <summary>Converts the sources as one build compiles them, with <paramref name="symbols"/> defined.</summary>
+  private static WinFormsConversionResult ConvertBuild(IReadOnlyDictionary<string, string> sources, IReadOnlyCollection<string> referenced,
+      IReadOnlyCollection<string> referencedConverted, string? referenceDirectory, MigrationReport report, CancellationToken cancellationToken, WinFormsMapping? mapping,
+      bool keepFrameworkFont, bool implicitUsings, GeneratorInputs? generated, IEnumerable<string>? accessors, string project, bool formsUsing, IReadOnlyCollection<string> symbols) {
+    var options = CSharpParseOptions.Default.WithPreprocessorSymbols(symbols);
     mapping ??= WinFormsMapping.Default;
     // A suite imported as source keeps its own types, here and in the projects that reference it (#1018).
     var declared = WinFormsThirdParty.Declared(sources.Where(s => s.Key.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).Select(s => s.Value).Concat(referenced), cancellationToken);
