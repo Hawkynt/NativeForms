@@ -12,6 +12,9 @@ namespace Hawkynt.NativeForms.Design;
 internal sealed partial class WinFormsRewriter {
   private const string Shim = GdiPlusMapping.ShimNamespace;
   private const string DrawingGraphics = "System.Drawing.Graphics";
+
+  /// <summary>Whether a type is GDI+'s <c>Graphics</c>, also where it is declared nullable, as <c>PrintPageEventArgs.Graphics</c> is.</summary>
+  private static bool IsGraphics(ITypeSymbol? type) => type?.ToDisplayString().TrimEnd('?') == DrawingGraphics;
   private static readonly GdiPlusMapping Drawing = GdiPlusMapping.Default;
   private bool _drawing;
   private string? _drawingMethod;
@@ -93,7 +96,7 @@ internal sealed partial class WinFormsRewriter {
           }
 
           var type = symbol switch { IMethodSymbol m => m.ReturnType, IPropertySymbol p => p.Type, _ => null };
-          if (type?.ToDisplayString() != DrawingGraphics)
+          if (!IsGraphics(type))
             break;
           draws = true;
           // A member the project declares itself returns the converted Graphics already.
@@ -352,12 +355,12 @@ internal sealed partial class WinFormsRewriter {
     var arguments = visited.ArgumentList.Arguments;
     for (var i = 0; i < arguments.Count; ++i) {
       var graphics = node.ArgumentList.Arguments[i].Expression;
-      if (model.GetTypeInfo(graphics).Type?.ToDisplayString() == DrawingGraphics)
+      if (IsGraphics(model.GetTypeInfo(graphics).Type))
         arguments = arguments.Replace(arguments[i], arguments[i].WithExpression(this.SurfaceOf(graphics, arguments[i].Expression)));
     }
     return visited.WithArgumentList(visited.ArgumentList.WithArguments(arguments));
 
-    static bool TakesSurface(IMethodSymbol m) => m.Parameters.Any(p => p.Type.Name == "IGraphics" || p.Type.ToDisplayString() == DrawingGraphics);
+    static bool TakesSurface(IMethodSymbol m) => m.Parameters.Any(p => p.Type.Name == "IGraphics" || IsGraphics(p.Type));
   }
 
   /// <summary>A control's <c>CreateGraphics()</c> as the package's Graphics around the toolkit's <c>ControlGraphics</c>, which it disposes with itself.</summary>
@@ -370,7 +373,7 @@ internal sealed partial class WinFormsRewriter {
 
   private static bool IsCreateGraphics(ISymbol? symbol)
     => symbol is IMethodSymbol { Name: "CreateGraphics", Parameters.Length: 0, ReturnType: var type, ContainingType: var owner }
-       && type.ToDisplayString() == DrawingGraphics && !GdiPlusMapping.IsDrawingType(owner.OriginalDefinition.ToDisplayString());
+       && IsGraphics(type) && !GdiPlusMapping.IsDrawingType(owner.OriginalDefinition.ToDisplayString());
 
   /// <summary>Whether the solution declares the type, here or in a project this one references.</summary>
   private static bool IsOwn(INamedTypeSymbol type) => type.Locations.Any(static l => l.IsInSource) || type.ContainingAssembly?.Name == WinFormsConverter.ReferencedProjects;
@@ -378,7 +381,7 @@ internal sealed partial class WinFormsRewriter {
   private static bool IsSurface(SemanticModel model, MemberAccessExpressionSyntax node)
     => node.Name.Identifier.ValueText == "Graphics"
        && model.GetSymbolInfo(node).Symbol is IPropertySymbol { Type: var type, ContainingType: var owner } && !IsOwn(owner)
-       && type.ToDisplayString() == DrawingGraphics && !GdiPlusMapping.IsDrawingType(owner.OriginalDefinition.ToDisplayString());
+       && IsGraphics(type) && !GdiPlusMapping.IsDrawingType(owner.OriginalDefinition.ToDisplayString());
 
   /// <summary>The local a block-bodied handler wraps its parameter's surface in, or <see langword="null"/> when it has no block to hold it.</summary>
   private string? SurfaceLocal(ExpressionSyntax receiver) {

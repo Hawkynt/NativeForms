@@ -355,15 +355,71 @@ internal sealed class WinFormsConversionTests {
       Assert.That(converted, Does.Not.Contain("System.Windows.Forms.").And.Not.Contain("System.Drawing.Printing."));
       Assert.That(converted, Does.Contain("Hawkynt.NativeForms.Printing.PrintDocument"));
       Assert.That(converted, Does.Contain("this.document.BeginPrint += this.OnBeginPrint;"));
-      Assert.That(converted.ReplaceLineEndings("\n"), Does.Contain("#if WINFORMS_ORIGINAL\nthis.document.PrintPage += this.OnPrintPage;\n#endif"), "the GDI+ page drawing waits for its port");
+      Assert.That(converted, Does.Contain("this.document.PrintPage += this.OnPrintPage;").And.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(code, Does.Contain("__graphics.DrawString(\"Page \"").And.Contain("Graphics(e.Graphics)").And.Not.Contain("WINFORMS_ORIGINAL"), "the page is drawn by the converted handler (#1168)");
       Assert.That(converted, Does.Contain("this.printDialog.UseEXDialog = true;").And.Contain("this.preview.Zoom = 0.5D;"));
       Assert.That(code, Does.Contain("using Hawkynt.NativeForms.Printing;"));
       Assert.That(code, Does.Contain("OnBeginPrint(object sender, PrintEventArgs e)").And.Contain("document.Print();"));
       Assert.That(doc.Diagnostics, Is.Empty, converted);
       Assert.That(doc.FindComponent("document"), Is.Not.Null);
       var attention = result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).ToList();
-      Assert.That(attention.Select(i => i.Item), Is.EqualTo(new[] { "OnPrintPage", "CS1061" }), "only the page drawing and its subscription wait for the port: " + string.Join("\n", attention.Select(i => i.Item + ": " + i.Detail)));
-      Assert.That(result.Report.Items.Single(i => i.Item == "OnPrintPage").Original, Does.Contain("DrawString"));
+      Assert.That(attention.Select(i => i.Item + ": " + i.Detail), Is.Empty);
+    });
+  }
+
+  // #1168: what a control is to components of .NET that raise their events elsewhere, and a page laid out with GDI+.
+  [Test]
+  public void Given_a_timer_and_a_page_handler_When_converted_Then_both_compile_whole() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Clock.Designer.cs"] = """
+        namespace Store;
+        partial class Clock {
+          private void InitializeComponent() {
+            this.timer = new System.Timers.Timer();
+            this.document = new System.Drawing.Printing.PrintDocument();
+            ((System.ComponentModel.ISupportInitialize)(this.timer)).BeginInit();
+            this.SuspendLayout();
+            this.timer.Enabled = true;
+            this.timer.SynchronizingObject = this;
+            this.timer.Elapsed += new System.Timers.ElapsedEventHandler(this.OnElapsed);
+            this.document.PrintPage += new System.Drawing.Printing.PrintPageEventHandler(this.OnPage);
+            this.Name = "Clock";
+            ((System.ComponentModel.ISupportInitialize)(this.timer)).EndInit();
+            this.ResumeLayout(false);
+          }
+          private System.Timers.Timer timer;
+          private System.Drawing.Printing.PrintDocument document;
+        }
+        """,
+      ["Clock.cs"] = """
+        using System;
+        using System.Drawing;
+        using System.Drawing.Printing;
+        using System.IO;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Clock : Form {
+          private readonly FileSystemWatcher _watcher = new FileSystemWatcher();
+          public Clock() { InitializeComponent(); _watcher.SynchronizingObject = this; if (Text.Length > 100) _watcher.SynchronizingObject = null; }
+          private void OnElapsed(object sender, System.Timers.ElapsedEventArgs e) { Text = e.SignalTime.ToString(); }
+          private void OnPage(object sender, PrintPageEventArgs ev) {
+            Rectangle place = new Rectangle(ev.MarginBounds.X, ev.MarginBounds.Y, ev.MarginBounds.Width, ev.MarginBounds.Height);
+            Font font = new Font("Times New Roman", 16);
+            SizeF size = ev.Graphics.MeasureString("Two on a page", font);
+            place.Height = (int)size.Height;
+            StringFormat format = new StringFormat();
+            format.Alignment = StringAlignment.Center;
+            ev.Graphics.DrawString("Two on a page", font, Brushes.Black, place, format);
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Clock.Designer.cs"], Does.Contain("this.timer.SynchronizingObject = new global::Hawkynt.NativeForms.WinForms.SynchronizeInvoke(this);"));
+      Assert.That(result.Files["Clock.cs"], Does.Contain("_watcher.SynchronizingObject = new global::Hawkynt.NativeForms.WinForms.SynchronizeInvoke(this);").And.Contain("_watcher.SynchronizingObject = null;"));
+      Assert.That(string.Join("\n", result.Files.Values), Does.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
     });
   }
 

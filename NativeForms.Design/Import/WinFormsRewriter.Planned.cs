@@ -123,7 +123,7 @@ internal sealed partial class WinFormsRewriter {
 
     var arguments = visited.ArgumentList.Arguments;
     for (var i = 0; i < arguments.Count; ++i)
-      if (model.GetTypeInfo(node.ArgumentList.Arguments[i].Expression).Type?.ToDisplayString() == DrawingGraphics)
+      if (IsGraphics(model.GetTypeInfo(node.ArgumentList.Arguments[i].Expression).Type))
         arguments = arguments.Replace(arguments[i], arguments[i].WithExpression(this.SurfaceOf(node.ArgumentList.Arguments[i].Expression, arguments[i].Expression)));
     return visited.WithArgumentList(visited.ArgumentList.WithArguments(arguments));
   }

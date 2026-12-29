@@ -398,6 +398,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return recoloured;
     this.NoteLoss(node);
     var visited = (AssignmentExpressionSyntax)base.VisitAssignmentExpression(node)!;
+    if (this.SynchronizingObject(node, visited) is { } synchronized)
+      return synchronized;
     if (this.CellStyleMemberAssignment(node, visited) is { } copied)
       return copied;
     if (node.Kind() is SyntaxKind.AddAssignmentExpression or SyntaxKind.SubtractAssignmentExpression

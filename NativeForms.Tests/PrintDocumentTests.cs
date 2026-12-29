@@ -186,6 +186,29 @@ internal sealed class PrintDocumentTests {
     Assert.That(size, Is.EqualTo(new Size(30, 17)));
   }
 
+  // #1168: what the WinForms import makes of a handler that draws its page with GDI+.
+  [Test]
+  public void Given_APageDrawnThroughTheCompatibilityGraphics_Then_TextAndShapesReachTheJobInPageUnits() {
+    var system = new HeadlessPrintSystem();
+    var document = new PrintDocument(new HeadlessBackend { PrintSystem = system });
+    var (direct, wrapped) = (SizeF.Empty, SizeF.Empty);
+    document.PrintPage += (_, e) => {
+      using var graphics = new Hawkynt.NativeForms.WinForms.Drawing.Graphics(e.Graphics);
+      direct = e.Graphics.MeasureText("Two on a page", _font);
+      wrapped = graphics.MeasureString("Two on a page", _font);
+      graphics.FillRectangle(Hawkynt.NativeForms.WinForms.Drawing.Brushes.Red, new Rectangle(100, 100, 200, 50));
+      graphics.DrawString("Two on a page", _font, Hawkynt.NativeForms.WinForms.Drawing.Brushes.Black, e.MarginBounds);
+    };
+
+    document.Print();
+
+    var drawn = system.Jobs.Single().Pages.Single().Output.Operations;
+    Assert.Multiple(() => {
+      Assert.That(wrapped.Height, Is.EqualTo(direct.Height).Within(direct.Height / 4));
+      Assert.That(drawn, Has.Some.Contains("Two on a page").And.Some.Contains("FFFF0000 100,100,200,50"), string.Join("\n", drawn));
+    });
+  }
+
   [Test]
   public void Given_ARecording_When_Rendered_Then_EdgesThicknessAndFontsScaleAndTheOffsetApplies() {
     var document = new PrintDocument(new HeadlessBackend());

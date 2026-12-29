@@ -137,7 +137,7 @@ internal sealed partial class WinFormsRewriter {
     var arguments = visited.Arguments;
     for (var i = 0; i < arguments.Count; ++i) {
       var graphics = original.Arguments[i].Expression;
-      if (model.GetTypeInfo(graphics).Type?.ToDisplayString() != DrawingGraphics)
+      if (!IsGraphics(model.GetTypeInfo(graphics).Type))
         continue;
 
       arguments = arguments.Replace(arguments[i], arguments[i].WithExpression(this.SurfaceOf(graphics, arguments[i].Expression)));
@@ -186,6 +186,21 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>
+  /// <c>timer.SynchronizingObject = this</c>, of a timer, a file watcher or a process: a control goes in as the package's
+  /// <c>SynchronizeInvoke</c>, whose events come on the UI thread (#1168). <see langword="null"/> for any other assignment.
+  /// </summary>
+  private AssignmentExpressionSyntax? SynchronizingObject(AssignmentExpressionSyntax node, AssignmentExpressionSyntax visited) {
+    if (!node.IsKind(SyntaxKind.SimpleAssignmentExpression) || DesignValue.LastIdentifier(node.Left) != "SynchronizingObject"
+        || model.GetSymbolInfo(node.Left).Symbol is not IPropertySymbol { Type: var type } || type.ToDisplayString().TrimEnd('?') != "System.ComponentModel.ISynchronizeInvoke"
+        || !Derives(model.GetTypeInfo(node.Right).Type, Forms + ".Control"))
+      return null;
+
+    this.Record(node, "SynchronizingObject", "Hand the control in as SynchronizeInvoke: the events come on the UI thread.");
+    this.UsesCompat = true;
+    return visited.WithRight(ParseExpression($"new global::{WinFormsMapping.CompatNamespace}.SynchronizeInvoke({visited.Right.WithoutTrivia()})").WithTriviaFrom(node.Right));
+  }
+
+  /// <summary>
   /// <c>Invoke</c>/<c>BeginInvoke(Delegate, params object[])</c> with a void delegate of one to three parameters, as the
   /// toolkit's generic overload: the arguments are evaluated at the call, each cast to its parameter's type (#578).
   /// </summary>
@@ -230,7 +245,7 @@ internal sealed partial class WinFormsRewriter {
   /// </summary>
   private InvocationExpressionSyntax? ImageListDraw(InvocationExpressionSyntax node, InvocationExpressionSyntax visited) {
     if (!_drawing || model.GetSymbolInfo(node).Symbol is not IMethodSymbol { Name: "Draw", ContainingType: var owner, Parameters: [{ Type: var first }, ..] }
-        || owner.ToDisplayString() != Forms + ".ImageList" || first.ToDisplayString() != DrawingGraphics
+        || owner.ToDisplayString() != Forms + ".ImageList" || !IsGraphics(first)
         || node.ArgumentList.Arguments is not [var graphics, ..] || visited.ArgumentList.Arguments is not [var converted, ..])
       return null;
 

@@ -1821,14 +1821,14 @@ public sealed partial class WinFormsMapping {
 
 
     // Printing (#353). PrintDocument keeps its System.Drawing.Printing shape in Hawkynt.NativeForms.Printing;
-    // a PrintPage handler draws through IGraphics, so GDI+ calls in its body are #470's to translate.
+    // a PrintPage handler draws through IGraphics, and GDI+ calls in its body are converted as in any paint handler (#470).
     Map("System.Drawing.Printing.PrintDocument", Component, "Printing.PrintDocument") with {
       Properties = [
         ..Same("DocumentName", "OriginAtMargins"),
       ],
       Events = [
         ..Same("BeginPrint", "EndPrint", "QueryPageSettings"),
-        SameWith("PrintPage", "The handler draws on PrintPageEventArgs.Graphics, an IGraphics in hundredths of an inch; GDI+ calls in its body need the System.Drawing translation (#470)."),
+        SameWith("PrintPage", "The handler draws on PrintPageEventArgs.Graphics, an IGraphics in hundredths of an inch; GDI+ calls in its body are converted (#470)."),
       ],
     },
     Map("PrintDialog", "CommonDialog", "PrintDialog") with {
