@@ -910,9 +910,16 @@ public partial class Chart {
     };
   }
 
-  /// <summary>Whether a label stands too near to an end of its axis for <see cref="ChartLabelStyle.IsEndLabelVisible"/>.</summary>
-  private static bool IsEndLabel(ChartAxis axis, double value, double distance)
-    => !axis.LabelStyle.IsEndLabelVisible && axis.Layout.Slots == 0 && (value - axis.Layout.Min <= distance / 2 || axis.Layout.Max - value <= distance / 2);
+  /// <summary>
+  /// Whether a label is one <see cref="ChartLabelStyle.IsEndLabelVisible"/> hides. The labels of numbers have ends only
+  /// where the first stands at the start of the axis: otherwise it sets <paramref name="hidden"/> to <see langword="false"/>.
+  /// </summary>
+  private static bool IsEndLabel(ChartAxis axis, double value, double distance, ref bool hidden) {
+    var layout = axis.Layout;
+    if (hidden && layout.Count == 0 && value - layout.Min is var way && way > distance * 1e-9 && way < distance && !(axis.ScaleType == ChartScaleType.DateTime || ChartIntervals.IsDate(layout.ValueType)))
+      hidden = false;
+    return hidden && (value - layout.Min <= distance / 2 || layout.Max - value <= distance / 2);
+  }
 
   /// <summary>The ticks of the category axis: one per slot, or every interval of the range.</summary>
   private void TickLabels(ChartRenderContext context, ChartAxis axis) {
@@ -932,9 +939,10 @@ public partial class Chart {
     }
 
     layout.OwnLabels = axis.LabelStyle.HasOwnInterval || !axis.LabelStyle.IsEndLabelVisible;
+    var hidden = !axis.LabelStyle.IsEndLabelVisible && layout.Slots == 0;
     for (var walk = ChartIntervals.Walk(axis, axis.LabelStyle); layout.Count < 500 && walk.MoveNext();) {
       var value = walk.Current;
-      if (IsEndLabel(axis, value, walk.Distance))
+      if (IsEndLabel(axis, value, walk.Distance, ref hidden))
         continue;
 
       layout.Add(value, context.IsCategorical ? this.CategoryLabel(context, (int)value, allIndexed)
@@ -968,8 +976,9 @@ public partial class Chart {
     // A renderer's own texts (names of rows, dates) give way to a format the axis sets.
     var renderer = context.GroupCount == 1 && string.IsNullOrEmpty(axis.LabelStyle.Format) && axis.ScaleType == ChartScaleType.Linear ? context.Use(0) : null;
     layout.OwnLabels = axis.LabelStyle.HasOwnInterval || !axis.LabelStyle.IsEndLabelVisible;
+    var hidden = !axis.LabelStyle.IsEndLabelVisible && layout.Slots == 0;
     for (var walk = ChartIntervals.Walk(axis, axis.LabelStyle); layout.Count < 500 && walk.MoveNext();)
-      if (!IsEndLabel(axis, walk.Current, walk.Distance))
+      if (!IsEndLabel(axis, walk.Current, walk.Distance, ref hidden))
         layout.Add(walk.Current, renderer?.FormatAxisValue(context, walk.Current) ?? axis.FormatValue(walk.Current));
   }
 

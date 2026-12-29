@@ -515,7 +515,10 @@ public sealed class ChartLabelStyle : ChartIntervalElement {
   /// <summary>Labels at the values of the axis.</summary>
   public ChartLabelStyle() : base(ChartIntervalType.NotSet) { }
 
-  /// <summary>Whether labels less than half an interval from the ends of the axis are shown.</summary>
+  /// <summary>
+  /// Whether the labels at the ends of the axis are shown. Labels of numbers have ends only where the first stands at the
+  /// start of the axis; dates less than half an interval from an end count as one.
+  /// </summary>
   public bool IsEndLabelVisible {
     get => field;
     set => this.Set(ref field, value);
