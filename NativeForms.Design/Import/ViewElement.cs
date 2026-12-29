@@ -1,0 +1,257 @@
+using System.Globalization;
+using System.Text;
+
+namespace Hawkynt.NativeForms.Design;
+
+/// <summary>An element of a view as the conversion asks for it: of XAML, on the XAML model, or of a WebForms page.</summary>
+internal abstract class ViewElement(string kind, int line) {
+  internal string Kind => kind;
+  internal int Line => line;
+
+  /// <summary>The elements in it, without those that only have its text.</summary>
+  internal abstract IReadOnlyList<ViewElement> Children { get; }
+
+  /// <summary>Its place in a grid.</summary>
+  internal (int Row, int Column, int RowSpan, int ColumnSpan) Cell { get; set; } = (0, 0, 1, 1);
+
+  /// <summary>The literal value of a member; <see langword="null"/> when it is not set or not a literal.</summary>
+  internal abstract string? Get(string name);
+
+  /// <summary>The line of a member, or of the element without it.</summary>
+  internal virtual int LineOf(string name) => line;
+
+  /// <summary>A length or a number.</summary>
+  internal abstract int Number(string name, int fallback = 0);
+
+  /// <summary>The text it shows: the first of the members that is set, else the text in it.</summary>
+  internal abstract string? Caption(params ReadOnlySpan<string> names);
+
+  /// <summary>Distances from the four sides; <see langword="null"/> when they are not set.</summary>
+  internal abstract XamlThickness? Spacing(string name);
+
+  /// <summary>The heights of a grid's <c>Row</c>s or the widths of its <c>Column</c>s.</summary>
+  internal virtual IReadOnlyList<XamlGridLength> Tracks(string axis) => [];
+
+  /// <summary>Reports what the conversion did not ask for.</summary>
+  internal abstract void Review(MarkupView view);
+
+  private protected static int Whole(double value) => (int)Math.Clamp(Math.Round(value), -32000, 32000);
+}
+
+/// <summary>An element the conversion adds: a stack around several roots, a label for text beside elements, a grid for labels in one cell.</summary>
+internal sealed class AddedElement(string kind, int line, params IReadOnlyList<ViewElement> children) : ViewElement(kind, line) {
+  internal string? Text { get; init; }
+  internal IReadOnlyList<XamlGridLength> Rows { get; init; } = [];
+  internal override IReadOnlyList<ViewElement> Children => children;
+  internal override string? Get(string name) => null;
+  internal override int Number(string name, int fallback = 0) => fallback;
+  internal override string? Caption(params ReadOnlySpan<string> names) => this.Text;
+  internal override XamlThickness? Spacing(string name) => null;
+  internal override IReadOnlyList<XamlGridLength> Tracks(string axis) => axis == "Row" ? this.Rows : [];
+
+  internal override void Review(MarkupView view) {
+  }
+}
+
+/// <summary>An element of a XAML file. It remembers which members were asked for, so that the report has the others.</summary>
+internal sealed class XamlViewElement : ViewElement {
+  private readonly XamlDocument _document;
+  private readonly XamlObject _node;
+  private readonly HashSet<XamlMember> _read = [];
+  private readonly List<XamlObject> _formatted = [];
+  private readonly List<XamlViewElement> _tracks = [];
+
+  internal XamlViewElement(XamlDocument document, XamlObject node) : base(node.Type.Name, node.Position.Line) {
+    (_document, _node) = (document, node);
+    this.Cell = (this.Number("Grid.Row"), this.Number("Grid.Column"), this.Number("Grid.RowSpan", 1), this.Number("Grid.ColumnSpan", 1));
+  }
+
+  private XamlMember? Find(string name) => name.IndexOf('.') is > 0 and var dot ? _node.Attached(name[..dot], name[(dot + 1)..]) : name switch {
+    "Name" => _node.Directive(name) ?? _node[name],
+    "Class" => _node.Directive(name),
+    _ => _node[name],
+  };
+
+  internal override int LineOf(string name) => this.Find(name)?.Position.Line ?? this.Line;
+
+  /// <summary>A member's value by its type; <see langword="null"/> when it is not set, no literal, or not one its type takes.</summary>
+  private object? Value(string name) {
+    if (this.Find(name) is not { Value: XamlText text } member)
+      return null;
+    if (member.Kind == XamlMemberKind.Directive) {
+      _read.Add(member);
+      return text.Text;
+    }
+
+    var value = _document.Value(_node, member.Name, member.Owner?.Name);
+    // A value its type does not take has its report entry already.
+    if (value is null)
+      _read.Add(member);
+    return value;
+  }
+
+  private T Read<T>(string name, T value) {
+    _read.Add(this.Find(name)!);
+    return value;
+  }
+
+  internal override string? Get(string name) => this.Value(name) switch {
+    null => null,
+    XamlEnum values => this.Read(name, string.Join(", ", values.Values)),
+    bool flag => this.Read(name, flag ? "True" : "False"),
+    // Only bold is a weight of a font here.
+    XamlFontWeight { Value: >= 700 } => this.Read(name, "Bold"),
+    XamlFontWeight { Value: 400 } => this.Read(name, "Normal"),
+    XamlFontWeight => null,
+    _ => this.Read(name, this.Find(name)!.Text),
+  };
+
+  internal override int Number(string name, int fallback = 0) => this.Value(name) switch {
+    double number => this.Read(name, double.IsFinite(number) ? Whole(number) : fallback),
+    int number => this.Read(name, Whole(number)),
+    // A member of a type the import does not know.
+    string text when XamlValues.Length(text, _document.Dialect) is { } number && double.IsFinite(number) => this.Read(name, Whole(number)),
+    _ => fallback,
+  };
+
+  internal override XamlThickness? Spacing(string name)
+    => (this.Value(name) switch { XamlThickness known => known, string text => XamlValues.Thickness(text, _document.Dialect), _ => (XamlThickness?)null }) is { } sides
+      && new[] { sides.Left, sides.Top, sides.Right, sides.Bottom }.All(side => side is >= 0 and <= 10000) ? this.Read(name, sides) : null;
+
+  internal override IReadOnlyList<XamlGridLength> Tracks(string axis) {
+    var name = axis + "Definitions";
+    if (this.Find(name) is not { } member)
+      return [];
+    if (member.Text is { } text) {
+      var lengths = text.Split(',').Select(t => XamlValues.GridLength(t, _document.Dialect)).ToArray();
+      return lengths.Contains(null) ? [] : this.Read(name, lengths.Select(l => l!.Value).ToArray());
+    }
+
+    var measure = axis == "Row" ? "Height" : "Width";
+    var definitions = member.Values.OfType<XamlObject>().Where(o => o.Form == XamlForm.Element).ToArray();
+    if (definitions.Length != member.Values.Count)
+      return [];
+
+    _tracks.AddRange(definitions.Select(d => new XamlViewElement(_document, d)));
+    return this.Read(name, _tracks[^definitions.Length..].Select(t => t.Value(measure) is XamlGridLength length ? t.Read(measure, length) : new(1, XamlGridUnit.Star)).ToArray());
+  }
+
+  internal override string? Caption(params ReadOnlySpan<string> names) {
+    foreach (var name in names)
+      if (this.Find(name) is { } member)
+        return this.Flat(member);
+
+    return (_node.Content ?? _node["Inlines"] ?? _node["FormattedText"]) is { } content ? this.Flat(content) : null;
+  }
+
+  /// <summary>The text of a member where it has nothing but text, with or without formatting.</summary>
+  private string? Flat(XamlMember member) {
+    var formatted = new List<XamlObject>();
+    var text = new StringBuilder();
+    if (!Append(member.Values))
+      return null;
+
+    _formatted.AddRange(formatted);
+    _read.Add(member);
+    return text.ToString();
+
+    bool Append(List<XamlValue> values) {
+      foreach (var value in values)
+        if (value is XamlText plain)
+          text.Append(plain.Text);
+        else if (value is not XamlObject { Form: not XamlForm.Extension } part || !Part(part))
+          return false;
+      return true;
+    }
+
+    bool Part(XamlObject part) {
+      if (part.Type.Name == "LineBreak") {
+        text.Append('\n');
+        return true;
+      }
+
+      if (part.Type.Name is not ("Run" or "Span" or "Bold" or "Italic" or "Underline" or "Hyperlink" or "FormattedString" or "TextBlock" or "AccessText" or "Label" or "String"))
+        return false;
+
+      var inner = part["Text"] ?? part.Content ?? part["Spans"] ?? part["Inlines"];
+      // A run of a binding or resource has no text yet, and the report says so.
+      var isExpression = inner?.Value is XamlObject { Form: XamlForm.Extension };
+      if (part.Form == XamlForm.Element && (isExpression || part.Type.Name is "Bold" or "Italic" or "Underline" or "Hyperlink" || part.Members.Exists(m => m != inner)))
+        formatted.Add(part);
+      return inner is null || isExpression || Append(inner.Values);
+    }
+  }
+
+  internal override IReadOnlyList<ViewElement> Children => field ??= this.Contents().ToArray();
+
+  private IEnumerable<ViewElement> Contents() {
+    var content = _document.Dialect.Find(_node.Type)?.Content;
+    foreach (var member in _node.Members.Where(m => m.Kind == XamlMemberKind.Own && !_read.Contains(m) && (m.IsContent || m.Name == content || m.Name is "Content" or "Children" or "Items"))) {
+      if (member.Values.Exists(v => v is XamlObject { Form: XamlForm.Extension }))
+        continue;
+
+      _read.Add(member);
+      foreach (var value in member.Values)
+        if (value is XamlObject child)
+          yield return new XamlViewElement(_document, child);
+        else if (value is XamlText text && !string.IsNullOrWhiteSpace(text.Text))
+          yield return new AddedElement("Label", text.Position.Line) { Text = text.Text };
+    }
+  }
+
+  internal override void Review(MarkupView view) {
+    foreach (var member in _node.Members.Where(m => !_read.Contains(m) && !(m.Kind == XamlMemberKind.Directive && m.Name is "Name" or "Class" or "space" or "lang" or "base"))) {
+      var name = member.Kind switch { XamlMemberKind.Directive => "x:" + member.Name, XamlMemberKind.Attached => $"{member.Owner!.Name}.{member.Name}", _ => member.Name };
+      if (member.Value is XamlObject { Form: XamlForm.Extension } extension)
+        view.Record(member.Position.Line, name, $"Recreate the binding, resource or expression {extension.Source}.");
+      else if (member.Text is { } text)
+        view.Record(member.Position.Line, name, $"Review {this.Kind}.{name} = {text} in the original view.");
+      else
+        view.Record(member.Position.Line, member.Kind == XamlMemberKind.Own ? $"{this.Kind}.{name}" : name, "Review this property or template in the original view.");
+    }
+
+    foreach (var part in _formatted)
+      view.Record(part.Position.Line, part.Type.Name, (part["Text"] ?? part.Content)?.Value is XamlObject { Form: XamlForm.Extension } expression
+        ? $"Recreate the binding, resource or expression {expression.Source}." : "Its text is in the caption. Recreate its formatting, name and links.");
+    foreach (var track in _tracks)
+      track.Review(view);
+    if (_node.Apart.Members.Count + _node.Apart.Objects.Count > 0)
+      view.ReportApart(_node.Apart.Members.Count > 0 ? _node.Apart.Members[0].Position.Line : _node.Apart.Objects[0].Position.Line);
+  }
+}
+
+/// <summary>An element of a WebForms page, under the name the XAML element for the same purpose has.</summary>
+internal sealed class HtmlViewElement(string kind, int line, Dictionary<string, string> attributes, IReadOnlyList<ViewElement> children, string text) : ViewElement(kind, line) {
+  internal override IReadOnlyList<ViewElement> Children => children;
+  internal override string? Get(string name) => attributes.GetValueOrDefault(name);
+
+  internal override int Number(string name, int fallback = 0) {
+    var value = this.Get(name)?.Trim();
+    if (value?.EndsWith("px", StringComparison.OrdinalIgnoreCase) == true)
+      value = value[..^2];
+    return double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number) ? Whole(number) : fallback;
+  }
+
+  internal override string? Caption(params ReadOnlySpan<string> names) {
+    var value = text;
+    foreach (var name in names)
+      if (this.Get(name) is { } found) {
+        value = found;
+        break;
+      }
+    return value.StartsWith('{') || value.Contains("<%", StringComparison.Ordinal) ? null : value;
+  }
+
+  internal override XamlThickness? Spacing(string name) => null;
+
+  internal override void Review(MarkupView view) {
+    foreach (var (name, value) in attributes)
+      if (value.StartsWith('{') || value.Contains("<%", StringComparison.Ordinal))
+        view.Record(this.Line, name, $"Recreate the binding, resource or expression {value}.");
+      else if (name.ToLowerInvariant() is not ("name" or "class" or "id" or "runat" or "title" or "text" or "content" or "value" or "header" or "width" or "height"
+          or "orientation" or "enabled" or "visible" or "checked" or "readonly" or "acceptsreturn" or "placeholder" or "textmode"
+          or "click" or "onclick" or "clicked" or "textchanged" or "ontextchanged" or "selectedindexchanged" or "onselectedindexchanged" or "selectionchanged"
+          or "checkedchanged" or "oncheckedchanged" or "selectedindex"))
+        view.Record(this.Line, name, $"Review {this.Kind}.{name} = {value} in the original view.");
+  }
+}

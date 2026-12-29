@@ -11,12 +11,17 @@ internal sealed partial class ProjectConversion {
   private bool ConvertViews(string[] files, List<string> forms, CancellationToken token) {
     var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     var views = new List<MarkupView>();
+    MigrationItem? unreadable = null;
+    var dialect = this.XamlDialectOf();
     foreach (var file in files.Where(IsView)) {
       token.ThrowIfCancellationRequested();
-      var view = new MarkupView(Path.GetRelativePath(_root, file), _report);
+      var view = new MarkupView(Path.GetRelativePath(_root, file), _report, dialect);
       if (view.Read(file, this.RootNamespace, used))
         views.Add(view);
+      unreadable ??= view.Unreadable;
     }
+    if (views.Count == 0 && unreadable is not null)
+      throw new UnreadableViewException(unreadable);
     if (views.Count == 0)
       throw new InvalidDataException($"No supported visual root in {_project}. Choose a window, page or user control.");
 
@@ -92,8 +97,22 @@ internal sealed partial class ProjectConversion {
     }
   }
 
+  /// <summary>The XAML dialect the project's build settings name; <see langword="null"/> when they name none.</summary>
+  private XamlDialect? XamlDialectOf() {
+    bool Sets(string property) => _xml.Descendants(property).Any(IsTrue);
+    bool Uses(string package) => _xml.Descendants("PackageReference").Any(p => Include(p).Equals(package, StringComparison.OrdinalIgnoreCase));
+    return Sets("UseMaui") || Uses("Xamarin.Forms") ? XamlDialect.Maui
+      : Sets("UseWinUI") || Uses("Microsoft.WindowsAppSDK") || _xml.Descendants("TargetPlatformIdentifier").Any(p => p.Value.Trim() == "UAP") ? XamlDialect.WinUI
+      : Sets("UseWPF") || _xml.Descendants("Reference").Any(e => Include(e).Split(',')[0] == "PresentationFramework") ? XamlDialect.Wpf : null;
+  }
+
   private void AddPackageForView(string name, string version)
     => _items.Add(new XElement("PackageReference", new XAttribute("Include", name), new XAttribute("Version", version)));
+}
+
+/// <summary>A project whose only views cannot be read. The import reports it with its place and goes on.</summary>
+internal sealed class UnreadableViewException(MigrationItem item) : Exception(item.Detail) {
+  internal MigrationItem Item => item;
 }
 
 /// <summary>Check candidates together so handlers can use other methods, fields and helper files.

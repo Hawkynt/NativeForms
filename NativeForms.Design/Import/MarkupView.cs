@@ -1,51 +1,50 @@
 using System.Globalization;
 using System.Net;
 using System.Text;
-using System.Xml;
-using System.Xml.Linq;
 using HtmlAgilityPack;
 using Microsoft.CodeAnalysis.CSharp;
 
 namespace Hawkynt.NativeForms.Design;
 
-/// <summary>Read the view as data only. No XAML object loader or ASP.NET runtime participates.</summary>
-internal sealed class MarkupView(string path, MigrationReport report) {
-  internal sealed record Element(string Kind, int Line, Dictionary<string, string> Attributes, List<Element> Children, string Text) {
-    internal string? Get(string name) => this.Attributes.GetValueOrDefault(name);
-    internal int Number(string name, int fallback = 0) {
-      var text = this.Get(name)?.Trim();
-      if (text?.EndsWith("px", StringComparison.OrdinalIgnoreCase) == true)
-        text = text[..^2];
-      return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
-        ? (int)Math.Clamp(Math.Round(value), -32000, 32000) : fallback;
-    }
-  }
-
+/// <summary>
+/// Converts a view: XAML through the XAML model (<see cref="XamlDocument"/>), WebForms through its HTML. The view is data only;
+/// no XAML object loader or ASP.NET runtime participates.
+/// </summary>
+/// <param name="path">The view's path for the report.</param>
+/// <param name="report">Takes what was converted, and what was not.</param>
+/// <param name="dialect">The dialect the project uses; without one the view decides.</param>
+internal sealed class MarkupView(string path, MigrationReport report, XamlDialect? dialect = null) {
   private readonly StringBuilder _fields = new();
   private readonly StringBuilder _body = new();
   private readonly HashSet<string> _names = new(StringComparer.Ordinal) { "InitializeComponent", "Controls", "Text", "Name", "Size", "ClientSize" };
   internal readonly List<(int Line, string Target, string Event, string Method)> Events = [];
   internal readonly List<(string Button, MarkupView Destination)> Links = [];
+  private readonly List<ViewElement> _converted = [];
+
+  /// <summary>What the XAML model reports. It counts for a file that is converted: what is unknown in another one does not matter.</summary>
+  private readonly MigrationReport _model = new();
+  private bool _hasApart;
   private string? _hostedPage;
   internal bool NavigationHost { get; private set; }
   internal string Path => path;
+
+  /// <summary>The entry that says why the file could not be read.</summary>
+  internal MigrationItem? Unreadable { get; private set; }
   internal string ClassName { get; private set; } = "";
   internal string Namespace { get; private set; } = "";
   internal bool UserControl { get; private set; }
   internal bool Web => !path.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase);
 
-  private void Record(int line, string item, string detail, MigrationOutcome outcome = MigrationOutcome.NeedsAttention)
+  internal void Record(int line, string item, string detail, MigrationOutcome outcome = MigrationOutcome.NeedsAttention)
     => report.Add(new(path, line, item, outcome, detail));
 
   private static string Quote(string text) => SymbolDisplay.FormatLiteral(text, true);
   private void Emit(string statement) => _body.Append("    ").AppendLine(statement);
 
   internal bool Read(string file, string defaultNamespace, HashSet<string> used) {
-    var root = this.Web ? this.Html(file) : Xml(file);
-    if (!this.Web && root.Kind is not ("Window" or "Page" or "ContentPage" or "ContentView" or "UserControl" or "NavigationWindow" or "FlyoutPage" or "TabbedPage")) {
-      this.Record(root.Line, root.Kind, "Kept as original markup. Review application startup, resources and navigation separately.");
+    var root = this.Web ? this.Html(file) : this.Xaml(file);
+    if (root is null)
       return false;
-    }
 
     var parts = root.Get("Class")?.Split('.');
     this.Namespace = string.Join('.', (parts is { Length: > 1 } && parts.All(CodeNames.IsValid) ? parts[..^1] : defaultNamespace.Split('.')).Select(CodeNames.Escape));
@@ -62,14 +61,18 @@ internal sealed class MarkupView(string path, MigrationReport report) {
     var height = Math.Max(100, root.Number("Height", root.Number("HeightRequest", 520)));
     this.Emit($"this.{(this.UserControl ? "Size" : "ClientSize")} = new Size({width}, {height});");
     this.Emit($"this.Text = {Quote(root.Get("Title") ?? name)};");
-    this.Review(root);
+    _converted.Add(root);
     var children = this.Children(root).ToList();
     if (children.Count == 1)
       _hostedPage = children[0].Kind;
     if (this.Web || children.Count > 1)
-      children = [new("StackPanel", root.Line, new(), children, "")];
+      children = [new AddedElement("StackPanel", root.Line, children)];
     foreach (var child in children)
       this.Add(child, "this", "Form", width, height, 0);
+    foreach (var element in _converted)
+      element.Review(this);
+    foreach (var item in _model.Items)
+      report.Add(item);
     return true;
   }
 
@@ -112,36 +115,45 @@ internal sealed class MarkupView(string path, MigrationReport report) {
     }
     """;
 
-  private static Element Xml(string file) {
-    using var reader = XmlReader.Create(file, new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
-    return Convert(XElement.Load(reader, LoadOptions.SetLineInfo), 0);
-    static Element Convert(XElement node, int depth) {
-      if (depth > 150)
-        throw new InvalidDataException("View nesting exceeds 150 levels.");
-      var attributes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-      foreach (var a in node.Attributes())
-        if (!a.IsNamespaceDeclaration && a.Name.NamespaceName is not ("http://schemas.microsoft.com/expression/blend/2008" or "http://schemas.openxmlformats.org/markup-compatibility/2006"))
-          attributes[a.Name.LocalName] = a.Value;
-      return new(node.Name.LocalName, ((IXmlLineInfo)node).LineNumber, attributes,
-        node.Elements().Select(e => Convert(e, depth + 1)).ToList(), string.Concat(node.Nodes().OfType<XText>().Select(t => t.Value)).Trim());
+  /// <summary>Reads a XAML file; <see langword="null"/> when it is no view, which the report then says.</summary>
+  private XamlViewElement? Xaml(string file) {
+    var document = XamlDocument.Read(new StringReader(SourceEncoding.Decode(File.ReadAllBytes(file), 1252, xml: true).Text), path, _model, dialect);
+    var isView = document.Root?.Type.Name is "Window" or "Page" or "ContentPage" or "ContentView" or "UserControl" or "NavigationWindow" or "FlyoutPage" or "TabbedPage";
+    if (document.Root is { } root && !isView) {
+      this.Record(root.Position.Line, root.Type.Name, "Kept as original markup. Review application startup, resources and navigation separately.");
+      return null;
     }
+
+    if (document.Root is not null)
+      return new(document, document.Root);
+
+    this.Unreadable = _model.Items[0];
+    report.Add(this.Unreadable);
+    return null;
   }
 
-  private Element Html(string file) {
+  /// <summary>Says once per view that it has design-time members.</summary>
+  internal void ReportApart(int line) {
+    if (!_hasApart)
+      this.Record(line, "Design time", "Design-time and ignorable markup, such as d:DesignWidth, stays in the original view.", MigrationOutcome.Adjusted);
+    _hasApart = true;
+  }
+
+  private ViewElement Html(string file) {
     var document = new HtmlDocument { OptionMaxNestedChildNodes = 150 };
     var markup = File.ReadAllText(file);
     document.LoadHtml(markup);
     this.Record(1, "WebForms", "Review server code, page lifecycle, validation, master pages, HTML styling and postbacks. Only the local UI is converted.");
-    return new("Page", 1, new(), Nodes(document.DocumentNode).ToList(), "");
+    return new HtmlViewElement("Page", 1, new(), Nodes(document.DocumentNode).ToList(), "");
 
-    IEnumerable<Element> Nodes(HtmlNode parent) {
+    IEnumerable<ViewElement> Nodes(HtmlNode parent) {
       foreach (var node in parent.ChildNodes) {
         if (node.NodeType == HtmlNodeType.Comment)
           continue;
         if (node.NodeType == HtmlNodeType.Text) {
           var text = WebUtility.HtmlDecode(node.InnerText).Trim();
           if (text.Length != 0 && !text.Contains("<%", StringComparison.Ordinal))
-            yield return new("Label", node.Line, new(), [], text);
+            yield return new HtmlViewElement("Label", node.Line, new(), [], text);
           continue;
         }
         var attrs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -182,74 +194,39 @@ internal sealed class MarkupView(string path, MigrationReport report) {
         var caption = leaf ? string.Join(" ", WebUtility.HtmlDecode(node.InnerText).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) : "";
         if (tag is "h1" or "h2" or "h3")
           attrs["FontWeight"] = "Bold";
-        yield return new(kind, node.Line, attrs, leaf ? [] : Nodes(node).ToList(), caption);
+        yield return new HtmlViewElement(kind, node.Line, attrs, leaf ? [] : Nodes(node).ToList(), caption);
       }
     }
   }
 
-  private IEnumerable<Element> Children(Element element) {
-    foreach (var child in element.Children) {
-      if (child.Kind is "Grid.RowDefinitions" or "Grid.ColumnDefinitions")
-        continue;
-      if (child.Kind == "BoxView" && child.Number("HeightRequest", 10) <= 2) {
+  private IEnumerable<ViewElement> Children(ViewElement element) {
+    foreach (var child in element.Children)
+      if (child.Kind == "BoxView" && child.Number("HeightRequest", 10) <= 2)
         this.Record(child.Line, "BoxView", "Omitted a decorative separator.", MigrationOutcome.Adjusted);
-        continue;
-      }
-      if (child.Kind.EndsWith(".Content", StringComparison.Ordinal) || child.Kind.EndsWith(".Children", StringComparison.Ordinal)) {
-        foreach (var nested in child.Children)
-          yield return nested;
-      } else if (child.Kind.Contains('.') || child.Kind is "ResourceDictionary" or "Style" or "DataTemplate" or "ControlTemplate") {
+      else if (child.Kind is "ResourceDictionary" or "Style" or "DataTemplate" or "ControlTemplate")
         this.Record(child.Line, child.Kind, "Review this property or template in the original view.");
-      } else
+      else
         yield return child;
-    }
   }
 
-  private void Review(Element element) {
-    foreach (var (name, value) in element.Attributes) {
-      if (value.StartsWith('{') || value.Contains("<%", StringComparison.Ordinal)) {
-        this.Record(element.Line, name, $"Recreate the binding, resource or expression {value}.");
-        continue;
-      }
-      switch (name.ToLowerInvariant()) {
-        case "name" or "class" or "id" or "runat" or "title" or "text" or "content" or "value" or "header" or "width" or "height"
-          or "widthrequest" or "heightrequest" or "grid.row" or "grid.column" or "grid.rowspan" or "grid.columnspan" or "rowdefinitions"
-          or "columndefinitions" or "orientation" or "isenabled" or "enabled" or "isvisible" or "visibility" or "visible" or "ischecked"
-          or "istoggled" or "checked" or "isreadonly" or "readonly" or "acceptsreturn" or "placeholder" or "placeholdertext" or "textmode"
-          or "canvas.left" or "canvas.top" or "click" or "onclick" or "clicked" or "textchanged" or "ontextchanged" or "selectedindexchanged"
-          or "onselectedindexchanged" or "selectionchanged" or "checkedchanged" or "oncheckedchanged" or "selectedindex" or "margin" or "padding":
-          break;
-        default:
-          this.Record(element.Line, name, $"Review {element.Kind}.{name} = {value} in the original view.");
-          break;
-      }
-    }
-  }
-
-  private static string? Literal(string? text) => text is null || text.StartsWith('{') || text.Contains("<%", StringComparison.Ordinal) ? null : text;
-
-  private void GroupOverlappingLabels(List<Element> children) {
-    var labels = children.Where(c => c.Kind is "Label" or "TextBlock")
-      .GroupBy(c => (c.Number("Grid.Row"), c.Number("Grid.Column"), c.Number("Grid.RowSpan", 1), c.Number("Grid.ColumnSpan", 1)));
-    foreach (var group in labels.Where(g => g.Count() > 1).ToList()) {
+  private void GroupOverlappingLabels(List<ViewElement> children) {
+    foreach (var group in children.Where(c => c.Kind is "Label" or "TextBlock").GroupBy(c => c.Cell).Where(g => g.Count() > 1).ToList()) {
       var first = group.First();
-      var placement = first.Attributes.Where(a => a.Key.StartsWith("Grid.", StringComparison.Ordinal)).ToDictionary();
-      placement["RowDefinitions"] = string.Join(",", group.Select(c => Math.Max(16, c.Number("FontSize", 16)) + "*"));
-      var nested = new List<Element>();
-      foreach (var label in group) {
-        var attributes = label.Attributes.Where(a => !a.Key.StartsWith("Grid.", StringComparison.Ordinal)).ToDictionary(StringComparer.OrdinalIgnoreCase);
-        attributes["Grid.Row"] = nested.Count.ToString(CultureInfo.InvariantCulture);
-        nested.Add(label with { Attributes = attributes });
-      }
-      var position = children.IndexOf(first);
-      foreach (var label in group)
+      var grid = new AddedElement("Grid", first.Line, group.ToArray()) {
+        Cell = group.Key, Rows = group.Select(c => new XamlGridLength(Math.Max(16, c.Number("FontSize", 16)), XamlGridUnit.Star)).ToArray(),
+      };
+      children.Insert(children.IndexOf(first), grid);
+      var row = 0;
+      foreach (var label in group.ToArray()) {
         children.Remove(label);
-      children.Insert(position, new("Grid", first.Line, placement, nested, ""));
+        label.Cell = (row++, 0, 1, 1);
+      }
+
       this.Record(first.Line, "Grid", "Stacked labels sharing the same cell so each remains visible.", MigrationOutcome.Adjusted);
     }
   }
 
-  private void Add(Element element, string parent, string container, int availableWidth, int availableHeight, int index) {
+  private void Add(ViewElement element, string parent, string container, int availableWidth, int availableHeight, int index) {
     var kind = element.Kind;
     this.NavigationHost |= kind == "NavigationView";
     var type = kind switch {
@@ -280,10 +257,17 @@ internal sealed class MarkupView(string path, MigrationReport report) {
     }
     var target = "this." + name;
     this.Record(element.Line, name, $"{kind} → {type}", fallback ? MigrationOutcome.Fallback : MigrationOutcome.Mapped);
-    this.Review(element);
+    _converted.Add(element);
     _fields.AppendLine($"  private Hawkynt.NativeForms.{type} {name};");
     this.Emit($"{target} = new Hawkynt.NativeForms.{type}();");
     this.Emit($"{target}.Name = {Quote(name)};");
+    // The text of a caption is no child.
+    var caption = type switch {
+      "TextBox" => element.Caption("Text", "Value"),
+      "Label" or "Button" or "CheckBox" or "RadioButton" => element.Caption("Text", "Content", "Header", "Value"),
+      "GroupBox" => element.Get("Header"),
+      _ => null,
+    };
     var children = this.Children(element).ToList();
     if (kind == "Grid")
       this.GroupOverlappingLabels(children);
@@ -291,9 +275,9 @@ internal sealed class MarkupView(string path, MigrationReport report) {
     var nested = type is "Panel" or "GroupBox" or "FlowLayoutPanel" or "TableLayoutPanel";
     var height = Math.Clamp(element.Number("Height", element.Number("HeightRequest", nested ? Math.Max(48, children.Count * 42) : 32)), 1, 32000);
     var width = Math.Clamp(element.Number("Width", element.Number("WidthRequest", container == "Horizontal" ? 120 : availableWidth - 12)), 1, 32000);
-    if (this.Web && type == "Label" && element.Text.Length > 60) {
+    if (this.Web && type == "Label" && caption?.Length > 60) {
       this.Emit($"{target}.UseNativeWidget = false;");
-      height = Math.Max(height, 22 * Math.Min(100, 1 + element.Text.Length / Math.Max(1, width / 9)));
+      height = Math.Max(height, 22 * Math.Min(100, 1 + caption.Length / Math.Max(1, width / 9)));
     }
     if (container is "Form" or "TableLayoutPanel" or "Fill") {
       height = availableHeight;
@@ -311,29 +295,28 @@ internal sealed class MarkupView(string path, MigrationReport report) {
       var verticalText = (element.Get("VerticalTextAlignment") ?? element.Get("VerticalAlignment")) switch {
         "Center" => "Middle", "Bottom" or "End" => "Bottom", _ => "Top",
       };
+      if (element.Get("HorizontalTextAlignment") == "Justify" || element.Get("TextAlignment") == "Justify")
+        this.Record(element.Line, "Justify", "Labels have no justified text; it is aligned to the left.");
       this.Emit($"{target}.TextAlign = Hawkynt.NativeForms.Drawing.ContentAlignment.{verticalText}{horizontalText};");
     }
-    var bold = element.Get("FontWeight") == "Bold" || element.Get("FontAttributes") == "Bold";
+    var attributes = element.Get("FontAttributes") ?? "";
+    var bold = element.Get("FontWeight") == "Bold" || attributes.Contains("Bold", StringComparison.Ordinal);
+    var italic = attributes.Contains("Italic", StringComparison.Ordinal);
     var font = element.Number("FontSize");
-    if (bold || font is > 0 and <= 256) {
+    if (font is < 0 or > 256)
+      this.Record(element.LineOf("FontSize"), "FontSize", $"Review the font size {font}.");
+    if (bold || italic || font is > 0 and <= 256) {
       var size = font is > 0 and <= 256 ? font * 0.75f : 11f;
-      var style = bold ? "Bold" : "Regular";
+      var style = (bold, italic) switch { (true, true) => "Bold | Hawkynt.NativeForms.Drawing.FontStyle.Italic", (_, true) => "Italic", (true, _) => "Bold", _ => "Regular" };
       this.Emit(FormattableString.Invariant($"{target}.Font = new Hawkynt.NativeForms.Drawing.Font(\"Segoe UI\", {size}F, Hawkynt.NativeForms.Drawing.FontStyle.{style});"));
     }
-    foreach (var side in new[] { "Padding", "Margin" }) {
-      if (element.Get(side) is not { } raw)
-        continue;
-      var numbers = raw.Split(',').Select(s => int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) && v is >= 0 and <= 10000 ? v : -1).ToArray();
-      if (numbers.Length == 2)
-        numbers = [..numbers, ..numbers];
-      if ((numbers.Length == 1 || numbers.Length == 4) && numbers.All(v => v >= 0))
-        this.Emit($"{target}.{side} = new Padding({string.Join(", ", numbers)});");
-      else
-        this.Record(element.Line, side, "Review spacing " + raw);
-    }
+    foreach (var side in new[] { "Padding", "Margin" })
+      if (element.Spacing(side) is { } space) {
+        var numbers = new[] { space.Left, space.Top, space.Right, space.Bottom }.Select(v => (int)Math.Round(v)).ToArray();
+        this.Emit($"{target}.{side} = new Padding({(numbers.Distinct().Count() == 1 ? numbers[0].ToString(CultureInfo.InvariantCulture) : string.Join(", ", numbers))});");
+      }
 
-    var caption = Literal(element.Get("Text") ?? element.Get("Content") ?? element.Get("Header") ?? element.Get("Value") ?? element.Text);
-    if (caption is { Length: > 0 } && type is "Label" or "Button" or "CheckBox" or "RadioButton" or "TextBox" or "GroupBox" && kind != "PasswordBox") {
+    if (caption is { Length: > 0 } && kind != "PasswordBox") {
       if (type != "TextBox")
         caption = caption.Replace("&", "&&", StringComparison.Ordinal);
       this.Emit($"{target}.Text = {Quote(caption)};");
@@ -342,7 +325,7 @@ internal sealed class MarkupView(string path, MigrationReport report) {
       this.Emit($"{target}.Enabled = false;");
     if ((element.Get("Visibility") ?? element.Get("IsVisible") ?? element.Get("Visible")) is "Hidden" or "Collapsed" or "False" or "false")
       this.Emit($"{target}.Visible = false;");
-    if (type is "CheckBox" or "RadioButton" && (element.Get("IsChecked") ?? element.Get("Checked") ?? element.Get("IsToggled")) is "True" or "true" or "checked")
+    if (type is "CheckBox" or "RadioButton" && (element.Get("IsChecked") ?? (this.Web ? element.Get("Checked") : element.Get("IsToggled") ?? element.Get("IsOn"))) is "True" or "true" or "checked")
       this.Emit($"{target}.Checked = true;");
     if (type == "TextBox") {
       if (kind == "Editor" || element.Get("AcceptsReturn") is "True" or "true")
@@ -351,7 +334,7 @@ internal sealed class MarkupView(string path, MigrationReport report) {
         this.Emit($"{target}.ReadOnly = true;");
       if (kind == "PasswordBox")
         this.Emit($"{target}.PasswordChar = '*';");
-      if (Literal(element.Get("Placeholder") ?? element.Get("PlaceholderText")) is { } hint)
+      if ((element.Get("Placeholder") ?? element.Get("PlaceholderText")) is { } hint)
         this.Emit($"{target}.PlaceholderText = {Quote(hint)};");
     }
 
@@ -359,26 +342,32 @@ internal sealed class MarkupView(string path, MigrationReport report) {
       "Button" => "Click", "TextBox" => "TextChanged", "ComboBox" or "ListBox" => "SelectedIndexChanged",
       "CheckBox" or "RadioButton" => "CheckedChanged", _ => "",
     };
-    if (eventName.Length > 0 && (element.Get(eventName) ?? element.Get("On" + eventName)
-        ?? (eventName == "Click" ? element.Get("Clicked") : eventName == "SelectedIndexChanged" ? element.Get("SelectionChanged") : null)) is { } method)
-      this.Events.Add((element.Line, target, eventName, method));
+    if (eventName.Length > 0)
+      foreach (var source in new[] { eventName, "On" + eventName, eventName switch { "Click" => "Clicked", "SelectedIndexChanged" => "SelectionChanged", _ => "" } })
+        if (source.Length > 0 && element.Get(source) is { } method) {
+          this.Events.Add((element.LineOf(source), target, eventName, method));
+          break;
+        }
 
     this.Emit($"{parent}.Controls.Add({target});");
     if (container == "TableLayoutPanel") {
-      var col = Math.Clamp(element.Number("Grid.Column"), 0, 255);
-      var row = Math.Clamp(element.Number("Grid.Row"), 0, 255);
+      var (col, row) = (Math.Clamp(element.Cell.Column, 0, 255), Math.Clamp(element.Cell.Row, 0, 255));
       this.Emit($"{parent}.SetCellPosition({target}, {col}, {row});");
-      foreach (var axis in new[] { "Column", "Row" })
-        if (element.Number("Grid." + axis + "Span") is > 1 and <= 256 and var span)
+      foreach (var (axis, span) in new[] { ("Column", element.Cell.ColumnSpan), ("Row", element.Cell.RowSpan) })
+        if (span is > 1 and <= 256)
           this.Emit($"{parent}.Set{axis}Span({target}, {span});");
     }
     if (type is "ComboBox" or "ListBox") {
       foreach (var child in children) {
-        var value = Literal(child.Get("Content") ?? child.Get("Text") ?? child.Text);
-        if (!string.IsNullOrEmpty(value))
-          this.Emit($"{target}.Items.Add({Quote(value)});");
-        else
+        var value = child.Caption("Content", "Text");
+        if (string.IsNullOrEmpty(value)) {
           this.Record(child.Line, child.Kind, "Review the item template.");
+          continue;
+        }
+
+        this.Emit($"{target}.Items.Add({Quote(value)});");
+        if (!this.Web)
+          _converted.Add(child);
       }
       if (element.Number("SelectedIndex", -1) is >= 0 and var selected && selected < children.Count)
         this.Emit($"{target}.SelectedIndex = {selected};");
@@ -398,26 +387,22 @@ internal sealed class MarkupView(string path, MigrationReport report) {
       this.Emit($"{target}.AutoScroll = true;");
     } else if (type == "TableLayoutPanel") {
       layout = type;
-      width /= Axis("Column", "Width");
-      height /= Axis("Row", "Height");
+      width /= Axis("Column");
+      height /= Axis("Row");
     } else if (kind is "ScrollViewer" or "ScrollView")
       this.Emit($"{target}.AutoScroll = true;");
 
     for (var i = 0; i < children.Count; ++i)
       this.Add(children[i], target, layout, Math.Max(width, 1), Math.Max(height, 1), i);
 
-    int Axis(string axis, string measure) {
-      var key = axis + "Definitions";
-      var specs = element.Get(key)?.Split(',') ?? element.Children.FirstOrDefault(e => e.Kind == "Grid." + key)?.Children
-        .Select(e => e.Get(measure) ?? "*").ToArray() ?? [];
-      var count = Math.Clamp(Math.Max(specs.Length, children.Select(c => c.Number("Grid." + axis) + c.Number("Grid." + axis + "Span", 1)).DefaultIfEmpty(1).Max()), 1, 256);
+    int Axis(string axis) {
+      var specs = element.Tracks(axis);
+      var count = Math.Clamp(Math.Max(specs.Count, children.Select(c => axis == "Row" ? c.Cell.Row + c.Cell.RowSpan : c.Cell.Column + c.Cell.ColumnSpan).DefaultIfEmpty(1).Max()), 1, 256);
       this.Emit($"{target}.{axis}Count = {count};");
       for (var i = 0; i < count; ++i) {
-        var spec = i < specs.Length ? specs[i].Trim() : "*";
-        var mode = spec == "Auto" ? "AutoSize" : spec.EndsWith('*') ? "Percent" : "Absolute";
-        if (!float.TryParse(spec.TrimEnd('*'), NumberStyles.Float, CultureInfo.InvariantCulture, out var size) || !float.IsFinite(size) || size is < 0 or > 32000)
-          size = 1;
-        this.Emit(FormattableString.Invariant($"{target}.{axis}Styles.Add(new {axis}Style(SizeType.{mode}, {size}F));"));
+        var spec = i < specs.Count ? specs[i] : new(1, XamlGridUnit.Star);
+        var mode = spec.Unit switch { XamlGridUnit.Auto => "AutoSize", XamlGridUnit.Star => "Percent", _ => "Absolute" };
+        this.Emit(FormattableString.Invariant($"{target}.{axis}Styles.Add(new {axis}Style(SizeType.{mode}, {(float)(double.IsFinite(spec.Value) ? Math.Clamp(spec.Value, 0, 32000) : 1)}F));"));
       }
       return count;
     }

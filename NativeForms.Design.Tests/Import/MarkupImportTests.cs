@@ -139,4 +139,132 @@ internal sealed class MarkupImportTests : ImportFixture {
     Assert.That(File.Exists(result.EntryPoint), Is.True);
     Assert.That(File.Exists(Path.Combine(this.Input, "Page.csproj")), Is.False);
   }
+
+  private const string Wpf = """xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" """;
+
+  private async Task<(string Designer, ProjectImportResult Result)> View(string markup) {
+    this.Write("View.xaml", markup);
+    var result = await this.Import("View.xaml");
+    var designer = File.ReadAllText(result.Forms.Single());
+    Assert.That(DesignDocument.Parse(designer).HasErrors, Is.False);
+    return (designer, result);
+  }
+
+  private static IEnumerable<string> Attention(ProjectImportResult result)
+    => result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention && i.File == "View.xaml").Select(i => $"{i.Line} {i.Item}");
+
+  [Test]
+  public async Task Given_PropertyElements_When_Imported_Then_TheyMeanTheSameAsAttributes() {
+    var (designer, result) = await this.View($"""
+      <Window {Wpf}>
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="2*" MinHeight="40"/>
+            <RowDefinition Height="1in"/>
+          </Grid.RowDefinitions>
+          <Button x:Name="go"><Button.Content>Go</Button.Content><Grid.Row>2</Grid.Row><Button.IsEnabled>false</Button.IsEnabled></Button>
+        </Grid>
+      </Window>
+      """);
+    Assert.Multiple(() => {
+      Assert.That(designer, Does.Contain("RowStyle(SizeType.AutoSize").And.Contain("RowStyle(SizeType.Percent, 2F)").And.Contain("RowStyle(SizeType.Absolute, 96F)"));
+      Assert.That(designer, Does.Contain("this.go.Text = \"Go\"").And.Contain("SetCellPosition(this.go, 0, 2)").And.Contain("this.go.Enabled = false"));
+      Assert.That(Attention(result), Is.EqualTo(new[] { "5 MinHeight" }));
+    });
+  }
+
+  [Test]
+  public async Task Given_FormattedText_When_Imported_Then_TheLabelHasAllOfItAndTheFormattingIsReported() {
+    var (designer, result) = await this.View($$"""
+      <Window {{Wpf}}>
+        <StackPanel>
+          <TextBlock x:Name="hello">Hello <Bold>world</Bold>
+            <LineBreak/>again <Run Text="{Binding Name}"/></TextBlock>
+          <Button x:Name="go"><TextBlock Text="Go"/></Button>
+        </StackPanel>
+      </Window>
+      """);
+    Assert.Multiple(() => {
+      Assert.That(designer, Does.Contain("this.hello.Text = \"Hello world\\nagain \"").And.Contain("this.go.Text = \"Go\""));
+      Assert.That(Attention(result), Is.EqualTo(new[] { "3 Bold", "4 Run" }));
+      Assert.That(result.Report.Items.Single(i => i.Item == "Run").Detail, Does.Contain("{Binding Name}"));
+    });
+  }
+
+  [Test]
+  public async Task Given_MembersTheConversionDoesNotUse_When_Imported_Then_EachIsReportedWithItsOwnLine() {
+    var (designer, result) = await this.View($$"""
+      <Window {{Wpf}} d:DesignWidth="300">
+        <StackPanel>
+          <Button x:Name="go" Content="Go"
+                  Margin="-4"
+                  Width="wide"
+                  FontSize="12pt"
+                  ToolTip="{StaticResource tip}">
+            <Button.Style><Style/></Button.Style>
+          </Button>
+        </StackPanel>
+      </Window>
+      """);
+    Assert.Multiple(() => {
+      Assert.That(Attention(result), Is.EquivalentTo(new[] { "4 Margin", "5 Button.Width", "7 ToolTip", "8 Button.Style" }));
+      Assert.That(result.Report.Items.Single(i => i.Item == "Design time").Line, Is.EqualTo(1));
+      Assert.That(designer, Does.Contain("12F").And.Not.Contain("Margin"));
+    });
+  }
+
+  [Test]
+  public async Task Given_AMauiMarginWithSpaces_When_Imported_Then_ItIsReadAsMauiReadsIt() {
+    var (designer, _) = await this.View("""
+      <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"><VerticalStackLayout>
+        <Label Text="a" Margin="1 2 3 4" FontAttributes="Bold,Italic"/>
+      </VerticalStackLayout></ContentPage>
+      """);
+    Assert.That(designer, Does.Contain("new Padding(4, 1, 2, 3)").And.Contain("FontStyle.Bold | Hawkynt.NativeForms.Drawing.FontStyle.Italic"));
+  }
+
+  [Test]
+  public async Task Given_ValuesAFormCannotShow_When_Imported_Then_TheyAreReported() {
+    var (_, result) = await this.View($"""
+      <Window {Wpf}><StackPanel>
+        <TextBlock Text="a" TextAlignment="Justify"
+                   FontSize="400"/>
+        <ToggleButton Checked="On" Content="b"/>
+      </StackPanel></Window>
+      """);
+    Assert.That(Attention(result), Is.EquivalentTo(new[] { "2 Justify", "3 FontSize", "4 Checked" }));
+  }
+
+  [Test]
+  public async Task Given_AnUnknownElement_When_Imported_Then_ItIsAPanelWithItsChildrenAndIsReported() {
+    var (designer, result) = await this.View($"""
+      <Window {Wpf}><StackPanel>
+        <Gadget><Button x:Name="go" Content="Go"/></Gadget>
+      </StackPanel></Window>
+      """);
+    Assert.That(designer, Does.Contain("this.panel1.Controls.Add(this.go)"));
+    Assert.That(Attention(result), Does.Contain("2 Gadget"));
+  }
+
+  [Test]
+  public async Task Given_ABrokenViewAmongOthers_When_Imported_Then_ItIsReportedAndTheOthersAreConverted() {
+    this.Write("Store.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>");
+    this.Write("Broken.xaml", $"<Window {Wpf}>\n<Grid></Window>");
+    this.Write("MainWindow.xaml", $"<Window {Wpf}><Grid/></Window>");
+    var result = await this.Import();
+    Assert.That(result.Forms, Has.Count.EqualTo(1));
+    Assert.That(result.Report.Items.Where(i => i.File == "Broken.xaml").Select(i => (i.Line, i.Outcome)), Is.EqualTo(new[] { (2, MigrationOutcome.NeedsAttention) }));
+  }
+
+  [TestCase("Store.csproj")]
+  [TestCase("Broken.xaml")]
+  public async Task Given_NothingButABrokenView_When_Imported_Then_TheReportHasItsLineAndNothingThrows(string entry) {
+    this.Write("Store.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>");
+    this.Write("Broken.xaml", $"<Window {Wpf}>\n<Grid></Window>");
+    var result = await this.Import(entry);
+    Assert.That(result.Forms, Is.Empty);
+    Assert.That(result.Report.Items.Where(i => i.File == "Broken.xaml").Select(i => (i.Line, i.Outcome)), Is.EqualTo(new[] { (2, MigrationOutcome.NeedsAttention) }));
+    Assert.That(this.Read("Broken.xaml"), Does.StartWith("<Window"));
+  }
 }

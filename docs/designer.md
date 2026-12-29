@@ -2032,8 +2032,11 @@ In the output, open `NativeFormsViews/<Name>.Designer.cs` to change the layout a
 `NativeFormsViews/<Name>.cs` to edit the code. Run the new project with `dotnet run --project`
 followed by its path. A project containing only user controls builds as a library.
 
-The importer reads XAML as XML and WebForms with Html Agility Pack. It maps common inputs,
-labels, lists, grids, stacks, positions, simple text and checked state. Roslyn checks the
+The importer reads XAML with [its own model](#the-xaml-model) and WebForms with Html Agility Pack. It maps common inputs,
+labels, lists, grids, stacks, positions, simple text and checked state. An attribute and a property element
+(`<Button.Content>`) mean the same. A text with parts in bold or links becomes one caption, and the report names the
+parts. A member the conversion does not use has a report entry with its own line, and so does a definition of a row or
+column. A view that is not well-formed is reported with its line and left out; the others are converted. Roslyn checks the
 generated classes together with candidate methods and helper files. Compatible handlers can
 run in the new app. Review them before starting it. The original source stays alongside the
 generated files. The original project is saved with the suffix `.csproj.original`. The new SDK

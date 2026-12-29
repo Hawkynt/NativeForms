@@ -20,6 +20,7 @@ internal sealed class XamlExtensionReader(string text, XamlPosition position, Xa
         throw new SyntaxException($"text after the closing brace: {text[_at..]}");
 
       error = null;
+      result.Source = text;
       return result;
     } catch (SyntaxException e) {
       error = e.Message;
