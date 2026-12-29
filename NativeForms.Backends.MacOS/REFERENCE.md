@@ -30,6 +30,7 @@ Implements `IPlatformBackend`.
 | `TextUnitsPerPoint` | `double TextUnitsPerPoint { get; }` |  |
 | `Theme` | `ITheme Theme { get; }` |  |
 | `WebViewVersion` | `string WebViewVersion { get; }` |  |
+| `AddFont` | `bool AddFont(byte[] file, string path)` |  |
 | `Beep` | `void Beep()` |  |
 | `ClearClipboard` | `void ClearClipboard()` |  |
 | `CreateBitmapSurface` | `IBitmapSurface CreateBitmapSurface(int width, int height, Color background)` |  |
@@ -61,6 +62,8 @@ Implements `IPlatformBackend`.
 | `GetCursorPosition` | `Point? GetCursorPosition()` |  |
 | `GetDpiScale` | `double GetDpiScale()` |  |
 | `GetFileIcon` | `IImage GetFileIcon(string path, int size)` |  |
+| `GetFontFamilies` | `IReadOnlyList<string> GetFontFamilies()` |  |
+| `GetFontTable` | `byte[] GetFontTable(Font font, string tag)` |  |
 | `GetModifierKeys` | `Keys GetModifierKeys()` |  |
 | `GetMouseButtons` | `MouseButtons GetMouseButtons()` |  |
 | `GetScreenSize` | `Size GetScreenSize()` |  |

@@ -338,7 +338,7 @@ ChartControl.Designer.cs | BackColor | Adjusted | 3
 ChartControl.Designer.cs | BorderWidth | Adjusted | 2
 ChartControl.Designer.cs | CS0123 | NeedsAttention | 1
 ChartControl.Designer.cs | CS0234 | NeedsAttention | 3
-ChartControl.Designer.cs | CS1061 | NeedsAttention | 101
+ChartControl.Designer.cs | CS1061 | NeedsAttention | 96
 ChartControl.Designer.cs | Chart | Adjusted | 4
 ChartControl.Designer.cs | Chart.BackColor | Same | 4
 ChartControl.Designer.cs | Chart.BorderlineColor | Same | 4
@@ -1992,6 +1992,7 @@ DragDrop.Designer.cs | RichTextBox.Size | Same | 1
 DragDrop.Designer.cs | RichTextBox.TabIndex | Same | 1
 DragDrop.Designer.cs | RichTextBox.Text | Same | 1
 DragDrop.Designer.cs | SuspendLayout | Mapped | 1
+DragDrop.Designer.cs | TableLayoutPanel | Adjusted | 2
 DragDrop.Designer.cs | TableLayoutPanel.ColumnCount | Same | 2
 DragDrop.Designer.cs | TableLayoutPanel.Dock | Convert | 2
 DragDrop.Designer.cs | TableLayoutPanel.Location | Same | 2
@@ -2134,16 +2135,16 @@ DragDrop.Designer.cs | textBox.Name | Mapped | 1
 DragDrop.Designer.cs | textBox.Size | Mapped | 1
 DragDrop.Designer.cs | textBox.TabIndex | Mapped | 1
 DragDrop.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
-DragDrop.cs | Bitmap | Adjusted | 2
+DragDrop.cs | Bitmap | Adjusted | 8
 DragDrop.cs | CS0103 | NeedsAttention | 16
 DragDrop.cs | CS0117 | NeedsAttention | 2
 DragDrop.cs | CS0123 | NeedsAttention | 2
-DragDrop.cs | CS0144 | NeedsAttention | 6
 DragDrop.cs | CS0165 | NeedsAttention | 1
 DragDrop.cs | CS0246 | NeedsAttention | 6
 DragDrop.cs | CS1061 | NeedsAttention | 3
 DragDrop.cs | DesignerCategory | Adjusted | 1
 DragDrop.cs | DragEventArgs.Data | Adjusted | 32
+DragDrop.cs | TableLayoutPanel | Adjusted | 1
 ErrorProviderTest.Designer.cs | Button.Click | Same | 1
 ErrorProviderTest.Designer.cs | Button.Location | Same | 1
 ErrorProviderTest.Designer.cs | Button.Name | Same | 1
@@ -3475,6 +3476,7 @@ Panels.Designer.cs | Form.AutoScaleMode | Convert | 1
 Panels.Designer.cs | Form.Name | Same | 1
 Panels.Designer.cs | Form.StartPosition | Convert | 1
 Panels.Designer.cs | NumericUpDown.Name | Same | 2
+Panels.Designer.cs | TableLayoutPanel | Adjusted | 3
 Panels.Designer.cs | TableLayoutPanel.BackColor | Same | 3
 Panels.Designer.cs | TableLayoutPanel.Name | Same | 3
 Panels.Designer.cs | component | CurrentDPILabel | 1
@@ -5448,6 +5450,7 @@ VisualStylesButtons.cs | Font | Adjusted | 7
 VisualStylesButtons.cs | MouseDownBackColor | Adjusted | 3
 VisualStylesButtons.cs | MouseOverBackColor | Adjusted | 1
 VisualStylesButtons.cs | SetStyle | Adjusted | 1
+VisualStylesButtons.cs | TableLayoutPanel | Adjusted | 3
 WinformsControlsTest.csproj | ../../../../pkg/Microsoft.Private.Winforms/sdk/dotnet-wpf/System.Windows.Forms.Analyzers.props | NeedsAttention | 1
 WinformsControlsTest.csproj | ../../../BuildAssist/BuildAssist.msbuildproj | NeedsAttention | 1
 WinformsControlsTest.csproj | ../../../System.Design/src/System.Design.Facade.csproj | Adjusted | 1

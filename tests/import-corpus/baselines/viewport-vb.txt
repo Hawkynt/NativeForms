@@ -415,7 +415,6 @@ Control.Designer.cs | this.txtTranslationZ.MaxLength | Mapped | 1
 Control.Designer.cs | this.txtTranslationZ.Name | Mapped | 1
 Control.Designer.cs | this.txtTranslationZ.Size | Mapped | 1
 Control.Designer.cs | this.txtTranslationZ.TabIndex | Mapped | 1
-Control.cs | CS0266 | NeedsAttention | 3
 Control.cs | System.Windows.Forms | Adjusted | 1
 Control.vb | Control() | Adjusted | 1
 Control.vb | chkForceBackCulling.Click | Adjusted | 1
@@ -849,6 +848,7 @@ Viewport (1.0.0) Revival.csproj | app.manifest | Adjusted | 1
 Viewport (1.0.0) Revival.csproj | build | Failed | 1
 Viewport (1.0.0) Revival.csproj | forms | 3 | 1
 Viewport (1.0.0) Revival.vbproj | Application framework | Adjusted | 1
+Viewport (1.0.0) Revival.vbproj | CheckForOverflowUnderflow | Adjusted | 1
 Viewport (1.0.0) Revival.vbproj | Project | Adjusted | 1
 Viewport.Designer.cs | Dispose(bool) | Adjusted | 1
 Viewport.Designer.cs | Font | Adjusted | 2
@@ -903,7 +903,6 @@ Viewport.Designer.cs | this.picViewport.TabStop | Mapped | 1
 Viewport.cs | CS0019 | NeedsAttention | 1
 Viewport.cs | CS0103 | NeedsAttention | 24
 Viewport.cs | CS0246 | NeedsAttention | 4
-Viewport.cs | CS0266 | NeedsAttention | 2
 Viewport.cs | CS0572 | NeedsAttention | 6
 Viewport.cs | CS1061 | NeedsAttention | 2
 Viewport.cs | CS1503 | NeedsAttention | 2
@@ -915,11 +914,6 @@ Viewport.vb | Viewport() | Adjusted | 1
 Viewport.vb | picViewport.MouseDown | Adjusted | 1
 Viewport.vb | picViewport.MouseUp | Adjusted | 1
 vportLayers.cs | Buffer | NeedsAttention | 4
-vportLayers.cs | CS0029 | NeedsAttention | 1
-vportLayers.cs | CS0037 | NeedsAttention | 1
 vportLayers.cs | DrawFrame | NeedsAttention | 3
 vportLayers.cs | System.Windows.Forms | Adjusted | 1
 vportLayers.cs | vportLayer | NeedsAttention | 1
-vportObjects.cs | CS0037 | NeedsAttention | 9
-vportObjects.cs | CS1605 | NeedsAttention | 1
-vportObjects.cs | System.Windows.Forms | Adjusted | 1

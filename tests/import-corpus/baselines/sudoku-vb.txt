@@ -371,5 +371,6 @@ sudoku.csproj | api | System.Windows.Forms.ScrollBars | 1
 sudoku.csproj | api | System.Windows.Forms.ScrollBars.None | 1
 sudoku.csproj | build | Succeeded | 1
 sudoku.csproj | forms | 1 | 1
+sudoku.vbproj | CheckForOverflowUnderflow | Adjusted | 1
 sudoku.vbproj | Project | Adjusted | 1
 sudoku.vbproj | StartupObject | Adjusted | 1

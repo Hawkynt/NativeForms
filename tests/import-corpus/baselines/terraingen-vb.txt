@@ -302,8 +302,6 @@ frmMain.Designer.cs | this.txtINz2.Name | Mapped | 1
 frmMain.Designer.cs | this.txtINz2.Size | Mapped | 1
 frmMain.Designer.cs | this.txtINz2.TabIndex | Mapped | 1
 frmMain.Designer.cs | this.txtINz2.Text | Mapped | 1
-frmMain.cs | CS0019 | NeedsAttention | 2
-frmMain.cs | CS0206 | NeedsAttention | 2
 frmMain.cs | CS0246 | NeedsAttention | 5
 frmMain.cs | CS0839 | NeedsAttention | 2
 frmMain.cs | CS1061 | NeedsAttention | 2
@@ -331,6 +329,7 @@ swTerrainGenerator.csproj | Hawkynt.NativeForms | Adjusted | 1
 swTerrainGenerator.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 swTerrainGenerator.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
 swTerrainGenerator.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+swTerrainGenerator.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 swTerrainGenerator.csproj | Import | Adjusted | 1
 swTerrainGenerator.csproj | My Project/Settings.Designer.cs | Adjusted | 1
 swTerrainGenerator.csproj | Project | Adjusted | 1
@@ -497,7 +496,7 @@ swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.RowIndex
 swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.Value (set) | 7
 swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.Value on System.Windows.Forms.DataGridViewColumnHeaderCell | 6
 swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.Value on System.Windows.Forms.DataGridViewRowHeaderCell | 4
-swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.Value then ToString | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.Value then ToString | 4
 swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.Value | 17
 swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCellCollection.this[int] | 3
 swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderCell | 6
@@ -517,9 +516,10 @@ swTerrainGenerator.csproj | api | System.Windows.Forms.DialogResult | 5
 swTerrainGenerator.csproj | api | System.Windows.Forms.DialogResult.Cancel | 1
 swTerrainGenerator.csproj | api | System.Windows.Forms.DialogResult.No | 1
 swTerrainGenerator.csproj | api | System.Windows.Forms.DialogResult.OK | 2
-swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.OpenFileDialog | 1
-swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.SaveFileDialog | 1
-swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FileName | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FileName (set) | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.OpenFileDialog | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.SaveFileDialog | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FileName | 4
 swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.Filter (set) | 2
 swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.OpenFileDialog | 1
 swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.SaveFileDialog | 1
@@ -608,4 +608,5 @@ swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripStatusLabel..cto
 swTerrainGenerator.csproj | app.manifest | Adjusted | 1
 swTerrainGenerator.csproj | build | Failed | 1
 swTerrainGenerator.csproj | forms | 1 | 1
+swTerrainGenerator.vbproj | CheckForOverflowUnderflow | Adjusted | 1
 swTerrainGenerator.vbproj | Project | Adjusted | 1

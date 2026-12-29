@@ -1,20 +1,15 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 10386
-members missing: 265
-members out of scope: 1546
-members rewritten: 665
-types mapped: 1088
-types missing: 43
-types out of scope: 148
+members mapped: 10696
+members missing: 0
+members out of scope: 1502
+members rewritten: 664
+types mapped: 1144
+types missing: 0
+types out of scope: 135
 types rewritten: 8
 
-member System.Drawing.Bitmap..ctor(Type, string): missing
-member System.Drawing.Bitmap..ctor(int, int, int, PixelFormat, nint): missing
-member System.Drawing.Bitmap.ApplyEffect(Effect, Rectangle): missing
-member System.Drawing.Bitmap.ConvertFormat(PixelFormat): missing
-member System.Drawing.Bitmap.ConvertFormat(PixelFormat, DitherType, PaletteType, ColorPalette, float): missing
 member System.Drawing.Bitmap.FromHicon(nint): out of scope
 member System.Drawing.Bitmap.FromResource(nint, string): out of scope
 member System.Drawing.Bitmap.GetHbitmap(): out of scope
@@ -76,62 +71,6 @@ member System.Drawing.Design.UITypeEditor.PaintValue(object, Graphics, Rectangle
 member System.Drawing.Design.UITypeEditorEditStyle.DropDown: out of scope
 member System.Drawing.Design.UITypeEditorEditStyle.Modal: out of scope
 member System.Drawing.Design.UITypeEditorEditStyle.None: out of scope
-member System.Drawing.Drawing2D.AdjustableArrowCap..ctor(float, float): missing
-member System.Drawing.Drawing2D.AdjustableArrowCap..ctor(float, float, bool): missing
-member System.Drawing.Drawing2D.AdjustableArrowCap.Filled: missing
-member System.Drawing.Drawing2D.AdjustableArrowCap.Height: missing
-member System.Drawing.Drawing2D.AdjustableArrowCap.MiddleInset: missing
-member System.Drawing.Drawing2D.AdjustableArrowCap.Width: missing
-member System.Drawing.Drawing2D.CustomLineCap..ctor(GraphicsPath, GraphicsPath): missing
-member System.Drawing.Drawing2D.CustomLineCap..ctor(GraphicsPath, GraphicsPath, LineCap): missing
-member System.Drawing.Drawing2D.CustomLineCap..ctor(GraphicsPath, GraphicsPath, LineCap, float): missing
-member System.Drawing.Drawing2D.CustomLineCap.BaseCap: missing
-member System.Drawing.Drawing2D.CustomLineCap.BaseInset: missing
-member System.Drawing.Drawing2D.CustomLineCap.Clone(): missing
-member System.Drawing.Drawing2D.CustomLineCap.Dispose(): missing
-member System.Drawing.Drawing2D.CustomLineCap.Dispose(bool): missing
-member System.Drawing.Drawing2D.CustomLineCap.GetStrokeCaps(out LineCap, out LineCap): missing
-member System.Drawing.Drawing2D.CustomLineCap.SetStrokeCaps(LineCap, LineCap): missing
-member System.Drawing.Drawing2D.CustomLineCap.StrokeJoin: missing
-member System.Drawing.Drawing2D.CustomLineCap.WidthScale: missing
-member System.Drawing.Drawing2D.FlushIntention.Flush: missing
-member System.Drawing.Drawing2D.FlushIntention.Sync: missing
-member System.Drawing.Drawing2D.GraphicsPath.AddString(string, FontFamily, int, float, Point, StringFormat): missing
-member System.Drawing.Drawing2D.GraphicsPath.AddString(string, FontFamily, int, float, PointF, StringFormat): missing
-member System.Drawing.Drawing2D.GraphicsPath.AddString(string, FontFamily, int, float, Rectangle, StringFormat): missing
-member System.Drawing.Drawing2D.GraphicsPath.AddString(string, FontFamily, int, float, RectangleF, StringFormat): missing
-member System.Drawing.Drawing2D.GraphicsPath.ClearMarkers(): missing
-member System.Drawing.Drawing2D.GraphicsPath.SetMarkers(): missing
-member System.Drawing.Drawing2D.GraphicsPath.Warp(PointF[], RectangleF): missing
-member System.Drawing.Drawing2D.GraphicsPath.Warp(PointF[], RectangleF, Matrix): missing
-member System.Drawing.Drawing2D.GraphicsPath.Warp(PointF[], RectangleF, Matrix, WarpMode): missing
-member System.Drawing.Drawing2D.GraphicsPath.Warp(PointF[], RectangleF, Matrix, WarpMode, float): missing
-member System.Drawing.Drawing2D.GraphicsPath.Warp(ReadOnlySpan<PointF>, RectangleF, Matrix, WarpMode, float): missing
-member System.Drawing.Drawing2D.GraphicsPath.Widen(Pen): missing
-member System.Drawing.Drawing2D.GraphicsPath.Widen(Pen, Matrix): missing
-member System.Drawing.Drawing2D.GraphicsPath.Widen(Pen, Matrix, float): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator..ctor(GraphicsPath): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.CopyData(Span<PointF>, Span<byte>, int, int): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.CopyData(ref PointF[], ref byte[], int, int): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.Count: missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.Dispose(): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.Enumerate(Span<PointF>, Span<byte>): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.Enumerate(ref PointF[], ref byte[]): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.HasCurve(): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.NextMarker(GraphicsPath): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.NextMarker(out int, out int): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.NextPathType(out byte, out int, out int): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.NextSubpath(GraphicsPath, out bool): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.NextSubpath(out int, out int, out bool): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.Rewind(): missing
-member System.Drawing.Drawing2D.GraphicsPathIterator.SubpathCount: missing
-member System.Drawing.Drawing2D.QualityMode.Default: missing
-member System.Drawing.Drawing2D.QualityMode.High: missing
-member System.Drawing.Drawing2D.QualityMode.Invalid: missing
-member System.Drawing.Drawing2D.QualityMode.Low: missing
-member System.Drawing.Drawing2D.RegionData.Data: missing
-member System.Drawing.Drawing2D.WarpMode.Bilinear: missing
-member System.Drawing.Drawing2D.WarpMode.Perspective: missing
 member System.Drawing.Font.FromHdc(nint): out of scope
 member System.Drawing.Font.FromHfont(nint): out of scope
 member System.Drawing.Font.FromLogFont(in LOGFONT): out of scope
@@ -143,14 +82,6 @@ member System.Drawing.Font.ToLogFont(object): out of scope
 member System.Drawing.Font.ToLogFont(object, Graphics): out of scope
 member System.Drawing.Font.ToLogFont(out LOGFONT): out of scope
 member System.Drawing.Font.ToLogFont(out LOGFONT, Graphics): out of scope
-member System.Drawing.FontConverter..ctor(): out of scope
-member System.Drawing.FontConverter.FontNameConverter..ctor(): out of scope
-member System.Drawing.FontConverter.FontUnitConverter..ctor(): out of scope
-member System.Drawing.FontFamily..ctor(string, FontCollection): missing
-member System.Drawing.FontFamily.Families: out of scope
-member System.Drawing.FontFamily.GetCellAscent(FontStyle): missing
-member System.Drawing.FontFamily.GetCellDescent(FontStyle): missing
-member System.Drawing.FontFamily.GetFamilies(Graphics): out of scope
 member System.Drawing.Graphics.AddMetafileComment(byte[]): out of scope
 member System.Drawing.Graphics.CopyFromScreen(Point, Point, Size): out of scope
 member System.Drawing.Graphics.CopyFromScreen(Point, Point, Size, CopyPixelOperation): out of scope
@@ -202,111 +133,20 @@ member System.Drawing.Graphics.GetContextInfo(out PointF): out of scope
 member System.Drawing.Graphics.GetContextInfo(out PointF, out Region): out of scope
 member System.Drawing.Graphics.GetHalftonePalette(): out of scope
 member System.Drawing.Graphics.GetHdc(): out of scope
-member System.Drawing.Graphics.MeasureStringInternal(ReadOnlySpan<char>, Font, RectangleF, StringFormat, out int, out int): missing
 member System.Drawing.Graphics.ReleaseHdc(): out of scope
 member System.Drawing.Graphics.ReleaseHdc(nint): out of scope
 member System.Drawing.Graphics.ReleaseHdcInternal(nint): out of scope
 member System.Drawing.IDeviceContext.GetHdc(): out of scope
 member System.Drawing.IDeviceContext.ReleaseHdc(): out of scope
-member System.Drawing.Icon..ctor(Type, string): missing
 member System.Drawing.Icon.ExtractIcon(string, int, bool): out of scope
 member System.Drawing.Icon.ExtractIcon(string, int, int): out of scope
 member System.Drawing.Icon.FromHandle(nint): out of scope
 member System.Drawing.Icon.Handle: out of scope
-member System.Drawing.IconConverter..ctor(): out of scope
-member System.Drawing.Image.Dispose(bool): missing
-member System.Drawing.Image.Flags: missing
-member System.Drawing.Image.FrameDimensionsList: missing
+member System.Drawing.Image.Dispose(bool): out of scope
 member System.Drawing.Image.FromHbitmap(nint): out of scope
 member System.Drawing.Image.FromHbitmap(nint, nint): out of scope
-member System.Drawing.Image.GetEncoderParameterList(Guid): missing
-member System.Drawing.Image.GetFrameCount(FrameDimension): missing
-member System.Drawing.Image.GetPropertyItem(int): missing
-member System.Drawing.Image.Palette: missing
-member System.Drawing.Image.PropertyIdList: missing
-member System.Drawing.Image.PropertyItems: missing
-member System.Drawing.Image.RemovePropertyItem(int): missing
-member System.Drawing.Image.SaveAdd(EncoderParameters): missing
-member System.Drawing.Image.SaveAdd(Image, EncoderParameters): missing
-member System.Drawing.Image.SelectActiveFrame(FrameDimension, int): missing
-member System.Drawing.Image.SetPropertyItem(PropertyItem): missing
-member System.Drawing.ImageConverter..ctor(): out of scope
-member System.Drawing.ImageFormatConverter..ctor(): out of scope
 member System.Drawing.Imaging.CachedBitmap..ctor(Bitmap, Graphics): out of scope
 member System.Drawing.Imaging.CachedBitmap.Dispose(): out of scope
-member System.Drawing.Imaging.ColorMode.Argb32Mode: missing
-member System.Drawing.Imaging.ColorMode.Argb64Mode: missing
-member System.Drawing.Imaging.ColorPalette..ctor(PaletteType): out of scope
-member System.Drawing.Imaging.ColorPalette..ctor(params Color[]): out of scope
-member System.Drawing.Imaging.ColorPalette.CreateOptimalPalette(int, bool, Bitmap): out of scope
-member System.Drawing.Imaging.ColorPalette.Entries: out of scope
-member System.Drawing.Imaging.ColorPalette.Flags: out of scope
-member System.Drawing.Imaging.DitherType.DualSpiral4x4: out of scope
-member System.Drawing.Imaging.DitherType.DualSpiral8x8: out of scope
-member System.Drawing.Imaging.DitherType.ErrorDiffusion: out of scope
-member System.Drawing.Imaging.DitherType.None: out of scope
-member System.Drawing.Imaging.DitherType.Ordered16x16: out of scope
-member System.Drawing.Imaging.DitherType.Ordered4x4: out of scope
-member System.Drawing.Imaging.DitherType.Ordered8x8: out of scope
-member System.Drawing.Imaging.DitherType.Solid: out of scope
-member System.Drawing.Imaging.DitherType.Spiral4x4: out of scope
-member System.Drawing.Imaging.DitherType.Spiral8x8: out of scope
-member System.Drawing.Imaging.Effects.BlackSaturationCurveEffect..ctor(CurveChannel, int): missing
-member System.Drawing.Imaging.Effects.BlackSaturationCurveEffect.BlackSaturation: missing
-member System.Drawing.Imaging.Effects.BlurEffect..ctor(float, bool): missing
-member System.Drawing.Imaging.Effects.BlurEffect.ExpandEdge: missing
-member System.Drawing.Imaging.Effects.BlurEffect.Radius: missing
-member System.Drawing.Imaging.Effects.BrightnessContrastEffect..ctor(int, int): missing
-member System.Drawing.Imaging.Effects.BrightnessContrastEffect.BrightnessLevel: missing
-member System.Drawing.Imaging.Effects.BrightnessContrastEffect.ContrastLevel: missing
-member System.Drawing.Imaging.Effects.ColorBalanceEffect..ctor(int, int, int): missing
-member System.Drawing.Imaging.Effects.ColorBalanceEffect.CyanRed: missing
-member System.Drawing.Imaging.Effects.ColorBalanceEffect.MagentaGreen: missing
-member System.Drawing.Imaging.Effects.ColorBalanceEffect.YellowBlue: missing
-member System.Drawing.Imaging.Effects.ColorCurveEffect.Channel: missing
-member System.Drawing.Imaging.Effects.ColorLookupTableEffect..ctor(ReadOnlySpan<byte>, ReadOnlySpan<byte>, ReadOnlySpan<byte>, ReadOnlySpan<byte>): missing
-member System.Drawing.Imaging.Effects.ColorLookupTableEffect..ctor(byte[], byte[], byte[], byte[]): missing
-member System.Drawing.Imaging.Effects.ColorLookupTableEffect.AlphaLookupTable: missing
-member System.Drawing.Imaging.Effects.ColorLookupTableEffect.BlueLookupTable: missing
-member System.Drawing.Imaging.Effects.ColorLookupTableEffect.GreenLookupTable: missing
-member System.Drawing.Imaging.Effects.ColorLookupTableEffect.RedLookupTable: missing
-member System.Drawing.Imaging.Effects.ColorMatrixEffect..ctor(ColorMatrix): missing
-member System.Drawing.Imaging.Effects.ColorMatrixEffect.Matrix: missing
-member System.Drawing.Imaging.Effects.ContrastCurveEffect..ctor(CurveChannel, int): missing
-member System.Drawing.Imaging.Effects.ContrastCurveEffect.Contrast: missing
-member System.Drawing.Imaging.Effects.CurveChannel.All: missing
-member System.Drawing.Imaging.Effects.CurveChannel.Blue: missing
-member System.Drawing.Imaging.Effects.CurveChannel.Green: missing
-member System.Drawing.Imaging.Effects.CurveChannel.Red: missing
-member System.Drawing.Imaging.Effects.DensityCurveEffect..ctor(CurveChannel, int): missing
-member System.Drawing.Imaging.Effects.DensityCurveEffect.Density: missing
-member System.Drawing.Imaging.Effects.Effect.Dispose(): missing
-member System.Drawing.Imaging.Effects.Effect.Dispose(bool): missing
-member System.Drawing.Imaging.Effects.ExposureCurveEffect..ctor(CurveChannel, int): missing
-member System.Drawing.Imaging.Effects.ExposureCurveEffect.Exposure: missing
-member System.Drawing.Imaging.Effects.GrayScaleEffect..ctor(): missing
-member System.Drawing.Imaging.Effects.HighlightCurveEffect..ctor(CurveChannel, int): missing
-member System.Drawing.Imaging.Effects.HighlightCurveEffect.Highlight: missing
-member System.Drawing.Imaging.Effects.InvertEffect..ctor(): missing
-member System.Drawing.Imaging.Effects.LevelsEffect..ctor(int, int, int): missing
-member System.Drawing.Imaging.Effects.LevelsEffect.Highlight: missing
-member System.Drawing.Imaging.Effects.LevelsEffect.Midtone: missing
-member System.Drawing.Imaging.Effects.LevelsEffect.Shadow: missing
-member System.Drawing.Imaging.Effects.MidtoneCurveEffect..ctor(CurveChannel, int): missing
-member System.Drawing.Imaging.Effects.MidtoneCurveEffect.Midtone: missing
-member System.Drawing.Imaging.Effects.SepiaEffect..ctor(): missing
-member System.Drawing.Imaging.Effects.ShadowCurveEffect..ctor(CurveChannel, int): missing
-member System.Drawing.Imaging.Effects.ShadowCurveEffect.Shadow: missing
-member System.Drawing.Imaging.Effects.SharpenEffect..ctor(float, float): missing
-member System.Drawing.Imaging.Effects.SharpenEffect.Amount: missing
-member System.Drawing.Imaging.Effects.SharpenEffect.Radius: missing
-member System.Drawing.Imaging.Effects.TintEffect..ctor(Color, int): missing
-member System.Drawing.Imaging.Effects.TintEffect..ctor(int, int): missing
-member System.Drawing.Imaging.Effects.TintEffect.Amount: missing
-member System.Drawing.Imaging.Effects.TintEffect.Hue: missing
-member System.Drawing.Imaging.Effects.VividEffect..ctor(): missing
-member System.Drawing.Imaging.Effects.WhiteSaturationCurveEffect..ctor(CurveChannel, int): missing
-member System.Drawing.Imaging.Effects.WhiteSaturationCurveEffect.WhiteSaturation: missing
 member System.Drawing.Imaging.EmfPlusRecordType.BeginContainer: out of scope
 member System.Drawing.Imaging.EmfPlusRecordType.BeginContainerNoParams: out of scope
 member System.Drawing.Imaging.EmfPlusRecordType.Clear: out of scope
@@ -563,130 +403,14 @@ member System.Drawing.Imaging.EmfPlusRecordType.WmfTextOut: out of scope
 member System.Drawing.Imaging.EmfType.EmfOnly: out of scope
 member System.Drawing.Imaging.EmfType.EmfPlusDual: out of scope
 member System.Drawing.Imaging.EmfType.EmfPlusOnly: out of scope
-member System.Drawing.Imaging.Encoder..ctor(Guid): missing
-member System.Drawing.Imaging.Encoder.ChrominanceTable: missing
-member System.Drawing.Imaging.Encoder.ColorDepth: missing
-member System.Drawing.Imaging.Encoder.ColorSpace: missing
-member System.Drawing.Imaging.Encoder.Compression: missing
-member System.Drawing.Imaging.Encoder.Guid: missing
-member System.Drawing.Imaging.Encoder.ImageItems: missing
-member System.Drawing.Imaging.Encoder.LuminanceTable: missing
-member System.Drawing.Imaging.Encoder.Quality: missing
-member System.Drawing.Imaging.Encoder.RenderMethod: missing
-member System.Drawing.Imaging.Encoder.SaveAsCmyk: missing
-member System.Drawing.Imaging.Encoder.SaveFlag: missing
-member System.Drawing.Imaging.Encoder.ScanMethod: missing
-member System.Drawing.Imaging.Encoder.Transformation: missing
-member System.Drawing.Imaging.Encoder.Version: missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, byte): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, byte, bool): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, byte[]): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, byte[], bool): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, int, EncoderParameterValueType, nint): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, int, int): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, int, int, int): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, int, int, int, int): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, int[], int[]): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, int[], int[], int[], int[]): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, long): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, long, long): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, long[]): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, long[], long[]): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, short): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, short[]): missing
-member System.Drawing.Imaging.EncoderParameter..ctor(Encoder, string): missing
-member System.Drawing.Imaging.EncoderParameter.Dispose(): missing
-member System.Drawing.Imaging.EncoderParameter.Encoder: missing
-member System.Drawing.Imaging.EncoderParameter.NumberOfValues: missing
-member System.Drawing.Imaging.EncoderParameter.Type: missing
-member System.Drawing.Imaging.EncoderParameter.ValueType: missing
-member System.Drawing.Imaging.EncoderParameterValueType.ValueTypeAscii: missing
-member System.Drawing.Imaging.EncoderParameterValueType.ValueTypeByte: missing
-member System.Drawing.Imaging.EncoderParameterValueType.ValueTypeLong: missing
-member System.Drawing.Imaging.EncoderParameterValueType.ValueTypeLongRange: missing
-member System.Drawing.Imaging.EncoderParameterValueType.ValueTypePointer: missing
-member System.Drawing.Imaging.EncoderParameterValueType.ValueTypeRational: missing
-member System.Drawing.Imaging.EncoderParameterValueType.ValueTypeRationalRange: missing
-member System.Drawing.Imaging.EncoderParameterValueType.ValueTypeShort: missing
-member System.Drawing.Imaging.EncoderParameterValueType.ValueTypeUndefined: missing
-member System.Drawing.Imaging.EncoderParameters..ctor(): missing
-member System.Drawing.Imaging.EncoderParameters..ctor(int): missing
-member System.Drawing.Imaging.EncoderParameters.Dispose(): missing
-member System.Drawing.Imaging.EncoderParameters.Param: missing
-member System.Drawing.Imaging.EncoderValue.ColorTypeCMYK: missing
-member System.Drawing.Imaging.EncoderValue.ColorTypeYCCK: missing
-member System.Drawing.Imaging.EncoderValue.CompressionCCITT3: missing
-member System.Drawing.Imaging.EncoderValue.CompressionCCITT4: missing
-member System.Drawing.Imaging.EncoderValue.CompressionLZW: missing
-member System.Drawing.Imaging.EncoderValue.CompressionNone: missing
-member System.Drawing.Imaging.EncoderValue.CompressionRle: missing
-member System.Drawing.Imaging.EncoderValue.Flush: missing
-member System.Drawing.Imaging.EncoderValue.FrameDimensionPage: missing
-member System.Drawing.Imaging.EncoderValue.FrameDimensionResolution: missing
-member System.Drawing.Imaging.EncoderValue.FrameDimensionTime: missing
-member System.Drawing.Imaging.EncoderValue.LastFrame: missing
-member System.Drawing.Imaging.EncoderValue.MultiFrame: missing
-member System.Drawing.Imaging.EncoderValue.RenderNonProgressive: missing
-member System.Drawing.Imaging.EncoderValue.RenderProgressive: missing
-member System.Drawing.Imaging.EncoderValue.ScanMethodInterlaced: missing
-member System.Drawing.Imaging.EncoderValue.ScanMethodNonInterlaced: missing
-member System.Drawing.Imaging.EncoderValue.TransformFlipHorizontal: missing
-member System.Drawing.Imaging.EncoderValue.TransformFlipVertical: missing
-member System.Drawing.Imaging.EncoderValue.TransformRotate180: missing
-member System.Drawing.Imaging.EncoderValue.TransformRotate270: missing
-member System.Drawing.Imaging.EncoderValue.TransformRotate90: missing
-member System.Drawing.Imaging.EncoderValue.VersionGif87: missing
-member System.Drawing.Imaging.EncoderValue.VersionGif89: missing
-member System.Drawing.Imaging.FrameDimension..ctor(Guid): missing
-member System.Drawing.Imaging.FrameDimension.Guid: missing
-member System.Drawing.Imaging.FrameDimension.Page: missing
-member System.Drawing.Imaging.FrameDimension.Resolution: missing
-member System.Drawing.Imaging.FrameDimension.Time: missing
 member System.Drawing.Imaging.ImageAttributes.ClearOutputChannel(): out of scope
 member System.Drawing.Imaging.ImageAttributes.ClearOutputChannel(ColorAdjustType): out of scope
 member System.Drawing.Imaging.ImageAttributes.ClearOutputChannelColorProfile(): out of scope
 member System.Drawing.Imaging.ImageAttributes.ClearOutputChannelColorProfile(ColorAdjustType): out of scope
-member System.Drawing.Imaging.ImageAttributes.GetAdjustedPalette(ColorPalette, ColorAdjustType): out of scope
 member System.Drawing.Imaging.ImageAttributes.SetOutputChannel(ColorChannelFlag): out of scope
 member System.Drawing.Imaging.ImageAttributes.SetOutputChannel(ColorChannelFlag, ColorAdjustType): out of scope
 member System.Drawing.Imaging.ImageAttributes.SetOutputChannelColorProfile(string): out of scope
 member System.Drawing.Imaging.ImageAttributes.SetOutputChannelColorProfile(string, ColorAdjustType): out of scope
-member System.Drawing.Imaging.ImageCodecFlags.BlockingDecode: missing
-member System.Drawing.Imaging.ImageCodecFlags.Builtin: missing
-member System.Drawing.Imaging.ImageCodecFlags.Decoder: missing
-member System.Drawing.Imaging.ImageCodecFlags.Encoder: missing
-member System.Drawing.Imaging.ImageCodecFlags.SeekableEncode: missing
-member System.Drawing.Imaging.ImageCodecFlags.SupportBitmap: missing
-member System.Drawing.Imaging.ImageCodecFlags.SupportVector: missing
-member System.Drawing.Imaging.ImageCodecFlags.System: missing
-member System.Drawing.Imaging.ImageCodecFlags.User: missing
-member System.Drawing.Imaging.ImageCodecInfo.Clsid: missing
-member System.Drawing.Imaging.ImageCodecInfo.CodecName: missing
-member System.Drawing.Imaging.ImageCodecInfo.DllName: missing
-member System.Drawing.Imaging.ImageCodecInfo.FilenameExtension: missing
-member System.Drawing.Imaging.ImageCodecInfo.Flags: missing
-member System.Drawing.Imaging.ImageCodecInfo.FormatDescription: missing
-member System.Drawing.Imaging.ImageCodecInfo.FormatID: missing
-member System.Drawing.Imaging.ImageCodecInfo.GetImageDecoders(): missing
-member System.Drawing.Imaging.ImageCodecInfo.GetImageEncoders(): missing
-member System.Drawing.Imaging.ImageCodecInfo.MimeType: missing
-member System.Drawing.Imaging.ImageCodecInfo.SignatureMasks: missing
-member System.Drawing.Imaging.ImageCodecInfo.SignaturePatterns: missing
-member System.Drawing.Imaging.ImageCodecInfo.Version: missing
-member System.Drawing.Imaging.ImageFlags.Caching: missing
-member System.Drawing.Imaging.ImageFlags.ColorSpaceCmyk: missing
-member System.Drawing.Imaging.ImageFlags.ColorSpaceGray: missing
-member System.Drawing.Imaging.ImageFlags.ColorSpaceRgb: missing
-member System.Drawing.Imaging.ImageFlags.ColorSpaceYcbcr: missing
-member System.Drawing.Imaging.ImageFlags.ColorSpaceYcck: missing
-member System.Drawing.Imaging.ImageFlags.HasAlpha: missing
-member System.Drawing.Imaging.ImageFlags.HasRealDpi: missing
-member System.Drawing.Imaging.ImageFlags.HasRealPixelSize: missing
-member System.Drawing.Imaging.ImageFlags.HasTranslucent: missing
-member System.Drawing.Imaging.ImageFlags.None: missing
-member System.Drawing.Imaging.ImageFlags.PartiallyScalable: missing
-member System.Drawing.Imaging.ImageFlags.ReadOnly: missing
-member System.Drawing.Imaging.ImageFlags.Scalable: missing
 member System.Drawing.Imaging.MetaHeader..ctor(): out of scope
 member System.Drawing.Imaging.MetaHeader.HeaderSize: out of scope
 member System.Drawing.Imaging.MetaHeader.MaxRecord: out of scope
@@ -771,22 +495,6 @@ member System.Drawing.Imaging.MetafileType.EmfPlusOnly: out of scope
 member System.Drawing.Imaging.MetafileType.Invalid: out of scope
 member System.Drawing.Imaging.MetafileType.Wmf: out of scope
 member System.Drawing.Imaging.MetafileType.WmfPlaceable: out of scope
-member System.Drawing.Imaging.PaletteFlags.GrayScale: out of scope
-member System.Drawing.Imaging.PaletteFlags.Halftone: out of scope
-member System.Drawing.Imaging.PaletteFlags.HasAlpha: out of scope
-member System.Drawing.Imaging.PaletteType.Custom: out of scope
-member System.Drawing.Imaging.PaletteType.FixedBlackAndWhite: out of scope
-member System.Drawing.Imaging.PaletteType.FixedHalftone125: out of scope
-member System.Drawing.Imaging.PaletteType.FixedHalftone216: out of scope
-member System.Drawing.Imaging.PaletteType.FixedHalftone252: out of scope
-member System.Drawing.Imaging.PaletteType.FixedHalftone256: out of scope
-member System.Drawing.Imaging.PaletteType.FixedHalftone27: out of scope
-member System.Drawing.Imaging.PaletteType.FixedHalftone64: out of scope
-member System.Drawing.Imaging.PaletteType.FixedHalftone8: out of scope
-member System.Drawing.Imaging.PropertyItem.Id: missing
-member System.Drawing.Imaging.PropertyItem.Len: missing
-member System.Drawing.Imaging.PropertyItem.Type: missing
-member System.Drawing.Imaging.PropertyItem.Value: missing
 member System.Drawing.Imaging.WmfPlaceableFileHeader..ctor(): out of scope
 member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxBottom: out of scope
 member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxLeft: out of scope
@@ -812,9 +520,6 @@ member System.Drawing.Interop.LOGFONT.lfStrikeOut: out of scope
 member System.Drawing.Interop.LOGFONT.lfUnderline: out of scope
 member System.Drawing.Interop.LOGFONT.lfWeight: out of scope
 member System.Drawing.Interop.LOGFONT.lfWidth: out of scope
-member System.Drawing.Pen.CompoundArray: missing
-member System.Drawing.Pen.CustomEndCap: missing
-member System.Drawing.Pen.CustomStartCap: missing
 member System.Drawing.Printing.MarginsConverter..ctor(): out of scope
 member System.Drawing.Printing.PageSettings.CopyToHdevmode(nint): out of scope
 member System.Drawing.Printing.PageSettings.SetHdevmode(nint): out of scope
@@ -823,10 +528,8 @@ member System.Drawing.Printing.PrinterSettings.GetHdevmode(PageSettings): out of
 member System.Drawing.Printing.PrinterSettings.GetHdevnames(): out of scope
 member System.Drawing.Printing.PrinterSettings.SetHdevmode(nint): out of scope
 member System.Drawing.Printing.PrinterSettings.SetHdevnames(nint): out of scope
-member System.Drawing.Region.Equals(Region, Graphics): missing
 member System.Drawing.Region.FromHrgn(nint): out of scope
 member System.Drawing.Region.GetHrgn(Graphics): out of scope
-member System.Drawing.Region.GetRegionData(): missing
 member System.Drawing.Region.ReleaseHrgn(nint): out of scope
 member System.Drawing.StringDigitSubstitute.National: out of scope
 member System.Drawing.StringDigitSubstitute.None: out of scope
@@ -834,9 +537,7 @@ member System.Drawing.StringDigitSubstitute.Traditional: out of scope
 member System.Drawing.StringDigitSubstitute.User: out of scope
 member System.Drawing.StringFormat.DigitSubstitutionLanguage: out of scope
 member System.Drawing.StringFormat.DigitSubstitutionMethod: out of scope
-member System.Drawing.StringFormat.GetTabStops(out float): missing
 member System.Drawing.StringFormat.SetDigitSubstitution(int, StringDigitSubstitute): out of scope
-member System.Drawing.StringFormat.SetTabStops(float, float[]): missing
 member System.Drawing.StringUnit.Display: out of scope
 member System.Drawing.StringUnit.Document: out of scope
 member System.Drawing.StringUnit.Em: out of scope
@@ -845,14 +546,6 @@ member System.Drawing.StringUnit.Millimeter: out of scope
 member System.Drawing.StringUnit.Pixel: out of scope
 member System.Drawing.StringUnit.Point: out of scope
 member System.Drawing.StringUnit.World: out of scope
-member System.Drawing.SystemColors.UseAlternativeColorSet: missing
-member System.Drawing.Text.FontCollection.Dispose(): out of scope
-member System.Drawing.Text.FontCollection.Dispose(bool): out of scope
-member System.Drawing.Text.FontCollection.Families: out of scope
-member System.Drawing.Text.InstalledFontCollection..ctor(): out of scope
-member System.Drawing.Text.PrivateFontCollection..ctor(): out of scope
-member System.Drawing.Text.PrivateFontCollection.AddFontFile(string): out of scope
-member System.Drawing.Text.PrivateFontCollection.AddMemoryFont(nint, int): out of scope
 member System.Drawing.ToolboxBitmapAttribute..ctor(Type): out of scope
 member System.Drawing.ToolboxBitmapAttribute..ctor(Type, string): out of scope
 member System.Drawing.ToolboxBitmapAttribute..ctor(string): out of scope
@@ -1070,7 +763,6 @@ member System.Windows.Forms.Control.DestroyHandle(): out of scope
 member System.Windows.Forms.Control.ImeModeBase: out of scope
 member System.Windows.Forms.Control.IsAccessible: out of scope
 member System.Windows.Forms.Control.IsAncestorSiteInDesignMode: out of scope
-member System.Windows.Forms.Control.IsInputChar(char): out of scope
 member System.Windows.Forms.Control.OnImeModeChanged(EventArgs): out of scope
 member System.Windows.Forms.Control.OnNotifyMessage(Message): out of scope
 member System.Windows.Forms.Control.OnPrint(PaintEventArgs): out of scope
@@ -1078,7 +770,6 @@ member System.Windows.Forms.Control.OnRegionChanged(EventArgs): out of scope
 member System.Windows.Forms.Control.OnStyleChanged(EventArgs): out of scope
 member System.Windows.Forms.Control.PreProcessControlMessage(ref Message): out of scope
 member System.Windows.Forms.Control.PreProcessMessage(ref Message): out of scope
-member System.Windows.Forms.Control.ProcessDialogChar(char): out of scope
 member System.Windows.Forms.Control.ProcessKeyEventArgs(ref Message): out of scope
 member System.Windows.Forms.Control.ProcessKeyPreview(ref Message): out of scope
 member System.Windows.Forms.Control.PropagatingImeMode: out of scope
@@ -1832,79 +1523,23 @@ type System.Drawing.Design.PropertyValueUIItem: out of scope
 type System.Drawing.Design.PropertyValueUIItemInvokeHandler: out of scope
 type System.Drawing.Design.UITypeEditor: out of scope
 type System.Drawing.Design.UITypeEditorEditStyle: out of scope
-type System.Drawing.Drawing2D.AdjustableArrowCap: missing
-type System.Drawing.Drawing2D.CustomLineCap: missing
-type System.Drawing.Drawing2D.FlushIntention: missing
-type System.Drawing.Drawing2D.GraphicsPathIterator: missing
-type System.Drawing.Drawing2D.QualityMode: missing
-type System.Drawing.Drawing2D.RegionData: missing
-type System.Drawing.Drawing2D.WarpMode: missing
-type System.Drawing.FontConverter: out of scope
-type System.Drawing.FontConverter.FontNameConverter: out of scope
-type System.Drawing.FontConverter.FontUnitConverter: out of scope
-type System.Drawing.Graphics.DrawImageAbort: missing
 type System.Drawing.Graphics.EnumerateMetafileProc: out of scope
 type System.Drawing.IDeviceContext: out of scope
-type System.Drawing.IconConverter: out of scope
-type System.Drawing.Image.GetThumbnailImageAbort: missing
-type System.Drawing.ImageConverter: out of scope
-type System.Drawing.ImageFormatConverter: out of scope
 type System.Drawing.Imaging.CachedBitmap: out of scope
-type System.Drawing.Imaging.ColorMode: missing
-type System.Drawing.Imaging.ColorPalette: out of scope
-type System.Drawing.Imaging.DitherType: out of scope
-type System.Drawing.Imaging.Effects.BlackSaturationCurveEffect: missing
-type System.Drawing.Imaging.Effects.BlurEffect: missing
-type System.Drawing.Imaging.Effects.BrightnessContrastEffect: missing
-type System.Drawing.Imaging.Effects.ColorBalanceEffect: missing
-type System.Drawing.Imaging.Effects.ColorCurveEffect: missing
-type System.Drawing.Imaging.Effects.ColorLookupTableEffect: missing
-type System.Drawing.Imaging.Effects.ColorMatrixEffect: missing
-type System.Drawing.Imaging.Effects.ContrastCurveEffect: missing
-type System.Drawing.Imaging.Effects.CurveChannel: missing
-type System.Drawing.Imaging.Effects.DensityCurveEffect: missing
-type System.Drawing.Imaging.Effects.Effect: missing
-type System.Drawing.Imaging.Effects.ExposureCurveEffect: missing
-type System.Drawing.Imaging.Effects.GrayScaleEffect: missing
-type System.Drawing.Imaging.Effects.HighlightCurveEffect: missing
-type System.Drawing.Imaging.Effects.InvertEffect: missing
-type System.Drawing.Imaging.Effects.LevelsEffect: missing
-type System.Drawing.Imaging.Effects.MidtoneCurveEffect: missing
-type System.Drawing.Imaging.Effects.SepiaEffect: missing
-type System.Drawing.Imaging.Effects.ShadowCurveEffect: missing
-type System.Drawing.Imaging.Effects.SharpenEffect: missing
-type System.Drawing.Imaging.Effects.TintEffect: missing
-type System.Drawing.Imaging.Effects.VividEffect: missing
-type System.Drawing.Imaging.Effects.WhiteSaturationCurveEffect: missing
 type System.Drawing.Imaging.EmfPlusRecordType: out of scope
 type System.Drawing.Imaging.EmfType: out of scope
-type System.Drawing.Imaging.Encoder: missing
-type System.Drawing.Imaging.EncoderParameter: missing
-type System.Drawing.Imaging.EncoderParameterValueType: missing
-type System.Drawing.Imaging.EncoderParameters: missing
-type System.Drawing.Imaging.EncoderValue: missing
-type System.Drawing.Imaging.FrameDimension: missing
-type System.Drawing.Imaging.ImageCodecFlags: missing
-type System.Drawing.Imaging.ImageCodecInfo: missing
-type System.Drawing.Imaging.ImageFlags: missing
 type System.Drawing.Imaging.MetaHeader: out of scope
 type System.Drawing.Imaging.Metafile: out of scope
 type System.Drawing.Imaging.MetafileFrameUnit: out of scope
 type System.Drawing.Imaging.MetafileHeader: out of scope
 type System.Drawing.Imaging.MetafileType: out of scope
-type System.Drawing.Imaging.PaletteFlags: out of scope
-type System.Drawing.Imaging.PaletteType: out of scope
 type System.Drawing.Imaging.PlayRecordCallback: out of scope
-type System.Drawing.Imaging.PropertyItem: missing
 type System.Drawing.Imaging.WmfPlaceableFileHeader: out of scope
 type System.Drawing.Interop.LOGFONT: out of scope
 type System.Drawing.Interop.LOGFONT.<_lfFaceName>e__FixedBuffer: out of scope
 type System.Drawing.Printing.MarginsConverter: out of scope
 type System.Drawing.StringDigitSubstitute: out of scope
 type System.Drawing.StringUnit: out of scope
-type System.Drawing.Text.FontCollection: out of scope
-type System.Drawing.Text.InstalledFontCollection: out of scope
-type System.Drawing.Text.PrivateFontCollection: out of scope
 type System.Drawing.ToolboxBitmapAttribute: out of scope
 type System.Resources.ResXDataNode: out of scope
 type System.Resources.ResXFileRef: out of scope

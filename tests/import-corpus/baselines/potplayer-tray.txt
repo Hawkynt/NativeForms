@@ -233,4 +233,5 @@ Program.cs | EnableVisualStyles | Adjusted | 1
 Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
 Program.cs | SetHighDpiMode | Adjusted | 1
 SettingsForm.cs | System.Windows.Forms | Adjusted | 1
+SettingsForm.cs | TableLayoutPanel | Adjusted | 2
 TrayApplicationContext.cs | System.Windows.Forms | Adjusted | 1

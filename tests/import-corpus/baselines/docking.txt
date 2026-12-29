@@ -2857,11 +2857,10 @@ WinFormsUI/ThemeVS2003.csproj | ThemeVS2003/Strings.Designer.cs | Adjusted | 1
 WinFormsUI/ThemeVS2003.csproj | ThemeVS2005/Resources.Designer.cs | Adjusted | 1
 WinFormsUI/ThemeVS2003.csproj | UseWindowsForms | Adjusted | 1
 WinFormsUI/ThemeVS2003.csproj | WinFormsUI.csproj | Mapped | 1
+WinFormsUI/ThemeVS2003/InertButton.cs | Bitmap | Adjusted | 1
 WinFormsUI/ThemeVS2003/InertButton.cs | Container | Adjusted | 1
-WinFormsUI/ThemeVS2003/InertButton.cs | DrawImage | NeedsAttention | 1
 WinFormsUI/ThemeVS2003/InertButton.cs | IContainer | Adjusted | 1
 WinFormsUI/ThemeVS2003/InertButton.cs | OnMouseEnter | Adjusted | 1
-WinFormsUI/ThemeVS2003/InertButton.cs | OnPaint | NeedsAttention | 1
 WinFormsUI/ThemeVS2003/InertButton.cs | SetStyle | Adjusted | 4
 WinFormsUI/ThemeVS2003/InertButton.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/ThemeVS2003/InertButton.cs | ToolboxItem | Adjusted | 1

@@ -16,7 +16,7 @@ becomes a **placeholder** panel or is kept under **`#if WINFORMS_ORIGINAL`**.
 | --- | --- | ---: | --- | ---: |
 | DockPanelSuite | `dockpanelsuite.json` | 1 | `WeifenLuo.WinFormsUI.Docking` | 12 |
 | FarsiLibrary TabStrip | `farsilibrary.json` | 1 | `FarsiLibrary.Win` | 5 |
-| FastColoredTextBox | `fastcoloredtextbox.json` | 1 | `FastColoredTextBoxNS` | 2 |
+| FastColoredTextBox | `fastcoloredtextbox.json` | 2 | `FastColoredTextBoxNS` | ported |
 | Krypton | `krypton.json` | 1 | `Krypton.Toolkit` | 15 |
 | Krypton (ComponentFactory) | `krypton-componentfactory.json` | 1 | `ComponentFactory.Krypton.Toolkit` | 15 |
 | MetroFramework | `metroframework.json` | 1 | `MetroFramework.Controls`, `MetroFramework.Components` | 17 |
@@ -116,45 +116,9 @@ Packages a converted project drops: `TabStrip`, `FarsiLibrary.Win`, `FarsiLibrar
 
 ## FastColoredTextBox
 
-Packages a converted project drops: `FCTB`, `FastColoredTextBox`, `FastColoredTextBox.Net5`.
+Packages a converted project drops: `FCTB`, `FastColoredTextBox`, `FastColoredTextBox.Net5`, `FastColoredTextBox-net5`, `FastColoredTextBox.Net6`, `FastColoredTextBox.NET10`, `FastColoredTextBoxchinese`, `FCTB-wired`, `Fk.FCTB`, `Vax-FCTB`, `Sara-FCTB`, `Dax-FCTB`, `Fungusware-FCTB`.
 
-| Type | NativeForms | native | translate | compat | drop | unsupported |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| `FastColoredTextBox` | `CodeTextBox` | 26 | 6 | – | 13 | 31 |
-| `TextChangedEventArgs` | `System.EventArgs` | – | – | – | – | – |
-
-- `FastColoredTextBox`
-  - `Language`: Set Tokenizer or StatefulTokenizer to a tokenizer for the language.
-  - `DescriptionFile`: XML syntax descriptions have no counterpart; set Tokenizer to a tokenizer for the language.
-  - `CommentPrefix`: No comment command; the tokenizer knows the language's comments.
-  - `LeftBracket`: Set BracketPairs, which lists every pair.
-  - `RightBracket`: Set BracketPairs, which lists every pair.
-  - `LeftBracket2`: Set BracketPairs, which lists every pair.
-  - `RightBracket2`: Set BracketPairs, which lists every pair.
-  - `BracketsHighlightStrategy`: Set MatchBrackets to highlight the bracket that matches the caret's.
-  - `Hotkeys`: CodeTextBox's keys are fixed; handle KeyDown for more.
-  - `WordWrapMode`: CodeTextBox wraps at word boundaries, at WordWrapColumn when that is set.
-  - `VirtualSpace`: The caret stays inside the text.
-  - `LineNumberColor`: CodeTextBox draws the gutter in the theme's colours.
-  - `IndentBackColor`: CodeTextBox draws the gutter in the theme's colours.
-  - `ServiceLinesColor`: CodeTextBox draws the gutter in the theme's colours.
-  - `FoldingIndicatorColor`: CodeTextBox draws folding in the theme's colours.
-  - `SelectionColor`: CodeTextBox draws the selection in the theme's colour.
-  - `CaretColor`: CodeTextBox draws the caret in the theme's colour.
-  - `DisabledColor`: CodeTextBox draws a disabled box in the theme's colours.
-  - `LeftPadding`: The gutter sizes itself.
-  - `SelectionChangedDelayed`: No selection event; read SelectionStart when needed.
-  - `SelectionChanged`: No selection event; read SelectionStart when needed.
-  - `ToolTipNeeded`: Set HoverSource, which CodeTextBox asks for the text under the pointer.
-  - `AutoIndentNeeded`: Set IndentationStrategy.
-  - `VisualMarkerClick`: A click on a gutter marker raises GutterMarkerClick.
-  - `PaintLine`: Lines cannot be painted over; add a TextMarker to underline or colour a range.
-  - `LineInserted`: Handle TextChanged.
-  - `LineRemoved`: Handle TextChanged.
-  - `CustomAction`: Handle KeyDown.
-  - `ShowGoToDialog`: No go-to dialog; ask for the line and call Select with GetFirstCharIndexFromLine.
-  - `IncreaseIndent`: Tab indents the selected lines.
-  - `DecreaseIndent`: Shift+Tab outdents the selected lines.
+Ported as `Hawkynt.NativeForms.FastColoredTextBox`: a converted project references it, and every type keeps its name.
 
 ## Krypton
 

@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.Charting`
 
-[`Chart`](#chart) · [`ChartArea`](#chartarea) · [`ChartAreaCollection`](#chartareacollection) · [`ChartAxis`](#chartaxis) · [`ChartAxisType`](#chartaxistype) · [`ChartColorPalette`](#chartcolorpalette) · [`ChartDataLabelPosition`](#chartdatalabelposition) · [`ChartDocking`](#chartdocking) · [`ChartElement`](#chartelement) · [`ChartElementCollection<T>`](#chartelementcollectiont) · [`ChartGrid`](#chartgrid) · [`ChartHitTestElement`](#charthittestelement) · [`ChartHitTestResult`](#charthittestresult) · [`ChartLabelStyle`](#chartlabelstyle) · [`ChartLegend`](#chartlegend) · [`ChartLegendCollection`](#chartlegendcollection) · [`ChartLegendItemEventArgs`](#chartlegenditemeventargs) · [`ChartLineStyle`](#chartlinestyle) · [`ChartMarkerStyle`](#chartmarkerstyle) · [`ChartNamedElement`](#chartnamedelement) · [`ChartNamedElementCollection<T>`](#chartnamedelementcollectiont) · [`ChartOrientation`](#chartorientation) · [`ChartPaintEventArgs`](#chartpainteventargs) · [`ChartPoint`](#chartpoint) · [`ChartPointCollection`](#chartpointcollection) · [`ChartPointEventArgs`](#chartpointeventargs) · [`ChartRenderContext`](#chartrendercontext) · [`ChartRenderer`](#chartrenderer) · [`ChartRenderers`](#chartrenderers) · [`ChartScaleType`](#chartscaletype) · [`ChartSelectionMode`](#chartselectionmode) · [`ChartSeries`](#chartseries) · [`ChartSeriesCollection`](#chartseriescollection) · [`ChartSeriesView`](#chartseriesview) · [`ChartTitle`](#charttitle) · [`ChartTitleCollection`](#charttitlecollection) · [`ChartType`](#charttype) · [`LegendItem`](#legenditem) · [`LegendSymbolType`](#legendsymboltype) · [`SeriesGeometry`](#seriesgeometry)
+[`Chart`](#chart) · [`ChartAnimationStyle`](#chartanimationstyle) · [`ChartArea`](#chartarea) · [`ChartAreaCollection`](#chartareacollection) · [`ChartAxis`](#chartaxis) · [`ChartAxisType`](#chartaxistype) · [`ChartCell`](#chartcell) · [`ChartColorPalette`](#chartcolorpalette) · [`ChartDataLabelPosition`](#chartdatalabelposition) · [`ChartDocking`](#chartdocking) · [`ChartElement`](#chartelement) · [`ChartElementCollection<T>`](#chartelementcollectiont) · [`ChartElementPosition`](#chartelementposition) · [`ChartGrid`](#chartgrid) · [`ChartHitTestElement`](#charthittestelement) · [`ChartHitTestResult`](#charthittestresult) · [`ChartLabelStyle`](#chartlabelstyle) · [`ChartLegend`](#chartlegend) · [`ChartLegendCollection`](#chartlegendcollection) · [`ChartLegendItemEventArgs`](#chartlegenditemeventargs) · [`ChartLineStyle`](#chartlinestyle) · [`ChartLink`](#chartlink) · [`ChartMarkerStyle`](#chartmarkerstyle) · [`ChartNamedElement`](#chartnamedelement) · [`ChartNamedElementCollection<T>`](#chartnamedelementcollectiont) · [`ChartNode`](#chartnode) · [`ChartOrientation`](#chartorientation) · [`ChartPaintEventArgs`](#chartpainteventargs) · [`ChartPoint`](#chartpoint) · [`ChartPointCollection`](#chartpointcollection) · [`ChartPointEventArgs`](#chartpointeventargs) · [`ChartRenderContext`](#chartrendercontext) · [`ChartRenderer`](#chartrenderer) · [`ChartRenderers`](#chartrenderers) · [`ChartScaleType`](#chartscaletype) · [`ChartSelectionMode`](#chartselectionmode) · [`ChartSeries`](#chartseries) · [`ChartSeriesCollection`](#chartseriescollection) · [`ChartSeriesOptions`](#chartseriesoptions) · [`ChartSeriesView`](#chartseriesview) · [`ChartShapes`](#chartshapes) · [`ChartStatistics`](#chartstatistics) · [`ChartStripLine`](#chartstripline) · [`ChartStripLineCollection`](#chartstriplinecollection) · [`ChartTitle`](#charttitle) · [`ChartTitleCollection`](#charttitlecollection) · [`ChartTotal`](#charttotal) · [`ChartType`](#charttype) · [`GanttTask`](#gantttask) · [`LegendItem`](#legenditem) · [`LegendSymbolType`](#legendsymboltype) · [`MapRegion`](#mapregion) · [`SampledPoint`](#sampledpoint) · [`SeasonalPeriod`](#seasonalperiod) · [`SeriesGeometry`](#seriesgeometry) · [`SetOverlap`](#setoverlap) · [`ShapeRenderer`](#shaperenderer) · [`TimelineEvent`](#timelineevent) · [`TreemapLayout`](#treemaplayout)
 
 #### `Chart`
 
@@ -20,6 +20,8 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `Chart` | `Chart()` | Creates an empty chart. |
+| `AnimationDuration` | `int AnimationDuration { get; set; }` | How long the data takes to appear, in milliseconds; 0 shows it at once. |
+| `AnimationStyle` | `ChartAnimationStyle AnimationStyle { get; set; }` | How the data appears. |
 | `BorderlineColor` | `Color BorderlineColor { get; set; }` | The colour of the frame around the whole chart; `Empty` takes the theme's border colour. |
 | `BorderlineDashStyle` | `ChartLineStyle BorderlineDashStyle { get; set; }` | The frame's dash pattern. |
 | `BorderlineWidth` | `int BorderlineWidth { get; set; }` | The frame's width in pixels at 96 dpi; 0 (the default) draws none. |
@@ -31,9 +33,11 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `DataLabelPosition` | `ChartDataLabelPosition DataLabelPosition { get; set; }` | Where the labels of `ShowDataLabels` go. |
 | `DefaultArea` | `ChartArea DefaultArea { get; }` | The first area, or the implicit one while `ChartAreas` is empty. |
 | `DefaultLegend` | `ChartLegend DefaultLegend { get; }` | The first legend, or the implicit one while `Legends` is empty. |
+| `EnableAnimation` | `bool EnableAnimation { get; set; }` | Whether the data appears in motion when it is first shown and on `Animate`. Axes, legend and titles stand still. Nothing moves where the desktop asks for reduced motion or the application paints in lite mode. |
 | `EnableCrosshair` | `bool EnableCrosshair { get; set; }` | Whether lines follow the pointer across the plot. |
 | `EnableTooltips` | `bool EnableTooltips { get; set; }` | Whether hovering a point shows its tip. |
 | `HoveredPoint` | `ValueTuple<ChartSeries, int>? HoveredPoint { get; }` | The series and point under the pointer, or `null`. |
+| `IsAnimating` | `bool IsAnimating { get; }` | Whether the data is still on its way. |
 | `Legends` | `ChartLegendCollection Legends { get; }` | The legends; empty uses one implicit legend on the right while `ShowLegend` is on. |
 | `SelectedPoints` | `IReadOnlyCollection<ChartPoint> SelectedPoints { get; }` | The selected points, in no particular order. |
 | `SelectionMode` | `ChartSelectionMode SelectionMode { get; set; }` | Whether a click selects points (and which). |
@@ -47,6 +51,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `Y2Axis` | `ChartAxis Y2Axis { get; }` | The secondary value axis of the first area. |
 | `YAxis` | `ChartAxis YAxis { get; }` | The value axis of the first area. |
 | `AddSeries` | `ChartSeries AddSeries(string name, params ValueTuple<double, double>[] points)` | Adds a series of the chart's type with the given points; returns it. |
+| `Animate` | `void Animate()` | Shows the data in motion again, as after new data; does nothing while `EnableAnimation` is off. |
 | `ApplyPaletteColors` | `void ApplyPaletteColors()` | Gives every series (and, in pies, every point) that sets no colour its palette colour, so the colours can be read. |
 | `ClearSelection` | `void ClearSelection()` | Unselects every point. |
 | `Clear` | `void Clear()` | Removes every series, area, legend and title. |
@@ -69,6 +74,18 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `PrePaint` | `event EventHandler<ChartPaintEventArgs> PrePaint` | Raised before the chart paints, with the surface it paints on. |
 | `SelectionChanged` | `event EventHandler SelectionChanged` | Raised when `SelectedPoints` changed. |
 
+#### `ChartAnimationStyle`
+
+How a chart's data appears (`AnimationStyle`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | At once. |
+| `Fade` | `1` | Fading in. |
+| `Grow` | `2` | Growing out of the zero line, or from the middle where there are no axes. |
+| `Slide` | `3` | Moving in from the left. |
+| `Bounce` | `4` | Growing, and swinging back a few times before coming to rest. |
+
 #### `ChartArea`
 
 A plot region of a chart with its own axes; series pick theirs by `ChartArea`. A chart with no areas uses one implicit area, so a simple chart never has to create one.
@@ -82,6 +99,8 @@ Inherits `ChartNamedElement`.
 | `BackColor` | `Color BackColor { get; set; }` | The plot region's fill; `Empty` leaves the chart's background. |
 | `BorderColor` | `Color BorderColor { get; set; }` | The plot region's frame; `Empty` takes the theme's border colour. |
 | `BorderWidth` | `int BorderWidth { get; set; }` | The frame's width in pixels at 96 dpi; 0 (the default) draws only the axis lines. |
+| `InnerPlotPosition` | `ChartElementPosition InnerPlotPosition { get; }` | Where the plot is, in percent of the area; automatic leaves the axes the room their labels need. |
+| `Position` | `ChartElementPosition Position { get; }` | Where the area is, in percent of the chart; areas left automatic share the room beside titles and legends. |
 | `Visible` | `bool Visible { get; set; }` | Whether the area and its series are shown. |
 | `XAxis` | `ChartAxis XAxis { get; }` | The category axis along the bottom (along the left edge for bar charts). |
 | `Y2Axis` | `ChartAxis Y2Axis { get; }` | The secondary value axis on the right, for series with `Secondary`. |
@@ -121,6 +140,7 @@ Inherits `ChartElement`.
 | `Minimum` | `double Minimum { get; set; }` | The lowest value shown; `NaN` (the default) follows the data. |
 | `MinorGrid` | `ChartGrid MinorGrid { get; }` | Finer grid lines between the major ones (off by default; five per interval unless its own interval is set). |
 | `ScaleType` | `ChartScaleType ScaleType { get; set; }` | How values map to positions. |
+| `StripLines` | `ChartStripLineCollection StripLines { get; }` | Bands and lines across the plot at values of the axis; the zones of a gauge on the value axis. |
 | `TitleColor` | `Color TitleColor { get; set; }` | The title's colour; `Empty` takes the theme's text colour. |
 | `TitleFont` | `Font? TitleFont { get; set; }` | The title's font; `null` takes the chart's, bold. |
 | `Title` | `string Title { get; set; }` | The axis title; empty shows none. |
@@ -138,6 +158,19 @@ Which value axis a series is plotted against.
 | --- | --- | --- |
 | `Primary` | `0` | The left value axis. |
 | `Secondary` | `1` | The right value axis. |
+
+#### `ChartCell`
+
+A point of a grid of values, for heatmaps, matrices and contours: its row and column (counted from 0) and its value. The column's name is its `AxisLabel`.
+
+Inherits `ChartPoint`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartCell` | `ChartCell(int row, int column, double value)` | The value at a row and column. |
+| `Column` | `int Column { get; set; }` | The column, from 0 at the left; the point's X value. |
+| `RowLabel` | `string RowLabel { get; set; }` | The name of the row, given by any of its cells. |
+| `Row` | `int Row { get; set; }` | The row, from 0 at the top. |
 
 #### `ChartColorPalette`
 
@@ -228,6 +261,22 @@ Implements `ICollection<T>`, `IEnumerable`, `IEnumerable<T>`, `IList<T>`, `IRead
 | `Insert` | `void Insert(int index, T item)` | Inserts an element at `index`. |
 | `RemoveAt` | `void RemoveAt(int index)` | Removes the element at `index`. |
 | `Remove` | `bool Remove(T item)` | Removes an element; `false` when it was not here. |
+
+#### `ChartElementPosition`
+
+Where an area of a chart is, in percent of what holds it: `Position` of the chart, `InnerPlotPosition` of the area. Setting a coordinate ends the automatic layout.
+
+Inherits `ChartElement`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Auto` | `bool Auto { get; set; }` | Whether the chart finds the place itself (the default). |
+| `Height` | `float Height { get; set; }` | The height, 0 to 100. |
+| `Width` | `float Width { get; set; }` | The width, 0 to 100. |
+| `X` | `float X { get; set; }` | The left edge, 0 to 100. |
+| `Y` | `float Y { get; set; }` | The upper edge, 0 to 100. |
+| `FromRectangleF` | `void FromRectangleF(RectangleF rectangle)` | Takes a rectangle in percent. |
+| `ToRectangleF` | `RectangleF ToRectangleF()` | The place as a rectangle in percent. |
 
 #### `ChartGrid`
 
@@ -349,6 +398,18 @@ The dash pattern of a line.
 | `DashDot` | `3` | Dash, dot. |
 | `DashDotDot` | `4` | Dash, dot, dot. |
 
+#### `ChartLink`
+
+A link between two points that it names by their `AxisLabel` (or `Id`): a route on a `ConnectionMap`, wider the higher its value.
+
+Inherits `ChartPoint`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartLink` | `ChartLink(string source, string target, double value = 1)` | A link from one point to another. |
+| `Source` | `string Source { get; set; }` | The name of the point it starts at. |
+| `Target` | `string Target { get; set; }` | The name of the point it ends at. |
+
 #### `ChartMarkerStyle`
 
 The shape drawn at a data point.
@@ -391,6 +452,19 @@ Inherits `ChartElementCollection<T>`. Implements `ICollection<T>`, `IEnumerable`
 | `Add` | `T Add(string name)` | Adds a new element named `name` and returns it. |
 | `FindByName` | `T FindByName(string name)` | The element named `name`, or `null`. |
 | `IndexOf` | `int IndexOf(string name)` | The index of the element named `name`, or -1. |
+
+#### `ChartNode`
+
+A point of a hierarchy, for treemaps, sunbursts and icicles: it names its parent among the points of its series. A node with children is as large as they are together; one without a (known) parent is on top.
+
+Inherits `ChartPoint`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartNode` | `ChartNode()` | An unnamed node. |
+| `ChartNode` | `ChartNode(string id, string name, double value, string parentId = null)` | A node named `name`, below the node `parentId`. |
+| `Id` | `string Id { get; set; }` | What children refer to it by. |
+| `ParentId` | `string ParentId { get; set; }` | The `Id` of the node it belongs to; `null` or empty is the top. |
 
 #### `ChartOrientation`
 
@@ -492,6 +566,7 @@ What a renderer needs to lay out and draw the series of one chart area: the plot
 | `IsHorizontal` | `bool IsHorizontal { get; }` | Whether categories run down the left edge and values to the right (bar charts). |
 | `PlotArea` | `Rectangle PlotArea { get; }` | Where the data is drawn. |
 | `Series` | `ChartSeriesView Series { get; }` | The series the renderer at work draws (its group in this area). |
+| `Shapes` | `ChartShapes Shapes { get; }` | The shapes of the renderer at work, for a `ShapeRenderer`. |
 | `ShowDataLabels` | `bool ShowDataLabels { get; }` | Whether data labels are on for the whole chart. |
 | `SlotSize` | `double SlotSize { get; }` | The width of one category slot in pixels, along the category axis. |
 | `Theme` | `ITheme Theme { get; }` | The theme the chart paints in. |
@@ -507,6 +582,7 @@ What a renderer needs to lay out and draw the series of one chart area: the plot
 | `AddLabel` | `void AddLabel(ChartSeries series, int index, Point anchor, Rectangle inside = null, double percent = NaN)` | Adds the data label of a point, when its series, the point or the chart asks for one, next to `anchor` (a marker, the end of a bar) or centred in `inside`. |
 | `Baseline` | `int Baseline(ChartAxisType axis = 0)` | The value-axis pixel of zero, clamped into the plot (the base of bars and areas). |
 | `CategoryOf` | `int CategoryOf(ChartSeries series, int index)` | The slot of a point in a categorical area. |
+| `CategoryText` | `string CategoryText(int slot)` | The text of a category slot, as the category axis shows it. |
 | `MeasureText` | `Size MeasureText(string text, Font font)` | Measures text with the surface the layout runs on. |
 | `PlotX` | `double PlotX(ChartSeries series, int index)` | The X value a point is plotted at: its slot's X in a categorical area, its index when the series is indexed, its X value otherwise. |
 | `Scale` | `int Scale(int logical)` | A length at 96 dpi in device pixels. |
@@ -523,19 +599,29 @@ Draws one `ChartType`. A renderer is shared by every chart (`ChartRenderers`), s
 | `ChartRenderer` | `protected ChartRenderer()` |  |
 | `ChartType` | `abstract ChartType ChartType { get; }` | The chart type this renderer draws. |
 | `DefaultOrientation` | `virtual ChartOrientation DefaultOrientation { get; }` | Whether categories run along the bottom (`Vertical`) or down the left edge (`Horizontal`). |
+| `FirstCategoryOnTop` | `virtual bool FirstCategoryOnTop { get; }` | Whether horizontal categories start at the top (rows are read downwards) rather than at the bottom. |
+| `InvertsValues` | `virtual bool InvertsValues { get; }` | Whether small values are at the top of the value axis (ranks). |
 | `IsCategorical` | `virtual bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
 | `LegendSymbol` | `protected virtual LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `ShowsValueAxis` | `virtual bool ShowsValueAxis { get; }` | Whether the value axis is shown; without one its values mean nothing by themselves (a stream graph's). |
+| `StartsFromZero` | `virtual bool StartsFromZero { get; }` | Whether the value axis may start at zero (`IsStartedFromZero`); prices and dates do not. |
 | `SupportsMultipleSeries` | `virtual bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
 | `UsesAxes` | `virtual bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
 | `Darken` | `protected static Color Darken(Color color, float factor = 0.3)` | A colour moved `factor` of the way to black. |
+| `DescribeValues` | `virtual string DescribeValues(ChartSeries series, int index)` | The values of a point as its hover tip shows them, or `null` (the default) for a list of its Y values. |
 | `DrawLabels` | `protected static void DrawLabels(ChartRenderContext context, IGraphics graphics, ChartSeries series)` | Draws the stored value labels of a series. |
 | `DrawMarker` | `protected static void DrawMarker(IGraphics graphics, Point center, ChartMarkerStyle style, int size, Color color, Color border)` | Draws a marker centred on `center`; `border` outlines it unless it is `Empty`. Allocation-free: the vertices of the polygon shapes live on the stack. |
 | `DrawMarkers` | `protected static void DrawMarkers(ChartRenderContext context, IGraphics graphics, ChartSeries series, ChartMarkerStyle fallback = 0)` | Draws the stored markers of a series (one per hit box), the hovered one larger, selected ones ringed. |
+| `FormatAxisValue` | `virtual string FormatAxisValue(ChartRenderContext context, double value)` | The text of a value on the value axis, or `null` (the default) for the axis' own format. |
+| `GetCategoryCount` | `virtual int GetCategoryCount(ChartRenderContext context)` | How many category slots the renderer lays its series out in, or 0 (the default) for one per X value. A renderer that gives a slot to each series, or orders its points, answers here and names the slots in `GetCategoryLabel`. |
+| `GetCategoryLabel` | `virtual string GetCategoryLabel(ChartRenderContext context, int slot)` | The label of a slot of `GetCategoryCount`, or `null` for the points' own. |
 | `GetLegendItems` | `virtual void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | Adds the legend items of one series: one for the series by default. |
+| `GetValueRange` | `virtual ValueTuple<double, double, double>? GetValueRange(ChartRenderContext context)` | The value axis' fixed range and interval, or `null` (the default) for a round range around the values. |
 | `HitTest` | `virtual ChartHitTestResult HitTest(ChartRenderContext context, Point location)` | The point of the series of `context` under `location`, or `null`. The default tests the hit boxes `Layout` stored, the topmost series first. |
 | `Layout` | `abstract void Layout(ChartRenderContext context)` | Computes the geometry of the series of `context` into their `SeriesGeometry`. |
 | `Lighten` | `protected static Color Lighten(Color color, float factor = 0.3)` | A colour moved `factor` of the way to white. |
 | `MeasureValues` | `virtual void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
+| `MeasureX` | `virtual void MeasureX(ChartRenderContext context, ref double min, ref double max)` | Widens `min` and `max` to what the series of `context` cover of a continuous category axis; the default takes every point's X value (its index when indexed). |
 | `Outline` | `protected static Color Outline(ChartSeries series, Color fill)` | The outline of a filled shape of the series: its border colour, or the fill darkened. |
 | `Render` | `abstract void Render(ChartRenderContext context, IGraphics graphics)` | Draws the geometry `Layout` computed. Must not allocate. |
 | `WithAlpha` | `protected static Color WithAlpha(Color color, int alpha)` | A colour with another alpha. |
@@ -603,6 +689,7 @@ Inherits `ChartNamedElement`.
 | `MarkerColor` | `Color MarkerColor { get; set; }` | The marker's colour; `Empty` takes the point's or the series' colour. |
 | `MarkerSize` | `int MarkerSize { get; set; }` | The marker's size in pixels at 96 dpi. |
 | `MarkerStyle` | `ChartMarkerStyle MarkerStyle { get; set; }` | The marker at each point; `None` hides them (a scatter series then draws circles). |
+| `Options` | `ChartSeriesOptions Options { get; }` | What only some chart types know: the hole of a donut, the layout of a treemap. |
 | `Points` | `ChartPointCollection Points { get; }` | The points. |
 | `ShowMarkers` | `bool ShowMarkers { get; set; }` | Whether line, area and scatter points show `MarkerStyle`. |
 | `ToolTip` | `string ToolTip { get; set; }` | The hover tip of the series' points that have none of their own; "series: value" by default. |
@@ -620,6 +707,32 @@ Inherits `ChartNamedElementCollection<ChartSeries>`. Implements `ICollection<Cha
 
 _No public or protected members._
 
+#### `ChartSeriesOptions`
+
+What only some chart types know: `Options`. Created when first asked for, so a series of a plain type carries none.
+
+Inherits `ChartElement`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Bands` | `int Bands { get; set; }` | How many times a horizon chart folds its rows, 1 to 8. |
+| `BoxSize` | `double BoxSize { get; set; }` | The height of a Renko brick or a point-and-figure box in price; 0 takes a round twentieth of the price range. |
+| `CenterX` | `double CenterX { get; set; }` | Where the quadrants of a quadrant chart meet on the X axis; `NaN` is its middle. |
+| `CenterY` | `double CenterY { get; set; }` | Where the quadrants of a quadrant chart meet on the Y axis; `NaN` is its middle. |
+| `Columns` | `int Columns { get; set; }` | How many symbols a row of a waffle, unit chart, icon array or pictogram holds; 0 (the default) takes 10, for units what fits. |
+| `HoleRatio` | `double HoleRatio { get; set; }` | The hole of the semi-circle donut and sunburst as a share of the radius, 0 to 0.9; `NaN` takes the type's own. |
+| `Levels` | `int Levels { get; set; }` | How many steps a contour chart divides its values into, 2 to 32. |
+| `LowColor` | `Color LowColor { get; set; }` | The colour of the negative side: a horizon's or heatmap's values below zero; `Empty` takes the palette's second colour. |
+| `MaxFontSize` | `double MaxFontSize { get; set; }` | The size in points of a word cloud's largest word; smaller when the words do not fit. |
+| `MinFontSize` | `double MinFontSize { get; set; }` | The size in points of a word cloud's smallest word. |
+| `Period` | `SeasonalPeriod Period { get; set; }` | What part of the year a seasonal chart puts over each other. |
+| `QuadrantNames` | `string[] QuadrantNames { get; set; }` | The names of a quadrant chart's quadrants: top right, top left, bottom left, bottom right; `null` numbers them I to IV. |
+| `ReversalAmount` | `double ReversalAmount { get; set; }` | How far the price must turn to turn the chart: percent for Kagi (0 takes 4), boxes for point and figure (0 takes 3). |
+| `ShowToday` | `bool ShowToday { get; set; }` | Whether a Gantt chart marks today with a line, when it lies within its dates. |
+| `TreemapLayout` | `TreemapLayout TreemapLayout { get; set; }` | How a treemap divides its area. |
+| `Turns` | `double Turns { get; set; }` | How often a spiral goes around, 0.25 to 100 times. |
+| `UnitValue` | `double UnitValue { get; set; }` | What one symbol of a unit, parliament or pictogram chart stands for; 0 (the default) takes the smallest round number that keeps the symbols countable. |
+
 #### `ChartSeriesView`
 
 A read-only view of the series a renderer draws; `foreach` over it allocates nothing.
@@ -631,6 +744,75 @@ Implements `IEnumerable`, `IEnumerable<ChartSeries>`, `IReadOnlyCollection<Chart
 | `Count` | `int Count { get; }` |  |
 | `Item` | `ChartSeries this[int index] { get; }` |  |
 | `GetEnumerator` | `Enumerator<ChartSeries> GetEnumerator()` | An allocation-free enumerator. |
+
+#### `ChartShapes`
+
+What a `ShapeRenderer` draws: rectangles, ellipses, polygons, lines and texts in drawing order, each belonging to a series, a point or neither. The layout pass fills it, painting replays it and hit testing walks it from the top, so a renderer describes its geometry once. The buffers only grow; a replay allocates nothing.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Clip` | `Rectangle Clip { get; set; }` | What the shapes added from now on are cut to; `Empty` leaves them whole. |
+| `Count` | `int Count { get; }` | How many shapes there are. |
+| `Order` | `int[] Order { get; set; }` | Slot orders and other whole numbers a renderer works out before the axes are laid out and needs again after. |
+| `TextCount` | `int TextCount { get; }` | How many texts there are. |
+| `Values` | `double[] Values { get; set; }` | Numbers a renderer works out before the axes are laid out and needs again after. |
+| `ArcVertices` | `void ArcVertices(Point center, double radius, double start, double sweep)` | Adds the vertices of an arc, `start` and `sweep` in degrees clockwise from the top. |
+| `Circle` | `void Circle(int series, int point, Point center, int radius, Color fill, Color stroke = null, int width = 1)` | Adds a circle. |
+| `CurveVertices` | `void CurveVertices(ReadOnlySpan<Point> points, bool level = false)` | Adds the vertices of a smooth curve through `points`. The tangents are limited so the curve never leaves the range of the two points it joins: a density does not dip below zero. |
+| `DropVertices` | `void DropVertices()` | Forgets the vertices added since the last shape. |
+| `Ellipse` | `void Ellipse(int series, int point, Rectangle box, Color fill, Color stroke = null, int width = 1)` | Adds an ellipse filling `box`. |
+| `EndLine` | `void EndLine(int series, int point, Color color, int width = 1, DashStyle dash = 0)` | Joins the vertices added since the last shape by a line. |
+| `EndPolygon` | `void EndPolygon(int series, int point, Color fill, Color stroke = null, int width = 1)` | Closes the vertices added since the last shape into a polygon. |
+| `Hit` | `void Hit(int series, int point, Rectangle box, Point? mark = null)` | Adds a place that answers hit tests but draws nothing until its point is hovered or selected; then a ring shows around `mark`, or around the middle of `box`. |
+| `Line` | `void Line(int series, int point, Point from, Point to, Color color, int width = 1, DashStyle dash = 0)` | Adds a straight line. |
+| `Marker` | `void Marker(int series, int point, Point center, ChartMarkerStyle style, int size, Color fill, Color stroke = null)` | Adds a marker centred on `center`. |
+| `OnCircle` | `static Point OnCircle(Point center, double radius, double degrees)` | A point on a circle, `degrees` clockwise from the top. |
+| `Rectangle` | `void Rectangle(int series, int point, Rectangle box, Color fill, Color stroke = null, int width = 1)` | Adds a rectangle; an empty `stroke` leaves the outline out. |
+| `Rounded` | `void Rounded(int series, int point, Rectangle box, int radius, Color fill, Color stroke = null, int width = 1)` | Adds a rectangle with corners rounded by `radius`. |
+| `Sector` | `void Sector(int series, int point, Point center, double inner, double outer, double start, double sweep, Color fill, Color stroke = null, int width = 1)` | Adds a slice of a ring (of a disc with an `inner` radius of 0), `start` and `sweep` in degrees clockwise from the top. |
+| `Text` | `void Text(string text, Font font, Color color, Rectangle box, ContentAlignment alignment = 4)` | Adds a text; texts are drawn over every shape, cut with an ellipsis where they do not fit. |
+| `Vertex` | `void Vertex(Point vertex)` | Adds a corner to the polygon or line the next `EndPolygon` or `EndLine` closes. |
+
+#### `ChartStatistics`
+
+Turns raw values into the points of distribution charts: bins, five-number summaries and density curves.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BoxPlot` | `static double[] BoxPlot(IEnumerable<double> values)` | The summary `BoxPlot` draws, in the order of Windows Forms charts: lower whisker, upper whisker, lower quartile, upper quartile, mean, median, then the outliers. The whiskers end at the last values within 1.5 times the distance of the quartiles; what is beyond is an outlier. |
+| `Density` | `static ChartPoint[] Density(IEnumerable<double> values, int steps = 64)` | A smooth density of `values` for `Density` and `Ridgeline`: `steps` + 1 points whose area is 1, by a normal kernel (bandwidth after Silverman) that reaches past the lowest and highest value until it has died away. |
+| `Histogram` | `static ChartPoint[] Histogram(IEnumerable<double> values, int bins = 10)` | Counts `values` in `bins` ranges of equal width from the lowest to the highest: a point per range with its lower bound as X and the count and upper bound as values, for `Histogram`. A value on a bound counts for the range above, the highest for the last. |
+| `Percentile` | `static double Percentile(ReadOnlySpan<double> sorted, double share)` | The value below which `share` (0 to 1) of the ascending `sorted` values lie, interpolated between neighbours. |
+
+#### `ChartStripLine`
+
+A band or line across the plot at a value of an axis (`StripLines`): a target, a limit, a weekend. On the value axis of a gauge the bands are its zones.
+
+Inherits `ChartElement`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartStripLine` | `ChartStripLine()` | A line at 0; set `IntervalOffset` and `StripWidth`. |
+| `ChartStripLine` | `ChartStripLine(double start, double width, Color backColor = null, string text = "")` | One band from `start`, `width` wide in axis units; a width of 0 is a line. |
+| `BackColor` | `Color BackColor { get; set; }` | The band's fill; `Empty` takes a quiet shade of the theme. |
+| `BorderColor` | `Color BorderColor { get; set; }` | The colour of the line, or of the band's edges; `Empty` takes the theme's text colour for a line and no edges for a band. |
+| `BorderDashStyle` | `ChartLineStyle BorderDashStyle { get; set; }` | How the line is drawn. |
+| `BorderWidth` | `int BorderWidth { get; set; }` | The width of the line in pixels at 96 dpi. |
+| `Font` | `Font? Font { get; set; }` | The text's font; `null` takes the chart's. |
+| `ForeColor` | `Color ForeColor { get; set; }` | The text's colour; `Empty` takes the theme's text colour. |
+| `IntervalOffset` | `double IntervalOffset { get; set; }` | Where the band starts: a value of the axis, or the distance from each multiple of `Interval`. Categories count from 1. |
+| `Interval` | `double Interval { get; set; }` | The distance at which the band repeats; 0 (the default) shows it once, at `IntervalOffset`. |
+| `StripWidth` | `double StripWidth { get; set; }` | How wide the band is in axis units; 0 (the default) draws a line. |
+| `TextAlignment` | `ContentAlignment TextAlignment { get; set; }` | Where on a band the text sits; beside a line only left, centre and right count. |
+| `Text` | `string Text { get; set; }` | A text on the band or beside the line. |
+
+#### `ChartStripLineCollection`
+
+The strip lines of an axis.
+
+Inherits `ChartElementCollection<ChartStripLine>`. Implements `ICollection<ChartStripLine>`, `IEnumerable`, `IEnumerable<ChartStripLine>`, `IList<ChartStripLine>`, `IReadOnlyCollection<ChartStripLine>`, `IReadOnlyList<ChartStripLine>`.
+
+_No public or protected members._
 
 #### `ChartTitle`
 
@@ -658,6 +840,16 @@ Inherits `ChartNamedElementCollection<ChartTitle>`. Implements `ICollection<Char
 
 _No public or protected members._
 
+#### `ChartTotal`
+
+A sum in a `Waterfall`: it has no value of its own but stands from zero to the sum of the points before it.
+
+Inherits `ChartPoint`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartTotal` | `ChartTotal(string name)` | A sum named `name`. |
+
 #### `ChartType`
 
 The kind of chart a series is drawn as. Each value has its `ChartRenderer` (`ChartRenderers`); a series without a type of its own uses `ChartType`.
@@ -683,6 +875,102 @@ The kind of chart a series is drawn as. Each value has its `ChartRenderer` (`Cha
 | `Bubble` | `16` | Circles at the points' X and Y whose area follows a second value (`YValues[1]`). |
 | `Candlestick` | `17` | Financial candles from high, low, open and close (`YValues[0..3]`). |
 | `OHLC` | `18` | Financial bars from high, low, open and close (`YValues[0..3]`) with open and close ticks. |
+| `DivergingStackedBar` | `19` | Horizontal bars stacked away from a centre line: negative values to the left, positive ones to the right, on a symmetric axis (survey answers). |
+| `Lollipop` | `20` | A dot at each value on a thin stem from zero. |
+| `DotPlot` | `21` | A dot per value on a horizontal guide line per category. |
+| `Dumbbell` | `22` | The dots of two or more series on one row per category, joined by a line: the gap is the message. |
+| `Bullet` | `23` | A bar for a value over bands of ranges, with a mark at its target (`YValues`: value, target, then the end of each range). |
+| `Radar` | `24` | Each series a polygon over spokes, one spoke per category. |
+| `PolarArea` | `25` | Slices of equal angle whose radius follows the value. |
+| `Nightingale` | `26` | Slices of equal angle whose area follows the value (Florence Nightingale's rose). |
+| `RangePlot` | `27` | A capped line from a low to a high value per point, with a dot at an optional middle (`YValues`: low, high, middle). |
+| `SmallMultiples` | `28` | A small line chart per series in a grid, all on the same scales. |
+| `StreamGraph` | `29` | Smooth bands stacked around a middle line, the width of a band its value: how a whole and its parts move over time. |
+| `Sparkline` | `30` | A bare line per series without axes, a dot at its end, for a table cell or a line of text. |
+| `RangeArea` | `31` | The band between a low and a high value per point, with a line at an optional middle (`YValues`: low, high, middle). |
+| `BumpArea` | `32` | A smooth band per series at its rank over time, rank 1 on top; an optional second value sets the band's width. |
+| `Barcode` | `33` | A stripe across the plot at each X value, the stronger the higher the value. |
+| `SemiCircleDonut` | `34` | A donut bent into a half circle, from left to right. |
+| `NestedDonut` | `35` | A ring per series, one inside the other, a point's colour the same in every ring. |
+| `Treemap` | `36` | Rectangles as large as their values, nested by the parents of `ChartNode`s. |
+| `CircularTreemap` | `37` | Circles as large as their values, packed inside the circle of their parent. |
+| `ConvexTreemap` | `38` | Straight-edged cells as large as their values inside a round outline, nested by parents. |
+| `Sunburst` | `39` | A hierarchy as rings, the top level inside, each node over the angle of its children. |
+| `Waffle` | `40` | A hundred squares shared out by percent. |
+| `Icicle` | `41` | A hierarchy as rows of rectangles, the top level first, each node as wide as its children. |
+| `Mosaic` | `42` | Columns, one per series, as wide as their totals and divided by the shares of their points. |
+| `Marimekko` | `43` | A `Mosaic`, by its other name. |
+| `Parliament` | `44` | Seats in a half circle of rows, each party a wedge from left to right. |
+| `Unit` | `45` | A dot for every unit (or every ten, hundred …) of the values. |
+| `Histogram` | `46` | Bars without gaps over ranges of values, as high as the number of values in each (`Histogram`). |
+| `RadialHistogram` | `47` | A histogram bent around a circle, for hours, months or directions. |
+| `BoxPlot` | `48` | A box from the lower to the upper quartile, whiskers, median, mean and outliers per point (`SampledPoint`). |
+| `Violin` | `49` | A shape as wide as the values are dense, mirrored, with the quartiles and median inside (`SampledPoint`). |
+| `Density` | `50` | A smooth curve filled down to the axis (`Density`). |
+| `Beeswarm` | `51` | Every value of a series a dot in its column, moved aside just enough not to cover another. |
+| `StripPlot` | `52` | Every value of a series a translucent dot on one line. |
+| `JitterPlot` | `53` | Every value of a series a translucent dot, scattered across its column. |
+| `Ridgeline` | `54` | The density curves of the series in rows that overlap a little. |
+| `Horizon` | `55` | A row per series: an area folded into bands of ever stronger colour, negative values in a second colour. |
+| `Cumulative` | `56` | The running share of the total in steps from 0 to 100 %. |
+| `PopulationPyramid` | `57` | Lying bars back to back: the first series to the left, the second to the right. |
+| `OneDimensionalHeatmap` | `58` | One row of cells per series, the stronger the colour the higher the value. |
+| `CategoricalScatter` | `59` | Markers over categories instead of a number axis. |
+| `ConnectedScatter` | `60` | Markers joined in the order of the points, arrows showing the way. |
+| `QuadrantChart` | `61` | A scatter chart cut into four named quarters. |
+| `Heatmap` | `62` | A grid of cells (`ChartCell`, or a row per series), the stronger the colour the higher the value. |
+| `MatrixChart` | `63` | A heatmap that writes the value into every cell. |
+| `Correlogram` | `64` | How closely every two series go together: a grid of correlation coefficients from -1 to 1. |
+| `ScatterMatrix` | `65` | A grid of small scatter charts, every series against every other. |
+| `Hexbin` | `66` | Hexagons over a scatter of many points, the stronger the colour the more points in them. |
+| `Contour` | `67` | The heights of a grid of values (`ChartCell`) as shaded steps with lines between them. |
+| `OrderedBar` | `68` | Lying bars, the largest on top whatever the order of the points. |
+| `Slope` | `69` | A line per series from its first to its last value, named at both ends. |
+| `Bump` | `70` | The rank of each series among the others over time, the highest value on top. |
+| `ParallelCoordinates` | `71` | A line per series across upright axes, one per category, each with a scale of its own. |
+| `RadialBar` | `72` | Bars bent around a centre, a ring per point. |
+| `TableHeatmap` | `73` | A table of the values, a column per series, each column shaded on its own scale. |
+| `TableChart` | `74` | A table of the values, a column per series and a row per category. |
+| `Choropleth` | `75` | Regions (`MapRegion`), the stronger the colour the higher the value. |
+| `GeographicHeatmap` | `76` | How dense weighted places lie on a map, as a glow. |
+| `TileMap` | `77` | A map of equal tiles (`ChartCell`), each named and shaded by its value. |
+| `BubbleMap` | `78` | A circle per place on a map, sized by its second value. |
+| `ConnectionMap` | `79` | Places on a map and the links between them (`ChartLink`). |
+| `DotMap` | `80` | A small dot per place on a map. |
+| `Timeline` | `81` | Events (`TimelineEvent`) on a line of dates, each on a card beside it. |
+| `Gantt` | `82` | Tasks (`GanttTask`) as bars from their start to their end, with progress, milestones and dependencies. |
+| `CalendarHeatmap` | `83` | A cell per day, weeks side by side, the stronger the colour the higher the value. |
+| `Seasonal` | `84` | The values of the same month, quarter, week or day of all years over each other, and their mean as a line. |
+| `Spiral` | `85` | The points along a spiral, the stronger the colour the higher the value. |
+| `Waterfall` | `86` | Bars that each start where the last one ended: what adds to a sum and what takes from it (`ChartTotal` for the sums). |
+| `Kagi` | `87` | One price line that turns only when the price does by enough, thick above its last high and thin below its last low. |
+| `Renko` | `88` | Bricks of equal height, a new one each time the price has moved by one. |
+| `PointFigure` | `89` | Columns of crosses while the price rises and circles while it falls, one per box of price. |
+| `Funnel` | `90` | Stages as wide as their values, each narrowing to the next. |
+| `Pyramid` | `91` | A triangle in layers as high as their values. |
+| `Gauge` | `92` | A needle on a round scale (`StripLines` of the value axis for its zones). |
+| `CircularGauge` | `93` | A ring filled as far as the value goes, around the number. |
+| `WordCloud` | `94` | Words, the larger the higher their value. |
+| `Pictogram` | `95` | Rows of figures that each stand for the same amount. |
+| `IconArray` | `96` | A hundred figures shared out by value. |
+| `Venn` | `97` | Two or three sets as equal circles with all their overlaps (`SetOverlap`). |
+| `EulerDiagram` | `98` | Sets as circles, areas and overlaps by value (`SetOverlap`). |
+
+#### `GanttTask`
+
+A task of a `Gantt` chart: from its start (the point's X value) to its end (its Y value, both OLE automation dates), how much of it is done and what it waits for. One that ends when it starts is a milestone.
+
+Inherits `ChartPoint`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GanttTask` | `GanttTask(string id, string name, DateTime start, DateTime end, params string[] dependencies)` | A task named `name` that waits for the tasks with the ids `dependencies`. |
+| `Dependencies` | `string[] Dependencies { get; set; }` | The `Id`s of the tasks it waits for. |
+| `End` | `DateTime End { get; set; }` | When it ends. |
+| `Id` | `string Id { get; set; }` | What other tasks refer to it by. |
+| `IsMilestone` | `bool IsMilestone { get; set; }` | Whether it is a moment, drawn as a diamond at its end, and not a stretch of time. |
+| `Progress` | `double Progress { get; set; }` | How much of it is done, 0 to 100 percent. |
+| `Start` | `DateTime Start { get; set; }` | When it starts. |
 
 #### `LegendItem`
 
@@ -714,6 +1002,41 @@ The symbol a legend item shows in front of its text.
 | `Line` | `2` | A short line, with the series' marker when it has one. |
 | `Area` | `3` | A translucent rectangle with a solid top edge. |
 
+#### `MapRegion`
+
+A region of a map: its outline in the map's coordinates (from 0 to 100 to the right and upwards unless the axes say otherwise), its name and the value a `Choropleth` shades it by.
+
+Inherits `ChartPoint`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `MapRegion` | `MapRegion(string name, double value, RectangleF bounds)` | A rectangular region. |
+| `MapRegion` | `MapRegion(string name, double value, params PointF[] outline)` | A region named `name` inside `outline`. |
+| `Outline` | `PointF[] Outline { get; set; }` | The corners of the region, in order. |
+
+#### `SampledPoint`
+
+A point that stands for many values: its `YValues` are their summary (`BoxPlot`), and a `Violin` draws the values' own density.
+
+Inherits `ChartPoint`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `SampledPoint` | `SampledPoint(double x, IEnumerable<double> samples)` | The values measured at `x`. |
+| `SampledPoint` | `SampledPoint(string name, IEnumerable<double> samples)` | The category `name` with its values. |
+| `Samples` | `IReadOnlyList<double> Samples { get; }` | The values, ascending. |
+
+#### `SeasonalPeriod`
+
+The parts of a year a `Seasonal` chart compares.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Monthly` | `0` | The twelve months. |
+| `Quarterly` | `1` | The four quarters. |
+| `Weekly` | `2` | The weeks by ISO 8601, 1 to 53. |
+| `Daily` | `3` | The days, 1 to 366. |
+
 #### `SeriesGeometry`
 
 The geometry one layout pass computed for a series, in buffers that only grow: lines, polygons, rectangles, markers, hit boxes and labels. Renderers fill it in `Layout` and read it in `Render`.
@@ -732,6 +1055,7 @@ The geometry one layout pass computed for a series, in buffers that only grow: l
 | `LabelBounds` | `Rectangle[] LabelBounds` | Where each label goes. |
 | `LabelCount` | `int LabelCount` | How many labels there are. |
 | `LabelFont` | `Font LabelFont` | The font of the labels. |
+| `LabelInks` | `Color[] LabelInks` | The colour of each label; empty is the text colour. |
 | `LabelPoints` | `int[] LabelPoints` | The point each label belongs to. |
 | `Labels` | `string[] Labels` | The label texts. |
 | `MarkerCount` | `int MarkerCount` | How many markers (and rectangles) there are. |
@@ -747,7 +1071,7 @@ The geometry one layout pass computed for a series, in buffers that only grow: l
 | `Values` | `double[] Values` | Spare per-point numbers a renderer keeps (a pie's angles). |
 | `AddFill` | `void AddFill(Point point)` | Adds a vertex to the current fill polygon. |
 | `AddHit` | `void AddHit(Rectangle box, int pointIndex)` | Adds a hit box for a point. |
-| `AddLabel` | `void AddLabel(string text, Rectangle bounds, int pointIndex)` | Adds a label. |
+| `AddLabel` | `void AddLabel(string text, Rectangle bounds, int pointIndex, Color ink = null)` | Adds a label, in an `ink` of its own unless that is empty. |
 | `AddMarker` | `void AddMarker(Point center, Rectangle rect, Color color, int pointIndex)` | Adds a marker (and its rectangle and colour) for a point. |
 | `AddPath` | `void AddPath(Point point)` | Adds a vertex to `Path`. |
 | `AddSegment` | `void AddSegment(Point from, Point to)` | Adds a line segment. |
@@ -758,9 +1082,85 @@ The geometry one layout pass computed for a series, in buffers that only grow: l
 | `Reset` | `void Reset()` | Starts a layout pass: every count back to zero, the buffers kept. |
 | `Run` | `ReadOnlySpan<Point> Run(int run)` | The vertices of a run of `Path`. |
 
+#### `SetOverlap`
+
+What sets of a `Venn` or `EulerDiagram` have in common.
+
+Inherits `ChartPoint`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `SetOverlap` | `SetOverlap(double value, params string[] sets)` | `value` elements that are in all of `sets`, named as their points or series are. |
+| `Sets` | `IReadOnlyList<string> Sets { get; }` | The names of the sets that overlap. |
+
+#### `ShapeRenderer`
+
+A renderer that describes its series as `ChartShapes`: `LayoutShapes` adds them, and drawing, hover, selection and hit testing follow from what was added.
+
+Inherits `ChartRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ShapeRenderer` | `protected ShapeRenderer()` |  |
+| `ColorsByPoint` | `protected virtual bool ColorsByPoint { get; }` | Whether the points of a series, rather than the series, carry the palette's colours and the legend's items (as a pie's slices do). |
+| `At` | `protected static Point At(ChartRenderContext context, int value, double across)` | A point from a value's pixel and a place across it, whichever way the categories run. |
+| `Box` | `protected static Rectangle Box(ChartRenderContext context, int from, int to, double across, double thickness)` | A rectangle from a value range and a place across it, whichever way the categories run. |
+| `ColorOf` | `protected Color ColorOf(ChartSeries series, int index)` | The fill of a point: its own colour, else its palette colour or its series', by `ColorsByPoint`. |
+| `Disc` | `protected static ValueTuple<Point, int> Disc(ChartRenderContext context, int margin)` | The largest square centred in the area, less a margin; it becomes the plot. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | Adds the legend items of one series: one for the series by default. |
+| `HitTest` | `override ChartHitTestResult HitTest(ChartRenderContext context, Point location)` | The point of the series of `context` under `location`, or `null`. The default tests the hit boxes `Layout` stored, the topmost series first. |
+| `InkOn` | `protected static Color InkOn(ChartRenderContext context, Color fill)` | Black or white, whichever has more contrast on `fill` over the chart's background. |
+| `IsFirstOfItsKind` | `protected bool IsFirstOfItsKind(ChartSeries series)` | Whether a series is the first of the chart that a renderer draws and the legend lists: the one that names what all of them share. |
+| `IsShown` | `protected static bool IsShown(ChartPoint point)` | Whether a point is drawn: not empty, not hidden by its legend item, and with a finite value. |
+| `LabelInk` | `protected static Color LabelInk(ChartRenderContext context, ChartSeries series, Color fill = null)` | The colour of a series' value labels: its own, else what reads on `fill`, or on the background when there is none. |
+| `LabelInside` | `protected static void LabelInside(ChartRenderContext context, ChartSeries series, int index, Rectangle box, Color fill, double percent = NaN)` | Adds the value label of a point inside its shape, when one is asked for and fits. |
+| `Lane` | `protected static ValueTuple<double, double> Lane(ChartRenderContext context, int series, double share = 0.8)` | The offset of a series' lane from the middle of its category slot, and the lane's width, in pixels. |
+| `LayoutShapes` | `protected abstract void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+| `Layout` | `sealed override void Layout(ChartRenderContext context)` | Computes the geometry of the series of `context` into their `SeriesGeometry`. |
+| `Luminance` | `protected static double Luminance(Color color)` | The relative luminance of a colour, 0 to 1. |
+| `MeasureAllValues` | `protected static void MeasureAllValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens a range to every value of the points of an axis' series, not only the first. |
+| `Mix` | `protected static Color Mix(Color from, Color to, double share)` | The opaque colour `share` of the way from one colour to another. |
+| `NameOf` | `protected static string NameOf(ChartRenderContext context, ChartSeries series, int index)` | The name of a point: its axis label, the axis' category at its index, or its X value (its number when it has none). |
+| `RadialScale` | `protected static ValueTuple<double, double, double> RadialScale(ChartRenderContext context, double min, double max)` | The range of a radial value scale around `min` and `max`: from zero, round, with the value axis' own bounds and interval where they are set. |
+| `Reach` | `protected static int Reach(ReadOnlySpan<Point> points, int index)` | The distance to the nearer neighbour of each point along the category axis, halved: how far a point's hit area reaches. |
+| `Render` | `sealed override void Render(ChartRenderContext context, IGraphics graphics)` | Draws the geometry `Layout` computed. Must not allocate. |
+| `Ribbon` | `protected static void Ribbon(ChartShapes shapes, Span<Point> upper, Span<Point> lower, bool smooth, bool level = false)` | Adds the vertices of a band between two edges with as many points each, smoothed or straight; the caller ends the polygon. |
+| `Shade` | `protected static Color Shade(ChartRenderContext context, Color color, double share)` | A step of the sequential scale from the chart's background to `color`; the lowest value keeps enough of the colour to stay visible. One hue on light and dark backgrounds alike. |
+| `ShownByX` | `protected static int[] ShownByX(ChartRenderContext context, ChartSeries series)` | The indices of the points of a series that are drawn, by their place on the category axis. |
+| `Spread` | `protected static void Spread(Span<int> middles, int line, int top, int bottom)` | Moves the middles of texts apart, each as little as it takes, so that they are at least `line` apart and stay between `top` and `bottom` as far as there is room. |
+| `Surface` | `protected static Color Surface(ChartRenderContext context, double strength = 0.08)` | A quiet surface for tracks, bands and map backgrounds: the background with a little of the text colour. |
+| `TextInSector` | `protected static bool TextInSector(ChartRenderContext context, string text, Font font, Color fill, Point center, double inner, double outer, double start, double sweep, Color ink = null)` | Adds a text centred on the middle of a ring's slice in the ink that reads on `fill`, unless one of its corners would leave the slice. |
+| `TextInside` | `protected static bool TextInside(ChartRenderContext context, string text, Font font, Color fill, Rectangle box, Color ink = null)` | Adds a text centred in `box` in `ink`, or what reads on `fill`, unless it does not fit. |
+| `ValueText` | `protected static string ValueText(ChartSeries series, double value)` | The text of a value in the series' label format. |
+| `WantsLabel` | `protected static bool WantsLabel(ChartRenderContext context, ChartSeries series, ChartPoint point)` | Whether a point asks for its value label. |
+
+#### `TimelineEvent`
+
+An event of a `Timeline`: a date (the point's X value), a title (its axis label) and what there is to say about it.
+
+Inherits `ChartPoint`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `TimelineEvent` | `TimelineEvent(DateTime date, string title, string description = null)` | An event. |
+| `Date` | `DateTime Date { get; set; }` | When it happened. |
+| `Description` | `string Description { get; set; }` | A line under the title and date. |
+
+#### `TreemapLayout`
+
+How a `Treemap` divides the area of a node among its children.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Squarify` | `0` | Rows of rectangles kept as square as they get; the order follows the size. |
+| `Slice` | `1` | Rows on top of each other. |
+| `Dice` | `2` | Columns side by side. |
+| `SliceDice` | `3` | Columns, rows inside them, columns inside those, by depth. |
+| `Binary` | `4` | Halves of about equal value, again and again. |
+
 ### Namespace `Hawkynt.NativeForms.Charting.Renderers`
 
-[`AreaRenderer`](#arearenderer) · [`BarRenderer`](#barrenderer) · [`FinancialRenderer`](#financialrenderer) · [`LineRenderer`](#linerenderer) · [`PieRenderer`](#pierenderer) · [`ScatterRenderer`](#scatterrenderer)
+[`AreaRenderer`](#arearenderer) · [`BarRenderer`](#barrenderer) · [`BarcodeRenderer`](#barcoderenderer) · [`BoxPlotRenderer`](#boxplotrenderer) · [`BrickRenderer`](#brickrenderer) · [`BulletRenderer`](#bulletrenderer) · [`BumpAreaRenderer`](#bumparearenderer) · [`CalendarHeatmapRenderer`](#calendarheatmaprenderer) · [`CategoricalScatterRenderer`](#categoricalscatterrenderer) · [`ChoroplethRenderer`](#choroplethrenderer) · [`ConnectedScatterRenderer`](#connectedscatterrenderer) · [`ContourRenderer`](#contourrenderer) · [`CorrelogramRenderer`](#correlogramrenderer) · [`CumulativeRenderer`](#cumulativerenderer) · [`DensityRenderer`](#densityrenderer) · [`DivergingBarRenderer`](#divergingbarrenderer) · [`DumbbellRenderer`](#dumbbellrenderer) · [`FinancialRenderer`](#financialrenderer) · [`FunnelRenderer`](#funnelrenderer) · [`GanttRenderer`](#ganttrenderer) · [`GaugeRenderer`](#gaugerenderer) · [`GeographicHeatmapRenderer`](#geographicheatmaprenderer) · [`HeatStripRenderer`](#heatstriprenderer) · [`HeatmapRenderer`](#heatmaprenderer) · [`HexbinRenderer`](#hexbinrenderer) · [`HistogramRenderer`](#histogramrenderer) · [`HorizonRenderer`](#horizonrenderer) · [`KagiRenderer`](#kagirenderer) · [`LineRenderer`](#linerenderer) · [`LollipopRenderer`](#lollipoprenderer) · [`MosaicRenderer`](#mosaicrenderer) · [`OrderedBarRenderer`](#orderedbarrenderer) · [`ParallelCoordinatesRenderer`](#parallelcoordinatesrenderer) · [`PartitionRenderer`](#partitionrenderer) · [`PictogramRenderer`](#pictogramrenderer) · [`PieRenderer`](#pierenderer) · [`PlaceMapRenderer`](#placemaprenderer) · [`PolarAreaRenderer`](#polararearenderer) · [`PopulationPyramidRenderer`](#populationpyramidrenderer) · [`QuadrantRenderer`](#quadrantrenderer) · [`RadarRenderer`](#radarrenderer) · [`RadialBarRenderer`](#radialbarrenderer) · [`RangeAreaRenderer`](#rangearearenderer) · [`RangePlotRenderer`](#rangeplotrenderer) · [`RingRenderer`](#ringrenderer) · [`ScatterMatrixRenderer`](#scattermatrixrenderer) · [`ScatterRenderer`](#scatterrenderer) · [`SeasonalRenderer`](#seasonalrenderer) · [`SetDiagramRenderer`](#setdiagramrenderer) · [`SlopeRenderer`](#sloperenderer) · [`SmallMultiplesRenderer`](#smallmultiplesrenderer) · [`SparklineRenderer`](#sparklinerenderer) · [`SpiralRenderer`](#spiralrenderer) · [`StreamGraphRenderer`](#streamgraphrenderer) · [`SwarmRenderer`](#swarmrenderer) · [`TableRenderer`](#tablerenderer) · [`TileMapRenderer`](#tilemaprenderer) · [`TimelineRenderer`](#timelinerenderer) · [`TreeRenderer`](#treerenderer) · [`TreemapRenderer`](#treemaprenderer) · [`UnitRenderer`](#unitrenderer) · [`WaterfallRenderer`](#waterfallrenderer) · [`WordCloudRenderer`](#wordcloudrenderer)
 
 #### `AreaRenderer`
 
@@ -801,6 +1201,238 @@ Inherits `ChartRenderer`.
 | `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
 | `Render` | `override void Render(ChartRenderContext context, IGraphics graphics)` | Draws the geometry `Layout` computed. Must not allocate. |
 
+#### `BarcodeRenderer`
+
+A stripe at each X value across the row of its series (`Barcode`), in a step from the background to the series' colour that follows the value. `LineWidth` is the stripe's width.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Barcode` | `static BarcodeRenderer Barcode { get; }` | The renderer. |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ShowsValueAxis` | `override bool ShowsValueAxis { get; }` | Whether the value axis is shown; without one its values mean nothing by themselves (a stream graph's). |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `BoxPlotRenderer`
+
+How values spread per category, from the summary Windows Forms charts use (`YValues`: lower whisker, upper whisker, lower quartile, upper quartile, mean, median, outliers): as a box (`BoxPlot`) or as a shape as wide as the values are dense (`Violin`). A `SampledPoint` gives the violin the values themselves; from a summary it shows how dense each quarter is, and no more.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BoxPlot` | `static BoxPlotRenderer BoxPlot { get; }` | Boxes. |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `StartsFromZero` | `override bool StartsFromZero { get; }` | Whether the value axis may start at zero (`IsStartedFromZero`); prices and dates do not. |
+| `Violin` | `static BoxPlotRenderer Violin { get; }` | Violins. |
+| `DescribeValues` | `override string DescribeValues(ChartSeries series, int index)` | Lower whisker, quartile, median, quartile and upper whisker. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+| `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
+
+#### `BrickRenderer`
+
+The price in steps of `BoxSize`, without a scale of time: a brick each time it has moved by one (`Renko`), or a column of crosses while it rises and of circles while it falls, the next one after it turned by `ReversalAmount` boxes (`PointFigure`).
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `PointFigure` | `static BrickRenderer PointFigure { get; }` | Crosses and circles. |
+| `Renko` | `static BrickRenderer Renko { get; }` | Bricks. |
+| `StartsFromZero` | `override bool StartsFromZero { get; }` | Whether the value axis may start at zero (`IsStartedFromZero`); prices and dates do not. |
+| `SupportsMultipleSeries` | `override bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
+| `GetCategoryCount` | `override int GetCategoryCount(ChartRenderContext context)` | How many category slots the renderer lays its series out in, or 0 (the default) for one per X value. A renderer that gives a slot to each series, or orders its points, answers here and names the slots in `GetCategoryLabel`. |
+| `GetCategoryLabel` | `override string GetCategoryLabel(ChartRenderContext context, int slot)` | The label of a slot of `GetCategoryCount`, or `null` for the points' own. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+| `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Room for the whole boxes, half a box above and below the middles of the outermost. |
+
+#### `BulletRenderer`
+
+Stephen Few's bullet graph (`Bullet`): one lying bar per point for `YValues[0]`, a cross line at the target `YValues[1]`, and behind them a band up to each further value (poor, satisfactory, good), the first the darkest. A point without ranges has no bands.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Bullet` | `static BulletRenderer Bullet { get; }` | The renderer. |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `DefaultOrientation` | `override ChartOrientation DefaultOrientation { get; }` | Whether categories run along the bottom (`Vertical`) or down the left edge (`Horizontal`). |
+| `FirstCategoryOnTop` | `override bool FirstCategoryOnTop { get; }` | Whether horizontal categories start at the top (rows are read downwards) rather than at the bottom. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+| `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
+
+#### `BumpAreaRenderer`
+
+A smooth band per series at its rank over time (`BumpArea`): the value is the rank, rank 1 on top. A second value sets the band's width in proportion to the largest; without one every band is as wide as its rank.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BumpArea` | `static BumpAreaRenderer BumpArea { get; }` | The renderer. |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `InvertsValues` | `override bool InvertsValues { get; }` | Whether small values are at the top of the value axis (ranks). |
+| `GetValueRange` | `override ValueTuple<double, double, double>? GetValueRange(ChartRenderContext context)` | The value axis' fixed range and interval, or `null` (the default) for a round range around the values. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `CalendarHeatmapRenderer`
+
+A cell per day (`CalendarHeatmap`): a column per week that begins with the culture's first day, the stronger the colour the higher the value; more than a year is drawn year under year.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CalendarHeatmap` | `static CalendarHeatmapRenderer CalendarHeatmap { get; }` | The renderer. |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `DescribeValues` | `override string DescribeValues(ChartSeries series, int index)` | The date with the value: the point's X text is a number unless the axis is one of dates. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: the key explains the colour. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `CategoricalScatterRenderer`
+
+A marker per point over the category of the point (`CategoricalScatter`).
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CategoricalScatter` | `static CategoricalScatterRenderer CategoricalScatter { get; }` | The renderer. |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `StartsFromZero` | `override bool StartsFromZero { get; }` | Whether the value axis may start at zero (`IsStartedFromZero`); prices and dates do not. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `ChoroplethRenderer`
+
+Regions shaded by their value (`Choropleth`), with a key; a region without a value (`IsEmpty`) keeps its outline.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `Choropleth` | `static ChoroplethRenderer Choropleth { get; }` | The renderer. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: the key explains the colour. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `ConnectedScatterRenderer`
+
+Markers joined in the order of the points (`ConnectedScatter`), an arrow on each stretch showing the way; it starts at a diamond and ends at a square.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ConnectedScatter` | `static ConnectedScatterRenderer ConnectedScatter { get; }` | The renderer. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `ContourRenderer`
+
+The heights of a grid of values (`Contour`): between the middles of the cells they change evenly, are shaded in `Levels` steps, and lines follow where one step meets the next.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `Contour` | `static ContourRenderer Contour { get; }` | The renderer. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `DescribeValues` | `override string DescribeValues(ChartSeries series, int index)` | The values of a point as its hover tip shows them, or `null` (the default) for a list of its Y values. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: the key explains the colour. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `CorrelogramRenderer`
+
+How closely every two series go together (`Correlogram`): a grid of Pearson's correlation coefficients of their values, point by point, from -1 (opposite) over 0 (unrelated) to 1 (alike).
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `Correlogram` | `static CorrelogramRenderer Correlogram { get; }` | The renderer. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `Correlation` | `static double Correlation(ChartSeries first, ChartSeries second)` | Pearson's correlation coefficient of two series, over the points both show; NaN when one of them does not vary. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: rows and columns are named. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `CumulativeRenderer`
+
+The running sum of each series over its X values as a share of its total, in steps (`Cumulative`). Raw values are points with the value as X and 1 as Y.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `Cumulative` | `static CumulativeRenderer Cumulative { get; }` | The renderer. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `FormatAxisValue` | `override string FormatAxisValue(ChartRenderContext context, double value)` | The text of a value on the value axis, or `null` (the default) for the axis' own format. |
+| `GetValueRange` | `override ValueTuple<double, double, double>? GetValueRange(ChartRenderContext context)` | The value axis' fixed range and interval, or `null` (the default) for a round range around the values. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `DensityRenderer`
+
+The series as smooth curves filled down to the axis: over each other (`Density`) or each in a row of its own, the first on top, on one scale and overlapping a little (`Ridgeline`). `Density` makes such a curve of raw values.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `Density` | `static DensityRenderer Density { get; }` | Over each other. |
+| `InvertsValues` | `override bool InvertsValues { get; }` | Whether small values are at the top of the value axis (ranks). |
+| `Ridgeline` | `static DensityRenderer Ridgeline { get; }` | In rows. |
+| `FormatAxisValue` | `override string FormatAxisValue(ChartRenderContext context, double value)` | The text of a value on the value axis, or `null` (the default) for the axis' own format. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend for rows: the value axis names them. |
+| `GetValueRange` | `override ValueTuple<double, double, double>? GetValueRange(ChartRenderContext context)` | The value axis' fixed range and interval, or `null` (the default) for a round range around the values. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `DivergingBarRenderer`
+
+Bars stacked outwards from a centre line (`DivergingStackedBar`): each series with negative values to the left, with positive ones to the right, the first series next to the centre. Both sides share one scale and the axis shows amounts without a sign.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `DefaultOrientation` | `override ChartOrientation DefaultOrientation { get; }` | Whether categories run along the bottom (`Vertical`) or down the left edge (`Horizontal`). |
+| `FirstCategoryOnTop` | `override bool FirstCategoryOnTop { get; }` | Whether horizontal categories start at the top (rows are read downwards) rather than at the bottom. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `StackedBar` | `static DivergingBarRenderer StackedBar { get; }` | Stacked per category. |
+| `FormatAxisValue` | `override string FormatAxisValue(ChartRenderContext context, double value)` | The text of a value on the value axis, or `null` (the default) for the axis' own format. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+| `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
+
+#### `DumbbellRenderer`
+
+One row per category with a dot per series, joined from the lowest to the highest value (`Dumbbell`): what changed between two dates, or how far apart groups are.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `DefaultOrientation` | `override ChartOrientation DefaultOrientation { get; }` | Whether categories run along the bottom (`Vertical`) or down the left edge (`Horizontal`). |
+| `Dumbbell` | `static DumbbellRenderer Dumbbell { get; }` | The renderer. |
+| `FirstCategoryOnTop` | `override bool FirstCategoryOnTop { get; }` | Whether horizontal categories start at the top (rows are read downwards) rather than at the bottom. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
 #### `FinancialRenderer`
 
 Price bars from four values per point in the order of Windows Forms stock charts — high, low, open, close: a body between open and close with a wick to high and low (`Candlestick`), or a high-low line with an open tick to the left and a close tick to the right (`OHLC`). Rising points are drawn in the rising colour, falling ones in the falling colour.
@@ -818,6 +1450,161 @@ Inherits `ChartRenderer`.
 | `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
 | `Render` | `override void Render(ChartRenderContext context, IGraphics graphics)` | Draws the geometry `Layout` computed. Must not allocate. |
 
+#### `FunnelRenderer`
+
+Stages on top of each other: a `Funnel` is as wide as the values, each stage narrowing to the next, a `Pyramid` is a triangle cut into layers as high as the values. Names stand on the left.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ColorsByPoint` | `protected override bool ColorsByPoint { get; }` | Whether the points of a series, rather than the series, carry the palette's colours and the legend's items (as a pie's slices do). |
+| `Funnel` | `static FunnelRenderer Funnel { get; }` | The funnel. |
+| `Pyramid` | `static FunnelRenderer Pyramid { get; }` | The pyramid. |
+| `SupportsMultipleSeries` | `override bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `GanttRenderer`
+
+A row per task with a bar from its start to its end (`Gantt`), filled as far as it is done; milestones are diamonds, arrows lead from the end of a task to those that wait for it, a dashed line is today.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `Gantt` | `static GanttRenderer Gantt { get; }` | The renderer. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `DescribeValues` | `override string DescribeValues(ChartSeries series, int index)` | Start, end and progress. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `GaugeRenderer`
+
+One value on a round scale: a `Gauge` with a needle over three quarters of a circle, a `CircularGauge` as a full ring around its number. The scale is the value axis' range, 0 to 100 unless set; the value axis' strip lines are the zones. Every point gets a dial of its own.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `CircularGauge` | `static GaugeRenderer CircularGauge { get; }` | The ring. |
+| `Gauge` | `static GaugeRenderer Gauge { get; }` | The dial with a needle. |
+| `SupportsMultipleSeries` | `override bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `GeographicHeatmapRenderer`
+
+How dense places lie on a map (`GeographicHeatmap`), each weighted by its second value: a glow in the first series' colour that grows where they are close together.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `GeographicHeatmap` | `static GeographicHeatmapRenderer GeographicHeatmap { get; }` | The renderer. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: the glow is one picture of all places. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `HeatStripRenderer`
+
+One row of cells per series (`OneDimensionalHeatmap`), a cell per category, the stronger the series' first colour the higher the value; all rows share one scale, shown by a key.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `OneDimensionalHeatmap` | `static HeatStripRenderer OneDimensionalHeatmap { get; }` | The renderer. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: rows are named and the key explains the colour. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `HeatmapRenderer`
+
+A grid of cells shaded by their value (`Heatmap`), with the values written into them (`MatrixChart`): `ChartCell`s, or a row per series and a column per category.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `Heatmap` | `static HeatmapRenderer Heatmap { get; }` | Shades. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `MatrixChart` | `static HeatmapRenderer MatrixChart { get; }` | Shades and numbers. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `DescribeValues` | `override string DescribeValues(ChartSeries series, int index)` | The values of a point as its hover tip shows them, or `null` (the default) for a list of its Y values. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: rows are named and the key explains the colour. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `HexbinRenderer`
+
+The points of all series counted in hexagons (`Hexbin`), each point in the one whose centre is nearest; the stronger the colour, the more points. Value labels show the counts.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `Hexbin` | `static HexbinRenderer Hexbin { get; }` | The renderer. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `HistogramRenderer`
+
+Bars without gaps (`Histogram`): from a point's X to its upper bound (`YValues[1]`), or around the X as wide as the nearest neighbour is far. Bent around a circle they are a `RadialHistogram`. `Histogram` counts raw values.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `Histogram` | `static HistogramRenderer Histogram { get; }` | On axes. |
+| `RadialHistogram` | `static HistogramRenderer RadialHistogram { get; }` | Around a circle. |
+| `SupportsMultipleSeries` | `override bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `DescribeValues` | `override string DescribeValues(ChartSeries series, int index)` | The values of a point as its hover tip shows them, or `null` (the default) for a list of its Y values. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+| `MeasureX` | `override void MeasureX(ChartRenderContext context, ref double min, ref double max)` | Widens `min` and `max` to what the series of `context` cover of a continuous category axis; the default takes every point's X value (its index when indexed). |
+
+#### `HorizonRenderer`
+
+A row per series (`Horizon`): the area under its line is cut into `Bands` bands that are laid over each other, each stronger in colour, so a row a fraction as high still shows every step. Values below zero are folded up in `LowColor`. All rows share one scale.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `Horizon` | `static HorizonRenderer Horizon { get; }` | The renderer. |
+| `InvertsValues` | `override bool InvertsValues { get; }` | Whether small values are at the top of the value axis (ranks). |
+| `FormatAxisValue` | `override string FormatAxisValue(ChartRenderContext context, double value)` | The text of a value on the value axis, or `null` (the default) for the axis' own format. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: the value axis names the rows. |
+| `GetValueRange` | `override ValueTuple<double, double, double>? GetValueRange(ChartRenderContext context)` | The value axis' fixed range and interval, or `null` (the default) for a round range around the values. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `KagiRenderer`
+
+The price as one line that only turns when it has gone back by `ReversalAmount` percent (`Kagi`). Above the last high it is thick and in the rising colour (yang), below the last low thin and in the falling one (yin), so it reads without colour too. Time has no scale: each stretch takes a slot.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `Kagi` | `static KagiRenderer Kagi { get; }` | The renderer. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `StartsFromZero` | `override bool StartsFromZero { get; }` | Whether the value axis may start at zero (`IsStartedFromZero`); prices and dates do not. |
+| `SupportsMultipleSeries` | `override bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
+| `GetCategoryCount` | `override int GetCategoryCount(ChartRenderContext context)` | How many category slots the renderer lays its series out in, or 0 (the default) for one per X value. A renderer that gives a slot to each series, or orders its points, answers here and names the slots in `GetCategoryLabel`. |
+| `GetCategoryLabel` | `override string GetCategoryLabel(ChartRenderContext context, int slot)` | The label of a slot of `GetCategoryCount`, or `null` for the points' own. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+| `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
+
 #### `LineRenderer`
 
 Lines through the points: straight (`Line`), smoothed (`Spline`) or in steps (`Step`).
@@ -833,6 +1620,100 @@ Inherits `ChartRenderer`.
 | `Step` | `static LineRenderer Step { get; }` | Horizontal then vertical steps. |
 | `Layout` | `override void Layout(ChartRenderContext context)` | Computes the geometry of the series of `context` into their `SeriesGeometry`. |
 | `Render` | `override void Render(ChartRenderContext context, IGraphics graphics)` | Draws the geometry `Layout` computed. Must not allocate. |
+
+#### `LollipopRenderer`
+
+A dot at each value: on a stem from zero (`Lollipop`, upright) or on a guide line across the plot (`DotPlot`, lying). Several series sit side by side in their slot.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `DefaultOrientation` | `override ChartOrientation DefaultOrientation { get; }` | Whether categories run along the bottom (`Vertical`) or down the left edge (`Horizontal`). |
+| `DotPlot` | `static LollipopRenderer DotPlot { get; }` | Lying, on guide lines. |
+| `FirstCategoryOnTop` | `override bool FirstCategoryOnTop { get; }` | Whether horizontal categories start at the top (rows are read downwards) rather than at the bottom. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `Lollipop` | `static LollipopRenderer Lollipop { get; }` | Upright, on stems. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `MosaicRenderer`
+
+A column per series as wide as its share of everything, divided from the top by the shares of its points (`Mosaic` and `Marimekko`), so every area is in proportion. Points of the same index share a colour; the column's name is below it.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ColorsByPoint` | `protected override bool ColorsByPoint { get; }` | Whether the points of a series, rather than the series, carry the palette's colours and the legend's items (as a pie's slices do). |
+| `Marimekko` | `static MosaicRenderer Marimekko { get; }` | The Marimekko chart: the same. |
+| `Mosaic` | `static MosaicRenderer Mosaic { get; }` | The mosaic chart. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | The points of the first series: the others share their colours. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `OrderedBarRenderer`
+
+Lying bars in the order of their values (`OrderedBar`), the largest category on top; the points keep the order they have.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `DefaultOrientation` | `override ChartOrientation DefaultOrientation { get; }` | Whether categories run along the bottom (`Vertical`) or down the left edge (`Horizontal`). |
+| `FirstCategoryOnTop` | `override bool FirstCategoryOnTop { get; }` | Whether horizontal categories start at the top (rows are read downwards) rather than at the bottom. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `OrderedBar` | `static OrderedBarRenderer OrderedBar { get; }` | The renderer. |
+| `GetCategoryLabel` | `override string GetCategoryLabel(ChartRenderContext context, int slot)` | The label of a slot of `GetCategoryCount`, or `null` for the points' own. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+| `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
+
+#### `ParallelCoordinatesRenderer`
+
+An upright axis per category, each from its lowest to its highest value, and a line across them per series (`ParallelCoordinates`): measures of different units side by side.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `ParallelCoordinates` | `static ParallelCoordinatesRenderer ParallelCoordinates { get; }` | The renderer. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `PartitionRenderer`
+
+A hierarchy one level after the other, each node over the extent of its children: rings from the middle out (`Sunburst`) or rows from the top down (`Icicle`).
+
+Inherits `TreeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `Icicle` | `static PartitionRenderer Icicle { get; }` | Rows. |
+| `Sunburst` | `static PartitionRenderer Sunburst { get; }` | Rings. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `PictogramRenderer`
+
+Figures to count: a `Pictogram` has a row per point, a figure for each `UnitValue` and the last one cut to the rest; an `IconArray` divides a hundred of them. A marker style other than the circle replaces the figure.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ColorsByPoint` | `protected override bool ColorsByPoint { get; }` | The rows of a pictogram have their names beside them, the parts of an icon array only their colour. |
+| `IconArray` | `static PictogramRenderer IconArray { get; }` | A hundred figures shared out. |
+| `Pictogram` | `static PictogramRenderer Pictogram { get; }` | Rows of figures. |
+| `SupportsMultipleSeries` | `override bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
 
 #### `PieRenderer`
 
@@ -853,6 +1734,160 @@ Inherits `ChartRenderer`.
 | `Layout` | `override void Layout(ChartRenderContext context)` | Computes the geometry of the series of `context` into their `SeriesGeometry`. |
 | `Render` | `override void Render(ChartRenderContext context, IGraphics graphics)` | Draws the geometry `Layout` computed. Must not allocate. |
 
+#### `PlaceMapRenderer`
+
+Places on a map: circles whose area is the second value (`BubbleMap`), small dots (`DotMap`), or places joined by `ChartLink`s (`ConnectionMap`). The `MapRegion`s of any series lie under them as land.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BubbleMap` | `static PlaceMapRenderer BubbleMap { get; }` | Circles. |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ConnectionMap` | `static PlaceMapRenderer ConnectionMap { get; }` | Places and links. |
+| `DotMap` | `static PlaceMapRenderer DotMap { get; }` | Dots. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `DescribeValues` | `override string DescribeValues(ChartSeries series, int index)` | The size or, for a named place without one, nothing but its name. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `PolarAreaRenderer`
+
+The points of one series as slices of equal angle, clockwise from the top. The value is the slice's radius (`PolarArea`) or its area (`Nightingale`), on rings at round values.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ColorsByPoint` | `protected override bool ColorsByPoint { get; }` | Whether the points of a series, rather than the series, carry the palette's colours and the legend's items (as a pie's slices do). |
+| `Nightingale` | `static PolarAreaRenderer Nightingale { get; }` | The area follows the value. |
+| `PolarArea` | `static PolarAreaRenderer PolarArea { get; }` | The radius follows the value. |
+| `SupportsMultipleSeries` | `override bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `PopulationPyramidRenderer`
+
+Lying bars back to back (`PopulationPyramid`): the first series to the left of the centre line, the second to the right, both on one scale of amounts without a sign. The first category is on top.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `DefaultOrientation` | `override ChartOrientation DefaultOrientation { get; }` | Whether categories run along the bottom (`Vertical`) or down the left edge (`Horizontal`). |
+| `FirstCategoryOnTop` | `override bool FirstCategoryOnTop { get; }` | Whether horizontal categories start at the top (rows are read downwards) rather than at the bottom. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `PopulationPyramid` | `static PopulationPyramidRenderer PopulationPyramid { get; }` | The renderer. |
+| `FormatAxisValue` | `override string FormatAxisValue(ChartRenderContext context, double value)` | The text of a value on the value axis, or `null` (the default) for the axis' own format. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+| `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
+
+#### `QuadrantRenderer`
+
+A scatter chart in four quarters (`QuadrantChart`) that meet at `CenterX` and `CenterY` of the first series and carry its `QuadrantNames`.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `QuadrantChart` | `static QuadrantRenderer QuadrantChart { get; }` | The renderer. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `RadarRenderer`
+
+Each series a polygon over one spoke per category (`Radar`), clockwise from the top, on a web of rings at round values. The value axis' range and interval set the rings.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `Radar` | `static RadarRenderer Radar { get; }` | The renderer. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `RadialBarRenderer`
+
+Bars bent around a centre (`RadialBar`): a ring per point, the first outside, three quarters of a circle for the end of the scale; the names stand in the quarter that stays free.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ColorsByPoint` | `protected override bool ColorsByPoint { get; }` | Whether the points of a series, rather than the series, carry the palette's colours and the legend's items (as a pie's slices do). |
+| `RadialBar` | `static RadialBarRenderer RadialBar { get; }` | The renderer. |
+| `SupportsMultipleSeries` | `override bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: the rings are named. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `RangeAreaRenderer`
+
+The band between the low (`YValues[0]`) and the high value (`YValues[1]`) of each point, with a line through an optional middle (`YValues[2]`) — `RangeArea`.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `RangeArea` | `static RangeAreaRenderer RangeArea { get; }` | Straight edges. |
+| `StartsFromZero` | `override bool StartsFromZero { get; }` | Whether the value axis may start at zero (`IsStartedFromZero`); prices and dates do not. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+| `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
+
+#### `RangePlotRenderer`
+
+A line from the low (`YValues[0]`) to the high value (`YValues[1]`) of each point, capped at both ends, with a dot at an optional middle (`YValues[2]`) — `RangePlot`.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `RangePlot` | `static RangePlotRenderer RangePlot { get; }` | The renderer. |
+| `StartsFromZero` | `override bool StartsFromZero { get; }` | Whether the value axis may start at zero (`IsStartedFromZero`); prices and dates do not. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+| `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
+
+#### `RingRenderer`
+
+Donuts of a different shape: the points of one series over a half circle from left to right (`SemiCircleDonut`), or a ring per series, the first outside, in which points of the same index share a colour (`NestedDonut`).
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ColorsByPoint` | `protected override bool ColorsByPoint { get; }` | Whether the points of a series, rather than the series, carry the palette's colours and the legend's items (as a pie's slices do). |
+| `NestedDonut` | `static RingRenderer NestedDonut { get; }` | Rings inside each other. |
+| `SemiCircleDonut` | `static RingRenderer SemiCircleDonut { get; }` | A half circle. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | The points of the first series: the others share their colours. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `ScatterMatrixRenderer`
+
+Every series against every other (`ScatterMatrix`): a grid of small scatter charts, a row's series upwards and a column's to the right, point by point, with the names on the diagonal.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ScatterMatrix` | `static ScatterMatrixRenderer ScatterMatrix { get; }` | The renderer. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: the diagonal names the series. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
 #### `ScatterRenderer`
 
 A marker per point and no line (`Scatter`), or a circle per point sized by its second value (`Bubble`, the area of the largest bubble 15 % of the plot's shorter side across).
@@ -870,3 +1905,245 @@ Inherits `ChartRenderer`.
 | `Layout` | `override void Layout(ChartRenderContext context)` | Computes the geometry of the series of `context` into their `SeriesGeometry`. |
 | `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
 | `Render` | `override void Render(ChartRenderContext context, IGraphics graphics)` | Draws the geometry `Layout` computed. Must not allocate. |
+
+#### `SeasonalRenderer`
+
+The same time of every year over each other (`Seasonal`): a faint dot per point above its month, quarter, week or day (`Period` of the first series) and a line through their means.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `Seasonal` | `static SeasonalRenderer Seasonal { get; }` | The renderer. |
+| `GetCategoryCount` | `override int GetCategoryCount(ChartRenderContext context)` | How many category slots the renderer lays its series out in, or 0 (the default) for one per X value. A renderer that gives a slot to each series, or orders its points, answers here and names the slots in `GetCategoryLabel`. |
+| `GetCategoryLabel` | `override string GetCategoryLabel(ChartRenderContext context, int slot)` | The label of a slot of `GetCategoryCount`, or `null` for the points' own. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `SetDiagramRenderer`
+
+Sets as circles. A `Venn` diagram shows two or three equal ones with every overlap; an `EulerDiagram` sizes circles and overlaps by their values and leaves out the overlaps there are none of. A set is a point, or a series by its first point; a `SetOverlap` says what sets share.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `EulerDiagram` | `static SetDiagramRenderer EulerDiagram { get; }` | Areas by value. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `Venn` | `static SetDiagramRenderer Venn { get; }` | Equal circles, every overlap. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | None: every set has its name beside it. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `SlopeRenderer`
+
+A line per series named at its ends: straight from its first to its last value (`Slope`), or through its rank among the series at every category, the highest value on top (`Bump`).
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Bump` | `static SlopeRenderer Bump { get; }` | Ranks. |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `Slope` | `static SlopeRenderer Slope { get; }` | First and last value. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: the lines are named at their ends. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `SmallMultiplesRenderer`
+
+A small line chart per series in a grid of panels (`SmallMultiples`), each headed by its series' name. Every panel has the same scales, so heights compare across panels.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `SmallMultiples` | `static SmallMultiplesRenderer SmallMultiples { get; }` | The renderer. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: each panel is headed by its series' name. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `SparklineRenderer`
+
+A line per series without axes, grid or legend (`Sparkline`), each in a row and a scale of its own, with a dot at the last point and, when labels are on, its value beside it.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `Sparkline` | `static SparklineRenderer Sparkline { get; }` | The renderer. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: with more than one series each row is named. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `SpiralRenderer`
+
+The points of a series as pieces of a spiral from the middle outwards (`Spiral`), the stronger the colour the higher the value; with `Turns` set to the number of years, the same month of every year points the same way.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `Spiral` | `static SpiralRenderer Spiral { get; }` | The renderer. |
+| `SupportsMultipleSeries` | `override bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: the key explains the colour. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `StreamGraphRenderer`
+
+The series as smooth bands stacked around a middle line (`StreamGraph`), the whole as wide as the sum at each index. Negative values count by their size. The value axis is hidden: a band's width reads, its position does not.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ShowsValueAxis` | `override bool ShowsValueAxis { get; }` | Whether the value axis is shown; without one its values mean nothing by themselves (a stream graph's). |
+| `StreamGraph` | `static StreamGraphRenderer StreamGraph { get; }` | The renderer. |
+| `GetValueRange` | `override ValueTuple<double, double, double>? GetValueRange(ChartRenderContext context)` | The value axis' fixed range and interval, or `null` (the default) for a round range around the values. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `SwarmRenderer`
+
+Every value of a series a dot in the column of the series: moved aside just enough not to cover another (`Beeswarm`), on one line (`StripPlot`), or scattered across the column (`JitterPlot`; by the point's index, so a repaint shows the same picture).
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Beeswarm` | `static SwarmRenderer Beeswarm { get; }` | Moved aside. |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `JitterPlot` | `static SwarmRenderer JitterPlot { get; }` | Scattered. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `StartsFromZero` | `override bool StartsFromZero { get; }` | Whether the value axis may start at zero (`IsStartedFromZero`); prices and dates do not. |
+| `StripPlot` | `static SwarmRenderer StripPlot { get; }` | On one line. |
+| `GetCategoryCount` | `override int GetCategoryCount(ChartRenderContext context)` | How many category slots the renderer lays its series out in, or 0 (the default) for one per X value. A renderer that gives a slot to each series, or orders its points, answers here and names the slots in `GetCategoryLabel`. |
+| `GetCategoryLabel` | `override string GetCategoryLabel(ChartRenderContext context, int slot)` | The label of a slot of `GetCategoryCount`, or `null` for the points' own. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `TableRenderer`
+
+The values as a table (`TableChart`): a column per series, in the series' own label format, and a row per category; shaded, each column on its own scale (`TableHeatmap`).
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `TableChart` | `static TableRenderer TableChart { get; }` | Numbers. |
+| `TableHeatmap` | `static TableRenderer TableHeatmap { get; }` | Numbers on shades. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: the head of the table names the series. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `TileMapRenderer`
+
+Equal square tiles shaded by value and named (`TileMap`): `ChartCell`s where they say, other points row by row in `Columns` columns.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `TileMap` | `static TileMapRenderer TileMap { get; }` | The renderer. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | No legend: tiles are named and the key explains the colour. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `TimelineRenderer`
+
+Events on a line of dates (`Timeline`): a dot each, and a card with the title, the date and the description above and below in turn, further out where two would overlap. Where no room is left the dot stays.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `Timeline` | `static TimelineRenderer Timeline { get; }` | The renderer. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `DescribeValues` | `override string DescribeValues(ChartSeries series, int index)` | The date and the description. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `TreeRenderer`
+
+What the charts of a hierarchy share: they fill the area without axes and the legend lists the top level.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | Adds the legend items of one series: one for the series by default. |
+
+#### `TreemapRenderer`
+
+A hierarchy as areas in proportion to the values: nested rectangles (`Treemap`, divided as `TreemapLayout` says), packed circles (`CircularTreemap`) or straight-edged cells in a round outline (`ConvexTreemap`).
+
+Inherits `TreeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `CircularTreemap` | `static TreemapRenderer CircularTreemap { get; }` | Circles. |
+| `ConvexTreemap` | `static TreemapRenderer ConvexTreemap { get; }` | Straight-edged cells. |
+| `Treemap` | `static TreemapRenderer Treemap { get; }` | Rectangles. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `UnitRenderer`
+
+Values as countable symbols: a hundred squares by percent (`Waffle`), a dot per unit (`Unit`), or seats in a half circle where each party is a wedge (`Parliament`).
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ColorsByPoint` | `protected override bool ColorsByPoint { get; }` | Whether the points of a series, rather than the series, carry the palette's colours and the legend's items (as a pie's slices do). |
+| `Parliament` | `static UnitRenderer Parliament { get; }` | Seats in a half circle. |
+| `SupportsMultipleSeries` | `override bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
+| `Unit` | `static UnitRenderer Unit { get; }` | A dot per unit. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `Waffle` | `static UnitRenderer Waffle { get; }` | A hundred squares. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
+#### `WaterfallRenderer`
+
+Changes that add up (`Waterfall`): each bar starts where the one before ended, in the rising or falling colour of price charts; a `ChartTotal` stands from zero to the sum in the series' colour.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `SupportsMultipleSeries` | `override bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
+| `Waterfall` | `static WaterfallRenderer Waterfall { get; }` | The renderer. |
+| `DescribeValues` | `override string DescribeValues(ChartSeries series, int index)` | The sum of a total. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+| `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
+
+#### `WordCloudRenderer`
+
+The names of the points (`WordCloud`), the area of their letters by value, the largest in the middle and the others along a spiral where there is room. Words that do not fit make all of them smaller.
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ColorsByPoint` | `protected override bool ColorsByPoint { get; }` | Whether the points of a series, rather than the series, carry the palette's colours and the legend's items (as a pie's slices do). |
+| `SupportsMultipleSeries` | `override bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `WordCloud` | `static WordCloudRenderer WordCloud { get; }` | The renderer. |
+| `GetLegendItems` | `override void GetLegendItems(ChartSeries series, IList<LegendItem> items)` | None: every word names itself. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |

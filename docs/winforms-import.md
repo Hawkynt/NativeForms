@@ -38,27 +38,27 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 127 |
+| mapped | 129 |
 | partial | 1 |
 | unsupported | 3 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1508 |
-| translate | 77 |
-| compat | 139 |
+| native | 1527 |
+| translate | 76 |
+| compat | 140 |
 | drop | 147 |
 | unsupported | 0 |
 | not mapped yet | 6 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
-| `Axis` | `Hawkynt.NativeForms.Charting.ChartAxis` | mapped | 16/16 | – |
+| `Axis` | `Hawkynt.NativeForms.Charting.ChartAxis` | mapped | 17/17 | – |
 | `BindingNavigator` | `BindingNavigator` | mapped | 10/10 | 1/1 |
 | `BindingSource` | `BindingSource` | mapped | 5/5 | 9/9 |
 | `Button` | `Button` | mapped | 2/2 | – |
 | `Chart` | `Hawkynt.NativeForms.Charting.Chart` | mapped | 9/9 | 3/3 |
-| `ChartArea` | `Hawkynt.NativeForms.Charting.ChartArea` | mapped | 7/7 | – |
+| `ChartArea` | `Hawkynt.NativeForms.Charting.ChartArea` | mapped | 9/9 | – |
 | `ChartPaintEventArgs` | `Hawkynt.NativeForms.Charting.ChartPaintEventArgs` | mapped | 1/1 | – |
 | `CheckBox` | `CheckBox` | mapped | 6/6 | 3/3 |
 | `CheckedListBox` | `CheckedListBox` | mapped | 3/3 | 1/1 |
@@ -96,6 +96,7 @@ only where its behaviour is clear.
 | `DataPoint` | `Hawkynt.NativeForms.Charting.ChartPoint` | mapped | 11/11 | – |
 | `DateTimePicker` | `DateTimePicker` | mapped | 16/16 | 5/5 |
 | `DomainUpDown` | `DomainUpDown` | mapped | 3/3 | 1/1 |
+| `ElementPosition` | `Hawkynt.NativeForms.Charting.ChartElementPosition` | mapped | 5/5 | – |
 | `ErrorProvider` | `ErrorProvider` | mapped | 9/9 | 1/1 |
 | `FlatButtonAppearance` | `Hawkynt.NativeForms.WinForms.FlatButtonAppearance` | mapped | 5/5 | – |
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
@@ -151,6 +152,7 @@ only where its behaviour is clear.
 | `StatusBar` | `StatusStrip` | mapped | 3/3 | 2/2 |
 | `StatusBarPanel` | `ToolStripStatusLabel` | mapped | 12/12 | – |
 | `StatusStrip` | `StatusStrip` | mapped | 2/2 | – |
+| `StripLine` | `Hawkynt.NativeForms.Charting.ChartStripLine` | mapped | 11/11 | – |
 | `TabControl` | `TabControl` | mapped | 11/11 | 7/7 |
 | `TabPage` | `TabPage` | mapped | 4/4 | – |
 | `TableLayoutPanel` | `TableLayoutPanel` | mapped | 4/4 | 1/1 |
@@ -189,7 +191,7 @@ only where its behaviour is clear.
 
 | WinForms | Fallback | Why |
 | --- | --- | --- |
-| `DataGridTextBox` | placeholder | Removed from .NET along with DataGrid. |
+| `DataGridTextBox` | placeholder | Removed from .NET along with DataGrid. Code naming it keeps the compatibility package's DataGrid, which has it. |
 | `ToolStripOverflow` | `#if WINFORMS_ORIGINAL` | Created by the tool strip itself, never designed. |
 | `ToolStripOverflowButton` | `#if WINFORMS_ORIGINAL` | Created by the tool strip itself, never designed. |
 
@@ -226,9 +228,12 @@ A row with a condition applies only to a control that sets one of those members.
 Derives from `ChartNamedElement`; its members do not carry over.
 
 - Properties:
-  - mapped: `Interval`, `IsMarginVisible`, `IsReversed` (→ `Inverted`), `IsStartedFromZero`, `LabelStyle`, `LineColor`, `LineWidth`, `MajorGrid`, `Maximum`, `Minimum`, `MinorGrid`, `Tag`, `Title`, `TitleFont` (font), `TitleForeColor` (→ `TitleColor`)
+  - mapped: `Interval`, `IsMarginVisible`, `IsReversed` (→ `Inverted`), `IsStartedFromZero`, `LabelStyle`, `LineColor`, `LineWidth`, `MajorGrid`, `Maximum`, `Minimum`, `MinorGrid`, `StripLines`, `Tag`, `Title`, `TitleFont` (font), `TitleForeColor` (→ `TitleColor`)
   - translated:
     - `IsLogarithmic` (set: `{target}.ScaleType = {value} is true ? Charting.ChartScaleType.Logarithmic : Charting.ChartScaleType.Linear;`; read: `({target}.ScaleType == Charting.ChartScaleType.Logarithmic)`)
+
+- Methods:
+  - mapped: `StripLines.Add`
 
 ### `BindingNavigator` → `BindingNavigator` (mapped)
 
@@ -276,7 +281,7 @@ Derives from `ButtonBase`.
 
 ### `Chart` → `Hawkynt.NativeForms.Charting.Chart` (mapped)
 
-Derives from `Control`. Series of every 2-D type but radar, polar, range, error bar, box plot, funnel, pyramid and the price-change charts (Kagi, Renko, point and figure, three line break).
+Derives from `Control`. Series of every 2-D type but polar, range bar, range column, error bar and three line break.
 
 - Properties:
   - mapped: `BorderlineColor`, `BorderlineDashStyle`, `BorderlineWidth`, `Palette` (→ `ColorPalette`), `PaletteCustomColors` (→ `CustomColors`)
@@ -301,6 +306,9 @@ Derives from `ChartNamedElement`.
 
 - Properties:
   - mapped: `AxisX` (→ `XAxis`), `AxisY` (→ `YAxis`), `AxisY2` (→ `Y2Axis`), `BackColor`, `BorderColor`, `BorderWidth`, `Visible`
+  - mapped with a difference:
+    - `InnerPlotPosition`: In percent of the area, as in Windows Forms.
+    - `Position`: In percent of the chart, as in Windows Forms.
 
 ### `ChartPaintEventArgs` → `Hawkynt.NativeForms.Charting.ChartPaintEventArgs` (mapped)
 
@@ -377,7 +385,7 @@ Derives from `ToolStripDropDownMenu`. NativeForms' ContextMenuStrip is a compone
 
 ### `DataGrid` → `DataGridView` (mapped)
 
-Derives from `Control`. One table: the table style for DataMember gives typed columns bound by name; relations, parent rows and navigation have no counterpart.
+Derives from `Control`. One table: the table style for DataMember gives typed columns bound by name. Code that uses what only a DataGrid has (the caption, AllowSorting, ListManager, the scroll bars, several table styles, a column style of its own) keeps it as the compatibility package's DataGrid. Parent rows and navigation have no counterpart.
 
 - Properties:
   - mapped: `BackgroundColor`, `BorderStyle` (enum), `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `GridLineColor` (→ `GridColor`), `PreferredRowHeight` (→ `RowHeight`), `ReadOnly`, `RowHeaderWidth`, `RowHeadersVisible` (→ `ShowRowHeaders`)
@@ -401,7 +409,7 @@ Derives from `Control`. One table: the table style for DataMember gives typed co
     - `PreferredColumnWidth` (The width of the columns that set none.)
     - `SelectionBackColor` (set: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionBackColor = {value} };`; read: `{target}.DefaultCellStyle.SelectionBackColor`): The cells' default style; unset, the theme's.
     - `SelectionForeColor` (set: `{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionForeColor = {value} };`; read: `{target}.DefaultCellStyle.SelectionForeColor`): The cells' default style; unset, the theme's.
-    - `TableStyles` (The table style for DataMember, or the only one, gives the columns and its settings apply to the grid; other table styles are reported. In code, TableStyles[i] is the grid itself.)
+    - `TableStyles` (The table style for DataMember, or the only one, gives the columns and its settings apply to the grid; a grid with table styles for several tables keeps them (see DataGrid). In code, TableStyles[i] is the grid itself.)
     - `VisibleColumnCount` (read: `{target}.DisplayedColumnCount(true)`): The columns on screen, the last one perhaps in part.
     - `VisibleRowCount` (read: `{target}.DisplayedRowCount(true)`): The rows on screen, the last one perhaps in part.
   - compat:
@@ -435,7 +443,7 @@ Derives from `Control`. One table: the table style for DataMember gives typed co
 - Methods:
   - mapped: `ResetAlternatingBackColor` (→ `ResetAlternatingRowColor`)
   - translated:
-    - `SetDataBinding` (DataSource is the table DataMember names.)
+    - `SetDataBinding` (Sets DataSource and DataMember.)
     - `TableStyles.Add` (See TableStyles.)
     - `TableStyles.AddRange` (See TableStyles.)
     - `Select` (call: `{target}.SelectedRowIndex = {0};`)
@@ -454,13 +462,13 @@ Derives from `Control`. One table: the table style for DataMember gives typed co
     - `IsSelected` (from `Hawkynt.NativeForms.WinForms`): Whether the row is selected.
     - `UnSelect` (from `Hawkynt.NativeForms.WinForms`): Takes the row out of the selection.
     - `IsExpanded` (from `Hawkynt.NativeForms.WinForms`): Always false: no row shows links to related rows.
+    - `Collapse` (from `Hawkynt.NativeForms.WinForms`): DataGridView shows one table and never navigates to related rows: the call is there and does nothing.
+    - `Expand` (from `Hawkynt.NativeForms.WinForms`): DataGridView shows one table and never navigates to related rows: the call is there and does nothing.
+    - `NavigateBack` (from `Hawkynt.NativeForms.WinForms`): DataGridView shows one table and never navigates to related rows: the call is there and does nothing.
+    - `NavigateTo` (from `Hawkynt.NativeForms.WinForms`): DataGridView shows one table and never navigates to related rows: the call is there and does nothing.
   - dropped:
     - `ResetLinkColor`: No links to related rows are shown.
     - `ResetLinkHoverColor`: No links to related rows are shown.
-    - `Collapse`: DataGridView shows one table and never navigates to related rows.
-    - `Expand`: DataGridView shows one table and never navigates to related rows.
-    - `NavigateBack`: DataGridView shows one table and never navigates to related rows.
-    - `NavigateTo`: DataGridView shows one table and never navigates to related rows.
     - `SubObjectsSiteChange`: Sites the table and column styles in the Visual Studio designer's container; the import folds them into the grid.
     - `BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
@@ -914,6 +922,14 @@ Derives from `UpDownBase`.
 - Methods:
   - mapped: `Items.Add`
 
+### `ElementPosition` → `Hawkynt.NativeForms.Charting.ChartElementPosition` (mapped)
+
+- Properties:
+  - mapped: `Auto`, `Height`, `Width`, `X`, `Y`
+
+- Methods:
+  - mapped: `ToRectangleF`, `FromRectangleF`
+
 ### `ErrorProvider` → `ErrorProvider` (mapped)
 
 - Properties:
@@ -1326,7 +1342,7 @@ Derives from `Control`. The client area of an MDI container; IsMdiContainer crea
 
 ### `MenuItem` → `ToolStripMenuItem` (mapped)
 
-Derives from `Menu`. An item whose Text is "-" becomes a ToolStripSeparator; new MenuItem(text, onClick[, shortcut]) and new MenuItem(text, items) become the ToolStripMenuItem constructors.
+Derives from `Menu`. An item whose Text is "-" becomes a ToolStripSeparator; new MenuItem(text, onClick[, shortcut]) and new MenuItem(text, items) become the ToolStripMenuItem constructors, and the one with merge settings and handlers an item the compatibility package sets up.
 
 - Properties:
   - mapped: `BarBreak`, `Break`, `Checked`, `Enabled`, `MergeType` (→ `MergeAction`), `OwnerDraw`, `Shortcut` (shortcut), `ShowShortcut` (→ `ShowShortcutKeys`), `Text`, `Visible`
@@ -1622,14 +1638,14 @@ Derives from `Control`. Docked at the bottom unless it sets Dock, as a StatusBar
   - mapped: `SizingGrip`
   - mapped with a difference:
     - `Panels` (→ `Items`): The panels are the strip's status labels.
-  - translated:
-    - `ShowPanels` (Without panels the bar's Text goes to a spring ToolStripStatusLabel of its own, named after the bar with Text appended, and the panels are hidden.)
+  - compat:
+    - `ShowPanels` (from `Hawkynt.NativeForms.WinForms`): The bar shows its Text while it is false, as a new StatusBar does, and its panels are hidden; in InitializeComponent the Text goes to a spring ToolStripStatusLabel of its own, named after the bar with Text appended.
 
 - Events:
   - mapped with a difference:
     - `DrawItem` (→ `DrawItem`): e.Panel is the label to draw.
   - translated:
-    - `PanelClick` (Each panel's Click calls the handler with the panel as e.ClickedItem; the button, the click count and the position are not passed.)
+    - `PanelClick` (on `ItemClicked`): In InitializeComponent each panel's Click calls the handler. It gets the panel as e.ClickedItem. The strip raises it for one click of the left button, which is what e.Button and e.Clicks read as. Where the project reads the button, the clicks or the position, the handlers keep StatusBarPanelClickEventArgs and run for every button through StatusBarCompat.AddPanelClick.
 
 - Methods:
   - mapped: `Panels.Add` (→ `Items.Add`), `Panels.AddRange` (→ `Items.AddRange`)
@@ -1661,6 +1677,13 @@ Derives from `ToolStrip`.
 
 - Properties:
   - mapped: `Dock` (enum; WinForms default `System.Windows.Forms.DockStyle.Bottom` written out), `SizingGrip`
+
+### `StripLine` → `Hawkynt.NativeForms.Charting.ChartStripLine` (mapped)
+
+A line or band without a colour of its own takes one of the theme; in Windows Forms it stays invisible.
+
+- Properties:
+  - mapped: `BackColor`, `BorderColor`, `BorderDashStyle`, `BorderWidth`, `Font` (font), `ForeColor`, `Interval`, `IntervalOffset`, `StripWidth`, `Tag`, `Text`
 
 ### `TabControl` → `TabControl` (mapped)
 
@@ -2488,7 +2511,7 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.DataVisualization.Charting.ChartElementType` | `Hawkynt.NativeForms.Charting.ChartHitTestElement` | `Nothing` → `None`, `PlottingArea` → `PlotArea`, `TickMarks` → `Axis`, `Gridlines` → `PlotArea`, `StripLines` → `PlotArea`, `AxisLabelImage` → `Axis`, `AxisLabels` → `Axis`, `LegendArea` → `Legend`, `LegendTitle` → `Legend`, `LegendHeader` → `Legend` | `ScrollBarThumbTracker`, `ScrollBarSmallDecrement`, `ScrollBarSmallIncrement`, `ScrollBarLargeDecrement`, `ScrollBarLargeIncrement`, `ScrollBarZoomReset`, `Annotation` |
 | `System.Windows.Forms.DataVisualization.Charting.Docking` | `Hawkynt.NativeForms.Charting.ChartDocking` | – | – |
 | `System.Windows.Forms.DataVisualization.Charting.MarkerStyle` | `Hawkynt.NativeForms.Charting.ChartMarkerStyle` | `Star4` → `Star`, `Star5` → `Star`, `Star6` → `Star`, `Star10` → `Star` | – |
-| `System.Windows.Forms.DataVisualization.Charting.SeriesChartType` | `Hawkynt.NativeForms.Charting.ChartType` | `Point` → `Scatter`, `FastPoint` → `Scatter`, `StepLine` → `Step`, `FastLine` → `Line`, `SplineArea` → `Area`, `Doughnut` → `Donut`, `Stock` → `OHLC` | `Range`, `SplineRange`, `RangeBar`, `RangeColumn`, `Radar`, `Polar`, `ErrorBar`, `BoxPlot`, `Renko`, `ThreeLineBreak`, `Kagi`, `PointAndFigure`, `Funnel`, `Pyramid` |
+| `System.Windows.Forms.DataVisualization.Charting.SeriesChartType` | `Hawkynt.NativeForms.Charting.ChartType` | `Point` → `Scatter`, `FastPoint` → `Scatter`, `StepLine` → `Step`, `FastLine` → `Line`, `SplineArea` → `Area`, `Doughnut` → `Donut`, `Stock` → `OHLC`, `Range` → `RangeArea`, `SplineRange` → `RangeArea`, `PointAndFigure` → `PointFigure` | `RangeBar`, `RangeColumn`, `Polar`, `ErrorBar`, `ThreeLineBreak` |
 | `System.Windows.Forms.DateTimePickerFormat` | `Hawkynt.NativeForms.DateTimePickerFormat` | – | – |
 | `System.Windows.Forms.Day` | `System.DayOfWeek` | – | `Default` |
 | `System.Windows.Forms.DialogResult` | `Hawkynt.NativeForms.DialogResult` | – | – |
@@ -2591,16 +2614,16 @@ same way, and the project references the package only when converted drawing is 
 | Area | Types | Mapped members | Unsupported members | Unsupported types |
 | --- | ---: | ---: | ---: | --- |
 | shapes | 17 | 47 | 6 | – |
-| text | 14 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection`, `FontCollection`, `FontConverter`, `FontNameConverter`, `FontUnitConverter`, `StringDigitSubstitute`, `StringUnit` |
-| images | 19 | 60 | 16 | `Metafile`, `MetafileHeader`, `MetaHeader`, `WmfPlaceableFileHeader`, `EmfType`, `EmfPlusRecordType`, `MetafileFrameUnit`, `PlayRecordCallback`, `CachedBitmap`, `IconConverter`, `ImageConverter`, `ImageFormatConverter`, `EnumerateMetafileProc`, `MetafileType`, `ColorPalette`, `PaletteFlags`, `PaletteType`, `DitherType`, `ToolboxBitmapAttribute`, `BitmapSuffixInSameAssemblyAttribute`, `BitmapSuffixInSatelliteAssemblyAttribute` |
+| text | 20 | 47 | 8 | `StringDigitSubstitute`, `StringUnit` |
+| images | 62 | 75 | 14 | `Metafile`, `MetafileHeader`, `MetaHeader`, `WmfPlaceableFileHeader`, `EmfType`, `EmfPlusRecordType`, `MetafileFrameUnit`, `PlayRecordCallback`, `CachedBitmap`, `EnumerateMetafileProc`, `MetafileType`, `ToolboxBitmapAttribute`, `BitmapSuffixInSameAssemblyAttribute`, `BitmapSuffixInSatelliteAssemblyAttribute` |
 | transforms | 4 | 53 | 0 | – |
-| clipping | 2 | 27 | 4 | – |
-| paths | 4 | 36 | 5 | – |
+| clipping | 3 | 29 | 3 | – |
+| paths | 6 | 41 | 0 | – |
 | gradients | 6 | 20 | 0 | – |
 | hatches | 3 | 7 | 0 | – |
-| compositing | 6 | 8 | 0 | – |
-| pens and brushes | 14 | 20 | 4 | `CustomLineCap`, `AdjustableArrowCap` |
-| state | 5 | 19 | 10 | `CopyPixelOperation`, `IDeviceContext` |
+| compositing | 7 | 8 | 0 | – |
+| pens and brushes | 16 | 23 | 0 | – |
+| state | 6 | 19 | 10 | `CopyPixelOperation`, `IDeviceContext` |
 | visual styles | 59 | 29 | 1 | – |
 
 ### Shapes
@@ -2615,14 +2638,13 @@ same way, and the project references the package only when converted drawing is 
   - mapped (compositing): `SmoothingMode`, `TextRenderingHint`, `InterpolationMode`, `CompositingQuality`, `CompositingMode`, `PixelOffsetMode`, `TextContrast`, `RenderingOrigin`
   - mapped (state): `Save`, `Restore`, `BeginContainer`, `EndContainer`, `Flush`, `Dispose`, `DpiX`, `DpiY`, `GetNearestColor`, `FromHwnd`, `FromImage`
   - unsupported (images):
-    - `DrawImageAbort`: No callback stops an image while it is drawn.
     - `EnumerateMetafileProc`: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
     - `DrawCachedBitmap`: GDI device-context state and device-dependent cached bitmaps have no counterpart: each backend owns its drawing state.
   - unsupported (state):
-    - `FromHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `GetHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `ReleaseHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `GetHalftonePalette`: Indexed colour palettes have no counterpart: every image is 32-bit ARGB.
+    - `FromHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `GetHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `ReleaseHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `GetHalftonePalette`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
     - `CopyFromScreen`: Drawing on or capturing the screen outside the application's windows has no counterpart: Wayland and macOS let an application draw only in its own windows.
     - `EnumerateMetafile`: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
     - `AddMetafileComment`: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
@@ -2658,9 +2680,9 @@ same way, and the project references the package only when converted drawing is 
 - `System.Windows.Forms.ControlPaint` → `Hawkynt.NativeForms.WinForms.Drawing.ControlPaint`: Shades follow WinForms' HLS rules; button, check box, radio button, combo and scroll arrow faces come from the platform's theme parts where the surface has them; caption and menu glyphs and the designer adornments are drawn in lines as WinForms draws them.
   - mapped: `Light`, `LightLight`, `Dark`, `DarkDark`, `DrawBorder`, `DrawBorder3D`, `DrawButton`, `DrawCheckBox`, `DrawRadioButton`, `DrawFocusRectangle`, `DrawStringDisabled`, `DrawSizeGrip`, `ContrastControlDark`, `DrawCaptionButton`, `DrawComboButton`, `DrawContainerGrabHandle`, `DrawGrabHandle`, `DrawGrid`, `DrawImageDisabled`, `DrawLockedFrame`, `DrawMenuGlyph`, `DrawMixedCheckBox`, `DrawScrollButton`, `DrawSelectionFrame`, `DrawVisualStyleBorder`
   - unsupported:
-    - `CreateHBitmap16Bit`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `CreateHBitmapColorMask`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `CreateHBitmapTransparencyMask`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `CreateHBitmap16Bit`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `CreateHBitmapColorMask`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `CreateHBitmapTransparencyMask`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
     - `DrawReversibleFrame`: Reversible (XOR) drawing straight onto the screen, outside any window: Wayland and macOS give no client the screen to draw on, so a rubber band is drawn on the control's own canvas and repainted away.
     - `DrawReversibleLine`: Reversible (XOR) drawing straight onto the screen, outside any window: Wayland and macOS give no client the screen to draw on, so a rubber band is drawn on the control's own canvas and repainted away.
     - `FillReversibleRectangle`: Reversible (XOR) drawing straight onto the screen, outside any window: Wayland and macOS give no client the screen to draw on, so a rubber band is drawn on the control's own canvas and repainted away.
@@ -2688,11 +2710,9 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.SystemFonts` → `Hawkynt.NativeForms.WinForms.Drawing.SystemFonts`: Every role is the theme's user interface font, the one the controls draw with.
   - mapped: every member
 
-- `System.Drawing.StringFormat` → `Hawkynt.NativeForms.WinForms.Drawing.StringFormat`: Alignment and LineAlignment become the toolkit's ContentAlignment; text wraps between words unless NoWrap is set; the ellipsis trimmings become TextTrimming.Ellipsis.
-  - mapped: `Alignment`, `LineAlignment`, `FormatFlags`, `Trimming`, `HotkeyPrefix`, `GenericDefault`, `GenericTypographic`, `Clone`, `Dispose`, `SetMeasurableCharacterRanges`
+- `System.Drawing.StringFormat` → `Hawkynt.NativeForms.WinForms.Drawing.StringFormat`: Alignment and LineAlignment become the toolkit's ContentAlignment; text wraps between words unless NoWrap is set; the ellipsis trimmings become TextTrimming.Ellipsis. Text with tab stops is drawn a line per hard break. GraphicsPath.AddString lays text out as GDI+ does, with every trimming, flag and stop.
+  - mapped: `Alignment`, `LineAlignment`, `FormatFlags`, `Trimming`, `HotkeyPrefix`, `GenericDefault`, `GenericTypographic`, `Clone`, `Dispose`, `SetTabStops`, `GetTabStops`, `SetMeasurableCharacterRanges`
   - unsupported:
-    - `SetTabStops`: Tabs are drawn as the platform draws them.
-    - `GetTabStops`: Tabs are drawn as the platform draws them.
     - `DigitSubstitutionLanguage`: Digits are shaped by the platform's text engine for the user's locale; there is no per-string substitution to set.
     - `DigitSubstitutionMethod`: Digits are shaped by the platform's text engine for the user's locale; there is no per-string substitution to set.
     - `SetDigitSubstitution`: Digits are shaped by the platform's text engine for the user's locale; there is no per-string substitution to set.
@@ -2709,28 +2729,29 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Text.HotkeyPrefix` → `Hawkynt.NativeForms.WinForms.Drawing.HotkeyPrefix`: Show and Hide both leave the ampersand out; no underline is drawn.
   - mapped: every member
 
-- `System.Drawing.FontFamily` → `Hawkynt.NativeForms.WinForms.Drawing.FontFamily`: A family name, which converts to the name where the toolkit's font takes one (`new Font(family, 9f)`); the generic families are the platform's faces; every style is available, as the backend synthesises it; metrics are in design units of an em of 2048, the line spacing measured by the backend.
-  - mapped: `Name`, `GetName`, `GenericSansSerif`, `GenericSerif`, `GenericMonospace`, `IsStyleAvailable`, `GetEmHeight`, `GetLineSpacing`, `Dispose`
-  - unsupported:
-    - `GetCellAscent`: The backends measure a line, not the ascent and descent of a face.
-    - `GetCellDescent`: The backends measure a line, not the ascent and descent of a face.
-    - `Families`: The backends offer no list of installed or private font families: a font is named by its family, and the platform finds it.
-    - `GetFamilies`: The backends offer no list of installed or private font families: a font is named by its family, and the platform finds it.
+- `System.Drawing.FontFamily` → `Hawkynt.NativeForms.WinForms.Drawing.FontFamily`: A family name, which converts to the name where the toolkit's font takes one (`new Font(family, 9f)`); the generic families are the platform's faces; every style is available, as the backend synthesises it; metrics are the font's own, in its design units; `new FontFamily(name)` takes any name, installed or not, as the platform finds a font for it.
+  - mapped: `Name`, `GetName`, `GenericSansSerif`, `GenericSerif`, `GenericMonospace`, `IsStyleAvailable`, `GetEmHeight`, `GetLineSpacing`, `Dispose`, `GetCellAscent`, `GetCellDescent`, `Families`, `GetFamilies`
 
 - `System.Drawing.Text.GenericFontFamilies` → `Hawkynt.NativeForms.WinForms.Drawing.GenericFontFamilies`
   - mapped: every member
 
-- `System.Drawing.Text.PrivateFontCollection` → unsupported: The backends offer no list of installed or private font families: a font is named by its family, and the platform finds it.
+- `System.Drawing.Text.PrivateFontCollection` → `Hawkynt.NativeForms.WinForms.Drawing.PrivateFontCollection`: The platform lends the fonts of the file or the memory to the process until it ends, so they are also found by name; a variable font is there under its own name, without its named instances.
+  - mapped: every member
 
-- `System.Drawing.Text.InstalledFontCollection` → unsupported: The backends offer no list of installed or private font families: a font is named by its family, and the platform finds it.
+- `System.Drawing.Text.InstalledFontCollection` → `Hawkynt.NativeForms.WinForms.Drawing.InstalledFontCollection`: The outline families the platform lists (GDI, fontconfig, Core Text).
+  - mapped: every member
 
-- `System.Drawing.Text.FontCollection` → unsupported: The backends offer no list of installed or private font families: a font is named by its family, and the platform finds it.
+- `System.Drawing.Text.FontCollection` → `Hawkynt.NativeForms.WinForms.Drawing.FontCollection`: The families, sorted by name.
+  - mapped: every member
 
-- `System.Drawing.FontConverter` → unsupported: A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.
+- `System.Drawing.FontConverter` → `Hawkynt.NativeForms.WinForms.Drawing.FontConverter`: A font to and from its text and properties; sizes are read as points, whatever their unit. `TypeDescriptor.GetConverter(typeof(Font))` becomes `new FontConverter()`.
+  - mapped: every member
 
-- `System.Drawing.FontConverter.FontNameConverter` → unsupported: A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.
+- `System.Drawing.FontConverter.FontNameConverter` → `Hawkynt.NativeForms.WinForms.Drawing.FontNameConverter`: The installed families by name.
+  - mapped: every member
 
-- `System.Drawing.FontConverter.FontUnitConverter` → unsupported: A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.
+- `System.Drawing.FontConverter.FontUnitConverter` → `Hawkynt.NativeForms.WinForms.Drawing.FontUnitConverter`: The units a font size may have.
+  - mapped: every member
 
 - `System.Drawing.StringDigitSubstitute` → unsupported: Digits are shaped by the platform's text engine for the user's locale; there is no per-string substitution to set.
 
@@ -2742,11 +2763,11 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Font` → `Hawkynt.NativeForms.Drawing.Font`: The toolkit's font through the WinForms mapping's font conversion; the package reads it in GDI+'s shape (Name, Size, Bold, Height as the line the backend measures in 96-DPI pixels). Clone is the font itself and Dispose does nothing: a NativeForms font is an immutable value.
   - mapped: every member but those below
   - unsupported:
-    - `FromHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `FromHfont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `FromLogFont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `ToHfont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `ToLogFont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `FromHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `FromHfont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `FromLogFont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `ToHfont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `ToLogFont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
 
 - `System.Drawing.FontStyle` → `Hawkynt.NativeForms.Drawing.FontStyle`
   - mapped: every member
@@ -2775,13 +2796,12 @@ same way, and the project references the package only when converted drawing is 
   - mapped: every member
 
 - `System.Drawing.Imaging.ImageAttributes` → `Hawkynt.NativeForms.WinForms.Drawing.ImageAttributes`: DrawImage with attributes recolours the image's pixels first, in GDI+'s order: colour key, remap table, colour matrices (SkipGrays, AltGrays), gamma, threshold; per ColorAdjustType, an image taking its Bitmap settings over the default ones. The recoloured copy is kept until the image or a setting changes. The wrap mode is kept; images are drawn clamped to their edges.
-  - mapped: `ClearBrushRemapTable`, `ClearColorKey`, `ClearColorMatrix`, `ClearGamma`, `ClearNoOp`, `ClearRemapTable`, `ClearThreshold`, `Clone`, `Dispose`, `SetBrushRemapTable`, `SetColorKey`, `SetColorMatrices`, `SetColorMatrix`, `SetGamma`, `SetNoOp`, `SetRemapTable`, `SetThreshold`, `SetWrapMode`
+  - mapped: `ClearBrushRemapTable`, `ClearColorKey`, `ClearColorMatrix`, `ClearGamma`, `ClearNoOp`, `ClearRemapTable`, `ClearThreshold`, `Clone`, `Dispose`, `SetBrushRemapTable`, `SetColorKey`, `SetColorMatrices`, `SetColorMatrix`, `SetGamma`, `SetNoOp`, `SetRemapTable`, `SetThreshold`, `SetWrapMode`, `GetAdjustedPalette`
   - unsupported:
     - `SetOutputChannel`: CMYK output channels and ICC colour profiles have no counterpart: every backend draws in RGB.
     - `ClearOutputChannel`: CMYK output channels and ICC colour profiles have no counterpart: every backend draws in RGB.
     - `SetOutputChannelColorProfile`: CMYK output channels and ICC colour profiles have no counterpart: every backend draws in RGB.
     - `ClearOutputChannelColorProfile`: CMYK output channels and ICC colour profiles have no counterpart: every backend draws in RGB.
-    - `GetAdjustedPalette`: Indexed colour palettes have no counterpart: every image is 32-bit ARGB.
 
 - `System.Drawing.Imaging.ColorMatrix` → `Hawkynt.NativeForms.WinForms.Drawing.ColorMatrix`: Applied in 1/256 steps, as GDI+ does.
   - mapped: every member
@@ -2795,13 +2815,112 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Imaging.ColorMatrixFlag` → `Hawkynt.NativeForms.WinForms.Drawing.ColorMatrixFlag`
   - mapped: every member
 
+- `System.Drawing.Imaging.Effects.Effect` → `Hawkynt.NativeForms.WinForms.Drawing.Effect`: ApplyEffect on an assignable bitmap becomes bitmap = bitmap.WithEffect(effect), as a loaded image never changes; elsewhere it edits an off-screen bitmap in place.
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.BlurEffect` → `Hawkynt.NativeForms.WinForms.Drawing.BlurEffect`: GDI+'s own pixels, its quirk below a radius of 20 included: only the rows blur, not the columns.
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.SharpenEffect` → `Hawkynt.NativeForms.WinForms.Drawing.SharpenEffect`: GDI+'s own pixels, on the same blur.
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.BrightnessContrastEffect` → `Hawkynt.NativeForms.WinForms.Drawing.BrightnessContrastEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.ColorBalanceEffect` → `Hawkynt.NativeForms.WinForms.Drawing.ColorBalanceEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.ColorLookupTableEffect` → `Hawkynt.NativeForms.WinForms.Drawing.ColorLookupTableEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.ColorMatrixEffect` → `Hawkynt.NativeForms.WinForms.Drawing.ColorMatrixEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.GrayScaleEffect` → `Hawkynt.NativeForms.WinForms.Drawing.GrayScaleEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.InvertEffect` → `Hawkynt.NativeForms.WinForms.Drawing.InvertEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.LevelsEffect` → `Hawkynt.NativeForms.WinForms.Drawing.LevelsEffect`: GDI+'s tables; a value may differ by one step at a rounding edge.
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.SepiaEffect` → `Hawkynt.NativeForms.WinForms.Drawing.SepiaEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.TintEffect` → `Hawkynt.NativeForms.WinForms.Drawing.TintEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.VividEffect` → `Hawkynt.NativeForms.WinForms.Drawing.VividEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.ColorCurveEffect` → `Hawkynt.NativeForms.WinForms.Drawing.ColorCurveEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.CurveChannel` → `Hawkynt.NativeForms.WinForms.Drawing.CurveChannel`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.BlackSaturationCurveEffect` → `Hawkynt.NativeForms.WinForms.Drawing.BlackSaturationCurveEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.ContrastCurveEffect` → `Hawkynt.NativeForms.WinForms.Drawing.ContrastCurveEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.DensityCurveEffect` → `Hawkynt.NativeForms.WinForms.Drawing.DensityCurveEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.ExposureCurveEffect` → `Hawkynt.NativeForms.WinForms.Drawing.ExposureCurveEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.HighlightCurveEffect` → `Hawkynt.NativeForms.WinForms.Drawing.HighlightCurveEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.MidtoneCurveEffect` → `Hawkynt.NativeForms.WinForms.Drawing.MidtoneCurveEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.ShadowCurveEffect` → `Hawkynt.NativeForms.WinForms.Drawing.ShadowCurveEffect`
+  - mapped: every member
+
+- `System.Drawing.Imaging.Effects.WhiteSaturationCurveEffect` → `Hawkynt.NativeForms.WinForms.Drawing.WhiteSaturationCurveEffect`
+  - mapped: every member
+
 - `System.Drawing.RotateFlipType` → `Hawkynt.NativeForms.WinForms.Drawing.RotateFlipType`: GDI+'s values; image.RotateFlip(type) becomes image = image.RotateFlipped(type), as a NativeForms image never changes.
   - mapped: every member
 
-- `System.Drawing.Imaging.PixelFormat` → `Hawkynt.NativeForms.WinForms.Drawing.PixelFormat`: GDI+'s values; every NativeForms image is 32-bit ARGB, and LockBits converts to and from 24-bit and 32-bit RGB.
+- `System.Drawing.Imaging.PixelFormat` → `Hawkynt.NativeForms.WinForms.Drawing.PixelFormat`: GDI+'s values; an image is drawn as 32-bit ARGB and keeps its GDI+ format, palette and indices beside it, and LockBits and ConvertFormat convert to and from every format GDI+ keeps a bitmap in (not the 16-bit grey and CMYK ones).
   - mapped: every member
 
-- `System.Drawing.Imaging.ImageFormat` → `Hawkynt.NativeForms.WinForms.Drawing.ImageFormat`: GDI+'s GUIDs and names; Save encodes PNG, BMP (32-bit, alpha kept) and icons in-house, and refuses the formats without an encoder (JPEG, GIF, TIFF, the metafiles).
+- `System.Drawing.Imaging.ImageFormat` → `Hawkynt.NativeForms.WinForms.Drawing.ImageFormat`: GDI+'s GUIDs and names; Save encodes PNG, baseline JPEG, BMP, GIF, TIFF and icons in-house, a JPEG, GIF or TIFF as GDI+ writes it; a format without an encoder is refused for a stream and written as PNG to a file, as in GDI+.
+  - mapped: every member
+
+- `System.Drawing.Imaging.Encoder` → `Hawkynt.NativeForms.WinForms.Drawing.Encoder`: GDI+'s GUIDs; quality and lossless turn (JPEG), compression, colour depth, CMYK and pages (TIFF) and frames (GIF) are honoured, and what an encoder of GDI+ ignores is ignored.
+  - mapped: every member
+
+- `System.Drawing.Imaging.EncoderParameter` → `Hawkynt.NativeForms.WinForms.Drawing.EncoderParameter`: Keeps its values in managed memory, so Dispose releases nothing.
+  - mapped: every member
+
+- `System.Drawing.Imaging.EncoderParameters` → `Hawkynt.NativeForms.WinForms.Drawing.EncoderParameters`
+  - mapped: every member
+
+- `System.Drawing.Imaging.EncoderParameterValueType` → `Hawkynt.NativeForms.WinForms.Drawing.EncoderParameterValueType`: GDI+'s values.
+  - mapped: every member
+
+- `System.Drawing.Imaging.EncoderValue` → `Hawkynt.NativeForms.WinForms.Drawing.EncoderValue`: GDI+'s values.
+  - mapped: every member
+
+- `System.Drawing.Imaging.ImageCodecInfo` → `Hawkynt.NativeForms.WinForms.Drawing.ImageCodecInfo`: GDI+'s built-in codecs with their GUIDs, names, extensions and signatures; the encoders and decoders themselves are the package's own.
+  - mapped: every member
+
+- `System.Drawing.Imaging.ImageCodecFlags` → `Hawkynt.NativeForms.WinForms.Drawing.ImageCodecFlags`: GDI+'s values.
+  - mapped: every member
+
+- `System.Drawing.Imaging.ImageFlags` → `Hawkynt.NativeForms.WinForms.Drawing.ImageFlags`: GDI+'s values.
+  - mapped: every member
+
+- `System.Drawing.Imaging.FrameDimension` → `Hawkynt.NativeForms.WinForms.Drawing.FrameDimension`: GDI+'s GUIDs; an animated GIF has frames in time, a TIFF pages.
+  - mapped: every member
+
+- `System.Drawing.Imaging.PropertyItem` → `Hawkynt.NativeForms.WinForms.Drawing.PropertyItem`: The Exif, TIFF, GIF and PNG properties of a loaded image, copied; its constructor is public.
   - mapped: every member
 
 - `System.Drawing.Imaging.ImageLockMode` → `Hawkynt.NativeForms.WinForms.Drawing.ImageLockMode`
@@ -2834,23 +2953,33 @@ same way, and the project references the package only when converted drawing is 
 
 - `System.Drawing.Imaging.CachedBitmap` → unsupported: GDI device-context state and device-dependent cached bitmaps have no counterpart: each backend owns its drawing state.
 
-- `System.Drawing.IconConverter` → unsupported: A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.
+- `System.Drawing.IconConverter` → `Hawkynt.NativeForms.WinForms.Drawing.IconConverter`: An icon to and from the bytes of an icon file; `TypeDescriptor.GetConverter(typeof(Icon))` becomes `new IconConverter()`.
+  - mapped: every member
 
-- `System.Drawing.ImageConverter` → unsupported: A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.
+- `System.Drawing.ImageConverter` → `Hawkynt.NativeForms.WinForms.Drawing.ImageConverter`: An image to and from the bytes of its file, also of a picture Access stored; `TypeDescriptor.GetConverter(typeof(Image))` becomes `new ImageConverter()`.
+  - mapped: every member
 
-- `System.Drawing.ImageFormatConverter` → unsupported: A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.
+- `System.Drawing.ImageFormatConverter` → `Hawkynt.NativeForms.WinForms.Drawing.ImageFormatConverter`: A format to and from its name.
+  - mapped: every member
 
 - `System.Drawing.Graphics.EnumerateMetafileProc` → unsupported: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
 
 - `System.Drawing.Imaging.MetafileType` → unsupported: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
 
-- `System.Drawing.Imaging.ColorPalette` → unsupported: Indexed colour palettes have no counterpart: every image is 32-bit ARGB.
+- `System.Drawing.Imaging.ColorPalette` → `Hawkynt.NativeForms.WinForms.Drawing.ColorPalette`: The colours of an indexed image: GDI+'s fixed palettes by PaletteType, own colours, and CreateOptimalPalette with GDI+'s median cut.
+  - mapped: every member
 
-- `System.Drawing.Imaging.PaletteFlags` → unsupported: Indexed colour palettes have no counterpart: every image is 32-bit ARGB.
+- `System.Drawing.Imaging.PaletteFlags` → `Hawkynt.NativeForms.WinForms.Drawing.PaletteFlags`: GDI+'s values.
+  - mapped: every member
 
-- `System.Drawing.Imaging.PaletteType` → unsupported: Indexed colour palettes have no counterpart: every image is 32-bit ARGB.
+- `System.Drawing.Imaging.ColorMode` → `Hawkynt.NativeForms.WinForms.Drawing.ColorMode`: GDI+'s values, which no member takes.
+  - mapped: every member
 
-- `System.Drawing.Imaging.DitherType` → unsupported: Indexed colour palettes have no counterpart: every image is 32-bit ARGB.
+- `System.Drawing.Imaging.PaletteType` → `Hawkynt.NativeForms.WinForms.Drawing.PaletteType`: GDI+'s values.
+  - mapped: every member
+
+- `System.Drawing.Imaging.DitherType` → `Hawkynt.NativeForms.WinForms.Drawing.DitherType`: GDI+'s values; every dither gives GDI+'s own pixels.
+  - mapped: every member
 
 - `System.Drawing.ToolboxBitmapAttribute` → unsupported: A Visual Studio designer adornment or toolbox picture; the NativeForms designer draws its own.
 
@@ -2858,25 +2987,31 @@ same way, and the project references the package only when converted drawing is 
 
 - `System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute` → unsupported: A Visual Studio designer adornment or toolbox picture; the NativeForms designer draws its own.
 
-- `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone), and reads its Size, Tag and resolution (96 DPI); writes it (Save: PNG, BMP or an icon, encoded in-house); a member IImage lacks fails the compiler check, and a drawing method using one is kept whole.
+- `System.Drawing.Graphics.DrawImageAbort` → `Hawkynt.NativeForms.WinForms.Drawing.DrawImageAbort`: Asked once, before an image is drawn.
+  - mapped: every member
+
+- `System.Drawing.Image.GetThumbnailImageAbort` → `Hawkynt.NativeForms.WinForms.Drawing.GetThumbnailImageAbort`: Never called, as in GDI+.
+  - mapped: every member
+
+- `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone), and reads its Size, Tag and resolution (96 DPI); writes it (Save: PNG, JPEG, BMP, GIF, TIFF or an icon, encoded in-house, with an encoder's settings, and SaveAdd for further frames); reads and sets its property items; gives its frames, the selected one being drawn; a member IImage lacks fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member but those below
   - unsupported:
-    - `FromHbitmap`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `FromHbitmap`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
 
-- `System.Drawing.Bitmap` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; `new Bitmap(width, height)` in drawing code and `new Bitmap(image[, size])` become the package's opaque off-screen `Bitmaps.Create`, `new Bitmap(file or stream)` the loaded image (`Bitmaps.FromFile`, `FromStream`). GetPixel reads any image; SetPixel and LockBits for writing work on an off-screen bitmap, as a loaded image never changes. A member IImage lacks (MakeTransparent, SetResolution) fails the compiler check, and a drawing method using one is kept whole.
+- `System.Drawing.Bitmap` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; `new Bitmap(width, height)` in drawing code and `new Bitmap(image[, size])` become the package's opaque off-screen `Bitmaps.Create`, `new Bitmap(file, stream or resource)` the loaded image (`Bitmaps.FromFile`, `FromStream`, `FromResource`), a bitmap over the caller's pixels an off-screen one that takes them up when it is drawn or read (`Bitmaps.Refresh` for a control that shows it). GetPixel reads any image; SetPixel and LockBits for writing work on an off-screen bitmap, as a loaded image never changes; RotateFlip, MakeTransparent, ApplyEffect, ConvertFormat and setting Palette assign the changed copy the package makes. A member IImage lacks fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member but those below
   - unsupported:
-    - `GetHbitmap`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `GetHicon`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `FromHicon`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `FromResource`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `GetHbitmap`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `GetHicon`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `FromHicon`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `FromResource`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
 
-- `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon; `new Icon(file, stream or icon[, size])` becomes the package's `Icons`, ToBitmap a copy that keeps the transparency, Save an icon file. A member IImage lacks (ExtractIcon) fails the compiler check, and a drawing method using one is kept whole.
+- `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon; `new Icon(file, stream or icon[, size])` or a resource becomes the package's `Icons`, ToBitmap a copy that keeps the transparency, Save an icon file. A member IImage lacks (ExtractIcon) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member but those below
   - unsupported:
     - `ExtractIcon`: Icons inside executables and DLLs are Win32 resources; IImage.ExtractAssociatedIcon gives a file's own icon on every platform.
-    - `FromHandle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `Handle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `FromHandle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `Handle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
 
 ### Transforms
 
@@ -2897,33 +3032,35 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Drawing2D.CombineMode` → `Hawkynt.NativeForms.WinForms.Drawing.CombineMode`: Union and Xor clip to the box around both; Exclude keeps the current clip.
   - mapped: every member
 
-- `System.Drawing.Region` → `Hawkynt.NativeForms.WinForms.Drawing.Region`: A set of disjoint rectangles, combined exactly; a region from a path is the box around it. Clipping to one clips to its bounds less the gaps between its rectangles; filling it fills each.
-  - mapped: `Intersect`, `Union`, `Translate`, `MakeEmpty`, `MakeInfinite`, `GetBounds`, `IsEmpty`, `IsInfinite`, `IsVisible`, `Clone`, `Dispose`, `Complement`, `Exclude`, `Xor`, `Transform`, `GetRegionScans`
+- `System.Drawing.Region` → `Hawkynt.NativeForms.WinForms.Drawing.Region`: A set of disjoint rectangles, combined exactly; a region from a path is the box around it. Clipping to one clips to its bounds less the gaps between its rectangles; filling it fills each. RegionData is GDI+'s, byte for byte, with the shapes it was made of.
+  - mapped: `Intersect`, `Union`, `Translate`, `MakeEmpty`, `MakeInfinite`, `GetBounds`, `IsEmpty`, `IsInfinite`, `IsVisible`, `Clone`, `Dispose`, `Complement`, `Exclude`, `Xor`, `Transform`, `GetRegionScans`, `GetRegionData`, `Equals`
   - unsupported:
-    - `FromHrgn`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `GetHrgn`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `ReleaseHrgn`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `GetRegionData`: No native regions.
+    - `FromHrgn`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `GetHrgn`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+    - `ReleaseHrgn`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
+
+- `System.Drawing.Drawing2D.RegionData` → `Hawkynt.NativeForms.WinForms.Drawing.RegionData`: GDI+'s bytes; damaged ones are refused with its ExternalException.
+  - mapped: every member
 
 ### Paths
 
 - `System.Drawing.Drawing2D.FillMode` → `Hawkynt.NativeForms.Drawing.FillMode`: The toolkit's own fill rules (IGraphics.FillPath).
   - mapped: every member
 
-- `System.Drawing.Drawing2D.PathPointType` → `Hawkynt.NativeForms.WinForms.Drawing.PathPointType`: GDI+'s values; a flattened path has starts, lines and closes, and a path built from points flattens its Beziers.
+- `System.Drawing.Drawing2D.PathPointType` → `Hawkynt.NativeForms.WinForms.Drawing.PathPointType`: GDI+'s values; a path keeps its curves and markers.
   - mapped: every member
 
 - `System.Drawing.Drawing2D.PathData` → `Hawkynt.NativeForms.WinForms.Drawing.PathData`
   - mapped: every member
 
-- `System.Drawing.Drawing2D.GraphicsPath` → `Hawkynt.NativeForms.WinForms.Drawing.GraphicsPath`: Curves are flattened into points as they are added; a fill covers every figure as one shape by FillMode, so an inner figure is a hole by default.
-  - mapped: `AddArc`, `AddBezier`, `AddBeziers`, `AddClosedCurve`, `AddCurve`, `AddEllipse`, `AddLine`, `AddLines`, `AddPath`, `AddPie`, `AddPolygon`, `AddRectangle`, `AddRectangles`, `AddRoundedRectangle`, `CloseAllFigures`, `CloseFigure`, `StartFigure`, `Reset`, `FillMode`, `Flatten`, `GetBounds`, `GetLastPoint`, `IsVisible`, `PathPoints`, `PointCount`, `Transform`, `Clone`, `Dispose`, `GetPathPoints`, `GetPathTypes`, `PathTypes`, `PathData`, `IsOutlineVisible`, `Reverse`
-  - unsupported:
-    - `AddString`: Text outlines have no counterpart.
-    - `ClearMarkers`: No markers.
-    - `SetMarkers`: No markers.
-    - `Warp`: No warping.
-    - `Widen`: No widening.
+- `System.Drawing.Drawing2D.GraphicsPath` → `Hawkynt.NativeForms.WinForms.Drawing.GraphicsPath`: Points, types, flattening, outlines and warps as GDI+ makes them; a fill covers every figure as one shape by FillMode, so an inner figure is a hole by default.
+  - mapped: `AddArc`, `AddBezier`, `AddBeziers`, `AddClosedCurve`, `AddCurve`, `AddEllipse`, `AddLine`, `AddLines`, `AddPath`, `AddPie`, `AddPolygon`, `AddRectangle`, `AddRectangles`, `AddRoundedRectangle`, `CloseAllFigures`, `CloseFigure`, `StartFigure`, `Reset`, `FillMode`, `Flatten`, `GetBounds`, `GetLastPoint`, `IsVisible`, `PathPoints`, `PointCount`, `Transform`, `Clone`, `Dispose`, `AddString`, `ClearMarkers`, `SetMarkers`, `GetPathPoints`, `GetPathTypes`, `PathTypes`, `PathData`, `IsOutlineVisible`, `Reverse`, `Warp`, `Widen`
+
+- `System.Drawing.Drawing2D.GraphicsPathIterator` → `Hawkynt.NativeForms.WinForms.Drawing.GraphicsPathIterator`
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.WarpMode` → `Hawkynt.NativeForms.WinForms.Drawing.WarpMode`
+  - mapped: every member
 
 ### Gradients
 
@@ -2979,15 +3116,14 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Drawing2D.PixelOffsetMode` → `Hawkynt.NativeForms.WinForms.Drawing.PixelOffsetMode`: Kept; it changes nothing.
   - mapped: every member
 
+- `System.Drawing.Drawing2D.QualityMode` → `Hawkynt.NativeForms.WinForms.Drawing.QualityMode`
+  - mapped: every member
+
 ### Pens and brushes
 
-- `System.Drawing.Pen` → `Hawkynt.NativeForms.WinForms.Drawing.Pen`: Holds no native resource; `using` blocks and Dispose stay and do nothing. A DashPattern (DashStyle.Custom) is cut into solid dashes in multiples of the width, from DashOffset, the phase running on across corners; dashes end flat. A pen transform scales the stroke width by its area; Alignment and MiterLimit are kept, strokes centred.
-  - mapped: `Color`, `Width`, `Brush`, `DashStyle`, `StartCap`, `EndCap`, `LineJoin`, `SetLineCap`, `Clone`, `Dispose`, `Alignment`, `DashPattern`, `DashOffset`, `DashCap`, `MiterLimit`, `PenType`
+- `System.Drawing.Pen` → `Hawkynt.NativeForms.WinForms.Drawing.Pen`: Holds no native resource; `using` blocks and Dispose stay and do nothing. A DashPattern (DashStyle.Custom) is cut into solid dashes in multiples of the width, from DashOffset, the phase running on across corners; dashes end flat. A pen transform scales the stroke width by its area; Alignment and MiterLimit are kept, strokes centred; GraphicsPath.Widen honours both. Anchors, custom caps and the lines of a CompoundArray are drawn as filled outlines.
+  - mapped: `Color`, `Width`, `Brush`, `DashStyle`, `StartCap`, `EndCap`, `LineJoin`, `SetLineCap`, `Clone`, `Dispose`, `Alignment`, `CompoundArray`, `CustomEndCap`, `CustomStartCap`, `DashPattern`, `DashOffset`, `DashCap`, `MiterLimit`, `PenType`
   - mapped (transforms): `Transform`, `MultiplyTransform`, `ResetTransform`, `RotateTransform`, `ScaleTransform`, `TranslateTransform`
-  - unsupported:
-    - `CompoundArray`: No compound lines.
-    - `CustomEndCap`: No custom caps.
-    - `CustomStartCap`: No custom caps.
 
 - `System.Drawing.Brush` → `Hawkynt.NativeForms.WinForms.Drawing.Brush`: Holds no native resource.
   - mapped: `Clone`, `Dispose`
@@ -3007,31 +3143,31 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.SystemPens` → `Hawkynt.NativeForms.WinForms.Drawing.SystemPens`: In the colour the NativeForms theme gives the system colour now.
   - mapped: every member
 
-- `System.Drawing.SystemColors` → `Hawkynt.NativeForms.WinForms.Drawing.SystemColors`: In code-behind, read from the NativeForms theme (application theme, else the desktop's); colours the theme has no role for keep System.Drawing's value. Designer files keep System.Drawing.SystemColors.
-  - mapped: every member but those below
-  - unsupported:
-    - `UseAlternativeColorSet`: Dark mode follows the NativeForms theme.
-
-- `System.Drawing.Drawing2D.LineCap` → `Hawkynt.NativeForms.WinForms.Drawing.LineCap`: Kept on the pen; lines end and join as the backend draws them.
+- `System.Drawing.SystemColors` → `Hawkynt.NativeForms.WinForms.Drawing.SystemColors`: In code-behind, read from the NativeForms theme (application theme, else the desktop's); colours the theme has no role for keep System.Drawing's value. `UseAlternativeColorSet` gives .NET's dark set whatever the theme is. Designer files keep System.Drawing.SystemColors.
   - mapped: every member
 
-- `System.Drawing.Drawing2D.LineJoin` → `Hawkynt.NativeForms.WinForms.Drawing.LineJoin`: Kept on the pen; lines end and join as the backend draws them.
+- `System.Drawing.Drawing2D.LineCap` → `Hawkynt.NativeForms.WinForms.Drawing.LineCap`: The anchors are drawn, and every cap is in the outline GraphicsPath.Widen makes; a plain line ends as the backend draws it.
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.LineJoin` → `Hawkynt.NativeForms.WinForms.Drawing.LineJoin`: Every join is in the outline GraphicsPath.Widen makes; a plain line joins as the backend draws it.
   - mapped: every member
 
 - `System.Drawing.Drawing2D.DashStyle` → `Hawkynt.NativeForms.Drawing.DashStyle`: The toolkit's own dash styles; Custom is the package pen's DashPattern, which the package cuts into dashes itself.
   - mapped: every member
 
-- `System.Drawing.Drawing2D.CustomLineCap` → unsupported: No custom caps.
+- `System.Drawing.Drawing2D.CustomLineCap` → `Hawkynt.NativeForms.WinForms.Drawing.CustomLineCap`: The figure is drawn and widened as GDI+ does: a cap with both figures shows the stroked one, and the line under a cap ends flat.
+  - mapped: every member
 
-- `System.Drawing.Drawing2D.AdjustableArrowCap` → unsupported: No custom caps.
+- `System.Drawing.Drawing2D.AdjustableArrowCap` → `Hawkynt.NativeForms.WinForms.Drawing.AdjustableArrowCap`
+  - mapped: every member
 
-- `System.Drawing.Drawing2D.PenAlignment` → `Hawkynt.NativeForms.WinForms.Drawing.PenAlignment`: GDI+'s values; kept on the pen, strokes centred.
+- `System.Drawing.Drawing2D.PenAlignment` → `Hawkynt.NativeForms.WinForms.Drawing.PenAlignment`: GDI+'s values; drawn strokes are centred, GraphicsPath.Widen honours Inset.
   - mapped: every member
 
 - `System.Drawing.Drawing2D.PenType` → `Hawkynt.NativeForms.WinForms.Drawing.PenType`: GDI+'s values; the kind of brush the pen was made from.
   - mapped: every member
 
-- `System.Drawing.Drawing2D.DashCap` → `Hawkynt.NativeForms.WinForms.Drawing.DashCap`: Kept for Pen.SetLineCap; dashes end as the backend ends them.
+- `System.Drawing.Drawing2D.DashCap` → `Hawkynt.NativeForms.WinForms.Drawing.DashCap`: In the outline GraphicsPath.Widen makes; drawn dashes end flat.
   - mapped: every member
 
 ### State
@@ -3040,6 +3176,9 @@ same way, and the project references the package only when converted drawing is 
   - mapped: every member
 
 - `System.Drawing.Drawing2D.GraphicsContainer` → `Hawkynt.NativeForms.WinForms.Drawing.GraphicsContainer`
+  - mapped: every member
+
+- `System.Drawing.Drawing2D.FlushIntention` → `Hawkynt.NativeForms.WinForms.Drawing.FlushIntention`: Every call is drawn at once, so there is nothing to flush.
   - mapped: every member
 
 - `System.Drawing.BufferedGraphics` → `Hawkynt.NativeForms.WinForms.Drawing.BufferedGraphics`: An off-screen bitmap of the allocated rectangle, drawn in the target's coordinates and rendered onto the target; every NativeForms surface is double-buffered already.
@@ -3053,7 +3192,7 @@ same way, and the project references the package only when converted drawing is 
 
 - `System.Drawing.CopyPixelOperation` → unsupported: Drawing on or capturing the screen outside the application's windows has no counterpart: Wayland and macOS let an application draw only in its own windows.
 
-- `System.Drawing.IDeviceContext` → unsupported: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+- `System.Drawing.IDeviceContext` → unsupported: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
 
 ### Visual styles
 
@@ -3063,7 +3202,7 @@ same way, and the project references the package only when converted drawing is 
 - `System.Windows.Forms.VisualStyles.VisualStyleRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleRenderer`: The common control classes (button, edit, combo box, scroll bar, spin, header, tree, progress, track bar, tab) draw as the toolkit's theme parts, which the platform's visual style paints where the surface has one; window captions and frames, task-dialog panels, bars and menus are painted from the theme's colours, as are text, fonts, sizes and margins.
   - mapped: `Class`, `DrawBackground`, `DrawEdge`, `DrawImage`, `DrawParentBackground`, `DrawText`, `GetBackgroundContentRectangle`, `GetBackgroundExtent`, `GetBackgroundRegion`, `GetBoolean`, `GetColor`, `GetEnumValue`, `GetFilename`, `GetFont`, `GetInteger`, `GetMargins`, `GetPartSize`, `GetPoint`, `GetString`, `GetTextExtent`, `GetTextMetrics`, `HitTestBackground`, `IsBackgroundPartiallyTransparent`, `IsElementDefined`, `IsSupported`, `LastHResult`, `Part`, `SetParameters`, `State`
   - unsupported:
-    - `Handle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `Handle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.
 
 - `System.Windows.Forms.VisualStyles.VisualStyleInformation` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleInformation`: Styles are always supported and on; the colours come from the theme, the descriptive texts of a Windows .msstyles file are empty.
   - mapped: every member

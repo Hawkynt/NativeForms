@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.WinForms`
 
-[`ApplicationCompat`](#applicationcompat) · [`BaseCollection`](#basecollection) · [`BindableComponent`](#bindablecomponent) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`DataGridCell`](#datagridcell) · [`DataGridCompat`](#datagridcompat) · [`DataGridLineStyle`](#datagridlinestyle) · [`DataGridParentRowsLabelStyle`](#datagridparentrowslabelstyle) · [`DropDownCompat`](#dropdowncompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`HtmlDocument`](#htmldocument) · [`HtmlElement`](#htmlelement) · [`HtmlElementCollection`](#htmlelementcollection) · [`HtmlElementErrorEventArgs`](#htmlelementerroreventargs) · [`HtmlElementEventArgs`](#htmlelementeventargs) · [`HtmlElementInsertionOrientation`](#htmlelementinsertionorientation) · [`HtmlHistory`](#htmlhistory) · [`HtmlWindow`](#htmlwindow) · [`HtmlWindowCollection`](#htmlwindowcollection) · [`ImageCompat`](#imagecompat) · [`ImageEditCompat`](#imageeditcompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat) · [`MenuCompat`](#menucompat) · [`PrintingCompat`](#printingcompat) · [`StatusBarCompat`](#statusbarcompat) · [`StatusBarPanelAutoSize`](#statusbarpanelautosize) · [`StatusBarPanelBorderStyle`](#statusbarpanelborderstyle) · [`StatusBarPanelStyle`](#statusbarpanelstyle) · [`StockIconCompat`](#stockiconcompat) · [`ToolBarAppearance`](#toolbarappearance) · [`ToolBarButtonStyle`](#toolbarbuttonstyle) · [`ToolBarCompat`](#toolbarcompat) · [`ToolBarTextAlign`](#toolbartextalign) · [`WebBrowserCompat`](#webbrowsercompat) · [`WebBrowserDocumentCompat`](#webbrowserdocumentcompat) · [`WebBrowserEncryptionLevel`](#webbrowserencryptionlevel) · [`WebBrowserReadyState`](#webbrowserreadystate) · [`WebBrowserRefreshOption`](#webbrowserrefreshoption)
+[`ApplicationCompat`](#applicationcompat) · [`BaseCollection`](#basecollection) · [`BindableComponent`](#bindablecomponent) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`DataGrid`](#datagrid) · [`DataGrid.HitTestInfo`](#datagridhittestinfo) · [`DataGrid.HitTestType`](#datagridhittesttype) · [`DataGridBoolColumn`](#datagridboolcolumn) · [`DataGridCell`](#datagridcell) · [`DataGridColumnStyle`](#datagridcolumnstyle) · [`DataGridCompat`](#datagridcompat) · [`DataGridLineStyle`](#datagridlinestyle) · [`DataGridParentRowsLabelStyle`](#datagridparentrowslabelstyle) · [`DataGridTableStyle`](#datagridtablestyle) · [`DataGridTextBox`](#datagridtextbox) · [`DataGridTextBoxColumn`](#datagridtextboxcolumn) · [`DropDownCompat`](#dropdowncompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`GridColumnStylesCollection`](#gridcolumnstylescollection) · [`GridTableStylesCollection`](#gridtablestylescollection) · [`HtmlDocument`](#htmldocument) · [`HtmlElement`](#htmlelement) · [`HtmlElementCollection`](#htmlelementcollection) · [`HtmlElementErrorEventArgs`](#htmlelementerroreventargs) · [`HtmlElementEventArgs`](#htmlelementeventargs) · [`HtmlElementInsertionOrientation`](#htmlelementinsertionorientation) · [`HtmlHistory`](#htmlhistory) · [`HtmlWindow`](#htmlwindow) · [`HtmlWindowCollection`](#htmlwindowcollection) · [`ImageCodecCompat`](#imagecodeccompat) · [`ImageCompat`](#imagecompat) · [`ImageEditCompat`](#imageeditcompat) · [`ImageEffectsCompat`](#imageeffectscompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat) · [`MenuCompat`](#menucompat) · [`NavigateEventArgs`](#navigateeventargs) · [`NavigateEventHandler`](#navigateeventhandler) · [`PaletteCompat`](#palettecompat) · [`PrintingCompat`](#printingcompat) · [`StatusBarCompat`](#statusbarcompat) · [`StatusBarPanelAutoSize`](#statusbarpanelautosize) · [`StatusBarPanelBorderStyle`](#statusbarpanelborderstyle) · [`StatusBarPanelClickEventArgs`](#statusbarpanelclickeventargs) · [`StatusBarPanelClickEventHandler`](#statusbarpanelclickeventhandler) · [`StatusBarPanelStyle`](#statusbarpanelstyle) · [`StockIconCompat`](#stockiconcompat) · [`ToolBarAppearance`](#toolbarappearance) · [`ToolBarButtonStyle`](#toolbarbuttonstyle) · [`ToolBarCompat`](#toolbarcompat) · [`ToolBarTextAlign`](#toolbartextalign) · [`WebBrowserCompat`](#webbrowsercompat) · [`WebBrowserDocumentCompat`](#webbrowserdocumentcompat) · [`WebBrowserEncryptionLevel`](#webbrowserencryptionlevel) · [`WebBrowserReadyState`](#webbrowserreadystate) · [`WebBrowserRefreshOption`](#webbrowserrefreshoption)
 
 #### `ApplicationCompat`
 
@@ -86,6 +86,184 @@ The members of WinForms' `System.Windows.Forms.Cursor` that draw it with GDI+ (#
 | `DrawStretched` | `static void DrawStretched(this Cursor cursor, Graphics g, Rectangle targetRect)` | Draws the cursor stretched to fill `targetRect`, as WinForms' `Cursor.DrawStretched`; a stock cursor draws nothing (see `Draw`). |
 | `Draw` | `static void Draw(this Cursor cursor, Graphics g, Rectangle targetRect)` | Draws the cursor at its own size at `targetRect`'s top-left corner, clipped to the rectangle, as WinForms' `Cursor.Draw`. A bitmap cursor draws its pixels; a stock cursor is the platform's own, which offers no image to draw, and draws nothing. |
 
+#### `DataGrid`
+
+The .NET Framework `DataGrid` over a `DataGridView` (#1135), for code that uses what only the original had: the caption above the column headers, sorting as a switch of the whole grid, table styles that apply by the name of the table shown, column classes that paint and edit their cells themselves, the current row shared with other controls (`ListManager`) and the scroll hooks a class deriving from it overrides.
+
+Inherits `DataGridView`. Implements `IBindableComponent`, `IDisposable`, `IDropTarget`, `ISupportInitialize`, `IWin32Window`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DataGrid` | `DataGrid()` | An empty grid with a caption. |
+| `AllowNavigation` | `bool AllowNavigation { get; set; }` | Whether the user could navigate to related rows; the grid shows none. |
+| `AllowSorting` | `bool AllowSorting { get; set; }` | Whether a click on a column's header sorts a table without a style of its own. |
+| `AlternatingBackColor` | `Color AlternatingBackColor { get; set; }` | The background of every second row. |
+| `BackColor` | `Color BackColor { get; set; }` | The background of the rows. |
+| `CaptionBackColor` | `Color CaptionBackColor { get; set; }` | The background of the caption: the colour of an active window's title until it is set. |
+| `CaptionFont` | `Font CaptionFont { get; set; }` | The font of the caption: the grid's in bold until it is set. |
+| `CaptionForeColor` | `Color CaptionForeColor { get; set; }` | The text colour of the caption: that of an active window's title until it is set. |
+| `CaptionText` | `string CaptionText { get; set; }` | The text above the column headers. |
+| `CaptionVisible` | `bool CaptionVisible { get; set; }` | Whether the caption shows; it does until it is switched off. |
+| `ColumnHeadersVisible` | `bool ColumnHeadersVisible { get; set; }` | Whether the columns have headers. |
+| `CurrentCell` | `DataGridCell CurrentCell { get; set; }` | The current cell. |
+| `CurrentRowIndex` | `int CurrentRowIndex { get; set; }` | The current row, -1 without one. |
+| `FirstVisibleColumn` | `int FirstVisibleColumn { get; }` | The first column shown, even in part. |
+| `FlatMode` | `bool FlatMode { get; set; }` | Whether the original drew itself flat; the grid is drawn in the theme. |
+| `ForeColor` | `Color ForeColor { get; set; }` | The text colour of the rows. |
+| `GridLineColor` | `Color GridLineColor { get; set; }` | The colour of the lines between the cells. |
+| `GridLineStyle` | `DataGridLineStyle GridLineStyle { get; set; }` | Whether lines are drawn between the cells. |
+| `HeaderBackColor` | `Color HeaderBackColor { get; set; }` | The background of the headers. |
+| `HeaderFont` | `Font HeaderFont { get; set; }` | The font of the headers; the grid's until it is set. |
+| `HeaderForeColor` | `Color HeaderForeColor { get; set; }` | The text colour of the headers. |
+| `HorizScrollBar` | `protected ScrollBar HorizScrollBar { get; }` | The horizontal scroll position as a scroll bar, in pixels. The grid draws its own bar; this one is not on the screen. |
+| `Item` | `object this[DataGridCell cell] { get; set; }` | The value of a cell. |
+| `Item` | `object this[int rowIndex, int columnIndex] { get; set; }` | The value of a cell. |
+| `LinkColor` | `Color LinkColor { get; set; }` | The colour of the links to related rows, which the grid does not show. |
+| `LinkHoverColor` | `Color LinkHoverColor { get; set; }` | The colour of a link under the pointer; the grid shows none. |
+| `ListManager` | `protected CurrencyManager ListManager { get; set; }` | The rows shown and which of them is current, shared with the other controls bound to the list. |
+| `ParentRowsBackColor` | `Color ParentRowsBackColor { get; set; }` | The background of parent rows, which the grid does not show. |
+| `ParentRowsForeColor` | `Color ParentRowsForeColor { get; set; }` | The text colour of parent rows, which the grid does not show. |
+| `ParentRowsLabelStyle` | `DataGridParentRowsLabelStyle ParentRowsLabelStyle { get; set; }` | What parent rows would be labelled with; the grid has none. |
+| `ParentRowsVisible` | `bool ParentRowsVisible { get; set; }` | Whether parent rows would show; the grid has none. |
+| `PreferredColumnWidth` | `int PreferredColumnWidth { get; set; }` | The width of the columns that set none. |
+| `PreferredRowHeight` | `int PreferredRowHeight { get; set; }` | The height of the rows; the font's height plus 3 until it is set. |
+| `RowHeaderWidth` | `int RowHeaderWidth { get; set; }` | The width of the row headers. |
+| `RowHeadersVisible` | `bool RowHeadersVisible { get; set; }` | Whether the rows have headers. |
+| `SelectionBackColor` | `Color SelectionBackColor { get; set; }` | The background of the selected rows. |
+| `SelectionForeColor` | `Color SelectionForeColor { get; set; }` | The text colour of the selected rows. |
+| `TableStyles` | `GridTableStylesCollection TableStyles { get; }` | The styles of the tables the grid may show; the one named as the table shown applies. |
+| `VertScrollBar` | `protected ScrollBar VertScrollBar { get; }` | The vertical scroll position as a scroll bar: rows, with a page of those shown. The grid draws its own bar; this one is not on the screen. |
+| `VisibleColumnCount` | `int VisibleColumnCount { get; }` | How many columns show, even in part. |
+| `VisibleRowCount` | `int VisibleRowCount { get; }` | How many rows show, even in part. |
+| `BeginEdit` | `bool BeginEdit(DataGridColumnStyle gridColumn, int rowNumber)` | Starts editing a cell; `false` when it is read-only. |
+| `BeginInit` | `void BeginInit()` | Holds binding back until `EndInit`. |
+| `CancelEditing` | `protected virtual void CancelEditing()` | Gives up the value the cell being edited holds. |
+| `Collapse` | `void Collapse(int row)` | Does nothing: the grid shows no related rows. |
+| `ColumnStartedEditing` | `protected virtual void ColumnStartedEditing(Control editingControl)` | The user began to edit in `editingControl`. |
+| `ColumnStartedEditing` | `protected virtual void ColumnStartedEditing(Rectangle bounds)` | The user began to edit the cell at `bounds`. |
+| `CreateGridColumn` | `protected virtual DataGridColumnStyle CreateGridColumn(PropertyDescriptor prop)` | Makes the column of a field no column names: a check column for a `bool`, else a text column. |
+| `CreateGridColumn` | `protected virtual DataGridColumnStyle CreateGridColumn(PropertyDescriptor prop, bool isDefault)` | Makes the column of a field no column names, one the grid shows by itself or not. |
+| `EndEdit` | `bool EndEdit(DataGridColumnStyle gridColumn, int rowNumber, bool shouldAbort)` | Ends editing, storing the value or not; `false` when it is refused. |
+| `EndInit` | `void EndInit()` | Binds after `BeginInit`. |
+| `Expand` | `void Expand(int row)` | Does nothing: the grid shows no related rows. |
+| `GetCellBounds` | `Rectangle GetCellBounds(DataGridCell dgc)` | The bounds of a cell. |
+| `GetCurrentCellBounds` | `Rectangle GetCurrentCellBounds()` | The bounds of the current cell. |
+| `GridHScrolled` | `protected virtual void GridHScrolled(object sender, ScrollEventArgs se)` | Scrolls the columns to `NewValue` and reports it. |
+| `GridVScrolled` | `protected virtual void GridVScrolled(object sender, ScrollEventArgs se)` | Scrolls the rows to `NewValue` and reports it. |
+| `HitTest` | `HitTestInfo HitTest(Point position)` | What is at a point of the grid. |
+| `HitTest` | `HitTestInfo HitTest(int x, int y)` | What is at a point of the grid. |
+| `IsExpanded` | `bool IsExpanded(int rowNumber)` | Always `false`: the grid shows no related rows. |
+| `IsSelected` | `bool IsSelected(int row)` | Whether a row is selected as a whole. |
+| `NavigateBack` | `void NavigateBack()` | Does nothing: the grid shows no related rows. |
+| `NavigateTo` | `void NavigateTo(int rowNumber, string relationName)` | Does nothing: the grid shows no related rows. |
+| `OnAllowNavigationChanged` | `protected virtual void OnAllowNavigationChanged(EventArgs e)` | Raises `AllowNavigationChanged`. |
+| `OnBackButtonClicked` | `protected void OnBackButtonClicked(object sender, EventArgs e)` | Raises `BackButtonClick`; the grid does not call it. |
+| `OnCaptionVisibleChanged` | `protected virtual void OnCaptionVisibleChanged(EventArgs e)` | Raises `CaptionVisibleChanged`. |
+| `OnEnter` | `protected override void OnEnter(EventArgs e)` |  |
+| `OnFlatModeChanged` | `protected virtual void OnFlatModeChanged(EventArgs e)` | Raises `FlatModeChanged`. |
+| `OnFontChanged` | `protected override void OnFontChanged(EventArgs e)` |  |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` |  |
+| `OnLeave` | `protected override void OnLeave(EventArgs e)` |  |
+| `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` |  |
+| `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` |  |
+| `OnNavigate` | `protected void OnNavigate(NavigateEventArgs e)` | Raises `Navigate`; the grid does not call it. |
+| `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` |  |
+| `OnParentRowsLabelStyleChanged` | `protected virtual void OnParentRowsLabelStyleChanged(EventArgs e)` | Raises `ParentRowsLabelStyleChanged`. |
+| `OnParentRowsVisibleChanged` | `protected virtual void OnParentRowsVisibleChanged(EventArgs e)` | Raises `ParentRowsVisibleChanged`. |
+| `OnRowHeaderClick` | `protected void OnRowHeaderClick(EventArgs e)` | Raises `RowHeaderClick`. |
+| `OnScroll` | `protected void OnScroll(EventArgs e)` | Raises `Scroll`. |
+| `OnShowParentDetailsButtonClicked` | `protected void OnShowParentDetailsButtonClicked(object sender, EventArgs e)` | Raises `ShowParentDetailsButtonClick`; the grid does not call it. |
+| `ProcessGridKey` | `protected bool ProcessGridKey(KeyEventArgs ke)` | Handles a key as the grid does: moving, editing and copying; `false` when the key means nothing to it. |
+| `ProcessTabKey` | `protected bool ProcessTabKey(Keys keyData)` | Moves by the Tab key; `false` when the key leaves the grid. |
+| `ResetAlternatingBackColor` | `void ResetAlternatingBackColor()` | Takes `AlternatingBackColor` back to its default. |
+| `ResetBackColor` | `void ResetBackColor()` | Takes `BackColor` back to its default. |
+| `ResetCaptionBackColor` | `void ResetCaptionBackColor()` | Takes `CaptionBackColor` back to its default. |
+| `ResetCaptionFont` | `void ResetCaptionFont()` | Takes `CaptionFont` back to the grid's font in bold. |
+| `ResetCaptionForeColor` | `void ResetCaptionForeColor()` | Takes `CaptionForeColor` back to its default. |
+| `ResetForeColor` | `void ResetForeColor()` | Takes `ForeColor` back to its default. |
+| `ResetGridLineColor` | `void ResetGridLineColor()` | Takes `GridLineColor` back to its default. |
+| `ResetHeaderBackColor` | `void ResetHeaderBackColor()` | Takes `HeaderBackColor` back to its default. |
+| `ResetHeaderFont` | `void ResetHeaderFont()` | Takes `HeaderFont` back to the grid's font. |
+| `ResetHeaderForeColor` | `void ResetHeaderForeColor()` | Takes `HeaderForeColor` back to its default. |
+| `ResetLinkColor` | `void ResetLinkColor()` | Takes `LinkColor` back to its default. |
+| `ResetLinkHoverColor` | `void ResetLinkHoverColor()` | Takes `LinkHoverColor` back to its default. |
+| `ResetSelectionBackColor` | `void ResetSelectionBackColor()` | Takes `SelectionBackColor` back to its default. |
+| `ResetSelectionForeColor` | `void ResetSelectionForeColor()` | Takes `SelectionForeColor` back to its default. |
+| `ResetSelection` | `protected void ResetSelection()` | Leaves no row selected. |
+| `Select` | `void Select(int row)` | Selects a row beside those selected already. |
+| `SetDataBinding` | `void SetDataBinding(object dataSource, string dataMember)` | Shows `dataMember` of `dataSource`. |
+| `UnSelect` | `void UnSelect(int row)` | Takes a row out of the selection. |
+| `AllowNavigationChanged` | `event EventHandler AllowNavigationChanged` | Raised after `AllowNavigation` changed. |
+| `BackButtonClick` | `event EventHandler BackButtonClick` | Never raised by the grid, which has no back button. |
+| `CaptionVisibleChanged` | `event EventHandler CaptionVisibleChanged` | Raised after `CaptionVisible` changed. |
+| `FlatModeChanged` | `event EventHandler FlatModeChanged` | Raised after `FlatMode` changed. |
+| `Navigate` | `event NavigateEventHandler Navigate` | Never raised by the grid, which does not navigate. |
+| `ParentRowsLabelStyleChanged` | `event EventHandler ParentRowsLabelStyleChanged` | Raised after `ParentRowsLabelStyle` changed. |
+| `ParentRowsVisibleChanged` | `event EventHandler ParentRowsVisibleChanged` | Raised after `ParentRowsVisible` changed. |
+| `RowHeaderClick` | `event EventHandler RowHeaderClick` | Raised when a row's header is clicked. |
+| `Scroll` | `event EventHandler Scroll` | Raised after the grid scrolled. |
+| `ShowParentDetailsButtonClick` | `event EventHandler ShowParentDetailsButtonClick` | Never raised by the grid, which has no parent rows. |
+
+#### `DataGrid.HitTestInfo`
+
+What `HitTest` found.
+
+Implements `IEquatable<HitTestInfo>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Nowhere` | `static readonly HitTestInfo Nowhere` | The result for a point on none of the grid's parts. |
+| `Column` | `int Column { get; }` | The column there, or -1. |
+| `Row` | `int Row { get; }` | The row there, or -1. |
+| `Type` | `HitTestType Type { get; }` | The part the point lies on. |
+| `Equals` | `bool Equals(HitTestInfo other)` |  |
+| `Equals` | `override bool Equals(object obj)` |  |
+| `GetHashCode` | `override int GetHashCode()` |  |
+| `ToString` | `override string ToString()` |  |
+
+#### `DataGrid.HitTestType`
+
+The parts of a grid a point can lie on.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | None of them. |
+| `Cell` | `1` | A cell. |
+| `ColumnHeader` | `2` | A column's header. |
+| `RowHeader` | `4` | A row's header. |
+| `ColumnResize` | `8` | The line between two column headers; the grid reports the header. |
+| `RowResize` | `16` | The line between two row headers; the grid reports the header. |
+| `Caption` | `32` | The caption. |
+| `ParentRows` | `64` | The parent rows, which the grid does not show. |
+
+#### `DataGridBoolColumn`
+
+A check column of a `DataGrid`, as `System.Windows.Forms.DataGridBoolColumn` (#1135).
+
+Inherits `DataGridColumnStyle`. Implements `IComponent`, `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DataGridBoolColumn` | `DataGridBoolColumn()` | A check column bound to no field yet. |
+| `DataGridBoolColumn` | `DataGridBoolColumn(PropertyDescriptor prop)` | A check column of `prop`. |
+| `DataGridBoolColumn` | `DataGridBoolColumn(PropertyDescriptor prop, bool isDefault)` | A check column of `prop`, one the grid made itself or not. |
+| `AllowNull` | `bool AllowNull { get; set; }` | Whether a cell can be neither checked nor unchecked; the box shows such a value unchecked. |
+| `FalseValue` | `object FalseValue { get; set; }` | The value of an unchecked cell. |
+| `NullValue` | `object NullValue { get; set; }` | The value of a cell that is neither. |
+| `TrueValue` | `object TrueValue { get; set; }` | The value of a checked cell. |
+| `Abort` | `protected override void Abort(int rowNum)` | Gives up an edit of row `rowNum`. |
+| `Commit` | `protected override bool Commit(CurrencyManager dataSource, int rowNum)` | Stores the edit of row `rowNum`; `false` when the value is refused. |
+| `Edit` | `protected override void Edit(CurrencyManager source, int rowNum, Rectangle bounds, bool readOnly, string displayText, bool cellIsVisible)` | Starts editing the cell, which may be scrolled out of view. |
+| `GetMinimumHeight` | `protected override int GetMinimumHeight()` | The least height of a row. |
+| `GetPreferredHeight` | `protected override int GetPreferredHeight(Graphics g, object value)` | The height a value asks for. |
+| `GetPreferredSize` | `protected override Size GetPreferredSize(Graphics g, object value)` | The size a value asks for. |
+| `Paint` | `protected override void Paint(Graphics g, Rectangle bounds, CurrencyManager source, int rowNum)` | Paints a cell in the grid's colours, from the left. |
+| `Paint` | `protected override void Paint(Graphics g, Rectangle bounds, CurrencyManager source, int rowNum, Brush backBrush, Brush foreBrush, bool alignToRight)` | Paints a cell with the row's or the selection's brushes. |
+| `Paint` | `protected override void Paint(Graphics g, Rectangle bounds, CurrencyManager source, int rowNum, bool alignToRight)` | Paints a cell in the grid's colours. |
+| `AllowNullChanged` | `event EventHandler AllowNullChanged` | Raised after `AllowNull` changed. |
+| `FalseValueChanged` | `event EventHandler FalseValueChanged` | Raised after `FalseValue` changed. |
+| `TrueValueChanged` | `event EventHandler TrueValueChanged` | Raised after `TrueValue` changed. |
+
 #### `DataGridCell`
 
 A cell of the .NET Framework `DataGrid` by its row and column number, as `System.Windows.Forms.DataGridCell` (#762). The import turns a `DataGrid` into a `DataGridView`; code that passes cells around keeps this value, and `DataGridCompat` takes it where the grid did.
@@ -102,6 +280,59 @@ Implements `IEquatable<DataGridCell>`.
 | `GetHashCode` | `override int GetHashCode()` | The hash WinForms gives a cell, from its row and column. |
 | `ToString` | `override string ToString()` | The cell as WinForms writes it: `DataGridCell {RowNumber = 1, ColumnNumber = 0}`. |
 
+#### `DataGridColumnStyle`
+
+How a column of a `DataGrid` reads, paints and edits its cells, as `System.Windows.Forms.DataGridColumnStyle` (#1135). It drives a `DataGridViewColumn` of the grid: a class deriving from it paints every cell through `Paint` and edits through `Edit`, `Commit` and `Abort`; the package's own column styles leave both to the grid.
+
+Inherits `Component`. Implements `IComponent`, `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DataGridColumnStyle` | `protected DataGridColumnStyle()` | A column bound to no field yet. |
+| `DataGridColumnStyle` | `protected DataGridColumnStyle(PropertyDescriptor prop)` | A column that shows `prop`. |
+| `Alignment` | `virtual ContentAlignment Alignment { get; set; }` | Where the cells and the header put their text. |
+| `Column` | `DataGridViewColumn Column { get; }` | The grid's column this style drives. |
+| `DataGridTableStyle` | `virtual DataGridTableStyle DataGridTableStyle { get; }` | The table style the column belongs to, or `null`. |
+| `FontHeight` | `protected int FontHeight { get; }` | The height of the header's font. |
+| `HeaderText` | `virtual string HeaderText { get; set; }` | The text of the column's header; a column the grid made has its field's name. |
+| `MappingName` | `string MappingName { get; set; }` | The name of the field the column shows. |
+| `NullText` | `virtual string NullText { get; set; }` | What a cell without a value shows: `(null)` until it is set. |
+| `PropertyDescriptor` | `virtual PropertyDescriptor PropertyDescriptor { get; set; }` | The field the column shows; the grid sets it from `MappingName`. |
+| `ReadOnly` | `virtual bool ReadOnly { get; set; }` | Whether the user cannot edit the column. |
+| `Width` | `virtual int Width { get; set; }` | The column's width; the table style's `PreferredColumnWidth` until it is set. |
+| `Abort` | `protected abstract void Abort(int rowNum)` | Gives up an edit of row `rowNum`. |
+| `BeginUpdate` | `protected void BeginUpdate()` | Holds repainting back; the toolkit gathers repaints itself. |
+| `CheckValidDataSource` | `protected void CheckValidDataSource(CurrencyManager value)` | Throws unless the column has a field to read from `value`. |
+| `ColumnStartedEditing` | `protected virtual void ColumnStartedEditing(Control editingControl)` | Tells the grid that the user began to edit in `editingControl`. |
+| `Commit` | `protected abstract bool Commit(CurrencyManager dataSource, int rowNum)` | Stores the edit of row `rowNum`; `false` when the value is refused. |
+| `ConcedeFocus` | `protected virtual void ConcedeFocus()` | Hides the editor after an edit ended. |
+| `Edit` | `protected abstract void Edit(CurrencyManager source, int rowNum, Rectangle bounds, bool readOnly, string displayText, bool cellIsVisible)` | Starts editing the cell, which may be scrolled out of view. |
+| `Edit` | `protected virtual void Edit(CurrencyManager source, int rowNum, Rectangle bounds, bool readOnly)` | Starts editing the cell of row `rowNum` at `bounds`. |
+| `Edit` | `protected virtual void Edit(CurrencyManager source, int rowNum, Rectangle bounds, bool readOnly, string displayText)` | Starts editing with a text the user typed, or `null`. |
+| `EndUpdate` | `protected void EndUpdate()` | Repaints after `BeginUpdate`. |
+| `EnterNullValue` | `protected virtual void EnterNullValue()` | Puts the value for nothing into the editor. |
+| `GetColumnValueAtRow` | `protected virtual object GetColumnValueAtRow(CurrencyManager source, int rowNum)` | The value of the column in row `rowNum` of `source`. |
+| `GetMinimumHeight` | `protected abstract int GetMinimumHeight()` | The least height of a row. |
+| `GetPreferredHeight` | `protected abstract int GetPreferredHeight(Graphics g, object value)` | The height a value asks for. |
+| `GetPreferredSize` | `protected abstract Size GetPreferredSize(Graphics g, object value)` | The size a value asks for. |
+| `Invalidate` | `protected virtual void Invalidate()` | Repaints the column. |
+| `Paint` | `protected abstract void Paint(Graphics g, Rectangle bounds, CurrencyManager source, int rowNum)` | Paints a cell in the grid's colours, from the left. |
+| `Paint` | `protected abstract void Paint(Graphics g, Rectangle bounds, CurrencyManager source, int rowNum, bool alignToRight)` | Paints a cell in the grid's colours. |
+| `Paint` | `protected virtual void Paint(Graphics g, Rectangle bounds, CurrencyManager source, int rowNum, Brush backBrush, Brush foreBrush, bool alignToRight)` | Paints a cell with the row's or the selection's brushes. |
+| `ReleaseHostedControl` | `protected virtual void ReleaseHostedControl()` | Lets go of an editor the grid hosted. |
+| `ResetHeaderText` | `void ResetHeaderText()` | Clears `HeaderText`. |
+| `SetColumnValueAtRow` | `protected virtual void SetColumnValueAtRow(CurrencyManager source, int rowNum, object value)` | Stores a value of the column in row `rowNum` of `source`. |
+| `SetDataGridInColumn` | `protected virtual void SetDataGridInColumn(DataGrid value)` | Called with the grid when the column is shown in it. |
+| `SetDataGrid` | `protected virtual void SetDataGrid(DataGrid value)` | Called with the grid when the column is shown in it. |
+| `UpdateUI` | `protected virtual void UpdateUI(CurrencyManager source, int rowNum, string displayText)` | Shows a value typed into another editor of the row. |
+| `implicit operator DataGridViewColumn` | `static implicit operator DataGridViewColumn(DataGridColumnStyle style)` | The grid's column a style drives, so a style is taken where a column is. |
+| `AlignmentChanged` | `event EventHandler AlignmentChanged` | Raised after `Alignment` changed. |
+| `HeaderTextChanged` | `event EventHandler HeaderTextChanged` | Raised after `HeaderText` changed. |
+| `MappingNameChanged` | `event EventHandler MappingNameChanged` | Raised after `MappingName` changed. |
+| `NullTextChanged` | `event EventHandler NullTextChanged` | Raised after `NullText` changed. |
+| `ReadOnlyChanged` | `event EventHandler ReadOnlyChanged` | Raised after `ReadOnly` changed. |
+| `WidthChanged` | `event EventHandler WidthChanged` | Raised after `Width` was set. |
+
 #### `DataGridCompat`
 
 The members of the .NET Framework `DataGrid` and `DataGridTableStyle` that their successor, `DataGridView`, carries under other names or with other parameters (#762). The import folds the table style that applies into the grid, so both types' members land here.
@@ -109,15 +340,21 @@ The members of the .NET Framework `DataGrid` and `DataGridTableStyle` that their
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `BeginEdit` | `static bool BeginEdit(this DataGridView grid, DataGridViewColumn gridColumn, int rowNumber)` | Starts editing a cell, as WinForms' `DataGrid.BeginEdit(DataGridColumnStyle, int)`: the cell of `gridColumn` in row `rowNumber`; `false` when the grid refuses. |
+| `Collapse` | `static void Collapse(this DataGridView grid, int row)` | Does nothing, where WinForms' `DataGrid.Collapse` hid a row's links (#1135). |
 | `EndEdit` | `static bool EndEdit(this DataGridView grid, DataGridViewColumn gridColumn, int rowNumber, bool shouldAbort)` | Ends editing, as WinForms' `DataGrid.EndEdit(DataGridColumnStyle, int, bool)`: with `shouldAbort` the edit is cancelled, else committed; `false` when the commit is refused. The column and row are those being edited, as in WinForms, which ignores them too. |
+| `Expand` | `static void Expand(this DataGridView grid, int row)` | Does nothing, where WinForms' `DataGrid.Expand` showed a row's links: the grid shows one table (#1135). |
 | `GetCellBounds` | `static Rectangle GetCellBounds(this DataGridView grid, DataGridCell dgc)` | The bounds of a cell, as WinForms' `DataGrid.GetCellBounds(DataGridCell)`. |
 | `GetCurrentCellBounds` | `static Rectangle GetCurrentCellBounds(this DataGridView grid)` | The bounds of the current cell, as WinForms' `DataGrid.GetCurrentCellBounds`. |
 | `HitTest` | `static HitTestInfo HitTest(this DataGridView grid, Point position)` | What is at a point of the grid, as WinForms' `DataGrid.HitTest(Point)`. |
 | `IsExpanded` | `static bool IsExpanded(this DataGridView grid, int rowNumber)` | Whether a row shows the links to its related rows, as WinForms' `DataGrid.IsExpanded`: never, since a `DataGridView` shows one table without relations. |
 | `IsSelected` | `static bool IsSelected(this DataGridView grid, int row)` | Whether a row is selected, as WinForms' `DataGrid.IsSelected`: the selected row (where `Select` and `CurrentRowIndex` put it) or a row selected as a whole. |
+| `NavigateBack` | `static void NavigateBack(this DataGridView grid)` | Does nothing, where WinForms' `DataGrid.NavigateBack` left the related rows (#1135). |
+| `NavigateTo` | `static void NavigateTo(this DataGridView grid, int rowNumber, string relationName)` | Does nothing, where WinForms' `DataGrid.NavigateTo` showed the related rows: show them in a grid of their own (#1135). |
 | `UnSelect` | `static void UnSelect(this DataGridView grid, int row)` | Takes a row out of the selection, as WinForms' `DataGrid.UnSelect`: a row selected as a whole is deselected, and the selected row leaves no row selected. |
 | `get_GridLineStyle` | `static DataGridLineStyle get_GridLineStyle(DataGridView grid)` | Whether lines are drawn between the cells, as WinForms' `DataGrid.GridLineStyle`: `ShowGridLines`. |
+| `get_MappingName` | `static string get_MappingName(DataGridViewColumn column)` | The field of each row the column shows and edits, as WinForms' `DataGridColumnStyle.MappingName` (#1124): of a `DataRow` or `DataRowView` by its name, of any other item its `[Bindable]` member (`DataPropertyName`). A field without a value shows `(null)`, or what the column's `NullValue` says. |
 | `set_GridLineStyle` | `static void set_GridLineStyle(DataGridView grid, DataGridLineStyle value)` | Whether lines are drawn between the cells, as WinForms' `DataGrid.GridLineStyle`: `ShowGridLines`. |
+| `set_MappingName` | `static void set_MappingName(DataGridViewColumn column, string value)` | The field of each row the column shows and edits, as WinForms' `DataGridColumnStyle.MappingName` (#1124): of a `DataRow` or `DataRowView` by its name, of any other item its `[Bindable]` member (`DataPropertyName`). A field without a value shows `(null)`, or what the column's `NullValue` says. |
 
 #### `DataGridLineStyle`
 
@@ -138,6 +375,123 @@ What a .NET Framework `DataGrid` wrote in its parent rows (#762). The import dro
 | `TableName` | `1` | The parent table's name. |
 | `ColumnName` | `2` | The parent column's name. |
 | `Both` | `3` | Both names. |
+
+#### `DataGridTableStyle`
+
+How a `DataGrid` shows one table, as `System.Windows.Forms.DataGridTableStyle` (#1135): the style whose `MappingName` is the name of the table shown applies, with its columns, colours and sizes in place of the grid's own. Without columns it gets one for each field of the table.
+
+Inherits `Component`. Implements `IComponent`, `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DataGridTableStyle` | `DataGridTableStyle()` | A style for a table still to be named. |
+| `DataGridTableStyle` | `DataGridTableStyle(CurrencyManager listManager)` | A style for the list of `listManager`. |
+| `DataGridTableStyle` | `DataGridTableStyle(bool isDefaultTableStyle)` | A style, the default one of a grid or not. |
+| `DefaultTableStyle` | `static readonly DataGridTableStyle DefaultTableStyle` | The style of tables no style names. |
+| `AllowSorting` | `bool AllowSorting { get; set; }` | Whether a click on a column's header sorts the rows. |
+| `AlternatingBackColor` | `Color AlternatingBackColor { get; set; }` | The background of every second row; `BackColor` until it is set. |
+| `BackColor` | `Color BackColor { get; set; }` | The background of the rows. |
+| `ColumnHeadersVisible` | `bool ColumnHeadersVisible { get; set; }` | Whether the columns have headers. |
+| `DataGrid` | `virtual DataGrid DataGrid { get; set; }` | The grid the style belongs to, or `null`. |
+| `ForeColor` | `Color ForeColor { get; set; }` | The text colour of the rows. |
+| `GridColumnStyles` | `virtual GridColumnStylesCollection GridColumnStyles { get; }` | The columns shown, in their order. |
+| `GridLineColor` | `Color GridLineColor { get; set; }` | The colour of the lines between the cells. |
+| `GridLineStyle` | `DataGridLineStyle GridLineStyle { get; set; }` | Whether lines are drawn between the cells. |
+| `HeaderBackColor` | `Color HeaderBackColor { get; set; }` | The background of the headers. |
+| `HeaderFont` | `Font HeaderFont { get; set; }` | The font of the headers; the grid's until it is set. |
+| `HeaderForeColor` | `Color HeaderForeColor { get; set; }` | The text colour of the headers. |
+| `LinkColor` | `Color LinkColor { get; set; }` | The colour of the links to related rows, which this grid does not show. |
+| `LinkHoverColor` | `Color LinkHoverColor { get; set; }` | The colour of a link under the pointer; this grid shows none. |
+| `MappingName` | `string MappingName { get; set; }` | The name of the table the style is for: a `DataTable`'s name, or the type name of any other list. |
+| `PreferredColumnWidth` | `int PreferredColumnWidth { get; set; }` | The width of the columns that set none. |
+| `PreferredRowHeight` | `int PreferredRowHeight { get; set; }` | The height of the rows; the font's height plus 3 until it is set. |
+| `ReadOnly` | `bool ReadOnly { get; set; }` | Whether the user cannot edit the table. |
+| `RowHeaderWidth` | `int RowHeaderWidth { get; set; }` | The width of the row headers. |
+| `RowHeadersVisible` | `bool RowHeadersVisible { get; set; }` | Whether the rows have headers. |
+| `SelectionBackColor` | `Color SelectionBackColor { get; set; }` | The background of the selected rows. |
+| `SelectionForeColor` | `Color SelectionForeColor { get; set; }` | The text colour of the selected rows. |
+| `BeginEdit` | `bool BeginEdit(DataGridColumnStyle gridColumn, int rowNumber)` | Starts editing a cell; `false` when the grid refuses. |
+| `Dispose` | `protected override void Dispose(bool disposing)` |  |
+| `EndEdit` | `bool EndEdit(DataGridColumnStyle gridColumn, int rowNumber, bool shouldAbort)` | Ends editing, storing the value or not; `false` when it is refused. |
+| `ResetAlternatingBackColor` | `void ResetAlternatingBackColor()` | Takes `AlternatingBackColor` back to its default. |
+| `ResetBackColor` | `void ResetBackColor()` | Takes `BackColor` back to its default. |
+| `ResetForeColor` | `void ResetForeColor()` | Takes `ForeColor` back to its default. |
+| `ResetGridLineColor` | `void ResetGridLineColor()` | Takes `GridLineColor` back to its default. |
+| `ResetHeaderBackColor` | `void ResetHeaderBackColor()` | Takes `HeaderBackColor` back to its default. |
+| `ResetHeaderFont` | `void ResetHeaderFont()` | Takes `HeaderFont` back to the grid's font. |
+| `ResetHeaderForeColor` | `void ResetHeaderForeColor()` | Takes `HeaderForeColor` back to its default. |
+| `ResetLinkColor` | `void ResetLinkColor()` | Takes `LinkColor` back to its default. |
+| `ResetLinkHoverColor` | `void ResetLinkHoverColor()` | Takes `LinkHoverColor` back to its default. |
+| `ResetSelectionBackColor` | `void ResetSelectionBackColor()` | Takes `SelectionBackColor` back to its default. |
+| `ResetSelectionForeColor` | `void ResetSelectionForeColor()` | Takes `SelectionForeColor` back to its default. |
+| `AllowSortingChanged` | `event EventHandler AllowSortingChanged` | Raised after `AllowSorting` changed. |
+| `AlternatingBackColorChanged` | `event EventHandler AlternatingBackColorChanged` | Raised after `AlternatingBackColor` changed. |
+| `BackColorChanged` | `event EventHandler BackColorChanged` | Raised after `BackColor` changed. |
+| `ColumnHeadersVisibleChanged` | `event EventHandler ColumnHeadersVisibleChanged` | Raised after `ColumnHeadersVisible` changed. |
+| `ForeColorChanged` | `event EventHandler ForeColorChanged` | Raised after `ForeColor` changed. |
+| `GridLineColorChanged` | `event EventHandler GridLineColorChanged` | Raised after `GridLineColor` changed. |
+| `GridLineStyleChanged` | `event EventHandler GridLineStyleChanged` | Raised after `GridLineStyle` changed. |
+| `HeaderBackColorChanged` | `event EventHandler HeaderBackColorChanged` | Raised after `HeaderBackColor` changed. |
+| `HeaderFontChanged` | `event EventHandler HeaderFontChanged` | Raised after `HeaderFont` changed. |
+| `HeaderForeColorChanged` | `event EventHandler HeaderForeColorChanged` | Raised after `HeaderForeColor` changed. |
+| `LinkColorChanged` | `event EventHandler LinkColorChanged` | Raised after `LinkColor` changed. |
+| `LinkHoverColorChanged` | `event EventHandler LinkHoverColorChanged` | Raised after `LinkHoverColor` changed. |
+| `MappingNameChanged` | `event EventHandler MappingNameChanged` | Raised after `MappingName` changed. |
+| `PreferredColumnWidthChanged` | `event EventHandler PreferredColumnWidthChanged` | Raised after `PreferredColumnWidth` changed. |
+| `PreferredRowHeightChanged` | `event EventHandler PreferredRowHeightChanged` | Raised after `PreferredRowHeight` changed. |
+| `ReadOnlyChanged` | `event EventHandler ReadOnlyChanged` | Raised after `ReadOnly` changed. |
+| `RowHeaderWidthChanged` | `event EventHandler RowHeaderWidthChanged` | Raised after `RowHeaderWidth` changed. |
+| `RowHeadersVisibleChanged` | `event EventHandler RowHeadersVisibleChanged` | Raised after `RowHeadersVisible` changed. |
+| `SelectionBackColorChanged` | `event EventHandler SelectionBackColorChanged` | Raised after `SelectionBackColor` changed. |
+| `SelectionForeColorChanged` | `event EventHandler SelectionForeColorChanged` | Raised after `SelectionForeColor` changed. |
+
+#### `DataGridTextBox`
+
+The text box a `DataGridTextBoxColumn` edits in, as `System.Windows.Forms.DataGridTextBox` (#1135).
+
+Inherits `TextBox`. Implements `IBindableComponent`, `IDisposable`, `IDropTarget`, `IWin32Window`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DataGridTextBox` | `DataGridTextBox()` |  |
+| `IsInEditOrNavigateMode` | `bool IsInEditOrNavigateMode { get; set; }` | Whether the box shows the cell unchanged; typing ends that. |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` |  |
+| `SetDataGrid` | `void SetDataGrid(DataGrid parentGrid)` | Tells the box which grid it edits in. |
+
+#### `DataGridTextBoxColumn`
+
+A text column of a `DataGrid`, as `System.Windows.Forms.DataGridTextBoxColumn` (#1135). A class deriving from it paints and edits through its overrides; the base calls paint the text and edit it in `TextBox`.
+
+Inherits `DataGridColumnStyle`. Implements `IComponent`, `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DataGridTextBoxColumn` | `DataGridTextBoxColumn()` | A text column bound to no field yet. |
+| `DataGridTextBoxColumn` | `DataGridTextBoxColumn(PropertyDescriptor prop)` | A text column of `prop`. |
+| `DataGridTextBoxColumn` | `DataGridTextBoxColumn(PropertyDescriptor prop, bool isDefault)` | A text column of `prop`, one the grid made itself or not. |
+| `DataGridTextBoxColumn` | `DataGridTextBoxColumn(PropertyDescriptor prop, string format)` | A text column of `prop` that formats its values. |
+| `DataGridTextBoxColumn` | `DataGridTextBoxColumn(PropertyDescriptor prop, string format, bool isDefault)` | A text column of `prop` that formats its values, one the grid made itself or not. |
+| `FormatInfo` | `IFormatProvider FormatInfo { get; set; }` | The culture of the values' texts; `null` for the current one. |
+| `Format` | `string Format { get; set; }` | How the column writes its values: a format string, empty for the value's own text. |
+| `TextBox` | `virtual TextBox TextBox { get; }` | The box a derived class edits in, made when it is first asked for. |
+| `Abort` | `protected override void Abort(int rowNum)` | Gives up an edit of row `rowNum`. |
+| `Commit` | `protected override bool Commit(CurrencyManager dataSource, int rowNum)` | Stores the edit of row `rowNum`; `false` when the value is refused. |
+| `ConcedeFocus` | `protected override void ConcedeFocus()` | Hides the editor after an edit ended. |
+| `Edit` | `protected override void Edit(CurrencyManager source, int rowNum, Rectangle bounds, bool readOnly, string displayText, bool cellIsVisible)` | Starts editing the cell, which may be scrolled out of view. |
+| `EndEdit` | `protected void EndEdit()` | Ends the edit without storing it. |
+| `EnterNullValue` | `protected override void EnterNullValue()` | Puts the value for nothing into the editor. |
+| `GetMinimumHeight` | `protected override int GetMinimumHeight()` | The least height of a row. |
+| `GetPreferredHeight` | `protected override int GetPreferredHeight(Graphics g, object value)` | The height a value asks for. |
+| `GetPreferredSize` | `protected override Size GetPreferredSize(Graphics g, object value)` | The size a value asks for. |
+| `HideEditBox` | `protected void HideEditBox()` | Hides the box. |
+| `PaintText` | `protected void PaintText(Graphics g, Rectangle bounds, string text, bool alignToRight)` | Paints a text in the grid's colours. |
+| `PaintText` | `protected void PaintText(Graphics g, Rectangle textBounds, string text, Brush backBrush, Brush foreBrush, bool alignToRight)` | Paints a text on a background, aligned as the column is. |
+| `Paint` | `protected override void Paint(Graphics g, Rectangle bounds, CurrencyManager source, int rowNum)` | Paints a cell in the grid's colours, from the left. |
+| `Paint` | `protected override void Paint(Graphics g, Rectangle bounds, CurrencyManager source, int rowNum, Brush backBrush, Brush foreBrush, bool alignToRight)` | Paints a cell with the row's or the selection's brushes. |
+| `Paint` | `protected override void Paint(Graphics g, Rectangle bounds, CurrencyManager source, int rowNum, bool alignToRight)` | Paints a cell in the grid's colours. |
+| `ReleaseHostedControl` | `protected override void ReleaseHostedControl()` | Lets go of an editor the grid hosted. |
+| `SetDataGridInColumn` | `protected override void SetDataGridInColumn(DataGrid value)` | Called with the grid when the column is shown in it. |
+| `UpdateUI` | `protected override void UpdateUI(CurrencyManager source, int rowNum, string displayText)` | Shows a value typed into another editor of the row. |
 
 #### `DropDownCompat`
 
@@ -187,6 +541,52 @@ The members of GDI+'s `System.Drawing.Font` that the toolkit's `Font` descriptor
 | `get_SystemFontName` | `static string get_SystemFontName(Font font)` | The name of the system font this is, as GDI+'s `Font.SystemFontName`: always empty, as no NativeForms font is one. |
 | `get_Underline` | `static bool get_Underline(Font font)` | Whether the style is underlined. |
 | `get_Unit` | `static GraphicsUnit get_Unit(Font font)` | The unit of `Size`: always `Point`, as a NativeForms font is sized in points. |
+
+#### `GridColumnStylesCollection`
+
+The columns of a `DataGridTableStyle`, as `System.Windows.Forms.GridColumnStylesCollection` (#1135).
+
+Inherits `BaseCollection`. Implements `ICollection`, `IEnumerable`, `IList`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Item` | `DataGridColumnStyle this[PropertyDescriptor propertyDesciptor] { get; }` | The column that shows `propertyDesciptor`, or `null`. |
+| `Item` | `DataGridColumnStyle this[int index] { get; }` | The column at an index. |
+| `Item` | `DataGridColumnStyle this[string columnName] { get; }` | The column of the field named `columnName`, regardless of case, or `null`. |
+| `List` | `protected override ArrayList List { get; }` | The items; a derived class returns its list, and without one the collection cannot be counted, copied or enumerated. |
+| `AddRange` | `void AddRange(params DataGridColumnStyle[] columns)` | Adds several columns. |
+| `Add` | `virtual int Add(DataGridColumnStyle column)` | Adds a column; a second one of the same field is refused. |
+| `Clear` | `void Clear()` | Takes all columns out. |
+| `Contains` | `bool Contains(DataGridColumnStyle column)` | Whether a column is in the style. |
+| `Contains` | `bool Contains(PropertyDescriptor propertyDescriptor)` | Whether a field has a column. |
+| `Contains` | `bool Contains(string name)` | Whether a field has a column. |
+| `IndexOf` | `int IndexOf(DataGridColumnStyle element)` | The place of a column, -1 when it is not in the style. |
+| `OnCollectionChanged` | `protected void OnCollectionChanged(CollectionChangeEventArgs e)` | Raises `CollectionChanged`. |
+| `RemoveAt` | `void RemoveAt(int index)` | Takes the column at an index out. |
+| `Remove` | `void Remove(DataGridColumnStyle column)` | Takes a column out. |
+| `ResetPropertyDescriptors` | `void ResetPropertyDescriptors()` | Lets go of the fields the columns show. |
+| `CollectionChanged` | `event CollectionChangeEventHandler CollectionChanged` | Raised after a column was added or removed. |
+
+#### `GridTableStylesCollection`
+
+The table styles of a `DataGrid`, as `System.Windows.Forms.GridTableStylesCollection` (#1135).
+
+Inherits `BaseCollection`. Implements `ICollection`, `IEnumerable`, `IList`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Item` | `DataGridTableStyle this[int index] { get; }` | The style at an index. |
+| `Item` | `DataGridTableStyle this[string tableName] { get; }` | The style of the table named `tableName`, regardless of case, or `null`. |
+| `List` | `protected override ArrayList List { get; }` | The items; a derived class returns its list, and without one the collection cannot be counted, copied or enumerated. |
+| `AddRange` | `virtual void AddRange(params DataGridTableStyle[] tables)` | Adds several styles. |
+| `Add` | `virtual int Add(DataGridTableStyle table)` | Adds a style; one for a table that has a style already is refused. |
+| `Clear` | `void Clear()` | Takes all styles out. |
+| `Contains` | `bool Contains(DataGridTableStyle table)` | Whether a style is in the grid. |
+| `Contains` | `bool Contains(string name)` | Whether a table has a style. |
+| `OnCollectionChanged` | `protected void OnCollectionChanged(CollectionChangeEventArgs e)` | Raises `CollectionChanged`. |
+| `RemoveAt` | `void RemoveAt(int index)` | Takes the style at an index out. |
+| `Remove` | `void Remove(DataGridTableStyle table)` | Takes a style out. |
+| `CollectionChanged` | `event CollectionChangeEventHandler CollectionChanged` | Raised after a style was added or removed. |
 
 #### `HtmlDocument`
 
@@ -446,28 +846,49 @@ Implements `ICollection`, `IEnumerable`, `IEnumerable<HtmlWindow>`, `IReadOnlyCo
 | `Item` | `HtmlWindow this[string windowId] { get; }` | The frame named `windowId`, or `null`. |
 | `GetEnumerator` | `IEnumerator<HtmlWindow> GetEnumerator()` |  |
 
+#### `ImageCodecCompat`
+
+GDI+'s encoder settings, frames and property items on the toolkit's `IImage` (#768): `Save` with an encoder and its parameters, `SaveAdd`, `SelectActiveFrame`, `PropertyItems` and `Flags`. The codecs are the package's own.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GetEncoderParameterList` | `static EncoderParameters GetEncoderParameterList(this IImage image, Guid encoder)` | The settings the encoder takes, as GDI+'s `Image.GetEncoderParameterList`. |
+| `GetFrameCount` | `static int GetFrameCount(this IImage image, FrameDimension dimension)` | How many frames the image has in the dimension; a bitmap made in memory has one in any. |
+| `GetPropertyItem` | `static PropertyItem GetPropertyItem(this IImage image, int propid)` | A copy of the property item. |
+| `RemovePropertyItem` | `static void RemovePropertyItem(this IImage image, int propid)` | Takes the property item from the image. |
+| `SaveAdd` | `static void SaveAdd(this IImage image, EncoderParameters encoderParams)` | Adds the image's active frame to the file its `Save` with `MultiFrame` began, or ends that file with `Flush`, as GDI+'s `Image.SaveAdd(parameters)`. |
+| `SaveAdd` | `static void SaveAdd(this IImage image, IImage image1, EncoderParameters encoderParams)` | Adds `image1` to the file this image's `Save` with `MultiFrame` began, as GDI+'s `Image.SaveAdd(image, parameters)`. |
+| `Save` | `static void Save(this IImage image, Stream stream, ImageCodecInfo encoder, EncoderParameters encoderParams)` | Writes the image to the stream with the encoder and its settings, as GDI+'s `Image.Save(stream, encoder, parameters)`: a JPEG's quality, transformation and tables, a TIFF's compression and colour depth, and `MultiFrame` to add further frames with `SaveAdd`. |
+| `Save` | `static void Save(this IImage image, string filename, ImageCodecInfo encoder, EncoderParameters encoderParams)` | Writes the image to the file with the encoder and its settings, as GDI+'s `Image.Save(filename, encoder, parameters)`; see `Save(Stream, ImageCodecInfo, EncoderParameters)`. |
+| `SelectActiveFrame` | `static int SelectActiveFrame(this IImage image, FrameDimension dimension, int frameIndex)` | Makes the frame the one the image draws, gives its pixels and property items of, and is saved with, as GDI+'s `Image.SelectActiveFrame`: a page of a TIFF, which gives the image its size too, or a frame of an animated GIF. |
+| `SetPropertyItem` | `static void SetPropertyItem(this IImage image, PropertyItem propitem)` | Gives the image a copy of the item, in place of one of the same id; `Save` writes it into the formats that hold it. |
+| `get_Flags` | `static int get_Flags(IImage image)` | What the image is, as GDI+'s `Image.Flags`: a combination of `ImageFlags`. |
+| `get_FrameDimensionsList` | `static Guid[] get_FrameDimensionsList(IImage image)` | The GUID of the dimension the image's frames lie in: the time for a GIF, pages for any other. |
+| `get_PropertyIdList` | `static int[] get_PropertyIdList(IImage image)` | The ids of the image's property items. |
+| `get_PropertyItems` | `static PropertyItem[] get_PropertyItems(IImage image)` | Copies of the image's property items: the Exif fields of a JPEG, the fields of a TIFF, the frame delays of a GIF and what else GDI+ reads from a file. |
+
 #### `ImageCompat`
 
 The members of GDI+'s `System.Drawing.Image` and `Bitmap` that the toolkit's `IImage` does not carry (#768): loading from a file or stream, `Clone`, and `GetPixel`/`SetPixel`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `Clone` | `static IImage Clone(this IImage image)` | A copy, as GDI+'s `Image.Clone()`: of a loaded image a new bitmap of its pixels, of an off-screen surface a new surface with the same picture, which can be drawn on in its turn. An image that gives no pixels (an animated one) is its own copy, as it never changes. |
-| `FromFile` | `static IImage FromFile(string filename)` | Loads the image in the file, as GDI+'s `Image.FromFile`: PNG, BMP, JPEG, GIF, ICO, CUR, ANI or PCX, decoded in-house (`ImageDecoder`) into the running backend's bitmap; an animated GIF or ANI becomes an `AnimatedImage`, which the toolkit's controls animate. |
+| `Clone` | `static IImage Clone(this IImage image)` | A copy, as GDI+'s `Image.Clone()`: of a loaded image a new bitmap of its pixels, of an off-screen surface a new surface with the same picture, which can be drawn on in its turn. Its file format and property items go with it. An animated image is its own copy, as it never changes. |
+| `FromFile` | `static IImage FromFile(string filename)` | Loads the image in the file, as GDI+'s `Image.FromFile`: PNG, BMP, JPEG, GIF, TIFF, ICO, CUR, ANI or PCX, decoded in-house (`ImageDecoder`) into the running backend's bitmap; an animated GIF or ANI becomes an `AnimatedImage`, which the toolkit's controls animate, and a TIFF of several pages one that shows the page `SelectActiveFrame` chose. |
 | `FromFile` | `static IImage FromFile(string filename, bool useEmbeddedColorManagement)` | Loads the image in the file, as `FromFile(string)`; colour profiles are not applied. |
 | `FromStream` | `static IImage FromStream(Stream stream)` | Loads the image the stream holds from its current position, as GDI+'s `Image.FromStream`; see `FromFile`. |
 | `FromStream` | `static IImage FromStream(Stream stream, bool useEmbeddedColorManagement)` | Loads the image the stream holds; colour profiles are not applied. |
 | `FromStream` | `static IImage FromStream(Stream stream, bool useEmbeddedColorManagement, bool validateImageData)` | Loads the image the stream holds; colour profiles are not applied, and the data is always checked. |
 | `GetPixel` | `static Color GetPixel(this IImage image, int x, int y)` | The colour of the pixel, as GDI+'s `Bitmap.GetPixel`. |
 | `Save` | `static void Save(this IImage image, Stream outputStream)` | Writes the icon to the stream as an icon file of one PNG entry, as GDI+'s `Icon.Save(stream)`. |
-| `Save` | `static void Save(this IImage image, Stream stream, ImageFormat format)` | Writes the image to the stream in `format`, as GDI+'s `Image.Save(stream, format)`, encoded in-house (`ImageEncoder`): PNG (and `MemoryBmp` as PNG), a 32-bit BMP that keeps the alpha, or an icon of one PNG entry. |
-| `Save` | `static void Save(this IImage image, string filename)` | Writes the image to the file as PNG, as GDI+'s `Image.Save(filename)` writes a bitmap made in memory. |
+| `Save` | `static void Save(this IImage image, Stream stream, ImageFormat format)` | Writes the image to the stream in `format`, as GDI+'s `Image.Save(stream, format)`, encoded in-house: PNG (and `MemoryBmp` as PNG), a baseline JPEG at GDI+'s default quality, a GIF of 256 colours, a TIFF compressed with LZW, a BMP whose 32-bit pixels keep the alpha, or an icon of one PNG entry. PNG, BMP, GIF and TIFF keep an indexed image's palette; an animated GIF that was loaded is written back as it was. |
+| `Save` | `static void Save(this IImage image, string filename)` | Writes the image to the file in the format it was loaded from, as GDI+'s `Image.Save(filename)`; as PNG where GDI+ has no encoder for that. |
 | `Save` | `static void Save(this IImage image, string filename, ImageFormat format)` | Writes the image to the file in `format`, as GDI+'s `Image.Save(filename, format)`; see `Save(Stream, ImageFormat)`. |
 | `SetPixel` | `static void SetPixel(this IImage image, int x, int y, Color color)` | Sets the pixel's colour, as GDI+'s `Bitmap.SetPixel`, on an off-screen surface (`Bitmaps.Create`, an imported `new Bitmap(width, height)`). A surface is opaque: a translucent colour is blended over the pixel there. |
 | `ToBitmap` | `static IImage ToBitmap(this IImage image)` | The icon as a bitmap, as GDI+'s `Icon.ToBitmap()`: a copy of its pixels that keeps the transparency (see `Clone`). Draw on a `Bitmaps.Create(icon)` copy instead where the bitmap is drawn on. |
 | `get_HorizontalResolution` | `static float get_HorizontalResolution(IImage image)` | 96 dots per inch, as GDI+ gives a bitmap made in memory: NativeForms draws images pixel for pixel. |
 | `get_PhysicalDimension` | `static SizeF get_PhysicalDimension(IImage image)` | The size as GDI+'s `Image.PhysicalDimension` gives it for a bitmap: in pixels. |
-| `get_RawFormat` | `static ImageFormat get_RawFormat(IImage image)` | `MemoryBmp`: NativeForms keeps no file format with an image, as GDI+ answers for a bitmap made in memory. |
+| `get_RawFormat` | `static ImageFormat get_RawFormat(IImage image)` | The format of the file the image was loaded from, as GDI+'s `Image.RawFormat`; `MemoryBmp` for a bitmap made in memory. |
 | `get_Size` | `static Size get_Size(IImage image)` | The width and height in pixels, as GDI+'s `Image.Size`. |
 | `get_Tag` | `static object get_Tag(IImage image)` | Any object the code keeps with the image, as GDI+'s `Image.Tag`; it lives as long as the image. |
 | `get_VerticalResolution` | `static float get_VerticalResolution(IImage image)` | 96 dots per inch, as GDI+ gives a bitmap made in memory: NativeForms draws images pixel for pixel. |
@@ -479,14 +900,23 @@ GDI+'s image edits on the toolkit's `IImage` (#768). A NativeForms image never c
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `Clone` | `static IImage Clone(this IImage image, Rectangle rect, PixelFormat format)` | The pixels of `rect` as a new image, as GDI+'s `Bitmap.Clone(rectangle, format)`; it is 32-bit whatever the format. |
+| `Clone` | `static IImage Clone(this IImage image, Rectangle rect, PixelFormat format)` | The pixels of `rect` as a new image, as GDI+'s `Bitmap.Clone(rectangle, format)`, converted to the format with its nearest colours. |
 | `Clone` | `static IImage Clone(this IImage image, RectangleF rect, PixelFormat format)` | The pixels of `rect`, rounded out to whole pixels, as a new image; see `Clone(Rectangle, PixelFormat)`. |
 | `GetBounds` | `static RectangleF GetBounds(this IImage image, ref GraphicsUnit pageUnit)` | The image's bounds in pixels, as GDI+'s `Image.GetBounds` gives them for a bitmap. |
-| `GetThumbnailImage` | `static IImage GetThumbnailImage(this IImage image, int thumbWidth, int thumbHeight, Func<bool> callback, nint callbackData)` | The image scaled to `thumbWidth` × `thumbHeight`, as GDI+'s `Image.GetThumbnailImage`: each pixel the average of those it covers. The callback is never called, as GDI+ never calls it either. |
+| `GetThumbnailImage` | `static IImage GetThumbnailImage(this IImage image, int thumbWidth, int thumbHeight, GetThumbnailImageAbort callback, nint callbackData)` | The image scaled to `thumbWidth` × `thumbHeight`, as GDI+'s `Image.GetThumbnailImage`: each pixel the average of those it covers. The callback is never called, as GDI+ never calls it either. |
 | `MadeTransparent` | `static IImage MadeTransparent(this IImage image)` | The image with the colour of its bottom-left pixel made transparent, as GDI+'s `Bitmap.MakeTransparent()` leaves it. |
 | `MadeTransparent` | `static IImage MadeTransparent(this IImage image, Color transparentColor)` | The image with every pixel of `transparentColor` made transparent, as GDI+'s `Bitmap.MakeTransparent(color)` leaves it. |
 | `RotateFlipped` | `static IImage RotateFlipped(this IImage image, RotateFlipType rotateFlipType)` | The image turned and flipped as `rotateFlipType` says, as GDI+'s `Image.RotateFlip` leaves it. |
 | `SetResolution` | `static void SetResolution(this IImage image, float xDpi, float yDpi)` | Does nothing: NativeForms draws images pixel for pixel, and every image reads 96 dots per inch. |
+
+#### `ImageEffectsCompat`
+
+GDI+'s `Bitmap.ApplyEffect` on the toolkit's `IImage` (#768). `ApplyEffect` changes an off-screen bitmap (`Bitmaps`) in place; a loaded image never changes, so the importer assigns what `WithEffect` returns.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ApplyEffect` | `static void ApplyEffect(this IImage image, Effect effect, Rectangle area = null)` | Runs `effect` over `area` of an off-screen bitmap, over all of it for an empty rectangle, as GDI+'s `Bitmap.ApplyEffect`. The bitmap is opaque: where an effect leaves a pixel translucent it shows white behind it. |
+| `WithEffect` | `static IImage WithEffect(this IImage image, Effect effect, Rectangle area = null)` | The image after `effect` ran over `area` of it, over all of it for an empty rectangle: a new image, or the image itself, changed in place, when it is an off-screen bitmap. |
 
 #### `ListViewDrawCompat`
 
@@ -511,7 +941,7 @@ GDI+'s direct pixel access on the toolkit's `IImage` (#768): `LockBits`/`UnlockB
 | `LockBits` | `static BitmapData LockBits(this IImage image, Rectangle rect, ImageLockMode flags, PixelFormat format)` | The pixels of `rect` in `format`, as GDI+'s `Bitmap.LockBits`: a buffer to read and, on an off-screen bitmap, to write. Hand it back to `UnlockBits`. |
 | `LockBits` | `static BitmapData LockBits(this IImage image, Rectangle rect, ImageLockMode flags, PixelFormat format, BitmapData bitmapData)` | The pixels of `rect` into `bitmapData`, as GDI+'s `Bitmap.LockBits` with a caller's buffer: with `UserInputBuffer` its `Scan0` and `Stride` are used as they are. |
 | `UnlockBits` | `static void UnlockBits(this IImage image, BitmapData bitmapdata)` | Ends a `LockBits`, as GDI+'s `Bitmap.UnlockBits`: what was written into a buffer locked for writing goes into the off-screen bitmap, and a buffer `LockBits` allocated is freed. |
-| `get_PixelFormat` | `static PixelFormat get_PixelFormat(IImage image)` | `Format32bppArgb`: every NativeForms image is 32-bit ARGB, as GDI+ makes a bitmap in memory. |
+| `get_PixelFormat` | `static PixelFormat get_PixelFormat(IImage image)` | The format an off-screen bitmap was made in or an image was converted to; `Format32bppArgb` for any other, as the toolkit draws 32-bit ARGB. |
 
 #### `MenuCompat`
 
@@ -537,6 +967,7 @@ The members of the .NET Framework `Menu`, `MainMenu`, `ContextMenu` and `MenuIte
 | `MergeMenu` | `static void MergeMenu(this ToolStripMenuItem item, IToolStrip source)` | Merges copies of a strip's items into the item's drop-down items; see `MergeMenu` of a strip. |
 | `MergeMenu` | `static void MergeMenu(this ToolStripMenuItem item, ToolStripMenuItem source)` | Merges copies of `source`'s drop-down items into the item's, as WinForms' `MenuItem.MergeMenu(MenuItem)`; see `MergeMenu` of a strip. |
 | `MergeMenu` | `static void MergeMenu(this ToolStripMenuItem item, object source)` | Merges copies of the items of a menu written as `object` (a `Menu` variable becomes one) into the item's drop-down items: a menu item's drop-down items or a strip's items. |
+| `SetUp` | `static T SetUp<T>(T item, MergeAction mergeType, int mergeOrder, Keys shortcut, string text, EventHandler onClick, EventHandler onPopup, EventHandler onSelect, ToolStripItem[] items)` | Gives an item what the eight-argument constructor of the removed `MenuItem` took, and returns it; the import writes that constructor as this call on a new item (#1020). |
 | `get_DefaultItem` | `static bool get_DefaultItem(ToolStripMenuItem item)` | Whether the item is the menu's default item, as WinForms' `MenuItem.DefaultItem`: it is shown in the bold menu font (`Font`). Windows also runs the default item on a double click of its parent; the toolkit does not. |
 | `get_IsParent` | `static bool get_IsParent(IToolStrip menu)` | Whether the strip holds items, as WinForms' `Menu.IsParent`. |
 | `get_IsParent` | `static bool get_IsParent(ToolStripMenuItem item)` | Whether the item holds drop-down items, as WinForms' `Menu.IsParent`. |
@@ -549,6 +980,39 @@ The members of the .NET Framework `Menu`, `MainMenu`, `ContextMenu` and `MenuIte
 | `set_MdiList` | `static void set_MdiList(ToolStripMenuItem item, bool value)` | Whether the item lists the MDI children of the form, as WinForms' `MenuItem.MdiList`: it is the `MdiWindowListItem` of the menu strip it is on. Set it once the item is on the menu strip; on an item that is not, setting it changes nothing. |
 | `set_Name` | `static void set_Name(ToolStripDropDown menu, string value)` | The name the code gave the context menu, as WinForms' `Menu.Name`; a menu strip and a menu item have a `Name` of their own. Kept beside the drop-down, so one without a name pays nothing. |
 
+#### `NavigateEventArgs`
+
+Which way a grid navigated, as `System.Windows.Forms.NavigateEventArgs` (#1135).
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `NavigateEventArgs` | `NavigateEventArgs(bool isForward)` | Which way a grid navigated, as `System.Windows.Forms.NavigateEventArgs` (#1135). |
+| `Forward` | `bool Forward { get; }` | Whether it went to related rows rather than back. |
+
+#### `NavigateEventHandler`
+
+Handles a grid's navigation, as `System.Windows.Forms.NavigateEventHandler` (#1135).
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `NavigateEventHandler` | `void NavigateEventHandler(object sender, NavigateEventArgs ne)` | Handles a grid's navigation, as `System.Windows.Forms.NavigateEventHandler` (#1135). |
+
+#### `PaletteCompat`
+
+GDI+'s palettes and format conversions on the toolkit's `IImage` (#768). The toolkit draws 32-bit pixels; the package keeps an image's GDI+ format, palette and indices beside it, so an 8-bit bitmap can be locked, written and recoloured by its palette. An off-screen bitmap (`Bitmaps`) changes in place; a loaded image never changes, so the importer assigns what `WithFormat` and `WithPalette` return.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ConvertFormat` | `static void ConvertFormat(this IImage image, PixelFormat format)` | Changes an off-screen bitmap to another format, as GDI+'s `Bitmap.ConvertFormat(format)`: to an indexed one with the palette that suits it best and error diffusion. |
+| `ConvertFormat` | `static void ConvertFormat(this IImage image, PixelFormat format, DitherType ditherType, PaletteType paletteType = 0, ColorPalette palette = null, float alphaThresholdPercent = 0)` | Changes an off-screen bitmap to another format, as GDI+'s `Bitmap.ConvertFormat`; see `WithFormat`. |
+| `WithFormat` | `static IImage WithFormat(this IImage image, PixelFormat format)` | The image in another format, as GDI+'s `Bitmap.ConvertFormat(format)` leaves it: a new image, or the image itself, changed in place, when it is an off-screen bitmap. |
+| `WithFormat` | `static IImage WithFormat(this IImage image, PixelFormat format, DitherType ditherType, PaletteType paletteType = 0, ColorPalette palette = null, float alphaThresholdPercent = 0)` | The image in another format, as GDI+'s `Bitmap.ConvertFormat` leaves it: a new image, or the image itself, changed in place, when it is an off-screen bitmap. |
+| `WithPalette` | `static IImage WithPalette(this IImage image, ColorPalette palette)` | The image with another palette: a new image, or the image itself where setting its `Palette` does it. |
+| `get_Palette` | `static ColorPalette get_Palette(IImage image)` | The colours of an indexed image, as GDI+'s `Image.Palette`: a copy, empty for any other image. Setting it recolours an off-screen bitmap. |
+| `set_Palette` | `static void set_Palette(IImage image, ColorPalette value)` | The colours of an indexed image, as GDI+'s `Image.Palette`: a copy, empty for any other image. Setting it recolours an off-screen bitmap. |
+
 #### `PrintingCompat`
 
 The members of `System.Drawing.Printing.PrinterSettings` that take GDI+ types the toolkit does not have (#767).
@@ -560,12 +1024,17 @@ The members of `System.Drawing.Printing.PrinterSettings` that take GDI+ types th
 
 #### `StatusBarCompat`
 
-`StatusBarPanel.MinWidth` of the removed status bar (#762) on the status label it becomes: the narrowest a panel of a fixed width gets. Raising it widens such a label that is narrower.
+What the removed status bar (#762) had and the status strip it becomes does not: `StatusBar.ShowPanels`, `StatusBar.PanelClick` of every mouse button (#1135), and `StatusBarPanel.MinWidth`, the narrowest a panel of a fixed width gets. Raising it widens such a label that is narrower.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `AddPanelClick` | `static void AddPanelClick(StatusStrip bar, StatusBarPanelClickEventHandler handler, ToolStripStatusLabel text = null)` | Calls `handler` for a click of any mouse button on a label of the bar, as WinForms' `StatusBar.PanelClick`. |
+| `RemovePanelClick` | `static void RemovePanelClick(StatusStrip bar, StatusBarPanelClickEventHandler handler)` | Takes a handler `AddPanelClick` added away again. |
+| `SetShowPanels` | `static void SetShowPanels(StatusStrip bar, ToolStripStatusLabel text, bool value)` | Sets `ShowPanels` of a bar whose text a label of its own shows, as the import gives one in `InitializeComponent`: that label and the other items take turns. |
 | `get_MinWidth` | `static int get_MinWidth(ToolStripStatusLabel label)` | The narrowest the label gets while it has a fixed width (`AutoSize` off and no `Spring`); 10 unless set. |
+| `get_ShowPanels` | `static bool get_ShowPanels(StatusStrip bar)` | Whether the bar shows its items, as WinForms' `StatusBar.ShowPanels`; while it is `false` they are hidden, added ones too, and the bar shows its `Text`. A status strip shows its items until this is set. |
 | `set_MinWidth` | `static void set_MinWidth(ToolStripStatusLabel label, int value)` | The narrowest the label gets while it has a fixed width (`AutoSize` off and no `Spring`); 10 unless set. |
+| `set_ShowPanels` | `static void set_ShowPanels(StatusStrip bar, bool value)` | Whether the bar shows its items, as WinForms' `StatusBar.ShowPanels`; while it is `false` they are hidden, added ones too, and the bar shows its `Text`. A status strip shows its items until this is set. |
 
 #### `StatusBarPanelAutoSize`
 
@@ -586,6 +1055,25 @@ The border of a removed `StatusBarPanel` (#762); the importer translates it to t
 | `None` | `1` | No border. |
 | `Raised` | `2` | A raised border on all sides. |
 | `Sunken` | `3` | A sunken border on all sides, the panel's default. |
+
+#### `StatusBarPanelClickEventArgs`
+
+A click on a panel of a removed `StatusBar`, as `System.Windows.Forms.StatusBarPanelClickEventArgs` (#1135): the status label the panel became, and the button, clicks and place in the bar.
+
+Inherits `MouseEventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `StatusBarPanelClickEventArgs` | `StatusBarPanelClickEventArgs(ToolStripStatusLabel statusBarPanel, MouseButtons button, int clicks, int x, int y)` | A click on `statusBarPanel`. |
+| `StatusBarPanel` | `ToolStripStatusLabel StatusBarPanel { get; }` | The label clicked. |
+
+#### `StatusBarPanelClickEventHandler`
+
+Handles a click on a panel, as `System.Windows.Forms.StatusBarPanelClickEventHandler` (#1135).
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `StatusBarPanelClickEventHandler` | `void StatusBarPanelClickEventHandler(object sender, StatusBarPanelClickEventArgs e)` | Handles a click on a panel, as `System.Windows.Forms.StatusBarPanelClickEventHandler` (#1135). |
 
 #### `StatusBarPanelStyle`
 
@@ -726,7 +1214,22 @@ WinForms' `System.Windows.Forms.WebBrowserRefreshOption`: how thoroughly a page 
 
 ### Namespace `Hawkynt.NativeForms.WinForms.Drawing`
 
-[`BitmapData`](#bitmapdata) · [`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Border3DSide`](#border3dside) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`BufferedGraphics`](#bufferedgraphics) · [`BufferedGraphicsContext`](#bufferedgraphicscontext) · [`BufferedGraphicsManager`](#bufferedgraphicsmanager) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonRenderer`](#buttonrenderer) · [`ButtonState`](#buttonstate) · [`CaptionButton`](#captionbutton) · [`CharacterRange`](#characterrange) · [`CheckBoxRenderer`](#checkboxrenderer) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`ComboBoxRenderer`](#comboboxrenderer) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`CoordinateSpace`](#coordinatespace) · [`DashCap`](#dashcap) · [`FontFamily`](#fontfamily) · [`GenericFontFamilies`](#genericfontfamilies) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`GroupBoxRenderer`](#groupboxrenderer) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`Icons`](#icons) · [`ImageAnimator`](#imageanimator) · [`ImageFormat`](#imageformat) · [`ImageLockMode`](#imagelockmode) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`MenuGlyph`](#menuglyph) · [`PathData`](#pathdata) · [`PathGradientBrush`](#pathgradientbrush) · [`PathPointType`](#pathpointtype) · [`Pen`](#pen) · [`PenAlignment`](#penalignment) · [`PenType`](#pentype) · [`Pens`](#pens) · [`PixelFormat`](#pixelformat) · [`PixelOffsetMode`](#pixeloffsetmode) · [`ProgressBarRenderer`](#progressbarrenderer) · [`RadioButtonRenderer`](#radiobuttonrenderer) · [`Region`](#region) · [`RotateFlipType`](#rotatefliptype) · [`ScrollBarRenderer`](#scrollbarrenderer) · [`ScrollButton`](#scrollbutton) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StockIconId`](#stockiconid) · [`StockIconOptions`](#stockiconoptions) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemFonts`](#systemfonts) · [`SystemPens`](#systempens) · [`TabRenderer`](#tabrenderer) · [`TextBoxRenderer`](#textboxrenderer) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`TrackBarRenderer`](#trackbarrenderer) · [`WrapMode`](#wrapmode)
+[`AdjustableArrowCap`](#adjustablearrowcap) · [`BitmapData`](#bitmapdata) · [`Bitmaps`](#bitmaps) · [`BlackSaturationCurveEffect`](#blacksaturationcurveeffect) · [`Blend`](#blend) · [`BlurEffect`](#blureffect) · [`Border3DSide`](#border3dside) · [`BrightnessContrastEffect`](#brightnesscontrasteffect) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`BufferedGraphics`](#bufferedgraphics) · [`BufferedGraphicsContext`](#bufferedgraphicscontext) · [`BufferedGraphicsManager`](#bufferedgraphicsmanager) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonRenderer`](#buttonrenderer) · [`ButtonState`](#buttonstate) · [`CaptionButton`](#captionbutton) · [`CharacterRange`](#characterrange) · [`CheckBoxRenderer`](#checkboxrenderer) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBalanceEffect`](#colorbalanceeffect) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorCurveEffect`](#colorcurveeffect) · [`ColorLookupTableEffect`](#colorlookuptableeffect) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixEffect`](#colormatrixeffect) · [`ColorMatrixFlag`](#colormatrixflag) · [`ColorMode`](#colormode) · [`ColorPalette`](#colorpalette) · [`CombineMode`](#combinemode) · [`ComboBoxRenderer`](#comboboxrenderer) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ContrastCurveEffect`](#contrastcurveeffect) · [`ControlPaint`](#controlpaint) · [`CoordinateSpace`](#coordinatespace) · [`CurveChannel`](#curvechannel) · [`CustomLineCap`](#customlinecap) · [`DashCap`](#dashcap) · [`DensityCurveEffect`](#densitycurveeffect) · [`DitherType`](#dithertype) · [`DrawImageAbort`](#drawimageabort) · [`Effect`](#effect) · [`Encoder`](#encoder) · [`EncoderParameter`](#encoderparameter) · [`EncoderParameterValueType`](#encoderparametervaluetype) · [`EncoderParameters`](#encoderparameters) · [`EncoderValue`](#encodervalue) · [`ExposureCurveEffect`](#exposurecurveeffect) · [`FlushIntention`](#flushintention) · [`FontCollection`](#fontcollection) · [`FontConverter`](#fontconverter) · [`FontFamily`](#fontfamily) · [`FontNameConverter`](#fontnameconverter) · [`FontUnitConverter`](#fontunitconverter) · [`FrameDimension`](#framedimension) · [`GenericFontFamilies`](#genericfontfamilies) · [`GetThumbnailImageAbort`](#getthumbnailimageabort) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPathIterator`](#graphicspathiterator) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`GrayScaleEffect`](#grayscaleeffect) · [`GroupBoxRenderer`](#groupboxrenderer) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HighlightCurveEffect`](#highlightcurveeffect) · [`HotkeyPrefix`](#hotkeyprefix) · [`IconConverter`](#iconconverter) · [`Icons`](#icons) · [`ImageAnimator`](#imageanimator) · [`ImageCodecFlags`](#imagecodecflags) · [`ImageCodecInfo`](#imagecodecinfo) · [`ImageConverter`](#imageconverter) · [`ImageFlags`](#imageflags) · [`ImageFormat`](#imageformat) · [`ImageFormatConverter`](#imageformatconverter) · [`ImageLockMode`](#imagelockmode) · [`InstalledFontCollection`](#installedfontcollection) · [`InterpolationMode`](#interpolationmode) · [`InvertEffect`](#inverteffect) · [`LevelsEffect`](#levelseffect) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`MatrixOrder`](#matrixorder) · [`MenuGlyph`](#menuglyph) · [`MidtoneCurveEffect`](#midtonecurveeffect) · [`PaletteFlags`](#paletteflags) · [`PaletteType`](#palettetype) · [`PathData`](#pathdata) · [`PathPointType`](#pathpointtype) · [`Pen`](#pen) · [`PenAlignment`](#penalignment) · [`PenType`](#pentype) · [`Pens`](#pens) · [`PixelFormat`](#pixelformat) · [`PixelOffsetMode`](#pixeloffsetmode) · [`PrivateFontCollection`](#privatefontcollection) · [`ProgressBarRenderer`](#progressbarrenderer) · [`PropertyItem`](#propertyitem) · [`QualityMode`](#qualitymode) · [`RadioButtonRenderer`](#radiobuttonrenderer) · [`Region`](#region) · [`RegionData`](#regiondata) · [`RotateFlipType`](#rotatefliptype) · [`ScrollBarRenderer`](#scrollbarrenderer) · [`ScrollButton`](#scrollbutton) · [`SepiaEffect`](#sepiaeffect) · [`ShadowCurveEffect`](#shadowcurveeffect) · [`SharpenEffect`](#sharpeneffect) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StockIconId`](#stockiconid) · [`StockIconOptions`](#stockiconoptions) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemFonts`](#systemfonts) · [`SystemPens`](#systempens) · [`TabRenderer`](#tabrenderer) · [`TableEffect`](#tableeffect) · [`TextBoxRenderer`](#textboxrenderer) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`TintEffect`](#tinteffect) · [`TrackBarRenderer`](#trackbarrenderer) · [`VividEffect`](#vivideffect) · [`WarpMode`](#warpmode) · [`WhiteSaturationCurveEffect`](#whitesaturationcurveeffect) · [`WrapMode`](#wrapmode)
+
+#### `AdjustableArrowCap`
+
+GDI+'s `System.Drawing.Drawing2D.AdjustableArrowCap`: an arrow head, `Width` by `Height` pen widths large.
+
+Inherits `CustomLineCap`. Implements `ICloneable`, `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `AdjustableArrowCap` | `AdjustableArrowCap(float width, float height)` | A filled arrow head. |
+| `AdjustableArrowCap` | `AdjustableArrowCap(float width, float height, bool isFilled)` | An arrow head, filled or of two lines. |
+| `Filled` | `bool Filled { get; set; }` | Whether it is filled. |
+| `Height` | `float Height { get; set; }` | The height in pen widths. |
+| `MiddleInset` | `float MiddleInset { get; set; }` | How far, in pen widths, the middle of the arrow's back lies inside it. |
+| `Width` | `float Width { get; set; }` | The width in pen widths. |
 
 #### `BitmapData`
 
@@ -754,9 +1257,23 @@ GDI+'s `new Bitmap(width, height)`: an off-screen bitmap of the running backend 
 | `Create` | `static IBitmapSurface Create(int width, int height)` | A white bitmap of `width` × `height` pixels. |
 | `Create` | `static IBitmapSurface Create(int width, int height, Color background)` | A bitmap of `width` × `height` pixels filled with the opaque `background`. |
 | `Create` | `static IBitmapSurface Create(int width, int height, Graphics graphics)` | A white bitmap of `width` × `height` pixels, as GDI+'s `new Bitmap(width, height, graphics)`, which takes the resolution of `graphics`: every NativeForms surface is at 96 DPI, so it is the plain off-screen bitmap. |
-| `Create` | `static IBitmapSurface Create(int width, int height, PixelFormat format)` | A white bitmap of `width` × `height` pixels, as GDI+'s `new Bitmap(width, height, format)`: it holds 32-bit pixels whatever the format, which `LockBits` converts to the format asked. |
+| `Create` | `static IBitmapSurface Create(int width, int height, PixelFormat format)` | A bitmap of `width` × `height` pixels, as GDI+'s `new Bitmap(width, height, format)`: white in a format with alpha, whose pixels GDI+ starts transparent, and black in any other, as in GDI+. It draws 32-bit pixels whatever the format; in an indexed one it keeps the palette indices beside them, which `LockBits` gives and `Palette` recolours. |
+| `Create` | `static IBitmapSurface Create(int width, int height, int stride, PixelFormat format, nint scan0)` | A bitmap over the caller's pixels, as GDI+'s `new Bitmap(width, height, stride, format, scan0)`: rows of `stride` bytes from `scan0` on, upwards when it is negative. What is written there later shows when the bitmap is next drawn or read through this package, what is drawn on the bitmap is written there once its `Graphics` is flushed or disposed. A control shows the bitmap itself: call `Refresh` before invalidating it. The memory must stay as long as the bitmap is used. |
 | `FromFile` | `static IImage FromFile(string filename)` | The image in the file, as GDI+'s `new Bitmap(filename)`; see `IImage.FromFile` of `ImageCompat`. |
+| `FromResource` | `static IImage FromResource(Type type, string resource)` | The image in the resource `resource` next to `type`, as GDI+'s `new Bitmap(type, resource)`: its name is the type's namespace, a dot and `resource`. |
 | `FromStream` | `static IImage FromStream(Stream stream)` | The image the stream holds, as GDI+'s `new Bitmap(stream)`; see `IImage.FromStream` of `ImageCompat`. |
+| `Refresh` | `static void Refresh(IImage image)` | Takes up what was written into the memory `image` lies over, for a control that shows it; does nothing for any other image. |
+
+#### `BlackSaturationCurveEffect`
+
+GDI+'s black saturation: the value that becomes black, everything above stretched.
+
+Inherits `ColorCurveEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BlackSaturationCurveEffect` | `BlackSaturationCurveEffect(CurveChannel channel, int blackSaturation)` | GDI+'s black saturation: the value that becomes black, everything above stretched. |
+| `BlackSaturation` | `int BlackSaturation { get; }` | The value that becomes black. |
 
 #### `Blend`
 
@@ -768,6 +1285,18 @@ GDI+'s `System.Drawing.Drawing2D.Blend`: how much of the far colour a gradient h
 | `Blend` | `Blend(int count)` | `count` factors and positions, all zero. |
 | `Factors` | `float[] Factors { get; set; }` | The share of the far colour, 0 to 1, at each position. |
 | `Positions` | `float[] Positions { get; set; }` | The positions, 0 to 1, ascending. |
+
+#### `BlurEffect`
+
+GDI+'s Gaussian blur.
+
+Inherits `Effect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BlurEffect` | `BlurEffect(float radius, bool expandEdge)` | Makes the effect; a radius of 0 changes nothing. |
+| `ExpandEdge` | `bool ExpandEdge { get; }` | Whether the edges fade out. |
+| `Radius` | `float Radius { get; }` | The radius in pixels. |
 
 #### `Border3DSide`
 
@@ -781,6 +1310,18 @@ WinForms' `System.Windows.Forms.Border3DSide`: the sides `ControlPaint.DrawBorde
 | `Bottom` | `8` | The bottom side. |
 | `Middle` | `2048` | The inside, filled in the control colour. |
 | `All` | `2063` | Every side and the inside. |
+
+#### `BrightnessContrastEffect`
+
+GDI+'s brightness and contrast.
+
+Inherits `TableEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BrightnessContrastEffect` | `BrightnessContrastEffect(int brightnessLevel, int contrastLevel)` | Makes the effect; 0 changes nothing. |
+| `BrightnessLevel` | `int BrightnessLevel { get; }` | The brightness, -255 to 255. |
+| `ContrastLevel` | `int ContrastLevel { get; }` | The contrast, -100 to 100. |
 
 #### `Brush`
 
@@ -1080,6 +1621,19 @@ GDI+'s `System.Drawing.Imaging.ColorAdjustType`: which kind of drawing a colour 
 | `Count` | `5` | The number of kinds; not a kind itself. |
 | `Any` | `6` | Reserved; not a kind itself. |
 
+#### `ColorBalanceEffect`
+
+GDI+'s colour balance: each channel made weaker or stronger.
+
+Inherits `TableEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ColorBalanceEffect` | `ColorBalanceEffect(int cyanRed, int magentaGreen, int yellowBlue)` | Makes the effect; each amount is -100 (toward the first colour) to 100 (toward the second), 0 changes nothing. |
+| `CyanRed` | `int CyanRed { get; }` | From cyan (-100) to red (100). |
+| `MagentaGreen` | `int MagentaGreen { get; }` | From magenta (-100) to green (100). |
+| `YellowBlue` | `int YellowBlue { get; }` | From yellow (-100) to blue (100). |
+
 #### `ColorBlend`
 
 GDI+'s `System.Drawing.Drawing2D.ColorBlend`: the colours of a gradient of several colours and where they are.
@@ -1103,6 +1657,31 @@ GDI+'s `System.Drawing.Imaging.ColorChannelFlag`: a CMYK output channel.
 | `ColorChannelK` | `3` | Black. |
 | `ColorChannelLast` | `4` | The last selected channel. |
 
+#### `ColorCurveEffect`
+
+The base of GDI+'s curve effects: one adjustment of the tone curve of one or all channels.
+
+Inherits `TableEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Channel` | `CurveChannel Channel { get; }` | The channel adjusted. |
+
+#### `ColorLookupTableEffect`
+
+GDI+'s lookup tables, one for each channel.
+
+Inherits `TableEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ColorLookupTableEffect` | `ColorLookupTableEffect(ReadOnlySpan<byte> redLookupTable, ReadOnlySpan<byte> greenLookupTable, ReadOnlySpan<byte> blueLookupTable, ReadOnlySpan<byte> alphaLookupTable)` | Makes the effect from tables of up to 256 entries; missing entries are 0. |
+| `ColorLookupTableEffect` | `ColorLookupTableEffect(byte[] redLookupTable, byte[] greenLookupTable, byte[] blueLookupTable, byte[] alphaLookupTable)` | Makes the effect from tables of up to 256 entries; missing entries are 0. |
+| `AlphaLookupTable` | `ReadOnlyMemory<byte> AlphaLookupTable { get; }` | The alpha table, 256 entries. |
+| `BlueLookupTable` | `ReadOnlyMemory<byte> BlueLookupTable { get; }` | The blue table, 256 entries. |
+| `GreenLookupTable` | `ReadOnlyMemory<byte> GreenLookupTable { get; }` | The green table, 256 entries. |
+| `RedLookupTable` | `ReadOnlyMemory<byte> RedLookupTable { get; }` | The red table, 256 entries. |
+
 #### `ColorMap`
 
 GDI+'s `System.Drawing.Imaging.ColorMap`: one colour of an image and the colour drawn instead.
@@ -1123,6 +1702,17 @@ GDI+'s `System.Drawing.Imaging.ColorMapType`: what a colour remap table applies 
 | `Default` | `0` | Every kind of drawing. |
 | `Brush` | `1` | Brushes. |
 
+#### `ColorMatrixEffect`
+
+GDI+'s colour matrix as an effect: every pixel's channels times a 5 × 5 matrix.
+
+Inherits `Effect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ColorMatrixEffect` | `ColorMatrixEffect(ColorMatrix matrix)` | Makes the effect. |
+| `Matrix` | `ColorMatrix Matrix { get; }` | The matrix the effect was made from. |
+
 #### `ColorMatrixFlag`
 
 GDI+'s `System.Drawing.Imaging.ColorMatrixFlag`: which pixels a colour matrix changes.
@@ -1132,6 +1722,27 @@ GDI+'s `System.Drawing.Imaging.ColorMatrixFlag`: which pixels a colour matrix ch
 | `Default` | `0` | Every pixel. |
 | `SkipGrays` | `1` | Every pixel but the greys (red, green and blue equal). |
 | `AltGrays` | `2` | The greys through the grey matrix, the others through the colour matrix. |
+
+#### `ColorMode`
+
+GDI+'s `ColorMode` (#768), which no member of GDI+'s takes.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Argb32Mode` | `0` | 32 bits per colour, 8 per channel. |
+| `Argb64Mode` | `1` | 64 bits per colour, 16 per channel. |
+
+#### `ColorPalette`
+
+GDI+'s `ColorPalette` (#768): the colours an indexed image's pixels stand for. What `image.Palette` gives is a copy, as in GDI+: assign it back to change the image.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ColorPalette` | `ColorPalette(PaletteType fixedPaletteType)` | One of GDI+'s fixed palettes; `Custom` gives 256 empty entries. |
+| `ColorPalette` | `ColorPalette(params Color[] customColors)` | A palette of the caller's colours. |
+| `Entries` | `Color[] Entries { get; }` | The colours, by index. |
+| `Flags` | `int Flags { get; }` | The `PaletteFlags` of a bitmap's own palette; a fixed palette's type in the second byte, as GDI+ answers. |
+| `CreateOptimalPalette` | `static ColorPalette CreateOptimalPalette(int colors, bool useTransparentColor, IImage bitmap)` | The palette of at most `colors` colours that suits `bitmap` best, by median cut over its colours in 5 bits per channel; its own colours where it has no more than that. |
 
 #### `CombineMode`
 
@@ -1181,6 +1792,17 @@ GDI+'s `System.Drawing.Drawing2D.CompositingQuality`. Kept for imported code; it
 | `HighQuality` | `2` | Quality over speed. |
 | `GammaCorrected` | `3` | Gamma-corrected blending. |
 | `AssumeLinear` | `4` | Linear blending. |
+
+#### `ContrastCurveEffect`
+
+GDI+'s contrast curve: the dark and the light halves bent apart or together.
+
+Inherits `ColorCurveEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ContrastCurveEffect` | `ContrastCurveEffect(CurveChannel channel, int contrast)` | GDI+'s contrast curve: the dark and the light halves bent apart or together. |
+| `Contrast` | `int Contrast { get; }` | The contrast. |
 
 #### `ControlPaint`
 
@@ -1245,6 +1867,38 @@ GDI+'s `System.Drawing.Drawing2D.CoordinateSpace`: the spaces `Graphics.Transfor
 | `Page` | `1` | After the world transform; drawing is in pixels, so the same as the device. |
 | `Device` | `2` | The surface's pixels. |
 
+#### `CurveChannel`
+
+The channels a `ColorCurveEffect` adjusts, with GDI+'s values.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `All` | `0` | Red, green and blue alike. |
+| `Red` | `1` | Red. |
+| `Green` | `2` | Green. |
+| `Blue` | `3` | Blue. |
+
+#### `CustomLineCap`
+
+GDI+'s `System.Drawing.Drawing2D.CustomLineCap`: a figure at the end of a line, filled in the pen's colour or stroked. Its y axis runs on in the line's direction from the line's end at the origin, and it grows with the pen's width.
+
+Implements `ICloneable`, `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CustomLineCap` | `CustomLineCap(GraphicsPath fillPath, GraphicsPath strokePath)` | A cap of a figure to fill or one to stroke. |
+| `CustomLineCap` | `CustomLineCap(GraphicsPath fillPath, GraphicsPath strokePath, LineCap baseCap)` | A cap of a figure to fill or one to stroke; `baseCap` is kept for imported code, the line ends flat. |
+| `CustomLineCap` | `CustomLineCap(GraphicsPath fillPath, GraphicsPath strokePath, LineCap baseCap, float baseInset)` | A cap of a figure to fill or one to stroke, under which the line ends `baseInset` pen widths early. |
+| `BaseCap` | `LineCap BaseCap { get; set; }` | How the line under the cap ends: kept for imported code, as GDI+ keeps it; the line ends flat. |
+| `BaseInset` | `float BaseInset { get; set; }` | How far before its end, in pen widths, the line stops. |
+| `StrokeJoin` | `LineJoin StrokeJoin { get; set; }` | How the corners of a stroked figure join. |
+| `WidthScale` | `float WidthScale { get; set; }` | How much larger than the pen's width the cap's unit is. |
+| `Clone` | `object Clone()` |  |
+| `Dispose` | `protected virtual void Dispose(bool disposing)` | Does nothing: the cap holds no native resource. |
+| `Dispose` | `void Dispose()` | Does nothing: the cap holds no native resource. |
+| `GetStrokeCaps` | `void GetStrokeCaps(out LineCap startCap, out LineCap endCap)` | Gets how a stroked figure's own ends look. |
+| `SetStrokeCaps` | `void SetStrokeCaps(LineCap startCap, LineCap endCap)` | Sets how a stroked figure's own ends look. |
+
 #### `DashCap`
 
 GDI+'s `System.Drawing.Drawing2D.DashCap`. Accepted by `SetLineCap` for imported code; dashes end as the backend ends them.
@@ -1254,6 +1908,216 @@ GDI+'s `System.Drawing.Drawing2D.DashCap`. Accepted by `SetLineCap` for imported
 | `Flat` | `0` | Flat. |
 | `Round` | `2` | Round. |
 | `Triangle` | `3` | Triangle. |
+
+#### `DensityCurveEffect`
+
+GDI+'s density: the curve shifted along the output, -256 (darker) to 256 (lighter).
+
+Inherits `ColorCurveEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DensityCurveEffect` | `DensityCurveEffect(CurveChannel channel, int density)` | GDI+'s density: the curve shifted along the output, -256 (darker) to 256 (lighter). |
+| `Density` | `int Density { get; }` | The density. |
+
+#### `DitherType`
+
+GDI+'s `DitherType` (#768): how `ConvertFormat` makes up colours the format or palette lacks.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | None: for a format that loses nothing. |
+| `Solid` | `1` | The nearest colour. |
+| `Ordered4x4` | `2` | A 4 × 4 threshold pattern of scattered dots. |
+| `Ordered8x8` | `3` | An 8 × 8 threshold pattern of scattered dots. |
+| `Ordered16x16` | `4` | A 16 × 16 threshold pattern of scattered dots. |
+| `Spiral4x4` | `5` | A 4 × 4 threshold pattern growing in a spiral. |
+| `Spiral8x8` | `6` | An 8 × 8 threshold pattern growing in a spiral. |
+| `DualSpiral4x4` | `7` | A 4 × 4 threshold pattern growing in two spirals. |
+| `DualSpiral8x8` | `8` | An 8 × 8 threshold pattern growing in two spirals. |
+| `ErrorDiffusion` | `9` | Floyd and Steinberg's: each pixel's error goes to the pixels not yet done. |
+
+#### `DrawImageAbort`
+
+GDI+'s `System.Drawing.Graphics.DrawImageAbort`: asked before an image is drawn whether to stop, `true` to do so.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DrawImageAbort` | `bool DrawImageAbort(nint callbackdata)` | GDI+'s `System.Drawing.Graphics.DrawImageAbort`: asked before an image is drawn whether to stop, `true` to do so. |
+
+#### `Effect`
+
+The base of GDI+'s image effects (`System.Drawing.Imaging.Effects`, #768), which `image.ApplyEffect(effect)` and `image.WithEffect(effect)` of `ImageEffectsCompat` run over an image's pixels. They run in managed code on every platform and give the pixels GDI+ gives.
+
+Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Dispose` | `protected virtual void Dispose(bool disposing)` | Ends the effect's use; it holds no native object. |
+| `Dispose` | `void Dispose()` | Ends the effect's use. |
+
+#### `Encoder`
+
+A setting of an image encoder, named by GDI+'s GUID, as `System.Drawing.Imaging.Encoder` (#768).
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Encoder` | `Encoder(Guid guid)` | A setting of an image encoder, named by GDI+'s GUID, as `System.Drawing.Imaging.Encoder` (#768). |
+| `ChrominanceTable` | `static readonly Encoder ChrominanceTable` | A JPEG's own table of 64 chrominance steps. |
+| `ColorDepth` | `static readonly Encoder ColorDepth` | A TIFF's bits per pixel: 1, 4, 8, 24 or 32. |
+| `ColorSpace` | `static readonly Encoder ColorSpace` | The colour space; GDI+'s encoders take none. |
+| `Compression` | `static readonly Encoder Compression` | How a TIFF is compressed: an `EncoderValue` of the compressions. |
+| `ImageItems` | `static readonly Encoder ImageItems` | Property items by pointer; NativeForms writes those of the image. |
+| `LuminanceTable` | `static readonly Encoder LuminanceTable` | A JPEG's own table of 64 luminance steps. |
+| `Quality` | `static readonly Encoder Quality` | A JPEG's quality, 0 to 100. |
+| `RenderMethod` | `static readonly Encoder RenderMethod` | Progressive or not; GDI+'s encoders take none. |
+| `SaveAsCmyk` | `static readonly Encoder SaveAsCmyk` | Whether a TIFF is saved as CMYK, which NativeForms does not do. |
+| `SaveFlag` | `static readonly Encoder SaveFlag` | Whether more frames follow: an `EncoderValue` such as `MultiFrame`. |
+| `ScanMethod` | `static readonly Encoder ScanMethod` | Interlaced or not; GDI+'s encoders take none. |
+| `Transformation` | `static readonly Encoder Transformation` | How a JPEG is turned or mirrored as it is written. |
+| `Version` | `static readonly Encoder Version` | The version of the format; GDI+'s encoders take none. |
+| `Guid` | `Guid Guid { get; }` | The GUID GDI+ names the setting by. |
+
+#### `EncoderParameter`
+
+One setting for an image encoder with its values, as `System.Drawing.Imaging.EncoderParameter` (#768).
+
+Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, byte value)` | One byte. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, byte value, bool undefined)` | One byte, or one `undefined` one. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, byte[] value)` | Bytes. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, byte[] value, bool undefined)` | Bytes, or `undefined` ones. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, int NumberOfValues, int Type, int Value)` | Values copied from memory, whose address fits 32 bits. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, int numberValues, EncoderParameterValueType type, nint value)` | Values copied from memory. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, int numerator, int denominator)` | One rational number. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, int numerator1, int demoninator1, int numerator2, int demoninator2)` | One range of rational numbers. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, int[] numerator, int[] denominator)` | Rational numbers. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, int[] numerator1, int[] denominator1, int[] numerator2, int[] denominator2)` | Ranges of rational numbers. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, long rangebegin, long rangeend)` | One range of integers. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, long value)` | One integer, of which GDI+ keeps 32 bits. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, long[] rangebegin, long[] rangeend)` | Ranges of integers. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, long[] value)` | Integers, of each of which GDI+ keeps 32 bits. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, short value)` | One 16-bit integer. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, short[] value)` | 16-bit integers. |
+| `EncoderParameter` | `EncoderParameter(Encoder encoder, string value)` | The characters of a string. |
+| `Encoder` | `Encoder Encoder { get; set; }` | The setting. |
+| `NumberOfValues` | `int NumberOfValues { get; }` | How many values there are: characters, ranges and rational numbers count once each. |
+| `Type` | `EncoderParameterValueType Type { get; }` | What the values are. |
+| `ValueType` | `EncoderParameterValueType ValueType { get; }` | What the values are, as `Type`. |
+| `Dispose` | `void Dispose()` | Nothing to release: the values are managed memory. |
+
+#### `EncoderParameterValueType`
+
+GDI+'s `EncoderParameterValueType` (#768): what the values of an `EncoderParameter` are.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `ValueTypeByte` | `1` | Unsigned bytes. |
+| `ValueTypeAscii` | `2` | The characters of a string. |
+| `ValueTypeShort` | `3` | 16-bit integers. |
+| `ValueTypeLong` | `4` | 32-bit integers. |
+| `ValueTypeRational` | `5` | A numerator and a denominator each. |
+| `ValueTypeLongRange` | `6` | A lowest and a highest 32-bit integer each. |
+| `ValueTypeUndefined` | `7` | Bytes without a meaning of their own. |
+| `ValueTypeRationalRange` | `8` | A lowest and a highest rational each. |
+| `ValueTypePointer` | `9` | Pointers. |
+
+#### `EncoderParameters`
+
+The settings a `Save` gives the encoder, as `System.Drawing.Imaging.EncoderParameters` (#768).
+
+Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `EncoderParameters` | `EncoderParameters()` | Room for one setting. |
+| `EncoderParameters` | `EncoderParameters(int count)` | The settings a `Save` gives the encoder, as `System.Drawing.Imaging.EncoderParameters` (#768). |
+| `Param` | `EncoderParameter[] Param { get; set; }` | The settings. |
+| `Dispose` | `void Dispose()` | Disposes the settings. |
+
+#### `EncoderValue`
+
+GDI+'s `EncoderValue` (#768): the values of the encoder settings that take one of a list.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `ColorTypeCMYK` | `0` | Not used by GDI+. |
+| `ColorTypeYCCK` | `1` | Not used by GDI+. |
+| `CompressionLZW` | `2` | LZW, a TIFF's default. |
+| `CompressionCCITT3` | `3` | Fax group 3, which makes the image black and white. |
+| `CompressionCCITT4` | `4` | Fax group 4, which makes the image black and white. |
+| `CompressionRle` | `5` | Run lengths (PackBits). |
+| `CompressionNone` | `6` | No compression. |
+| `ScanMethodInterlaced` | `7` | Not used by GDI+. |
+| `ScanMethodNonInterlaced` | `8` | Not used by GDI+. |
+| `VersionGif87` | `9` | Not used by GDI+. |
+| `VersionGif89` | `10` | Not used by GDI+. |
+| `RenderProgressive` | `11` | Not used by GDI+. |
+| `RenderNonProgressive` | `12` | Not used by GDI+. |
+| `TransformRotate90` | `13` | A quarter turn clockwise. |
+| `TransformRotate180` | `14` | A half turn. |
+| `TransformRotate270` | `15` | Three quarter turns clockwise. |
+| `TransformFlipHorizontal` | `16` | Mirrored left to right. |
+| `TransformFlipVertical` | `17` | Mirrored top to bottom. |
+| `MultiFrame` | `18` | The first of several frames: more follow through `SaveAdd`. |
+| `LastFrame` | `19` | The last frame. |
+| `Flush` | `20` | No more frames follow; the file is complete. |
+| `FrameDimensionTime` | `21` | The next frame is one in time. |
+| `FrameDimensionResolution` | `22` | The next frame is another resolution. |
+| `FrameDimensionPage` | `23` | The next frame is a page. |
+
+#### `ExposureCurveEffect`
+
+GDI+'s exposure: the curve shifted along the input, -256 (darker) to 256 (lighter).
+
+Inherits `ColorCurveEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ExposureCurveEffect` | `ExposureCurveEffect(CurveChannel channel, int exposure)` | GDI+'s exposure: the curve shifted along the input, -256 (darker) to 256 (lighter). |
+| `Exposure` | `int Exposure { get; }` | The exposure. |
+
+#### `FlushIntention`
+
+GDI+'s `System.Drawing.Drawing2D.FlushIntention`: whether `Flush` waits; nothing is buffered here, so there is nothing to wait for.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Flush` | `0` | Starts drawing what is buffered. |
+| `Sync` | `1` | Waits until it is drawn. |
+
+#### `FontCollection`
+
+GDI+'s `System.Drawing.Text.FontCollection`: a set of font families, the installed ones or an application's own.
+
+Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Families` | `abstract FontFamily[] Families { get; }` | The families, sorted by name; a new array each time. |
+| `Dispose` | `protected virtual void Dispose(bool disposing)` | Releases what the collection holds. |
+| `Dispose` | `void Dispose()` | Empties a collection of the application's own; the fonts themselves stay, so those made of them are still drawn. |
+
+#### `FontConverter`
+
+GDI+'s `System.Drawing.FontConverter`: a `Font` to and from the text `Arial, 8.25pt, style=Bold, Italic` that settings files hold, and made anew from changed properties.
+
+Inherits `TypeConverter`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `FontConverter` | `FontConverter()` |  |
+| `CanConvertFrom` | `override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)` |  |
+| `CanConvertTo` | `override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType)` |  |
+| `ConvertFrom` | `override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)` | Reads a font from `name[, size[unit][, style=style[, style]]]`: the unit is `pt` (as without one), `px`, `in`, `mm`, `doc` or `world`, the size 8.25 points when there is none. Blank text reads as `null`. |
+| `ConvertTo` | `override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)` | Writes a font as `name, sizept[, style=styles]`, with the culture's list separator and decimal sign. |
+| `CreateInstance` | `override object CreateInstance(ITypeDescriptorContext context, IDictionary propertyValues)` | Makes a font of the properties `Name`, `Size`, `Unit`, `Bold`, `Italic`, `Underline` and `Strikeout`; those left out are 8 points, regular, in the platform's sans-serif face. |
+| `GetCreateInstanceSupported` | `override bool GetCreateInstanceSupported(ITypeDescriptorContext context)` |  |
+| `GetPropertiesSupported` | `override bool GetPropertiesSupported(ITypeDescriptorContext context)` |  |
+| `GetProperties` | `override PropertyDescriptorCollection GetProperties(ITypeDescriptorContext context, object value, Attribute[] attributes)` | The font's properties: its name, size and unit, then the others by name. |
 
 #### `FontFamily`
 
@@ -1265,6 +2129,8 @@ Implements `IDisposable`, `IEquatable<FontFamily>`.
 | --- | --- | --- |
 | `FontFamily` | `FontFamily(GenericFontFamilies genericFamily)` | The platform's face of the generic family. |
 | `FontFamily` | `FontFamily(string name)` | The family of that name. |
+| `FontFamily` | `FontFamily(string name, FontCollection fontCollection)` | The family of that name in `fontCollection`; without one as `#ctor`. |
+| `Families` | `static FontFamily[] Families { get; }` | The installed families, as `InstalledFontCollection` has them. |
 | `GenericMonospace` | `static FontFamily GenericMonospace { get; }` | The platform's fixed-pitch face: Courier New on Windows, Courier on macOS, fontconfig's Monospace elsewhere. |
 | `GenericSansSerif` | `static FontFamily GenericSansSerif { get; }` | The platform's sans-serif face: Microsoft Sans Serif on Windows, Helvetica on macOS, fontconfig's Sans elsewhere. |
 | `GenericSerif` | `static FontFamily GenericSerif { get; }` | The platform's serif face: Times New Roman on Windows, Times on macOS, fontconfig's Serif elsewhere. |
@@ -1272,13 +2138,58 @@ Implements `IDisposable`, `IEquatable<FontFamily>`.
 | `Dispose` | `void Dispose()` | Does nothing: a family holds no native resource. |
 | `Equals` | `bool Equals(FontFamily other)` |  |
 | `Equals` | `override bool Equals(object obj)` |  |
-| `GetEmHeight` | `int GetEmHeight(FontStyle style)` | The em height in design units: 2048. |
+| `GetCellAscent` | `int GetCellAscent(FontStyle style)` | The height of the cell above the baseline in design units. |
+| `GetCellDescent` | `int GetCellDescent(FontStyle style)` | The height of the cell below the baseline in design units. |
+| `GetEmHeight` | `int GetEmHeight(FontStyle style)` | The em height in design units: the font's own, or 2048. |
+| `GetFamilies` | `static FontFamily[] GetFamilies(Graphics graphics)` | The installed families, whatever draws. |
 | `GetHashCode` | `override int GetHashCode()` |  |
-| `GetLineSpacing` | `int GetLineSpacing(FontStyle style)` | The line spacing in design units: the line the running backend measures for the style, over its em. |
-| `GetName` | `string GetName(int language)` | The family name in a language: the one name NativeForms knows. |
+| `GetLineSpacing` | `int GetLineSpacing(FontStyle style)` | The distance between two baselines in design units: the font's own, or the line the running backend measures for the style, over its em. |
+| `GetName` | `string GetName(int language)` | The family name in a Windows language (`0x0409` is English): the font's own, in English where it has none in that one, or `Name` when the platform gives no names. |
 | `IsStyleAvailable` | `bool IsStyleAvailable(FontStyle style)` | Whether the style can be drawn: always, as the backend synthesises bold and italic where the face has none. |
 | `ToString` | `override string ToString()` | As GDI+ writes it: `[FontFamily: Name=…]`. |
 | `implicit operator string` | `static implicit operator string(FontFamily family)` | The name, so the toolkit's `Font(string, …)` constructors take a family. |
+
+#### `FontNameConverter`
+
+GDI+'s `FontConverter.FontNameConverter`: completes a font name to an installed family's and lists those there are.
+
+Inherits `TypeConverter`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `FontNameConverter` | `FontNameConverter()` |  |
+| `CanConvertFrom` | `override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)` |  |
+| `ConvertFrom` | `override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)` | The installed family of that name whatever its case, else the shortest that starts so, else the text itself. |
+| `GetStandardValuesExclusive` | `override bool GetStandardValuesExclusive(ITypeDescriptorContext context)` |  |
+| `GetStandardValuesSupported` | `override bool GetStandardValuesSupported(ITypeDescriptorContext context)` |  |
+| `GetStandardValues` | `override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context)` | The names of the installed families, sorted. |
+
+#### `FontUnitConverter`
+
+GDI+'s `FontConverter.FontUnitConverter`: the units a font size may have, by name.
+
+Inherits `EnumConverter`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `FontUnitConverter` | `FontUnitConverter()` | Makes the converter. |
+| `ConvertFrom` | `override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)` | Reads a unit by its name, whatever its case. |
+| `GetStandardValues` | `override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context)` | Every unit but `Display`, which no font has. |
+
+#### `FrameDimension`
+
+What the frames of an image are, as `System.Drawing.Imaging.FrameDimension` (#768): pages, times or resolutions.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `FrameDimension` | `FrameDimension(Guid guid)` | What the frames of an image are, as `System.Drawing.Imaging.FrameDimension` (#768): pages, times or resolutions. |
+| `Guid` | `Guid Guid { get; }` | The GUID GDI+ names the dimension by. |
+| `Page` | `static FrameDimension Page { get; }` | Pages, as those of a TIFF. |
+| `Resolution` | `static FrameDimension Resolution { get; }` | The same picture in several resolutions. |
+| `Time` | `static FrameDimension Time { get; }` | Frames in time, as those of an animated GIF. |
+| `Equals` | `override bool Equals(object o)` | Whether `o` is the same dimension. |
+| `GetHashCode` | `override int GetHashCode()` | The GUID's hash. |
+| `ToString` | `override string ToString()` | The name of a known dimension, or `[FrameDimension: guid]`. |
 
 #### `GenericFontFamilies`
 
@@ -1290,166 +2201,13 @@ GDI+'s `System.Drawing.Text.GenericFontFamilies`: the three generic families.
 | `SansSerif` | `1` | A sans-serif face. |
 | `Monospace` | `2` | A fixed-pitch face. |
 
-#### `Graphics`
+#### `GetThumbnailImageAbort`
 
-GDI+'s `System.Drawing.Graphics` on top of the toolkit's `IGraphics`, so the painting code of an imported WinForms project (`Paint`, `DrawItem`, `OnPaint`) keeps its shape. The importer wraps the handler's surface once per call (`using var g = new Graphics(e.Graphics);`).
-
-Implements `IDisposable`.
+GDI+'s `System.Drawing.Image.GetThumbnailImageAbort`: passed to `GetThumbnailImage`, which never calls it, as GDI+ does not.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `Graphics` | `Graphics(IGraphics surface)` | Wraps `surface`. |
-| `ClipBounds` | `RectangleF ClipBounds { get; }` | The clip's bounds in world coordinates. |
-| `Clip` | `Region Clip { get; set; }` | The clip, in world coordinates; infinite when none is set. |
-| `CompositingMode` | `CompositingMode CompositingMode { get; set; }` | Kept for imported code; drawing always blends. |
-| `CompositingQuality` | `CompositingQuality CompositingQuality { get; set; }` | Kept for imported code. |
-| `DpiX` | `float DpiX { get; }` | Horizontal resolution: 96 dots per inch times the surface's `DeviceScale`. |
-| `DpiY` | `float DpiY { get; }` | Vertical resolution: 96 dots per inch times the surface's `DeviceScale`. |
-| `InterpolationMode` | `InterpolationMode InterpolationMode { get; set; }` | `NearestNeighbor` draws enlarged images crisp (`Crisp`); every other mode smooth. |
-| `IsClipEmpty` | `bool IsClipEmpty { get; }` | Whether the clip is empty: no area, or all of it cut out. |
-| `IsVisibleClipEmpty` | `bool IsVisibleClipEmpty { get; }` | Whether the clip is empty. |
-| `PageScale` | `float PageScale { get; set; }` | Kept for imported code; drawing is in pixels, so a page point is a device point. |
-| `PageUnit` | `GraphicsUnit PageUnit { get; set; }` | Kept for imported code; drawing is in pixels. |
-| `PixelOffsetMode` | `PixelOffsetMode PixelOffsetMode { get; set; }` | Kept for imported code. |
-| `RenderingOrigin` | `Point RenderingOrigin { get; set; }` | Where, in device pixels, the 8 × 8 tile of a `HatchBrush` starts. |
-| `SmoothingMode` | `SmoothingMode SmoothingMode { get; set; }` | Kept for imported code; every backend anti-aliases curves. |
-| `Surface` | `IGraphics Surface { get; }` | The toolkit surface drawn on. |
-| `TextContrast` | `int TextContrast { get; set; }` | Kept for imported code. |
-| `TextRenderingHint` | `TextRenderingHint TextRenderingHint { get; set; }` | Kept for imported code; text is drawn by the platform's own renderer. |
-| `TransformElements` | `Matrix3x2 TransformElements { get; set; }` | The world transform's elements; setting them sets the transform. |
-| `Transform` | `Matrix Transform { get; set; }` | A copy of the world transform; setting it copies the matrix in. |
-| `VisibleClipBounds` | `RectangleF VisibleClipBounds { get; }` | The clip's bounds in world coordinates. |
-| `BeginContainer` | `GraphicsContainer BeginContainer()` | Saves the state, as `Save`. |
-| `Clear` | `void Clear(Color color)` | Fills the clip — or, without one, the whole surface — with `color`. |
-| `Dispose` | `void Dispose()` | Pops the clip this pushed onto the surface, and disposes a control's `ControlGraphics` it wraps (an imported `CreateGraphics()`) or the off-screen surface `FromHwnd` made. |
-| `DrawArc` | `void DrawArc(Pen pen, Rectangle rect, float startAngle, float sweepAngle)` | Strokes an arc. |
-| `DrawArc` | `void DrawArc(Pen pen, RectangleF rect, float startAngle, float sweepAngle)` | Strokes an arc of the ellipse inscribed in the rectangle, from `startAngle` through `sweepAngle` degrees clockwise. |
-| `DrawArc` | `void DrawArc(Pen pen, float x, float y, float width, float height, float startAngle, float sweepAngle)` | Strokes an arc. |
-| `DrawArc` | `void DrawArc(Pen pen, int x, int y, int width, int height, int startAngle, int sweepAngle)` | Strokes an arc. |
-| `DrawBezier` | `void DrawBezier(Pen pen, Point pt1, Point pt2, Point pt3, Point pt4)` | Draws a cubic Bezier curve. |
-| `DrawBezier` | `void DrawBezier(Pen pen, PointF pt1, PointF pt2, PointF pt3, PointF pt4)` | Draws a cubic Bezier curve. |
-| `DrawBezier` | `void DrawBezier(Pen pen, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4)` | Draws a cubic Bezier curve. |
-| `DrawBeziers` | `void DrawBeziers(Pen pen, params PointF[] points)` | Draws connected Bezier curves: a start point, then three points per curve. |
-| `DrawBeziers` | `void DrawBeziers(Pen pen, params Point[] points)` | Draws connected Bezier curves: a start point, then three points per curve. |
-| `DrawClosedCurve` | `void DrawClosedCurve(Pen pen, PointF[] points)` | Draws a closed cardinal spline through the points. |
-| `DrawClosedCurve` | `void DrawClosedCurve(Pen pen, Point[] points)` | Draws a closed cardinal spline through the points. |
-| `DrawCurve` | `void DrawCurve(Pen pen, PointF[] points, float tension = 0.5)` | Draws a cardinal spline through the points. |
-| `DrawCurve` | `void DrawCurve(Pen pen, Point[] points, float tension = 0.5)` | Draws a cardinal spline through the points. |
-| `DrawEllipse` | `void DrawEllipse(Pen pen, Rectangle rect)` | Strokes the ellipse inscribed in the rectangle. |
-| `DrawEllipse` | `void DrawEllipse(Pen pen, RectangleF rect)` | Strokes the ellipse inscribed in the rectangle, covering `Width + 1` by `Height + 1` pixels as GDI+ does. |
-| `DrawEllipse` | `void DrawEllipse(Pen pen, float x, float y, float width, float height)` | Strokes the ellipse inscribed in the rectangle. |
-| `DrawEllipse` | `void DrawEllipse(Pen pen, int x, int y, int width, int height)` | Strokes the ellipse inscribed in the rectangle. |
-| `DrawIconUnstretched` | `void DrawIconUnstretched(IImage icon, Rectangle targetRect)` | Draws the icon at its own size at the rectangle's top left, clipped to the rectangle. |
-| `DrawIcon` | `void DrawIcon(IImage icon, Rectangle targetRect)` | Draws the icon scaled into the rectangle. |
-| `DrawIcon` | `void DrawIcon(IImage icon, int x, int y)` | Draws the icon at its own size with its top left at the point. |
-| `DrawImageUnscaledAndClipped` | `void DrawImageUnscaledAndClipped(IImage image, Rectangle rect)` | Draws the image at its own size at the rectangle's top left, clipped to the rectangle. |
-| `DrawImageUnscaled` | `void DrawImageUnscaled(IImage image, Point point)` | Draws the image at its own size with its top left at the point. |
-| `DrawImageUnscaled` | `void DrawImageUnscaled(IImage image, Rectangle rect)` | Draws the image at its own size with its top left at the rectangle's. |
-| `DrawImageUnscaled` | `void DrawImageUnscaled(IImage image, int x, int y)` | Draws the image at its own size with its top left at the point. |
-| `DrawImage` | `void DrawImage(IImage image, Point point)` | Draws the image at its own size with its top left at the point. |
-| `DrawImage` | `void DrawImage(IImage image, PointF point)` | Draws the image at its own size with its top left at the point. |
-| `DrawImage` | `void DrawImage(IImage image, PointF[] destPoints)` | Draws the image into the parallelogram of three points, as GDI+ does: where its top left, top right and bottom left corners go. The points of a rotated rectangle rotate the image, others mirror or shear it. |
-| `DrawImage` | `void DrawImage(IImage image, Point[] destPoints)` | Draws the image into the parallelogram of three points, as GDI+ does: where its top left, top right and bottom left corners go. The points of a rotated rectangle rotate the image, others mirror or shear it. |
-| `DrawImage` | `void DrawImage(IImage image, Rectangle destRect, Rectangle srcRect, GraphicsUnit srcUnit)` | Draws part of the image scaled into the destination. |
-| `DrawImage` | `void DrawImage(IImage image, Rectangle destRect, float srcX, float srcY, float srcWidth, float srcHeight, GraphicsUnit srcUnit)` | Draws part of the image scaled into the destination. |
-| `DrawImage` | `void DrawImage(IImage image, Rectangle destRect, float srcX, float srcY, float srcWidth, float srcHeight, GraphicsUnit srcUnit, ImageAttributes imageAttrs)` | Draws part of the image scaled into the destination, recoloured by `imageAttrs`'s `Bitmap` (else default) settings; without attributes it is drawn as it is. |
-| `DrawImage` | `void DrawImage(IImage image, Rectangle destRect, int srcX, int srcY, int srcWidth, int srcHeight, GraphicsUnit srcUnit)` | Draws part of the image scaled into the destination. |
-| `DrawImage` | `void DrawImage(IImage image, Rectangle destRect, int srcX, int srcY, int srcWidth, int srcHeight, GraphicsUnit srcUnit, ImageAttributes imageAttr)` | Draws part of the image scaled into the destination, recoloured by `imageAttr`'s `Bitmap` (else default) settings; without attributes it is drawn as it is. |
-| `DrawImage` | `void DrawImage(IImage image, Rectangle rect)` | Draws the image scaled into the rectangle. |
-| `DrawImage` | `void DrawImage(IImage image, RectangleF destRect, RectangleF srcRect, GraphicsUnit srcUnit)` | Draws the part `srcRect` of the image (in its pixels) scaled into `destRect`: the whole image is scaled to match and clipped to the destination. |
-| `DrawImage` | `void DrawImage(IImage image, RectangleF rect)` | Draws the image scaled into the rectangle. |
-| `DrawImage` | `void DrawImage(IImage image, float x, float y)` | Draws the image at its own size with its top left at the point. |
-| `DrawImage` | `void DrawImage(IImage image, float x, float y, float width, float height)` | Draws the image scaled into the rectangle. |
-| `DrawImage` | `void DrawImage(IImage image, int x, int y)` | Draws the image at its own size with its top left at the point. |
-| `DrawImage` | `void DrawImage(IImage image, int x, int y, int width, int height)` | Draws the image scaled into the rectangle. |
-| `DrawLine` | `void DrawLine(Pen pen, Point pt1, Point pt2)` | Draws a line. |
-| `DrawLine` | `void DrawLine(Pen pen, PointF pt1, PointF pt2)` | Draws a line. |
-| `DrawLine` | `void DrawLine(Pen pen, float x1, float y1, float x2, float y2)` | Draws a line. |
-| `DrawLine` | `void DrawLine(Pen pen, int x1, int y1, int x2, int y2)` | Draws a line. |
-| `DrawLines` | `void DrawLines(Pen pen, params PointF[] points)` | Draws connected lines through the points. |
-| `DrawLines` | `void DrawLines(Pen pen, params Point[] points)` | Draws connected lines through the points. |
-| `DrawPath` | `void DrawPath(Pen pen, GraphicsPath path)` | Strokes every figure of the path: a closed figure as a polygon, an open one as a polyline. |
-| `DrawPie` | `void DrawPie(Pen pen, Rectangle rect, float startAngle, float sweepAngle)` | Strokes a pie slice. |
-| `DrawPie` | `void DrawPie(Pen pen, RectangleF rect, float startAngle, float sweepAngle)` | Strokes a pie slice: the arc and the two radii. |
-| `DrawPie` | `void DrawPie(Pen pen, float x, float y, float width, float height, float startAngle, float sweepAngle)` | Strokes a pie slice. |
-| `DrawPie` | `void DrawPie(Pen pen, int x, int y, int width, int height, int startAngle, int sweepAngle)` | Strokes a pie slice. |
-| `DrawPolygon` | `void DrawPolygon(Pen pen, params PointF[] points)` | Strokes the closed polygon through the points. |
-| `DrawPolygon` | `void DrawPolygon(Pen pen, params Point[] points)` | Strokes the closed polygon through the points. |
-| `DrawRectangle` | `void DrawRectangle(Pen pen, Rectangle rect)` | Strokes a rectangle's outline. |
-| `DrawRectangle` | `void DrawRectangle(Pen pen, RectangleF rect)` | Strokes a rectangle's outline, covering `Width + 1` by `Height + 1` pixels as GDI+ does. |
-| `DrawRectangle` | `void DrawRectangle(Pen pen, float x, float y, float width, float height)` | Strokes a rectangle's outline. |
-| `DrawRectangle` | `void DrawRectangle(Pen pen, int x, int y, int width, int height)` | Strokes a rectangle's outline. |
-| `DrawRectangles` | `void DrawRectangles(Pen pen, params RectangleF[] rects)` | Strokes each rectangle's outline. |
-| `DrawRectangles` | `void DrawRectangles(Pen pen, params Rectangle[] rects)` | Strokes each rectangle's outline. |
-| `DrawRoundedRectangle` | `void DrawRoundedRectangle(Pen pen, Rectangle rect, Size radius)` | Strokes a rectangle with rounded corners. |
-| `DrawRoundedRectangle` | `void DrawRoundedRectangle(Pen pen, RectangleF rect, SizeF radius)` | Strokes a rectangle with rounded corners; `radius` is each corner's ellipse radius. |
-| `DrawString` | `void DrawString(string s, Font font, Brush brush, PointF point, StringFormat format = null)` | Draws text at `point`: its top left, or, as `format` aligns it, its centre or far edge. |
-| `DrawString` | `void DrawString(string s, Font font, Brush brush, RectangleF layoutRectangle, StringFormat format = null)` | Draws text inside `layoutRectangle`, wrapped at its width and aligned as `format` says. |
-| `DrawString` | `void DrawString(string s, Font font, Brush brush, float x, float y, StringFormat format = null)` | Draws text with its top left at (`x`, `y`). |
-| `EndContainer` | `void EndContainer(GraphicsContainer container)` | Restores what `BeginContainer` saved. |
-| `ExcludeClip` | `void ExcludeClip(Rectangle rect)` | Cuts `rect` (its box, under a rotation) out of the clip. |
-| `ExcludeClip` | `void ExcludeClip(Region region)` | Cuts the bounds of `region` out of the clip; an infinite region leaves nothing. |
-| `FillClosedCurve` | `void FillClosedCurve(Brush brush, PointF[] points, FillMode fillmode = 0, float tension = 0.5)` | Fills a closed cardinal spline through the points. |
-| `FillClosedCurve` | `void FillClosedCurve(Brush brush, Point[] points, FillMode fillmode = 0, float tension = 0.5)` | Fills a closed cardinal spline through the points. |
-| `FillEllipse` | `void FillEllipse(Brush brush, Rectangle rect)` | Fills the ellipse inscribed in the rectangle. |
-| `FillEllipse` | `void FillEllipse(Brush brush, RectangleF rect)` | Fills the ellipse inscribed in the rectangle. |
-| `FillEllipse` | `void FillEllipse(Brush brush, float x, float y, float width, float height)` | Fills the ellipse inscribed in the rectangle. |
-| `FillEllipse` | `void FillEllipse(Brush brush, int x, int y, int width, int height)` | Fills the ellipse inscribed in the rectangle. |
-| `FillPath` | `void FillPath(Brush brush, GraphicsPath path)` | Fills every figure of the path as one shape, by the path's `FillMode`. |
-| `FillPie` | `void FillPie(Brush brush, Rectangle rect, float startAngle, float sweepAngle)` | Fills a pie slice. |
-| `FillPie` | `void FillPie(Brush brush, RectangleF rect, float startAngle, float sweepAngle)` | Fills a pie slice. |
-| `FillPie` | `void FillPie(Brush brush, float x, float y, float width, float height, float startAngle, float sweepAngle)` | Fills a pie slice. |
-| `FillPie` | `void FillPie(Brush brush, int x, int y, int width, int height, int startAngle, int sweepAngle)` | Fills a pie slice. |
-| `FillPolygon` | `void FillPolygon(Brush brush, PointF[] points)` | Fills the polygon through the points by the alternate rule, as GDI+ does by default. |
-| `FillPolygon` | `void FillPolygon(Brush brush, PointF[] points, FillMode fillMode)` | Fills the polygon through the points by `fillMode`. |
-| `FillPolygon` | `void FillPolygon(Brush brush, Point[] points)` | Fills the polygon through the points by the alternate rule, as GDI+ does by default. |
-| `FillPolygon` | `void FillPolygon(Brush brush, Point[] points, FillMode fillMode)` | Fills the polygon through the points by `fillMode`. |
-| `FillRectangle` | `void FillRectangle(Brush brush, Rectangle rect)` | Fills a rectangle. |
-| `FillRectangle` | `void FillRectangle(Brush brush, RectangleF rect)` | Fills a rectangle; a `LinearGradientBrush` fills it with a gradient. |
-| `FillRectangle` | `void FillRectangle(Brush brush, float x, float y, float width, float height)` | Fills a rectangle. |
-| `FillRectangle` | `void FillRectangle(Brush brush, int x, int y, int width, int height)` | Fills a rectangle. |
-| `FillRectangles` | `void FillRectangles(Brush brush, params RectangleF[] rects)` | Fills each rectangle. |
-| `FillRectangles` | `void FillRectangles(Brush brush, params Rectangle[] rects)` | Fills each rectangle. |
-| `FillRegion` | `void FillRegion(Brush brush, Region region)` | Fills each rectangle of the region. |
-| `FillRoundedRectangle` | `void FillRoundedRectangle(Brush brush, Rectangle rect, Size radius)` | Fills a rectangle with rounded corners. |
-| `FillRoundedRectangle` | `void FillRoundedRectangle(Brush brush, RectangleF rect, SizeF radius)` | Fills a rectangle with rounded corners. |
-| `Flush` | `void Flush()` | Does nothing: every call draws at once. |
-| `FromHwnd` | `static Graphics FromHwnd(nint hwnd)` | GDI+'s `Graphics.FromHwnd`: the surface of the realized control whose native handle is `hwnd` (its `CreateGraphics`). Any other handle, as the desktop's `IntPtr.Zero` that code passes to measure text, gets an off-screen surface of the running backend: it measures as a control would, and what is drawn on it is shown nowhere. Dispose it when done; that releases the control's surface or the off-screen one. |
-| `FromImage` | `static Graphics FromImage(IImage image)` | Draws onto an off-screen bitmap: one made by `Create` or `IPlatformBackend.CreateBitmapSurface` (an imported `new Bitmap(width, height)` becomes the former). Disposing the graphics leaves the bitmap alone, as in GDI+. |
-| `GetNearestColor` | `Color GetNearestColor(Color color)` | The colour itself: every surface draws in true colour. |
-| `IntersectClip` | `void IntersectClip(Rectangle rect)` | Narrows the clip to `rect`. |
-| `IntersectClip` | `void IntersectClip(RectangleF rect)` | Narrows the clip to `rect`. |
-| `IntersectClip` | `void IntersectClip(Region region)` | Narrows the clip to the bounds of `region`. |
-| `IsVisible` | `bool IsVisible(Point point)` | Whether the point lies inside the clip. |
-| `IsVisible` | `bool IsVisible(PointF point)` | Whether the point lies inside the clip. |
-| `IsVisible` | `bool IsVisible(Rectangle rect)` | Whether any part of the rectangle lies inside the clip. |
-| `IsVisible` | `bool IsVisible(RectangleF rect)` | Whether any part of the rectangle lies inside the clip (not inside one cut-out alone). |
-| `IsVisible` | `bool IsVisible(float x, float y)` | Whether the point lies inside the clip. |
-| `IsVisible` | `bool IsVisible(int x, int y)` | Whether the point lies inside the clip. |
-| `MeasureCharacterRanges` | `Region[] MeasureCharacterRanges(string text, Font font, RectangleF layoutRect, StringFormat stringFormat)` | Where each of `stringFormat`'s measurable ranges of `text` lands when it is drawn in `layoutRect`, in world coordinates: the text is laid out as `DrawString` lays it out, and a range runs from the width of the line up to its first character to the width up to its last. |
-| `MeasureString` | `SizeF MeasureString(string text, Font font)` | The size the text takes on one line per hard break. |
-| `MeasureString` | `SizeF MeasureString(string text, Font font, PointF origin, StringFormat stringFormat)` | The size the text takes on one line per hard break. |
-| `MeasureString` | `SizeF MeasureString(string text, Font font, SizeF layoutArea)` | The size the text takes when wrapped at the layout's width. |
-| `MeasureString` | `SizeF MeasureString(string text, Font font, SizeF layoutArea, StringFormat stringFormat)` | The size the text takes when wrapped at the layout's width. |
-| `MeasureString` | `SizeF MeasureString(string text, Font font, int width)` | The size the text takes when wrapped at `width` pixels (0 for no wrapping). |
-| `MeasureString` | `SizeF MeasureString(string text, Font font, int width, StringFormat format)` | The size the text takes when wrapped at `width` pixels (0 for no wrapping). |
-| `MultiplyTransform` | `void MultiplyTransform(Matrix matrix, MatrixOrder order = 0)` | Combines the world transform with `matrix`. |
-| `ResetClip` | `void ResetClip()` | Removes the clip. |
-| `ResetTransform` | `void ResetTransform()` | Resets the world transform to the identity. |
-| `Restore` | `void Restore(GraphicsState gstate)` | Restores what `Save` saved. |
-| `RotateTransform` | `void RotateTransform(float angle, MatrixOrder order = 0)` | Adds a clockwise rotation to the world transform. |
-| `Save` | `GraphicsState Save()` | Saves the transform, clip and quality settings. |
-| `ScaleTransform` | `void ScaleTransform(float sx, float sy, MatrixOrder order = 0)` | Adds a scale to the world transform. |
-| `SetClip` | `void SetClip(Graphics g, CombineMode combineMode = 0)` | Takes over the clip of `g`. |
-| `SetClip` | `void SetClip(GraphicsPath path, CombineMode combineMode = 0)` | Clips to the box around `path`. |
-| `SetClip` | `void SetClip(Rectangle rect, CombineMode combineMode = 0)` | Clips to `rect`, combined with the current clip by `combineMode`. |
-| `SetClip` | `void SetClip(RectangleF rect, CombineMode combineMode = 0)` | Clips to `rect`, combined with the current clip by `combineMode`. |
-| `SetClip` | `void SetClip(Region region, CombineMode combineMode)` | Clips to `region`: its bounds less the gaps between its rectangles where it replaces or narrows the clip, each of its rectangles where it is cut out, its bounds where it widens the clip. |
-| `TransformPoints` | `void TransformPoints(CoordinateSpace destSpace, CoordinateSpace srcSpace, params PointF[] pts)` | Converts `pts` in place from `srcSpace` to `destSpace`; page and device are the same, as drawing is in pixels. |
-| `TransformPoints` | `void TransformPoints(CoordinateSpace destSpace, CoordinateSpace srcSpace, params Point[] pts)` | Converts `pts` in place from `srcSpace` to `destSpace`, rounded to whole pixels. |
-| `TranslateClip` | `void TranslateClip(float dx, float dy)` | Moves the clip. |
-| `TranslateClip` | `void TranslateClip(int dx, int dy)` | Moves the clip. |
-| `TranslateTransform` | `void TranslateTransform(float dx, float dy, MatrixOrder order = 0)` | Adds a translation to the world transform. |
+| `GetThumbnailImageAbort` | `bool GetThumbnailImageAbort()` | GDI+'s `System.Drawing.Image.GetThumbnailImageAbort`: passed to `GetThumbnailImage`, which never calls it, as GDI+ does not. |
 
 #### `GraphicsContainer`
 
@@ -1457,91 +2215,29 @@ GDI+'s `System.Drawing.Drawing2D.GraphicsContainer`: what `BeginContainer` saved
 
 _No public or protected members._
 
-#### `GraphicsPath`
+#### `GraphicsPathIterator`
 
-GDI+'s `System.Drawing.Drawing2D.GraphicsPath`: figures of lines and curves, flattened into points as they are added. `FillPath` fills every figure as one shape by `FillMode` (`FillPath`), so an inner figure is a hole by default; `DrawPath` strokes each figure, closed or open as it was built.
+GDI+'s `System.Drawing.Drawing2D.GraphicsPathIterator`: goes through a path's figures, the runs between its markers, or, inside a figure, the runs of lines and of curves. It keeps a copy of the path as it was.
 
-Implements `ICloneable`, `IDisposable`.
+Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `GraphicsPath` | `GraphicsPath()` | An empty path filled by the alternate rule. |
-| `GraphicsPath` | `GraphicsPath(FillMode fillMode)` | An empty path filled by `fillMode`. |
-| `GraphicsPath` | `GraphicsPath(PointF[] pts, byte[] types, FillMode fillMode = 0)` | The figures that `pts` and their `PathPointType`s describe, as GDI+ builds them: a `Start` begins a figure, a `Line` continues it, three `Bezier` points make a cubic curve from the point before, flattened, and `CloseSubpath` closes the figure. |
-| `GraphicsPath` | `GraphicsPath(Point[] pts, byte[] types, FillMode fillMode = 0)` | The figures that `pts` and their `PathPointType`s describe, as GDI+ builds them: a `Start` begins a figure, a `Line` continues it, three `Bezier` points make a cubic curve from the point before, flattened, and `CloseSubpath` closes the figure. |
-| `GraphicsPath` | `GraphicsPath(ReadOnlySpan<Point> pts, ReadOnlySpan<byte> types, FillMode fillMode = 0)` | The figures that `pts` and their `PathPointType`s describe, as GDI+ builds them: a `Start` begins a figure, a `Line` continues it, three `Bezier` points make a cubic curve from the point before, flattened, and `CloseSubpath` closes the figure. |
-| `GraphicsPath` | `GraphicsPath(ReadOnlySpan<PointF> pts, ReadOnlySpan<byte> types, FillMode fillMode = 0)` | The figures that `pts` and their `PathPointType`s describe, as GDI+ builds them: a `Start` begins a figure, a `Line` continues it, three `Bezier` points make a cubic curve from the point before, flattened, and `CloseSubpath` closes the figure. |
-| `FillMode` | `FillMode FillMode { get; set; }` | Which points a fill counts as inside. |
-| `PathData` | `PathData PathData { get; }` | The points and their types together, as GDI+'s `PathData`. |
-| `PathPoints` | `PointF[] PathPoints { get; }` | The flattened points, every figure after the other. |
-| `PathTypes` | `byte[] PathTypes { get; }` | The type of each point, as GDI+'s `PathTypes` gives it for a flattened path: a figure's first point `Start`, the others `Line`, a closed figure's last point marked `CloseSubpath`. |
-| `PointCount` | `int PointCount { get; }` | How many points the flattened figures have. |
-| `AddArc` | `void AddArc(Rectangle rect, float startAngle, float sweepAngle)` | Appends an elliptical arc to the current figure. |
-| `AddArc` | `void AddArc(RectangleF rect, float startAngle, float sweepAngle)` | Appends an elliptical arc to the current figure. |
-| `AddArc` | `void AddArc(float x, float y, float width, float height, float startAngle, float sweepAngle)` | Appends an elliptical arc to the current figure. |
-| `AddArc` | `void AddArc(int x, int y, int width, int height, float startAngle, float sweepAngle)` | Appends an elliptical arc to the current figure. |
-| `AddBezier` | `void AddBezier(Point pt1, Point pt2, Point pt3, Point pt4)` | Appends a cubic Bezier curve to the current figure. |
-| `AddBezier` | `void AddBezier(PointF pt1, PointF pt2, PointF pt3, PointF pt4)` | Appends a cubic Bezier curve to the current figure. |
-| `AddBezier` | `void AddBezier(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4)` | Appends a cubic Bezier curve to the current figure. |
-| `AddBezier` | `void AddBezier(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4)` | Appends a cubic Bezier curve to the current figure. |
-| `AddBeziers` | `void AddBeziers(params PointF[] points)` | Appends connected Bezier curves: a start point, then three points per curve. |
-| `AddBeziers` | `void AddBeziers(params Point[] points)` | Appends connected Bezier curves: a start point, then three points per curve. |
-| `AddClosedCurve` | `void AddClosedCurve(PointF[] points)` | Adds a closed cardinal spline through the points as a figure of its own. |
-| `AddClosedCurve` | `void AddClosedCurve(PointF[] points, float tension)` | Adds a closed cardinal spline through the points as a figure of its own. |
-| `AddClosedCurve` | `void AddClosedCurve(Point[] points)` | Adds a closed cardinal spline through the points as a figure of its own. |
-| `AddClosedCurve` | `void AddClosedCurve(Point[] points, float tension)` | Adds a closed cardinal spline through the points as a figure of its own. |
-| `AddCurve` | `void AddCurve(PointF[] points)` | Appends a cardinal spline through the points to the current figure. |
-| `AddCurve` | `void AddCurve(PointF[] points, float tension)` | Appends a cardinal spline through the points to the current figure. |
-| `AddCurve` | `void AddCurve(Point[] points)` | Appends a cardinal spline through the points to the current figure. |
-| `AddCurve` | `void AddCurve(Point[] points, float tension)` | Appends a cardinal spline through the points to the current figure. |
-| `AddEllipse` | `void AddEllipse(Rectangle rect)` | Adds the ellipse inscribed in the rectangle as a closed figure of its own. |
-| `AddEllipse` | `void AddEllipse(RectangleF rect)` | Adds the ellipse inscribed in the rectangle as a closed figure of its own. |
-| `AddEllipse` | `void AddEllipse(float x, float y, float width, float height)` | Adds the ellipse inscribed in the rectangle as a closed figure of its own. |
-| `AddEllipse` | `void AddEllipse(int x, int y, int width, int height)` | Adds the ellipse inscribed in the rectangle as a closed figure of its own. |
-| `AddLine` | `void AddLine(Point pt1, Point pt2)` | Appends a line to the current figure. |
-| `AddLine` | `void AddLine(PointF pt1, PointF pt2)` | Appends a line to the current figure. |
-| `AddLine` | `void AddLine(float x1, float y1, float x2, float y2)` | Appends a line to the current figure. |
-| `AddLine` | `void AddLine(int x1, int y1, int x2, int y2)` | Appends a line to the current figure. |
-| `AddLines` | `void AddLines(PointF[] points)` | Appends connected lines to the current figure. |
-| `AddLines` | `void AddLines(Point[] points)` | Appends connected lines to the current figure. |
-| `AddPath` | `void AddPath(GraphicsPath addingPath, bool connect)` | Adds the figures of another path; with `connect` its first figure continues the current one. |
-| `AddPie` | `void AddPie(Rectangle rect, float startAngle, float sweepAngle)` | Adds a pie slice — the arc and the two radii — as a closed figure of its own. |
-| `AddPie` | `void AddPie(RectangleF rect, float startAngle, float sweepAngle)` | Adds a pie slice — the arc and the two radii — as a closed figure of its own. |
-| `AddPie` | `void AddPie(float x, float y, float width, float height, float startAngle, float sweepAngle)` | Adds a pie slice — the arc and the two radii — as a closed figure of its own. |
-| `AddPie` | `void AddPie(int x, int y, int width, int height, float startAngle, float sweepAngle)` | Adds a pie slice — the arc and the two radii — as a closed figure of its own. |
-| `AddPolygon` | `void AddPolygon(PointF[] points)` | Adds the polygon as a closed figure of its own. |
-| `AddPolygon` | `void AddPolygon(Point[] points)` | Adds the polygon as a closed figure of its own. |
-| `AddRectangle` | `void AddRectangle(Rectangle rect)` | Adds the rectangle as a closed figure of its own. |
-| `AddRectangle` | `void AddRectangle(RectangleF rect)` | Adds the rectangle as a closed figure of its own. |
-| `AddRectangles` | `void AddRectangles(RectangleF[] rects)` | Adds each rectangle as a closed figure of its own. |
-| `AddRectangles` | `void AddRectangles(Rectangle[] rects)` | Adds each rectangle as a closed figure of its own. |
-| `AddRoundedRectangle` | `void AddRoundedRectangle(Rectangle rect, Size radius)` | Adds a rectangle with rounded corners as a closed figure of its own. |
-| `AddRoundedRectangle` | `void AddRoundedRectangle(RectangleF rect, SizeF radius)` | Adds a rectangle with rounded corners as a closed figure of its own; `radius` is each corner's ellipse radius. |
-| `Clone` | `object Clone()` |  |
-| `CloseAllFigures` | `void CloseAllFigures()` | Closes every figure. |
-| `CloseFigure` | `void CloseFigure()` | Closes the current figure and starts a new one. |
-| `Dispose` | `void Dispose()` | Does nothing: the path holds no native resource. |
-| `Flatten` | `void Flatten()` | Does nothing: curves are flattened as they are added. |
-| `GetBounds` | `RectangleF GetBounds()` | The box around every point. |
-| `GetLastPoint` | `PointF GetLastPoint()` | The last point added. |
-| `GetPathPoints` | `int GetPathPoints(Span<PointF> destination)` | Copies as many points as `destination` holds; returns how many it copied. |
-| `GetPathTypes` | `int GetPathTypes(Span<byte> destination)` | Copies as many point types as `destination` holds; returns how many it copied. |
-| `IsOutlineVisible` | `bool IsOutlineVisible(Point point, Pen pen)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
-| `IsOutlineVisible` | `bool IsOutlineVisible(Point pt, Pen pen, Graphics graphics)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
-| `IsOutlineVisible` | `bool IsOutlineVisible(PointF point, Pen pen)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
-| `IsOutlineVisible` | `bool IsOutlineVisible(PointF pt, Pen pen, Graphics graphics)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
-| `IsOutlineVisible` | `bool IsOutlineVisible(float x, float y, Pen pen)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
-| `IsOutlineVisible` | `bool IsOutlineVisible(float x, float y, Pen pen, Graphics graphics)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
-| `IsOutlineVisible` | `bool IsOutlineVisible(int x, int y, Pen pen)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
-| `IsOutlineVisible` | `bool IsOutlineVisible(int x, int y, Pen pen, Graphics graphics)` | Whether `point` lies on the outline `pen` would stroke: within half its width of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps. |
-| `IsVisible` | `bool IsVisible(Point point)` | Whether a fill would cover the point. |
-| `IsVisible` | `bool IsVisible(PointF point)` | Whether a fill would cover the point, by `FillMode`; every figure counts as closed. |
-| `IsVisible` | `bool IsVisible(float x, float y)` | Whether a fill would cover the point. |
-| `IsVisible` | `bool IsVisible(int x, int y)` | Whether a fill would cover the point. |
-| `Reset` | `void Reset()` | Empties the path. |
-| `Reverse` | `void Reverse()` | Reverses the points: the figures run in reverse order, each backwards, each still closed or open. |
-| `StartFigure` | `void StartFigure()` | Starts a new figure without closing the current one. |
-| `Transform` | `void Transform(Matrix matrix)` | Transforms every point. |
+| `GraphicsPathIterator` | `GraphicsPathIterator(GraphicsPath path)` | An iterator over `path`, or over nothing. |
+| `Count` | `int Count { get; }` | How many points the path has. |
+| `SubpathCount` | `int SubpathCount { get; }` | How many figures the path has. |
+| `CopyData` | `int CopyData(Span<PointF> points, Span<byte> types, int startIndex, int endIndex)` | Copies the points and types from `startIndex` to `endIndex`; returns how many. |
+| `CopyData` | `int CopyData(ref PointF[] points, ref byte[] types, int startIndex, int endIndex)` | Copies the points and types from `startIndex` to `endIndex`; returns how many. |
+| `Dispose` | `void Dispose()` | Does nothing: the iterator holds no native resource. |
+| `Enumerate` | `int Enumerate(Span<PointF> points, Span<byte> types)` | Copies every point and type; returns how many there are. |
+| `Enumerate` | `int Enumerate(ref PointF[] points, ref byte[] types)` | Copies every point and type; returns how many there are. |
+| `HasCurve` | `bool HasCurve()` | Whether the path has a curve. |
+| `NextMarker` | `int NextMarker(GraphicsPath path)` | Goes to the points up to the next marker and makes `path` them; returns how many there are. |
+| `NextMarker` | `int NextMarker(out int startIndex, out int endIndex)` | Goes to the points up to the next marker and tells the first and last; returns how many there are, 0 after the last. |
+| `NextPathType` | `int NextPathType(out byte pathType, out int startIndex, out int endIndex)` | Goes to the next run of points of one kind in the current figure. A run starts at the point the one before ended at; returns how many points it has, 0 after the last one and before the first figure. |
+| `NextSubpath` | `int NextSubpath(GraphicsPath path, out bool isClosed)` | Goes to the next figure and makes `path` it; returns how many points it has. |
+| `NextSubpath` | `int NextSubpath(out int startIndex, out int endIndex, out bool isClosed)` | Goes to the next figure and tells its first and last point; returns how many it has, 0 after the last figure. |
+| `Rewind` | `void Rewind()` | Starts over. |
 
 #### `GraphicsState`
 
@@ -1562,6 +2258,16 @@ GDI+'s `System.Drawing.GraphicsUnit`. Kept for imported code; NativeForms draws 
 | `Inch` | `4` | Inches. |
 | `Document` | `5` | Document units (1/300 inch). |
 | `Millimeter` | `6` | Millimetres. |
+
+#### `GrayScaleEffect`
+
+GDI+'s grey tones.
+
+Inherits `ColorMatrixEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GrayScaleEffect` | `GrayScaleEffect()` | Makes the effect. |
 
 #### `GroupBoxRenderer`
 
@@ -1656,6 +2362,17 @@ GDI+'s `System.Drawing.Drawing2D.HatchStyle`: the 53 patterns of a `HatchBrush`,
 | `Min` | `0` | The first style, `Horizontal`. |
 | `Max` | `4` | GDI+'s value: `LargeGrid`. |
 
+#### `HighlightCurveEffect`
+
+GDI+'s highlights: the light half of the curve bent.
+
+Inherits `ColorCurveEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `HighlightCurveEffect` | `HighlightCurveEffect(CurveChannel channel, int highlight)` | GDI+'s highlights: the light half of the curve bent. |
+| `Highlight` | `int Highlight { get; }` | The highlight adjustment. |
+
 #### `HotkeyPrefix`
 
 GDI+'s `System.Drawing.Text.HotkeyPrefix`: what an ampersand in drawn text does.
@@ -1665,6 +2382,21 @@ GDI+'s `System.Drawing.Text.HotkeyPrefix`: what an ampersand in drawn text does.
 | `None` | `0` | Drawn as it is. |
 | `Show` | `1` | Marks the next character as the hotkey; the ampersand is not drawn. |
 | `Hide` | `2` | Not drawn. |
+
+#### `IconConverter`
+
+GDI+'s `System.Drawing.IconConverter`: an icon to and from the bytes of an icon file, and to a bitmap.
+
+Inherits `ExpandableObjectConverter`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `IconConverter` | `IconConverter()` |  |
+| `CanConvertFrom` | `override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)` |  |
+| `CanConvertTo` | `override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType)` |  |
+| `ConvertFrom` | `override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)` | Reads an icon from the bytes of an icon file. |
+| `ConvertTo` | `override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)` | Writes an icon as an icon file, as an image or as `(Icon)`, and `null` as `(none)`. |
+| `GetProperties` | `override PropertyDescriptorCollection GetProperties(ITypeDescriptorContext context, object value, Attribute[] attributes)` | The icon's properties. |
 
 #### `Icons`
 
@@ -1677,6 +2409,7 @@ GDI+'s `new Icon(…)`: an icon file or stream loaded as the running backend's i
 | `FromFile` | `static IImage FromFile(string filename)` | The icon in the file, as GDI+'s `new Icon(filename)`: its largest entry. |
 | `FromFile` | `static IImage FromFile(string filename, Size size)` | The entry of the icon in the file closest to `size`, as GDI+'s `new Icon(filename, size)`. |
 | `FromFile` | `static IImage FromFile(string filename, int width, int height)` | The entry of the icon in the file whose width is closest to `width`, as GDI+'s `new Icon(filename, width, height)`. |
+| `FromResource` | `static IImage FromResource(Type type, string resource)` | The icon in the resource `resource` next to `type`, as GDI+'s `new Icon(type, resource)`: its largest entry. |
 | `FromStream` | `static IImage FromStream(Stream stream)` | The icon the stream holds from its current position, as GDI+'s `new Icon(stream)`: its largest entry. |
 | `FromStream` | `static IImage FromStream(Stream stream, Size size)` | The entry of the icon the stream holds closest to `size`, as GDI+'s `new Icon(stream, size)`. |
 | `FromStream` | `static IImage FromStream(Stream stream, int width, int height)` | The entry of the icon the stream holds whose width is closest to `width`, as GDI+'s `new Icon(stream, width, height)`. |
@@ -1693,15 +2426,88 @@ GDI+'s `System.Drawing.ImageAnimator`: tells code when an animated image's frame
 | `UpdateFrames` | `static void UpdateFrames()` | Nothing to do: an animated image draws the frame its time selects. |
 | `UpdateFrames` | `static void UpdateFrames(IImage image)` | Nothing to do: an animated image draws the frame its time selects. |
 
+#### `ImageCodecFlags`
+
+GDI+'s `ImageCodecFlags` (#768): what an `ImageCodecInfo` does.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Encoder` | `1` | It writes images. |
+| `Decoder` | `2` | It reads images. |
+| `SupportBitmap` | `4` | It works on bitmaps. |
+| `SupportVector` | `8` | It works on metafiles. |
+| `SeekableEncode` | `16` | It writes only where it can seek. |
+| `BlockingDecode` | `32` | It waits while it reads. |
+| `Builtin` | `65536` | It is GDI+'s own. |
+| `System` | `131072` | Not used by GDI+. |
+| `User` | `262144` | Not used by GDI+. |
+
+#### `ImageCodecInfo`
+
+An image encoder or decoder, as `System.Drawing.Imaging.ImageCodecInfo` (#768): GDI+'s five encoders and eight decoders with GDI+'s names, GUIDs and signatures, so code that finds one by its MIME type or format works. The codecs are NativeForms' own; the two of the metafiles are listed but nothing reads them.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Clsid` | `Guid Clsid { get; set; }` | The GUID of the codec. |
+| `CodecName` | `string CodecName { get; set; }` | The name, such as `Built-in PNG Codec`. |
+| `DllName` | `string DllName { get; set; }` | The library of a codec that is not built in; always `null`. |
+| `FilenameExtension` | `string FilenameExtension { get; set; }` | The file name patterns, separated by semicolons. |
+| `Flags` | `ImageCodecFlags Flags { get; set; }` | What it does. |
+| `FormatDescription` | `string FormatDescription { get; set; }` | The name of the format, such as `PNG`. |
+| `FormatID` | `Guid FormatID { get; set; }` | The GUID of the format, as `Guid`. |
+| `MimeType` | `string MimeType { get; set; }` | The MIME type. |
+| `SignatureMasks` | `byte[][] SignatureMasks { get; set; }` | Which bits of each pattern count. |
+| `SignaturePatterns` | `byte[][] SignaturePatterns { get; set; }` | The bytes a file starts with, one pattern per kind. |
+| `Version` | `int Version { get; set; }` | 1, as in GDI+. |
+| `GetImageDecoders` | `static ImageCodecInfo[] GetImageDecoders()` | GDI+'s decoders, in its order. |
+| `GetImageEncoders` | `static ImageCodecInfo[] GetImageEncoders()` | GDI+'s encoders, in its order. |
+
+#### `ImageConverter`
+
+GDI+'s `System.Drawing.ImageConverter`: an image to and from the bytes of a picture file, as databases and resource files hold it.
+
+Inherits `TypeConverter`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ImageConverter` | `ImageConverter()` |  |
+| `CanConvertFrom` | `override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)` | Whether the type is a picture's bytes or an icon, which is an image already. |
+| `CanConvertTo` | `override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType)` |  |
+| `ConvertFrom` | `override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)` | Reads an image from the bytes of a picture file, also of one that a database wrapped in an OLE object's header. |
+| `ConvertTo` | `override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)` | Writes an image as a picture file (PNG for one made in memory) or as its type's name; `null` as no bytes or as `(none)`. |
+| `GetPropertiesSupported` | `override bool GetPropertiesSupported(ITypeDescriptorContext context)` |  |
+| `GetProperties` | `override PropertyDescriptorCollection GetProperties(ITypeDescriptorContext context, object value, Attribute[] attributes)` | The image's properties. |
+
+#### `ImageFlags`
+
+GDI+'s `ImageFlags` (#768): what `Image.Flags` says about an image.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | Nothing. |
+| `Scalable` | `1` | A metafile. |
+| `HasAlpha` | `2` | It has alpha. |
+| `HasTranslucent` | `4` | It has alpha other than none and full. |
+| `PartiallyScalable` | `8` | Not used by GDI+. |
+| `ColorSpaceRgb` | `16` | Its colours are RGB. |
+| `ColorSpaceCmyk` | `32` | Its colours are CMYK. |
+| `ColorSpaceGray` | `64` | It is grey. |
+| `ColorSpaceYcbcr` | `128` | Its colours are YCbCr. |
+| `ColorSpaceYcck` | `256` | Its colours are YCCK. |
+| `HasRealDpi` | `4096` | Its file says its resolution. |
+| `HasRealPixelSize` | `8192` | Its file says its size. |
+| `ReadOnly` | `65536` | Its pixels are the file's. |
+| `Caching` | `131072` | Its pixels may be kept. |
+
 #### `ImageFormat`
 
-GDI+'s image file formats (`System.Drawing.Imaging.ImageFormat`), each named by GDI+'s GUID. `Save` encodes `Png`, `Bmp` and `Icon` in-house (`MemoryBmp` as PNG, as GDI+ writes a bitmap made in memory); the others have no encoder.
+GDI+'s image file formats (`System.Drawing.Imaging.ImageFormat`), each named by GDI+'s GUID. `Save` encodes `Png`, `Jpeg`, `Bmp`, `Gif`, `Tiff` and `Icon` in-house (`MemoryBmp` as PNG, as GDI+ writes a bitmap made in memory); the others have no encoder, in GDI+ neither.
 
 Implements `IEquatable<ImageFormat>`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `ImageFormat` | `ImageFormat(Guid guid)` | GDI+'s image file formats (`System.Drawing.Imaging.ImageFormat`), each named by GDI+'s GUID. `Save` encodes `Png`, `Bmp` and `Icon` in-house (`MemoryBmp` as PNG, as GDI+ writes a bitmap made in memory); the others have no encoder. |
+| `ImageFormat` | `ImageFormat(Guid guid)` | GDI+'s image file formats (`System.Drawing.Imaging.ImageFormat`), each named by GDI+'s GUID. `Save` encodes `Png`, `Jpeg`, `Bmp`, `Gif`, `Tiff` and `Icon` in-house (`MemoryBmp` as PNG, as GDI+ writes a bitmap made in memory); the others have no encoder, in GDI+ neither. |
 | `Bmp` | `static ImageFormat Bmp { get; }` | Windows bitmap. |
 | `Emf` | `static ImageFormat Emf { get; }` | Enhanced metafile. |
 | `Exif` | `static ImageFormat Exif { get; }` | Exchangeable Image File format. |
@@ -1720,6 +2526,22 @@ Implements `IEquatable<ImageFormat>`.
 | `GetHashCode` | `override int GetHashCode()` | The GUID's hash. |
 | `ToString` | `override string ToString()` | The format's name as GDI+ gives it (`MemoryBMP`, `Png`, …), or `[ImageFormat: guid]`. |
 
+#### `ImageFormatConverter`
+
+GDI+'s `System.Drawing.ImageFormatConverter`: an `ImageFormat` to and from its name.
+
+Inherits `TypeConverter`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ImageFormatConverter` | `ImageFormatConverter()` |  |
+| `CanConvertFrom` | `override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)` |  |
+| `CanConvertTo` | `override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType)` |  |
+| `ConvertFrom` | `override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)` | Reads a format by its name, whatever its case, or from `[ImageFormat: guid]`. |
+| `ConvertTo` | `override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)` | Writes a format's name. |
+| `GetStandardValuesSupported` | `override bool GetStandardValuesSupported(ITypeDescriptorContext context)` |  |
+| `GetStandardValues` | `override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context)` | The formats that have a name. |
+
 #### `ImageLockMode`
 
 How `LockBits` locks an image (`System.Drawing.Imaging.ImageLockMode`), with GDI+'s values.
@@ -1730,6 +2552,17 @@ How `LockBits` locks an image (`System.Drawing.Imaging.ImageLockMode`), with GDI
 | `WriteOnly` | `2` | What is written into the buffer goes into the image on `UnlockBits`. |
 | `ReadWrite` | `3` | Both. |
 | `UserInputBuffer` | `4` | The caller's `Scan0` is the buffer. |
+
+#### `InstalledFontCollection`
+
+GDI+'s `System.Drawing.Text.InstalledFontCollection`: the outline families installed on the platform.
+
+Inherits `FontCollection`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `InstalledFontCollection` | `InstalledFontCollection()` |  |
+| `Families` | `override FontFamily[] Families { get; }` | The families, sorted by name; a new array each time. |
 
 #### `InterpolationMode`
 
@@ -1746,6 +2579,29 @@ GDI+'s `System.Drawing.Drawing2D.InterpolationMode`. Kept for imported code; `Ne
 | `NearestNeighbor` | `5` | Nearest neighbour: enlarged pixels stay square. |
 | `HighQualityBilinear` | `6` | Prefiltered bilinear. |
 | `HighQualityBicubic` | `7` | Prefiltered bicubic. |
+
+#### `InvertEffect`
+
+GDI+'s negative.
+
+Inherits `ColorMatrixEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `InvertEffect` | `InvertEffect()` | Makes the effect. |
+
+#### `LevelsEffect`
+
+GDI+'s levels: what becomes black, what becomes white and the gamma between.
+
+Inherits `TableEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `LevelsEffect` | `LevelsEffect(int highlight, int midtone, int shadow)` | Makes the effect; 100, 0, 0 changes nothing. |
+| `Highlight` | `int Highlight { get; }` | The percentage above which values become white. |
+| `Midtone` | `int Midtone { get; }` | The midtone adjustment, -100 to 100. |
+| `Shadow` | `int Shadow { get; }` | The percentage below which values become black. |
 
 #### `LineCap`
 
@@ -1767,7 +2623,7 @@ GDI+'s `System.Drawing.Drawing2D.LineCap`. Kept on a `Pen` for imported code; li
 
 #### `LineJoin`
 
-GDI+'s `System.Drawing.Drawing2D.LineJoin`. Kept on a `Pen` for imported code; corners join as the backend joins them.
+GDI+'s `System.Drawing.Drawing2D.LineJoin`. It counts in `Widen`; drawn corners join as the backend joins them.
 
 | Value | Numeric | Summary |
 | --- | --- | --- |
@@ -1819,40 +2675,6 @@ GDI+'s `System.Drawing.Drawing2D.LinearGradientMode`: the direction a `LinearGra
 | `ForwardDiagonal` | `2` | Top left to bottom right; drawn left to right. |
 | `BackwardDiagonal` | `3` | Top right to bottom left; drawn right to left. |
 
-#### `Matrix`
-
-GDI+'s `System.Drawing.Drawing2D.Matrix`: a 3×2 affine transform, applied to row vectors as GDI+ does, so `Prepend` (the default) applies a new operation before the existing ones.
-
-Implements `ICloneable`, `IDisposable`.
-
-| Member | Signature | Summary |
-| --- | --- | --- |
-| `Matrix` | `Matrix()` | The identity. |
-| `Matrix` | `Matrix(Matrix3x2 matrix)` | A matrix of the elements of `matrix`, as GDI+'s `Matrix(Matrix3x2)`. |
-| `Matrix` | `Matrix(Rectangle rect, params Point[] plgpts)` | The matrix that maps `rect` onto the parallelogram of `plgpts`, as GDI+'s `Matrix(Rectangle, Point[])`: its top-left corner to the first point, its top-right to the second and its bottom-left to the third. |
-| `Matrix` | `Matrix(RectangleF rect, params PointF[] plgpts)` | The matrix that maps `rect` onto the parallelogram of `plgpts`; see `#ctor`. |
-| `Matrix` | `Matrix(float m11, float m12, float m21, float m22, float dx, float dy)` | A matrix of the six elements. |
-| `Elements` | `float[] Elements { get; }` | The six elements: m11, m12, m21, m22, dx, dy. |
-| `IsIdentity` | `bool IsIdentity { get; }` | Whether it is the identity. |
-| `IsInvertible` | `bool IsInvertible { get; }` | Whether it has an inverse. |
-| `MatrixElements` | `Matrix3x2 MatrixElements { get; set; }` | The elements as a `Matrix3x2`, as GDI+'s `MatrixElements`. |
-| `OffsetX` | `float OffsetX { get; }` | The x translation. |
-| `OffsetY` | `float OffsetY { get; }` | The y translation. |
-| `Clone` | `object Clone()` |  |
-| `Dispose` | `void Dispose()` | Does nothing: the matrix holds no native resource. |
-| `Invert` | `void Invert()` | Inverts it. |
-| `Multiply` | `void Multiply(Matrix matrix, MatrixOrder order = 0)` | Combines it with `matrix`. |
-| `Reset` | `void Reset()` | Resets it to the identity. |
-| `RotateAt` | `void RotateAt(float angle, PointF point, MatrixOrder order = 0)` | Adds a clockwise rotation about `point`. |
-| `Rotate` | `void Rotate(float angle, MatrixOrder order = 0)` | Adds a clockwise rotation about the origin. |
-| `Scale` | `void Scale(float scaleX, float scaleY, MatrixOrder order = 0)` | Adds a scale. |
-| `Shear` | `void Shear(float shearX, float shearY, MatrixOrder order = 0)` | Adds a shear. |
-| `TransformPoints` | `void TransformPoints(PointF[] pts)` | Transforms the points in place. |
-| `TransformPoints` | `void TransformPoints(Point[] pts)` | Transforms the points in place, rounded to whole pixels. |
-| `TransformVectors` | `void TransformVectors(PointF[] pts)` | Transforms the vectors in place, without the translation. |
-| `Translate` | `void Translate(float offsetX, float offsetY, MatrixOrder order = 0)` | Adds a translation. |
-| `VectorTransformPoints` | `void VectorTransformPoints(params Point[] pts)` | Transforms the vectors in place, without the translation, rounded to whole pixels, as GDI+'s `VectorTransformPoints`. |
-
 #### `MatrixOrder`
 
 GDI+'s `System.Drawing.Drawing2D.MatrixOrder`: whether an operation applies before or after the transform.
@@ -1874,6 +2696,43 @@ WinForms' `System.Windows.Forms.MenuGlyph`: the menu glyph `ControlPaint.DrawMen
 | `Min` | `0` | The smallest value. |
 | `Max` | `2` | The largest value. |
 
+#### `MidtoneCurveEffect`
+
+GDI+'s midtones: a gamma curve.
+
+Inherits `ColorCurveEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `MidtoneCurveEffect` | `MidtoneCurveEffect(CurveChannel channel, int midtone)` | GDI+'s midtones: a gamma curve. |
+| `Midtone` | `int Midtone { get; }` | The midtone adjustment. |
+
+#### `PaletteFlags`
+
+GDI+'s `PaletteFlags` (#768): what `Flags` tells of the colours.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `HasAlpha` | `1` | Some entries have an alpha. |
+| `GrayScale` | `2` | Every entry is a grey. |
+| `Halftone` | `4` | The entries are a halftone palette's. |
+
+#### `PaletteType`
+
+GDI+'s `PaletteType` (#768): the palettes a `ColorPalette` can be made of.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Custom` | `0` | Any colours the caller gives. |
+| `FixedBlackAndWhite` | `2` | Black and white. |
+| `FixedHalftone8` | `3` | Two levels per channel, the 16 system colours. |
+| `FixedHalftone27` | `4` | Three levels per channel and the system colours, 35 entries. |
+| `FixedHalftone64` | `5` | Four levels per channel and the system colours, 72 entries. |
+| `FixedHalftone125` | `6` | Five levels per channel and the system colours, 133 entries. |
+| `FixedHalftone216` | `7` | Six levels per channel and the system colours, 224 entries: the web colours. |
+| `FixedHalftone252` | `8` | Six levels of red and blue and seven of green, 252 entries. |
+| `FixedHalftone256` | `9` | Eight levels of red and green and four of blue, 256 entries. |
+
 #### `PathData`
 
 GDI+'s `System.Drawing.Drawing2D.PathData`: a path's points and their `PathPointType`s.
@@ -1883,37 +2742,6 @@ GDI+'s `System.Drawing.Drawing2D.PathData`: a path's points and their `PathPoint
 | `PathData` | `PathData()` |  |
 | `Points` | `PointF[] Points { get; set; }` | The points. |
 | `Types` | `byte[] Types { get; set; }` | The type of each point. |
-
-#### `PathGradientBrush`
-
-GDI+'s `System.Drawing.Drawing2D.PathGradientBrush`: the colour runs from `CenterColor` at `CenterPoint` out to the `SurroundColors` on the boundary, blended between neighbouring boundary points, shaped by `Blend` or replaced by `InterpolationColors`.
-
-Inherits `Brush`. Implements `ICloneable`, `IDisposable`.
-
-| Member | Signature | Summary |
-| --- | --- | --- |
-| `PathGradientBrush` | `PathGradientBrush(GraphicsPath path)` | A gradient over the points of `path`. |
-| `PathGradientBrush` | `PathGradientBrush(PointF[] points)` | A gradient over the polygon through `points`. |
-| `PathGradientBrush` | `PathGradientBrush(PointF[] points, WrapMode wrapMode)` | A gradient over the polygon through `points`. |
-| `PathGradientBrush` | `PathGradientBrush(Point[] points)` | A gradient over the polygon through `points`. |
-| `PathGradientBrush` | `PathGradientBrush(Point[] points, WrapMode wrapMode)` | A gradient over the polygon through `points`. |
-| `Blend` | `Blend Blend { get; set; }` | How the centre colour falls off towards the boundary: factors of it at positions from the boundary (0) to the centre (1). |
-| `CenterColor` | `Color CenterColor { get; set; }` | The colour at the centre; black by default. |
-| `CenterPoint` | `PointF CenterPoint { get; set; }` | Where the centre colour is; the mean of the points by default. |
-| `FocusScales` | `PointF FocusScales { get; set; }` | How far, as a share of the path, the centre colour reaches before it starts to fall off. |
-| `InterpolationColors` | `ColorBlend InterpolationColors { get; set; }` | Several colours from the boundary (position 0) to the centre (1), in place of the surround and centre colours. |
-| `Rectangle` | `RectangleF Rectangle { get; }` | The box around the boundary. |
-| `SurroundColors` | `Color[] SurroundColors { get; set; }` | The colours of the boundary points, one each; the last stands for the points after it. White by default. |
-| `Transform` | `Matrix Transform { get; set; }` | A copy of the transform from the brush's coordinates to the world; setting it copies the matrix in. |
-| `WrapMode` | `WrapMode WrapMode { get; set; }` | How the gradient repeats beyond its box; clamped by default. |
-| `Clone` | `override object Clone()` | A copy of the brush. |
-| `MultiplyTransform` | `void MultiplyTransform(Matrix matrix, MatrixOrder order = 0)` | Combines the transform with `matrix`. |
-| `ResetTransform` | `void ResetTransform()` | Resets the transform. |
-| `RotateTransform` | `void RotateTransform(float angle, MatrixOrder order = 0)` | Adds a clockwise rotation. |
-| `ScaleTransform` | `void ScaleTransform(float sx, float sy, MatrixOrder order = 0)` | Adds a scale. |
-| `SetBlendTriangularShape` | `void SetBlendTriangularShape(float focus, float scale = 1)` | A linear fall-off: all of `scale` of the centre colour at `focus`, none at either end. |
-| `SetSigmaBellShape` | `void SetSigmaBellShape(float focus, float scale = 1)` | A bell-shaped fall-off (two standard deviations of a normal distribution each side) peaking at `focus` with `scale`. |
-| `TranslateTransform` | `void TranslateTransform(float dx, float dy, MatrixOrder order = 0)` | Adds a translation. |
 
 #### `PathPointType`
 
@@ -1926,7 +2754,7 @@ GDI+'s `System.Drawing.Drawing2D.PathPointType`: what a point of a `GraphicsPath
 | `Bezier` | `3` | A cubic Bezier point: two control points, then the end. |
 | `PathTypeMask` | `7` | The bits that hold the kind of point. |
 | `DashMode` | `16` | Unused by GDI+. |
-| `PathMarker` | `32` | A marker; kept out, as the path holds none. |
+| `PathMarker` | `32` | A marker of `SetMarkers`. |
 | `CloseSubpath` | `128` | The last point of a closed figure. |
 | `Bezier3` | `3` | A cubic Bezier point. |
 
@@ -1942,18 +2770,21 @@ Implements `ICloneable`, `IDisposable`.
 | `Pen` | `Pen(Brush brush, float width)` | A pen `width` pixels wide in the colour of `brush`. |
 | `Pen` | `Pen(Color color)` | A one-pixel pen. |
 | `Pen` | `Pen(Color color, float width)` | A pen `width` pixels wide. |
-| `Alignment` | `PenAlignment Alignment { get; set; }` | Kept for imported code; strokes are centred on the line. |
+| `Alignment` | `PenAlignment Alignment { get; set; }` | Where the stroke of a closed figure lies in `Widen`; drawn strokes are centred on the line. |
 | `Brush` | `Brush Brush { get; set; }` | The brush the pen was made from; a stroke uses its single colour. |
 | `Color` | `Color Color { get; set; }` | The colour. |
-| `DashCap` | `DashCap DashCap { get; set; }` | Kept for imported code; dashes end flat, as the backend ends a line. |
+| `CompoundArray` | `float[] CompoundArray { get; set; }` | Where across its width the pen draws: pairs of the start and end of a line, from 0 at the left edge to 1 at the right; empty for a pen of one line. Reading it gives a copy. |
+| `CustomEndCap` | `CustomLineCap CustomEndCap { get; set; }` | The figure a line ends with, as `CustomStartCap` is the one it starts with. |
+| `CustomStartCap` | `CustomLineCap CustomStartCap { get; set; }` | The figure a line starts with. Setting it keeps a copy and makes `StartCap``Custom`; reading it gives a copy. |
+| `DashCap` | `DashCap DashCap { get; set; }` | How dashes end in `Widen`; drawn ones end flat, as the backend ends a line. |
 | `DashOffset` | `float DashOffset { get; set; }` | How far into the pattern a line starts, in multiples of the width, as GDI+'s `Pen.DashOffset`. |
 | `DashPattern` | `float[] DashPattern { get; set; }` | The lengths of dashes and gaps, alternately, in multiples of the width, as GDI+'s `Pen.DashPattern`. Setting it makes the style `Custom`; reading it gives a copy, or the pattern of a predefined style (Dash is 3, 1), and nothing for a solid pen. |
 | `DashStyle` | `DashStyle DashStyle { get; set; }` | The dash pattern: one of the toolkit's styles, or `Custom` for `DashPattern` (solid until a pattern is set). |
-| `EndCap` | `LineCap EndCap { get; set; }` | Kept for imported code; lines end as the backend ends them. |
-| `LineJoin` | `LineJoin LineJoin { get; set; }` | Kept for imported code; corners join as the backend joins them. |
-| `MiterLimit` | `float MiterLimit { get; set; }` | Kept for imported code, 10 by default as in GDI+; corners join as the backend joins them. |
+| `EndCap` | `LineCap EndCap { get; set; }` | How a line ends, as `StartCap` says how it starts. |
+| `LineJoin` | `LineJoin LineJoin { get; set; }` | How corners join in `Widen`; drawn lines join as the backend joins them. |
+| `MiterLimit` | `float MiterLimit { get; set; }` | How far a mitred corner of `Widen` may reach, 10 by default as in GDI+; drawn corners join as the backend joins them. |
 | `PenType` | `PenType PenType { get; }` | The kind of brush the pen was made from: `SolidColor` without one. |
-| `StartCap` | `LineCap StartCap { get; set; }` | Kept for imported code; lines end as the backend ends them. |
+| `StartCap` | `LineCap StartCap { get; set; }` | How a line starts. The anchors and `Custom`, which `CustomStartCap` sets, are drawn; the others show in `Widen`, while a drawn line ends as the backend ends it. |
 | `Transform` | `Matrix Transform { get; set; }` | A copy of the pen's own transform; setting it copies the matrix in. A stroke's width grows by its area scale, as by the graphics' transform; its shear and direction are left out. |
 | `Width` | `float Width { get; set; }` | The width in pixels, before the graphics' transform scales it. |
 | `Clone` | `object Clone()` |  |
@@ -1967,7 +2798,7 @@ Implements `ICloneable`, `IDisposable`.
 
 #### `PenAlignment`
 
-GDI+'s `System.Drawing.Drawing2D.PenAlignment`. Kept on a `Pen` for imported code; strokes are centred on the line.
+GDI+'s `System.Drawing.Drawing2D.PenAlignment`. It counts in `Widen`; drawn strokes are centred on the line.
 
 | Value | Numeric | Summary |
 | --- | --- | --- |
@@ -2181,6 +3012,20 @@ GDI+'s `System.Drawing.Drawing2D.PixelOffsetMode`. Kept for imported code; it ch
 | `None` | `3` | No offset. |
 | `Half` | `4` | Half a pixel. |
 
+#### `PrivateFontCollection`
+
+GDI+'s `System.Drawing.Text.PrivateFontCollection`: fonts an application brings along, from files or memory.
+
+Inherits `FontCollection`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PrivateFontCollection` | `PrivateFontCollection()` |  |
+| `Families` | `override FontFamily[] Families { get; }` | The families, sorted by name; a new array each time. |
+| `AddFontFile` | `void AddFontFile(string filename)` | Adds the fonts of a TrueType or OpenType file; any other file adds none. |
+| `AddMemoryFont` | `void AddMemoryFont(nint memory, int length)` | Adds the TrueType or OpenType fonts in `length` bytes at `memory`, which are copied; bytes of anything else add none. |
+| `Dispose` | `protected override void Dispose(bool disposing)` | Releases what the collection holds. |
+
 #### `ProgressBarRenderer`
 
 WinForms' `System.Windows.Forms.ProgressBarRenderer`: the bar as the toolkit's `ProgressTrack` and the filled part as its `ProgressFill`, each horizontal or vertical.
@@ -2194,6 +3039,29 @@ WinForms' `System.Windows.Forms.ProgressBarRenderer`: the bar as the toolkit's `
 | `DrawHorizontalChunks` | `static void DrawHorizontalChunks(Graphics g, Rectangle bounds)` | Draws the fill of a horizontal bar into `bounds`. |
 | `DrawVerticalBar` | `static void DrawVerticalBar(Graphics g, Rectangle bounds)` | Draws the empty vertical bar. |
 | `DrawVerticalChunks` | `static void DrawVerticalChunks(Graphics g, Rectangle bounds)` | Draws the fill of a vertical bar into `bounds`. |
+
+#### `PropertyItem`
+
+One entry of an image's metadata, such as an Exif field, as `System.Drawing.Imaging.PropertyItem` (#768).
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PropertyItem` | `PropertyItem()` |  |
+| `Id` | `int Id { get; set; }` | The tag, such as 0x0112 for the orientation. |
+| `Len` | `int Len { get; set; }` | The bytes of `Value` that count. |
+| `Type` | `short Type { get; set; }` | What the value is: 1 bytes, 2 a zero-terminated string, 3 16-bit and 4 32-bit integers, 5 rational numbers, 7 bytes of any kind, 9 and 10 signed 4 and 5. |
+| `Value` | `byte[] Value { get; set; }` | The value's bytes, little-endian. |
+
+#### `QualityMode`
+
+GDI+'s `System.Drawing.Drawing2D.QualityMode`: the values its quality enumerations share.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Invalid` | `-1` | No valid mode. |
+| `Default` | `0` | The default. |
+| `Low` | `1` | Fast. |
+| `High` | `2` | Good. |
 
 #### `RadioButtonRenderer`
 
@@ -2223,17 +3091,20 @@ Implements `ICloneable`, `IDisposable`.
 | `Region` | `Region(GraphicsPath path)` | The box around the path. |
 | `Region` | `Region(Rectangle rect)` | The rectangle. |
 | `Region` | `Region(RectangleF rect)` | The rectangle. |
+| `Region` | `Region(RegionData rgnData)` | The region `rgnData` describes. |
 | `Clone` | `object Clone()` |  |
 | `Complement` | `void Complement(GraphicsPath path)` | Becomes the part of the box around `path` outside it. |
 | `Complement` | `void Complement(Rectangle rect)` | Becomes the part of `rect` outside it. |
 | `Complement` | `void Complement(RectangleF rect)` | Becomes the part of `rect` outside it. |
 | `Complement` | `void Complement(Region region)` | Becomes the part of `region` outside it. |
 | `Dispose` | `void Dispose()` | Does nothing: the region holds no native resource. |
+| `Equals` | `bool Equals(Region region, Graphics g)` | Whether both regions cover the same area. |
 | `Exclude` | `void Exclude(GraphicsPath path)` | Takes the box around `path` out. |
 | `Exclude` | `void Exclude(Rectangle rect)` | Takes `rect` out. |
 | `Exclude` | `void Exclude(RectangleF rect)` | Takes `rect` out. |
 | `Exclude` | `void Exclude(Region region)` | Takes `region` out. |
 | `GetBounds` | `RectangleF GetBounds(Graphics g)` | Its bounds; an infinite region reports GDI+'s huge square. |
+| `GetRegionData` | `RegionData GetRegionData()` | The region as bytes, those GDI+ writes for it; `#ctor` reads them, and GDI+'s. |
 | `GetRegionScans` | `RectangleF[] GetRegionScans(Matrix matrix)` | Its rectangles, mapped through `matrix`. |
 | `Intersect` | `void Intersect(GraphicsPath path)` | Keeps only the part inside the box around `path`. |
 | `Intersect` | `void Intersect(Rectangle rect)` | Keeps only the part inside `rect`. |
@@ -2242,10 +3113,20 @@ Implements `ICloneable`, `IDisposable`.
 | `IsEmpty` | `bool IsEmpty(Graphics g)` | Whether it is empty. |
 | `IsInfinite` | `bool IsInfinite(Graphics g)` | Whether it is infinite. |
 | `IsVisible` | `bool IsVisible(Point point)` | Whether the point is inside. |
+| `IsVisible` | `bool IsVisible(Point point, Graphics g)` | Whether the point lies inside; the graphics' transform is not looked at. |
 | `IsVisible` | `bool IsVisible(PointF point)` | Whether the point is inside. |
+| `IsVisible` | `bool IsVisible(PointF point, Graphics g)` | Whether the point lies inside; the graphics' transform is not looked at. |
 | `IsVisible` | `bool IsVisible(Rectangle rect)` | Whether any part of the rectangle is inside. |
+| `IsVisible` | `bool IsVisible(Rectangle rect, Graphics g)` | Whether any part of the rectangle lies inside; the graphics' transform is not looked at. |
 | `IsVisible` | `bool IsVisible(RectangleF rect)` | Whether any part of the rectangle is inside. |
+| `IsVisible` | `bool IsVisible(RectangleF rect, Graphics g)` | Whether any part of the rectangle lies inside; the graphics' transform is not looked at. |
 | `IsVisible` | `bool IsVisible(float x, float y)` | Whether the point is inside. |
+| `IsVisible` | `bool IsVisible(float x, float y, Graphics g)` | Whether the point lies inside; the graphics' transform is not looked at. |
+| `IsVisible` | `bool IsVisible(float x, float y, float width, float height)` | Whether any part of the rectangle lies inside. |
+| `IsVisible` | `bool IsVisible(float x, float y, float width, float height, Graphics g)` | Whether any part of the rectangle lies inside; the graphics' transform is not looked at. |
+| `IsVisible` | `bool IsVisible(int x, int y, Graphics g)` | Whether the point lies inside; the graphics' transform is not looked at. |
+| `IsVisible` | `bool IsVisible(int x, int y, int width, int height)` | Whether any part of the rectangle lies inside. |
+| `IsVisible` | `bool IsVisible(int x, int y, int width, int height, Graphics g)` | Whether any part of the rectangle lies inside; the graphics' transform is not looked at. |
 | `MakeEmpty` | `void MakeEmpty()` | Makes it empty. |
 | `MakeInfinite` | `void MakeInfinite()` | Makes it infinite. |
 | `Transform` | `void Transform(Matrix matrix)` | Maps every rectangle through `matrix`; under a rotation or shear each becomes the box around it. |
@@ -2259,6 +3140,14 @@ Implements `ICloneable`, `IDisposable`.
 | `Xor` | `void Xor(Rectangle rect)` | Keeps what exactly one of it and `rect` covers. |
 | `Xor` | `void Xor(RectangleF rect)` | Keeps what exactly one of it and `rect` covers. |
 | `Xor` | `void Xor(Region region)` | Keeps what exactly one of it and `region` covers. |
+
+#### `RegionData`
+
+GDI+'s `System.Drawing.Drawing2D.RegionData`: a `Region` as bytes, in GDI+'s own format.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Data` | `byte[] Data { get; set; }` | The bytes. |
 
 #### `RotateFlipType`
 
@@ -2315,6 +3204,39 @@ WinForms' `System.Windows.Forms.ScrollButton`: the scroll arrow button `ControlP
 | `Right` | `3` | Points right. |
 | `Min` | `0` | The smallest value. |
 | `Max` | `3` | The largest value. |
+
+#### `SepiaEffect`
+
+GDI+'s sepia tone.
+
+Inherits `ColorMatrixEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `SepiaEffect` | `SepiaEffect()` | Makes the effect. |
+
+#### `ShadowCurveEffect`
+
+GDI+'s shadows: the dark half of the curve bent.
+
+Inherits `ColorCurveEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ShadowCurveEffect` | `ShadowCurveEffect(CurveChannel channel, int shadow)` | GDI+'s shadows: the dark half of the curve bent. |
+| `Shadow` | `int Shadow { get; }` | The shadow adjustment. |
+
+#### `SharpenEffect`
+
+GDI+'s sharpening: the picture less its blurred copy (an unsharp mask).
+
+Inherits `Effect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `SharpenEffect` | `SharpenEffect(float radius, float amount)` | Makes the effect. |
+| `Amount` | `float Amount { get; }` | How much to sharpen, 0 to 100. |
+| `Radius` | `float Radius { get; }` | The radius in pixels. |
 
 #### `SmoothingMode`
 
@@ -2484,7 +3406,9 @@ Implements `ICloneable`, `IDisposable`.
 | `Trimming` | `StringTrimming Trimming { get; set; }` | How text that does not fit is cut. |
 | `Clone` | `object Clone()` |  |
 | `Dispose` | `void Dispose()` | Does nothing: the format holds no native resource. |
+| `GetTabStops` | `float[] GetTabStops(out float firstTabOffset)` | The distances between the tab stops and, in `firstTabOffset`, where they start. |
 | `SetMeasurableCharacterRanges` | `void SetMeasurableCharacterRanges(CharacterRange[] ranges)` | The ranges `MeasureCharacterRanges` measures, at most 32 as in GDI+. |
+| `SetTabStops` | `void SetTabStops(float firstTabOffset, float[] tabStops)` | Sets where tabs end: each stop is a distance from the one before it, the first from `firstTabOffset`; past the last one its distance repeats. Text with tabs is drawn a line per hard break, not wrapped; in a path it is wrapped too. |
 
 #### `StringFormatFlags`
 
@@ -2592,6 +3516,7 @@ WinForms' `System.Drawing.SystemColors` read from the NativeForms theme: the app
 | `MenuText` | `static Color MenuText { get; }` | Menu text: the theme's `ControlText`. |
 | `Menu` | `static Color Menu { get; }` | Menu: the theme's `FieldBackground`. |
 | `ScrollBar` | `static Color ScrollBar { get; }` | Scroll bar: `System.Drawing.SystemColors.ScrollBar`. |
+| `UseAlternativeColorSet` | `static bool UseAlternativeColorSet { get; set; }` | Whether every colour is that of .NET's dark set instead of the theme's or the system's, as WinForms' `SystemColors.UseAlternativeColorSet`, which this sets as well. |
 | `WindowFrame` | `static Color WindowFrame { get; }` | Window frame: the theme's `Border`. |
 | `WindowText` | `static Color WindowText { get; }` | Window text: the theme's `ControlText`. |
 | `Window` | `static Color Window { get; }` | Window: the theme's `FieldBackground`. |
@@ -2670,6 +3595,14 @@ WinForms' `System.Windows.Forms.TabRenderer`: a tab as the toolkit's `TabItem` a
 | `DrawTabItem` | `static void DrawTabItem(Graphics g, Rectangle bounds, string tabItemText, Font font, bool focused, TabItemState state)` | Draws a tab with its caption centred, and the focus cue when `focused`. |
 | `DrawTabPage` | `static void DrawTabPage(Graphics g, Rectangle bounds)` | Draws the page under the tabs. |
 
+#### `TableEffect`
+
+An effect that looks each channel up in a table of its own.
+
+Inherits `Effect`. Implements `IDisposable`.
+
+_No public or protected members._
+
 #### `TextBoxRenderer`
 
 WinForms' `System.Windows.Forms.TextBoxRenderer`: an edit field as the toolkit's `TextField`, with its text 3 pixels inside the frame.
@@ -2727,7 +3660,9 @@ Inherits `Brush`. Implements `ICloneable`, `IDisposable`.
 | --- | --- | --- |
 | `TextureBrush` | `TextureBrush(IImage bitmap)` | The whole image, tiled. |
 | `TextureBrush` | `TextureBrush(IImage image, Rectangle dstRect)` | The part `dstRect` of the image (in its pixels), tiled. |
+| `TextureBrush` | `TextureBrush(IImage image, Rectangle dstRect, ImageAttributes imageAttr)` | The part `dstRect` of the image, recoloured by `imageAttr` and repeated as its wrap mode says (`Clamp` unless set). |
 | `TextureBrush` | `TextureBrush(IImage image, RectangleF dstRect)` | The part `dstRect` of the image (in its pixels), tiled. |
+| `TextureBrush` | `TextureBrush(IImage image, RectangleF dstRect, ImageAttributes imageAttr)` | The part `dstRect` of the image, recoloured by `imageAttr` and repeated as its wrap mode says (`Clamp` unless set). |
 | `TextureBrush` | `TextureBrush(IImage image, WrapMode wrapMode)` | The whole image, repeated as `wrapMode` says. |
 | `TextureBrush` | `TextureBrush(IImage image, WrapMode wrapMode, Rectangle dstRect)` | The part `dstRect` of the image, repeated as `wrapMode` says. |
 | `TextureBrush` | `TextureBrush(IImage image, WrapMode wrapMode, RectangleF dstRect)` | The part `dstRect` of the image (the whole image when it is empty), repeated as `wrapMode` says. |
@@ -2740,6 +3675,19 @@ Inherits `Brush`. Implements `ICloneable`, `IDisposable`.
 | `RotateTransform` | `void RotateTransform(float angle, MatrixOrder order = 0)` | Adds a clockwise rotation. |
 | `ScaleTransform` | `void ScaleTransform(float sx, float sy, MatrixOrder order = 0)` | Adds a scale. |
 | `TranslateTransform` | `void TranslateTransform(float dx, float dy, MatrixOrder order = 0)` | Adds a translation. |
+
+#### `TintEffect`
+
+GDI+'s tint: a hue made stronger or weaker, the luminance kept.
+
+Inherits `Effect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `TintEffect` | `TintEffect(Color color, int amount)` | Makes the effect from a colour's hue; an empty colour and white tint nothing. |
+| `TintEffect` | `TintEffect(int hue, int amount)` | Makes the effect; an amount of 0 changes nothing. |
+| `Amount` | `int Amount { get; }` | How much the hue is strengthened, -100 to 100. |
+| `Hue` | `int Hue { get; }` | The hue in degrees, 0 to 360. |
 
 #### `TrackBarRenderer`
 
@@ -2762,6 +3710,36 @@ WinForms' `System.Windows.Forms.TrackBarRenderer`: tracks and thumbs as the tool
 | `GetLeftPointingThumbSize` | `static Size GetLeftPointingThumbSize(Graphics g, TrackBarThumbState state)` | The size of a thumb pointing left. |
 | `GetRightPointingThumbSize` | `static Size GetRightPointingThumbSize(Graphics g, TrackBarThumbState state)` | The size of a thumb pointing right. |
 | `GetTopPointingThumbSize` | `static Size GetTopPointingThumbSize(Graphics g, TrackBarThumbState state)` | The size of a thumb pointing up. |
+
+#### `VividEffect`
+
+GDI+'s stronger colours.
+
+Inherits `ColorMatrixEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `VividEffect` | `VividEffect()` | Makes the effect. |
+
+#### `WarpMode`
+
+GDI+'s `System.Drawing.Drawing2D.WarpMode`: how `GraphicsPath` fills the quadrilateral.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Perspective` | `0` | In perspective: straight lines stay straight. |
+| `Bilinear` | `1` | Evenly along each edge: lines at an angle bend. |
+
+#### `WhiteSaturationCurveEffect`
+
+GDI+'s white saturation: the value that becomes white, everything below stretched.
+
+Inherits `ColorCurveEffect`. Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `WhiteSaturationCurveEffect` | `WhiteSaturationCurveEffect(CurveChannel channel, int whiteSaturation)` | GDI+'s white saturation: the value that becomes white, everything below stretched. |
+| `WhiteSaturation` | `int WhiteSaturation { get; }` | The value that becomes white. |
 
 #### `WrapMode`
 
@@ -5232,13 +6210,31 @@ WinForms' `System.Windows.Forms.VisualStyles.VisualStyleState`: where visual sty
 
 #### `LateBound`
 
-Visual Basic's comparisons of `Object` values (`Option Strict Off`), for code imported from Visual Basic: the operands are compared by the types they have at run time, so `1` equals `1.0`, `"1"` and `True` equals `-1` (#1029).
+Visual Basic's operators on `Object` values (`Option Strict Off`), for code imported from Visual Basic: they work by the types the operands have at run time, so `1` equals `1.0`, `"1"` and `"1" + 1` is `2.0`, and `True` equals `-1` (#1029, #1056).
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `Add` | `static object Add(object left, object right)` | Visual Basic's `left + right`: a sum in the type both operands fit, wider when it would overflow, or the texts one after the other. |
+| `And` | `static object And(object left, object right)` | Visual Basic's `left And right`: of two `Boolean` values, else of the bits of whole numbers. |
+| `Divide` | `static object Divide(object left, object right)` | Visual Basic's `left / right`, never a whole-number division. |
 | `Equal` | `static bool Equal(object left, object right, bool ignoreCase = false)` | Visual Basic's `left = right`. |
 | `GreaterOrEqual` | `static bool GreaterOrEqual(object left, object right, bool ignoreCase = false)` | Visual Basic's `left >= right`. |
 | `Greater` | `static bool Greater(object left, object right, bool ignoreCase = false)` | Visual Basic's `left > right`. |
+| `Index` | `static object Index(object target, params object[] indices)` | Visual Basic's `target(i, …)` on an `Object`: an array's element, or the default property of the value. |
+| `IntegerDivide` | `static object IntegerDivide(object left, object right)` | Visual Basic's `left \ right`: fractions round to whole numbers before the division. |
 | `LessOrEqual` | `static bool LessOrEqual(object left, object right, bool ignoreCase = false)` | Visual Basic's `left <= right`. |
 | `Less` | `static bool Less(object left, object right, bool ignoreCase = false)` | Visual Basic's `left < right`. |
+| `Missing` | `static Exception Missing(object target, string member)` | What Visual Basic throws for a member it does not find at run time. The import tells the types that have the member apart and throws this for any other. |
+| `Modulo` | `static object Modulo(object left, object right)` | Visual Basic's `left Mod right`. |
+| `Multiply` | `static object Multiply(object left, object right)` | Visual Basic's `left * right`. |
+| `Negate` | `static object Negate(object operand)` | Visual Basic's `-operand`, in a wider type when it would overflow. |
 | `NotEqual` | `static bool NotEqual(object left, object right, bool ignoreCase = false)` | Visual Basic's `left <> right`. |
+| `Not` | `static object Not(object operand)` | Visual Basic's `Not operand`: of a `Boolean`, else of the bits of a whole number. |
+| `Or` | `static object Or(object left, object right)` | Visual Basic's `left Or right`. |
+| `Power` | `static object Power(object left, object right)` | Visual Basic's `left ^ right`, a `Double`. |
+| `SetIndex` | `static void SetIndex(object target, object[] indices, object value)` | Visual Basic's `target(i, …) = value` on an `Object`; the value converts to the element type of an array. |
+| `ShiftLeft` | `static object ShiftLeft(object operand, object amount)` | Visual Basic's `operand << amount`. |
+| `ShiftRight` | `static object ShiftRight(object operand, object amount)` | Visual Basic's `operand >> amount`. |
+| `Subtract` | `static object Subtract(object left, object right)` | Visual Basic's `left - right`. |
+| `Text` | `static string Text(object value)` | An operand of Visual Basic's `&` as text: empty for `null` and `DBNull`, a date without its time at midnight, an enum value as its number. |
+| `Xor` | `static object Xor(object left, object right)` | Visual Basic's `left Xor right`. |

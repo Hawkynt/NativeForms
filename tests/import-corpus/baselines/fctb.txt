@@ -2265,9 +2265,8 @@ Tester/AutocompleteSample.Designer.cs | Label.Size | Same | 1
 Tester/AutocompleteSample.Designer.cs | Label.TabIndex | Same | 1
 Tester/AutocompleteSample.Designer.cs | component | FastColoredTextBox | 1
 Tester/AutocompleteSample.Designer.cs | component | Label | 1
-Tester/AutocompleteSample.Designer.cs | everything | NeedsAttention | 1
 Tester/AutocompleteSample.Designer.cs | fctb.Hotkeys | Adjusted | 1
-Tester/AutocompleteSample.Designer.cs | fctb.ServiceColors | NeedsAttention | 2
+Tester/AutocompleteSample.Designer.cs | fctb.ServiceColors | Adjusted | 1
 Tester/AutocompleteSample.Designer.cs | fctb.Text | Adjusted | 1
 Tester/AutocompleteSample.Designer.cs | placeholder | FastColoredTextBox | 1
 Tester/AutocompleteSample.Designer.cs | source | FastColoredTextBox | 1
@@ -2307,6 +2306,7 @@ Tester/AutocompleteSample.Designer.cs | this.fctb.Name | Mapped | 1
 Tester/AutocompleteSample.Designer.cs | this.fctb.Paddings | Mapped | 1
 Tester/AutocompleteSample.Designer.cs | this.fctb.RightBracket | Mapped | 1
 Tester/AutocompleteSample.Designer.cs | this.fctb.SelectionColor | Mapped | 1
+Tester/AutocompleteSample.Designer.cs | this.fctb.ServiceColors | Mapped | 1
 Tester/AutocompleteSample.Designer.cs | this.fctb.ShowLineNumbers | Mapped | 1
 Tester/AutocompleteSample.Designer.cs | this.fctb.Size | Mapped | 1
 Tester/AutocompleteSample.Designer.cs | this.fctb.TabIndex | Mapped | 1
@@ -2730,8 +2730,7 @@ Tester/ConsoleSample.Designer.cs | Label.TabIndex | Same | 1
 Tester/ConsoleSample.Designer.cs | Label.Text | Same | 1
 Tester/ConsoleSample.Designer.cs | component | ConsoleTextBox | 1
 Tester/ConsoleSample.Designer.cs | component | Label | 1
-Tester/ConsoleSample.Designer.cs | consoleTextBox1.ServiceColors | NeedsAttention | 2
-Tester/ConsoleSample.Designer.cs | everything | NeedsAttention | 1
+Tester/ConsoleSample.Designer.cs | consoleTextBox1.ServiceColors | Adjusted | 1
 Tester/ConsoleSample.Designer.cs | label2.Text | Adjusted | 1
 Tester/ConsoleSample.Designer.cs | placeholder | ConsoleTextBox | 1
 Tester/ConsoleSample.Designer.cs | source | ConsoleTextBox | 1
@@ -2772,6 +2771,7 @@ Tester/ConsoleSample.Designer.cs | this.consoleTextBox1.PaddingBackColor | Mappe
 Tester/ConsoleSample.Designer.cs | this.consoleTextBox1.Paddings | Mapped | 1
 Tester/ConsoleSample.Designer.cs | this.consoleTextBox1.PreferredLineWidth | Mapped | 1
 Tester/ConsoleSample.Designer.cs | this.consoleTextBox1.SelectionColor | Mapped | 1
+Tester/ConsoleSample.Designer.cs | this.consoleTextBox1.ServiceColors | Mapped | 1
 Tester/ConsoleSample.Designer.cs | this.consoleTextBox1.ServiceLinesColor | Mapped | 1
 Tester/ConsoleSample.Designer.cs | this.consoleTextBox1.Size | Mapped | 1
 Tester/ConsoleSample.Designer.cs | this.consoleTextBox1.TabIndex | Mapped | 1
@@ -2952,8 +2952,7 @@ Tester/CustomScrollBarsSample.Designer.cs | component | HScrollBar | 1
 Tester/CustomScrollBarsSample.Designer.cs | component | Label | 1
 Tester/CustomScrollBarsSample.Designer.cs | component | MyScrollBar | 2
 Tester/CustomScrollBarsSample.Designer.cs | component | VScrollBar | 1
-Tester/CustomScrollBarsSample.Designer.cs | everything | NeedsAttention | 1
-Tester/CustomScrollBarsSample.Designer.cs | fctb.ServiceColors | NeedsAttention | 2
+Tester/CustomScrollBarsSample.Designer.cs | fctb.ServiceColors | Adjusted | 1
 Tester/CustomScrollBarsSample.Designer.cs | fctb.Text | Adjusted | 1
 Tester/CustomScrollBarsSample.Designer.cs | placeholder | FastColoredTextBox | 1
 Tester/CustomScrollBarsSample.Designer.cs | placeholder | MyScrollBar | 2
@@ -3000,6 +2999,7 @@ Tester/CustomScrollBarsSample.Designer.cs | this.fctb.RightBracket | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.fctb.RightBracket2 | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.fctb.ScrollbarsUpdated | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.fctb.SelectionColor | Mapped | 1
+Tester/CustomScrollBarsSample.Designer.cs | this.fctb.ServiceColors | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.fctb.ServiceLinesColor | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.fctb.ShowScrollBars | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.fctb.Size | Mapped | 1
@@ -3235,8 +3235,7 @@ Tester/CustomTextSourceSample2.Designer.cs | TextBox.TextChanged | Same | 1
 Tester/CustomTextSourceSample2.Designer.cs | component | FastColoredTextBox | 1
 Tester/CustomTextSourceSample2.Designer.cs | component | Label | 2
 Tester/CustomTextSourceSample2.Designer.cs | component | TextBox | 1
-Tester/CustomTextSourceSample2.Designer.cs | everything | NeedsAttention | 1
-Tester/CustomTextSourceSample2.Designer.cs | fctb.ServiceColors | NeedsAttention | 2
+Tester/CustomTextSourceSample2.Designer.cs | fctb.ServiceColors | Adjusted | 1
 Tester/CustomTextSourceSample2.Designer.cs | placeholder | FastColoredTextBox | 1
 Tester/CustomTextSourceSample2.Designer.cs | source | FastColoredTextBox | 1
 Tester/CustomTextSourceSample2.Designer.cs | source | Form | 1
@@ -3275,6 +3274,7 @@ Tester/CustomTextSourceSample2.Designer.cs | this.fctb.Name | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.fctb.Paddings | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.fctb.RightBracket | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.fctb.SelectionColor | Mapped | 1
+Tester/CustomTextSourceSample2.Designer.cs | this.fctb.ServiceColors | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.fctb.Size | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.fctb.TabIndex | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.fctb.Zoom | Mapped | 1
@@ -3425,9 +3425,8 @@ Tester/DiffMergeSample.Designer.cs | component | Label | 6
 Tester/DiffMergeSample.Designer.cs | component | OpenFileDialog | 1
 Tester/DiffMergeSample.Designer.cs | component | SplitContainer | 1
 Tester/DiffMergeSample.Designer.cs | component | TextBox | 2
-Tester/DiffMergeSample.Designer.cs | everything | NeedsAttention | 1
-Tester/DiffMergeSample.Designer.cs | fctb1.ServiceColors | NeedsAttention | 2
-Tester/DiffMergeSample.Designer.cs | fctb2.ServiceColors | NeedsAttention | 2
+Tester/DiffMergeSample.Designer.cs | fctb1.ServiceColors | Adjusted | 1
+Tester/DiffMergeSample.Designer.cs | fctb2.ServiceColors | Adjusted | 1
 Tester/DiffMergeSample.Designer.cs | placeholder | FastColoredTextBox | 2
 Tester/DiffMergeSample.Designer.cs | source | Button | 3
 Tester/DiffMergeSample.Designer.cs | source | FastColoredTextBox | 2
@@ -3489,6 +3488,7 @@ Tester/DiffMergeSample.Designer.cs | this.fctb1.Paddings | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.fctb1.ReadOnly | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.fctb1.SelectionChanged | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.fctb1.SelectionColor | Mapped | 1
+Tester/DiffMergeSample.Designer.cs | this.fctb1.ServiceColors | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.fctb1.Size | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.fctb1.TabIndex | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.fctb1.Text | Mapped | 1
@@ -3510,6 +3510,7 @@ Tester/DiffMergeSample.Designer.cs | this.fctb2.Paddings | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.fctb2.ReadOnly | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.fctb2.SelectionChanged | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.fctb2.SelectionColor | Mapped | 1
+Tester/DiffMergeSample.Designer.cs | this.fctb2.ServiceColors | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.fctb2.Size | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.fctb2.TabIndex | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.fctb2.Text | Mapped | 1
@@ -3829,8 +3830,7 @@ Tester/HintSample.Designer.cs | component | FastColoredTextBox | 1
 Tester/HintSample.Designer.cs | component | Label | 1
 Tester/HintSample.Designer.cs | component | Panel | 1
 Tester/HintSample.Designer.cs | component | TextBox | 1
-Tester/HintSample.Designer.cs | everything | NeedsAttention | 1
-Tester/HintSample.Designer.cs | fctb.ServiceColors | NeedsAttention | 2
+Tester/HintSample.Designer.cs | fctb.ServiceColors | Adjusted | 1
 Tester/HintSample.Designer.cs | fctb.Text | Adjusted | 1
 Tester/HintSample.Designer.cs | placeholder | FastColoredTextBox | 1
 Tester/HintSample.Designer.cs | source | Button | 1
@@ -3910,6 +3910,7 @@ Tester/HintSample.Designer.cs | this.fctb.Paddings | Mapped | 1
 Tester/HintSample.Designer.cs | this.fctb.RightBracket | Mapped | 1
 Tester/HintSample.Designer.cs | this.fctb.RightBracket2 | Mapped | 1
 Tester/HintSample.Designer.cs | this.fctb.SelectionColor | Mapped | 1
+Tester/HintSample.Designer.cs | this.fctb.ServiceColors | Mapped | 1
 Tester/HintSample.Designer.cs | this.fctb.Size | Mapped | 1
 Tester/HintSample.Designer.cs | this.fctb.TabIndex | Mapped | 1
 Tester/HintSample.Designer.cs | this.fctb.Text | Mapped | 1
@@ -4152,8 +4153,7 @@ Tester/LazyLoadingSample.Designer.cs | component | MenuStrip | 1
 Tester/LazyLoadingSample.Designer.cs | component | OpenFileDialog | 1
 Tester/LazyLoadingSample.Designer.cs | component | SaveFileDialog | 1
 Tester/LazyLoadingSample.Designer.cs | component | ToolStripMenuItem | 9
-Tester/LazyLoadingSample.Designer.cs | everything | NeedsAttention | 1
-Tester/LazyLoadingSample.Designer.cs | fctb.ServiceColors | NeedsAttention | 2
+Tester/LazyLoadingSample.Designer.cs | fctb.ServiceColors | Adjusted | 1
 Tester/LazyLoadingSample.Designer.cs | label2.Text | Adjusted | 1
 Tester/LazyLoadingSample.Designer.cs | placeholder | FastColoredTextBox | 1
 Tester/LazyLoadingSample.Designer.cs | source | FastColoredTextBox | 1
@@ -4218,6 +4218,7 @@ Tester/LazyLoadingSample.Designer.cs | this.fctb.Location | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.fctb.Name | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.fctb.Paddings | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.fctb.SelectionColor | Mapped | 1
+Tester/LazyLoadingSample.Designer.cs | this.fctb.ServiceColors | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.fctb.Size | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.fctb.TabIndex | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.fctb.Text | Mapped | 1
@@ -5159,8 +5160,7 @@ Tester/MarkerToolSample.Designer.cs | component | ContextMenuStrip | 1
 Tester/MarkerToolSample.Designer.cs | component | FastColoredTextBox | 1
 Tester/MarkerToolSample.Designer.cs | component | ToolStripMenuItem | 5
 Tester/MarkerToolSample.Designer.cs | component | ToolStripSeparator | 2
-Tester/MarkerToolSample.Designer.cs | everything | NeedsAttention | 1
-Tester/MarkerToolSample.Designer.cs | fctb.ServiceColors | NeedsAttention | 2
+Tester/MarkerToolSample.Designer.cs | fctb.ServiceColors | Adjusted | 1
 Tester/MarkerToolSample.Designer.cs | fctb.Text | Adjusted | 1
 Tester/MarkerToolSample.Designer.cs | placeholder | FastColoredTextBox | 1
 Tester/MarkerToolSample.Designer.cs | source | ContextMenuStrip | 1
@@ -5214,6 +5214,7 @@ Tester/MarkerToolSample.Designer.cs | this.fctb.Resize | Mapped | 1
 Tester/MarkerToolSample.Designer.cs | this.fctb.RightBracket | Mapped | 1
 Tester/MarkerToolSample.Designer.cs | this.fctb.SelectionChangedDelayed | Mapped | 1
 Tester/MarkerToolSample.Designer.cs | this.fctb.SelectionColor | Mapped | 1
+Tester/MarkerToolSample.Designer.cs | this.fctb.ServiceColors | Mapped | 1
 Tester/MarkerToolSample.Designer.cs | this.fctb.Size | Mapped | 1
 Tester/MarkerToolSample.Designer.cs | this.fctb.TabIndex | Mapped | 1
 Tester/MarkerToolSample.Designer.cs | this.fctb.Text | Mapped | 1
@@ -6032,7 +6033,10 @@ Tester/PowerfulCSharpEditor.cs | RemoveTab | Adjusted | 1
 Tester/PowerfulCSharpEditor.cs | SelectedItem | Adjusted | 15
 Tester/PowerfulCSharpEditor.cs | System.Windows.Forms | Adjusted | 1
 Tester/PowerfulCSharpEditor.cs | Title | Adjusted | 4
+Tester/PowerfulCSharpEditor.cs | copyToolStripButton.Image | Adjusted | 1
+Tester/PowerfulCSharpEditor.cs | cutToolStripButton.Image | Adjusted | 1
 Tester/PowerfulCSharpEditor.cs | new | Adjusted | 2
+Tester/PowerfulCSharpEditor.cs | pasteToolStripButton.Image | Adjusted | 1
 Tester/PowerfulCSharpEditor.resx | btInvisibleChars.Image | Adjusted | 1
 Tester/PowerfulCSharpEditor.resx | btShowFoldingLines.Image | Adjusted | 1
 Tester/PowerfulCSharpEditor.resx | btZoom.Image | Adjusted | 1
@@ -6077,8 +6081,7 @@ Tester/PowerfulSample.Designer.cs | component | FastColoredTextBox | 1
 Tester/PowerfulSample.Designer.cs | component | MenuStrip | 1
 Tester/PowerfulSample.Designer.cs | component | ToolStripMenuItem | 38
 Tester/PowerfulSample.Designer.cs | component | ToolStripSeparator | 10
-Tester/PowerfulSample.Designer.cs | everything | NeedsAttention | 1
-Tester/PowerfulSample.Designer.cs | fctb.ServiceColors | NeedsAttention | 2
+Tester/PowerfulSample.Designer.cs | fctb.ServiceColors | Adjusted | 1
 Tester/PowerfulSample.Designer.cs | fctb.Text | Adjusted | 1
 Tester/PowerfulSample.Designer.cs | placeholder | FastColoredTextBox | 1
 Tester/PowerfulSample.Designer.cs | source | FastColoredTextBox | 1
@@ -6186,6 +6189,7 @@ Tester/PowerfulSample.Designer.cs | this.fctb.PreferredLineWidth | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.ReservedCountOfLineNumberChars | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.SelectionChangedDelayed | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.SelectionColor | Mapped | 1
+Tester/PowerfulSample.Designer.cs | this.fctb.ServiceColors | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.Size | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.TabIndex | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.Text | Mapped | 1
@@ -6597,8 +6601,7 @@ Tester/Sandbox.Designer.cs | Form.Text | Same | 1
 Tester/Sandbox.Designer.cs | button1.UseVisualStyleBackColor | Adjusted | 1
 Tester/Sandbox.Designer.cs | component | Button | 1
 Tester/Sandbox.Designer.cs | component | FastColoredTextBox | 1
-Tester/Sandbox.Designer.cs | everything | NeedsAttention | 1
-Tester/Sandbox.Designer.cs | fctb.ServiceColors | NeedsAttention | 2
+Tester/Sandbox.Designer.cs | fctb.ServiceColors | Adjusted | 1
 Tester/Sandbox.Designer.cs | placeholder | FastColoredTextBox | 1
 Tester/Sandbox.Designer.cs | source | Button | 1
 Tester/Sandbox.Designer.cs | source | FastColoredTextBox | 1
@@ -6641,6 +6644,7 @@ Tester/Sandbox.Designer.cs | this.fctb.Margin | Mapped | 1
 Tester/Sandbox.Designer.cs | this.fctb.Name | Mapped | 1
 Tester/Sandbox.Designer.cs | this.fctb.Paddings | Mapped | 1
 Tester/Sandbox.Designer.cs | this.fctb.SelectionColor | Mapped | 1
+Tester/Sandbox.Designer.cs | this.fctb.ServiceColors | Mapped | 1
 Tester/Sandbox.Designer.cs | this.fctb.Size | Mapped | 1
 Tester/Sandbox.Designer.cs | this.fctb.TabIndex | Mapped | 1
 Tester/Sandbox.Designer.cs | this.fctb.Text | Mapped | 1
@@ -6734,8 +6738,7 @@ Tester/SimplestSyntaxHighlightingSample.Designer.cs | Label.TabIndex | Same | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | Label.Text | Same | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | component | FastColoredTextBox | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | component | Label | 1
-Tester/SimplestSyntaxHighlightingSample.Designer.cs | everything | NeedsAttention | 1
-Tester/SimplestSyntaxHighlightingSample.Designer.cs | fctb.ServiceColors | NeedsAttention | 2
+Tester/SimplestSyntaxHighlightingSample.Designer.cs | fctb.ServiceColors | Adjusted | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | placeholder | FastColoredTextBox | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | source | FastColoredTextBox | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | source | Form | 1
@@ -6767,6 +6770,7 @@ Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.fctb.Location | Mappe
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.fctb.Name | Mapped | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.fctb.Paddings | Mapped | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.fctb.SelectionColor | Mapped | 1
+Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.fctb.ServiceColors | Mapped | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.fctb.Size | Mapped | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.fctb.TabIndex | Mapped | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.fctb.Text | Mapped | 1
@@ -6813,10 +6817,9 @@ Tester/SplitSample.Designer.cs | Splitter.TabStop | Same | 1
 Tester/SplitSample.Designer.cs | component | FastColoredTextBox | 2
 Tester/SplitSample.Designer.cs | component | Label | 2
 Tester/SplitSample.Designer.cs | component | Splitter | 1
-Tester/SplitSample.Designer.cs | everything | NeedsAttention | 1
-Tester/SplitSample.Designer.cs | fctbMaster.ServiceColors | NeedsAttention | 2
+Tester/SplitSample.Designer.cs | fctbMaster.ServiceColors | Adjusted | 1
 Tester/SplitSample.Designer.cs | fctbMaster.Text | Adjusted | 1
-Tester/SplitSample.Designer.cs | fctbSlave.ServiceColors | NeedsAttention | 2
+Tester/SplitSample.Designer.cs | fctbSlave.ServiceColors | Adjusted | 1
 Tester/SplitSample.Designer.cs | fctbSlave.Text | Adjusted | 1
 Tester/SplitSample.Designer.cs | label2.Text | Adjusted | 1
 Tester/SplitSample.Designer.cs | placeholder | FastColoredTextBox | 2
@@ -6858,6 +6861,7 @@ Tester/SplitSample.Designer.cs | this.fctbMaster.Paddings | Mapped | 1
 Tester/SplitSample.Designer.cs | this.fctbMaster.RightBracket | Mapped | 1
 Tester/SplitSample.Designer.cs | this.fctbMaster.RightBracket2 | Mapped | 1
 Tester/SplitSample.Designer.cs | this.fctbMaster.SelectionColor | Mapped | 1
+Tester/SplitSample.Designer.cs | this.fctbMaster.ServiceColors | Mapped | 1
 Tester/SplitSample.Designer.cs | this.fctbMaster.ShowCaretWhenInactive | Mapped | 1
 Tester/SplitSample.Designer.cs | this.fctbMaster.Size | Mapped | 1
 Tester/SplitSample.Designer.cs | this.fctbMaster.TabIndex | Mapped | 1
@@ -6885,6 +6889,7 @@ Tester/SplitSample.Designer.cs | this.fctbSlave.Paddings | Mapped | 1
 Tester/SplitSample.Designer.cs | this.fctbSlave.RightBracket | Mapped | 1
 Tester/SplitSample.Designer.cs | this.fctbSlave.RightBracket2 | Mapped | 1
 Tester/SplitSample.Designer.cs | this.fctbSlave.SelectionColor | Mapped | 1
+Tester/SplitSample.Designer.cs | this.fctbSlave.ServiceColors | Mapped | 1
 Tester/SplitSample.Designer.cs | this.fctbSlave.ShowCaretWhenInactive | Mapped | 1
 Tester/SplitSample.Designer.cs | this.fctbSlave.Size | Mapped | 1
 Tester/SplitSample.Designer.cs | this.fctbSlave.SourceTextBox | Mapped | 1
@@ -6992,7 +6997,6 @@ Tester/Tester.csproj | Properties/Resources.Designer.cs | Adjusted | 1
 Tester/Tester.csproj | Properties/Settings.Designer.cs | Adjusted | 1
 Tester/Tester.csproj | Reference | Adjusted | 8
 Tester/Tester.csproj | System.Design | NeedsAttention | 1
-Tester/Tester.csproj | TabStrip | NeedsAttention | 1
 Tester/Tester.csproj | TargetFrameworkVersion | Adjusted | 1
 Tester/Tester.csproj | app.manifest | Adjusted | 1
 Tester/TooltipSample.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.fctb)).BeginInit | Mapped | 1
@@ -8759,7 +8763,10 @@ TesterVB/PowerfulCSharpEditor.cs | RemoveTab | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.cs | SelectedItem | Adjusted | 15
 TesterVB/PowerfulCSharpEditor.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.cs | Title | Adjusted | 4
+TesterVB/PowerfulCSharpEditor.cs | copyToolStripButton.Image | Adjusted | 1
+TesterVB/PowerfulCSharpEditor.cs | cutToolStripButton.Image | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.cs | new | Adjusted | 2
+TesterVB/PowerfulCSharpEditor.cs | pasteToolStripButton.Image | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.resx | btInvisibleChars.Image | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.resx | btShowFoldingLines.Image | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.resx | copyToolStripButton.Image | Adjusted | 1
@@ -8807,8 +8814,8 @@ TesterVB/PowerfulCSharpEditor.vb | uncommentSelectedToolStripMenuItem.Click | Ad
 TesterVB/PowerfulCSharpEditor.vb | undoStripButton.Click | Adjusted | 1
 TesterVB/PowerfulSample.Designer.cs | ((System.ComponentModel.ISupportInitialize)this.FastColoredTextBox1).BeginInit | Mapped | 1
 TesterVB/PowerfulSample.Designer.cs | ((System.ComponentModel.ISupportInitialize)this.FastColoredTextBox1).EndInit | Mapped | 1
-TesterVB/PowerfulSample.Designer.cs | Dispose | Adjusted | 1
-TesterVB/PowerfulSample.Designer.cs | FastColoredTextBox1.ServiceColors | NeedsAttention | 2
+TesterVB/PowerfulSample.Designer.cs | Dispose(bool) | Adjusted | 1
+TesterVB/PowerfulSample.Designer.cs | FastColoredTextBox1.ServiceColors | Adjusted | 1
 TesterVB/PowerfulSample.Designer.cs | Font | Adjusted | 2
 TesterVB/PowerfulSample.Designer.cs | FontDialog.Color | Same | 1
 TesterVB/PowerfulSample.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -8834,7 +8841,6 @@ TesterVB/PowerfulSample.Designer.cs | component | FastColoredTextBox | 1
 TesterVB/PowerfulSample.Designer.cs | component | FontDialog | 1
 TesterVB/PowerfulSample.Designer.cs | component | MenuStrip | 1
 TesterVB/PowerfulSample.Designer.cs | component | ToolStripMenuItem | 13
-TesterVB/PowerfulSample.Designer.cs | everything | NeedsAttention | 1
 TesterVB/PowerfulSample.Designer.cs | placeholder | FastColoredTextBox | 1
 TesterVB/PowerfulSample.Designer.cs | source | Form | 1
 TesterVB/PowerfulSample.Designer.cs | this.AutoScaleDimensions | Mapped | 1
@@ -8862,6 +8868,7 @@ TesterVB/PowerfulSample.Designer.cs | this.FastColoredTextBox1.Name | Mapped | 1
 TesterVB/PowerfulSample.Designer.cs | this.FastColoredTextBox1.Paddings | Mapped | 1
 TesterVB/PowerfulSample.Designer.cs | this.FastColoredTextBox1.RightBracket | Mapped | 1
 TesterVB/PowerfulSample.Designer.cs | this.FastColoredTextBox1.SelectionColor | Mapped | 1
+TesterVB/PowerfulSample.Designer.cs | this.FastColoredTextBox1.ServiceColors | Mapped | 1
 TesterVB/PowerfulSample.Designer.cs | this.FastColoredTextBox1.Size | Mapped | 1
 TesterVB/PowerfulSample.Designer.cs | this.FastColoredTextBox1.TabIndex | Mapped | 1
 TesterVB/PowerfulSample.Designer.cs | this.FastColoredTextBox1.Text | Mapped | 1
@@ -9228,11 +9235,11 @@ TesterVB/TesterVB.csproj | My Project/Settings.Designer.cs | Adjusted | 1
 TesterVB/TesterVB.csproj | PowerfulCSharpEditor.designer.cs | Adjusted | 1
 TesterVB/TesterVB.csproj | Project | Adjusted | 1
 TesterVB/TesterVB.csproj | Reference | Adjusted | 7
-TesterVB/TesterVB.csproj | TabStrip | NeedsAttention | 1
 TesterVB/TesterVB.csproj | TargetFrameworkProfile | Adjusted | 1
 TesterVB/TesterVB.csproj | TargetFrameworkVersion | Adjusted | 1
 TesterVB/TesterVB.csproj | app.manifest | Adjusted | 1
 TesterVB/TesterVB.vbproj | Application framework | Adjusted | 1
+TesterVB/TesterVB.vbproj | CheckForOverflowUnderflow | Adjusted | 1
 TesterVB/TesterVB.vbproj | Project | Adjusted | 1
 TesterVB/TooltipSample.Designer.cs | Dispose | Adjusted | 1
 TesterVB/TooltipSample.Designer.cs | Font | Adjusted | 3

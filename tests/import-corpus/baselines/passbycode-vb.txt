@@ -702,6 +702,7 @@ PassByCode.csproj | build | Failed | 1
 PassByCode.csproj | forms | 1 | 1
 PassByCode.vbproj | AllowUnsafeBlocks | Adjusted | 1
 PassByCode.vbproj | Application framework | Adjusted | 1
+PassByCode.vbproj | CheckForOverflowUnderflow | Adjusted | 1
 PassByCode.vbproj | Project | Adjusted | 1
 Program.cs | Application.Run | Adjusted | 1
 Program.cs | EnableVisualStyles | Adjusted | 1
