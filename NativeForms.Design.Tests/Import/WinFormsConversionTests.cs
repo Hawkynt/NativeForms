@@ -2934,6 +2934,10 @@ internal sealed class WinFormsConversionTests {
             chart1.Legends[0].Alignment = align;
             float size = chart1.Legends[0].Font.SizeInPoints;
             this.Text = this.chart1.Legends[0].Font.Name;
+            chart1.Series[0].ChartType = (SeriesChartType) System.Enum.Parse( typeof(SeriesChartType), Text.Trim(), true );
+            MarkerStyle mark;
+            if (System.Enum.TryParse<MarkerStyle>("Star5", out mark)) chart1.Series[0].MarkerStyle = mark;
+            chart1.Series[0].Points[0].YValues[0] = 1;
             PolygonAnnotation star = new PolygonAnnotation();
             System.Drawing.PointF[] corners = new System.Drawing.PointF[3];
             corners[1].X = 100;
@@ -2946,7 +2950,8 @@ internal sealed class WinFormsConversionTests {
     }, referenceDirectory: WinFormsReference.Instance.Folder);
     Compile(result.Files);
     Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
-    Assert.That(result.Files["Report.cs"], Does.Contain("each.LineWidth = 3").And.Contain("star.AddPath(__path.PathPoints, __path.PathTypes);").And.Contain("__path.PathTypes, true);").And.Contain("star.PathPoints.Clear();").And.Contain("each.Visible").And.Contain("chart1.BorderlineWidth = 2").And.Not.Contain("AntiAliasing").And.Not.Contain("chart1.EndInit"));
+    Assert.That(result.Files["Report.cs"], Does.Contain("each.LineWidth = 3").And.Contain("star.AddPath(__path.PathPoints, __path.PathTypes);").And.Contain("__path.PathTypes, true);").And.Contain("star.PathPoints.Clear();")
+      .And.Contain("Charting.ChartNames.Parse<global::Hawkynt.NativeForms.Charting.ChartType>(Text.Trim(), true)").And.Contain("ChartNames.TryParse<global::Hawkynt.NativeForms.Charting.ChartMarkerStyle>(\"Star5\", out mark)").And.Contain("each.Visible").And.Contain("chart1.BorderlineWidth = 2").And.Not.Contain("AntiAliasing").And.Not.Contain("chart1.EndInit"));
   }
 
   // A font set to null is the parent's again, and TreeNodeCollection.Add told the index.
@@ -3200,7 +3205,7 @@ internal sealed class WinFormsConversionTests {
     Assert.Multiple(() => {
       Assert.That(all, Does.Contain("chartArea1.Area3DStyle.Inclination = 38;").And.Contain("Hawkynt.NativeForms.Charting.ChartLightStyle.Realistic")
         .And.Contain("Area3DStyle.Rotation = 20;").And.Contain("Area3DStyle.Rotation += 10;").And.Contain("ChartPoint3D(10, 20, front)").And.Contain("space.TransformPoints(corners)"));
-      Assert.That(all, Does.Not.Contain("YValuesPerPoint"));
+      Assert.That(all, Does.Contain("series1.YValuesPerPoint = 2;").And.Contain("chart1.Series[0].YValuesPerPoint = 4;"));
       Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);
       Assert.That(losses.Select(static i => i.Item), Is.Empty);
     });

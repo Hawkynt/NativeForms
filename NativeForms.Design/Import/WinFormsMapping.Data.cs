@@ -2038,13 +2038,12 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Series", Charting + "DataPointCustomProperties", ChartTarget + "ChartSeries") with {
       Note = "An imported series keeps the WinForms look: a column series of 1-pixel lines without markers unless it says otherwise.",
       Properties = [
-        ..Same("Palette", "LegendToolTip", "LabelToolTip", "ChartType", "ChartArea", "Legend", "LegendText", "IsVisibleInLegend", "IsValueShownAsLabel", "LabelFormat", "LabelForeColor", "Color", "BorderColor", "MarkerStyle", "MarkerSize", "MarkerColor", "ToolTip", "IsXValueIndexed", "XAxisType", "YAxisType", "XValueType", "YValueType"),
+        ..Same("Palette", "LegendToolTip", "LabelToolTip", "ChartType", "ChartArea", "Legend", "LegendText", "IsVisibleInLegend", "IsValueShownAsLabel", "LabelFormat", "LabelForeColor", "Color", "BorderColor", "MarkerStyle", "MarkerSize", "MarkerColor", "ToolTip", "IsXValueIndexed", "XAxisType", "YAxisType", "XValueType", "YValueType", "YValuesPerPoint"),
         ..Same("BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "MarkerImage", "MarkerImageTransparentColor", "SmartLabelStyle", "EmptyPointStyle", "ShadowColor", "ShadowOffset", "MarkerBorderColor", "MarkerBorderWidth", "MarkerStep", "LabelAngle", "LabelBackColor", "LabelBorderColor", "LabelBorderWidth", "LabelBorderDashStyle", "CustomProperties", "Label", "AxisLabel"),
         Rename("BorderWidth", "LineWidth"),
         Rename("BorderDashStyle", "LineStyle"),
         Rename("Enabled", "Visible"),
         Convert("Font", WinFormsConversion.Font),
-        Drop("YValuesPerPoint", "A NativeForms point holds as many values as it is given."),
       ],
       Methods = [
         ..Same("Points.Add", "Points.AddXY", "Points.AddY", "Points.DataBindXY", "Points.DataBindY", "Points.Clear"),

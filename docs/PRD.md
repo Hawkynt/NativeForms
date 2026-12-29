@@ -2778,6 +2778,9 @@ strategy (may differ per platform; note exceptions inline).
     (`ChartTypeSettingTests`)
   - [x] Series on `X2Axis` with a scale of its own (#1098): `ChartSeries.XAxisType`; range, categories, dates, zoom, grid and
     strip lines per category axis, at no cost while no series is on it (`ChartSecondXAxisTests`)
+  - [x] `ChartSeries.YValuesPerPoint` (#1098): points added with fewer values get zeros, so that code may set `YValues[1]`
+    afterwards; `ChartNames` reads chart types, markers, lines and formats by the names of DataVisualization too, which the
+    importer writes for `Enum.Parse` (`ChartNameTests`)
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot
         keeps a third of it; otherwise a smaller font, then the other side, then cut texts, then no legend. Labels
         beside the plot leave it half of the area (`ChartLegendRoomTests`)

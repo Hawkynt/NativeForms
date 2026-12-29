@@ -67,6 +67,12 @@ public partial class ChartPoint : ChartElement {
     }
   }
 
+  /// <summary>Adds zeros until there are <paramref name="count"/> values.</summary>
+  internal void Widen(int count) {
+    if (_yValues.Length < count)
+      Array.Resize(ref _yValues, count);
+  }
+
   /// <summary>Takes values a layout pass worked out, without asking for another.</summary>
   internal void SetValues(double[] values) => _yValues = values;
 
@@ -205,6 +211,12 @@ public partial class ChartPointCollection : ChartElementCollection<ChartPoint> {
   private readonly ChartSeries? _series;
 
   internal ChartPointCollection(ChartSeries owner) : base(owner) => _series = owner;
+
+  private protected override void Adopt(ChartPoint item) {
+    base.Adopt(item);
+    if (_series is not null)
+      item.Widen(_series.YValuesPerPoint);
+  }
 
   /// <summary>Takes what the values are from the first one that tells, unless the application said it.</summary>
   private void Note(object? x, object? y) {

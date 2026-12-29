@@ -197,6 +197,28 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>
+  /// <c>Enum.Parse(typeof(SeriesChartType), "Point")</c> and <c>Enum.TryParse&lt;MarkerStyle&gt;(…)</c>, whose names are not all
+  /// those of the charting package: read by <c>ChartNames</c>, which knows both. <see langword="null"/> for any other call.
+  /// </summary>
+  private InvocationExpressionSyntax? ChartingParse(InvocationExpressionSyntax node) {
+    if (!this.Charting || node.Expression is not MemberAccessExpressionSyntax { Name: { Identifier.ValueText: "Parse" or "TryParse" } method, Expression: var receiver }
+        || this.SourceType(receiver) is not { } source || source != "System.Enum" && !IsChartingSource(source))
+      return null;
+
+    var arguments = node.ArgumentList.Arguments;
+    var type = method is GenericNameSyntax { TypeArgumentList.Arguments: [var given] } ? given
+      : method.Identifier.ValueText == "Parse" && arguments is [{ Expression: TypeOfExpressionSyntax { Type: var asked } }, _, ..] ? asked : null;
+    if (type is null || this.ChartingName(type) is not ("SeriesChartType" or "MarkerStyle" or "ChartDashStyle" or "ChartImageFormat" or "ChartColorPalette" or "LegendItemOrder") || this.ChartingName(type) is not { } name
+        || Mapping.FindEnum(ChartingSource + "." + name) is not { } map)
+      return null;
+
+    this.Record(node, method.Identifier.ValueText + " " + name, $"Read by ChartNames, which knows the names of {name} and of {map.Target}.");
+    var visited = ArgumentList(SeparatedList(arguments.Skip(method is GenericNameSyntax ? 0 : 1).Select(a => ((ArgumentSyntax)this.Visit(a)!).WithoutTrivia())))
+      .NormalizeWhitespace();
+    return InvocationExpression(ParseExpression($"global::{ChartingTarget}.ChartNames.{method.Identifier.ValueText}<global::{map.Target}>"), visited).WithTriviaFrom(node);
+  }
+
+  /// <summary>
   /// <c>annotation.GraphicsPath.AddPolygon(points)</c>, which draws on in the path of a line annotation: the shape as a
   /// path of its own, whose points the annotation takes over. <see langword="null"/> for any other call.
   /// </summary>
