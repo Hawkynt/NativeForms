@@ -86,18 +86,19 @@ public partial class DataGridView {
       if (this.IsRowHidden(item))
         continue;
 
-      var rowHeight = this.GetRowHeightFor(item, modelIndex);
+      var strip = this.RowStripHeight(item);
+      var rowHeight = this.GetRowHeightFor(item, modelIndex) - strip;
       var parts = rowParts is not null && ordinal < rowParts.Count ? rowParts[ordinal] : DataGridViewPaintParts.All;
       if (parts != DataGridViewPaintParts.None) {
         var selected = this.IsRowSelected(modelIndex);
         var rowLevel = this.RowLevelStyle(item, IsAlternateDisplayRow(displayIndex));
         var row = new RowPaint(item, modelIndex, new Rectangle(0, y, rowsRight, rowHeight), selected, rowLevel, this.RowFillOf(theme, rowLevel, gridDefault, selected, fieldBack));
-        e.Reset(g, clip, row, this.RowStates(selected, modelIndex), first: ordinal == 0, last: y + rowHeight >= height || (display >= count && !this.ShowsNewRow), parts);
+        e.Reset(g, clip, row, this.RowStates(selected, modelIndex), first: ordinal == 0, last: y + rowHeight + strip >= height || (display >= count && !this.ShowsNewRow), parts);
         this.OnRowPostPaint(e);
       }
 
       ++ordinal;
-      y += rowHeight;
+      y += rowHeight + strip;
     }
 
     // The new row comes last, as the paint pass put it.

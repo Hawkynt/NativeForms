@@ -15,12 +15,11 @@ public sealed partial class WinFormsMapping {
   private const string TextRendering = "NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.";
   private const string Toolkit = "global::Hawkynt.NativeForms.";
   private const string Caption = "The caption is a Label of its own above the grid, named after the grid with Caption appended, in the WinForms caption colours and bold font; CaptionVisible = false leaves it out.";
-  private const string ParentRows = "Parent rows only show after navigating to related rows, which DataGridView does not do.";
-  private const string NoNavigation = "DataGridView shows one table and never navigates to related rows: the call is there and does nothing.";
+  private const string ParentRows = "Parent rows only show after navigating to related rows, which DataGridView does not do; a grid whose code navigates stays a DataGrid and has it.";
+  private const string Navigates = "Code that uses it keeps the grid as the compatibility package's DataGrid, which navigates to related rows.";
   private const string GridColours = "Grid colours and fonts follow the theme (DataGridView cell styles, #448).";
-  private const string NoLinks = "No links to related rows are shown.";
+  private const string NoLinks = "DataGridView shows no links to related rows; a grid whose code navigates stays a DataGrid and has it.";
   private const string ColumnEvent = "The grid's ColumnWidthChanged, ColumnStateChanged, ColumnAlignmentChanged or ColumnHeaderTextChanged for this column, with the column as sender; the column is in its grid by then.";
-  private const string NeverRaised = "DataGridView shows one table and never navigates to related rows, so nothing raises it.";
   private const string RowArgs = "e.RowIndex and e.Item stand for e.Row.";
   private const string OwnerDrawGraphics = "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.";
   private const string DataBindingsNote = "Binding objects as in Windows Forms. Where Roslyn knows the data source's item type the importer gives each binding its compiled members (MemberPath), so nothing is looked up at run time; otherwise the names resolve through the items' [Bindable] lookup, and the importer marks the project's classes it binds [Bindable] (and partial).";
@@ -1633,7 +1632,7 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map("DataGrid", "Control", "DataGridView") with {
-      Note = "One table: the table style for DataMember gives typed columns bound by name. Code that uses what only a DataGrid has (the caption, AllowSorting, ListManager, the scroll bars, several table styles, a column style of its own) keeps it as the compatibility package's DataGrid. Parent rows and navigation have no counterpart.",
+      Note = "One table: the table style for DataMember gives typed columns bound by name. Code that uses what only a DataGrid has (the caption, AllowSorting, ListManager, the scroll bars, several table styles, a column style of its own) or navigates to related rows keeps it as the compatibility package's DataGrid.",
       Properties = [
         ..Same("BackgroundColor", "ReadOnly", "RowHeaderWidth"),
         Enum("BorderStyle"),
@@ -1653,7 +1652,7 @@ public sealed partial class WinFormsMapping {
         Compat("GridLineStyle", "ShowGridLines: None hides the grid lines, Solid shows them."),
         Restructure("PreferredColumnWidth", "The width of the columns that set none."),
         Restructure("TableStyles", "The table style for DataMember, or the only one, gives the columns and its settings apply to the grid; a grid with table styles for several tables keeps them (see DataGrid). In code, TableStyles[i] is the grid itself."),
-        Drop("AllowNavigation", "DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for."),
+        Drop("AllowNavigation", "DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for. While it is not false and the project's code relates tables, the grid stays a DataGrid, which has the links."),
         Drop("FlatMode", "The grid is drawn flat, in the theme."),
         Drop("LinkColor", NoLinks),
         Drop("LinkHoverColor", NoLinks),
@@ -1677,9 +1676,9 @@ public sealed partial class WinFormsMapping {
       ],
       Events = [
         Rename("CurrentCellChanged", "SelectionChanged", "Raised when the selected row changes; moving to another column of the same row does not raise it."),
-        Drop("Navigate", NeverRaised),
-        Drop("BackButtonClick", NeverRaised),
-        Drop("ShowParentDetailsButtonClick", NeverRaised),
+        Restructure("Navigate", Navigates),
+        Restructure("BackButtonClick", Navigates),
+        Restructure("ShowParentDetailsButtonClick", Navigates),
         Translate("Scroll", new() { Event = "Scroll" }, "DataGridView's Scroll passes ScrollEventArgs, an EventArgs, so the handler method takes it; a handler held in an EventHandler variable does not convert."),
         ..Same("BackgroundColorChanged", "BorderStyleChanged", "DataSourceChanged", "ReadOnlyChanged"),
         Restructure("CaptionVisibleChanged", "The caption Label's VisibleChanged."),
@@ -1697,7 +1696,6 @@ public sealed partial class WinFormsMapping {
         Compat("HitTest", "Also at a Point."),
         Compat("IsSelected", "Whether the row is selected."),
         Compat("UnSelect", "Takes the row out of the selection."),
-        Compat("IsExpanded", "Always false: no row shows links to related rows."),
         Rename("ResetAlternatingBackColor", "ResetAlternatingRowColor"),
         Translate("ResetGridLineColor", new() { Call = "{target}.GridColor = default;" }, "The theme's colour."),
         HeaderReset("ResetHeaderBackColor", "BackColor = default"),
@@ -1707,10 +1705,7 @@ public sealed partial class WinFormsMapping {
         Translate("ResetSelectionForeColor", new() { Call = "{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionForeColor = default };" }, "The theme's colour."),
         Drop("ResetLinkColor", NoLinks),
         Drop("ResetLinkHoverColor", NoLinks),
-        Compat("Collapse", NoNavigation),
-        Compat("Expand", NoNavigation),
-        Compat("NavigateBack", NoNavigation),
-        Compat("NavigateTo", NoNavigation),
+        ..Navigating("Expand", "Collapse", "IsExpanded", "NavigateTo", "NavigateBack"),
         Drop("SubObjectsSiteChange", "Sites the table and column styles in the Visual Studio designer's container; the import folds them into the grid."),
         Drop("BeginInit", NoIsupportInitialize),
         Drop("EndInit", NoIsupportInitialize),
@@ -2225,6 +2220,9 @@ public sealed partial class WinFormsMapping {
 
   /// <summary>A member the legacy-control conversion (#468) rewrites from the whole form; <paramref name="how"/> says what it does.</summary>
   private static WinFormsMemberMap Restructure(string name, string how) => Translate(name, new() { Structure = how });
+
+  /// <summary>Members of a grid that navigates to related rows, whose use keeps it.</summary>
+  private static IEnumerable<WinFormsMemberMap> Navigating(params string[] names) => names.Select(static n => Compat(n, Navigates));
 
   /// <summary>Change events of settings the conversion folds away, which nothing raises any more.</summary>
   private static IEnumerable<WinFormsMemberMap> NoChangeEvents(string reason, params string[] names)

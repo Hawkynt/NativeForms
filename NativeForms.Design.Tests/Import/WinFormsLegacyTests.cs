@@ -434,7 +434,7 @@ internal sealed partial class WinFormsLegacyTests : ImportFixture {
         this.dataGrid1.Size = new System.Drawing.Size(276, 180);
         this.dataGrid1.TableStyles.AddRange(new System.Windows.Forms.DataGridTableStyle[] {
           this.customerStyle});
-        this.dataGrid1.Navigate += new System.Windows.Forms.NavigateEventHandler(this.dataGrid1_Navigate);
+        this.dataGrid1.FlatModeChanged += new System.EventHandler(this.dataGrid1_FlatModeChanged);
         this.customerStyle.AlternatingBackColor = System.Drawing.Color.Linen;
         this.customerStyle.DataGrid = this.dataGrid1;
         this.customerStyle.GridColumnStyles.AddRange(new System.Windows.Forms.DataGridColumnStyle[] {
@@ -483,7 +483,7 @@ internal sealed partial class WinFormsLegacyTests : ImportFixture {
         dataGrid1.CaptionText = "All customers";
       }
       public int Row => dataGrid1.CurrentCell.RowNumber;
-      private void dataGrid1_Navigate(object sender, NavigateEventArgs e) { }
+      private void dataGrid1_FlatModeChanged(object sender, EventArgs e) { }
     }
     """;
 
@@ -522,7 +522,7 @@ internal sealed partial class WinFormsLegacyTests : ImportFixture {
       Assert.That(caption.Location, Is.EqualTo(new Point(8, 8)));
       Assert.That(grid.Location, Is.EqualTo(new Point(8, 8 + WinFormsLegacy.CaptionHeight)), "the caption takes the top of the grid's bounds");
       Assert.That(shop.Controls, Does.Contain(caption));
-      Assert.That(result.Report.Items, Has.Some.Matches<MigrationItem>(i => i.Item.Contains("dataGrid1.Navigate", StringComparison.Ordinal) && i.Line > 0));
+      Assert.That(result.Report.Items, Has.Some.Matches<MigrationItem>(i => i.Item.Contains("dataGrid1.FlatModeChanged", StringComparison.Ordinal) && i.Line > 0));
     });
   }
 

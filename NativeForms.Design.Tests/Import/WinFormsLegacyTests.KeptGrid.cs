@@ -142,7 +142,7 @@ partial class WinFormsLegacyTests {
       Assert.That(designer, Does.Contain("this.grid.CaptionText = \"Orders\";").And.Contain("new Hawkynt.NativeForms.WinForms.DataGrid()"));
       Assert.That(code, Does.Contain("class NoteColumn : DataGridTextBoxColumn").And.Contain("using Hawkynt.NativeForms.WinForms;"));
       var attention = result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).ToList();
-      Assert.That(attention.Select(i => i.Item).Distinct(), Is.EqualTo(new[] { "DataGrid.OnNavigate" }), string.Join("\n", attention));
+      Assert.That(attention, Is.Empty, string.Join("\n", attention));
       Assert.That(result.Report.Items.First(i => i.Item == "DataGrid" && i.File == "Shop.cs").Detail, Does.Contain("the column style NoteColumn"));
       Assert.That(DesignDocument.Parse(designer).Diagnostics, Is.Empty, designer);
     });

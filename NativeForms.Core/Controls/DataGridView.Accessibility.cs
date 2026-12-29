@@ -73,7 +73,7 @@ public partial class DataGridView {
   internal int AccessibleShownIndexOf(int modelIndex)
       => this.AccessibilityObject is DataGridViewAccessibleObject grid ? grid.ShownIndexOf(modelIndex) : this.DisplayIndexOf(modelIndex);
 
-  private int DisplayIndexOf(int modelIndex) {
+  internal int DisplayIndexOf(int modelIndex) {
     this.EnsureSortMap();
     var count = this.RowSourceCount;
     for (var display = 0; display < count; ++display)
@@ -99,7 +99,7 @@ public partial class DataGridView {
     for (var column = 0; column < _columns.Count && first.IsEmpty; ++column)
       first = this.GetCellBounds(modelIndex, column);
 
-    return first.IsEmpty ? Rectangle.Empty : this.AccessibleScreenBounds(new(0, first.Y, this.Width, first.Height));
+    return first.IsEmpty ? Rectangle.Empty : this.AccessibleScreenBounds(new(0, first.Y, this.Width, first.Height + this.RowStripHeightAt(modelIndex)));
   }
 
   internal Rectangle AccessibleRowHeaderBounds(int modelIndex) {

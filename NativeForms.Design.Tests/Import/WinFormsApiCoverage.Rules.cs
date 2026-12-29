@@ -482,7 +482,7 @@ internal static partial class WinFormsApiCoverage {
   private const string GridDescriptor = "a `PropertyDescriptor`, which is `TypeDescriptor` reflection that trimming and NativeAOT cannot keep; a column reads its field by `MappingName`";
   private const string DataGridHeaderElement = "the column header element of the removed .NET Framework `DataGrid`; the grid converts to `DataGridView`, which publishes its column headers itself";
   private const string GridColumnContract = "the painting and editing contract of a custom column style, which DataGrid drives with its `CurrencyManager`; a NativeForms column takes its cells' look and editor from its `Kind`, and custom drawing and editing go through the grid's `CellPainting` and `EditingControlShowing`";
-  private const string GridNavigation = "navigation to related rows, which DataGridView does not do: it shows one table";
+  private const string GridNavigation = "navigation to related rows, which DataGridView does not do; code that calls or handles it keeps the grid as the compatibility package's `DataGrid`, which has it";
 
   /// <summary>Why a whole type of the removed DataGrid is out of scope, or <see langword="null"/> (#762).</summary>
   private static string? DataGridTypeScope(string name) => name switch {

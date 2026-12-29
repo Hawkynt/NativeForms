@@ -128,20 +128,20 @@ public static class DataGridCompat {
 
     /// <summary>
     /// Whether a row shows the links to its related rows, as WinForms' <c>DataGrid.IsExpanded</c>: never, since a
-    /// <see cref="DataGridView"/> shows one table without relations.
+    /// <see cref="DataGridView"/> shows one table without relations. The package's <see cref="DataGrid"/> has rows that expand.
     /// </summary>
     public bool IsExpanded(int rowNumber) => false;
 
-    /// <summary>Does nothing, where WinForms' <c>DataGrid.Expand</c> showed a row's links: the grid shows one table (#1135).</summary>
+    /// <summary>Does nothing, where WinForms' <c>DataGrid.Expand</c> showed a row's links: the package's <see cref="DataGrid"/> does (#1136).</summary>
     public void Expand(int row) { }
 
-    /// <summary>Does nothing, where WinForms' <c>DataGrid.Collapse</c> hid a row's links (#1135).</summary>
+    /// <summary>Does nothing, where WinForms' <c>DataGrid.Collapse</c> hid a row's links: the package's <see cref="DataGrid"/> does (#1136).</summary>
     public void Collapse(int row) { }
 
-    /// <summary>Does nothing, where WinForms' <c>DataGrid.NavigateTo</c> showed the related rows: show them in a grid of their own (#1135).</summary>
+    /// <summary>Does nothing, where WinForms' <c>DataGrid.NavigateTo</c> showed the related rows: the package's <see cref="DataGrid"/> does (#1136).</summary>
     public void NavigateTo(int rowNumber, string relationName) { }
 
-    /// <summary>Does nothing, where WinForms' <c>DataGrid.NavigateBack</c> left the related rows (#1135).</summary>
+    /// <summary>Does nothing, where WinForms' <c>DataGrid.NavigateBack</c> left the related rows: the package's <see cref="DataGrid"/> does (#1136).</summary>
     public void NavigateBack() { }
   }
 

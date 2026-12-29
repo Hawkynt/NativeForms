@@ -581,7 +581,7 @@ internal static partial class WinFormsLegacy {
         map = Mapping.FindMethod(source, name + "." + call.Name.Identifier.ValueText);
       if (map is { Kind: WinFormsMemberKind.Compat }) {
         this.UsesCompat = true;
-        this.Record(node, $"{source}.{name}", $"Served by {WinFormsMapping.CompatPackage}. {map.Note}".TrimEnd(), Navigation.Contains(name) ? MigrationOutcome.NeedsAttention : MigrationOutcome.Adjusted);
+        this.Record(node, $"{source}.{name}", $"Served by {WinFormsMapping.CompatPackage}. {map.Note}".TrimEnd());
       }
       if (map?.Target is not { } target)
         return name switch {

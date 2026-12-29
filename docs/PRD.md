@@ -5293,7 +5293,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] a class deriving from `DataGridTextBoxColumn`, `DataGridBoolColumn` or `DataGridColumnStyle` paints, reads, edits and commits its cells through its
         overrides of `Paint`, `GetColumnValueAtRow`, `SetColumnValueAtRow`, `Edit`, `Commit`, `Abort` and `ConcedeFocus`; a class deriving from
         `DataGrid` has its `ColumnStartedEditing`, `CreateGridColumn`, `GridHScrolled` and `GridVScrolled` called and can call `ProcessGridKey`,
-  - [x] navigation to related rows stays without effect, and the report says so,
+  - [x] navigation to related rows is that of the package's grid (#1136),
   - [x] `PanelClick` of a project that reads the button, the clicks or the position runs for every button, with those values
         (`StatusBarPanelClickEventArgs` of the compatibility package); other projects keep `ItemClicked`,
   - [x] `new()` in a lambda takes the type of the delegate's result or of what the lambda assigns, for the project's delegates, `Func<>`, `Action<>`,
@@ -5335,11 +5335,30 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       style, `IsSelected`, `UnSelect` and `IsExpanded` come from the compatibility package (`DataGridCompat`).
       A column's `WidthChanged`, `ReadOnlyChanged`, `AlignmentChanged` and `HeaderTextChanged` run from the grid's
       `ColumnWidthChanged`, `ColumnStateChanged`, `ColumnAlignmentChanged` and `ColumnHeaderTextChanged` for that
-      column, and the column styles' `CollectionChanged` is that of `Columns`. Navigation, parent rows and links are dropped, as `DataGridView`
-      shows one table; `NavigateEventArgs` and its handler type are written as `EventArgs` and `EventHandler`. The code compiles and behaves (`WinFormsLegacyTests.DataGrid`). Custom
+      column, and the column styles' `CollectionChanged` is that of `Columns`. The settings of parent rows and links are dropped, as
+      `DataGridView` shows one table; code that navigates keeps the grid (#1136). The code compiles and behaves (`WinFormsLegacyTests.DataGrid`). Custom
       column styles' painting and editing contract and `PropertyDescriptor` members are those of the kept grid (#1135).
-- [ ] The compatibility package's `DataGrid` navigates to related rows (#1136): expander and links, `Expand`, `Collapse`, `NavigateTo`,
-      `NavigateBack`, `Navigate` and the parent rows. Until then the members do nothing, and the report lists each use
+- [x] The compatibility package's `DataGrid` navigates to related rows (#1136), as dotnet/winforms v3.0.0 did. By GitHub search beside
+      `DataGrid`: `Relations.Add` 173, `AllowNavigation = false` 135, `NavigateTo` 69, `NavigateEventHandler` 42, `NavigateBack` 37, `Expand(-1)` 10
+      (`WinFormsDataGridRelationTests`, `WinFormsLegacyTests.GridNavigation`)
+  - [x] a row of a table with child relations (or of a list whose items have lists) has an expander in its header; expanded it shows one
+        link per relation below its cells, in `LinkColor`, `LinkHoverColor` under the pointer; `Expand(row)` and `Collapse(row)` do the
+        same, -1 for all rows, and `IsExpanded(row)` tells; a row that is not there throws,
+  - [x] a data set without a `DataMember` shows one row whose links are its tables,
+  - [x] a click on a link, or `NavigateTo(row, relation)`, shows the rows of the relation in the style of their table, with the row left above
+        them as a parent row; `DataMember` is the path to them, the edit of the row is stored first and a refused one keeps the grid where it is,
+  - [x] the back button of the caption, Alt+Left or `NavigateBack()` returns to the row, with its place, its columns and the expanded rows; a
+        new `DataSource` or `DataMember` forgets the parent rows; `Navigate` tells the direction, `BackButtonClick` the button,
+  - [x] each parent row shows its table and its fields as `ParentRowsLabelStyle` says, in `ParentRowsBackColor` and `ParentRowsForeColor`,
+        with arrows where they do not fit; `ParentRowsVisible`, the second caption button (`ShowParentDetailsButtonClick`) and
+        Ctrl+PageUp/Ctrl+PageDown hide and show them, and `HitTest` finds them,
+  - [x] keys: Tab from the last column goes through the links of the row, Enter follows one, F5 expands or collapses the row, Ctrl+Plus and
+        Alt+Down all rows, Ctrl+Minus and Alt+Up collapse them,
+  - [x] `AllowNavigation = false` shows neither expanders nor links, collapses the rows and takes the back button away,
+  - [x] rows, editors, custom columns, scrolling, hit testing and row resizing of a grid keep to the cells of an expanded row, and a grid
+        without expanded rows pays nothing for it,
+  - [x] a project whose code navigates, handles the navigation or relates its tables while a grid of it allows navigation keeps its grid, and
+        the report no longer asks for attention; `AllowNavigation = false` alone converts to the plain `DataGridView`.
 - [x] The obsolete `Form.Closing` and `Form.Closed` events convert (#620): they become `FormClosing` and
       `FormClosed` in designer and code-behind (also subscribed without `this.`), and the existing handler binds
       unchanged because `FormClosingEventArgs` is a `CancelEventArgs` (`WinFormsConversionTests`; corpus
