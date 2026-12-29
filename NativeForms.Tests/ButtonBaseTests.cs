@@ -396,6 +396,41 @@ internal sealed class ButtonBaseTests {
     Assert.That(canvas.RaisePaint().Operations, Has.Some.Contains("#FFD33333").And.Contains("0,0,80,28"));
   }
 
+  [Test]
+  public void Given_ADisabledButtonWithAnOwnBackColor_Then_TheFaceKeepsItAndTheCaptionIsTheDisabledText() {
+    var button = new Button { Text = "Go", Bounds = new(0, 0, 100, 28), BackColor = Color.FromArgb(200, 0, 0), ForeColor = Color.White, Enabled = false };
+    var canvas = Realize(button, out var backend);
+    canvas.RaiseMouseMove(50, 14);
+
+    var operations = canvas.RaisePaint().Operations;
+
+    Assert.Multiple(() => {
+      Assert.That(operations, Has.Some.Contains("#FFC80000").And.Contains("0,0,100,28"), "the colour at rest, whatever the pointer does");
+      Assert.That(operations, Has.Some.StartsWith("text").And.Contains(Hex(backend.Theme.DisabledText)));
+    });
+  }
+
+  [Test]
+  public void Given_ASystemButtonWithAnOwnBackColor_Then_ThePlatformDrawsIt() {
+    var backend = new HeadlessBackend();
+    var button = new Button { Text = "Go", Bounds = new(0, 0, 100, 28), FlatStyle = FlatStyle.System, BackColor = Color.Red };
+    Realize(backend, button);
+    Assert.That(button.IsNativeWidget, Is.True);
+
+    button.FlatStyle = FlatStyle.Standard;
+    Assert.That(button.IsNativeWidget, Is.False);
+  }
+
+  [Test]
+  public void Given_ASystemToggleWithAnOwnBackColor_Then_TheFaceKeepsTheThemes() {
+    var box = new CheckBox { Bounds = new(0, 0, 80, 28), Appearance = Appearance.Button, FlatStyle = FlatStyle.System, BackColor = Color.Red };
+    var canvas = Realize(box, out var backend);
+
+    var operations = canvas.RaisePaint().Operations;
+    Assert.That(operations, Has.Some.Contains(Hex(backend.Theme.ControlBackground)).And.Contains("0,0,80,28"));
+    Assert.That(operations.Where(static o => o.Contains("0,0,80,28", StringComparison.Ordinal)), Has.None.Contains("#FFFF0000"));
+  }
+
   // --- Flat colours --------------------------------------------------------------------------------
 
   [Test]

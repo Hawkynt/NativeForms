@@ -671,7 +671,7 @@ public abstract class ButtonBase : OwnerDrawnControl {
         : @checked ? FlatColor(flat, state?.FlatCheckedBackColor)
         : hovered ? FlatColor(flat, state?.FlatMouseOverBackColor)
         : null;
-    if (own is null && this.ExplicitBackColor is { IsEmpty: false } backColor)
+    if (own is null && this.OwnFaceColor is { IsEmpty: false } backColor)
       own = this.OwnFace(backColor, pressed || @checked ? 20 : hovered ? 10 : 0);
     var selected = own is null && (pressed || @checked);
     var fill = selected ? theme.SelectionBackground : own;
@@ -738,6 +738,9 @@ public abstract class ButtonBase : OwnerDrawnControl {
 
   /// <summary>The frame of a flat check glyph: <see cref="FlatBorderColor"/> where it is set, else the theme's.</summary>
   private protected Color? FlatGlyphBorder => FlatColor(true, _state?.FlatBorderColor);
+
+  /// <summary>The back colour set on the button itself, which its face shows; the platform draws one of <see cref="FlatStyle.System"/> without it.</summary>
+  private protected Color OwnFaceColor => this.FlatStyle == FlatStyle.System ? Color.Empty : this.ExplicitBackColor;
 
   /// <summary>The own back colour <paramref name="percent"/> of the way to the caption's; a see-through one lies on the parent's.</summary>
   private Color OwnFace(Color face, int percent) {
