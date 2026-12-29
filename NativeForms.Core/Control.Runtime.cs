@@ -364,8 +364,8 @@ public abstract partial class Control {
   internal void SelectDirected(bool forward) => this.Select(true, forward);
 
   /// <summary>
-  /// Handles the mnemonic <paramref name="charCode"/> (the upper-case letter or digit pressed with
-  /// Alt) and returns whether it did. The form offers it to every visible, enabled control in tab
+  /// Handles the mnemonic <paramref name="charCode"/> (the upper-case letter or digit, pressed with
+  /// Alt or alone while a control has the focus that takes no characters) and returns whether it did. The form offers it to every visible, enabled control in tab
   /// order before its own handling (a button's click, a label's next tab stop). Returns
   /// <see langword="false"/> by default.
   /// </summary>
@@ -523,6 +523,10 @@ public abstract partial class Control {
 
   /// <summary>Delivers a synthesized character (<see cref="SendKeys"/>): typed into a text box, else raised as <see cref="KeyPress"/>.</summary>
   internal void InjectCharacter(char character) {
+    _commandKey = false;
+    if (this.OfferDialogCharacter(character))
+      return;
+
     var e = new KeyPressEventArgs(character);
     this.DispatchKeyPress(e);
     if (!e.Handled && this is TextBox { ReadOnly: false } box && !char.IsControl(character))

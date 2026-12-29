@@ -43,6 +43,12 @@ public class ToggleSwitch : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
+  /// <inheritdoc/>
+  private protected override bool ClicksOnRelease(Keys key) => key == Keys.Space;
+
   /// <summary>Raises <see cref="CheckedChanged"/>.</summary>
   protected virtual void OnCheckedChanged(EventArgs e) {
     this.NotifyAccessible(AccessibleEvent.StateChange);

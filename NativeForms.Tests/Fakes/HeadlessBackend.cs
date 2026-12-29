@@ -1324,7 +1324,9 @@ internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : Head
   }
 }
 
-internal sealed class HeadlessButtonPeer : HeadlessPeer, IButtonPeer {
+internal sealed class HeadlessButtonPeer : HeadlessPeer, IButtonPeer, ISpaceClickPeer {
+  void ISpaceClickPeer.ClickOnSpaceRelease() => this.RaiseClicked();
+
   public IImage? Image { get; private set; }
   public ContentAlignment ImageAlign { get; private set; }
   public TextImageRelation ImageRelation { get; private set; }
@@ -2489,7 +2491,9 @@ internal sealed class RecordingGraphics : IGraphics {
 
 
 /// <summary>A stand-in for a real platform check box, so the promoted path is testable headlessly.</summary>
-internal sealed class HeadlessCheckBoxPeer : HeadlessPeer, ICheckBoxPeer {
+internal sealed class HeadlessCheckBoxPeer : HeadlessPeer, ICheckBoxPeer, ISpaceClickPeer {
+  void ISpaceClickPeer.ClickOnSpaceRelease() => this.RaiseUserToggle();
+
   private CheckState _state;
 
   public event EventHandler? CheckedChanged;
@@ -2528,7 +2532,9 @@ internal sealed class HeadlessCheckBoxPeer : HeadlessPeer, ICheckBoxPeer {
 /// A stand-in for a real platform radio button. Models the GTK widget, which has already switched itself
 /// on by the time it reports; the core ignores the reported state and runs its own click path either way.
 /// </summary>
-internal sealed class HeadlessRadioButtonPeer : HeadlessPeer, IRadioButtonPeer {
+internal sealed class HeadlessRadioButtonPeer : HeadlessPeer, IRadioButtonPeer, ISpaceClickPeer {
+  void ISpaceClickPeer.ClickOnSpaceRelease() => this.RaiseUserSelect();
+
   private bool _checked;
 
   public event EventHandler? CheckedChanged;

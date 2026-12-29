@@ -1,7 +1,7 @@
 namespace Hawkynt.NativeForms.Demo;
 
 /// <summary>
-/// What a key does that is pressed on a focused platform widget (#1061, #1075), on a real window of the backend it is run with:
+/// What a key does that is pressed on a focused platform widget (#1061, #1075, #1092), on a real window of the backend it is run with:
 /// one gesture per timer tick, delivered by the platform's own loop, and the events it raised. The caller supplies the
 /// platform's way to press a key and to click; the tests and the gallery's shoot run share the steps.
 /// </summary>
@@ -47,7 +47,7 @@ internal sealed class NativeDialogKeyScenario {
     var list = new ListBox { Bounds = new(20, 105, 160, 80), TabIndex = 3 };
     list.Items.AddRange(["alpha", "beta", "gamma"]);
     var combo = new ComboBox { Bounds = new(20, 195, 160, 28), TabIndex = 4, DropDownStyle = ComboBoxStyle.DropDownList };
-    combo.Items.AddRange(["one", "two", "three"]);
+    combo.Items.AddRange(["one", "two", "three", "back"]);
     combo.SelectedIndex = 0;
     var track = new TrackBar { Bounds = new(20, 235, 160, 40), TabIndex = 5, TickStyle = TickStyle.None };
     var editor = new TextBox { Bounds = new(20, 285, 200, 26), TabIndex = 6 };
@@ -165,7 +165,8 @@ internal sealed class NativeDialogKeyScenario {
     this.Do(() => { list.SelectedIndex = 0; this.Start(list, Keys.Down); }, "Down typed on list", () => $"{this.Take()}: {list.SelectedIndex}");
     foreach (var (name, control) in new (string, Control)[] { ("combo", combo), ("track", track), ("link", link), ("editor", editor) })
       this.Key($"K typed on {name}", control, Keys.K);
-    this.Key("K typed on a check box in a panel", inner, Keys.K);
+    foreach (var (name, control) in new (string, Control)[] { ("radio", radio), ("a check box in a panel", inner), ("push", push) })
+      this.Do(() => { this.Start(control, Keys.K); }, $"K typed on {name}", () => $"{this.Take()}: {Focused()}");
     this.Key("K typed on a text box in a panel", note, Keys.K);
     this.Key("Enter typed on check", check, Keys.Enter);
     this.Key("Tab typed on check", check, Keys.Tab);
@@ -173,9 +174,14 @@ internal sealed class NativeDialogKeyScenario {
     this.Do(() => form.AcceptButton = ok);
     this.Do(() => { form.KeyPreview = true; this.Start(push, Keys.Space); }, "form previews Space on push", this.Take);
     this.Do(() => form.KeyPreview = false);
-    this.Do(() => { list.SelectedIndex = 0; _handles = "down"; this.Start(list, Keys.B); }, "B on list, KeyDown handled", this.Take);
+    this.Do(() => { list.SelectedIndex = 0; _handles = "down"; this.Start(list, Keys.B); }, "B on list, KeyDown handled", () => $"{this.Take()}: {list.SelectedIndex}");
     this.Do(() => { list.SelectedIndex = 0; _handles = "suppress"; this.Start(list, Keys.B); }, "B on list, KeyDown suppressed", () => $"{this.Take()}: {list.SelectedIndex}");
     this.Do(() => { list.SelectedIndex = 0; _handles = "press"; this.Start(list, Keys.B); }, "B on list, KeyPress handled", () => $"{this.Take()}: {list.SelectedIndex}");
+    this.Do(() => { list.SelectedIndex = 0; _handles = string.Empty; this.Start(list, Keys.B); }, "B on list", () => $"{this.Take()}: {list.SelectedIndex}");
+    this.Do(() => { combo.SelectedIndex = 0; this.Start(combo, Keys.B); }, "B on combo", () => $"{this.Take()}: {combo.SelectedIndex}");
+    this.Do(() => { list.SelectedIndex = 0; _replacement = 'G'; this.Start(list, Keys.B); }, "B on list, changed to G", () => $"{this.Take()}: {list.SelectedIndex}");
+    this.Do(() => { combo.SelectedIndex = 0; _replacement = 't'; this.Start(combo, Keys.B); }, "B on combo, changed to t", () => $"{this.Take()}: {combo.SelectedIndex}");
+    this.Do(() => _replacement = '\0');
     foreach (var (name, control) in named.AsSpan(0, 3))
       this.Do(() => { radio.Checked = false; _handles = "up"; this.Start(control, Keys.Space); }, $"Space on {name}, KeyUp handled", this.Take);
     this.Do(() => { _handles = "down"; this.Start(push, Keys.Space); }, "Space on push, KeyDown handled", this.Take);
@@ -318,6 +324,9 @@ internal sealed class NativeDialogKeyScenario {
 
   private bool _traces = true;
 
+  /// <summary>The character the traced controls put in the place of the typed one, if any.</summary>
+  private char _replacement;
+
   /// <summary>Notes the key events of <paramref name="control"/>, except those of a modifier.</summary>
   private void Trace(Control control, string name) {
     bool Note(string text, string kind) {
@@ -333,7 +342,11 @@ internal sealed class NativeDialogKeyScenario {
       if (_traces && _handles == "suppress")
         e.SuppressKeyPress = true;
     };
-    control.KeyPress += (_, e) => e.Handled = Note($"press {(int)e.KeyChar}", "press");
+    control.KeyPress += (_, e) => {
+      e.Handled = Note($"press {(int)e.KeyChar}", "press");
+      if (_replacement != '\0')
+        e.KeyChar = _replacement;
+    };
     control.KeyUp += (_, e) => {
       if (e.KeyCode is not (Keys.ShiftKey or Keys.Menu))
         e.Handled = Note($"up {e.KeyCode}", "up");
@@ -407,28 +420,34 @@ internal sealed class NativeDialogKeyScenario {
     ("form sees F5 on a check box in a panel", "form F5"),
     ("form sees F5 on a text box in a panel", "form F5"),
     ("Enter claimed by check", "check KeyDown"),
-    ("Space typed on push", "push down Space, push press 32, push up Space, push Click"),
-    ("K typed on link", "link down K, link press 107, link up K"),
-    ("Space typed on check", "check down Space, check press 32, check up Space, CheckedChanged, CheckStateChanged, check Click"),
-    ("Space typed on radio", "radio down Space, radio press 32, radio up Space, CheckedChanged, radio Click"),
+    ("Space typed on push", "push down Space, push press 32, push Click, push up Space"),
+    ("K typed on link", "link down K, CheckedChanged, CheckStateChanged, check Click, check up K"),
+    ("Space typed on check", "check down Space, check press 32, CheckedChanged, CheckStateChanged, check Click, check up Space"),
+    ("Space typed on radio", "radio down Space, radio press 32, CheckedChanged, radio Click, radio up Space"),
     ("Down typed on list", "list down Down, list up Down: 1"),
     ("K typed on combo", "combo down K, combo press 107, combo up K"),
-    ("K typed on track", "track down K, track press 107, track up K"),
+    ("K typed on track", "track down K, CheckedChanged, CheckStateChanged, check Click, check up K"),
     ("K typed on editor", "editor down K, editor press 107, editor up K"),
-    ("K typed on a check box in a panel", "inner down K, inner press 107, inner up K"),
+    ("K typed on radio", "radio down K, CheckedChanged, CheckStateChanged, check Click, check up K: check"),
+    ("K typed on a check box in a panel", "inner down K, CheckedChanged, CheckStateChanged, check Click, check up K: check"),
+    ("K typed on push", "push down K, CheckedChanged, CheckStateChanged, check Click, check up K: check"),
     ("K typed on a text box in a panel", "note down K, note press 107, note up K"),
     ("Enter typed on check", "ok Click, check up Return"),
     ("Tab typed on check", "radio up Tab"),
     ("Enter typed on check, no accept button", "check down Return, check press 13, check up Return"),
-    ("form previews Space on push", "form down Space, push down Space, form press 32, push press 32, form up Space, push up Space, push Click"),
-    ("B on list, KeyDown handled", "list down B, list press 98, list up B"),
+    ("form previews Space on push", "form down Space, push down Space, form press 32, push press 32, form up Space, push Click, push up Space"),
+    ("B on list, KeyDown handled", "list down B, list press 98, list up B: 1"),
+    ("B on list", "list down B, list press 98, list up B: 1"),
+    ("B on combo", "combo down B, combo press 98, combo up B: 3"),
+    ("B on list, changed to G", "list down B, list press 98, list up B: 2"),
+    ("B on combo, changed to t", "combo down B, combo press 98, combo up B: 1"),
     ("B on list, KeyDown suppressed", "list down B, list up B: 0"),
     ("B on list, KeyPress handled", "list down B, list press 98, list up B: 0"),
-    ("Space on push, KeyUp handled", "push down Space, push press 32, push up Space"),
-    ("Space on check, KeyUp handled", "check down Space, check press 32, check up Space"),
-    ("Space on radio, KeyUp handled", "radio down Space, radio press 32, radio up Space"),
+    ("Space on push, KeyUp handled", "push down Space, push press 32, push Click, push up Space"),
+    ("Space on check, KeyUp handled", "check down Space, check press 32, CheckedChanged, CheckStateChanged, check Click, check up Space"),
+    ("Space on radio, KeyUp handled", "radio down Space, radio press 32, radio Click, radio up Space"),
     ("Space on push, KeyDown handled", "push down Space, push press 32, push up Space"),
-    ("Space on push once more", "push down Space, push press 32, push up Space, push Click"),
+    ("Space on push once more", "push down Space, push press 32, push Click, push up Space"),
     ("Shift+Enter on check", "ok Click"),
     ("Shift+Enter on push", "push Click"),
     ("Shift+Escape on list", "cancel Click"),

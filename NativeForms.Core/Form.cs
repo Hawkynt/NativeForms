@@ -866,8 +866,17 @@ public partial class Form : Control, IContainerControl {
 
     var mnemonic = (char)keyCode;
     return this.MainMenuStrip is { Visible: true, Enabled: true } main && main.OpenMnemonic(mnemonic)
-        || OpenMenuMnemonic(this, mnemonic) || this.ActivateMnemonic(mnemonic);
+        || OpenMenuMnemonic(this, mnemonic) || this.ActivateMnemonic(mnemonic, this);
   }
+
+  /// <summary>A form is not typed into while no control on it has the focus.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
+  /// <summary>
+  /// A character the focused control does not take activates its mnemonic on this form without Alt, as in Windows Forms;
+  /// Space never does. A menu or tool strip answers a plain letter only while the keyboard is on it.
+  /// </summary>
+  protected override bool ProcessDialogChar(char charCode) => this.ActivateMnemonic(charCode, this) || base.ProcessDialogChar(charCode);
 
   /// <summary>Finds the first <see cref="MenuStrip"/> whose top-level mnemonic matches and opens that menu.</summary>
   private static bool OpenMenuMnemonic(Control parent, char mnemonic) {
@@ -907,17 +916,32 @@ public partial class Form : Control, IContainerControl {
     return order;
   }
 
-  /// <summary>Activate the first matching button or the tab stop after a matching label.</summary>
-  private bool ActivateMnemonic(char mnemonic) {
+  /// <summary>
+  /// Activates the next button, check box or radio button in <paramref name="container"/> whose caption marks
+  /// <paramref name="character"/>, or the tab stop after a label that does. The search starts after the focused control,
+  /// so controls sharing a mnemonic take turns, as in Windows Forms.
+  /// </summary>
+  internal bool ActivateMnemonic(char character, Control container) {
+    if (character == ' ' || char.IsControl(character))
+      return false;
+
+    var mnemonic = char.ToUpperInvariant(character);
     var order = this.BuildTabOrder();
-    for (var i = 0; i < order.Count; ++i) {
+    var start = _activeControl is { } active ? order.IndexOf(active) + 1 : 0;
+    for (var step = 0; step < order.Count; ++step) {
+      var i = (start + step) % order.Count;
       var control = order[i];
+      if (!ReferenceEquals(container, this) && !container.IsAncestorOf(control))
+        continue;
       if (!control.Visible || !control.Enabled)
         continue;
       if (control.ProcessMnemonic(mnemonic))
         return true;
       if (control is Button { UseMnemonic: true } or CheckBox { UseMnemonic: true } or RadioButton { UseMnemonic: true }
           && Drawing.Mnemonics.CharOf(control.Text) == mnemonic) {
+        if (control is not Button)
+          control.Focus(); // the letter of a push button leaves the focus where it is
+
         control.PerformClick();
         return true;
       }

@@ -195,6 +195,12 @@ public class ProgressTile : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => this.Clickable;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
+  /// <inheritdoc/>
+  private protected override bool ClicksOnRelease(Keys key) => key == Keys.Space && this.Clickable;
+
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;

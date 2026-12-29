@@ -41,6 +41,14 @@ internal sealed class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
   private protected override bool ActsOnCharacters => true;
 
   /// <inheritdoc />
+  private protected override bool Type(char character) {
+    var index = TypeAhead.Next(_items, this.GetSelectedIndex(), character);
+    if (index >= 0)
+      NativeMethods.gtk_combo_box_set_active(_widget, index); // the user's doing: "changed" reports it
+    return true;
+  }
+
+  /// <inheritdoc />
   protected override unsafe nint CreateWidget() {
     var combo = NativeMethods.gtk_combo_box_text_new();
     nint button = 0;

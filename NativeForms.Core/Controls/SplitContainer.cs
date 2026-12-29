@@ -234,6 +234,12 @@ public class SplitContainer : OwnerDrawnControl, IContainerControl {
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>A mnemonic inside is found before the same letter outside.</summary>
+  protected override bool ProcessDialogChar(char charCode) => this.ActivateOwnMnemonic(charCode) || base.ProcessDialogChar(charCode);
+
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
   /// <summary>
   /// The control inside the panels that has the focus, or had it last, as Windows Forms'
   /// <c>ContainerControl.ActiveControl</c>; <see langword="null"/> before the focus ever entered them. Assigning

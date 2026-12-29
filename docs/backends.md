@@ -303,16 +303,22 @@ chain, and the browser keeps its keys.
 
 The character and the release of the key follow the same way (`OfferWidgetCharacter`, `OfferWidgetKeyUp`, #1075). Win32
 has a message for each. GTK and Cocoa have one event for the key and its character, so the peer raises `KeyPress` right
-after `KeyDown`, with the character Windows would type (Enter `'\r'`, Backspace `'\b'`, Tab, Escape, Ctrl+letter). There a
-handler can keep the character from a list's or combo box's search but not replace it; on Win32 the widget gets what the
-handler left in `KeyChar`. A key the widget left alone comes up to the panel around it on GTK and Cocoa, which ignores it.
+after `KeyDown`, with the character Windows would type (Enter `'\r'`, Backspace `'\b'`, Tab, Escape, Ctrl+letter). The
+widget gets what the handlers left in `KeyChar`: on Win32 the changed `WM_CHAR`, on GTK and Cocoa the peer looks the
+changed letter up in the list itself.
 
-A focused button shows pressed while Space is down and clicks when it goes up. A Win32 `BUTTON` does so itself; when a
-handler takes the release, the peer ends the press without a click. GTK would click a quarter of a second after the press and
+Before `KeyPress` the character goes to the mnemonics when the control takes none (`IsInputChar`, #1092), so it is the
+core that decides about a plain letter, for native widgets and painted controls alike. A key the widget left alone comes up to the panel around it on GTK and Cocoa, which ignores it.
+
+A focused button shows pressed while Space is down and clicks when it goes up, after the form's preview of the release and
+before the button's own `KeyUp`, as in Windows Forms: the core asks the peer to (`ISpaceClickPeer`). On Win32 the `BUTTON`
+gets the release at that point and clicks itself; when the form took the release, the peer ends the press without a click. GTK would click a quarter of a second after the press and
 again while the key repeats, and AppKit leaves Space to the desktop's keyboard navigation setting, so there the peer does it.
 
-A letter the handlers leave alone opens the search box of a GTK list, a modal window of GTK's own: the release of that letter and
-the keys after it are the box's.
+A letter typed on a GTK list or closed combo box selects the next item starting with it, wrapping, as in Windows Forms. The
+peer does it: GTK's own search is a window that takes the keyboard, so it is switched off (Ctrl+F included), and a closed
+GTK combo box has none, no more than an AppKit pop-up button. An AppKit list keeps its own search, which also follows
+several letters typed quickly.
 
 F4 and Alt+Down open the list of a native combo box from the core, as GTK knows only Alt+Down and AppKit neither. While the
 list is open its keys are the platform's, and no key events are raised for them on GTK and macOS, where the list is a window of

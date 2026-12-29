@@ -120,6 +120,9 @@ public class Expander : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
   /// <summary>Raises <see cref="ExpandedChanged"/> and, since the check state tracks it, <see cref="CheckedChanged"/>.</summary>
   protected virtual void OnExpandedChanged(EventArgs e) {
     this.ExpandedChanged?.Invoke(this, e);

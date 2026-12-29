@@ -6,8 +6,8 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 
 /// <summary>
 /// The GTK peer for a promoted <see cref="ListBox"/>: a <c>GtkTreeView</c> of one text column inside a
-/// <c>GtkScrolledWindow</c> (PRD §12), so the desktop supplies the rows, the selection, the scrolling,
-/// the kinetic overshoot and the type-ahead search.
+/// <c>GtkScrolledWindow</c> (PRD §12), so the desktop supplies the rows, the selection, the scrolling
+/// and the kinetic overshoot. A typed letter selects the next item starting with it, as in Windows Forms.
 /// </summary>
 /// <remarks>
 /// The scrolled window is the widget the container sees, because it is what carries the bounds and the
@@ -35,6 +35,19 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
   private protected override bool ActsOnCharacters => true;
 
   /// <inheritdoc />
+  private protected override bool Type(char character) {
+    var index = TypeAhead.Next(_items, this.GetSelectedIndex(), character);
+    if (index < 0)
+      return true;
+
+    // The user's doing: "changed" reports it.
+    var path = NativeMethods.gtk_tree_path_new_from_indicesv([index], 1);
+    NativeMethods.gtk_tree_view_set_cursor(_treeView, path, 0, 0);
+    NativeMethods.gtk_tree_path_free(path);
+    return true;
+  }
+
+  /// <inheritdoc />
   private protected override nint FocusWidget => _widget != 0 ? _treeView : 0;
 
   /// <inheritdoc />
@@ -42,6 +55,8 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
     _store = NativeMethods.gtk_list_store_newv(1, [(nint)NativeMethods.G_TYPE_STRING]);
     _treeView = NativeMethods.gtk_tree_view_new_with_model(_store);
     NativeMethods.gtk_tree_view_set_headers_visible(_treeView, 0);
+    NativeMethods.gtk_tree_view_set_enable_search(_treeView, 0); // a window of GTK's own that takes the keyboard; see Type
+    NativeMethods.gtk_tree_view_set_search_column(_treeView, -1);
 
     var renderer = NativeMethods.gtk_cell_renderer_text_new();
     var column = NativeMethods.gtk_tree_view_column_new();

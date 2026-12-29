@@ -30,6 +30,9 @@ public class UserControl : Panel, IContainerControl {
   /// </summary>
   protected override bool Focusable => !HoldsFocusable(this);
 
+  /// <summary>A mnemonic inside is found before the same letter outside.</summary>
+  protected override bool ProcessDialogChar(char charCode) => this.ActivateOwnMnemonic(charCode) || base.ProcessDialogChar(charCode);
+
   private static bool HoldsFocusable(Control container) {
     var children = container.Controls;
     for (var i = 0; i < children.Count; ++i)

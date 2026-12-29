@@ -173,7 +173,6 @@ internal static partial class WinFormsApiCoverage {
   private static string? ControlOutOfScope(ISymbol member) => member.Name switch {
     "PreProcessMessage" or "PreProcessControlMessage" or "ProcessKeyEventArgs" or "ReflectMessage" or "ProcessKeyPreview" => WindowMessages,
     "WindowTarget" or "OnNotifyMessage" => "the control's Win32 window procedure chain; a NativeForms control has no window of its own to subclass, and WndProc sees only the synthesized input messages",
-    "IsInputChar" or "ProcessDialogChar" => "character preprocessing before KeyPress; NativeForms preprocesses keys (ProcessCmdKey, IsInputKey, ProcessDialogKey) and hands every character to the focused control's KeyPress, mnemonics coming from Alt with the key",
     "CanEnableIme" or "DefaultImeMode" or "ImeModeBase" or "PropagatingImeMode" => ImeModes,
     "CreateHandle" or "DestroyHandle" or "RecreateHandle" or "RecreatingHandle" => "the toolkit creates, re-creates and destroys the native peer itself when a property needs it; react in OnHandleCreated and OnHandleDestroyed",
     "RaiseKeyEvent" or "RaiseMouseEvent" or "RaisePaintEvent" or "RaiseDragEvent" => "raises a handler kept under a key of the component's EventHandlerList; WinForms' own keys are private, so only a derived control's events go through it, and NativeForms events have no such keys: raise yours from OnKeyDown, OnMouseDown, OnPaint or OnDragDrop",

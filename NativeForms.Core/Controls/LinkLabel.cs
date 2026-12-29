@@ -57,6 +57,9 @@ public partial class LinkLabel : Label {
   /// <summary>Link labels take the keyboard focus and join the tab order.</summary>
   protected override bool Focusable => true;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
   /// <summary>
   /// The links of the label, in text order. A new label holds one link over its whole text; the first
   /// <see cref="LinkCollection.Add(int, int)"/> replaces it.

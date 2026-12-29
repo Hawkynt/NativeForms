@@ -263,6 +263,9 @@ public abstract class ScrollBar : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
   /// <summary>Tab passes a scroll bar by, as in Windows Forms.</summary>
   private protected override bool DefaultTabStop => false;
 

@@ -31,8 +31,8 @@ public sealed partial class Win32DialogKeyTests {
   }
 
   /// <summary>
-  /// Posts the key to the window with the focus, and its release behind the character the loop makes of it, as typed keys
-  /// come. A modifier is held through the thread's key state for as long as the
+  /// Posts the key to the window with the focus, and its release, once the character the loop makes of it was handled, to
+  /// the window that has the focus then, as typed keys come. A modifier is held through the thread's key state for as long as the
   /// messages are on their way, which is until the next step.
   /// </summary>
   private static void Press(Keys key) {
@@ -42,8 +42,12 @@ public sealed partial class Win32DialogKeyTests {
     var code = (nint)(int)(key & Keys.KeyCode);
     nint context = alt ? 1 << 29 : 0;
     NativeMethods.PostMessageW(focus, alt ? 0x0104u : NativeMethods.WM_KEYDOWN, code, 1 | context);
-    SynchronizationContext.Current!.Post(
-        _ => NativeMethods.PostMessageW(GetFocus(), alt ? 0x0105u : NativeMethods.WM_KEYUP, code, 1 | context | unchecked((nint)(int)0xC0000000)), null);
+    var release = new Timer { Interval = 1 }; // the queue hands out a timer only when no posted message is left, so behind the character
+    release.Tick += (_, _) => {
+      release.Dispose();
+      NativeMethods.PostMessageW(GetFocus(), alt ? 0x0105u : NativeMethods.WM_KEYUP, code, 1 | context | unchecked((nint)(int)0xC0000000));
+    };
+    release.Start();
   }
 
   private static unsafe void Hold(bool shift) {

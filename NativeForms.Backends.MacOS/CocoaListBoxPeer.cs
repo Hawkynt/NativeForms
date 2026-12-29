@@ -36,6 +36,22 @@ internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
   /// <inheritdoc/>
   private protected override bool ActsOnCharacters => true;
 
+  /// <inheritdoc/>
+  /// <remarks>AppKit selects by the letters of the key itself; one a handler changed, or left after taking the key, is looked up here.</remarks>
+  private protected override bool Type(char character, bool changed) {
+    if (!changed)
+      return false;
+
+    var items = Array.ConvertAll(_items, item => item == 0 ? string.Empty : CocoaNative.ReadString(item));
+    var index = TypeAhead.Next(items, this.GetSelectedIndex(), character);
+    if (index < 0)
+      return true;
+
+    this.Select(index); // the user's doing: the table reports it
+    this.ScrollIntoView(index);
+    return true;
+  }
+
   /// <summary>The rows, as retained <c>NSString</c>s owned by this peer.</summary>
   private nint[] _items = [];
 
@@ -196,16 +212,20 @@ internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
         return;
       }
 
-      var set = CocoaRuntime.SendPointer(
-          CocoaRuntime.objc_getClass("NSIndexSet"),
-          CocoaRuntime.sel_registerName("indexSetWithIndex:"),
-          index);
-
-      if (set != 0)
-        CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("selectRowIndexes:byExtendingSelection:"), set, false);
+      this.Select(index);
     } finally {
       _pushing = false;
     }
+  }
+
+  private void Select(int index) {
+    var set = CocoaRuntime.SendPointer(
+        CocoaRuntime.objc_getClass("NSIndexSet"),
+        CocoaRuntime.sel_registerName("indexSetWithIndex:"),
+        index);
+
+    if (set != 0)
+      CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("selectRowIndexes:byExtendingSelection:"), set, false);
   }
 
   /// <inheritdoc/>

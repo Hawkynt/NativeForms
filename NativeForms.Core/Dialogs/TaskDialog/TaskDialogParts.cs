@@ -258,6 +258,8 @@ internal sealed class TaskDialogTextBlock : OwnerDrawnControl {
 
 /// <summary>The composed task dialog's "See details" toggle: a round chevron button and its caption.</summary>
 internal sealed class TaskDialogDisclosure : OwnerDrawnControl {
+  protected override bool IsInputChar(char charCode) => false;
+
   private const int _Glyph = 18;
   private const int _GlyphGap = 6;
   private readonly string _expandedText;
@@ -366,6 +368,8 @@ internal sealed class TaskDialogDisclosure : OwnerDrawnControl {
 
 /// <summary>A command link of the composed task dialog: an arrow, a caption and an optional note under it.</summary>
 internal sealed class TaskDialogCommandLink : OwnerDrawnControl {
+  protected override bool IsInputChar(char charCode) => false;
+
   private const int _Pad = 8;
   private const int _Glyph = 16;
   private readonly string _caption;

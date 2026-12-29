@@ -31,6 +31,8 @@ internal sealed class WinFormsControlHooksImportTests {
           protected override Size SizeFromClientSize(Size clientSize) => base.SizeFromClientSize(clientSize);
           protected override void Select(bool directed, bool forward) => base.Select(directed, forward);
           protected override bool ProcessMnemonic(char charCode) => charCode == 'G' || base.ProcessMnemonic(charCode);
+          protected override bool IsInputChar(char charCode) => charCode == ' ' || base.IsInputChar(charCode);
+          protected override bool ProcessDialogChar(char charCode) => charCode == '1' || base.ProcessDialogChar(charCode);
           protected override void ScaleControl(SizeF factor, BoundsSpecified specified) => base.ScaleControl(factor, specified);
           protected override Rectangle GetScaledBounds(Rectangle bounds, SizeF factor, BoundsSpecified specified)
               => base.GetScaledBounds(bounds, factor, specified);
@@ -47,6 +49,8 @@ internal sealed class WinFormsControlHooksImportTests {
       Assert.That(code, Does.Not.Contain("#if WINFORMS_ORIGINAL"), code);
       Assert.That(code, Does.Contain("protected override void Select(bool directed, bool forward)"));
       Assert.That(code, Does.Contain("protected override bool ProcessMnemonic(char charCode)"));
+      Assert.That(code, Does.Contain("protected override bool IsInputChar(char charCode)"));
+      Assert.That(code, Does.Contain("protected override bool ProcessDialogChar(char charCode)"));
     });
   }
 }

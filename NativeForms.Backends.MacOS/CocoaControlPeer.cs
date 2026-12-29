@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// frame, hidden state and enablement, so those live here once rather than in each peer. What differs
 /// — a label's alignment, a button's action — belongs to the subclass.
 /// </remarks>
-internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget, IRightToLeftLayoutPeer {
+internal abstract class CocoaControlPeer : IControlPeer, ISpaceClickPeer, ICocoaFocusTarget, IRightToLeftLayoutPeer {
   private Rectangle _bounds;
 
   private protected CocoaControlPeer(nint handle) => this.Handle = handle;
@@ -185,8 +185,17 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget, IRig
   /// </summary>
   private protected virtual bool ActOnKey(Keys key, bool repeated) => key == Keys.Enter;
 
-  /// <summary>Whether the widget looks something up by the characters typed, which a consumed character has to stop.</summary>
+  /// <summary>
+  /// Whether the widget searches by what is typed, Space included, which a consumed character has to stop. Elsewhere Space
+  /// and Enter are keys that work the widget whatever became of their characters.
+  /// </summary>
   private protected virtual bool ActsOnCharacters => false;
+
+  /// <summary>
+  /// What a list makes of a character the core left it, which is the one a handler put in its place when
+  /// <paramref name="changed"/>. Returns whether the key ends here; else AppKit searches for the character of the key.
+  /// </summary>
+  private protected virtual bool Type(char character, bool changed) => false;
 
   /// <summary>The button Space went down on and has not come up from yet.</summary>
   private static CocoaControlPeer? _pressedBySpace;
@@ -243,8 +252,13 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget, IRig
     var taken = owner.OfferWidgetKey(e);
 
     // The character follows even a handled key, as Windows posts it before the key is handled.
-    if (typed != '\0' && !e.SuppressKeyPress && peer.Handle != 0)
-      taken |= owner.OfferWidgetCharacter(ref typed) && peer.ActsOnCharacters;
+    if (typed != '\0' && !e.SuppressKeyPress && peer.Handle != 0) {
+      var offered = typed;
+      if (owner.OfferWidgetCharacter(ref typed))
+        taken |= offered > ' ' || peer.ActsOnCharacters;
+      else if (offered > ' ' && typed > ' ' && !e.Control && peer.Handle != 0)
+        taken |= peer.Type(typed, typed != offered || taken);
+    }
 
     return taken || peer.Handle == 0 || peer.ActOnKey(e.KeyData, repeated); // a handler may have closed the window
   }
@@ -252,17 +266,31 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget, IRig
   /// <summary>NSEventTypeKeyDown and NSEventTypeKeyUp.</summary>
   private const int _KeyDown = 10, _KeyUp = 11;
 
-  /// <summary>A key going up, which clicks the button Space went down on unless a handler took the release.</summary>
+  /// <summary>A key going up. The core has the button Space went down on click in between, unless the form took the release.</summary>
   private bool OnWidgetKeyUp(Control owner, KeyEventArgs e) {
+    var pressed = e.KeyCode == Keys.Space ? _pressedBySpace : null;
     var taken = owner.OfferWidgetKeyUp(e);
-    if (e.KeyCode != Keys.Space || _pressedBySpace is not { } pressed)
-      return taken;
+    pressed?.EndSpace();
+    return taken || pressed is not null;
+  }
+
+  /// <summary>Shows the button Space went down on as released.</summary>
+  private void EndSpace() {
+    if (!ReferenceEquals(_pressedBySpace, this))
+      return;
 
     _pressedBySpace = null;
-    pressed.Highlight(false);
-    if (!taken && ReferenceEquals(pressed, this) && this.Handle != 0)
+    this.Highlight(false);
+  }
+
+  /// <inheritdoc/>
+  void ISpaceClickPeer.ClickOnSpaceRelease() {
+    if (!ReferenceEquals(_pressedBySpace, this))
+      return;
+
+    this.EndSpace();
+    if (this.Handle != 0)
       CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("performClick:"), 0);
-    return true;
   }
 
   /// <inheritdoc/>
@@ -368,11 +396,7 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget, IRig
 
   /// <inheritdoc cref="ICocoaFocusTarget.RaiseGotFocus"/>
   void ICocoaFocusTarget.RaiseLostFocus() {
-    if (ReferenceEquals(_pressedBySpace, this)) {
-      _pressedBySpace = null;
-      this.Highlight(false);
-    }
-
+    this.EndSpace();
     LostFocus?.Invoke(this, EventArgs.Empty);
   }
 

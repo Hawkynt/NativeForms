@@ -22,7 +22,7 @@ form.Controls.AddRange(small, large);
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `AutoSize` | `bool` | `false` | As on [`CheckBox`](checkbox.md): the ring, the text gap, image and caption plus `Padding`, growing and shrinking with them. `AutoSizeChanged` reports a change |
-| `UseMnemonic` | `bool` | `true` | A single `&` marks an access key and `&&` displays one ampersand. Alt plus the marked letter activates the control. Set this property to false for literal text. |
+| `UseMnemonic` | `bool` | `true` | A single `&` marks an access key and `&&` displays one ampersand. Alt plus the marked letter activates the control and focuses it, and so does the letter alone while a control has the focus that takes no characters (a button, a link, a slider). Set this property to false for literal text. |
 | `Checked` | `bool` | `false` | Whether this button is the selected one in its group. Setting it `true` unchecks its siblings; setting it invalidates the control and raises `CheckedChanged`. |
 | `Image` | `IImage?` | `null` | An optional icon rendered between the ring and the caption through the shared `ContentLayout`; the text shifts right to make room. |
 | `Appearance` | `Appearance` | `Normal` | `Normal` is the glyph beside the caption; `Button` draws a toggle button in the platform's button style, pressed while checked (painted, §12). |

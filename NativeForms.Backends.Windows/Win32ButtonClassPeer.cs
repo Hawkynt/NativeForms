@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// A <c>BUTTON</c> sends <c>BN_SETFOCUS</c> and <c>BN_KILLFOCUS</c> only with the style <c>BS_NOTIFY</c>; without it
 /// the toolkit never hears that the button has the focus (#1048).
 /// </remarks>
-internal abstract class Win32ButtonClassPeer : Win32ChildPeer {
+internal abstract class Win32ButtonClassPeer : Win32ChildPeer, ISpaceClickPeer {
   /// <inheritdoc/>
   protected sealed override string WindowClass => "BUTTON";
 
@@ -56,7 +56,14 @@ internal abstract class Win32ButtonClassPeer : Win32ChildPeer {
   /// would leave it pressed, so the press is taken back: losing the mouse ends it without a click.
   /// </remarks>
   private protected override bool OnKeyUpMessage(nint virtualKey) {
-    if (!base.OnKeyUpMessage(virtualKey))
+    _released = false;
+    var taken = base.OnKeyUpMessage(virtualKey);
+    if (_released) {
+      _released = false;
+      return true; // the class has had it, between the form's preview and KeyUp
+    }
+
+    if (!taken)
       return false;
 
     if ((Keys)(int)virtualKey == Keys.Space && Handle != 0) {
@@ -67,4 +74,17 @@ internal abstract class Win32ButtonClassPeer : Win32ChildPeer {
 
     return true;
   }
+
+  /// <summary>Whether the class was given the release that is being handled.</summary>
+  private bool _released;
+
+  /// <inheritdoc/>
+  void ISpaceClickPeer.ClickOnSpaceRelease() {
+    if (Handle != 0)
+      this.PassToStock(Handle, NativeMethods.WM_KEYUP, (nint)(int)Keys.Space, _SpaceUp);
+    _released = true;
+  }
+
+  /// <summary>The <c>lParam</c> of a released Space: one repeat, its scan code, previously down, going up.</summary>
+  private const nint _SpaceUp = unchecked((nint)(int)0xC0390001);
 }

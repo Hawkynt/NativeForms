@@ -21,6 +21,12 @@ public abstract class ButtonBase : OwnerDrawnControl {
   /// <summary>The Windows Forms default of 75×23 — the Windows Forms button size.</summary>
   protected override Size DefaultSize => new(75, 23);
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
+  /// <inheritdoc/>
+  private protected override bool ClicksOnRelease(Keys key) => key == Keys.Space;
+
   private const byte _LiteralAmpersands = 1;
   private const byte _Pressed = 2;
   private const byte _Hovered = 4;

@@ -34,6 +34,20 @@ internal sealed class CocoaComboBoxPeer : CocoaControlPeer, IComboBoxPeer {
   /// <inheritdoc/>
   private protected override bool ActsOnCharacters => true;
 
+  /// <inheritdoc/>
+  /// <remarks>A closed pop-up button looks nothing up by itself.</remarks>
+  private protected override bool Type(char character, bool changed) {
+    var index = TypeAhead.Next(_items, this.GetSelectedIndex(), character);
+    if (index < 0 || index == this.GetSelectedIndex())
+      return true;
+
+    this.SetSelectedIndex(index);
+    this.OnSelectionChanged(); // AppKit's action is for its own clicks
+    return true;
+  }
+
+  private string[] _items = [];
+
   public CocoaComboBoxPeer()
       : base(Create()) {
     if (this.Handle == 0)
@@ -103,6 +117,7 @@ internal sealed class CocoaComboBoxPeer : CocoaControlPeer, IComboBoxPeer {
 
   /// <inheritdoc/>
   public void SetItems(ReadOnlySpan<string> items, int selectedIndex) {
+    _items = items.ToArray();
     if (this.Handle == 0)
       return;
 
