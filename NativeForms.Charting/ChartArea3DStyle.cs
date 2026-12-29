@@ -17,7 +17,7 @@ public enum ChartLightStyle {
 /// DataVisualization. A value outside its range takes the nearest end of it. Areas are drawn flat so far, whatever
 /// the settings say (#1096).
 /// </summary>
-public sealed class ChartArea3DStyle : ChartElement {
+public class ChartArea3DStyle : ChartElement {
   /// <summary>The defaults, for an area to take over.</summary>
   public ChartArea3DStyle() { }
 

@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// One entry of a legend: a symbol in the series' (or slice's) colour and a text, or a row of <see cref="Cells"/>. The chart
 /// makes one per series; the application adds its own to <see cref="ChartLegend.CustomItems"/>.
 /// </summary>
-public sealed class LegendItem : ChartElement {
+public class LegendItem : ChartElement {
   /// <summary>An empty item.</summary>
   public LegendItem() { }
 
@@ -202,7 +202,7 @@ public sealed class LegendItemCollection : ChartElementCollection<LegendItem> {
 /// <param name="bottom">The room below.</param>
 /// <param name="left">The room to the left.</param>
 /// <param name="right">The room to the right.</param>
-public sealed class LegendMargins(int top, int bottom, int left, int right) {
+public class LegendMargins(int top, int bottom, int left, int right) {
   /// <summary>No room.</summary>
   public LegendMargins() : this(0, 0, 0, 0) { }
 

@@ -11,9 +11,6 @@ namespace Hawkynt.NativeForms.Design.Tests;
 internal sealed class SealedTypesTests {
   /// <summary>Sealed so far, to be unsealed (#1175). A type leaves this list with its seal.</summary>
   private static readonly HashSet<string> Unsealing = [
-    "Charting.ChartAnnotationPositionChangingEventArgs", "Charting.ChartScaleBreakStyle", "Charting.ChartToolTipEventArgs", "Charting.ChartArea3DStyle", "Charting.ChartBorderSkin",
-    "Charting.ChartCursorEventArgs", "Charting.ChartElementPosition", "Charting.ChartLabelStyle", "Charting.ChartScrollBarEventArgs", "Charting.ChartTickMark",
-    "Charting.ChartViewEventArgs", "Charting.LegendItem", "Charting.LegendMargins",
   ];
 
   private static bool CanDerive(INamedTypeSymbol type)
