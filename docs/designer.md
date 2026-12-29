@@ -1905,6 +1905,16 @@ What lies outside the selected folder is pulled in, and the report lists each pi
 - An in-place import changes nothing outside the selected folder: a project there keeps pointing at
   the original, unconverted, and is reported.
 
+Some solutions build the DataVisualization chart from source
+([dotnet/winforms-datavisualization](https://github.com/dotnet/winforms-datavisualization), copied or forked). A
+project, or a folder of one, that declares `System.Windows.Forms.DataVisualization.Charting.Chart` is such a copy (#1097).
+The import leaves it out, with its project references, solution entry and item list entries, and the code that uses it
+converts to `Hawkynt.NativeForms.Charting`. The report states that decision and lists the public members the copy
+added to the original's API, because they are lost. The copy is converted like your own code instead when other code uses
+a member whose name the copy added, when one of its files also declares types of another namespace, or when it is the selected project
+itself; the report gives the reason. `ProjectImportOptions.ChartSource` or `--chart-source package|convert` on the command
+line overrides the default; `package` cannot leave out a copy in the last two cases. A type of another namespace that is only named `Chart` is not affected.
+
 Only the files a project builds are converted, counted and checked (#666): its explicit item list or the SDK's
 default patterns, then each `Include`, `Exclude` and `Remove` in order, `DefaultItemExcludes` and the items of
 imported files included. So projects that share a folder (dockpanelsuite's themes) each convert and register their

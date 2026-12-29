@@ -13,14 +13,17 @@ internal sealed record ImportRequest(string Input, string? OutputDirectory = nul
   /// <c>CodePage</c> (<c>--code-page</c>, #600); <see langword="null"/>: the importer's default, Windows-1252.</summary>
   public int? LegacyCodePage { get; init; }
 
+  /// <summary>What to do with a solution's own copy of the chart source (<c>--chart-source</c>, #1097).</summary>
+  public ChartSourceHandling ChartSource { get; init; }
+
   /// <summary>How long the check build may take before it is stopped and recorded as not finished (#736);
   /// <see langword="null"/>: no limit.</summary>
   public TimeSpan? BuildTimeout { get; init; }
 
   /// <inheritdoc/>
   public bool Equals(ImportRequest? other)
-    => other is not null && (this.Input, this.OutputDirectory, this.InPlace, this.ReportPath, this.Build, this.PackageVersion, this.LegacyCodePage, this.BuildTimeout)
-      == (other.Input, other.OutputDirectory, other.InPlace, other.ReportPath, other.Build, other.PackageVersion, other.LegacyCodePage, other.BuildTimeout)
+    => other is not null && (this.Input, this.OutputDirectory, this.InPlace, this.ReportPath, this.Build, this.PackageVersion, this.LegacyCodePage, this.BuildTimeout, this.ChartSource)
+      == (other.Input, other.OutputDirectory, other.InPlace, other.ReportPath, other.Build, other.PackageVersion, other.LegacyCodePage, other.BuildTimeout, other.ChartSource)
       && this.Mappings.SequenceEqual(other.Mappings);
 
   /// <inheritdoc/>
@@ -78,7 +81,7 @@ internal static partial class ProjectMigration {
     progress?.Report("Converting " + Path.GetFileName(input));
     var options = new ProjectImportOptions {
       OutputDirectory = request.OutputDirectory, InPlace = request.InPlace, Progress = progress, ReservedReportPath = requested,
-      PackageVersion = request.PackageVersion,
+      PackageVersion = request.PackageVersion, ChartSource = request.ChartSource,
       Mappings = request.Mappings.Count == 0 ? null : new WinFormsMappingSources { Files = [.. request.Mappings.Select(Path.GetFullPath)] },
     };
     if (request.LegacyCodePage is { } codePage)

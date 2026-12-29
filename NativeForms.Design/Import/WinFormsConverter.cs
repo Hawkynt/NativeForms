@@ -156,7 +156,7 @@ public static class WinFormsConverter {
     var lists = WinFormsRewriter.ListBindings(original, trees, report);
     var planned = WinFormsRewriter.Plan(original, trees, formSet);
     var suites = new List<WinFormsSuite>();
-    var charting = trees.Any(t => t.GetText(cancellationToken).ToString().Contains(WinFormsRewriter.ChartingMarker, StringComparison.Ordinal));
+    var charting = !WinFormsRewriter.DeclaresChart(declared) && trees.Any(t => t.GetText(cancellationToken).ToString().Contains(WinFormsRewriter.ChartingMarker, StringComparison.Ordinal));
     var drawing = new Dictionary<string, List<string>>(ProjectImporter.Paths);
     var drawingItems = new Dictionary<string, Dictionary<string, List<MigrationItem>>>(ProjectImporter.Paths);
     foreach (var tree in trees) {

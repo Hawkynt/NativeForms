@@ -45,6 +45,18 @@ internal sealed class ImportCommandTests {
   }
 
   [Test]
+  public void Import_takes_the_decision_about_a_copy_of_the_chart_source() {
+    Assert.Multiple(() => {
+      Assert.That(DesignerCommandLine.Parse(["import", "App.sln"]).Import!.ChartSource, Is.EqualTo(ChartSourceHandling.Auto));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.sln", "--chart-source", "package"]).Import!.ChartSource, Is.EqualTo(ChartSourceHandling.Package));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.sln", "--chart-source=convert"]).Import!.ChartSource, Is.EqualTo(ChartSourceHandling.Convert));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.sln", "--chart-source", "both"]).Error, Does.Contain("package or convert"));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.sln", "--chart-source"]).Error, Does.Contain("package or convert"));
+      Assert.That(DesignerCommandLine.Usage, Does.Contain("--chart-source"));
+    });
+  }
+
+  [Test]
   public async Task The_code_page_option_decodes_sources_without_a_byte_order_mark() {
     using var scratch = new ScratchFolder();
     var file = Project(scratch, winForms: true);

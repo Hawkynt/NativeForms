@@ -4,6 +4,18 @@ using Microsoft.VisualStudio.SolutionPersistence.Serializer;
 
 namespace Hawkynt.NativeForms.Design;
 
+/// <summary>What the import does with a solution's own copy of the DataVisualization chart source (#1097).</summary>
+public enum ChartSourceHandling {
+  /// <summary>Leave the copy out unless other code uses a public member the copy added.</summary>
+  Auto,
+
+  /// <summary>Leave the copy out: the code that uses it converts to <c>Hawkynt.NativeForms.Charting</c>.</summary>
+  Package,
+
+  /// <summary>Convert the copy like the solution's own code, and leave the code that uses it on the copy's types.</summary>
+  Convert,
+}
+
 /// <summary>Destination and progress for a project or solution migration.</summary>
 public sealed record ProjectImportOptions {
   /// <summary>A new or empty folder. Defaults to a sibling named after the input.</summary>
@@ -29,6 +41,9 @@ public sealed record ProjectImportOptions {
   /// <summary>Where WinForms mapping files come from (#473); defaults to the shipped files, the user's profile and
   /// the project's <c>.nativeforms/mappings</c> folder.</summary>
   public WinFormsMappingSources? Mappings { get; init; }
+
+  /// <summary>What to do with a copy of the DataVisualization chart source in the solution (#1097).</summary>
+  public ChartSourceHandling ChartSource { get; init; }
 }
 
 /// <summary>The project or solution to build, its projects and forms, and the changes made.</summary>
@@ -134,6 +149,14 @@ public static class ProjectImporter {
       var lineMaps = new Dictionary<string, VisualBasic.VbLineMap>(Paths);
       projects = VisualBasic.VisualBasicProject.ConvertAll(stage, projects, staged, cancellationToken, lineMaps);
       var fromVisualBasic = staged.Items.Count;
+      var chart = ChartSourceCopy.Resolve(stage, entryName, projects, options.ChartSource, staged, cancellationToken);
+      if (chart is not null) {
+        projects = projects.Except(chart.Projects, Paths).ToList();
+        foreach (var project in chart.Projects)
+          graph.References[Path.GetFullPath(Path.Combine(source, project))] = new(MigrationOutcome.Adjusted,
+            $"The solution's own copy of the DataVisualization chart. {WinFormsMapping.ChartingPackage} replaces it.", Remove: true);
+        await RemoveFromSolutionAsync(Path.Combine(stage, entryName), chart.Projects.Select(p => Path.Combine(stage, p)), cancellationToken).ConfigureAwait(false);
+      }
       var solution = new ImportSolution(stage, projects, cancellationToken);
       foreach (var project in solution.Order(projects)) {
         cancellationToken.ThrowIfCancellationRequested();
@@ -183,7 +206,7 @@ public static class ProjectImporter {
       if (options.InPlace) {
         var backup = root + ".backup-" + Guid.NewGuid().ToString("N")[..12];
         Directory.Move(original, backup);
-        ApplyChanges(stage, root, backup, cancellationToken);
+        ApplyChanges(stage, root, backup, chart?.Files ?? [], cancellationToken);
         return Result(root, backup);
       }
 
@@ -495,7 +518,23 @@ public static class ProjectImporter {
     }
   }
 
-  private static void ApplyChanges(string stage, string root, string backup, CancellationToken token) {
+  /// <summary>Takes projects the import leaves out off the selected solution's list.</summary>
+  private static async Task RemoveFromSolutionAsync(string entry, IEnumerable<string> projects, CancellationToken token) {
+    var left = projects.Select(Path.GetFullPath).ToHashSet(Paths);
+    if (left.Count == 0 || SolutionSerializers.GetSerializerByMoniker(entry) is not { } serializer)
+      return;
+
+    var model = await serializer.OpenAsync(entry, token).ConfigureAwait(false);
+    var listed = model.SolutionProjects.Where(p => left.Contains(Resolve(Path.GetDirectoryName(entry)!, p.FilePath))).ToList();
+    if (listed.Count == 0)
+      return;
+    foreach (var project in listed)
+      model.RemoveProject(project);
+    await serializer.SaveAsync(entry, model, token).ConfigureAwait(false);
+  }
+
+  // removed: the files the conversion left out, relative to the root. Any other file missing from the stage was never staged.
+  private static void ApplyChanges(string stage, string root, string backup, IReadOnlyCollection<string> removed, CancellationToken token) {
     var applied = new Stack<(string Path, string Original)>();
     try {
       foreach (var file in Directory.EnumerateFiles(stage, "*", SearchOption.AllDirectories)) {
@@ -513,6 +552,19 @@ public static class ProjectImporter {
         File.Move(file, target, overwrite: File.Exists(original));
         applied.Push((target, original));
       }
+      // A file the staging itself made, from Visual Basic, is not in the originals.
+      foreach (var relative in removed.Where(r => File.Exists(Path.Combine(backup, r)))) {
+        token.ThrowIfCancellationRequested();
+        var target = Path.Combine(root, relative);
+        var original = Path.Combine(backup, relative);
+        RejectLinkedParents(root, Path.GetDirectoryName(target)!);
+        if (!File.Exists(target) || IsLink(target) || !Identical(target, original))
+          throw new IOException($"'{relative}' changed during import. The backup is at '{backup}'.");
+        File.Delete(target);
+        applied.Push((target, original));
+      }
+      foreach (var relative in removed)
+        ChartSourceCopy.DeleteEmptyFolders(root, Path.GetDirectoryName(Path.Combine(root, relative))!);
     } catch {
       while (applied.TryPop(out var change)) {
         if (File.Exists(change.Original))

@@ -96,6 +96,9 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return null;
     if (this.DrawingTarget(type) is { } drawn)
       return drawn;
+    // Without the package's chart, a type of its namespace is the solution's own (#1097).
+    if (!this.Charting && IsChartingSource(type))
+      return null;
     if (!WinFormsMapping.IsFramework(type))
       return Mapping.FindType(type) is { IsThirdParty: true } thirdParty ? thirdParty.FullTarget
         : Mapping.FindEnum(type) is { } thirdPartyEnum ? thirdPartyEnum.Target : null;
@@ -223,7 +226,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return null;
       return node.WithName(ParseName(Toolkit).WithTriviaFrom(node.Name));
     }
-    if (node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) == ChartingSource && node.Alias is null) {
+    if (node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) == ChartingSource && node.Alias is null && this.Charting) {
       this.Record(node, ChartingSource, "Import the NativeForms charting namespace.");
       return node.WithName(ParseName(ChartingTarget).WithTriviaFrom(node.Name));
     }
