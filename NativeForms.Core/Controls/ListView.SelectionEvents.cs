@@ -41,7 +41,7 @@ public partial class ListView {
 
   /// <summary>Reports one item's new selection state.</summary>
   private void NotifyItemSelection(int index, bool selected) {
-    if (_options?.ItemSelectionChanged is null || !this.TryGetRowItem(index, out var item))
+    if (_options?.ItemSelectionChanged is null || !this.TellsOfChanges || !this.TryGetRowItem(index, out var item))
       return;
 
     this.OnItemSelectionChanged(new ListViewItemSelectionChangedEventArgs(item, index, selected));
@@ -50,6 +50,9 @@ public partial class ListView {
   /// <summary>Reports a run of rows: one range event in virtual mode (a single row as an item event), an
   /// item event per row otherwise.</summary>
   private void NotifyRangeSelection(int low, int high, bool selected) {
+    if (!this.TellsOfChanges)
+      return;
+
     if (this.VirtualMode && low < high) {
       this.OnVirtualItemsSelectionRangeChanged(new ListViewVirtualItemsSelectionRangeChangedEventArgs(low, high, selected));
       return;
@@ -59,14 +62,14 @@ public partial class ListView {
       this.NotifyItemSelection(i, selected);
   }
 
-  /// <summary>Reports the rows of a selection that was just cleared, as runs of consecutive indices.</summary>
-  private void NotifyCleared(int[] previous) {
+  /// <summary>Reports the rows of a selection that was just cleared or, with the control, first shown, as runs of consecutive indices.</summary>
+  private void NotifyRuns(int[] rows, bool selected) {
     var start = 0;
-    for (var i = 1; i <= previous.Length; ++i) {
-      if (i < previous.Length && previous[i] == previous[i - 1] + 1)
+    for (var i = 1; i <= rows.Length; ++i) {
+      if (i < rows.Length && rows[i] == rows[i - 1] + 1)
         continue;
 
-      this.NotifyRangeSelection(previous[start], previous[i - 1], false);
+      this.NotifyRangeSelection(rows[start], rows[i - 1], selected);
       start = i;
     }
   }

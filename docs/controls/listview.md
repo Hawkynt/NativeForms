@@ -119,11 +119,11 @@ Inherits the common members of [`Control`](control.md).
 | `ItemChecked` | Raised after an item's check state flipped; `ItemCheckedEventArgs.Item` is the item. Vetoed flips raise nothing. |
 | `ItemDrag` | Raised when the user starts dragging an item. |
 | `ItemMouseHover` | Raised once when the pointer rests on an item. |
-| `ItemSelectionChanged` | Raised for every item whose selection changed, with `Item`, `ItemIndex` and `IsSelected`. |
+| `ItemSelectionChanged` | Raised for every item whose selection changed, with `Item`, `ItemIndex` and `IsSelected`; also for a selected item that is removed or replaced. |
 | `RetrieveVirtualItem` | Raised in `VirtualMode` for each row painted or queried; the handler sets `Item`. The arguments are one reused instance, so do not keep them. |
 | `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `SearchForVirtualItem` | Raised in `VirtualMode` by `FindItemWithText` and by letters typed on the list; the handler sets `Index` to the match. |
-| `SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes — a Shift range over ten rows is one event. |
+| `SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes — a Shift range over ten rows is one event. `Items.Clear()` raises nothing, and an item added with `Selected` set is selected, as in WinForms. With [`Application.ControlBehavior`](application.md#events-of-changes-made-in-code) = `WindowsForms` the selection and check events of a list that is not shown yet come when it is. |
 | `VirtualItemsSelectionRangeChanged` | Raised in `VirtualMode` when a range of rows was selected or cleared at once (Shift range, Ctrl+A, clearing). |
 
 ### Methods
