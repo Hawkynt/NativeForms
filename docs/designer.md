@@ -2691,6 +2691,11 @@ A class derived from a type that is sealed, a struct or without a usable constru
 example, stays under `#if WINFORMS_ORIGINAL` with all its parts (#1175). Its report entry names the class, that type and what to do
 instead; a use of the class elsewhere is reported with a reference to that entry.
 
+Code that names the type of a control's collection gets the toolkit's (#1182): `ListView.ListViewItemCollection`,
+`ListView.ColumnHeaderCollection` and `ListViewGroupCollection` become an `ObservableList<T>` of items, columns and groups, the
+`ObjectCollection` of the lists an `ObservableList<object>`, and the layout panel's style collections a `TableLayoutStyleCollection<T>`.
+The items of a `ListViewGroup` are of another type there; passing them as `ListViewItemCollection` is reported.
+
 Designer attributes become the toolkit's, without reflection:
 
 | WinForms attribute | Converted |

@@ -144,6 +144,9 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     // The children of a control and the pages of a tab control are collections of their own, not nested ones (#1175).
     if (relative is "Control.ControlCollection" or "TabControl.TabPageCollection")
       return Toolkit + "." + Simple(type);
+    // The lists of items, columns, groups and layout styles are generic ones in the toolkit (#1182).
+    if (ListTarget(relative) is { } list)
+      return list;
     // The removed DataGrid's hit-test parts are DataGridView's, its column styles the grid's columns and its cell the
     // compatibility package's (#762).
     if (relative == "DataGrid.HitTestType")
@@ -193,6 +196,21 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     var mappedType = mapping.FindType(type)?.Target ?? name;
     return mappedType.StartsWith(Toolkit + ".", StringComparison.Ordinal) ? mappedType : Toolkit + "." + mappedType;
   }
+
+  /// <summary>
+  /// The toolkit's generic list for a collection type of Windows Forms, the type of <c>ListView.Items</c> and
+  /// <c>Columns</c>, of the lists' <c>Items</c> and so on; <see langword="null"/> for any other type.
+  /// </summary>
+  private static string? ListTarget(string relative) => relative switch {
+    "ListView.ListViewItemCollection" => $"{Components}.ObservableList<global::{Toolkit}.ListViewItem>",
+    "ListView.ColumnHeaderCollection" => $"{Components}.ObservableList<global::{Toolkit}.ColumnHeader>",
+    "ListViewGroupCollection" => $"{Components}.ObservableList<global::{Toolkit}.ListViewGroup>",
+    "ListBox.ObjectCollection" or "ComboBox.ObjectCollection" or "CheckedListBox.ObjectCollection" or "DataGridViewComboBoxCell.ObjectCollection" => Components + ".ObservableList<object>",
+    "DomainUpDown.DomainUpDownItemCollection" => Components + ".ObservableList<string>",
+    "TableLayoutColumnStyleCollection" => $"{Toolkit}.TableLayoutStyleCollection<global::{Toolkit}.ColumnStyle>",
+    "TableLayoutRowStyleCollection" => $"{Toolkit}.TableLayoutStyleCollection<global::{Toolkit}.RowStyle>",
+    _ => null,
+  };
 
   /// <summary>
   /// The toolkit's accessible object for one WinForms nests in a control (#269): every control's own is the
