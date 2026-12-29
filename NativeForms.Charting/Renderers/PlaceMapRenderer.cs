@@ -90,7 +90,7 @@ public sealed class PlaceMapRenderer : ShapeRenderer {
           continue;
 
         // In the circle where it fits, else above it.
-        var text = point.Label is null && point.YValues.Length > 1 ? ValueText(series, point.YValues[1]) : context.Chart!.FormatLabel(series, i, double.NaN);
+        var text = point.ShownLabel is null && point.YValues.Length > 1 ? ValueText(series, point.YValues[1]) : context.Chart!.FormatLabel(series, i, double.NaN);
         var measured = context.MeasureText(text, series.Geometry.LabelFont);
         var inside = measured.Width < radius * 1.7 && measured.Height < radius * 1.4;
         shapes.Text(text, series.Geometry.LabelFont, LabelInk(context, series, inside ? WithAlpha(color, 170) : default), new(
@@ -110,7 +110,7 @@ public sealed class PlaceMapRenderer : ShapeRenderer {
       foreach (var point in series.Points.Items)
         if (point is ChartLink)
           widest = IsShown(point) ? Math.Max(widest, Math.Abs(point.Y)) : widest;
-        else if (IsPlace(map, point) && (point is ChartNode { Id.Length: > 0 } node ? node.Id : point.AxisLabel) is { } name)
+        else if (IsPlace(map, point) && (point is ChartNode { Id.Length: > 0 } node ? node.Id : point.ShownAxisLabel) is { } name)
           places.TryAdd(name, map.At(point.XValue, point.Y));
 
     for (var s = 0; s < context.Series.Count; ++s) {

@@ -113,7 +113,7 @@ public sealed class GanttRenderer : ShapeRenderer {
       if (progress is > 0 and < 1)
         shapes.Rectangle(s, i, box with { Width = (int)Math.Round(box.Width * progress) }, color);
       if (WantsLabel(context, series, point) && point is GanttTask)
-        TextInside(context, point.Label is null ? progress.ToString("P0", CultureInfo.CurrentCulture) : context.Chart.FormatLabel(series, i, progress), series.Geometry.LabelFont, progress >= 0.5 ? color : Mix(context.Chart.BackColor, color, 0.4), box, series.LabelForeColor);
+        TextInside(context, point.ShownLabel is null ? progress.ToString("P0", CultureInfo.CurrentCulture) : context.Chart.FormatLabel(series, i, progress), series.Geometry.LabelFont, progress >= 0.5 ? color : Mix(context.Chart.BackColor, color, 0.4), box, series.LabelForeColor);
     }
 
     var today = DateTime.Today.ToOADate();

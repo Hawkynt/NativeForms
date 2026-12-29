@@ -61,14 +61,29 @@ public sealed class BarRenderer : ChartRenderer {
     if (all.Count == 0)
       return;
 
-    var group = context.SlotSize * PointWidth;
-    var lanes = this.IsStacked ? 1 : all.Count;
-    var width = group / lanes;
+    // One series may set the width for all; bars drawn behind each other have the whole of it.
+    var options = ChartSeriesOptions.Default;
+    var beside = true;
+    foreach (var series in all) {
+      if (ReferenceEquals(options, ChartSeriesOptions.Default))
+        options = series.OptionsOrDefault;
+      beside &= series.OptionsOrDefault.DrawSideBySide;
+    }
+
+    var lanes = this.IsStacked ? Stacking.GroupOf(all, all.Count).Count : beside ? all.Count : 1;
+    var width = context.SlotSize * options.PointWidth / lanes;
+    if (options.PixelPointWidth > 0)
+      width = context.Scale(options.PixelPointWidth);
+    if (options.MinPixelPointWidth > 0)
+      width = Math.Max(width, context.Scale(options.MinPixelPointWidth));
+    if (options.MaxPixelPointWidth > 0)
+      width = Math.Min(width, context.Scale(options.MaxPixelPointWidth));
+    var group = width * lanes;
     var minimum = context.Scale(3);
     for (var s = 0; s < all.Count; ++s) {
       var series = all[s];
       var geometry = series.Geometry;
-      var lane = this.IsStacked ? 0 : s;
+      var lane = this.IsStacked ? Stacking.GroupOf(all, s).Index : beside ? s : 0;
       var points = series.Points.Items;
       for (var i = 0; i < points.Count; ++i) {
         var point = points[i];
@@ -108,6 +123,8 @@ public sealed class BarRenderer : ChartRenderer {
         geometry.AddHit(hit, i);
         if (this.IsStacked)
           context.AddLabel(series, i, tip, box, this.IsPercent ? (to - from) / 100 : double.NaN);
+        else if (context.IsHorizontal && point.LabelPlacement is ChartLabelPlacement.Left or ChartLabelPlacement.Right or ChartLabelPlacement.Center)
+          context.AddLabel(series, i, tip, box);
         else
           context.AddLabel(series, i, tip);
       }
@@ -129,10 +146,9 @@ public sealed class BarRenderer : ChartRenderer {
         if (highlighted || chart.IsHovered(series, pointIndex))
           color = Lighten(color, 0.25f);
 
-        graphics.FillRectangle(color, box);
-        if (!series.BorderColor.IsEmpty)
-          graphics.DrawRectangle(series.BorderColor, box);
-        if (chart.IsSelected(series.Points.Items[pointIndex]))
+        var point = series.Points.Items[pointIndex];
+        PointPainter.Bar(graphics, context, box, color, series, point);
+        if (chart.IsSelected(point))
           graphics.DrawRectangle(context.Theme.SelectionBackground, Rectangle.Inflate(box, 1, 1), 2);
       }
     }

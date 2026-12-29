@@ -659,7 +659,12 @@ public partial class Chart {
         break;
       }
       default:
-        g.FillRectangle(color, symbol);
+        var point = item.Series is { } owner && item.PointIndex >= 0 && item.PointIndex < owner.Points.Count ? owner.Points.Items[item.PointIndex] : null;
+        if (item.Series is { } series && !PointPainter.IsPlain(series, point)) {
+          Span<Point> corners = [symbol.Location, new(symbol.Right, symbol.Top), new(symbol.Right, symbol.Bottom), new(symbol.Left, symbol.Bottom)];
+          PointPainter.Polygon(g, corners, color, series, point);
+        } else
+          g.FillRectangle(color, symbol);
         if (item.BorderWidth > 0 && !item.BorderColor.IsEmpty)
           SurfacePainter.Frame(g, symbol, item.BorderColor, this.Scale(item.BorderWidth), item.BorderDashStyle);
         break;

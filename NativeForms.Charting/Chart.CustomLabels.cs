@@ -129,17 +129,20 @@ public partial class Chart {
   }
 
   /// <summary>What of an axis lies at a point: its title, a label or the axis itself.</summary>
-  private static ChartHitTestResult HitAxis(ChartRenderContext context, ChartAxis axis, Point location) {
+  private ChartHitTestResult HitAxis(ChartRenderContext context, ChartAxis axis, Point location) {
     var layout = axis.Layout;
     var custom = CustomLabelAt(context, axis, location);
     var label = custom is not null;
     for (var i = 0; !label && i < layout.Count; ++i)
       label = layout.LabelBounds[i].Contains(location);
+    var title = layout.TitleBounds.Contains(location);
+    var major = !label && !title && this.PaintTicks(null, context, axis, axis.MajorMark, true, default, location);
+    var minor = !label && !title && !major && this.PaintTicks(null, context, axis, axis.MinorMark, false, default, location);
     return new() {
-      ElementType = layout.TitleBounds.Contains(location) ? ChartHitTestElement.AxisTitle : label ? ChartHitTestElement.AxisLabel : ChartHitTestElement.Axis,
+      ElementType = title ? ChartHitTestElement.AxisTitle : label ? ChartHitTestElement.AxisLabel : major || minor ? ChartHitTestElement.TickMarks : ChartHitTestElement.Axis,
       Axis = axis,
       ChartArea = context.Area,
-      Object = (object?)custom ?? axis,
+      Object = custom ?? (major ? axis.MajorMark : minor ? axis.MinorMark : null) ?? (object)axis,
     };
   }
 

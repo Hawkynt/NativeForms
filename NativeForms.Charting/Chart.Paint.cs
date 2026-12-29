@@ -98,7 +98,7 @@ public partial class Chart {
     }
 
     // Markers on the edge of the plot stay whole; data beyond a fixed axis range is cut off.
-    var overhang = this.Scale(8);
+    var overhang = context.IsZoomed ? 0 : this.Scale(8);
     var slides = context.UsesAxes && this.IsSliding;
     if (slides)
       g.PushClip(plot);
@@ -117,6 +117,8 @@ public partial class Chart {
     if (!context.UsesAxes)
       return;
 
+    this.PaintCursors(g, context);
+
     if (area.BorderWidth > 0)
       SurfacePainter.Frame(g, plot, area.BorderColor.IsEmpty ? theme.Border : area.BorderColor, this.Scale(area.BorderWidth), area.BorderDashStyle);
 
@@ -125,18 +127,22 @@ public partial class Chart {
     this.PaintAxis(g, theme, context, area.Y2Axis);
     if (area.SecondX is { } secondX)
       this.PaintAxis(g, theme, context, secondX);
+    this.PaintBars(g, theme, context);
     if (this.EnableCrosshair && _pointerInside && plot.Contains(_pointer)) {
       g.DrawLine(theme.DisabledText, _pointer.X, plot.Top, _pointer.X, plot.Bottom, 1, DashStyle.Dash);
       g.DrawLine(theme.DisabledText, plot.Left, _pointer.Y, plot.Right, _pointer.Y, 1, DashStyle.Dash);
     }
   }
 
-  private void PaintStrips(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis) {
+  /// <summary>Draws the strip lines of an axis; without a surface it draws nothing and tells the one at a point.</summary>
+  private ChartStripLine? PaintStrips(IGraphics? g, ITheme theme, ChartRenderContext context, ChartAxis axis, Point at = default) {
     if (axis.Strips is not { Count: > 0 } strips || axis.AxisType == ChartAxisType.Secondary && !axis.Layout.Shown)
-      return;
+      return null;
+
+    ChartStripLine? found = null;
 
     var (min, max) = axis.IsXAxis ? (context.XMin, context.XMax) : axis.AxisType == ChartAxisType.Secondary ? (context.Y2Min, context.Y2Max) : (context.YMin, context.YMax);
-    g.PushClip(context.PlotArea);
+    g?.PushClip(context.PlotArea);
     foreach (var strip in strips.Items) {
       // Categories have no calendar.
       var unit = axis.Layout.Slots > 0 ? ChartIntervalType.Number : strip.IntervalType;
@@ -156,8 +162,11 @@ public partial class Chart {
           break;
 
         var width = Width(start);
-        if (start + width >= min)
-          this.PaintStrip(g, theme, context, axis, strip, start, width);
+        if (start + width >= min && StripBand(context, axis, start, width) is { Width: >= 0, Height: >= 0 } band)
+          if (g is not null)
+            this.PaintStrip(g, theme, context, axis, strip, band, width);
+          else if ((width > 0 ? band : Rectangle.Inflate(band, band.Width == 0 ? HitSlack : 0, band.Height == 0 ? HitSlack : 0)).Contains(at))
+            found = strip;
         if (!repeats)
           break;
       }
@@ -166,10 +175,15 @@ public partial class Chart {
       double Width(double at) => axis.Layout.Slots > 0 ? strip.StripWidth : ChartIntervals.Step(at, strip.StripWidth, strip.StripWidthType);
     }
 
-    g.PopClip();
+    g?.PopClip();
+    return found;
   }
 
-  private void PaintStrip(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis, ChartStripLine strip, double start, double size) {
+  /// <summary>How far beside a line of the plot a point still counts as on it.</summary>
+  private const int HitSlack = 2;
+
+  /// <summary>A band across the plot, or a line without a width; a negative size is out of reach.</summary>
+  private static Rectangle StripBand(ChartRenderContext context, ChartAxis axis, double start, double size) {
     var plot = context.PlotArea;
     var upright = axis.IsXAxis != context.IsHorizontal;
     int from = Pixel(start), to = size > 0 ? Pixel(start + size) : from;
@@ -179,10 +193,15 @@ public partial class Chart {
     // Far ends of a band outside the axis range stay near the plot.
     from = Math.Max(from, (upright ? plot.Left : plot.Top) - 100);
     to = Math.Min(to, (upright ? plot.Right : plot.Bottom) + 100);
-    if (to < from)
-      return;
+    return upright ? new(from, plot.Top, to - from, plot.Height) : new(plot.Left, from, plot.Width, to - from);
 
-    var band = upright ? new Rectangle(from, plot.Top, to - from, plot.Height) : new Rectangle(plot.Left, from, plot.Width, to - from);
+    int Pixel(double value) => axis.IsXAxis ? context.XToPixel(context.IsCategorical ? context.SlotOfValue(value) : value) : context.YToPixel(value, axis.AxisType);
+  }
+
+  private void PaintStrip(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis, ChartStripLine strip, Rectangle band, double size) {
+    var plot = context.PlotArea;
+    var upright = axis.IsXAxis != context.IsHorizontal;
+    var (from, to) = upright ? (band.Left, band.Right) : (band.Top, band.Bottom);
     if (size > 0)
       g.FillRectangle(strip.BackColor.IsEmpty ? ShapeRenderer.SurfaceOf(context) : strip.BackColor, band);
     if (strip.BorderWidth > 0 && (size <= 0 || !strip.BorderColor.IsEmpty)) {
@@ -218,16 +237,33 @@ public partial class Chart {
     } else
       band = Rectangle.Intersect(Rectangle.Inflate(band, -gap, -1), plot);
 
-    if (band.Width > 0 && band.Height > 0)
-      g.DrawText(strip.Text, strip.Font ?? this.Font, strip.ForeColor.IsEmpty ? theme.ControlText : strip.ForeColor, band, alignment, TextTrimming.Ellipsis);
+    if (band.Width <= 0 || band.Height <= 0)
+      return;
 
-    int Pixel(double value) => axis.IsXAxis ? context.XToPixel(context.IsCategorical ? context.SlotOfValue(value) : value) : context.YToPixel(value, axis.AxisType);
+    var font = strip.Font ?? this.Font;
+    var fore = strip.ForeColor.IsEmpty ? theme.ControlText : strip.ForeColor;
+    if (strip.TextOrientation is not (ChartTextOrientation.Rotated90 or ChartTextOrientation.Rotated270)) {
+      g.DrawText(strip.Text, font, fore, band, alignment, TextTrimming.Ellipsis);
+      return;
+    }
+
+    // Turned text is centred in its box, so the box is as large as the text and stands where the alignment says.
+    var text = g.MeasureText(strip.Text, font);
+    int width90 = Math.Min(band.Width, text.Height), height90 = Math.Min(band.Height, text.Width);
+    g.DrawTextRotated(strip.Text, font, fore, new(band.X + (band.Width - width90) * ((int)alignment % 3) / 2, band.Y + (band.Height - height90) * ((int)alignment / 3) / 2, width90, height90),
+      strip.TextOrientation == ChartTextOrientation.Rotated90);
   }
 
   private void PaintGrid(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis) {
+    this.PaintMinorGrid(g, theme, context, axis);
+    this.PaintMajorGrid(g, theme, context, axis);
+  }
+
+  /// <summary>Draws the minor lines; without a surface it draws nothing and tells whether one is at a pixel.</summary>
+  private bool PaintMinorGrid(IGraphics? g, ITheme theme, ChartRenderContext context, ChartAxis axis, Point at = default) {
     var layout = axis.Layout;
     if (!layout.Shown && axis.IsXAxis)
-      return;
+      return false;
 
     var plot = context.PlotArea;
     var along = layout.Edge is AxisEdge.Bottom or AxisEdge.Top;
@@ -235,38 +271,53 @@ public partial class Chart {
     if (minor.Enabled && layout.Interval > 0 && axis.ScaleType != ChartScaleType.Logarithmic) {
       var color = minor.LineColor.IsEmpty ? Blend(theme.GridLine, this.BackColor) : minor.LineColor;
       for (var walk = MinorWalk(axis, minor); walk.MoveNext();)
-        DrawGridLine(g, color, this.Scale(minor.LineWidth), minor.Dash, plot, along, PixelOf(context, axis, walk.Current));
+        if (DrawGridLine(g, color, this.Scale(minor.LineWidth), minor.Dash, plot, along, PixelOf(context, axis, walk.Current), at))
+          return true;
     }
 
+    return false;
+  }
+
+  /// <summary>Draws the major lines; without a surface it draws nothing and tells whether one is at a pixel.</summary>
+  private bool PaintMajorGrid(IGraphics? g, ITheme theme, ChartRenderContext context, ChartAxis axis, Point at = default) {
+    var layout = axis.Layout;
     var major = axis.MajorGrid;
-    if (!major.Enabled)
-      return;
+    if (!major.Enabled || !layout.Shown && axis.IsXAxis)
+      return false;
+
+    var plot = context.PlotArea;
+    var along = layout.Edge is AxisEdge.Bottom or AxisEdge.Top;
 
     var lineColor = major.LineColor.IsEmpty ? theme.GridLine : major.LineColor;
     var width = this.Scale(major.LineWidth);
     if (axis.Custom is { } labels && labels.Draw(ChartGridTickTypes.Gridline)) {
       foreach (var label in labels.Items)
         if ((label.GridTicks & ChartGridTickTypes.Gridline) != 0)
-          DrawGridLine(g, lineColor, width, major.Dash, plot, along, PixelOf(context, axis, PlaceOf(context, axis, label.Center)));
-      return;
+          if (DrawGridLine(g, lineColor, width, major.Dash, plot, along, PixelOf(context, axis, PlaceOf(context, axis, label.Center)), at))
+            return true;
+      return false;
     }
 
     if ((layout.OwnLabels || major.HasOwnInterval) && axis.ScaleType != ChartScaleType.Logarithmic && layout.Slots == 0) {
       for (var walk = ChartIntervals.Walk(axis, major); walk.MoveNext();)
-        DrawGridLine(g, lineColor, width, major.Dash, plot, along, PixelOf(context, axis, walk.Current));
-      return;
+        if (DrawGridLine(g, lineColor, width, major.Dash, plot, along, PixelOf(context, axis, walk.Current), at))
+          return true;
+      return false;
     }
 
     if (axis.IsXAxis && context.IsCategorical) {
       // Between the slots rather than through the bars.
       var step = major.Interval >= 1 ? (int)Math.Min(context.CategoryCount, Math.Round(major.Interval)) : 1;
       for (var slot = 0; slot <= context.CategoryCount; slot += step)
-        DrawGridLine(g, lineColor, width, major.Dash, plot, along, context.XToPixel(slot - 0.5));
-      return;
+        if (DrawGridLine(g, lineColor, width, major.Dash, plot, along, context.XToPixel(slot - 0.5), at))
+          return true;
+      return false;
     }
 
     for (var i = 0; i < layout.Count; ++i)
-      DrawGridLine(g, lineColor, width, major.Dash, plot, along, layout.Pixels[i]);
+      if (DrawGridLine(g, lineColor, width, major.Dash, plot, along, layout.Pixels[i], at))
+        return true;
+    return false;
   }
 
   private static int PixelOf(ChartRenderContext context, ChartAxis axis, double value) => axis.IsXAxis ? context.XToPixel(value) : context.YToPixel(value, axis.AxisType);
@@ -283,10 +334,11 @@ public partial class Chart {
     return new(layout, size, type, 0, type);
   }
 
-  private void PaintTicks(IGraphics g, ChartRenderContext context, ChartAxis axis, ChartTickMark? mark, bool major, Color lineColor) {
+  /// <summary>Draws the marks of an axis; without a surface it draws nothing and tells whether one is at a point.</summary>
+  private bool PaintTicks(IGraphics? g, ChartRenderContext context, ChartAxis axis, ChartTickMark? mark, bool major, Color lineColor, Point at = default) {
     var (outside, inside) = this.TickLength(axis, mark, major);
     if (outside + inside == 0 || !major && axis.Layout.Slots > 0)
-      return;
+      return false;
 
     var layout = axis.Layout;
     var color = mark is null || mark.LineColor.IsEmpty ? lineColor : mark.LineColor;
@@ -295,22 +347,34 @@ public partial class Chart {
     if (major && axis.Custom is { } labels && labels.Draw(ChartGridTickTypes.TickMark)) {
       foreach (var label in labels.Items)
         if ((label.GridTicks & ChartGridTickTypes.TickMark) != 0 && PlaceOf(context, axis, label.Center) is var place && place >= layout.Min && place <= layout.Max)
-          DrawTick(g, context.PlotArea, layout.Edge, PixelOf(context, axis, place), outside, inside, color, width, dash);
-      return;
+          if (DrawTick(g, context.PlotArea, layout.Edge, PixelOf(context, axis, place), outside, inside, color, width, dash, at))
+            return true;
+      return false;
     }
 
     if (axis.ScaleType == ChartScaleType.Logarithmic || major && !layout.OwnLabels && mark is not { HasOwnInterval: true }) {
       if (major)
         for (var i = 0; i < layout.Count; ++i)
-          DrawTick(g, context.PlotArea, layout.Edge, layout.Pixels[i], outside, inside, color, width, dash);
-      return;
+          if (DrawTick(g, context.PlotArea, layout.Edge, layout.Pixels[i], outside, inside, color, width, dash, at))
+            return true;
+      return false;
     }
 
     for (var walk = major ? ChartIntervals.Walk(axis, mark) : MinorWalk(axis, mark!); walk.MoveNext();)
-      DrawTick(g, context.PlotArea, layout.Edge, PixelOf(context, axis, walk.Current), outside, inside, color, width, dash);
+      if (DrawTick(g, context.PlotArea, layout.Edge, PixelOf(context, axis, walk.Current), outside, inside, color, width, dash, at))
+        return true;
+    return false;
   }
 
-  private static void DrawTick(IGraphics g, Rectangle plot, AxisEdge edge, int pixel, int outside, int inside, Color color, int width, DashStyle dash) {
+  private static bool DrawTick(IGraphics? g, Rectangle plot, AxisEdge edge, int pixel, int outside, int inside, Color color, int width, DashStyle dash, Point at) {
+    if (g is null)
+      return edge switch {
+        AxisEdge.Left => Near(at.Y, at.X, plot.Left - outside, plot.Left + inside),
+        AxisEdge.Right => Near(at.Y, at.X, plot.Right - inside, plot.Right + outside),
+        AxisEdge.Top => Near(at.X, at.Y, plot.Top - outside, plot.Top + inside),
+        _ => Near(at.X, at.Y, plot.Bottom - inside, plot.Bottom + outside),
+      };
+
     switch (edge) {
       case AxisEdge.Left:
         g.DrawLine(color, plot.Left - outside, pixel, plot.Left + inside, pixel, width, dash);
@@ -325,14 +389,23 @@ public partial class Chart {
         g.DrawLine(color, pixel, plot.Bottom - inside, pixel, plot.Bottom + outside, width, dash);
         break;
     }
+
+    return false;
+
+    bool Near(int along, int across, int from, int to) => Math.Abs(along - pixel) <= HitSlack && across >= from && across <= to;
   }
 
-  private static void DrawGridLine(IGraphics g, Color color, int width, DashStyle dash, Rectangle plot, bool along, int pixel) {
+  /// <summary>Draws a line across the plot; without a surface it draws nothing and tells whether the line is at a point.</summary>
+  private static bool DrawGridLine(IGraphics? g, Color color, int width, DashStyle dash, Rectangle plot, bool along, int pixel, Point at = default) {
+    if (g is null)
+      return Math.Abs(pixel - (along ? at.X : at.Y)) <= HitSlack;
+
     if (along) {
       if (pixel >= plot.Left && pixel <= plot.Right)
         g.DrawLine(color, pixel, plot.Top, pixel, plot.Bottom, width, dash);
     } else if (pixel >= plot.Top && pixel <= plot.Bottom)
       g.DrawLine(color, plot.Left, pixel, plot.Right, pixel, width, dash);
+    return false;
   }
 
   private void PaintAxis(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis) {

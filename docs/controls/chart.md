@@ -31,13 +31,16 @@ The designer lists it in the toolbox under *Data & visualization*.
 
 | Type | What it is |
 |---|---|
-| `ChartSeries` | `Name`, `Points`, `ChartType` (`null` takes the chart's), `Color`, `BorderColor`, `LineWidth`, `LineStyle`, `ShowMarkers`, `MarkerStyle`, `MarkerSize`, `MarkerColor`, `ChartArea`, `Legend`, `LegendText`, `IsVisibleInLegend`, `IsValueShownAsLabel`, `LabelFormat`, `YAxisType` (primary or secondary value axis), `IsXValueIndexed`, `ToolTip`, `Visible`. |
-| `ChartPoint` | `XValue`, `YValues` (one value; high, low, open, close for financial types; value and size for bubbles), `AxisLabel`, `Label`, `LegendText`, `ToolTip`, `Color`, `MarkerStyle`, `IsValueShownAsLabel`, `IsEmpty`. |
+| `ChartSeries` | `Name`, `Points`, `ChartType` (`null` takes the chart's), `Color`, `BorderColor`, `LineWidth`, `LineStyle`, `ShowMarkers`, `MarkerStyle`, `MarkerSize`, `MarkerColor`, `ChartArea`, `Legend`, `LegendText`, `IsVisibleInLegend`, `IsValueShownAsLabel`, `LabelFormat`, `YAxisType` (primary or secondary value axis), `IsXValueIndexed`, `ToolTip`, `Visible`, the look below and `Options` for what only some types know. |
+| `ChartPoint` | `XValue`, `YValues` (one value; high, low, open, close for financial types; value and size for bubbles), `AxisLabel`, `Label`, `LegendText`, `ToolTip`, `Color`, `MarkerStyle`, `IsValueShownAsLabel`, `IsEmpty`, and the look below where it differs from its series. |
 | `ChartPointCollection` | `AddXY(x, y…)` (a string or date X becomes a category or date), `AddY(y…)`, `DataBindXY(xs, ys…)`, `DataBindY(ys…)`, typed `DataBind(items, x, y)` / `DataBindY(items, y)`. |
-| `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `X2Axis` (the categories once more at the opposite side, off until enabled), `BackColor`, `BorderColor`, `BorderWidth`, `Position` and `InnerPlotPosition` (percent; automatic until set), `Visible`, `Area3DStyle` (kept, but drawn flat so far) and the surface settings below. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
-| `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval` with `IntervalType` (a number or years to milliseconds) and `IntervalOffset`, `Enabled` (`Auto`, `True`, `False`), `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`, `Angle`, `IsStaggered`), `IsLabelAutoFit`, `LabelAutoFitStyle`, `LabelAutoFitMinFontSize`/`MaxFontSize`, `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `StripLines`, `CustomLabels`, `Categories`, `Visible`. |
+| `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `X2Axis` (the categories once more at the opposite side, off until enabled), `BackColor`, `BorderColor`, `BorderWidth`, `Position` and `InnerPlotPosition` (percent; automatic until set), `Visible`, `CursorX`, `CursorY`, `Area3DStyle` (kept, but drawn flat so far) and the surface settings below. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
+| `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval` with `IntervalType` (a number or years to milliseconds) and `IntervalOffset`, `Enabled` (`Auto`, `True`, `False`), `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`, `Angle`, `IsStaggered`), `IsLabelAutoFit`, `LabelAutoFitStyle`, `LabelAutoFitMinFontSize`/`MaxFontSize`, `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `StripLines`, `CustomLabels`, `ScaleView`, `ScrollBar`, `Categories`, `Visible`. |
+| `ChartScaleView` | The part of an axis that is shown: `Position`, `Size` (`NaN` shows all) and their units, `Zoom`, `ZoomReset`, `Scroll`, `ViewMinimum`, `ViewMaximum`, `SmallScrollSize`, `MinSize`, `Zoomable`. |
+| `ChartScrollBar` | Moves the view, beside the plot while the axis is zoomed: `Enabled`, `Size`, `ButtonStyle` (scroll buttons and one that takes the last zoom back), `IsPositionedInside`, `BackColor`, `ButtonColor`, `LineColor`. |
+| `ChartCursor` | A line at a value and a range beside it: `Position`, `SelectionStart`, `SelectionEnd`, `Interval` they are rounded to, `IsUserEnabled` (a click sets it), `IsUserSelectionEnabled` (a drag selects, and zooms where the view is `Zoomable`), `AutoScroll`, colours and line style. |
 | `ChartCustomLabel` | A label between two values of an axis: `FromPosition`, `ToPosition`, `Text`, `RowIndex` (0 replaces the automatic labels, further rows lie beyond), `LabelMark` (`SideMark`, `Box`, `LineSideMark`), `GridTicks`, `ForeColor`, `MarkColor`, `ToolTip`. |
-| `ChartStripLine` | A band or line at a value of an axis: `IntervalOffset`, `StripWidth` (0 is a line), `Interval` to repeat it, `Text`, `BackColor`, `BorderColor`, `BorderWidth`, `BorderDashStyle`. |
+| `ChartStripLine` | A band or line at a value of an axis: `IntervalOffset`, `StripWidth` (0 is a line), `Interval` to repeat it, `Text` with `TextAlignment` (or its column `Alignment` and row `LineAlignment`) and `TextOrientation`, `BackColor`, `BorderColor`, `BorderWidth`, `BorderDashStyle`. |
 | `ChartLegend` | `Name`, `Position` (`ChartDocking`), `Alignment` (`Near`, `Center`, `Far`), `LegendStyle` and `TableStyle` (or `Orientation`), `TextColor`, `BackgroundColor`, `BorderColor`, `BorderWidth`, `Font`, `IsTextAutoFit`, `AutoFitMinFontSize`, `Title` with its font, colours, alignment and `TitleSeparator`, `InterlacedRows`, `Visible`. Empty `Legends` shows one implicit legend on the right while `ShowLegend` is on. |
 | `LegendItem` | An entry of the application's own in `CustomItems`, after those of the series: `Text`, `Color`, `SymbolType` (`Rectangle`, `Circle`, `Line`, `Marker`), marker, border and shadow settings, `ToolTip`, `Enabled`. With `Cells` it is a row of `LegendCell`s (`CellType`, `Text`, `CellSpan`, `Alignment`, colours, `Font`, `ToolTip`). |
 | `LegendCellColumn` | What a legend shows of every series, in `CellColumns`: a symbol or a `Text` with `#LEGENDTEXT`, `#SERIESNAME`, `#TOTAL`, `#AVG`, `#MIN`, `#MAX`, `#FIRST`, `#LAST` and an optional `{format}`, under a `HeaderText`. |
@@ -57,6 +60,29 @@ Areas, legends and titles share the settings of a surface: `BackGradientStyle` (
 `DiagonalLeft`, `DiagonalRight`, `HorizontalCenter`, `VerticalCenter`) runs from the back colour to `BackSecondaryColor`,
 `ShadowOffset` and `ShadowColor` cast a shadow, `BorderDashStyle` breaks the line around it. The chart has the two gradient
 settings itself. A title without a back colour casts the shadow of its letters.
+
+Series have a gradient, a shadow and a pattern (`BackHatchStyle`, the colour over `BackSecondaryColor`) too, markers a line
+around them (`MarkerBorderColor`, `MarkerBorderWidth`) and a `MarkerStep`, value labels a ground, a frame and a `LabelAngle`.
+A point has the same settings, with `BorderColor`, `BorderWidth`, `BorderDashStyle`, `MarkerSize`, `MarkerColor`,
+`LabelForeColor`, `LabelFormat` and `Font`; those it does not set are its series'.
+
+Shapes and labels follow `ChartSeries.Options`:
+
+| Options | What they do |
+|---|---|
+| `PointWidth`, `PixelPointWidth`, `MinPixelPointWidth`, `MaxPixelPointWidth`, `DrawSideBySide`, `StackedGroupName`, `DrawingStyle` | Width and shading (`Cylinder`, `Emboss`, `LightToDark`, `Wedge`) of bars; bars behind each other; stacks beside each other. |
+| `LabelPlacement` | Where value labels stand: around a point, inside a lying bar. |
+| `LineTension`, `ShowMarkerLines` | How far a spline swings; lines from the points of an area down to its base. |
+| `PieStartAngle`, `PieDrawingStyle`, `PieLabelStyle`, `PieLineColor`, `LabelsRadialLineSize`, `LabelsHorizontalLineSize`, `Exploded`, `HoleRatio` | Turn, shading, labels beside the pie, slices pulled out, the hole of a donut. |
+| `CollectedThreshold`, `CollectedLabel`, `CollectedLegendText`, `CollectedColor`, `CollectedToolTip`, `CollectedSliceExploded` | Small slices drawn as one. |
+| `BubbleMaxSize`, `BubbleMinSize`, `BubbleScaleMin`, `BubbleScaleMax`, `BubbleUseSizeForLabel` | How large bubbles are. |
+| `RadarDrawingStyle`, `RoundWeb` | A radar's series as area, line or markers; round rings. |
+| `BoxPlotSeries`, `BoxPlotPercentile`, `BoxPlotWhiskerPercentile`, `ShowAverage`, `ShowMedian`, `ShowUnusualValues` | Boxes worked out from other series, and what they show. |
+
+A point has `DrawingStyle`, `LabelPlacement`, `PieLabelStyle` and `Exploded` of its own.
+
+As in WinForms the options can be set as text: `series["PointWidth"] = "0.5"`, `point["Exploded"] = "true"` or
+`series.CustomProperties = "DrawingStyle=Cylinder, PointWidth=0.6"`. Names the chart does not know are kept with the element.
 
 Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.ChartArea = "Prices"`).
 
@@ -82,12 +108,15 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 
 | Name | Description |
 |---|---|
-| `HitTest(x, y)` | What is under a point: `ChartHitTestResult` with `ElementType` (`DataPoint`, `DataPointLabel`, `Legend`, `LegendItem`, `Axis`, `AxisTitle`, `Title`, `PlotArea`, `None`), the series and point index. |
+| `HitTest(x, y)` | What is under a point: `ChartHitTestResult` with `ElementType` (`DataPoint`, `DataPointLabel`, `Legend`, `LegendItem`, `LegendTitle`, `LegendHeader`, `Axis`, `AxisLabel`, `AxisTitle`, `TickMarks`, `Gridlines`, `StripLines`, `Title`, the parts of a scroll bar such as `ScrollBarThumbTracker`, `PlotArea`, `None`), the `Object` that was hit, the series and point index. |
 | `Animate()` | Shows the data in motion again, as after new data. |
 | `DataPointClicked` / `DataPointHovered` | A point was clicked or came under the pointer. |
 | `LegendItemClicked` | A legend item was clicked; unless handled, it hides or shows its series (or its slice). |
 | `SelectionChanged` | The selected points changed. |
 | `Customize` | Before each layout pass: adjust series, axes or labels from the data. |
+| `AxisViewChanging` / `AxisViewChanged` | The user zooms or scrolls; the first can change the position and size. |
+| `AxisScrollBarClicked` | A part of a scroll bar was clicked; `IsHandled` keeps the chart from acting on it. |
+| `CursorPositionChanging` / `CursorPositionChanged`, `SelectionRangeChanging` / `SelectionRangeChanged` | The user moves a cursor or selects a range. |
 | `PrePaint` / `PostPaint` | Draw under or over the chart through `ChartPaintEventArgs.Graphics`. |
 
 ### Chart types
@@ -203,7 +232,7 @@ Painting, hover, selection and hit testing follow from that list.
   and the secondary value axis appears once a series uses it.
 - Axis labels that would touch each other take a smaller font, then two rows, line breaks, or a turn by 30, 60 or
   90 degrees (`LabelAutoFitStyle`). When nothing helps they keep their look, and those in the way of another are
-  left out. An `Angle` or `IsStaggered` of the style is used as set.
+  left out; numbered points are then labelled in even steps. An `Angle` or `IsStaggered` of the style is used as set.
 - A legend in a column takes a smaller font, down to `AutoFitMinFontSize`, before it cuts texts or leaves items out.
 - Labels and markers stay inside the chart; the plot clips lines to a margin around it.
 - Text, grid and axis colours come from the theme; series colours from the palette unless set.
@@ -222,6 +251,7 @@ Painting, hover, selection and hit testing follow from that list.
 | `Legend.Docking`, `ForeColor`, `BackColor`, `Enabled` | `Position`, `TextColor`, `BackgroundColor`, `Visible` |
 | `SeriesChartType.Point`, `StepLine`, `Doughnut`, `Stock` | `Scatter`, `Step`, `Donut`, `OHLC` |
 | Defaults: column series, `BrightPastel`, no legend unless added, thin lines without markers | `Line`, `Theme`, an implicit legend, 2 px lines with markers (the importer restores the WinForms defaults) |
+| `AxisScaleView`, `AxisScrollBar`, `Cursor` | `ChartScaleView`, `ChartScrollBar`, `ChartCursor` |
 | `StripLine` | `ChartStripLine`; without a colour of its own it takes one of the theme instead of staying invisible |
 | `SeriesChartType.Range`, `SplineRange`, `PointAndFigure` | `RangeArea`, `RangeArea`, `PointFigure` |
 | `Axis.LabelAutoFitStyle` starts with the largest font allowed (`IncreaseFont`) | The default starts with the labels' own font; set `IncreaseFont` for the other. Labels that fit in no way are left out instead of overlapping |
@@ -230,8 +260,11 @@ Painting, hover, selection and hit testing follow from that list.
 | `Series.XAxisType` | Not available: `X2Axis` shows the range of `XAxis` |
 | `TickMark.Size` is 1 percent | 0, which takes `MajorTickLength` in pixels |
 | `BorderDashStyle.NotSet` hides a line, whatever its width | A line shows when its `BorderWidth` is not 0; the importer sets 1 where a dash style was set without a width |
-| `BorderSkin.BorderDashStyle`, `BackImage` and `BackHatchStyle` | Not available: the line around a skin is solid |
-| Shadows and gradients of series and points, annotations, zoom and scroll bars, data manipulator, range bar, range column, polar, error bar and three line break types | Not available yet |
+| `BorderSkin.BorderDashStyle` | Not available: the line around a skin is solid |
+| `BackImage`, and `BackHatchStyle` of areas, legends and titles | Not available yet |
+| Custom properties of stock, funnel, pyramid, polar and error bar charts, `CircularLabelsStyle`, `EmptyPointValue` | Kept, but without effect so far; the import report names them |
+| `DoughnutRadius`, `AreaDrawingStyle=Circle` | `Options.HoleRatio`, `Options.RoundWeb` |
+| Annotations, data manipulator, range bar, range column, polar, error bar and three line break types | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and
 code and swaps the DataVisualization package for `Hawkynt.NativeForms.Charting`.

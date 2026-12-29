@@ -76,8 +76,8 @@ public abstract class ShapeRenderer : ChartRenderer {
     ArgumentNullException.ThrowIfNull(context);
     ArgumentNullException.ThrowIfNull(series);
     var point = series.Points.Items[index];
-    if (!string.IsNullOrEmpty(point.AxisLabel))
-      return point.AxisLabel;
+    if (!string.IsNullOrEmpty(point.ShownAxisLabel))
+      return point.ShownAxisLabel;
     if (context.XAxis.Categories is { } categories && index < categories.Length)
       return categories[index];
 
@@ -111,7 +111,7 @@ public abstract class ShapeRenderer : ChartRenderer {
     ArgumentNullException.ThrowIfNull(context);
     ArgumentNullException.ThrowIfNull(series);
     ArgumentNullException.ThrowIfNull(point);
-    return series.IsValueShownAsLabel || point.IsValueShownAsLabel || point.Label is not null || context.ShowDataLabels;
+    return series.IsValueShownAsLabel || point.IsValueShownAsLabel || point.ShownLabel is not null || context.ShowDataLabels;
   }
 
   /// <summary>Adds the value label of a point inside its shape, when one is asked for and fits.</summary>

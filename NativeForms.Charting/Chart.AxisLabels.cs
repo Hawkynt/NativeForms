@@ -128,6 +128,31 @@ public partial class Chart {
     return LabelRoom(layout) <= limit;
   }
 
+  /// <summary>
+  /// Leaves out numbers that do not fit in even steps (2, 5, 10 …), as they count: 1, 6, 11 instead
+  /// of as many small numbers as there is room for and then fewer large ones.
+  /// </summary>
+  private void ThinNumbers(AxisLayout layout) {
+    if (layout.Fitted || layout.Count < 3 || !double.TryParse(layout.Labels[0], out _) || !double.TryParse(layout.Labels[layout.Count - 1], out _))
+      return;
+
+    var (step, turn) = (1, 0);
+    while (step < layout.Count && !Fits(step))
+      step = turn++ % 3 == 1 ? step / 2 * 5 : step * 2;
+    for (var i = 0; i < layout.Count; ++i)
+      if (i % step != 0)
+        layout.LabelBounds[i] = Rectangle.Empty;
+    return;
+
+    bool Fits(int by) {
+      var rows = layout.Staggered ? 2 * by : by;
+      for (var i = rows; i < layout.Count; i += by)
+        if (!this.Apart(layout, i, i - rows, Math.Abs(layout.Pixels[i] - layout.Pixels[i - rows])))
+          return false;
+      return true;
+    }
+  }
+
   /// <summary>Whether two labels whose ticks are <paramref name="distance"/> apart leave a gap between them.</summary>
   private bool Apart(AxisLayout layout, int label, int other, double distance) {
     Size a = layout.LabelBounds[label].Size, b = layout.LabelBounds[other].Size;
@@ -178,7 +203,7 @@ public partial class Chart {
   }
 
   /// <summary>The box around a text turned by <paramref name="angle"/> degrees.</summary>
-  private static Size Turned(Size size, int angle) {
+  internal static Size Turned(Size size, int angle) {
     if (angle == 0)
       return size;
     if (angle is 90 or -90)
@@ -216,18 +241,27 @@ public partial class Chart {
         for (var i = 0; i < lines.Length; ++i)
           g.DrawText(lines[i], layout.Font, color, new(box.X, box.Y + i * height, box.Width, height), ContentAlignment.MiddleCenter);
         break;
+      default:
+        PaintTurned(g, text, layout.Font, color, box, layout.Angle);
+        break;
+    }
+  }
+
+  /// <summary>Paints a text turned by <paramref name="angle"/> degrees in the box around it.</summary>
+  internal static void PaintTurned(IGraphics g, string text, Font font, Color color, Rectangle box, int angle) {
+    switch (angle) {
       case 0:
-        g.DrawText(text, layout.Font, color, box, ContentAlignment.MiddleCenter);
+        g.DrawText(text, font, color, box, ContentAlignment.MiddleCenter);
         break;
       case 90 or -90:
-        g.DrawTextRotated(text, layout.Font, color, box, layout.Angle > 0);
+        g.DrawTextRotated(text, font, color, box, angle > 0);
         break;
       default:
         // Around the centre of its box, which is the centre of the text; the box it is drawn in is large enough for any turn.
         var center = new System.Numerics.Vector2(box.X + box.Width / 2f, box.Y + box.Height / 2f);
         var room = box.Width + box.Height;
-        g.DrawText(text, layout.Font, color, new((int)center.X - room / 2, (int)center.Y - room / 2, room, room), ContentAlignment.MiddleCenter, TextTrimming.None,
-          System.Numerics.Matrix3x2.CreateRotation(layout.Angle * MathF.PI / 180, center));
+        g.DrawText(text, font, color, new((int)center.X - room / 2, (int)center.Y - room / 2, room, room), ContentAlignment.MiddleCenter, TextTrimming.None,
+          System.Numerics.Matrix3x2.CreateRotation(angle * MathF.PI / 180, center));
         break;
     }
   }

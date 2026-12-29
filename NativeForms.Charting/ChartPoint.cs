@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// bar and pie charts, two for a bubble's position and size, four for a candle's high, low, open and
 /// close), plus what is shown for it. Unset appearance comes from the series.
 /// </summary>
-public class ChartPoint : ChartElement {
+public partial class ChartPoint : ChartElement {
   private double[] _yValues;
 
   /// <summary>A point at 0 with the value 0.</summary>
@@ -61,6 +61,9 @@ public class ChartPoint : ChartElement {
     }
   }
 
+  /// <summary>Takes values a layout pass worked out, without asking for another.</summary>
+  internal void SetValues(double[] values) => _yValues = values;
+
   /// <summary>Shorthand for <see cref="XValue"/>.</summary>
   public double X {
     get => this.XValue;
@@ -97,6 +100,12 @@ public class ChartPoint : ChartElement {
       this.Changed();
     }
   }
+
+  /// <summary>The label shown: the point's own, or that of its series.</summary>
+  internal string? ShownLabel => this.Label ?? (this.Parent as ChartSeries)?.Label;
+
+  /// <summary>The axis label shown: the point's own, or that of its series.</summary>
+  internal string? ShownAxisLabel => string.IsNullOrEmpty(this.AxisLabel) ? (this.Parent as ChartSeries)?.AxisLabel : this.AxisLabel;
 
   /// <summary>The text the category axis shows for the point instead of its X value.</summary>
   public string? AxisLabel {
@@ -199,6 +208,13 @@ public sealed class ChartPointCollection : ChartElementCollection<ChartPoint> {
       _series.YValueType = TypeOf(y);
 
     static ChartValueType TypeOf(object value) => value is TimeSpan ? ChartValueType.Time : ChartValueType.DateTime;
+  }
+
+  /// <summary>Adds a point with one or several values, placed by its index; returns the point.</summary>
+  public ChartPoint Add(params double[] y) {
+    var point = new ChartPoint(0, y);
+    this.Add(point);
+    return point;
   }
 
   /// <summary>Adds a point at <paramref name="x"/> with the value <paramref name="y"/>; returns its index.</summary>
@@ -305,6 +321,12 @@ public sealed class ChartPointCollection : ChartElementCollection<ChartPoint> {
     ArgumentNullException.ThrowIfNull(items);
     ArgumentNullException.ThrowIfNull(y);
     this.Replace(items.Select(i => new ChartPoint(0, y(i))));
+  }
+
+  /// <summary>Adds a point a layout pass worked out, without asking for another.</summary>
+  internal void Fill(ChartPoint point) {
+    point.Parent = _series;
+    this.Items.Add(point);
   }
 
   private void Replace(IEnumerable<ChartPoint> points) {

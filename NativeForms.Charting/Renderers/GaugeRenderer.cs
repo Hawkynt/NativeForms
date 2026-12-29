@@ -110,7 +110,7 @@ public sealed class GaugeRenderer : ShapeRenderer {
     var size = context.MeasureText(text, number);
     var top = center.Y + (int)(radius * 0.3);
     shapes.Text(text, number, LabelInk(context, series), new(center.X - radius / 2, top, radius, size.Height));
-    if (series.Points.Items[index].AxisLabel is { Length: > 0 } name)
+    if (series.Points.Items[index].ShownAxisLabel is { Length: > 0 } name)
       shapes.Text(name, font, context.Theme.ControlText, new(center.X - radius / 2, top + size.Height, radius, line));
 
     // The ends of the scale under the ends of the arc.
@@ -151,7 +151,7 @@ public sealed class GaugeRenderer : ShapeRenderer {
     var text = context.Chart.FormatLabel(series, index, share);
     var size = context.MeasureText(text, number);
     var line = context.MeasureText("0", font).Height;
-    var name = series.Points.Items[index].AxisLabel;
+    var name = series.Points.Items[index].ShownAxisLabel;
     var height = size.Height + (string.IsNullOrEmpty(name) ? 0 : line);
     var room = (int)(inner * 1.7);
     shapes.Text(text, number, LabelInk(context, series), new(center.X - room / 2, center.Y - height / 2, room, size.Height));

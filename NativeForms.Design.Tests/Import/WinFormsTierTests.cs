@@ -232,9 +232,12 @@ internal sealed class WinFormsTierTests : ImportFixture {
     this.Write("Report.Designer.cs", uses ? WinFormsConversionTests.ChartDesigner : Designer);
     this.Write("Report.cs", uses ? WinFormsConversionTests.ChartCode : Code);
 
-    await this.Import();
+    var result = await this.Import();
     var packages = XElement.Parse(this.Read("Store.csproj")).Descendants("PackageReference").Select(p => (string?)p.Attribute("Include")).ToList();
 
+    // The converted code names what the charting package lacks; that the old package went is no work left (#1098).
+    if (uses)
+      Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention && i.Detail.Contains("DataVisualization", StringComparison.Ordinal)), Is.Empty);
     Assert.That(packages.Contains(WinFormsMapping.ChartingPackage), Is.EqualTo(uses), string.Join(", ", packages));
     // Unused, the package still goes: it is built on WinForms for .NET Framework and net10.0 cannot restore it (#585).
     Assert.That(packages.Contains("System.Windows.Forms.DataVisualization"), Is.False, string.Join(", ", packages));

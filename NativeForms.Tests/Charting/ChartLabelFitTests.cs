@@ -178,4 +178,16 @@ internal sealed class ChartLabelFitTests {
     chart.EnsureLayout(null);
     Assert.That(legend.Items.Count(static i => i.Bounds.IsEmpty), Is.GreaterThan(0));
   }
+
+  [Test]
+  public void Given_more_numbered_points_than_labels_fit_Then_the_labels_count_in_even_steps() {
+    var chart = new Chart { Bounds = new(0, 0, 400, 300), ShowLegend = false };
+    chart.Series.Add("Sales").Points.DataBindY(Enumerable.Range(1, 120));
+    var layout = Layout(chart);
+    var shown = Enumerable.Range(0, layout.Count).Where(i => !layout.LabelBounds[i].IsEmpty).Select(i => int.Parse(layout.Labels[i])).ToArray();
+    Assert.Multiple(() => {
+      Assert.That(shown.Zip(shown.Skip(1), static (a, b) => b - a).Distinct().Count(), Is.EqualTo(1), string.Join(' ', shown));
+      Assert.That(shown, Has.Length.GreaterThan(5));
+    });
+  }
 }

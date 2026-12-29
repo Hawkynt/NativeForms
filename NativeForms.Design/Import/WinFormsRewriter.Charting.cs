@@ -55,6 +55,12 @@ internal sealed partial class WinFormsRewriter {
         return this.ChartingVariable(field);
       case MemberAccessExpressionSyntax m:
         return this.ChartingType(m.Expression) is { } owner ? ChartingMember(owner, m.Name.Identifier.ValueText) : null;
+      case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: var receiver, Name: var method } }:
+        return (method.Identifier.ValueText, this.ChartingType(receiver)) switch {
+          ("HitTest", "Chart") => "HitTestResult",
+          ("Add", { } list) when list.EndsWith("[]", StringComparison.Ordinal) => list[..^2],
+          _ => null,
+        };
       case IdentifierNameSyntax i:
         return this.ChartingVariable(i);
       default:
@@ -89,6 +95,13 @@ internal sealed partial class WinFormsRewriter {
     ("Legend", "CellColumns") => "LegendCellColumn[]",
     ("LegendItem", "Cells") => "LegendCell[]",
     ("LegendCell" or "LegendCellColumn", "Margins") => "Margins",
+    ("ChartArea", "CursorX" or "CursorY") => "Cursor",
+    ("ChartArea", "Axes") => "Axis[]",
+    ("Axis", "ScaleView") => "AxisScaleView",
+    ("Axis", "ScrollBar") => "AxisScrollBar",
+    ("ViewEventArgs" or "CursorEventArgs" or "ScrollBarEventArgs" or "AxisScrollBar" or "HitTestResult", "Axis") => "Axis",
+    ("ViewEventArgs" or "CursorEventArgs" or "ScrollBarEventArgs" or "AxisScrollBar" or "HitTestResult", "ChartArea") => "ChartArea",
+    ("HitTestResult", "Series") => "Series",
     ("Axis", "StripLines") => "StripLine[]",
     ("Axis", "CustomLabels") => "CustomLabel[]",
     ("Axis", "MajorGrid" or "MinorGrid") => "Grid",
@@ -111,6 +124,31 @@ internal sealed partial class WinFormsRewriter {
   private string? ChartingOwner(ExpressionSyntax expression)
     => this.ChartingType(expression) is { } type && !type.EndsWith("[]", StringComparison.Ordinal) ? ChartingSource + "." + type : null;
 
+  /// <summary>Settings by name (<c>series["FunnelStyle"]</c>) the charting package keeps but does not draw yet.</summary>
+  private static readonly HashSet<string> _undrawnChartSettings = new([
+    "PriceUpColor", "PriceDownColor", "OpenCloseStyle", "ShowOpenClose", "LabelValueType", "CircularLabelsStyle", "PolarDrawingStyle", "EmptyPointValue", "MinimumRelativePieSize",
+    "FunnelStyle", "FunnelLabelStyle", "FunnelNeckWidth", "FunnelNeckHeight", "FunnelMinPointHeight", "FunnelPointGap", "FunnelInsideLabelAlignment", "FunnelOutsideLabelPlacement",
+    "PyramidLabelStyle", "PyramidMinPointHeight", "PyramidPointGap", "PyramidInsideLabelAlignment", "PyramidOutsideLabelPlacement", "PyramidValueType", "CalloutLineColor",
+    "ErrorBarStyle", "ErrorBarCenterMarkerStyle", "ErrorBarSeries", "ErrorBarType", "UsedYValue", "UsedYValueHigh", "UsedYValueLow", "ProportionalSymbols", "NumberOfLinesInBreak",
+  ], StringComparer.OrdinalIgnoreCase);
+
+  /// <summary>Reports settings by name that have no effect yet, where the source writes the name.</summary>
+  private void NoteChartingSettings(AssignmentExpressionSyntax node) {
+    if (!this.Charting)
+      return;
+
+    IEnumerable<string> names = node.Left switch {
+      ElementAccessExpressionSyntax { ArgumentList.Arguments: [{ Expression: LiteralExpressionSyntax { Token.Value: string name } }], Expression: var owner }
+        when this.ChartingType(owner) is "Series" or "DataPoint" => [name],
+      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "CustomProperties", Expression: var owner }
+        when node.Right is LiteralExpressionSyntax { Token.Value: string all } && this.ChartingType(owner) is "Series" or "DataPoint" => all.Split(',').Select(static p => p.Split('=')[0].Trim()),
+      _ => [],
+    };
+    foreach (var name in names)
+      if (_undrawnChartSettings.Contains(name))
+        this.Record(node, $"\"{name}\"", "The setting is kept; the chart is drawn without it so far.", MigrationOutcome.Fallback);
+  }
+
   /// <summary>A renamed member of a chart element, or <see langword="null"/>.</summary>
   private SyntaxNode? ChartingRename(MemberAccessExpressionSyntax node) {
     if (!this.Charting || this.ChartingOwner(node.Expression) is not { } owner)
@@ -123,6 +161,17 @@ internal sealed partial class WinFormsRewriter {
 
     this.Record(node, name, $"Renamed to {renamed}.");
     return ((MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(node)!).WithName(IdentifierName(renamed).WithTriviaFrom(node.Name));
+  }
+
+  /// <summary>A renamed member set by the initializer of a chart element (<c>new Series { BorderWidth = 2 }</c>), or <see langword="null"/>.</summary>
+  private SyntaxNode? ChartingRename(IdentifierNameSyntax node) {
+    if (!this.Charting || node.Parent is not AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax creation } } set || set.Left != node
+        || this.ChartingName(creation.Type) is not { } created
+        || Mapping.FindProperty(ChartingSource + "." + created, node.Identifier.ValueText) is not { Kind: WinFormsMemberKind.Rename, Target: { } renamed })
+      return null;
+
+    this.Record(node, node.Identifier.ValueText, $"Renamed to {renamed}.");
+    return IdentifierName(renamed).WithTriviaFrom(node);
   }
 
   /// <summary>
@@ -150,8 +199,8 @@ internal sealed partial class WinFormsRewriter {
       }
 
     var owner = other switch {
-      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment" } member => this.ChartingOwner(member.Expression),
-      IdentifierNameSyntax { Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment", Parent.Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax creation } }
+      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment" or "TextAlignment" or "TextLineAlignment" } member => this.ChartingOwner(member.Expression),
+      IdentifierNameSyntax { Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment" or "TextAlignment" or "TextLineAlignment", Parent.Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax creation } }
         when this.ChartingName(creation.Type) is { } created => ChartingSource + "." + created,
       _ => null,
     };

@@ -79,7 +79,7 @@ public sealed class StreamGraphRenderer : ShapeRenderer {
           var reach = Reach(top, i);
           var box = new Rectangle(top[i].X - reach, top[i].Y, reach * 2, Math.Max(1, bottom[i].Y - top[i].Y));
           shapes.Hit(s, i, box);
-          if (series.Points.Items[i].Label is not null || series.Points.Items[i].IsValueShownAsLabel || series.IsValueShownAsLabel)
+          if (series.Points.Items[i].ShownLabel is not null || series.Points.Items[i].IsValueShownAsLabel || series.IsValueShownAsLabel)
             LabelInside(context, series, i, box, series.EffectiveColor);
         }
     }
