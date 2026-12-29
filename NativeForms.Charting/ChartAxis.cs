@@ -8,14 +8,13 @@ namespace Hawkynt.NativeForms.Charting;
 /// One axis of a <see cref="ChartArea"/>: its range (automatic unless <see cref="Minimum"/> or
 /// <see cref="Maximum"/> is set), interval, scale, title, labels and grid lines.
 /// </summary>
-public class ChartAxis : ChartElement {
-  internal ChartAxis(bool isXAxis, ChartAxisType axisType) {
+public class ChartAxis : ChartIntervalElement {
+  internal ChartAxis(bool isXAxis, ChartAxisType axisType) : base(ChartIntervalType.Auto) {
     this.IsXAxis = isXAxis;
     this.AxisType = axisType;
     this.MajorGrid = new() { Parent = this };
     this.MinorGrid = new() { Parent = this, Enabled = false };
     this.LabelStyle = new() { Parent = this };
-    this.Visible = axisType == ChartAxisType.Primary;
   }
 
   /// <summary>Whether this is the category (X) axis.</summary>
@@ -86,16 +85,16 @@ public class ChartAxis : ChartElement {
     }
   } = 1;
 
-  /// <summary>Whether the axis (line, ticks, labels, title) is shown. The secondary axis is hidden until a series uses it.</summary>
-  public bool Visible {
+  /// <summary>Whether the axis (line, ticks, labels, title) is shown: automatic, always or never.</summary>
+  public ChartAxisEnabled Enabled {
     get => field;
-    set {
-      if (field == value)
-        return;
+    set => this.Set(ref field, value);
+  }
 
-      field = value;
-      this.Changed();
-    }
+  /// <summary>Whether the axis is shown. The secondary axis is hidden until a series uses it; setting this sets <see cref="Enabled"/>.</summary>
+  public bool Visible {
+    get => this.Enabled == ChartAxisEnabled.True || this.Enabled == ChartAxisEnabled.Auto && this.AxisType == ChartAxisType.Primary;
+    set => this.Enabled = value ? ChartAxisEnabled.True : ChartAxisEnabled.False;
   }
 
   /// <summary>How values map to positions.</summary>
@@ -133,18 +132,6 @@ public class ChartAxis : ChartElement {
       this.Changed();
     }
   } = double.NaN;
-
-  /// <summary>The distance between labels and grid lines; 0 or <see cref="double.NaN"/> (the default) picks a round one.</summary>
-  public double Interval {
-    get => field;
-    set {
-      if (field.Equals(value))
-        return;
-
-      field = value;
-      this.Changed();
-    }
-  }
 
   /// <summary>Whether the axis runs backwards (right to left, top to bottom).</summary>
   public bool Inverted {
@@ -195,6 +182,17 @@ public class ChartAxis : ChartElement {
     }
   } = 4;
 
+  /// <summary>The marks at the axis' values.</summary>
+  public ChartTickMark MajorTickMark => this.MajorMark ??= new() { Parent = this };
+
+  /// <summary>Finer marks between the major ones (off by default; five per interval unless their own interval is set).</summary>
+  public ChartTickMark MinorTickMark => this.MinorMark ??= new() { Parent = this, Enabled = false };
+
+  /// <summary>The marks, or <see langword="null"/> while nobody asked for them.</summary>
+  internal ChartTickMark? MajorMark { get; private set; }
+
+  internal ChartTickMark? MinorMark { get; private set; }
+
   /// <summary>The labels of a <see cref="ChartScaleType.Category"/> axis, by index.</summary>
   public string[]? Categories {
     get => field;
@@ -203,6 +201,14 @@ public class ChartAxis : ChartElement {
       this.Changed();
     }
   }
+
+  /// <summary>
+  /// Labels of the application's own. Those of the first row take the place of the automatic ones, further rows lie beyond.
+  /// </summary>
+  public ChartCustomLabelCollection CustomLabels => this.Custom ??= new(this);
+
+  /// <summary>The custom labels, or <see langword="null"/> while nobody asked for them.</summary>
+  internal ChartCustomLabelCollection? Custom { get; private set; }
 
   /// <summary>The grid lines at every label.</summary>
   public ChartGrid MajorGrid { get; }
@@ -342,8 +348,10 @@ public class ChartAxis : ChartElement {
     }
 
     var format = this.LabelStyle.Format;
-    if (this.ScaleType == ChartScaleType.DateTime && value is >= -657435 and <= 2958465)
-      return DateTime.FromOADate(value).ToString(string.IsNullOrEmpty(format) ? "d" : format, CultureInfo.CurrentCulture);
+    if ((this.ScaleType == ChartScaleType.DateTime || ChartIntervals.IsDate(this.Layout.ValueType)) && value is >= -657435 and <= 2958465)
+      return DateTime.FromOADate(value).ToString(!string.IsNullOrEmpty(format) ? format
+        : this.Layout.ValueType == ChartValueType.Time || this.Layout.IntervalType is ChartIntervalType.Hours or ChartIntervalType.Minutes ? "t"
+        : this.Layout.IntervalType is ChartIntervalType.Seconds or ChartIntervalType.Milliseconds ? "T" : "d", CultureInfo.CurrentCulture);
 
     if (string.IsNullOrEmpty(format))
       return Math.Round(value, 10).ToString(CultureInfo.CurrentCulture);
@@ -369,7 +377,10 @@ public class ChartAxis : ChartElement {
 }
 
 /// <summary>The grid lines of an axis.</summary>
-public sealed class ChartGrid : ChartElement {
+public class ChartGrid : ChartIntervalElement {
+  /// <summary>Lines at the values of the axis.</summary>
+  public ChartGrid() : base(ChartIntervalType.NotSet) { }
+
   /// <summary>Whether the lines are drawn.</summary>
   public bool Enabled {
     get => field;
@@ -419,18 +430,6 @@ public sealed class ChartGrid : ChartElement {
     }
   }
 
-  /// <summary>The distance between the lines; 0 follows the axis (a fifth of it for the minor grid).</summary>
-  public double Interval {
-    get => field;
-    set {
-      if (field.Equals(value))
-        return;
-
-      field = value;
-      this.Changed();
-    }
-  }
-
   internal DashStyle Dash => this.LineDashStyle switch {
     ChartLineStyle.Dash => DashStyle.Dash,
     ChartLineStyle.Dot => DashStyle.Dot,
@@ -441,7 +440,16 @@ public sealed class ChartGrid : ChartElement {
 }
 
 /// <summary>How the labels of an axis look.</summary>
-public sealed class ChartLabelStyle : ChartElement {
+public sealed class ChartLabelStyle : ChartIntervalElement {
+  /// <summary>Labels at the values of the axis.</summary>
+  public ChartLabelStyle() : base(ChartIntervalType.NotSet) { }
+
+  /// <summary>Whether labels less than half an interval from the ends of the axis are shown.</summary>
+  public bool IsEndLabelVisible {
+    get => field;
+    set => this.Set(ref field, value);
+  } = true;
+
   /// <summary>Whether the labels are shown.</summary>
   public bool Enabled {
     get => field;
@@ -574,6 +582,21 @@ internal sealed class AxisLayout {
   /// <summary>The range and interval in effect.</summary>
   public double Min, Max, Interval;
 
+  /// <summary>The unit of <see cref="Interval"/>.</summary>
+  public ChartIntervalType IntervalType;
+
+  /// <summary>What the values along the axis are.</summary>
+  public ChartValueType ValueType;
+
+  /// <summary>How many slots of categories there are, or 0 on an axis of values.</summary>
+  public int Slots;
+
+  /// <summary>Whether the labels are repeated otherwise than the axis, so that its lines and marks are not at the labels.</summary>
+  public bool OwnLabels;
+
+  /// <summary>Whether the labels are custom ones.</summary>
+  public bool HasCustomLabels;
+
   /// <summary>Where the labels and the title went; hit testing uses it.</summary>
   public Rectangle Bounds;
 
@@ -581,8 +604,10 @@ internal sealed class AxisLayout {
   public Rectangle TitleBounds;
 
   public void Reset() {
-    this.Count = 0;
-    this.Shown = false;
+    this.Count = this.Slots = 0;
+    this.Shown = this.OwnLabels = this.HasCustomLabels = false;
+    this.IntervalType = ChartIntervalType.Number;
+    this.ValueType = ChartValueType.Auto;
     this.Bounds = this.TitleBounds = Rectangle.Empty;
   }
 

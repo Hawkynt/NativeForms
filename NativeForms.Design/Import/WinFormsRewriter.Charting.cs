@@ -81,11 +81,18 @@ internal sealed partial class WinFormsRewriter {
     ("Chart", "Series") => "Series[]",
     ("Chart", "Legends") => "Legend[]",
     ("Chart", "Titles") => "Title[]",
+    ("Chart", "BorderSkin") => "BorderSkin",
     ("ChartArea", "AxisX" or "AxisY" or "AxisX2" or "AxisY2") => "Axis",
     ("ChartArea", "Area3DStyle") => "ChartArea3DStyle",
-    ("ChartArea", "Position" or "InnerPlotPosition") => "ElementPosition",
+    ("ChartArea", "Position" or "InnerPlotPosition") or ("Legend" or "Title", "Position") => "ElementPosition",
+    ("Legend", "CustomItems") => "LegendItem[]",
+    ("Legend", "CellColumns") => "LegendCellColumn[]",
+    ("LegendItem", "Cells") => "LegendCell[]",
+    ("LegendCell" or "LegendCellColumn", "Margins") => "Margins",
     ("Axis", "StripLines") => "StripLine[]",
+    ("Axis", "CustomLabels") => "CustomLabel[]",
     ("Axis", "MajorGrid" or "MinorGrid") => "Grid",
+    ("Axis", "MajorTickMark" or "MinorTickMark") => "TickMark",
     ("Axis", "LabelStyle") => "LabelStyle",
     ("Series", "Points") => "DataPoint[]",
     _ => null,
@@ -119,6 +126,39 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>
+  /// A GDI+ StringAlignment set to or compared with a legend's alignment, which is the charting package's own, or
+  /// <see langword="null"/>.
+  /// </summary>
+  private SyntaxNode? ChartingAlignment(MemberAccessExpressionSyntax node) {
+    if (!this.Charting || node.Expression.ToString() is not { } written || Simple(written) != "StringAlignment")
+      return null;
+
+    ExpressionSyntax? other = null;
+    SyntaxNode child = node;
+    for (var at = node.Parent; at is ExpressionSyntax && other is null; child = at, at = at.Parent)
+      switch (at) {
+        case AssignmentExpressionSyntax set when set.Right == child:
+          other = set.Left;
+          break;
+        case BinaryExpressionSyntax { RawKind: (int)SyntaxKind.EqualsExpression or (int)SyntaxKind.NotEqualsExpression } equality:
+          other = equality.Left == child ? equality.Right : equality.Left;
+          break;
+        case ParenthesizedExpressionSyntax or ConditionalExpressionSyntax:
+          break;
+        default:
+          return null;
+      }
+
+    var owner = other switch {
+      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment" } member => this.ChartingOwner(member.Expression),
+      IdentifierNameSyntax { Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment", Parent.Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax creation } }
+        when this.ChartingName(creation.Type) is { } created => ChartingSource + "." + created,
+      _ => null,
+    };
+    return owner is null ? null : ParseExpression($"global::{ChartingTarget}.ChartAlignment.{node.Name}").WithTriviaFrom(node);
+  }
+
+  /// <summary>
   /// The DataVisualization defaults that differ from the charting package's, for a chart element: a column chart in
   /// the BrightPastel palette with no implicit legend, thin series without markers and grid lines on both axes. Each
   /// is the WinForms member a later statement may set instead, and the NativeForms assignment.
@@ -135,8 +175,29 @@ internal sealed partial class WinFormsRewriter {
       ("MarkerSize", "MarkerSize = 5"),
     ],
     "ChartArea" => [("AxisX.MajorGrid.Enabled", "XAxis.MajorGrid.Enabled = true")],
+    "Legend" => [("Alignment", $"Alignment = global::{ChartingTarget}.ChartAlignment.Near")],
+    "LegendItem" => [
+      ("BorderColor", "BorderColor = global::System.Drawing.Color.Black"),
+      ("BorderWidth", "BorderWidth = 1"),
+    ],
+    "Title" => [],
     _ => null,
   };
+
+  /// <summary>
+  /// The line widths to set to 1: a DataVisualization line is one pixel wide but not drawn before it has a dash style,
+  /// the charting package's is a line of no width.
+  /// </summary>
+  private static IEnumerable<string> BorderWidths(string type, IEnumerable<AssignmentExpressionSyntax> settings, string prefix) {
+    if (type == "Series") // its line has a width among the defaults
+      yield break;
+
+    var all = settings.ToArray();
+    foreach (var (dash, width) in ((string, string)[])[("BorderDashStyle", "BorderWidth"), ("BorderlineDashStyle", "BorderlineWidth"), ("BorderSkin.BorderDashStyle", "BorderSkin.BorderWidth")])
+      if (all.Any(a => a.Left.ToString() == prefix + dash && a.Right is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "NotSet" })
+          && all.All(a => a.Left.ToString() != prefix + width))
+        yield return width;
+  }
 
   /// <summary>
   /// The statements that restore the DataVisualization defaults after a designer statement creating a chart
@@ -154,11 +215,13 @@ internal sealed partial class WinFormsRewriter {
     if (target is null || this.ChartingName(creation?.Type) is not { } type || ChartingDefaults(type) is not { } defaults)
       return [];
 
-    var later = statement.Parent is BlockSyntax block
+    var settings = statement.Parent is BlockSyntax block
       ? block.Statements.SkipWhile(s => s != statement).Skip(1).OfType<ExpressionStatementSyntax>()
-        .Select(s => s.Expression).OfType<AssignmentExpressionSyntax>().Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal)
+        .Select(s => s.Expression).OfType<AssignmentExpressionSyntax>().ToArray()
       : [];
-    var statements = defaults.Where(d => !later.Contains(target + "." + d.Source)).Select(d => $"{target}.{d.Target};").ToArray();
+    var later = settings.Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal);
+    var statements = defaults.Where(d => !later.Contains(target + "." + d.Source)).Select(d => $"{target}.{d.Target};")
+      .Concat(BorderWidths(type, settings, target + ".").Select(w => $"{target}.{w} = 1;")).ToArray();
     if (statements.Length == 0)
       return [];
 
@@ -175,7 +238,8 @@ internal sealed partial class WinFormsRewriter {
     var init = result.Initializer;
     var set = init?.Expressions.OfType<AssignmentExpressionSyntax>().Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal) ?? [];
     var members = defaults.Where(d => !set.Contains(d.Source) && !set.Contains(d.Target[..d.Target.IndexOf(' ')]))
-      .Select(d => d.Target.Replace(".MajorGrid.Enabled = true", " = { MajorGrid = { Enabled = true } }", StringComparison.Ordinal)).ToArray();
+      .Select(d => d.Target.Replace(".MajorGrid.Enabled = true", " = { MajorGrid = { Enabled = true } }", StringComparison.Ordinal))
+      .Concat(BorderWidths(type, original.Initializer?.Expressions.OfType<AssignmentExpressionSyntax>() ?? [], "").Where(static w => !w.Contains('.')).Select(static w => w + " = 1")).ToArray();
     if (members.Length == 0)
       return result;
 

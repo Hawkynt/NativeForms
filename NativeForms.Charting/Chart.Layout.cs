@@ -51,6 +51,9 @@ public partial class Chart {
     return new(text.Length * Math.Max(1, em * 3 / 5), em + 4);
   }
 
+  /// <summary>The corner radius of a border skin in pixels at 96 dpi.</summary>
+  private const float SkinRadius = 15;
+
   private double DpiScale => this.Backend?.GetDpiScale() ?? 1;
 
   private int Scale(int logical) => logical <= 0 ? logical : Math.Max(1, (int)Math.Round(logical * this.DpiScale));
@@ -60,7 +63,15 @@ public partial class Chart {
 
   private void ComputeLayout(Size size) {
     var font = this.Font;
-    var bounds = Rectangle.Inflate(new Rectangle(Point.Empty, size), -this.Scale(this.ChartPadding), -this.Scale(this.ChartPadding));
+    var bounds = new Rectangle(Point.Empty, size);
+    var titleBand = Rectangle.Empty;
+    if (_look?.Skin is { SkinStyle: not ChartBorderSkinStyle.None and var skin }) {
+      var radius = SkinRadius * (float)this.DpiScale;
+      titleBand = BorderSkinPainter.TitleBand(skin, bounds, radius);
+      bounds = BorderSkinPainter.Inside(skin, bounds, radius);
+    }
+
+    bounds.Inflate(-this.Scale(this.ChartPadding), -this.Scale(this.ChartPadding));
 
     var color = 0;
     if (_series is { } all)
@@ -73,7 +84,7 @@ public partial class Chart {
         series.Geometry.LabelFont = series.Font ?? font;
       }
 
-    this.LayoutTitles(ref bounds, font);
+    this.LayoutTitles(ref bounds, font, titleBand);
     this.LayoutLegends(ref bounds, font);
     this.LayoutAreas(bounds, font);
   }
@@ -88,13 +99,18 @@ public partial class Chart {
 
   #region Titles
 
-  private void LayoutTitles(ref Rectangle bounds, Font font) {
+  private void LayoutTitles(ref Rectangle bounds, Font font, Rectangle band) {
     var gap = this.Scale(4);
     _titleBounds = _subtitleBounds = Rectangle.Empty;
     if (this.Title.Length > 0) {
       var height = this.Measure(this.Title, this.TitleFont).Height;
-      _titleBounds = new(bounds.X, bounds.Y, bounds.Width, height);
-      bounds = Shrink(bounds, top: height + gap);
+      if (band.IsEmpty) {
+        _titleBounds = new(bounds.X, bounds.Y, bounds.Width, height);
+        bounds = Shrink(bounds, top: height + gap);
+      } else {
+        _titleBounds = band;
+        band = Rectangle.Empty;
+      }
     }
 
     if (this.Subtitle.Length > 0) {
@@ -108,184 +124,52 @@ public partial class Chart {
 
     foreach (var title in _titles.Items) {
       title.ResolvedFont = title.Font ?? font;
+      title.Lines = title.TextOrientation == ChartTextOrientation.Stacked ? [.. title.Text.EnumerateRunes().Select(static r => r.ToString())]
+        : title.Text.Contains('\n', StringComparison.Ordinal) || title.Text.Contains("\\n", StringComparison.Ordinal) ? title.Text.ReplaceLineEndings("\n").Replace("\\n", "\n", StringComparison.Ordinal).Split('\n')
+        : [title.Text];
       title.Bounds = Rectangle.Empty;
-      if (!title.Visible || title.Text.Length == 0)
+      var placed = title.Place is { Auto: false };
+      if (!placed && this.AreaNamed(title.DockedToChartArea) is not null)
         continue;
 
-      var measured = this.Measure(title.Text, title.ResolvedFont);
-      switch (title.Docking) {
-        case ChartDocking.Bottom:
-          title.Bounds = new(bounds.X, bounds.Bottom - measured.Height, bounds.Width, measured.Height);
-          bounds = Shrink(bounds, bottom: measured.Height + gap);
-          break;
-        case ChartDocking.Left:
-          title.Bounds = new(bounds.X, bounds.Y, measured.Width, bounds.Height);
-          bounds = Shrink(bounds, left: measured.Width + gap);
-          break;
-        case ChartDocking.Right:
-          title.Bounds = new(bounds.Right - measured.Width, bounds.Y, measured.Width, bounds.Height);
-          bounds = Shrink(bounds, right: measured.Width + gap);
-          break;
-        default:
-          title.Bounds = new(bounds.X, bounds.Y, bounds.Width, measured.Height);
-          bounds = Shrink(bounds, top: measured.Height + gap);
-          break;
-      }
-    }
-  }
-
-  #endregion
-
-  #region Legends
-
-  private void LayoutLegends(ref Rectangle bounds, Font font) {
-    if (_legends is { Count: > 0 } legends) {
-      foreach (var legend in legends.Items)
-        this.LayoutLegend(legend, ref bounds, font);
-      if (_implicitLegend is { } unused)
-        unused.Items.Clear();
-    } else if (this.ShowLegend)
-      this.LayoutLegend(this.ImplicitLegend, ref bounds, font);
-    else if (_implicitLegend is { } hidden) {
-      hidden.Items.Clear();
-      hidden.Bounds = Rectangle.Empty;
-    }
-  }
-
-  /// <summary>The largest font, from the legend's own down, in which every item of a column is shown whole; the own font when none is.</summary>
-  private Font FitLegend(ChartLegend legend, int width, int height, int symbolHeight, int spacing) {
-    var own = legend.ResolvedFont;
-    for (var font = own;; font = new(own.Family, Math.Max(legend.AutoFitMinFontSize, font.SizeInPoints - 1), own.Style)) {
-      int widest = 0, total = -spacing;
-      foreach (var item in legend.Items) {
-        var text = this.Measure(item.Text, font);
-        widest = Math.Max(widest, text.Width);
-        total += Math.Max(symbolHeight, text.Height) + spacing;
+      if (!band.IsEmpty && title.Docking == ChartDocking.Top && !placed && title is { Visible: true, Text.Length: > 0 }) {
+        title.Bounds = band;
+        band = Rectangle.Empty;
+        continue;
       }
 
-      if (widest <= width && total <= height)
-        return font;
-      if (font.SizeInPoints <= legend.AutoFitMinFontSize)
-        return total <= height ? font : own;
+      this.LayoutTitle(title, ref bounds);
     }
   }
 
-  private void LayoutLegend(ChartLegend legend, ref Rectangle bounds, Font font) {
-    legend.Items.Clear();
-    legend.Bounds = Rectangle.Empty;
-    legend.ResolvedFont = legend.Font ?? font;
-    if (!legend.Visible || legend.Position == ChartDocking.None || _series is null)
+  private void LayoutTitle(ChartTitle title, ref Rectangle bounds) {
+    if (!title.Visible || title.Text.Length == 0)
       return;
 
-    foreach (var series in _series.Items)
-      if (series.IsVisibleInLegend && ReferenceEquals(this.LegendOf(series), legend))
-        (series.Renderer ?? ChartRenderers.Get(series.EffectiveType(this))).GetLegendItems(series, legend.Items);
+    var chart = new Rectangle(0, 0, this.Width, this.Height);
+    var measured = Size.Empty;
+    foreach (var line in title.Lines) {
+      var size = this.Measure(line.Length == 0 ? " " : line, title.ResolvedFont);
+      measured = new(Math.Max(measured.Width, size.Width), Math.Max(measured.Height, size.Height));
+    }
 
-    if (legend.Items.Count == 0)
+    title.LineHeight = measured.Height;
+    measured.Height *= title.Lines.Length;
+    if (title.ResolvedOrientation is ChartTextOrientation.Rotated90 or ChartTextOrientation.Rotated270)
+      measured = new(measured.Height, measured.Width);
+    if (title.Place is { Auto: false } place) {
+      title.Bounds = place.HasSize ? place.Within(chart) : new(place.Within(chart).Location, measured);
       return;
-
-    var padding = this.Scale(legend.Padding);
-    var spacing = this.Scale(legend.ItemSpacing);
-    var symbol = new Size(this.Scale(legend.SymbolWidth), this.Scale(legend.SymbolHeight));
-    var position = legend.Position;
-    var sideways = position is ChartDocking.Left or ChartDocking.Right or ChartDocking.Floating;
-    var vertical = legend.Orientation is { } orientation ? orientation == ChartOrientation.Vertical : sideways;
-    var gap = this.Scale(8);
-
-    // Item sizes first, then the legend's extent: a column, or rows wrapped to the room there is.
-    var maxWidth = vertical ? Math.Max(1, bounds.Width / 2) : Math.Max(1, bounds.Width - padding * 2);
-    if (vertical && legend.IsTextAutoFit)
-      legend.ResolvedFont = this.FitLegend(legend, maxWidth - symbol.Width - spacing, bounds.Height - padding * 2, symbol.Height, spacing);
-    int width = 0, height = 0, rowWidth = 0, rowHeight = 0;
-    foreach (var item in legend.Items) {
-      var text = this.Measure(item.Text, legend.ResolvedFont);
-      var itemSize = new Size(Math.Min(maxWidth, symbol.Width + spacing + text.Width), Math.Max(symbol.Height, text.Height));
-      item.Bounds = new(Point.Empty, itemSize);
-      if (vertical) {
-        width = Math.Max(width, itemSize.Width);
-        height += (height > 0 ? spacing : 0) + itemSize.Height;
-        continue;
-      }
-
-      if (rowWidth > 0 && rowWidth + spacing * 2 + itemSize.Width > maxWidth) {
-        width = Math.Max(width, rowWidth);
-        height += (height > 0 ? spacing : 0) + rowHeight;
-        rowWidth = rowHeight = 0;
-      }
-
-      rowWidth += (rowWidth > 0 ? spacing * 2 : 0) + itemSize.Width;
-      rowHeight = Math.Max(rowHeight, itemSize.Height);
     }
 
-    if (!vertical) {
-      width = Math.Max(width, rowWidth);
-      height += (height > 0 ? spacing : 0) + rowHeight;
-    }
-
-    var extent = new Size(width + padding * 2, Math.Min(height + padding * 2, Math.Max(0, bounds.Height)));
-    Rectangle box;
-    switch (position) {
-      case ChartDocking.Left:
-        box = new(bounds.X, bounds.Y + (bounds.Height - extent.Height) / 2, extent.Width, extent.Height);
-        bounds = Shrink(bounds, left: extent.Width + gap);
-        break;
-      case ChartDocking.Top:
-        box = new(bounds.X + (bounds.Width - extent.Width) / 2, bounds.Y, extent.Width, extent.Height);
-        bounds = Shrink(bounds, top: extent.Height + gap);
-        break;
-      case ChartDocking.Bottom:
-        box = new(bounds.X + (bounds.Width - extent.Width) / 2, bounds.Bottom - extent.Height, extent.Width, extent.Height);
-        bounds = Shrink(bounds, bottom: extent.Height + gap);
-        break;
-      case ChartDocking.TopLeft:
-        box = new(bounds.X, bounds.Y, extent.Width, extent.Height);
-        break;
-      case ChartDocking.TopRight:
-        box = new(bounds.Right - extent.Width, bounds.Y, extent.Width, extent.Height);
-        break;
-      case ChartDocking.BottomLeft:
-        box = new(bounds.X, bounds.Bottom - extent.Height, extent.Width, extent.Height);
-        break;
-      case ChartDocking.BottomRight:
-        box = new(bounds.Right - extent.Width, bounds.Bottom - extent.Height, extent.Width, extent.Height);
-        break;
-      case ChartDocking.Floating:
-        box = new(legend.FloatingPosition, extent);
-        break;
-      default:
-        box = new(bounds.Right - extent.Width, bounds.Y + (bounds.Height - extent.Height) / 2, extent.Width, extent.Height);
-        bounds = Shrink(bounds, right: extent.Width + gap);
-        break;
-    }
-
-    legend.Bounds = box;
-
-    // Place the items; those that no longer fit the box keep empty bounds and are not drawn.
-    int x = box.X + padding, y = box.Y + padding;
-    rowHeight = 0;
-    foreach (var item in legend.Items) {
-      var itemSize = item.Bounds.Size;
-      if (!vertical && x > box.X + padding && x + itemSize.Width > box.Right - padding) {
-        x = box.X + padding;
-        y += rowHeight + spacing;
-        rowHeight = 0;
-      }
-
-      if (y + itemSize.Height > box.Bottom - padding + 1) {
-        item.Bounds = item.SymbolBounds = item.TextBounds = Rectangle.Empty;
-        continue;
-      }
-
-      item.Bounds = new(x, y, itemSize.Width, itemSize.Height);
-      item.SymbolBounds = new(x, y + (itemSize.Height - symbol.Height) / 2, symbol.Width, symbol.Height);
-      item.TextBounds = new(x + symbol.Width + spacing, y, Math.Max(0, itemSize.Width - symbol.Width - spacing), itemSize.Height);
-      if (vertical)
-        y += itemSize.Height + spacing;
-      else {
-        x += itemSize.Width + spacing * 2;
-        rowHeight = Math.Max(rowHeight, itemSize.Height);
-      }
-    }
+    var sideways = title.Docking is ChartDocking.Left or ChartDocking.Right;
+    var side = sideways || title.Docking == ChartDocking.Bottom ? title.Docking : ChartDocking.Top;
+    title.Bounds = AtSide(ref bounds, side, ChartAlignment.Near, sideways ? measured with { Height = bounds.Height } : measured with { Width = bounds.Width }, this.Scale(4));
+    if (title.DockingOffset != 0)
+      title.Bounds = title.Bounds with {
+        X = title.Bounds.X + (sideways ? chart.Width * title.DockingOffset / 100 : 0),
+        Y = title.Bounds.Y + (sideways ? 0 : chart.Height * title.DockingOffset / 100),
+      };
   }
 
   #endregion
@@ -315,6 +199,13 @@ public partial class Chart {
   }
 
   private void LayoutArea(ChartArea area, Rectangle bounds, Font font) {
+    this.LayoutDocked(area, ref bounds, font, false);
+    this.LayoutPlot(area, bounds, font);
+    var plot = Rectangle.Inflate(area.Context.PlotArea, -this.Scale(4), -this.Scale(4));
+    this.LayoutDocked(area, ref plot, font, true);
+  }
+
+  private void LayoutPlot(ChartArea area, Rectangle bounds, Font font) {
     var context = area.Context;
     context.Chart = this;
     context.Area = area;
@@ -338,6 +229,7 @@ public partial class Chart {
     area.XAxis.Layout.Reset();
     area.YAxis.Layout.Reset();
     area.Y2Axis.Layout.Reset();
+    area.SecondX?.Layout.Reset();
     var allIndexed = true;
     var maxCount = 0;
     if (!context.UsesAxes) {
@@ -420,6 +312,7 @@ public partial class Chart {
 
   private void ComputeXRange(ChartRenderContext context, bool allIndexed, int maxCount) {
     var axis = context.XAxis;
+    axis.Layout.ValueType = DatesOf(context, axis);
     if (context.IsCategorical) {
       var buffer = _categoryBuffer ?? [];
       var count = 0;
@@ -474,6 +367,8 @@ public partial class Chart {
       context.SetCategories(buffer, count);
       context.XMin = -0.5;
       context.XMax = context.CategoryCount - 0.5;
+      axis.Layout.Slots = context.CategoryCount;
+      axis.Layout.Interval = Math.Max(1, axis.Interval is double.NaN ? 1 : Math.Round(axis.Interval));
       return;
     }
 
@@ -486,7 +381,11 @@ public partial class Chart {
       (min, max) = (0, 1);
 
     double interval;
-    if (allIndexed) {
+    var unit = ChartIntervalType.Number;
+    var dates = !allIndexed && axis.ScaleType != ChartScaleType.Logarithmic && ChartIntervals.IsDate(axis.Layout.ValueType);
+    if (dates)
+      (min, max, interval, unit) = DateBounds(axis, min, max);
+    else if (allIndexed) {
       var margin = axis.IsMarginVisible ? 0.5 : 0;
       (min, max) = (1 - margin, Math.Max(1, maxCount) + margin);
       interval = 1;
@@ -501,9 +400,10 @@ public partial class Chart {
       min = axis.Minimum;
     if (!axis.AutoMaximum)
       max = axis.Maximum;
-    if (axis.Interval > 0)
+    if (axis.Interval > 0 && !dates)
       interval = axis.Interval;
 
+    axis.Layout.IntervalType = unit;
     context.XMin = min;
     context.XMax = max <= min ? min + 1 : max;
     axis.Layout.Interval = interval;
@@ -522,11 +422,22 @@ public partial class Chart {
         fixedRange = renderer.GetValueRange(context);
     }
 
+    if (min > max && type == ChartAxisType.Secondary) {
+      // An axis without series shows the range of the other one.
+      var first = context.YAxis.Layout;
+      context.Y2Min = axis.AutoMinimum ? context.YMin : axis.Minimum;
+      context.Y2Max = axis.AutoMaximum ? context.YMax : Math.Max(context.Y2Min + 1e-9, axis.Maximum);
+      (axis.Layout.Interval, axis.Layout.IntervalType, axis.Layout.ValueType) = (axis.Interval > 0 ? axis.Interval : first.Interval, first.IntervalType, first.ValueType);
+      return;
+    }
+
     if (min > max)
       (min, max) = (0, 1);
 
     var logarithmic = axis.ScaleType == ChartScaleType.Logarithmic;
-    if (axis.IsStartedFromZero && fromZero && !logarithmic) {
+    axis.Layout.ValueType = DatesOf(context, axis);
+    var dates = !logarithmic && fixedRange is null && ChartIntervals.IsDate(axis.Layout.ValueType);
+    if (axis.IsStartedFromZero && fromZero && !logarithmic && !dates) {
       min = Math.Min(min, 0);
       max = Math.Max(max, 0);
     }
@@ -534,7 +445,10 @@ public partial class Chart {
     var length = context.IsHorizontal ? bounds.Width : bounds.Height;
     var ticks = Math.Clamp(length / 50, 2, 10);
     double interval;
-    if (logarithmic)
+    var unit = ChartIntervalType.Number;
+    if (dates)
+      (min, max, interval, unit) = DateBounds(axis, min, max);
+    else if (logarithmic)
       (min, max, interval) = LogBounds(min, max);
     else if (fixedRange is { } range)
       (min, max, interval) = range;
@@ -545,10 +459,11 @@ public partial class Chart {
       min = axis.Minimum;
     if (!axis.AutoMaximum)
       max = axis.Maximum;
-    if (axis.Interval > 0)
+    if (axis.Interval > 0 && !dates)
       interval = axis.Interval;
     if (max <= min)
       max = min + 1;
+    axis.Layout.IntervalType = unit;
 
     if (type == ChartAxisType.Secondary) {
       context.Y2Min = min;
@@ -559,6 +474,43 @@ public partial class Chart {
     }
 
     axis.Layout.Interval = interval;
+  }
+
+  /// <summary>What the values along an axis are, when a series or its scale says they are dates.</summary>
+  private static ChartValueType DatesOf(ChartRenderContext context, ChartAxis axis) {
+    if (axis.ScaleType == ChartScaleType.DateTime)
+      return ChartValueType.DateTime;
+    if (axis.ScaleType != ChartScaleType.Linear)
+      return ChartValueType.Auto;
+
+    for (var g = 0; g < context.GroupCount; ++g)
+      foreach (var series in context.Groups[g].Series) {
+        var type = axis.IsXAxis ? series.XValueType : series.YAxisType == axis.AxisType ? series.YValueType : ChartValueType.Auto;
+        if (ChartIntervals.IsDate(type) && !(axis.IsXAxis && series.Indexed))
+          return type;
+      }
+
+    return ChartValueType.Auto;
+  }
+
+  /// <summary>Whole units of the calendar around a range of dates.</summary>
+  private static (double Min, double Max, double Interval, ChartIntervalType Unit) DateBounds(ChartAxis axis, double min, double max) {
+    if (max <= min)
+      (min, max) = (min - 1, min + 1);
+    var (size, unit) = ChartIntervals.Automatic(axis.AutoMinimum ? min : axis.Minimum, axis.AutoMaximum ? max : axis.Maximum, axis.Layout.ValueType == ChartValueType.Date);
+    if (axis.Interval > 0)
+      (size, unit) = (axis.Interval, ChartIntervals.IsDate(axis.IntervalType) ? axis.IntervalType : ChartIntervalType.Number);
+    else if (ChartIntervals.IsDate(axis.IntervalType) && axis.IntervalType != unit)
+      (size, unit) = (ChartIntervals.SizeFor(min, max, axis.IntervalType), axis.IntervalType);
+
+    var start = unit == ChartIntervalType.Number ? Math.Floor(min / size) * size : ChartIntervals.Align(min, size, unit);
+    var end = start;
+    if (max - start < ChartIntervals.Limit * ChartIntervals.Step(start, size, unit))
+      while (end < max)
+        end += ChartIntervals.Step(end, size, unit);
+    else
+      end = max;
+    return (start, end, size, unit);
   }
 
   /// <summary>Whole decades around a positive range; the interval counts decades.</summary>
@@ -577,12 +529,13 @@ public partial class Chart {
   private void LayoutAxes(ChartRenderContext context, Font font, bool allIndexed, bool showValues, bool showSecondary) {
     var area = context.Area!;
     var bounds = context.Bounds;
-    var tick = this.Scale(4);
     var gap = this.Scale(4);
     var horizontal = context.IsHorizontal;
     var x = area.XAxis;
     var y = area.YAxis;
     var y2 = area.Y2Axis;
+    var x2 = area.SecondX;
+    showSecondary &= y2.Enabled != ChartAxisEnabled.False;
     x.Layout.Edge = horizontal ? AxisEdge.Left : AxisEdge.Bottom;
     y.Layout.Edge = horizontal ? AxisEdge.Bottom : AxisEdge.Left;
     y2.Layout.Edge = horizontal ? AxisEdge.Top : AxisEdge.Right;
@@ -596,25 +549,33 @@ public partial class Chart {
     y2.Layout.Min = context.Y2Min;
     y2.Layout.Max = context.Y2Max;
 
+    if (x2 is not null)
+      MirrorX(x2, x);
+
     this.TickLabels(context, x, allIndexed);
     ValueTicks(context, y);
     if (showSecondary)
       ValueTicks(context, y2);
+    if (x2 is { Layout.Shown: true })
+      this.TickLabels(context, x2, allIndexed);
 
     // The room each edge needs: labels, ticks and, below and above, titles.
     int left = gap, right = gap, top = 0, bottom = gap;
     var textHeight = this.Measure("0", font).Height;
     var titleAbove = 0;
     // The upright axes first: what they take is what the level ones have to share.
-    foreach (var axis in horizontal ? (ReadOnlySpan<ChartAxis>)[x, y, y2] : [y, y2, x]) {
-      var layout = axis.Layout;
-      if (!layout.Shown)
+    foreach (var axis in horizontal ? (ReadOnlySpan<ChartAxis?>)[x, x2, y, y2] : [y, y2, x, x2]) {
+      if (axis is null || !axis.Layout.Shown)
         continue;
 
+      var layout = axis.Layout;
+      var tick = this.TickRoom(axis);
       var level = layout.Edge is AxisEdge.Bottom or AxisEdge.Top;
-      context.PlotArea = new(bounds.X + left, bounds.Y, Math.Max(1, bounds.Width - left - right), Math.Max(1, bounds.Height - (level ? 0 : textHeight * 3 / 2 + tick + gap * 2)));
+      // Half of the last label stands beyond the plot, which leaves the labels less room to share.
+      var beyond = level && layout.Count > 0 && !context.IsCategorical ? Math.Max(right, this.Measure(layout.Labels[layout.Count - 1], axis.LabelStyle.Font ?? font).Width / 2 + gap) : right;
+      context.PlotArea = new(bounds.X + left, bounds.Y, Math.Max(1, bounds.Width - left - beyond), Math.Max(1, bounds.Height - (level ? 0 : textHeight * 3 / 2 + tick + gap * 2)));
       this.FitLabels(context, axis, font, (level ? bounds.Height : bounds.Width) / 2);
-      int widest = LabelRoom(layout), tallest = widest;
+      int widest = LabelRoom(layout) + this.CustomRoom(axis, font), tallest = widest;
       if (level && layout.Angle != 0) {
         var (before, after) = Overhang(layout, context.PlotArea);
         left += before;
@@ -650,11 +611,12 @@ public partial class Chart {
       plot = inner.Within(bounds);
     context.PlotArea = plot;
 
-    foreach (var axis in (ReadOnlySpan<ChartAxis>)[x, y, y2]) {
-      var layout = axis.Layout;
-      if (!layout.Shown)
+    foreach (var axis in (ReadOnlySpan<ChartAxis?>)[x, y, y2, x2]) {
+      if (axis is null || !axis.Layout.Shown)
         continue;
 
+      var layout = axis.Layout;
+      var tick = this.TickRoom(axis);
       var union = Rectangle.Empty;
       int last = -1, lastButOne = -1;
       for (var i = 0; i < layout.Count; ++i) {
@@ -694,6 +656,10 @@ public partial class Chart {
         union = union.IsEmpty ? box : Rectangle.Union(union, box);
       }
 
+      var custom = this.LayoutCustomRows(context, axis, font, tick + gap + LabelRoomOf(layout, plot, tick + gap));
+      if (!custom.IsEmpty)
+        union = union.IsEmpty ? custom : Rectangle.Union(union, custom);
+
       layout.TitleBounds = Rectangle.Empty;
       if (axis.Title.Length > 0) {
         var measured = this.Measure(axis.Title, axis.TitleFont ?? font);
@@ -716,6 +682,54 @@ public partial class Chart {
     }
   }
 
+  /// <summary>How far the placed labels reach beyond <paramref name="away"/> pixels from the plot.</summary>
+  private static int LabelRoomOf(AxisLayout layout, Rectangle plot, int away) {
+    var room = 0;
+    for (var i = 0; i < layout.Count; ++i)
+      if (layout.LabelBounds[i] is { IsEmpty: false } box)
+        room = Math.Max(room, layout.Edge switch {
+          AxisEdge.Left => plot.Left - box.Left,
+          AxisEdge.Right => box.Right - plot.Right,
+          AxisEdge.Top => plot.Top - box.Top,
+          _ => box.Bottom - plot.Bottom,
+        } - away);
+    return room;
+  }
+
+  /// <summary>The second category axis shows the range of the first, in steps of its own when it asks for them.</summary>
+  private static void MirrorX(ChartAxis second, ChartAxis first) {
+    AxisLayout from = first.Layout, to = second.Layout;
+    to.Edge = from.Edge == AxisEdge.Left ? AxisEdge.Right : AxisEdge.Top;
+    to.Shown = second.Enabled == ChartAxisEnabled.True;
+    (to.Min, to.Max, to.Slots, to.ValueType) = (from.Min, from.Max, from.Slots, from.ValueType);
+    (to.Interval, to.IntervalType) = second.Interval > 0
+      ? (second.Interval, ChartIntervals.IsDate(second.IntervalType) ? second.IntervalType : ChartIntervalType.Number)
+      : (from.Interval, from.IntervalType);
+  }
+
+  /// <summary>How far an axis' marks reach out of the plot.</summary>
+  private int TickRoom(ChartAxis axis) => Math.Max(this.TickLength(axis, axis.MajorMark, true).Outside, this.TickLength(axis, axis.MinorMark, false).Outside);
+
+  /// <summary>How long an axis' marks are on each side of it.</summary>
+  private (int Outside, int Inside) TickLength(ChartAxis axis, ChartTickMark? mark, bool major) {
+    if (mark is null ? !major : !mark.Enabled)
+      return default;
+
+    var length = mark is { Size: > 0 and var size }
+      ? Math.Max(1, (int)Math.Round(size * (axis.Layout.Edge is AxisEdge.Top or AxisEdge.Bottom ? this.Height : this.Width) / 100))
+      : this.Scale(major ? axis.MajorTickLength : (axis.MajorTickLength + 1) / 2);
+    return (mark?.TickMarkStyle ?? ChartTickMarkStyle.OutsideArea) switch {
+      ChartTickMarkStyle.OutsideArea => (length, 0),
+      ChartTickMarkStyle.InsideArea => (0, length),
+      ChartTickMarkStyle.AcrossAxis => ((length + 1) / 2, length / 2),
+      _ => default,
+    };
+  }
+
+  /// <summary>Whether a label stands too near to an end of its axis for <see cref="ChartLabelStyle.IsEndLabelVisible"/>.</summary>
+  private static bool IsEndLabel(ChartAxis axis, double value, double distance)
+    => !axis.LabelStyle.IsEndLabelVisible && axis.Layout.Slots == 0 && (value - axis.Layout.Min <= distance / 2 || axis.Layout.Max - value <= distance / 2);
+
   /// <summary>The ticks of the category axis: one per slot, or every interval of the range.</summary>
   private void TickLabels(ChartRenderContext context, ChartAxis axis, bool allIndexed) {
     var layout = axis.Layout;
@@ -723,34 +737,29 @@ public partial class Chart {
     if (!layout.Shown)
       return;
 
-    if (context.IsCategorical) {
-      layout.Interval = 1;
-      for (var slot = 0; slot < context.CategoryCount; ++slot)
-        layout.Add(slot, this.CategoryLabel(context, slot, allIndexed));
+    if (CustomTicks(context, axis))
       return;
-    }
 
-    var interval = layout.Interval;
-    if (axis.ScaleType == ChartScaleType.Logarithmic) {
+    if (context.XAxis.ScaleType == ChartScaleType.Logarithmic && !context.IsCategorical) {
       LogTicks(axis);
       return;
     }
 
-    if (!(interval > 0))
-      return;
+    layout.OwnLabels = axis.LabelStyle.HasOwnInterval || !axis.LabelStyle.IsEndLabelVisible;
+    for (var walk = ChartIntervals.Walk(axis, axis.LabelStyle); layout.Count < 500 && walk.MoveNext();) {
+      var value = walk.Current;
+      if (IsEndLabel(axis, value, walk.Distance))
+        continue;
 
-    var first = Math.Ceiling(context.XMin / interval - 1e-9) * interval;
-    for (var value = first; value <= context.XMax + interval * 1e-9 && layout.Count < 500; value += interval) {
-      var rounded = Math.Round(value, 10) + 0d; // never -0
-      var label = allIndexed ? this.IndexLabel(context, (int)Math.Round(rounded) - 1) ?? axis.FormatValue(rounded) : axis.FormatValue(rounded);
-      layout.Add(rounded, label);
+      layout.Add(value, context.IsCategorical ? this.CategoryLabel(context, (int)value, allIndexed)
+        : allIndexed ? this.IndexLabel(context, (int)Math.Round(value) - 1) ?? axis.FormatValue(value) : axis.FormatValue(value));
     }
   }
 
   private static void ValueTicks(ChartRenderContext context, ChartAxis axis) {
     var layout = axis.Layout;
     layout.Count = 0;
-    if (!layout.Shown)
+    if (!layout.Shown || CustomTicks(context, axis))
       return;
 
     if (axis.ScaleType == ChartScaleType.Logarithmic) {
@@ -764,11 +773,10 @@ public partial class Chart {
 
     // A renderer's own texts (names of rows, dates) give way to a format the axis sets.
     var renderer = context.GroupCount == 1 && string.IsNullOrEmpty(axis.LabelStyle.Format) && axis.ScaleType == ChartScaleType.Linear ? context.Use(0) : null;
-    var first = Math.Ceiling(layout.Min / interval - 1e-9) * interval;
-    for (var value = first; value <= layout.Max + interval * 1e-9 && layout.Count < 500; value += interval) {
-      var rounded = Math.Round(value, 10) + 0d; // never -0
-      layout.Add(rounded, renderer?.FormatAxisValue(context, rounded) ?? axis.FormatValue(rounded));
-    }
+    layout.OwnLabels = axis.LabelStyle.HasOwnInterval || !axis.LabelStyle.IsEndLabelVisible;
+    for (var walk = ChartIntervals.Walk(axis, axis.LabelStyle); layout.Count < 500 && walk.MoveNext();)
+      if (!IsEndLabel(axis, walk.Current, walk.Distance))
+        layout.Add(walk.Current, renderer?.FormatAxisValue(context, walk.Current) ?? axis.FormatValue(walk.Current));
   }
 
   private static void LogTicks(ChartAxis axis) {

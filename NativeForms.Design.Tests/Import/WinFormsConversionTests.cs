@@ -2402,6 +2402,164 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  // #1096
+  [Test]
+  public void Given_a_chart_with_a_skin_gradients_and_shadows_Then_every_setting_converts() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                chartArea1.BackGradientStyle = System.Windows.Forms.DataVisualization.Charting.GradientStyle.TopBottom;
+                chartArea1.BackSecondaryColor = System.Drawing.Color.White;
+                chartArea1.BorderDashStyle = System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid;
+                chartArea1.ShadowColor = System.Drawing.Color.Transparent;
+                legend1.BorderDashStyle = System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.NotSet;
+                legend1.ShadowOffset = 2;
+                title1.BorderDashStyle = System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Dash;
+                title1.BorderWidth = 2;
+                title1.ShadowOffset = 3;
+                this.chart1.BackGradientStyle = System.Windows.Forms.DataVisualization.Charting.GradientStyle.DiagonalLeft;
+                this.chart1.BorderlineDashStyle = System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid;
+                this.chart1.BorderSkin.SkinStyle = System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss;
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.BorderSkin.PageColor = System.Drawing.Color.AliceBlue;
+            chart1.ChartAreas[0].BackGradientStyle = (GradientStyle)Enum.Parse(typeof(GradientStyle), "Center");
+            chart1.BorderSkin = new BorderSkin { SkinStyle = BorderSkinStyle.FrameTitle1 };
+            var framed = new ChartArea { BorderDashStyle = ChartDashStyle.Dot };
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    var all = string.Join("\n", result.Files.Values);
+    Assert.Multiple(() => {
+      Assert.That(all, Does.Contain("chartArea1.BackGradientStyle = global::Hawkynt.NativeForms.Charting.ChartGradientStyle.TopBottom;")
+        .And.Contain("chart1.BorderSkin.SkinStyle = global::Hawkynt.NativeForms.Charting.ChartBorderSkinStyle.Emboss;").And.Contain("title1.ShadowOffset = 3;"));
+      Assert.That(all, Does.Contain("chartArea1.BorderWidth = 1;").And.Contain("chart1.BorderlineWidth = 1;"), "a line with a dash style is one pixel wide");
+      Assert.That(all, Does.Not.Contain("legend1.BorderWidth").And.Not.Contain("title1.BorderWidth = 1;").And.Not.Contain("series1.BorderWidth"));
+      Assert.That(result.Files["Report.cs"], Does.Match(@"new ChartArea \{.*BorderWidth = 1"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);
+    });
+  }
+
+  // #1098
+  [Test]
+  public void Given_a_chart_with_axis_steps_marks_and_dates_Then_every_setting_converts() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                chartArea1.AxisX2.Enabled = System.Windows.Forms.DataVisualization.Charting.AxisEnabled.False;
+                chartArea1.AxisX2.MajorGrid.Enabled = false;
+                chartArea1.AxisX.IntervalType = System.Windows.Forms.DataVisualization.Charting.DateTimeIntervalType.Months;
+                chartArea1.AxisX.LabelStyle.IntervalOffsetType = System.Windows.Forms.DataVisualization.Charting.DateTimeIntervalType.Auto;
+                chartArea1.AxisX.LabelStyle.Interval = 3D;
+                chartArea1.AxisX.MajorTickMark.Interval = 0D;
+                chartArea1.AxisY.MajorTickMark.TickMarkStyle = System.Windows.Forms.DataVisualization.Charting.TickMarkStyle.InsideArea;
+                chartArea1.AxisY.MinorTickMark.Size = 0.5F;
+                stripLine1.StripWidthType = System.Windows.Forms.DataVisualization.Charting.DateTimeIntervalType.Days;
+                series1.XValueType = System.Windows.Forms.DataVisualization.Charting.ChartValueType.DateTime;
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.ChartAreas[0].AxisX2.MajorTickMark.LineColor = System.Drawing.Color.Red;
+            chart1.ChartAreas[0].AxisX.MajorGrid.IntervalType = DateTimeIntervalType.Weeks;
+            chart1.ChartAreas[0].AxisY2.Enabled = AxisEnabled.True;
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    var all = string.Join("\n", result.Files.Values);
+    Assert.Multiple(() => {
+      Assert.That(all, Does.Contain("chartArea1.X2Axis.Enabled = global::Hawkynt.NativeForms.Charting.ChartAxisEnabled.False;")
+        .And.Contain("chartArea1.YAxis.MajorTickMark.TickMarkStyle = global::Hawkynt.NativeForms.Charting.ChartTickMarkStyle.InsideArea;")
+        .And.Contain("ChartAreas[0].X2Axis.MajorTickMark.LineColor").And.Contain("ChartIntervalType.Weeks"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);
+    });
+  }
+
+  // #1098
+  [Test]
+  public void Given_a_chart_with_custom_labels_Then_they_convert_in_designer_and_code() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                System.Windows.Forms.DataVisualization.Charting.CustomLabel customLabel1 = new System.Windows.Forms.DataVisualization.Charting.CustomLabel();
+                customLabel1.FromPosition = 0.5D;
+                customLabel1.Text = "John";
+                customLabel1.ToPosition = 1.5D;
+                chartArea1.AxisX.CustomLabels.Add(customLabel1);
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            Axis axisX = chart1.ChartAreas[0].AxisX;
+            axisX.CustomLabels.Clear();
+            var label = axisX.CustomLabels.Add(1.0, 5.0, "Year", 2, LabelMarkStyle.LineSideMark);
+            label.GridTicks = GridTickTypes.All;
+            axisX.CustomLabels[0].ToolTip = "tip";
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    var all = string.Join("\n", result.Files.Values);
+    Assert.Multiple(() => {
+      Assert.That(all, Does.Contain("chartArea1.XAxis.CustomLabels.Add(customLabel1);").And.Contain("ChartLabelMarkStyle.LineSideMark").And.Contain("ChartGridTickTypes.All"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);
+    });
+  }
+
+  // #1098
+  [Test]
+  public void Given_a_chart_with_legend_items_cells_and_places_Then_they_convert_in_designer_and_code() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                System.Windows.Forms.DataVisualization.Charting.Legend legend9 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+                System.Windows.Forms.DataVisualization.Charting.LegendItem legendItem1 = new System.Windows.Forms.DataVisualization.Charting.LegendItem();
+                System.Windows.Forms.DataVisualization.Charting.LegendCell legendCell1 = new System.Windows.Forms.DataVisualization.Charting.LegendCell();
+                System.Windows.Forms.DataVisualization.Charting.Title title9 = new System.Windows.Forms.DataVisualization.Charting.Title();
+                legendCell1.CellType = System.Windows.Forms.DataVisualization.Charting.LegendCellType.SeriesSymbol;
+                legendCell1.Name = "Cell1";
+                legendCell1.SeriesSymbolSize = new System.Drawing.Size(200, 50);
+                legendItem1.Cells.Add(legendCell1);
+                legendItem1.ImageStyle = System.Windows.Forms.DataVisualization.Charting.LegendImageStyle.Marker;
+                legendItem1.Name = "Last Week";
+                legend9.Alignment = System.Drawing.StringAlignment.Center;
+                legend9.CustomItems.Add(legendItem1);
+                legend9.DockedToChartArea = "ChartArea1";
+                legend9.Docking = System.Windows.Forms.DataVisualization.Charting.Docking.Bottom;
+                legend9.LegendStyle = System.Windows.Forms.DataVisualization.Charting.LegendStyle.Row;
+                legend9.Name = "Second";
+                legend9.Position.Auto = false;
+                legend9.Position.Height = 5F;
+                this.chart1.Legends.Add(legend9);
+                title9.Position.Auto = false;
+                title9.Position.X = 4F;
+                this.chart1.Titles.Add(title9);
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            Legend key = chart1.Legends["Second"];
+            var total = new LegendCellColumn { HeaderText = "Total", Text = "#TOTAL{N1}", Name = "Total", HeaderAlignment = System.Drawing.StringAlignment.Near };
+            key.CellColumns.Add(total);
+            key.CustomItems.Clear();
+            key.CustomItems.Add(new LegendItem());
+            key.CustomItems[0].Cells.Add(new LegendCell(LegendCellType.Text, "x", System.Drawing.ContentAlignment.MiddleRight));
+            key.CustomItems[0].Cells[0].ForeColor = System.Drawing.Color.Red;
+            key.HeaderSeparator = LegendSeparatorStyle.Line;
+            if (key.Alignment != System.Drawing.StringAlignment.Far)
+              key.Alignment = Text.Length > 3 ? System.Drawing.StringAlignment.Far : System.Drawing.StringAlignment.Near;
+            chart1.Titles[0].Position.Width = 80;
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    var all = string.Join("\n", result.Files.Values);
+    Assert.Multiple(() => {
+      Assert.That(all, Does.Contain("legend9.ElementPosition.Height = 5F;").And.Contain("legend9.Position = global::Hawkynt.NativeForms.Charting.ChartDocking.Bottom;")
+        .And.Contain("legend9.Alignment = global::Hawkynt.NativeForms.Charting.ChartAlignment.Center;").And.Contain("legendItem1.Text = \"Last Week\";")
+        .And.Contain("legendItem1.SymbolType = global::Hawkynt.NativeForms.Charting.LegendSymbolType.Marker;").And.Contain("legendItem1.BorderWidth = 1;")
+        .And.Contain("title9.Position.X = 4F;"));
+      Assert.That(all, Does.Not.Contain("StringAlignment"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);
+    });
+  }
+
   // #1096: the settings are kept, the area is drawn flat so far.
   [Test]
   public void Given_a_chart_with_3D_settings_Then_they_are_kept_and_only_a_3D_area_is_a_loss() {

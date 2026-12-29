@@ -1887,12 +1887,12 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Chart", "Control", ChartTarget + "Chart") with {
       Note = "Series of every 2-D type but polar, range bar, range column, error bar and three line break.",
       Properties = [
-        ..Same("BorderlineColor", "BorderlineWidth", "BorderlineDashStyle"),
+        ..Same("BorderlineColor", "BorderlineWidth", "BorderlineDashStyle", "BackGradientStyle", "BackSecondaryColor", "BorderSkin"),
         Rename("Palette", "ColorPalette"),
         Rename("PaletteCustomColors", "CustomColors"),
         Drop("AntiAliasing", "NativeForms always draws lines, shapes and text antialiased."),
         Drop("TextAntiAliasingQuality", "Text is drawn by the platform's text engine at its quality."),
-        Drop("IsSoftShadows", "NativeForms charts draw no shadows; without ShadowOffset the setting shows nothing."),
+        Drop("IsSoftShadows", "NativeForms always draws shadows with soft edges."),
         Drop("SuppressExceptions", "The NativeForms chart does not throw while it lays out or paints."),
       ],
       Events = [
@@ -1906,8 +1906,9 @@ public sealed partial class WinFormsMapping {
     },
     Map(Charting + "ChartArea", Charting + "ChartNamedElement", ChartTarget + "ChartArea") with {
       Properties = [
-        ..Same("BackColor", "BorderColor", "BorderWidth", "Visible"),
+        ..Same("BackColor", "BorderColor", "BorderWidth", "Visible", "BackGradientStyle", "BackSecondaryColor", "ShadowColor", "ShadowOffset", "BorderDashStyle"),
         Rename("AxisX", "XAxis"),
+        SameWith("AxisX2", "Shows the range of AxisX; series on it are not scaled apart.") with { Kind = WinFormsMemberKind.Rename, Target = "X2Axis" },
         Rename("AxisY", "YAxis"),
         Rename("AxisY2", "Y2Axis"),
         SameWith("Position", "In percent of the chart, as in Windows Forms."),
@@ -1922,6 +1923,12 @@ public sealed partial class WinFormsMapping {
         ..Same("Inclination", "Rotation", "Perspective", "IsRightAngleAxes", "IsClustered", "LightStyle", "WallWidth", "PointDepth", "PointGapDepth"),
       ],
     },
+    Map(Charting + "BorderSkin", Charting + "ChartElement", ChartTarget + "ChartBorderSkin") with {
+      Properties = [
+        ..Same("SkinStyle", "PageColor", "BackColor", "BackGradientStyle", "BackSecondaryColor", "BorderColor", "BorderWidth"),
+        Drop("BorderDashStyle", "The line around a skin is solid; its BorderWidth shows it."),
+      ],
+    },
     Map(Charting + "ElementPosition", null, ChartTarget + "ChartElementPosition") with {
       Properties = [..Same("Auto", "X", "Y", "Width", "Height")],
       Methods = [..Same("ToRectangleF", "FromRectangleF")],
@@ -1930,7 +1937,7 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Axis", Charting + "ChartNamedElement", ChartTarget + "ChartAxis") with {
       InheritsMembers = false,
       Properties = [
-        ..Same("Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Interval", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "LabelStyle", "StripLines",
+        ..Same("Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Enabled", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "MajorTickMark", "MinorTickMark", "CustomLabels", "LabelStyle", "StripLines",
           "IsLabelAutoFit", "LabelAutoFitStyle", "LabelAutoFitMinFontSize", "LabelAutoFitMaxFontSize"),
         Convert("TitleFont", WinFormsConversion.Font),
         Rename("TitleForeColor", "TitleColor"),
@@ -1940,28 +1947,34 @@ public sealed partial class WinFormsMapping {
           Get = "({target}.ScaleType == global::Hawkynt.NativeForms.Charting.ChartScaleType.Logarithmic)",
         }),
       ],
-      Methods = [..Same("StripLines.Add")],
+      Methods = [..Same("StripLines.Add", "CustomLabels.Add")],
+    },
+    Map(Charting + "CustomLabel", Charting + "ChartNamedElement", ChartTarget + "ChartCustomLabel") with {
+      Properties = [..Same("FromPosition", "ToPosition", "Text", "RowIndex", "LabelMark", "GridTicks", "ForeColor", "MarkColor", "ToolTip")],
     },
     Map(Charting + "StripLine", null, ChartTarget + "ChartStripLine") with {
       Note = "A line or band without a colour of its own takes one of the theme; in Windows Forms it stays invisible.",
       Properties = [
-        ..Same("Tag", "Interval", "IntervalOffset", "StripWidth", "BackColor", "BorderColor", "BorderWidth", "BorderDashStyle", "Text", "ForeColor"),
+        ..Same("Tag", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "StripWidth", "StripWidthType", "BackColor", "BorderColor", "BorderWidth", "BorderDashStyle", "Text", "ForeColor"),
         Convert("Font", WinFormsConversion.Font),
       ],
     },
     Map(Charting + "Grid", null, ChartTarget + "ChartGrid") with {
-      Properties = [..Same("Enabled", "LineColor", "LineWidth", "LineDashStyle", "Interval")],
+      Properties = [..Same("Enabled", "LineColor", "LineWidth", "LineDashStyle", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType")],
+    },
+    Map(Charting + "TickMark", Charting + "Grid", ChartTarget + "ChartTickMark") with {
+      Properties = [..Same("Size", "TickMarkStyle")],
     },
     Map(Charting + "LabelStyle", null, ChartTarget + "ChartLabelStyle") with {
       Properties = [
-        ..Same("Enabled", "Format", "ForeColor", "Angle", "IsStaggered"),
+        ..Same("Enabled", "Format", "ForeColor", "Angle", "IsStaggered", "IsEndLabelVisible", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType"),
         Convert("Font", WinFormsConversion.Font),
       ],
     },
     Map(Charting + "Series", Charting + "DataPointCustomProperties", ChartTarget + "ChartSeries") with {
       Note = "An imported series keeps the WinForms look: a column series of 1-pixel lines without markers unless it says otherwise.",
       Properties = [
-        ..Same("ChartType", "ChartArea", "Legend", "LegendText", "IsVisibleInLegend", "IsValueShownAsLabel", "LabelFormat", "LabelForeColor", "Color", "BorderColor", "MarkerStyle", "MarkerSize", "MarkerColor", "ToolTip", "IsXValueIndexed", "YAxisType"),
+        ..Same("ChartType", "ChartArea", "Legend", "LegendText", "IsVisibleInLegend", "IsValueShownAsLabel", "LabelFormat", "LabelForeColor", "Color", "BorderColor", "MarkerStyle", "MarkerSize", "MarkerColor", "ToolTip", "IsXValueIndexed", "YAxisType", "XValueType", "YValueType"),
         Rename("BorderWidth", "LineWidth"),
         Rename("BorderDashStyle", "LineStyle"),
         Rename("Enabled", "Visible"),
@@ -1979,18 +1992,50 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map(Charting + "Legend", Charting + "ChartNamedElement", ChartTarget + "ChartLegend") with {
+      Note = "Docking is the legend's Position here, so its place in percent is ElementPosition.",
       Properties = [
-        ..Same("BorderColor", "BorderWidth", "IsTextAutoFit", "AutoFitMinFontSize"),
+        ..Same("BorderColor", "BorderWidth", "BackGradientStyle", "BackSecondaryColor", "ShadowColor", "ShadowOffset", "BorderDashStyle", "IsTextAutoFit", "AutoFitMinFontSize",
+          "LegendStyle", "TableStyle", "Alignment", "DockedToChartArea", "IsDockedInsideChartArea", "CustomItems", "CellColumns", "IsEquallySpacedItems", "InterlacedRows", "InterlacedRowsColor",
+          "Title", "TitleForeColor", "TitleBackColor", "TitleAlignment", "TitleSeparator", "TitleSeparatorColor", "HeaderSeparator", "HeaderSeparatorColor", "ItemColumnSeparator", "ItemColumnSeparatorColor"),
         Rename("Docking", "Position"),
+        Rename("Position", "ElementPosition"),
         Rename("ForeColor", "TextColor"),
         Rename("BackColor", "BackgroundColor"),
         Rename("Enabled", "Visible"),
         Convert("Font", WinFormsConversion.Font),
+        Convert("TitleFont", WinFormsConversion.Font),
       ],
+      Methods = [..Same("CustomItems.Add", "CellColumns.Add")],
+    },
+    Map(Charting + "LegendItem", null, ChartTarget + "LegendItem") with {
+      InheritsMembers = false,
+      Properties = [
+        ..Same("Tag", "Color", "BorderColor", "BorderWidth", "BorderDashStyle", "MarkerStyle", "MarkerSize", "MarkerColor", "MarkerBorderColor", "ShadowColor", "ShadowOffset", "ToolTip", "Enabled", "Cells"),
+        Rename("Name", "Text"),
+        Rename("ImageStyle", "SymbolType"),
+      ],
+      Methods = [..Same("Cells.Add")],
+    },
+    Map(Charting + "LegendCell", Charting + "ChartNamedElement", ChartTarget + "LegendCell") with {
+      Properties = [
+        ..Same("CellType", "Text", "ForeColor", "BackColor", "Alignment", "CellSpan", "SeriesSymbolSize", "Margins", "ToolTip"),
+        Convert("Font", WinFormsConversion.Font),
+      ],
+    },
+    Map(Charting + "LegendCellColumn", Charting + "ChartNamedElement", ChartTarget + "LegendCellColumn") with {
+      Properties = [
+        ..Same("ColumnType", "Text", "ForeColor", "BackColor", "Alignment", "SeriesSymbolSize", "Margins", "ToolTip", "MinimumWidth", "MaximumWidth", "HeaderText", "HeaderForeColor", "HeaderBackColor", "HeaderAlignment"),
+        Convert("Font", WinFormsConversion.Font),
+        Convert("HeaderFont", WinFormsConversion.Font),
+      ],
+    },
+    Map(Charting + "Margins", null, ChartTarget + "LegendMargins") with {
+      Properties = [..Same("Top", "Bottom", "Left", "Right")],
     },
     Map(Charting + "Title", Charting + "ChartNamedElement", ChartTarget + "ChartTitle") with {
       Properties = [
-        ..Same("Text", "ForeColor", "BackColor", "Docking", "Alignment", "Visible"),
+        ..Same("Text", "ForeColor", "BackColor", "Docking", "Alignment", "Visible", "BorderColor", "BorderWidth", "BackGradientStyle", "BackSecondaryColor", "ShadowColor", "ShadowOffset", "BorderDashStyle",
+          "Position", "DockedToChartArea", "IsDockedInsideChartArea", "DockingOffset", "TextOrientation", "ToolTip"),
         Convert("Font", WinFormsConversion.Font),
       ],
     },
@@ -2126,13 +2171,29 @@ public sealed partial class WinFormsMapping {
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
     EnumMap(Charting + "SeriesChartType", "Charting.ChartType", "Point=Scatter", "FastPoint=Scatter", "Bubble", "Line", "Spline", "StepLine=Step", "FastLine=Line", "Bar", "StackedBar", "StackedBar100", "Column", "StackedColumn", "StackedColumn100", "Area", "SplineArea=Area", "StackedArea", "StackedArea100", "Pie", "Doughnut=Donut", "Stock=OHLC", "Candlestick", "Range=RangeArea", "SplineRange=RangeArea", "RangeBar=", "RangeColumn=", "Radar", "Polar=", "ErrorBar=", "BoxPlot", "Renko", "ThreeLineBreak=", "Kagi", "PointAndFigure=PointFigure", "Funnel", "Pyramid"),
     EnumMap(Charting + "MarkerStyle", "Charting.ChartMarkerStyle", "None", "Square", "Circle", "Diamond", "Triangle", "Cross", "Star4=Star", "Star5=Star", "Star6=Star", "Star10=Star"),
+    EnumMap(Charting + "GradientStyle", "Charting.ChartGradientStyle", "None", "LeftRight", "TopBottom", "Center", "DiagonalLeft", "DiagonalRight", "HorizontalCenter", "VerticalCenter"),
+    EnumMap(Charting + "BorderSkinStyle", "Charting.ChartBorderSkinStyle", "None", "Emboss", "Raised", "Sunken", "FrameThin1", "FrameThin2", "FrameThin3", "FrameThin4", "FrameThin5", "FrameThin6",
+      "FrameTitle1", "FrameTitle2", "FrameTitle3", "FrameTitle4", "FrameTitle5", "FrameTitle6", "FrameTitle7", "FrameTitle8"),
+    EnumMap(Charting + "DateTimeIntervalType", "Charting.ChartIntervalType", "Auto", "Number", "Years", "Months", "Weeks", "Days", "Hours", "Minutes", "Seconds", "Milliseconds", "NotSet"),
+    EnumMap(Charting + "ChartValueType", "Charting.ChartValueType", "Auto", "Double", "Single", "Int32", "Int64", "UInt32", "UInt64", "String", "DateTime", "Date", "Time", "DateTimeOffset"),
+    EnumMap(Charting + "AxisEnabled", "Charting.ChartAxisEnabled", "Auto", "True", "False"),
+    EnumMap(Charting + "TickMarkStyle", "Charting.ChartTickMarkStyle", "None", "OutsideArea", "InsideArea", "AcrossAxis"),
+    EnumMap(Charting + "LegendStyle", "Charting.LegendStyle", "Table", "Column", "Row"),
+    EnumMap(Charting + "LegendTableStyle", "Charting.LegendTableStyle", "Auto", "Wide", "Tall"),
+    EnumMap(Charting + "LegendImageStyle", "Charting.LegendSymbolType", "Rectangle", "Line", "Marker"),
+    EnumMap(Charting + "LegendCellType", "Charting.LegendCellType", "Text", "SeriesSymbol", "Image"),
+    EnumMap(Charting + "LegendCellColumnType", "Charting.LegendCellColumnType", "Text", "SeriesSymbol"),
+    EnumMap(Charting + "LegendSeparatorStyle", "Charting.LegendSeparatorStyle", "None", "Line", "ThickLine", "DoubleLine", "DashLine", "DotLine", "GradientLine", "ThickGradientLine"),
+    EnumMap(Charting + "TextOrientation", "Charting.ChartTextOrientation", "Auto", "Horizontal", "Rotated90", "Rotated270", "Stacked"),
+    EnumMap(Charting + "LabelMarkStyle", "Charting.ChartLabelMarkStyle", "None", "SideMark", "Box", "LineSideMark"),
+    EnumMap(Charting + "GridTickTypes", "Charting.ChartGridTickTypes", "None", "TickMark", "Gridline", "All"),
     EnumMap(Charting + "ChartDashStyle", "Charting.ChartLineStyle", "NotSet=Solid", "Dash", "DashDot", "DashDotDot", "Dot", "Solid"),
     EnumMap(Charting + "LabelAutoFitStyles", "Charting.ChartLabelAutoFitStyles", "None", "IncreaseFont", "DecreaseFont", "StaggeredLabels", "LabelsAngleStep30", "LabelsAngleStep45", "LabelsAngleStep90", "WordWrap"),
     EnumMap(Charting + "LightStyle", "Charting.ChartLightStyle", "None", "Simplistic", "Realistic"),
     EnumMap(Charting + "Docking", "Charting.ChartDocking", "Top", "Right", "Bottom", "Left"),
     EnumMap(Charting + "AxisType", "Charting.ChartAxisType", "Primary", "Secondary"),
     EnumMap(Charting + "ChartColorPalette", "Charting.ChartColorPalette", "None=Custom", "Bright", "Grayscale", "Excel", "Light", "Pastel", "EarthTones", "SemiTransparent", "Berry", "Chocolate", "Fire", "SeaGreen", "BrightPastel"),
-    EnumMap(Charting + "ChartElementType", "Charting.ChartHitTestElement", "Nothing=None", "Title", "PlottingArea=PlotArea", "Axis", "TickMarks=Axis", "Gridlines=PlotArea", "StripLines=PlotArea", "AxisLabelImage=Axis", "AxisLabels=Axis", "AxisTitle", "ScrollBarThumbTracker=", "ScrollBarSmallDecrement=", "ScrollBarSmallIncrement=", "ScrollBarLargeDecrement=", "ScrollBarLargeIncrement=", "ScrollBarZoomReset=", "DataPoint", "DataPointLabel", "LegendArea=Legend", "LegendTitle=Legend", "LegendHeader=Legend", "LegendItem", "Annotation="),
+    EnumMap(Charting + "ChartElementType", "Charting.ChartHitTestElement", "Nothing=None", "Title", "PlottingArea=PlotArea", "Axis", "TickMarks=Axis", "Gridlines=PlotArea", "StripLines=PlotArea", "AxisLabelImage=Axis", "AxisLabels=AxisLabel", "AxisTitle", "ScrollBarThumbTracker=", "ScrollBarSmallDecrement=", "ScrollBarSmallIncrement=", "ScrollBarLargeDecrement=", "ScrollBarLargeIncrement=", "ScrollBarZoomReset=", "DataPoint", "DataPointLabel", "LegendArea=Legend", "LegendTitle=Legend", "LegendHeader=Legend", "LegendItem", "Annotation="),
   ];
 
   /// <summary>

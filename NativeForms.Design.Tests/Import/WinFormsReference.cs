@@ -233,6 +233,11 @@ internal static partial class WinFormsMappingValidator {
       problems.Add($"{where}: handler arguments go with an EventArgs conversion.");
   }
 
+  /// <summary>An element with settings of its own (Chart.BorderSkin) that the toolkit keeps out of its designer on purpose; for a type outside the reference pack nothing else tells.</summary>
+  private static bool IsHiddenElement(IPropertySymbol property)
+    => property.Type is INamedTypeSymbol { TypeKind: TypeKind.Class } type && type.ContainingNamespace.ToDisplayString().StartsWith("Hawkynt.", StringComparison.Ordinal)
+      && property.GetAttributes().Any(static a => a.AttributeClass?.Name == "DesignerBrowsableAttribute" && a.ConstructorArguments is [{ Value: false }]);
+
   private static void ValidateTargetSide(WinFormsMapping mapping, WinFormsTypeMap type, DesignerCatalog catalog, WinFormsReference reference, List<string> problems) {
     if (reference.Target(type.Target!) is not { } target) {
       problems.Add($"{type.Source}: no toolkit type {type.Target}.");
@@ -256,7 +261,7 @@ internal static partial class WinFormsMappingValidator {
         if (sourceProperty is not null && IsSettable(sourceProperty))
           problems.Add($"{where}: WinForms sets it, the toolkit's has no setter.");
       } else if (info is not null && !type.IsBase && (sourceProperty ?? InheritedProperty(mapping, type, p.Source, reference)) is var offered
-                 && (offered is null || IsOfferedByDesigner(offered)) && info.FindProperty(p.Target!) is null)
+                 && (offered is null ? !IsHiddenElement(targetProperty) : IsOfferedByDesigner(offered)) && info.FindProperty(p.Target!) is null)
         problems.Add($"{where}: not in the toolkit catalog.");
 
       if (sourceProperty is null || targetProperty is null)

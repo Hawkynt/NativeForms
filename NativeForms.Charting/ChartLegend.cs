@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// the chart. Series pick theirs by <see cref="ChartSeries.Legend"/>; a chart with no legends uses one
 /// implicit legend on the right.
 /// </summary>
-public class ChartLegend : ChartNamedElement {
+public class ChartLegend : ChartSurfaceElement {
   /// <summary>An unnamed legend.</summary>
   public ChartLegend() { }
 
@@ -155,16 +155,160 @@ public class ChartLegend : ChartNamedElement {
   /// <summary>
   /// Whether items stack (<see cref="ChartOrientation.Vertical"/>) or run in rows (<see cref="ChartOrientation.Horizontal"/>);
   /// <see langword="null"/> (the default) stacks them at the left and right and runs them at the top and bottom.
+  /// The same setting as <see cref="LegendStyle"/>.
   /// </summary>
   public ChartOrientation? Orientation {
-    get => field;
-    set {
-      if (field == value)
-        return;
+    get => this.LegendStyle switch {
+      LegendStyle.Column => ChartOrientation.Vertical,
+      LegendStyle.Row => ChartOrientation.Horizontal,
+      _ => null,
+    };
+    set => this.LegendStyle = value switch {
+      ChartOrientation.Vertical => LegendStyle.Column,
+      ChartOrientation.Horizontal => LegendStyle.Row,
+      _ => LegendStyle.Table,
+    };
+  }
 
-      field = value;
-      this.Changed();
-    }
+  /// <summary>Whether items stack, run in rows, or as <see cref="TableStyle"/> says.</summary>
+  public LegendStyle LegendStyle {
+    get => field;
+    set => this.Set(ref field, value);
+  } = LegendStyle.Table;
+
+  /// <summary>The shape of a legend whose <see cref="LegendStyle"/> is <see cref="LegendStyle.Table"/>; automatic goes by its side.</summary>
+  public LegendTableStyle TableStyle {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Whether the legend sits at the start (left or top), the centre or the end of its side.</summary>
+  public ChartAlignment Alignment {
+    get => field;
+    set => this.Set(ref field, value);
+  } = ChartAlignment.Center;
+
+  /// <summary>Where the legend is, in percent of the chart, instead of at its side; it then takes no room from the areas.</summary>
+  public ChartElementPosition ElementPosition => this.Place ??= new(this);
+
+  internal ChartElementPosition? Place { get; private set; }
+
+  /// <summary>The name of the <see cref="ChartArea"/> the legend is placed by; empty (or unknown) places it by the chart.</summary>
+  public string DockedToChartArea {
+    get => field;
+    set => this.Set(ref field, value ?? string.Empty);
+  } = string.Empty;
+
+  /// <summary>Whether a legend with <see cref="DockedToChartArea"/> lies on the plot of the area, or beside its axes.</summary>
+  public bool IsDockedInsideChartArea {
+    get => field;
+    set => this.Set(ref field, value);
+  } = true;
+
+  /// <summary>What few legends have; <see langword="null"/> until it is used.</summary>
+  internal LegendDetails? Details { get; private set; }
+
+  private LegendDetails NeedDetails => this.Details ??= new();
+
+  /// <summary>The heading of the legend.</summary>
+  public string Title {
+    get => this.Details?.Title ?? string.Empty;
+    set => this.SetDetail(this.Title, value ?? string.Empty, static (d, v) => d.Title = v);
+  }
+
+  /// <summary>The heading's font; <see langword="null"/> takes the items', bold.</summary>
+  public Font? TitleFont {
+    get => this.Details?.TitleFont;
+    set => this.SetDetail(this.TitleFont, value, static (d, v) => d.TitleFont = v);
+  }
+
+  /// <summary>The heading's colour; <see cref="Color.Empty"/> takes that of the items.</summary>
+  public Color TitleForeColor {
+    get => this.Details?.TitleForeColor ?? default;
+    set => this.SetDetail(this.TitleForeColor, value, static (d, v) => d.TitleForeColor = v);
+  }
+
+  /// <summary>The colour behind the heading; <see cref="Color.Empty"/> leaves the legend's.</summary>
+  public Color TitleBackColor {
+    get => this.Details?.TitleBackColor ?? default;
+    set => this.SetDetail(this.TitleBackColor, value, static (d, v) => d.TitleBackColor = v);
+  }
+
+  /// <summary>How the heading is aligned.</summary>
+  public ChartAlignment TitleAlignment {
+    get => this.Details?.TitleAlignment ?? ChartAlignment.Center;
+    set => this.SetDetail(this.TitleAlignment, value, static (d, v) => d.TitleAlignment = v);
+  }
+
+  /// <summary>The line under the heading.</summary>
+  public LegendSeparatorStyle TitleSeparator {
+    get => this.Details?.TitleSeparator ?? default;
+    set => this.SetDetail(this.TitleSeparator, value, static (d, v) => d.TitleSeparator = v);
+  }
+
+  /// <summary>The colour of <see cref="TitleSeparator"/>; <see cref="Color.Empty"/> takes that of the text.</summary>
+  public Color TitleSeparatorColor {
+    get => this.Details?.TitleSeparatorColor ?? default;
+    set => this.SetDetail(this.TitleSeparatorColor, value, static (d, v) => d.TitleSeparatorColor = v);
+  }
+
+  /// <summary>The line under the headers of <see cref="CellColumns"/>.</summary>
+  public LegendSeparatorStyle HeaderSeparator {
+    get => this.Details?.HeaderSeparator ?? default;
+    set => this.SetDetail(this.HeaderSeparator, value, static (d, v) => d.HeaderSeparator = v);
+  }
+
+  /// <summary>The colour of <see cref="HeaderSeparator"/>; <see cref="Color.Empty"/> takes that of the text.</summary>
+  public Color HeaderSeparatorColor {
+    get => this.Details?.HeaderSeparatorColor ?? default;
+    set => this.SetDetail(this.HeaderSeparatorColor, value, static (d, v) => d.HeaderSeparatorColor = v);
+  }
+
+  /// <summary>The line between items that stand side by side.</summary>
+  public LegendSeparatorStyle ItemColumnSeparator {
+    get => this.Details?.ItemSeparator ?? default;
+    set => this.SetDetail(this.ItemColumnSeparator, value, static (d, v) => d.ItemSeparator = v);
+  }
+
+  /// <summary>The colour of <see cref="ItemColumnSeparator"/>; <see cref="Color.Empty"/> takes that of the text.</summary>
+  public Color ItemColumnSeparatorColor {
+    get => this.Details?.ItemSeparatorColor ?? default;
+    set => this.SetDetail(this.ItemColumnSeparatorColor, value, static (d, v) => d.ItemSeparatorColor = v);
+  }
+
+  /// <summary>Whether every second row has a background of its own.</summary>
+  public bool InterlacedRows {
+    get => this.Details?.InterlacedRows ?? false;
+    set => this.SetDetail(this.InterlacedRows, value, static (d, v) => d.InterlacedRows = v);
+  }
+
+  /// <summary>The background of every second row; <see cref="Color.Empty"/> takes a quiet shade.</summary>
+  public Color InterlacedRowsColor {
+    get => this.Details?.InterlacedRowsColor ?? default;
+    set => this.SetDetail(this.InterlacedRowsColor, value, static (d, v) => d.InterlacedRowsColor = v);
+  }
+
+  /// <summary>Whether items side by side take the same width each.</summary>
+  public bool IsEquallySpacedItems {
+    get => this.Details?.EquallySpaced ?? false;
+    set => this.SetDetail(this.IsEquallySpacedItems, value, static (d, v) => d.EquallySpaced = v);
+  }
+
+  /// <summary>Items of the application's own, after those of the series.</summary>
+  public LegendItemCollection CustomItems => this.NeedDetails.CustomItems ??= new(this);
+
+  /// <summary>
+  /// The columns an item of a series consists of, with a symbol or a text such as <c>#LEGENDTEXT</c> or <c>#TOTAL{N0}</c>
+  /// each; without any it is the symbol and the text.
+  /// </summary>
+  public LegendCellColumnCollection CellColumns => this.NeedDetails.CellColumns ??= new(this);
+
+  private void SetDetail<T>(T old, T value, Action<LegendDetails, T> set) {
+    if (EqualityComparer<T>.Default.Equals(old, value))
+      return;
+
+    set(this.NeedDetails, value);
+    this.Changed();
   }
 
   /// <summary>Whether a legend in a column takes a smaller font when its items would be cut off or left out.</summary>
@@ -232,53 +376,4 @@ public class ChartLegend : ChartNamedElement {
 /// <summary>The legends of a chart.</summary>
 public sealed class ChartLegendCollection : ChartNamedElementCollection<ChartLegend> {
   internal ChartLegendCollection(Chart owner) : base(owner, static () => new ChartLegend()) { }
-}
-
-/// <summary>One entry of a legend: a symbol in the series' (or slice's) colour and a text.</summary>
-public sealed class LegendItem {
-  /// <summary>An empty item.</summary>
-  public LegendItem() { }
-
-  /// <summary>An item with a text, a colour and a symbol.</summary>
-  public LegendItem(string text, Color color, LegendSymbolType symbolType = LegendSymbolType.Rectangle) {
-    this.Text = text;
-    this.Color = color;
-    this.SymbolType = symbolType;
-  }
-
-  /// <summary>The text.</summary>
-  public string Text { get; set; } = string.Empty;
-
-  /// <summary>The symbol's colour.</summary>
-  public Color Color { get; set; }
-
-  /// <summary>The symbol.</summary>
-  public LegendSymbolType SymbolType { get; set; } = LegendSymbolType.Rectangle;
-
-  /// <summary>Whether what the item stands for is shown; a hidden one is drawn faded.</summary>
-  public bool Visible { get; set; } = true;
-
-  /// <summary>Whether a line symbol carries the series' marker.</summary>
-  public bool ShowMarker { get; set; }
-
-  /// <summary>The marker a line symbol carries.</summary>
-  public ChartMarkerStyle MarkerStyle { get; set; }
-
-  /// <summary>The series the item stands for.</summary>
-  public ChartSeries? Series { get; set; }
-
-  /// <summary>The point the item stands for (a pie slice), or -1 for the whole series.</summary>
-  public int PointIndex { get; set; } = -1;
-
-  /// <summary>Any value the renderer wants to keep with the item.</summary>
-  public object? Tag { get; set; }
-
-  /// <summary>Where the item was laid out, in the chart's coordinates.</summary>
-  public Rectangle Bounds { get; internal set; }
-
-  /// <summary>Where its symbol was laid out.</summary>
-  internal Rectangle SymbolBounds { get; set; }
-
-  /// <summary>Where its text was laid out.</summary>
-  internal Rectangle TextBounds { get; set; }
 }

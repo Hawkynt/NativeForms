@@ -1265,9 +1265,31 @@ internal sealed class PaintAllocationTests {
     chart.XAxis.Title = "Quarter";
     chart.YAxis.Title = "EUR";
     chart.YAxis.MinorGrid.Enabled = true;
+    chart.YAxis.MinorTickMark.Enabled = true;
+    chart.YAxis.LabelStyle.Interval = 4;
+    chart.XAxis.CustomLabels.Add(0.5, 2.5, "Half", 1, Hawkynt.NativeForms.Charting.ChartLabelMarkStyle.LineSideMark);
+    chart.X2Axis.CustomLabels.Add(0.5, 1.5, "First", 0, gridTicks: Hawkynt.NativeForms.Charting.ChartGridTickTypes.All);
+    chart.X2Axis.Enabled = Hawkynt.NativeForms.Charting.ChartAxisEnabled.True;
     chart.Titles.Add(new Hawkynt.NativeForms.Charting.ChartTitle("Subtitle"));
     chart.Series.Add("A").Points.DataBindY(new[] { 3d, 5d, 2d, 6d }, new[] { 6d, 7d, 4d, 8d }, new[] { 4d, 6d, 3d, 7d }, new[] { 5d, 6.5d, 2.5d, 7.5d });
     chart.Series.Add("B").Points.DataBindY(new[] { 1d, 2d, 3d, 2d }, new[] { 2d, 3d, 4d, 3d }, new[] { 1d, 2d, 3d, 2d }, new[] { 2d, 2d, 4d, 3d });
+
+    Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
+  }
+
+  [Test]
+  public void Chart_legend_table_and_turned_title_repaint_allocates_nothing() {
+    var chart = new Hawkynt.NativeForms.Charting.Chart { Bounds = new(0, 0, 480, 320) };
+    chart.Titles.Add(new Hawkynt.NativeForms.Charting.ChartTitle("Units\nsold") { Docking = Hawkynt.NativeForms.Charting.ChartDocking.Left });
+    var legend = new Hawkynt.NativeForms.Charting.ChartLegend("Key") {
+      Title = "Regions", InterlacedRows = true, TitleSeparator = Hawkynt.NativeForms.Charting.LegendSeparatorStyle.GradientLine,
+      HeaderSeparator = Hawkynt.NativeForms.Charting.LegendSeparatorStyle.DoubleLine,
+    };
+    legend.CellColumns.Add(new Hawkynt.NativeForms.Charting.LegendCellColumn("", Hawkynt.NativeForms.Charting.LegendCellColumnType.SeriesSymbol, ""));
+    legend.CellColumns.Add(new Hawkynt.NativeForms.Charting.LegendCellColumn("Total", Hawkynt.NativeForms.Charting.LegendCellColumnType.Text, "#TOTAL"));
+    legend.CustomItems.Add(System.Drawing.Color.Red, "Goal").ShadowOffset = 2;
+    chart.Legends.Add(legend);
+    chart.Series.Add("A").Points.DataBindY(new[] { 3d, 5d, 2d, 6d });
 
     Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
   }

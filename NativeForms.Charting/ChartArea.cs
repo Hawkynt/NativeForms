@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// A plot region of a chart with its own axes; series pick theirs by <see cref="ChartSeries.ChartArea"/>.
 /// A chart with no areas uses one implicit area, so a simple chart never has to create one.
 /// </summary>
-public class ChartArea : ChartNamedElement {
+public class ChartArea : ChartSurfaceElement {
   /// <summary>An unnamed area.</summary>
   public ChartArea() {
     this.XAxis = new(true, ChartAxisType.Primary) { Parent = this };
@@ -27,6 +27,16 @@ public class ChartArea : ChartNamedElement {
 
   /// <summary>The secondary value axis on the right, for series with <see cref="ChartAxisType.Secondary"/>.</summary>
   public ChartAxis Y2Axis { get; }
+
+  /// <summary>
+  /// A second category axis at the opposite side (the top; the right for bar charts), hidden until its
+  /// <see cref="ChartAxis.Enabled"/> is <see cref="ChartAxisEnabled.True"/>. It shows the range of <see cref="XAxis"/>
+  /// with labels, marks and a title of its own.
+  /// </summary>
+  public ChartAxis X2Axis => this.SecondX ??= new(true, ChartAxisType.Secondary) { Parent = this };
+
+  /// <summary>The second category axis, or <see langword="null"/> while nobody asked for it.</summary>
+  internal ChartAxis? SecondX { get; private set; }
 
   /// <summary>The plot region's fill; <see cref="Color.Empty"/> leaves the chart's background.</summary>
   public Color BackColor {
@@ -113,7 +123,7 @@ public sealed class ChartAreaCollection : ChartNamedElementCollection<ChartArea>
 }
 
 /// <summary>A text over, under or beside the chart areas.</summary>
-public class ChartTitle : ChartNamedElement {
+public class ChartTitle : ChartSurfaceElement {
   /// <summary>An empty title.</summary>
   public ChartTitle() { }
 
@@ -169,6 +179,31 @@ public class ChartTitle : ChartNamedElement {
     }
   }
 
+  /// <summary>The colour of the line around the title; <see cref="Color.Empty"/> takes the theme's border colour.</summary>
+  public Color BorderColor {
+    get => this.Surface?.BorderColor ?? default;
+    set {
+      if (this.BorderColor == value)
+        return;
+
+      (this.Surface ??= new()).BorderColor = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The width of the line around the title in pixels at 96 dpi; 0 (the default) draws none.</summary>
+  public int BorderWidth {
+    get => this.Surface?.BorderWidth ?? 0;
+    set {
+      value = Math.Max(0, value);
+      if (this.BorderWidth == value)
+        return;
+
+      (this.Surface ??= new()).BorderWidth = value;
+      this.Repaint();
+    }
+  }
+
   /// <summary>The side of the chart the title sits on (<see cref="ChartDocking.Top"/>, <see cref="ChartDocking.Bottom"/>, <see cref="ChartDocking.Left"/> or <see cref="ChartDocking.Right"/>).</summary>
   public ChartDocking Docking {
     get => field;
@@ -193,6 +228,49 @@ public class ChartTitle : ChartNamedElement {
     }
   } = ContentAlignment.MiddleCenter;
 
+  /// <summary>Where the title is, in percent of the chart, instead of at its side; it then takes no room from the areas.</summary>
+  public ChartElementPosition Position => this.Place ??= new(this);
+
+  internal ChartElementPosition? Place { get; private set; }
+
+  /// <summary>The name of the <see cref="ChartArea"/> the title is placed by; empty (or unknown) places it by the chart.</summary>
+  public string DockedToChartArea {
+    get => field;
+    set => this.Set(ref field, value ?? string.Empty);
+  } = string.Empty;
+
+  /// <summary>Whether a title with <see cref="DockedToChartArea"/> lies on the plot of the area, or beside its axes.</summary>
+  public bool IsDockedInsideChartArea {
+    get => field;
+    set => this.Set(ref field, value);
+  } = true;
+
+  /// <summary>How far the title is moved, down at the top and bottom and right at the other sides, in percent of the chart (-100 to 100).</summary>
+  public int DockingOffset {
+    get => field;
+    set => this.Set(ref field, Math.Clamp(value, -100, 100));
+  }
+
+  /// <summary>How the text runs; automatic turns it at the left and right.</summary>
+  public ChartTextOrientation TextOrientation {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>How the text runs on its side of the chart.</summary>
+  internal ChartTextOrientation ResolvedOrientation => (this.TextOrientation, this.Docking) switch {
+    (ChartTextOrientation.Auto, ChartDocking.Left) => ChartTextOrientation.Rotated270,
+    (ChartTextOrientation.Auto, ChartDocking.Right) => ChartTextOrientation.Rotated90,
+    (ChartTextOrientation.Auto, _) => ChartTextOrientation.Horizontal,
+    var (orientation, _) => orientation,
+  };
+
+  /// <summary>The tip shown while the pointer rests on the title.</summary>
+  public string ToolTip {
+    get => field;
+    set => field = value ?? string.Empty;
+  } = string.Empty;
+
   /// <summary>Whether the title is shown.</summary>
   public bool Visible {
     get => field;
@@ -204,6 +282,12 @@ public class ChartTitle : ChartNamedElement {
       this.Changed();
     }
   } = true;
+
+  /// <summary>The lines the text is drawn in: those of the text (broken at a line feed or a written <c>\n</c>, as in Windows Forms), or a letter each when they are stacked.</summary>
+  internal string[] Lines { get; set; } = [];
+
+  /// <summary>The height of each of <see cref="Lines"/>.</summary>
+  internal int LineHeight { get; set; }
 
   /// <summary>Where the last layout pass put the title.</summary>
   internal Rectangle Bounds { get; set; }

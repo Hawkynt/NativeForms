@@ -3,11 +3,12 @@ using System.Drawing;
 namespace Hawkynt.NativeForms.Charting;
 
 /// <summary>
-/// Where an area of a chart is, in percent of what holds it: <see cref="ChartArea.Position"/> of the chart,
+/// Where a part of a chart is, in percent of what holds it: <see cref="ChartArea.Position"/>,
+/// <see cref="ChartTitle.Position"/> and <see cref="ChartLegend.ElementPosition"/> of the chart,
 /// <see cref="ChartArea.InnerPlotPosition"/> of the area. Setting a coordinate ends the automatic layout.
 /// </summary>
 public sealed class ChartElementPosition : ChartElement {
-  internal ChartElementPosition(ChartArea owner) => this.Parent = owner;
+  internal ChartElementPosition(ChartElement owner) => this.Parent = owner;
 
   /// <summary>Whether the chart finds the place itself (the default).</summary>
   public bool Auto {
@@ -56,6 +57,9 @@ public sealed class ChartElementPosition : ChartElement {
     this.Auto = false;
     this.Changed();
   }
+
+  /// <summary>Whether it says how large the element is, not only where it starts.</summary>
+  internal bool HasSize => this.Width > 0 && this.Height > 0;
 
   /// <summary>The place in pixels inside <paramref name="outer"/>, at least a pixel large and never outside it.</summary>
   internal Rectangle Within(Rectangle outer) {

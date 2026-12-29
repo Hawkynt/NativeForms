@@ -217,8 +217,59 @@ public partial class Chart : OwnerDrawnControl {
     }
   }
 
+  /// <summary>How the background runs from the back colour to <see cref="BackSecondaryColor"/>.</summary>
+  public ChartGradientStyle BackGradientStyle {
+    get => _look?.Gradient ?? default;
+    set {
+      if (this.BackGradientStyle == value)
+        return;
+
+      (_look ??= new()).Gradient = value;
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>The far colour of the background's gradient; <see cref="Color.Empty"/> takes white.</summary>
+  public Color BackSecondaryColor {
+    get => _look?.Secondary ?? default;
+    set {
+      if (this.BackSecondaryColor == value)
+        return;
+
+      (_look ??= new()).Secondary = value;
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>The frame the chart stands in; its <see cref="ChartBorderSkin.SkinStyle"/> turns it on.</summary>
+  [DesignerBrowsable(false)]
+  public ChartBorderSkin BorderSkin {
+    get => (_look ??= new()).Skin ??= new(this);
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      if (_look?.Skin == value)
+        return;
+
+      value.Parent = this;
+      (_look ??= new()).Skin = value;
+      this.ModelChanged();
+    }
+  }
+
+  /// <summary>The background's gradient and the skin, or <see langword="null"/> while the chart has neither.</summary>
+  private Look? _look;
+
+  private sealed class Look {
+    public ChartGradientStyle Gradient;
+    public Color Secondary;
+    public ChartBorderSkin? Skin;
+  }
+
   /// <summary>The category axis of the first area.</summary>
   public ChartAxis XAxis => this.DefaultArea.XAxis;
+
+  /// <summary>The second category axis of the first area, off until enabled.</summary>
+  public ChartAxis X2Axis => this.DefaultArea.X2Axis;
 
   /// <summary>The value axis of the first area.</summary>
   public ChartAxis YAxis => this.DefaultArea.YAxis;

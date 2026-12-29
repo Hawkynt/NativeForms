@@ -561,7 +561,7 @@ internal sealed class ChartTests {
     Assert.Multiple(() => {
       Assert.That(chart.HitTest(item.Bounds.X + 1, item.Bounds.Y + 1).ElementType, Is.EqualTo(ChartHitTestElement.LegendItem));
       Assert.That(chart.HitTest(plot.X + 3, plot.Y + 3).ElementType, Is.EqualTo(ChartHitTestElement.PlotArea));
-      Assert.That(chart.HitTest(label.X + 1, label.Y + 1).ElementType, Is.EqualTo(ChartHitTestElement.Axis));
+      Assert.That(chart.HitTest(label.X + 1, label.Y + 1).ElementType, Is.EqualTo(ChartHitTestElement.AxisLabel));
       Assert.That(chart.HitTest(1, 1).ElementType, Is.EqualTo(ChartHitTestElement.Chart));
     });
   }
