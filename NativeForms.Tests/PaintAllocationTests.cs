@@ -671,6 +671,32 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void ListView_virtual_scrolled_and_repainted_allocates_nothing([Values] bool hintsCache) {
+    // #526: one set of arguments asks for every row, another names the range to load.
+    var list = new ListView { Bounds = new(0, 0, 320, 160), VirtualMode = true, VirtualListSize = 1_000_000 };
+    list.Columns.AddRange([new ColumnHeader("Name", 140), new ColumnHeader("Size", 80)]);
+    ListViewItem[] rows = [new("File1", "1 KB"), new("File2", "2 KB"), new("File3", "3 KB")];
+    list.RetrieveVirtualItem += (_, e) => e.Item = rows[e.ItemIndex % rows.Length];
+    var hints = 0;
+    if (hintsCache)
+      list.CacheVirtualItems += (_, _) => ++hints;
+
+    var backend = new HeadlessBackend();
+    var form = new Form { Bounds = new(0, 0, 640, 480) };
+    form.Controls.Add(list);
+    Application.Run(form, backend);
+    var canvas = backend.Created.OfType<HeadlessCanvasPeer>().Single();
+    var graphics = new NullGraphics();
+    var row = 0;
+    Assert.That(AllocationMeter.Measure(() => {
+      row = (row + 9973) % list.VirtualListSize;
+      list.EnsureVisible(row);
+      canvas.RaisePaint(graphics);
+    }, _Frames), Is.Zero);
+    Assert.That((list.TopIndex > 0, hints > _Frames), Is.EqualTo((true, hintsCache)));
+  }
+
+  [Test]
   public void ListView_owner_drawn_repaint_allocates_nothing() {
     // The owner-draw arguments are reused per kind, so a list whose handlers draw part of each row and
     // hand the rest back with DrawDefault stays as cheap as a plain one.

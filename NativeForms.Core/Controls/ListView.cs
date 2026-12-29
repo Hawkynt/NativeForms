@@ -240,10 +240,9 @@ public partial class ListView : OwnerDrawnControl {
       return true;
     }
 
-    var probe = new RetrieveVirtualItemEventArgs(index);
-    this.RetrieveVirtualItem?.Invoke(this, probe);
+    var (served, end) = this.Retrieve(index);
     if (this.UnknownVirtualSize) {
-      if (probe.EndOfList || probe.Item is null) {
+      if (end || served is null) {
         _countFinal = true;
         _discoveredCount = index; // rows [0, index) exist; this one does not
         item = _virtualPlaceholder ??= new ListViewItem(string.Empty);
@@ -254,8 +253,8 @@ public partial class ListView : OwnerDrawnControl {
         _discoveredCount = index + 1;
     }
 
-    item = probe.Item ?? (_virtualPlaceholder ??= new ListViewItem(string.Empty));
-    return probe.Item is not null;
+    item = served ?? (_virtualPlaceholder ??= new ListViewItem(string.Empty));
+    return served is not null;
   }
 
   /// <summary>The item for a display row: fetched from <see cref="RetrieveVirtualItem"/> while virtual

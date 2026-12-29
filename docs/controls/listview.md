@@ -104,7 +104,7 @@ Inherits the common members of [`Control`](control.md).
 |---|---|
 | `AfterLabelEdit` | Raised after a label edit finished. `LabelEditEventArgs` carries the `Item` index and the entered `Label` (`null` when the edit was cancelled); setting `CancelEdit` discards the text and keeps the item's current label. |
 | `BeforeLabelEdit` | Raised before a label edit opens; setting `CancelEdit` keeps the editor closed. |
-| `CacheVirtualItems` | Raised in `VirtualMode` before a paint needs rows outside the range last announced; `StartIndex`/`EndIndex` is the visible range. |
+| `CacheVirtualItems` | Raised in `VirtualMode` before a paint needs rows outside the range last announced; `StartIndex`/`EndIndex` is the visible range (one reused instance too). |
 | `ColumnClick` | Raised when a clickable Details column header is clicked, before any automatic sort; `ColumnClickEventArgs.Column` is the index into `Columns`. |
 | `ColumnReordered` | Raised before a dragged header moves; `OldDisplayIndex`, `NewDisplayIndex` and `Header` describe the move, `Cancel` keeps the old order. |
 | `ColumnWidthChanged` | Raised after a column's width changed, by a divider drag or in code. |
@@ -120,7 +120,7 @@ Inherits the common members of [`Control`](control.md).
 | `ItemDrag` | Raised when the user starts dragging an item. |
 | `ItemMouseHover` | Raised once when the pointer rests on an item. |
 | `ItemSelectionChanged` | Raised for every item whose selection changed, with `Item`, `ItemIndex` and `IsSelected`. |
-| `RetrieveVirtualItem` | Raised in `VirtualMode` for each row painted or queried; the handler sets `Item`. |
+| `RetrieveVirtualItem` | Raised in `VirtualMode` for each row painted or queried; the handler sets `Item`. The arguments are one reused instance, so do not keep them. |
 | `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `SearchForVirtualItem` | Raised in `VirtualMode` by `FindItemWithText` and by letters typed on the list; the handler sets `Index` to the match. |
 | `SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes — a Shift range over ten rows is one event. |

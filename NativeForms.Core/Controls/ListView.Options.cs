@@ -42,6 +42,10 @@ public partial class ListView {
     public DrawListViewSubItemEventArgs? DrawSubItemArgs;
     public DrawListViewColumnHeaderEventArgs? DrawColumnHeaderArgs;
 
+    /// <summary>The virtual mode's arguments, one reused instance per kind; <see langword="null"/> while a handler has it.</summary>
+    public RetrieveVirtualItemEventArgs? RetrieveArgs;
+    public CacheVirtualItemsEventArgs? CacheArgs;
+
     public EventHandler<ListViewItemMouseHoverEventArgs>? ItemMouseHover;
     public EventHandler<ListViewGroupEventArgs>? GroupCollapsedStateChanged;
     public EventHandler<ListViewGroupEventArgs>? GroupTaskLinkClick;

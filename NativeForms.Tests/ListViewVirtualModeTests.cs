@@ -215,4 +215,30 @@ internal sealed class ListViewVirtualModeTests {
 
     Assert.That(list.SelectedIndex, Is.EqualTo(-1));
   }
+
+  /// <summary>#526: the arguments are reused, so an answer must not outlive its row and a request within a request keeps its own.</summary>
+  [Test]
+  public void Given_ReusedArguments_When_ARowIsNotServedOrAsksForAnother_Then_NoAnswerLeaksIntoIt() {
+    var list = new ListView { Bounds = new(0, 0, 300, 220), View = ListViewView.List, VirtualMode = true, VirtualListSize = 4 };
+    var asked = new List<int>();
+    list.RetrieveVirtualItem += (_, e) => {
+      var index = e.ItemIndex;
+      asked.Add(index);
+      if (index == 2)
+        Assert.That(list.TopItem?.Text, Is.EqualTo("Row0"), "asks for row 0 while row 2 is being asked for");
+      Assert.That((e.ItemIndex, e.Item, e.EndOfList), Is.EqualTo((index, (ListViewItem?)null, false)));
+      if (index != 3)
+        e.Item = new ListViewItem("Row" + index);
+    };
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    form.Controls.Add(list);
+    Application.Run(form, backend);
+    var canvas = backend.Created.OfType<HeadlessCanvasPeer>().Single();
+    asked.Clear();
+
+    var operations = canvas.RaisePaint().Operations;
+    Assert.That(string.Join(",", asked), Does.Contain("2,0"));
+    Assert.That(Enumerable.Range(0, 4).Select(i => operations.Exists(o => o.Contains("Row" + i, StringComparison.Ordinal))), Is.EqualTo(new[] { true, true, true, false }));
+  }
 }
