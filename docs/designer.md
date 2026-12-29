@@ -633,6 +633,10 @@ What it lists:
   setter delegates, category, and the setter's description. The default on a control is what a fresh
   provider reports for a fresh control (`GetExtenderDefault`). A declaration without a matching pair is
   warned about (`NFG012`) and left out.
+- **Parts** (`Parts`, `FindPart`): the objects a control is built from that are no components themselves, like the series
+  and axes of a chart. `Parts = [typeof(ChartElement)]` on the attribute names their base types. A part has its factory,
+  its settable properties and its `Members`: the read-only properties that lead to another part or to a collection of
+  parts, with a delegate to add to it. The toolbox does not offer parts.
 
 Each property has a getter and a setter delegate, its category, and its description: the `<summary>`
 of its XML documentation as plain text. A property is **serialized** exactly when its value differs from
@@ -729,7 +733,7 @@ The parts, all testable without a display:
 | Type | Does |
 |---|---|
 | `DesignHistory` | Runs commands on the document and keeps the file text before and after each one. Undo and redo re-read that text, so they are exact to the byte and replace `Document`. Commands with the same merge key fold into one step. A command that changes nothing records nothing. A command that throws leaves the document as it was. |
-| `DesignScene` | The live picture: real toolkit controls created by the catalog, under a `Panel` standing in for the form's client area (`ClientSize`, else `Size`, else 300×300). The toolkit's Dock/Anchor engine lays them out. Event handlers are never wired, so clicks, focus and timers do nothing. `Visible = false` is not replayed, because the designer shows hidden controls. Values outside the readable subset (opaque code) keep their defaults. Unknown types show as a `DesignPlaceholder`. Components without a parent are listed in `Tray`. Hit-testing, bounds and drop containers work in surface coordinates, with the origin at the form's top-left. |
+| `DesignScene` | The live picture: real toolkit controls created by the catalog, under a `Panel` standing in for the form's client area (`ClientSize`, else `Size`, else 300×300). The toolkit's Dock/Anchor engine lays them out. Event handlers are never wired, so clicks, focus and timers do nothing. `Visible = false` is not replayed, because the designer shows hidden controls. Values outside the readable subset (opaque code) keep their defaults. Unknown types show as a `DesignPlaceholder`. A chart shows what its code builds, see [below](#charts-on-the-surface). Components without a parent are listed in `Tray`. Hit-testing, bounds and drop containers work in surface coordinates, with the origin at the form's top-left. |
 | `DesignValueConverter` | Turns a `DesignValue` back into an object: literals, enums (flags and casts included), `Color`/`SystemColors`/`FromArgb`, `Point`/`Size`/`Rectangle`/`Padding`/`…F`, `new Font(family, size[, style])` and component references. |
 | `DesignSelection` | The selected names. The first is the primary; the form is only ever selected alone. |
 | `DesignGeometry` | The 8 grips (7 px), which grips the dock allows, resize maths with a minimum size, and grid steps. |
@@ -742,6 +746,31 @@ The parts, all testable without a display:
 
 The scene is rebuilt from the document after every change. While a drag is in progress, only the live
 controls move. The document is written once, on release.
+
+### Charts on the surface
+
+A chart shows the areas, axes, legends, titles, series, points, strip lines, labels and annotations that
+`InitializeComponent` builds for it (#1169), as the Windows Forms designer writes them:
+
+```csharp
+ChartSeries series1 = new ChartSeries();
+series1.Points.Add(new ChartPoint(1, 70));
+series1.Color = Color.Red;
+this.chart1.XAxis.MajorGrid.LineColor = Color.Silver;
+this.chart1.Series.Add(series1);
+```
+
+The surface reads these statements in their order and runs nothing of the project:
+
+| Read | Left out |
+|---|---|
+| `new` of a chart type of the toolkit, in a local variable, a field or an argument | types of the project, also ones derived from a chart type |
+| properties, also through a path (`XAxis.LabelStyle.Font`) or an element (`Series["East"]`, `Series[0]`) | event handlers |
+| `Add`, `AddRange` and `Clear` of the chart's collections, `AddXY` and `AddY` of the points | every other method, `DataBind` and data sources among them |
+| constants: numbers, texts, enums, colours, fonts, sizes, arrays of numbers and colours | variables, fields, resources, calls, `if`, loops |
+
+What is left out keeps its default and the rest is drawn. If it concerns the chart, a line at its lower left says
+*Some of this chart is only known at run time.* That line is on the surface only, not in the file or the running app.
 
 ### Align and distribute
 
