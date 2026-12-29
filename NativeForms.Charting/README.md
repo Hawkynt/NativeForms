@@ -24,7 +24,7 @@ A separate package so the core stays small: install it where charts are wanted. 
 - `HitTest(x, y)` names the point, label, legend item, axis, title or plot under a point; hover tips, single/multiple/series selection, a crosshair, and legend items that hide and show their series or slice.
 - Pictures and paper: `SaveImage` as PNG, JPEG, BMP, TIFF or GIF, `Printing` with preview, dialogs and `PrintPaint` anywhere on a page.
 - Annotations over the chart: texts, callouts, rectangles, ellipses, lines, arrows, polygons and groups of them, placed in percent, by axis values or beside a data point, and moved, resized, selected or drawn by the user where allowed.
-- `Customize`, `PrePaint` and `PostPaint` events, `DataPointClicked`, `DataPointHovered`, `LegendItemClicked`, `SelectionChanged`.
+- `Customize`, `PrePaint` and `PostPaint` for each part of the chart, `GetToolTipText`, `DataPointClicked`, `DataPointHovered`, `LegendItemClicked`, `SelectionChanged`.
 - Laid out once per change of data, size or theme; a repaint draws the stored geometry and allocates nothing. No reflection: trim- and NativeAOT-safe.
 
 ## 🚀 Quick start

@@ -1902,7 +1902,7 @@ public sealed partial class WinFormsMapping {
         Drop("SuppressExceptions", "The NativeForms chart does not throw while it lays out or paints."),
       ],
       Events = [
-        ..Same("Customize", "PrePaint", "PostPaint", "AxisViewChanging", "AxisViewChanged", "AxisScrollBarClicked", "CursorPositionChanging", "CursorPositionChanged", "SelectionRangeChanging", "SelectionRangeChanged",
+        ..Same("Customize", "PrePaint", "PostPaint", "GetToolTipText", "AxisViewChanging", "AxisViewChanged", "AxisScrollBarClicked", "CursorPositionChanging", "CursorPositionChanged", "SelectionRangeChanging", "SelectionRangeChanged",
           "AnnotationPositionChanging", "AnnotationPositionChanged", "AnnotationSelectionChanged", "AnnotationPlaced"),
       ],
       Methods = [
@@ -1950,7 +1950,7 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Axis", Charting + "ChartNamedElement", ChartTarget + "ChartAxis") with {
       InheritsMembers = false,
       Properties = [
-        ..Same("AxisName", "Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Enabled", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "MajorTickMark", "MinorTickMark", "CustomLabels", "ScaleView", "ScrollBar", "LabelStyle", "StripLines",
+        ..Same("AxisName", "Name", "Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Enabled", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "MajorTickMark", "MinorTickMark", "CustomLabels", "ScaleView", "ScrollBar", "LabelStyle", "StripLines",
           "IsLabelAutoFit", "LabelAutoFitStyle", "LabelAutoFitMinFontSize", "LabelAutoFitMaxFontSize",
           "Crossing", "IsMarksNextToAxis", "ArrowStyle", "LogarithmBase", "IsInterlaced", "InterlacedColor", "ScaleBreakStyle"),
         SameWith("IntervalAutoMode", "Left alone, a value axis takes as many steps as it has room for (VariableCount)."),
@@ -1962,7 +1962,7 @@ public sealed partial class WinFormsMapping {
           Get = "({target}.ScaleType == global::Hawkynt.NativeForms.Charting.ChartScaleType.Logarithmic)",
         }),
       ],
-      Methods = [..Same("StripLines.Add", "CustomLabels.Add", "ValueToPixelPosition", "PixelPositionToValue", "ValueToPosition", "PositionToValue")],
+      Methods = [..Same("StripLines.Add", "CustomLabels.Add", "ValueToPixelPosition", "PixelPositionToValue", "ValueToPosition", "PositionToValue"), Rename("GetPosition", "ValueToPosition")],
     },
     Map(Charting + "AxisScaleBreakStyle", null, ChartTarget + "ChartScaleBreakStyle") with {
       Properties = [..Same("Enabled", "BreakLineStyle", "Spacing", "MaxNumberOfBreaks", "CollapsibleSpaceThreshold", "StartFromZero", "LineColor", "LineWidth", "LineDashStyle")],
@@ -2025,6 +2025,7 @@ public sealed partial class WinFormsMapping {
       ],
       Methods = [
         ..Same("Points.Add", "Points.AddXY", "Points.AddY", "Points.DataBindXY", "Points.DataBindY", "Points.Clear"),
+        ..Same("Points.FindByValue", "Points.FindAllByValue", "Points.FindMaxByValue", "Points.FindMinByValue"),
         ..Same("IsCustomPropertySet", "GetCustomProperty", "SetCustomProperty", "DeleteCustomProperty"),
       ],
     },
@@ -2036,13 +2037,13 @@ public sealed partial class WinFormsMapping {
           "LabelFormat", "LabelForeColor", "LabelAngle", "LabelBackColor", "LabelBorderColor", "LabelBorderWidth", "LabelBorderDashStyle", "CustomProperties"),
         Convert("Font", WinFormsConversion.Font),
       ],
-      Methods = [..Same("IsCustomPropertySet", "GetCustomProperty", "SetCustomProperty", "DeleteCustomProperty")],
+      Methods = [..Same("Clone", "GetValueByName", "IsCustomPropertySet", "GetCustomProperty", "SetCustomProperty", "DeleteCustomProperty")],
     },
     Map(Charting + "Legend", Charting + "ChartNamedElement", ChartTarget + "ChartLegend") with {
       Note = "Docking is the legend's Position here, so its place in percent is ElementPosition.",
       Properties = [
         ..Same("BorderColor", "BorderWidth", "BackGradientStyle", "BackSecondaryColor", "ShadowColor", "ShadowOffset", "BorderDashStyle", "IsTextAutoFit", "AutoFitMinFontSize",
-          "LegendStyle", "TableStyle", "Alignment", "DockedToChartArea", "IsDockedInsideChartArea", "CustomItems", "CellColumns", "IsEquallySpacedItems", "InterlacedRows", "InterlacedRowsColor",
+          "LegendStyle", "TableStyle", "LegendItemOrder", "Alignment", "DockedToChartArea", "IsDockedInsideChartArea", "CustomItems", "CellColumns", "IsEquallySpacedItems", "InterlacedRows", "InterlacedRowsColor",
           "Title", "TitleForeColor", "TitleBackColor", "TitleAlignment", "TitleSeparator", "TitleSeparatorColor", "HeaderSeparator", "HeaderSeparatorColor", "ItemColumnSeparator", "ItemColumnSeparatorColor"),
         Rename("Docking", "Position"),
         Rename("Position", "ElementPosition"),
@@ -2150,8 +2151,15 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map(Charting + "ChartPaintEventArgs", null, ChartTarget + "ChartPaintEventArgs") with {
-      Note = "Draw with Graphics, the toolkit's IGraphics; ChartGraphics and its GDI+ helpers have no counterpart.",
-      Properties = [..Same("Chart")],
+      Properties = [..Same("Chart", "ChartElement", "ChartGraphics", "Position")],
+    },
+    Map(Charting + "ChartGraphics", null, ChartTarget + "ChartGraphics") with {
+      Note = "GDI+ drawing on its Graphics goes through the compatibility package.",
+      Properties = [..Same("Graphics")],
+      Methods = [..Same("GetRelativePoint", "GetRelativeSize", "GetRelativeRectangle", "GetAbsolutePoint", "GetAbsoluteSize", "GetAbsoluteRectangle", "GetPositionFromAxis")],
+    },
+    Map(Charting + "ToolTipEventArgs", null, ChartTarget + "ChartToolTipEventArgs") with {
+      Properties = [..Same("X", "Y", "Text", "HitTestResult")],
     },
   ];
 
@@ -2285,6 +2293,8 @@ public sealed partial class WinFormsMapping {
     EnumMap(Charting + "AxisEnabled", "Charting.ChartAxisEnabled", "Auto", "True", "False"),
     EnumMap(Charting + "TickMarkStyle", "Charting.ChartTickMarkStyle", "None", "OutsideArea", "InsideArea", "AcrossAxis"),
     EnumMap(Charting + "LegendStyle", "Charting.LegendStyle", "Table", "Column", "Row"),
+    // DataVisualization turns the items round at SameAsSeriesOrder and leaves them alone at ReversedSeriesOrder.
+    EnumMap(Charting + "LegendItemOrder", "Charting.LegendItemOrder", "Auto", "SameAsSeriesOrder=ReversedSeriesOrder", "ReversedSeriesOrder=SameAsSeriesOrder"),
     EnumMap(Charting + "LegendTableStyle", "Charting.LegendTableStyle", "Auto", "Wide", "Tall"),
     EnumMap(Charting + "LegendImageStyle", "Charting.LegendSymbolType", "Rectangle", "Line", "Marker"),
     EnumMap(Charting + "LegendCellType", "Charting.LegendCellType", "Text", "SeriesSymbol", "Image"),

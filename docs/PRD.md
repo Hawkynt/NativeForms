@@ -2681,6 +2681,9 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Saved and printed charts (#1098): `Chart.SaveImage` as PNG, JPEG, BMP, TIFF and GIF or through an encoder of the
     caller's, `CreateImage`, `Chart.Printing` with `PrintDocument`, `PrintPaint`, `PageSetup`, `PrintPreview` and `Print`;
     a page keeps turned text, paths and pattern fills (`ChartOutputTests`, `PrintDocumentTests`)
+  - [x] Hooks of the application (#1098): `PrePaint`/`PostPaint` for each part of the chart with its place and
+    `ChartGraphics`, `GetToolTipText`, `LegendItemOrder`, `FindByValue` and its kin, `ChartPoint.Clone`; an automatic
+    place tells where it lies; GDI+ drawing on `ChartGraphics.Graphics` converts on import (`ChartHookTests`)
   - [ ] Charts saved as metafiles (`ChartImageFormat.Emf`, `EmfPlus`, `EmfDual`) (#1098)
   - [ ] Annotations: images and typing into a text (#1098)
   - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)

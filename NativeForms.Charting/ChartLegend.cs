@@ -182,6 +182,12 @@ public class ChartLegend : ChartSurfaceElement {
     set => this.Set(ref field, value);
   }
 
+  /// <summary>Whether the items run as the series were added or the other way round; automatic turns them round where series stack upwards.</summary>
+  public LegendItemOrder LegendItemOrder {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
   /// <summary>Whether the legend sits at the start (left or top), the centre or the end of its side.</summary>
   public ChartAlignment Alignment {
     get => field;

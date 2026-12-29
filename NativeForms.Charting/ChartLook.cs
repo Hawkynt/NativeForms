@@ -188,6 +188,12 @@ internal sealed class ChartLook {
   public bool? Exploded;
   public ChartCustomProperties? Custom;
 
+  public ChartLook Clone() {
+    var copy = (ChartLook)this.MemberwiseClone();
+    copy.Custom = this.Custom?.Clone();
+    return copy;
+  }
+
   /// <summary>Whether a surface is more than one colour.</summary>
   public bool FillsPlain => this.Gradient is null or ChartGradientStyle.None && this.Hatch is null or ChartHatchStyle.None;
 }

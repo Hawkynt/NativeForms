@@ -9,6 +9,8 @@ public partial class Chart {
   private ChartSeries? _hotSeries;
   private int _hotPoint = -1;
   private LegendItem? _hotLegendItem;
+  private string? _askedTip;
+  private string? _armedTip;
   private HashSet<ChartPoint>? _selected;
   private Point _pointer;
   private bool _pointerInside;
@@ -185,6 +187,8 @@ public partial class Chart {
     _hotLegendItem = legendItem;
     if (changed || legendChanged || this.EnableCrosshair)
       this.Invalidate();
+    if (this.GetToolTipText is { } ask)
+      this.AskTip(ask, hit);
 
     if (!changed)
       return;
@@ -192,7 +196,7 @@ public partial class Chart {
     if (series is not null)
       this.DataPointHovered?.Invoke(this, new(series, hit.SeriesIndex, point, _pointer, MouseButtons.None));
 
-    if (!this.EnableTooltips)
+    if (!this.EnableTooltips || this.GetToolTipText is not null)
       return;
 
     if (series is null && label is null) {
@@ -205,11 +209,34 @@ public partial class Chart {
     tip.Arm();
   }
 
+  /// <summary>Lets the application say the tip of what the pointer is on, with every move, and shows it anew where it changed.</summary>
+  private void AskTip(EventHandler<ChartToolTipEventArgs> ask, ChartHitTestResult hit) {
+    _askedTip = null;
+    var args = new ChartToolTipEventArgs(_pointer.X, _pointer.Y, this.HoveredTipText() ?? string.Empty, hit);
+    ask(this, args);
+    var text = args.Text?.Trim() ?? string.Empty;
+    _askedTip = text;
+    if (!this.EnableTooltips || text.Length == 0) {
+      _tip?.Hide();
+      _armedTip = null;
+      return;
+    }
+
+    if (text == _armedTip)
+      return;
+
+    _armedTip = text;
+    var tip = _tip ??= new HoverTip(this, this.HoveredTipText);
+    tip.Location = _pointer;
+    tip.Arm();
+  }
+
   /// <inheritdoc/>
   protected override void OnMouseLeave(EventArgs e) {
     base.OnMouseLeave(e);
     _pointerInside = false;
     _hotLabel = null;
+    _askedTip = _armedTip = null;
     _tip?.Hide();
     if (_hotSeries is null && _hotLegendItem is null && !this.EnableCrosshair)
       return;
@@ -294,6 +321,9 @@ public partial class Chart {
 
   /// <summary>The tip of the hovered point: its own, its series', or "series: x, y".</summary>
   private string? HoveredTipText() {
+    if (_askedTip is { } asked)
+      return asked.Length > 0 ? asked : null;
+
     switch (_hotLabel) {
       case ChartCustomLabel label:
         return label.ToolTip;

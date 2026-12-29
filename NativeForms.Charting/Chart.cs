@@ -289,11 +289,17 @@ public partial class Chart : OwnerDrawnControl {
   /// <summary>Raised at the start of every layout pass, after the data changed and before anything is measured: the place to adjust labels, colours or ranges.</summary>
   public event EventHandler? Customize;
 
-  /// <summary>Raised before the chart paints, with the surface it paints on.</summary>
+  /// <summary>
+  /// Raised before the chart and each of its parts paints, with the surface it paints on: the chart, its titles, areas,
+  /// series, legends and their cells, told apart by <see cref="ChartPaintEventArgs.ChartElement"/>.
+  /// </summary>
   public event EventHandler<ChartPaintEventArgs>? PrePaint;
 
-  /// <summary>Raised after the chart painted, with the surface it painted on, to draw over it.</summary>
+  /// <summary>Raised after each part of the chart painted and at last after the whole chart, to draw over it; see <see cref="PrePaint"/>.</summary>
   public event EventHandler<ChartPaintEventArgs>? PostPaint;
+
+  /// <summary>Raised with every move of the pointer over the chart; the handler may change the tip of what it rests on.</summary>
+  public event EventHandler<ChartToolTipEventArgs>? GetToolTipText;
 
   /// <summary>Adds a series of the chart's type with the given points; returns it.</summary>
   public ChartSeries AddSeries(string name, params (double X, double Y)[] points) {

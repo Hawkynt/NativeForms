@@ -21,8 +21,7 @@ public partial class Chart {
       BorderSkinPainter.Paint(g, _look!.Skin!, client, SkinRadius * (float)this.DpiScale, (float)this.DpiScale, this.BackColor, _look.Gradient, _look.Secondary, borderColor, borderWidth);
     else
       SurfacePainter.Fill(g, client, this.BackColor, this.BackGradientStyle, this.BackSecondaryColor);
-    if (this.PrePaint is { } prePaint)
-      prePaint(this, (_paintArgs ??= new(this)).Reset(g, client));
+    this.RaisePaint(this.PrePaint, g, this, client);
 
     if (_areas is { Count: > 0 } areas) {
       foreach (var area in areas.Items)
@@ -46,7 +45,18 @@ public partial class Chart {
       g.DrawPolygon(borderColor, corners, width, ToDash(this.BorderlineDashStyle));
     }
 
-    this.PostPaint?.Invoke(this, (_paintArgs ??= new(this)).Reset(g, client));
+    this.RaisePaint(this.PostPaint, g, this, client);
+  }
+
+  private void RaisePaint(EventHandler<ChartPaintEventArgs>? handler, IGraphics g, object element, Rectangle bounds)
+    => handler?.Invoke(this, (_paintArgs ??= new(this)).Reset(g, element, bounds));
+
+  private void RaiseSeriesPaint(EventHandler<ChartPaintEventArgs>? handler, IGraphics g, ChartRenderContext context, RendererGroup group) {
+    if (handler is null)
+      return;
+
+    foreach (var series in group.Series)
+      this.RaisePaint(handler, g, series, context.PlotArea);
   }
 
   private void PaintTitles(IGraphics g, ITheme theme) {
@@ -62,6 +72,7 @@ public partial class Chart {
       if (title.Bounds.IsEmpty)
         continue;
 
+      this.RaisePaint(this.PrePaint, g, title, title.Bounds);
       this.PaintSurface(g, title, title.Bounds, title.BackColor, title.BorderColor.IsEmpty ? theme.Border : title.BorderColor, this.Scale(title.BorderWidth));
       if (title.Surface is { ShadowOffset: not 0 } shadow && title.BackColor.A == 0 && shadow.Gradient == ChartGradientStyle.None) {
         // Without a surface the letters cast the shadow, in a mixed colour as text need not be translucent.
@@ -71,6 +82,7 @@ public partial class Chart {
       }
 
       DrawTitle(g, title, title.ForeColor.IsEmpty ? theme.ControlText : title.ForeColor, title.Bounds);
+      this.RaisePaint(this.PostPaint, g, title, title.Bounds);
     }
   }
 
@@ -87,6 +99,7 @@ public partial class Chart {
       return;
 
     this.PaintSurface(g, area, context.UsesAxes ? plot : context.Bounds, area.BackColor, default, 0);
+    this.RaisePaint(this.PrePaint, g, area, plot);
 
     if (context.UsesAxes) {
       this.PaintInterlaced(g, theme, context, area.XAxis);
@@ -106,20 +119,27 @@ public partial class Chart {
     var slides = context.UsesAxes && this.IsSliding;
     if (slides)
       g.PushClip(plot);
-    g.PushClip(context.UsesAxes ? Rectangle.Intersect(Rectangle.Inflate(plot, overhang, overhang), context.Bounds) : context.Bounds);
+    var reach = context.UsesAxes ? Rectangle.Intersect(Rectangle.Inflate(plot, overhang, overhang), context.Bounds) : context.Bounds;
     var data = this.Animated(g, context);
-    for (var i = 0; i < context.GroupCount; ++i)
+    for (var i = 0; i < context.GroupCount; ++i) {
+      // Handlers draw outside the clip, as over the room above a bar.
+      this.RaiseSeriesPaint(this.PrePaint, g, context, context.Groups[i]);
+      g.PushClip(reach);
       context.Use(i).Render(context, data);
+      g.PopClip();
+      this.RaiseSeriesPaint(this.PostPaint, g, context, context.Groups[i]);
+    }
 
-    g.PopClip();
     for (var i = 0; i < context.GroupCount; ++i)
       foreach (var series in context.Groups[i].Series)
         ChartRenderer.DrawLabels(context, data, series);
     if (slides)
       g.PopClip();
 
-    if (!context.UsesAxes)
+    if (!context.UsesAxes) {
+      this.RaisePaint(this.PostPaint, g, area, plot);
       return;
+    }
 
     this.PaintBreaks(g, theme, context, area.YAxis);
     this.PaintBreaks(g, theme, context, area.Y2Axis);
@@ -134,6 +154,7 @@ public partial class Chart {
     if (area.SecondX is { } secondX)
       this.PaintAxis(g, theme, context, secondX);
     this.PaintBars(g, theme, context);
+    this.RaisePaint(this.PostPaint, g, area, plot);
     if (this.EnableCrosshair && _pointerInside && !this.IsStill && plot.Contains(_pointer)) {
       g.DrawLine(theme.DisabledText, _pointer.X, plot.Top, _pointer.X, plot.Bottom, 1, DashStyle.Dash);
       g.DrawLine(theme.DisabledText, plot.Left, _pointer.Y, plot.Right, _pointer.Y, 1, DashStyle.Dash);

@@ -625,7 +625,8 @@ internal sealed class ChartTests {
     var postPaint = 0;
     chart.Customize += (_, _) => ++customize;
     chart.PostPaint += (_, e) => {
-      ++postPaint;
+      if (e.ChartElement == chart)
+        ++postPaint;
       Assert.That(e.Chart, Is.SameAs(chart));
     };
     var canvas = Realize(chart, out _);

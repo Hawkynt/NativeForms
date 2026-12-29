@@ -126,6 +126,16 @@ public partial class Chart {
   private static Font Smaller(Font font, ChartLegend legend, float by)
     => by <= 0 || font.SizeInPoints <= legend.AutoFitMinFontSize ? font : new(font.Family, Math.Max(legend.AutoFitMinFontSize, font.SizeInPoints - by), font.Style);
 
+  /// <summary>Whether a legend lists series that stack upwards, whose last one is on top.</summary>
+  private bool StacksUpwards(ChartLegend legend) {
+    if (_series is not null)
+      foreach (var series in _series.Items)
+        if (series.IsVisibleInLegend && series.EffectiveType(this) is ChartType.StackedArea or ChartType.StackedArea100 or ChartType.StackedColumn or ChartType.StackedColumn100 or ChartType.Pyramid
+            && ReferenceEquals(this.LegendOf(series), legend))
+          return true;
+    return false;
+  }
+
   private void LayoutLegend(ChartLegend legend, ref Rectangle bounds, Font font, bool inside = false) {
     legend.Items.Clear();
     legend.Bounds = Rectangle.Empty;
@@ -147,6 +157,8 @@ public partial class Chart {
       foreach (var series in _series.Items)
         if (series.IsVisibleInLegend && ReferenceEquals(this.LegendOf(series), legend))
           (series.Renderer ?? ChartRenderers.Get(series.EffectiveType(this))).GetLegendItems(series, legend.Items);
+    if (legend.LegendItemOrder == LegendItemOrder.ReversedSeriesOrder || legend.LegendItemOrder == LegendItemOrder.Auto && this.StacksUpwards(legend))
+      legend.Items.Reverse();
     var details = legend.Details;
     if (details?.CustomItems is { } custom)
       foreach (var item in custom.Items)
@@ -611,6 +623,7 @@ public partial class Chart {
     if (legend.Bounds.IsEmpty || legend.Items.Count == 0)
       return;
 
+    this.RaisePaint(this.PrePaint, g, legend, legend.Bounds);
     this.PaintSurface(g, legend, legend.Bounds, legend.BackgroundColor, legend.BorderColor.IsEmpty ? theme.Border : legend.BorderColor, this.Scale(legend.BorderWidth));
 
     var textColor = legend.TextColor.IsEmpty ? theme.ControlText : legend.TextColor;
@@ -636,14 +649,18 @@ public partial class Chart {
         if (cell.Bounds.Width <= 0)
           continue;
 
+        this.RaisePaint(this.PrePaint, g, cell, cell.Bounds);
         if (!cell.BackColor.IsEmpty && !hot)
           g.FillRectangle(cell.BackColor, cell.Bounds);
         if (cell.CellType == LegendCellType.SeriesSymbol)
           this.PaintSymbol(g, item, cell.ContentBounds);
         else if (cell.CellType == LegendCellType.Text && cell.ShownText.Length > 0)
           g.DrawText(cell.ShownText, cell.ResolvedFont, cell.ForeColor.IsEmpty || !item.Visible ? color : cell.ForeColor, cell.ContentBounds, cell.Alignment, TextTrimming.Ellipsis);
+        this.RaisePaint(this.PostPaint, g, cell, cell.Bounds);
       }
     }
+
+    this.RaisePaint(this.PostPaint, g, legend, legend.Bounds);
   }
 
   /// <summary>The heading, the headers, the striped rows and the lines between them.</summary>

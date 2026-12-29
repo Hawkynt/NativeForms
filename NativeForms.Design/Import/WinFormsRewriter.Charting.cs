@@ -94,6 +94,10 @@ internal sealed partial class WinFormsRewriter {
     (_, "AxisX" or "AxisY") when owner.EndsWith("Annotation", StringComparison.Ordinal) || owner == "AnnotationGroup" => "Axis",
     (_, "AnchorDataPoint") => "DataPoint",
     (_, "AnnotationGroup") => "AnnotationGroup",
+    ("ChartPaintEventArgs", "ChartGraphics") => "ChartGraphics",
+    ("ChartPaintEventArgs", "Chart") => "Chart",
+    ("ChartPaintEventArgs", "Position") => "ElementPosition",
+    ("ToolTipEventArgs", "HitTestResult") => "HitTestResult",
     ("Chart", "Printing") => "PrintingManager",
     ("ChartArea", "AxisX" or "AxisY" or "AxisX2" or "AxisY2") => "Axis",
     ("ChartArea", "Area3DStyle") => "ChartArea3DStyle",
@@ -163,7 +167,9 @@ internal sealed partial class WinFormsRewriter {
       return null;
 
     var name = node.Name.Identifier.ValueText;
-    var map = Mapping.FindProperty(owner, name) ?? Mapping.FindEvent(owner, name);
+    var map = node.Parent is InvocationExpressionSyntax call && call.Expression == node
+      ? Mapping.FindMethod(owner, name)
+      : Mapping.FindProperty(owner, name) ?? Mapping.FindEvent(owner, name);
     if (map is not { Kind: WinFormsMemberKind.Rename, Target: { } renamed })
       return null;
 
@@ -181,6 +187,10 @@ internal sealed partial class WinFormsRewriter {
     this.Record(node, node.Identifier.ValueText, $"Renamed to {renamed}.");
     return IdentifierName(renamed).WithTriviaFrom(node);
   }
+
+  /// <summary><c>e.ChartGraphics.Graphics</c>, the GDI+ surface of a chart's paint handler, whose type never resolves.</summary>
+  private bool IsChartingSurface(MemberAccessExpressionSyntax node)
+    => this.Charting && node.Name.Identifier.ValueText == "Graphics" && this.ChartingType(node.Expression) == "ChartGraphics";
 
   /// <summary>
   /// <c>SaveImage</c> with a GDI+ image format, whose encoders are the compatibility package's: the chart hands its
