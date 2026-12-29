@@ -2640,6 +2640,12 @@ strategy (may differ per platform; note exceptions inline).
         legend holds none of it; painting allocates nothing (`ChartLegendTests`, `PaintAllocationTests`, `WinFormsConversionTests`)
   - [x] Views, scroll bars and cursors (#1098): `ChartAxis.ScaleView` and `ScrollBar`, `ChartArea.CursorX`/`CursorY`, zoom by
         dragging, seven events; numbered points on a crowded axis are labelled in even steps
+  - [x] Looks of series and points (#1096, #1098): gradients, hatch patterns, shadows, marker and label frames, set on a
+        series or one point; a plain point carries nothing for it
+  - [x] Options by type, also as DataVisualization's custom properties (#1098): bar width, shading and groups, label
+        placement, spline tension, marker lines, pie turn, shading, outside labels, exploded and collected slices,
+        bubble scale, radar style, box plots of other series
+  - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
   - [ ] Series on `X2Axis` with a scale of its own (#1098)
   - [ ] Gradients and shadows of series and points (#1096)
   - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,

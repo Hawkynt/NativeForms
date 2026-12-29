@@ -66,14 +66,23 @@ public sealed class ScatterRenderer : ChartRenderer {
       return;
     }
 
+    // The bubbles of every series are to scale; the first series with options of its own sets it.
     var largest = 0d;
-    foreach (var series in context.Series)
+    var options = ChartSeriesOptions.Default;
+    foreach (var series in context.Series) {
+      if (ReferenceEquals(options, ChartSeriesOptions.Default))
+        options = series.OptionsOrDefault;
       foreach (var point in series.Points.Items)
         if (!point.IsEmpty)
           largest = Math.Max(largest, Math.Abs(point.Value(1, 0)));
+    }
 
-    var maxRadius = Math.Max(context.Scale(4), Math.Min(context.PlotArea.Width, context.PlotArea.Height) * BubbleMaxSize / 2);
-    var minRadius = context.Scale(3);
+    var smallest = double.IsNaN(options.BubbleScaleMin) ? 0 : options.BubbleScaleMin;
+    if (!double.IsNaN(options.BubbleScaleMax) && options.BubbleScaleMax > smallest)
+      largest = options.BubbleScaleMax;
+    var side = Math.Min(context.PlotArea.Width, context.PlotArea.Height);
+    var maxRadius = Math.Max(context.Scale(4), side * options.BubbleMaxSize / 200);
+    var minRadius = Math.Min(maxRadius, Math.Max(context.Scale(3), side * options.BubbleMinSize / 200));
     foreach (var series in context.Series) {
       var geometry = series.Geometry;
       var points = series.Points.Items;
@@ -83,12 +92,16 @@ public sealed class ScatterRenderer : ChartRenderer {
           continue;
 
         var pixel = context.ToPixel(context.PlotX(series, i), point.Y, series.YAxisType);
-        var share = largest > 0 ? Math.Sqrt(Math.Abs(point.Value(1, 0)) / largest) : 1;
+        var measure = Math.Abs(point.Value(1, 0));
+        var share = largest > smallest ? Math.Sqrt(Math.Clamp((measure - smallest) / (largest - smallest), 0, 1)) : 1;
         var radius = (int)Math.Round(minRadius + share * (maxRadius - minRadius));
         var box = new Rectangle(pixel.X - radius, pixel.Y - radius, radius * 2, radius * 2);
         geometry.AddMarker(pixel, box, point.Color.IsEmpty ? series.EffectiveColor : point.Color, i);
         geometry.AddHit(box, i);
-        context.AddLabel(series, i, pixel, box);
+        if (series.OptionsOrDefault.BubbleUseSizeForLabel && point.Label is null && (series.IsValueShownAsLabel || point.IsValueShownAsLabel || context.ShowDataLabels))
+          context.AddLabel(series, i, Chart.FormatNumber(point.Value(1, 0), point.LabelFormat), pixel, box);
+        else
+          context.AddLabel(series, i, pixel, box);
       }
     }
   }
@@ -110,9 +123,12 @@ public sealed class ScatterRenderer : ChartRenderer {
         var color = geometry.Colors[i];
         var pointIndex = geometry.MarkerPoints[i];
         var fill = WithAlpha(color, chart.IsHovered(series, pointIndex) ? 230 : 170);
+        var point = series.Points.Items[pointIndex];
+        if (series.ShadowOffset != 0)
+          graphics.FillEllipse(series.ShadowColor, geometry.Rects[i] with { X = geometry.Rects[i].X + context.Scale(series.ShadowOffset), Y = geometry.Rects[i].Y + context.Scale(series.ShadowOffset) });
         graphics.FillEllipse(fill, geometry.Rects[i]);
-        graphics.DrawEllipse(Outline(series, color), geometry.Rects[i]);
-        if (chart.IsSelected(series.Points.Items[pointIndex]))
+        graphics.DrawEllipse(point.BorderColor.IsEmpty ? Outline(series, color) : point.BorderColor, geometry.Rects[i]);
+        if (chart.IsSelected(point))
           graphics.DrawEllipse(context.Theme.SelectionBackground, Rectangle.Inflate(geometry.Rects[i], 2, 2), 2);
       }
     }

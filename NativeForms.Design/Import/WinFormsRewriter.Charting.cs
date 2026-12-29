@@ -118,6 +118,31 @@ internal sealed partial class WinFormsRewriter {
   private string? ChartingOwner(ExpressionSyntax expression)
     => this.ChartingType(expression) is { } type && !type.EndsWith("[]", StringComparison.Ordinal) ? ChartingSource + "." + type : null;
 
+  /// <summary>Settings by name (<c>series["FunnelStyle"]</c>) the charting package keeps but does not draw yet.</summary>
+  private static readonly HashSet<string> _undrawnChartSettings = new([
+    "PriceUpColor", "PriceDownColor", "OpenCloseStyle", "ShowOpenClose", "LabelValueType", "CircularLabelsStyle", "PolarDrawingStyle", "EmptyPointValue", "MinimumRelativePieSize",
+    "FunnelStyle", "FunnelLabelStyle", "FunnelNeckWidth", "FunnelNeckHeight", "FunnelMinPointHeight", "FunnelPointGap", "FunnelInsideLabelAlignment", "FunnelOutsideLabelPlacement",
+    "PyramidLabelStyle", "PyramidMinPointHeight", "PyramidPointGap", "PyramidInsideLabelAlignment", "PyramidOutsideLabelPlacement", "PyramidValueType", "CalloutLineColor",
+    "ErrorBarStyle", "ErrorBarCenterMarkerStyle", "ErrorBarSeries", "ErrorBarType", "UsedYValue", "UsedYValueHigh", "UsedYValueLow", "ProportionalSymbols", "NumberOfLinesInBreak",
+  ], StringComparer.OrdinalIgnoreCase);
+
+  /// <summary>Reports settings by name that have no effect yet, where the source writes the name.</summary>
+  private void NoteChartingSettings(AssignmentExpressionSyntax node) {
+    if (!this.Charting)
+      return;
+
+    IEnumerable<string> names = node.Left switch {
+      ElementAccessExpressionSyntax { ArgumentList.Arguments: [{ Expression: LiteralExpressionSyntax { Token.Value: string name } }], Expression: var owner }
+        when this.ChartingType(owner) is "Series" or "DataPoint" => [name],
+      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "CustomProperties", Expression: var owner }
+        when node.Right is LiteralExpressionSyntax { Token.Value: string all } && this.ChartingType(owner) is "Series" or "DataPoint" => all.Split(',').Select(static p => p.Split('=')[0].Trim()),
+      _ => [],
+    };
+    foreach (var name in names)
+      if (_undrawnChartSettings.Contains(name))
+        this.Record(node, $"\"{name}\"", "The setting is kept; the chart is drawn without it so far.", MigrationOutcome.Fallback);
+  }
+
   /// <summary>A renamed member of a chart element, or <see langword="null"/>.</summary>
   private SyntaxNode? ChartingRename(MemberAccessExpressionSyntax node) {
     if (!this.Charting || this.ChartingOwner(node.Expression) is not { } owner)

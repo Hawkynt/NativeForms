@@ -1316,6 +1316,23 @@ internal sealed class PaintAllocationTests {
     Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
   }
 
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Column)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Area)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Pie)]
+  public void Chart_points_with_gradients_patterns_and_shadows_repaint_allocates_nothing(Hawkynt.NativeForms.Charting.ChartType type) {
+    var chart = new Hawkynt.NativeForms.Charting.Chart { Bounds = new(0, 0, 480, 320), ChartType = type };
+    var series = chart.Series.Add("Sales");
+    series.Points.DataBindY(new[] { 3, 6, 2, 7 });
+    series.ShadowOffset = 3;
+    series.IsValueShownAsLabel = true;
+    series.LabelBackColor = System.Drawing.Color.Yellow;
+    series.LabelAngle = 30;
+    series.BackGradientStyle = Hawkynt.NativeForms.Charting.ChartGradientStyle.DiagonalLeft;
+    series.Points[1].BackHatchStyle = Hawkynt.NativeForms.Charting.ChartHatchStyle.Weave;
+    series.CustomProperties = "DrawingStyle=Cylinder, ShowMarkerLines=True, PieLabelStyle=Outside, PieDrawingStyle=SoftEdge, Exploded=True";
+    Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
+  }
+
   [Test]
   public void Chart_legend_table_and_turned_title_repaint_allocates_nothing() {
     var chart = new Hawkynt.NativeForms.Charting.Chart { Bounds = new(0, 0, 480, 320) };

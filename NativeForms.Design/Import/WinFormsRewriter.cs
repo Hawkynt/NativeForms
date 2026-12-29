@@ -315,6 +315,12 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return ParseExpression("global::" + mapped.Target + "." + member).WithTriviaFrom(node);
     }
 
+    // Enum.Parse by the name of a chart enum, which is another type now.
+    if (IsChartingSource(type) && Mapping.FindEnum(type!) is { } parsed && name is "Parse" or "TryParse" or "GetNames" or "GetValues" or "IsDefined" or "GetName") {
+      this.Record(node, node.ToString(), $"Use System.Enum.{name}; the names are those of {parsed.Target}.");
+      return ParseExpression("global::System.Enum." + name).WithTriviaFrom(node);
+    }
+
     if (type == Forms + ".Cursors") {
       var cursor = name switch { "WaitCursor" => "Wait", "Default" => "Arrow", _ => name };
       return ParseExpression("global::" + Toolkit + ".Cursors." + cursor).WithTriviaFrom(node);

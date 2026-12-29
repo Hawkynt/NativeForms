@@ -39,7 +39,7 @@ public enum SeasonalPeriod {
 /// What only some chart types know: <see cref="ChartSeries.Options"/>. Created when first asked for, so a
 /// series of a plain type carries none.
 /// </summary>
-public sealed class ChartSeriesOptions : ChartElement {
+public sealed partial class ChartSeriesOptions : ChartElement {
   internal static readonly ChartSeriesOptions Default = new();
 
   internal ChartSeriesOptions() { }

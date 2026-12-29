@@ -289,6 +289,8 @@ public partial class Chart {
   /// <summary>The tip text of a point, keywords filled in.</summary>
   internal string ToolTipText(ChartSeries series, int index) {
     var point = series.Points[index];
+    if (index == series.Geometry.CollectedPoint)
+      return series.Options.CollectedToolTip is { Length: > 0 } tip ? tip : series.Options.CollectedLegendText;
     if (!string.IsNullOrEmpty(point.ToolTip))
       return this.Expand(point.ToolTip, series, index, double.NaN);
     if (!string.IsNullOrEmpty(series.ToolTip))
@@ -297,7 +299,7 @@ public partial class Chart {
     var x = !string.IsNullOrEmpty(point.AxisLabel) ? point.AxisLabel
       : series.Indexed ? (index + 1).ToString(CultureInfo.CurrentCulture)
       : this.AreaOf(series).XAxis.FormatValue(point.XValue);
-    var y = series.Renderer?.DescribeValues(series, index) is { } described ? described : point.YValues.Length == 1 ? FormatNumber(point.Y, series.LabelFormat) : JoinValues(point.YValues, series.LabelFormat);
+    var y = series.Renderer?.DescribeValues(series, index) is { } described ? described : point.YValues.Length == 1 ? FormatNumber(point.Y, point.LabelFormat) : JoinValues(point.YValues, point.LabelFormat);
     return string.IsNullOrEmpty(series.Name) ? $"{x}: {y}" : $"{series.Name}\n{x}: {y}";
   }
 
@@ -307,7 +309,7 @@ public partial class Chart {
     if (point.Label is { } label)
       return this.Expand(label, series, index, percent);
 
-    return FormatNumber(point.Y, series.LabelFormat);
+    return FormatNumber(point.Y, point.LabelFormat);
   }
 
   private static string JoinValues(double[] values, string? format) {
@@ -359,10 +361,10 @@ public partial class Chart {
       }
 
       result.Append(keyword switch {
-        "VALY" or "VAL" => FormatNumber(point.Y, format ?? series.LabelFormat),
-        "VALY2" => FormatNumber(point.Value(1, double.NaN), format ?? series.LabelFormat),
-        "VALY3" => FormatNumber(point.Value(2, double.NaN), format ?? series.LabelFormat),
-        "VALY4" => FormatNumber(point.Value(3, double.NaN), format ?? series.LabelFormat),
+        "VALY" or "VAL" => FormatNumber(point.Y, format ?? point.LabelFormat),
+        "VALY2" => FormatNumber(point.Value(1, double.NaN), format ?? point.LabelFormat),
+        "VALY3" => FormatNumber(point.Value(2, double.NaN), format ?? point.LabelFormat),
+        "VALY4" => FormatNumber(point.Value(3, double.NaN), format ?? point.LabelFormat),
         "VALX" => series.Indexed && point.AxisLabel is { Length: > 0 } axisLabel ? axisLabel : FormatNumber(series.Indexed ? index + 1 : point.XValue, format),
         "PERCENT" => FormatNumber(double.IsNaN(percent) ? Percent(series, point) : percent, format ?? "P2"),
         "TOTAL" => FormatNumber(Total(series), format ?? series.LabelFormat),

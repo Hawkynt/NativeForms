@@ -31,8 +31,8 @@ The designer lists it in the toolbox under *Data & visualization*.
 
 | Type | What it is |
 |---|---|
-| `ChartSeries` | `Name`, `Points`, `ChartType` (`null` takes the chart's), `Color`, `BorderColor`, `LineWidth`, `LineStyle`, `ShowMarkers`, `MarkerStyle`, `MarkerSize`, `MarkerColor`, `ChartArea`, `Legend`, `LegendText`, `IsVisibleInLegend`, `IsValueShownAsLabel`, `LabelFormat`, `YAxisType` (primary or secondary value axis), `IsXValueIndexed`, `ToolTip`, `Visible`. |
-| `ChartPoint` | `XValue`, `YValues` (one value; high, low, open, close for financial types; value and size for bubbles), `AxisLabel`, `Label`, `LegendText`, `ToolTip`, `Color`, `MarkerStyle`, `IsValueShownAsLabel`, `IsEmpty`. |
+| `ChartSeries` | `Name`, `Points`, `ChartType` (`null` takes the chart's), `Color`, `BorderColor`, `LineWidth`, `LineStyle`, `ShowMarkers`, `MarkerStyle`, `MarkerSize`, `MarkerColor`, `ChartArea`, `Legend`, `LegendText`, `IsVisibleInLegend`, `IsValueShownAsLabel`, `LabelFormat`, `YAxisType` (primary or secondary value axis), `IsXValueIndexed`, `ToolTip`, `Visible`, the look below and `Options` for what only some types know. |
+| `ChartPoint` | `XValue`, `YValues` (one value; high, low, open, close for financial types; value and size for bubbles), `AxisLabel`, `Label`, `LegendText`, `ToolTip`, `Color`, `MarkerStyle`, `IsValueShownAsLabel`, `IsEmpty`, and the look below where it differs from its series. |
 | `ChartPointCollection` | `AddXY(x, y…)` (a string or date X becomes a category or date), `AddY(y…)`, `DataBindXY(xs, ys…)`, `DataBindY(ys…)`, typed `DataBind(items, x, y)` / `DataBindY(items, y)`. |
 | `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `X2Axis` (the categories once more at the opposite side, off until enabled), `BackColor`, `BorderColor`, `BorderWidth`, `Position` and `InnerPlotPosition` (percent; automatic until set), `Visible`, `CursorX`, `CursorY`, `Area3DStyle` (kept, but drawn flat so far) and the surface settings below. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
 | `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval` with `IntervalType` (a number or years to milliseconds) and `IntervalOffset`, `Enabled` (`Auto`, `True`, `False`), `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`, `Angle`, `IsStaggered`), `IsLabelAutoFit`, `LabelAutoFitStyle`, `LabelAutoFitMinFontSize`/`MaxFontSize`, `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `StripLines`, `CustomLabels`, `ScaleView`, `ScrollBar`, `Categories`, `Visible`. |
@@ -60,6 +60,29 @@ Areas, legends and titles share the settings of a surface: `BackGradientStyle` (
 `DiagonalLeft`, `DiagonalRight`, `HorizontalCenter`, `VerticalCenter`) runs from the back colour to `BackSecondaryColor`,
 `ShadowOffset` and `ShadowColor` cast a shadow, `BorderDashStyle` breaks the line around it. The chart has the two gradient
 settings itself. A title without a back colour casts the shadow of its letters.
+
+Series have a gradient, a shadow and a pattern (`BackHatchStyle`, the colour over `BackSecondaryColor`) too, markers a line
+around them (`MarkerBorderColor`, `MarkerBorderWidth`) and a `MarkerStep`, value labels a ground, a frame and a `LabelAngle`.
+A point has the same settings, with `BorderColor`, `BorderWidth`, `BorderDashStyle`, `MarkerSize`, `MarkerColor`,
+`LabelForeColor`, `LabelFormat` and `Font`; those it does not set are its series'.
+
+Shapes and labels follow `ChartSeries.Options`:
+
+| Options | What they do |
+|---|---|
+| `PointWidth`, `PixelPointWidth`, `MinPixelPointWidth`, `MaxPixelPointWidth`, `DrawSideBySide`, `StackedGroupName`, `DrawingStyle` | Width and shading (`Cylinder`, `Emboss`, `LightToDark`, `Wedge`) of bars; bars behind each other; stacks beside each other. |
+| `LabelPlacement` | Where value labels stand: around a point, inside a lying bar. |
+| `LineTension`, `ShowMarkerLines` | How far a spline swings; lines from the points of an area down to its base. |
+| `PieStartAngle`, `PieDrawingStyle`, `PieLabelStyle`, `PieLineColor`, `LabelsRadialLineSize`, `LabelsHorizontalLineSize`, `Exploded`, `HoleRatio` | Turn, shading, labels beside the pie, slices pulled out, the hole of a donut. |
+| `CollectedThreshold`, `CollectedLabel`, `CollectedLegendText`, `CollectedColor`, `CollectedToolTip`, `CollectedSliceExploded` | Small slices drawn as one. |
+| `BubbleMaxSize`, `BubbleMinSize`, `BubbleScaleMin`, `BubbleScaleMax`, `BubbleUseSizeForLabel` | How large bubbles are. |
+| `RadarDrawingStyle`, `RoundWeb` | A radar's series as area, line or markers; round rings. |
+| `BoxPlotSeries`, `BoxPlotPercentile`, `BoxPlotWhiskerPercentile`, `ShowAverage`, `ShowMedian`, `ShowUnusualValues` | Boxes worked out from other series, and what they show. |
+
+A point has `DrawingStyle`, `LabelPlacement`, `PieLabelStyle` and `Exploded` of its own.
+
+As in WinForms the options can be set as text: `series["PointWidth"] = "0.5"`, `point["Exploded"] = "true"` or
+`series.CustomProperties = "DrawingStyle=Cylinder, PointWidth=0.6"`. Names the chart does not know are kept with the element.
 
 Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.ChartArea = "Prices"`).
 
@@ -237,8 +260,11 @@ Painting, hover, selection and hit testing follow from that list.
 | `Series.XAxisType` | Not available: `X2Axis` shows the range of `XAxis` |
 | `TickMark.Size` is 1 percent | 0, which takes `MajorTickLength` in pixels |
 | `BorderDashStyle.NotSet` hides a line, whatever its width | A line shows when its `BorderWidth` is not 0; the importer sets 1 where a dash style was set without a width |
-| `BorderSkin.BorderDashStyle`, `BackImage` and `BackHatchStyle` | Not available: the line around a skin is solid |
-| Shadows and gradients of series and points, annotations, data manipulator, range bar, range column, polar, error bar and three line break types | Not available yet |
+| `BorderSkin.BorderDashStyle` | Not available: the line around a skin is solid |
+| `BackImage`, and `BackHatchStyle` of areas, legends and titles | Not available yet |
+| Custom properties of stock, funnel, pyramid, polar and error bar charts, `CircularLabelsStyle`, `EmptyPointValue` | Kept, but without effect so far; the import report names them |
+| `DoughnutRadius`, `AreaDrawingStyle=Circle` | `Options.HoleRatio`, `Options.RoundWeb` |
+| Annotations, data manipulator, range bar, range column, polar, error bar and three line break types | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and
 code and swaps the DataVisualization package for `Hawkynt.NativeForms.Charting`.

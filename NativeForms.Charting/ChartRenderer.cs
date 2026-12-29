@@ -155,7 +155,9 @@ public abstract class ChartRenderer {
   /// Draws a marker centred on <paramref name="center"/>; <paramref name="border"/> outlines it unless it is
   /// <see cref="Color.Empty"/>. Allocation-free: the vertices of the polygon shapes live on the stack.
   /// </summary>
-  protected internal static void DrawMarker(IGraphics graphics, Point center, ChartMarkerStyle style, int size, Color color, Color border) {
+  protected internal static void DrawMarker(IGraphics graphics, Point center, ChartMarkerStyle style, int size, Color color, Color border, int borderWidth = 1) {
+    if (borderWidth <= 0)
+      border = Color.Empty;
     ArgumentNullException.ThrowIfNull(graphics);
     var half = Math.Max(1, size / 2);
     var box = new Rectangle(center.X - half, center.Y - half, half * 2, half * 2);
@@ -166,12 +168,12 @@ public abstract class ChartRenderer {
       case ChartMarkerStyle.Circle:
         graphics.FillEllipse(color, box);
         if (!border.IsEmpty)
-          graphics.DrawEllipse(border, box);
+          graphics.DrawEllipse(border, box, borderWidth);
         return;
       case ChartMarkerStyle.Square:
         graphics.FillRectangle(color, box);
         if (!border.IsEmpty)
-          graphics.DrawRectangle(border, box);
+          graphics.DrawRectangle(border, box, borderWidth);
         return;
       case ChartMarkerStyle.Cross:
         graphics.DrawLine(color, box.Left, box.Top, box.Right, box.Bottom, 2);
@@ -182,7 +184,7 @@ public abstract class ChartRenderer {
         graphics.DrawLine(color, center.X, box.Top, center.X, box.Bottom, 2);
         return;
       default:
-        Fill(graphics, vertices[..MarkerCorners(vertices, center, style, half)], color, border);
+        Fill(graphics, vertices[..MarkerCorners(vertices, center, style, half)], color, border, borderWidth);
         return;
     }
   }
@@ -231,10 +233,10 @@ public abstract class ChartRenderer {
     }
   }
 
-  private static void Fill(IGraphics graphics, ReadOnlySpan<Point> vertices, Color color, Color border) {
+  private static void Fill(IGraphics graphics, ReadOnlySpan<Point> vertices, Color color, Color border, int borderWidth) {
     graphics.FillPolygon(color, vertices);
     if (!border.IsEmpty)
-      graphics.DrawPolygon(border, vertices);
+      graphics.DrawPolygon(border, vertices, borderWidth);
   }
 
   /// <summary>A colour with another alpha.</summary>
@@ -264,9 +266,21 @@ public abstract class ChartRenderer {
     if (geometry.LabelCount == 0)
       return;
 
-    var color = series.LabelForeColor.IsEmpty ? context.Theme.ControlText : series.LabelForeColor;
-    for (var i = 0; i < geometry.LabelCount; ++i)
-      graphics.DrawText(geometry.Labels[i], geometry.LabelFont, series.LabelForeColor.IsEmpty && !geometry.LabelInks[i].IsEmpty ? geometry.LabelInks[i] : color, geometry.LabelBounds[i], ContentAlignment.MiddleCenter);
+    for (var i = 0; i < geometry.LabelCount; ++i) {
+      var point = series.Points.Items[geometry.LabelPoints[i]];
+      var box = geometry.LabelBounds[i];
+      if (series.Look is not null || point.Look is not null) {
+        // The ground reaches a little beyond the text.
+        var ground = Rectangle.Inflate(box, context.Scale(2), context.Scale(1));
+        if (!point.LabelBackColor.IsEmpty)
+          graphics.FillRectangle(point.LabelBackColor, ground);
+        if (!point.LabelBorderColor.IsEmpty)
+          PointPainter.Frame(graphics, context, ground, point.LabelBorderColor, point.LabelBorderWidth, point.LabelBorderDashStyle);
+      }
+
+      var color = !point.LabelForeColor.IsEmpty ? point.LabelForeColor : geometry.LabelInks[i].IsEmpty ? context.Theme.ControlText : geometry.LabelInks[i];
+      Chart.PaintTurned(graphics, geometry.Labels[i], point.Look?.Font ?? geometry.LabelFont, color, box, point.LabelAngle);
+    }
   }
 
   /// <summary>Draws the stored markers of a series (one per hit box), the hovered one larger, selected ones ringed.</summary>
@@ -276,13 +290,15 @@ public abstract class ChartRenderer {
     ArgumentNullException.ThrowIfNull(series);
     var geometry = series.Geometry;
     var chart = context.Chart!;
-    var size = context.Scale(series.MarkerSize);
-    var border = context.Theme.FieldBackground;
+    var shadow = series.ShadowOffset == 0 ? 0 : Math.Sign(series.ShadowOffset) * context.Scale(Math.Abs(series.ShadowOffset));
+    var step = series.MarkerStep;
     for (var i = 0; i < geometry.MarkerCount; ++i) {
       var pointIndex = geometry.MarkerPoints[i];
       var point = series.Points.Items[pointIndex];
       var hovered = chart.IsHovered(series, pointIndex);
       var style = point.MarkerStyle ?? (series.HasMarkers ? series.MarkerStyle : fallback);
+      if (step > 1 && pointIndex % step != 0 && point.MarkerStyle is null)
+        style = ChartMarkerStyle.None;
       if (style == ChartMarkerStyle.None) {
         // A line without markers still shows which point the pointer rests on.
         if (!hovered)
@@ -291,10 +307,15 @@ public abstract class ChartRenderer {
         style = ChartMarkerStyle.Circle;
       }
 
-      var color = series.MarkerColor.IsEmpty ? geometry.Colors[i] : series.MarkerColor;
-      DrawMarker(graphics, geometry.Markers[i], style, hovered ? size + context.Scale(3) : size, color, border);
+      var size = context.Scale(point.MarkerSize);
+      var color = point.MarkerColor.IsEmpty ? geometry.Colors[i] : point.MarkerColor;
+      var border = point.MarkerBorderColor.IsEmpty ? context.Theme.FieldBackground : point.MarkerBorderColor;
+      var center = geometry.Markers[i];
+      if (shadow != 0)
+        DrawMarker(graphics, new(center.X + shadow, center.Y + shadow), style, size, series.ShadowColor, Color.Empty);
+      DrawMarker(graphics, center, style, hovered ? size + context.Scale(3) : size, color, border, context.Scale(point.MarkerBorderWidth));
       if (chart.IsSelected(point))
-        graphics.DrawEllipse(context.Theme.SelectionBackground, Rectangle.Inflate(new Rectangle(geometry.Markers[i], Size.Empty), size, size), 2);
+        graphics.DrawEllipse(context.Theme.SelectionBackground, Rectangle.Inflate(new Rectangle(center, Size.Empty), size, size), 2);
     }
   }
 
@@ -510,31 +531,49 @@ public sealed class ChartRenderContext {
   /// <summary>Measures text with the surface the layout runs on.</summary>
   public Size MeasureText(string text, Font font) => this.Chart!.Measure(text, font);
 
+  /// <summary>Whether the point, its series or the chart asks for a label.</summary>
+  internal bool Wants(ChartSeries series, int index)
+    => series.Points.Items[index] is { IsEmpty: false } point && (series.IsValueShownAsLabel || point.IsValueShownAsLabel || point.Label is not null || this.ShowDataLabels);
+
   /// <summary>
   /// Adds the data label of a point, when its series, the point or the chart asks for one, next to
   /// <paramref name="anchor"/> (a marker, the end of a bar) or centred in <paramref name="inside"/>.
   /// </summary>
   public void AddLabel(ChartSeries series, int index, Point anchor, Rectangle inside = default, double percent = double.NaN) {
     ArgumentNullException.ThrowIfNull(series);
-    var point = series.Points.Items[index];
-    if (!(series.IsValueShownAsLabel || point.IsValueShownAsLabel || point.Label is not null || this.ShowDataLabels) || point.IsEmpty)
+    if (!this.Wants(series, index))
       return;
 
     if (this.IsZoomed && !(inside.IsEmpty ? this.PlotArea.Contains(anchor) || anchor.X == this.PlotArea.Right || anchor.Y == this.PlotArea.Bottom && this.PlotArea.Left <= anchor.X && anchor.X <= this.PlotArea.Right : this.PlotArea.IntersectsWith(inside)))
       return; // beyond the part of the axis that is shown
 
     var text = this.Chart!.FormatLabel(series, index, percent);
+    this.AddLabel(series, index, text, anchor, inside);
+  }
+
+  /// <summary>Adds a label as <see cref="AddLabel(ChartSeries, int, Point, Rectangle, double)"/>, with a text of the renderer's.</summary>
+  internal void AddLabel(ChartSeries series, int index, string text, Point anchor, Rectangle inside) {
+    var point = series.Points.Items[index];
     if (text.Length == 0)
       return;
 
     var geometry = series.Geometry;
-    var size = this.MeasureText(text, geometry.LabelFont);
+    var size = Chart.Turned(this.MeasureText(text, point.Look?.Font ?? geometry.LabelFont), point.LabelAngle);
     var gap = this.Scale(4);
     var position = this.ShowDataLabels && !series.IsValueShownAsLabel && !point.IsValueShownAsLabel ? this.DataLabelPosition : ChartDataLabelPosition.Top;
     Rectangle box;
+    var placement = point.LabelPlacement;
     if (!inside.IsEmpty)
-      box = new(inside.Left + (inside.Width - size.Width) / 2, inside.Top + (inside.Height - size.Height) / 2, size.Width, size.Height);
-    else
+      box = new(placement == ChartLabelPlacement.Left ? inside.Left + gap : placement == ChartLabelPlacement.Right ? inside.Right - gap - size.Width : inside.Left + (inside.Width - size.Width) / 2, inside.Top + (inside.Height - size.Height) / 2, size.Width, size.Height);
+    else if (placement != ChartLabelPlacement.Auto) {
+      var x = placement is ChartLabelPlacement.Left or ChartLabelPlacement.TopLeft or ChartLabelPlacement.BottomLeft ? anchor.X - gap - size.Width
+        : placement is ChartLabelPlacement.Right or ChartLabelPlacement.TopRight or ChartLabelPlacement.BottomRight ? anchor.X + gap
+        : anchor.X - size.Width / 2;
+      var y = placement is ChartLabelPlacement.Top or ChartLabelPlacement.TopLeft or ChartLabelPlacement.TopRight ? anchor.Y - gap - size.Height
+        : placement is ChartLabelPlacement.Bottom or ChartLabelPlacement.BottomLeft or ChartLabelPlacement.BottomRight ? anchor.Y + gap
+        : anchor.Y - size.Height / 2;
+      box = new(x, y, size.Width, size.Height);
+    } else
       box = position switch {
         ChartDataLabelPosition.Center => new(anchor.X - size.Width / 2, anchor.Y - size.Height / 2, size.Width, size.Height),
         ChartDataLabelPosition.Bottom => new(anchor.X - size.Width / 2, anchor.Y + gap, size.Width, size.Height),
@@ -641,10 +680,14 @@ public sealed class SeriesGeometry {
   /// <summary>The font of the labels.</summary>
   public Font LabelFont;
 
+  /// <summary>The first point of a pie's collected slice, which stands for all of them, or -1.</summary>
+  internal int CollectedPoint = -1;
+
   /// <summary>Starts a layout pass: every count back to zero, the buffers kept.</summary>
   public void Reset() {
     this.PathCount = this.RunCount = this.FillCount = this.FillRunCount = 0;
     this.SegmentCount = this.MarkerCount = this.HitCount = this.LabelCount = 0;
+    this.CollectedPoint = -1;
   }
 
   /// <summary>Adds a vertex to <see cref="Path"/>.</summary>

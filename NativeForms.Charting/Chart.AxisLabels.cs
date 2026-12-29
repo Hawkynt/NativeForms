@@ -203,7 +203,7 @@ public partial class Chart {
   }
 
   /// <summary>The box around a text turned by <paramref name="angle"/> degrees.</summary>
-  private static Size Turned(Size size, int angle) {
+  internal static Size Turned(Size size, int angle) {
     if (angle == 0)
       return size;
     if (angle is 90 or -90)
@@ -241,18 +241,27 @@ public partial class Chart {
         for (var i = 0; i < lines.Length; ++i)
           g.DrawText(lines[i], layout.Font, color, new(box.X, box.Y + i * height, box.Width, height), ContentAlignment.MiddleCenter);
         break;
+      default:
+        PaintTurned(g, text, layout.Font, color, box, layout.Angle);
+        break;
+    }
+  }
+
+  /// <summary>Paints a text turned by <paramref name="angle"/> degrees in the box around it.</summary>
+  internal static void PaintTurned(IGraphics g, string text, Font font, Color color, Rectangle box, int angle) {
+    switch (angle) {
       case 0:
-        g.DrawText(text, layout.Font, color, box, ContentAlignment.MiddleCenter);
+        g.DrawText(text, font, color, box, ContentAlignment.MiddleCenter);
         break;
       case 90 or -90:
-        g.DrawTextRotated(text, layout.Font, color, box, layout.Angle > 0);
+        g.DrawTextRotated(text, font, color, box, angle > 0);
         break;
       default:
         // Around the centre of its box, which is the centre of the text; the box it is drawn in is large enough for any turn.
         var center = new System.Numerics.Vector2(box.X + box.Width / 2f, box.Y + box.Height / 2f);
         var room = box.Width + box.Height;
-        g.DrawText(text, layout.Font, color, new((int)center.X - room / 2, (int)center.Y - room / 2, room, room), ContentAlignment.MiddleCenter, TextTrimming.None,
-          System.Numerics.Matrix3x2.CreateRotation(layout.Angle * MathF.PI / 180, center));
+        g.DrawText(text, font, color, new((int)center.X - room / 2, (int)center.Y - room / 2, room, room), ContentAlignment.MiddleCenter, TextTrimming.None,
+          System.Numerics.Matrix3x2.CreateRotation(angle * MathF.PI / 180, center));
         break;
     }
   }

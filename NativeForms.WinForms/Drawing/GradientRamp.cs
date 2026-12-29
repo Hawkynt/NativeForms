@@ -1,3 +1,4 @@
+using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms.WinForms.Drawing;
 
 /// <summary>

@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// bar and pie charts, two for a bubble's position and size, four for a candle's high, low, open and
 /// close), plus what is shown for it. Unset appearance comes from the series.
 /// </summary>
-public class ChartPoint : ChartElement {
+public partial class ChartPoint : ChartElement {
   private double[] _yValues;
 
   /// <summary>A point at 0 with the value 0.</summary>
@@ -60,6 +60,9 @@ public class ChartPoint : ChartElement {
       this.Changed();
     }
   }
+
+  /// <summary>Takes values a layout pass worked out, without asking for another.</summary>
+  internal void SetValues(double[] values) => _yValues = values;
 
   /// <summary>Shorthand for <see cref="XValue"/>.</summary>
   public double X {
@@ -305,6 +308,12 @@ public sealed class ChartPointCollection : ChartElementCollection<ChartPoint> {
     ArgumentNullException.ThrowIfNull(items);
     ArgumentNullException.ThrowIfNull(y);
     this.Replace(items.Select(i => new ChartPoint(0, y(i))));
+  }
+
+  /// <summary>Adds a point a layout pass worked out, without asking for another.</summary>
+  internal void Fill(ChartPoint point) {
+    point.Parent = _series;
+    this.Items.Add(point);
   }
 
   private void Replace(IEnumerable<ChartPoint> points) {

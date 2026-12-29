@@ -30,9 +30,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\NativeForms.WinForms\Drawing\HatchTiles.cs" Link="Shared\HatchTiles.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="THIRD-PARTY-NOTICE.*.txt" Pack="true" PackagePath="\" />
+    <!-- The hatch tiles of Shared\HatchTiles.cs. -->
+    <None Include="..\NativeForms.WinForms\Drawing\THIRD-PARTY-NOTICE.wine.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>

@@ -112,8 +112,20 @@ public sealed class AreaRenderer : ChartRenderer {
 
       for (var r = 0; r < geometry.FillRunCount; ++r) {
         var polygon = geometry.FillRun(r);
-        if (polygon.Length >= 3)
-          graphics.FillPolygon(fill, polygon);
+        PointPainter.Shadow(graphics, context, polygon, series, true);
+        PointPainter.Polygon(graphics, polygon, fill, series);
+      }
+
+      if (series.OptionsOrDefault.ShowMarkerLines && !this.IsStacked) {
+        var baseline = context.Baseline(series.YAxisType);
+        var ink = series.BorderColor.IsEmpty ? Darken(series.EffectiveColor, 0.4f) : series.BorderColor;
+        for (var i = 0; i < geometry.MarkerCount; ++i) {
+          var at = geometry.Markers[i];
+          if (context.IsHorizontal)
+            graphics.DrawLine(ink, baseline, at.Y, at.X, at.Y, context.Scale(1), series.Dash);
+          else
+            graphics.DrawLine(ink, at.X, baseline, at.X, at.Y, context.Scale(1), series.Dash);
+        }
       }
 
       LineRenderer.DrawLines(context, graphics, series, series.BorderColor.IsEmpty ? series.EffectiveColor : series.BorderColor, false);
@@ -131,10 +143,19 @@ internal static class Stacking {
       if (s.YAxisType == axis)
         count = Math.Max(count, s.Points.Count);
 
+    for (var first = 0; first < series.Count; ++first) {
+      if (GroupOf(series, first) is var (_, _, leader) && leader != first)
+        continue; // the group was measured with its first series
+
+      MeasureGroup(series, series[first].OptionsOrDefault.StackedGroupName, count, axis, percent, ref min, ref max);
+    }
+  }
+
+  private static void MeasureGroup(ChartSeriesView series, string group, int count, ChartAxisType axis, bool percent, ref double min, ref double max) {
     for (var i = 0; i < count; ++i) {
       double positive = 0, negative = 0;
       foreach (var s in series)
-        if (s.YAxisType == axis && i < s.Points.Count) {
+        if (s.YAxisType == axis && i < s.Points.Count && s.OptionsOrDefault.StackedGroupName == group) {
           var value = ValueOf(s.Points.Items[i]);
           if (value >= 0)
             positive += value;
@@ -155,12 +176,44 @@ internal static class Stacking {
     }
   }
 
+  /// <summary>
+  /// The place of a series' group among the <see cref="ChartSeriesOptions.StackedGroupName"/>s before it, how many there
+  /// are up to it, and the first series of its own.
+  /// </summary>
+  public static (int Index, int Count, int Leader) GroupOf(ChartSeriesView series, int position) {
+    int groups = 0, index = 0, leader = 0;
+    for (var s = 0; s < series.Count && s <= position; ++s) {
+      var first = 0;
+      while (series[first].OptionsOrDefault.StackedGroupName != series[s].OptionsOrDefault.StackedGroupName)
+        ++first;
+      if (first == s)
+        ++groups;
+      if (s != position)
+        continue;
+
+      leader = first;
+      for (var before = 0; before < first; ++before)
+        if (GroupLeader(series, before))
+          ++index;
+    }
+
+    return (index, groups, leader);
+  }
+
+  /// <summary>Whether no series before this one is of its group.</summary>
+  private static bool GroupLeader(ChartSeriesView series, int position) {
+    for (var s = 0; s < position; ++s)
+      if (series[s].OptionsOrDefault.StackedGroupName == series[position].OptionsOrDefault.StackedGroupName)
+        return false;
+    return true;
+  }
+
   /// <summary>Where the <paramref name="index"/>th point of the <paramref name="position"/>th series starts and ends in its stack.</summary>
   public static (double Below, double Above) Range(ChartSeriesView series, int position, int index, ChartAxisType axis, bool percent) {
     var own = index < series[position].Points.Count ? ValueOf(series[position].Points.Items[index]) : 0;
     double below = 0, total = 0;
     for (var s = 0; s < series.Count; ++s) {
-      if (series[s].YAxisType != axis || index >= series[s].Points.Count)
+      if (series[s].YAxisType != axis || index >= series[s].Points.Count || series[s].OptionsOrDefault.StackedGroupName != series[position].OptionsOrDefault.StackedGroupName)
         continue;
 
       var value = ValueOf(series[s].Points.Items[index]);

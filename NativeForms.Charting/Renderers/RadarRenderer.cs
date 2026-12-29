@@ -63,11 +63,18 @@ public sealed class RadarRenderer : ShapeRenderer {
       shapes.Text(name, chart.Font, context.Theme.ControlText, new(x, y, width, size.Height));
     }
 
+    var round = false;
+    foreach (var series in context.Series)
+      round |= series.OptionsOrDefault.RoundWeb;
     for (var value = scale.Min + scale.Interval; value <= scale.Max + scale.Interval * 1e-9; value += scale.Interval) {
       var ring = (value - scale.Min) / (scale.Max - scale.Min) * radius;
-      for (var i = 0; i < spokes; ++i)
-        shapes.Vertex(ChartShapes.OnCircle(center, ring, 360.0 * i / spokes));
-      shapes.EndPolygon(-1, -1, default, grid);
+      if (round)
+        shapes.Circle(-1, -1, center, (int)Math.Round(ring), default, grid);
+      else {
+        for (var i = 0; i < spokes; ++i)
+          shapes.Vertex(ChartShapes.OnCircle(center, ring, 360.0 * i / spokes));
+        shapes.EndPolygon(-1, -1, default, grid);
+      }
     }
 
     for (var s = 0; s < context.Series.Count; ++s) {
@@ -83,14 +90,18 @@ public sealed class RadarRenderer : ShapeRenderer {
         }
 
       // A category the series has no value for is left out of the polygon instead of pulling it to the centre.
-      for (var i = 0; i < spokes; ++i)
-        if (points[i] >= 0)
-          shapes.Vertex(ChartShapes.OnCircle(center, values[i], 360.0 * i / spokes));
-      shapes.EndPolygon(s, -1, WithAlpha(series.EffectiveColor, 50), series.EffectiveColor, context.Scale(series.LineWidth));
+      var style = series.OptionsOrDefault.RadarDrawingStyle;
+      if (style != ChartRadarDrawingStyle.Marker) {
+        for (var i = 0; i < spokes; ++i)
+          if (points[i] >= 0)
+            shapes.Vertex(ChartShapes.OnCircle(center, values[i], 360.0 * i / spokes));
+        shapes.EndPolygon(s, -1, style == ChartRadarDrawingStyle.Line ? default : WithAlpha(series.EffectiveColor, 50), series.EffectiveColor, context.Scale(series.LineWidth));
+      }
+
       for (var i = 0; i < spokes; ++i)
         if (points[i] >= 0) {
           var at = ChartShapes.OnCircle(center, values[i], 360.0 * i / spokes);
-          shapes.Marker(s, points[i], at, series.HasMarkers ? series.MarkerStyle : ChartMarkerStyle.None, context.Scale(series.MarkerSize), this.ColorOf(series, points[i]), chart.BackColor);
+          shapes.Marker(s, points[i], at, series.HasMarkers ? series.MarkerStyle : style == ChartRadarDrawingStyle.Marker ? ChartMarkerStyle.Circle : ChartMarkerStyle.None, context.Scale(series.MarkerSize), this.ColorOf(series, points[i]), chart.BackColor);
           context.AddLabel(series, points[i], at);
         }
     }

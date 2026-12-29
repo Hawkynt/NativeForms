@@ -173,6 +173,57 @@ internal static class SurfacePainter {
     }
   }
 
+  /// <summary>As <see cref="Fill"/> for any polygon: the gradient runs over the box around it.</summary>
+  public static void FillPolygon(IGraphics g, ReadOnlySpan<Point> corners, Color back, ChartGradientStyle gradient, Color secondary) {
+    if (gradient == ChartGradientStyle.None) {
+      g.FillPolygon(back, corners);
+      return;
+    }
+
+    int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+    foreach (var corner in corners) {
+      left = Math.Min(left, corner.X);
+      top = Math.Min(top, corner.Y);
+      right = Math.Max(right, corner.X);
+      bottom = Math.Max(bottom, corner.Y);
+    }
+
+    if (right <= left || bottom <= top)
+      return;
+
+    var bounds = Rectangle.FromLTRB(left, top, right, bottom);
+    if (secondary.IsEmpty)
+      secondary = Color.White;
+    ReadOnlySpan<int> lengths = [corners.Length];
+    if (gradient == ChartGradientStyle.Center) {
+      const int side = 48;
+      Span<int> tile = stackalloc int[side * side];
+      for (var y = 0; y < side; ++y)
+        for (var x = 0; x < side; ++x) {
+          double dx = (x + 0.5) / side * 2 - 1, dy = (y + 0.5) / side * 2 - 1;
+          tile[y * side + x] = Mix(back, secondary, Math.Min(1, Math.Sqrt(dx * dx + dy * dy))).ToArgb();
+        }
+
+      g.FillPath(new PixelPattern(tile, side, side, new((float)bounds.Width / side, 0, 0, (float)bounds.Height / side, left, top)), corners, lengths);
+      return;
+    }
+
+    const int steps = 256;
+    Span<int> ramp = stackalloc int[steps];
+    var there = gradient is ChartGradientStyle.HorizontalCenter or ChartGradientStyle.VerticalCenter;
+    for (var i = 0; i < steps; ++i) {
+      var share = i / (steps - 1.0);
+      ramp[i] = Mix(back, secondary, there ? 1 - Math.Abs(2 * share - 1) : share).ToArgb();
+    }
+
+    var run = gradient switch {
+      ChartGradientStyle.LeftRight or ChartGradientStyle.VerticalCenter => new Matrix3x2((float)bounds.Width / steps, 0, 0, bounds.Height, left, top),
+      ChartGradientStyle.TopBottom or ChartGradientStyle.HorizontalCenter => new Matrix3x2(0, (float)bounds.Height / steps, bounds.Width, 0, left, top),
+      _ => Diagonal(bounds, steps, gradient == ChartGradientStyle.DiagonalRight),
+    };
+    g.FillPath(new PixelPattern(ramp, steps, 1, run), corners, lengths);
+  }
+
   /// <summary>The frame of a surface.</summary>
   public static void Frame(IGraphics g, Rectangle bounds, Color color, int width, ChartLineStyle dash) {
     if (dash == ChartLineStyle.Solid) {
@@ -220,6 +271,12 @@ internal static class SurfacePainter {
     for (var i = 0; i < steps; ++i)
       ramp[i] = Mix(start, end, i / (steps - 1.0)).ToArgb();
 
+    ReadOnlySpan<Point> corners = [bounds.Location, new(bounds.Right, bounds.Top), new(bounds.Right, bounds.Bottom), new(bounds.Left, bounds.Bottom)];
+    g.FillPath(new PixelPattern(ramp, steps, 1, Diagonal(bounds, steps, fromRight)), corners, [4]);
+  }
+
+  /// <summary>Lays a row of <paramref name="steps"/> colours along the diagonal of a rectangle.</summary>
+  private static Matrix3x2 Diagonal(Rectangle bounds, int steps, bool fromRight) {
     // The direction in which both corners beside the start lie equally far along.
     double width = bounds.Width, height = bounds.Height;
     var diagonal = Math.Sqrt(width * width + height * height);
@@ -228,9 +285,7 @@ internal static class SurfacePainter {
     var origin = new Vector2(fromRight ? bounds.Right : bounds.X, bounds.Y);
     var unit = length / steps;
     // The row of the ramp repeats sideways, so its height only has to be large.
-    var transform = new Matrix3x2((float)(across * unit), (float)(down * unit), (float)(-down * diagonal), (float)(across * diagonal), origin.X, origin.Y);
-    ReadOnlySpan<Point> corners = [bounds.Location, new(bounds.Right, bounds.Top), new(bounds.Right, bounds.Bottom), new(bounds.Left, bounds.Bottom)];
-    g.FillPath(new PixelPattern(ramp, steps, 1, transform), corners, [4]);
+    return new Matrix3x2((float)(across * unit), (float)(down * unit), (float)(-down * diagonal), (float)(across * diagonal), origin.X, origin.Y);
   }
 
   /// <summary>A colour between two, alpha included.</summary>

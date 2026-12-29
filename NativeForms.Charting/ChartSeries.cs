@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// A named sequence of <see cref="ChartPoint"/>s drawn as one <see cref="ChartType"/> in one
 /// <see cref="ChartArea"/>, listed in one <see cref="ChartLegend"/>.
 /// </summary>
-public class ChartSeries : ChartNamedElement {
+public partial class ChartSeries : ChartNamedElement {
   /// <summary>An unnamed series.</summary>
   public ChartSeries() => this.Points = new(this);
 

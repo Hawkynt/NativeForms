@@ -2604,6 +2604,37 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  // #1096, #1098
+  [Test]
+  public void Given_a_chart_with_styled_points_and_settings_by_name_Then_they_convert_and_undrawn_ones_are_named() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                series1.BackGradientStyle = System.Windows.Forms.DataVisualization.Charting.GradientStyle.TopBottom;
+                series1.BackHatchStyle = System.Windows.Forms.DataVisualization.Charting.ChartHatchStyle.Percent25;
+                series1.ShadowOffset = 3;
+                series1.CustomProperties = "DrawingStyle=Cylinder, PointWidth=0.6";
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.Series[0]["PieLabelStyle"] = "Outside";
+            chart1.Series[0].Points[0]["Exploded"] = "true";
+            chart1.Series[0].Points[0].MarkerSize += 2;
+            chart1.Series[0].Points[0].LabelBackColor = System.Drawing.Color.White;
+            chart1.Series[0].BorderDashStyle = (ChartDashStyle)ChartDashStyle.Parse(typeof(ChartDashStyle), Text);
+            if (chart1.Series[0].IsCustomPropertySet("PointWidth")) chart1.Series[0].DeleteCustomProperty("PointWidth");
+            chart1.Series[0]["FunnelStyle"] = "YIsWidth";
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    var all = string.Join("\n", result.Files.Values);
+    Assert.Multiple(() => {
+      Assert.That(all, Does.Contain("series1.CustomProperties = \"DrawingStyle=Cylinder, PointWidth=0.6\";").And.Contain("chart1.Series[0].Points[0][\"Exploded\"] = \"true\";")
+        .And.Contain("ChartHatchStyle.Percent25").And.Contain("System.Enum.Parse("));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item), Is.EqualTo((string[])["\"FunnelStyle\""]));
+    });
+  }
+
   // #1096: the settings are kept, the area is drawn flat so far.
   [Test]
   public void Given_a_chart_with_3D_settings_Then_they_are_kept_and_only_a_3D_area_is_a_loss() {

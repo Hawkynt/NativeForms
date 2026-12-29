@@ -29,8 +29,46 @@ public sealed class BoxPlotRenderer : ShapeRenderer {
   public override bool StartsFromZero => false;
 
   /// <inheritdoc/>
-  public override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)
-    => MeasureAllValues(context, axis, ref min, ref max);
+  public override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max) {
+    ArgumentNullException.ThrowIfNull(context);
+    foreach (var series in context.Series)
+      SumUp(series);
+    MeasureAllValues(context, axis, ref min, ref max);
+  }
+
+  /// <summary>Gives a series of <see cref="ChartSeriesOptions.BoxPlotSeries"/> its boxes: one per series named there.</summary>
+  private static void SumUp(ChartSeries series) {
+    var options = series.OptionsOrDefault;
+    if (options.BoxPlotSeries.Length == 0 || series.Chart is not { } chart)
+      return;
+
+    var names = options.BoxPlotSeries.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    for (var i = 0; i < names.Length; ++i) {
+      // "Series:Y2" names one of its values.
+      var colon = names[i].LastIndexOf(":Y", StringComparison.OrdinalIgnoreCase);
+      var part = colon > 0 && int.TryParse(names[i].AsSpan(colon + 2), out var digit) ? Math.Max(0, digit - 1) : 0;
+      if (chart.Series.FindByName(colon > 0 ? names[i][..colon] : names[i]) is not { } source || source == series)
+        continue;
+
+      var sorted = source.Points.Items.Where(static p => !p.IsEmpty).Select(p => p.Value(part, double.NaN)).Where(double.IsFinite).Order().ToArray();
+      if (sorted.Length == 0)
+        continue;
+
+      double box = options.BoxPlotPercentile, whisker = options.BoxPlotWhiskerPercentile;
+      double low = At(whisker), high = At(100 - whisker);
+      double[] values = [low, high, At(box), At(100 - box), sorted.Average(), At(50), .. options.ShowUnusualValues ? sorted.Where(v => v < low || v > high) : []];
+      if (i < series.Points.Count)
+        series.Points.Items[i].SetValues(values);
+      else
+        series.Points.Fill(new ChartPoint(0, values) { AxisLabel = names[i] });
+
+      double At(double percent) {
+        var place = (sorted.Length - 1) * percent / 100;
+        var below = (int)place;
+        return below + 1 < sorted.Length ? sorted[below] + (sorted[below + 1] - sorted[below]) * (place - below) : sorted[^1];
+      }
+    }
+  }
 
   /// <summary>Lower whisker, quartile, median, quartile and upper whisker.</summary>
   public override string? DescribeValues(ChartSeries series, int index) {
@@ -59,7 +97,7 @@ public sealed class BoxPlotRenderer : ShapeRenderer {
           this.BoxAndWhiskers(context, shapes, s, i, across, width);
 
         // Outliers belong to the shape: the same dot, smaller.
-        for (var o = 6; o < point.YValues.Length && this.ChartType == ChartType.BoxPlot; ++o)
+        for (var o = 6; o < point.YValues.Length && this.ChartType == ChartType.BoxPlot && series.OptionsOrDefault.ShowUnusualValues; ++o)
           if (double.IsFinite(point.YValues[o]))
             shapes.Circle(s, i, At(context, context.YToPixel(point.YValues[o], series.YAxisType), across), context.Scale(3), WithAlpha(this.ColorOf(series, i), 160), this.ColorOf(series, i));
 
@@ -90,12 +128,12 @@ public sealed class BoxPlotRenderer : ShapeRenderer {
     shapes.Line(s, -1, At(context, high, across - cap), At(context, high, across + cap), color, line);
     var fill = Mix(context.Chart!.BackColor, color, 0.45);
     shapes.Rectangle(s, index, Box(context, lower, upper, across, width), fill, series.BorderColor.IsEmpty ? color : series.BorderColor, line);
-    if (double.IsFinite(point.Value(5, double.NaN))) {
+    if (series.OptionsOrDefault.ShowMedian && double.IsFinite(point.Value(5, double.NaN))) {
       var median = context.YToPixel(point.YValues[5], series.YAxisType);
       shapes.Line(s, -1, At(context, median, across - width / 2), At(context, median, across + width / 2), context.Theme.ControlText, context.Scale(2));
     }
 
-    if (double.IsFinite(point.Value(4, double.NaN)))
+    if (series.OptionsOrDefault.ShowAverage && double.IsFinite(point.Value(4, double.NaN)))
       shapes.Marker(s, -1, At(context, context.YToPixel(point.YValues[4], series.YAxisType), across), ChartMarkerStyle.Diamond, context.Scale(8), context.Chart.BackColor, context.Theme.ControlText);
   }
 
