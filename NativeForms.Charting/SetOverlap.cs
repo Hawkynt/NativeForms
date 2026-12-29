@@ -11,5 +11,5 @@ public class SetOverlap : ChartPoint {
   }
 
   /// <summary>The names of the sets that overlap.</summary>
-  public IReadOnlyList<string> Sets { get; }
+  public IReadOnlyList<string> Sets { get; internal set; }
 }

@@ -130,6 +130,8 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 | Name | Description |
 |---|---|
 | `HitTest(x, y)` | What is under a point: `ChartHitTestResult` with `ElementType` (`DataPoint`, `DataPointLabel`, `Legend`, `LegendItem`, `LegendTitle`, `LegendHeader`, `Axis`, `AxisLabel`, `AxisTitle`, `TickMarks`, `Gridlines`, `StripLines`, `Title`, the parts of a scroll bar such as `ScrollBarThumbTracker`, `PlotArea`, `None`), the `Object` that was hit, the series and point index. |
+| `Serializer` | Saves the chart to XML, loads it and resets it, whole or in part: see [Files and templates](#files-and-templates). |
+| `LoadTemplate(file)` | Gives the chart the look of a template and leaves its data. |
 | `Animate()` | Shows the data in motion again, as after new data. |
 | `DataPointClicked` / `DataPointHovered` | A point was clicked or came under the pointer. |
 | `LegendItemClicked` | A legend item was clicked; unless handled, it hides or shows its series (or its slice). |
@@ -292,6 +294,32 @@ document.PrintPage += (_, e) => chart.Printing.PrintPaint(e.Graphics, new(100, 1
 `Printing.PrintDocument` prints the chart as large as the margins allow, in its proportions. A document set there
 instead prints what its own handlers draw.
 
+## Files and templates
+
+```csharp
+chart.Serializer.Save("sales.xml");
+chart.Serializer.Load("sales.xml");              // everything the chart had before is gone
+
+chart.Serializer.Content = ChartSerializationContents.Appearance;
+chart.Serializer.Reset();                        // plain again, the data stay
+
+chart.Serializer.SerializableContent = "Chart.Series, Series.*Color, *.Font";
+chart.LoadTemplate("SkyBlue.xml");
+```
+
+The files are those of `System.Windows.Forms.DataVisualization`, with its names, values and defaults, so either side reads
+what both know. What only NativeForms has (`ShowLegend`, `Options` of a series, points of their own kind such as
+`GanttTask`) is written under its own name; Windows Forms needs `IsUnknownAttributeIgnored` for it, or a file saved
+without. `Save` and `Load` take a file name, a stream, a text writer or reader, or an XML one.
+
+- `SerializableContent` and `NonSerializableContent` list `Class.Property`, each with a `*` at its start or end if need be;
+  the more exact entry wins. `Content` fills them for the data or the look.
+- `IsResetWhenLoading` (the default) first resets what is about to be loaded. Without it, elements of the same name keep
+  what the file does not say.
+- `IsTemplateMode` writes and reads templates: elements count by their order, or for all.
+- A name or a value the charts do not know throws an `InvalidOperationException`, unless `IsUnknownAttributeIgnored`.
+- The defaults, also of `Reset`, are those of Windows Forms: a column chart in `BrightPastel` without a legend.
+
 ## Differences from WinForms
 
 | WinForms (`System.Windows.Forms.DataVisualization.Charting`) | NativeForms |
@@ -319,6 +347,7 @@ instead prints what its own handlers draw.
 | Custom properties of stock, funnel, pyramid, polar and error bar charts, `CircularLabelsStyle` | Kept, but without effect so far; the import report names them |
 | `DoughnutRadius`, `AreaDrawingStyle=Circle` | `Options.HoleRatio`, `Options.RoundWeb` |
 | `PrintingManager` | `ChartPrinting` |
+| `ChartSerializer.Format` | Left out: files are always XML. `RangeBar`, `RangeColumn`, `Polar`, `ErrorBar` and `ThreeLineBreak` in a file are values the charts do not know yet |
 | `SaveImage(stream, ImageFormat)` | `SaveImage(stream, (picture, stream) => …)` with an encoder of the caller's |
 | `ChartImageFormat.Emf`, `EmfPlus`, `EmfDual` | Not available yet |
 | `AllowTextEditing` of annotations | Not available yet |

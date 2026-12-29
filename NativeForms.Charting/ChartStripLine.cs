@@ -156,6 +156,8 @@ public class ChartStripLine : ChartElement {
   /// <summary>The gradient, pattern and image of the band, or <see langword="null"/> without any.</summary>
   internal ChartSurfaceStyle? Surface => _surface;
 
+  internal ChartSurfaceStyle OwnSurface => _surface ??= new();
+
   private ChartSurfaceStyle? _surface;
 
   /// <summary>The colour of the line, or of the band's edges; <see cref="Color.Empty"/> takes the theme's text colour for a line and no edges for a band.</summary>

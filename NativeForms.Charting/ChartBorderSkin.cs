@@ -178,6 +178,8 @@ public sealed class ChartBorderSkin : ChartElement {
   /// <summary>The gradient, pattern and image of the frame, or <see langword="null"/> without any.</summary>
   internal ChartSurfaceStyle? Surface => _surface;
 
+  internal ChartSurfaceStyle OwnSurface => _surface ??= new();
+
   private ChartSurfaceStyle? _surface;
 
   /// <summary>The colour of the line around the frame.</summary>

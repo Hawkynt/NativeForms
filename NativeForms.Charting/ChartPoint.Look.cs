@@ -10,7 +10,7 @@ public partial class ChartPoint {
   /// <summary>The settings below, or <see langword="null"/> while none is used.</summary>
   internal ChartLook? Look => _look;
 
-  private ChartLook OwnLook => _look ??= new();
+  internal ChartLook OwnLook => _look ??= new();
 
   private void Change<T>(ref T storage, T value) {
     storage = value;

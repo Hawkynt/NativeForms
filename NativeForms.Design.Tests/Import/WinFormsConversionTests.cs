@@ -2836,6 +2836,33 @@ internal sealed class WinFormsConversionTests {
     Assert.That(result.Files["Report.cs"], Does.Contain("chart1.SaveImage(System.IO.Stream.Null, (__picture, __stream) => __picture.Save(__stream, ").And.Contain("PrintPaint(ev.Graphics, place)").And.Contain("PrintPaint(g.Surface, "));
   }
 
+  // #1098: charts saved to and loaded from XML, whole or in part, and templates.
+  [Test]
+  public void Given_a_chart_that_is_saved_as_xml_Then_it_converts_and_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            var memory = new System.IO.MemoryStream();
+            chart1.Serializer.Content = SerializationContents.Data;
+            chart1.Serializer.SerializableContent += ",*.ChartType,*.Title";
+            chart1.Serializer.NonSerializableContent = "*.Size";
+            chart1.Serializer.Save(memory);
+            Chart other = new Chart();
+            other.Serializer.IsResetWhenLoading = false;
+            other.Serializer.Load(memory);
+            ChartSerializer files = other.Serializer;
+            files.Content = SerializationContents.Appearance | SerializationContents.Data;
+            files.Format = SerializationFormat.Xml;
+            files.Reset();
+            other.LoadTemplate("SkyBlue.xml");
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+    Assert.That(result.Files["Report.cs"], Does.Contain("ChartSerializationContents.Data").And.Contain("ChartSerializer files").And.Contain("other.LoadTemplate(\"SkyBlue.xml\")"));
+  }
+
   // #1098: GDI+ drawing over the parts of a chart, tips of the application's own, points found and copied, items in order.
   [Test]
   public void Given_a_chart_with_paint_and_tip_handlers_Then_they_convert_and_compile() {

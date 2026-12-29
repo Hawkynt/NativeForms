@@ -102,6 +102,7 @@ internal sealed partial class WinFormsRewriter {
     ("ChartPaintEventArgs", "Position") => "ElementPosition",
     ("ToolTipEventArgs", "HitTestResult") => "HitTestResult",
     ("Chart", "Printing") => "PrintingManager",
+    ("Chart", "Serializer") => "ChartSerializer",
     ("ChartArea", "AxisX" or "AxisY" or "AxisX2" or "AxisY2") => "Axis",
     ("ChartArea", "Area3DStyle") => "ChartArea3DStyle",
     ("ChartArea", "Position" or "InnerPlotPosition") or ("Legend" or "Title", "Position") => "ElementPosition",

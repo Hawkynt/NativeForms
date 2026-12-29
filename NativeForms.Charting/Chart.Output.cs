@@ -18,6 +18,7 @@ public partial class Chart {
     public bool OnPaper;
 
     public ChartPrinting? Printing;
+    public ChartSerializer? Serializer;
   }
 
   private Output? _output;
