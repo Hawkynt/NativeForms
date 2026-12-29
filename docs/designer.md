@@ -2015,6 +2015,19 @@ import and names its file, line and column. Third-party types that no file maps 
 in the report, with the members the forms use. [The mapping-file reference](winforms-import-mapping-files.md)
 describes the format.
 
+### The toolkit packages of a converted project
+
+A converted project references the versions of the toolkit's packages that were packed together with the designer that converted it,
+for WinForms, WPF, WinUI, MAUI and WebForms projects alike. A release gives each package its own version before it packs them, and the
+build of `NativeForms.Design` reads those versions from the project files of the eight packages and compiles them in. An importer
+therefore writes code for exactly the packages it references. A nightly build is stamped the same way, but its packages are not
+on nuget.org: they are among the files of the nightly, to be used as a local feed.
+
+A designer built from a checkout has no such versions. It references the last released set, which `ToolkitPackages.cs` holds, and the
+report says of a package that was never released that it is not on nuget.org yet. Code that uses a member added since that release
+does not compile against it: pack the checkout into a local feed and set `ProjectImportOptions.PackageVersion`, one version for every
+package, which wins over both.
+
 ### Opening WPF, WinUI, MAUI and WebForms views
 
 Use **File > Open** to select a solution, C# project or a single `.xaml`, `.aspx` or `.ascx`
@@ -2144,7 +2157,7 @@ run. The converter writes that version through `ProjectImportOptions.PackageVers
 `NuGet.config` restores every `Hawkynt.NativeForms` package from the local feed into a restore cache
 in the same folder. Each run replaces the toolkit packages in that cache and keeps the others.
 A member mapped in the same change therefore compiles before its package is released. Without
-`PackageVersion` the converter references the released packages.
+`PackageVersion` the converter references [the packages released with it](#the-toolkit-packages-of-a-converted-project).
 
 The thirteen inputs are the five markup examples above, the following MIT-licensed WinForms examples, and five
 samples of the repository's own under `tests/import-corpus/local` for the shapes those lack.
