@@ -1,0 +1,275 @@
+xaml <Grid $><Grid.RowDefinitions><RowDefinition Height="2*"/></Grid.RowDefinitions></Grid> => Grid(RowDefinitions=[RowDefinition(Height=['2*'])])
+xaml <Button $ x:Name="ok" Content="OK" Width="80"/> => Button(x:Name=['ok'] Content=['OK'] Width=['80'])
+xaml <Button $>OK</Button> => Button(Content=['OK'])
+xaml <Button $><Button.Content>OK</Button.Content></Button> => Button(Content=['OK'])
+xaml <Button $ Button.Content="OK"/> => Button(Content=['OK'])
+xaml <Button $><Image/></Button> => Button(Content=[Image()])
+xaml <Button $><Button.ToolTip>Go</Button.ToolTip><Image/></Button> => Button(ToolTip=['Go'] Content=[Image()])
+xaml <Grid $><Button Grid.Row="1" Grid.Column="2"/></Grid> => Grid(Children=[Button(Grid.Row=['1'] Grid.Column=['2'])])
+xaml <Button $><Grid.Row>1</Grid.Row></Button> => Button(Grid.Row=['1'])
+xaml <StackPanel $ DockPanel.Dock="Top" Panel.ZIndex="3"><Button/><Button/></StackPanel> => StackPanel(DockPanel.Dock=['Top'] Panel.ZIndex=['3'] Children=[Button() Button()])
+xaml <StackPanel $><Panel.Background>Red</Panel.Background></StackPanel> => StackPanel(Background=['Red'])
+xaml <StackPanel $><StackPanel.Children><Button/></StackPanel.Children></StackPanel> => StackPanel(Children=[Button()])
+xaml <StackPanel $><Control.Background>Red</Control.Background></StackPanel> => StackPanel(Control.Background=['Red'])
+xaml <Button $ TextElement.FontSize="12" Control.FontSize="13"/> => Button(TextElement.FontSize=['12'] FontSize=['13'])
+xaml <Button $ FrameworkElement.Width="12"/> => Button(Width=['12'])
+xaml <ListBox $><ListBoxItem>One</ListBoxItem><ListBoxItem Content="Two"/></ListBox> => ListBox(Items=[ListBoxItem(Content=['One']) ListBoxItem(Content=['Two'])])
+xaml <ListBox $>One</ListBox> => ListBox(Items=['One'])
+xaml <Window $ x:Class="Store.Main" Title="Shop"><Grid/></Window> => Window(x:Class=['Store.Main'] Title=['Shop'] Content=[Grid()])
+xaml <Window $><Window.Resources><SolidColorBrush x:Key="b" Color="Red"/><Style x:Key="s" TargetType="Button"><Setter Property="Width" Value="10"/></Style></Window.Resources></Window> => Window(Resources=[SolidColorBrush(x:Key=['b'] Color=['Red']) Style(x:Key=['s'] TargetType=['Button'] Setters=[Setter(Property=['Width'] Value=['10'])])])
+xaml <Window $><Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="a.xaml"/></ResourceDictionary.MergedDictionaries><Style x:Key="s"/></ResourceDictionary></Window.Resources></Window> => Window(Resources=[ResourceDictionary(MergedDictionaries=[ResourceDictionary(Source=['a.xaml'])] Style(x:Key=['s']))])
+xaml <ResourceDictionary $><SolidColorBrush x:Key="b">Red</SolidColorBrush></ResourceDictionary> => ResourceDictionary(SolidColorBrush(x:Key=['b'] 'Red'))
+xaml <Style $ TargetType="Button"><Setter Property="Width"><Setter.Value>10</Setter.Value></Setter></Style> => Style(TargetType=['Button'] Setters=[Setter(Property=['Width'] Value=['10'])])
+xaml <Border $ x:Uid="u"><TextBlock Text="a"/></Border> => Border(x:Uid=['u'] Child=[TextBlock(Text=['a'])])
+xaml <TextBox $ xml:space="preserve" Text="a"/> => TextBox(x:space=['preserve'] Text=['a'])
+xaml <TextBox $ x:FieldModifier="private" xml:lang="de"/> => TextBox(x:FieldModifier=['private'] x:lang=['de'])
+xaml <Path $ Data="M0,0 L1,1"/> => Path(Data=['M0,0 L1,1'])
+xaml <Grid $><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><Button/></Grid> => Grid(ColumnDefinitions=[ColumnDefinition() ColumnDefinition(Width=['Auto'])] Children=[Button()])
+xaml <ComboBox $><ComboBox.ItemTemplate><DataTemplate><TextBlock/></DataTemplate></ComboBox.ItemTemplate></ComboBox> => ComboBox(ItemTemplate=[DataTemplate(Template=[TextBlock()])])
+xaml <x:Array $ Type="Button"><Button/></x:Array> => ArrayExtension(Type=['Button'] Items=[Button()])
+xaml <x:Null $/> => NullExtension()
+xaml <Button $><Button.Content><x:Static Member="SystemColors.HighlightBrush"/></Button.Content></Button> => Button(Content=[StaticExtension(Member=['SystemColors.HighlightBrush'])])
+xaml <Button $ Content="{Binding Title, Mode=TwoWay}"/> => Button(Content=[Binding(#0'Title' Mode=['TwoWay'])])
+xaml <Button $ Content="{Binding}"/> => Button(Content=[Binding()])
+xaml <Button $ Content="{ Binding   Title }"/> => Button(Content=[Binding(#0'Title')])
+xaml <Button $ Content="{Binding Path=Title,Mode=OneWay,ElementName=box}"/> => Button(Content=[Binding(Path=['Title'] Mode=['OneWay'] ElementName=['box'])])
+xaml <Button $ Content="{Binding Path = Title , Mode = OneWay}"/> => Button(Content=[Binding(Path=['Title'] Mode=['OneWay'])])
+xaml <Button $ Content="{Binding Items[0,1].Name}"/> => Button(Content=[Binding(#0'Items[0' #1'1].Name')])
+xaml <Button $ Content="{Binding Path=Items[0,1].Name}"/> => throws
+xaml <Button $ Content="{Binding Path=(Grid.Row)}"/> => Button(Content=[Binding(Path=['(Grid.Row)'])])
+xaml <Button $ Content="{Binding Path=(Grid.Row), Mode=OneWay}"/> => Button(Content=[Binding(Path=['(Grid.Row)'] Mode=['OneWay'])])
+xaml <Button $ Content="{Binding Path=Items[a b], Mode=OneWay}"/> => Button(Content=[Binding(Path=['Items[a b]'] Mode=['OneWay'])])
+xaml <Button $ Content="{Binding Title, Converter={StaticResource c}, ConverterParameter='a, b'}"/> => Button(Content=[Binding(#0'Title' Converter=[StaticResourceExtension(#0'c')] ConverterParameter=['a, b'])])
+xaml <Button $ Content='{Binding Title, ConverterParameter="it&apos;s"}'/> => Button(Content=[Binding(#0'Title' ConverterParameter=['it's'])])
+xaml <Button $ Content="{Binding Title, StringFormat={}{0:C}}"/> => Button(Content=[Binding(#0'Title' StringFormat=['{0:C}'])])
+xaml <Button $ Content="{Binding Title, StringFormat='{}{0:C}, net'}"/> => Button(Content=[Binding(#0'Title' StringFormat=['{0:C}, net'])])
+xaml <Button $ Content="{Binding Title, StringFormat=Total: {0:C}}"/> => Button(Content=[Binding(#0'Title' StringFormat=['Total: {0:C}'])])
+xaml <Button $ Content="{Binding Title, StringFormat=\{0:C\}}"/> => Button(Content=[Binding(#0'Title' StringFormat=['{0:C}'])])
+xaml <Button $ Content="{Binding Title, FallbackValue=a\,b}"/> => Button(Content=[Binding(#0'Title' FallbackValue=['a,b'])])
+xaml <Button $ Content="{Binding Title, FallbackValue='a\'b'}"/> => Button(Content=[Binding(#0'Title' FallbackValue=['a'b'])])
+xaml <Button $ Content="{Binding Title, FallbackValue=''}"/> => Button(Content=[Binding(#0'Title' FallbackValue=[''])])
+xaml <Button $ Content="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}, AncestorLevel=2}}"/> => Button(Content=[Binding(RelativeSource=[RelativeSource(#0'FindAncestor' AncestorType=[TypeExtension(#0'Window')] AncestorLevel=['2'])])])
+xaml <Button $ Content="{Binding RelativeSource={RelativeSource Self}, Path=Name}"/> => Button(Content=[Binding(RelativeSource=[RelativeSource(#0'Self')] Path=['Name'])])
+xaml <Button $ Background="{StaticResource b}" Foreground="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}"/> => Button(Background=[StaticResourceExtension(#0'b')] Foreground=[DynamicResourceExtension(StaticExtension(#0'SystemColors.HighlightBrushKey'))])
+xaml <Button $ Background="{StaticResource ResourceKey=b}"/> => Button(Background=[StaticResourceExtension(ResourceKey=['b'])])
+xaml <Button $ Content="{x:Null}" Tag="{x:Type Button}"/> => Button(Content=[NullExtension()] Tag=[TypeExtension(#0'Button')])
+xaml <Button $ Tag="{x:Type TypeName=Button}"/> => Button(Tag=[TypeExtension(TypeName=['Button'])])
+xaml <Button $ Tag="{x:Static Member=SystemColors.HighlightBrush}"/> => Button(Tag=[StaticExtension(Member=['SystemColors.HighlightBrush'])])
+xaml <Button $ Background="{TemplateBinding Background}"/> => Button(Background=[TemplateBindingExtension(#0'Background')])
+xaml <Button $ Tag="{x:Reference other}"/> => Button(Tag=[Reference(#0'other')])
+xaml <Button $ Content="{}{Binding}"/> => Button(Content=['{Binding}'])
+xaml <Button $ Content="{}"/> => Button(Content=[''])
+xaml <Button $ Content=" {Binding Title}"/> => Button(Content=[' {Binding Title}'])
+xaml <Button $ Content="a {Binding Title}"/> => Button(Content=['a {Binding Title}'])
+xaml <Button $>{Binding Title}</Button> => Button(Content=['{Binding Title}'])
+xaml <Button $ Content="{Binding Title"/> => throws
+xaml <Button $ Content="{Binding Title} x"/> => throws
+xaml <Button $ Content="{Binding Title}} "/> => throws
+xaml <Button $ Content="{Binding 'Title}"/> => throws
+xaml <Button $ Content="{Binding Ti'tle}"/> => throws
+xaml <Button $ Content="{Binding Title,}"/> => Button(Content=[Binding(#0'Title')])
+xaml <Button $ Content="{Binding ,Title}"/> => throws
+xaml <Button $ Content="{Binding Mode=}"/> => throws
+xaml <Button $ Content="{Binding Mode=OneWay, Title}"/> => throws
+xaml <Button $ Content="{"/> => throws
+xaml <Button $ Content="{ }"/> => throws
+xaml <Button $ Content="{Binding Path=Items[0}"/> => Button(Content=[Binding(Path=['Items[0'])])
+xaml <Button $ Content="{Binding Title, Mode=TwoWay ElementName=b}"/> => throws
+xaml <Button $ Content="{Binding Title, ConverterParameter={x:Null}, Mode=OneTime}"/> => Button(Content=[Binding(#0'Title' ConverterParameter=[NullExtension()] Mode=['OneTime'])])
+xaml <Button $ Content="{Binding Title, FallbackValue=a=b}"/> => throws
+xaml <Button $ Content="{Binding\nTitle,\n Mode=TwoWay}"/> => Button(Content=[Binding(#0'Title' Mode=['TwoWay'])])
+xaml <TextBlock $>Hello <Bold>world</Bold></TextBlock> => TextBlock(Inlines=['Hello ' Bold(Inlines=['world'])])
+xaml <TextBlock $>Hello <Bold>world</Bold> and <Italic>all</Italic>.</TextBlock> => TextBlock(Inlines=['Hello ' Bold(Inlines=['world']) ' and ' Italic(Inlines=['all']) '.'])
+xaml <TextBlock $>\n  Hello\n  <Bold> big  world </Bold>\n</TextBlock> => TextBlock(Inlines=['Hello ' Bold(Inlines=['big world'])])
+xaml <TextBlock $>a <LineBreak/> b</TextBlock> => TextBlock(Inlines=['a' LineBreak() 'b'])
+xaml <TextBlock $>a<LineBreak/>b</TextBlock> => TextBlock(Inlines=['a' LineBreak() 'b'])
+xaml <TextBlock $><Run>a</Run> <Run>b</Run></TextBlock> => TextBlock(Inlines=[Run(Text=['a']) ' ' Run(Text=['b'])])
+xaml <TextBlock $>\n<Run>a</Run>\n<Run>b</Run>\n</TextBlock> => TextBlock(Inlines=[Run(Text=['a']) ' ' Run(Text=['b'])])
+xaml <TextBlock $><Run> a </Run></TextBlock> => TextBlock(Inlines=[Run(Text=['a'])])
+xaml <TextBlock $> a  b </TextBlock> => TextBlock(Inlines=['a b'])
+xaml <TextBlock $>a <!-- note --> b</TextBlock> => TextBlock(Inlines=['a b'])
+xaml <TextBlock $>a<!-- note -->b</TextBlock> => TextBlock(Inlines=['ab'])
+xaml <TextBlock $>a <![CDATA[ b  c ]]> d</TextBlock> => TextBlock(Inlines=['a b c d'])
+xaml <TextBlock $ xml:space="preserve"> a  b </TextBlock> => TextBlock(x:space=['preserve'] Inlines=[' a  b '])
+xaml <TextBlock $ xml:space="preserve">\n a <Bold> b </Bold>\n</TextBlock> => TextBlock(x:space=['preserve'] Inlines=['\n a ' Bold(Inlines=[' b ']) '\n'])
+xaml <StackPanel $ xml:space="preserve"><TextBlock xml:space="default"> a  b </TextBlock></StackPanel> => StackPanel(x:space=['preserve'] Children=[TextBlock(x:space=['default'] Inlines=['a b'])])
+xaml <Button $>\n  Save  as\n</Button> => Button(Content=['Save as'])
+xaml <Button $>  </Button> => Button()
+xaml <StackPanel $>\n <Button/>\n <Button/>\n</StackPanel> => StackPanel(Children=[Button() Button()])
+xaml <TextBlock $><LineBreak/> <Bold>a</Bold></TextBlock> => TextBlock(Inlines=[LineBreak() Bold(Inlines=['a'])])
+xaml <TextBlock $>a <!-- x --> <Bold>b</Bold></TextBlock> => TextBlock(Inlines=['a ' Bold(Inlines=['b'])])
+xaml <TextBlock $><Bold>a</Bold><!-- x --> <!-- y --><Bold>b</Bold></TextBlock> => TextBlock(Inlines=[Bold(Inlines=['a']) ' ' Bold(Inlines=['b'])])
+xaml <TextBlock $>a <TextBlock.Foreground>Red</TextBlock.Foreground></TextBlock> => TextBlock(Inlines=['a'] Foreground=['Red'])
+xaml <TextBlock $><TextBlock.Foreground>Red</TextBlock.Foreground> a</TextBlock> => TextBlock(Foreground=['Red'] Inlines=['a'])
+xaml <Span $ xml:space="preserve"> <Bold>a</Bold> </Span> => Span(x:space=['preserve'] Inlines=[' ' Bold(Inlines=['a']) ' '])
+xaml <ListBox $ xml:space="preserve"> <ListBoxItem/> </ListBox> => ListBox(x:space=['preserve'] Items=[ListBoxItem()])
+xaml <Button $ xml:space="preserve">  </Button> => Button(x:space=['preserve'])
+xaml <StackPanel $ xml:space="preserve">\n <Button/>\n</StackPanel> => StackPanel(x:space=['preserve'] Children=[Button()])
+xaml <TextBlock $>日本\n語</TextBlock> => TextBlock(Inlines=['日本 語'])
+xaml <TextBlock $>日本 語</TextBlock> => TextBlock(Inlines=['日本 語'])
+xaml <TextBlock $>日本\n 語</TextBlock> => TextBlock(Inlines=['日本語'])
+xaml <TextBlock $>日本\n  語</TextBlock> => TextBlock(Inlines=['日本 語'])
+xaml <TextBlock $>ab\n cd</TextBlock> => TextBlock(Inlines=['ab cd'])
+xaml <TextBlock $>日本\nx</TextBlock> => TextBlock(Inlines=['日本 x'])
+xaml <TextBlock $>a\tb</TextBlock> => TextBlock(Inlines=['a b'])
+xaml <TextBlock $>a&#160; b</TextBlock> => TextBlock(Inlines=['a  b'])
+xaml <TextBlock $><TextBlock.Text> a  b </TextBlock.Text></TextBlock> => TextBlock(Text=['a b'])
+xaml <Button $><Button.Content>\n <Image/>\n</Button.Content></Button> => Button(Content=[Image()])
+xaml <Paragraph $>a <Span>b <Bold>c</Bold></Span> d</Paragraph> => Paragraph(Inlines=['a ' Span(Inlines=['b ' Bold(Inlines=['c'])]) ' d'])
+xaml <TextBlock $>a <Button/> b</TextBlock> => TextBlock(Inlines=['a ' Button() ' b'])
+xaml <TextBlock $><Bold>a</Bold> <Italic>b</Italic></TextBlock> => TextBlock(Inlines=[Bold(Inlines=['a']) ' ' Italic(Inlines=['b'])])
+xaml <ListBox $>\n a <ListBoxItem/> b\n</ListBox> => ListBox(Items=['a ' ListBoxItem() ' b'])
+xaml <TextBox $ Text=" a  b "/> => TextBox(Text=[' a  b '])
+xaml <TextBox $ Text="a&#10;b"/> => TextBox(Text=['a\nb'])
+xaml <Grid $ d:DesignWidth="300" Width="1"/> => Grid(Width=['1'])
+xaml <Grid $><d:Thing><Button/></d:Thing><Image/></Grid> => Grid(Children=[Image()])
+xaml <Grid $><mc:AlternateContent><mc:Choice Requires="x"><Button/></mc:Choice><mc:Fallback><Image/></mc:Fallback></mc:AlternateContent></Grid> => Grid(Children=[Button()])
+xaml <Grid $><mc:AlternateContent><mc:Choice Requires="d"><Button/></mc:Choice><mc:Fallback><Image/></mc:Fallback></mc:AlternateContent></Grid> => Grid(Children=[Image()])
+xaml <Grid $><mc:AlternateContent><mc:Choice Requires="d"><Button/></mc:Choice></mc:AlternateContent></Grid> => Grid()
+xaml <Grid $ mc:ProcessContent="d:Thing"><d:Thing><Button/></d:Thing></Grid> => Grid(Children=[Button()])
+xaml <Grid $ mc:ProcessContent="d:*"><d:Thing><Button/></d:Thing></Grid> => Grid(Children=[Button()])
+xaml <Grid $ mc:MustUnderstand="x"/> => Grid()
+Thickness 1 => 1 1 1 1
+Thickness 1,2 => 1 2 1 2
+Thickness 1 2 => 1 2 1 2
+Thickness 1,2,3 => throws
+Thickness 1,2,3,4 => 1 2 3 4
+Thickness 1 2 3 4 => 1 2 3 4
+Thickness 1, 2 ,3 , 4 => 1 2 3 4
+Thickness -1.5,2e1,0.25,.5 => -1.5 20 0.25 0.5
+Thickness 1,2,3,4,5 => throws
+Thickness 1in,1cm,1pt,1px => 96 37.795276 1.333333 1
+Thickness Auto,1 => NaN 1 NaN 1
+Thickness a => throws
+Thickness 1,,2 => throws
+Thickness  => throws
+CornerRadius 5 => 5 5 5 5
+CornerRadius 1,2,3,4 => 1 2 3 4
+CornerRadius 1,2 => throws
+CornerRadius a => throws
+GridLength Auto => Auto
+GridLength auto => Auto
+GridLength * => 1*
+GridLength 2* => 2*
+GridLength 2.5 * => 2.5*
+GridLength 0* => 0*
+GridLength 100 => 100
+GridLength 1in => 96
+GridLength  1.5cm  => 56.692913
+GridLength 10px => 10
+GridLength 10 px => 10
+GridLength -1 => -1
+GridLength x* => throws
+Length 10 => 10
+Length Auto => NaN
+Length 1.5in => 144
+Length 12pt => 16
+Length 2.54cm => 96
+Length 10PX => 10
+Length abc => throws
+Length 1,000 => 1000
+Color Red => #FFFF0000
+Color red => #FFFF0000
+Color  Red  => #FFFF0000
+Color Transparent => #00FFFFFF
+Color LightGoldenrodYellow => #FFFAFAD2
+Color RebeccaPurple => throws
+Color ActiveBorder => throws
+Color DarkGrey => throws
+Color #123 => #FF112233
+Color #8123 => #88112233
+Color #112233 => #FF112233
+Color #80112233 => #80112233
+Color #12 => throws
+Color #GG0000 => throws
+Color sc#1,0,0 => #FFFF0000
+Color sc#0.5,1,0.5,0 => #80FFBC00
+Color sc#0.2,0.2,0.2 => #FF7C7C7C
+Color rgb(1,2,3) => throws
+Brush CornflowerBlue => #FF6495ED
+Brush #80FF0000 => #80FF0000
+Brush nope => throws
+FontWeight Bold => 700
+FontWeight semibold => 600
+FontWeight DemiBold => 600
+FontWeight UltraLight => 200
+FontWeight Heavy => 900
+FontWeight ExtraBlack => 950
+FontWeight Regular => 400
+FontWeight 350 => 350
+FontWeight 1000 => throws
+FontWeight 0 => throws
+FontWeight Fat => throws
+FontFamily Segoe UI => Segoe UI
+FontFamily Segoe UI, Arial => Segoe UI, Arial
+Point 1,2 => 1,2
+Point 1 2 => 1,2
+Point -1.5,2e1 => -1.5,20
+Point 1 => throws
+Point 1,2,3 => throws
+Rect 1,2,3,4 => 1,2,3,4
+Rect 1 2 3 4 => 1,2,3,4
+Rect Empty => Empty
+Rect 1,2,3 => throws
+Rect 1,2,-3,4 => throws
+Duration 0:0:1 => 00:00:01
+Duration 0:0:0.5 => 00:00:00.5000000
+Duration Automatic => Automatic
+Duration Forever => Forever
+Duration 1 => 1.00:00:00
+Duration 1.2:3:4 => 1.02:03:04
+Duration forever => throws
+KeyTime 0:0:2 => 00:00:02
+KeyTime 50% => 0.5%
+KeyTime Uniform => Uniform
+KeyTime Paced => Paced
+KeyTime 150% => throws
+KeyTime x => throws
+TimeSpan 1:2:3.5 => 01:02:03.5000000
+TimeSpan 0:1 => 00:01:00
+TimeSpan 25:0:0 => 25.00:00:00
+Dock Left => Left
+Dock left => Left
+Dock Middle => throws
+Dock 1 => Top
+ModifierKeys Control => Control
+ModifierKeys Control,Shift => Control, Shift
+ModifierKeys Control, Shift => Control, Shift
+ModifierKeys None => None
+ModifierKeys Control|Shift => throws
+Geometry M0,0 L10,0 10,10 0,10 Z => EvenOdd M0,0 L10,0 L10,10 L0,10 Z
+Geometry M 10 20 30 40 50 60 => EvenOdd M10,20 L30,40 L50,60
+Geometry m10,20 30,40 l5,5 -5-5 => EvenOdd M10,20 L40,60 L45,65 L40,60
+Geometry F1 M0,0 L1,1 => Nonzero M0,0 L1,1
+Geometry F0M0,0L1,1 => EvenOdd M0,0 L1,1
+Geometry f1 M0,0 => throws
+Geometry F2 M0,0 => throws
+Geometry M0,0H10V20h-5v-5 => EvenOdd M0,0 L10,0 L10,20 L5,20 L5,15
+Geometry M0,0 H1 2 3 => EvenOdd M0,0 L1,0 L2,0 L3,0
+Geometry M0,0 C1,1 2,2 3,3 4,4 5,5 6,6 => EvenOdd M0,0 C1,1 2,2 3,3 C4,4 5,5 6,6
+Geometry M1,1 c1,1 2,2 3,3 => EvenOdd M1,1 C2,2 3,3 4,4
+Geometry M0,0 C1,2 3,4 5,6 S7,8 9,10 => EvenOdd M0,0 C1,2 3,4 5,6 C7,8 7,8 9,10
+Geometry M0,0 S7,8 9,10 => EvenOdd M0,0 C0,0 7,8 9,10
+Geometry M5,5 s1,1 2,2 3,3 4,4 => EvenOdd M5,5 C5,5 6,6 7,7 C8,8 10,10 11,11
+Geometry M0,0 Q1,2 3,4 T5,6 7,8 => EvenOdd M0,0 Q1,2 3,4 Q5,6 5,6 Q5,6 7,8
+Geometry M0,0 T5,6 => EvenOdd M0,0 Q0,0 5,6
+Geometry M1,1 q1,2 3,4 t5,6 => EvenOdd M1,1 Q2,3 4,5 Q6,7 9,11
+Geometry M0,0 A5,6 30 0 1 10,10 => EvenOdd M0,0 A5,6 30 0 1 10,10
+Geometry M0,0 A5,6 30 1 0 10,10 1 2 0 0 0 3 4 => EvenOdd M0,0 A5,6 30 1 0 10,10 A1,2 0 0 0 3,4
+Geometry M0,0 A5 6 0 01 10 10 => EvenOdd M0,0 A5,6 0 0 1 10,10
+Geometry M1,1 a5,5 0 1 1 2,2z => EvenOdd M1,1 A5,5 0 1 1 3,3 Z
+Geometry M0,0 L5,5 Z L1,1 => EvenOdd M0,0 L5,5 Z M0,0 L1,1
+Geometry M1,2 L5,5 z l1,1 => EvenOdd M1,2 L5,5 Z M1,2 L2,3
+Geometry M0,0 L1,1 M5,5 L6,6 => EvenOdd M0,0 L1,1 M5,5 L6,6
+Geometry M.5.5 L1e1-1 => EvenOdd M0.5,0.5 L10,-1
+Geometry M0,0 L1e-2,+3 => EvenOdd M0,0 L0.01,3
+Geometry  M 0 , 0 L 1 , 1  => EvenOdd M0,0 L1,1
+Geometry M0,,0 => throws
+Geometry M0,0 L1 => throws
+Geometry M0,0 L1,1, => throws
+Geometry L1,1 => throws
+Geometry M0,0 X1 => throws
+Geometry M0,0 A5,5 0 2 0 1,1 => throws
+Geometry M1,1 Z M2,2 => EvenOdd M1,1 Z M2,2
+Geometry M1,1Zm2,2 l1,1 => EvenOdd M1,1 Z M3,3 L4,4
+Geometry  => EvenOdd
