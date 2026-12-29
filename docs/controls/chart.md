@@ -117,6 +117,8 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 | `ColorPalette` | `ChartColorPalette` | `Theme` | The colours series take in turn: `Theme` derives them from the accent (pure colours in high contrast); the WinForms palettes (`BrightPastel`, `Bright`, `Pastel`, `Excel`, `Berry`, …) and `Custom` with `CustomColors`. |
 | `ShowLegend` | `bool` | `true` | Whether the implicit legend shows while `Legends` is empty. |
 | `BarsAtXValues` | `bool` | `false` | Columns, bars, stacks, range bars and box plots stand at their X values, numbers or dates, as wide as the smallest distance allows, instead of one slot each: weekends and other gaps show, `Interval` counts in values. Points without X values and logarithmic axes keep their slots. |
+| `StepsFromMinimum` | `bool` | `false` | With a `Minimum` and an `Interval` a value axis counts from the minimum (3, 8, 13) instead of from zero (5, 10, 15). |
+| `ShowEmptyAxes` | `bool` | `true` | Whether an area without a point to show keeps its axes, grid and strip lines; an axis that is `ChartAxisEnabled.True` always stays. |
 | `ShowDataLabels` / `DataLabelPosition` | `bool` / `ChartDataLabelPosition` | `false` / `Top` | Value labels on every point (a series' `IsValueShownAsLabel` does it for one). |
 | `DataLabelsShowNames` | `bool` | `false` | Value labels show a point's `AxisLabel` where it has one. |
 | `TitleFont` / `TitleColor`, `SubtitleFont` / `SubtitleColor` | `Font?` / `Color` | `null` / `Empty` | Look of the two headings; unset, the title is the chart's font larger and bold in the theme's text colour, the subtitle the chart's font in the muted one. |
@@ -414,6 +416,8 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | 3-D areas | Drawn with `ChartArea.Area3DStyle`; cursors and scroll bars are for flat areas |
 | `ForeColor` and `LineColor` of an axis, title or legend read black before they are set; `Series.Color` in a paint handler is the palette's | Empty, for the theme's; `Series.EffectiveColor` is the palette's. The importer writes both where drawing code reads them |
 | Columns, bars and box plots with X values stand at them, numbers or dates; `Interval` counts in values | One slot for each value, so nothing is left free between them; `Chart.BarsAtXValues` places them, and the importer sets it |
+| An area without points to show, as when all its series are disabled, has no axes, grid or strip lines | It keeps them, as an empty chart does, until `Chart.ShowEmptyAxes` is off, which the importer writes |
+| The steps of an interval start at the minimum set | At zero; at the minimum with `Chart.StepsFromMinimum`, which the importer sets |
 | `Titles.Add("Sales")` | Names the title; `Titles.Add(new ChartTitle("Sales"))` gives the text, which the importer writes |
 | A slice in the legend is named by `LegendText`, `Label`, `AxisLabel`, its X value, "Point 1" | By `LegendText`, `AxisLabel`, `Label`, its X value, its number |
 | `LegendItemOrder.SameAsSeriesOrder` turns the items round, `ReversedSeriesOrder` does not | As the names say; the importer swaps the two |

@@ -390,6 +390,8 @@ internal sealed partial class WinFormsRewriter {
       ("Palette", $"ColorPalette = global::{ChartingTarget}.ChartColorPalette.BrightPastel"),
       ("ShowLegend", "ShowLegend = false"),
       ("BarsAtXValues", "BarsAtXValues = true"),
+      ("StepsFromMinimum", "StepsFromMinimum = true"),
+      ("ShowEmptyAxes", "ShowEmptyAxes = false"),
     ],
     "Series" => [
       ("BorderWidth", "LineWidth = 1"),

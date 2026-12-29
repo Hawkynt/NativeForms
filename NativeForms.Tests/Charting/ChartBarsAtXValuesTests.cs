@@ -66,6 +66,34 @@ internal sealed class ChartBarsAtXValuesTests {
   }
 
   [Test]
+  public void Given_ABarBeyondTheRange_When_Drawn_Then_NeitherItNorItsLabelShows() {
+    var chart = Of(ChartType.Column, 1, 2, 9);
+    (chart.XAxis.Minimum, chart.XAxis.Maximum, chart.ShowDataLabels) = (0, 5, true);
+    ChartTypeTests.Paint(chart);
+    Assert.That(chart.Series[0].Geometry.MarkerCount, Is.EqualTo(2));
+  }
+
+  [TestCase(0.5, 1, 0.5, "1 2 3 4 5")]
+  [TestCase(3, 5, 0, "3 8 13")]
+  public void Given_AMinimumAndAnInterval_When_Drawn_Then_TheStepsStartAtTheMinimum(double minimum, double interval, double offset, string labels) {
+    var chart = Of(ChartType.Line, 1, 2, 3);
+    (chart.XAxis.Minimum, chart.XAxis.Maximum, chart.XAxis.Interval) = (minimum, interval == 1 ? 5.5 : 15, interval);
+    chart.XAxis.LabelStyle.IntervalOffset = offset;
+    chart.StepsFromMinimum = true;
+    ChartTypeTests.Paint(chart);
+    Assert.That(string.Join(' ', Labels(chart.XAxis)), Is.EqualTo(labels));
+  }
+
+  [Test]
+  public void Given_ATitleInsideThePiesArea_When_Drawn_Then_ItStandsBesideThePie() {
+    var chart = Of(ChartType.Pie, 1, 2);
+    chart.ChartAreas.Add("Area");
+    chart.Titles.Add(new ChartTitle("Sales") { DockedToChartArea = "Area", Docking = ChartDocking.Left });
+    ChartTypeTests.Paint(chart);
+    Assert.That(chart.Titles[0].Bounds.Right, Is.LessThan(chart.ChartAreas[0].Context.PlotArea.Left));
+  }
+
+  [Test]
   public void Given_ColumnsOverDates_When_DaysAreMissing_Then_TheirPlaceStaysFree() {
     var chart = Of(ChartType.Column);
     foreach (var day in new[] { 1, 2, 3, 8 })

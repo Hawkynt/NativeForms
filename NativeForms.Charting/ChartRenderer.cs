@@ -614,6 +614,9 @@ public sealed class ChartRenderContext {
     return series.IsXValueIndexed || this.Chart!.IsIndexed(series) ? index + 1 : point.XValue;
   }
 
+  /// <summary>Whether a bar at its X value stands outside the range of its axis, so that neither it nor its label shows.</summary>
+  internal bool IsBeyond(ChartSeries series, int index) => this.BarStep > 0 && this.PlotX(series, index) is var x && (x < this.XMin || x > this.XMax);
+
   /// <summary>The slot of a point in a categorical area.</summary>
   public int CategoryOf(ChartSeries series, int index) {
     ArgumentNullException.ThrowIfNull(series);

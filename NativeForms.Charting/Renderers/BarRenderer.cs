@@ -99,7 +99,7 @@ public sealed class BarRenderer : ChartRenderer {
       var group = width * lanes;
       for (var i = 0; i < points.Count; ++i) {
         var point = points[i];
-        if (point.IsEmpty || !double.IsFinite(point.Y))
+        if (point.IsEmpty || !double.IsFinite(point.Y) || context.IsBeyond(series, i))
           continue;
 
         var (from, to) = this.IsStacked

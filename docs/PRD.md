@@ -2766,6 +2766,8 @@ strategy (may differ per platform; note exceptions inline).
     (`SplineAreaChartTests`)
   - [x] `Chart.BarsAtXValues` (#1171): columns, bars, stacks, range bars and box plots at their X values, numbers or dates, instead
     of one slot each; set by the importer (`ChartBarsAtXValuesTests`)
+  - [x] `Chart.StepsFromMinimum` and `Chart.ShowEmptyAxes` (#1098): intervals counted from the minimum set, and no axes in an area
+    without points; both as in DataVisualization, set by the importer (`ChartBarsAtXValuesTests`, `ChartEmptyAreaTests`)
   - [x] `Options.SolidFill` (#1098): areas, ranges, radars and bubbles in the full colour of the series; set by the importer,
     also where the code gives a series its type at run time (`SplineAreaChartTests`, `WinFormsConversionTests`)
   - [x] Three line break charts (#1098): the rule of DataVisualization with `LinesInBreak`, the price by `UsedYValue`,

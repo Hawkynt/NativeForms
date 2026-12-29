@@ -773,6 +773,8 @@ internal static class ChartSchemas {
     .Value("ShowLegend", Flag, static o => o.ShowLegend, static (o, v) => o.ShowLegend = v)
     .Value("ShowDataLabels", Flag, static o => o.ShowDataLabels, static (o, v) => o.ShowDataLabels = v)
     .Value("BarsAtXValues", Flag, static o => o.BarsAtXValues, static (o, v) => o.BarsAtXValues = v)
+    .Value("StepsFromMinimum", Flag, static o => o.StepsFromMinimum, static (o, v) => o.StepsFromMinimum = v)
+    .Value("ShowEmptyAxes", Flag, static o => o.ShowEmptyAxes, static (o, v) => o.ShowEmptyAxes = v)
     .Value("DataLabelsShowNames", Flag, static o => o.DataLabelsShowNames, static (o, v) => o.DataLabelsShowNames = v)
     .Value("DataLabelPosition", ChartKinds.Choice<ChartDataLabelPosition>(), static o => o.DataLabelPosition, static (o, v) => o.DataLabelPosition = v)
     .Value("EnableTooltips", Flag, static o => o.EnableTooltips, static (o, v) => o.EnableTooltips = v)

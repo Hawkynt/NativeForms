@@ -90,7 +90,7 @@ public sealed class BoxPlotRenderer : ShapeRenderer {
       var width = context.Series.Count > 1 ? lane * 0.85 : lane;
       for (var i = 0; i < series.Points.Count; ++i) {
         var point = series.Points.Items[i];
-        if (!IsShown(point))
+        if (!IsShown(point) || context.IsBeyond(series, i))
           continue;
 
         var across = context.XToPixel(context.PlotX(series, i)) + offset;

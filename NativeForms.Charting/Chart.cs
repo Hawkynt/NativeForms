@@ -206,6 +206,37 @@ public partial class Chart : OwnerDrawnControl {
     }
   }
 
+  /// <summary>
+  /// Whether the steps of an interval start at the minimum given to a value axis, as in DataVisualization (3, 8, 13 from a
+  /// minimum of 3 in steps of 5), instead of at zero (5, 10, 15).
+  /// </summary>
+  public bool StepsFromMinimum {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.ModelChanged();
+    }
+  }
+
+  /// <summary>
+  /// Whether an area without a point to show, as when all its series are hidden, keeps its axes. Without them their grid,
+  /// strip lines, labels and titles are gone too, as in DataVisualization; background, border, titles, legends and
+  /// annotations stay, and so does an axis that is <see cref="ChartAxisEnabled.True"/>.
+  /// </summary>
+  public bool ShowEmptyAxes {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.ModelChanged();
+    }
+  } = true;
+
   /// <summary>Whether the labels of <see cref="ShowDataLabels"/> show a point's <see cref="ChartPoint.AxisLabel"/> instead of its value, where it has one.</summary>
   public bool DataLabelsShowNames {
     get => field;

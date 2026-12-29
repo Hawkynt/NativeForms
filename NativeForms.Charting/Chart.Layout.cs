@@ -241,7 +241,8 @@ public partial class Chart {
 
   private void LayoutInside(ChartArea area, Rectangle bounds, Font font) {
     this.LayoutPlot(area, bounds, font);
-    var plot = Rectangle.Inflate(area.Context.PlotArea, -this.Scale(4), -this.Scale(4));
+    // A pie is a circle in the middle of its area, whose sides are free.
+    var plot = Rectangle.Inflate(area.Context.UsesAxes ? area.Context.PlotArea : area.Context.Bounds, -this.Scale(4), -this.Scale(4));
     this.LayoutDocked(area, ref plot, font, true);
   }
 
@@ -668,6 +669,11 @@ public partial class Chart {
     y2.Layout.Shown = showSecondary;
     if (context.SplitsX && x2 is not null)
       x2.Layout.Shown = x2.Enabled != ChartAxisEnabled.False;
+    if (!this.ShowEmptyAxes && IsEmpty(context))
+      foreach (var axis in (ReadOnlySpan<ChartAxis?>)[x, y, y2, x2])
+        if (axis is not null && axis.Enabled != ChartAxisEnabled.True)
+          (axis.Layout.Shown, axis.Layout.Off) = (false, true);
+    showSecondary = y2.Layout.Shown;
     bounds = this.WithoutBars(bounds, area);
     context.Turn(false);
     x.Layout.Min = context.XMin;
@@ -684,6 +690,7 @@ public partial class Chart {
         (x2.Layout.Min, x2.Layout.Max) = (context.XMin, context.XMax);
       } else
         MirrorX(x2, x);
+      x2.Layout.Shown &= !x2.Layout.Off;
     }
 
     this.TickLabels(context, x);
@@ -865,6 +872,15 @@ public partial class Chart {
     (to.Interval, to.IntervalType) = second.Interval > 0
       ? (second.Interval, ChartIntervals.IsDate(second.IntervalType) ? second.IntervalType : ChartIntervalType.Number)
       : (from.Interval, from.IntervalType);
+  }
+
+  /// <summary>Whether no series of an area has a point.</summary>
+  private static bool IsEmpty(ChartRenderContext context) {
+    for (var g = 0; g < context.GroupCount; ++g)
+      foreach (var series in context.Groups[g].Series)
+        if (series.Points.Count > 0)
+          return false;
+    return true;
   }
 
   /// <summary>Whether a series runs along the first category axis.</summary>
