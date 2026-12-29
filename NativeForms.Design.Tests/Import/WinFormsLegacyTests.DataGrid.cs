@@ -80,8 +80,6 @@ internal sealed partial class WinFormsLegacyTests {
         customers.Rows.Add("Grace", "Arlington");
         customers.Rows.Add("Linus", "Helsinki");
         dataGrid1.SetDataBinding(data, "Customers");
-        dataGrid1.Expand(-1);
-        dataGrid1.NavigateTo(0, "Orders");
         dataGrid1.SubObjectsSiteChange(true);
         customerStyle.ReadOnly = true;
         dataGrid1.TableStyles[0].GridColumnStyles[1].Width = 90;
@@ -105,7 +103,6 @@ internal sealed partial class WinFormsLegacyTests {
       public void Pick(int row) { dataGrid1.Select(row); }
       public bool Picked(int row) => dataGrid1.IsSelected(row);
       public void Drop(int row) { dataGrid1.UnSelect(row); }
-      public bool Expanded => dataGrid1.IsExpanded(0);
       public bool Edit() => dataGrid1.BeginEdit(cityColumn, 1);
       public bool Abort() => dataGrid1.EndEdit(cityColumn, 1, true);
       public void Plain() { dataGrid1.ResetHeaderBackColor(); dataGrid1.ResetGridLineColor(); }
@@ -121,9 +118,6 @@ internal sealed partial class WinFormsLegacyTests {
   public void Given_CodeUsingDataGridMembers_When_Converted_Then_TheyRunOnTheDataGridView() {
     var result = Convert(MemberGridDesigner, MemberGridCode);
     Assert.That(result.UsesCompat, Is.True, "DataGridCell and the moved members come from the compatibility package");
-    var code = result.Files["Shop.cs"];
-    Assert.That(code, Does.Contain("\n    dataGrid1.Expand(-1);").And.Not.Match(@"#if WINFORMS_ORIGINAL\s+dataGrid1\.Expand"), "navigation is there and does nothing");
-    Assert.That(result.Report.Items.Single(i => i.Item == "DataGrid.Expand").Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
     var designer = result.Files["Shop.Designer.cs"];
     Assert.That(DesignDocument.Parse(designer).Diagnostics, Is.Empty, designer);
 
@@ -169,7 +163,6 @@ internal sealed partial class WinFormsLegacyTests {
       Assert.That(Call("Picked", 2), Is.True);
       Call("Drop", 2);
       Assert.That(Call("Picked", 2), Is.False);
-      Assert.That(Get("Expanded"), Is.False);
       grid.ReadOnly = false;
       Assert.That(Call("Edit"), Is.True, "BeginEdit(column style, row)");
       Assert.That(grid.IsEditing, Is.True);

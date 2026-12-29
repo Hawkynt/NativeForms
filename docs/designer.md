@@ -2337,8 +2337,8 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   `GetCellBounds(cell)`, `GetCurrentCellBounds`, `BeginEdit`/`EndEdit` with a column style,
   `IsSelected`/`UnSelect` and `IsExpanded`. A column's `WidthChanged`, `ReadOnlyChanged`, `AlignmentChanged` and
   `HeaderTextChanged` run from the grid's `ColumnWidthChanged`, `ColumnStateChanged`, `ColumnAlignmentChanged` and
-  `ColumnHeaderTextChanged` for that column, and `GridColumnStyles.CollectionChanged` is that of the grid's `Columns`. Navigation to related rows and parent
-  rows are dropped: `DataGridView` shows one table, so nothing would raise their events.
+  `ColumnHeaderTextChanged` for that column, and `GridColumnStyles.CollectionChanged` is that of the grid's `Columns`. The settings of
+  links and parent rows are dropped: `DataGridView` shows one table, and code that navigates keeps its grid.
   Code that works on a `DataGrid` directly, as a class deriving from it does, has its members converted the same way (#1124):
   `this[row, column]`, `CurrentRowIndex`, `Select(row)`, the colours, and overrides of `OnRowHeaderClick` and `OnScroll`. A
   `DataGridTableStyle` a method creates in a local variable and adds to the grid is the grid itself, and a column's
@@ -2346,11 +2346,13 @@ code-behind, so the reference pack is not needed. Each change is in the report w
 - **A `DataGrid` the project keeps** (#1135): code that uses what only the original has makes the project keep its grids, table styles and
   column styles, as the compatibility package's classes of these names. That is code that sets the caption, `AllowSorting` or
   `PreferredColumnWidth`, reads `ListManager` or the scroll bars, overrides an editing hook, adds table styles for several tables, binds a
-  relation (`Customers.Orders`) or derives a class from a column style. The report names what it was. The package's `DataGrid` is a
+  relation (`Customers.Orders`), navigates to related rows (`Expand`, `NavigateTo`, `Navigate` and the like), relates its tables while a
+  grid allows navigation (#1136) or derives a class from a column style. The report names what it was. The package's `DataGrid` is a
   `DataGridView`: it draws the caption inside its bounds, applies the table style of the table it shows, and lets a class deriving from a
   column style paint, read, edit and commit its cells in `Paint`, `GetColumnValueAtRow`, `Edit` and `Commit`. Its rows and its
-  current row are those of the `BindingContext`'s `CurrencyManager`. `Expand`, `NavigateTo` and the like are there and do
-  nothing: the grid shows one table, and the report marks each use.
+  current row are those of the `BindingContext`'s `CurrencyManager`. A row
+  with related rows expands to show a link per relation; a link leads to the related rows, with the row left as a parent row under the
+  caption and the caption's button leading back.
 Code-behind that calls the WinForms runtime API converts unguarded: `Application` (`DoEvents`,
 `StartupPath`, `ProductName`, `OpenForms`, `ThreadException`, `Idle`, `ApplicationExit`), `MessageBox.Show`
 with every overload including default button and options, `Invoke`/`BeginInvoke`/`EndInvoke`, the

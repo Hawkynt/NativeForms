@@ -27,10 +27,8 @@ internal static partial class WinFormsLegacy {
   /// <summary>The types only a kept grid has, so naming one keeps it.</summary>
   private static readonly FrozenSet<string> KeepingTypes = FrozenSet.ToFrozenSet(["DataGridTextBox", "GridTableStylesCollection", "GridColumnStylesCollection"], StringComparer.Ordinal);
 
-  /// <summary>The members that navigate to related rows, which the package's grid keeps without effect.</summary>
-  private static readonly FrozenSet<string> Navigation = FrozenSet.ToFrozenSet([
-    "Expand", "Collapse", "NavigateTo", "NavigateBack", "Navigate", "BackButtonClick", "ShowParentDetailsButtonClick",
-    "OnNavigate", "OnBackButtonClicked", "OnShowParentDetailsButtonClicked"], StringComparer.Ordinal);
+  /// <summary>The events a grid raises when it navigates to related rows.</summary>
+  private static readonly FrozenSet<string> Navigating = FrozenSet.ToFrozenSet(["Navigate", "BackButtonClick", "ShowParentDetailsButtonClick"], StringComparer.Ordinal);
 
   private static readonly Regex Keepable = new(@"\b(?:DataGrid\w*|StatusBarPanelClick\w*|PanelClick)\b", RegexOptions.CultureInvariant);
 
@@ -67,18 +65,9 @@ internal static partial class WinFormsLegacy {
         if (renamer.First is { } first)
           report.Add(new(file, first.GetLocation().GetLineSpan().StartLinePosition.Line + 1, "DataGrid", MigrationOutcome.Adjusted,
             $"The project keeps its DataGrid as that of {WinFormsMapping.CompatPackage}, a DataGridView with what the code uses of the original: {string.Join(", ", needs.Reasons.Take(5))}{(needs.Reasons.Count > 5 ? ", …" : "")}."));
-        foreach (var (line, item) in Navigates(root))
-          report.Add(new(file, line, item, MigrationOutcome.NeedsAttention, "The grid shows one table and does not navigate to related rows: the member is there, and nothing happens. Show the related table in a grid of its own."));
       }
     }
     return new(needs.Reasons.Count > 0, needs.KeepsPanels, naming);
-
-    IEnumerable<(int, string)> Navigates(CompilationUnitSyntax root)
-      => root.DescendantTokens().Where(t => t.IsKind(SyntaxKind.IdentifierToken) && Navigation.Contains(t.ValueText))
-        .Select(t => (Line: t.GetLocation().GetLineSpan().StartLinePosition.Line + 1, t.ValueText))
-        .Where(t => trial.Items.Any(i => i.File == root.SyntaxTree.FilePath && i.Line == t.Line && (i.Item == t.ValueText || i.Item.StartsWith("DataGrid.", StringComparison.Ordinal) && i.Item.EndsWith("." + t.ValueText, StringComparison.Ordinal)))
-          || t.ValueText.StartsWith("On", StringComparison.Ordinal) && needs.Reasons.Contains(t.ValueText))
-        .Select(t => (t.Line, "DataGrid." + t.ValueText)).Distinct().ToList();
   }
 
   private sealed partial class Project {
@@ -122,7 +111,39 @@ internal static partial class WinFormsLegacy {
               && (name.Parent is QualifiedNameSyntax { Left: var left } ? left.ToString().Replace("global::", "", StringComparison.Ordinal) + "." == Forms : usesForms))
             this.KeepGrids(name.Identifier.ValueText);
       }
+      this.FindNavigation(trees);
     }
+
+    /// <summary>
+    /// Grids that navigate (#1136): one whose navigation InitializeComponent subscribes to, and any the user may navigate in
+    /// while the project's code relates tables, since the grid then shows links to the related rows by itself.
+    /// </summary>
+    private void FindNavigation(IReadOnlyList<SyntaxTree> trees) {
+      foreach (var model in this.Classes.Values)
+        foreach (var (field, handled) in model.Handlers.Keys)
+          if (Navigating.Contains(handled) && model.Fields.GetValueOrDefault(field) == Kind.DataGrid)
+            this.KeepGrids(handled);
+
+      if (trees.Any(tree => tree.GetRoot().DescendantNodes().Any(RelatesTables))
+          && this.Classes.Values.Any(model => model.Fields.Any(field => field.Value == Kind.DataGrid && !StaysOnItsTable(model, field.Key))))
+        this.KeepGrids("related tables");
+    }
+
+    /// <summary>Whether code makes a relation between two tables: <c>new DataRelation(…)</c> or <c>data.Relations.Add(…)</c>.</summary>
+    private static bool RelatesTables(SyntaxNode node) => node is ObjectCreationExpressionSyntax { Type: var type } && Simple(type.ToString()) == "DataRelation"
+      || node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Add" or "AddRange", Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Relations" } } };
+
+    /// <summary>Whether a class sets <c>AllowNavigation = false</c> on a grid of its own.</summary>
+    private static bool StaysOnItsTable(ClassModel model, string grid)
+      => model.Parts.SelectMany(part => part.Type.DescendantNodes().OfType<AssignmentExpressionSyntax>()).Any(assignment => assignment.Right.IsKind(SyntaxKind.FalseLiteralExpression) && assignment.Left switch {
+        MemberAccessExpressionSyntax { Name.Identifier.ValueText: "AllowNavigation", Expression: var owner } => model.FieldOf(owner) == grid,
+        IdentifierNameSyntax { Identifier.ValueText: "AllowNavigation" } => assignment.Parent?.Parent?.Parent switch {
+          AssignmentExpressionSyntax { Left: var created } => model.FieldOf(created) == grid,
+          EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax { Identifier.ValueText: var declared } } => declared == grid,
+          _ => false,
+        },
+        _ => false,
+      });
 
     /// <summary>The modern type a removed one becomes: a kept panel click's arguments and handler type are the package's.</summary>
     public bool Successor(string legacy, out string successor) {

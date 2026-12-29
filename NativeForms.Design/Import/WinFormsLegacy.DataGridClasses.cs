@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.Design;
 // Classes deriving from DataGrid, and the grids code sets up itself (#1124).
 internal static partial class WinFormsLegacy {
   private const string NoCaption = "A DataGridView has no caption; put a Label above the grid.";
-  private const string OneTable = "DataGridView shows one table and no links to related rows, so nothing calls it.";
+  private const string OneTable = "DataGridView shows one table and does not navigate to related rows.";
   private const string Painted = "DataGridView draws and edits its cells itself; handle CellBeginEdit, CellPainting or EditingControlShowing.";
   private const string Scrolled = "DataGridView scrolls itself; use its ScrollBars, FirstDisplayedScrollingRowIndex and Scroll.";
 
@@ -23,6 +23,8 @@ internal static partial class WinFormsLegacy {
     ["VertScrollBar"] = Scrolled, ["HorizScrollBar"] = Scrolled, ["GridHScrolled"] = Scrolled, ["GridVScrolled"] = Scrolled,
     ["ListManager"] = "DataGridView has no CurrencyManager; use SelectedRowIndex, or the Position of a BindingSource as the DataSource.",
     ["ColumnStartedEditing"] = Painted, ["CreateGridColumn"] = Painted,
+    ["Expand"] = OneTable, ["Collapse"] = OneTable, ["IsExpanded"] = OneTable, ["NavigateTo"] = OneTable, ["NavigateBack"] = OneTable,
+    ["Navigate"] = OneTable, ["BackButtonClick"] = OneTable, ["ShowParentDetailsButtonClick"] = OneTable,
   }.ToFrozenDictionary(StringComparer.Ordinal);
 
   /// <summary>Overridable DataGrid members no DataGridView member stands for, and why.</summary>
