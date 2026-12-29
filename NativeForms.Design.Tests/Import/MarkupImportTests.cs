@@ -259,6 +259,35 @@ internal sealed class MarkupImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Given_WhatStaysOutForGood_When_Imported_Then_TheReportSaysWhy() {
+    var (_, result) = await this.View($"""
+      <Window {Wpf}><StackPanel>
+        <Button Content="a" SnapsToDevicePixels="True"/>
+        <Button Content="b" TextOptions.TextFormattingMode="Display"/>
+        <Viewport3D/>
+      </StackPanel></Window>
+      """);
+    var left = result.Report.Items.Where(static i => i.Line > 1).Where(static i => i.Outcome is MigrationOutcome.Adjusted or MigrationOutcome.Fallback).Select(static i => (i.Line, i.Outcome, i.Detail));
+    Assert.That(left, Is.EquivalentTo(new[] {
+      (2, MigrationOutcome.Adjusted, "Left out: The toolkit places and draws on whole pixels."),
+      (3, MigrationOutcome.Adjusted, "Left out: A hint on how WPF renders or measures, without another look."),
+      (4, MigrationOutcome.Fallback, "Viewport3D → Panel. A 3-D scene; the toolkit draws in two dimensions."),
+    }));
+  }
+
+  [Test]
+  public async Task Given_WhatIsNotConvertedYet_When_Imported_Then_ThePlaceholderNamesTheIssue() {
+    var (_, result) = await this.View($"""
+      <Window {Wpf}><StackPanel>
+        <TabControl/>
+        <Slider Orientation="Vertical"/>
+      </StackPanel></Window>
+      """);
+    Assert.That(result.Report.Items.Single(static i => i.Line == 2).Detail, Is.EqualTo("TabControl → Panel. Not converted yet (#482)."));
+    Assert.That(Attention(result), Does.Contain("3 Orientation"));
+  }
+
+  [Test]
   public async Task Given_ABrokenViewAmongOthers_When_Imported_Then_ItIsReportedAndTheOthersAreConverted() {
     this.Write("Store.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>");
     this.Write("Broken.xaml", $"<Window {Wpf}>\n<Grid></Window>");

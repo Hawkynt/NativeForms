@@ -43,8 +43,9 @@ internal sealed class GeneratedFileListTests {
                  "docs/screenshots/01-basics.png", "docs/screenshots/backends/00-basics.png",
                  "NativeForms.Core/README.md", "NativeForms.Core/REFERENCE.md", "NativeForms.Designer/README.md",
                  "docs/winforms-import.md", "docs/winforms-import-third-party.md", "docs/import-corpus-coverage.md",
-                 "docs/winforms-api-coverage.md",
+                 "docs/winforms-api-coverage.md", "docs/wpf-import.md",
                  "NativeForms.Design.Tests/Import/WinFormsCoverage.baseline", "NativeForms.Design.Tests/Import/WinFormsApiCoverage.baseline",
+                 "NativeForms.Design.Tests/Import/WpfCoverage.baseline",
                })
         Assert.That(list.Matches(generated), Is.True, generated);
       foreach (var written in new[] { "README.md", "docs/README.md", "templates/README.md", "docs/designer.md", "docs/PRD.md", "tests/import-corpus/visual.txt" })
