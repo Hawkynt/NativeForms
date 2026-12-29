@@ -166,6 +166,15 @@ internal sealed class SealedTypesTests {
   }
 
   [Test]
+  public void Given_AnItemReadingItsOwnCells_When_Converted_Then_TheyStillStartWithItsText() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Item.cs"] = "using System.Windows.Forms;\npublic class NoteItem : ListViewItem {\n  public void Fill() { SubItems.Add(\"b\"); SubItems[1].Text = SubItems[0].Text + this.SubItems.Count + base.SubItems[1].Text; }\n}\n",
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Assert.That(result.Files["Item.cs"], Does.Contain("Cells.Add(\"b\"); Cells[1].Text = Cells[0].Text + this.Cells.Count + base.Cells[1].Text;"));
+    WinFormsConversionTests.Compile(result.Files);
+  }
+
+  [Test]
   public void Given_AClassInTwoParts_When_ItsBaseIsSealed_Then_BothGoAndTheEntryNamesTheWayOut() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Row.cs"] = "using System.Windows.Forms;\nnamespace Demo;\n/// <summary>A row.</summary>\npublic partial class NoteRow : DataGridViewRow {\n  public string Note;\n}\npublic class Other { }\n",

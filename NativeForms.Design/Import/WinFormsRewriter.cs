@@ -301,6 +301,11 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       this.Record(node, node.Identifier.ValueText, $"Renamed to {renamedEvent}.");
       return IdentifierName(renamedEvent).WithTriviaFrom(node);
     }
+    // The cells of an item, from within a class derived from it: this.SubItems is translated where members are (#1175).
+    if (node.Identifier.ValueText == "SubItems" && model.GetSymbolInfo(node).Symbol is IPropertySymbol { ContainingType: { } item } && item.ToDisplayString() == Forms + ".ListViewItem") {
+      this.Record(node, "ListViewItem.SubItems", "Use Cells: the item's cells, its own text first, as WinForms' SubItems.");
+      return IdentifierName("Cells").WithTriviaFrom(node);
+    }
     var type = this.SourceType(node);
     if (type?.StartsWith("System.Drawing.", StringComparison.Ordinal) == true && Simple(type) is "Size" or "Point" or "SizeF" or "PointF" or "Rectangle" or "RectangleF" or "Color" or "SystemColors")
       _imports.Add("System.Drawing");
