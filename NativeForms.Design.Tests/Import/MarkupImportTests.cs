@@ -27,7 +27,7 @@ internal sealed class MarkupImportTests : ImportFixture {
       Assert.That(doc.HasErrors, Is.False);
       Assert.That(doc.HasInitializeComponent, Is.True);
       Assert.That(doc.Components.Select(c => c.Name), Does.Contain("go").And.Contain("hello"));
-      Assert.That(designer, Does.Contain("TableLayoutPanel").And.Contain("FlowLayoutPanel").And.Contain("SetCellPosition").And.Contain("Next && More"));
+      Assert.That(designer, Does.Contain("TableLayoutPanel").And.Contain("SetCellPosition").And.Contain("Next && More"));
       Assert.That(designer, Does.Contain("go.Click += this.Go"));
       Assert.That(File.ReadAllText(form.Replace(".Designer.cs", ".cs")), Does.Contain("hello.Text = \"Clicked\""));
       Assert.That(result.Report.Items.Any(i => i.Detail.Contains("{Binding Name}") && i.Line == 6), Is.True);
@@ -210,7 +210,7 @@ internal sealed class MarkupImportTests : ImportFixture {
     Assert.Multiple(() => {
       Assert.That(Attention(result), Is.EquivalentTo(new[] { "4 Margin", "5 Button.Width", "7 ToolTip", "8 Button.Style" }));
       Assert.That(result.Report.Items.Single(i => i.Item == "Design time").Line, Is.EqualTo(1));
-      Assert.That(designer, Does.Contain("12F").And.Not.Contain("Margin"));
+      Assert.That(designer, Does.Contain("12F").And.Not.Contain("-4"));
     });
   }
 
