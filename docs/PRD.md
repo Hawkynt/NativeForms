@@ -4367,7 +4367,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       members and unimported types; the item's `CompletionChange` (usings, signatures, caret) applied as
       one undo step.
 - [x] `CodeTextBox` completion: `CodeCompletionItem.CommitCharacters` and `GetChange` (edits outside the
-      word, one undo step, fallback to `InsertText`), lists of up to 200 items scrolling 8 rows at a time.
+      word, one undo step, fallback to `InsertText`), lists of up to 400 items scrolling 8 rows at a time.
 - [x] Organize usings (#218): unnecessary usings removed (CS8019, the IDE0005 fix's diagnostic, with
       documentation comments parsed), the rest sorted by `Formatter.OrganizeImportsAsync`, System first.
 - [x] Format document and selection with Roslyn's `Formatter`, honouring the project's `.editorconfig`

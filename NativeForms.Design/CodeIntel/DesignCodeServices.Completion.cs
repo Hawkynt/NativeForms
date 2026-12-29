@@ -12,7 +12,7 @@ public sealed partial class DesignCodeServices {
   /// <summary>The characters that ask Roslyn for a list: member access, a space (after <c>new</c>, <c>override</c>), directives, attributes, generics and XML docs.</summary>
   internal const string CompletionTriggers = ". #<[:";
 
-  private const int MaxItems = 200;
+  private const int MaxItems = 400;
 
   // The list of the word being typed: asked once when the word starts (or on Ctrl+Space and trigger
   // characters), then only refiltered as the word grows.
