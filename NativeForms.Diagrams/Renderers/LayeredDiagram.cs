@@ -1,0 +1,408 @@
+using System.Drawing;
+
+namespace Hawkynt.NativeForms.Diagrams.Renderers;
+
+/// <summary>
+/// Boxes in ranks with right-angled edges between them. <see cref="LayeredGraphLayout"/> places the boxes; the edges are
+/// routed here: those that share a side of a box leave it at different points, and where several run along between
+/// two ranks each has a line of its own.
+/// </summary>
+internal sealed class LayeredDiagram {
+  internal readonly record struct Edge(DiagramEdge Data, int Source, int Target, PointF[] Route);
+
+  /// <summary>One edge while it is routed, from its upper to its lower end.</summary>
+  private sealed class Way {
+    public int From, To;
+    public bool Reversed;
+
+    /// <summary>The ranks from the first to the last, and where the edge passes each.</summary>
+    public int First;
+    public float[] X = [];
+
+    /// <summary>The height at which it runs across to the next rank.</summary>
+    public float[] Track = [];
+  }
+
+  private const float _BeforeTrack = 8;
+  private const float _BeforeArrow = 16;
+  private const float _BetweenTracks = 9;
+
+  public readonly RectangleF[] Boxes;
+  public readonly PointF[][] Routes;
+  public readonly List<Edge> Edges = [];
+
+  private readonly DiagramNodeShape[] _shapes;
+  private readonly LayeredGraphDirection _direction;
+
+  /// <summary>Lays out the nodes of a diagram and its <see cref="DiagramControl.Edges"/>.</summary>
+  public static LayeredDiagram Of(DiagramLayoutContext context, List<DiagramNode> nodes, SizeF[] sizes, LayeredGraphDirection direction) {
+    var index = new Dictionary<DiagramNode, int>(nodes.Count);
+    var shapes = new DiagramNodeShape[nodes.Count];
+    var placed = false;
+    for (var i = 0; i < shapes.Length; ++i) {
+      index.Add(nodes[i], i);
+      shapes[i] = nodes[i].Shape;
+      placed |= nodes[i].Position != PointF.Empty;
+    }
+
+    var data = new List<DiagramEdge>();
+    var ends = new List<(int Source, int Target)>();
+    var widest = 0f;
+    foreach (var edge in context.Diagram.Edges) {
+      if (edge.Source.Length == 0 || edge.Target.Length == 0)
+        continue;
+
+      data.Add(edge);
+      ends.Add((index[context.Node(edge.Source)], index[context.Node(edge.Target)]));
+      if (!string.IsNullOrEmpty(edge.Label)) {
+        var size = context.Measure(edge.Label, context.SmallFont);
+        widest = Math.Max(widest, direction is LayeredGraphDirection.TopDown or LayeredGraphDirection.BottomUp ? size.Height : size.Width);
+      }
+    }
+
+    var diagram = new LayeredDiagram(sizes, shapes, ends, direction, 34, 44 + 1.4f * widest);
+    if (placed)
+      diagram.Place(context, nodes, ends);
+    for (var i = 0; i < data.Count; ++i)
+      diagram.Edges.Add(new(data[i], ends[i].Source, ends[i].Target, diagram.Routes[i]));
+    return diagram;
+  }
+
+  /// <summary>Lays out boxes and the edges between them.</summary>
+  public LayeredDiagram(SizeF[] sizes, DiagramNodeShape[] shapes, List<(int Source, int Target)> edges, LayeredGraphDirection direction, float nodeGap, float rankGap) {
+    _shapes = shapes;
+    _direction = direction;
+    this.Boxes = new RectangleF[sizes.Length];
+    this.Routes = new PointF[edges.Count][];
+    // Everything runs downwards here; the other directions turn the result.
+    var sideways = direction is LayeredGraphDirection.LeftRight or LayeredGraphDirection.RightLeft;
+    var nodes = new GraphLayoutNode[sizes.Length];
+    for (var i = 0; i < nodes.Length; ++i)
+      nodes[i] = new() { Size = sideways ? new(sizes[i].Height, sizes[i].Width) : sizes[i], Group = -1 };
+
+    var back = FindCircles(nodes.Length, edges);
+    var ways = new Way[edges.Count];
+    var links = new GraphLayoutEdge[edges.Count];
+    for (var i = 0; i < ways.Length; ++i) {
+      var (source, target) = edges[i];
+      ways[i] = new() { From = back[i] ? target : source, To = back[i] ? source : target, Reversed = back[i] };
+      links[i] = new() { Source = ways[i].From, Target = ways[i].To };
+    }
+
+    var graph = new GraphLayoutGraph(nodes, links);
+    new LayeredGraphLayout { NodeSeparation = nodeGap, RankSeparation = rankGap, EdgeSeparation = 16, Margin = 0 }.Arrange(graph);
+
+    var boxes = new RectangleF[nodes.Length];
+    for (var i = 0; i < boxes.Length; ++i)
+      boxes[i] = new(nodes[i].Position, nodes[i].Size);
+
+    var ranks = Ranks(boxes, links, out var rankOf);
+    for (var i = 0; i < ways.Length; ++i)
+      Follow(ways[i], boxes, links[i].Route, rankOf);
+    this.SpreadPorts(ways, boxes);
+    Tracks(ways, boxes, ranks, rankOf);
+
+    for (var i = 0; i < boxes.Length; ++i)
+      this.Boxes[i] = this.Turn(boxes[i]);
+    for (var i = 0; i < ways.Length; ++i)
+      this.Routes[i] = ways[i].From == ways[i].To ? Loop(this.Boxes[ways[i].From]) : this.RouteOf(ways[i], boxes);
+  }
+
+  /// <summary>
+  /// Finds the edges that lead back to where they came from, following the nodes in the order they were added, so the
+  /// main way of a chart runs forward and what returns runs back.
+  /// </summary>
+  private static bool[] FindCircles(int nodes, List<(int Source, int Target)> edges) {
+    var back = new bool[edges.Count];
+    var leaving = new List<int>[nodes];
+    var entered = new bool[nodes];
+    for (var i = 0; i < nodes; ++i)
+      leaving[i] = [];
+    for (var i = 0; i < edges.Count; ++i) {
+      leaving[edges[i].Source].Add(i);
+      if (edges[i].Source != edges[i].Target)
+        entered[edges[i].Target] = true;
+    }
+
+    var state = new byte[nodes];
+    var way = new Stack<(int Node, int Next)>();
+    for (var pass = 0; pass < 2; ++pass)
+      for (var start = 0; start < nodes; ++start) {
+        if (state[start] != 0 || pass == 0 && entered[start])
+          continue;
+
+        state[start] = 1;
+        way.Push((start, 0));
+        while (way.TryPop(out var at)) {
+          if (at.Next == leaving[at.Node].Count) {
+            state[at.Node] = 2;
+            continue;
+          }
+
+          way.Push((at.Node, at.Next + 1));
+          var edge = leaving[at.Node][at.Next];
+          var target = edges[edge].Target;
+          if (state[target] == 1)
+            back[edge] = target != at.Node;
+          else if (state[target] == 0) {
+            state[target] = 1;
+            way.Push((target, 0));
+          }
+        }
+      }
+
+    return back;
+  }
+
+  /// <summary>The heights the layout put nodes and bends at, from the top, with the part of the picture each rank takes.</summary>
+  private static (float Top, float Bottom)[] Ranks(RectangleF[] boxes, GraphLayoutEdge[] links, out Func<float, int> rankOf) {
+    var heights = new List<float>();
+    foreach (var box in boxes)
+      heights.Add(box.Y + box.Height / 2);
+    foreach (var link in links)
+      foreach (var bend in link.Route ?? [])
+        heights.Add(bend.Y);
+
+    heights.Sort();
+    var middles = new List<float>();
+    foreach (var height in heights)
+      if (middles.Count == 0 || height - middles[^1] > 1)
+        middles.Add(height);
+
+    rankOf = y => {
+      var at = middles.BinarySearch(y);
+      at = at < 0 ? ~at : at;
+      return at > 0 && (at == middles.Count || y - middles[at - 1] < middles[at] - y) ? at - 1 : at;
+    };
+    var ranks = new (float Top, float Bottom)[middles.Count];
+    for (var i = 0; i < ranks.Length; ++i)
+      ranks[i] = (middles[i], middles[i]);
+    foreach (var box in boxes) {
+      ref var rank = ref ranks[rankOf(box.Y + box.Height / 2)];
+      rank = (Math.Min(rank.Top, box.Top), Math.Max(rank.Bottom, box.Bottom));
+    }
+
+    return ranks;
+  }
+
+  /// <summary>Notes where a way passes each rank between its ends.</summary>
+  private static void Follow(Way way, RectangleF[] boxes, PointF[]? bends, Func<float, int> rankOf) {
+    if (way.From == way.To)
+      return;
+
+    var from = DiagramShapes.Center(boxes[way.From]);
+    var to = DiagramShapes.Center(boxes[way.To]);
+    way.First = rankOf(from.Y);
+    var last = Math.Max(way.First + 1, rankOf(to.Y));
+    way.X = new float[last - way.First + 1];
+    way.Track = new float[way.X.Length - 1];
+    Array.Fill(way.X, float.NaN);
+    foreach (var bend in bends ?? []) {
+      var rank = rankOf(bend.Y) - way.First;
+      if (rank > 0 && rank < way.X.Length - 1)
+        way.X[rank] = bend.X;
+    }
+
+    way.X[0] = from.X;
+    way.X[^1] = to.X;
+    for (var i = 1; i < way.X.Length - 1; ++i)
+      if (float.IsNaN(way.X[i]))
+        way.X[i] = way.X[i - 1];
+  }
+
+  #region Ports
+
+  /// <summary>Gives the edges at one side of a box places of their own, in the order of where they go.</summary>
+  private void SpreadPorts(Way[] ways, RectangleF[] boxes) {
+    var below = new List<Way>[boxes.Length];
+    var above = new List<Way>[boxes.Length];
+    for (var i = 0; i < boxes.Length; ++i)
+      (below[i], above[i]) = ([], []);
+    foreach (var way in ways)
+      if (way.X.Length > 0) {
+        below[way.From].Add(way);
+        above[way.To].Add(way);
+      }
+
+    for (var i = 0; i < boxes.Length; ++i) {
+      this.Spread(below[i], boxes[i], i, down: true);
+      this.Spread(above[i], boxes[i], i, down: false);
+    }
+
+    // An edge that has its side for itself moves along it to run straight.
+    foreach (var way in ways) {
+      if (way.X.Length == 0)
+        continue;
+
+      if (above[way.To].Count == 1)
+        way.X[^1] = this.Slide(way.X[^2], boxes[way.To], way.To);
+      if (below[way.From].Count == 1)
+        way.X[0] = this.Slide(way.X[1], boxes[way.From], way.From);
+    }
+  }
+
+  private float Reach(RectangleF box, int node) => _shapes[node] switch {
+    DiagramNodeShape.Rectangle or DiagramNodeShape.RoundedRectangle or DiagramNodeShape.Cylinder or DiagramNodeShape.Document => box.Width * 0.38f,
+    DiagramNodeShape.Parallelogram or DiagramNodeShape.Hexagon or DiagramNodeShape.ManualInput => box.Width * 0.3f,
+    _ => box.Width * 0.18f,
+  };
+
+  private float Slide(float x, RectangleF box, int node) {
+    var middle = box.X + box.Width / 2;
+    return Math.Abs(x - middle) <= this.Reach(box, node) ? x : middle;
+  }
+
+  private void Spread(List<Way> ways, RectangleF box, int node, bool down) {
+    if (ways.Count < 2)
+      return;
+
+    var order = new int[ways.Count];
+    var keys = new (float X, int Index)[ways.Count];
+    for (var i = 0; i < order.Length; ++i) {
+      order[i] = i;
+      keys[i] = (Direction(ways[i], down), i);
+    }
+
+    Array.Sort(keys, order);
+    var step = Math.Min(18, 2 * this.Reach(box, node) / (ways.Count - 1));
+    var first = box.X + box.Width / 2 - step * (ways.Count - 1) / 2;
+    for (var i = 0; i < order.Length; ++i)
+      ways[order[i]].X[down ? 0 : ^1] = first + i * step;
+
+    // Where the edge is heading: its next place, or beyond it the first that differs.
+    float Direction(Way way, bool fromTop) => fromTop ? way.X[1] : way.X[^2];
+  }
+
+  #endregion
+
+  /// <summary>Hands out the heights at which edges run across between two ranks, and moves the ranks apart where they do not suffice.</summary>
+  private static void Tracks(Way[] ways, RectangleF[] boxes, (float Top, float Bottom)[] ranks, Func<float, int> rankOf) {
+    var shift = 0f;
+    var shifts = new float[ranks.Length];
+    var spans = new List<(Way Way, int At, float Left, float Right, int Track)>();
+    for (var gap = 0; gap + 1 < ranks.Length; ++gap) {
+      spans.Clear();
+      foreach (var way in ways) {
+        var at = gap - way.First;
+        if (at < 0 || at >= way.Track.Length)
+          continue;
+
+        float a = way.X[at], b = way.X[at + 1];
+        way.Track[at] = float.NaN;
+        if (Math.Abs(a - b) > 0.5f)
+          spans.Add((way, at, Math.Min(a, b), Math.Max(a, b), 0));
+      }
+
+      // Of edges that run to the right the one that starts farthest right goes on top, so none crosses the
+      // leg of another; of those that run to the left the other way round.
+      spans.Sort(static (a, b) => {
+        bool right = a.Way.X[a.At] < a.Way.X[a.At + 1], other = b.Way.X[b.At] < b.Way.X[b.At + 1];
+        if (right != other)
+          return right ? -1 : 1;
+        var by = a.Way.X[a.At].CompareTo(b.Way.X[b.At]);
+        return right ? -by : by;
+      });
+      var tracks = 0;
+      for (var i = 0; i < spans.Count; ++i) {
+        var span = spans[i];
+        for (var j = 0; j < i; ++j)
+          if (spans[j].Left < span.Right + 6 && span.Left < spans[j].Right + 6)
+            span.Track = Math.Max(span.Track, spans[j].Track + 1);
+        spans[i] = span;
+        tracks = Math.Max(tracks, span.Track + 1);
+      }
+
+      var top = ranks[gap].Bottom + shift;
+      var room = ranks[gap + 1].Top - ranks[gap].Bottom;
+      var needed = tracks == 0 ? room : _BeforeTrack + (tracks - 1) * _BetweenTracks + _BeforeArrow;
+      var extra = Math.Max(0, needed - room);
+      var free = room + extra - _BeforeTrack - _BeforeArrow;
+      foreach (var span in spans)
+        span.Way.Track[span.At] = top + _BeforeTrack + free * (tracks == 1 ? 0.5f : span.Track / (float)(tracks - 1));
+      shift += extra;
+      shifts[gap + 1] = shift;
+    }
+
+    var moved = new float[boxes.Length];
+    for (var i = 0; i < boxes.Length; ++i)
+      moved[i] = shifts[rankOf(boxes[i].Y + boxes[i].Height / 2)];
+    for (var i = 0; i < boxes.Length; ++i)
+      boxes[i].Y += moved[i];
+  }
+
+  private PointF[] RouteOf(Way way, RectangleF[] boxes) {
+    var points = new List<PointF>();
+    var from = boxes[way.From];
+    var to = boxes[way.To];
+    points.Add(new(way.X[0], from.Y + from.Height / 2));
+    for (var i = 0; i < way.Track.Length; ++i)
+      if (!float.IsNaN(way.Track[i])) {
+        points.Add(new(way.X[i], way.Track[i]));
+        points.Add(new(way.X[i + 1], way.Track[i]));
+      }
+
+    points.Add(new(way.X[^1], to.Y + to.Height / 2));
+    var route = new PointF[points.Count];
+    for (var i = 0; i < route.Length; ++i)
+      route[i] = this.Turn(points[i]);
+
+    route[0] = DiagramShapes.Border(_shapes[way.From], this.Boxes[way.From], route[0], route[1]);
+    route[^1] = DiagramShapes.Border(_shapes[way.To], this.Boxes[way.To], route[^1], route.Length > 2 ? route[^2] : this.Turn(points[0]));
+    if (way.Reversed)
+      Array.Reverse(route);
+    return route;
+  }
+
+  private PointF Turn(PointF p) => _direction switch {
+    LayeredGraphDirection.BottomUp => new(p.X, -p.Y),
+    LayeredGraphDirection.LeftRight => new(p.Y, p.X),
+    LayeredGraphDirection.RightLeft => new(-p.Y, p.X),
+    _ => p,
+  };
+
+  private RectangleF Turn(RectangleF box) => _direction switch {
+    LayeredGraphDirection.BottomUp => new(box.X, -box.Bottom, box.Width, box.Height),
+    LayeredGraphDirection.LeftRight => new(box.Y, box.X, box.Height, box.Width),
+    LayeredGraphDirection.RightLeft => new(-box.Bottom, box.X, box.Height, box.Width),
+    _ => box,
+  };
+
+  /// <summary>
+  /// Puts positioned nodes where they ask to be and the others where the layout has them, squeezed into the plot;
+  /// edges then run straight.
+  /// </summary>
+  private void Place(DiagramLayoutContext context, List<DiagramNode> nodes, List<(int Source, int Target)> edges) {
+    float left = float.MaxValue, top = float.MaxValue, right = float.MinValue, bottom = float.MinValue;
+    foreach (var box in this.Boxes) {
+      left = Math.Min(left, box.Left);
+      top = Math.Min(top, box.Top);
+      right = Math.Max(right, box.Right);
+      bottom = Math.Max(bottom, box.Bottom);
+    }
+
+    var room = context.Viewport;
+    for (var i = 0; i < this.Boxes.Length; ++i) {
+      ref var box = ref this.Boxes[i];
+      box.Location = nodes[i].Position != PointF.Empty
+        ? context.Place(nodes[i].Position, box.Size)
+        : new((box.X - left) * Math.Min(1, room.Width / Math.Max(1, right - left)), (box.Y - top) * Math.Min(1, room.Height / Math.Max(1, bottom - top)));
+    }
+
+    for (var i = 0; i < edges.Count; ++i) {
+      var (source, target) = edges[i];
+      this.Routes[i] = source == target ? Loop(this.Boxes[source]) : this.Straight(source, target);
+    }
+  }
+
+  private PointF[] Straight(int source, int target) {
+    var from = DiagramShapes.Center(this.Boxes[source]);
+    var to = DiagramShapes.Center(this.Boxes[target]);
+    return [DiagramShapes.Border(_shapes[source], this.Boxes[source], from, to), DiagramShapes.Border(_shapes[target], this.Boxes[target], to, from)];
+  }
+
+  private static PointF[] Loop(RectangleF box) {
+    var y = box.Y + box.Height / 2;
+    var arm = Math.Min(box.Height / 4, 10);
+    return [new(box.Right, y - arm), new(box.Right + 22, y - arm), new(box.Right + 22, y + arm), new(box.Right, y + arm)];
+  }
+}

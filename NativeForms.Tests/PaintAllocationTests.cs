@@ -1281,4 +1281,16 @@ internal sealed class PaintAllocationTests {
 
     Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
   }
+
+  // ---- Diagrams ----
+
+  [Test]
+  public void Diagram_steady_state_repaint_allocates_nothing([Values] Hawkynt.NativeForms.Diagrams.DiagramType type, [Values(1f, 1.7f)] float zoom) {
+    // The renderer describes the picture once; a repaint at any zoom maps the stored scene into a kept buffer.
+    var diagram = new Hawkynt.NativeForms.Diagrams.DiagramControl { Bounds = new(0, 0, 480, 320), DiagramType = type, Title = "Title", Subtitle = "Subtitle", ShowZoomIndicator = true };
+    Diagrams.DiagramSamples.Fill(diagram);
+    diagram.ZoomLevel = zoom;
+
+    Assert.That(MeasureSteadyStatePaint(diagram), Is.Zero);
+  }
 }

@@ -82,6 +82,7 @@ clock faces) keeps the committed file.
 | `CulturePicker` | owner-drawn + popup | [culturepicker.md](controls/culturepicker.md) |
 | `DataGridView` | owner-drawn | [datagridview.md](controls/datagridview.md) |
 | `DateTimePicker` | owner-drawn + popup calendar | [datetimepicker.md](controls/datetimepicker.md) |
+| `DiagramControl` (Sankey, chord, arc, network, tree, dendrogram, flow chart; package `Hawkynt.NativeForms.Diagrams`) | owner-drawn | [diagramcontrol.md](controls/diagramcontrol.md) |
 | `DockPanel` / `DockContent` | owner-drawn + windows | [dockpanel.md](controls/dockpanel.md) |
 | `DomainUpDown` | owner-drawn + hosted editor | [domainupdown.md](controls/domainupdown.md) |
 | `ErrorProvider` | owner-drawn icon beside the control + tip | [errorprovider.md](controls/errorprovider.md) |

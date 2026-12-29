@@ -98,7 +98,7 @@ Explore all 19 tabs in `NativeForms.Demo`, in the order they appear in the app. 
 | ![PictureBox sizing and transparency](docs/screenshots/24-images.png)<br>**Images** | ![Navigation rail, chips and notifications](docs/screenshots/28-widgets.png)<br>**Widgets** | ![Property grid and code editor](docs/screenshots/29-editors.png)<br>**Editors** |
 | ![Native and themed controls side by side](docs/screenshots/30-native.png)<br>**Native** | ![Embedded page in WebKitGTK](docs/screenshots/31-web.png)<br>**Web** | ![GraphView pipeline with connected ports](docs/screenshots/32-diagram.png)<br>**Diagram** |
 | ![MDI child forms tiled in a workspace](docs/screenshots/33-mdi.png)<br>**MDI** | ![Two-page invoice in the print preview](docs/screenshots/34-print.png)<br>**Print** | ![Line, stacked column, donut and candlestick charts](docs/screenshots/35-charts.png)<br>**Charts** |
-| ![Ten comparison chart types in one page](docs/screenshots/36-chart-types.png)<br>**Chart types** | | |
+| ![Ten comparison chart types in one page](docs/screenshots/36-chart-types.png)<br>**Chart types** | ![A network diagram beside the list of diagram types](docs/screenshots/37-diagrams.png)<br>**Diagrams** | |
 
 See the [colour mixer](docs/screenshots/25-colorpicker-mixer.png), [docking overlays](docs/screenshots/docking-drag.png),
 [month scheduler](docs/screenshots/calendar-month.png), [modal dialog](docs/screenshots/messagebox.png)
@@ -241,6 +241,7 @@ Hawkynt.NativeForms.Backends.MacOS      Cocoa   via objc_msgSend      — under 
 Hawkynt.NativeForms.Flags               optional asset package: country/region flag PNGs (16/24/32 px)
 Hawkynt.NativeForms.WinForms            WinForms compatibility members for imported projects (C# 14 extensions)
 Hawkynt.NativeForms.Charting            the owner-drawn Chart: line, area, bar, pie, scatter, bubble, financial series
+Hawkynt.NativeForms.Diagrams            the owner-drawn DiagramControl: Sankey, chord, arc, network, tree, dendrogram, flow chart
 Hawkynt.NativeForms.FastColoredTextBox  FastColoredTextBox ported, for applications that use the FCTB package
 Hawkynt.NativeForms.Designer            the designer app, dotnet tool `nativeforms-designer` (Roslyn, tool side)
 Hawkynt.NativeForms.Templates           the `dotnet new nativeforms-form` item template

@@ -69,6 +69,22 @@ internal sealed class ToolkitCatalogTests {
     });
   }
 
+  [Test]
+  public void Given_DiagramControl_When_Listed_Then_ItIsADataAndVisualizationToolWithItsProperties() {
+    var diagram = Catalog.Find("Hawkynt.NativeForms.Diagrams.DiagramControl") ?? throw new AssertionException("DiagramControl is not catalogued");
+
+    Assert.Multiple(() => {
+      Assert.That(Catalog.Find("DiagramControl"), Is.SameAs(diagram), "the simple name is unambiguous");
+      Assert.That(diagram.Category, Is.EqualTo("Data and visualization"));
+      Assert.That(diagram.IsToolboxItem, Is.True);
+      Assert.That(diagram.CreateInstance(), Is.InstanceOf<Hawkynt.NativeForms.Diagrams.DiagramControl>());
+      Assert.That(diagram.FindProperty("DiagramType"), Is.Not.Null);
+      Assert.That(diagram.FindProperty("ColorPalette"), Is.Not.Null);
+      Assert.That(diagram.FindProperty("PanOffset"), Is.Null, "where the user dragged the picture is not a setting");
+      Assert.That(Catalog.IsEnumType("Hawkynt.NativeForms.Diagrams.DiagramType"), Is.True);
+    });
+  }
+
   // --- Given Button: its properties, defaults and events ------------------------------------------
 
   [TestCase("Text")]
