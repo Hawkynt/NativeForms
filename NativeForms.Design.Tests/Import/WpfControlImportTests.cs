@@ -180,4 +180,28 @@ internal sealed class WpfControlImportTests : ImportFixture {
       Assert.That(view.Attention, Is.Empty);
     }
   }
+
+  [TestCase("All", true, true)]
+  [TestCase("Column", true, false)]
+  [TestCase("Row", false, true)]
+  [TestCase("None", false, false)]
+  public async Task Given_ADataGridWithHeaders_Then_ItShowsThose(string headers, bool columns, bool rows) {
+    var grid = (DataGridView)(await this.Show($"""<DataGrid x:Name="grid" HeadersVisibility="{headers}"/>""")).Scene.Find("grid")!;
+    Assert.That((grid.ShowColumnHeaders, grid.ShowRowHeaders), Is.EqualTo((columns, rows)));
+  }
+
+  [Test]
+  public async Task Given_EveryMemberTheImportReads_Then_TheResultCompiles() {
+    var view = await this.Show("""
+      <StackPanel><DataGrid AutoGenerateColumns="True" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserResizeColumns="False" CanUserResizeRows="False" SelectionMode="Single" SelectionChanged="H"><DataGrid.Columns>
+        <DataGridTextColumn Width="Auto" MinWidth="9" IsReadOnly="True" Visibility="Collapsed" CanUserSort="False" CanUserResize="False"/><DataGridComboBoxColumn/><DataGridHyperlinkColumn/></DataGrid.Columns></DataGrid>
+        <ListView SelectionMode="Single" SelectionChanged="H"><ListView.View><GridView/></ListView.View><ListViewItem Content="a"/></ListView><ListBox SelectionMode="Multiple"/><ListBox SelectionMode="Extended"/>
+        <CheckBox IsThreeState="True" Click="H"/><TextBox MaxLength="9" TabIndex="3" IsTabStop="False" AutomationProperties.HelpText="h"/><RichTextBox AcceptsReturn="False" TextChanged="H"/>
+        <DatePicker SelectedDateChanged="H"/><Calendar SelectedDate="2024-02-03" SelectedDatesChanged="H"/>
+        <Slider Orientation="Vertical" SmallChange="1" LargeChange="2" TickPlacement="TopLeft" ValueChanged="H"/><Slider TickPlacement="BottomRight"/><ProgressBar Orientation="Vertical"/><ScrollBar SmallChange="1" LargeChange="2" ValueChanged="H"/>
+        <TabControl TabStripPlacement="Left"><TabItem Header="a" IsEnabled="False"/></TabControl><TabControl TabStripPlacement="Right"/><Button IsCancel="True"/>
+        <ToolBar><Button Content="a" IsEnabled="False" Visibility="Collapsed" ToolTip="t" Click="H"/><TextBox Text="a"/><ComboBox SelectionChanged="H"/><ProgressBar Maximum="9" Minimum="1" Value="2"/></ToolBar></StackPanel>
+      """, "private void H(object sender, EventArgs e) { }");
+    Assert.That(view.Attention, Is.Empty);
+  }
 }

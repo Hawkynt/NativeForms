@@ -439,8 +439,8 @@ internal sealed partial class MarkupView {
       if (element.Get(source) is { } value)
         this.Emit($"{target}.{name} = {(IsTrue(value) ? "true" : "false")};");
     if (element.Get("HeadersVisibility") is { } headers) {
-      this.Emit($"{target}.ColumnHeadersVisible = {(headers is "All" or "Column" ? "true" : "false")};");
-      this.Emit($"{target}.RowHeadersVisible = {(headers is "All" or "Row" ? "true" : "false")};");
+      this.Emit($"{target}.ShowColumnHeaders = {(headers is "All" or "Column" ? "true" : "false")};");
+      this.Emit($"{target}.ShowRowHeaders = {(headers is "All" or "Row" ? "true" : "false")};");
     }
 
     if (element.Get("SelectionMode") is { } mode)

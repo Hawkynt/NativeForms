@@ -187,7 +187,7 @@ internal sealed partial class WpfMapping {
     new("DataGrid", "CanUserReorderColumns", "AllowUserToOrderColumns"),
     new("DataGrid", "CanUserResizeColumns", "AllowUserToResizeColumns"),
     new("DataGrid", "CanUserResizeRows", "AllowUserToResizeRows"),
-    new("DataGrid", "HeadersVisibility", "ColumnHeadersVisible, RowHeadersVisible"),
+    new("DataGrid", "HeadersVisibility", "ShowColumnHeaders, ShowRowHeaders"),
     new("DataGrid", "SelectionMode", "MultiSelect"),
     new("Selector", "SelectionChanged", "SelectionChanged", ["DataGrid"]),
     new("DataGridColumn", "Header", "HeaderText", _columns),
