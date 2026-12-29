@@ -918,7 +918,7 @@ public partial class Form : Control, IContainerControl {
 
   /// <summary>
   /// Activates the next button, check box or radio button in <paramref name="container"/> whose caption marks
-  /// <paramref name="character"/>, or the tab stop after a label that does. The search starts after the focused control,
+  /// <paramref name="character"/>, or the tab stop after a label or the first one inside a group box that does. The search starts after the focused control,
   /// so controls sharing a mnemonic take turns, as in Windows Forms.
   /// </summary>
   internal bool ActivateMnemonic(char character, Control container) {
@@ -944,6 +944,10 @@ public partial class Form : Control, IContainerControl {
 
         control.PerformClick();
         return true;
+      }
+      if (control is GroupBox && Drawing.Mnemonics.CharOf(control.Text) == mnemonic) {
+        this.MoveFocus(null, forward: true, wrap: false, within: control);
+        return true; // taken even with nothing inside to focus
       }
       if (control is not Label label || label.Mnemonic != mnemonic)
         continue;

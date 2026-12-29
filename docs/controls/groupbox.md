@@ -26,7 +26,13 @@ form.Controls.Add(group);
 | `Image` | `IImage?` | `null` | An optional icon rendered with the caption in the frame gap; `TextImageRelation` places it before or after the text. Changing it invalidates the control. |
 | `TextImageRelation` | `TextImageRelation` | `ImageBeforeText` | Where the `Image` sits relative to the caption; `TextBeforeImage` puts the icon after the text. The header is one horizontal strip, so the before/after values are the meaningful ones. |
 
-The caption itself is the inherited `Text` property. Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
+The caption itself is the inherited `Text` property. An `&` marks the letter after it as the mnemonic (`&&` shows an
+ampersand): Alt with the letter, or the letter alone while a control has the focus that takes no characters, focuses the
+first tab stop inside the group, nested containers included, as in Windows Forms. A group with no tab stop inside takes the
+letter and leaves the focus where it is. The painted frame underlines the letter, Windows and GTK as their settings say,
+macOS shows it plain.
+
+Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
 
 ## Native widget promotion
 
@@ -53,7 +59,7 @@ showing should not change its rendering out from under the user. See [PRD §12](
 - **Default size.** A new group box is 200×100, the Windows Forms `DefaultSize`.
 - Painted with the platform `ITheme` (`ControlBackground`, `Border`, `ControlText`, `DefaultFont`), so it matches the host desktop; testable headlessly through the test backend's recording canvas.
 - The frame's top edge runs through the caption strip's vertical middle; a gap is punched into the top border and icon + caption painted over it, fieldset-style through the shared image + text content layout. The gap widens to fit both; an `Image` without a caption still punches it, and with neither only the frame is drawn.
-- Purely decorative — it takes no focus and handles no input. Children are real nested children: added to `Controls` as usual, they realize as native peers inside the group's canvas peer.
+- It takes no focus itself. Children are real nested children: added to `Controls` as usual, they realize as native peers inside the group's canvas peer.
 - Not yet implemented (see [docs/PRD.md](../PRD.md) §7.2): child inset/layout convenience (children position against the group's top-left corner, not inside the frame).
 
 ## Differences from System.Windows.Forms.GroupBox

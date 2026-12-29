@@ -797,6 +797,13 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
   }
 
   /// <inheritdoc/>
+  /// <remarks>Typed letters select the next visible node starting with them.</remarks>
+  protected override void OnKeyPress(KeyPressEventArgs e) {
+    if (!this.IsEditing && TreeNavigation.HandleCharacter(this, this, _rows, e.KeyChar))
+      e.Handled = true;
+  }
+
+  /// <inheritdoc/>
   /// <summary>Whether a node label can be renamed in place (F2 or <see cref="BeginEdit"/>).</summary>
   public bool LabelEdit { get; set; }
 

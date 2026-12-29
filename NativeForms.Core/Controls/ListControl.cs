@@ -175,6 +175,20 @@ public abstract partial class ListControl : OwnerDrawnControl {
     return -1;
   }
 
+  /// <summary>The search by a typed letter: the next item after <paramref name="after"/> (-1 for none), wrapping, whose display
+  /// text starts with <paramref name="letter"/>, ignoring case, or -1. Every letter searches on its own, as in the native lists.</summary>
+  private protected int FindLetter(char letter, int after) {
+    var count = this.Items.Count;
+    var upper = char.ToUpperInvariant(letter);
+    for (var step = 1; step <= count; ++step) {
+      var i = (after + step) % count;
+      if (this.DisplaySelector(this.Items[i]) is { Length: > 0 } text && char.ToUpperInvariant(text[0]) == upper)
+        return i;
+    }
+
+    return -1;
+  }
+
   /// <summary>The text the list shows for <paramref name="item"/>: <see cref="DisplaySelector"/> applied to it, empty for <see langword="null"/>.</summary>
   public string GetItemText(object? item) => item is null ? string.Empty : this.DisplaySelector(item) ?? string.Empty;
 

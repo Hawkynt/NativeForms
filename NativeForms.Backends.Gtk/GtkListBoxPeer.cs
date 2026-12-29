@@ -104,6 +104,7 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
     _suppress = true;
     try {
       if (index < 0) {
+        this.EnsureCursor();
         NativeMethods.gtk_tree_selection_unselect_all(selection);
         return;
       }
@@ -115,6 +116,23 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
     } finally {
       _suppress = false;
     }
+  }
+
+  /// <summary>
+  /// Puts the cursor on the first row when it is on none, which selects that row: a tree view without a cursor does this
+  /// itself when it gets the focus, and would report a selection nobody made.
+  /// </summary>
+  private void EnsureCursor() {
+    if (_items.Length == 0)
+      return;
+
+    NativeMethods.gtk_tree_view_get_cursor(_treeView, out var path, 0);
+    if (path == 0) {
+      path = NativeMethods.gtk_tree_path_new_from_indicesv([0], 1);
+      NativeMethods.gtk_tree_view_set_cursor(_treeView, path, 0, 0);
+    }
+
+    NativeMethods.gtk_tree_path_free(path);
   }
 
   /// <inheritdoc />

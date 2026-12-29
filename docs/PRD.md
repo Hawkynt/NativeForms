@@ -643,6 +643,20 @@ strategy (may differ per platform; note exceptions inline).
         A `KeyChar` a handler assigned reaches the widget on every backend, and a letter typed on a GTK list or combo box
         selects the next item starting with it instead of opening GTK's search box (`DialogCharacterTests`,
         `WidgetKeyTests`, `GtkTypeAheadTests`; the steps in real windows as above)
+  - [x] Letter search in the painted `ListBox` and `CheckedListBox` (#1130): a typed character selects the next item starting
+        with it, ignoring case and wrapping, from the caret on; each character searches on its own however quickly they
+        follow, as the native `LISTBOX` and `COMBOBOX` do and the combo box did already. `MultiExtended` selects only that
+        item, `MultiSimple` and `None` move the caret, no match changes nothing, and Space toggles in `MultiSimple` instead
+        (`ListBoxLetterSearchTests`)
+  - [x] Letter search in `ListView`, `TreeView` and `TreeListView` (#1130), as measured on the native controls: characters less
+        than a second apart form one text and the first item starting with it is selected, ignoring case and wrapping, the
+        current one included; one character, or the same one repeated, goes to the next item instead. No match changes
+        nothing and the text goes on. The tree searches the visible nodes (`ByKeyboard`) and leaves out spaces; the list
+        view searches by index, takes a space after the first character (Space then toggles nothing), selects only the
+        found item and asks `SearchForVirtualItem` in `VirtualMode`. Not while a label is edited (`LetterSearchTests`)
+  - [x] A native GTK list with nothing selected keeps nothing selected when it gets the focus, by code, Tab or a click, and
+        raises no `SelectedIndexChanged` for it; the first arrow key then selects its first row (#1130)
+        (`GtkListFocusTests`)
 - [x] Tab order and page switching: Tab/Shift+Tab walk the flattened order; `Ctrl+Tab`/`Ctrl+Shift+Tab`
       cycle the innermost enclosing `TabControl`'s pages from anywhere inside them, and are not swallowed
       when there is none; `SelectNextControl(control, forward, tabStopOnly, nested, wrap)` (on any container) drives the
@@ -935,6 +949,10 @@ strategy (may differ per platform; note exceptions inline).
 - [~] `GroupBox` (native frame, or owner-drawn — §12) — themed frame + caption, caption image (icon before the text in the
       frame gap), real nested children, `FlatStyle` (`Standard`/`System` promote, `Flat`/`Popup` paint; mapped from
       WinForms, #454) done; child inset/layout convenience pending
+  - [x] Caption mnemonic (#1130): Alt with the letter, or the plain letter from a control that takes no characters, focuses
+        the first tab stop inside the group in tab order, nested ones included, also while the focus is already inside. A
+        group without one keeps the focus where it is, the letter taken. The caption drops the `&` and underlines
+        the letter, `&&` stays an ampersand (`GroupBoxMnemonicTests`, `GtkGroupBoxCaptionTests`)
 - [~] `TabControl` / `TabPage` (owner, themed header strip; pages host real nested children)
   - [x] Tab headers with **icon + text** (`ImageList` + per-page `ImageIndex`), accent underline
         on the active tab, hover feedback
