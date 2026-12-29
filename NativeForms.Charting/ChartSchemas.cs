@@ -267,7 +267,21 @@ internal static class ChartSchemas {
     .Value("ErrorBarAmount", Number, static o => o.ErrorBarAmount, static (o, v) => o.ErrorBarAmount = v)
     .Value("ErrorBarStyle", ChartKinds.Choice<ChartErrorBarStyle>(), static o => o.ErrorBarStyle, static (o, v) => o.ErrorBarStyle = v)
     .Value("ErrorBarCenterMarkerStyle", ChartKinds.Choice<ChartMarkerStyle>(), static o => o.ErrorBarCenterMarkerStyle, static (o, v) => o.ErrorBarCenterMarkerStyle = v)
-    .Value("ErrorBarCenterLine", Flag, static o => o.ErrorBarCenterLine, static (o, v) => o.ErrorBarCenterLine = v);
+    .Value("ErrorBarCenterLine", Flag, static o => o.ErrorBarCenterLine, static (o, v) => o.ErrorBarCenterLine = v)
+    .Value("MinPieSize", Number, static o => o.MinPieSize, static (o, v) => o.MinPieSize = v)
+    .Value("StageLayout", ChartKinds.Choice<ChartStageLayout>(), static o => o.StageLayout, static (o, v) => o.StageLayout = v)
+    .Value("StageGap", Number, static o => o.StageGap, static (o, v) => o.StageGap = v)
+    .Value("MinStageHeight", Number, static o => o.MinStageHeight, static (o, v) => o.MinStageHeight = v)
+    .Value("WeighsBySurface", Flag, static o => o.WeighsBySurface, static (o, v) => o.WeighsBySurface = v)
+    .Value("StageLabelStyle", ChartKinds.Choice<ChartStageLabelStyle>(), static o => o.StageLabelStyle, static (o, v) => o.StageLabelStyle = v)
+    .Value("StageLabelsLeft", Flag, static o => o.StageLabelsLeft, static (o, v) => o.StageLabelsLeft = v)
+    .Value("StageLabelAlignment", ChartKinds.Choice<ChartLabelPlacement>(), static o => o.StageLabelAlignment, static (o, v) => o.StageLabelAlignment = v)
+    .Value("OpenCloseStyle", ChartKinds.Choice<ChartOpenCloseStyle>(), static o => o.OpenCloseStyle, static (o, v) => o.OpenCloseStyle = v)
+    .Value("OpenCloseMarks", ChartKinds.Choice<ChartOpenCloseMarks>(), static o => o.OpenCloseMarks, static (o, v) => o.OpenCloseMarks = v)
+    .Text("LabelPrice", static o => o.LabelPrice?.ToString(), static (o, v) => o.LabelPrice = Enum.TryParse<ChartPriceValue>(v, true, out var price) && Enum.IsDefined(price) ? price : null)
+    .Value("UsedHighValue", Whole, static o => o.UsedHighValue, static (o, v) => o.UsedHighValue = v)
+    .Value("UsedLowValue", Whole, static o => o.UsedLowValue, static (o, v) => o.UsedLowValue = v)
+    .Value("ProportionalSymbols", Flag, static o => o.ProportionalSymbols, static (o, v) => o.ProportionalSymbols = v);
 
   private static readonly ChartSchema Series = new ChartSchema<ChartSeries>("Series", static () => new() { ChartType = ChartType.Column, LineWidth = 1, MarkerStyle = ChartMarkerStyle.None, MarkerSize = 5 })
     .Named()

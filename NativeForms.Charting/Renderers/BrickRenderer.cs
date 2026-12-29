@@ -106,7 +106,7 @@ public sealed class BrickRenderer : ShapeRenderer {
       for (var b = 0; b <= boxes; ++b) {
         var price = from + (rising ? b : -b) * box;
         int top = Pixel(price + box / 2), bottom = Pixel(price - box / 2);
-        var cell = Box(context, top, bottom, x, Math.Min(width, Math.Abs(bottom - top) * 1.1));
+        var cell = Box(context, top, bottom, x, series.OptionsOrDefault.ProportionalSymbols ? Math.Min(width, Math.Abs(bottom - top) * 1.1) : width);
         cell.Inflate(cell.Width > 6 ? -1 : 0, cell.Height > 6 ? -1 : 0);
         if (rising) {
           shapes.Line(0, -1, cell.Location, new(cell.Right, cell.Bottom), color, context.Scale(2));

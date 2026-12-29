@@ -122,6 +122,75 @@ public enum ChartCircularLabelsStyle : byte {
   Radial,
 }
 
+/// <summary>What the values of a funnel or pyramid say.</summary>
+public enum ChartStageLayout : byte {
+  /// <summary>A funnel's width, each stage narrowing to the next, or a pyramid's heights from the top down; the names stand on the left.</summary>
+  Narrowing,
+
+  /// <summary>The height of the stages of a funnel that narrows evenly to its neck, or of a pyramid from its base up.</summary>
+  Height,
+
+  /// <summary>The width of a funnel at the ends of its stages, which are as high as the way between two points on the category axis: one stage less than points.</summary>
+  Width,
+}
+
+/// <summary>Where the value labels of a funnel or pyramid stand.</summary>
+public enum ChartStageLabelStyle : byte {
+  /// <summary>In a stage or, where it is too small, beside it; in a column with another <see cref="ChartSeriesOptions.StageLayout"/> than <see cref="ChartStageLayout.Narrowing"/>.</summary>
+  Auto,
+
+  /// <summary>In the stages.</summary>
+  Inside,
+
+  /// <summary>Beside the stages.</summary>
+  Outside,
+
+  /// <summary>Beside the plot below each other, joined to their stage by a line.</summary>
+  OutsideInColumn,
+
+  /// <summary>Nowhere.</summary>
+  Disabled,
+}
+
+/// <summary>How a stock chart marks opening and closing prices.</summary>
+public enum ChartOpenCloseStyle : byte {
+  /// <summary>By a line to the left and one to the right.</summary>
+  Line,
+
+  /// <summary>By a triangle at the left and one at the right.</summary>
+  Triangle,
+
+  /// <summary>By a body as in a candlestick chart.</summary>
+  Candlestick,
+}
+
+/// <summary>Which prices a stock chart marks.</summary>
+public enum ChartOpenCloseMarks : byte {
+  /// <summary>Both.</summary>
+  Both,
+
+  /// <summary>The opening one.</summary>
+  Open,
+
+  /// <summary>The closing one.</summary>
+  Close,
+}
+
+/// <summary>A price of a point in a stock or candlestick chart, by its place among the point's values.</summary>
+public enum ChartPriceValue : byte {
+  /// <summary>The highest.</summary>
+  High,
+
+  /// <summary>The lowest.</summary>
+  Low,
+
+  /// <summary>The first.</summary>
+  Open,
+
+  /// <summary>The last.</summary>
+  Close,
+}
+
 /// <summary>How the series of a radar are drawn.</summary>
 public enum ChartRadarDrawingStyle : byte {
   /// <summary>Filled, with an outline.</summary>
@@ -214,11 +283,17 @@ public sealed partial class ChartSeriesOptions {
     set => this.Set(ref field, value);
   }
 
-  /// <summary>The lines to the labels beside a pie; <see cref="Color.Empty"/> takes the text's colour.</summary>
+  /// <summary>The lines to the labels beside a pie, funnel or pyramid; <see cref="Color.Empty"/> takes the text's colour.</summary>
   public Color PieLineColor {
     get => field;
     set => this.Set(ref field, value);
   }
+
+  /// <summary>The least size of a pie with labels beside it, 10 to 70 percent of the room.</summary>
+  public double MinPieSize {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 30 : Math.Clamp(value, 10, 70));
+  } = 30;
 
   /// <summary>The length of a label's line away from the pie in percent of its radius.</summary>
   public double LabelsRadialLineSize {
@@ -291,6 +366,84 @@ public sealed partial class ChartSeriesOptions {
     get => field;
     set => this.Set(ref field, value);
   }
+
+  /// <summary>What the values of a funnel or pyramid say.</summary>
+  public ChartStageLayout StageLayout {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The space between the stages of a funnel or pyramid in percent of the plot's height; <see cref="double.NaN"/> (the default) takes two pixels, or none with a <see cref="StageLayout"/>.</summary>
+  public double StageGap {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? value : Math.Clamp(value, 0, 100));
+  } = double.NaN;
+
+  /// <summary>The least height of a stage in percent of the total, with a <see cref="StageLayout"/>.</summary>
+  public double MinStageHeight {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 0 : Math.Clamp(value, 0, 100));
+  }
+
+  /// <summary>Whether the layers of a pyramid built from its base are weighed by the surface above them, as PyramidValueType=Surface does in DataVisualization.</summary>
+  public bool WeighsBySurface {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Where the labels of a funnel or pyramid stand.</summary>
+  public ChartStageLabelStyle StageLabelStyle {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Whether labels beside a funnel or pyramid stand on the left.</summary>
+  public bool StageLabelsLeft {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Where labels stand in their stage: <see cref="ChartLabelPlacement.Top"/>, <see cref="ChartLabelPlacement.Bottom"/>, else in the middle.</summary>
+  public ChartLabelPlacement StageLabelAlignment {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>How a stock chart marks opening and closing prices.</summary>
+  public ChartOpenCloseStyle OpenCloseStyle {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Which prices a stock chart marks.</summary>
+  public ChartOpenCloseMarks OpenCloseMarks {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The price the labels of a stock or candlestick chart show; <see langword="null"/> (the default) is the first value, the highest price.</summary>
+  public ChartPriceValue? LabelPrice {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The value of a point a rising column of a point and figure chart follows, counted from 0; -1 (the default) is <see cref="UsedYValue"/>.</summary>
+  public int UsedHighValue {
+    get => field;
+    set => this.Set(ref field, Math.Max(-1, value));
+  } = -1;
+
+  /// <summary>The value of a point a falling column of a point and figure chart follows, counted from 0; -1 (the default) is <see cref="UsedYValue"/>.</summary>
+  public int UsedLowValue {
+    get => field;
+    set => this.Set(ref field, Math.Max(-1, value));
+  } = -1;
+
+  /// <summary>Whether the crosses and circles of a point and figure chart are as wide as high; otherwise they fill their column.</summary>
+  public bool ProportionalSymbols {
+    get => field;
+    set => this.Set(ref field, value);
+  } = true;
 
   /// <summary>How the names around a radar or polar chart stand.</summary>
   public ChartCircularLabelsStyle CircularLabelsStyle {

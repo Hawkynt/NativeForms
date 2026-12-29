@@ -65,7 +65,7 @@ Every public and protected member of all 209 types, generated from the built ass
 ## ⚠️ Limitations
 
 - Binding by member name (`DataSource`, `XValueMember`, `YValueMembers`) is not there yet; bind with `DataBindXY`, `DataBindY` or the selector overloads `DataBind(items, x, y)`.
-- 3-D areas are drawn flat, and the WinForms chart types polar, range bar, range column, three line break and error bar are not drawn.
+- 3-D areas are drawn flat.
 - The user cannot type into an annotation, and annotations show no images.
 
 ## ❤️ Support

@@ -143,7 +143,7 @@ public sealed class PieRenderer : ChartRenderer {
 
     double radial = 0, level = 0;
     if (!outside.IsEmpty) {
-      var least = (int)(radius * 0.3);
+      var least = (int)(radius * options.MinPieSize / 100);
       var gap = context.Scale(6);
       var lines = 1 + options.LabelsRadialLineSize / 100;
       radius = Math.Max(1, Math.Max(least, (int)Math.Min(

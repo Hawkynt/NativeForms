@@ -256,6 +256,13 @@ Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Column
 |---|---|---|
 | `RisingColor`, `FallingColor` | `Candlestick`, `OHLC`, `Waterfall`, `Kagi`, `Renko`, `PointFigure`, `ThreeLineBreak` | The colours of the ways up and down; without them those of `FinancialRenderer`, for all charts. With a `RisingColor` alone, falling prices take the `Color` of the series. |
 | `NeckWidth`, `NeckHeight` | `Funnel` | A neck as a share of the plot; the stages narrow to it instead of to the next stage. |
+| `StageLayout`, `StageGap`, `MinStageHeight` | `Funnel`, `Pyramid` | `Height`: stages as high as their values in a funnel that narrows evenly to its neck, or a pyramid from its base up; `Width`: a funnel as wide as its values at the ends of the stages; the space between and the least height, in percent. |
+| `WeighsBySurface` | `Pyramid` | Layers weighed by the surface, with `StageLayout.Height`. |
+| `StageLabelStyle`, `StageLabelsLeft`, `StageLabelAlignment` | `Funnel`, `Pyramid` | With a `StageLayout`: labels in the stages (top, middle, bottom), beside them, or in a column joined by lines (`PieLineColor`), right or left. |
+| `OpenCloseStyle`, `OpenCloseMarks` | `OHLC` | Lines, triangles or a candle's body for the opening price, the closing one or both. |
+| `LabelPrice` | `OHLC`, `Candlestick` | The price labels show; the highest by default. |
+| `UsedHighValue`, `UsedLowValue`, `ProportionalSymbols` | `PointFigure` | The values rising and falling columns follow; whether symbols are as wide as high. |
+| `MinPieSize` | `Pie`, `Donut` | The least size beside long labels, in percent. |
 | `StartAngle`, `SweepAngle`, `ArcThickness` | `Gauge` | Where the scale begins, clockwise from the top, how far it goes round, and its thickness as a share of the radius. |
 | `CellGap` | `Heatmap`, `MatrixChart`, `Treemap` | The gap between the cells. |
 | `SymbolCount` | `IconArray` | How many figures are shared out, a hundred by default. |
@@ -375,7 +382,8 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | `BorderDashStyle.NotSet` hides a line, whatever its width | A line shows when its `BorderWidth` is not 0; the importer sets 1 where a dash style was set without a width |
 | `BorderSkin.BorderDashStyle` | Not available: the line around a skin is solid |
 | `BackImage`, `MarkerImage`, `LegendCell.Image` from a web address | A name in `Images` or a file; what cannot be read is left out instead of an exception |
-| Custom properties of stock, funnel and pyramid charts | Kept, but without effect so far; the import report names them |
+| `FunnelStyle`, `Funnel`/`PyramidPointGap`, `…MinPointHeight`, `…LabelStyle`, `…OutsideLabelPlacement`, `…InsideLabelAlignment`, `PyramidValueType`, `CalloutLineColor` | `Options.StageLayout`, `StageGap`, `MinStageHeight`, `StageLabelStyle`, `StageLabelsLeft`, `StageLabelAlignment`, `WeighsBySurface`, `PieLineColor`. A series created as funnel or pyramid gets `StageLayout.Height`; one that becomes it later in code has to set it |
+| `OpenCloseStyle`, `ShowOpenClose`, `LabelValueType`, `UsedYValueHigh`, `UsedYValueLow` | `Options.OpenCloseStyle`, `OpenCloseMarks`, `LabelPrice`, `UsedHighValue`, `UsedLowValue` |
 | `DoughnutRadius`, `AreaDrawingStyle=Circle`, `PolarDrawingStyle` | `Options.HoleRatio`, `Options.RoundWeb` (a radar without it has a straight web, there a round one), `Options.RadarDrawingStyle` |
 | `PriceUpColor`, `PriceDownColor`, `NumberOfLinesInBreak` | `Options.RisingColor`, `Options.FallingColor`, `Options.LinesInBreak` |
 | `ErrorBarType=StandardError(2)` | `Options.ErrorBarType` and `ErrorBarAmount`. The standard error is worked out as there, from the squares of the values and not of their distances from the mean |

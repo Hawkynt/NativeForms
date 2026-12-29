@@ -109,7 +109,7 @@ internal sealed class ChartCustomProperties {
       case "PIELABELSTYLE":
         options.PieLabelStyle = PieLabels(value);
         break;
-      case "PIELINECOLOR":
+      case "PIELINECOLOR" or "CALLOUTLINECOLOR":
         options.PieLineColor = Ink(value);
         break;
       case "LABELSRADIALLINESIZE":
@@ -215,6 +215,59 @@ internal sealed class ChartCustomProperties {
         break;
       case "USEDYVALUE":
         options.UsedYValue = (int)Number(value, standard.UsedYValue);
+        break;
+      case "MINIMUMRELATIVEPIESIZE":
+        options.MinPieSize = Number(value, standard.MinPieSize);
+        break;
+      case "FUNNELSTYLE":
+        options.StageLayout = Is(value, "YIsHeight") ? ChartStageLayout.Height : Is(value, "YIsWidth") ? ChartStageLayout.Width : standard.StageLayout;
+        break;
+      case "FUNNELNECKWIDTH":
+        // Whichever of the two is given, the other is 5 percent.
+        options.NeckWidth = Number(value, double.NaN) / 100;
+        if (options.NeckHeight == 0)
+          options.NeckHeight = 0.05;
+        break;
+      case "FUNNELNECKHEIGHT":
+        options.NeckHeight = Number(value, 5) / 100;
+        if (double.IsNaN(options.NeckWidth))
+          options.NeckWidth = 0.05;
+        break;
+      case "FUNNELPOINTGAP" or "PYRAMIDPOINTGAP":
+        options.StageGap = Number(value, double.NaN);
+        break;
+      case "FUNNELMINPOINTHEIGHT" or "PYRAMIDMINPOINTHEIGHT":
+        options.MinStageHeight = Number(value, 0);
+        break;
+      case "FUNNELLABELSTYLE" or "PYRAMIDLABELSTYLE":
+        options.StageLabelStyle = Enum(value, standard.StageLabelStyle);
+        break;
+      case "FUNNELOUTSIDELABELPLACEMENT" or "PYRAMIDOUTSIDELABELPLACEMENT":
+        options.StageLabelsLeft = Is(value, "Left");
+        break;
+      case "FUNNELINSIDELABELALIGNMENT" or "PYRAMIDINSIDELABELALIGNMENT":
+        options.StageLabelAlignment = Enum(value, standard.StageLabelAlignment);
+        break;
+      case "PYRAMIDVALUETYPE":
+        options.WeighsBySurface = Is(value, "Surface");
+        break;
+      case "OPENCLOSESTYLE":
+        options.OpenCloseStyle = Enum(value, standard.OpenCloseStyle);
+        break;
+      case "SHOWOPENCLOSE":
+        options.OpenCloseMarks = Enum(value, standard.OpenCloseMarks);
+        break;
+      case "LABELVALUETYPE":
+        options.LabelPrice = System.Enum.TryParse<ChartPriceValue>(value, true, out var price) && System.Enum.IsDefined(price) ? price : null;
+        break;
+      case "USEDYVALUEHIGH":
+        options.UsedHighValue = (int)Number(value, -1);
+        break;
+      case "USEDYVALUELOW":
+        options.UsedLowValue = (int)Number(value, -1);
+        break;
+      case "PROPORTIONALSYMBOLS":
+        options.ProportionalSymbols = value.Length == 0 || Is(value, "True");
         break;
       case "PRICEUPCOLOR":
         options.RisingColor = Ink(value);

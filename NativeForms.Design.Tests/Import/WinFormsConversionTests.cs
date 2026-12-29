@@ -2664,7 +2664,7 @@ internal sealed class WinFormsConversionTests {
 
   // #1096, #1098
   [Test]
-  public void Given_a_chart_with_styled_points_and_settings_by_name_Then_they_convert_and_undrawn_ones_are_named() {
+  public void Given_a_chart_with_styled_points_and_settings_by_name_Then_they_convert_whole() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
                 series1.BackGradientStyle = System.Windows.Forms.DataVisualization.Charting.GradientStyle.TopBottom;
@@ -2689,7 +2689,7 @@ internal sealed class WinFormsConversionTests {
     Assert.Multiple(() => {
       Assert.That(all, Does.Contain("series1.CustomProperties = \"DrawingStyle=Cylinder, PointWidth=0.6\";").And.Contain("chart1.Series[0].Points[0][\"Exploded\"] = \"true\";")
         .And.Contain("ChartHatchStyle.Percent25").And.Contain("System.Enum.Parse("));
-      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item), Is.EqualTo((string[])["\"FunnelStyle\""]));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item), Is.Empty);
     });
   }
 
@@ -2697,6 +2697,9 @@ internal sealed class WinFormsConversionTests {
   [TestCase("RangeBar", "PointWidth=0.4, DrawSideBySide=false")]
   [TestCase("RangeColumn", "DrawingStyle=Wedge")]
   [TestCase("ThreeLineBreak", "NumberOfLinesInBreak=2, PriceUpColor=White")]
+  [TestCase("Funnel", "FunnelStyle=YIsWidth, FunnelLabelStyle=Outside, FunnelPointGap=2")]
+  [TestCase("Pyramid", "PyramidValueType=Surface, PyramidMinPointHeight=1")]
+  [TestCase("Candlestick", "LabelValueType=High")]
   [TestCase("Polar", "PolarDrawingStyle=Marker, AreaDrawingStyle=Polygon, CircularLabelsStyle=Circular")]
   [TestCase("ErrorBar", "ErrorBarSeries=Sales, ErrorBarType=StandardError(2), ErrorBarStyle=UpperError, ErrorBarCenterMarkerStyle=Line")]
   public void Given_a_chart_of_a_type_with_its_settings_Then_both_convert_whole(string type, string settings) {
@@ -2712,6 +2715,26 @@ internal sealed class WinFormsConversionTests {
     Assert.Multiple(() => {
       Assert.That(string.Join("\n", result.Files.Values), Does.Contain($"ChartType.{type};").And.Contain(settings));
       Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item), Is.Empty);
+    });
+  }
+
+  // #1098
+  [TestCase("Funnel", "StageLayout = global::Hawkynt.NativeForms.Charting.ChartStageLayout.Height")]
+  [TestCase("Pyramid", "StageLayout = global::Hawkynt.NativeForms.Charting.ChartStageLayout.Height")]
+  [TestCase("Stock", "LabelPrice = global::Hawkynt.NativeForms.Charting.ChartPriceValue.Close")]
+  [TestCase("PointAndFigure", "UsedHighValue = 0")]
+  public void Given_a_series_created_with_its_type_Then_the_defaults_of_the_type_are_kept(string type, string expected) {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("SeriesChartType.Line;", $"SeriesChartType.{type};"),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", $$"""
+        InitializeComponent();
+            chart1.Series.Add(new Series { ChartType = SeriesChartType.{{type}}, Name = "Second" });
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Report.Designer.cs"], Does.Contain($"series1.Options.{expected};"));
+      Assert.That(result.Files["Report.cs"], Does.Contain($"Options = {{ {expected}"));
     });
   }
 

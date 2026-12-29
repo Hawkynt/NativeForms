@@ -402,7 +402,7 @@ public partial class Chart {
     if (this.DataLabelsShowNames && point.AxisLabel is { Length: > 0 } name)
       return name;
 
-    return FormatNumber(point.Y, point.LabelFormat);
+    return FormatNumber(series.OptionsOrDefault.LabelPrice is { } price ? point.Value((int)price, point.Y) : point.Y, point.LabelFormat);
   }
 
   private static string JoinValues(double[] values, string? format) {

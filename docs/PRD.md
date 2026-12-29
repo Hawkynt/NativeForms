@@ -2767,7 +2767,10 @@ strategy (may differ per platform; note exceptions inline).
     axes; half bars, caps, markers (`ErrorBarChartTests`)
   - [x] Polar charts (#1098): angle and distance with the range, direction and spokes of DataVisualization, round or straight
     webs, names level, along the circle or the spokes, also for a radar (`PolarChartTests`)
-  - [ ] Custom properties of stock, funnel and pyramid charts (#1098)
+  - [x] Custom properties of stock, funnel, pyramid, point and figure charts and the least size of a pie (#1098):
+    stages by height or width, a pyramid from its base up, gaps, least heights, labels inside, outside or in a column with
+    callouts; open and close marks and the labelled price; the values and symbols of a point and figure chart
+    (`ChartTypeSettingTests`)
   - [x] Series on `X2Axis` with a scale of its own (#1098): `ChartSeries.XAxisType`; range, categories, dates, zoom, grid and
     strip lines per category axis, at no cost while no series is on it (`ChartSecondXAxisTests`)
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot

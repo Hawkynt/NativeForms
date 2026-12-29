@@ -14,7 +14,7 @@ ChartSmartLabels.cs moves labels apart as its SmartLabel; ChartSerializer.cs and
 and XmlFormatSerializer, with their names and lists of contents; ChartDataManipulator.cs groups, filters and fills points as its DataManipulator,
 with the statistics of its StatisticFormula;
 PriceMoves.cs breaks lines as its ThreeLineBreakChart, ErrorBarRenderer.cs works out errors as its ErrorBarChart,
-PolarRenderer.cs turns angles as its PolarChart and ChartArea; the rest of the layout, the renderers and the theme palette are this
+PolarRenderer.cs turns angles as its PolarChart and ChartArea, FunnelRenderer.cs lays out stages by height or width as its FunnelChart; the rest of the layout, the renderers and the theme palette are this
 repository's own.
 
 ### The MIT License (MIT)

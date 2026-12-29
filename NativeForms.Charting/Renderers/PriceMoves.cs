@@ -13,6 +13,13 @@ internal static class PriceMoves {
   public static double PriceOf(ChartSeries series, ChartPoint point)
     => series.OptionsOrDefault.UsedYValue is >= 0 and var used ? point.Value(used, double.NaN) : point.Value(3, point.Y);
 
+  /// <summary>The prices a point and figure chart follows up and down.</summary>
+  private static (double High, double Low) PricesOf(ChartSeries series, ChartPoint point) {
+    var options = series.OptionsOrDefault;
+    var price = PriceOf(series, point);
+    return (options.UsedHighValue >= 0 ? point.Value(options.UsedHighValue, double.NaN) : price, options.UsedLowValue >= 0 ? point.Value(options.UsedLowValue, double.NaN) : price);
+  }
+
   public static (double From, double To, int Point) At(ChartShapes shapes, int index) => (shapes.Values[index * 2], shapes.Values[index * 2 + 1], shapes.Order[index]);
 
   private static void Add(ChartShapes shapes, ref int count, double from, double to, int point) {
@@ -109,15 +116,15 @@ internal static class PriceMoves {
     var start = 0;
     var rising = true;
     for (var i = 0; i < series.Points.Count && count < _Limit; ++i) {
-      if (!ShapeRenderer.Shown(series.Points.Items[i]) || PriceOf(series, series.Points.Items[i]) is var price && !double.IsFinite(price))
+      if (!ShapeRenderer.Shown(series.Points.Items[i]) || PricesOf(series, series.Points.Items[i]) is var (high, low) && !(double.IsFinite(high) && double.IsFinite(low)))
         continue;
 
       // Whole boxes only: rounded against the way the price goes.
-      double up = Math.Floor(price / box + 1e-9), down = Math.Ceiling(price / box - 1e-9);
+      double up = Math.Floor(high / box + 1e-9), down = Math.Ceiling(low / box - 1e-9);
       if (double.IsNaN(first)) {
         first = last = up;
         start = i;
-      } else if (first == last && up != first) {
+      } else if (first == last && (up != first || down < first)) {
         rising = up > first;
         last = rising ? up : down;
       } else if (rising ? up > last : down < last)
