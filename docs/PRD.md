@@ -2618,6 +2618,12 @@ strategy (may differ per platform; note exceptions inline).
         of areas, legends and titles, the chart's own gradient, and `Chart.BorderSkin` with every skin of
         DataVisualization, its room and its title band. Held in objects a plain chart does not have; painting them
         allocates nothing (`ChartSurfaceTests`, `WinFormsConversionTests`)
+  - [x] Steps of an axis (#1098): `Interval`, `IntervalOffset` and their units (years to milliseconds) on axes, labels,
+        grids, tick marks and strip lines; `MajorTickMark`/`MinorTickMark` with side, size and line; `Axis.Enabled`,
+        `ChartArea.X2Axis`, `IsEndLabelVisible`; `XValueType`/`YValueType`, dates added to a series get an axis of dates
+        with steps of the calendar. A chart that asks for none of it holds none (`ChartIntervalTests`,
+        `PaintAllocationTests`, `WinFormsConversionTests`)
+  - [ ] Series on `X2Axis` with a scale of its own (#1098)
   - [ ] Gradients and shadows of series and points (#1096)
   - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,
         perspective and walls; a flat chart pays nothing for it. Flat until then

@@ -268,6 +268,9 @@ public partial class Chart : OwnerDrawnControl {
   /// <summary>The category axis of the first area.</summary>
   public ChartAxis XAxis => this.DefaultArea.XAxis;
 
+  /// <summary>The second category axis of the first area, off until enabled.</summary>
+  public ChartAxis X2Axis => this.DefaultArea.X2Axis;
+
   /// <summary>The value axis of the first area.</summary>
   public ChartAxis YAxis => this.DefaultArea.YAxis;
 

@@ -187,7 +187,19 @@ public class ChartPoint : ChartElement {
 /// Nothing reads members by name, so it is trim- and NativeAOT-safe.
 /// </summary>
 public sealed class ChartPointCollection : ChartElementCollection<ChartPoint> {
-  internal ChartPointCollection(ChartSeries owner) : base(owner) { }
+  private readonly ChartSeries _series;
+
+  internal ChartPointCollection(ChartSeries owner) : base(owner) => _series = owner;
+
+  /// <summary>Takes what the values are from the first one that tells, unless the application said it.</summary>
+  private void Note(object? x, object? y) {
+    if (_series.XValueType == ChartValueType.Auto && x is DateTime or DateTimeOffset or TimeSpan)
+      _series.XValueType = TypeOf(x);
+    if (_series.YValueType == ChartValueType.Auto && y is DateTime or DateTimeOffset or TimeSpan)
+      _series.YValueType = TypeOf(y);
+
+    static ChartValueType TypeOf(object value) => value is TimeSpan ? ChartValueType.Time : ChartValueType.DateTime;
+  }
 
   /// <summary>Adds a point at <paramref name="x"/> with the value <paramref name="y"/>; returns its index.</summary>
   public int AddXY(double x, double y) {
@@ -212,6 +224,7 @@ public sealed class ChartPointCollection : ChartElementCollection<ChartPoint> {
       point.AxisLabel = text;
     else
       point.XValue = ToDouble(xValue);
+    this.Note(xValue, yValues.Length > 0 ? yValues[0] : null);
     this.Add(point);
     return this.Count - 1;
   }
@@ -266,6 +279,8 @@ public sealed class ChartPointCollection : ChartElementCollection<ChartPoint> {
       points[i] = point;
     }
 
+    if (count > 0)
+      this.Note(xs?[0], columns[0][0]);
     this.Replace(points);
   }
 

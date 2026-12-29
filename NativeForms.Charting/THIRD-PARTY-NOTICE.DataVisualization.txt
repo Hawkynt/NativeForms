@@ -7,7 +7,8 @@ licence, so a chart imported from Windows Forms keeps its colours. The chart mod
 the label keywords (#VALY, #PERCENT, …) and the order of a stock point's values follow the same
 library's public API; Chart.AxisLabels.cs tries the looks of crowded axis labels in the order of that library's
 Axis (General/Axis.cs); ChartBorderSkin.cs takes the insets, corners and shades of the border skins from its
-EmbossBorder and EmbedBorder (Borders3D); the rest of the layout, the renderers and the theme palette are this
+EmbossBorder and EmbedBorder (Borders3D); ChartIntervals.cs takes the automatic distances and the alignment of dates from AxisScale and
+ChartHelper; the rest of the layout, the renderers and the theme palette are this
 repository's own.
 
 ### The MIT License (MIT)

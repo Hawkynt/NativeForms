@@ -39,6 +39,24 @@ public class ChartStripLine : ChartElement {
     set => this.Set(ref field, double.IsFinite(value) ? value : 0);
   }
 
+  /// <summary>The unit of <see cref="Interval"/>.</summary>
+  public ChartIntervalType IntervalType {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The unit of <see cref="IntervalOffset"/>; automatic takes that of <see cref="IntervalType"/>.</summary>
+  public ChartIntervalType IntervalOffsetType {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The unit of <see cref="StripWidth"/>.</summary>
+  public ChartIntervalType StripWidthType {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
   /// <summary>How wide the band is in axis units; 0 (the default) draws a line.</summary>
   public double StripWidth {
     get => field;

@@ -28,6 +28,16 @@ public class ChartArea : ChartSurfaceElement {
   /// <summary>The secondary value axis on the right, for series with <see cref="ChartAxisType.Secondary"/>.</summary>
   public ChartAxis Y2Axis { get; }
 
+  /// <summary>
+  /// A second category axis at the opposite side (the top; the right for bar charts), hidden until its
+  /// <see cref="ChartAxis.Enabled"/> is <see cref="ChartAxisEnabled.True"/>. It shows the range of <see cref="XAxis"/>
+  /// with labels, marks and a title of its own.
+  /// </summary>
+  public ChartAxis X2Axis => this.SecondX ??= new(true, ChartAxisType.Secondary) { Parent = this };
+
+  /// <summary>The second category axis, or <see langword="null"/> while nobody asked for it.</summary>
+  internal ChartAxis? SecondX { get; private set; }
+
   /// <summary>The plot region's fill; <see cref="Color.Empty"/> leaves the chart's background.</summary>
   public Color BackColor {
     get => field;

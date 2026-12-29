@@ -34,12 +34,17 @@ The designer lists it in the toolbox under *Data & visualization*.
 | `ChartSeries` | `Name`, `Points`, `ChartType` (`null` takes the chart's), `Color`, `BorderColor`, `LineWidth`, `LineStyle`, `ShowMarkers`, `MarkerStyle`, `MarkerSize`, `MarkerColor`, `ChartArea`, `Legend`, `LegendText`, `IsVisibleInLegend`, `IsValueShownAsLabel`, `LabelFormat`, `YAxisType` (primary or secondary value axis), `IsXValueIndexed`, `ToolTip`, `Visible`. |
 | `ChartPoint` | `XValue`, `YValues` (one value; high, low, open, close for financial types; value and size for bubbles), `AxisLabel`, `Label`, `LegendText`, `ToolTip`, `Color`, `MarkerStyle`, `IsValueShownAsLabel`, `IsEmpty`. |
 | `ChartPointCollection` | `AddXY(x, y…)` (a string or date X becomes a category or date), `AddY(y…)`, `DataBindXY(xs, ys…)`, `DataBindY(ys…)`, typed `DataBind(items, x, y)` / `DataBindY(items, y)`. |
-| `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `BackColor`, `BorderColor`, `BorderWidth`, `Position` and `InnerPlotPosition` (percent; automatic until set), `Visible`, `Area3DStyle` (kept, but drawn flat so far) and the surface settings below. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
-| `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval`, `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`, `Angle`, `IsStaggered`), `IsLabelAutoFit`, `LabelAutoFitStyle`, `LabelAutoFitMinFontSize`/`MaxFontSize`, `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `StripLines`, `Categories`, `Visible`. |
+| `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `X2Axis` (the categories once more at the opposite side, off until enabled), `BackColor`, `BorderColor`, `BorderWidth`, `Position` and `InnerPlotPosition` (percent; automatic until set), `Visible`, `Area3DStyle` (kept, but drawn flat so far) and the surface settings below. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
+| `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval` with `IntervalType` (a number or years to milliseconds) and `IntervalOffset`, `Enabled` (`Auto`, `True`, `False`), `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`, `Angle`, `IsStaggered`), `IsLabelAutoFit`, `LabelAutoFitStyle`, `LabelAutoFitMinFontSize`/`MaxFontSize`, `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `StripLines`, `Categories`, `Visible`. |
 | `ChartStripLine` | A band or line at a value of an axis: `IntervalOffset`, `StripWidth` (0 is a line), `Interval` to repeat it, `Text`, `BackColor`, `BorderColor`, `BorderWidth`, `BorderDashStyle`. |
 | `ChartLegend` | `Name`, `Position` (`ChartDocking`), `TextColor`, `BackgroundColor`, `BorderColor`, `BorderWidth`, `Font`, `IsTextAutoFit`, `AutoFitMinFontSize`, `Visible`. Empty `Legends` shows one implicit legend on the right while `ShowLegend` is on. |
 | `ChartTitle` | `Text`, `Font`, `ForeColor`, `BackColor`, `Docking`, `Alignment`, `Visible`; `chart.Title` and `chart.Subtitle` are the quick way to one heading. |
 | `ChartBorderSkin` | The frame around the chart, `chart.BorderSkin`: `SkinStyle` (`Emboss`, `Raised`, `Sunken`, `FrameThin1`–`6`, `FrameTitle1`–`8`), `PageColor`, `BackColor`, `BackGradientStyle`, `BackSecondaryColor`, `BorderColor`, `BorderWidth`. The chart moves inside; the `FrameTitle` skins show its first top title in the frame. |
+
+Labels (`LabelStyle`), grids, tick marks (`MajorTickMark`, `MinorTickMark`: `Enabled`, `TickMarkStyle`, `Size`, `LineColor`,
+`LineWidth`, `LineDashStyle`) and strip lines have an `Interval`, `IntervalType` and `IntervalOffset` of their own; left alone they
+follow the axis. Dates added to a series give the axis steps of the calendar; `XValueType` and `YValueType` say so for numbers
+that stand for dates.
 
 Areas, legends and titles share the settings of a surface: `BackGradientStyle` (`LeftRight`, `TopBottom`, `Center`,
 `DiagonalLeft`, `DiagonalRight`, `HorizontalCenter`, `VerticalCenter`) runs from the back colour to `BackSecondaryColor`,
@@ -215,6 +220,8 @@ Painting, hover, selection and hit testing follow from that list.
 | `Axis.LabelAutoFitStyle` starts with the largest font allowed (`IncreaseFont`) | The default starts with the labels' own font; set `IncreaseFont` for the other. Labels that fit in no way are left out instead of overlapping |
 | 3-D areas | The settings are kept in `ChartArea.Area3DStyle`; the area is drawn flat so far |
 | `Series.YValuesPerPoint` | Left out: a point holds as many values as it is given |
+| `Series.XAxisType` | Not available: `X2Axis` shows the range of `XAxis` |
+| `TickMark.Size` is 1 percent | 0, which takes `MajorTickLength` in pixels |
 | `BorderDashStyle.NotSet` hides a line, whatever its width | A line shows when its `BorderWidth` is not 0; the importer sets 1 where a dash style was set without a width |
 | `BorderSkin.BorderDashStyle`, `BackImage` and `BackHatchStyle` | Not available: the line around a skin is solid |
 | Shadows and gradients of series and points, annotations, custom labels, zoom and scroll bars, data manipulator, range bar, range column, polar, error bar and three line break types | Not available yet |

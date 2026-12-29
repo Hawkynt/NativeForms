@@ -87,6 +87,7 @@ internal sealed partial class WinFormsRewriter {
     ("ChartArea", "Position" or "InnerPlotPosition") => "ElementPosition",
     ("Axis", "StripLines") => "StripLine[]",
     ("Axis", "MajorGrid" or "MinorGrid") => "Grid",
+    ("Axis", "MajorTickMark" or "MinorTickMark") => "TickMark",
     ("Axis", "LabelStyle") => "LabelStyle",
     ("Series", "Points") => "DataPoint[]",
     _ => null,

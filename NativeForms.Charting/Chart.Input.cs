@@ -117,8 +117,8 @@ public partial class Chart {
         }
 
       if (context.UsesAxes)
-        foreach (var axis in (ReadOnlySpan<ChartAxis>)[area.XAxis, area.YAxis, area.Y2Axis])
-          if (axis.Layout.Shown && axis.Layout.Bounds.Contains(location))
+        foreach (var axis in (ReadOnlySpan<ChartAxis?>)[area.XAxis, area.YAxis, area.Y2Axis, area.SecondX])
+          if (axis is not null && axis.Layout.Shown && axis.Layout.Bounds.Contains(location))
             return new() {
               ElementType = axis.Layout.TitleBounds.Contains(location) ? ChartHitTestElement.AxisTitle : ChartHitTestElement.Axis,
               Axis = axis,

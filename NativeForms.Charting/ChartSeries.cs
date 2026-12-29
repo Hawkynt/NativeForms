@@ -66,6 +66,33 @@ public class ChartSeries : ChartNamedElement {
     }
   } = 2;
 
+  /// <summary>
+  /// What the X values are; dates get an axis of dates. Automatic (the default) becomes <see cref="ChartValueType.DateTime"/>
+  /// with the first date or time added.
+  /// </summary>
+  public ChartValueType XValueType {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>What the values are, as <see cref="XValueType"/>.</summary>
+  public ChartValueType YValueType {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+
   /// <summary>The dash pattern of the line.</summary>
   public ChartLineStyle LineStyle {
     get => field;

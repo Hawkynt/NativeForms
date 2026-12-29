@@ -2441,6 +2441,40 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  // #1098
+  [Test]
+  public void Given_a_chart_with_axis_steps_marks_and_dates_Then_every_setting_converts() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                chartArea1.AxisX2.Enabled = System.Windows.Forms.DataVisualization.Charting.AxisEnabled.False;
+                chartArea1.AxisX2.MajorGrid.Enabled = false;
+                chartArea1.AxisX.IntervalType = System.Windows.Forms.DataVisualization.Charting.DateTimeIntervalType.Months;
+                chartArea1.AxisX.LabelStyle.IntervalOffsetType = System.Windows.Forms.DataVisualization.Charting.DateTimeIntervalType.Auto;
+                chartArea1.AxisX.LabelStyle.Interval = 3D;
+                chartArea1.AxisX.MajorTickMark.Interval = 0D;
+                chartArea1.AxisY.MajorTickMark.TickMarkStyle = System.Windows.Forms.DataVisualization.Charting.TickMarkStyle.InsideArea;
+                chartArea1.AxisY.MinorTickMark.Size = 0.5F;
+                stripLine1.StripWidthType = System.Windows.Forms.DataVisualization.Charting.DateTimeIntervalType.Days;
+                series1.XValueType = System.Windows.Forms.DataVisualization.Charting.ChartValueType.DateTime;
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.ChartAreas[0].AxisX2.MajorTickMark.LineColor = System.Drawing.Color.Red;
+            chart1.ChartAreas[0].AxisX.MajorGrid.IntervalType = DateTimeIntervalType.Weeks;
+            chart1.ChartAreas[0].AxisY2.Enabled = AxisEnabled.True;
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    var all = string.Join("\n", result.Files.Values);
+    Assert.Multiple(() => {
+      Assert.That(all, Does.Contain("chartArea1.X2Axis.Enabled = global::Hawkynt.NativeForms.Charting.ChartAxisEnabled.False;")
+        .And.Contain("chartArea1.YAxis.MajorTickMark.TickMarkStyle = global::Hawkynt.NativeForms.Charting.ChartTickMarkStyle.InsideArea;")
+        .And.Contain("ChartAreas[0].X2Axis.MajorTickMark.LineColor").And.Contain("ChartIntervalType.Weeks"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);
+    });
+  }
+
   // #1096: the settings are kept, the area is drawn flat so far.
   [Test]
   public void Given_a_chart_with_3D_settings_Then_they_are_kept_and_only_a_3D_area_is_a_loss() {

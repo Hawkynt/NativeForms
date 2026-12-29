@@ -123,6 +123,8 @@ public partial class Chart {
     this.PaintAxis(g, theme, context, area.XAxis);
     this.PaintAxis(g, theme, context, area.YAxis);
     this.PaintAxis(g, theme, context, area.Y2Axis);
+    if (area.SecondX is { } secondX)
+      this.PaintAxis(g, theme, context, secondX);
     if (this.EnableCrosshair && _pointerInside && plot.Contains(_pointer)) {
       g.DrawLine(theme.DisabledText, _pointer.X, plot.Top, _pointer.X, plot.Bottom, 1, DashStyle.Dash);
       g.DrawLine(theme.DisabledText, plot.Left, _pointer.Y, plot.Right, _pointer.Y, 1, DashStyle.Dash);
@@ -136,24 +138,41 @@ public partial class Chart {
     var (min, max) = axis.IsXAxis ? (context.XMin, context.XMax) : axis.AxisType == ChartAxisType.Secondary ? (context.Y2Min, context.Y2Max) : (context.YMin, context.YMax);
     g.PushClip(context.PlotArea);
     foreach (var strip in strips.Items) {
-      var start = strip.IntervalOffset;
-      if (strip.Interval > 0)
-        start += Math.Floor((min - strip.StripWidth - start) / strip.Interval) * strip.Interval;
-      for (var drawn = 0; drawn < 1000 && start <= max + 1; ++drawn, start += strip.Interval) {
-        if (start + strip.StripWidth >= min)
-          this.PaintStrip(g, theme, context, axis, strip, start);
-        if (strip.Interval <= 0)
+      // Categories have no calendar.
+      var unit = axis.Layout.Slots > 0 ? ChartIntervalType.Number : strip.IntervalType;
+      var offsetUnit = strip.IntervalOffsetType is ChartIntervalType.Auto or ChartIntervalType.NotSet ? unit : strip.IntervalOffsetType;
+      var repeats = strip.Interval > 0;
+      var dated = repeats && ChartIntervals.IsDate(unit) && ChartIntervals.Holds(min);
+      if (!dated)
+        unit = ChartIntervalType.Number;
+
+      // From the band that may still reach into the range; dates start where their unit does.
+      var place = !repeats ? 0
+        : dated ? ChartIntervals.Align(min - Width(min) - Moved(min) - ChartIntervals.Step(min, strip.Interval, unit), strip.Interval, unit)
+        : Math.Floor((min - strip.StripWidth - strip.IntervalOffset) / strip.Interval) * strip.Interval;
+      for (var drawn = 0; drawn < ChartIntervals.Limit; ++drawn, place += ChartIntervals.Step(place, strip.Interval, unit)) {
+        var start = place + Moved(place);
+        if (start > max + 1)
+          break;
+
+        var width = Width(start);
+        if (start + width >= min)
+          this.PaintStrip(g, theme, context, axis, strip, start, width);
+        if (!repeats)
           break;
       }
+
+      double Moved(double at) => axis.Layout.Slots > 0 ? strip.IntervalOffset : ChartIntervals.Step(at, strip.IntervalOffset, repeats ? offsetUnit : ChartIntervalType.Number);
+      double Width(double at) => axis.Layout.Slots > 0 ? strip.StripWidth : ChartIntervals.Step(at, strip.StripWidth, strip.StripWidthType);
     }
 
     g.PopClip();
   }
 
-  private void PaintStrip(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis, ChartStripLine strip, double start) {
+  private void PaintStrip(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis, ChartStripLine strip, double start, double size) {
     var plot = context.PlotArea;
     var upright = axis.IsXAxis != context.IsHorizontal;
-    int from = Pixel(start), to = strip.StripWidth > 0 ? Pixel(start + strip.StripWidth) : from;
+    int from = Pixel(start), to = size > 0 ? Pixel(start + size) : from;
     if (from > to)
       (from, to) = (to, from);
 
@@ -164,9 +183,9 @@ public partial class Chart {
       return;
 
     var band = upright ? new Rectangle(from, plot.Top, to - from, plot.Height) : new Rectangle(plot.Left, from, plot.Width, to - from);
-    if (strip.StripWidth > 0)
+    if (size > 0)
       g.FillRectangle(strip.BackColor.IsEmpty ? ShapeRenderer.SurfaceOf(context) : strip.BackColor, band);
-    if (strip.BorderWidth > 0 && (strip.StripWidth <= 0 || !strip.BorderColor.IsEmpty)) {
+    if (strip.BorderWidth > 0 && (size <= 0 || !strip.BorderColor.IsEmpty)) {
       var color = strip.BorderColor.IsEmpty ? theme.ControlText : strip.BorderColor;
       var width = this.Scale(strip.BorderWidth);
       var dash = ToDash(strip.BorderDashStyle);
@@ -180,12 +199,12 @@ public partial class Chart {
 
     var gap = this.Scale(4);
     var alignment = strip.TextAlignment;
-    if (strip.StripWidth <= 0 && upright) {
+    if (size <= 0 && upright) {
       // On the side of the line with more room.
       var right = from < plot.X + plot.Width / 2;
       band = right ? new(from + gap, plot.Top + gap, plot.Right - from - gap, plot.Height) : new(plot.Left, plot.Top + gap, from - gap - plot.Left, plot.Height);
       alignment = right ? ContentAlignment.TopLeft : ContentAlignment.TopRight;
-    } else if (strip.StripWidth <= 0) {
+    } else if (size <= 0) {
       var over = from > plot.Y + plot.Height / 4;
       band = over ? new(plot.Left + gap, plot.Top, plot.Width - gap * 2, from - 1 - plot.Top) : new(plot.Left + gap, from + 2, plot.Width - gap * 2, plot.Bottom - from - 2);
       alignment = ((int)strip.TextAlignment % 3, over) switch {
@@ -214,14 +233,9 @@ public partial class Chart {
     var along = layout.Edge is AxisEdge.Bottom or AxisEdge.Top;
     var minor = axis.MinorGrid;
     if (minor.Enabled && layout.Interval > 0 && axis.ScaleType != ChartScaleType.Logarithmic) {
-      var step = minor.Interval > 0 ? minor.Interval : layout.Interval / 5;
       var color = minor.LineColor.IsEmpty ? Blend(theme.GridLine, this.BackColor) : minor.LineColor;
-      var first = Math.Ceiling(layout.Min / step - 1e-9) * step;
-      var drawn = 0;
-      for (var value = first; value <= layout.Max + step * 1e-9 && drawn < 1000; value += step, ++drawn) {
-        var pixel = axis.IsXAxis ? context.XToPixel(value) : context.YToPixel(value, axis.AxisType);
-        DrawGridLine(g, color, this.Scale(minor.LineWidth), minor.Dash, plot, along, pixel);
-      }
+      for (var walk = MinorWalk(axis, minor); walk.MoveNext();)
+        DrawGridLine(g, color, this.Scale(minor.LineWidth), minor.Dash, plot, along, PixelOf(context, axis, walk.Current));
     }
 
     var major = axis.MajorGrid;
@@ -230,23 +244,73 @@ public partial class Chart {
 
     var lineColor = major.LineColor.IsEmpty ? theme.GridLine : major.LineColor;
     var width = this.Scale(major.LineWidth);
-    if (major.Interval > 0 && axis.ScaleType != ChartScaleType.Logarithmic && !context.IsCategorical) {
-      var first = Math.Ceiling(layout.Min / major.Interval - 1e-9) * major.Interval;
-      var drawn = 0;
-      for (var value = first; value <= layout.Max + major.Interval * 1e-9 && drawn < 1000; value += major.Interval, ++drawn)
-        DrawGridLine(g, lineColor, width, major.Dash, plot, along, axis.IsXAxis ? context.XToPixel(value) : context.YToPixel(value, axis.AxisType));
+    if ((layout.OwnLabels || major.HasOwnInterval) && axis.ScaleType != ChartScaleType.Logarithmic && layout.Slots == 0) {
+      for (var walk = ChartIntervals.Walk(axis, major); walk.MoveNext();)
+        DrawGridLine(g, lineColor, width, major.Dash, plot, along, PixelOf(context, axis, walk.Current));
       return;
     }
 
     if (axis.IsXAxis && context.IsCategorical) {
       // Between the slots rather than through the bars.
-      for (var slot = 0; slot <= context.CategoryCount; ++slot)
+      var step = major.Interval >= 1 ? (int)Math.Min(context.CategoryCount, Math.Round(major.Interval)) : 1;
+      for (var slot = 0; slot <= context.CategoryCount; slot += step)
         DrawGridLine(g, lineColor, width, major.Dash, plot, along, context.XToPixel(slot - 0.5));
       return;
     }
 
     for (var i = 0; i < layout.Count; ++i)
       DrawGridLine(g, lineColor, width, major.Dash, plot, along, layout.Pixels[i]);
+  }
+
+  private static int PixelOf(ChartRenderContext context, ChartAxis axis, double value) => axis.IsXAxis ? context.XToPixel(value) : context.YToPixel(value, axis.AxisType);
+
+  /// <summary>The values between the major ones: a fifth of their distance, or a shorter unit of the calendar.</summary>
+  private static TickWalk MinorWalk(ChartAxis axis, ChartIntervalElement minor) {
+    var layout = axis.Layout;
+    if (minor.HasOwnInterval)
+      return ChartIntervals.Walk(axis, minor);
+    if (!ChartIntervals.IsDate(layout.IntervalType))
+      return new(layout, layout.Interval / 5, ChartIntervalType.Number, 0, ChartIntervalType.Number);
+
+    var (size, type) = ChartIntervals.Automatic(layout.Min, layout.Min + (layout.Max - layout.Min) / 4, layout.ValueType == ChartValueType.Date);
+    return new(layout, size, type, 0, type);
+  }
+
+  private void PaintTicks(IGraphics g, ChartRenderContext context, ChartAxis axis, ChartTickMark? mark, bool major, Color lineColor) {
+    var (outside, inside) = this.TickLength(axis, mark, major);
+    if (outside + inside == 0 || !major && axis.Layout.Slots > 0)
+      return;
+
+    var layout = axis.Layout;
+    var color = mark is null || mark.LineColor.IsEmpty ? lineColor : mark.LineColor;
+    var width = this.Scale(mark?.LineWidth ?? axis.LineWidth);
+    var dash = mark?.Dash ?? DashStyle.Solid;
+    if (axis.ScaleType == ChartScaleType.Logarithmic || major && !layout.OwnLabels && mark is not { HasOwnInterval: true }) {
+      if (major)
+        for (var i = 0; i < layout.Count; ++i)
+          DrawTick(g, context.PlotArea, layout.Edge, layout.Pixels[i], outside, inside, color, width, dash);
+      return;
+    }
+
+    for (var walk = major ? ChartIntervals.Walk(axis, mark) : MinorWalk(axis, mark!); walk.MoveNext();)
+      DrawTick(g, context.PlotArea, layout.Edge, PixelOf(context, axis, walk.Current), outside, inside, color, width, dash);
+  }
+
+  private static void DrawTick(IGraphics g, Rectangle plot, AxisEdge edge, int pixel, int outside, int inside, Color color, int width, DashStyle dash) {
+    switch (edge) {
+      case AxisEdge.Left:
+        g.DrawLine(color, plot.Left - outside, pixel, plot.Left + inside, pixel, width, dash);
+        break;
+      case AxisEdge.Right:
+        g.DrawLine(color, plot.Right - inside, pixel, plot.Right + outside, pixel, width, dash);
+        break;
+      case AxisEdge.Top:
+        g.DrawLine(color, pixel, plot.Top - outside, pixel, plot.Top + inside, width, dash);
+        break;
+      default:
+        g.DrawLine(color, pixel, plot.Bottom - inside, pixel, plot.Bottom + outside, width, dash);
+        break;
+    }
   }
 
   private static void DrawGridLine(IGraphics g, Color color, int width, DashStyle dash, Rectangle plot, bool along, int pixel) {
@@ -265,7 +329,6 @@ public partial class Chart {
     var plot = context.PlotArea;
     var lineColor = axis.LineColor.IsEmpty ? theme.Border : axis.LineColor;
     var width = this.Scale(axis.LineWidth);
-    var tick = this.Scale(axis.MajorTickLength);
     switch (layout.Edge) {
       case AxisEdge.Left:
         g.DrawLine(lineColor, plot.Left, plot.Top, plot.Left, plot.Bottom, width);
@@ -282,27 +345,11 @@ public partial class Chart {
     }
 
     var labelColor = axis.LabelStyle.ForeColor.IsEmpty ? theme.ControlText : axis.LabelStyle.ForeColor;
-    for (var i = 0; i < layout.Count; ++i) {
-      var pixel = layout.Pixels[i];
-      if (tick > 0)
-        switch (layout.Edge) {
-          case AxisEdge.Left:
-            g.DrawLine(lineColor, plot.Left - tick, pixel, plot.Left, pixel, width);
-            break;
-          case AxisEdge.Right:
-            g.DrawLine(lineColor, plot.Right, pixel, plot.Right + tick, pixel, width);
-            break;
-          case AxisEdge.Top:
-            g.DrawLine(lineColor, pixel, plot.Top - tick, pixel, plot.Top, width);
-            break;
-          default:
-            g.DrawLine(lineColor, pixel, plot.Bottom, pixel, plot.Bottom + tick, width);
-            break;
-        }
-
+    this.PaintTicks(g, context, axis, axis.MinorMark, false, lineColor);
+    this.PaintTicks(g, context, axis, axis.MajorMark, true, lineColor);
+    for (var i = 0; i < layout.Count; ++i)
       if (!layout.LabelBounds[i].IsEmpty)
         PaintLabel(g, layout, i, labelColor);
-    }
 
     if (!layout.TitleBounds.IsEmpty) {
       var alignment = layout.Edge switch {
