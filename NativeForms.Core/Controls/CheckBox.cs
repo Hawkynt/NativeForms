@@ -136,11 +136,15 @@ public class CheckBox : ButtonBase {
   /// <summary>
   /// Whether the box is checked. <see cref="CheckState.Indeterminate"/> reads as
   /// <see langword="true"/> — the Windows Forms rule — so an application that only asks the boolean
-  /// question never mistakes "mixed" for "off". Assigning projects back onto the two plain states.
+  /// question never mistakes "mixed" for "off". Assigning projects back onto the two plain states; with
+  /// <see cref="ControlBehavior.WindowsForms"/> the value it already reads as changes nothing, so an indeterminate box stays one.
   /// </summary>
   public bool Checked {
     get => this.CheckState is not CheckState.Unchecked;
-    set => this.CheckState = value ? CheckState.Checked : CheckState.Unchecked;
+    set {
+      if (this.Checked != value || !Application.FollowsWindowsForms)
+        this.CheckState = value ? CheckState.Checked : CheckState.Unchecked;
+    }
   }
 
   /// <summary>

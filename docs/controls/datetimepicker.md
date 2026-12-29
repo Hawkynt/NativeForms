@@ -58,7 +58,7 @@ form.Controls.Add(picker);
 | `DropDown` | Raised when the calendar popup opens. |
 | `FormatChanged` | Raised when `Format` changes. |
 | `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
-| `ValueChanged` | Raised when `Value` changes, by user gesture or assignment (after clamping). |
+| `ValueChanged` | Raised when `Value` changes, by user gesture or assignment (after clamping). `TextChanged` follows where the field shows another text; with [`Application.ControlBehavior`](application.md#events-of-changes-made-in-code) = `WindowsForms` only once shown, and not for a value a new range takes along. |
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
 
@@ -71,6 +71,7 @@ Inherits the common members of [`Control`](control.md), plus the owner-drawn sur
 - **ShowCheckBox**: the box paints via the shared `GlyphRenderer`; clicking its zone toggles `Checked` instead of opening the popup. Unchecked, the text paints in `DisabledText` and stepping and popup commits are suppressed (the popup still closes).
 - **ShowUpDown**: the button column is the shared `SpinnerRenderer` of `NumericUpDown` and `TimePicker`. The buttons step the day, like Up/Down, within [`MinDate`, `MaxDate`] and not while the box is unchecked; F4, Alt+Down and `OpenDropDown()` do nothing.
 - **Calendar colours and font** live in a lazily created appearance object that the drop-down's `CalendarCore` shares, so an open calendar picks up a changed colour on its next repaint and a themed picker pays one null reference.
+- **`Text`** is the date as the field shows it; assigning reads a date in the culture of `Strings.DateTimeFormat` into `Value`, an empty text the current date and time.
 - **Clamps interact**: raising `MinDate` above `Value` drags the value up (raising `ValueChanged`); the same for `MaxDate` downward.
 - `DateTimePickerWinFormsMembersTests` pin the spinner mode, `DropDownAlign`, the calendar colours and font and `FormatChanged`.
 - `DateTimePickerTests` pin the defaults, all four formats, the popup position and size, commit-preserves-time, dismissal/Escape, keyboard navigation, day stepping at the clamps, the check-box greying/suppression and the mutual clamping.

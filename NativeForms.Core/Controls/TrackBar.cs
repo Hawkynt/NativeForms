@@ -123,7 +123,7 @@ public class TrackBar : OwnerDrawnControl {
   private bool _initializing;
   private int _dragOffset;
 
-  /// <summary>The value at the start of the track.</summary>
+  /// <summary>The value at the start of the track. A value below it moves along, with <see cref="ControlBehavior.WindowsForms"/> without <see cref="ValueChanged"/>.</summary>
   public int Minimum {
     get => _minimum;
     set {
@@ -135,12 +135,12 @@ public class TrackBar : OwnerDrawnControl {
         _maximum = _minimum;
 
       this.PushNativeRangeAndTicks();
-      this.Value = _value;
+      this.ClampValue();
       this.Invalidate();
     }
   }
 
-  /// <summary>The value at the end of the track.</summary>
+  /// <summary>The value at the end of the track. A value above it moves along, with <see cref="ControlBehavior.WindowsForms"/> without <see cref="ValueChanged"/>.</summary>
   public int Maximum {
     get => _maximum;
     set {
@@ -152,7 +152,7 @@ public class TrackBar : OwnerDrawnControl {
         _minimum = _maximum;
 
       this.PushNativeRangeAndTicks();
-      this.Value = _value;
+      this.ClampValue();
       this.Invalidate();
     }
   }
@@ -187,8 +187,27 @@ public class TrackBar : OwnerDrawnControl {
     this.Minimum = minValue;
     this.Maximum = maxValue;
     _initializing = initializing;
-    if (!initializing)
+    this.ClampValue();
+  }
+
+  /// <summary>Takes the value into the range; with <see cref="ControlBehavior.WindowsForms"/> without an event.</summary>
+  private void ClampValue() {
+    if (_initializing)
+      return;
+
+    if (!Application.FollowsWindowsForms) {
       this.Value = _value;
+      return;
+    }
+
+    var clamped = Math.Clamp(_value, _minimum, _maximum);
+    if (_value == clamped)
+      return;
+
+    _value = clamped;
+    _native?.SetValue(clamped);
+    this.Invalidate();
+    this.TellBindings(nameof(this.Value));
   }
 
   /// <summary>
@@ -199,11 +218,11 @@ public class TrackBar : OwnerDrawnControl {
 
   /// <summary>Ends <see cref="BeginInit"/>: a maximum below the minimum becomes the minimum, and the value is clamped into the range.</summary>
   public void EndInit() {
-    _initializing = false;
     if (_maximum < _minimum)
       this.Maximum = _minimum;
 
-    this.Value = _value;
+    _initializing = false;
+    this.ClampValue();
   }
 
   /// <summary>The step an arrow key changes the value by. At least 1.</summary>

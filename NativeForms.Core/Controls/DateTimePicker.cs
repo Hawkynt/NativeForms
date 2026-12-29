@@ -99,19 +99,51 @@ public class DateTimePicker : OwnerDrawnControl {
   private CalendarAppearance? _look;
 
   /// <summary>The picked date and time, clamped into [<see cref="MinDate"/>, <see cref="MaxDate"/>].
-  /// Setting it repaints and raises <see cref="ValueChanged"/> when the value actually changes.</summary>
+  /// Setting it repaints and raises <see cref="ValueChanged"/> when the value actually changes, then,
+  /// where the field shows another text, <see cref="Control.TextChanged"/>.</summary>
   public DateTime Value {
     get => _value;
     set {
-      var clamped = value < _minDate ? _minDate : value > _maxDate ? _maxDate : value;
-      if (_value == clamped)
+      var text = this.TellsOfChanges ? this.FormatValue() : null;
+      if (!this.MoveValue(value))
         return;
 
-      _value = clamped;
-      _text = null;
-      this.Invalidate();
-      this.OnValueChanged(EventArgs.Empty);
+      if (text is null)
+        this.TellBindings(nameof(this.Text));
+      else if (text != this.FormatValue())
+        this.OnTextChanged(EventArgs.Empty);
     }
+  }
+
+  /// <summary>Takes the value into a new range, which raises no TextChanged in Windows Forms.</summary>
+  private void ClampValue() {
+    if (!Application.FollowsWindowsForms)
+      this.Value = _value;
+    else if (this.MoveValue(_value))
+      this.TellBindings(nameof(this.Text));
+  }
+
+  /// <summary>Clamps and applies a value and raises <see cref="ValueChanged"/> if it moved.</summary>
+  private bool MoveValue(DateTime value) {
+    var clamped = value < _minDate ? _minDate : value > _maxDate ? _maxDate : value;
+    if (_value == clamped)
+      return false;
+
+    _value = clamped;
+    _text = null;
+    this.Invalidate();
+    this.OnValueChanged(EventArgs.Empty);
+    return true;
+  }
+
+  /// <summary>
+  /// The date as the field shows it. Assigning reads a date in the culture of <see cref="Strings.DateTimeFormat"/> into
+  /// <see cref="Value"/>; an empty text sets the current date and time, as in Windows Forms.
+  /// </summary>
+  /// <exception cref="FormatException">The text is no date.</exception>
+  public override string Text {
+    get => this.FormatValue();
+    set => this.Value = string.IsNullOrEmpty(value) ? DateTime.Now : DateTime.Parse(value, Strings.DateTimeFormat);
   }
 
   /// <summary>The earliest pickable date; assignments and steps clamp to it.</summary>
@@ -124,7 +156,7 @@ public class DateTimePicker : OwnerDrawnControl {
 
       ArgumentOutOfRangeException.ThrowIfGreaterThan(value, _maxDate);
       _minDate = value;
-      this.Value = _value;
+      this.ClampValue();
       this.Invalidate();
     }
   }
@@ -139,7 +171,7 @@ public class DateTimePicker : OwnerDrawnControl {
 
       ArgumentOutOfRangeException.ThrowIfLessThan(value, _minDate);
       _maxDate = value;
-      this.Value = _value;
+      this.ClampValue();
       this.Invalidate();
     }
   }
