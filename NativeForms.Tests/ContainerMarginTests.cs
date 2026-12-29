@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Globalization;
+using Hawkynt.NativeForms.Tests.Fakes;
 
 namespace Hawkynt.NativeForms.Tests;
 
@@ -40,8 +41,7 @@ internal sealed class ContainerMarginTests {
     if (head.ContainsKey("tool") || head.ContainsKey("menu") || head.ContainsKey("status"))
       return false;
 
-    return docks.Contains("Fill") && docks.Count(d => d is not null) > 1
-      || head.ContainsKey("untitled");
+    return docks.Contains("Fill") && docks.Count(d => d is not null) > 1;
   }
 
   [Test]
@@ -95,6 +95,27 @@ internal sealed class ContainerMarginTests {
     group.Controls.Add(new Button { Bounds = new(10, 30, 75, 23) });
     group.AutoSize = true;
     Assert.That(group.GetPreferredSize(Size.Empty), Is.EqualTo(new Size(width, 53 + 3 + padding + 1)), "the caption is the frame line's pixel here");
+  }
+
+  [Test]
+  public void Given_AGroupBoxWithoutAText_When_ItFollowsWindowsForms_Then_ItKeepsATextLineOnTopWithTheFrameThroughItsMiddle([Values] bool native) {
+    var group = new GroupBox { Size = new(100, 60), ChildSpacing = ContainerSpacing.WindowsForms, UseNativeWidget = native };
+    var plain = new GroupBox { Size = new(100, 60), UseNativeWidget = native };
+    var (docked, higher) = (new Button { Dock = DockStyle.Fill }, new Button { Dock = DockStyle.Fill });
+    group.Controls.Add(docked);
+    plain.Controls.Add(higher);
+    var form = new Form();
+    form.Controls.AddRange([group, plain]);
+    var backend = new HeadlessBackend { OfferNativeGroupBox = native };
+    Application.Run(form, backend);
+
+    Assert.That((docked.Bounds, higher.Bounds), Is.EqualTo((new Rectangle(0, 16, 100, 44), new Rectangle(1, 1, 98, 58))), "a text line is 16 pixels here");
+    if (native) {
+      Assert.That(backend.Created.OfType<HeadlessGroupBoxPeer>().Select(p => p.FrameTop), Is.EqualTo(new[] { 8, 0 }));
+      group.Text = "Ag";
+      Assert.That(backend.Created.OfType<HeadlessGroupBoxPeer>().First().FrameTop, Is.Zero, "a caption makes the widget lower its line itself");
+    } else
+      Assert.That(backend.Created.OfType<HeadlessCanvasPeer>().First(p => p.Bounds == group.Bounds).RaisePaint().Operations, Has.Some.Contains("0,8"));
   }
 
   [Test]
@@ -178,7 +199,7 @@ internal sealed class ContainerMarginTests {
     var outer = new Panel { Size = new(600, 500) };
     Control container = parts[0].Split(' ')[0] switch {
       "flow" => new FlowLayoutPanel { ChildSpacing = ContainerSpacing.WindowsForms },
-      "group" => new GroupBox { Text = "Ag", ChildSpacing = ContainerSpacing.WindowsForms, Padding = new(3) },
+      "group" => new GroupBox { Text = head.ContainsKey("untitled") ? "" : "Ag", ChildSpacing = ContainerSpacing.WindowsForms, Padding = new(3) },
       "user" => new UserControl { ChildSpacing = ContainerSpacing.WindowsForms },
       _ => new Panel { ChildSpacing = ContainerSpacing.WindowsForms },
     };

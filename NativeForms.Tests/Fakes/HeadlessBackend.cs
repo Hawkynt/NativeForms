@@ -2575,6 +2575,11 @@ internal sealed class HeadlessGroupBoxPeer : HeadlessPeer, IGroupBoxPeer {
   /// <summary>The child peers this frame is hosting, in the order they arrived.</summary>
   public List<IControlPeer> Children { get; } = [];
 
+  /// <summary>Where the frame's top line was last put.</summary>
+  public int FrameTop { get; private set; }
+
+  public void SetFrameTop(int pixels) => this.FrameTop = pixels;
+
   public void AddChild(IControlPeer child) => this.Children.Add(child);
 
   public void RemoveChild(IControlPeer child) => this.Children.Remove(child);

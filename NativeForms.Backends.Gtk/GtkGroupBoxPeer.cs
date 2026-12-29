@@ -19,13 +19,14 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
   private nint _frame;
   private List<GtkControlPeer>? _children;
   private Size _size;
+  private int _top;
 
   /// <inheritdoc />
   protected override nint CreateWidget() {
     var fixedContainer = NativeMethods.gtk_fixed_new();
     _frame = NativeMethods.gtk_frame_new(null);
     this.ApplyText(_text);
-    NativeMethods.gtk_fixed_put(fixedContainer, _frame, 0, 0);
+    NativeMethods.gtk_fixed_put(fixedContainer, _frame, 0, _top);
     NativeMethods.gtk_widget_show(_frame);
     return fixedContainer;
   }
@@ -35,7 +36,7 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
     if (_frame == 0)
       return;
 
-    NativeMethods.gtk_frame_set_label(_frame, text);
+    NativeMethods.gtk_frame_set_label(_frame, text.Length == 0 ? null : text); // an empty label would still lower the top line
     if (text.Contains('&') && NativeMethods.gtk_frame_get_label_widget(_frame) is var label and not 0)
       NativeMethods.gtk_label_set_text_with_mnemonic(label, GtkLabelPeer.TranslateMnemonics(text));
   }
@@ -44,6 +45,17 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
   public override void SetBounds(Rectangle bounds) {
     base.SetBounds(bounds);
     _size = bounds.Size;
+    this.SizeFrame();
+  }
+
+  /// <inheritdoc />
+  public void SetFrameTop(int pixels) {
+    if (_top == pixels)
+      return;
+
+    _top = pixels;
+    if (_frame != 0)
+      NativeMethods.gtk_fixed_move(_widget, _frame, 0, pixels);
     this.SizeFrame();
   }
 
@@ -82,6 +94,6 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
     if (_frame == 0 || _size.IsEmpty)
       return;
 
-    NativeMethods.gtk_widget_set_size_request(_frame, _size.Width, _size.Height);
+    NativeMethods.gtk_widget_set_size_request(_frame, _size.Width, Math.Max(0, _size.Height - _top));
   }
 }

@@ -1076,6 +1076,8 @@ strategy (may differ per platform; note exceptions inline).
           (`ContainerMarginTests`, `WinFormsLayoutLooksImportTests`)
     - [x] Flow breaks of a panel that does not wrap: WinForms ignores them, the toolkit honours them; the importer leaves
           those of a panel out whose `WrapContents` is only ever `false`, and reports one that switches
+    - [x] A `GroupBox` without a `Text`: with `ChildSpacing = WindowsForms` it keeps a text line above its children, with the
+          frame through its middle, as WinForms does; the toolkit's default stays the frame line's pixel
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;
         `TableLayoutPanel.LayoutSettings`/`FlowLayoutPanel.LayoutSettings` as views of the panel

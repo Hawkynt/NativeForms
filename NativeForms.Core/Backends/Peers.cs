@@ -1041,7 +1041,11 @@ public interface IScrollBarPeer : IControlPeer {
 /// each rendering path — and on Windows it would also strand the children's <c>WM_COMMAND</c>
 /// notifications at a stock control that discards them.
 /// </remarks>
-public interface IGroupBoxPeer : IContainerPeer;
+public interface IGroupBoxPeer : IContainerPeer {
+  /// <summary>Draws the frame's top line <paramref name="pixels"/> below the top of the control, for a frame without a caption
+  /// that keeps the room of one. A platform whose empty frame does so by itself (Win32) needs nothing here.</summary>
+  void SetFrameTop(int pixels) { }
+}
 
 
 /// <summary>

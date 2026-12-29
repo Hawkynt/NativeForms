@@ -558,6 +558,21 @@ internal sealed class AnchorDockTests {
   }
 
   [Test]
+  public void A_shown_GroupBox_docks_below_its_caption_and_leaves_placed_children([Values] bool native) {
+    var box = new GroupBox { Text = "Ag", Size = new(210, 110), UseNativeWidget = native };
+    var placed = MakeChild(10, 30, 50, 20);
+    var fill = new Button { Dock = DockStyle.Fill };
+    box.Controls.Add(placed);
+    box.Controls.Add(fill);
+    var form = new Form();
+    form.Controls.Add(box);
+
+    Application.Run(form, new HeadlessBackend { OfferNativeGroupBox = native });
+
+    Assert.That((placed.Bounds, fill.Bounds), Is.EqualTo((new Rectangle(10, 30, 50, 20), new Rectangle(1, 16, 208, 93))), "a text line is 16 pixels here");
+  }
+
+  [Test]
   public void A_container_at_its_default_size_takes_its_first_size_without_moving_anchored_children() {
     // A designer file adds the children first and sizes the container after: that first size is the
     // design, not a resize. A new panel is 200×100 (#606), so "not sized yet" is its default size.
