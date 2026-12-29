@@ -423,6 +423,6 @@ internal sealed class LinkLabelTests {
     var link = new LinkLabel { Text = "Link", Bounds = new(0, 0, 120, 30), BorderStyle = BorderStyle.FixedSingle };
     var canvas = Realize(link);
 
-    Assert.That(canvas.RaisePaint().Operations.Exists(o => o.StartsWith("rect ") && o.EndsWith(" 0,0,119,29")), Is.True);
+    Assert.That(canvas.RaisePaint().Operations.Exists(o => o.StartsWith("rect ") && o.EndsWith(" 0,0,120,30")), Is.True);
   }
 }

@@ -362,7 +362,7 @@ internal sealed class TaskDialogDisclosure : OwnerDrawnControl {
 
     g.DrawText(TaskDialogForm.StripMnemonic(this.Caption), this.Font, color, text, this.IsRightToLeft ? ContentAlignment.MiddleRight : ContentAlignment.MiddleLeft);
     if (this.Focused && this.ShowFocusCues)
-      GlyphRenderer.DrawFocusRing(g, theme, new(0, 0, this.Width - 1, this.Height - 1));
+      GlyphRenderer.DrawFocusRing(g, theme, new(0, 0, this.Width, this.Height));
   }
 }
 
@@ -484,7 +484,7 @@ internal sealed class TaskDialogCommandLink : OwnerDrawnControl {
     var theme = this.Theme;
     var bounds = new Rectangle(0, 0, this.Width, this.Height);
     g.FillRectangle(this.BackColor, bounds);
-    var frame = new Rectangle(0, 0, this.Width - 1, this.Height - 1);
+    var frame = new Rectangle(0, 0, this.Width, this.Height);
     var radius = Math.Max(2, theme.ButtonCornerRadius);
     if (this.Enabled && (_hot || _pressed)) {
       g.FillRoundedRectangle(_pressed ? theme.SelectionBackground : theme.ControlBackground, frame, radius);
@@ -531,7 +531,7 @@ internal sealed class TaskDialogCommandLink : OwnerDrawnControl {
       }
 
     if (this.Focused && this.ShowFocusCues)
-      GlyphRenderer.DrawFocusRing(g, theme, new(2, 2, Math.Max(0, this.Width - 5), Math.Max(0, this.Height - 5)), Math.Max(0, radius - 2));
+      GlyphRenderer.DrawFocusRing(g, theme, new(2, 2, Math.Max(0, this.Width - 4), Math.Max(0, this.Height - 4)), Math.Max(0, radius - 2));
   }
 }
 

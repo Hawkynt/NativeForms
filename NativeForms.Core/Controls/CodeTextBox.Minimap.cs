@@ -123,7 +123,7 @@ public partial class CodeTextBox {
 
     // The viewport: the visible lines, outlined over a faint wash.
     var (top, bottom) = this.MinimapViewport(state);
-    var view = new Rectangle(bounds.X, bounds.Y + top, bounds.Width - 1, Math.Max(2, bottom - top));
+    var view = new Rectangle(bounds.X, bounds.Y + top, bounds.Width, Math.Max(2, bottom - top));
     g.FillRectangle(Color.FromArgb(0x30, theme.ControlText), view);
     g.DrawRectangle(theme.Border, view);
   }

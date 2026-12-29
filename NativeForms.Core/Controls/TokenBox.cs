@@ -245,7 +245,7 @@ public class TokenBox : OwnerDrawnControl {
       g.DrawLine(ink, cx - 3, cy + 3, cx + 3, cy - 3);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   /// <inheritdoc/>
@@ -406,7 +406,7 @@ public class TokenBox : OwnerDrawnControl {
           new Rectangle(row.X + 6, row.Y, row.Width - 12, row.Height), ContentAlignment.MiddleLeft);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, (rows * rowHeight) - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, rows * rowHeight));
   }
 
   private void OnSuggestMouseMove(MouseEventArgs e) {

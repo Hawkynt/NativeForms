@@ -186,7 +186,7 @@ internal sealed class MdiChildFrame(MdiClient client) {
 
     var active = this.IsActive;
     if (insets.Left > 0) {
-      g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
+      g.DrawRectangle(theme.Border, new(0, 0, size.Width, size.Height));
       var inner = new Rectangle(insets.Left - 1, insets.Top - 1, size.Width - insets.Horizontal + 1, size.Height - insets.Vertical + 1);
       if (form.WindowState != FormWindowState.Minimized)
         g.DrawRectangle(theme.Border, inner);

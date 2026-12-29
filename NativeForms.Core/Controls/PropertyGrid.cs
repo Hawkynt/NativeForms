@@ -880,7 +880,7 @@ public partial class PropertyGrid : OwnerDrawnControl {
     if (this.HelpVisible)
       this.PaintDescription(g, theme, gridBottom + this.CommandsHeight);
 
-    g.DrawRectangle(Pick(look?.ViewBorderColor, theme.Border), new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(Pick(look?.ViewBorderColor, theme.Border), new Rectangle(0, 0, this.Width, this.Height));
   }
 
   /// <summary>An explicitly set colour, or <paramref name="fallback"/> when it is unset (empty).</summary>
@@ -1469,7 +1469,7 @@ public partial class PropertyGrid : OwnerDrawnControl {
           new Rectangle(r.X + _CellPad, r.Y, r.Width - (2 * _CellPad), r.Height), ContentAlignment.MiddleLeft);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, (rows * rowHeight) - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width, rows * rowHeight));
   }
 
   private void OnChoiceMouseMove(MouseEventArgs e) {
@@ -1660,7 +1660,7 @@ public partial class PropertyGrid : OwnerDrawnControl {
       g.DrawText(names[i], this.Font, theme.ControlText, new Rectangle(box.Right + 6, r.Y, r.Width - box.Right - 8, r.Height), ContentAlignment.MiddleLeft);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, (rows * rowHeight) - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width, rows * rowHeight));
   }
 
   private void OnFlagsMouseDown(MouseEventArgs e) {

@@ -790,7 +790,7 @@ public class CalendarView : OwnerDrawnControl {
     else
       this.PaintTimeGrid(g, theme);
 
-    g.DrawRectangle(theme.Border, new(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new(0, 0, this.Width, this.Height));
   }
 
   private void PaintTimeGrid(IGraphics g, ITheme theme) {
@@ -1014,9 +1014,9 @@ public class CalendarView : OwnerDrawnControl {
     g.PopClip();
 
     if (selected)
-      g.DrawRectangle(theme.Accent, new(rect.X, rect.Y, rect.Width - 1, rect.Height - 1), 2);
+      g.DrawRectangle(theme.Accent, rect, 2);
     else
-      g.DrawRectangle(Blend(accent, theme.Border), new(rect.X, rect.Y, rect.Width - 1, rect.Height - 1));
+      g.DrawRectangle(Blend(accent, theme.Border), rect);
   }
 
   /// <summary>A tiny padlock glyph — a shackle arc over a body — drawn from primitives so it costs no
@@ -1047,7 +1047,7 @@ public class CalendarView : OwnerDrawnControl {
       g.PopClip();
     }
 
-    g.DrawRectangle(_moveAccent, new(rect.X, rect.Y, rect.Width - 1, rect.Height - 1), 2);
+    g.DrawRectangle(_moveAccent, rect, 2);
   }
 
   private void PaintScrollBar(IGraphics g, ITheme theme) {

@@ -655,7 +655,7 @@ public partial class CodeTextBox {
   private void PaintBarToggle(IGraphics g, ITheme theme, Rectangle bounds, string text, bool on) {
     if (on) {
       g.FillRectangle(Blend(theme.Accent, theme.HeaderBackground, 0.3), bounds);
-      g.DrawRectangle(theme.Accent, new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+      g.DrawRectangle(theme.Accent, bounds);
     }
 
     if (text.Length > 0)
@@ -664,7 +664,7 @@ public partial class CodeTextBox {
 
   private void PaintBarButton(IGraphics g, ITheme theme, Rectangle bounds, string text) {
     g.FillRectangle(theme.ControlBackground, bounds);
-    g.DrawRectangle(theme.Border, new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+    g.DrawRectangle(theme.Border, bounds);
     g.DrawText(text, this.Font, theme.ControlText, bounds, ContentAlignment.MiddleCenter, TextTrimming.Ellipsis);
   }
 

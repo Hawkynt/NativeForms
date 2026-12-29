@@ -316,7 +316,7 @@ internal sealed class TreeViewWinFormsTests {
   public void BorderStyle_None_drops_the_frame() {
     var tree = MakeTree();
     var canvas = Realize(tree);
-    var frame = $"rect {Hex(tree.Theme.Border)} 0,0,299,219";
+    var frame = $"rect {Hex(tree.Theme.Border)} 0,0,300,220";
     Assert.That(canvas.RaisePaint().Operations, Has.Some.EqualTo(frame));
 
     tree.BorderStyle = BorderStyle.None;

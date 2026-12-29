@@ -699,7 +699,7 @@ public class Breadcrumb : OwnerDrawnControl {
       g.DrawText(_suggestions[i], this.Font, hovered ? theme.SelectionText : theme.ControlText, text, ContentAlignment.MiddleLeft);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, _suggestSize.Width - 1, _suggestSize.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, _suggestSize.Width, _suggestSize.Height));
   }
 
   private void OnSuggestMouseMove(MouseEventArgs e) {

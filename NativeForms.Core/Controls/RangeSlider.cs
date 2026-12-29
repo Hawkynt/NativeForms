@@ -140,7 +140,7 @@ public class RangeSlider : OwnerDrawnControl {
     }
 
     if (this.Focused)
-      GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(2, 2, this.Width - 5, this.Height - 5));
+      GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(2, 2, this.Width - 4, this.Height - 4));
   }
 
   /// <inheritdoc/>

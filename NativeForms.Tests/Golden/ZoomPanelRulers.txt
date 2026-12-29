@@ -23,7 +23,7 @@ line #FFC8C8C8 11,158-16,158
 text "3" #FF303030 TopCenter @1,159
 text "0" #FF303030 TopCenter @1,175
 text "0" #FF303030 TopCenter @1,191
-rect #FFC8C8C8 0,0,199,199
+rect #FFC8C8C8 0,0,200,200
 unclip
 == (400, 300, 100, 100, 1, 0, 0)
 clip 0,0,400,300
@@ -70,7 +70,7 @@ text "+" #FF1A1A1A MiddleCenter @330,274
 line #FFC8C8C8 210,283-330,283
 fill #FF0078D4 268,276,4,14
 text "100%" #FF1A1A1A MiddleLeft @350,274
-rect #FFC8C8C8 0,0,399,299
+rect #FFC8C8C8 0,0,400,300
 unclip
 == (400, 300, 100, 100, 2.5, 37, -21)
 clip 0,0,400,300
@@ -118,7 +118,7 @@ text "+" #FF1A1A1A MiddleCenter @330,274
 line #FFC8C8C8 210,283-330,283
 fill #FF0078D4 286,276,4,14
 text "250%" #FF1A1A1A MiddleLeft @350,274
-rect #FFC8C8C8 0,0,399,299
+rect #FFC8C8C8 0,0,400,300
 unclip
 == (640, 480, 2000, 1500, 0.13, -11, 5)
 clip 0,0,640,480
@@ -189,7 +189,7 @@ text "+" #FF1A1A1A MiddleCenter @570,454
 line #FFC8C8C8 450,463-570,463
 fill #FF0078D4 467,456,4,14
 text "13%" #FF1A1A1A MiddleLeft @590,454
-rect #FFC8C8C8 0,0,639,479
+rect #FFC8C8C8 0,0,640,480
 unclip
 == (320, 240, 64, 64, 7, 120, 90)
 clip 0,0,320,240
@@ -222,7 +222,7 @@ text "+" #FF1A1A1A MiddleCenter @250,214
 line #FFC8C8C8 130,223-250,223
 fill #FF0078D4 227,216,4,14
 text "700%" #FF1A1A1A MiddleLeft @270,214
-rect #FFC8C8C8 0,0,319,239
+rect #FFC8C8C8 0,0,320,240
 unclip
 == (500, 400, 3000, 3000, 1, -1700, -2200)
 clip 0,0,500,400
@@ -291,5 +291,5 @@ text "+" #FF1A1A1A MiddleCenter @430,374
 line #FFC8C8C8 310,383-430,383
 fill #FF0078D4 368,376,4,14
 text "100%" #FF1A1A1A MiddleLeft @450,374
-rect #FFC8C8C8 0,0,499,399
+rect #FFC8C8C8 0,0,500,400
 unclip

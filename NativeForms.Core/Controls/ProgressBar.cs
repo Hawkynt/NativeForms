@@ -244,7 +244,7 @@ public class ProgressBar : OwnerDrawnControl {
     else
       this.PaintBlocks(g, theme);
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   /// <summary>Paints the determinate accent fill proportional to <see cref="Value"/>.</summary>

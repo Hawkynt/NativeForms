@@ -249,6 +249,11 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       the context, so both are stated on the string's attributes and the font's traits — and outlines a
       rectangle on the pixel grid rather than across it, since a stroke centred on an integer edge
       lands as two rows at half coverage and a one-pixel frame stops being visible.
+  - [x] An outline lies inside its bounds at every thickness, on every backend (#1084): `DrawRectangle` and the straight
+        edges of `DrawRoundedRectangle` cover exactly the outermost pixels, read back from Cairo, GDI and CoreGraphics
+        (`FramePixelTests`). Owner-drawn frames, faces and rings are therefore drawn over the full `Width` × `Height`,
+        so no column or row of background shows beyond them (`OwnerDrawnFrameTests` paints every owner-drawn control).
+        The compatibility package's `Graphics.DrawRectangle` centres a wide pen on the outline as GDI+ does
 - [x] Colour emoji in any control's `Text`, on both rendering paths and both platforms. GTK gets it for
       free (`pango_cairo_show_layout` is colour-glyph-capable and picks up the system emoji font). On Win32
       the native widgets get it from the OS, and the owner-drawn path diverts the strings that need it to

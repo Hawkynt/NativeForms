@@ -47,7 +47,7 @@ public sealed class DrawListViewItemEventArgs : EventArgs {
   /// <summary>Draws the keyboard focus ring around <see cref="Bounds"/> when the item has the focus.</summary>
   public void DrawFocusRectangle() {
     if (_owner is { } owner && (this.State & ListViewItemStates.Focused) != 0)
-      GlyphRenderer.DrawFocusRing(this.Graphics, owner.Theme, new Rectangle(this.Bounds.X, this.Bounds.Y, this.Bounds.Width - 1, this.Bounds.Height - 1));
+      GlyphRenderer.DrawFocusRing(this.Graphics, owner.Theme, this.Bounds);
   }
 
   /// <summary>Draws the item's label in <see cref="Bounds"/>, shortened to fit, in the list's font and the state's colour.</summary>

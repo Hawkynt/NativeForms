@@ -282,7 +282,7 @@ internal sealed class PropertyGridWinFormsMembersTests {
     Assert.Multiple(() => {
       Assert.That(ops, Has.Some.StartsWith($"fill {Hex(Color.Ivory)} 0,0,300,300"), "the view background");
       Assert.That(ops, Has.Some.StartsWith($"text \"Box\" {Hex(Color.DarkGreen)}"), "a value");
-      Assert.That(ops, Has.Some.StartsWith($"rect {Hex(Color.Maroon)} 0,0,299,299"), "the frame");
+      Assert.That(ops, Has.Some.StartsWith($"rect {Hex(Color.Maroon)} 0,0,300,300"), "the frame");
       Assert.That(ops, Has.Some.StartsWith($"fill {Hex(Color.Khaki)} 0,0,300,22"), "a category header");
       Assert.That(ops, Has.Some.StartsWith($"line {Hex(Color.Khaki)} "), "the splitter");
       Assert.That(ops, Has.Some.StartsWith($"text \"General\" {Hex(Color.Purple)}"));

@@ -213,7 +213,7 @@ public class InfoBar : OwnerDrawnControl {
     var tint = Blend(accent, theme.ControlBackground, 0.14);
     g.FillRectangle(this.Fade(tint), new Rectangle(0, 0, this.Width, this.Height));
     g.FillRectangle(this.Fade(accent), new Rectangle(0, 0, stripe, this.Height));
-    g.DrawRectangle(this.Fade(theme.Border), new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(this.Fade(theme.Border), new Rectangle(0, 0, this.Width, this.Height));
 
     // The severity icon: a filled disc with a white glyph.
     var mid = this.Height / 2;
@@ -250,7 +250,7 @@ public class InfoBar : OwnerDrawnControl {
       g.DrawText(text, theme.DefaultFont, this.Fade(theme.Accent), link, ContentAlignment.MiddleCenter);
       if (showFocus && i == _focusedAction) {
         var inset = this.LogicalToDevice(2);
-        GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(link.X + inset, inset, link.Width - (2 * inset) - 1, link.Height - (2 * inset) - 1));
+        GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(link.X + inset, inset, link.Width - (2 * inset), link.Height - (2 * inset)));
       }
 
       linkLeft = link.Right;

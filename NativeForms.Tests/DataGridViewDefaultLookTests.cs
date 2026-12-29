@@ -109,7 +109,7 @@ internal sealed class DataGridViewDefaultLookTests {
       Assert.That(g.Operations, Does.Contain(Fill(grid.BackgroundColor, new(0, 0, _Width, _Height))), "the background fills the control first");
       Assert.That(g.Operations, Does.Contain(Fill(theme.SelectionBackground, firstCell)), "the current cell is highlighted");
       Assert.That(LinesIn(g, newRow), Has.Count.GreaterThanOrEqualTo(4 + 3), "the marker and the star in the new row's header");
-      Assert.That(g.Operations, Does.Contain($"rect {Hex(theme.ControlText)} 0,0,{_Width - 1},{_Height - 1}"), "FixedSingle frames in the text colour");
+      Assert.That(g.Operations, Does.Contain($"rect {Hex(theme.ControlText)} 0,0,{_Width},{_Height}"), "FixedSingle frames in the text colour");
       Assert.That(g.Operations.Exists(o => o.StartsWith($"fill {Hex(theme.FieldBackground)} 0,{header},{_Width},", StringComparison.Ordinal)), Is.False,
           "no row spans the whole width");
       Assert.That(g.Operations.Exists(o => o.StartsWith("line ", StringComparison.Ordinal) && o.EndsWith($"-{rowHeaderWidth + _ColumnWidth - 1},{_Height}", StringComparison.Ordinal)),

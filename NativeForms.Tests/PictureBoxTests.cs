@@ -127,7 +127,7 @@ internal sealed class PictureBoxTests {
 
     var g = canvas.RaisePaint();
 
-    Assert.That(g.Operations.Exists(o => o.StartsWith("rect ") && o.EndsWith(" 0,0,99,79")), Is.True);
+    Assert.That(g.Operations.Exists(o => o.StartsWith("rect ") && o.EndsWith(" 0,0,100,80")), Is.True);
   }
 
   [Test]

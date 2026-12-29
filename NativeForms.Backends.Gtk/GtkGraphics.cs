@@ -54,11 +54,20 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
 
   /// <inheritdoc />
   public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1) {
+    if (thickness <= 0 || bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    if (2 * thickness >= Math.Min(bounds.Width, bounds.Height)) {
+      this.FillRectangle(color, bounds); // The strokes meet: nothing is left inside.
+      return;
+    }
+
     SetSource(color);
     NativeMethods.cairo_set_line_width(_cr, thickness);
 
-    // Offset by half a pixel so a 1px stroke lands on the pixel grid instead of straddling it.
-    NativeMethods.cairo_rectangle(_cr, bounds.X + 0.5, bounds.Y + 0.5, bounds.Width - 1, bounds.Height - 1);
+    // Half the stroke in from the edge, so it lies on the pixel grid and inside the bounds.
+    var inset = thickness / 2.0;
+    NativeMethods.cairo_rectangle(_cr, bounds.X + inset, bounds.Y + inset, bounds.Width - thickness, bounds.Height - thickness);
     NativeMethods.cairo_stroke(_cr);
   }
 
@@ -105,7 +114,7 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
       return;
 
     radius = ClampRadius(radius, bounds);
-    if (radius <= 0) {
+    if (radius <= thickness / 2) {
       this.DrawRectangle(color, bounds, thickness);
       return;
     }
@@ -113,8 +122,9 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
     SetSource(color);
     NativeMethods.cairo_set_line_width(_cr, thickness);
 
-    // The half-pixel offset keeps a 1px stroke on the pixel grid, like DrawRectangle.
-    AddRoundedRectPath(bounds.X + 0.5, bounds.Y + 0.5, bounds.Width - 1, bounds.Height - 1, radius);
+    // Half the stroke in from the edge, like DrawRectangle.
+    var inset = thickness / 2.0;
+    AddRoundedRectPath(bounds.X + inset, bounds.Y + inset, bounds.Width - thickness, bounds.Height - thickness, radius - (thickness / 2));
     NativeMethods.cairo_stroke(_cr);
   }
 

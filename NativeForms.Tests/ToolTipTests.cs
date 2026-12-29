@@ -64,7 +64,7 @@ internal sealed class ToolTipTests {
 
     Assert.Multiple(() => {
       Assert.That(g.Operations, Does.Contain("fill #FFFFFFFF 0,0,36,24"));
-      Assert.That(g.Operations, Does.Contain("rect #FFC8C8C8 0,0,35,23"));
+      Assert.That(g.Operations, Does.Contain("rect #FFC8C8C8 0,0,36,24"));
       Assert.That(g.DrewText("hint"), Is.True);
     });
   }

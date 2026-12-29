@@ -344,7 +344,7 @@ public class DateTimePicker : OwnerDrawnControl {
     if (this.ShowUpDown) {
       SpinnerRenderer.Paint(g, theme, width, height, 0, this.Enabled && !this.ValueLocked);
       if (_focused)
-        g.DrawRectangle(theme.Accent, new Rectangle(0, 0, width - 1, height - 1));
+        g.DrawRectangle(theme.Accent, new Rectangle(0, 0, width, height));
 
       return;
     }
@@ -353,7 +353,7 @@ public class DateTimePicker : OwnerDrawnControl {
     var arrowColor = this.Enabled ? theme.ControlText : theme.DisabledText;
     GlyphRenderer.DrawComboArrow(g, arrowColor, new Rectangle(width - buttonWidth, 0, buttonWidth, height), this.Enabled);
 
-    g.DrawRectangle(_focused ? theme.Accent : theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+    g.DrawRectangle(_focused ? theme.Accent : theme.Border, new Rectangle(0, 0, width, height));
   }
 
   /// <inheritdoc/>

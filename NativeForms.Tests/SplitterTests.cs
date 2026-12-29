@@ -258,6 +258,6 @@ internal sealed class SplitterTests {
 
     var g = canvas.RaisePaint();
 
-    Assert.That(g.Operations.Exists(o => o.StartsWith("rect ", StringComparison.Ordinal) && o.EndsWith(" 0,0,2,199", StringComparison.Ordinal)), Is.True);
+    Assert.That(g.Operations.Exists(o => o.StartsWith("rect ", StringComparison.Ordinal) && o.EndsWith(" 0,0,3,200", StringComparison.Ordinal)), Is.True);
   }
 }

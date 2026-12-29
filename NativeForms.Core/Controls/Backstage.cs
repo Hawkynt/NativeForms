@@ -457,7 +457,7 @@ public class Backstage : OwnerDrawnControl {
         g.DrawText(item!.Text, font, color, new Rectangle(padding, bounds.Y, Math.Max(0, listWidth - (2 * padding)), rowHeight), ContentAlignment.MiddleLeft);
 
       if (row == _focusRow && this.Focused)
-        g.DrawRectangle(selected ? theme.Accent : theme.SelectionText, new Rectangle(bounds.X + 2, bounds.Y + 2, bounds.Width - 5, bounds.Height - 5));
+        g.DrawRectangle(selected ? theme.Accent : theme.SelectionText, new Rectangle(bounds.X + 2, bounds.Y + 2, bounds.Width - 4, bounds.Height - 4));
     }
 
     if (this.SelectedPage is { } page) {

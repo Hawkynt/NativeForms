@@ -155,7 +155,7 @@ public abstract class PathPickerBase : OwnerDrawnControl {
     // A committed path that names nothing is flagged by the frame — the cheapest signal that
     // costs no layout and no extra widget. An empty field is not an error.
     var broken = _path.Length > 0 && !_pathExists;
-    g.DrawRectangle(broken ? GlyphRenderer.Warning : theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+    g.DrawRectangle(broken ? GlyphRenderer.Warning : theme.Border, new Rectangle(0, 0, width, height));
   }
 
   /// <inheritdoc/>

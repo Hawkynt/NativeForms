@@ -483,13 +483,13 @@ public partial class DataGridView {
       case BorderStyle.None:
         return;
       case BorderStyle.Fixed3D:
-        g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+        g.DrawRectangle(theme.Border, new Rectangle(0, 0, width, height));
         g.DrawLine(theme.GridLine, 1, 1, width - 2, 1);
         g.DrawLine(theme.GridLine, 1, 1, 1, height - 2);
         return;
       default:
         // WinForms frames FixedSingle in the text colour (SystemColors.ControlText).
-        g.DrawRectangle(theme.ControlText, new Rectangle(0, 0, width - 1, height - 1));
+        g.DrawRectangle(theme.ControlText, new Rectangle(0, 0, width, height));
         return;
     }
   }

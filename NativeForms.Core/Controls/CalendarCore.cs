@@ -529,7 +529,7 @@ internal sealed class CalendarCore {
     if (footer > 0)
       this.PaintToday(g, theme, font, foreColor, new(0, size.Height - footer, size.Width, footer));
 
-    g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new(0, 0, size.Width, size.Height));
   }
 
   /// <summary>A set colour, or the theme's when it is unset.</summary>
@@ -618,7 +618,7 @@ internal sealed class CalendarCore {
         g.DrawText(numbers[date.Day - 1], this.IsBolded(date) ? bold : font, color, cell, ContentAlignment.MiddleCenter);
 
         if (showFocus && date == focus)
-          g.DrawRectangle(theme.Accent, new(cell.X, cell.Y, cell.Width - 1, cell.Height - 1));
+          g.DrawRectangle(theme.Accent, cell);
       }
 
       if (weekColumn > 0 && rowShown)
@@ -704,7 +704,7 @@ internal sealed class CalendarCore {
       g.DrawText(labels[index], font, color, cell, ContentAlignment.MiddleCenter);
 
       if (showFocus && index == focus)
-        g.DrawRectangle(theme.Accent, new(cell.X, cell.Y, cell.Width - 1, cell.Height - 1));
+        g.DrawRectangle(theme.Accent, cell);
     }
   }
 

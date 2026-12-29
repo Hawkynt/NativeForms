@@ -93,7 +93,7 @@ internal sealed class ToolTipWinFormsTests {
     Assert.Multiple(() => {
       // Pointer at screen (70, 90): the stem's tip 12 px in from the left, 2 px under the pointer.
       Assert.That(popup.ShowCalls.Single(), Is.EqualTo((new Point(58, 92), new Size(36, 32))));
-      Assert.That(g.Operations, Has.Some.StartsWith("round ").And.Contains("0,8,35,23 r6"));
+      Assert.That(g.Operations, Has.Some.StartsWith("round ").And.Contains("0,8,36,24 r6"));
       Assert.That(g.Operations, Has.Some.StartsWith("text \"hint\"").And.Contains("@4,12"));
     });
   }

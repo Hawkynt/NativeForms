@@ -19,6 +19,7 @@ public interface IGraphics {
   void FillRectangle(Color color, Rectangle bounds);
 
   /// <summary>Strokes the outline of a rectangle. The stroke stays inside <paramref name="bounds"/>: its right and bottom lines are the last pixels of the bounds.</summary>
+  /// <remarks>This holds for every <paramref name="thickness"/>. A frame over a whole control is <c>(0, 0, Width, Height)</c>, not one less as with GDI+.</remarks>
   void DrawRectangle(Color color, Rectangle bounds, int thickness = 1);
 
   /// <summary>Fills an ellipse inscribed in the given bounds.</summary>
@@ -31,7 +32,7 @@ public interface IGraphics {
   /// least half the smaller dimension yields a pill/circle.</summary>
   void FillRoundedRectangle(Color color, Rectangle bounds, int radius);
 
-  /// <summary>Strokes the outline of a rounded rectangle.</summary>
+  /// <summary>Strokes the outline of a rounded rectangle, inside <paramref name="bounds"/> as <see cref="DrawRectangle"/> does.</summary>
   void DrawRoundedRectangle(Color color, Rectangle bounds, int radius, int thickness = 1);
 
   /// <summary>Draws a straight line.</summary>

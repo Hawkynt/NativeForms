@@ -26,7 +26,7 @@ internal sealed class ButtonFlatStyleTests {
   /// from the focus ring, which is a rectangle too but inset.
   /// </summary>
   private static bool Framed(List<string> operations)
-      => operations.Any(static op => (op.StartsWith("rect ") || op.StartsWith("round ")) && op.Contains(" 0,0,99,27"));
+      => operations.Any(static op => (op.StartsWith("rect ") || op.StartsWith("round ")) && op.Contains(" 0,0,100,28"));
 
   [Test]
   public void Standard_and_System_keep_the_platform_button() {

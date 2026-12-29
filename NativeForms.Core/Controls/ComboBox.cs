@@ -502,7 +502,7 @@ public partial class ComboBox : ListControl, ITextEditorHost {
     var arrowColor = this.Enabled ? this.ForeColor : theme.DisabledText;
     GlyphRenderer.DrawComboArrow(g, arrowColor, new Rectangle(width - buttonWidth, 0, buttonWidth, height), this.Enabled);
 
-    g.DrawRectangle(_focused ? theme.Accent : theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+    g.DrawRectangle(_focused ? theme.Accent : theme.Border, new Rectangle(0, 0, width, height));
   }
 
   /// <inheritdoc/>
@@ -716,7 +716,7 @@ public partial class ComboBox : ListControl, ITextEditorHost {
       ListBox.DrawRowContent(g, theme, rowRect, this.DisplaySelector(item), icon, hovered, scaling: scaling);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width, size.Height));
   }
 
   private void OnPopupMouseMove(MouseEventArgs e) {

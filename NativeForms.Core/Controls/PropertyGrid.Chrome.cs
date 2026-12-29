@@ -329,7 +329,7 @@ public partial class PropertyGrid {
     }
 
     g.FillRectangle(theme.FieldBackground, button);
-    g.DrawRectangle(theme.Accent, new Rectangle(button.X, button.Y, button.Width - 1, button.Height - 1));
+    g.DrawRectangle(theme.Accent, button);
   }
 
   /// <summary>Two groups, each a full-width header line over an indented row line.</summary>

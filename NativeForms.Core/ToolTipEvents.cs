@@ -91,7 +91,7 @@ public sealed class DrawToolTipEventArgs : EventArgs {
 
   /// <summary>Draws the standard one-pixel tip border along the edge of <see cref="Bounds"/>.</summary>
   public void DrawBorder()
-      => this.Graphics.DrawRectangle(this.Theme.Border, new(this.Bounds.X, this.Bounds.Y, this.Bounds.Width - 1, this.Bounds.Height - 1));
+      => this.Graphics.DrawRectangle(this.Theme.Border, this.Bounds);
 
   /// <summary>Draws <see cref="ToolTipText"/> where the standard tip puts it.</summary>
   public void DrawText() => this.Graphics.DrawText(this.ToolTipText, this.Font, this.TextColor, this.TextBounds);

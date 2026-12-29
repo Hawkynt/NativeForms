@@ -163,7 +163,7 @@ public class Expander : OwnerDrawnControl {
     var headerHeight = this.HeaderHeight;
     g.FillRectangle(theme.ControlBackground, new Rectangle(0, 0, this.Width, this.Height));
     g.FillRectangle(theme.HeaderBackground, new Rectangle(0, 0, this.Width, headerHeight));
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
 
     int glyphWidth;
     if (this.ShowCheckBox) {

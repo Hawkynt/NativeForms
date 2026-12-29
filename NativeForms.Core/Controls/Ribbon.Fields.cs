@@ -164,7 +164,7 @@ public partial class Ribbon {
     var state = _fieldState;
     var active = state is not null && ReferenceEquals(state.Active, field) && state.ActiveSurface == surface;
     g.FillRectangle(enabled ? theme.FieldBackground : theme.ControlBackground, box);
-    g.DrawRectangle(enabled && (active || hovered) ? theme.Accent : theme.Border, new Rectangle(box.X, box.Y, box.Width - 1, box.Height - 1));
+    g.DrawRectangle(enabled && (active || hovered) ? theme.Accent : theme.Border, box);
 
     var buttonWidth = field is RibbonSpinner ? _SpinButtonWidth : _ComboChevronWidth;
     var textRect = new Rectangle(box.X + _FieldTextInset, box.Y, Math.Max(0, box.Width - buttonWidth - (2 * _FieldTextInset)), box.Height);
@@ -591,7 +591,7 @@ public partial class Ribbon {
       ListBox.DrawRowContent(g, theme, rowRect, combo.Items[row], null, hovered);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width, size.Height));
   }
 
   /// <summary>The entry under a list y-coordinate, or -1.</summary>

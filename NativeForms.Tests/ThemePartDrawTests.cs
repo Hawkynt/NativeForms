@@ -44,7 +44,7 @@ internal sealed class ThemePartDrawTests {
     g.Draw(theme, ThemePart.PushButton, ThemePartState.Normal, _Bounds);
 
     Assert.Multiple(() => {
-      Assert.That(g.Operations, Has.Some.StartsWith($"fill {Hex(theme.ControlBackground)} 2,3,39,19").Or.Some.StartsWith($"fillround {Hex(theme.ControlBackground)} 2,3,39,19"));
+      Assert.That(g.Operations, Has.Some.StartsWith($"fill {Hex(theme.ControlBackground)} 2,3,40,20").Or.Some.StartsWith($"fillround {Hex(theme.ControlBackground)} 2,3,40,20"));
       Assert.That(g.Operations, Has.None.StartsWith("part "));
     });
   }
@@ -66,7 +66,7 @@ internal sealed class ThemePartDrawTests {
 
     g.Draw(theme, ThemePart.PushButton, ThemePartState.Default, _Bounds);
 
-    Assert.That(g.Operations, Has.Some.EqualTo($"rect {Hex(theme.Accent)} 3,4,37,17"));
+    Assert.That(g.Operations, Has.Some.EqualTo($"rect {Hex(theme.Accent)} 3,4,38,18"));
   }
 
   [TestCase(ThemePartState.Normal, true)]
@@ -88,7 +88,7 @@ internal sealed class ThemePartDrawTests {
 
     g.Draw(theme, ThemePart.TextField, ThemePartState.Focused, _Bounds);
 
-    Assert.That(g.Operations, Has.Some.EqualTo($"rect {Hex(theme.Accent)} 2,3,39,19"));
+    Assert.That(g.Operations, Has.Some.EqualTo($"rect {Hex(theme.Accent)} 2,3,40,20"));
   }
 
   [Test]
@@ -98,7 +98,7 @@ internal sealed class ThemePartDrawTests {
 
     g.Draw(theme, ThemePart.GroupBox, ThemePartState.Normal, _Bounds);
 
-    Assert.That(g.Operations, Is.EqualTo(new[] { $"rect {Hex(theme.Border)} 2,3,39,19" }));
+    Assert.That(g.Operations, Is.EqualTo(new[] { $"rect {Hex(theme.Border)} 2,3,40,20" }));
   }
 
   [Test]
@@ -167,7 +167,7 @@ internal sealed class ThemePartDrawTests {
 
     g.Draw(theme, ThemePart.GroupBox, ThemePartState.Normal, _Bounds);
 
-    Assert.That(g.Operations, Is.EqualTo(new[] { $"rect {Hex(theme.Border)} 2,3,39,19" }));
+    Assert.That(g.Operations, Is.EqualTo(new[] { $"rect {Hex(theme.Border)} 2,3,40,20" }));
   }
 
   [Test]

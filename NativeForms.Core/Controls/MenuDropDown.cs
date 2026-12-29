@@ -1183,6 +1183,6 @@ internal sealed class MenuDropDown {
       }
     }
 
-    g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new(0, 0, size.Width, size.Height));
   }
 }

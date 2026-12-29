@@ -631,7 +631,7 @@ public sealed class ToolTip : Component {
     var stem = this.IsBalloon ? BalloonStem : 0;
     g.FillRectangle(back, new(0, 0, size.Width, size.Height));
     if (this.IsBalloon) {
-      g.DrawRoundedRectangle(theme.Border, new(0, stem, size.Width - 1, size.Height - stem - 1), BalloonRadius);
+      g.DrawRoundedRectangle(theme.Border, new(0, stem, size.Width, size.Height - stem), BalloonRadius);
 
       // The stem: its base cut out of the frame's top edge, its two sides meeting at the pointer.
       ReadOnlySpan<Point> cut = [new(BalloonStemOffset, 0), new(BalloonStemOffset, stem + 1), new(BalloonStemOffset + stem, stem + 1)];
@@ -639,7 +639,7 @@ public sealed class ToolTip : Component {
       g.DrawLine(theme.Border, BalloonStemOffset, 0, BalloonStemOffset, stem);
       g.DrawLine(theme.Border, BalloonStemOffset, 0, BalloonStemOffset + stem, stem);
     } else
-      g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
+      g.DrawRectangle(theme.Border, new(0, 0, size.Width, size.Height));
 
     var top = stem + TextPadding;
     var title = this.ToolTipTitle.Length == 0 ? Size.Empty : g.MeasureText(this.ToolTipTitle, TitleFont(font));
@@ -676,7 +676,7 @@ public sealed class ToolTip : Component {
     var textSize = g.MeasureText(text, theme.DefaultFont);
     var size = new Size(textSize.Width + (2 * TextPadding), textSize.Height + (2 * TextPadding));
     g.FillRectangle(theme.FieldBackground, new(0, 0, size.Width, size.Height));
-    g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new(0, 0, size.Width, size.Height));
     g.DrawText(text, theme.DefaultFont, theme.ControlText, new(TextPadding, TextPadding, textSize.Width, textSize.Height));
   }
 

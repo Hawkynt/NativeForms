@@ -45,7 +45,7 @@ internal static class SpinnerRenderer {
     if (g.TryDrawThemePart(ThemePart.SpinUp, pressedDirection > 0 ? ThemePartState.Pressed : rest, up)) {
       g.TryDrawThemePart(ThemePart.SpinDown, pressedDirection < 0 ? ThemePartState.Pressed : rest, down);
       if (frame)
-        g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+        g.DrawRectangle(theme.Border, new Rectangle(0, 0, width, height));
       return;
     }
 
@@ -63,7 +63,7 @@ internal static class SpinnerRenderer {
     g.DrawLine(theme.Border, seam, 0, seam, height - 1);
     g.DrawLine(theme.Border, up.X, down.Y, up.Right - 1, down.Y);
     if (frame)
-      g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+      g.DrawRectangle(theme.Border, new Rectangle(0, 0, width, height));
   }
 
   /// <summary>Draws a small spinner triangle centered in <paramref name="rect"/>.</summary>

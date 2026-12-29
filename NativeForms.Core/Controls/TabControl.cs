@@ -1036,7 +1036,7 @@ public class TabControl : OwnerDrawnControl {
     // strip/page divider this gives the WinForms look of a bordered page well. Button strips have
     // no page well, as in Windows Forms.
     if (framed)
-      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   /// <summary>Draws the divider between the strip and the content, along the strip's content-facing edge.</summary>

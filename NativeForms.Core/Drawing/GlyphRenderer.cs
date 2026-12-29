@@ -147,7 +147,7 @@ internal static class GlyphRenderer {
     if (filled > 0)
       g.FillRectangle(fill, new(bounds.X + 1, bounds.Y + 1, filled, bounds.Height - 2));
 
-    g.DrawRectangle(theme.Border, new(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+    g.DrawRectangle(theme.Border, bounds);
   }
 
   /// <summary>
@@ -174,7 +174,7 @@ internal static class GlyphRenderer {
     if (!segment.IsEmpty)
       g.FillRectangle(theme.Accent, segment);
 
-    g.DrawRectangle(theme.Border, new(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+    g.DrawRectangle(theme.Border, bounds);
   }
 
   /// <summary>Draws a themed push-button face (control-colored fill, themed border, centered text;
@@ -384,7 +384,7 @@ internal static class GlyphRenderer {
       g.DrawLine(color, center - _ClearArm, middle + _ClearArm, center + _ClearArm, middle - _ClearArm);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+    g.DrawRectangle(theme.Border, bounds);
   }
 
   /// <summary>

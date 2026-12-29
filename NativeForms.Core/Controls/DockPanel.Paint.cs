@@ -79,7 +79,7 @@ public partial class DockPanel {
         ? group.ContentBounds
         : Rectangle.Union(group.TabStripBounds, group.ContentBounds);
     if (well is { Width: > 1, Height: > 1 })
-      g.DrawRectangle(theme.Border, new Rectangle(well.X, well.Y, well.Width - 1, well.Height - 1));
+      g.DrawRectangle(theme.Border, well);
   }
 
   private void PaintCaption(IGraphics g, ITheme theme, DockTabGroupNode group, DockContent active) {
@@ -330,7 +330,7 @@ public partial class DockPanel {
       var hot = ReferenceEquals(_flyout, pane) || this.HotAutoHide(pane);
       if (hot)
         g.FillRectangle(theme.SelectionBackground, cell);
-      g.DrawRectangle(theme.Border, new Rectangle(cell.X, cell.Y, cell.Width - 1, cell.Height - 1));
+      g.DrawRectangle(theme.Border, cell);
 
       var iconLeft = cell.X + 4;
       var paneImage = ImageList.ResolveIndex(this.ImageList, pane.ImageIndex, pane.ImageKey);
