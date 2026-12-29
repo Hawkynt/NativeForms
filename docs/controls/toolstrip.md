@@ -53,6 +53,7 @@ holds the members below; the defaults in brackets are the ones `MenuStrip`/`Stat
 | `GripRectangle` | `Rectangle` (get) | | Where the grip is; empty while hidden. |
 | `ImageList` | `ImageList?` | `null` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms (the only image list WinForms has); an item's own list wins. Kept on `Items`, so the strip has no extra field. |
 | `ImageScalingSize` | `Size` | `16×16` | The icon box of items with `ImageScaling = SizeToFit`. Icons scale by whole factors only, so they stay crisp. |
+| `Padding` | `Padding` | `0` | Keeps the items, the grip and the overflow button off the strip's edges, inside a `BorderStyle`; an auto-sized strip grows by it. |
 | `RenderMode` | `ToolStripRenderMode` | `ManagerRenderMode` | `Professional` or `System` picks a stock renderer, `ManagerRenderMode` follows `ToolStripManager.Renderer`. Setting `Custom` throws; assigning a renderer sets it. |
 | `Renderer` | `ToolStripRenderer` | | The renderer that paints the bar. Assigning `null` returns to `ManagerRenderMode`. `RendererChanged` follows. |
 | `ShowItemToolTips` | `bool` | `true` (`false`) | Whether hovering an item shows its `ToolTipText`. A derived strip changes the default with `DefaultShowItemToolTips`. |

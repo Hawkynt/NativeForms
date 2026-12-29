@@ -45,6 +45,7 @@ form.Controls.Add(strip);
 | `MenuActivate` | event | Raised when the bar enters menu mode: the first of its drop-downs opens. |
 | `MenuDeactivate` | event | Raised when it leaves menu mode: the open drop-down closed and none replaced it. Sliding from one menu to the next raises neither. |
 | `OpenIndex` | `int` (get) | Index of the top-level item whose drop-down is open, `-1` for none. |
+| `Padding` | `Padding` | Keeps the top-level items off the bar's edges, 0 by default; an auto-sized bar grows by it, and a menu opens below its item. |
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of
 `OwnerDrawnControl` (`Invalidate`, `Focus`). The bar is focusable. It derives from `ToolStripBase`,
