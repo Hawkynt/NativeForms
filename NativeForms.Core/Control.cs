@@ -535,6 +535,9 @@ public abstract partial class Control : IWin32Window {
   /// <summary>Whether the start of <see cref="Controls"/> is the top of the z-order, and not the end.</summary>
   internal bool FirstChildOnTop => (_state & State.FirstChildOnTop) != 0;
 
+  /// <summary>Whether <see cref="Controls"/> say how the children are stacked; not where the control stacks them itself.</summary>
+  internal virtual bool StacksChildren => true;
+
   /// <summary>The store behind the containers' <c>ChildOrder</c>.</summary>
   private protected ContainerChildOrder ChildOrderCore {
     get => this.FirstChildOnTop ? ContainerChildOrder.WindowsForms : ContainerChildOrder.LastOnTop;
