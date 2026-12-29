@@ -5955,6 +5955,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `WndProc`, `ProcessCmdKey`, …) are kept under `#if WINFORMS_ORIGINAL` and reported with file and line;
       `SetStyle`/`UpdateStyles`/`DoubleBuffered`/`ResizeRedraw` dropped; `new Font(font, style)` as `WithStyle`.
       The converted control compiles, clicks and paints headless (`WinFormsCustomControlTests`).
+- [x] Classes derived from a type nothing can derive from in NativeForms (sealed, a struct, no usable constructor)
+      stay under `#if WINFORMS_ORIGINAL`, all parts, with one report entry that names the class, the type and the way
+      out instead of a bare compiler error; a type sealed without a decision fails the tests (#1175, `SealedTypesTests`).
 - [x] Designer attributes (#472): `[Category]`, `[Browsable]`, `[DefaultValue]`, `[DefaultEvent]`,
       `[ToolboxItem(false)]`, `[DesignerSerializationVisibility(Hidden)]` become the toolkit's `Designer*`
       attributes, `[Description]` the member's `<summary>`; `[DefaultProperty]`, `[ToolboxBitmap]` and the

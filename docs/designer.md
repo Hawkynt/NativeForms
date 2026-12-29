@@ -2584,6 +2584,10 @@ Each override of a WinForms member is translated in one of three ways:
 always paints itself double-buffered and repaints when resized. `new Font(font, style)` becomes
 `font.WithStyle(style)`. A GDI+ `OnPaint` body stays under `#if WINFORMS_ORIGINAL` and is reported.
 
+A class derived from a type that is sealed, a struct or without a usable constructor in NativeForms, a `DataGridViewRow` for
+example, stays under `#if WINFORMS_ORIGINAL` with all its parts (#1175). Its report entry names the class, that type and what to do
+instead; a use of the class elsewhere is reported with a reference to that entry.
+
 Designer attributes become the toolkit's, without reflection:
 
 | WinForms attribute | Converted |
