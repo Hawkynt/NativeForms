@@ -45,6 +45,11 @@ internal sealed partial class WinFormsRewriter {
       IPropertySymbol { IsOverride: true } p => p.OverriddenProperty,
       _ => null,
     };
+    // What a component inherits from the .NET base classes (Site, GetService, InitializeLifetimeService): the toolkit's
+    // components derive from neither (#1175).
+    if (overridden?.ContainingType.ToDisplayString() is "System.ComponentModel.Component" or "System.MarshalByRefObject"
+        && this.ToolkitBase(member.ContainingType) is { } component && !Overridable(component, member.Name, member is IMethodSymbol inherited ? inherited.Parameters.Length : -1))
+      return (OverrideKind.Report, $"The toolkit's {component.Name} has no overridable {member.Name}: its components have no sites, services or remoting.");
     // An override of the project's own member stays: that member is converted where it is declared.
     if (overridden is null || overridden.Locations.Any(l => l.IsInSource) || overridden.ContainingNamespace?.ToDisplayString() != Forms
         || this.ToolkitBase(member.ContainingType) is not { } toolkit)
@@ -245,6 +250,8 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>Applies <see cref="OverrideOf"/> to a method; <see langword="null"/> when the method is no override of a WinForms member.</summary>
   private SyntaxNode? CustomOverride(MethodDeclarationSyntax node) {
+    if (this.TypedOverride(node) is { } typed)
+      return typed;
     if (model.GetDeclaredSymbol(node) is not { } symbol || this.OverrideOf(symbol) is not var (kind, detail))
       return null;
 
@@ -283,6 +290,69 @@ internal sealed partial class WinFormsRewriter {
     else if (visited.ExpressionBody is { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax } } })
       visited = visited.WithExpressionBody(null).WithSemicolonToken(default).WithBody(Block().WithTrailingTrivia(visited.SemicolonToken.TrailingTrivia));
     return visited;
+  }
+
+  /// <summary>
+  /// An override whose types differ from the toolkit's method (#1175). It returns the type itself where Windows Forms
+  /// returns <see cref="object"/> (<c>ListViewItem.Clone</c>, <c>TreeNode.Clone</c>), and so does each <c>return</c>; and
+  /// it takes the toolkit's base type where Windows Forms has a more derived one (<c>ToolStripItem.OnParentChanged</c>).
+  /// Also for an override of the project's own; <see langword="null"/> when the types agree.
+  /// </summary>
+  private SyntaxNode? TypedOverride(MethodDeclarationSyntax node) {
+    if (model.GetDeclaredSymbol(node) is not { IsOverride: true } symbol || this.ToolkitBase(symbol.ContainingType) is not { } toolkit)
+      return null;
+    var root = symbol;
+    while (root.OverriddenMethod is { } next)
+      root = next;
+    if (root.ContainingNamespace?.ToDisplayString() != Forms)
+      return null;
+    IMethodSymbol? counterpart = null;
+    for (var t = toolkit; t is not null && counterpart is null; t = t.BaseType)
+      counterpart = t.GetMembers(symbol.Name).OfType<IMethodSymbol>().FirstOrDefault(m => (m.IsVirtual || m.IsOverride || m.IsAbstract) && m.Parameters.Length == symbol.Parameters.Length);
+    if (counterpart is null)
+      return null;
+
+    var returns = symbol.ReturnType.SpecialType == SpecialType.System_Object && counterpart.ReturnType.SpecialType is not (SpecialType.System_Object or SpecialType.System_Void);
+    var wider = Enumerable.Range(0, symbol.Parameters.Length).Where(i => this.IsWider(symbol.Parameters[i].Type, counterpart.Parameters[i].Type)).ToList();
+    if (!returns && wider.Count == 0)
+      return null;
+
+    var owner = counterpart.ContainingType.Name + "." + symbol.Name;
+    var visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
+    if (wider.Count > 0) {
+      this.Record(node, symbol.Name, $"Takes {string.Join(", ", wider.Select(i => counterpart.Parameters[i].Type.Name).Distinct())}, as the toolkit's {owner} does.");
+      visited = visited.WithParameterList(visited.ParameterList.ReplaceNodes(wider.Select(i => visited.ParameterList.Parameters[i].Type!),
+        (old, _) => ToolkitName(counterpart.Parameters[visited.ParameterList.Parameters.IndexOf((ParameterSyntax)old.Parent!)].Type, old is NullableTypeSyntax).WithTriviaFrom(old)));
+    }
+
+    if (!returns)
+      return visited;
+    var returned = ToolkitName(counterpart.ReturnType, false);
+    this.Record(node, symbol.Name, $"Returns {counterpart.ReturnType.Name}, as the toolkit's {owner} does.");
+    visited = visited.WithReturnType(returned.WithTriviaFrom(visited.ReturnType));
+    if (visited.ExpressionBody is { } arrow)
+      return visited.WithExpressionBody(arrow.WithExpression(Typed(arrow.Expression)));
+    return visited.ReplaceNodes(
+      visited.DescendantNodes(static n => n is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)).OfType<ReturnStatementSyntax>().Where(static r => r.Expression is not null),
+      (_, r) => r.WithExpression(Typed(r.Expression!)));
+
+    ExpressionSyntax Typed(ExpressionSyntax value) => value is LiteralExpressionSyntax or ThrowExpressionSyntax ? value
+      : CastExpression(returned, value is IdentifierNameSyntax or InvocationExpressionSyntax or CastExpressionSyntax or MemberAccessExpressionSyntax or ObjectCreationExpressionSyntax
+          ? value.WithoutTrivia() : ParenthesizedExpression(value.WithoutTrivia())).WithTriviaFrom(value);
+
+    static TypeSyntax ToolkitName(ITypeSymbol type, bool nullable)
+      => ParseTypeName("global::" + type.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString() + (nullable ? "?" : ""));
+  }
+
+  /// <summary>Whether the toolkit's parameter is a base class of what the Windows Forms type <paramref name="source"/> becomes.</summary>
+  private bool IsWider(ITypeSymbol source, ITypeSymbol toolkit) {
+    if (source.ContainingNamespace?.ToDisplayString() != Forms || toolkit.SpecialType == SpecialType.System_Object
+        || FormsTarget(this.Mapping, source.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString()) is not { } name)
+      return false;
+    for (var t = ToolkitTypes.Value.GetTypeByMetadataName(name)?.BaseType; t is not null; t = t.BaseType)
+      if (SymbolEqualityComparer.Default.Equals(t, toolkit))
+        return true;
+    return false;
   }
 
   /// <summary>An override of a method the mapping renames: it overrides <paramref name="target"/>, and its <c>base</c> calls call that.</summary>
