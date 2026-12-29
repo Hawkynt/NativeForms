@@ -243,6 +243,10 @@ Painting, hover, selection and hit testing follow from that list.
   90 degrees (`LabelAutoFitStyle`). When nothing helps they keep their look, and those in the way of another are
   left out; numbered points are then labelled in even steps. An `Angle` or `IsStaggered` of the style is used as set.
 - A legend in a column takes a smaller font, down to `AutoFitMinFontSize`, before it cuts texts or leaves items out.
+- A legend at a side takes half of the chart at most and leaves every plot a third of it. Where it does not, it takes a
+  smaller font, then goes below the plot (beside it, when it is docked above or below), then cuts its texts, and is left
+  out when nothing fits. `Position` keeps its value; a larger chart shows the legend at its side again.
+- Axis labels beside the plot leave it half of the area; longer ones end in an ellipsis.
 - Labels and markers stay inside the chart; the plot clips lines to a margin around it.
 - Text, grid and axis colours come from the theme; series colours from the palette unless set.
 - Binding by member name (`DataSource`, `XValueMember`, `YValueMembers`) is not supported: it needs

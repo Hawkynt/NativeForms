@@ -108,6 +108,16 @@ public partial class Chart {
     }
   }
 
+  /// <summary>Cuts level labels beside the plot that no look brought down to <paramref name="limit"/>; the paint ends them with an ellipsis.</summary>
+  private static void CutLabels(AxisLayout layout, int limit) {
+    layout.Cut = layout.Angle == 0 && LabelRoom(layout) > limit;
+    if (!layout.Cut)
+      return;
+
+    foreach (ref var label in layout.LabelBounds.AsSpan(0, layout.Count))
+      label.Width = Math.Min(label.Width, Math.Max(1, limit));
+  }
+
   /// <summary>Whether every label finds its place without touching another and within the room there is.</summary>
   private bool LabelsFit(ChartAxis axis, Rectangle plot, int limit) {
     var layout = axis.Layout;
@@ -235,11 +245,15 @@ public partial class Chart {
   private static void PaintLabel(IGraphics g, AxisLayout layout, int index, Color color) {
     var box = layout.LabelBounds[index];
     var text = layout.Labels[index];
+    var trimming = layout.Cut ? TextTrimming.Ellipsis : TextTrimming.None;
     switch (layout.Angle) {
       case 0 when layout.Lines is { } broken && broken[index] is { Length: > 1 } lines:
         var height = box.Height / lines.Length;
         for (var i = 0; i < lines.Length; ++i)
-          g.DrawText(lines[i], layout.Font, color, new(box.X, box.Y + i * height, box.Width, height), ContentAlignment.MiddleCenter);
+          g.DrawText(lines[i], layout.Font, color, new(box.X, box.Y + i * height, box.Width, height), ContentAlignment.MiddleCenter, trimming);
+        break;
+      case 0 when layout.Cut:
+        g.DrawText(text, layout.Font, color, box, ContentAlignment.MiddleCenter, trimming);
         break;
       default:
         PaintTurned(g, text, layout.Font, color, box, layout.Angle);

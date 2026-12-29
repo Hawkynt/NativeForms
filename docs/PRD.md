@@ -2660,6 +2660,9 @@ strategy (may differ per platform; note exceptions inline).
   - [ ] Annotations: images and typing into a text (#1098)
   - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
   - [ ] Series on `X2Axis` with a scale of its own (#1098)
+  - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot
+        keeps a third of it; otherwise a smaller font, then the other side, then cut texts, then no legend. Labels
+        beside the plot leave it half of the area (`ChartLegendRoomTests`)
   - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,
         perspective and walls; a flat chart pays nothing for it. Flat until then
 - [x] Chart families (owner, #555) — the other renderer families of FrameworkExtensions' `AdvancedChart`,

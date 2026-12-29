@@ -83,13 +83,26 @@ public partial class Chart {
         ++color;
         series.Indexed = series.IsXValueIndexed || AllAtZero(series);
         series.Renderer = ChartRenderers.Get(series.EffectiveType(this));
-        series.Geometry.Reset();
-        series.Geometry.LabelFont = series.Font ?? font;
       }
 
     this.LayoutTitles(ref bounds, font, titleBand);
-    this.LayoutLegends(ref bounds, font);
-    this.LayoutAreas(bounds, font);
+
+    // As a rule the first try is the only one: legends give way step by step only where they leave a plot too little.
+    foreach (var room in _legendRooms) {
+      _legendPass = new() { Room = room };
+      if (_series is { } drawn)
+        foreach (var series in drawn.Items) {
+          series.Geometry.Reset();
+          series.Geometry.LabelFont = series.Font ?? font;
+        }
+
+      var rest = bounds;
+      this.LayoutLegends(ref rest, font);
+      this.LayoutAreas(rest, font);
+      if (!(room.Whole && _legendPass.Cut) && this.LeavesPlots(bounds.Size))
+        break;
+    }
+
     this.LayoutAnnotations();
   }
 
@@ -578,6 +591,8 @@ public partial class Chart {
     int left = gap, right = gap, top = 0, bottom = gap;
     var textHeight = this.Measure("0", font).Height;
     var titleAbove = 0;
+    // The labels at the sides leave the plot half of the area, or a third between two of them.
+    var beside = bounds.Width / ((horizontal ? x.Layout.Shown && x2 is { Layout.Shown: true } : y.Layout.Shown && showSecondary) ? 3 : 2) - gap * 2;
     // The upright axes first: what they take is what the level ones have to share.
     foreach (var axis in horizontal ? (ReadOnlySpan<ChartAxis?>)[x, x2, y, y2] : [y, y2, x, x2]) {
       if (axis is null || !axis.Layout.Shown)
@@ -589,7 +604,9 @@ public partial class Chart {
       // Half of the last label stands beyond the plot, which leaves the labels less room to share.
       var beyond = level && layout.Count > 0 && !context.IsCategorical ? Math.Max(right, this.Measure(layout.Labels[layout.Count - 1], axis.LabelStyle.Font ?? font).Width / 2 + gap) : right;
       context.PlotArea = new(bounds.X + left, bounds.Y, Math.Max(1, bounds.Width - left - beyond), Math.Max(1, bounds.Height - (level ? 0 : textHeight * 3 / 2 + tick + gap * 2)));
-      this.FitLabels(context, axis, font, (level ? bounds.Height : bounds.Width) / 2);
+      this.FitLabels(context, axis, font, level ? bounds.Height / 2 : beside - tick);
+      if (!level)
+        CutLabels(layout, beside - tick);
       int widest = LabelRoom(layout) + this.CustomRoom(axis, font), tallest = widest;
       var crossing = CrossingRoom(context, axis, bounds);
       if (level && layout.Angle != 0) {
