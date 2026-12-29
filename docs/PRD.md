@@ -2937,6 +2937,9 @@ keeps every line; it lives in a package of its own, so nobody else pays for it, 
       own role by default, so the common case needs no code at all.
   - [x] **GTK/ATK**: name, description and role onto the widget's `AtkObject`, asserted by reading them
         back out of ATK on live widgets (`GtkAccessibilityTests`) rather than trusting the call.
+  - [x] A caption is announced as it is shown: without the `&` of its mnemonic, `&&` as one ampersand, on every platform; an
+        `AccessibleName` and a caption with `UseMnemonic = false` stay as written (`AccessibleObjectMembersTests`,
+        `AccessibilityTreeTests`, #1206)
   - [x] **Win32/MSAA**: the name reaches the canvas window's text, which is what MSAA reads for a window
         it knows nothing else about. The **role** needed more, because MSAA takes it from the window class
         — but not a COM server. The owner-drawn control keeps a real instance of the stock control it

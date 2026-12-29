@@ -480,6 +480,7 @@ public class Label : OwnerDrawnControl, IAutomationLiveRegion {
 
       field = value;
       _labelPeer?.SetUseMnemonic(value);
+      this.PushAccessibility();
       this.UpdateNativeness();
       this.ApplyAutoSize();
       this.UpdateWrapping();
@@ -487,6 +488,9 @@ public class Label : OwnerDrawnControl, IAutomationLiveRegion {
       this.Invalidate();
     }
   } = true;
+
+  /// <inheritdoc/>
+  internal override bool TextHasMnemonic => this.UseMnemonic;
 
   /// <summary>
   /// The image shown beside the caption, or <see langword="null"/>. Assigning one moves the label off

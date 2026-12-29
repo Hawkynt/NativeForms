@@ -158,6 +158,10 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   /// so its window text is free to carry the accessible name that MSAA would otherwise not have.
   /// </remarks>
   public override void SetAccessibleInfo(string? name, string? description, AccessibleRole role) {
+    // Windows takes the access key of an MSAA object from the mark in the window text, and leaves the mark out of the name.
+    if (_accessibleOwner is { AccessibleName: null, TextHasMnemonic: true } owner)
+      name = owner.Text;
+
     _accessibleName = name;
     _accessibleRole = role;
     if (this.Handle != 0)

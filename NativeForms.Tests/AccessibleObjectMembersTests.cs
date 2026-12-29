@@ -163,6 +163,38 @@ internal sealed class AccessibleObjectMembersTests {
     Assert.That(new Button { Text = "Plain" }.AccessibilityObject.KeyboardShortcut, Is.Null);
   }
 
+  private static IEnumerable<TestCaseData> Captions() {
+    yield return new(new Label { Text = "&Name" }, "Name");
+    yield return new(new Button { Text = "&Save && close" }, "Save & close");
+    yield return new(new CheckBox { Text = "Remember &me" }, "Remember me");
+    yield return new(new RadioButton { Text = "S&mall", UseNativeWidget = false }, "Small");
+    yield return new(new GroupBox { Text = "Si&ze" }, "Size");
+    yield return new(new Label { Text = "&Literal", UseMnemonic = false }, "&Literal");
+    yield return new(new Button { Text = "&Literal", UseMnemonic = false }, "&Literal");
+    yield return new(new Label { Text = "&Name", AccessibleName = "R&D" }, "R&D");
+    yield return new(new TextBox { Text = "R&D" }, "R&D");
+  }
+
+  [TestCaseSource(nameof(Captions))]
+  public void Given_A_caption_with_an_ampersand_Then_the_name_is_what_the_user_sees(Control control, string name) {
+    var form = new Form();
+    form.Controls.Add(control);
+    Assert.That(control.AccessibilityObject.Name, Is.EqualTo(name));
+  }
+
+  [Test]
+  public void Given_A_shown_label_When_its_ampersand_becomes_a_mnemonic_Then_the_platform_gets_the_name_anew() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    var label = new Label { Text = "&Name", UseMnemonic = false };
+    form.Controls.Add(label);
+    Application.Run(form, backend);
+    var peer = (HeadlessPeer)label.Peer!;
+    Assert.That(peer.AccessibleName, Is.EqualTo("&Name"));
+    label.UseMnemonic = true;
+    Assert.That(peer.AccessibleName, Is.EqualTo("Name"));
+  }
+
   [Test]
   public void Given_A_text_box_after_a_label_with_a_mnemonic_Then_the_box_takes_the_labels_shortcut() {
     var form = new Form();
