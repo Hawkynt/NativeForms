@@ -63,6 +63,15 @@ internal static partial class CocoaAccessibility {
   [LibraryImport("/System/Library/Frameworks/AppKit.framework/AppKit")]
   private static partial void NSAccessibilityPostNotificationWithUserInfo(nint element, nint notification, nint userInfo);
 
+  /// <summary>Tells the clients that the value of the element of <paramref name="view"/> changed: a check mark, a slider's position.</summary>
+  internal static void ValueChanged(nint view) {
+    if (view != 0 && Constant("NSAccessibilityValueChangedNotification") is var notification and not 0)
+      NSAccessibilityPostNotification(view, notification);
+  }
+
+  [LibraryImport("/System/Library/Frameworks/AppKit.framework/AppKit")]
+  private static partial void NSAccessibilityPostNotification(nint element, nint notification);
+
   /// <summary>Describes a view, ignoring the parts the caller left unset.</summary>
   internal static void Describe(nint view, string? name, string? description, AccessibleRole role) {
     if (view == 0)

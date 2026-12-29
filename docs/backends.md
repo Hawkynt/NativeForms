@@ -982,6 +982,13 @@ an owner-drawn canvas, which is one unlabelled rectangle of pixels to a screen r
 the only description there will ever be. A role macOS has no word for is left alone rather than
 guessed at.
 
+What a control is worth goes the same two ways (#1180). An `NSControl`'s cell is its element, with the
+check state or the chosen item as value and a press to go with it, so the view is never made an element
+itself: that would hide the cell and take both away. A canvas answers from the control's accessible
+object: `accessibilityValue`, the range of a slider, `isAccessibilityEnabled`, and press, increment and
+decrement where the control has them, which `isAccessibilitySelectorAllowed:` keeps from being offered
+by a label.
+
 A point on a control now names a place on the screen. It did not: the peers answered by adding the
 widget's own frame origin to the client point, which is the point's place in its *parent*. For a
 control sitting directly on the window that reads plausibly and is short by the caption's height; for

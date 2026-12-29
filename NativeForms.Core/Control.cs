@@ -1361,6 +1361,21 @@ public abstract partial class Control : IWin32Window {
   /// <summary>States this kind of control adds to the common ones: a check box's mark, for instance.</summary>
   internal virtual AccessibleStates AccessibleStateFlags => AccessibleStates.None;
 
+  /// <summary>Whether a painted control of this kind has something a client can press (<see cref="PressAccessible"/>).</summary>
+  internal virtual bool HasAccessiblePress => false;
+
+  /// <summary>What <see cref="ControlAccessibleObject.DoDefaultAction"/> does for a control with <see cref="HasAccessiblePress"/>: the click.</summary>
+  internal virtual void PressAccessible() => this.PerformClick();
+
+  /// <summary>Where a control with a range stands, for a client that asks; <see langword="null"/> for one without.</summary>
+  internal virtual AccessibleRange? AccessibleRange => null;
+
+  /// <summary>Moves a control the user can slide by one small step: up for a positive <paramref name="direction"/>, down for a negative one.</summary>
+  internal virtual void StepAccessible(int direction) { }
+
+  /// <summary>The text a control shows as its value beside its name, such as the chosen item of a combo box.</summary>
+  internal virtual string? AccessibleValueText => null;
+
   /// <summary>Hands the peer the current name, description and role.</summary>
   private protected void PushAccessibility() {
     if (_peer is not { } peer)

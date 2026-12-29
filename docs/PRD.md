@@ -3016,12 +3016,16 @@ keeps every line; it lives in a package of its own, so nobody else pays for it, 
           default action, button and link cells raise `CellContentClick`, cells and rows select through `Select`, a
           cell's `Value` setter stores it, `HitTest` finds the cell, `AccessibilityNotifyCurrentCellChanged` focuses it.
           The top-left header's element is out of scope with its cell (`DataGridViewAccessibleObjectTests`).
-  - [ ] macOS/NSAccessibility (`CocoaAccessibility.Describe` ships: it sets `setAccessibilityLabel:`,
-        `setAccessibilityHelp:` and a real AppKit role constant — resolved out of the framework's
-        exported symbols rather than hardcoded — behind a `respondsToSelector:` guard, and both
-        `CocoaCanvasPeer` and `CocoaControlPeer` call it, so the owner-drawn and promoted paths are
-        both covered. What is missing is the assertion the other two rows are ticked on: nothing reads
-        a role back out of NSAccessibility the way `GtkAccessibilityTests` reads it out of ATK).
+  - [x] **macOS/NSAccessibility**: label, help and AppKit's role constant on the view (`CocoaAccessibility.Describe`), behind
+        `respondsToSelector:`, for promoted and painted controls, read back by an `AXUIElement` client in another process, which is
+        what VoiceOver is (`AccessibilityTreeTests`)
+    - [x] a promoted control keeps its cell as the element: its value (check state, chosen item) and its press reach a client (#1180)
+    - [x] a painted control reports its value (check state, slider position with its range, chosen item, a label's text), whether
+          it is enabled, and press, increment and decrement as it has them; a label or a panel offers none. A changed check state
+          or slider position is announced as `AXValueChanged` (`AccessiblePressTests`,
+          `AccessibilityTreeTests.On_macOS_a_client_works_native_and_painted_controls`)
+    - [x] `ControlAccessibleObject.DoDefaultAction` clicks a button, check box, radio button or switch, opens a link or a combo
+          box's list; a disabled or hidden control does nothing
   - [ ] A screen reader announces a promoted and an owner-drawn control on both platforms — verified by
         hand, once, since no automation substitutes for hearing it. Note that wine cannot stand in for the
         Windows half: its `oleacc` reports every window as a generic client, so only the plumbing is
