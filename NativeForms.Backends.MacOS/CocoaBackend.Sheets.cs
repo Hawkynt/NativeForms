@@ -111,6 +111,7 @@ public sealed unsafe partial class CocoaBackend {
   private nint RunSheet(nint parent, Action<long> begin) {
     var id = Interlocked.Increment(ref _lastSheet);
     _sheets[id] = null;
+    using var kept = CocoaLifetime.Keep(parent); // a handler may dispose the owner meanwhile
     try {
       begin(id);
       this.RunSession(parent, () => _sheets[id] is not null);

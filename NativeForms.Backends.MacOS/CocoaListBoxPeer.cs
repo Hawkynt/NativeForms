@@ -28,7 +28,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// </para>
 /// </remarks>
 internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
-  private readonly nint _table;
+  private nint _table;
 
   /// <inheritdoc/>
   private protected override bool ActsOnCharacters => true;
@@ -128,6 +128,7 @@ internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
       // always exactly as wide as the list rather than as wide as it was created.
       CocoaRuntime.SendVoid(column, CocoaRuntime.sel_registerName("setResizingMask:"), 1);
       CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("addTableColumn:"), column);
+      CocoaLifetime.HandOver(column);
     }
 
     CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("setHeaderView:"), 0);
@@ -142,6 +143,7 @@ internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
     CocoaRuntime.SendVoid(scroll, CocoaRuntime.sel_registerName("setAutohidesScrollers:"), true);
     CocoaRuntime.SendVoid(scroll, CocoaRuntime.sel_registerName("setBorderType:"), 2); // NSBezelBorder
     CocoaRuntime.SendVoid(scroll, CocoaRuntime.sel_registerName("setDocumentView:"), view);
+    CocoaLifetime.HandOver(view);
 
     table = view;
     return scroll;
@@ -290,11 +292,16 @@ internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
     if (_table != 0) {
       CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("setDataSource:"), 0);
       CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("setDelegate:"), 0);
+      CocoaRuntime.SendVoid(_table, CocoaRuntime.sel_registerName("setTarget:"), 0);
     }
 
     CocoaFocus.Forget(_table, this);
-    ReleaseItems();
+    _table = 0;
+    var items = _items;
+    _items = [];
     base.Dispose();
+    foreach (var item in items)
+      CocoaLifetime.Release(item); // the table may be drawing one
   }
 
   private void ReleaseItems() {
@@ -398,8 +405,10 @@ internal static unsafe class CocoaTableSource {
   [UnmanagedCallersOnly]
   private static void SelectionDidChange(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       ListOf(CocoaRuntime.SendPointer(notification, CocoaRuntime.sel_registerName("object")))?.OnSelectionChanged();
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }

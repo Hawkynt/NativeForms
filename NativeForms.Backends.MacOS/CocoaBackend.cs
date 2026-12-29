@@ -620,6 +620,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
     if (!CocoaRuntime.SendBool(panel, CocoaRuntime.sel_registerName("isVisible")))
       return false;
 
+    using var kept = CocoaLifetime.Keep(parent); // a handler may dispose the owner meanwhile
     AttachPanel(panel, parent);
     try {
       // The first tick comes at once: it sees the panel before the user can have changed anything.
@@ -928,6 +929,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
     var distantPast = CocoaRuntime.SendToClass("NSDate", "distantPast");
 
     while (_running) {
+      using var turn = CocoaLifetime.Turn();
       var busy = this.RunPostedWork();
       if (!_dueTicks.IsEmpty && !InputWaits(app, nextEvent, distantPast, mode))
         busy |= this.RunDueTicks();
@@ -988,6 +990,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
     try {
       for (; handled < limit; ++handled) {
+        using var turn = CocoaLifetime.Turn();
         var next = CocoaRuntime.SendEvent(app, nextEvent, unchecked((nint)ulong.MaxValue), distantPast, mode, true);
         if (next == 0)
           break;
@@ -1028,10 +1031,12 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// </remarks>
   private static bool Intercept(nint theEvent) {
     try {
+      using var held = CocoaLifetime.Hold(); // the interceptions use the responder and its window after the handlers they run
       CocoaWindowPeer.ObserveEvent(theEvent);
       return CocoaMessageFilter.Filter(theEvent) || CocoaPopupPeer.Intercept(theEvent) || CocoaWindowPeer.InterceptHelp(theEvent) || CocoaTextBoxPeer.InterceptKey(theEvent)
           || CocoaControlPeer.InterceptWidgetKey(theEvent) || CocoaEditingKeys.Intercept(theEvent);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       // A handler the interception ran threw: reported like one from a callback, and the event consumed.
       Application.OnNativeCallbackException(exception);
       return true;
@@ -1157,6 +1162,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
     if (app == 0 || window == 0 || !CocoaRuntime.SendBool(window, visible))
       return; // a window nobody can see is not something to block on
 
+    using var kept = CocoaLifetime.Keep(window); // the session ends after the handler that disposed it
     var session = CocoaRuntime.SendPointer(app, CocoaRuntime.sel_registerName("beginModalSessionForWindow:"), window);
     if (session == 0)
       return;
@@ -1169,6 +1175,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
       var run = CocoaRuntime.sel_registerName("runModalSession:");
 
       while (!_quitting && !ended()) {
+        using var turn = CocoaLifetime.Turn();
         // Ahead of the session's turn, so a press the toolkit wants is gone before the session
         // can dispatch it to whatever sits behind the popup it should have closed.
         InterceptPending(app, mode);

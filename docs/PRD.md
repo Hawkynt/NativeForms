@@ -215,6 +215,12 @@ Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded g
       delegate or an observer of its own. Each still reports its own events only, also after a text box changed between
       one line and several, and a disposed control leaves nothing behind, also when AppKit gives its address to the
       next one (`CocoaPeerMapTests`; `CocoaRuntimeServicesTests`, on macOS).
+- [x] Cocoa peers own their native objects (#1138): a disposed control, form or drop-down releases its view, window,
+      delegate, formatter and tracking targets once, after it took them off the screen and unhooked them, and so does a
+      text box that swaps its view for another kind. A release waits until no event of AppKit is running, so a control
+      may be disposed in its own event, also when that handler turns the loop or shows a dialog. The loop drains an
+      autorelease pool per turn. A form closed right after it was shown stays closed (`CocoaLifetimeTests`, `CocoaPeerMapTests`; the "views:" and "dispose:" checks of
+      `CocoaRuntimeServicesTests`, on macOS, which fail when views stay alive).
 - [x] Constrained runs on Linux: each process of a profile with limits runs in a transient systemd scope
       (`MemoryMax`, `MemorySwapMax=0`, `CPUQuota`), through `systemd-run --user` or `sudo -n systemd-run
       --uid`. The runtime sees one processor under `low` and `tiny` (verified under Xvfb, cgroup applied).

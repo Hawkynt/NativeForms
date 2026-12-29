@@ -114,9 +114,11 @@ internal static unsafe class CocoaNotifications {
   [UnmanagedCallersOnly]
   private static void Delivered(nint self, nint selector, nint center, nint note) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (_routes.TryGetValue(note, out var route))
         route.Shown();
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -124,9 +126,11 @@ internal static unsafe class CocoaNotifications {
   [UnmanagedCallersOnly]
   private static void Activated(nint self, nint selector, nint center, nint note) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (_routes.TryGetValue(note, out var route))
         route.Clicked();
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }

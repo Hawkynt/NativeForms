@@ -269,8 +269,10 @@ internal static unsafe class CocoaFocus {
   [UnmanagedCallersOnly]
   private static byte WindowMakeFirstResponder(nint self, nint selector, nint responder) {
     try {
+      using var held = CocoaLifetime.Hold();
       return Forward(_windowBase, self, selector, responder);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
 
@@ -293,8 +295,10 @@ internal static unsafe class CocoaFocus {
   [UnmanagedCallersOnly]
   private static byte PanelMakeFirstResponder(nint self, nint selector, nint responder) {
     try {
+      using var held = CocoaLifetime.Hold();
       return Forward(_panelBase, self, selector, responder);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
 

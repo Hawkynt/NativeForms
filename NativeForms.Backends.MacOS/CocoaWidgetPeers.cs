@@ -148,7 +148,7 @@ internal sealed class CocoaRadioButtonPeer() : CocoaCheckBoxPeer(_Radio), IRadio
 /// </para>
 /// </remarks>
 internal sealed class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
-  private readonly nint _box;
+  private nint _box;
 
   public CocoaGroupBoxPeer()
       : base(CocoaCanvasPeer.CreateFlippedView()) {
@@ -160,8 +160,17 @@ internal sealed class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
         ? 0
         : CocoaRuntime.SendRectInit(allocated, CocoaRuntime.sel_registerName("initWithFrame:"), new(0, 0, 1, 1));
 
-    if (_box != 0)
-      CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("addSubview:"), _box);
+    if (_box == 0)
+      return;
+
+    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("addSubview:"), _box);
+    CocoaLifetime.HandOver(_box);
+  }
+
+  /// <inheritdoc/>
+  public override void Dispose() {
+    _box = 0;
+    base.Dispose();
   }
 
   /// <inheritdoc/>
@@ -204,9 +213,10 @@ internal sealed class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
   }
 
   /// <inheritdoc/>
-  /// <remarks>Bookkeeping only, and there is none: the child peer's own disposal takes its view out
-  /// of this one.</remarks>
-  public void RemoveChild(IControlPeer child) { }
+  public void RemoveChild(IControlPeer child) {
+    if (ViewOf(child) is { } view)
+      CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("removeFromSuperview"));
+  }
 
   /// <summary>The AppKit object behind a peer, whichever kind of peer it is.</summary>
   private static nint? ViewOf(IControlPeer child)
@@ -342,12 +352,14 @@ internal sealed unsafe class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPe
   [UnmanagedCallersOnly]
   private static byte ClickedOnLink(nint self, nint selector, nint textView, nint link, nint index) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (!_links.TryGetValue(self, out var label))
         return 0;
 
       label.LinkActivated?.Invoke(label, EventArgs.Empty);
       return 1; // handled: the application's LinkClicked is the hook, not the platform's browser
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
 
@@ -428,7 +440,7 @@ internal sealed unsafe class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPe
   /// <inheritdoc/>
   public override void Dispose() {
     if (this.Handle != 0)
-      _links.TryRemove(this.Handle, out _);
+      _links.TryRemove(new(this.Handle, this));
 
     base.Dispose();
   }

@@ -177,6 +177,7 @@ internal static partial class RuntimeCheck {
       Expect(label.IsDisposed && !s.Form.Controls.Contains(label), "it is still there");
     }),
     .. Widgets,
+    .. Views,
   ];
 
   /// <summary>What the checks work on.</summary>

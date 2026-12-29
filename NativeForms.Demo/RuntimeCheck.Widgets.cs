@@ -99,7 +99,6 @@ internal static partial class RuntimeCheck {
 
         button.Dispose();
         Application.DoEvents();
-        AppKit.Get(view, "release"); // what the peer still owns, so AppKit may use the address again
         AppKit.objc_autoreleasePoolPop(pool);
       }
 

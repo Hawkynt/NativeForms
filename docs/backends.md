@@ -1061,6 +1061,18 @@ identifies an edit, since the text alone is ambiguous whenever the typed charact
 neighbours. That is the same compensation the Win32 peer makes for `EN_CHANGE`, and what a `GtkEntry`
 reports natively.
 
+A peer owns the one reference its view was made with. Whatever a container keeps alive by itself — the
+table in a scroll view, a column, a tracking area, the frame of a group box, a window's content view — is
+handed over as soon as the container has it. Disposing a peer first forgets the view, then takes its
+target, delegate or data source off, removes it from its superview and releases it (#1138); a text box or a
+label that swaps its view does the same with the old one. The release has to wait when the control is
+disposed inside its own event: AppKit goes on using the view after the handler returned, and the handler
+may have turned the loop with `DoEvents` or a dialog. So every callback that can run a handler counts
+itself in `CocoaLifetime`, and what is released meanwhile goes when the count is back at zero, at the next
+turn of the loop. Objects released behind a dialog that was opened from an event therefore live until that
+event ends. This backend turns the loop itself, so it also puts an autorelease pool around each turn; code
+that keeps an object AppKit handed out must retain it.
+
 A key is the one of the three with nowhere to be attached. There is no class to override: a field is
 edited by the window's shared field editor, an object AppKit owns, and a delegate is told about
 *commands* — `insertNewline:`, `insertTab:` — rather than about keys. So the loop serves it. The

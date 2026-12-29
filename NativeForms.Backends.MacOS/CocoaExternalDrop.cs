@@ -68,6 +68,7 @@ internal static unsafe class CocoaExternalDrop {
   [UnmanagedCallersOnly]
   private static nuint DraggingEntered(nint self, nint selector, nint draggingInfo) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (!_windows.ContainsKey(self) || draggingInfo == 0)
         return 0;
 
@@ -76,6 +77,7 @@ internal static unsafe class CocoaExternalDrop {
           CocoaRuntime.sel_registerName("draggingSourceOperationMask")));
       return (sourceMask & _Copy) != 0 ? _Copy : 0;
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
       return 0;
     }
@@ -84,6 +86,7 @@ internal static unsafe class CocoaExternalDrop {
   [UnmanagedCallersOnly]
   private static byte PerformDragOperation(nint self, nint selector, nint draggingInfo) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (!_windows.TryGetValue(self, out var owner) || draggingInfo == 0)
         return 0;
 
@@ -115,6 +118,7 @@ internal static unsafe class CocoaExternalDrop {
         CocoaFilePromises.TryDelete(promised.Folder);
       }
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
       return 0;
     }

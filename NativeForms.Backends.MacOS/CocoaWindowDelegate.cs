@@ -86,7 +86,7 @@ internal static unsafe class CocoaWindowDelegate {
 
     _targets.TryRemove(created, out _);
     CocoaTyping.Forget(created);
-    CocoaRuntime.SendVoid(created, CocoaRuntime.sel_registerName("release"));
+    CocoaLifetime.Release(created);
   }
 
   private static void EnsureClass() {
@@ -148,8 +148,10 @@ internal static unsafe class CocoaWindowDelegate {
   [UnmanagedCallersOnly]
   private static void WillMove(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       Notify(self, CocoaWindowNotice.WillMove);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -157,8 +159,10 @@ internal static unsafe class CocoaWindowDelegate {
   [UnmanagedCallersOnly]
   private static void DidMove(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       Notify(self, CocoaWindowNotice.DidMove);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -166,8 +170,10 @@ internal static unsafe class CocoaWindowDelegate {
   [UnmanagedCallersOnly]
   private static void DidResize(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       Notify(self, CocoaWindowNotice.DidResize);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -175,8 +181,10 @@ internal static unsafe class CocoaWindowDelegate {
   [UnmanagedCallersOnly]
   private static void WillStartLiveResize(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       Notify(self, CocoaWindowNotice.WillStartLiveResize);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -184,8 +192,10 @@ internal static unsafe class CocoaWindowDelegate {
   [UnmanagedCallersOnly]
   private static void DidEndLiveResize(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       Notify(self, CocoaWindowNotice.DidEndLiveResize);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -193,8 +203,10 @@ internal static unsafe class CocoaWindowDelegate {
   [UnmanagedCallersOnly]
   private static void DidBecomeKey(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       Notify(self, CocoaWindowNotice.DidBecomeKey);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -202,8 +214,10 @@ internal static unsafe class CocoaWindowDelegate {
   [UnmanagedCallersOnly]
   private static void DidResignKey(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       Notify(self, CocoaWindowNotice.DidResignKey);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
@@ -211,8 +225,10 @@ internal static unsafe class CocoaWindowDelegate {
   [UnmanagedCallersOnly]
   private static void DidChangeBackingProperties(nint self, nint selector, nint notification) {
     try {
+      using var held = CocoaLifetime.Hold();
       Notify(self, CocoaWindowNotice.DidChangeBackingProperties);
     } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
     }
   }
