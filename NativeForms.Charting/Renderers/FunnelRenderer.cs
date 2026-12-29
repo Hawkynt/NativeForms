@@ -5,6 +5,7 @@ namespace Hawkynt.NativeForms.Charting.Renderers;
 /// <summary>
 /// Stages on top of each other: a <see cref="ChartType.Funnel"/> is as wide as the values, each stage narrowing to the
 /// next, a <see cref="ChartType.Pyramid"/> is a triangle cut into layers as high as the values. Names stand on the left.
+/// In a 3-D area both are bodies with a round or a square base.
 /// </summary>
 public sealed class FunnelRenderer : ShapeRenderer {
   /// <summary>The funnel.</summary>
@@ -58,6 +59,8 @@ public sealed class FunnelRenderer : ShapeRenderer {
     names = Math.Min(names, bounds.Width / 3);
     var gap = context.Scale(2);
     var plot = new Rectangle(bounds.X + names + context.Scale(8), bounds.Y, Math.Max(1, bounds.Width - names - context.Scale(8) - 2), Math.Max(1, bounds.Height - 1));
+    var solids = Solids(context, series, stages, ref plot, this.ChartType == ChartType.Pyramid);
+    var solid = 0;
     context.PlotArea = plot;
     var isFunnel = this.ChartType == ChartType.Funnel;
     var middle = plot.X + plot.Width / 2;
@@ -83,11 +86,15 @@ public sealed class FunnelRenderer : ShapeRenderer {
         narrow = (bottom - plot.Y) / (double)plot.Height;
       int upper = (int)Math.Round(plot.Width * wide / 2), lower = (int)Math.Round(plot.Width * narrow / 2);
       var color = this.ColorOf(series, i);
-      shapes.Vertex(new(middle - upper, top));
-      shapes.Vertex(new(middle + upper, top));
-      shapes.Vertex(new(middle + lower, bottom));
-      shapes.Vertex(new(middle - lower, bottom));
-      shapes.EndPolygon(0, i, color, series.BorderColor);
+      if (solids is not null)
+        solids[solid++] = new(i, color, top, bottom, upper, lower);
+      else {
+        shapes.Vertex(new(middle - upper, top));
+        shapes.Vertex(new(middle + upper, top));
+        shapes.Vertex(new(middle + lower, bottom));
+        shapes.Vertex(new(middle - lower, bottom));
+        shapes.EndPolygon(0, i, color, series.BorderColor);
+      }
 
       var line = context.MeasureText("0", font).Height;
       if (bottom - top >= line * 2 / 3)
@@ -105,6 +112,118 @@ public sealed class FunnelRenderer : ShapeRenderer {
       if (beside.Right <= bounds.Right && bottom - top >= size.Height * 2 / 3)
         shapes.Text(text, series.Geometry.LabelFont, LabelInk(context, series), beside);
     }
+
+    if (solids is not null)
+      this.Build(shapes, series, solids, middle);
+  }
+
+  /// <summary>A stage of a funnel with depth: its ends, how far it reaches to each side there, and its neck, where it has a bend.</summary>
+  private readonly record struct Solid(int Point, Color Color, double Top, double Bottom, double Upper, double Lower, double Neck = double.NaN, double Knee = double.NaN) {
+    /// <summary>Where the slanted side is at a distance from the middle.</summary>
+    public double SideAt(double way) {
+      var (end, foot) = double.IsNaN(this.Neck) ? (this.Lower, this.Bottom) : (this.Neck, this.Knee);
+      return Math.Abs(this.Upper - end) < 1e-9 ? foot : this.Top + (foot - this.Top) * Math.Clamp((this.Upper - way) / (this.Upper - end), 0, 1);
+    }
+  }
+
+  private static double Rise(ChartSeriesOptions options) => Math.Sin(options.StageTilt * Math.PI / 180);
+
+  /// <summary>Room for the stages in a 3-D area, whose plot leaves some for the ends of the funnel; <see langword="null"/> in a flat one.</summary>
+  private static Solid[]? Solids(ChartRenderContext context, ChartSeries series, int stages, ref Rectangle plot, bool isPyramid) {
+    if (context.Area!.Style3D is not { Enable3D: true })
+      return null;
+
+    var room = Math.Min(plot.Height / 4, (int)Math.Ceiling(plot.Width / 2.0 * Math.Abs(Rise(series.OptionsOrDefault))));
+    plot = isPyramid ? plot with { Height = plot.Height - room } : plot with { Y = plot.Y + room, Height = plot.Height - 2 * room };
+    return new Solid[stages];
+  }
+
+  /// <summary>
+  /// Draws the stages as bodies with a round or a square base, tilted to show their upper or their lower end: after
+  /// DrawFunnelCircularSegment and DrawFunnel3DSquareSegment of winforms-datavisualization (MIT, see
+  /// THIRD-PARTY-NOTICE.DataVisualization.txt).
+  /// </summary>
+  private void Build(ChartShapes shapes, ChartSeries series, Solid[] solids, double middle) {
+    var options = series.OptionsOrDefault;
+    var rise = Rise(options);
+    var isRound = options.StageBase == ChartStageBase.Round || options.StageBase == ChartStageBase.Auto && this.ChartType == ChartType.Funnel;
+    // The lowest first when seen from above, the highest first from below.
+    if (solids[0].Top < solids[^1].Top == rise >= 0)
+      Array.Reverse(solids);
+    for (var i = 0; i < solids.Length; ++i) {
+      var solid = solids[i];
+      if (isRound)
+        Round(shapes, series, solid, middle, rise);
+      else {
+        Face(shapes, series, solid, middle, rise, -1);
+        Face(shapes, series, solid, middle, rise, 1);
+      }
+
+      // An end shows where no other stage is upon it.
+      var (end, half) = rise > 0 ? (solid.Top, solid.Upper) : (solid.Bottom, solid.Lower);
+      if (rise == 0 || half <= 0 || i < solids.Length - 1 && solids[i + 1] is { Color.A: 255 } next && Math.Abs((rise > 0 ? next.Bottom : next.Top) - end) < 1)
+        continue;
+
+      var corners = isRound ? 60 : 4;
+      for (var k = 0; k < corners; ++k) {
+        var (sin, cos) = Math.SinCos(2 * Math.PI * k / corners);
+        shapes.Vertex(At(middle + half * cos, end + half * rise * sin));
+      }
+
+      shapes.EndPolygon(0, solid.Point, Mix(solid.Color, Color.FromArgb(solid.Color.A, Color.Black), 0.4), series.BorderColor);
+    }
+  }
+
+  private static Point At(double x, double y) => new((int)Math.Round(x), (int)Math.Round(y));
+
+  /// <summary>One of the two sides of a stage with a square base, whose edge is in front.</summary>
+  private static void Face(ChartShapes shapes, ChartSeries series, Solid solid, double middle, double rise, int side) {
+    shapes.Vertex(At(middle + side * solid.Upper, solid.Top));
+    shapes.Vertex(At(middle, solid.Top + solid.Upper * rise));
+    shapes.Vertex(At(middle, solid.Bottom + solid.Lower * rise));
+    shapes.Vertex(At(middle + side * solid.Lower, solid.Bottom));
+    if (!double.IsNaN(solid.Neck))
+      shapes.Vertex(At(middle + side * solid.Neck, solid.Knee));
+    shapes.EndPolygon(0, solid.Point, Mix(solid.Color, Color.FromArgb(solid.Color.A, side < 0 ? Color.White : Color.Black), 0.3), series.BorderColor);
+  }
+
+  /// <summary>A stage with a round base: upright strips, light in the middle and dark at the sides.</summary>
+  private static void Round(ChartShapes shapes, ChartSeries series, Solid solid, double middle, double rise) {
+    var half = Math.Max(solid.Upper, solid.Lower);
+    var inner = Math.Min(solid.Upper, solid.Lower);
+    Color light = Mix(solid.Color, Color.FromArgb(solid.Color.A, Color.White), 0.3), dark = Mix(solid.Color, Color.FromArgb(solid.Color.A, Color.Black), 0.3);
+    var step = Math.Max(1, half / 24);
+    for (double x = -half, next; x < half; x = next) {
+      next = Math.Min(half, x + step);
+      if (x < -inner - 0.5 && next > -inner)
+        next = -inner;
+      else if (x < inner - 0.5 && next > inner)
+        next = inner;
+      if ((int)Math.Round(middle + next) == (int)Math.Round(middle + x))
+        continue;
+
+      shapes.Vertex(At(middle + x, Upper(x)));
+      shapes.Vertex(At(middle + next, Upper(next)));
+      shapes.Vertex(At(middle + next, Lower(next)));
+      shapes.Vertex(At(middle + x, Lower(x)));
+      shapes.EndPolygon(0, solid.Point, Mix(dark, light, 1 - Math.Abs(x + next) / 2 / half));
+    }
+
+    if (series.BorderColor.IsEmpty)
+      return;
+
+    for (var x = -half; x < half; x += step)
+      shapes.Vertex(At(middle + x, Upper(x)));
+    for (var x = half; x > -half; x -= step)
+      shapes.Vertex(At(middle + x, x == half ? Upper(x) : Lower(x)));
+    shapes.Vertex(At(middle - half, Upper(-half)));
+    shapes.EndLine(0, solid.Point, series.BorderColor);
+
+    double Upper(double x) => Math.Abs(x) is var way && way <= solid.Upper ? solid.Top + Bow(way, solid.Upper) : solid.SideAt(way);
+
+    double Lower(double x) => Math.Max(Upper(x), Math.Abs(x) is var way && way <= solid.Lower ? solid.Bottom + Bow(way, solid.Lower) : solid.SideAt(way));
+
+    double Bow(double way, double radius) => radius <= 0 ? 0 : radius * rise * Math.Sqrt(Math.Max(0, 1 - way * way / (radius * radius)));
   }
 
   /// <summary>
@@ -165,6 +284,7 @@ public sealed class FunnelRenderer : ShapeRenderer {
     // Labels at the ends of stages reach half a line over the first and the last.
     var over = byWidth && room > 0 ? context.MeasureText("0", font).Height / 2 : 0;
     var plot = new Rectangle(bounds.X + (options.StageLabelsLeft ? room : 0), bounds.Y + over, Math.Max(1, bounds.Width - room - 2), Math.Max(1, bounds.Height - 1 - 2 * over));
+    var solids = Solids(context, series, stages, ref plot, isPyramid);
     context.PlotArea = plot;
     var middle = plot.X + plot.Width / 2.0;
     var gap = stages < 2 || double.IsNaN(options.StageGap) ? 0 : Math.Min(plot.Height * options.StageGap / 100, plot.Height / (double)stages);
@@ -191,15 +311,20 @@ public sealed class FunnelRenderer : ShapeRenderer {
       int y0 = plot.Y + (int)Math.Round(top), y1 = Math.Max(y0 + 1, plot.Y + (int)Math.Round(bottom));
       var knee = plot.Height * bend;
       var bent = !isPyramid && !byWidth && top < knee - 0.5 && bottom > knee + 0.5;
-      shapes.Vertex(Side(-upper, y0));
-      shapes.Vertex(Side(upper, y0));
-      if (bent)
-        shapes.Vertex(Side(neck, plot.Y + (int)Math.Round(knee)));
-      shapes.Vertex(Side(lower, y1));
-      shapes.Vertex(Side(-lower, y1));
-      if (bent)
-        shapes.Vertex(Side(-neck, plot.Y + (int)Math.Round(knee)));
-      shapes.EndPolygon(0, index, color, series.BorderColor);
+      if (solids is not null) {
+        var half = plot.Width / 2.0;
+        solids[s] = new(index, color, y0, y1, upper * half, lower * half, bent ? neck * half : double.NaN, plot.Y + knee);
+      } else {
+        shapes.Vertex(Side(-upper, y0));
+        shapes.Vertex(Side(upper, y0));
+        if (bent)
+          shapes.Vertex(Side(neck, plot.Y + (int)Math.Round(knee)));
+        shapes.Vertex(Side(lower, y1));
+        shapes.Vertex(Side(-lower, y1));
+        if (bent)
+          shapes.Vertex(Side(-neck, plot.Y + (int)Math.Round(knee)));
+        shapes.EndPolygon(0, index, color, series.BorderColor);
+      }
 
       if (byWidth) {
         Label(s, y0, y0, y1, upper);
@@ -209,6 +334,9 @@ public sealed class FunnelRenderer : ShapeRenderer {
         Label(k, (y0 + y1) / 2, y0, y1, (upper + lower) / 2);
       at = isPyramid ? top - gap : bottom + gap;
     }
+
+    if (solids is not null)
+      this.Build(shapes, series, solids, middle);
 
     double WidthAt(double place) {
       var share = Math.Clamp(place / plot.Height, 0, 1);

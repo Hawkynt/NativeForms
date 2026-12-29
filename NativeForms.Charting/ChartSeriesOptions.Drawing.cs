@@ -134,6 +134,18 @@ public enum ChartStageLayout : byte {
   Width,
 }
 
+/// <summary>The base of a funnel or pyramid in a 3-D area.</summary>
+public enum ChartStageBase : byte {
+  /// <summary>Round for a funnel, square for a pyramid.</summary>
+  Auto,
+
+  /// <summary>A circle.</summary>
+  Round,
+
+  /// <summary>A square with a corner in front.</summary>
+  Square,
+}
+
 /// <summary>Where the value labels of a funnel or pyramid stand.</summary>
 public enum ChartStageLabelStyle : byte {
   /// <summary>In a stage or, where it is too small, beside it; in a column with another <see cref="ChartSeriesOptions.StageLayout"/> than <see cref="ChartStageLayout.Narrowing"/>.</summary>
@@ -396,6 +408,18 @@ public sealed partial class ChartSeriesOptions {
     get => field;
     set => this.Set(ref field, double.IsNaN(value) ? value : Math.Clamp(value, 0, 100));
   } = double.NaN;
+
+  /// <summary>The base of a funnel or pyramid in a 3-D area.</summary>
+  public ChartStageBase StageBase {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>How far a funnel or pyramid in a 3-D area is tilted, -10 to 10 degrees: above 0 its upper end shows, below 0 its lower one.</summary>
+  public int StageTilt {
+    get => field;
+    set => this.Set(ref field, Math.Clamp(value, -10, 10));
+  } = 5;
 
   /// <summary>The least height of a stage in percent of the total, with a <see cref="StageLayout"/>.</summary>
   public double MinStageHeight {

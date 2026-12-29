@@ -273,6 +273,8 @@ internal static class ChartSchemas {
     .Value("ErrorBarCenterLine", Flag, static o => o.ErrorBarCenterLine, static (o, v) => o.ErrorBarCenterLine = v)
     .Value("MinPieSize", Number, static o => o.MinPieSize, static (o, v) => o.MinPieSize = v)
     .Value("StageLayout", ChartKinds.Choice<ChartStageLayout>(), static o => o.StageLayout, static (o, v) => o.StageLayout = v)
+    .Value("StageBase", ChartKinds.Choice<ChartStageBase>(), static o => o.StageBase, static (o, v) => o.StageBase = v)
+    .Value("StageTilt", Whole, static o => o.StageTilt, static (o, v) => o.StageTilt = v)
     .Value("StageGap", Number, static o => o.StageGap, static (o, v) => o.StageGap = v)
     .Value("MinStageHeight", Number, static o => o.MinStageHeight, static (o, v) => o.MinStageHeight = v)
     .Value("WeighsBySurface", Flag, static o => o.WeighsBySurface, static (o, v) => o.WeighsBySurface = v)

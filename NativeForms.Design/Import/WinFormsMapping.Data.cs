@@ -1953,7 +1953,6 @@ public sealed partial class WinFormsMapping {
       Methods = [..Same("RecalculateAxesScale", "GetSeriesDepth", "GetSeriesZPosition", "TransformPoints")],
     },
     Map(Charting + "ChartArea3DStyle", null, ChartTarget + "ChartArea3DStyle") with {
-      Note = "Funnels and pyramids are drawn flat so far.",
       Properties = [
         ..Same("Enable3D", "Inclination", "Rotation", "Perspective", "IsRightAngleAxes", "IsClustered", "LightStyle", "WallWidth", "PointDepth", "PointGapDepth"),
       ],

@@ -259,6 +259,7 @@ Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Column
 | `NeckWidth`, `NeckHeight` | `Funnel` | A neck as a share of the plot; the stages narrow to it instead of to the next stage. |
 | `StageLayout`, `StageGap`, `MinStageHeight` | `Funnel`, `Pyramid` | `Height`: stages as high as their values in a funnel that narrows evenly to its neck, or a pyramid from its base up; `Width`: a funnel as wide as its values at the ends of the stages; the space between and the least height, in percent. |
 | `WeighsBySurface` | `Pyramid` | Layers weighed by the surface, with `StageLayout.Height`. |
+| `StageBase`, `StageTilt` | `Funnel`, `Pyramid` | In a 3-D area: a round or a square base (a funnel is round, a pyramid square by default), and the tilt from -10 to 10 degrees that shows the upper or the lower end. |
 | `StageLabelStyle`, `StageLabelsLeft`, `StageLabelAlignment` | `Funnel`, `Pyramid` | With a `StageLayout`: labels in the stages (top, middle, bottom), beside them, or in a column joined by lines (`PieLineColor`), right or left. |
 | `OpenCloseStyle`, `OpenCloseMarks` | `OHLC` | Lines, triangles or a candle's body for the opening price, the closing one or both. |
 | `LabelPrice` | `OHLC`, `Candlestick` | The price labels show; the highest by default. |
@@ -277,7 +278,7 @@ Painting, hover, selection and hit testing follow from that list.
 ### 3-D areas
 
 `ChartArea.Area3DStyle.Enable3D` draws an area with depth. It works for every type with axes and for pies and donuts, which
-face the viewer at an inclination of 0 and are seen from the edge at 90; round markers become balls and square ones cubes. Funnels and pyramids, which the original draws with depth, stay flat so far; so do radar and polar charts, as in the
+face the viewer at an inclination of 0 and are seen from the edge at 90; round markers become balls and square ones cubes. Funnels and pyramids are bodies with a round or a square base (`StageBase`), tilted by `StageTilt`; radar and polar charts, as in the
 original, and the types it does not know (gauges, maps, treemaps).
 
 ```csharp
@@ -408,7 +409,7 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | `SeriesChartType.Range`, `PointAndFigure` | `RangeArea`, `PointFigure` |
 | Areas, ranges, radars and bubbles in the full colour of the series | Translucent by default, so that the grid and the series behind show; `Options.SolidFill` fills them, and the importer sets it |
 | `Axis.LabelAutoFitStyle` starts with the largest font allowed (`IncreaseFont`) | The default starts with the labels' own font; set `IncreaseFont` for the other. Labels that fit in no way are left out instead of overlapping |
-| 3-D areas | Drawn with `ChartArea.Area3DStyle`; funnels and pyramids are flat so far, and the import report says so where a form turns 3-D on; cursors and scroll bars are for flat areas |
+| 3-D areas | Drawn with `ChartArea.Area3DStyle`; cursors and scroll bars are for flat areas |
 | `LegendItemOrder.SameAsSeriesOrder` turns the items round, `ReversedSeriesOrder` does not | As the names say; the importer swaps the two |
 | `Series.YValuesPerPoint` | Left out: a point holds as many values as it is given |
 | `TickMark.Size` is 1 percent | 0, which takes `MajorTickLength` in pixels |

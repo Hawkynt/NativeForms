@@ -3145,37 +3145,21 @@ internal sealed class WinFormsConversionTests {
     Assert.That(result.Files["Use.cs"], Does.Contain("Band.Kind Of(Band b) => b.Type == Band.Kind.Top ? Band.Kind.Bottom : b.Type"));
   }
 
-  // #1096: the original draws funnels and pyramids with depth, NativeForms not yet; radar and polar charts are flat in both.
-  [TestCase("Funnel", "true", true)]
-  [TestCase("Pyramid", "Text.Contains(\"3-D\")", true)]
-  [TestCase("Funnel", "false", false)]
-  [TestCase("Radar", "true", false)]
-  [TestCase("Polar", "true", false)]
-  [TestCase("Column", "true", false)]
-  public void Given_a_3D_area_with_a_type_Then_only_those_the_original_gives_depth_are_a_loss(string type, string on, bool isLoss) {
+  // #1096
+  [TestCase("Funnel")]
+  [TestCase("Pyramid")]
+  public void Given_a_funnel_in_a_3D_area_Then_it_and_its_settings_convert_whole(string type) {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Report.Designer.cs"] = ChartDesigner.Replace("SeriesChartType.Line;", $"SeriesChartType.{type};"),
-      ["Report.cs"] = ChartCode.Replace("SeriesChartType.Funnel", "SeriesChartType.Line").Replace("InitializeComponent();", $$"""
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", $$"""
         InitializeComponent();
-            chart1.ChartAreas[0].Area3DStyle.Enable3D = {{on}};
+            chart1.ChartAreas[0].Area3DStyle.Enable3D = true;
+            chart1.Series[0]["{{type}}3DRotationAngle"] = "7";
+            chart1.Series[0].CustomProperties = "PyramidPointGap=2, {{type}}3DDrawingStyle=CircularBase";
         """),
     }, referenceDirectory: WinFormsReference.Instance.Folder);
-    var losses = result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.Fallback && i.Detail.Contains("flat")).Select(static i => i.Item);
-    Assert.That(losses, Is.EqualTo(isLoss ? new[] { "SeriesChartType." + type } : []));
-  }
-
-  // #1096
-  [Test]
-  public void Given_settings_of_a_funnel_with_depth_Then_the_report_names_them() {
-    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
-      ["Report.Designer.cs"] = ChartDesigner,
-      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
-        InitializeComponent();
-            chart1.Series[0]["Funnel3DRotationAngle"] = "7";
-            chart1.Series[0].CustomProperties = "PyramidPointGap=2, Pyramid3DDrawingStyle=CircularBase";
-        """),
-    }, referenceDirectory: WinFormsReference.Instance.Folder);
-    Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.Fallback).Select(static i => i.Item), Is.EquivalentTo(new[] { "\"Funnel3DRotationAngle\"", "\"Pyramid3DDrawingStyle\"" }));
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.Fallback).Select(static i => i.Item), Is.Empty);
   }
 
   // #1096: depth, turn and walls of an area, and places in its space.
@@ -3210,7 +3194,7 @@ internal sealed class WinFormsConversionTests {
         .And.Contain("Area3DStyle.Rotation = 20;").And.Contain("Area3DStyle.Rotation += 10;").And.Contain("ChartPoint3D(10, 20, front)").And.Contain("space.TransformPoints(corners)"));
       Assert.That(all, Does.Not.Contain("YValuesPerPoint"));
       Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);
-      Assert.That(losses.Select(static i => i.Item), Is.EqualTo(new[] { "SeriesChartType.Funnel" }), "a type without depth yet, in the same class");
+      Assert.That(losses.Select(static i => i.Item), Is.Empty);
     });
   }
 

@@ -242,6 +242,12 @@ internal sealed class ChartCustomProperties {
       case "FUNNELPOINTGAP" or "PYRAMIDPOINTGAP":
         options.StageGap = Number(value, double.NaN);
         break;
+      case "FUNNEL3DDRAWINGSTYLE" or "PYRAMID3DDRAWINGSTYLE":
+        options.StageBase = Is(value, "CircularBase") ? ChartStageBase.Round : Is(value, "SquareBase") ? ChartStageBase.Square : standard.StageBase;
+        break;
+      case "FUNNEL3DROTATIONANGLE" or "PYRAMID3DROTATIONANGLE":
+        options.StageTilt = (int)Number(value, standard.StageTilt);
+        break;
       case "FUNNELMINPOINTHEIGHT" or "PYRAMIDMINPOINTHEIGHT":
         options.MinStageHeight = Number(value, 0);
         break;

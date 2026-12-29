@@ -2784,9 +2784,9 @@ strategy (may differ per platform; note exceptions inline).
   - [x] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line, and every other type with axes, with
         rotation, inclination, perspective, right-angle axes, light, walls and clusters; hit testing, labels, axes and
         annotations follow; `ChartArea.TransformPoints`; a flat chart pays nothing for it (`ChartDepthTests`)
-  - [ ] Funnels and pyramids with depth (#1096): round or square base (`Funnel3DDrawingStyle`, `Pyramid3DDrawingStyle`), tilted
-        by `Funnel3DRotationAngle`, `Pyramid3DRotationAngle`. Flat until then; the import report says so. Radar and polar
-        charts are flat in DataVisualization as well
+  - [x] Funnels and pyramids with depth (#1096): round or square base (`Options.StageBase`), tilted by `Options.StageTilt`;
+        `Funnel3DDrawingStyle`, `Pyramid3DDrawingStyle`, `Funnel3DRotationAngle` and `Pyramid3DRotationAngle` set them
+        (`ChartFunnelDepthTests`). Radar and polar charts are flat, as in DataVisualization
 - [x] Chart families (owner, #555) — the other renderer families of FrameworkExtensions' `AdvancedChart`,
       in the same package and model. A `ShapeRenderer` lays its series out as `ChartShapes` (rectangles,
       ellipses, polygons, lines, texts, each naming its series and point); drawing, hover, selection and
