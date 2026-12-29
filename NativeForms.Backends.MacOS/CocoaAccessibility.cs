@@ -78,8 +78,10 @@ internal static partial class CocoaAccessibility {
       Send(view, "setAccessibilityRole:", axRole);
 
       // A view AppKit does not already treat as an element is skipped over entirely, whatever
-      // role it claims — which is exactly the case an owner-drawn canvas is in.
-      Send(view, "setAccessibilityElement:", 1);
+      // role it claims — which is exactly the case an owner-drawn canvas is in. An NSControl is left as it
+      // is: its cell is the element, and making the view one takes the cell's value and press away (#1180).
+      if (!CocoaRuntime.SendBool(view, CocoaRuntime.sel_registerName("isKindOfClass:"), CocoaRuntime.objc_getClass("NSControl")))
+        Send(view, "setAccessibilityElement:", 1);
     }
   }
 
