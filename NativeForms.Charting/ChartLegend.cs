@@ -167,6 +167,31 @@ public class ChartLegend : ChartNamedElement {
     }
   }
 
+  /// <summary>Whether a legend in a column takes a smaller font when its items would be cut off or left out.</summary>
+  public bool IsTextAutoFit {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = true;
+
+  /// <summary>The smallest font <see cref="IsTextAutoFit"/> takes, in points.</summary>
+  public int AutoFitMinFontSize {
+    get => field;
+    set {
+      value = Math.Max(5, value);
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  } = 7;
+
   /// <summary>The top left corner of a <see cref="ChartDocking.Floating"/> legend, in the chart's coordinates.</summary>
   public Point FloatingPosition {
     get => field;
