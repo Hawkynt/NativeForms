@@ -2836,6 +2836,44 @@ internal sealed class WinFormsConversionTests {
     Assert.That(result.Files["Report.cs"], Does.Contain("chart1.SaveImage(System.IO.Stream.Null, (__picture, __stream) => __picture.Save(__stream, ").And.Contain("PrintPaint(ev.Graphics, place)").And.Contain("PrintPaint(g.Surface, "));
   }
 
+  // #1098: points sorted, filled, filtered and grouped, and their statistics.
+  [Test]
+  public void Given_a_chart_whose_points_are_manipulated_Then_it_converts_and_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.Series[0].Sort(PointSortOrder.Descending, "X");
+            chart1.Series[0].Sort(new DataPointComparer(chart1.Series[0], PointSortOrder.Ascending, "Y"));
+            chart1.DataManipulator.Sort(PointSortOrder.Ascending, "X", "Sales");
+            DataManipulator data = chart1.DataManipulator;
+            data.FilterMatchedPoints = false;
+            data.FilterSetEmptyPoints = true;
+            data.Sort(PointSortOrder.Descending, chart1.Series[0]);
+            data.InsertEmptyPoints(1, IntervalType.Days, "Sales");
+            data.Filter(CompareMethod.LessThanOrEqualTo, 5, "Sales", "Few", "Y");
+            data.Filter(DateRangeType.DayOfWeek, "0,6", chart1.Series[0]);
+            data.FilterTopN(3, "Sales", "Top");
+            data.Group("AVE,X:CENTER", 1, IntervalType.Weeks, "Sales", "Weeks");
+            data.GroupByAxisLabel("SUM", "Sales");
+            data.CopySeriesValues("Sales:Y", "Copy:Y");
+            double mean = chart1.DataManipulator.Statistics.Mean("Sales") + data.Statistics.Variance("Sales", true);
+        """),
+      ["Odd.cs"] = """
+        using System.Windows.Forms.DataVisualization.Charting;
+        namespace Shop {
+          public class Odd : IDataPointFilter {
+            public bool FilterDataPoint(DataPoint point, Series series, int pointIndex) { return pointIndex % 2 == 1; }
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+    Assert.That(result.Files["Report.cs"], Does.Contain("ChartPointSortOrder.Descending").And.Contain("ChartCompareMethod.LessThanOrEqualTo").And.Contain("ChartIntervalType.Weeks"));
+    Assert.That(result.Files["Odd.cs"], Does.Contain("IChartPointFilter"));
+  }
+
   // #1098: charts saved to and loaded from XML, whole or in part, and templates.
   [Test]
   public void Given_a_chart_that_is_saved_as_xml_Then_it_converts_and_compiles() {

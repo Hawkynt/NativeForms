@@ -27,6 +27,10 @@ public partial class Chart {
     this.Serializer.LoadTemplate(stream);
   }
 
+  /// <summary>Sorts, fills, filters and groups the points of the series, and gives their statistics.</summary>
+  [DesignerBrowsable(false)]
+  public ChartDataManipulator DataManipulator => (_output ??= new()).Data ??= new(this);
+
   // What the file reads without creating it.
   internal ChartSurfaceStyle? Surface => _look?.Surface;
   internal ChartSurfaceStyle OwnSurface => (_look ??= new()).OwnSurface;

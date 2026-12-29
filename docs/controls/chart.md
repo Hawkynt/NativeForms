@@ -131,6 +131,7 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 |---|---|
 | `HitTest(x, y)` | What is under a point: `ChartHitTestResult` with `ElementType` (`DataPoint`, `DataPointLabel`, `Legend`, `LegendItem`, `LegendTitle`, `LegendHeader`, `Axis`, `AxisLabel`, `AxisTitle`, `TickMarks`, `Gridlines`, `StripLines`, `Title`, the parts of a scroll bar such as `ScrollBarThumbTracker`, `PlotArea`, `None`), the `Object` that was hit, the series and point index. |
 | `Serializer` | Saves the chart to XML, loads it and resets it, whole or in part: see [Files and templates](#files-and-templates). |
+| `DataManipulator` | Sorts, fills, filters and groups points: see [Sorting, filtering and grouping points](#sorting-filtering-and-grouping-points). |
 | `LoadTemplate(file)` | Gives the chart the look of a template and leaves its data. |
 | `Animate()` | Shows the data in motion again, as after new data. |
 | `DataPointClicked` / `DataPointHovered` | A point was clicked or came under the pointer. |
@@ -294,6 +295,29 @@ document.PrintPage += (_, e) => chart.Printing.PrintPaint(e.Graphics, new(100, 1
 `Printing.PrintDocument` prints the chart as large as the margins allow, in its proportions. A document set there
 instead prints what its own handlers draw.
 
+## Sorting, filtering and grouping points
+
+```csharp
+chart.Series["Sales"].Sort(ChartPointSortOrder.Descending);
+
+var data = chart.DataManipulator;
+data.Sort(ChartPointSortOrder.Ascending, "X", "Sales, Costs");               // Costs follows Sales
+data.InsertEmptyPoints(1, ChartIntervalType.Days, "Sales");                  // an empty point for each missing day
+data.Filter(ChartDateRange.DayOfWeek, "0,6", "Sales");                       // no weekends
+data.Group("AVE, X:CENTER", 1, ChartIntervalType.Weeks, "Sales", "Weekly");  // into a series of its own
+double mean = data.Statistics.Mean("Sales");
+```
+
+Each method takes a series, or names with commas between them (`*` for all). Several series are changed alike and need the
+same X values. A result goes into the series itself, or into another, which is made if no series has its name.
+
+- Values are `X`, `Y`, `Y2` and so on; sorting also knows `AxisLabel`. Equal points keep their order.
+- `Filter` compares a value, a part of the date, or asks an `IChartPointFilter`; `FilterTopN` keeps the largest or smallest.
+  `FilterMatchedPoints` turns a filter around, and `FilterSetEmptyPoints` leaves empty points for those that go.
+- `Group` and `GroupByAxisLabel` know `MIN`, `MAX`, `AVE`, `SUM`, `FIRST`, `LAST`, `COUNT`, `DISTINCTCOUNT`, `VARIANCE`,
+  `DEVIATION`, `HILO` and `HILOOPCL`, per value as `Y2:MAX`. Empty points don't count, unless `IsEmptyPointIgnored` is off.
+- `Statistics` has `Mean`, `Median`, `Variance`, `Covariance` and `Correlation`.
+
 ## Files and templates
 
 ```csharp
@@ -351,7 +375,8 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | `SaveImage(stream, ImageFormat)` | `SaveImage(stream, (picture, stream) => …)` with an encoder of the caller's |
 | `ChartImageFormat.Emf`, `EmfPlus`, `EmfDual` | Not available yet |
 | `AllowTextEditing` of annotations | Not available yet |
-| Data manipulator, range bar, range column, polar, error bar and three line break types | Not available yet |
+| Range bar, range column, polar, error bar and three line break types | Not available yet |
+| `DataManipulator.FinancialFormula`, `ExportSeriesValues`, the tests and distributions of `Statistics` | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and
 code and swaps the DataVisualization package for `Hawkynt.NativeForms.Charting`.

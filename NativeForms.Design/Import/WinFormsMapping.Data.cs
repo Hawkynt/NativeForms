@@ -1893,7 +1893,7 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Chart", "Control", ChartTarget + "Chart") with {
       Note = "Series of every 2-D type but polar, range bar, range column, error bar and three line break.",
       Properties = [
-        ..Same("BorderlineColor", "BorderlineWidth", "BorderlineDashStyle", "BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "BorderSkin", "Images", "Printing", "Serializer"),
+        ..Same("BorderlineColor", "BorderlineWidth", "BorderlineDashStyle", "BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "BorderSkin", "Images", "Printing", "Serializer", "DataManipulator"),
         Rename("Palette", "ColorPalette"),
         Rename("PaletteCustomColors", "CustomColors"),
         Drop("AntiAliasing", "NativeForms always draws lines, shapes and text antialiased."),
@@ -1923,6 +1923,17 @@ public sealed partial class WinFormsMapping {
       ],
       Methods = [..Same("Save", "Load", "Reset")],
     },
+    Map(Charting + "DataManipulator", null, ChartTarget + "ChartDataManipulator") with {
+      Note = "Financial formulas and the export to a DataSet are not available yet.",
+      Properties = [..Same("FilterSetEmptyPoints", "FilterMatchedPoints", "IsEmptyPointIgnored", "Statistics")],
+      Methods = [..Same("Sort", "InsertEmptyPoints", "Filter", "FilterTopN", "Group", "GroupByAxisLabel", "CopySeriesValues")],
+    },
+    Map(Charting + "StatisticFormula", null, ChartTarget + "ChartStatisticFormula") with {
+      Note = "The hypothesis tests and distributions are not available yet.",
+      Methods = [..Same("Mean", "Median", "Variance", "Covariance", "Correlation")],
+    },
+    Map(Charting + "DataPointComparer", null, ChartTarget + "ChartPointComparer"),
+    Map(Charting + "IDataPointFilter", null, ChartTarget + "IChartPointFilter"),
     Map(Charting + "ChartArea", Charting + "ChartNamedElement", ChartTarget + "ChartArea") with {
       Properties = [
         ..Same("BackColor", "BorderColor", "BorderWidth", "Visible", "BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "ShadowColor", "ShadowOffset", "BorderDashStyle"),
@@ -2304,6 +2315,10 @@ public sealed partial class WinFormsMapping {
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
     EnumMap(Charting + "SeriesChartType", "Charting.ChartType", "Point=Scatter", "FastPoint=Scatter", "Bubble", "Line", "Spline", "StepLine=Step", "FastLine=Line", "Bar", "StackedBar", "StackedBar100", "Column", "StackedColumn", "StackedColumn100", "Area", "SplineArea=Area", "StackedArea", "StackedArea100", "Pie", "Doughnut=Donut", "Stock=OHLC", "Candlestick", "Range=RangeArea", "SplineRange=RangeArea", "RangeBar=", "RangeColumn=", "Radar", "Polar=", "ErrorBar=", "BoxPlot", "Renko", "ThreeLineBreak=", "Kagi", "PointAndFigure=PointFigure", "Funnel", "Pyramid"),
     EnumMap(Charting + "ChartImageFormat", "Charting.ChartImageFormat", "Jpeg", "Png", "Bmp", "Tiff", "Gif", "Emf=", "EmfDual=", "EmfPlus="),
+    EnumMap(Charting + "IntervalType", "Charting.ChartIntervalType", "Number", "Years", "Months", "Weeks", "Days", "Hours", "Minutes", "Seconds", "Milliseconds"),
+    EnumMap(Charting + "PointSortOrder", "Charting.ChartPointSortOrder", "Ascending", "Descending"),
+    EnumMap(Charting + "DateRangeType", "Charting.ChartDateRange", "Year", "Month", "DayOfWeek", "DayOfMonth", "Hour", "Minute"),
+    EnumMap(Charting + "CompareMethod", "Charting.ChartCompareMethod", "MoreThan", "LessThan", "EqualTo", "MoreThanOrEqualTo", "LessThanOrEqualTo", "NotEqualTo"),
     EnumMap(Charting + "SerializationContents", "Charting.ChartSerializationContents", "Default", "Data", "Appearance", "All"),
     EnumMap(Charting + "MarkerStyle", "Charting.ChartMarkerStyle", "None", "Square", "Circle", "Diamond", "Triangle", "Cross", "Star4=Star", "Star5=Star", "Star6=Star", "Star10=Star"),
     EnumMap(Charting + "GradientStyle", "Charting.ChartGradientStyle", "None", "LeftRight", "TopBottom", "Center", "DiagonalLeft", "DiagonalRight", "HorizontalCenter", "VerticalCenter"),

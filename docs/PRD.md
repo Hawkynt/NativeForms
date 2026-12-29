@@ -2748,6 +2748,10 @@ strategy (may differ per platform; note exceptions inline).
     and callout lines of DataVisualization (`ChartSmartLabelTests`)
   - [x] Empty points (#1098): `ChartSeries.EmptyPointStyle` draws lines, areas and markers over a gap, between the values around it
     or at 0 (`ChartEmptyPointTests`)
+  - [x] Chart data manipulator (#1098): `Chart.DataManipulator` and `ChartSeries.Sort` sort, fill, filter, group and copy the
+    points of series as DataVisualization does, with mean, median, variance, covariance and correlation
+    (`ChartDataManipulatorTests`)
+  - [ ] Chart formulas (#1098): financial formulas, hypothesis tests and distributions, points as a `DataSet`
   - [x] Charts as files (#1098): `Chart.Serializer` saves, loads and resets a chart as the XML of DataVisualization, whole, only the
     data or the look, or by lists of names; `Chart.LoadTemplate` reads its templates. Every setting of every chart
     element is in the tables, which a test compares with the public properties (`ChartSerializerTests`)

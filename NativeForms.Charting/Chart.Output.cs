@@ -19,6 +19,7 @@ public partial class Chart {
 
     public ChartPrinting? Printing;
     public ChartSerializer? Serializer;
+    public ChartDataManipulator? Data;
   }
 
   private Output? _output;
