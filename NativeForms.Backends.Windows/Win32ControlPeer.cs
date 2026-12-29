@@ -37,6 +37,25 @@ internal abstract class Win32ControlPeer : IControlPeer {
   /// <inheritdoc/>
   public virtual void AttachAccessible(Control owner) => this.Owner = owner;
 
+  /// <summary>Whether the message to stack the children is on its way.</summary>
+  private bool _arranges;
+
+  /// <summary>
+  /// Has the children of a container with the child order of Windows Forms stacked once the messages before this one are
+  /// done, so adding many of them does it once.
+  /// </summary>
+  internal void RequestArrange() {
+    if (!_arranges && Handle != 0 && this.Owner is { FirstChildOnTop: true })
+      _arranges = NativeMethods.PostMessageW(Handle, Win32SiblingOrder.Message, 0, 0);
+  }
+
+  /// <summary>Stacks the children, below <paramref name="above"/> if there is one.</summary>
+  private protected void Arrange(nint above = 0) {
+    _arranges = false;
+    if (this.Owner is { FirstChildOnTop: true, HasChildren: true } owner)
+      Win32SiblingOrder.Arrange(Handle, owner.Controls, above);
+  }
+
   /// <inheritdoc/>
   public virtual void SetBounds(Rectangle bounds) {
     _bounds = bounds;

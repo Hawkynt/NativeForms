@@ -87,6 +87,35 @@ public sealed class AccessibilityTreeTests {
     Assert.That(after?.Find("Row 2")?.States, Does.Not.Contain("selected"), after?.Format());
   }
 
+  /// <summary>
+  /// #1165: UI Automation reads sibling windows from the top one down, so what lies on top must not turn the reading order
+  /// round: it is the order of <see cref="Control.Controls"/>, whether the siblings overlap or not.
+  /// </summary>
+  [Test]
+  public void Siblings_are_read_in_the_order_of_the_collection(
+      [Values(ContainerChildOrder.LastOnTop, ContainerChildOrder.WindowsForms)] ContainerChildOrder order, [Values] bool overlap) {
+    if (!OperatingSystem.IsWindows())
+      Assert.Ignore("The order of the windows is the reading order on Windows.");
+
+    var form = new Form { Text = "Reading order", ClientSize = new(300, 200), ChildOrder = order };
+    for (var i = 0; i < 4; ++i)
+      form.Controls.Add(new Button { Text = "B" + i, Bounds = new(10, 10 + i * (overlap ? 12 : 40), 80, 30) });
+
+    AccessibleNode? shown = null, moved = null;
+    var failure = AccessibilityTreeHost.Run(form, session => {
+      shown = session.Read();
+      session.OnUiThread(() => form.Controls[3].BringToFront());
+      moved = session.Read();
+    });
+    Assert.That(failure, Is.Null, failure);
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(Buttons(shown), Is.EqualTo("B0 B1 B2 B3"));
+      Assert.That(Buttons(moved), Is.EqualTo(order == ContainerChildOrder.WindowsForms ? "B3 B0 B1 B2" : "B0 B1 B2 B3"));
+    }
+
+    static string Buttons(AccessibleNode? tree) => string.Join(' ', tree!.Format().Split('"').Where(static t => t is ['B', >= '0' and <= '9']));
+  }
+
   private const string BasicsFirstCaption = "Button + MVVM counter";
 
   /// <summary>Roles a user acts on, per platform API; each needs a name to be announced as more than its role.</summary>

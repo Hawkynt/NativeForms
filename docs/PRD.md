@@ -1082,6 +1082,10 @@ strategy (may differ per platform; note exceptions inline).
           `Fill` child at its turn, under the docked ones before it; `BringToFront` then makes a child the first one. The
           toolkit's default stays (last on top, `Fill` takes the rest). A state bit, no field. The importer writes it
           where it shows (`ContainerChildOrderTests`, `WinFormsChildOrderImportTests`)
+    - [x] Win32: such a container stacks its child windows in the order of `Controls`, `BringToFront` included, under the
+          form's size grip; any other keeps the order Windows gives them, and with it the reading order of a screen
+          reader. A child whose window is rebuilt keeps its place (`Win32SiblingOrderTests`, `AccessibilityTreeTests`)
+    - [ ] Win32 without `ChildOrder`: the last child on top, as documented, without turning the reading order round (#1174)
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;
         `TableLayoutPanel.LayoutSettings`/`FlowLayoutPanel.LayoutSettings` as views of the panel

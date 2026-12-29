@@ -302,6 +302,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
 
     var controlId = _nextControlId++;
     _children[controlId] = childPeer;
+    childPeer.Host = this;
     childPeer.CreateChildHandle(Handle, controlId);
   }
 
@@ -1161,6 +1162,11 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
           return 1;
 
         break;
+
+      case Win32SiblingOrder.Message:
+        if (_windows.TryGetValue(hwnd, out var arrangedWindow))
+          arrangedWindow.Arrange(arrangedWindow._sizeGrip);
+        return 0;
 
       case NativeMethods.WM_ERASEBKGND:
         // A background image paints over the colour; otherwise an explicit BackColor replaces the
