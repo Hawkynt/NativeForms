@@ -44,16 +44,18 @@ internal static class ImportDiagnostics {
   /// <param name="token">Cancels the check.</param>
   /// <param name="drawing">By file, the methods whose GDI+ drawing is kept as the original code.</param>
   /// <param name="ports">The ported controls the project uses.</param>
+  /// <param name="options">How the sources are parsed: with the constants the project defines.</param>
   internal static void Check(Dictionary<string, string> files, MetadataReference[] platform, MigrationReport report, CancellationToken token,
       IReadOnlySet<string>? unparsedBefore = null, IReadOnlyCollection<string>? referenced = null, IReadOnlyDictionary<string, List<string>>? drawing = null, bool implicitUsings = false,
-      GeneratorInputs? generated = null, IReadOnlyList<MetadataReference>? ports = null) {
+      GeneratorInputs? generated = null, IReadOnlyList<MetadataReference>? ports = null,
+      CSharpParseOptions? options = null) {
     MetadataReference[] references = [.. platform, Toolkit, Compat, ChartingReference, .. ports ?? []];
     // The converted projects this one references, so their types are not taken for missing ones.
     if (referenced is { Count: > 0 })
       references = [.. references, CSharpCompilation.Create(WinFormsConverter.ReferencedProjects,
         referenced.Select(code => CSharpSyntaxTree.ParseText(code, cancellationToken: token)), references,
         new(OutputKind.DynamicallyLinkedLibrary)).ToMetadataReference()];
-    var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key, cancellationToken: token)).ToList();
+    var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, options, p.Key, cancellationToken: token)).ToList();
     if (implicitUsings)
       trees.Add(CSharpSyntaxTree.ParseText(SdkImplicitUsings, cancellationToken: token));
     var compilation = Generate(CSharpCompilation.Create("AfterImport", trees, references, new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true)), generated ?? GeneratorInputs.None, token);

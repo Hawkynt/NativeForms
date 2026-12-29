@@ -27,7 +27,10 @@ internal sealed record ChartSourceCopy(IReadOnlyList<string> Projects, IReadOnly
   });
 
   /// <summary>One public type or member: <c>Series</c>, <c>Points</c> and <c>Series.Points: DataPointCollection</c>. A type has no member name.</summary>
-  internal sealed record Member(string Type, string Name, string Signature, string File, int Line);
+  internal sealed record Member(string Type, string Name, string Signature, SyntaxNode Node) {
+    public string File => this.Node.SyntaxTree.FilePath;
+    public int Line => this.Node.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+  }
 
   private sealed record Source(string File, SyntaxTree Tree, bool Chart, bool Own);
 
@@ -53,8 +56,7 @@ internal sealed record ChartSourceCopy(IReadOnlyList<string> Projects, IReadOnly
       var read = files.Select(f => (File: f, Text: File.ReadAllText(f))).ToList();
       if (!read.Any(r => r.Text.Contains(WinFormsRewriter.ChartingMarker, StringComparison.Ordinal)))
         continue;
-      var symbols = xml.Descendants().Where(e => e.Name.LocalName == "DefineConstants").SelectMany(e => e.Value.Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        .Where(SyntaxFacts.IsValidIdentifier);
+      var symbols = ProjectConversion.Symbols(xml);
       var parsed = sources[project] = [.. read.Select(r => Parse(r.File, r.Text, symbols, token))];
       if (!xml.Descendants("NativeFormsImported").Any() && parsed.Any(s => s.Chart && DeclaresChart(s.Tree, token)))
         copies.Add(new(project, xml, parsed));
@@ -67,7 +69,7 @@ internal sealed record ChartSourceCopy(IReadOnlyList<string> Projects, IReadOnly
     var obstacle = Obstacle(root, entry, projects, copies);
     var reason = obstacle
       ?? (handling == ChartSourceHandling.Convert ? "as requested" : null)
-      ?? (handling == ChartSourceHandling.Auto && Used(root, added, copies, sources) is { } used ? used : null);
+      ?? (handling == ChartSourceHandling.Auto && Used(root, added, copies, sources, token) is { } used ? used : null);
     if (reason is not null) {
       foreach (var copy in copies)
         report.Add(new(copy.Project, 0, ItemName, MigrationOutcome.NeedsAttention,
@@ -142,31 +144,48 @@ internal sealed record ChartSourceCopy(IReadOnlyList<string> Projects, IReadOnly
   }
 
   /// <summary>
-  /// The first added member that code outside the copies names, as the reason to keep them. Only a name the original does
-  /// not have counts: whether a call takes an added overload of another one is the check's to tell.
+  /// The first added member that code outside the copies uses, as the reason to keep them. The code is bound against the
+  /// copy, so an overload the copy added counts and a member of another type with the same name does not. Where a
+  /// reference is missing and a name does not bind, one that the original's API does not have counts too.
   /// </summary>
-  private static string? Used(string root, List<Member> added, List<Copy> copies, Dictionary<string, List<Source>> sources) {
-    var known = _original.Value.SelectMany(s => s.Split(['.', ' ', '(', ')', ',', ':', '<', '>', '[', ']', '{', '}'], StringSplitOptions.RemoveEmptyEntries)).ToHashSet(StringComparer.Ordinal);
-    var names = added.Select(m => m.Name.Length > 0 ? m.Name : m.Type[(m.Type.LastIndexOf('.') + 1)..]).Where(n => !known.Contains(n)).ToHashSet(StringComparer.Ordinal);
-    if (names.Count == 0)
+  private static string? Used(string root, List<Member> added, List<Copy> copies, Dictionary<string, List<Source>> sources, CancellationToken token) {
+    if (added.Count == 0)
       return null;
 
-    var copied = copies.SelectMany(c => c.Chart).Select(s => s.File).ToHashSet(ProjectImporter.Paths);
-    foreach (var list in sources.Values) {
-      var outside = list.Where(s => !copied.Contains(s.File)).ToList();
-      var naming = outside.Where(s => s.Tree.ToString().Contains(WinFormsRewriter.ChartingMarker, StringComparison.Ordinal)).ToList();
-      var everywhere = naming.Any(s => s.Tree.GetCompilationUnitRoot().Usings.Any(u => u.GlobalKeyword.IsKind(SyntaxKind.GlobalKeyword) && u.Name?.ToString().Contains(WinFormsRewriter.ChartingMarker, StringComparison.Ordinal) == true));
-      var stems = naming.Select(s => Stem(s.File)).ToHashSet(ProjectImporter.Paths);
-      foreach (var source in outside.Where(s => everywhere || stems.Contains(Stem(s.File))))
-        foreach (var name in source.Tree.GetRoot().DescendantNodes().OfType<SimpleNameSyntax>())
-          if (names.Contains(name.Identifier.ValueText))
-            return string.Create(CultureInfo.InvariantCulture,
-              $"{Path.GetRelativePath(root, source.File)}({name.GetLocation().GetLineSpan().StartLinePosition.Line + 1}) uses {name.Identifier.ValueText}, which the copy added");
+    var declared = added.Select(m => (m.Node.SyntaxTree, m.Node.Span)).ToHashSet();
+    var names = added.Select(m => m.Name.Length > 0 ? m.Name : m.Type[(m.Type.LastIndexOf('.') + 1)..].Split('<')[0]).ToHashSet(StringComparer.Ordinal);
+    var known = _original.Value.SelectMany(s => s.Split(['.', ' ', '(', ')', ',', ':', '<', '>', '[', ']'], StringSplitOptions.RemoveEmptyEntries)).ToHashSet(StringComparer.Ordinal);
+    var chart = copies.SelectMany(c => c.Chart).DistinctBy(s => s.File, ProjectImporter.Paths).ToList();
+    var copied = chart.Select(s => s.File).ToHashSet(ProjectImporter.Paths);
+    var outside = sources.Values.SelectMany(l => l).Where(s => !copied.Contains(s.File)).DistinctBy(s => s.File, ProjectImporter.Paths).ToList();
+    var compilation = CSharpCompilation.Create("ChartSource", chart.Concat(outside).Select(s => s.Tree),
+      WinFormsConverter.SourceReferences(WinFormsConverter.LocateReferencePack(), new()), new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
+    foreach (var source in outside) {
+      token.ThrowIfCancellationRequested();
+      var namesChart = source.Tree.ToString().Contains(WinFormsRewriter.ChartingMarker, StringComparison.Ordinal);
+      SemanticModel? model = null;
+      foreach (var node in source.Tree.GetRoot(token).DescendantNodes()) {
+        var name = node switch {
+          SimpleNameSyntax n => n.Identifier.ValueText,
+          BaseObjectCreationExpressionSyntax or ConstructorInitializerSyntax => "new",
+          ElementAccessExpressionSyntax or ElementBindingExpressionSyntax => "this",
+          BinaryExpressionSyntax or CastExpressionSyntax or PrefixUnaryExpressionSyntax => "operator",
+          _ => null,
+        };
+        if (name is null || !names.Contains(name))
+          continue;
+        var info = (model ??= compilation.GetSemanticModel(source.Tree)).GetSymbolInfo(node, token);
+        var symbols = info.Symbol is { } symbol ? [symbol] : info.CandidateSymbols;
+        if (symbols.Any(IsAdded) || symbols.IsEmpty && namesChart && node is SimpleNameSyntax && !known.Contains(name))
+          return string.Create(CultureInfo.InvariantCulture,
+            $"{Path.GetRelativePath(root, source.File)}({node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}) uses {Describe(symbols.FirstOrDefault(IsAdded), name)}, which the copy added");
+      }
     }
     return null;
 
-    static string Stem(string file) => file.EndsWith(WinFormsConverter.DesignerSuffix, StringComparison.OrdinalIgnoreCase)
-      ? file[..^WinFormsConverter.DesignerSuffix.Length] : Path.ChangeExtension(file, null);
+    bool IsAdded(ISymbol symbol) => symbol.OriginalDefinition.DeclaringSyntaxReferences.Any(r => declared.Contains((r.SyntaxTree, r.Span)));
+
+    static string Describe(ISymbol? symbol, string name) => symbol?.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat) ?? name;
   }
 
   private static ChartSourceCopy Remove(string root, string entry, IReadOnlyList<string> projects, List<Copy> copies) {
@@ -278,23 +297,23 @@ internal sealed record ChartSourceCopy(IReadOnlyList<string> Projects, IReadOnly
     return api;
 
     void Add(SyntaxNode node, string type, string member, string signature)
-      => api.Add(new(type, member, signature, node.SyntaxTree.FilePath, node.GetLocation().GetLineSpan().StartLinePosition.Line + 1));
+      => api.Add(new(type, member, signature, node));
 
     void AddMember(MemberDeclarationSyntax member, string type, bool always) {
       if (!always && !IsVisible(member.Modifiers) || member.Modifiers.Any(SyntaxKind.OverrideKeyword))
         return;
       switch (member) {
         case ConstructorDeclarationSyntax c:
-          Add(c, type, c.Identifier.ValueText, $"{type}.new{Parameters(c.ParameterList)}");
+          Add(c, type, "new", $"{type}.new{Parameters(c.ParameterList)}");
           break;
         case MethodDeclarationSyntax m:
           Add(m, type, m.Identifier.ValueText, $"{type}.{m.Identifier.ValueText}{Text(m.TypeParameterList)}{Parameters(m.ParameterList)}: {Text(m.ReturnType)}");
           break;
         case OperatorDeclarationSyntax o:
-          Add(o, type, "", $"{type}.operator {o.OperatorToken.ValueText}{Parameters(o.ParameterList)}: {Text(o.ReturnType)}");
+          Add(o, type, "operator", $"{type}.operator {o.OperatorToken.ValueText}{Parameters(o.ParameterList)}: {Text(o.ReturnType)}");
           break;
         case ConversionOperatorDeclarationSyntax o:
-          Add(o, type, "", $"{type}.operator {Text(o.Type)}{Parameters(o.ParameterList)}");
+          Add(o, type, "operator", $"{type}.operator {Text(o.Type)}{Parameters(o.ParameterList)}");
           break;
         case PropertyDeclarationSyntax p:
           Add(p, type, p.Identifier.ValueText, $"{type}.{p.Identifier.ValueText}: {Text(p.Type)}{(IsSettable(p) ? " set" : "")}");
@@ -307,7 +326,7 @@ internal sealed record ChartSourceCopy(IReadOnlyList<string> Projects, IReadOnly
           break;
         case BaseFieldDeclarationSyntax f:
           foreach (var variable in f.Declaration.Variables)
-            Add(f, type, variable.Identifier.ValueText, $"{type}.{variable.Identifier.ValueText}: {(f is EventFieldDeclarationSyntax ? "event " : "")}{Text(f.Declaration.Type)}");
+            Add(variable, type, variable.Identifier.ValueText, $"{type}.{variable.Identifier.ValueText}: {(f is EventFieldDeclarationSyntax ? "event " : "")}{Text(f.Declaration.Type)}");
           break;
       }
     }

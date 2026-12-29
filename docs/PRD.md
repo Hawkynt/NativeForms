@@ -3935,7 +3935,9 @@ constructors work. The details are in [`designer.md`](designer.md).
       references), event wiring (method group or `new EventHandler(this.H)`),
       `Controls`/`Items` `Add`/`AddRange`, `components.Add`, layout calls.
 - [x] Statements outside the subset are kept verbatim and in place: `Opaque` when they touch a
-      component (read-only in the designer), `Foreign` otherwise.
+      component (read-only in the designer), `Foreign` otherwise. An object created in a local variable that ends up in
+      a component (`series1` of `this.chart1.Series.Add(series1)`, `point1` of `series1.Points.Add(point1)`) is that
+      component's initialization, with the calls on it: it stays, and no report asks to move it (#1098).
 - [x] Type header copied verbatim (type parameters, constraints, modifiers, attributes, nesting); root
       type mapped to `Form`/`UserControl`; the user's type is never instantiated.
 - [x] Malformed input gives diagnostics with line and column instead of throwing, and blocks saving.
@@ -5738,10 +5740,16 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       - [x] By default the copy is left out and the code that uses it converts to `Hawkynt.NativeForms.Charting`: the
             project, its references and its solution entry go, or the folder and its item list entries.
       - [x] The report states the decision and lists the public members the copy added, which are lost with it.
-      - [x] The copy is converted like the solution's own code when other code uses a member whose name it added, when one of its
+      - [x] The copy is converted like the solution's own code when other code uses a member or an overload it added, when one of its
             files declares types of another namespace too, or when it is the selected project itself.
             `ProjectImportOptions.ChartSource` and `--chart-source package|convert` override the default; the last two cases are always converted.
+      - [x] An SDK project is WinForms without `UseWindowsForms` too: by a `FrameworkReference` to
+            `Microsoft.WindowsDesktop.App.WindowsForms`, or by sources in or using `System.Windows.Forms` unless it is
+            WPF. dotnet/winforms-datavisualization sets only the desktop SDK.
       - [x] A type merely named `Chart`, in any other namespace, is not touched.
+- [x] Code under `#if` (`ConditionalCodeImportTests`): converted, bound and checked with the project's `DefineConstants` and the
+      SDK's constants for .NET 10, without `DEBUG`; a referenced project's sources with its own. Before, such code was neither
+      converted nor checked, and a type in a namespace a constant picks was not found.
 - [x] Custom controls and strips as suites hand them around (#1030, `SuiteMembersImportTests`): declarations of
       `ToolStrip` that take a menu, a drop-down or a status bar become `IToolStrip` or `ToolStripBase` by the flow of the
       whole project; component containers of hand-written code, fonts that are `null` or in a `using`, drop-downs as

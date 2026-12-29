@@ -471,7 +471,7 @@ Each statement of `InitializeComponent` becomes a `DesignStatement` with a `Kind
 | `ComponentsAdd` | `this.components.Add(this.x);` |
 | `Layout` | `SuspendLayout()`, `ResumeLayout(...)`, `PerformLayout()` |
 | `Extender` | `this.toolTip1.SetToolTip(this.button1, "Saves");`: an [extender property](#extender-properties) the provider's catalogued type declares, with a readable value; the control may be `this` |
-| `Opaque` | UI initialization outside the subset (it touches a component): `this.button1.Text = Strings.Ok;`, `this.grid.Columns.Add(MakeColumn());`, a lambda handler, a loop over a component |
+| `Opaque` | UI initialization outside the subset (it touches a component): `this.button1.Text = Strings.Ok;`, `this.grid.Columns.Add(MakeColumn());`, a lambda handler, a loop over a component, an object created in a local variable that ends up in a component, with the calls on it (`series1.Points.Add(point1);`) |
 | `Foreign` | a statement that touches no component: `LoadSettings();`, `_cache = new();`, logging. A save [moves it](#moving-code-out-of-the-designer-file-on-save) to `MyForm.cs` |
 | `ComponentsInitialized` | `this.OnComponentsInitialized();`, the call that runs the moved statements |
 
@@ -1911,7 +1911,7 @@ project, or a folder of one, that declares `System.Windows.Forms.DataVisualizati
 The import leaves it out, with its project references, solution entry and item list entries, and the code that uses it
 converts to `Hawkynt.NativeForms.Charting`. The report states that decision and lists the public members the copy
 added to the original's API, because they are lost. The copy is converted like your own code instead when other code uses
-a member whose name the copy added, when one of its files also declares types of another namespace, or when it is the selected project
+a member or an overload the copy added, when one of its files also declares types of another namespace, or when it is the selected project
 itself; the report gives the reason. `ProjectImportOptions.ChartSource` or `--chart-source package|convert` on the command
 line overrides the default; `package` cannot leave out a copy in the last two cases. A type of another namespace that is only named `Chart` is not affected.
 
@@ -2461,6 +2461,10 @@ the converted code with the SDK's implicit usings, as the real build does.
 The controls .NET removed are found the same way: a simple `DataGrid` or `MenuItem` is the WinForms one where the file's own `using`,
 a `global using` of another file, a `Using` item or the implicit usings of a WinForms project import the namespace. `Using` items for
 `System.Windows.Forms` and `System.Drawing` leave the project file, as each converted file imports what it uses.
+
+**Conditional code.** Code under `#if` is converted and checked with the constants of its project: every `DefineConstants` of the
+project file and the SDK's for .NET 10 (`NET`, `NET8_0_OR_GREATER`, …). A referenced project keeps its own constants. `DEBUG` counts as
+not set, as in the Release build. A branch these constants switch off is not compiled and stays as it is, `#if NETFRAMEWORK` for example.
 
 ### Custom controls, user controls and inherited forms
 

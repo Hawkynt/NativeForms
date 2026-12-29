@@ -156,6 +156,41 @@ internal sealed class DesignParserTests {
     Assert.That(doc.Components.Select(c => c.Name), Is.EqualTo(new[] { "ok" }));
   }
 
+  // The shape the WinForms designer writes for charts: elements in locals, points in locals of those (#1098).
+  private const string LocalObjects = """
+    partial class F {
+      private void InitializeComponent() {
+        Charting.ChartArea area1 = new Charting.ChartArea();
+        Charting.ChartSeries series1 = new Charting.ChartSeries();
+        Charting.ChartPoint point1 = new Charting.ChartPoint(1, 2);
+        var log = new Logger();
+        var count = 1;
+        this.chart1 = new Charting.Chart();
+        area1.Name = "Area";
+        area1.StripLines.Add(MakeLine());
+        this.chart1.ChartAreas.Add(area1);
+        series1.Points.Add(point1);
+        this.chart1.Series.Add(series1);
+        log.Write("x");
+        this.chart1.Tag = count;
+      }
+      private Charting.Chart chart1;
+    }
+    """;
+
+  [Test]
+  public void Given_ObjectsInLocalsThatEndInAComponent_When_Parsed_Then_TheyAreItsInitialization() {
+    var doc = DesignDocument.Parse(LocalObjects);
+    string[] Of(DesignStatementKind kind) => [.. doc.Statements.Where(s => s.Kind == kind).Select(s => s.Text)];
+
+    Assert.Multiple(() => {
+      Assert.That(Of(DesignStatementKind.Foreign), Is.EqualTo(new[] { "var log = new Logger();", "var count = 1;", "log.Write(\"x\");" }));
+      Assert.That(Of(DesignStatementKind.Opaque), Does.Contain("Charting.ChartPoint point1 = new Charting.ChartPoint(1, 2);").And.Contain("series1.Points.Add(point1);")
+        .And.Contain("area1.StripLines.Add(MakeLine());"));
+      Assert.That(doc.Write(), Is.EqualTo(LocalObjects));
+    });
+  }
+
   [TestCase("this.ok.Text = Strings.Ok;", "ok")]
   [TestCase("this.grid.Columns.Add(MakeColumn());", "grid")]
   [TestCase("this.ok.Click += (s, e) => Close();", "ok")]

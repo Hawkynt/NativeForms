@@ -146,6 +146,54 @@ public sealed partial class DesignDocument {
       if (classified.Kind == DesignStatementKind.Creation && !_components.ContainsKey(classified.Target!))
         _components[classified.Target!] = new(this, classified.Target!, classified.TypeName!);
     }
+
+    this.KeepLocalObjects();
+  }
+
+  /// <summary>
+  /// An object built in a local variable for a component is initialization of that component, not foreign code:
+  /// <c>var series1 = new ChartSeries();</c>, <c>series1.Points.Add(point1);</c> and in turn <c>point1</c>, down from
+  /// <c>this.chart1.Series.Add(series1);</c>. A local that holds anything but a new object stays foreign.
+  /// </summary>
+  private void KeepLocalObjects() {
+    var declarations = new Dictionary<string, int>(StringComparer.Ordinal);
+    for (var i = 0; i < _statements.Count; ++i)
+      if (_statements[i] is { Kind: DesignStatementKind.Foreign, Original: LocalDeclarationStatementSyntax { Declaration.Variables: [{ Initializer.Value: BaseObjectCreationExpressionSyntax } variable] } })
+        declarations[variable.Identifier.ValueText] = i;
+    if (declarations.Count == 0)
+      return;
+
+    var kept = new HashSet<string>(StringComparer.Ordinal);
+    var pending = new Stack<StatementSyntax>(_statements.Where(s => s.Kind != DesignStatementKind.Foreign && s.Original is not null).Select(s => s.Original!)
+      .Where(s => LocalOf(s) is not { } local || !declarations.ContainsKey(local)));
+    while (pending.TryPop(out var statement))
+      foreach (var name in statement.DescendantNodes().OfType<IdentifierNameSyntax>()) {
+        if (!declarations.TryGetValue(name.Identifier.ValueText, out var declared) || !kept.Add(name.Identifier.ValueText))
+          continue;
+        Keep(declared);
+        for (var i = declared + 1; i < _statements.Count; ++i)
+          if (_statements[i].Original is { } later && LocalOf(later) == name.Identifier.ValueText)
+            Keep(i);
+      }
+
+    void Keep(int index) {
+      var statement = _statements[index];
+      if (statement.Kind == DesignStatementKind.Foreign)
+        _statements[index] = new(DesignStatementKind.Opaque, null, null) { Original = statement.Original };
+      pending.Push(statement.Original!);
+    }
+
+    // The variable a call or an assignment is made on: series1 in series1.Points.Add(point1) and in series1.Name = "x".
+    static string? LocalOf(StatementSyntax statement) {
+      ExpressionSyntax? current = statement is ExpressionStatementSyntax { Expression: var expression } ? expression switch {
+        AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax left } => left,
+        InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee } => callee,
+        _ => null,
+      } : null;
+      while (current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax)
+        current = current is MemberAccessExpressionSyntax member ? member.Expression : ((ElementAccessExpressionSyntax)current).Expression;
+      return (current as IdentifierNameSyntax)?.Identifier.ValueText;
+    }
   }
 
   private void Report(string id, string message, Location location, bool isError) {

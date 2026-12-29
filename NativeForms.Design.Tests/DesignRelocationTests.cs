@@ -313,6 +313,29 @@ internal sealed class DesignRelocationTests {
   // ---- statements -------------------------------------------------------------------------------------
 
   [Test]
+  public void Given_AnObjectInALocalForAComponent_When_Relocated_Then_ItStaysWithoutAReport() {
+    var result = Relocate("""
+      partial class F {
+        private void InitializeComponent() {
+          var series1 = new ChartSeries();
+          var log = new Logger();
+          this.chart1 = new Chart();
+          series1.Points.Add(new ChartPoint());
+          this.chart1.Series.Add(series1);
+          log.Write("x");
+        }
+        private Chart chart1;
+      }
+      """, null);
+
+    Assert.Multiple(() => {
+      Assert.That(result.Entries.Where(e => e.Kind == DesignRelocationKind.Kept), Is.Empty);
+      Assert.That(result.DesignerText, Does.Contain("var series1").And.Contain("series1.Points.Add").And.Not.Contain("log"));
+      Assert.That(result.CodeBehind, Does.Contain("log.Write").And.Not.Contain("series1"));
+    });
+  }
+
+  [Test]
   public void Given_AForeignStatement_When_Relocated_Then_ItRunsFromOnComponentsInitializedAndTheOpaqueOneStays() {
     var result = Relocate(Mixed);
 

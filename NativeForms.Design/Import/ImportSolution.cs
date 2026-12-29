@@ -15,6 +15,8 @@ internal sealed partial class ImportSolution {
   private readonly Dictionary<string, string[]> _built = new(ProjectImporter.Paths);
   private readonly Dictionary<string, string> _original = new(ProjectImporter.Paths);
   private readonly Dictionary<string, string> _converted = new(ProjectImporter.Paths);
+  // What each project is compiled with, as #define lines before its sources: the referencing project has other constants.
+  private readonly Dictionary<string, string> _defines = new(ProjectImporter.Paths);
 
   internal ImportSolution(string root, IEnumerable<string> projects, CancellationToken token) {
     foreach (var project in projects) {
@@ -27,6 +29,7 @@ internal sealed partial class ImportSolution {
       } catch (System.Xml.XmlException) {
         continue;
       }
+      _defines[project] = string.Concat(ProjectConversion.Symbols(xml).Select(s => $"#define {s}\n"));
       _references[project] = [.. Includes(xml, "ProjectReference").Select(p => Path.GetRelativePath(root, ProjectImporter.Resolve(folder, p)))];
       _files[project] = [.. Sources(root, folder, xml, token, out var built)];
       _built[project] = built;
@@ -108,7 +111,7 @@ internal sealed partial class ImportSolution {
         continue;
       foreach (var file in _files.GetValueOrDefault(next, []))
         if (!own.Contains(file) && files.Add(file) && texts.TryGetValue(file, out var text))
-          sources.Add(text);
+          sources.Add(text.Contains("#if", StringComparison.Ordinal) ? _defines[next] + text : text);
       foreach (var reference in _references.GetValueOrDefault(next, []))
         pending.Push(reference);
     }
