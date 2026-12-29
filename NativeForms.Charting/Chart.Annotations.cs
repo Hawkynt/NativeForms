@@ -245,16 +245,16 @@ public partial class Chart {
       if (geometry.HitPoints[i] == index)
         box = geometry.Hits[i];
     if (!context.UsesAxes)
-      return box.IsEmpty ? null : new(box.X + box.Width / 2, box.Y + box.Height / 2);
+      return box.IsEmpty ? null : OnScreen(context, series, new(box.X + box.Width / 2, box.Y + box.Height / 2));
 
     var value = context.YToPixel(point.Y, series.YAxisType);
     if (box.IsEmpty)
-      return context.ToPixel(context.PlotX(series, index), point.Y, series.YAxisType);
+      return OnScreen(context, series, context.ToPixel(context.PlotX(series, index), point.Y, series.YAxisType));
 
     // A stacked bar does not end at its value, but at its far edge.
-    return context.IsHorizontal
+    return OnScreen(context, series, context.IsHorizontal
       ? new(value >= box.Left && value <= box.Right ? value : point.Y < 0 ? box.Left : box.Right, box.Y + box.Height / 2)
-      : new(box.X + box.Width / 2, value >= box.Top && value <= box.Bottom ? value : point.Y < 0 ? box.Bottom : box.Top);
+      : new(box.X + box.Width / 2, value >= box.Top && value <= box.Bottom ? value : point.Y < 0 ? box.Bottom : box.Top));
   }
 
   #endregion

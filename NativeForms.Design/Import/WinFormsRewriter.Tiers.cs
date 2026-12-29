@@ -82,6 +82,7 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>Reports a switch NativeForms keeps without its effect (<see cref="WinFormsMemberMap.Loss"/>) where it may be on.</summary>
   private void NoteLoss(AssignmentExpressionSyntax node) {
+    this.NoteFlatShapes(node);
     if (this.Charting && !node.Right.IsKind(SyntaxKind.FalseLiteralExpression) && Member(node.Left) is var (receiver, name, member)
         && this.TierOwner(receiver, member, model.GetSymbolInfo(member).Symbol) is { } owner && Mapping.FindProperty(owner, name)?.Loss is { } loss)
       this.Record(node, $"{Simple(owner)}.{name}", loss, MigrationOutcome.Fallback);

@@ -87,6 +87,9 @@ public abstract class ShapeRenderer : ChartRenderer {
 
   internal static string PointName(ChartRenderContext context, ChartSeries series, int index) => NameOf(context, series, index);
 
+  /// <summary>Its shapes belong to all series.</summary>
+  internal override bool SharesDepth(ChartRenderContext context) => true;
+
   internal static bool Shown(ChartPoint point) => IsShown(point);
 
   internal static void MeasureEvery(ChartRenderContext context, ref double min, ref double max) {

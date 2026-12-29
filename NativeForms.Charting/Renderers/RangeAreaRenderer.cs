@@ -56,11 +56,16 @@ public sealed class RangeAreaRenderer : ShapeRenderer {
 
         Point[] under = this.Edge(series, low), over = this.Edge(series, high);
         Ribbon(shapes, over, (Point[])under.Clone(), false);
-        shapes.EndPolygon(s, -1, series.OptionsOrDefault.SolidFill ? color : WithAlpha(color, 90));
-        foreach (var edge in (ReadOnlySpan<Point[]>)[under, over]) {
-          foreach (var at in edge)
-            shapes.Vertex(at);
-          shapes.EndLine(s, -1, color);
+        if (context.Scene is not null)
+          // A solid hides what is behind it, and has its edges.
+          shapes.EndPolygon(s, -1, color, series.BorderColor, line);
+        else {
+          shapes.EndPolygon(s, -1, series.OptionsOrDefault.SolidFill ? color : WithAlpha(color, 90));
+          foreach (var edge in (ReadOnlySpan<Point[]>)[under, over]) {
+            foreach (var at in edge)
+              shapes.Vertex(at);
+            shapes.EndLine(s, -1, color);
+          }
         }
 
         var middles = new List<Point>();

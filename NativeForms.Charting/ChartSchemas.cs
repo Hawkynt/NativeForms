@@ -228,6 +228,8 @@ internal static class ChartSchemas {
     .Value("PixelPointWidth", Whole, static o => o.PixelPointWidth, static (o, v) => o.PixelPointWidth = v)
     .Value("MinPixelPointWidth", Whole, static o => o.MinPixelPointWidth, static (o, v) => o.MinPixelPointWidth = v)
     .Value("MaxPixelPointWidth", Whole, static o => o.MaxPixelPointWidth, static (o, v) => o.MaxPixelPointWidth = v)
+    .Value("PixelPointDepth", Whole, static o => o.PixelPointDepth, static (o, v) => o.PixelPointDepth = v)
+    .Value("PixelPointGapDepth", Whole, static o => o.PixelPointGapDepth, static (o, v) => o.PixelPointGapDepth = v)
     .Value("DrawSideBySide", Flag, static o => o.DrawSideBySide, static (o, v) => o.DrawSideBySide = v)
     .Text("StackedGroupName", static o => o.StackedGroupName, static (o, v) => o.StackedGroupName = v ?? string.Empty)
     .Value("DrawingStyle", ChartKinds.Choice<ChartBarDrawingStyle>(), static o => o.DrawingStyle, static (o, v) => o.DrawingStyle = v)

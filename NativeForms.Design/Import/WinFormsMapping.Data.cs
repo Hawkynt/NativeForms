@@ -1948,17 +1948,18 @@ public sealed partial class WinFormsMapping {
         Rename("AxisY2", "Y2Axis"),
         SameWith("Position", "In percent of the chart, as in Windows Forms."),
         SameWith("InnerPlotPosition", "In percent of the area, as in Windows Forms."),
-        SameWith("Area3DStyle", "Kept; the area is drawn flat so far."),
-        ..Same("CursorX", "CursorY", "Axes", "AlignWithChartArea", "AlignmentOrientation", "AlignmentStyle", "IsSameFontSizeForAllAxes"),
+        ..Same("Area3DStyle", "CursorX", "CursorY", "Axes", "AlignWithChartArea", "AlignmentOrientation", "AlignmentStyle", "IsSameFontSizeForAllAxes"),
       ],
-      Methods = [..Same("RecalculateAxesScale")],
+      Methods = [..Same("RecalculateAxesScale", "GetSeriesDepth", "GetSeriesZPosition", "TransformPoints")],
     },
     Map(Charting + "ChartArea3DStyle", null, ChartTarget + "ChartArea3DStyle") with {
-      Note = "The settings are kept; NativeForms draws the area flat so far: the same series, axes and labels without depth.",
+      Note = "Funnels and pyramids are drawn flat so far.",
       Properties = [
-        Same("Enable3D").Single() with { Loss = "The 3-D area is drawn flat: the same series, axes and labels without depth. Its settings are kept." },
-        ..Same("Inclination", "Rotation", "Perspective", "IsRightAngleAxes", "IsClustered", "LightStyle", "WallWidth", "PointDepth", "PointGapDepth"),
+        ..Same("Enable3D", "Inclination", "Rotation", "Perspective", "IsRightAngleAxes", "IsClustered", "LightStyle", "WallWidth", "PointDepth", "PointGapDepth"),
       ],
+    },
+    Map(Charting + "Point3D", null, ChartTarget + "ChartPoint3D") with {
+      Properties = [..Same("X", "Y", "Z", "PointF")],
     },
     Map(Charting + "BorderSkin", Charting + "ChartElement", ChartTarget + "ChartBorderSkin") with {
       Properties = [

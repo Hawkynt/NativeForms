@@ -229,6 +229,18 @@ public sealed partial class ChartSeriesOptions {
     set => this.Set(ref field, Math.Max(0, value));
   }
 
+  /// <summary>The depth of the points of a 3-D area in pixels at 96 dpi; 0 (the default) follows <see cref="ChartArea3DStyle.PointDepth"/>. The first series that has one counts for all.</summary>
+  public int PixelPointDepth {
+    get => field;
+    set => this.Set(ref field, Math.Max(0, value));
+  }
+
+  /// <summary>The gap between two rows of points in pixels at 96 dpi; 0 (the default) follows <see cref="ChartArea3DStyle.PointGapDepth"/>.</summary>
+  public int PixelPointGapDepth {
+    get => field;
+    set => this.Set(ref field, Math.Max(0, value));
+  }
+
   /// <summary>Whether bars of several series stand side by side rather than behind each other; one series that says no is enough.</summary>
   public bool DrawSideBySide {
     get => field;

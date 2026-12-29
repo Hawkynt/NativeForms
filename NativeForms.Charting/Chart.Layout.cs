@@ -252,6 +252,7 @@ public partial class Chart {
     context.DpiScale = this.DpiScale;
     context.Bounds = bounds;
     context.PlotArea = bounds;
+    context.Flatten();
     context.SplitX(false);
     context.IsHorizontal = context.IsCategorical = context.FirstCategoryOnTop = context.InvertsValues = context.IsZoomed = false;
     this.GroupSeries(area, context);
@@ -286,6 +287,8 @@ public partial class Chart {
         this.ComputeXRange(context, allIndexed, maxCount);
       if (area.InnerPlace is { Auto: false } inner)
         context.PlotArea = context.Bounds = inner.Within(bounds);
+      if (alone.LiesDown && area.Style3D is { Enable3D: true })
+        context.Deepen();
       context.Use(0).Layout(context);
       return;
     }
@@ -329,6 +332,8 @@ public partial class Chart {
       _labelSize = float.MaxValue;
     }
 
+    if (area.Style3D is { Enable3D: true } style && context.GroupCount > 0)
+      this.Deepen(context, style);
     for (var g = 0; g < context.GroupCount; ++g)
       context.Use(g).Layout(context);
     context.Labels = LabelArranger.Arrange(this, context);

@@ -81,6 +81,12 @@ internal sealed class ChartCustomProperties {
       case "MAXPIXELPOINTWIDTH":
         options.MaxPixelPointWidth = (int)Number(value, 0);
         break;
+      case "PIXELPOINTDEPTH":
+        options.PixelPointDepth = (int)Number(value, 0);
+        break;
+      case "PIXELPOINTGAPDEPTH":
+        options.PixelPointGapDepth = (int)Number(value, 0);
+        break;
       case "DRAWSIDEBYSIDE":
         options.DrawSideBySide = !Is(value, "False");
         break;

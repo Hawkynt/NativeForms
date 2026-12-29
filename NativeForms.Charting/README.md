@@ -65,7 +65,7 @@ Every public and protected member of all 209 types, generated from the built ass
 ## ⚠️ Limitations
 
 - Binding by member name (`DataSource`, `XValueMember`, `YValueMembers`) is not there yet; bind with `DataBindXY`, `DataBindY` or the selector overloads `DataBind(items, x, y)`.
-- 3-D areas are drawn flat.
+- Funnels and pyramids stay flat in a 3-D area, and cursors and scroll bars are for flat areas.
 - The user cannot type into an annotation, and annotations show no images.
 
 ## ❤️ Support

@@ -148,6 +148,46 @@ internal sealed partial class WinFormsRewriter {
   private string? ChartingOwner(ExpressionSyntax expression)
     => this.ChartingType(expression) is { } type && !type.EndsWith("[]", StringComparison.Ordinal) ? ChartingSource + "." + type : null;
 
+  /// <summary>
+  /// Reports funnels and pyramids of a form that turns a 3-D area on, and the settings that shape them there: the original gives
+  /// them depth, the charting package does not yet (#1096). Radar and polar charts have none in the original either.
+  /// </summary>
+  private void NoteFlatShapes(AssignmentExpressionSyntax node) {
+    if (!this.Charting)
+      return;
+
+    IEnumerable<string> names = node.Left switch {
+      ElementAccessExpressionSyntax { ArgumentList.Arguments: [{ Expression: LiteralExpressionSyntax { Token.Value: string name } }], Expression: var owner }
+        when this.ChartingType(owner) is "Series" or "DataPoint" => [name],
+      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "CustomProperties", Expression: var owner }
+        when node.Right is LiteralExpressionSyntax { Token.Value: string all } && this.ChartingType(owner) is "Series" or "DataPoint" => all.Split(',').Select(static p => p.Split('=')[0].Trim()),
+      _ => [],
+    };
+    foreach (var name in names)
+      if (_flatShapeSettings.Contains(name))
+        this.Record(node, $"\"{name}\"", "The setting is kept; funnels and pyramids are drawn flat so far, also in a 3-D area.", MigrationOutcome.Fallback);
+
+    if (node.Right is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Funnel" or "Pyramid" } type && type.Expression.ToString().EndsWith("SeriesChartType", StringComparison.Ordinal)
+        && node.Left.ToString() is var left && (left == "ChartType" || left.EndsWith(".ChartType", StringComparison.Ordinal)) && this.TurnsDepthOn(node))
+      this.Record(node, "SeriesChartType." + type.Name.Identifier.ValueText, "Drawn flat so far, also in a 3-D area.", MigrationOutcome.Fallback);
+  }
+
+  private static readonly HashSet<string> _flatShapeSettings = new(["Funnel3DDrawingStyle", "Funnel3DRotationAngle", "Pyramid3DDrawingStyle", "Pyramid3DRotationAngle"], StringComparer.OrdinalIgnoreCase);
+
+  /// <summary>Whether the class around a node, in any of its parts, may turn a 3-D area on.</summary>
+  private bool TurnsDepthOn(SyntaxNode node) {
+    if (node.FirstAncestorOrSelf<TypeDeclarationSyntax>() is not { } type)
+      return false;
+
+    var parts = model.GetDeclaredSymbol(type)?.DeclaringSyntaxReferences.Select(static r => r.GetSyntax()) ?? [type];
+    return parts.SelectMany(static p => p.DescendantNodes().OfType<AssignmentExpressionSyntax>()).Any(static a =>
+      !a.Right.IsKind(SyntaxKind.FalseLiteralExpression) && a.Left switch {
+        MemberAccessExpressionSyntax member => member.Name.Identifier.ValueText,
+        IdentifierNameSyntax name => name.Identifier.ValueText,
+        _ => null,
+      } == "Enable3D");
+  }
+
   /// <summary>A renamed member of a chart element, or <see langword="null"/>.</summary>
   private SyntaxNode? ChartingRename(MemberAccessExpressionSyntax node) {
     if (!this.Charting || this.ChartingOwner(node.Expression) is not { } owner)

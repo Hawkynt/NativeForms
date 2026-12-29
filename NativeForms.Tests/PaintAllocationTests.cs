@@ -1303,6 +1303,23 @@ internal sealed class PaintAllocationTests {
     Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
   }
 
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Column)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.StackedBar)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Line)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Area)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Donut)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Scatter)]
+  public void Chart_with_depth_repaint_allocates_nothing(Hawkynt.NativeForms.Charting.ChartType type) {
+    var chart = new Hawkynt.NativeForms.Charting.Chart { Bounds = new(0, 0, 480, 320), ChartType = type, ShowDataLabels = true };
+    chart.DefaultArea.Area3DStyle.Enable3D = true;
+    chart.DefaultArea.Area3DStyle.Perspective = 10;
+    chart.Series.Add("A").Points.DataBindY(new[] { 3d, 5d, 2d, 6d });
+    chart.Series.Add("B").Points.DataBindY(new[] { 1d, 2d, 3d, 2d });
+    chart.Series[1]["DrawingStyle"] = "Cylinder";
+
+    Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
+  }
+
   [Test]
   public void Chart_zoomed_with_scroll_bars_and_cursors_repaint_allocates_nothing() {
     var chart = new Hawkynt.NativeForms.Charting.Chart { Bounds = new(0, 0, 480, 320) };
