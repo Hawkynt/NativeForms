@@ -124,7 +124,7 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `q(i)` on a query result or another `IEnumerable(Of T)` | `q.ElementAtOrDefault(i)` |
 | `o(i)`, `o(i) = v` on an `Object` | `LateBound.Index(o, i)`, `LateBound.SetIndex(o, [i], v)` of the compatibility package: arrays, strings, lists, dictionaries, name-value collections, data rows and records; the value converts to the element's type (reported as adjusted) |
 | A member of an `Object` whose values all have one type: `sender.Left`, `o.Count` | that type: a local or private field is declared with it, otherwise the object is cast, `((Button)sender).Left` (reported as adjusted). The type comes from what the project assigns, passes, returns or puts into a collection, and for `sender` from the controls the handler is attached to. |
-| Arithmetic on integers of such a member: `o.Count * 2` | `(long)((Box)o).Count * 2`, and `LateBound.Multiply(…)` where an `Object` takes the result or it can leave a `Long`: Visual Basic takes the next larger type. Where a small type takes it, `Dim n As Integer = o.Count * 2`, it overflows, with and without integer checks (`checked(…)`). A sum that always fits stays as it is |
+| Arithmetic on integers of such a member: `o.Count * 2` | `(long)((Box)o).Count * 2`, and `LateBound.Multiply(…)` where an `Object` takes the result or it can leave a `Long`: Visual Basic takes the next larger type. Where a small type takes it, `Dim n As Integer = o.Count * 2`, it overflows, with and without integer checks (`checked(…)`). A sum that always fits stays as it is. A shift of a sum that can widen is `LateBound.ShiftLeft(…)`, which drops the bits of the type the sum has then |
 | `For Each item In o.Items`, `For Each s As String In o` on an `Object` | `foreach (var item in (IEnumerable)…)`; with a type, each element is converted, `.Cast<object>().Select(s => Conversions.ToString(s))` |
 | A member that several types have, or of an object from outside the project | `LateMembers.Text(o)`, `LateMembers.SetText(o, v)`: a method at the end of the file that tests each type of the project, and of the projects it references, that has the member; another object throws the `MissingMemberException` of the Visual Basic runtime |
 | A type nested in a module, named without the module | `Module.Type` |
@@ -148,8 +148,8 @@ project without it gets `CheckForOverflowUnderflow` `true`, because Visual Basic
 switch counts for the whole project: C# code you add later that relies on wrapping, such as a hash function, needs
 `unchecked`. C# projects of the same solution keep their own setting.
 
-A `Boolean` in arithmetic with a small integer computes as `int`, where Visual Basic takes a `Short`: the value is the
-same unless it leaves the range of a `Short`.
+A `Boolean` in arithmetic is a `Short` as in Visual Basic, `(short)(Conversions.ToShort(ok) + level)`, and an `SByte` beside an
+`SByte`; beside a larger integer the result has that one's type.
 
 ### The application framework
 

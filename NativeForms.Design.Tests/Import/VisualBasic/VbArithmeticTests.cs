@@ -707,6 +707,7 @@ internal sealed class VbArithmeticTests {
         Public Property Count As Integer = 2000000000
         Public Property Low As Integer = 5
         Public Level As Byte = 200
+        Public Tiny As Byte = 3
         Public Small As Short = 30000
         Public Big As Long = Long.MaxValue
         Public Word As UInteger = 4000000000UI
@@ -832,6 +833,37 @@ internal sealed class VbArithmeticTests {
         T("typed", Function() CType(o, Box).Count + 1000000000)
         T("typed bytes", Function() CType(o, Box).Level + CType(o, Box).Level)
         T("shift", Function() (o.Low + 1) << 2)
+        T("shift wide", Function() (o.Count * 2) << 1)
+        T("shift bits", Function() (o.Count + 1) << 1)
+        T("shift right", Function() (o.Count + o.Count) >> 1)
+        T("shift minus", Function() (-(o.Count * 2)) >> 4)
+        T("shift small", Function() (o.Level + o.Level) << 9)
+        T("shift byte", Function() (o.Tiny + o.Tiny) << 9)
+        T("shift local", Function()
+            Dim s = (o.Count * 2) << 1
+            Return s + 1
+          End Function)
+        T("shift long", Function()
+            Dim s As Long = (o.Count * 2) >> n
+            Return s
+          End Function)
+        T("shift int", Function()
+            Dim s As Integer = (o.Count * 2) << 1
+            Return s
+          End Function)
+        T("shift compare", Function() ((o.Count * 2) << 1) > 7000000000)
+        T("shift and", Function() ((o.Count * 2) >> 8) And 255)
+        T("shift and int", Function()
+            Dim s As Integer = ((o.Count * 2) >> 8) And 255
+            Return s
+          End Function)
+        T("shift sum", Function() ((o.Count * 2) << 1) + o.Low)
+        T("shift sum int", Function()
+            Dim s As Integer = ((o.Count * 2) << 1) + o.Low
+            Return s
+          End Function)
+        T("shift cint", Function() CInt((o.Count * 2) >> n))
+        T("shift call", Function() Wide((o.Count * 2) << 1))
         T("and", Function() (o.Count * 2) And 255)
         T("neg", Function() -o.Level)
         T("nested", Function() (o.Low + 1) * (o.Low - 1))
@@ -903,6 +935,22 @@ internal sealed class VbArithmeticTests {
     typed: OverflowException | -1294967296
     typed bytes: OverflowException | 144
     shift: 24
+    shift wide: 8000000000
+    shift bits: -294967294
+    shift right: 2000000000
+    shift minus: -250000000
+    shift small: 8192
+    shift byte: 12
+    shift local: 8000000001
+    shift long: 125000000
+    shift int: OverflowException
+    shift compare: True
+    shift and: 40
+    shift and int: 40
+    shift sum: 8000000005
+    shift sum int: OverflowException
+    shift cint: 125000000
+    shift call: 8000000000
     and: 0
     neg: -200
     nested: 24
@@ -916,12 +964,118 @@ internal sealed class VbArithmeticTests {
   [TestCase(Code, CodeResults, false, TestName = "Checksums_colors_and_loops_wrap_without_checks")]
   [TestCase(LateBound, LateBoundResults, true, TestName = "Late_bound_integers_widen_until_they_are_converted")]
   [TestCase(LateBound, LateBoundResults, false, TestName = "Late_bound_integers_widen_without_checks_too")]
+  [TestCase(Booleans, BooleanResults, true, TestName = "A_Boolean_beside_a_small_integer_computes_in_Short")]
+  [TestCase(Booleans, BooleanResults, false, TestName = "A_Boolean_beside_a_small_integer_wraps_without_checks")]
   public void Results_overflow_or_wrap_as_the_project_sets_it(string program, string results, bool checks) {
     var (cs, _) = VbTestConverter.Convert(program, checks: checks);
     var actual = ((string)VbTestConverter.Run(cs, "M", "Run", checks)!).TrimEnd('\n').Split('\n');
     var expected = results.Split('\n').Select(l => l.TrimEnd('\r').Split(" | ") is [var one, var other] ? checks ? one : one[..(one.IndexOf(": ", StringComparison.Ordinal) + 2)] + other : l.TrimEnd('\r')).ToArray();
     Assert.That(actual, Is.EqualTo(expected), () => string.Join("\n", expected.Zip(actual).Where(p => p.First != p.Second).Select(p => p.First + "  <>  " + p.Second)) + "\n\n" + cs);
   }
+
+  private const string Booleans = """
+    Module M
+      Dim Log As String = ""
+      Sub T(name As String, f As Func(Of Object))
+        Try
+          Dim r = f()
+          Log &= name & ": " & r.GetType().Name & " " & r.ToString() & vbLf
+        Catch e As Exception
+          Log &= name & ": " & e.GetType().Name & vbLf
+        End Try
+      End Sub
+      Function F(x As Short) As String
+        Return "short"
+      End Function
+      Function F(x As Integer) As String
+        Return "int"
+      End Function
+      Function Run() As String
+        Dim yes = True, no = False, by As Byte = 200, sb As SByte = -128, sh As Short = -32768, us As UShort = 7, n As Integer = 5, ui As UInteger = 9, l As Long = 11, d As Double = 1.5
+        T("bool+bool", Function() yes + yes)
+        T("bool+byte", Function() yes + by)
+        T("cint", Function() CInt(yes) + by)
+        T("byte*bool", Function() by * yes)
+        T("bool+sbyte", Function() yes + sb)
+        T("bool*sbyte", Function() no * sb)
+        T("short+bool", Function() sh + yes)
+        T("short+bool ok", Function() sh - yes)
+        T("ushort+bool", Function() us + yes)
+        T("int+bool", Function() n + yes)
+        T("uint+bool", Function() ui + yes)
+        T("long+bool", Function() l + yes)
+        T("double+bool", Function() d + yes)
+        T("bool\byte", Function() yes \ by)
+        T("byte\bool", Function() by \ yes)
+        T("byte mod bool", Function() by Mod yes)
+        T("bool and byte", Function() yes And by)
+        T("bool or byte", Function() yes Or by)
+        T("bool xor sbyte", Function() yes Xor sb)
+        T("bool and int", Function() yes And n)
+        T("bool and bool", Function() yes And no)
+        T("-bool", Function() -yes)
+        T("bool<<", Function() yes << 15)
+        T("bool>>", Function() yes >> 17)
+        T("nested", Function() (yes + by) * by)
+        T("overload", Function() F(yes + by) & F(yes + yes) & F(-yes) & F(yes + n))
+        Dim total = yes + by
+        T("inferred", Function() total)
+        Dim sum As Short = 5
+        sum += yes
+        sum -= (n > 3)
+        T("compound", Function() sum)
+        Dim count As Byte = 1
+        T("into byte", Function()
+            count += yes
+            Return count
+          End Function)
+        T("into byte low", Function()
+            count += yes
+            Return count
+          End Function)
+        T("compare", Function() (n > 3) + (n > 4) + (n > 5))
+        T("constant", Function() True + by)
+        Return Log
+      End Function
+    End Module
+    """;
+
+  // The types of the tables in the Visual Basic Language Specification, 11.13.2: a Boolean counts as a Short beside a Byte, and
+  // as an SByte beside an SByte.
+  private const string BooleanResults = """
+    bool+bool: Int16 -2
+    bool+byte: Int16 199
+    cint: Int32 199
+    byte*bool: Int16 -200
+    bool+sbyte: OverflowException | SByte 127
+    bool*sbyte: SByte 0
+    short+bool: OverflowException | Int16 32767
+    short+bool ok: Int16 -32767
+    ushort+bool: Int32 6
+    int+bool: Int32 4
+    uint+bool: Int64 8
+    long+bool: Int64 10
+    double+bool: Double 0.5
+    bool\byte: Int16 0
+    byte\bool: Int16 -200
+    byte mod bool: Int16 0
+    bool and byte: Int16 200
+    bool or byte: Int16 -1
+    bool xor sbyte: SByte 127
+    bool and int: Int32 5
+    bool and bool: Boolean False
+    -bool: Int16 1
+    bool<<: Int16 -32768
+    bool>>: Int16 -1
+    nested: OverflowException | Int16 -25736
+    overload: String shortshortshortint
+    inferred: Int16 199
+    compound: Int16 5
+    into byte: Byte 0
+    into byte low: OverflowException | Byte 255
+    compare: Int16 -2
+    constant: Int16 199
+    """;
 
   // To C# a constant such as 5 fits the overload for short as well as the one for int.
   [TestCase(true)]

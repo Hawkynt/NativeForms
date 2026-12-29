@@ -674,7 +674,7 @@ internal static partial class VbSemanticRepair {
               && (IsIntegral(operand) || operand?.TypeKind == TypeKind.Enum))
             this.Replace(not.OperatorToken.Span, "~");
           else if (node.FirstAncestorOrSelf<PrefixUnaryExpressionSyntax>() is { OperatorToken.Text: "-" } minus && IsBoolean(model.GetTypeInfo(minus.Operand, token).Type))
-            this.Replace(minus.Operand, this.Conversion("ToInteger", minus.Operand));
+            this.Replace(minus.Operand, this.Conversion("ToShort", minus.Operand));
           break;
         case "CS0029" or "CS0266" or "CS0030":
           this.Conversion(node, diagnostic);

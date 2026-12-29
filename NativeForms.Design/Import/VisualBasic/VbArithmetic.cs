@@ -22,6 +22,8 @@ internal sealed partial class VbArithmetic(SemanticModel model, bool checks, boo
     var visited = (BinaryExpressionSyntax)base.VisitBinaryExpression(node)!;
     if (this.IsLateArithmetic(node))
       return this.Late(node, visited);
+    if (this.IsLateShift(node))
+      return this.LateShift(node, visited);
     if (this.Operand(node) is not { IsNarrow: true } type)
       return visited;
     if (IsShift(node.Kind()))
@@ -110,13 +112,15 @@ internal sealed partial class VbArithmetic(SemanticModel model, bool checks, boo
           or SyntaxKind.BitwiseAndExpression or SyntaxKind.BitwiseOrExpression or SyntaxKind.ExclusiveOrExpression)
         || this.Operand(binary.Left) is not { IsNarrow: true } left || this.Operand(binary.Right) is not { IsNarrow: true } right)
       return null;
-    var type = left.Type == right.Type ? left.Type : (left.Type, right.Type) switch {
-      (SpecialType.System_UInt16, SpecialType.System_Byte) or (SpecialType.System_Byte, SpecialType.System_UInt16) => SpecialType.System_UInt16,
-      (SpecialType.System_UInt16, _) or (_, SpecialType.System_UInt16) => SpecialType.System_Int32,
-      _ => SpecialType.System_Int16,
-    };
-    return new(type, left.Nullable || right.Nullable);
+    return new(Common(left.Type, right.Type), left.Nullable || right.Nullable);
   }
+
+  /// <summary>The smallest type that holds the values of two small ones.</summary>
+  private static SpecialType Common(SpecialType left, SpecialType right) => left == right ? left : (left, right) switch {
+    (SpecialType.System_UInt16, SpecialType.System_Byte) or (SpecialType.System_Byte, SpecialType.System_UInt16) => SpecialType.System_UInt16,
+    (SpecialType.System_UInt16, _) or (_, SpecialType.System_UInt16) => SpecialType.System_Int32,
+    _ => SpecialType.System_Int16,
+  };
 
   /// <summary><c>b And Not m</c> on unsigned values: the <c>And</c> drops the bits C# adds.</summary>
   private bool IsMask(PrefixUnaryExpressionSyntax complement) {
@@ -173,6 +177,9 @@ internal sealed partial class VbArithmetic(SemanticModel model, bool checks, boo
     var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
     if (!wraps || node.Expression is not MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "Conversions" }, Name.Identifier.ValueText: var name } || node.ArgumentList.Arguments is not [{ Expression: var argument }]
         || name switch { "ToByte" => "byte", "ToSByte" => "sbyte", "ToShort" => "short", "ToUShort" => "ushort", "ToInteger" => "int", "ToUInteger" => "uint", "ToLong" => "long", "ToULong" => "ulong", _ => null } is not { } type)
+      return visited;
+    // The runtime converts the Object a late-bound shift gives, and checks it.
+    if (Bare(argument) is BinaryExpressionSyntax shift && this.IsLateShift(shift))
       return visited;
     var value = visited.ArgumentList.Arguments[0].Expression.WithoutTrivia();
     var number = model.GetTypeInfo(argument, token).Type;
