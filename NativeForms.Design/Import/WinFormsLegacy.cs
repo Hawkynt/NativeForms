@@ -92,10 +92,12 @@ internal static partial class WinFormsLegacy {
   /// <summary>
   /// Converts every file that uses a removed control, in place; returns the files that keep a member the
   /// compatibility package serves (<see cref="WinFormsMemberKind.Compat"/>), which need its namespace.
+  /// <paramref name="formsUsing"/> says the project file imports the WinForms namespace into every source.
   /// </summary>
-  internal static IReadOnlySet<string> Apply(Dictionary<string, string> files, MigrationReport report, Kept kept, CancellationToken token) => Apply(files, report, kept, token, out _);
+  internal static IReadOnlySet<string> Apply(Dictionary<string, string> files, MigrationReport report, Kept kept, bool formsUsing, CancellationToken token)
+    => Apply(files, report, kept, formsUsing, token, out _);
 
-  private static HashSet<string> Apply(Dictionary<string, string> files, MigrationReport report, Kept kept, CancellationToken token, out Project? read) {
+  private static HashSet<string> Apply(Dictionary<string, string> files, MigrationReport report, Kept kept, bool formsUsing, CancellationToken token, out Project? read) {
     read = null;
     var compat = new HashSet<string>(kept.Files, ProjectImporter.Paths);
     if (!files.Values.Any(Legacy.IsMatch))
@@ -104,10 +106,10 @@ internal static partial class WinFormsLegacy {
     var trees = files.Where(f => f.Key.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
       .Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key, cancellationToken: token)).ToList();
     // What the files leave unsaid is written out first; the classes are then read from that, with what they report.
-    var classes = new Project(trees, new(), kept);
+    var classes = new Project(trees, new(), kept, formsUsing);
     trees = trees.ConvertAll(t => new Speller(classes, t, report).Visit(t.GetRoot(token)) is { } root && root != t.GetRoot(token)
       ? CSharpSyntaxTree.ParseText(root.ToFullString(), path: t.FilePath, cancellationToken: token) : t);
-    var project = read = new Project(trees, report, kept);
+    var project = read = new Project(trees, report, kept, formsUsing);
     foreach (var tree in trees) {
       token.ThrowIfCancellationRequested();
       var before = files[tree.FilePath];
@@ -137,7 +139,7 @@ internal static partial class WinFormsLegacy {
 
     public readonly MigrationReport Report;
 
-    public Project(IReadOnlyList<SyntaxTree> trees, MigrationReport report, Kept kept) {
+    public Project(IReadOnlyList<SyntaxTree> trees, MigrationReport report, Kept kept, bool formsUsing) {
       this.Report = report;
       _kept = kept;
       this.KeepsPanels = kept.Panels;
@@ -147,15 +149,16 @@ internal static partial class WinFormsLegacy {
       foreach (var tree in trees)
         foreach (var type in tree.GetRoot().DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
           this.Declared.Add(type.Identifier.ValueText);
+      this.ReadUsings(trees, formsUsing);
       foreach (var tree in trees)
         foreach (var delegateType in tree.GetRoot().DescendantNodes().OfType<DelegateDeclarationSyntax>()) {
           this.Declared.Add(delegateType.Identifier.ValueText);
-          this.Delegates[(delegateType.Identifier.ValueText, delegateType.TypeParameterList?.Parameters.Count ?? 0)] = (delegateType, UsesForms(tree.GetCompilationUnitRoot()));
+          this.Delegates[(delegateType.Identifier.ValueText, delegateType.TypeParameterList?.Parameters.Count ?? 0)] = (delegateType, this.UsesForms(tree));
         }
 
       foreach (var tree in trees) {
         var root = tree.GetCompilationUnitRoot();
-        var usesForms = UsesForms(root);
+        var usesForms = this.UsesForms(tree);
         foreach (var type in root.DescendantNodes().OfType<ClassDeclarationSyntax>()) {
           var key = Key(type);
           if (!this.Classes.TryGetValue(key, out var model))
@@ -393,10 +396,6 @@ internal static partial class WinFormsLegacy {
       return found.Count == 1 ? found[0] : null;
     }
   }
-
-  /// <summary>Whether a file uses the WinForms namespace, so that simple names like <c>MenuItem</c> mean WinForms types.</summary>
-  private static bool UsesForms(CompilationUnitSyntax root)
-    => root.DescendantNodes().OfType<UsingDirectiveSyntax>().Any(u => u.Alias is null && u.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) == "System.Windows.Forms");
 
   private static string Key(ClassDeclarationSyntax type) {
     var names = type.AncestorsAndSelf().Select(a => a switch {

@@ -31,7 +31,7 @@ internal static partial class WinFormsLegacy {
     public IEnumerable<(MemberDeclarationSyntax Member, bool UsesForms)> MembersNamed(ClassModel? model, string name) {
       HashSet<ClassModel> seen = [];
       for (; model is not null && seen.Add(model); model = model.BaseType is { } type ? this.ClassNamed(type) : null) {
-        var found = model.Parts.SelectMany(p => p.Type.Members.Where(m => Names(m, name)).Select(m => (m, UsesForms(p.Tree.GetCompilationUnitRoot())))).ToList();
+        var found = model.Parts.SelectMany(p => p.Type.Members.Where(m => Names(m, name)).Select(m => (m, this.UsesForms(p.Tree)))).ToList();
         if (found.Count > 0)
           return found;
       }
@@ -292,9 +292,9 @@ internal static partial class WinFormsLegacy {
       IEnumerable<(ParameterListSyntax?, bool)> Methods(ClassModel? model, string name)
         => project.MembersNamed(model, name).Select(m => ((m.Member as MethodDeclarationSyntax)?.ParameterList, m.UsesForms));
 
-      static IEnumerable<(ParameterListSyntax?, bool)> Constructors(ClassModel? model)
+      IEnumerable<(ParameterListSyntax?, bool)> Constructors(ClassModel? model)
         => model is null ? [] : model.Parts.SelectMany(p => p.Type.Members.OfType<ConstructorDeclarationSyntax>().Where(c => !c.Modifiers.Any(SyntaxKind.StaticKeyword)).Select(c => (ParameterListSyntax?)c.ParameterList).Append(p.Type.ParameterList)
-          .Select(l => (l, UsesForms(p.Tree.GetCompilationUnitRoot()))));
+          .Select(l => (l, project.UsesForms(p.Tree))));
     }
 
     private ClassModel? ClassOf(Written type) => type.Bare.Type is ArrayTypeSyntax || type.Arguments.Count > 0 ? null : project.ClassNamed(type.Bare.Type);

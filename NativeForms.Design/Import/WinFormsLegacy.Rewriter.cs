@@ -45,7 +45,7 @@ internal static partial class WinFormsLegacy {
 
   /// <summary>Rewrites one file: types, members, values and, in <c>InitializeComponent</c>, whole statements.</summary>
   private sealed partial class Rewriter(Project project, SyntaxTree tree) : CSharpSyntaxRewriter {
-    private readonly bool _usesForms = UsesForms(tree.GetCompilationUnitRoot());
+    private readonly bool _usesForms = project.UsesForms(tree);
     private ClassModel? _class;
     private int _line;
 

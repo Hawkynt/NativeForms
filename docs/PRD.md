@@ -5184,6 +5184,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `InitializeComponent` unchanged but for the namespaces; any other project gets the plain `DataGridView` as before,
   - [x] a `DataMember` set in code names the table on either grid; one that names a relation (`Customers.Orders`) keeps the grid, which
         shows the rows of the parent list's current one,
+  - [x] a file names the removed controls without a `using` of its own: a `global using`, a `Using` item or `ImplicitUsings` of the project,
+        the other half of a partial class or fully qualified names; a type or alias of the project by such a name stays its own,
   - [x] the package's `DataGrid` is a `DataGridView` that shows the caption inside its bounds, sorts by `AllowSorting`, gives columns without a
         width `PreferredColumnWidth`, applies the table style whose `MappingName` is the table shown, and has `ListManager`, `VertScrollBar`
         and `HorizScrollBar`,
@@ -5235,6 +5237,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       column, and the column styles' `CollectionChanged` is that of `Columns`. Navigation, parent rows and links are dropped, as `DataGridView`
       shows one table; `NavigateEventArgs` and its handler type are written as `EventArgs` and `EventHandler`. The code compiles and behaves (`WinFormsLegacyTests.DataGrid`). Custom
       column styles' painting and editing contract and `PropertyDescriptor` members are those of the kept grid (#1135).
+- [ ] The compatibility package's `DataGrid` navigates to related rows (#1136): expander and links, `Expand`, `Collapse`, `NavigateTo`,
+      `NavigateBack`, `Navigate` and the parent rows. Until then the members do nothing, and the report lists each use
 - [x] The obsolete `Form.Closing` and `Form.Closed` events convert (#620): they become `FormClosing` and
       `FormClosed` in designer and code-behind (also subscribed without `this.`), and the existing handler binds
       unchanged because `FormClosingEventArgs` is a `CancelEventArgs` (`WinFormsConversionTests`; corpus

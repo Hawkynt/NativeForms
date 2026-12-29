@@ -44,7 +44,7 @@ public static class WinFormsConverter {
   public static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources,
       string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null,
       bool implicitUsings = false)
-    => Convert(sources, [], [], referenceDirectory, report, cancellationToken, mapping, implicitUsings: implicitUsings);
+    => Convert(sources, [], [], referenceDirectory, report, cancellationToken, mapping, implicitUsings: implicitUsings, formsUsing: implicitUsings);
 
   /// <summary>
   /// Converts the C# sources of one project. <paramref name="referenced"/> holds the original sources of the
@@ -53,11 +53,13 @@ public static class WinFormsConverter {
   /// <paramref name="accessors"/> names the resource classes the build generates, <c>global::Namespace.Name</c>: no
   /// source declares them, and a name bound to one still has to be told from a toolkit type (<c>Strings</c>).
   /// <paramref name="project"/> is the project's path for report entries about it as a whole.
+  /// <paramref name="formsUsing"/> says its project file imports <c>System.Windows.Forms</c> into every source.
   /// </summary>
   internal static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources, IReadOnlyCollection<string> referenced,
       IReadOnlyCollection<string> referencedConverted,
       string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null,
-      bool keepFrameworkFont = false, bool implicitUsings = false, GeneratorInputs? generated = null, IEnumerable<string>? accessors = null, string project = "") {
+      bool keepFrameworkFont = false, bool implicitUsings = false, GeneratorInputs? generated = null, IEnumerable<string>? accessors = null, string project = "",
+      bool formsUsing = false) {
     ArgumentNullException.ThrowIfNull(sources);
     report ??= new();
     mapping ??= WinFormsMapping.Default;
@@ -89,7 +91,7 @@ public static class WinFormsConverter {
       files[designerFile] = split.Designer;
     }
 
-    var keeps = WinFormsLegacy.Keep(files, referenced, report, cancellationToken);
+    var keeps = WinFormsLegacy.Keep(files, referenced, report, formsUsing, cancellationToken);
 
     // After the split, so a single-file form counts as designed too.
     var designed = keepFrameworkFont ? DesignedTypes(files) : null;
@@ -134,7 +136,7 @@ public static class WinFormsConverter {
         files[file] = kept;
     }
 
-    var legacyCompat = WinFormsLegacy.Apply(files, report, keeps, cancellationToken);
+    var legacyCompat = WinFormsLegacy.Apply(files, report, keeps, formsUsing, cancellationToken);
     var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report).ToList();
     var lateBound = files.Values.Any(ComparesLateBound);
     if (lateBound)
@@ -369,7 +371,7 @@ internal sealed partial class ProjectConversion {
     var implicitUsings = _xml.Descendants("ImplicitUsings").Any(e => e.Value.Trim().ToLowerInvariant() is "enable" or "true");
     var result = WinFormsConverter.Convert(prepared, _solution?.Referenced(_project, own) ?? [], _solution?.ReferencedConverted(_project, own) ?? [],
       report: _report, cancellationToken: token, mapping: mapping, keepFrameworkFont: _netFramework, implicitUsings: implicitUsings,
-      generated: GeneratorInputs.FromFiles(this.AdditionalFiles(), this.RootNamespace, _folder), accessors: _resourceManagers.Values, project: _project);
+      generated: GeneratorInputs.FromFiles(this.AdditionalFiles(), this.RootNamespace, _folder), accessors: _resourceManagers.Values, project: _project, formsUsing: _formsUsing);
     this.SwapSuitePackages(mapping, result);
     if (result.Report.Items.Any(i => i.Item == "MetroForm" && i.Outcome == MigrationOutcome.Fallback && sources.ContainsKey(i.File))
         && !result.Files.Values.Any(t => t.Contains("MetroFramework.", StringComparison.Ordinal)))

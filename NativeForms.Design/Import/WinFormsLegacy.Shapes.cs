@@ -60,7 +60,7 @@ internal static partial class WinFormsLegacy {
   /// removed control (<c>ShowPanels = true;</c>), and the type where a <c>new()</c> creates one. Lines stay where they are.
   /// </summary>
   private sealed partial class Speller(Project project, SyntaxTree tree, MigrationReport report) : CSharpSyntaxRewriter {
-    private readonly bool _usesForms = UsesForms(tree.GetCompilationUnitRoot());
+    private readonly bool _usesForms = project.UsesForms(tree);
 
     private ClassModel? _class;
     private Kind _kind;

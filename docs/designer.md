@@ -2448,6 +2448,9 @@ close but not exact. Check forms with other fonts on the surface. In code-behind
 **Implicit usings.** A .NET 6+ project usually turns on `<ImplicitUsings>`. The importer then checks
 the converted code with the SDK's implicit usings, as the real build does.
 `WinFormsConverter.Convert(..., implicitUsings: true)` does the same in memory.
+The controls .NET removed are found the same way: a simple `DataGrid` or `MenuItem` is the WinForms one where the file's own `using`,
+a `global using` of another file, a `Using` item or the implicit usings of a WinForms project import the namespace. `Using` items for
+`System.Windows.Forms` and `System.Drawing` leave the project file, as each converted file imports what it uses.
 
 ### Custom controls, user controls and inherited forms
 

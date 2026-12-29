@@ -30,9 +30,16 @@ internal sealed partial class ImportSolution {
       _references[project] = [.. Includes(xml, "ProjectReference").Select(p => Path.GetRelativePath(root, ProjectImporter.Resolve(folder, p)))];
       _files[project] = [.. Sources(root, folder, xml, token, out var built)];
       _built[project] = built;
+      // What the project file imports into every source counts for the projects that reference it too.
+      if (ProjectConversion.ImportsForms(xml)) {
+        var usings = project + ".GlobalUsings.g.cs";
+        _files[project] = [.. _files[project], usings];
+        _original[usings] = "global using global::System.Windows.Forms;";
+      }
       // The text only feeds name binding: an undecodable byte in a comment must not end the import.
       foreach (var file in _files[project])
-        _original.TryAdd(file, File.ReadAllText(file));
+        if (!_original.ContainsKey(file))
+          _original[file] = File.ReadAllText(file);
     }
     this.ReadShared(root, _built.Values.SelectMany(f => f));
   }

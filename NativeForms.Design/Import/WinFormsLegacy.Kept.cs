@@ -39,15 +39,15 @@ internal static partial class WinFormsLegacy {
   /// then names the kept types by the package's namespace where the code writes the original one. The sources of
   /// referenced projects count too, so that both sides of a reference decide alike.
   /// </summary>
-  internal static Kept Keep(Dictionary<string, string> files, IReadOnlyCollection<string> referenced, MigrationReport report, CancellationToken token) {
+  internal static Kept Keep(Dictionary<string, string> files, IReadOnlyCollection<string> referenced, MigrationReport report, bool formsUsing, CancellationToken token) {
     if (!files.Values.Any(Keepable.IsMatch))
       return Kept.None;
 
     var copy = new Dictionary<string, string>(files, files.Comparer);
     foreach (var code in referenced)
-      copy[$"referenced/{copy.Count}.cs"] = code;
+      copy[$"{ReferencedFolder}{copy.Count}.cs"] = code;
     var trial = new MigrationReport();
-    Apply(copy, trial, Kept.None, token, out var needs);
+    Apply(copy, trial, Kept.None, formsUsing, token, out var needs);
     if (needs is not { Reasons.Count: > 0 } && needs?.KeepsPanels != true)
       return Kept.None;
 
@@ -115,7 +115,7 @@ internal static partial class WinFormsLegacy {
                 && new Speller(this, tree, this.Report).TypeOfMember(access.Expression, model) is { } held && this.KindOrStrip(held.Type, held.UsesForms) == Kind.DataGrid)
               this.KeepGrids(access.Name.Identifier.ValueText);
       foreach (var tree in trees) {
-        var usesForms = UsesForms(tree.GetCompilationUnitRoot());
+        var usesForms = this.UsesForms(tree);
         foreach (var name in tree.GetRoot().DescendantNodes().OfType<IdentifierNameSyntax>())
           if (KeepingTypes.Contains(name.Identifier.ValueText) && !this.Declared.Contains(name.Identifier.ValueText)
               && (name.Parent is QualifiedNameSyntax { Left: var left } ? left.ToString().Replace("global::", "", StringComparison.Ordinal) + "." == Forms : usesForms))
