@@ -154,6 +154,7 @@ public static class ChartRenderers {
     ChartType.EulerDiagram => SetDiagramRenderer.EulerDiagram,
     ChartType.RangeColumn => BarRenderer.RangeColumn,
     ChartType.RangeBar => BarRenderer.RangeBar,
+    ChartType.ThreeLineBreak => BrickRenderer.ThreeLineBreak,
     _ => null,
   };
 }

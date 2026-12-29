@@ -205,6 +205,8 @@ internal static class ChartSchemas {
     .Value("ShowToday", Flag, static o => o.ShowToday, static (o, v) => o.ShowToday = v)
     .Value("BoxSize", Number, static o => o.BoxSize, static (o, v) => o.BoxSize = v)
     .Value("ReversalAmount", Number, static o => o.ReversalAmount, static (o, v) => o.ReversalAmount = v)
+    .Value("LinesInBreak", Whole, static o => o.LinesInBreak, static (o, v) => o.LinesInBreak = v)
+    .Value("UsedYValue", Whole, static o => o.UsedYValue, static (o, v) => o.UsedYValue = v)
     .Value("MinFontSize", Number, static o => o.MinFontSize, static (o, v) => o.MinFontSize = v)
     .Value("MaxFontSize", Number, static o => o.MaxFontSize, static (o, v) => o.MaxFontSize = v)
     .Value("TreemapLayout", ChartKinds.Choice<TreemapLayout>(), static o => o.TreemapLayout, static (o, v) => o.TreemapLayout = v)

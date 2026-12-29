@@ -24,11 +24,14 @@ public sealed class FinancialRenderer : ChartRenderer {
   /// <summary>The colour of points that closed below their open, unless the point sets its own.</summary>
   public static Color FallingColor { get; set; } = Color.FromArgb(214, 69, 65);
 
-  /// <summary>The colour of a way up or down: the series' own, or the one of all charts.</summary>
+  /// <summary>
+  /// The colour of a way up or down: the series' own, or the one of all charts. A series with a colour and one for rising
+  /// prices falls in the former, as in DataVisualization.
+  /// </summary>
   internal static Color TrendColor(ChartSeries series, bool rising) {
     var options = series.OptionsOrDefault;
     var own = rising ? options.RisingColor : options.FallingColor;
-    return !own.IsEmpty ? own : rising ? RisingColor : FallingColor;
+    return !own.IsEmpty ? own : !rising && !options.RisingColor.IsEmpty && !series.Color.IsEmpty ? series.Color : rising ? RisingColor : FallingColor;
   }
 
   /// <inheritdoc/>

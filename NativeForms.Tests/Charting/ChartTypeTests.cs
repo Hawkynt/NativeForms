@@ -84,7 +84,7 @@ internal sealed class ChartTypeTests {
       return;
     }
 
-    if (type is ChartType.Kagi or ChartType.Renko or ChartType.PointFigure) {
+    if (type is ChartType.Kagi or ChartType.Renko or ChartType.PointFigure or ChartType.ThreeLineBreak) {
       Assert.That(hit, Is.Not.Empty, "they show the moves of a price, not every price");
       return;
     }

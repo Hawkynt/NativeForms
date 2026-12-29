@@ -2696,6 +2696,7 @@ internal sealed class WinFormsConversionTests {
   // #1098
   [TestCase("RangeBar", "PointWidth=0.4, DrawSideBySide=false")]
   [TestCase("RangeColumn", "DrawingStyle=Wedge")]
+  [TestCase("ThreeLineBreak", "NumberOfLinesInBreak=2, PriceUpColor=White")]
   public void Given_a_chart_of_a_type_with_its_settings_Then_both_convert_whole(string type, string settings) {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Report.Designer.cs"] = ChartDesigner,

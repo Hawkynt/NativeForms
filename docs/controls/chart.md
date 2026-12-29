@@ -219,6 +219,7 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | **Prices** | | |
 | `Waterfall` | Changes, each from where the last one ended; a `new ChartTotal(name)` stands from zero to the sum so far. | |
 | `Kagi`, `Renko`, `PointFigure` | The moves of a price without its time, in steps of `Options.BoxSize`, turning after `Options.ReversalAmount`. | price, or high, low, open, close |
+| `ThreeLineBreak` | A line for every new high or low, without the time; it turns once the price breaks the last `Options.LinesInBreak` lines, 3 by default. | price, or high, low, open, close |
 | **Special forms** | | |
 | `Funnel`, `Pyramid` | Stages as wide, or as high, as their values. | |
 | `Gauge`, `CircularGauge` | A dial per point from the `Minimum` to the `Maximum` of the value axis, 0 to 100 by default; the axis' `StripLines` are its zones. | |
@@ -246,11 +247,11 @@ series.Points.Add(new ChartNode("photos", "Photos", 74, parentId: "media"));
 Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Columns`, `UnitValue`,
 `TreemapLayout`, `Bands`, `LowColor`, `CenterX`, `CenterY`,
 `QuadrantNames`, `Levels`, `Period`, `Turns`, `ShowToday`,
-`BoxSize`, `ReversalAmount`, `MinFontSize`, `MaxFontSize`, and for the look of single types:
+`BoxSize`, `ReversalAmount`, `LinesInBreak`, `UsedYValue` (which value is the price), `MinFontSize`, `MaxFontSize`, and for the look of single types:
 
 | Option | Types | Meaning |
 |---|---|---|
-| `RisingColor`, `FallingColor` | `Candlestick`, `OHLC`, `Waterfall`, `Kagi`, `Renko`, `PointFigure` | The colours of the ways up and down; without them those of `FinancialRenderer`, for all charts. |
+| `RisingColor`, `FallingColor` | `Candlestick`, `OHLC`, `Waterfall`, `Kagi`, `Renko`, `PointFigure`, `ThreeLineBreak` | The colours of the ways up and down; without them those of `FinancialRenderer`, for all charts. With a `RisingColor` alone, falling prices take the `Color` of the series. |
 | `NeckWidth`, `NeckHeight` | `Funnel` | A neck as a share of the plot; the stages narrow to it instead of to the next stage. |
 | `StartAngle`, `SweepAngle`, `ArcThickness` | `Gauge` | Where the scale begins, clockwise from the top, how far it goes round, and its thickness as a share of the radius. |
 | `CellGap` | `Heatmap`, `MatrixChart`, `Treemap` | The gap between the cells. |
@@ -373,12 +374,13 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | `BackImage`, `MarkerImage`, `LegendCell.Image` from a web address | A name in `Images` or a file; what cannot be read is left out instead of an exception |
 | Custom properties of stock, funnel, pyramid, polar and error bar charts, `CircularLabelsStyle` | Kept, but without effect so far; the import report names them |
 | `DoughnutRadius`, `AreaDrawingStyle=Circle` | `Options.HoleRatio`, `Options.RoundWeb` |
+| `PriceUpColor`, `PriceDownColor`, `NumberOfLinesInBreak` | `Options.RisingColor`, `Options.FallingColor`, `Options.LinesInBreak` |
 | `PrintingManager` | `ChartPrinting` |
-| `ChartSerializer.Format` | Left out: files are always XML. `Polar`, `ErrorBar` and `ThreeLineBreak` in a file are values the charts do not know yet |
+| `ChartSerializer.Format` | Left out: files are always XML. `Polar` and `ErrorBar` in a file are values the charts do not know yet |
 | `SaveImage(stream, ImageFormat)` | `SaveImage(stream, (picture, stream) => …)` with an encoder of the caller's |
 | `ChartImageFormat.EmfPlus`, `EmfDual` | `Emf`, which every reader of metafiles knows |
 | `AllowTextEditing` of annotations | Not available yet |
-| Polar, error bar and three line break types | Not available yet |
+| Polar and error bar types | Not available yet |
 | `DataManipulator.FinancialFormula`, `ExportSeriesValues`, the tests and distributions of `Statistics` | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and

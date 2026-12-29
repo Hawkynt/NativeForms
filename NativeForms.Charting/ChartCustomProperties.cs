@@ -190,6 +190,18 @@ internal sealed class ChartCustomProperties {
       case "REVERSALAMOUNT":
         options.ReversalAmount = Number(value.TrimEnd('%'), 0);
         break;
+      case "NUMBEROFLINESINBREAK":
+        options.LinesInBreak = (int)Number(value, standard.LinesInBreak);
+        break;
+      case "USEDYVALUE":
+        options.UsedYValue = (int)Number(value, standard.UsedYValue);
+        break;
+      case "PRICEUPCOLOR":
+        options.RisingColor = Ink(value);
+        break;
+      case "PRICEDOWNCOLOR":
+        options.FallingColor = Ink(value);
+        break;
     }
   }
 

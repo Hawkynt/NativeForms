@@ -2761,6 +2761,8 @@ strategy (may differ per platform; note exceptions inline).
   - [ ] Annotations: typing into a text (#1098)
   - [x] Range columns and range bars (#1098): bars from one value to another, with the widths, shades and places of columns;
     series behind each other keep a width of their own (`RangeBarChartTests`)
+  - [x] Three line break charts (#1098): the rule of DataVisualization with `LinesInBreak`, the price by `UsedYValue`,
+    `PriceUpColor` as `RisingColor` (`LineBreakChartTests`)
   - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
   - [x] Series on `X2Axis` with a scale of its own (#1098): `ChartSeries.XAxisType`; range, categories, dates, zoom, grid and
     strip lines per category axis, at no cost while no series is on it (`ChartSecondXAxisTests`)

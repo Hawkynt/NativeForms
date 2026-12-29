@@ -150,10 +150,10 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>Settings by name (<c>series["FunnelStyle"]</c>) the charting package keeps but does not draw yet.</summary>
   private static readonly HashSet<string> _undrawnChartSettings = new([
-    "PriceUpColor", "PriceDownColor", "OpenCloseStyle", "ShowOpenClose", "LabelValueType", "CircularLabelsStyle", "PolarDrawingStyle", "MinimumRelativePieSize",
+    "OpenCloseStyle", "ShowOpenClose", "LabelValueType", "CircularLabelsStyle", "PolarDrawingStyle", "MinimumRelativePieSize",
     "FunnelStyle", "FunnelLabelStyle", "FunnelNeckWidth", "FunnelNeckHeight", "FunnelMinPointHeight", "FunnelPointGap", "FunnelInsideLabelAlignment", "FunnelOutsideLabelPlacement",
     "PyramidLabelStyle", "PyramidMinPointHeight", "PyramidPointGap", "PyramidInsideLabelAlignment", "PyramidOutsideLabelPlacement", "PyramidValueType", "CalloutLineColor",
-    "ErrorBarStyle", "ErrorBarCenterMarkerStyle", "ErrorBarSeries", "ErrorBarType", "UsedYValue", "UsedYValueHigh", "UsedYValueLow", "ProportionalSymbols", "NumberOfLinesInBreak",
+    "ErrorBarStyle", "ErrorBarCenterMarkerStyle", "ErrorBarSeries", "ErrorBarType", "UsedYValueHigh", "UsedYValueLow", "ProportionalSymbols",
   ], StringComparer.OrdinalIgnoreCase);
 
   /// <summary>Reports settings by name that have no effect yet, where the source writes the name.</summary>

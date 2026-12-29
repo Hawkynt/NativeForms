@@ -5,7 +5,8 @@ namespace Hawkynt.NativeForms.Charting.Renderers;
 /// <summary>
 /// The price in steps of <see cref="ChartSeriesOptions.BoxSize"/>, without a scale of time: a brick each time it has moved
 /// by one (<see cref="ChartType.Renko"/>), or a column of crosses while it rises and of circles while it falls, the next one
-/// after it turned by <see cref="ChartSeriesOptions.ReversalAmount"/> boxes (<see cref="ChartType.PointFigure"/>).
+/// after it turned by <see cref="ChartSeriesOptions.ReversalAmount"/> boxes (<see cref="ChartType.PointFigure"/>); or a line
+/// for every new high or low, turning once it breaks <see cref="ChartSeriesOptions.LinesInBreak"/> lines (<see cref="ChartType.ThreeLineBreak"/>).
 /// </summary>
 public sealed class BrickRenderer : ShapeRenderer {
   /// <summary>Bricks.</summary>
@@ -13,6 +14,9 @@ public sealed class BrickRenderer : ShapeRenderer {
 
   /// <summary>Crosses and circles.</summary>
   public static BrickRenderer PointFigure { get; } = new(ChartType.PointFigure);
+
+  /// <summary>Lines of any height.</summary>
+  public static BrickRenderer ThreeLineBreak { get; } = new(ChartType.ThreeLineBreak);
 
   private BrickRenderer(ChartType type) => this.ChartType = type;
 
@@ -32,6 +36,8 @@ public sealed class BrickRenderer : ShapeRenderer {
     var series = context.Series[0];
     if (this.ChartType == ChartType.Renko)
       return PriceMoves.Renko(context.Shapes, series, box);
+    if (this.ChartType == ChartType.ThreeLineBreak)
+      return PriceMoves.LineBreak(context.Shapes, series, series.OptionsOrDefault.LinesInBreak);
 
     var reversal = series.OptionsOrDefault.ReversalAmount;
     return PriceMoves.PointFigure(context.Shapes, series, box, reversal > 0 ? (int)Math.Clamp(Math.Round(reversal), 1, 1000) : 3);
@@ -76,14 +82,22 @@ public sealed class BrickRenderer : ShapeRenderer {
     var box = PriceMoves.BoxOf(series);
     var count = this.Build(context, box);
     var width = Math.Max(1, context.SlotSize);
+    // With a colour of its own only for rising prices, those stand in outlines of the other one, as DataVisualization draws them.
+    var outlined = !series.OptionsOrDefault.RisingColor.IsEmpty && series.OptionsOrDefault.FallingColor.IsEmpty;
     for (var k = 0; k < count; ++k) {
       var (from, to, point) = PriceMoves.At(shapes, k);
       var rising = to >= from;
       var color = FinancialRenderer.TrendColor(series, rising);
       var x = context.XToPixel(k);
-      if (this.ChartType == ChartType.Renko) {
+      if (this.ChartType != ChartType.PointFigure) {
+        var place = Box(context, Pixel(from), Pixel(to), x, width);
+        if (outlined) {
+          shapes.Rectangle(0, point, place, color, FinancialRenderer.TrendColor(series, false));
+          continue;
+        }
+
         // A falling brick is hollow: the way shows without the colour.
-        shapes.Rectangle(0, point, Box(context, Pixel(from), Pixel(to), x, width), rising ? color : Mix(context.Chart!.BackColor, color, 0.25), rising && width > 9 ? context.Chart!.BackColor : color);
+        shapes.Rectangle(0, point, place, rising ? color : Mix(context.Chart!.BackColor, color, 0.25), rising && width > 9 ? context.Chart!.BackColor : color);
         continue;
       }
 

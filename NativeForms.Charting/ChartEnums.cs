@@ -307,6 +307,9 @@ public enum ChartType {
 
   /// <summary>Lying bars from a low to a high value (<c>YValues</c>: from, to), as spans of time per task.</summary>
   RangeBar,
+
+  /// <summary>A line for every new high or low of a price, turning once it breaks the last three.</summary>
+  ThreeLineBreak,
 }
 
 /// <summary>The shape drawn at a data point.</summary>

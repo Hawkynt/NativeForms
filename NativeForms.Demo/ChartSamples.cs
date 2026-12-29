@@ -41,7 +41,7 @@ internal static class ChartSamples {
       ChartType.Timeline, ChartType.Gantt, ChartType.CalendarHeatmap, ChartType.Seasonal, ChartType.Spiral,
     ]),
     ("Financial", [
-      ChartType.Waterfall, ChartType.Kagi, ChartType.Renko, ChartType.PointFigure,
+      ChartType.Waterfall, ChartType.Kagi, ChartType.Renko, ChartType.PointFigure, ChartType.ThreeLineBreak,
     ]),
     ("Specialized", [
       ChartType.Funnel, ChartType.Pyramid, ChartType.Gauge, ChartType.CircularGauge, ChartType.WordCloud,
@@ -572,8 +572,9 @@ internal static class ChartSamples {
       }
       case ChartType.Kagi:
       case ChartType.Renko:
-      case ChartType.PointFigure: {
-        chart.Title = type switch { ChartType.Kagi => "Kagi", ChartType.Renko => "Renko", _ => "Point and figure" };
+      case ChartType.PointFigure:
+      case ChartType.ThreeLineBreak: {
+        chart.Title = type switch { ChartType.Kagi => "Kagi", ChartType.Renko => "Renko", ChartType.ThreeLineBreak => "Three line break", _ => "Point and figure" };
         chart.ShowLegend = false;
         chart.YAxis.IsStartedFromZero = false;
         var price = chart.Series.Add("Price");
