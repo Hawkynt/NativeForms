@@ -40,8 +40,7 @@ internal sealed class ContainerMarginTests {
     if (head.ContainsKey("tool") || head.ContainsKey("menu") || head.ContainsKey("status"))
       return false;
 
-    return head.GetValueOrDefault("pad", "0") != "0" && head.GetValueOrDefault("dir") is "RightToLeft" or "BottomUp"
-      || head.ContainsKey("nowrap") && layout.Contains(" break", StringComparison.Ordinal)
+    return head.ContainsKey("nowrap") && layout.Contains(" break", StringComparison.Ordinal)
       || docks.Contains("Fill") && docks.Count(d => d is not null) > 1
       || head.ContainsKey("untitled");
   }
@@ -194,6 +193,12 @@ internal sealed class ContainerMarginTests {
 
     if (head.TryGetValue("pad", out var pad))
       container.Padding = Sides(pad);
+    // Windows Forms puts the children of a flow from the far edge off by the near padding once more; the importer writes this for it.
+    var given = container.Padding;
+    if (container is FlowLayoutPanel { FlowDirection: FlowDirection.RightToLeft })
+      container.Padding = new(0, given.Top, given.Horizontal, given.Bottom);
+    else if (container is FlowLayoutPanel { FlowDirection: FlowDirection.BottomUp })
+      container.Padding = new(given.Left, 0, given.Right, given.Vertical);
     foreach (var part in parts[1..]) {
       var fields = Fields(part);
       Control child = part.Split(' ')[0] switch {
@@ -228,6 +233,7 @@ internal sealed class ContainerMarginTests {
     container.ResumeLayout(true);
     outer.PerformLayout();
     var (shown, preferred) = (container.DisplayRectangle, container.GetPreferredSize(Size.Empty));
+    shown.Offset(given.Left - container.Padding.Left, given.Top - container.Padding.Top);
     // The fixture tells a group box's heights without its caption, whose height is the font's; unrealized, it is the frame line here.
     var caption = container is GroupBox ? 1 : 0;
     return $"{container.Width}x{container.Height} {shown.X},{shown.Y - caption},{shown.Width},{shown.Height + caption} {preferred.Width}x{preferred.Height - caption} | "

@@ -66,5 +66,5 @@ common members of [`Control`](control.md).
   spaces them as WinForms does; converted forms use it.
 - **A flow break also counts with `WrapContents` off**, where WinForms ignores it.
 - The container's `Padding` insets the flow area like WinForms, but `RightToLeft` and `BottomUp` flows start at the padded
-  edge, where WinForms shifts them by the left or top padding once more; `FlowDirection`/`WrapContents`
-  match.
+  edge, where WinForms puts the children off by the left or top padding once more, away from that edge. The importer writes
+  such a padding with all of it on the right (bottom), which looks the same; `FlowDirection`/`WrapContents` match.
