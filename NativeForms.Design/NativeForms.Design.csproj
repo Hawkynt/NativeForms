@@ -70,6 +70,8 @@
     <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
     <!-- The chart package: its Chart is catalogued beside the toolkit's controls, and imported charts compile against it. -->
     <ProjectReference Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
+    <!-- The diagram package, catalogued the same way. -->
+    <ProjectReference Include="..\NativeForms.Diagrams\NativeForms.Diagrams.csproj" />
     <!-- The ported controls: an application imported with the original's package is checked against the port (#755). -->
     <ProjectReference Include="..\NativeForms.FastColoredTextBox\NativeForms.FastColoredTextBox.csproj" />
     <!-- Referenced as an assembly too: the import's compiler check runs the generators a converted project's

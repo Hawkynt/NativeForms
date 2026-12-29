@@ -133,6 +133,7 @@ MatchingGame/MainForm.Designer.cs | Label.TabIndex | Same | 16
 MatchingGame/MainForm.Designer.cs | Label.Text | Same | 16
 MatchingGame/MainForm.Designer.cs | Label.TextAlign | Convert | 16
 MatchingGame/MainForm.Designer.cs | System.Windows.Forms.TableLayoutPanelCellBorderStyle.Inset | Adjusted | 1
+MatchingGame/MainForm.Designer.cs | TableLayoutPanel | Adjusted | 1
 MatchingGame/MainForm.Designer.cs | TableLayoutPanel.BackColor | Same | 1
 MatchingGame/MainForm.Designer.cs | TableLayoutPanel.CellBorderStyle | Convert | 1
 MatchingGame/MainForm.Designer.cs | TableLayoutPanel.ColumnCount | Same | 1

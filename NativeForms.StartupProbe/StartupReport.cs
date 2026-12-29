@@ -109,9 +109,7 @@ internal static partial class StartupReport {
   private static void Report() {
     _reported = true;
     var workingSet = Environment.WorkingSet;
-    GC.Collect();
-    GC.WaitForPendingFinalizers();
-    var heap = GC.GetTotalMemory(forceFullCollection: true);
+    var heap = ManagedHeap.LiveBytes();
     using var buffer = new MemoryStream();
     using (var json = new Utf8JsonWriter(buffer)) {
       json.WriteStartObject();

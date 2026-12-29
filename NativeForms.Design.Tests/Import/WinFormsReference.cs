@@ -31,6 +31,7 @@ internal sealed class WinFormsReference {
     toolkit.Add(typeof(Control).Assembly.Location);
     toolkit.Add(typeof(WinForms.ControlCompat).Assembly.Location);
     toolkit.Add(typeof(Charting.Chart).Assembly.Location);
+    toolkit.Add(typeof(Diagrams.DiagramControl).Assembly.Location);
     this.Toolkit = CSharpCompilation.Create("Toolkit", references: toolkit.Select(static p => MetadataReference.CreateFromFile(p)));
   }
 

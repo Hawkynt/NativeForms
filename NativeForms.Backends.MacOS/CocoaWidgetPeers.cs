@@ -29,19 +29,9 @@ internal class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
   private protected const nint _Switch = 3;
   private protected const nint _Radio = 4;
 
-  private readonly nint _target;
-
   private protected CocoaCheckBoxPeer(nint buttonType)
       : base(Create(buttonType)) {
-    if (this.Handle == 0)
-      return;
-
-    _target = CocoaAction.Create(this.OnToggled);
-    if (_target == 0)
-      return;
-
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setTarget:"), _target);
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setAction:"), CocoaAction.Selector);
+    CocoaAction.Attach(this);
   }
 
   public CocoaCheckBoxPeer()
@@ -110,7 +100,7 @@ internal class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
   private CheckState _state;
 
   /// <summary>The widget reporting that the user worked it.</summary>
-  private void OnToggled() {
+  internal override void OnAction() {
     _state = this.GetCheckState();
     CheckedChanged?.Invoke(this, EventArgs.Empty);
   }
@@ -122,12 +112,6 @@ internal class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
         CheckState.Indeterminate => -1,
         _ => 0,
       };
-
-  /// <inheritdoc/>
-  public override void Dispose() {
-    CocoaAction.Forget(_target);
-    base.Dispose();
-  }
 }
 
 /// <summary>A radio button: the same <c>NSButton</c>, wearing the radio type.</summary>

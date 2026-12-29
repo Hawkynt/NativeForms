@@ -204,10 +204,17 @@ Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded g
       (observed by the first `OnPaint` of an owner-drawn strip docked to the top edge), working set and managed heap after it. The
       medians are held against per-profile JSON budgets (`desktop`, `low` = 1 core / 512 MiB, `tiny` =
       1 core / 256 MiB, per operating system) with a tolerance per metric; the heap is read after
-      a collection, and a slow runner widens the timing limit by what fixed reference work takes on it (#705). A
+      a collection, as the collector's heap size without free space, since `GC.GetTotalMemory` counts surviving objects
+      twice on the macOS runtime (#1087, `ManagedHeapTests`), and a slow runner widens the timing limit by what fixed
+      reference work takes on it (#705). A
       regression exits 1 and names the metric. A budgeted metric that was not reported fails too, and a crashed or silent run exits 2.
       Budget file, verdicts, report parsing and command line are unit-tested (`StartupBudgetTests`), and
       the fixtures are pinned to the designer's output (`StartupFixtureTests`).
+- [x] Cocoa peers share what they need once (#1087): one action target, one table source and one map from a view to its
+      peer serve every control, so a promoted widget holds its peer and one map entry per view, without a target, a
+      delegate or an observer of its own. Each still reports its own events only, also after a text box changed between
+      one line and several, and a disposed control leaves nothing behind, also when AppKit gives its address to the
+      next one (`CocoaPeerMapTests`; `CocoaRuntimeServicesTests`, on macOS).
 - [x] Constrained runs on Linux: each process of a profile with limits runs in a transient systemd scope
       (`MemoryMax`, `MemorySwapMax=0`, `CPUQuota`), through `systemd-run --user` or `sudo -n systemd-run
       --uid`. The runtime sees one processor under `low` and `tiny` (verified under Xvfb, cgroup applied).
@@ -1017,13 +1024,20 @@ strategy (may differ per platform; note exceptions inline).
       on GTK/X11 with XTest; not runtime-tested on Win32 or macOS; does not follow on Wayland).
       Empty manager ≈544 B, empty
       pane ≈368 B, populated repaint 0 B/frame
-- [~] `FlowLayoutPanel` (all four `FlowDirection`s, `WrapContents`, `Control.Margin`,
+- [x] `FlowLayoutPanel` (all four `FlowDirection`s, `WrapContents`, `Control.Margin`,
       AutoScroll interplay) and `TableLayoutPanel` (absolute/percent/auto-size styles, spans,
       auto-placement, cell borders, in-cell Dock/Anchor for explicitly assigned children,
       `Controls.Add(control, column, row)` via `TableLayoutControlCollection`, `GrowStyle` auto-grow
       (`AddRows`/`AddColumns` with WinForms' placement, `FixedSize` throwing `ArgumentException` from the layout of
-      a table too small for its controls, #538), `CellPaint` per cell with reused `IGraphics`-based args (#454)) done;
-      invisible-child skip pending
+      a table too small for its controls, #538), `CellPaint` per cell with reused `IGraphics`-based args (#454)) done
+  - [x] Table cells as in Windows Forms (#1083): the toolkit's defaults stay (a child without `Anchor`/`Dock` fills its
+        cell, a hidden child keeps its cell, an unstyled track shares the space left); `TableLayoutPanel.CellLayout =
+        WindowsForms` (or an overridden `DefaultCellLayout`) keeps a child's own size top left, leaves hidden children
+        out, auto-sizes unstyled tracks, gives children without an assigned `Margin` the one they have in WinForms and
+        scales absolute tracks. No field on `Control`, no allocation per layout. The importer writes it for every table
+        the original creates, in the designer, in code and in derived classes, so children, styles and visibility
+        changed at run time follow it too. Acceptance: 432 tables measured on real WinForms (`tests/table-cells`) agree
+        in every cell rectangle, track and preferred size (`TableLayoutWinFormsCellsTests`, `WinFormsTableCellsImportTests`)
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;
         `TableLayoutPanel.LayoutSettings`/`FlowLayoutPanel.LayoutSettings` as views of the panel
@@ -2583,7 +2597,7 @@ strategy (may differ per platform; note exceptions inline).
       the next box, the diagram control #556, the import of the FrameworkExtensions charts #557. The WinForms
       importer converts DataVisualization charts, restoring their defaults, and swaps the package
       (`WinFormsConversionTests`, `WinFormsTierTests`); the designer lists and round-trips `Chart`
-- [ ] Chart families (owner, #555) — the other renderer families of FrameworkExtensions' `AdvancedChart`,
+- [x] Chart families (owner, #555) — the other renderer families of FrameworkExtensions' `AdvancedChart`,
       in the same package and model. A `ShapeRenderer` lays its series out as `ChartShapes` (rectangles,
       ellipses, polygons, lines, texts, each naming its series and point); drawing, hover, selection and
       hit testing on the exact shape come from that list, and a repaint replays it without allocating.
@@ -2618,6 +2632,28 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Animation: `EnableAnimation`, `AnimationStyle` (`Fade`, `Grow`, `Slide`, `Bounce`), `AnimationDuration`,
         `Animate()`; one reused surface over the paint's own moves the shapes of every type, no allocation per
         frame, nothing with reduced motion or in lite mode (`ChartAnimationTests`)
+- [ ] `DiagramControl` (owner, separate package `Hawkynt.NativeForms.Diagrams`, #556) — FrameworkExtensions'
+      `DiagramControl` with all 45 of its diagram types, one `DiagramRenderer` per type behind a static table.
+      A package of its own beside the charts, so an app takes only what it draws; it references Core alone.
+  - [x] Core: the control, the model (nodes, edges, links, hierarchy nodes and the elements of each family,
+        named as in the original), title, subtitle, legend of the node groups, palettes, hit testing of the
+        drawn shapes, tips, none/single/multiple selection, wheel zoom about the pointer, pan, zoom
+        indicator with slider and typed zoom, animation. A renderer lays out into a retained scene once per
+        change; zoom, pan, hover and animation replay it, and a repaint allocates nothing
+  - [ ] General (8): `Sankey`, `Chord`, `Arc`, `Network`, `Tree`, `Dendrogram`, `CirclePacking`, `FlowChart` —
+        all but `CirclePacking` are done: Sankey from d3-sankey (circles run back), network from d3-force
+        (repeatable, names apart), flow chart on `LayeredGraphLayout` with own ports and tracks for the edges
+  - [ ] Hierarchy (3): `OrgChart`, `MindMap`, `WBS`
+  - [ ] UML (12): `ClassDiagram`, `SequenceDiagram`, `StateDiagram`, `UseCaseDiagram`, `ActivityDiagram`,
+        `ComponentDiagram`, `DeploymentDiagram`, `ObjectDiagram`, `PackageDiagram`, `CommunicationDiagram`,
+        `TimingDiagram`, `InteractionOverview`
+  - [ ] Data (2): `EntityRelationship`, `DataFlow`
+  - [ ] Business (8): `VennDiagram`, `Fishbone`, `DecisionTree`, `Matrix`, `SWOT`, `JourneyMap`, `BPMN`, `Kanban`
+  - [ ] Architecture (6): `C4Context`, `C4Container`, `C4Component`, `C4Deployment`, `Gitgraph`, `Requirement`
+  - [ ] Technical (6): `BlockDiagram`, `RackDiagram`, `NetworkTopology`, `PacketDiagram`, `ByteField`, `Waveform`
+  - [ ] `CirclePacking` and `VennDiagram` compile the circle packing and lens geometry of `CircularTreemap` and
+        `Venn` from the chart package's source, so neither is written twice and no package reference is needed
+  - [ ] Its own package: packed with symbols, checked by the release job, listed in the designer's toolbox, a demo page
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search
       result never materialises every item. Currently every row is a live object
@@ -5635,6 +5671,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         committed copies, and `NATIVEFORMS_REGENERATE_DOCS=1` still rewrites them
   - [x] `.github/workflows/scripts/strip-generated.sh <base>` resets a branch's generated files to the base's
         version (a README only inside its API block, a file the base lacks is kept) and commits that.
+  - [x] A new demo page gets its first picture from the refresh: `scripts/update-screenshots.sh` adds a picture
+        the tree lacks when `README.md` or `docs/backends.md` links to it, and names and skips every other new
+        one (`UpdateScreenshotsTests`).
 - [x] Corpus coverage table (#478): `docs/import-corpus-coverage.md`, generated from the baselines, lists
       for every mapped type how many corpus forms create it and which of its mapped members a converted
       form sets, and names the untested types and members (`WinFormsMappingTests`).

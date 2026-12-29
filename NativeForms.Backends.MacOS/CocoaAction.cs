@@ -17,33 +17,59 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// shape the canvas's <c>drawRect:</c> already uses.
 /// </para>
 /// <para>
-/// One instance per control rather than one shared instance keyed by sender: the sender is the control
-/// and would work, but a peer that swaps its widget would then have to remember to re-key itself, and
-/// a target that answers for exactly one control cannot be pointed at the wrong one.
+/// The controls share one instance (<see cref="Shared"/>), and the peer is found by the sender, which is the
+/// control: <see cref="CocoaFocus.PeerOf"/> knows it already and follows a peer that swaps its widget, so a
+/// control costs neither a target nor a delegate of its own (#1087). Only something that is not a control peer,
+/// the tray icon, gets a target with a handler (<see cref="Create"/>).
 /// </para>
 /// </remarks>
 internal static unsafe class CocoaAction {
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _class;
 
-  /// <summary>What each target does, by target pointer — the map that replaces a captured closure.</summary>
+  /// <summary>What each target of its own does, by target pointer — the map that replaces a captured closure.</summary>
   private static readonly ConcurrentDictionary<nint, Action> _handlers = new();
+
+  /// <summary>The target every control peer shares, built on first use and never released.</summary>
+  private static nint _shared;
+
+  /// <summary>The target that hands an action to the peer of the control that sent it, or zero.</summary>
+  internal static nint Shared => _shared != 0 ? _shared : _shared = New();
+
+  /// <summary>Has <paramref name="peer"/>'s control send its action to <see cref="Shared"/>.</summary>
+  internal static void Attach(CocoaControlPeer peer) {
+    if (peer.Handle == 0 || Shared is not (var target and not 0))
+      return;
+
+    CocoaRuntime.SendVoid(peer.Handle, CocoaRuntime.sel_registerName("setTarget:"), target);
+    CocoaRuntime.SendVoid(peer.Handle, CocoaRuntime.sel_registerName("setAction:"), Selector);
+  }
+
+  /// <summary>The selectors a combo box's menu announces its opening and closing with.</summary>
+  internal static nint MenuOpenedSelector => CocoaRuntime.sel_registerName("nativeFormsMenuOpened:");
+
+  /// <inheritdoc cref="MenuOpenedSelector"/>
+  internal static nint MenuClosedSelector => CocoaRuntime.sel_registerName("nativeFormsMenuClosed:");
 
   /// <summary>The selector every target built here answers.</summary>
   internal static nint Selector => CocoaRuntime.sel_registerName("nativeFormsAction:");
 
   /// <summary>Builds a target that runs <paramref name="handler"/> when messaged, or zero.</summary>
   internal static nint Create(Action handler) {
+    var target = New();
+    if (target != 0)
+      _handlers[target] = handler;
+
+    return target;
+  }
+
+  private static nint New() {
     EnsureClass();
     if (_class == 0)
       return 0;
 
     var allocated = CocoaRuntime.SendPointer(_class, CocoaRuntime.sel_registerName("alloc"));
-    var target = allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("init"));
-    if (target != 0)
-      _handlers[target] = handler;
-
-    return target;
+    return allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("init"));
   }
 
   /// <summary>Forgets a target, so a disposed peer's handler is not held alive by this map.</summary>
@@ -66,6 +92,8 @@ internal static unsafe class CocoaAction {
 
     // "v@:@": returns void, takes self, _cmd and the sending control.
     CocoaRuntime.class_addMethod(created, Selector, (nint)(delegate* unmanaged<nint, nint, nint, void>)&Perform, "v@:@");
+    CocoaRuntime.class_addMethod(created, MenuOpenedSelector, (nint)(delegate* unmanaged<nint, nint, nint, void>)&MenuOpened, "v@:@");
+    CocoaRuntime.class_addMethod(created, MenuClosedSelector, (nint)(delegate* unmanaged<nint, nint, nint, void>)&MenuClosed, "v@:@");
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;
   }
@@ -73,12 +101,35 @@ internal static unsafe class CocoaAction {
   [UnmanagedCallersOnly]
   private static void Perform(nint self, nint selector, nint sender) {
     try {
-      if (_handlers.TryGetValue(self, out var handler))
+      if (self == _shared)
+        (CocoaFocus.PeerOf(sender) as CocoaControlPeer)?.OnAction();
+      else if (_handlers.TryGetValue(self, out var handler))
         handler();
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }
   }
+
+  [UnmanagedCallersOnly]
+  private static void MenuOpened(nint self, nint selector, nint notification) {
+    try {
+      ComboOf(notification)?.OnDropDownOpened();
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  [UnmanagedCallersOnly]
+  private static void MenuClosed(nint self, nint selector, nint notification) {
+    try {
+      ComboOf(notification)?.OnDropDownClosed();
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  private static CocoaComboBoxPeer? ComboOf(nint notification)
+      => CocoaFocus.PeerOf(CocoaRuntime.SendPointer(notification, CocoaRuntime.sel_registerName("object"))) as CocoaComboBoxPeer;
 }
 
 /// <summary>
@@ -231,9 +282,6 @@ internal static unsafe class CocoaTextViewDelegate {
   /// <summary>What each delegate reports link clicks to, by delegate pointer.</summary>
   private static readonly ConcurrentDictionary<nint, Action<string, int>> _handlers = new();
 
-  /// <summary>What each delegate reports the user's edits to, by delegate pointer.</summary>
-  private static readonly ConcurrentDictionary<nint, Action> _changes = new();
-
   /// <summary>The character limit each delegate enforces, by delegate pointer.</summary>
   private static readonly ConcurrentDictionary<nint, int> _limits = new();
 
@@ -258,12 +306,6 @@ internal static unsafe class CocoaTextViewDelegate {
   internal static void Report(nint target, Action<string, int> handler) {
     if (target != 0)
       _handlers[target] = handler;
-  }
-
-  /// <summary>Points a delegate's change notifications at <paramref name="handler"/>.</summary>
-  internal static void ReportChanges(nint target, Action handler) {
-    if (target != 0)
-      _changes[target] = handler;
   }
 
   /// <summary>Points a delegate's selection notifications at <paramref name="handler"/>.</summary>
@@ -295,7 +337,6 @@ internal static unsafe class CocoaTextViewDelegate {
       return;
 
     _handlers.TryRemove(target, out _);
-    _changes.TryRemove(target, out _);
     _limits.TryRemove(target, out _);
     _selections.TryRemove(target, out _);
     _guards.TryRemove(target, out _);
@@ -369,8 +410,9 @@ internal static unsafe class CocoaTextViewDelegate {
   [UnmanagedCallersOnly]
   private static void TextDidChange(nint self, nint selector, nint notification) {
     try {
-      if (_changes.TryGetValue(self, out var handler))
-        handler();
+      // The notification's object is the text view or the field, which the box is registered under.
+      var editor = CocoaRuntime.SendPointer(notification, CocoaRuntime.sel_registerName("object"));
+      CocoaTextBoxPeer.BoxOf(editor)?.OnTextChanged();
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }

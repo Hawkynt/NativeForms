@@ -11,13 +11,6 @@ namespace Hawkynt.NativeForms.Charting;
 /// accent colour.
 /// </summary>
 internal static class ChartPalettes {
-  private static readonly Color[] _soft = [
-    Color.FromArgb(174, 198, 207), Color.FromArgb(255, 179, 186), Color.FromArgb(255, 223, 186),
-    Color.FromArgb(255, 255, 186), Color.FromArgb(186, 255, 201), Color.FromArgb(186, 225, 255),
-  ];
-
-  private static readonly Color[] _vivid = [Color.Red, Color.Orange, Color.Yellow, Color.Green, Color.Blue, Color.Purple];
-
   private static readonly Color[] _bright = [
     Color.Green, Color.Blue, Color.Purple, Color.Lime, Color.Fuchsia, Color.Teal, Color.Yellow, Color.Gray,
     Color.Aqua, Color.Navy, Color.Maroon, Color.Red, Color.Olive, Color.Silver, Color.Tomato, Color.Moccasin,
@@ -26,30 +19,6 @@ internal static class ChartPalettes {
   private static readonly Color[] _pastel = [
     Color.SkyBlue, Color.LimeGreen, Color.MediumOrchid, Color.LightCoral, Color.SteelBlue, Color.YellowGreen, Color.Turquoise, Color.HotPink,
     Color.Khaki, Color.Tan, Color.DarkSeaGreen, Color.CornflowerBlue, Color.Plum, Color.CadetBlue, Color.PeachPuff, Color.LightSalmon,
-  ];
-
-  private static readonly Color[] _dark = [Color.DarkRed, Color.DarkOrange, Color.DarkGoldenrod, Color.DarkGreen, Color.DarkBlue, Color.DarkViolet];
-
-  private static readonly Color[] _monochrome = [
-    Color.FromArgb(50, 50, 50), Color.FromArgb(100, 100, 100), Color.FromArgb(150, 150, 150), Color.FromArgb(200, 200, 200),
-  ];
-
-  private static readonly Color[] _category10 = [
-    Color.FromArgb(31, 119, 180), Color.FromArgb(255, 127, 14), Color.FromArgb(44, 160, 44), Color.FromArgb(214, 39, 40),
-    Color.FromArgb(148, 103, 189), Color.FromArgb(140, 86, 75), Color.FromArgb(227, 119, 194), Color.FromArgb(127, 127, 127),
-    Color.FromArgb(188, 189, 34), Color.FromArgb(23, 190, 207),
-  ];
-
-  private static readonly Color[] _tableau10 = [
-    Color.FromArgb(78, 121, 167), Color.FromArgb(242, 142, 44), Color.FromArgb(225, 87, 89), Color.FromArgb(118, 183, 178),
-    Color.FromArgb(89, 161, 79), Color.FromArgb(237, 201, 73), Color.FromArgb(175, 122, 161), Color.FromArgb(255, 157, 167),
-    Color.FromArgb(156, 117, 95), Color.FromArgb(186, 176, 171),
-  ];
-
-  private static readonly Color[] _material = [
-    Color.FromArgb(244, 67, 54), Color.FromArgb(233, 30, 99), Color.FromArgb(156, 39, 176), Color.FromArgb(103, 58, 183),
-    Color.FromArgb(63, 81, 181), Color.FromArgb(33, 150, 243), Color.FromArgb(0, 188, 212), Color.FromArgb(0, 150, 136),
-    Color.FromArgb(76, 175, 80), Color.FromArgb(255, 193, 7),
   ];
 
   private static readonly Color[] _brightPastel = [
@@ -107,7 +76,7 @@ internal static class ChartPalettes {
   ];
 
   /// <summary>How many colours the theme palette has before it repeats.</summary>
-  internal const int ThemeColors = 10;
+  internal const int ThemeColors = CommonPalettes.ThemeColors;
 
   // Windows Forms' InitializeGrayScaleColors: 200 - i * (180 / 16) in integer arithmetic.
   private static Color[] Grays() {
@@ -122,15 +91,15 @@ internal static class ChartPalettes {
 
   /// <summary>The fixed table of a palette, or <see langword="null"/> for <see cref="ChartColorPalette.Theme"/> and <see cref="ChartColorPalette.Custom"/>.</summary>
   internal static Color[]? Table(ChartColorPalette palette) => palette switch {
-    ChartColorPalette.Soft => _soft,
-    ChartColorPalette.Vivid => _vivid,
+    ChartColorPalette.Soft => CommonPalettes.Soft,
+    ChartColorPalette.Vivid => CommonPalettes.Vivid,
     ChartColorPalette.Bright => _bright,
     ChartColorPalette.Pastel => _pastel,
-    ChartColorPalette.Dark => _dark,
-    ChartColorPalette.Monochrome => _monochrome,
-    ChartColorPalette.Category10 => _category10,
-    ChartColorPalette.Tableau10 => _tableau10,
-    ChartColorPalette.Material => _material,
+    ChartColorPalette.Dark => CommonPalettes.Dark,
+    ChartColorPalette.Monochrome => CommonPalettes.Monochrome,
+    ChartColorPalette.Category10 => CommonPalettes.Category10,
+    ChartColorPalette.Tableau10 => CommonPalettes.Tableau10,
+    ChartColorPalette.Material => CommonPalettes.Material,
     ChartColorPalette.BrightPastel => _brightPastel,
     ChartColorPalette.Grayscale => _grayscale,
     ChartColorPalette.Excel => _excel,
@@ -144,26 +113,6 @@ internal static class ChartPalettes {
     _ => null,
   };
 
-  /// <summary>
-  /// Fills <paramref name="into"/> with the theme palette: the accent first, then hues stepped by the
-  /// golden angle so neighbours stay apart however many series there are, at the accent's saturation and
-  /// brightness clamped to a range that reads on both light and dark backgrounds. High contrast uses the
-  /// pure primaries instead.
-  /// </summary>
-  internal static void FillTheme(ITheme theme, Span<Color> into) {
-    if (theme.IsHighContrast) {
-      ReadOnlySpan<Color> primaries = [Color.Yellow, Color.Cyan, Color.Lime, Color.Magenta, Color.White, Color.Red, Color.DodgerBlue, Color.Orange, Color.Pink, Color.SpringGreen];
-      for (var i = 0; i < into.Length; ++i)
-        into[i] = primaries[i % primaries.Length];
-      return;
-    }
-
-    ColorMath.ColorToHsv(theme.Accent, out var hue, out var saturation, out var value);
-    saturation = Math.Clamp(saturation, 0.45, 0.8);
-    value = Math.Clamp(value, 0.6, 0.88);
-    for (var i = 0; i < into.Length; ++i) {
-      var h = (hue + i * 137.508) % 360;
-      into[i] = ColorMath.HsvToColor(h, saturation, value);
-    }
-  }
+  /// <inheritdoc cref="CommonPalettes.FillTheme"/>
+  internal static void FillTheme(ITheme theme, Span<Color> into) => CommonPalettes.FillTheme(theme, into);
 }

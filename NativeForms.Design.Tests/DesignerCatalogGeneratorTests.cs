@@ -387,8 +387,8 @@ internal sealed class DesignerCatalogGeneratorTests {
     Assert.Multiple(() => {
       Assert.That(catalog.Find("Button"), Is.Not.Null);
       Assert.That(catalog.Find("Mine"), Is.Null, "the declaring assembly is catalogued only when no type is named");
-      Assert.That(catalog.Types.Count, Is.EqualTo(ToolkitCatalog.Catalog.Types.Count(static t => !t.FullName.StartsWith("Hawkynt.NativeForms.Charting.", StringComparison.Ordinal))),
-        "an assembly named twice is catalogued once (the toolkit's catalog names the chart package as well)");
+      Assert.That(catalog.Types.Count, Is.EqualTo(ToolkitCatalog.Catalog.Types.Count(static t => !t.FullName.StartsWith("Hawkynt.NativeForms.Charting.", StringComparison.Ordinal) && !t.FullName.StartsWith("Hawkynt.NativeForms.Diagrams.", StringComparison.Ordinal))),
+        "an assembly named twice is catalogued once (the toolkit's catalog names the chart and diagram packages as well)");
     });
   }
 

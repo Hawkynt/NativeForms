@@ -69,6 +69,9 @@ public abstract partial class Control : IWin32Window {
 
     /// <summary><see cref="OnCreateControl"/> has run; see <see cref="Created"/>.</summary>
     Created = 1 << 20,
+
+    /// <summary><see cref="Margin"/> was assigned; a table with the cells of Windows Forms takes its default for one that was not.</summary>
+    MarginAssigned = 1 << 21,
   }
 
   /// <summary>The bit position of the packed <see cref="AnchorStyles"/> flags inside <see cref="_state"/>.</summary>
@@ -492,14 +495,27 @@ public abstract partial class Control : IWin32Window {
   public Padding Margin {
     get => field;
     set {
-      if (field == value)
+      if (field == value && (_state & State.MarginAssigned) != 0)
         return;
+
+      _state |= State.MarginAssigned;
+      if (field == value) {
+        if (this.Parent is TableLayoutPanel { CellLayout: TableLayoutPanelCellLayout.WindowsForms } table)
+          table.PerformLayout(this, nameof(this.Margin));
+        return;
+      }
 
       field = value;
       this.Parent?.OnChildLayoutChanged(this);
       this.OnMarginChanged(EventArgs.Empty);
     }
   }
+
+  /// <summary>The margin Windows Forms gives this kind of control where none is assigned.</summary>
+  private protected virtual Padding WindowsFormsMargin => new(3);
+
+  /// <summary>The margin in a table with the cells of Windows Forms: the assigned one, else the default there.</summary>
+  internal Padding CellMargin => (_state & State.MarginAssigned) != 0 ? this.Margin : this.WindowsFormsMargin;
 
   /// <summary>
   /// The container edges this control is bound to, <see cref="AnchorStyles.Top"/> |
@@ -1922,7 +1938,10 @@ public abstract partial class Control : IWin32Window {
       this.MaximumSize = new(ScaleLength(maximum.Width, factor.Width), ScaleLength(maximum.Height, factor.Height));
 
     this.Bounds = bounds;
-    this.Margin = ScalePadding(this.Margin, factor);
+    if ((_state & State.MarginAssigned) != 0)
+      this.Margin = ScalePadding(this.Margin, factor);
+    else if (this.Parent is TableLayoutPanel { CellLayout: TableLayoutPanelCellLayout.WindowsForms })
+      this.Margin = ScalePadding(this.WindowsFormsMargin, factor);
     this.Padding = ScalePadding(this.Padding, factor);
   }
 
@@ -3048,6 +3067,9 @@ public abstract partial class Control : IWin32Window {
   /// <summary>The size a layout container that places <paramref name="child"/> itself (a flow or a
   /// table) gives it when the child is auto-sized and has <paramref name="current"/>, offered no limit.</summary>
   private protected static Size AutoSizedSizeOf(Control child, Size current) => child.AutoSizedSize(current, Size.Empty);
+
+  /// <summary>As <see cref="AutoSizedSizeOf(Control, Size)"/>, offered <paramref name="proposed"/> (0 for no limit).</summary>
+  private protected static Size AutoSizedSizeOf(Control child, Size current, Size proposed) => child.AutoSizedSize(current, proposed);
 
   /// <summary>Whether the container's pass auto-sizes <paramref name="child"/>.</summary>
   internal static bool IsAutoSizedByParent(Control child) => (child._state & State.AutoSize) != 0 && !child.SizesItself;

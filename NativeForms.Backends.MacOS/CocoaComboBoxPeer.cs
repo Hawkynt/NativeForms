@@ -27,9 +27,8 @@ internal sealed class CocoaComboBoxPeer : CocoaControlPeer, IComboBoxPeer {
   private static readonly nint _BeganTracking = CocoaRuntime.Constant("NSMenuDidBeginTrackingNotification");
   private static readonly nint _EndedTracking = CocoaRuntime.Constant("NSMenuDidEndTrackingNotification");
 
-  private readonly nint _target;
-  private readonly nint _openObserver;
-  private readonly nint _closeObserver;
+  /// <summary>The button's menu while its opening and closing are observed, or zero.</summary>
+  private readonly nint _observed;
 
   /// <inheritdoc/>
   private protected override bool ActsOnCharacters => true;
@@ -42,7 +41,7 @@ internal sealed class CocoaComboBoxPeer : CocoaControlPeer, IComboBoxPeer {
       return true;
 
     this.SetSelectedIndex(index);
-    this.OnSelectionChanged(); // AppKit's action is for its own clicks
+    this.OnAction(); // AppKit's action is for its own clicks
     return true;
   }
 
@@ -50,19 +49,20 @@ internal sealed class CocoaComboBoxPeer : CocoaControlPeer, IComboBoxPeer {
 
   public CocoaComboBoxPeer()
       : base(Create()) {
-    if (this.Handle == 0)
-      return;
-
-    _target = CocoaAction.Create(this.OnSelectionChanged);
-    if (_target != 0) {
-      CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setTarget:"), _target);
-      CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setAction:"), CocoaAction.Selector);
-    }
+    CocoaAction.Attach(this);
 
     // The open and close events have no target/action of their own; the menu announces them, so
-    // the peer listens for exactly its own menu's announcements rather than every menu's.
-    _openObserver = this.Observe(_BeganTracking, this.OnDropDownOpened);
-    _closeObserver = this.Observe(_EndedTracking, this.OnDropDownClosed);
+    // the shared target listens for exactly this menu's announcements and finds the peer by the menu.
+    var centre = CocoaRuntime.SendToClass("NSNotificationCenter", "defaultCenter");
+    var observer = CocoaAction.Shared;
+    var menu = this.Menu();
+    if (centre == 0 || observer == 0 || menu == 0)
+      return;
+
+    _observed = menu;
+    CocoaFocus.Watch(menu, this);
+    Observe(centre, observer, CocoaAction.MenuOpenedSelector, _BeganTracking, menu);
+    Observe(centre, observer, CocoaAction.MenuClosedSelector, _EndedTracking, menu);
   }
 
   /// <inheritdoc/>
@@ -89,26 +89,10 @@ internal sealed class CocoaComboBoxPeer : CocoaControlPeer, IComboBoxPeer {
   private nint Menu()
       => this.Handle == 0 ? 0 : CocoaRuntime.SendPointer(this.Handle, CocoaRuntime.sel_registerName("menu"));
 
-  /// <summary>Registers a handler for one notification from this button's own menu.</summary>
-  private nint Observe(nint name, Action handler) {
-    var centre = CocoaRuntime.SendToClass("NSNotificationCenter", "defaultCenter");
-    var menu = this.Menu();
-    if (name == 0 || centre == 0 || menu == 0)
-      return 0;
-
-    var observer = CocoaAction.Create(handler);
-    if (observer == 0)
-      return 0;
-
-    CocoaRuntime.SendVoid(
-        centre,
-        CocoaRuntime.sel_registerName("addObserver:selector:name:object:"),
-        observer,
-        CocoaAction.Selector,
-        name,
-        menu);
-
-    return observer;
+  /// <summary>Has <paramref name="observer"/> hear one notification from this button's own menu.</summary>
+  private static void Observe(nint centre, nint observer, nint selector, nint name, nint menu) {
+    if (name != 0)
+      CocoaRuntime.SendVoid(centre, CocoaRuntime.sel_registerName("addObserver:selector:name:object:"), observer, selector, name, menu);
   }
 
   /// <inheritdoc/>
@@ -186,28 +170,22 @@ internal sealed class CocoaComboBoxPeer : CocoaControlPeer, IComboBoxPeer {
     CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("performClick:"), 0);
   }
 
-  private void OnSelectionChanged() => SelectionChanged?.Invoke(this, EventArgs.Empty);
+  internal override void OnAction() => SelectionChanged?.Invoke(this, EventArgs.Empty);
 
-  private void OnDropDownOpened() => DropDownOpened?.Invoke(this, EventArgs.Empty);
+  internal void OnDropDownOpened() => DropDownOpened?.Invoke(this, EventArgs.Empty);
 
-  private void OnDropDownClosed() => DropDownClosed?.Invoke(this, EventArgs.Empty);
+  internal void OnDropDownClosed() => DropDownClosed?.Invoke(this, EventArgs.Empty);
 
   /// <inheritdoc/>
   public override void Dispose() {
-    var centre = CocoaRuntime.SendToClass("NSNotificationCenter", "defaultCenter");
-    foreach (var observer in (ReadOnlySpan<nint>)[_openObserver, _closeObserver]) {
-      if (observer == 0)
-        continue;
+    if (_observed != 0) {
+      // Every notification of this menu, and only of it: the observer is shared with the other combo boxes.
+      if (CocoaRuntime.SendToClass("NSNotificationCenter", "defaultCenter") is var centre and not 0)
+        CocoaRuntime.SendVoid(centre, CocoaRuntime.sel_registerName("removeObserver:name:object:"), CocoaAction.Shared, 0, _observed);
 
-      // Unregistered before it is forgotten: a notification centre holds its observers weakly by
-      // pointer, and one that fires after the map is emptied would find nothing to call.
-      if (centre != 0)
-        CocoaRuntime.SendVoid(centre, CocoaRuntime.sel_registerName("removeObserver:"), observer);
-
-      CocoaAction.Forget(observer);
+      CocoaFocus.Forget(_observed, this);
     }
 
-    CocoaAction.Forget(_target);
     base.Dispose();
   }
 }

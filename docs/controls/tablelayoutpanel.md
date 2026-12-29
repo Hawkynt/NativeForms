@@ -37,11 +37,12 @@ form.Controls.Add(table);
 |---|---|---|---|
 | `AutoSize` / `AutoSizeMode` | `bool` / `AutoSizeMode` | `false` / `GrowOnly` | As on [`Panel`](panel.md), measured by the grid: an absolute track counts its size, an auto-sized or percent track its largest single-span child plus that child's margin, plus the grid lines and the padding. An auto-sized child counts at its preferred size |
 | `CellBorderStyle` | `TableLayoutPanelCellBorderStyle` | `None` | The grid lines painted between cells; `Single` insets every cell by one pixel per line. |
-| `ColumnCount` | `int` | `1` | The number of columns; coerced to at least one. |
+| `CellLayout` | `TableLayoutPanelCellLayout` | `FillCells` | How children sit in their cells and what a track without a style takes: the toolkit's way (`FillCells`), or as in Windows Forms (`WindowsForms`), see [Cells as in Windows Forms](#cells-as-in-windows-forms). A derived class changes the default by overriding `DefaultCellLayout`. |
+| `ColumnCount` | `int` | `1` | The number of columns; coerced to at least one. With `CellLayout.WindowsForms` it starts at 0 (no columns until a child needs one) and a negative count throws `ArgumentOutOfRangeException`. |
 | `ColumnStyles` | `TableLayoutStyleCollection<ColumnStyle>` | empty | The sizing rules per column, in track order: `Add`, `Insert`, `Remove`, `RemoveAt`, `Clear`, `IndexOf`, `Contains` and an assignable indexer, each laying the grid out again. |
 | `LayoutSettings` | `TableLayoutSettings` | — | The grid settings as Windows Forms hands them out — a view of the counts, `GrowStyle`, `CellBorderStyle`, the styles and the cell positions (`Get`/`SetColumn`, `Row`, `CellPosition`, `ColumnSpan`, `RowSpan` taking an `object`); assigning another table's settings copies its counts, `GrowStyle`, `CellBorderStyle` and styles. |
 | `GrowStyle` | `TableLayoutPanelGrowStyle` | `AddRows` | What a child no free cell can hold does: `AddRows` lays out rows below, `AddColumns` columns to the right (`ColumnCount`/`RowCount` keep their values, as in WinForms); with `FixedSize` laying out a table too small for its controls throws `ArgumentException`. |
-| `RowCount` | `int` | `1` | The number of rows; coerced to at least one. |
+| `RowCount` | `int` | `1` | The number of rows; as `ColumnCount`. |
 | `RowStyles` | `TableLayoutStyleCollection<RowStyle>` | empty | The sizing rules per row, in track order. |
 
 ### Events
@@ -111,15 +112,42 @@ auto-sized tracks). Tracks beyond the styled ones share the remaining space equa
 - Re-layout triggers: panel resize, `Controls.Add`/`Remove`, a child's `Bounds` or `Margin` change,
   `ColumnCount`/`RowCount`, `CellBorderStyle`, style edits and cell/span assignments. The pass is a
   single deterministic sweep over reused buffers — no per-layout allocation once warm.
-- Not yet implemented (see [docs/PRD.md](../PRD.md) §7.2): skipping invisible children.
+
+## Cells as in Windows Forms
+
+`CellLayout = TableLayoutPanelCellLayout.WindowsForms` lays a table out as `System.Windows.Forms.TableLayoutPanel` does,
+pixel for pixel. A converted form sets it on every table it creates, so a child, a style or a visibility that code
+changes at run time follows the same rules as in the original.
+
+```csharp
+var table = new TableLayoutPanel { CellLayout = TableLayoutPanelCellLayout.WindowsForms, ColumnCount = 2 };
+table.Controls.Add(new Button { Text = "Own size" });                            // (3, 3) in its cell, not stretched
+table.Controls.Add(new Button { Text = "Fills", Dock = DockStyle.Fill });
+table.Controls.Add(new Button { Text = "Takes no cell", Visible = false });
+```
+
+| | `FillCells` (default) | `WindowsForms` |
+|---|---|---|
+| A child without an assigned `Dock` or `Anchor` | fills its cell | keeps its own size in the cell's top-left corner |
+| An invisible child | keeps its cell | takes none; the next child moves up |
+| A track without a style | shares the space left | is auto-sized; the last track takes what is left |
+| A child whose `Margin` was never assigned | touches its cell | keeps the margin controls have in Windows Forms: 3 (labels 3 left and right, tool strips and scroll bars none, `MonthCalendar` 9); its `Margin` still reads as zero |
+| A cell past the grid | is clamped into it (`AddColumns` grows) | `AddRows` adds rows for it, `AddColumns` columns |
+| A child pinned to a taken cell | overlaps | moves on to the next free one |
+| Scaling (`AutoScaleMode`) | leaves the styles alone | scales the absolute tracks with the children |
+
+The rules and the order children are placed and measured in are converted from Windows Forms' layout engine.
+`tests/table-cells` lays 432 tables out in the original; `TableLayoutWinFormsCellsTests` compares every cell rectangle,
+track and preferred size with what it measured.
 
 ## Differences from System.Windows.Forms.TableLayoutPanel
 
 - Explicit cell positions past the grid are clamped into it; WinForms' `AddRows`/`AddColumns` grow
-  the grid to reach them in the growing direction (NativeForms does so only for `AddColumns`).
+  the grid to reach them in the growing direction (NativeForms does so only for `AddColumns`). `CellLayout.WindowsForms` grows.
 - **`CellPaint` draws on the toolkit's `IGraphics`**, not a GDI+ `Graphics`.
 - Assigning `LayoutSettings` copies another table's grid (counts, `GrowStyle`, `CellBorderStyle`, styles), not
   its cell positions; WinForms' serialized settings of a localizable form are written out as those properties.
-- A child whose `Anchor` was never assigned fills its cell; WinForms keeps it at its own size in the cell's
-  top-left corner (its default anchor). Assign `Anchor = AnchorStyles.Top | AnchorStyles.Left` for that.
-- An invisible child keeps its cell; WinForms leaves it out.
+- The three defaults that differ (a child without `Anchor` or `Dock` fills its cell, an invisible child keeps its cell, a
+  track without a style shares the space left) follow WinForms with `CellLayout = TableLayoutPanelCellLayout.WindowsForms`;
+  the importer writes that for every table.
+- `RightToLeft` does not mirror the columns; WinForms lays them out from the right.
