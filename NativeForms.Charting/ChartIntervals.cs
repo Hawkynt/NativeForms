@@ -328,7 +328,10 @@ internal struct TickWalk {
       // Slots of categories are numbered from 0 and stand in the middle of their place.
       _type = ChartIntervalType.Number;
       _size = Math.Max(1, Math.Round(size));
-      (_min, _max, _first) = (0, layout.Slots - 1, Math.Max(0, Math.Round(offset)));
+      _first = Math.Max(0, Math.Round(offset));
+      (_min, _max) = (Math.Max(0, Math.Ceiling(layout.Min)), Math.Min(layout.Slots - 1, Math.Floor(layout.Max)));
+      if (_min > _first)
+        _first += Math.Ceiling((_min - _first) / _size) * _size;
       return;
     }
 

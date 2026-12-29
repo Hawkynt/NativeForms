@@ -98,7 +98,7 @@ public partial class Chart {
     }
 
     // Markers on the edge of the plot stay whole; data beyond a fixed axis range is cut off.
-    var overhang = this.Scale(8);
+    var overhang = context.IsZoomed ? 0 : this.Scale(8);
     var slides = context.UsesAxes && this.IsSliding;
     if (slides)
       g.PushClip(plot);
@@ -117,6 +117,8 @@ public partial class Chart {
     if (!context.UsesAxes)
       return;
 
+    this.PaintCursors(g, context);
+
     if (area.BorderWidth > 0)
       SurfacePainter.Frame(g, plot, area.BorderColor.IsEmpty ? theme.Border : area.BorderColor, this.Scale(area.BorderWidth), area.BorderDashStyle);
 
@@ -125,6 +127,7 @@ public partial class Chart {
     this.PaintAxis(g, theme, context, area.Y2Axis);
     if (area.SecondX is { } secondX)
       this.PaintAxis(g, theme, context, secondX);
+    this.PaintBars(g, theme, context);
     if (this.EnableCrosshair && _pointerInside && plot.Contains(_pointer)) {
       g.DrawLine(theme.DisabledText, _pointer.X, plot.Top, _pointer.X, plot.Bottom, 1, DashStyle.Dash);
       g.DrawLine(theme.DisabledText, plot.Left, _pointer.Y, plot.Right, _pointer.Y, 1, DashStyle.Dash);

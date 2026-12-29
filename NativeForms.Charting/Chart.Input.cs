@@ -97,7 +97,10 @@ public partial class Chart {
       if (!area.Visible || !context.Bounds.Contains(location))
         continue;
 
-      for (var g = context.GroupCount - 1; g >= 0; --g)
+      if (this.BarAt(location) is { } bar)
+        return new() { ElementType = ChartHitTestElement.ScrollBar, ChartArea = area, Axis = bar.Axis, Object = bar };
+
+      for (var g = context.GroupCount - 1; g >= 0 && (!context.IsZoomed || context.PlotArea.Contains(location)); --g)
         if (context.Use(g).HitTest(context, location) is { } hit)
           return hit;
 
@@ -139,6 +142,9 @@ public partial class Chart {
     base.OnMouseMove(e);
     _pointer = new(e.X, e.Y);
     _pointerInside = true;
+    if (this.DragView(_pointer))
+      return;
+
     var hit = this.HitTest(e.X, e.Y);
     var legendItem = hit.ElementType == ChartHitTestElement.LegendItem ? hit.Object as LegendItem : null;
     var (series, point) = hit.ElementType is ChartHitTestElement.DataPoint or ChartHitTestElement.DataPointLabel ? (hit.Series, hit.PointIndex) : (null, -1);
@@ -195,6 +201,9 @@ public partial class Chart {
   protected override void OnMouseDown(MouseEventArgs e) {
     ArgumentNullException.ThrowIfNull(e);
     base.OnMouseDown(e);
+    if (e.Button == MouseButtons.Left && this.PressView(new(e.X, e.Y)))
+      return;
+
     var hit = this.HitTest(e.X, e.Y);
     switch (hit.ElementType) {
       case ChartHitTestElement.LegendItem when hit.Object is LegendItem item && e.Button == MouseButtons.Left:

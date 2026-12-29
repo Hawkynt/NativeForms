@@ -128,6 +128,31 @@ public partial class Chart {
     return LabelRoom(layout) <= limit;
   }
 
+  /// <summary>
+  /// Leaves out numbers that do not fit in even steps (2, 5, 10 …), as they count: 1, 6, 11 instead
+  /// of as many small numbers as there is room for and then fewer large ones.
+  /// </summary>
+  private void ThinNumbers(AxisLayout layout) {
+    if (layout.Fitted || layout.Count < 3 || !double.TryParse(layout.Labels[0], out _) || !double.TryParse(layout.Labels[layout.Count - 1], out _))
+      return;
+
+    var (step, turn) = (1, 0);
+    while (step < layout.Count && !Fits(step))
+      step = turn++ % 3 == 1 ? step / 2 * 5 : step * 2;
+    for (var i = 0; i < layout.Count; ++i)
+      if (i % step != 0)
+        layout.LabelBounds[i] = Rectangle.Empty;
+    return;
+
+    bool Fits(int by) {
+      var rows = layout.Staggered ? 2 * by : by;
+      for (var i = rows; i < layout.Count; i += by)
+        if (!this.Apart(layout, i, i - rows, Math.Abs(layout.Pixels[i] - layout.Pixels[i - rows])))
+          return false;
+      return true;
+    }
+  }
+
   /// <summary>Whether two labels whose ticks are <paramref name="distance"/> apart leave a gap between them.</summary>
   private bool Apart(AxisLayout layout, int label, int other, double distance) {
     Size a = layout.LabelBounds[label].Size, b = layout.LabelBounds[other].Size;

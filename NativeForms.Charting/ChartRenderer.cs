@@ -415,6 +415,9 @@ public sealed class ChartRenderContext {
   /// <summary>Whether the area draws axes (no renderer in it is a pie).</summary>
   internal bool UsesAxes { get; set; }
 
+  /// <summary>Whether an axis shows only a part of itself, so that data lies beyond the plot.</summary>
+  internal bool IsZoomed { get; set; }
+
   internal void SetCategories(double[] categories, int count) {
     this.Categories = categories;
     this.CategoryCount = count;
@@ -484,8 +487,19 @@ public sealed class ChartRenderContext {
     return slot - 1 + (value - before) / (after - before);
   }
 
+  /// <summary>The value at a place among the category slots, the reverse of <see cref="SlotOfValue"/>.</summary>
+  internal double ValueOfSlot(double place) {
+    if (this.AllIndexed || this.CategoryCount == 0)
+      return place + 1;
+
+    var slot = Math.Clamp((int)Math.Floor(place), 0, this.CategoryCount - 1);
+    if (slot == this.CategoryCount - 1)
+      return this.Categories[slot];
+    return place <= 0 ? this.Categories[0] : this.Categories[slot] + (place - slot) * (this.Categories[slot + 1] - this.Categories[slot]);
+  }
+
   /// <summary>The width of one category slot in pixels, along the category axis.</summary>
-  public double SlotSize => this.CategoryCount == 0 ? 0 : (this.IsHorizontal ? this.PlotArea.Height : this.PlotArea.Width) / (double)this.CategoryCount;
+  public double SlotSize => this.CategoryCount == 0 ? 0 : (this.IsHorizontal ? this.PlotArea.Height : this.PlotArea.Width) / (this.IsZoomed ? Math.Max(1, this.XMax - this.XMin) : this.CategoryCount);
 
   /// <summary>The value-axis pixel of zero, clamped into the plot (the base of bars and areas).</summary>
   public int Baseline(ChartAxisType axis = ChartAxisType.Primary) {
@@ -505,6 +519,9 @@ public sealed class ChartRenderContext {
     var point = series.Points.Items[index];
     if (!(series.IsValueShownAsLabel || point.IsValueShownAsLabel || point.Label is not null || this.ShowDataLabels) || point.IsEmpty)
       return;
+
+    if (this.IsZoomed && !(inside.IsEmpty ? this.PlotArea.Contains(anchor) || anchor.X == this.PlotArea.Right || anchor.Y == this.PlotArea.Bottom && this.PlotArea.Left <= anchor.X && anchor.X <= this.PlotArea.Right : this.PlotArea.IntersectsWith(inside)))
+      return; // beyond the part of the axis that is shown
 
     var text = this.Chart!.FormatLabel(series, index, percent);
     if (text.Length == 0)

@@ -1897,7 +1897,7 @@ public sealed partial class WinFormsMapping {
         Drop("SuppressExceptions", "The NativeForms chart does not throw while it lays out or paints."),
       ],
       Events = [
-        ..Same("Customize", "PrePaint", "PostPaint"),
+        ..Same("Customize", "PrePaint", "PostPaint", "AxisViewChanging", "AxisViewChanged", "AxisScrollBarClicked", "CursorPositionChanging", "CursorPositionChanged", "SelectionRangeChanging", "SelectionRangeChanged"),
       ],
       Methods = [
         ..Same("ChartAreas.Add", "Series.Add", "Legends.Add", "Titles.Add"),
@@ -1915,7 +1915,9 @@ public sealed partial class WinFormsMapping {
         SameWith("Position", "In percent of the chart, as in Windows Forms."),
         SameWith("InnerPlotPosition", "In percent of the area, as in Windows Forms."),
         SameWith("Area3DStyle", "Kept; the area is drawn flat so far."),
+        ..Same("CursorX", "CursorY", "Axes"),
       ],
+      Methods = [..Same("RecalculateAxesScale")],
     },
     Map(Charting + "ChartArea3DStyle", null, ChartTarget + "ChartArea3DStyle") with {
       Note = "The settings are kept; NativeForms draws the area flat so far: the same series, axes and labels without depth.",
@@ -1938,7 +1940,7 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Axis", Charting + "ChartNamedElement", ChartTarget + "ChartAxis") with {
       InheritsMembers = false,
       Properties = [
-        ..Same("Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Enabled", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "MajorTickMark", "MinorTickMark", "CustomLabels", "LabelStyle", "StripLines",
+        ..Same("AxisName", "Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Enabled", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "MajorTickMark", "MinorTickMark", "CustomLabels", "ScaleView", "ScrollBar", "LabelStyle", "StripLines",
           "IsLabelAutoFit", "LabelAutoFitStyle", "LabelAutoFitMinFontSize", "LabelAutoFitMaxFontSize"),
         Convert("TitleFont", WinFormsConversion.Font),
         Rename("TitleForeColor", "TitleColor"),
@@ -1948,7 +1950,28 @@ public sealed partial class WinFormsMapping {
           Get = "({target}.ScaleType == global::Hawkynt.NativeForms.Charting.ChartScaleType.Logarithmic)",
         }),
       ],
-      Methods = [..Same("StripLines.Add", "CustomLabels.Add")],
+      Methods = [..Same("StripLines.Add", "CustomLabels.Add", "ValueToPixelPosition", "PixelPositionToValue", "ValueToPosition", "PositionToValue")],
+    },
+    Map(Charting + "AxisScaleView", null, ChartTarget + "ChartScaleView") with {
+      Properties = [..Same("Position", "Size", "SizeType", "MinSize", "MinSizeType", "SmallScrollSize", "SmallScrollSizeType", "SmallScrollMinSize", "SmallScrollMinSizeType", "Zoomable", "IsZoomed", "ViewMinimum", "ViewMaximum")],
+      Methods = [..Same("Zoom", "ZoomReset", "Scroll")],
+    },
+    Map(Charting + "AxisScrollBar", null, ChartTarget + "ChartScrollBar") with {
+      Properties = [..Same("Axis", "ChartArea", "Enabled", "IsVisible", "IsPositionedInside", "Size", "ButtonStyle", "BackColor", "ButtonColor", "LineColor")],
+    },
+    Map(Charting + "Cursor", null, ChartTarget + "ChartCursor") with {
+      Properties = [..Same("AxisType", "IsUserEnabled", "IsUserSelectionEnabled", "AutoScroll", "Position", "SelectionStart", "SelectionEnd", "SelectionColor", "LineColor", "LineWidth", "LineDashStyle",
+        "Interval", "IntervalType", "IntervalOffset", "IntervalOffsetType")],
+      Methods = [..Same("SetCursorPosition", "SetSelectionPosition", "SetCursorPixelPosition", "SetSelectionPixelPosition")],
+    },
+    Map(Charting + "ViewEventArgs", null, ChartTarget + "ChartViewEventArgs") with {
+      Properties = [..Same("Axis", "ChartArea", "NewPosition", "NewSize", "NewSizeType")],
+    },
+    Map(Charting + "CursorEventArgs", null, ChartTarget + "ChartCursorEventArgs") with {
+      Properties = [..Same("Axis", "ChartArea", "NewPosition", "NewSelectionStart", "NewSelectionEnd")],
+    },
+    Map(Charting + "ScrollBarEventArgs", null, ChartTarget + "ChartScrollBarEventArgs") with {
+      Properties = [..Same("Axis", "ChartArea", "MousePositionX", "MousePositionY", "ButtonType", "IsHandled")],
     },
     Map(Charting + "CustomLabel", Charting + "ChartNamedElement", ChartTarget + "ChartCustomLabel") with {
       Properties = [..Same("FromPosition", "ToPosition", "Text", "RowIndex", "LabelMark", "GridTicks", "ForeColor", "MarkColor", "ToolTip")],
@@ -2186,6 +2209,10 @@ public sealed partial class WinFormsMapping {
     EnumMap(Charting + "LegendCellColumnType", "Charting.LegendCellColumnType", "Text", "SeriesSymbol"),
     EnumMap(Charting + "LegendSeparatorStyle", "Charting.LegendSeparatorStyle", "None", "Line", "ThickLine", "DoubleLine", "DashLine", "DotLine", "GradientLine", "ThickGradientLine"),
     EnumMap(Charting + "TextOrientation", "Charting.ChartTextOrientation", "Auto", "Horizontal", "Rotated90", "Rotated270", "Stacked"),
+    EnumMap(Charting + "AxisName", "Charting.ChartAxisName", "X", "Y", "X2", "Y2"),
+    EnumMap(Charting + "ScrollType", "Charting.ChartScrollType", "SmallDecrement", "SmallIncrement", "LargeDecrement", "LargeIncrement", "First", "Last"),
+    EnumMap(Charting + "ScrollBarButtonStyles", "Charting.ChartScrollBarButtons", "None", "SmallScroll", "ResetZoom", "All"),
+    EnumMap(Charting + "ScrollBarButtonType", "Charting.ChartScrollBarPart", "ThumbTracker", "SmallDecrement", "SmallIncrement", "LargeDecrement", "LargeIncrement", "ZoomReset"),
     EnumMap(Charting + "LabelMarkStyle", "Charting.ChartLabelMarkStyle", "None", "SideMark", "Box", "LineSideMark"),
     EnumMap(Charting + "GridTickTypes", "Charting.ChartGridTickTypes", "None", "TickMark", "Gridline", "All"),
     EnumMap(Charting + "ChartDashStyle", "Charting.ChartLineStyle", "NotSet=Solid", "Dash", "DashDot", "DashDotDot", "Dot", "Solid"),
@@ -2194,7 +2221,7 @@ public sealed partial class WinFormsMapping {
     EnumMap(Charting + "Docking", "Charting.ChartDocking", "Top", "Right", "Bottom", "Left"),
     EnumMap(Charting + "AxisType", "Charting.ChartAxisType", "Primary", "Secondary"),
     EnumMap(Charting + "ChartColorPalette", "Charting.ChartColorPalette", "None=Custom", "Bright", "Grayscale", "Excel", "Light", "Pastel", "EarthTones", "SemiTransparent", "Berry", "Chocolate", "Fire", "SeaGreen", "BrightPastel"),
-    EnumMap(Charting + "ChartElementType", "Charting.ChartHitTestElement", "Nothing=None", "Title", "PlottingArea=PlotArea", "Axis", "TickMarks=Axis", "Gridlines=PlotArea", "StripLines=PlotArea", "AxisLabelImage=Axis", "AxisLabels=AxisLabel", "AxisTitle", "ScrollBarThumbTracker=", "ScrollBarSmallDecrement=", "ScrollBarSmallIncrement=", "ScrollBarLargeDecrement=", "ScrollBarLargeIncrement=", "ScrollBarZoomReset=", "DataPoint", "DataPointLabel", "LegendArea=Legend", "LegendTitle=Legend", "LegendHeader=Legend", "LegendItem", "Annotation="),
+    EnumMap(Charting + "ChartElementType", "Charting.ChartHitTestElement", "Nothing=None", "Title", "PlottingArea=PlotArea", "Axis", "TickMarks=Axis", "Gridlines=PlotArea", "StripLines=PlotArea", "AxisLabelImage=Axis", "AxisLabels=AxisLabel", "AxisTitle", "ScrollBarThumbTracker=ScrollBar", "ScrollBarSmallDecrement=ScrollBar", "ScrollBarSmallIncrement=ScrollBar", "ScrollBarLargeDecrement=ScrollBar", "ScrollBarLargeIncrement=ScrollBar", "ScrollBarZoomReset=ScrollBar", "DataPoint", "DataPointLabel", "LegendArea=Legend", "LegendTitle=Legend", "LegendHeader=Legend", "LegendItem", "Annotation="),
   ];
 
   /// <summary>

@@ -2560,6 +2560,50 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  // #1098
+  [Test]
+  public void Given_a_chart_with_views_scroll_bars_and_cursors_Then_they_convert_in_designer_and_code() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                chartArea1.AxisX.ScaleView.Position = 10D;
+                chartArea1.AxisX.ScaleView.Size = 30D;
+                chartArea1.AxisX.ScrollBar.LineColor = System.Drawing.Color.Black;
+                chartArea1.AxisX.ScrollBar.Size = 12D;
+                chartArea1.CursorX.IsUserEnabled = true;
+                chartArea1.CursorX.IsUserSelectionEnabled = true;
+                chartArea1.CursorX.SelectionColor = System.Drawing.SystemColors.Highlight;
+                this.chart1.AxisViewChanged += new System.EventHandler<System.Windows.Forms.DataVisualization.Charting.ViewEventArgs>(this.chart1_AxisViewChanged);
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.CursorPositionChanging += (sender, e) => { if (e.Axis.AxisName == AxisName.X) e.NewPosition = 3; };
+            chart1.AxisScrollBarClicked += chart1_BarClicked;
+            chart1.ChartAreas[0].AxisX.ScaleView.Scroll(ScrollType.LargeIncrement);
+            chart1.ChartAreas[0].AxisY.ScaleView.ZoomReset(0);
+            chart1.ChartAreas[0].AxisX.ScrollBar.ButtonStyle = ScrollBarButtonStyles.SmallScroll;
+            chart1.ChartAreas[0].RecalculateAxesScale();
+            if (chart1.ChartAreas[0].AxisX.PixelPositionToValue(20) > chart1.ChartAreas[0].CursorX.Position)
+              chart1.ChartAreas[0].CursorX.Position += chart1.ChartAreas[0].CursorX.Interval;
+          }
+
+          private void chart1_BarClicked(object sender, ScrollBarEventArgs e) {
+            if (e.ButtonType == ScrollBarButtonType.ZoomReset) { e.IsHandled = true; e.ChartArea.AxisY.ScaleView.ZoomReset(0); }
+          }
+
+          private void chart1_AxisViewChanged(object sender, ViewEventArgs e) {
+            Text = e.NewPosition + " " + e.Axis.ScaleView.ViewMaximum;
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    var all = string.Join("\n", result.Files.Values);
+    Assert.Multiple(() => {
+      Assert.That(all, Does.Contain("chartArea1.XAxis.ScaleView.Position = 10D;").And.Contain("chartArea1.CursorX.IsUserEnabled = true;")
+        .And.Contain("ChartScrollType.LargeIncrement").And.Contain("e.ChartArea.YAxis.ScaleView.ZoomReset(0);").And.Contain("ChartScrollBarPart.ZoomReset"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);
+    });
+  }
+
   // #1096: the settings are kept, the area is drawn flat so far.
   [Test]
   public void Given_a_chart_with_3D_settings_Then_they_are_kept_and_only_a_3D_area_is_a_loss() {

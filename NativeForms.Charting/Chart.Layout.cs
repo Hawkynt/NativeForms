@@ -213,7 +213,7 @@ public partial class Chart {
     context.DpiScale = this.DpiScale;
     context.Bounds = bounds;
     context.PlotArea = bounds;
-    context.IsHorizontal = context.IsCategorical = context.FirstCategoryOnTop = context.InvertsValues = false;
+    context.IsHorizontal = context.IsCategorical = context.FirstCategoryOnTop = context.InvertsValues = context.IsZoomed = false;
     this.GroupSeries(area, context);
 
     // An area with a pie draws that one renderer's series alone, filling the area, without axes.
@@ -542,6 +542,8 @@ public partial class Chart {
     x.Layout.Shown = x.Visible;
     y.Layout.Shown = y.Visible && showValues;
     y2.Layout.Shown = showSecondary;
+    ApplyViews(context);
+    bounds = this.WithoutBars(bounds, area);
     x.Layout.Min = context.XMin;
     x.Layout.Max = context.XMax;
     y.Layout.Min = context.YMin;
@@ -569,7 +571,7 @@ public partial class Chart {
         continue;
 
       var layout = axis.Layout;
-      var tick = this.TickRoom(axis);
+      var tick = this.TickRoom(axis) + this.BarRoom(axis, true);
       var level = layout.Edge is AxisEdge.Bottom or AxisEdge.Top;
       // Half of the last label stands beyond the plot, which leaves the labels less room to share.
       var beyond = level && layout.Count > 0 && !context.IsCategorical ? Math.Max(right, this.Measure(layout.Labels[layout.Count - 1], axis.LabelStyle.Font ?? font).Width / 2 + gap) : right;
@@ -616,13 +618,15 @@ public partial class Chart {
         continue;
 
       var layout = axis.Layout;
-      var tick = this.TickRoom(axis);
+      var tick = this.TickRoom(axis) + this.BarRoom(axis, true);
       var union = Rectangle.Empty;
+      for (var i = 0; i < layout.Count; ++i)
+        layout.Pixels[i] = axis.IsXAxis ? context.XToPixel(layout.Values[i]) : context.YToPixel(layout.Values[i], axis.AxisType);
+      this.ThinNumbers(layout);
+
       int last = -1, lastButOne = -1;
       for (var i = 0; i < layout.Count; ++i) {
-        var value = layout.Values[i];
-        var pixel = axis.IsXAxis ? context.XToPixel(value) : context.YToPixel(value, axis.AxisType);
-        layout.Pixels[i] = pixel;
+        var pixel = layout.Pixels[i];
         var size = layout.LabelBounds[i].Size;
         // Labels that would run into the previous one are left out, so an axis too dense for any fit stays legible. What
         // auto-fit chose was tried before the plot was final: ticks a pixel closer by rounding may use up the gap.
@@ -680,6 +684,8 @@ public partial class Chart {
       };
       layout.Bounds = union.IsEmpty ? line : Rectangle.Union(union, line);
     }
+
+    this.PlaceBars(context);
   }
 
   /// <summary>How far the placed labels reach beyond <paramref name="away"/> pixels from the plot.</summary>

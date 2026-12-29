@@ -93,6 +93,21 @@ public class ChartArea : ChartSurfaceElement {
   /// <summary>Where the plot is, in percent of the area; automatic leaves the axes the room their labels need.</summary>
   public ChartElementPosition InnerPlotPosition => this.InnerPlace ??= new(this);
 
+  /// <summary>The axes: the categories, the values, and the second axis of each.</summary>
+  public ChartAxis[] Axes => [this.XAxis, this.YAxis, this.X2Axis, this.Y2Axis];
+
+  /// <summary>Works out the ranges of the axes now, so that they can be read, instead of with the next paint.</summary>
+  public void RecalculateAxesScale() => this.Chart?.UpdateLayout();
+
+  /// <summary>A line and a range at values of the category axis, picked by the user or the application.</summary>
+  public ChartCursor CursorX => this.X ??= new(this, true);
+
+  /// <summary>A line and a range at values of a value axis, picked by the user or the application.</summary>
+  public ChartCursor CursorY => this.Y ??= new(this, false);
+
+  internal ChartCursor? X { get; private set; }
+  internal ChartCursor? Y { get; private set; }
+
   /// <summary>The 3-D settings of the area. They are kept, but the area is drawn flat so far (#1096).</summary>
   public ChartArea3DStyle Area3DStyle {
     get => this.Style3D ??= new(this);

@@ -489,6 +489,21 @@ public enum ChartAlignment : byte {
   Far,
 }
 
+/// <summary>An axis of an area.</summary>
+public enum ChartAxisName : byte {
+  /// <summary>The categories.</summary>
+  X,
+
+  /// <summary>The values.</summary>
+  Y,
+
+  /// <summary>The second axis of the categories.</summary>
+  X2,
+
+  /// <summary>The second axis of the values.</summary>
+  Y2,
+}
+
 /// <summary>How the text of a title runs.</summary>
 public enum ChartTextOrientation : byte {
   /// <summary>Upwards at the left, downwards at the right, else from left to right.</summary>
@@ -607,6 +622,9 @@ public enum ChartHitTestElement {
 
   /// <summary>A title.</summary>
   Title,
+
+  /// <summary>The scroll bar of an axis.</summary>
+  ScrollBar,
 
   /// <summary>The plot area of a chart area, where no point is.</summary>
   PlotArea,

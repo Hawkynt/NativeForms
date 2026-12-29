@@ -17,11 +17,67 @@ public class ChartAxis : ChartIntervalElement {
     this.LabelStyle = new() { Parent = this };
   }
 
+  /// <summary>The part of the axis that is shown.</summary>
+  public ChartScaleView ScaleView => this.View ??= new(this);
+
+  /// <summary>The scroll bar the axis has while only a part of it is shown.</summary>
+  public ChartScrollBar ScrollBar => this.Bar ??= new(this);
+
+  internal ChartScaleView? View { get; private set; }
+  internal ChartScrollBar? Bar { get; private set; }
+
+  /// <summary>The layout brought up to date, or <see langword="null"/> while the axis is in no chart.</summary>
+  internal AxisLayout? Laid => this.Chart is { } chart ? chart.Laid(this) : null;
+
+  /// <summary>The value at a pixel of the chart, across at a level axis and down at an upright one; categories and indexed points count from 1.</summary>
+  public double PixelPositionToValue(double position) {
+    if (this.Laid is not { Shown: true } || this.Parent is not ChartArea { Context: { PlotArea: { Width: > 0, Height: > 0 } } context })
+      return double.NaN;
+
+    return this.ValueAt(context, position);
+  }
+
+  /// <summary>The pixel of the chart a value is at, across at a level axis and down at an upright one; categories and indexed points count from 1.</summary>
+  public double ValueToPixelPosition(double axisValue) {
+    if (this.Laid is not { Shown: true } || this.Parent is not ChartArea { Context: var context })
+      return double.NaN;
+
+    return this.IsXAxis ? context.XToPixel(context.IsCategorical ? context.SlotOfValue(axisValue) : axisValue) : context.YToPixel(axisValue, this.AxisType);
+  }
+
+  /// <summary>Where a value is in percent of the chart, across at a level axis and down at an upright one.</summary>
+  public double ValueToPosition(double axisValue) => this.ValueToPixelPosition(axisValue) * 100 / this.Extent;
+
+  /// <summary>The value at a place in percent of the chart, across at a level axis and down at an upright one.</summary>
+  public double PositionToValue(double position) => this.PixelPositionToValue(position * this.Extent / 100);
+
+  /// <summary>The chart's size in the direction of the axis.</summary>
+  private int Extent => this.Chart is { } chart ? Math.Max(1, this.Layout.Edge is AxisEdge.Bottom or AxisEdge.Top ? chart.Width : chart.Height) : 1;
+
+  internal double ValueAt(ChartRenderContext context, double pixel) {
+    var plot = context.PlotArea;
+    var layout = this.Layout;
+    var level = layout.Edge is AxisEdge.Bottom or AxisEdge.Top;
+    var position = level ? (pixel - plot.Left) / plot.Width : (plot.Bottom - pixel) / plot.Height;
+    if (this.IsXAxis ? context.FirstCategoryOnTop && context.IsHorizontal : context.InvertsValues)
+      position = 1 - position;
+    var value = this.PositionToValue(position, layout.Min, layout.Max);
+    return this.IsXAxis && context.IsCategorical ? context.ValueOfSlot(value) : value;
+  }
+
   /// <summary>Whether this is the category (X) axis.</summary>
   public bool IsXAxis { get; }
 
   /// <summary>Whether this is a primary or a secondary axis.</summary>
   public ChartAxisType AxisType { get; }
+
+  /// <summary>Which of its area's axes this is.</summary>
+  public ChartAxisName AxisName => (this.IsXAxis, this.AxisType) switch {
+    (true, ChartAxisType.Primary) => ChartAxisName.X,
+    (true, _) => ChartAxisName.X2,
+    (_, ChartAxisType.Primary) => ChartAxisName.Y,
+    _ => ChartAxisName.Y2,
+  };
 
   /// <summary>The axis title; empty shows none.</summary>
   public string Title {
@@ -582,6 +638,12 @@ internal sealed class AxisLayout {
   /// <summary>The range and interval in effect.</summary>
   public double Min, Max, Interval;
 
+  /// <summary>The first and the last value of the whole axis, and those shown, in the terms of the application: categories count from 1.</summary>
+  public double First, Last, ViewStart, ViewEnd;
+
+  /// <summary>Whether only a part of the axis is shown.</summary>
+  public bool Zoomed;
+
   /// <summary>The unit of <see cref="Interval"/>.</summary>
   public ChartIntervalType IntervalType;
 
@@ -605,7 +667,7 @@ internal sealed class AxisLayout {
 
   public void Reset() {
     this.Count = this.Slots = 0;
-    this.Shown = this.OwnLabels = this.HasCustomLabels = false;
+    this.Shown = this.OwnLabels = this.HasCustomLabels = this.Zoomed = false;
     this.IntervalType = ChartIntervalType.Number;
     this.ValueType = ChartValueType.Auto;
     this.Bounds = this.TitleBounds = Rectangle.Empty;

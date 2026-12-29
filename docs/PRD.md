@@ -2638,6 +2638,8 @@ strategy (may differ per platform; note exceptions inline).
         `LegendStyle`/`TableStyle`, `CustomItems`, `Cells` with spans, `CellColumns` with headers and `#TOTAL`/`#AVG`/…,
         heading, separators, striped rows, tips; titles with offsets, turned or stacked text and line breaks. A plain
         legend holds none of it; painting allocates nothing (`ChartLegendTests`, `PaintAllocationTests`, `WinFormsConversionTests`)
+  - [x] Views, scroll bars and cursors (#1098): `ChartAxis.ScaleView` and `ScrollBar`, `ChartArea.CursorX`/`CursorY`, zoom by
+        dragging, seven events; numbered points on a crowded axis are labelled in even steps
   - [ ] Series on `X2Axis` with a scale of its own (#1098)
   - [ ] Gradients and shadows of series and points (#1096)
   - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,
