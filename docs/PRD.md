@@ -2556,7 +2556,7 @@ strategy (may differ per platform; note exceptions inline).
       `Area`, `StepArea`, `StackedArea`, `StackedArea100`, `Column`, `Bar`, `StackedColumn`,
       `StackedBar`, `StackedColumn100`, `StackedBar100`, `Pie`, `Donut`, `Scatter`, `Bubble`,
       `Candlestick`, `OHLC`. Axes with round automatic ranges, `Minimum`/`Maximum`/`Interval`,
-      logarithmic/date scales, inversion, major/minor grids, a secondary value axis and labels thinned
+      logarithmic/date scales, inversion, major/minor grids, `StripLines`, a secondary value axis and labels thinned
       where they would overlap; a theme-derived palette (primaries in high contrast) or the WinForms
       palettes; `HitTest`, hover tips, selection, crosshair, legend items that toggle their series or
       slice; `Customize`/`PrePaint`/`PostPaint`, `DataPointClicked`/`DataPointHovered`. Laid out once per
@@ -2587,10 +2587,16 @@ strategy (may differ per platform; note exceptions inline).
         row per series, values on both sides of zero take two colours (`CorrelationChartTests`)
   - [x] Ranking: `OrderedBar`, `Slope`, `Bump` (ranks worked out from the values), `ParallelCoordinates`,
         `RadialBar`, `TableHeatmap` (a scale per column), `TableChart` (`RankingChartTests`)
-  - [ ] Geospatial: choropleth, geographic heatmap, tile map, bubble map, connection map, dot map
-  - [ ] Temporal: timeline, Gantt, calendar heatmap, seasonal, spiral
-  - [ ] Financial: Kagi, Renko, waterfall, point and figure
-  - [ ] Specialized: funnel, pyramid, gauges, word cloud, pictogram, Venn, Euler, icon array
+  - [x] Geospatial: `Choropleth`, `GeographicHeatmap`, `TileMap`, `BubbleMap`, `ConnectionMap`, `DotMap`;
+        `MapRegion` outlines color a choropleth and lie as land under the others, `ChartLink` joins places by
+        name (`GeospatialChartTests`)
+  - [x] Temporal: `Timeline` (`TimelineEvent`), `Gantt` (`GanttTask` with progress, milestones,
+        dependencies), `CalendarHeatmap` (the culture's first day of the week), `Seasonal`, `Spiral`
+        (`TemporalChartTests`)
+  - [x] Financial: `Waterfall` (`ChartTotal`), `Kagi` (thick above the last high, thin below the last low),
+        `Renko`, `PointFigure`; `Options.BoxSize` and `ReversalAmount` (`FinancialChartTests`)
+  - [x] Specialized: `Funnel`, `Pyramid`, `Gauge`, `CircularGauge` (zones by `ChartAxis.StripLines`),
+        `WordCloud`, `Pictogram`, `IconArray`, `Venn`, `EulerDiagram` (`SetOverlap`) (`SpecializedChartTests`)
   - [ ] Animation styles without per-frame allocation
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search

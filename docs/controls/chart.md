@@ -35,7 +35,8 @@ The designer lists it in the toolbox under *Data & visualization*.
 | `ChartPoint` | `XValue`, `YValues` (one value; high, low, open, close for financial types; value and size for bubbles), `AxisLabel`, `Label`, `LegendText`, `ToolTip`, `Color`, `MarkerStyle`, `IsValueShownAsLabel`, `IsEmpty`. |
 | `ChartPointCollection` | `AddXY(x, y…)` (a string or date X becomes a category or date), `AddY(y…)`, `DataBindXY(xs, ys…)`, `DataBindY(ys…)`, typed `DataBind(items, x, y)` / `DataBindY(items, y)`. |
 | `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `BackColor`, `BorderColor`, `BorderWidth`, `Visible`. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
-| `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval`, `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`), `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `Categories`, `Visible`. |
+| `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval`, `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`), `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `StripLines`, `Categories`, `Visible`. |
+| `ChartStripLine` | A band or line at a value of an axis: `IntervalOffset`, `StripWidth` (0 is a line), `Interval` to repeat it, `Text`, `BackColor`, `BorderColor`, `BorderWidth`, `BorderDashStyle`. |
 | `ChartLegend` | `Name`, `Position` (`ChartDocking`), `TextColor`, `BackgroundColor`, `BorderColor`, `BorderWidth`, `Font`, `Visible`. Empty `Legends` shows one implicit legend on the right while `ShowLegend` is on. |
 | `ChartTitle` | `Text`, `Font`, `ForeColor`, `BackColor`, `Docking`, `Alignment`, `Visible`; `chart.Title` and `chart.Subtitle` are the quick way to one heading. |
 
@@ -127,6 +128,31 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `ParallelCoordinates` | An upright axis with its own scale per category, a line across them per series. | |
 | `RadialBar` | A ring per point over three quarters of a circle, names in the gap. | |
 | `TableChart`, `TableHeatmap` | The numbers: a column per series in its `LabelFormat`, a row per category; shaded on a scale per column. | |
+| **Maps** | | |
+| `Choropleth` | `MapRegion`s shaded by value, with a key. | |
+| `BubbleMap`, `DotMap` | A circle or dot per place. | y, size |
+| `GeographicHeatmap` | A glow where weighted places lie close together. | y, weight |
+| `ConnectionMap` | Places and the `ChartLink`s between them, the wider the higher the value. | y, size |
+| `TileMap` | Equal tiles: `ChartCell`s named by `AxisLabel`, or filled in row by row (`Options.Columns`). | |
+| **Time** | | |
+| `Timeline` | `new TimelineEvent(date, title, description)`: cards on both sides of a line of dates. | |
+| `Gantt` | `new GanttTask(id, name, start, end, dependencies…)`: bars with their `Progress`, a diamond for a milestone, arrows from what they wait for. | end |
+| `CalendarHeatmap` | A cell per day; more than a year stands year under year. | |
+| `Seasonal` | The values of each month, quarter, week or day (`Options.Period`) over each other and their mean. X is a date with `XAxis.ScaleType = DateTime`, else a running number. | |
+| `Spiral` | Shaded pieces along a spiral of `Options.Turns` turns. | |
+| **Prices** | | |
+| `Waterfall` | Changes, each from where the last one ended; a `new ChartTotal(name)` stands from zero to the sum so far. | |
+| `Kagi`, `Renko`, `PointFigure` | The moves of a price without its time, in steps of `Options.BoxSize`, turning after `Options.ReversalAmount`. | price, or high, low, open, close |
+| **Special forms** | | |
+| `Funnel`, `Pyramid` | Stages as wide, or as high, as their values. | |
+| `Gauge`, `CircularGauge` | A dial per point from the `Minimum` to the `Maximum` of the value axis, 0 to 100 by default; the axis' `StripLines` are its zones. | |
+| `WordCloud` | The names of the points between `Options.MinFontSize` and `MaxFontSize`; words that do not fit make all smaller. | |
+| `Pictogram`, `IconArray` | Figures for `Options.UnitValue` each, or a hundred shared out; another `MarkerStyle` than the circle replaces the figure. | |
+| `Venn`, `EulerDiagram` | Sets as points, or as series by their first point, and `new SetOverlap(value, names…)`. An Euler diagram makes areas follow the values. | |
+
+Maps run from 0 to 100 to the right and upwards, or over the `Minimum` and `Maximum` of the axes, so projected
+coordinates fit as they are; no map data is included. The regions of a map that is not a choropleth are drawn as
+its land.
 
 A grid is a row per series, or one series of `new ChartCell(row, column, value)`. Where the values lie on both
 sides of zero the lower ones take `Options.LowColor`.
@@ -143,7 +169,8 @@ series.Points.Add(new ChartNode("photos", "Photos", 74, parentId: "media"));
 
 Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Columns`, `UnitValue`,
 `TreemapLayout`, `Bands`, `LowColor`, `CenterX`, `CenterY`,
-`QuadrantNames`, `Levels`.
+`QuadrantNames`, `Levels`, `Period`, `Turns`, `ShowToday`,
+`BoxSize`, `ReversalAmount`, `MinFontSize`, `MaxFontSize`.
 
 A renderer of your own derives from `ShapeRenderer`: override `LayoutShapes` and add rectangles, ellipses,
 polygons, lines and texts to the `ChartShapes` it is given, each with the index of its series and point.
@@ -170,7 +197,8 @@ Painting, hover, selection and hit testing follow from that list.
 | `Legend.Docking`, `ForeColor`, `BackColor`, `Enabled` | `Position`, `TextColor`, `BackgroundColor`, `Visible` |
 | `SeriesChartType.Point`, `StepLine`, `Doughnut`, `Stock` | `Scatter`, `Step`, `Donut`, `OHLC` |
 | Defaults: column series, `BrightPastel`, no legend unless added, thin lines without markers | `Line`, `Theme`, an implicit legend, 2 px lines with markers (the importer restores the WinForms defaults) |
-| 3-D, annotations, strip lines, zoom and scroll bars, data manipulator, range, radar, polar, funnel and pyramid types | Not available yet |
+| `StripLine` | `ChartStripLine`; without a colour of its own it takes one of the theme instead of staying invisible |
+| 3-D, annotations, zoom and scroll bars, data manipulator, range column types | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and
 code and swaps the DataVisualization package for `Hawkynt.NativeForms.Charting`.

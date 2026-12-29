@@ -84,8 +84,13 @@ internal sealed class ChartTypeTests {
       return;
     }
 
-    // Dots on one line cover each other by design.
-    var points = chart.Series.Sum(static s => s.Points.Count) * (type == ChartType.StripPlot ? 6 : 10) / 10;
+    if (type is ChartType.Kagi or ChartType.Renko or ChartType.PointFigure) {
+      Assert.That(hit, Is.Not.Empty, "they show the moves of a price, not every price");
+      return;
+    }
+
+    // Dots on one line cover each other by design, and land is only the ground of a map.
+    var points = chart.Series.Sum(s => s.Points.Count(p => p is not MapRegion || type == ChartType.Choropleth)) * (type == ChartType.StripPlot ? 6 : 10) / 10;
     Assert.That(hit, Has.Count.GreaterThanOrEqualTo(points * 6 / 10), $"{hit.Count} of {points} points can be pointed at");
   }
 

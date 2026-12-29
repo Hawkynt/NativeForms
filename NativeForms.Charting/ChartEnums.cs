@@ -229,6 +229,78 @@ public enum ChartType {
 
   /// <summary>A table of the values, a column per series and a row per category.</summary>
   TableChart,
+
+  /// <summary>Regions (<see cref="MapRegion"/>), the stronger the colour the higher the value.</summary>
+  Choropleth,
+
+  /// <summary>How dense weighted places lie on a map, as a glow.</summary>
+  GeographicHeatmap,
+
+  /// <summary>A map of equal tiles (<see cref="ChartCell"/>), each named and shaded by its value.</summary>
+  TileMap,
+
+  /// <summary>A circle per place on a map, sized by its second value.</summary>
+  BubbleMap,
+
+  /// <summary>Places on a map and the links between them (<see cref="ChartLink"/>).</summary>
+  ConnectionMap,
+
+  /// <summary>A small dot per place on a map.</summary>
+  DotMap,
+
+  /// <summary>Events (<see cref="TimelineEvent"/>) on a line of dates, each on a card beside it.</summary>
+  Timeline,
+
+  /// <summary>Tasks (<see cref="GanttTask"/>) as bars from their start to their end, with progress, milestones and dependencies.</summary>
+  Gantt,
+
+  /// <summary>A cell per day, weeks side by side, the stronger the colour the higher the value.</summary>
+  CalendarHeatmap,
+
+  /// <summary>The values of the same month, quarter, week or day of all years over each other, and their mean as a line.</summary>
+  Seasonal,
+
+  /// <summary>The points along a spiral, the stronger the colour the higher the value.</summary>
+  Spiral,
+
+  /// <summary>Bars that each start where the last one ended: what adds to a sum and what takes from it (<see cref="ChartTotal"/> for the sums).</summary>
+  Waterfall,
+
+  /// <summary>One price line that turns only when the price does by enough, thick above its last high and thin below its last low.</summary>
+  Kagi,
+
+  /// <summary>Bricks of equal height, a new one each time the price has moved by one.</summary>
+  Renko,
+
+  /// <summary>Columns of crosses while the price rises and circles while it falls, one per box of price.</summary>
+  PointFigure,
+
+  /// <summary>Stages as wide as their values, each narrowing to the next.</summary>
+  Funnel,
+
+  /// <summary>A triangle in layers as high as their values.</summary>
+  Pyramid,
+
+  /// <summary>A needle on a round scale (<see cref="ChartAxis.StripLines"/> of the value axis for its zones).</summary>
+  Gauge,
+
+  /// <summary>A ring filled as far as the value goes, around the number.</summary>
+  CircularGauge,
+
+  /// <summary>Words, the larger the higher their value.</summary>
+  WordCloud,
+
+  /// <summary>Rows of figures that each stand for the same amount.</summary>
+  Pictogram,
+
+  /// <summary>A hundred figures shared out by value.</summary>
+  IconArray,
+
+  /// <summary>Two or three sets as equal circles with all their overlaps (<see cref="SetOverlap"/>).</summary>
+  Venn,
+
+  /// <summary>Sets as circles, areas and overlaps by value (<see cref="SetOverlap"/>).</summary>
+  EulerDiagram,
 }
 
 /// <summary>The shape drawn at a data point.</summary>

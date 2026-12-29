@@ -465,6 +465,25 @@ public sealed class ChartRenderContext {
     return slot < 0 ? Math.Max(0, Math.Min(~slot, this.CategoryCount - 1)) : slot;
   }
 
+  /// <summary>The place among the category slots of a value of the X axis: indexed points count from 1, others lie between their neighbours.</summary>
+  internal double SlotOfValue(double value) {
+    if (this.AllIndexed || this.CategoryCount == 0)
+      return value - 1;
+
+    var slot = Array.BinarySearch(this.Categories, 0, this.CategoryCount, value);
+    if (slot >= 0)
+      return slot;
+
+    slot = ~slot;
+    if (slot == 0)
+      return -1;
+    if (slot == this.CategoryCount)
+      return slot;
+
+    double before = this.Categories[slot - 1], after = this.Categories[slot];
+    return slot - 1 + (value - before) / (after - before);
+  }
+
   /// <summary>The width of one category slot in pixels, along the category axis.</summary>
   public double SlotSize => this.CategoryCount == 0 ? 0 : (this.IsHorizontal ? this.PlotArea.Height : this.PlotArea.Width) / (double)this.CategoryCount;
 

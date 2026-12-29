@@ -32,6 +32,20 @@ internal static class ChartSamples {
       ChartType.OrderedBar, ChartType.Slope, ChartType.Bump, ChartType.ParallelCoordinates, ChartType.RadialBar,
       ChartType.TableHeatmap, ChartType.TableChart,
     ]),
+    ("Geospatial", [
+      ChartType.Choropleth, ChartType.GeographicHeatmap, ChartType.TileMap, ChartType.BubbleMap, ChartType.ConnectionMap,
+      ChartType.DotMap,
+    ]),
+    ("Temporal", [
+      ChartType.Timeline, ChartType.Gantt, ChartType.CalendarHeatmap, ChartType.Seasonal, ChartType.Spiral,
+    ]),
+    ("Financial", [
+      ChartType.Waterfall, ChartType.Kagi, ChartType.Renko, ChartType.PointFigure,
+    ]),
+    ("Specialized", [
+      ChartType.Funnel, ChartType.Pyramid, ChartType.Gauge, ChartType.CircularGauge, ChartType.WordCloud,
+      ChartType.Pictogram, ChartType.IconArray, ChartType.Venn, ChartType.EulerDiagram,
+    ]),
   ];
 
   /// <summary>A chart of <paramref name="type"/> with sample data.</summary>
@@ -395,6 +409,212 @@ internal static class ChartSamples {
         chart.Series[1].LabelFormat = "P1";
         break;
       }
+
+      case ChartType.Choropleth:
+        chart.Title = "Rain per year, mm";
+        chart.Series.Add("Rain").Points.AddRange(Island(820, 640, 1130, 930, 710, 560));
+        break;
+      case ChartType.GeographicHeatmap: {
+        chart.Title = "Sightings";
+        chart.Series.Add("Island").Points.AddRange(Island());
+        var sightings = chart.Series.Add("Sightings");
+        double[] x = Bell(70, 0, 7, 3), y = Bell(70, 0, 7, 4);
+        for (var i = 0; i < x.Length; ++i)
+          sightings.Points.AddXY((i % 3 == 0 ? 34 : 64) + x[i], (i % 3 == 0 ? 62 : 44) + y[i]);
+        break;
+      }
+      case ChartType.TileMap: {
+        chart.Title = "Wind power, share of demand";
+        var tiles = chart.Series.Add("Share");
+        tiles.LabelFormat = "P0";
+        foreach (var (name, row, column, share) in new (string, int, int, double)[] {
+                   ("SH", 0, 2, 1.45), ("HB", 1, 1, 0.18), ("HH", 1, 2, 0.06), ("MV", 1, 3, 1.32), ("NI", 2, 1, 0.92), ("ST", 2, 2, 0.98), ("BB", 2, 3, 1.05), ("BE", 2, 4, 0.02),
+                   ("NW", 3, 0, 0.21), ("HE", 3, 1, 0.24), ("TH", 3, 2, 0.38), ("SN", 3, 3, 0.16), ("SL", 4, 0, 0.2), ("RP", 4, 1, 0.33), ("BW", 5, 1, 0.07), ("BY", 5, 2, 0.08),
+                 })
+          tiles.Points.Add(new ChartCell(row, column, share) { AxisLabel = name });
+        break;
+      }
+      case ChartType.BubbleMap: {
+        chart.Title = "Inhabitants";
+        chart.ShowLegend = false;
+        chart.Series.Add("Island").Points.AddRange(Island());
+        var towns = chart.Series.Add("Towns");
+        towns.IsValueShownAsLabel = true;
+        foreach (var (name, x, y, size) in new (string, double, double, double)[] { ("Norhaven", 38, 74, 210), ("Port Ell", 70, 60, 640), ("Midway", 50, 48, 90), ("Sund", 28, 34, 330), ("Cape Om", 74, 26, 150) })
+          towns.Points.Add(new ChartPoint(x, y, size) { AxisLabel = name, Label = "#AXISLABEL" });
+        break;
+      }
+      case ChartType.ConnectionMap: {
+        chart.Title = "Ferries per day";
+        chart.ShowLegend = false;
+        chart.Series.Add("Island").Points.AddRange(Island());
+        var ports = chart.Series.Add("Ports");
+        foreach (var (name, x, y) in new (string, double, double)[] { ("Norhaven", 38, 76), ("Port Ell", 80, 56), ("Sund", 18, 34), ("Cape Om", 74, 24) })
+          ports.Points.Add(new ChartPoint(x, y) { AxisLabel = name, Label = "#AXISLABEL" });
+        var ferries = chart.Series.Add("Ferries");
+        ferries.Points.Add(new ChartLink("Norhaven", "Port Ell", 9));
+        ferries.Points.Add(new ChartLink("Norhaven", "Sund", 4));
+        ferries.Points.Add(new ChartLink("Port Ell", "Cape Om", 6));
+        ferries.Points.Add(new ChartLink("Sund", "Cape Om", 2));
+        ferries.Points.Add(new ChartLink("Sund", "Port Ell", 3));
+        break;
+      }
+      case ChartType.DotMap: {
+        chart.Title = "Trees counted";
+        chart.Series.Add("Island").Points.AddRange(Island());
+        chart.Series[0].IsVisibleInLegend = false;
+        for (var kind = 0; kind < 2; ++kind) {
+          var trees = chart.Series.Add(kind == 0 ? "Oaks" : "Pines");
+          double[] x = Bell(110, 44 + kind * 16, 10, 20 + kind), y = Bell(110, 58 - kind * 16, 10, 30 + kind);
+          for (var i = 0; i < x.Length; ++i)
+            trees.Points.AddXY(x[i], y[i]);
+        }
+
+        break;
+      }
+
+      case ChartType.Timeline: {
+        chart.Title = "Project";
+        chart.ShowLegend = false;
+        foreach (var (month, day, title, text) in new (int, int, string, string?)[] {
+                   (1, 12, "Kickoff", null), (2, 20, "Prototype", "runs on Linux"), (4, 3, "Review", null), (5, 18, "Beta", "40 testers"), (6, 4, "Freeze", null), (7, 1, "Release", "version 1.0"),
+                 }) {
+          var events = chart.Series.Count == 0 ? chart.Series.Add("Events") : chart.Series[0];
+          events.Points.Add(new TimelineEvent(new(2025, month, day), title, text));
+        }
+
+        break;
+      }
+      case ChartType.Gantt: {
+        chart.Title = "Building the house";
+        chart.ShowLegend = false;
+        var tasks = chart.Series.Add("Tasks").Points;
+        tasks.Add(new GanttTask("plan", "Plans", new(2025, 3, 3), new(2025, 3, 21)) { Progress = 100 });
+        tasks.Add(new GanttTask("base", "Foundation", new(2025, 3, 24), new(2025, 4, 11), "plan") { Progress = 100 });
+        tasks.Add(new GanttTask("walls", "Walls", new(2025, 4, 14), new(2025, 5, 16), "base") { Progress = 60 });
+        tasks.Add(new GanttTask("roof", "Roof", new(2025, 5, 12), new(2025, 6, 6), "walls") { Progress = 10 });
+        tasks.Add(new GanttTask("wires", "Wiring", new(2025, 5, 19), new(2025, 6, 13), "walls"));
+        tasks.Add(new GanttTask("done", "Handover", new(2025, 6, 20), new(2025, 6, 20), "roof", "wires"));
+        break;
+      }
+      case ChartType.CalendarHeatmap: {
+        chart.Title = "Commits per day";
+        var commits = chart.Series.Add("Commits");
+        var random = new Random(11);
+        for (var day = new DateTime(2025, 1, 1); day < new DateTime(2025, 6, 15); day = day.AddDays(1))
+          if (random.Next(5) > 0)
+            commits.Points.AddXY(day, (double)(day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? random.Next(4) : random.Next(3, 16)));
+        break;
+      }
+      case ChartType.Seasonal: {
+        chart.Title = "Power drawn, MWh, by month";
+        chart.XAxis.ScaleType = ChartScaleType.DateTime;
+        var noise = Bell(48, 0, 5, 21);
+        for (var house = 0; house < 2; ++house) {
+          var draw = chart.Series.Add(house == 0 ? "Hall 1" : "Hall 2");
+          for (var month = 0; month < 48; ++month)
+            draw.Points.AddXY(new DateTime(2021, 1, 1).AddMonths(month), 90 - house * 35 + (28 - house * 12) * Math.Cos((month - 0.5) / 6 * Math.PI) + noise[(month + house * 7) % 48]);
+        }
+
+        break;
+      }
+      case ChartType.Spiral: {
+        chart.Title = "Temperature, three years";
+        var degrees = chart.Series.Add("°C");
+        var noise = Bell(36, 0, 1.2, 8);
+        for (var month = 0; month < 36; ++month)
+          degrees.Points.AddXY(Months[month % 12], Math.Round(10 - 10 * Math.Cos(month / 6.0 * Math.PI) + noise[month], 1));
+        break;
+      }
+
+      case ChartType.Waterfall: {
+        chart.Title = "Result, million €";
+        chart.ShowLegend = false;
+        var items = chart.Series.Add("Result");
+        items.IsValueShownAsLabel = true;
+        items.Points.AddXY("Sales", 42);
+        items.Points.AddXY("Service", 11);
+        items.Points.Add(new ChartTotal("Income"));
+        items.Points.AddXY("Material", -19);
+        items.Points.AddXY("Wages", -14);
+        items.Points.AddXY("Tax", -5);
+        items.Points.Add(new ChartTotal("Profit"));
+        break;
+      }
+      case ChartType.Kagi:
+      case ChartType.Renko:
+      case ChartType.PointFigure: {
+        chart.Title = type switch { ChartType.Kagi => "Kagi", ChartType.Renko => "Renko", _ => "Point and figure" };
+        chart.ShowLegend = false;
+        chart.YAxis.IsStartedFromZero = false;
+        var price = chart.Series.Add("Price");
+        var steps = Bell(160, 0, 2.2, 14);
+        var last = 120d;
+        for (var day = 0; day < steps.Length; ++day)
+          price.Points.AddXY(new DateTime(2025, 1, 2).AddDays(day), last += steps[day] * 1.4 + Math.Sin(day / 5.0) * 1.5);
+        chart.XAxis.ScaleType = ChartScaleType.DateTime;
+        chart.XAxis.LabelStyle.Format = "MM/dd";
+        break;
+      }
+
+      case ChartType.Funnel:
+      case ChartType.Pyramid: {
+        chart.Title = type == ChartType.Funnel ? "From visit to order" : "Staff by level";
+        chart.ShowLegend = false;
+        var stages = type == ChartType.Funnel
+          ? Labelled(chart, "Visitors", ["Visit", "Product", "Basket", "Address", "Order"], 8400, 5200, 2100, 1300, 960)
+          : Labelled(chart, "People", ["Board", "Leads", "Seniors", "Staff"], 6, 14, 31, 58);
+        stages.IsValueShownAsLabel = true;
+        break;
+      }
+      case ChartType.Gauge:
+        chart.Title = "Load, %";
+        chart.ShowLegend = false;
+        chart.YAxis.StripLines.Add(new(0, 60, Color.FromArgb(46, 160, 87)));
+        chart.YAxis.StripLines.Add(new(60, 25, Color.FromArgb(230, 160, 30)));
+        chart.YAxis.StripLines.Add(new(85, 15, Color.FromArgb(208, 59, 59)));
+        Labelled(chart, "Load", ["Server"], 72);
+        break;
+      case ChartType.CircularGauge:
+        chart.Title = "Goals reached, %";
+        chart.ShowLegend = false;
+        Labelled(chart, "Goal", ["Sales", "Service", "Delivery"], 82, 64, 37);
+        break;
+      case ChartType.WordCloud: {
+        chart.Title = "Words in reviews";
+        var words = chart.Series.Add("Mentions");
+        string[] names = ["fast", "simple", "native", "stable", "small", "clean", "charts", "themes", "keyboard", "dark mode", "tables", "docs", "import", "layout", "printing", "touch", "fonts", "icons", "menus", "speed", "colour", "tests", "samples", "scaling"];
+        for (var i = 0; i < names.Length; ++i)
+          words.Points.AddXY(names[i], Math.Round(120 / Math.Pow(i + 1, 0.8)));
+        break;
+      }
+      case ChartType.Pictogram:
+        chart.Title = "Members by club";
+        chart.ShowLegend = false;
+        Labelled(chart, "Members", ["Rowing", "Chess", "Hiking", "Choir"], 87, 34, 62, 45).IsValueShownAsLabel = true;
+        break;
+      case ChartType.IconArray:
+        chart.Title = "Of 100 patients";
+        Labelled(chart, "Patients", ["Recovered", "Improved", "Unchanged"], 64, 25, 11);
+        break;
+      case ChartType.Venn:
+      case ChartType.EulerDiagram: {
+        chart.Title = type == ChartType.Venn ? "Languages spoken" : "Customers by product";
+        chart.ShowDataLabels = true;
+        string[] names = type == ChartType.Venn ? ["English", "French", "Spanish"] : ["Mail", "Office", "Cloud", "Phone"];
+        var sets = type == ChartType.Venn ? Labelled(chart, "People", names, 48, 31, 27) : Labelled(chart, "Customers", names, 520, 300, 140, 90);
+        if (type == ChartType.Venn) {
+          sets.Points.Add(new SetOverlap(14, names[0], names[1]));
+          sets.Points.Add(new SetOverlap(11, names[0], names[2]));
+          sets.Points.Add(new SetOverlap(9, names[1], names[2]));
+          sets.Points.Add(new SetOverlap(5, names));
+          break;
+        }
+
+        sets.Points.Add(new SetOverlap(130, names[0], names[1]));
+        sets.Points.Add(new SetOverlap(60, names[0], names[2]));
+        break;
+      }
     }
 
     return chart;
@@ -414,6 +634,21 @@ internal static class ChartSamples {
     foreach (var value in values)
       series.Points.AddY(value);
     return series;
+  }
+
+  /// <summary>The six districts of an island that does not exist, on a map from 0 to 100.</summary>
+  private static MapRegion[] Island(params double[] values) {
+    double Value(int index) => index < values.Length ? values[index] : 0;
+    PointF[] coast = [new(22, 78), new(40, 90), new(58, 86), new(76, 74), new(88, 60), new(84, 40), new(90, 22), new(70, 10), new(50, 16), new(30, 12), new(12, 28), new(18, 48), new(10, 62)];
+    PointF north = new(44, 64), south = new(56, 40);
+    return [
+      new("Northshore", Value(0), coast[12], coast[0], coast[1], north, coast[11]),
+      new("Eastcliff", Value(1), coast[1], coast[2], coast[3], north),
+      new("Portland", Value(2), coast[3], coast[4], coast[5], south, north),
+      new("Cape", Value(3), coast[5], coast[6], coast[7], coast[8], south),
+      new("Southmoor", Value(4), coast[8], coast[9], coast[10], south),
+      new("Westfield", Value(5), coast[10], coast[11], north, south),
+    ];
   }
 
   private static int[] Enumerable(int count) {
