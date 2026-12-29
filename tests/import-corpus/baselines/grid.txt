@@ -469,8 +469,10 @@ DataGridViewPaging/MainForm.Designer.cs | Form.Load | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | Form.Name | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | Form.StartPosition | Convert | 1
 DataGridViewPaging/MainForm.Designer.cs | Form.Text | Same | 1
+DataGridViewPaging/MainForm.Designer.cs | GroupBox | Adjusted | 1
 DataGridViewPaging/MainForm.Designer.cs | GroupBox.Location | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | GroupBox.Name | Same | 1
+DataGridViewPaging/MainForm.Designer.cs | GroupBox.Padding | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | GroupBox.Size | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | GroupBox.TabIndex | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | GroupBox.TabStop | Same | 1
@@ -521,6 +523,7 @@ DataGridViewPaging/MainForm.Designer.cs | this.groupBox1 | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.groupBox1.Controls.Add | Mapped | 2
 DataGridViewPaging/MainForm.Designer.cs | this.groupBox1.Location | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.groupBox1.Name | Mapped | 1
+DataGridViewPaging/MainForm.Designer.cs | this.groupBox1.Padding | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.groupBox1.PerformLayout | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.groupBox1.ResumeLayout | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.groupBox1.Size | Mapped | 1

@@ -72,6 +72,9 @@ public abstract partial class Control : IWin32Window {
 
     /// <summary><see cref="Margin"/> was assigned; a table with the cells of Windows Forms takes its default for one that was not.</summary>
     MarginAssigned = 1 << 21,
+
+    /// <summary>The children without an assigned <see cref="Margin"/> have the one of Windows Forms; see <see cref="ContainerSpacing"/>.</summary>
+    WindowsFormsChildSpacing = 1 << 22,
   }
 
   /// <summary>The bit position of the packed <see cref="AnchorStyles"/> flags inside <see cref="_state"/>.</summary>
@@ -490,22 +493,18 @@ public abstract partial class Control : IWin32Window {
   /// <summary>
   /// The spacing layout containers (<see cref="FlowLayoutPanel"/>, <see cref="TableLayoutPanel"/>)
   /// keep around this control. Plain containers position children by <see cref="Bounds"/> alone
-  /// and ignore it.
+  /// and count only the far edges' margins when they size themselves to their children. Zero until assigned, or what
+  /// Windows Forms starts with in a container whose <c>ChildSpacing</c> says so.
   /// </summary>
   public Padding Margin {
-    get => field;
+    get => (_state & State.MarginAssigned) == 0 && this.Parent is { GivesWindowsFormsMargins: true } ? this.WindowsFormsMargin : field;
     set {
-      if (field == value && (_state & State.MarginAssigned) != 0)
-        return;
-
+      var old = this.Margin;
       _state |= State.MarginAssigned;
-      if (field == value) {
-        if (this.Parent is TableLayoutPanel { CellLayout: TableLayoutPanelCellLayout.WindowsForms } table)
-          table.PerformLayout(this, nameof(this.Margin));
-        return;
-      }
-
       field = value;
+      if (old == value)
+        return;
+
       this.Parent?.OnChildLayoutChanged(this);
       this.OnMarginChanged(EventArgs.Empty);
     }
@@ -514,8 +513,21 @@ public abstract partial class Control : IWin32Window {
   /// <summary>The margin Windows Forms gives this kind of control where none is assigned.</summary>
   private protected virtual Padding WindowsFormsMargin => new(3);
 
-  /// <summary>The margin in a table with the cells of Windows Forms: the assigned one, else the default there.</summary>
-  internal Padding CellMargin => (_state & State.MarginAssigned) != 0 ? this.Margin : this.WindowsFormsMargin;
+  /// <summary>Whether children without an assigned <see cref="Margin"/> have the one of Windows Forms here.</summary>
+  private protected virtual bool GivesWindowsFormsMargins => (_state & State.WindowsFormsChildSpacing) != 0;
+
+  /// <summary>The store behind the containers' <c>ChildSpacing</c>.</summary>
+  private protected ContainerSpacing ChildSpacingCore {
+    get => (_state & State.WindowsFormsChildSpacing) != 0 ? ContainerSpacing.WindowsForms : ContainerSpacing.None;
+    set {
+      if (this.ChildSpacingCore == value)
+        return;
+
+      _state ^= State.WindowsFormsChildSpacing;
+      if (_controls is { Count: > 0 })
+        this.PerformLayout();
+    }
+  }
 
   /// <summary>
   /// The container edges this control is bound to, <see cref="AnchorStyles.Top"/> |
@@ -1938,10 +1950,8 @@ public abstract partial class Control : IWin32Window {
       this.MaximumSize = new(ScaleLength(maximum.Width, factor.Width), ScaleLength(maximum.Height, factor.Height));
 
     this.Bounds = bounds;
-    if ((_state & State.MarginAssigned) != 0)
-      this.Margin = ScalePadding(this.Margin, factor);
-    else if (this.Parent is TableLayoutPanel { CellLayout: TableLayoutPanelCellLayout.WindowsForms })
-      this.Margin = ScalePadding(this.WindowsFormsMargin, factor);
+    if (this.Margin is var margin && margin != default)
+      this.Margin = ScalePadding(margin, factor);
     this.Padding = ScalePadding(this.Padding, factor);
   }
 
@@ -3133,11 +3143,14 @@ public abstract partial class Control : IWin32Window {
       if ((anchor & AnchorStyles.Bottom) != 0)
         anchored.Height = Math.Max(anchored.Height, display.Height);
       else
-        anchored.Height = Math.Max(anchored.Height, bounds.Bottom + margin.Bottom - display.Y);
+        anchored.Height = Math.Max(anchored.Height, bounds.Bottom + margin.Bottom - this.MeasuredFrom(display));
     }
 
     return new(Math.Max(docked.Width, anchored.Width) + chrome.Width, Math.Max(docked.Height, anchored.Height) + chrome.Height);
   }
+
+  /// <summary>Where <see cref="MeasureChildren"/> counts the undocked children's height from: the top of <paramref name="display"/>.</summary>
+  private protected virtual int MeasuredFrom(Rectangle display) => display.Y;
 
   /// <summary>
   /// Whether the control's height follows the width it is given — an auto-sized label that word-wraps.

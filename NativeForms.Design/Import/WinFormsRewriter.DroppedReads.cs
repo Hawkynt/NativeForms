@@ -23,6 +23,7 @@ internal sealed partial class WinFormsRewriter {
     if (_initializing || !IsRead(node))
       return null;
 
+    this.MarginRead(node, name);
     var symbol = model.GetSymbolInfo(node).Symbol;
     // Without the reference pack only a member of a designer field is known to be one.
     if (symbol is null ? receiver is null : !IsFormsProperty(symbol))

@@ -26,6 +26,7 @@ form.Controls.Add(panel);
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `AutoSize` / `AutoSizeMode` | `bool` / `AutoSizeMode` | `false` / `GrowOnly` | As on [`Panel`](panel.md), measured by the flow: given no width (a free-standing panel) every child stays on one line, as in Windows Forms; docked Top/Bottom/Fill or anchored Left and Right, the flow wraps at the width it gets and the height follows. Auto-sized children flow at the size they fit their content to |
+| `ChildSpacing` | `ContainerSpacing` | `None` | The margins of children none was assigned: none, or those of Windows Forms (`WindowsForms`: 3 on every side for most), as on every [`Panel`](panel.md). |
 | `FlowDirection` | `FlowDirection` | `LeftToRight` | The edge children flow from and the axis they advance along; changing it re-flows. |
 | `WrapContents` | `bool` | `true` | Whether the flow wraps at the client edge; off keeps a single row or column. |
 
@@ -61,5 +62,9 @@ common members of [`Control`](control.md).
 
 - **A child's `Anchor` is ignored inside the flow** (WinForms uses it for cross-axis alignment and
   stretching within a row/column); every child keeps its own `Size` at the flow position.
-- The container's `Padding` insets the flow area exactly like WinForms; `FlowDirection`/`WrapContents`
+- **Children start without a margin** (WinForms gives most 3 on every side). `ChildSpacing = ContainerSpacing.WindowsForms`
+  spaces them as WinForms does; converted forms use it.
+- **A flow break also counts with `WrapContents` off**, where WinForms ignores it.
+- The container's `Padding` insets the flow area like WinForms, but `RightToLeft` and `BottomUp` flows start at the padded
+  edge, where WinForms shifts them by the left or top padding once more; `FlowDirection`/`WrapContents`
   match.

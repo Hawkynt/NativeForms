@@ -2736,6 +2736,12 @@ style, #1083). The rewrite sets `CellLayout = TableLayoutPanelCellLayout.Windows
 designer's statement, in the object initializer in code, and as `DefaultCellLayout` in a class derived from it. Code that
 adds children or styles later needs nothing further. See [the control's page](controls/tablelayoutpanel.md#cells-as-in-windows-forms).
 
+The margins children start with differ the same way (#1139): 3 on every side in WinForms, none in the toolkit. The rewrite
+sets `ChildSpacing = ContainerSpacing.WindowsForms` where a `FlowLayoutPanel` or a `GroupBox` is created (as above, with
+`DefaultChildSpacing` in a derived class), and after the statement that turns on the `AutoSize` of a panel, a user control
+or a form, the only place where those count margins. A child added later has its WinForms margin there too, and reads it. A
+`GroupBox` also gets its `Padding` of 3. Elsewhere a `Margin` nobody assigned reads 0: each read in code is a report entry.
+
 Left as documented differences, not written out: `MonthCalendar.FirstDayOfWeek` (WinForms follows the locale), `PictureBox.ErrorImage`
 and `InitialImage` (WinForms' built-in bitmaps have no toolkit counterpart), theme colours where WinForms reports
 system colours (`TreeView.LineColor`, the calendar and tool tip colours), `RichTextBox.MaxLength` (both
