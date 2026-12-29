@@ -95,7 +95,7 @@ Shapes and labels follow `ChartSeries.Options`:
 | `PieStartAngle`, `PieDrawingStyle`, `PieLabelStyle`, `PieLineColor`, `LabelsRadialLineSize`, `LabelsHorizontalLineSize`, `Exploded`, `HoleRatio` | Turn, shading, labels beside the pie, slices pulled out, the hole of a donut. |
 | `CollectedThreshold`, `CollectedLabel`, `CollectedLegendText`, `CollectedColor`, `CollectedToolTip`, `CollectedSliceExploded` | Small slices drawn as one. |
 | `BubbleMaxSize`, `BubbleMinSize`, `BubbleScaleMin`, `BubbleScaleMax`, `BubbleUseSizeForLabel` | How large bubbles are. |
-| `RadarDrawingStyle`, `RoundWeb` | A radar's series as area, line or markers; round rings. |
+| `RadarDrawingStyle`, `RoundWeb`, `CircularLabelsStyle` | The series of a radar as area, line or markers, of a polar chart as line or markers; round or straight rings; names level, along the circle or along the spokes. |
 | `BoxPlotSeries`, `BoxPlotPercentile`, `BoxPlotWhiskerPercentile`, `ShowAverage`, `ShowMedian`, `ShowUnusualValues` | Boxes worked out from other series, and what they show. |
 | `ErrorBarSeries`, `ErrorBarType`, `ErrorBarAmount`, `ErrorBarStyle`, `ErrorBarCenterMarkerStyle`, `ErrorBarCenterLine` | Whose values error bars stand on, how long they are (`FixedValue`, `Percentage`, `StandardDeviation`, `StandardError`), which half shows, and what marks the value. |
 
@@ -165,6 +165,7 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `Dumbbell` | One row per category, the dots of all series joined from lowest to highest. | |
 | `Bullet` | A bar against a target over bands of ranges; without ranges no bands. | value, target, end of each range… |
 | `Radar` | A polygon per series over one spoke per category. | |
+| `Polar` | Points by angle (X, clockwise from the top) and distance, joined by an open line. The range of the category axis is the whole circle, 0 to 360 by default, its `Crossing` the direction of 0, its `Interval` the step of the spokes. | |
 | `PolarArea`, `Nightingale` | Slices of equal angle: the radius or the area follows the value. | |
 | `RangePlot` | A capped line per point with a dot at an optional middle. | low, high, middle |
 | `RangeColumn`, `RangeBar` | Bars from one value to another, upright or lying; several points may share a category. | from, to |
@@ -374,16 +375,15 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | `BorderDashStyle.NotSet` hides a line, whatever its width | A line shows when its `BorderWidth` is not 0; the importer sets 1 where a dash style was set without a width |
 | `BorderSkin.BorderDashStyle` | Not available: the line around a skin is solid |
 | `BackImage`, `MarkerImage`, `LegendCell.Image` from a web address | A name in `Images` or a file; what cannot be read is left out instead of an exception |
-| Custom properties of stock, funnel, pyramid and polar charts, `CircularLabelsStyle` | Kept, but without effect so far; the import report names them |
-| `DoughnutRadius`, `AreaDrawingStyle=Circle` | `Options.HoleRatio`, `Options.RoundWeb` |
+| Custom properties of stock, funnel and pyramid charts | Kept, but without effect so far; the import report names them |
+| `DoughnutRadius`, `AreaDrawingStyle=Circle`, `PolarDrawingStyle` | `Options.HoleRatio`, `Options.RoundWeb` (a radar without it has a straight web, there a round one), `Options.RadarDrawingStyle` |
 | `PriceUpColor`, `PriceDownColor`, `NumberOfLinesInBreak` | `Options.RisingColor`, `Options.FallingColor`, `Options.LinesInBreak` |
 | `ErrorBarType=StandardError(2)` | `Options.ErrorBarType` and `ErrorBarAmount`. The standard error is worked out as there, from the squares of the values and not of their distances from the mean |
 | `PrintingManager` | `ChartPrinting` |
-| `ChartSerializer.Format` | Left out: files are always XML. `Polar` in a file is a value the charts do not know yet |
+| `ChartSerializer.Format` | Left out: files are always XML |
 | `SaveImage(stream, ImageFormat)` | `SaveImage(stream, (picture, stream) => …)` with an encoder of the caller's |
 | `ChartImageFormat.EmfPlus`, `EmfDual` | `Emf`, which every reader of metafiles knows |
 | `AllowTextEditing` of annotations | Not available yet |
-| The polar type | Not available yet |
 | `DataManipulator.FinancialFormula`, `ExportSeriesValues`, the tests and distributions of `Statistics` | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and

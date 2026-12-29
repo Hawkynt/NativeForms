@@ -107,6 +107,21 @@ public enum ChartErrorBarStyle : byte {
   LowerError,
 }
 
+/// <summary>How the names around a radar or polar chart stand.</summary>
+public enum ChartCircularLabelsStyle : byte {
+  /// <summary>Level, or along the spokes where there are more than 30.</summary>
+  Auto,
+
+  /// <summary>Level.</summary>
+  Horizontal,
+
+  /// <summary>Along the circle.</summary>
+  Circular,
+
+  /// <summary>Along the spokes.</summary>
+  Radial,
+}
+
 /// <summary>How the series of a radar are drawn.</summary>
 public enum ChartRadarDrawingStyle : byte {
   /// <summary>Filled, with an outline.</summary>
@@ -265,14 +280,20 @@ public sealed partial class ChartSeriesOptions {
     set => this.Set(ref field, value);
   }
 
-  /// <summary>How a radar draws the series.</summary>
+  /// <summary>How a radar draws the series; a polar chart draws markers with <see cref="ChartRadarDrawingStyle.Marker"/> and an open line otherwise.</summary>
   public ChartRadarDrawingStyle RadarDrawingStyle {
     get => field;
     set => this.Set(ref field, value);
   }
 
-  /// <summary>Whether the web of a radar has round rings instead of straight ones.</summary>
-  public bool RoundWeb {
+  /// <summary>Whether the web of a radar or polar chart has round rings or straight ones; <see langword="null"/> (the default) is straight for a radar, round for a polar chart.</summary>
+  public bool? RoundWeb {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>How the names around a radar or polar chart stand.</summary>
+  public ChartCircularLabelsStyle CircularLabelsStyle {
     get => field;
     set => this.Set(ref field, value);
   }

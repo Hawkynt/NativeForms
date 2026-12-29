@@ -26,6 +26,7 @@ public sealed class ChartShapes {
     public Color Color;
     public Rectangle Box;
     public ContentAlignment Alignment;
+    public int Angle;
   }
 
   /// <summary>The longest arc one polygon edge spans, in degrees.</summary>
@@ -231,6 +232,14 @@ public sealed class ChartShapes {
     _labels[_labelCount++] = new() { Text = text, Font = font, Color = color, Box = box, Alignment = alignment };
   }
 
+  /// <summary>Adds a text turned by <paramref name="angle"/> degrees clockwise about the middle of the box around it.</summary>
+  internal void TurnedText(string text, Font font, Color color, Rectangle box, int angle) {
+    var before = _labelCount;
+    this.Text(text, font, color, box);
+    if (_labelCount > before)
+      _labels[before].Angle = angle;
+  }
+
   private void Add(in Shape shape) {
     Grow(ref _shapes, _shapeCount + 1);
     ref var added = ref _shapes[_shapeCount++];
@@ -319,7 +328,10 @@ public sealed class ChartShapes {
 
     for (var i = 0; i < _labelCount; ++i) {
       ref readonly var label = ref _labels[i];
-      graphics.DrawText(label.Text, label.Font, label.Color, label.Box, label.Alignment, TextTrimming.Ellipsis);
+      if (label.Angle != 0)
+        Chart.PaintTurned(graphics, label.Text, label.Font, label.Color, label.Box, label.Angle);
+      else
+        graphics.DrawText(label.Text, label.Font, label.Color, label.Box, label.Alignment, TextTrimming.Ellipsis);
     }
   }
 

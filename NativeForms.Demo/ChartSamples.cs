@@ -10,7 +10,7 @@ internal static class ChartSamples {
     ("Comparison", [
       ChartType.DivergingStackedBar, ChartType.Lollipop, ChartType.DotPlot, ChartType.Dumbbell, ChartType.Bullet,
       ChartType.Radar, ChartType.PolarArea, ChartType.Nightingale, ChartType.RangePlot, ChartType.SmallMultiples,
-      ChartType.RangeColumn, ChartType.RangeBar,
+      ChartType.RangeColumn, ChartType.RangeBar, ChartType.Polar,
     ]),
     ("Trend", [
       ChartType.StreamGraph, ChartType.Sparkline, ChartType.RangeArea, ChartType.BumpArea, ChartType.Barcode,
@@ -105,6 +105,17 @@ internal static class ChartSamples {
         double[] low = [-2, -1, 2, 5, 9, 12, 14], high = [4, 6, 11, 16, 20, 24, 26];
         for (var i = 0; i < low.Length; ++i)
           range.Points.AddXY(Months[i], low[i], high[i], (low[i] + high[i]) / 2);
+        break;
+      }
+      case ChartType.Polar: {
+        chart.Title = "Aerial, dB over angle";
+        ChartSeries front = chart.Series.Add("Front"), rear = chart.Series.Add("Rear");
+        for (var angle = 0; angle <= 360; angle += 10) {
+          var radians = angle * Math.PI / 180;
+          front.Points.AddXY(angle, Math.Round(12 + 11 * Math.Cos(radians), 2));
+          rear.Points.AddXY(angle, Math.Round(8 * Math.Abs(Math.Sin(2 * radians)), 2));
+        }
+
         break;
       }
       case ChartType.RangeColumn: {

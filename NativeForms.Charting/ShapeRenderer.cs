@@ -89,6 +89,13 @@ public abstract class ShapeRenderer : ChartRenderer {
 
   internal static bool Shown(ChartPoint point) => IsShown(point);
 
+  internal static void MeasureEvery(ChartRenderContext context, ref double min, ref double max) {
+    MeasureAllValues(context, ChartAxisType.Primary, ref min, ref max);
+    MeasureAllValues(context, ChartAxisType.Secondary, ref min, ref max);
+  }
+
+  internal static (double Min, double Max, double Interval) ScaleOfRadius(ChartRenderContext context, double min, double max) => RadialScale(context, min, max);
+
   internal static Color ShadeOf(ChartRenderContext context, Color color, double share) => Shade(context, color, share);
 
   internal static Color SurfaceOf(ChartRenderContext context) => Surface(context);

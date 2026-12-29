@@ -2765,7 +2765,9 @@ strategy (may differ per platform; note exceptions inline).
     `PriceUpColor` as `RisingColor` (`LineBreakChartTests`)
   - [x] Error bars (#1098): own bounds, or those of another series with the amounts of DataVisualization, on its columns and
     axes; half bars, caps, markers (`ErrorBarChartTests`)
-  - [ ] Custom properties of stock, funnel, pyramid and polar charts (#1098)
+  - [x] Polar charts (#1098): angle and distance with the range, direction and spokes of DataVisualization, round or straight
+    webs, names level, along the circle or the spokes, also for a radar (`PolarChartTests`)
+  - [ ] Custom properties of stock, funnel and pyramid charts (#1098)
   - [x] Series on `X2Axis` with a scale of its own (#1098): `ChartSeries.XAxisType`; range, categories, dates, zoom, grid and
     strip lines per category axis, at no cost while no series is on it (`ChartSecondXAxisTests`)
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot

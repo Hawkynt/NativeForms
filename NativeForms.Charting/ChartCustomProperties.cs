@@ -145,11 +145,14 @@ internal sealed class ChartCustomProperties {
       case "COLLECTEDSLICEEXPLODED":
         options.CollectedSliceExploded = Is(value, "True");
         break;
-      case "RADARDRAWINGSTYLE":
+      case "RADARDRAWINGSTYLE" or "POLARDRAWINGSTYLE":
         options.RadarDrawingStyle = Enum(value, standard.RadarDrawingStyle);
         break;
       case "AREADRAWINGSTYLE":
-        options.RoundWeb = Is(value, "Circle");
+        options.RoundWeb = Is(value, "Circle") ? true : Is(value, "Polygon") ? false : null;
+        break;
+      case "CIRCULARLABELSSTYLE":
+        options.CircularLabelsStyle = Enum(value, standard.CircularLabelsStyle);
         break;
       case "BUBBLEMAXSIZE":
         options.BubbleMaxSize = Number(value, standard.BubbleMaxSize);

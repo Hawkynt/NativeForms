@@ -313,6 +313,9 @@ public enum ChartType {
 
   /// <summary>How far values may be off: a line with caps (<c>YValues</c>: value, lower, upper), or worked out from another series.</summary>
   ErrorBar,
+
+  /// <summary>Points by angle (X, clockwise from the top) and distance (Y), joined by a line.</summary>
+  Polar,
 }
 
 /// <summary>The shape drawn at a data point.</summary>
