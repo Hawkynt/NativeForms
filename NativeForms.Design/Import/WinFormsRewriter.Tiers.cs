@@ -80,6 +80,13 @@ internal sealed partial class WinFormsRewriter {
     return null;
   }
 
+  /// <summary>Reports a switch NativeForms keeps without its effect (<see cref="WinFormsMemberMap.Loss"/>) where it may be on.</summary>
+  private void NoteLoss(AssignmentExpressionSyntax node) {
+    if (this.Charting && !node.Right.IsKind(SyntaxKind.FalseLiteralExpression) && Member(node.Left) is var (receiver, name, member)
+        && this.TierOwner(receiver, member, model.GetSymbolInfo(member).Symbol) is { } owner && Mapping.FindProperty(owner, name)?.Loss is { } loss)
+      this.Record(node, $"{Simple(owner)}.{name}", loss, MigrationOutcome.Fallback);
+  }
+
   /// <summary>
   /// Whether the statement assigns a property the mapping drops (#626: <c>DataGridView.ImeMode</c> in a user
   /// control's constructor), or subscribes or unsubscribes an event it drops (#770: <c>MenuStart += …</c>, with or
@@ -90,7 +97,7 @@ internal sealed partial class WinFormsRewriter {
   private bool IsDroppedAssignment(ExpressionStatementSyntax statement) {
     if (statement.Expression is not AssignmentExpressionSyntax { Left: var left, Right: var value } assignment
         || Member(left) is not var (receiver, name, node)
-        || receiver is not null && !IsPure(receiver))
+        || receiver is not null && !IsPure(receiver) && !this.IsChartElement(receiver))
       return false;
 
     var subscription = assignment.Kind() is SyntaxKind.AddAssignmentExpression or SyntaxKind.SubtractAssignmentExpression;

@@ -2608,6 +2608,11 @@ strategy (may differ per platform; note exceptions inline).
       the next box, the diagram control #556, the import of the FrameworkExtensions charts #557. The WinForms
       importer converts DataVisualization charts, restoring their defaults, and swaps the package
       (`WinFormsConversionTests`, `WinFormsTierTests`); the designer lists and round-trips `Chart`
+  - [x] `ChartArea.Area3DStyle` (#1096): every 3-D setting of DataVisualization with its default and range, created
+        with the first access only, so imported values survive (`ChartArea3DStyleTests`, `WinFormsConversionTests`).
+        The importer reports a fallback only where `Enable3D` may be on
+  - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,
+        perspective and walls; a flat chart pays nothing for it. Flat until then
 - [x] Chart families (owner, #555) — the other renderer families of FrameworkExtensions' `AdvancedChart`,
       in the same package and model. A `ShapeRenderer` lays its series out as `ChartShapes` (rectangles,
       ellipses, polygons, lines, texts, each naming its series and point); drawing, hover, selection and

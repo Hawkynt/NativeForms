@@ -2377,6 +2377,37 @@ internal sealed class WinFormsConversionTests {
     }
     """;
 
+  // #1096: the settings are kept, the area is drawn flat so far.
+  [Test]
+  public void Given_a_chart_with_3D_settings_Then_they_are_kept_and_only_a_3D_area_is_a_loss() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("        chartArea1.Name = \"ChartArea1\";", """
+                chartArea1.Area3DStyle.Enable3D = false;
+                chartArea1.Area3DStyle.Inclination = 38;
+                chartArea1.Area3DStyle.LightStyle = System.Windows.Forms.DataVisualization.Charting.LightStyle.Realistic;
+                series1.YValuesPerPoint = 2;
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.ChartAreas["ChartArea1"].Area3DStyle.Rotation = 20;
+            chart1.ChartAreas[0].Area3DStyle.Enable3D = Text.Contains("3-D");
+            if (chart1.ChartAreas[0].Area3DStyle.Enable3D) chart1.ChartAreas[0].Area3DStyle.Rotation += 10;
+            chart1.Series[0].YValuesPerPoint = 4;
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    var all = string.Join("\n", result.Files.Values);
+    var losses = result.Report.Items.Where(i => i.Outcome == MigrationOutcome.Fallback).ToList();
+    Assert.Multiple(() => {
+      Assert.That(all, Does.Contain("chartArea1.Area3DStyle.Inclination = 38;").And.Contain("Hawkynt.NativeForms.Charting.ChartLightStyle.Realistic")
+        .And.Contain("Area3DStyle.Rotation = 20;").And.Contain("Area3DStyle.Rotation += 10;"));
+      Assert.That(all, Does.Not.Contain("YValuesPerPoint").And.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(losses.Select(i => i.Item), Is.EqualTo(new[] { "ChartArea3DStyle.Enable3D" }), "only where it may be on");
+      Assert.That(losses.Select(i => i.Detail), Has.All.Contains("drawn flat"));
+    });
+  }
+
   [Test]
   public void DataVisualization_chart_converts_to_the_charting_package_and_reopens() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {

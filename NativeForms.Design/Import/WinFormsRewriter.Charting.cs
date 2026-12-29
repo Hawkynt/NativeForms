@@ -82,6 +82,7 @@ internal sealed partial class WinFormsRewriter {
     ("Chart", "Legends") => "Legend[]",
     ("Chart", "Titles") => "Title[]",
     ("ChartArea", "AxisX" or "AxisY" or "AxisX2" or "AxisY2") => "Axis",
+    ("ChartArea", "Area3DStyle") => "ChartArea3DStyle",
     ("ChartArea", "Position" or "InnerPlotPosition") => "ElementPosition",
     ("Axis", "StripLines") => "StripLine[]",
     ("Axis", "MajorGrid" or "MinorGrid") => "Grid",
@@ -89,6 +90,15 @@ internal sealed partial class WinFormsRewriter {
     ("Series", "Points") => "DataPoint[]",
     _ => null,
   };
+
+  /// <summary>
+  /// A chart element named by indexing the chart's collections with values (<c>chart1.ChartAreas["Default"].AxisX</c>):
+  /// getting it changes nothing, so a dropped setting on it can go whole.
+  /// </summary>
+  private bool IsChartElement(ExpressionSyntax receiver)
+    => this.Charting && this.ChartingType(receiver) is not null
+      && receiver.DescendantNodesAndSelf().All(static n => n is not (InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax or AssignmentExpressionSyntax or AwaitExpressionSyntax
+        or PostfixUnaryExpressionSyntax or PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression }));
 
   /// <summary>The owner of a chart member for the tier rules, or <see langword="null"/>.</summary>
   private string? ChartingOwner(ExpressionSyntax expression)
