@@ -358,14 +358,9 @@ ChartControl.Designer.cs | Form.Name | Same | 1
 ChartControl.Designer.cs | Form.StartPosition | Convert | 1
 ChartControl.Designer.cs | Form.Text | Same | 1
 ChartControl.Designer.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
-ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartArea... | NeedsAttention | 4
 ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid | Adjusted | 4
-ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.DataPoint... | NeedsAttention | 23
-ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Legend le... | NeedsAttention | 4
 ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.MarkerStyle.Circle | Adjusted | 1
-ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Series se... | NeedsAttention | 7
 ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Pie | Adjusted | 1
-ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Title tit... | NeedsAttention | 4
 ChartControl.Designer.cs | chart1.BeginInit | Adjusted | 1
 ChartControl.Designer.cs | chart1.EndInit | Adjusted | 1
 ChartControl.Designer.cs | chart2.BeginInit | Adjusted | 1
@@ -537,26 +532,12 @@ ChartControl.Designer.cs | series3.ChartArea | Mapped | 1
 ChartControl.Designer.cs | series3.Legend | Mapped | 1
 ChartControl.Designer.cs | series3.Name | Mapped | 1
 ChartControl.Designer.cs | series3.Points.Add | Mapped | 7
-ChartControl.Designer.cs | series3.Points.Add(dataPoint1); | NeedsAttention | 1
-ChartControl.Designer.cs | series3.Points.Add(dataPoint2); | NeedsAttention | 1
-ChartControl.Designer.cs | series3.Points.Add(dataPoint3); | NeedsAttention | 1
-ChartControl.Designer.cs | series3.Points.Add(dataPoint4); | NeedsAttention | 1
-ChartControl.Designer.cs | series3.Points.Add(dataPoint5); | NeedsAttention | 1
-ChartControl.Designer.cs | series3.Points.Add(dataPoint6); | NeedsAttention | 1
-ChartControl.Designer.cs | series3.Points.Add(dataPoint7); | NeedsAttention | 1
 ChartControl.Designer.cs | series3.XValueType | Mapped | 1
 ChartControl.Designer.cs | series4.BorderColor | Mapped | 1
 ChartControl.Designer.cs | series4.ChartArea | Mapped | 1
 ChartControl.Designer.cs | series4.Legend | Mapped | 1
 ChartControl.Designer.cs | series4.Name | Mapped | 1
 ChartControl.Designer.cs | series4.Points.Add | Mapped | 7
-ChartControl.Designer.cs | series4.Points.Add(dataPoint10); | NeedsAttention | 1
-ChartControl.Designer.cs | series4.Points.Add(dataPoint11); | NeedsAttention | 1
-ChartControl.Designer.cs | series4.Points.Add(dataPoint12); | NeedsAttention | 1
-ChartControl.Designer.cs | series4.Points.Add(dataPoint13); | NeedsAttention | 1
-ChartControl.Designer.cs | series4.Points.Add(dataPoint14); | NeedsAttention | 1
-ChartControl.Designer.cs | series4.Points.Add(dataPoint8); | NeedsAttention | 1
-ChartControl.Designer.cs | series4.Points.Add(dataPoint9); | NeedsAttention | 1
 ChartControl.Designer.cs | series4.XValueType | Mapped | 1
 ChartControl.Designer.cs | series5.BorderColor | Mapped | 1
 ChartControl.Designer.cs | series5.ChartArea | Mapped | 1
@@ -583,15 +564,6 @@ ChartControl.Designer.cs | series7.Legend | Mapped | 1
 ChartControl.Designer.cs | series7.MarkerStyle | Mapped | 1
 ChartControl.Designer.cs | series7.Name | Mapped | 1
 ChartControl.Designer.cs | series7.Points.Add | Mapped | 9
-ChartControl.Designer.cs | series7.Points.Add(dataPoint15); | NeedsAttention | 1
-ChartControl.Designer.cs | series7.Points.Add(dataPoint16); | NeedsAttention | 1
-ChartControl.Designer.cs | series7.Points.Add(dataPoint17); | NeedsAttention | 1
-ChartControl.Designer.cs | series7.Points.Add(dataPoint18); | NeedsAttention | 1
-ChartControl.Designer.cs | series7.Points.Add(dataPoint19); | NeedsAttention | 1
-ChartControl.Designer.cs | series7.Points.Add(dataPoint20); | NeedsAttention | 1
-ChartControl.Designer.cs | series7.Points.Add(dataPoint21); | NeedsAttention | 1
-ChartControl.Designer.cs | series7.Points.Add(dataPoint22); | NeedsAttention | 1
-ChartControl.Designer.cs | series7.Points.Add(dataPoint23); | NeedsAttention | 1
 ChartControl.Designer.cs | series7.XValueType | Mapped | 1
 ChartControl.Designer.cs | series7.YValueType | Mapped | 1
 ChartControl.Designer.cs | source | Chart | 4
@@ -1428,7 +1400,6 @@ DataGridViewTest.Designer.cs | NumericUpDown.TabIndex | Same | 1
 DataGridViewTest.Designer.cs | NumericUpDown.TextAlign | Convert | 1
 DataGridViewTest.Designer.cs | NumericUpDown.Value | Same | 1
 DataGridViewTest.Designer.cs | NumericUpDown.ValueChanged | Same | 1
-DataGridViewTest.Designer.cs | System.Windows.Forms.DataGridViewCellStyle dataGridViewCe... | NeedsAttention | 2
 DataGridViewTest.Designer.cs | System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft | Adjusted | 2
 DataGridViewTest.Designer.cs | System.Windows.Forms.HorizontalAlignment.Right | Adjusted | 1
 DataGridViewTest.Designer.cs | UseColumnTextForButtonValue | Adjusted | 1
@@ -2551,7 +2522,6 @@ ListViewTest.Designer.cs | field columnHeader2 | Adjusted | 1
 ListViewTest.Designer.cs | listView1.UseCompatibleStateImageBehavior | Adjusted | 1
 ListViewTest.Designer.cs | placeholder | CloneTestListView | 1
 ListViewTest.Designer.cs | resources.ApplyResources | Mapped | 2
-ListViewTest.Designer.cs | resources.ApplyResources(this, "$this"); | NeedsAttention | 1
 ListViewTest.Designer.cs | source | Button | 3
 ListViewTest.Designer.cs | source | CloneTestListView | 1
 ListViewTest.Designer.cs | source | Form | 1
@@ -4131,15 +4101,6 @@ ScrollableControls.Designer.cs | TextBox.Size | Same | 1
 ScrollableControls.Designer.cs | TextBox.TabIndex | Same | 1
 ScrollableControls.Designer.cs | TextBox.Text | Same | 1
 ScrollableControls.Designer.cs | TextBox.WordWrap | Same | 1
-ScrollableControls.Designer.cs | TreeNode treeNode1 = new TreeNode("Node8"); | NeedsAttention | 1
-ScrollableControls.Designer.cs | TreeNode treeNode2 = new TreeNode("Node7", new TreeNode[]... | NeedsAttention | 1
-ScrollableControls.Designer.cs | TreeNode treeNode3 = new TreeNode("Node6", new TreeNode[]... | NeedsAttention | 1
-ScrollableControls.Designer.cs | TreeNode treeNode4 = new TreeNode("Node5", new TreeNode[]... | NeedsAttention | 1
-ScrollableControls.Designer.cs | TreeNode treeNode5 = new TreeNode("Node4", new TreeNode[]... | NeedsAttention | 1
-ScrollableControls.Designer.cs | TreeNode treeNode6 = new TreeNode("Node3", new TreeNode[]... | NeedsAttention | 1
-ScrollableControls.Designer.cs | TreeNode treeNode7 = new TreeNode("Node2", new TreeNode[]... | NeedsAttention | 1
-ScrollableControls.Designer.cs | TreeNode treeNode8 = new TreeNode("Node1", new TreeNode[]... | NeedsAttention | 1
-ScrollableControls.Designer.cs | TreeNode treeNode9 = new TreeNode("Node0", new TreeNode[]... | NeedsAttention | 1
 ScrollableControls.Designer.cs | TreeView.Location | Same | 1
 ScrollableControls.Designer.cs | TreeView.Name | Same | 1
 ScrollableControls.Designer.cs | TreeView.Size | Same | 1
@@ -5394,7 +5355,6 @@ TreeViewTest.Designer.cs | TreeView.ShowNodeToolTips | Same | 1
 TreeViewTest.Designer.cs | component | ImageList | 1
 TreeViewTest.Designer.cs | component | TreeView | 1
 TreeViewTest.Designer.cs | resources.ApplyResources | Mapped | 2
-TreeViewTest.Designer.cs | resources.ApplyResources(this, "$this"); | NeedsAttention | 1
 TreeViewTest.Designer.cs | source | Form | 1
 TreeViewTest.Designer.cs | source | ImageList | 1
 TreeViewTest.Designer.cs | source | TreeView | 1

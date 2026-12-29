@@ -1,4 +1,4 @@
-Class1.cs | CS0234 | NeedsAttention | 1
+Class1.cs | System.Windows.Forms | Adjusted | 1
 Class1.cs | UnPackMod.UnPackMod | Adjusted | 1
 Forms/Extras.Designer.cs | CS0234 | NeedsAttention | 1
 Forms/Extras.Designer.cs | Dispose(bool) | Adjusted | 1
@@ -1999,6 +1999,7 @@ My Project/Resources.resx | paypal | Adjusted | 1
 My Project/Settings.settings | MySettings | Adjusted | 1
 ORCT2ModPacker.csproj | AssemblyInfo | Adjusted | 1
 ORCT2ModPacker.csproj | AssemblyVersion | Adjusted | 1
+ORCT2ModPacker.csproj | Hawkynt.NativeForms | Adjusted | 1
 ORCT2ModPacker.csproj | Import | Adjusted | 2
 ORCT2ModPacker.csproj | My Project/Settings.Designer.cs | Adjusted | 1
 ORCT2ModPacker.csproj | Project | Adjusted | 1

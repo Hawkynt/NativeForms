@@ -95,7 +95,7 @@ Inherits `DataGridView`. Implements `IBindableComponent`, `IDisposable`, `IDropT
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `DataGrid` | `DataGrid()` | An empty grid with a caption. |
-| `AllowNavigation` | `bool AllowNavigation { get; set; }` | Whether the user could navigate to related rows; the grid shows none. |
+| `AllowNavigation` | `bool AllowNavigation { get; set; }` | Whether the user can navigate to related rows: rows with relations can be expanded to show links to them. |
 | `AllowSorting` | `bool AllowSorting { get; set; }` | Whether a click on a column's header sorts a table without a style of its own. |
 | `AlternatingBackColor` | `Color AlternatingBackColor { get; set; }` | The background of every second row. |
 | `BackColor` | `Color BackColor { get; set; }` | The background of the rows. |
@@ -118,13 +118,13 @@ Inherits `DataGridView`. Implements `IBindableComponent`, `IDisposable`, `IDropT
 | `HorizScrollBar` | `protected ScrollBar HorizScrollBar { get; }` | The horizontal scroll position as a scroll bar, in pixels. The grid draws its own bar; this one is not on the screen. |
 | `Item` | `object this[DataGridCell cell] { get; set; }` | The value of a cell. |
 | `Item` | `object this[int rowIndex, int columnIndex] { get; set; }` | The value of a cell. |
-| `LinkColor` | `Color LinkColor { get; set; }` | The colour of the links to related rows, which the grid does not show. |
-| `LinkHoverColor` | `Color LinkHoverColor { get; set; }` | The colour of a link under the pointer; the grid shows none. |
+| `LinkColor` | `Color LinkColor { get; set; }` | The colour of the links to related rows. |
+| `LinkHoverColor` | `Color LinkHoverColor { get; set; }` | The colour of a link under the pointer; `LinkColor` until it is set. |
 | `ListManager` | `protected CurrencyManager ListManager { get; set; }` | The rows shown and which of them is current, shared with the other controls bound to the list. |
-| `ParentRowsBackColor` | `Color ParentRowsBackColor { get; set; }` | The background of parent rows, which the grid does not show. |
-| `ParentRowsForeColor` | `Color ParentRowsForeColor { get; set; }` | The text colour of parent rows, which the grid does not show. |
-| `ParentRowsLabelStyle` | `DataGridParentRowsLabelStyle ParentRowsLabelStyle { get; set; }` | What parent rows would be labelled with; the grid has none. |
-| `ParentRowsVisible` | `bool ParentRowsVisible { get; set; }` | Whether parent rows would show; the grid has none. |
+| `ParentRowsBackColor` | `Color ParentRowsBackColor { get; set; }` | The background of the parent rows; the theme's control background until it is set. |
+| `ParentRowsForeColor` | `Color ParentRowsForeColor { get; set; }` | The text colour of the parent rows; the theme's window text until it is set. |
+| `ParentRowsLabelStyle` | `DataGridParentRowsLabelStyle ParentRowsLabelStyle { get; set; }` | What names the fields of a parent row: its table, its columns, both or nothing. |
+| `ParentRowsVisible` | `bool ParentRowsVisible { get; set; }` | Whether the rows navigated from show above the column headers. |
 | `PreferredColumnWidth` | `int PreferredColumnWidth { get; set; }` | The width of the columns that set none. |
 | `PreferredRowHeight` | `int PreferredRowHeight { get; set; }` | The height of the rows; the font's height plus 3 until it is set. |
 | `RowHeaderWidth` | `int RowHeaderWidth { get; set; }` | The width of the row headers. |
@@ -138,26 +138,27 @@ Inherits `DataGridView`. Implements `IBindableComponent`, `IDisposable`, `IDropT
 | `BeginEdit` | `bool BeginEdit(DataGridColumnStyle gridColumn, int rowNumber)` | Starts editing a cell; `false` when it is read-only. |
 | `BeginInit` | `void BeginInit()` | Holds binding back until `EndInit`. |
 | `CancelEditing` | `protected virtual void CancelEditing()` | Gives up the value the cell being edited holds. |
-| `Collapse` | `void Collapse(int row)` | Does nothing: the grid shows no related rows. |
+| `Collapse` | `void Collapse(int row)` | Hides the links of a row to its related rows, or those of all rows for -1. |
 | `ColumnStartedEditing` | `protected virtual void ColumnStartedEditing(Control editingControl)` | The user began to edit in `editingControl`. |
 | `ColumnStartedEditing` | `protected virtual void ColumnStartedEditing(Rectangle bounds)` | The user began to edit the cell at `bounds`. |
 | `CreateGridColumn` | `protected virtual DataGridColumnStyle CreateGridColumn(PropertyDescriptor prop)` | Makes the column of a field no column names: a check column for a `bool`, else a text column. |
 | `CreateGridColumn` | `protected virtual DataGridColumnStyle CreateGridColumn(PropertyDescriptor prop, bool isDefault)` | Makes the column of a field no column names, one the grid shows by itself or not. |
 | `EndEdit` | `bool EndEdit(DataGridColumnStyle gridColumn, int rowNumber, bool shouldAbort)` | Ends editing, storing the value or not; `false` when it is refused. |
 | `EndInit` | `void EndInit()` | Binds after `BeginInit`. |
-| `Expand` | `void Expand(int row)` | Does nothing: the grid shows no related rows. |
+| `Expand` | `void Expand(int row)` | Shows the links of a row to its related rows, or those of all rows for -1. |
 | `GetCellBounds` | `Rectangle GetCellBounds(DataGridCell dgc)` | The bounds of a cell. |
 | `GetCurrentCellBounds` | `Rectangle GetCurrentCellBounds()` | The bounds of the current cell. |
 | `GridHScrolled` | `protected virtual void GridHScrolled(object sender, ScrollEventArgs se)` | Scrolls the columns to `NewValue` and reports it. |
 | `GridVScrolled` | `protected virtual void GridVScrolled(object sender, ScrollEventArgs se)` | Scrolls the rows to `NewValue` and reports it. |
 | `HitTest` | `HitTestInfo HitTest(Point position)` | What is at a point of the grid. |
 | `HitTest` | `HitTestInfo HitTest(int x, int y)` | What is at a point of the grid. |
-| `IsExpanded` | `bool IsExpanded(int rowNumber)` | Always `false`: the grid shows no related rows. |
+| `IsExpanded` | `bool IsExpanded(int rowNumber)` | Whether a row shows the links to its related rows. |
+| `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` |  |
 | `IsSelected` | `bool IsSelected(int row)` | Whether a row is selected as a whole. |
-| `NavigateBack` | `void NavigateBack()` | Does nothing: the grid shows no related rows. |
-| `NavigateTo` | `void NavigateTo(int rowNumber, string relationName)` | Does nothing: the grid shows no related rows. |
+| `NavigateBack` | `void NavigateBack()` | Goes back to the row the grid navigated from. Does nothing without one, or while the row's edit is refused. |
+| `NavigateTo` | `void NavigateTo(int rowNumber, string relationName)` | Shows the rows `relationName` relates to a row, with that row as a parent row above them. Does nothing while `AllowNavigation` is off or the row's edit is refused; for a relation the table does not have it goes back. |
 | `OnAllowNavigationChanged` | `protected virtual void OnAllowNavigationChanged(EventArgs e)` | Raises `AllowNavigationChanged`. |
-| `OnBackButtonClicked` | `protected void OnBackButtonClicked(object sender, EventArgs e)` | Raises `BackButtonClick`; the grid does not call it. |
+| `OnBackButtonClicked` | `protected void OnBackButtonClicked(object sender, EventArgs e)` | Goes back to the parent row and raises `BackButtonClick`. |
 | `OnCaptionVisibleChanged` | `protected virtual void OnCaptionVisibleChanged(EventArgs e)` | Raises `CaptionVisibleChanged`. |
 | `OnEnter` | `protected override void OnEnter(EventArgs e)` |  |
 | `OnFlatModeChanged` | `protected virtual void OnFlatModeChanged(EventArgs e)` | Raises `FlatModeChanged`. |
@@ -165,14 +166,16 @@ Inherits `DataGridView`. Implements `IBindableComponent`, `IDisposable`, `IDropT
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` |  |
 | `OnLeave` | `protected override void OnLeave(EventArgs e)` |  |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` |  |
+| `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` |  |
+| `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` |  |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` |  |
-| `OnNavigate` | `protected void OnNavigate(NavigateEventArgs e)` | Raises `Navigate`; the grid does not call it. |
+| `OnNavigate` | `protected void OnNavigate(NavigateEventArgs e)` | Raises `Navigate`. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` |  |
 | `OnParentRowsLabelStyleChanged` | `protected virtual void OnParentRowsLabelStyleChanged(EventArgs e)` | Raises `ParentRowsLabelStyleChanged`. |
 | `OnParentRowsVisibleChanged` | `protected virtual void OnParentRowsVisibleChanged(EventArgs e)` | Raises `ParentRowsVisibleChanged`. |
 | `OnRowHeaderClick` | `protected void OnRowHeaderClick(EventArgs e)` | Raises `RowHeaderClick`. |
 | `OnScroll` | `protected void OnScroll(EventArgs e)` | Raises `Scroll`. |
-| `OnShowParentDetailsButtonClicked` | `protected void OnShowParentDetailsButtonClicked(object sender, EventArgs e)` | Raises `ShowParentDetailsButtonClick`; the grid does not call it. |
+| `OnShowParentDetailsButtonClicked` | `protected void OnShowParentDetailsButtonClicked(object sender, EventArgs e)` | Hides or shows the parent rows and raises `ShowParentDetailsButtonClick`. |
 | `ProcessGridKey` | `protected bool ProcessGridKey(KeyEventArgs ke)` | Handles a key as the grid does: moving, editing and copying; `false` when the key means nothing to it. |
 | `ProcessTabKey` | `protected bool ProcessTabKey(Keys keyData)` | Moves by the Tab key; `false` when the key leaves the grid. |
 | `ResetAlternatingBackColor` | `void ResetAlternatingBackColor()` | Takes `AlternatingBackColor` back to its default. |
@@ -194,15 +197,15 @@ Inherits `DataGridView`. Implements `IBindableComponent`, `IDisposable`, `IDropT
 | `SetDataBinding` | `void SetDataBinding(object dataSource, string dataMember)` | Shows `dataMember` of `dataSource`. |
 | `UnSelect` | `void UnSelect(int row)` | Takes a row out of the selection. |
 | `AllowNavigationChanged` | `event EventHandler AllowNavigationChanged` | Raised after `AllowNavigation` changed. |
-| `BackButtonClick` | `event EventHandler BackButtonClick` | Never raised by the grid, which has no back button. |
+| `BackButtonClick` | `event EventHandler BackButtonClick` | Raised after a click on the caption's back button took the grid back. |
 | `CaptionVisibleChanged` | `event EventHandler CaptionVisibleChanged` | Raised after `CaptionVisible` changed. |
 | `FlatModeChanged` | `event EventHandler FlatModeChanged` | Raised after `FlatMode` changed. |
-| `Navigate` | `event NavigateEventHandler Navigate` | Never raised by the grid, which does not navigate. |
+| `Navigate` | `event NavigateEventHandler Navigate` | Raised after the grid went to related rows or back. |
 | `ParentRowsLabelStyleChanged` | `event EventHandler ParentRowsLabelStyleChanged` | Raised after `ParentRowsLabelStyle` changed. |
 | `ParentRowsVisibleChanged` | `event EventHandler ParentRowsVisibleChanged` | Raised after `ParentRowsVisible` changed. |
 | `RowHeaderClick` | `event EventHandler RowHeaderClick` | Raised when a row's header is clicked. |
 | `Scroll` | `event EventHandler Scroll` | Raised after the grid scrolled. |
-| `ShowParentDetailsButtonClick` | `event EventHandler ShowParentDetailsButtonClick` | Never raised by the grid, which has no parent rows. |
+| `ShowParentDetailsButtonClick` | `event EventHandler ShowParentDetailsButtonClick` | Raised after a click on the caption's button hid or showed the parent rows. |
 
 #### `DataGrid.HitTestInfo`
 
@@ -234,7 +237,7 @@ The parts of a grid a point can lie on.
 | `ColumnResize` | `8` | The line between two column headers; the grid reports the header. |
 | `RowResize` | `16` | The line between two row headers; the grid reports the header. |
 | `Caption` | `32` | The caption. |
-| `ParentRows` | `64` | The parent rows, which the grid does not show. |
+| `ParentRows` | `64` | The parent rows. |
 
 #### `DataGridBoolColumn`
 
@@ -340,16 +343,16 @@ The members of the .NET Framework `DataGrid` and `DataGridTableStyle` that their
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `BeginEdit` | `static bool BeginEdit(this DataGridView grid, DataGridViewColumn gridColumn, int rowNumber)` | Starts editing a cell, as WinForms' `DataGrid.BeginEdit(DataGridColumnStyle, int)`: the cell of `gridColumn` in row `rowNumber`; `false` when the grid refuses. |
-| `Collapse` | `static void Collapse(this DataGridView grid, int row)` | Does nothing, where WinForms' `DataGrid.Collapse` hid a row's links (#1135). |
+| `Collapse` | `static void Collapse(this DataGridView grid, int row)` | Does nothing, where WinForms' `DataGrid.Collapse` hid a row's links: the package's `DataGrid` does (#1136). |
 | `EndEdit` | `static bool EndEdit(this DataGridView grid, DataGridViewColumn gridColumn, int rowNumber, bool shouldAbort)` | Ends editing, as WinForms' `DataGrid.EndEdit(DataGridColumnStyle, int, bool)`: with `shouldAbort` the edit is cancelled, else committed; `false` when the commit is refused. The column and row are those being edited, as in WinForms, which ignores them too. |
-| `Expand` | `static void Expand(this DataGridView grid, int row)` | Does nothing, where WinForms' `DataGrid.Expand` showed a row's links: the grid shows one table (#1135). |
+| `Expand` | `static void Expand(this DataGridView grid, int row)` | Does nothing, where WinForms' `DataGrid.Expand` showed a row's links: the package's `DataGrid` does (#1136). |
 | `GetCellBounds` | `static Rectangle GetCellBounds(this DataGridView grid, DataGridCell dgc)` | The bounds of a cell, as WinForms' `DataGrid.GetCellBounds(DataGridCell)`. |
 | `GetCurrentCellBounds` | `static Rectangle GetCurrentCellBounds(this DataGridView grid)` | The bounds of the current cell, as WinForms' `DataGrid.GetCurrentCellBounds`. |
 | `HitTest` | `static HitTestInfo HitTest(this DataGridView grid, Point position)` | What is at a point of the grid, as WinForms' `DataGrid.HitTest(Point)`. |
-| `IsExpanded` | `static bool IsExpanded(this DataGridView grid, int rowNumber)` | Whether a row shows the links to its related rows, as WinForms' `DataGrid.IsExpanded`: never, since a `DataGridView` shows one table without relations. |
+| `IsExpanded` | `static bool IsExpanded(this DataGridView grid, int rowNumber)` | Whether a row shows the links to its related rows, as WinForms' `DataGrid.IsExpanded`: never, since a `DataGridView` shows one table without relations. The package's `DataGrid` has rows that expand. |
 | `IsSelected` | `static bool IsSelected(this DataGridView grid, int row)` | Whether a row is selected, as WinForms' `DataGrid.IsSelected`: the selected row (where `Select` and `CurrentRowIndex` put it) or a row selected as a whole. |
-| `NavigateBack` | `static void NavigateBack(this DataGridView grid)` | Does nothing, where WinForms' `DataGrid.NavigateBack` left the related rows (#1135). |
-| `NavigateTo` | `static void NavigateTo(this DataGridView grid, int rowNumber, string relationName)` | Does nothing, where WinForms' `DataGrid.NavigateTo` showed the related rows: show them in a grid of their own (#1135). |
+| `NavigateBack` | `static void NavigateBack(this DataGridView grid)` | Does nothing, where WinForms' `DataGrid.NavigateBack` left the related rows: the package's `DataGrid` does (#1136). |
+| `NavigateTo` | `static void NavigateTo(this DataGridView grid, int rowNumber, string relationName)` | Does nothing, where WinForms' `DataGrid.NavigateTo` showed the related rows: the package's `DataGrid` does (#1136). |
 | `UnSelect` | `static void UnSelect(this DataGridView grid, int row)` | Takes a row out of the selection, as WinForms' `DataGrid.UnSelect`: a row selected as a whole is deselected, and the selected row leaves no row selected. |
 | `get_GridLineStyle` | `static DataGridLineStyle get_GridLineStyle(DataGridView grid)` | Whether lines are drawn between the cells, as WinForms' `DataGrid.GridLineStyle`: `ShowGridLines`. |
 | `get_MappingName` | `static string get_MappingName(DataGridViewColumn column)` | The field of each row the column shows and edits, as WinForms' `DataGridColumnStyle.MappingName` (#1124): of a `DataRow` or `DataRowView` by its name, of any other item its `[Bindable]` member (`DataPropertyName`). A field without a value shows `(null)`, or what the column's `NullValue` says. |
@@ -400,8 +403,8 @@ Inherits `Component`. Implements `IComponent`, `IDisposable`.
 | `HeaderBackColor` | `Color HeaderBackColor { get; set; }` | The background of the headers. |
 | `HeaderFont` | `Font HeaderFont { get; set; }` | The font of the headers; the grid's until it is set. |
 | `HeaderForeColor` | `Color HeaderForeColor { get; set; }` | The text colour of the headers. |
-| `LinkColor` | `Color LinkColor { get; set; }` | The colour of the links to related rows, which this grid does not show. |
-| `LinkHoverColor` | `Color LinkHoverColor { get; set; }` | The colour of a link under the pointer; this grid shows none. |
+| `LinkColor` | `Color LinkColor { get; set; }` | The colour of the links to related rows. |
+| `LinkHoverColor` | `Color LinkHoverColor { get; set; }` | The colour of a link under the pointer; `LinkColor` until it is set. |
 | `MappingName` | `string MappingName { get; set; }` | The name of the table the style is for: a `DataTable`'s name, or the type name of any other list. |
 | `PreferredColumnWidth` | `int PreferredColumnWidth { get; set; }` | The width of the columns that set none. |
 | `PreferredRowHeight` | `int PreferredRowHeight { get; set; }` | The height of the rows; the font's height plus 3 until it is set. |
