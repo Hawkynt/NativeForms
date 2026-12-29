@@ -2880,6 +2880,46 @@ internal sealed class WinFormsConversionTests {
     Assert.That(result.Files["Report.cs"], Does.Contain("LegendItemOrder.SameAsSeriesOrder").And.Contain("using var __graphics = new global::Hawkynt.NativeForms.WinForms.Drawing.Graphics(e.ChartGraphics.Graphics);").And.Not.Contain("AntiAliasing"));
   }
 
+  // #1096, #1098: images by name or path, on surfaces, as markers, in legends and as annotations, and patterns of surfaces.
+  [Test]
+  public void Given_a_chart_with_images_Then_they_convert_and_compile() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
+                System.Windows.Forms.DataVisualization.Charting.LegendItem item1 = new System.Windows.Forms.DataVisualization.Charting.LegendItem();
+                System.Windows.Forms.DataVisualization.Charting.LegendCell cell1 = new System.Windows.Forms.DataVisualization.Charting.LegendCell();
+                cell1.CellType = System.Windows.Forms.DataVisualization.Charting.LegendCellType.Image;
+                cell1.Image = "arrow.png";
+                cell1.ImageSize = new System.Drawing.Size(150, 100);
+                cell1.ImageTransparentColor = System.Drawing.Color.Red;
+                item1.Cells.Add(cell1);
+                legend1.CustomItems.Add(item1);
+                chartArea1.BackHatchStyle = System.Windows.Forms.DataVisualization.Charting.ChartHatchStyle.Cross;
+                chartArea1.BackImageAlignment = System.Windows.Forms.DataVisualization.Charting.ChartImageAlignmentStyle.Center;
+                chartArea1.BackImageWrapMode = System.Windows.Forms.DataVisualization.Charting.ChartImageWrapMode.Unscaled;
+                chartArea1.Name = "ChartArea1";
+        """),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.Images.Add(new NamedImage("Logo", new System.Drawing.Bitmap(20, 10)));
+            chart1.BackImage = "Logo";
+            chart1.BackImageTransparentColor = System.Drawing.Color.Red;
+            chart1.BackImageWrapMode = (ChartImageWrapMode)System.Enum.Parse(typeof(ChartImageWrapMode), "TileFlipX");
+            chart1.Series[0].MarkerImage = "Logo";
+            chart1.Series[0].Points[0].BackImage = "Logo";
+            chart1.Series[0].Points[0].MarkerImageTransparentColor = System.Drawing.Color.White;
+            ImageAnnotation annotation = new ImageAnnotation();
+            annotation.Image = "Logo";
+            annotation.ImageWrapMode = ChartImageWrapMode.Unscaled;
+            chart1.Annotations.Add(annotation);
+            LegendItem legendItem = new LegendItem("Split", System.Drawing.Color.Red, "");
+            legendItem.MarkerImage = "Logo";
+            chart1.Legends[0].CustomItems.Add(legendItem);
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+  }
+
   // #1098: a solution's own type in a namespace below System.Windows.Forms is none of the framework's.
   [Test]
   public void Given_a_nested_type_declared_below_the_Windows_Forms_namespace_Then_it_keeps_its_name() {

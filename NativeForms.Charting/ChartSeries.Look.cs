@@ -103,6 +103,60 @@ public partial class ChartSeries {
     }
   }
 
+  /// <summary>The image over bars, areas and slices: a name in <see cref="Chart.Images"/> or the path of a file; empty shows none.</summary>
+  public string BackImage {
+    get => _look?.Image?.Name ?? string.Empty;
+    set {
+      if (!EqualityComparer<string?>.Default.Equals(_look?.Image?.Name, value = string.IsNullOrEmpty(value) ? null! : value))
+        this.Repaint(ref this.OwnLook.OwnImage.Name, value);
+    }
+  }
+
+  /// <summary>The colour of the image that lets the fill through; <see cref="Color.Empty"/> for none.</summary>
+  public Color BackImageTransparentColor {
+    get => _look?.Image?.Transparent ?? default;
+    set {
+      if (!EqualityComparer<Color?>.Default.Equals(_look?.Image?.Transparent, value))
+        this.Repaint(ref this.OwnLook.OwnImage.Transparent, value);
+    }
+  }
+
+  /// <summary>How the image fills the shape; repeated unless set.</summary>
+  public ChartImageWrapMode BackImageWrapMode {
+    get => _look?.Image?.Wrap ?? default;
+    set {
+      if (!EqualityComparer<ChartImageWrapMode?>.Default.Equals(_look?.Image?.Wrap, value))
+        this.Repaint(ref this.OwnLook.OwnImage.Wrap, value);
+    }
+  }
+
+  /// <summary>Where an unscaled image lies.</summary>
+  public ChartImageAlignmentStyle BackImageAlignment {
+    get => _look?.Image?.Alignment ?? default;
+    set {
+      if (!EqualityComparer<ChartImageAlignmentStyle?>.Default.Equals(_look?.Image?.Alignment, value))
+        this.Repaint(ref this.OwnLook.OwnImage.Alignment, value);
+    }
+  }
+
+  /// <summary>The image that stands for the markers, in its own size (a bubble's in that of the bubble): a name in <see cref="Chart.Images"/> or the path of a file.</summary>
+  public string MarkerImage {
+    get => _look?.MarkerImage ?? string.Empty;
+    set {
+      if (!EqualityComparer<string?>.Default.Equals(_look?.MarkerImage, value = string.IsNullOrEmpty(value) ? null! : value))
+        this.Repaint(ref this.OwnLook.MarkerImage, value);
+    }
+  }
+
+  /// <summary>The colour of the marker's image that is left out; <see cref="Color.Empty"/> for none.</summary>
+  public Color MarkerImageTransparentColor {
+    get => _look?.MarkerImageTransparent ?? default;
+    set {
+      if (!EqualityComparer<Color?>.Default.Equals(_look?.MarkerImageTransparent, value))
+        this.Repaint(ref this.OwnLook.MarkerImageTransparent, value);
+    }
+  }
+
   /// <summary>Every how many points one has a marker.</summary>
   public int MarkerStep {
     get => _look?.MarkerStep ?? 1;

@@ -124,6 +124,13 @@ public sealed class ScatterRenderer : ChartRenderer {
         var pointIndex = geometry.MarkerPoints[i];
         var fill = WithAlpha(color, chart.IsHovered(series, pointIndex) ? 230 : 170);
         var point = series.Points.Items[pointIndex];
+        if ((point.Look ?? series.Look) is not null && point.MarkerImage is { Length: > 0 } image
+            && ImagePainter.Marker(graphics, chart, geometry.Markers[i], image, point.MarkerImageTransparentColor, geometry.Rects[i], context.Scale(series.ShadowOffset))) {
+          if (chart.IsSelected(point))
+            graphics.DrawRectangle(context.Theme.SelectionBackground, Rectangle.Inflate(geometry.Rects[i], 2, 2), 2);
+          continue;
+        }
+
         if (series.ShadowOffset != 0)
           graphics.FillEllipse(series.ShadowColor, geometry.Rects[i] with { X = geometry.Rects[i].X + context.Scale(series.ShadowOffset), Y = geometry.Rects[i].Y + context.Scale(series.ShadowOffset) });
         graphics.FillEllipse(fill, geometry.Rects[i]);

@@ -449,6 +449,11 @@ public partial class Chart {
       case LegendCellType.SeriesSymbol:
         size = new(cell.SeriesSymbolSize.Width * letter.Width / 100, cell.SeriesSymbolSize.Height * letter.Height / 100);
         break;
+      case LegendCellType.Image:
+        size = !cell.ImageSize.IsEmpty ? new(cell.ImageSize.Width * letter.Width / 100, cell.ImageSize.Height * letter.Height / 100)
+          : this.Picture(cell.Image, cell.ImageTransparentColor) is { } picture ? new(this.Scale(picture.Width), this.Scale(picture.Height))
+          : Size.Empty;
+        break;
       default:
         cell.ResolvedFont = cell.Font is { } font ? Smaller(font, legend, smaller) : legend.ResolvedFont;
         size = this.Measure(cell.ShownText, cell.ResolvedFont);
@@ -654,6 +659,8 @@ public partial class Chart {
           g.FillRectangle(cell.BackColor, cell.Bounds);
         if (cell.CellType == LegendCellType.SeriesSymbol)
           this.PaintSymbol(g, item, cell.ContentBounds);
+        else if (cell.CellType == LegendCellType.Image)
+          ImagePainter.Fill(g, this, cell.ContentBounds, cell.Image, cell.ImageTransparentColor, ChartImageWrapMode.Scaled, default);
         else if (cell.CellType == LegendCellType.Text && cell.ShownText.Length > 0)
           g.DrawText(cell.ShownText, cell.ResolvedFont, cell.ForeColor.IsEmpty || !item.Visible ? color : cell.ForeColor, cell.ContentBounds, cell.Alignment, TextTrimming.Ellipsis);
         this.RaisePaint(this.PostPaint, g, cell, cell.Bounds);
@@ -715,6 +722,11 @@ public partial class Chart {
     if (symbol.Width <= 0 || symbol.Height <= 0)
       return;
 
+    if (item.Image.Length > 0) {
+      ImagePainter.Fill(g, this, symbol, item.Image, item.BackImageTransparentColor, ChartImageWrapMode.Scaled, default);
+      return;
+    }
+
     if (item.ShadowOffset != 0) {
       var offset = this.ScaleOffset(item.ShadowOffset);
       g.DrawShadow(symbol, 0, new(offset, offset), Math.Max(1, Math.Abs(offset) / 2), item.ShadowColor);
@@ -725,14 +737,20 @@ public partial class Chart {
     var middle = symbol.Top + symbol.Height / 2;
     var center = new Point(symbol.Left + symbol.Width / 2, middle);
     var size = Math.Min(symbol.Height, item.MarkerSize > 0 ? this.Scale(item.MarkerSize) : this.Scale(8));
+    var pictured = item.MarkerImage.Length > 0 ? this.Picture(item.MarkerImage, item.MarkerImageTransparentColor) : null;
     switch (item.SymbolType) {
       case LegendSymbolType.Line:
         g.DrawLine(color, symbol.Left, middle, symbol.Right, middle, this.Scale(item.BorderWidth > 0 ? item.BorderWidth : 2), ToDash(item.BorderDashStyle));
-        if (item.ShowMarker)
+        if (pictured is not null)
+          DrawPicture();
+        else if (item.ShowMarker)
           ChartRenderer.DrawMarker(g, center, item.MarkerStyle, size, marker, item.MarkerBorderColor);
         break;
       case LegendSymbolType.Marker:
-        ChartRenderer.DrawMarker(g, center, item.MarkerStyle, size, marker, item.MarkerBorderColor);
+        if (pictured is not null)
+          DrawPicture();
+        else
+          ChartRenderer.DrawMarker(g, center, item.MarkerStyle, size, marker, item.MarkerBorderColor);
         break;
       case LegendSymbolType.Circle: {
         var diameter = Math.Min(symbol.Width, symbol.Height);
@@ -749,6 +767,13 @@ public partial class Chart {
         if (item.BorderWidth > 0 && !item.BorderColor.IsEmpty)
           SurfacePainter.Frame(g, symbol, item.BorderColor, this.Scale(item.BorderWidth), item.BorderDashStyle);
         break;
+    }
+
+    // The marker's image, made smaller where the symbol is.
+    void DrawPicture() {
+      var share = Math.Min(1, Math.Min((double)symbol.Width / this.Scale(pictured.Width), (double)symbol.Height / this.Scale(pictured.Height)));
+      int width = (int)(this.Scale(pictured.Width) * share), height = (int)(this.Scale(pictured.Height) * share);
+      g.DrawImage(pictured.Image, new(center.X - width / 2, center.Y - height / 2, width, height));
     }
   }
 

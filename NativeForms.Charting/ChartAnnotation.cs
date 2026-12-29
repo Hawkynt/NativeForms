@@ -209,12 +209,6 @@ public abstract class ChartAnnotation : ChartSurfaceElement {
     set => this.Look(ref field, value);
   }
 
-  /// <summary>The pattern the surface is drawn in.</summary>
-  public ChartHatchStyle BackHatchStyle {
-    get => field;
-    set => this.Look(ref field, value);
-  }
-
   /// <summary>The colour of its lines; <see cref="Color.Empty"/> (the default) takes the theme's text colour.</summary>
   public Color LineColor {
     get => field;
@@ -266,7 +260,7 @@ public abstract class ChartAnnotation : ChartSurfaceElement {
   /// <summary>The text of the tip shown over it; empty for none.</summary>
   public string ToolTip { get; set => field = value ?? string.Empty; } = string.Empty;
 
-  private void Look<T>(ref T storage, T value) {
+  private protected void Look<T>(ref T storage, T value) {
     if (EqualityComparer<T>.Default.Equals(storage, value))
       return;
 

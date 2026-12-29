@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
 
@@ -217,29 +218,102 @@ public partial class Chart : OwnerDrawnControl {
     }
   }
 
-  /// <summary>How the background runs from the back colour to <see cref="BackSecondaryColor"/>.</summary>
+  /// <summary>How the surface runs from its back colour to <see cref="BackSecondaryColor"/>.</summary>
   public ChartGradientStyle BackGradientStyle {
-    get => _look?.Gradient ?? default;
+    get => _look?.Surface?.Gradient ?? default;
     set {
       if (this.BackGradientStyle == value)
         return;
 
-      (_look ??= new()).Gradient = value;
+      (_look ??= new()).OwnSurface.Gradient = value;
       this.Invalidate();
     }
   }
 
-  /// <summary>The far colour of the background's gradient; <see cref="Color.Empty"/> takes white.</summary>
+  /// <summary>The far colour of the gradient, or the ground of <see cref="BackHatchStyle"/>; <see cref="Color.Empty"/> takes white.</summary>
   public Color BackSecondaryColor {
-    get => _look?.Secondary ?? default;
+    get => _look?.Surface?.Secondary ?? default;
     set {
       if (this.BackSecondaryColor == value)
         return;
 
-      (_look ??= new()).Secondary = value;
+      (_look ??= new()).OwnSurface.Secondary = value;
       this.Invalidate();
     }
   }
+
+  /// <summary>The pattern of the surface, in its back colour over <see cref="BackSecondaryColor"/>; it takes the place of a gradient.</summary>
+  public ChartHatchStyle BackHatchStyle {
+    get => _look?.Surface?.Hatch ?? default;
+    set {
+      if (this.BackHatchStyle == value)
+        return;
+
+      (_look ??= new()).OwnSurface.Hatch = value;
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>The image over the surface: a name in <see cref="Images"/> or the path of a file; empty (the default) shows none, as does a file that cannot be read.</summary>
+  public string BackImage {
+    get => _look?.Surface?.Image?.Name ?? string.Empty;
+    set {
+      if (this.BackImage == (value ??= string.Empty))
+        return;
+
+      (_look ??= new()).OwnSurface.OwnImage.Name = value;
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>The colour of the image that lets the surface through; <see cref="Color.Empty"/> (the default) for none.</summary>
+  public Color BackImageTransparentColor {
+    get => _look?.Surface?.Image?.Transparent ?? default;
+    set {
+      if (this.BackImageTransparentColor == value)
+        return;
+
+      (_look ??= new()).OwnSurface.OwnImage.Transparent = value;
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>How the image fills the surface; repeated unless set.</summary>
+  public ChartImageWrapMode BackImageWrapMode {
+    get => _look?.Surface?.Image?.Wrap ?? default;
+    set {
+      if (this.BackImageWrapMode == value)
+        return;
+
+      (_look ??= new()).OwnSurface.OwnImage.Wrap = value;
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>Where an unscaled image lies.</summary>
+  public ChartImageAlignmentStyle BackImageAlignment {
+    get => _look?.Surface?.Image?.Alignment ?? default;
+    set {
+      if (this.BackImageAlignment == value)
+        return;
+
+      (_look ??= new()).OwnSurface.OwnImage.Alignment = value;
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>The images the elements show by name.</summary>
+  [DesignerBrowsable(false)]
+  public NamedImageCollection Images => (_look ??= new()).Images ??= new(this);
+
+  internal NamedImageCollection? OwnImages => _look?.Images;
+
+  /// <summary>What images are made with, or <see langword="null"/> before an application runs.</summary>
+  internal IPlatformBackend? ImageBackend => this.Backend ?? Application.Current ?? BackendRegistry.TryResolve();
+
+  /// <summary>An image by its name or path, ready to be drawn; <see langword="null"/> when there is none.</summary>
+  internal ChartPicture? Picture(string? name, Color transparent, bool shadow = false)
+    => string.IsNullOrEmpty(name) ? null : ((_look ??= new()).Pictures ??= new()).Find(this, name, transparent, shadow);
 
   /// <summary>The frame the chart stands in; its <see cref="ChartBorderSkin.SkinStyle"/> turns it on.</summary>
   [DesignerBrowsable(false)]
@@ -256,13 +330,16 @@ public partial class Chart : OwnerDrawnControl {
     }
   }
 
-  /// <summary>The background's gradient and the skin, or <see langword="null"/> while the chart has neither.</summary>
+  /// <summary>The background beyond its colour, the skin and the images, or <see langword="null"/> while the chart has none of them.</summary>
   private Look? _look;
 
   private sealed class Look {
-    public ChartGradientStyle Gradient;
-    public Color Secondary;
+    public ChartSurfaceStyle? Surface;
+    public NamedImageCollection? Images;
+    public ChartPictures? Pictures;
     public ChartBorderSkin? Skin;
+
+    public ChartSurfaceStyle OwnSurface => this.Surface ??= new();
   }
 
   /// <summary>The category axis of the first area.</summary>
@@ -393,6 +470,7 @@ public partial class Chart : OwnerDrawnControl {
     this.DropAnimationTimer();
     _tip?.Dispose();
     _tip = null;
+    _look?.Pictures?.Clear();
   }
 
   /// <summary>The area a series is drawn in: the one it names, else the first.</summary>

@@ -18,9 +18,9 @@ public partial class Chart {
     var borderColor = this.BorderlineColor.IsEmpty ? theme.Border : this.BorderlineColor;
     var skinned = _look?.Skin is { SkinStyle: not ChartBorderSkinStyle.None };
     if (skinned)
-      BorderSkinPainter.Paint(g, _look!.Skin!, client, SkinRadius * (float)this.DpiScale, (float)this.DpiScale, this.BackColor, _look.Gradient, _look.Secondary, borderColor, borderWidth);
+      BorderSkinPainter.Paint(g, _look!.Skin!, client, SkinRadius * (float)this.DpiScale, (float)this.DpiScale, this.BackColor, _look.Surface, borderColor, borderWidth);
     else
-      SurfacePainter.Fill(g, client, this.BackColor, this.BackGradientStyle, this.BackSecondaryColor);
+      SurfacePainter.Fill(g, this, client, this.BackColor, _look?.Surface);
     this.RaisePaint(this.PrePaint, g, this, client);
 
     if (_areas is { Count: > 0 } areas) {
@@ -74,7 +74,7 @@ public partial class Chart {
 
       this.RaisePaint(this.PrePaint, g, title, title.Bounds);
       this.PaintSurface(g, title, title.Bounds, title.BackColor, title.BorderColor.IsEmpty ? theme.Border : title.BorderColor, this.Scale(title.BorderWidth));
-      if (title.Surface is { ShadowOffset: not 0 } shadow && title.BackColor.A == 0 && shadow.Gradient == ChartGradientStyle.None) {
+      if (title.Surface is { ShadowOffset: not 0 } shadow && title.BackColor.A == 0 && !shadow.Fills) {
         // Without a surface the letters cast the shadow, in a mixed colour as text need not be translucent.
         var offset = this.ScaleOffset(shadow.ShadowOffset);
         var color = SurfacePainter.Mix(this.BackColor, Color.FromArgb(255, shadow.ShadowColor), shadow.ShadowColor.A / 255.0);
@@ -88,7 +88,7 @@ public partial class Chart {
 
   /// <summary>The shadow, the fill and the frame behind an element.</summary>
   private void PaintSurface(IGraphics g, ChartSurfaceElement element, Rectangle bounds, Color back, Color border, int borderWidth)
-    => SurfacePainter.Paint(g, bounds, back, element.Surface, border, borderWidth, element.Surface is { } surface ? this.ScaleOffset(surface.ShadowOffset) : 0);
+    => SurfacePainter.Paint(g, this, bounds, back, element.Surface, border, borderWidth, element.Surface is { } surface ? this.ScaleOffset(surface.ShadowOffset) : 0);
 
   private int ScaleOffset(int offset) => Math.Sign(offset) * this.Scale(Math.Abs(offset));
 
@@ -230,7 +230,7 @@ public partial class Chart {
     var upright = axis.IsXAxis != context.IsHorizontal;
     var (from, to) = upright ? (band.Left, band.Right) : (band.Top, band.Bottom);
     if (size > 0)
-      g.FillRectangle(strip.BackColor.IsEmpty ? ShapeRenderer.SurfaceOf(context) : strip.BackColor, band);
+      SurfacePainter.Fill(g, this, band, strip.BackColor.IsEmpty && strip.Surface is not { Fills: true } ? ShapeRenderer.SurfaceOf(context) : strip.BackColor, strip.Surface);
     if (strip.BorderWidth > 0 && (size <= 0 || !strip.BorderColor.IsEmpty)) {
       var color = strip.BorderColor.IsEmpty ? theme.ControlText : strip.BorderColor;
       var width = this.Scale(strip.BorderWidth);

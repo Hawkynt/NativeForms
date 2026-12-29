@@ -40,6 +40,13 @@ internal sealed class ChartSurfaceStyle {
   public Color ShadowColor = DefaultShadow;
   public int ShadowOffset;
   public ChartLineStyle BorderDash;
+  public ChartHatchStyle Hatch;
+  public ChartBackImage? Image;
+
+  public ChartBackImage OwnImage => this.Image ??= new();
+
+  /// <summary>Whether something is drawn whatever the back colour.</summary>
+  public bool Fills => this.Gradient != ChartGradientStyle.None || this.Hatch != ChartHatchStyle.None || !string.IsNullOrEmpty(this.Image?.Name);
 
   // A title's line; an area and a legend keep theirs themselves.
   public Color BorderColor;
@@ -83,6 +90,66 @@ public abstract class ChartSurfaceElement : ChartNamedElement {
     }
   }
 
+  /// <summary>The pattern of the surface, in its back colour over <see cref="BackSecondaryColor"/>; it takes the place of a gradient.</summary>
+  public ChartHatchStyle BackHatchStyle {
+    get => this.Surface?.Hatch ?? default;
+    set {
+      if (this.BackHatchStyle == value)
+        return;
+
+      (this.Surface ??= new()).Hatch = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The image over the surface: a name in <see cref="Chart.Images"/> or the path of a file; empty (the default) shows none, as does a file that cannot be read.</summary>
+  public string BackImage {
+    get => this.Surface?.Image?.Name ?? string.Empty;
+    set {
+      if (this.BackImage == (value ??= string.Empty))
+        return;
+
+      (this.Surface ??= new()).OwnImage.Name = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The colour of the image that lets the surface through; <see cref="Color.Empty"/> (the default) for none.</summary>
+  public Color BackImageTransparentColor {
+    get => this.Surface?.Image?.Transparent ?? default;
+    set {
+      if (this.BackImageTransparentColor == value)
+        return;
+
+      (this.Surface ??= new()).OwnImage.Transparent = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>How the image fills the surface; repeated unless set.</summary>
+  public ChartImageWrapMode BackImageWrapMode {
+    get => this.Surface?.Image?.Wrap ?? default;
+    set {
+      if (this.BackImageWrapMode == value)
+        return;
+
+      (this.Surface ??= new()).OwnImage.Wrap = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>Where an unscaled image lies.</summary>
+  public ChartImageAlignmentStyle BackImageAlignment {
+    get => this.Surface?.Image?.Alignment ?? default;
+    set {
+      if (this.BackImageAlignment == value)
+        return;
+
+      (this.Surface ??= new()).OwnImage.Alignment = value;
+      this.Repaint();
+    }
+  }
+
   /// <summary>The colour of the shadow; half transparent black unless set.</summary>
   public Color ShadowColor {
     get => this.Surface?.ShadowColor ?? ChartSurfaceStyle.DefaultShadow;
@@ -122,13 +189,37 @@ public abstract class ChartSurfaceElement : ChartNamedElement {
 
 /// <summary>Paints the surfaces of a chart. Nothing here allocates.</summary>
 internal static class SurfacePainter {
-  /// <summary>The shadow, the colour or gradient, and the frame of an element.</summary>
-  public static void Paint(IGraphics g, Rectangle bounds, Color back, ChartSurfaceStyle? style, Color border, int borderWidth, int shadowOffset) {
-    if (style is not null && shadowOffset != 0 && !(back.A == 0 && style.Gradient == ChartGradientStyle.None))
+  /// <summary>The shadow, the fill, the image and the frame of an element.</summary>
+  public static void Paint(IGraphics g, Chart? chart, Rectangle bounds, Color back, ChartSurfaceStyle? style, Color border, int borderWidth, int shadowOffset) {
+    if (style is not null && shadowOffset != 0 && (back.A > 0 || style.Fills))
       g.DrawShadow(bounds, 0, new(shadowOffset, shadowOffset), Math.Max(1, Math.Abs(shadowOffset) / 2), style.ShadowColor);
-    Fill(g, bounds, back, style?.Gradient ?? default, style?.Secondary ?? default);
+    Fill(g, chart, bounds, back, style);
     if (borderWidth > 0)
       Frame(g, bounds, border, borderWidth, style?.BorderDash ?? default);
+  }
+
+  /// <summary>The colour, gradient or pattern of a surface, and its image over it.</summary>
+  public static void Fill(IGraphics g, Chart? chart, Rectangle bounds, Color back, ChartSurfaceStyle? style) {
+    if (style is { Hatch: not ChartHatchStyle.None } && bounds is { Width: > 0, Height: > 0 }) {
+      ReadOnlySpan<Point> corners = [bounds.Location, new(bounds.Right, bounds.Top), new(bounds.Right, bounds.Bottom), new(bounds.Left, bounds.Bottom)];
+      PointPainter.Hatch(g, corners, back, style.Hatch, style.Secondary);
+    } else
+      Fill(g, bounds, back, style?.Gradient ?? default, style?.Secondary ?? default);
+    if (style?.Image is { } image)
+      ImagePainter.Fill(g, chart, bounds, image);
+  }
+
+  /// <summary>The box around some points.</summary>
+  public static Rectangle BoxOf(ReadOnlySpan<Point> corners) {
+    int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+    foreach (var corner in corners) {
+      left = Math.Min(left, corner.X);
+      top = Math.Min(top, corner.Y);
+      right = Math.Max(right, corner.X);
+      bottom = Math.Max(bottom, corner.Y);
+    }
+
+    return corners.IsEmpty ? default : Rectangle.FromLTRB(left, top, right, bottom);
   }
 
   /// <summary>A colour, or a gradient as DataVisualization runs it.</summary>
@@ -173,25 +264,17 @@ internal static class SurfacePainter {
     }
   }
 
-  /// <summary>As <see cref="Fill"/> for any polygon: the gradient runs over the box around it.</summary>
+  /// <summary>As <see cref="Fill(IGraphics, Rectangle, Color, ChartGradientStyle, Color)"/> for any polygon: the gradient runs over the box around it.</summary>
   public static void FillPolygon(IGraphics g, ReadOnlySpan<Point> corners, Color back, ChartGradientStyle gradient, Color secondary) {
     if (gradient == ChartGradientStyle.None) {
       g.FillPolygon(back, corners);
       return;
     }
 
-    int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
-    foreach (var corner in corners) {
-      left = Math.Min(left, corner.X);
-      top = Math.Min(top, corner.Y);
-      right = Math.Max(right, corner.X);
-      bottom = Math.Max(bottom, corner.Y);
-    }
-
-    if (right <= left || bottom <= top)
+    var bounds = BoxOf(corners);
+    if (bounds.Width <= 0 || bounds.Height <= 0)
       return;
 
-    var bounds = Rectangle.FromLTRB(left, top, right, bottom);
     if (secondary.IsEmpty)
       secondary = Color.White;
     ReadOnlySpan<int> lengths = [corners.Length];
@@ -204,7 +287,7 @@ internal static class SurfacePainter {
           tile[y * side + x] = Mix(back, secondary, Math.Min(1, Math.Sqrt(dx * dx + dy * dy))).ToArgb();
         }
 
-      g.FillPath(new PixelPattern(tile, side, side, new((float)bounds.Width / side, 0, 0, (float)bounds.Height / side, left, top)), corners, lengths);
+      g.FillPath(new PixelPattern(tile, side, side, new((float)bounds.Width / side, 0, 0, (float)bounds.Height / side, bounds.X, bounds.Y)), corners, lengths);
       return;
     }
 
@@ -217,8 +300,8 @@ internal static class SurfacePainter {
     }
 
     var run = gradient switch {
-      ChartGradientStyle.LeftRight or ChartGradientStyle.VerticalCenter => new Matrix3x2((float)bounds.Width / steps, 0, 0, bounds.Height, left, top),
-      ChartGradientStyle.TopBottom or ChartGradientStyle.HorizontalCenter => new Matrix3x2(0, (float)bounds.Height / steps, bounds.Width, 0, left, top),
+      ChartGradientStyle.LeftRight or ChartGradientStyle.VerticalCenter => new Matrix3x2((float)bounds.Width / steps, 0, 0, bounds.Height, bounds.X, bounds.Y),
+      ChartGradientStyle.TopBottom or ChartGradientStyle.HorizontalCenter => new Matrix3x2(0, (float)bounds.Height / steps, bounds.Width, 0, bounds.X, bounds.Y),
       _ => Diagonal(bounds, steps, gradient == ChartGradientStyle.DiagonalRight),
     };
     g.FillPath(new PixelPattern(ramp, steps, 1, run), corners, lengths);

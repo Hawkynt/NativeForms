@@ -14,7 +14,7 @@ internal static class ShapePainter {
       return;
 
     var fill = back ?? annotation.BackColor;
-    var filled = fill.A > 0 || annotation.BackGradientStyle != ChartGradientStyle.None || annotation.BackHatchStyle != ChartHatchStyle.None;
+    var filled = fill.A > 0 || annotation.Surface is { Fills: true };
     if (filled && shadow && annotation.ShadowOffset != 0) {
       var moved = Moved(corners, chart.ScaledOffset(annotation.ShadowOffset));
       g.FillPolygon(annotation.ShadowColor, moved.AsSpan(0, corners.Length));
@@ -25,6 +25,8 @@ internal static class ShapePainter {
       PointPainter.Hatch(g, corners, fill, annotation.BackHatchStyle, annotation.BackSecondaryColor);
     else if (filled)
       SurfacePainter.FillPolygon(g, corners, fill, annotation.BackGradientStyle, annotation.BackSecondaryColor);
+    if (annotation.Surface?.Image is { } image)
+      ImagePainter.FillPolygon(g, chart, corners, image.Name, image.Transparent ?? default, image.Wrap ?? default, image.Alignment ?? default);
     if (lineWidth < 0)
       lineWidth = annotation.LineWidth;
     if (lineWidth > 0)

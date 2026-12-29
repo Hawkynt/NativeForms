@@ -2685,7 +2685,10 @@ strategy (may differ per platform; note exceptions inline).
     `ChartGraphics`, `GetToolTipText`, `LegendItemOrder`, `FindByValue` and its kin, `ChartPoint.Clone`; an automatic
     place tells where it lies; GDI+ drawing on `ChartGraphics.Graphics` converts on import (`ChartHookTests`)
   - [ ] Charts saved as metafiles (`ChartImageFormat.Emf`, `EmfPlus`, `EmfDual`) (#1098)
-  - [ ] Annotations: images and typing into a text (#1098)
+  - [x] Images (#1096, #1098): `Chart.Images` by name or files by path, over the chart, areas, legends, titles, strips, skins
+    and points (stretched, repeated or in their own size), as markers, bubbles, legend cells and `ImageAnnotation`, with a
+    colour left out; patterns on every surface, gradients on strips (`ChartImageTests`)
+  - [ ] Annotations: typing into a text (#1098)
   - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
   - [ ] Series on `X2Axis` with a scale of its own (#1098)
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot

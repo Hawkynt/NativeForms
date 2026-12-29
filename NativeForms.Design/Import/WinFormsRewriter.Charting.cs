@@ -89,6 +89,7 @@ internal sealed partial class WinFormsRewriter {
     ("Chart", "Titles") => "Title[]",
     ("Chart" or "Border3DAnnotation", "BorderSkin") => "BorderSkin",
     ("Chart" or "AnnotationGroup", "Annotations") => "Annotation[]",
+    ("Chart", "Images") => "NamedImage[]",
     ("PolylineAnnotation" or "PolygonAnnotation", "GraphicsPathPoints") => "AnnotationPathPoint[]",
     ("AnnotationPositionChangingEventArgs", "Annotation") => "Annotation",
     (_, "AxisX" or "AxisY") when owner.EndsWith("Annotation", StringComparison.Ordinal) || owner == "AnnotationGroup" => "Axis",

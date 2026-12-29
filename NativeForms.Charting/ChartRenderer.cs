@@ -120,6 +120,8 @@ public abstract class ChartRenderer {
       Visible = series.Visible,
       ShowMarker = series.HasMarkers,
       MarkerStyle = series.MarkerStyle,
+      MarkerImage = series.MarkerImage,
+      MarkerImageTransparentColor = series.MarkerImageTransparentColor,
       Series = series,
       Tag = series,
     });
@@ -299,6 +301,12 @@ public abstract class ChartRenderer {
       var style = point.MarkerStyle ?? (series.HasMarkers ? series.MarkerStyle : fallback);
       if (step > 1 && pointIndex % step != 0 && point.MarkerStyle is null)
         style = ChartMarkerStyle.None;
+      else if ((point.Look ?? series.Look) is not null && point.MarkerImage is { Length: > 0 } image && ImagePainter.Marker(graphics, chart, geometry.Markers[i], image, point.MarkerImageTransparentColor, shadow: shadow)) {
+        if (chart.IsSelected(point))
+          graphics.DrawEllipse(context.Theme.SelectionBackground, Rectangle.Inflate(new Rectangle(geometry.Markers[i], Size.Empty), context.Scale(point.MarkerSize), context.Scale(point.MarkerSize)), 2);
+        continue;
+      }
+
       if (style == ChartMarkerStyle.None) {
         // A line without markers still shows which point the pointer rests on.
         if (!hovered)
