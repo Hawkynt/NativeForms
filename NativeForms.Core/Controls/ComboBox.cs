@@ -195,8 +195,9 @@ public partial class ComboBox : ListControl, ITextEditorHost {
     set => field = Math.Max(1, value);
   } = 8;
 
-  /// <summary>The selected item's index, or -1 for none. Setting it repaints and raises
-  /// <see cref="SelectedIndexChanged"/> when the value actually changes.</summary>
+  /// <summary>The selected item's index, or -1 for none, which also empties an editable field. Setting it to another value
+  /// raises, in the order of WinForms, <see cref="Control.TextChanged"/> where the text changed,
+  /// <see cref="ListControl.SelectedValueChanged"/> and <see cref="SelectedIndexChanged"/>.</summary>
   public override int SelectedIndex {
     get => _selectedIndex;
     set {
@@ -204,10 +205,16 @@ public partial class ComboBox : ListControl, ITextEditorHost {
       if (_selectedIndex == clamped)
         return;
 
+      var text = this.Text;
       _selectedIndex = clamped;
       _native?.SetSelectedIndex(clamped);
-      this.PushSelectionIntoEditor();
+      if (clamped >= 0)
+        this.PushSelectionIntoEditor();
+      else
+        this.WriteEditor(string.Empty);
       this.Invalidate();
+      if (this.Text != text)
+        this.OnTextChanged(EventArgs.Empty);
       this.OnSelectedItemChanged(EventArgs.Empty);
       this.OnSelectedIndexChanged(EventArgs.Empty);
     }
@@ -219,10 +226,14 @@ public partial class ComboBox : ListControl, ITextEditorHost {
   /// </summary>
   protected virtual void OnSelectedItemChanged(EventArgs e) { }
 
-  /// <summary>The selected item, or <see langword="null"/> for none.</summary>
+  /// <summary>The selected item, or <see langword="null"/> for none. An object that is not in the list selects none, or with <see cref="ControlBehavior.WindowsForms"/> leaves the selection alone.</summary>
   public object? SelectedItem {
     get => _selectedIndex >= 0 ? this.Items[_selectedIndex] : null;
-    set => this.SelectedIndex = value is null ? -1 : this.Items.IndexOf(value);
+    set {
+      var index = value is null ? -1 : this.Items.IndexOf(value);
+      if (value is null || index >= 0 || !Application.FollowsWindowsForms)
+        this.SelectedIndex = index;
+    }
   }
 
   /// <summary>
@@ -275,7 +286,8 @@ public partial class ComboBox : ListControl, ITextEditorHost {
 
   /// <summary>
   /// The visible text. In the editable style this mirrors the hosted editor; in the closed style it
-  /// is the selected item's display text, and assigning selects the item with that text.
+  /// is the selected item's display text, and assigning selects the item with that text. With
+  /// <see cref="ControlBehavior.WindowsForms"/> either style selects it, one that differs only in case if there is no other.
   /// </summary>
   public override string Text {
     get => _editor?.Text ?? (_selectedIndex >= 0 ? this.DisplaySelector(this.Items[_selectedIndex]) : string.Empty);
@@ -292,14 +304,26 @@ public partial class ComboBox : ListControl, ITextEditorHost {
           extras.ProgrammaticText = wasProgrammatic;
         }
 
-        return;
       }
 
-      for (var i = 0; i < this.Items.Count; ++i)
-        if (this.DisplaySelector(this.Items[i]) == value) {
-          this.SelectedIndex = i;
-          return;
+      var windowsForms = Application.FollowsWindowsForms;
+      if (editor is not null && !windowsForms || _selectedIndex >= 0 && this.DisplaySelector(this.Items[_selectedIndex]) == value)
+        return;
+
+      var match = -1;
+      for (var i = 0; i < this.Items.Count; ++i) {
+        var text = this.DisplaySelector(this.Items[i]);
+        if (text == value) {
+          match = i;
+          break;
         }
+
+        if (match < 0 && windowsForms && string.Equals(text, value, StringComparison.CurrentCultureIgnoreCase))
+          match = i;
+      }
+
+      if (match >= 0)
+        this.SelectedIndex = match;
     }
   }
 
@@ -408,11 +432,14 @@ public partial class ComboBox : ListControl, ITextEditorHost {
   private int ButtonWidth => this.Theme.ScrollBarSize + 1;
 
   /// <summary>Raises <see cref="SelectedIndexChanged"/>.</summary>
-  /// <remarks>Then <see cref="ListControl.SelectedValueChanged"/>, and a bound <see cref="BindingSource"/> moves along.</remarks>
+  /// <remarks>After <see cref="ListControl.SelectedValueChanged"/>, as in WinForms; a bound <see cref="BindingSource"/> has moved along by then.</remarks>
   protected override void OnSelectedIndexChanged(EventArgs e) {
-    this.SelectedIndexChanged?.Invoke(this, e);
     base.OnSelectedIndexChanged(e);
+    this.SelectedIndexChanged?.Invoke(this, e);
   }
+
+  /// <inheritdoc/>
+  internal override void ForgetSelection() => _selectedIndex = -1;
 
   /// <inheritdoc/>
   internal override bool ItemsSorted => this.Sorted;
@@ -992,9 +1019,13 @@ public partial class ComboBox : ListControl, ITextEditorHost {
   // --- Items & editor plumbing -------------------------------------------------------------------
 
   /// <summary>Keeps the single selection pointing at the same item across item mutations: shifted by
-  /// inserts/removes before it, cleared (with one event) when the selected item vanishes.</summary>
+  /// inserts/removes before it, cleared when the selected item vanishes. Clearing the list raises no selection event, and with
+  /// <see cref="ControlBehavior.WindowsForms"/> removing the selected item neither.</summary>
   private void OnItemsListChanged(object? sender, ListChangedEventArgs e) {
     var changed = false;
+    var text = false;
+    var silent = false;
+    var windowsForms = Application.FollowsWindowsForms;
     _extras?.Heights?.Apply(e, this.Items.Count);
     switch (e.ChangeType) {
       case ListChangeType.Moved:
@@ -1009,7 +1040,10 @@ public partial class ComboBox : ListControl, ITextEditorHost {
       case ListChangeType.Removed:
         if (_selectedIndex == e.Index) {
           _selectedIndex = -1;
-          changed = true;
+          this.WriteEditor(string.Empty);
+          text = !windowsForms || !this.IsRealized;
+          changed = !windowsForms;
+          silent = windowsForms;
         } else if (_selectedIndex > e.Index)
           --_selectedIndex;
 
@@ -1018,9 +1052,17 @@ public partial class ComboBox : ListControl, ITextEditorHost {
       case ListChangeType.Reset:
         if (_selectedIndex >= this.Items.Count) {
           _selectedIndex = -1;
-          changed = true;
+          changed = this.Items.Count > 0; // cleared: no event
+          silent = !changed;
         }
 
+        break;
+
+      case ListChangeType.Replaced when _selectedIndex == e.Index && (windowsForms ? this.IsRealized : !Equals(e.OldItem, this.Items[e.Index])):
+        text = this.GetItemText(e.OldItem) != this.GetItemText(this.Items[e.Index]);
+        if (text)
+          this.PushSelectionIntoEditor();
+        changed = true;
         break;
     }
 
@@ -1037,6 +1079,10 @@ public partial class ComboBox : ListControl, ITextEditorHost {
       this.PushNativeItems(peer);
 
     this.Invalidate();
+    if (silent)
+      this.TellBindingsOfSelection();
+    if (text)
+      this.OnTextChanged(EventArgs.Empty);
     if (changed)
       this.OnSelectedIndexChanged(EventArgs.Empty);
 
@@ -1137,14 +1183,19 @@ public partial class ComboBox : ListControl, ITextEditorHost {
 
   /// <summary>Pushes the selected item's display text into the hosted editor, if any.</summary>
   private void PushSelectionIntoEditor() {
-    if (_editor is not { } editor || _selectedIndex < 0)
+    if (_editor is not null && _selectedIndex >= 0)
+      this.WriteEditor(this.DisplaySelector(this.Items[_selectedIndex]));
+  }
+
+  private void WriteEditor(string text) {
+    if (_editor is not { } editor)
       return;
 
     // Not an edit: a selection pushed into the field must not be completed against the items or
     // re-open the drop-down that committing it just closed.
     _autoCompleting = true;
     try {
-      editor.Text = this.DisplaySelector(this.Items[_selectedIndex]);
+      editor.Text = text;
     } finally {
       _autoCompleting = false;
     }

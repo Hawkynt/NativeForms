@@ -27,6 +27,7 @@ public class ToolStripComboBox : ToolStripControlHost {
     this.HostWidth = 121;
     this.ComboBox.TextChanged += this.OnComboBoxChanged;
     this.ComboBox.SelectedIndexChanged += this.OnComboBoxChanged;
+    this.ComboBox.Items.ListChanged += this.OnComboBoxChanged; // clearing the list or removing the selected item raises neither
   }
 
   /// <summary>Creates the item with a <see cref="ToolStripItem.Name"/>, as Windows Forms' <c>ToolStripComboBox(string)</c> does.</summary>

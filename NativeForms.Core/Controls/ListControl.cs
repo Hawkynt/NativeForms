@@ -270,11 +270,17 @@ public abstract partial class ListControl : OwnerDrawnControl {
   }
 
   /// <summary>
-  /// Called when <see cref="SelectedIndex"/> changed, as WinForms' <c>ListControl.OnSelectedIndexChanged</c>: raises
-  /// <see cref="SelectedValueChanged"/> and moves a bound <see cref="BindingSource"/> along. <see cref="ListBox"/> and
-  /// <see cref="ComboBox"/> raise their <c>SelectedIndexChanged</c> first; an override calls the base.
+  /// Called when <see cref="SelectedIndex"/> changed, as WinForms' <c>ListControl.OnSelectedIndexChanged</c>: moves a bound
+  /// <see cref="BindingSource"/> along and raises <see cref="SelectedValueChanged"/>. <see cref="ListBox"/> and
+  /// <see cref="ComboBox"/> raise their <c>SelectedIndexChanged</c> after it; an override calls the base.
   /// </summary>
   protected virtual void OnSelectedIndexChanged(EventArgs e) => this.OnListSelectionChanged();
+
+  /// <summary>The selection changed without an event: the bindings follow it.</summary>
+  internal void TellBindingsOfSelection() => this.TellBindings(nameof(this.SelectedIndex), "SelectedItem", nameof(this.SelectedValue), nameof(this.Text));
+
+  /// <summary>Drops the selection without an event, before a new set of items gets its own.</summary>
+  internal abstract void ForgetSelection();
 
   /// <summary>The selection moved; the subclasses call this from their selection-changed path.</summary>
   private protected void OnListSelectionChanged() => _binding?.OnSelectionChanged();

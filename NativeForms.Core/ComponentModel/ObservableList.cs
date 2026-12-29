@@ -44,6 +44,9 @@ public sealed class ListChangedEventArgs : EventArgs {
 
   /// <summary>The source index for a <see cref="ListChangeType.Moved"/> change; -1 otherwise.</summary>
   public int OldIndex { get; }
+
+  /// <summary>The item a <see cref="ListChangeType.Replaced"/> change took out, for a control that tells of another text only when it differs.</summary>
+  internal object? OldItem { get; init; }
 }
 
 /// <summary>
@@ -90,8 +93,9 @@ public sealed class ObservableList<T> : IList<T>, IReadOnlyList<T>, IReadOnlyObs
   public T this[int index] {
     get => _items[index];
     set {
+      var old = _items[index];
       _items[index] = value;
-      this.OnListChanged(ListChangeType.Replaced, index);
+      this.ListChanged?.Invoke(this, new(ListChangeType.Replaced, index) { OldItem = old });
     }
   }
 

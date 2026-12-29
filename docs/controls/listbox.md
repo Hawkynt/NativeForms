@@ -97,9 +97,9 @@ Inherits the common members of [`Control`](control.md).
 |---|---|
 | `DrawItem` | `EventHandler<DrawItemEventArgs>`: paints one visible row of an owner-drawn list, background included. |
 | `MeasureItem` | `EventHandler<MeasureItemEventArgs>`: answers one item's `ItemHeight` (and `ItemWidth`) in an `OwnerDrawVariable` list; asked once per item, while the list paints (or on a one-pixel off-screen surface when layout needs it first). Subscribing asks again for every item. |
-| `SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes — a Shift+click range is one event, not one per row. |
+| `SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes — a Shift+click range is one event, not one per row. Removing or replacing a selected item raises it, `Items.Clear()` does not, as in WinForms. |
 
-A subclass reacts to the change by overriding `OnSelectedIndexChanged`, which lives on `ListControl` as in WinForms; calling the base raises `SelectedIndexChanged` here and then `SelectedValueChanged`, as in `ComboBox`.
+A subclass reacts to the change by overriding `OnSelectedIndexChanged`, which lives on `ListControl` as in WinForms; calling the base raises `SelectedValueChanged` and then `SelectedIndexChanged`, the order of WinForms, as in `ComboBox`.
 
 ### Methods
 
@@ -173,7 +173,10 @@ and one `SelectedIndexChanged`.
 `TypeDescriptor`, trim/NativeAOT-safe. `Items` is an `ObservableList<object?>`; its `ListChanged`
 event drives the repaint and keeps selection, caret and anchor pointing at the same items: inserts
 shift the indices, removals prune and shift, and in `One` mode removing the selected row hands the
-selection to its neighbor, like the classic control. `DataSource` is a set-only convenience that
+selection to its neighbor. With [`Application.ControlBehavior`](application.md#events-of-changes-made-in-code) = `WindowsForms`
+it leaves none selected and is told of only once the list is shown, an unknown `SelectedItem` leaves the selection alone, and
+another `SelectionMode` raises nothing and keeps what it allows. `Text` reads the selected item's text, and assigning it selects
+the item with that text. `DataSource` is a set-only convenience that
 snapshots any `IEnumerable` into `Items`.
 
 **Theming.** Painted with the backend's `ITheme`: field background, selection background/text,
