@@ -10,7 +10,7 @@ internal static partial class WinFormsLegacy {
     /// <summary>The label that shows a StatusBar's Text when it shows no panels.</summary>
     public readonly Dictionary<string, string> StatusText = new(StringComparer.Ordinal);
 
-    private void AnalyzeStatusBars() {
+    private void AnalyzeStatusBars(Project project) {
       // A bar the code creates itself is the compatibility package's to switch, as one held in a local is (#1020).
       foreach (var (bar, _) in this.Fields.Where(f => f.Value == Kind.StatusBar && this.Created.Contains(f.Key)).ToList()) {
         if (Flag(this.Value(bar, "ShowPanels")) != true) {
@@ -20,6 +20,8 @@ internal static partial class WinFormsLegacy {
           this.Redirects[(bar, "Text")] = (label, "Text");
         }
 
+        if (project.KeepsPanels)
+          continue; // the compatibility package calls the handler for every button (#1135)
         var panels = this.ChildrenOf(bar).Where(p => this.KindOfField(p) == Kind.StatusBarPanel).ToList();
         foreach (var handler in this.Handlers.GetValueOrDefault((bar, "PanelClick")) ?? [])
           foreach (var panel in panels)
@@ -73,6 +75,8 @@ internal static partial class WinFormsLegacy {
             case "Text" when value is not null && model.StatusText.TryGetValue(field, out var label):
               this.Record(statement, $"{field}.Text", $"Shown by {label}, a spring ToolStripStatusLabel.");
               return [$"this.{label}.Text = {value};"];
+            case "PanelClick" when assignment is not null && project.KeepsPanels:
+              return null;
             case "PanelClick" when assignment is not null:
               this.Record(statement, $"{field}.PanelClick", "Each panel raises Click; the handler gets the panel as e.ClickedItem.");
               return [];

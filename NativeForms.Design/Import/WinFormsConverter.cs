@@ -89,6 +89,8 @@ public static class WinFormsConverter {
       files[designerFile] = split.Designer;
     }
 
+    var keeps = WinFormsLegacy.Keep(files, referenced, report, cancellationToken);
+
     // After the split, so a single-file form counts as designed too.
     var designed = keepFrameworkFont ? DesignedTypes(files) : null;
     var inheritance = Inheritance(files);
@@ -124,7 +126,7 @@ public static class WinFormsConverter {
       // The form's own defaults only where it derives from Form itself: a base class of the project's or a library's sets its own.
       var directBase = inherited is null && CodeBehind.BaseTypeName(code, model.Header) is "Form" or "UserControl" ? rootType : null;
       var withDefaults = WinFormsDefaults.Apply(file, designer, mapping, report, directBase);
-      var fallback = WinFormsFallbacks.Apply(file, withDefaults, codeFile, code, mapping, report, inherited);
+      var fallback = WinFormsFallbacks.Apply(file, withDefaults, codeFile, code, mapping, report, inherited, keeps.Grids ? WinFormsLegacy.KeptTypes : null);
       files[file] = fallback.Designer;
       if (fallback.CodeBehind.Length > 0)
         files[codeFile] = fallback.CodeBehind;
@@ -132,7 +134,7 @@ public static class WinFormsConverter {
         files[file] = kept;
     }
 
-    var legacyCompat = WinFormsLegacy.Apply(files, report, cancellationToken);
+    var legacyCompat = WinFormsLegacy.Apply(files, report, keeps, cancellationToken);
     var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report).ToList();
     var lateBound = files.Values.Any(ComparesLateBound);
     if (lateBound)
@@ -144,10 +146,10 @@ public static class WinFormsConverter {
       references.Add(CSharpCompilation.Create(ReferencedProjects,
         [.. referenced.Select(code => CSharpSyntaxTree.ParseText(code, cancellationToken: cancellationToken)), assumed],
         references, new(OutputKind.DynamicallyLinkedLibrary)).ToMetadataReference());
-    var original = CSharpCompilation.Create("BeforeImport", [.. trees, assumed, .. (accessors ?? []).Select(Declaration)], references, new(OutputKind.DynamicallyLinkedLibrary));
+    var original = CSharpCompilation.Create("BeforeImport", [.. trees, assumed, .. (accessors ?? []).Select(Declaration), .. keeps.Grids || keeps.Panels ? [CSharpSyntaxTree.ParseText(WinFormsLegacy.Shape(keeps), cancellationToken: cancellationToken)] : Array.Empty<SyntaxTree>()], references, new(OutputKind.DynamicallyLinkedLibrary));
     var clashes = new HashSet<string>(StringComparer.Ordinal);
     var formSet = new HashSet<string>(forms, ProjectImporter.Paths);
-    var usesCompat = lateBound;
+    var usesCompat = lateBound || keeps.Grids || keeps.Panels;
     var described = WinFormsRewriter.DescribedTypes(original, trees, report);
     var lists = WinFormsRewriter.ListBindings(original, trees, report);
     var planned = WinFormsRewriter.Plan(original, trees, formSet);

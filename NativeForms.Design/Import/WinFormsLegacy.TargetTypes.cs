@@ -82,6 +82,8 @@ internal static partial class WinFormsLegacy {
           return this.Own(property.Type);
         case ArrowExpressionClauseSyntax or ReturnStatementSyntax or YieldStatementSyntax:
           return this.Returned(value.Parent);
+        case AnonymousFunctionExpressionSyntax lambda:
+          return this.ResultOf(lambda);
         case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression or (int)SyntaxKind.CoalesceAssignmentExpression } assignment when assignment.Right == value:
           return assignment.Parent is InitializerExpressionSyntax initializer ? this.Initialized(assignment, initializer) : this.TypeOf(assignment.Left);
         case InitializerExpressionSyntax items:
@@ -118,14 +120,14 @@ internal static partial class WinFormsLegacy {
         && names.Exists(n => Mapping.FindProperty(Source(k), n) is { Kind: not (WinFormsMemberKind.Same or WinFormsMemberKind.Drop) } || n is "MenuItems"));
     }
 
-    /// <summary>What the method, function or property around a result returns; a result of a lambda is not known.</summary>
+    /// <summary>What the method, function, lambda or property around a result returns.</summary>
     private Written? Returned(SyntaxNode node) {
       var elements = node is YieldStatementSyntax;
       for (var outer = node.Parent; outer is not null; outer = outer.Parent) {
         TypeSyntax? type = null;
         switch (outer) {
-          case AnonymousFunctionExpressionSyntax:
-            return null;
+          case AnonymousFunctionExpressionSyntax lambda:
+            return this.ResultOf(lambda);
           case LocalFunctionStatementSyntax function:
             type = Awaited(function.ReturnType, function.Modifiers);
             break;
@@ -142,9 +144,73 @@ internal static partial class WinFormsLegacy {
           return elements ? this.Own(type).Element : this.Own(type);
       }
       return null;
+    }
 
-      static TypeSyntax Awaited(TypeSyntax type, SyntaxTokenList modifiers)
-        => modifiers.Any(SyntaxKind.AsyncKeyword) && new Written(type, false).Arguments is [var result] ? result : type;
+    /// <summary>What an <c>async</c> function returns to its <c>await</c>, or the type itself.</summary>
+    private static TypeSyntax Awaited(TypeSyntax type, SyntaxTokenList modifiers)
+      => modifiers.Any(SyntaxKind.AsyncKeyword) && new Written(type, false).Arguments is [var result] ? result : type;
+
+    /// <summary>What a lambda or anonymous method returns, as its delegate says.</summary>
+    private Written? ResultOf(AnonymousFunctionExpressionSyntax lambda)
+      => lambda is ParenthesizedLambdaExpressionSyntax { ReturnType: { } stated } ? this.Own(Awaited(stated, lambda.Modifiers))
+        : this.SignatureOf(lambda).Result is { } result ? result with { Type = Awaited(result.Type, lambda.Modifiers) } : null;
+
+    /// <summary>
+    /// The parameters and the result of the delegate a lambda becomes: one the project declares, <c>Func</c>, <c>Action</c>,
+    /// <c>Predicate</c>, <c>Converter</c>, <c>Comparison</c> or <c>EventHandler</c>, or what a collection's or a <c>Lazy</c>'s
+    /// own methods take one for. Empty where it is not known.
+    /// </summary>
+    private (IReadOnlyList<Written> Parameters, Written? Result) SignatureOf(AnonymousFunctionExpressionSyntax lambda) {
+      if (lambda.Parent is ArgumentSyntax { Parent: BaseArgumentListSyntax { Arguments: var arguments, Parent: { } call } } argument) {
+        // new Lazy<MenuItem>(() => …), new Handler((s, e) => …).
+        if (call is BaseObjectCreationExpressionSyntax creation && this.TypeOf(creation) is { } created) {
+          if (Name(created) is "Lazy" or "ThreadLocal" && created.Arguments is [var made])
+            return ([], created with { Type = made });
+          if (arguments.Count == 1 && this.Signature(created) is { } wrapped)
+            return wrapped;
+        }
+        if (call is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name: IdentifierNameSyntax { Identifier.ValueText: var method } } access } && this.TypeOf(access.Expression) is { } receiver && this.ClassOf(receiver) is null)
+          return (method, receiver.Arguments) switch {
+            // items.ForEach(i => …), items.Find(i => …).
+            (_, [var item]) => ([receiver with { Type = item }], null),
+            ("GetOrAdd" or "AddOrUpdate", [var key, var held]) => arguments.IndexOf(argument) == 2 ? ([receiver with { Type = key }, receiver with { Type = held }], receiver with { Type = held }) : ([receiver with { Type = key }], receiver with { Type = held }),
+            _ => ([], null),
+          };
+      }
+      var type = lambda.Parent is AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression or (int)SyntaxKind.SubtractAssignmentExpression } subscription
+        ? this.TypeOf(subscription.Left) : this.Target(lambda);
+      return type is { } known && this.Signature(known) is { } signature ? signature : ([], null);
+
+      static string Name(Written type) => Simple(type.Bare.Type.ToString().Split('<')[0]);
+    }
+
+    /// <summary>The parameters and the result of a delegate type, or <see langword="null"/> for any other type.</summary>
+    private (IReadOnlyList<Written> Parameters, Written? Result)? Signature(Written type) {
+      var arguments = type.Arguments;
+      var name = Simple(type.Bare.Type.ToString().Split('<')[0]);
+      if (project.Delegates.TryGetValue((name, arguments.Count), out var declared)) {
+        var (syntax, usesForms) = declared;
+        var names = syntax.TypeParameterList?.Parameters.Select(p => p.Identifier.ValueText).ToList() ?? [];
+        return ([.. syntax.ParameterList.Parameters.Where(p => p.Type is not null).Select(p => Filled(p.Type!))], Filled(syntax.ReturnType));
+
+        Written Filled(TypeSyntax written) {
+          if (written is IdentifierNameSyntax { Identifier.ValueText: var parameter } && names.IndexOf(parameter) is var index and >= 0)
+            return type with { Type = arguments[index] };
+          return new(names.Count == 0 ? written : written.ReplaceNodes(written.DescendantNodes().OfType<IdentifierNameSyntax>().Where(i => names.Contains(i.Identifier.ValueText)),
+            (i, _) => arguments[names.IndexOf(i.Identifier.ValueText)].WithTriviaFrom(i)), usesForms);
+        }
+      }
+
+      List<Written> given = [.. arguments.Select(a => type with { Type = a })];
+      return (name, given) switch {
+        ("Expression", [var tree]) => this.Signature(tree),
+        ("Func", [.., var result]) => (given[..^1], result),
+        ("Converter", [var from, var to]) => ([from], to),
+        ("Action" or "Predicate", _) => (given, null),
+        ("Comparison", [var compared]) => ([compared, compared], null),
+        ("EventHandler", [var raised]) => ([this.Own(ParseTypeName("object")), raised], null),
+        _ => null,
+      };
     }
 
     /// <summary>The type of a member an object initializer sets: <c>new Tab { Menu = new() }</c>.</summary>
@@ -286,6 +352,21 @@ internal static partial class WinFormsLegacy {
       }
     }
 
+    /// <summary>The type of a lambda's parameter that states none, read from its delegate; <see langword="null"/> for any other name.</summary>
+    public Written? LambdaParameter(IdentifierNameSyntax name, ClassModel? model) {
+      if (!name.Ancestors().TakeWhile(a => a is not MemberDeclarationSyntax).Any(a => a is SimpleLambdaExpressionSyntax { Parameter: var only } && only.Identifier.ValueText == name.Identifier.ValueText
+          || a is ParenthesizedLambdaExpressionSyntax { ParameterList.Parameters: var several } && several.Any(p => p.Type is null && p.Identifier.ValueText == name.Identifier.ValueText)))
+        return null;
+      _class = model;
+      return this.TypeOfLocal(name).Type;
+    }
+
+    /// <summary>The type of a property, a method's result or another object's member; <see langword="null"/> for a local and where it is not known.</summary>
+    public Written? TypeOfMember(ExpressionSyntax expression, ClassModel model) {
+      _class = model;
+      return expression is IdentifierNameSyntax name && this.TypeOfLocal(name).Known ? null : this.TypeOf(expression);
+    }
+
     /// <summary>Whether a name is a local, a parameter or a loop's variable, and its type.</summary>
     private (bool Known, Written? Type) TypeOfLocal(IdentifierNameSyntax name) {
       var text = name.Identifier.ValueText;
@@ -310,9 +391,13 @@ internal static partial class WinFormsLegacy {
             case ForEachStatementSyntax loop when loop.Identifier.ValueText == text:
               return (true, !loop.Type.IsVar ? this.Own(loop.Type) : this.TypeOf(loop.Expression)?.Element);
             case ParameterSyntax parameter when parameter.Identifier.ValueText == text:
-              return (true, parameter.Type is { } declared ? this.Own(declared) : null);
+              return (true, parameter.Type is { } declared ? this.Own(declared) : scope is AnonymousFunctionExpressionSyntax lambda
+                && this.SignatureOf(lambda).Parameters is var given && Position(lambda, parameter) is var at && at < given.Count ? given[at] : null);
           }
       return default;
+
+      static int Position(AnonymousFunctionExpressionSyntax lambda, ParameterSyntax parameter)
+        => lambda is ParenthesizedLambdaExpressionSyntax several ? several.ParameterList.Parameters.IndexOf(parameter) : 0;
     }
   }
 }

@@ -179,18 +179,13 @@ internal sealed partial class WinFormsLegacyTests {
           this.Controls.Add(Bar);
         }
         private void Clicked(object sender, StatusBarPanelClickEventArgs e) {
-          if (e.Button == MouseButtons.Left && e.Clicks == 1)
-            Log += ((StatusBar)sender).Panels.IndexOf(e.StatusBarPanel) + ";";
+          Log += ((StatusBar)sender).Panels.IndexOf(e.StatusBarPanel) + ";";
         }
         private void Again(object sender, StatusBarPanelClickEventArgs e) { Log += "again;"; }
-        private void Where(object sender, StatusBarPanelClickEventArgs e) {
-          Log += e.X;
-        }
       }
       """);
     Assert.Multiple(() => {
       Assert.That(result.Files["Shop.cs"], Does.Contain("Bar.ItemClicked -= Again;").And.Not.Contain("PanelClick"));
-      Assert.That(result.Report.Items.Single(i => i.Item == "StatusBarPanelClickEventArgs.X"), Has.Property("Outcome").EqualTo(MigrationOutcome.NeedsAttention).And.Property("Detail").Contains("no position"));
     });
 
     var shop = Run(result.Files);

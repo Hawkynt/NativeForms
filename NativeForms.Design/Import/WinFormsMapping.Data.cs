@@ -16,7 +16,7 @@ public sealed partial class WinFormsMapping {
   private const string Toolkit = "global::Hawkynt.NativeForms.";
   private const string Caption = "The caption is a Label of its own above the grid, named after the grid with Caption appended, in the WinForms caption colours and bold font; CaptionVisible = false leaves it out.";
   private const string ParentRows = "Parent rows only show after navigating to related rows, which DataGridView does not do.";
-  private const string NoNavigation = "DataGridView shows one table and never navigates to related rows.";
+  private const string NoNavigation = "DataGridView shows one table and never navigates to related rows: the call is there and does nothing.";
   private const string GridColours = "Grid colours and fonts follow the theme (DataGridView cell styles, #448).";
   private const string NoLinks = "No links to related rows are shown.";
   private const string ColumnEvent = "The grid's ColumnWidthChanged, ColumnStateChanged, ColumnAlignmentChanged or ColumnHeaderTextChanged for this column, with the column as sender; the column is in its grid by then.";
@@ -1595,7 +1595,7 @@ public sealed partial class WinFormsMapping {
         Rename("Panels", "Items", "The panels are the strip's status labels."),
       ],
       Events = [
-        Translate("PanelClick", new() { Event = "ItemClicked" }, "In InitializeComponent each panel's Click calls the handler. It gets the panel as e.ClickedItem. The strip raises it for one click of the left button, which is what e.Button and e.Clicks read as; the position is not passed."),
+        Translate("PanelClick", new() { Event = "ItemClicked" }, "In InitializeComponent each panel's Click calls the handler. It gets the panel as e.ClickedItem. The strip raises it for one click of the left button, which is what e.Button and e.Clicks read as. Where the project reads the button, the clicks or the position, the handlers keep StatusBarPanelClickEventArgs and run for every button through StatusBarCompat.AddPanelClick."),
         RenameHandler("DrawItem", "DrawItem", "StatusStripDrawItemEventArgs", "e.Panel is the label to draw."),
       ],
       Methods = [
@@ -1633,7 +1633,7 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map("DataGrid", "Control", "DataGridView") with {
-      Note = "One table: the table style for DataMember gives typed columns bound by name; relations, parent rows and navigation have no counterpart.",
+      Note = "One table: the table style for DataMember gives typed columns bound by name. Code that uses what only a DataGrid has (the caption, AllowSorting, ListManager, the scroll bars, several table styles, a column style of its own) keeps it as the compatibility package's DataGrid. Parent rows and navigation have no counterpart.",
       Properties = [
         ..Same("BackgroundColor", "ReadOnly", "RowHeaderWidth"),
         Enum("BorderStyle"),
@@ -1652,7 +1652,7 @@ public sealed partial class WinFormsMapping {
         Restructure("DataMember", "Picks the table of a DataSet DataSource, and the table style of that name."),
         Compat("GridLineStyle", "ShowGridLines: None hides the grid lines, Solid shows them."),
         Restructure("PreferredColumnWidth", "The width of the columns that set none."),
-        Restructure("TableStyles", "The table style for DataMember, or the only one, gives the columns and its settings apply to the grid; other table styles are reported. In code, TableStyles[i] is the grid itself."),
+        Restructure("TableStyles", "The table style for DataMember, or the only one, gives the columns and its settings apply to the grid; a grid with table styles for several tables keeps them (see DataGrid). In code, TableStyles[i] is the grid itself."),
         Drop("AllowNavigation", "DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for."),
         Drop("FlatMode", "The grid is drawn flat, in the theme."),
         Drop("LinkColor", NoLinks),
@@ -1686,7 +1686,7 @@ public sealed partial class WinFormsMapping {
         ..DroppedChangeEvents("The setting is dropped, so it never changes.", "AllowNavigationChanged", "FlatModeChanged", "ParentRowsLabelStyleChanged", "ParentRowsVisibleChanged"),
       ],
       Methods = [
-        Restructure("SetDataBinding", "DataSource is the table DataMember names."),
+        Restructure("SetDataBinding", "Sets DataSource and DataMember."),
         Restructure("TableStyles.Add", "See TableStyles."),
         Restructure("TableStyles.AddRange", "See TableStyles."),
         Translate("Select", new() { Call = "{target}.SelectedRowIndex = {0};" }),
@@ -1707,10 +1707,10 @@ public sealed partial class WinFormsMapping {
         Translate("ResetSelectionForeColor", new() { Call = "{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionForeColor = default };" }, "The theme's colour."),
         Drop("ResetLinkColor", NoLinks),
         Drop("ResetLinkHoverColor", NoLinks),
-        Drop("Collapse", NoNavigation),
-        Drop("Expand", NoNavigation),
-        Drop("NavigateBack", NoNavigation),
-        Drop("NavigateTo", NoNavigation),
+        Compat("Collapse", NoNavigation),
+        Compat("Expand", NoNavigation),
+        Compat("NavigateBack", NoNavigation),
+        Compat("NavigateTo", NoNavigation),
         Drop("SubObjectsSiteChange", "Sites the table and column styles in the Visual Studio designer's container; the import folds them into the grid."),
         Drop("BeginInit", NoIsupportInitialize),
         Drop("EndInit", NoIsupportInitialize),
@@ -1877,7 +1877,7 @@ public sealed partial class WinFormsMapping {
       Properties = [..Same("EditingControlDataGridView", "EditingControlFormattedValue", "EditingControlRowIndex", "EditingControlValueChanged")],
       Methods = [..Same("GetEditingControlFormattedValue", "PrepareEditingControlForEdit")],
     },
-    Missing("DataGridTextBox", "TextBox", WinFormsFallback.Placeholder, "Removed from .NET along with DataGrid."),
+    Missing("DataGridTextBox", "TextBox", WinFormsFallback.Placeholder, "Removed from .NET along with DataGrid. Code naming it keeps the compatibility package's DataGrid, which has it."),
 
     // System.Windows.Forms.DataVisualization.Charting, a package of its own on both sides: Hawkynt.NativeForms.Charting.
     Base(Charting + "ChartElement", null, ChartTarget + "ChartElement") with {

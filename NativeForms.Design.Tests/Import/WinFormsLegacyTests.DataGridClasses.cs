@@ -21,7 +21,6 @@ partial class WinFormsLegacyTests {
         PreferredRowHeight = 30;
         FlatMode = true;
         RowHeadersVisible = false;
-        CaptionText = "Orders";
         CurrentCellChanged += Moved;
       }
       private void Moved(object sender, EventArgs e) { Log += "moved " + CurrentRowIndex + ";"; }
@@ -30,9 +29,6 @@ partial class WinFormsLegacyTests {
       public void Go(int row) { CurrentCell = new DataGridCell(row, 1); }
       public void Pick(int row) => Select(row);
       protected override void OnRowHeaderClick(EventArgs e) { Log += "header;"; base.OnRowHeaderClick(e); }
-      protected override void OnNavigate(NavigateEventArgs ne) {
-        base.OnNavigate(ne);
-      }
       protected override void OnMouseDown(MouseEventArgs e) {
         DataGrid.HitTestInfo hit = HitTest(e.X, e.Y);
         if (hit.Type == DataGrid.HitTestType.Cell) Log += "cell " + hit.Row + ";";
@@ -71,11 +67,8 @@ partial class WinFormsLegacyTests {
     var code = result.Files["Shop.cs"];
     var attention = result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).ToList();
     Assert.Multiple(() => {
-      Assert.That(attention.Select(i => i.Item), Is.EquivalentTo(new[] { "DataGrid.CaptionText", "OnNavigate" }), "what has no counterpart is reported once, with its reason");
-      Assert.That(attention.Single(i => i.Item == "OnNavigate").Detail, Does.Contain("one table"));
-      Assert.That(attention.Single(i => i.Item == "DataGrid.CaptionText").Detail, Does.Contain("Label above the grid"));
-      Assert.That(code, Does.Match(@"#if WINFORMS_ORIGINAL\s+protected override void OnNavigate"));
-      Assert.That(code, Does.Match(@"#if WINFORMS_ORIGINAL\s+this\.CaptionText = ""Orders"";\s+#endif"));
+      Assert.That(attention, Is.Empty, string.Join("\n", attention));
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"));
       Assert.That(result.Report.Items.Any(i => i.Item == "DataGrid.FlatMode" && i.Outcome == MigrationOutcome.Adjusted), Is.True);
     });
 

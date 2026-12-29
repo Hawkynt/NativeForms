@@ -93,18 +93,21 @@ internal static partial class WinFormsLegacy {
   /// Converts every file that uses a removed control, in place; returns the files that keep a member the
   /// compatibility package serves (<see cref="WinFormsMemberKind.Compat"/>), which need its namespace.
   /// </summary>
-  internal static IReadOnlySet<string> Apply(Dictionary<string, string> files, MigrationReport report, CancellationToken token) {
-    var compat = new HashSet<string>(ProjectImporter.Paths);
+  internal static IReadOnlySet<string> Apply(Dictionary<string, string> files, MigrationReport report, Kept kept, CancellationToken token) => Apply(files, report, kept, token, out _);
+
+  private static HashSet<string> Apply(Dictionary<string, string> files, MigrationReport report, Kept kept, CancellationToken token, out Project? read) {
+    read = null;
+    var compat = new HashSet<string>(kept.Files, ProjectImporter.Paths);
     if (!files.Values.Any(Legacy.IsMatch))
       return compat;
 
     var trees = files.Where(f => f.Key.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
       .Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key, cancellationToken: token)).ToList();
     // What the files leave unsaid is written out first; the classes are then read from that, with what they report.
-    var classes = new Project(trees, new());
+    var classes = new Project(trees, new(), kept);
     trees = trees.ConvertAll(t => new Speller(classes, t, report).Visit(t.GetRoot(token)) is { } root && root != t.GetRoot(token)
       ? CSharpSyntaxTree.ParseText(root.ToFullString(), path: t.FilePath, cancellationToken: token) : t);
-    var project = new Project(trees, report);
+    var project = read = new Project(trees, report, kept);
     foreach (var tree in trees) {
       token.ThrowIfCancellationRequested();
       var before = files[tree.FilePath];
@@ -125,18 +128,30 @@ internal static partial class WinFormsLegacy {
 
   /// <summary>Every class of the project, its parts and what <c>InitializeComponent</c> says about its removed controls.</summary>
   private sealed partial class Project {
+    private readonly Kept _kept;
     public readonly Dictionary<string, ClassModel> Classes = new(StringComparer.Ordinal);
     public readonly HashSet<string> Declared = new(StringComparer.Ordinal);
+
+    /// <summary>The delegates the project declares, by name and number of type parameters.</summary>
+    public readonly Dictionary<(string Name, int Arity), (DelegateDeclarationSyntax Syntax, bool UsesForms)> Delegates = [];
+
     public readonly MigrationReport Report;
 
-    public Project(IReadOnlyList<SyntaxTree> trees, MigrationReport report) {
+    public Project(IReadOnlyList<SyntaxTree> trees, MigrationReport report, Kept kept) {
       this.Report = report;
+      _kept = kept;
+      this.KeepsPanels = kept.Panels;
+      // A kept type is no longer a removed one.
+      if (kept.Grids)
+        this.Declared.UnionWith(KeptTypes);
       foreach (var tree in trees)
         foreach (var type in tree.GetRoot().DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
           this.Declared.Add(type.Identifier.ValueText);
       foreach (var tree in trees)
-        foreach (var delegateType in tree.GetRoot().DescendantNodes().OfType<DelegateDeclarationSyntax>())
+        foreach (var delegateType in tree.GetRoot().DescendantNodes().OfType<DelegateDeclarationSyntax>()) {
           this.Declared.Add(delegateType.Identifier.ValueText);
+          this.Delegates[(delegateType.Identifier.ValueText, delegateType.TypeParameterList?.Parameters.Count ?? 0)] = (delegateType, UsesForms(tree.GetCompilationUnitRoot()));
+        }
 
       foreach (var tree in trees) {
         var root = tree.GetCompilationUnitRoot();
@@ -189,6 +204,8 @@ internal static partial class WinFormsLegacy {
 
       foreach (var model in this.Classes.Values.Where(m => m.Initialize is not null && m.Fields.Count > 0))
         model.Analyze(this);
+      if (!kept.Grids)
+        this.FindKept(trees);
     }
 
     /// <summary>Whether a file is part of a class that holds removed controls, though it may not name their types.</summary>
@@ -323,7 +340,7 @@ internal static partial class WinFormsLegacy {
 
       this.AnalyzeMenus();
       this.AnalyzeToolBars(project);
-      this.AnalyzeStatusBars();
+      this.AnalyzeStatusBars(project);
       this.AnalyzeGrids(project);
     }
 
