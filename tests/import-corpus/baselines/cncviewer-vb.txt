@@ -602,6 +602,7 @@ NC_Player.Designer.cs | Dispose(bool) | Adjusted | 1
 NC_Player.Designer.cs | System.Windows.Forms | Adjusted | 1
 NC_Player.Designer.cs | Timer.Interval | Same | 1
 NC_Player.Designer.cs | Timer.Tick | Same | 1
+NC_Player.Designer.cs | ToolStrip | Adjusted | 1
 NC_Player.Designer.cs | ToolStrip.AutoSize | Same | 1
 NC_Player.Designer.cs | ToolStrip.CanOverflow | Same | 1
 NC_Player.Designer.cs | ToolStrip.Dock | Convert | 1
@@ -2541,7 +2542,6 @@ frmBasicViewer.Designer.cs | ((System.ComponentModel.ISupportInitialize)this.Fil
 frmBasicViewer.Designer.cs | ((System.ComponentModel.ISupportInitialize)this.FileWatcher).EndInit | Mapped | 1
 frmBasicViewer.Designer.cs | BreakPointSlider.BeginInit | Adjusted | 1
 frmBasicViewer.Designer.cs | BreakPointSlider.EndInit | Adjusted | 1
-frmBasicViewer.Designer.cs | CS0266 | NeedsAttention | 1
 frmBasicViewer.Designer.cs | CS1503 | NeedsAttention | 1
 frmBasicViewer.Designer.cs | CodeTip.ShowAlways | Adjusted | 1
 frmBasicViewer.Designer.cs | ColorDialog.SolidColorOnly | Same | 1
@@ -2576,6 +2576,7 @@ frmBasicViewer.Designer.cs | SplitContainer.SplitterWidth | Same | 1
 frmBasicViewer.Designer.cs | SplitContainer.TabIndex | Same | 1
 frmBasicViewer.Designer.cs | SplitContainer1.BeginInit | Adjusted | 1
 frmBasicViewer.Designer.cs | SplitContainer1.EndInit | Adjusted | 1
+frmBasicViewer.Designer.cs | StatusStrip | Adjusted | 1
 frmBasicViewer.Designer.cs | StatusStrip.Dock | Convert | 1
 frmBasicViewer.Designer.cs | StatusStrip.ImageScalingSize | Same | 1
 frmBasicViewer.Designer.cs | StatusStrip.Location | Same | 1
@@ -2584,6 +2585,7 @@ frmBasicViewer.Designer.cs | StatusStrip.Padding | Same | 1
 frmBasicViewer.Designer.cs | StatusStrip.Size | Same | 1
 frmBasicViewer.Designer.cs | StatusStrip.TabIndex | Same | 1
 frmBasicViewer.Designer.cs | StatusStrip.Text | Same | 1
+frmBasicViewer.Designer.cs | SynchronizingObject | Adjusted | 1
 frmBasicViewer.Designer.cs | System.Windows.Forms | Adjusted | 1
 frmBasicViewer.Designer.cs | TableLayoutPanel | Adjusted | 1
 frmBasicViewer.Designer.cs | TableLayoutPanel.BackColor | Same | 1
@@ -2596,13 +2598,14 @@ frmBasicViewer.Designer.cs | TableLayoutPanel.Name | Same | 1
 frmBasicViewer.Designer.cs | TableLayoutPanel.RowCount | Same | 1
 frmBasicViewer.Designer.cs | TableLayoutPanel.Size | Same | 1
 frmBasicViewer.Designer.cs | TableLayoutPanel.TabIndex | Same | 1
+frmBasicViewer.Designer.cs | ToolStrip | Adjusted | 2
 frmBasicViewer.Designer.cs | ToolStrip.Dock | Convert | 2
 frmBasicViewer.Designer.cs | ToolStrip.GripStyle | Convert | 2
 frmBasicViewer.Designer.cs | ToolStrip.ImageScalingSize | Same | 2
 frmBasicViewer.Designer.cs | ToolStrip.LayoutStyle | Convert | 1
 frmBasicViewer.Designer.cs | ToolStrip.Location | Same | 2
 frmBasicViewer.Designer.cs | ToolStrip.Name | Same | 2
-frmBasicViewer.Designer.cs | ToolStrip.Padding | Same | 1
+frmBasicViewer.Designer.cs | ToolStrip.Padding | Same | 2
 frmBasicViewer.Designer.cs | ToolStrip.Size | Same | 2
 frmBasicViewer.Designer.cs | ToolStrip.TabIndex | Same | 2
 frmBasicViewer.Designer.cs | ToolStrip.Tag | Same | 1
@@ -3021,6 +3024,7 @@ frmBasicViewer.Designer.cs | this.ToolStrip2.Items.AddRange | Mapped | 1
 frmBasicViewer.Designer.cs | this.ToolStrip2.LayoutStyle | Mapped | 1
 frmBasicViewer.Designer.cs | this.ToolStrip2.Location | Mapped | 1
 frmBasicViewer.Designer.cs | this.ToolStrip2.Name | Mapped | 1
+frmBasicViewer.Designer.cs | this.ToolStrip2.Padding | Mapped | 1
 frmBasicViewer.Designer.cs | this.ToolStrip2.PerformLayout | Mapped | 1
 frmBasicViewer.Designer.cs | this.ToolStrip2.ResumeLayout | Mapped | 1
 frmBasicViewer.Designer.cs | this.ToolStrip2.Size | Mapped | 1
@@ -3940,8 +3944,10 @@ frmViewerSetup.Designer.cs | Form.RightToLeft | Convert | 1
 frmViewerSetup.Designer.cs | Form.StartPosition | Convert | 1
 frmViewerSetup.Designer.cs | Form.Tag | Same | 1
 frmViewerSetup.Designer.cs | Form.Text | Same | 1
+frmViewerSetup.Designer.cs | GroupBox | Adjusted | 13
 frmViewerSetup.Designer.cs | GroupBox.Location | Same | 13
 frmViewerSetup.Designer.cs | GroupBox.Name | Same | 13
+frmViewerSetup.Designer.cs | GroupBox.Padding | Same | 13
 frmViewerSetup.Designer.cs | GroupBox.RightToLeft | Convert | 2
 frmViewerSetup.Designer.cs | GroupBox.Size | Same | 13
 frmViewerSetup.Designer.cs | GroupBox.TabIndex | Same | 13
@@ -3991,6 +3997,7 @@ frmViewerSetup.Designer.cs | RichTextBox.Name | Same | 1
 frmViewerSetup.Designer.cs | RichTextBox.Size | Same | 1
 frmViewerSetup.Designer.cs | RichTextBox.TabIndex | Same | 1
 frmViewerSetup.Designer.cs | RichTextBox.Text | Same | 1
+frmViewerSetup.Designer.cs | StatusStrip | Adjusted | 1
 frmViewerSetup.Designer.cs | StatusStrip.Dock | Convert | 1
 frmViewerSetup.Designer.cs | StatusStrip.ImageScalingSize | Same | 1
 frmViewerSetup.Designer.cs | StatusStrip.Location | Same | 1
@@ -4034,11 +4041,13 @@ frmViewerSetup.Designer.cs | TextBox.TabIndex | Same | 90
 frmViewerSetup.Designer.cs | TextBox.Tag | Same | 73
 frmViewerSetup.Designer.cs | TextBox.Text | Same | 85
 frmViewerSetup.Designer.cs | TextBox.TextChanged | Same | 79
+frmViewerSetup.Designer.cs | ToolStrip | Adjusted | 1
 frmViewerSetup.Designer.cs | ToolStrip.Dock | Convert | 1
 frmViewerSetup.Designer.cs | ToolStrip.GripStyle | Convert | 1
 frmViewerSetup.Designer.cs | ToolStrip.ImageScalingSize | Same | 1
 frmViewerSetup.Designer.cs | ToolStrip.Location | Same | 1
 frmViewerSetup.Designer.cs | ToolStrip.Name | Same | 1
+frmViewerSetup.Designer.cs | ToolStrip.Padding | Same | 1
 frmViewerSetup.Designer.cs | ToolStrip.Size | Same | 1
 frmViewerSetup.Designer.cs | ToolStrip.TabIndex | Same | 1
 frmViewerSetup.Designer.cs | ToolStrip.Text | Same | 1
@@ -4129,6 +4138,7 @@ frmViewerSetup.Designer.cs | this.Frame1 | Mapped | 1
 frmViewerSetup.Designer.cs | this.Frame1.Controls.Add | Mapped | 3
 frmViewerSetup.Designer.cs | this.Frame1.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.Frame1.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.Frame1.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.Frame1.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.Frame1.RightToLeft | Mapped | 1
 frmViewerSetup.Designer.cs | this.Frame1.Size | Mapped | 1
@@ -4140,6 +4150,7 @@ frmViewerSetup.Designer.cs | this.Frame3 | Mapped | 1
 frmViewerSetup.Designer.cs | this.Frame3.Controls.Add | Mapped | 6
 frmViewerSetup.Designer.cs | this.Frame3.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.Frame3.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.Frame3.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.Frame3.PerformLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.Frame3.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.Frame3.RightToLeft | Mapped | 1
@@ -4152,6 +4163,7 @@ frmViewerSetup.Designer.cs | this.GroupBox10 | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox10.Controls.Add | Mapped | 10
 frmViewerSetup.Designer.cs | this.GroupBox10.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox10.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.GroupBox10.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox10.PerformLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox10.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox10.Size | Mapped | 1
@@ -4163,6 +4175,7 @@ frmViewerSetup.Designer.cs | this.GroupBox2 | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox2.Controls.Add | Mapped | 5
 frmViewerSetup.Designer.cs | this.GroupBox2.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox2.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.GroupBox2.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox2.PerformLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox2.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox2.Size | Mapped | 1
@@ -4174,6 +4187,7 @@ frmViewerSetup.Designer.cs | this.GroupBox3 | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox3.Controls.Add | Mapped | 3
 frmViewerSetup.Designer.cs | this.GroupBox3.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox3.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.GroupBox3.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox3.PerformLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox3.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox3.Size | Mapped | 1
@@ -4185,6 +4199,7 @@ frmViewerSetup.Designer.cs | this.GroupBox4 | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox4.Controls.Add | Mapped | 6
 frmViewerSetup.Designer.cs | this.GroupBox4.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox4.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.GroupBox4.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox4.PerformLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox4.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox4.Size | Mapped | 1
@@ -4196,6 +4211,7 @@ frmViewerSetup.Designer.cs | this.GroupBox5 | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox5.Controls.Add | Mapped | 4
 frmViewerSetup.Designer.cs | this.GroupBox5.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox5.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.GroupBox5.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox5.PerformLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox5.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox5.Size | Mapped | 1
@@ -4207,6 +4223,7 @@ frmViewerSetup.Designer.cs | this.GroupBox6 | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox6.Controls.Add | Mapped | 14
 frmViewerSetup.Designer.cs | this.GroupBox6.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox6.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.GroupBox6.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox6.PerformLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox6.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox6.Size | Mapped | 1
@@ -4218,6 +4235,7 @@ frmViewerSetup.Designer.cs | this.GroupBox7 | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox7.Controls.Add | Mapped | 12
 frmViewerSetup.Designer.cs | this.GroupBox7.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox7.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.GroupBox7.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox7.PerformLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox7.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox7.Size | Mapped | 1
@@ -4229,6 +4247,7 @@ frmViewerSetup.Designer.cs | this.GroupBox8 | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox8.Controls.Add | Mapped | 10
 frmViewerSetup.Designer.cs | this.GroupBox8.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox8.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.GroupBox8.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox8.PerformLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox8.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox8.Size | Mapped | 1
@@ -4240,6 +4259,7 @@ frmViewerSetup.Designer.cs | this.GroupBox9 | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox9.Controls.Add | Mapped | 12
 frmViewerSetup.Designer.cs | this.GroupBox9.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox9.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.GroupBox9.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox9.PerformLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox9.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.GroupBox9.Size | Mapped | 1
@@ -5646,10 +5666,12 @@ frmViewerSetup.Designer.cs | this.chkUVW.Size | Mapped | 1
 frmViewerSetup.Designer.cs | this.chkUVW.TabIndex | Mapped | 1
 frmViewerSetup.Designer.cs | this.chkUVW.Text | Mapped | 1
 frmViewerSetup.Designer.cs | this.components | Mapped | 1
+frmViewerSetup.Designer.cs | this.frameMotionColors | Adjusted | 1
 frmViewerSetup.Designer.cs | this.frameMotionColors | Mapped | 1
 frmViewerSetup.Designer.cs | this.frameMotionColors.Controls.Add | Mapped | 8
 frmViewerSetup.Designer.cs | this.frameMotionColors.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.frameMotionColors.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.frameMotionColors.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.frameMotionColors.PerformLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.frameMotionColors.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.frameMotionColors.Size | Mapped | 1
@@ -5661,6 +5683,7 @@ frmViewerSetup.Designer.cs | this.frmGlobalColors | Mapped | 1
 frmViewerSetup.Designer.cs | this.frmGlobalColors.Controls.Add | Mapped | 4
 frmViewerSetup.Designer.cs | this.frmGlobalColors.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.frmGlobalColors.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.frmGlobalColors.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.frmGlobalColors.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.frmGlobalColors.Size | Mapped | 1
 frmViewerSetup.Designer.cs | this.frmGlobalColors.SuspendLayout | Mapped | 1
@@ -5947,6 +5970,7 @@ frmViewerSetup.Designer.cs | this.tsSchemes.ImageScalingSize | Mapped | 1
 frmViewerSetup.Designer.cs | this.tsSchemes.Items.AddRange | Mapped | 1
 frmViewerSetup.Designer.cs | this.tsSchemes.Location | Mapped | 1
 frmViewerSetup.Designer.cs | this.tsSchemes.Name | Mapped | 1
+frmViewerSetup.Designer.cs | this.tsSchemes.Padding | Mapped | 1
 frmViewerSetup.Designer.cs | this.tsSchemes.PerformLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.tsSchemes.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.tsSchemes.Size | Mapped | 1

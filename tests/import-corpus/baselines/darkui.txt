@@ -1099,6 +1099,7 @@ DarkUI/Controls/DarkDropdownList.cs | Font | Adjusted | 2
 DarkUI/Controls/DarkDropdownList.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkDropdownList.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkGroupBox.cs | Category | Adjusted | 1
+DarkUI/Controls/DarkGroupBox.cs | DarkGroupBox | Adjusted | 2
 DarkUI/Controls/DarkGroupBox.cs | Description | Adjusted | 1
 DarkUI/Controls/DarkGroupBox.cs | DoubleBuffered | Adjusted | 1
 DarkUI/Controls/DarkGroupBox.cs | ResizeRedraw | Adjusted | 1
@@ -1115,6 +1116,7 @@ DarkUI/Controls/DarkListView.cs | Description | Adjusted | 3
 DarkUI/Controls/DarkListView.cs | DesignerSerializationVisibility | Adjusted | 2
 DarkUI/Controls/DarkListView.cs | Font | Adjusted | 1
 DarkUI/Controls/DarkListView.cs | System.Windows.Forms | Adjusted | 1
+DarkUI/Controls/DarkMenuStrip.cs | DarkMenuStrip | Adjusted | 2
 DarkUI/Controls/DarkMenuStrip.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkNumericUpDown.cs | Browsable | Adjusted | 2
 DarkUI/Controls/DarkNumericUpDown.cs | CS0103 | NeedsAttention | 4
@@ -1156,10 +1158,12 @@ DarkUI/Controls/DarkSeparator.cs | Control | Adjusted | 1
 DarkUI/Controls/DarkSeparator.cs | OnPaintBackground | Adjusted | 1
 DarkUI/Controls/DarkSeparator.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkSeparator.cs | System.Windows.Forms | Adjusted | 1
+DarkUI/Controls/DarkStatusStrip.cs | DarkStatusStrip | Adjusted | 2
 DarkUI/Controls/DarkStatusStrip.cs | OnPaintBackground | Adjusted | 1
 DarkUI/Controls/DarkStatusStrip.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkTextBox.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkTitle.cs | System.Windows.Forms | Adjusted | 1
+DarkUI/Controls/DarkToolStrip.cs | DarkToolStrip | Adjusted | 3
 DarkUI/Controls/DarkToolStrip.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkTreeView.cs | Browsable | Adjusted | 4
 DarkUI/Controls/DarkTreeView.cs | Category | Adjusted | 5
@@ -1210,6 +1214,7 @@ DarkUI/Docking/DarkToolWindow.cs | SetStyle | Adjusted | 1
 DarkUI/Docking/DarkToolWindow.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Docking/DarkToolWindow.cs | ToolboxItem | Adjusted | 1
 DarkUI/Forms/DarkDialog.Designer.cs | Dispose | Adjusted | 1
+DarkUI/Forms/DarkDialog.Designer.cs | FlowLayoutPanel | Adjusted | 1
 DarkUI/Forms/DarkDialog.Designer.cs | FlowLayoutPanel.Dock | Convert | 1
 DarkUI/Forms/DarkDialog.Designer.cs | FlowLayoutPanel.Location | Same | 1
 DarkUI/Forms/DarkDialog.Designer.cs | FlowLayoutPanel.Name | Same | 1
@@ -1334,6 +1339,7 @@ DarkUI/Forms/DarkDialog.Designer.cs | this.pnlFooter.Size | Mapped | 1
 DarkUI/Forms/DarkDialog.Designer.cs | this.pnlFooter.SuspendLayout | Mapped | 1
 DarkUI/Forms/DarkDialog.Designer.cs | this.pnlFooter.TabIndex | Mapped | 1
 DarkUI/Forms/DarkDialog.cs | Browsable | Adjusted | 3
+DarkUI/Forms/DarkDialog.cs | Control.Margin | Adjusted | 1
 DarkUI/Forms/DarkDialog.cs | DefaultValue | Adjusted | 1
 DarkUI/Forms/DarkDialog.cs | Description | Adjusted | 1
 DarkUI/Forms/DarkDialog.cs | DesignerSerializationVisibility | Adjusted | 3
@@ -1554,8 +1560,6 @@ Example/Forms/Dialogs/DialogAbout.Designer.cs | this.pnlMain.SuspendLayout | Map
 Example/Forms/Dialogs/DialogAbout.Designer.cs | this.pnlMain.TabIndex | Mapped | 1
 Example/Forms/Dialogs/DialogAbout.cs | System.Windows.Forms | Adjusted | 1
 Example/Forms/Dialogs/DialogAbout.resx | $this.Icon | Adjusted | 1
-Example/Forms/Dialogs/DialogControls.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.darkNumericUpDown1)).BeginInit | Mapped | 1
-Example/Forms/Dialogs/DialogControls.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.darkNumericUpDown1)).EndInit | Mapped | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | Font | Adjusted | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -1565,6 +1569,8 @@ Example/Forms/Dialogs/DialogControls.Designer.cs | Form.Font | Convert | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | Form.Name | Same | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | Form.StartPosition | Convert | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | Form.Text | Same | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | NumericUpDown.BeginInit | Adjusted | 1
+Example/Forms/Dialogs/DialogControls.Designer.cs | NumericUpDown.EndInit | Adjusted | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | Panel.AutoSize | Same | 3
 Example/Forms/Dialogs/DialogControls.Designer.cs | Panel.Dock | Convert | 8
 Example/Forms/Dialogs/DialogControls.Designer.cs | Panel.Location | Same | 8
@@ -1954,6 +1960,7 @@ Example/Forms/Docking/DockConsole.Designer.cs | this.lstConsole.Size | Mapped | 
 Example/Forms/Docking/DockConsole.Designer.cs | this.lstConsole.TabIndex | Mapped | 1
 Example/Forms/Docking/DockConsole.Designer.cs | this.lstConsole.Text | Mapped | 1
 Example/Forms/Docking/DockDocument.Designer.cs | CS1061 | NeedsAttention | 2
+Example/Forms/Docking/DockDocument.Designer.cs | Controls | Adjusted | 1
 Example/Forms/Docking/DockDocument.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Docking/DockDocument.Designer.cs | Font | Adjusted | 2
 Example/Forms/Docking/DockDocument.Designer.cs | Form.Font | Convert | 1

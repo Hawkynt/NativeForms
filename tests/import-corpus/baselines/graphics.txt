@@ -6,9 +6,11 @@ MainForm.Designer.cs | Form.ClientSize | Same | 1
 MainForm.Designer.cs | Form.Name | Same | 1
 MainForm.Designer.cs | Form.StartPosition | Convert | 1
 MainForm.Designer.cs | Form.Text | Same | 1
+MainForm.Designer.cs | GroupBox | Adjusted | 1
 MainForm.Designer.cs | GroupBox.Font | Convert | 1
 MainForm.Designer.cs | GroupBox.Location | Same | 1
 MainForm.Designer.cs | GroupBox.Name | Same | 1
+MainForm.Designer.cs | GroupBox.Padding | Same | 1
 MainForm.Designer.cs | GroupBox.Paint | Same | 1
 MainForm.Designer.cs | GroupBox.Size | Same | 1
 MainForm.Designer.cs | GroupBox.TabIndex | Same | 1
@@ -40,6 +42,7 @@ MainForm.Designer.cs | this.groupBox1.Controls.Add | Mapped | 8
 MainForm.Designer.cs | this.groupBox1.Font | Mapped | 1
 MainForm.Designer.cs | this.groupBox1.Location | Mapped | 1
 MainForm.Designer.cs | this.groupBox1.Name | Mapped | 1
+MainForm.Designer.cs | this.groupBox1.Padding | Mapped | 1
 MainForm.Designer.cs | this.groupBox1.Paint | Mapped | 1
 MainForm.Designer.cs | this.groupBox1.PerformLayout | Mapped | 1
 MainForm.Designer.cs | this.groupBox1.ResumeLayout | Mapped | 1

@@ -10,13 +10,13 @@ corpus form sets or subscribes it. Each member is counted for the type that decl
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
 57 samples, 443 converted forms and user controls; 67 of
-130 mapped designable types are used, 63 are untested.
+165 mapped designable types are used, 98 are untested.
 
 ## Types
 
 | WinForms type | NativeForms type | Corpus forms | Mapped own members used |
 |---|---|---:|---|
-| `System.Drawing.Printing.PrintDocument` | `Printing.PrintDocument` | 1 | 1 of 6 |
+| `System.Drawing.Printing.PrintDocument` | `Printing.PrintDocument` | 1 | 2 of 6 |
 | `System.Windows.Forms.BindingNavigator` | `BindingNavigator` | 0 | 0 of 11 |
 | `System.Windows.Forms.BindingSource` | `BindingSource` | 1 | 1 of 14 |
 | `System.Windows.Forms.Button` | `Button` | 42 | 2 of 2 |
@@ -56,21 +56,57 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DataGridViewSelectedRowCollection` | `DataGridViewSelectedRowCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewTextBoxColumn` | `DataGridViewColumn` | 4 | 0 of 2 |
 | `System.Windows.Forms.DataGridViewTextBoxEditingControl` | `DataGridViewTextBoxEditingControl` | 0 | 0 of 4 |
-| `System.Windows.Forms.DataVisualization.Charting.Axis` | `Hawkynt.NativeForms.Charting.ChartAxis` | 0 | 0 of 17 |
-| `System.Windows.Forms.DataVisualization.Charting.Chart` | `Hawkynt.NativeForms.Charting.Chart` | 1 | 4 of 8 |
-| `System.Windows.Forms.DataVisualization.Charting.ChartArea` | `Hawkynt.NativeForms.Charting.ChartArea` | 0 | 0 of 9 |
+| `System.Windows.Forms.DataVisualization.Charting.Annotation` (base) | `Hawkynt.NativeForms.Charting.ChartAnnotation` | 0 | 0 of 39 |
+| `System.Windows.Forms.DataVisualization.Charting.AnnotationGroup` | `Hawkynt.NativeForms.Charting.ChartAnnotationGroup` | 0 | 0 of 1 |
+| `System.Windows.Forms.DataVisualization.Charting.AnnotationPathPoint` | `Hawkynt.NativeForms.Charting.AnnotationPathPoint` | 0 | 0 of 2 |
+| `System.Windows.Forms.DataVisualization.Charting.AnnotationPositionChangingEventArgs` | `Hawkynt.NativeForms.Charting.ChartAnnotationPositionChangingEventArgs` | 0 | 0 of 9 |
+| `System.Windows.Forms.DataVisualization.Charting.ArrowAnnotation` | `Hawkynt.NativeForms.Charting.ArrowAnnotation` | 0 | 0 of 2 |
+| `System.Windows.Forms.DataVisualization.Charting.Axis` | `Hawkynt.NativeForms.Charting.ChartAxis` | 0 | 0 of 40 |
+| `System.Windows.Forms.DataVisualization.Charting.AxisScaleBreakStyle` | `Hawkynt.NativeForms.Charting.ChartScaleBreakStyle` | 0 | 0 of 9 |
+| `System.Windows.Forms.DataVisualization.Charting.AxisScaleView` | `Hawkynt.NativeForms.Charting.ChartScaleView` | 0 | 0 of 13 |
+| `System.Windows.Forms.DataVisualization.Charting.AxisScrollBar` | `Hawkynt.NativeForms.Charting.ChartScrollBar` | 0 | 0 of 10 |
+| `System.Windows.Forms.DataVisualization.Charting.Border3DAnnotation` | `Hawkynt.NativeForms.Charting.Border3DAnnotation` | 0 | 0 of 1 |
+| `System.Windows.Forms.DataVisualization.Charting.BorderSkin` | `Hawkynt.NativeForms.Charting.ChartBorderSkin` | 0 | 0 of 12 |
+| `System.Windows.Forms.DataVisualization.Charting.CalloutAnnotation` | `Hawkynt.NativeForms.Charting.CalloutAnnotation` | 0 | 0 of 2 |
+| `System.Windows.Forms.DataVisualization.Charting.Chart` | `Hawkynt.NativeForms.Charting.Chart` | 1 | 16 of 30 |
+| `System.Windows.Forms.DataVisualization.Charting.ChartArea` | `Hawkynt.NativeForms.Charting.ChartArea` | 0 | 0 of 27 |
+| `System.Windows.Forms.DataVisualization.Charting.ChartArea3DStyle` | `Hawkynt.NativeForms.Charting.ChartArea3DStyle` | 0 | 0 of 10 |
 | `System.Windows.Forms.DataVisualization.Charting.ChartElement` (base) | `Hawkynt.NativeForms.Charting.ChartElement` | 0 | 0 of 1 |
+| `System.Windows.Forms.DataVisualization.Charting.ChartGraphics` | `Hawkynt.NativeForms.Charting.ChartGraphics` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataVisualization.Charting.ChartNamedElement` (base) | `Hawkynt.NativeForms.Charting.ChartNamedElement` | 0 | 0 of 1 |
-| `System.Windows.Forms.DataVisualization.Charting.ChartPaintEventArgs` | `Hawkynt.NativeForms.Charting.ChartPaintEventArgs` | 0 | 0 of 1 |
-| `System.Windows.Forms.DataVisualization.Charting.DataPoint` | `Hawkynt.NativeForms.Charting.ChartPoint` | 0 | 0 of 11 |
+| `System.Windows.Forms.DataVisualization.Charting.ChartPaintEventArgs` | `Hawkynt.NativeForms.Charting.ChartPaintEventArgs` | 0 | 0 of 4 |
+| `System.Windows.Forms.DataVisualization.Charting.Cursor` | `Hawkynt.NativeForms.Charting.ChartCursor` | 0 | 0 of 15 |
+| `System.Windows.Forms.DataVisualization.Charting.CursorEventArgs` | `Hawkynt.NativeForms.Charting.ChartCursorEventArgs` | 0 | 0 of 5 |
+| `System.Windows.Forms.DataVisualization.Charting.CustomLabel` | `Hawkynt.NativeForms.Charting.ChartCustomLabel` | 0 | 0 of 9 |
+| `System.Windows.Forms.DataVisualization.Charting.DataPoint` | `Hawkynt.NativeForms.Charting.ChartPoint` | 0 | 0 of 36 |
 | `System.Windows.Forms.DataVisualization.Charting.ElementPosition` | `Hawkynt.NativeForms.Charting.ChartElementPosition` | 0 | 0 of 5 |
-| `System.Windows.Forms.DataVisualization.Charting.Grid` | `Hawkynt.NativeForms.Charting.ChartGrid` | 0 | 0 of 5 |
+| `System.Windows.Forms.DataVisualization.Charting.EllipseAnnotation` | `Hawkynt.NativeForms.Charting.EllipseAnnotation` | 0 | – |
+| `System.Windows.Forms.DataVisualization.Charting.Grid` | `Hawkynt.NativeForms.Charting.ChartGrid` | 0 | 0 of 8 |
 | `System.Windows.Forms.DataVisualization.Charting.HitTestResult` | `Hawkynt.NativeForms.Charting.ChartHitTestResult` | 0 | 0 of 6 |
-| `System.Windows.Forms.DataVisualization.Charting.LabelStyle` | `Hawkynt.NativeForms.Charting.ChartLabelStyle` | 0 | 0 of 4 |
-| `System.Windows.Forms.DataVisualization.Charting.Legend` | `Hawkynt.NativeForms.Charting.ChartLegend` | 0 | 0 of 7 |
-| `System.Windows.Forms.DataVisualization.Charting.Series` | `Hawkynt.NativeForms.Charting.ChartSeries` | 0 | 0 of 20 |
-| `System.Windows.Forms.DataVisualization.Charting.StripLine` | `Hawkynt.NativeForms.Charting.ChartStripLine` | 0 | 0 of 11 |
-| `System.Windows.Forms.DataVisualization.Charting.Title` | `Hawkynt.NativeForms.Charting.ChartTitle` | 0 | 0 of 7 |
+| `System.Windows.Forms.DataVisualization.Charting.HorizontalLineAnnotation` | `Hawkynt.NativeForms.Charting.HorizontalLineAnnotation` | 0 | – |
+| `System.Windows.Forms.DataVisualization.Charting.ImageAnnotation` | `Hawkynt.NativeForms.Charting.ImageAnnotation` | 0 | 0 of 3 |
+| `System.Windows.Forms.DataVisualization.Charting.LabelStyle` | `Hawkynt.NativeForms.Charting.ChartLabelStyle` | 0 | 0 of 11 |
+| `System.Windows.Forms.DataVisualization.Charting.Legend` | `Hawkynt.NativeForms.Charting.ChartLegend` | 0 | 0 of 43 |
+| `System.Windows.Forms.DataVisualization.Charting.LegendCell` | `Hawkynt.NativeForms.Charting.LegendCell` | 0 | 0 of 13 |
+| `System.Windows.Forms.DataVisualization.Charting.LegendCellColumn` | `Hawkynt.NativeForms.Charting.LegendCellColumn` | 0 | 0 of 16 |
+| `System.Windows.Forms.DataVisualization.Charting.LegendItem` | `Hawkynt.NativeForms.Charting.LegendItem` | 0 | 0 of 20 |
+| `System.Windows.Forms.DataVisualization.Charting.LineAnnotation` | `Hawkynt.NativeForms.Charting.LineAnnotation` | 0 | 0 of 3 |
+| `System.Windows.Forms.DataVisualization.Charting.Margins` | `Hawkynt.NativeForms.Charting.LegendMargins` | 0 | 0 of 4 |
+| `System.Windows.Forms.DataVisualization.Charting.NamedImage` | `Hawkynt.NativeForms.Charting.NamedImage` | 0 | 0 of 1 |
+| `System.Windows.Forms.DataVisualization.Charting.PolygonAnnotation` | `Hawkynt.NativeForms.Charting.PolygonAnnotation` | 0 | – |
+| `System.Windows.Forms.DataVisualization.Charting.PolylineAnnotation` | `Hawkynt.NativeForms.Charting.PolylineAnnotation` | 0 | 0 of 6 |
+| `System.Windows.Forms.DataVisualization.Charting.PrintingManager` | `Hawkynt.NativeForms.Charting.ChartPrinting` | 0 | 0 of 1 |
+| `System.Windows.Forms.DataVisualization.Charting.RectangleAnnotation` | `Hawkynt.NativeForms.Charting.RectangleAnnotation` | 0 | – |
+| `System.Windows.Forms.DataVisualization.Charting.ScrollBarEventArgs` | `Hawkynt.NativeForms.Charting.ChartScrollBarEventArgs` | 0 | 0 of 6 |
+| `System.Windows.Forms.DataVisualization.Charting.Series` | `Hawkynt.NativeForms.Charting.ChartSeries` | 0 | 0 of 46 |
+| `System.Windows.Forms.DataVisualization.Charting.SmartLabelStyle` | `Hawkynt.NativeForms.Charting.ChartSmartLabelStyle` | 0 | 0 of 13 |
+| `System.Windows.Forms.DataVisualization.Charting.StripLine` | `Hawkynt.NativeForms.Charting.ChartStripLine` | 0 | 0 of 24 |
+| `System.Windows.Forms.DataVisualization.Charting.TextAnnotation` | `Hawkynt.NativeForms.Charting.TextAnnotation` | 0 | 0 of 1 |
+| `System.Windows.Forms.DataVisualization.Charting.TickMark` | `Hawkynt.NativeForms.Charting.ChartTickMark` | 0 | 0 of 2 |
+| `System.Windows.Forms.DataVisualization.Charting.Title` | `Hawkynt.NativeForms.Charting.ChartTitle` | 0 | 0 of 25 |
+| `System.Windows.Forms.DataVisualization.Charting.ToolTipEventArgs` | `Hawkynt.NativeForms.Charting.ChartToolTipEventArgs` | 0 | 0 of 4 |
+| `System.Windows.Forms.DataVisualization.Charting.VerticalLineAnnotation` | `Hawkynt.NativeForms.Charting.VerticalLineAnnotation` | 0 | – |
+| `System.Windows.Forms.DataVisualization.Charting.ViewEventArgs` | `Hawkynt.NativeForms.Charting.ChartViewEventArgs` | 0 | 0 of 5 |
 | `System.Windows.Forms.DateTimePicker` | `DateTimePicker` | 2 | 3 of 21 |
 | `System.Windows.Forms.DomainUpDown` | `DomainUpDown` | 2 | 0 of 3 |
 | `System.Windows.Forms.ErrorProvider` | `ErrorProvider` | 1 | 0 of 9 |
@@ -80,7 +116,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.FolderBrowserDialog` | `FolderBrowserDialog` | 1 | 4 of 12 |
 | `System.Windows.Forms.FontDialog` | `FontDialog` | 0 | 1 of 16 |
 | `System.Windows.Forms.Form` | `Form` | 237 | 26 of 62 |
-| `System.Windows.Forms.GroupBox` | `GroupBox` | 5 | 0 of 4 |
+| `System.Windows.Forms.GroupBox` | `GroupBox` | 5 | 1 of 5 |
 | `System.Windows.Forms.HScrollBar` | `HScrollBar` | 3 | – |
 | `System.Windows.Forms.HelpProvider` | `HelpProvider` | 0 | 0 of 2 |
 | `System.Windows.Forms.HtmlDocument` | `Hawkynt.NativeForms.WinForms.HtmlDocument` | 0 | 0 of 30 |
@@ -102,7 +138,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.MaskedTextBox` | `MaskedTextBox` | 3 | 3 of 23 |
 | `System.Windows.Forms.MdiClient` | `MdiClient` | 0 | – |
 | `System.Windows.Forms.MenuItem` | `ToolStripMenuItem` | 0 | 0 of 22 |
-| `System.Windows.Forms.MenuStrip` | `MenuStrip` | 11 | 1 of 3 |
+| `System.Windows.Forms.MenuStrip` | `MenuStrip` | 11 | 3 of 5 |
 | `System.Windows.Forms.MonthCalendar` | `MonthCalendar` | 1 | 0 of 21 |
 | `System.Windows.Forms.NotifyIcon` | `NotifyIcon` | 0 | 0 of 18 |
 | `System.Windows.Forms.NumericUpDown` | `NumericUpDown` | 6 | 5 of 8 |
@@ -124,7 +160,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.SplitterPanel` | `Panel` | 0 | – |
 | `System.Windows.Forms.StatusBar` | `StatusStrip` | 0 | 0 of 5 |
 | `System.Windows.Forms.StatusBarPanel` | `ToolStripStatusLabel` | 0 | 0 of 11 |
-| `System.Windows.Forms.StatusStrip` | `StatusStrip` | 5 | 2 of 2 |
+| `System.Windows.Forms.StatusStrip` | `StatusStrip` | 5 | 3 of 4 |
 | `System.Windows.Forms.TabControl` | `TabControl` | 3 | 6 of 18 |
 | `System.Windows.Forms.TabPage` | `TabPage` | 4 | 1 of 3 |
 | `System.Windows.Forms.TableLayoutPanel` | `TableLayoutPanel` | 5 | 4 of 5 |
@@ -134,7 +170,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.Timer` | `Timer` | 7 | 3 of 4 |
 | `System.Windows.Forms.ToolBar` | `ToolStrip` | 0 | 0 of 12 |
 | `System.Windows.Forms.ToolBarButton` | `ToolStripButton` | 0 | 0 of 13 |
-| `System.Windows.Forms.ToolStrip` | `ToolStrip` | 7 | 13 of 24 |
+| `System.Windows.Forms.ToolStrip` | `ToolStrip` | 7 | 14 of 25 |
 | `System.Windows.Forms.ToolStripButton` | `ToolStripButton` | 8 | 4 of 5 |
 | `System.Windows.Forms.ToolStripComboBox` | `ToolStripComboBox` | 1 | 3 of 16 |
 | `System.Windows.Forms.ToolStripContainer` | `ToolStripContainer` | 0 | 0 of 9 |
@@ -189,18 +225,53 @@ Mapped designable types no corpus form creates.
 - `System.Windows.Forms.DataGridViewSelectedColumnCollection`
 - `System.Windows.Forms.DataGridViewSelectedRowCollection`
 - `System.Windows.Forms.DataGridViewTextBoxEditingControl`
+- `System.Windows.Forms.DataVisualization.Charting.AnnotationGroup`
+- `System.Windows.Forms.DataVisualization.Charting.AnnotationPathPoint`
+- `System.Windows.Forms.DataVisualization.Charting.AnnotationPositionChangingEventArgs`
+- `System.Windows.Forms.DataVisualization.Charting.ArrowAnnotation`
 - `System.Windows.Forms.DataVisualization.Charting.Axis`
+- `System.Windows.Forms.DataVisualization.Charting.AxisScaleBreakStyle`
+- `System.Windows.Forms.DataVisualization.Charting.AxisScaleView`
+- `System.Windows.Forms.DataVisualization.Charting.AxisScrollBar`
+- `System.Windows.Forms.DataVisualization.Charting.Border3DAnnotation`
+- `System.Windows.Forms.DataVisualization.Charting.BorderSkin`
+- `System.Windows.Forms.DataVisualization.Charting.CalloutAnnotation`
 - `System.Windows.Forms.DataVisualization.Charting.ChartArea`
+- `System.Windows.Forms.DataVisualization.Charting.ChartArea3DStyle`
+- `System.Windows.Forms.DataVisualization.Charting.ChartGraphics`
 - `System.Windows.Forms.DataVisualization.Charting.ChartPaintEventArgs`
+- `System.Windows.Forms.DataVisualization.Charting.Cursor`
+- `System.Windows.Forms.DataVisualization.Charting.CursorEventArgs`
+- `System.Windows.Forms.DataVisualization.Charting.CustomLabel`
 - `System.Windows.Forms.DataVisualization.Charting.DataPoint`
 - `System.Windows.Forms.DataVisualization.Charting.ElementPosition`
+- `System.Windows.Forms.DataVisualization.Charting.EllipseAnnotation`
 - `System.Windows.Forms.DataVisualization.Charting.Grid`
 - `System.Windows.Forms.DataVisualization.Charting.HitTestResult`
+- `System.Windows.Forms.DataVisualization.Charting.HorizontalLineAnnotation`
+- `System.Windows.Forms.DataVisualization.Charting.ImageAnnotation`
 - `System.Windows.Forms.DataVisualization.Charting.LabelStyle`
 - `System.Windows.Forms.DataVisualization.Charting.Legend`
+- `System.Windows.Forms.DataVisualization.Charting.LegendCell`
+- `System.Windows.Forms.DataVisualization.Charting.LegendCellColumn`
+- `System.Windows.Forms.DataVisualization.Charting.LegendItem`
+- `System.Windows.Forms.DataVisualization.Charting.LineAnnotation`
+- `System.Windows.Forms.DataVisualization.Charting.Margins`
+- `System.Windows.Forms.DataVisualization.Charting.NamedImage`
+- `System.Windows.Forms.DataVisualization.Charting.PolygonAnnotation`
+- `System.Windows.Forms.DataVisualization.Charting.PolylineAnnotation`
+- `System.Windows.Forms.DataVisualization.Charting.PrintingManager`
+- `System.Windows.Forms.DataVisualization.Charting.RectangleAnnotation`
+- `System.Windows.Forms.DataVisualization.Charting.ScrollBarEventArgs`
 - `System.Windows.Forms.DataVisualization.Charting.Series`
+- `System.Windows.Forms.DataVisualization.Charting.SmartLabelStyle`
 - `System.Windows.Forms.DataVisualization.Charting.StripLine`
+- `System.Windows.Forms.DataVisualization.Charting.TextAnnotation`
+- `System.Windows.Forms.DataVisualization.Charting.TickMark`
 - `System.Windows.Forms.DataVisualization.Charting.Title`
+- `System.Windows.Forms.DataVisualization.Charting.ToolTipEventArgs`
+- `System.Windows.Forms.DataVisualization.Charting.VerticalLineAnnotation`
+- `System.Windows.Forms.DataVisualization.Charting.ViewEventArgs`
 - `System.Windows.Forms.FlatButtonAppearance`
 - `System.Windows.Forms.FontDialog`
 - `System.Windows.Forms.HelpProvider`
@@ -235,7 +306,7 @@ Mapped designable types no corpus form creates.
 
 Mapped own members no converted corpus form sets or subscribes, by declaring type.
 
-- `PrintDocument`: `BeginPrint`, `DocumentName`, `OriginAtMargins`, `PrintPage`, `QueryPageSettings`
+- `PrintDocument`: `BeginPrint`, `DocumentName`, `OriginAtMargins`, `QueryPageSettings`
 - `BindingNavigator`: `AddNewItem`, `BindingSource`, `CountItem`, `CountItemFormat`, `DeleteItem`, `MoveFirstItem`, `MoveLastItem`, `MoveNextItem`, `MovePreviousItem`, `PositionItem`, `RefreshItems`
 - `BindingSource`: `AddingNew`, `AllowNew`, `CurrentChanged`, `CurrentItemChanged`, `DataError`, `DataMember`, `DataMemberChanged`, `DataSource`, `DataSourceChanged`, `Filter`, `ListChanged`, `PositionChanged`, `Sort`
 - `ButtonBase`: `AutoSizeChanged`, `Command`, `CommandCanExecuteChanged`, `CommandChanged`, `CommandParameter`, `CommandParameterChanged`, `FlatAppearance`, `Image`, `ImageIndex`, `ImageKey`, `ImageList`, `UseMnemonic`
@@ -273,21 +344,52 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `DataGridViewSelectedRowCollection`: `Count`
 - `DataGridViewTextBoxColumn`: `MaxInputLength`, `SortMode`
 - `DataGridViewTextBoxEditingControl`: `EditingControlDataGridView`, `EditingControlFormattedValue`, `EditingControlRowIndex`, `EditingControlValueChanged`
-- `Axis`: `Interval`, `IsLogarithmic`, `IsMarginVisible`, `IsReversed`, `IsStartedFromZero`, `LabelStyle`, `LineColor`, `LineWidth`, `MajorGrid`, `Maximum`, `Minimum`, `MinorGrid`, `StripLines`, `Tag`, `Title`, `TitleFont`, `TitleForeColor`
-- `Chart`: `Customize`, `Palette`, `PaletteCustomColors`, `PostPaint`
-- `ChartArea`: `AxisX`, `AxisY`, `AxisY2`, `BackColor`, `BorderColor`, `BorderWidth`, `InnerPlotPosition`, `Position`, `Visible`
+- `Annotation`: `Alignment`, `AllowAnchorMoving`, `AllowMoving`, `AllowResizing`, `AllowSelecting`, `AnchorAlignment`, `AnchorDataPoint`, `AnchorDataPointName`, `AnchorOffsetX`, `AnchorOffsetY`, `AnchorX`, `AnchorY`, `AnnotationGroup`, `AxisX`, `AxisXName`, `AxisY`, `BackColor`, `BackGradientStyle`, `BackHatchStyle`, `BackSecondaryColor`, `ClipToChartArea`, `Font`, `ForeColor`, `Height`, `IsSelected`, `IsSizeAlwaysRelative`, `LineColor`, `LineDashStyle`, `LineWidth`, `ShadowColor`, `ShadowOffset`, `SmartLabelStyle`, `TextStyle`, `ToolTip`, `Visible`, `Width`, `X`, `Y`, `YAxisName`
+- `AnnotationGroup`: `Annotations`
+- `AnnotationPathPoint`: `X`, `Y`
+- `AnnotationPositionChangingEventArgs`: `Annotation`, `NewAnchorLocation`, `NewAnchorLocationX`, `NewAnchorLocationY`, `NewLocationX`, `NewLocationY`, `NewPosition`, `NewSizeHeight`, `NewSizeWidth`
+- `ArrowAnnotation`: `ArrowSize`, `ArrowStyle`
+- `Axis`: `ArrowStyle`, `AxisName`, `Crossing`, `CustomLabels`, `Enabled`, `InterlacedColor`, `Interval`, `IntervalAutoMode`, `IntervalOffset`, `IntervalOffsetType`, `IntervalType`, `IsInterlaced`, `IsLabelAutoFit`, `IsLogarithmic`, `IsMarginVisible`, `IsMarksNextToAxis`, `IsReversed`, `IsStartedFromZero`, `LabelAutoFitMaxFontSize`, `LabelAutoFitMinFontSize`, `LabelAutoFitStyle`, `LabelStyle`, `LineColor`, `LineWidth`, `LogarithmBase`, `MajorGrid`, `MajorTickMark`, `Maximum`, `Minimum`, `MinorGrid`, `MinorTickMark`, `Name`, `ScaleBreakStyle`, `ScaleView`, `ScrollBar`, `StripLines`, `Tag`, `Title`, `TitleFont`, `TitleForeColor`
+- `AxisScaleBreakStyle`: `BreakLineStyle`, `CollapsibleSpaceThreshold`, `Enabled`, `LineColor`, `LineDashStyle`, `LineWidth`, `MaxNumberOfBreaks`, `Spacing`, `StartFromZero`
+- `AxisScaleView`: `IsZoomed`, `MinSize`, `MinSizeType`, `Position`, `Size`, `SizeType`, `SmallScrollMinSize`, `SmallScrollMinSizeType`, `SmallScrollSize`, `SmallScrollSizeType`, `ViewMaximum`, `ViewMinimum`, `Zoomable`
+- `AxisScrollBar`: `Axis`, `BackColor`, `ButtonColor`, `ButtonStyle`, `ChartArea`, `Enabled`, `IsPositionedInside`, `IsVisible`, `LineColor`, `Size`
+- `Border3DAnnotation`: `BorderSkin`
+- `BorderSkin`: `BackColor`, `BackGradientStyle`, `BackHatchStyle`, `BackImage`, `BackImageAlignment`, `BackImageTransparentColor`, `BackImageWrapMode`, `BackSecondaryColor`, `BorderColor`, `BorderWidth`, `PageColor`, `SkinStyle`
+- `CalloutAnnotation`: `CalloutAnchorCap`, `CalloutStyle`
+- `Chart`: `AxisViewChanging`, `BackHatchStyle`, `BackImage`, `BackImageAlignment`, `BackImageTransparentColor`, `BackImageWrapMode`, `BorderSkin`, `Customize`, `Images`, `Palette`, `PaletteCustomColors`, `Printing`, `SelectionRangeChanged`, `SelectionRangeChanging`
+- `ChartArea`: `AlignWithChartArea`, `AlignmentOrientation`, `AlignmentStyle`, `Area3DStyle`, `Axes`, `AxisX`, `AxisX2`, `AxisY`, `AxisY2`, `BackColor`, `BackGradientStyle`, `BackHatchStyle`, `BackImage`, `BackImageAlignment`, `BackImageTransparentColor`, `BackImageWrapMode`, `BackSecondaryColor`, `BorderColor`, `BorderDashStyle`, `BorderWidth`, `CursorX`, `CursorY`, `InnerPlotPosition`, `Position`, `ShadowColor`, `ShadowOffset`, `Visible`
+- `ChartArea3DStyle`: `Enable3D`, `Inclination`, `IsClustered`, `IsRightAngleAxes`, `LightStyle`, `Perspective`, `PointDepth`, `PointGapDepth`, `Rotation`, `WallWidth`
 - `ChartElement`: `Tag`
+- `ChartGraphics`: `Graphics`
 - `ChartNamedElement`: `Name`
-- `ChartPaintEventArgs`: `Chart`
-- `DataPoint`: `AxisLabel`, `Color`, `IsEmpty`, `IsValueShownAsLabel`, `Label`, `LegendText`, `MarkerStyle`, `Tag`, `ToolTip`, `XValue`, `YValues`
+- `ChartPaintEventArgs`: `Chart`, `ChartElement`, `ChartGraphics`, `Position`
+- `Cursor`: `AutoScroll`, `AxisType`, `Interval`, `IntervalOffset`, `IntervalOffsetType`, `IntervalType`, `IsUserEnabled`, `IsUserSelectionEnabled`, `LineColor`, `LineDashStyle`, `LineWidth`, `Position`, `SelectionColor`, `SelectionEnd`, `SelectionStart`
+- `CursorEventArgs`: `Axis`, `ChartArea`, `NewPosition`, `NewSelectionEnd`, `NewSelectionStart`
+- `CustomLabel`: `ForeColor`, `FromPosition`, `GridTicks`, `LabelMark`, `MarkColor`, `RowIndex`, `Text`, `ToPosition`, `ToolTip`
+- `DataPoint`: `AxisLabel`, `BackGradientStyle`, `BackHatchStyle`, `BackImage`, `BackImageAlignment`, `BackImageTransparentColor`, `BackImageWrapMode`, `BackSecondaryColor`, `BorderColor`, `BorderDashStyle`, `BorderWidth`, `Color`, `CustomProperties`, `Font`, `IsEmpty`, `IsValueShownAsLabel`, `Label`, `LabelAngle`, `LabelBackColor`, `LabelBorderColor`, `LabelBorderDashStyle`, `LabelBorderWidth`, `LabelForeColor`, `LabelFormat`, `LegendText`, `MarkerBorderColor`, `MarkerBorderWidth`, `MarkerColor`, `MarkerImage`, `MarkerImageTransparentColor`, `MarkerSize`, `MarkerStyle`, `Tag`, `ToolTip`, `XValue`, `YValues`
 - `ElementPosition`: `Auto`, `Height`, `Width`, `X`, `Y`
-- `Grid`: `Enabled`, `Interval`, `LineColor`, `LineDashStyle`, `LineWidth`
+- `Grid`: `Enabled`, `Interval`, `IntervalOffset`, `IntervalOffsetType`, `IntervalType`, `LineColor`, `LineDashStyle`, `LineWidth`
 - `HitTestResult`: `Axis`, `ChartArea`, `ChartElementType`, `Object`, `PointIndex`, `Series`
-- `LabelStyle`: `Enabled`, `Font`, `ForeColor`, `Format`
-- `Legend`: `BackColor`, `BorderColor`, `BorderWidth`, `Docking`, `Enabled`, `Font`, `ForeColor`
-- `Series`: `BorderColor`, `BorderDashStyle`, `BorderWidth`, `ChartArea`, `ChartType`, `Color`, `Enabled`, `Font`, `IsValueShownAsLabel`, `IsVisibleInLegend`, `IsXValueIndexed`, `LabelForeColor`, `LabelFormat`, `Legend`, `LegendText`, `MarkerColor`, `MarkerSize`, `MarkerStyle`, `ToolTip`, `YAxisType`
-- `StripLine`: `BackColor`, `BorderColor`, `BorderDashStyle`, `BorderWidth`, `Font`, `ForeColor`, `Interval`, `IntervalOffset`, `StripWidth`, `Tag`, `Text`
-- `Title`: `Alignment`, `BackColor`, `Docking`, `Font`, `ForeColor`, `Text`, `Visible`
+- `ImageAnnotation`: `Image`, `ImageTransparentColor`, `ImageWrapMode`
+- `LabelStyle`: `Angle`, `Enabled`, `Font`, `ForeColor`, `Format`, `Interval`, `IntervalOffset`, `IntervalOffsetType`, `IntervalType`, `IsEndLabelVisible`, `IsStaggered`
+- `Legend`: `Alignment`, `AutoFitMinFontSize`, `BackColor`, `BackGradientStyle`, `BackHatchStyle`, `BackImage`, `BackImageAlignment`, `BackImageTransparentColor`, `BackImageWrapMode`, `BackSecondaryColor`, `BorderColor`, `BorderDashStyle`, `BorderWidth`, `CellColumns`, `CustomItems`, `DockedToChartArea`, `Docking`, `Enabled`, `Font`, `ForeColor`, `HeaderSeparator`, `HeaderSeparatorColor`, `InsideChartArea`, `InterlacedRows`, `InterlacedRowsColor`, `IsDockedInsideChartArea`, `IsEquallySpacedItems`, `IsTextAutoFit`, `ItemColumnSeparator`, `ItemColumnSeparatorColor`, `LegendItemOrder`, `LegendStyle`, `Position`, `ShadowColor`, `ShadowOffset`, `TableStyle`, `Title`, `TitleAlignment`, `TitleBackColor`, `TitleFont`, `TitleForeColor`, `TitleSeparator`, `TitleSeparatorColor`
+- `LegendCell`: `Alignment`, `BackColor`, `CellSpan`, `CellType`, `Font`, `ForeColor`, `Image`, `ImageSize`, `ImageTransparentColor`, `Margins`, `SeriesSymbolSize`, `Text`, `ToolTip`
+- `LegendCellColumn`: `Alignment`, `BackColor`, `ColumnType`, `Font`, `ForeColor`, `HeaderAlignment`, `HeaderBackColor`, `HeaderFont`, `HeaderForeColor`, `HeaderText`, `Margins`, `MaximumWidth`, `MinimumWidth`, `SeriesSymbolSize`, `Text`, `ToolTip`
+- `LegendItem`: `BackImageTransparentColor`, `BorderColor`, `BorderDashStyle`, `BorderWidth`, `Cells`, `Color`, `Enabled`, `Image`, `ImageStyle`, `MarkerBorderColor`, `MarkerColor`, `MarkerImage`, `MarkerImageTransparentColor`, `MarkerSize`, `MarkerStyle`, `Name`, `ShadowColor`, `ShadowOffset`, `Tag`, `ToolTip`
+- `LineAnnotation`: `EndCap`, `IsInfinitive`, `StartCap`
+- `Margins`: `Bottom`, `Left`, `Right`, `Top`
+- `NamedImage`: `Image`
+- `PolylineAnnotation`: `AllowPathEditing`, `EndCap`, `GraphicsPath`, `GraphicsPathPoints`, `IsFreeDrawPlacement`, `StartCap`
+- `PrintingManager`: `PrintDocument`
+- `ScrollBarEventArgs`: `Axis`, `ButtonType`, `ChartArea`, `IsHandled`, `MousePositionX`, `MousePositionY`
+- `Series`: `AxisLabel`, `BackGradientStyle`, `BackHatchStyle`, `BackImage`, `BackImageAlignment`, `BackImageTransparentColor`, `BackImageWrapMode`, `BackSecondaryColor`, `BorderColor`, `BorderDashStyle`, `BorderWidth`, `ChartArea`, `ChartType`, `Color`, `CustomProperties`, `EmptyPointStyle`, `Enabled`, `Font`, `IsValueShownAsLabel`, `IsVisibleInLegend`, `IsXValueIndexed`, `Label`, `LabelAngle`, `LabelBackColor`, `LabelBorderColor`, `LabelBorderDashStyle`, `LabelBorderWidth`, `LabelForeColor`, `LabelFormat`, `Legend`, `LegendText`, `MarkerBorderColor`, `MarkerBorderWidth`, `MarkerColor`, `MarkerImage`, `MarkerImageTransparentColor`, `MarkerSize`, `MarkerStep`, `MarkerStyle`, `ShadowColor`, `ShadowOffset`, `SmartLabelStyle`, `ToolTip`, `XValueType`, `YAxisType`, `YValueType`
+- `SmartLabelStyle`: `AllowOutsidePlotArea`, `CalloutBackColor`, `CalloutLineAnchorCapStyle`, `CalloutLineColor`, `CalloutLineDashStyle`, `CalloutLineWidth`, `CalloutStyle`, `Enabled`, `IsMarkerOverlappingAllowed`, `IsOverlappedHidden`, `MaxMovingDistance`, `MinMovingDistance`, `MovingDirection`
+- `StripLine`: `BackColor`, `BackGradientStyle`, `BackHatchStyle`, `BackImage`, `BackImageAlignment`, `BackImageTransparentColor`, `BackImageWrapMode`, `BackSecondaryColor`, `BorderColor`, `BorderDashStyle`, `BorderWidth`, `Font`, `ForeColor`, `Interval`, `IntervalOffset`, `IntervalOffsetType`, `IntervalType`, `StripWidth`, `StripWidthType`, `Tag`, `Text`, `TextAlignment`, `TextLineAlignment`, `TextOrientation`
+- `TextAnnotation`: `Text`
+- `TickMark`: `Size`, `TickMarkStyle`
+- `Title`: `Alignment`, `BackColor`, `BackGradientStyle`, `BackHatchStyle`, `BackImage`, `BackImageAlignment`, `BackImageTransparentColor`, `BackImageWrapMode`, `BackSecondaryColor`, `BorderColor`, `BorderDashStyle`, `BorderWidth`, `DockedToChartArea`, `Docking`, `DockingOffset`, `Font`, `ForeColor`, `IsDockedInsideChartArea`, `Position`, `ShadowColor`, `ShadowOffset`, `Text`, `TextOrientation`, `ToolTip`, `Visible`
+- `ToolTipEventArgs`: `HitTestResult`, `Text`, `X`, `Y`
+- `ViewEventArgs`: `Axis`, `ChartArea`, `NewPosition`, `NewSize`, `NewSizeType`
 - `DateTimePicker`: `CalendarFont`, `CalendarForeColor`, `CalendarMonthBackground`, `CalendarTitleBackColor`, `CalendarTitleForeColor`, `CalendarTrailingForeColor`, `Checked`, `CloseUp`, `CustomFormat`, `DropDown`, `DropDownAlign`, `FormatChanged`, `MaxDate`, `MinDate`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Value`, `ValueChanged`
 - `DomainUpDown`: `SelectedItemChanged`, `Sorted`, `Wrap`
 - `ErrorProvider`: `BlinkRate`, `BlinkStyle`, `ContainerControl`, `DataMember`, `DataSource`, `Icon`, `RightToLeft`, `RightToLeftChanged`, `Tag`
@@ -337,6 +439,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `Splitter`: `MinExtra`
 - `StatusBar`: `DrawItem`, `PanelClick`, `Panels`, `ShowPanels`, `SizingGrip`
 - `StatusBarPanel`: `Alignment`, `AutoSize`, `BorderStyle`, `Icon`, `MinWidth`, `Parent`, `Style`, `Tag`, `Text`, `ToolTipText`, `Width`
+- `StatusStrip`: `GripStyle`
 - `TabControl`: `Appearance`, `Deselected`, `Deselecting`, `DrawItem`, `HotTrack`, `ImageList`, `Padding`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Selected`, `SelectedIndexChanged`, `Selecting`
 - `TabPage`: `ImageIndex`, `ImageKey`
 - `TableLayoutPanel`: `CellPaint`
