@@ -10,6 +10,7 @@ internal static class ChartSamples {
     ("Comparison", [
       ChartType.DivergingStackedBar, ChartType.Lollipop, ChartType.DotPlot, ChartType.Dumbbell, ChartType.Bullet,
       ChartType.Radar, ChartType.PolarArea, ChartType.Nightingale, ChartType.RangePlot, ChartType.SmallMultiples,
+      ChartType.RangeColumn, ChartType.RangeBar,
     ]),
     ("Trend", [
       ChartType.StreamGraph, ChartType.Sparkline, ChartType.RangeArea, ChartType.BumpArea, ChartType.Barcode,
@@ -104,6 +105,34 @@ internal static class ChartSamples {
         double[] low = [-2, -1, 2, 5, 9, 12, 14], high = [4, 6, 11, 16, 20, 24, 26];
         for (var i = 0; i < low.Length; ++i)
           range.Points.AddXY(Months[i], low[i], high[i], (low[i] + high[i]) / 2);
+        break;
+      }
+      case ChartType.RangeColumn: {
+        chart.Title = "Opening hours";
+        chart.YAxis.LabelStyle.Format = "0':00'";
+        foreach (var (name, from, to) in new (string, double[], double[])[] { ("Shop", [9, 9, 9, 9, 9, 10], [18, 18, 18, 20, 18, 14]), ("Workshop", [7, 7, 7, 7, 7, 8], [16, 16, 16, 16, 13, 12]) }) {
+          var hours = chart.Series.Add(name);
+          for (var i = 0; i < from.Length; ++i)
+            hours.Points.AddXY(((string[])["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"])[i], from[i], to[i]);
+        }
+
+        break;
+      }
+      case ChartType.RangeBar: {
+        chart.Title = "Plan and progress";
+        chart.YAxis.ScaleType = ChartScaleType.DateTime;
+        chart.YAxis.LabelStyle.Format = "MM/dd";
+        var start = new DateTime(2025, 3, 3).ToOADate();
+        ChartSeries tasks = chart.Series.Add("Planned"), done = chart.Series.Add("Done");
+        foreach (var (row, name, from, to, reached) in new (int, string, int, int, int)[] { (1, "Design", 0, 4, 4), (2, "Build", 5, 11, 11), (3, "Test", 8, 15, 12), (1, "Design", 12, 15, 13), (4, "Launch", 16, 20, 16) }) {
+          tasks.Points[tasks.Points.AddXY(row, start + from, start + to)].AxisLabel = name;
+          if (reached > from)
+            done.Points.AddXY(row, start + from, start + reached);
+        }
+
+        tasks.Options.PointWidth = 0.7;
+        done.Options.PointWidth = 0.25;
+        done.Options.DrawSideBySide = false;
         break;
       }
       case ChartType.SmallMultiples:

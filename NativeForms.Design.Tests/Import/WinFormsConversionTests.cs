@@ -2693,6 +2693,25 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  // #1098
+  [TestCase("RangeBar", "PointWidth=0.4, DrawSideBySide=false")]
+  [TestCase("RangeColumn", "DrawingStyle=Wedge")]
+  public void Given_a_chart_of_a_type_with_its_settings_Then_both_convert_whole(string type, string settings) {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", $$"""
+        InitializeComponent();
+            chart1.Series[0].ChartType = SeriesChartType.{{type}};
+            chart1.Series[0].CustomProperties = "{{settings}}";
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(string.Join("\n", result.Files.Values), Does.Contain($"ChartType.{type};").And.Contain(settings));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item), Is.Empty);
+    });
+  }
+
   // #1098: small members of areas, series, strip lines, legends and the hit test.
   [Test]
   public void Given_a_chart_with_places_common_labels_and_a_hit_test_Then_they_convert_and_compile() {

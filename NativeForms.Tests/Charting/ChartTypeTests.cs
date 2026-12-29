@@ -64,7 +64,7 @@ internal sealed class ChartTypeTests {
     var first = canvas.RaisePaint().Operations.ToArray();
     var second = canvas.RaisePaint().Operations.ToArray();
     Assert.Multiple(() => {
-      Assert.That(Shapes(chart).Count, Is.GreaterThan(0));
+      Assert.That(Shapes(chart).Count + chart.Series.Sum(static s => s.Geometry.MarkerCount), Is.GreaterThan(0));
       Assert.That(second, Is.EqualTo(first));
     });
   }

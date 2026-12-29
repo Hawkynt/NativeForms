@@ -301,6 +301,12 @@ public enum ChartType {
 
   /// <summary>Sets as circles, areas and overlaps by value (<see cref="SetOverlap"/>).</summary>
   EulerDiagram,
+
+  /// <summary>Upright bars from a low to a high value (<c>YValues</c>: from, to).</summary>
+  RangeColumn,
+
+  /// <summary>Lying bars from a low to a high value (<c>YValues</c>: from, to), as spans of time per task.</summary>
+  RangeBar,
 }
 
 /// <summary>The shape drawn at a data point.</summary>

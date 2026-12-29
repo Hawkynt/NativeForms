@@ -152,6 +152,8 @@ public static class ChartRenderers {
     ChartType.IconArray => PictogramRenderer.IconArray,
     ChartType.Venn => SetDiagramRenderer.Venn,
     ChartType.EulerDiagram => SetDiagramRenderer.EulerDiagram,
+    ChartType.RangeColumn => BarRenderer.RangeColumn,
+    ChartType.RangeBar => BarRenderer.RangeBar,
     _ => null,
   };
 }

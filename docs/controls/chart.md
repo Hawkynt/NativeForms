@@ -166,6 +166,7 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `Radar` | A polygon per series over one spoke per category. | |
 | `PolarArea`, `Nightingale` | Slices of equal angle: the radius or the area follows the value. | |
 | `RangePlot` | A capped line per point with a dot at an optional middle. | low, high, middle |
+| `RangeColumn`, `RangeBar` | Bars from one value to another, upright or lying; several points may share a category. | from, to |
 | `SmallMultiples` | A panel with a line per series, all on one scale, headed by the series' name. | |
 | **Trend** | | |
 | `StreamGraph` | Smooth bands stacked around a middle line; the band's width is the value, so the value axis is hidden. | |
@@ -373,11 +374,11 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | Custom properties of stock, funnel, pyramid, polar and error bar charts, `CircularLabelsStyle` | Kept, but without effect so far; the import report names them |
 | `DoughnutRadius`, `AreaDrawingStyle=Circle` | `Options.HoleRatio`, `Options.RoundWeb` |
 | `PrintingManager` | `ChartPrinting` |
-| `ChartSerializer.Format` | Left out: files are always XML. `RangeBar`, `RangeColumn`, `Polar`, `ErrorBar` and `ThreeLineBreak` in a file are values the charts do not know yet |
+| `ChartSerializer.Format` | Left out: files are always XML. `Polar`, `ErrorBar` and `ThreeLineBreak` in a file are values the charts do not know yet |
 | `SaveImage(stream, ImageFormat)` | `SaveImage(stream, (picture, stream) => …)` with an encoder of the caller's |
 | `ChartImageFormat.EmfPlus`, `EmfDual` | `Emf`, which every reader of metafiles knows |
 | `AllowTextEditing` of annotations | Not available yet |
-| Range bar, range column, polar, error bar and three line break types | Not available yet |
+| Polar, error bar and three line break types | Not available yet |
 | `DataManipulator.FinancialFormula`, `ExportSeriesValues`, the tests and distributions of `Statistics` | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and
