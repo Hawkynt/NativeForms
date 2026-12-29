@@ -355,15 +355,15 @@ internal sealed class WinFormsConversionTests {
       Assert.That(converted, Does.Not.Contain("System.Windows.Forms.").And.Not.Contain("System.Drawing.Printing."));
       Assert.That(converted, Does.Contain("Hawkynt.NativeForms.Printing.PrintDocument"));
       Assert.That(converted, Does.Contain("this.document.BeginPrint += this.OnBeginPrint;"));
-      Assert.That(converted.ReplaceLineEndings("\n"), Does.Contain("#if WINFORMS_ORIGINAL\nthis.document.PrintPage += this.OnPrintPage;\n#endif"), "the GDI+ page drawing waits for its port");
+      Assert.That(converted, Does.Contain("this.document.PrintPage += this.OnPrintPage;").And.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(code, Does.Contain("__graphics.DrawString(\"Page \"").And.Contain("Graphics(e.Graphics)").And.Not.Contain("WINFORMS_ORIGINAL"), "the page is drawn by the converted handler (#1168)");
       Assert.That(converted, Does.Contain("this.printDialog.UseEXDialog = true;").And.Contain("this.preview.Zoom = 0.5D;"));
       Assert.That(code, Does.Contain("using Hawkynt.NativeForms.Printing;"));
       Assert.That(code, Does.Contain("OnBeginPrint(object sender, PrintEventArgs e)").And.Contain("document.Print();"));
       Assert.That(doc.Diagnostics, Is.Empty, converted);
       Assert.That(doc.FindComponent("document"), Is.Not.Null);
       var attention = result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).ToList();
-      Assert.That(attention.Select(i => i.Item), Is.EqualTo(new[] { "OnPrintPage", "CS1061" }), "only the page drawing and its subscription wait for the port: " + string.Join("\n", attention.Select(i => i.Item + ": " + i.Detail)));
-      Assert.That(result.Report.Items.Single(i => i.Item == "OnPrintPage").Original, Does.Contain("DrawString"));
+      Assert.That(attention.Select(i => i.Item + ": " + i.Detail), Is.Empty);
     });
   }
 

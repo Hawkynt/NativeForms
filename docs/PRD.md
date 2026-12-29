@@ -2325,7 +2325,7 @@ strategy (may differ per platform; note exceptions inline).
 - [x] The WinForms import maps the printing components (#353) — `PrintDocument`, `PrintDialog`,
       `PageSetupDialog`, `PrintPreviewDialog`, `PrintPreviewControl` with their designer members;
       `System.Drawing.Printing` becomes `Hawkynt.NativeForms.Printing`; a `PrintPage` handler drawing with
-      GDI+ is kept and reported for porting
+      GDI+ is converted as a paint handler is (#1168), and kept only for a member without a counterpart
 
 ### 7.9 Modern extras (controls users expect today; owner-drawn, native-themed)
 - [x] `ToggleSwitch` (owner) — themed pill + thumb, accent when on, optional caption, click/Space (snap, no animation yet)

@@ -12,10 +12,6 @@ internal sealed partial class WinFormsRewriter {
     && method.ParameterList.Parameters is [{ Type: PredefinedTypeSyntax { Keyword.RawKind: (int)SyntaxKind.BoolKeyword } }];
 
   public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node) {
-    if (node.ParameterList.Parameters is [.., { Type: { } printArgs, Identifier.ValueText: var printName }] && this.SourceType(printArgs) == SourcePrinting + ".PrintPageEventArgs"
-        && node.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(a => a.Name.Identifier.ValueText == "Graphics"
-          && a.Expression is IdentifierNameSyntax { Identifier.ValueText: var owner } && owner == printName))
-      return this.KeepOriginal(node, node.Identifier.ValueText, "Port the GDI+ drawing on PrintPageEventArgs.Graphics to the NativeForms graphics interface; pages are in hundredths of an inch as before.");
     // The grid's paint events carry over (#450); only their GDI+ drawing on e.Graphics needs porting.
     if (node.ParameterList.Parameters is [.., { Type: { } paintArgs, Identifier.ValueText: var paintName }]
         && this.SourceType(paintArgs) is Forms + ".DataGridViewCellPaintingEventArgs" or Forms + ".DataGridViewRowPrePaintEventArgs" or Forms + ".DataGridViewRowPostPaintEventArgs"
