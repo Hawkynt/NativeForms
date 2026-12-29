@@ -32,6 +32,9 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
   }
 
   /// <inheritdoc />
+  private protected override void ApplyThemeClass(string? old, string? name) => GtkWidgetTheme.Apply(_frame, old, name);
+
+  /// <inheritdoc />
   protected override void ApplyText(string text) {
     if (_frame == 0)
       return;

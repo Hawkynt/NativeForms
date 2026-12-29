@@ -149,6 +149,9 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   public event EventHandler? ThemeChanged;
 
   public bool? DarkAppearance { get; private set; }
+  /// <summary>Whether the native widgets answer a theme by wearing it, as GTK's do; off by default, as elsewhere.</summary>
+  [ThreadStatic] public static bool WidgetsWearThemes;
+
   public void SetApplicationAppearance(bool? dark) => this.DarkAppearance = dark;
 
   /// <summary>Raises <see cref="ThemeChanged"/> as the platform would after a desktop theme change.</summary>
@@ -909,6 +912,14 @@ internal abstract class HeadlessPeer : IControlPeer {
 
   public void SetEnabled(bool enabled) => this.Enabled = enabled;
   public void SetFont(Font font) => this.Font = font;
+
+  /// <summary>The application's theme this peer was given last.</summary>
+  public ITheme? Theme { get; private set; }
+
+  public bool SetTheme(ITheme? theme) {
+    this.Theme = theme;
+    return HeadlessBackend.WidgetsWearThemes;
+  }
 
   public void SetColors(Color foreColor, Color backColor) {
     this.ForeColor = foreColor;

@@ -1019,6 +1019,26 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial void gtk_style_context_add_provider(nint context, nint provider, uint priority);
 
+  /// <summary>Adds a style provider for every widget of this process on a screen, at <paramref name="priority"/>.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_style_context_add_provider_for_screen(nint screen, nint provider, uint priority);
+
+  /// <summary>Gives a widget a style class.</summary>
+  [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial void gtk_style_context_add_class(nint context, string name);
+
+  /// <summary>Takes a style class off a widget.</summary>
+  [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial void gtk_style_context_remove_class(nint context, string name);
+
+  /// <summary>The accessible object of the list a combo box opens, or 0.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_combo_box_get_popup_accessible(nint combo);
+
+  /// <summary>The screen of the default display, or 0.</summary>
+  [LibraryImport(Gdk)]
+  internal static partial nint gdk_screen_get_default();
+
   /// <summary><c>GTK_STYLE_PROVIDER_PRIORITY_APPLICATION</c>: above the theme, below the user's own <c>gtk.css</c>.</summary>
   internal const uint GTK_STYLE_PROVIDER_PRIORITY_APPLICATION = 600;
 

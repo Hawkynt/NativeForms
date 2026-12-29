@@ -93,6 +93,9 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   public event EventHandler<UICuesEventArgs>? UICuesChanged;
 
   /// <inheritdoc />
+  private protected override bool WearsTheme => false;
+
+  /// <inheritdoc />
   /// <remarks>GtkWindow's <c>focus-visible</c> and <c>mnemonics-visible</c>.</remarks>
   public UICues UICues {
     get {
