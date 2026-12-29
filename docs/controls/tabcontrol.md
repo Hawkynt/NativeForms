@@ -58,11 +58,11 @@ tabs.ImageList = icons;
 
 | Event | Description |
 |---|---|
-| `Deselecting` | Raised first when the selection is about to change, for the page being left (`TabControlCancelEventArgs`: `TabPage`, `TabPageIndex`, `Action`); `Cancel` keeps it selected and stops every later event. |
+| `Deselecting` | Raised first when the selection is about to change, for the page being left (`TabControlCancelEventArgs`: `TabPage`, `TabPageIndex`, `Action`); `Cancel` keeps it selected and stops every later event. `Deselected` follows at once. |
 | `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
-| `Selecting` | Raised next for the page about to be selected; `Cancel` stops the switch. |
-| `Deselected` | Raised after the switch for the page that was left (`TabControlEventArgs`). |
-| `Selected` | Raised after `Deselected` for the page now selected, before `SelectedIndexChanged`. |
+| `Selecting` | Raised after `Deselected` for the page being selected, with `SelectedIndex` already the new one; `Cancel` goes back to the page left. |
+| `Deselected` | Raised for the page that is left (`TabControlEventArgs`), while it is still the selected one. |
+| `Selected` | Raised after `Selecting` for the page now selected, before `SelectedIndexChanged`. |
 | `DrawItem` | Raised per tab while `DrawMode` is `OwnerDrawFixed` (`DrawItemEventArgs`: `IGraphics Graphics`, `Index`, `Bounds`, `State`, `Font`, `ForeColor`, `BackColor`, `DrawBackground()`, `DrawFocusRectangle()`); the surface is clipped to the tab and the one argument instance is reused, so owner drawing allocates nothing. The strip is drawn again when its window starts or stops showing focus cues, so the selected tab gains `Focus` at the first Tab. |
 | `SelectedIndexChanged` | Raised when `SelectedIndex` changes — including when removing the selected page hands the selection to a neighbor. Not raised when re-assigning the current index. |
 | `TabClosed` | Raised after a close button removed its page. |
@@ -116,9 +116,11 @@ inherited `AutoScroll` (and `AutoScrollMargin`, `AutoScrollMinSize`, `Scroll`, �
 - Header hit zones come from the most recent arrangement — every paint and layout pass, and every
   selection change, re-measures the captions.
 - The selection events fire once the control is shown, in the Windows Forms order: `Deselecting` →
-  `Selecting` → `Deselected` → `Selected` → `SelectedIndexChanged`. Before that (setting
-  `SelectedIndex` while building the form) only `SelectedIndexChanged` fires, as in WinForms. Removing
-  the selected page hands the selection on with `SelectedIndexChanged` alone.
+  `Deselected` → `Selecting` → `Selected` → `SelectedIndexChanged`. Before that (setting
+  `SelectedIndex` while building the form) only `SelectedIndexChanged` fires. Removing
+  the selected page hands the selection on with `SelectedIndexChanged` alone. With
+  [`Application.ControlBehavior`](application.md#events-of-changes-made-in-code) = `WindowsForms` nothing fires before the
+  control is shown, and removing the selected page selects the first one with all five, the first two for no page (index -1).
 - `Multiline` keeps Windows' row order: the row holding the selected tab always sits next to the page,
   and the other rows rotate behind it.
 - Painted with the platform `ITheme` (`HeaderBackground`, `ControlBackground`, `Accent`, `Border`,
