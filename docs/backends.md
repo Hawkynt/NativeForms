@@ -475,7 +475,8 @@ the first one on top, and a control whose window is rebuilt for a style keeps it
 WindowsForms` stacks its children in the order of `Controls`, where both orders agree (#1165, #1174). Tab, arrow keys and
 mnemonics go through the core and do not depend on it, nor does docking. GTK paints and reads one list from its first child
 on, so there such a container holds its children in reverse to stack them, and its ATK object reports them in the order of
-`Controls`: by index, in `children-changed` and in what a child says of its place. The child at a point is the topmost one.
+`Controls`: by index, in `children-changed` and in what a child says of its place. The child at a point is the topmost one. macOS is alike: there the container's view answers
+`accessibilityChildren` in that order.
 
 **Text is measured at the scale it is painted at.** `MeasureText` used the screen DC's `LOGPIXELSY`, which is the system DPI. A per-monitor-aware window paints at its own monitor's DPI, so measurements and painting could disagree, and callers rescaled by hand. It now measures at the DPI `GetDpiScale()` reports, which is the `IPlatformBackend` contract.
 

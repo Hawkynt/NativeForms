@@ -30,6 +30,8 @@ internal static partial class RuntimeCheck {
     ("RichTextBox", static () => new RichTextBox { Text = "x" }, null),
     ("GroupBox", static () => new GroupBox { Text = "x", Controls = { new Button { Text = "y" } } }, null),
     ("Panel", static () => new Panel { Controls = { new Button { Text = "y" } } }, null),
+    ("Panel in the order of its children", static () => new Panel { ChildOrder = ContainerChildOrder.WindowsForms, Controls = { new Label { Text = "y" }, new Button { Text = "z" } } }, static c => AppKit.Get(c.Handle, "accessibilityChildren")),
+    ("GroupBox in the order of its children", static () => new GroupBox { ChildOrder = ContainerChildOrder.WindowsForms, Controls = { new Label { Text = "y" }, new Button { Text = "z" } } }, static c => AppKit.Get(c.Handle, "accessibilityChildren")),
     ("NumericUpDown", static () => new NumericUpDown(), null),
     ("DataGridView", static () => new DataGridView(), null),
     ("ListView", static () => new ListView(), null),

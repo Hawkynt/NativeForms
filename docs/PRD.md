@@ -1088,6 +1088,9 @@ strategy (may differ per platform; note exceptions inline).
     - [x] GTK: such a container is read in the order of `Controls` although its last child is painted first: the child at an
           index, its index and `children-changed` agree, the child at a point is the topmost one, and no accessible object
           outlives its control (`GtkChildOrderAccessibilityTests`)
+    - [x] macOS: such a container answers `accessibilityChildren` in the order of `Controls` although its last child is the
+          lowest view; the hit test stays AppKit's and finds the topmost one, no view outlives its control
+          (`SiblingOrderTests`, `AccessibilityTreeTests`, the `views:` checks of `CocoaRuntimeServicesTests`)
     - [x] The stacking and the reading order are the same on Windows, macOS and GTK (`SiblingOrderTests`,
           `AccessibilityTreeTests`)
     - [ ] Win32 without `ChildOrder`: the last child on top, as documented, without turning the reading order round (#1174)

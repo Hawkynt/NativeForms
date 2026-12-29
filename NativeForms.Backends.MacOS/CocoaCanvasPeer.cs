@@ -132,7 +132,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// area both saying the same thing.
   /// </remarks>
   internal static bool IsOwnView(nint view)
-      => view != 0 && _viewClass != 0 && CocoaRuntime.object_getClass(view) == _viewClass;
+      => view != 0 && _viewClass != 0 && CocoaRuntime.object_getClass(view) is var cls && (cls == _viewClass || CocoaChildOrder.IsOrdered(cls));
 
   public event EventHandler<PaintEventArgs>? Paint;
   public event EventHandler<MouseEventArgs>? MouseDown;
@@ -649,6 +649,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     if (_view == 0)
       return;
 
+    CocoaChildOrder.Follow(_view, _accessibleOwner);
+
     var view = child switch {
       CocoaCanvasPeer canvas when canvas.Handle != 0 => canvas.Handle,
       CocoaControlPeer control when control.Handle != 0 => control.Handle,
@@ -805,6 +807,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     _view = 0;
     CocoaFocus.Forget(view, this);
     CocoaCursor.Forget(view, this);
+    CocoaChildOrder.Forget(view);
     CocoaLifetime.Discard(view);
   }
 }
