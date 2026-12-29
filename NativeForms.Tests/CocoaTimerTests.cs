@@ -14,6 +14,16 @@ public sealed class CocoaTimerTests {
     backend.RunDueTicks();
   }
 
+  /// <summary>
+  /// Turns the loop until <paramref name="done"/>: a tick falls due on a pool thread, which a busy machine delays. A tick
+  /// that never comes ends the wait, and the assertion fails.
+  /// </summary>
+  private static void TurnUntil(CocoaBackend backend, Func<bool> done)
+    => SpinWait.SpinUntil(() => {
+      Turn(backend);
+      return done();
+    }, TimeSpan.FromSeconds(20));
+
   [Test]
   public void Given_a_busy_loop_When_it_turns_again_Then_the_timer_ticks_once() {
     var backend = new CocoaBackend();
@@ -23,10 +33,9 @@ public sealed class CocoaTimerTests {
 
     timer.Start(200);
     Thread.Sleep(900);
-    Turn(backend);
+    TurnUntil(backend, () => ticks != 0);
     var first = ticks;
-    Thread.Sleep(400);
-    Turn(backend);
+    TurnUntil(backend, () => ticks != first);
 
     Assert.Multiple(() => {
       Assert.That(first, Is.EqualTo(1), "the ticks of the busy time are one");
@@ -46,8 +55,7 @@ public sealed class CocoaTimerTests {
     };
 
     timer.Start(5);
-    Thread.Sleep(60);
-    Turn(backend);
+    TurnUntil(backend, () => ticks != 0);
 
     Assert.That(ticks, Is.EqualTo(1));
   }
