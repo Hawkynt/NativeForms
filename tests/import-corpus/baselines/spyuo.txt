@@ -836,6 +836,7 @@ Exe/LootFilterForm.Designer.cs | this.ToggleWearable.Text | Mapped | 1
 Exe/LootFilterForm.cs | LootFilterForm | Adjusted | 1
 Exe/LootFilterForm.cs | System.Windows.Forms | Adjusted | 1
 Exe/PacketDetails.Designer.cs | AutoScaleBaseSize | Adjusted | 1
+Exe/PacketDetails.Designer.cs | Controls | Adjusted | 1
 Exe/PacketDetails.Designer.cs | Dispose | Adjusted | 1
 Exe/PacketDetails.Designer.cs | Font | Adjusted | 9
 Exe/PacketDetails.Designer.cs | Form.AutoScaleDimensions | Same | 1

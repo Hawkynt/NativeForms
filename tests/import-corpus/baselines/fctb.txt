@@ -2592,9 +2592,12 @@ Tester/BookmarksSample.Designer.cs | Label.Location | Same | 1
 Tester/BookmarksSample.Designer.cs | Label.Name | Same | 1
 Tester/BookmarksSample.Designer.cs | Label.Size | Same | 1
 Tester/BookmarksSample.Designer.cs | Label.TabIndex | Same | 1
+Tester/BookmarksSample.Designer.cs | ToolStrip | Adjusted | 1
 Tester/BookmarksSample.Designer.cs | ToolStrip.Dock | Convert | 1
+Tester/BookmarksSample.Designer.cs | ToolStrip.GripStyle | Convert | 1
 Tester/BookmarksSample.Designer.cs | ToolStrip.Location | Same | 1
 Tester/BookmarksSample.Designer.cs | ToolStrip.Name | Same | 1
+Tester/BookmarksSample.Designer.cs | ToolStrip.Padding | Same | 1
 Tester/BookmarksSample.Designer.cs | ToolStrip.ShowItemToolTips | Same | 1
 Tester/BookmarksSample.Designer.cs | ToolStrip.Size | Same | 1
 Tester/BookmarksSample.Designer.cs | ToolStrip.TabIndex | Same | 1
@@ -2695,9 +2698,11 @@ Tester/BookmarksSample.Designer.cs | this.label2.TabIndex | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.label2.Text | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1 | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1.Dock | Mapped | 1
+Tester/BookmarksSample.Designer.cs | this.toolStrip1.GripStyle | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1.Items.AddRange | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1.Location | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1.Name | Mapped | 1
+Tester/BookmarksSample.Designer.cs | this.toolStrip1.Padding | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1.PerformLayout | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1.ResumeLayout | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1.ShowItemToolTips | Mapped | 1
@@ -3205,6 +3210,7 @@ Tester/CustomTextSourceSample.Designer.cs | this.label1.Text | Mapped | 1
 Tester/CustomTextSourceSample.cs | System.Windows.Forms | Adjusted | 1
 Tester/CustomTextSourceSample2.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.fctb)).BeginInit | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.fctb)).EndInit | Mapped | 1
+Tester/CustomTextSourceSample2.Designer.cs | Controls | Adjusted | 1
 Tester/CustomTextSourceSample2.Designer.cs | Dispose | Adjusted | 1
 Tester/CustomTextSourceSample2.Designer.cs | Font | Adjusted | 3
 Tester/CustomTextSourceSample2.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -4132,9 +4138,11 @@ Tester/LazyLoadingSample.Designer.cs | Label.Name | Same | 1
 Tester/LazyLoadingSample.Designer.cs | Label.Size | Same | 1
 Tester/LazyLoadingSample.Designer.cs | Label.TabIndex | Same | 1
 Tester/LazyLoadingSample.Designer.cs | Label.Text | Same | 1
+Tester/LazyLoadingSample.Designer.cs | MenuStrip | Adjusted | 1
 Tester/LazyLoadingSample.Designer.cs | MenuStrip.Dock | Convert | 1
 Tester/LazyLoadingSample.Designer.cs | MenuStrip.Location | Same | 1
 Tester/LazyLoadingSample.Designer.cs | MenuStrip.Name | Same | 1
+Tester/LazyLoadingSample.Designer.cs | MenuStrip.Padding | Same | 1
 Tester/LazyLoadingSample.Designer.cs | MenuStrip.Size | Same | 1
 Tester/LazyLoadingSample.Designer.cs | MenuStrip.TabIndex | Same | 1
 Tester/LazyLoadingSample.Designer.cs | MenuStrip.Text | Same | 1
@@ -4252,6 +4260,7 @@ Tester/LazyLoadingSample.Designer.cs | this.ms.Dock | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.ms.Items.AddRange | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.ms.Location | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.ms.Name | Mapped | 1
+Tester/LazyLoadingSample.Designer.cs | this.ms.Padding | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.ms.PerformLayout | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.ms.ResumeLayout | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.ms.Size | Mapped | 1
@@ -5433,9 +5442,11 @@ Tester/PowerfulCSharpEditor.Designer.cs | Form.StartPosition | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Form.Text | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Form.WindowState | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ImageList.TransparentColor | Same | 1
+Tester/PowerfulCSharpEditor.Designer.cs | MenuStrip | Adjusted | 1
 Tester/PowerfulCSharpEditor.Designer.cs | MenuStrip.Dock | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | MenuStrip.Location | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | MenuStrip.Name | Same | 1
+Tester/PowerfulCSharpEditor.Designer.cs | MenuStrip.Padding | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | MenuStrip.Size | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | MenuStrip.TabIndex | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | MenuStrip.Text | Same | 1
@@ -5449,9 +5460,11 @@ Tester/PowerfulCSharpEditor.Designer.cs | Splitter.Name | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Splitter.Size | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Splitter.TabIndex | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Splitter.TabStop | Same | 1
+Tester/PowerfulCSharpEditor.Designer.cs | StatusStrip | Adjusted | 1
 Tester/PowerfulCSharpEditor.Designer.cs | StatusStrip.Dock | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | StatusStrip.Location | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | StatusStrip.Name | Same | 1
+Tester/PowerfulCSharpEditor.Designer.cs | StatusStrip.Padding | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | StatusStrip.Size | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | StatusStrip.TabIndex | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | StatusStrip.Text | Same | 1
@@ -5467,9 +5480,12 @@ Tester/PowerfulCSharpEditor.Designer.cs | TabStripItemSelectionChanged | Adjuste
 Tester/PowerfulCSharpEditor.Designer.cs | Timer.Enabled | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Timer.Interval | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Timer.Tick | Same | 1
+Tester/PowerfulCSharpEditor.Designer.cs | ToolStrip | Adjusted | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ToolStrip.Dock | Convert | 1
+Tester/PowerfulCSharpEditor.Designer.cs | ToolStrip.GripStyle | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ToolStrip.Location | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ToolStrip.Name | Same | 1
+Tester/PowerfulCSharpEditor.Designer.cs | ToolStrip.Padding | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ToolStrip.Size | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ToolStrip.TabIndex | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ToolStrip.Text | Same | 1
@@ -5770,6 +5786,7 @@ Tester/PowerfulCSharpEditor.Designer.cs | this.msMain.Dock | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.msMain.Items.AddRange | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.msMain.Location | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.msMain.Name | Mapped | 1
+Tester/PowerfulCSharpEditor.Designer.cs | this.msMain.Padding | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.msMain.PerformLayout | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.msMain.ResumeLayout | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.msMain.Size | Mapped | 1
@@ -5887,6 +5904,7 @@ Tester/PowerfulCSharpEditor.Designer.cs | this.ssMain.Dock | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.ssMain.Items.AddRange | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.ssMain.Location | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.ssMain.Name | Mapped | 1
+Tester/PowerfulCSharpEditor.Designer.cs | this.ssMain.Padding | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.ssMain.PerformLayout | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.ssMain.ResumeLayout | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.ssMain.Size | Mapped | 1
@@ -5989,9 +6007,11 @@ Tester/PowerfulCSharpEditor.Designer.cs | this.tsFiles.TabIndex | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsFiles.Text | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain.Dock | Mapped | 1
+Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain.GripStyle | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain.Items.AddRange | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain.Location | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain.Name | Mapped | 1
+Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain.Padding | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain.PerformLayout | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain.ResumeLayout | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.tsMain.Size | Mapped | 1
@@ -6060,10 +6080,12 @@ Tester/PowerfulSample.Designer.cs | Form.MainMenuStrip | Same | 1
 Tester/PowerfulSample.Designer.cs | Form.Name | Same | 1
 Tester/PowerfulSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/PowerfulSample.Designer.cs | Form.Text | Same | 1
+Tester/PowerfulSample.Designer.cs | MenuStrip | Adjusted | 1
 Tester/PowerfulSample.Designer.cs | MenuStrip.Dock | Convert | 1
 Tester/PowerfulSample.Designer.cs | MenuStrip.ImageScalingSize | Same | 1
 Tester/PowerfulSample.Designer.cs | MenuStrip.Location | Same | 1
 Tester/PowerfulSample.Designer.cs | MenuStrip.Name | Same | 1
+Tester/PowerfulSample.Designer.cs | MenuStrip.Padding | Same | 1
 Tester/PowerfulSample.Designer.cs | MenuStrip.Size | Same | 1
 Tester/PowerfulSample.Designer.cs | MenuStrip.TabIndex | Same | 1
 Tester/PowerfulSample.Designer.cs | MenuStrip.Text | Same | 1
@@ -6255,6 +6277,7 @@ Tester/PowerfulSample.Designer.cs | this.menuStrip1.ImageScalingSize | Mapped | 
 Tester/PowerfulSample.Designer.cs | this.menuStrip1.Items.AddRange | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.menuStrip1.Location | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.menuStrip1.Name | Mapped | 1
+Tester/PowerfulSample.Designer.cs | this.menuStrip1.Padding | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.menuStrip1.PerformLayout | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.menuStrip1.ResumeLayout | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.menuStrip1.Size | Mapped | 1
@@ -6788,6 +6811,7 @@ Tester/SplitSample.Designer.cs | ((System.ComponentModel.ISupportInitialize)(thi
 Tester/SplitSample.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.fctbMaster)).EndInit | Mapped | 1
 Tester/SplitSample.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.fctbSlave)).BeginInit | Mapped | 1
 Tester/SplitSample.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.fctbSlave)).EndInit | Mapped | 1
+Tester/SplitSample.Designer.cs | Controls | Adjusted | 1
 Tester/SplitSample.Designer.cs | Dispose | Adjusted | 1
 Tester/SplitSample.Designer.cs | Font | Adjusted | 3
 Tester/SplitSample.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -7311,9 +7335,12 @@ TesterVB/BookmarksSample.Designer.cs | Form.ClientSize | Same | 1
 TesterVB/BookmarksSample.Designer.cs | Form.Font | Convert | 1
 TesterVB/BookmarksSample.Designer.cs | Form.Name | Same | 1
 TesterVB/BookmarksSample.Designer.cs | Form.Text | Same | 1
+TesterVB/BookmarksSample.Designer.cs | ToolStrip | Adjusted | 1
 TesterVB/BookmarksSample.Designer.cs | ToolStrip.Dock | Convert | 1
+TesterVB/BookmarksSample.Designer.cs | ToolStrip.GripStyle | Convert | 1
 TesterVB/BookmarksSample.Designer.cs | ToolStrip.Location | Same | 1
 TesterVB/BookmarksSample.Designer.cs | ToolStrip.Name | Same | 1
+TesterVB/BookmarksSample.Designer.cs | ToolStrip.Padding | Same | 1
 TesterVB/BookmarksSample.Designer.cs | ToolStrip.ShowItemToolTips | Same | 1
 TesterVB/BookmarksSample.Designer.cs | ToolStrip.Size | Same | 1
 TesterVB/BookmarksSample.Designer.cs | ToolStrip.TabIndex | Same | 1
@@ -7395,9 +7422,11 @@ TesterVB/BookmarksSample.Designer.cs | this.fctb.TabIndex | Mapped | 1
 TesterVB/BookmarksSample.Designer.cs | this.fctb.Text | Mapped | 1
 TesterVB/BookmarksSample.Designer.cs | this.toolStrip1 | Mapped | 1
 TesterVB/BookmarksSample.Designer.cs | this.toolStrip1.Dock | Mapped | 1
+TesterVB/BookmarksSample.Designer.cs | this.toolStrip1.GripStyle | Mapped | 1
 TesterVB/BookmarksSample.Designer.cs | this.toolStrip1.Items.AddRange | Mapped | 1
 TesterVB/BookmarksSample.Designer.cs | this.toolStrip1.Location | Mapped | 1
 TesterVB/BookmarksSample.Designer.cs | this.toolStrip1.Name | Mapped | 1
+TesterVB/BookmarksSample.Designer.cs | this.toolStrip1.Padding | Mapped | 1
 TesterVB/BookmarksSample.Designer.cs | this.toolStrip1.PerformLayout | Mapped | 1
 TesterVB/BookmarksSample.Designer.cs | this.toolStrip1.ResumeLayout | Mapped | 1
 TesterVB/BookmarksSample.Designer.cs | this.toolStrip1.ShowItemToolTips | Mapped | 1
@@ -7777,9 +7806,11 @@ TesterVB/LazyLoadingSample.Designer.cs | Label.Name | Same | 1
 TesterVB/LazyLoadingSample.Designer.cs | Label.Size | Same | 1
 TesterVB/LazyLoadingSample.Designer.cs | Label.TabIndex | Same | 1
 TesterVB/LazyLoadingSample.Designer.cs | Label.Text | Same | 1
+TesterVB/LazyLoadingSample.Designer.cs | MenuStrip | Adjusted | 1
 TesterVB/LazyLoadingSample.Designer.cs | MenuStrip.Dock | Convert | 1
 TesterVB/LazyLoadingSample.Designer.cs | MenuStrip.Location | Same | 1
 TesterVB/LazyLoadingSample.Designer.cs | MenuStrip.Name | Same | 1
+TesterVB/LazyLoadingSample.Designer.cs | MenuStrip.Padding | Same | 1
 TesterVB/LazyLoadingSample.Designer.cs | MenuStrip.Size | Same | 1
 TesterVB/LazyLoadingSample.Designer.cs | MenuStrip.TabIndex | Same | 1
 TesterVB/LazyLoadingSample.Designer.cs | MenuStrip.Text | Same | 1
@@ -7876,6 +7907,7 @@ TesterVB/LazyLoadingSample.Designer.cs | this.ms.Dock | Mapped | 1
 TesterVB/LazyLoadingSample.Designer.cs | this.ms.Items.AddRange | Mapped | 1
 TesterVB/LazyLoadingSample.Designer.cs | this.ms.Location | Mapped | 1
 TesterVB/LazyLoadingSample.Designer.cs | this.ms.Name | Mapped | 1
+TesterVB/LazyLoadingSample.Designer.cs | this.ms.Padding | Mapped | 1
 TesterVB/LazyLoadingSample.Designer.cs | this.ms.PerformLayout | Mapped | 1
 TesterVB/LazyLoadingSample.Designer.cs | this.ms.ResumeLayout | Mapped | 1
 TesterVB/LazyLoadingSample.Designer.cs | this.ms.Size | Mapped | 1
@@ -8070,6 +8102,7 @@ TesterVB/MainForm.Designer.cs | this.label8.Text | Mapped | 1
 TesterVB/MainForm.Designer.cs | this.label8.TextAlign | Mapped | 1
 TesterVB/MainForm.Designer.vb | MainForm() | Adjusted | 1
 TesterVB/MainForm.cs | Button.UseVisualStyleBackColor | Adjusted | 22
+TesterVB/MainForm.cs | Controls | Adjusted | 1
 TesterVB/MainForm.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/MainForm.vb | button1.Click | Adjusted | 1
 TesterVB/MainForm.vb | button10.Click | Adjusted | 1
@@ -8204,8 +8237,6 @@ TesterVB/My Project/Resources.resx | smile_16x16 | Adjusted | 1
 TesterVB/My Project/Resources.resx | undo_16x16 | Adjusted | 1
 TesterVB/My Project/Resources.resx | unsure | Adjusted | 1
 TesterVB/My Project/Settings.settings | MySettings | Adjusted | 1
-TesterVB/PowerfulCSharpEditor.Designer.cs | ((System.ComponentModel.ISupportInitialize)this.tsFiles).BeginInit | Mapped | 1
-TesterVB/PowerfulCSharpEditor.Designer.cs | ((System.ComponentModel.ISupportInitialize)this.tsFiles).EndInit | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | AlwaysShowClose | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ColumnHeadersVisible | Adjusted | 1
@@ -8236,6 +8267,8 @@ TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridViewColumn.Name | Same | 2
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridViewColumn.ReadOnly | Same | 2
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridViewColumn.Width | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Dispose | Adjusted | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | FATabStrip.BeginInit | Adjusted | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | FATabStrip.EndInit | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | FarsiLibrary.Win | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | FarsiLibrary.Win.FATabStrip | Mapped | 2
 TesterVB/PowerfulCSharpEditor.Designer.cs | Font | Adjusted | 2
@@ -8248,9 +8281,11 @@ TesterVB/PowerfulCSharpEditor.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Form.Text | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Form.WindowState | Convert | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ImageList.TransparentColor | Same | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | MenuStrip | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | MenuStrip.Dock | Convert | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | MenuStrip.Location | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | MenuStrip.Name | Same | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | MenuStrip.Padding | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | MenuStrip.Size | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | MenuStrip.TabIndex | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | MenuStrip.Text | Same | 1
@@ -8264,9 +8299,11 @@ TesterVB/PowerfulCSharpEditor.Designer.cs | Splitter.Name | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Splitter.Size | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Splitter.TabIndex | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Splitter.TabStop | Same | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | StatusStrip | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | StatusStrip.Dock | Convert | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | StatusStrip.Location | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | StatusStrip.Name | Same | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | StatusStrip.Padding | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | StatusStrip.Size | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | StatusStrip.TabIndex | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | StatusStrip.Text | Same | 1
@@ -8283,9 +8320,12 @@ TesterVB/PowerfulCSharpEditor.Designer.cs | TabStripItemSelectionChanged | Adjus
 TesterVB/PowerfulCSharpEditor.Designer.cs | Timer.Enabled | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Timer.Interval | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Timer.Tick | Same | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | ToolStrip | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ToolStrip.Dock | Convert | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | ToolStrip.GripStyle | Convert | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ToolStrip.Location | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ToolStrip.Name | Same | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | ToolStrip.Padding | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ToolStrip.Size | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ToolStrip.TabIndex | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ToolStrip.Text | Same | 1
@@ -8544,6 +8584,7 @@ TesterVB/PowerfulCSharpEditor.Designer.cs | this.msMain.Dock | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.msMain.Items.AddRange | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.msMain.Location | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.msMain.Name | Mapped | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | this.msMain.Padding | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.msMain.PerformLayout | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.msMain.ResumeLayout | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.msMain.Size | Mapped | 1
@@ -8656,6 +8697,7 @@ TesterVB/PowerfulCSharpEditor.Designer.cs | this.ssMain.Dock | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.ssMain.Items.AddRange | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.ssMain.Location | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.ssMain.Name | Mapped | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | this.ssMain.Padding | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.ssMain.PerformLayout | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.ssMain.ResumeLayout | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.ssMain.Size | Mapped | 1
@@ -8722,9 +8764,11 @@ TesterVB/PowerfulCSharpEditor.Designer.cs | this.tsFiles.TabIndex | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.tsFiles.Text | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.tsMain | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.tsMain.Dock | Mapped | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | this.tsMain.GripStyle | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.tsMain.Items.AddRange | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.tsMain.Location | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.tsMain.Name | Mapped | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | this.tsMain.Padding | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.tsMain.PerformLayout | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.tsMain.ResumeLayout | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.tsMain.Size | Mapped | 1
@@ -8824,9 +8868,11 @@ TesterVB/PowerfulSample.Designer.cs | Form.Font | Convert | 1
 TesterVB/PowerfulSample.Designer.cs | Form.Load | Same | 1
 TesterVB/PowerfulSample.Designer.cs | Form.Name | Same | 1
 TesterVB/PowerfulSample.Designer.cs | Form.Text | Same | 1
+TesterVB/PowerfulSample.Designer.cs | MenuStrip | Adjusted | 1
 TesterVB/PowerfulSample.Designer.cs | MenuStrip.Dock | Convert | 1
 TesterVB/PowerfulSample.Designer.cs | MenuStrip.Location | Same | 1
 TesterVB/PowerfulSample.Designer.cs | MenuStrip.Name | Same | 1
+TesterVB/PowerfulSample.Designer.cs | MenuStrip.Padding | Same | 1
 TesterVB/PowerfulSample.Designer.cs | MenuStrip.Size | Same | 1
 TesterVB/PowerfulSample.Designer.cs | MenuStrip.TabIndex | Same | 1
 TesterVB/PowerfulSample.Designer.cs | MenuStrip.Text | Same | 1
@@ -8923,6 +8969,7 @@ TesterVB/PowerfulSample.Designer.cs | this.menuStrip1.Dock | Mapped | 1
 TesterVB/PowerfulSample.Designer.cs | this.menuStrip1.Items.AddRange | Mapped | 1
 TesterVB/PowerfulSample.Designer.cs | this.menuStrip1.Location | Mapped | 1
 TesterVB/PowerfulSample.Designer.cs | this.menuStrip1.Name | Mapped | 1
+TesterVB/PowerfulSample.Designer.cs | this.menuStrip1.Padding | Mapped | 1
 TesterVB/PowerfulSample.Designer.cs | this.menuStrip1.PerformLayout | Mapped | 1
 TesterVB/PowerfulSample.Designer.cs | this.menuStrip1.ResumeLayout | Mapped | 1
 TesterVB/PowerfulSample.Designer.cs | this.menuStrip1.Size | Mapped | 1
@@ -9075,6 +9122,7 @@ TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | this.label1.TabIndex | M
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | this.label1.Text | Mapped | 1
 TesterVB/SimplestSyntaxHighlightingSample.cs | SimplestSyntaxHighlightingSample | Adjusted | 1
 TesterVB/SimplestSyntaxHighlightingSample.cs | System.Windows.Forms | Adjusted | 1
+TesterVB/SplitSample.Designer.cs | Controls | Adjusted | 1
 TesterVB/SplitSample.Designer.cs | Dispose | Adjusted | 1
 TesterVB/SplitSample.Designer.cs | Font | Adjusted | 3
 TesterVB/SplitSample.Designer.cs | Form.Font | Convert | 1

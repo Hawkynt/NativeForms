@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.WinForms`
 
-[`ApplicationCompat`](#applicationcompat) · [`BaseCollection`](#basecollection) · [`BindableComponent`](#bindablecomponent) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`DataGrid`](#datagrid) · [`DataGrid.HitTestInfo`](#datagridhittestinfo) · [`DataGrid.HitTestType`](#datagridhittesttype) · [`DataGridBoolColumn`](#datagridboolcolumn) · [`DataGridCell`](#datagridcell) · [`DataGridColumnStyle`](#datagridcolumnstyle) · [`DataGridCompat`](#datagridcompat) · [`DataGridLineStyle`](#datagridlinestyle) · [`DataGridParentRowsLabelStyle`](#datagridparentrowslabelstyle) · [`DataGridTableStyle`](#datagridtablestyle) · [`DataGridTextBox`](#datagridtextbox) · [`DataGridTextBoxColumn`](#datagridtextboxcolumn) · [`DropDownCompat`](#dropdowncompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`GridColumnStylesCollection`](#gridcolumnstylescollection) · [`GridTableStylesCollection`](#gridtablestylescollection) · [`HtmlDocument`](#htmldocument) · [`HtmlElement`](#htmlelement) · [`HtmlElementCollection`](#htmlelementcollection) · [`HtmlElementErrorEventArgs`](#htmlelementerroreventargs) · [`HtmlElementEventArgs`](#htmlelementeventargs) · [`HtmlElementInsertionOrientation`](#htmlelementinsertionorientation) · [`HtmlHistory`](#htmlhistory) · [`HtmlWindow`](#htmlwindow) · [`HtmlWindowCollection`](#htmlwindowcollection) · [`ImageCodecCompat`](#imagecodeccompat) · [`ImageCompat`](#imagecompat) · [`ImageEditCompat`](#imageeditcompat) · [`ImageEffectsCompat`](#imageeffectscompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat) · [`MenuCompat`](#menucompat) · [`NavigateEventArgs`](#navigateeventargs) · [`NavigateEventHandler`](#navigateeventhandler) · [`PaletteCompat`](#palettecompat) · [`PrintingCompat`](#printingcompat) · [`StatusBarCompat`](#statusbarcompat) · [`StatusBarPanelAutoSize`](#statusbarpanelautosize) · [`StatusBarPanelBorderStyle`](#statusbarpanelborderstyle) · [`StatusBarPanelClickEventArgs`](#statusbarpanelclickeventargs) · [`StatusBarPanelClickEventHandler`](#statusbarpanelclickeventhandler) · [`StatusBarPanelStyle`](#statusbarpanelstyle) · [`StockIconCompat`](#stockiconcompat) · [`ToolBarAppearance`](#toolbarappearance) · [`ToolBarButtonStyle`](#toolbarbuttonstyle) · [`ToolBarCompat`](#toolbarcompat) · [`ToolBarTextAlign`](#toolbartextalign) · [`WebBrowserCompat`](#webbrowsercompat) · [`WebBrowserDocumentCompat`](#webbrowserdocumentcompat) · [`WebBrowserEncryptionLevel`](#webbrowserencryptionlevel) · [`WebBrowserReadyState`](#webbrowserreadystate) · [`WebBrowserRefreshOption`](#webbrowserrefreshoption)
+[`ApplicationCompat`](#applicationcompat) · [`BaseCollection`](#basecollection) · [`BindableComponent`](#bindablecomponent) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`DataGrid`](#datagrid) · [`DataGrid.HitTestInfo`](#datagridhittestinfo) · [`DataGrid.HitTestType`](#datagridhittesttype) · [`DataGridBoolColumn`](#datagridboolcolumn) · [`DataGridCell`](#datagridcell) · [`DataGridColumnStyle`](#datagridcolumnstyle) · [`DataGridCompat`](#datagridcompat) · [`DataGridLineStyle`](#datagridlinestyle) · [`DataGridParentRowsLabelStyle`](#datagridparentrowslabelstyle) · [`DataGridTableStyle`](#datagridtablestyle) · [`DataGridTextBox`](#datagridtextbox) · [`DataGridTextBoxColumn`](#datagridtextboxcolumn) · [`DropDownCompat`](#dropdowncompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`GridColumnStylesCollection`](#gridcolumnstylescollection) · [`GridTableStylesCollection`](#gridtablestylescollection) · [`HtmlDocument`](#htmldocument) · [`HtmlElement`](#htmlelement) · [`HtmlElementCollection`](#htmlelementcollection) · [`HtmlElementErrorEventArgs`](#htmlelementerroreventargs) · [`HtmlElementEventArgs`](#htmlelementeventargs) · [`HtmlElementInsertionOrientation`](#htmlelementinsertionorientation) · [`HtmlHistory`](#htmlhistory) · [`HtmlWindow`](#htmlwindow) · [`HtmlWindowCollection`](#htmlwindowcollection) · [`ImageCodecCompat`](#imagecodeccompat) · [`ImageCompat`](#imagecompat) · [`ImageEditCompat`](#imageeditcompat) · [`ImageEffectsCompat`](#imageeffectscompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat) · [`MenuCompat`](#menucompat) · [`NavigateEventArgs`](#navigateeventargs) · [`NavigateEventHandler`](#navigateeventhandler) · [`PaletteCompat`](#palettecompat) · [`PrintingCompat`](#printingcompat) · [`StatusBarCompat`](#statusbarcompat) · [`StatusBarPanelAutoSize`](#statusbarpanelautosize) · [`StatusBarPanelBorderStyle`](#statusbarpanelborderstyle) · [`StatusBarPanelClickEventArgs`](#statusbarpanelclickeventargs) · [`StatusBarPanelClickEventHandler`](#statusbarpanelclickeventhandler) · [`StatusBarPanelStyle`](#statusbarpanelstyle) · [`StockIconCompat`](#stockiconcompat) · [`SynchronizeInvoke`](#synchronizeinvoke) · [`ToolBarAppearance`](#toolbarappearance) · [`ToolBarButtonStyle`](#toolbarbuttonstyle) · [`ToolBarCompat`](#toolbarcompat) · [`ToolBarTextAlign`](#toolbartextalign) · [`WebBrowserCompat`](#webbrowsercompat) · [`WebBrowserDocumentCompat`](#webbrowserdocumentcompat) · [`WebBrowserEncryptionLevel`](#webbrowserencryptionlevel) · [`WebBrowserReadyState`](#webbrowserreadystate) · [`WebBrowserRefreshOption`](#webbrowserrefreshoption)
 
 #### `ApplicationCompat`
 
@@ -141,6 +141,7 @@ Inherits `DataGridView`. Implements `IBindableComponent`, `IDisposable`, `IDropT
 | `Collapse` | `void Collapse(int row)` | Hides the links of a row to its related rows, or those of all rows for -1. |
 | `ColumnStartedEditing` | `protected virtual void ColumnStartedEditing(Control editingControl)` | The user began to edit in `editingControl`. |
 | `ColumnStartedEditing` | `protected virtual void ColumnStartedEditing(Rectangle bounds)` | The user began to edit the cell at `bounds`. |
+| `CreateAccessibilityInstance` | `protected override AccessibleObject CreateAccessibilityInstance()` |  |
 | `CreateGridColumn` | `protected virtual DataGridColumnStyle CreateGridColumn(PropertyDescriptor prop)` | Makes the column of a field no column names: a check column for a `bool`, else a text column. |
 | `CreateGridColumn` | `protected virtual DataGridColumnStyle CreateGridColumn(PropertyDescriptor prop, bool isDefault)` | Makes the column of a field no column names, one the grid shows by itself or not. |
 | `EndEdit` | `bool EndEdit(DataGridColumnStyle gridColumn, int rowNumber, bool shouldAbort)` | Ends editing, storing the value or not; `false` when it is refused. |
@@ -1095,6 +1096,20 @@ GDI+'s `SystemIcons.GetStockIcon` on the toolkit's `SystemIcons` (#768).
 | --- | --- | --- |
 | `GetStockIcon` | `static IImage GetStockIcon(StockIconId stockIcon, StockIconOptions options = 0)` | The stock icon, as GDI+'s `SystemIcons.GetStockIcon`: the platform's own icon where `SystemIcons` has one for it, the application icon otherwise; 16 pixels with `SmallIcon`, else 32. A new image each call, which the caller disposes. |
 | `GetStockIcon` | `static IImage GetStockIcon(StockIconId stockIcon, int size)` | The stock icon at `size` pixels square, as GDI+'s `SystemIcons.GetStockIcon(id, size)`. |
+
+#### `SynchronizeInvoke`
+
+A control as the `ISynchronizeInvoke` every Windows Forms control is: what `SynchronizingObject`, `SynchronizingObject` and `SynchronizingObject` take, so that their events are raised on the UI thread (#1168).
+
+Implements `ISynchronizeInvoke`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `SynchronizeInvoke` | `SynchronizeInvoke(Control control)` | Calls through the UI thread of `control`. |
+| `InvokeRequired` | `bool InvokeRequired { get; }` |  |
+| `BeginInvoke` | `IAsyncResult BeginInvoke(Delegate method, object[] args)` | Queues the call for the UI thread. |
+| `EndInvoke` | `object EndInvoke(IAsyncResult result)` | Waits for a queued call; `null`, as the calls return nothing. |
+| `Invoke` | `object Invoke(Delegate method, object[] args)` | Calls on the UI thread and waits; `null`, as the calls return nothing. |
 
 #### `ToolBarAppearance`
 
@@ -3095,7 +3110,7 @@ Implements `ICloneable`, `IDisposable`.
 | `Region` | `Region(Rectangle rect)` | The rectangle. |
 | `Region` | `Region(RectangleF rect)` | The rectangle. |
 | `Region` | `Region(RegionData rgnData)` | The region `rgnData` describes. |
-| `Clone` | `object Clone()` |  |
+| `Clone` | `Region Clone()` |  |
 | `Complement` | `void Complement(GraphicsPath path)` | Becomes the part of the box around `path` outside it. |
 | `Complement` | `void Complement(Rectangle rect)` | Becomes the part of `rect` outside it. |
 | `Complement` | `void Complement(RectangleF rect)` | Becomes the part of `rect` outside it. |

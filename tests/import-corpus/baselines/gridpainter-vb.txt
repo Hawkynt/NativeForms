@@ -659,8 +659,10 @@ frmFileNew.Designer.cs | Form.FormBorderStyle | Convert | 1
 frmFileNew.Designer.cs | Form.Name | Same | 1
 frmFileNew.Designer.cs | Form.StartPosition | Convert | 1
 frmFileNew.Designer.cs | Form.Text | Same | 1
+frmFileNew.Designer.cs | GroupBox | Adjusted | 1
 frmFileNew.Designer.cs | GroupBox.Location | Same | 1
 frmFileNew.Designer.cs | GroupBox.Name | Same | 1
+frmFileNew.Designer.cs | GroupBox.Padding | Same | 1
 frmFileNew.Designer.cs | GroupBox.Size | Same | 1
 frmFileNew.Designer.cs | GroupBox.TabIndex | Same | 1
 frmFileNew.Designer.cs | GroupBox.TabStop | Same | 1
@@ -731,6 +733,7 @@ frmFileNew.Designer.cs | this.grpImageParams | Mapped | 1
 frmFileNew.Designer.cs | this.grpImageParams.Controls.AddRange | Mapped | 1
 frmFileNew.Designer.cs | this.grpImageParams.Location | Mapped | 1
 frmFileNew.Designer.cs | this.grpImageParams.Name | Mapped | 1
+frmFileNew.Designer.cs | this.grpImageParams.Padding | Mapped | 1
 frmFileNew.Designer.cs | this.grpImageParams.ResumeLayout | Mapped | 1
 frmFileNew.Designer.cs | this.grpImageParams.Size | Mapped | 1
 frmFileNew.Designer.cs | this.grpImageParams.SuspendLayout | Mapped | 1
@@ -789,6 +792,7 @@ frmMain.cs | AutoScaleBaseSize | Adjusted | 1
 frmMain.cs | Bitmap | Adjusted | 3
 frmMain.cs | Closing | Adjusted | 1
 frmMain.cs | Container | Adjusted | 1
+frmMain.cs | Controls | Adjusted | 1
 frmMain.cs | Form.Menu | Adjusted | 1
 frmMain.cs | IContainer | Adjusted | 1
 frmMain.cs | MainMenu.MenuItems | Adjusted | 1
