@@ -93,6 +93,20 @@ internal sealed class CollectionNamesTests {
     WinFormsConversionTests.Compile(result.Files);
   }
 
+  [TestCase("public static class Use { static int Size(ListView.ListViewItemCollection items) { return items.Count; } public static int Of(ListViewGroup group) { return Size(group.Items); } }")]
+  [TestCase("public static class Use { static void Mark(ListView.ListViewItemCollection items) { items[0].Checked = true; } public static void Of(ListViewGroup group) { Mark(group.Items); } }")]
+  [TestCase("public static class Use { public static ListView.ListViewItemCollection Of(ListViewGroup group) { return group.Items; } }")]
+  [TestCase("public class Use { ListView.ListViewItemCollection items; public void Of(ListViewGroup group) { items = group.Items; } }")]
+  public void Given_AGroupsItemsPassedAsTheListsCollection_When_Converted_Then_TheReportNamesTheCase(string code) {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> { ["Use.cs"] = "using System.Windows.Forms;\n" + code + "\n" }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var entry = result.Report.Items.Single(static i => i.Outcome == MigrationOutcome.NeedsAttention);
+    Assert.Multiple(() => {
+      Assert.That(entry.Item, Is.EqualTo("ListViewGroup.Items"));
+      Assert.That(entry.Detail, Does.Contain("read-only view of the list's items").And.Contain("IReadOnlyList<ListViewItem>").And.Not.Contain("cannot convert"));
+      Assert.That(entry.Line, Is.EqualTo(2));
+    });
+  }
+
   [Test]
   public void Given_AMemberTheListLacks_When_Converted_Then_ItIsReportedByName() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {

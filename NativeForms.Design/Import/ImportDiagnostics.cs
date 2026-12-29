@@ -110,8 +110,8 @@ internal static class ImportDiagnostics {
           var original = statement.ToString();
           changes.Add(new(statement.Span, $"{newLine}#if {WinFormsFallbacks.OriginalSymbol}{newLine}{original}{newLine}#endif{newLine}"));
           report.Add(new(tree.FilePath, statement.GetLocation().GetLineSpan().StartLinePosition.Line + 1,
-            error.Id, MigrationOutcome.NeedsAttention,
-            $"{error.GetMessage(System.Globalization.CultureInfo.InvariantCulture)} Original statement kept under #if {WinFormsFallbacks.OriginalSymbol}.") {
+            GroupItems(error) is null ? error.Id : GroupItemsName, MigrationOutcome.NeedsAttention,
+            $"{GroupItems(error) ?? error.GetMessage(System.Globalization.CultureInfo.InvariantCulture)} Original statement kept under #if {WinFormsFallbacks.OriginalSymbol}.") {
               Original = original,
             });
         }
@@ -140,10 +140,28 @@ internal static class ImportDiagnostics {
       var fault = unparsedBefore?.Contains(line.Path) != true && syntax.Contains(error);
       if (error.Id is "CS0246" or "CS0103" or "CS0426" && kept.FirstOrDefault(k => message.Contains($"'{k}'", StringComparison.Ordinal)) is { } gone)
         message = $"'{gone}' is only there under #if {WinFormsFallbacks.OriginalSymbol}, see its own entry.";
+      if (GroupItems(error) is { } view) {
+        report.Add(new(line.Path, line.StartLinePosition.Line + 1, GroupItemsName, MigrationOutcome.NeedsAttention, view));
+        continue;
+      }
       report.Add(new(line.Path, line.StartLinePosition.Line + 1, error.Id, MigrationOutcome.NeedsAttention,
         (fault ? "The converter left code that does not parse; this is a converter fault, please report it with the original file. " : "Check after restoring the project. ") + message));
     }
   }
+
+  private const string GroupItemsName = "ListViewGroup.Items";
+
+  /// <summary>
+  /// What to do where code passes a group's items on as a <c>ListViewItemCollection</c> (#1182): in Windows Forms the
+  /// items of a list and of a group are one type, here a group's are a view of the list's.
+  /// </summary>
+  /// <returns>The report's text, or <see langword="null"/> for another error.</returns>
+  private static string? GroupItems(Diagnostic error)
+    => error.Id is "CS1503" or "CS0029" or "CS0266" && error.GetMessage(System.Globalization.CultureInfo.InvariantCulture) is var message
+      && message.Contains("ListViewGroup.GroupItemCollection'", StringComparison.Ordinal) && message.Contains("ObservableList<", StringComparison.Ordinal)
+        ? "The items of a ListViewGroup are a read-only view of the list's items, not a list of their own, so they do not fit a ListViewItemCollection. "
+          + "Take IReadOnlyList<ListViewItem> where the code only reads, which fits both; to add an item to the group, set its Group and add it to the list's Items."
+        : null;
 
   /// <summary>
   /// Keeps each class that derives from a toolkit type nothing can derive from (<see cref="SealedTypes"/>) under
