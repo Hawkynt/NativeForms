@@ -216,7 +216,7 @@ public class GroupBox : OwnerDrawnControl {
 
     // Drop the frame so its top edge runs through the caption strip's vertical middle.
     var frameTop = contentHeight / 2;
-    g.DrawRectangle(theme.Border, new Rectangle(0, frameTop, this.Width - 1, this.Height - 1 - frameTop));
+    g.DrawRectangle(theme.Border, new Rectangle(0, frameTop, this.Width, this.Height - frameTop));
 
     if (contentWidth <= 0)
       return;

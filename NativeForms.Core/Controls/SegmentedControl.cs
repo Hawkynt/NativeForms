@@ -90,7 +90,7 @@ public class SegmentedControl : OwnerDrawnControl {
     if (n == 0)
       return;
 
-    var outer = new Rectangle(0, 0, this.Width - 1, this.Height - 1);
+    var outer = new Rectangle(0, 0, this.Width, this.Height);
     g.FillRoundedRectangle(theme.FieldBackground, outer, _Radius);
 
     for (var i = 0; i < n; ++i) {
@@ -110,7 +110,7 @@ public class SegmentedControl : OwnerDrawnControl {
 
     g.DrawRoundedRectangle(theme.Border, outer, _Radius);
     if (this.Focused)
-      GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(2, 2, this.Width - 5, this.Height - 5));
+      GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(2, 2, this.Width - 4, this.Height - 4));
   }
 
   /// <summary>Fills a segment cell rounding only the corners that sit on the strip's outer edge, so the

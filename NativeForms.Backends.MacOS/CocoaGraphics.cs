@@ -59,14 +59,24 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
   /// the pixel on each side of it and lands as two rows at half coverage — and half of a colour the
   /// desktop already draws borders in at a tenth of black is nothing you can see. Every frame this
   /// backend painted was that: the ribbon's group panels, the grid's cell buttons, a picture box, a
-  /// table layout's cell rules. The half-pixel offset is the same one <see cref="DrawLine(Color,int,int,int,int,int)"/> already
+  /// table layout's cell rules. Half the stroke's width in from the edge puts it on the grid and inside the
+  /// bounds; for one pixel that is the half-pixel offset <see cref="DrawLine(Color,int,int,int,int,int)"/> already
   /// used and the same one the Cairo backend applies here, so a rectangle and the lines beside it
   /// land on the same grid.
   /// </remarks>
   public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1) {
+    if (thickness <= 0 || bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    if (2 * thickness >= Math.Min(bounds.Width, bounds.Height)) {
+      this.FillRectangle(color, bounds); // The strokes meet: nothing is left inside.
+      return;
+    }
+
+    var inset = thickness / 2.0;
     this.SetColor(color, fill: false);
     CocoaNative.CGContextSetLineWidth(_context, thickness);
-    CocoaNative.CGContextStrokeRect(_context, new(bounds.X + 0.5, bounds.Y + 0.5, bounds.Width - 1, bounds.Height - 1));
+    CocoaNative.CGContextStrokeRect(_context, new(bounds.X + inset, bounds.Y + inset, bounds.Width - thickness, bounds.Height - thickness));
   }
 
   public void FillEllipse(Color color, Rectangle bounds) {
@@ -101,7 +111,7 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
       return;
 
     radius = ClampRadius(radius, bounds);
-    if (radius <= 0) {
+    if (radius <= thickness / 2) {
       this.DrawRectangle(color, bounds, thickness);
       return;
     }
@@ -109,9 +119,10 @@ internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
     this.SetColor(color, fill: false);
     CocoaNative.CGContextSetLineWidth(_context, thickness);
 
-    // The edges sit exactly where DrawRectangle's do — half a pixel in, so the stroke lands on the
+    // The edges sit exactly where DrawRectangle's do — half the stroke in, so it lands on the
     // grid instead of across it — which is also where the Cairo backend puts them.
-    this.AddRoundedRectPath(bounds.X + 0.5, bounds.Y + 0.5, bounds.Right - 0.5, bounds.Bottom - 0.5, radius);
+    var inset = thickness / 2.0;
+    this.AddRoundedRectPath(bounds.X + inset, bounds.Y + inset, bounds.Right - inset, bounds.Bottom - inset, radius - (thickness / 2));
     CocoaNative.CGContextStrokePath(_context);
   }
 

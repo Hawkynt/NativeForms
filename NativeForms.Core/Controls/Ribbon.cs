@@ -1198,7 +1198,7 @@ public partial class Ribbon : OwnerDrawnControl {
           contentHeight, captionHeight, RibbonSurface.TabFlyout);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width, size.Height));
   }
 
   /// <summary>Paints a recessed placeholder box where a hosted control would sit, so the flyout
@@ -1213,7 +1213,7 @@ public partial class Ribbon : OwnerDrawnControl {
       return;
 
     g.FillRectangle(theme.HeaderBackground, box);
-    g.DrawRectangle(theme.Border, new Rectangle(box.X, box.Y, box.Width - 1, box.Height - 1));
+    g.DrawRectangle(theme.Border, box);
   }
 
   // --- The Table grid picker --------------------------------------------------------------------
@@ -1399,7 +1399,7 @@ public partial class Ribbon : OwnerDrawnControl {
     if (bounds.Width <= 0 || bounds.Height <= 0)
       return;
 
-    g.DrawRectangle(theme.Border, new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+    g.DrawRectangle(theme.Border, bounds);
 
     var captionRect = new Rectangle(bounds.X + 1, bounds.Bottom - captionHeight - 1, bounds.Width - 2, captionHeight);
     g.FillRectangle(theme.HeaderBackground, captionRect);
@@ -1482,7 +1482,7 @@ public partial class Ribbon : OwnerDrawnControl {
       g.FillRectangle(theme.HeaderBackground, bounds);
 
     if (isChecked)
-      g.DrawRectangle(theme.Accent, new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+      g.DrawRectangle(theme.Accent, bounds);
 
     var textColor = !item.Enabled ? theme.DisabledText : selected ? theme.SelectionText : theme.ControlText;
     var iconEdge = isLarge ? this.LargeIconSize : this.SmallIconSize;

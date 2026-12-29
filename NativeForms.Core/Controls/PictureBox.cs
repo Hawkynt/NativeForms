@@ -163,7 +163,7 @@ public partial class PictureBox : OwnerDrawnControl {
     }
 
     if (this.BorderStyle != BorderStyle.None)
-      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   /// <summary>Fills the client with a two-colour checker so translucency shows against a grid.</summary>

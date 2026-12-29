@@ -4480,7 +4480,7 @@ public partial class DataGridView : OwnerDrawnControl {
       ListBox.DrawRowContent(g, theme, textRect, ChoiceDisplayText(column, choices[i]), null, highlighted);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width, size.Height));
   }
 
   private void OnEditPopupMouseDown(MouseEventArgs e) {

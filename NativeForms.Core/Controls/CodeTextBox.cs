@@ -489,7 +489,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
     this.PaintMinimap(g, theme);
     this.PaintFindBar(g, theme);
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   /// <summary>Paints <paramref name="row"/>: each text piece's background markers, selection, text, line
@@ -1350,7 +1350,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
               new Rectangle(pad, top + 1 + pad + (i * lineHeight), width - (2 * pad), lineHeight), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, _completionSize.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width, _completionSize.Height));
   }
 
   private void OnCompletionMouseMove(MouseEventArgs e) {

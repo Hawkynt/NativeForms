@@ -943,7 +943,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
       this.PaintDragImage(g, theme, rowHeight);
 
     if (this.BorderStyle != BorderStyle.None)
-      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   /// <summary>Paints a translucent image of the dragged node — its icon and label — under the
@@ -965,7 +965,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
     // A half-alpha chip so the rows beneath still read through it, MWTreeView-style.
     g.FillRectangle(Color.FromArgb(128, theme.SelectionBackground), rect);
-    g.DrawRectangle(Color.FromArgb(160, theme.Accent), new Rectangle(rect.X, rect.Y, rect.Width - 1, rect.Height - 1));
+    g.DrawRectangle(Color.FromArgb(160, theme.Accent), rect);
 
     var contentX = x + _TextPad;
     if (hasIcon) {
@@ -983,7 +983,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     var y = (_dropRow - _rows.TopIndex) * rowHeight;
 
     if (_dropLocation == TreeViewDropLocation.Onto) {
-      g.DrawRectangle(color, new Rectangle(0, y, this.Width - 1, rowHeight - 1));
+      g.DrawRectangle(color, new Rectangle(0, y, this.Width, rowHeight));
       return;
     }
 

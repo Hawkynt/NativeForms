@@ -46,7 +46,7 @@ internal sealed class ButtonBaseTests {
     Assert.Multiple(() => {
       Assert.That(box.IsNativeWidget, Is.False, "no platform check box looks like a toggle button");
       Assert.That(atRest, Has.None.Contains(pressed), "unchecked, the face is at rest");
-      Assert.That(whileChecked, Has.Some.Contains(pressed).And.Contains("0,0,79,27"), "checked, the whole face is pressed");
+      Assert.That(whileChecked, Has.Some.Contains(pressed).And.Contains("0,0,80,28"), "checked, the whole face is pressed");
       Assert.That(whileChecked, Has.None.EndsWith(",14,14"), "and there is no check glyph");
       Assert.That(whileChecked, Has.Some.StartsWith($"text \"Bold\" {Hex(box.Theme.SelectionText)}"), "the caption reads on the selection fill");
       Assert.That(atRest, Has.Some.StartsWith($"text \"Bold\" {Hex(box.ForeColor)}"));
@@ -64,7 +64,7 @@ internal sealed class ButtonBaseTests {
 
     Assert.Multiple(() => {
       Assert.That(radio.Checked, Is.True);
-      Assert.That(canvas.RaisePaint().Operations, Has.Some.Contains(Hex(radio.Theme.SelectionBackground)).And.Contains("0,0,79,27"));
+      Assert.That(canvas.RaisePaint().Operations, Has.Some.Contains(Hex(radio.Theme.SelectionBackground)).And.Contains("0,0,80,28"));
     });
   }
 
@@ -329,7 +329,7 @@ internal sealed class ButtonBaseTests {
     var button = new Button { Text = "Go", Bounds = new(0, 0, 100, 28), FlatStyle = FlatStyle.Flat, FlatBorderColor = Color.Red, FlatBorderSize = 2 };
     var canvas = Realize(button, out _);
 
-    Assert.That(canvas.RaisePaint().Operations, Has.Some.EqualTo("rect #FFFF0000 0,0,99,27"));
+    Assert.That(canvas.RaisePaint().Operations, Has.Some.EqualTo("rect #FFFF0000 0,0,100,28"));
   }
 
   [Test]
@@ -346,8 +346,8 @@ internal sealed class ButtonBaseTests {
     var pressed = canvas.RaisePaint().Operations;
 
     Assert.Multiple(() => {
-      Assert.That(hovered, Has.Some.Contains("#FF00FF00").And.Contains("0,0,99,27"));
-      Assert.That(pressed, Has.Some.Contains("#FF0000FF").And.Contains("0,0,99,27"));
+      Assert.That(hovered, Has.Some.Contains("#FF00FF00").And.Contains("0,0,100,28"));
+      Assert.That(pressed, Has.Some.Contains("#FF0000FF").And.Contains("0,0,100,28"));
     });
   }
 
@@ -356,7 +356,7 @@ internal sealed class ButtonBaseTests {
     var box = new CheckBox { Bounds = new(0, 0, 80, 28), Appearance = Appearance.Button, FlatStyle = FlatStyle.Flat, FlatCheckedBackColor = Color.Orange, Checked = true };
     var canvas = Realize(box, out _);
 
-    Assert.That(canvas.RaisePaint().Operations, Has.Some.Contains(Hex(Color.Orange)).And.Contains("0,0,79,27"));
+    Assert.That(canvas.RaisePaint().Operations, Has.Some.Contains(Hex(Color.Orange)).And.Contains("0,0,80,28"));
   }
 
   [Test]

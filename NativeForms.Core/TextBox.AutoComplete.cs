@@ -298,7 +298,7 @@ public partial class TextBox {
             new Rectangle(row.X + 6, row.Y, row.Width - 12, row.Height), ContentAlignment.MiddleLeft);
       }
 
-      g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, (rows * rowHeight) - 1));
+      g.DrawRectangle(theme.Border, new Rectangle(0, 0, width, rows * rowHeight));
     }
 
     private void OnMouseMove(MouseEventArgs e) {

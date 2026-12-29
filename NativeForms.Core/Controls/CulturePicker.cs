@@ -454,7 +454,7 @@ public class CulturePicker : OwnerDrawnControl {
     var bounds = new Rectangle(0, 0, this.Width, this.Height);
     var enabled = this.Enabled;
     g.FillRectangle(enabled ? theme.FieldBackground : theme.ControlBackground, bounds);
-    g.DrawRectangle(this.Focused ? theme.Accent : theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(this.Focused ? theme.Accent : theme.Border, new Rectangle(0, 0, this.Width, this.Height));
 
     var arrow = this.LogicalToDevice(_ArrowWidth);
     GlyphRenderer.DrawComboArrow(g, enabled ? theme.ControlText : theme.DisabledText, new Rectangle(this.Width - arrow, 0, arrow, this.Height), enabled);
@@ -497,7 +497,7 @@ public class CulturePicker : OwnerDrawnControl {
     var rowHeight = this.RowHeight;
     var padding = this.LogicalToDevice(_Padding);
     g.FillRectangle(theme.FieldBackground, new Rectangle(Point.Empty, size));
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width, size.Height));
 
     // The search line: what has been typed so far, over a rule.
     var search = new Rectangle(1, 1, size.Width - 2, rowHeight);

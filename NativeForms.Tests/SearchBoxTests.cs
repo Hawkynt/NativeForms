@@ -62,7 +62,7 @@ internal sealed class SearchBoxTests {
       Assert.That(g.Operations, Does.Contain("fill #FFFFFFFF 0,0,150,24"), "field background");
       Assert.That(g.Operations, Does.Contain("ellipse #FF1A1A1A 5,6,8,8"), "magnifier lens");
       Assert.That(g.Operations, Does.Contain("line #FF1A1A1A 12,13-15,16"), "magnifier handle");
-      Assert.That(g.Operations, Does.Contain("rect #FFC8C8C8 0,0,149,23"), "field border");
+      Assert.That(g.Operations, Does.Contain("rect #FFC8C8C8 0,0,150,24"), "field border");
     });
   }
 

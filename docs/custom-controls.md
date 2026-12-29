@@ -52,7 +52,7 @@ public class Swatch : OwnerDrawnControl
         var g = e.Graphics;
         var theme = this.Theme;
         g.FillRectangle(_active ? theme.Accent : theme.ControlBackground, new Rectangle(0, 0, this.Width, this.Height));
-        g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+        g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
         g.DrawText(this.Text, theme.DefaultFont, theme.ControlText, new Rectangle(0, 0, this.Width, this.Height), ContentAlignment.MiddleCenter);
     }
 }
@@ -224,7 +224,7 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | `DrawText(…, TextTrimming, Matrix3x2)` | As above, laid out in the rectangle and mapped to the surface through the matrix: rotated or sheared text |
 | `Ellipsize(string, Font, int)` | The string that `TextTrimming.Ellipsis` would draw in that width (same string if it fits; empty if not even "…" fits) |
 | `FillEllipse(Color, Rectangle)` / `DrawEllipse(Color, Rectangle, int)` | Ellipse inscribed in bounds |
-| `FillRectangle(Color, Rectangle)` / `DrawRectangle(Color, Rectangle, int)` | Solid fill / outline |
+| `FillRectangle(Color, Rectangle)` / `DrawRectangle(Color, Rectangle, int)` | Solid fill / outline. The outline lies inside the rectangle at every thickness, so a frame is `(0, 0, Width, Height)`, without the `- 1` of GDI+ |
 | `MeasureText(string, Font)` | Pixel size of a string, wide enough for its advances and its ink (also on `IPlatformBackend` for measuring between paints) |
 | `FillGradient(Color, Color, Rectangle, GradientDirection, int radius = 0)` | Linear gradient fill, vertical or horizontal, optionally rounded; first row/column is the start colour, last the end colour |
 | `DrawShadow(Rectangle, int radius, Point offset, int blur, Color)` | Soft drop shadow for a (rounded) shape, fading out over `blur` px; paint it before the shape |

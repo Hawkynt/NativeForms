@@ -780,7 +780,7 @@ public partial class ListBox : ListControl {
 
     this.PaintBars(g, theme, layout);
     if (this.BorderStyle != BorderStyle.None)
-      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   /// <summary>

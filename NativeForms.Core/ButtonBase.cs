@@ -648,7 +648,7 @@ public abstract class ButtonBase : OwnerDrawnControl {
   /// else <see cref="Control.ForeColor"/>, and the disabled text colour while disabled.</returns>
   private protected Color PaintButtonFace(IGraphics g, bool @checked) {
     var theme = this.Theme;
-    var face = new Rectangle(0, 0, this.Width - 1, this.Height - 1);
+    var face = new Rectangle(0, 0, this.Width, this.Height);
     g.FillRectangle(this.Parent?.BackColor ?? theme.ControlBackground, new Rectangle(0, 0, this.Width, this.Height));
 
     var style = this.FlatStyle;

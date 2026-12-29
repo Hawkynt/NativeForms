@@ -42,7 +42,7 @@ public partial class GraphView {
     if (this.ShowMinimap)
       this.PaintMinimap(g, theme);
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   /// <summary>The fonts for this zoom: the control font scaled and rounded to half points so a backend's

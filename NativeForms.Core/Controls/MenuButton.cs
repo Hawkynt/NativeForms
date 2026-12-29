@@ -188,7 +188,7 @@ public class MenuButton : OwnerDrawnControl {
       g.FillRectangle(theme.HeaderBackground, bounds);
 
     if (this.Focused && !open)
-      g.DrawRectangle(theme.Accent, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+      g.DrawRectangle(theme.Accent, new Rectangle(0, 0, this.Width, this.Height));
 
     var color = !this.Enabled ? theme.DisabledText : open ? theme.SelectionText : theme.ControlText;
     if (this.Image is { } image && this.CurrentFrameOf(image) is { } frame) {

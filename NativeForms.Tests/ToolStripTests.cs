@@ -86,7 +86,7 @@ internal sealed class ToolStripTests {
 
     Assert.Multiple(() => {
       Assert.That(toggle.Checked, Is.True);
-      Assert.That(canvas.RaisePaint().Operations, Does.Contain("rect #FF0078D4 0,0,28,27"), "accent frame");
+      Assert.That(canvas.RaisePaint().Operations, Does.Contain("rect #FF0078D4 0,0,29,28"), "accent frame");
     });
 
     canvas.RaiseMouseDown(5, 5);

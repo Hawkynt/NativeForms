@@ -162,7 +162,7 @@ internal sealed class FolderPickerTests {
 
     picker.SelectedPath = "/definitely/not/here";
 
-    Assert.That(canvas.RaisePaint().Operations, Does.Contain("rect #FFE81123 0,0,199,25"));
+    Assert.That(canvas.RaisePaint().Operations, Does.Contain("rect #FFE81123 0,0,200,26"));
   }
 
   [Test]

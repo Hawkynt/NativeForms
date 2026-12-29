@@ -1039,7 +1039,7 @@ public class WebView : OwnerDrawnControl {
     var theme = this.Theme;
     var bounds = new Rectangle(0, 0, this.Width, this.Height);
     g.FillRectangle(this.BackColor, bounds);
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
 
     var font = this.Font;
     var half = this.Height / 2;

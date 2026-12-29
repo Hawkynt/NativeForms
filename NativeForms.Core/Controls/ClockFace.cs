@@ -348,7 +348,7 @@ public class ClockFace : OwnerDrawnControl {
     this.PaintHeader(g, theme, layout, font);
 
     if (layout.OuterRadius <= 0) {
-      g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
+      g.DrawRectangle(theme.Border, new(0, 0, size.Width, size.Height));
       return;
     }
 
@@ -360,7 +360,7 @@ public class ClockFace : OwnerDrawnControl {
 
     this.PaintRing(g, theme, layout, font);
 
-    g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new(0, 0, size.Width, size.Height));
   }
 
   /// <summary>Paints the header: the hh:mm(:ss) readout with the active part accented, and the AM/PM

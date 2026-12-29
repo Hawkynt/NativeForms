@@ -147,7 +147,7 @@ public static class Help {
 
     var bounds = new Rectangle(0, 0, width + (2 * _padding), (_lines.Count * _lineHeight) + (2 * _padding));
     g.FillRectangle(theme.FieldBackground, bounds);
-    g.DrawRectangle(theme.Border, new(0, 0, bounds.Width - 1, bounds.Height - 1));
+    g.DrawRectangle(theme.Border, new(0, 0, bounds.Width, bounds.Height));
     for (var i = 0; i < _lines.Count; ++i)
       g.DrawText(_lines[i], theme.DefaultFont, theme.ControlText, new(_padding, _padding + (i * _lineHeight), width, _lineHeight));
   }

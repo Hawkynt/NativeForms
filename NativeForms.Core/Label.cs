@@ -699,7 +699,7 @@ public class Label : OwnerDrawnControl, IAutomationLiveRegion {
     this.OnPaintBackground(e);
 
     if (this.BorderStyle == BorderStyle.FixedSingle)
-      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
 
     var text = this.Text;
     var caption = this.UseMnemonic ? Mnemonics.Strip(text) : text;

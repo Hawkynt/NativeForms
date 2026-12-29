@@ -92,6 +92,6 @@ public partial class ListView {
   /// <summary>Paints the frame <see cref="BorderStyle"/> asks for.</summary>
   private void PaintBorder(IGraphics g, ITheme theme, int width, int height) {
     if (this.BorderStyle != BorderStyle.None)
-      g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+      g.DrawRectangle(theme.Border, new Rectangle(0, 0, width, height));
   }
 }

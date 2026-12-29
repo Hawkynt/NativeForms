@@ -118,7 +118,7 @@ internal sealed class StatusStripTests {
       Assert.That(g.Operations, Does.Contain("fill #FFFFFFFF 2,3,96,18"));
       // … with the accent fill covering (96 - 2) * 50 / 100 = 47 pixels.
       Assert.That(g.Operations, Does.Contain("fill #FF0078D4 3,4,47,16"));
-      Assert.That(g.Operations, Does.Contain("rect #FFC8C8C8 2,3,95,17"));
+      Assert.That(g.Operations, Does.Contain("rect #FFC8C8C8 2,3,96,18"));
     });
   }
 

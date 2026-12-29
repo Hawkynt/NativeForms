@@ -608,8 +608,10 @@ public sealed partial class Graphics : IDisposable {
       return;
     }
 
+    // GDI+ centres the pen on the outline; the surface keeps its stroke inside the bounds.
     var device = this.DeviceRect(rect);
-    _surface.DrawRectangle(pen.Ink, new(device.X, device.Y, device.Width + 1, device.Height + 1), this.Stroke(pen));
+    var width = this.Stroke(pen);
+    _surface.DrawRectangle(pen.Ink, new(device.X - (width / 2), device.Y - (width / 2), device.Width + width, device.Height + width), width);
   }
 
   /// <summary>Strokes a rectangle's outline.</summary>

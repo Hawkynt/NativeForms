@@ -155,7 +155,7 @@ internal sealed class ProfessionalColorTableTests {
 
     Assert.Multiple(() => {
       Assert.That(g.Operations, Does.Contain($"fill {Hex(Palette.Hot)} {Box(b)}"));
-      Assert.That(g.Operations, Does.Contain($"rect {Hex(Palette.Frame)} {Box(new(b.X, b.Y, b.Width - 1, b.Height - 1))}"));
+      Assert.That(g.Operations, Does.Contain($"rect {Hex(Palette.Frame)} {Box(b)}"));
     });
   }
 

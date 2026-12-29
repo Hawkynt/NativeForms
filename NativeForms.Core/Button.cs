@@ -158,9 +158,9 @@ public class Button : ButtonBase, IButtonControl {
     // The default button carries the accent border the platform would give it; that emphasis is
     // what tells the user which button Enter works, so the painted half cannot drop it.
     if (this.IsDefault && theme.ButtonCornerRadius > 0)
-      g.DrawRoundedRectangle(theme.Accent, new Rectangle(0, 0, this.Width - 1, this.Height - 1), theme.ButtonCornerRadius);
+      g.DrawRoundedRectangle(theme.Accent, new Rectangle(0, 0, this.Width, this.Height), theme.ButtonCornerRadius);
     else if (this.IsDefault)
-      g.DrawRectangle(theme.Accent, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+      g.DrawRectangle(theme.Accent, new Rectangle(0, 0, this.Width, this.Height));
 
     this.PaintContent(g, this.DisplayRectangle, textColor);
 
@@ -168,7 +168,7 @@ public class Button : ButtonBase, IButtonControl {
       GlyphRenderer.DrawFocusRing(
           g,
           theme,
-          new(2, 2, Math.Max(0, this.Width - 5), Math.Max(0, this.Height - 5)),
+          new(2, 2, Math.Max(0, this.Width - 4), Math.Max(0, this.Height - 4)),
           Math.Max(0, theme.ButtonCornerRadius - 2)); // inset by the same amount as the ring
   }
 

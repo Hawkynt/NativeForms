@@ -709,7 +709,7 @@ public class TreeListView : OwnerDrawnControl, ITreeNodeHost {
           _horizontalDragging ? ScrollBarPart.Thumb : ScrollBarPart.None);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   private void PaintRow(IGraphics g, ITheme theme, TreeNode node, int y, int rowHeight) {

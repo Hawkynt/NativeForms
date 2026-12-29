@@ -630,7 +630,7 @@ public partial class LinkLabel : Label {
     var theme = this.Theme;
     this.OnPaintBackground(e);
     if (this.BorderStyle == BorderStyle.FixedSingle)
-      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
 
     if (this.CurrentLayout() is not { } layout)
       return;

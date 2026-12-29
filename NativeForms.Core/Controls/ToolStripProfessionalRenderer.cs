@@ -58,7 +58,7 @@ public class ToolStripProfessionalRenderer : ToolStripRenderer {
       e.Graphics.FillRectangle(e.Theme.HeaderBackground, b);
 
     if (e.Checked)
-      e.Graphics.DrawRectangle(e.Theme.Accent, new(b.X, b.Y, b.Width - 1, b.Height - 1));
+      e.Graphics.DrawRectangle(e.Theme.Accent, b);
   }
 
   /// <inheritdoc/>
@@ -216,7 +216,7 @@ public class ToolStripProfessionalRenderer : ToolStripRenderer {
     } else
       return;
 
-    g.DrawRectangle(table.ButtonSelectedBorder, new(b.X, b.Y, b.Width - 1, b.Height - 1));
+    g.DrawRectangle(table.ButtonSelectedBorder, b);
   }
 
   /// <summary>

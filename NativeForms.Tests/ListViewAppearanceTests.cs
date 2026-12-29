@@ -44,7 +44,7 @@ internal sealed class ListViewAppearanceTests {
   [Test]
   public void BorderStyle_None_draws_no_frame() {
     var list = Make(out var canvas);
-    var frame = $"rect {Hex(list.Theme.Border)} 0,0,299,109";
+    var frame = $"rect {Hex(list.Theme.Border)} 0,0,300,110";
     Assert.That(canvas.RaisePaint().Operations, Does.Contain(frame));
 
     list.BorderStyle = BorderStyle.None;

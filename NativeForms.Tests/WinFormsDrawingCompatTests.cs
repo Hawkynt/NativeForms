@@ -107,6 +107,17 @@ internal sealed class WinFormsDrawingCompatTests {
     Assert.That(recorder.Operations, Is.EqualTo(new[] { "rect #FF000000 2,3,11,6" }));
   }
 
+  [TestCase(2, "rect #FF000000 1,2,12,7")]
+  [TestCase(3, "rect #FF000000 1,2,13,8")]
+  [TestCase(4, "rect #FF000000 0,1,14,9")]
+  public void Given_AWidePen_Then_TheRectangleOutlineIsCentredOnIt(int width, string expected) {
+    var (recorder, g) = Surface();
+
+    g.DrawRectangle(new G.Pen(Color.Black, width), 2, 3, 10, 5);
+
+    Assert.That((recorder.Operations.Single(), recorder.StrokeWidths.Single()), Is.EqualTo((expected, width)));
+  }
+
   [Test]
   public void Given_ATranslateAndScaleTransform_Then_ShapesMoveAndGrowAndPensWiden() {
     var (recorder, g) = Surface();

@@ -415,7 +415,7 @@ internal sealed class DataGridViewColumnTypesTests {
     Assert.Multiple(() => {
       Assert.That(g.Operations, Does.Contain("fill #FFFFFFFF 2,24,96,18"), "track");
       Assert.That(g.Operations, Does.Contain($"fill {_Accent} 3,25,47,16"), "proportional fill");
-      Assert.That(g.Operations, Does.Contain("rect #FFC8C8C8 2,24,95,17"), "border");
+      Assert.That(g.Operations, Does.Contain("rect #FFC8C8C8 2,24,96,18"), "border");
     });
   }
 

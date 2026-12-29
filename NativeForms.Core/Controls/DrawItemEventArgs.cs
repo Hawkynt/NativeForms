@@ -69,7 +69,7 @@ public class DrawItemEventArgs : EventArgs, IDisposable {
 
     var bounds = this.Bounds;
     if (bounds.Width > 2 && bounds.Height > 2)
-      GlyphRenderer.DrawFocusRing(this.Graphics, _theme, new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+      GlyphRenderer.DrawFocusRing(this.Graphics, _theme, bounds);
   }
 
   /// <summary>Rewrites the instance for the next row.</summary>

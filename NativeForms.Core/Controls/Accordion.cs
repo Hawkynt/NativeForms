@@ -613,12 +613,12 @@ public class Accordion : OwnerDrawnControl {
 
       // Frame the open body so the stack reads as drawers rather than as loose rows.
       if (share > 1)
-        g.DrawRectangle(theme.Border, new Rectangle(0, y, width - 1, share - 1));
+        g.DrawRectangle(theme.Border, new Rectangle(0, y, width, share));
 
       y += share;
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width, this.Height));
   }
 
   /// <summary>Paints one header row in its current hover/pressed/selected state.</summary>
@@ -660,7 +660,7 @@ public class Accordion : OwnerDrawnControl {
     g.DrawText(pane.Text, theme.DefaultFont, textColor, textRect, ContentAlignment.MiddleLeft);
 
     if (focused && index == _focusedIndex)
-      GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(bounds.X + 1, bounds.Y + 1, bounds.Width - 3, bounds.Height - 3));
+      GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(bounds.X + 1, bounds.Y + 1, bounds.Width - 2, bounds.Height - 2));
   }
 }
 

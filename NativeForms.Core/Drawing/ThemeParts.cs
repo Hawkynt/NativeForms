@@ -42,7 +42,6 @@ public static class ThemeParts {
 
     var enabled = (state & ThemePartState.Disabled) == 0;
     var ink = enabled ? theme.ControlText : theme.DisabledText;
-    var frame = new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
     switch (part) {
       case ThemePart.CheckBox:
         GlyphRenderer.DrawCheckBox(g, theme, bounds, (state & ThemePartState.Mixed) != 0 ? CheckState.Indeterminate
@@ -54,18 +53,18 @@ public static class ThemeParts {
         break;
 
       case ThemePart.PushButton:
-        GlyphRenderer.DrawButtonFace(g, theme, frame, enabled, (state & (ThemePartState.Pressed | ThemePartState.Checked)) != 0 ? theme.SelectionBackground : null);
-        if ((state & (ThemePartState.Default | ThemePartState.Focused | ThemePartState.Hot)) != 0 && enabled && frame.Width > 2 && frame.Height > 2)
-          g.DrawRectangle(theme.Accent, Rectangle.Inflate(frame, -1, -1));
+        GlyphRenderer.DrawButtonFace(g, theme, bounds, enabled, (state & (ThemePartState.Pressed | ThemePartState.Checked)) != 0 ? theme.SelectionBackground : null);
+        if ((state & (ThemePartState.Default | ThemePartState.Focused | ThemePartState.Hot)) != 0 && enabled && bounds.Width > 2 && bounds.Height > 2)
+          g.DrawRectangle(theme.Accent, Rectangle.Inflate(bounds, -1, -1));
         break;
 
       case ThemePart.GroupBox:
-        g.DrawRectangle(enabled ? theme.Border : theme.DisabledText, frame);
+        g.DrawRectangle(enabled ? theme.Border : theme.DisabledText, bounds);
         break;
 
       case ThemePart.TextField:
         g.FillRectangle(enabled && (state & ThemePartState.ReadOnly) == 0 ? theme.FieldBackground : theme.ControlBackground, bounds);
-        g.DrawRectangle(enabled && (state & (ThemePartState.Focused | ThemePartState.Hot)) != 0 ? theme.Accent : theme.Border, frame);
+        g.DrawRectangle(enabled && (state & (ThemePartState.Focused | ThemePartState.Hot)) != 0 ? theme.Accent : theme.Border, bounds);
         break;
 
       case ThemePart.ComboDropDownButton:
@@ -120,7 +119,7 @@ public static class ThemeParts {
 
       case ThemePart.ProgressTrack or ThemePart.ProgressTrackVertical:
         g.FillRectangle(theme.FieldBackground, bounds);
-        g.DrawRectangle(theme.Border, frame);
+        g.DrawRectangle(theme.Border, bounds);
         break;
 
       case ThemePart.ProgressFill or ThemePart.ProgressFillVertical:
@@ -129,7 +128,7 @@ public static class ThemeParts {
 
       case ThemePart.TrackBarTrackHorizontal or ThemePart.TrackBarTrackVertical:
         g.FillRectangle(ScrollBarRenderer.TroughColor(theme), bounds);
-        g.DrawRectangle(theme.Border, frame);
+        g.DrawRectangle(theme.Border, bounds);
         break;
 
       case ThemePart.TrackBarThumbHorizontal or ThemePart.TrackBarThumbVertical or ThemePart.TrackBarThumbUp
@@ -153,7 +152,7 @@ public static class ThemeParts {
 
       case ThemePart.TabPane:
         g.FillRectangle(theme.WindowBackground, bounds);
-        g.DrawRectangle(theme.Border, frame);
+        g.DrawRectangle(theme.Border, bounds);
         break;
 
       case ThemePart.TabCloseButton: {
@@ -170,7 +169,7 @@ public static class ThemeParts {
   /// <summary>A small button face: the fill a press, a hover or nothing gives it, framed.</summary>
   private static void Button(IGraphics g, ITheme theme, Rectangle bounds, ThemePartState state) {
     g.FillRectangle((state & ThemePartState.Pressed) != 0 ? theme.SelectionBackground : (state & ThemePartState.Hot) != 0 ? theme.HeaderBackground : theme.ControlBackground, bounds);
-    g.DrawRectangle(theme.Border, new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+    g.DrawRectangle(theme.Border, bounds);
   }
 
   /// <summary>A filled triangle centred in <paramref name="bounds"/>, pointing the way the arrow part does.</summary>
