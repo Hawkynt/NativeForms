@@ -5662,6 +5662,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         committed copies, and `NATIVEFORMS_REGENERATE_DOCS=1` still rewrites them
   - [x] `.github/workflows/scripts/strip-generated.sh <base>` resets a branch's generated files to the base's
         version (a README only inside its API block, a file the base lacks is kept) and commits that.
+  - [x] A new demo page gets its first picture from the refresh: `scripts/update-screenshots.sh` adds a picture
+        the tree lacks when `README.md` or `docs/backends.md` links to it, and names and skips every other new
+        one (`UpdateScreenshotsTests`).
 - [x] Corpus coverage table (#478): `docs/import-corpus-coverage.md`, generated from the baselines, lists
       for every mapped type how many corpus forms create it and which of its mapped members a converted
       form sets, and names the untested types and members (`WinFormsMappingTests`).
