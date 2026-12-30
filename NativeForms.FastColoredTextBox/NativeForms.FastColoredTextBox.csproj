@@ -40,7 +40,7 @@
     <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
     <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
     <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false"
-                      SetTargetFramework="TargetFramework=netstandard2.0" SkipGetTargetFrameworkProperties="true" />
+                      GlobalPropertiesToRemove="TargetFramework" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 
   <ItemGroup>
@@ -53,6 +53,6 @@
     <!-- Compile-time only: the default interface members for the frameworks before them. -->
     <ProjectReference Include="..\NativeForms.DownLevel.Generators\NativeForms.DownLevel.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
-                      SetTargetFramework="TargetFramework=netstandard2.0" SkipGetTargetFrameworkProperties="true" />
+                      GlobalPropertiesToRemove="TargetFramework" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 </Project>

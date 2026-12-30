@@ -259,8 +259,15 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
   /// the children it holds.
   /// </remarks>
   [UnmanagedCallersOnly]
-  private static byte AcceptsFirstResponder(nint self, nint selector)
-      => CanvasOf(self) is { } canvas && !canvas._focusable ? (byte)0 : (byte)1;
+  private static byte AcceptsFirstResponder(nint self, nint selector) {
+    try {
+      return CanvasOf(self) is { } canvas && !canvas._focusable ? (byte)0 : (byte)1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 1;
+  }
 
   /// <summary>Where an event landed, in the view's own (flipped) coordinates.</summary>
   internal static Point LocationOf(nint view, nint theEvent) {

@@ -314,7 +314,7 @@ internal static class StartupHarness {
     if (root is null)
       throw new StartupHarnessException("the repository root was not found; pass --demo and --probe");
 
-    var path = Path.Combine(root, project, "bin", "Release", "net10.0", assembly + (OperatingSystem.IsWindows() ? ".exe" : string.Empty));
+    var path = Path.Combine(root, project, "bin", "Release", $"net{Environment.Version.Major}.0", assembly + (OperatingSystem.IsWindows() ? ".exe" : string.Empty));
     return File.Exists(path) ? path : throw new StartupHarnessException($"{path} does not exist; build the solution in Release first");
   }
 

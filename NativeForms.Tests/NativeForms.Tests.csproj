@@ -98,7 +98,7 @@
          the members the test doubles leave out, as it does for the backends. -->
     <ProjectReference Include="..\NativeForms.DownLevel.Generators\NativeForms.DownLevel.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
-                      SetTargetFramework="TargetFramework=netstandard2.0" SkipGetTargetFrameworkProperties="true" />
+                      GlobalPropertiesToRemove="TargetFramework" SkipGetTargetFrameworkProperties="true" />
     <Compile Remove="Cocoa*Tests.cs" />
     <!-- These read all three backends, and the Cocoa one has no .NET Framework build. -->
     <Compile Remove="ClipboardBackendEncodingTests.cs" />

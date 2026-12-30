@@ -65,7 +65,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Build
         run: dotnet build NativeForms.sln --configuration Release
       - uses: Hawkynt/RepositoryTemplate/package-readme@v1
@@ -88,7 +90,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -127,7 +131,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -153,6 +159,8 @@ jobs:
     env:
       WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
       WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+      # The runtimes take turns: side by side on one display they take the keyboard focus from each other.
+      TestTfmsInParallel: 'false'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -244,13 +252,17 @@ jobs:
     env:
       WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
       WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+      # The runtimes take turns: side by side on one display they take the keyboard focus from each other.
+      TestTfmsInParallel: 'false'
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Install GTK, a virtual display, the session bus and WebKitGTK
         run: |
           sudo apt-get update
