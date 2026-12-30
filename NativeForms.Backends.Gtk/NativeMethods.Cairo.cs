@@ -11,6 +11,7 @@ internal static partial class NativeMethods {
   private const string Cairo = "libcairo.so.2";
   private const string Pango = "libpango-1.0.so.0";
   private const string PangoCairo = "libpangocairo-1.0.so.0";
+  private const string HarfBuzz = "libharfbuzz.so.0";
 
   /// <summary>Value of <c>CAIRO_FORMAT_ARGB32</c> — 32-bit, premultiplied, native-endian ARGB.</summary>
   internal const int CAIRO_FORMAT_ARGB32 = 0;
@@ -102,6 +103,24 @@ internal static partial class NativeMethods {
   [LibraryImport(Cairo)]
   internal static partial void cairo_pattern_set_filter(nint pattern, int filter);
 
+  /// <summary>Sets what <paramref name="pattern"/> paints beyond its own extent.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_pattern_set_extend(nint pattern, int extend);
+
+  /// <summary><c>CAIRO_EXTEND_NONE</c>: nothing beyond the pattern's extent.</summary>
+  internal const int CAIRO_EXTEND_NONE = 0;
+
+  /// <summary><c>CAIRO_EXTEND_REPEAT</c>: the pattern tiled.</summary>
+  internal const int CAIRO_EXTEND_REPEAT = 1;
+
+  /// <summary>A <c>cairo_matrix_t</c>: x' = xx·x + xy·y + x0, y' = yx·x + yy·y + y0.</summary>
+  [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+  internal readonly record struct CairoMatrix(double Xx, double Yx, double Xy, double Yy, double X0, double Y0);
+
+  /// <summary>Applies <paramref name="matrix"/> to the user space, before the current transformation.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_transform(nint cr, in CairoMatrix matrix);
+
   /// <summary><c>CAIRO_FILTER_BILINEAR</c>: linear interpolation in two dimensions, no area filtering.</summary>
   internal const int CAIRO_FILTER_BILINEAR = 4;
 
@@ -159,6 +178,10 @@ internal static partial class NativeMethods {
   [LibraryImport(Cairo)]
   internal static partial void cairo_new_sub_path(nint cr);
 
+  /// <summary>Sets the rule a fill decides what is inside by: 0 nonzero winding, 1 even-odd.</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_set_fill_rule(nint cr, int fillRule);
+
   /// <summary>Closes the current sub-path with a straight line back to its starting point.</summary>
   [LibraryImport(Cairo)]
   internal static partial void cairo_close_path(nint cr);
@@ -198,6 +221,10 @@ internal static partial class NativeMethods {
   [LibraryImport(Cairo)]
   internal static partial void cairo_scale(nint cr, double sx, double sy);
 
+  /// <summary>Rotates the coordinate system by <paramref name="angle"/> radians (clockwise on a y-down surface).</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_rotate(nint cr, double angle);
+
   // --- Pango text layout ----------------------------------------------------------------------
 
   /// <summary>Creates a <c>PangoLayout</c> wired to the Cairo context's font options and resolution.</summary>
@@ -221,6 +248,30 @@ internal static partial class NativeMethods {
   [LibraryImport(Pango)]
   internal static partial nint pango_font_map_create_context(nint fontMap);
 
+  /// <summary>Loads the font of the map closest to the description; the caller unrefs it.</summary>
+  [LibraryImport(Pango)]
+  internal static partial nint pango_font_map_load_font(nint fontMap, nint context, nint description);
+
+  /// <summary>The font's HarfBuzz side (owned by the font; Pango 1.44).</summary>
+  [LibraryImport(Pango)]
+  internal static partial nint pango_font_get_hb_font(nint font);
+
+  /// <summary>The face of a HarfBuzz font (owned by the font).</summary>
+  [LibraryImport(HarfBuzz)]
+  internal static partial nint hb_font_get_face(nint font);
+
+  /// <summary>A table of the face by its tag, first letter highest; an empty blob when it has none. The caller destroys it.</summary>
+  [LibraryImport(HarfBuzz)]
+  internal static partial nint hb_face_reference_table(nint face, uint tag);
+
+  /// <summary>The blob's bytes, valid until it is destroyed.</summary>
+  [LibraryImport(HarfBuzz)]
+  internal static partial nint hb_blob_get_data(nint blob, out uint length);
+
+  /// <summary>Drops a reference to the blob.</summary>
+  [LibraryImport(HarfBuzz)]
+  internal static partial void hb_blob_destroy(nint blob);
+
   /// <summary>Creates an empty <c>PangoLayout</c> for the given context; caller unrefs it.</summary>
   [LibraryImport(Pango)]
   internal static partial nint pango_layout_new(nint context);
@@ -236,6 +287,28 @@ internal static partial class NativeMethods {
   /// <summary>Reads the layout's rendered size, rounded up to whole device pixels.</summary>
   [LibraryImport(Pango)]
   internal static partial void pango_layout_get_pixel_size(nint layout, out int width, out int height);
+
+  /// <summary>A rectangle in Pango units (1/<see cref="PANGO_SCALE"/> of a pixel), as
+  /// <see cref="pango_layout_get_extents"/> fills it in.</summary>
+  [StructLayout(LayoutKind.Sequential)]
+  internal partial struct PangoRectangle {
+    /// <summary>The left edge.</summary>
+    public int x;
+
+    /// <summary>The top edge.</summary>
+    public int y;
+
+    /// <summary>The width.</summary>
+    public int width;
+
+    /// <summary>The height.</summary>
+    public int height;
+  }
+
+  /// <summary>Reads the layout's ink rectangle (what is painted) and logical rectangle (the advances
+  /// and line height), in Pango units relative to the layout's origin.</summary>
+  [LibraryImport(Pango)]
+  internal static partial void pango_layout_get_extents(nint layout, out PangoRectangle ink, out PangoRectangle logical);
 
   /// <summary>Allocates an empty, mutable <c>PangoFontDescription</c>.</summary>
   [LibraryImport(Pango)]

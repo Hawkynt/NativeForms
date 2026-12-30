@@ -40,7 +40,7 @@ internal static unsafe partial class CocoaFilePromises {
 
   /// <summary>The C block literal layout (<c>Block_literal_1</c>) of a block without captures.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  private struct BlockLiteral {
+  private partial struct BlockLiteral {
     public nint Isa;
     public int Flags;
     public int Reserved;
@@ -50,7 +50,7 @@ internal static unsafe partial class CocoaFilePromises {
 
   /// <summary>The C block descriptor (<c>Block_descriptor_1</c>): reserved, and the literal's size.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  private struct BlockDescriptor {
+  private partial struct BlockDescriptor {
     public nuint Reserved;
     public nuint Size;
   }
@@ -147,21 +147,27 @@ internal static unsafe partial class CocoaFilePromises {
 
       var name = CocoaRuntime.NSString(promise.Top);
       return name == 0 ? 0 : CocoaRuntime.SendPointer(name, CocoaRuntime.sel_registerName("autorelease"));
-    } catch {
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
       return 0;
     }
   }
 
   [UnmanagedCallersOnly]
   private static void WritePromise(nint self, nint selector, nint provider, nint url, nint completion) {
-    nint error = 0;
     try {
-      error = Write(provider, url);
-    } catch {
-      error = Error("The promised file could not be written.");
-    }
+      nint error;
+      try {
+        error = Write(provider, url);
+      } catch {
+        // The drop target hears that the file could not be written.
+        error = Error("The promised file could not be written.");
+      }
 
-    Complete(completion, error);
+      Complete(completion, error);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <summary>Writes the entry <paramref name="provider"/> promised to <paramref name="url"/>; answers zero or an autoreleased <c>NSError</c>.</summary>
@@ -230,7 +236,7 @@ internal static unsafe partial class CocoaFilePromises {
   /// <summary>The reception in flight: where files arrived, and how many are still expected.</summary>
   private static Reception? _reception;
 
-  private sealed class Reception(int expected) {
+  private sealed partial class Reception(int expected) {
     public readonly List<string> Arrived = [];
     public readonly CountdownEvent Remaining = new(expected);
   }
@@ -377,8 +383,8 @@ internal static unsafe partial class CocoaFilePromises {
 
       if (!reception.Remaining.IsSet)
         reception.Remaining.Signal();
-    } catch {
-      // An exception must not unwind into AppKit's frames.
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }

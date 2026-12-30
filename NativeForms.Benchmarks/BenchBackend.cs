@@ -47,7 +47,7 @@ internal sealed class BenchBackend : IPlatformBackend {
   public void SetClipboardText(string text) { }
   public string? GetClipboardText() => null;
   public void Post(Action action) => action();
-  public void Run(IWindowPeer mainWindow) { }
+  public void Run(IWindowPeer? mainWindow) { }
   public void Quit() { }
 }
 
@@ -154,7 +154,7 @@ internal class BenchTextBoxPeer : BenchPeer, ITextBoxPeer {
 }
 
 internal sealed class BenchRichTextBoxPeer : BenchTextBoxPeer, IRichTextBoxPeer {
-  public event EventHandler<string>? LinkClicked { add { } remove { } }
+  public event EventHandler<LinkClickedEventArgs>? LinkClicked { add { } remove { } }
 
   public void SetSelectionStyle(FontStyle style, bool enabled) { }
   public void SetSelectionColor(Color color) { }

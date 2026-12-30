@@ -24,7 +24,7 @@ internal sealed class DataGridViewPresentationTests {
 
   private static DataGridView MakeGrid() {
     // 22px header + 4 rows at 22px.
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("Age", static o => ((Person)o!).Age) { Width = 60 });
     grid.Items.AddRange([new Person("Alice", 30), new Person("Bob", 25), new Person("Carol", 40)]);
@@ -39,7 +39,7 @@ internal sealed class DataGridViewPresentationTests {
 
     var g = canvas.RaisePaint();
 
-    Assert.That(g.Operations, Does.Contain("fill #FFFF0000 0,44,200,22"), "row 1 tinted");
+    Assert.That(g.Operations, Does.Contain("fill #FFFF0000 0,44,160,22"), "row 1 tinted across its columns");
   }
 
   [Test]
@@ -213,7 +213,7 @@ internal sealed class DataGridViewPresentationTests {
 
   [Test]
   public void Virtualization_stays_bounded_with_presentation_selectors() {
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("Age", static o => ((Person)o!).Age) { Width = 60 });
     grid.RowHiddenSelector = static o => (((Person)o!).Age & 1) == 1; // every other row hidden
@@ -238,7 +238,7 @@ internal sealed class DataGridViewPresentationTests {
     // filled for the visible window, so the paint still only ever sees a handful of them.
     var choices = new object?[] { "Alpha", "Beta", "Gamma" };
     var summarised = 0;
-    var grid = new DataGridView { Bounds = new(0, 0, 320, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 320, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("Pick", static o => ((Person)o!).Name) {
       Kind = DataGridViewColumnKind.ListBox,
@@ -364,7 +364,7 @@ internal sealed class DataGridViewPresentationTests {
 
   [Test]
   public void Auto_sized_rows_use_display_text_padding_and_column_width_for_paint_and_hit_testing() {
-    var grid = new DataGridView { Bounds = new(0, 0, 240, 160), AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells };
+    var grid = new DataGridView { Bounds = new(0, 0, 240, 160), AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells }.Classic();
     var column = new DataGridViewColumn("Text", static _ => "x") {
       Width = 43, WrapText = true, DisplayTextSelector = static o => (string)o!,
     };
@@ -388,7 +388,7 @@ internal sealed class DataGridViewPresentationTests {
 
   [Test]
   public void Tall_wrapped_rows_can_scroll_to_the_last_item_even_when_the_nominal_heights_fit() {
-    var grid = new DataGridView { Bounds = new(0, 0, 160, 100), AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells };
+    var grid = new DataGridView { Bounds = new(0, 0, 160, 100), AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Text", static o => o) { Width = 110, WrapText = true });
     grid.Items.AddRange(["a\nb\nc\nd", "e\nf\ng\nh", "last"]);
     Realize(grid);
@@ -399,7 +399,7 @@ internal sealed class DataGridViewPresentationTests {
 
   [Test]
   public void WrapText_paints_a_long_value_over_several_lines_of_a_tall_row() {
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 200), RowHeightSelector = static _ => 80 };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 200), RowHeightSelector = static _ => 80 }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Text", static o => (string)o!) { Width = 100, WrapText = true });
     grid.Columns.Add(new DataGridViewColumn("Same", static o => (string)o!) { Width = 100 });
     grid.Items.Add("alpha beta\ngamma");
@@ -416,7 +416,7 @@ internal sealed class DataGridViewPresentationTests {
 
   [Test]
   public void WrapText_in_a_short_row_draws_one_line_ending_in_an_ellipsis() {
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Text", static o => (string)o!) { Width = 150, WrapText = true });
     grid.Items.Add("one\ntwo");
     var canvas = Realize(grid);

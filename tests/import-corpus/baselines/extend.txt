@@ -1,0 +1,119 @@
+CustomControl1.Designer.cs | CS1061 | NeedsAttention | 1
+CustomControl1.Designer.cs | Dispose | Adjusted | 1
+CustomControl1.Designer.cs | components | Mapped | 1
+CustomControl1.Designer.cs | source | Form | 1
+CustomControl2.Designer.cs | CS1061 | NeedsAttention | 1
+CustomControl2.Designer.cs | Dispose | Adjusted | 1
+CustomControl2.Designer.cs | components | Mapped | 1
+CustomControl2.Designer.cs | source | Form | 1
+CustomControl2.cs | Control | Adjusted | 1
+CustomControl2.cs | System.Windows.Forms | Adjusted | 1
+CustomControlProject.csproj | CustomControl1.Designer.cs | Adjusted | 1
+CustomControlProject.csproj | CustomControl1.resx | Adjusted | 1
+CustomControlProject.csproj | CustomControl2.Designer.cs | Adjusted | 1
+CustomControlProject.csproj | CustomControl2.resx | Adjusted | 1
+CustomControlProject.csproj | Form1.Designer.cs | Adjusted | 1
+CustomControlProject.csproj | Form1.resx | Adjusted | 1
+CustomControlProject.csproj | Hawkynt.NativeForms | Adjusted | 1
+CustomControlProject.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
+CustomControlProject.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
+CustomControlProject.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+CustomControlProject.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
+CustomControlProject.csproj | Project | Adjusted | 1
+CustomControlProject.csproj | TargetFramework | Adjusted | 1
+CustomControlProject.csproj | UseWindowsForms | Adjusted | 1
+CustomControlProject.csproj | api | System.Drawing.Brushes | 1
+CustomControlProject.csproj | api | System.Drawing.Brushes.Purple | 1
+CustomControlProject.csproj | api | System.Drawing.Graphics.DrawString(string, Font, Brush, PointF) | 1
+CustomControlProject.csproj | api | System.Drawing.Point | 1
+CustomControlProject.csproj | api | System.Drawing.Point..ctor(int, int) | 1
+CustomControlProject.csproj | api | System.Drawing.PointF | 1
+CustomControlProject.csproj | api | System.Drawing.PointF..ctor(float, float) | 1
+CustomControlProject.csproj | api | System.Drawing.Size | 2
+CustomControlProject.csproj | api | System.Drawing.Size..ctor(int, int) | 2
+CustomControlProject.csproj | api | System.Drawing.SizeF | 1
+CustomControlProject.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Application | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+CustomControlProject.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+CustomControlProject.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Button | 1
+CustomControlProject.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 1
+CustomControlProject.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 1
+CustomControlProject.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 1
+CustomControlProject.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+CustomControlProject.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+CustomControlProject.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+CustomControlProject.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+CustomControlProject.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+CustomControlProject.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Controls then Add | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Controls | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Button | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Font | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.Button | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Invalidate() | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Location (set) | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Location | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Name (set) | 2
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Name | 2
+CustomControlProject.csproj | api | System.Windows.Forms.Control.OnClick(EventArgs) on System.Windows.Forms.Button | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.OnClick(EventArgs) | 2
+CustomControlProject.csproj | api | System.Windows.Forms.Control.OnPaint(PaintEventArgs) on System.Windows.Forms.Button | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.OnPaint(PaintEventArgs) | 4
+CustomControlProject.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Size (set) | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Size | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.TabIndex | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Text (set) | 2
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Control.Text | 2
+CustomControlProject.csproj | api | System.Windows.Forms.Form | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+CustomControlProject.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+CustomControlProject.csproj | api | System.Windows.Forms.PaintEventArgs | 2
+CustomControlProject.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawString | 1
+CustomControlProject.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics | 1
+CustomControlProject.csproj | app.manifest | Adjusted | 1
+CustomControlProject.csproj | build | Succeeded | 1
+CustomControlProject.csproj | forms | 3 | 1
+Form1.Designer.cs | AutoScaleDimensions | Mapped | 1
+Form1.Designer.cs | AutoScaleMode | Mapped | 1
+Form1.Designer.cs | Button.UseVisualStyleBackColor | Adjusted | 1
+Form1.Designer.cs | ClientSize | Mapped | 1
+Form1.Designer.cs | Controls.Add | Mapped | 1
+Form1.Designer.cs | Dispose | Adjusted | 1
+Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
+Form1.Designer.cs | Form.AutoScaleMode | Convert | 1
+Form1.Designer.cs | Form.ClientSize | Same | 1
+Form1.Designer.cs | Form.Name | Same | 1
+Form1.Designer.cs | Form.Text | Same | 1
+Form1.Designer.cs | Name | Mapped | 1
+Form1.Designer.cs | ResumeLayout | Mapped | 1
+Form1.Designer.cs | SuspendLayout | Mapped | 1
+Form1.Designer.cs | Text | Mapped | 1
+Form1.Designer.cs | component | CustomControl1 | 1
+Form1.Designer.cs | customControl11 | Mapped | 1
+Form1.Designer.cs | customControl11.Location | Mapped | 1
+Form1.Designer.cs | customControl11.Name | Mapped | 1
+Form1.Designer.cs | customControl11.Size | Mapped | 1
+Form1.Designer.cs | customControl11.TabIndex | Mapped | 1
+Form1.Designer.cs | customControl11.Text | Mapped | 1
+Form1.Designer.cs | placeholder | CustomControl1 | 1
+Form1.Designer.cs | source | CustomControl1 | 1
+Form1.Designer.cs | source | Form | 1
+Program.cs | Application.Run | Adjusted | 1
+Program.cs | Initialize | Adjusted | 1

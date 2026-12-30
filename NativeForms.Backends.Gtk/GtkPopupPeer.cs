@@ -45,6 +45,7 @@ internal sealed partial class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   /// <summary>Creates the popup top-level, realizes the canvas into it and wires the dismissal signals.</summary>
   /// <param name="owner">The <c>GtkWindow</c> this surface belongs to, or zero when none is known.</param>
   internal GtkPopupPeer(nint owner) {
+    _owner = owner;
     _window = NativeMethods.gtk_window_new(NativeMethods.GTK_WINDOW_POPUP);
 
     // Without a transient parent a GTK_WINDOW_POPUP is an unrelated, override-redirect top-level:
@@ -113,7 +114,7 @@ internal sealed partial class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
     // latter. Set on every show because LightDismiss is written after construction.
     NativeMethods.gtk_window_set_type_hint(
         _window,
-        this.LightDismiss ? NativeMethods.GDK_WINDOW_TYPE_HINT_DROPDOWN_MENU : NativeMethods.GDK_WINDOW_TYPE_HINT_TOOLTIP);
+        this.LightDismiss || this.HostsControls ? NativeMethods.GDK_WINDOW_TYPE_HINT_DROPDOWN_MENU : NativeMethods.GDK_WINDOW_TYPE_HINT_TOOLTIP);
     NativeMethods.gtk_window_move(_window, screenLocation.X, screenLocation.Y);
 
     // A popup is sized here rather than through SetBounds, so record the size as this peer's
@@ -121,7 +122,10 @@ internal sealed partial class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
     // to, and leaving it stale would shrink the popup to whatever it last measured.
     _bounds = new Rectangle(_bounds.Location, size);
     NativeMethods.gtk_widget_set_size_request(_widget, size.Width, size.Height);
-    NativeMethods.gtk_widget_show_all(_window);
+    if (this.HostsControls)
+      this.ShowHosting();
+    else
+      NativeMethods.gtk_widget_show_all(_window);
     _shown = true;
 
     // A passive surface takes no grab either, so the next press keeps its normal delivery path
@@ -152,6 +156,7 @@ internal sealed partial class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   /// <see cref="OnWindowButtonPress"/>.
   /// </summary>
   private void TakeGrab() {
+    this.AnnounceGrab();
     var seat = NativeMethods.gdk_display_get_default_seat(NativeMethods.gdk_display_get_default());
     NativeMethods.gdk_seat_grab(
         seat,
@@ -189,6 +194,8 @@ internal sealed partial class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
     // grab-broken event, and the handler must see the surface as already gone rather than dismiss
     // it a second time.
     _shown = false;
+    _hosting.Remove(this);
+    this.ReleaseKeyboard(restore: true);
 
     if (_grabbed) {
       NativeMethods.gtk_grab_remove(_window);
@@ -197,11 +204,14 @@ internal sealed partial class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
     }
 
     NativeMethods.gtk_widget_hide(_window);
+    this.HandGrabBack();
   }
 
   /// <inheritdoc />
   public override void Dispose() {
     Hide();
+    if (this.HostsControls)
+      NativeMethods.gtk_window_set_focus(_window, 0); // it keeps naming the canvas otherwise, destroyed or not
 
     // The base disposes the canvas (removing it from the window); the empty top-level follows.
     base.Dispose();
@@ -245,28 +255,34 @@ internal sealed partial class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   /// <summary>Native "button-press-event" handler on the popup top-level: presses outside dismiss.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnWindowButtonPress(nint widget, nint eventPtr, nint userData) {
-    var peer = PopupFromData(userData);
-    if (peer is null)
-      return 0;
-
-    Point screen;
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
-      if (!peer.IsOutside((int)e.XRoot, (int)e.YRoot))
+    try {
+      var peer = PopupFromData(userData);
+      if (peer is null)
         return 0;
 
-      screen = new Point((int)e.XRoot, (int)e.YRoot);
+      Point screen;
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+        if (!peer.IsOutside((int)e.XRoot, (int)e.YRoot))
+          return 0;
+
+        screen = new Point((int)e.XRoot, (int)e.YRoot);
+      }
+
+      // The click landed outside this surface. Offer it to the owner first: a menu whose deeper level
+      // holds the grab routes a click on a shallower level there instead of dismissing the cascade. Only
+      // a click the owner does not claim is a genuine outside dismissal.
+      if (peer.OutsidePress?.Invoke(screen) == true)
+        return 1;
+
+      peer.Dismiss();
+      peer.ReplayPress(eventPtr);
+      return 1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
-    // The click landed outside this surface. Offer it to the owner first: a menu whose deeper level
-    // holds the grab routes a click on a shallower level there instead of dismissing the cascade. Only
-    // a click the owner does not claim is a genuine outside dismissal.
-    if (peer.OutsidePress?.Invoke(screen) == true)
-      return 1;
-
-    peer.Dismiss();
-    peer.ReplayPress(eventPtr);
-    return 1;
+    return default;
   }
 
   /// <summary>Re-dispatches the press that dismissed this popup so the widget it was aimed at still
@@ -299,17 +315,23 @@ internal sealed partial class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   /// owner by screen point so the menu can track the level actually under the pointer.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnWindowMotion(nint widget, nint eventPtr, nint userData) {
-    var peer = PopupFromData(userData);
-    if (peer?.OutsidePointerMove is not { } handler)
-      return 0;
+    try {
+      var peer = PopupFromData(userData);
+      if (peer?.OutsidePointerMove is not { } handler)
+        return 0;
 
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)eventPtr);
-      if (peer.IsOutside((int)e.XRoot, (int)e.YRoot))
-        handler(new Point((int)e.XRoot, (int)e.YRoot));
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)eventPtr);
+        if (peer.IsOutside((int)e.XRoot, (int)e.YRoot))
+          handler(new Point((int)e.XRoot, (int)e.YRoot));
+      }
+
+      return 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
-    return 0;
+    return default;
   }
 
   /// <summary>
@@ -320,37 +342,61 @@ internal sealed partial class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnWindowGrabBroken(nint widget, nint eventPtr, nint userData) {
-    var peer = PopupFromData(userData);
-    if (peer is null)
-      return 0;
+    try {
+      var peer = PopupFromData(userData);
+      if (peer is null)
+        return 0;
 
-    // A submenu this popup just opened takes the grab, breaking this one's — an expected handoff,
-    // not a dismissal. The break arrives asynchronously, after the open call returned, so a
-    // persistent flag (not a synchronous guard) is what catches it; the grab is now the child's.
-    if (peer._expectGrabBroken) {
-      peer._expectGrabBroken = false;
-      peer._grabbed = false;
-      return 0;
+      // A submenu this popup just opened takes the grab, breaking this one's — an expected handoff,
+      // not a dismissal. The break arrives asynchronously, after the open call returned, so a
+      // persistent flag (not a synchronous guard) is what catches it; the grab is now the child's.
+      if (peer._expectGrabBroken) {
+        peer._expectGrabBroken = false;
+        if (!ReferenceEquals(_grabHolder, peer)) // reported late: the child is closed and the grab taken again
+          peer._grabbed = false;
+        return 0;
+      }
+
+      if (peer.GrabStaysInside(eventPtr))
+        return 0;
+
+      peer.Dismiss();
+      return 0; // let the event propagate; dismissal is a side effect, not a consumption
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
-    peer.Dismiss();
-    return 0; // let the event propagate; dismissal is a side effect, not a consumption
+    return default;
   }
 
   /// <summary>Native "key-press-event" handler on the popup top-level: Escape dismisses.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnWindowKeyPress(nint widget, nint eventPtr, nint userData) {
-    var peer = PopupFromData(userData);
-    if (peer is null)
-      return 0;
-
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-      if (e.KeyVal != NativeMethods.GDK_KEY_Escape)
+    try {
+      var peer = PopupFromData(userData);
+      if (peer is null)
         return 0;
+
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+        if (e.KeyVal != NativeMethods.GDK_KEY_Escape)
+          return 0;
+      }
+
+      if (peer.HasKeyboard) {
+        peer.EscapeInHosted(eventPtr);
+        return 1;
+      }
+
+      if (peer is { HostsControls: true, LightDismiss: false })
+        return 0;
+
+      peer.Dismiss();
+      return 1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
-    peer.Dismiss();
-    return 1;
+    return default;
   }
 }

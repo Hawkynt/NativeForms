@@ -362,6 +362,234 @@ public enum Keys {
   /// <summary>F12.</summary>
   F12 = 0x7B,
 
+  /// <summary>The left mouse button (<c>VK_LBUTTON</c>).</summary>
+  LButton = 0x01,
+
+  /// <summary>The right mouse button (<c>VK_RBUTTON</c>).</summary>
+  RButton = 0x02,
+
+  /// <summary>Ctrl+Break (<c>VK_CANCEL</c>).</summary>
+  Cancel = 0x03,
+
+  /// <summary>The middle mouse button (<c>VK_MBUTTON</c>).</summary>
+  MButton = 0x04,
+
+  /// <summary>The first side mouse button (<c>VK_XBUTTON1</c>).</summary>
+  XButton1 = 0x05,
+
+  /// <summary>The second side mouse button (<c>VK_XBUTTON2</c>).</summary>
+  XButton2 = 0x06,
+
+  /// <summary>Line feed.</summary>
+  LineFeed = 0x0A,
+
+  /// <summary>Clear (keypad 5 without Num Lock).</summary>
+  Clear = 0x0C,
+
+  /// <summary>Pause.</summary>
+  Pause = 0x13,
+
+  /// <summary>Caps Lock (<c>VK_CAPITAL</c>).</summary>
+  Capital = 0x14,
+
+  /// <summary>Alias of <see cref="Capital"/>.</summary>
+  CapsLock = Capital,
+
+  /// <summary>IME Kana mode.</summary>
+  KanaMode = 0x15,
+
+  /// <summary>IME Hanguel mode, alias of <see cref="KanaMode"/>.</summary>
+  HanguelMode = KanaMode,
+
+  /// <summary>IME Hangul mode, alias of <see cref="KanaMode"/>.</summary>
+  HangulMode = KanaMode,
+
+  /// <summary>IME Junja mode.</summary>
+  JunjaMode = 0x17,
+
+  /// <summary>IME final mode.</summary>
+  FinalMode = 0x18,
+
+  /// <summary>IME Hanja mode.</summary>
+  HanjaMode = 0x19,
+
+  /// <summary>IME Kanji mode, alias of <see cref="HanjaMode"/>.</summary>
+  KanjiMode = HanjaMode,
+
+  /// <summary>IME convert.</summary>
+  IMEConvert = 0x1C,
+
+  /// <summary>IME nonconvert.</summary>
+  IMENonconvert = 0x1D,
+
+  /// <summary>IME accept.</summary>
+  IMEAccept = 0x1E,
+
+  /// <summary>The misspelt WinForms alias of <see cref="IMEAccept"/>.</summary>
+  IMEAceept = IMEAccept,
+
+  /// <summary>IME mode change.</summary>
+  IMEModeChange = 0x1F,
+
+  /// <summary>Select.</summary>
+  Select = 0x29,
+
+  /// <summary>Print.</summary>
+  Print = 0x2A,
+
+  /// <summary>Execute.</summary>
+  Execute = 0x2B,
+
+  /// <summary>Print Screen (<c>VK_SNAPSHOT</c>).</summary>
+  Snapshot = 0x2C,
+
+  /// <summary>Alias of <see cref="Snapshot"/>.</summary>
+  PrintScreen = Snapshot,
+
+  /// <summary>Help.</summary>
+  Help = 0x2F,
+
+  /// <summary>The left Windows (Super) key.</summary>
+  LWin = 0x5B,
+
+  /// <summary>The right Windows (Super) key.</summary>
+  RWin = 0x5C,
+
+  /// <summary>Sleep.</summary>
+  Sleep = 0x5F,
+
+  /// <summary>The keypad separator.</summary>
+  Separator = 0x6C,
+
+  /// <summary>F13.</summary>
+  F13 = 0x7C,
+
+  /// <summary>F14.</summary>
+  F14 = 0x7D,
+
+  /// <summary>F15.</summary>
+  F15 = 0x7E,
+
+  /// <summary>F16.</summary>
+  F16 = 0x7F,
+
+  /// <summary>F17.</summary>
+  F17 = 0x80,
+
+  /// <summary>F18.</summary>
+  F18 = 0x81,
+
+  /// <summary>F19.</summary>
+  F19 = 0x82,
+
+  /// <summary>F20.</summary>
+  F20 = 0x83,
+
+  /// <summary>F21.</summary>
+  F21 = 0x84,
+
+  /// <summary>F22.</summary>
+  F22 = 0x85,
+
+  /// <summary>F23.</summary>
+  F23 = 0x86,
+
+  /// <summary>F24.</summary>
+  F24 = 0x87,
+
+  /// <summary>Num Lock.</summary>
+  NumLock = 0x90,
+
+  /// <summary>Scroll Lock.</summary>
+  Scroll = 0x91,
+
+  /// <summary>Browser back.</summary>
+  BrowserBack = 0xA6,
+
+  /// <summary>Browser forward.</summary>
+  BrowserForward = 0xA7,
+
+  /// <summary>Browser refresh.</summary>
+  BrowserRefresh = 0xA8,
+
+  /// <summary>Browser stop.</summary>
+  BrowserStop = 0xA9,
+
+  /// <summary>Browser search.</summary>
+  BrowserSearch = 0xAA,
+
+  /// <summary>Browser favorites.</summary>
+  BrowserFavorites = 0xAB,
+
+  /// <summary>Browser home.</summary>
+  BrowserHome = 0xAC,
+
+  /// <summary>Volume mute.</summary>
+  VolumeMute = 0xAD,
+
+  /// <summary>Volume down.</summary>
+  VolumeDown = 0xAE,
+
+  /// <summary>Volume up.</summary>
+  VolumeUp = 0xAF,
+
+  /// <summary>Media next track.</summary>
+  MediaNextTrack = 0xB0,
+
+  /// <summary>Media previous track.</summary>
+  MediaPreviousTrack = 0xB1,
+
+  /// <summary>Media stop.</summary>
+  MediaStop = 0xB2,
+
+  /// <summary>Media play/pause.</summary>
+  MediaPlayPause = 0xB3,
+
+  /// <summary>Launch mail.</summary>
+  LaunchMail = 0xB4,
+
+  /// <summary>Select media.</summary>
+  SelectMedia = 0xB5,
+
+  /// <summary>Launch application 1.</summary>
+  LaunchApplication1 = 0xB6,
+
+  /// <summary>Launch application 2.</summary>
+  LaunchApplication2 = 0xB7,
+
+  /// <summary>IME process key.</summary>
+  ProcessKey = 0xE5,
+
+  /// <summary>A Unicode character passed as a key (<c>VK_PACKET</c>).</summary>
+  Packet = 0xE7,
+
+  /// <summary>Attn.</summary>
+  Attn = 0xF6,
+
+  /// <summary>CrSel.</summary>
+  Crsel = 0xF7,
+
+  /// <summary>ExSel.</summary>
+  Exsel = 0xF8,
+
+  /// <summary>Erase EOF.</summary>
+  EraseEof = 0xF9,
+
+  /// <summary>Play.</summary>
+  Play = 0xFA,
+
+  /// <summary>Zoom.</summary>
+  Zoom = 0xFB,
+
+  /// <summary>Reserved (<c>VK_NONAME</c>).</summary>
+  NoName = 0xFC,
+
+  /// <summary>PA1.</summary>
+  Pa1 = 0xFD,
+
+  /// <summary>Clear (<c>VK_OEM_CLEAR</c>).</summary>
+  OemClear = 0xFE,
+
   /// <summary>The bit mask extracting the key code from key data.</summary>
   KeyCode = 0xFFFF,
 

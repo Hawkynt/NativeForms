@@ -10,16 +10,88 @@ namespace Hawkynt.NativeForms;
 /// thread and blocks — propagating exceptions — from any other (like <see cref="Control.Invoke"/>).
 /// This is what makes <c>await</c> continuations inside event handlers resume on the UI thread.
 /// </summary>
-public sealed class NativeFormsSynchronizationContext : SynchronizationContext {
-  private readonly IPlatformBackend _backend;
+/// <remarks>
+/// WinForms' <c>WindowsFormsSynchronizationContext</c> imports as this type: <see cref="AutoInstall"/>,
+/// <see cref="Uninstall"/>, the public constructor and <see cref="Dispose"/> behave as there.
+/// </remarks>
+public sealed partial class NativeFormsSynchronizationContext : SynchronizationContext, IDisposable {
+  // Thread statics start false on every thread, so the flag is kept inverted, as WinForms keeps it.
+  [ThreadStatic]
+  private static bool t_doNotAutoInstall;
+
+  [ThreadStatic]
+  private static SynchronizationContext? t_previous;
+
+  [ThreadStatic]
+  private static bool t_installed;
+
+  private readonly IPlatformBackend? _backend;
 
   /// <summary>Creates a context that marshals onto <paramref name="backend"/>'s message loop.</summary>
   internal NativeFormsSynchronizationContext(IPlatformBackend backend) => _backend = backend;
 
+  /// <summary>
+  /// Creates a context that marshals onto the running message loop (<see cref="Application.Current"/>), else onto
+  /// the backend <see cref="BackendRegistry"/> picks.
+  /// </summary>
+  public NativeFormsSynchronizationContext() => _backend = Application.Current ?? BackendRegistry.TryResolve();
+
+  /// <summary>
+  /// Whether <see cref="Application.Run(Form)"/> installs a context on the calling thread for its loop; on until
+  /// <see cref="Uninstall"/> or an assignment turns it off. Per thread, as in WinForms.
+  /// </summary>
+  public static bool AutoInstall {
+    get => !t_doNotAutoInstall;
+    set => t_doNotAutoInstall = !value;
+  }
+
+  /// <summary>
+  /// Puts back the context the thread had before <see cref="Application.Run(Form)"/> installed this one, and turns
+  /// <see cref="AutoInstall"/> off.
+  /// </summary>
+  public static void Uninstall() {
+    if (AutoInstall && t_installed && Current is NativeFormsSynchronizationContext) {
+      SetSynchronizationContext(t_previous);
+      t_installed = false;
+      t_previous = null;
+    }
+
+    AutoInstall = false;
+  }
+
+  /// <summary>Installs a context for <paramref name="backend"/>'s loop on the calling thread, unless <see cref="AutoInstall"/> is off.</summary>
+  internal static void InstallIfNeeded(IPlatformBackend backend) {
+    if (!AutoInstall)
+      return;
+
+    t_previous = Current;
+    t_installed = true;
+    SetSynchronizationContext(new NativeFormsSynchronizationContext(backend));
+  }
+
+  /// <summary>Forgets the installation when the loop ends (the loop puts the thread's context back itself).</summary>
+  internal static void ForgetInstallation() {
+    t_installed = false;
+    t_previous = null;
+  }
+
+  /// <summary>Releases nothing: the context owns no window to marshal through, unlike WinForms' parking control.</summary>
+  public void Dispose() { }
+
+  /// <summary>The loop this context marshals onto.</summary>
+  private IPlatformBackend Backend
+    => _backend ?? Application.Current ?? throw new InvalidOperationException("No message loop to marshal onto: no backend is registered or running.");
+
   /// <inheritdoc/>
   public override void Post(SendOrPostCallback d, object? state) {
     ArgumentNullException.ThrowIfNull(d);
-    _backend.Post(() => d(state));
+    this.Backend.Post(() => {
+      try {
+        d(state);
+      } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+        Application.OnThreadException(exception);
+      }
+    });
   }
 
   /// <inheritdoc/>
@@ -30,11 +102,11 @@ public sealed class NativeFormsSynchronizationContext : SynchronizationContext {
       return;
     }
 
-    SendBlocking(_backend, () => d(state));
+    SendBlocking(this.Backend, () => d(state));
   }
 
   /// <inheritdoc/>
-  public override SynchronizationContext CreateCopy() => new NativeFormsSynchronizationContext(_backend);
+  public override SynchronizationContext CreateCopy() => new NativeFormsSynchronizationContext(this.Backend);
 
   /// <summary>
   /// Queues <paramref name="action"/> onto the loop and blocks the calling thread until it ran,

@@ -114,7 +114,7 @@ internal sealed class GridPickerCore {
     var captionRect = new Rectangle(_Pad, captionTop, size.Width - (2 * _Pad), theme.RowHeight);
     g.DrawText(this.Caption(), theme.DefaultFont, theme.ControlText, captionRect, ContentAlignment.MiddleCenter);
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width, size.Height));
   }
 
   /// <summary>Tracks the pointer: highlights the block under it.</summary>

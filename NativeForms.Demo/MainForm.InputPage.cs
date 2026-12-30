@@ -17,6 +17,7 @@ internal sealed partial class MainForm {
     // --- Column 1: text editors -------------------------------------------------------------
 
     var single = new TextBox { Bounds = new(16, 36, 300, 26), Text = "A single-line text box." };
+    _help.SetHelpString(single, "Press F1 in a field to read its help, as you are doing now. Escape or a click closes it.");
     var placeholder = new TextBox { Bounds = new(16, 68, 300, 26), PlaceholderText = "Placeholder until you type…" };
     var password = new TextBox { Bounds = new(16, 100, 300, 26), UseSystemPasswordChar = true, Text = "hunter2" };
     var multiline = new TextBox {
@@ -64,6 +65,17 @@ internal sealed partial class MainForm {
     };
     numeric.ValueChanged += (_, _) => this.SetStatus($"NumericUpDown: {numeric.Value}");
 
+    var hex = new NumericUpDown {
+      Bounds = new(510, 36, 120, 26),
+      Maximum = 255,
+      Value = 255,
+      Hexadecimal = true,
+      UpDownAlign = LeftRightAlignment.Left,
+      TextAlign = Drawing.ContentAlignment.MiddleRight,
+    };
+    hex.Accelerations.Add(new NumericUpDownAcceleration(2, 16));
+    hex.ValueChanged += (_, _) => this.SetStatus($"Hexadecimal NumericUpDown: {hex.Value}");
+
     var domain = new DomainUpDown { Bounds = new(340, 92, 160, 26), Wrap = true };
     domain.Items.AddRange(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]);
     domain.SelectedIndex = 2;
@@ -93,8 +105,10 @@ internal sealed partial class MainForm {
     vertical.ValueChanged += (_, _) => verticalValue.Text = $"{vertical.Value}";
 
     page.Controls.AddRange(
-        Caption("NumericUpDown", 340, 12),
+        Caption("NumericUpDown", 340, 12, 160),
         numeric,
+        Caption("Hexadecimal, left", 510, 12, 144),
+        hex,
         Caption("DomainUpDown", 340, 68),
         domain,
         Caption("SearchBox", 340, 124),
@@ -217,6 +231,7 @@ internal sealed partial class MainForm {
     this.Publish("input.masked", masked);
     this.Publish("input.rich", rich);
     this.Publish("input.numeric", numeric);
+    this.Publish("input.hex", hex);
     this.Publish("input.domain", domain);
     this.Publish("input.search", search);
     this.Publish("input.track", track);

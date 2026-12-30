@@ -9,8 +9,8 @@ namespace Hawkynt.NativeForms.Tests;
 /// The right-to-left honest subset (PRD §8): the ambient <see cref="Control.RightToLeft"/> property
 /// resolving through the parent chain, the shared mirroring helper, and the mirrored painting of
 /// the adopted owner-drawn faces (CheckBox, RadioButton, ToggleSwitch, LinkLabel), and container
-/// layout mirroring — a right-to-left container flips where its children's peers physically sit
-/// while their logical bounds stay left-to-right.
+/// layout mirroring — under a form's <c>RightToLeftLayout</c> a right-to-left container flips where
+/// its children's peers physically sit while their logical bounds stay left-to-right.
 /// </summary>
 [TestFixture]
 internal sealed class RightToLeftTests {
@@ -140,7 +140,7 @@ internal sealed class RightToLeftTests {
 
     // RecordingGraphics measures 7px per character: "Go" is 14px wide, so it anchors at x = 106.
     Assert.Multiple(() => {
-      Assert.That(g.Operations.Exists(o => o.StartsWith("text ") && o.Contains("MiddleRight")), Is.True);
+      Assert.That(g.Operations.Exists(o => o.StartsWith("text \"Go\"") && o.Contains("@106,")), Is.True, "the text anchors at the right");
       Assert.That(g.Operations.Exists(o => o.StartsWith("line ") && o.Contains("106,")), Is.True, "the underline starts under the mirrored text");
     });
   }
@@ -152,8 +152,10 @@ internal sealed class RightToLeftTests {
     var clicks = 0;
     link.LinkClicked += (_, _) => ++clicks;
 
-    canvas.RaiseMouseUp(5, 12);   // the old (left) position — now empty space
-    canvas.RaiseMouseUp(110, 12); // inside the mirrored text extent
+    canvas.RaiseMouseDown(5, 8);   // the old (left) position — now empty space
+    canvas.RaiseMouseUp(5, 8);
+    canvas.RaiseMouseDown(110, 8); // inside the mirrored text extent
+    canvas.RaiseMouseUp(110, 8);
 
     Assert.That(clicks, Is.EqualTo(1));
   }
@@ -168,7 +170,7 @@ internal sealed class RightToLeftTests {
 
   [Test]
   public void A_right_to_left_container_mirrors_its_children_peer_placement() {
-    var form = new Form { Bounds = new(0, 0, 400, 300) };
+    var form = new Form { Bounds = new(0, 0, 400, 300), RightToLeftLayout = true };
     var panel = new Panel { Bounds = new(0, 0, 200, 100), RightToLeft = RightToLeft.Yes };
     var button = new Button { Bounds = new(10, 20, 30, 40) };
     panel.Controls.Add(button);
@@ -180,6 +182,18 @@ internal sealed class RightToLeftTests {
       Assert.That(button.Bounds, Is.EqualTo(new Rectangle(10, 20, 30, 40)), "logical bounds stay left-to-right");
       Assert.That(buttonPeer.Bounds, Is.EqualTo(new Rectangle(160, 20, 30, 40)), "the peer is mirrored to 200 - 10 - 30");
     });
+  }
+
+  [Test]
+  public void A_right_to_left_container_without_RightToLeftLayout_places_children_unmirrored() {
+    var form = new Form { Bounds = new(0, 0, 400, 300) };
+    var panel = new Panel { Bounds = new(0, 0, 200, 100), RightToLeft = RightToLeft.Yes };
+    var button = new Button { Bounds = new(10, 20, 30, 40) };
+    panel.Controls.Add(button);
+    form.Controls.Add(panel);
+    var backend = RealizeForm(form);
+
+    Assert.That(backend.Created.OfType<HeadlessButtonPeer>().Single().Bounds.X, Is.EqualTo(10), "RightToLeft alone only turns the text (#456)");
   }
 
   [Test]
@@ -197,7 +211,7 @@ internal sealed class RightToLeftTests {
 
   [Test]
   public void Toggling_RightToLeft_re_mirrors_existing_children() {
-    var form = new Form { Bounds = new(0, 0, 400, 300) };
+    var form = new Form { Bounds = new(0, 0, 400, 300), RightToLeftLayout = true };
     var panel = new Panel { Bounds = new(0, 0, 200, 100) };
     var button = new Button { Bounds = new(10, 20, 30, 40) };
     panel.Controls.Add(button);

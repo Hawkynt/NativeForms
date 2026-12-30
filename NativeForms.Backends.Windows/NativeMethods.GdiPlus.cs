@@ -25,12 +25,15 @@ internal static unsafe partial class NativeMethods {
   /// <summary><c>FillModeWinding</c>: the nonzero winding rule.</summary>
   internal const int FillModeWinding = 1;
 
+  /// <summary><c>FillModeAlternate</c>: the even-odd rule.</summary>
+  internal const int FillModeAlternate = 0;
+
   /// <summary><c>MatrixOrderPrepend</c>.</summary>
   internal const int MatrixOrderPrepend = 0;
 
   /// <summary>The <c>GdiplusStartupInput</c> structure.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GdiplusStartupInput {
+  internal partial struct GdiplusStartupInput {
     public uint GdiplusVersion;
     public nint DebugEventCallback;
     public int SuppressBackgroundThread;
@@ -125,6 +128,10 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport(_GdiPlus)]
   internal static partial int GdipAddPathArc(nint path, float x, float y, float width, float height, float startAngle, float sweepAngle);
 
+  /// <summary>Appends a closed polygon through integer points to the path as a figure of its own.</summary>
+  [LibraryImport(_GdiPlus)]
+  internal static partial int GdipAddPathPolygonI(nint path, Point* points, int count);
+
   /// <summary>Closes the current figure.</summary>
   [LibraryImport(_GdiPlus)]
   internal static partial int GdipClosePathFigure(nint path);
@@ -136,4 +143,55 @@ internal static unsafe partial class NativeMethods {
   /// <summary>Strokes a path.</summary>
   [LibraryImport(_GdiPlus)]
   internal static partial int GdipDrawPath(nint graphics, nint pen, nint path);
+
+  /// <summary><c>PixelFormat32bppARGB</c>: 32 bits a pixel, straight alpha, 0xAARRGGBB in memory order B, G, R, A.</summary>
+  internal const int PixelFormat32bppARGB = 0x26200A;
+
+  /// <summary><c>PixelFormat32bppPARGB</c>: as <see cref="PixelFormat32bppARGB"/>, premultiplied.</summary>
+  internal const int PixelFormat32bppPARGB = 0xE200B;
+
+  /// <summary><c>PixelFormat32bppRGB</c>: 32 bits a pixel, the alpha byte ignored.</summary>
+  internal const int PixelFormat32bppRGB = 0x22009;
+
+  /// <summary>A bitmap over caller-owned pixels; they must stay put until the bitmap is disposed.</summary>
+  [LibraryImport(_GdiPlus)]
+  internal static partial int GdipCreateBitmapFromScan0(int width, int height, int stride, int format, void* scan0, out nint bitmap);
+
+  /// <summary>Releases an image.</summary>
+  [LibraryImport(_GdiPlus)]
+  internal static partial int GdipDisposeImage(nint image);
+
+  /// <summary>A brush tiling <paramref name="image"/> by the <c>WrapMode</c> <paramref name="wrapMode"/>.</summary>
+  [LibraryImport(_GdiPlus)]
+  internal static partial int GdipCreateTexture(nint image, int wrapMode, out nint texture);
+
+  /// <summary>Sets the transform from a texture's pixels to the world.</summary>
+  [LibraryImport(_GdiPlus)]
+  internal static partial int GdipSetTextureTransform(nint texture, nint matrix);
+
+  /// <summary>A matrix of the six elements, in GDI+'s row-vector order.</summary>
+  [LibraryImport(_GdiPlus)]
+  internal static partial int GdipCreateMatrix2(float m11, float m12, float m21, float m22, float dx, float dy, out nint matrix);
+
+  /// <summary>Releases a matrix.</summary>
+  [LibraryImport(_GdiPlus)]
+  internal static partial int GdipDeleteMatrix(nint matrix);
+
+  /// <summary>Sets the graphics' world transform.</summary>
+  [LibraryImport(_GdiPlus)]
+  internal static partial int GdipSetWorldTransform(nint graphics, nint matrix);
+
+  /// <summary>Sets how images are resampled.</summary>
+  [LibraryImport(_GdiPlus)]
+  internal static partial int GdipSetInterpolationMode(nint graphics, int interpolationMode);
+
+  /// <summary><c>InterpolationModeNearestNeighbor</c>.</summary>
+  internal const int InterpolationModeNearestNeighbor = 5;
+
+  /// <summary><c>InterpolationModeHighQualityBilinear</c>.</summary>
+  internal const int InterpolationModeHighQualityBilinear = 6;
+
+  /// <summary>Draws an image scaled into a rectangle of the world.</summary>
+  [LibraryImport(_GdiPlus)]
+  internal static partial int GdipDrawImageRectI(nint graphics, nint image, int x, int y, int width, int height);
 }

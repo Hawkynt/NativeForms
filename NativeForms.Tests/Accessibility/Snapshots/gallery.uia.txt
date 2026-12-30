@@ -8,15 +8,19 @@ TabItem "Basics"
   Text "Button → modal dialog"
   Button "Show a modal MessageBox…" [focusable]
   Text "Result: (not asked yet)"
-  Button "Custom MessageBox…" [focusable]
+  Button "Custom box…" [focusable]
+  Button "TaskDialog…" [focusable]
   Text "Button: FlatStyle (painted)"
   Button "Flat" [focusable]
   Button "Popup" [focusable]
+  Text "CheckBox: Appearance = Button (painted)"
+  CheckBox "Toggle" [checked, focusable]
+  CheckBox "Flat toggle" [focusable]
   Text "Label"
   Text "AutoSize measures this label."
   Text "TextAlign = MiddleCenter"
   Text "LinkLabel"
-  Hyperlink "Open the project page 🔗" [focusable]
+  Hyperlink "Open the project page or the issue list 🔗" [focusable]
   Text "CheckBox"
   CheckBox "Plain check box ☑️" [focusable]
   CheckBox "Checked from the start" [checked, focusable]
@@ -31,6 +35,7 @@ TabItem "Basics"
   Pane [focusable]
   Text "…a picture, and no caption at all"
   Pane "…and one with a caption beside it" [focusable]
+  Text "AutoEllipsis cuts a caption far too long for its label — hover it for the rest"
   Text "RadioButton (nested in a GroupBox)"
   Group "Size 📏"
     RadioButton "Small 🐣" [focusable]

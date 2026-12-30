@@ -116,7 +116,7 @@ internal static partial class CocoaRuntime {
 
   /// <summary>A rectangle in Cocoa's coordinates: doubles, origin at the bottom left.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct CGRect {
+  internal partial struct CGRect {
     public double X, Y, Width, Height;
 
     public CGRect(double x, double y, double width, double height) {
@@ -168,13 +168,13 @@ internal static partial class CocoaRuntime {
 
   /// <summary>A point in Cocoa's coordinates.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct CGPoint {
+  internal partial struct CGPoint {
     public double X, Y;
   }
 
   /// <summary>A size in Cocoa's coordinates: two doubles, which every ABI here passes in registers.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct CGSize(double width, double height) {
+  internal partial struct CGSize(double width, double height) {
     public double Width = width, Height = height;
   }
 
@@ -244,7 +244,7 @@ internal static partial class CocoaRuntime {
 
   /// <summary>A range: location and length, as AppKit counts characters.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct NSRange {
+  internal partial struct NSRange {
     public nint Location, Length;
   }
 
@@ -275,6 +275,10 @@ internal static partial class CocoaRuntime {
   /// <summary>Builds an object from a rectangle and a flag, such as a pop-up that is not a pull-down.</summary>
   [LibraryImport(_ObjC, EntryPoint = "objc_msgSend")]
   internal static partial nint SendRectInit(nint receiver, nint selector, CGRect frame, [MarshalAs(UnmanagedType.U1)] bool flag);
+
+  /// <summary>Sends a three-object message, such as no longer hearing one sender's notifications.</summary>
+  [LibraryImport(_ObjC, EntryPoint = "objc_msgSend")]
+  internal static partial void SendVoid(nint receiver, nint selector, nint first, nint second, nint third);
 
   /// <summary>Sends a four-object message, such as registering for one notification from one sender.</summary>
   [LibraryImport(_ObjC, EntryPoint = "objc_msgSend")]

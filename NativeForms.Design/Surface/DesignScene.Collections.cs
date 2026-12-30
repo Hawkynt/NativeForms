@@ -40,6 +40,9 @@ public sealed partial class DesignScene {
             case SplitContainer split when statement.Member == "Panel2.Controls":
               split.Panel2.Controls.Add(view);
               break;
+            case ToolStripContainer strips when ContainerPanel(strips, statement.Member) is { } panel:
+              panel.Controls.Add(view);
+              break;
             default:
               control.Controls.Add(view);
               break;
@@ -68,7 +71,22 @@ public sealed partial class DesignScene {
     }
   }
 
+  /// <summary>The panel of a tool strip container a designer's <c>ContentPanel.Controls</c> or <c>TopToolStripPanel.Controls</c> path names.</summary>
+  private static Control? ContainerPanel(ToolStripContainer container, string? path) => path switch {
+    "ContentPanel.Controls" => container.ContentPanel,
+    "TopToolStripPanel.Controls" => container.TopToolStripPanel,
+    "BottomToolStripPanel.Controls" => container.BottomToolStripPanel,
+    "LeftToolStripPanel.Controls" => container.LeftToolStripPanel,
+    "RightToolStripPanel.Controls" => container.RightToolStripPanel,
+    _ => null,
+  };
+
   private void AddItem(Control control, DesignDocument document, string path, string code) {
+    if (path == "AutoCompleteCustomSource" && (control switch { ComboBox c => c.AutoCompleteCustomSource, TextBox t => t.AutoCompleteCustomSource, _ => null }) is { } suggesting
+        && SyntaxFactory.ParseExpression(code) is LiteralExpressionSyntax { Token.Value: string suggestion }) {
+      suggesting.Add(suggestion);
+      return;
+    }
     if (path == "Items" && control is ComboBox or ListBox && SyntaxFactory.ParseExpression(code) is LiteralExpressionSyntax literal) {
       if (control is ComboBox combo)
         combo.Items.Add(literal.Token.Value);
@@ -93,18 +111,31 @@ public sealed partial class DesignScene {
           case "Frozen" when TryConvert<bool>(p.Value, out var frozen): column.Frozen = frozen; break;
           case "WrapText" when TryConvert<bool>(p.Value, out var wrap): column.WrapText = wrap; break;
           case "AutoSizeMode" when TryConvert<DataGridViewAutoSizeColumnMode>(p.Value, out var mode): column.AutoSizeMode = mode; break;
+          case "DefaultCellStyle" when TryConvert<DataGridViewCellStyle>(p.Value, out var style): column.DefaultCellStyle = style; break;
+          case "ImageLayout" when TryConvert<DataGridViewImageCellLayout>(p.Value, out var layout): column.ImageLayout = layout; break;
+          case "Description" when TryConvert<string>(p.Value, out var description): column.Description = description; break;
         }
       grid.Columns.Add(column);
       _items.Add(component);
       return;
     }
+    if (control is ListView list && path == "Columns") {
+      var header = new ColumnHeader();
+      foreach (var p in component.Properties)
+        switch (p.Name) {
+          case "Text" when TryConvert<string>(p.Value, out var text): header.Text = text; break;
+          case "Width" when TryConvert<int>(p.Value, out var width) && width >= 0: header.Width = width; break;
+          case "TextAlign" when TryConvert<Drawing.ContentAlignment>(p.Value, out var align): header.TextAlign = align; break;
+          case "ImageIndex" when TryConvert<int>(p.Value, out var image): header.ImageIndex = image; break;
+          case "ImageKey" when TryConvert<string>(p.Value, out var key): header.ImageKey = key; break;
+          case "DisplayIndex" when TryConvert<int>(p.Value, out var order) && order >= 0: header.DisplayIndex = order; break;
+        }
+      list.Columns.Add(header);
+      _items.Add(component);
+      return;
+    }
 
-    var collection = control switch {
-      MenuStrip menu => menu.Items,
-      ToolStrip tools => tools.Items,
-      StatusStrip status => status.Items,
-      _ => null,
-    };
+    var collection = control is ToolStripBase strip ? strip.Items : null;
     if (path == "Items" && collection is not null)
       this.AddStripItem(collection, component);
   }
@@ -119,7 +150,10 @@ public sealed partial class DesignScene {
       nameof(ToolStripSplitButton) => new ToolStripSplitButton(),
       nameof(ToolStripSeparator) => new ToolStripSeparator(),
       nameof(ToolStripStatusLabel) => new ToolStripStatusLabel(),
+      nameof(ToolStripLabel) => new ToolStripLabel(),
       nameof(ToolStripProgressBarItem) => new ToolStripProgressBarItem(),
+      nameof(ToolStripComboBox) => new ToolStripComboBox(),
+      nameof(ToolStripTextBox) => new ToolStripTextBox(),
       _ => null,
     };
     if (item is null)
@@ -128,14 +162,97 @@ public sealed partial class DesignScene {
     _building.Add(component);
     if (ConstructorText(component) is { } caption)
       item.Text = caption;
+    // Entries first, so a Text naming one of them selects it.
+    var suggestions = item switch {
+      ToolStripComboBox combo => combo.AutoCompleteCustomSource,
+      ToolStripTextBox box => box.AutoCompleteCustomSource,
+      _ => null,
+    };
+    foreach (var op in component.Operations)
+      if (op.Kind is DesignStatementKind.ItemsAdd or DesignStatementKind.ItemsAddRange)
+        foreach (var code in op.Arguments)
+          if (SyntaxFactory.ParseExpression(code) is LiteralExpressionSyntax literal)
+            switch (op.Member) {
+              case "Items" when item is ToolStripComboBox list: list.Items.Add(literal.Token.Value); break;
+              case "AutoCompleteCustomSource" when suggestions is not null && literal.Token.Value is string suggestion: suggestions.Add(suggestion); break;
+            }
     foreach (var p in component.Properties)
       switch (p.Name) {
+        case "Text" when item is ToolStripTextBox box && TryConvert<string>(p.Value, out var text): box.Text = text; break;
+        case "Text" when item is ToolStripComboBox combo && TryConvert<string>(p.Value, out var text): combo.Text = text; break;
         case "Text" when TryConvert<string>(p.Value, out var text): item.Text = text; break;
         case "Enabled" when TryConvert<bool>(p.Value, out var enabled): item.Enabled = enabled; break;
         case "ToolTipText" when TryConvert<string>(p.Value, out var tip): item.ToolTipText = tip; break;
         case "Checked" when item is ToolStripMenuItem menu && TryConvert<bool>(p.Value, out var check): menu.Checked = check; break;
         case "Checked" when item is ToolStripButton button && TryConvert<bool>(p.Value, out var check): button.Checked = check; break;
+        case "CheckState" when item is ToolStripMenuItem menu && TryConvert<CheckState>(p.Value, out var state): menu.CheckState = state; break;
+        case "CheckState" when item is ToolStripButton button && TryConvert<CheckState>(p.Value, out var state): button.CheckState = state; break;
+        case "ShortcutKeys" when item is ToolStripMenuItem menu && TryConvert<Keys>(p.Value, out var keys): menu.ShortcutKeys = keys; break;
+        case "ShowShortcutKeys" when item is ToolStripMenuItem menu && TryConvert<bool>(p.Value, out var show): menu.ShowShortcutKeys = show; break;
+        case "ShowDropDownArrow" when item is ToolStripDropDownButton button && TryConvert<bool>(p.Value, out var show): button.ShowDropDownArrow = show; break;
+        case "DropDownButtonWidth" when item is ToolStripSplitButton split && TryConvert<int>(p.Value, out var width): split.DropDownButtonWidth = width; break;
+        case "IsLink" when item is ToolStripLabel label && TryConvert<bool>(p.Value, out var link): label.IsLink = link; break;
+        case "LinkBehavior" when item is ToolStripLabel label && TryConvert<LinkBehavior>(p.Value, out var behavior): label.LinkBehavior = behavior; break;
+        case "LinkVisited" when item is ToolStripLabel label && TryConvert<bool>(p.Value, out var visited): label.LinkVisited = visited; break;
+        case "LinkColor" when item is ToolStripLabel label && TryConvert<System.Drawing.Color>(p.Value, out var color): label.LinkColor = color; break;
+        case "ActiveLinkColor" when item is ToolStripLabel label && TryConvert<System.Drawing.Color>(p.Value, out var color): label.ActiveLinkColor = color; break;
+        case "VisitedLinkColor" when item is ToolStripLabel label && TryConvert<System.Drawing.Color>(p.Value, out var color): label.VisitedLinkColor = color; break;
+        case "BorderSides" when item is ToolStripStatusLabel label && TryConvert<ToolStripStatusLabelBorderSides>(p.Value, out var sides): label.BorderSides = sides; break;
+        case "BorderStyle" when item is ToolStripStatusLabel label && TryConvert<Border3DStyle>(p.Value, out var border): label.BorderStyle = border; break;
+        case "Style" when item is ToolStripProgressBarItem gauge && TryConvert<ProgressBarStyle>(p.Value, out var style): gauge.Style = style; break;
+        case "Value" when item is ToolStripProgressBarItem gauge && TryConvert<int>(p.Value, out var value): gauge.Value = value; break;
+        case "Step" when item is ToolStripProgressBarItem gauge && TryConvert<int>(p.Value, out var step): gauge.Step = step; break;
+        case "MarqueeAnimationSpeed" when item is ToolStripProgressBarItem gauge && TryConvert<int>(p.Value, out var speed): gauge.MarqueeAnimationSpeed = speed; break;
         case "Spring" when item is ToolStripStatusLabel label && TryConvert<bool>(p.Value, out var spring): label.Spring = spring; break;
+        case "HostWidth" when item is ToolStripControlHost host && TryConvert<int>(p.Value, out var width) && width > 0: host.HostWidth = width; break;
+        case "DropDownStyle" when item is ToolStripComboBox combo && TryConvert<ComboBoxStyle>(p.Value, out var style) && style != ComboBoxStyle.Simple: combo.DropDownStyle = style; break;
+        case "MaxDropDownItems" when item is ToolStripComboBox combo && TryConvert<int>(p.Value, out var rows) && rows > 0: combo.MaxDropDownItems = rows; break;
+        case "ReadOnly" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var locked): box.ReadOnly = locked; break;
+        case "MaxLength" when item is ToolStripTextBox box && TryConvert<int>(p.Value, out var length): box.MaxLength = length; break;
+        case "PlaceholderText" when item is ToolStripTextBox box && TryConvert<string>(p.Value, out var hint): box.PlaceholderText = hint; break;
+        case "TextBoxTextAlign" when item is ToolStripTextBox box && TryConvert<Drawing.ContentAlignment>(p.Value, out var align): box.TextBoxTextAlign = align; break;
+        case "AcceptsReturn" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var accepts): box.AcceptsReturn = accepts; break;
+        case "AcceptsTab" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var accepts): box.AcceptsTab = accepts; break;
+        case "Multiline" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var multiline): box.Multiline = multiline; break;
+        case "WordWrap" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var wrap): box.WordWrap = wrap; break;
+        case "HideSelection" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var hide): box.HideSelection = hide; break;
+        case "ShortcutsEnabled" when item is ToolStripTextBox box && TryConvert<bool>(p.Value, out var shortcuts): box.ShortcutsEnabled = shortcuts; break;
+        case "CharacterCasing" when item is ToolStripTextBox box && TryConvert<CharacterCasing>(p.Value, out var casing): box.CharacterCasing = casing; break;
+        case "BorderStyle" when item is ToolStripTextBox box && TryConvert<BorderStyle>(p.Value, out var frame): box.BorderStyle = frame; break;
+        case "AutoCompleteMode" when item is ToolStripTextBox box && TryConvert<AutoCompleteMode>(p.Value, out var mode): box.AutoCompleteMode = mode; break;
+        case "AutoCompleteMode" when item is ToolStripComboBox combo && TryConvert<AutoCompleteMode>(p.Value, out var mode): combo.AutoCompleteMode = mode; break;
+        case "AutoCompleteSource" when item is ToolStripTextBox box && TryConvert<AutoCompleteSource>(p.Value, out var source): box.AutoCompleteSource = source; break;
+        case "AutoCompleteSource" when item is ToolStripComboBox combo && TryConvert<AutoCompleteSource>(p.Value, out var source): combo.AutoCompleteSource = source; break;
+        case "MaxLength" when item is ToolStripComboBox combo && TryConvert<int>(p.Value, out var length): combo.MaxLength = length; break;
+        case "DropDownHeight" when item is ToolStripComboBox combo && TryConvert<int>(p.Value, out var height) && height > 0: combo.DropDownHeight = height; break;
+        case "DropDownWidth" when item is ToolStripComboBox combo && TryConvert<int>(p.Value, out var width) && width > 0: combo.DropDownWidth = width; break;
+        case "IntegralHeight" when item is ToolStripComboBox combo && TryConvert<bool>(p.Value, out var integral): combo.IntegralHeight = integral; break;
+        case "FlatStyle" when item is ToolStripComboBox combo && TryConvert<FlatStyle>(p.Value, out var flat): combo.FlatStyle = flat; break;
+        case "Sorted" when item is ToolStripComboBox combo && TryConvert<bool>(p.Value, out var sorted): combo.Sorted = sorted; break;
+        case "Name" when TryConvert<string>(p.Value, out var name): item.Name = name; break;
+        case "Visible" when TryConvert<bool>(p.Value, out var visible): item.Available = visible; break;
+        case "Available" when TryConvert<bool>(p.Value, out var available): item.Available = available; break;
+        case "DisplayStyle" when TryConvert<ToolStripItemDisplayStyle>(p.Value, out var display): item.DisplayStyle = display; break;
+        case "Alignment" when TryConvert<ToolStripItemAlignment>(p.Value, out var side): item.Alignment = side; break;
+        case "ImageAlign" when TryConvert<Drawing.ContentAlignment>(p.Value, out var align): item.ImageAlign = align; break;
+        case "TextAlign" when TryConvert<Drawing.ContentAlignment>(p.Value, out var align): item.TextAlign = align; break;
+        case "TextImageRelation" when TryConvert<Drawing.TextImageRelation>(p.Value, out var relation): item.TextImageRelation = relation; break;
+        case "ImageScaling" when TryConvert<ToolStripItemImageScaling>(p.Value, out var scaling): item.ImageScaling = scaling; break;
+        case "ImageTransparentColor" when TryConvert<System.Drawing.Color>(p.Value, out var color): item.ImageTransparentColor = color; break;
+        case "Overflow" when TryConvert<ToolStripItemOverflow>(p.Value, out var overflow): item.Overflow = overflow; break;
+        case "AutoToolTip" when TryConvert<bool>(p.Value, out var auto): item.AutoToolTip = auto; break;
+        case "DoubleClickEnabled" when TryConvert<bool>(p.Value, out var twice): item.DoubleClickEnabled = twice; break;
+        case "BackColor" when TryConvert<System.Drawing.Color>(p.Value, out var color): item.BackColor = color; break;
+        case "ForeColor" when TryConvert<System.Drawing.Color>(p.Value, out var color): item.ForeColor = color; break;
+        case "Margin" when TryConvert<Padding>(p.Value, out var margin): item.Margin = margin; break;
+        case "Padding" when TryConvert<Padding>(p.Value, out var padding): item.Padding = padding; break;
+        case "MergeAction" when TryConvert<MergeAction>(p.Value, out var merge): item.MergeAction = merge; break;
+        case "MergeIndex" when TryConvert<int>(p.Value, out var index): item.MergeIndex = index; break;
+        case "TextDirection" when TryConvert<ToolStripTextDirection>(p.Value, out var direction): item.TextDirection = direction; break;
+        case "RightToLeft" when TryConvert<RightToLeft>(p.Value, out var rtl): item.RightToLeft = rtl; break;
+        case "AccessibleName" when TryConvert<string>(p.Value, out var accessible): item.AccessibleName = accessible; break;
+        case "AccessibleDescription" when TryConvert<string>(p.Value, out var description): item.AccessibleDescription = description; break;
+        case "AccessibleRole" when TryConvert<AccessibleRole>(p.Value, out var role): item.AccessibleRole = role; break;
       }
     if (item is ToolStripDropDownItem parent)
       foreach (var op in component.Operations)

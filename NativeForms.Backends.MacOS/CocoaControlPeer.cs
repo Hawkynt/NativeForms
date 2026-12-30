@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
@@ -14,7 +13,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// frame, hidden state and enablement, so those live here once rather than in each peer. What differs
 /// — a label's alignment, a button's action — belongs to the subclass.
 /// </remarks>
-internal abstract partial class CocoaControlPeer : IControlPeer, ICocoaFocusTarget {
+internal abstract partial class CocoaControlPeer : IControlPeer, ISpaceClickPeer, ICocoaFocusTarget, IRightToLeftLayoutPeer {
   private Rectangle _bounds;
 
   private protected CocoaControlPeer(nint handle) => this.Handle = handle;
@@ -41,11 +40,18 @@ internal abstract partial class CocoaControlPeer : IControlPeer, ICocoaFocusTarg
       if (_handle == value)
         return;
 
-      CocoaFocus.Forget(_handle);
+      var replaced = _handle;
+      CocoaFocus.Forget(replaced, this);
       _handle = value;
-      CocoaFocus.Watch(_handle, this);
+      CocoaFocus.Watch(value, this);
+      CocoaCursor.Move(replaced, value, this);
+      if (CocoaPointerTarget.Forget(replaced, this))
+        CocoaPointerTarget.Track(this);
     }
   }
+
+  /// <summary>The user worked the widget: the action it sends to <see cref="CocoaAction.Shared"/>.</summary>
+  internal virtual void OnAction() { }
 
   /// <summary>Where the widget was last put, so a replacement can be given the same frame.</summary>
   private protected Rectangle BoundsValue => _bounds;
@@ -121,6 +127,16 @@ internal abstract partial class CocoaControlPeer : IControlPeer, ICocoaFocusTarg
       CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setHidden:"), !visible);
   }
 
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <c>userInterfaceLayoutDirection</c> (<c>NSUserInterfaceLayoutDirectionRightToLeft</c> = 1) mirrors
+  /// the AppKit control itself where it supports that, as a slider does.
+  /// </remarks>
+  public void SetRightToLeftLayout(bool mirrored) {
+    if (this.Handle != 0)
+      CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setUserInterfaceLayoutDirection:"), (nint)(mirrored ? 1 : 0));
+  }
+
   public virtual void SetEnabled(bool enabled) {
     if (this.Handle != 0)
       CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setEnabled:"), enabled);
@@ -156,6 +172,133 @@ internal abstract partial class CocoaControlPeer : IControlPeer, ICocoaFocusTarg
       CocoaRuntime.SendVoid(window, CocoaRuntime.sel_registerName("makeFirstResponder:"), this.Handle);
   }
 
+  /// <summary>The control this peer realizes.</summary>
+  private protected Control? Owner { get; private set; }
+
+  /// <inheritdoc/>
+  public void AttachAccessible(Control owner) => this.Owner = owner;
+
+  /// <summary>
+  /// Whether the widget's keys are offered to the core through <see cref="InterceptWidgetKey"/>. The editors have a key route
+  /// of their own, and the browser's keys belong to the page.
+  /// </summary>
+  private protected virtual bool OffersKeys => true;
+
+  /// <summary>
+  /// What the widget does with a plain key the core left it, ahead of what AppKit would do. Returns whether the key ends
+  /// here. An Enter does for every widget: AppKit would hand it to the button that has Return as its key equivalent, and
+  /// the core has decided about that one already.
+  /// </summary>
+  private protected virtual bool ActOnKey(Keys key, bool repeated) => key == Keys.Enter;
+
+  /// <summary>
+  /// Whether the widget searches by what is typed, Space included, which a consumed character has to stop. Elsewhere Space
+  /// and Enter are keys that work the widget whatever became of their characters.
+  /// </summary>
+  private protected virtual bool ActsOnCharacters => false;
+
+  /// <summary>
+  /// What a list makes of a character the core left it, which is the one a handler put in its place when
+  /// <paramref name="changed"/>. Returns whether the key ends here; else AppKit searches for the character of the key.
+  /// </summary>
+  private protected virtual bool Type(char character, bool changed) => false;
+
+  /// <summary>The button Space went down on and has not come up from yet.</summary>
+  private static CocoaControlPeer? _pressedBySpace;
+
+  /// <summary>
+  /// <see cref="ActOnKey"/> of an <c>NSButton</c>: Space presses it and clicks it when it goes up. AppKit leaves Space to
+  /// the desktop's setting for keyboard navigation, which is off on a new Mac, while the core gives the button the focus
+  /// whatever it says.
+  /// </summary>
+  private protected bool ClickOnSpace(Keys key, bool repeated) {
+    if (key != Keys.Space)
+      return key == Keys.Enter;
+
+    if (!repeated) {
+      _pressedBySpace = this;
+      this.Highlight(true);
+    }
+
+    return true;
+  }
+
+  private void Highlight(bool pressed) {
+    if (this.Handle != 0)
+      CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("highlight:"), pressed);
+  }
+
+  /// <summary>The peer whose widget is the first responder <paramref name="responder"/> and offers its keys to the core.</summary>
+  private static CocoaControlPeer? KeySource(nint responder) => CocoaFocus.Resolve(responder) is CocoaControlPeer { OffersKeys: true } peer ? peer : null;
+
+  /// <summary>Whether <paramref name="responder"/> is a widget that offers its keys to the core.</summary>
+  internal static bool OffersKeysOf(nint responder) => KeySource(responder) is not null;
+
+  /// <summary>
+  /// Offers a key that goes down or up to the widget that is first responder, before AppKit dispatches it, and
+  /// answers whether it was consumed (#1061, #1075) — the place the text box's <see cref="CocoaTextBoxPeer.InterceptKey"/> stands, for the same
+  /// reason: the widget's class is AppKit's, and the window's key-view loop, its key equivalents and the widget's own
+  /// handling run before anything this backend could add to it.
+  /// </summary>
+  internal static bool InterceptWidgetKey(nint theEvent) {
+    var type = theEvent == 0 ? 0 : (int)CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type"));
+    if (type is not (_KeyDown or _KeyUp))
+      return false;
+
+    var window = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("window"));
+    if (window == 0 || KeySource(CocoaRuntime.SendPointer(window, CocoaRuntime.sel_registerName("firstResponder"))) is not { Owner: { } owner } peer)
+      return false;
+
+    var e = new KeyEventArgs(CocoaCanvasPeer.KeyOf(theEvent), CocoaCanvasPeer.ModifiersOf(theEvent));
+    if (type == _KeyUp)
+      return peer.OnWidgetKeyUp(owner, e);
+
+    var repeated = CocoaRuntime.SendBool(theEvent, CocoaRuntime.sel_registerName("isARepeat"));
+    var typed = CocoaCanvasPeer.TypedCharacter(theEvent, e.KeyCode);
+    var taken = owner.OfferWidgetKey(e);
+
+    // The character follows even a handled key, as Windows posts it before the key is handled.
+    if (typed != '\0' && !e.SuppressKeyPress && peer.Handle != 0) {
+      var offered = typed;
+      if (owner.OfferWidgetCharacter(ref typed))
+        taken |= offered > ' ' || peer.ActsOnCharacters;
+      else if (offered > ' ' && typed > ' ' && !e.Control && peer.Handle != 0)
+        taken |= peer.Type(typed, typed != offered || taken);
+    }
+
+    return taken || peer.Handle == 0 || peer.ActOnKey(e.KeyData, repeated); // a handler may have closed the window
+  }
+
+  /// <summary>NSEventTypeKeyDown and NSEventTypeKeyUp.</summary>
+  private const int _KeyDown = 10, _KeyUp = 11;
+
+  /// <summary>A key going up. The core has the button Space went down on click in between, unless the form took the release.</summary>
+  private bool OnWidgetKeyUp(Control owner, KeyEventArgs e) {
+    var pressed = e.KeyCode == Keys.Space ? _pressedBySpace : null;
+    var taken = owner.OfferWidgetKeyUp(e);
+    pressed?.EndSpace();
+    return taken || pressed is not null;
+  }
+
+  /// <summary>Shows the button Space went down on as released.</summary>
+  private void EndSpace() {
+    if (!ReferenceEquals(_pressedBySpace, this))
+      return;
+
+    _pressedBySpace = null;
+    this.Highlight(false);
+  }
+
+  /// <inheritdoc/>
+  void ISpaceClickPeer.ClickOnSpaceRelease() {
+    if (!ReferenceEquals(_pressedBySpace, this))
+      return;
+
+    this.EndSpace();
+    if (this.Handle != 0)
+      CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("performClick:"), 0);
+  }
+
   /// <inheritdoc/>
   /// <remarks>
   /// A real AppKit control already answers most of this for itself, so what lands here refines what
@@ -163,6 +306,9 @@ internal abstract partial class CocoaControlPeer : IControlPeer, ICocoaFocusTarg
   /// </remarks>
   public void SetAccessibleInfo(string? name, string? description, AccessibleRole role)
       => CocoaAccessibility.Describe(this.Handle, name, description, role);
+
+  /// <inheritdoc/>
+  public void NotifyLiveRegion(string text, AutomationLiveSetting setting) => CocoaAccessibility.Announce(this.Handle, text, setting);
 
   /// <inheritdoc/>
   /// <remarks>
@@ -223,8 +369,8 @@ internal abstract partial class CocoaControlPeer : IControlPeer, ICocoaFocusTarg
     if (this.Handle == 0)
       return;
 
-    CocoaCursor.Track(this.Handle);
-    CocoaCursor.Apply(this.Handle, cursor);
+    CocoaCursor.Track(this.Handle, this);
+    CocoaCursor.Apply(this.Handle, cursor, this);
   }
 
   /// <inheritdoc/>
@@ -239,10 +385,18 @@ internal abstract partial class CocoaControlPeer : IControlPeer, ICocoaFocusTarg
   /// </remarks>
   public void ShowToolTip(string? text) => CocoaToolTip.Apply(this.Handle, text);
 
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The peer owns the one reference its view was made with and gives it back here (#1138). The view is forgotten
+  /// first, so nothing AppKit still says about it finds the peer, and nothing the peer is still asked reaches the view.
+  /// </remarks>
   public virtual void Dispose() {
-    CocoaFocus.Forget(this.Handle);
-    CocoaCursor.Forget(this.Handle);
-    CocoaPointerTarget.Forget(this.Handle);
+    if (ReferenceEquals(_pressedBySpace, this))
+      _pressedBySpace = null;
+
+    var view = this.Handle;
+    this.Handle = 0;
+    CocoaLifetime.Discard(view);
   }
 
   /// <inheritdoc/>
@@ -252,7 +406,10 @@ internal abstract partial class CocoaControlPeer : IControlPeer, ICocoaFocusTarg
   void ICocoaFocusTarget.RaiseGotFocus() => GotFocus?.Invoke(this, EventArgs.Empty);
 
   /// <inheritdoc cref="ICocoaFocusTarget.RaiseGotFocus"/>
-  void ICocoaFocusTarget.RaiseLostFocus() => LostFocus?.Invoke(this, EventArgs.Empty);
+  void ICocoaFocusTarget.RaiseLostFocus() {
+    this.EndSpace();
+    LostFocus?.Invoke(this, EventArgs.Empty);
+  }
 
   /// <summary>
   /// Keeps the one event a native widget never raises referenced, so the compiler does not report it
@@ -299,6 +456,7 @@ internal sealed partial class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
   private string _text = string.Empty;
   private bool _useMnemonic = true;
   private bool _wrap;
+  private bool _autoEllipsis;
   private ContentAlignment _textAlign;
   private BorderStyle _borderStyle;
   private CocoaImage? _image;
@@ -469,6 +627,7 @@ internal sealed partial class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
     if (superview != 0)
       CocoaRuntime.SendVoid(superview, CocoaRuntime.sel_registerName("replaceSubview:with:"), replaced, replacement);
 
+    CocoaLifetime.Discard(replaced);
     this.SetBounds(this.BoundsValue);
     this.Apply();
   }
@@ -487,7 +646,9 @@ internal sealed partial class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
     var cell = CocoaRuntime.SendPointer(this.Handle, CocoaRuntime.sel_registerName("cell"));
     CocoaRuntime.SendVoid(cell, CocoaRuntime.sel_registerName("setUsesSingleLineMode:"), !_wrap);
     CocoaRuntime.SendVoid(cell, CocoaRuntime.sel_registerName("setWraps:"), _wrap);
-    CocoaRuntime.SendVoid(cell, CocoaRuntime.sel_registerName("setLineBreakMode:"), _wrap ? 0 : 2);
+    // NSLineBreakByWordWrapping 0, ByClipping 2, ByTruncatingTail 4.
+    CocoaRuntime.SendVoid(cell, CocoaRuntime.sel_registerName("setLineBreakMode:"), _wrap ? 0 : _autoEllipsis ? 4 : 2);
+    CocoaRuntime.SendVoid(cell, CocoaRuntime.sel_registerName("setTruncatesLastVisibleLine:"), _wrap && _autoEllipsis);
     CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setAlignment:"), this.Alignment);
 
     var (caption, mnemonic) = _useMnemonic ? WithoutMnemonics(_text) : (_text, -1);
@@ -500,6 +661,14 @@ internal sealed partial class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
     if (_wrap == wrap)
       return;
     _wrap = wrap;
+    this.Apply();
+  }
+
+  /// <inheritdoc/>
+  public void SetAutoEllipsis(bool autoEllipsis) {
+    if (_autoEllipsis == autoEllipsis)
+      return;
+    _autoEllipsis = autoEllipsis;
     this.Apply();
   }
 
@@ -643,12 +812,13 @@ internal sealed partial class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
 /// <remarks>
 /// The press comes back through AppKit's target/action, which is the only route an <c>NSControl</c>
 /// has: there is no click signal to connect and no callback to register, so an object has to be the
-/// target and a selector has to be the action. Both are <see cref="CocoaAction"/>'s, exactly as the
-/// promoted check box, radio button and tray item already use them — one target per peer, so a button
-/// cannot report for another one.
+/// target and a selector has to be the action. Both are <see cref="CocoaAction"/>'s, which every promoted
+/// control shares: the action names the button that sent it, so a button cannot report for another one.
 /// </remarks>
 internal sealed partial class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
-  private readonly nint _target;
+  /// <inheritdoc/>
+  private protected override bool ActOnKey(Keys key, bool repeated) => this.ClickOnSpace(key, repeated);
+
   private char _mnemonic;
   private bool _isDefault;
 
@@ -658,13 +828,7 @@ internal sealed partial class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
       return;
 
     CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setBezelStyle:"), _BezelFlexible);
-
-    _target = CocoaAction.Create(this.OnClicked);
-    if (_target == 0)
-      return;
-
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setTarget:"), _target);
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setAction:"), CocoaAction.Selector);
+    CocoaAction.Attach(this);
   }
 
   /// <inheritdoc/>
@@ -807,13 +971,7 @@ internal sealed partial class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
   /// A key equivalent counts as a press here, which is what makes <see cref="SetDefault"/> work: the
   /// Return key sends the same action to the same target as the pointer does.
   /// </remarks>
-  private void OnClicked() => Clicked?.Invoke(this, EventArgs.Empty);
-
-  /// <inheritdoc/>
-  public override void Dispose() {
-    CocoaAction.Forget(_target);
-    base.Dispose();
-  }
+  internal override void OnAction() => Clicked?.Invoke(this, EventArgs.Empty);
 }
 
 /// <summary>
@@ -846,11 +1004,15 @@ internal sealed partial class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
 /// </para>
 /// </remarks>
 internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
+  /// <inheritdoc/>
+  private protected override bool OffersKeys => false;
+
   /// <summary>
-  /// The boxes currently editing, by the object AppKit will make first responder for each — the text
-  /// view of a multiline box, the field of a single-line one.
+  /// The box edited through <paramref name="editor"/>, the object AppKit makes first responder for it — the text
+  /// view of a multiline box, the field of a single-line one — or null.
   /// </summary>
-  private static readonly ConcurrentDictionary<nint, CocoaTextBoxPeer> _boxes = new();
+  internal static CocoaTextBoxPeer? BoxOf(nint editor)
+      => CocoaFocus.PeerOf(editor) is CocoaTextBoxPeer box && (box._textView != 0 ? box._textView : box.Handle) == editor ? box : null;
 
   private bool _secure;
 
@@ -878,18 +1040,31 @@ internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   private bool _hasFrame = true;
   private bool _enabled = true;
   private string _placeholder = string.Empty;
+  private ContentAlignment _textAlign = ContentAlignment.MiddleLeft;
+  private bool _wordWrap = true;
+  private ScrollBars _scrollBars = ScrollBars.Vertical;
+  private bool _scrollBarsForced;
+
+  /// <summary>The width lines wrap at, in points, or 0 to wrap at the view's own width — the rich
+  /// box's right margin.</summary>
+  private int _wrapWidth;
 
   public CocoaTextBoxPeer()
-      : base(Create(secure: false)) {
-    this.Bind();
-    this.AttachEditorDelegate();
-  }
+      : base(Create(secure: false))
+      => this.EnsureEditorDelegate();
 
   /// <inheritdoc/>
   public event EventHandler? TextChangedByUser;
 
   /// <inheritdoc/>
   public event EventHandler<KeyEventArgs>? KeyDown;
+
+  /// <inheritdoc/>
+  /// <remarks>Typed text is offered by <see cref="CocoaTyping"/>, the control characters by <see cref="InterceptKey"/>.</remarks>
+  public event EventHandler<KeyPressEventArgs>? KeyPress;
+
+  /// <inheritdoc/>
+  public event EventHandler<KeyEventArgs>? KeyUp;
 
   private static nint Create(bool secure) {
     var allocated = CocoaRuntime.Allocate(secure ? "NSSecureTextField" : "NSTextField");
@@ -959,6 +1134,19 @@ internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
       CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setBorderType:"), hasFrame ? 2 : 0);
     else
       CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setBezeled:"), hasFrame);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// A field and a text view both answer <c>setAlignment:</c>, so the message goes to whichever of the
+  /// two does the editing; the value is translated per architecture, because AppKit numbers centre and
+  /// right differently on Intel and on Apple silicon.
+  /// </remarks>
+  public void SetTextAlign(ContentAlignment alignment) {
+    _textAlign = alignment;
+    var target = _textView != 0 ? _textView : this.Handle;
+    if (target != 0)
+      CocoaRuntime.SendVoid(target, CocoaRuntime.sel_registerName("setAlignment:"), CocoaRuntime.TextAlignment(alignment));
   }
 
   /// <inheritdoc/>
@@ -1059,40 +1247,86 @@ internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
 
     var carried = this.GetText();
     var replaced = this.Handle;
-    this.Unbind();
+    Unhook(_textView != 0 ? _textView : replaced);
+    CocoaFocus.Forget(_textView, this);
     _textView = editor;
     this.Handle = host;
-    this.Bind();
+    CocoaFocus.Watch(_textView, this);
 
     var superview = replaced == 0 ? 0 : CocoaRuntime.SendPointer(replaced, CocoaRuntime.sel_registerName("superview"));
     if (superview != 0)
       CocoaRuntime.SendVoid(superview, CocoaRuntime.sel_registerName("replaceSubview:with:"), replaced, host);
 
+    CocoaLifetime.Discard(replaced);
     this.SetBounds(this.BoundsValue);
     this.SetText(carried);
     this.SetEnabled(_enabled);
     this.SetReadOnly(_readOnly);
     this.SetHasFrame(_hasFrame);
     this.SetPlaceholder(_placeholder);
+    if (_textAlign != ContentAlignment.MiddleLeft)
+      this.SetTextAlign(_textAlign);
+    this.ApplyLayout();
     this.OnEditorChanged();
   }
+
+  /// <inheritdoc/>
+  public void SetWordWrap(bool wordWrap) {
+    _wordWrap = wordWrap;
+    this.ApplyLayout();
+  }
+
+  /// <inheritdoc/>
+  public void SetScrollBars(ScrollBars scrollBars, bool forced) {
+    _scrollBars = scrollBars;
+    _scrollBarsForced = forced;
+    this.ApplyLayout();
+  }
+
+  /// <summary>Sets the width the lines wrap at; 0 wraps at the view's width.</summary>
+  private protected void SetWrapWidth(int width) {
+    _wrapWidth = width;
+    this.ApplyLayout();
+  }
+
+  /// <summary>
+  /// Lays out a multiline editor for the wrap and bar settings. A wrapping view's container tracks
+  /// the view's width (or holds the right margin); a view that does not wrap grows sideways without
+  /// bound. A horizontal bar only means anything while lines do not wrap, and bars that are not
+  /// forced hide themselves until the text needs them.
+  /// </summary>
+  private void ApplyLayout() {
+    if (_textView == 0 || this.Handle == 0)
+      return;
+
+    const double unbounded = 1e7;
+    var wraps = _wordWrap;
+    var tracks = wraps && _wrapWidth <= 0;
+    CocoaRuntime.SendVoid(_textView, CocoaRuntime.sel_registerName("setHorizontallyResizable:"), !wraps);
+    if (CocoaRuntime.SendPointer(_textView, CocoaRuntime.sel_registerName("textContainer")) is var container && container != 0) {
+      CocoaRuntime.SendVoid(container, CocoaRuntime.sel_registerName("setWidthTracksTextView:"), tracks);
+      var width = !wraps ? unbounded : tracks ? Math.Max(1, this.BoundsValue.Width) : _wrapWidth;
+      CocoaRuntime.SendVoid(container, CocoaRuntime.sel_registerName("setContainerSize:"), new CocoaRuntime.CGSize(width, unbounded));
+    }
+
+    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setHasVerticalScroller:"), (_scrollBars & ScrollBars.Vertical) != 0);
+    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setHasHorizontalScroller:"), !wraps && (_scrollBars & ScrollBars.Horizontal) != 0);
+    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setAutohidesScrollers:"), !_scrollBarsForced);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>AppKit draws an unfocused selection in its inactive colour and has no switch to hide it,
+  /// so the setting is kept but changes nothing here.</remarks>
+  public void SetHideSelection(bool hideSelection) { }
 
   /// <summary>
   /// Called after a swap has settled, so whatever was hung off the editing view is re-attached —
   /// it is a different object than it was a moment ago.
   /// </summary>
   private protected virtual void OnEditorChanged() {
-    this.AttachEditorDelegate();
+    this.EnsureEditorDelegate();
     this.ApplyMaxLength();
   }
-
-  /// <summary>Attaches the delegate and points its change notification at this peer.</summary>
-  /// <remarks>
-  /// Not virtual, because the constructor calls it: a box reports the user's edits from the moment it
-  /// exists rather than from the first time something else happens to need a delegate.
-  /// </remarks>
-  private void AttachEditorDelegate()
-      => CocoaTextViewDelegate.ReportChanges(this.EnsureEditorDelegate(), this.OnTextChanged);
 
   /// <summary>The widget reporting that the user changed the text.</summary>
   /// <remarks>
@@ -1100,7 +1334,7 @@ internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   /// already advanced its caret past what was inserted, and the seam promises the caret as it stood
   /// before the edit.
   /// </remarks>
-  private void OnTextChanged() {
+  internal void OnTextChanged() {
     _inChange = true;
     try {
       TextChangedByUser?.Invoke(this, EventArgs.Empty);
@@ -1109,7 +1343,7 @@ internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
     }
   }
 
-  /// <summary>The editor's delegate, built and attached on the first thing that needs one.</summary>
+  /// <summary>The editor's delegate, built and attached by the constructor: a box reports the user's edits from the moment it exists.</summary>
   /// <remarks>
   /// One object for every job AppKit routes through a delegate, because an editor has one: a second
   /// one attached would silently unhook the first. Which object it goes on is the box's current half
@@ -1128,23 +1362,6 @@ internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
       CocoaRuntime.SendVoid(editor, CocoaRuntime.sel_registerName("setDelegate:"), _editorDelegate);
 
     return _editorDelegate;
-  }
-
-  /// <summary>Makes this box findable by whatever AppKit will make first responder for it.</summary>
-  private void Bind() {
-    if (_textView != 0)
-      _boxes[_textView] = this;
-    else if (this.Handle != 0)
-      _boxes[this.Handle] = this;
-  }
-
-  /// <summary>The counterpart of <see cref="Bind"/>, so a swapped-out object stops answering.</summary>
-  private void Unbind() {
-    if (_textView != 0)
-      _boxes.TryRemove(_textView, out _);
-
-    if (this.Handle != 0)
-      _boxes.TryRemove(this.Handle, out _);
   }
 
   /// <summary>
@@ -1168,9 +1385,9 @@ internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   /// </para>
   /// </remarks>
   internal static bool InterceptKey(nint theEvent) {
-    // NSEventTypeKeyDown.
-    if (theEvent == 0 || _boxes.IsEmpty
-        || (int)CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type")) != 10)
+    // NSEventTypeKeyDown, NSEventTypeKeyUp.
+    var type = theEvent == 0 ? 0 : (int)CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type"));
+    if (type is not (10 or 11))
       return false;
 
     var window = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("window"));
@@ -1178,24 +1395,99 @@ internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
         ? 0
         : CocoaRuntime.SendPointer(window, CocoaRuntime.sel_registerName("firstResponder"));
 
-    if (responder == 0)
+    if (EditingBox(responder) is not { } box)
       return false;
 
-    if (!_boxes.TryGetValue(responder, out var box)) {
-      var lender = CocoaRuntime.Responds(responder, "delegate")
-          ? CocoaRuntime.SendPointer(responder, CocoaRuntime.sel_registerName("delegate"))
-          : 0;
-
-      if (lender == 0 || !_boxes.TryGetValue(lender, out box))
+    var key = CocoaCanvasPeer.KeyOf(theEvent);
+    var modifiers = CocoaCanvasPeer.ModifiersOf(theEvent);
+    if (type == 11) {
+      if (box.KeyUp is not { } released)
         return false;
+
+      var up = new KeyEventArgs(key, modifiers);
+      released(box, up);
+      return up.Handled;
     }
 
-    if (box.KeyDown is not { } handler)
+    if (box.KeyDown is { } handler) {
+      var args = new KeyEventArgs(key, modifiers);
+      handler(box, args);
+      if (args.Handled)
+        return true;
+    }
+
+    return box.OfferControlKey(responder, key, modifiers);
+  }
+
+  /// <summary>
+  /// The box <paramref name="responder"/> edits: the box itself for its own text view or field, the box the field
+  /// editor is lent to through the editor's delegate; or <see langword="null"/>.
+  /// </summary>
+  internal static CocoaTextBoxPeer? EditingBox(nint responder) {
+    if (responder == 0)
+      return null;
+
+    if (BoxOf(responder) is { } box)
+      return box;
+
+    var lender = CocoaRuntime.Responds(responder, "delegate")
+        ? CocoaRuntime.SendPointer(responder, CocoaRuntime.sel_registerName("delegate"))
+        : 0;
+
+    return BoxOf(lender);
+  }
+
+  /// <summary>Whether <paramref name="client"/> is the field of a single-line box that types through <see cref="CocoaTyping"/>.</summary>
+  internal static bool IsTypingField(nint client)
+      => BoxOf(client) is { _textView: 0, _secure: false } box && box.KeyPress is not null;
+
+  /// <summary>
+  /// Offers the control character the key types on Windows (Enter, Backspace, Escape, the Ctrl chords), unless an
+  /// input method is composing, where the key belongs to the composition; answers whether a handler kept it.
+  /// </summary>
+  private bool OfferControlKey(nint responder, Keys key, KeyModifiers modifiers) {
+    if (this.KeyPress is not { } handler)
       return false;
 
-    var args = new KeyEventArgs(CocoaCanvasPeer.KeyOf(theEvent), CocoaCanvasPeer.ModifiersOf(theEvent));
-    handler(box, args);
+    var typed = ControlCharacters.Of(key, modifiers);
+    if (typed == '\0'
+        || CocoaRuntime.Responds(responder, "hasMarkedText") && CocoaRuntime.SendBool(responder, CocoaRuntime.sel_registerName("hasMarkedText")))
+      return false;
+
+    var args = new KeyPressEventArgs(typed);
+    handler(this, args);
     return args.Handled;
+  }
+
+  /// <summary>
+  /// Offers each typed character: <see langword="null"/> when the text goes in as it is, else what goes in instead,
+  /// empty when every character was kept out. Control characters were offered with their key and pass.
+  /// </summary>
+  internal string? FilterTyped(string text) {
+    if (this.KeyPress is not { } handler)
+      return null;
+
+    Span<char> chars = text.Length <= 64 ? stackalloc char[64] : new char[text.Length];
+    var kept = 0;
+    var changed = false;
+    foreach (var offered in text) {
+      if (char.IsControl(offered)) {
+        chars[kept++] = offered;
+        continue;
+      }
+
+      var args = new KeyPressEventArgs(offered);
+      handler(this, args);
+      if (args.Handled) {
+        changed = true;
+        continue;
+      }
+
+      changed |= args.KeyChar != offered;
+      chars[kept++] = args.KeyChar;
+    }
+
+    return changed ? new string(chars[..kept]) : null;
   }
 
   /// <summary>
@@ -1215,7 +1507,7 @@ internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
     if (scroll != 0)
       scroll = CocoaRuntime.SendRectInit(scroll, CocoaRuntime.sel_registerName("initWithFrame:"), frame);
 
-    var view = CocoaRuntime.Allocate("NSTextView");
+    var view = CocoaTyping.AllocateTextView();
     if (view != 0)
       view = CocoaRuntime.SendRectInit(view, CocoaRuntime.sel_registerName("initWithFrame:"), frame);
 
@@ -1241,6 +1533,7 @@ internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
     CocoaRuntime.SendVoid(scroll, CocoaRuntime.sel_registerName("setHasVerticalScroller:"), true);
     CocoaRuntime.SendVoid(scroll, CocoaRuntime.sel_registerName("setAutohidesScrollers:"), true);
     CocoaRuntime.SendVoid(scroll, CocoaRuntime.sel_registerName("setDocumentView:"), view);
+    CocoaLifetime.HandOver(view);
     return (scroll, view);
   }
 
@@ -1280,6 +1573,17 @@ internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
       start -= Math.Max(0, this.GetText().Length - _pushed.Length);
 
     return (Math.Max(0, start), (int)range.Length);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>scrollRangeToVisible:</c> with the selected range, on the box's own text view or the field editor
+  /// lent to it.</remarks>
+  public void ScrollToCaret() {
+    if (Editor() is not { } editor)
+      return;
+
+    var range = CocoaRuntime.SendRange(editor, CocoaRuntime.sel_registerName("selectedRange"));
+    CocoaRuntime.SendRangeVoid(editor, CocoaRuntime.sel_registerName("scrollRangeToVisible:"), range);
   }
 
   /// <summary>The view the selection lives in: this box's own, or the field editor lent to it.</summary>
@@ -1330,15 +1634,22 @@ internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   }
 
   /// <inheritdoc/>
+  /// <remarks>An editor does not keep its delegate alive, so the delegate is taken off before it goes.</remarks>
   public override void Dispose() {
-    this.Unbind();
+    Unhook(_textView != 0 ? _textView : this.Handle);
+    CocoaFocus.Forget(_textView, this);
     CocoaTextViewDelegate.Forget(_editorDelegate);
     CocoaLengthFormatter.Forget(_formatter);
-    if (_formatter != 0) {
-      CocoaRuntime.SendVoid(_formatter, CocoaRuntime.sel_registerName("release"));
-      _formatter = 0;
-    }
-
+    var (editorDelegate, formatter) = (_editorDelegate, _formatter);
+    _textView = _editorDelegate = _formatter = 0;
     base.Dispose();
+    CocoaLifetime.Release(editorDelegate);
+    CocoaLifetime.Release(formatter);
+  }
+
+  /// <summary>Takes the delegate off an editor the box is done with.</summary>
+  private static void Unhook(nint editor) {
+    if (editor != 0)
+      CocoaRuntime.SendVoid(editor, CocoaRuntime.sel_registerName("setDelegate:"), 0);
   }
 }

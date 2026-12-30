@@ -71,7 +71,7 @@ internal sealed class CSharpSignatureHelpTests {
     var labels = help!.Signatures.Select(s => s.Label).ToList();
     Assert.Multiple(() => {
       Assert.That(labels, Has.Member("DialogResult MessageBox.Show(string text, string caption)"));
-      Assert.That(labels, Has.Member("DialogResult MessageBox.Show(Form owner, string text)"));
+      Assert.That(labels, Has.Member("DialogResult MessageBox.Show(IWin32Window owner, string text)"));
       Assert.That(labels, Has.None.EqualTo("DialogResult MessageBox.Show(string text)"));
       Assert.That(help.Signatures.All(s => s.Parameters.Count >= 2), Is.True);
       Assert.That(help.Signatures[help.ActiveSignature].Label, Is.EqualTo("DialogResult MessageBox.Show(string text, string caption)"), "a string first: not the owner overloads");

@@ -1,0 +1,406 @@
+# Microsoft.Maui.Controls.Core 10.0.20, then types only Xamarin.Forms 5.0.0.2662 has
+# Written by tests/xaml-model/types; see XamlDialect for the format.
+AbsoluteLayout:Layout;*IView;@LayoutFlags AbsoluteLayoutFlags;@LayoutBounds Rect
+flags AbsoluteLayoutFlags;None;XProportional;YProportional;WidthProportional=4;HeightProportional=8;PositionProportional=3;SizeProportional=12;All=-1
+ActivityIndicator:View;Color Color;IsRunning Boolean
+AdaptiveTrigger:StateTriggerBase;MinWindowHeight Double;MinWindowWidth Double
+Animation:Animation
+AppLinkEntry:Element;AppLinkUri Uri;Description String;IsLinkActive Boolean;KeyValues IDictionary<String,String>;Thumbnail ImageSource;Title String
+AppThemeBindingExtension;=Default;Default Object;Light Object;Dark Object
+Application:Element;MainPage Page;Resources ResourceDictionary;UserAppTheme AppTheme;+RequestedThemeChanged;+ModalPopped;+ModalPopping;+ModalPushed;+ModalPushing;+PageAppearing;+PageDisappearing
+ArcSegment:PathSegment;Point Point;Size Size;RotationAngle Double;SweepDirection SweepDirection;IsLargeArc Boolean
+ArrayExtension;=Items;Items IList;Type Type
+enum Aspect;AspectFit;AspectFill;Fill;Center
+AutomationProperties;@HelpText String;@IsInAccessibleTree Boolean?;@ExcludedWithChildren Boolean?;@LabeledBy VisualElement;@Name String
+BackButtonBehavior:BindableObject;Command ICommand;CommandParameter Object;IconOverride ImageSource;IsEnabled Boolean;IsVisible Boolean;TextOverride String
+BaseMenuItem:StyleableElement
+BaseShellItem:NavigableElement;FlyoutIcon ImageSource;Icon ImageSource;IsEnabled Boolean;Route String;Title String;IsVisible Boolean;FlyoutItemIsVisible Boolean;+Appearing;+Disappearing
+Behavior:BindableObject
+Behavior<T>:Behavior
+Behavior<TView>:Behavior
+BezierSegment:PathSegment;Point1 Point;Point2 Point;Point3 Point
+BindableLayout;@ItemsSource IEnumerable;@ItemTemplate DataTemplate;@ItemTemplateSelector DataTemplateSelector;@EmptyView Object;@EmptyViewTemplate DataTemplate
+BindableObject;BindingContext Object;+PropertyChanged;+PropertyChanging;+BindingContextChanged
+BindableProperty
+Binding:BindingBase;Converter IValueConverter;ConverterParameter Object;Path String;Source Object;UpdateSourceEventName String
+BindingBase;Mode BindingMode;StringFormat String;TargetNullValue Object;FallbackValue Object
+BindingCondition:Condition;Binding BindingBase;Value Object
+BindingExtension;=Path;Path String;Mode BindingMode;Converter IValueConverter;ConverterParameter Object;StringFormat String;Source Object;UpdateSourceEventName String;TargetNullValue Object;FallbackValue Object;TypedBinding TypedBindingBase
+enum BindingMode;Default;TwoWay;OneWay;OneWayToSource;OneTime
+Border:View;=Content;Content View;Padding Thickness;SafeAreaEdges SafeAreaEdges;StrokeShape IShape;Stroke Brush;StrokeThickness Double;StrokeDashArray DoubleCollection;StrokeDashOffset Double;StrokeLineCap PenLineCap;StrokeLineJoin PenLineJoin;StrokeMiterLimit Double
+BoundsConstraint
+BoxView:View;Color Color;CornerRadius CornerRadius
+Brush:Element
+Button:View;Padding Thickness;LineBreakMode LineBreakMode;BorderColor Color;CornerRadius Int32;BorderWidth Double;ContentLayout ButtonContentLayout;Command ICommand;CommandParameter Object;ImageSource ImageSource;Text String;TextColor Color;CharacterSpacing Double;FontAttributes FontAttributes;FontFamily String;FontSize Double;FontAutoScalingEnabled Boolean;TextTransform TextTransform;+Clicked;+Pressed;+Released
+ButtonContentLayout;Position ImagePosition;Spacing Double
+flags ButtonsMask;Primary=1;Secondary
+CarouselPage:MultiPage<ContentPage>
+CarouselView:ItemsView;Loop Boolean;PeekAreaInsets Thickness;VisibleViews ObservableCollection<View>;IsBounceEnabled Boolean;IsSwipeEnabled Boolean;IsScrollAnimated Boolean;CurrentItem Object;CurrentItemChangedCommand ICommand;CurrentItemChangedCommandParameter Object;Position Int32;PositionChangedCommand ICommand;PositionChangedCommandParameter Object;ItemsLayout LinearItemsLayout;IndicatorView IndicatorView;IsScrolling Boolean;+CurrentItemChanged;+PositionChanged
+Cell:Element;ContextActions IList<MenuItem>;IsContextActionsLegacyModeEnabled Boolean;Height Double;IsEnabled Boolean;+Appearing;+Disappearing;+ForceUpdateSizeRequested;+Tapped
+CheckBox:View;Command ICommand;CommandParameter Object;Color Color;IsChecked Boolean;+CheckedChanged
+ChildGestureRecognizer;GestureRecognizer IGestureRecognizer;+PropertyChanged
+enum ClearButtonVisibility;Never;WhileEditing
+ClickGestureRecognizer:GestureRecognizer;Command ICommand;CommandParameter Object;NumberOfClicksRequired Int32;Buttons ButtonsMask;+Clicked
+CollectionView:ReorderableItemsView
+Color
+ColumnDefinition:BindableObject;Width GridLength;+SizeChanged
+ColumnDefinitionCollection:DefinitionCollection<ColumnDefinition>;*ColumnDefinition
+CommandMapper;Chained CommandMapper
+CommandMapper<TVirtualView,IElementHandler>:CommandMapper
+CommandMapper<TVirtualView,TViewHandler>:CommandMapper
+CommandMapper<TVirtualView>:CommandMapper<TVirtualView,IElementHandler>
+CompareStateTrigger:StateTriggerBase;Property Object;Value Object
+CompositeTransform:Transform;CenterX Double;CenterY Double;ScaleX Double;ScaleY Double;SkewX Double;SkewY Double;Rotation Double;TranslateX Double;TranslateY Double
+CompressedLayout;@IsHeadless Boolean
+Condition
+Constraint
+ConstraintExpression;Constant Double;ElementName String;Factor Double;Property String;Type ConstraintType
+enum ConstraintType;RelativeToParent;RelativeToView;Constant
+ContentPage:TemplatedPage;=Content;Content View;HideSoftInputOnTapped Boolean;SafeAreaEdges SafeAreaEdges
+ContentPresenter:Layout;CascadeInputTransparent Boolean;Content View;Padding Thickness
+ContentView:TemplatedView;=Content;Content View;SafeAreaEdges SafeAreaEdges
+ControlTemplate:ElementTemplate
+CornerRadius;TopLeft Double;TopRight Double;BottomLeft Double;BottomRight Double
+DataPackage;Image ImageSource;Text String
+DataPackagePropertySet
+DataTemplate:ElementTemplate;Bindings IDictionary<BindableProperty,BindingBase>;Values IDictionary<BindableProperty,Object>
+DataTemplateExtension;=TypeName;TypeName String
+DataTemplateSelector:DataTemplate
+DataTrigger:TriggerBase;=Setters;Binding BindingBase;Setters IList<Setter>;Value Object;TargetType Type
+DatePicker:View;Date DateTime?;Format String;MaximumDate DateTime?;MinimumDate DateTime?;TextColor Color;CharacterSpacing Double;FontAttributes FontAttributes;FontFamily String;FontSize Double;FontAutoScalingEnabled Boolean;IsOpen Boolean;+DateSelected;+Opened;+Closed
+DefinitionCollection<ColumnDefinition>;*ColumnDefinition;+ItemSizeChanged
+DefinitionCollection<RowDefinition>;*RowDefinition;+ItemSizeChanged
+DeviceStateTrigger:StateTriggerBase;Device String
+DisplayDensityRequest:RetrievePlatformValueRequest<Single>
+DisplayRotationStateTrigger:StateTriggerBase;Rotation DisplayRotation
+DoubleCollection:ObservableCollection<Double>;*Double
+DragGestureRecognizer:GestureRecognizer;CanDrag Boolean;DropCompletedCommand ICommand;DropCompletedCommandParameter Object;DragStartingCommand ICommand;DragStartingCommandParameter Object;+DropCompleted;+DragStarting
+DropGestureRecognizer:GestureRecognizer;AllowDrop Boolean;DragOverCommand ICommand;DragOverCommandParameter Object;DragLeaveCommand ICommand;DragLeaveCommandParameter Object;DropCommand ICommand;DropCommandParameter Object;+DragLeave;+DragOver;+Drop
+DynamicResourceExtension;=Key;Key String
+Editor:InputView;AutoSize EditorAutoSizeOption;HorizontalTextAlignment TextAlignment;VerticalTextAlignment TextAlignment;+Completed
+enum EditorAutoSizeOption;Disabled;TextChanges
+Effect
+Element:BindableObject;AutomationId String;ClassId String;Effects IList<Effect>;StyleId String;LogicalChildren ReadOnlyCollection<Element>;Parent Element;EffectControlProvider IEffectControlProvider;Handler IElementHandler;+ChildAdded;+ChildRemoved;+DescendantAdded;+DescendantRemoved;+ParentChanging;+ParentChanged;+HandlerChanging;+HandlerChanged
+ElementTemplate;LoadTemplate Func<Object>
+Ellipse:Shape
+EllipseGeometry:Geometry;Center Point;RadiusX Double;RadiusY Double
+EmbeddedFont;FontName String;ResourceStream Stream
+EmbeddedFontLoader
+Entry:InputView;HorizontalTextAlignment TextAlignment;VerticalTextAlignment TextAlignment;IsPassword Boolean;ReturnType ReturnType;ReturnCommand ICommand;ReturnCommandParameter Object;ClearButtonVisibility ClearButtonVisibility;+Completed
+EntryCell:Cell;HorizontalTextAlignment TextAlignment;VerticalTextAlignment TextAlignment;Keyboard Keyboard;Label String;LabelColor Color;Placeholder String;Text String;+Completed
+EventTrigger:TriggerBase;=Actions;Actions IList<TriggerAction>;Event String
+FileImageSource:ImageSource;File String
+FileImageSourceService:ImageSourceService;Logger ILogger
+enum FillRule;EvenOdd;Nonzero
+enum FlexAlignContent;Stretch=1;Center;Start;End;SpaceBetween;SpaceAround;SpaceEvenly
+enum FlexAlignItems;Stretch=1;Center;Start;End
+enum FlexAlignSelf;Auto;Stretch;Center;Start;End
+FlexBasis;Length Single
+enum FlexDirection;Column=2;ColumnReverse;Row=0;RowReverse
+enum FlexJustify;Start=3;Center=2;End=4;SpaceBetween;SpaceAround;SpaceEvenly
+FlexLayout:Layout;=Children;*IView;Direction FlexDirection;JustifyContent FlexJustify;AlignContent FlexAlignContent;AlignItems FlexAlignItems;Position FlexPosition;Wrap FlexWrap;@Order Int32;@Grow Single;@Shrink Single;@AlignSelf FlexAlignSelf;@Basis FlexBasis
+enum FlexPosition;Relative;Absolute
+enum FlexWrap;NoWrap;Wrap;Reverse
+enum FlowDirection;MatchParent;LeftToRight;RightToLeft
+FlyoutBase:Element;@ContextFlyout FlyoutBase
+enum FlyoutBehavior;Disabled;Flyout;Locked
+enum FlyoutDisplayOptions;AsSingleItem;AsMultipleItems
+enum FlyoutHeaderBehavior;Default;Fixed;Scroll;CollapseOnScroll
+FlyoutItem:ShellItem;@IsVisible Boolean
+enum FlyoutLayoutBehavior;Default;SplitOnLandscape;Split;Popover;SplitOnPortrait
+FlyoutPage:Page;=Detail;Detail Page;IsGestureEnabled Boolean;IsPresented Boolean;Flyout Page;FlyoutLayoutBehavior FlyoutLayoutBehavior;+IsPresentedChanged;+BackButtonPressed
+FocusRequest:RetrievePlatformValueRequest<Boolean>;IsFocused Boolean
+flags FontAttributes;None;Bold;Italic
+FontFile;FileName String;Extension String;PostScriptName String
+FontImageExtension:FontImageSource
+FontImageSource:ImageSource;=Glyph;Color Color;FontFamily String;Glyph String;Size Double;FontAutoScalingEnabled Boolean
+FormattedString:Element;=Spans;Spans IList<Span>
+Frame:ContentView;=Content;HasShadow Boolean;BorderColor Color;CornerRadius Single
+Geometry:BindableObject
+GeometryCollection:ObservableCollection<Geometry>;*Geometry
+GeometryGroup:Geometry;=Children;Children GeometryCollection;FillRule FillRule;+InvalidateGeometryRequested
+GestureElement:Element;GestureRecognizers IList<IGestureRecognizer>
+GestureRecognizer:Element
+GradientBrush:Brush;=GradientStops;GradientStops GradientStopCollection;+InvalidateGradientBrushRequested
+GradientPaint:Paint;GradientStops PaintGradientStop[];StartColor Color;EndColor Color
+GradientStop:Element;Color Color;Offset Single
+GradientStopCollection:ObservableCollection<GradientStop>;*GradientStop
+GraphicsView:View;Drawable IDrawable;+StartHoverInteraction;+MoveHoverInteraction;+EndHoverInteraction;+StartInteraction;+DragInteraction;+EndInteraction;+CancelInteraction
+Grid:Layout;=Children;*IView;ColumnDefinitions ColumnDefinitionCollection;RowDefinitions RowDefinitionCollection;RowSpacing Double;ColumnSpacing Double;@Column Int32;@ColumnSpan Int32;@Row Int32;@RowSpan Int32
+GridItemsLayout:ItemsLayout;Span Int32;VerticalItemSpacing Double;HorizontalItemSpacing Double;Orientation ItemsLayoutOrientation
+GridLength;Value Double
+GroupableItemsView:SelectableItemsView;IsGrouped Boolean;GroupHeaderTemplate DataTemplate;GroupFooterTemplate DataTemplate
+enum HandlerDisconnectPolicy;Automatic;Manual
+HandlerProperties;@DisconnectPolicy HandlerDisconnectPolicy
+enum HorizontalAlignment;Left;Center;Right;Justified
+HorizontalStackLayout:StackBase;=Children;*IView
+HtmlWebViewSource:WebViewSource;BaseUrl String;Html String
+HybridWebView:View;DefaultFile String;HybridRoot String;+RawMessageReceived;+WebViewInitializing;+WebViewInitialized;+WebResourceRequested
+HybridWebViewRawMessage;Message String
+IBindableLayout;Children IList
+IDrawable
+IEffectControlProvider
+IElementHandler
+IFont
+IGestureRecognizer
+IImage
+IItemsLayout
+IMenuBarItem;*IMenuElement
+IMenuElement
+IMultiValueConverter
+IPattern
+IRelativeList<View>;*View
+IShape
+ISwipeItem;IsVisible Boolean;Command ICommand;CommandParameter Object;+Invoked
+ITitleBar;PassthroughElements IList<IView>
+IValueConverter
+IView;IsFocused Boolean;Frame Rect;Handler IViewHandler
+IViewHandler;HasContainer Boolean
+IVisual
+Image:View;Aspect Aspect;IsOpaque Boolean;IsAnimationPlaying Boolean;Source ImageSource
+ImageButton:View;BorderColor Color;CornerRadius Int32;BorderWidth Double;Aspect Aspect;IsOpaque Boolean;Command ICommand;CommandParameter Object;Source ImageSource;Padding Thickness;+Clicked;+Pressed;+Released
+ImageCell:TextCell;ImageSource ImageSource
+ImagePaint:Paint;Image IImage
+enum ImagePosition;Left;Top;Right;Bottom
+ImageSource:Element
+ImageSourceService;Logger ILogger
+ImageSourceServiceLoadResult
+enum IndicatorShape;Circle;Square
+IndicatorView:TemplatedView;=IndicatorLayout;IndicatorsShape IndicatorShape;IndicatorLayout IBindableLayout;Position Int32;Count Int32;MaximumVisible Int32;IndicatorTemplate DataTemplate;HideSingle Boolean;IndicatorColor Color;SelectedIndicatorColor Color;IndicatorSize Double;ItemsSource IEnumerable
+InputView:View;MaxLength Int32;Text String;Keyboard Keyboard;IsSpellCheckEnabled Boolean;IsTextPredictionEnabled Boolean;IsReadOnly Boolean;Placeholder String;PlaceholderColor Color;TextColor Color;CharacterSpacing Double;TextTransform TextTransform;CursorPosition Int32;SelectionLength Int32;FontAttributes FontAttributes;FontFamily String;FontSize Double;FontAutoScalingEnabled Boolean;+TextChanged
+enum ItemSizingStrategy;MeasureAllItems;MeasureFirstItem
+ItemsLayout:BindableObject;SnapPointsAlignment SnapPointsAlignment;SnapPointsType SnapPointsType
+enum ItemsLayoutOrientation;Vertical;Horizontal
+enum ItemsUpdatingScrollMode;KeepItemsInView;KeepScrollOffset;KeepLastItemInView
+ItemsView:View;EmptyView Object;EmptyViewTemplate DataTemplate;ItemsSource IEnumerable;RemainingItemsThresholdReachedCommand ICommand;RemainingItemsThresholdReachedCommandParameter Object;HorizontalScrollBarVisibility ScrollBarVisibility;VerticalScrollBarVisibility ScrollBarVisibility;RemainingItemsThreshold Int32;ItemTemplate DataTemplate;ItemsUpdatingScrollMode ItemsUpdatingScrollMode;+ScrollToRequested;+Scrolled;+RemainingItemsThresholdReached
+ItemsView<Cell>:View;ItemsSource IEnumerable;ItemTemplate DataTemplate
+ItemsView<TVisual>:View;ItemsSource IEnumerable;ItemTemplate DataTemplate
+Keyboard
+KeyboardAccelerator:BindableObject;Modifiers KeyboardAcceleratorModifiers;Key String
+flags KeyboardAcceleratorModifiers;None;Shift;Ctrl;Alt=4;Cmd=8;Windows=16
+Label:View;=Text;TextTransform TextTransform;FormattedText FormattedString;HorizontalTextAlignment TextAlignment;LineBreakMode LineBreakMode;Text String;TextColor Color;CharacterSpacing Double;VerticalTextAlignment TextAlignment;FontAttributes FontAttributes;TextDecorations TextDecorations;FontFamily String;FontSize Double;FontAutoScalingEnabled Boolean;LineHeight Double;MaxLines Int32;Padding Thickness;TextType TextType
+Layout:View;=Children;*IView;Children IList<IView>;IsClippedToBounds Boolean;Padding Thickness;SafeAreaEdges SafeAreaEdges;IgnoreSafeArea Boolean;CascadeInputTransparent Boolean
+Layout<T>:Layout;=Children;Children IList<T>
+Layout<View>:Layout;=Children;Children IList<View>
+flags LayoutAlignment;Start;Center;End;Fill
+LayoutOptions;Alignment LayoutAlignment;Expands Boolean
+Line:Shape;X1 Double;Y1 Double;X2 Double;Y2 Double
+enum LineBreakMode;NoWrap;WordWrap;CharacterWrap;HeadTruncation;TailTruncation;MiddleTruncation
+LineGeometry:Geometry;StartPoint Point;EndPoint Point
+LineSegment:PathSegment;Point Point
+LinearGradientBrush:GradientBrush;StartPoint Point;EndPoint Point
+LinearGradientPaint:GradientPaint;StartPoint Point;EndPoint Point
+LinearItemsLayout:ItemsLayout;ItemSpacing Double;Orientation ItemsLayoutOrientation
+ListView:ItemsView<Cell>;Footer Object;FooterTemplate DataTemplate;GroupDisplayBinding BindingBase;GroupHeaderTemplate DataTemplate;GroupShortNameBinding BindingBase;HasUnevenRows Boolean;Header Object;HeaderTemplate DataTemplate;IsGroupingEnabled Boolean;IsPullToRefreshEnabled Boolean;IsRefreshing Boolean;RefreshCommand ICommand;RowHeight Int32;SelectedItem Object;SelectionMode ListViewSelectionMode;SeparatorColor Color;RefreshControlColor Color;SeparatorVisibility SeparatorVisibility;HorizontalScrollBarVisibility ScrollBarVisibility;VerticalScrollBarVisibility ScrollBarVisibility;RefreshAllowed Boolean;CachingStrategy ListViewCachingStrategy;+ItemAppearing;+ItemDisappearing;+ItemSelected;+ItemTapped;+Scrolled;+Refreshing;+ScrollToRequested
+flags ListViewCachingStrategy;RetainElement;RecycleElement;RecycleElementAndDataTemplate=3
+enum ListViewSelectionMode;None;Single
+LockableObservableListWrapper;*String;IsLocked Boolean
+enum MasterBehavior;Default;SplitOnLandscape;Split;Popover;SplitOnPortrait
+MasterDetailPage:FlyoutPage;Master Page;MasterBounds Rectangle;MasterBehavior MasterBehavior
+Matrix;M11 Double;M12 Double;M21 Double;M22 Double;OffsetX Double;OffsetY Double
+MatrixTransform:Transform;Matrix Matrix
+Menu:BaseMenuItem;*Menu;Text String;Items ObservableCollection<MenuItem>
+MenuBar:Element;*IMenuBarItem;IsEnabled Boolean
+MenuBarItem:BaseMenuItem;*IMenuElement;Priority Int32;IsEnabled Boolean;Text String
+MenuFlyout:FlyoutBase;*IMenuElement
+MenuFlyoutItem:MenuItem;KeyboardAccelerators IList<KeyboardAccelerator>
+MenuFlyoutSeparator:MenuFlyoutItem
+MenuFlyoutSubItem:MenuFlyoutItem;*IMenuElement
+MenuItem:BaseMenuItem;Command ICommand;CommandParameter Object;IconImageSource ImageSource;IsDestructive Boolean;Text String;IsEnabled Boolean;+Clicked
+MenuItemCollection;*MenuItem
+MessagingCenter
+MultiBinding:BindingBase;=Bindings;Converter IMultiValueConverter;ConverterParameter Object;Bindings IList<BindingBase>
+MultiPage<ContentPage>:Page;=Children;ItemsSource IEnumerable;ItemTemplate DataTemplate;SelectedItem Object;CurrentPage ContentPage;Children IList<ContentPage>;+CurrentPageChanged;+PagesChanged
+MultiPage<Page>:Page;=Children;ItemsSource IEnumerable;ItemTemplate DataTemplate;SelectedItem Object;CurrentPage Page;Children IList<Page>;+CurrentPageChanged;+PagesChanged
+MultiPage<T>:Page;=Children;ItemsSource IEnumerable;ItemTemplate DataTemplate;SelectedItem Object;CurrentPage T;Children IList<T>;+CurrentPageChanged;+PagesChanged
+MultiTrigger:TriggerBase;=Setters;Conditions IList<Condition>;Setters IList<Setter>;TargetType Type
+NavigableElement:StyleableElement
+NavigationPage:Page;BarBackgroundColor Color;BarBackground Brush;BarTextColor Color;@BackButtonTitle String;@HasBackButton Boolean;@HasNavigationBar Boolean;@TitleIconImageSource ImageSource;@TitleView View;@IconColor Color;+Popped;+PoppedToRoot;+Pushed
+NullEffect:Effect
+NullExtension
+On;=Value;Platform IList<String>;Value Object
+OnIdiom<T>;Phone T;Tablet T;Desktop T;TV T;Watch T;Default T
+OnIdiomExtension;=Default;Default Object;Phone Object;Tablet Object;Desktop Object;TV Object;Watch Object;Converter IValueConverter;ConverterParameter Object
+OnPlatform<T>;=Platforms;Platforms IList<On>;Default T
+OnPlatformExtension;=Default;Default Object;Android Object;iOS Object;MacCatalyst Object;Tizen Object;UWP Object;WinUI Object;Converter IValueConverter;ConverterParameter Object
+OpenGLView:View;HasRenderLoop Boolean;OnDisplay Action<Rectangle>;+DisplayRequested
+OrientationStateTrigger:StateTriggerBase;Orientation DisplayOrientation
+Page:VisualElement;BackgroundImageSource ImageSource;IconImageSource ImageSource;IsBusy Boolean;Padding Thickness;Title String;ToolbarItems IList<ToolbarItem>;MenuBarItems IList<MenuBarItem>;ContainerArea Rect;IgnoresContainerArea Boolean;InternalChildren ObservableCollection<Element>;+LayoutChanged;+Appearing;+Disappearing;+NavigatedTo;+NavigatingFrom;+NavigatedFrom
+Paint;BackgroundColor Color;ForegroundColor Color
+PanGestureRecognizer:GestureRecognizer;TouchPoints Int32;+PanUpdated
+Path:Shape;Data Geometry;RenderTransform Transform
+PathBuilder
+PathF;PlatformPath Object
+PathFigure:BindableObject;=Segments;Segments PathSegmentCollection;StartPoint Point;IsClosed Boolean;IsFilled Boolean
+PathFigureCollection:ObservableCollection<PathFigure>;*PathFigure
+PathGeometry:Geometry;=Figures;Figures PathFigureCollection;FillRule FillRule
+PathSegment:BindableObject
+PathSegmentCollection:ObservableCollection<PathSegment>;*PathSegment
+PatternPaint:Paint;Pattern IPattern
+enum PenLineCap;Flat;Square;Round
+enum PenLineJoin;Miter;Bevel;Round
+PersistedState:Dictionary<String,String>
+Picker:View;FontAttributes FontAttributes;FontFamily String;FontSize Double;FontAutoScalingEnabled Boolean;Items IList<String>;ItemsSource IList;SelectedIndex Int32;SelectedItem Object;TextColor Color;CharacterSpacing Double;Title String;TitleColor Color;HorizontalTextAlignment TextAlignment;VerticalTextAlignment TextAlignment;ItemDisplayBinding BindingBase;IsOpen Boolean;+SelectedIndexChanged;+Opened;+Closed
+PinchGestureRecognizer:GestureRecognizer;+PinchUpdated
+PlatformBehavior<TView,Object>:Behavior<TView>
+PlatformBehavior<TView,TPlatformView>:Behavior<TView>
+PlatformBehavior<TView>:PlatformBehavior<TView,Object>
+PlatformWebViewProcessTerminatedEventArgs
+Point;X Double;Y Double
+PointCollection:ObservableCollection<Point>;*Point
+PointerGestureRecognizer:GestureRecognizer;PointerEnteredCommand ICommand;PointerEnteredCommandParameter Object;PointerExitedCommand ICommand;PointerExitedCommandParameter Object;PointerMovedCommand ICommand;PointerMovedCommandParameter Object;PointerPressedCommand ICommand;PointerPressedCommandParameter Object;PointerReleasedCommand ICommand;PointerReleasedCommandParameter Object;Buttons ButtonsMask;+PointerEntered;+PointerExited;+PointerMoved;+PointerPressed;+PointerReleased
+PolyBezierSegment:PathSegment;Points PointCollection
+PolyLineSegment:PathSegment;Points PointCollection
+PolyQuadraticBezierSegment:PathSegment;Points PointCollection
+Polygon:Shape;Points PointCollection;FillRule FillRule
+Polyline:Shape;Points PointCollection;FillRule FillRule
+flags PresentationMode;NotAnimated=1;Animated;Modal=4;ModalAnimated=6;ModalNotAnimated=5
+ProgressBar:View;ProgressColor Color;Progress Double
+PropertyCondition:Condition;Property BindableProperty;Value Object
+PropertyMapper;Chained IPropertyMapper[]
+PropertyMapper<TVirtualView,IElementHandler>:PropertyMapper
+PropertyMapper<TVirtualView,TViewHandler>:PropertyMapper
+PropertyMapper<TVirtualView>:PropertyMapper<TVirtualView,IElementHandler>
+QuadraticBezierSegment:PathSegment;Point1 Point;Point2 Point
+RadialGradientBrush:GradientBrush;Center Point;Radius Double
+RadialGradientPaint:GradientPaint;Center Point;Radius Double
+RadioButton:TemplatedView;Content Object;Value Object;IsChecked Boolean;GroupName String;TextColor Color;CharacterSpacing Double;TextTransform TextTransform;FontAttributes FontAttributes;FontFamily String;FontSize Double;FontAutoScalingEnabled Boolean;BorderWidth Double;BorderColor Color;CornerRadius Int32;+CheckedChanged
+RadioButtonGroup;@GroupName String;@SelectedValue Object
+Rect;X Double;Y Double;Width Double;Height Double;Top Double;Bottom Double;Right Double;Left Double;Size Size;Location Point
+Rectangle:Shape;RadiusX Double;RadiusY Double
+RectangleGeometry:Geometry;Rect Rect
+ReferenceExtension;=Name;Name String
+RefreshView:ContentView;=Content;IsRefreshing Boolean;Command ICommand;CommandParameter Object;RefreshColor Color;IsRefreshEnabled Boolean;+Refreshing
+enum RelativeBindingSourceMode;TemplatedParent=1;Self;FindAncestor;FindAncestorBindingContext
+RelativeLayout:Layout<View>;Children IRelativeList<View>;@BoundsConstraint BoundsConstraint;@HeightConstraint Constraint;@WidthConstraint Constraint;@XConstraint Constraint;@YConstraint Constraint
+RelativeSourceExtension;=Mode;Mode RelativeBindingSourceMode;AncestorLevel Int32;AncestorType Type
+ReorderableItemsView:GroupableItemsView;CanMixGroups Boolean;CanReorderItems Boolean;+ReorderCompleted
+ResourceDictionary;Source Uri;MergedDictionaries ICollection<ResourceDictionary>;Keys ICollection<String>;Values ICollection<Object>
+RetrievePlatformValueRequest<Boolean>
+RetrievePlatformValueRequest<Single>
+RetrievePlatformValueRequest<T>
+enum ReturnType;Default;Done;Go;Next;Search;Send
+RotateTransform:Transform;Angle Double;CenterX Double;CenterY Double
+RoundRectangle:Shape;CornerRadius CornerRadius
+RoundRectangleGeometry:GeometryGroup;Rect Rect;CornerRadius CornerRadius
+Routing;@Route String
+RowDefinition:BindableObject;Height GridLength;+SizeChanged
+RowDefinitionCollection:DefinitionCollection<RowDefinition>;*RowDefinition
+SafeAreaEdges;Left SafeAreaRegions;Top SafeAreaRegions;Right SafeAreaRegions;Bottom SafeAreaRegions
+flags SafeAreaRegions;None;SoftInput;Container;Default=-1;All=32768
+ScaleTransform:Transform;ScaleX Double;ScaleY Double;CenterX Double;CenterY Double
+enum ScrollBarVisibility;Default;Always;Never
+enum ScrollMode;Disabled;Enabled;Auto
+enum ScrollOrientation;Vertical;Horizontal;Both;Neither
+ScrollView:Layout;=Content;LayoutAreaOverride Rect;Content View;CascadeInputTransparent Boolean;Padding Thickness;Orientation ScrollOrientation;HorizontalScrollBarVisibility ScrollBarVisibility;VerticalScrollBarVisibility ScrollBarVisibility;SafeAreaEdges SafeAreaEdges;+ScrollToRequested;+Scrolled
+SearchBar:InputView;ReturnType ReturnType;CancelButtonColor Color;SearchIconColor Color;HorizontalTextAlignment TextAlignment;VerticalTextAlignment TextAlignment;SearchCommand ICommand;SearchCommandParameter Object;+SearchButtonPressed
+enum SearchBoxVisibility;Hidden;Collapsible;Expanded
+SearchHandler:BindableObject;Keyboard Keyboard;HorizontalTextAlignment TextAlignment;VerticalTextAlignment TextAlignment;TextColor Color;TextTransform TextTransform;CancelButtonColor Color;FontAttributes FontAttributes;FontFamily String;CharacterSpacing Double;FontSize Double;FontAutoScalingEnabled Boolean;PlaceholderColor Color;Placeholder String;BackgroundColor Color;AutomationId String;ClearIcon ImageSource;ClearIconHelpText String;ClearIconName String;ClearPlaceholderCommand ICommand;ClearPlaceholderCommandParameter Object;ClearPlaceholderEnabled Boolean;ClearPlaceholderHelpText String;ClearPlaceholderIcon ImageSource;ClearPlaceholderName String;Command ICommand;CommandParameter Object;DisplayMemberName String;IsSearchEnabled Boolean;ItemsSource IEnumerable;ItemTemplate DataTemplate;Query String;QueryIcon ImageSource;QueryIconHelpText String;QueryIconName String;SearchBoxVisibility SearchBoxVisibility;ShowsResults Boolean;+Focused;+Unfocused;+FocusChangeRequested
+SelectableItemsView:StructuredItemsView;SelectedItem Object;SelectedItems IList<Object>;SelectionChangedCommand ICommand;SelectionChangedCommandParameter Object;SelectionMode SelectionMode;+SelectionChanged
+enum SelectionMode;None;Single;Multiple
+enum SemanticHeadingLevel;None;Level1;Level2;Level3;Level4;Level5;Level6;Level7;Level8;Level9
+SemanticProperties;@Description String;@Hint String;@HeadingLevel SemanticHeadingLevel
+Semantics;Description String;Hint String;HeadingLevel SemanticHeadingLevel
+enum SeparatorVisibility;Default;None
+Setter;=Value;TargetName String;Property BindableProperty;Value Object
+Shadow:Element;Radius Single;Opacity Single;Brush Brush;Offset Point
+Shape:View;Fill Brush;Stroke Brush;StrokeThickness Double;StrokeDashArray DoubleCollection;StrokeDashOffset Double;StrokeLineCap PenLineCap;StrokeLineJoin PenLineJoin;StrokeMiterLimit Double;Aspect Stretch
+ShapeDrawable
+Shell:Page;=Items;FlyoutVerticalScrollMode ScrollMode;FlyoutIcon ImageSource;CurrentItem ShellItem;FlyoutBackgroundImage ImageSource;FlyoutBackgroundImageAspect Aspect;FlyoutBackgroundColor Color;FlyoutBackground Brush;FlyoutBackdrop Brush;FlyoutWidth Double;FlyoutHeight Double;FlyoutBehavior FlyoutBehavior;FlyoutHeader Object;FlyoutFooter Object;FlyoutHeaderBehavior FlyoutHeaderBehavior;FlyoutHeaderTemplate DataTemplate;FlyoutFooterTemplate DataTemplate;FlyoutIsPresented Boolean;Items IList<ShellItem>;ItemTemplate DataTemplate;MenuItemTemplate DataTemplate;FlyoutContent Object;FlyoutContentTemplate DataTemplate;@FlyoutItemIsVisible Boolean;@MenuItemTemplate DataTemplate;@ItemTemplate DataTemplate;@BackButtonBehavior BackButtonBehavior;@PresentationMode PresentationMode;@FlyoutBehavior FlyoutBehavior;@FlyoutWidth Double;@FlyoutHeight Double;@NavBarIsVisible Boolean;@NavBarVisibilityAnimationEnabled Boolean;@NavBarHasShadow Boolean;@SearchHandler SearchHandler;@TabBarIsVisible Boolean;@TitleView View;@BackgroundColor Color;@DisabledColor Color;@ForegroundColor Color;@TabBarBackgroundColor Color;@TabBarDisabledColor Color;@TabBarForegroundColor Color;@TabBarTitleColor Color;@TabBarUnselectedColor Color;@TitleColor Color;@UnselectedColor Color;@FlyoutBackdrop Brush;+Navigated;+Navigating
+ShellContent:BaseShellItem;=Content;MenuItems MenuItemCollection;Content Object;ContentTemplate DataTemplate
+ShellGroupItem:BaseShellItem;FlyoutDisplayOptions FlyoutDisplayOptions
+ShellItem:ShellGroupItem;=Items;CurrentItem ShellSection;Items IList<ShellSection>
+ShellNavigationQueryParameters;Keys ICollection<String>;Values ICollection<Object>
+ShellNavigationState;Location Uri
+ShellSection:ShellGroupItem;=Items;CurrentItem ShellContent;Items IList<ShellContent>
+Size;Width Double;Height Double
+SkewTransform:Transform;AngleX Double;AngleY Double;CenterX Double;CenterY Double
+Slider:View;MinimumTrackColor Color;MaximumTrackColor Color;ThumbColor Color;ThumbImageSource ImageSource;DragStartedCommand ICommand;DragCompletedCommand ICommand;Maximum Double;Minimum Double;Value Double;+ValueChanged;+DragStarted;+DragCompleted
+enum SnapPointsAlignment;Start;Center;End
+enum SnapPointsType;None;Mandatory;MandatorySingle
+SolidColorBrush:Brush;=Color;Color Color
+SolidPaint:Paint;Color Color
+Span:GestureElement;=Text;Style Style;BackgroundColor Color;TextColor Color;CharacterSpacing Double;TextTransform TextTransform;Text String;FontAttributes FontAttributes;FontFamily String;FontSize Double;FontAutoScalingEnabled Boolean;TextDecorations TextDecorations;LineHeight Double
+StackBase:Layout;*IView;Spacing Double
+StackLayout:StackBase;*IView;Orientation StackOrientation
+enum StackOrientation;Vertical;Horizontal
+StandardTextAttributes;Font IFont;FontSize Single;HorizontalAlignment HorizontalAlignment;Margin Single;TextFontColor Color;VerticalAlignment VerticalAlignment
+StateTrigger:StateTriggerBase;IsActive Boolean
+StateTriggerBase:BindableObject;+IsActiveChanged
+StaticExtension;=Member;Member String
+StaticResourceExtension;=Key;Key String
+Stepper:View;Increment Double;Maximum Double;Minimum Double;Value Double;+ValueChanged
+StreamImageSource:ImageSource;Stream Func<CancellationToken,Task<Stream>>
+StreamImageSourceService:ImageSourceService;Logger ILogger
+enum Stretch;None;Fill;Uniform;UniformToFill
+StructuredItemsView:ItemsView;Header Object;HeaderTemplate DataTemplate;Footer Object;FooterTemplate DataTemplate;ItemsLayout IItemsLayout;ItemSizingStrategy ItemSizingStrategy
+Style;=Setters;ApplyToDerivedTypes Boolean;BasedOn Style;BaseResourceKey String;Behaviors IList<Behavior>;CanCascade Boolean;Class String;Setters IList<Setter>;Triggers IList<TriggerBase>;TargetType Type
+StyleSheetExtension;=Style;Style String;Source Uri
+StyleableElement:Element;Style Style;StyleClass IList<String>;class IList<String>
+enum SweepDirection;CounterClockwise;Clockwise
+enum SwipeBehaviorOnInvoked;Auto;Close;RemainOpen
+flags SwipeDirection;Right=1;Left;Up=4;Down=8
+SwipeGestureRecognizer:GestureRecognizer;Command ICommand;CommandParameter Object;Direction SwipeDirection;Threshold UInt32;+Swiped
+SwipeItem:MenuItem;BackgroundColor Color;IsVisible Boolean;+Invoked
+SwipeItemView:ContentView;=Content;Command ICommand;CommandParameter Object;+Invoked
+SwipeItems:Element;*ISwipeItem;Mode SwipeMode;SwipeBehaviorOnInvoked SwipeBehaviorOnInvoked;+CollectionChanged
+enum SwipeMode;Reveal;Execute
+SwipeView:ContentView;=Content;Threshold Double;LeftItems SwipeItems;RightItems SwipeItems;TopItems SwipeItems;BottomItems SwipeItems;+SwipeStarted;+SwipeChanging;+SwipeEnded;+OpenRequested;+CloseRequested
+Switch:View;OnColor Color;OffColor Color;ThumbColor Color;IsToggled Boolean;+Toggled
+SwitchCell:Cell;OnColor Color;On Boolean;Text String;+OnChanged
+Tab:ShellSection
+TabBar:ShellItem
+TabbedPage:MultiPage<Page>;=Children;BarBackgroundColor Color;BarBackground Brush;BarTextColor Color;UnselectedTabColor Color;SelectedTabColor Color
+enum TableIntent;Menu;Settings;Form;Data
+TableModel;+ItemLongPressed;+ItemSelected
+TableRoot:TableSectionBase<TableSection>;*TableSection
+TableSection:TableSectionBase<Cell>;*Cell
+TableSectionBase:BindableObject;Title String;TextColor Color
+TableSectionBase<Cell>:TableSectionBase;*Cell;+CollectionChanged
+TableSectionBase<T>:TableSectionBase;*T;+CollectionChanged
+TableSectionBase<TableSection>:TableSectionBase;*TableSection;+CollectionChanged
+TableView:View;=Root;HasUnevenRows Boolean;Intent TableIntent;Root TableRoot;RowHeight Int32;Model TableModel;+ModelChanged
+TapGestureRecognizer:GestureRecognizer;Command ICommand;CommandParameter Object;NumberOfTapsRequired Int32;Buttons ButtonsMask;+Tapped
+TemplateBinding:BindingBase;Converter IValueConverter;ConverterParameter Object;Path String
+TemplateBindingExtension;=Path;Path String;Mode BindingMode;Converter IValueConverter;ConverterParameter Object;StringFormat String;TypedBinding TypedBindingBase
+TemplatedPage:Page;ControlTemplate ControlTemplate
+TemplatedView:Layout;IsClippedToBounds Boolean;ControlTemplate ControlTemplate;CascadeInputTransparent Boolean;Padding Thickness
+enum TextAlignment;Start;Center;End;Justify
+TextCell:Cell;Command ICommand;CommandParameter Object;Detail String;DetailColor Color;Text String;TextColor Color
+flags TextDecorations;None;Underline;Strikethrough
+enum TextTransform;None;Default;Lowercase;Uppercase
+enum TextType;Text;Html
+Thickness;Left Double;Top Double;Right Double;Bottom Double
+TimePicker:View;Format String;TextColor Color;CharacterSpacing Double;Time TimeSpan?;FontAttributes FontAttributes;FontFamily String;FontSize Double;FontAutoScalingEnabled Boolean;IsOpen Boolean;+TimeSelected;+Opened;+Closed
+TitleBar:TemplatedView;Icon ImageSource;LeadingContent IView;Title String;Subtitle String;Content IView;TrailingContent IView;ForegroundColor Color;PassthroughElements IList<IView>
+ToolTip;Content Object
+ToolTipProperties;@Text Object
+ToolbarItem:MenuItem;Order ToolbarItemOrder;Priority Int32
+enum ToolbarItemOrder;Default;Primary;Secondary
+Transform:BindableObject;Value Matrix
+TransformCollection:ObservableCollection<Transform>;*Transform
+TransformGroup:Transform;=Children;Children TransformCollection
+TranslateTransform:Transform;X Double;Y Double
+Trigger:TriggerBase;=Setters;Property BindableProperty;Setters IList<Setter>;Value Object;TargetType Type
+TriggerAction
+TriggerBase:BindableObject;EnterActions IList<TriggerAction>;ExitActions IList<TriggerAction>
+TypeExtension;=TypeName;TypeName String
+TypedBindingBase:BindingBase;Converter IValueConverter;ConverterParameter Object;Source Object;UpdateSourceEventName String
+UriImageSource:ImageSource;CacheValidity TimeSpan;CachingEnabled Boolean;Uri Uri
+UriImageSourceService:ImageSourceService;Logger ILogger
+UrlWebViewSource:WebViewSource;Url String
+enum VerticalAlignment;Top;Center;Bottom
+VerticalStackLayout:StackBase;=Children;*IView
+View:VisualElement;GestureRecognizers IList<IGestureRecognizer>;HorizontalOptions LayoutOptions;Margin Thickness;VerticalOptions LayoutOptions
+ViewCell:Cell;=View;View View
+VisualElement:NavigableElement;Visual IVisual;FlowDirection FlowDirection;AnchorX Double;AnchorY Double;BackgroundColor Color;Background Brush;Behaviors IList<Behavior>;HeightRequest Double;InputTransparent Boolean;IsEnabled Boolean;IsVisible Boolean;MinimumHeightRequest Double;MinimumWidthRequest Double;MaximumHeightRequest Double;MaximumWidthRequest Double;Opacity Double;Rotation Double;RotationX Double;RotationY Double;Scale Double;ScaleX Double;ScaleY Double;TranslationX Double;TranslationY Double;Triggers IList<TriggerBase>;WidthRequest Double;Clip Geometry;DisableLayout Boolean;IsInPlatformLayout Boolean;IsPlatformStateConsistent Boolean;IsPlatformEnabled Boolean;Resources ResourceDictionary;Frame Rect;Handler IViewHandler;Shadow Shadow;ZIndex Int32;+ChildrenReordered;+Focused;+MeasureInvalidated;+SizeChanged;+Unfocused;+BatchCommitted;+FocusChangeRequested;+Loaded;+Unloaded
+VisualState;Name String;Setters IList<Setter>;StateTriggers IList<StateTriggerBase>;TargetType Type
+VisualStateGroup;=States;TargetType Type;Name String;States IList<VisualState>
+VisualStateGroupList;*VisualStateGroup
+VisualStateManager;@VisualStateGroups IList<VisualStateGroup>
+WeakEventManager
+WebProcessTerminatedEventArgs
+WebView:View;UserAgent String;Cookies CookieContainer;Source WebViewSource;+Navigated;+Navigating;+ProcessTerminated
+WebViewSource:BindableObject
+Window:NavigableElement;=Page;Title String;Page Page;X Double;Y Double;Width Double;Height Double;MaximumWidth Double;MaximumHeight Double;MinimumWidth Double;MinimumHeight Double;TitleBar ITitleBar;FlowDirection FlowDirection;IsMinimizable Boolean;IsMaximizable Boolean;+SizeChanged;+ModalPopped;+ModalPopping;+ModalPushed;+ModalPushing;+PopCanceled;+Created;+Resumed;+Activated;+Deactivated;+Stopped;+Destroying;+Backgrounding;+DisplayDensityChanged
+XmlLineInfo;LineNumber Int32;LinePosition Int32

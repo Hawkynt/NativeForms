@@ -33,12 +33,116 @@ jobs:
       package-readme-os: ubuntu-latest
       # No coverage leg here — the real signal is the autopilot and the screenshots below.
       coverage: false
+      # Generated files are main-only (.github/generated-files.txt): a pull request does not commit them,
+      # and generate.yml refreshes them on main after each landing. So everywhere but main (pull-request
+      # branches, merge-train) the package-README check is off, its lint runs in the package-readme job
+      # below, and the currency tests regenerate their documents instead of comparing them (their default,
+      # so a local run is green too). What still fails is behaviour: a coverage row that regressed, a
+      # toolkit member left unmapped. On main (the release run) NATIVEFORMS_ASSERT_GENERATED=1 asserts
+      # every generated file.
+      package-readme: ${{ github.ref == 'refs/heads/main' }}
       # GNOME Keyring for LibSecretStoreTests (#245). The test starts it on a private D-Bus session bus,
       # never on the runner's own, so it needs only the binaries.
       setup-command: >-
+        ${{ github.ref == 'refs/heads/main' && 'echo NATIVEFORMS_ASSERT_GENERATED=1 >> "$GITHUB_ENV";' || 'echo NATIVEFORMS_REGENERATE_DOCS=1 >> "$GITHUB_ENV";' }}
         if [ "$RUNNER_OS" = Linux ]; then
         sudo apt-get update && sudo apt-get install -y --no-install-recommends gnome-keyring libsecret-1-0 dbus;
         fi
+
+  # The package-README lint without the drift check, off main (see package-readme above): `write` rewrites
+  # the API sections from the built assemblies and fails only on what the template forbids (a missing or
+  # misplaced heading, a relative link, a README that is not packed). The rewritten files are discarded.
+  package-readme:
+    name: Package READMEs (lint)
+    if: ${{ github.ref != 'refs/heads/main' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build
+        run: dotnet build NativeForms.sln --configuration Release
+      - uses: Hawkynt/RepositoryTemplate/package-readme@v1
+        with:
+          mode: write
+
+  import-corpus:
+    name: Import corpus (${{ matrix.os }})
+    permissions:
+      contents: read
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/import-cache
+          key: import-${{ runner.os }}-${{ hashFiles('tests/import-corpus/sources.json') }}
+      - name: Install GTK and the virtual display
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-3-0t64 xvfb xauth
+      - name: Migrate, compile, open and render each sample
+        run: python tests/import-corpus/run.py --cache "${{ runner.temp }}/import-cache"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imports-${{ runner.os }}
+          path: artifacts/import-corpus
+          if-no-files-found: warn
+
+  # The wide set (#478), headless on Linux. Every pull request and the merge train run it beside the test
+  # matrix, so the gate is no slower. It checks regressions only: a build that succeeded and fails, a
+  # sample that no longer converts, fewer forms, a form that no longer opens. The attention and diagnostic
+  # rows move both ways when one error unmasks another, and two importer changes that each match the
+  # baseline produce a third outcome together; their drift goes to the job summary, and generate.yml
+  # refreshes the wide baselines on main after each landing. import-corpus-wide.yml keeps the weekly
+  # exact run and the visual comparison.
+  import-corpus-wide:
+    name: Import corpus, wide set
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/import-cache
+          key: import-wide-${{ hashFiles('tests/import-corpus/sources.json') }}
+      - name: Migrate, compile, open and render each wide sample
+        run: python tests/import-corpus/run.py --set wide --headless --regressions-only --cache "${{ runner.temp }}/import-cache"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imports-wide
+          path: artifacts/import-corpus
+          if-no-files-found: warn
 
   autopilot:
     name: autopilot (linux/gtk)
@@ -74,6 +178,19 @@ jobs:
           xvfb-run -a --server-args="-screen 0 1600x1000x24"
           dotnet test NativeForms.Tests --configuration Release --no-build --framework net11.0
           --filter "FullyQualifiedName~GtkWebViewTests"
+      # GtkPrintOperation for real (#353): a two-page document, one page landscape, exported to a PDF
+      # whose page count and media boxes are checked. Without a display the fixture ignores itself.
+      - name: Printing tests (GTK)
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dotnet test NativeForms.Tests --configuration Release --no-build
+          --filter "FullyQualifiedName~GtkPrintingTests"
+      # Controls hosted in a drop-down (#1037): real clicks and keys into a real popup window.
+      - name: Hosted drop-down tests (GTK)
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dotnet test NativeForms.Tests --configuration Release --no-build
+          --filter "FullyQualifiedName~GtkDropDownHostedControlTests"
       # The accessibility tree as a screen reader reads it, over AT-SPI (#270): the ordinary test legs
       # have no display and no accessibility bus, so there the fixture ignores itself. dbus-run-session
       # gives the run a session bus of its own, which starts the AT-SPI bus on demand.
@@ -112,6 +229,50 @@ jobs:
         with:
           name: autopilot-captures
           path: /tmp/nativeforms-autopilot/*.png
+          if-no-files-found: warn
+
+  # The whole NativeForms.Tests project on a real GTK display (#649). The test matrix above has no DISPLAY, so
+  # every fixture that drives real GTK widgets reports itself ignored there; the autopilot job runs only the
+  # fixtures it names. This leg runs all of them, in one test host, at the 1600 x 1000 the other display jobs
+  # use, so a display-only regression (a fixture that fails, one that leaves state behind for the next, a crash
+  # of the host part-way) shows on the pull request. dbus-run-session gives the accessibility fixtures their bus,
+  # gnome-keyring is for LibSecretStoreTests, WebKitGTK for the WebView engine fixtures (switches as above).
+  gtk-display:
+    name: GTK display suite (Xvfb)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
+      WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install GTK, a virtual display, the session bus and WebKitGTK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-0 xvfb xauth libwebkit2gtk-4.1-0 at-spi2-core dbus gnome-keyring libsecret-1-0
+      - name: Build
+        run: dotnet build NativeForms.Tests --configuration Release
+      - name: Every test on a real display
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dbus-run-session --
+          dotnet test NativeForms.Tests --configuration Release --no-build
+          --blame-crash --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none
+          --logger "trx;LogFileName=gtk-display.trx" --results-directory "${{ runner.temp }}/gtk-display"
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gtk-display-results
+          # The results and the blame's sequence file, which names a crashed or hung test; not the dump (hundreds of megabytes).
+          path: |
+            ${{ runner.temp }}/gtk-display/**/*.trx
+            ${{ runner.temp }}/gtk-display/**/Sequence_*.xml
           if-no-files-found: warn
 
   screenshots:

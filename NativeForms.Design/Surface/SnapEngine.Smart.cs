@@ -30,7 +30,7 @@ public static partial class SnapEngine {
   internal static bool MatchesAxis(this SnapLine line, bool horizontal)
     => line.Kind is SnapLineKind.Margin or SnapLineKind.Dimension ? line.Vertical != horizontal : line.Vertical == horizontal;
 
-  private readonly record struct Match(SnapEdges Edge, int Delta, SnapLine Line = default, SnapLine? Pair = null);
+  private readonly record struct Match(SnapEdges Edge, int Delta, SnapLine Line = default, SnapLine? Pair = null, List<SnapLine>? Chain = null);
 
   private static void AddSmartLines(List<SnapLine> lines, Rectangle moving, IReadOnlyList<SnapTarget> targets, SnapEdges edges, SnapFeatures features) {
     if ((features & ~SnapFeatures.Basic) == 0)
@@ -48,6 +48,10 @@ public static partial class SnapEngine {
           lines.Add(match.Line);
         if (match.Pair is { } pair && !lines.Contains(pair))
           lines.Add(pair);
+        if (match.Chain is { } chain)
+          foreach (var link in chain)
+            if (!lines.Contains(link))
+              lines.Add(link);
       }
     }
   }
@@ -63,7 +67,9 @@ public static partial class SnapEngine {
     int End(Rectangle r) => horizontal ? r.Bottom : r.Right;
     int Middle(Rectangle r) => Low(r) + Length(r) / 2;
     var gaps = move && (features & SnapFeatures.EqualGaps) != 0;
-    Rectangle? before = null, after = null, secondBefore = null, secondAfter = null;
+    Rectangle? before = null, after = null;
+    // The siblings in the moving control's row (or column), for the gaps it can repeat.
+    List<Rectangle>? row = gaps ? [] : null;
     foreach (var target in targets) {
       if (target.Role != SnapTargetRole.Sibling)
         continue;
@@ -78,31 +84,38 @@ public static partial class SnapEngine {
         yield return delta == 0 ? new(active, 0, Dimension(moving), Dimension(sibling)) : new(active, delta);
       }
 
-      // Keep only the nearest two neighbors on each side. No quadratic scan of sibling pairs.
       if (!gaps || !Overlaps(moving, sibling, horizontal))
         continue;
+      row!.Add(sibling);
       if (High(sibling) <= Low(moving)) {
         if (before is null || High(sibling) > High(before.Value))
-          (secondBefore, before) = (before, sibling);
-        else if (secondBefore is null || High(sibling) > High(secondBefore.Value))
-          secondBefore = sibling;
-      } else if (Low(sibling) >= High(moving)) {
-        if (after is null || Low(sibling) < Low(after.Value))
-          (secondAfter, after) = (after, sibling);
-        else if (secondAfter is null || Low(sibling) < Low(secondAfter.Value))
-          secondAfter = sibling;
-      }
+          before = sibling;
+      } else if (Low(sibling) >= High(moving) && (after is null || Low(sibling) < Low(after.Value)))
+        after = sibling;
     }
 
+    if (!gaps)
+      yield break;
+
+    // Ordered along the axis: the chain of equal gaps walks it from one end.
+    row!.Sort((x, y) => Low(x).CompareTo(Low(y)));
     if (before is { } left && after is { } right) {
       var free = Low(right) - High(left) - Length(moving);
       if (free > 0)
-        yield return GapMatch(High(left) + free / 2 - Low(moving), left, moving, right);
+        yield return GapMatch(High(left) + free / 2 - Low(moving), free / 2);
     }
-    if (before is { } b && secondBefore is { } bb && Low(b) > High(bb) && Overlaps(b, bb, horizontal))
-      yield return GapMatch(High(b) + Low(b) - High(bb) - Low(moving), bb, b, moving);
-    if (after is { } a && secondAfter is { } aa && Low(aa) > High(a) && Overlaps(a, aa, horizontal))
-      yield return GapMatch(Low(a) - (Low(aa) - High(a)) - High(moving), moving, a, aa);
+
+    // Every gap between neighbours of the row is one the moving control can repeat beside its own
+    // nearest neighbour, as presentation tools offer it: not only the pair next to it.
+    for (var i = 1; i < row.Count; ++i) {
+      if (!Neighbours(row[i - 1], row[i]))
+        continue;
+      var gap = Low(row[i]) - High(row[i - 1]);
+      if (before is { } b)
+        yield return GapMatch(High(b) + gap - Low(moving), gap);
+      if (after is { } a)
+        yield return GapMatch(Low(a) - gap - High(moving), gap);
+    }
 
     SnapLine Dimension(Rectangle r) => new(!horizontal, End(r) + 3, Low(r), High(r), SnapLineKind.Dimension,
       Length(r).ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -110,7 +123,36 @@ public static partial class SnapEngine {
     SnapLine Gap(Rectangle a, Rectangle b)
       => Spacing(!horizontal, (Math.Max(Across(a), Across(b)) + Math.Min(End(a), End(b))) / 2, High(a), Low(b));
 
-    Match GapMatch(int delta, Rectangle first, Rectangle middle, Rectangle last)
-      => delta == 0 ? new(leading, 0, Gap(first, middle), Gap(middle, last)) : new(leading, delta);
+    // Apart along the axis and side by side across it.
+    bool Neighbours(Rectangle a, Rectangle b) => Low(b) > High(a) && Overlaps(a, b, horizontal);
+
+    // Only a match that holds already draws: then every neighbouring pair of the row, the moving
+    // control included, that keeps the same gap gets its arrow.
+    Match GapMatch(int delta, int gap) {
+      if (delta != 0)
+        return new(leading, delta);
+
+      var chain = new List<SnapLine>();
+      var previous = (Rectangle?)null;
+      var placed = false;
+      foreach (var current in row!) {
+        if (!placed && Low(moving) <= Low(current)) {
+          Link(moving);
+          placed = true;
+        }
+
+        Link(current);
+      }
+
+      if (!placed)
+        Link(moving);
+      return chain.Count == 0 ? new(leading, delta) : new(leading, 0, chain[0], Chain: chain);
+
+      void Link(Rectangle next) {
+        if (previous is { } last && Neighbours(last, next) && Low(next) - High(last) == gap)
+          chain.Add(Gap(last, next));
+        previous = next;
+      }
+    }
   }
 }

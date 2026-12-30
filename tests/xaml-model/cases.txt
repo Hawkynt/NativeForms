@@ -1,0 +1,289 @@
+# Cases for the XAML model (#479): "xaml <markup>", "$" standing for the namespace declarations, or "<type> <text>".
+# tests/xaml-model/oracle answers them with WPF; the answers are NativeForms.Design.Tests/Import/Fixtures/XamlModel.txt.
+
+# Members: attribute, property element, implicit content, attached, directives
+xaml <Grid $><Grid.RowDefinitions><RowDefinition Height="2*"/></Grid.RowDefinitions></Grid>
+xaml <Button $ x:Name="ok" Content="OK" Width="80"/>
+xaml <Button $>OK</Button>
+xaml <Button $><Button.Content>OK</Button.Content></Button>
+xaml <Button $ Button.Content="OK"/>
+xaml <Button $><Image/></Button>
+xaml <Button $><Button.ToolTip>Go</Button.ToolTip><Image/></Button>
+xaml <Grid $><Button Grid.Row="1" Grid.Column="2"/></Grid>
+xaml <Button $><Grid.Row>1</Grid.Row></Button>
+xaml <StackPanel $ DockPanel.Dock="Top" Panel.ZIndex="3"><Button/><Button/></StackPanel>
+xaml <StackPanel $><Panel.Background>Red</Panel.Background></StackPanel>
+xaml <StackPanel $><StackPanel.Children><Button/></StackPanel.Children></StackPanel>
+xaml <StackPanel $><Control.Background>Red</Control.Background></StackPanel>
+xaml <Button $ TextElement.FontSize="12" Control.FontSize="13"/>
+xaml <Button $ FrameworkElement.Width="12"/>
+xaml <ListBox $><ListBoxItem>One</ListBoxItem><ListBoxItem Content="Two"/></ListBox>
+xaml <ListBox $>One</ListBox>
+xaml <Window $ x:Class="Store.Main" Title="Shop"><Grid/></Window>
+xaml <Window $><Window.Resources><SolidColorBrush x:Key="b" Color="Red"/><Style x:Key="s" TargetType="Button"><Setter Property="Width" Value="10"/></Style></Window.Resources></Window>
+xaml <Window $><Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="a.xaml"/></ResourceDictionary.MergedDictionaries><Style x:Key="s"/></ResourceDictionary></Window.Resources></Window>
+xaml <ResourceDictionary $><SolidColorBrush x:Key="b">Red</SolidColorBrush></ResourceDictionary>
+xaml <Style $ TargetType="Button"><Setter Property="Width"><Setter.Value>10</Setter.Value></Setter></Style>
+xaml <Border $ x:Uid="u"><TextBlock Text="a"/></Border>
+xaml <TextBox $ xml:space="preserve" Text="a"/>
+xaml <TextBox $ x:FieldModifier="private" xml:lang="de"/>
+xaml <Path $ Data="M0,0 L1,1"/>
+xaml <Grid $><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><Button/></Grid>
+xaml <ComboBox $><ComboBox.ItemTemplate><DataTemplate><TextBlock/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+xaml <x:Array $ Type="Button"><Button/></x:Array>
+xaml <x:Null $/>
+xaml <Button $><Button.Content><x:Static Member="SystemColors.HighlightBrush"/></Button.Content></Button>
+
+# Markup extensions
+xaml <Button $ Content="{Binding Title, Mode=TwoWay}"/>
+xaml <Button $ Content="{Binding}"/>
+xaml <Button $ Content="{ Binding   Title }"/>
+xaml <Button $ Content="{Binding Path=Title,Mode=OneWay,ElementName=box}"/>
+xaml <Button $ Content="{Binding Path = Title , Mode = OneWay}"/>
+xaml <Button $ Content="{Binding Items[0,1].Name}"/>
+xaml <Button $ Content="{Binding Path=Items[0,1].Name}"/>
+xaml <Button $ Content="{Binding Path=(Grid.Row)}"/>
+xaml <Button $ Content="{Binding Path=(Grid.Row), Mode=OneWay}"/>
+xaml <Button $ Content="{Binding Path=Items[a b], Mode=OneWay}"/>
+xaml <Button $ Content="{Binding Title, Converter={StaticResource c}, ConverterParameter='a, b'}"/>
+xaml <Button $ Content='{Binding Title, ConverterParameter="it&apos;s"}'/>
+xaml <Button $ Content="{Binding Title, StringFormat={}{0:C}}"/>
+xaml <Button $ Content="{Binding Title, StringFormat='{}{0:C}, net'}"/>
+xaml <Button $ Content="{Binding Title, StringFormat=Total: {0:C}}"/>
+xaml <Button $ Content="{Binding Title, StringFormat=\{0:C\}}"/>
+xaml <Button $ Content="{Binding Title, FallbackValue=a\,b}"/>
+xaml <Button $ Content="{Binding Title, FallbackValue='a\'b'}"/>
+xaml <Button $ Content="{Binding Title, FallbackValue=''}"/>
+xaml <Button $ Content="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}, AncestorLevel=2}}"/>
+xaml <Button $ Content="{Binding RelativeSource={RelativeSource Self}, Path=Name}"/>
+xaml <Button $ Background="{StaticResource b}" Foreground="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}"/>
+xaml <Button $ Background="{StaticResource ResourceKey=b}"/>
+xaml <Button $ Content="{x:Null}" Tag="{x:Type Button}"/>
+xaml <Button $ Tag="{x:Type TypeName=Button}"/>
+xaml <Button $ Tag="{x:Static Member=SystemColors.HighlightBrush}"/>
+xaml <Button $ Background="{TemplateBinding Background}"/>
+xaml <Button $ Tag="{x:Reference other}"/>
+xaml <Button $ Content="{}{Binding}"/>
+xaml <Button $ Content="{}"/>
+xaml <Button $ Content=" {Binding Title}"/>
+xaml <Button $ Content="a {Binding Title}"/>
+xaml <Button $>{Binding Title}</Button>
+xaml <Button $ Content="{Binding Title"/>
+xaml <Button $ Content="{Binding Title} x"/>
+xaml <Button $ Content="{Binding Title}} "/>
+xaml <Button $ Content="{Binding 'Title}"/>
+xaml <Button $ Content="{Binding Ti'tle}"/>
+xaml <Button $ Content="{Binding Title,}"/>
+xaml <Button $ Content="{Binding ,Title}"/>
+xaml <Button $ Content="{Binding Mode=}"/>
+xaml <Button $ Content="{Binding Mode=OneWay, Title}"/>
+xaml <Button $ Content="{"/>
+xaml <Button $ Content="{ }"/>
+xaml <Button $ Content="{Binding Path=Items[0}"/>
+xaml <Button $ Content="{Binding Title, Mode=TwoWay ElementName=b}"/>
+xaml <Button $ Content="{Binding Title, ConverterParameter={x:Null}, Mode=OneTime}"/>
+xaml <Button $ Content="{Binding Title, FallbackValue=a=b}"/>
+xaml <Button $ Content="{Binding\nTitle,\n Mode=TwoWay}"/>
+
+# Whitespace
+xaml <TextBlock $>Hello <Bold>world</Bold></TextBlock>
+xaml <TextBlock $>Hello <Bold>world</Bold> and <Italic>all</Italic>.</TextBlock>
+xaml <TextBlock $>\n  Hello\n  <Bold> big  world </Bold>\n</TextBlock>
+xaml <TextBlock $>a <LineBreak/> b</TextBlock>
+xaml <TextBlock $>a<LineBreak/>b</TextBlock>
+xaml <TextBlock $><Run>a</Run> <Run>b</Run></TextBlock>
+xaml <TextBlock $>\n<Run>a</Run>\n<Run>b</Run>\n</TextBlock>
+xaml <TextBlock $><Run> a </Run></TextBlock>
+xaml <TextBlock $> a  b </TextBlock>
+xaml <TextBlock $>a <!-- note --> b</TextBlock>
+xaml <TextBlock $>a<!-- note -->b</TextBlock>
+xaml <TextBlock $>a <![CDATA[ b  c ]]> d</TextBlock>
+xaml <TextBlock $ xml:space="preserve"> a  b </TextBlock>
+xaml <TextBlock $ xml:space="preserve">\n a <Bold> b </Bold>\n</TextBlock>
+xaml <StackPanel $ xml:space="preserve"><TextBlock xml:space="default"> a  b </TextBlock></StackPanel>
+xaml <Button $>\n  Save  as\n</Button>
+xaml <Button $>  </Button>
+xaml <StackPanel $>\n <Button/>\n <Button/>\n</StackPanel>
+xaml <TextBlock $><LineBreak/> <Bold>a</Bold></TextBlock>
+xaml <TextBlock $>a <!-- x --> <Bold>b</Bold></TextBlock>
+xaml <TextBlock $><Bold>a</Bold><!-- x --> <!-- y --><Bold>b</Bold></TextBlock>
+xaml <TextBlock $>a <TextBlock.Foreground>Red</TextBlock.Foreground></TextBlock>
+xaml <TextBlock $><TextBlock.Foreground>Red</TextBlock.Foreground> a</TextBlock>
+xaml <Span $ xml:space="preserve"> <Bold>a</Bold> </Span>
+xaml <ListBox $ xml:space="preserve"> <ListBoxItem/> </ListBox>
+xaml <Button $ xml:space="preserve">  </Button>
+xaml <StackPanel $ xml:space="preserve">\n <Button/>\n</StackPanel>
+xaml <TextBlock $>日本\n語</TextBlock>
+xaml <TextBlock $>日本 語</TextBlock>
+xaml <TextBlock $>日本\n 語</TextBlock>
+xaml <TextBlock $>日本\n  語</TextBlock>
+xaml <TextBlock $>ab\n cd</TextBlock>
+xaml <TextBlock $>日本\nx</TextBlock>
+xaml <TextBlock $>a\tb</TextBlock>
+xaml <TextBlock $>a&#160; b</TextBlock>
+xaml <TextBlock $><TextBlock.Text> a  b </TextBlock.Text></TextBlock>
+xaml <Button $><Button.Content>\n <Image/>\n</Button.Content></Button>
+xaml <Paragraph $>a <Span>b <Bold>c</Bold></Span> d</Paragraph>
+xaml <TextBlock $>a <Button/> b</TextBlock>
+xaml <TextBlock $><Bold>a</Bold> <Italic>b</Italic></TextBlock>
+xaml <ListBox $>\n a <ListBoxItem/> b\n</ListBox>
+xaml <TextBox $ Text=" a  b "/>
+xaml <TextBox $ Text="a&#10;b"/>
+
+# Markup compatibility
+xaml <Grid $ d:DesignWidth="300" Width="1"/>
+xaml <Grid $><d:Thing><Button/></d:Thing><Image/></Grid>
+xaml <Grid $><mc:AlternateContent><mc:Choice Requires="x"><Button/></mc:Choice><mc:Fallback><Image/></mc:Fallback></mc:AlternateContent></Grid>
+xaml <Grid $><mc:AlternateContent><mc:Choice Requires="d"><Button/></mc:Choice><mc:Fallback><Image/></mc:Fallback></mc:AlternateContent></Grid>
+xaml <Grid $><mc:AlternateContent><mc:Choice Requires="d"><Button/></mc:Choice></mc:AlternateContent></Grid>
+xaml <Grid $ mc:ProcessContent="d:Thing"><d:Thing><Button/></d:Thing></Grid>
+xaml <Grid $ mc:ProcessContent="d:*"><d:Thing><Button/></d:Thing></Grid>
+xaml <Grid $ mc:MustUnderstand="x"/>
+
+# Values
+Thickness 1
+Thickness 1,2
+Thickness 1 2
+Thickness 1,2,3
+Thickness 1,2,3,4
+Thickness 1 2 3 4
+Thickness 1, 2 ,3 , 4
+Thickness -1.5,2e1,0.25,.5
+Thickness 1,2,3,4,5
+Thickness 1in,1cm,1pt,1px
+Thickness Auto,1
+Thickness a
+Thickness 1,,2
+Thickness 
+CornerRadius 5
+CornerRadius 1,2,3,4
+CornerRadius 1,2
+CornerRadius a
+GridLength Auto
+GridLength auto
+GridLength *
+GridLength 2*
+GridLength 2.5 *
+GridLength 0*
+GridLength 100
+GridLength 1in
+GridLength  1.5cm 
+GridLength 10px
+GridLength 10 px
+GridLength -1
+GridLength x*
+Length 10
+Length Auto
+Length 1.5in
+Length 12pt
+Length 2.54cm
+Length 10PX
+Length abc
+Length 1,000
+Color Red
+Color red
+Color  Red 
+Color Transparent
+Color LightGoldenrodYellow
+Color RebeccaPurple
+Color ActiveBorder
+Color DarkGrey
+Color #123
+Color #8123
+Color #112233
+Color #80112233
+Color #12
+Color #GG0000
+Color sc#1,0,0
+Color sc#0.5,1,0.5,0
+Color sc#0.2,0.2,0.2
+Color rgb(1,2,3)
+Brush CornflowerBlue
+Brush #80FF0000
+Brush nope
+FontWeight Bold
+FontWeight semibold
+FontWeight DemiBold
+FontWeight UltraLight
+FontWeight Heavy
+FontWeight ExtraBlack
+FontWeight Regular
+FontWeight 350
+FontWeight 1000
+FontWeight 0
+FontWeight Fat
+FontFamily Segoe UI
+FontFamily Segoe UI, Arial
+Point 1,2
+Point 1 2
+Point -1.5,2e1
+Point 1
+Point 1,2,3
+Rect 1,2,3,4
+Rect 1 2 3 4
+Rect Empty
+Rect 1,2,3
+Rect 1,2,-3,4
+Duration 0:0:1
+Duration 0:0:0.5
+Duration Automatic
+Duration Forever
+Duration 1
+Duration 1.2:3:4
+Duration forever
+KeyTime 0:0:2
+KeyTime 50%
+KeyTime Uniform
+KeyTime Paced
+KeyTime 150%
+KeyTime x
+TimeSpan 1:2:3.5
+TimeSpan 0:1
+TimeSpan 25:0:0
+Dock Left
+Dock left
+Dock Middle
+Dock 1
+ModifierKeys Control
+ModifierKeys Control,Shift
+ModifierKeys Control, Shift
+ModifierKeys None
+ModifierKeys Control|Shift
+
+# Geometry
+Geometry M0,0 L10,0 10,10 0,10 Z
+Geometry M 10 20 30 40 50 60
+Geometry m10,20 30,40 l5,5 -5-5
+Geometry F1 M0,0 L1,1
+Geometry F0M0,0L1,1
+Geometry f1 M0,0
+Geometry F2 M0,0
+Geometry M0,0H10V20h-5v-5
+Geometry M0,0 H1 2 3
+Geometry M0,0 C1,1 2,2 3,3 4,4 5,5 6,6
+Geometry M1,1 c1,1 2,2 3,3
+Geometry M0,0 C1,2 3,4 5,6 S7,8 9,10
+Geometry M0,0 S7,8 9,10
+Geometry M5,5 s1,1 2,2 3,3 4,4
+Geometry M0,0 Q1,2 3,4 T5,6 7,8
+Geometry M0,0 T5,6
+Geometry M1,1 q1,2 3,4 t5,6
+Geometry M0,0 A5,6 30 0 1 10,10
+Geometry M0,0 A5,6 30 1 0 10,10 1 2 0 0 0 3 4
+Geometry M0,0 A5 6 0 01 10 10
+Geometry M1,1 a5,5 0 1 1 2,2z
+Geometry M0,0 L5,5 Z L1,1
+Geometry M1,2 L5,5 z l1,1
+Geometry M0,0 L1,1 M5,5 L6,6
+Geometry M.5.5 L1e1-1
+Geometry M0,0 L1e-2,+3
+Geometry  M 0 , 0 L 1 , 1 
+Geometry M0,,0
+Geometry M0,0 L1
+Geometry M0,0 L1,1,
+Geometry L1,1
+Geometry M0,0 X1
+Geometry M0,0 A5,5 0 2 0 1,1
+Geometry M1,1 Z M2,2
+Geometry M1,1Zm2,2 l1,1
+Geometry 

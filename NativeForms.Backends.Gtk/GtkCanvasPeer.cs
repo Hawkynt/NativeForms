@@ -69,6 +69,9 @@ internal partial class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSou
   public event EventHandler<KeyPressEventArgs>? KeyPress;
 
   /// <inheritdoc />
+  private protected override bool OffersKeys => false;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() {
     // A GtkFixed rather than a GtkDrawingArea: same "draw" signal, but it can also host native
     // children. GtkFixed is window-less by default, so give it its own GDK window (before
@@ -83,7 +86,7 @@ internal partial class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSou
 
   /// <inheritdoc />
   protected override void OnWidgetRealized() {
-    if (_accessibleOwner is { } owner)
+    if (this.Owner is { } owner)
       GtkAccessibility.Attach(_widget, owner);
 
     NativeMethods.gtk_widget_set_can_focus(_widget, Bool(_focusable));
@@ -106,6 +109,7 @@ internal partial class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSou
       Connect("motion-notify-event", OnMotionPointer, data);
       Connect("scroll-event", OnScrollPointer, data);
       Connect("leave-notify-event", OnLeavePointer, data);
+      Connect("grab-broken-event", OnGrabBrokenPointer, data);
       Connect("key-press-event", OnKeyPressPointer, data);
       Connect("key-release-event", OnKeyReleasePointer, data);
     }
@@ -128,6 +132,25 @@ internal partial class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSou
     (_children ??= []).Add(peer);
     if (_widget != 0)
       peer.Realize(_widget);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>
+  /// A GtkFixed paints and hit-tests its children in list order, so the child moves to the end of that list
+  /// (held by a reference while it is out) and its own GDK window goes on top of its siblings'.
+  /// </remarks>
+  public void BringChildToFront(IControlPeer child) {
+    if (child is not GtkControlPeer peer || _children is null || !_children.Remove(peer))
+      return;
+
+    _children.Add(peer);
+    var widget = peer.WidgetHandle;
+    if (_widget == 0 || widget == 0)
+      return;
+
+    var window = NativeMethods.gtk_widget_get_window(widget);
+    if (window != 0 && NativeMethods.gtk_widget_get_has_window(widget) != 0)
+      NativeMethods.gdk_window_raise(window);
   }
 
   /// <inheritdoc />
@@ -231,23 +254,22 @@ internal partial class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSou
   }
 
   /// <inheritdoc />
-  public void AttachAccessible(Control owner) {
-    _accessibleOwner = owner;
+  public override void AttachAccessible(Control owner) {
+    base.AttachAccessible(owner);
     GtkAccessibility.Attach(_widget, owner); // a no-op until the widget exists; OnWidgetRealized repeats it
   }
 
   /// <inheritdoc />
   public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) => GtkAccessibility.Notify(_widget, kind, element);
 
-  /// <summary>The control this canvas realizes, for the accessibility bridge.</summary>
-  private Control? _accessibleOwner;
-
   /// <inheritdoc />
   public override void Dispose() {
-    GtkAccessibility.Detach(_widget, _accessibleOwner);
+    var widget = _widget;
+    GtkAccessibility.Detach(widget, this.Owner);
     _graphics?.Dispose();
     _graphics = null;
     base.Dispose();
+    GtkAccessibility.DetachContainer(widget);
   }
 
   private void RaiseMouseDown(MouseButtons button, int x, int y, KeyModifiers modifiers, int clicks = 1)
@@ -267,22 +289,8 @@ internal partial class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSou
   private void RaiseMouseWheel(int delta, int x, int y, KeyModifiers modifiers)
       => MouseWheel?.Invoke(this, new MouseEventArgs(MouseButtons.None, x, y, delta, modifiers));
 
-  /// <summary>Whole notches still owed from the fractional part of previous smooth-scroll events.</summary>
-  private double _smoothScroll;
-
-  /// <summary>Turns a smooth-scroll amount (positive downwards) into whole ±120 notches.</summary>
-  private void RaiseSmoothScroll(double deltaY, int x, int y, KeyModifiers modifiers) {
-    _smoothScroll -= deltaY;
-    while (_smoothScroll >= 1) {
-      _smoothScroll -= 1;
-      this.RaiseMouseWheel(120, x, y, modifiers);
-    }
-
-    while (_smoothScroll <= -1) {
-      _smoothScroll += 1;
-      this.RaiseMouseWheel(-120, x, y, modifiers);
-    }
-  }
+  /// <summary>The fraction of a notch smooth scrolling still owes this canvas.</summary>
+  private GtkWheel _wheel;
 
   private void RaiseMouseLeave() {
     MouseLeave?.Invoke(this, EventArgs.Empty);
@@ -412,6 +420,12 @@ internal partial class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSou
     NativeMethods.GDK_KEY_minus or NativeMethods.GDK_KEY_KP_Subtract => Keys.Subtract,
     NativeMethods.GDK_KEY_KP_Divide => Keys.Divide,
 
+    // The modifier keys themselves, as Win32 reports VK_SHIFT, VK_CONTROL and VK_MENU: without them a
+    // bare Alt press or release reaches controls as Keys.None and cannot be told from any other key.
+    NativeMethods.GDK_KEY_Shift_L or NativeMethods.GDK_KEY_Shift_R => Keys.ShiftKey,
+    NativeMethods.GDK_KEY_Control_L or NativeMethods.GDK_KEY_Control_R => Keys.ControlKey,
+    NativeMethods.GDK_KEY_Alt_L or NativeMethods.GDK_KEY_Alt_R => Keys.Menu,
+
     // The unshifted punctuation of the US layout names the OEM key it sits on, as Win32's VK_OEM_*
     // codes do; a shifted symbol (? : < {) is recovered through the other shift level.
     ';' => Keys.OemSemicolon,
@@ -449,12 +463,8 @@ internal partial class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSou
   // return GDK_EVENT_STOP: the innermost canvas is the control at that pixel, exactly like a native
   // GtkButton or GtkEntry, and no ancestor has any business seeing them.
   //
-  // Two deliberate exceptions keep returning GDK_EVENT_PROPAGATE:
-  //   * "draw", so GtkFixed's default container handler still paints the native children on top of
-  //     the owner-drawn background;
-  //   * "scroll-event", so a control that does not scroll lets a scrollable ancestor take the wheel
-  //     (the Windows Forms contract). This is safe precisely because every wheel handler in the
-  //     toolkit reads only MouseEventArgs.Delta and never the coordinates.
+  // One deliberate exception keeps returning GDK_EVENT_PROPAGATE: "draw", so GtkFixed's default
+  // container handler still paints the native children on top of the owner-drawn background.
   // Key events stop only once a managed handler has set Handled, which keeps unconsumed keys
   // bubbling to the form's dialog-key chain and to the popup surface's Escape dismissal.
 
@@ -463,46 +473,72 @@ internal partial class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSou
   /// bounded by <see cref="GtkControlPeer.ClampAllocation"/>, not by this clip.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnDraw(nint widget, nint cr, nint userData) {
-    if (FromData(userData) is not { } peer)
-      return 0;
+    try {
+      if (FromData(userData) is not { } peer)
+        return 0;
 
-    peer.ClipToClientRectangle(cr);
-    peer.RaisePaint(cr);
-    return 0;
+      peer.ClipToClientRectangle(cr);
+      peer.RaisePaint(cr);
+      return 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Native "draw" handler connected with <c>G_CONNECT_AFTER</c>: balances the
   /// <c>cairo_save</c> that <see cref="OnDraw"/> took, once the children have been drawn.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnDrawAfter(nint widget, nint cr, nint userData) {
-    if (FromData(userData) is not null)
-      NativeMethods.cairo_restore(cr);
+    try {
+      if (FromData(userData) is not null)
+        NativeMethods.cairo_restore(cr);
 
-    return 0;
+      return 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
+
+  /// <summary>
+  /// Whether a pointer event of the GDK window <paramref name="window"/> is not this surface's. GTK passes an event a
+  /// child widget did not consume on to the widget around it, still at the child's coordinates.
+  /// </summary>
+  private protected virtual bool IgnoresPointerOf(nint window) => false;
 
   /// <summary>Native "button-press-event" handler: <c>gboolean (GtkWidget*, GdkEventButton*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnButtonPress(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is not null) {
-      unsafe {
-        ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+    try {
+      var peer = FromData(userData);
+      if (peer is not null) {
+        unsafe {
+          ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+          if (peer.IgnoresPointerOf(e.Window))
+            return 0;
 
-        // GDK follows the second press of a double click with a summary event describing the
-        // whole gesture. It is passed on rather than dropped — controls that toggle on the
-        // second press expect it — but it is labelled, so a control acting once per press can
-        // tell the echo from a press of its own.
-        var clicks = e.Type switch {
-          _Gdk2ButtonPress => 2,
-          _Gdk3ButtonPress => 3,
-          _ => 1,
-        };
-        peer.RaiseMouseDown(ToButton(e.Button), (int)e.X, (int)e.Y, ToModifiers(e.State), clicks);
+          // GDK follows the second press of a double click with a summary event describing the
+          // whole gesture. It is passed on rather than dropped — controls that toggle on the
+          // second press expect it — but it is labelled, so a control acting once per press can
+          // tell the echo from a press of its own.
+          var clicks = e.Type switch {
+            _Gdk2ButtonPress => 2,
+            _Gdk3ButtonPress => 3,
+            _ => 1,
+          };
+          peer.RaiseMouseDown(ToButton(e.Button), (int)e.X, (int)e.Y, ToModifiers(e.State), clicks);
+        }
       }
+
+      return 1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
-    return 1;
+    return default;
   }
 
   /// <summary>GdkEventType.GDK_2BUTTON_PRESS — the "and that was a double click" summary.</summary>
@@ -514,107 +550,183 @@ internal partial class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSou
   /// <summary>Native "button-release-event" handler.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnButtonRelease(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is not null) {
-      unsafe {
-        ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
-        peer.RaiseMouseUp(ToButton(e.Button), (int)e.X, (int)e.Y, ToModifiers(e.State));
+    try {
+      var peer = FromData(userData);
+      if (peer is not null) {
+        unsafe {
+          ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+          if (peer.IgnoresPointerOf(e.Window))
+            return 0;
+
+          peer.RaiseMouseUp(ToButton(e.Button), (int)e.X, (int)e.Y, ToModifiers(e.State));
+        }
       }
+
+      return 1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
-    return 1;
+    return default;
   }
 
   /// <summary>Native "motion-notify-event" handler.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnMotion(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is not null) {
-      unsafe {
-        ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)eventPtr);
-        peer.RaiseMouseMove(MotionArgs(in e));
+    try {
+      var peer = FromData(userData);
+      if (peer is not null) {
+        unsafe {
+          ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)eventPtr);
+          if (peer.IgnoresPointerOf(e.Window))
+            return 0;
+
+          peer.RaiseMouseMove(MotionArgs(in e));
+        }
       }
+
+      return 1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
-    return 1;
+    return default;
   }
 
   /// <summary>
   /// Native "scroll-event" handler: maps the wheel to the Windows Forms ±120-per-notch delta.
   ///
-  /// Both GDK forms are honored. The discrete <c>GDK_SCROLL_UP</c>/<c>_DOWN</c> pair is one notch
-  /// each; <c>GDK_SCROLL_SMOOTH</c> — what XI2 and Wayland deliver for a real wheel, and what a
-  /// touchpad delivers exclusively — instead carries a continuous <c>delta_y</c>, positive
-  /// downwards. Its fractions are accumulated so a touchpad's sub-notch steps are neither lost nor
-  /// magnified into a full notch each.
+  /// It stops here: the core hands a turn the control has no use for to the container around it.
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnScroll(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is not null) {
-      unsafe {
-        ref var e = ref Unsafe.AsRef<GdkEventScroll>((void*)eventPtr);
-        if (e.Direction == NativeMethods.GDK_SCROLL_SMOOTH)
-          peer.RaiseSmoothScroll(e.DeltaY, (int)e.X, (int)e.Y, ToModifiers(e.State));
-        else {
-          var delta = e.Direction switch {
-            NativeMethods.GDK_SCROLL_UP => 120,
-            NativeMethods.GDK_SCROLL_DOWN => -120,
-            _ => 0,
-          };
-          if (delta != 0)
-            peer.RaiseMouseWheel(delta, (int)e.X, (int)e.Y, ToModifiers(e.State));
+    try {
+      var peer = FromData(userData);
+      if (peer is not null) {
+        unsafe {
+          ref var e = ref Unsafe.AsRef<GdkEventScroll>((void*)eventPtr);
+          for (var notches = peer._wheel.Notches(in e); notches != 0; notches -= Math.Sign(notches))
+            peer.RaiseMouseWheel(120 * Math.Sign(notches), (int)e.X, (int)e.Y, ToModifiers(e.State));
         }
       }
+
+      return peer is null ? 0 : 1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
-    return 0;
+    return default;
   }
 
   /// <summary>Native "leave-notify-event" handler.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnLeave(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is null)
-      return 0;
+    try {
+      var peer = FromData(userData);
+      if (peer is null)
+        return 0;
 
-    peer.RaiseMouseLeave();
-    return 1;
-  }
-
-  /// <summary>Native "key-press-event" handler: raises KeyDown and, for printable keys, KeyPress.</summary>
-  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
-  private static int OnKeyPress(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is null)
-      return 0;
-
-    bool handled;
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-      handled = peer.RaiseKeyDown(ToKey(in e), ToModifiers(e.State));
-
-      var unicode = NativeMethods.gdk_keyval_to_unicode(e.KeyVal);
-      if (unicode is >= 0x20 and not 0x7F and <= 0xFFFF)
-        handled |= peer.RaiseKeyPress((char)unicode);
+      peer.RaiseMouseLeave();
+      return 1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
-    return handled ? 1 : 0;
+    return default;
+  }
+
+  /// <inheritdoc/>
+  public event EventHandler? CaptureLost;
+
+  /// <summary>
+  /// Native "grab-broken-event": the implicit grab of a press (or a grab of ours) was taken by another
+  /// window or broken by the window system, so the press sees no release. Answers FALSE so GTK's own
+  /// handling still runs.
+  /// </summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnGrabBroken(nint widget, nint eventPtr, nint userData) {
+    try {
+      try {
+        if (FromData(userData) is { } peer)
+          peer.CaptureLost?.Invoke(peer, EventArgs.Empty);
+      } catch {
+        // An exception must not unwind into GTK's C frames.
+      }
+
+      return 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
+  }
+
+  /// <summary>
+  /// The character a key types, as <c>TranslateMessage</c> makes it for <c>WM_CHAR</c>; <c>'\0'</c> for a key that
+  /// types none. Enter, Backspace, Tab and Escape type their control character, Control with a letter its control code.
+  /// </summary>
+  internal static char TypedCharacter(uint keyval, KeyModifiers modifiers) {
+    var control = (modifiers & KeyModifiers.Control) != 0;
+    switch (keyval) {
+      case NativeMethods.GDK_KEY_Return or NativeMethods.GDK_KEY_KP_Enter: return control ? '\n' : '\r';
+      case NativeMethods.GDK_KEY_BackSpace: return control ? '\x7f' : '\b';
+      case NativeMethods.GDK_KEY_Tab or NativeMethods.GDK_KEY_ISO_Left_Tab: return control ? '\0' : '\t';
+      case NativeMethods.GDK_KEY_Escape: return '\x1b';
+    }
+
+    var code = NativeMethods.gdk_keyval_to_unicode(keyval);
+    if (code is < 0x20 or 0x7F or > 0xFFFF)
+      return '\0';
+
+    var typed = (char)code;
+    return control && (modifiers & KeyModifiers.Alt) == 0 && char.IsAsciiLetter(typed) ? (char)(char.ToUpperInvariant(typed) - '@') : typed;
+  }
+
+  /// <summary>Native "key-press-event" handler: raises KeyDown and, for a key that types a character, KeyPress.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnKeyPress(nint widget, nint eventPtr, nint userData) {
+    try {
+      var peer = FromData(userData);
+      if (peer is null || peer.WasOffered(eventPtr))
+        return 0;
+
+      bool handled;
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+        handled = peer.RaiseKeyDown(ToKey(in e), ToModifiers(e.State));
+
+        // The key may have closed the window it went to.
+        if (peer._widget != 0 && TypedCharacter(e.KeyVal, ToModifiers(e.State)) is not '\0' and var typed)
+          handled |= peer.RaiseKeyPress(typed);
+      }
+
+      return handled ? 1 : 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Native "key-release-event" handler.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnKeyRelease(nint widget, nint eventPtr, nint userData) {
-    var peer = FromData(userData);
-    if (peer is null)
-      return 0;
+    try {
+      var peer = FromData(userData);
+      if (peer is null || peer.WasOffered(eventPtr))
+        return 0;
 
-    bool handled;
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-      handled = peer.RaiseKeyUp(ToKey(in e), ToModifiers(e.State));
+      bool handled;
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+        handled = peer.RaiseKeyUp(ToKey(in e), ToModifiers(e.State));
+      }
+
+      return handled ? 1 : 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
-    return handled ? 1 : 0;
+    return default;
   }
 }

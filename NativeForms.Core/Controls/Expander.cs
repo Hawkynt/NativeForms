@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -11,6 +12,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="Control.Visible"/> as <see langword="false"/>, because that getter is effective and the
 /// content genuinely is not on screen. A header click or the Space key toggles.
 /// </summary>
+[DesignerCategory("Containers and layout")]
 public class Expander : OwnerDrawnControl {
   private const int _GlyphSize = 8;
   private const int _GlyphInset = 6;
@@ -118,6 +120,9 @@ public class Expander : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
   /// <summary>Raises <see cref="ExpandedChanged"/> and, since the check state tracks it, <see cref="CheckedChanged"/>.</summary>
   protected virtual void OnExpandedChanged(EventArgs e) {
     this.ExpandedChanged?.Invoke(this, e);
@@ -158,7 +163,7 @@ public class Expander : OwnerDrawnControl {
     var headerHeight = this.HeaderHeight;
     g.FillRectangle(theme.ControlBackground, new Rectangle(0, 0, this.Width, this.Height));
     g.FillRectangle(theme.HeaderBackground, new Rectangle(0, 0, this.Width, headerHeight));
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
 
     int glyphWidth;
     if (this.ShowCheckBox) {

@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Windows.Input;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -11,6 +12,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="DropDownButtonBase.DropDownItems"/> drop-down below the control. Enter and Space run
 /// the main action; Down (plain or with Alt) opens the menu.
 /// </summary>
+[DesignerCategory("Menus and navigation")]
 public class SplitButton : DropDownButtonBase {
   /// <summary>
   /// The MVVM command the main zone invokes. Its <see cref="ICommand.CanExecute"/> gates the main
@@ -48,7 +50,7 @@ public class SplitButton : DropDownButtonBase {
 
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
-    if (this.Enabled && e.Button == MouseButtons.Left && this.MainZone.Contains(e.Location))
+    if (this.Enabled && e.Button == MouseButtons.Left && this.MainZone.Contains(e.Location) && !this.SuppressesUserClick())
       this.PerformMainClick();
   }
 

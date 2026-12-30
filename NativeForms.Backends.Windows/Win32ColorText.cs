@@ -133,7 +133,7 @@ internal static unsafe class Win32ColorText {
       if (Failed(NativeMethods.GetTextMetrics(layout, out var metrics)))
         return false;
 
-      size = new Size((int)Math.Ceiling(metrics.widthIncludingTrailingWhitespace), (int)Math.Ceiling(metrics.height));
+      size = new Size(TextExtents.CeilingToPixels(metrics.widthIncludingTrailingWhitespace), TextExtents.CeilingToPixels(metrics.height));
       return true;
     } finally {
       NativeMethods.Release(layout);

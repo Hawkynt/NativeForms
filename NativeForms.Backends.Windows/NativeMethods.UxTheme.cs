@@ -74,7 +74,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>What a module's <c>DllGetVersion</c> fills in.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct DLLVERSIONINFO {
+  internal partial struct DLLVERSIONINFO {
     /// <summary>The size of this structure, in bytes.</summary>
     public uint cbSize;
 
@@ -99,6 +99,8 @@ internal static unsafe partial class NativeMethods {
   internal const uint DFCS_SCROLLLEFT = 0x0002;
   internal const uint DFCS_SCROLLRIGHT = 0x0003;
   internal const uint DFCS_SCROLLCOMBOBOX = 0x0005;
+  internal const uint DFCS_SCROLLSIZEGRIP = 0x0008;
+  internal const uint DFCS_BUTTONPUSH = 0x0010;
   internal const uint DFCS_BUTTONCHECK = 0x0000;
   internal const uint DFCS_BUTTONRADIO = 0x0004;
   internal const uint DFCS_BUTTON3STATE = 0x0008;
@@ -111,6 +113,8 @@ internal static unsafe partial class NativeMethods {
   internal const uint BDR_RAISEDOUTER = 0x0001;
   internal const uint BDR_SUNKENOUTER = 0x0002;
   internal const uint EDGE_RAISED = 0x0005;
+  internal const uint EDGE_ETCHED = 0x0006;
+  internal const uint EDGE_SUNKEN = 0x000A;
   internal const uint BF_RECT = 0x000F;
   internal const uint BF_MIDDLE = 0x0800;
   internal const uint BF_SOFT = 0x1000;

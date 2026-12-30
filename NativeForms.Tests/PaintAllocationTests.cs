@@ -26,17 +26,11 @@ internal sealed class PaintAllocationTests {
     var canvases = backend.Created.OfType<HeadlessCanvasPeer>().ToArray();
     var graphics = new NullGraphics();
 
-    // Warm up: JIT the paint paths and let each peer build its reusable event args.
-    for (var pass = 0; pass < 2; ++pass)
+    // The two warm-up frames JIT the paint paths and let each peer build its reusable event args.
+    return AllocationMeter.Measure(() => {
       foreach (var canvas in canvases)
         canvas.RaisePaint(graphics);
-
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
-      foreach (var canvas in canvases)
-        canvas.RaisePaint(graphics);
-
-    return GC.GetAllocatedBytesForCurrentThread() - before;
+    }, _Frames);
   }
 
   // ---- Docking ----
@@ -53,6 +47,63 @@ internal sealed class PaintAllocationTests {
     dock.Add(new DockContent("Output") { Name = "out" }, DockState.Docked, DockEdge.Bottom);
 
     Assert.That(MeasureSteadyStatePaint(dock), Is.Zero);
+  }
+
+  // ---- Property grid ----
+
+  [Test]
+  public void PropertyGrid_with_toolbar_commands_help_and_colours_steady_state_repaint_allocates_nothing() {
+    // #466: the toolbar glyphs, the command links with their separators and the custom colours are
+    // all drawn from value types and constants; the rows return constant text.
+    var grid = new PropertyGrid {
+      Bounds = new(0, 0, 320, 400),
+      ToolbarVisible = true,
+      PropertySort = PropertySort.CategorizedAlphabetical,
+      ViewBackColor = System.Drawing.Color.Ivory,
+      LineColor = System.Drawing.Color.Khaki,
+      CategorySplitterColor = System.Drawing.Color.Orange,
+      HelpBackColor = System.Drawing.Color.Linen,
+      CommandsLinkColor = System.Drawing.Color.Navy,
+    };
+    grid.AddRow(new PropertyGridRow("Name", () => "Widget", _ => { }) { Category = "General", Description = "The display name of the widget." });
+    grid.AddRow(new PropertyGridRow("Width", () => "120", _ => { }) { Category = "Layout", Editor = PropertyGridEditor.Number });
+    grid.AddRow(new PropertyGridRow("Id", () => "7") { Category = "Layout" });
+    grid.AddRow(new PropertyGridRow("Server", () => "db1") { Category = "Layout", CreateGridItems = static () => [new PropertyGridRow("Port", static () => "80")] });
+    grid.Rows[^1].Expanded = true;
+    grid.Commands.Add(new PropertyGridCommand("Reset", () => { }));
+    grid.Commands.Add(new PropertyGridCommand("Edit", () => { }) { Enabled = false });
+    grid.SelectedRow = grid.Rows[0];
+
+    Assert.That(MeasureSteadyStatePaint(grid), Is.Zero);
+  }
+
+  // ---- Background images ----
+
+  [Test]
+  public void Panel_with_a_tiled_background_image_steady_state_repaint_allocates_nothing() {
+    // A small tile over a large panel is hundreds of draws a frame: a loop of value-type rectangles,
+    // never a brush or a list of tiles.
+    var panel = new Panel { Bounds = new(0, 0, 640, 480), BackgroundImage = new HeadlessImage(16, 16) };
+
+    Assert.That(MeasureSteadyStatePaint(panel), Is.Zero);
+  }
+
+  // ---- Labels ----
+
+  [Test]
+  public void Label_with_an_ellipsis_and_a_list_image_repaints_without_allocating() {
+    using var images = new ImageList(16);
+    images.Add(new int[16 * 16]);
+    var label = new Label { Text = "A caption far too long for the label", Bounds = new(0, 0, 90, 24), AutoEllipsis = true, ImageList = images, ImageIndex = 0 };
+
+    Assert.That(MeasureSteadyStatePaint(label), Is.Zero);
+  }
+
+  [Test]
+  public void Wrapped_label_cut_by_its_ellipsis_repaints_without_allocating() {
+    var label = new Label { Text = "one two three four five six seven eight nine ten", Bounds = new(0, 0, 70, 32), AutoEllipsis = true, UseNativeWidget = false };
+
+    Assert.That(MeasureSteadyStatePaint(label), Is.Zero);
   }
 
   // ---- Rulers ----
@@ -112,6 +163,15 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void LinkLabel_with_several_links_a_mnemonic_and_an_ellipsis_repaints_without_allocating() {
+    var link = new LinkLabel { Text = "&Go home or away and somewhere else", Bounds = new(0, 0, 150, 20), AutoEllipsis = true, LinkBehavior = LinkBehavior.HoverUnderline };
+    link.Links.Add(4, 4);
+    link.Links.Add(12, 4).Visited = true;
+
+    Assert.That(MeasureSteadyStatePaint(link), Is.Zero);
+  }
+
+  [Test]
   public void IconLabel_steady_state_repaint_allocates_nothing() {
     var label = new IconLabel {
       Text = "Documents",
@@ -162,6 +222,14 @@ internal sealed class PaintAllocationTests {
     Assert.That(MeasureSteadyStatePaint(picture), Is.Zero);
   }
 
+  [Test]
+  public void PictureBox_showing_its_error_image_repaints_without_allocating() {
+    var picture = new PictureBox { Bounds = new(0, 0, 100, 100), ErrorImage = new HeadlessImage(16, 16) };
+    Assert.Throws<FileNotFoundException>(() => picture.Load(Path.Combine(TestContext.CurrentContext.WorkDirectory, "no-such-picture.png")));
+
+    Assert.That(MeasureSteadyStatePaint(picture), Is.Zero);
+  }
+
   // ---- Buttons and drop-downs ----
 
   [Test]
@@ -194,11 +262,9 @@ internal sealed class PaintAllocationTests {
     for (var pass = 0; pass < 2; ++pass)
       canvas.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
-      canvas.RaisePaint(graphics);
+    var allocated = AllocationMeter.Measure(() => canvas.RaisePaint(graphics), _Frames, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   [Test]
@@ -227,11 +293,9 @@ internal sealed class PaintAllocationTests {
     for (var pass = 0; pass < 2; ++pass)
       popup.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
-      popup.RaisePaint(graphics);
+    var allocated = AllocationMeter.Measure(() => popup.RaisePaint(graphics), _Frames, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   [Test]
@@ -260,6 +324,16 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void NumericUpDown_with_the_Windows_Forms_options_repaints_without_allocating() {
+    var upDown = new NumericUpDown {
+      Bounds = new(0, 0, 120, 24), Maximum = 1000, Value = 255, Hexadecimal = true,
+      UpDownAlign = LeftRightAlignment.Left, BorderStyle = BorderStyle.None, ReadOnly = true,
+    };
+
+    Assert.That(MeasureSteadyStatePaint(upDown), Is.Zero);
+  }
+
+  [Test]
   public void DomainUpDown_steady_state_repaint_allocates_nothing() {
     var upDown = new DomainUpDown { Bounds = new(0, 0, 120, 24) };
     upDown.Items.AddRange(["Red", "Green", "Blue"]);
@@ -276,8 +350,43 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void A_spinner_DateTimePicker_repaints_allocation_free() {
+    var picker = new DateTimePicker { Bounds = new(0, 0, 200, 24), Value = new(2026, 7, 19, 14, 30, 5), ShowUpDown = true };
+
+    Assert.That(MeasureSteadyStatePaint(picker), Is.Zero);
+  }
+
+  [Test]
   public void MonthCalendar_steady_state_repaint_allocates_nothing() {
     var calendar = new MonthCalendar { Bounds = new(0, 0, 210, 180), TodayDate = new(2026, 7, 19) };
+
+    Assert.That(MeasureSteadyStatePaint(calendar), Is.Zero);
+  }
+
+  [Test]
+  public void A_multi_month_MonthCalendar_with_week_numbers_and_bolded_dates_repaints_allocation_free() {
+    var calendar = new MonthCalendar {
+      Bounds = new(0, 0, 640, 400),
+      TodayDate = new(2026, 7, 19),
+      CalendarDimensions = new(3, 2),
+      ShowWeekNumbers = true,
+      BoldedDates = [new(2026, 7, 4), new(2026, 9, 1)],
+      AnnuallyBoldedDates = [new(2000, 12, 24)],
+      MonthlyBoldedDates = [new(2000, 1, 15)],
+      TitleBackColor = System.Drawing.Color.Navy,
+    };
+
+    Assert.That(MeasureSteadyStatePaint(calendar), Is.Zero);
+  }
+
+  [Test]
+  public void A_MonthCalendar_with_its_own_ForeColor_and_BackColor_repaints_allocation_free() {
+    var calendar = new MonthCalendar {
+      Bounds = new(0, 0, 210, 180),
+      TodayDate = new(2026, 7, 19),
+      ForeColor = System.Drawing.Color.Blue,
+      BackColor = System.Drawing.Color.LightYellow,
+    };
 
     Assert.That(MeasureSteadyStatePaint(calendar), Is.Zero);
   }
@@ -390,11 +499,9 @@ internal sealed class PaintAllocationTests {
     for (var pass = 0; pass < 2; ++pass)
       canvas.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
-      canvas.RaisePaint(graphics);
+    var allocated = AllocationMeter.Measure(() => canvas.RaisePaint(graphics), _Frames, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero, "the active drag preview paints allocation-free");
+    Assert.That(allocated, Is.Zero, "the active drag preview paints allocation-free");
   }
 
   [Test]
@@ -417,11 +524,9 @@ internal sealed class PaintAllocationTests {
     for (var pass = 0; pass < 2; ++pass)
       canvas.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
-      canvas.RaisePaint(graphics);
+    var allocated = AllocationMeter.Measure(() => canvas.RaisePaint(graphics), _Frames, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   // ---- Range controls ----
@@ -450,12 +555,78 @@ internal sealed class PaintAllocationTests {
   // ---- Item lists ----
 
   [Test]
+  public void TokenBox_with_five_tokens_repaints_allocation_free() {
+    // #514: the chip rectangles are walked from value types, not collected into a list per paint.
+    var tokens = new TokenBox { Bounds = new(0, 0, 320, 80) };
+    foreach (var token in (string[])["alpha", "beta", "gamma", "delta", "epsilon"])
+      tokens.AddToken(token);
+
+    Assert.That(MeasureSteadyStatePaint(tokens), Is.Zero);
+  }
+
+  [Test]
   public void ListBox_steady_state_repaint_allocates_nothing() {
     var list = new ListBox { Bounds = new(0, 0, 160, 110) };
     list.Items.AddRange(["One", "Two", "Three", "Four", "Five"]);
     list.SelectedIndex = 1;
 
     Assert.That(MeasureSteadyStatePaint(list), Is.Zero);
+  }
+
+  /// <summary>A handler that paints like a typical owner-drawn row and allocates nothing itself.</summary>
+  private static void DrawPlainRow(ListBox list, DrawItemEventArgs e) {
+    e.DrawBackground();
+    e.Graphics.DrawText((string)list.Items[e.Index]!, e.Font, e.ForeColor, e.Bounds);
+    e.DrawFocusRectangle();
+  }
+
+  [Test]
+  public void Owner_drawn_ListBox_steady_state_repaint_allocates_nothing() {
+    // The args are one reused instance and the clip push is a value; tabbed text is split once and
+    // remembered, and measured heights are kept, so nothing is made per frame in any mode.
+    var fixedRows = new ListBox { Bounds = new(0, 0, 160, 110), DrawMode = DrawMode.OwnerDrawFixed };
+    fixedRows.Items.AddRange(["One", "Two", "Three", "Four", "Five", "Six", "Seven"]);
+    fixedRows.DrawItem += (_, e) => DrawPlainRow(fixedRows, e);
+    fixedRows.SelectedIndex = 1;
+
+    var variableRows = new ListBox { Bounds = new(0, 0, 160, 110), DrawMode = DrawMode.OwnerDrawVariable };
+    variableRows.Items.AddRange(["One", "Two", "Three", "Four", "Five", "Six", "Seven"]);
+    variableRows.MeasureItem += static (_, e) => e.ItemHeight = 14 + (e.Index * 3);
+    variableRows.DrawItem += (_, e) => DrawPlainRow(variableRows, e);
+
+    Assert.Multiple(() => {
+      Assert.That(MeasureSteadyStatePaint(fixedRows), Is.Zero);
+      Assert.That(MeasureSteadyStatePaint(variableRows), Is.Zero);
+    });
+  }
+
+  [Test]
+  public void Scrolled_multi_column_and_wide_ListBox_steady_state_repaint_allocates_nothing() {
+    var columns = new ListBox { Bounds = new(0, 0, 160, 110), MultiColumn = true, ColumnWidth = 60 };
+    for (var i = 0; i < 40; ++i)
+      columns.Items.Add("Item " + i);
+
+    var wide = new ListBox { Bounds = new(0, 0, 160, 110), HorizontalScrollbar = true, ScrollAlwaysVisible = true };
+    wide.Items.AddRange(["A long row that is wider than the list", "Tabbed\trow\there", "Short"]);
+
+    Assert.Multiple(() => {
+      Assert.That(MeasureSteadyStatePaint(columns), Is.Zero);
+      Assert.That(MeasureSteadyStatePaint(wide), Is.Zero);
+    });
+  }
+
+  [Test]
+  public void Owner_drawn_ComboBox_steady_state_repaint_allocates_nothing() {
+    var combo = new ComboBox { Bounds = new(0, 0, 140, 24), DrawMode = DrawMode.OwnerDrawFixed, FlatStyle = FlatStyle.Flat };
+    combo.Items.AddRange(["Alpha", "Beta", "Gamma"]);
+    combo.DrawItem += (_, e) => {
+      e.DrawBackground();
+      if (e.Index >= 0)
+        e.Graphics.DrawText((string)combo.Items[e.Index]!, e.Font, e.ForeColor, e.Bounds);
+    };
+    combo.SelectedIndex = 1;
+
+    Assert.That(MeasureSteadyStatePaint(combo), Is.Zero);
   }
 
   [Test]
@@ -500,6 +671,72 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void ListView_virtual_scrolled_and_repainted_allocates_nothing([Values] bool hintsCache) {
+    // #526: one set of arguments asks for every row, another names the range to load.
+    var list = new ListView { Bounds = new(0, 0, 320, 160), VirtualMode = true, VirtualListSize = 1_000_000 };
+    list.Columns.AddRange([new ColumnHeader("Name", 140), new ColumnHeader("Size", 80)]);
+    ListViewItem[] rows = [new("File1", "1 KB"), new("File2", "2 KB"), new("File3", "3 KB")];
+    list.RetrieveVirtualItem += (_, e) => e.Item = rows[e.ItemIndex % rows.Length];
+    var hints = 0;
+    if (hintsCache)
+      list.CacheVirtualItems += (_, _) => ++hints;
+
+    var backend = new HeadlessBackend();
+    var form = new Form { Bounds = new(0, 0, 640, 480) };
+    form.Controls.Add(list);
+    Application.Run(form, backend);
+    var canvas = backend.Created.OfType<HeadlessCanvasPeer>().Single();
+    var graphics = new NullGraphics();
+    var row = 0;
+    Assert.That(AllocationMeter.Measure(() => {
+      row = (row + 9973) % list.VirtualListSize;
+      list.EnsureVisible(row);
+      canvas.RaisePaint(graphics);
+    }, _Frames), Is.Zero);
+    Assert.That((list.TopIndex > 0, hints > _Frames), Is.EqualTo((true, hintsCache)));
+  }
+
+  [Test]
+  public void ListView_owner_drawn_repaint_allocates_nothing() {
+    // The owner-draw arguments are reused per kind, so a list whose handlers draw part of each row and
+    // hand the rest back with DrawDefault stays as cheap as a plain one.
+    var list = new ListView { Bounds = new(0, 0, 320, 160), OwnerDraw = true };
+    list.Columns.AddRange([new ColumnHeader("Name", 140), new ColumnHeader("Size", 80)]);
+    list.Items.AddRange([new ListViewItem("File1", "1 KB"), new ListViewItem("File2", "2 KB")]);
+    list.SelectedIndex = 0;
+    list.DrawColumnHeader += static (_, e) => e.DrawDefault = e.ColumnIndex == 1;
+    list.DrawItem += static (_, e) => e.DrawBackground();
+    list.DrawSubItem += static (_, e) => {
+      if (e.ColumnIndex == 0)
+        e.DrawText();
+      else
+        e.DrawDefault = true;
+    };
+
+    Assert.That(MeasureSteadyStatePaint(list), Is.Zero);
+  }
+
+  [Test]
+  public void ListView_with_the_WinForms_options_repaint_allocates_nothing() {
+    // Grid lines, a reordered and an iconed header, state images, collapsible groups with subtitles, task
+    // links and footers, with hot tracking on: every option's paint path runs on value types.
+    var list = new ListView { Bounds = new(0, 0, 320, 200), GridLines = true, HotTracking = true, HideSelection = false };
+    var images = new ImageList(16);
+    images.Add(new int[16 * 16]);
+    images.Add(new int[16 * 16]);
+    list.SmallImageList = images;
+    list.StateImageList = images;
+    list.GroupImageList = images;
+    list.Columns.AddRange([new ColumnHeader("Name", 140) { ImageIndex = 0 }, new ColumnHeader("Size", 80) { DisplayIndex = 0 }]);
+    var group = new ListViewGroup("Docs") { Subtitle = "2 files", TaskLink = "More", Footer = "End", TitleImageIndex = 1, CollapsedState = ListViewGroupCollapsedState.Expanded };
+    list.Groups.Add(group);
+    list.Items.AddRange([new ListViewItem("File1", "1 KB") { Group = group, StateImageIndex = 1 }, new ListViewItem("File2", "2 KB")]);
+    list.SelectedIndex = 0;
+
+    Assert.That(MeasureSteadyStatePaint(list), Is.Zero);
+  }
+
+  [Test]
   public void DataGridView_repaint_of_text_too_long_for_its_column_allocates_nothing() {
     var grid = new DataGridView { Bounds = new(0, 0, 200, 160) };
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name) { Width = 80 });
@@ -522,6 +759,54 @@ internal sealed class PaintAllocationTests {
     tree.Nodes.Add("sibling");
     root.ExpandAll();
     tree.SelectedNode = child;
+
+    Assert.That(MeasureSteadyStatePaint(tree), Is.Zero);
+  }
+
+  [Test]
+  public void TreeView_with_the_WinForms_options_repaint_allocates_nothing() {
+    // Tree-wide and state images, a label-only highlight, hot tracking, a custom indent and line colour:
+    // every option's paint path runs on value types.
+    var images = new ImageList(16);
+    images.Add(new int[16 * 16]);
+    images.Add(new int[16 * 16]);
+    var tree = new TreeView {
+      Bounds = new(0, 0, 240, 200), ImageList = images, ImageIndex = 0, SelectedImageIndex = 1, StateImageList = images,
+      FullRowSelect = false, HideSelection = false, HotTracking = true, Indent = 30, LineColor = System.Drawing.Color.Red,
+      BorderStyle = BorderStyle.FixedSingle,
+    };
+    var root = tree.Nodes.Add("root");
+    root.Nodes.Add("child").StateImageIndex = 1;
+    root.ExpandAll();
+    tree.SelectedNode = root;
+
+    Assert.That(MeasureSteadyStatePaint(tree), Is.Zero);
+  }
+
+  [Test]
+  public void TableLayoutPanel_with_CellPaint_and_grown_rows_repaint_allocates_nothing() {
+    // One reused argument instance serves every cell, the grown row included.
+    var table = new TableLayoutPanel { Bounds = new(0, 0, 200, 100), ColumnCount = 2, RowCount = 1, CellBorderStyle = TableLayoutPanelCellBorderStyle.Single };
+    table.Controls.AddRange(new Label(), new Label(), new Label());
+    table.CellPaint += static (_, e) => e.Graphics.FillRectangle(System.Drawing.Color.Gold, e.CellBounds);
+
+    Assert.That(MeasureSteadyStatePaint(table), Is.Zero);
+  }
+
+  [Test]
+  public void TreeView_owner_drawn_repaint_allocates_nothing() {
+    // The owner-draw arguments are reused, so a tree whose handler draws some labels and hands the rest
+    // back with DrawDefault stays as cheap as a plain one.
+    var tree = new TreeView { Bounds = new(0, 0, 240, 200), DrawMode = TreeViewDrawMode.OwnerDrawText };
+    var root = tree.Nodes.Add("root");
+    root.Nodes.Add("child");
+    root.ExpandAll();
+    tree.DrawNode += static (_, e) => {
+      if (e.Node.Level == 0)
+        e.Graphics.FillRectangle(System.Drawing.Color.Gold, e.Bounds);
+      else
+        e.DrawDefault = true;
+    };
 
     Assert.That(MeasureSteadyStatePaint(tree), Is.Zero);
   }
@@ -556,6 +841,43 @@ internal sealed class PaintAllocationTests {
 
     Assert.That(MeasureSteadyStatePaint(grid), Is.Zero);
   }
+
+  [Test]
+  public void DataGridView_styled_steady_state_repaint_allocates_nothing() {
+    // #448: every level of the cell-style chain is set, so each cell resolves cell → row → alternating
+    // → rows default → column → grid default on every frame; the styles are value types, so that walk
+    // copies and never allocates. Headers and row headers paint from their own styles.
+    var grid = new DataGridView {
+      Bounds = new(0, 0, 320, 160),
+      ShowRowHeaders = true,
+      EnableHeadersVisualStyles = false,
+      CellBorderStyle = DataGridViewCellBorderStyle.Raised,
+      BorderStyle = BorderStyle.Fixed3D,
+      BackgroundColor = System.Drawing.Color.Gray,
+      GridColor = System.Drawing.Color.Silver,
+      DefaultCellStyle = new() { BackColor = System.Drawing.Color.White, Font = new("Sans", 9), Padding = new(2) },
+      RowsDefaultCellStyle = new() { ForeColor = System.Drawing.Color.Navy },
+      AlternatingRowsDefaultCellStyle = new() { BackColor = System.Drawing.Color.Lavender, SelectionBackColor = System.Drawing.Color.Purple },
+      ColumnHeaderDefaultCellStyle = new() { BackColor = System.Drawing.Color.Navy, ForeColor = System.Drawing.Color.White, WrapMode = DataGridViewTriState.True },
+      RowHeaderDefaultCellStyle = new() { BackColor = System.Drawing.Color.Navy, SelectionBackColor = System.Drawing.Color.Red },
+      ColumnHeaderHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
+      RowStyleSelector = static o => ((Person)o!).Age > 35 ? _Highlighted : default,
+    };
+    grid.RowTemplate.DefaultCellStyle = new() { Alignment = Hawkynt.NativeForms.Drawing.ContentAlignment.MiddleCenter };
+    grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name) {
+      CellStyleSelector = static o => ((Person)o!).Name == "Bob" ? _Highlighted : default,
+    });
+    grid.Columns.Add(new DataGridViewColumn("Age", static o => ((Person)o!).Age) {
+      Width = 60,
+      DefaultCellStyle = new() { Format = "N1", NullValue = "-", WrapMode = DataGridViewTriState.True },
+    });
+    grid.Items.AddRange([new Person("Alice", 30), new Person("Bob", 25), new Person("Carol", 40)]);
+    grid.SelectedRowIndex = 1;
+
+    Assert.That(MeasureSteadyStatePaint(grid), Is.Zero);
+  }
+
+  private static readonly DataGridViewCellStyle _Highlighted = new() { BackColor = System.Drawing.Color.Yellow, ForeColor = System.Drawing.Color.Black };
 
   [Test]
   public void DataGridView_list_columns_steady_state_repaint_allocates_nothing() {
@@ -631,12 +953,45 @@ internal sealed class PaintAllocationTests {
       foreach (var canvas in canvases)
         canvas.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
+    var allocated = AllocationMeter.Measure(() => {
       foreach (var canvas in canvases)
         canvas.RaisePaint(graphics);
+    }, _Frames, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
+  }
+
+  [Test]
+  public void Owner_drawn_columned_right_to_left_drop_down_repaint_allocates_nothing() {
+    // The rows with a layout of their own (#762): owner-drawn on the bar and in the drop-down, two columns, mirrored.
+    var strip = new MenuStrip { Bounds = new(0, 0, 320, 24) };
+    var file = new ToolStripMenuItem("&File") { OwnerDraw = true };
+    file.DrawItem += static (_, e) => e.DrawBackground();
+    file.DropDown.RightToLeft = RightToLeft.Yes;
+    var drawn = new ToolStripMenuItem("Open") { OwnerDraw = true, Checked = true };
+    drawn.DrawItem += static (_, e) => e.Graphics.DrawText("Open", e.Font, e.ForeColor, e.Bounds);
+    var second = new ToolStripMenuItem("E&xit") { BarBreak = true };
+    second.DropDownItems.Add(new ToolStripMenuItem("Now"));
+    file.DropDownItems.AddRange(drawn, second);
+    strip.Items.Add(file);
+
+    var backend = new HeadlessBackend();
+    var form = new Form { Bounds = new(0, 0, 640, 480) };
+    form.Controls.Add(strip);
+    Application.Run(form, backend);
+    backend.Created.OfType<HeadlessCanvasPeer>().First().RaiseMouseDown(5, 5);
+
+    var canvases = backend.Created.OfType<HeadlessCanvasPeer>().ToArray();
+    var graphics = new NullGraphics();
+    foreach (var canvas in canvases)
+      canvas.RaisePaint(graphics);
+
+    var allocated = AllocationMeter.Measure(() => {
+      foreach (var canvas in canvases)
+        canvas.RaisePaint(graphics);
+    }, _Frames, warmups: 0);
+
+    Assert.That((canvases.Length, allocated), Is.EqualTo((2, 0L)));
   }
 
   [Test]
@@ -651,12 +1006,41 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void ToolStrip_with_grip_overflow_and_vertical_text_repaint_allocates_nothing() {
+    // The renderer pipeline refills one set of render arguments per strip for every part it paints.
+    var strip = new ToolStrip { Bounds = new(0, 0, 90, 40), GripStyle = ToolStripGripStyle.Visible };
+    strip.Items.Add(new ToolStripButton("Run") { TextDirection = ToolStripTextDirection.Vertical90 });
+    strip.Items.Add(new ToolStripButton("Stop") { BackColor = System.Drawing.Color.Red, Alignment = ToolStripItemAlignment.Right });
+    for (var i = 0; i < 6; ++i)
+      strip.Items.Add(new ToolStripButton("Item" + i));
+
+    Assert.That(MeasureSteadyStatePaint(strip), Is.Zero);
+  }
+
+  [Test]
   public void StatusStrip_steady_state_repaint_allocates_nothing() {
     var strip = new StatusStrip { Bounds = new(0, 0, 320, 24) };
     strip.Items.AddRange(
         new ToolStripStatusLabel("Ready"),
         new ToolStripStatusLabel { Spring = true },
         new ToolStripProgressBarItem { Value = 50 });
+
+    Assert.That(MeasureSteadyStatePaint(strip), Is.Zero);
+  }
+
+  [Test]
+  public void StatusStrip_with_an_owner_drawn_panel_repaint_allocates_nothing() {
+    var strip = new StatusStrip { Bounds = new(0, 0, 320, 24) };
+    strip.Items.Add(new ToolStripStatusLabel("Led") { OwnerDraw = true, BorderSides = ToolStripStatusLabelBorderSides.All });
+    strip.DrawItem += static (_, e) => e.DrawBackground();
+
+    Assert.That(MeasureSteadyStatePaint(strip), Is.Zero);
+  }
+
+  [Test]
+  public void ToolStrip_with_a_border_repaint_allocates_nothing() {
+    var strip = new ToolStrip { Bounds = new(0, 0, 320, 30), BorderStyle = BorderStyle.Fixed3D };
+    strip.Items.Add(new ToolStripButton("Open"));
 
     Assert.That(MeasureSteadyStatePaint(strip), Is.Zero);
   }
@@ -693,6 +1077,27 @@ internal sealed class PaintAllocationTests {
     var one = new TabPage("One");
     one.Controls.Add(new CheckBox { Text = "Inner", Bounds = new(10, 10, 120, 20) });
     tabs.TabPages.AddRange(one, new TabPage("Two"));
+
+    Assert.That(MeasureSteadyStatePaint(tabs), Is.Zero);
+  }
+
+  [Test]
+  public void Multiline_button_TabControl_steady_state_repaint_allocates_nothing() {
+    // Two rows of flat buttons stretched to the width, with a hot-tracked strip and tooltips on.
+    var tabs = new TabControl {
+      Bounds = new(0, 0, 120, 200), Multiline = true, SizeMode = TabSizeMode.FillToRight,
+      Appearance = TabAppearance.FlatButtons, HotTrack = true, ShowToolTips = true,
+    };
+    tabs.TabPages.AddRange(new TabPage("Alpha"), new TabPage("Beta"), new TabPage("Gamma"), new TabPage("Delta"));
+
+    Assert.That(MeasureSteadyStatePaint(tabs), Is.Zero);
+  }
+
+  [Test]
+  public void Owner_drawn_TabControl_steady_state_repaint_allocates_nothing() {
+    var tabs = new TabControl { Bounds = new(0, 0, 320, 200), DrawMode = TabDrawMode.OwnerDrawFixed };
+    tabs.TabPages.AddRange(new TabPage("One"), new TabPage("Two"));
+    tabs.DrawItem += static (_, e) => e.Graphics.FillRectangle(e.BackColor, e.Bounds);
 
     Assert.That(MeasureSteadyStatePaint(tabs), Is.Zero);
   }
@@ -800,11 +1205,9 @@ internal sealed class PaintAllocationTests {
     for (var pass = 0; pass < 2; ++pass)
       popup.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
-      popup.RaisePaint(graphics);
+    var allocated = AllocationMeter.Measure(() => popup.RaisePaint(graphics), _Frames, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   [Test]
@@ -866,5 +1269,106 @@ internal sealed class PaintAllocationTests {
     table.Controls.Add(new CheckBox { Text = "Cell", Bounds = new(0, 0, 60, 20) });
 
     Assert.That(MeasureSteadyStatePaint(table), Is.Zero);
+  }
+
+  // ---- Charts ----
+
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Line)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Spline)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.StackedArea)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Column)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.StackedBar100)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Pie)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Donut)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Scatter)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Bubble)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Candlestick)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.OHLC)]
+  public void Chart_steady_state_repaint_allocates_nothing(Hawkynt.NativeForms.Charting.ChartType type) {
+    // Axes, ticks, labels, the legend and every series' geometry are laid out once; a repaint only
+    // draws the stored points, rectangles and strings.
+    var chart = new Hawkynt.NativeForms.Charting.Chart { Bounds = new(0, 0, 480, 320), ChartType = type, Title = "Quarterly", ShowDataLabels = true, EnableCrosshair = true };
+    chart.XAxis.Title = "Quarter";
+    chart.YAxis.Title = "EUR";
+    chart.YAxis.MinorGrid.Enabled = true;
+    chart.YAxis.MinorTickMark.Enabled = true;
+    chart.YAxis.LabelStyle.Interval = 4;
+    chart.XAxis.CustomLabels.Add(0.5, 2.5, "Half", 1, Hawkynt.NativeForms.Charting.ChartLabelMarkStyle.LineSideMark);
+    chart.X2Axis.CustomLabels.Add(0.5, 1.5, "First", 0, gridTicks: Hawkynt.NativeForms.Charting.ChartGridTickTypes.All);
+    chart.X2Axis.Enabled = Hawkynt.NativeForms.Charting.ChartAxisEnabled.True;
+    chart.Titles.Add(new Hawkynt.NativeForms.Charting.ChartTitle("Subtitle"));
+    chart.Series.Add("A").Points.DataBindY(new[] { 3d, 5d, 2d, 6d }, new[] { 6d, 7d, 4d, 8d }, new[] { 4d, 6d, 3d, 7d }, new[] { 5d, 6.5d, 2.5d, 7.5d });
+    chart.Series.Add("B").Points.DataBindY(new[] { 1d, 2d, 3d, 2d }, new[] { 2d, 3d, 4d, 3d }, new[] { 1d, 2d, 3d, 2d }, new[] { 2d, 2d, 4d, 3d });
+
+    Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
+  }
+
+  [Test]
+  public void Chart_zoomed_with_scroll_bars_and_cursors_repaint_allocates_nothing() {
+    var chart = new Hawkynt.NativeForms.Charting.Chart { Bounds = new(0, 0, 480, 320) };
+    chart.ChartAreas.Add("Main");
+    chart.Series.Add("A").Points.DataBindY(new[] { 3d, 5d, 2d, 6d, 4d, 7d });
+    chart.XAxis.ScaleView.Zoom(2, 4);
+    chart.YAxis.ScaleView.Zoom(1, 5);
+    chart.ChartAreas[0].CursorX.SetSelectionPosition(2, 3);
+    chart.ChartAreas[0].CursorY.SetCursorPosition(4);
+
+    Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
+  }
+
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Column)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Area)]
+  [TestCase(Hawkynt.NativeForms.Charting.ChartType.Pie)]
+  public void Chart_points_with_gradients_patterns_and_shadows_repaint_allocates_nothing(Hawkynt.NativeForms.Charting.ChartType type) {
+    var chart = new Hawkynt.NativeForms.Charting.Chart { Bounds = new(0, 0, 480, 320), ChartType = type };
+    var series = chart.Series.Add("Sales");
+    series.Points.DataBindY(new[] { 3, 6, 2, 7 });
+    series.ShadowOffset = 3;
+    series.IsValueShownAsLabel = true;
+    series.LabelBackColor = System.Drawing.Color.Yellow;
+    series.LabelAngle = 30;
+    series.BackGradientStyle = Hawkynt.NativeForms.Charting.ChartGradientStyle.DiagonalLeft;
+    series.Points[1].BackHatchStyle = Hawkynt.NativeForms.Charting.ChartHatchStyle.Weave;
+    series.CustomProperties = "DrawingStyle=Cylinder, ShowMarkerLines=True, PieLabelStyle=Outside, PieDrawingStyle=SoftEdge, Exploded=True";
+    Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
+  }
+
+  [Test]
+  public void Chart_legend_table_and_turned_title_repaint_allocates_nothing() {
+    var chart = new Hawkynt.NativeForms.Charting.Chart { Bounds = new(0, 0, 480, 320) };
+    chart.Titles.Add(new Hawkynt.NativeForms.Charting.ChartTitle("Units\nsold") { Docking = Hawkynt.NativeForms.Charting.ChartDocking.Left });
+    var legend = new Hawkynt.NativeForms.Charting.ChartLegend("Key") {
+      Title = "Regions", InterlacedRows = true, TitleSeparator = Hawkynt.NativeForms.Charting.LegendSeparatorStyle.GradientLine,
+      HeaderSeparator = Hawkynt.NativeForms.Charting.LegendSeparatorStyle.DoubleLine,
+    };
+    legend.CellColumns.Add(new Hawkynt.NativeForms.Charting.LegendCellColumn("", Hawkynt.NativeForms.Charting.LegendCellColumnType.SeriesSymbol, ""));
+    legend.CellColumns.Add(new Hawkynt.NativeForms.Charting.LegendCellColumn("Total", Hawkynt.NativeForms.Charting.LegendCellColumnType.Text, "#TOTAL"));
+    legend.CustomItems.Add(System.Drawing.Color.Red, "Goal").ShadowOffset = 2;
+    chart.Legends.Add(legend);
+    chart.Series.Add("A").Points.DataBindY(new[] { 3d, 5d, 2d, 6d });
+
+    Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
+  }
+
+  [TestCaseSource(typeof(Charting.ChartTypeTests), nameof(Charting.ChartTypeTests.Sampled))]
+  public void Chart_type_steady_state_repaint_allocates_nothing(Hawkynt.NativeForms.Charting.ChartType type) {
+    // The gallery's sample of every further chart type, value labels on: its shapes are laid out once and replayed.
+    var chart = Demo.ChartSamples.Create(type);
+    chart.Bounds = new(0, 0, 480, 320);
+    chart.ShowDataLabels = true;
+
+    Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
+  }
+
+  // ---- Diagrams ----
+
+  [Test]
+  public void Diagram_steady_state_repaint_allocates_nothing([Values] Hawkynt.NativeForms.Diagrams.DiagramType type, [Values(1f, 1.7f)] float zoom) {
+    // The renderer describes the picture once; a repaint at any zoom maps the stored scene into a kept buffer.
+    var diagram = new Hawkynt.NativeForms.Diagrams.DiagramControl { Bounds = new(0, 0, 480, 320), DiagramType = type, Title = "Title", Subtitle = "Subtitle", ShowZoomIndicator = true };
+    Diagrams.DiagramSamples.Fill(diagram);
+    diagram.ZoomLevel = zoom;
+
+    Assert.That(MeasureSteadyStatePaint(diagram), Is.Zero);
   }
 }

@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="OnPaint"/>/<see cref="OnMouseDown"/>/… overrides. A subclass draws through
 /// <see cref="PaintEventArgs.Graphics"/> using <see cref="Theme"/> so it matches the host desktop.
 /// </summary>
-public abstract class OwnerDrawnControl : Control {
+public abstract partial class OwnerDrawnControl : Control {
   /// <inheritdoc/>
   /// <remarks>Owner-drawn by definition, unless a subclass overrides this to report a promotion.</remarks>
   public override bool IsNativeWidget => false;
@@ -35,13 +35,51 @@ public abstract class OwnerDrawnControl : Control {
 
   /// <summary>Ends the press an operating-system drag took over: the platform consumed its button
   /// release, so the canvas never reports one.</summary>
-  internal void ForgetMousePress() => this.IsMousePressInFlight = false;
+  internal void ForgetMousePress() => this.EndMousePress();
 
-  /// <summary>Requests a full repaint of the canvas surface.</summary>
-  public override void Invalidate() => _canvas?.InvalidateAll();
+  /// <inheritdoc/>
+  /// <remarks>An owner-drawn control holds the mouse from a button press on it until the release.</remarks>
+  private protected override bool HasMouseCapture => this.IsMousePressInFlight;
 
-  /// <summary>Requests a repaint of a sub-region of the canvas surface.</summary>
-  public override void Invalidate(Rectangle region) => _canvas?.Invalidate(region);
+  /// <inheritdoc/>
+  /// <remarks>Ends the press in flight, which raises <see cref="Control.MouseCaptureChanged"/>, and lets the canvas
+  /// give up the platform capture; the release that follows is no click.</remarks>
+  private protected override void ReleaseMouseCapture() {
+    if (!this.IsMousePressInFlight)
+      return;
+
+    this.EndMousePress();
+    _canvas?.ReleaseCapture();
+  }
+
+  /// <summary>
+  /// Ends the press in flight, if any, and raises <see cref="Control.MouseCaptureChanged"/>: the mouse the
+  /// press captured is the control's no longer — released, taken by an operating-system drag, or taken
+  /// away by the platform.
+  /// </summary>
+  private void EndMousePress() {
+    if (!this.IsMousePressInFlight)
+      return;
+
+    this.IsMousePressInFlight = false;
+    this.OnMouseCaptureChanged(EventArgs.Empty);
+  }
+
+  /// <summary>Requests a full repaint of the canvas surface, which erases what <see cref="Control.CreateGraphics"/> drew on it.</summary>
+  public override void Invalidate() {
+    ControlGraphics.Erase(this);
+    _canvas?.InvalidateAll();
+    this.NotifyInvalidated(this.ClientRectangle);
+  }
+
+  /// <summary>Requests a repaint of a sub-region of the canvas surface, in client coordinates (mirrored
+  /// ones while the control <see cref="Control.IsMirroredSurface">mirrors its surface</see>); it erases
+  /// everything <see cref="Control.CreateGraphics"/> drew on it.</summary>
+  public override void Invalidate(Rectangle region) {
+    ControlGraphics.Erase(this);
+    _canvas?.Invalidate(this.IsMirroredSurface ? RtlLayout.Mirror(region, this.Width) : region);
+    this.NotifyInvalidated(region);
+  }
 
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) {
     this.Theme = this.ThemeFor(backend);
@@ -148,7 +186,7 @@ public abstract class OwnerDrawnControl : Control {
   /// zero height — grows to it, as Windows Forms' fixed-height and auto-sized controls do; a taller
   /// height is the caller's choice and stays. Runs on realization, theme and font changes.
   /// </summary>
-  private void GrowToContentHeight() {
+  private protected void GrowToContentHeight() {
     if (this.Backend is null)
       return;
 
@@ -169,8 +207,12 @@ public abstract class OwnerDrawnControl : Control {
 
   private protected override void OnRealized(IControlPeer peer) {
     this.GrowToContentHeight();
-    if (peer is not ICanvasPeer canvas)
+    if (peer is not ICanvasPeer canvas) {
+      if (peer is IRightToLeftLayoutPeer native && this.IsMirroredSurface)
+        native.SetRightToLeftLayout(true);
+
       return;
+    }
 
     // Input is gated once, here, on the effective Enabled — a disabled control (or one inside a
     // disabled ancestor) receives no mouse or key input at all, the Windows Forms contract, so
@@ -191,114 +233,143 @@ public abstract class OwnerDrawnControl : Control {
       // keeps the paint allocation-free; the backend's own surface is restored for the next frame.
       var lite = Application.IsLite ? _lite ??= new() : null;
       var outer = lite?.Inner;
-      if (lite is not null)
-        e.Reset(lite.Bind(graphics), e.ClipRectangle);
+      var surface = lite is not null ? lite.Bind(graphics) : graphics;
+
+      // A control with RightToLeftLayout paints mirrored through one more shared wrapper, and gets the
+      // invalidated area in its own (mirrored) coordinates.
+      var mirror = this.IsMirroredSurface ? MirroredGraphics.Shared : null;
+      var (mirrorOuter, mirrorAxis) = mirror is not null ? (mirror.Inner, mirror.Axis) : (null, 0);
+      var clip = e.ClipRectangle;
+      if (mirror is not null)
+        surface = mirror.Bind(surface, this.Width);
+
+      if (!ReferenceEquals(surface, graphics))
+        e.Reset(surface, mirror is not null ? RtlLayout.Mirror(clip, this.Width) : clip);
 
       try {
+        this.PaintFrame(e);
         this.OnPaint(e);
+        this.PaintScrollBars(e);
+        this.RaisePaintEvent(e);
+        ControlGraphics.Replay(this, surface);
       } finally {
-        if (lite is not null) {
-          lite.Bind(outer!); // a paint nested in another control's paint hands the wrapper back
-          e.Reset(graphics, e.ClipRectangle);
-        }
+        // A paint nested in another control's paint hands the wrappers back.
+        if (mirror is not null)
+          mirror.Restore(mirrorOuter!, mirrorAxis);
+
+        if (lite is not null)
+          lite.Bind(outer!);
+
+        if (!ReferenceEquals(surface, graphics))
+          e.Reset(graphics, clip);
 
         graphics.PopClip();
       }
     };
+    // Each input arrives as a window message at WndProc first, after the gates Windows applies ahead of it
+    // (a disabled window gets no input, a drag in flight owns the mouse and keys, the dialog keys are
+    // pre-processed); base.WndProc runs the Default… handling below.
     canvas.MouseDown += (_, e) => {
       if (!this.Enabled)
         return;
 
-      // The press is recorded before click-to-focus transfers focus, so focus-arrival logic
-      // (the radio auto-check) can tell a click apart from keyboard arrival — the same signal
-      // Windows Forms reads from the static MouseButtons state during WM_SETFOCUS.
-      this.IsMousePressInFlight = true;
-
-      // Clicking a focusable control focuses it before the handler runs, like WM_MOUSEACTIVATE.
-      if (this.Focusable)
-        this.Focus();
-
-      this.OnMouseDown(e);
-      this.CanvasMouseDown?.Invoke(this, e);
-      this.RaiseMouseDown(e); // also detects and raises DoubleClick/MouseDoubleClick
-      if (e.Button == MouseButtons.Right && this.ContextMenuStrip is { } menu)
-        menu.Show(this, e.Location);
+      var mirrored = this.MirrorInput(e);
+      this.Route(InputKind.MouseDown, mirrored, e);
     };
     canvas.MouseUp += (_, e) => {
       // The physical press ended no matter how the event routes below.
+      var pressed = this.IsMousePressInFlight;
       this.IsMousePressInFlight = false;
+      try {
+        // A drag in flight consumes the source's mouse stream — matching how an OS drag steals
+        // the pointer from the source window.
+        if (DragDropSession.RouteMouseUp(this, e))
+          return;
 
-      // A drag in flight consumes the source's mouse stream — matching how an OS drag steals
-      // the pointer from the source window.
-      if (DragDropSession.RouteMouseUp(this, e))
-        return;
+        if (!this.Enabled)
+          return;
 
-      if (!this.Enabled)
-        return;
-
-      this.OnMouseUp(e);
-      this.RaiseMouseUp(e);
+        this.Route(pressed ? InputKind.PressedMouseUp : InputKind.MouseUp, this.MirrorInput(e), e);
+      } finally {
+        // The release gave the captured mouse back: last, as the platform's capture change follows the release.
+        if (pressed)
+          this.OnMouseCaptureChanged(EventArgs.Empty);
+      }
     };
+    canvas.CaptureLost += (_, _) => this.EndMousePress();
     canvas.MouseMove += (_, e) => {
       if (DragDropSession.RouteMouseMove(this, e))
         return;
 
-      if (!this.Enabled)
-        return;
-
-      this.OnMouseMove(e);
-      this.CanvasMouseMove?.Invoke(this, e);
+      if (this.Enabled)
+        this.Route(InputKind.MouseMove, this.MirrorInput(e), e);
     };
-    canvas.MouseWheel += (_, e) => {
-      if (!this.Enabled)
-        return;
-
-      this.OnMouseWheel(e);
-      this.RaiseMouseWheel(e);
-    };
+    canvas.MouseWheel += (_, e) => this.ReceiveWheel(e);
     canvas.MouseLeave += (_, _) => {
       // Deliberately not gated: a control disabled mid-hover must still clear its hot state.
       this.OnMouseLeave(EventArgs.Empty);
       this.CanvasMouseLeave?.Invoke(this, EventArgs.Empty);
     };
     canvas.KeyDown += (_, e) => {
+      // A drag in flight takes the keyboard too: Escape cancels it, a modifier may change its effect.
+      if (DragDropSession.RouteKey(this, e, down: true)) {
+        _handledChord = e.KeyCode;
+        return;
+      }
+
       if (!this.Enabled)
         return;
 
       _handledChord = Keys.None;
+      NoteModifiers(e);
 
       // The form's dialog-key chain previews every key ahead of the control — Tab navigation,
       // Enter/Escape routing, menu shortcuts and Alt+mnemonics — unless IsInputKey claims it.
-      if (this.FindForm() is { } form && form.ProcessDialogKey(this, e))
+      if (DropDownSurface.OfferDialogKey(this, e))
         e.Handled = true;
       else
-        this.DispatchKeyDown(e);
+        this.Route(InputKind.KeyDown, e, e);
 
       // A Ctrl or Alt chord that was handled (a menu shortcut, a KeyDown handler) is a command; GTK
       // still reports its character (Ctrl+S also types 's'), which must not reach the control as text.
       // Ctrl+Alt is AltGr, whose character is text.
       if (e.Handled && e.Control != e.Alt)
         _handledChord = e.KeyCode;
+
+      // SuppressKeyPress drops whatever character the key types.
+      if (e.SuppressKeyPress)
+        _handledChord = SuppressedPress;
     };
     canvas.KeyUp += (_, e) => {
+      if (DragDropSession.RouteKey(this, e, down: false))
+        return;
+
       if (this.Enabled)
-        this.DispatchKeyUp(e);
+        this.Route(InputKind.KeyUp, e, e);
     };
     canvas.KeyPress += (_, e) => {
       var chord = _handledChord;
       _handledChord = Keys.None;
-      if (this.Enabled && !IsCharacterOf(chord, e.KeyChar))
-        this.DispatchKeyPress(e);
+      if (ReferenceEquals(DragDropSession.Source, this))
+        return;
+
+      if (this.Enabled && !IsCharacterOf(chord, e.KeyChar) && !this.OfferDialogCharacter(e.KeyChar))
+        this.Route(InputKind.KeyPress, e, e);
     };
 
     // A backend now exists, so an animated image assigned before realization can finally subscribe.
     this.UpdateImageAnimation();
   }
 
+  /// <summary>The <see cref="_handledChord"/> of a key whose <see cref="KeyEventArgs.SuppressKeyPress"/> was set: no key code is this.</summary>
+  private const Keys SuppressedPress = Keys.KeyCode;
+
   /// <summary>Whether a typed character is the one a handled chord's key produces: its letter or digit, a control character, or the punctuation of a non-letter key.</summary>
   private static bool IsCharacterOf(Keys chord, char c) {
     if (chord == Keys.None)
       return false;
+    if (chord == SuppressedPress)
+      return true;
 
     if (char.IsControl(c))
       return true;
@@ -311,6 +382,44 @@ public abstract class OwnerDrawnControl : Control {
   /// <inheritdoc/>
   protected override void OnTextChanged(EventArgs e) {
     base.OnTextChanged(e);
+    this.Invalidate();
+  }
+
+  /// <summary>
+  /// The pointer position in the control's own coordinates: reflected across its width while it
+  /// mirrors its surface (pixel column <c>x</c> becomes <c>Width - 1 - x</c>), unchanged otherwise.
+  /// </summary>
+  private MouseEventArgs MirrorInput(MouseEventArgs e)
+      => this.IsMirroredSurface ? new(e.Button, this.Width - 1 - e.X, e.Y, e.Delta, e.Modifiers, e.Clicks) : e;
+
+  /// <inheritdoc/>
+  internal override void ReceiveWheel(MouseEventArgs e) {
+    if (this.Enabled) {
+      var args = this.WheelInput(e);
+      args.PassedOn = false;
+      this.Route(InputKind.MouseWheel, args, e);
+      if (args.Handled || !args.PassedOn)
+        return;
+    }
+
+    this.PassWheelOn(e);
+  }
+
+  /// <summary>
+  /// A wheel event as the handlers see it: <see cref="HandledMouseEventArgs"/>, as WinForms raises <c>MouseWheel</c>, so a
+  /// handler can cast to it and set <c>Handled</c>; mirrored like <see cref="MirrorInput"/>.
+  /// </summary>
+  private HandledMouseEventArgs WheelInput(MouseEventArgs e)
+      => e is HandledMouseEventArgs handled && !this.IsMirroredSurface ? handled : new(e, this.IsMirroredSurface ? this.Width - 1 - e.X : e.X);
+
+  /// <inheritdoc/>
+  /// <remarks>A promoted native widget is told to mirror itself (<see cref="IRightToLeftLayoutPeer"/>);
+  /// a drawn one repaints.</remarks>
+  private protected override void OnMirroringChanged() {
+    base.OnMirroringChanged();
+    if (this.Peer is IRightToLeftLayoutPeer native and not ICanvasPeer)
+      native.SetRightToLeftLayout(this.IsMirroredSurface);
+
     this.Invalidate();
   }
 
@@ -333,14 +442,95 @@ public abstract class OwnerDrawnControl : Control {
     var bounds = new Rectangle(0, 0, this.Width, this.Height);
     graphics.PushClip(bounds);
     try {
-      this.OnPaint(new PaintEventArgs(graphics, bounds));
+      var e = new PaintEventArgs(graphics, bounds);
+      this.PaintFrame(e);
+      this.OnPaint(e);
+      this.PaintScrollBars(e);
+      this.RaisePaintEvent(e);
     } finally {
       graphics.PopClip();
     }
   }
 
-  /// <summary>Paints the control. Override to draw through <see cref="PaintEventArgs.Graphics"/>.</summary>
+  /// <inheritdoc/>
+  private protected override void OnBackgroundImageSettingsChanged() => this.Invalidate();
+
+  /// <summary>
+  /// Paints the control's background into <paramref name="bounds"/>: <see cref="Control.BackColor"/>,
+  /// then <see cref="Control.BackgroundImage"/> laid out by <see cref="Control.BackgroundImageLayout"/>
+  /// and clipped to the bounds — what Windows Forms' <c>OnPaintBackground</c> paints. An
+  /// <see cref="OnPaint"/> override calls it first, in place of filling the background colour itself.
+  /// Allocation-free, a tiled image included.
+  /// </summary>
+  /// <param name="e">The paint in progress.</param>
+  /// <param name="bounds">The area to fill, normally the client rectangle.</param>
+  protected void PaintBackground(PaintEventArgs e, Rectangle bounds) {
+    ArgumentNullException.ThrowIfNull(e);
+    e.Graphics.FillRectangle(this.BackColor, bounds);
+    this.PaintBackgroundImage(e.Graphics, bounds, e.ClipRectangle);
+  }
+
+  /// <summary>
+  /// Paints only <see cref="Control.BackgroundImage"/> over <paramref name="bounds"/>, for a control whose
+  /// background is not a plain <see cref="Control.BackColor"/> fill; nothing when it has none.
+  /// </summary>
+  private protected void PaintBackgroundImage(IGraphics graphics, Rectangle bounds, Rectangle clip) {
+    var image = this.BackgroundImage;
+    if (image is AnimatedImage animated) {
+      // A background shows the frame that is current when it paints; it does not run the clock.
+      if (this.Backend is not { } backend)
+        return;
+
+      image = animated.FrameImage(backend, animated.CurrentFrameIndex(Environment.TickCount64));
+    }
+
+    if (image is null)
+      return;
+
+    // The image of a scrolled container lies under its content and moves with it.
+    if (this.Scroller?.BackgroundArea is not { IsEmpty: false } content || bounds != this.ClientRectangle) {
+      BackgroundImageRenderer.Paint(graphics, image, this.BackgroundImageLayout, bounds, clip, this.IsRightToLeft);
+      return;
+    }
+
+    graphics.PushClip(bounds);
+    try {
+      BackgroundImageRenderer.Paint(graphics, image, this.BackgroundImageLayout, content, Rectangle.Intersect(bounds, clip), this.IsRightToLeft);
+    } finally {
+      graphics.PopClip();
+    }
+  }
+
+  /// <summary>
+  /// Paints the control's background, as Windows Forms' <c>Control.OnPaintBackground</c>: the base paints
+  /// <see cref="Control.BackColor"/> and <see cref="Control.BackgroundImage"/> over the client rectangle
+  /// (<see cref="PaintBackground"/>). A <see cref="Panel"/> calls it before <see cref="OnPaint"/>. <see cref="Label"/>, <see cref="LinkLabel"/>, <see cref="CheckBox"/>,
+  /// <see cref="RadioButton"/>, <see cref="GroupBox"/> and <see cref="ListView"/> call it at the start of their
+  /// <see cref="OnPaint"/>, so a subclass of one of them overrides it to paint a background of its own, or to
+  /// paint none. Other controls paint their whole face in <see cref="OnPaint"/>; a control deriving from
+  /// <see cref="OwnerDrawnControl"/> itself calls it first in its own <see cref="OnPaint"/> when it wants it.
+  /// </summary>
+  /// <param name="e">The paint in progress.</param>
+  protected virtual void OnPaintBackground(PaintEventArgs e) => this.PaintBackground(e, this.ClientRectangle);
+
+  /// <summary>
+  /// What is under everything <see cref="OnPaint"/> draws, whether and wherever it calls its base: nothing here,
+  /// a <see cref="Panel"/>'s background and border, which Windows Forms paints ahead of <c>OnPaint</c>.
+  /// </summary>
+  private protected virtual void PaintFrame(PaintEventArgs e) { }
+
+  /// <summary>What is over everything <see cref="OnPaint"/> draws: nothing here, a <see cref="Panel"/>'s scroll bars.</summary>
+  private protected virtual void PaintScrollBars(PaintEventArgs e) { }
+
+  /// <summary>Paints the control. Override to draw through <see cref="PaintEventArgs.Graphics"/>;
+  /// <see cref="Control.Paint"/> handlers draw on top once it returns, whether or not an override calls the base.</summary>
   protected virtual void OnPaint(PaintEventArgs e) { }
+
+  /// <summary>Runs <see cref="OnPaint"/> for <see cref="Control"/>'s <c>InvokePaint</c>.</summary>
+  internal void InvokeOnPaint(PaintEventArgs e) => this.OnPaint(e);
+
+  /// <summary>Runs <see cref="OnPaintBackground"/> for <see cref="Control"/>'s <c>InvokePaintBackground</c>.</summary>
+  internal void InvokeOnPaintBackground(PaintEventArgs e) => this.OnPaintBackground(e);
 
   /// <summary>Handles a mouse-button press.</summary>
   protected virtual void OnMouseDown(MouseEventArgs e) { }
@@ -351,8 +541,15 @@ public abstract class OwnerDrawnControl : Control {
   /// <summary>Handles pointer movement.</summary>
   protected virtual void OnMouseMove(MouseEventArgs e) { }
 
-  /// <summary>Handles a mouse-wheel turn.</summary>
-  protected virtual void OnMouseWheel(MouseEventArgs e) { }
+  /// <summary>
+  /// Handles a mouse-wheel turn. The base has no use for it and leaves it to the container around the control, so a
+  /// scrolling panel or form scrolls whatever the pointer is over; an override that acts on the turn does not call
+  /// it. <see cref="HandledMouseEventArgs.Handled"/> set by a <see cref="Control.MouseWheel"/> handler keeps the turn too.
+  /// </summary>
+  protected virtual void OnMouseWheel(MouseEventArgs e) {
+    if (e is HandledMouseEventArgs args)
+      args.PassedOn = true;
+  }
 
   /// <summary>Handles the pointer leaving the control.</summary>
   protected virtual void OnMouseLeave(EventArgs e) { }

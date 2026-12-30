@@ -151,7 +151,11 @@ internal sealed partial class GtkTrackBarPeer(bool vertical) : GtkControlPeer, I
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnValueChanged(nint widget, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTrackBarPeer peer)
-      peer.RaiseValueChanged();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTrackBarPeer peer)
+        peer.RaiseValueChanged();
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 }

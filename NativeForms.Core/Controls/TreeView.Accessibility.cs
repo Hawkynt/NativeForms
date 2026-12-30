@@ -1,8 +1,10 @@
 using System.Drawing;
 using System.Runtime.CompilerServices;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
+[DesignerCategory("Data and visualization")]
 public partial class TreeView {
   /// <inheritdoc/>
   protected override AccessibleObject CreateAccessibilityInstance() => new TreeAccessibleObject(this);
@@ -47,6 +49,20 @@ public partial class TreeView {
         => (uint)index < (uint)tree.Nodes.Count ? this.NodeFor(tree.Nodes[index]) : null;
 
     public override AccessibleObject? GetFocused() => tree.SelectedNode is { } node ? this.NodeFor(node) : null;
+
+    public override AccessibleObject? GetSelected() => this.GetFocused();
+
+    /// <summary>The node under the screen point by the tree's own hit test, without walking every node.</summary>
+    public override AccessibleObject? HitTest(int x, int y) {
+      if (!tree.IsHandleCreated)
+        return null;
+
+      var point = tree.PointToClient(new(x, y));
+      if (point.X < 0 || point.Y < 0 || point.X >= tree.Width || point.Y >= tree.Height)
+        return null;
+
+      return tree.GetNodeAt(point.X, point.Y) is { } node ? this.NodeFor(node) : this;
+    }
   }
 
   /// <summary>One node: named by its text, expanded or collapsed, its children shown when expanded.</summary>
@@ -80,7 +96,7 @@ public partial class TreeView {
       }
     }
 
-    public override Rectangle Bounds => owner.Tree.GetNodeRowBounds(node);
+    public override Rectangle Bounds => owner.Tree.AccessibleScreenBounds(owner.Tree.GetNodeRowBounds(node));
 
     public override string? DefaultAction => node.Nodes.Count == 0 ? null : node.IsExpanded ? "Collapse" : "Expand";
 

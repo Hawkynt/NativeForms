@@ -313,6 +313,29 @@ internal sealed class DesignRelocationTests {
   // ---- statements -------------------------------------------------------------------------------------
 
   [Test]
+  public void Given_AnObjectInALocalForAComponent_When_Relocated_Then_ItStaysWithoutAReport() {
+    var result = Relocate("""
+      partial class F {
+        private void InitializeComponent() {
+          var series1 = new ChartSeries();
+          var log = new Logger();
+          this.chart1 = new Chart();
+          series1.Points.Add(new ChartPoint());
+          this.chart1.Series.Add(series1);
+          log.Write("x");
+        }
+        private Chart chart1;
+      }
+      """, null);
+
+    Assert.Multiple(() => {
+      Assert.That(result.Entries.Where(e => e.Kind == DesignRelocationKind.Kept), Is.Empty);
+      Assert.That(result.DesignerText, Does.Contain("var series1").And.Contain("series1.Points.Add").And.Not.Contain("log"));
+      Assert.That(result.CodeBehind, Does.Contain("log.Write").And.Not.Contain("series1"));
+    });
+  }
+
+  [Test]
   public void Given_AForeignStatement_When_Relocated_Then_ItRunsFromOnComponentsInitializedAndTheOpaqueOneStays() {
     var result = Relocate(Mixed);
 
@@ -511,6 +534,33 @@ internal sealed class DesignRelocationTests {
     });
   }
 
+  [TestCase("if (disposing)\n{\n    if (components != null)\n    {\n        components.Dispose();\n    }\n}\nbase.Dispose(disposing);", TestName = "VS 2003 nested check")]
+  [TestCase("if (disposing) {\n    if (components != null) {\n        components.Dispose();\n    }\n}\nbase.Dispose(disposing);", TestName = "SharpDevelop nested check")]
+  [TestCase("if (disposing)\n    if (components != null)\n        components.Dispose();\nbase.Dispose(disposing);", TestName = "Nested check without braces")]
+  public void Given_TheDisposeOfAnOlderDesigner_When_Relocated_Then_ItIsTheDesignersOwnAndStays(string body) {
+    var designer = $$"""
+      partial class Old
+      {
+          private System.ComponentModel.IContainer components = null;
+
+          protected override void Dispose( bool disposing )
+          {
+              {{body.Replace("\n", "\n        ", StringComparison.Ordinal)}}
+          }
+
+          private void InitializeComponent()
+          {
+              this.components = new System.ComponentModel.Container();
+          }
+      }
+      """;
+    var result = Relocate(designer, null);
+    Assert.Multiple(() => {
+      Assert.That(result.HasMoves, Is.False, string.Join("\n", result.Entries));
+      Assert.That(result.DesignerText, Is.EqualTo(designer));
+    });
+  }
+
   [Test]
   public void Given_TheMixedForm_When_Relocated_Then_BothFilesCompile() {
     var result = Relocate(Mixed, null);
@@ -526,7 +576,9 @@ internal sealed class DesignRelocationTests {
 
     Assert.Multiple(() => {
       Assert.That(result.DesignerText, Does.Contain("private void LoadSettings()"));
-      Assert.That(Kept(result).Single(), Is.EqualTo(new DesignRelocationEntry(DesignRelocationKind.Kept, "method LoadSettings()", "the code-behind already declares it")));
+      Assert.That(Kept(result).Single(), Is.EqualTo(new DesignRelocationEntry(DesignRelocationKind.Kept, "method LoadSettings()", "the code-behind already declares it") {
+        Line = Mixed.Split('\n').ToList().FindIndex(l => l.Contains("void LoadSettings()", StringComparison.Ordinal)) + 1,
+      }));
       Assert.That(result.Summary("MainForm.cs"), Does.EndWith("Kept in the designer file: method LoadSettings() (the code-behind already declares it)."));
     });
   }

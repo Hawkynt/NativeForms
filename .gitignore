@@ -29,3 +29,10 @@ package-lock.json
 
 # Icon rasterizer downloads (NativeForms.Designer/Icons/rasterize.sh)
 NativeForms.Designer/Icons/.download/
+
+# Local outputs of tests/import-corpus/run.py
+artifacts/
+
+# Python bytecode from the corpus scripts
+__pycache__/
+*.pyc

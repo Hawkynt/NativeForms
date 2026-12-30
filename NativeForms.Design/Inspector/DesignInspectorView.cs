@@ -17,7 +17,26 @@ public sealed class DesignInspectorView : TabControl {
     properties.Controls.Add(this.Properties);
     var events = new TabPage { Text = "Events" };
     events.Controls.Add(this.Events);
-    this.TabPages.AddRange(properties, events);
+    var spacing = new TabPage { Text = "Spacing" };
+    var layout = new TabPage { Text = "Anchor & Dock" };
+    this.TabPages.AddRange(properties, events, spacing, layout);
+    DesignSpacing? editor = null;
+    this.SelectedIndexChanged += (_, _) => {
+      if (this.SelectedTab == spacing) {
+        if (editor is null) {
+          editor = new(inspector);
+          spacing.Controls.Add(new SpacingPanel(editor) { Dock = DockStyle.Fill });
+        }
+        inspector.Surface.Spacing = editor;
+      } else if (editor is not null) {
+        editor.Cancel();
+        inspector.Surface.Spacing = null;
+      }
+      if (this.SelectedTab == layout && this.AnchorDock is null) {
+        this.AnchorDock = new(inspector);
+        layout.Controls.Add(new AnchorDockPanel(this.AnchorDock) { Dock = DockStyle.Fill });
+      }
+    };
 
     this.Events.DoubleClick += (_, _) => {
       if (this.Events.SelectedRow is { } row)
@@ -35,7 +54,10 @@ public sealed class DesignInspectorView : TabControl {
   public PropertyGrid Properties { get; }
 
   /// <summary>The grid of the Events tab.</summary>
-  public PropertyGrid Events { get; }
+  public new PropertyGrid Events { get; }
+
+  /// <summary>The Anchor &amp; Dock tab's editor, made when the tab is first shown.</summary>
+  internal DesignAnchorDock? AnchorDock { get; private set; }
 
   /// <summary>Raised with the handler's name after a double-click created or found it, so the host can show it in the code-behind.</summary>
   public event EventHandler<string>? HandlerActivated;

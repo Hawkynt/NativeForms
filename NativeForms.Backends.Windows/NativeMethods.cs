@@ -17,6 +17,9 @@ internal static partial class NativeMethods {
   /// <summary>Redraws the entire window on a vertical size change.</summary>
   internal const uint CS_VREDRAW = 0x0001;
 
+  /// <summary>Class style: the system draws a drop shadow under windows of the class, as under its menus.</summary>
+  internal const uint CS_DROPSHADOW = 0x00020000;
+
   // --- Window styles (dwStyle) ---
 
   /// <summary>The standard overlapped top-level window (caption, border, sysmenu, min/max).</summary>
@@ -66,6 +69,15 @@ internal static partial class NativeMethods {
   /// <summary>The button displays the bitmap attached via <c>BM_SETIMAGE</c> instead of text.</summary>
   internal const uint BS_BITMAP = 0x00000080;
 
+  /// <summary>The button reports the focus and double clicks to its parent; without it only clicks.</summary>
+  internal const uint BS_NOTIFY = 0x00004000;
+
+  /// <summary>Changes the button type on the live window; wParam is the style, lParam whether to repaint.</summary>
+  internal const uint BM_SETSTYLE = 0x00F4;
+
+  /// <summary>Shows a button as pressed or not, without a click.</summary>
+  internal const uint BM_SETSTATE = 0x00F3;
+
   /// <summary>Attaches an image to a button; wParam is the image type, lParam the handle.</summary>
   internal const uint BM_SETIMAGE = 0x00F7;
 
@@ -92,6 +104,9 @@ internal static partial class NativeMethods {
   /// <summary>Do not interpret <c>&amp;</c> as a mnemonic prefix.</summary>
   internal const uint SS_NOPREFIX = 0x00000080;
 
+  /// <summary>Static style: a line that does not fit ends in an ellipsis.</summary>
+  internal const uint SS_ENDELLIPSIS = 0x00004000;
+
   /// <summary>Vertically center the content (single-line text only).</summary>
   internal const uint SS_CENTERIMAGE = 0x00000200;
 
@@ -99,6 +114,12 @@ internal static partial class NativeMethods {
 
   /// <summary>Scrolls text horizontally as the caret passes the right edge (single-line editing).</summary>
   internal const uint ES_AUTOHSCROLL = 0x0080;
+
+  /// <summary>Centres the text in an edit control.</summary>
+  internal const uint ES_CENTER = 0x0001;
+
+  /// <summary>Right-aligns the text in an edit control.</summary>
+  internal const uint ES_RIGHT = 0x0002;
 
   /// <summary>A multiline edit control.</summary>
   internal const uint ES_MULTILINE = 0x0004;
@@ -117,12 +138,41 @@ internal static partial class NativeMethods {
   /// <summary>Selects the character range wParam (start) … lParam (end).</summary>
   internal const uint EM_SETSEL = 0x00B1;
 
+  /// <summary>The character index the line wParam starts at, or -1 past the last line.</summary>
+  internal const uint EM_LINEINDEX = 0x00BB;
+
+  /// <summary>The line, as displayed, the character index wParam is on.</summary>
+  internal const uint EM_LINEFROMCHAR = 0x00C9;
+
+  /// <summary>An EDIT: the client position of the character index wParam, as a packed LOWORD x / HIWORD y. A rich edit:
+  /// the position of the character index lParam, written to the <see cref="POINT"/> wParam points at.</summary>
+  internal const uint EM_POSFROMCHAR = 0x00D6;
+
+  /// <summary>An EDIT: the character nearest the client point packed in lParam, as LOWORD index / HIWORD line. A rich
+  /// edit: the index of the character nearest the <see cref="POINT"/> lParam points at.</summary>
+  internal const uint EM_CHARFROMPOS = 0x00D7;
+
   /// <summary>Copies the formatting rectangle — the box the control lays text out in — into the
   /// <see cref="RECT"/> lParam points at.</summary>
   internal const uint EM_GETRECT = 0x00B2;
 
+  /// <summary>Scrolls the caret into view.</summary>
+  internal const uint EM_SCROLLCARET = 0x00B7;
+
+  /// <summary>Replaces the selection with the string lParam points at; wParam TRUE records the change for undo.</summary>
+  internal const uint EM_REPLACESEL = 0x00C2;
+
   /// <summary>Caps the amount of text the user can type; wParam 0 raises the limit to the class maximum.</summary>
   internal const uint EM_SETLIMITTEXT = 0x00C5;
+
+  /// <summary>Whether the control's undo buffer holds an edit to take back.</summary>
+  internal const uint EM_CANUNDO = 0x00C6;
+
+  /// <summary>Takes back the last edit (a second one redoes it).</summary>
+  internal const uint EM_UNDO = 0x00C7;
+
+  /// <summary>Empties the undo buffer.</summary>
+  internal const uint EM_EMPTYUNDOBUFFER = 0x00CD;
 
   /// <summary>Sets the character shown instead of typed text; wParam 0 turns masking off.</summary>
   internal const uint EM_SETPASSWORDCHAR = 0x00CC;
@@ -141,6 +191,9 @@ internal static partial class NativeMethods {
   /// <summary>The window sits above all non-topmost windows (managed via <c>SetWindowPos</c>).</summary>
   internal const uint WS_EX_TOPMOST = 0x00000008;
 
+  /// <summary>Mirrors the window's layout: its client coordinates run from the right (right-to-left layout).</summary>
+  internal const uint WS_EX_LAYOUTRTL = 0x00400000;
+
   /// <summary>A layered window whose opacity <see cref="SetLayeredWindowAttributes"/> controls.</summary>
   internal const uint WS_EX_LAYERED = 0x00080000;
 
@@ -157,6 +210,12 @@ internal static partial class NativeMethods {
 
   /// <summary>Activates and shows the window at its current size and position.</summary>
   internal const int SW_SHOW = 5;
+
+  /// <summary>Shows the window in its most recent size and position without activating it.</summary>
+  internal const int SW_SHOWNOACTIVATE = 4;
+
+  /// <summary>Shows the window minimized without activating it.</summary>
+  internal const int SW_SHOWMINNOACTIVE = 7;
 
   /// <summary>Minimizes the window.</summary>
   internal const int SW_MINIMIZE = 6;
@@ -216,10 +275,10 @@ internal static partial class NativeMethods {
   /// <summary>The button was clicked.</summary>
   internal const int BN_CLICKED = 0;
 
-  /// <summary>The button gained keyboard focus.</summary>
+  /// <summary>The button gained keyboard focus (needs <c>BS_NOTIFY</c>).</summary>
   internal const int BN_SETFOCUS = 6;
 
-  /// <summary>The button lost keyboard focus.</summary>
+  /// <summary>The button lost keyboard focus (needs <c>BS_NOTIFY</c>).</summary>
   internal const int BN_KILLFOCUS = 7;
 
   /// <summary>The edit control gained keyboard focus.</summary>
@@ -299,7 +358,7 @@ internal static partial class NativeMethods {
   /// <summary>Sent to a static (or read-only/disabled edit) control's parent to pick colors.</summary>
   internal const uint WM_CTLCOLORSTATIC = 0x0138;
 
-  /// <summary>The window background system color (used as <c>hbrBackground = COLOR_WINDOW + 1</c>).</summary>
+  /// <summary>The field (edit, list) background system color.</summary>
   internal const int COLOR_WINDOW = 5;
 
   /// <summary>
@@ -308,7 +367,7 @@ internal static partial class NativeMethods {
   /// source-generated marshalling.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct WNDCLASSEXW {
+  internal partial struct WNDCLASSEXW {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint cbSize;
 
@@ -348,7 +407,7 @@ internal static partial class NativeMethods {
 
   /// <summary>A point (x, y) in the message queue's <see cref="MSG.pt"/> field.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct POINT {
+  internal partial struct POINT {
     /// <summary>The x-coordinate.</summary>
     public int x;
 
@@ -358,7 +417,7 @@ internal static partial class NativeMethods {
 
   /// <summary>A rectangle described by its edges (left, top, right, bottom).</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct RECT {
+  internal partial struct RECT {
     /// <summary>The x-coordinate of the left edge.</summary>
     public int left;
 
@@ -377,7 +436,7 @@ internal static partial class NativeMethods {
   /// <c>ptMinTrackSize</c>/<c>ptMaxTrackSize</c> pair caps user resizing.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct MINMAXINFO {
+  internal partial struct MINMAXINFO {
     /// <summary>Reserved.</summary>
     public POINT ptReserved;
 
@@ -396,7 +455,7 @@ internal static partial class NativeMethods {
 
   /// <summary>A thread message as returned by <see cref="GetMessageW"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct MSG {
+  internal partial struct MSG {
     /// <summary>Handle to the window whose procedure receives the message.</summary>
     public nint hwnd;
 
@@ -459,6 +518,14 @@ internal static partial class NativeMethods {
       nint hInstance,
       nint lpParam);
 
+  /// <summary>The id of the thread that created <paramref name="hWnd"/>, or 0 for a window that no longer exists.</summary>
+  [LibraryImport("user32.dll")]
+  internal static partial uint GetWindowThreadProcessId(nint hWnd, nint lpdwProcessId);
+
+  /// <summary>The calling thread's native id.</summary>
+  [LibraryImport("kernel32.dll")]
+  internal static partial uint GetCurrentThreadId();
+
   /// <summary>Destroys the specified window and its child windows.</summary>
   [LibraryImport("user32.dll", SetLastError = true)]
   [return: MarshalAs(UnmanagedType.Bool)]
@@ -489,6 +556,21 @@ internal static partial class NativeMethods {
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool GetCursorPos(out POINT lpPoint);
 
+  /// <summary>Moves the pointer to a screen position.</summary>
+  [LibraryImport("user32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool SetCursorPos(int X, int Y);
+
+  /// <summary>Confines the pointer to a screen rectangle, or frees it for a null pointer.</summary>
+  [LibraryImport("user32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static unsafe partial bool ClipCursor(RECT* lpRect);
+
+  /// <summary>Reads the rectangle the pointer is confined to (the virtual screen while it is free).</summary>
+  [LibraryImport("user32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool GetClipCursor(out RECT lpRect);
+
   /// <summary>Converts a point from a window's client space to screen coordinates, in place.</summary>
   [LibraryImport("user32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]
@@ -499,6 +581,16 @@ internal static partial class NativeMethods {
   [LibraryImport("user32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool ScreenToClient(nint hWnd, ref POINT lpPoint);
+
+  /// <summary>Whether a window is maximized (carries <c>WS_MAXIMIZE</c>).</summary>
+  [LibraryImport("user32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool IsZoomed(nint hWnd);
+
+  /// <summary>Whether a window is minimized (carries <c>WS_MINIMIZE</c>).</summary>
+  [LibraryImport("user32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool IsIconic(nint hWnd);
 
   /// <summary>Retrieves a window's bounding rectangle in screen coordinates.</summary>
   [LibraryImport("user32.dll")]

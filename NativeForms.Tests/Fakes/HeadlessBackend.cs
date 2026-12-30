@@ -25,11 +25,11 @@ internal sealed partial class HeadlessBackend : IPlatformBackend {
   /// for the nested modal loop — tests use it to click buttons or close the dialog.</summary>
   public Action<HeadlessWindowPeer>? ModalAction { get; set; }
 
-  /// <summary>Every <see cref="ShowMessageBox"/> call, in the order it arrived — including the
+  /// <summary>Every <see cref="ShowMessageBox(string, string, MessageBoxButtons, MessageBoxIcon, IWindowPeer?)"/> call, in the order it arrived — including the
   /// owner window peer (or <see langword="null"/> for the ownerless overloads).</summary>
   public List<(string Text, string Caption, MessageBoxButtons Buttons, MessageBoxIcon Icon, IWindowPeer? Owner)> MessageBoxes { get; } = [];
 
-  /// <summary>The scripted verdict <see cref="ShowMessageBox"/> returns.</summary>
+  /// <summary>The scripted verdict <see cref="ShowMessageBox(string, string, MessageBoxButtons, MessageBoxIcon, IWindowPeer?)"/> returns.</summary>
   public DialogResult MessageBoxResult { get; set; } = DialogResult.OK;
 
   /// <summary>The options of the most recent <see cref="ShowFileDialog"/> call.</summary>
@@ -38,23 +38,102 @@ internal sealed partial class HeadlessBackend : IPlatformBackend {
   /// <summary>The scripted paths <see cref="ShowFileDialog"/> returns (null = user cancelled).</summary>
   public string[]? FileDialogResult { get; set; }
 
-  /// <summary>The initial color of the most recent <see cref="ShowColorDialog"/> call.</summary>
+  /// <summary>The initial color of the most recent <see cref="ShowColorDialog(Color)"/> call.</summary>
   public Color? LastColorDialogColor { get; private set; }
 
-  /// <summary>The scripted color <see cref="ShowColorDialog"/> returns (null = user cancelled).</summary>
+  /// <summary>The scripted color <see cref="ShowColorDialog(Color)"/> returns (null = user cancelled).</summary>
   public Color? ColorDialogResult { get; set; }
 
-  /// <summary>The initial font of the most recent <see cref="ShowFontDialog"/> call.</summary>
+  /// <summary>The initial font of the most recent <see cref="ShowFontDialog(Font)"/> call.</summary>
   public Font? LastFontDialogFont { get; private set; }
 
-  /// <summary>The scripted font <see cref="ShowFontDialog"/> returns (null = user cancelled).</summary>
+  /// <summary>The scripted font <see cref="ShowFontDialog(Font)"/> returns (null = user cancelled).</summary>
   public Font? FontDialogResult { get; set; }
+
+  /// <summary>Verdicts <see cref="ShowMessageBox(string, string, MessageBoxButtons, MessageBoxIcon, IWindowPeer?)"/> answers in turn before falling back to <see cref="MessageBoxResult"/>.</summary>
+  public Queue<DialogResult> MessageBoxResults { get; } = new();
+
+  /// <summary>
+  /// What the user confirms in turn, one entry per OK press, taking over from
+  /// <see cref="FileDialogResult"/> while it holds anything; a null entry is a cancel.
+  /// </summary>
+  public Queue<string[]?> FileDialogScript { get; } = new();
+
+  /// <summary>Every <see cref="ShowFileDialog"/> call's options, in order — one per time the dialog opened.</summary>
+  public List<FileDialogOptions> FileDialogs { get; } = [];
+
+  /// <summary>
+  /// Whether the fake keeps its dialog open the way GTK, Cocoa and the Win32 file dialogs do: each
+  /// confirmed entry goes through <see cref="FileDialogOptions.Validate"/>, and a refused one moves on to
+  /// the next entry of <see cref="FileDialogScript"/> without the dialog closing.
+  /// </summary>
+  public bool ValidatesFileDialog { get; set; }
+
+  /// <summary>
+  /// The checks the fake claims to perform itself (<see cref="HandledFileDialogFlags"/>): all of them
+  /// by default, so a scripted path is taken as it is; tests of the core's own checks clear it.
+  /// </summary>
+  public FileDialogFlags HandledFlags { get; set; } = AllChecks;
+
+  /// <summary>Every check a backend can claim.</summary>
+  public const FileDialogFlags AllChecks = FileDialogFlags.CheckFileExists | FileDialogFlags.CheckPathExists
+      | FileDialogFlags.OverwritePrompt | FileDialogFlags.CreatePrompt | FileDialogFlags.AddExtension
+      | FileDialogFlags.ValidateNames | FileDialogFlags.DereferenceLinks | FileDialogFlags.CheckWriteAccess
+      | FileDialogFlags.SelectReadOnly;
+
+  /// <summary>The state the fake's "open as read-only" box is in when the user confirms.</summary>
+  public bool FileDialogReadOnlyChecked { get; set; }
+
+  /// <summary>Whether the user presses the Help button (when there is one) each time a dialog opens.</summary>
+  public bool PressesHelp { get; set; }
+
+  /// <summary>The custom colours the most recent colour dialog opened with.</summary>
+  public int[]? SeededCustomColors { get; private set; }
+
+  /// <summary>The custom colours the user leaves in the colour dialog, written into its slots; null leaves them.</summary>
+  public int[]? CustomColorsAnswer { get; set; }
+
+  /// <summary>The options of the most recent <see cref="ShowColorDialog(in ColorDialogOptions)"/> call.</summary>
+  public ColorDialogOptions? LastColorDialog { get; private set; }
+
+  /// <summary>The options of the most recent <see cref="ShowFontDialog(in FontDialogOptions)"/> call.</summary>
+  public FontDialogOptions? LastFontDialog { get; private set; }
+
+  /// <summary>The colour the scripted font dialog answers with.</summary>
+  public Color FontDialogColor { get; set; } = Color.Black;
+
+  /// <summary>Choices the user applies, in order, before confirming the font dialog.</summary>
+  public List<FontDialogResult> FontDialogApplies { get; } = [];
 
   /// <summary>Every <see cref="SetClipboardText"/> call, in the order it arrived.</summary>
   public List<string> ClipboardTexts { get; } = [];
 
   /// <summary>The scripted text <see cref="GetClipboardText"/> returns (null = no text on the clipboard).</summary>
   public string? ClipboardText { get; set; }
+
+  /// <summary>Every <see cref="SetSuspendState"/> request: hibernate, force, disable wake events.</summary>
+  public List<(bool Hibernate, bool Force, bool DisableWakeEvent)> SuspendRequests { get; } = [];
+
+  /// <summary>What <see cref="SetSuspendState"/> answers.</summary>
+  public bool SuspendResult { get; set; }
+
+  /// <inheritdoc/>
+  public bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent) {
+    this.SuspendRequests.Add((hibernate, force, disableWakeEvent));
+    return this.SuspendResult;
+  }
+
+  /// <summary>Every <see cref="OpenUri"/> call, in the order it arrived.</summary>
+  public List<string> OpenedUris { get; } = [];
+
+  /// <summary>The scripted verdict <see cref="OpenUri"/> returns.</summary>
+  public bool OpenUriResult { get; set; } = true;
+
+  /// <inheritdoc/>
+  public bool OpenUri(string uri) {
+    this.OpenedUris.Add(uri);
+    return this.OpenUriResult;
+  }
 
   /// <summary>Every action handed to <see cref="Post"/>, recorded before it executes.</summary>
   public List<Action> PostedActions { get; } = [];
@@ -81,6 +160,11 @@ internal sealed partial class HeadlessBackend : IPlatformBackend {
 
   public double GetDpiScale() => this.DpiScale;
 
+  /// <summary>The fake printing; <see langword="null"/> plays a platform without printing.</summary>
+  public HeadlessPrintSystem? PrintSystem { get; set; }
+
+  public IPrintSystem? Printing => this.PrintSystem;
+
   /// <summary>The peer holding the simulated keyboard focus, or null while nothing is focused.</summary>
   public HeadlessPeer? FocusedPeer { get; private set; }
 
@@ -102,24 +186,84 @@ internal sealed partial class HeadlessBackend : IPlatformBackend {
 
   public Size GetScreenSize() => this.ScreenSize;
 
+  /// <summary>How many times the core asked for the alert sound.</summary>
+  public int BeepCount { get; private set; }
+
+  public void Beep() => ++this.BeepCount;
+
   public DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer? owner = null) {
     this.MessageBoxes.Add((text, caption, buttons, icon, owner));
-    return this.MessageBoxResult;
+    return this.MessageBoxResults.Count > 0 ? this.MessageBoxResults.Dequeue() : this.MessageBoxResult;
   }
+
+  /// <summary>What <see cref="CreateTaskDialog"/> hands out; <see langword="null"/> composes the dialog from controls.</summary>
+  public Func<ITaskDialogPeer?>? TaskDialogFactory { get; set; }
+
+  public ITaskDialogPeer? CreateTaskDialog() => this.TaskDialogFactory?.Invoke();
 
   public string[]? ShowFileDialog(in FileDialogOptions options) {
     this.LastFileDialog = options;
-    return this.FileDialogResult;
+    this.FileDialogs.Add(options);
+    if (this.PressesHelp)
+      options.HelpRequested?.Invoke();
+
+    if (this.FileDialogs.Count > 100)
+      throw new InvalidOperationException("The file dialog keeps reopening: a check refuses every scripted answer.");
+
+    if (this.FileDialogScript.Count == 0)
+      return this.FileDialogResult is { } single ? this.Confirm(options, single) : null;
+
+    while (this.FileDialogScript.Count > 0) {
+      if (this.FileDialogScript.Dequeue() is not { } chosen)
+        return null;
+
+      if (!this.ValidatesFileDialog || options.Validate is null)
+        return this.Confirm(options, chosen);
+
+      if (options.Validate(chosen) is { } accepted)
+        return this.Confirm(options, accepted);
+    }
+
+    return null;
   }
+
+  private string[] Confirm(in FileDialogOptions options, string[] paths) {
+    options.ReadOnlyCheckedChanged?.Invoke(this.FileDialogReadOnlyChecked);
+    return paths;
+  }
+
+  public FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options) => this.HandledFlags;
 
   public Color? ShowColorDialog(Color color) {
     this.LastColorDialogColor = color;
     return this.ColorDialogResult;
   }
 
+  public Color? ShowColorDialog(in ColorDialogOptions options) {
+    this.LastColorDialog = options;
+    this.SeededCustomColors = options.CustomColors is { } seed ? (int[])seed.Clone() : null;
+    if (options.CustomColors is { } custom && this.CustomColorsAnswer is { } answer)
+      answer.AsSpan(0, Math.Min(answer.Length, custom.Length)).CopyTo(custom);
+    if (this.PressesHelp)
+      options.HelpRequested?.Invoke();
+
+    return this.ShowColorDialog(options.Color);
+  }
+
   public Font? ShowFontDialog(Font font) {
     this.LastFontDialogFont = font;
     return this.FontDialogResult;
+  }
+
+  public FontDialogResult? ShowFontDialog(in FontDialogOptions options) {
+    this.LastFontDialog = options;
+    if (this.PressesHelp)
+      options.HelpRequested?.Invoke();
+
+    foreach (var applied in this.FontDialogApplies)
+      options.Apply?.Invoke(applied);
+
+    return this.ShowFontDialog(options.Font) is { } font ? new FontDialogResult(font, this.FontDialogColor) : null;
   }
 
   /// <summary>
@@ -200,6 +344,11 @@ internal sealed partial class HeadlessBackend : IPlatformBackend {
 
   public bool IsWebViewAvailable => this.OfferWebView;
 
+  /// <summary>What <see cref="WebViewVersion"/> answers.</summary>
+  public string? EngineVersion { get; set; }
+
+  public string? WebViewVersion => this.EngineVersion;
+
   public IWebViewPeer? CreateWebView()
       => !this.OfferWebView ? null : this.LastWebView = this.Track(new HeadlessWebViewPeer());
 
@@ -247,13 +396,41 @@ internal sealed partial class HeadlessBackend : IPlatformBackend {
 
   public ICanvasPeer CreateCanvas() => this.Track(this.OfferVirtualFileDrag ? new HeadlessVirtualFileCanvasPeer() : new HeadlessCanvasPeer());
   public IPopupPeer CreatePopup(IWindowPeer? owner) => this.Track(new HeadlessPopupPeer { OwnerWindow = owner });
+  /// <summary>What <see cref="GetSystemIcon"/> answers; <see langword="null"/> (the default) leaves it to the glyph.</summary>
+  public Func<SystemIcon, int, IImage?>? SystemIconFactory { get; set; }
+
+  /// <summary>Every <see cref="GetSystemIcon"/> call, in order.</summary>
+  public List<(SystemIcon Icon, int Size)> SystemIconRequests { get; } = [];
+
+  public IImage? GetSystemIcon(SystemIcon icon, int size) {
+    this.SystemIconRequests.Add((icon, size));
+    return this.SystemIconFactory?.Invoke(icon, size);
+  }
+
+  /// <summary>Every <see cref="GetFileIcon"/> call, in order.</summary>
+  public List<(string Path, int Size)> FileIconRequests { get; } = [];
+
+  public IImage? GetFileIcon(string path, int size) {
+    this.FileIconRequests.Add((path, size));
+    return this.CreateImage(size, size, new int[size * size]);
+  }
+
   public IImage CreateImage(int width, int height, ReadOnlySpan<int> argb)
       => this.ImageFactory is { } factory ? factory(width, height, argb.ToArray()) : new HeadlessImage(width, height, argb.ToArray());
 
   /// <summary>Makes the images <see cref="CreateImage"/> hands out instead of <see cref="HeadlessImage"/>s —
   /// a real backend's, so a control realized here can be painted onto that backend's surface.</summary>
   public Func<int, int, int[], IImage>? ImageFactory { get; set; }
-  public IBitmapSurface CreateBitmapSurface(int width, int height, Color background) => new HeadlessBitmapSurface(width, height, background);
+
+  public IBitmapSurface CreateBitmapSurface(int width, int height, Color background)
+      => this.SurfaceFactory is { } factory ? factory(width, height, background) : this.LastBitmapSurface = new HeadlessBitmapSurface(width, height, background);
+
+  /// <summary>Makes the surfaces <see cref="CreateBitmapSurface"/> hands out instead of <see cref="HeadlessBitmapSurface"/>s —
+  /// a real backend's, so what is drawn on them can be read back.</summary>
+  public Func<int, int, Color, IBitmapSurface>? SurfaceFactory { get; set; }
+
+  /// <summary>The bitmap surface <see cref="CreateBitmapSurface"/> made last, so a test can see whether it was released.</summary>
+  public HeadlessBitmapSurface? LastBitmapSurface { get; private set; }
 
   /// <summary>The colour the fake eyedropper samples; <see cref="Color.Empty"/> models an unsupported screen.</summary>
   public Color ScreenPixel { get; set; } = Color.Empty;
@@ -264,6 +441,22 @@ internal sealed partial class HeadlessBackend : IPlatformBackend {
   public Point? CursorPosition { get; set; } = Point.Empty;
 
   public Point? GetCursorPosition() => this.CursorPosition;
+
+  /// <summary>Moves the fake pointer: what <see cref="GetCursorPosition"/> reports next.</summary>
+  public bool SetCursorPosition(Point screen) {
+    this.CursorPosition = screen;
+    return true;
+  }
+
+  /// <summary>The rectangle <see cref="SetCursorClip"/> confines the fake pointer to, or <see langword="null"/>.</summary>
+  public Rectangle? CursorClip { get; set; }
+
+  public bool SetCursorClip(Rectangle? screen) {
+    this.CursorClip = screen;
+    return true;
+  }
+
+  public Rectangle? GetCursorClip() => this.CursorClip;
 
   /// <summary>What <see cref="ClientAreaAnimation"/> reports; <see langword="null"/> plays a backend that cannot tell.
   /// Off by default, so no test starts the shared frame clock (and leaves its timer to the next test)
@@ -288,7 +481,48 @@ internal sealed partial class HeadlessBackend : IPlatformBackend {
   /// points, as a real backend's text grows with the font — for zoom tests. Unset by default.</summary>
   public float? FontScaleBase { get; set; }
 
+  /// <summary>When set, answers <see cref="MeasureText"/> in place of the 7 px/16 px measure — to play a
+  /// real font's extents, e.g. Segoe UI's 347 px wide alphabet.</summary>
+  public Func<string, Font, Size>? TextMeasure { get; set; }
+
+  /// <summary>
+  /// Plays a platform that draws on a window outside its paint (Win32): the surface
+  /// <see cref="CreateWindowGraphics"/> hands out. <see langword="null"/> (the default) plays GTK 3 and Cocoa, which cannot.
+  /// </summary>
+  public Func<IControlPeer, IGraphics?>? WindowGraphics { get; set; }
+
+  /// <inheritdoc/>
+  public IGraphics? CreateWindowGraphics(IControlPeer peer) => this.WindowGraphics?.Invoke(peer);
+
+  /// <summary>When set, answers <see cref="IPlatformBackend.MeasureLabelText"/>; unset it is
+  /// <see cref="MeasureText"/>, the interface's default.</summary>
+  public Func<string, Font, Size>? LabelTextMeasure { get; set; }
+
+  /// <summary>When set, plays a platform that hands out the tables of its fonts' files; none by default.</summary>
+  public Func<Font, string, byte[]?>? FontTables { get; set; }
+
+  public byte[]? GetFontTable(Font font, string tag) => this.FontTables?.Invoke(font, tag);
+
+  /// <summary>The families the platform plays to have installed; none by default.</summary>
+  public string[] FontFamilies { get; set; } = [];
+
+  public IReadOnlyList<string> GetFontFamilies() => this.FontFamilies;
+
+  /// <summary>The fonts the application brought along, with where their files lie.</summary>
+  public List<(byte[] File, string? Path)> AddedFonts { get; } = [];
+
+  public bool AddFont(byte[] file, string? path) {
+    this.AddedFonts.Add((file, path));
+    return true;
+  }
+
+  public Size MeasureLabelText(string text, Font font)
+      => this.LabelTextMeasure is { } measure ? measure(text, font) : this.MeasureText(text, font);
+
   public Size MeasureText(string text, Font font) {
+    if (this.TextMeasure is { } measure)
+      return measure(text, font);
+
     var size = RecordingGraphics.Measure(text);
     if (this.FontScaleBase is { } fontBase && fontBase > 0) {
       var factor = font.SizeInPoints / fontBase;
@@ -311,7 +545,7 @@ internal sealed partial class HeadlessBackend : IPlatformBackend {
     return peer;
   }
 
-  public void Run(IWindowPeer mainWindow) {
+  public void Run(IWindowPeer? mainWindow) {
     this.DidRun = true;
     this.RunAction?.Invoke();
   }
@@ -322,12 +556,173 @@ internal sealed partial class HeadlessBackend : IPlatformBackend {
 
   /// <summary>Records the action, then executes it inline — there is no real loop to defer to, so
   /// the "queue" drains immediately and marshalling logic stays observable and deterministic.</summary>
+  /// <summary>When set, <see cref="Post"/> only queues here and the test drains it, as a loop another thread posts to does.</summary>
+  public System.Collections.Concurrent.ConcurrentQueue<Action>? PostQueue { get; init; }
+
   public void Post(Action action) {
+    if (this.PostQueue is { } queue) {
+      queue.Enqueue(action);
+      return;
+    }
+
     this.PostedActions.Add(action);
     action();
   }
 
   public void Quit() => this.DidQuit = true;
+
+  // --- The runtime API seams (#471) --------------------------------------------------------------
+
+  /// <summary>How many times <see cref="DoEvents"/> pumped.</summary>
+  public int DoEventsCount { get; private set; }
+
+  /// <summary>Runs while <see cref="DoEvents"/> pumps, as waiting messages would.</summary>
+  public Action? DoEventsAction { get; set; }
+
+  /// <summary>Whether realized controls are found by handle for synthesized window messages, as on GTK and Cocoa.</summary>
+  public bool SynthesizesWindowMessages { get; set; }
+
+  public void DoEvents() {
+    ++this.DoEventsCount;
+    this.DoEventsAction?.Invoke();
+  }
+
+  /// <summary>Whether the fake raises <see cref="Application.Idle"/> itself; off plays a backend that leaves it to the core's timer.</summary>
+  public bool RaisesIdle { get; set; } = true;
+
+  /// <summary>The idle handler the core handed over, if any; a test calls it as the loop would.</summary>
+  public Action? IdleHandler { get; private set; }
+
+  public bool SetIdleHandler(Action? handler) {
+    if (!this.RaisesIdle)
+      return false;
+    this.IdleHandler = handler;
+    return true;
+  }
+
+  /// <summary>Every message box with a default button or options, in order.</summary>
+  public List<(string Text, MessageBoxButtons Buttons, MessageBoxDefaultButton DefaultButton, MessageBoxOptions Options)> ExtendedMessageBoxes { get; } = [];
+
+  public DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon,
+      MessageBoxDefaultButton defaultButton, MessageBoxOptions options, IWindowPeer? owner) {
+    this.ExtendedMessageBoxes.Add((text, buttons, defaultButton, options));
+    return this.ShowMessageBox(text, caption, buttons, icon, owner);
+  }
+
+  /// <summary>The monitors <see cref="GetScreens"/> reports; <see langword="null"/> plays a backend that cannot enumerate them.</summary>
+  public IReadOnlyList<ScreenInfo>? Screens { get; set; }
+
+  public IReadOnlyList<ScreenInfo>? GetScreens() => this.Screens;
+
+  /// <summary>The metrics <see cref="GetSystemMetric"/> reports; a missing one plays a platform without it.</summary>
+  public Dictionary<SystemMetric, int> Metrics { get; } = [];
+
+  public int? GetSystemMetric(SystemMetric metric) => this.Metrics.TryGetValue(metric, out var value) ? value : null;
+
+  /// <summary>What <see cref="GetInputLanguage"/> reports for the language in use; <see cref="SetInputLanguage"/> sets it.</summary>
+  public InputLanguage? InputLanguage { get; set; }
+
+  /// <summary>What <see cref="GetInputLanguage"/> reports for the system default.</summary>
+  public InputLanguage? DefaultInputLanguage { get; set; }
+
+  /// <summary>What <see cref="GetInputLanguages"/> reports.</summary>
+  public List<InputLanguage> InputLanguages { get; } = [];
+
+  public InputLanguage? GetInputLanguage(bool systemDefault) => systemDefault ? this.DefaultInputLanguage : this.InputLanguage;
+
+  public IReadOnlyList<InputLanguage>? GetInputLanguages() => this.InputLanguages;
+
+  public void SetInputLanguage(InputLanguage language) => this.InputLanguage = language;
+
+  /// <summary>What <see cref="GetModifierKeys"/> reports.</summary>
+  public Keys ModifierKeys { get; set; }
+
+  public Keys GetModifierKeys() => this.ModifierKeys;
+
+  /// <summary>The toggle keys <see cref="IsKeyLocked"/> reports on.</summary>
+  public HashSet<Keys> LockedKeys { get; } = [];
+
+  public bool IsKeyLocked(Keys key) => this.LockedKeys.Contains(key);
+
+  /// <summary>What <see cref="GetMouseButtons"/> reports.</summary>
+  public MouseButtons MouseButtons { get; set; }
+
+  public MouseButtons GetMouseButtons() => this.MouseButtons;
+
+  /// <summary>How many times the clipboard was cleared.</summary>
+  public int ClipboardClears { get; private set; }
+
+  public void ClearClipboard() {
+    ++this.ClipboardClears;
+    this.ClipboardText = null;
+    this.ClipboardImage = null;
+    this.ClipboardFiles = null;
+    this.ClipboardFormats.Clear();
+  }
+
+  /// <summary>The image on the fake clipboard.</summary>
+  public IImage? ClipboardImage { get; set; }
+
+  public bool SetClipboardImage(IImage image) {
+    this.ClipboardImage = image;
+    return true;
+  }
+
+  public IImage? GetClipboardImage() => this.ClipboardImage;
+
+  /// <summary>
+  /// Whether the fake places whole <see cref="ClipboardContent"/>s (a platform clipboard); off (the default) leaves the
+  /// core to place text and images only.
+  /// </summary>
+  public bool CarriesClipboardContent { get; set; }
+
+  /// <summary>How many more <see cref="SetClipboardContent"/> calls find the clipboard busy.</summary>
+  public int ClipboardBusyFor { get; set; }
+
+  /// <summary>Every <see cref="SetClipboardContent"/> call that placed its content, in order.</summary>
+  public List<ClipboardContent> ClipboardContents { get; } = [];
+
+  /// <summary>The formats on the fake clipboard by name, as another application would have placed them.</summary>
+  public Dictionary<string, byte[]> ClipboardFormats { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+  /// <summary>The files on the fake clipboard.</summary>
+  public string[]? ClipboardFiles { get; set; }
+
+  public bool? SetClipboardContent(ClipboardContent content) {
+    if (!this.CarriesClipboardContent)
+      return null;
+    if (this.ClipboardBusyFor > 0) {
+      --this.ClipboardBusyFor;
+      return false;
+    }
+
+    this.ClipboardContents.Add(content);
+    this.ClipboardText = content.Text;
+    this.ClipboardImage = content.Image;
+    this.ClipboardFiles = content.Files;
+    this.ClipboardFormats.Clear();
+    foreach (var (format, bytes) in content.Formats)
+      this.ClipboardFormats[format] = bytes;
+    return true;
+  }
+
+  public byte[]? GetClipboardFormat(string format) => this.ClipboardFormats.GetValueOrDefault(format);
+
+  public string[]? GetClipboardFiles() => this.ClipboardFiles;
+
+  /// <summary>Whether the fake synthesizes keys itself; off (the default) leaves them to the core.</summary>
+  public bool SynthesizesKeys { get; set; }
+
+  /// <summary>Every key stroke the fake synthesized.</summary>
+  public List<KeyStroke> SentKeys { get; } = [];
+
+  public bool SendKeys(ReadOnlySpan<KeyStroke> strokes) {
+    if (!this.SynthesizesKeys)
+      return false;
+    foreach (var stroke in strokes)
+      this.SentKeys.Add(stroke);
+    return true;
+  }
 
   private T Track<T>(T peer) where T : HeadlessPeer {
     peer.Owner = this;
@@ -369,8 +764,23 @@ internal abstract partial class HeadlessPeer : IControlPeer {
 
   public void AttachAccessible(Control owner) => this.AccessibleOwner = owner;
 
+  /// <summary>Simulates a key pressed on the platform widget with the focus, as the backends offer it; returns whether the core consumed it.</summary>
+  public bool RaiseWidgetKey(Keys key, KeyModifiers modifiers = KeyModifiers.None) => this.AccessibleOwner!.OfferWidgetKey(new(key, modifiers));
+
+  /// <summary>Simulates the character of a key typed on the platform widget with the focus; returns whether the core consumed it.</summary>
+  public bool RaiseWidgetCharacter(ref char character) => this.AccessibleOwner!.OfferWidgetCharacter(ref character);
+
+  /// <summary>Simulates a key released on the platform widget with the focus; returns whether the core consumed it.</summary>
+  public bool RaiseWidgetKeyUp(Keys key, KeyModifiers modifiers = KeyModifiers.None) => this.AccessibleOwner!.OfferWidgetKeyUp(new(key, modifiers));
+
   public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element)
       => (this.AccessibleEvents ??= []).Add((kind, element));
+
+  /// <summary>Every live-region announcement the core made, in order.</summary>
+  public List<(string Text, AutomationLiveSetting Setting)> LiveRegions { get; } = [];
+
+  public void NotifyLiveRegion(string text, AutomationLiveSetting setting) => this.LiveRegions.Add((text, setting));
+
   public bool Visible { get; private set; }
   public bool Enabled { get; private set; }
   public bool Disposed { get; private set; }
@@ -656,6 +1066,19 @@ internal sealed partial class HeadlessWindowPeer(HeadlessBackend? backend = null
 
   public void Show() => this.Shown = true;
 
+  /// <summary>Whether the window was shown without taking the focus.</summary>
+  public bool ShownWithoutActivation { get; private set; }
+
+  public void ShowWithoutActivation() {
+    this.Shown = true;
+    this.ShownWithoutActivation = true;
+  }
+
+  /// <summary>How many times the core asked the window to come to the front.</summary>
+  public int ActivateCount { get; private set; }
+
+  public void Activate() => ++this.ActivateCount;
+
   public void SetBorderStyle(FormBorderStyle borderStyle) {
     this.BorderStyle = borderStyle;
     this.Calls.Add($"borderStyle={borderStyle}");
@@ -714,17 +1137,51 @@ internal sealed partial class HeadlessWindowPeer(HeadlessBackend? backend = null
     this.Calls.Add($"opacity={opacity}");
   }
 
+  /// <summary>The background image last handed to the window, or null for none.</summary>
+  public IImage? BackgroundImage { get; private set; }
+
+  /// <summary>The layout the background image was handed over with.</summary>
+  public ImageLayout BackgroundImageLayout { get; private set; }
+
+  /// <summary>The area handed over for the background image; empty for the whole client.</summary>
+  public Rectangle BackgroundImageArea { get; private set; }
+
+  public void SetBackgroundImageArea(Rectangle area) => this.BackgroundImageArea = area;
+
+  public void SetBackgroundImage(IImage? image, ImageLayout layout) {
+    this.BackgroundImage = image;
+    this.BackgroundImageLayout = layout;
+    this.Calls.Add(image is null ? "backgroundImage=none" : $"backgroundImage={image.Width}x{image.Height},{layout}");
+  }
+
   /// <summary>Reports a native move/resize as the platform would (no <see cref="IControlPeer.SetBounds"/> involved).</summary>
   public void FireBoundsChanged(Rectangle bounds) => this.BoundsChangedByUser?.Invoke(this, bounds);
 
   public event EventHandler? MoveSizeStarted;
   public event EventHandler? MoveSizeEnded;
+  public event EventHandler<MouseEventArgs>? MouseWheel;
+
+  /// <summary>Reports a turn of the wheel no native child took.</summary>
+  public void RaiseMouseWheel(int delta, int x = 0, int y = 0)
+      => this.MouseWheel?.Invoke(this, new MouseEventArgs(MouseButtons.None, x, y, delta));
 
   /// <summary>The user grabs the window's frame to move or resize it.</summary>
   public void FireMoveSizeStarted() => this.MoveSizeStarted?.Invoke(this, EventArgs.Empty);
 
   /// <summary>The user releases the window.</summary>
   public void FireMoveSizeEnded() => this.MoveSizeEnded?.Invoke(this, EventArgs.Empty);
+
+  /// <inheritdoc/>
+  public UICues UICues { get; set; } = UICues.Shown;
+
+  public event EventHandler<UICuesEventArgs>? UICuesChanged;
+
+  /// <summary>The window shows <paramref name="shown"/> now, as the platform reports a cue change.</summary>
+  public void FireUICuesChanged(UICues shown) {
+    var changed = (this.UICues ^ shown) & UICues.Shown;
+    this.UICues = shown;
+    this.UICuesChanged?.Invoke(this, new UICuesEventArgs(shown | (UICues)((int)changed << 2)));
+  }
 
   /// <summary>Reports a native minimize/maximize/restore as the platform would.</summary>
   public void FireWindowStateChanged(FormWindowState state) {
@@ -754,17 +1211,141 @@ internal sealed partial class HeadlessWindowPeer(HeadlessBackend? backend = null
     this.RaiseClosed();
   }
 
+  /// <summary>Who the platform says asks for the next close; <see cref="CloseReason.None"/> for the user.</summary>
+  public CloseReason CloseReason { get; set; }
+
   /// <summary>Raises <see cref="CloseRequested"/> and reports whether a subscriber vetoed the close.</summary>
   public bool RaiseCloseRequested() {
-    var args = new System.ComponentModel.CancelEventArgs();
+    var args = new WindowCloseRequestedEventArgs(this.CloseReason);
     this.CloseRequested?.Invoke(this, args);
     return args.Cancel;
   }
 
   public void RaiseClosed() => this.Closed?.Invoke(this, EventArgs.Empty);
+
+  // The caption, taskbar and chrome settings (#455), recorded as the core pushes them.
+  public bool ControlBox { get; private set; } = true;
+  public bool HelpButton { get; private set; }
+  public bool ShowIcon { get; private set; } = true;
+  public bool ShowInTaskbar { get; private set; } = true;
+  public bool SizeGrip { get; private set; }
+  public Color TransparencyKey { get; private set; }
+  public ScreenCaptureMode ScreenCaptureMode { get; private set; }
+  public Rectangle MaximizedBounds { get; private set; }
+  public (Color Border, Color CaptionBack, Color CaptionText) ChromeColors { get; private set; }
+  public FormCornerPreference CornerPreference { get; private set; }
+
+  public void SetControlBox(bool visible) {
+    this.ControlBox = visible;
+    this.Calls.Add($"controlBox={visible}");
+  }
+
+  public void SetHelpButton(bool visible) {
+    this.HelpButton = visible;
+    this.Calls.Add($"helpButton={visible}");
+  }
+
+  public void SetShowIcon(bool visible) {
+    this.ShowIcon = visible;
+    this.Calls.Add($"showIcon={visible}");
+  }
+
+  public void SetShowInTaskbar(bool visible) {
+    this.ShowInTaskbar = visible;
+    this.Calls.Add($"showInTaskbar={visible}");
+  }
+
+  public void SetSizeGrip(bool visible) {
+    this.SizeGrip = visible;
+    this.Calls.Add($"sizeGrip={visible}");
+  }
+
+  public void SetTransparencyKey(Color key) {
+    this.TransparencyKey = key;
+    this.Calls.Add($"transparencyKey={key.Name}");
+  }
+
+  public void SetScreenCaptureMode(ScreenCaptureMode mode) {
+    this.ScreenCaptureMode = mode;
+    this.Calls.Add($"screenCapture={mode}");
+  }
+
+  public void SetMaximizedBounds(Rectangle bounds) {
+    this.MaximizedBounds = bounds;
+    this.Calls.Add($"maximizedBounds={bounds}");
+  }
+
+  public void SetChromeColors(Color border, Color captionBack, Color captionText) {
+    this.ChromeColors = (border, captionBack, captionText);
+    this.Calls.Add($"chrome={border.Name},{captionBack.Name},{captionText.Name}");
+  }
+
+  public void SetCornerPreference(FormCornerPreference preference) {
+    this.CornerPreference = preference;
+    this.Calls.Add($"corners={preference}");
+  }
+
+  public event EventHandler? Activated;
+  public event EventHandler? Deactivated;
+  public event EventHandler<System.ComponentModel.CancelEventArgs>? HelpButtonClicked;
+  public event EventHandler<DpiChangedEventArgs>? DpiChanged;
+  public event EventHandler<InputLanguageChangingEventArgs>? InputLanguageChanging;
+  public event EventHandler<InputLanguageChangedEventArgs>? InputLanguageChanged;
+
+  /// <summary>The window becomes the active window.</summary>
+  public void FireActivated() => this.Activated?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>The window stops being the active window.</summary>
+  public void FireDeactivated() => this.Deactivated?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>The user clicks the caption's help button; returns whether a handler cancelled the help mode.</summary>
+  public bool FireHelpButtonClicked() {
+    var e = new System.ComponentModel.CancelEventArgs();
+    this.HelpButtonClicked?.Invoke(this, e);
+    return e.Cancel;
+  }
+
+  /// <summary>The window moved to a display of another DPI; returns the arguments the handlers saw.</summary>
+  public DpiChangedEventArgs FireDpiChanged(int oldDpi, int newDpi, Rectangle suggested) {
+    var e = new DpiChangedEventArgs(oldDpi, newDpi, suggested);
+    this.DpiChanged?.Invoke(this, e);
+    return e;
+  }
+
+  /// <summary>The user asks for another keyboard language; returns whether a handler refused it.</summary>
+  public bool FireInputLanguageChanging(InputLanguage language) {
+    var e = new InputLanguageChangingEventArgs(language, true);
+    this.InputLanguageChanging?.Invoke(this, e);
+    return e.Cancel;
+  }
+
+  /// <summary>The keyboard language changed.</summary>
+  public void FireInputLanguageChanged(InputLanguage language) => this.InputLanguageChanged?.Invoke(this, new(language, 1));
+
+  /// <summary>When set, <see cref="InvokeWhenPainted"/> holds the action until <see cref="FirePainted"/>, as a real window does until its first frame.</summary>
+  public bool DefersPaint { get; set; }
+
+  private Action? _whenPainted;
+
+  public void InvokeWhenPainted(Action action) {
+    this.Calls.Add("whenPainted");
+    if (this.DefersPaint)
+      _whenPainted += action;
+    else
+      action();
+  }
+
+  /// <summary>The window paints its first frame.</summary>
+  public void FirePainted() {
+    var pending = _whenPainted;
+    _whenPainted = null;
+    pending?.Invoke();
+  }
 }
 
-internal sealed partial class HeadlessButtonPeer : HeadlessPeer, IButtonPeer {
+internal sealed class HeadlessButtonPeer : HeadlessPeer, IButtonPeer, ISpaceClickPeer {
+  void ISpaceClickPeer.ClickOnSpaceRelease() => this.RaiseClicked();
+
   public IImage? Image { get; private set; }
   public ContentAlignment ImageAlign { get; private set; }
   public TextImageRelation ImageRelation { get; private set; }
@@ -797,6 +1378,8 @@ internal sealed partial class HeadlessLabelPeer : HeadlessPeer, ILabelPeer {
   public void SetTextAlign(ContentAlignment alignment) => this.TextAlign = alignment;
   public void SetBorderStyle(BorderStyle borderStyle) => this.BorderStyle = borderStyle;
   public void SetUseMnemonic(bool useMnemonic) => this.UseMnemonic = useMnemonic;
+  public bool AutoEllipsis { get; private set; }
+  public void SetAutoEllipsis(bool autoEllipsis) => this.AutoEllipsis = autoEllipsis;
 
   public void SetImage(IImage? image, ContentAlignment imageAlign) {
     this.Image = image;
@@ -820,6 +1403,10 @@ internal partial class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
   public event EventHandler? TextChangedByUser;
 
   public event EventHandler<KeyEventArgs>? KeyDown;
+
+  public event EventHandler<KeyPressEventArgs>? KeyPress;
+
+  public event EventHandler<KeyEventArgs>? KeyUp;
 
   public void SetMultiline(bool multiline) {
     this.Multiline = multiline;
@@ -853,15 +1440,95 @@ internal partial class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
     this.Calls.Add($"hasFrame={hasFrame}");
   }
 
+  public ContentAlignment TextAlign { get; private set; } = ContentAlignment.MiddleLeft;
+
+  public void SetTextAlign(ContentAlignment alignment) {
+    this.TextAlign = alignment;
+    this.Calls.Add($"textAlign={alignment}");
+  }
+
   public void SetSelection(int start, int length) {
     this.SelectionStart = start;
     this.SelectionLength = length;
     this.Calls.Add($"selection={start},{length}");
   }
 
+  public bool WordWrap { get; private set; } = true;
+
+  public void SetWordWrap(bool wordWrap) {
+    this.WordWrap = wordWrap;
+    this.Calls.Add($"wordWrap={wordWrap}");
+  }
+
+  public ScrollBars ScrollBars { get; private set; }
+
+  public bool ScrollBarsForced { get; private set; }
+
+  public void SetScrollBars(ScrollBars scrollBars, bool forced) {
+    this.ScrollBars = scrollBars;
+    this.ScrollBarsForced = forced;
+    this.Calls.Add($"scrollBars={scrollBars},{forced}");
+  }
+
+  public bool HideSelection { get; private set; } = true;
+
+  public void SetHideSelection(bool hideSelection) {
+    this.HideSelection = hideSelection;
+    this.Calls.Add($"hideSelection={hideSelection}");
+  }
+
+  public bool ShortcutsEnabled { get; private set; } = true;
+
+  public void SetShortcutsEnabled(bool enabled) {
+    this.ShortcutsEnabled = enabled;
+    this.Calls.Add($"shortcutsEnabled={enabled}");
+  }
+
   public (int Start, int Length) GetSelection() => (this.SelectionStart, this.SelectionLength);
 
   public string GetText() => this.Text;
+
+  /// <summary>
+  /// Whether the peer edits like a Win32 <c>EDIT</c>: it replaces the selection itself and keeps a one-level undo
+  /// buffer of those edits. Off, it is a widget without either (GTK 3), and the core does both.
+  /// </summary>
+  public bool NativeEditing { get; set; }
+
+  /// <summary>The text the native undo buffer goes back to, while <see cref="NativeEditing"/>.</summary>
+  private string? _nativeUndo;
+
+  public bool ReplaceSelection(string text) {
+    if (!this.NativeEditing)
+      return false;
+
+    this.Calls.Add($"replaceSelection={text}");
+    var start = Math.Clamp(this.SelectionStart, 0, this.Text.Length);
+    var length = Math.Clamp(this.SelectionLength, 0, this.Text.Length - start);
+    _nativeUndo = this.Text;
+    this.SimulateUserInput(string.Concat(this.Text.AsSpan(0, start), text, this.Text.AsSpan(start + length)), start);
+    this.SelectionStart = start + text.Length;
+    return true;
+  }
+
+  public bool HasUndo => this.NativeEditing;
+
+  public bool CanUndo => _nativeUndo is not null;
+
+  public void Undo() {
+    this.Calls.Add("undo");
+    if (_nativeUndo is not { } restored)
+      return;
+
+    _nativeUndo = this.Text;
+    this.SimulateUserInput(restored, 0);
+  }
+
+  public void ClearUndo() {
+    this.Calls.Add("clearUndo");
+    _nativeUndo = null;
+  }
+
+  public void ScrollToCaret() => this.Calls.Add("scrollToCaret");
 
   /// <summary>Simulates the user replacing the widget's content, leaving the caret at the end.</summary>
   public void SimulateUserInput(string text)
@@ -880,11 +1547,21 @@ internal partial class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
     this.TextChangedByUser?.Invoke(this, EventArgs.Empty);
   }
 
-  /// <summary>Simulates keystrokes typed at the caret, as the native editor would apply them.</summary>
+  /// <summary>
+  /// Simulates keystrokes typed at the caret, as the native editor would apply them: each one replaces the
+  /// selection, and the caret moves past it unless the core placed it itself while handling the change.
+  /// </summary>
   public void SimulateTyping(string characters) {
-    foreach (var c in characters) {
+    foreach (var offered in characters) {
+      if (this.OfferKeyPress(offered) is not { } c)
+        continue;
+
       var caret = Math.Clamp(this.SelectionStart, 0, this.Text.Length);
-      this.SimulateUserInput(string.Concat(this.Text.AsSpan(0, caret), c.ToString(), this.Text.AsSpan(caret)), caret);
+      var length = Math.Clamp(this.SelectionLength, 0, this.Text.Length - caret);
+      var placed = this.Calls.Count;
+      this.SimulateUserInput(string.Concat(this.Text.AsSpan(0, caret), c.ToString(), this.Text.AsSpan(caret + length)), caret);
+      if (!this.Calls.Skip(placed).Any(call => call.StartsWith("selection=", StringComparison.Ordinal)))
+        this.SelectionStart = caret + 1;
     }
   }
 
@@ -893,6 +1570,66 @@ internal partial class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
     var args = new KeyEventArgs(key, modifiers);
     this.KeyDown?.Invoke(this, args);
     return args.Handled;
+  }
+
+  public void DiscardTypedCharacter() => this.Calls.Add("discardTypedCharacter");
+
+  /// <summary>Simulates a key released inside the widget; returns whether a handler consumed it.</summary>
+  public bool SimulateKeyUp(Keys key, KeyModifiers modifiers = KeyModifiers.None) {
+    var args = new KeyEventArgs(key, modifiers);
+    this.KeyUp?.Invoke(this, args);
+    return args.Handled;
+  }
+
+  /// <summary>
+  /// Offers a typed character as <see cref="ITextBoxPeer.KeyPress"/> promises: the character to insert, which a
+  /// handler may have replaced, or <see langword="null"/> when a handler kept it out.
+  /// </summary>
+  public char? OfferKeyPress(char c) {
+    if (this.KeyPress is not { } handler)
+      return c;
+
+    var args = new KeyPressEventArgs(c);
+    handler(this, args);
+    return args.Handled ? null : args.KeyChar;
+  }
+
+  /// <summary>
+  /// Simulates one keystroke as a native editor delivers it: the key goes down, its character is offered and,
+  /// unless a handler took the key or the character, typed (a control character is offered and never inserted),
+  /// and the key comes up.
+  /// </summary>
+  public void SimulateKeystroke(Keys key, char typed, KeyModifiers modifiers = KeyModifiers.None) {
+    if (!this.SimulateKeyDown(key, modifiers)) {
+      if (char.IsControl(typed))
+        this.OfferKeyPress(typed);
+      else
+        this.SimulateTyping(typed.ToString());
+    }
+
+    this.SimulateKeyUp(key, modifiers);
+  }
+
+  /// <summary>
+  /// Simulates an input method committing <paramref name="text"/>: every character is offered, and what the
+  /// handlers let through goes in as the one edit the commit is.
+  /// </summary>
+  public void SimulateImeCommit(string text) {
+    var accepted = new System.Text.StringBuilder(text.Length);
+    foreach (var offered in text)
+      if (this.OfferKeyPress(offered) is { } c)
+        accepted.Append(c);
+
+    if (accepted.Length != 0)
+      this.SimulatePaste(accepted.ToString());
+  }
+
+  /// <summary>Simulates the user pasting (or dropping) <paramref name="text"/> over the selection: no character is offered.</summary>
+  public void SimulatePaste(string text) {
+    var caret = Math.Clamp(this.SelectionStart, 0, this.Text.Length);
+    var length = Math.Clamp(this.SelectionLength, 0, this.Text.Length - caret);
+    this.SimulateUserInput(string.Concat(this.Text.AsSpan(0, caret), text, this.Text.AsSpan(caret + length)), caret);
+    this.SelectionStart = caret + text.Length;
   }
 }
 
@@ -904,13 +1641,41 @@ internal partial class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
 internal sealed partial class HeadlessRichTextBoxPeer : HeadlessTextBoxPeer, IRichTextBoxPeer {
   private RichDocument? _document;
 
+  /// <summary>The language options the core sent, or <see langword="null"/> before any; while
+  /// <see cref="KeepsLanguageOptions"/> the peer also answers with them, as the Win32 rich edit does.</summary>
+  public int? LanguageOptions { get; private set; }
+
+  /// <summary>Whether the peer reports its language options back, standing in for a widget that holds them.</summary>
+  public bool KeepsLanguageOptions { get; set; }
+
+  public void SetLanguageOptions(int options) => this.LanguageOptions = options;
+
+  public int? GetLanguageOptions() => this.KeepsLanguageOptions ? this.LanguageOptions : null;
+
+  /// <summary>What <see cref="IRichTextBoxPeer.CanRedo"/> answers, standing in for a widget's own history.</summary>
+  public bool NativeRedo { get; set; }
+
+  /// <summary>What <see cref="IRichTextBoxPeer.UndoActionId"/> answers.</summary>
+  public int NativeUndoAction { get; set; }
+
+  /// <summary>What <see cref="IRichTextBoxPeer.RedoActionId"/> answers.</summary>
+  public int NativeRedoAction { get; set; }
+
+  public bool CanRedo => this.NativeRedo;
+
+  public void Redo() => this.Calls.Add("redo");
+
+  public int UndoActionId => this.NativeUndoAction;
+
+  public int RedoActionId => this.NativeRedoAction;
+
   /// <summary>Every rich-specific call, in order, formatted as <c>name=value@selectionStart,selectionLength</c>.</summary>
   public List<string> RichCalls { get; } = [];
 
   public bool DetectUrls { get; private set; }
   public float Zoom { get; private set; } = 1f;
 
-  public event EventHandler<string>? LinkClicked;
+  public event EventHandler<LinkClickedEventArgs>? LinkClicked;
 
   public void SetSelectionStyle(FontStyle style, bool enabled)
       => this.RichCalls.Add($"style={style},{enabled}@{this.SelectionStart},{this.SelectionLength}");
@@ -945,7 +1710,62 @@ internal sealed partial class HeadlessRichTextBoxPeer : HeadlessTextBoxPeer, IRi
   }
 
   /// <summary>Raises <see cref="LinkClicked"/> as the platform would when the user activates a link.</summary>
-  public void FireLinkClicked(string linkText) => this.LinkClicked?.Invoke(this, linkText);
+  public void FireLinkClicked(string linkText, int start = 0, int length = 0) => this.LinkClicked?.Invoke(this, new(linkText, start, length));
+
+  public bool AutoWordSelection { get; private set; }
+  public int BulletIndent { get; private set; }
+  public bool? EnableAutoDragDrop { get; private set; }
+  public int RightMargin { get; private set; }
+  public bool ShowSelectionMargin { get; private set; }
+
+  public void SetAutoWordSelection(bool enabled) {
+    this.AutoWordSelection = enabled;
+    this.RichCalls.Add($"autoWordSelection={enabled}");
+  }
+
+  public void SetBulletIndent(int pixels) {
+    this.BulletIndent = pixels;
+    this.RichCalls.Add($"bulletIndent={pixels}");
+  }
+
+  public void SetEnableAutoDragDrop(bool enabled) {
+    this.EnableAutoDragDrop = enabled;
+    this.RichCalls.Add($"enableAutoDragDrop={enabled}");
+  }
+
+  public void SetRightMargin(int pixels) {
+    this.RightMargin = pixels;
+    this.RichCalls.Add($"rightMargin={pixels}");
+  }
+
+  public void SetShowSelectionMargin(bool show) {
+    this.ShowSelectionMargin = show;
+    this.RichCalls.Add($"showSelectionMargin={show}");
+  }
+
+  public void SetSelectionProtected(bool protect)
+      => this.RichCalls.Add($"protected={protect}@{this.SelectionStart},{this.SelectionLength}");
+
+  public event EventHandler? Protected;
+  public event EventHandler? SelectionChanged;
+  public event EventHandler? HScroll;
+  public event EventHandler? VScroll;
+  public event EventHandler<Rectangle>? ContentsResized;
+
+  /// <summary>Raises <see cref="Protected"/> as the widget would after refusing an edit of protected text.</summary>
+  public void FireProtected() => this.Protected?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>Raises <see cref="SelectionChanged"/> as the widget would after the caret moved.</summary>
+  public void FireSelectionChanged() => this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>Raises <see cref="HScroll"/> as the widget would after the user scrolled sideways.</summary>
+  public void FireHScroll() => this.HScroll?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>Raises <see cref="VScroll"/> as the widget would after the user scrolled up or down.</summary>
+  public void FireVScroll() => this.VScroll?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>Raises <see cref="ContentsResized"/> as the widget would after the document's extent changed.</summary>
+  public void FireContentsResized(Rectangle bounds) => this.ContentsResized?.Invoke(this, bounds);
 }
 
 /// <summary>A timer peer that records every Start/Stop and lets tests raise ticks by hand.</summary>
@@ -987,6 +1807,27 @@ internal sealed partial class HeadlessNotifyIconPeer : INotifyIconPeer {
 
   public event EventHandler? Click;
   public event EventHandler? DoubleClick;
+  public event EventHandler<MouseEventArgs>? MouseDown;
+  public event EventHandler<MouseEventArgs>? MouseMove;
+  public event EventHandler<MouseEventArgs>? MouseUp;
+  public event EventHandler? BalloonTipShown;
+  public event EventHandler? BalloonTipClicked;
+  public event EventHandler? BalloonTipClosed;
+
+  /// <summary>Every <see cref="ShowBalloonTip"/> call, in order.</summary>
+  public List<(string Title, string Text, ToolTipIcon Icon, int Timeout)> Balloons { get; } = [];
+
+  public void ShowBalloonTip(string title, string text, ToolTipIcon icon, int timeout) => this.Balloons.Add((title, text, icon, timeout));
+
+  /// <summary>Raises a mouse event as the shell would, at a screen position.</summary>
+  public void FireMouse(string kind, MouseButtons button, int x, int y) {
+    var args = new MouseEventArgs(button, x, y, 0);
+    (kind switch { "down" => this.MouseDown, "move" => this.MouseMove, _ => this.MouseUp })?.Invoke(this, args);
+  }
+
+  /// <summary>Raises the balloon events as the shell would.</summary>
+  public void FireBalloon(string kind)
+      => (kind switch { "shown" => this.BalloonTipShown, "clicked" => this.BalloonTipClicked, _ => this.BalloonTipClosed })?.Invoke(this, EventArgs.Empty);
 
   public void SetIcon(int width, int height, ReadOnlySpan<int> argb) {
     this.IconWidth = width;
@@ -1016,6 +1857,15 @@ internal sealed partial class HeadlessImage(int width, int height, int[]? pixels
 
   /// <summary>The ARGB pixels the image was created from, when it came from <see cref="HeadlessBackend.CreateImage"/>.</summary>
   public int[]? Pixels { get; } = pixels;
+
+  /// <summary>Copies <see cref="Pixels"/>, when there are any.</summary>
+  public bool TryCopyPixels(Span<int> argb) {
+    if (this.Pixels is not { } pixels || argb.Length < pixels.Length)
+      return false;
+
+    pixels.CopyTo(argb);
+    return true;
+  }
 
   public bool IsDisposed { get; private set; }
   public void Dispose() => this.IsDisposed = true;
@@ -1099,6 +1949,12 @@ internal partial class HeadlessCanvasPeer : HeadlessPeer, ICanvasPeer, IFileDrag
 
   public void RemoveChild(IControlPeer child) => this.Children.Remove(child);
 
+  /// <summary>Raises a child above its siblings: the last child is the topmost, as on the real backends.</summary>
+  public void BringChildToFront(IControlPeer child) {
+    if (this.Children.Remove(child))
+      this.Children.Add(child);
+  }
+
   public event EventHandler<PaintEventArgs>? Paint;
   public event EventHandler<MouseEventArgs>? MouseDown;
   public event EventHandler<MouseEventArgs>? MouseUp;
@@ -1108,8 +1964,24 @@ internal partial class HeadlessCanvasPeer : HeadlessPeer, ICanvasPeer, IFileDrag
   public event EventHandler<KeyEventArgs>? KeyDown;
   public event EventHandler<KeyEventArgs>? KeyUp;
   public event EventHandler<KeyPressEventArgs>? KeyPress;
+  public event EventHandler? CaptureLost;
 
-  public void Invalidate(Rectangle bounds) => ++this.InvalidateCount;
+  /// <summary>The platform takes the mouse away mid-press, as another window capturing it would.</summary>
+  public void RaiseCaptureLost() => this.CaptureLost?.Invoke(this, EventArgs.Empty);
+
+  /// <summary>How often the control gave the press's capture up (<see cref="Control.Capture"/> set to false).</summary>
+  public int CaptureReleases { get; private set; }
+
+  public void ReleaseCapture() => ++this.CaptureReleases;
+
+  /// <summary>Every region passed to <see cref="Invalidate(Rectangle)"/>, in order.</summary>
+  public List<Rectangle> InvalidatedRegions { get; } = [];
+
+  public void Invalidate(Rectangle bounds) {
+    ++this.InvalidateCount;
+    this.InvalidatedRegions.Add(bounds);
+  }
+
   public void InvalidateAll() => ++this.InvalidateCount;
   public void SetFocusable(bool focusable) => this.Focusable = focusable;
 
@@ -1205,6 +2077,10 @@ internal sealed partial class HeadlessPopupPeer : HeadlessCanvasPeer, IPopupPeer
   public bool IsShown { get; private set; }
 
   public bool LightDismiss { get; set; } = true;
+
+  public bool DropShadow { get; set; }
+
+  public bool HostsControls { get; set; }
 
   /// <summary>Every opacity the core set, in order.</summary>
   public List<double> OpacityCalls { get; } = [];
@@ -1311,7 +2187,7 @@ internal sealed partial class RecordingGraphics : IGraphics {
     return true;
   }
 
-  /// <summary>Every image handed to <see cref="DrawImage"/>, so a test can see which one it was.</summary>
+  /// <summary>Every image handed to <see cref="DrawImage(IImage, Rectangle)"/>, so a test can see which one it was.</summary>
   /// <remarks>
   /// The operation log records only a size, and an animated image is the same size as its frames —
   /// so nothing in it can tell a drawable frame from the wrapper around one.
@@ -1344,6 +2220,11 @@ internal sealed partial class RecordingGraphics : IGraphics {
   /// <summary>Whether every draw so far stayed inside the clip region.</summary>
   public bool StayedInBounds => this.OutOfBoundsOperations.Count == 0;
 
+  private RecordingGraphics RecordStroke(int thickness) {
+    this.StrokeWidths.Add(thickness);
+    return this;
+  }
+
   private void Record(string op, Rectangle bounds) {
     this.Operations.Add(op);
 
@@ -1363,13 +2244,13 @@ internal sealed partial class RecordingGraphics : IGraphics {
       => this.Record($"fill {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
 
   public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1)
-      => this.Record($"rect {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
+      => this.RecordStroke(thickness).Record($"rect {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
 
   public void FillEllipse(Color color, Rectangle bounds)
       => this.Record($"fillellipse {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
 
   public void DrawEllipse(Color color, Rectangle bounds, int thickness = 1)
-      => this.Record($"ellipse {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
+      => this.RecordStroke(thickness).Record($"ellipse {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
 
   public void FillRoundedRectangle(Color color, Rectangle bounds, int radius)
       => this.Record($"fillround {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height} r{radius}", bounds);
@@ -1377,8 +2258,11 @@ internal sealed partial class RecordingGraphics : IGraphics {
   public void DrawRoundedRectangle(Color color, Rectangle bounds, int radius, int thickness = 1)
       => this.Record($"round {Hex(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height} r{radius}", bounds);
 
+  /// <summary>The thickness of every solid line, rectangle and ellipse outline, in order; the operation log leaves it out.</summary>
+  public List<int> StrokeWidths { get; } = [];
+
   public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1)
-      => this.Record(
+      => this.RecordStroke(thickness).Record(
           $"line {Hex(color)} {x1},{y1}-{x2},{y2}",
           Rectangle.FromLTRB(Math.Min(x1, x2), Math.Min(y1, y2), Math.Max(x1, x2) + 1, Math.Max(y1, y2) + 1));
 
@@ -1400,6 +2284,68 @@ internal sealed partial class RecordingGraphics : IGraphics {
 
   public void FillPolygon(Color color, ReadOnlySpan<Point> points)
       => this.RecordPath("fillpolygon", color, points, 0, DashStyle.Solid);
+
+  /// <summary>Records a path as <c>fillpath #color x,y … | x,y … {mode}</c>, one group of points per figure.</summary>
+  public void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.IsEmpty)
+      return;
+
+    var text = new System.Text.StringBuilder($"fillpath {Hex(color)}");
+    int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+    int index = 0, figure = 0, inFigure = 0;
+    foreach (var p in points) {
+      if (inFigure == 0 && index > 0)
+        text.Append(" |");
+      text.Append($" {p.X},{p.Y}");
+      left = Math.Min(left, p.X);
+      top = Math.Min(top, p.Y);
+      right = Math.Max(right, p.X);
+      bottom = Math.Max(bottom, p.Y);
+      ++index;
+      if (++inFigure >= (figure < figureLengths.Length ? figureLengths[figure] : int.MaxValue)) {
+        inFigure = 0;
+        ++figure;
+      }
+    }
+
+    text.Append($" {fillMode}");
+    this.Record(text.ToString(), Rectangle.FromLTRB(left, top, right + 1, bottom + 1));
+  }
+
+  /// <summary>Every pattern a path was filled with, copied, in order.</summary>
+  public List<(int[] Argb, int Width, int Height, System.Numerics.Matrix3x2 Transform, PatternWrap Wrap)> FilledPatterns { get; } = [];
+
+  /// <summary>
+  /// Records a pattern fill as <c>fillpattern WxH wrap m11,m12,m21,m22,dx,dy x,y … | x,y … {mode}</c> and keeps
+  /// a copy of the pattern in <see cref="FilledPatterns"/>.
+  /// </summary>
+  public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.IsEmpty)
+      return;
+
+    var m = pattern.Transform;
+    this.FilledPatterns.Add((pattern.Argb[..(pattern.Width * pattern.Height)].ToArray(), pattern.Width, pattern.Height, m, pattern.Wrap));
+    var text = new System.Text.StringBuilder($"fillpattern {pattern.Width}x{pattern.Height} {pattern.Wrap} {Matrix(m)}");
+    int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+    int index = 0, figure = 0, inFigure = 0;
+    foreach (var p in points) {
+      if (inFigure == 0 && index > 0)
+        text.Append(" |");
+      text.Append($" {p.X},{p.Y}");
+      left = Math.Min(left, p.X);
+      top = Math.Min(top, p.Y);
+      right = Math.Max(right, p.X);
+      bottom = Math.Max(bottom, p.Y);
+      ++index;
+      if (++inFigure >= (figure < figureLengths.Length ? figureLengths[figure] : int.MaxValue)) {
+        inFigure = 0;
+        ++figure;
+      }
+    }
+
+    text.Append($" {fillMode}");
+    this.Record(text.ToString(), Rectangle.FromLTRB(left, top, right + 1, bottom + 1));
+  }
 
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
     ReadOnlySpan<Point> points = [start, control1, control2, end];
@@ -1438,7 +2384,44 @@ internal sealed partial class RecordingGraphics : IGraphics {
     this.TextRects.Add((text, bounds));
   }
 
-  public Size MeasureText(string text, Font font) => Measure(text);
+  /// <summary>Records <c>text "…" #color alignment @x,y m11,m12,m21,m22,dx,dy</c>, over the box the transform maps the bounds to.</summary>
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform) {
+    this.Record($"text \"{text}\" {Hex(color)} {alignment} @{bounds.X},{bounds.Y} {Matrix(transform)}", Transforms.Bounds(bounds, transform));
+    this.TextDraws.Add((text, font));
+    this.TextRects.Add((text, bounds));
+  }
+
+  public void DrawTextRotated(string text, Font font, Color color, Rectangle bounds, bool clockwise) {
+    this.Record($"vtext \"{text}\" {Hex(color)} {(clockwise ? "cw" : "ccw")} @{bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
+    this.TextDraws.Add((text, font));
+    this.TextRects.Add((text, bounds));
+  }
+
+  /// <summary>Records <c>image WxH @x,y,w,h m11,m12,m21,m22,dx,dy</c>.</summary>
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform) {
+    this.DrawnScalings.Add(scaling);
+    this.DrawnImages.Add(image);
+    this.Record($"image {image.Width}x{image.Height} @{bounds.X},{bounds.Y},{bounds.Width},{bounds.Height} {Matrix(transform)}", Transforms.Bounds(bounds, transform));
+  }
+
+  /// <summary>The six elements to three decimals, a negative zero written as 0.</summary>
+  internal static string Matrix(System.Numerics.Matrix3x2 m)
+      => System.FormattableString.Invariant($"{N(m.M11)},{N(m.M12)},{N(m.M21)},{N(m.M22)},{N(m.M31)},{N(m.M32)}");
+
+  private static float N(float value) => MathF.Round(value, 3) + 0f;
+
+  /// <summary>When set, <see cref="MeasureText"/> scales its answer by the font's size over this size in
+  /// points, as a real graphics' text grows with the font. Unset by default.</summary>
+  public float? FontScaleBase { get; init; }
+
+  public Size MeasureText(string text, Font font) {
+    var size = Measure(text);
+    if (this.FontScaleBase is not { } fontBase || fontBase <= 0)
+      return size;
+
+    var factor = font.SizeInPoints / fontBase;
+    return new((int)Math.Round(size.Width * factor), (int)Math.Round(size.Height * factor));
+  }
 
   /// <summary>The deterministic measurement shared with <see cref="HeadlessBackend.MeasureText"/>.</summary>
   internal static Size Measure(string text) => new((text?.Length ?? 0) * _CharWidth, _LineHeight);
@@ -1456,6 +2439,12 @@ internal sealed partial class RecordingGraphics : IGraphics {
     this.DrawImage(image, bounds);
   }
 
+  public void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling) {
+    this.DrawnScalings.Add(scaling);
+    this.DrawnImages.Add(image);
+    this.Record($"imagemirror {image.Width}x{image.Height} @{bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
+  }
+
   /// <summary>The device scale this fake surface reports; 1 unless a test models a HiDPI surface.</summary>
   public double DeviceScale { get; set; } = 1;
 
@@ -1466,6 +2455,36 @@ internal sealed partial class RecordingGraphics : IGraphics {
     // IntersectClipRect.
     var clip = this.CurrentClip;
     clip.Intersect(bounds);
+    _clips.Push(clip);
+  }
+
+  /// <summary>
+  /// Records a path clip as <c>clippath x,y … | x,y … {mode}</c>; for <see cref="CurrentClip"/> it narrows the
+  /// region to the path's bounding box.
+  /// </summary>
+  public void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    var text = new System.Text.StringBuilder("clippath");
+    int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+    int index = 0, figure = 0, inFigure = 0;
+    foreach (var p in points) {
+      if (inFigure == 0 && index > 0)
+        text.Append(" |");
+      text.Append($" {p.X},{p.Y}");
+      left = Math.Min(left, p.X);
+      top = Math.Min(top, p.Y);
+      right = Math.Max(right, p.X);
+      bottom = Math.Max(bottom, p.Y);
+      ++index;
+      if (++inFigure >= (figure < figureLengths.Length ? figureLengths[figure] : int.MaxValue)) {
+        inFigure = 0;
+        ++figure;
+      }
+    }
+
+    text.Append($" {fillMode}");
+    this.Operations.Add(text.ToString());
+    var clip = this.CurrentClip;
+    clip.Intersect(points.IsEmpty ? Rectangle.Empty : Rectangle.FromLTRB(left, top, right, bottom));
     _clips.Push(clip);
   }
 
@@ -1491,7 +2510,9 @@ internal sealed partial class RecordingGraphics : IGraphics {
 
 
 /// <summary>A stand-in for a real platform check box, so the promoted path is testable headlessly.</summary>
-internal sealed partial class HeadlessCheckBoxPeer : HeadlessPeer, ICheckBoxPeer {
+internal sealed class HeadlessCheckBoxPeer : HeadlessPeer, ICheckBoxPeer, ISpaceClickPeer {
+  void ISpaceClickPeer.ClickOnSpaceRelease() => this.RaiseUserToggle();
+
   private CheckState _state;
 
   public event EventHandler? CheckedChanged;
@@ -1530,7 +2551,9 @@ internal sealed partial class HeadlessCheckBoxPeer : HeadlessPeer, ICheckBoxPeer
 /// A stand-in for a real platform radio button. Models the GTK widget, which has already switched itself
 /// on by the time it reports; the core ignores the reported state and runs its own click path either way.
 /// </summary>
-internal sealed partial class HeadlessRadioButtonPeer : HeadlessPeer, IRadioButtonPeer {
+internal sealed class HeadlessRadioButtonPeer : HeadlessPeer, IRadioButtonPeer, ISpaceClickPeer {
+  void ISpaceClickPeer.ClickOnSpaceRelease() => this.RaiseUserSelect();
+
   private bool _checked;
 
   public event EventHandler? CheckedChanged;
@@ -1551,6 +2574,11 @@ internal sealed partial class HeadlessRadioButtonPeer : HeadlessPeer, IRadioButt
 internal sealed partial class HeadlessGroupBoxPeer : HeadlessPeer, IGroupBoxPeer {
   /// <summary>The child peers this frame is hosting, in the order they arrived.</summary>
   public List<IControlPeer> Children { get; } = [];
+
+  /// <summary>Where the frame's top line was last put.</summary>
+  public int FrameTop { get; private set; }
+
+  public void SetFrameTop(int pixels) => this.FrameTop = pixels;
 
   public void AddChild(IControlPeer child) => this.Children.Add(child);
 
@@ -1712,8 +2740,13 @@ internal sealed partial class HeadlessLinkLabelPeer : HeadlessPeer, ILinkLabelPe
 
 
 /// <summary>A stand-in for a real platform progress indicator, so the promoted path is testable.</summary>
-internal sealed partial class HeadlessProgressBarPeer : HeadlessPeer, IProgressBarPeer {
+internal sealed class HeadlessProgressBarPeer : HeadlessPeer, IProgressBarPeer, IRightToLeftLayoutPeer {
   public double Fraction { get; private set; }
+
+  /// <summary>Whether the control asked the widget to mirror its layout.</summary>
+  public bool RightToLeftLayout { get; private set; }
+
+  public void SetRightToLeftLayout(bool mirrored) => this.RightToLeftLayout = mirrored;
 
   public bool Marquee { get; private set; }
 
@@ -1728,8 +2761,13 @@ internal sealed partial class HeadlessProgressBarPeer : HeadlessPeer, IProgressB
 
 
 /// <summary>A stand-in for a real platform slider, so the promoted path is testable headlessly.</summary>
-internal sealed partial class HeadlessTrackBarPeer : HeadlessPeer, ITrackBarPeer {
+internal sealed class HeadlessTrackBarPeer : HeadlessPeer, ITrackBarPeer, IRightToLeftLayoutPeer {
   private int _value;
+
+  /// <summary>Whether the control asked the widget to mirror its layout.</summary>
+  public bool RightToLeftLayout { get; private set; }
+
+  public void SetRightToLeftLayout(bool mirrored) => this.RightToLeftLayout = mirrored;
 
   public event EventHandler? ValueChanged;
 
@@ -1771,6 +2809,40 @@ internal sealed partial class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
   public event EventHandler<WebViewNavigatedEventArgs>? Navigated;
   public event EventHandler<WebViewNavigationFailedEventArgs>? NavigationFailed;
   public event EventHandler? DocumentTitleChanged;
+  public event EventHandler<WebViewNewWindowEventArgs>? NewWindowRequested;
+  public event EventHandler<WebViewProgressChangedEventArgs>? ProgressChanged;
+  public event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting;
+  public event EventHandler<WebViewMessageReceivedEventArgs>? MessageReceived;
+
+  /// <summary>How many times the core opened the message channel.</summary>
+  public int EnableMessagesCalls { get; private set; }
+
+  public void EnableMessages() => ++this.EnableMessagesCalls;
+
+  /// <summary>Plays the page posting <paramref name="message"/> to the host.</summary>
+  public void SimulateMessage(string message) => this.MessageReceived?.Invoke(this, new(message));
+
+  /// <summary>Every document script the core set, in order; <see langword="null"/> where it removed it.</summary>
+  public List<string?> DocumentScripts { get; } = [];
+
+  public int StopCalls { get; private set; }
+
+  public void Stop() => ++this.StopCalls;
+
+  public void SetDocumentScript(string? script) => this.DocumentScripts.Add(script);
+
+  /// <summary>Plays the page asking for a new window.</summary>
+  public void SimulateNewWindow(string url) => this.NewWindowRequested?.Invoke(this, new(url));
+
+  /// <summary>Plays a load's progress.</summary>
+  public void SimulateProgress(long current, long maximum = 100) => this.ProgressChanged?.Invoke(this, new(current, maximum));
+
+  /// <summary>Plays a download about to start; returns whether it goes ahead.</summary>
+  public bool SimulateDownload(string url, string fileName = "") {
+    var args = new WebViewDownloadStartingEventArgs(url, fileName);
+    this.DownloadStarting?.Invoke(this, args);
+    return !args.Cancel;
+  }
 
   /// <summary>Every address the core asked the engine to load, in order.</summary>
   public List<string> Requested { get; } = [];
@@ -1802,6 +2874,14 @@ internal sealed partial class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
 
   public void NavigateToString(string html) => this.RequestedHtml.Add(html);
 
+  /// <summary>Every request navigation the core asked for, in order: the address, the body and the headers.</summary>
+  public List<(string Url, byte[]? PostData, string? Headers)> RequestedWith { get; } = [];
+
+  public void Navigate(string url, byte[]? postData, string? headers) {
+    this.RequestedWith.Add((url, postData, headers));
+    this.Navigate(url);
+  }
+
   public void GoBack() {
     ++this.GoBackCalls;
     if (this.CanGoBack)
@@ -1831,9 +2911,14 @@ internal sealed partial class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
   /// <summary>When set, a script is answered at once with this JSON, as a fast engine would.</summary>
   public string? ImmediateScriptResult { get; set; }
 
+  /// <summary>When set, answers a script at once with what it returns, unless that is <see langword="null"/>.</summary>
+  public Func<string, string?>? ScriptResponder { get; set; }
+
   public void ExecuteScript(string script, Action<string?, Exception?> completed) {
     this.Scripts.Add((script, completed));
-    if (this.ImmediateScriptResult is { } json)
+    if (this.ScriptResponder?.Invoke(script) is { } answer)
+      completed(answer, null);
+    else if (this.ImmediateScriptResult is { } json)
       completed(json, null);
   }
 
@@ -1845,8 +2930,8 @@ internal sealed partial class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
 
   /// <summary>Plays one top-level navigation: Navigating first, then — unless the core cancelled it — the
   /// history entry and Navigated. Returns whether it went ahead.</summary>
-  public bool SimulateNavigation(string url) {
-    var args = new WebViewNavigatingEventArgs(url);
+  public bool SimulateNavigation(string url, string targetFrameName = "") {
+    var args = new WebViewNavigatingEventArgs(url, targetFrameName);
     this.Navigating?.Invoke(this, args);
     if (args.Cancel) {
       this.Cancelled.Add(url);
@@ -1858,6 +2943,16 @@ internal sealed partial class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
     _current = _history.Count - 1;
     this.Navigated?.Invoke(this, new(url));
     return true;
+  }
+
+  /// <summary>Plays only the start of a navigation — the main frame's, a redirect's or a sub-frame's — and returns whether the core let it go ahead.</summary>
+  public bool SimulateNavigating(string url, string targetFrameName = "") {
+    var args = new WebViewNavigatingEventArgs(url, targetFrameName);
+    this.Navigating?.Invoke(this, args);
+    if (args.Cancel)
+      this.Cancelled.Add(url);
+
+    return !args.Cancel;
   }
 
   /// <summary>Plays a failed navigation.</summary>

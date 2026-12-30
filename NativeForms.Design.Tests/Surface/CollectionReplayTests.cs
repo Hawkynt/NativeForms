@@ -73,6 +73,42 @@ internal sealed class CollectionReplayTests {
   }
 
   [Test]
+  public void Tool_strip_combo_and_text_box_items_replay_with_their_entries_and_settings() {
+    const string source = """
+      partial class Finder {
+        ToolStrip bar;
+        ToolStripComboBox stage;
+        ToolStripTextBox query;
+        void InitializeComponent() {
+          this.bar = new ToolStrip();
+          this.stage = new ToolStripComboBox();
+          this.query = new ToolStripTextBox();
+          this.stage.Items.AddRange(new object[] { "Draft", "Final", Compute() });
+          this.stage.Text = "Final";
+          this.stage.HostWidth = 90;
+          this.query.Text = "needle";
+          this.query.PlaceholderText = "Search";
+          this.query.TextBoxTextAlign = Hawkynt.NativeForms.Drawing.ContentAlignment.MiddleCenter;
+          this.bar.Items.AddRange(new ToolStripItem[] { this.stage, this.query });
+          this.Controls.Add(this.bar);
+        }
+      }
+      """;
+    var scene = DesignScene.Build(DesignDocument.Parse(source), ToolkitCatalog.Catalog);
+    var items = ((ToolStrip)scene.Find("bar")!).Items;
+    var stage = (ToolStripComboBox)items[0];
+    var query = (ToolStripTextBox)items[1];
+    Assert.Multiple(() => {
+      Assert.That(stage.Items, Is.EqualTo(new[] { "Draft", "Final" }), "only literals replay");
+      Assert.That(stage.SelectedIndex, Is.EqualTo(1), "Text selects the entry it names");
+      Assert.That(stage.HostWidth, Is.EqualTo(90));
+      Assert.That(query.Text, Is.EqualTo("needle"));
+      Assert.That(query.PlaceholderText, Is.EqualTo("Search"));
+      Assert.That(query.TextBoxTextAlign, Is.EqualTo(Drawing.ContentAlignment.MiddleCenter));
+    });
+  }
+
+  [Test]
   public void Deleting_a_component_cleans_up_its_collection_references() {
     var document = DesignDocument.Parse(Source);
     document.RemoveComponent("open");

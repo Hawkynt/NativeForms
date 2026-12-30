@@ -5,12 +5,12 @@ namespace Hawkynt.NativeForms.Tests;
 
 [TestFixture]
 internal sealed class MonthCalendarTests {
-  // The fixture calendar is 140x176 with the default theme (RowHeight 22): title row 0-21,
-  // header row 22-43, then a 6x7 grid of 20x22 cells starting at y=44. It shows July 2026
+  // The fixture calendar is 140x176 with the default theme (RowHeight 22) and no today row: title
+  // row 0-21, header row 22-43, then a 6x7 grid of 20x22 cells starting at y=44. It shows July 2026
   // (Monday-first), so the top-left cell is Monday, June 29.
 
   private static MonthCalendar CreateCalendar(out HeadlessCanvasPeer canvas) {
-    var calendar = new MonthCalendar { Bounds = new(10, 10, 140, 176), TodayDate = new(2026, 7, 19) };
+    var calendar = new MonthCalendar { Bounds = new(10, 10, 140, 176), TodayDate = new(2026, 7, 19), ShowToday = false };
     calendar.SetSelectionRange(new(2026, 7, 15), new(2026, 7, 15));
     var backend = new HeadlessBackend();
     var form = new Form();

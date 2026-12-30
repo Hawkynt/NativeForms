@@ -16,18 +16,24 @@ public sealed partial class Win32Backend : IPlatformBackend {
   private static Win32Backend? _current;
 
   private Win32Theme? _theme;
+  private Win32PrintSystem? _printing;
 
   /// <summary>Registers this instance as the receiver of system theme-change notifications.</summary>
   /// <remarks>
   /// On Windows this also declares the process DPI-aware, before anything can read a metric: a font,
   /// a text measurement or <see cref="GetDpiScale"/> taken while the process is still unaware is a
-  /// 96-dpi answer the theme snapshot would keep (#45). Elsewhere the backend is only being registered
-  /// and touches no native API.
+  /// 96-dpi answer the theme snapshot would keep (#45). It binds the thread to the themed ComCtl32
+  /// version 6 before it creates a control, with or without an application manifest (#602, see
+  /// <see cref="Win32CommonControls"/>). Elsewhere the backend is only being registered and touches no
+  /// native API.
   /// </remarks>
   public Win32Backend() {
     _current = this;
-    if (OperatingSystem.IsWindows())
-      DeclareDpiAwareness();
+    if (!OperatingSystem.IsWindows())
+      return;
+
+    DeclareDpiAwareness();
+    Win32CommonControls.Activate();
   }
 
   /// <summary>
@@ -160,6 +166,7 @@ public sealed partial class Win32Backend : IPlatformBackend {
   /// <inheritdoc/>
   public IWindowPeer CreateWindow() {
     DeclareDpiAwareness();
+    Win32CommonControls.Activate(); // a no-op unless this thread is not the one that built the backend
     return new WindowPeer();
   }
 
@@ -195,8 +202,9 @@ public sealed partial class Win32Backend : IPlatformBackend {
 
   /// <inheritdoc/>
   /// <remarks>
-  /// <c>SysLink</c> only exists in ComCtl32 version 6, which a process reaches through an application
-  /// manifest — so unlike the stock classes it can genuinely be absent, and then the promotion has to be
+  /// <c>SysLink</c> only exists in ComCtl32 version 6, which a thread reaches through an application
+  /// manifest or <see cref="Win32CommonControls"/> — so unlike the stock classes it can genuinely be
+  /// absent (a Windows where neither works), and then the promotion has to be
   /// declined rather than attempted. Creating the window and discovering the failure later is too late:
   /// the core has committed to the peer by then, and the control would render nothing at all.
   /// </remarks>
@@ -221,6 +229,10 @@ public sealed partial class Win32Backend : IPlatformBackend {
   /// <remarks>True when a shipped <c>WebView2Loader.dll</c> or an installed WebView2 Evergreen runtime is found
   /// (#134); looked up once, on first ask.</remarks>
   public bool IsWebViewAvailable => Win32WebView2.IsAvailable;
+
+  /// <inheritdoc/>
+  /// <remarks>The WebView2 runtime's version, as its loader or EdgeUpdate reports it.</remarks>
+  public string? WebViewVersion => Win32WebView2.Version;
 
   /// <inheritdoc/>
   public IWebViewPeer? CreateWebView() => Win32WebView2.IsAvailable ? new WebViewPeer() : null;
@@ -271,6 +283,10 @@ public sealed partial class Win32Backend : IPlatformBackend {
       => new Win32BitmapSurface(width, height, background);
 
   /// <inheritdoc/>
+  /// <remarks>The window's own device context, as Windows Forms' <c>CreateGraphics</c> takes it; the next <c>WM_PAINT</c> paints over it.</remarks>
+  public IGraphics? CreateWindowGraphics(IControlPeer peer) => Win32Graphics.ForWindow(peer.NativeHandle);
+
+  /// <inheritdoc/>
   public Color SampleScreenPixel(Point screen) {
     var hdc = NativeMethods.GetDC(0);
     if (hdc == 0)
@@ -292,6 +308,25 @@ public sealed partial class Win32Backend : IPlatformBackend {
       => NativeMethods.GetCursorPos(out var point) ? new Point(point.x, point.y) : null;
 
   /// <inheritdoc/>
+  /// <remarks><c>SetCursorPos</c>.</remarks>
+  public bool SetCursorPosition(Point screen) => NativeMethods.SetCursorPos(screen.X, screen.Y);
+
+  /// <inheritdoc/>
+  /// <remarks><c>ClipCursor</c>; Windows frees the pointer again when another application clips it.</remarks>
+  public unsafe bool SetCursorClip(Rectangle? screen) {
+    if (screen is not { } r)
+      return NativeMethods.ClipCursor(null);
+
+    var rect = new NativeMethods.RECT { left = r.Left, top = r.Top, right = r.Right, bottom = r.Bottom };
+    return NativeMethods.ClipCursor(&rect);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>GetClipCursor</c>, which reports the virtual screen while the pointer is free.</remarks>
+  public Rectangle? GetCursorClip()
+      => NativeMethods.GetClipCursor(out var r) ? Rectangle.FromLTRB(r.left, r.top, r.right, r.bottom) : null;
+
+  /// <inheritdoc/>
   public bool? ClientAreaAnimation
       => NativeMethods.SystemParametersInfoBool(NativeMethods.SPI_GETCLIENTAREAANIMATION, 0, out var enabled, 0) ? enabled != 0 : null;
 
@@ -302,6 +337,9 @@ public sealed partial class Win32Backend : IPlatformBackend {
   /// <remarks>Lite mode skips the GDI+ anti-aliased path and draws plain GDI shapes. The canvas keeps its
   /// off-screen buffer: GDI has none of its own, and painting straight to the window would flicker.</remarks>
   public void SetLiteRendering(bool lite) => Win32Smooth.Lite = lite;
+
+  /// <inheritdoc/>
+  public void Beep() => NativeMethods.MessageBeep(NativeMethods.MB_OK);
 
   /// <inheritdoc/>
   public ITimerPeer CreateTimer() => new Win32TimerPeer();
@@ -329,6 +367,49 @@ public sealed partial class Win32Backend : IPlatformBackend {
       NativeMethods.ReleaseDC(0, hdc);
     }
   }
+
+  /// <inheritdoc/>
+  public byte[]? GetFontTable(Font font, string tag) {
+    if (tag.Length != 4)
+      return null;
+
+    var hdc = NativeMethods.CreateCompatibleDC(0);
+    if (hdc == 0)
+      return null;
+
+    try {
+      var previous = NativeMethods.SelectObject(hdc, Win32FontCache.Get(font, 96));
+      try {
+        var name = (uint)(tag[0] | tag[1] << 8 | tag[2] << 16 | tag[3] << 24);
+        var size = NativeMethods.GetFontData(hdc, name, 0, null, 0);
+        if (size is 0 or uint.MaxValue)
+          return null;
+
+        var table = new byte[size];
+        return NativeMethods.GetFontData(hdc, name, 0, table, size) == size ? table : null;
+      } finally {
+        NativeMethods.SelectObject(hdc, previous);
+      }
+    } finally {
+      NativeMethods.DeleteDC(hdc);
+    }
+  }
+
+  /// <inheritdoc/>
+  public Size MeasureLabelText(string text, Font font) {
+    var hdc = NativeMethods.GetDC(0);
+    if (hdc == 0)
+      return Size.Empty;
+
+    try {
+      return Win32Graphics.MeasureLabelText(hdc, text, font, this.MeasureDpi);
+    } finally {
+      NativeMethods.ReleaseDC(0, hdc);
+    }
+  }
+
+  /// <inheritdoc/>
+  public IPrintSystem? Printing => _printing ??= new Win32PrintSystem();
 
   /// <inheritdoc/>
   public void SetClipboardText(string text) {
@@ -366,6 +447,20 @@ public sealed partial class Win32Backend : IPlatformBackend {
   }
 
   /// <inheritdoc/>
+  /// <remarks><c>ShellExecuteW</c> with the "open" verb: the browser for a web address, the HTML Help
+  /// viewer for a <c>.chm</c>, whatever is registered for anything else.</remarks>
+  public bool OpenUri(string uri) {
+    ArgumentNullException.ThrowIfNull(uri);
+    return NativeMethods.ShellExecuteW(0, "open", uri, null, null, NativeMethods.SW_SHOWNORMAL) > 32;
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>SetSuspendState</c> of <c>powrprof.dll</c>; the process needs the shutdown privilege, which
+  /// an interactive user holds.</remarks>
+  public bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent)
+    => NativeMethods.SetSuspendState(hibernate ? (byte)1 : (byte)0, force ? (byte)1 : (byte)0, disableWakeEvent ? (byte)1 : (byte)0) != 0;
+
+  /// <inheritdoc/>
   public string? GetClipboardText() {
     if (NativeMethods.OpenClipboard(0) == 0)
       return null;
@@ -400,21 +495,20 @@ public sealed partial class Win32Backend : IPlatformBackend {
   }
 
   /// <inheritdoc/>
-  public void Run(IWindowPeer mainWindow) {
-    ArgumentNullException.ThrowIfNull(mainWindow);
-
+  public void Run(IWindowPeer? mainWindow) {
     // The dispatcher's message-only window must live on the loop thread; creating it here also
     // drains anything posted before the loop started.
     Win32Dispatcher.EnsureCreated();
 
     while (true) {
+      RaiseIdleIfEmpty();
       var result = NativeMethods.GetMessageW(out var msg, 0, 0, 0);
 
       // 0 => WM_QUIT (normal exit); -1 => error. Either way, stop pumping.
       if (result is 0 or -1)
         break;
 
-      if (WindowPeer.DispatchMnemonic(in msg))
+      if (WindowPeer.PreDispatch(in msg))
         continue;
       NativeMethods.TranslateMessage(in msg);
       NativeMethods.DispatchMessageW(in msg);

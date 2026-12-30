@@ -1,7 +1,9 @@
 using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
+[DesignerCategory("Data and visualization")]
 public partial class ListView {
   /// <inheritdoc/>
   protected override AccessibleObject CreateAccessibilityInstance() => new ListAccessibleObject(this);
@@ -50,6 +52,20 @@ public partial class ListView {
     public override AccessibleObject? GetChild(int index) => (uint)index < (uint)list.RowSourceCount ? this.ItemFor(index) : null;
 
     public override AccessibleObject? GetFocused() => list._focusedIndex >= 0 ? this.ItemFor(list._focusedIndex) : null;
+
+    public override AccessibleObject? GetSelected() => list._selectedIndices.Count > 0 ? this.ItemFor(list._selectedIndices[0]) : null;
+
+    /// <summary>The item under the screen point by the list's own hit test, without walking every item.</summary>
+    public override AccessibleObject? HitTest(int x, int y) {
+      if (!list.IsHandleCreated)
+        return null;
+
+      var point = list.PointToClient(new(x, y));
+      if (point.X < 0 || point.Y < 0 || point.X >= list.Width || point.Y >= list.Height)
+        return null;
+
+      return list.GetItemAt(point.X, point.Y) is not null && list.HitTest(point.X, point.Y, out _) is >= 0 and var index ? this.ItemFor(index) : this;
+    }
   }
 
   /// <summary>One row, named by its text.</summary>
@@ -82,7 +98,7 @@ public partial class ListView {
       }
     }
 
-    public override Rectangle Bounds => owner.List.GetItemBounds(index);
+    public override Rectangle Bounds => owner.List.AccessibleScreenBounds(owner.List.GetItemBounds(index));
 
     public override void Focus() {
       var list = owner.List;
@@ -90,6 +106,35 @@ public partial class ListView {
         item.Selected = true;
 
       list.Focus();
+    }
+
+    /// <summary>Takes, extends, adds to or removes from the list's selection, and takes the focus, as the flags say.</summary>
+    public override void Select(AccessibleSelection flags) {
+      var list = owner.List;
+      if (!list.TryGetRowItem(index, out var item))
+        return;
+
+      if ((flags & AccessibleSelection.TakeSelection) != 0) {
+        list.SelectedIndices.Clear();
+        item.Selected = true;
+      }
+
+      if ((flags & AccessibleSelection.ExtendSelection) != 0 && list.MultiSelect) {
+        var anchor = list._focusedIndex < 0 ? index : list._focusedIndex;
+        for (var i = Math.Min(anchor, index); i <= Math.Max(anchor, index); ++i)
+          list.SelectedIndices.Add(i);
+      }
+
+      if ((flags & AccessibleSelection.AddSelection) != 0)
+        item.Selected = true;
+
+      if ((flags & AccessibleSelection.RemoveSelection) != 0)
+        item.Selected = false;
+
+      if ((flags & AccessibleSelection.TakeFocus) != 0) {
+        list.SetFocusedIndex(index);
+        list.Focus();
+      }
     }
   }
 }

@@ -40,7 +40,7 @@ internal sealed class MarqueeSelectionTests {
 
   /// <summary>A 22px header then rows 0..2 at y 22, 44, 66.</summary>
   private static DataGridView MakeGrid(out HeadlessCanvasPeer canvas) {
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110), MultiSelect = true };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110), MultiSelect = true }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("Age", static o => ((Person)o!).Age) { Width = 60 });
     grid.Items.AddRange([new Person("Alice", 30), new Person("Bob", 25), new Person("Carol", 40)]);
@@ -183,7 +183,7 @@ internal sealed class MarqueeSelectionTests {
 
   [Test]
   public void Dragging_a_grid_past_the_bottom_edge_scrolls_and_keeps_sweeping() {
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110), MultiSelect = true };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110), MultiSelect = true }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name));
     for (var i = 0; i < 20; ++i)
       grid.Items.Add(new Person($"person {i}", i));

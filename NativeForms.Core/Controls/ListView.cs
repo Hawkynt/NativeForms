@@ -42,8 +42,42 @@ namespace Hawkynt.NativeForms;
 /// <para>TODO: a virtual-mode item API.</para>
 /// </remarks>
 public partial class ListView : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 121×97.</summary>
+  protected override Size DefaultSize => new(121, 97);
+
+  /// <summary>
+  /// Whether the control mirrors its layout when <see cref="Control.RightToLeft"/> resolves to
+  /// <see cref="NativeForms.RightToLeft.Yes"/>: columns, icons and the scroll bar run from the right. Painting, mouse coordinates and hosted children
+  /// are mirrored together, so the control's own coordinates run from the right. Off by default, as in
+  /// Windows Forms; without it only the text direction changes.
+  /// </summary>
+  public bool RightToLeftLayout {
+    get => this.RightToLeftLayoutValue;
+    set => this.SetRightToLeftLayout(value);
+  }
+
+  /// <summary>Raised after <see cref="RightToLeftLayout"/> changed.</summary>
+  public event EventHandler? RightToLeftLayoutChanged {
+    add => this.AddHandler(RightToLeftLayoutChangedEvent, value);
+    remove => this.RemoveHandler(RightToLeftLayoutChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="RightToLeftLayoutChanged"/>.</summary>
+  protected virtual void OnRightToLeftLayoutChanged(EventArgs e) => this.RaiseEvent(RightToLeftLayoutChangedEvent, e);
+
+  /// <inheritdoc/>
+  private protected override bool SupportsRightToLeftLayout => true;
+
+  /// <inheritdoc/>
+  private protected override void RaiseRightToLeftLayoutChanged() => this.OnRightToLeftLayoutChanged(EventArgs.Empty);
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.List;
+
+  /// <inheritdoc/>
+  /// <remarks>A list view's background picture sits untiled in the top-left corner unless asked to tile,
+  /// as WinForms' <c>ListView</c> does with <c>BackgroundImageTiled</c> off.</remarks>
+  private protected override ImageLayout DefaultBackgroundImageLayout => ImageLayout.None;
 
   private const int _IconGap = 4;
   private const int _CellPad = 2;
@@ -180,7 +214,7 @@ public partial class ListView : OwnerDrawnControl {
   /// <summary>The number of rows the presentation draws from: the model count normally, the fixed
   /// <see cref="VirtualListSize"/> in known virtual mode, or a probe window past the confirmed rows in the
   /// unknown-size mode (so the user can scroll a little further to discover more, until the end is found).</summary>
-  private int RowSourceCount {
+  internal int RowSourceCount {
     get {
       if (!this.VirtualMode)
         return this.Items.Count;
@@ -206,10 +240,9 @@ public partial class ListView : OwnerDrawnControl {
       return true;
     }
 
-    var probe = new RetrieveVirtualItemEventArgs(index);
-    this.RetrieveVirtualItem?.Invoke(this, probe);
+    var (served, end) = this.Retrieve(index);
     if (this.UnknownVirtualSize) {
-      if (probe.EndOfList || probe.Item is null) {
+      if (end || served is null) {
         _countFinal = true;
         _discoveredCount = index; // rows [0, index) exist; this one does not
         item = _virtualPlaceholder ??= new ListViewItem(string.Empty);
@@ -220,8 +253,8 @@ public partial class ListView : OwnerDrawnControl {
         _discoveredCount = index + 1;
     }
 
-    item = probe.Item ?? (_virtualPlaceholder ??= new ListViewItem(string.Empty));
-    return probe.Item is not null;
+    item = served ?? (_virtualPlaceholder ??= new ListViewItem(string.Empty));
+    return served is not null;
   }
 
   /// <summary>The item for a display row: fetched from <see cref="RetrieveVirtualItem"/> while virtual
@@ -241,22 +274,9 @@ public partial class ListView : OwnerDrawnControl {
 
       this.EndEdit(cancel: false);
       field = value;
-      _flatDirty = true;
-      this.Invalidate();
+      this.ResetArrangement();
     }
   } = ListViewView.Details;
-
-  /// <summary>Whether the column header row is shown (Details view only). Defaults to <see langword="true"/>.</summary>
-  public bool ShowColumnHeaders {
-    get => field;
-    set {
-      if (field == value)
-        return;
-
-      field = value;
-      this.Invalidate();
-    }
-  } = true;
 
   /// <summary>Whether items render under their group's header section (in every view except
   /// <see cref="ListViewView.List"/>, like the classic control). Defaults to
@@ -325,8 +345,7 @@ public partial class ListView : OwnerDrawnControl {
 
       this.BindImageListAnimation(field, value);
       field = value;
-      _flatDirty = true;
-      this.Invalidate();
+      this.ResetArrangement();
     }
   }
 
@@ -340,8 +359,7 @@ public partial class ListView : OwnerDrawnControl {
 
       this.BindImageListAnimation(field, value);
       field = value;
-      _flatDirty = true;
-      this.Invalidate();
+      this.ResetArrangement();
     }
   }
 
@@ -405,17 +423,20 @@ public partial class ListView : OwnerDrawnControl {
     }
   }
 
-  /// <summary>The selected row indices, sorted ascending. Empty for none.</summary>
-  public IReadOnlyList<int> SelectedIndices => _selectedIndices;
+  /// <summary>
+  /// The selected row indices, sorted ascending, as WinForms' <c>SelectedIndices</c>: <c>Add</c> and <c>Remove</c>
+  /// select and deselect a row, <c>Clear</c> deselects every one. Empty for none.
+  /// </summary>
+  public SelectedIndexCollection SelectedIndices => this.SelectedItems.Indices;
 
-  /// <summary>The selected items, in index order. A live view over <see cref="SelectedIndices"/>.</summary>
-  public IReadOnlyList<ListViewItem> SelectedItems => field ??= new SelectedItemList(this);
+  /// <summary>The selected items, in index order, as WinForms' <c>SelectedItems</c>. A live view over <see cref="SelectedIndices"/>.</summary>
+  public SelectedListViewItemCollection SelectedItems => field ??= new(this);
 
   /// <summary>The checked item indices, sorted ascending. A live view over the items' check states.</summary>
-  public IReadOnlyList<int> CheckedIndices => field ??= new CheckedIndexList(this);
+  public CheckedIndexCollection CheckedIndices => field ??= new(this);
 
   /// <summary>The checked items, in index order. A live view over the items' check states.</summary>
-  public IReadOnlyList<ListViewItem> CheckedItems => field ??= new CheckedItemList(this);
+  public CheckedListViewItemCollection CheckedItems => field ??= new(this);
 
   /// <summary>The first selected item, or <see langword="null"/>.</summary>
   public ListViewItem? SelectedItem {
@@ -428,6 +449,80 @@ public partial class ListView : OwnerDrawnControl {
 
   /// <summary>The caret item keyboard navigation operates on, or -1 before any interaction.</summary>
   public int FocusedIndex => _focusedIndex;
+
+  /// <summary>The item keyboard navigation moves from, as WinForms' <c>FocusedItem</c>; <see langword="null"/> before
+  /// any interaction. Setting an item of this list moves the caret there without changing the selection.</summary>
+  public ListViewItem? FocusedItem {
+    get => _focusedIndex >= 0 && _focusedIndex < this.RowSourceCount && this.TryGetRowItem(_focusedIndex, out var item) ? item : null;
+    set {
+      if (value is not null && ReferenceEquals(value.Owner, this))
+        value.Focused = true;
+    }
+  }
+
+  /// <summary>Moves the caret to the item at <paramref name="index"/>, or clears it with -1.</summary>
+  internal void SetFocusedIndex(int index) {
+    if (_focusedIndex == index)
+      return;
+
+    _focusedIndex = index;
+    this.Invalidate();
+  }
+
+  /// <summary>
+  /// The item on the first shown row, as WinForms' <c>TopItem</c>; <see langword="null"/> for an empty list. Setting
+  /// an item of this list scrolls it to the top, as far as the rows reach; <see langword="null"/> changes nothing.
+  /// </summary>
+  /// <exception cref="InvalidOperationException">The <see cref="View"/> is <see cref="ListViewView.LargeIcon"/>,
+  /// <see cref="ListViewView.SmallIcon"/> or <see cref="ListViewView.Tile"/>, which WinForms refuses too.</exception>
+  public ListViewItem? TopItem {
+    get {
+      this.ThrowIfIconView();
+      var rows = this.FlatRowCount;
+      for (var r = _topIndex; r < rows; ++r)
+        if (this.GetFlatRow(r) is { Count: > 0 } row && this.TryGetRowItem(this.DisplayItem(row.Start), out var item))
+          return item;
+
+      return null;
+    }
+    set {
+      this.ThrowIfIconView();
+      if (value is null || !ReferenceEquals(value.Owner, this))
+        return;
+
+      var row = this.RowOfDisplayPos(this.DisplayPosOf(this.Items.IndexOf(value)));
+      if (row < 0)
+        return;
+
+      _topIndex = row;
+      this.ClampScroll();
+      this.Invalidate();
+    }
+  }
+
+  private void ThrowIfIconView() {
+    if (this.View is ListViewView.LargeIcon or ListViewView.SmallIcon or ListViewView.Tile)
+      throw new InvalidOperationException("TopItem is not available in the LargeIcon, SmallIcon and Tile views.");
+  }
+
+  /// <summary>The cell of the item at <paramref name="index"/>, as WinForms' <c>GetItemRect</c>; see <see cref="GetItemBounds(int)"/>.</summary>
+  public Rectangle GetItemRect(int index) => this.GetItemBounds(index);
+
+  /// <summary>Removes every item and every column, as WinForms' <c>Clear</c>.</summary>
+  public void Clear() {
+    this.Items.Clear();
+    this.Columns.Clear();
+  }
+
+  /// <summary>
+  /// Opens a batch of <see cref="Items"/> changes. The list re-flattens its rows and repaints once at the next frame
+  /// however many items changed in between, so there is nothing to hold back; the pair is there so a batch reads the
+  /// same as in WinForms.
+  /// </summary>
+  public void BeginUpdate() { }
+
+  /// <summary>Closes a batch opened by <see cref="BeginUpdate"/>.</summary>
+  public void EndUpdate() { }
 
   /// <summary>The index of the first visible flattened row (scroll position). Group header rows
   /// count as rows; in the icon views a row spans a whole rank of cells.</summary>
@@ -471,7 +566,7 @@ public partial class ListView : OwnerDrawnControl {
 
   /// <summary>
   /// Replaces the rows from a model sequence (one-way binding convenience, the
-  /// <see cref="ListBox.DataSource"/> parity for this control). Because a row here is a structured
+  /// <see cref="ListControl.DataSource"/> parity for this control). Because a row here is a structured
   /// <see cref="ListViewItem"/> rather than a single display string, the mapping is a
   /// reflection-free item factory instead of a display selector. Each produced item whose
   /// <see cref="ListViewItem.Tag"/> the factory left <see langword="null"/> gets its source model
@@ -521,7 +616,7 @@ public partial class ListView : OwnerDrawnControl {
   private MarqueeDrag? _marquee;
 
   /// <summary>Whether the content is taller than the item area, so the scroll bar is drawn.</summary>
-  private bool ScrollBarVisible => this.FlatRowCount > this.VisibleRowCount;
+  private bool ScrollBarVisible => this.Scrollable && this.FlatRowCount > this.VisibleRowCount;
 
   private Rectangle ScrollTrack => new(this.Width - _ScrollBarWidth, this.HeaderHeight, _ScrollBarWidth, Math.Max(0, this.Height - this.HeaderHeight));
 
@@ -565,13 +660,16 @@ public partial class ListView : OwnerDrawnControl {
       switch (this.View) {
         case ListViewView.LargeIcon: {
             var icon = this.LargeIconSize;
-            return new(Math.Max(icon.Width + (2 * _LargeIconCellPad), _MinLargeIconCellWidth), icon.Height + _LargeIconLabelGap + this.ItemHeight);
+            return new(Math.Max(icon.Width + (2 * _LargeIconCellPad), _MinLargeIconCellWidth), icon.Height + _LargeIconLabelGap + this.LargeIconLabelHeight);
           }
 
         case ListViewView.SmallIcon: {
             var icon = this.SmallIconSize;
             return new(icon.Width + _IconGap + _SmallIconLabelWidth + (2 * _CellPad), this.ItemHeight);
           }
+
+        case ListViewView.Tile when _options?.TileSize is { IsEmpty: false } tile:
+          return new(Math.Max(1, tile.Width), Math.Max(1, tile.Height));
 
         case ListViewView.Tile: {
             var icon = this.LargeIconSize;
@@ -585,10 +683,10 @@ public partial class ListView : OwnerDrawnControl {
   }
 
   /// <summary>The number of cells per row: 1 outside the grid views.</summary>
-  private int ItemsPerRow => this.IsGridView ? Math.Max(1, this.Width / this.CellSize.Width) : 1;
+  private int ItemsPerRow => this.IsGridView ? this.ArrangedPerRow(Math.Max(1, this.Width / this.CellSize.Width)) : 1;
 
   /// <summary>The check-glyph indent of the inline (non-overlay) views, 0 while checks are off.</summary>
-  private int CheckIndent => this.CheckBoxes ? this.Theme.CheckBoxSize + _CheckGap : 0;
+  private int CheckIndent => this.HasStateSlot ? this.StateSlotSize.Width + _CheckGap : 0;
 
   /// <summary>Raises <see cref="SelectedIndexChanged"/>.</summary>
   protected virtual void OnSelectedIndexChanged(EventArgs e) {
@@ -644,7 +742,8 @@ public partial class ListView : OwnerDrawnControl {
       return;
 
     _flatDirty = false;
-    if (!this.GroupingActive) {
+    var columnMajor = this.ColumnMajor;
+    if (!this.GroupingActive && !columnMajor) {
       _displayItems = null;
       _flatRows = null;
       this.ClampScroll();
@@ -655,6 +754,11 @@ public partial class ListView : OwnerDrawnControl {
     var rows = _flatRows ??= [];
     display.Clear();
     rows.Clear();
+    if (columnMajor) {
+      this.BuildColumnMajor(display, rows);
+      this.ClampScroll();
+      return;
+    }
 
     var groupCount = this.Groups.Count;
     var buckets = new List<int>?[groupCount + 1];
@@ -672,11 +776,7 @@ public partial class ListView : OwnerDrawnControl {
       if (bucket is null || bucket.Count == 0)
         continue;
 
-      rows.Add(new FlatRow(slot == groupCount ? -1 : slot, 0, -1));
-      var start = display.Count;
-      display.AddRange(bucket);
-      for (var offset = 0; offset < bucket.Count; offset += itemsPerRow)
-        rows.Add(new FlatRow(-1, start + offset, Math.Min(itemsPerRow, bucket.Count - offset)));
+      this.AddGroupRows(display, rows, slot == groupCount ? -1 : slot, bucket, itemsPerRow);
     }
 
     this.ClampScroll();
@@ -760,6 +860,9 @@ public partial class ListView : OwnerDrawnControl {
 
     var position = this.DisplayPosOf(index);
     var row = this.RowOfDisplayPos(position);
+    if (row < 0)
+      return Rectangle.Empty; // in a collapsed group
+
     var y = this.HeaderHeight;
     if (row >= _topIndex)
       for (var r = _topIndex; r < row; ++r)
@@ -791,7 +894,7 @@ public partial class ListView : OwnerDrawnControl {
   }
 
   private void ClampScroll() {
-    var maxTop = Math.Max(0, this.FlatRowCount - this.VisibleRowCount);
+    var maxTop = this.Scrollable ? Math.Max(0, this.FlatRowCount - this.VisibleRowCount) : 0;
     _topIndex = Math.Clamp(_topIndex, 0, maxTop);
   }
 
@@ -803,9 +906,11 @@ public partial class ListView : OwnerDrawnControl {
     base.OnUnrealized();
     this.AbandonEdit();
 
-    // A band in flight owns an auto-scroll timer, whose source is the backend that just went away.
+    // A band in flight owns an auto-scroll timer, whose source is the backend that just went away; so do
+    // the hover timer and the item tip.
     _marquee?.Dispose();
     _marquee = null;
+    this.DisposeHover();
   }
 
   /// <summary>Drops a pending label edit without committing or raising events — the edited item
@@ -928,9 +1033,14 @@ public partial class ListView : OwnerDrawnControl {
       this.OnSelectedIndexChanged(EventArgs.Empty);
   }
 
-  private void OnColumnsChanged(object? sender, ListChangedEventArgs e) => this.Invalidate();
+  private void OnColumnsChanged(object? sender, ListChangedEventArgs e) {
+    this.RebuildColumnOrder();
+    this.FitAutoWidths(); // a column added with WinForms' -1 or -2 to a shown list fits at once
+    this.Invalidate();
+  }
 
   private void OnGroupsChanged(object? sender, ListChangedEventArgs e) {
+    this.AttachGroups();
     _flatDirty = true;
     this.Invalidate();
   }
@@ -960,7 +1070,11 @@ public partial class ListView : OwnerDrawnControl {
     for (var i = 0; i < _selectedIndices.Count; ++i)
       this.SyncItemSelected(_selectedIndices[i], false);
 
+    var previous = this.HasSelectionListeners ? _selectedIndices.ToArray() : null;
     _selectedIndices.Clear();
+    if (previous is not null)
+      this.NotifyCleared(previous);
+
     return true;
   }
 
@@ -971,6 +1085,7 @@ public partial class ListView : OwnerDrawnControl {
     this.ClearSelectionCore();
     _selectedIndices.Add(index);
     this.SyncItemSelected(index, true);
+    this.NotifyItemSelection(index, true);
     return true;
   }
 
@@ -984,6 +1099,7 @@ public partial class ListView : OwnerDrawnControl {
       this.SyncItemSelected(index, true);
     }
 
+    this.NotifyItemSelection(index, pos < 0);
     return true;
   }
 
@@ -995,6 +1111,7 @@ public partial class ListView : OwnerDrawnControl {
 
     _selectedIndices.Insert(~position, index);
     this.SyncItemSelected(index, true);
+    this.NotifyItemSelection(index, true);
     return true;
   }
 
@@ -1009,6 +1126,9 @@ public partial class ListView : OwnerDrawnControl {
       _selectedIndices.Add(i);
       this.SyncItemSelected(i, true);
     }
+
+    if (this.HasSelectionListeners)
+      this.NotifyRangeSelection(low, high, true);
 
     return true;
   }
@@ -1030,15 +1150,7 @@ public partial class ListView : OwnerDrawnControl {
       return;
     }
 
-    if (value) {
-      _focusedIndex = index;
-      _anchorIndex = index;
-      if (!this.MultiSelect)
-        this.FinishSelectionGesture(this.SelectOnlyCore(index));
-      else if (!this.IsSelected(index))
-        this.FinishSelectionGesture(this.ToggleCore(index));
-    } else if (this.IsSelected(index))
-      this.FinishSelectionGesture(this.ToggleCore(index));
+    this.SetIndexSelected(index, value);
   }
 
   // --- Checkboxes ------------------------------------------------------------------------------
@@ -1053,12 +1165,13 @@ public partial class ListView : OwnerDrawnControl {
     if (current == value)
       return;
 
-    var args = new ItemCheckEventArgs(index, current, value);
+    var args = new ItemCheckEventArgs(index, ItemCheckEventArgs.Of(value), ItemCheckEventArgs.Of(current));
     this.OnItemCheck(args);
-    if (args.NewValue == current)
+    var result = args.NewValue == CheckState.Checked; // an item is checked or not; Indeterminate leaves it unchecked
+    if (result == current)
       return;
 
-    item.SetCheckedCore(args.NewValue);
+    item.SetCheckedCore(result);
     this.Invalidate();
     this.OnItemChecked(new(item));
   }
@@ -1122,22 +1235,11 @@ public partial class ListView : OwnerDrawnControl {
   private static string GetColumnText(ListViewItem item, int column)
       => column <= 0 ? item.Text : column - 1 < item.SubItems.Count ? item.SubItems[column - 1] : string.Empty;
 
-  /// <summary>Handles a click in the Details header band: <see cref="ColumnClick"/>, then the
-  /// automatic sort when one is active (repeat clicks on the sorted column flip the direction).</summary>
-  private void HandleHeaderClick(int x) {
-    var columnIndex = -1;
-    var left = 0;
-    for (var c = 0; c < this.Columns.Count; ++c) {
-      var width = this.Columns[c].Width;
-      if (x >= left && x < left + width) {
-        columnIndex = c;
-        break;
-      }
-
-      left += width;
-    }
-
-    if (columnIndex < 0)
+  /// <summary>Handles a click on a Details header: <see cref="ColumnClick"/>, then the automatic sort
+  /// when one is active (repeat clicks on the sorted column flip the direction). A
+  /// <see cref="ColumnHeaderStyle.Nonclickable"/> header ignores clicks.</summary>
+  private void HandleHeaderClick(int columnIndex) {
+    if (this.HeaderStyle != ColumnHeaderStyle.Clickable || columnIndex < 0 || columnIndex >= this.Columns.Count)
       return;
 
     this.OnColumnClick(new(columnIndex));
@@ -1238,12 +1340,18 @@ public partial class ListView : OwnerDrawnControl {
         }
 
       default: {
-          var item = this.Items[index];
+          var item = this.GetRowItem(index);
           var left = cell.X + _CellPad + this.CheckIndent;
           if (this.GetIcon(item) is not null)
             left += (this.View == ListViewView.SmallIcon ? this.SmallIconSize.Width : cell.Height - 4) + _IconGap;
 
-          var right = this.View == ListViewView.Details && this.Columns.Count > 0 ? cell.X + this.Columns[0].Width : cell.Right;
+          var right = cell.Right;
+          if (this.View == ListViewView.Details && this.Columns.Count > 0) {
+            var columnLeft = this.ColumnLeft(0);
+            left += columnLeft;
+            right = cell.X + columnLeft + this.Columns[0].Width;
+          }
+
           return new(left, cell.Y, Math.Max(0, right - left - _CellPad), cell.Height);
         }
     }
@@ -1251,7 +1359,7 @@ public partial class ListView : OwnerDrawnControl {
 
   /// <summary>
   /// Paints an item's icon into <paramref name="box"/> through the shared icon path and says whether it
-  /// had one. An image-list entry is drawn by <see cref="ImageList.Draw"/>: the variant or rescaled copy
+  /// had one. An image-list entry is drawn by <see cref="ImageList.Draw(IGraphics, int, int, int, int, int)"/>: the variant or rescaled copy
   /// at the box's device size, under the list's <see cref="ImageList.Scaling"/>, tinted for
   /// <paramref name="state"/> when it is a template. An explicit <see cref="ListViewItem.Image"/> has no
   /// pixels to rescale and is placed like every other directly set icon (whole-factor enlargement,
@@ -1351,10 +1459,11 @@ public partial class ListView : OwnerDrawnControl {
   /// LargeIcon/Tile views, inline leading glyph elsewhere).</summary>
   private bool IsInCheckGlyph(int x, int y, Rectangle cellBounds) {
     if (this.View is ListViewView.LargeIcon or ListViewView.Tile)
-      return x >= cellBounds.X + _CellPad && x < cellBounds.X + _CellPad + this.Theme.CheckBoxSize
-          && y >= cellBounds.Y + _CellPad && y < cellBounds.Y + _CellPad + this.Theme.CheckBoxSize;
+      return x >= cellBounds.X + _CellPad && x < cellBounds.X + _CellPad + this.StateSlotSize.Width
+          && y >= cellBounds.Y + _CellPad && y < cellBounds.Y + _CellPad + this.StateSlotSize.Height;
 
-    return x >= cellBounds.X + _CellPad && x < cellBounds.X + _CellPad + this.Theme.CheckBoxSize;
+    var left = cellBounds.X + _CellPad + (this.View == ListViewView.Details && this.Columns.Count > 0 ? this.ColumnLeft(0) : 0);
+    return x >= left && x < left + this.StateSlotSize.Width;
   }
 
   /// <inheritdoc/>
@@ -1373,13 +1482,15 @@ public partial class ListView : OwnerDrawnControl {
     }
 
     if (this.View == ListViewView.Details && this.ShowColumnHeaders && e.Y < this.HeaderHeight) {
-      this.HandleHeaderClick(e.X);
+      this.HeaderMouseDown(e);
       return;
     }
 
     var index = this.HitTest(e.X, e.Y, out var cellBounds);
     if (index < 0) {
       _lastClickIndex = -1;
+      if (this.HandleGroupHeaderPress(e.X, e.Y))
+        return;
 
       // Empty space is where a rubber band starts, exactly as it does in a file manager: a press
       // on an item means "drag the item", so only the gaps are free to sweep.
@@ -1406,11 +1517,21 @@ public partial class ListView : OwnerDrawnControl {
     }
 
     _anchorIndex = index;
+    var wasSoleSelection = _selectedIndices.Count == 1 && _selectedIndices[0] == index;
     var toggle = this.MultiSelect && e.Control;
     if (this.IsSelected(index) && (toggle || _selectedIndices.Count > 1))
       _deferredClick = toggle ? DeferredClick.Toggle : DeferredClick.SelectOnly;
     else
       this.FinishSelectionGesture(toggle ? this.ToggleCore(index) : this.SelectOnlyCore(index));
+
+    if (this.Activation != ItemActivation.Standard) {
+      // A one- or two-click activation decides on this press alone; a double-click is two such presses.
+      _lastClickIndex = -1;
+      if (this.ActivatesOnPress(wasSoleSelection, e))
+        this.OnItemActivate(EventArgs.Empty);
+
+      return;
+    }
 
     var now = Environment.TickCount64;
     if (index == _lastClickIndex && now - _lastClickTicks <= _DoubleClickMs) {
@@ -1464,6 +1585,9 @@ public partial class ListView : OwnerDrawnControl {
       return;
     }
 
+    if (this.HeaderMouseMove(e))
+      return;
+
     // The press flag, not the move's button field, is the "button is down" signal — platform
     // motion events don't reliably carry it, so tracking it from the down/up pair is portable.
     if (_pressIndex >= 0) {
@@ -1471,12 +1595,18 @@ public partial class ListView : OwnerDrawnControl {
       return;
     }
 
+    if (_marquee is null)
+      this.TrackHover(e);
+
     this.DragMarquee(e);
   }
 
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
     _draggingScroll = false;
+    if (this.HeaderMouseUp())
+      return;
+
     var index = _pressIndex;
     var deferred = _deferredClick;
     this.DisarmItemDrag();
@@ -1487,7 +1617,10 @@ public partial class ListView : OwnerDrawnControl {
   }
 
   /// <inheritdoc/>
-  protected override void OnMouseLeave(EventArgs e) => this.DisarmItemDrag(); // a release outside never reaches us
+  protected override void OnMouseLeave(EventArgs e) {
+    this.DisarmItemDrag(); // a release outside never reaches us
+    this.EndHover();
+  }
 
   // --- Item drag -------------------------------------------------------------------------------
 
@@ -1625,6 +1758,11 @@ public partial class ListView : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseWheel(MouseEventArgs e) {
+    if (!this.Scrollable || this.FlatRowCount <= this.VisibleRowCount) {
+      base.OnMouseWheel(e); // nothing to scroll here: the container's turn
+      return;
+    }
+
     _topIndex -= Math.Sign(e.Delta) * 3;
     this.ClampScroll();
     this.Invalidate();
@@ -1655,6 +1793,9 @@ public partial class ListView : OwnerDrawnControl {
     }
 
     if (e.KeyCode == Keys.Space) {
+      if (LetterSearch.IsRunning(this))
+        return; // part of the text being typed
+
       if (this.CheckBoxes) {
         this.ToggleSelectionChecks();
         e.Handled = true;
@@ -1674,11 +1815,14 @@ public partial class ListView : OwnerDrawnControl {
     }
 
     this.EnsureFlat(); // navigation maps through the display order
+    count = _displayItems?.Count ?? count; // a collapsed group's items are not on the way
     var grid = this.IsGridView;
     var columns = this.ItemsPerRow;
     var position = _focusedIndex >= 0 ? this.DisplayPosOf(_focusedIndex) : -1;
     int target;
     switch (e.KeyCode) {
+      case Keys.Down when position >= 0 && this.ColumnMajor: target = this.StepRows(position, 1); break;
+      case Keys.Up when position >= 0 && this.ColumnMajor: target = this.StepRows(position, -1); break;
       case Keys.Down: target = position < 0 ? 0 : Math.Min(count - 1, position + columns); break;
       case Keys.Up: target = position < 0 ? 0 : Math.Max(0, position - columns); break;
       case Keys.Right when grid: target = position < 0 ? 0 : Math.Min(count - 1, position + 1); break;
@@ -1709,6 +1853,47 @@ public partial class ListView : OwnerDrawnControl {
     this.FinishSelectionGesture(this.SelectOnlyCore(itemIndex));
   }
 
+  /// <inheritdoc/>
+  /// <remarks>Typed letters select the next item starting with them, by index whatever the view.</remarks>
+  protected override void OnKeyPress(KeyPressEventArgs e) {
+    if (_editIndex >= 0 || char.IsControl(e.KeyChar) || e.KeyChar == ' ' && !LetterSearch.IsRunning(this))
+      return;
+
+    var count = this.RowSourceCount;
+    if (count == 0)
+      return;
+
+    var text = LetterSearch.Add(this, e.KeyChar, out var next);
+    var start = _focusedIndex < 0 ? 0 : (next ? _focusedIndex + 1 : _focusedIndex) % count;
+    var target = this.FindTyped(text, start, count);
+    if (target < 0)
+      return;
+
+    e.Handled = true;
+    _focusedIndex = target;
+    _anchorIndex = target;
+    this.EnsureVisible(target);
+    this.FinishSelectionGesture(this.SelectOnlyCore(target));
+  }
+
+  /// <summary>The first item from <paramref name="start"/> on, wrapping, whose label starts with <paramref name="text"/> and that
+  /// is not in a collapsed group, or -1. In <see cref="VirtualMode"/> the application is asked, with the arguments WinForms has.</summary>
+  private int FindTyped(string text, int start, int count) {
+    if (this.VirtualMode) {
+      var args = new SearchForVirtualItemEventArgs(true, false, false, text, Point.Empty, SearchDirectionHint.Down, start);
+      this.OnSearchForVirtualItem(args);
+      return args.Index >= 0 && args.Index < this.RowSourceCount ? args.Index : -1;
+    }
+
+    for (var i = 0; i < count; ++i) {
+      var index = (start + i) % count;
+      if (Matches(this.Items[index].Text, text, prefix: true) && this.DisplayPosOf(index) >= 0)
+        return index;
+    }
+
+    return -1;
+  }
+
   // --- Painting --------------------------------------------------------------------------------
 
   /// <inheritdoc/>
@@ -1717,13 +1902,14 @@ public partial class ListView : OwnerDrawnControl {
     var theme = this.Theme;
     var width = this.Width;
     var height = this.Height;
-    g.FillRectangle(this.BackColor, new Rectangle(0, 0, width, height));
+    this.OnPaintBackground(e);
 
     var headerHeight = this.HeaderHeight;
-    if (headerHeight > 0) {
-      HeaderRowPainter.Draw(g, theme, this.Columns, width, headerHeight);
-      this.PaintSortArrow(g, theme, headerHeight);
-    }
+    if (headerHeight > 0)
+      this.PaintHeader(g, theme, width, headerHeight);
+
+    if (this.VirtualMode)
+      this.HintVirtualCache();
 
     var rowCount = this.FlatRowCount;
     var cell = this.CellSize;
@@ -1738,6 +1924,7 @@ public partial class ListView : OwnerDrawnControl {
     // Only what the invalidated region touches is drawn. A cell is a picture and a measured, laid-out
     // name; when one thumbnail arrives in a list of a hundred cells on screen, drawing all hundred
     // for the sake of one is most of the frame, and the backend would clip ninety-nine of them away.
+    var gridLines = this.GridLines && this.View == ListViewView.Details;
     var clip = e.ClipRectangle;
     var clipped = clip.Width > 0 && clip.Height > 0 && (clip.Left > 0 || clip.Top > 0 || clip.Right < width || clip.Bottom < height);
     for (var r = _topIndex; r < rowCount && y < height; ++r) {
@@ -1751,9 +1938,11 @@ public partial class ListView : OwnerDrawnControl {
         continue;
       }
 
-      if (row.Count < 0)
+      if (row.Count == _FooterRow)
+        this.PaintGroupFooter(g, theme, row.GroupIndex, y, rowHeight);
+      else if (row.Count < 0)
         this.PaintGroupHeader(g, theme, row.GroupIndex, y, rowHeight);
-      else
+      else {
         for (var k = 0; k < row.Count; ++k) {
           var cellX = k * cell.Width;
           if (clipped && this.IsGridView && (cellX >= clip.Right || cellX + cell.Width <= clip.Left))
@@ -1762,9 +1951,17 @@ public partial class ListView : OwnerDrawnControl {
           this.PaintItem(g, theme, this.DisplayItem(row.Start + k), cellX, y, cell.Width, rowHeight);
         }
 
+        if (gridLines)
+          g.DrawLine(theme.GridLine, 0, y + rowHeight - 1, width, y + rowHeight - 1);
+      }
+
       y += rowHeight;
     }
 
+    if (gridLines)
+      this.PaintGridLines(g, theme, headerHeight, y, width, height);
+
+    this.PaintInsertionMark(g);
     if (_marquee is { Active: true } marquee)
       GlyphRenderer.DrawSelectionBand(g, theme, marquee.Band, theme.FieldBackground);
 
@@ -1772,7 +1969,7 @@ public partial class ListView : OwnerDrawnControl {
       g.PopClip();
 
     this.PaintScrollBar(g, theme);
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+    this.PaintBorder(g, theme, width, height);
   }
 
   private void PaintScrollBar(IGraphics g, ITheme theme) {
@@ -1796,19 +1993,9 @@ public partial class ListView : OwnerDrawnControl {
     if (this.ItemSorter is null && this.Sorting == SortOrder.None)
       return;
 
-    var left = 0;
-    for (var c = 0; c < _sortColumn; ++c)
-      left += this.Columns[c].Width;
-
+    var left = this.ColumnLeft(_sortColumn);
     var ascending = this.ItemSorter is not null || this.Sorting == SortOrder.Ascending;
     GlyphRenderer.DrawSortArrow(g, theme.HeaderText, new Rectangle(left + this.Columns[_sortColumn].Width - 14, 0, _SortArrowWidth, headerHeight), ascending);
-  }
-
-  /// <summary>Draws a group's header row: accent caption plus the accent separator rule.</summary>
-  private void PaintGroupHeader(IGraphics g, ITheme theme, int groupIndex, int y, int rowHeight) {
-    var text = groupIndex >= 0 ? this.Groups[groupIndex].Header : Strings.DefaultListViewGroupHeader;
-    g.DrawText(text, this.Font, theme.Accent, new Rectangle(_CellPad + 2, y, this.Width - 8, rowHeight), ContentAlignment.MiddleLeft);
-    g.DrawLine(theme.Accent, _CellPad, y + rowHeight - 2, this.Width - _CellPad, y + rowHeight - 2);
   }
 
   /// <summary>Draws one item cell in the current view.</summary>
@@ -1816,7 +2003,16 @@ public partial class ListView : OwnerDrawnControl {
     if (!this.TryGetRowItem(index, out var item))
       return; // the row does not exist after all — draw nothing rather than a blank placeholder
 
-    var selected = this.IsSelected(index);
+    var selected = this.IsSelected(index) && this.SelectionShown;
+    var hot = index == this.HotIndex && this.HotVisible;
+    if (this.OwnerDraw && this.OwnerDrawItem(g, theme, index, item, selected, hot, cellX, y, cellWidth, rowHeight))
+      return;
+
+    if (!selected)
+      this.PaintItemBackColor(g, item, cellX, y, cellWidth, rowHeight);
+    if (hot && !selected)
+      this.PaintHotBackground(g, theme, cellX, y, cellWidth, rowHeight);
+
     switch (this.View) {
       case ListViewView.Details:
         this.PaintDetailsRow(g, theme, item, selected, y, rowHeight);
@@ -1834,37 +2030,81 @@ public partial class ListView : OwnerDrawnControl {
         this.PaintListCell(g, theme, item, selected, cellX, y, cellWidth, rowHeight);
         break;
     }
+
+    if (hot)
+      this.PaintHotUnderline(g, index, item, selected ? theme.SelectionText : this.ForeColor);
   }
 
   private void PaintDetailsRow(IGraphics g, ITheme theme, ListViewItem item, bool selected, int y, int rowHeight) {
     if (selected) {
-      var selWidth = this.FullRowSelect || this.Columns.Count == 0 ? this.Width : this.Columns[0].Width;
-      GlyphRenderer.FillSelection(g, theme, new Rectangle(0, y, selWidth, rowHeight));
+      var band = this.FullRowSelect || this.Columns.Count == 0
+          ? new Rectangle(0, y, this.Width, rowHeight)
+          : new Rectangle(this.ColumnLeft(0), y, this.Columns[0].Width, rowHeight);
+      GlyphRenderer.FillSelection(g, theme, band);
     }
 
-    var textColor = selected ? theme.SelectionText : this.ForeColor;
     if (this.Columns.Count == 0) {
-      this.PaintPrimaryCell(g, theme, item, textColor, 0, y, this.Width, rowHeight, ContentAlignment.MiddleLeft);
+      var indent = this.IndentOf(item);
+      this.PaintPrimaryCell(g, theme, item, this.ItemTextColor(theme, item, 0, selected), indent, y, this.Width - indent, rowHeight, ContentAlignment.MiddleLeft);
       return;
     }
 
     var x = 0;
-    for (var c = 0; c < this.Columns.Count; ++c) {
+    for (var d = 0; d < this.Columns.Count; ++d) {
+      var c = this.ColumnAtDisplay(d);
       var col = this.Columns[c];
-      g.PushClip(new Rectangle(x, y, col.Width, rowHeight));
-      if (c == 0)
-        this.PaintPrimaryCell(g, theme, item, textColor, x, y, col.Width, rowHeight, col.TextAlign);
-      else {
-        var subIndex = c - 1;
-        var text = subIndex < item.SubItems.Count ? item.SubItems[subIndex] : string.Empty;
-        var textRect = new Rectangle(x + _CellPad, y, col.Width - (2 * _CellPad), rowHeight);
-        g.DrawText(TextTrim.ToWidth(g, text, this.Font, textRect.Width), this.Font, textColor, textRect, col.TextAlign);
-      }
-
-      g.PopClip();
+      this.PaintDetailsCell(g, theme, item, this.ItemTextColor(theme, item, c, selected), c, col, x, y, rowHeight);
       x += col.Width;
     }
   }
+
+  /// <summary>
+  /// Fills the background an unselected item has of its own (#765): in the Details view each column with its cell's
+  /// (the item's while <see cref="ListViewItem.UseItemStyleForSubItems"/> is on), elsewhere the item's cell.
+  /// </summary>
+  private void PaintItemBackColor(IGraphics g, ListViewItem item, int cellX, int y, int cellWidth, int rowHeight) {
+    if (this.View != ListViewView.Details || this.Columns.Count == 0) {
+      if (item.PaintStyle(0)?.BackColor is { IsEmpty: false } back)
+        g.FillRectangle(back, this.View == ListViewView.Details ? new Rectangle(0, y, this.Width, rowHeight) : new Rectangle(cellX, y, cellWidth, rowHeight));
+      return;
+    }
+
+    var x = 0;
+    for (var d = 0; d < this.Columns.Count; ++d) {
+      var c = this.ColumnAtDisplay(d);
+      var width = this.Columns[c].Width;
+      if (item.PaintStyle(c)?.BackColor is { IsEmpty: false } cell)
+        g.FillRectangle(cell, new Rectangle(x, y, width, rowHeight));
+      x += width;
+    }
+  }
+
+  /// <summary>The colour of an item's cell text: the selection's, else the cell's (or item's) own, else the list's.</summary>
+  private Color ItemTextColor(ITheme theme, ListViewItem item, int cell, bool selected)
+    => selected ? theme.SelectionText : item.PaintStyle(cell)?.ForeColor is { IsEmpty: false } own ? own : this.ForeColor;
+
+  /// <summary>The font of an item's cell text: the cell's (or item's) own, else the list's.</summary>
+  private Font ItemFont(ListViewItem item, int cell) => item.PaintStyle(cell)?.Font ?? this.Font;
+
+  /// <summary>How far the Details view indents the item's label: <see cref="ListViewItem.IndentCount"/> small icons.</summary>
+  private int IndentOf(ListViewItem item) => item.IndentCount * this.SmallIconSize.Width;
+
+  /// <summary>Paints one Details cell's content: the primary cell for column 0, the sub-item text otherwise.</summary>
+  private void PaintDetailsCell(IGraphics g, ITheme theme, ListViewItem item, Color textColor, int c, ColumnHeader col, int x, int y, int rowHeight) {
+    g.PushClip(new Rectangle(x, y, col.Width, rowHeight));
+    if (c == 0) {
+      var indent = Math.Min(this.IndentOf(item), col.Width);
+      this.PaintPrimaryCell(g, theme, item, textColor, x + indent, y, col.Width - indent, rowHeight, col.TextAlign);
+    } else {
+      var text = GetColumnText(item, c);
+      var textRect = new Rectangle(x + _CellPad, y, col.Width - (2 * _CellPad), rowHeight);
+      var font = this.ItemFont(item, c);
+      g.DrawText(TextTrim.ToWidth(g, text, font, textRect.Width), font, textColor, textRect, col.TextAlign);
+    }
+
+    g.PopClip();
+  }
+
 
   /// <summary>Paints the leading cell shared by Details and List: check glyph, icon, then the label.</summary>
   private void PaintPrimaryCell(
@@ -1878,10 +2118,10 @@ public partial class ListView : OwnerDrawnControl {
       int rowHeight,
       ContentAlignment alignment) {
     var left = x + _CellPad;
-    if (this.CheckBoxes) {
-      var boxTop = y + Math.Max(0, (rowHeight - this.Theme.CheckBoxSize) / 2);
-      GlyphRenderer.DrawCheckBox(g, theme, new(left, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), item.Checked);
-      left += this.Theme.CheckBoxSize + _CheckGap;
+    if (this.HasStateSlot) {
+      var slot = this.StateSlotSize;
+      this.PaintStateGlyph(g, theme, item, new(left, y + Math.Max(0, (rowHeight - slot.Height) / 2), slot.Width, slot.Height));
+      left += slot.Width + _CheckGap;
     }
 
     var primaryIcon = rowHeight - 4;
@@ -1889,7 +2129,8 @@ public partial class ListView : OwnerDrawnControl {
       left += primaryIcon + _IconGap;
 
     var textRect = new Rectangle(left, y, x + width - left - _CellPad, rowHeight);
-    g.DrawText(TextTrim.ToWidth(g, item.Text, this.Font, textRect.Width), this.Font, textColor, textRect, alignment);
+    var font = this.ItemFont(item, 0);
+    g.DrawText(TextTrim.ToWidth(g, item.Text, font, textRect.Width), font, textColor, textRect, alignment);
   }
 
   /// <summary>Paints a List or SmallIcon cell: selection fill, check glyph, icon and label.</summary>
@@ -1901,23 +2142,22 @@ public partial class ListView : OwnerDrawnControl {
     if (smallIcon) {
       g.PushClip(new Rectangle(cellX, y, cellWidth, rowHeight));
       var left = cellX + _CellPad;
-      if (this.CheckBoxes) {
-        var boxTop = y + Math.Max(0, (rowHeight - this.Theme.CheckBoxSize) / 2);
-        GlyphRenderer.DrawCheckBox(g, theme, new(left, boxTop, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), item.Checked);
-        left += this.Theme.CheckBoxSize + _CheckGap;
+      if (this.HasStateSlot) {
+        var slot = this.StateSlotSize;
+        this.PaintStateGlyph(g, theme, item, new(left, y + Math.Max(0, (rowHeight - slot.Height) / 2), slot.Width, slot.Height));
+        left += slot.Width + _CheckGap;
       }
 
       var iconSize = this.SmallIconSize;
       if (this.PaintIcon(g, item, new Rectangle(left, y + Math.Max(0, (rowHeight - iconSize.Height) / 2), iconSize.Width, iconSize.Height), selected ? ImageDrawState.Selected : ImageDrawState.Normal))
         left += iconSize.Width + _IconGap;
 
-      var textColor = selected ? theme.SelectionText : this.ForeColor;
-      g.DrawText(item.Text, this.Font, textColor, new Rectangle(left, y, cellX + cellWidth - left - _CellPad, rowHeight), ContentAlignment.MiddleLeft);
+      g.DrawText(item.Text, this.ItemFont(item, 0), this.ItemTextColor(theme, item, 0, selected), new Rectangle(left, y, cellX + cellWidth - left - _CellPad, rowHeight), ContentAlignment.MiddleLeft);
       g.PopClip();
       return;
     }
 
-    this.PaintPrimaryCell(g, theme, item, selected ? theme.SelectionText : this.ForeColor, cellX, y, this.Width, rowHeight, ContentAlignment.MiddleLeft);
+    this.PaintPrimaryCell(g, theme, item, this.ItemTextColor(theme, item, 0, selected), cellX, y, this.Width, rowHeight, ContentAlignment.MiddleLeft);
   }
 
   /// <summary>Paints a LargeIcon cell: icon centered above the (clipped) centered label, check overlay top-left.</summary>
@@ -1930,14 +2170,25 @@ public partial class ListView : OwnerDrawnControl {
 
     // Centred, so clipping alone would eat the start of the name as well as the end and say
     // nothing about either. Shortened to fit, the name keeps the part that identifies it.
-    var labelRect = new Rectangle(cellX + _CellPad, y + iconSize.Height + _LargeIconLabelGap, cellWidth - (2 * _CellPad), this.ItemHeight);
-    var label = TextTrim.ToWidth(g, item.Text, this.Font, labelRect.Width);
+    var labelRect = new Rectangle(cellX + _CellPad, y + iconSize.Height + _LargeIconLabelGap, cellWidth - (2 * _CellPad), this.LargeIconLabelHeight);
+    var color = this.ItemTextColor(theme, item, 0, selected);
+    var font = this.ItemFont(item, 0);
     g.PushClip(labelRect);
-    g.DrawText(label, this.Font, selected ? theme.SelectionText : this.ForeColor, labelRect, ContentAlignment.MiddleCenter);
+    if (this.LabelWrap) {
+      var (first, second) = this.WrapLabel(g, item.Text, font, labelRect.Width);
+      var line = this.WrappedLineHeight;
+      g.DrawText(first, font, color, labelRect with { Height = line }, ContentAlignment.MiddleCenter);
+      if (second.Length > 0)
+        g.DrawText(second, font, color, new Rectangle(labelRect.X, labelRect.Y + line, labelRect.Width, line), ContentAlignment.MiddleCenter);
+    } else
+      g.DrawText(TextTrim.ToWidth(g, item.Text, font, labelRect.Width), font, color, labelRect, ContentAlignment.MiddleCenter);
+
     g.PopClip();
 
-    if (this.CheckBoxes)
-      GlyphRenderer.DrawCheckBox(g, theme, new(cellX + _CellPad, y + _CellPad, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), item.Checked);
+    if (this.HasStateSlot) {
+      var slot = this.StateSlotSize;
+      this.PaintStateGlyph(g, theme, item, new(cellX + _CellPad, y + _CellPad, slot.Width, slot.Height));
+    }
   }
 
   /// <summary>Paints a Tile cell: icon at the left, the label above the greyed first sub-item, check overlay top-left.</summary>
@@ -1952,77 +2203,17 @@ public partial class ListView : OwnerDrawnControl {
     var labelWidth = Math.Max(0, cellX + cellWidth - left - _CellPad);
     var lineHeight = rowHeight / 2;
     g.PushClip(new Rectangle(left, y, labelWidth, rowHeight));
-    var label = TextTrim.ToWidth(g, item.Text, this.Font, labelWidth);
-    g.DrawText(label, this.Font, selected ? theme.SelectionText : this.ForeColor, new Rectangle(left, y, labelWidth, lineHeight), ContentAlignment.MiddleLeft);
+    var font = this.ItemFont(item, 0);
+    var label = TextTrim.ToWidth(g, item.Text, font, labelWidth);
+    g.DrawText(label, font, this.ItemTextColor(theme, item, 0, selected), new Rectangle(left, y, labelWidth, lineHeight), ContentAlignment.MiddleLeft);
     if (item.SubItems.Count > 0)
       g.DrawText(TextTrim.ToWidth(g, item.SubItems[0], this.Font, labelWidth), this.Font, selected ? theme.SelectionText : theme.DisabledText, new Rectangle(left, y + lineHeight, labelWidth, rowHeight - lineHeight), ContentAlignment.MiddleLeft);
 
     g.PopClip();
 
-    if (this.CheckBoxes)
-      GlyphRenderer.DrawCheckBox(g, theme, new(cellX + _CellPad, y + _CellPad, this.Theme.CheckBoxSize, this.Theme.CheckBoxSize), item.Checked);
-  }
-
-  /// <summary>A live, sorted view of the indices whose item is checked.</summary>
-  private sealed class CheckedIndexList(ListView owner) : IReadOnlyList<int> {
-    public int Count {
-      get {
-        var count = 0;
-        var items = owner.Items;
-        for (var i = 0; i < items.Count; ++i)
-          if (items[i].Checked)
-            ++count;
-
-        return count;
-      }
+    if (this.HasStateSlot) {
+      var slot = this.StateSlotSize;
+      this.PaintStateGlyph(g, theme, item, new(cellX + _CellPad, y + _CellPad, slot.Width, slot.Height));
     }
-
-    public int this[int index] {
-      get {
-        var items = owner.Items;
-        for (var i = 0; i < items.Count; ++i)
-          if (items[i].Checked && index-- == 0)
-            return i;
-
-        throw new ArgumentOutOfRangeException(nameof(index));
-      }
-    }
-
-    public IEnumerator<int> GetEnumerator() {
-      for (var i = 0; i < owner.Items.Count; ++i)
-        if (owner.Items[i].Checked)
-          yield return i;
-    }
-
-    IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
-  }
-
-  /// <summary>A live view of the checked items, in index order.</summary>
-  private sealed class CheckedItemList(ListView owner) : IReadOnlyList<ListViewItem> {
-    public int Count => owner.CheckedIndices.Count;
-
-    public ListViewItem this[int index] => owner.Items[owner.CheckedIndices[index]];
-
-    public IEnumerator<ListViewItem> GetEnumerator() {
-      for (var i = 0; i < owner.Items.Count; ++i)
-        if (owner.Items[i].Checked)
-          yield return owner.Items[i];
-    }
-
-    IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
-  }
-
-  /// <summary>A live, allocation-free mapping of the selected indices onto their items.</summary>
-  private sealed class SelectedItemList(ListView owner) : IReadOnlyList<ListViewItem> {
-    public int Count => owner._selectedIndices.Count;
-
-    public ListViewItem this[int index] => owner.Items[owner._selectedIndices[index]];
-
-    public IEnumerator<ListViewItem> GetEnumerator() {
-      for (var i = 0; i < owner._selectedIndices.Count; ++i)
-        yield return owner.Items[owner._selectedIndices[i]];
-    }
-
-    IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
   }
 }

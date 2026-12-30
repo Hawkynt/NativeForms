@@ -89,7 +89,10 @@ public sealed partial class DesignSurface {
     _sceneText = history.Text;
     this.Commands = new DesignerCommands(history, catalog) { Selection = this.Selection, SceneSource = () => this.Scene };
     this.Selection.Set(DesignDocument.RootName);
-    this.Selection.Changed += (_, _) => this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+    this.Selection.Changed += (_, _) => {
+      this.Remeasure();
+      this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+    };
     history.Changed += (_, _) => this.Rebuild(force: false);
     _verticalGuides.CollectionChanged += (_, _) => this.OnGuidesChanged();
     _horizontalGuides.CollectionChanged += (_, _) => this.OnGuidesChanged();
@@ -196,6 +199,20 @@ public sealed partial class DesignSurface {
   /// <summary>Raised when what the adorner layer draws changed: selection, drag preview, snap lines, rubber band or badges.</summary>
   public event EventHandler? AdornersChanged;
 
+  internal DesignSpacing? Spacing {
+    get;
+    set {
+      if (field is not null)
+        field.Changed -= this.SpacingChanged;
+      field = value;
+      if (field is not null)
+        field.Changed += this.SpacingChanged;
+      this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+    }
+  }
+
+  private void SpacingChanged(object? sender, EventArgs e) => this.AdornersChanged?.Invoke(this, EventArgs.Empty);
+
   /// <summary>The grips of a shown component (none for a tray component), disabled where they would fight its dock.</summary>
   public Grip[] GripsOf(string name) {
     ArgumentNullException.ThrowIfNull(name);
@@ -223,9 +240,9 @@ public sealed partial class DesignSurface {
     return new(bounds.X + this.OnScreen(DesignGeometry.GripSize + 3), bounds.Y - size - this.OnScreen(2), size, size);
   }
 
-  /// <summary>Whether a component can be moved: shown, not the form, and not docked.</summary>
+  /// <summary>Whether a component can be moved: shown, not the form, not docked, and not inherited from a private field of the base form.</summary>
   public bool IsMovable(string name)
-    => name != DesignDocument.RootName && this.Scene.Find(name) is { Dock: DockStyle.None };
+    => name != DesignDocument.RootName && !this.Scene.IsLocked(name) && this.Scene.Find(name) is { Dock: DockStyle.None };
 
   #region Pointer
 
@@ -243,6 +260,7 @@ public sealed partial class DesignSurface {
     }
 
     this.Cancel();
+    this.HideMeasurements();
     _start = point;
     _modifiers = modifiers;
     if (button != MouseButtons.Left) {
@@ -297,9 +315,14 @@ public sealed partial class DesignSurface {
   /// <summary>The pointer moved to a surface point; drives the drag in progress, if any.</summary>
   public void MouseMove(Point point) => this.MouseMove(point, _modifiers);
 
-  /// <summary>Updates the live preview from the original bounds and current modifier keys.</summary>
+  /// <summary>Updates the live preview from the original bounds and current modifier keys; while idle, Alt shows <see cref="Measurements"/>.</summary>
   public void MouseMove(Point point, KeyModifiers modifiers) {
     _modifiers = modifiers;
+    if (_mode == Mode.Idle) {
+      this.Hover(point, modifiers);
+      return;
+    }
+
     var dx = point.X - _start.X;
     var dy = point.Y - _start.Y;
     var beyond = Math.Max(Math.Abs(dx), Math.Abs(dy)) >= DragThreshold;
@@ -342,6 +365,9 @@ public sealed partial class DesignSurface {
     var band = this.RubberBand;
     _mode = Mode.Idle;
     switch (mode) {
+      case Mode.Moving when this.DockTarget is { } dock:
+        this.CommitDock(dock);
+        break;
       case Mode.Moving when _delta != Point.Empty:
         this.CommitMove();
         break;
@@ -426,6 +452,8 @@ public sealed partial class DesignSurface {
       control.Bounds = DesignScene.Reflect(control, Offset(bounds, _delta));
     }
 
+    this.UpdateDockTargets(new(_start.X + dx, _start.Y + dy));
+
     this.AdornersChanged?.Invoke(this, EventArgs.Empty);
   }
 
@@ -501,7 +529,7 @@ public sealed partial class DesignSurface {
     _dragged.Clear();
     _delta = Point.Empty;
     _grip = GripKind.None;
-    var changed = _snapLines.Count > 0 || !this.RubberBand.IsEmpty;
+    var changed = this.ClearDockTargets() | _snapLines.Count > 0 || !this.RubberBand.IsEmpty;
     _snapLines = [];
     this.RubberBand = Rectangle.Empty;
     if (changed)
@@ -558,7 +586,7 @@ public sealed partial class DesignSurface {
   #region Keyboard
 
   /// <summary>
-  /// Arrows move by 1 px, Shift by a grid cell, Ctrl to the next grid line. Alt resizes.
+  /// Arrows move by 1 px, Shift by a grid cell, Ctrl to the next grid line. Alt resizes; Alt alone shows <see cref="Measurements"/>.
   /// Delete removes the selection, Escape selects the container (or cancels a drag), Ctrl+Z undoes and Ctrl+Y or
   /// Ctrl+Shift+Z redoes.
   /// </summary>
@@ -567,6 +595,10 @@ public sealed partial class DesignSurface {
     var ctrl = (modifiers & KeyModifiers.Control) != 0;
     var shift = (modifiers & KeyModifiers.Shift) != 0;
     switch (key & Keys.KeyCode) {
+      case Keys.Menu when _mode == Mode.Idle:
+        _measuring = true;
+        this.Remeasure();
+        return false;
       case Keys.Z when ctrl && !shift:
         return this.Undo();
       case Keys.Y when ctrl:
@@ -574,6 +606,9 @@ public sealed partial class DesignSurface {
         return this.Redo();
       case Keys.Delete:
         return this.DeleteSelection();
+      case Keys.Escape when this.Spacing is { IsDragging: true } spacing:
+        spacing.Cancel();
+        return true;
       case Keys.Escape when this.TabOrderMode:
         this.TabOrderMode = false;
         return true;
@@ -943,6 +978,7 @@ public sealed partial class DesignSurface {
       this.Selection.Set(DesignDocument.RootName);
 
     this.SceneChanged?.Invoke(this, EventArgs.Empty);
+    this.Remeasure();
     this.AdornersChanged?.Invoke(this, EventArgs.Empty);
   }
 

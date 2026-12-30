@@ -50,17 +50,20 @@ public static class ExternalDropBridge {
   /// <param name="data">The translated payload: a <c>string[]</c> of paths, or a <c>VirtualFile[]</c>.</param>
   /// <param name="allowedEffects">Effects the native source/protocol permits.</param>
   /// <param name="screenLocation">Pointer position in toolkit screen coordinates.</param>
+  /// <param name="keyState">The buttons and keys held, as <see cref="DragEventArgs.KeyState"/> combines them; omitted, the toolkit reads them (<see cref="Control.ModifierKeys"/>, <see cref="Control.MouseButtons"/>), for a protocol that does not report them.</param>
   /// <returns>The effect accepted by the managed target, or <see cref="DragDropEffects.None"/>.</returns>
   public static DragDropEffects Route(
       IWindowPeer window,
       object data,
       DragDropEffects allowedEffects,
-      Point screenLocation) {
+      Point screenLocation,
+      int? keyState = null) {
     ArgumentNullException.ThrowIfNull(window);
     ArgumentNullException.ThrowIfNull(data);
 
     return _roots.TryGetValue(window, out var root)
-        ? DragDropSession.RouteExternalDrop(root.Form, data, allowedEffects, screenLocation)
+        ? DragDropSession.RouteExternalDrop(root.Form, data, allowedEffects, screenLocation,
+            keyState ?? DragDropSession.KeyStateOf(Control.MouseButtons, Control.ModifierKeys))
         : DragDropEffects.None;
   }
 
@@ -72,13 +75,14 @@ public static class ExternalDropBridge {
   /// <param name="data">The translated payload: a <c>string[]</c> of paths, or a <c>VirtualFile[]</c>.</param>
   /// <param name="allowedEffects">Effects the native source permits.</param>
   /// <param name="screenLocation">Pointer position in toolkit screen coordinates.</param>
+  /// <param name="keyState">The buttons and keys held, as <see cref="DragEventArgs.KeyState"/> combines them (OLE's <c>grfKeyState</c>).</param>
   /// <returns>The effect the target under the pointer accepts, or <see cref="DragDropEffects.None"/>.</returns>
-  public static DragDropEffects DragEnter(IWindowPeer window, object data, DragDropEffects allowedEffects, Point screenLocation) {
+  public static DragDropEffects DragEnter(IWindowPeer window, object data, DragDropEffects allowedEffects, Point screenLocation, int keyState = 0) {
     ArgumentNullException.ThrowIfNull(window);
     ArgumentNullException.ThrowIfNull(data);
 
     return _roots.TryGetValue(window, out var root)
-        ? DragDropSession.ExternalDragEnter(root.Form, root.Drag, data, allowedEffects, screenLocation)
+        ? DragDropSession.ExternalDragEnter(root.Form, root.Drag, data, allowedEffects, screenLocation, keyState)
         : DragDropEffects.None;
   }
 
@@ -89,12 +93,13 @@ public static class ExternalDropBridge {
   /// <param name="window">The top-level peer the drag is over.</param>
   /// <param name="allowedEffects">Effects the native source permits.</param>
   /// <param name="screenLocation">Pointer position in toolkit screen coordinates.</param>
+  /// <param name="keyState">The buttons and keys held, as <see cref="DragEventArgs.KeyState"/> combines them (OLE's <c>grfKeyState</c>).</param>
   /// <returns>The effect the target under the pointer accepts, or <see cref="DragDropEffects.None"/>.</returns>
-  public static DragDropEffects DragOver(IWindowPeer window, DragDropEffects allowedEffects, Point screenLocation) {
+  public static DragDropEffects DragOver(IWindowPeer window, DragDropEffects allowedEffects, Point screenLocation, int keyState = 0) {
     ArgumentNullException.ThrowIfNull(window);
 
     return _roots.TryGetValue(window, out var root)
-        ? DragDropSession.ExternalDragOver(root.Form, root.Drag, allowedEffects, screenLocation)
+        ? DragDropSession.ExternalDragOver(root.Form, root.Drag, allowedEffects, screenLocation, keyState)
         : DragDropEffects.None;
   }
 
@@ -118,12 +123,32 @@ public static class ExternalDropBridge {
   /// <param name="window">The top-level peer the drag was released over.</param>
   /// <param name="allowedEffects">Effects the native source permits.</param>
   /// <param name="screenLocation">Pointer position in toolkit screen coordinates.</param>
+  /// <param name="keyState">The buttons and keys held, as <see cref="DragEventArgs.KeyState"/> combines them (OLE's <c>grfKeyState</c>).</param>
   /// <returns>The effect of the drop, or <see cref="DragDropEffects.None"/> when it was refused.</returns>
-  public static DragDropEffects Drop(IWindowPeer window, DragDropEffects allowedEffects, Point screenLocation) {
+  public static DragDropEffects Drop(IWindowPeer window, DragDropEffects allowedEffects, Point screenLocation, int keyState = 0) {
     ArgumentNullException.ThrowIfNull(window);
 
     return _roots.TryGetValue(window, out var root)
-        ? DragDropSession.ExternalDrop(root.Form, root.Drag, allowedEffects, screenLocation)
+        ? DragDropSession.ExternalDrop(root.Form, root.Drag, allowedEffects, screenLocation, keyState)
         : DragDropEffects.None;
+  }
+
+  /// <summary>
+  /// The drop description the target under the window's operating-system drag left in its last
+  /// <see cref="Control.DragEnter"/> or <see cref="Control.DragOver"/> (<see cref="DragEventArgs.DropImageType"/>,
+  /// <see cref="DragEventArgs.Message"/>, <see cref="DragEventArgs.MessageReplacementToken"/>), for a platform that
+  /// draws it; <see cref="DropImageType.Invalid"/> while there is none.
+  /// </summary>
+  public static DropImageType GetDropDescription(IWindowPeer window, out string message, out string messageReplacementToken) {
+    ArgumentNullException.ThrowIfNull(window);
+
+    var description = _roots.TryGetValue(window, out var root) ? root.Drag.Description : DropDescription.None;
+    if (!description.IsSet) {
+      (message, messageReplacementToken) = (string.Empty, string.Empty);
+      return DropImageType.Invalid;
+    }
+
+    (message, messageReplacementToken) = (description.Message ?? string.Empty, description.Insert ?? string.Empty);
+    return description.Type;
   }
 }

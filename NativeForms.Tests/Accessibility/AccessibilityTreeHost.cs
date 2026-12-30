@@ -9,8 +9,8 @@ namespace Hawkynt.NativeForms.Tests.Accessibility;
 /// <summary>
 /// Shows a form on the real backend of this machine and reads its accessibility tree back through the
 /// platform's assistive-technology API: AT-SPI on Linux (<see cref="AtSpiTreeReader"/>), UI Automation on
-/// Windows (<see cref="UiaTreeReader"/>), NSAccessibility on macOS (the gallery's <c>--a11y-tree</c>
-/// switch, <see cref="AccessibilityTree"/>, run as a child process because AppKit answers on the main
+/// Windows (<see cref="UiaTreeReader"/>), an AXUIElement client on macOS (<see cref="AxTreeReader"/>, which reads the
+/// window <see cref="AccessibilityTree"/> shows in a gallery process of its own, because AppKit shows windows on the main
 /// thread only).
 /// </summary>
 internal static class AccessibilityTreeHost {
@@ -116,58 +116,50 @@ internal static class AccessibilityTreeHost {
     return failure;
   }
 
-  private static Dictionary<string, AccessibleNode>? _macGallery;
+  /// <summary>The macOS tree of one <see cref="AccessibilityCases"/> entry, in a gallery process of its own.</summary>
+  public static AccessibleNode? MacCase(string name) {
+    AccessibleNode? tree = null;
+    ShowOnMac(name, (_, process) => tree = AxTreeReader.ReadWindow(process));
+    return tree;
+  }
 
   /// <summary>
-  /// The macOS trees of the gallery, read once by starting it with <c>--a11y-tree</c>: <c>page N</c> for
-  /// each page.
+  /// Has a gallery process show <paramref name="name"/> (<see cref="AccessibilityTree"/>) and, each time it says the window
+  /// stands, calls <paramref name="read"/> with the section's name and the process, which it reads from outside as VoiceOver does.
   /// </summary>
-  public static IReadOnlyDictionary<string, AccessibleNode> MacGallery() => _macGallery ??= RunGallery([]);
+  public static void ShowOnMac(string name, Action<string, int> read) {
+    if (!AxTreeReader.IsTrusted()) {
+      const string reason = "This process may not read the accessibility tree of others: allow it in System Settings, Privacy & Security, Accessibility.";
+      if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CI")))
+        Assert.Ignore(reason);
 
-  /// <summary>The macOS tree of one <see cref="AccessibilityCases"/> entry, read by its own gallery process.</summary>
-  public static AccessibleNode? MacCase(string name)
-      => RunGallery(["--a11y-case", name]).GetValueOrDefault("case " + name);
+      Assert.Fail(reason);
+    }
 
-  private static Dictionary<string, AccessibleNode> RunGallery(string[] extra) {
-    var directory = Path.Combine(Path.GetTempPath(), "nativeforms-a11y-" + Environment.ProcessId);
-    Directory.CreateDirectory(directory);
-    var file = Path.Combine(directory, Guid.NewGuid().ToString("N") + ".txt");
-    var demo = Path.Combine(AppContext.BaseDirectory, "Hawkynt.NativeForms.Demo.dll");
     var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } host ? host : "dotnet") {
       UseShellExecute = false,
+      RedirectStandardInput = true,
       RedirectStandardOutput = true,
       RedirectStandardError = true,
+      ArgumentList = { Path.Combine(AppContext.BaseDirectory, "Hawkynt.NativeForms.Demo.dll"), "--a11y-show", name },
     };
-    start.ArgumentList.Add(demo);
-    start.ArgumentList.Add("--a11y-tree");
-    start.ArgumentList.Add(file);
-    foreach (var argument in extra)
-      start.ArgumentList.Add(argument);
-
     using var process = Process.Start(start) ?? throw new InvalidOperationException("the gallery did not start");
-    var output = process.StandardOutput.ReadToEndAsync();
     var errors = process.StandardError.ReadToEndAsync();
-    if (!process.WaitForExit(TimeSpan.FromMinutes(3))) {
-      process.Kill(true);
-      throw new InvalidOperationException("the gallery's --a11y-tree run did not finish within three minutes");
+    using var overdue = new System.Threading.Timer(_ => process.Kill(true), null, TimeSpan.FromMinutes(3), Timeout.InfiniteTimeSpan);
+    try {
+      while (process.StandardOutput.ReadLine() is { } line)
+        if (line.StartsWith("ready ", StringComparison.Ordinal)) {
+          read(line["ready ".Length..], process.Id);
+          process.StandardInput.WriteLine();
+        }
+
+      process.WaitForExit();
+      if (process.ExitCode != 0)
+        throw new InvalidOperationException($"the gallery exited {process.ExitCode}:\n{errors.Result}");
+    } finally {
+      if (!process.HasExited)
+        process.Kill(true);
     }
-
-    var text = File.Exists(file) ? File.ReadAllText(file) : string.Empty;
-    File.Delete(file);
-    if (process.ExitCode != 0)
-      throw new InvalidOperationException($"the gallery's --a11y-tree run exited {process.ExitCode}:\n{text}\n{output.Result}\n{errors.Result}");
-
-    var trees = new Dictionary<string, AccessibleNode>();
-    foreach (var section in ("\n" + text).Split("\n## ", StringSplitOptions.RemoveEmptyEntries)) {
-      var newline = section.IndexOf('\n');
-      if (newline > 0 && AccessibleNode.Parse(section[(newline + 1)..]) is { } tree)
-        trees[section[..newline].Trim()] = tree;
-    }
-
-    if (trees.Count == 0)
-      throw new InvalidOperationException($"the gallery's --a11y-tree run wrote no tree:\n{text}\n{output.Result}\n{errors.Result}");
-
-    return trees;
   }
 
   /// <summary>What a test does while its form is shown.</summary>

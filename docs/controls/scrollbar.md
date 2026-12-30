@@ -34,8 +34,13 @@ form.Controls.Add(bar);
 
 | Name | Description |
 |---|---|
-| `Scroll` | Raised for **user gestures only**, carrying a `ScrollEventArgs` with the gesture `Type` (`SmallDecrement`/`SmallIncrement` for arrows, `LargeDecrement`/`LargeIncrement` for channel pages, `ThumbTrack` per drag step, `EndScroll` on release) and the `NewValue`. |
+| `Scroll` | Raised for **user gestures only**, carrying a `ScrollEventArgs` with the gesture `Type` (`SmallDecrement`/`SmallIncrement` for arrows, `LargeDecrement`/`LargeIncrement` for channel pages, `ThumbTrack` per drag step, `EndScroll` on release), the `OldValue` and `NewValue` and the `ScrollOrientation` (`HorizontalScroll` for an `HScrollBar`, `VerticalScroll` for a `VScrollBar`). |
 | `ValueChanged` | Raised for **every** value change, by user gesture or assignment. |
+
+A subclass calls the protected `UpdateScrollInfo()` to hand the range and position to the bar again and repaint it.
+
+`Focus()` gives a bar the focus, and Tab passes it by unless `TabStop` is set, as in Windows Forms. The arrows, Page Up,
+Page Down, Home and End then scroll it. The native bars of GTK and macOS take no focus.
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
 
@@ -69,5 +74,5 @@ showing should not change its rendering out from under the user. See [PRD §12](
 
 ## Differences from System.Windows.Forms.ScrollBar
 
-- **`Scroll` cannot steer the value.** WinForms raises `Scroll` *before* committing and lets a handler rewrite `e.NewValue`; here `ScrollEventArgs.NewValue` is read-only and the event fires *after* the clamped value is already committed — observe, don't veto. `ScrollEventArgs` also carries no `OldValue` or `ScrollOrientation`.
+- **`Scroll` steers the value after the fact.** As in WinForms a handler can rewrite `e.NewValue` (snap it, or veto with `e.OldValue`) and the bar takes it, clamped, on the owner-drawn and the native path; but WinForms raises `Scroll` *before* committing, here `Value` already reads the gesture's value inside the handler, and `ValueChanged` fires once with the final value (not at all when the handler restored the old one).
 - The Win32 range semantics (`Maximum − LargeChange + 1`) and the `Scroll`-vs-`ValueChanged` split match WinForms.

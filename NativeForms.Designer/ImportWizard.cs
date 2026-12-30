@@ -29,7 +29,7 @@ internal sealed partial class DesignerWindow {
 /// <summary>File &gt; Import project. The default destination is a separate, editable copy.</summary>
 internal sealed class ImportWizard : Form {
   internal static bool Accepts(string file)
-    => Path.GetExtension(file).ToLowerInvariant() is ".csproj" or ".sln" or ".slnx" or ".xaml" or ".aspx" or ".ascx";
+    => Path.GetExtension(file).ToLowerInvariant() is ".csproj" or ".vbproj" or ".sln" or ".slnx" or ".xaml" or ".aspx" or ".ascx";
 
   private readonly TextBox _source = new() { Bounds = new(18, 42, 480, 28) };
   private readonly TextBox _output = new() { Bounds = new(18, 111, 480, 28) };
@@ -57,7 +57,7 @@ internal sealed class ImportWizard : Form {
     _browse.Click += (_, _) => {
       var dialog = new OpenFileDialog {
         Title = "Import project or solution",
-        Filter = "Projects, solutions and views|*.csproj;*.sln;*.slnx;*.xaml;*.aspx;*.ascx|All files|*.*",
+        Filter = "Projects, solutions and views|*.csproj;*.vbproj;*.sln;*.slnx;*.xaml;*.aspx;*.ascx|All files|*.*",
         InitialDirectory = Path.GetDirectoryName(owner.Session?.Paths.DesignerFile) ?? "",
       };
       if (dialog.ShowDialog() == DialogResult.OK)

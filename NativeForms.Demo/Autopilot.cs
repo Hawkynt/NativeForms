@@ -298,7 +298,7 @@ internal sealed partial class Autopilot {
   /// <para>
   /// Unconditional on purpose. Hiding only a tip that is already up leaves the pending delay
   /// running, and a tip that surfaces between the press and the assertion is exactly the race that
-  /// makes a run look intermittently broken; <see cref="ToolTip.Hide"/> stops the delay too.
+  /// makes a run look intermittently broken; <see cref="ToolTip.Hide()"/> stops the delay too.
   /// </para>
   /// </remarks>
   private void DropStrayTip() => this.Do(_form.Part<ToolTip>("chrome.toolTip").Hide);
@@ -575,6 +575,9 @@ internal static class KeySym {
 
   /// <summary>The Escape key.</summary>
   internal const uint Escape = 0xff1b;
+
+  /// <summary>The F1 key.</summary>
+  internal const uint F1 = 0xffbe;
 
   /// <summary>The space bar.</summary>
   internal const uint Space = 0x020;

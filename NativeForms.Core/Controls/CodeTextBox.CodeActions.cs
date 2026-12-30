@@ -596,7 +596,7 @@ public partial class CodeTextBox {
         g.DrawText("›", this.Font, color, new Rectangle(right, bounds.Y, lineHeight, lineHeight), ContentAlignment.MiddleCenter);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, state.MenuSize.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width, state.MenuSize.Height));
   }
 
   private void PaintActionPreview(IGraphics g) {
@@ -620,7 +620,7 @@ public partial class CodeTextBox {
       g.DrawText(line.Sign + " " + line.Text, this.Font, theme.ControlText, bounds with { X = pad, Width = Math.Max(1, size.Width - (2 * pad)) }, ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width, size.Height));
   }
 
   private void DisposeActionState() {

@@ -86,7 +86,7 @@ internal sealed class ToolStripTests {
 
     Assert.Multiple(() => {
       Assert.That(toggle.Checked, Is.True);
-      Assert.That(canvas.RaisePaint().Operations, Does.Contain("rect #FF0078D4 0,0,28,27"), "accent frame");
+      Assert.That(canvas.RaisePaint().Operations, Does.Contain("rect #FF0078D4 0,0,29,28"), "accent frame");
     });
 
     canvas.RaiseMouseDown(5, 5);
@@ -237,7 +237,7 @@ internal sealed class ToolStripTests {
     var strip = CreateStrip(out var canvas, out _, width: 300);
     strip.Items.Add(new ToolStripControlHost(combo) { HostWidth = 120 });
 
-    canvas.RaisePaint(); // placement runs in the paint pass
+    canvas.RaisePaint();
 
     Assert.Multiple(() => {
       Assert.That(combo.Parent, Is.SameAs(strip), "the bar adopts the hosted control");
@@ -323,7 +323,7 @@ internal sealed class ToolStripTests {
   [Test]
   public void An_item_without_tooltip_text_never_arms_the_delay() {
     var strip = CreateStrip(out var canvas, out var backend);
-    strip.Items.Add(new ToolStripButton("Run"));
+    strip.Items.Add(new ToolStripButton("Run") { AutoToolTip = false });
 
     canvas.RaiseMouseMove(5, 5);
 

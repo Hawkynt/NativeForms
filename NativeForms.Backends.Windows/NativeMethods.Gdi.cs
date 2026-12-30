@@ -105,6 +105,9 @@ internal static unsafe partial class NativeMethods {
   /// <summary>Shadow edge of a 3-D control.</summary>
   internal const int COLOR_3DSHADOW = 16;
 
+  /// <summary>Window frame (the thin dark outline; <c>SystemColors.WindowFrame</c>).</summary>
+  internal const int COLOR_WINDOWFRAME = 6;
+
   /// <summary>Greyed (disabled) text.</summary>
   internal const int COLOR_GRAYTEXT = 17;
 
@@ -228,6 +231,15 @@ internal static unsafe partial class NativeMethods {
   /// <summary>The Alt (menu) key.</summary>
   internal const int VK_MENU = 0x12;
 
+  /// <summary>The Tab key, which moves the focus.</summary>
+  internal const int VK_TAB = 0x09;
+
+  /// <summary>The F1 key, which asks for help.</summary>
+  internal const int VK_F1 = 0x70;
+
+  /// <summary>The F10 key, which opens the menu bar.</summary>
+  internal const int VK_F10 = 0x79;
+
   // --- GetWindowLongPtr / SetWindowLongPtr offsets ---
 
   /// <summary>The window-style (<c>WS_*</c>) long, read/written via <see cref="GetWindowLongPtrW"/>.</summary>
@@ -241,7 +253,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>The paint information filled in by <see cref="BeginPaint"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct PAINTSTRUCT {
+  internal partial struct PAINTSTRUCT {
     /// <summary>The display device context to paint on.</summary>
     public nint hdc;
 
@@ -263,7 +275,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>Parameters for <see cref="TrackMouseEvent"/> — requests <c>WM_MOUSELEAVE</c> tracking.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct TRACKMOUSEEVENT {
+  internal partial struct TRACKMOUSEEVENT {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint cbSize;
 
@@ -277,9 +289,53 @@ internal static unsafe partial class NativeMethods {
     public uint dwHoverTime;
   }
 
-  /// <summary>A width/height pair, as filled in by <see cref="GetTextExtentPoint32W"/>.</summary>
+  /// <summary>The margins and tab length <c>DrawTextExW</c> lays text out with.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct SIZE {
+  internal partial struct DRAWTEXTPARAMS {
+    /// <summary>The structure's size in bytes.</summary>
+    public uint cbSize;
+
+    /// <summary>The tab stop spacing, in average character widths.</summary>
+    public int iTabLength;
+
+    /// <summary>The left margin, in pixels.</summary>
+    public int iLeftMargin;
+
+    /// <summary>The right margin, in pixels.</summary>
+    public int iRightMargin;
+
+    /// <summary>The number of characters processed (out).</summary>
+    public uint uiLengthDrawn;
+  }
+
+  /// <summary>The metrics of a GDI font, as filled in by <c>GetTextMetricsW</c>; only the cell height is read.</summary>
+  [StructLayout(LayoutKind.Sequential)]
+  internal partial struct TEXTMETRICW {
+    public int tmHeight;
+    public int tmAscent;
+    public int tmDescent;
+    public int tmInternalLeading;
+    public int tmExternalLeading;
+    public int tmAveCharWidth;
+    public int tmMaxCharWidth;
+    public int tmWeight;
+    public int tmOverhang;
+    public int tmDigitizedAspectX;
+    public int tmDigitizedAspectY;
+    public ushort tmFirstChar;
+    public ushort tmLastChar;
+    public ushort tmDefaultChar;
+    public ushort tmBreakChar;
+    public byte tmItalic;
+    public byte tmUnderlined;
+    public byte tmStruckOut;
+    public byte tmPitchAndFamily;
+    public byte tmCharSet;
+  }
+
+  /// <summary>A width/height pair, as filled in by <c>GetTextExtentPoint32W</c>.</summary>
+  [StructLayout(LayoutKind.Sequential)]
+  internal partial struct SIZE {
     /// <summary>The horizontal extent.</summary>
     public int cx;
 
@@ -289,7 +345,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>A device-independent-bitmap header describing pixel layout for <see cref="CreateDIBSection"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct BITMAPINFOHEADER {
+  internal partial struct BITMAPINFOHEADER {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint biSize;
 
@@ -329,7 +385,7 @@ internal static unsafe partial class NativeMethods {
   /// <see cref="CreateDIBSection"/> expects for a <c>BITMAPINFO*</c>.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct BITMAPINFO {
+  internal partial struct BITMAPINFO {
     /// <summary>The pixel-format header.</summary>
     public BITMAPINFOHEADER bmiHeader;
 
@@ -339,7 +395,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>The controlling per-pixel-alpha blend used by <see cref="AlphaBlend"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct BLENDFUNCTION {
+  internal partial struct BLENDFUNCTION {
     /// <summary>The blend operation (see <c>AC_SRC_OVER</c>).</summary>
     public byte BlendOp;
 
@@ -355,7 +411,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>A logical font description, as carried by <see cref="NONCLIENTMETRICSW"/>.</summary>
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-  internal struct LOGFONTW {
+  internal partial struct LOGFONTW {
     /// <summary>Character cell/character height; negative requests a point-derived character height.</summary>
     public int lfHeight;
 
@@ -401,7 +457,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>The system's non-client metrics, including the UI fonts, from <c>SPI_GETNONCLIENTMETRICS</c>.</summary>
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-  internal struct NONCLIENTMETRICSW {
+  internal partial struct NONCLIENTMETRICSW {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint cbSize;
 
@@ -481,6 +537,10 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("user32.dll")]
   internal static partial nint SetFocus(nint hWnd);
 
+  /// <summary>The window of this thread that has the keyboard focus, or 0.</summary>
+  [LibraryImport("user32.dll")]
+  internal static partial nint GetFocus();
+
   /// <summary>Retrieves the current color of a display element (see <c>COLOR_*</c>).</summary>
   [LibraryImport("user32.dll")]
   internal static partial uint GetSysColor(int nIndex);
@@ -496,6 +556,22 @@ internal static unsafe partial class NativeMethods {
   /// <summary>Draws formatted text inside a rectangle (see <c>DT_*</c>).</summary>
   [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
   internal static partial int DrawTextW(nint hdc, string lpchText, int cchText, ref RECT lprc, uint format);
+
+  /// <summary>Draws or measures formatted text with margins and tab stops (see <c>DT_*</c>, <see cref="DRAWTEXTPARAMS"/>).</summary>
+  [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
+  internal static partial int DrawTextExW(nint hdc, string lpchText, int cchText, ref RECT lprc, uint format, ref DRAWTEXTPARAMS lpdtp);
+
+  /// <summary>Reads the metrics of the font selected into <paramref name="hdc"/>.</summary>
+  [LibraryImport("gdi32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool GetTextMetricsW(nint hdc, out TEXTMETRICW lptm);
+
+  /// <summary>
+  /// Copies a table of the selected font's file, named by its tag with the first letter in the low byte; without a
+  /// buffer it answers the table's size, and <c>GDI_ERROR</c> (-1) when the font has none.
+  /// </summary>
+  [LibraryImport("gdi32.dll")]
+  internal static partial uint GetFontData(nint hdc, uint dwTable, uint dwOffset, byte[]? pvBuffer, uint cjBuffer);
 
   /// <summary>Requests notification (<c>WM_MOUSELEAVE</c>) when the pointer leaves a window.</summary>
   [LibraryImport("user32.dll")]
@@ -549,7 +625,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>Describes one tool registered with a tooltip control.</summary>
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-  internal struct TOOLINFOW {
+  internal partial struct TOOLINFOW {
     public uint cbSize;
     public uint uFlags;
     public nint hwnd;
@@ -598,6 +674,15 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary><see cref="GetWindow"/>: the window's owner.</summary>
   internal const uint GW_OWNER = 4;
+
+  /// <summary><see cref="GetWindow"/>: the sibling right above the window.</summary>
+  internal const uint GW_HWNDPREV = 3;
+
+  /// <summary><see cref="GetWindow"/>: the sibling right below the window.</summary>
+  internal const uint GW_HWNDNEXT = 2;
+
+  /// <summary><see cref="GetWindow"/>: the topmost child.</summary>
+  internal const uint GW_CHILD = 5;
 
   /// <summary>A window related to another (owner, first child, next sibling, …).</summary>
   [LibraryImport("user32.dll")]
@@ -697,6 +782,16 @@ internal static unsafe partial class NativeMethods {
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool GetTextExtentPoint32W(nint hdc, string lpString, int c, out SIZE lpSize);
 
+  /// <summary>Measures the extent of <paramref name="c"/> UTF-16 units at <paramref name="lpString"/>, without a string.</summary>
+  [LibraryImport("gdi32.dll", EntryPoint = "GetTextExtentPoint32W")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static unsafe partial bool GetTextExtentPoint32W(nint hdc, char* lpString, int c, out SIZE lpSize);
+
+  /// <summary>Draws <paramref name="c"/> UTF-16 units at a pen position, with no rectangle, options or spacing array.</summary>
+  [LibraryImport("gdi32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static unsafe partial bool ExtTextOutW(nint hdc, int x, int y, uint options, nint lprect, char* lpString, uint c, nint lpDx);
+
   /// <summary>Creates a memory device context compatible with the given DC.</summary>
   [LibraryImport("gdi32.dll")]
   internal static partial nint CreateCompatibleDC(nint hdc);
@@ -738,9 +833,55 @@ internal static unsafe partial class NativeMethods {
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool RestoreDC(nint hdc, int nSavedDC);
 
+  /// <summary><c>GM_COMPATIBLE</c>: the world transform is ignored.</summary>
+  internal const int GM_COMPATIBLE = 1;
+
+  /// <summary><c>GM_ADVANCED</c>: drawing goes through the world transform.</summary>
+  internal const int GM_ADVANCED = 2;
+
+  /// <summary><c>MWT_IDENTITY</c>: resets the world transform.</summary>
+  internal const int MWT_IDENTITY = 1;
+
+  /// <summary>A world transform: x' = x·eM11 + y·eM21 + eDx, y' = x·eM12 + y·eM22 + eDy.</summary>
+  [StructLayout(LayoutKind.Sequential)]
+  internal partial struct XFORM {
+    public float eM11, eM12, eM21, eM22, eDx, eDy;
+  }
+
+  /// <summary>Sets the DC's graphics mode, returning the previous one (0 on failure).</summary>
+  [LibraryImport("gdi32.dll")]
+  internal static partial int SetGraphicsMode(nint hdc, int mode);
+
+  /// <summary>Sets the DC's world transform; needs <see cref="GM_ADVANCED"/>.</summary>
+  [LibraryImport("gdi32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool SetWorldTransform(nint hdc, in XFORM xform);
+
+  /// <summary>Changes the DC's world transform; with <see cref="MWT_IDENTITY"/> resets it and ignores <paramref name="xform"/>.</summary>
+  [LibraryImport("gdi32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool ModifyWorldTransform(nint hdc, in XFORM xform, int mode);
+
   /// <summary>Intersects the DC's clip region with a rectangle.</summary>
   [LibraryImport("gdi32.dll")]
   internal static partial int IntersectClipRect(nint hdc, int left, int top, int right, int bottom);
+
+  /// <summary><see cref="ExtSelectClipRgn"/>: the new clip is the old one intersected with the region.</summary>
+  internal const int RGN_AND = 1;
+
+  /// <summary>Polygon fill mode: even-odd.</summary>
+  internal const int ALTERNATE = 1;
+
+  /// <summary>Polygon fill mode: nonzero winding.</summary>
+  internal const int WINDING = 2;
+
+  /// <summary>Creates a region of several polygons, <paramref name="counts"/> points each, filled by <paramref name="mode"/>.</summary>
+  [LibraryImport("gdi32.dll")]
+  internal static unsafe partial nint CreatePolyPolygonRgn(System.Drawing.Point* points, int* counts, int polygons, int mode);
+
+  /// <summary>Combines the DC's clip region with a region by <paramref name="mode"/>.</summary>
+  [LibraryImport("gdi32.dll")]
+  internal static partial int ExtSelectClipRgn(nint hdc, nint hrgn, int mode);
 
   /// <summary>Replaces the DC's clip region; <c>0</c> removes it, so the whole surface is drawable again.</summary>
   [LibraryImport("gdi32.dll")]
@@ -769,7 +910,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>The high-contrast accessibility parameters, from <see cref="SPI_GETHIGHCONTRAST"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct HIGHCONTRASTW {
+  internal partial struct HIGHCONTRASTW {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint cbSize;
 

@@ -28,6 +28,9 @@ internal sealed partial class LinkLabelPeer : Win32ChildPeer, ILinkLabelPeer {
   protected override string WindowClass => NativeMethods.WC_LINK;
 
   /// <inheritdoc/>
+  private protected override bool ReportsFocusItself => true;
+
+  /// <inheritdoc/>
   protected override uint ExtraStyle => NativeMethods.WS_TABSTOP;
 
   /// <inheritdoc/>

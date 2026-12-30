@@ -23,9 +23,10 @@ internal sealed class Win32FileDragSourceTests {
   [TestCase(1u, DragDropEffects.Copy)]
   [TestCase(2u, DragDropEffects.Move)]
   [TestCase(4u, DragDropEffects.Link)]
-  [TestCase(0x80000001u, DragDropEffects.Copy)]
-  [TestCase(0x80000000u, DragDropEffects.None)]
-  [TestCase(0xFFFFFFF8u, DragDropEffects.None)]
-  public void A_DROPEFFECT_maps_back_without_scroll_or_unknown_bits(uint dropEffect, DragDropEffects expected)
+  [TestCase(0x80000001u, DragDropEffects.Copy | DragDropEffects.Scroll)]
+  [TestCase(0x80000000u, DragDropEffects.Scroll)]
+  [TestCase(0x7FFFFFF8u, DragDropEffects.None)]
+  [TestCase(0xFFFFFFF8u, DragDropEffects.Scroll)]
+  public void A_DROPEFFECT_maps_back_with_scroll_and_without_unknown_bits(uint dropEffect, DragDropEffects expected)
       => Assert.That(Win32FileDragSource.ToEffects(dropEffect), Is.EqualTo(expected));
 }

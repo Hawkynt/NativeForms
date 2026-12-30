@@ -23,6 +23,10 @@ internal sealed partial class Autopilot {
     "19-menus", "20-toolbars", "21-datetime",
     "24-images", "28-widgets", "29-editors",
     "30-native", "31-web", "32-diagram",
+    "33-mdi",
+    "34-print",
+    "35-charts", "36-chart-types",
+    "37-diagrams",
   ];
 
   /// <summary>Poses and photographs every page and every state worth a picture.</summary>
@@ -42,6 +46,7 @@ internal sealed partial class Autopilot {
       this.Screenshot(names[i]);
     }
 
+    this.CaptureChartFamilies();
     this.CaptureComboDropDown();
     this.CaptureColorMixer();
     this.CaptureCalendarDropDown();
@@ -53,6 +58,23 @@ internal sealed partial class Autopilot {
     this.CaptureDockTabEdges();
     this.CaptureMessageBox();
     this.CaptureCustomMessageBox();
+    this.CaptureTaskDialog();
+  }
+
+  /// <summary>The Chart types page once per group after the first, which its page shot shows.</summary>
+  private void CaptureChartFamilies() {
+    this.SelectTab("Chart types");
+    this.Pristine();
+    var families = _form.Part<ListBox>("chartTypes.families");
+    for (var i = 1; i < ChartSamples.Families.Length; ++i) {
+      var index = i;
+      this.Do(() => families.SelectedIndex = index);
+      this.Settle(200);
+      this.Screenshot($"36-chart-types-{ChartSamples.Families[i].Name.ToLowerInvariant().Replace(' ', '-')}");
+    }
+
+    this.Do(() => families.SelectedIndex = 0);
+    this.Settle(80);
   }
 
   /// <summary>The docking page with its document tabs moved to a side (vertical) strip.</summary>
@@ -304,7 +326,7 @@ internal sealed partial class Autopilot {
     this.SelectTab(0);
     this.Pristine();
     var button = _form.Part<Button>("basics.customDialog");
-    var screen = this.ScreenOf(button, 150, 15);
+    var screen = this.ScreenOf(button, 70, 15);
 
     this.Post(() => {
       Injection.Move(_root, screen);
@@ -322,6 +344,32 @@ internal sealed partial class Autopilot {
     this.Settle(150);
     this.Screenshot("24-custom-messagebox");
     this.KeyInto(dialog, KeySym.Return); // AcceptButton is the first custom button
+    this.Settle(150);
+  }
+
+  /// <summary>The task dialog: command links, a verification box, the expander and a footnote.</summary>
+  private void CaptureTaskDialog() {
+    this.SelectTab(0);
+    this.Pristine();
+    var button = _form.Part<Button>("basics.taskDialog");
+    var screen = this.ScreenOf(button, 70, 15);
+
+    this.Post(() => {
+      Injection.Move(_root, screen);
+      Injection.Press(_root, screen, 1, 0);
+      Injection.Release(_root, screen, 1, 0);
+    });
+
+    var dialog = this.WaitForPopup(4000);
+    if (dialog == 0) {
+      Console.WriteLine("      capture skipped: 33-taskdialog — the dialog never appeared");
+      _captureFailures.Add("33-taskdialog");
+      return;
+    }
+
+    this.Settle(150);
+    this.Screenshot("33-taskdialog");
+    this.KeyInto(dialog, KeySym.Escape); // the page allows cancelling
     this.Settle(150);
   }
 }

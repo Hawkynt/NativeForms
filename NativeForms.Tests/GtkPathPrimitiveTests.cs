@@ -57,6 +57,20 @@ public sealed partial class GtkPathPrimitiveTests {
   }
 
   [Test]
+  public void An_ellipse_or_image_without_an_extent_draws_nothing_and_leaves_the_surface_usable() {
+    _graphics.FillEllipse(Color.Black, new Rectangle(10, 10, 0, 0));
+    _graphics.DrawEllipse(Color.Black, new Rectangle(10, 10, 0, 8));
+    using var picture = new GtkBitmapSurface(4, 4, Color.Black);
+    _graphics.DrawImage(picture, new Rectangle(10, 10, 0, 4));
+    _graphics.FillRectangle(Color.Black, new Rectangle(20, 20, 10, 10));
+
+    Assert.Multiple(() => {
+      Assert.That(this.Red(25, 25), Is.Zero, "what is painted after it still shows");
+      Assert.That(this.Red(10, 10), Is.EqualTo(255));
+    });
+  }
+
+  [Test]
   public void A_filled_triangle_is_solid_inside_exact_on_its_straight_edge_and_empty_outside() {
     _graphics.FillPolygon(Color.Black, [new(10, 10), new(50, 10), new(10, 50)]);
 
@@ -73,6 +87,21 @@ public sealed partial class GtkPathPrimitiveTests {
     _graphics.FillPolygon(Color.Black, [new(50, 0), new(79, 90), new(2, 35), new(98, 35), new(21, 90)]);
 
     Assert.That(this.Red(50, 50), Is.Zero);
+  }
+
+  [Test]
+  public void A_path_with_a_hole_is_filled_by_its_rule_and_the_context_keeps_nonzero() {
+    ReadOnlySpan<Point> squares = [new(10, 10), new(60, 10), new(60, 60), new(10, 60), new(25, 25), new(45, 25), new(45, 45), new(25, 45)];
+    _graphics.FillPath(Color.Black, squares, [4, 4]);
+    var hole = this.Red(35, 35);
+    var ring = this.Red(15, 15);
+    _graphics.FillPolygon(Color.Black, [new(50, 0), new(79, 90), new(2, 35), new(98, 35), new(21, 90)]);
+
+    Assert.Multiple(() => {
+      Assert.That(ring, Is.Zero);
+      Assert.That(hole, Is.EqualTo(255), "alternate: the inner square is a hole");
+      Assert.That(this.Red(50, 50), Is.Zero, "a later polygon fills by the nonzero rule again");
+    });
   }
 
   [Test]

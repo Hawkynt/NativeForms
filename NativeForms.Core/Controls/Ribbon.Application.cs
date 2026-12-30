@@ -1,8 +1,10 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
+[DesignerCategory("Menus and navigation")]
 public partial class Ribbon {
   private const int _ApplicationImageGap = 6;
   private bool _hotApplication;

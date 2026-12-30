@@ -22,7 +22,9 @@ public enum DesignValueKind {
   /// <summary><c>Color.Name</c>, <c>SystemColors.Name</c> or <c>Color.FromArgb(...)</c> with constant arguments.</summary>
   Color,
 
-  /// <summary><c>new Point/PointF/Size/SizeF/Rectangle/Padding/Font(...)</c> with constant arguments.</summary>
+  /// <summary><c>new Point/PointF/Size/SizeF/Rectangle/Padding/LinkArea/Font(...)</c> with constant arguments, a
+  /// <c>new string[] { ... }</c> of string literals (a text box's <c>Lines</c>), or
+  /// <c>new DataGridViewCellStyle { Member = value, ... }</c> with readable member values.</summary>
   Constructed,
 
   /// <summary>Another component of the same form, such as <c>this.button1</c>.</summary>
@@ -36,7 +38,7 @@ public enum DesignValueKind {
 /// <param name="Kind">How the value is understood.</param>
 /// <param name="Code">The expression, exactly as written to the file.</param>
 public sealed record DesignValue(DesignValueKind Kind, string Code) {
-  private static readonly HashSet<string> _ConstructedTypes = ["Point", "PointF", "Size", "SizeF", "Rectangle", "RectangleF", "Padding", "Font"];
+  private static readonly HashSet<string> _ConstructedTypes = ["Point", "PointF", "Size", "SizeF", "Rectangle", "RectangleF", "Padding", "LinkArea", "Font"];
   private static readonly HashSet<string> _ColorTypes = ["Color", "SystemColors"];
 
   /// <summary><c>null</c>.</summary>
@@ -139,6 +141,17 @@ public sealed record DesignValue(DesignValueKind Kind, string Code) {
 
       case ObjectCreationExpressionSyntax { Initializer: null, ArgumentList: { } arguments } creation
         when _ConstructedTypes.Contains(LastIdentifier(creation.Type)) && AllConstant(arguments.Arguments, scope):
+        return DesignValueKind.Constructed;
+
+      case ArrayCreationExpressionSyntax { Type.ElementType: PredefinedTypeSyntax { Keyword.ValueText: "string" }, Initializer: { } strings }
+        when strings.Expressions.All(static e => e.IsKind(SyntaxKind.StringLiteralExpression)):
+        return DesignValueKind.Constructed;
+
+      // A cell style (#448) is a value written as an object initializer whose members are readable values.
+      case ObjectCreationExpressionSyntax { ArgumentList: null or { Arguments.Count: 0 } } creation
+        when LastIdentifier(creation.Type) == "DataGridViewCellStyle" && (creation.Initializer is null
+          || creation.Initializer.IsKind(SyntaxKind.ObjectInitializerExpression) && creation.Initializer.Expressions.All(e =>
+            e is AssignmentExpressionSyntax { Left: IdentifierNameSyntax } member && KindOf(member.Right, scope) is { } kind and not DesignValueKind.ComponentReference)):
         return DesignValueKind.Constructed;
 
       default:

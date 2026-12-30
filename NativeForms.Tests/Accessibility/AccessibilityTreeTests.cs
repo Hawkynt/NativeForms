@@ -62,8 +62,9 @@ public sealed class AccessibilityTreeTests {
   }
 
   /// <summary>
-  /// The grid's rows are live elements: moving the current row in code is read back as the second row
-  /// selected. The parts of composite controls are published on GTK and Win32 so far.
+  /// The grid's rows are live elements: moving the current row in code is read back as the second row's
+  /// current cell selected, as WinForms' RowHeaderSelect selects it. The parts of composite controls are
+  /// published on GTK and Win32 so far.
   /// </summary>
   [Test]
   public void Moving_the_grids_current_row_selects_that_rows_element() {
@@ -80,9 +81,85 @@ public sealed class AccessibilityTreeTests {
       after = session.Read();
     });
     Assert.That(failure, Is.Null, failure);
-    Assert.That(before?.Find("Row 2")?.States, Does.Not.Contain("selected"), before?.Format());
-    Assert.That(after?.Find("Row 2")?.States, Does.Contain("selected"), after?.Format());
-    Assert.That(after?.Find("Row 1")?.States, Does.Not.Contain("selected"), after?.Format());
+    Assert.That(before?.Find("a2")?.States, Does.Not.Contain("selected"), before?.Format());
+    Assert.That(after?.Find("a2")?.States, Does.Contain("selected"), after?.Format());
+    Assert.That(after?.Find("a1")?.States, Does.Not.Contain("selected"), after?.Format());
+    Assert.That(after?.Find("Row 2")?.States, Does.Not.Contain("selected"), after?.Format());
+  }
+
+  /// <summary>
+  /// #1165: UI Automation reads sibling windows from the top one down, AT-SPI and NSAccessibility from the first added on,
+  /// so what lies on top must not turn the reading order round: it is the order of <see cref="Control.Controls"/> on
+  /// every platform, whether the siblings overlap or not.
+  /// </summary>
+  [Test]
+  public void Siblings_are_read_in_the_order_of_the_collection(
+      [ValueSource(typeof(SiblingOrder), nameof(SiblingOrder.Containers))] string container,
+      [Values(ContainerChildOrder.LastOnTop, ContainerChildOrder.WindowsForms)] ContainerChildOrder order,
+      [Values] bool overlap) {
+    var name = SiblingOrder.ReadingCase(container, order, overlap);
+    AccessibleNode? shown = null, raised = null;
+    if (OperatingSystem.IsMacOS())
+      AccessibilityTreeHost.ShowOnMac(name, (section, process) => {
+        if (section.StartsWith("raised ", StringComparison.Ordinal))
+          raised = AxTreeReader.ReadWindow(process);
+        else
+          shown = AxTreeReader.ReadWindow(process);
+      });
+    else {
+      var (form, last) = SiblingOrder.ReadingForm(name)!.Value;
+      var failure = AccessibilityTreeHost.Run(form, session => {
+        shown = session.Read();
+        session.OnUiThread(last.BringToFront);
+        raised = session.Read();
+      });
+      Assert.That(failure, Is.Null, failure);
+    }
+
+    // With the first on top, the raised one becomes the first; else it is the last already.
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(Names(shown), Is.EqualTo("B0 B1 B2 B3"), shown?.Format());
+      Assert.That(Names(raised), Is.EqualTo(order == ContainerChildOrder.WindowsForms ? "B3 B0 B1 B2" : "B0 B1 B2 B3"), raised?.Format());
+    }
+
+    static string Names(AccessibleNode? tree) => string.Join(' ', (tree?.Format() ?? "").Split('"').Where(static t => t is ['B', >= '0' and <= '9']));
+  }
+
+  /// <summary>
+  /// #1180: on macOS a client reads the value of a native and of a painted control alike, and works both by their actions. A
+  /// disabled button and a label offer none.
+  /// </summary>
+  [Test]
+  public void On_macOS_a_client_works_native_and_painted_controls() {
+    if (!OperatingSystem.IsMacOS())
+      Assert.Ignore("macOS only: AT-SPI and UI Automation are read by the tests of their own backends.");
+
+    AccessibilityTreeHost.ShowOnMac("actions", static (_, process) => {
+      string[] States(string name) => [.. AxTreeReader.ReadWindow(process)?.Find(name)?.States ?? ["not found"]];
+      using (Assert.EnterMultipleScope()) {
+        foreach (var name in (string[])["Native check", "Painted check", "Painted radio", "Switch"]) {
+          Assert.That(States(name), Is.Empty, name + " before");
+          Assert.That(AxTreeReader.Perform(process, name, "AXPress"), Is.Zero, name);
+          Assert.That(States(name), Is.EqualTo((string[])["checked"]), name + " after");
+        }
+
+        foreach (var name in (string[])["Native button", "Painted button"]) {
+          Assert.That(AxTreeReader.Perform(process, name, "AXPress"), Is.Zero, name);
+          Assert.That(AxTreeReader.ValueOf(process, "Status"), Is.EqualTo(name + " clicked"));
+        }
+
+        Assert.That(States("Painted volume"), Is.EqualTo((string[])["value 3"]));
+        Assert.That(AxTreeReader.Perform(process, "Painted volume", "AXIncrement"), Is.Zero);
+        Assert.That(States("Painted volume"), Is.EqualTo((string[])["value 4"]));
+        Assert.That(AxTreeReader.Perform(process, "Painted volume", "AXDecrement"), Is.Zero);
+        Assert.That(States("Painted volume"), Is.EqualTo((string[])["value 3"]));
+        Assert.That(States("Painted size"), Is.EqualTo((string[])["value Large"]));
+
+        Assert.That(States("Painted disabled"), Is.EqualTo((string[])["disabled"]));
+        Assert.That(AxTreeReader.ActionsOf(process, "Painted disabled"), Does.Not.Contain("AXPress"));
+        Assert.That(AxTreeReader.ActionsOf(process, "Status"), Does.Not.Contain("AXPress"));
+      }
+    });
   }
 
   private const string BasicsFirstCaption = "Button + MVVM counter";
@@ -146,11 +223,9 @@ public sealed class AccessibilityTreeTests {
       return read;
 
     var pages = new List<AccessibleNode?>();
-    if (OperatingSystem.IsMacOS()) {
-      var trees = AccessibilityTreeHost.MacGallery();
-      for (var page = 0; trees.TryGetValue("page " + page, out var tree); ++page)
-        pages.Add(tree);
-    } else {
+    if (OperatingSystem.IsMacOS())
+      AccessibilityTreeHost.ShowOnMac("gallery", (_, process) => pages.Add(AxTreeReader.ReadWindow(process)));
+    else {
       var form = new MainForm();
       var failure = AccessibilityTreeHost.Run(form, session => {
         var count = 0;

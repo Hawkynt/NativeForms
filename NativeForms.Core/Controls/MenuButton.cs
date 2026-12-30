@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -20,6 +21,7 @@ public enum MenuButtonDropDirection {
 /// chord (Alt+F by default) open it from the keyboard, Escape closes it and returns the focus here.
 /// Host it on a <see cref="ToolStrip"/> through <see cref="ToolStripControlHost"/>.
 /// </summary>
+[DesignerCategory("Menus and navigation")]
 public class MenuButton : OwnerDrawnControl {
   private const int _GlyphWidth = 14;
   private const int _GlyphGap = 4;
@@ -77,6 +79,9 @@ public class MenuButton : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override bool Focusable => true;
+
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
 
   /// <inheritdoc/>
   private protected override Color FallbackBackColor => this.Parent?.BackColor ?? this.Theme.ControlBackground;
@@ -183,7 +188,7 @@ public class MenuButton : OwnerDrawnControl {
       g.FillRectangle(theme.HeaderBackground, bounds);
 
     if (this.Focused && !open)
-      g.DrawRectangle(theme.Accent, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+      g.DrawRectangle(theme.Accent, new Rectangle(0, 0, this.Width, this.Height));
 
     var color = !this.Enabled ? theme.DisabledText : open ? theme.SelectionText : theme.ControlText;
     if (this.Image is { } image && this.CurrentFrameOf(image) is { } frame) {

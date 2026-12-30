@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -26,6 +27,7 @@ public readonly struct TokenChipStyle {
 /// <see cref="TextBox"/> holds the caret so typing, selection and clipboard stay platform-native.
 /// Used for tags, recipient fields and search scopes.
 /// </summary>
+[DesignerCategory("Text input")]
 public class TokenBox : OwnerDrawnControl {
   private const int _ChipHeight = 20;
   private const int _ChipGapX = 4;
@@ -150,42 +152,71 @@ public class TokenBox : OwnerDrawnControl {
     this.LayoutEditor();
   }
 
-  // Walks the chip flow and returns the rectangle each chip and finally the editor occupy. The caller
-  // supplies a sink for chip rects (or null to only place the editor).
-  private Rectangle FlowLayout(List<Rectangle>? chipRects) {
-    var backend = this.Backend;
-    var font = this.Font;
-    var x = _Inset;
-    var y = _Inset;
-    var right = this.Width - _Inset;
+  /// <summary>
+  /// Walks the chip flow left to right, wrapping rows, one chip per <see cref="Next"/>, then places the
+  /// editor in what is left. A value type over the control's own state, so painting and hit-testing lay
+  /// the chips out without collecting them anywhere.
+  /// </summary>
+  private struct ChipFlow {
+    private readonly List<string> _tokens;
+    private readonly IPlatformBackend? _backend;
+    private readonly Drawing.Font _font;
+    private readonly int _right;
+    private int _x;
+    private int _y;
+    private int _index;
 
-    chipRects?.Clear();
-    for (var i = 0; i < _tokens.Count; ++i) {
-      var textWidth = backend?.MeasureText(_tokens[i], font).Width ?? (_tokens[i].Length * 7);
+    public ChipFlow(TokenBox owner) {
+      _tokens = owner._tokens;
+      _backend = owner.Backend;
+      _font = owner.Font;
+      _right = owner.Width - _Inset;
+      _x = _Inset;
+      _y = _Inset;
+    }
+
+    /// <summary>Places the next chip; <see langword="false"/> once every token has its rectangle.</summary>
+    public bool Next(out Rectangle chip) {
+      var tokens = _tokens;
+      if (_index >= tokens.Count) {
+        chip = default;
+        return false;
+      }
+
+      var text = tokens[_index++];
+      var textWidth = _backend?.MeasureText(text, _font).Width ?? (text.Length * 7);
       var chipWidth = (2 * _ChipPadX) + textWidth + _RemoveZone;
-      if (x + chipWidth > right && x > _Inset) {
+      if (_x + chipWidth > _right && _x > _Inset) {
+        _x = _Inset;
+        _y += _ChipHeight + _ChipGapY;
+      }
+
+      chip = new(_x, _y, chipWidth, _ChipHeight);
+      _x += chipWidth + _ChipGapX;
+      return true;
+    }
+
+    /// <summary>The editor's rectangle after every chip: the rest of the current row, or the next row if
+    /// too little is left.</summary>
+    public Rectangle Editor() {
+      while (this.Next(out _)) { }
+
+      var x = _x;
+      var y = _y;
+      if (_right - x < _EditorMinWidth && x > _Inset) {
         x = _Inset;
         y += _ChipHeight + _ChipGapY;
       }
 
-      chipRects?.Add(new Rectangle(x, y, chipWidth, _ChipHeight));
-      x += chipWidth + _ChipGapX;
+      return new(x, y, Math.Max(_EditorMinWidth, _right - x), _ChipHeight);
     }
-
-    // The editor takes the rest of the current row; if too little is left it drops to the next.
-    if (right - x < _EditorMinWidth && x > _Inset) {
-      x = _Inset;
-      y += _ChipHeight + _ChipGapY;
-    }
-
-    return new Rectangle(x, y, Math.Max(_EditorMinWidth, right - x), _ChipHeight);
   }
 
   private void LayoutEditor() {
     if (!this.IsRealized)
       return;
 
-    _editor.Bounds = this.FlowLayout(null);
+    _editor.Bounds = new ChipFlow(this).Editor();
   }
 
   /// <inheritdoc/>
@@ -194,11 +225,9 @@ public class TokenBox : OwnerDrawnControl {
     var theme = this.Theme;
     g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
 
-    var chips = new List<Rectangle>(_tokens.Count);
-    this.FlowLayout(chips);
+    var flow = new ChipFlow(this);
     var defaultFill = Blend(theme.Accent, theme.FieldBackground, 0.16);
-    for (var i = 0; i < chips.Count; ++i) {
-      var chip = chips[i];
+    for (var i = 0; flow.Next(out var chip); ++i) {
       var style = this.ChipStyleProvider?.Invoke(_tokens[i]) ?? default;
       var fill = style.BackColor ?? defaultFill;
       var ink = style.ForeColor ?? theme.ControlText;
@@ -216,7 +245,7 @@ public class TokenBox : OwnerDrawnControl {
       g.DrawLine(ink, cx - 3, cy + 3, cx + 3, cy - 3);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   /// <inheritdoc/>
@@ -225,10 +254,8 @@ public class TokenBox : OwnerDrawnControl {
     if (e.Button != MouseButtons.Left)
       return;
 
-    var chips = new List<Rectangle>(_tokens.Count);
-    this.FlowLayout(chips);
-    for (var i = 0; i < chips.Count; ++i) {
-      var chip = chips[i];
+    var flow = new ChipFlow(this);
+    for (var i = 0; flow.Next(out var chip); ++i) {
       if (!chip.Contains(e.Location))
         continue;
 
@@ -379,7 +406,7 @@ public class TokenBox : OwnerDrawnControl {
           new Rectangle(row.X + 6, row.Y, row.Width - 12, row.Height), ContentAlignment.MiddleLeft);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, (rows * rowHeight) - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, rows * rowHeight));
   }
 
   private void OnSuggestMouseMove(MouseEventArgs e) {

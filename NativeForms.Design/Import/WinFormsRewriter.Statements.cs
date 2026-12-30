@@ -12,14 +12,13 @@ internal sealed partial class WinFormsRewriter {
     && method.ParameterList.Parameters is [{ Type: PredefinedTypeSyntax { Keyword.RawKind: (int)SyntaxKind.BoolKeyword } }];
 
   public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node) {
-    if (node.ParameterList.Parameters.Any(p => p.Type is { } type && this.SourceType(type) == Forms + ".PaintEventArgs")
-        && node.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().Any(c => this.SourceType(c.Type) is
-          "System.Drawing.Pen" or "System.Drawing.SolidBrush" or "System.Drawing.StringFormat" or "System.Drawing.Drawing2D.GraphicsPath"))
-      return this.KeepOriginal(node, node.Identifier.ValueText, "Port GDI+ drawing to the NativeForms graphics interface.");
-    if (node.ParameterList.Parameters.Any(p => p.Type is { } type && this.SourceType(type) is
-        Forms + ".DataGridViewCellPaintingEventArgs" or Forms + ".DataGridViewCellValueEventArgs" or Forms + ".DataGridViewEditingControlShowingEventArgs"))
-      return this.KeepOriginal(node, node.Identifier.ValueText, "This grid event uses WinForms-specific cell or editor objects.");
-    if (designer && DisposeOverride(node)) {
+    // The grid's paint events carry over (#450); only their GDI+ drawing on e.Graphics needs porting.
+    if (node.ParameterList.Parameters is [.., { Type: { } paintArgs, Identifier.ValueText: var paintName }]
+        && this.SourceType(paintArgs) is Forms + ".DataGridViewCellPaintingEventArgs" or Forms + ".DataGridViewRowPrePaintEventArgs" or Forms + ".DataGridViewRowPostPaintEventArgs"
+        && node.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(a => a.Name.Identifier.ValueText == "Graphics"
+          && a.Expression is IdentifierNameSyntax { Identifier.ValueText: var paintOwner } && paintOwner == paintName))
+      return this.KeepOriginal(node, node.Identifier.ValueText, "Port the GDI+ drawing on the grid paint event's Graphics to the NativeForms graphics interface.");
+    if (designer && DisposeOverride(node) && !this.IsDesignedComponent(node)) {
       this.Record(node, "Dispose", "Run the component cleanup when the form closes or the user control loses its handle.");
       var body = node.Body ?? Block();
       var calls = body.DescendantNodes().OfType<ExpressionStatementSyntax>().Where(s =>
@@ -29,6 +28,13 @@ internal sealed partial class WinFormsRewriter {
         .WithIdentifier(Identifier("DisposeImportedComponents")).WithBody(body.RemoveNodes(calls, SyntaxRemoveOptions.KeepExteriorTrivia))
         .WithExpressionBody(null).WithSemicolonToken(default).WithTriviaFrom(node);
     }
+
+    // An override that draws gets its GDI+ names converted and is still relayed as a custom override.
+    if (this.DrawingMember(node, node.Identifier.ValueText, n => this.CustomOverride(n) ?? base.VisitMethodDeclaration(n)) is { } drawn)
+      return drawn;
+
+    if (this.CustomOverride(node) is { } custom)
+      return custom;
 
     var wasInitializing = _initializing;
     _initializing = designer && node.Identifier.ValueText == "InitializeComponent";
@@ -40,14 +46,42 @@ internal sealed partial class WinFormsRewriter {
   public override SyntaxNode? VisitBlock(BlockSyntax node) {
     var statements = new List<StatementSyntax>();
     var trivia = new SyntaxTriviaList();
+    var styles = _initializing ? this.PlanCellStyles(node.Statements) : null;
+    var suspended = 0;
     foreach (var statement in node.Statements) {
-      var rewritten = this.Statements(statement).ToList();
+      suspended += OwnLayoutSuspension(statement);
+      List<StatementSyntax> rewritten;
+      if (styles is not null && styles.TryGetValue(statement, out var style)) {
+        rewritten = [];
+        if (style is not null) {
+          var parsed = ParseStatement(style);
+          var indent = statement.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia));
+          var leading = statement.GetLeadingTrivia();
+          if (parsed.GetLeadingTrivia().Count > 0)
+            leading = leading.AddRange(parsed.GetLeadingTrivia()).Add(indent);
+          rewritten.Add(parsed.WithLeadingTrivia(leading).WithTrailingTrivia(statement.GetTrailingTrivia()));
+        }
+      } else {
+        rewritten = this.IgnoredFlowBreak(statement) ? [] : this.Statements(statement).ToList();
+        if (_initializing && rewritten.Count != 0)
+          rewritten.AddRange(this.ChartingDefaults(statement));
+        if (rewritten.Count != 0) {
+          rewritten.AddRange(this.ContainerStatements(statement));
+          rewritten.AddRange(this.ChildOrderStatements(statement));
+        }
+      }
+      this.KeepUnreadable(statement, rewritten);
       if (_initializing && statement is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax {
             Left: MemberAccessExpressionSyntax { Expression: var label, Name.Identifier.ValueText: "Click" },
           } subscription } && subscription.IsKind(SyntaxKind.AddAssignmentExpression)
           && this.Owner(label) == "Label" && (_clickableLabels ??= new(StringComparer.Ordinal)).Add(DesignValue.LastIdentifier(label))) {
         this.Record(statement, label + ".Click", "Enable pointer activation on published NativeForms labels.");
         rewritten.Add(ParseStatement($"EnableImportedLabelClicks({label});\n").WithLeadingTrivia(Whitespace("    ")));
+      }
+      if (_initializing && !userControl && suspended <= 0 && rewritten.Count != 0 && node.Parent is MethodDeclarationSyntax
+          && OwnAutoScaleAssignment(statement) is { } scaling) {
+        this.Record(statement, scaling, "Windows Forms scales the form when this is set while its layout is not suspended; the controls and sizes set after it keep their designed pixels.");
+        rewritten.Add(ParseStatement("this.PerformAutoScale();\n").WithLeadingTrivia(statement.GetLeadingTrivia().Where(t => t.IsKind(SyntaxKind.WhitespaceTrivia))));
       }
       if (rewritten.Count == 0) {
         trivia = trivia.AddRange(statement.GetLeadingTrivia()).AddRange(statement.GetTrailingTrivia());
@@ -60,6 +94,10 @@ internal sealed partial class WinFormsRewriter {
       }
       statements.AddRange(rewritten);
     }
+    if (this.SurfaceLocals(node).ToList() is { Count: > 0 } locals) {
+      var indent = node.Statements[0].GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia));
+      statements.InsertRange(0, locals.Select(l => l.WithLeadingTrivia(indent).WithTrailingTrivia(LineFeed)));
+    }
     if (_initializing && _dispose && node.Parent is MethodDeclarationSyntax) {
       var signal = userControl ? "HandleDestroyed" : "FormClosed";
       statements.Add(ParseStatement($"this.{signal} += (_, _) => this.DisposeImportedComponents(true);\n")
@@ -68,6 +106,27 @@ internal sealed partial class WinFormsRewriter {
 
     return node.WithStatements(List(statements)).WithCloseBraceToken(node.CloseBraceToken.WithLeadingTrivia(trivia.AddRange(node.CloseBraceToken.LeadingTrivia)));
   }
+
+  /// <summary>+1 for the form's own <c>SuspendLayout()</c>, -1 for its <c>ResumeLayout(...)</c>, 0 for anything else.</summary>
+  private static int OwnLayoutSuspension(StatementSyntax statement) => statement is ExpressionStatementSyntax {
+    Expression: InvocationExpressionSyntax { Expression: var callee },
+  } && OwnMember(callee) is { } name
+    ? name switch { "SuspendLayout" => 1, "ResumeLayout" => -1, _ => 0 }
+    : 0;
+
+  /// <summary>The name of the form's own <c>AutoScaleDimensions</c> or <c>AutoScaleMode</c> this statement assigns.</summary>
+  private static string? OwnAutoScaleAssignment(StatementSyntax statement) => statement is ExpressionStatementSyntax {
+    Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: var target },
+  } && OwnMember(target) is "AutoScaleDimensions" or "AutoScaleMode"
+    ? OwnMember(target)
+    : null;
+
+  /// <summary>The member name of <c>this.Name</c> or a bare <c>Name</c>; null for a member of anything else.</summary>
+  private static string? OwnMember(ExpressionSyntax expression) => expression switch {
+    MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax, Name.Identifier.ValueText: var name } => name,
+    IdentifierNameSyntax { Identifier.ValueText: var name } => name,
+    _ => null,
+  };
 
   public override SyntaxNode? VisitGlobalStatement(GlobalStatementSyntax node) {
     // A top-level program has no BlockSyntax around Application.Run.
@@ -80,6 +139,14 @@ internal sealed partial class WinFormsRewriter {
   }
 
   public override SyntaxNode? VisitExpressionStatement(ExpressionStatementSyntax node) {
+    // The body of an if or else that is dropped leaves an empty one.
+    if (node.Parent is not (BlockSyntax or GlobalStatementSyntax) && (this.IsDroppedAssignment(node) || this.IsDroppedCall(node)))
+      return Block().WithTriviaFrom(node);
+    // A statement on its own (the body of an if) that a rule turns into several needs a block.
+    if (node.Parent is not (BlockSyntax or GlobalStatementSyntax) && this.TranslateStatement(node) is { } translated)
+      return translated is [var single]
+        ? ParseStatement(single).WithTriviaFrom(node)
+        : Block(translated.Select(s => ParseStatement(s))).NormalizeWhitespace().WithTriviaFrom(node);
     if (node.Parent is BlockSyntax or GlobalStatementSyntax || node.Expression is not InvocationExpressionSyntax {
         Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Run" } run }
         || this.SourceType(run.Expression) != Forms + ".Application")
@@ -93,8 +160,17 @@ internal sealed partial class WinFormsRewriter {
       yield break;
     }
 
+    if (this.IsControlStyle(expression) || this.IsDroppedAssignment(expression) || this.IsDroppedCall(expression))
+      yield break;
+
     if (this.GridStatement(expression.Expression) is { } grid) {
       yield return ParseStatement(grid).WithTriviaFrom(statement);
+      yield break;
+    }
+
+    if (this.ListBindingStatement(expression.Expression) is { } list) {
+      foreach (var line in Expand(statement, list))
+        yield return line;
       yield break;
     }
 
@@ -125,6 +201,11 @@ internal sealed partial class WinFormsRewriter {
         yield break;
       }
 
+      if (DataBindingsAdd(invocation, model) is var (control, arguments) && this.DataBindingStatement(invocation, control, arguments) is { } added) {
+        yield return ParseStatement(added).WithTriviaFrom(statement);
+        yield break;
+      }
+
       if (method == "AddRange" && call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Columns" } columns
           && this.Owner(columns.Expression) == "DataGridView" && invocation.ArgumentList.Arguments is [var array]
           && Elements(array.Expression) is { } elements) {
@@ -139,15 +220,15 @@ internal sealed partial class WinFormsRewriter {
       var type = this.SourceType(creation.Type);
       var field = assignment.Left.ToString();
       if (creation.Initializer is null && this.GridKind(creation.Type) is { } kind) {
-        this.Record(statement, field, $"Create a {kind} column. Set its selector to read the bound model.");
+        this.Record(statement, field, $"Create a {kind} column. It shows its cell of an unbound row; set its selector to read a bound model.");
         foreach (var line in Expand(statement, [
-          $"{field} = new global::Hawkynt.NativeForms.DataGridViewColumn(\"\", static _ => null);",
+          $"{field} = new global::Hawkynt.NativeForms.DataGridViewColumn(\"\");",
           $"{field}.Kind = global::Hawkynt.NativeForms.DataGridViewColumnKind.{kind};",
         ]))
           yield return line;
         yield break;
       }
-      if (type is Forms + ".Timer" or Forms + ".NotifyIcon" or Forms + ".ToolTip" or Forms + ".ContextMenuStrip"
+      if (type is Forms + ".Timer" or Forms + ".NotifyIcon" or Forms + ".ToolTip" or Forms + ".ContextMenuStrip" or Forms + ".ErrorProvider"
           && creation.ArgumentList?.Arguments is [var container] && DesignValue.LastIdentifier(container.Expression) == "components") {
         this.Record(statement, field, "Add to the form's component container.");
         foreach (var line in Expand(statement, [
@@ -157,6 +238,12 @@ internal sealed partial class WinFormsRewriter {
           yield return line;
         yield break;
       }
+    }
+
+    if (this.TranslateStatement(expression) is { } translated) {
+      foreach (var line in Expand(statement, translated))
+        yield return line;
+      yield break;
     }
 
     var result = (StatementSyntax)this.Visit(statement)!;
@@ -172,7 +259,10 @@ internal sealed partial class WinFormsRewriter {
   }
 
   private string? Binding(InvocationExpressionSyntax invocation, ExpressionSyntax target) {
+    // Only the shapes Bind keeps as they are: no formatting, the default update mode.
     if (invocation.ArgumentList.Arguments is not [var to, var source, var from, ..]
+        || invocation.ArgumentList.Arguments.Count > 4
+        || invocation.ArgumentList.Arguments.Count == 4 && !invocation.ArgumentList.Arguments[3].Expression.IsKind(SyntaxKind.FalseLiteralExpression)
         || model.GetConstantValue(to.Expression).Value as string is not { } targetProperty
         || model.GetConstantValue(from.Expression).Value as string is not { } path
         || !CodeNames.IsValid(targetProperty) || !CodeNames.IsValid(path)
@@ -185,8 +275,7 @@ internal sealed partial class WinFormsRewriter {
     if (!CodeNames.IsValid(sourceName) || source.Expression is not (IdentifierNameSyntax or MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax }))
       return null;
 
-    var writes = property.SetMethod?.DeclaredAccessibility == Accessibility.Public && targetProperty is "Text" or "Checked" or "SelectedIndex" or "Value"
-      && !invocation.ArgumentList.Arguments.Any(a => a.Expression.ToString().EndsWith("DataSourceUpdateMode.Never", StringComparison.Ordinal));
+    var writes = property.SetMethod?.DeclaredAccessibility == Accessibility.Public && targetProperty is "Text" or "Checked" or "SelectedIndex" or "Value";
     var binding = new DesignBinding(target.ToString(), targetProperty, sourceName, path, writes ? BindingMode.TwoWay : BindingMode.OneWay,
       sourceType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
     _imports.Add(Components);
@@ -214,7 +303,7 @@ internal sealed partial class WinFormsRewriter {
     "DataGridViewButtonColumn" => "Button",
     "DataGridViewComboBoxColumn" => "ComboBox",
     "DataGridViewLinkColumn" => "Link",
-    "DataGridViewImageColumn" => "MultiImage",
+    "DataGridViewImageColumn" => "Image",
     _ => null,
   };
 }

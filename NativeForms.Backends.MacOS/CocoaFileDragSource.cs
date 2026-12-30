@@ -172,12 +172,8 @@ internal static unsafe partial class CocoaFileDragSource {
         if (item == 0)
           return 0;
 
-        var icon = workspace == 0 ? 0 : CocoaRuntime.SendPointer(workspace, CocoaRuntime.sel_registerName("iconForFile:"), path);
-        CocoaRuntime.SendRectObject(
-            item,
-            CocoaRuntime.sel_registerName("setDraggingFrame:contents:"),
-            new(at.X - 16 + i * 4, at.Y - 16 + i * 4, 32, 32),
-            icon);
+        var icon = i == 0 && HasDragImage ? 0 : workspace == 0 ? 0 : CocoaRuntime.SendPointer(workspace, CocoaRuntime.sel_registerName("iconForFile:"), path);
+        SetFrame(item, at, i, icon);
         CocoaRuntime.SendVoid(items, CocoaRuntime.sel_registerName("addObject:"), item);
         CocoaRuntime.SendVoid(item, CocoaRuntime.sel_registerName("release")); // the array owns it now
       } finally {
@@ -214,16 +210,32 @@ internal static unsafe partial class CocoaFileDragSource {
       if (type != 0)
         CocoaRuntime.SendVoid(type, CocoaRuntime.sel_registerName("release"));
 
-      CocoaRuntime.SendRectObject(
-          item,
-          CocoaRuntime.sel_registerName("setDraggingFrame:contents:"),
-          new(at.X - 16 + i * 4, at.Y - 16 + i * 4, 32, 32),
-          icon);
+      SetFrame(item, at, i, icon);
       CocoaRuntime.SendVoid(items, CocoaRuntime.sel_registerName("addObject:"), item);
       CocoaRuntime.SendVoid(item, CocoaRuntime.sel_registerName("release"));
     }
 
     return items;
+  }
+
+  /// <summary>Whether the source gave a drag image of its own (<see cref="DragDropSession.NativeImage"/>).</summary>
+  private static bool HasDragImage => DragDropSession.NativeImage.Image is CocoaImage { Width: > 0, Height: > 0 };
+
+  /// <summary>
+  /// Places dragging item <paramref name="index"/> at the pointer <paramref name="at"/>: the first shows the source's
+  /// drag image with the pointer at its cursor offset (the view is flipped), every other one <paramref name="icon"/>,
+  /// 32 points square and fanned out.
+  /// </summary>
+  private static void SetFrame(nint item, CocoaRuntime.CGPoint at, int index, nint icon) {
+    var frame = CocoaRuntime.sel_registerName("setDraggingFrame:contents:");
+    if (index == 0 && DragDropSession.NativeImage is { Image: CocoaImage { Width: > 0, Height: > 0 } image } drag
+        && CocoaImage.CreateNSImage(image.Width, image.Height, image.Pixels) is not 0 and var picture) {
+      CocoaRuntime.SendRectObject(item, frame, new(at.X - drag.CursorOffset.X, at.Y - drag.CursorOffset.Y, image.Width, image.Height), picture);
+      CocoaRuntime.SendVoid(picture, CocoaRuntime.sel_registerName("release")); // the item keeps its own
+      return;
+    }
+
+    CocoaRuntime.SendRectObject(item, frame, new(at.X - 16 + index * 4, at.Y - 16 + index * 4, 32, 32), icon);
   }
 
   private static void EnsureClass() {
@@ -256,25 +268,34 @@ internal static unsafe partial class CocoaFileDragSource {
   }
 
   [UnmanagedCallersOnly]
-  private static nuint SourceOperationMask(nint self, nint selector, nint session, nint context)
-      => _sessions.TryGetValue(self, out var state) ? state.Mask : 0;
+  private static nuint SourceOperationMask(nint self, nint selector, nint session, nint context) {
+    try {
+      return _sessions.TryGetValue(self, out var state) ? state.Mask : 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
+  }
 
   [UnmanagedCallersOnly]
   private static void Ended(nint self, nint selector, nint session, CocoaRuntime.CGPoint screenPoint, nuint operation) {
-    if (!_sessions.TryRemove(self, out var state))
-      return;
-
-    // Released once AppKit is done with this callback, not from inside it.
-    CocoaRuntime.SendPointer(self, CocoaRuntime.sel_registerName("autorelease"));
-
-    // A drop fulfils its promises, possibly after this; a drag that ended in nothing never will.
-    if (operation == 0)
-      CocoaFilePromises.Forget(state.Providers);
-
     try {
+      using var held = CocoaLifetime.Hold();
+      if (!_sessions.TryRemove(self, out var state))
+        return;
+
+      // Released once AppKit is done with this callback, not from inside it.
+      CocoaRuntime.SendPointer(self, CocoaRuntime.sel_registerName("autorelease"));
+
+      // A drop fulfils its promises, possibly after this; a drag that ended in nothing never will.
+      if (operation == 0)
+        CocoaFilePromises.Forget(state.Providers);
+
       state.Completed(ToEffects(operation) & state.Allowed);
-    } catch {
-      // An exception must not unwind into AppKit's frames.
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
     }
   }
 }

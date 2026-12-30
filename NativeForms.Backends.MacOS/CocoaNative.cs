@@ -23,6 +23,11 @@ internal static partial class CocoaNative {
   private const string _CoreFoundation = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation";
   private const string _CoreGraphics = "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics";
   private const string _CoreText = "/System/Library/Frameworks/CoreText.framework/CoreText";
+  private const string _AppKit = "/System/Library/Frameworks/AppKit.framework/AppKit";
+
+  /// <summary>Plays the system alert sound.</summary>
+  [LibraryImport(_AppKit)]
+  internal static partial void NSBeep();
 
   /// <summary>Value of <c>kCFStringEncodingUTF16</c> in the host's byte order.</summary>
   private const uint _Utf16 = 0x0100;
@@ -34,6 +39,14 @@ internal static partial class CocoaNative {
 
   [LibraryImport(_CoreFoundation)]
   internal static partial void CFRelease(nint handle);
+
+  /// <summary>How many bytes a <c>CFData</c> holds.</summary>
+  [LibraryImport(_CoreFoundation)]
+  internal static partial nint CFDataGetLength(nint data);
+
+  /// <summary>The bytes of a <c>CFData</c>, valid while it lives.</summary>
+  [LibraryImport(_CoreFoundation)]
+  internal static partial nint CFDataGetBytePtr(nint data);
 
   [LibraryImport(_CoreFoundation)]
   private static partial nint CFDictionaryCreate(nint allocator, nint[] keys, nint[] values, nint count, nint keyCallbacks, nint valueCallbacks);
@@ -49,6 +62,24 @@ internal static partial class CocoaNative {
   /// </remarks>
   internal static nint CreateDictionary(nint[] keys, nint[] values)
       => CFDictionaryCreate(0, keys, values, keys.Length, 0, 0);
+
+  /// <summary>
+  /// A dictionary that retains its keys and values (<c>kCFTypeDictionaryKeyCallBacks</c>,
+  /// <c>kCFTypeDictionaryValueCallBacks</c>), for one handed to a framework that may keep it past the call;
+  /// zero when CoreFoundation's callbacks cannot be found.
+  /// </summary>
+  internal static nint CreateRetainingDictionary(nint[] keys, nint[] values)
+      => NativeLibrary.TryLoad(_CoreFoundation, out var library)
+          && NativeLibrary.TryGetExport(library, "kCFTypeDictionaryKeyCallBacks", out var keyCallbacks)
+          && NativeLibrary.TryGetExport(library, "kCFTypeDictionaryValueCallBacks", out var valueCallbacks)
+          ? CFDictionaryCreate(0, keys, values, keys.Length, keyCallbacks, valueCallbacks)
+          : 0;
+
+  /// <summary>A <c>CFNumber</c> (toll-free an <c>NSNumber</c>) holding <paramref name="value"/>; release it with <see cref="CFRelease"/>.</summary>
+  internal static nint CreateNumber(long value) => CFNumberCreate(0, 4 /* kCFNumberSInt64Type */, value);
+
+  [LibraryImport(_CoreFoundation)]
+  private static partial nint CFNumberCreate(nint allocator, nint type, in long value);
 
   [LibraryImport(_CoreFoundation)]
   private static partial nint CFAttributedStringCreate(nint allocator, nint text, nint attributes);
@@ -92,6 +123,10 @@ internal static partial class CocoaNative {
   [LibraryImport(_CoreGraphics)]
   internal static partial uint CGMainDisplayID();
 
+  /// <summary>Moves the pointer to a point in global display space (top-left origin of the main display); 0 is success.</summary>
+  [LibraryImport(_CoreGraphics)]
+  internal static partial int CGWarpMouseCursorPosition(CocoaRuntime.CGPoint point);
+
   [LibraryImport(_CoreGraphics)]
   internal static partial nint CGDisplayPixelsWide(uint display);
 
@@ -104,6 +139,7 @@ internal static partial class CocoaNative {
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextRestoreGState(nint context);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextTranslateCTM(nint context, double tx, double ty);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextScaleCTM(nint context, double sx, double sy);
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextRotateCTM(nint context, double angle);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextSetRGBFillColor(nint context, double r, double g, double b, double a);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextSetRGBStrokeColor(nint context, double r, double g, double b, double a);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextSetLineWidth(nint context, double width);
@@ -118,11 +154,16 @@ internal static partial class CocoaNative {
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextAddLineToPoint(nint context, double x, double y);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextStrokePath(nint context);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextFillPath(nint context);
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextEOFillPath(nint context);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextClosePath(nint context);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextAddCurveToPoint(nint context, double cp1x, double cp1y, double cp2x, double cp2y, double x, double y);
   [LibraryImport(_CoreGraphics)] internal static unsafe partial void CGContextSetLineDash(nint context, double phase, double* lengths, nuint count);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextAddArcToPoint(nint context, double x1, double y1, double x2, double y2, double radius);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextDrawImage(nint context, CocoaRuntime.CGRect rect, nint image);
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextDrawTiledImage(nint context, CocoaRuntime.CGRect rect, nint image);
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextClip(nint context);
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextEOClip(nint context);
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextConcatCTM(nint context, CGAffineTransform transform);
 
   /// <summary>Maps a size from user space to device space: the points-to-pixels factor a context draws at.</summary>
   [LibraryImport(_CoreGraphics)] internal static partial CocoaRuntime.CGSize CGContextConvertSizeToDeviceSpace(nint context, CocoaRuntime.CGSize size);
@@ -142,6 +183,10 @@ internal static partial class CocoaNative {
   }
 
   // --- CoreText -------------------------------------------------------------------------------
+
+  /// <summary>A table of the font's file as a <c>CFData</c> the caller releases, by its tag with the first letter highest; null when it has none.</summary>
+  [LibraryImport(_CoreText)]
+  internal static partial nint CTFontCopyTable(nint font, uint table, uint options);
 
   [LibraryImport(_CoreText)]
   internal static partial nint CTFontCreateWithName(nint name, double size, nint matrix);
@@ -227,7 +272,7 @@ internal static partial class CocoaNative {
   /// glyphs into wedges.
   /// </remarks>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct CGAffineTransform {
+  internal partial struct CGAffineTransform {
     public double A, B, C, D, Tx, Ty;
   }
 

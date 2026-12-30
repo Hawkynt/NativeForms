@@ -186,7 +186,7 @@ internal static class ScrollBarRenderer {
   /// </summary>
   private static bool PaintParts(IGraphics g, Rectangle bounds, bool vertical, int minimum, int maximum, int value, int largeChange, ScrollBarPart pressed) {
     var channelPressed = pressed is ScrollBarPart.DecreaseChannel or ScrollBarPart.IncreaseChannel;
-    if (!g.DrawThemePart(
+    if (!g.TryDrawThemePart(
             vertical ? ThemePart.ScrollBarTrackVertical : ThemePart.ScrollBarTrackHorizontal,
             channelPressed ? ThemePartState.Pressed : ThemePartState.Normal,
             bounds))
@@ -194,18 +194,18 @@ internal static class ScrollBarRenderer {
 
     // Nothing to scroll: the platform greys the arrows, so the painted twin does too.
     var idle = maximum <= minimum ? ThemePartState.Disabled : ThemePartState.Normal;
-    g.DrawThemePart(
+    g.TryDrawThemePart(
         vertical ? ThemePart.ScrollBarArrowUp : ThemePart.ScrollBarArrowLeft,
         pressed == ScrollBarPart.DecreaseArrow ? ThemePartState.Pressed : idle,
         DecreaseArrowRect(bounds, vertical));
-    g.DrawThemePart(
+    g.TryDrawThemePart(
         vertical ? ThemePart.ScrollBarArrowDown : ThemePart.ScrollBarArrowRight,
         pressed == ScrollBarPart.IncreaseArrow ? ThemePartState.Pressed : idle,
         IncreaseArrowRect(bounds, vertical));
 
     var thumb = ThumbRect(bounds, vertical, minimum, maximum, value, largeChange);
     if ((vertical ? thumb.Height : thumb.Width) > 0)
-      g.DrawThemePart(
+      g.TryDrawThemePart(
           vertical ? ThemePart.ScrollBarThumbVertical : ThemePart.ScrollBarThumbHorizontal,
           pressed == ScrollBarPart.Thumb ? ThemePartState.Pressed : ThemePartState.Normal,
           thumb);
@@ -222,8 +222,8 @@ internal static class ScrollBarRenderer {
   /// <summary>Paints a container's bar (trough plus proportional thumb) into <paramref name="track"/>.</summary>
   public static void Paint(IGraphics g, ITheme theme, Rectangle track, bool vertical, int extent, int viewport, int position) {
     var thumb = GetThumb(track, vertical, extent, viewport, position);
-    if (g.DrawThemePart(vertical ? ThemePart.ScrollBarTrackVertical : ThemePart.ScrollBarTrackHorizontal, ThemePartState.Normal, track)) {
-      g.DrawThemePart(vertical ? ThemePart.ScrollBarThumbVertical : ThemePart.ScrollBarThumbHorizontal, ThemePartState.Normal, thumb);
+    if (g.TryDrawThemePart(vertical ? ThemePart.ScrollBarTrackVertical : ThemePart.ScrollBarTrackHorizontal, ThemePartState.Normal, track)) {
+      g.TryDrawThemePart(vertical ? ThemePart.ScrollBarThumbVertical : ThemePart.ScrollBarThumbHorizontal, ThemePartState.Normal, thumb);
       return;
     }
 

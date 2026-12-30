@@ -31,8 +31,8 @@ internal static unsafe partial class CocoaPointerTarget {
   /// <summary>Which peer a target speaks for, by target pointer.</summary>
   private static readonly ConcurrentDictionary<nint, CocoaControlPeer> _peers = new();
 
-  /// <summary>The target watching a widget, by view pointer — so one is installed once.</summary>
-  private static readonly ConcurrentDictionary<nint, nint> _targetsByView = new();
+  /// <summary>The target and its tracking area on a widget and the peer they are for, by view pointer — so one is installed once.</summary>
+  private static readonly ConcurrentDictionary<nint, (CocoaControlPeer Peer, nint Target, nint Area)> _targetsByView = new();
 
   /// <summary>Starts reporting the pointer over <paramref name="peer"/>'s widget, if it is not already.</summary>
   internal static void Track(CocoaControlPeer peer) {
@@ -50,7 +50,6 @@ internal static unsafe partial class CocoaPointerTarget {
       return;
 
     _peers[target] = peer;
-    _targetsByView[view] = target;
 
     // NSTrackingMouseEnteredAndExited | NSTrackingMouseMoved | NSTrackingActiveAlways |
     // NSTrackingInVisibleRect — the same set the canvas asks for, and for the same reasons.
@@ -66,14 +65,23 @@ internal static unsafe partial class CocoaPointerTarget {
             0)
         : 0;
 
+    _targetsByView[view] = (peer, target, area);
     if (area != 0)
       CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("addTrackingArea:"), area);
   }
 
-  /// <summary>Drops a disposed widget's target, so the map does not hold its peer alive.</summary>
-  internal static void Forget(nint view) {
-    if (view != 0 && _targetsByView.TryRemove(view, out var target))
-      _peers.TryRemove(target, out _);
+  /// <summary>Drops and releases what watched <paramref name="peer"/>'s widget, unless the view's address is another peer's by now; answers whether it was watched.</summary>
+  internal static bool Forget(nint view, CocoaControlPeer peer) {
+    if (view == 0 || !_targetsByView.TryGetValue(view, out var tracked) || tracked.Peer != peer || !_targetsByView.TryRemove(view, out _))
+      return false;
+
+    _peers.TryRemove(tracked.Target, out _);
+    if (tracked.Area != 0)
+      CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("removeTrackingArea:"), tracked.Area);
+
+    CocoaLifetime.Release(tracked.Area);
+    CocoaLifetime.Release(tracked.Target); // after the area, which does not keep its owner alive
+    return true;
   }
 
   private static void EnsureClass() {
@@ -103,16 +111,28 @@ internal static unsafe partial class CocoaPointerTarget {
 
   [UnmanagedCallersOnly]
   private static void Moved(nint self, nint selector, nint theEvent) {
-    if (!_peers.TryGetValue(self, out var peer))
-      return;
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (!_peers.TryGetValue(self, out var peer))
+        return;
 
-    var at = CocoaCanvasPeer.LocationOf(peer.Handle, theEvent);
-    peer.RaisePointerMove(at.X, at.Y);
+      var at = CocoaCanvasPeer.LocationOf(peer.Handle, theEvent);
+      peer.RaisePointerMove(at.X, at.Y);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]
   private static void Exited(nint self, nint selector, nint theEvent) {
-    if (_peers.TryGetValue(self, out var peer))
-      peer.RaisePointerLeave();
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (_peers.TryGetValue(self, out var peer))
+        peer.RaisePointerLeave();
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 }

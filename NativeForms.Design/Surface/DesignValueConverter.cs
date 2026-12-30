@@ -85,8 +85,16 @@ public static class DesignValueConverter {
           _ => null,
         };
 
+      case ObjectCreationExpressionSyntax creation when DesignValue.LastIdentifier(creation.Type) == "DataGridViewCellStyle":
+        return CellStyle(creation.Initializer);
+
       case ObjectCreationExpressionSyntax { ArgumentList: { } list } creation:
         return Construct(DesignValue.LastIdentifier(creation.Type), list.Arguments);
+
+      case ArrayCreationExpressionSyntax { Initializer: { } strings } when expected == typeof(string[]):
+        return strings.Expressions.Select(static e => e is LiteralExpressionSyntax { Token.Value: string text } ? text : null).ToArray() is var lines && !lines.Contains(null)
+            ? lines
+            : null;
 
       default:
         return null;
@@ -127,8 +135,39 @@ public static class DesignValueConverter {
       ("Rectangle", 4) => new Rectangle(a[0], a[1], a[2], a[3]),
       ("Padding", 1) => new Padding(a[0]),
       ("Padding", 4) => new Padding(a[0], a[1], a[2], a[3]),
+      ("LinkArea", 2) => new LinkArea(a[0], a[1]),
       _ => null,
     };
+  }
+
+  /// <summary>Builds a cell style from its object initializer, member by member.</summary>
+  private static DataGridViewCellStyle? CellStyle(InitializerExpressionSyntax? initializer) {
+    var style = new DataGridViewCellStyle();
+    foreach (var expression in initializer?.Expressions ?? default) {
+      if (expression is not AssignmentExpressionSyntax { Left: IdentifierNameSyntax name, Right: var value })
+        return null;
+
+      switch (name.Identifier.ValueText) {
+        case "BackColor": style.BackColor = Required<Color>(value); break;
+        case "ForeColor": style.ForeColor = Required<Color>(value); break;
+        case "SelectionBackColor": style.SelectionBackColor = Required<Color>(value); break;
+        case "SelectionForeColor": style.SelectionForeColor = Required<Color>(value); break;
+        case "Alignment": style.Alignment = Required<Drawing.ContentAlignment>(value); break;
+        case "WrapMode": style.WrapMode = Required<DataGridViewTriState>(value); break;
+        case "Padding": style.Padding = Required<Padding>(value); break;
+        case "Font": style.Font = Required<Drawing.Font>(value); break;
+        case "Format": style.Format = Evaluate(value, typeof(string)) as string ?? string.Empty; break;
+        case "NullValue": style.NullValue = Evaluate(value, typeof(object)); break;
+        case "DataSourceNullValue": style.DataSourceNullValue = Evaluate(value, typeof(object)); break;
+        case "Tag": style.Tag = Evaluate(value, typeof(object)); break;
+        default: return null;
+      }
+    }
+
+    return style;
+
+    static T Required<T>(ExpressionSyntax value) where T : struct
+      => Evaluate(value, typeof(T)) is { } evaluated && Coerce(evaluated, typeof(T)) is T typed ? typed : throw new FormatException();
   }
 
   private static int[] Arguments(SeparatedSyntaxList<ArgumentSyntax> arguments) {

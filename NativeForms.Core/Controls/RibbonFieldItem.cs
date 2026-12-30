@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms;
 /// the expanded ribbon, a collapsed group's flyout and the minimized tab flyout — which a hosted
 /// native control (<see cref="RibbonHostItem"/>) cannot follow into a popup.
 /// </remarks>
-public abstract class RibbonFieldItem : RibbonItem {
+public abstract partial class RibbonFieldItem : RibbonItem {
   /// <summary>Creates a field, one stacked row tall.</summary>
   private protected RibbonFieldItem() => this.ItemSize = RibbonItemSize.Small;
 

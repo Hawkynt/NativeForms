@@ -10,8 +10,10 @@ namespace Hawkynt.NativeForms;
 /// <remarks>
 /// A typed edit is committed at the base class's commit points (before a step, on focus loss): the
 /// text is matched case-insensitively against <see cref="Items"/> — a hit selects that item and
-/// normalizes the casing, a miss reverts the editor to the current item.
+/// normalizes the casing, a miss reverts the editor to the current item. While
+/// <see cref="UpDownBase.ReadOnly"/>, typing a letter or digit selects the next item starting with it.
 /// </remarks>
+[DesignerCategory("Text input")]
 public class DomainUpDown : UpDownBase {
   private int _selectedIndex = -1;
 
@@ -26,6 +28,22 @@ public class DomainUpDown : UpDownBase {
 
   /// <summary>Whether stepping past either end wraps around to the other.</summary>
   public bool Wrap { get; set; }
+
+  /// <summary>
+  /// Whether the items are kept in culture order: turning it on sorts them, and while it is on every
+  /// added or replaced item moves to its place. The selection stays on the same item.
+  /// </summary>
+  public bool Sorted {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      if (value)
+        ItemSorting.SortAll(this.Items, static item => item);
+    }
+  }
 
   /// <summary>The selected item's index, or -1 for none. Setting it mirrors the item into the
   /// editor and raises <see cref="SelectedItemChanged"/> when the value actually changes.</summary>
@@ -54,6 +72,11 @@ public class DomainUpDown : UpDownBase {
   /// <summary>Raises <see cref="SelectedItemChanged"/>.</summary>
   protected virtual void OnSelectedItemChanged(EventArgs e) => this.SelectedItemChanged?.Invoke(this, e);
 
+  /// <summary>WinForms' (non-virtual) shape: raises the change through <see cref="OnSelectedItemChanged(EventArgs)"/>, for subclasses that call it.</summary>
+  /// <param name="source">The control whose selection changed; unused, as in WinForms.</param>
+  /// <param name="e">The event arguments.</param>
+  protected void OnSelectedItemChanged(object? source, EventArgs e) => this.OnSelectedItemChanged(e);
+
   /// <inheritdoc/>
   public override void UpButton() {
     this.CommitEdit();
@@ -64,6 +87,44 @@ public class DomainUpDown : UpDownBase {
   public override void DownButton() {
     this.CommitEdit();
     this.MoveSelection(+1);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>While <see cref="UpDownBase.ReadOnly"/>, a letter or digit key selects the next item
+  /// (after the selected one, wrapping around) whose text starts with that character, as in Windows Forms.</remarks>
+  protected override void OnKeyDown(KeyEventArgs e) {
+    if (this.ReadOnly && !e.Control && !e.Alt && KeyCharacter(e.KeyCode) is { } character) {
+      var match = this.IndexStartingWith(character, _selectedIndex + 1);
+      if (match >= 0)
+        this.SelectedIndex = match;
+
+      e.Handled = true;
+      return;
+    }
+
+    base.OnKeyDown(e);
+  }
+
+  /// <summary>The letter or digit a key types, or <see langword="null"/> for any other key.</summary>
+  private static char? KeyCharacter(Keys key) => key switch {
+    >= Keys.A and <= Keys.Z => (char)('A' + (key - Keys.A)),
+    >= Keys.D0 and <= Keys.D9 => (char)('0' + (key - Keys.D0)),
+    >= Keys.NumPad0 and <= Keys.NumPad9 => (char)('0' + (key - Keys.NumPad0)),
+    _ => null,
+  };
+
+  /// <summary>The first item from <paramref name="start"/> on, wrapping around, whose text starts with
+  /// <paramref name="character"/> in any case; -1 for none.</summary>
+  private int IndexStartingWith(char character, int start) {
+    var count = this.Items.Count;
+    for (var i = 0; i < count; ++i) {
+      var index = (start + i) % count;
+      var item = this.Items[index];
+      if (item.Length > 0 && char.ToUpperInvariant(item[0]) == char.ToUpperInvariant(character))
+        return index;
+    }
+
+    return -1;
   }
 
   /// <inheritdoc/>
@@ -104,6 +165,10 @@ public class DomainUpDown : UpDownBase {
   private void OnItemsListChanged(object? sender, ListChangedEventArgs e) {
     var changed = false;
     switch (e.ChangeType) {
+      case ListChangeType.Moved:
+        _selectedIndex = ListBox.MovedIndex(_selectedIndex, e.OldIndex, e.Index);
+        break;
+
       case ListChangeType.Added:
         if (_selectedIndex >= e.Index)
           ++_selectedIndex;
@@ -127,10 +192,40 @@ public class DomainUpDown : UpDownBase {
         break;
     }
 
-    if (!changed)
-      return;
+    if (changed) {
+      this.UpdateEditText();
+      this.OnSelectedItemChanged(EventArgs.Empty);
+    }
 
-    this.UpdateEditText();
-    this.OnSelectedItemChanged(EventArgs.Empty);
+    if (this.Sorted && e.ChangeType is ListChangeType.Added or ListChangeType.Replaced)
+      ItemSorting.Place(this.Items, e.Index, static item => item);
+  }
+
+  /// <summary>
+  /// The element of one entry of <see cref="Items"/>: a list item named (and valued) by its text, a child of
+  /// <paramref name="parent"/>, as Windows Forms' <c>DomainUpDown.DomainItemAccessibleObject</c>.
+  /// </summary>
+  /// <param name="name">The entry's text.</param>
+  /// <param name="parent">The element it is a child of: the up-down control's.</param>
+  public class DomainItemAccessibleObject(string? name, AccessibleObject parent) : AccessibleObject {
+    private string? _name = name;
+
+    /// <inheritdoc/>
+    public override string? Name {
+      get => _name;
+      set => _name = value;
+    }
+
+    /// <inheritdoc/>
+    public override AccessibleObject Parent { get; } = parent;
+
+    /// <inheritdoc/>
+    public override AccessibleRole Role => AccessibleRole.ListItem;
+
+    /// <inheritdoc/>
+    public override AccessibleStates State => AccessibleStates.Selectable;
+
+    /// <inheritdoc/>
+    public override string? Value => _name;
   }
 }

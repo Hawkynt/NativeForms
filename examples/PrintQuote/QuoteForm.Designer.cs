@@ -152,6 +152,9 @@ partial class QuoteForm {
     this.estimate.Size = new Size(596, 79);
     this.estimate.TabIndex = 11;
     this.estimate.BackColor = Color.FromArgb(225, 242, 242);
+    this.estimate.BorderStyle = BorderStyle.FixedSingle;
+    this.estimate.Margin = new Padding(0, 8, 0, 8);
+    this.estimate.Padding = new Padding(15, 9, 15, 9);
 
     // totalLabel
     this.totalLabel.Location = new Point(16, 10);
@@ -182,12 +185,14 @@ partial class QuoteForm {
     this.reset.Size = new Size(108, 36);
     this.reset.Text = "Reset";
     this.reset.TabIndex = 12;
+    this.reset.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
 
     // copyQuote
     this.copyQuote.Location = new Point(474, 373);
     this.copyQuote.Size = new Size(146, 36);
     this.copyQuote.Text = "Copy quote";
     this.copyQuote.TabIndex = 13;
+    this.copyQuote.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
 
     // QuoteForm
     this.ClientSize = new Size(644, 432);

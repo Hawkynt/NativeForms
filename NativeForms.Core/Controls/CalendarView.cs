@@ -29,7 +29,8 @@ namespace Hawkynt.NativeForms;
 /// a hover, a focus change or a vertical scroll all repaint allocation-free.
 /// </para>
 /// </remarks>
-public class CalendarView : OwnerDrawnControl {
+[DesignerCategory("Date and time")]
+public partial class CalendarView : OwnerDrawnControl {
   private const int _GutterWidth = 52;
   private const int _ChipPadding = 3;
   private const int _AllDayMaxRows = 3;
@@ -42,7 +43,7 @@ public class CalendarView : OwnerDrawnControl {
   /// occupies and its pre-formatted chip caption. Timed boxes carry a content-space y (translated by
   /// the scroll offset when painted); fixed boxes (the all-day band, month chips) carry an absolute
   /// client rectangle. The caption is built here, on rebuild, never on the paint path.</summary>
-  private struct ApptBox {
+  private partial struct ApptBox {
     public int Index;
     public Rectangle Rect;
     public bool Timed;
@@ -789,7 +790,7 @@ public class CalendarView : OwnerDrawnControl {
     else
       this.PaintTimeGrid(g, theme);
 
-    g.DrawRectangle(theme.Border, new(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new(0, 0, this.Width, this.Height));
   }
 
   private void PaintTimeGrid(IGraphics g, ITheme theme) {
@@ -1013,9 +1014,9 @@ public class CalendarView : OwnerDrawnControl {
     g.PopClip();
 
     if (selected)
-      g.DrawRectangle(theme.Accent, new(rect.X, rect.Y, rect.Width - 1, rect.Height - 1), 2);
+      g.DrawRectangle(theme.Accent, rect, 2);
     else
-      g.DrawRectangle(Blend(accent, theme.Border), new(rect.X, rect.Y, rect.Width - 1, rect.Height - 1));
+      g.DrawRectangle(Blend(accent, theme.Border), rect);
   }
 
   /// <summary>A tiny padlock glyph — a shackle arc over a body — drawn from primitives so it costs no
@@ -1046,7 +1047,7 @@ public class CalendarView : OwnerDrawnControl {
       g.PopClip();
     }
 
-    g.DrawRectangle(_moveAccent, new(rect.X, rect.Y, rect.Width - 1, rect.Height - 1), 2);
+    g.DrawRectangle(_moveAccent, rect, 2);
   }
 
   private void PaintScrollBar(IGraphics g, ITheme theme) {
@@ -1635,7 +1636,7 @@ public class CalendarView : OwnerDrawnControl {
   }
 
   /// <summary>Orders appointments by start instant for the snapshot's binary-search window.</summary>
-  private sealed class AppointmentStartComparer : IComparer<Appointment> {
+  private sealed partial class AppointmentStartComparer : IComparer<Appointment> {
     public static readonly AppointmentStartComparer Instance = new();
 
     public int Compare(Appointment x, Appointment y) => x.Start.CompareTo(y.Start);

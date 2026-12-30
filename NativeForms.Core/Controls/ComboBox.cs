@@ -15,13 +15,23 @@ namespace Hawkynt.NativeForms;
 /// field area for free-text editing. Items are arbitrary objects; text, icon and value come from
 /// reflection-free selector delegates, so binding stays trim/AOT-safe.
 /// </summary>
-public class ComboBox : OwnerDrawnControl {
+[DesignerCategory("Common controls")]
+public partial class ComboBox : ListControl, ITextEditorHost {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.ComboBox;
+
+  internal override string? AccessibleValueText => this.Text;
+
+  internal override bool HasAccessiblePress => true;
+
+  internal override void PressAccessible() => this.DroppedDown = !this.DroppedDown;
 
   private int _selectedIndex = -1;
   private bool _droppedDown;
   private bool _focused;
+
+  /// <summary>Whether the character being delivered was typed into the editor, which is text and no list search.</summary>
+  private bool _editorTyping;
 
   private IPopupPeer? _popup;
 
@@ -53,10 +63,7 @@ public class ComboBox : OwnerDrawnControl {
   private string _typedText = string.Empty;
 
   /// <summary>Creates a combo box in the closed, non-editable <see cref="ComboBoxStyle.DropDownList"/> style.</summary>
-  public ComboBox() {
-    this.Items = new();
-    this.Items.ListChanged += this.OnItemsListChanged;
-  }
+  public ComboBox() => this.Items.ListChanged += this.OnItemsListChanged;
 
   /// <summary>An unset <see cref="Control.BackColor"/> resolves to the theme's field background.</summary>
   private protected override Color FallbackBackColor => this.Theme.FieldBackground;
@@ -64,14 +71,17 @@ public class ComboBox : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override bool UsesFieldColors => true;
 
-  /// <summary>The items offered by the drop-down. Mutating this collection repaints the control.</summary>
-  public ObservableList<object?> Items { get; }
-
   /// <summary>Produces the display text for an item. Defaults to <c>ToString()</c>.</summary>
-  public Func<object?, string> DisplaySelector {
+  public override Func<object?, string> DisplaySelector {
     get => field;
     set {
       field = value ?? (static item => item?.ToString() ?? string.Empty);
+      if (_extras is { Sorted: true })
+        this.SortItems(); // the order is by display text, so new text is a new order
+      else if (_native is { } peer)
+        this.PushNativeItems(peer); // the widget shows its own copy of the texts
+
+      this.PushSelectionIntoEditor();
       this.Invalidate();
     }
   } = static item => item?.ToString() ?? string.Empty;
@@ -117,10 +127,6 @@ public class ComboBox : OwnerDrawnControl {
     }
   }
 
-  /// <summary>Optional selector producing the binding value of an item, the reflection-free stand-in
-  /// for <c>ValueMember</c>; <see langword="null"/> makes the item its own value.</summary>
-  public Func<object?, object?>? ValueSelector { get; set; }
-
   /// <summary>
   /// How the field presents itself: closed and owner-painted (<see cref="ComboBoxStyle.DropDownList"/>,
   /// the default) or editable through a hosted native <see cref="TextBox"/>
@@ -144,6 +150,7 @@ public class ComboBox : OwnerDrawnControl {
 
       this.ReconsiderPromotion();
       this.Invalidate();
+      this.OnDropDownStyleChanged(EventArgs.Empty);
     }
   } = ComboBoxStyle.DropDownList;
 
@@ -170,10 +177,11 @@ public class ComboBox : OwnerDrawnControl {
   /// by narrowing the drop-down to the matches (<see cref="AutoCompleteMode.Suggest"/>), or both.
   /// </summary>
   /// <remarks>
-  /// The candidates are the combo's own items — Windows Forms' <c>AutoCompleteSource.ListItems</c> —
-  /// because committing a suggestion sets <see cref="SelectedIndex"/>, and a candidate from anywhere
-  /// else has no index to commit. A <see cref="ComboBoxStyle.DropDownList"/> combo ignores this: with
-  /// no editor there is nothing to complete, and typing already cycles through the matching items.
+  /// The candidates come from <see cref="AutoCompleteSource"/>: the combo's own items by default, where
+  /// committing a suggestion sets <see cref="SelectedIndex"/>; a suggestion from anywhere else sets the
+  /// text, and selects the item with exactly that text if there is one. A
+  /// <see cref="ComboBoxStyle.DropDownList"/> combo ignores this: with no editor there is nothing to
+  /// complete, and typing already cycles through the matching items.
   /// </remarks>
   public AutoCompleteMode AutoCompleteMode {
     get => field;
@@ -195,7 +203,7 @@ public class ComboBox : OwnerDrawnControl {
 
   /// <summary>The selected item's index, or -1 for none. Setting it repaints and raises
   /// <see cref="SelectedIndexChanged"/> when the value actually changes.</summary>
-  public int SelectedIndex {
+  public override int SelectedIndex {
     get => _selectedIndex;
     set {
       var clamped = value < -1 || value >= this.Items.Count ? -1 : value;
@@ -206,41 +214,22 @@ public class ComboBox : OwnerDrawnControl {
       _native?.SetSelectedIndex(clamped);
       this.PushSelectionIntoEditor();
       this.Invalidate();
+      this.OnSelectedItemChanged(EventArgs.Empty);
       this.OnSelectedIndexChanged(EventArgs.Empty);
     }
   }
+
+  /// <summary>
+  /// Called when code sets <see cref="SelectedIndex"/> (or <see cref="SelectedItem"/>) to another item, just before
+  /// <see cref="OnSelectedIndexChanged"/>, as in WinForms; a choice in the list raises only the latter.
+  /// </summary>
+  protected virtual void OnSelectedItemChanged(EventArgs e) { }
 
   /// <summary>The selected item, or <see langword="null"/> for none.</summary>
   public object? SelectedItem {
     get => _selectedIndex >= 0 ? this.Items[_selectedIndex] : null;
     set => this.SelectedIndex = value is null ? -1 : this.Items.IndexOf(value);
   }
-
-  /// <summary>
-  /// The selected item's binding value — <see cref="ValueSelector"/> applied to
-  /// <see cref="SelectedItem"/>, or the item itself without a selector. Assigning selects the first
-  /// item whose value <see cref="object.Equals(object?, object?)"/> the given one (none clears the
-  /// selection), closing the classic <c>ValueMember</c>/<c>SelectedValue</c> loop without reflection.
-  /// </summary>
-  public object? SelectedValue {
-    get {
-      var item = this.SelectedItem;
-      return _selectedIndex < 0 ? null : this.ValueSelector is { } selector ? selector(item) : item;
-    }
-    set {
-      var selector = this.ValueSelector;
-      for (var i = 0; i < this.Items.Count; ++i) {
-        var item = this.Items[i];
-        if (Equals(selector is null ? item : selector(item), value)) {
-          this.SelectedIndex = i;
-          return;
-        }
-      }
-
-      this.SelectedIndex = -1;
-    }
-  }
-
 
   /// <summary>
   /// Replaces the items from a sequence and resolves <paramref name="displayMember"/> and
@@ -252,13 +241,13 @@ public class ComboBox : OwnerDrawnControl {
   /// so they are ordinary property reads by the time anything runs and survive trimming and NativeAOT.
   /// A name the type does not have throws here, at the call, rather than yielding blank rows later.
   /// Passing <see langword="null"/> for a member leaves the corresponding selector alone, so this
-  /// composes with <see cref="DisplaySelector"/> and <see cref="ValueSelector"/> rather than replacing
+  /// composes with <see cref="DisplaySelector"/> and <see cref="ListControl.ValueSelector"/> rather than replacing
   /// them.
   /// </remarks>
   /// <typeparam name="T">The item type, which must carry <c>[Bindable]</c>.</typeparam>
   /// <param name="items">The items to show.</param>
   /// <param name="displayMember">The property whose value is displayed, or <see langword="null"/>.</param>
-  /// <param name="valueMember">The property behind <see cref="SelectedValue"/>, or <see langword="null"/>.</param>
+  /// <param name="valueMember">The property behind <see cref="ListControl.SelectedValue"/>, or <see langword="null"/>.</param>
   /// <exception cref="ArgumentException">A named member is not a public readable property of <typeparamref name="T"/>.</exception>
   public void SetDataSource<T>(IEnumerable<T> items, string? displayMember = null, string? valueMember = null)
       where T : IBindableMembers {
@@ -277,18 +266,6 @@ public class ComboBox : OwnerDrawnControl {
     this.Items.Clear();
     foreach (var item in items)
       this.Items.Add(item);
-  }
-
-  /// <summary>Replaces the items from a snapshot of any sequence (one-way binding convenience).</summary>
-  public IEnumerable? DataSource {
-    set {
-      this.Items.Clear();
-      if (value is null)
-        return;
-
-      foreach (var item in value)
-        this.Items.Add(item);
-    }
   }
 
   /// <summary>Whether the drop-down list is currently open. Settable, like its WinForms namesake.</summary>
@@ -312,7 +289,15 @@ public class ComboBox : OwnerDrawnControl {
       value ??= string.Empty;
       var editor = _editor;
       if (editor is not null) {
-        editor.Text = value;
+        var extras = this.Ensure();
+        var wasProgrammatic = extras.ProgrammaticText;
+        extras.ProgrammaticText = true;
+        try {
+          editor.Text = value;
+        } finally {
+          extras.ProgrammaticText = wasProgrammatic;
+        }
+
         return;
       }
 
@@ -342,7 +327,8 @@ public class ComboBox : OwnerDrawnControl {
       && this.PlaceholderText.Length == 0
       && this.ImageSelector is null
       && this.ImageIndexSelector is null
-      && this.ImageList is null;
+      && this.ImageList is null
+      && this.AppearanceIsNativeEligible;
 
   /// <summary>What <see cref="IsNativeWidget"/> would be if the peer were built right now.</summary>
   private bool WouldBeNative
@@ -382,10 +368,11 @@ public class ComboBox : OwnerDrawnControl {
     peer.SetItems(texts, _selectedIndex);
   }
 
-  /// <summary>The widget's selection moved; mirror it, which raises the public event exactly once.</summary>
+  /// <summary>The widget's selection moved — always the user's doing, since pushes from the core do
+  /// not report back; mirror it, which raises the public events exactly once.</summary>
   private void OnNativeSelectionChanged(object? sender, EventArgs e) {
     if (_native is { } peer)
-      this.SelectedIndex = peer.GetSelectedIndex();
+      this.SelectByUser(peer.GetSelectedIndex());
   }
 
   /// <summary>The widget opened its own list; flip the flag and raise the event the popup path raises.</summary>
@@ -406,7 +393,8 @@ public class ComboBox : OwnerDrawnControl {
     this.OnDropDownClosed(EventArgs.Empty);
   }
 
-  /// <summary>Raised when <see cref="SelectedIndex"/> changes, by user gesture or assignment.</summary>
+  /// <summary>Raised when <see cref="SelectedIndex"/> changes, by user gesture or assignment; see
+  /// <see cref="SelectionChangeCommitted"/> for the user's picks alone.</summary>
   public event EventHandler? SelectedIndexChanged;
 
   /// <summary>Raised when the drop-down list opens.</summary>
@@ -426,7 +414,14 @@ public class ComboBox : OwnerDrawnControl {
   private int ButtonWidth => this.Theme.ScrollBarSize + 1;
 
   /// <summary>Raises <see cref="SelectedIndexChanged"/>.</summary>
-  protected virtual void OnSelectedIndexChanged(EventArgs e) => this.SelectedIndexChanged?.Invoke(this, e);
+  /// <remarks>Then <see cref="ListControl.SelectedValueChanged"/>, and a bound <see cref="BindingSource"/> moves along.</remarks>
+  protected override void OnSelectedIndexChanged(EventArgs e) {
+    this.SelectedIndexChanged?.Invoke(this, e);
+    base.OnSelectedIndexChanged(e);
+  }
+
+  /// <inheritdoc/>
+  internal override bool ItemsSorted => this.Sorted;
 
   /// <summary>Raises <see cref="DropDown"/>.</summary>
   protected virtual void OnDropDown(EventArgs e) => this.DropDown?.Invoke(this, e);
@@ -450,13 +445,20 @@ public class ComboBox : OwnerDrawnControl {
   /// The height the closed field needs to show its text: one measured line plus the border and
   /// padding; 0 before realization, when nothing can be measured yet.
   /// </summary>
-  internal int PreferredHeight
+  internal int FieldHeight
       => this.Backend is { } backend ? backend.MeasureText("Ag", this.Font).Height + _FieldChrome : 0;
+
+  /// <summary>
+  /// The height the combo box wants, as WinForms': one measured line of its font plus the field's border and padding.
+  /// Measured by the combo box's backend, else the running one; 0 while there is none.
+  /// </summary>
+  public int PreferredHeight
+      => (this.Backend ?? Application.Current) is { } backend ? backend.MeasureText("Ag", this.Font).Height + _FieldChrome : 0;
 
   /// <summary>The closed drop-down field is as tall as its text needs, like the fixed-height
   /// Windows Forms combo.</summary>
   private protected override int MinimumContentHeight
-      => this.DropDownStyle == ComboBoxStyle.Simple ? 0 : this.PreferredHeight;
+      => this.DropDownStyle == ComboBoxStyle.Simple ? 0 : this.FieldHeight;
 
   private protected override void OnUnrealized() {
     if (_native is { } peer) {
@@ -483,7 +485,15 @@ public class ComboBox : OwnerDrawnControl {
     g.FillRectangle(this.BackColor, new Rectangle(0, 0, width, height));
 
     var buttonWidth = this.ButtonWidth;
-    if (_editor is null) // the editable style shows its content through the hosted editor instead
+    if (this.DrawsFlat) {
+      g.FillRectangle(theme.ControlBackground, new Rectangle(width - buttonWidth, 0, buttonWidth, height));
+      g.DrawLine(theme.Border, width - buttonWidth, 0, width - buttonWidth, height - 1);
+    }
+
+    if (_editor is null && this.IsOwnerDrawn) {
+      var state = DrawItemState.ComboBoxEdit | (_focused ? DrawItemState.Focus : DrawItemState.None);
+      this.PaintOwnerItem(g, theme, _selectedIndex, new Rectangle(1, 1, Math.Max(0, width - buttonWidth - 1), Math.Max(0, height - 2)), state);
+    } else if (_editor is null) // the editable style shows its content through the hosted editor instead
     {
       var fieldRect = new Rectangle(0, 0, width - buttonWidth, height);
       if (_selectedIndex >= 0) {
@@ -498,7 +508,7 @@ public class ComboBox : OwnerDrawnControl {
     var arrowColor = this.Enabled ? this.ForeColor : theme.DisabledText;
     GlyphRenderer.DrawComboArrow(g, arrowColor, new Rectangle(width - buttonWidth, 0, buttonWidth, height), this.Enabled);
 
-    g.DrawRectangle(_focused ? theme.Accent : theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+    g.DrawRectangle(_focused ? theme.Accent : theme.Border, new Rectangle(0, 0, width, height));
   }
 
   /// <inheritdoc/>
@@ -515,7 +525,9 @@ public class ComboBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
-    if (e.KeyCode == Keys.F4 || (e.KeyCode == Keys.Down && e.Alt)) {
+    // Asked of a platform widget too: GTK does not open its list on F4, and AppKit on neither key.
+    // Alt+F4 closes the window.
+    if (e.KeyCode == Keys.F4 ? !e.Alt : e.KeyCode == Keys.Down && e.Alt) {
       if (_droppedDown && e.KeyCode == Keys.F4)
         this.CloseDropDown();
       else
@@ -524,6 +536,9 @@ public class ComboBox : OwnerDrawnControl {
       e.Handled = true;
       return;
     }
+
+    if (e.IsWidgetKey)
+      return; // the platform widget moves its own selection
 
     if (_droppedDown) {
       switch (e.KeyCode) {
@@ -534,7 +549,7 @@ public class ComboBox : OwnerDrawnControl {
 
         case Keys.Enter:
           if (_hoverRow >= 0 && _hoverRow < this.RowCount)
-            this.CommitAndClose(this.ItemIndexAt(_hoverRow));
+            this.CommitRow(_hoverRow);
           else
             this.CloseDropDown();
 
@@ -561,12 +576,12 @@ public class ComboBox : OwnerDrawnControl {
 
     switch (e.KeyCode) {
       case Keys.Down: // closed arrows move the selection directly, like the classic control
-        this.SelectedIndex = Math.Min(count - 1, _selectedIndex + 1);
+        this.SelectByUser(Math.Min(count - 1, _selectedIndex + 1));
         e.Handled = true;
         break;
 
       case Keys.Up:
-        this.SelectedIndex = Math.Max(0, _selectedIndex - 1);
+        this.SelectByUser(Math.Max(0, _selectedIndex - 1));
         e.Handled = true;
         break;
     }
@@ -574,16 +589,16 @@ public class ComboBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnKeyPress(KeyPressEventArgs e) {
-    if (char.IsControl(e.KeyChar) || this.Items.Count == 0)
+    if (e.IsWidgetKey || _editorTyping || char.IsControl(e.KeyChar) || this.Items.Count == 0)
       return;
 
-    var match = this.FindPrefixMatch(e.KeyChar, _droppedDown ? this.ItemIndexAt(_hoverRow) : _selectedIndex);
+    var match = this.FindLetter(e.KeyChar, _droppedDown ? this.ItemIndexAt(_hoverRow) : _selectedIndex);
     if (match < 0)
       return;
 
     e.Handled = true;
     if (!_droppedDown) {
-      this.SelectedIndex = match;
+      this.SelectByUser(match);
       return;
     }
 
@@ -630,8 +645,9 @@ public class ComboBox : OwnerDrawnControl {
       return;
 
     var popup = _popup ??= this.CreatePopup(backend);
-    _popupVisibleRows = Math.Max(1, Math.Min(this.RowCount, this.MaxDropDownItems));
-    _popupSize = new Size(this.Width, _popupVisibleRows * this.Theme.RowHeight);
+    this.EnsureMeasured(null);
+    _popupSize = this.PopupSizeFor();
+    _popupVisibleRows = this.PopupRowsFitting(0);
     _hoverRow = this.RowOf(_selectedIndex);
     _popupTopIndex = 0;
     this.EnsurePopupVisible(_hoverRow);
@@ -679,28 +695,42 @@ public class ComboBox : OwnerDrawnControl {
     var size = _popupSize;
     g.FillRectangle(this.BackColor, new Rectangle(0, 0, size.Width, size.Height));
 
-    var rowHeight = theme.RowHeight;
-    var last = Math.Min(this.RowCount, _popupTopIndex + _popupVisibleRows);
-    for (var row = _popupTopIndex; row < last; ++row) {
-      var rowRect = new Rectangle(0, (row - _popupTopIndex) * rowHeight, size.Width, rowHeight);
+    this.EnsureMeasured(g);
+    var texts = _extras?.TextMatches;
+    var ownerDrawn = this.IsOwnerDrawn && texts is null;
+    var y = 0;
+    for (var row = _popupTopIndex; row < this.RowCount && y < size.Height; ++row) {
+      var rowHeight = this.PopupRowHeight(row);
+      var rowRect = new Rectangle(0, y, size.Width, rowHeight);
+      y += rowHeight;
       var hovered = row == _hoverRow;
+      if (ownerDrawn) {
+        this.PaintOwnerItem(g, theme, this.ItemIndexAt(row), rowRect, hovered ? DrawItemState.Selected | DrawItemState.Focus : DrawItemState.None);
+        continue;
+      }
+
       if (hovered)
         GlyphRenderer.FillSelection(g, theme, rowRect);
+
+      if (texts is not null) {
+        ListBox.DrawRowContent(g, theme, rowRect, texts[row], null, hovered);
+        continue;
+      }
 
       var item = this.Items[this.ItemIndexAt(row)];
       var (icon, scaling) = this.IconOf(g, rowRect, item, theme, hovered ? ImageDrawState.Selected : ImageDrawState.Normal);
       ListBox.DrawRowContent(g, theme, rowRect, this.DisplaySelector(item), icon, hovered, scaling: scaling);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width, size.Height));
   }
 
   private void OnPopupMouseMove(MouseEventArgs e) {
     if (e.Y < 0)
       return;
 
-    var row = _popupTopIndex + (e.Y / this.Theme.RowHeight);
-    if (row >= this.RowCount || row == _hoverRow)
+    var row = this.PopupRowAt(e.Y);
+    if (row < 0 || row == _hoverRow)
       return;
 
     _hoverRow = row;
@@ -711,16 +741,15 @@ public class ComboBox : OwnerDrawnControl {
     if (e.Button != MouseButtons.Left || e.Y < 0)
       return;
 
-    var row = _popupTopIndex + (e.Y / this.Theme.RowHeight);
-    if (row >= this.RowCount)
+    var row = this.PopupRowAt(e.Y);
+    if (row < 0)
       return;
 
-    this.CommitAndClose(this.ItemIndexAt(row));
+    this.CommitRow(row);
   }
 
   private void OnPopupMouseWheel(MouseEventArgs e) {
-    var maxTop = Math.Max(0, this.RowCount - _popupVisibleRows);
-    var top = Math.Clamp(_popupTopIndex - Math.Sign(e.Delta) * 3, 0, maxTop);
+    var top = Math.Clamp(_popupTopIndex - Math.Sign(e.Delta) * 3, 0, this.PopupMaxTop());
     if (top == _popupTopIndex)
       return;
 
@@ -744,7 +773,15 @@ public class ComboBox : OwnerDrawnControl {
   private void CommitAndClose(int index) {
     this.CloseDropDown();
     _matches = null; // the filter belongs to the edit that is now finished
-    this.SelectedIndex = index;
+    this.SelectByUser(index);
+  }
+
+  /// <summary>Commits a drop-down row: an item, or a suggestion from another completion source.</summary>
+  private void CommitRow(int row) {
+    if (_extras?.TextMatches is { } texts)
+      this.CommitText(texts[row]);
+    else
+      this.CommitAndClose(this.ItemIndexAt(row));
   }
 
   /// <summary>Moves the hover row by <paramref name="delta"/>, clamped, scrolling it into view.</summary>
@@ -769,33 +806,50 @@ public class ComboBox : OwnerDrawnControl {
 
     if (index < _popupTopIndex)
       _popupTopIndex = index;
-    else if (index >= _popupTopIndex + _popupVisibleRows)
-      _popupTopIndex = index - _popupVisibleRows + 1;
+    else if (index >= _popupTopIndex + this.PopupRowsFitting(_popupTopIndex)) {
+      // Back up from the row until no more rows above it fit with it.
+      var used = this.PopupRowHeight(index);
+      var top = index;
+      while (top > 0 && used + this.PopupRowHeight(top - 1) <= _popupSize.Height) {
+        used += this.PopupRowHeight(top - 1);
+        --top;
+      }
 
-    _popupTopIndex = Math.Clamp(_popupTopIndex, 0, Math.Max(0, this.RowCount - _popupVisibleRows));
+      _popupTopIndex = top;
+    }
+
+    _popupTopIndex = Math.Clamp(_popupTopIndex, 0, this.PopupMaxTop());
+    _popupVisibleRows = this.PopupRowsFitting(_popupTopIndex);
   }
 
   // --- The suggestion filter ---------------------------------------------------------------------
 
-  /// <summary>How many rows the drop-down has: every item, or only the ones a filter left.</summary>
-  private int RowCount => _matches?.Count ?? this.Items.Count;
+  /// <summary>How many rows the drop-down has: every item, only the ones a filter left, or the
+  /// suggestions of another completion source.</summary>
+  private int RowCount => _extras?.TextMatches?.Count ?? _matches?.Count ?? this.Items.Count;
 
-  /// <summary>The item a drop-down row stands for; the two are the same only unfiltered.</summary>
+  /// <summary>The item a drop-down row stands for; the two are the same only unfiltered, and a
+  /// suggestion that is not an item stands for none.</summary>
   private int ItemIndexAt(int row)
-      => _matches is { } matches
+      => _extras?.TextMatches is not null ? -1
+      : _matches is { } matches
           ? row >= 0 && row < matches.Count ? matches[row] : -1
           : row;
 
   /// <summary>The row an item occupies, or -1 while a filter is hiding it.</summary>
   private int RowOf(int itemIndex)
-      => _matches is { } matches ? matches.IndexOf(itemIndex) : itemIndex;
+      => _extras?.TextMatches is not null ? -1
+      : _matches is { } matches ? matches.IndexOf(itemIndex) : itemIndex;
 
   /// <summary>Drops any suggestion filter, so the next open shows the whole list again.</summary>
   private void ClearSuggestions() {
-    if (_matches is null)
+    if (_matches is null && _extras?.TextMatches is null)
       return;
 
     _matches = null;
+    if (_extras is { } extras)
+      extras.TextMatches = null;
+
     _hoverRow = this.RowOf(_selectedIndex);
     _popupTopIndex = 0;
     if (_droppedDown)
@@ -811,8 +865,8 @@ public class ComboBox : OwnerDrawnControl {
     if (_popup is not { } popup)
       return;
 
-    _popupVisibleRows = Math.Max(1, Math.Min(this.RowCount, this.MaxDropDownItems));
-    _popupSize = new Size(this.Width, _popupVisibleRows * this.Theme.RowHeight);
+    _popupSize = this.PopupSizeFor();
+    _popupVisibleRows = this.PopupRowsFitting(_popupTopIndex);
     this.EnsurePopupVisible(_hoverRow);
     popup.Resize(_popupSize);
     popup.InvalidateAll();
@@ -827,8 +881,13 @@ public class ComboBox : OwnerDrawnControl {
   /// <param name="deleting">Whether the edit shortened the text, which never completes.</param>
   private void ApplyAutoComplete(string typed, bool deleting) {
     var mode = this.AutoCompleteMode;
-    if (mode is AutoCompleteMode.None || _editor is not { } editor)
+    if (mode is AutoCompleteMode.None || _editor is not { } editor || this.AutoCompleteSource == AutoCompleteSource.None)
       return;
+
+    if (this.AutoCompleteSource != AutoCompleteSource.ListItems) {
+      this.ApplyTextAutoComplete(editor, mode, typed, deleting);
+      return;
+    }
 
     if (typed.Length == 0) {
       // An empty field matches everything, which is no filter at all rather than every row.
@@ -877,6 +936,46 @@ public class ComboBox : OwnerDrawnControl {
 
   }
 
+  /// <summary>
+  /// <see cref="ApplyAutoComplete"/> for a source other than the items: the drop-down lists the
+  /// matching strings, and the first one completes the field.
+  /// </summary>
+  private void ApplyTextAutoComplete(TextBox editor, AutoCompleteMode mode, string typed, bool deleting) {
+    var extras = this.Ensure();
+    var matches = typed.Length == 0 ? null : this.CollectTextCandidates(typed);
+    if (mode.HasFlag(AutoCompleteMode.Suggest)) {
+      if (matches is not { Count: > 0 }) {
+        extras.TextMatches = null;
+        if (_droppedDown)
+          this.CloseDropDown();
+      } else {
+        _matches = null;
+        extras.TextMatches = matches;
+        _hoverRow = -1;
+        _popupTopIndex = 0;
+        if (_droppedDown)
+          this.ResizeDropDown();
+        else
+          this.OpenDropDown();
+      }
+    }
+
+    if (deleting || !mode.HasFlag(AutoCompleteMode.Append) || matches is not { Count: > 0 })
+      return;
+
+    var completion = matches[0];
+    if (completion.Length <= typed.Length)
+      return;
+
+    _autoCompleting = true;
+    try {
+      editor.Text = completion;
+      editor.Select(typed.Length, completion.Length - typed.Length);
+    } finally {
+      _autoCompleting = false;
+    }
+  }
+
   /// <summary>The indices of the items whose display text starts with <paramref name="prefix"/>.</summary>
   private List<int> CollectMatches(string prefix) {
     var matches = new List<int>();
@@ -896,28 +995,18 @@ public class ComboBox : OwnerDrawnControl {
     return -1;
   }
 
-  /// <summary>Finds the next item after <paramref name="after"/> (wrapping) whose display text
-  /// starts with <paramref name="prefix"/>, case-insensitively; -1 for no match.</summary>
-  private int FindPrefixMatch(char prefix, int after) {
-    var count = this.Items.Count;
-    var upper = char.ToUpperInvariant(prefix);
-    for (var step = 1; step <= count; ++step) {
-      var i = (after + step + count) % count;
-      var text = this.DisplaySelector(this.Items[i]);
-      if (text.Length > 0 && char.ToUpperInvariant(text[0]) == upper)
-        return i;
-    }
-
-    return -1;
-  }
-
   // --- Items & editor plumbing -------------------------------------------------------------------
 
   /// <summary>Keeps the single selection pointing at the same item across item mutations: shifted by
   /// inserts/removes before it, cleared (with one event) when the selected item vanishes.</summary>
   private void OnItemsListChanged(object? sender, ListChangedEventArgs e) {
     var changed = false;
+    _extras?.Heights?.Apply(e, this.Items.Count);
     switch (e.ChangeType) {
+      case ListChangeType.Moved:
+        _selectedIndex = ListBox.MovedIndex(_selectedIndex, e.OldIndex, e.Index);
+        break;
+
       case ListChangeType.Added:
         if (_selectedIndex >= e.Index)
           ++_selectedIndex;
@@ -943,18 +1032,21 @@ public class ComboBox : OwnerDrawnControl {
 
     if (_droppedDown) {
       _hoverRow = Math.Min(_hoverRow, this.RowCount - 1);
-      _popupTopIndex = Math.Clamp(_popupTopIndex, 0, Math.Max(0, this.RowCount - _popupVisibleRows));
+      _popupTopIndex = Math.Clamp(_popupTopIndex, 0, this.PopupMaxTop());
       _popup?.InvalidateAll();
     }
 
     // The widget holds its own copy of the list, so any structural change re-sends it whole; the item
-    // counts are small and this keeps one code path instead of an incremental mirror.
-    if (_native is { } peer)
+    // counts are small and this keeps one code path instead of an incremental mirror. A whole-list
+    // sort re-sends it once at the end instead.
+    if (_native is { } peer && _extras is not { Sorting: true })
       this.PushNativeItems(peer);
 
     this.Invalidate();
     if (changed)
       this.OnSelectedIndexChanged(EventArgs.Empty);
+
+    this.PlaceSorted(e);
   }
 
   /// <summary>The icon for an item drawn into a row of <paramref name="row"/> on <paramref name="g"/>, and
@@ -985,7 +1077,7 @@ public class ComboBox : OwnerDrawnControl {
   /// <summary>Creates the hosted editor of the editable style and mirrors its text into
   /// <see cref="Text"/>; the nested-realization machinery realizes it onto the canvas.</summary>
   private void CreateEditor() {
-    var editor = new TextBox { PlaceholderText = this.PlaceholderText, TabStop = false };
+    var editor = new TextBox { PlaceholderText = this.PlaceholderText, TabStop = false, MaxLength = this.MaxLength };
     this.SyncEditorBounds(editor);
     if (_selectedIndex >= 0)
       editor.Text = this.DisplaySelector(this.Items[_selectedIndex]);
@@ -1009,6 +1101,22 @@ public class ComboBox : OwnerDrawnControl {
 
   private void OnEditorKeyDown(object? sender, KeyEventArgs e) => this.DispatchKeyDown(e);
 
+  /// <summary>
+  /// A character typed into the editor, raised as this control's <see cref="Control.KeyPress"/>; it is text, so
+  /// <see cref="OnKeyPress"/> runs no prefix search of the list for it.
+  /// </summary>
+  void ITextEditorHost.OnEditorKeyPress(KeyPressEventArgs e) {
+    _editorTyping = true;
+    try {
+      this.DispatchKeyPress(e);
+    } finally {
+      _editorTyping = false;
+    }
+  }
+
+  /// <summary>A key released in the editor, raised as this control's <see cref="Control.KeyUp"/>.</summary>
+  void ITextEditorHost.OnEditorKeyUp(KeyEventArgs e) => this.DispatchKeyUp(e);
+
   /// <summary>Lays the editor over the field area, leaving the arrow-button zone free.</summary>
   private void SyncEditorBounds(TextBox editor)
       => editor.Bounds = new Rectangle(0, 0, Math.Max(0, this.Width - this.ButtonWidth), this.Height);
@@ -1025,6 +1133,9 @@ public class ComboBox : OwnerDrawnControl {
     var typed = _editor?.Text ?? string.Empty;
     var deleting = typed.Length <= _typedText.Length;
     _typedText = typed;
+
+    if (_extras is not { ProgrammaticText: true })
+      this.OnTextUpdate(EventArgs.Empty);
 
     this.ApplyAutoComplete(typed, deleting);
     this.OnTextChanged(EventArgs.Empty);

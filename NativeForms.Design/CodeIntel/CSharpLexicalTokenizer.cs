@@ -194,15 +194,17 @@ public sealed class CSharpLexicalTokenizer {
         var text = token.Text;
         var verbatim = text.TrimStart('$').StartsWith('@') || text.StartsWith("@$", StringComparison.Ordinal);
         this.Add(tokens, start, length, verbatim ? ClassificationTypeNames.VerbatimStringLiteral : ClassificationTypeNames.StringLiteral, CodeTokenKind.String);
-        if (!token.ContainsDiagnostics)
+        // An opening run of three or more quotes alone on its line starts a multi-line raw string. Roslyn 5
+        // lexes a bare """ without a diagnostic, so the run itself decides.
+        var quotes = text.TrimStart('$');
+        var opensRaw = quotes.Length >= 3 && quotes.All(c => c == '"');
+        if (!token.ContainsDiagnostics && !opensRaw)
           return Normal;
 
         if (verbatim)
           return InVerbatimString;
 
-        // An opening run of three or more quotes alone on its line starts a multi-line raw string.
-        var quotes = text.TrimStart('$');
-        return quotes.Length >= 3 && quotes.All(c => c == '"') ? InRawString + quotes.Length : Normal;
+        return opensRaw ? InRawString + quotes.Length : Normal;
       }
       case SyntaxKind.IdentifierToken:
         if (_ContextualKeywords.Contains(token.ValueText) && token.Text.Length == token.ValueText.Length)

@@ -93,14 +93,16 @@ internal sealed class ProgressBarTests {
     var invalidationsBefore = canvas.InvalidateCount;
 
     timer.FireTick(); // warm up so first-call JIT compilation isn't counted
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    timer.FireTick();
-    timer.FireTick();
-    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    var ticks = 1;
+    var bytes = AllocationMeter.Measure(() => {
+      timer.FireTick();
+      timer.FireTick();
+      ticks += 2; // a step a collection paused runs again
+    }, 1, warmups: 0);
 
     Assert.Multiple(() => {
       Assert.That(bytes, Is.Zero, $"{bytes} bytes for two ticks");
-      Assert.That(canvas.InvalidateCount, Is.EqualTo(invalidationsBefore + 3));
+      Assert.That(canvas.InvalidateCount, Is.EqualTo(invalidationsBefore + ticks));
     });
   }
 

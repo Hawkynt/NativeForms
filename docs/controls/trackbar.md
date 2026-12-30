@@ -28,10 +28,12 @@ form.Controls.Add(bar);
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `AutoSize` | `bool` | `false` | On, the thickness across the track (a horizontal bar's height, a vertical bar's width) is fixed at the platform slider thickness, the scroll-bar size × 8 / 3 (the Windows Forms rule, 45 px at 96 dpi on Windows), whatever size is assigned, and turning the bar swaps its width and height. The length stays free. Off by default here so a bar keeps its size; Windows Forms defaults to on, and its designer writes that thickness into the size anyway. `AutoSizeChanged` reports a change |
 | `LargeChange` | `int` | `5` | The step a track click or PageUp/PageDown changes the value by. Coerced to at least 1. |
 | `Maximum` | `int` | `10` | The value at the end of the track. Lowering it below `Minimum` pulls `Minimum` down; `Value` is re-clamped. |
 | `Minimum` | `int` | `0` | The value at the start of the track. Raising it above `Maximum` pulls `Maximum` up; `Value` is re-clamped. |
 | `Orientation` | `Orientation` | `Horizontal` | The axis the track runs along. |
+| `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, the minimum moves to the right end and pointer input follows; a promoted native slider is mirrored by the platform. See [right-to-left layout](control.md#right-to-left). |
 | `SmallChange` | `int` | `1` | The step an arrow key changes the value by. Coerced to at least 1. |
 | `TickFrequency` | `int` | `1` | The value spacing between tick marks. Coerced to at least 1. |
 | `TickStyle` | `TickStyle` | `BottomRight` | Where ticks are shown: none, above/left, below/right, or on both sides. |
@@ -41,8 +43,16 @@ form.Controls.Add(bar);
 
 | Name | Description |
 |---|---|
+| `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `Scroll` | Raised for **user gestures only** — thumb drag, track page, arrow key — after the value moved; programmatic `Value` writes raise no `Scroll`. |
 | `ValueChanged` | Raised when `Value` changes (after clamping) — by gesture or assignment; live, once per position change, while the thumb is dragged. |
+
+### Methods
+
+| Name | Description |
+|---|---|
+| `SetRange(minValue, maxValue)` | Sets both ends at once (a maximum below the minimum becomes the minimum) and clamps `Value` into the new range. |
+| `BeginInit()` / `EndInit()` | Brackets a setup in which `Value`, `Minimum` and `Maximum` take any order without clamping each other; `EndInit` clamps the value. |
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
 
@@ -69,6 +79,7 @@ managed value and focus are preserved across the swap. See
 
 ## Notes
 
+- **Default size.** A new track bar is 104×45, the Windows Forms `DefaultSize`.
 - Owner-drawn mode uses the platform `ITheme` (`FieldBackground` groove, `Accent` traveled portion and thumb, `Border` outlines, `ControlText` ticks), so it matches the host desktop and remains testable headlessly through the recording canvas.
 - Tick placement follows `TickStyle`: `TopLeft` means above a horizontal track or left of a vertical one, `BottomRight` means below/right, and `Both` paints both sides. One logical tick is placed per `TickFrequency` step plus an exact tick at `Maximum` when the range does not divide evenly.
 - **Mouse**: a left press on the thumb starts a drag that scrubs the value under the pointer; a press on the track pages by `LargeChange` toward the click, like the native control. Pressing also takes focus.

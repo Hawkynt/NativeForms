@@ -22,7 +22,6 @@ public static class DesignBaseline {
     var align = control switch {
       Label label => label.TextAlign,
       IconLabel icon => icon.TextAlign,
-      LinkLabel => ContentAlignment.TopLeft,
       TextBox { Multiline: true } => (ContentAlignment?)null,
       TextBox or ComboBox or NumericUpDown or DateTimePicker => ContentAlignment.MiddleLeft,
       Button or CheckBox or RadioButton => ContentAlignment.MiddleCenter,

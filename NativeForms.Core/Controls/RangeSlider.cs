@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -10,6 +11,7 @@ namespace Hawkynt.NativeForms;
 /// nudge the last-touched thumb — every gesture raising <see cref="RangeChanged"/>. Media trim, filter
 /// ranges and level endpoints. Owner-drawn and native-themed.
 /// </summary>
+[DesignerCategory("Selectors")]
 public class RangeSlider : OwnerDrawnControl {
   private const int _EndMargin = 8;
   private const int _ThumbLength = 10;
@@ -75,6 +77,9 @@ public class RangeSlider : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
   /// <summary>Raises <see cref="RangeChanged"/>.</summary>
   protected virtual void OnRangeChanged(EventArgs e) => this.RangeChanged?.Invoke(this, e);
 
@@ -135,7 +140,7 @@ public class RangeSlider : OwnerDrawnControl {
     }
 
     if (this.Focused)
-      GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(2, 2, this.Width - 5, this.Height - 5));
+      GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(2, 2, this.Width - 4, this.Height - 4));
   }
 
   /// <inheritdoc/>

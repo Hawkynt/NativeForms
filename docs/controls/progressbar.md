@@ -26,6 +26,7 @@ bar.Style = ProgressBarStyle.Marquee;   // indeterminate sweep, timer-driven
 | `Maximum` | `int` | `100` | The highest value the bar can represent. Lowering it below `Minimum` pulls `Minimum` down; `Value` is re-clamped. |
 | `Minimum` | `int` | `0` | The lowest value the bar can represent. Raising it above `Maximum` pulls `Maximum` up; `Value` is re-clamped. |
 | `Orientation` | `Orientation` | `Horizontal` | The axis the bar fills along. Horizontal bars fill left to right, vertical ones bottom to top. |
+| `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, the bar fills from the right; a promoted native bar is mirrored by the platform (`WS_EX_LAYOUTRTL`, `gtk_widget_set_direction`, `userInterfaceLayoutDirection`). See [right-to-left layout](control.md#right-to-left). |
 | `Step` | `int` | `10` | The amount `PerformStep` advances `Value` by. |
 | `Style` | `ProgressBarStyle` | `Blocks` | How the bar presents progress. Switching to `Marquee` starts the animation timer; switching away stops it. |
 | `Value` | `int` | `0` | The current progress, clamped to [`Minimum`, `Maximum`] on assignment. |
@@ -35,11 +36,13 @@ bar.Style = ProgressBarStyle.Marquee;   // indeterminate sweep, timer-driven
 | Name | Description |
 |---|---|
 | `PerformStep()` | Advances `Value` by `Step`, clamped at `Maximum`. |
+| `Increment(value)` | Moves `Value` by `value` (back for a negative one), clamped into the range. |
 
 ### Events
 
 | Name | Description |
 |---|---|
+| `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `ValueChanged` | Raised when `Value` changes (after clamping; assignments that clamp to the current value raise nothing). |
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
@@ -60,6 +63,7 @@ the animation on both paths — the same timer either advances our phase or puls
 
 ## Notes
 
+- **Default size.** A new progress bar is 100×23, the Windows Forms `DefaultSize`.
 - Painted with the platform `ITheme` (`FieldBackground` track, `Accent` fill, `Border` outline), so it matches the host desktop; testable headlessly through the test backend's recording canvas.
 - The fill is inset 1 px on every side; in `Blocks` its length is the track scaled by `(Value − Minimum) / (Maximum − Minimum)`.
 - **Marquee**: an accent segment a quarter of the track long slides in from before the track and out past its end, then wraps — driven by a [`Timer`](timer.md) ticking every `MarqueeAnimationSpeed` ms. Each tick advances an integer phase and invalidates; nothing on the tick or paint path allocates (pinned by an allocation test). The timer starts on realization or style switch and stops when the style leaves `Marquee`, the speed drops to 0 or the control unrealizes.

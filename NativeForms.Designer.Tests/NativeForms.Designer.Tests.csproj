@@ -18,6 +18,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The import corpus counts the WinForms API its samples call (#435) with the keys docs/winforms-api-coverage.md reads. -->
+    <Compile Include="..\NativeForms.Design.Tests\Import\WinFormsApiUses.cs" Link="WinFormsApiUses.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\NativeForms.Designer\NativeForms.Designer.csproj" />
     <!-- As a library: the resource editor's rename tests run the accessor generator in an ad-hoc workspace. -->
     <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj" />

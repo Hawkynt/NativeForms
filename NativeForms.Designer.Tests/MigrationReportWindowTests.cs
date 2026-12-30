@@ -58,7 +58,7 @@ internal sealed class MigrationReportWindowTests {
 
   [Test]
   public void Given_AFilter_Then_OnlyThatOutcomeShows() {
-    var window = new MigrationReportWindow(new ScriptedPrompts(), Sample(), _root) { Shown = MigrationOutcome.Fallback };
+    var window = new MigrationReportWindow(new ScriptedPrompts(), Sample(), _root) { ShownOutcome = MigrationOutcome.Fallback };
 
     Assert.That(window.VisibleItems.Select(i => i.Line), Is.EqualTo(new[] { 7, 20 }));
   }
@@ -66,11 +66,11 @@ internal sealed class MigrationReportWindowTests {
   [Test]
   public void Given_AnEntry_When_Opened_Then_ItsFileOpensAtItsLine_AndAMissingFileIsReported() {
     var prompts = new ScriptedPrompts();
-    var window = new MigrationReportWindow(prompts, Sample(), _root) { Shown = MigrationOutcome.Fallback };
+    var window = new MigrationReportWindow(prompts, Sample(), _root) { ShownOutcome = MigrationOutcome.Fallback };
 
     window.Grid.SelectedItem = window.VisibleItems[0];
     var opened = window.OpenSelected();
-    window.Shown = MigrationOutcome.NeedsAttention;
+    window.ShownOutcome = MigrationOutcome.NeedsAttention;
     window.Grid.SelectedItem = window.VisibleItems[0];
     var missing = window.OpenSelected();
 
@@ -79,6 +79,28 @@ internal sealed class MigrationReportWindowTests {
       Assert.That(prompts.Opened.Single(), Is.EqualTo((Path.Combine(_root, "Forms", "MainForm.Designer.cs"), 7)));
       Assert.That(missing, Is.False);
       Assert.That(prompts.Errors.Single(), Does.Contain("Forms/MainForm.cs"));
+    });
+  }
+
+  [Test]
+  public void Given_AnEntryOfAConvertedVisualBasicFile_When_Opened_Then_TheConvertedCSharpLineOpens() {
+    // #620: the .vb file is gone after the import; its entry names where the code went.
+    File.WriteAllText(Path.Combine(_root, "Forms", "MainForm.cs"), "// converted");
+    var report = new MigrationReport();
+    report.Add(new("Forms/MainForm.vb", 6, "MsgBox", MigrationOutcome.NeedsAttention, "Choose the buttons.") { ConvertedTo = "Forms/MainForm.cs:14" });
+    report.Add(new("Forms/MainForm.cs", 9, "CS1061", MigrationOutcome.NeedsAttention, "No Focus.") { ConvertedFrom = "Forms/MainForm.vb:5" });
+    var prompts = new ScriptedPrompts();
+    var window = new MigrationReportWindow(prompts, report, _root);
+
+    window.Grid.SelectedItem = window.VisibleItems.Single(i => i.Item == "MsgBox");
+    var opened = window.OpenSelected();
+
+    Assert.Multiple(() => {
+      Assert.That(opened, Is.True);
+      Assert.That(prompts.Opened.Single(), Is.EqualTo((Path.Combine(_root, "Forms", "MainForm.cs"), 14)));
+      Assert.That(prompts.Errors, Is.Empty);
+      Assert.That(window.Grid.Columns[4].ValueSelector(window.VisibleItems.Single(i => i.Item == "MsgBox")), Is.EqualTo("Choose the buttons. Converted to Forms/MainForm.cs:14."));
+      Assert.That(window.Grid.Columns[4].ValueSelector(window.VisibleItems.Single(i => i.Item == "CS1061")), Is.EqualTo("No Focus. Converted from Forms/MainForm.vb:5."));
     });
   }
 

@@ -1,0 +1,18 @@
+global using System.Collections;
+global using System.Drawing;
+global using System.Globalization;
+global using System.Text;
+global using System.Text.RegularExpressions;
+global using System.Xml;
+global using Hawkynt.NativeForms;
+global using Hawkynt.NativeForms.ComponentModel;
+global using Hawkynt.NativeForms.Drawing;
+global using Hawkynt.NativeForms.Printing;
+global using Hawkynt.NativeForms.WinForms;
+global using Hawkynt.NativeForms.WinForms.Drawing;
+global using EditorBrowsableAttribute = System.ComponentModel.EditorBrowsableAttribute;
+global using EditorBrowsableState = System.ComponentModel.EditorBrowsableState;
+global using ISupportInitialize = System.ComponentModel.ISupportInitialize;
+global using CancelEventArgs = System.ComponentModel.CancelEventArgs;
+global using Timer = Hawkynt.NativeForms.Timer;
+global using SystemColors = Hawkynt.NativeForms.WinForms.Drawing.SystemColors;

@@ -310,6 +310,22 @@ public partial class CodeTextBox : OwnerDrawnControl {
       this.ReplaceSelection(Normalize(text));
   }
 
+  /// <summary>Replaces the selection with <paramref name="text"/> (line breaks normalized to '\n') as one undoable
+  /// edit — <see cref="Paste()"/> without the clipboard. It is the program's own write, so it works in a
+  /// <see cref="ReadOnly"/> editor too, as WinForms' <c>Paste(string)</c> does; null or empty deletes the
+  /// selection. With several carets, the text goes in at each of them.</summary>
+  public void Paste(string? text) {
+    text = Normalize(text ?? string.Empty);
+    if (this.MultiCaret)
+      this.PasteAtCarets(text);
+    else
+      this.ReplaceSelection(text);
+  }
+
+  /// <summary>Collapses the selection to a caret at its start, leaving the text alone — what
+  /// <c>SelectionLength = 0</c> does.</summary>
+  public void DeselectAll() => this.SelectionLength = 0;
+
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
@@ -326,18 +342,42 @@ public partial class CodeTextBox : OwnerDrawnControl {
 
   private bool HasSelection => _anchorLine != _caretLine || _anchorCol != _caretCol;
 
+  /// <summary>The width of a character in the text font: measured by the backend, or by the graphics an
+  /// unrealized editor last painted on (<see cref="MeasureMetricsWith"/>); an uncached estimate before either.</summary>
   private int CharWidth {
     get {
       this.RefreshMetrics();
-      return _charWidth ??= Math.Max(1, this.Backend?.MeasureText("0", _metricsFont).Width ?? 7);
+      if (_charWidth is { } width)
+        return width;
+
+      return this.Backend is { } backend ? (_charWidth = Math.Max(1, backend.MeasureText("0", _metricsFont).Width)).Value : 7;
     }
   }
 
+  /// <summary>The height of a row in the text font, measured like <see cref="CharWidth"/>.</summary>
   private int LineHeight {
     get {
       this.RefreshMetrics();
-      return _lineHeight ??= Math.Max(1, this.Backend?.MeasureText("Ag", _metricsFont).Height ?? 16);
+      if (_lineHeight is { } height)
+        return height;
+
+      return this.Backend is { } backend ? (_lineHeight = Math.Max(1, backend.MeasureText("Ag", _metricsFont).Height)).Value : 16;
     }
+  }
+
+  /// <summary>
+  /// Without a backend — an unrealized editor drawn off-screen, as the designer renders a form — measures
+  /// the text font with the graphics it paints on, so rows and wraps follow the font instead of the fixed
+  /// estimates. Wraps measured with the estimates are dropped.
+  /// </summary>
+  private void MeasureMetricsWith(IGraphics g) {
+    this.RefreshMetrics();
+    if (this.Backend is not null || (_charWidth is not null && _lineHeight is not null))
+      return;
+
+    _charWidth = Math.Max(1, g.MeasureText("0", _metricsFont).Width);
+    _lineHeight = Math.Max(1, g.MeasureText("Ag", _metricsFont).Height);
+    _wraps = null;
   }
 
   /// <summary>The pixel width of a text run in the current font — measured, not a monospace estimate, so
@@ -370,6 +410,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
   protected override void OnPaint(PaintEventArgs e) {
     this.TrackCodeActionSpan();
     var g = e.Graphics;
+    this.MeasureMetricsWith(g);
     var theme = this.Theme;
     var lineHeight = this.LineHeight;
     var charWidth = this.CharWidth;
@@ -448,7 +489,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
     this.PaintMinimap(g, theme);
     this.PaintFindBar(g, theme);
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   /// <summary>Paints <paramref name="row"/>: each text piece's background markers, selection, text, line
@@ -1309,7 +1350,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
               new Rectangle(pad, top + 1 + pad + (i * lineHeight), width - (2 * pad), lineHeight), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, _completionSize.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width, _completionSize.Height));
   }
 
   private void OnCompletionMouseMove(MouseEventArgs e) {

@@ -58,6 +58,8 @@ internal sealed partial class MainForm {
       RowHeight = 24,
       AlternatingRows = true,
       ShowRowHeaders = true,
+      AllowUserToAddRows = false,
+      SelectionMode = DataGridViewSelectionMode.FullRowSelect,
       MultiSelect = true,
       FullRowTextSelector = static o => ((WorkItem)o!).IsSection ? $"— {((WorkItem)o!).Category} —" : null,
     };
@@ -84,6 +86,7 @@ internal sealed partial class MainForm {
       Width = 70,
       Alignment = ContentAlignment.MiddleRight,
       DecimalPlaces = 1,
+      DefaultCellStyle = new() { Format = "0.0' h'" },
       Maximum = 999m,
       NumberSelector = static o => ((WorkItem)o!).Hours,
       NumberSetter = static (o, value) => ((WorkItem)o!).Hours = value,

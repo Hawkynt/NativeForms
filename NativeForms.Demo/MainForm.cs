@@ -44,6 +44,7 @@ internal sealed partial class MainForm : Form {
   private readonly IPlatformBackend _backend = BackendRegistry.Resolve();
   private readonly ImageList _icons = new(_IconSize);
   private readonly ToolTip _toolTip = new();
+  private readonly HelpProvider _help = new();
 
   private readonly MenuStrip _menu;
   private readonly ToolStrip _tools;
@@ -97,7 +98,12 @@ internal sealed partial class MainForm : Form {
         this.BuildEditorsPage(),
         this.BuildNativePage(),
         this.BuildWebPage(),
-        this.BuildDiagramPage());
+        this.BuildDiagramPage(),
+        this.BuildMdiPage(),
+        this.BuildPrintPage(),
+        this.BuildChartsPage(),
+        this.BuildChartTypesPage(),
+        this.BuildDiagramsPage());
 
     // Building the pages set initial selections, and those raised the same change events a user
     // click does — so the status line already carried a grid message before anyone touched
@@ -110,6 +116,7 @@ internal sealed partial class MainForm : Form {
     this.Publish("chrome.tools", _tools);
     this.Publish("chrome.statusLabel", _statusLabel);
     this.Publish("chrome.toolTip", _toolTip);
+    this.Publish("chrome.help", _help);
 
     // A compact window drops the status-bar progress meter; the switch is a breakpoint, not resize code.
     this.Breakpoints.Add(new Breakpoint("Compact", 0));
@@ -235,7 +242,7 @@ internal sealed partial class MainForm : Form {
 
   /// <summary>
   /// The menu bar: a File menu with icons, shortcut display, a checkable Autosave item and an Exit
-  /// item calling <see cref="Application.Exit"/>, plus a Help menu opening the localized <see cref="AboutForm"/>.
+  /// item calling <see cref="Application.Exit()"/>, plus a Help menu opening the localized <see cref="AboutForm"/>.
   /// </summary>
   private MenuStrip BuildMenuStrip() {
     var strip = new MenuStrip();
@@ -291,11 +298,11 @@ internal sealed partial class MainForm : Form {
   private ToolStrip BuildToolStrip() {
     var strip = new ToolStrip();
 
-    var newButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconNew };
+    var newButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconNew, ToolTipText = "New" };
     newButton.Click += (_, _) => this.SetStatus("Toolbar: New clicked.");
-    var openButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconOpen };
+    var openButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconOpen, ToolTipText = "Open" };
     openButton.Click += (_, _) => this.SetStatus("Toolbar: Open clicked.");
-    var saveButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconSave };
+    var saveButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconSave, ToolTipText = "Save" };
     saveButton.Click += (_, _) => this.SetStatus("Toolbar: Save clicked.");
 
     var pin = new ToolStripButton("Pin") {

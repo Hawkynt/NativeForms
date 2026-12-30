@@ -7,14 +7,14 @@ namespace Hawkynt.NativeForms.Design;
 /// <summary>
 /// How the inspector shows a property value as text, which grid editor it uses, how it reads typed text
 /// back and how it writes the value as code. Covers strings, characters, numbers, booleans, enums (flags
-/// included), colors, points, sizes, rectangles and paddings; any other type is shown read-only.
+/// included), colors, points, sizes, rectangles, paddings and link areas; any other type is shown read-only.
 /// </summary>
 internal static class DesignPropertyText {
   /// <summary>Whether the inspector can read and write values of a type.</summary>
   public static bool IsEditable(Type type) {
     var t = Nullable.GetUnderlyingType(type) ?? type;
     return t == typeof(string) || t == typeof(char) || t == typeof(bool) || t.IsEnum || IsNumeric(t)
-      || t == typeof(Color) || t == typeof(Point) || t == typeof(Size) || t == typeof(Rectangle) || t == typeof(Padding);
+      || t == typeof(Color) || t == typeof(Point) || t == typeof(Size) || t == typeof(Rectangle) || t == typeof(Padding) || t == typeof(LinkArea);
   }
 
   /// <summary>The grid editor for a type.</summary>
@@ -61,6 +61,7 @@ internal static class DesignPropertyText {
     Size s => Join(s.Width, s.Height),
     Rectangle r => Join(r.X, r.Y, r.Width, r.Height),
     Padding p => Join(p.Left, p.Top, p.Right, p.Bottom),
+    LinkArea l => Join(l.Start, l.Length),
     Enum e => e.ToString(),
     IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
     _ => value.ToString() ?? string.Empty,
@@ -106,6 +107,7 @@ internal static class DesignPropertyText {
       ("Rectangle", 4) when t == typeof(Rectangle) => new Rectangle(n[0], n[1], n[2], n[3]),
       ("Padding", 1) when t == typeof(Padding) => new Padding(n[0]),
       ("Padding", 4) when t == typeof(Padding) => new Padding(n[0], n[1], n[2], n[3]),
+      ("LinkArea", 2) when t == typeof(LinkArea) => new LinkArea(n[0], n[1]),
       _ => throw new FormatException($"'{text}' is not a {t.Name}; write {Shape(t)}."),
     };
   }
@@ -124,6 +126,7 @@ internal static class DesignPropertyText {
     Padding p => new(DesignValueKind.Constructed, p.Left == p.Top && p.Top == p.Right && p.Right == p.Bottom
       ? "new Padding(" + Join(p.Left) + ")"
       : "new Padding(" + Join(p.Left, p.Top, p.Right, p.Bottom) + ")"),
+    LinkArea l => new(DesignValueKind.Constructed, "new LinkArea(" + Join(l.Start, l.Length) + ")"),
     _ => NumberCode(value),
   };
 
@@ -191,6 +194,7 @@ internal static class DesignPropertyText {
   private static string Shape(Type t) => t == typeof(Rectangle) ? "x, y, width, height"
     : t == typeof(Padding) ? "all, or left, top, right, bottom"
     : t == typeof(Size) ? "width, height"
+    : t == typeof(LinkArea) ? "start, length"
     : "x, y";
 
   private static string Join(params int[] values) => string.Join(", ", values.Select(v => v.ToString(CultureInfo.InvariantCulture)));

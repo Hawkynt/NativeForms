@@ -23,4 +23,40 @@ public interface IImage : IDisposable {
 #else
   IImage? DisabledImage { get; }
 #endif
+
+  /// <summary>
+  /// Copies the image's pixels into <paramref name="argb"/> as row-major, straight-alpha 0xAARRGGBB — the
+  /// layout <c>IPlatformBackend.CreateImage</c> takes — and answers <see langword="true"/>; or answers
+  /// <see langword="false"/> and leaves it alone when the image has no pixels to give. The shipped backends'
+  /// images and bitmap surfaces give them; the default gives none.
+  /// </summary>
+  /// <param name="argb">At least <see cref="Width"/> × <see cref="Height"/> long.</param>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  bool TryCopyPixels(Span<int> argb) => false;
+#else
+  bool TryCopyPixels(Span<int> argb);
+#endif
+
+  /// <summary>
+  /// The icon the platform shows for the file at <paramref name="filePath"/>, at the system icon size, as
+  /// <c>System.Drawing.Icon.ExtractAssociatedIcon</c> returns it: the file's own icon for a program, else the icon
+  /// of its file type. <see langword="null"/> when the platform has none or no backend is available.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentException"><paramref name="filePath"/> is empty.</exception>
+  /// <exception cref="FileNotFoundException">There is no file at <paramref name="filePath"/>.</exception>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  static IImage? ExtractAssociatedIcon(string filePath) {
+    ArgumentNullException.ThrowIfNull(filePath);
+    if (filePath.Length == 0)
+      throw new ArgumentException("The path is empty.", nameof(filePath));
+
+    filePath = Path.GetFullPath(filePath);
+    if (!File.Exists(filePath))
+      throw new FileNotFoundException(message: null, fileName: filePath);
+
+    var backend = Application.Current ?? Backends.BackendRegistry.TryResolve();
+    return backend?.GetFileIcon(filePath, SystemIcons.Size);
+  }
+#endif
 }

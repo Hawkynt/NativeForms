@@ -434,7 +434,7 @@ public partial class CodeTextBox {
         g.DrawText(piece.Text, piece.Font, piece.Color, new Rectangle(piece.X, row.Y, Math.Max(1, size.Width - pad - piece.X), row.Height), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width, size.Height));
   }
 
   private void DisposeInfoState() {

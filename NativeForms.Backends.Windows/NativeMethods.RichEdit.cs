@@ -19,6 +19,24 @@ internal static partial class NativeMethods {
   /// <summary>Applies a <see cref="CHARFORMAT2W"/> to a scope; wParam <see cref="SCF_SELECTION"/> targets the selection.</summary>
   internal const uint EM_SETCHARFORMAT = 0x0444;
 
+  /// <summary>Sets the language options (<c>IMF_*</c> flags in lParam).</summary>
+  internal const uint EM_SETLANGOPTIONS = 0x0478;
+
+  /// <summary>The language options (<c>IMF_*</c> flags).</summary>
+  internal const uint EM_GETLANGOPTIONS = 0x0479;
+
+  /// <summary>Redoes the last undone action; nonzero on success.</summary>
+  internal const uint EM_REDO = 0x0454;
+
+  /// <summary>Whether there is an undone action to redo.</summary>
+  internal const uint EM_CANREDO = 0x0455;
+
+  /// <summary>The <c>UNDONAMEID</c> of the action <c>EM_UNDO</c> would take back.</summary>
+  internal const uint EM_GETUNDONAME = 0x0456;
+
+  /// <summary>The <c>UNDONAMEID</c> of the action <see cref="EM_REDO"/> would repeat.</summary>
+  internal const uint EM_GETREDONAME = 0x0457;
+
   /// <summary>Sets which notifications the rich edit sends to its parent (an <c>ENM_*</c> mask).</summary>
   internal const uint EM_SETEVENTMASK = 0x0445;
 
@@ -32,15 +50,24 @@ internal static partial class NativeMethods {
   /// </summary>
   internal const uint EM_SETTEXTEX = 0x0461;
 
+  /// <summary>The line, as displayed, the character index lParam is on (the rich edit's 32-bit <c>EM_LINEFROMCHAR</c>).</summary>
+  internal const uint EM_EXLINEFROMCHAR = 0x0436;
+
   /// <summary>Replace everything, discarding the undo stack.</summary>
   internal const uint ST_DEFAULT = 0;
+
+  /// <summary>Keep the undo stack: the replacement can be undone.</summary>
+  internal const uint ST_KEEPUNDO = 1;
+
+  /// <summary>Replace the selection instead of the whole text.</summary>
+  internal const uint ST_SELECTION = 2;
 
   /// <summary>Interpret the bytes in the system ANSI code page, which is what an RTF payload is.</summary>
   internal const uint CP_ACP = 0;
 
   /// <summary>Parameters for <see cref="EM_SETTEXTEX"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct SETTEXTEX {
+  internal partial struct SETTEXTEX {
     /// <summary>One of the <c>ST_*</c> options.</summary>
     public uint flags;
 
@@ -125,9 +152,12 @@ internal static partial class NativeMethods {
   /// <summary>The stream carries RTF.</summary>
   internal const nint SF_RTF = 0x0002;
 
+  /// <summary>Stream the selection only, not the whole document.</summary>
+  internal const nint SFF_SELECTION = 0x8000;
+
   /// <summary>The common header every <see cref="WM_NOTIFY"/> notification starts with.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct NMHDR {
+  internal partial struct NMHDR {
     /// <summary>The HWND of the control sending the notification.</summary>
     public nint hwndFrom;
 
@@ -140,7 +170,7 @@ internal static partial class NativeMethods {
 
   /// <summary>A half-open character range (<c>cpMax</c> exclusive), rich edit's selection unit.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct CHARRANGE {
+  internal partial struct CHARRANGE {
     /// <summary>The first character of the range.</summary>
     public int cpMin;
 
@@ -150,7 +180,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The <c>EN_LINK</c> notification payload: which mouse message hit which character range.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct ENLINK {
+  internal partial struct ENLINK {
     /// <summary>The common notification header.</summary>
     public NMHDR nmhdr;
 
@@ -169,7 +199,7 @@ internal static partial class NativeMethods {
 
   /// <summary>Names a character range and receives its text (<see cref="EM_GETTEXTRANGE"/>).</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct TEXTRANGE {
+  internal partial struct TEXTRANGE {
     /// <summary>The range to copy.</summary>
     public CHARRANGE chrg;
 
@@ -179,7 +209,7 @@ internal static partial class NativeMethods {
 
   /// <summary>Drives <see cref="EM_STREAMIN"/>/<see cref="EM_STREAMOUT"/> through a callback.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct EDITSTREAM {
+  internal partial struct EDITSTREAM {
     /// <summary>Opaque caller state handed to every callback invocation (here: a <c>GCHandle</c>).</summary>
     public nint dwCookie;
 
@@ -195,7 +225,7 @@ internal static partial class NativeMethods {
   /// <see cref="dwMask"/> bit is set participate; the rest are ignored by the control.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal unsafe struct CHARFORMAT2W {
+  internal unsafe partial struct CHARFORMAT2W {
     /// <summary>Size of this structure, in bytes; identifies the CHARFORMAT2 revision.</summary>
     public uint cbSize;
 
@@ -262,7 +292,7 @@ internal static partial class NativeMethods {
   /// <see cref="dwMask"/> bit is set participate.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal unsafe struct PARAFORMAT2 {
+  internal unsafe partial struct PARAFORMAT2 {
     /// <summary>Size of this structure, in bytes; identifies the PARAFORMAT2 revision.</summary>
     public uint cbSize;
 

@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -9,6 +10,7 @@ namespace Hawkynt.NativeForms;
 /// right for on, and an optional caption beside it. Toggles on click or Space and raises
 /// <see cref="CheckedChanged"/>. The thumb snaps to its new side; there is no slide animation.
 /// </summary>
+[DesignerCategory("Common controls")]
 public class ToggleSwitch : OwnerDrawnControl {
   /// <summary>The pixel width of the track pill.</summary>
   internal const int TrackWidth = 36;
@@ -41,6 +43,12 @@ public class ToggleSwitch : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
+  /// <inheritdoc/>
+  private protected override bool ClicksOnRelease(Keys key) => key == Keys.Space;
+
   /// <summary>Raises <see cref="CheckedChanged"/>.</summary>
   protected virtual void OnCheckedChanged(EventArgs e) {
     this.NotifyAccessible(AccessibleEvent.StateChange);
@@ -50,6 +58,8 @@ public class ToggleSwitch : OwnerDrawnControl {
   internal override AccessibleStates AccessibleStateFlags => this.Checked ? AccessibleStates.Checked : AccessibleStates.None;
 
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.CheckButton;
+
+  internal override bool HasAccessiblePress => true;
 
   /// <summary>Toggles the switch and raises <see cref="Control.Click"/>.</summary>
   protected void Toggle() => this.OnClick(EventArgs.Empty);
@@ -65,7 +75,7 @@ public class ToggleSwitch : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
     if (e.Button == MouseButtons.Left && HitTest.ClientContains(this, e.Location))
-      this.OnClick(EventArgs.Empty);
+      this.OnUserClick();
   }
 
   /// <summary>Space toggles on the key <em>release</em>, like the Windows Forms button base — a

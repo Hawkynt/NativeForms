@@ -85,6 +85,28 @@ internal sealed class StatusStripTests {
   }
 
   [Test]
+  public void Given_PanelsWithASetTextAlign_When_Painted_Then_TheCaptionSitsWhereItSays() {
+    var strip = CreateStrip(out var canvas, out _);
+    strip.Items.AddRange(
+        new ToolStripStatusLabel("A"),
+        new ToolStripStatusLabel("Mid") { Spring = true, TextAlign = Hawkynt.NativeForms.Drawing.ContentAlignment.MiddleRight },
+        new ToolStripStatusLabel("C"));
+
+    var right = canvas.RaisePaint();
+    ((ToolStripStatusLabel)strip.Items[1]).TextAlign = Hawkynt.NativeForms.Drawing.ContentAlignment.MiddleCenter;
+    var centred = canvas.RaisePaint();
+    ((ToolStripStatusLabel)strip.Items[1]).TextAlign = Hawkynt.NativeForms.Drawing.ContentAlignment.MiddleLeft;
+    var left = canvas.RaisePaint();
+
+    // The spring panel spans 15..271; "Mid" is 21 wide and the caption keeps 4 from either edge (19..267).
+    Assert.Multiple(() => {
+      Assert.That(right.Operations.Exists(static o => o.StartsWith("text \"Mid\"") && o.Contains("@246,")), Is.True, string.Join("\n", right.Operations));
+      Assert.That(centred.Operations.Exists(static o => o.StartsWith("text \"Mid\"") && o.Contains("@132,")), Is.True, "set to MiddleCenter, the default, it is centred");
+      Assert.That(left.Operations.Exists(static o => o.StartsWith("text \"Mid\"") && o.Contains("@19,")), Is.True);
+    });
+  }
+
+  [Test]
   public void Progress_panel_paints_through_the_shared_progress_renderer() {
     var strip = CreateStrip(out var canvas, out _);
     strip.Items.Add(new ToolStripProgressBarItem { Value = 50 }); // default width 100, range 0..100
@@ -96,7 +118,7 @@ internal sealed class StatusStripTests {
       Assert.That(g.Operations, Does.Contain("fill #FFFFFFFF 2,3,96,18"));
       // … with the accent fill covering (96 - 2) * 50 / 100 = 47 pixels.
       Assert.That(g.Operations, Does.Contain("fill #FF0078D4 3,4,47,16"));
-      Assert.That(g.Operations, Does.Contain("rect #FFC8C8C8 2,3,95,17"));
+      Assert.That(g.Operations, Does.Contain("rect #FFC8C8C8 2,3,96,18"));
     });
   }
 
@@ -133,5 +155,23 @@ internal sealed class StatusStripTests {
     var g = canvas.RaisePaint();
 
     Assert.That(g.Operations.Exists(static o => o.Contains("297,21")), Is.False);
+  }
+
+  [Test]
+  public void Given_an_owner_drawn_panel_then_the_application_draws_inside_its_border() {
+    var strip = CreateStrip(out var canvas, out _);
+    var drawn = new List<(int, ToolStripStatusLabel, Rectangle, DrawItemState)>();
+    var panel = new ToolStripStatusLabel("Led") { OwnerDraw = true, AutoSize = false, Width = 60, BorderSides = ToolStripStatusLabelBorderSides.All, Enabled = false };
+    strip.Items.AddRange(new ToolStripStatusLabel("Ready"), panel);
+    strip.DrawItem += (_, e) => drawn.Add((e.Index, e.Panel, e.Bounds, e.State));
+    var left = strip.GetItemWidth(0);
+
+    var g = canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(drawn, Is.EqualTo(new[] { (1, panel, new Rectangle(left + 1, 1, 58, 22), DrawItemState.Disabled | DrawItemState.Grayed) }));
+      Assert.That(g.DrewText("Ready"), Is.True);
+      Assert.That(g.DrewText("Led"), Is.False);
+    });
   }
 }

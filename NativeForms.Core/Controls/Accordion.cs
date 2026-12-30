@@ -2,6 +2,7 @@ using System.Collections;
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -19,7 +20,8 @@ namespace Hawkynt.NativeForms;
 /// because the native nesting hides it with its ancestor. Header captions are drawn straight into
 /// their row, so nothing on the pointer path ever measures text.
 /// </remarks>
-public class Accordion : OwnerDrawnControl {
+[DesignerCategory("Containers and layout")]
+public partial class Accordion : OwnerDrawnControl {
   private const int _GlyphSize = 8;
   private const int _GlyphInset = 8;
   private const int _Gap = 6;
@@ -611,12 +613,12 @@ public class Accordion : OwnerDrawnControl {
 
       // Frame the open body so the stack reads as drawers rather than as loose rows.
       if (share > 1)
-        g.DrawRectangle(theme.Border, new Rectangle(0, y, width - 1, share - 1));
+        g.DrawRectangle(theme.Border, new Rectangle(0, y, width, share));
 
       y += share;
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width, this.Height));
   }
 
   /// <summary>Paints one header row in its current hover/pressed/selected state.</summary>
@@ -658,7 +660,7 @@ public class Accordion : OwnerDrawnControl {
     g.DrawText(pane.Text, theme.DefaultFont, textColor, textRect, ContentAlignment.MiddleLeft);
 
     if (focused && index == _focusedIndex)
-      GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(bounds.X + 1, bounds.Y + 1, bounds.Width - 3, bounds.Height - 3));
+      GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(bounds.X + 1, bounds.Y + 1, bounds.Width - 2, bounds.Height - 2));
   }
 }
 
@@ -667,7 +669,7 @@ public class Accordion : OwnerDrawnControl {
 /// accordion (realizing it immediately when the control is live); removing it tears its peer tree
 /// down and hands the selection to a neighbouring pane.
 /// </summary>
-public sealed class AccordionPaneCollection : IReadOnlyList<AccordionPane> {
+public sealed partial class AccordionPaneCollection : IReadOnlyList<AccordionPane> {
   private readonly Accordion _owner;
   private readonly List<AccordionPane> _panes = [];
 

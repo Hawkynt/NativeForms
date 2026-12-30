@@ -39,7 +39,7 @@ internal sealed class ListViewCheckBoxTests {
     list.Items[1].Checked = true;
 
     Assert.Multiple(() => {
-      Assert.That(log, Is.EqualTo(new[] { "check 1 False->True", "checked b True" }));
+      Assert.That(log, Is.EqualTo(new[] { "check 1 Unchecked->Checked", "checked b True" }));
       Assert.That(list.Items[1].Checked, Is.True);
     });
   }

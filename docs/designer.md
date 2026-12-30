@@ -11,7 +11,7 @@ This page covers the designer (epic #115): [the designer app](#the-designer-app)
 
 ## The designer app
 
-![Print estimate on GTK with the Copy quote button selected and its Click handler in Events](screenshots/designer-gtk.png)
+![Print estimate on GTK: the Estimated total panel selected with its margin, border and padding drawn around it, and Alt held over Copy quote showing the distances to it and to the form](screenshots/designer-gtk.png)
 
 Open the [print estimate example](../examples/PrintQuote/) from the repository root with
 `dotnet run --project NativeForms.Designer -c Release -- examples/PrintQuote/QuoteForm.cs`.
@@ -67,7 +67,10 @@ What the app does with the files:
 - **A user control** whose `: UserControl` lives in `MyControl.cs` is designed as a user control.
 - **Undo, Redo and Delete** are on the Home tab. They are also the surface's own Ctrl+Z, Ctrl+Y and Del
   while it has the focus. As ribbon shortcuts they would fire inside the property grid's editors too.
-- **The toolbox** lists the catalog's toolbox types by category, each with its [icon](#icons). Drag an item onto the surface, or
+- **The toolbox** lists the catalog's toolbox types by what they are for, each with its [icon](#icons):
+  the project's own controls, then **Common controls**, **Text input**, **Selectors**, **Date and time**,
+  **Data and visualization**, **Containers and layout**, **Menus and navigation** and **Components**, and
+  the groups of other libraries after them. Drag an item onto the surface, or
   double-click it (or press Enter) to add it to the selected container, else to the form. The Insert tab
   does the same with one click.
 - **The project's own controls** join the toolbox when a form opens inside a project. See
@@ -86,7 +89,7 @@ show it with the same text, icon, state and shortcut, and its tooltip names the 
 | Tab | Groups |
 |---|---|
 | Home | Undo, Redo, Delete, alignment and its reference, equal sizing, distribution, horizontal and vertical flips, and 90° layout rotation |
-| Insert | The toolbox's categories, a button per control; a category of more than 15 controls splits into alphabetical groups (`Controls A–D`), which fold into drop-down buttons when the window is too narrow for them |
+| Insert | The toolbox's categories in the same order, a button per control; the groups fold into drop-down buttons when the window is too narrow for them, and a library's category of more than 15 controls splits into alphabetical groups (`Gauges A–K`) |
 | Layout | Snap mode and grid size, independent targets and tolerance, tab order and docking |
 | Code | View (Code F7, Design Shift+F7), Files (the designer file, reopen closed Ctrl+Shift+T), the selected component's default event handler |
 | View | Panes (Toolbox, Outline, Properties, Errors), Zoom (in, out, 100%, a level from 25% to 400%), Show (rulers, grid, clear guides), Reset layout, Theme, Accent, Form preview, Form theme (New theme, Edit theme), Accessibility (Vision simulation) |
@@ -118,7 +121,7 @@ beside the design (`MyForm.cs [Design]`); Shift+F7 or **Design** goes back. **De
 `MyForm.Designer.cs`, read-only under a "Written by the designer" bar whose **Edit anyway** allows
 editing. Both are `CodeTextBox`es with line numbers and C# colouring.
 
-![The designer's code view on GTK: MyForm.cs in a code tab beside the design and the designer file, with the Design|Code switch on top and the file's encoding in the status bar](screenshots/designer-code-gtk.png)
+![The designer's code view on GTK: QuoteForm.cs in a code tab beside the design, with the Design|Code switch on top and the file's encoding in the status bar](screenshots/designer-code-gtk.png)
 
 - **One history.** An edit in a code tab goes into the form's `DesignHistory`, a run of typing as one
   step, so Ctrl+Z in a code tab or on the surface undoes the last change of either file, in order. A
@@ -146,6 +149,13 @@ from the form) to remove it; **Clear guides** removes them all. Ctrl+wheel zooms
 the wheel scrolls (Shift: sideways). **Grid** draws dots at the grid pitch (**Grid size**, 8 px by
 default), left out while zoomed out so far that they would be under 4 px apart. Rulers, grid and grid
 size are saved with the settings.
+
+**Box model.** The one selected control shows its box model on the surface, in browser developer-tools
+colours: the margin in orange outside it, the border (from `BorderStyle`) in yellow on its edge and the
+padding in green inside it. A control that is not docked draws a violet line from each anchored edge to
+its container's padded client area, labelled with the distance the anchor keeps. A docked control marks
+the edges it is docked to in teal. Alt+hover distances replace the anchor lines while they show. The
+form shows its padding. **View > Box model** switches it off; the choice is saved with the settings.
 
 **The status bar** shows the last message, the pointer in design pixels, the selection's name,
 location and size, the findings count, the active file's encoding and line break, and the zoom, whose
@@ -460,7 +470,8 @@ Each statement of `InitializeComponent` becomes a `DesignStatement` with a `Kind
 | `ItemsAdd` / `ItemsAddRange` | `Items.Add(item)`, `Items.AddRange(new object[] { ... })` |
 | `ComponentsAdd` | `this.components.Add(this.x);` |
 | `Layout` | `SuspendLayout()`, `ResumeLayout(...)`, `PerformLayout()` |
-| `Opaque` | UI initialization outside the subset (it touches a component): `this.button1.Text = Strings.Ok;`, `this.grid.Columns.Add(MakeColumn());`, a lambda handler, a loop over a component |
+| `Extender` | `this.toolTip1.SetToolTip(this.button1, "Saves");`: an [extender property](#extender-properties) the provider's catalogued type declares, with a readable value; the control may be `this` |
+| `Opaque` | UI initialization outside the subset (it touches a component): `this.button1.Text = Strings.Ok;`, `this.grid.Columns.Add(MakeColumn());`, a lambda handler, a loop over a component, an object created in a local variable that ends up in a component, with the calls on it (`series1.Points.Add(point1);`) |
 | `Foreign` | a statement that touches no component: `LoadSettings();`, `_cache = new();`, logging. A save [moves it](#moving-code-out-of-the-designer-file-on-save) to `MyForm.cs` |
 | `ComponentsInitialized` | `this.OnComponentsInitialized();`, the call that runs the moved statements |
 
@@ -477,6 +488,24 @@ not readable is `Opaque`: it is kept and shown, but `SetProperty`/`RemovePropert
 throw (it is read-only).
 
 Names are kept unescaped (`class`, `knöpfchen`). Keywords are written escaped (`this.@class`).
+
+### Extender properties
+
+A provider component gives the controls beside it a property it stores itself: `ToolTip` gives every
+control a `ToolTip`, `ErrorProvider` an `Error`, `IconAlignment` and `IconPadding`, `HelpProvider` a
+`HelpString`, `HelpKeyword`, `HelpNavigator` and `ShowHelp`. The code is a call on the provider,
+`this.toolTip1.SetToolTip(this.button1, "Saves");`. Such a call is an `Extender` statement when the
+provider's type declares the property in the catalog ([below](#the-design-time-catalog)); the statement's
+`Target` is the provider, `Member` the property and `Arguments[0]` the control.
+`DesignComponent.ExtenderProperties` lists the values set on a control (`DisplayName` is
+`ToolTip on toolTip1`, as Visual Studio shows it), and `DesignDocument.ExtenderProperties` all of them.
+
+`SetExtenderProperty(provider, property, control, value)` replaces only the value of an existing call, or
+writes a new one at the end of the control's block, which comes after every creation, as Visual Studio
+orders it. `RemoveExtenderProperty` removes the call. Removing the provider removes its calls; removing a
+control removes the calls that extend it. A call with a value outside the readable subset, or on a method
+the provider does not declare as an extender, stays `Opaque`. Only the toolkit catalog's providers are
+recognized when parsing; a third-party provider's calls stay `Opaque`.
 
 The type header (`DesignTypeHeader`) is copied verbatim: name, type parameters, constraints,
 modifiers, attributes, base type, namespace and containing types. `RootType` maps the base list to
@@ -520,7 +549,7 @@ The designer owns only the component fields, `components`, `InitializeComponent`
 | What | Where it goes |
 |---|---|
 | A foreign member: a method, a non-component field, a property, an event, a constructor, a nested type, ... | `MyForm.cs`, as written, with the comments right above it. A `#region` whose members all move goes whole. |
-| A customized `Dispose(bool)`: anything but the `if (disposing && components != null) components.Dispose(); base.Dispose(disposing);` pattern (in its usual spellings) | `MyForm.cs`, whole. The designer never writes a `Dispose` of its own. |
+| A customized `Dispose(bool)`: anything but the `if (disposing && components != null) components.Dispose(); base.Dispose(disposing);` pattern (in its usual spellings, including the nested `if (disposing) { if (components != null) ... }` of Visual Studio .NET 2003 and SharpDevelop) | `MyForm.cs`, whole. The designer never writes a `Dispose` of its own. |
 | A `Foreign` statement of `InitializeComponent` (`LoadSettings();`, `_cache = new();`) | `partial void OnComponentsInitialized()` in `MyForm.cs`, in order, after what an earlier save put there. |
 
 For moved statements, `.Designer.cs` declares `partial void OnComponentsInitialized();` after
@@ -598,6 +627,12 @@ What it lists:
   the event-arguments type (for writing a handler stub).
 - **Enums**: every public enum of the catalogued assemblies plus every enum a catalogued property uses
   (`IsEnumType`, which the code model uses).
+- **Extender properties**: for a provider marked `[DesignerProvideProperty("ToolTip", typeof(Control))]`,
+  the property its public `GetToolTip(Control)` and `SetToolTip(Control, value)` read and write
+  (`DesignerTypeInfo.Extenders`, `FindExtender`): name, value type, extended type (`CanExtend`), getter and
+  setter delegates, category, and the setter's description. The default on a control is what a fresh
+  provider reports for a fresh control (`GetExtenderDefault`). A declaration without a matching pair is
+  warned about (`NFG012`) and left out.
 
 Each property has a getter and a setter delegate, its category, and its description: the `<summary>`
 of its XML documentation as plain text. A property is **serialized** exactly when its value differs from
@@ -629,12 +664,13 @@ duplicate type and a simple name that two catalogs share resolves only by its fu
 designer has no catalog for still round-trips through the code model; the design surface shows it as
 a labelled placeholder box.
 
-Shape what the designer shows with four attributes. They are metadata only, so trimming removes them
+Shape what the designer shows with five attributes. They are metadata only, so trimming removes them
 from an app that never builds a catalog:
 
 ```csharp
 [DesignerCategory("Gauges")]                     // toolbox group; default Controls or Components
 [DesignerIcon("Progress")]                       // toolbox icon; default the type name
+[DesignerDefaultEvent("ValueChanged")]           // the event a double-click handles; default Click
 public class Gauge : OwnerDrawnControl {
   /// <summary>The needle position.</summary>    // becomes the property's description
   [DesignerCategory("Behavior")]                 // property-grid category; default Misc
@@ -740,6 +776,7 @@ table layout keep control of the positions they manage. Each arrangement takes o
 | Shift+click / Ctrl+click | Adds to the selection (as primary) / toggles a control in or out of it. |
 | Drag a control | Moves the selection, one undo step. Docked controls stay. The children of a selected container move with it. The drag starts after 3 px. |
 | Shift+drag / Ctrl+drag | Restrict movement to the dominant axis / bypass snapping for this drag. Combine both to move freely on one axis. |
+| Drag onto a dock target | While one control moves, five targets (Top, Left, Fill, Right, Bottom) sit at the centre of its container. Over a target the control stays put and a teal frame shows where docking puts it; releasing there sets `Dock`, one undo step. Ctrl+drag hides the targets. |
 | Drag the container glyph | Moves a selected container (the square above its top-left corner). |
 | Drag a grip | Resizes. Disabled grips (hollow) would fight the dock: none for `Fill`, only the free edge for an edge dock. The form has its right, bottom and corner grips, and writes `ClientSize` (or `Size` when the file uses only that). |
 | Shift+resize / Ctrl+resize | Preserve the aspect ratio / resize around the centre of an undocked control. Combine both for proportional scaling around the centre. |
@@ -748,6 +785,8 @@ table layout keep control of the positions they manage. Each arrangement takes o
 | Shift+arrows | Move by a full grid cell, keeping the offset from the grid. For the form or an entirely docked selection this still resizes by 1 px. |
 | Alt+arrows / Ctrl+Shift+arrows | Resize at the right or bottom edge, by 1 px / to the next grid line. |
 | Tab / Shift+Tab | Cycle through controls on the surface in tab index order, forward or backward. Ctrl+Tab stays available to the host. |
+| Alt+hover | With a control selected, shows its distances to the component under the pointer (the gap on each axis where they are apart, the edge offsets where they overlap or nest) and to its container's padded client area. Releasing Alt, moving without it or leaving the form hides them. |
+| Double-click a distance | Opens a box for the exact distance; Enter moves the primary selection so the distance matches, as one undo step, and Escape cancels. Docked controls do not move. |
 | Delete | Removes the selection and its children. |
 | Escape | Cancels a drag in progress, otherwise selects the container of the primary selection. |
 | Ctrl+Z / Ctrl+Y, Ctrl+Shift+Z | Undo / redo. |
@@ -758,8 +797,9 @@ table layout keep control of the positions they manage. Each arrangement takes o
 On **Layout**, choose **Snap lines**, **Snap to grid** (8 × 8 by default) or **No snapping**.
 With snap lines active, switch parent edges, control edges, centres, text baselines, spacing and
 ruler guides on or off independently. **Spacing** uses margins and container padding. **Equal gaps**
-repeats the actual gap between neighbours in a row or column, or places a control midway between
-them. **Equal sizes** matches a sibling's width or height as you resize. The labels show distances
+repeats any gap between neighbours in the moved control's row or column next to its nearest neighbour,
+or places it midway between two; once it matches, every neighbouring pair of the row that keeps the same
+gap shows its distance arrow, so a whole row reads as evenly spaced at a glance. **Equal sizes** matches a sibling's width or height as you resize. The labels show distances
 in design pixels.
 
 Use **Tolerance** to change how close the pointer must get. At the default 4 px a guide attracts
@@ -789,7 +829,7 @@ way), so click its badge instead.
 The rule `NFD1002` reports two controls with the same access key, with a fix that moves the later one to a free
 letter ([rules](designer-rules.md#nfd1002-access-key-used-twice)).
 
-![Tab order on GTK: Automatic numbered the form, then Save, the name box and the City label were clicked in that order](screenshots/designer-taborder-gtk.png)
+![Tab order on GTK: Automatic numbered the form, then Copy quote and Reset were clicked in that order](screenshots/designer-taborder-gtk.png)
 
 Not yet: the order does not set `TabStop`, and there is no command-layer (MCP) command for it.
 
@@ -846,6 +886,11 @@ answers with `inspector.CreateDefaultHandler()`.
   `AnchorStyles.Top | AnchorStyles.Right`, `Color.Red`, `Color.FromArgb(255, 0, 0)`, `new Point(5, 6)`,
   `new Padding(4)`, `1.5F`. A value equal to the component's default removes the assignment instead, as
   the Windows Forms designer keeps the file short. `Reset` removes it explicitly.
+- **Extender properties.** Every provider on the form adds a row per property it gives the selected
+  controls, named `ToolTip on toolTip1` and sorted in by name, for a multi-selection too. The provider
+  itself and non-visual components get none. An edit writes `this.toolTip1.SetToolTip(this.button1, "…");`
+  in the control's block (`extender.set`); the provider's default (an empty tip, `MiddleRight`) or `Reset`
+  removes the call (`extender.reset`).
 - **Rename.** `(Name)` renames the field, its uses in `InitializeComponent`, its `// name` banner and its
   `Name = "name"` literal, and its uses inside the designed type in `MyForm.cs`: `this.name`, a bare
   `name`, `nameof(name)`. A local, parameter, pattern or lambda variable of the same name shadows the
@@ -862,7 +907,8 @@ A method is compatible when it returns `void`, is not static or generic, and tak
 `(object sender, TArgs e)`, where `TArgs` is the event's argument type or `EventArgs`. The types are
 compared by name, since nothing is compiled.
 
-A double-click on an event row, or on a component (its default event: `Load` for a form, `Tick`,
+A double-click on an event row, or on a component (its default event: the one its type names with
+`[DesignerDefaultEvent]`, else `Load` for a form, `Tick`,
 `CheckedChanged`, `SelectedIndexChanged`, `ValueChanged`, `TextChanged` for a text box, else `Click`),
 opens the wired handler. When there is none, it creates one, as one undo step:
 
@@ -1138,6 +1184,8 @@ The built-in commands:
 | `component.rename` | Renames a component in both files (semantically with `Renamer` set). | `(Name)` row |
 | `property.set` | Sets `property` of `component` (or `components`) from its text as typed in the grid; a default value removes the assignment. | property grid |
 | `property.reset` | Removes the assignment. | Reset |
+| `extender.set` | Sets the extender `property` of `provider` on `component` (or `components`) from its grid text: `provider.SetProperty(control, value)` in the control's block; the provider's default removes the call. | `ToolTip on toolTip1` rows |
+| `extender.reset` | Removes the extender property's calls. | Reset |
 | `event.wire` | Wires `event` to `handler` (stub written when new), or unwires with an empty name. | events tab |
 | `handler.create` | Returns the wired handler, or creates the default one (`button1_Click`). Result: `handler`, `created`. | double-click |
 | `binding.add` | Binds `property` of `component` to `path` on the form's member `source` (`mode`, `sourceType`, `event`, `converter`, `convertBack`, `defaultValue`, `nullReplacement`). | automation |
@@ -1316,7 +1364,13 @@ var key = Strings.Keys.Greeting;               // the keys as constants
 var text = Strings.GetString("Greeting");      // by key, null when there is none
 ReadOnlySpan<byte> png = Strings.Logo;         // byte arrays, from static data
 DecodedImage logo = Strings.Images.Logo;       // images, decoded by ImageDecoder (PNG, ICO, BMP, JPEG, GIF)
+ResourceManager rm = Strings.ResourceManager;  // the same tables behind System.Resources.ResourceManager
 ```
+
+`Strings.ResourceManager` is for code written against `ResourceManager`: `GetString(key)` and
+`GetObject(key)` (a string, or a `byte[]` for a byte resource) read the generated tables, the current
+`Application.UICulture` without a culture argument, else that culture's name and its parents. It only
+overrides those lookups, so it needs no embedded `.resources`, no satellite assembly and no reflection.
 
 The values of every culture are compiled into the assembly, and each read picks them by
 `Application.UICulture`: assigning `Application.UICulture = "de"` switches every accessor at once, and
@@ -1805,6 +1859,7 @@ The same conversion works from a terminal without a display.
 nativeforms-designer import "My App.sln" --out "My App.NativeForms"
 nativeforms-designer report "My App.NativeForms/migration.json"
 nativeforms-designer import MyApp.csproj --no-build --report changes.md
+nativeforms-designer import Legacy.csproj --code-page 1251
 ```
 
 By default the importer runs `dotnet build` in Release mode on the result. **Build only projects
@@ -1820,21 +1875,158 @@ that case. Use `--in-place` only if you intend to change the source tree. It cre
 backup and cannot be combined with `--out`. Running the importer on the converted project again
 skips the build and leaves the existing files, including the report, alone.
 
-`ProjectImporter.ImportAsync` accepts a C# project, a Visual Studio solution or an XML solution.
-Select the containing solution when a project references a sibling folder. The importer follows
-project references inside the selected tree. It reports other project languages and skips links,
-build outputs, package caches and version-control folders. It leaves the solution file intact.
+`ProjectImporter.ImportAsync` accepts a C# or Visual Basic project, a Visual Studio solution or an
+XML solution. The importer follows project references and solution entries, also outside the selected
+folder. It reports other project languages and skips links, build outputs, package caches and
+version-control folders. It leaves the solution file intact, apart from renaming converted Visual Basic
+projects. A project whose conversion stops
+with an error is put back as it was and reported with the error and, where it points at one, the
+file and line; the other projects still convert. When nothing converts (an F# project, say),
+the copy and the report are still written, the build is skipped and the command returns 1.
 
-The default destination is a sibling folder named `<project>.NativeForms`. You can supply an empty
+A `.vbproj` is converted to a C# project before the WinForms import runs: the importer's own Visual Basic
+lexer, parser and converter write the C#, `Handles` clauses become subscriptions, the application framework
+becomes `Program.cs`, and `My.Settings`, `My.Resources` and `My.Forms` point at the imported settings,
+resources and forms. [`visual-basic-import.md`](visual-basic-import.md) lists the supported subset and what
+the report leaves for you, each entry with its Visual Basic file and line.
+
+What lies outside the selected folder is pulled in, and the report lists each piece (#585):
+
+- A referenced project that exists is copied with its folder and converted too, at the same place
+  relative to the selected folder, so the references keep working. The copy is then rooted at the
+  common folder of all of them; the entry point sits below it at its original relative path. Of that
+  folder only the project's own files are copied: no folder of another project.
+- A single file that a project includes or imports from outside (a linked source, a shared `.props`)
+  is copied alone, at its relative place.
+- A referenced project that does not exist, or an unconditional import of a missing file, is removed
+  from the converted project, with its line, so the project still builds. A project of WinForms itself
+  (`System.Windows.Forms.csproj` and its siblings in a dotnet/winforms checkout) is removed because
+  NativeForms replaces it.
+- An in-place import changes nothing outside the selected folder: a project there keeps pointing at
+  the original, unconverted, and is reported.
+
+Some solutions build the DataVisualization chart from source
+([dotnet/winforms-datavisualization](https://github.com/dotnet/winforms-datavisualization), copied or forked). A
+project, or a folder of one, that declares `System.Windows.Forms.DataVisualization.Charting.Chart` is such a copy (#1097).
+The import leaves it out, with its project references, solution entry and item list entries, and the code that uses it
+converts to `Hawkynt.NativeForms.Charting`. The report states that decision and lists the public members the copy
+added to the original's API, because they are lost. The copy is converted like your own code instead when other code uses
+a member or an overload the copy added, when one of its files also declares types of another namespace, or when it is the selected project
+itself; the report gives the reason. `ProjectImportOptions.ChartSource` or `--chart-source package|convert` on the command
+line overrides the default; `package` cannot leave out a copy in the last two cases. A type of another namespace that is only named `Chart` is not affected.
+
+Only the files a project builds are converted, counted and checked (#666): its explicit item list or the SDK's
+default patterns, then each `Include`, `Exclude` and `Remove` in order, `DefaultItemExcludes` and the items of
+imported files included. So projects that share a folder (dockpanelsuite's themes) each convert and register their
+own sources and `.resx` files, and a folder a project removes with `Compile Remove="Old\**"` stays as it was, with
+the resources of its forms outside the build. The build itself does not run, so what only it can decide keeps a
+file in: a conditional `Include` counts, a conditional `Remove` does not, and an `Include` through an unknown
+property may name any file of the folder. A project without an SDK or an item list takes the whole folder.
+
+The default destination is a sibling folder named `<project>.NativeForms`, next to the common
+folder when the import pulls in projects from outside the selected one. You can supply an empty
 folder with `ProjectImportOptions.OutputDirectory`. With `InPlace`, the importer takes a snapshot,
 converts a copy, then leaves the snapshot in a sibling backup folder. It checks each original
 against the snapshot before replacing it and rolls back replacements if the operation fails.
 Importing the converted project again leaves the files untouched.
 
+Sources from the .NET Framework era are often saved in the system's ANSI code page or as UTF-16.
+The importer reads every C#, resource, project and settings file by its byte-order mark, then as
+UTF-16 without one, the encoding an XML declaration names, or UTF-8, and otherwise in the project's
+`CodePage` or `ProjectImportOptions.LegacyCodePage` (Windows-1252 by default; `--code-page 1253` or
+`--code-page shift_jis` on the command line). It saves each such
+file as UTF-8, with a byte-order mark when the original had one, and reports the encoding it read.
+A file no encoding decodes is copied unchanged, left out of the conversion and reported. The
+in-place backup keeps the original bytes.
+
 Each converted project targets .NET 10. Legacy projects keep their explicit source lists,
-assembly attributes, icons, manifests and resource nesting. Packages from `packages.config`
-become package references. Check the report for custom targets, imports and assembly references
-before building. Conversion reads project XML without running the build steps.
+assembly attributes, icons, manifests and resource nesting. An item, `DependentUpon` or designer
+partner spelled in another case than the file on disk (`MaterialCheckBox.cs` for
+`MaterialCheckbox.cs`) is matched to that file and rewritten in its casing, so the project also
+builds on a case-sensitive file system; the report lists each fix. A WinForms project that also sets
+`UseWPF` loses that property, which needs a Windows target framework; its XAML files and the C# files
+that use WPF namespaces stay as they are, each listed in the report, until WPF import converts them (#491). Packages from `packages.config`
+become package references. A reference the converted project cannot restore is never kept
+silently: a package built on WinForms that targets .NET Framework or `net*-windows` only
+(ComponentOne `C1.Win.*`, DevExpress, Telerik, Infragistics, Syncfusion, Krypton,
+`System.Windows.Forms.DataVisualization` and other suites) is removed, and the report lists each
+file that uses its namespaces at the first such line. A reference without a version, whose version
+came from a `Directory.Packages.props` above the selected folder, gets that version written in; if
+there is none, it is removed and reported. Check the report for custom targets, imports and assembly references
+before building. An executable that names no manifest gets an `app.manifest` with the
+Common-Controls 6.0 dependency and per-monitor v2 DPI awareness, which `EnableVisualStyles` and
+`SetHighDpiMode` used to supply; one already in the folder is left alone. Conversion reads project XML without running the build steps.
+before building. Conversion reads project XML without running the build steps. A wildcard
+`AssemblyVersion("1.0.*")` turns deterministic builds off, as it needs.
+A pre- or post-build event becomes a target that runs its commands on Windows only, and is reported: they are
+written for the Windows command prompt.
+
+Visual Studio .NET 2002 and 2003 projects (`<VisualStudioProject>` with `<CSHARP>` or `<VisualBasic>`, before
+MSBuild) import directly, from their `.sln` (format 8.00), the `.csproj` or the `.vbproj` (`VisualStudioProject`). The `Settings`
+attributes become properties (`AssemblyName`, `OutputType`, `RootNamespace`, `ApplicationIcon`,
+`StartupObject`, the key file; empty ones are left out, build events are kept and reported), each
+`Config` a property group for its configuration (`DefineConstants`, `AllowUnsafeBlocks`, warnings,
+documentation file), each `File` an item with its build action, `SubType`, `DependentUpon` and `Link`,
+references by assembly name become references without the hint into the .NET 1.x framework folder, and a
+reference by project GUID a `ProjectReference` to the project in the imported tree with that GUID. COM
+references and GUIDs not found are reported. A Visual Basic project also keeps its `Option` settings,
+its project-wide `Imports` and its startup object for the [Visual Basic conversion](visual-basic-import.md).
+From there the project converts like any legacy one. Its forms have no `.Designer.cs`; the converter's
+split of single-file forms gives them one.
+
+A form designed on .NET Framework ran in Microsoft Sans Serif 8.25 pt, the default font there; .NET
+Core 3.0 changed the default to Segoe UI 9 pt. The form's `AutoScaleDimensions` (usually `6×13`) were
+measured in the old font, so under any other font `AutoScaleMode.Font` scales the whole form, about
+11 % wider and 15 % taller. When a project ran on .NET Framework (a project without an SDK, or an SDK
+project whose first target framework is `net20` to `net481`), the importer writes that font out on
+each form that does not set `Font` itself, as Microsoft's migration advice does with
+`Application.SetDefaultFont`, and reports it as adjusted. That includes forms on a third-party base
+such as `MetroForm`, which ran in the same default. A form derived from another form of the project,
+and a user control, inherits the font from its base or from the form it sits on, as before. A per-form
+assignment rather than an application-wide default keeps the toolkit's own default the platform
+theme's, survives in the designer, and also covers forms in class libraries. Projects that already
+target .NET are left alone.
+
+Windows Forms scales a form the moment its `AutoScaleDimensions` or `AutoScaleMode` is set while its
+layout is not suspended, and only what the form holds at that moment. A designer file without
+`SuspendLayout()` therefore scales the form before it sets `ClientSize` and adds the controls, which
+keep their designed pixels. A NativeForms form scales once, when it is first realized, so the importer
+writes `this.PerformAutoScale();` after each of those two assignments where the form's own layout is not
+suspended, and reports it as adjusted. A suspended layout still scales when the form opens.
+
+### Third-party controls
+
+Controls from vendor suites come in through mapping files, which name the toolkit type each vendor type
+becomes and what happens to its members. The designer ships files for ScintillaNET, DockPanel Suite,
+Krypton, ObjectListView and MetroFramework ([coverage](winforms-import-third-party.md)). Add your own to `.nativeforms/mappings` next to the
+solution or project, to `NativeForms/mappings` in your profile, or name them with `--mapping`:
+
+```sh
+nativeforms-designer import Shop.sln --mapping vendor-grid.json
+```
+
+FastColoredTextBox is not mapped but ported: an application that uses the `FCTB` package, or one built from it, keeps
+its code and its `FastColoredTextBoxNS` types, in C# and in Visual Basic, and references
+[`Hawkynt.NativeForms.FastColoredTextBox`](controls/fastcoloredtextbox.md) instead. A solution that contains the
+control's own source converts that source.
+
+A converted project drops the suite's packages and gets those the file adds. A broken file stops the
+import and names its file, line and column. Third-party types that no file maps are grouped per vendor
+in the report, with the members the forms use. [The mapping-file reference](winforms-import-mapping-files.md)
+describes the format.
+
+### The toolkit packages of a converted project
+
+A converted project references the versions of the toolkit's packages that were packed together with the designer that converted it,
+for WinForms, WPF, WinUI, MAUI and WebForms projects alike. A release gives each package its own version before it packs them, and the
+build of `NativeForms.Design` reads those versions from the project files of the eight packages and compiles them in. An importer
+therefore writes code for exactly the packages it references. A nightly build is stamped the same way, but its packages are not
+on nuget.org: they are among the files of the nightly, to be used as a local feed.
+
+A designer built from a checkout has no such versions. It references the last released set, which `ToolkitPackages.cs` holds, and the
+report says of a package that was never released that it is not on nuget.org yet. Code that uses a member added since that release
+does not compile against it: pack the checkout into a local feed and set `ProjectImportOptions.PackageVersion`, one version for every
+package, which wins over both.
 
 ### Opening WPF, WinUI, MAUI and WebForms views
 
@@ -1853,8 +2045,11 @@ In the output, open `NativeFormsViews/<Name>.Designer.cs` to change the layout a
 `NativeFormsViews/<Name>.cs` to edit the code. Run the new project with `dotnet run --project`
 followed by its path. A project containing only user controls builds as a library.
 
-The importer reads XAML as XML and WebForms with Html Agility Pack. It maps common inputs,
-labels, lists, grids, stacks, positions, simple text and checked state. Roslyn checks the
+The importer reads XAML with [its own model](#the-xaml-model) and WebForms with Html Agility Pack. It maps common inputs,
+labels, lists, grids, stacks, positions, simple text and checked state. An attribute and a property element
+(`<Button.Content>`) mean the same. A text with parts in bold or links becomes one caption, and the report names the
+parts. A member the conversion does not use has a report entry with its own line, and so does a definition of a row or
+column. A view that is not well-formed is reported with its line and left out; the others are converted. Roslyn checks the
 generated classes together with candidate methods and helper files. Compatible handlers can
 run in the new app. Review them before starting it. The original source stays alongside the
 generated files. The original project is saved with the suffix `.csproj.original`. The new SDK
@@ -1874,6 +2069,78 @@ following snapshots.
 | [maui-samples](https://github.com/dotnet/maui-samples/tree/a04fa61c7102b925f889c2d9ece93f4f8ba2fef2/10.0/Apps/Calculator/src/Calculator) | Calculator, including the original arithmetic helper and button handlers |
 | [AspNetDocs](https://github.com/dotnet/AspNetDocs/blob/cb9441a5ef5ac5cf006cee3ef602082a4fe47576/aspnet/config-builder/MyConfigBuilders/Default.aspx) | Standalone WebForms page |
 
+### WPF coverage
+
+[wpf-import.md](wpf-import.md) lists what the import does with each WPF element, markup extension, value converter and
+member (#480), and ranks the open ones by their use in 5,931 XAML files of Microsoft's samples. It is generated from
+`WpfMapping`, the table the import itself takes its controls from; an issue that converts more adds rows to it. Tests hold
+the table to WPF's reference assemblies and to what the import really reads, and `WpfCoverage.baseline` ratchets the result
+as `WinFormsCoverage.baseline` does. In the report, a placeholder names the issue that has the element, and what stays out
+for good (3-D, XPS pages, rendering hints) says why.
+
+`NATIVEFORMS_XAML_SAMPLES=<folder>` makes `WpfMappingTests` count the samples again; the folder has clones named `wpf`,
+`winui`, `uwp`, `maui` and `xf`. The counts and commits are in `WpfSamples.txt`.
+
+### The XAML model
+
+The WPF, WinUI and MAUI imports share one reader (`Import/Xaml`, #479). It reads a file as data: it loads no type,
+creates no object and evaluates no extension. This section is its specification.
+
+**Input.** `XmlReader` with DTDs prohibited and without a resolver, so no entity reaches another file. A file that is
+not well-formed XML, has a DTD, or nests deeper than 150 elements gives a report entry with file and line; it never
+ends the import.
+
+**Nodes.** Every node has its line and column in the file.
+
+| Node | What it is |
+|---|---|
+| object | An element, or a markup extension in braces. Both forms of `x:Static` give the same node. Has a type (namespace, name, type arguments) and members |
+| member | *Own* (`Content`), *attached* (`Grid.Row`, with its owner) or *directive* (`x:Name`, `x:Key`, `x:Class`, `x:Uid`, `xml:space`), and its values. The attribute, the property element and the implicit content give the same member |
+| text | A string |
+
+`Owner.Member` is an own member where the owner is the element's type or one of its base types and does not declare it
+as attached. Children without a property element go to the type's content property, or are the items of a collection
+or dictionary. Where a collection wraps text, as inlines do in a `Run`, the text is such an object, marked as implicit.
+
+**Extensions.** An attribute value that starts with `{` is an extension; `{}` escapes it. Arguments without a name get
+the name the extension gives them: `{Binding Title}` has a `Path`, `{x:Type Button}` a `TypeName`. Values nest and take
+quotes and backslashes; a comma ends a value, except inside the parentheses of an `{x:Bind}` function call. An extension
+that does not parse stays text and is reported, as does one with an argument without a name after a named one, which
+only MAUI takes. MAUI reads a quoted value as text even where it starts with a brace.
+
+**Whitespace.** Runs of whitespace are one space, and none is left at the start and end of the content, nor next to an
+element that swallows it (`LineBreak`). Text of nothing but whitespace is dropped, unless the collection keeps it
+between two elements (inlines do). A line break with one more whitespace character between two East Asian characters
+disappears, as in WPF. `xml:space="preserve"` keeps everything in a text with other characters. MAUI trims each text.
+
+**Markup compatibility.** Members and elements of a namespace in `mc:Ignorable` that the import does not know are kept
+apart from the others, those of the design-time namespace (`d:`) always. So are names whose WinUI condition asks for an
+older system (`IsApiContractNotPresent`); a condition that asks for a newer one holds. `mc:ProcessContent` reads the children of
+such an element in its place. `mc:AlternateContent` gives the first choice whose required namespaces are all known,
+else the fallback; the other branches are left out. What is in an `x:XData` or `x:Code` is data, and its names are not checked. A namespace in `mc:MustUnderstand` that is not known is reported.
+
+**Values.** A member's text is read by the type the dialect gives the member. A text the type does not take is
+reported with its line and never becomes a default. Differences between the dialects:
+
+| | WPF | WinUI, UWP | MAUI, Xamarin.Forms |
+|---|---|---|---|
+| Thickness `1 2` | left/right 1, top/bottom 2 | as WPF | top/bottom 1, left/right 2 (`1,2` is as WPF) |
+| Thickness `1 2 3 4` | left, top, right, bottom | as WPF | top, right, bottom, left (`1,2,3,4` is as WPF) |
+| Corner radius `1,2,3,4` | top left, top right, bottom right, bottom left | as WPF | top left, top right, bottom left, bottom right |
+| Color | names, `#RGB`, `#ARGB`, `#RRGGBB`, `#AARRGGBB`, `sc#` | without `sc#` | without `sc#`, with `rgb()`, `hsl()` and `hsv()`, each with an `a` form too |
+| Length units | `px`, `in`, `cm`, `pt` | `px` | none |
+| Own members | | | `FontSize` also takes the named sizes, `AbsoluteLayout.LayoutBounds` also `AutoSize` |
+
+**Dialects.** The root's namespace decides: the MAUI and Xamarin.Forms addresses for MAUI, the presentation address for
+WPF, or for WinUI where the file declares a `using:` namespace. The caller can say which one the project uses; a root
+in another dialect's namespace keeps its own. The tables in `Import/Xaml/Types` name the types with their base types, content properties, members, events and enumeration
+values. `tests/xaml-model/types` writes them from the frameworks' assemblies.
+
+**Unknown names.** An unknown element or member is kept with its position and its children, and reported.
+
+`tests/xaml-model/oracle` answers the cases of `tests/xaml-model/cases.txt` with WPF's own XAML reader and type
+converters; `XamlOracleTests` compares the model with the answers.
+
 ### Repeating the sample conversions
 
 Run `python tests/import-corpus/run.py` from the repository root with .NET 10 and Python 3.10+
@@ -1883,15 +2150,31 @@ machine. The script downloads the selected source and licence files, verifies ea
 directory. It builds the converted projects, so review new inputs and build targets before changing
 the pins. The cache holds input bytes indexed by digest.
 
-The eight inputs are the five markup examples above plus the following MIT-licensed WinForms examples.
+The converted projects build against this tree, not the released packages. The script first packs
+Core, the backends, `Hawkynt.NativeForms.WinForms` and, once it exists, `Hawkynt.NativeForms.Charting`
+as `0.0.0-corpus` into `artifacts/import-corpus-packages` (`--packages` picks another folder), once per
+run. The converter writes that version through `ProjectImportOptions.PackageVersion`, and a generated
+`NuGet.config` restores every `Hawkynt.NativeForms` package from the local feed into a restore cache
+in the same folder. Each run replaces the toolkit packages in that cache and keeps the others.
+A member mapped in the same change therefore compiles before its package is released. Without
+`PackageVersion` the converter references [the packages released with it](#the-toolkit-packages-of-a-converted-project).
+
+The thirteen inputs are the five markup examples above, the following MIT-licensed WinForms examples, and five
+samples of the repository's own under `tests/import-corpus/local` for the shapes those lack.
 
 | Source | Coverage |
 |---|---|
 | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/upgrades/matching-game-netframework/winforms/cs) | Matching Game, a legacy solution with two projects, a timer and a table of clickable labels |
 | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/datagridview/CSWinFormDataGridView) | Five DataGridView forms, including custom columns, paging and editing controls |
 | [dotnet/winforms](https://github.com/dotnet/winforms/tree/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/pkg/Microsoft.Dotnet.WinForms.ProjectTemplates/content/WinFormsControlLibrary-CSharp/net6.0) | UserControl class library template |
+| `local/controls/Shapes` | A control library: a `Button` and a `TextBox` subclass and a `Control` with overrides, extra properties and designer attributes |
+| `local/composite/AddressBook` | A user control with its own `.Designer.cs`, `Load` and categorized properties, hosted on a form |
+| `local/inherit/Editor` | A base form with private and protected controls and a derived form that edits the inherited ones |
+| `local/fctb/Snippets` | A C# application that uses the `FCTB` package: a code editor with its own style, folding, auto-completion, hints, a document map and the export to HTML |
+| `local/fctb/SnippetsVb` | A Visual Basic application that uses the `FCTB` package: highlighting, folding, auto-indent and bookmarks |
 
-The script checks all 17 converted forms and user controls on each host. Linux and Windows also run the
+These thirteen inputs form the core set, which CI runs on every change. The script checks all 23 converted
+forms and user controls on each host. Linux and Windows also run the
 designer smoke test on a copy, capture the form before editing and verify save and reopen. macOS
 uses the managed renderer. Find the PNGs, full migration reports and `actual.txt` files under
 `artifacts/import-corpus`. A changed baseline names the affected file, item, outcome and count.
@@ -1899,7 +2182,128 @@ Review the change and any rendering differences before copying an improved `actu
 `tests/import-corpus/baselines/<sample>.txt`. The comparison counts mapped statements once when
 there is an extra compatibility note. The full reports retain those notes and platform-specific
 compiler warnings. These checks cover migration and designer replay. They do not exercise databases,
-custom painting, server-side behavior or every other application dependency.
+server-side behavior or every other application dependency.
+
+A baseline records what happens, not only what works: the build result (`build | Succeeded` or
+`Failed`) with each compiler error, the number of forms, a form that does not open (`open | Failed`),
+throws (`exception | <type>`) or has a parse diagnostic, every placeholder the scene shows, and an input
+the importer refuses (`import | <exception>`). For WinForms inputs it also lists the WinForms types each
+original form creates (`source | Button`, plus the `Form` or `UserControl` root) and the mapping row of
+every designer member the converted form sets. A sample that fails today is therefore part of the
+corpus too, and the baseline changes the day it improves.
+
+#### The wide set
+
+`python tests/import-corpus/run.py --set wide --headless` runs 34 more real-world WinForms projects,
+one or more per control family and import feature (#478). CI runs them on Linux with the managed
+renderer on every pull request and in the merge train, beside the test matrix (#623), with
+`--regressions-only`: a wide sample fails only when a build that succeeded fails, the sample no longer
+converts at all, a form no longer converts (compared by file; `NotCompiled` in `ImportCorpusTests` names forms the
+source project removes from its build), or a form its baseline knows no longer opens or throws. Every other
+difference is drift: the run lists it in the job summary and in `artifacts/import-corpus/<sample>/drift.txt`
+and passes. The attention and diagnostic rows move both ways when one error unmasks another, and two
+importer changes that each match the baseline produce a third outcome together, so an exact comparison
+would let only one importer change into a merge-train batch at a time. A pull request therefore does not
+commit wide baselines; after each landing `generate.yml` runs the wide set on main with
+`--regressions-only --write-baselines`, which copies each `actual.txt` over its baseline only when the run
+passed, and commits the refreshed baselines with the coverage document derived from them. The core set
+stays exact everywhere, and the scheduled `import-corpus-wide.yml` workflow repeats the wide run weekly
+with the exact comparison, so main's baselines falling behind shows there. Together with the core set they take about ten minutes on a developer machine, and a native
+capture of every one of their forms would add more than that again. `--set all` runs both sets, and `--sample <name>` (repeatable) picks samples by name. To pin a
+new source, run `tests/import-corpus/pin.py <owner/repo> <commit> <folders…> --license <SPDX>
+--license-file <file> --set wide`; it lists the tree at that commit and writes each file's SHA-256.
+Add a `Wide(...)` case to `ImportCorpusTests` and run the sample
+(`--set wide --headless --regressions-only --sample <name>`). Its baseline is not committed with it: wide
+baselines are generated files (`.github/generated-files.txt`), a sample without one has nothing to regress
+from, and `generate.yml` writes it on main after the landing.
+
+| Sample | Source and licence | Family or feature | Today |
+|---|---|---|---|
+| `controls` | [dotnet/winforms](https://github.com/dotnet/winforms/tree/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/src/test/integration/WinformsControlsTest) (MIT) | Every control family: menus, tool strips, MDI, dialogs, lists, trees, grids, charts, splitters, scrolling | import refused (InvalidDataException) |
+| `charts` | [dotnet/winforms-datavisualization](https://github.com/dotnet/winforms-datavisualization/tree/022f396f0561532c58d3af6f16cba8daa4386ce6/sample/ChartSamples) (MIT) | DataVisualization chart samples | import refused (DecoderFallbackException) |
+| `docking` | [dockpanelsuite/dockpanelsuite](https://github.com/dockpanelsuite/dockpanelsuite/tree/577d5b8b85b27c0bcb48c885fed56eba31ed3bcc) (MIT) | MDI docking on .NET Framework 4.6.2 with a custom control library | 11 forms, build fails |
+| `localized` | [ravibpatel/AutoUpdater.NET](https://github.com/ravibpatel/AutoUpdater.NET/tree/b3be7f28e6d4df0c4b383939b846f798eeb18187/AutoUpdater.NET) (MIT) | Forms in a multi-targeted library, localized into many cultures | 3 forms, build fails |
+| `darkui` | [RobinPerris/DarkUI](https://github.com/RobinPerris/DarkUI/tree/4f4a491dccaeba194f9c722a401ab60139d3554a) (MIT) | Owner-drawn control library and its example | 11 forms, build fails |
+| `material` | [IgnaceMaes/MaterialSkin](https://github.com/IgnaceMaes/MaterialSkin/tree/7c7634cf0873b829401f36fbe03c92f4a5da2dae) (MIT) | Owner-drawn themed controls and form inheritance | 1 form, build fails |
+| `ookii` | [ookii-dialogs/ookii-dialogs-winforms](https://github.com/ookii-dialogs/ookii-dialogs-winforms/tree/2170af666425e39e719dd57d034fd080a1c6f9f9) (BSD-3-Clause) | Task, progress, credential and folder dialogs | 6 forms, build fails |
+| `fctb` | [PavelTorgashov/FastColoredTextBox](https://github.com/PavelTorgashov/FastColoredTextBox/tree/601cde39971d763d0164479c525370faaaffa2da) (LGPL-3.0-only) | A .NET Framework owner-drawn editor control and its sample forms, in C# and VB.NET | 53 forms, build fails |
+| `fctb-package` | The same repository's `Tester` (LGPL-3.0-only), its project reference replaced by the `FCTB` package | The control as a package, ported by the toolkit | 42 forms, build succeeds |
+| `fctb-package-vb` | The same repository's `TesterVB` (LGPL-3.0-only), its project reference replaced by the `FCTB` package | The control as a package, in Visual Basic | 23 forms, build succeeds |
+| `spyuo` | [val-andrushko/SpyUO](https://github.com/val-andrushko/SpyUO/tree/f4223a59f8978376394eb42e837ac900dca0a9bb) (MIT) | .NET 1.x forms with InitializeComponent in the form file, a list view and a library | 0 forms, build fails |
+| `taskdialog` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/TaskDialogDemo/cs) (MIT) | TaskDialog | 0 forms, build fails |
+| `formatting` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/formatting-utility/cs) (MIT) | Formatting utility | 1 form, build succeeds |
+| `graphics` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/graphics/WinFormGraphics) (MIT) | GDI+ drawing | 1 form, build succeeds |
+| `framework` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/helloworld-links/FullFxApp) (MIT) | .NET Framework project with linked sources | 1 form, build succeeds |
+| `flexgrid` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/FlexGridShowcaseDemo/cs) (MIT) | Third-party grid suite | 1 form, build fails |
+| `sudoku-vb` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/Sudoku/VB/sudoku) (MIT) | VB.NET | 1 form, build succeeds |
+| `print` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/printing/snippets/overview/csharp) (MIT) | Printing | 1 form, build fails |
+| `print-preview` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-in-windows-forms-using-print-preview/csharp) (MIT) | Print preview | 1 form, build fails |
+| `print-form` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-windows-form/csharp) (MIT) | Printing a form | 1 form, build fails |
+| `print-text` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/printing/snippets/how-to-print-text-document/csharp) (MIT) | Printing a text document | 1 form, build fails |
+| `invoke` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/controls/snippets/how-to-make-thread-safe-calls/cs) (MIT) | Invoke and BackgroundWorker | 2 forms, build succeeds |
+| `async` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/forms/snippets/events/cs) (MIT) | Async event handlers | 0 forms, build succeeds |
+| `binding` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/data/snippets/how-to-synchronize-multiple-controls/csharp) (MIT) | BindingSource shared by several controls | 1 form, build fails |
+| `binding-grid` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/data/snippets/work-with-data-grid/csharp) (MIT) | Navigating data in a grid | 2 forms, build fails |
+| `binding-source` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/data/snippets/design-great-data-sources/csharp) (MIT) | Data source design | 3 forms, build fails |
+| `painting` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/controls/snippets/custom-painting-drawing/cs) (MIT) | Custom painting | 2 forms, build succeeds |
+| `extend` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/controls-design/snippets/extend-existing/csharp) (MIT) | Extending an existing control | 3 forms, build fails |
+| `usercontrol` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/controls-design/snippets/how-to-create-usercontrol/csharp) (MIT) | User control | 2 forms, build fails |
+| `usercontrol-guidelines` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/controls-design/snippets/usercontrol-guidelines/csharp) (MIT) | User control guidelines | 2 forms, build succeeds |
+| `trackbar` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/System.Windows.Forms.FlashTrackBar/CS) (MIT) | Owner-drawn control, legacy project | 0 forms, build fails |
+| `vertical-tabs` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/TabControl.RightAlignedTabs/CS) (MIT) | Owner-drawn tabs, legacy project | 1 form, build fails |
+| `settings` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/ApplicationSettings.Create/CS) (MIT) | Application settings, legacy project | 1 form, build fails |
+| `potplayer-tray` | [Louis-15/Jellyfin-PotPlayer-Bridge](https://github.com/Louis-15/Jellyfin-PotPlayer-Bridge/tree/371551cabb880bab360700d5d20e55a6cf3d0df9/windows-potplayer-client/PotPlayerBridge) (MIT) | Tray application on a custom `ApplicationContext`, a settings form built in code | 0 forms, build fails |
+| `names-vb` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/get-started/snippets/create-app-visual-studio/vb) (MIT) | VB.NET, application framework | 1 form, build succeeds |
+| `passbycode-vb` | [DosX-dev/PassByCode](https://github.com/DosX-dev/PassByCode/tree/d8a05246fe198b11bd58f355b81b2de816a9a4b3/source) (MIT) | VB.NET `Declare` and `<DllImport>` methods, application framework, custom controls | 1 form, build fails |
+| `rct2launcher-vb` | [Krutonium/OpenRCT2Launcher](https://github.com/Krutonium/OpenRCT2Launcher/tree/67527903a8c3b98320d03cfc3c9a6b4679975684/Launcher) (MIT) | VB.NET, `Exit Try` in nested blocks, localized resources | 8 forms, build fails |
+| `cncviewer-vb` | [JasonTitcomb/Basic_CNC_Viewer](https://github.com/JasonTitcomb/Basic_CNC_Viewer/tree/b5df3a689fae0908a8df0bc8fce2ecb9d3411c31/CNCViewer) (MIT) | VB.NET, application framework `UnhandledException` | 13 forms, build fails |
+| `basicbrowser-vb` | [Walkman100/BasicBrowser](https://github.com/Walkman100/BasicBrowser/tree/020cf645786f2f6c90bb19d9dc3142332cc140b8) (MIT) | VB.NET, single instance with `StartupNextInstance`, web browser | 1 form, build fails |
+| `terraingen-vb` | [CastelliDevHub/swTerrainGenerator](https://github.com/CastelliDevHub/swTerrainGenerator/tree/765a3c2314a68e2dcd05244ae02ad584532ea1ac) (MIT) | VB.NET, `On Error Resume Next` before declarations with values | 1 form, build fails |
+| `giftomp4-vb` | [DestroyerDarkNess/GifToMP4](https://github.com/DestroyerDarkNess/GifToMP4/tree/4098e7d795ebdedea30184689e274204d0845658) (MIT) | VB.NET, an XML literal with a CDATA section | 1 form, build fails |
+| `viewport-vb` | [Kya-Erebos/Viewport](https://github.com/Kya-Erebos/Viewport/tree/d78a143dc2e90290b1a389973d2584ef5088cb78) (MIT) | VB.NET, `End` with several forms open | 3 forms, build fails |
+| `gridpainter-vb` | [Tinkerer-Zlosk/Irregular-Grid-Painter](https://github.com/Tinkerer-Zlosk/Irregular-Grid-Painter/tree/e4c71563d81a842c13a2d8d83eb60cf94bf22b1e/src) (MIT) | VB.NET, the obsolete `Form.Closing` event | 3 forms, build fails |
+| `jellyfin-tray` | [jellyfin/jellyfin-server-windows](https://github.com/jellyfin/jellyfin-server-windows/tree/6952a548230f0b9d4f75ee2335419a794817bba6) (MIT) | A tray `ApplicationContext` under `AnalysisMode=AllEnabledByDefault`, `TreatWarningsAsErrors`, a rule set and analyzer packages (#736) | 0 forms, build fails |
+
+[`import-corpus-coverage.md`](import-corpus-coverage.md) lists which mapped WinForms types and members
+the corpus forms use, and which mapped rows no corpus form exercises yet. It is generated from the
+committed baselines with `docs/winforms-import.md` (`NATIVEFORMS_REGENERATE_DOCS=1` with
+`WinFormsMappingTests`).
+Most of the types still listed as untested there (list boxes, date pickers, up-down controls, track
+bars, masked text boxes, error providers) live in `controls`, which the importer refuses until it can
+follow project references outside the selected folder (#585).
+
+#### Original against conversion
+
+On Windows, `python tests/import-corpus/run.py --visual` also checks how the converted WinForms forms look
+(#477). After the corpus tests it builds each original project as authored, with the .NET SDK and then
+Visual Studio's MSBuild. A .NET Framework project whose reference assemblies the machine lacks is
+retargeted to 4.8, the runtime it runs on anyway; the report says so. Two small hosts under
+`tests/import-corpus/hosts`, built outside the tree, open the same form twice: the WinForms host (net48
+for .NET Framework builds, net10.0-windows for .NET ones) the original type from that build, the
+NativeForms host the converted type from the converted build, on the Win32 backend and against the
+packages packed from the tree. Each shows the form at the screen's corner, dismisses any message box it
+raises, captures the client area through `PrintWindow` with the same code, and writes the bounds of every
+visible named control. A form whose conversion does not build is compared through the designer's render
+instead, and the report says so.
+
+`ImportVisualTests` then compares each pair. The score is the mean SSIM of the luma over 8×8 windows,
+on the client areas aligned at their top-left corner, times the share of the larger area both cover:
+1 is identical. Controls are matched by name. One more than a pixel off is named with its offset, such
+as `okButton moved +0, +3 px`, as is one that vanished or a client area of another size.
+`artifacts/import-corpus/visual.html` shows every form, worst first: the original, the conversion and a
+diff picture (red pixels changed, magenta area only one side has). `visual.md` holds the same table and
+goes into the job summary.
+
+[`tests/import-corpus/visual.txt`](../tests/import-corpus/visual.txt), next to the pins, holds each
+form's score and controls in place. The run fails when a form scores more than 0.005 lower, has fewer
+controls in place, or is no longer compared. A form whose original looks different a second after the
+capture or when it opens again, because a timer, an animation or random content repaints it, may drop
+by 0.25 instead; the report marks it. A form that improves tightens the copy the run writes to
+`artifacts/import-corpus/visual.txt`; commit that file, or run with `--regenerate-visual` to write it in
+place. A form whose original does not build or open scores 0. The `visual` job of
+`import-corpus-wide.yml` runs the core set weekly and any set on demand
+(`gh workflow run import-corpus-wide.yml -f visual-set=wide`). The scores are summarised in
+[`import-corpus-coverage.md`](import-corpus-coverage.md#original-against-conversion).
 
 ### Converting WinForms C#
 
@@ -1911,16 +2315,326 @@ without running the input project. The installed Windows Desktop reference pack 
 available, the report flags the reduced accuracy of name-based mapping.
 
 The converter registers all three backends, translates designer fields, events, component cleanup,
-fonts, enums, invocations and calls to `DataBindings.Add` on known observable sources. It converts
+fonts, enums, invocations and `DataBindings.Add`/`new Binding` (a typed `Bind` on a known observable
+source, compiled members where the item type is known — passed as `memberPath:`/`propertyMember:` arguments where
+the returned binding is used as a value — `[Bindable]` on the project's classes otherwise). A class deriving from
+`BindableComponent` or `BaseCollection` derives from the compatibility package's class of that name. It converts
 table coordinates, grid columns, unbound rows and data tables. Check custom column selectors,
-virtual grids, GDI+ painting and third-party themes in the report. The initial compiler check
-can flag references supplied by sibling projects, restored packages or source generators. Build
-the converted solution to verify those references. Unsupported WinForms-only operations and
-extension classes stay under `#if WINFORMS_ORIGINAL` with their location in the report.
+virtual grids and third-party themes in the report. The initial compiler check runs the
+toolkit's source generators the converted build runs, over the project's `AdditionalFiles`: a form's
+`…Assets` class and a `Strings.resx` accessor resolve there as in the build. It can still flag
+references supplied by sibling projects or restored packages. Build the converted solution to verify
+those references. Unsupported WinForms-only operations and
+extension classes stay under `#if WINFORMS_ORIGINAL` with their location in the report, whether the member is
+named through a receiver (`this.RecreateHandle()`) or bare (`RecreateHandle()`) in a class deriving from a toolkit
+type; a bare name that may be a type or a namespace (`NoteStore.Add(…)`) is left for the build to resolve.
+
+#### Controls .NET removed
+
+.NET Framework 1.x forms often use controls that .NET Core 3.1 removed. The importer converts them before
+the mapping (`WinFormsLegacy`, #468). It recognises them by name and namespace in the designer file and the
+code-behind, so the reference pack is not needed. Each change is in the report with file and line.
+
+- **`MainMenu`, `ContextMenu`, `MenuItem`** become `MenuStrip`, `ContextMenuStrip` and `ToolStripMenuItem`.
+  `Form.Menu` docks the strip at the top. In `InitializeComponent` the form grows by its height (24 pixels) and
+  the form's other controls move down. `Shortcut` values become `Keys` chords (`CtrlO` becomes
+  `Control | O`). An item with the text `-` becomes a `ToolStripSeparator`. `RadioCheck` items between the same
+  separators share a `CheckedGroup`, so checking one unchecks the others. `Popup` becomes `DropDownOpening` or
+  `Opening`, and `Control.ContextMenu` becomes `ContextMenuStrip`. The constructors (`new MenuItem(text, onClick,
+  shortcut)`, `new MenuItem(text, items)`, `new ContextMenu(items)`) and `MenuItems.Add(text)` convert too; the
+  eight-argument one with merge settings, handlers and items becomes `MenuCompat.SetUp` on a new item, also as the
+  `base(…)` call of a deriving class (#1020).
+  A deriving class's `base(text, onClick[, shortcut])` and `base(text, items)` calls get the image argument the
+  `ToolStripMenuItem` constructors take (#1054).
+  `MdiList` makes the item the strip's `MdiWindowListItem`, `MergeType` and `MergeOrder` become `MergeAction`
+  and `MergeIndex` (`MenuMerge` values to `MergeAction` ones), `GetForm` becomes `FindForm`, and `Parent` reads
+  the owner item or strip. `MenuItems[i]` reads the `ToolStripMenuItem` it holds, a `foreach` over `MenuItems`
+  skips the separators, and a variable typed `Menu` becomes `object`, as the three successors share no base.
+  Overrides in a class deriving from a removed menu move to the successor's hooks: `OnPopup` to
+  `OnDropDownOpening` or `OnOpening`, `OnCollapse` to `OnClosed` or `OnMenuDeactivate` (#762). The
+  compatibility package (`Hawkynt.NativeForms.WinForms`) serves the rest under their own names: `IsParent`,
+  `Mnemonic`, `DefaultItem` (the bold menu font), `MdiList` and `MdiListItem`, `GetMainMenu`, `GetContextMenu`,
+  `CloneMenu`, `MergeMenu` and `FindMergePosition` with the .NET Framework's merge rules, and a context menu's
+  `Name`. Owner draw (`OwnerDraw`, `DrawItem`, `MeasureItem` and their overrides), `BarBreak`, `Break` and a context
+  menu's `RightToLeft` keep their names; `Select`, `PerformSelect` and an `OnSelect` override become `Highlighted`,
+  `PerformHighlight` and `OnHighlighted` (#762). On a menu bar, which has one row, `BarBreak` and `Break` change
+  nothing.
+- **`ToolBar` and `ToolBarButton`** become a `ToolStrip` docked at the top. Each button style gets its own
+  item: `PushButton` a `ToolStripButton`, `ToggleButton` one with `CheckOnClick`, and `Separator` a
+  `ToolStripSeparator`. `DropDownButton` becomes a `ToolStripSplitButton` with `DropDownArrows`, or a
+  `ToolStripDropDownButton` without. `Pushed` becomes `Checked` and `PartialPush` the mixed check state. The
+  bar's `ImageList` goes to each button. Without `ShowToolTips` the tool tips are left out, as WinForms showed
+  none. `ButtonClick` is split when the handler only tells the buttons apart, as an `if (e.Button == b)` chain
+  or a `switch` on `Buttons.IndexOf(e.Button)` or on the button's `Text` or `Tag`. Each branch then becomes the
+  `Click` handler of its button. Otherwise each button gets an adapter, which calls the original handler
+  with the button as `e.ClickedItem`. Without `TextAlign = Right` a button with an image and text shows the text under the image
+  (`TextImageRelation = ImageAboveText`), and `ButtonSize` gives every button but the separators that size.
+  `Buttons` becomes the strip's `Items`, `ImageSize` its `ImageScalingSize`, a button's `Rectangle` its `Bounds`
+  and `Parent` the strip; `ToolBarButtonClickEventArgs` are the item-clicked arguments, and an `OnButtonClick`
+  override becomes one of `OnItemClicked`. In code `Style` reads the item's kind back and switches a button
+  between `PushButton` and `ToggleButton`; `Appearance`, `TextAlign` and `ButtonSize` come from the
+  compatibility package, with the `ToolBarAppearance`, `ToolBarTextAlign` and `ToolBarButtonStyle` enums (#762).
+  The bar's `BorderStyle` stays, and an `OnButtonDropDown` override becomes one of `OnItemDropDownOpening`.
+- **`StatusBar` and `StatusBarPanel`** become a `StatusStrip` docked at the bottom with
+  `ToolStripStatusLabel`s. `AutoSize = Spring` sets `Spring`. The default sunken border and `Raised` become a
+  border on all sides. With `ShowPanels = false` (the default) the bar's `Text`, in the designer and in code,
+  goes to a spring label of its own (`statusBar1Text`). `PanelClick` reaches the handler with the panel as
+  `e.ClickedItem`. A panel that neither springs nor fits its contents keeps a fixed width: its `Width` (100
+  unless set) raised to its `MinWidth`. `Alignment` becomes `TextAlign`, `Panels` the strip's `Items`, and
+  `Parent` the strip. In code, `AutoSize` and `BorderStyle` translate to `Spring`, `AutoSize`, `BorderSides`
+  and `BorderStyle`, reading back as the compatibility package's `StatusBarPanelAutoSize` and
+  `StatusBarPanelBorderStyle`; `new StatusBarPanel()` is a 100-pixel label with a sunken border, `BeginInit`
+  and `EndInit` go, and `new StatusBarPanelClickEventArgs(panel, …)` keeps the panel. An `OnPanelClick`
+  override becomes one of `OnItemClicked`, and `MinWidth` in code comes from the compatibility package (#762).
+  A panel's `Style` translates to `OwnerDraw`, reading back as the package's `StatusBarPanelStyle`, and the bar's
+  `DrawItem` and an `OnDrawItem` override stay, with `StatusBarDrawItemEventArgs` as `StatusStripDrawItemEventArgs`.
+  `ShowPanels` in code comes from the compatibility package: a bar the code creates, held in a local or a field,
+  shows its `Text` and hides its panels until it is set; for a bar of `InitializeComponent` the label and the
+  panels take turns (#1020).
+  A class deriving from `StatusBar` starts the same way: `ShowPanels = false` is the first statement of its
+  constructors (#1054).
+- **Object initializers and deriving classes** (#1054): members set in `new MenuItem { … }`, `new StatusBarPanel { … }`,
+  `new ToolBar { … }` and the like translate in place, one that becomes several members as several, and items listed
+  in `MenuItems`, `Buttons` or `Panels` become the successor's items, a text too. An item with the text `-` or the style
+  `Separator` becomes a `ToolStripSeparator`, and a button with the style `DropDownButton` a `ToolStripDropDownButton`.
+  A member the successor has nothing for is left out and reported. A class that derives from a removed menu, tool bar or
+  status bar, itself or through a class of the project, has the members it inherits translated with and without `this.`,
+  unless it declares one of that name. A target-typed `new() { … }` converts as `new MenuItem { … }` does wherever the
+  project's declarations tell its type: an assignment, an argument, an element of an array, a list or a dictionary, a result
+  (#1124), and in a lambda the delegate's (#1135): one the project declares, `Func`, `Action`, `Predicate`, an event's handler, or what
+  a list, a `ConcurrentDictionary` or a `Lazy` calls. As an argument of another method the project does not declare, the report
+  asks for the type.
+- **`PanelClick` in code** (#1124): `bar.PanelClick += …` becomes `ItemClicked`, with `e.StatusBarPanel` as `e.ClickedItem`. The strip
+  raises it for a click of the left button. In a project that reads `e.Button`, `e.Clicks` or the position, handlers keep
+  `StatusBarPanelClickEventArgs` and are attached through the compatibility package, `StatusBarCompat.AddPanelClick(bar, handler)`,
+  which calls them for every button (#1135).
+- **`DataGrid`** becomes a `DataGridView`. The table style named by `DataMember` (or the first one) is
+  folded into the grid, and its column styles become text and check columns. Each column reads its
+  `MappingName` from each `DataRow` or `DataRowView`, with `NullText`, `Format` and `TrueValue`/`FalseValue`.
+  `AllowSorting` sets the columns' `SortMode`. Without its own `Width`, a column gets the 75-pixel
+  `PreferredColumnWidth`. `DataSource` with `DataMember` binds the table of that name, and so does
+  `SetDataBinding`. `CurrentCell` becomes the selected row and the current column. The caption is a `Label`
+  above the grid (`dataGrid1Caption`), and `CaptionText` and `CaptionVisibleChanged` reach it from code too.
+  The grid's and the table style's colours go to `BackgroundColor`, `GridColor` and the default, column
+  header and row header cell styles. Code that reaches the folded table style, also through
+  `TableStyles[i]`, reaches the grid, and its `GridColumnStyles` are the grid's `Columns`. `grid[row, column]`
+  is the cell's `Value` at `[column, row]`; `VisibleRowCount`, `VisibleColumnCount`, `FirstVisibleColumn`
+  and `Scroll` carry over. A class deriving from `DataGrid` calls `CancelEdit` and `ClearSelection` for
+  `CancelEditing` and `ResetSelection`, and subscribes `RowHeaderClick` as `RowHeaderMouseClick`. The
+  compatibility package (`DataGridCompat`) serves `DataGridCell`, `GridLineStyle`, `HitTest(Point)`,
+  `GetCellBounds(cell)`, `GetCurrentCellBounds`, `BeginEdit`/`EndEdit` with a column style,
+  `IsSelected`/`UnSelect` and `IsExpanded`. A column's `WidthChanged`, `ReadOnlyChanged`, `AlignmentChanged` and
+  `HeaderTextChanged` run from the grid's `ColumnWidthChanged`, `ColumnStateChanged`, `ColumnAlignmentChanged` and
+  `ColumnHeaderTextChanged` for that column, and `GridColumnStyles.CollectionChanged` is that of the grid's `Columns`. The settings of
+  links and parent rows are dropped: `DataGridView` shows one table, and code that navigates keeps its grid.
+  Code that works on a `DataGrid` directly, as a class deriving from it does, has its members converted the same way (#1124):
+  `this[row, column]`, `CurrentRowIndex`, `Select(row)`, the colours, and overrides of `OnRowHeaderClick` and `OnScroll`. A
+  `DataGridTableStyle` a method creates in a local variable and adds to the grid is the grid itself, and a column's
+  `MappingName` comes from the compatibility package.
+- **A `DataGrid` the project keeps** (#1135): code that uses what only the original has makes the project keep its grids, table styles and
+  column styles, as the compatibility package's classes of these names. That is code that sets the caption, `AllowSorting` or
+  `PreferredColumnWidth`, reads `ListManager` or the scroll bars, overrides an editing hook, adds table styles for several tables, binds a
+  relation (`Customers.Orders`), navigates to related rows (`Expand`, `NavigateTo`, `Navigate` and the like), relates its tables or
+  reads the schema of a `DataSet` (`ReadXmlSchema`, `ReadXml`) while a grid allows navigation (#1136), shows a `DataSet` without a `DataMember` (#1153) or derives a class from a column style. The report names what it was. The package's `DataGrid` is a
+  `DataGridView`: it draws the caption inside its bounds, applies the table style of the table it shows, and lets a class deriving from a
+  column style paint, read, edit and commit its cells in `Paint`, `GetColumnValueAtRow`, `Edit` and `Commit`. Its rows and its
+  current row are those of the `BindingContext`'s `CurrencyManager`. A row
+  with related rows expands to show a link per relation; a link leads to the related rows, with the row left as a parent row under the
+  caption and the caption's button leading back. A `DataSet` without a `DataMember` is one row whose links are its tables. A screen reader
+  reaches the links, the parent rows and the caption's buttons.
+Code-behind that calls the WinForms runtime API converts unguarded: `Application` (`DoEvents`,
+`StartupPath`, `ProductName`, `OpenForms`, `ThreadException`, `Idle`, `ApplicationExit`), `MessageBox.Show`
+with every overload including default button and options, `Invoke`/`BeginInvoke`/`EndInvoke`, the
+`Control` geometry, z-order and focus methods, `Controls.Find`, `Form.ShowDialog(owner)`, `Activate`,
+`Hide` and `using` a dialog, `FormClosedEventArgs.CloseReason`, `Clipboard` with images and data objects,
+`Cursor.Current`, `Screen`, `SystemInformation`, `SendKeys`, `Keys`, `ModifierKeys`, `MouseButtons` and
+`MousePosition`, `InvokeAsync`, `Right`/`Bottom`, `DefaultFont`, `FromHandle`, `Application.MessageLoop` and
+`RenderWithVisualStyles`, and `SystemInformation.MenuFont`. `Invoke`/`BeginInvoke(d, new object[] { a })` (or with
+the arguments listed) of a void delegate with one to three parameters becomes the toolkit's generic overload,
+`BeginInvoke(d.Invoke, a)`, each argument cast to its parameter's type (#578). `Application.UseWaitCursor` comes from the compatibility package; `KeyEventArgs.Modifiers`
+and `KeyValue` are rewritten into `KeyData` and `KeyCode`. Toolkit events are `EventHandler<TArgs>`, so a
+WinForms `XEventHandler` delegate type (`ScrollEventHandler`, `KeyEventHandler`, ...) and
+`System.ComponentModel.CancelEventHandler` become `EventHandler<XEventArgs>` wherever code-behind names them:
+fields, parameters, locals and event declarations. `+= new ScrollEventHandler(m)` and `-=` subscribe the method
+group `m`, and `Invoke`/`BeginInvoke(new D(m))` with a project delegate `D` that takes nothing passes `m` to the
+`Action` overload (#625). The `Url` of the `WebBrowser` navigation arguments
+becomes a `Uri` made of the toolkit's address string. `SetStyle` and `UpdateStyles` are dropped, and `GetStyle` of
+`UserPaint`, `ResizeRedraw`, `AllPaintingInWmPaint`, `DoubleBuffer` or `OptimizedDoubleBuffer` is `true`, because
+the toolkit's canvas always works that way; `GetStyle` of any other style is reported (#578). A read of a
+property the import drops (`if (grid.ImeMode == ImeMode.Off)`) becomes the one value it has here
+(`ImeMode.NoControl`, `UseVisualStyleBackColor` `true`); without such a value the report names the member and why it
+is dropped, and the statement stays under `#if WINFORMS_ORIGINAL` (#716). A list item's `SubItems`
+become its `Cells` (the label's cell first, as WinForms counts them), and `new ListViewItem(text, imageKey)` the
+label with `ImageKey` set, since the toolkit's two-string constructor takes a column text (#765).
+Every toolkit control is `IDisposable` with an overridable `Dispose(bool)`, so a custom
+control's `Dispose(bool)` override and its `IsDisposed`, `Disposing` and `Disposed` uses stay as written (#578).
+`Application.AddMessageFilter`/`RemoveMessageFilter` and an `IMessageFilter` with its
+`PreFilterMessage(ref Message)` stay as written; GTK and Cocoa offer them the input messages they synthesize (#578).
+`tests/import-corpus/runtime` holds a sample
+that uses all of them, and `WinFormsRuntimeApi.baseline` counts, by symbol, what its conversion still
+guards or breaks; the count may only fall.
+GDI+ painting in code-behind is converted onto the `Hawkynt.NativeForms.WinForms` package. Paint,
+`DrawItem` and other handlers keep their `Graphics`, `Pen`, `Brush`, `StringFormat`, `GraphicsPath`,
+`Matrix`, `TextRenderer` and `ControlPaint` calls. Each `e.Graphics` becomes one wrapper around the toolkit's
+`IGraphics` for the whole handler, so transforms and clips behave as in WinForms. A control's `CreateGraphics()`
+becomes the same wrapper around the toolkit's `ControlGraphics`, which it disposes with itself; it measures on
+every backend and draws as [backends.md](backends.md#drawing-outside-a-paint) describes (#578). `SystemColors`,
+`SystemBrushes` and `SystemPens` follow the NativeForms theme in that code. A method that uses something
+without a counterpart, such as a `HatchBrush` or `Graphics.FromHdc`, stays under `#if WINFORMS_ORIGINAL`.
+The report entry names what it uses. A converted method that fails on a toolkit member it calls is kept
+whole the same way. The converted project references the package only when converted drawing is compiled.
+[`winforms-import.md`](winforms-import.md#gdi-drawing) lists every GDI+ type and member by area.
 
 The importer wires clickable labels to the painted widget for the pinned package versions.
 It also lists platform compatibility warnings (CA1416) even after a successful build. Review
 uses of Windows APIs such as registry-backed settings before running the app elsewhere.
+
+The converted project keeps the project's analysis settings (`AnalysisMode`, `AnalysisLevel`,
+`TreatWarningsAsErrors`, `WarningsAsErrors`, `CodeAnalysisRuleSet`, analyzer packages); the report lists
+each as carried over. The importer's own check build runs with the default analysis and without warnings
+as errors, so such a configuration neither fails it nor keeps it busy for minutes, and your own build still
+applies it. A check build given a time limit (the import corpus allows 10 minutes,
+`NATIVEFORMS_CORPUS_BUILD_TIMEOUT` in seconds) is stopped and reported as `Build timeout` when it runs over.
+
+### Older and other designers' code
+
+The importer reads `InitializeComponent` in every shape a designer wrote it, not only the modern
+Visual Studio one, and brings it into the shape the designer opens (`LegacyDesignerCode`, #476).
+`DesignerShapes.cs` in the design tests holds one form per shape. `DesignerShapes.baseline` records
+what each one still leaves for review. A test fails when a shape converts worse.
+
+| Written as | Converted to |
+|---|---|
+| A .NET 1.x single-file form: `InitializeComponent` in `Form1.cs`, inside `#region Windows Form Designer generated code`, no partial class | `Form1.cs` and a partial `Form1.Designer.cs`, see below |
+| `System.Windows.Forms.` qualified names, or `using` and simple names; `this.` or none (.NET 8) | Either way, as written; bare `SuspendLayout()`, `ResumeLayout(false)` and `PerformLayout()` are layout calls |
+| `((System.ComponentModel.ISupportInitialize)(x)).BeginInit()` / `EndInit()` | Dropped with a report entry; toolkit controls need no bracket. Also for the project's own controls derived from one, unless they implement the interface themselves |
+| `Controls.AddRange(new Control[] { ... })`, `Items.AddRange(new object[] { ... })` | Kept; the surface shows the children and items |
+| `new System.EventHandler(this.x_Click)` or a method group | The method group |
+| `new System.Decimal(new int[] { 50, 0, 0, 0 })` (CodeDom's decimal) | `50M` |
+| `AutoScaleBaseSize = new Size(5, 13)` (.NET 1.x) | `AutoScaleDimensions = new SizeF(6F, 13F)` and `AutoScaleMode.Font` |
+| `AutoScale = false` | `AutoScaleMode.None` |
+| `new ResourceManager(typeof(Form1))` (before 2005) and `ComponentResourceManager` | Both read with `GetObject`/`GetString`, see *Imported resources* |
+| `Dispose(bool)` testing `components != null` inside `if (disposing)` (VS 2003, SharpDevelop) | The designer's own `Dispose`, as for the modern pattern |
+| A loop, a helper call or other code a designer does not write | Moved to `OnComponentsInitialized()` in the code-behind |
+
+**Single-file forms are split.** The designer reads and writes only a `.Designer.cs`. A form whose
+`InitializeComponent` lives in its own file therefore becomes two files. The component fields,
+`components`, the designer's `Dispose(bool)` and `InitializeComponent` with its `#region` move as
+written into a new partial `Form1.Designer.cs`. It gets the file's using directives and namespace.
+`Form1.cs` keeps everything else: the constructor, `Main`, the event handlers, attributes and
+comments. Its class becomes `partial`. A project with an explicit item list gets
+`<Compile Include="Form1.Designer.cs">` nested under `Form1.cs`. The form's `.resx` nests under the
+pair as in a Visual Studio 2005 project. The report names the moved members on the class's line. A
+nested form class, or one under `#if`, stays as it is and is reported instead. A form is known by its
+base type: a class that derives from `Form` or `UserControl` is split even when it has no component
+fields, such as an empty dialog. A class with a method called `InitializeComponent` but no base type,
+or another base and no designer fields, is no form and stays untouched.
+
+**Hand-written statements move out.** A statement in `InitializeComponent` that touches no
+component, such as a loop that creates buttons or a call to a helper, moves to
+`partial void OnComponentsInitialized()` in the code-behind before the conversion. This is the move
+a save makes (*Moving code out of the designer file on save*). The statement now runs after the
+designed initialization. Each move is reported with the line it came from. A statement that cannot
+move, a `return` or one that shares a local with code that stays, remains in the designer file. The
+designer shows it read-only, and the report lists it as needing attention with its line. Nothing is
+dropped.
+
+**Scaling.** .NET 1.x scaled by `AutoScaleBaseSize`, a pangram measured with GDI+ and divided by
+44.55. `AutoScaleDimensions` is the alphabet's average character width, which reads about a fifth
+wider for the same font. The importer scales the width by 6/5, so MS Sans Serif 8.25's `5 × 13`
+becomes `6 × 13`, the value Visual Studio 2005 writes for that font. For other fonts the result is
+close but not exact. Check forms with other fonts on the surface. In code-behind,
+`AutoScaleBaseSize` and `AutoScale` translate through the mapping table to the same toolkit members.
+
+**Implicit usings.** A .NET 6+ project usually turns on `<ImplicitUsings>`. The importer then checks
+the converted code with the SDK's implicit usings, as the real build does.
+`WinFormsConverter.Convert(..., implicitUsings: true)` does the same in memory.
+The controls .NET removed are found the same way: a simple `DataGrid` or `MenuItem` is the WinForms one where the file's own `using`,
+a `global using` of another file, a `Using` item or the implicit usings of a WinForms project import the namespace. `Using` items for
+`System.Windows.Forms` and `System.Drawing` leave the project file, as each converted file imports what it uses.
+
+**Conditional code.** Code under `#if` is converted and checked with the constants of its project: every `DefineConstants` of the
+project file and the SDK's for .NET 10 (`NET`, `NET8_0_OR_GREATER`, …). A referenced project keeps its own constants. `DEBUG` counts as
+not set, as in the Release build. A branch these constants switch off (`#if DEBUG`, the other side of an `#else`) is converted
+in a second pass with the fewest constants changed that switch it on, and put into the converted file; report entries about it
+start with `With DEBUG:` (#1145). Where the branch needs a line outside it, that line goes under the same condition. Six further
+combinations of constants are converted per project; past that, and where a pass does not line up with the file, the report says
+which code keeps its Windows Forms names. A branch no build of the converted project reaches stays as it is, `#if NETFRAMEWORK` for example.
+
+### Custom controls, user controls and inherited forms
+
+A project's own controls keep their class and derive from the toolkit counterpart of their WinForms
+base (#472): `class RoundButton : Button` stays a toolkit `Button`, and a class deriving from
+`Control` itself becomes an `OwnerDrawnControl`, which paints through `OnPaint` and `IGraphics`.
+`ScrollableControl` becomes `Panel`, and `ContainerControl` and `UserControl` the toolkit's
+`UserControl`, whose `Load` runs once when it first gets its handle, as in WinForms, and which keeps an
+`ActiveControl` and asks `ProcessTabKey` for Tab, as a `ContainerControl` does.
+
+Each override of a WinForms member is translated in one of three ways:
+
+| WinForms override | Converted |
+|---|---|
+| The toolkit has the same overridable member (`OnClick`, `OnPaint`, `OnTextChanged`, `OnKeyPress`, `OnResize`, `OnHandleCreated`, `DefaultSize`, …) | Kept as an override. |
+| The toolkit raises an event of the name instead (`OnMouseEnter`, `OnLayout`, …) | The method becomes `virtual`, its `base.` call is removed, and each constructor first relays the event to it: `this.MouseEnter += (_, e) => this.OnMouseEnter(e);`. A class without a constructor gets one. |
+| Native-only (`CreateParams`, `CreateHandle`, `ProcessCmdKey`, `ProcessDialogKey`, `OnPaintBackground`, …) | Kept under `#if WINFORMS_ORIGINAL` and reported with the reason. |
+| `WndProc` of a form or a native control (`Form`, `TextBox`, `Button`, …) | Kept as an override, with its `DefWndProc` calls. One that tests `m.Msg` against a message outside the key, character, button, move and vertical wheel messages, or other than against a constant, is reported too: that message arrives on Win32 only. |
+| `WndProc` of a control that becomes owner-drawn (`Control`, `UserControl`, a `Panel` …) | Kept as an override when every test of `m.Msg` compares it with one of the messages an owner-drawn control receives (the key, character, button, move and vertical wheel messages; `==`, `!=`, `switch` cases and constant patterns, also through an enum cast). Another message or a range or computed test keeps it under `#if WINFORMS_ORIGINAL`, reported with the message it lacks. `DefWndProc` is kept. |
+
+`SetStyle`, `UpdateStyles`, `DoubleBuffered` and `ResizeRedraw` are dropped: an owner-drawn control
+always paints itself double-buffered and repaints when resized. `new Font(font, style)` becomes
+`font.WithStyle(style)`. A GDI+ `OnPaint` body stays under `#if WINFORMS_ORIGINAL` and is reported.
+
+A class derived from a type that is sealed, a struct or without a usable constructor in NativeForms, a `DataGridViewRow` for
+example, stays under `#if WINFORMS_ORIGINAL` with all its parts (#1175). Its report entry names the class, that type and what to do
+instead; a use of the class elsewhere is reported with a reference to that entry.
+
+Designer attributes become the toolkit's, without reflection:
+
+| WinForms attribute | Converted |
+|---|---|
+| `[Category]` | `[DesignerCategory]` |
+| `[Browsable]`, `[ToolboxItem(false)]`, `[DesignerSerializationVisibility(Hidden)]` | `[DesignerBrowsable]` (`false` for the last two) |
+| `[DefaultValue(value)]` | `[DesignerDefault(value)]`; the `(type, text)` form is dropped |
+| `[DefaultEvent]` | `[DesignerDefaultEvent]`, the event a double-click on the control creates a handler for |
+| `[Description]` | the member's `<summary>`, unless it already has one |
+| `[DefaultProperty]`, `[ToolboxItem]`, `[ToolboxBitmap]`, other `[DesignerSerializationVisibility]` | dropped |
+| `[Designer]`, `[Editor]` | dropped and reported: the designer has no custom designers or editors |
+| `[TypeConverter]`, `[Localizable(true)]` | kept and reported |
+
+A class derived from `UITypeEditor` stays under `#if WINFORMS_ORIGINAL`: WinForms' property grid finds it by
+reflection. Give the property's row `PropertyGridEditor.Custom` and call the editor's form from `EditValue`.
+
+**Code around controls.** What suites hand around in hand-written code is converted by what flows where in the
+whole project:
+
+| WinForms code | Converted |
+|---|---|
+| A parameter, field, local or collection of `ToolStrip` that also takes a menu, a drop-down or a status bar | `IToolStrip`, or `ToolStripBase` when only bars go in; also a public method's parameter whose code allows it, as another project can call it |
+| `x is ToolStrip` | `x is IToolStrip`, or `ToolStripBase` for a control |
+| `IContainer`, `Container` and `Component` in code that puts toolkit components in a container | the toolkit's, as in designer files; a component without a window keeps its `Dispose` |
+| A `Font` that is `null` | `default`: a NativeForms font is a value, and the empty one equals no font that was made |
+| `using (var f = new Font(…))` | a plain local: a font holds nothing to dispose |
+| `control.Parent` set to or read as a drop-down | the package's `DropDownParent`, as a NativeForms drop-down is a component; it also answers for a hosted control nobody set it on |
+| `e.Data` of a drag event | the package's `e.DataObject` |
+| A `ToolStripControlHost` added to a drop-down | kept: the drop-down shows the control |
+| `using (var g = …)` around `g.GetHdc()` in a constructor | kept aside under `#if WINFORMS_ORIGINAL` and reported: there is no Win32 device context |
+
+Opened in the designer, the converted classes are in the toolbox with their categories, descriptions
+and defaults; a user control shows its own design on every form that hosts it.
+
+**Inherited forms.** A form or user control may derive from another designed class of the project
+(`class EditForm : BaseForm`). The derived `.Designer.cs` only touches the base's `protected`,
+`internal` or `public` controls; the importer converts those statements against the base's fields
+and does not recreate them. In the designer, the derived form opens with the base's controls laid
+out first (`DesignInheritance.FindBase`, any depth), as in Visual Studio:
+
+- A reachable inherited control can be moved, resized and edited; the change is written to the
+  derived `.Designer.cs`, never to the base.
+- A `private` one is locked: it shows, but its properties and events cannot be changed, it cannot be
+  moved, and nothing can be dropped into it.
+- No inherited control can be deleted, renamed or reparented; the command names the base to change instead.
+
+The base layout comes from the base's own `.Designer.cs`; edit the base form to change it.
 
 ### Imported resources
 
@@ -1930,13 +2644,39 @@ into `InitializeComponent`. Translations remain in their culture files. A locali
 Application resources such as `Properties/Resources.resx` get typed accessors from the same
 package. The original Visual Studio accessor stays on disk, excluded from compilation.
 
+The converted project embeds no `.resources` manifest resources: the `.resx` files feed the
+generator instead of MSBuild's resource compiler, which would load Windows-only types and cannot read
+old serialized objects on .NET 10. Code that builds its own manager by manifest name,
+`new ResourceManager("Formatter.Resources", GetType().Assembly)` or `new ResourceManager(typeof(Resources))`,
+therefore reads the generated class's `ResourceManager` instead (`global::Formatter.Resources.ResourceManager`),
+so `rm.GetString("WindowCaption")` and the rest of the code stay as written. The report lists each such
+line. A name that matches no converted `.resx` (a form's own file, a resource embedded by other means)
+stays as written and is listed as needing attention.
+
 A form's images move to an editable sibling file such as `HomeAssets.resx`. Embedded and linked
-bitmaps become PNG bytes with transparency. Icons keep their ICO data. Each supported
-`ImageList` stream becomes individual PNG entries, with the original keys passed to `AddPng`.
-The importer reads known records with `System.Formats.Nrbf`, never executes serialized classes,
-and handles the downlevel 0x101 image-list format with an optional mask. It only follows image
-links inside the imported tree. Unsupported or damaged data stays in the source resource file
-and appears in the report. An existing asset file prevents publication of the staged output.
+bitmaps become PNG bytes with transparency. Icons and cursors keep their ICO and CUR data; a form's
+`Cursor` becomes `Cursor.FromBytes`. A metafile saved as PNG converts; a vector EMF or WMF is
+reported. Each supported `ImageList` stream becomes individual PNG entries, with the keys of
+`Images.SetKeyName` passed to `AddPng`. Colour strips of 4, 8, 16, 24 and 32 bits and the 1-bit mask
+decode pixel for pixel; the report names the strip's depth, and `ColorDepth` stays at 32 bits so the
+images are not reduced a second time. In code-behind, `a.ImageStream = b.ImageStream` becomes
+`a.Clear(); a.AddRange(b);` and `Images.SetKeyName` becomes `SetKeyName`.
+
+Other binary-serialized values become code where `InitializeComponent` reads them, also inside an
+`AddRange` array or a local's initializer: a `TreeNode` with its children, name, icons, check state,
+colours and font; a `ListViewItem` with its sub-items, icon and check state; a string array such as
+`TextBox.Lines`; and the value types of older designers (`Point`, `Size`, `Rectangle`, `Color`,
+`Font`, `Padding`). What the toolkit has no member for (an item's own colours, font and group, a `Tag`
+object) is listed in the report. Typed values in converter text
+keep their form, and a font size in px, in, mm or doc becomes points (pixels at 96 DPI).
+
+The importer reads the records with `System.Formats.Nrbf`, never executes serialized classes, and
+handles the downlevel 0x101 image-list format with an optional mask. A serialized value in a
+culture file, in application resources or of an unknown type stays in the resource file, and the
+report names its type and size. Linked text files (with their encoding), byte arrays and streams
+are embedded, so the accessor generator sees them. The importer only follows links inside the
+imported tree. Unsupported or damaged data stays in the source resource file and appears in the
+report. An existing asset file prevents publication of the staged output.
 
 ### Imported settings
 
@@ -1950,6 +2690,15 @@ application data folder, under the settings namespace. Application values are re
 Missing or corrupt files use the project defaults. Existing user profiles are left in place.
 Review custom types, providers and configuration keys that cannot be used as property names in
 the migration report. Code that accesses the Windows registry directly remains platform-specific.
+Colours are saved as WinForms writes them: a known colour's name, else `A, R, G, B`.
+
+A hand-written settings class, one deriving from `ApplicationSettingsBase` with `[UserScopedSetting]`,
+`[ApplicationScopedSetting]` and `[DefaultSettingValue]` properties, keeps its members. It loses the base
+class and the settings attributes and becomes `partial`; a generated `<file>.NativeForms.cs` holds the values its
+`this["Name"]` accessors read and write, loads them on first use, and adds `Save()`, `Reload()`, `Reset()` and
+`Upgrade()`, persisted like the generated class (#578). A class that uses more of the base class, such as
+`Synchronized`, `SettingsKey`, `PropertyChanged` or an override, stays as written and is reported with the
+members it uses.
 
 ### Opening nested forms
 
@@ -1967,11 +2716,17 @@ Every step of the WinForms importer (epic #178) reads one table, `WinFormsMappin
 - **Types** map to a NativeForms type, or to none, with the fallback the importer applies (owner decision on
   #177): a placeholder panel that names the original type for a control, `#if WINFORMS_ORIGINAL` for other
   code, a shim only where its behaviour is clear.
-- **Properties, events and methods** are `Same`, `Rename`, `Convert` (an enum through its member map, a font,
-  an image, a cursor, a URI, or an event whose handler takes other arguments), `Drop` with the reason nothing
-  visible is lost, or `Unsupported` with a fallback. A member a type does not list is looked up on its base
-  type's entry (`FindProperty("Button", "FlatStyle")` finds `ButtonBase`'s); `InheritsMembers = false` stops
-  that where the NativeForms type is built differently (`ContextMenuStrip` is a component).
+- **Properties, events and methods** end in one tier (`WinFormsMemberMap.Tier`), in this order of preference:
+  - *native*: `Same`, `Rename`, or `Convert` (an enum through its member map, a font, an image, a cursor, a URI,
+    or an event whose handler takes other arguments);
+  - *translate*: `Translate` with a `WinFormsTranslation` rule that rewrites the member into toolkit code;
+  - *compat*: `Compat`, served under its WinForms name by the `Hawkynt.NativeForms.WinForms` package;
+  - *drop*: `Drop` with the reason nothing visible is lost.
+
+  `Unsupported` with a fallback is the temporary state the tiers replace. A member a type does not list is
+  looked up on its base type's entry (`FindProperty("Button", "FlatStyle")` finds `ButtonBase`'s);
+  `InheritsMembers = false` stops that where the NativeForms type is built differently (`ContextMenuStrip` is a
+  component).
 - **Enums** list every WinForms member with its NativeForms member, or none.
 - The table has a `Version`; it goes up whenever a mapping changes meaning.
 
@@ -1980,8 +2735,126 @@ designable control's mapped members must be in it) and assembly, WinForms member
 `Microsoft.WindowsDesktop.App.Ref` reference assemblies, which the test project downloads as metadata
 (nothing links WinForms, and it works on Linux). Another test fails when a public WinForms component class has
 no entry. [winforms-import.md](winforms-import.md) is generated from the table: per type mapped, partial or
-unsupported, with its properties and events, and the types NativeForms lacks. A test fails when it is stale;
-`NATIVEFORMS_REGENERATE_DOCS=1` rewrites it.
+unsupported, with its properties and events, and the types NativeForms lacks. It is a generated file, main-only
+like the others in `.github/generated-files.txt`: its test regenerates it into the test output folder by default,
+fails when it is stale only with `NATIVEFORMS_ASSERT_GENERATED=1` (ci.yml on main), and
+`NATIVEFORMS_REGENERATE_DOCS=1` rewrites the committed copy; `generate.yml` commits it on main after each landing.
+
+#### Translate and compat tiers
+
+NativeForms controls need not carry WinForms' names (#434, principle 7). A member the toolkit can do, but under
+another shape, gets a **translation rule** (#512); one that needs behaviour too WinForms-specific for the
+toolkit comes from the **compatibility package**.
+
+A `WinFormsTranslation` is C# with placeholders, and the same rule serves `InitializeComponent` and
+code-behind. `{target}` is the object the member belongs to, already rewritten:
+
+| Part | For | Placeholders | Example |
+| --- | --- | --- | --- |
+| `Set` | an assignment: statements | `{value}`; `{value.0}`, `{value.1}` … the arguments of `new T(a, b)` | `ToolStripTextBox.Lines`: `{target}.Text = string.Join(Environment.NewLine, {value});` |
+| `Get` | a read: one expression | | `ToolStripTextBox.Lines`: `({target}.Text.Length == 0 ? Array.Empty<string>() : {target}.Text.ReplaceLineEndings("\n").Split('\n'))` |
+| `Event`, `Args` | a subscription: the toolkit event, and the arguments the original handler gets | `{sender}`, `{e}` of the toolkit event | `NotifyIcon.MouseClick`: on `Click`, `new MouseEventArgs(MouseButtons.Left, 0, 0, 0, KeyModifiers.None, 1)` |
+| `Call` | a call: statements | `{0}`, `{1}` … the arguments | `MonthCalendar.SetDate`: `{target}.SetSelectionRange({0}, {0});` |
+
+The handler keeps its WinForms signature; the importer subscribes it through an adapter lambda,
+`tray.Click += (__sender, __e) => this.TrayClicked(__sender, new MouseEventArgs(...))`, and a lambda handler is
+given its delegate type first. A receiver or value a rule writes twice is evaluated once, into a local, unless it
+is a plain name or constant. A use the rule has no part for (a read of `SelectionRange`), a value in another shape
+than the one `{value.0}` needs, and `-=` on an adapted event (the adapter cannot be removed again) are reported
+as needing attention, and the compiler check keeps the statement under `#if WINFORMS_ORIGINAL`.
+
+A **compat** member (`Control.UseWaitCursor`) keeps its shape: the importer adds `using Hawkynt.NativeForms.WinForms;`
+to the file, qualifies an implicit `this`, and adds a `PackageReference` to `Hawkynt.NativeForms.WinForms` to the
+converted project, but only when a converted file uses one. The package (`NativeForms.WinForms`) is C# 14
+extension members on the toolkit's own types, plus shim types where a whole type is needed; it is AOT- and
+trim-safe like the toolkit. Extension properties that need state keep it in `AttachedProperty<T>`, which stores
+values in the control's lazy appearance slot, so a control that never uses the member pays nothing.
+
+`WinFormsMappingTests` compiles every rule with typed placeholders, and every compat member through the package,
+against the toolkit, so a rule that names a member the toolkit lacks fails with the row's name.
+
+To map a member through a tier:
+
+1. **Translate.** Add the row to the type's entry in `WinFormsMapping.Data.cs`, for example
+   `Translate("SetDate", new() { Call = "{target}.SetSelectionRange({0}, {0});" }, "what differs")`,
+   naming toolkit types as `Toolkit + "Name"` (`global::Hawkynt.NativeForms.Name`). Add a conversion test that
+   compiles and, where it can, runs the converted code (`WinFormsTierTests`).
+2. **Compat.** Add the member to `NativeForms.WinForms` as an `extension(ToolkitType target) { … }` member with the
+   WinForms name and XML docs, keep any state in an `AttachedProperty<T>`, and test its WinForms behaviour headless
+   (`WinFormsCompatTests`). Then add `Compat("Name")` to the table.
+3. Do not commit `docs/winforms-import.md` or `WinFormsCoverage.baseline`: they are generated on main after the
+   landing. A local run regenerates them into the test output folder; `NATIVEFORMS_REGENERATE_DOCS=1` rewrites
+   the committed copies for a look.
+
+Coverage only goes up (#467). `NativeForms.Design.Tests/Import/WinFormsCoverage.baseline` holds the summary
+counts and, by name, every type that is not fully mapped and every member that is unsupported or not mapped
+yet. A row that gets worse (a mapped member that is no longer listed, a mapped type that becomes partial)
+fails the test and names it, also on a pull request; a row that gets better asks for the baseline to be
+rewritten with `NATIVEFORMS_REGENERATE_DOCS=1`, which never writes a regression. By default the test only
+writes the improved baseline into the test output folder, and only `NATIVEFORMS_ASSERT_GENERATED=1` (ci.yml on
+main) fails on an improvement not committed yet; `generate.yml` rewrites it, so an improvement reaches the
+baseline on main without a pull request committing it; a deliberate regression is an edit by hand, the one change a pull request makes to this
+generated file, and shows in review. A third test names every *not mapped yet* member whose toolkit type already has one of the
+same name and type, so a member added to the toolkit cannot be forgotten in the table.
+
+#### Runtime API coverage
+
+The table covers what the designer sets; [winforms-api-coverage.md](winforms-api-coverage.md) covers the rest of
+WinForms (#435): every public and protected member of `System.Windows.Forms` and of the `System.Drawing` types
+WinForms code uses, read from the reference pack, as *mapped* (the counterpart, the compatibility package or the
+GDI+ shim has it), *rewritten* (a translation rule or a rewritten call), *out of scope* (with the reason) or
+*missing*. Each import-corpus baseline counts the members its sample's sources use (`Entry | api | Member | count`
+rows, written by `ImportCorpusTests`; a Visual Basic sample is counted on its C# conversion), and the report ranks
+the missing members by those counts. Every missing member belongs to a group in `WinFormsApiCoverage.Groups.cs`
+with the issue that closes it. `WinFormsApiCoverage.baseline` ratchets the statuses as `WinFormsCoverage.baseline`
+does: when a member gets its counterpart or its mapping row, its status and the totals move and the baseline is
+rewritten with `NATIVEFORMS_REGENERATE_DOCS=1`; a row that gets worse fails.
+
+#### Defaults that differ
+
+The WinForms designer never writes a value that equals WinForms' default, so a `MenuStrip` docked at the top
+has no `Dock` line. Where NativeForms deliberately starts with another value (strips undocked, `ListView` in
+`Details`, an unlimited `TextBox.MaxLength`), the row carries WinForms' default as a WinForms expression:
+`Enum("Dock").DefaultDiffers(Forms + "DockStyle.Top")` (#546). `WinFormsDefaults` then adds
+`this.menu.Dock = System.Windows.Forms.DockStyle.Top;` to `InitializeComponent`, at the top of the control's
+block, for every control of the type (derived ones included) that the method does not assign it. It runs before
+the fallbacks and the rewrite, so the statement converts like one the designer wrote, and the designer shows it
+as a set value. A condition limits a row to controls that set one of the named members
+(a button's or check box's `TextImageRelation` only with an image). The designed class itself counts as one
+control when it derives from `Form` or `UserControl` directly: its defaults (`Form.StartPosition` as
+`WindowsDefaultLocation`) open the block of its own `this.Member` assignments; a class deriving from another base
+leaves them to that base. Each written-out default is a report entry.
+`WinFormsMappingTests` checks that every such row is mapped, compiles as WinForms code and agrees with the
+member's `[DefaultValue]`; [winforms-import.md](winforms-import.md#defaults-written-out) lists the rows.
+
+A `TableLayoutPanel` differs in rules rather than in one value (a child's own size, hidden children, tracks without a
+style, #1083). The rewrite sets `CellLayout = TableLayoutPanelCellLayout.WindowsForms` where a table is created: after the
+designer's statement, in the object initializer in code, and as `DefaultCellLayout` in a class derived from it. Code that
+adds children or styles later needs nothing further. See [the control's page](controls/tablelayoutpanel.md#cells-as-in-windows-forms).
+
+The margins children start with differ the same way (#1139): 3 on every side in WinForms, none in the toolkit. The rewrite
+sets `ChildSpacing = ContainerSpacing.WindowsForms` where a `FlowLayoutPanel` or a `GroupBox` is created (as above, with
+`DefaultChildSpacing` in a derived class), and after the statement that turns on the `AutoSize` of a panel, a user control
+or a form, the only place where those count margins. A child added later has its WinForms margin there too, and reads it. A
+`GroupBox` also gets its `Padding` of 3. Elsewhere a `Margin` nobody assigned reads 0: each read in code is a report entry.
+
+A `ToolStrip`, `MenuStrip`, `StatusStrip` or `BindingNavigator` gets the same `ChildSpacing` and its default `Padding`
+(0, 0, 1, 0; 6, 2, 0, 2; 1, 0, 14, 0) the same way (#1165), so its items start where they did and those added later have
+their WinForms margins; a tool strip or binding navigator also gets its default `GripStyle` of `Visible`. A strip that was a `MainMenu`, `ToolBar` or `StatusBar` keeps the toolkit's spacing: those had
+other metrics.
+
+The first child of a WinForms container is on top, and a child with `Dock = Fill` docks at its turn: siblings added before
+it lie over it (#1165). The toolkit has the last child on top and fills what is left. The rewrite sets `ChildOrder =
+ContainerChildOrder.WindowsForms` after the first `Controls.Add` of a form, panel, user control or group box where that
+shows: a filling child added after a docked or a placed one, placed children that overlap, or docked children with a
+filling one whose order code decides at run time (`Controls.Add`, `Dock` or `BringToFront` outside `InitializeComponent`).
+A container filled only inside an expression lambda is reported with its line instead.
+
+Left as documented differences, not written out: `MonthCalendar.FirstDayOfWeek` (WinForms follows the locale), `PictureBox.ErrorImage`
+and `InitialImage` (WinForms' built-in bitmaps have no toolkit counterpart), theme colours where WinForms reports
+system colours (`TreeView.LineColor`, the calendar and tool tip colours), `RichTextBox.MaxLength` (both
+effectively unlimited), `MaskedTextBox.MaxLength` (the mask sets the length)
+and `ComboBox.DropDownHeight` (the toolkit sizes the list by `MaxDropDownItems`).
 
 ### Fallbacks and the migration report
 
@@ -1989,20 +2862,27 @@ A migration never drops anything silently (#236). `WinFormsFallbacks.Apply` appl
 form, its `.Designer.cs` and its code-behind, and adds an entry with file and line to a `MigrationReport` for
 every change:
 
-- **Controls without a counterpart** (`Chart`, `StatusBar`, `ToolBar`, `DataGrid`) become a `Panel` with the
+- **Controls without a counterpart** (`Chart`, `Splitter`) become a `Panel` with the
   same name. The statements a panel takes stay: bounds, docking, anchoring, children, colours, events. The field
   keeps the original type in `[MigratedFrom("System.Windows.Forms.DataVisualization.Charting.Chart")]`
   (`Hawkynt.NativeForms.ComponentModel`).
-- **Components without a counterpart** (`MainMenu`, `StatusBarPanel`), the field and every statement that
+- **Components without a counterpart** (`PrintDocument`, `PageSetupDialog`), the field and every statement that
   uses it, are kept under `#if WINFORMS_ORIGINAL`.
 - **Unsupported and dropped settings.** Some `InitializeComponent` statements cannot stay: an assignment,
   event hook-up or call that the table marks unsupported or dropped (`IsMdiContainer`,
   `LinkLabel.UseMnemonic`, `ImeMode`), or one a placeholder cannot take (`chart1.Palette`, `BeginInit`). Each
   moves to `partial void OnUnsupportedWinFormsMembers()` in the code-behind, under `#if WINFORMS_ORIGINAL`.
   The form compiles, the code is kept, and the report says where it went (`MainForm.cs:31`).
+  The same assignment of a dropped setting in the code-behind (`grid.ImeMode = ImeMode.Disable;` in a user
+  control's constructor) goes, and the report keeps it as adjusted; so does a subscription to a dropped event,
+  with or without a receiver (`MenuStart += OnMenu;`, `this.MenuComplete -= OnMenu;`), whose handler is a method,
+  a lambda or a delegate creation. One whose receiver or value calls or creates something stays for the compiler
+  check to report.
 - **Code-behind** statements that use what a placeholder or a missing component lacks
   (`chart1.Series.Clear()`) stay where they are, under `#if WINFORMS_ORIGINAL`, and the report lists them as
-  needing attention.
+  needing attention. That includes a statement that only names a missing component (`Show(printDialog1)`).
+  An `if`, loop, `switch`, `using` or `lock` whose condition or expression uses one goes whole
+  (`if (printDialog1.ShowDialog() == DialogResult.OK) { … }`), because its body would be left without it.
 - **Shims** are only generated where their behaviour is clear; this pass generates none.
 
 The pass handles fallbacks only; the rewrite of what the table maps (#238) adds its own mapped and adjusted
@@ -2015,6 +2895,13 @@ and needs attention (with why). It is written two ways:
 
 `nativeforms-designer report migration.json` shows a report as a grid. The entries needing attention come
 first, with a filter by outcome; double-click or Enter opens the entry's file.
+
+An entry about a file the import converted from Visual Basic names the `.vb` file and line, and its
+`convertedTo` names the line of the converted `.cs` file. Double-click opens that line, since the `.vb`
+file is gone. An entry about a converted `.cs` file names, in its `convertedFrom`, the `.vb` line the code
+came from. The converter tags each C# line it writes with its Visual Basic line. A line diff (Myers) carries
+the tags through the later rewrites of the file: the semantic repair, the C# import, and statements moved
+under `#if`.
 
 ## Not yet
 
@@ -2030,8 +2917,9 @@ model), no clipboard commands, no import of resources on the Tools tab, no Bindi
 Find results or Graphs panes, and no anchor editing on the Layout tab. The Insert tab's groups are
 ribbon buttons; the ribbon has no scrolling gallery control.
 
-The surface shows a control whose file sets no `Size` and whose type has no default size (a hand-written
-`Button`, a `CheckBox`) as 0×0; files the designer writes always set it.
+A control whose file sets no `Size` shows at its type's default size, the Windows Forms one for every
+control WinForms has (a hand-written `Button` is 75×23); a toolkit-only type without a default shows as
+0×0. Files the designer writes always set it.
 
 The surface's Should items (#112): drops into SplitContainer panels and TableLayoutPanel cells,
 reparenting by drag on the surface (the outline does it), z-order commands (which need a reorder edit in

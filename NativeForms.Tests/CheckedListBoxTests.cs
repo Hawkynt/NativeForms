@@ -53,8 +53,8 @@ internal sealed class CheckedListBoxTests {
       ++raised;
       Assert.Multiple(() => {
         Assert.That(e.Index, Is.EqualTo(2));
-        Assert.That(e.CurrentValue, Is.False);
-        Assert.That(e.NewValue, Is.True);
+        Assert.That(e.CurrentValue, Is.EqualTo(CheckState.Unchecked));
+        Assert.That(e.NewValue, Is.EqualTo(CheckState.Checked));
         Assert.That(list.GetItemChecked(2), Is.False, "state not yet flipped");
       });
     };

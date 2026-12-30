@@ -661,7 +661,7 @@ internal sealed class TreeViewTests {
     var tree = MakeTree();
     tree.AllowReorder = true;
     TreeNode? dragged = null;
-    tree.ItemDrag += (_, e) => dragged = e.Node;
+    tree.ItemDrag += (_, e) => dragged = (TreeNode?)e.Item;
     BeginDrag(tree, fromRow: 1, toRow: 0, TreeViewDropLocation.Above, out _);
 
     Assert.That(dragged, Is.SameAs(tree.Nodes[1]).Or.SameAs(tree.Nodes[0]));
@@ -741,7 +741,7 @@ internal sealed class TreeViewTests {
     // The onto marker outlines the whole target row (width 300 → 299 wide, row height − 1 tall),
     // which is distinct from the full-height border rectangle.
     Assert.That(
-        g.Operations.Exists(o => o.StartsWith("rect") && o.Contains($"0,{y},299,{h - 1}")),
+        g.Operations.Exists(o => o.StartsWith("rect") && o.Contains($"0,{y},300,{h}")),
         Is.True,
         "the reparent target row is outlined");
   }

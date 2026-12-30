@@ -20,9 +20,16 @@ public sealed partial class GtkBackend : IPlatformBackend {
   private static GtkBackend? _current;
 
   private GtkTheme? _theme;
+  private GtkPrintSystem? _printing;
 
   /// <summary>Registers this instance as the receiver of desktop theme-change notifications.</summary>
   public GtkBackend() => _current = this;
+
+  /// <summary>Initializes GTK for the parts that run outside a window (printing).</summary>
+  internal static void EnsureReady() => EnsureInitialized();
+
+  /// <inheritdoc/>
+  public IPrintSystem? Printing => _printing ??= new GtkPrintSystem();
 
   /// <summary>Calls <c>gtk_init</c> exactly once, before any widget is created or the loop runs,
   /// and hooks the <c>GtkSettings</c> notifications that announce a desktop theme change.</summary>
@@ -34,9 +41,11 @@ public sealed partial class GtkBackend : IPlatformBackend {
       if (_initialized)
         return;
 
+      GtkSessionManager.AutostartId = Environment.GetEnvironmentVariable("DESKTOP_AUTOSTART_ID");
       NativeMethods.gtk_init(0, 0);
       NormalizeFontDpi();
       HookThemeNotifications();
+      HookMessageFilters();
       _initialized = true;
     }
   }
@@ -124,12 +133,16 @@ public sealed partial class GtkBackend : IPlatformBackend {
   /// <summary>Native <c>notify::…</c> handler: <c>void (GObject*, GParamSpec*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnSettingsChanged(nint settings, nint pspec, nint userData) {
-    var backend = _current;
-    if (backend is null)
-      return;
+    try {
+      var backend = _current;
+      if (backend is null)
+        return;
 
-    backend._theme = null;
-    backend.ThemeChanged?.Invoke(backend, EventArgs.Empty);
+      backend._theme = null;
+      backend.ThemeChanged?.Invoke(backend, EventArgs.Empty);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <inheritdoc />
@@ -231,6 +244,10 @@ public sealed partial class GtkBackend : IPlatformBackend {
   public bool IsWebViewAvailable => GtkWebKit.IsAvailable;
 
   /// <inheritdoc />
+  /// <remarks>WebKitGTK's own <c>webkit_get_major/minor/micro_version</c>.</remarks>
+  public string? WebViewVersion => GtkWebKit.Version;
+
+  /// <inheritdoc />
   public IWebViewPeer? CreateWebView() {
     if (!GtkWebKit.IsAvailable)
       return null;
@@ -303,6 +320,13 @@ public sealed partial class GtkBackend : IPlatformBackend {
   /// there is no extra buffer of the toolkit's own to drop.</remarks>
   public void SetLiteRendering(bool lite) => GtkGraphics.Lite = lite;
 
+  /// <inheritdoc/>
+  public void Beep() {
+    var display = NativeMethods.gdk_display_get_default();
+    if (display != 0)
+      NativeMethods.gdk_display_beep(display);
+  }
+
   public bool? ClientAreaAnimation {
     get {
       EnsureInitialized();
@@ -322,6 +346,24 @@ public sealed partial class GtkBackend : IPlatformBackend {
 
     NativeMethods.gdk_device_get_position(pointer, out _, out var x, out var y);
     return new Point(x, y);
+  }
+
+  /// <inheritdoc />
+  /// <remarks><c>gdk_device_warp</c> on the pointer's screen; a Wayland compositor does not let a client move the pointer.</remarks>
+  public bool SetCursorPosition(Point screen) {
+    EnsureInitialized();
+    var display = NativeMethods.gdk_display_get_default();
+    var seat = display == 0 ? 0 : NativeMethods.gdk_display_get_default_seat(display);
+    var pointer = seat == 0 ? 0 : NativeMethods.gdk_seat_get_pointer(seat);
+    if (pointer == 0)
+      return false;
+
+    NativeMethods.gdk_device_get_position(pointer, out var on, out _, out _);
+    if (on == 0)
+      return false;
+
+    NativeMethods.gdk_device_warp(pointer, on, screen.X, screen.Y);
+    return true;
   }
 
   /// <inheritdoc/>
@@ -360,15 +402,12 @@ public sealed partial class GtkBackend : IPlatformBackend {
 
   /// <inheritdoc />
   /// <remarks>
-  /// Not implemented: <c>GtkStatusIcon</c> has been deprecated since GTK 3.14 and is absent from
-  /// many desktops, and the replacement (the StatusNotifier D-Bus protocol) is a separate
-  /// integration tracked in <c>docs/PRD.md</c> §7.7. Failing here is more honest than adding an
-  /// icon no shell will show.
+  /// The peer has no tray icon: <c>GtkStatusIcon</c> has been deprecated since GTK 3.14 and is absent from
+  /// many desktops, and the replacement (the StatusNotifier D-Bus protocol) is a separate integration
+  /// tracked in <c>docs/PRD.md</c> §7.7, so showing the icon throws rather than add one no shell will show.
+  /// Its balloon tips are desktop notifications, which need no tray (<see cref="GtkNotifyIconPeer"/>).
   /// </remarks>
-  public INotifyIconPeer CreateNotifyIcon()
-      => throw new NotSupportedException(
-          "Tray icons are not supported by the GTK backend yet: GtkStatusIcon is deprecated and the "
-          + "StatusNotifier (D-Bus) integration is tracked in docs/PRD.md §7.7.");
+  public INotifyIconPeer CreateNotifyIcon() => new GtkNotifyIconPeer();
 
   /// <inheritdoc />
   public Size GetScreenSize() {
@@ -404,10 +443,40 @@ public sealed partial class GtkBackend : IPlatformBackend {
     var layout = NativeMethods.pango_layout_new(MeasureContext());
     try {
       GtkGraphics.ConfigureLayout(layout, text, font);
-      NativeMethods.pango_layout_get_pixel_size(layout, out var width, out var height);
+      var (width, height) = GtkGraphics.LayoutSize(layout);
       return new Size(width, height);
     } finally {
       NativeMethods.g_object_unref(layout);
+    }
+  }
+
+  /// <inheritdoc />
+  public unsafe byte[]? GetFontTable(Font font, string tag) {
+    if (tag.Length != 4)
+      return null;
+
+    EnsureInitialized();
+    var description = GtkGraphics.CreateFontDescription(font);
+    var loaded = NativeMethods.pango_font_map_load_font(NativeMethods.pango_cairo_font_map_get_default(), MeasureContext(), description);
+    NativeMethods.pango_font_description_free(description);
+    if (loaded == 0)
+      return null;
+
+    try {
+      var shaper = NativeMethods.pango_font_get_hb_font(loaded);
+      if (shaper == 0)
+        return null;
+
+      var name = (uint)(tag[0] << 24 | tag[1] << 16 | tag[2] << 8 | tag[3]);
+      var blob = NativeMethods.hb_face_reference_table(NativeMethods.hb_font_get_face(shaper), name);
+      try {
+        var data = NativeMethods.hb_blob_get_data(blob, out var length);
+        return data == 0 || length == 0 ? null : new ReadOnlySpan<byte>((void*)data, (int)length).ToArray();
+      } finally {
+        NativeMethods.hb_blob_destroy(blob);
+      }
+    } finally {
+      NativeMethods.g_object_unref(loaded);
     }
   }
 
@@ -450,6 +519,57 @@ public sealed partial class GtkBackend : IPlatformBackend {
   }
 
   /// <inheritdoc />
+  /// <remarks>
+  /// <c>gtk_show_uri_on_window</c>, which goes through the desktop portal inside a sandbox and through
+  /// GIO's default handlers outside one — the same route <c>xdg-open</c> takes, without a process.
+  /// </remarks>
+  public bool OpenUri(string uri) {
+    ArgumentNullException.ThrowIfNull(uri);
+    EnsureInitialized();
+    if (NativeMethods.gtk_show_uri_on_window(0, uri, 0, out var error) != 0)
+      return true;
+
+    if (error != 0)
+      NativeMethods.g_error_free(error);
+
+    return false;
+  }
+
+  /// <inheritdoc />
+  /// <remarks>
+  /// logind's <c>Suspend</c> or <c>Hibernate</c> on <c>org.freedesktop.login1</c> over the system bus, interactive so
+  /// polkit may ask the user. <paramref name="force"/> and <paramref name="disableWakeEvent"/> have no logind
+  /// counterpart and are ignored. False without a system bus or logind, or when the request is refused.
+  /// </remarks>
+  public unsafe bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent) {
+    var bus = NativeMethods.g_bus_get_sync(NativeMethods.G_BUS_TYPE_SYSTEM, 0, out var error);
+    if (bus == 0) {
+      if (error != 0)
+        NativeMethods.g_error_free(error);
+
+      return false;
+    }
+
+    try {
+      var interactive = NativeMethods.g_variant_new_boolean(true);
+      var parameters = NativeMethods.g_variant_new_tuple(&interactive, 1);
+      var reply = NativeMethods.g_dbus_connection_call_sync(bus, "org.freedesktop.login1", "/org/freedesktop/login1",
+          "org.freedesktop.login1.Manager", hibernate ? "Hibernate" : "Suspend", parameters, 0, 0, -1, 0, out error);
+      if (reply == 0) {
+        if (error != 0)
+          NativeMethods.g_error_free(error);
+
+        return false;
+      }
+
+      NativeMethods.g_variant_unref(reply);
+      return true;
+    } finally {
+      NativeMethods.g_object_unref(bus);
+    }
+  }
+
+  /// <inheritdoc />
   public string? GetClipboardText() {
     EnsureInitialized();
     var clipboard = NativeMethods.gtk_clipboard_get(NativeMethods.gdk_atom_intern("CLIPBOARD", 0));
@@ -486,22 +606,47 @@ public sealed partial class GtkBackend : IPlatformBackend {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnIdle(nint userData) {
-    if (userData == 0)
+    try {
+      if (userData == 0)
+        return 0;
+
+      var handle = GCHandle.FromIntPtr(userData);
+      var action = handle.Target as Action;
+      handle.Free();
+      action?.Invoke();
       return 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
 
-    var handle = GCHandle.FromIntPtr(userData);
-    var action = handle.Target as Action;
-    handle.Free();
-    action?.Invoke();
-    return 0;
+    return default;
   }
 
   /// <inheritdoc />
-  public void Run(IWindowPeer mainWindow) {
+  public void Run(IWindowPeer? mainWindow) {
     EnsureInitialized();
-    NativeMethods.gtk_main();
+    _quitting = false;
+    GtkSessionManager.Start();
+    try {
+      NativeMethods.gtk_main();
+    } finally {
+      GtkSessionManager.Stop();
+    }
   }
 
+  /// <summary>Whether <see cref="Quit"/> ended the loop <see cref="Run"/> is in.</summary>
+  private static bool _quitting;
+
   /// <inheritdoc />
-  public void Quit() => NativeMethods.gtk_main_quit();
+  /// <remarks><c>gtk_main_quit</c> ends the innermost loop only; a modal dialog's passes it on (<see cref="PassQuitOn"/>).</remarks>
+  public void Quit() {
+    _quitting = true;
+    NativeMethods.gtk_main_quit();
+  }
+
+  /// <summary>Ends the loop around the modal one that just ended, when it was the application that quit: Win32 posts <c>WM_QUIT</c> again.</summary>
+  internal static void PassQuitOn() {
+    if (_quitting && NativeMethods.gtk_main_level() > 0)
+      NativeMethods.gtk_main_quit();
+  }
 }

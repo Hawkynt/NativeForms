@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -13,6 +14,7 @@ namespace Hawkynt.NativeForms;
 /// the current <see cref="SelectedColor"/> and a chevron; a click opens the light-dismiss mixer, and every edit
 /// sets the colour and raises <see cref="SelectedColorChanged"/>.
 /// </summary>
+[DesignerCategory("Selectors")]
 public class ColorPicker : OwnerDrawnControl {
   private const int _ArrowZone = 16;
   private const int _SwatchInset = 3;
@@ -135,12 +137,12 @@ public class ColorPicker : OwnerDrawnControl {
     if (this.Enabled && this.AlphaEnabled && this.SelectedColor.A < 255)
       PaintChecker(g, swatch);
     g.FillRectangle(this.Enabled ? this.SelectedColor : theme.DisabledText, swatch);
-    g.DrawRectangle(theme.Border, new Rectangle(swatch.X, swatch.Y, swatch.Width - 1, swatch.Height - 1));
+    g.DrawRectangle(theme.Border, swatch);
 
     Glyphs.PaintTriangle(g, this.Enabled ? theme.ControlText : theme.DisabledText, new Rectangle(this.Width - _ArrowZone + 4, (this.Height / 2) - 2, 8, 5), GlyphDirection.Down);
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
     if (this.Focused)
-      GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(2, 2, this.Width - 5, this.Height - 5));
+      GlyphRenderer.DrawFocusRing(g, theme, new Rectangle(2, 2, this.Width - 4, this.Height - 4));
   }
 
   // --- Layout ------------------------------------------------------------------------------------
@@ -206,28 +208,28 @@ public class ColorPicker : OwnerDrawnControl {
     // The vertical bar beside it: the hue ramp in RGB, otherwise value / lightness / blackness.
     if (mixer.Space == ColorSpace.Rgb) {
       g.DrawImage(mixer.HueImage(backend, this.HueRect.Size), this.HueRect);
-      g.DrawRectangle(theme.Border, Border(this.HueRect));
+      g.DrawRectangle(theme.Border, this.HueRect);
       this.PaintBarMarker(g, this.HueRect, mixer.H / 360.0);
     } else {
       g.DrawImage(mixer.BarImage(backend, this.HueRect.Size, mixer.Space), this.HueRect);
-      g.DrawRectangle(theme.Border, Border(this.HueRect));
+      g.DrawRectangle(theme.Border, this.HueRect);
       this.PaintBarMarker(g, this.HueRect, this.BarMarker(mixer));
     }
 
     if (this.HasAlpha) {
       PaintChecker(g, this.AlphaRect);
       g.DrawImage(mixer.AlphaImage(backend, this.AlphaRect.Size), this.AlphaRect);
-      g.DrawRectangle(theme.Border, Border(this.AlphaRect));
+      g.DrawRectangle(theme.Border, this.AlphaRect);
       this.PaintBarMarker(g, this.AlphaRect, 1 - (mixer.A / 255.0));
     }
 
     // New (top) over Current (bottom), each over a checker so translucency reads.
     PaintChecker(g, this.NewRect);
     g.FillRectangle(mixer.Color, this.NewRect);
-    g.DrawRectangle(theme.Border, Border(this.NewRect));
+    g.DrawRectangle(theme.Border, this.NewRect);
     PaintChecker(g, this.CurrentRect);
     g.FillRectangle(mixer.Old, this.CurrentRect);
-    g.DrawRectangle(theme.Border, Border(this.CurrentRect));
+    g.DrawRectangle(theme.Border, this.CurrentRect);
 
     g.DrawText(ColorMath.ToHex(mixer.Color, this.HasAlpha), theme.DefaultFont, theme.ControlText,
         new Rectangle(_Pad, this.HexY, size.Width - (3 * _Pad) - 22, theme.RowHeight), ContentAlignment.MiddleLeft);
@@ -237,7 +239,7 @@ public class ColorPicker : OwnerDrawnControl {
     this.PaintSwatches(g, _custom, _CustomCols, _CustomRows, this.CustomY);
     this.PaintNumeric(g, mixer);
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width, size.Height));
   }
 
   private void PaintSwatches(IGraphics g, Color[]? colors, int cols, int rows, int top) {
@@ -246,10 +248,10 @@ public class ColorPicker : OwnerDrawnControl {
       var cell = new Rectangle(_Pad + ((i % cols) * _Cell), top + ((i / cols) * _Cell), _Cell, _Cell);
       if (colors is not null && i < colors.Length) {
         g.FillRectangle(colors[i], cell);
-        g.DrawRectangle(theme.Border, Border(cell));
+        g.DrawRectangle(theme.Border, cell);
       } else {
         PaintChecker(g, cell); // an empty custom slot reads as a hole, not a black swatch
-        g.DrawRectangle(theme.Border, Border(cell));
+        g.DrawRectangle(theme.Border, cell);
       }
     }
   }
@@ -260,14 +262,14 @@ public class ColorPicker : OwnerDrawnControl {
     switch (mixer.Space) {
       case ColorSpace.Rgb:
         g.DrawImage(mixer.SvImage(backend, r.Size), r);
-        g.DrawRectangle(theme.Border, Border(r));
+        g.DrawRectangle(theme.Border, r);
         this.PaintReticle(g, r, new Point(r.X + (int)(mixer.S * (r.Width - 1)), r.Y + (int)((1 - mixer.V) * (r.Height - 1))));
         return;
 
       case ColorSpace.Hsv:
         g.FillRectangle(theme.ControlBackground, r);
         g.DrawImage(mixer.RingSquareImage(backend, r.Size), r);
-        g.DrawRectangle(theme.Border, Border(r));
+        g.DrawRectangle(theme.Border, r);
         this.PaintRingMarker(g, mixer);
         Mixer.WheelGeometry(r.Size, out _, out _, out _, out _, out var inner);
         var innerRect = new Rectangle(r.X + inner.X, r.Y + inner.Y, inner.Width, inner.Height);
@@ -279,7 +281,7 @@ public class ColorPicker : OwnerDrawnControl {
       case ColorSpace.Hsl:
         g.FillRectangle(theme.ControlBackground, r);
         g.DrawImage(mixer.RingTriangleImage(backend, r.Size), r);
-        g.DrawRectangle(theme.Border, Border(r));
+        g.DrawRectangle(theme.Border, r);
         this.PaintRingMarker(g, mixer);
         var col = mixer.Color;
         double cmax = Math.Max(col.R, Math.Max(col.G, col.B)) / 255.0;
@@ -296,7 +298,7 @@ public class ColorPicker : OwnerDrawnControl {
       default: // Cmyk disc
         g.FillRectangle(theme.ControlBackground, r);
         g.DrawImage(mixer.DiscImage(backend, r.Size), r);
-        g.DrawRectangle(theme.Border, Border(r));
+        g.DrawRectangle(theme.Border, r);
         Mixer.WheelGeometry(r.Size, out var dcx, out var dcy, out var douterR, out _, out _);
         var rad = mixer.H * Math.PI / 180;
         var dist = mixer.S * douterR;
@@ -436,7 +438,7 @@ public class ColorPicker : OwnerDrawnControl {
     var theme = this.Theme;
     var r = this.EyedropperRect;
     g.FillRectangle(mixer.Sampling ? theme.SelectionBackground : theme.HeaderBackground, r);
-    g.DrawRectangle(mixer.Sampling ? theme.Accent : theme.Border, Border(r));
+    g.DrawRectangle(mixer.Sampling ? theme.Accent : theme.Border, r);
 
     // A small pipette: a diagonal body with a tip at the lower-left corner.
     var ink = mixer.Sampling ? theme.SelectionText : theme.ControlText;
@@ -640,7 +642,7 @@ public class ColorPicker : OwnerDrawnControl {
       g.FillRectangle(active ? theme.ControlBackground : theme.HeaderBackground, tab);
       if (active)
         g.FillRectangle(theme.Accent, new Rectangle(tab.X, tab.Bottom - 2, tab.Width, 2));
-      g.DrawRectangle(theme.Border, Border(tab));
+      g.DrawRectangle(theme.Border, tab);
       g.DrawText(_Spaces[i], theme.DefaultFont, active ? theme.ControlText : theme.HeaderText, tab, ContentAlignment.MiddleCenter);
     }
 
@@ -655,7 +657,7 @@ public class ColorPicker : OwnerDrawnControl {
       g.FillRectangle(theme.FieldBackground, track);
       var t = max <= 0 ? 0 : Math.Clamp(value / max, 0, 1);
       g.FillRectangle(theme.Accent, new Rectangle(track.X, track.Y, (int)(t * track.Width), track.Height));
-      g.DrawRectangle(theme.Border, Border(track));
+      g.DrawRectangle(theme.Border, track);
 
       var valueRect = new Rectangle(track.Right + 4, track.Y - 4, 36, this.Theme.RowHeight);
       g.DrawText(((int)Math.Round(value)).ToString(), theme.DefaultFont, theme.ControlText, valueRect, ContentAlignment.MiddleRight);
@@ -695,8 +697,6 @@ public class ColorPicker : OwnerDrawnControl {
   }
 
   // --- Shared painting helpers -------------------------------------------------------------------
-
-  private static Rectangle Border(Rectangle r) => new(r.X, r.Y, r.Width - 1, r.Height - 1);
 
   /// <summary>Fills a rectangle with a small grey/white checker, the standard "transparent" ground.</summary>
   private static void PaintChecker(IGraphics g, Rectangle area) {

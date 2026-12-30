@@ -14,7 +14,10 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// before the widget exists is buffered and issued as the widget is created. The signals map one to one:
 /// <c>decide-policy</c> (a navigation action) → Navigating, cancelled through
 /// <c>webkit_policy_decision_ignore</c>; <c>load-changed</c> reaching <c>WEBKIT_LOAD_FINISHED</c> → Navigated
-/// unless <c>load-failed</c> came first → NavigationFailed; <c>notify::title</c> → DocumentTitleChanged.
+/// unless <c>load-failed</c> came first → NavigationFailed; <c>notify::title</c> → DocumentTitleChanged;
+/// <c>create</c> → NewWindowRequested (answered with no view); <c>notify::estimated-load-progress</c>, between the
+/// load's start and finish → ProgressChanged; a response decision for a type WebKit cannot show → DownloadStarting.
+/// The document script is a top-frame user script injected at document start.
 /// </para>
 /// <para>
 /// WebKit asks <c>decide-policy</c> for sub-frame navigations too and offers no main-frame test on the decision,
@@ -31,17 +34,27 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 internal sealed unsafe partial class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   private string? _pendingUrl;
   private string? _pendingHtml;
+  private (byte[]? PostData, string? Headers)? _pendingRequest;
+  private bool _posting;
   private double _zoom = 1.0;
   private List<(string Script, Action<string?, Exception?> Completed)>? _pendingScripts;
   private string _title = string.Empty;
   private string _loadingUrl = string.Empty;
+  private string? _documentScript;
+  private long _progress = -1;
   private bool _loadFailed;
   private bool _disposed;
+  private bool _messages;
+  private bool _messagesConnected;
 
   public event EventHandler<WebViewNavigatingEventArgs>? Navigating;
   public event EventHandler<WebViewNavigatedEventArgs>? Navigated;
   public event EventHandler<WebViewNavigationFailedEventArgs>? NavigationFailed;
   public event EventHandler? DocumentTitleChanged;
+  public event EventHandler<WebViewNewWindowEventArgs>? NewWindowRequested;
+  public event EventHandler<WebViewProgressChangedEventArgs>? ProgressChanged;
+  public event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting;
+  public event EventHandler<WebViewMessageReceivedEventArgs>? MessageReceived;
 
   /// <inheritdoc/>
   public string DocumentTitle => _title;
@@ -51,6 +64,9 @@ internal sealed unsafe partial class GtkWebViewPeer : GtkControlPeer, IWebViewPe
 
   /// <inheritdoc/>
   public bool CanGoForward => _widget != 0 && GtkWebKit.can_go_forward(_widget) != 0;
+
+  /// <inheritdoc />
+  private protected override bool OffersKeys => false;
 
   /// <inheritdoc/>
   protected override nint CreateWidget() => GtkWebKit.web_view_new();
@@ -62,22 +78,127 @@ internal sealed unsafe partial class GtkWebViewPeer : GtkControlPeer, IWebViewPe
     NativeMethods.g_signal_connect_data(_widget, "load-changed", OnLoadChangedPointer, self, 0, 0);
     NativeMethods.g_signal_connect_data(_widget, "load-failed", OnLoadFailedPointer, self, 0, 0);
     NativeMethods.g_signal_connect_data(_widget, "notify::title", OnTitlePointer, self, 0, 0);
+    NativeMethods.g_signal_connect_data(_widget, "create", OnCreatePointer, self, 0, 0);
+    if (GtkWebKit.get_estimated_load_progress != null)
+      NativeMethods.g_signal_connect_data(_widget, "notify::estimated-load-progress", OnProgressPointer, self, 0, 0);
+
+    if (_messages)
+      this.ConnectMessages();
+
+    if (_documentScript is { } documentScript)
+      this.InstallDocumentScript(documentScript);
 
     if (_zoom != 1.0 && GtkWebKit.set_zoom_level != null)
       GtkWebKit.set_zoom_level(_widget, _zoom);
 
     if (_pendingHtml is { } html)
       this.LoadHtml(html);
-    else if (_pendingUrl is { } url)
-      this.LoadUri(url);
+    else if (_pendingUrl is { } url && _pendingRequest is { } request)
+      this.LoadRequest(url, request.PostData, request.Headers);
+    else if (_pendingUrl is { } plain)
+      this.LoadUri(plain);
 
-    (_pendingUrl, _pendingHtml) = (null, null);
+    (_pendingUrl, _pendingHtml, _pendingRequest) = (null, null, null);
 
     var scripts = _pendingScripts;
     _pendingScripts = null;
     if (scripts is not null)
       foreach (var (script, completed) in scripts)
         this.ExecuteScript(script, completed);
+  }
+
+  /// <inheritdoc/>
+  public void Stop() {
+    if (_widget != 0 && GtkWebKit.stop_loading != null)
+      GtkWebKit.stop_loading(_widget);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>A top-frame user script injected at document start, in the view's own user content manager.</remarks>
+  public void SetDocumentScript(string? script) {
+    _documentScript = script;
+    if (_widget != 0)
+      this.InstallDocumentScript(script);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// A script message handler named <c>nativeForms</c> on the view's user content manager, which gives pages
+  /// <c>window.webkit.messageHandlers.nativeForms.postMessage</c>; its <c>script-message-received::nativeForms</c>
+  /// signal raises <see cref="MessageReceived"/>.
+  /// </remarks>
+  public void EnableMessages() {
+    _messages = true;
+    if (_widget != 0)
+      this.ConnectMessages();
+  }
+
+  private void ConnectMessages() {
+    if (_messagesConnected || !GtkWebKit.CanReceiveMessages)
+      return;
+
+    var manager = GtkWebKit.get_user_content_manager(_widget);
+    if (manager == 0)
+      return;
+
+    _messagesConnected = true;
+    NativeMethods.g_signal_connect_data(manager, "script-message-received::nativeForms", OnScriptMessagePointer, this.PinSelf(), 0, 0);
+    fixed (byte* name = GtkWebKit.Utf8("nativeForms"))
+      GtkWebKit.user_content_manager_register_script_message_handler(manager, name);
+  }
+
+  /// <summary><c>void script-message-received(WebKitUserContentManager*, WebKitJavascriptResult*, gpointer)</c>.</summary>
+  [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+  private static void OnScriptMessage(nint manager, nint result, nint userData) {
+    try {
+      if (From(userData) is not { } peer || result == 0)
+        return;
+
+      var value = GtkWebKit.javascript_result_get_js_value(result);
+      if (value == 0)
+        return;
+
+      var text = GtkWebKit.jsc_value_to_string(value);
+      var message = GtkWebKit.Text(text);
+      if (text != 0)
+        NativeMethods.g_free(text);
+
+      peer.MessageReceived?.Invoke(peer, new(message));
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  private void InstallDocumentScript(string? script) {
+    if (!GtkWebKit.CanSetDocumentScripts)
+      return;
+
+    var manager = GtkWebKit.get_user_content_manager(_widget);
+    if (manager == 0)
+      return;
+
+    GtkWebKit.user_content_manager_remove_all_scripts(manager);
+    if (script is null)
+      return;
+
+    nint userScript;
+    fixed (byte* text = GtkWebKit.Utf8(script))
+      userScript = GtkWebKit.user_script_new(text, GtkWebKit.InjectTopFrame, GtkWebKit.InjectAtDocumentStart, 0, 0);
+
+    if (userScript == 0)
+      return;
+
+    GtkWebKit.user_content_manager_add_script(manager, userScript);
+    GtkWebKit.user_script_unref(userScript);
+  }
+
+  /// <summary>Reports the load's progress out of 100, once per step.</summary>
+  private void ReportProgress(long progress) {
+    if (progress == _progress)
+      return;
+
+    _progress = progress;
+    ProgressChanged?.Invoke(this, new(progress, 100));
   }
 
   /// <inheritdoc/>
@@ -127,21 +248,29 @@ internal sealed unsafe partial class GtkWebViewPeer : GtkControlPeer, IWebViewPe
   /// <summary><c>GAsyncReadyCallback</c> for <c>webkit_web_view_evaluate_javascript</c>: the answer is a <c>JSCValue</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void OnScriptEvaluated(nint view, nint result, nint userData) {
-    nint error = 0;
-    var value = GtkWebKit.evaluate_javascript_finish(view, result, &error);
-    Complete(userData, value, error);
-    if (value != 0)
-      NativeMethods.g_object_unref(value);
+    try {
+      nint error = 0;
+      var value = GtkWebKit.evaluate_javascript_finish(view, result, &error);
+      Complete(userData, value, error);
+      if (value != 0)
+        NativeMethods.g_object_unref(value);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <summary><c>GAsyncReadyCallback</c> for <c>webkit_web_view_run_javascript</c>: the answer wraps a <c>JSCValue</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void OnScriptRun(nint view, nint result, nint userData) {
-    nint error = 0;
-    var wrapped = GtkWebKit.run_javascript_finish(view, result, &error);
-    Complete(userData, wrapped == 0 ? 0 : GtkWebKit.javascript_result_get_js_value(wrapped), error);
-    if (wrapped != 0)
-      GtkWebKit.javascript_result_unref(wrapped);
+    try {
+      nint error = 0;
+      var wrapped = GtkWebKit.run_javascript_finish(view, result, &error);
+      Complete(userData, wrapped == 0 ? 0 : GtkWebKit.javascript_result_get_js_value(wrapped), error);
+      if (wrapped != 0)
+        GtkWebKit.javascript_result_unref(wrapped);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <summary>Reports one script's answer — JSON of <paramref name="value"/>, or the <paramref name="error"/> — and frees the call.</summary>
@@ -172,7 +301,7 @@ internal sealed unsafe partial class GtkWebViewPeer : GtkControlPeer, IWebViewPe
   /// <inheritdoc/>
   public void Navigate(string url) {
     if (_widget == 0)
-      (_pendingUrl, _pendingHtml) = (url, null);
+      (_pendingUrl, _pendingHtml, _pendingRequest) = (url, null, null);
     else
       this.LoadUri(url);
   }
@@ -180,9 +309,64 @@ internal sealed unsafe partial class GtkWebViewPeer : GtkControlPeer, IWebViewPe
   /// <inheritdoc/>
   public void NavigateToString(string html) {
     if (_widget == 0)
-      (_pendingUrl, _pendingHtml) = (null, html);
+      (_pendingUrl, _pendingHtml, _pendingRequest) = (null, html, null);
     else
       this.LoadHtml(html);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Headers go on a <c>WebKitURIRequest</c> through <c>webkit_uri_request_get_http_headers</c>. WebKitGTK gives a
+  /// navigation no body, so a body is posted by a form: a page of hidden fields, decoded from the body as
+  /// <c>application/x-www-form-urlencoded</c>, submits itself to the address. That page's own load is not reported,
+  /// and stepping back onto it steps back once more instead of posting again.
+  /// </remarks>
+  public void Navigate(string url, byte[]? postData, string? headers) {
+    if (_widget == 0)
+      (_pendingUrl, _pendingHtml, _pendingRequest) = (url, null, (postData, headers));
+    else
+      this.LoadRequest(url, postData, headers);
+  }
+
+  private void LoadRequest(string url, byte[]? postData, string? headers) {
+    if (postData is not null) {
+      _posting = true;
+      this.LoadHtml(PostPage(url, postData));
+      return;
+    }
+
+    if (!GtkWebKit.CanLoadRequests) {
+      this.LoadUri(url);
+      return;
+    }
+
+    nint request;
+    fixed (byte* text = GtkWebKit.Utf8(url))
+      request = GtkWebKit.uri_request_new(text);
+    if (request == 0) {
+      this.LoadUri(url);
+      return;
+    }
+
+    var fields = GtkWebKit.uri_request_get_http_headers(request);
+    if (fields != 0)
+      foreach (var (name, value) in WebViewRequest.Headers(headers))
+        fixed (byte* n = GtkWebKit.Utf8(name), v = GtkWebKit.Utf8(value))
+          GtkWebKit.soup_message_headers_append(fields, n, v);
+
+    GtkWebKit.load_request(_widget, request);
+    NativeMethods.g_object_unref(request);
+  }
+
+  /// <summary>The page that posts <paramref name="body"/>'s fields to <paramref name="url"/> as it loads, once.</summary>
+  internal static string PostPage(string url, byte[] body) {
+    var page = new System.Text.StringBuilder("<!DOCTYPE html><html><body><form method=\"post\" enctype=\"application/x-www-form-urlencoded\" accept-charset=\"utf-8\" action=\"")
+      .Append(System.Net.WebUtility.HtmlEncode(url)).Append("\">");
+    foreach (var (name, value) in WebViewRequest.FormFields(body))
+      page.Append("<input type=\"hidden\" name=\"").Append(System.Net.WebUtility.HtmlEncode(name))
+        .Append("\" value=\"").Append(System.Net.WebUtility.HtmlEncode(value)).Append("\">");
+    return page.Append("</form><script>if(history.state&&history.state.nativeFormsPost)history.back();")
+      .Append("else{history.replaceState({nativeFormsPost:1},'');document.forms[0].submit();}</script></body></html>").ToString();
   }
 
   /// <inheritdoc/>
@@ -216,57 +400,154 @@ internal sealed unsafe partial class GtkWebViewPeer : GtkControlPeer, IWebViewPe
   private static GtkWebViewPeer? From(nint userData)
       => userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkWebViewPeer { _disposed: false } peer ? peer : null;
 
-  /// <summary><c>gboolean decide-policy(WebKitWebView*, WebKitPolicyDecision*, WebKitPolicyDecisionType, gpointer)</c>.</summary>
+  /// <summary>
+  /// <c>gboolean decide-policy(WebKitWebView*, WebKitPolicyDecision*, WebKitPolicyDecisionType, gpointer)</c>: a
+  /// navigation action → Navigating; a response WebKit cannot show, which it would download → DownloadStarting.
+  /// </summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static int OnDecidePolicy(nint view, nint decision, int type, nint userData) {
-    if (type != GtkWebKit.PolicyNavigationAction || From(userData) is not { } peer || peer.Navigating is not { } handler)
+    try {
+      if (From(userData) is not { } peer)
+        return 0;
+
+      if (type == GtkWebKit.PolicyResponse)
+        return peer.DecideResponse(decision);
+
+      if (type != GtkWebKit.PolicyNavigationAction || peer.Navigating is not { } handler)
+        return 0;
+
+      var action = GtkWebKit.navigation_policy_decision_get_navigation_action(decision);
+      var request = action == 0 ? 0 : GtkWebKit.navigation_action_get_request(action);
+      var url = request == 0 ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_request_get_uri(request));
+      if (peer._posting && url == "about:blank")
+        return 0; // the page that posts a request body: not a navigation of the caller's
+      var frame = GtkWebKit.navigation_policy_decision_get_frame_name == null ? string.Empty : GtkWebKit.Text(GtkWebKit.navigation_policy_decision_get_frame_name(decision));
+      var e = new WebViewNavigatingEventArgs(url, frame);
+      handler(peer, e);
+      if (!e.Cancel)
+        return 0; // WebKit's default: go ahead
+
+      GtkWebKit.policy_decision_ignore(decision);
+      return 1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
+  }
+
+  /// <summary>A response decision: WebKit downloads what it cannot show, so that is announced first, and refused when cancelled.</summary>
+  private int DecideResponse(nint decision) {
+    if (DownloadStarting is not { } handler || !GtkWebKit.CanSeeDownloads || GtkWebKit.response_policy_decision_is_mime_type_supported(decision) != 0)
       return 0;
 
-    var action = GtkWebKit.navigation_policy_decision_get_navigation_action(decision);
-    var request = action == 0 ? 0 : GtkWebKit.navigation_action_get_request(action);
+    var request = GtkWebKit.response_policy_decision_get_request(decision);
     var url = request == 0 ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_request_get_uri(request));
-    var e = new WebViewNavigatingEventArgs(url);
-    handler(peer, e);
+    var response = GtkWebKit.response_policy_decision_get_response == null ? 0 : GtkWebKit.response_policy_decision_get_response(decision);
+    var name = response == 0 || GtkWebKit.uri_response_get_suggested_filename == null ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_response_get_suggested_filename(response));
+    var e = new WebViewDownloadStartingEventArgs(url, name);
+    handler(this, e);
     if (!e.Cancel)
-      return 0; // WebKit's default: go ahead
+      return 0; // WebKit's default: download it
 
     GtkWebKit.policy_decision_ignore(decision);
     return 1;
   }
 
+  /// <summary><c>GtkWidget* create(WebKitWebView*, WebKitNavigationAction*, gpointer)</c>: no new view, ever — the core decides.</summary>
+  [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+  private static nint OnCreate(nint view, nint action, nint userData) {
+    try {
+      if (From(userData) is not { } peer || peer.NewWindowRequested is not { } handler)
+        return 0;
+
+      var request = action == 0 ? 0 : GtkWebKit.navigation_action_get_request(action);
+      handler(peer, new(request == 0 ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_request_get_uri(request))));
+      return 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
+  }
+
+  /// <summary><c>void notify::estimated-load-progress(GObject*, GParamSpec*, gpointer)</c>, between a load's start and finish.</summary>
+  [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+  private static void OnProgress(nint view, nint spec, nint userData) {
+    try {
+      if (From(userData) is { _progress: >= 0 } peer)
+        peer.ReportProgress((long)Math.Round(Math.Clamp(GtkWebKit.get_estimated_load_progress(view), 0, 1) * 100));
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
   /// <summary><c>void load-changed(WebKitWebView*, WebKitLoadEvent, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void OnLoadChanged(nint view, int loadEvent, nint userData) {
-    if (From(userData) is not { } peer)
-      return;
+    try {
+      if (From(userData) is not { } peer)
+        return;
 
-    if (loadEvent == GtkWebKit.LoadStarted) {
-      peer._loadFailed = false;
-      peer._loadingUrl = GtkWebKit.Text(GtkWebKit.get_uri(view));
-      return;
+      // The page that posts a request body loads unreported; the post it submits is the navigation.
+      if (peer._posting) {
+        if (GtkWebKit.Text(GtkWebKit.get_uri(view)) == "about:blank") {
+          if (loadEvent == GtkWebKit.LoadFinished)
+            peer._posting = false;
+          return;
+        }
+
+        peer._posting = false;
+      }
+
+      if (loadEvent == GtkWebKit.LoadStarted) {
+        peer._loadFailed = false;
+        peer._loadingUrl = GtkWebKit.Text(GtkWebKit.get_uri(view));
+        peer._progress = -1;
+        peer.ReportProgress(0);
+        return;
+      }
+
+      if (loadEvent != GtkWebKit.LoadFinished)
+        return;
+
+      if (peer._progress >= 0)
+        peer.ReportProgress(100);
+
+      peer._progress = -1;
+      if (!peer._loadFailed)
+        peer.Navigated?.Invoke(peer, new(GtkWebKit.Text(GtkWebKit.get_uri(view))));
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
-
-    if (loadEvent == GtkWebKit.LoadFinished && !peer._loadFailed)
-      peer.Navigated?.Invoke(peer, new(GtkWebKit.Text(GtkWebKit.get_uri(view))));
   }
 
   /// <summary><c>gboolean load-failed(WebKitWebView*, WebKitLoadEvent, gchar* failing_uri, GError*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static int OnLoadFailed(nint view, int loadEvent, nint failingUri, nint error, nint userData) {
-    if (From(userData) is not { } peer)
-      return 0;
+    try {
+      if (From(userData) is not { } peer)
+        return 0;
 
-    peer._loadFailed = true;
+      if (peer._posting && (failingUri == 0 || GtkWebKit.Text(failingUri) == "about:blank"))
+        return 0; // the posting page, cut short by its own post
 
-    // GError: { GQuark domain; gint code; gchar* message; }.
-    var domain = error == 0 ? string.Empty : GtkWebKit.Text(NativeMethods.g_quark_to_string(*(uint*)error));
-    var code = error == 0 ? 0 : *(int*)(error + sizeof(uint));
-    if (domain == "WebKitPolicyError" && code == GtkWebKit.PolicyErrorInterrupted)
-      return 0; // a navigation the core cancelled — the contract is silence
+      peer._loadFailed = true;
 
-    var url = failingUri != 0 ? GtkWebKit.Text(failingUri) : peer._loadingUrl;
-    peer.NavigationFailed?.Invoke(peer, new(url, MapError(domain, code), code));
-    return 0; // let WebKit show its own error page, as WebView2 does
+      // GError: { GQuark domain; gint code; gchar* message; }.
+      var domain = error == 0 ? string.Empty : GtkWebKit.Text(NativeMethods.g_quark_to_string(*(uint*)error));
+      var code = error == 0 ? 0 : *(int*)(error + sizeof(uint));
+      if (domain == "WebKitPolicyError" && code == GtkWebKit.PolicyErrorInterrupted)
+        return 0; // a navigation the core cancelled — the contract is silence
+
+      var url = failingUri != 0 ? GtkWebKit.Text(failingUri) : peer._loadingUrl;
+      peer.NavigationFailed?.Invoke(peer, new(url, MapError(domain, code), code));
+      return 0; // let WebKit show its own error page, as WebView2 does
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>Folds a <c>GError</c> domain and code into the toolkit's coarser kinds.</summary>
@@ -280,11 +561,15 @@ internal sealed unsafe partial class GtkWebViewPeer : GtkControlPeer, IWebViewPe
   /// <summary><c>void notify::title(GObject*, GParamSpec*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void OnTitle(nint view, nint spec, nint userData) {
-    if (From(userData) is not { } peer)
-      return;
+    try {
+      if (From(userData) is not { } peer)
+        return;
 
-    peer._title = GtkWebKit.Text(GtkWebKit.get_title(view));
-    peer.DocumentTitleChanged?.Invoke(peer, EventArgs.Empty);
+      peer._title = GtkWebKit.Text(GtkWebKit.get_title(view));
+      peer.DocumentTitleChanged?.Invoke(peer, EventArgs.Empty);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <inheritdoc/>
@@ -295,7 +580,7 @@ internal sealed unsafe partial class GtkWebViewPeer : GtkControlPeer, IWebViewPe
   }
 
   /// <summary>One script on its way through WebKit: the peer that asked, and whom to tell.</summary>
-  private sealed class ScriptCall(GtkWebViewPeer peer, Action<string?, Exception?> completed) {
+  private sealed partial class ScriptCall(GtkWebViewPeer peer, Action<string?, Exception?> completed) {
     public readonly GtkWebViewPeer Peer = peer;
     public readonly Action<string?, Exception?> Completed = completed;
   }

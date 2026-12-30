@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -18,6 +19,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="SearchCommitted"/> fires whether the key was typed inside the editor or on the surface
 /// around it.
 /// </remarks>
+[DesignerCategory("Text input")]
 public class SearchBox : OwnerDrawnControl {
   /// <summary>The width of the leading zone carrying the magnifier glyph.</summary>
   internal const int GlyphZoneWidth = GlyphRenderer.SearchGlyphZoneWidth;

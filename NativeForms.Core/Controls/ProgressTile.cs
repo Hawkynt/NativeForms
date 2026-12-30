@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -23,6 +24,7 @@ namespace Hawkynt.NativeForms;
 /// Space; left alone it is as inert as a label.
 /// </para>
 /// </remarks>
+[DesignerCategory("Data and visualization")]
 public class ProgressTile : OwnerDrawnControl {
   /// <summary>
   /// The padding between the tile's frame and its content.
@@ -193,6 +195,12 @@ public class ProgressTile : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => this.Clickable;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
+  /// <inheritdoc/>
+  private protected override bool ClicksOnRelease(Keys key) => key == Keys.Space && this.Clickable;
+
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
@@ -299,7 +307,7 @@ public class ProgressTile : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
     if (this.Clickable && e.Button == MouseButtons.Left && HitTest.ClientContains(this, e.Location))
-      this.OnClick(EventArgs.Empty);
+      this.OnUserClick();
   }
 
   /// <inheritdoc/>

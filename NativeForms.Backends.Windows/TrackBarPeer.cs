@@ -40,6 +40,9 @@ internal sealed partial class TrackBarPeer : Win32ChildPeer, ITrackBarPeer, ITra
   protected override string WindowClass => NativeMethods.TRACKBAR_CLASS;
 
   /// <inheritdoc/>
+  private protected override bool ReportsFocusItself => true;
+
+  /// <inheritdoc/>
   protected override uint ExtraStyle
       => NativeMethods.WS_TABSTOP | this.TickStyleFlags | (_vertical ? NativeMethods.TBS_VERT : 0);
 

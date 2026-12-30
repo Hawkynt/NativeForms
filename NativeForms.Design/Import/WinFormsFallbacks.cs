@@ -13,6 +13,11 @@ namespace Hawkynt.NativeForms.Design;
 /// <param name="Report">The report the entries were added to.</param>
 public sealed record WinFormsFallbackResult(string Designer, string CodeBehind, MigrationReport Report);
 
+/// <summary>What a designed type inherits from another designed type of its project.</summary>
+/// <param name="RootType">The WinForms type the chain of bases ends in, such as <c>System.Windows.Forms.Form</c>.</param>
+/// <param name="Fields">The designer fields of the bases the type can reach (protected, internal or public), by name, with their types as written.</param>
+public sealed record WinFormsInheritance(string RootType, IReadOnlyDictionary<string, string> Fields);
+
 /// <summary>
 /// The fallback policy of the WinForms importer (#236, owner decision on #177), applied to one form. Nothing
 /// is dropped silently, and every change gets a report entry with file and line:
@@ -54,8 +59,13 @@ public static class WinFormsFallbacks {
   /// <param name="codeBehind">The code-behind's text.</param>
   /// <param name="mapping">The table; <see langword="null"/>: <see cref="WinFormsMapping.Default"/>.</param>
   /// <param name="report">The report to add to; <see langword="null"/>: a new one.</param>
+  /// <param name="inherited">For a form or user control that derives from another one of the project: the WinForms
+  /// base it ends in (<c>System.Windows.Forms.Form</c>) and the base's designer fields it can reach, with their types,
+  /// so its statements on inherited controls map as on its own; <see langword="null"/> for none.</param>
+  /// <param name="kept">The simple names of the types the project keeps as the compatibility package's, whose statements all stay (#1135).</param>
   public static WinFormsFallbackResult Apply(string designerFile, string designer, string codeBehindFile, string codeBehind,
-      WinFormsMapping? mapping = null, MigrationReport? report = null) {
+      WinFormsMapping? mapping = null, MigrationReport? report = null, WinFormsInheritance? inherited = null,
+      IReadOnlySet<string>? kept = null) {
     ArgumentNullException.ThrowIfNull(designerFile);
     ArgumentNullException.ThrowIfNull(designer);
     ArgumentNullException.ThrowIfNull(codeBehindFile);
@@ -77,13 +87,24 @@ public static class WinFormsFallbacks {
     if (type is null)
       return new(originalDesigner, originalCodeBehind, report);
 
-    var formType = FormBase(codeBehind) ?? FormSource;
+    var formType = inherited?.RootType ?? FormBase(codeBehind, mapping) ?? FormSource;
+    var initialize = type.Members.OfType<MethodDeclarationSyntax>().First(m => m.Identifier.ValueText == "InitializeComponent");
+    var statements = initialize.Body?.Statements ?? [];
     var fields = new Dictionary<string, Field>(StringComparer.Ordinal);
-    foreach (var declaration in type.Members.OfType<FieldDeclarationSyntax>())
-      if (FindType(mapping, Name(declaration.Declaration.Type)) is { IsSupported: false } map)
+    foreach (var declaration in type.Members.OfType<FieldDeclarationSyntax>()) {
+      var written = Name(declaration.Declaration.Type);
+      if (FindType(mapping, written) is { IsSupported: false } map)
         foreach (var variable in declaration.Declaration.Variables)
           fields[variable.Identifier.ValueText] = new(variable.Identifier.ValueText, map.Source,
             map.Fallback == WinFormsFallback.Placeholder ? FieldKind.Placeholder : FieldKind.Missing, map.Note);
+      else if (FindType(mapping, written) is null && mapping.FindSuite(written) is { } suite)
+        // A type of a suite a mapping file describes, which the file does not list (#473): a control keeps its place.
+        foreach (var variable in declaration.Declaration.Variables) {
+          var name = variable.Identifier.ValueText;
+          fields[name] = new(name, written, IsPlaced(statements, name) ? FieldKind.Placeholder : FieldKind.Missing,
+            $"The {suite.Name} mapping ({Path.GetFileName(suite.Origin ?? "")}) has no entry for {written}; add one in a mapping file (docs/winforms-import-mapping-files.md).");
+        }
+    }
 
     var text = SourceText.From(designer);
     List<TextChange> changes = [];
@@ -115,8 +136,6 @@ public static class WinFormsFallbacks {
     }
 
     // InitializeComponent.
-    var initialize = type.Members.OfType<MethodDeclarationSyntax>().First(m => m.Identifier.ValueText == "InitializeComponent");
-    var statements = initialize.Body?.Statements ?? [];
     foreach (var statement in statements) {
       // A statement that uses a missing component anywhere (this.Controls.Add(this.statusPanel1)).
       if (statement.DescendantNodes().OfType<IdentifierNameSyntax>().Any(i => fields.TryGetValue(i.Identifier.ValueText, out var f) && f.Kind == FieldKind.Missing)) {
@@ -145,16 +164,16 @@ public static class WinFormsFallbacks {
       }
 
       if (target is { Member: { } member }) {
-        var owner = target.Field is null ? formType : FieldType(type, target.Field);
-        if (owner is null || FindType(mapping, owner) is not { IsSupported: true } ownerMap)
+        var owner = target.Field is null ? formType : FieldType(type, target.Field) ?? inherited?.Fields.GetValueOrDefault(target.Field);
+        if (owner is null || kept?.Contains(Simple(owner)) == true || FindType(mapping, owner) is not { IsSupported: true } ownerMap)
           continue;
 
         var source = ownerMap.Source;
         var map = target.Kind switch {
           TargetKind.Event => mapping.FindEvent(source, member),
           TargetKind.Call when target.CastType is { } castType => mapping.FindMethod(source, Simple(castType) + "." + member),
-          TargetKind.Call => mapping.FindMethod(source, member) ?? mapping.FindProperty(source, member.Split('.')[0]),
-          _ => mapping.FindProperty(source, member.Split('.')[0]),
+          TargetKind.Call => mapping.FindPath(source, member, call: true),
+          _ => mapping.FindPath(source, member),
         };
         var item = target.Field is null ? $"this.{member}" : $"{target.Field}.{member}";
         if (map is { Kind: WinFormsMemberKind.Unsupported })
@@ -289,11 +308,19 @@ public static class WinFormsFallbacks {
     var root = CSharpSyntaxTree.ParseText(code).GetCompilationUnitRoot();
     List<TextChange> changes = [];
     var guarded = new HashSet<StatementSyntax>();
-    foreach (var statement in root.DescendantNodes().OfType<StatementSyntax>().Where(s => s is ExpressionStatementSyntax or LocalDeclarationStatementSyntax or ReturnStatementSyntax)) {
-      if (statement.Ancestors().OfType<StatementSyntax>().Any(guarded.Contains))
+    foreach (var statement in root.DescendantNodes().OfType<StatementSyntax>()) {
+      // A simple statement is checked whole; a control-flow statement by its header (condition, expression), so a
+      // condition that names a missing component takes the whole statement with it (#600). Bodies are checked on their own.
+      var checkedPart = statement is ExpressionStatementSyntax or LocalDeclarationStatementSyntax or ReturnStatementSyntax or ThrowStatementSyntax or YieldStatementSyntax
+        ? [statement] : Header(statement);
+      if (checkedPart.Count == 0 || statement.Ancestors().OfType<StatementSyntax>().Any(guarded.Contains))
         continue;
 
-      var reason = statement.DescendantNodesAndSelf().OfType<MemberAccessExpressionSyntax>().Select(m => Unfit(m, fields, mapping)).FirstOrDefault(r => r is not null);
+      var reason = checkedPart.SelectMany(n => n.DescendantNodesAndSelf()).Select(n => n switch {
+        MemberAccessExpressionSyntax m => Unfit(m, fields, mapping),
+        IdentifierNameSyntax i => MissingReference(i, fields),
+        _ => null,
+      }).FirstOrDefault(r => r is not null);
       if (reason is null)
         continue;
 
@@ -306,6 +333,29 @@ public static class WinFormsFallbacks {
     }
 
     return changes.Count == 0 ? code : text.WithChanges(Order(changes)).ToString();
+  }
+
+  /// <summary>The parts of a control-flow statement outside its body, which run before it; empty for any other statement.</summary>
+  private static List<SyntaxNode> Header(StatementSyntax statement) => statement switch {
+    IfStatementSyntax s => [s.Condition],
+    WhileStatementSyntax s => [s.Condition],
+    DoStatementSyntax s => [s.Condition],
+    SwitchStatementSyntax s => [s.Expression],
+    CommonForEachStatementSyntax s => [s.Expression],
+    ForStatementSyntax s => [.. (s.Declaration is null ? [] : new SyntaxNode[] { s.Declaration }), .. s.Initializers, .. (s.Condition is null ? [] : new SyntaxNode[] { s.Condition }), .. s.Incrementors],
+    UsingStatementSyntax s => s.Declaration is not null ? [s.Declaration] : s.Expression is not null ? [s.Expression] : [],
+    LockStatementSyntax s => [s.Expression],
+    _ => [],
+  };
+
+  /// <summary>Why a name refers to a missing component, which is kept under <c>#if</c> and so does not exist; else <see langword="null"/>.</summary>
+  private static string? MissingReference(IdentifierNameSyntax name, Dictionary<string, Field> fields) {
+    if (!fields.TryGetValue(name.Identifier.ValueText, out var field) || field.Kind != FieldKind.Missing)
+      return null;
+    // other.row1 is another object's member; this.row1 and row1 are the field.
+    if (name.Parent is MemberAccessExpressionSyntax access && access.Name == name && access.Expression is not ThisExpressionSyntax)
+      return null;
+    return $"{field.Name} was a {Simple(field.Type)}, which NativeForms does not have.";
   }
 
   /// <summary>Why a member access does not compile against the fallback, or <see langword="null"/>.</summary>
@@ -326,11 +376,21 @@ public static class WinFormsFallbacks {
     return fits ? null : $"{owner} is a placeholder Panel for a {Simple(field.Type)}, which has no {member}.";
   }
 
+  /// <summary>The full name of the namespace a type is declared in; empty for the global namespace.</summary>
+  private static string NamespaceOf(SyntaxNode type)
+    => string.Join('.', type.Ancestors().OfType<BaseNamespaceDeclarationSyntax>().Reverse().Select(n => n.Name.ToString()));
+
   /// <summary>Adds <c>partial void OnUnsupportedWinFormsMembers()</c> with the moved statements to the form's class in the code-behind.</summary>
   private static string AddUnsupportedMethod(string designerFile, SourceText designer, string codeBehindFile, string code, string className,
       List<(StatementSyntax Statement, string Item, string Reason, MigrationOutcome Outcome)> moved, MigrationReport report) {
     var root = CSharpSyntaxTree.ParseText(code).GetCompilationUnitRoot();
-    var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault(c => c.Identifier.ValueText == className);
+    // The designer's own class: a class of that name in another namespace is another type (a Visual Basic project
+    // may pair MainForm.Designer.vb of App.MainForm with MainForm.vb declaring App.App.MainForm).
+    var designerType = CSharpSyntaxTree.ParseText(designer.ToString()).GetCompilationUnitRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()
+      .FirstOrDefault(c => c.Identifier.ValueText == className);
+    var designerNamespace = designerType is null ? null : NamespaceOf(designerType);
+    var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>()
+      .FirstOrDefault(c => c.Identifier.ValueText == className && (designerNamespace is null || NamespaceOf(c) == designerNamespace));
     var text = SourceText.From(code);
     var memberIndent = type?.Members.FirstOrDefault() is { } first ? Indent(text, first) : (type is null ? "  " : Indent(text, type) + "  ");
     var body = memberIndent + "  ";
@@ -346,7 +406,8 @@ public static class WinFormsFallbacks {
 
     string result;
     if (type is null) {
-      var ns = CSharpSyntaxTree.ParseText(designer.ToString()).GetCompilationUnitRoot().DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault()?.Name.ToString();
+      var ns = designerNamespace is { Length: > 0 } ? designerNamespace
+        : designerNamespace is null ? CSharpSyntaxTree.ParseText(designer.ToString()).GetCompilationUnitRoot().DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault()?.Name.ToString() : null;
       result = code.TrimEnd() + "\n\n" + (ns is null ? "" : $"namespace {ns} {{\n") + $"partial class {className} {{{method}}}\n" + (ns is null ? "" : "}\n");
     } else {
       var close = type.CloseBraceToken.SpanStart;
@@ -383,9 +444,33 @@ public static class WinFormsFallbacks {
          ? mapping.FindType(Simple(name))
          : null);
 
-  private static string? FormBase(string codeBehind) {
-    var type = CSharpSyntaxTree.ParseText(codeBehind).GetCompilationUnitRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault(c => c.BaseList is not null);
-    return type?.BaseList?.Types.FirstOrDefault() is { } first ? Name(first.Type) : null;
+  private static string? FormBase(string codeBehind, WinFormsMapping mapping) {
+    var root = CSharpSyntaxTree.ParseText(codeBehind).GetCompilationUnitRoot();
+    var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault(c => c.BaseList is not null);
+    if (type?.BaseList?.Types.FirstOrDefault() is not { } first)
+      return null;
+
+    // A third-party base (KryptonForm) is found through the code-behind's usings.
+    var name = Name(first.Type);
+    var usings = root.DescendantNodes().OfType<UsingDirectiveSyntax>().Where(u => u.Alias is null && u.Name is not null)
+      .Select(u => u.Name!.ToString().Replace("global::", "", StringComparison.Ordinal));
+    return mapping.Resolve(name, usings) is { } thirdParty && !WinFormsMapping.IsFramework(thirdParty) ? thirdParty : name;
+  }
+
+  /// <summary>Whether <c>InitializeComponent</c> places a field on a form: adds it to a control collection, or sets its bounds.</summary>
+  private static bool IsPlaced(IEnumerable<StatementSyntax> statements, string field) {
+    foreach (var statement in statements) {
+      if (statement is not ExpressionStatementSyntax { Expression: var expression })
+        continue;
+      if (expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Add" or "AddRange", Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Controls" } } } add
+          && add.ArgumentList.DescendantNodes().OfType<IdentifierNameSyntax>().Any(i => i.Identifier.ValueText == field))
+        return true;
+      if (expression is AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Location" or "Size" or "Dock" or "Anchor" or "Bounds" } placed }
+          && Root(placed.Expression) == field)
+        return true;
+    }
+
+    return false;
   }
 
   private static string? FieldType(ClassDeclarationSyntax type, string field)
@@ -415,16 +500,37 @@ public static class WinFormsFallbacks {
     return TextSpan.FromBounds(start, end);
   }
 
-  /// <summary>Puts a node's lines between <c>#if WINFORMS_ORIGINAL</c> and <c>#endif</c>.</summary>
+  /// <summary>
+  /// Puts a node's lines between <c>#if WINFORMS_ORIGINAL</c> and <c>#endif</c>. The unbraced body of an
+  /// <c>if</c>, <c>else</c>, loop, <c>using</c>, <c>lock</c>, <c>fixed</c> or label gets a block around the guard
+  /// first, so the statement before it still has a body when the symbol is undefined (#587).
+  /// </summary>
   private static TextChange Guard(SourceText text, SyntaxNode node) {
     var span = FullLines(text, node);
     var lines = text.ToString(span);
-    if (!lines.EndsWith('\n'))
+    var ownsLine = lines.EndsWith('\n');
+    if (!ownsLine)
       lines += "\n";
 
     var prefix = span.Start > 0 && text[span.Start - 1] != '\n' ? "\n" : "";
-    return new(span, $"{prefix}#if {OriginalSymbol}\n{lines}#endif\n");
+    var guarded = $"{prefix}#if {OriginalSymbol}\n{lines}#endif\n";
+    if (!IsEmbedded(node))
+      return new(span, guarded);
+
+    // { goes right after the token that takes the body (")", else, do, the label's colon), the statement and } on
+    // lines of their own; a comment in between stays after the {.
+    var open = node.GetFirstToken().GetPreviousToken().Span.End;
+    var between = text.ToString(TextSpan.FromBounds(open, span.Start));
+    var outer = Indent(text, node.Parent!);
+    if (prefix.Length != 0)
+      guarded = $"\n#if {OriginalSymbol}\n{outer}  {lines}#endif\n";
+    var head = between.AsSpan().Trim().IsEmpty ? (prefix.Length != 0 ? "" : "\n") : " " + between.TrimStart(' ', '\t');
+    return new(TextSpan.FromBounds(open, span.End), $" {{{head}{guarded}{outer}}}{(ownsLine ? "\n" : "")}");
   }
+
+  /// <summary>Whether a statement is the body of another statement rather than one of a block's statements.</summary>
+  private static bool IsEmbedded(SyntaxNode node)
+    => node is StatementSyntax && node.Parent is not (BlockSyntax or SwitchSectionSyntax or GlobalStatementSyntax);
 
   /// <summary>The changes in text order; an insertion at a removed span's start comes first.</summary>
   private static IEnumerable<TextChange> Order(List<TextChange> changes)

@@ -17,10 +17,10 @@ namespace Hawkynt.NativeForms;
 /// are buffered by the peer and flushed when the native widget is created; writes made afterwards
 /// are forwarded to the widget immediately.
 /// </remarks>
-public abstract class Control {
+public abstract partial class Control : IWin32Window {
   /// <summary>Packed flag state, kept in one word so focus and layout cost no per-flag fields.</summary>
   [Flags]
-  private enum State : ushort {
+  private enum State : uint {
     /// <summary><see cref="TabStop"/> was assigned explicitly and overrides the per-kind default.</summary>
     TabStopAssigned = 1,
 
@@ -39,7 +39,7 @@ public abstract class Control {
     /// <summary>Bits 8–10: the <see cref="DockStyle"/> value, shifted by <see cref="_DockShift"/>.</summary>
     DockBits = 0x7 << _DockShift,
 
-    /// <summary>A layout pass is running; re-entrant <see cref="PerformLayout"/> calls return at once.</summary>
+    /// <summary>A layout pass is running; re-entrant <see cref="PerformLayout()"/> calls return at once.</summary>
     LayoutInProgress = 1 << 11,
 
     /// <summary>A layout was requested while suspended and runs on the closing <see cref="ResumeLayout()"/>.</summary>
@@ -53,6 +53,31 @@ public abstract class Control {
 
     /// <summary>The explicitly assigned <see cref="UseNativeWidget"/> value.</summary>
     NativePreference = 1 << 15,
+
+    /// <summary><see cref="AutoSize"/> is on.</summary>
+    AutoSize = 1 << 16,
+
+    /// <summary>The <see cref="AutoSizeMode"/> is <see cref="AutoSizeMode.GrowAndShrink"/>; clear is
+    /// <see cref="AutoSizeMode.GrowOnly"/>, the Windows Forms default.</summary>
+    GrowAndShrink = 1 << 17,
+
+    /// <summary><see cref="Dispose(bool)"/> is running.</summary>
+    Disposing = 1 << 18,
+
+    /// <summary><see cref="Dispose()"/> has run; see <see cref="IsDisposed"/>.</summary>
+    Disposed = 1 << 19,
+
+    /// <summary><see cref="OnCreateControl"/> has run; see <see cref="Created"/>.</summary>
+    Created = 1 << 20,
+
+    /// <summary><see cref="Margin"/> was assigned; a table with the cells of Windows Forms takes its default for one that was not.</summary>
+    MarginAssigned = 1 << 21,
+
+    /// <summary>The children without an assigned <see cref="Margin"/> have the one of Windows Forms; see <see cref="ContainerSpacing"/>.</summary>
+    WindowsFormsChildSpacing = 1 << 22,
+
+    /// <summary>The first child is on top and a filling one docks at its turn; see <see cref="ContainerChildOrder"/>.</summary>
+    FirstChildOnTop = 1 << 23,
   }
 
   /// <summary>The bit position of the packed <see cref="AnchorStyles"/> flags inside <see cref="_state"/>.</summary>
@@ -72,6 +97,7 @@ public abstract class Control {
   private Rectangle _layoutBounds;
   private AppearanceState? _appearance;
   private ControlCollection? _controls;
+  private Control? _parent;
 
   /// <summary>
   /// The rarely-set appearance slots, allocated on the first explicit set so the thousands of
@@ -80,7 +106,7 @@ public abstract class Control {
   /// fall back to the ambient value inherited from the <see cref="Parent"/> chain and finally to
   /// the theme, exactly like the Windows Forms ambient properties.
   /// </summary>
-  private sealed class AppearanceState {
+  private sealed partial class AppearanceState {
     /// <summary>The explicitly set font, or <see langword="null"/> for ambient.</summary>
     public Font? Font;
 
@@ -102,6 +128,10 @@ public abstract class Control {
     /// <summary>The explicitly set accessible description, or <see langword="null"/> for none.</summary>
     public string? AccessibleDescription;
 
+    /// <summary>The validation message an <see cref="ErrorProvider"/> shows for the control, or
+    /// <see langword="null"/> for none.</summary>
+    public string? ErrorText;
+
     /// <summary>The explicitly set role, or <see cref="AccessibleRole.Default"/> for the control's own.</summary>
     public AccessibleRole AccessibleRole;
 
@@ -110,6 +140,83 @@ public abstract class Control {
 
     /// <summary>The control's accessible element, made on the first request.</summary>
     public AccessibleObject? Accessibility;
+
+    /// <summary>The cap on the control's size; a zero component leaves that axis unbounded.</summary>
+    public Size MaximumSize;
+
+    /// <summary>The floor under the control's size; it wins over <see cref="MaximumSize"/>.</summary>
+    public Size MinimumSize;
+
+    /// <summary>The explicitly set data context, or <see langword="null"/> to inherit the parent's.</summary>
+    public object? DataContext;
+
+    /// <summary>The <see cref="AttachedProperty{T}"/> values set on the control, or <see langword="null"/> for none.</summary>
+    public AttachedValue[]? Attached;
+
+    /// <summary>The image painted behind the content, or <see langword="null"/> for none.</summary>
+    public IImage? BackgroundImage;
+
+    /// <summary>The explicitly set <see cref="Control.BackgroundImageLayout"/>, or <see langword="null"/> for the control's default.</summary>
+    public ImageLayout? BackgroundImageLayout;
+  }
+
+  /// <summary>One <see cref="AttachedProperty{T}"/> value: the property is the key.</summary>
+  internal partial struct AttachedValue {
+    public object Key;
+    public object? Value;
+  }
+
+  /// <summary>An attached value by its property, or <see langword="false"/> when the control has none.</summary>
+  internal bool TryGetAttached(object key, out object? value) {
+    if (_appearance?.Attached is { } values)
+      foreach (ref readonly var entry in values.AsSpan())
+        if (ReferenceEquals(entry.Key, key)) {
+          value = entry.Value;
+          return true;
+        }
+
+    value = null;
+    return false;
+  }
+
+  /// <summary>Sets an attached value; the slot array grows by one for a property the control did not carry yet.</summary>
+  internal void SetAttached(object key, object? value) {
+    var state = _appearance ??= new();
+    var values = state.Attached;
+    if (values is not null)
+      for (var i = 0; i < values.Length; ++i)
+        if (ReferenceEquals(values[i].Key, key)) {
+          values[i].Value = value;
+          return;
+        }
+
+    var grown = new AttachedValue[(values?.Length ?? 0) + 1];
+    values?.CopyTo(grown, 0);
+    grown[^1] = new() { Key = key, Value = value };
+    state.Attached = grown;
+  }
+
+  /// <summary>Removes an attached value; <see langword="false"/> when the control had none.</summary>
+  internal bool ClearAttached(object key) {
+    if (_appearance is not { Attached: { } values } state)
+      return false;
+
+    var index = values.Length - 1;
+    while (index >= 0 && !ReferenceEquals(values[index].Key, key))
+      --index;
+    if (index < 0)
+      return false;
+
+    if (values.Length == 1) {
+      state.Attached = null;
+      return true;
+    }
+
+    var shrunk = new AttachedValue[values.Length - 1];
+    Array.Copy(values, 0, shrunk, 0, index);
+    Array.Copy(values, index + 1, shrunk, index, values.Length - index - 1);
+    state.Attached = shrunk;
+    return true;
   }
 
   /// <summary>The caption text: a button label, a form's title bar, a label's text.</summary>
@@ -129,11 +236,15 @@ public abstract class Control {
         this.PushAccessibility();
 
       this.OnTextChanged(EventArgs.Empty);
+      this.RequestAutoSize(nameof(this.Text));
     }
   } = string.Empty;
 
   /// <summary>Starts the control at its <see cref="DefaultSize"/>, as Windows Forms does.</summary>
-  protected Control() => _bounds.Size = this.DefaultSize;
+  protected Control() {
+    _bounds.Size = this.DefaultSize;
+    this.ApplyDefaultSpacing();
+  }
 
   /// <summary>
   /// The size a control has before anything sets one, as in Windows Forms (a <see cref="Label"/> is
@@ -147,61 +258,127 @@ public abstract class Control {
   public Rectangle Bounds {
     get => _bounds;
     set {
-      if (_bounds == value)
-        return;
-
-      var resized = _bounds.Size != value.Size;
-      var moved = _bounds.Location != value.Location;
-      _bounds = value;
-      this.PushPeerBounds();
-      this.OnBoundsChanged();
-      if (moved)
-        this.OnLocationChanged(EventArgs.Empty);
-      if (resized)
-        this.RaiseSizeEvents();
-
-      this.Parent?.OnChildLayoutChanged(this);
+      if (value == _bounds)
+        this.SetBounds(value, sizeGiven: true);
+      else
+        this.SetBoundsCore(value.X, value.Y, value.Width, value.Height, BoundsSpecified.All);
     }
+  }
+
+  /// <summary>Sets location and size at once, as Windows Forms' <c>SetBounds</c>.</summary>
+  public void SetBounds(int x, int y, int width, int height) => this.SetBounds(x, y, width, height, BoundsSpecified.All);
+
+  /// <summary>
+  /// Sets the parts of the bounds <paramref name="specified"/> names; the others keep their values. Calls
+  /// <see cref="SetBoundsCore"/> when anything changes.
+  /// </summary>
+  public void SetBounds(int x, int y, int width, int height, BoundsSpecified specified) {
+    var bounds = _bounds;
+    if ((specified & BoundsSpecified.X) == 0)
+      x = bounds.X;
+    if ((specified & BoundsSpecified.Y) == 0)
+      y = bounds.Y;
+    if ((specified & BoundsSpecified.Width) == 0)
+      width = bounds.Width;
+    if ((specified & BoundsSpecified.Height) == 0)
+      height = bounds.Height;
+
+    if (x != bounds.X || y != bounds.Y || width != bounds.Width || height != bounds.Height)
+      this.SetBoundsCore(x, y, width, height, specified);
+  }
+
+  /// <summary>
+  /// Applies new bounds, as Windows Forms' <c>SetBoundsCore</c>: every write of <see cref="Bounds"/>,
+  /// <see cref="Location"/>, <see cref="Size"/>, the edges, <see cref="SetBounds(int, int, int, int, BoundsSpecified)"/>
+  /// and a layout engine placing the control ends here, so an override can constrain them (keep the control
+  /// square, snap it to a grid) and call the base with the values it wants. <see cref="MinimumSize"/> and
+  /// <see cref="MaximumSize"/> still apply after it. A native window reporting a user's move or resize does not
+  /// pass through it.
+  /// </summary>
+  protected virtual void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+      => this.SetBounds(new(x, y, width, height), sizeGiven: (specified & BoundsSpecified.Size) != 0);
+
+  /// <summary>A size write: unchanged, it still runs the given-size bookkeeping; changed, it goes through <see cref="SetBoundsCore"/>.</summary>
+  private void SetSizePart(int width, int height, BoundsSpecified specified) {
+    var bounds = _bounds;
+    if (width == bounds.Width && height == bounds.Height)
+      this.SetBounds(bounds, sizeGiven: true);
+    else
+      this.SetBoundsCore(bounds.X, bounds.Y, width, height, specified);
+  }
+
+  /// <summary>
+  /// Re-applies <see cref="MinimumSize"/> and <see cref="MaximumSize"/> to the current bounds. The size is
+  /// not one the caller gave: a container still at its <see cref="DefaultSize"/> keeps waiting for its
+  /// first real size before the anchor engine takes its baseline.
+  /// </summary>
+  private void ApplySizeLimits() => this.SetBounds(_bounds, sizeGiven: false);
+
+  /// <summary>
+  /// Applies new bounds. <paramref name="sizeGiven"/> says the caller gave the size, not only a
+  /// location: a container given a size equal to its <see cref="DefaultSize"/> has been sized all the
+  /// same, so the anchor engine takes its baseline from it there and then.
+  /// </summary>
+  private void SetBounds(Rectangle value, bool sizeGiven) {
+    value.Size = this.ConstrainSize(value.Size);
+    if (sizeGiven && _layoutBounds == default && value.Size == _bounds.Size && value.Size == this.DefaultSize
+        && (this.Parent?.HasLayoutSize ?? true) && this.DisplayRectangle is { Width: > 0, Height: > 0 } given)
+      _layoutBounds = given;
+
+    if (_bounds == value)
+      return;
+
+    var resized = _bounds.Size != value.Size;
+    var moved = _bounds.Location != value.Location;
+    _bounds = value;
+    this.PushPeerBounds();
+    this.OnBoundsChanged();
+    if (moved)
+      this.OnLocationChanged(EventArgs.Empty);
+    if (resized)
+      this.RaiseSizeEvents();
+
+    this.Parent?.OnChildLayoutChanged(this);
   }
 
   /// <summary>The top-left corner of <see cref="Bounds"/>.</summary>
   public Point Location {
     get => this.Bounds.Location;
-    set => this.Bounds = new(value, this.Bounds.Size);
+    set => this.SetBounds(value.X, value.Y, 0, 0, BoundsSpecified.Location);
   }
 
   /// <summary>The size of <see cref="Bounds"/>.</summary>
   public Size Size {
     get => this.Bounds.Size;
-    set => this.Bounds = new(this.Bounds.Location, value);
+    set => this.SetSizePart(value.Width, value.Height, BoundsSpecified.Size);
   }
 
   /// <summary>The x-coordinate of the left edge.</summary>
   [DesignerBrowsable(false)]
   public int Left {
     get => this.Bounds.X;
-    set => this.Location = new(value, this.Bounds.Y);
+    set => this.SetBounds(value, 0, 0, 0, BoundsSpecified.X);
   }
 
   /// <summary>The y-coordinate of the top edge.</summary>
   [DesignerBrowsable(false)]
   public int Top {
     get => this.Bounds.Y;
-    set => this.Location = new(this.Bounds.X, value);
+    set => this.SetBounds(0, value, 0, 0, BoundsSpecified.Y);
   }
 
   /// <summary>The width in pixels.</summary>
   [DesignerBrowsable(false)]
   public int Width {
     get => this.Bounds.Width;
-    set => this.Size = new(value, this.Bounds.Height);
+    set => this.SetSizePart(value, this.Bounds.Height, BoundsSpecified.Width);
   }
 
   /// <summary>The height in pixels.</summary>
   [DesignerBrowsable(false)]
   public int Height {
     get => this.Bounds.Height;
-    set => this.Size = new(this.Bounds.Width, value);
+    set => this.SetSizePart(this.Bounds.Width, value, BoundsSpecified.Height);
   }
 
   /// <summary>
@@ -228,18 +405,32 @@ public abstract class Control {
 
       return true;
     }
-    set {
-      if (_visible == value)
-        return;
+    set => this.SetVisibleCore(value);
+  }
 
-      _visible = value;
-      this.Parent?.OnChildVisibilityChanged(this);
+  /// <summary>
+  /// Sets the control's own visibility flag, as WinForms' <c>SetVisibleCore</c>: what assigning
+  /// <see cref="Visible"/>, <see cref="Show"/> and <see cref="Hide"/> run. Override to veto or delay a
+  /// change (call the base with the value to apply). A <see cref="Form"/>'s window is shown by
+  /// <c>Form.Show</c>, <c>Form.ShowDialog</c> and <c>Application.Run</c>,
+  /// which do not run it.
+  /// </summary>
+  /// <param name="value">The visibility to apply.</param>
+  protected virtual void SetVisibleCore(bool value) {
+    if (_visible == value)
+      return;
 
-      // The whole subtree, not just this peer: a container between here and a descendant may
-      // veto that descendant's visibility (a collapsed Expander), and showing an ancestor has
-      // to give every such container its say again.
-      this.PushPeerVisibleTree();
-    }
+    var was = this.Visible;
+    _visible = value;
+    this.Parent?.OnChildVisibilityChanged(this);
+
+    // The whole subtree, not just this peer: a container between here and a descendant may
+    // veto that descendant's visibility (a collapsed Expander), and showing an ancestor has
+    // to give every such container its say again.
+    this.PushPeerVisibleTree();
+    _pointer?.VisibleChanged?.Invoke(this, EventArgs.Empty);
+    if (this.Visible != was)
+      this.RaiseVisibleChanged();
   }
 
   /// <summary>
@@ -260,8 +451,11 @@ public abstract class Control {
       if (_enabled == value)
         return;
 
+      var was = this.Enabled;
       _enabled = value;
       _peer?.SetEnabled(value);
+      if (this.Enabled != was)
+        this.RaiseEnabledChanged();
     }
   }
 
@@ -288,10 +482,10 @@ public abstract class Control {
   /// backed by a native widget repaint themselves through the platform and treat this as a no-op —
   /// <see cref="IControlPeer"/> exposes no invalidation seam.
   /// </summary>
-  public virtual void Invalidate() { }
+  public virtual void Invalidate() => this.NotifyInvalidated(this.ClientRectangle);
 
   /// <summary>Requests a repaint of a client-space sub-region (see <see cref="Invalidate()"/>).</summary>
-  public virtual void Invalidate(Rectangle region) { }
+  public virtual void Invalidate(Rectangle region) => this.NotifyInvalidated(region);
 
   /// <summary>
   /// Invalidates the whole control. Unlike Windows Forms the repaint is not forced synchronously —
@@ -302,16 +496,58 @@ public abstract class Control {
   /// <summary>
   /// The spacing layout containers (<see cref="FlowLayoutPanel"/>, <see cref="TableLayoutPanel"/>)
   /// keep around this control. Plain containers position children by <see cref="Bounds"/> alone
-  /// and ignore it.
+  /// and count only the far edges' margins when they size themselves to their children. Zero until assigned, or what
+  /// Windows Forms starts with in a container whose <c>ChildSpacing</c> says so.
   /// </summary>
   public Padding Margin {
-    get => field;
+    get => (_state & State.MarginAssigned) == 0 && this.Parent is { GivesWindowsFormsMargins: true } ? this.WindowsFormsMargin : field;
     set {
-      if (field == value)
+      var old = this.Margin;
+      _state |= State.MarginAssigned;
+      field = value;
+      if (old == value)
         return;
 
-      field = value;
       this.Parent?.OnChildLayoutChanged(this);
+      this.OnMarginChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>The margin Windows Forms gives this kind of control where none is assigned.</summary>
+  private protected virtual Padding WindowsFormsMargin => new(3);
+
+  /// <summary>Whether children without an assigned <see cref="Margin"/> have the one of Windows Forms here.</summary>
+  private protected virtual bool GivesWindowsFormsMargins => (_state & State.WindowsFormsChildSpacing) != 0;
+
+  /// <summary>The store behind the containers' <c>ChildSpacing</c>.</summary>
+  private protected ContainerSpacing ChildSpacingCore {
+    get => (_state & State.WindowsFormsChildSpacing) != 0 ? ContainerSpacing.WindowsForms : ContainerSpacing.None;
+    set {
+      if (this.ChildSpacingCore == value)
+        return;
+
+      _state ^= State.WindowsFormsChildSpacing;
+      if (_controls is { Count: > 0 })
+        this.PerformLayout();
+    }
+  }
+
+  /// <summary>Whether the start of <see cref="Controls"/> is the top of the z-order, and not the end.</summary>
+  internal bool FirstChildOnTop => (_state & State.FirstChildOnTop) != 0;
+
+  /// <summary>The store behind the containers' <c>ChildOrder</c>.</summary>
+  private protected ContainerChildOrder ChildOrderCore {
+    get => this.FirstChildOnTop ? ContainerChildOrder.WindowsForms : ContainerChildOrder.LastOnTop;
+    set {
+      if (this.ChildOrderCore == value)
+        return;
+
+      _state ^= State.FirstChildOnTop;
+      if (_controls is not { Count: > 0 })
+        return;
+
+      this.RestackChildren(0, _controls.Count - 1);
+      this.PerformLayout();
     }
   }
 
@@ -335,7 +571,7 @@ public abstract class Control {
       _state = _state & ~State.AnchorBits & ~State.DockBits
           | State.AnchorAssigned
           | (State)(((int)value << _AnchorShift) & (int)State.AnchorBits);
-      this.Parent?.PerformLayout();
+      this.Parent?.PerformLayout(this, nameof(this.Anchor));
     }
   }
 
@@ -359,7 +595,8 @@ public abstract class Control {
         state &= ~State.AnchorBits & ~State.AnchorAssigned;
 
       _state = state;
-      this.Parent?.PerformLayout();
+      this.Parent?.PerformLayout(this, nameof(this.Dock));
+      this.OnDockChanged(EventArgs.Empty);
     }
   }
 
@@ -374,18 +611,30 @@ public abstract class Control {
   /// </summary>
   public int TabIndex {
     get => _tabIndex;
-    set => _tabIndex = value;
+    set {
+      if (_tabIndex == value)
+        return;
+
+      _tabIndex = value;
+      this.OnTabIndexChanged(EventArgs.Empty);
+    }
   }
 
   /// <summary>
   /// Whether Tab stops on this control. Until assigned it follows the per-kind default: focusable
   /// controls are tab stops, static and container kinds (labels, panels, group boxes, picture
-  /// boxes, progress bars, scroll bars, strips) are not, and the menu bar opts out because Alt —
-  /// not Tab — reaches it, matching Windows Forms.
+  /// boxes, progress bars, scroll bars, strips) are not, the menu bar opts out because Alt —
+  /// not Tab — reaches it, and a <see cref="RadioButton"/> starts out of the order and follows its
+  /// selection, matching Windows Forms.
   /// </summary>
   public bool TabStop {
     get => (_state & State.TabStopAssigned) != 0 ? (_state & State.TabStop) != 0 : this.DefaultTabStop;
-    set => _state = (_state | State.TabStopAssigned) & ~State.TabStop | (value ? State.TabStop : 0);
+    set {
+      var was = this.TabStop;
+      _state = (_state | State.TabStopAssigned) & ~State.TabStop | (value ? State.TabStop : 0);
+      if (value != was)
+        this.OnTabStopChanged(EventArgs.Empty);
+    }
   }
 
   /// <summary>Whether the peer currently holds keyboard focus, tracked from its focus events.</summary>
@@ -404,8 +653,20 @@ public abstract class Control {
   /// </summary>
   protected virtual bool Focusable => true;
 
+  internal bool TakesFocus => this.Focusable;
+
   /// <summary>Whether Tab stops here until <see cref="TabStop"/> is assigned. Follows <see cref="Focusable"/>.</summary>
   private protected virtual bool DefaultTabStop => this.Focusable;
+
+  /// <summary>
+  /// Whether the tab order stops here even though <see cref="TabStop"/> is off: the stand-in stop of a
+  /// group that has none of its own. A radio group is the one such group — its stop follows the
+  /// selection, so a group nothing is selected in would otherwise be out of reach of the keyboard.
+  /// </summary>
+  private protected virtual bool IsImplicitTabStop => false;
+
+  /// <summary>Whether the Tab walk stops here: an explicit or per-kind <see cref="TabStop"/>, or the stand-in stop of a group.</summary>
+  internal bool StopsTab => this.TabStop || this.IsImplicitTabStop;
 
   /// <summary>
   /// The control that actually takes the keyboard on this one's behalf. Plain controls answer with
@@ -421,9 +682,19 @@ public abstract class Control {
   /// On a composite the focus lands on its <see cref="FocusTarget"/>.
   /// </summary>
   public void Focus() {
+    // A user control hands the focus to its active control, which may be a composite handing it on again.
     var target = this.FocusTarget;
-    if (target.CanFocus)
+    for (var next = target.FocusTarget; !ReferenceEquals(next, target); next = target.FocusTarget)
+      target = next;
+    if (!target.CanFocus)
+      return;
+
+    var from = DropDownSurface.EnterFocus(target);
+    try {
       target._peer!.Focus();
+    } finally {
+      DropDownSurface.LeaveFocus(from);
+    }
   }
 
   /// <summary>The form this control sits on — itself for a form — or <see langword="null"/> while unparented.</summary>
@@ -443,18 +714,91 @@ public abstract class Control {
   /// </summary>
   protected virtual bool IsInputKey(Keys keyData) => false;
 
-  /// <summary>Routes the form's dialog-key chain to <see cref="PreviewKeyDown"/>, then to the protected
-  /// <see cref="IsInputKey"/> hook.</summary>
-  internal bool WantsInputKey(Keys keyData) {
-    if (_pointer?.PreviewKeyDown is { } preview) {
-      var e = new PreviewKeyDownEventArgs(keyData);
-      preview(this, e);
-      if (e.IsInputKey)
-        return true;
+  /// <summary>Whether the control takes the key as input: a <see cref="PreviewKeyDown"/> handler claims it, or <see cref="IsInputKey"/> does.</summary>
+  internal bool WantsInputKey(Keys keyData) => this.PreviewClaimsKey(keyData) || this.IsInputKey(keyData);
+
+  /// <summary>Whether a <see cref="PreviewKeyDown"/> handler claims the key as input, ahead of every key preprocessing.</summary>
+  internal bool PreviewClaimsKey(Keys keyData) {
+    if (_pointer?.PreviewKeyDown is not { } preview)
+      return false;
+
+    var e = new PreviewKeyDownEventArgs(keyData);
+    preview(this, e);
+    return e.IsInputKey;
+  }
+
+  /// <summary>
+  /// Processes a command key before the control sees it, as <c>System.Windows.Forms.Control.ProcessCmdKey</c>:
+  /// the form's key chain calls it on the focused control for a key that went down, and <see langword="true"/>
+  /// consumes the key (no dialog key, menu shortcut, <see cref="KeyDown"/> or own handling follows). The base
+  /// asks the <see cref="Parent"/>, so an override on a container or the form sees its children's keys; return
+  /// <c>base.ProcessCmdKey(ref msg, keyData)</c> for a key it does not handle. The menu shortcuts run after the
+  /// chain declined the key. <paramref name="msg"/> is a <c>WM_KEYDOWN</c> (<c>WM_SYSKEYDOWN</c> with Alt) for the
+  /// key code.
+  /// </summary>
+  /// <remarks>
+  /// It runs for owner-drawn controls and native widgets on every backend; only a <see cref="WebView"/> keeps its keys.
+  /// </remarks>
+  protected virtual bool ProcessCmdKey(ref Message msg, Keys keyData) => this.Parent is { } parent && parent.ProcessCmdKey(ref msg, keyData);
+
+  /// <summary>
+  /// Processes a dialog key, as <c>System.Windows.Forms.Control.ProcessDialogKey</c>: after <see cref="ProcessCmdKey"/>
+  /// declined the key and <see cref="IsInputKey"/> did not claim it, before the form's own navigation (Tab, the
+  /// arrows of a radio group, Enter, Escape, F1, F10). <see langword="true"/> consumes the key. The base asks the
+  /// <see cref="Parent"/>.
+  /// </summary>
+  protected virtual bool ProcessDialogKey(Keys keyData) => this.Parent is { } parent && parent.ProcessDialogKey(keyData);
+
+  /// <summary>
+  /// Whether the control takes the typed <paramref name="charCode"/> itself, as <c>System.Windows.Forms.Control.IsInputChar</c>:
+  /// asked before <see cref="KeyPress"/>. A character it does not take goes to <see cref="ProcessDialogChar"/> first, so the
+  /// plain letter of a mnemonic activates it. Buttons, links, sliders and the like take none; everything else takes all of
+  /// them, a custom control too: only it knows whether it is typed into, so one that is not returns <see langword="false"/>.
+  /// </summary>
+  protected virtual bool IsInputChar(char charCode) => true;
+
+  /// <summary>
+  /// Processes a character the focused control does not take (<see cref="IsInputChar"/>), as
+  /// <c>System.Windows.Forms.Control.ProcessDialogChar</c>; <see langword="true"/> consumes it before <see cref="KeyPress"/>.
+  /// The base asks the <see cref="Parent"/>; a <see cref="UserControl"/>, a <see cref="SplitContainer"/> and the form look for a
+  /// mnemonic among their controls first.
+  /// </summary>
+  protected virtual bool ProcessDialogChar(char charCode) => this.Parent is { } parent && parent.ProcessDialogChar(charCode);
+
+  /// <summary>Offers a typed character to the mnemonics around this control, unless it takes characters; whether one was activated.</summary>
+  private protected bool OfferDialogCharacter(char character) {
+    var command = _commandKey;
+    _commandKey = false;
+    return !command && !this.IsInputChar(character) && this.ProcessDialogChar(character);
+  }
+
+  /// <summary>
+  /// Whether the key that went down last is held with Control but not Alt (AltGr). GTK and macOS give Ctrl+1 and Command+K
+  /// the character of the bare key, Windows none, and it is no mnemonic.
+  /// </summary>
+  private static bool _commandKey;
+
+  /// <summary>Notes the modifiers of a key going down for the character that follows it.</summary>
+  private protected static void NoteModifiers(KeyEventArgs e) => _commandKey = e.Control && !e.Alt;
+
+  /// <summary>The mnemonic search of a container that is asked before those around it.</summary>
+  private protected bool ActivateOwnMnemonic(char character) => this.FindForm() is { } form && form.ActivateMnemonic(character, this);
+
+  /// <summary>The <see cref="ProcessCmdKey"/> and <see cref="ProcessDialogKey(Keys)"/> chain of the form's key processing,
+  /// for a key that went down on this control; <see langword="true"/> when one consumed it.</summary>
+  internal bool PreprocessKey(Keys keyData, out bool claimedAsInput) {
+    var message = Message.Create(this.Handle, (keyData & Keys.Alt) != 0 ? 0x0104 : 0x0100, (nint)(int)(keyData & Keys.KeyCode), 0);
+    if (this.ProcessCmdKey(ref message, keyData)) {
+      claimedAsInput = false;
+      return true;
     }
 
-    return this.IsInputKey(keyData);
+    claimedAsInput = this.IsInputKey(keyData);
+    return !claimedAsInput && this.ProcessDialogKey(keyData);
   }
+
+  /// <summary>Whether the control keeps <paramref name="keyData"/> for itself (<see cref="IsInputKey"/>).</summary>
+  internal bool ClaimsInput(Keys keyData) => this.IsInputKey(keyData);
 
   /// <summary>Whether this control is an ancestor of <paramref name="descendant"/>.</summary>
   internal bool IsAncestorOf(Control? descendant) {
@@ -472,13 +816,19 @@ public abstract class Control {
   /// </summary>
   public bool AllowDrop { get; set; }
 
+  /// <summary>Whether the drag engine offers drags to this control: <see cref="AllowDrop"/>, or more for a control whose
+  /// parts take drops of their own (a strip whose items allow them).</summary>
+  internal virtual bool AcceptsDrops => this.AllowDrop;
+
   /// <summary>
   /// The text direction, <see cref="NativeForms.RightToLeft.Inherit"/> by default: the effective
   /// value comes from the nearest ancestor with an explicit setting, falling back to
   /// <see cref="NativeForms.RightToLeft.No"/>. When it resolves to
-  /// <see cref="NativeForms.RightToLeft.Yes"/> owner-drawn controls mirror their glyph/text
-  /// painting and a container mirrors where its children physically sit — the logical
-  /// <see cref="Bounds"/> stay left-to-right, only the peer placement flips across the client width.
+  /// <see cref="NativeForms.RightToLeft.Yes"/> text reads right to left and owner-drawn controls put
+  /// their glyphs on the right and align their text toward them. Mirroring the coordinate system as
+  /// well — where children sit, and the surface of a tree, list, tab strip or gauge — is what
+  /// <c>RightToLeftLayout</c> adds on the controls that offer it (<see cref="Form.RightToLeftLayout"/>
+  /// for a whole window), as in Windows Forms.
   /// </summary>
   public RightToLeft RightToLeft {
     get => field;
@@ -486,14 +836,17 @@ public abstract class Control {
       if (field == value)
         return;
 
+      var was = this.IsRightToLeft;
       field = value;
-      this.NotifyRightToLeftChanged();
+      if (this.IsRightToLeft != was)
+        this.NotifyRightToLeftChanged();
     }
   } = RightToLeft.Inherit;
 
   /// <summary>Fans a direction change out to this control and every descendant that inherits it.</summary>
   private void NotifyRightToLeftChanged() {
     this.OnRightToLeftChanged(EventArgs.Empty);
+    this.OnMirroringChanged();
     if (_controls is not { } children)
       return;
 
@@ -501,9 +854,14 @@ public abstract class Control {
       // Re-place every child under this container's (now flipped) mirroring — the child's own
       // direction only governs its descendants, not where this container puts it.
       children[i].PushPeerBounds();
-      if (children[i].RightToLeft == RightToLeft.Inherit)
-        children[i].NotifyRightToLeftChanged();
+      children[i].OnParentRightToLeftChanged(EventArgs.Empty);
     }
+  }
+
+  /// <summary>The parent's effective <see cref="RightToLeft"/> changed: a control that inherits it raises <see cref="RightToLeftChanged"/>, and tells its own children.</summary>
+  protected virtual void OnParentRightToLeftChanged(EventArgs e) {
+    if (this.RightToLeft == RightToLeft.Inherit)
+      this.NotifyRightToLeftChanged();
   }
 
   /// <summary>The resolved text direction: walks the <see cref="Parent"/> chain past
@@ -524,13 +882,16 @@ public abstract class Control {
   /// <see cref="ResetFont"/> returns an explicitly set control to the ambient value.
   /// </summary>
   public Font Font {
-    get => this.GetAmbientFont() ?? this.AmbientTheme.DefaultFont;
+    get => this.GetAmbientFont() ?? Application.DefaultFontOverride ?? this.AmbientTheme.DefaultFont;
     set {
       if (_appearance?.Font == value)
         return;
 
+      var was = this.Font;
       (_appearance ??= new()).Font = value;
       this.PushAmbientFont(value);
+      if (!this.Font.Equals(was))
+        this.RaiseFontChanged();
     }
   }
 
@@ -539,8 +900,11 @@ public abstract class Control {
     if (_appearance is not { Font: not null } state)
       return;
 
+    var was = this.Font;
     state.Font = null;
     this.PushAmbientFont(this.Font);
+    if (!this.Font.Equals(was))
+      this.RaiseFontChanged();
   }
 
   /// <summary>
@@ -556,8 +920,11 @@ public abstract class Control {
       if ((_appearance?.ForeColor ?? Color.Empty) == value)
         return;
 
+      var was = this.ForeColor;
       (_appearance ??= new()).ForeColor = value;
       this.PushAmbientColors();
+      if (this.ForeColor != was)
+        this.RaiseForeColorChanged();
     }
   }
 
@@ -566,8 +933,11 @@ public abstract class Control {
     if (_appearance is not { } state || state.ForeColor.IsEmpty)
       return;
 
+    var was = this.ForeColor;
     state.ForeColor = Color.Empty;
     this.PushAmbientColors();
+    if (this.ForeColor != was)
+      this.RaiseForeColorChanged();
   }
 
   /// <summary>
@@ -583,8 +953,11 @@ public abstract class Control {
       if ((_appearance?.BackColor ?? Color.Empty) == value)
         return;
 
+      var was = this.BackColor;
       (_appearance ??= new()).BackColor = value;
       this.PushAmbientColors();
+      if (this.BackColor != was)
+        this.RaiseBackColorChanged();
     }
   }
 
@@ -593,9 +966,66 @@ public abstract class Control {
     if (_appearance is not { } state || state.BackColor.IsEmpty)
       return;
 
+    var was = this.BackColor;
     state.BackColor = Color.Empty;
     this.PushAmbientColors();
+    if (this.BackColor != was)
+      this.RaiseBackColorChanged();
   }
+
+  /// <summary>
+  /// The image painted over <see cref="BackColor"/> behind the control's content and children, laid out
+  /// by <see cref="BackgroundImageLayout"/>; <see langword="null"/> (the default) for none. Not ambient:
+  /// a child does not inherit it, and paints its own background over it unless it has none of its own.
+  /// </summary>
+  /// <remarks>
+  /// Owner-drawn surfaces paint it in the shared paint path (panels, group boxes, tab pages, user
+  /// controls, labels, buttons, check boxes, radio buttons, picture boxes, tool strips, list views);
+  /// a control that would otherwise be a platform widget is drawn by the toolkit while it has one, as
+  /// with an image beside a caption. A <see cref="Form"/> hands it to its window, which paints it behind
+  /// every child on each backend. Kept in the rarely-set slots, so a control without one pays nothing.
+  /// </remarks>
+  public IImage? BackgroundImage {
+    get => _appearance?.BackgroundImage;
+    set {
+      if (ReferenceEquals(_appearance?.BackgroundImage, value))
+        return;
+
+      (_appearance ??= new()).BackgroundImage = value;
+      this.OnBackgroundImageSettingsChanged();
+      this.RaiseBackgroundImageChanged();
+    }
+  }
+
+  /// <summary>
+  /// How <see cref="BackgroundImage"/> is laid out over the client area: <see cref="ImageLayout.Tile"/>
+  /// by default, as in Windows Forms (a <see cref="ListView"/> defaults to <see cref="ImageLayout.None"/>,
+  /// its untiled WinForms picture).
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not an <see cref="ImageLayout"/> member.</exception>
+  public ImageLayout BackgroundImageLayout {
+    get => _appearance?.BackgroundImageLayout ?? this.DefaultBackgroundImageLayout;
+    set {
+      if (value is < ImageLayout.None or > ImageLayout.Zoom)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "Not an ImageLayout value.");
+
+      if (this.BackgroundImageLayout == value)
+        return;
+
+      (_appearance ??= new()).BackgroundImageLayout = value;
+      this.OnBackgroundImageSettingsChanged();
+      this.OnBackgroundImageLayoutChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>The <see cref="BackgroundImageLayout"/> of a control nobody set it on.</summary>
+  private protected virtual ImageLayout DefaultBackgroundImageLayout => ImageLayout.Tile;
+
+  /// <summary>
+  /// Hook for the controls that show <see cref="BackgroundImage"/>: it or its layout changed. Owner-drawn
+  /// controls repaint, promotable ones reconsider their platform widget, a form re-pushes its window.
+  /// </summary>
+  private protected virtual void OnBackgroundImageSettingsChanged() { }
 
   /// <summary>
   /// The interior spacing between the control's edges and its content, in pixels per side. Not
@@ -610,24 +1040,110 @@ public abstract class Control {
 
       (_appearance ??= new()).Padding = value;
       this.OnAppearanceChanged();
-      this.PerformLayout(); // the DisplayRectangle changed, so docked/anchored children move
+      this.PerformLayout(this, nameof(this.Padding)); // the DisplayRectangle changed, so docked/anchored children move
+      this.OnPaddingChanged(EventArgs.Empty);
     }
   }
 
   /// <summary>
+  /// The largest size the control takes, as in Windows Forms; <see cref="Size.Empty"/> (or a zero
+  /// component) leaves that axis unbounded. Every bounds write is capped by it — a layout pass, an
+  /// auto-size result, an assignment — and assigning it shrinks a larger control on the spot. An
+  /// auto-sized <see cref="Label"/> word-wraps at <c>MaximumSize.Width</c>. On a <see cref="Form"/> it
+  /// is also the largest size the user can resize the window to. Kept in the rarely-set slots, so a
+  /// control that never sets it pays nothing for it.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">A component is negative.</exception>
+  public Size MaximumSize {
+    get => _appearance?.MaximumSize ?? Size.Empty;
+    set {
+      if (value.Width < 0 || value.Height < 0)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "MaximumSize cannot be negative.");
+
+      if ((_appearance?.MaximumSize ?? Size.Empty) == value)
+        return;
+
+      (_appearance ??= new()).MaximumSize = value;
+      this.ApplySizeLimits();
+      this.OnMaximumSizeChanged();
+    }
+  }
+
+  /// <summary>
+  /// The smallest size the control takes, as in Windows Forms; <see cref="Size.Empty"/> (or a zero
+  /// component) sets no floor on that axis. Every bounds write is raised to it — a layout pass that
+  /// offers less, an auto-size result, an assignment — and it wins over <see cref="MaximumSize"/>
+  /// where the two cross. Assigning it grows a smaller control on the spot. On a <see cref="Form"/> it
+  /// is also the smallest size the user can resize the window to. Kept in the rarely-set slots, so a
+  /// control that never sets it pays nothing for it.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">A component is negative.</exception>
+  public Size MinimumSize {
+    get => _appearance?.MinimumSize ?? Size.Empty;
+    set {
+      if (value.Width < 0 || value.Height < 0)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "MinimumSize cannot be negative.");
+
+      if ((_appearance?.MinimumSize ?? Size.Empty) == value)
+        return;
+
+      (_appearance ??= new()).MinimumSize = value;
+      this.ApplySizeLimits();
+      this.OnMinimumSizeChanged();
+    }
+  }
+
+  /// <summary>Hook for controls that size themselves: <see cref="MaximumSize"/> changed.</summary>
+  private protected virtual void OnMaximumSizeChanged() { }
+
+  /// <summary>Hook for controls that size themselves: <see cref="MinimumSize"/> changed.</summary>
+  private protected virtual void OnMinimumSizeChanged() { }
+
+  /// <summary>
+  /// Fits <paramref name="size"/> into <see cref="MaximumSize"/> and <see cref="MinimumSize"/>, the
+  /// Windows Forms order: capped on each bounded axis first, then raised to the floor, so the minimum
+  /// wins where the two cross.
+  /// </summary>
+  private protected Size ApplySizeConstraints(Size size) {
+    if (_appearance is not { } state || (state.MaximumSize.IsEmpty && state.MinimumSize.IsEmpty))
+      return size;
+
+    var maximum = state.MaximumSize;
+    var minimum = state.MinimumSize;
+    var width = maximum.Width > 0 ? Math.Min(size.Width, maximum.Width) : size.Width;
+    var height = maximum.Height > 0 ? Math.Min(size.Height, maximum.Height) : size.Height;
+    return new(Math.Max(width, minimum.Width), Math.Max(height, minimum.Height));
+  }
+
+  /// <summary>
+  /// The size a bounds write actually gives the control: <see cref="ApplySizeConstraints"/> here.
+  /// A control whose size is partly its own (a track bar's auto-sized thickness) overrides it, the
+  /// counterpart of Windows Forms' <c>ApplyBoundsConstraints</c>.
+  /// </summary>
+  private protected virtual Size ConstrainSize(Size size) => this.ApplySizeConstraints(size);
+
+  /// <summary>
   /// The pointer shape shown over the control — ambient like <see cref="Font"/>: unset controls
   /// inherit from the parent chain, then <see cref="Cursors.Arrow"/>.
-  /// <see cref="ResetCursor"/> returns to the ambient value.
+  /// <see cref="ResetCursor"/>, or <see langword="null"/> as in Windows Forms, returns to the ambient value.
   /// </summary>
+  [System.Diagnostics.CodeAnalysis.AllowNull]
   public Cursor Cursor {
     get => this.GetAmbientCursor() ?? Cursors.Arrow;
     set {
-      ArgumentNullException.ThrowIfNull(value);
+      if (value is null) {
+        this.ResetCursor();
+        return;
+      }
+
       if (ReferenceEquals(_appearance?.Cursor, value))
         return;
 
+      var was = this.Cursor;
       (_appearance ??= new()).Cursor = value;
       this.PushAmbientCursor(value);
+      if (!ReferenceEquals(this.Cursor, was))
+        this.RaiseCursorChanged();
     }
   }
 
@@ -636,8 +1152,37 @@ public abstract class Control {
     if (_appearance is not { Cursor: not null } state)
       return;
 
+    var was = this.Cursor;
     state.Cursor = null;
     this.PushAmbientCursor(this.Cursor);
+    if (!ReferenceEquals(this.Cursor, was))
+      this.RaiseCursorChanged();
+  }
+
+  /// <summary>
+  /// The client area at the origin, matching <c>System.Windows.Forms.Control.ClientRectangle</c>: a control's
+  /// whole size, and a form's <see cref="Form.ClientSize"/>.
+  /// </summary>
+  public virtual Rectangle ClientRectangle => new(0, 0, this.Width, this.Height);
+
+  /// <summary>
+  /// The size of the client area, <see cref="ClientRectangle"/>'s size, as <c>System.Windows.Forms.Control.ClientSize</c>.
+  /// Setting it resizes the control so its client area gets that size; the location stays. A control's client area
+  /// is its whole size, so on a control this is <see cref="Size"/>; a <see cref="Form"/> has its own.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public virtual Size ClientSize {
+    get => this.ClientRectangle.Size;
+    set => this.SetClientSizeCore(value.Width, value.Height);
+  }
+
+  /// <summary>Sets the size that gives the client area <paramref name="x"/> × <paramref name="y"/>, as WinForms' <c>SetClientSizeCore</c>: what <see cref="ClientSize"/> assigns.</summary>
+  protected virtual void SetClientSizeCore(int x, int y) => this.Size = this.SizeFromClientSize(new(x, y));
+
+  /// <summary>The control size whose client area is <paramref name="clientSize"/>, as WinForms' <c>SizeFromClientSize</c>: the client size plus what the control keeps around it.</summary>
+  protected virtual Size SizeFromClientSize(Size clientSize) {
+    var client = this.ClientRectangle.Size;
+    return new(clientSize.Width + this.Width - client.Width, clientSize.Height + this.Height - client.Height);
   }
 
   /// <summary>
@@ -656,8 +1201,27 @@ public abstract class Control {
     }
   }
 
-  /// <summary>The containing control, or <see langword="null"/> for a top-level form.</summary>
-  public Control? Parent { get; internal set; }
+  /// <summary>
+  /// The containing control, or <see langword="null"/> for a top-level form. Setting it moves the control, as in
+  /// Windows Forms: it leaves its parent's <see cref="Controls"/> and joins the new parent's, with the same events and
+  /// realization as <see cref="ControlCollection.Add"/> and <see cref="ControlCollection.Remove"/>; <see langword="null"/>
+  /// only removes it.
+  /// </summary>
+  public Control? Parent {
+    get => _parent;
+    set {
+      if (ReferenceEquals(_parent, value))
+        return;
+
+      if (value is null)
+        _parent?.Controls.Remove(this);
+      else
+        value.Controls.Add(this);
+    }
+  }
+
+  /// <summary>Sets <see cref="Parent"/> alone, for <see cref="ControlCollection"/> and a control's own parts that are not among its children.</summary>
+  internal void SetParentCore(Control? parent) => _parent = parent;
 
   /// <summary>
   /// Forces this control onto a real platform widget (<see langword="true"/>) or onto the owner-drawn
@@ -708,12 +1272,61 @@ public abstract class Control {
     }
   }
 
+  private static readonly object _accessibleDefaultActionKey = new();
+
+  /// <summary>
+  /// What the control's default action does, in a word, as assistive technology reads it (WinForms'
+  /// <c>AccessibleDefaultActionDescription</c>): the <see cref="ControlAccessibleObject.DefaultAction"/> of
+  /// its <see cref="AccessibilityObject"/>. Kept in the sparse slots, so a control without one pays nothing.
+  /// GTK exposes it as the ATK action of an owner-drawn control; Win32 UI Automation and Cocoa have no
+  /// default-action text and do not read it.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public string? AccessibleDefaultActionDescription {
+    get => this.TryGetAttached(_accessibleDefaultActionKey, out var value) ? (string?)value : null;
+    set {
+      if (value is null)
+        this.ClearAttached(_accessibleDefaultActionKey);
+      else
+        this.SetAttached(_accessibleDefaultActionKey, value);
+    }
+  }
+
   /// <summary>A longer description announced after the name, for what the name cannot carry.</summary>
   public string? AccessibleDescription {
     get => _appearance?.AccessibleDescription;
     set {
       (_appearance ??= new()).AccessibleDescription = value;
       this.PushAccessibility();
+    }
+  }
+
+  /// <summary>
+  /// The validation message an <see cref="ErrorProvider"/> currently shows beside this control, or
+  /// <see langword="null"/> for none. Assistive technology hears it with the description, so a field
+  /// that fails validation says why without the user finding the icon.
+  /// </summary>
+  internal string? AccessibleErrorText {
+    get => _appearance?.ErrorText;
+    set {
+      if (string.IsNullOrEmpty(value))
+        value = null;
+
+      if (value == _appearance?.ErrorText)
+        return;
+
+      (_appearance ??= new()).ErrorText = value;
+      this.PushAccessibility();
+    }
+  }
+
+  /// <summary>The description announced: <see cref="AccessibleDescription"/> followed by the
+  /// <see cref="AccessibleErrorText"/>, whichever of the two is set.</summary>
+  internal string? EffectiveAccessibleDescription {
+    get {
+      var description = this.AccessibleDescription;
+      var error = _appearance?.ErrorText;
+      return error is null ? description : string.IsNullOrEmpty(description) ? error : description + " " + error;
     }
   }
 
@@ -748,12 +1361,27 @@ public abstract class Control {
   /// <summary>States this kind of control adds to the common ones: a check box's mark, for instance.</summary>
   internal virtual AccessibleStates AccessibleStateFlags => AccessibleStates.None;
 
+  /// <summary>Whether a painted control of this kind has something a client can press (<see cref="PressAccessible"/>).</summary>
+  internal virtual bool HasAccessiblePress => false;
+
+  /// <summary>What <see cref="ControlAccessibleObject.DoDefaultAction"/> does for a control with <see cref="HasAccessiblePress"/>: the click.</summary>
+  internal virtual void PressAccessible() => this.PerformClick();
+
+  /// <summary>Where a control with a range stands, for a client that asks; <see langword="null"/> for one without.</summary>
+  internal virtual AccessibleRange? AccessibleRange => null;
+
+  /// <summary>Moves a control the user can slide by one small step: up for a positive <paramref name="direction"/>, down for a negative one.</summary>
+  internal virtual void StepAccessible(int direction) { }
+
+  /// <summary>The text a control shows as its value beside its name, such as the chosen item of a combo box.</summary>
+  internal virtual string? AccessibleValueText => null;
+
   /// <summary>Hands the peer the current name, description and role.</summary>
   private protected void PushAccessibility() {
     if (_peer is not { } peer)
       return;
 
-    peer.SetAccessibleInfo(this.EffectiveAccessibleName, this.AccessibleDescription, this.EffectiveAccessibleRole);
+    peer.SetAccessibleInfo(this.EffectiveAccessibleName, this.EffectiveAccessibleDescription, this.EffectiveAccessibleRole);
     this.NotifyAccessible(AccessibleEvent.NameChange);
   }
 
@@ -768,10 +1396,54 @@ public abstract class Control {
         return made;
 
       var created = this.CreateAccessibilityInstance();
+      created.RootOf = this;
       (_appearance ??= new()).Accessibility = created;
       return created;
     }
   }
+
+  /// <summary>
+  /// A rectangle in this control's client coordinates as an <see cref="AccessibleObject.Bounds"/>: on screen,
+  /// or empty while the control is not shown or the rectangle has no area.
+  /// </summary>
+  internal Rectangle AccessibleScreenBounds(Rectangle client)
+      => _peer is null || client.Width <= 0 || client.Height <= 0 ? Rectangle.Empty : this.RectangleToScreen(client);
+
+  /// <summary>The Win32 object id of a window's client area, <c>OBJID_CLIENT</c>, whose children the accessibility child ids count.</summary>
+  internal const int ClientObjectId = -4;
+
+  /// <summary>
+  /// Tells assistive technology that <paramref name="accEvent"/> happened to the part of this control at
+  /// <paramref name="childID"/> (a child of <see cref="AccessibilityObject"/>), or to the control itself for a
+  /// negative id. Nothing happens before a client has asked for the control's element: nobody is listening.
+  /// </summary>
+  protected void AccessibilityNotifyClients(AccessibleEvent accEvent, int childID)
+      => this.AccessibilityNotifyClients(accEvent, ClientObjectId, childID);
+
+  /// <summary>
+  /// <see cref="AccessibilityNotifyClients(AccessibleEvent, int)"/> for an object id: the client area's
+  /// (<c>OBJID_CLIENT</c>, -4) children by <paramref name="childID"/>; a positive id is an object of the
+  /// control's own, found through <see cref="GetAccessibilityObjectById"/>; any other, such as a scroll bar's,
+  /// is the control itself.
+  /// </summary>
+  protected void AccessibilityNotifyClients(AccessibleEvent accEvent, int objectID, int childID) {
+    if (_appearance?.Accessibility is not { } root)
+      return;
+
+    var element = objectID switch {
+      ClientObjectId => childID >= 0 ? root.GetChild(childID) : root,
+      > 0 => this.GetAccessibilityObjectById(objectID),
+      _ => root,
+    };
+    this.NotifyAccessible(accEvent, element ?? root);
+  }
+
+  /// <summary>
+  /// The element of this control's that a positive object id names, for a control that numbers parts of
+  /// its own outside <see cref="AccessibilityObject"/>'s children; <see langword="null"/> (the control's own
+  /// element) by default.
+  /// </summary>
+  protected virtual AccessibleObject? GetAccessibilityObjectById(int objectId) => null;
 
   /// <summary>Whether <see cref="AccessibilityObject"/> was ever asked for.</summary>
   internal bool HasAccessibilityObject => _appearance?.Accessibility is not null;
@@ -781,6 +1453,20 @@ public abstract class Control {
   /// (rows, nodes, items) returns its own <see cref="ControlAccessibleObject"/> subclass with children.
   /// </summary>
   protected virtual AccessibleObject CreateAccessibilityInstance() => new ControlAccessibleObject(this);
+
+  /// <summary>Announces <paramref name="text"/> as the new content of a live region on this control (<see cref="Label.LiveSetting"/>).</summary>
+  /// <returns>Whether the platform was told: false for <see cref="AutomationLiveSetting.Off"/> or before the control is shown.</returns>
+  internal bool NotifyLiveRegion(string text, AutomationLiveSetting setting) {
+    if (setting == AutomationLiveSetting.Off || _peer is not { } peer)
+      return false;
+
+    peer.NotifyLiveRegion(text, setting);
+    return true;
+  }
+
+  /// <summary>Has the platform announce <paramref name="text"/> for <paramref name="element"/> (<see cref="AccessibleObject.RaiseAutomationNotification"/>).</summary>
+  internal bool NotifyAutomation(AccessibleObject element, AutomationNotificationKind kind, AutomationNotificationProcessing processing, string text)
+      => _peer is { } peer && peer.NotifyAutomation(element, kind, processing, text);
 
   /// <summary>
   /// Tells the platform that <paramref name="element"/> (the control itself when null) changed. Nothing
@@ -812,12 +1498,24 @@ public abstract class Control {
   /// for none. Owner-drawn controls open it from their mouse pipeline; native-widget controls open
   /// it from their peer's <see cref="Backends.IControlPeer.ContextMenuRequested"/>.
   /// </summary>
-  public ContextMenuStrip? ContextMenuStrip { get; set; }
+  public ContextMenuStrip? ContextMenuStrip {
+    get => field;
+    set {
+      if (ReferenceEquals(field, value))
+        return;
+
+      field = value;
+      this.OnContextMenuStripChanged(EventArgs.Empty);
+    }
+  }
 
   /// <summary>The child controls hosted by this control. Created on first access, so the many leaf
   /// controls that never host children pay no collection allocation — internal traversals go
   /// through <see cref="ChildrenOrNull"/> and skip the empty case.</summary>
   public ControlCollection Controls => _controls ??= this.CreateControlsInstance();
+
+  /// <summary>Whether the control hosts any child; unlike <see cref="Controls"/>, asking creates no collection.</summary>
+  public bool HasChildren => _controls is { Count: > 0 };
 
   /// <summary>Creates the child collection on first access; a layout panel hands out a derived one
   /// with its own <c>Add</c> overloads (Windows Forms' <c>CreateControlsInstance</c>).</summary>
@@ -923,15 +1621,22 @@ public abstract class Control {
 
   /// <summary>
   /// Adopts a focus gain the peer reports: marks the control focused, lets the owning form update
-  /// <see cref="Form.ActiveControl"/> and walk Enter/Leave across the container chain, then raises
-  /// <see cref="Enter"/> followed by <see cref="GotFocus"/>.
+  /// <see cref="Form.ActiveControl"/>, validate the control the focus left and walk Enter/Leave across
+  /// the container chain, then raises <see cref="Enter"/> followed by <see cref="GotFocus"/>. When the
+  /// validation cancels and keeps the focus where it was, the form has already moved it back, and the
+  /// arrival is not announced at all.
   /// </summary>
   private void OnPeerGotFocus(object? sender, EventArgs e) {
     if ((_state & State.Focused) != 0)
       return;
 
     _state |= State.Focused;
-    this.FindForm()?.NotifyFocusGained(this);
+    if (this.FindForm() is { } form) {
+      if (!form.NotifyFocusGained(this))
+        return; // validation kept the focus on the control it was leaving
+    } else
+      DropDownSurface.Of(this)?.NotifyFocusGained(this);
+
     this.OnEnter(EventArgs.Empty);
     this.OnGotFocus(EventArgs.Empty);
   }
@@ -953,6 +1658,9 @@ public abstract class Control {
       return;
 
     _state &= ~State.Focused;
+    if (this.FindForm() is { } form && form.TakeVetoedFocus(this))
+      return; // the arrival was refused by validation and never announced, so neither is the loss
+
     this.OnLostFocus(EventArgs.Empty);
     this.OnLeave(EventArgs.Empty);
   }
@@ -1039,8 +1747,8 @@ public abstract class Control {
     set => _state = value ? _state | State.PopupOpen : _state & ~State.PopupOpen;
   }
 
-  /// <summary>Hook for subclasses when <see cref="RightToLeft"/> changes; owner-drawn controls repaint.</summary>
-  protected virtual void OnRightToLeftChanged(EventArgs e) { }
+  /// <summary>Raises <see cref="RightToLeftChanged"/>; owner-drawn controls also repaint here.</summary>
+  protected virtual void OnRightToLeftChanged(EventArgs e) => this.RaiseEvent(_rightToLeftChangedEvent, e);
 
   /// <summary>Raises <see cref="DragEnter"/>.</summary>
   protected virtual void OnDragEnter(DragEventArgs e) => this.DragEnter?.Invoke(this, e);
@@ -1118,10 +1826,18 @@ public abstract class Control {
 
   /// <summary>Programmatically triggers the <see cref="Click"/> event — a no-op while the control
   /// is not effectively <see cref="Enabled"/> and <see cref="Visible"/>, the Windows Forms
-  /// contract a disabled dialog button relies on.</summary>
+  /// contract a disabled dialog button relies on. A <see cref="Button"/> or <see cref="RadioButton"/>
+  /// whose <see cref="CausesValidation"/> is set first validates the form's active control, as in
+  /// Windows Forms: Enter on a form whose field is not valid does not press the accept button, unless
+  /// the field's container lets the focus go (<see cref="AutoValidate.EnableAllowFocusChange"/>).</summary>
   public void PerformClick() {
-    if (this.Enabled && this.Visible)
-      this.OnClick(EventArgs.Empty);
+    if (!this.Enabled || !this.Visible)
+      return;
+
+    if (this.ValidatesBeforeClick && this.CausesValidation && this.FindForm() is { } form && !form.ValidateActiveControlFor(this))
+      return;
+
+    this.OnClick(EventArgs.Empty);
   }
 
   /// <summary>
@@ -1149,14 +1865,16 @@ public abstract class Control {
 
   /// <summary>
   /// Queues <paramref name="action"/> for execution on the UI thread and returns immediately.
-  /// Callable from any thread.
+  /// Callable from any thread. The result completes when the action ran; <see cref="EndInvoke"/> waits for it.
   /// </summary>
   /// <exception cref="InvalidOperationException">
   /// No message loop is running and the control is not realized, so there is nothing to queue onto.
   /// </exception>
-  public void BeginInvoke(Action action) {
+  public IAsyncResult BeginInvoke(Action action) {
     ArgumentNullException.ThrowIfNull(action);
-    this.ResolveInvokeBackend().Post(action);
+    var result = new InvokeResult(action);
+    this.ResolveInvokeBackend().Post(result.Run);
+    return result;
   }
 
   /// <summary>The backend to marshal through: the realized one, else the running application's.</summary>
@@ -1194,6 +1912,11 @@ public abstract class Control {
   public Rectangle RectangleToClient(Rectangle screenRectangle)
       => new(this.PointToClient(screenRectangle.Location), screenRectangle.Size);
 
+  /// <summary>The dots per inch the control is drawn at: 96 times the backend's display scale (96 before the control
+  /// is shown), as Windows Forms' <c>DeviceDpi</c>.</summary>
+  [DesignerBrowsable(false)]
+  public int DeviceDpi => _backend is { } backend ? (int)Math.Round(96 * backend.GetDpiScale()) : 96;
+
   /// <summary>
   /// Scales a logical (96-DPI) pixel length to device pixels using the backend's current DPI
   /// scale, rounding to the nearest pixel. Identity before realization — an unrealized control
@@ -1207,7 +1930,7 @@ public abstract class Control {
 
   /// <summary>
   /// Scales this control and every descendant by <paramref name="factor"/>: locations, sizes,
-  /// margins and paddings, each through <see cref="ScaleControl"/>. Layout is suspended meanwhile and
+  /// margins and paddings, each through <see cref="ScaleControl(SizeF, BoundsSpecified)"/>. Layout is suspended meanwhile and
   /// the anchor engine's reference rectangle scales along, so anchored and docked children end up
   /// where the scaled design puts them rather than being moved a second time.
   /// </summary>
@@ -1221,10 +1944,15 @@ public abstract class Control {
 
   /// <summary>Scales this control, its anchor reference and then its children, under one layout suspension.</summary>
   private void ScaleTree(SizeF factor) {
+    // The children scale from where the unscrolled content has them; the scroll position scales along after.
+    var scrolled = this.Scroller?.Offset ?? default;
+    if (scrolled != default)
+      this.Scroller!.ScrollTo(0, 0);
+
     this.SuspendLayout();
     try {
-      this.ScaleControl(factor);
-      if (_controls is { } children)
+      this.ScaleControl(factor, BoundsSpecified.All);
+      if (_controls is { } children && this.ScaleChildren)
         for (var i = 0; i < children.Count; ++i)
           children[i].ScaleTree(factor);
     } finally {
@@ -1237,6 +1965,9 @@ public abstract class Control {
 
       this.ResumeLayout();
     }
+
+    if (scrolled != default)
+      this.Scroller!.ScrollTo(ScaleLength(scrolled.X, factor.Width), ScaleLength(scrolled.Y, factor.Height));
   }
 
   /// <summary>
@@ -1247,24 +1978,60 @@ public abstract class Control {
   /// </summary>
   /// <param name="factor">The horizontal and vertical scale factors.</param>
   protected virtual void ScaleControl(SizeF factor) {
-    this.Bounds = ScaleRectangle(this.Bounds, factor);
-    this.Margin = ScalePadding(this.Margin, factor);
+    // The bounds are scaled from their old value but written after the limits, so neither the old
+    // floor nor the old cap clips the scaled size.
+    var bounds = this.GetScaledBounds(this.Bounds, factor, BoundsSpecified.All);
+    if (this.MinimumSize is { IsEmpty: false } minimum)
+      this.MinimumSize = new(ScaleLength(minimum.Width, factor.Width), ScaleLength(minimum.Height, factor.Height));
+    if (this.MaximumSize is { IsEmpty: false } maximum)
+      this.MaximumSize = new(ScaleLength(maximum.Width, factor.Width), ScaleLength(maximum.Height, factor.Height));
+
+    this.Bounds = bounds;
+    if (this.Margin is var margin && margin != default)
+      this.Margin = ScalePadding(margin, factor);
     this.Padding = ScalePadding(this.Padding, factor);
   }
 
-  /// <summary>Scales a length, rounding half away from zero.</summary>
-  private protected static int ScaleLength(int value, float factor)
-      => (int)Math.Round(value * (double)factor, MidpointRounding.AwayFromZero);
+  /// <summary>
+  /// Scales this control's own pixel state for <see cref="Scale(SizeF)"/>, as Windows Forms'
+  /// two-argument <c>ScaleControl</c>; <paramref name="specified"/> is always
+  /// <see cref="BoundsSpecified.All"/> here. Calls <see cref="ScaleControl(SizeF)"/> by default, so
+  /// an override of either overload takes part.
+  /// </summary>
+  /// <param name="factor">The horizontal and vertical scale factors.</param>
+  /// <param name="specified">The parts of the bounds to scale.</param>
+  protected virtual void ScaleControl(SizeF factor, BoundsSpecified specified) => this.ScaleControl(factor);
 
   /// <summary>
-  /// Scales a rectangle edge by edge, so two rectangles sharing an edge still share it afterwards
-  /// and a rounding error never opens a gap between neighbours.
+  /// The bounds <paramref name="bounds"/> become when scaled by <paramref name="factor"/>: each part
+  /// named in <paramref name="specified"/> is multiplied and rounded half to even, the others are
+  /// kept. <see cref="ScaleControl(SizeF)"/> asks this for the new bounds, so an override can keep a
+  /// size the control computes itself.
   /// </summary>
-  private protected static Rectangle ScaleRectangle(Rectangle bounds, SizeF factor) {
-    var left = ScaleLength(bounds.Left, factor.Width);
-    var top = ScaleLength(bounds.Top, factor.Height);
-    return Rectangle.FromLTRB(left, top, ScaleLength(bounds.Right, factor.Width), ScaleLength(bounds.Bottom, factor.Height));
-  }
+  /// <param name="bounds">The bounds to scale.</param>
+  /// <param name="factor">The horizontal and vertical scale factors.</param>
+  /// <param name="specified">The parts of the bounds to scale.</param>
+  protected virtual Rectangle GetScaledBounds(Rectangle bounds, SizeF factor, BoundsSpecified specified)
+      => new(
+          (specified & BoundsSpecified.X) != 0 ? ScaleLength(bounds.X, factor.Width) : bounds.X,
+          (specified & BoundsSpecified.Y) != 0 ? ScaleLength(bounds.Y, factor.Height) : bounds.Y,
+          (specified & BoundsSpecified.Width) != 0 ? ScaleLength(bounds.Width, factor.Width) : bounds.Width,
+          (specified & BoundsSpecified.Height) != 0 ? ScaleLength(bounds.Height, factor.Height) : bounds.Height);
+
+  /// <summary>
+  /// Scales a length as Windows Forms does (<c>Control.GetScaledBounds</c>, <c>ScaleControl</c>):
+  /// <c>(int)Math.Round(value * factor)</c>, the product in single precision and rounded half to even,
+  /// so an imported layout lands on the pixels it has in Windows Forms.
+  /// </summary>
+  private protected static int ScaleLength(int value, float factor) => (int)Math.Round(value * factor);
+
+  /// <summary>
+  /// Scales a rectangle the Windows Forms way: its location and its size, each component rounded on
+  /// its own.
+  /// </summary>
+  private protected static Rectangle ScaleRectangle(Rectangle bounds, SizeF factor)
+      => new(ScaleLength(bounds.X, factor.Width), ScaleLength(bounds.Y, factor.Height),
+          ScaleLength(bounds.Width, factor.Width), ScaleLength(bounds.Height, factor.Height));
 
   /// <summary>Scales each side of a padding.</summary>
   private protected static Padding ScalePadding(Padding padding, SizeF factor)
@@ -1288,9 +2055,18 @@ public abstract class Control {
   /// <summary>
   /// The realized window peer of the form this control sits on, or <see langword="null"/> while it
   /// is unparented or its form is not realized yet. This is the owner every popup this control puts
-  /// up belongs to — see <see cref="Backends.IPlatformBackend.CreatePopup"/>.
+  /// up belongs to — see <see cref="Backends.IPlatformBackend.CreatePopup"/>. A form with no window of its own
+  /// (an MDI child, one that is not <see cref="Form.TopLevel"/>) hands it on to the window it sits in.
   /// </summary>
-  internal IWindowPeer? OwnerWindowPeer => this.FindForm()?.WindowPeer;
+  internal IWindowPeer? OwnerWindowPeer {
+    get {
+      for (var control = this; control is not null; control = control.Parent)
+        if ((control is Form form ? form.WindowPeer : (control as DropDownSurface)?.OwnerWindow) is { } window)
+          return window;
+
+      return null;
+    }
+  }
 
   /// <summary>
   /// Creates a floating surface owned by this control's top-level window — the kind the toolkit's
@@ -1304,7 +2080,7 @@ public abstract class Control {
   /// <exception cref="InvalidOperationException">The control is not on a form that has been shown.</exception>
   public IPopupPeer CreatePopup() {
     var form = this.FindForm();
-    if (form?.WindowPeer is not { } owner || (_backend ?? form.Backend) is not { } backend)
+    if (this.OwnerWindowPeer is not { } owner || (_backend ?? form?.Backend) is not { } backend)
       throw new InvalidOperationException("The control must be on a form that has been shown before it can own a popup.");
 
     return backend.CreatePopup(owner);
@@ -1315,7 +2091,7 @@ public abstract class Control {
   /// ever hovers pays a single null reference rather than two delegate slots — the same shape the
   /// appearance state uses.
   /// </summary>
-  private sealed class PointerRelay {
+  private sealed partial class PointerRelay {
     public EventHandler<MouseEventArgs>? Move;
     public EventHandler? Leave;
     public EventHandler? Enter;
@@ -1335,9 +2111,21 @@ public abstract class Control {
     public EventHandler<KeyEventArgs>? KeyDown;
     public EventHandler<KeyEventArgs>? KeyUp;
     public EventHandler<KeyPressEventArgs>? KeyPress;
+    public EventHandler<HelpEventArgs>? HelpRequested;
     public EventHandler? HandleCreated;
     public EventHandler? HandleDestroyed;
+    public EventHandler? VisibleChanged;
+    public EventHandler? ParentChanged;
+
+    /// <summary>Every other event's handlers, keyed per event: one slot per subscribed event rather than a field per event.</summary>
+    public SparseEventList? Events;
     public bool Hooked;
+
+    /// <summary><see cref="MouseHover"/> was raised since the pointer entered, so it waits for the next entry.</summary>
+    public bool Hovered;
+
+    /// <summary>The press just completed a double-click, so its release is no <see cref="MouseClick"/>.</summary>
+    public bool DoubleClicked;
     public bool Inside;
     public long LastPressTicks;
     public Point LastPressLocation;
@@ -1346,6 +2134,9 @@ public abstract class Control {
   /// <summary>The double-click window in milliseconds and the pixel slop — a second left press
   /// within both of the previous one is a double-click, mirroring the classic control.</summary>
   private const int _DoubleClickMs = 500;
+
+  /// <summary>The longest gap between two presses that still makes them a double click, in milliseconds.</summary>
+  internal const int DoubleClickTime = _DoubleClickMs;
   private const int _DoubleClickSlop = 4;
 
   private PointerRelay? _pointer;
@@ -1397,6 +2188,20 @@ public abstract class Control {
   public bool IsHandleCreated => _peer is not null;
 
   /// <summary>
+  /// Whether the control has been created: its native peer exists and <see cref="OnCreateControl"/> has run,
+  /// as <c>System.Windows.Forms.Control.Created</c>. A bit of the packed state, so it costs no field.
+  /// </summary>
+  public bool Created => (_state & State.Created) != 0 && _peer is not null;
+
+  /// <summary>
+  /// Runs once in the control's life, the first time it gets its native peer: after <see cref="OnHandleCreated"/>,
+  /// with its children's peers in place, as Windows Forms' <c>Control.OnCreateControl</c>. A later re-creation (a
+  /// peer swap, or removal from a form and adding again) does not run it again. <see cref="Created"/> is already
+  /// <see langword="true"/> here. <see cref="UserControl"/> raises its <c>Load</c> from it.
+  /// </summary>
+  protected virtual void OnCreateControl() { }
+
+  /// <summary>
   /// Raised once the control's native peer exists and its state is flushed into it — after its
   /// children's, so a handler sees the child handles too. Raised again after a peer re-creation.
   /// </summary>
@@ -1413,6 +2218,40 @@ public abstract class Control {
     add => (_pointer ??= new()).HandleDestroyed += value;
     remove { if (_pointer is { } relay) relay.HandleDestroyed -= value; }
   }
+
+  /// <summary>Raised after this control's own <see cref="Visible"/> flag changed — the toolkit's
+  /// hook for companions drawn beside it (<see cref="ErrorProvider"/>).</summary>
+  internal event EventHandler? VisibleFlagChanged {
+    add => (_pointer ??= new()).VisibleChanged += value;
+    remove { if (_pointer is { } relay) relay.VisibleChanged -= value; }
+  }
+
+  /// <summary>
+  /// Raised after this control joined or left a <see cref="ControlCollection"/>, once the collection is
+  /// consistent again and before the ambient properties it now inherits report their changes — the
+  /// Windows Forms order. The new <see cref="Parent"/> is set by then (<see langword="null"/> after a
+  /// removal).
+  /// </summary>
+  public event EventHandler? ParentChanged {
+    add => (_pointer ??= new()).ParentChanged += value;
+    remove { if (_pointer is { } relay) relay.ParentChanged -= value; }
+  }
+
+  /// <summary>Raises <see cref="ParentChanged"/>.</summary>
+  protected virtual void OnParentChanged(EventArgs e) => _pointer?.ParentChanged?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="ParentChanged"/>; called by <see cref="ControlCollection"/>.</summary>
+  internal void RaiseParentChanged() {
+    this.OnParentChanged(EventArgs.Empty);
+    this.OnParentChangedForBindings();
+  }
+
+  /// <summary>
+  /// Whether the parent's layout leaves this control where it is: no docking, no anchoring, no flow
+  /// or table cell. For a companion the toolkit places itself beside another control — an
+  /// <see cref="ErrorProvider"/> icon — which would otherwise take a cell of a layout panel.
+  /// </summary>
+  internal virtual bool IsLayoutExempt => false;
 
   /// <summary>Raises <see cref="HandleCreated"/>.</summary>
   protected virtual void OnHandleCreated(EventArgs e) => _pointer?.HandleCreated?.Invoke(this, e);
@@ -1436,10 +2275,13 @@ public abstract class Control {
     _pointer?.LocationChanged?.Invoke(this, e);
   }
 
-  /// <summary>The size part of the bounds changed: <see cref="OnResize"/>, then <see cref="OnSizeChanged"/>.</summary>
+  /// <summary>The size part of the bounds changed: <see cref="OnResize"/>, <see cref="OnSizeChanged"/>,
+  /// then <see cref="OnClientSizeChanged"/> — the Windows Forms order. The client area is the whole
+  /// control here (a <see cref="Form"/>'s frame belongs to the window peer), so it changes with the size.</summary>
   private protected void RaiseSizeEvents() {
     this.OnResize(EventArgs.Empty);
     this.OnSizeChanged(EventArgs.Empty);
+    this.OnClientSizeChanged(EventArgs.Empty);
   }
 
   /// <summary>
@@ -1448,8 +2290,8 @@ public abstract class Control {
   /// <see cref="Form.CancelButton"/>, shortcuts, mnemonics) passed on it. As on a native control the
   /// event fires before the control acts on the key; a handler that sets
   /// <see cref="KeyEventArgs.Handled"/> keeps the key from the control. Owner-drawn controls and the
-  /// composites hosting an editor raise it for every key; a native <see cref="TextBox"/> raises it
-  /// through its key seam.
+  /// composites hosting an editor raise it for every key, and so does a native widget before it
+  /// acts on the key; only a <see cref="WebView"/> keeps its keys.
   /// </summary>
   public event EventHandler<KeyEventArgs>? KeyDown {
     add => (_pointer ??= new()).KeyDown += value;
@@ -1462,8 +2304,8 @@ public abstract class Control {
   /// <see cref="Form.CancelButton"/>, shortcuts, mnemonics) sees it. A handler that sets
   /// <see cref="PreviewKeyDownEventArgs.IsInputKey"/> claims the key, so it reaches
   /// <see cref="KeyDown"/> instead — how a popup the app shows beside an editor takes
-  /// Up/Down/Enter/Tab/Escape while the editor keeps focus. Owner-drawn controls and a
-  /// <see cref="TextBox"/> raise it while they sit on a form.
+  /// Up/Down/Enter/Tab/Escape while the editor keeps focus. Owner-drawn controls and native
+  /// widgets raise it while they sit on a form or in a drop-down.
   /// </summary>
   public event EventHandler<PreviewKeyDownEventArgs>? PreviewKeyDown {
     add => (_pointer ??= new()).PreviewKeyDown += value;
@@ -1486,6 +2328,34 @@ public abstract class Control {
     remove { if (_pointer is { } relay) relay.KeyPress -= value; }
   }
 
+  /// <summary>
+  /// Raised when the user asks for help on this control — F1 while it, or a child that did not take
+  /// the request, has the focus. A handler takes the request, so it goes no further; one nobody here
+  /// takes moves on to the <see cref="Parent"/>. <see cref="HelpProvider"/> answers through this event.
+  /// </summary>
+  public event EventHandler<HelpEventArgs>? HelpRequested {
+    add => (_pointer ??= new()).HelpRequested += value;
+    remove { if (_pointer is { } relay) relay.HelpRequested -= value; }
+  }
+
+  /// <summary>
+  /// Raises <see cref="HelpRequested"/>, marking the request handled when a handler ran (as Windows
+  /// Forms does), and hands an untaken request to the <see cref="Parent"/>.
+  /// </summary>
+  protected virtual void OnHelpRequested(HelpEventArgs e) {
+    ArgumentNullException.ThrowIfNull(e);
+    if (_pointer?.HelpRequested is { } handler) {
+      handler(this, e);
+      e.Handled = true;
+    }
+
+    if (!e.Handled)
+      this.Parent?.OnHelpRequested(e);
+  }
+
+  /// <summary>Starts a help request at this control; the form's F1 handling calls it.</summary>
+  internal void RaiseHelpRequested(HelpEventArgs e) => this.OnHelpRequested(e);
+
   /// <summary>The control's own handling of a key going down. <see cref="KeyDown"/> has already been
   /// raised and left the key unhandled; set <see cref="KeyEventArgs.Handled"/> to keep it from the
   /// native widget behind a hosted editor.</summary>
@@ -1497,23 +2367,114 @@ public abstract class Control {
   /// <summary>The control's own handling of a typed character, after an unhandled <see cref="KeyPress"/>.</summary>
   protected virtual void OnKeyPress(KeyPressEventArgs e) { }
 
-  /// <summary>Delivers a key that went down: <see cref="KeyDown"/> first, then — unless a handler
-  /// claimed it — <see cref="OnKeyDown"/>.</summary>
+  /// <summary>Delivers a key that went down: to the form first when it previews keys
+  /// (<see cref="Form.KeyPreview"/>), then <see cref="KeyDown"/>, then — unless a handler claimed it —
+  /// <see cref="OnKeyDown"/>.</summary>
   private protected void DispatchKeyDown(KeyEventArgs e) {
+    if (Form.PreviewFormOf(this) is { } form) {
+      form.DispatchKeyDown(e);
+      if (e.Handled)
+        return;
+    }
+
     _pointer?.KeyDown?.Invoke(this, e);
     if (!e.Handled)
       this.OnKeyDown(e);
   }
 
-  /// <summary>Delivers a key release: <see cref="KeyUp"/>, then <see cref="OnKeyUp"/> if unhandled.</summary>
+  /// <summary>
+  /// The one route for a key that goes down on a platform widget with the focus, taken before the widget sees it: the
+  /// dialog keys of the form or the drop-down (<see cref="ProcessCmdKey"/>, menu shortcuts, Alt+mnemonics, Tab, Enter
+  /// and Escape), then the form's preview and <see cref="KeyDown"/>. Returns whether the key was consumed and must not
+  /// reach the widget; anything else is the widget's. F1 was offered at the top level already
+  /// (<see cref="Form.ProcessHelpKey"/>).
+  /// </summary>
+  internal bool OfferWidgetKey(KeyEventArgs e) {
+    if (!this.Enabled || e.KeyData == Keys.F1)
+      return false;
+
+    e.IsWidgetKey = true;
+    NoteModifiers(e);
+    if (DragDropSession.RouteKey(this, e, down: true) || DropDownSurface.OfferDialogKey(this, e)) {
+      e.SuppressKeyPress = true; // a key the core took types nothing either
+      return true;
+    }
+
+    this.DispatchKeyDown(e);
+    return e.Handled;
+  }
+
+  /// <summary>
+  /// The character a key typed on a platform widget with the focus, after <see cref="OfferWidgetKey"/> and before the
+  /// widget sees it: the mnemonics when the control takes no characters, the form's preview, then <see cref="KeyPress"/>. A backend leaves it out when the key set
+  /// <see cref="KeyEventArgs.SuppressKeyPress"/>, and not for one that was only handled, as in Windows Forms. Returns
+  /// whether the character was consumed; a handler may have put another one in its place.
+  /// </summary>
+  internal bool OfferWidgetCharacter(ref char character) {
+    if (!this.Enabled)
+      return false;
+
+    if (this.OfferDialogCharacter(character))
+      return true;
+
+    var e = new KeyPressEventArgs(character) { IsWidgetKey = true };
+    this.DispatchKeyPress(e);
+    character = e.KeyChar;
+    return e.Handled;
+  }
+
+  /// <summary>
+  /// A key that went up on a platform widget with the focus, before the widget sees it: the form's preview, then
+  /// <see cref="KeyUp"/>. It has no dialog keys, so the release of a Tab is raised on the control the Tab went to, as in
+  /// Windows Forms. Returns whether it was consumed and must not reach the widget. A button clicks between the two
+  /// (<see cref="ISpaceClickPeer"/>), unless the preview took the release.
+  /// </summary>
+  internal bool OfferWidgetKeyUp(KeyEventArgs e) {
+    if (!this.Enabled)
+      return false;
+
+    e.IsWidgetKey = true;
+    if (!DragDropSession.RouteKey(this, e, down: false))
+      this.DispatchKeyUp(e);
+    return e.Handled;
+  }
+
+  /// <summary>Whether the release of <paramref name="key"/> clicks this painted control, which then comes before its <see cref="KeyUp"/>.</summary>
+  private protected virtual bool ClicksOnRelease(Keys key) => false;
+
+  /// <summary>
+  /// Delivers a key release: <see cref="KeyUp"/>, then <see cref="OnKeyUp"/> if unhandled. A button clicks on Space
+  /// before its <see cref="KeyUp"/>, as in Windows Forms, so there <see cref="OnKeyUp"/> goes first.
+  /// </summary>
   private protected void DispatchKeyUp(KeyEventArgs e) {
+    if (Form.PreviewFormOf(this) is { } form) {
+      form.DispatchKeyUp(e);
+      if (e.Handled)
+        return;
+    }
+
+    var clicks = false;
+    if (e.IsWidgetKey) {
+      if (e.KeyCode == Keys.Space && !e.Alt)
+        (_peer as ISpaceClickPeer)?.ClickOnSpaceRelease();
+    } else if (this.ClicksOnRelease(e.KeyCode)) {
+      clicks = true;
+      this.OnKeyUp(e);
+    }
+
     _pointer?.KeyUp?.Invoke(this, e);
-    if (!e.Handled)
+    if (!clicks && !e.Handled)
       this.OnKeyUp(e);
   }
 
   /// <summary>Delivers a typed character: <see cref="KeyPress"/>, then <see cref="OnKeyPress"/> if unhandled.</summary>
   private protected void DispatchKeyPress(KeyPressEventArgs e) {
+    if (Form.PreviewFormOf(this) is { } form) {
+      form.DispatchKeyPress(e);
+      if (e.Handled)
+        return;
+    }
+
     _pointer?.KeyPress?.Invoke(this, e);
     if (!e.Handled)
       this.OnKeyPress(e);
@@ -1590,6 +2551,7 @@ public abstract class Control {
         && Math.Abs(e.X - relay.LastPressLocation.X) <= _DoubleClickSlop
         && Math.Abs(e.Y - relay.LastPressLocation.Y) <= _DoubleClickSlop) {
       relay.LastPressTicks = 0; // consumed; a third press begins a fresh pair
+      relay.DoubleClicked = true;
       this.RaiseMouseDoubleClick(e);
       return;
     }
@@ -1660,6 +2622,7 @@ public abstract class Control {
     }
 
     relay.Move?.Invoke(this, e);
+    this.TrackHover();
   }
 
   private void OnPeerPointerLeave(object? sender, EventArgs e) {
@@ -1667,6 +2630,7 @@ public abstract class Control {
       return;
 
     relay.Inside = false;
+    this.EndHover();
     relay.Leave?.Invoke(this, e);
   }
 
@@ -1789,6 +2753,9 @@ public abstract class Control {
   }
 
   /// <summary>The nearest explicitly set background color up the parent chain, or <see cref="Color.Empty"/>.</summary>
+  /// <summary>The background colour assigned to this control itself, or <see cref="Color.Empty"/> when it inherits.</summary>
+  internal Color ExplicitBackColor => _appearance?.BackColor ?? Color.Empty;
+
   private Color GetAmbientBackColor() {
     for (var control = this; control is not null; control = control.Parent)
       if (control._appearance is { } state && !state.BackColor.IsEmpty)
@@ -1799,9 +2766,12 @@ public abstract class Control {
 
   /// <summary>The nearest explicitly set cursor up the parent chain, or <see langword="null"/>.</summary>
   private Cursor? GetAmbientCursor() {
-    for (var control = this; control is not null; control = control.Parent)
+    for (var control = this; control is not null; control = control.Parent) {
       if (control._appearance?.Cursor is { } cursor)
         return cursor;
+      if (control.DefaultCursor is var kind && !ReferenceEquals(kind, Cursors.Default))
+        return kind;
+    }
 
     return null;
   }
@@ -1881,7 +2851,11 @@ public abstract class Control {
 
   /// <summary>Hook for subclasses that lay out children whenever their own bounds change. The
   /// base schedules a layout pass, so plain containers reflow their Anchor/Dock children.</summary>
-  private protected virtual void OnBoundsChanged() => this.PerformLayout();
+  private protected virtual void OnBoundsChanged() => this.PerformLayout(this, nameof(this.Bounds));
+
+  /// <summary>Called before <paramref name="child"/> joins <see cref="Controls"/>: a container that cannot take
+  /// it throws here, while nothing has changed yet.</summary>
+  private protected virtual void OnChildAdding(Control child) { }
 
   /// <summary>
   /// Hook for layout containers: a child joined <see cref="Controls"/>. The base lays out only when
@@ -1893,24 +2867,24 @@ public abstract class Control {
   /// </summary>
   private protected virtual void OnChildAdded(Control child) {
     if (child.Dock != DockStyle.None)
-      this.PerformLayout();
+      this.PerformLayout(child, nameof(this.Parent));
   }
 
   /// <summary>Hook for layout containers: a child left <see cref="Controls"/>. The base
   /// schedules a layout pass so the remaining docked children reclaim its edge.</summary>
-  private protected virtual void OnChildRemoved(Control child) => this.PerformLayout();
+  private protected virtual void OnChildRemoved(Control child) => this.PerformLayout(child, nameof(this.Parent));
 
   /// <summary>
   /// Hook for layout containers: a child's <see cref="Bounds"/> or <see cref="Margin"/> changed —
-  /// including by the container's own layout pass; <see cref="PerformLayout"/> swallows that
+  /// including by the container's own layout pass; <see cref="PerformLayout()"/> swallows that
   /// re-entry, so overrides that call it (the base does) need no guard of their own.
   /// </summary>
-  private protected virtual void OnChildLayoutChanged(Control child) => this.PerformLayout();
+  private protected virtual void OnChildLayoutChanged(Control child) => this.PerformLayout(child, nameof(this.Bounds));
 
   /// <summary>A docked child releases or reclaims its edge when its own visibility changes.</summary>
   private protected virtual void OnChildVisibilityChanged(Control child) {
     if (child.Dock != DockStyle.None)
-      this.PerformLayout();
+      this.PerformLayout(child, nameof(this.Visible));
   }
 
   /// <summary>
@@ -1930,7 +2904,7 @@ public abstract class Control {
   /// Resumes the layout engine after a <see cref="SuspendLayout"/>. With
   /// <paramref name="performLayout"/> the held-back pass runs now; without it the request is
   /// dropped and the children keep their current bounds until the next layout trigger or an
-  /// explicit <see cref="PerformLayout"/>.
+  /// explicit <see cref="PerformLayout()"/>.
   /// </summary>
   public void ResumeLayout(bool performLayout) {
     if (_layoutSuspend > 0)
@@ -1950,7 +2924,17 @@ public abstract class Control {
   /// flow, table, tab or splitter container. Deferred while suspended, swallowed while a pass is
   /// already running (the bounds writes of a pass re-enter here through the child hooks).
   /// </summary>
-  public void PerformLayout() {
+  public void PerformLayout() => this.PerformLayout(null, null);
+
+  /// <summary>
+  /// Runs the layout pass as <see cref="PerformLayout()"/> does, naming its cause: the control that
+  /// changed and the property that changed, handed to <see cref="Layout"/> handlers in the
+  /// <see cref="LayoutEventArgs"/>. The cause of a pass deferred by <see cref="SuspendLayout"/> is not
+  /// kept; the resumed pass reports none.
+  /// </summary>
+  /// <param name="affectedControl">The control whose change asks for the pass, or <see langword="null"/>.</param>
+  /// <param name="affectedProperty">The name of the property that changed, or <see langword="null"/>.</param>
+  public void PerformLayout(Control? affectedControl, string? affectedProperty) {
     if (_layoutSuspend > 0) {
       _state |= State.LayoutPending;
       return;
@@ -1961,18 +2945,295 @@ public abstract class Control {
 
     _state |= State.LayoutInProgress;
     try {
-      this.OnLayout();
+      // Windows Forms raises Layout ahead of its layout engine, so a handler can still move children
+      // the pass then arranges.
+      LayoutEventArgs? args = null;
+      if (this.GetHandler(_layoutEvent) is EventHandler<LayoutEventArgs> handler)
+        handler(this, args = new LayoutEventArgs(affectedControl, affectedProperty));
+
+      // The built-in engine runs the container's own pass directly; a subclass's engine gets the arguments.
+      var engine = this.LayoutEngine;
+      if (ReferenceEquals(engine, BuiltInLayoutEngine.Instance))
+        this.OnLayout();
+      else if (engine.Layout(this, args ?? new LayoutEventArgs(affectedControl, affectedProperty)) && this.Parent is { } parent)
+        parent.PerformLayout(this, nameof(this.PreferredSize));
     } finally {
       _state &= ~State.LayoutInProgress;
     }
+
+    // An auto-sized container's preferred size follows its children, so a pass that did not start
+    // from its own bounds moving asks for the auto-size pass of its container (Windows Forms'
+    // DefaultLayout returns AutoSize for exactly this). A pass caused by its own bounds is the
+    // result of that pass, or already reported to the container by the bounds setter.
+    if ((_state & State.AutoSize) != 0 && !(ReferenceEquals(affectedControl, this) && affectedProperty == nameof(this.Bounds)))
+      this.RequestAutoSize(nameof(this.PreferredSize));
   }
+
+  /// <summary>
+  /// The size the control would like to be when offered <paramref name="proposedSize"/>, as in
+  /// Windows Forms. A zero component proposes no limit on that axis. The proposal is first fitted
+  /// into <see cref="MaximumSize"/>/<see cref="MinimumSize"/>, the answer of
+  /// <see cref="GetPreferredSizeCore"/> is fitted again, so the result always respects both limits.
+  /// The base answers the current <see cref="Size"/>; controls that size themselves measure their
+  /// content (an auto-sized <see cref="Label"/> or <see cref="Button"/> its caption, a
+  /// <see cref="Panel"/> its children plus its padding).
+  /// </summary>
+  public virtual Size GetPreferredSize(Size proposedSize)
+      => this.ApplySizeConstraints(this.GetPreferredSizeCore(this.ConstrainProposedSize(proposedSize)));
+
+  /// <summary>
+  /// The preferred size before the limits are applied — the Windows Forms
+  /// <c>GetPreferredSizeCore</c>. <paramref name="proposedSize"/> is already fitted into the limits;
+  /// a zero component still means no limit. The base answers the current <see cref="Size"/>.
+  /// </summary>
+  private protected virtual Size GetPreferredSizeCore(Size proposedSize) => this.Size;
+
+  /// <summary><see cref="GetPreferredSize"/> with no limit proposed on either axis.</summary>
+  [DesignerBrowsable(false)]
+  public Size PreferredSize => this.GetPreferredSize(Size.Empty);
+
+  /// <summary>Fits a proposal into the limits: a bounded axis never proposes more than
+  /// <see cref="MaximumSize"/> (an unlimited one becomes it), a limited one never less than
+  /// <see cref="MinimumSize"/>.</summary>
+  private Size ConstrainProposedSize(Size proposed) {
+    if (_appearance is not { } state || (state.MaximumSize.IsEmpty && state.MinimumSize.IsEmpty))
+      return proposed;
+
+    return new(Constrain(proposed.Width, state.MinimumSize.Width, state.MaximumSize.Width),
+        Constrain(proposed.Height, state.MinimumSize.Height, state.MaximumSize.Height));
+
+    static int Constrain(int value, int minimum, int maximum) {
+      if (maximum > 0)
+        value = value <= 0 ? maximum : Math.Min(value, maximum);
+
+      return value > 0 ? Math.Max(value, minimum) : value;
+    }
+  }
+
+  /// <summary>
+  /// Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default.
+  /// The container the control sits in applies it in its layout pass — growing an anchored control
+  /// towards the edges it is not anchored to, or giving a docked one its preferred height or width —
+  /// and a <see cref="Form"/> does it for itself; an unparented control waits for its container. How far it follows its
+  /// content is <see cref="GetAutoSizeMode"/>: <see cref="AutoSizeMode.GrowOnly"/> (the default) never
+  /// shrinks, <see cref="AutoSizeMode.GrowAndShrink"/> fits exactly. <see cref="MinimumSize"/> and
+  /// <see cref="MaximumSize"/> bound the result. The base hides it from the designer, as Windows
+  /// Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no
+  /// field.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public virtual bool AutoSize {
+    get => (_state & State.AutoSize) != 0;
+    set {
+      if (this.AutoSize == value)
+        return;
+
+      _state = value ? _state | State.AutoSize : _state & ~State.AutoSize;
+      this.OnAutoSizeSwitched();
+      this.OnAutoSizeChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>Hook: <see cref="AutoSize"/> was just switched, before <see cref="AutoSizeChanged"/> is
+  /// raised. The base asks for the auto-size pass.</summary>
+  private protected virtual void OnAutoSizeSwitched() => this.RequestAutoSize(nameof(this.AutoSize));
+
+  /// <summary>Raised after <see cref="AutoSize"/> changed.</summary>
+  [DesignerBrowsable(false)]
+  public event EventHandler? AutoSizeChanged {
+    add => this.AddHandler(_autoSizeChangedEvent, value);
+    remove => this.RemoveHandler(_autoSizeChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="AutoSizeChanged"/>.</summary>
+  protected virtual void OnAutoSizeChanged(EventArgs e) => this.RaiseEvent(_autoSizeChangedEvent, e);
+
+  /// <summary>How an auto-sized control follows its content; <see cref="AutoSizeMode.GrowOnly"/>
+  /// unless <see cref="SetAutoSizeMode"/> chose otherwise — the Windows Forms protected pair the
+  /// public <c>AutoSizeMode</c> properties are built on.</summary>
+  protected AutoSizeMode GetAutoSizeMode() => (_state & State.GrowAndShrink) != 0 ? AutoSizeMode.GrowAndShrink : AutoSizeMode.GrowOnly;
+
+  /// <summary>Chooses how an auto-sized control follows its content. Stores the mode only; the
+  /// public <c>AutoSizeMode</c> properties also ask for a layout pass.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="mode"/> is not a defined value.</exception>
+  protected void SetAutoSizeMode(AutoSizeMode mode) {
+    if (mode is not (AutoSizeMode.GrowAndShrink or AutoSizeMode.GrowOnly))
+      throw new ArgumentOutOfRangeException(nameof(mode), mode, "Not an AutoSizeMode value.");
+
+    _state = mode == AutoSizeMode.GrowAndShrink ? _state | State.GrowAndShrink : _state & ~State.GrowAndShrink;
+  }
+
+  /// <summary>The shared setter of the public <c>AutoSizeMode</c> properties: stores the mode and,
+  /// when it changed, lets an auto-sized control re-fit.</summary>
+  private protected void SetAutoSizeModeAndRelayout(AutoSizeMode mode) {
+    if (this.GetAutoSizeMode() == mode)
+      return;
+
+    this.SetAutoSizeMode(mode);
+    this.RequestAutoSize(nameof(this.AutoSize));
+  }
+
+  /// <summary>
+  /// Whether the control applies <see cref="AutoSize"/> itself rather than through its container's
+  /// pass — a <see cref="Label"/>, which measures and resizes on every change of its own (the
+  /// Windows Forms "self auto-sizing" controls). The container's pass leaves such a child alone.
+  /// </summary>
+  internal virtual bool SizesItself => false;
+
+  /// <summary>
+  /// Asks for the auto-size pass after something the preferred size depends on changed (the text,
+  /// the font, the image, a child): the container runs its layout, which re-fits this control; an
+  /// unparented <see cref="Form"/> re-fits itself. A no-op unless <see cref="AutoSize"/> is on.
+  /// </summary>
+  private protected void RequestAutoSize(string property) {
+    if ((_state & State.AutoSize) == 0 || this.SizesItself)
+      return;
+
+    // An unparented control waits for the container that will size it, as in Windows Forms; only a
+    // top-level form sizes itself.
+    if (this.Parent is { } parent)
+      parent.PerformLayout(this, property);
+    else if (this is Form)
+      this.Size = this.AutoSizedSize(this.Size, Size.Empty);
+  }
+
+  /// <summary>The size auto-sizing gives a control that has <paramref name="current"/>, offered
+  /// <paramref name="proposed"/>: the preferred size exactly under
+  /// <see cref="AutoSizeMode.GrowAndShrink"/>; under <see cref="AutoSizeMode.GrowOnly"/> the larger of
+  /// the two on each axis, and the current size untouched when nothing has to grow.</summary>
+  private Size AutoSizedSize(Size current, Size proposed) {
+    var preferred = this.GetPreferredSize(proposed);
+    if (this.GetAutoSizeMode() == AutoSizeMode.GrowAndShrink)
+      return preferred;
+
+    return current.Width < preferred.Width || current.Height < preferred.Height
+        ? new(Math.Max(current.Width, preferred.Width), Math.Max(current.Height, preferred.Height))
+        : current;
+  }
+
+  /// <summary>The size a layout container that places <paramref name="child"/> itself (a flow or a
+  /// table) gives it when the child is auto-sized and has <paramref name="current"/>, offered no limit.</summary>
+  private protected static Size AutoSizedSizeOf(Control child, Size current) => child.AutoSizedSize(current, Size.Empty);
+
+  /// <summary>As <see cref="AutoSizedSizeOf(Control, Size)"/>, offered <paramref name="proposed"/> (0 for no limit).</summary>
+  private protected static Size AutoSizedSizeOf(Control child, Size current, Size proposed) => child.AutoSizedSize(current, proposed);
+
+  /// <summary>Whether the container's pass auto-sizes <paramref name="child"/>.</summary>
+  internal static bool IsAutoSizedByParent(Control child) => (child._state & State.AutoSize) != 0 && !child.SizesItself;
+
+  /// <summary>
+  /// How much larger the control is than its <see cref="DisplayRectangle"/> — the padding, plus any
+  /// frame or caption a container draws around its content — whatever the control's current size:
+  /// what a container's preferred size adds to its children's extent (the Windows Forms
+  /// <c>SizeFromClientSize(Size.Empty) + Padding.Size</c>).
+  /// </summary>
+  private protected virtual Size ChromeSize => new(this.Padding.Horizontal, this.Padding.Vertical);
+
+  /// <summary>
+  /// The preferred size of a container laid out by the anchor/dock engine — the Windows Forms
+  /// <c>DefaultLayout</c> measure: docked children add their height (Top, Bottom) or width (Left,
+  /// Right), an auto-sized Fill child its preferred size; an anchored child needs its far edge plus its
+  /// <see cref="Margin"/> on each axis it is not stretched along (a child anchored Right or Bottom keeps
+  /// its distance to that edge). Measured from the <see cref="DisplayRectangle"/>, then the chrome
+  /// around it — padding, border, caption — is added back.
+  /// </summary>
+  private protected Size MeasureChildren() {
+    var display = this.DisplayRectangle;
+    var chrome = this.ChromeSize;
+    if (_controls is not { Count: > 0 } children)
+      return chrome;
+
+    var docked = Size.Empty;
+    var anchored = Size.Empty;
+    for (var i = children.Count - 1; i >= 0; --i) {
+      var child = children[i];
+      if (!child.IsVisibleLocal || child.IsLayoutExempt)
+        continue;
+
+      var bounds = child.Bounds;
+      var autoSized = IsAutoSizedByParent(child);
+      switch (child.Dock) {
+        case DockStyle.Top:
+        case DockStyle.Bottom:
+          docked.Height += autoSized ? child.GetPreferredSize(Size.Empty).Height : bounds.Height;
+          continue;
+        case DockStyle.Left:
+        case DockStyle.Right:
+          docked.Width += autoSized ? child.GetPreferredSize(Size.Empty).Width : bounds.Width;
+          continue;
+        case DockStyle.Fill:
+          if (autoSized)
+            docked += child.GetPreferredSize(Size.Empty);
+          continue;
+        case DockStyle.None:
+        default:
+          break;
+      }
+
+      var anchor = child.Anchor;
+      var margin = child.Margin;
+      if ((anchor & AnchorStyles.Right) != 0)
+        anchored.Width = Math.Max(anchored.Width, display.Width);
+      else if ((anchor & AnchorStyles.Left) != 0)
+        anchored.Width = Math.Max(anchored.Width, bounds.Right + margin.Right - display.X);
+
+      if ((anchor & AnchorStyles.Bottom) != 0)
+        anchored.Height = Math.Max(anchored.Height, display.Height);
+      else
+        anchored.Height = Math.Max(anchored.Height, bounds.Bottom + margin.Bottom - this.MeasuredFrom(display));
+    }
+
+    return new(Math.Max(docked.Width, anchored.Width) + chrome.Width, Math.Max(docked.Height, anchored.Height) + chrome.Height);
+  }
+
+  /// <summary>Where <see cref="MeasureChildren"/> counts the undocked children's height from: the top of <paramref name="display"/>.</summary>
+  private protected virtual int MeasuredFrom(Rectangle display) => display.Y;
+
+  /// <summary>
+  /// Whether the control's height follows the width it is given — an auto-sized label that word-wraps.
+  /// The layout engine then asks <see cref="GetPreferredSize"/> for the height at the width a Top or
+  /// Bottom dock, or a Left+Right anchor, gives it, in the same pass, so nothing re-enters the layout.
+  /// </summary>
+  internal virtual bool HeightFollowsWidth => false;
+
+  /// <summary>The height <paramref name="child"/> takes at <paramref name="width"/>: its preferred
+  /// height when it follows the width or is auto-sized by this pass, else <paramref name="height"/>,
+  /// the one it has.</summary>
+  private static int HeightAt(Control child, int width, int height)
+      => child.HeightFollowsWidth || IsAutoSizedByParent(child) ? child.GetPreferredSize(new(Math.Max(1, width), 0)).Height : height;
+
+  /// <summary>The width a Left or Right docked <paramref name="child"/> takes: its preferred width at
+  /// <paramref name="height"/> when this pass auto-sizes it, else <paramref name="width"/>.</summary>
+  private static int WidthAt(Control child, int height, int width)
+      => IsAutoSizedByParent(child) ? child.GetPreferredSize(new(0, Math.Max(1, height))).Width : width;
+
+  /// <summary>
+  /// The engine that arranges this control's children, as in Windows Forms. Every NativeForms container reports its
+  /// built-in engine (dock and anchor, or the flow, the grid … of the container); override it to arrange the children
+  /// yourself — <see cref="PerformLayout()"/> then calls <see cref="NativeForms.LayoutEngine.Layout"/> on it, and a
+  /// <see langword="true"/> result lays the parent out again.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public virtual LayoutEngine LayoutEngine => BuiltInLayoutEngine.Instance;
+
+  /// <summary>
+  /// Called as the control joins a container, before the container lays out: hands the control to the container's
+  /// <see cref="LayoutEngine"/> (<see cref="NativeForms.LayoutEngine.InitLayout"/>) with all of its bounds given.
+  /// </summary>
+  protected virtual void InitLayout() {
+    if (this.Parent is { } parent && parent.LayoutEngine is var engine && !ReferenceEquals(engine, BuiltInLayoutEngine.Instance))
+      engine.InitLayout(this, BoundsSpecified.All);
+  }
+
+  /// <summary>The container's own pass, as the built-in engine runs it.</summary>
+  internal void RunBuiltInLayout() => this.OnLayout();
 
   /// <summary>
   /// The layout pass. The base is the Windows Forms default engine: docked children claim edges
   /// of the <see cref="DisplayRectangle"/> in <em>reverse</em> <see cref="Controls"/> order — the
   /// last-added child docks first, so designer-style <c>Add(fill); Add(toolbar); Add(menu)</c>
   /// stacks the menu topmost, exactly like Windows Forms — with <see cref="DockStyle.Fill"/>
-  /// children taking the final remainder. Then every undocked child repositions per its
+  /// children taking the final remainder (at their turn with <see cref="ContainerChildOrder.WindowsForms"/>). Then every undocked child repositions per its
   /// <see cref="Anchor"/> against how each display-rectangle edge moved since the previous pass —
   /// anchored edges hold their distance, opposing anchors stretch, unanchored axes drift by half.
   /// The engine keeps one rectangle per container (the display rectangle it last laid out) and
@@ -1984,7 +3245,12 @@ public abstract class Control {
   private protected virtual void OnLayout() {
     var display = this.DisplayRectangle;
     var previous = _layoutBounds;
-    _layoutBounds = display;
+    // A container that still has only its default size has not been sized yet: a designer file adds
+    // the children first and sets the container's size after, and that first size must not read as
+    // an edge that moved. The same holds inside such a container (a tab page a default-sized tab
+    // control sized). The baseline starts with the first real size (or the realization).
+    if (previous != default || this.HasLayoutSize)
+      _layoutBounds = display;
     if (_controls is not { Count: > 0 } children)
       return;
 
@@ -2001,22 +3267,29 @@ public abstract class Control {
       var size = child.Bounds.Size;
       switch (child.Dock) {
         case DockStyle.Top:
+          size.Height = HeightAt(child, remaining.Width, size.Height);
           child.Bounds = new(remaining.X, remaining.Y, remaining.Width, size.Height);
           remaining.Y += size.Height;
           remaining.Height = Math.Max(0, remaining.Height - size.Height);
           break;
         case DockStyle.Bottom:
+          size.Height = HeightAt(child, remaining.Width, size.Height);
           child.Bounds = new(remaining.X, remaining.Bottom - size.Height, remaining.Width, size.Height);
           remaining.Height = Math.Max(0, remaining.Height - size.Height);
           break;
         case DockStyle.Left:
+          size.Width = WidthAt(child, remaining.Height, size.Width);
           child.Bounds = new(remaining.X, remaining.Y, size.Width, remaining.Height);
           remaining.X += size.Width;
           remaining.Width = Math.Max(0, remaining.Width - size.Width);
           break;
         case DockStyle.Right:
+          size.Width = WidthAt(child, remaining.Height, size.Width);
           child.Bounds = new(remaining.Right - size.Width, remaining.Y, size.Width, remaining.Height);
           remaining.Width = Math.Max(0, remaining.Width - size.Width);
+          break;
+        case DockStyle.Fill when this.FirstChildOnTop:
+          child.Bounds = remaining; // as in Windows Forms, at its turn: the children docked after it lie over it
           break;
         case DockStyle.Fill:
           fills = true;
@@ -2040,12 +3313,18 @@ public abstract class Control {
     var deltaRight = display.Right - previous.Right;
     var deltaTop = display.Y - previous.Y;
     var deltaBottom = display.Bottom - previous.Bottom;
-    if (previous == default || (deltaLeft == 0 && deltaRight == 0 && deltaTop == 0 && deltaBottom == 0))
-      return;
+    if (previous != default && (deltaLeft != 0 || deltaRight != 0 || deltaTop != 0 || deltaBottom != 0))
+      this.LayoutAnchoredChildren(children, deltaLeft, deltaTop, deltaRight, deltaBottom);
 
+    LayoutAutoSizedChildren(children);
+  }
+
+  /// <summary>Moves and stretches every undocked child by how each display-rectangle edge moved.</summary>
+  private void LayoutAnchoredChildren(ControlCollection children, int deltaLeft, int deltaTop, int deltaRight, int deltaBottom) {
+    var count = children.Count;
     for (var i = 0; i < count; ++i) {
       var child = children[i];
-      if (child.Dock != DockStyle.None)
+      if (child.Dock != DockStyle.None || child.IsLayoutExempt)
         continue;
 
       var anchor = child.Anchor;
@@ -2074,22 +3353,165 @@ public abstract class Control {
       else
         y += (deltaTop + deltaBottom) / 2;
 
+      // A wrapping auto-sized child stretched sideways takes the height its new width needs.
+      if (width != bounds.Width && (anchor & (AnchorStyles.Left | AnchorStyles.Right)) == (AnchorStyles.Left | AnchorStyles.Right)
+          && (anchor & (AnchorStyles.Top | AnchorStyles.Bottom)) != (AnchorStyles.Top | AnchorStyles.Bottom))
+        height = HeightAt(child, width, height);
+
       child.Bounds = new(x, y, width, height);
     }
   }
 
+  /// <summary>
+  /// Whether this control has the size it is laid out at: it is realized, or neither it nor a
+  /// container around it still has only its non-empty <see cref="DefaultSize"/> without having been
+  /// given a size (<see cref="_layoutBounds"/> records that).
+  /// </summary>
+  private bool HasLayoutSize {
+    get {
+      for (var control = this; control is not null; control = control.Parent) {
+        if (control._peer is not null)
+          return true;
+
+        if (control._layoutBounds == default && control._bounds.Size == control.DefaultSize && !control._bounds.Size.IsEmpty)
+          return false;
+      }
+
+      return true;
+    }
+  }
+
+  /// <summary>Routes <see cref="ControlCollection.Add"/> to the <see cref="OnChildAdding"/> hook.</summary>
+  internal void NotifyChildAdding(Control child) => this.OnChildAdding(child);
+
+  /// <summary>
+  /// Gives every undocked auto-sized child its preferred size — the Windows Forms
+  /// <c>LayoutAutoSizedControls</c>. An axis the child is stretched along (anchored to both edges)
+  /// proposes its current extent, the other proposes no limit. The child grows towards the edges it
+  /// is not anchored to: one anchored Right but not Left grows leftwards, one anchored Bottom but not
+  /// Top upwards. Runs last, after docking and anchoring, so the size it sets is final for the pass.
+  /// </summary>
+  private static void LayoutAutoSizedChildren(ControlCollection children) {
+    for (var i = children.Count - 1; i >= 0; --i) {
+      var child = children[i];
+      if (child.Dock != DockStyle.None || !IsAutoSizedByParent(child) || child.IsLayoutExempt || !child.IsVisibleLocal)
+        continue;
+
+      var bounds = child.Bounds;
+      var anchor = child.Anchor;
+      var proposed = new Size(
+          (anchor & (AnchorStyles.Left | AnchorStyles.Right)) == (AnchorStyles.Left | AnchorStyles.Right) ? bounds.Width : 0,
+          (anchor & (AnchorStyles.Top | AnchorStyles.Bottom)) == (AnchorStyles.Top | AnchorStyles.Bottom) ? bounds.Height : 0);
+      var size = child.AutoSizedSize(bounds.Size, proposed);
+      if (size == bounds.Size)
+        continue;
+
+      var x = (anchor & (AnchorStyles.Left | AnchorStyles.Right)) == AnchorStyles.Right ? bounds.Right - size.Width : bounds.X;
+      var y = (anchor & (AnchorStyles.Top | AnchorStyles.Bottom)) == AnchorStyles.Bottom ? bounds.Bottom - size.Height : bounds.Y;
+      child.Bounds = new(x, y, size.Width, size.Height);
+    }
+  }
+
   /// <summary>Routes <see cref="ControlCollection.Add"/> to the <see cref="OnChildAdded"/> hook.</summary>
-  internal void NotifyChildAdded(Control child) => this.OnChildAdded(child);
+  internal void NotifyChildAdded(Control child) {
+    child.InitLayout();
+    this.OnChildAdded(child);
+  }
 
   /// <summary>Routes <see cref="ControlCollection.Remove"/> to the <see cref="OnChildRemoved"/> hook.</summary>
   internal void NotifyChildRemoved(Control child) => this.OnChildRemoved(child);
 
+  /// <summary>Whether this control's layout pass is running — a scrolling container then defers its
+  /// scroll refresh to the end of the pass instead of re-deriving the extent once per moved child.</summary>
+  internal bool IsLayingOut => (_state & State.LayoutInProgress) != 0;
+
+  /// <summary>The auto-scroll engine of a scrolling container (<see cref="Panel"/>, <see cref="Form"/>),
+  /// or <see langword="null"/> while it has none.</summary>
+  internal virtual ScrollState? Scroller => null;
+
+  /// <summary>The <see cref="AutoScrollOffset"/> values, kept off the controls that never set one.</summary>
+  private static readonly AttachedProperty<Point> _autoScrollOffset = new();
+
+  /// <summary>
+  /// Where this control sits once a scrolling container brings it into view
+  /// (<see cref="Panel.ScrollControlIntoView"/>, or a focus move onto it): added to the position the
+  /// container would scroll to. Windows Forms' <c>Control.AutoScrollOffset</c>.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public virtual Point AutoScrollOffset {
+    get => _autoScrollOffset.Get(this);
+    set {
+      if (value == this.AutoScrollOffset)
+        return;
+
+      if (value.IsEmpty)
+        _autoScrollOffset.Clear(this);
+      else
+        _autoScrollOffset.Set(this, value);
+    }
+  }
+
+  /// <summary>Hook for containers with peers outside <see cref="Controls"/> (a form's scroll bars):
+  /// the children have just been realized into <paramref name="container"/>.</summary>
+  private protected virtual void OnChildrenRealized(IContainerPeer container, IPlatformBackend backend) { }
+
+  /// <summary>Hook for containers with peers outside <see cref="Controls"/>: the children's peers have
+  /// just been disposed, and this control's own peer is next.</summary>
+  private protected virtual void OnChildrenUnrealized() { }
+
   /// <summary>
   /// Maps a child's logical <see cref="Bounds"/> to the rectangle its peer occupies inside this
-  /// container. The default is the identity; scrolling containers shift the result by their scroll
-  /// offset so native children physically move while the child's logical bounds stay put.
+  /// container. The default is the identity; scrolling containers trim the result to their viewport
+  /// so a native child never covers their bars.
   /// </summary>
   private protected virtual Rectangle GetChildPeerBounds(Control child) => child.Bounds;
+
+  /// <summary>
+  /// A turn of the wheel arrived from a control inside this one that has no use for it, as an unhandled
+  /// <c>WM_MOUSEWHEEL</c> climbs the windows in Windows Forms: this control's <see cref="MouseWheel"/> handlers see
+  /// it, then the container around it, until one takes it.
+  /// </summary>
+  internal virtual void ReceiveWheel(MouseEventArgs e) {
+    if (this.Enabled) {
+      var args = new HandledMouseEventArgs(e, e.X);
+      this.RaiseMouseWheel(args);
+      if (args.Handled)
+        return;
+    }
+
+    this.PassWheelOn(e);
+  }
+
+  /// <summary>Hands a turn of the wheel to the container, at the same point in its client area.</summary>
+  private protected void PassWheelOn(MouseEventArgs e) {
+    if (this.Parent is not { } parent)
+      return;
+
+    var at = parent.GetChildPeerBounds(this).Location;
+    parent.ReceiveWheel(new(MouseButtons.None, e.X + at.X, e.Y + at.Y, e.Delta, e.Modifiers));
+  }
+
+  /// <summary>
+  /// Moves every child by a scroll step, as Windows Forms does: a scrolled child's <see cref="Bounds"/> are where it
+  /// sits in the client area. The layout baseline moves along, so no pass reads the step as an edge that moved, and
+  /// no layout runs. The caller places the peers and then raises
+  /// <see cref="LocationChanged"/> through <see cref="RaiseChildrenMoved"/>.
+  /// </summary>
+  internal void MoveChildrenWithContent(int deltaX, int deltaY) {
+    if (_layoutBounds != default)
+      _layoutBounds.Offset(deltaX, deltaY);
+
+    if (_controls is { } children)
+      for (var i = 0; i < children.Count; ++i)
+        children[i]._bounds.Offset(deltaX, deltaY);
+  }
+
+  /// <summary>Raises <see cref="LocationChanged"/> for every child after <see cref="MoveChildrenWithContent"/>, once their peers are in place.</summary>
+  internal void RaiseChildrenMoved() {
+    if (_controls is { } children)
+      for (var i = 0; i < children.Count; ++i)
+        children[i].OnLocationChanged(EventArgs.Empty);
+  }
 
   /// <summary>
   /// Whether a child's peer should currently be shown. The default honors the child's own local
@@ -2130,20 +3552,14 @@ public abstract class Control {
 
     var bounds = parent.GetChildPeerBounds(this);
 
-    // A right-to-left container mirrors where its children physically sit: the logical Bounds stay
-    // left-to-right (so app code reads the same coordinates either way), only the peer placement
-    // flips across the container's client width — the way Windows Forms mirrors a container's
-    // layout under RightToLeft.
-    if (parent.IsRightToLeft)
+    // A mirrored container (right to left, with RightToLeftLayout on up the chain) mirrors where its
+    // children physically sit: the logical Bounds stay as set (so app code reads the same coordinates
+    // either way), only the peer placement flips across the container's client width — the way a
+    // Windows Forms form with RightToLeftLayout mirrors its client area.
+    if (parent.IsMirrored)
       bounds = parent.MirrorChildHorizontally(bounds);
 
     _peer.SetBounds(bounds);
-  }
-
-  /// <summary>Reflects a child's peer rectangle across this container's client width.</summary>
-  internal Rectangle MirrorChildHorizontally(Rectangle bounds) {
-    var display = this.DisplayRectangle;
-    return new Rectangle(display.Left + display.Right - bounds.Right, bounds.Y, bounds.Width, bounds.Height);
   }
 
   /// <summary>Re-applies this control's local visibility to its peer through the parent's veto.</summary>
@@ -2196,12 +3612,13 @@ public abstract class Control {
     peer.SetText(this.PeerCaption);
     peer.SetEnabled(_enabled);
     peer.AttachAccessible(this);
+    this.RegisterMessageTarget(backend, peer);
     this.PushAccessibility();
     this.PushPeerVisible();
 
     // Appearance is only flushed when set somewhere up the chain, so the overwhelmingly common
     // all-default control leaves the native widget's own font, colors and cursor untouched.
-    if (this.GetAmbientFont() is { } font)
+    if ((this.GetAmbientFont() ?? Application.DefaultFontOverride) is { } font)
       peer.SetFont(font);
 
     var (foreColor, backColor) = this.GetPeerColors();
@@ -2221,11 +3638,25 @@ public abstract class Control {
     if (_layoutBounds != default)
       _layoutBounds = this.DisplayRectangle;
 
-    if (peer is IContainerPeer container && _controls is { } children)
-      for (var i = 0; i < children.Count; ++i)
-        container.AddChild(children[i].RealizeSelf(backend));
+    if (peer is IContainerPeer container) {
+      if (_controls is { } children)
+        for (var i = 0; i < children.Count; ++i) {
+          var child = children[this.FirstChildOnTop ? children.Count - 1 - i : i];
+          container.AddChild(child.RealizeSelf(backend));
+          child.RegisterMessageTargets(backend);
+        }
+
+      this.OnChildrenRealized(container, backend);
+    }
 
     this.OnHandleCreated(EventArgs.Empty);
+    if ((_state & State.Created) == 0) {
+      _state |= State.Created;
+      this.OnCreateControl();
+    }
+
+    // Only now can an auto-sized control measure its content: the backend that measures it exists.
+    this.RequestAutoSize(nameof(this.Peer));
     return peer;
   }
 
@@ -2238,6 +3669,7 @@ public abstract class Control {
       return;
 
     container.AddChild(child.RealizeSelf(_backend));
+    child.RegisterMessageTargets(_backend);
   }
 
   /// <summary>
@@ -2262,6 +3694,13 @@ public abstract class Control {
   /// one had, and keyboard focus is re-established on the new widget when the old one held it.
   /// </remarks>
   private protected void RerealizePeer() {
+    this.RealizeOnTop();
+    if (this.Parent is { FirstChildOnTop: true } parent)
+      parent.RaiseSiblingsOver(this);
+  }
+
+  /// <summary>The swap itself: the new peer is the topmost native child.</summary>
+  private void RealizeOnTop() {
     if (_peer is null || this.Parent is not { } parent)
       return;
 
@@ -2297,12 +3736,17 @@ public abstract class Control {
       for (var i = 0; i < children.Count; ++i)
         children[i].DisposePeerTree();
 
+    if (_peer is not null)
+      this.OnChildrenUnrealized();
+
     if (_peer is null)
       return;
 
     this.OnHandleDestroyed(EventArgs.Empty);
     if (_peer is null)
       return; // a handler re-entered and tore the peer down already
+
+    NativeWindow.Forget(_peer.NativeHandle);
 
     _peer.GotFocus -= this.OnPeerGotFocus;
     _peer.LostFocus -= this.OnPeerLostFocus;
@@ -2316,6 +3760,7 @@ public abstract class Control {
     // alike, so the shared clock never ticks a control whose backend is gone.
     AnimationClock.Instance.Unregister(this);
 
+    this.UnregisterMessageTarget(_peer);
     _peer.Dispose();
     _peer = null;
     _backend = null;

@@ -19,6 +19,15 @@ internal enum CocoaWindowNotice : byte {
 
   /// <summary><c>windowDidEndLiveResize:</c> — that resize is over.</summary>
   DidEndLiveResize,
+
+  /// <summary><c>windowDidBecomeKey:</c> — the window takes the keyboard: it is the active window now.</summary>
+  DidBecomeKey,
+
+  /// <summary><c>windowDidResignKey:</c> — another window took the keyboard.</summary>
+  DidResignKey,
+
+  /// <summary><c>windowDidChangeBackingProperties:</c> — the window moved to a display of another scale.</summary>
+  DidChangeBackingProperties,
 }
 
 /// <summary>Something that wants to hear what AppKit tells a window's delegate.</summary>
@@ -76,7 +85,8 @@ internal static unsafe partial class CocoaWindowDelegate {
       CocoaRuntime.SendVoid(window, CocoaRuntime.sel_registerName("setDelegate:"), 0);
 
     _targets.TryRemove(created, out _);
-    CocoaRuntime.SendVoid(created, CocoaRuntime.sel_registerName("release"));
+    CocoaTyping.Forget(created);
+    CocoaLifetime.Release(created);
   }
 
   private static void EnsureClass() {
@@ -97,6 +107,16 @@ internal static unsafe partial class CocoaWindowDelegate {
     Add(created, "windowDidResize:", DidResizePointer);
     Add(created, "windowWillStartLiveResize:", WillStartLiveResizePointer);
     Add(created, "windowDidEndLiveResize:", DidEndLiveResizePointer);
+    Add(created, "windowDidBecomeKey:", DidBecomeKeyPointer);
+    Add(created, "windowDidResignKey:", DidResignKeyPointer);
+    Add(created, "windowDidChangeBackingProperties:", DidChangeBackingPropertiesPointer);
+
+    // "@@:@@": answers an object, takes self, _cmd, the window and the object about to be edited.
+    CocoaRuntime.class_addMethod(
+        created,
+        CocoaRuntime.sel_registerName("windowWillReturnFieldEditor:toObject:"),
+        FieldEditorPointer,
+        "@@:@@");
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;
 
@@ -105,24 +125,111 @@ internal static unsafe partial class CocoaWindowDelegate {
   }
 
   private static void Notify(nint self, CocoaWindowNotice notice) {
-    if (_targets.TryGetValue(self, out var target))
-      target.OnWindowNotice(notice);
+    try {
+      if (_targets.TryGetValue(self, out var target))
+        target.OnWindowNotice(notice);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  /// <summary>The field editor a box's field types through (<see cref="CocoaTyping"/>), or nil for AppKit's own.</summary>
+  [UnmanagedCallersOnly]
+  private static nint FieldEditor(nint self, nint selector, nint window, nint client) {
+    try {
+      return CocoaTyping.FieldEditorFor(self, client);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
   }
 
   [UnmanagedCallersOnly]
-  private static void WillMove(nint self, nint selector, nint notification) => Notify(self, CocoaWindowNotice.WillMove);
+  private static void WillMove(nint self, nint selector, nint notification) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      Notify(self, CocoaWindowNotice.WillMove);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   [UnmanagedCallersOnly]
-  private static void DidMove(nint self, nint selector, nint notification) => Notify(self, CocoaWindowNotice.DidMove);
+  private static void DidMove(nint self, nint selector, nint notification) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      Notify(self, CocoaWindowNotice.DidMove);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   [UnmanagedCallersOnly]
-  private static void DidResize(nint self, nint selector, nint notification) => Notify(self, CocoaWindowNotice.DidResize);
+  private static void DidResize(nint self, nint selector, nint notification) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      Notify(self, CocoaWindowNotice.DidResize);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   [UnmanagedCallersOnly]
-  private static void WillStartLiveResize(nint self, nint selector, nint notification)
-      => Notify(self, CocoaWindowNotice.WillStartLiveResize);
+  private static void WillStartLiveResize(nint self, nint selector, nint notification) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      Notify(self, CocoaWindowNotice.WillStartLiveResize);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   [UnmanagedCallersOnly]
-  private static void DidEndLiveResize(nint self, nint selector, nint notification)
-      => Notify(self, CocoaWindowNotice.DidEndLiveResize);
+  private static void DidEndLiveResize(nint self, nint selector, nint notification) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      Notify(self, CocoaWindowNotice.DidEndLiveResize);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  [UnmanagedCallersOnly]
+  private static void DidBecomeKey(nint self, nint selector, nint notification) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      Notify(self, CocoaWindowNotice.DidBecomeKey);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  [UnmanagedCallersOnly]
+  private static void DidResignKey(nint self, nint selector, nint notification) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      Notify(self, CocoaWindowNotice.DidResignKey);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  [UnmanagedCallersOnly]
+  private static void DidChangeBackingProperties(nint self, nint selector, nint notification) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      Notify(self, CocoaWindowNotice.DidChangeBackingProperties);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 }

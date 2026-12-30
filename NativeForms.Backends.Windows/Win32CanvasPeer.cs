@@ -25,8 +25,18 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
   /// <summary>Maps a live canvas HWND to its peer so the static <see cref="WndProc"/> can find it.</summary>
   private static readonly ConcurrentDictionary<nint, Win32CanvasPeer> _canvases = new();
 
+  /// <summary>Whether the window is an owner-drawn surface.</summary>
+  private protected static bool IsCanvas(nint hwnd) => _canvases.ContainsKey(hwnd);
+
   private static int _classRegistered;
   private static nint _classNamePtr;
+
+  /// <summary>The class of the popups that want a drop shadow: the canvas class plus
+  /// <c>CS_DROPSHADOW</c>, which Windows only offers per class, never per window.</summary>
+  private protected const string ShadowClassName = "HawkyntNativeFormsShadowCanvas";
+
+  private static int _shadowClassRegistered;
+  private static nint _shadowClassNamePtr;
 
   /// <summary>Child controls hosted by this surface, keyed by their HMENU control identifier. Created
   /// on first use so leaf canvases (the overwhelming majority) pay nothing for the container role.</summary>
@@ -119,9 +129,28 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
 
   /// <summary>Ends the press-to-release capture, unless <see cref="KeepsCaptureOnRelease"/>.</summary>
   private void ReleaseCaptureAfterRelease() {
-    if (!this.KeepsCaptureOnRelease)
+    if (this.KeepsCaptureOnRelease)
+      return;
+
+    _releasingCapture = true;
+    try {
       NativeMethods.ReleaseCapture();
+    } finally {
+      _releasingCapture = false;
+    }
   }
+
+  /// <inheritdoc/>
+  public void ReleaseCapture() {
+    if (this.Handle != 0 && NativeMethods.GetCapture() == this.Handle)
+      this.ReleaseCaptureAfterRelease();
+  }
+
+  /// <summary>Whether this canvas is giving the capture up itself, so its <c>WM_CAPTURECHANGED</c> is no loss.</summary>
+  private bool _releasingCapture;
+
+  /// <inheritdoc/>
+  public event EventHandler? CaptureLost;
 
   /// <inheritdoc/>
   /// <remarks>
@@ -155,10 +184,34 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
   private Win32UiaProvider? _uia;
 
   /// <inheritdoc/>
-  public void AttachAccessible(Control owner) => _accessibleOwner = owner;
+  public override void AttachAccessible(Control owner) {
+    base.AttachAccessible(owner);
+    _accessibleOwner = owner;
+  }
 
   /// <inheritdoc/>
-  public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) => _uia?.Notify(kind, element);
+  /// <remarks>
+  /// What UI Automation has an event for is raised from the provider while a client listens; the rest
+  /// (<see cref="AccessibleEvent.Show"/>, <see cref="AccessibleEvent.SystemAlert"/>, …) of the control's own element
+  /// go out as the WinEvent its number is, as Windows Forms raises them, which MSAA clients and UIA's proxy hear.
+  /// </remarks>
+  public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) {
+    _uia?.Notify(kind, element);
+    if (!Win32UiaProvider.RaisesAsUia(kind) && element.IsControlRoot && this.Handle != 0)
+      NativeMethods.NotifyWinEvent((uint)kind, this.Handle, NativeMethods.OBJID_CLIENT, 0);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>A UIA notification from the canvas's own provider, for the element itself; without a provider nobody asked, and nobody would hear it.</remarks>
+  public override bool NotifyAutomation(AccessibleObject element, AutomationNotificationKind kind, AutomationNotificationProcessing processing, string text)
+      => _uia is { } uia && uia.Announce(element, text, kind, processing);
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The canvas answers UI Automation itself, so the announcement is a UIA notification from its provider —
+  /// which exists once a client asked for it; without one nobody would hear it.
+  /// </remarks>
+  public override void NotifyLiveRegion(string text, AutomationLiveSetting setting) => _uia?.Announce(text, setting);
 
   /// <summary>
   /// The stock control whose accessible identity this canvas borrows, created on the first request.
@@ -206,8 +259,15 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
 
     var controlId = this._nextControlId++;
     (this._children ??= new())[controlId] = childPeer;
+    childPeer.Host = this;
     if (this.Handle != 0)
       childPeer.CreateChildHandle(this.Handle, controlId);
+  }
+
+  /// <inheritdoc/>
+  public void BringChildToFront(IControlPeer child) {
+    if (child is Win32ControlPeer { Handle: not 0 } peer)
+      NativeMethods.SetWindowPos(peer.Handle, 0 /* HWND_TOP */, 0, 0, 0, 0, NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
   }
 
   /// <inheritdoc/>
@@ -274,10 +334,11 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
   }
 
   /// <summary>Routes a <c>WM_NOTIFY</c> notification from a hosted native child to its peer.</summary>
-  private void OnNotifyMessage(nint lParam) {
+  private nint OnNotifyMessage(nint lParam) {
     var header = (NativeMethods.NMHDR*)lParam;
-    if (this._children is not null && this._children.TryGetValue((int)header->idFrom, out var child))
-      child.OnNotify((int)header->code, lParam);
+    return this._children is not null && this._children.TryGetValue((int)header->idFrom, out var child)
+        ? child.OnNotifyWithResult((int)header->code, lParam)
+        : 0;
   }
 
   /// <summary>The hosted child peer owning the given HWND, or <see langword="null"/>.</summary>
@@ -526,7 +587,11 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
 
   /// <summary>Raises <see cref="MouseWheel"/>, extracting the signed notch delta from the high word
   /// and the modifier keys from the low-word key-state flags.</summary>
-  private void OnMouseWheelMessage(nint wParam, nint lParam) {
+  private void OnMouseWheelMessage(nint wParam, nint lParam)
+      => this.MouseWheel?.Invoke(this, WheelArgs(Handle, wParam, lParam));
+
+  /// <summary>A <c>WM_MOUSEWHEEL</c> as toolkit arguments; its point is the pointer's on the screen, unlike every other mouse message.</summary>
+  internal static MouseEventArgs WheelArgs(nint hwnd, nint wParam, nint lParam) {
     var delta = (short)((wParam >> 16) & 0xFFFF);
     var keyState = (uint)(wParam & 0xFFFF);
     var modifiers = KeyModifiers.None;
@@ -535,7 +600,9 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
     if ((keyState & NativeMethods.MK_CONTROL) != 0)
       modifiers |= KeyModifiers.Control;
 
-    this.MouseWheel?.Invoke(this, new MouseEventArgs(MouseButtons.None, LoWord(lParam), HiWord(lParam), delta, modifiers));
+    var at = new NativeMethods.POINT { x = LoWord(lParam), y = HiWord(lParam) };
+    NativeMethods.ScreenToClient(hwnd, ref at);
+    return new(MouseButtons.None, at.x, at.y, delta, modifiers);
   }
 
   /// <summary>Raises a key-changed event, mapping the virtual key and current modifier state.</summary>
@@ -583,6 +650,26 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
     NativeMethods.RegisterClassExW(in wc);
   }
 
+  /// <summary>Registers the shadowed sibling of the canvas class, with the same window procedure, once
+  /// per process.</summary>
+  private protected static void EnsureShadowClassRegistered() {
+    if (Interlocked.CompareExchange(ref _shadowClassRegistered, 1, 0) != 0)
+      return;
+
+    _shadowClassNamePtr = Marshal.StringToHGlobalUni(ShadowClassName);
+    var wc = new NativeMethods.WNDCLASSEXW {
+      cbSize = (uint)sizeof(NativeMethods.WNDCLASSEXW),
+      style = NativeMethods.CS_HREDRAW | NativeMethods.CS_VREDRAW | NativeMethods.CS_DROPSHADOW,
+      lpfnWndProc = WndProcPointer,
+      hInstance = NativeMethods.GetModuleHandleW(null),
+      hCursor = NativeMethods.LoadCursorW(0, NativeMethods.IDC_ARROW),
+      hbrBackground = 0,
+      lpszClassName = _shadowClassNamePtr,
+    };
+
+    NativeMethods.RegisterClassExW(in wc);
+  }
+
   /// <summary>
   /// The native window procedure. Static and <see cref="UnmanagedCallersOnlyAttribute"/> so USER32 can
   /// invoke it through a function pointer; it recovers the managed peer from the static HWND map and
@@ -590,11 +677,26 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
   /// </summary>
   [UnmanagedCallersOnly]
   private static nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam) {
+    // As Windows Forms' NativeWindow.Callback: an exception a handler throws is reported, and the
+    // message counts as answered with 0.
+    try {
+      return WndProcCore(hwnd, msg, wParam, lParam);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+      return 0;
+    }
+  }
+
+  private static nint WndProcCore(nint hwnd, uint msg, nint wParam, nint lParam) {
     if (_canvases.TryGetValue(hwnd, out var peer)) {
       if (peer.PreProcessMessage(msg, wParam, lParam))
         return 0;
 
       switch (msg) {
+        case Win32SiblingOrder.Message:
+          peer.Arrange();
+          return 0;
+
         case NativeMethods.WM_ERASEBKGND:
           // Report the background as erased so Windows never paints it under us.
           return 1;
@@ -613,9 +715,7 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
           return 0;
 
         case NativeMethods.WM_NOTIFY:
-          if (lParam != 0)
-            peer.OnNotifyMessage(lParam);
-          return 0;
+          return lParam != 0 ? peer.OnNotifyMessage(lParam) : 0;
 
         case NativeMethods.WM_HSCROLL:
         case NativeMethods.WM_VSCROLL:
@@ -666,6 +766,14 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
           NativeMethods.SetCapture(hwnd);
           peer.RaiseMouse(peer.MouseDown, MouseButtons.Middle, lParam);
           return 0;
+
+        // Another window took the mouse mid-press (a popup, a modal loop, Alt+Tab): the press will see
+        // no release. lParam names the window gaining the capture.
+        case NativeMethods.WM_CAPTURECHANGED:
+          if (!peer._releasingCapture && lParam != hwnd)
+            peer.CaptureLost?.Invoke(peer, EventArgs.Empty);
+
+          break;
 
         case NativeMethods.WM_LBUTTONUP:
           peer.ReleaseCaptureAfterRelease();

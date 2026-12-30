@@ -6,7 +6,8 @@ internal sealed partial class MainForm {
   /// <summary>
   /// The Images page: one wide source image shown under every <see cref="PictureBoxSizeMode"/> side by
   /// side, then a translucent image over varying solid colours and over checkerboards of different tile
-  /// sizes and colour pairs, so the transparency backdrop reads at a glance.
+  /// sizes and colour pairs, so the transparency backdrop reads at a glance; below them one tile under
+  /// every <see cref="ImageLayout"/> as a panel background.
   /// </summary>
   private TabPage BuildImagesPage() {
     var page = new TabPage("Images") { ImageIndex = _IconBlue };
@@ -71,6 +72,24 @@ internal sealed partial class MainForm {
         TransparencyGridColor2 = grids[i].B,
         Image = translucent,
       });
+
+    // One small tile under every background layout, over a coloured panel so None shows its corner.
+    var tile = _backend.CreateImage(24, 24, GradientPixels(24, 24, Color.SteelBlue, Color.Gold));
+    var layouts = new (string Label, ImageLayout Layout)[] {
+      ("None", ImageLayout.None), ("Tile", ImageLayout.Tile), ("Center", ImageLayout.Center), ("Stretch", ImageLayout.Stretch), ("Zoom", ImageLayout.Zoom),
+    };
+    controls.Add(Caption("Background images — the same 24×24 tile under each BackgroundImageLayout", 16, 300, 600));
+    for (var i = 0; i < layouts.Length; ++i) {
+      var x = 16 + (i * 140);
+      controls.Add(Caption(layouts[i].Label, x, 324, 130));
+      controls.Add(new Panel {
+        Bounds = new(x, 344, 130, 70),
+        BorderStyle = BorderStyle.FixedSingle,
+        BackColor = Color.Lavender,
+        BackgroundImage = tile,
+        BackgroundImageLayout = layouts[i].Layout,
+      });
+    }
 
     page.Controls.AddRange([.. controls]);
     return page;

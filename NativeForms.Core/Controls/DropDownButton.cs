@@ -1,3 +1,5 @@
+using Hawkynt.NativeForms.ComponentModel;
+
 namespace Hawkynt.NativeForms;
 
 /// <summary>
@@ -6,6 +8,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="ToolStripDropDownButton"/>; the trailing arrow zone just makes the affordance visible.
 /// Down, Enter and Space open the menu as well.
 /// </summary>
+[DesignerCategory("Menus and navigation")]
 public class DropDownButton : DropDownButtonBase {
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {

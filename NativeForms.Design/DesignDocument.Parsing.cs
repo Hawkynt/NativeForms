@@ -46,13 +46,17 @@ public sealed partial class DesignDocument {
   /// <param name="rootType">The toolkit base to use when the class has no base list here, because it lives in the
   /// code-behind (<see cref="CodeBehind.RootType"/>): <c>UserControl</c> or <c>Form</c>. <see langword="null"/> means
   /// <c>Form</c>. A base list in the file always wins.</param>
+  /// <param name="baseDesign">For a form or user control that derives from another designed one of its project
+  /// (<c>EditForm : BaseForm</c>): the base's document. Its controls are then <see cref="InheritedComponents"/>,
+  /// which this file only changes, and its root type wins over <paramref name="rootType"/>. <see langword="null"/> for none.</param>
   /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-  public static DesignDocument Parse(string text, Func<string, bool>? isEnumType = null, string? rootType = null) {
+  public static DesignDocument Parse(string text, Func<string, bool>? isEnumType = null, string? rootType = null, DesignDocument? baseDesign = null) {
     ArgumentNullException.ThrowIfNull(text);
     var newLine = text.IndexOf('\n') is var lf and > 0 && text[lf - 1] == '\r' ? "\r\n" : "\n";
     var doc = new DesignDocument(text, newLine, isNew: false) {
       _isEnumType = isEnumType ?? ToolkitCatalog.IsEnumType,
-      RootType = rootType == "UserControl" ? "UserControl" : "Form",
+      RootType = (baseDesign?.RootType ?? rootType) == "UserControl" ? "UserControl" : "Form",
+      BaseDesign = baseDesign,
     };
     doc.Read();
     return doc;
@@ -128,11 +132,67 @@ public sealed partial class DesignDocument {
     foreach (var field in _fields)
       field.IsComponent = componentNames.Contains(field.Name);
 
+    // The base's controls are this file's to change, not to create; a field of its own of the same name hides one.
+    if (this.BaseDesign is { } design)
+      foreach (var (name, typeName, locked) in Inheritable(design))
+        if (!_fields.Exists(f => f.Name == name) && !componentNames.Contains(name) && !_inherited.ContainsKey(name)) {
+          _inherited[name] = new(this, name, typeName) { IsInherited = true, IsLocked = locked };
+          componentNames.Add(name);
+        }
+
     foreach (var statement in body.Statements) {
       var classified = this.Classify(statement, componentNames);
       _statements.Add(classified);
       if (classified.Kind == DesignStatementKind.Creation && !_components.ContainsKey(classified.Target!))
         _components[classified.Target!] = new(this, classified.Target!, classified.TypeName!);
+    }
+
+    this.KeepLocalObjects();
+  }
+
+  /// <summary>
+  /// An object built in a local variable for a component is initialization of that component, not foreign code:
+  /// <c>var series1 = new ChartSeries();</c>, <c>series1.Points.Add(point1);</c> and in turn <c>point1</c>, down from
+  /// <c>this.chart1.Series.Add(series1);</c>. A local that holds anything but a new object stays foreign.
+  /// </summary>
+  private void KeepLocalObjects() {
+    var declarations = new Dictionary<string, int>(StringComparer.Ordinal);
+    for (var i = 0; i < _statements.Count; ++i)
+      if (_statements[i] is { Kind: DesignStatementKind.Foreign, Original: LocalDeclarationStatementSyntax { Declaration.Variables: [{ Initializer.Value: BaseObjectCreationExpressionSyntax } variable] } })
+        declarations[variable.Identifier.ValueText] = i;
+    if (declarations.Count == 0)
+      return;
+
+    var kept = new HashSet<string>(StringComparer.Ordinal);
+    var pending = new Stack<StatementSyntax>(_statements.Where(s => s.Kind != DesignStatementKind.Foreign && s.Original is not null).Select(s => s.Original!)
+      .Where(s => LocalOf(s) is not { } local || !declarations.ContainsKey(local)));
+    while (pending.TryPop(out var statement))
+      foreach (var name in statement.DescendantNodes().OfType<IdentifierNameSyntax>()) {
+        if (!declarations.TryGetValue(name.Identifier.ValueText, out var declared) || !kept.Add(name.Identifier.ValueText))
+          continue;
+        Keep(declared);
+        for (var i = declared + 1; i < _statements.Count; ++i)
+          if (_statements[i].Original is { } later && LocalOf(later) == name.Identifier.ValueText)
+            Keep(i);
+      }
+
+    void Keep(int index) {
+      var statement = _statements[index];
+      if (statement.Kind == DesignStatementKind.Foreign)
+        _statements[index] = new(DesignStatementKind.Opaque, null, null) { Original = statement.Original };
+      pending.Push(statement.Original!);
+    }
+
+    // The variable a call or an assignment is made on: series1 in series1.Points.Add(point1) and in series1.Name = "x".
+    static string? LocalOf(StatementSyntax statement) {
+      ExpressionSyntax? current = statement is ExpressionStatementSyntax { Expression: var expression } ? expression switch {
+        AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax left } => left,
+        InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee } => callee,
+        _ => null,
+      } : null;
+      while (current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax)
+        current = current is MemberAccessExpressionSyntax member ? member.Expression : ((ElementAccessExpressionSyntax)current).Expression;
+      return (current as IdentifierNameSyntax)?.Identifier.ValueText;
     }
   }
 
@@ -217,6 +277,9 @@ public sealed partial class DesignDocument {
         AssignmentExpressionSyntax assignment => this.ClassifyAssignment(statement, assignment, components),
         InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee } invocation => this.ClassifyCall(statement, invocation, callee, components),
         InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "AddBreakpointOverride" } } invocation => this.ClassifyOverride(statement, invocation, components),
+        // SuspendLayout(); as the .NET 8 designer and hand-written forms write it, without this.
+        InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: var bare } } invocation when _LayoutMethods.Contains(bare)
+          => new(DesignStatementKind.Layout, RootName, bare) { Original = statement, Arguments = [.. invocation.ArgumentList.Arguments.Select(a => a.ToString())] },
         _ => null,
       }
       : null;
@@ -328,8 +391,9 @@ public sealed partial class DesignDocument {
         && Integer(count.Expression) is > 0)
       return new(DesignStatementKind.Layout, target, method) { Original = statement, Arguments = [spanned, count.Expression.ToString()] };
 
-    var isControls = path is "Controls" or "TabPages" or "Panel1.Controls" or "Panel2.Controls";
-    if (owner is Owner.Component or Owner.Root && (isControls || path is "Items" or "Columns" or "DropDownItems" or "ColumnStyles" or "RowStyles")
+    var isControls = path is "Controls" or "TabPages" or "Panel1.Controls" or "Panel2.Controls"
+      or "ContentPanel.Controls" or "TopToolStripPanel.Controls" or "BottomToolStripPanel.Controls" or "LeftToolStripPanel.Controls" or "RightToolStripPanel.Controls";
+    if (owner is Owner.Component or Owner.Root && (isControls || path is "Items" or "AutoCompleteCustomSource" or "Columns" or "DropDownItems" or "ColumnStyles" or "RowStyles")
         && arguments is [var single]) {
       if (method == "Add") {
         if (path is "Columns" or "DropDownItems" && ComponentName(single.Expression, components) is null)
@@ -353,6 +417,10 @@ public sealed partial class DesignDocument {
           return new(DesignStatementKind.ControlsAddRange, target, path) { Original = statement, Arguments = [.. children.Select(c => c!)], RangeElements = elements };
       }
     }
+
+    if (owner == Owner.Component && path.Length == 0 && method.StartsWith("Set", StringComparison.Ordinal)
+        && this.ClassifyExtender(statement, target, method, arguments, components) is { } extender)
+      return extender;
 
     // A call on a component, or on a member of the form, is UI initialization; a method of the form
     // itself (this.LoadSettings()) or a static call is not, unless its arguments touch a component.

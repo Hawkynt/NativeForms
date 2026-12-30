@@ -200,6 +200,168 @@ at a line height and started measuring one. The rule that follows is worth stati
 than relearning per control: a box for text is measured, never assumed, because no backend will tell
 you it did not fit.
 
+## The runtime services
+
+What the WinForms-shaped runtime API (`Application.DoEvents`/`Idle`, `Screen`, `SystemInformation`,
+`Control.ModifierKeys`/`MouseButtons`, `Clipboard`, `SendKeys`, `Form.Activate`) asks of each backend:
+
+| Service | Win32 | GTK 3 | macOS |
+|---|---|---|---|
+| `DoEvents` | `PeekMessageW` until empty | `gtk_main_iteration_do` while events are pending | the posted work, then `PumpEvents` |
+| `Idle` | each time the queue empties | an idle-priority source, at most ten times a second | once each time the loop finds nothing waiting |
+| Screens | `EnumDisplayMonitors` | GDK monitors and work areas | `NSScreen` frames, flipped to a top-left origin |
+| Metrics | `GetSystemMetrics`, `SystemParametersInfoW` | double-click, drag and blink settings | the double-click interval |
+| Desktop settings (#769) | `SM_*` and `SPI_GET*` of every `SystemInformation` member, `GetSystemMetricsForDpi`, `EnumDisplaySettingsW` orientation | `gtk-enable-animations` for the animation switches, `gtk-xft-antialias` for font smoothing, GIO's network monitor; the rest the Windows defaults | the animation switches from "Reduce motion"; the rest the Windows defaults |
+| `PowerStatus` (#769) | `GetSystemPowerStatus` | the kernel's `/sys/class/power_supply` (mains `online`, battery `status`, `capacity`, `energy_now`/`power_now`); full lifetime unknown | `IOPSGetTimeRemainingEstimate`: power line and remaining time; charge unknown |
+| Keys and buttons held | `GetKeyState` | the keymap's modifier state, the pointer's mask | `NSEvent` `modifierFlags`, `pressedMouseButtons` |
+| Clipboard images | `CF_DIB` | `GdkPixbuf` | TIFF out, TIFF or PNG in |
+| Clipboard formats | `CF_UNICODETEXT`, `CF_HDROP`, registered formats, one `OpenClipboard` (busy: retried) | `gtk_clipboard_set_with_data` with MIME targets, `x-special/gnome-copied-files`, stored by a clipboard manager | `NSPasteboard` types (UTIs), file URLs |
+| Moving the pointer (`Cursor.Position`) | `SetCursorPos` | `gdk_device_warp` (Wayland compositors ignore it) | `CGWarpMouseCursorPosition` |
+| Confining the pointer (`Cursor.Clip`) | `ClipCursor`, read back with `GetClipCursor` | not confined; the rectangle is kept and reads back | as GTK |
+| `SendKeys` | `SendInput` | key events on the GDK queue of the active form's window | `CGEvent`s posted to the application's queue |
+| Input languages | `GetKeyboardLayout`, `GetKeyboardLayoutList`, `SPI_GETDEFAULTINPUTLANG`; set with `ActivateKeyboardLayout` | the current culture; setting does nothing | as GTK |
+| `Application.SetSuspendState` | `SetSuspendState` (`powrprof`) | logind's `Suspend`/`Hibernate` over the system bus, interactive (polkit may ask); `force` and `disableWakeEvent` are ignored | not supported: always `false` (sleep needs an Apple event to `loginwindow` and the Automation entitlement) |
+| `ThreadException` | every window message | every signal, source, class and drag callback | every delegate, action, block and data-source callback |
+| Message filters | every message the loops take from the queue | synthesized from GDK events | synthesized from `NSEvent`s |
+| `WndProc` on forms and native controls | every window message | the synthesized input messages | the synthesized input messages |
+| `CreateGraphics` | the window's device context (`GetDC`), drawn at once | measures; replayed over an owner-drawn control until it is invalidated | as GTK |
+
+`dotnet run --project NativeForms.Demo -- --runtime-check <file>` uses these services from a running window and
+writes one line per check. `CocoaRuntimeServicesTests` runs it on macOS in CI. What needs a person at a Mac is not
+covered: real typing and pointing, horizontal scrolling, several screens.
+
+### Drawing outside a paint
+
+`Control.CreateGraphics` measures text on every backend with the paint surface's text engine, realized or not.
+Win32 draws on the window's own device context at once, as Windows Forms does, and the next `WM_PAINT` erases it
+(`IPlatformBackend.CreateWindowGraphics`). GTK 3 and Cocoa draw only inside a paint, so the backend hands out no
+window surface. On an owner-drawn control the drawing is then recorded, and the control replays it over its own
+painting, after `Paint`, on every repaint until it is next invalidated. A native control there (a `Form`, a `Button`)
+has no paint to replay into, so its drawing is dropped and only its measuring works.
+
+### Message filters
+
+`Application.AddMessageFilter` sees a message before it is dispatched, and a filter that answers true
+swallows it. Win32 offers the real `MSG` of every message `Run`, a modal dialog's loop and `DoEvents`
+take from the queue, ahead of the toolkit's own mnemonic and help routing; a filter's changes to it are
+not dispatched. GTK (a GDK event handler in front of `gtk_main_do_event`) and Cocoa (the loop, in front
+of `sendEvent:`) have no window messages, so they synthesize the common input messages from their
+events, packed as Windows packs them, and swallowing one drops the whole platform event:
+
+| Message | `HWnd` | `wParam` | `lParam` | GTK 3 | Cocoa |
+|---|---|---|---|---|---|
+| `WM_KEYDOWN`, `WM_SYSKEYDOWN` with Alt | the focused control | the virtual key | 1, bit 29 with Alt, bit 30 on a repeat | key press | `keyDown` |
+| `WM_CHAR`, `WM_SYSCHAR` with Alt | the focused control | the typed character (Control+letter its control code) | as the key | after the key, when it types one | after the key, when it types one character |
+| `WM_KEYUP`, `WM_SYSKEYUP` with Alt | the focused control | the virtual key | `0xC0000001`, bit 29 with Alt | key release | `keyUp` |
+| `WM_MOUSEMOVE` | the control under the pointer | `MK_*` buttons, Shift, Control | client x, y | motion | moved and dragged |
+| `WM_L/R/M/XBUTTONDOWN`, `…UP` | as the move | as the move, after the event; `XBUTTON1`/`2` in the high word | client x, y | button press and release (buttons 1–3, 8, 9) | mouse down and up, `buttonNumber` 2–4 for the others |
+| `WM_L/R/M/XBUTTONDBLCLK` | as the move | as the press | client x, y | `GDK_2BUTTON_PRESS`, after a first press | a press with `clickCount` 2 |
+| `WM_MOUSEWHEEL`, `WM_MOUSEHWHEEL` | as the move | the delta (120 a notch) in the high word, `MK_*` in the low | screen x, y | scroll, discrete or smooth | `scrollWheel`, `scrollingDeltaY`/`X` |
+
+Only these messages exist on GTK and Cocoa: no `WM_PAINT`, `WM_TIMER`, `WM_SETFOCUS` or posted messages.
+`HWnd` is what `Control.Handle` answers for the control the message reaches (the `GtkWidget*` with the
+keyboard focus, or that owns the event's window; the first responder or the hit-tested `NSView*`).
+An owner-drawn control's `WndProc` gets the same packing for its own input on every backend, Win32 included
+([custom-controls.md](custom-controls.md#api)). Nothing is synthesized for the filters while none is installed. A swallowed `WM_CHAR` swallows its key press too,
+because one platform event carries both. During a Cocoa modal dialog only presses and keys going down
+are offered. `GtkMessageFilterTests` puts real GDK events on the queue; the Cocoa column has not run on a
+Mac yet.
+
+### WndProc on forms and native controls
+
+`WndProc(ref Message m)` and `DefWndProc(ref Message m)` are protected virtuals on every control. A form or a
+native control (`TextBox`, `Button`, a promoted list, …) gets:
+
+| | Win32 | GTK 3 | Cocoa |
+|---|---|---|---|
+| Messages | every message of the form's window procedure, or of the native control's subclass | the input messages above, for the control that holds the widget | the input messages above, for the control that holds the view |
+| When | before the toolkit's handling of the message | after the message filters, before GTK dispatches the event | after the message filters, before AppKit sends the event |
+| `base.WndProc(ref m)` | the toolkit's handling, then `DefWindowProc` or the stock control | the widget handles the event | the view handles the event |
+| `DefWndProc(ref m)` | `DefWindowProc` or the stock control only, skipping the toolkit | as `base.WndProc` | as `base.WndProc` |
+| Neither | the message goes no further; `m.Result` is the answer | the event is dropped | the event is dropped |
+
+On Win32 the answer either call leaves in `m.Result`, or the one the override sets, is what the window
+procedure returns. A message for a widget inside a control (the text view of a multiline box, the
+client area of a form) goes to that control, with its handle in `HWnd`. On a text box the toolkit's own
+key handling (the `KeyDown` seam, the context menu) runs ahead of `WndProc` on Win32. An owner-drawn
+control keeps its canvas model ([custom-controls.md](custom-controls.md#api)). `WindowMessageTests`
+(headless), `Win32WndProcTests` and `GtkMessageFilterTests` cover it; the Cocoa column has not run on a
+Mac yet.
+
+`NativeWindow` watches the same messages from outside: `AssignHandle(control.Handle)` puts it before the
+control's `WndProc`, `base.WndProc(ref m)` passes a message on, and not calling it swallows the message.
+Several can watch one control, the last one assigned first. It is released when the control's handle goes.
+It creates no window of its own (no `CreateHandle`), and a handle that is not a toolkit control's gets
+no messages (`NativeWindowTests`).
+
+## Events the platform keeps
+
+A native widget handles its own input and draws itself, so a few `Control` events cannot surface for
+it. They are raised for every owner-drawn control on every backend; for a native widget (`Button`,
+`Label`, `TextBox`, `RichTextBox`, `Form`, and a control promoted per §12):
+
+| Event | GTK 3 | Win32 | Cocoa |
+| --- | --- | --- | --- |
+| `Paint` | not raised: the widget draws itself on `draw`, and there is no seam to draw over it | not raised: the control's `WM_PAINT` belongs to the common control | not raised: the view's `drawRect:` is AppKit's |
+| `MouseDown` / `MouseUp` / `MouseClick` / `MouseWheel` / `MouseDoubleClick` | not raised: the widget consumes its presses | not raised | not raised |
+| `MouseMove` / `MouseEnter` / `MouseLeave` / `MouseHover` | raised (pointer channel) | raised | raised |
+| `DpiChangedBeforeParent` / `DpiChangedAfterParent` | raised on a scale-factor or `gtk-xft-dpi` change | raised on `WM_DPICHANGED` | never: AppKit works in points and the scale stays 1 |
+| `SystemColorsChanged` | raised on a theme-name or dark-preference change | raised on `WM_THEMECHANGED`/`WM_SYSCOLORCHANGE`/`WM_SETTINGCHANGE` | raised on an appearance change |
+
+Draw on an owner-drawn control (a `Panel`, or your own `OwnerDrawnControl`) when you need `Paint`.
+
+Focus is reported by every peer, and that report is all focus-change validation (`Validating`,
+`AutoValidate`, see [controls/control.md](controls/control.md#validation)) needs, so it is the same code
+on every backend: Win32 takes it from `BN_`/`EN_`/`CBN_`/`LBN_SETFOCUS` and `…KILLFOCUS` and the canvas's
+`WM_SETFOCUS`/`WM_KILLFOCUS`, GTK from "focus-in-event"/"focus-out-event", Cocoa from the window's
+`makeFirstResponder:`. When validation keeps the focus, the form moves it back from inside the arriving
+widget's notification — `SetFocus`, `gtk_widget_grab_focus` and a nested `makeFirstResponder:`, which
+each platform accepts there (`GtkFocusValidationTests` runs it on real GTK). A Win32 `BUTTON` (push button,
+check box, radio button) sends its two only with `BS_NOTIFY`, and then answers the second press of a fast
+double click with `BN_DBLCLK` instead of a click; the peer hands that press on as an ordinary one, so each
+release clicks. The form makes a focused button its default in the middle of the press that focuses it, so
+`BM_SETSTYLE` changes the live window. A Win32 track bar
+link label and scroll bar send no notification either, so theirs is read off `WM_SETFOCUS`/`WM_KILLFOCUS`. A GTK combo box lends the keyboard to its own open list and keeps the focus meanwhile. A macOS
+button takes no focus when clicked, so its click validates the active control itself, as
+`PerformClick` does.
+
+A key that goes down on a focused platform widget takes one route on every backend (`Control.OfferWidgetKey`, #1061):
+the form's or drop-down's dialog keys, the form's preview, `KeyDown`, and only then the widget. No dialog manager
+runs on Win32, GTK would click a check box on Enter and move the focus in its own order, and AppKit's key-view loop
+skips what the desktop's settings leave out, so none of the three can be left to answer Tab, Enter or Escape. Win32
+offers `WM_KEYDOWN`/`WM_SYSKEYDOWN` from the child subclass and takes the character of a consumed key back out of the
+queue, GTK offers "key-press-event" of the widget that takes the focus ahead of its class handler, and Cocoa looks at
+the first responder before the event is dispatched. There the peer also ends an Enter the core left alone, which AppKit
+would give to the button with Return as its key equivalent. The text boxes have a seam of their own that ends in the same
+chain, and the browser keeps its keys.
+
+The character and the release of the key follow the same way (`OfferWidgetCharacter`, `OfferWidgetKeyUp`, #1075). Win32
+has a message for each. GTK and Cocoa have one event for the key and its character, so the peer raises `KeyPress` right
+after `KeyDown`, with the character Windows would type (Enter `'\r'`, Backspace `'\b'`, Tab, Escape, Ctrl+letter). The
+widget gets what the handlers left in `KeyChar`: on Win32 the changed `WM_CHAR`, on GTK and Cocoa the peer looks the
+changed letter up in the list itself.
+
+Before `KeyPress` the character goes to the mnemonics when the control takes none (`IsInputChar`, #1092), so it is the
+core that decides about a plain letter, for native widgets and painted controls alike. A key the widget left alone comes up to the panel around it on GTK and Cocoa, which ignores it.
+
+A focused button shows pressed while Space is down and clicks when it goes up, after the form's preview of the release and
+before the button's own `KeyUp`, as in Windows Forms: the core asks the peer to (`ISpaceClickPeer`). On Win32 the `BUTTON`
+gets the release at that point and clicks itself; when the form took the release, the peer ends the press without a click. GTK would click a quarter of a second after the press and
+again while the key repeats, and AppKit leaves Space to the desktop's keyboard navigation setting, so there the peer does it.
+
+A letter typed on a GTK list or closed combo box selects the next item starting with it, wrapping, as in Windows Forms. The
+peer does it: GTK's own search is a window that takes the keyboard, so it is switched off (Ctrl+F included), and a closed
+GTK combo box has none, no more than an AppKit pop-up button. An AppKit list keeps its own search, which also follows
+several letters typed quickly.
+
+A GTK tree view without a cursor selects its first row when it gets the focus. The list peer puts the cursor there itself
+while nothing is selected, so a list with `SelectedIndex` -1 keeps it through Tab, `Focus()` and a click on another row, and
+the first arrow key selects the first row (#1130).
+
+F4 and Alt+Down open the list of a native combo box from the core, as GTK knows only Alt+Down and AppKit neither. While the
+list is open its keys are the platform's, and no key events are raised for them on GTK and macOS, where the list is a window of
+its own.
+
 ## The Win32 backend, specifically
 
 It is complete, and one thing about it has to be said out loud that the other two never need to say.
@@ -222,27 +384,29 @@ long time as a font-fallback failure somewhere in the text path — and the pain
 at all. The peer now applies the theme's own font whenever the application named none, which is the
 same font the painter resolves, so a caption and the string drawn beside it agree by construction.
 
-**The placeholder needs the application's own manifest, and so does half the rest of this backend.**
+**The placeholder needs ComCtl32 version 6, and so does half the rest of this backend.**
 A greyed hint inside an `EDIT` is `EM_SETCUEBANNER`, and only ComCtl32 version 6 answers it — that
-assembly re-registers the stock window classes for any process bound to it, so the same `EDIT` is a
-different implementation depending on a declaration made before a line of the program ran. The
-binding is a side-by-side dependency in the process's own manifest, read at load time. The peer sent
-the message all along and an unmanifested process dropped it, so the hint was simply missing from
-every Windows shot while GTK and Cocoa drew theirs. The gallery now ships
-`NativeForms.Demo/app.manifest`, and an application built on this toolkit should copy it: without it
-the process gets the stock controls Windows 2000 shipped — bevelled scroll bars, dithered tracks, no
-cue banner, and no `SysLink` class for a `LinkLabel` to promote onto, so that control quietly stays
-owner-drawn.
+assembly re-registers the stock window classes for any thread bound to it, so the same `EDIT` is a
+different implementation depending on the activation context active when it is created. By default
+that is the process manifest's, and a process whose manifest has no Common-Controls dependency gets the
+stock controls Windows 2000 shipped — flat buttons with a dotted focus rectangle, an etched group box,
+bevelled scroll bars, dithered tracks, no cue banner, and no `SysLink` class for a `LinkLabel` to
+promote onto. Every converted WinForms project looked like that (#602): it had relied on
+`Application.EnableVisualStyles()`, which the importer drops.
 
-There is a second route and it is worth naming, because leaving it out would make the manifest look
-like the only one: `CreateActCtx` over a manifest resource, activated and deactivated around every
-`CreateWindowEx`, which is what Windows Forms' `EnableVisualStyles` does. It is not taken here for
-two reasons. It needs a manifest resource in a file on disk to point at, and the build this toolkit
-exists for is a single-file NativeAOT executable whose only manifest is the process one being argued
-about. And it puts an activate/deactivate pair on the creation path of every widget, to buy per
-window what one declaration buys once, at load, for nothing. Which controls a process gets is also
-the application's decision rather than a library's to make on its behalf, so it is left where the
-declaration is.
+So the backend binds version 6 itself, for any application, the way `EnableVisualStyles` does:
+`CreateActCtx` over a manifest resource, then `ActivateActCtx` (`Win32CommonControls`). Two things
+differ from Windows Forms. The manifest is resource 124 of the system's `shell32.dll`, which declares
+exactly that dependency and has since XP; Windows Forms points at a resource in its own assembly, which
+a single-file NativeAOT executable does not have as a module, and falls back to writing the manifest
+into the temporary directory. And the context is activated once per thread, from the backend's
+constructor and again (a no-op on the same thread) from `CreateWindow`, and never popped, rather than
+around every `CreateWindowEx`: the class binding is made at creation, so one frame costs nothing per
+widget. A process whose own manifest already binds version 6 — the gallery's `NativeForms.Demo/app.manifest`,
+the designer's — gets the same assembly again. Where the resource cannot be used the thread keeps the
+process default, which is the behaviour before. The importer also gives a converted executable without a
+manifest one like the gallery's (Common-Controls 6.0, per-monitor v2 DPI awareness, the supported-OS
+list), so the binding is declared at load as well.
 
 **A multiline box shows no hint here, and is not given a drawn one.** `EM_SETCUEBANNER` is a
 single-line message and a multiline `EDIT` ignores it, manifest or no manifest. GTK paints the hint
@@ -271,6 +435,10 @@ under the classic theme or with a ComCtl32 older than 6, the same parts come fro
 `DrawFrameControl`/`DrawEdge`, the faces Windows 2000 drew. The one exception is the classic stock check
 box, which Windows draws as a fixed 13 px bitmap whatever the DPI. The painted twin scales with the
 display, so at 150 % it is the larger of the two.
+
+The parts follow the desktop's style only while the application does: with an `Application.Theme` other
+than the backend's own, Core declines them before they reach uxtheme and paints them from that theme
+(#425).
 
 **Stock children see through to what is painted behind them.** A stock check box, radio button, label
 or link label asks its parent for a background brush (`WM_CTLCOLOR*`). A painted surface answers by
@@ -315,6 +483,13 @@ capture, so a cascade passes it along: the parent announces the handoff before t
 parent takes the capture back (`Regrab`). Without that, the parent closed as the submenu opened, and
 with the capture gone a submenu worked only while a button was held.
 
+**A drop-down that hosts controls holds no capture.** The capture would keep every press from the hosted
+windows, so `IPopupPeer.HostsControls` turns it off, and the message loop looks for a press outside the popup
+instead, as Windows Forms does with a message filter. The popup is activated only when a control in it takes the
+focus; the form keeps its active caption, raises no `Deactivate`, and gets the focus back when the popup hides.
+GTK never gives a `GTK_WINDOW_POPUP` the keyboard, so the owner's window passes the keys on while a hosted widget
+has the focus. On macOS the panel becomes the key window for that time.
+
 **A painted surface does not paint over the native windows it hosts.** Its buffered paint is blitted
 onto the window, and the children are not repainted with it, so the blit wiped them until something
 else repainted them: the flicker. The surface now excludes its hosted children from the paint DC. It
@@ -328,7 +503,18 @@ are no longer overpainted by the window below them, which used to show one windo
 went to another. Floating dock panes are owned by their form, so clicking the form no longer sends
 them behind it.
 
+**One window order for covering and reading.** The topmost sibling window covers the others, and UI Automation reads the
+siblings from the top one down; a window cannot tell it another order. So the children keep the order they were added in,
+the first one on top, and a control whose window is rebuilt for a style keeps its place. A container with `ChildOrder =
+WindowsForms` stacks its children in the order of `Controls`, where both orders agree (#1165, #1174). Tab, arrow keys and
+mnemonics go through the core and do not depend on it, nor does docking. GTK paints and reads one list from its first child
+on, so there such a container holds its children in reverse to stack them, and its ATK object reports them in the order of
+`Controls`: by index, in `children-changed` and in what a child says of its place. The child at a point is the topmost one. macOS is alike: there the container's view answers
+`accessibilityChildren` in that order.
+
 **Text is measured at the scale it is painted at.** `MeasureText` used the screen DC's `LOGPIXELSY`, which is the system DPI. A per-monitor-aware window paints at its own monitor's DPI, so measurements and painting could disagree, and callers rescaled by hand. It now measures at the DPI `GetDpiScale()` reports, which is the `IPlatformBackend` contract.
+
+**A measured width covers the ink.** `GetTextExtentPoint32` answers where the next character would start, and a last glyph whose ink reaches its advance or past it (`v`, `r`, any italic) painted a column further, ClearType's fringe included, so a box sized from the measurement cut it. `MeasureText` adds that overhang, read once per font and character by painting the glyph alone (ABC widths describe the outline, not what ClearType paints), so the width is at least the ink and at most a pixel past it or the advance (#427). GTK does the same from Pango's ink rectangle.
 
 ## The macOS backend, specifically
 
@@ -591,20 +777,23 @@ the panel is no longer visible. `runModalForWindow:` is the obvious call and the
 ends when something calls `stopModal` and nothing on either panel ever does. A panel that refuses to
 appear at all ends the wait immediately rather than blocking on a window nobody can see.
 
-Cancellation is therefore inferred, not reported: the colour chooser answers the colour if the user
-changed it and nothing if they did not, and the font chooser does the same by comparing what
-`NSFontManager` converts the incoming font into against the font it was given. For any caller the two
-readings are the same outcome — a dialog that hands back exactly what it was passed has changed
-nothing — but an application that distinguishes "cancelled" from "confirmed the current value" will
-see the first where Windows would give it the second. The colour comes back through sRGB rather than
+Cancellation is therefore inferred, not reported: each chooser answers what the user changed and nothing
+if they changed nothing. The colour is compared with the one passed in, whatever its name: `Color.Black` is
+the panel's black. The font is compared with what the panel held when it opened, since a font that is not
+installed opens as the system font. The panel's own `panelConvertFont:` reads it; `NSFontManager`'s
+`convertFont:` converts only inside `changeFont:`. Underline, strikethrough and text colour can be read inside
+`changeAttributes:` only, so the panel gets a delegate of the toolkit's for the time of the dialog, which is asked
+before a focused rich text box behind it; it also opens showing the effects and the colour the dialog was given. For any caller the two readings are the same outcome — a
+dialog that hands back exactly what it was passed has changed nothing — but an application that
+distinguishes "cancelled" from "confirmed the current value" will see the first where Windows would give it
+the second. The colour comes back through sRGB rather than
 raw: a colour picked from the crayon or spectrum pickers lives in whatever space that picker works in,
 and asking such a colour for its red component raises rather than converting.
 
-This is also the one thing on this page that CI does not exercise. A modeless panel ends when a person
-closes it, and no runner has one; a probe that opened either would hold the job until its timeout and
-report nothing. What the probe does check is that both shared objects resolve, which rules out the
-silent failure — a chooser whose class never resolved answers null forever, and that is
-indistinguishable from a user who cancels every time.
+The macOS gallery probe opens each panel twice, once untouched and once with a change made through AppKit,
+and closes it from a timer: `Cancel`, then `OK`. The font panel's underline, strikethrough and text colour are
+changed through its own menu and colour well, and the answer and the count of `Apply` compared. A click by a
+person is not exercised.
 
 Hover is asked for in both places AppKit needs it asked. A window generates no mouse-moved events
 until `setAcceptsMouseMovedEvents:` says so, and even then it sends `mouseMoved:` to whichever view
@@ -710,7 +899,9 @@ and the children keep the bounds the application gave them rather than being shi
 AppKit reserves — `ListBox` an `NSTableView` in an `NSScrollView`, `LinkLabel` an `NSTextField`
 carrying an attributed link, `ComboBox` an `NSPopUpButton`, `HScrollBar`/`VScrollBar` an `NSScroller`
 and `TrackBar` an `NSSlider`. Grouping for radios stays in the core; AppKit's own rule is the same one
-(buttons sharing a superview), so the two cannot reach different answers.
+(buttons sharing a superview), so the two cannot reach different answers. So does the keyboard: the
+event loop offers a focused radio button's keys to the core before AppKit sees them, as it does a text
+box's, so the arrows walk the core's group and Tab the core's order (#574).
 
 An `NSButton` in its switch and radio types is sensitive over its box and its title and nowhere else
 in the frame it was given, which is this desktop's rule and not one worth standing in front of. Both
@@ -751,7 +942,7 @@ so here rather than leaving it to be discovered.
 
 The list is the first promotion here that has to be fed rather than merely set. A table asks a data
 source how many rows there are and what is in each, so this one needs a second runtime class — three
-methods this time, two of them answering — and the row strings are built once when the list is set
+methods this time, two of them answering, one object for all lists since each call names its table — and the row strings are built once when the list is set
 rather than minted inside the draw call that asks for them, which would put an allocation on the paint
 path and leave its lifetime to be guessed at. Two things about it are worth stating rather than
 discovering. A programmatic selection produces the same `tableViewSelectionDidChange:` a clicked one
@@ -825,6 +1016,13 @@ an owner-drawn canvas, which is one unlabelled rectangle of pixels to a screen r
 the only description there will ever be. A role macOS has no word for is left alone rather than
 guessed at.
 
+What a control is worth goes the same two ways (#1180). An `NSControl`'s cell is its element, with the
+check state or the chosen item as value and a press to go with it, so the view is never made an element
+itself: that would hide the cell and take both away. A canvas answers from the control's accessible
+object: `accessibilityValue`, the range of a slider, `isAccessibilityEnabled`, and press, increment and
+decrement where the control has them, which `isAccessibilitySelectorAllowed:` keeps from being offered
+by a label.
+
 A point on a control now names a place on the screen. It did not: the peers answered by adding the
 widget's own frame origin to the client point, which is the point's place in its *parent*. For a
 control sitting directly on the window that reads plausibly and is short by the caption's height; for
@@ -896,8 +1094,9 @@ than for either job, and the probe counts it as what it is.
 A button now reports its press and a text box its edit, which is where this backend was least honest:
 both events existed, nothing ever raised them, and a screenshot of a gallery full of working-looking
 widgets said nothing about it. The button is the easy half — an `NSControl` reports a press by sending
-a selector to a target object, so it gets the same `CocoaAction` the promoted check box, radio button
-and tray item have used all along, one per peer so a button cannot answer for another one. A key
+a selector to a target object, so it gets the `CocoaAction` target every promoted control shares. The
+action carries its sender, and the one map from a view to its peer finds the button by it, so a button
+cannot answer for another one and costs no target or delegate of its own (#1087). A key
 equivalent sends the same action, which is what makes the default button's Return work without a
 second path.
 
@@ -911,6 +1110,18 @@ past what was inserted, and the seam promises where the edit *began* — the onl
 identifies an edit, since the text alone is ambiguous whenever the typed character matches its
 neighbours. That is the same compensation the Win32 peer makes for `EN_CHANGE`, and what a `GtkEntry`
 reports natively.
+
+A peer owns the one reference its view was made with. Whatever a container keeps alive by itself — the
+table in a scroll view, a column, a tracking area, the frame of a group box, a window's content view — is
+handed over as soon as the container has it. Disposing a peer first forgets the view, then takes its
+target, delegate or data source off, removes it from its superview and releases it (#1138); a text box or a
+label that swaps its view does the same with the old one. The release has to wait when the control is
+disposed inside its own event: AppKit goes on using the view after the handler returned, and the handler
+may have turned the loop with `DoEvents` or a dialog. So every callback that can run a handler counts
+itself in `CocoaLifetime`, and what is released meanwhile goes when the count is back at zero, at the next
+turn of the loop. Objects released behind a dialog that was opened from an event therefore live until that
+event ends. This backend turns the loop itself, so it also puts an autorelease pool around each turn; code
+that keeps an object AppKit handed out must retain it.
 
 A key is the one of the three with nowhere to be attached. There is no class to override: a field is
 edited by the window's shared field editor, an object AppKit owns, and a delegate is told about
@@ -1049,6 +1260,12 @@ nothing about — and while it is inside, this application's loop is not, so the
 timer ticks and cross-thread work would stop being drained for as long as the dialog was open. The
 session is the shape that lets the pumping stay in the toolkit's own loop, and that loop drains the
 queue on every turn, which is what a dialog with a timer in it needs.
+
+Timer ticks have a queue of their own beside the posted work, because `WM_TIMER` differs from a posted message in two
+ways an application relies on: one tick of a timer waits at most, and input goes first. All ticks a busy loop missed used
+to run at once, ahead of the keys already waiting, so a handler that moved the focus sent an earlier Enter to the next
+button as well (#1094). A turn now runs one tick of every timer that is due, and only once no key and no mouse button
+waits; in a modal session the session has dispatched those by then. Pointer moves and scrolling do not hold a tick back.
 
 Three things end it, and the order they are asked in is the design. A window closed by the core sets a
 flag; a window closed by its own red button sets nothing, because there is no window delegate on this
@@ -1208,8 +1425,8 @@ twice. A popup is a borderless window whose entire content is one canvas, and in
 An `NSSlider` has no small or large change, and an `NSTextField` no title colour; both are set out
 where they arise, as is the pair of `RichTextBox` limits that come down to Objective-C blocks.
 
-**Written down rather than written.** Nothing. This half of the list is empty, and it is worth saying
-so out loud rather than quietly deleting the heading: everything this backend does not do is now
+**Written down rather than written.** Nothing, and it is worth saying so out loud rather than quietly deleting
+the heading: everything this backend does not do is now
 either something the platform does not have, listed above and argued for, or a limit set out where it
 arises — an `NSSlider`'s step sizes, a drop-down that opens modally, a multiline box with no
 placeholder. One entry on that list is neither: hover is written and works, and what cannot be done is
@@ -1224,6 +1441,161 @@ gallery's "Multiline placeholder (empty)" is blank on macOS and blank on Windows
 GTK does, and is sound there because the toolkit owns that surface's exposure; here the caret, the
 selection and the scroll position all belong to AppKit's layout manager, so the toolkit would be
 putting text where the editor is about to put a caret and neither would know about the other.
+
+## Common dialog options
+
+Every option of the Windows Forms common dialogs exists on every backend (#462). Where a platform's
+dialog has the option, it is that dialog's own; where it has not, the toolkit does the work after the
+dialog answers, and where the option is a Windows shell feature with nothing to stand for elsewhere it
+is kept on Win32 and changes nothing on the other two. **core** below means the check runs in
+`FileDialog` itself (a `MessageBox` prompt or warning); all three backends run it inside their dialog
+through `FileDialogOptions.Validate`, so a refusal — or a `FileOk` handler's `Cancel` — keeps the
+dialog open rather than reopening it.
+
+Win32 shows the shell's `IFileDialog` while `AutoUpgradeEnabled` is set, and the classic
+`GetOpenFileNameW` family when it is off, when `ShowHelp` or `ShowReadOnly` asks for what only the
+classic dialog has (as Windows Forms decides), or on a thread without an apartment (no
+`[STAThread]`). The folder browser is `IFileOpenDialog` with `FOS_PICKFOLDERS`, and
+`SHBrowseForFolderW` with `AutoUpgradeEnabled` off.
+
+| File and folder dialogs | Win32 | GTK 3 | Cocoa |
+| --- | --- | --- | --- |
+| `CheckFileExists`, `CheckPathExists` | `FOS_`/`OFN_FILEMUSTEXIST`, `PATHMUSTEXIST` | core | open panel answers existing items only; core for save |
+| `OverwritePrompt` | `FOS_`/`OFN_OVERWRITEPROMPT` | core | `NSSavePanel` always asks; off cannot silence it |
+| `CreatePrompt`, `CheckWriteAccess` | `FOS_`/`OFN_CREATEPROMPT`, `NOTESTFILECREATE` | core | core |
+| `AddExtension`, `DefaultExt`, `SupportMultiDottedExtensions` | `SetDefaultExtension`/`lpstrDefExt` follow the chosen type; core without a `DefaultExt` | core | core |
+| `ValidateNames` | `FOS_`/`OFN_NOVALIDATE` when off | core | core |
+| `DereferenceLinks` | `FOS_`/`OFN_NODEREFERENCELINKS` when off | core (symbolic links) | `setResolvesAliases:`; core for save |
+| `RestoreDirectory` | core | core | core |
+| `SelectReadOnly` | `FOS_`/`OFN_NOREADONLYRETURN` when off | core | core |
+| `ShowReadOnly`, `ReadOnlyChecked` | classic dialog's read-only box | extra widget check box | accessory view check box |
+| `ShowPreview` | `FOS_FORCEPREVIEWPANEON` | preview pane for images (GdkPixbuf) | Quick Look column preview, always on |
+| `ShowHiddenFiles` | `FOS_`/`OFN_FORCESHOWHIDDEN` | `set_show_hidden` | `setShowsHiddenFiles:` |
+| `ShowHelp`, `HelpRequest` | classic dialog's Help button (`CDN_HELP`) | Help response button | no Help button: no-op |
+| `FileOk` | `IFileDialogEvents::OnFileOk` / `CDN_FILEOK` keep it open | `gtk_dialog_run` again | the panel runs again |
+| `AddToRecent` | `FOS_`/`OFN_DONTADDTORECENT` when off | `GtkRecentManager` | `noteNewRecentDocumentURL:` |
+| `ShowPinnedPlaces` | `FOS_HIDEPINNEDPLACES` / `OFN_EX_NOPLACESBAR` when off | no-op | no-op |
+| `OkRequiresInteraction` | `FOS_OKBUTTONNEEDSINTERACTION` | no-op | no-op |
+| `ClientGuid` (file and folder dialogs) | `IFileDialog::SetClientGuid`; classic dialog: no-op | no-op | no-op |
+| `CustomPlaces` | `IFileDialog::AddPlace` (path or known folder); classic dialog: no-op | shortcut folders (paths, and the user folders of the common known folders) | no-op: the panels' sidebar has no API |
+| `ColorDialog.CustomColors` | `ChooseColorW`'s custom colour slots, written back | no-op: the chooser keeps its own custom colours | no-op: `NSColorPanel` keeps its own |
+| `AutoUpgradeEnabled` | shell vs. classic dialog | no-op | no-op |
+| `ExpandedMode` | `FOS_DEFAULTNOMINIMODE` | no-op (always expanded) | no-op |
+| Folder `Multiselect` → `SelectedPaths` | `FOS_ALLOWMULTISELECT` (classic browser picks one) | `set_select_multiple` | `setAllowsMultipleSelection:` |
+| Folder `InitialDirectory`, `RootFolder` | `SetFolder`; classic: `BFFM_SETSELECTIONW`, `pidlRoot` | start folder; root added to the sidebar | `setDirectoryURL:` |
+| Folder `ShowNewFolderButton` | classic: `BIF_NONEWFOLDERBUTTON`; the shell dialog always offers it | `set_create_folders` | `setCanCreateDirectories:` |
+| Folder `UseDescriptionForTitle` | title | title | panel message |
+
+| Colour and font dialogs | Win32 | GTK 3 | Cocoa |
+| --- | --- | --- | --- |
+| `ColorDialog.FullOpen`, `AllowFullOpen` | `CC_FULLOPEN`, `CC_PREVENTFULLOPEN` | `show-editor`; not allowed, the editor is closed again whenever it opens | `FullOpen` opens the RGB sliders; `AllowFullOpen` off: no-op |
+| `ColorDialog.AnyColor`, `SolidColorOnly` | `CC_ANYCOLOR`, `CC_SOLIDCOLOR` | no-op (true colour) | no-op (true colour) |
+| `ShowHelp`, `HelpRequest` | `CC_`/`CF_SHOWHELP` and the hook | Help response button | no Help button: no-op |
+| `FontDialog.ShowEffects`, `ShowColor`, `Color` | `CF_EFFECTS`, `rgbColors` | Underline/Strikeout check boxes and a colour button below the chooser | the panel's effects, read through `convertAttributes:` |
+| `FontDialog.ShowApply`, `Apply` | `CF_APPLY` and the hook (`WM_CHOOSEFONT_GETLOGFONT`) | Apply response button | the panel applies live: `Apply` fires on every change |
+| `FontDialog.MinSize`, `MaxSize` | `CF_LIMITSIZE` | core clamps the answer | core clamps the answer |
+| `FontDialog.FixedPitchOnly` | `CF_FIXEDPITCHONLY` | chooser filter: monospaced families | a proportional choice is refused and the panel reopens |
+| `FontDialog.FontMustExist` | `CF_FORCEFONTEXIST` | inherent (installed fonts only) | inherent |
+| `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts`, `ScriptsOnly` | `CF_NOSCRIPTSEL`, `CF_NOSIMULATIONS`, `CF_NOVECTORFONTS`, `CF_NOVERTFONTS`, `CF_SCRIPTSONLY` | no-op (GDI font-list concepts) | no-op |
+
+### Dialog owners
+
+| Shown with an owner | Win32 | GTK 3 | Cocoa |
+| --- | --- | --- | --- |
+| Message box | `MessageBoxW`'s owner | transient parent | `NSAlert` sheet |
+| File and folder dialogs | `IFileDialog::Show`, `hwndOwner` | transient parent | `NSOpenPanel`/`NSSavePanel` sheet |
+| Colour and font dialogs | `CHOOSECOLORW`/`CHOOSEFONTW.hwndOwner` | transient parent | child window of the owner: the shared panels cannot be sheets |
+| Print and page setup dialogs | `PRINTDLG(EX)W`/`PAGESETUPDLGW.hwndOwner` | transient parent | `NSPrintPanel`/`NSPageLayout` sheet |
+| Without an owner | no owner; the print dialogs take the active window, as `PrintDlgEx` needs one | no parent | application-modal |
+
+A Cocoa sheet answers through a completion block or a delegate, so the call waits in a modal session on the owner's
+window. Timers and posted work run meanwhile, as they do while a form is shown modally. A dialog shown from
+inside a sheet attaches to that sheet, since AppKit would hold a second sheet of the same window back until the first is
+gone. An owner that is not on screen (hidden, minimized or closed) counts as none.
+
+## Window chrome and window notices
+
+A `Form` asks for more of its window than a size and a title. Which of these each platform can give is
+the table below. "No-op" means the property keeps its value and the window ignores it, because the
+platform has nothing to set.
+
+| Member                                 | **Win32**                                                     | **GTK 3**                                               | **Cocoa**                                              |
+| -------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------ |
+| `ControlBox`                           | drops `WS_SYSMENU` and the caption buttons                    | `gtk_window_set_deletable`; the WM keeps min/max        | removes the closable and miniaturizable style bits     |
+| `HelpButton`, `HelpButtonClicked`      | `WS_EX_CONTEXTHELP`, `SC_CONTEXTHELP`, `WM_HELP`              | no-op: no caption help button                           | no-op                                                  |
+| `Icon`, `ShowIcon`                     | `WM_SETICON`; `ShowIcon` off hides the caption icon           | window icon; `ShowIcon` no-op (no caption icon)         | no-op: an `NSWindow` has no icon                       |
+| `ShowInTaskbar`                        | hidden owner window takes the button away                     | skip-taskbar hint                                       | excluded from the Window menu                          |
+| `SizeGripStyle`                        | `SBS_SIZEGRIP` scroll bar in the corner                       | no-op: GTK 3 removed resize grips                       | no-op                                                  |
+| `TransparencyKey`                      | layered window with `LWA_COLORKEY`                            | no-op: no colour key; input shapes need a mask          | no-op                                                  |
+| `FormScreenCaptureMode`                | `HideContent`: `WDA_MONITOR`; `HideWindow`: `WDA_EXCLUDEFROMCAPTURE`, `WDA_MONITOR` before Windows 10 2004 | no-op | `sharingType`; `HideContent` hides the whole window |
+| `MaximizedBounds`                      | `WM_GETMINMAXINFO`                                            | no-op: the WM places a maximized window                 | no-op                                                  |
+| `FormBorderColor`, `FormCaption*Color` | `DWMWA_BORDER_COLOR`, `_CAPTION_COLOR`, `_TEXT_COLOR`          | no-op: the WM draws the frame                           | no-op                                                  |
+| `FormCornerPreference`                 | `DWMWA_WINDOW_CORNER_PREFERENCE` (Windows 11)                 | no-op                                                   | no-op                                                  |
+| `Activated`, `Deactivate`              | `WM_ACTIVATE`                                                 | `notify::is-active`                                     | `windowDidBecomeKey:` / `windowDidResignKey:`          |
+| `Shown`                                | after the synchronous first paint                             | after the first `draw`                                  | right after the window is ordered front                |
+| `DpiChanged`                           | `WM_DPICHANGED`, cancellable, with the suggested rectangle    | `notify::scale-factor`, whole multiples of 96, no rectangle | `windowDidChangeBackingProperties:`, no rectangle    |
+| `InputLanguageChanging` / `Changed`    | `WM_INPUTLANGCHANGEREQUEST` (cancellable) / `WM_INPUTLANGCHANGE` | not raised: GTK reports no layout switch to a window | not raised                                             |
+
+Three of these depend on a platform version or a session type. The DWM colour and corner attributes
+need Windows 11. Earlier versions refuse the call, and the window keeps its theme. `ShowInTaskbar` on
+GTK is a hint: an X11 window manager honours it, but a Wayland compositor decides for itself and most
+ignore it. On Wayland the toolkit also cannot read a window's position, so nothing on this list can
+place a window either. An owned form never gets its own taskbar button on any platform. WinForms gives
+an owned form one when `ShowInTaskbar` is true, but forcing one on here would also give floating panes
+and dialogs buttons. The Cocoa column compiles and is tested headlessly; it has not been run on a Mac
+yet (#162).
+
+## The end of the session
+
+`FormClosing`/`FormClosed` with `CloseReason.WindowsShutDown` (#1009), and who asks for an ordinary close:
+
+| | Win32 | GTK 3 | Cocoa |
+| --- | --- | --- | --- |
+| The forms are asked | `WM_QUERYENDSESSION`, once however many windows the application has | the session manager's `QueryEndSession` over D-Bus | `applicationShouldTerminate:` while the quit Apple event's `kAEQuitReason` is a log-out, restart or shut-down |
+| `Cancel` | answers `FALSE`: Windows shows the application as blocking the shut-down | `EndSessionResponse(FALSE)`: the desktop lists the application as blocking | `NSTerminateCancel`: macOS calls the log-out off |
+| The forms close | `WM_ENDSESSION` | `EndSession` or `Stop` | `applicationWillTerminate:` |
+| `Application.Run` | returns, unless Windows ends the process first | returns | does not return: AppKit ends the process after `ApplicationExit` |
+| `TaskManagerClosing` | a `WM_CLOSE` that follows neither `SC_CLOSE` nor `Close()`, as Windows Forms reads it | never: a `delete-event` does not say who asked | never |
+
+GTK registers with GNOME's session manager (`org.gnome.SessionManager`, which Cinnamon and MATE provide too) or
+Xfce's while the loop runs, the protocol `GtkApplication` speaks. Two more announce it where those are not reached (#1026):
+
+| | X session protocol (XSMP), KDE Plasma | desktop portal, Flatpak and Snap |
+| --- | --- | --- |
+| Used when | there is no manager on D-Bus and `SESSION_MANAGER` is set | `/.flatpak-info`, `$SNAP` or `GTK_USE_PORTAL=1`; without the portal, the managers on D-Bus |
+| The forms are asked | `SaveYourself` for a shut-down, once the manager grants the interaction | `StateChanged` with `query-end`, on a monitor of `org.freedesktop.portal.Inhibit` |
+| `Cancel` | `InteractDone` with the cancel flag: the log-out is called off | `Inhibit` for the log-out, then `QueryEndResponse`; released when the session goes on |
+| The forms take long | the manager waits | the portal waits about a second: after half a second the log-out is inhibited until the forms agree |
+| The forms close | `Die` | `StateChanged` with `ending` |
+
+XSMP goes through `libSM` and `libICE`, which are loaded only when `SESSION_MANAGER` is set. The application asks not to
+be restarted with the next session. An application without a window hears nothing on Win32, because Windows asks windows. An
+ordinary Quit on macOS (⌘Q, the Dock) terminates at once, without `FormClosing`.
+
+`SessionEndTests` cover the core. `Win32SessionEndTests` send the messages to a real window on Windows,
+`GtkSessionEndTests` run a stand-in session manager and a stand-in portal on a private bus, `GtkXsmpSessionEndTests` a
+manager made of `libSM`'s own manager side, and the macOS probe sends itself the log-out's
+Apple event. No test ends a real session.
+
+## Printing
+
+A `PrintDocument` runs in the core, which records each page's drawing; the backend only plays the
+recordings onto the printer and shows the dialogs (#353). A page unit is a hundredth of an inch on all
+three.
+
+| | Win32 | GTK 3 | Cocoa |
+| --- | --- | --- | --- |
+| Printers | `EnumPrintersW`, `GetDefaultPrinterW` | `gtk_enumerate_printers` | `NSPrinter printerNames` |
+| Job | `CreateDCW`, `StartDocW`/`StartPage`/`EndPage`/`EndDoc` through `Win32Graphics`; `ResetDCW` for a page with its own layout; `AbortDoc` when cancelled | `GtkPrintOperation` over the collected pages through `GtkGraphics`, run when the document ends | the pages drawn into a PDF through `CocoaGraphics`, printed with PDFKit's `NSPrintOperation` |
+| Print to file | the spooler's `FILE:` port or `PrintFileName` | PDF export to `PrintFileName` | the PDF copied to `PrintFileName` |
+| Print dialog | `PrintDlgExW` (`UseEXDialog`) or `PrintDlgW`; like page setup on an STA thread of its own when the UI thread is MTA | `GtkPrintUnixDialog` | `NSPrintPanel` |
+| Page ranges, selection, current page | `PD_*` flags; the classic dialog has no current page | the dialog's ranges, selection and current page | page range and selection; no current page |
+| Copies, collate | `DEVMODEW` | `GtkPrintSettings` | print info |
+| `Duplex` | `DEVMODEW` | `GtkPrintSettings` (long edge is GTK's horizontal) | the printer's own setting |
+| `ShowNetwork` | `PD_NONETWORKBUTTON` when off | no-op | no-op |
+| `ShowHelp` | Help button; its press is not routed back | no-op | no-op |
+| Printer capabilities, trays, resolutions | `DeviceCapabilitiesW` (papers, bins, resolutions, duplex, copies, landscape angle, colour), `TECHNOLOGY` for a plotter; the chosen tray and resolution in the job's `DEVMODEW` | the toolkit's defaults | the toolkit's defaults |
+| Page setup dialog | `PageSetupDlgW` with margins and `MinMargins`, in millimetres with `EnableMetric` in a metric region | `GtkPageSetupUnixDialog`: paper, orientation, printer; no margins | `NSPageLayout`: paper, orientation, printer; no margins |
 
 ## Dragging files out to the operating system
 
@@ -1308,6 +1680,35 @@ Win32 drop-in was verified by feeding the drop target real shell data objects wi
 files on disk (a `string[]`), and one for entries inside a ZIP file as Explorer's compressed-folder view
 exposes them (file descriptors only — a `VirtualFile[]` whose content was read byte-identical in the
 handler). A drop from Outlook itself was not tried.
+
+## Drop descriptions
+
+A drop target describes the drop it would make through `DragEventArgs.DropImageType`, `Message` and
+`MessageReplacementToken` (`"Copy to %1"` with `"Documents"`), as Windows Forms does. The core keeps the
+description for the rest of the target's hover on every backend — the next `DragOver` and the
+`DragDrop` start with it, leaving the target clears it, and a handler setting `Invalid` keeps the
+previous one — and `KeyState` reports the buttons and keys held. Only the shell draws descriptions:
+
+| | **GTK 3** | **Win32** | **Cocoa** |
+| --- | --- | --- | --- |
+| Drag from another application | kept for the handlers only: GTK has no drop description, the source's drag icon stays as it is | written onto the OLE data object as `CFSTR_DROPDESCRIPTION` (with `InShellDragLoop` and `IsShowingText`) and the shell's drag image shown over the window through `IDropTargetHelper`, as Windows Forms does — only once a target set a description; leaving or dropping takes it off. Messages longer than 259 characters are cut | kept for the handlers only: AppKit has no drop description; the badge follows the effect |
+| `KeyState` | the modifier keys at the drop (`gdk_keymap_get_modifier_state`), GTK delivering the final drop only | OLE's `grfKeyState` on every enter, move and drop | the modifier keys at the drop, AppKit delivering the final drop only |
+| In-process drag | kept for the handlers only: an in-process drag shows no drag image (a `TreeView` paints its own) | the same | the same |
+
+Win32 was tested through the drop target's vtable with a data object that stores what `SetData` is given; the
+shell's drawing of the description over a real Explorer drag was not watched yet.
+
+## Drag images
+
+A drag source gives an image to follow the pointer through `DoDragDrop(data, effects, image, cursorOffset,
+useDefaultDragImage)`, and every `GiveFeedback` carries it in `DragImage`, `CursorOffset` and `UseDefaultDragImage`
+for a handler to change. It shows once the drag leaves the window and is handed to the operating system:
+
+| | **GTK 3** | **Win32** | **Cocoa** |
+| --- | --- | --- | --- |
+| Handed-over drag | `gtk_drag_set_icon_pixbuf` with the pointer at the cursor offset; a change made in `GiveFeedback` (GDK's `action-changed`) replaces it | `IDragSourceHelper2::InitializeFromBitmap` on the shell data object before `SHDoDragDrop`, with `DSH_ALLOWDROPDESCRIPTIONTEXT` so a target's drop description still shows, and `UsingDefaultDragImage` as given; a change during the shell's drag is not followed | the first dragging item shows the image, the pointer at the cursor offset; not run on a Mac yet |
+| `UseDefaultDragImage` | ignored | the shell's default 96 × 96 frame | ignored |
+| In-process drag | no drag image, the drag cursors only | the same | the same |
 
 ## How the screenshots are produced
 

@@ -4,7 +4,7 @@ using Hawkynt.NativeForms.Tests.Fakes;
 namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
-/// <see cref="Button.FlatStyle"/> (PRD §7.3): the two styles a platform button can express keep the
+/// <see cref="ButtonBase.FlatStyle"/> (PRD §7.3): the two styles a platform button can express keep the
 /// widget, the two it cannot are painted (PRD §12), and the painted pair differ where their names say
 /// they do — a flat face carries no frame, a popup face grows one under the pointer.
 /// </summary>
@@ -18,14 +18,15 @@ internal sealed class ButtonFlatStyleTests {
     return backend.Created.OfType<HeadlessCanvasPeer>().Single();
   }
 
-  private static Button New(FlatStyle style) => new() { Bounds = new(0, 0, 100, 28), Text = "Go", FlatStyle = style };
+  /// <summary>A button that does not take the initial focus, which would make it the form's default button and frame it (UpdateDefaultButton).</summary>
+  private static Button New(FlatStyle style) => new() { Bounds = new(0, 0, 100, 28), Text = "Go", FlatStyle = style, TabStop = false };
 
   /// <summary>
   /// Whether the painted face drew the button frame — the outline around the whole face, told apart
   /// from the focus ring, which is a rectangle too but inset.
   /// </summary>
   private static bool Framed(List<string> operations)
-      => operations.Any(static op => (op.StartsWith("rect ") || op.StartsWith("round ")) && op.Contains(" 0,0,99,27"));
+      => operations.Any(static op => (op.StartsWith("rect ") || op.StartsWith("round ")) && op.Contains(" 0,0,100,28"));
 
   [Test]
   public void Standard_and_System_keep_the_platform_button() {

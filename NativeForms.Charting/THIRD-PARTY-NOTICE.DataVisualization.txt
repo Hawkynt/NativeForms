@@ -1,0 +1,37 @@
+ChartPalettes.cs copies the colour tables of the Windows Forms chart palettes — BrightPastel,
+Bright, Pastel, Grayscale, Excel, Light, EarthTones, SemiTransparent, Berry, Chocolate, Fire and
+SeaGreen — from
+System.Windows.Forms.DataVisualization, https://github.com/dotnet/winforms-datavisualization
+(src/System.Windows.Forms.DataVisualization/Utilities/ColorPalette.cs), under the following
+licence, so a chart imported from Windows Forms keeps its colours. The chart model's member names,
+the label keywords (#VALY, #PERCENT, …) and the order of a stock point's values follow the same
+library's public API; Chart.AxisLabels.cs tries the looks of crowded axis labels in the order of that library's
+Axis (General/Axis.cs); ChartBorderSkin.cs takes the insets, corners and shades of the border skins from its
+EmbossBorder and EmbedBorder (Borders3D); ChartIntervals.cs takes the automatic distances and the alignment of dates from AxisScale and
+ChartHelper; ChartLook.cs shades bars and PieRenderer.cs pies as its ChartGraphics does; ChartScaleBreaks.cs finds the breaks of an axis as its AxisScaleBreakStyle;
+Chart.Annotations.cs and ChartAnnotations.cs place annotations and ChartAnnotationShapes.cs shapes callouts as its Annotation classes, with the curves of its cloud; the rest of the layout, the renderers and the theme palette are this
+repository's own.
+
+### The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

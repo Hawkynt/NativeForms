@@ -35,7 +35,7 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
   /// <summary>NSBackingStoreBuffered.</summary>
   private const nint _Buffered = 2;
 
-  private readonly nint _window;
+  private nint _window;
   private Rectangle _bounds = new(0, 0, 400, 300);
   private nint _style = _Titled | _Closable | _Miniaturizable | _Resizable;
 
@@ -59,13 +59,16 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
   private bool _maximizeBox = true;
 
   /// <summary>The window's delegate, which reports its moves and resizes (#162).</summary>
-  private readonly nint _delegate;
+  private nint _delegate;
 
   /// <summary>The user's move or resize in flight, if any (#162).</summary>
   private CocoaMoveSizeGesture _gesture;
 
   /// <summary>Set while <see cref="SetBounds"/> moves the window, so its own move is not reported back as the user's.</summary>
   private bool _settingBounds;
+
+  /// <summary>The window state the form last heard, read back from <c>isMiniaturized</c>/<c>isZoomed</c>.</summary>
+  private FormWindowState _windowState;
 
   /// <summary>The windows with a gesture in flight, which the event loop polls for its end.</summary>
   private static readonly List<CocoaWindowPeer> _gestures = [];
@@ -107,10 +110,14 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
     // coordinates its children were laid out in. The same view is the external file-drop destination.
     if (_window != 0 && CocoaCanvasPeer.CreateFlippedView() is var content && content != 0) {
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setContentView:"), content);
+      CocoaLifetime.HandOver(content);
       CocoaExternalDrop.Attach(content, this);
+      _contents[content] = this;
     }
 
     _delegate = CocoaWindowDelegate.Attach(_window, this);
+    if (_window != 0)
+      _backingScale = CocoaRuntime.SendDouble(_window, CocoaRuntime.sel_registerName("backingScaleFactor"));
   }
 
   /// <summary>The window handle, for the parts of the backend that message it directly.</summary>
@@ -130,6 +137,21 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
   public event EventHandler<FormWindowState>? WindowStateChanged;
   public event EventHandler? MoveSizeStarted;
   public event EventHandler? MoveSizeEnded;
+  public event EventHandler? Activated;
+  public event EventHandler? Deactivated;
+  public event EventHandler<DpiChangedEventArgs>? DpiChanged;
+
+  /// <summary>Whether the caption keeps its buttons (<c>ControlBox</c>); off, the style mask loses them.</summary>
+  private bool _controlBox = true;
+
+  /// <summary>The style mask the border style asks for, before <see cref="_controlBox"/> takes the buttons away.</summary>
+  private nint _borderMask = _Titled | _Closable | _Miniaturizable | _Resizable;
+
+  /// <summary>The backing scale as last seen, so a change can report the old DPI.</summary>
+  private double _backingScale;
+
+  /// <summary>Waits for the window to be ordered front (<see cref="InvokeWhenPainted"/>).</summary>
+  private Action? _whenShown;
 
   /// <summary>The main screen's height, which is the axis every flip turns around.</summary>
   private static double ScreenHeight => CocoaNative.CGDisplayPixelsHigh(CocoaNative.CGMainDisplayID());
@@ -192,6 +214,17 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
       case CocoaWindowNotice.DidResize:
         this.SyncFrame();
         break;
+      case CocoaWindowNotice.DidBecomeKey:
+        if (!CocoaPopupPeer.KeyReturnedTo(_window))
+          Activated?.Invoke(this, EventArgs.Empty);
+        break;
+      case CocoaWindowNotice.DidResignKey:
+        if (!CocoaPopupPeer.IsTakingKeyFrom(_window))
+          Deactivated?.Invoke(this, EventArgs.Empty);
+        break;
+      case CocoaWindowNotice.DidChangeBackingProperties:
+        this.OnBackingScaleChanged();
+        break;
     }
   }
 
@@ -214,7 +247,25 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
       return;
 
     _bounds = actual;
+    this.SyncWindowState();
     BoundsChangedByUser?.Invoke(this, actual);
+  }
+
+  /// <summary>
+  /// Reports a minimize, zoom or un-zoom before the frame it moved the window to, so the form keeps the frame it
+  /// had as its restore bounds. AppKit counts a window the user sized to fill the screen as zoomed, too.
+  /// </summary>
+  private void SyncWindowState() {
+    var state = CocoaRuntime.SendBool(_window, CocoaRuntime.sel_registerName("isMiniaturized"))
+        ? FormWindowState.Minimized
+        : CocoaRuntime.SendBool(_window, CocoaRuntime.sel_registerName("isZoomed"))
+            ? FormWindowState.Maximized
+            : FormWindowState.Normal;
+    if (state == _windowState)
+      return;
+
+    _windowState = state;
+    WindowStateChanged?.Invoke(this, state);
   }
 
   private void StartGesture() {
@@ -248,6 +299,21 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
   }
 
   /// <summary>Offers an event the loop is about to dispatch: a left mouse-up ends every gesture in flight. Never consumes it.</summary>
+  /// <summary>
+  /// F1 at the top level, before the first responder sees it: a native button or list keeps its keys to
+  /// itself, so this is the one place help can be requested for every control. Returns whether the
+  /// window's form consumed it; one nobody took is dispatched as usual.
+  /// </summary>
+  internal static bool InterceptHelp(nint theEvent) {
+    // NSEventTypeKeyDown.
+    if (theEvent == 0 || CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type")) != 10
+        || CocoaCanvasPeer.KeyOf(theEvent) != Keys.F1 || CocoaCanvasPeer.ModifiersOf(theEvent) != KeyModifiers.None)
+      return false;
+
+    var window = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("window"));
+    return window != 0 && Form.FromNativeWindow(window)?.ProcessHelpKey() == true;
+  }
+
   internal static void ObserveEvent(nint theEvent) {
     if (_gestures.Count == 0 || theEvent == 0)
       return;
@@ -279,17 +345,51 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
     CocoaNative.CFRelease(title);
   }
 
-  public void SetVisible(bool visible) {
+  public void SetVisible(bool visible) => this.SetVisible(visible, activate: true);
+
+  /// <inheritdoc/>
+  /// <remarks><c>orderFront:</c> instead of <c>makeKeyAndOrderFront:</c>: the window comes up without becoming key.</remarks>
+  public void ShowWithoutActivation() => this.SetVisible(true, activate: false);
+
+  private void SetVisible(bool visible, bool activate) {
     if (_window == 0)
       return;
 
-    if (visible)
-      CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("makeKeyAndOrderFront:"), 0);
-    else
+    if (visible) {
+      CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName(activate ? "makeKeyAndOrderFront:" : "orderFront:"), 0);
+      if (_whenShown is { } action) {
+        _whenShown = null;
+        action();
+      }
+    } else
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("orderOut:"), 0);
   }
 
+  /// <summary>
+  /// AppKit draws an ordered-front window at the end of the run-loop pass, so "painted" is "ordered front": the
+  /// action runs now when the window is on screen, otherwise when it is next shown (a modal session shows it).
+  /// </summary>
+  public void InvokeWhenPainted(Action action) {
+    if (_window != 0 && !CocoaRuntime.SendBool(_window, CocoaRuntime.sel_registerName("isVisible"))) {
+      _whenShown = action;
+      return;
+    }
+
+    action();
+  }
+
   public void Show() => this.SetVisible(true);
+
+  /// <inheritdoc/>
+  /// <remarks><c>activateIgnoringOtherApps:</c> on the application, then <c>makeKeyAndOrderFront:</c> on the window.</remarks>
+  public void Activate() {
+    if (_window == 0)
+      return;
+    var app = CocoaRuntime.SendToClass("NSApplication", "sharedApplication");
+    if (app != 0)
+      CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("activateIgnoringOtherApps:"), true);
+    CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("makeKeyAndOrderFront:"), 0);
+  }
 
   public void Close() {
     // Once. The core closes a form and then disposes its peer tree, and disposal closes too, so a
@@ -304,7 +404,13 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
 
     if (_window != 0) {
       CocoaWindowDelegate.Detach(_window, _delegate);
-      CocoaExternalDrop.Forget(CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView")));
+      _delegate = 0;
+      var content = CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView"));
+      CocoaExternalDrop.Forget(content);
+      CocoaCursor.Forget(content, this);
+      _backgrounds.TryRemove(content, out _);
+      _contents.TryRemove(content, out _);
+      CocoaChildOrder.Forget(content);
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("close"));
     }
 
@@ -318,13 +424,19 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
   }
 
   public void SetBorderStyle(FormBorderStyle borderStyle) {
-    _style = borderStyle switch {
+    _borderMask = borderStyle switch {
       FormBorderStyle.None => _Borderless,
       FormBorderStyle.FixedSingle or FormBorderStyle.FixedDialog or FormBorderStyle.FixedToolWindow
           => _Titled | _Closable,
       _ => _Titled | _Closable | _Miniaturizable | _Resizable,
     };
 
+    this.ApplyStyleMask();
+  }
+
+  /// <summary>Writes the style mask: the border style's, without the closable and miniaturizable buttons while the control box is off.</summary>
+  private void ApplyStyleMask() {
+    _style = _controlBox ? _borderMask : _borderMask & ~(_Closable | _Miniaturizable);
     if (_window == 0)
       return;
 
@@ -332,7 +444,45 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
     this.ApplyCaptionButtons();
   }
 
+  /// <inheritdoc/>
+  /// <remarks>The traffic lights go with it: the close and minimize buttons leave the style mask, and the zoom button is greyed.</remarks>
+  public void SetControlBox(bool visible) {
+    _controlBox = visible;
+    this.ApplyStyleMask();
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>A window has no Dock entry of its own, so the nearest list a window can leave is the Window menu.</remarks>
+  public void SetShowInTaskbar(bool visible) {
+    if (_window != 0)
+      CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setExcludedFromWindowsMenu:"), !visible);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>NSWindowSharingNone</c> keeps the window out of captures; AppKit cannot black out only the content,
+  /// so <see cref="ScreenCaptureMode.HideContent"/> hides it as well.</remarks>
+  public void SetScreenCaptureMode(ScreenCaptureMode mode) {
+    if (_window != 0)
+      CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setSharingType:"), mode == ScreenCaptureMode.Allow ? (nint)1 : 0);
+  }
+
+  /// <summary><c>windowDidChangeBackingProperties:</c>: reports the new scale as a DPI change. AppKit keeps the window's size in points itself.</summary>
+  private void OnBackingScaleChanged() {
+    if (_window == 0)
+      return;
+
+    var scale = CocoaRuntime.SendDouble(_window, CocoaRuntime.sel_registerName("backingScaleFactor"));
+    if (scale <= 0 || scale == _backingScale)
+      return;
+
+    var old = _backingScale > 0 ? _backingScale : 1d;
+    _backingScale = scale;
+    DpiChanged?.Invoke(this, new DpiChangedEventArgs((int)Math.Round(96 * old), (int)Math.Round(96 * scale), Rectangle.Empty));
+  }
+
   public void SetWindowState(FormWindowState state) {
+    var previous = _windowState;
+    _windowState = state;
     if (_window == 0)
       return;
 
@@ -341,10 +491,18 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
         CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("miniaturize:"), 0);
         break;
       case FormWindowState.Maximized:
-        CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("zoom:"), 0);
+        if (!CocoaRuntime.SendBool(_window, CocoaRuntime.sel_registerName("isZoomed")))
+          CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("zoom:"), 0);
         break;
       default:
-        CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("deminiaturize:"), 0);
+        // Only a window that is in the Dock or on its way there: the window server answers later, and AppKit then
+        // brings the window to the front whatever became of it, so a form closed at once would come back (#1138).
+        if (previous == FormWindowState.Minimized || CocoaRuntime.SendBool(_window, CocoaRuntime.sel_registerName("isMiniaturized")))
+          CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("deminiaturize:"), 0);
+
+        // zoom: toggles, so a zoomed window goes back to the frame it had.
+        if (CocoaRuntime.SendBool(_window, CocoaRuntime.sel_registerName("isZoomed")))
+          CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("zoom:"), 0);
         break;
     }
   }
@@ -357,6 +515,76 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
   public void SetOpacity(double opacity) {
     if (_window != 0)
       CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("setAlphaValue:"), opacity);
+  }
+
+  /// <summary>The windows painting a background image, by content view: what the content view's
+  /// <c>drawRect:</c> asks, since that view is a bare canvas-class view with no canvas behind it.</summary>
+  private static readonly System.Collections.Concurrent.ConcurrentDictionary<nint, CocoaWindowPeer> _backgrounds = new();
+
+  private IImage? _backgroundImage;
+  private ImageLayout _backgroundLayout;
+  private Rectangle _backgroundArea;
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Painted by the content view's own <c>drawRect:</c>, which AppKit runs before the subviews, over
+  /// the window's background colour. A view that draws itself is redrawn whole when the window
+  /// resizes, so a stretched or zoomed image follows the size.
+  /// </remarks>
+  public void SetBackgroundImage(IImage? image, ImageLayout layout) {
+    _backgroundImage = image;
+    _backgroundLayout = layout;
+    var content = _window == 0 ? 0 : CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView"));
+    if (content == 0)
+      return;
+
+    if (image is null)
+      _backgrounds.TryRemove(content, out _);
+    else
+      _backgrounds[content] = this;
+
+    CocoaRuntime.SendVoid(content, CocoaRuntime.sel_registerName("setNeedsDisplay:"), true);
+  }
+
+  /// <inheritdoc/>
+  public void SetBackgroundImageArea(Rectangle area) {
+    if (_backgroundArea == area)
+      return;
+
+    _backgroundArea = area;
+    var content = _window == 0 || _backgroundImage is null ? 0 : CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView"));
+    if (content != 0)
+      CocoaRuntime.SendVoid(content, CocoaRuntime.sel_registerName("setNeedsDisplay:"), true);
+  }
+
+  /// <summary>The window behind each content view, which the view's own <c>scrollWheel:</c> asks.</summary>
+  private static readonly System.Collections.Concurrent.ConcurrentDictionary<nint, CocoaWindowPeer> _contents = new();
+
+  /// <inheritdoc/>
+  public event EventHandler<MouseEventArgs>? MouseWheel;
+
+  /// <summary>
+  /// Raises <see cref="MouseWheel"/> for the window whose content view is <paramref name="view"/>: a turn over the
+  /// client area, or one a control in it passed up the responder chain. <see langword="false"/> for any other view.
+  /// </summary>
+  internal static bool RaiseWheel(nint view, MouseEventArgs e) {
+    if (!_contents.TryGetValue(view, out var window))
+      return false;
+
+    window.MouseWheel?.Invoke(window, e);
+    return true;
+  }
+
+  /// <summary>Paints the background image of the window whose content view is <paramref name="view"/>; <see langword="false"/> when it has none.</summary>
+  internal static bool DrawBackground(nint view, nint context) {
+    if (!_backgrounds.TryGetValue(view, out var window) || window._backgroundImage is not { } image)
+      return false;
+
+    var frame = CocoaRuntime.SendRect(view, CocoaRuntime.sel_registerName("bounds"));
+    var bounds = new Rectangle(0, 0, (int)Math.Ceiling(frame.Width), (int)Math.Ceiling(frame.Height));
+    using var graphics = new CocoaGraphics(context);
+    BackgroundImageRenderer.Paint(graphics, image, window._backgroundLayout, window._backgroundArea.IsEmpty ? bounds : window._backgroundArea, bounds);
+    return true;
   }
 
   /// <inheritdoc/>
@@ -383,7 +611,7 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
   /// </remarks>
   public void SetCursor(Cursor cursor) {
     if (_window != 0)
-      CocoaCursor.Apply(CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView")), cursor);
+      CocoaCursor.Apply(CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView")), cursor, this);
   }
 
   /// <inheritdoc/>
@@ -428,6 +656,12 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
 
   public void SetFont(Font font) { }
 
+  /// <summary>The form this window realizes.</summary>
+  private Control? _owner;
+
+  /// <inheritdoc/>
+  public void AttachAccessible(Control owner) => _owner = owner;
+
   /// <summary>
   /// Puts a child's view into the window's content view, which is what makes it appear at all.
   /// </summary>
@@ -436,8 +670,11 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
       return;
 
     var content = CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView"));
-    if (content != 0)
-      CocoaRuntime.SendVoid(content, CocoaRuntime.sel_registerName("addSubview:"), view);
+    if (content == 0)
+      return;
+
+    CocoaChildOrder.Follow(content, _owner);
+    CocoaRuntime.SendVoid(content, CocoaRuntime.sel_registerName("addSubview:"), view);
   }
 
   /// <inheritdoc/>
@@ -495,8 +732,8 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
 
   /// <summary>Pushes both caption flags onto the window's own buttons.</summary>
   private void ApplyCaptionButtons() {
-    SetButtonEnabled(_window, _MiniaturizeButton, _minimizeBox);
-    SetButtonEnabled(_window, _ZoomButton, _maximizeBox);
+    SetButtonEnabled(_window, _MiniaturizeButton, _minimizeBox && _controlBox);
+    SetButtonEnabled(_window, _ZoomButton, _maximizeBox && _controlBox);
   }
 
   /// <summary>
@@ -551,7 +788,18 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
 
   public void SetQuitsOnClose(bool quits) => _quitsOnClose = quits;
 
-  public void Dispose() => this.Close();
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The peer owns the window, which takes its content view along (#1138). A window closed by a button of its own is
+  /// still sending that button's event, and the release waits for it.
+  /// </remarks>
+  public void Dispose() {
+    this.Close();
+    var window = _window;
+    _window = 0;
+    CocoaPopupPeer.WindowGone(window);
+    CocoaLifetime.Release(window);
+  }
 
   /// <summary>Keeps the compiler from warning that these are never raised while AppKit events are pending.</summary>
   private void Unused() {
@@ -561,6 +809,5 @@ internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegat
     PointerMove?.Invoke(this, new(MouseButtons.None, 0, 0, 0));
     ContextMenuRequested?.Invoke(this, new(Point.Empty));
     CloseRequested?.Invoke(this, new());
-    WindowStateChanged?.Invoke(this, FormWindowState.Normal);
   }
 }

@@ -408,10 +408,10 @@ public sealed class DesignWorkspace : IDisposable {
     var properties = options.Properties?.ToDictionary(p => p.Key, p => p.Value) ?? [];
     var workspace = MSBuildWorkspace.Create(properties);
     List<string> diagnostics = [];
-    workspace.WorkspaceFailed += (_, e) => {
+    _ = workspace.RegisterWorkspaceFailedHandler(e => {
       lock (diagnostics)
         diagnostics.Add(e.Diagnostic.Message);
-    };
+    });
 
     try {
       var watch = Stopwatch.StartNew();

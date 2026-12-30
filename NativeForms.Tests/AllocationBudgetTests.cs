@@ -1,5 +1,6 @@
 using Hawkynt.NativeForms;
 using Hawkynt.NativeForms.ComponentModel;
+using Hawkynt.NativeForms.Tests.Fakes;
 
 namespace Hawkynt.NativeForms.Tests;
 
@@ -45,6 +46,25 @@ internal sealed class AllocationBudgetTests {
     Assert.That(perControl, Is.LessThan(768), $"~{perControl:F0} bytes/control");
   }
 
+  [Test]
+  public void Reading_an_attached_value_that_was_never_set_allocates_nothing() {
+    // #512: a compatibility package's stateful extension property on 10 000 controls that never set it.
+    var property = new AttachedProperty<bool>();
+    var controls = new Control[10_000];
+    for (var i = 0; i < controls.Length; ++i)
+      controls[i] = new Button();
+
+    var set = 0;
+    var bytes = Measure(() => {
+      foreach (var control in controls)
+        if (property.Get(control))
+          ++set;
+    });
+
+    Assert.That(bytes, Is.Zero);
+    Assert.That(set, Is.Zero);
+  }
+
   /// <summary>Measures the per-instance construction cost of one control class.</summary>
   private static double PerInstance(Func<Control> factory) {
     var sink = new Control[_Count];
@@ -56,9 +76,42 @@ internal sealed class AllocationBudgetTests {
     return (double)bytes / _Count;
   }
 
+  /// <summary>#439: the scroll state (offset, margin, minimum size, bars) is one lazily made part, so a
+  /// panel that never scrolls stays a plain owner-drawn surface.</summary>
+  [Test]
+  public void Panel_construction_stays_within_the_owner_drawn_budget() {
+    var perControl = PerInstance(static () => new Panel());
+
+    Assert.That(perControl, Is.LessThan(768), $"~{perControl:F0} bytes/control");
+  }
+
   [Test]
   public void IconLabel_construction_stays_within_the_owner_drawn_budget() {
     var perControl = PerInstance(static () => new IconLabel());
+
+    Assert.That(perControl, Is.LessThan(768), $"~{perControl:F0} bytes/control");
+  }
+
+  [Test]
+  public void Splitter_construction_stays_within_the_owner_drawn_budget() {
+    var perControl = PerInstance(static () => new Splitter());
+
+    Assert.That(perControl, Is.LessThan(768), $"~{perControl:F0} bytes/control");
+  }
+
+  [Test]
+  public void Chart_construction_stays_within_the_owner_drawn_budget() {
+    // The series, areas, legends and titles collections, the implicit area and every layout buffer are
+    // created on first use, so an empty chart costs no more than any other single-surface control.
+    var perControl = PerInstance(static () => new Hawkynt.NativeForms.Charting.Chart());
+
+    Assert.That(perControl, Is.LessThan(768), $"~{perControl:F0} bytes/control");
+  }
+
+  [Test]
+  public void DiagramControl_construction_stays_within_the_owner_drawn_budget() {
+    // The collections, the scene, the legend and the animation are created on first use.
+    var perControl = PerInstance(static () => new Hawkynt.NativeForms.Diagrams.DiagramControl());
 
     Assert.That(perControl, Is.LessThan(768), $"~{perControl:F0} bytes/control");
   }
@@ -203,10 +256,10 @@ internal sealed class AllocationBudgetTests {
     for (var i = 0; i < _Count; ++i)
       list.Add(i);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    list.Add(1);
-    list.Add(2);
-    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    var bytes = AllocationMeter.Measure(() => {
+      list.Add(1);
+      list.Add(2);
+    }, 1, warmups: 0);
 
     // The null-conditional in OnListChanged must short-circuit before the event args are
     // constructed, so appends without a subscriber allocate nothing at all.
@@ -263,6 +316,21 @@ internal sealed class AllocationBudgetTests {
       Assert.That(group, Is.LessThan(256), $"RibbonGroup ~{group:F0} bytes");
       Assert.That(button, Is.LessThan(baseline + 16), $"RibbonButton ~{button:F0} bytes vs ToolStripButton ~{baseline:F0}");
       Assert.That(toggle, Is.LessThan(baseline + 32), $"RibbonToggleButton ~{toggle:F0} bytes vs ToolStripButton ~{baseline:F0}");
+    });
+  }
+
+  [Test]
+  public void Strip_items_keep_their_settings_out_of_line_until_set() {
+    // Display style, alignment, margins, merge settings, colours and the rest live in one lazy part:
+    // a plain toolbar button pays for none of them, and its first non-default setting pays once.
+    var button = MeasurePerInstance(static () => new ToolStripButton("Paste"));
+    var styled = MeasurePerInstance(static () => new ToolStripButton("Paste") { DisplayStyle = ToolStripItemDisplayStyle.Image });
+    var strip = MeasurePerInstance(static () => new ToolStrip());
+
+    Assert.Multiple(() => {
+      Assert.That(button, Is.LessThan(192), $"ToolStripButton ~{button:F0} bytes");
+      Assert.That(styled, Is.LessThan(button + 320), $"styled ToolStripButton ~{styled:F0} bytes");
+      Assert.That(strip, Is.LessThan(768), $"ToolStrip ~{strip:F0} bytes");
     });
   }
 

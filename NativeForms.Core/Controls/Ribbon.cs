@@ -272,7 +272,7 @@ public partial class Ribbon : OwnerDrawnControl {
     return false;
 
     static bool TryFire(RibbonItem item, Keys keyData) {
-      if (item.ShortcutKeys != keyData || !item.Visible || !item.Enabled)
+      if (item.ShortcutKeys != keyData || !item.Available || !item.Enabled)
         return false;
 
       item.PerformClick();
@@ -449,7 +449,7 @@ public partial class Ribbon : OwnerDrawnControl {
     count = 0;
     isLarge = false;
     var items = group.Items;
-    while (cursor < items.Count && (items[cursor] is not RibbonItem || !items[cursor].Visible))
+    while (cursor < items.Count && (items[cursor] is not RibbonItem || !items[cursor].Available))
       ++cursor;
 
     if (cursor >= items.Count)
@@ -465,7 +465,7 @@ public partial class Ribbon : OwnerDrawnControl {
 
     var width = 0;
     while (cursor < items.Count && count < _SmallRowsPerColumn) {
-      if (items[cursor] is not RibbonItem item || !item.Visible) {
+      if (items[cursor] is not RibbonItem item || !item.Available) {
         ++cursor;
         continue;
       }
@@ -1198,7 +1198,7 @@ public partial class Ribbon : OwnerDrawnControl {
           contentHeight, captionHeight, RibbonSurface.TabFlyout);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width, size.Height));
   }
 
   /// <summary>Paints a recessed placeholder box where a hosted control would sit, so the flyout
@@ -1213,7 +1213,7 @@ public partial class Ribbon : OwnerDrawnControl {
       return;
 
     g.FillRectangle(theme.HeaderBackground, box);
-    g.DrawRectangle(theme.Border, new Rectangle(box.X, box.Y, box.Width - 1, box.Height - 1));
+    g.DrawRectangle(theme.Border, box);
   }
 
   // --- The Table grid picker --------------------------------------------------------------------
@@ -1399,7 +1399,7 @@ public partial class Ribbon : OwnerDrawnControl {
     if (bounds.Width <= 0 || bounds.Height <= 0)
       return;
 
-    g.DrawRectangle(theme.Border, new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+    g.DrawRectangle(theme.Border, bounds);
 
     var captionRect = new Rectangle(bounds.X + 1, bounds.Bottom - captionHeight - 1, bounds.Width - 2, captionHeight);
     g.FillRectangle(theme.HeaderBackground, captionRect);
@@ -1473,17 +1473,20 @@ public partial class Ribbon : OwnerDrawnControl {
   private void PaintItem(IGraphics g, ITheme theme, RibbonItem item, bool pressed, bool hovered, Rectangle bounds, bool isLarge) {
     var isChecked = item is RibbonToggleButton { Checked: true };
 
-    if (pressed)
+    // A checked chip is a selection: its fill and its caption are the theme's selection pair, so the
+    // caption contrasts with the chip under any theme.
+    var selected = pressed || isChecked;
+    if (selected)
       GlyphRenderer.FillSelection(g, theme, bounds);
-    else if (hovered || isChecked)
+    else if (hovered)
       g.FillRectangle(theme.HeaderBackground, bounds);
 
     if (isChecked)
-      g.DrawRectangle(theme.Accent, new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+      g.DrawRectangle(theme.Accent, bounds);
 
-    var textColor = !item.Enabled ? theme.DisabledText : pressed ? theme.SelectionText : theme.ControlText;
+    var textColor = !item.Enabled ? theme.DisabledText : selected ? theme.SelectionText : theme.ControlText;
     var iconEdge = isLarge ? this.LargeIconSize : this.SmallIconSize;
-    var icon = item.ResolveImage(this.Backend, IconPlacement.DeviceSize(g, new Size(iconEdge, iconEdge)), theme, pressed ? ImageDrawState.Selected : ImageDrawState.Normal);
+    var icon = item.ResolveImage(this.Backend, IconPlacement.DeviceSize(g, new Size(iconEdge, iconEdge)), theme, selected ? ImageDrawState.Selected : ImageDrawState.Normal);
     var font = theme.DefaultFont;
 
     if (isLarge) {

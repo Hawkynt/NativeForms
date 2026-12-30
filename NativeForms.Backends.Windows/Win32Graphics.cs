@@ -19,7 +19,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// does on GTK; rectangles, horizontal and vertical lines and text stay on GDI, pixel-exact. When
 /// GDI+ cannot be started the GDI drawing stays as the fallback, with hard edges.
 /// </remarks>
-internal sealed partial class Win32Graphics : IGraphics {
+internal sealed partial class Win32Graphics : IGraphics, IDisposable {
   /// <summary>The cache ceiling; reaching it flushes everything (a paint immediately re-primes the
   /// handful of theme entries, so the flush is a rare, cheap safety valve against unbounded growth).</summary>
   private const int _CacheLimit = 64;
@@ -34,6 +34,34 @@ internal sealed partial class Win32Graphics : IGraphics {
 
   /// <summary>Wraps a paint device context, caching its vertical DPI for font sizing.</summary>
   public Win32Graphics(nint hdc) => this.Bind(hdc);
+
+  /// <summary>Wraps a device context that paints at <paramref name="dpi"/> rather than at its own <c>LOGPIXELSY</c>.</summary>
+  internal Win32Graphics(nint hdc, int dpi) {
+    this.Bind(hdc);
+    this._dpi = dpi > 0 ? dpi : this._dpi;
+  }
+
+  /// <summary>The window whose device context this holds, outside a paint (<see cref="ForWindow"/>); 0 for a borrowed one.</summary>
+  private nint _window;
+
+  /// <summary>
+  /// Draws on <paramref name="hwnd"/>'s client area outside its paint, on the window's own device context (<c>GetDC</c>),
+  /// which <see cref="Dispose"/> releases; <see langword="null"/> when Windows hands out none.
+  /// </summary>
+  internal static Win32Graphics? ForWindow(nint hwnd) {
+    var hdc = hwnd == 0 ? 0 : NativeMethods.GetDC(hwnd);
+    return hdc == 0 ? null : new Win32Graphics(hdc) { _window = hwnd };
+  }
+
+  /// <summary>Releases the window's device context taken by <see cref="ForWindow"/>; a borrowed paint DC is left alone.</summary>
+  public void Dispose() {
+    if (this._window == 0)
+      return;
+
+    NativeMethods.ReleaseDC(this._window, this._hdc);
+    this._window = 0;
+    this._hdc = 0;
+  }
 
   /// <summary>The device context painted into.</summary>
   internal nint Hdc => this._hdc;
@@ -329,6 +357,93 @@ internal sealed partial class Win32Graphics : IGraphics {
   }
 
   /// <inheritdoc/>
+  public unsafe void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.Length < 3 || color.A == 0)
+      return;
+
+    var graphics = Win32Smooth.Begin(this._hdc, stroke: false);
+    if (graphics == 0) {
+      Strokes.FillPath(this, color, points, figureLengths, fillMode);
+      return;
+    }
+
+    var mode = fillMode == FillMode.Alternate ? NativeMethods.FillModeAlternate : NativeMethods.FillModeWinding;
+    var brush = Win32Smooth.Brush(color);
+    if (brush != 0 && NativeMethods.GdipCreatePath(mode, out var path) == 0) {
+      fixed (Point* first = points) {
+        var offset = 0;
+        foreach (var length in figureLengths) {
+          var count = Math.Min(Math.Max(length, 0), points.Length - offset);
+          if (count >= 3)
+            NativeMethods.GdipAddPathPolygonI(path, first + offset, count);
+          offset += count;
+          if (offset >= points.Length)
+            break;
+        }
+      }
+
+      NativeMethods.GdipFillPath(graphics, brush, path);
+      NativeMethods.GdipDeletePath(path);
+    }
+
+    if (brush != 0)
+      Win32Smooth.Release(brush);
+    Win32Smooth.End(graphics);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// A GDI+ texture brush over the pattern's own pixels (pinned for the call, never copied on the managed
+  /// heap), under the pattern's transform and with its wrap mode, which has GDI+'s values. Without GDI+ the
+  /// default fills it from rectangles.
+  /// </remarks>
+  public unsafe void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.Length < 3)
+      return;
+
+    var graphics = Win32Smooth.Begin(this._hdc, stroke: false);
+    if (graphics == 0) {
+      Patterns.FillPath(this, pattern, points, figureLengths, fillMode);
+      return;
+    }
+
+    var m = pattern.Transform;
+    fixed (int* pixels = pattern.Argb)
+    fixed (Point* first = points) {
+      if (NativeMethods.GdipCreateBitmapFromScan0(pattern.Width, pattern.Height, pattern.Width * 4, NativeMethods.PixelFormat32bppARGB, pixels, out var bitmap) == 0) {
+        if (NativeMethods.GdipCreateTexture(bitmap, (int)pattern.Wrap, out var texture) == 0) {
+          if (NativeMethods.GdipCreateMatrix2(m.M11, m.M12, m.M21, m.M22, m.M31, m.M32, out var matrix) == 0) {
+            NativeMethods.GdipSetTextureTransform(texture, matrix);
+            NativeMethods.GdipDeleteMatrix(matrix);
+          }
+
+          var mode = fillMode == FillMode.Alternate ? NativeMethods.FillModeAlternate : NativeMethods.FillModeWinding;
+          if (NativeMethods.GdipCreatePath(mode, out var path) == 0) {
+            var offset = 0;
+            foreach (var length in figureLengths) {
+              var count = Math.Min(Math.Max(length, 0), points.Length - offset);
+              if (count >= 3)
+                NativeMethods.GdipAddPathPolygonI(path, first + offset, count);
+              offset += count;
+              if (offset >= points.Length)
+                break;
+            }
+
+            NativeMethods.GdipFillPath(graphics, texture, path);
+            NativeMethods.GdipDeletePath(path);
+          }
+
+          Win32Smooth.Release(texture);
+        }
+
+        NativeMethods.GdipDisposeImage(bitmap);
+      }
+    }
+
+    Win32Smooth.End(graphics);
+  }
+
+  /// <inheritdoc/>
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
     if (thickness <= 0)
       return;
@@ -481,6 +596,38 @@ internal sealed partial class Win32Graphics : IGraphics {
     NativeMethods.SelectObject(this._hdc, oldFont);
   }
 
+  /// <summary>
+  /// Draws text turned a quarter, centred in <paramref name="bounds"/>, through a GDI font with an
+  /// escapement: 2700 tenths of a degree reads top to bottom, 900 bottom to top. The pen position is the
+  /// upright text's top-left corner, which the turn carries to the box's top-right (clockwise) or
+  /// bottom-left (anticlockwise) corner.
+  /// </summary>
+  public unsafe void DrawTextRotated(string text, Font font, Color color, Rectangle bounds, bool clockwise) {
+    if (string.IsNullOrEmpty(text))
+      return;
+
+    var size = MeasureText(this._hdc, text, font, this._dpi);
+    var hFont = Win32FontCache.GetRotated(font, this._dpi, clockwise ? 2700 : 900);
+    if (hFont == 0)
+      return;
+
+    var cx = bounds.X + (bounds.Width / 2);
+    var cy = bounds.Y + (bounds.Height / 2);
+    var (x, y) = clockwise
+        ? (cx + (size.Height / 2), cy - (size.Width / 2))
+        : (cx - (size.Height / 2), cy + (size.Width / 2));
+
+    this.PushClip(bounds);
+    var oldFont = NativeMethods.SelectObject(this._hdc, hFont);
+    NativeMethods.SetBkMode(this._hdc, NativeMethods.TRANSPARENT);
+    NativeMethods.SetTextColor(this._hdc, ToColorRef(color));
+    fixed (char* chars = text)
+      NativeMethods.ExtTextOutW(this._hdc, x, y, 0, 0, chars, (uint)text.Length, 0);
+
+    NativeMethods.SelectObject(this._hdc, oldFont);
+    this.PopClip();
+  }
+
   /// <inheritdoc/>
   public Size MeasureText(string text, Font font) => MeasureText(this._hdc, text, font, this._dpi);
 
@@ -505,7 +652,7 @@ internal sealed partial class Win32Graphics : IGraphics {
 
     if (text.IndexOf('\n') < 0) {
       NativeMethods.GetTextExtentPoint32W(hdc, text, text.Length, out var size);
-      result = new Size(size.cx, size.cy);
+      result = new Size(size.cx + Win32InkOverhang.Of(hFont, text, text.Length), size.cy);
     } else {
       var rect = new NativeMethods.RECT();
       NativeMethods.DrawTextW(
@@ -514,14 +661,82 @@ internal sealed partial class Win32Graphics : IGraphics {
           text.Length,
           ref rect,
           NativeMethods.DT_CALCRECT | NativeMethods.DT_LEFT | NativeMethods.DT_WORDBREAK | NativeMethods.DT_NOPREFIX);
-      result = new Size(rect.right - rect.left, rect.bottom - rect.top);
+      result = new Size(rect.right - rect.left + LinesOverhang(hFont, text), rect.bottom - rect.top);
     }
 
     NativeMethods.SelectObject(hdc, oldFont);
     return result;
   }
 
+  /// <summary>
+  /// What Windows Forms' <c>Label.GetPreferredSizeCore</c> measures for <paramref name="text"/> (#653):
+  /// <c>TextRenderer.MeasureText</c> without <c>NoPadding</c>, which is <c>DrawTextEx</c> with
+  /// <c>DT_CALCRECT</c>, no width limit and glyph-overhang margins of <c>ceil(tmHeight / 6)</c> left and
+  /// <c>ceil(tmHeight / 6 * 1.5)</c> right (dotnet/winforms <c>TextExtensions.GetTextMargins</c>, MIT;
+  /// the factors are copied from there). The extent comes from <c>DrawTextEx</c> itself, so the line's
+  /// ink overhang is not added: the right margin is what covers it in Windows Forms too.
+  /// </summary>
+  internal static unsafe Size MeasureLabelText(nint hdc, string text, Font font, int dpi) {
+    if (string.IsNullOrEmpty(text))
+      return Size.Empty;
+
+    var hFont = Win32FontCache.Get(font, dpi);
+    if (hFont == 0)
+      return Size.Empty;
+
+    var oldFont = NativeMethods.SelectObject(hdc, hFont);
+    try {
+      NativeMethods.GetTextMetricsW(hdc, out var metrics);
+      var overhang = metrics.tmHeight / 6f;
+      var margins = new NativeMethods.DRAWTEXTPARAMS {
+        cbSize = (uint)sizeof(NativeMethods.DRAWTEXTPARAMS),
+        iLeftMargin = (int)Math.Ceiling(overhang),
+        iRightMargin = (int)Math.Ceiling(overhang * (1 + _ItalicPaddingFactor)),
+      };
+
+      // Colour glyphs are painted and measured by DirectWrite; the margins are the font's either way.
+      if (ColorGlyphScan.MayContainColorGlyphs(text) && Win32ColorText.TryMeasure(text, font, dpi, out var measured))
+        return new(measured.Width + margins.iLeftMargin + margins.iRightMargin, measured.Height);
+
+      var rect = new NativeMethods.RECT { right = int.MaxValue, bottom = int.MaxValue };
+      NativeMethods.DrawTextExW(hdc, text, text.Length, ref rect, NativeMethods.DT_CALCRECT | NativeMethods.DT_NOPREFIX, ref margins);
+      return new(rect.right - rect.left, rect.bottom - rect.top);
+    } finally {
+      NativeMethods.SelectObject(hdc, oldFont);
+    }
+  }
+
+  /// <summary>The extra right margin, in overhang paddings, Windows Forms keeps for italics (<c>ItalicPaddingFactor</c>).</summary>
+  private const float _ItalicPaddingFactor = 1 / 2f;
+
+  /// <summary>
+  /// The widest <see cref="Win32InkOverhang"/> of the characters that end the lines of
+  /// <paramref name="text"/>, so a multi-line measure covers its overhanging line ends too.
+  /// </summary>
+  private static int LinesOverhang(nint hFont, string text) {
+    var widest = 0;
+    var end = text.Length;
+    while (end > 0) {
+      var start = text.LastIndexOf('\n', end - 1);
+      var last = end;
+      while (last > start + 1 && text[last - 1] is '\r' or '\n')
+        --last;
+
+      if (last > start + 1)
+        widest = Math.Max(widest, Win32InkOverhang.Of(hFont, text, last));
+
+      end = start < 0 ? 0 : start;
+    }
+
+    return widest;
+  }
+
   /// <inheritdoc/>
+  /// <inheritdoc/>
+  /// <remarks><c>AlphaBlend</c> takes no negative extent, so the image's flipped twin (made once and kept with it) is drawn instead.</remarks>
+  public void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling)
+      => this.DrawImage(image is Win32Image native ? native.Mirrored : image, bounds);
+
   public void DrawImage(IImage image, Rectangle bounds) {
     ArgumentNullException.ThrowIfNull(image);
     if (bounds.Width <= 0 || bounds.Height <= 0)
@@ -565,6 +780,76 @@ internal sealed partial class Win32Graphics : IGraphics {
     NativeMethods.DeleteDC(memoryDc);
   }
 
+  /// <inheritdoc/>
+  /// <remarks>
+  /// GDI's own world transform (<c>GM_ADVANCED</c>, <c>SetWorldTransform</c>) around the ordinary text call, so
+  /// the platform's text renderer rotates, shears and scales the glyphs; the clip stays in device pixels. Reset to
+  /// the identity and the previous graphics mode afterwards.
+  /// </remarks>
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform) {
+    if (string.IsNullOrEmpty(text))
+      return;
+
+    IGraphics self = this;
+    if (Transforms.IsTranslation(transform)) {
+      self.DrawText(text, font, color, Transforms.Offset(bounds, transform), alignment, trimming);
+      return;
+    }
+
+    var previous = NativeMethods.SetGraphicsMode(this._hdc, NativeMethods.GM_ADVANCED);
+    var xform = new NativeMethods.XFORM { eM11 = transform.M11, eM12 = transform.M12, eM21 = transform.M21, eM22 = transform.M22, eDx = transform.M31, eDy = transform.M32 };
+    if (previous == 0 || !NativeMethods.SetWorldTransform(this._hdc, in xform)) {
+      if (previous != 0)
+        NativeMethods.SetGraphicsMode(this._hdc, previous);
+      self.DrawText(text, font, color, Transforms.Bounds(bounds, transform), alignment, trimming);
+      return;
+    }
+
+    self.DrawText(text, font, color, bounds, alignment, trimming);
+    NativeMethods.ModifyWorldTransform(this._hdc, in xform, NativeMethods.MWT_IDENTITY);
+    NativeMethods.SetGraphicsMode(this._hdc, previous);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Through GDI+ under the transform: a bitmap over the image's own pixels (premultiplied, or the surface's with
+  /// its alpha ignored), resampled nearest-neighbour for <see cref="ImageScaling.Crisp"/> and bilinearly otherwise.
+  /// Without GDI+ the default fills the box with the image's pixels.
+  /// </remarks>
+  public unsafe void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform) {
+    ArgumentNullException.ThrowIfNull(image);
+    if (bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    var (bits, format) = image switch {
+      Win32Image native => (native.Bits, NativeMethods.PixelFormat32bppPARGB),
+      Win32BitmapSurface surface => (surface.Bits, NativeMethods.PixelFormat32bppRGB),
+      _ => (0, 0),
+    };
+    var graphics = bits == 0 ? 0 : Win32Smooth.Begin(this._hdc, stroke: false);
+    if (graphics == 0) {
+      Transforms.DrawImage(this, image, bounds, scaling, transform);
+      return;
+    }
+
+    if (image is Win32BitmapSurface)
+      NativeMethods.GdiFlush();
+
+    if (NativeMethods.GdipCreateBitmapFromScan0(image.Width, image.Height, image.Width * 4, format, (void*)bits, out var bitmap) == 0) {
+      if (NativeMethods.GdipCreateMatrix2(transform.M11, transform.M12, transform.M21, transform.M22, transform.M31, transform.M32, out var matrix) == 0) {
+        NativeMethods.GdipSetWorldTransform(graphics, matrix);
+        NativeMethods.GdipDeleteMatrix(matrix);
+      }
+
+      NativeMethods.GdipSetInterpolationMode(graphics,
+          scaling == ImageScaling.Crisp ? NativeMethods.InterpolationModeNearestNeighbor : NativeMethods.InterpolationModeHighQualityBilinear);
+      NativeMethods.GdipDrawImageRectI(graphics, bitmap, bounds.X, bounds.Y, bounds.Width, bounds.Height);
+      NativeMethods.GdipDisposeImage(bitmap);
+    }
+
+    Win32Smooth.End(graphics);
+  }
+
   /// <summary>
   /// Copies an off-screen surface into <paramref name="bounds"/>, scaled to fit. Its DIB stays
   /// selected in its own DC, so the blit reads from there; the blend uses a constant alpha because the
@@ -606,6 +891,52 @@ internal sealed partial class Win32Graphics : IGraphics {
   /// <inheritdoc/>
   public bool DrawThemePart(ThemePart part, ThemePartState state, Rectangle bounds)
       => Win32VisualStyles.Draw(this._hdc, this._dpi, part, state, bounds);
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// A GDI polygon region (<c>CreatePolyPolygonRgn</c>, even-odd or winding) intersected into the DC's clip
+  /// (<c>ExtSelectClipRgn</c> with <c>RGN_AND</c>) after a <c>SaveDC</c>, so <see cref="PopClip"/> restores it.
+  /// GDI+ drawing picks the clip up from the DC.
+  /// </remarks>
+  public unsafe void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    var saved = NativeMethods.SaveDC(this._hdc);
+    this._clipStack.Push(saved);
+
+    var counts = figureLengths.Length <= 64 ? stackalloc int[figureLengths.Length] : new int[figureLengths.Length];
+    int figures = 0, offset = 0, used = 0;
+    var gathered = points.Length <= 256 ? stackalloc Point[points.Length] : new Point[points.Length];
+    foreach (var length in figureLengths) {
+      var count = Math.Min(Math.Max(length, 0), points.Length - offset);
+      if (count >= 3) {
+        points.Slice(offset, count).CopyTo(gathered[used..]);
+        used += count;
+        counts[figures++] = count;
+      }
+
+      offset += count;
+      if (offset >= points.Length)
+        break;
+    }
+
+    if (figures == 0) {
+      NativeMethods.IntersectClipRect(this._hdc, 0, 0, 0, 0);
+      return;
+    }
+
+    nint region;
+    fixed (Point* first = gathered)
+    fixed (int* count = counts)
+      region = NativeMethods.CreatePolyPolygonRgn(first, count, figures,
+          fillMode == FillMode.Alternate ? NativeMethods.ALTERNATE : NativeMethods.WINDING);
+
+    if (region == 0) {
+      NativeMethods.IntersectClipRect(this._hdc, 0, 0, 0, 0);
+      return;
+    }
+
+    NativeMethods.ExtSelectClipRgn(this._hdc, region, NativeMethods.RGN_AND);
+    NativeMethods.DeleteObject(region);
+  }
 
   /// <inheritdoc/>
   public void PopClip() {

@@ -131,4 +131,39 @@ internal sealed class ObservableListTests {
       Assert.That(seen, Is.EqualTo(ListChangeType.Added));
     });
   }
+
+  [Test]
+  public void The_untyped_view_reads_adds_and_removes_through_the_typed_list() {
+    var list = new ObservableList<string>(["a"]);
+    System.Collections.IList untyped = list;
+    var changes = new List<ListChangeType>();
+    ((INotifyListChanged)list).ListChanged += (_, e) => changes.Add(e.ChangeType);
+
+    var index = untyped.Add("b");
+    untyped.Insert(0, "z");
+    untyped.Remove("a");
+
+    Assert.Multiple(() => {
+      Assert.That(index, Is.EqualTo(1));
+      Assert.That(untyped[0], Is.EqualTo("z"));
+      Assert.That(untyped.IndexOf("b"), Is.EqualTo(1));
+      Assert.That(untyped.Contains(42), Is.False, "another type is never an item");
+      Assert.That(list, Is.EqualTo(new[] { "z", "b" }));
+      Assert.That(changes, Is.EqualTo(new[] { ListChangeType.Added, ListChangeType.Added, ListChangeType.Removed }));
+    });
+  }
+
+  [Test]
+  public void ReplaceAll_swaps_every_item_in_one_reset() {
+    var list = new ObservableList<int>([1, 2]);
+    var changes = new List<ListChangeType>();
+    list.ListChanged += (_, e) => changes.Add(e.ChangeType);
+
+    list.ReplaceAll([7, 8, 9]);
+
+    Assert.Multiple(() => {
+      Assert.That(list, Is.EqualTo(new[] { 7, 8, 9 }));
+      Assert.That(changes, Is.EqualTo(new[] { ListChangeType.Reset }));
+    });
+  }
 }

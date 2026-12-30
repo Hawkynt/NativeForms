@@ -59,14 +59,24 @@ internal sealed partial class CocoaGraphics(nint context) : IGraphics, IDisposab
   /// the pixel on each side of it and lands as two rows at half coverage — and half of a colour the
   /// desktop already draws borders in at a tenth of black is nothing you can see. Every frame this
   /// backend painted was that: the ribbon's group panels, the grid's cell buttons, a picture box, a
-  /// table layout's cell rules. The half-pixel offset is the same one <see cref="DrawLine(Color,int,int,int,int,int)"/> already
+  /// table layout's cell rules. Half the stroke's width in from the edge puts it on the grid and inside the
+  /// bounds; for one pixel that is the half-pixel offset <see cref="DrawLine(Color,int,int,int,int,int)"/> already
   /// used and the same one the Cairo backend applies here, so a rectangle and the lines beside it
   /// land on the same grid.
   /// </remarks>
   public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1) {
+    if (thickness <= 0 || bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    if (2 * thickness >= Math.Min(bounds.Width, bounds.Height)) {
+      this.FillRectangle(color, bounds); // The strokes meet: nothing is left inside.
+      return;
+    }
+
+    var inset = thickness / 2.0;
     this.SetColor(color, fill: false);
     CocoaNative.CGContextSetLineWidth(_context, thickness);
-    CocoaNative.CGContextStrokeRect(_context, new(bounds.X + 0.5, bounds.Y + 0.5, bounds.Width - 1, bounds.Height - 1));
+    CocoaNative.CGContextStrokeRect(_context, new(bounds.X + inset, bounds.Y + inset, bounds.Width - thickness, bounds.Height - thickness));
   }
 
   public void FillEllipse(Color color, Rectangle bounds) {
@@ -101,7 +111,7 @@ internal sealed partial class CocoaGraphics(nint context) : IGraphics, IDisposab
       return;
 
     radius = ClampRadius(radius, bounds);
-    if (radius <= 0) {
+    if (radius <= thickness / 2) {
       this.DrawRectangle(color, bounds, thickness);
       return;
     }
@@ -109,9 +119,10 @@ internal sealed partial class CocoaGraphics(nint context) : IGraphics, IDisposab
     this.SetColor(color, fill: false);
     CocoaNative.CGContextSetLineWidth(_context, thickness);
 
-    // The edges sit exactly where DrawRectangle's do — half a pixel in, so the stroke lands on the
+    // The edges sit exactly where DrawRectangle's do — half the stroke in, so it lands on the
     // grid instead of across it — which is also where the Cairo backend puts them.
-    this.AddRoundedRectPath(bounds.X + 0.5, bounds.Y + 0.5, bounds.Right - 0.5, bounds.Bottom - 0.5, radius);
+    var inset = thickness / 2.0;
+    this.AddRoundedRectPath(bounds.X + inset, bounds.Y + inset, bounds.Right - inset, bounds.Bottom - inset, radius - (thickness / 2));
     CocoaNative.CGContextStrokePath(_context);
   }
 
@@ -179,6 +190,96 @@ internal sealed partial class CocoaGraphics(nint context) : IGraphics, IDisposab
 
     CocoaNative.CGContextClosePath(_context);
     CocoaNative.CGContextFillPath(_context);
+  }
+
+  /// <summary>Fills the closed figures as one path, by the even-odd or the nonzero winding rule.</summary>
+  public void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.Length < 3 || color.A == 0)
+      return;
+
+    this.SetColor(color, fill: true);
+    CocoaNative.CGContextBeginPath(_context);
+    var offset = 0;
+    foreach (var length in figureLengths) {
+      var count = Math.Min(Math.Max(length, 0), points.Length - offset);
+      if (count >= 3) {
+        CocoaNative.CGContextMoveToPoint(_context, points[offset].X, points[offset].Y);
+        for (var i = 1; i < count; ++i)
+          CocoaNative.CGContextAddLineToPoint(_context, points[offset + i].X, points[offset + i].Y);
+        CocoaNative.CGContextClosePath(_context);
+      }
+
+      offset += count;
+      if (offset >= points.Length)
+        break;
+    }
+
+    if (fillMode == FillMode.Alternate)
+      CocoaNative.CGContextEOFillPath(_context);
+    else
+      CocoaNative.CGContextFillPath(_context);
+  }
+
+  /// <summary>
+  /// Clips to the path, then draws the pattern's tile (with its mirror images for a flipping wrap) under the
+  /// pattern's transform: tiled across the clip, or once for a clamped pattern. The tile is drawn the right
+  /// way up in this flipped context, as <see cref="DrawImage(IImage, Rectangle)"/> draws an image.
+  /// </summary>
+  public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    if (points.Length < 3)
+      return;
+
+    var (width, height) = pattern.RepeatedSize;
+    var tile = System.Buffers.ArrayPool<int>.Shared.Rent(width * height);
+    nint image;
+    try {
+      pattern.WriteRepeatedTile(tile);
+      image = CocoaImage.CreateCGImage(width, height, tile.AsSpan(0, width * height));
+    } finally {
+      System.Buffers.ArrayPool<int>.Shared.Return(tile);
+    }
+
+    if (image == 0)
+      return;
+
+    CocoaNative.CGContextSaveGState(_context);
+    this.AddFigures(points, figureLengths);
+    if (fillMode == FillMode.Alternate)
+      CocoaNative.CGContextEOClip(_context);
+    else
+      CocoaNative.CGContextClip(_context);
+
+    var m = pattern.Transform;
+    CocoaNative.CGContextConcatCTM(_context, new CocoaNative.CGAffineTransform { A = m.M11, B = m.M12, C = m.M21, D = m.M22, Tx = m.M31, Ty = m.M32 });
+    CocoaNative.CGContextTranslateCTM(_context, 0, height);
+    CocoaNative.CGContextScaleCTM(_context, 1, -1);
+    var rect = new CocoaRuntime.CGRect(0, 0, width, height);
+    if (pattern.Wrap == PatternWrap.Clamp)
+      CocoaNative.CGContextDrawImage(_context, rect, image);
+    else
+      CocoaNative.CGContextDrawTiledImage(_context, rect, image);
+
+    CocoaNative.CGContextRestoreGState(_context);
+    CocoaNative.CGImageRelease(image);
+  }
+
+  /// <summary>Starts a path of the closed figures; a figure of fewer than three points adds nothing.</summary>
+  private void AddFigures(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths) {
+    CocoaNative.CGContextBeginPath(_context);
+    var offset = 0;
+    foreach (var length in figureLengths) {
+      var count = Math.Min(Math.Max(length, 0), points.Length - offset);
+      if (count >= 3) {
+        CocoaNative.CGContextMoveToPoint(_context, points[offset].X, points[offset].Y);
+        for (var i = 1; i < count; ++i)
+          CocoaNative.CGContextAddLineToPoint(_context, points[offset + i].X, points[offset + i].Y);
+        CocoaNative.CGContextClosePath(_context);
+      }
+
+      offset += count;
+      if (offset >= points.Length)
+        break;
+    }
   }
 
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) {
@@ -272,6 +373,24 @@ internal sealed partial class CocoaGraphics(nint context) : IGraphics, IDisposab
       this.PopClip();
   }
 
+  /// <summary>
+  /// Draws text turned a quarter about the centre of <paramref name="bounds"/>. The canvas context is
+  /// flipped (y grows downward), so a positive angle turns clockwise, as on the other backends.
+  /// </summary>
+  public void DrawTextRotated(string text, Font font, Color color, Rectangle bounds, bool clockwise) {
+    if (text.Length == 0)
+      return;
+
+    var size = this.MeasureText(text, font);
+    this.PushClip(bounds);
+    CocoaNative.CGContextSaveGState(_context);
+    CocoaNative.CGContextTranslateCTM(_context, bounds.X + (bounds.Width / 2.0), bounds.Y + (bounds.Height / 2.0));
+    CocoaNative.CGContextRotateCTM(_context, clockwise ? Math.PI / 2 : -Math.PI / 2);
+    CocoaNative.TryDrawText(_context, text, font, -size.Width / 2.0, (-size.Height / 2.0) + (size.Height * 0.8), color);
+    CocoaNative.CGContextRestoreGState(_context);
+    this.PopClip();
+  }
+
   public Size MeasureText(string text, Font font)
       => CocoaNative.TryMeasure(text, font, out var width, out var height)
           ? new((int)Math.Ceiling(width), (int)Math.Ceiling(height))
@@ -349,6 +468,19 @@ internal sealed partial class CocoaGraphics(nint context) : IGraphics, IDisposab
   }
 
   /// <summary>Draws a <c>CGImage</c> upright into <paramref name="bounds"/> of this flipped context.</summary>
+  /// <inheritdoc/>
+  /// <remarks>The context's x axis is reversed around the box, so the image is flipped without a copy.</remarks>
+  public void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling) {
+    if (bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    CocoaNative.CGContextSaveGState(_context);
+    CocoaNative.CGContextTranslateCTM(_context, bounds.X + bounds.Right, 0);
+    CocoaNative.CGContextScaleCTM(_context, -1, 1);
+    this.DrawImage(image, bounds, scaling);
+    CocoaNative.CGContextRestoreGState(_context);
+  }
+
   private void DrawCGImage(nint handle, Rectangle bounds) {
     CocoaNative.CGContextSaveGState(_context);
     CocoaNative.CGContextTranslateCTM(_context, bounds.X, bounds.Y + bounds.Height);
@@ -357,9 +489,45 @@ internal sealed partial class CocoaGraphics(nint context) : IGraphics, IDisposab
     CocoaNative.CGContextRestoreGState(_context);
   }
 
+  /// <summary>The text drawn as ever inside a saved state whose CTM is multiplied by <paramref name="transform"/>.</summary>
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform) {
+    if (string.IsNullOrEmpty(text))
+      return;
+
+    this.Transform(transform);
+    ((IGraphics)this).DrawText(text, font, color, bounds, alignment, trimming);
+    CocoaNative.CGContextRestoreGState(_context);
+  }
+
+  /// <summary>The image drawn as ever inside a saved state whose CTM is multiplied by <paramref name="transform"/>.</summary>
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform) {
+    if (bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
+    this.Transform(transform);
+    this.DrawImage(image, bounds, scaling);
+    CocoaNative.CGContextRestoreGState(_context);
+  }
+
+  /// <summary>Saves the state and multiplies the CTM by <paramref name="m"/>; the caller restores it.</summary>
+  private void Transform(System.Numerics.Matrix3x2 m) {
+    CocoaNative.CGContextSaveGState(_context);
+    CocoaNative.CGContextConcatCTM(_context, new CocoaNative.CGAffineTransform { A = m.M11, B = m.M12, C = m.M21, D = m.M22, Tx = m.M31, Ty = m.M32 });
+  }
+
   public void PushClip(Rectangle bounds) {
     CocoaNative.CGContextSaveGState(_context);
     CocoaNative.CGContextClipToRect(_context, Rect(bounds));
+  }
+
+  /// <summary>Core Graphics clips to the path under the fill rule (<c>CGContextEOClip</c> for even-odd); the saved state takes it back on pop.</summary>
+  public void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate) {
+    CocoaNative.CGContextSaveGState(_context);
+    this.AddFigures(points, figureLengths);
+    if (fillMode == FillMode.Alternate)
+      CocoaNative.CGContextEOClip(_context);
+    else
+      CocoaNative.CGContextClip(_context);
   }
 
   public void PopClip() => CocoaNative.CGContextRestoreGState(_context);

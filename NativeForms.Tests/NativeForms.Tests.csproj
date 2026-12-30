@@ -34,6 +34,7 @@
     <None Include="Accessibility\Snapshots\**" CopyToOutputDirectory="PreserveNewest" />
     <!-- PngSuite and what libpng decodes it to (Fixtures/PngSuite/THIRD-PARTY-NOTICE.PngSuite.txt). -->
     <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Fixtures\dot.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -58,6 +59,13 @@
     <ProjectReference Include="..\NativeForms.Backends.MacOS\NativeForms.Backends.MacOS.csproj" Condition="'$(TargetFrameworkIdentifier)' != '.NETFramework'" />
     <!-- The optional flag images, asserted for every rendered size and fed to CulturePicker. -->
     <ProjectReference Include="..\NativeForms.Flags\NativeForms.Flags.csproj" />
+    <!-- The WinForms compatibility members, asserted to behave like WinForms on the headless backend. -->
+    <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
+    <!-- The chart package: layout, geometry and paint output asserted on the recording graphics. -->
+    <ProjectReference Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
+    <ProjectReference Include="..\NativeForms.Diagrams\NativeForms.Diagrams.csproj" />
+    <!-- The FastColoredTextBox port: the original's API and behaviour asserted on the headless backend. -->
+    <ProjectReference Include="..\NativeForms.FastColoredTextBox\NativeForms.FastColoredTextBox.csproj" />
     <!-- The property-grid populator source generator (compile-time only; no runtime assembly). -->
     <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
@@ -68,11 +76,14 @@
     <ProjectReference Include="..\NativeForms.Demo\NativeForms.Demo.csproj" />
     <!-- The startup harness of #277: budget parsing, verdicts and the cgroup command line (StartupBudgetTests). -->
     <ProjectReference Include="..\NativeForms.Benchmarks\NativeForms.Benchmarks.csproj" />
+    <!-- The startup probe, which ManagedHeapTests runs under both garbage collectors. -->
+    <ProjectReference Include="..\NativeForms.StartupProbe\NativeForms.StartupProbe.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' != 'net11.0'">
     <!-- The applications target the newest .NET only, so the tests that drive them do too. -->
     <Compile Remove="Accessibility\**" />
     <Compile Remove="StartupBudgetTests.cs" />
+    <Compile Remove="ManagedHeapTests.cs" />
     <Compile Remove="ReadmeGalleryTests.cs" />
   </ItemGroup>
 

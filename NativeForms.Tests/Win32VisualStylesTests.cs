@@ -144,6 +144,22 @@ public sealed unsafe class Win32VisualStylesTests {
   [TestCase(ThemePart.HeaderItem, ThemePartState.Disabled, "HEADER", 1, 3)]
   [TestCase(ThemePart.SpinDown, ThemePartState.Pressed, "SPIN", 2, 3)]
   [TestCase(ThemePart.ProgressFill, ThemePartState.Normal, "PROGRESS", 5, 1)]
+  [TestCase(ThemePart.ProgressFillVertical, ThemePartState.Normal, "PROGRESS", 6, 1)]
+  [TestCase(ThemePart.ProgressTrackVertical, ThemePartState.Normal, "PROGRESS", 2, 1)]
+  [TestCase(ThemePart.PushButton, ThemePartState.Default, "BUTTON", 1, 5)]
+  [TestCase(ThemePart.PushButton, ThemePartState.Default | ThemePartState.Hot, "BUTTON", 1, 2)]
+  [TestCase(ThemePart.PushButton, ThemePartState.Disabled, "BUTTON", 1, 4)]
+  [TestCase(ThemePart.GroupBox, ThemePartState.Disabled, "BUTTON", 4, 2)]
+  [TestCase(ThemePart.TextField, ThemePartState.Focused, "EDIT", 1, 5)]
+  [TestCase(ThemePart.TextField, ThemePartState.ReadOnly, "EDIT", 1, 6)]
+  [TestCase(ThemePart.TrackBarTrackVertical, ThemePartState.Normal, "TRACKBAR", 2, 1)]
+  [TestCase(ThemePart.TrackBarThumbUp, ThemePartState.Pressed, "TRACKBAR", 5, 3)]
+  [TestCase(ThemePart.TrackBarThumbDown, ThemePartState.Focused, "TRACKBAR", 4, 4)]
+  [TestCase(ThemePart.TrackBarThumbRight, ThemePartState.Disabled, "TRACKBAR", 8, 5)]
+  [TestCase(ThemePart.TabItem, ThemePartState.Checked, "TAB", 1, 3)]
+  [TestCase(ThemePart.TabPane, ThemePartState.Normal, "TAB", 9, 0)]
+  [TestCase(ThemePart.ScrollBarSizeBox, ThemePartState.Normal, "SCROLLBAR", 10, 1)]
+  [TestCase(ThemePart.ScrollBarGripperVertical, ThemePartState.Normal, "SCROLLBAR", 9, 0)]
   public void Each_part_and_state_maps_to_its_style_class_part_and_state(ThemePart part, ThemePartState state, string cls, int partId, int stateId)
       => Assert.That(Win32VisualStyles.Map(part, state), Is.EqualTo((cls, partId, stateId)));
 

@@ -11,8 +11,10 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// <c>WS_GROUP</c> runs of the tab order, which is a different notion of "group" from the core's (the
 /// controls sharing a parent) and would have the two fighting over the selection. The plain style only
 /// reports the click; the core checks the button and clears its siblings, as it does when owner-drawn.
+/// For the same reason the core sees the keys first, as every child's (<see cref="Win32ChildPeer"/>):
+/// the arrows walk the core's group and Tab the core's order, which no dialog manager here would know.
 /// </remarks>
-internal sealed partial class RadioButtonPeer : Win32ChildPeer, IRadioButtonPeer {
+internal sealed partial class RadioButtonPeer : Win32ButtonClassPeer, IRadioButtonPeer {
   /// <inheritdoc/>
   internal override bool ShowsParentBackground => true;
 
@@ -22,10 +24,7 @@ internal sealed partial class RadioButtonPeer : Win32ChildPeer, IRadioButtonPeer
   public event EventHandler? CheckedChanged;
 
   /// <inheritdoc/>
-  protected override string WindowClass => "BUTTON";
-
-  /// <inheritdoc/>
-  protected override uint ExtraStyle => NativeMethods.BS_RADIOBUTTON | NativeMethods.WS_TABSTOP;
+  private protected override uint ButtonStyle => NativeMethods.BS_RADIOBUTTON;
 
   /// <inheritdoc/>
   public void SetChecked(bool value) {
@@ -45,19 +44,30 @@ internal sealed partial class RadioButtonPeer : Win32ChildPeer, IRadioButtonPeer
   }
 
   /// <inheritdoc/>
-  internal override void OnCommand(int notifyCode) {
-    switch (notifyCode) {
-      case NativeMethods.BN_CLICKED:
-        CheckedChanged?.Invoke(this, EventArgs.Empty);
-        break;
+  private protected override void OnClicked() {
+    if (!_takingFocus)
+      CheckedChanged?.Invoke(this, EventArgs.Empty);
+  }
 
-      case NativeMethods.BN_SETFOCUS:
-        RaiseGotFocus();
-        break;
+  /// <summary>Whether the class is working on <c>WM_SETFOCUS</c>.</summary>
+  private bool _takingFocus;
 
-      case NativeMethods.BN_KILLFOCUS:
-        RaiseLostFocus();
-        break;
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The class sends <c>BN_CLICKED</c> for an unchecked radio button the moment it gets the focus, by Tab too. That is
+  /// no click: the core hears of the focus itself and decides what it selects. (<c>BM_SETDONTCLICK</c> says the same to
+  /// Windows, but Wine ignores it.)
+  /// </remarks>
+  private protected override nint PassToStock(nint hwnd, uint msg, nint wParam, nint lParam) {
+    if (msg != NativeMethods.WM_SETFOCUS)
+      return base.PassToStock(hwnd, msg, wParam, lParam);
+
+    var outer = _takingFocus;
+    _takingFocus = true;
+    try {
+      return base.PassToStock(hwnd, msg, wParam, lParam);
+    } finally {
+      _takingFocus = outer;
     }
   }
 }

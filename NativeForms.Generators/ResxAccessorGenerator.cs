@@ -254,15 +254,44 @@ public sealed class ResxAccessorGenerator : IIncrementalGenerator {
     if (root.Length > 0)
       parts.Add(root);
 
-    if (projectDir.Length > 0) {
-      var project = projectDir.Replace('\\', '/').TrimEnd('/') + "/";
-      var folder = directory.Replace('\\', '/').TrimEnd('/') + "/";
-      if (folder.StartsWith(project, StringComparison.OrdinalIgnoreCase))
-        foreach (var segment in folder.Substring(project.Length).Split(['/'], StringSplitOptions.RemoveEmptyEntries))
-          parts.Add(Identifier(segment));
-    }
+    if (projectDir.Length > 0)
+      foreach (var segment in Below(Segments(projectDir), Segments(directory)))
+        parts.Add(Identifier(segment));
 
     return string.Join(".", parts);
+  }
+
+  private static string[] Segments(string path) => path.Replace('\\', '/').Split(['/'], StringSplitOptions.RemoveEmptyEntries);
+
+  /// <summary>
+  /// The folders of <paramref name="folder"/> below <paramref name="project"/>. The two may reach the same
+  /// directory through different prefixes: the build resolves a symbolic link in the working directory
+  /// (macOS's /var is /private/var) while ProjectDir keeps the link, so when the whole project path is no
+  /// prefix the project's own trailing folders are looked up in the resx path instead.
+  /// </summary>
+  private static IEnumerable<string> Below(string[] project, string[] folder) {
+    if (project.Length <= folder.Length && Matches(project, 0, folder, 0, project.Length))
+      return folder.Skip(project.Length);
+
+    var best = 0;
+    var at = -1;
+    for (var end = 1; end <= folder.Length; ++end) {
+      var length = 0;
+      while (length < project.Length && length < end && string.Equals(project[project.Length - 1 - length], folder[end - 1 - length], StringComparison.OrdinalIgnoreCase))
+        ++length;
+      if (length > best) {
+        best = length;
+        at = end;
+      }
+    }
+    return best > 0 ? folder.Skip(at) : [];
+  }
+
+  private static bool Matches(string[] a, int aStart, string[] b, int bStart, int length) {
+    for (var i = 0; i < length; ++i)
+      if (!string.Equals(a[aStart + i], b[bStart + i], StringComparison.OrdinalIgnoreCase))
+        return false;
+    return true;
   }
 
   /// <summary>A key as a C# identifier: invalid characters become '_', a leading digit gets a '_', a keyword an '@'.</summary>
@@ -284,7 +313,7 @@ public sealed class ResxAccessorGenerator : IIncrementalGenerator {
     var fileName = System.IO.Path.GetFileName(neutral.Path);
     var strings = new List<(Entry Entry, string Member)>();
     var bytes = new List<(Entry Entry, string Member)>();
-    var members = new HashSet<string>(StringComparer.Ordinal) { "Keys", "Images", "GetString", "Culture", className };
+    var members = new HashSet<string>(StringComparer.Ordinal) { "Keys", "Images", "GetString", "Culture", "ResourceManager", "TypedResourceManager", "Lookup", "TableOf", "StringOf", "ObjectOf", "FallbacksOf", className };
     foreach (var entry in neutral.Entries) {
       var kind = KindOf(entry, out var reason);
       if (kind == Kind.None) {
@@ -358,8 +387,10 @@ public sealed class ResxAccessorGenerator : IIncrementalGenerator {
     sb.AppendLine("    _ => null,");
     sb.AppendLine("  };");
     sb.AppendLine();
-    sb.AppendLine("  private static string Lookup(int index) {");
-    sb.AppendLine("    foreach (var culture in global::Hawkynt.NativeForms.Application.UICultureFallbacks)");
+    sb.AppendLine("  private static string Lookup(int index) => Lookup(index, global::Hawkynt.NativeForms.Application.UICultureFallbacks);");
+    sb.AppendLine();
+    sb.AppendLine("  private static string Lookup(int index, global::System.ReadOnlySpan<string> cultures) {");
+    sb.AppendLine("    foreach (var culture in cultures)");
     sb.AppendLine("      if (TableOf(culture) is { } table && table[index] is { } value)");
     sb.AppendLine("        return value;");
     sb.AppendLine();
@@ -376,15 +407,18 @@ public sealed class ResxAccessorGenerator : IIncrementalGenerator {
 
     // GetString: the lookup by key, for code that holds the key as a string.
     sb.AppendLine("  /// <summary>The string with that key in the current UI culture, or <see langword=\"null\"/> when the key is not a string resource.</summary>");
-    sb.AppendLine("  public static string? GetString(string key) => key switch {");
+    sb.AppendLine("  public static string? GetString(string key) => StringOf(key, global::Hawkynt.NativeForms.Application.UICultureFallbacks);");
+    sb.AppendLine();
+    sb.AppendLine("  private static string? StringOf(string key, global::System.ReadOnlySpan<string> cultures) => key switch {");
     for (var i = 0; i < strings.Count; ++i)
-      sb.Append("    ").Append(Literal(strings[i].Entry.Name)).Append(" => Lookup(").Append(i).AppendLine("),");
+      sb.Append("    ").Append(Literal(strings[i].Entry.Name)).Append(" => Lookup(").Append(i).AppendLine(", cultures),");
 
     sb.AppendLine("    _ => null,");
     sb.AppendLine("  };");
 
     // Byte arrays: one static span per culture that defines the key, picked like the strings.
-    foreach (var (entry, member) in bytes) {
+    for (var index = 0; index < bytes.Count; ++index) {
+      var (entry, member) = bytes[index];
       var variants = new List<(string Culture, string Data)>();
       foreach (var culture in cultures) {
         var match = culture.Entries.FirstOrDefault(e => e.Name == entry.Name && KindOf(e, out _) == Kind.Bytes);
@@ -399,22 +433,25 @@ public sealed class ResxAccessorGenerator : IIncrementalGenerator {
 
       sb.AppendLine();
       sb.Append("  /// <summary>").Append(Xml(Summary(entry))).AppendLine("</summary>");
-      sb.Append("  public static global::System.ReadOnlySpan<byte> ").Append(member).AppendLine(" {");
-      sb.AppendLine("    get {");
+      sb.Append("  public static global::System.ReadOnlySpan<byte> ").Append(member)
+        .Append(" => Bytes").Append(index).AppendLine("(global::Hawkynt.NativeForms.Application.UICultureFallbacks);");
+      sb.AppendLine();
+      sb.Append("  private static global::System.ReadOnlySpan<byte> Bytes").Append(index).AppendLine("(global::System.ReadOnlySpan<string> cultures) {");
       if (variants.Count > 0) {
-        sb.AppendLine("      foreach (var culture in global::Hawkynt.NativeForms.Application.UICultureFallbacks)");
-        sb.AppendLine("        switch (culture) {");
+        sb.AppendLine("    foreach (var culture in cultures)");
+        sb.AppendLine("      switch (culture) {");
         foreach (var (culture, data) in variants)
-          sb.Append("          case ").Append(Literal(culture)).Append(": return new byte[] { ").Append(data).AppendLine(" };");
+          sb.Append("        case ").Append(Literal(culture)).Append(": return new byte[] { ").Append(data).AppendLine(" };");
 
-        sb.AppendLine("        }");
+        sb.AppendLine("      }");
         sb.AppendLine();
       }
 
-      sb.Append("      return new byte[] { ").Append(neutralData).AppendLine(" };");
-      sb.AppendLine("    }");
+      sb.Append("    return new byte[] { ").Append(neutralData).AppendLine(" };");
       sb.AppendLine("  }");
     }
+
+    EmitResourceManager(sb, strings.Count > 0, bytes);
 
     // Images: byte arrays decoded through the toolkit's decoder.
     var images = bytes.Where(b => IsImage(b.Entry)).ToList();
@@ -433,6 +470,53 @@ public sealed class ResxAccessorGenerator : IIncrementalGenerator {
 
     sb.AppendLine("}");
     return sb.ToString();
+  }
+
+  /// <summary>
+  /// A <c>System.Resources.ResourceManager</c> over the generated tables, for code that reads the resources
+  /// by name (<c>new ResourceManager("App.Strings", assembly)</c>, <c>Strings.ResourceManager.GetString(key)</c>).
+  /// It overrides the lookups only, so no manifest resource, satellite assembly or reflection is involved;
+  /// a <c>CultureInfo</c> argument picks the table by that culture's name and its parents.
+  /// </summary>
+  private static void EmitResourceManager(StringBuilder sb, bool hasStrings, List<(Entry Entry, string Member)> bytes) {
+    sb.AppendLine();
+    sb.AppendLine("  /// <summary>A <see cref=\"global::System.Resources.ResourceManager\"/> that reads these resources by key: strings as <see cref=\"string\"/>, byte resources as <see cref=\"byte\"/> arrays.</summary>");
+    sb.AppendLine("  public static global::System.Resources.ResourceManager ResourceManager { get; } = new TypedResourceManager();");
+    sb.AppendLine();
+    sb.AppendLine("  private static string[] FallbacksOf(global::System.Globalization.CultureInfo culture) {");
+    sb.AppendLine("    var list = new global::System.Collections.Generic.List<string>(3);");
+    sb.AppendLine("    for (var name = culture.Name.ToLowerInvariant(); name.Length > 0; name = name.LastIndexOf('-') is var dash and > 0 ? name.Substring(0, dash) : \"\")");
+    sb.AppendLine("      list.Add(name);");
+    sb.AppendLine();
+    sb.AppendLine("    return list.ToArray();");
+    sb.AppendLine("  }");
+    sb.AppendLine();
+    sb.AppendLine("  private static object? ObjectOf(string key, global::System.ReadOnlySpan<string> cultures) {");
+    if (hasStrings) {
+      sb.AppendLine("    if (StringOf(key, cultures) is { } text)");
+      sb.AppendLine("      return text;");
+      sb.AppendLine();
+    }
+
+    sb.AppendLine("    return key switch {");
+    for (var i = 0; i < bytes.Count; ++i)
+      sb.Append("      ").Append(Literal(bytes[i].Entry.Name)).Append(" => Bytes").Append(i).AppendLine("(cultures).ToArray(),");
+
+    sb.AppendLine("      _ => null,");
+    sb.AppendLine("    };");
+    sb.AppendLine("  }");
+    sb.AppendLine();
+    sb.AppendLine("  private sealed class TypedResourceManager : global::System.Resources.ResourceManager {");
+    sb.AppendLine("    public override string? GetString(string name) => StringOf(name, global::Hawkynt.NativeForms.Application.UICultureFallbacks);");
+    sb.AppendLine();
+    sb.AppendLine("    public override string? GetString(string name, global::System.Globalization.CultureInfo? culture)");
+    sb.AppendLine("        => StringOf(name, culture is null ? global::Hawkynt.NativeForms.Application.UICultureFallbacks : FallbacksOf(culture));");
+    sb.AppendLine();
+    sb.AppendLine("    public override object? GetObject(string name) => ObjectOf(name, global::Hawkynt.NativeForms.Application.UICultureFallbacks);");
+    sb.AppendLine();
+    sb.AppendLine("    public override object? GetObject(string name, global::System.Globalization.CultureInfo? culture)");
+    sb.AppendLine("        => ObjectOf(name, culture is null ? global::Hawkynt.NativeForms.Application.UICultureFallbacks : FallbacksOf(culture));");
+    sb.AppendLine("  }");
   }
 
   /// <summary>Whether a byte array is an image: by its declared type, or by its leading bytes.</summary>

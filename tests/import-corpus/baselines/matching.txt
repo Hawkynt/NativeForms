@@ -3,8 +3,126 @@ MatchingGame.Logic/MatchingGame.Logic.csproj | Import | Adjusted | 2
 MatchingGame.Logic/MatchingGame.Logic.csproj | Project | Adjusted | 1
 MatchingGame.Logic/MatchingGame.Logic.csproj | Reference | Adjusted | 8
 MatchingGame.Logic/MatchingGame.Logic.csproj | TargetFrameworkVersion | Adjusted | 1
+MatchingGame.sln | api | System.Drawing.Color | 2
+MatchingGame.sln | api | System.Drawing.Color.Black | 1
+MatchingGame.sln | api | System.Drawing.Color.CornflowerBlue | 1
+MatchingGame.sln | api | System.Drawing.ContentAlignment | 16
+MatchingGame.sln | api | System.Drawing.ContentAlignment.MiddleCenter | 16
+MatchingGame.sln | api | System.Drawing.Font | 16
+MatchingGame.sln | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit, byte) | 16
+MatchingGame.sln | api | System.Drawing.FontStyle | 16
+MatchingGame.sln | api | System.Drawing.FontStyle.Regular | 16
+MatchingGame.sln | api | System.Drawing.GraphicsUnit | 16
+MatchingGame.sln | api | System.Drawing.GraphicsUnit.Point | 16
+MatchingGame.sln | api | System.Drawing.Point | 17
+MatchingGame.sln | api | System.Drawing.Point..ctor(int, int) | 17
+MatchingGame.sln | api | System.Drawing.Size | 18
+MatchingGame.sln | api | System.Drawing.Size..ctor(int, int) | 18
+MatchingGame.sln | api | System.Drawing.SizeF | 1
+MatchingGame.sln | api | System.Drawing.SizeF..ctor(float, float) | 1
+MatchingGame.sln | api | System.Windows.Forms.Application | 3
+MatchingGame.sln | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+MatchingGame.sln | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+MatchingGame.sln | api | System.Windows.Forms.AutoScaleMode | 1
+MatchingGame.sln | api | System.Windows.Forms.AutoScaleMode.Font | 1
+MatchingGame.sln | api | System.Windows.Forms.ColumnStyle | 4
+MatchingGame.sln | api | System.Windows.Forms.ColumnStyle..ctor(SizeType, float) | 4
+MatchingGame.sln | api | System.Windows.Forms.Control | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.BackColor (set) | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Label | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TableLayoutPanel | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.BackColor | 3
+MatchingGame.sln | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Label | 16
+MatchingGame.sln | api | System.Windows.Forms.Control.Click | 16
+MatchingGame.sln | api | System.Windows.Forms.Control.ControlCollection.this[int] | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.Dock (set) | 17
+MatchingGame.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.Label | 16
+MatchingGame.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.TableLayoutPanel | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.Dock | 17
+MatchingGame.sln | api | System.Windows.Forms.Control.Font (set) | 16
+MatchingGame.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 16
+MatchingGame.sln | api | System.Windows.Forms.Control.Font | 16
+MatchingGame.sln | api | System.Windows.Forms.Control.ForeColor (set) | 2
+MatchingGame.sln | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Label | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.ForeColor | 2
+MatchingGame.sln | api | System.Windows.Forms.Control.Location (set) | 17
+MatchingGame.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 16
+MatchingGame.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TableLayoutPanel | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.Location | 17
+MatchingGame.sln | api | System.Windows.Forms.Control.Name (set) | 17
+MatchingGame.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 16
+MatchingGame.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TableLayoutPanel | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.Name | 17
+MatchingGame.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TableLayoutPanel | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.Size (set) | 17
+MatchingGame.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 16
+MatchingGame.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TableLayoutPanel | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.Size | 17
+MatchingGame.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TableLayoutPanel | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.SuspendLayout() | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.TabIndex (set) | 17
+MatchingGame.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 16
+MatchingGame.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TableLayoutPanel | 1
+MatchingGame.sln | api | System.Windows.Forms.Control.TabIndex | 17
+MatchingGame.sln | api | System.Windows.Forms.Control.Text (set) | 17
+MatchingGame.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 17
+MatchingGame.sln | api | System.Windows.Forms.Control.Text | 17
+MatchingGame.sln | api | System.Windows.Forms.DockStyle | 17
+MatchingGame.sln | api | System.Windows.Forms.DockStyle.Fill | 17
+MatchingGame.sln | api | System.Windows.Forms.Label | 35
+MatchingGame.sln | api | System.Windows.Forms.Label..ctor() | 16
+MatchingGame.sln | api | System.Windows.Forms.Label.TextAlign (set) | 16
+MatchingGame.sln | api | System.Windows.Forms.Label.TextAlign | 16
+MatchingGame.sln | api | System.Windows.Forms.Layout.ArrangedElementCollection.Count on System.Windows.Forms.TableLayoutControlCollection | 1
+MatchingGame.sln | api | System.Windows.Forms.Layout.ArrangedElementCollection.Count | 1
+MatchingGame.sln | api | System.Windows.Forms.MessageBox | 1
+MatchingGame.sln | api | System.Windows.Forms.MessageBox.Show(string, string) | 1
+MatchingGame.sln | api | System.Windows.Forms.RowStyle | 4
+MatchingGame.sln | api | System.Windows.Forms.RowStyle..ctor(SizeType, float) | 4
+MatchingGame.sln | api | System.Windows.Forms.SizeType | 8
+MatchingGame.sln | api | System.Windows.Forms.SizeType.Percent | 8
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutColumnStyleCollection.Add(ColumnStyle) | 4
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutControlCollection.Add(Control, int, int) | 16
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel | 2
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel..ctor() | 1
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.CellBorderStyle (set) | 1
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.CellBorderStyle | 1
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.ColumnCount (set) | 1
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.ColumnCount | 1
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.ColumnStyles then Add | 4
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.ColumnStyles | 4
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.Controls then Add | 16
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.Controls | 18
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.GetColumn(Control) | 2
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.GetControlFromPosition(int, int) | 1
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.GetRow(Control) | 2
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.RowCount (set) | 1
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.RowCount | 1
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.RowStyles then Add | 4
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanel.RowStyles | 4
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanelCellBorderStyle | 1
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutPanelCellBorderStyle.Inset | 1
+MatchingGame.sln | api | System.Windows.Forms.TableLayoutRowStyleCollection.Add(RowStyle) | 4
+MatchingGame.sln | api | System.Windows.Forms.Timer | 2
+MatchingGame.sln | api | System.Windows.Forms.Timer..ctor(IContainer) | 1
+MatchingGame.sln | api | System.Windows.Forms.Timer.Enabled | 1
+MatchingGame.sln | api | System.Windows.Forms.Timer.Interval (set) | 1
+MatchingGame.sln | api | System.Windows.Forms.Timer.Interval | 1
+MatchingGame.sln | api | System.Windows.Forms.Timer.Start() | 1
+MatchingGame.sln | api | System.Windows.Forms.Timer.Stop() | 1
+MatchingGame.sln | api | System.Windows.Forms.Timer.Tick | 1
+MatchingGame.sln | build | Succeeded | 1
+MatchingGame.sln | forms | 1 | 1
 MatchingGame/MainForm.Designer.cs | Dispose | Adjusted | 1
-MatchingGame/MainForm.Designer.cs | Font | Adjusted | 16
+MatchingGame/MainForm.Designer.cs | Font | Adjusted | 18
+MatchingGame/MainForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
+MatchingGame/MainForm.Designer.cs | Form.AutoScaleMode | Convert | 1
+MatchingGame/MainForm.Designer.cs | Form.ClientSize | Same | 1
+MatchingGame/MainForm.Designer.cs | Form.Font | Convert | 1
+MatchingGame/MainForm.Designer.cs | Form.Load | Same | 1
+MatchingGame/MainForm.Designer.cs | Form.Name | Same | 1
+MatchingGame/MainForm.Designer.cs | Form.Text | Same | 1
 MatchingGame/MainForm.Designer.cs | Label.Click | Same | 16
 MatchingGame/MainForm.Designer.cs | Label.Dock | Convert | 16
 MatchingGame/MainForm.Designer.cs | Label.Font | Convert | 16
@@ -15,6 +133,7 @@ MatchingGame/MainForm.Designer.cs | Label.TabIndex | Same | 16
 MatchingGame/MainForm.Designer.cs | Label.Text | Same | 16
 MatchingGame/MainForm.Designer.cs | Label.TextAlign | Convert | 16
 MatchingGame/MainForm.Designer.cs | System.Windows.Forms.TableLayoutPanelCellBorderStyle.Inset | Adjusted | 1
+MatchingGame/MainForm.Designer.cs | TableLayoutPanel | Adjusted | 1
 MatchingGame/MainForm.Designer.cs | TableLayoutPanel.BackColor | Same | 1
 MatchingGame/MainForm.Designer.cs | TableLayoutPanel.CellBorderStyle | Convert | 1
 MatchingGame/MainForm.Designer.cs | TableLayoutPanel.ColumnCount | Same | 1
@@ -29,10 +148,15 @@ MatchingGame/MainForm.Designer.cs | Timer.Tick | Same | 1
 MatchingGame/MainForm.Designer.cs | component | Label | 16
 MatchingGame/MainForm.Designer.cs | component | TableLayoutPanel | 1
 MatchingGame/MainForm.Designer.cs | component | Timer | 1
+MatchingGame/MainForm.Designer.cs | source | Form | 1
+MatchingGame/MainForm.Designer.cs | source | Label | 16
+MatchingGame/MainForm.Designer.cs | source | TableLayoutPanel | 1
+MatchingGame/MainForm.Designer.cs | source | Timer | 1
 MatchingGame/MainForm.Designer.cs | this.AutoScaleDimensions | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.AutoScaleMode | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.ClientSize | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.Controls.Add | Mapped | 1
+MatchingGame/MainForm.Designer.cs | this.Font | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.Load | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.Name | Mapped | 1
 MatchingGame/MainForm.Designer.cs | this.ResumeLayout | Mapped | 1
@@ -224,6 +348,7 @@ MatchingGame/MainForm.cs | MetroForm | Fallback | 1
 MatchingGame/MainForm.cs | System.Windows.Forms | Adjusted | 1
 MatchingGame/MatchingGame.csproj | ../MatchingGame.Logic/MatchingGame.Logic.csproj | Mapped | 1
 MatchingGame/MatchingGame.csproj | AssemblyInfo | Adjusted | 1
+MatchingGame/MatchingGame.csproj | AssemblyVersion | Adjusted | 1
 MatchingGame/MatchingGame.csproj | Hawkynt.NativeForms | Adjusted | 1
 MatchingGame/MatchingGame.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 MatchingGame/MatchingGame.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
@@ -240,6 +365,7 @@ MatchingGame/MatchingGame.csproj | Properties/Settings.Designer.cs | Adjusted | 
 MatchingGame/MatchingGame.csproj | Reference | Adjusted | 13
 MatchingGame/MatchingGame.csproj | TargetFrameworkProfile | Adjusted | 1
 MatchingGame/MatchingGame.csproj | TargetFrameworkVersion | Adjusted | 1
+MatchingGame/MatchingGame.csproj | app.manifest | Adjusted | 1
 MatchingGame/Program.cs | Application.Run | Adjusted | 1
 MatchingGame/Program.cs | EnableVisualStyles | Adjusted | 1
 MatchingGame/Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1

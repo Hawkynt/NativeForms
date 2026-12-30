@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.Tests.Fakes;
 
 namespace Hawkynt.NativeForms.Tests;
 
@@ -28,5 +29,39 @@ internal sealed class UserControlTests {
 
     box.ClientSize = new(250, 40);
     Assert.That((box.Size, box.Controls[1].Width), Is.EqualTo((new Size(250, 40), 170)), "ClientSize is its size, as for a form");
+  }
+
+  [Test]
+  public void Load_is_raised_once_when_the_user_control_first_gets_its_handle() {
+    var form = new Form();
+    var box = new AddressBox();
+    var loads = new List<bool>();
+    box.Load += (sender, _) => loads.Add(ReferenceEquals(sender, box) && box.IsHandleCreated && box.Controls.All(c => c.IsHandleCreated));
+    form.Controls.Add(box);
+    Assert.That(loads, Is.Empty, "not before the handle exists");
+
+    Application.Run(form, new HeadlessBackend());
+    form.Controls.Remove(box);
+    form.Controls.Add(box);
+
+    Assert.That(loads, Is.EqualTo(new[] { true }), "once, with the handle and its controls' handles in place");
+  }
+
+  private sealed class LoadCounter : UserControl {
+    public int Loads { get; private set; }
+
+    protected override void OnLoad(EventArgs e) {
+      ++this.Loads;
+      base.OnLoad(e);
+    }
+  }
+
+  [Test]
+  public void OnLoad_is_overridable() {
+    var form = new Form();
+    var counter = new LoadCounter();
+    form.Controls.Add(counter);
+    Application.Run(form, new HeadlessBackend());
+    Assert.That(counter.Loads, Is.EqualTo(1));
   }
 }

@@ -165,9 +165,13 @@ internal sealed partial class MainForm {
     };
     group.Controls.AddRange(first, second);
 
+    // Both mirrored (#456): the platform mirrors the widget, the painter mirrors through IGraphics, so
+    // the two columns still compare like for like — and show the fill and the minimum on the right.
     var progress = new ProgressBar {
       Bounds = new(x, y + 152, _NativeColumn, 18),
       Value = 60,
+      RightToLeft = RightToLeft.Yes,
+      RightToLeftLayout = true,
       UseNativeWidget = useNative,
     };
 
@@ -176,6 +180,8 @@ internal sealed partial class MainForm {
       Minimum = 0,
       Maximum = 10,
       Value = 6,
+      RightToLeft = RightToLeft.Yes,
+      RightToLeftLayout = true,
       UseNativeWidget = useNative,
     };
 

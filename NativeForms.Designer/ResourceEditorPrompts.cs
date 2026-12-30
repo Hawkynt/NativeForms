@@ -194,6 +194,8 @@ internal sealed class ResourceUsagesDialog : Form {
       Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
       ReadOnly = true,
       ShowRowHeaders = false,
+      AllowUserToAddRows = false,
+      SelectionMode = DataGridViewSelectionMode.FullRowSelect,
       RowHeight = 22,
     };
     _grid.Columns.Add(new DataGridViewColumn("File", static o => Path.GetFileName(((ResourceKeyUsage)o!).File)) {
@@ -256,6 +258,8 @@ internal sealed class ResourceImportDialog : Form {
       Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
       ReadOnly = true,
       ShowRowHeaders = false,
+      AllowUserToAddRows = false,
+      SelectionMode = DataGridViewSelectionMode.FullRowSelect,
       RowHeight = 22,
     };
     grid.Columns.Add(new DataGridViewColumn("", static o => ((ResourceImportChange)o!).Kind switch {

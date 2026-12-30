@@ -102,7 +102,7 @@ public sealed partial class DesignSurface {
     if (items.Length < 2)
       return false;
 
-    var mirrored = horizontal && this.PrimaryControl!.Parent!.IsRightToLeft;
+    var mirrored = horizontal && this.PrimaryControl!.Parent!.IsMirrored;
     for (var i = 1; i < items.Length; ++i) {
       var previous = items[i - 1];
       var a = this.Scene.Find(previous.Name)!.Margin;

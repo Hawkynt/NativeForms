@@ -1,0 +1,8 @@
+# The code-behind runtime API ratchet (#471), checked by WinFormsRuntimeApiTests: what the conversion of
+# tests/import-corpus/runtime keeps under #if WINFORMS_ORIGINAL (guarded) or leaves failing in live code
+# (broken), by the symbol it fails on, with the number of statements using it. A row that grows or appears
+# fails the test; one that shrinks asks for this file to be rewritten with NATIVEFORMS_REGENERATE_DOCS=1,
+# which never writes a regression.
+guarded statements: 0
+broken statements: 0
+

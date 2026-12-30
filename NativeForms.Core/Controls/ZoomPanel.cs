@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -31,6 +32,7 @@ public sealed class ZoomPanelPaintEventArgs(IGraphics graphics, double zoom, Poi
 /// <see cref="ActualSize"/> frame the content, and optional <see cref="ShowRulers"/> draw tick bands along
 /// the top and left (drawn by <see cref="Ruler"/>). The working surface for an image editor and a document / media viewport.
 /// </summary>
+[DesignerCategory("Containers and layout")]
 public class ZoomPanel : OwnerDrawnControl {
   private const int _RulerSize = 16;
   private const double _WheelStep = 1.1;   // one wheel notch multiplies the zoom by this
@@ -229,7 +231,7 @@ public class ZoomPanel : OwnerDrawnControl {
     if (this.ShowZoomControl)
       this.PaintZoomControl(g, theme, view);
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   private void PaintGrid(IGraphics g, Rectangle view, PointF origin) {

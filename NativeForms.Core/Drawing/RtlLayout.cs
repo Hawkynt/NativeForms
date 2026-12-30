@@ -6,7 +6,8 @@ namespace Hawkynt.NativeForms.Drawing;
 /// The mirroring math owner-drawn controls share when their resolved <see cref="RightToLeft"/> is
 /// <see cref="RightToLeft.Yes"/>: geometry computed for left-to-right painting is flipped across the
 /// control's vertical center line, and horizontal alignments swap sides. Pure geometry, adopted per
-/// control in its paint/hit-test code — containers do not mirror child layout yet (PRD §8).
+/// control in its paint/hit-test code; mirroring a whole surface under <c>RightToLeftLayout</c> goes
+/// through <see cref="MirroredGraphics"/> instead (PRD §8).
 /// </summary>
 internal static class RtlLayout {
   /// <summary>Flips a client-space rectangle across the vertical center of a <paramref name="width"/>-wide control.</summary>

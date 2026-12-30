@@ -629,6 +629,18 @@ internal sealed class DesignSurfaceTests {
   }
 
   [Test]
+  public void Given_AnImageList_When_Dropped_Then_ItGoesToTheTrayLikeAnyComponent() {
+    var surface = SurfaceSamples.Surface(SurfaceSamples.PanelOnly);
+    var name = surface.Drop("ImageList", new(60, 65));
+
+    Assert.Multiple(() => {
+      Assert.That(name, Is.EqualTo("imageList1"));
+      Assert.That(surface.Scene.Tray.Select(c => c.Name), Is.EqualTo(new[] { "imageList1" }));
+      Assert.That(surface.History.Document.Write(), Does.Contain("new ImageList(").Or.Contain("new global::Hawkynt.NativeForms.ImageList("), surface.History.Document.Write());
+    });
+  }
+
+  [Test]
   public void Given_SnapToGrid_When_Dropped_Then_TheLocationIsOnTheGrid() {
     var surface = SurfaceSamples.Surface(SurfaceSamples.PanelOnly);
     surface.LayoutMode = DesignLayoutMode.SnapToGrid;

@@ -6,8 +6,8 @@ using Hawkynt.NativeForms.Tests.Fakes;
 namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
-/// <see cref="Button.Image"/> (with <see cref="Button.ImageAlign"/> and
-/// <see cref="Button.TextImageRelation"/>) on both halves of the button: forwarded to the peer as one
+/// <see cref="ButtonBase.Image"/> (with <see cref="ButtonBase.ImageAlign"/> and
+/// <see cref="ButtonBase.TextImageRelation"/>) on both halves of the button: forwarded to the peer as one
 /// <c>SetImage</c> triple wherever the widget can express the face, and painted through the shared
 /// <see cref="ContentLayout"/> only where it cannot (PRD §12).
 /// </summary>
@@ -239,7 +239,7 @@ internal sealed class ButtonImageTests {
   }
 
   [Test]
-  public void Space_and_Enter_work_the_painted_face_on_the_key_release() {
+  public void Space_works_the_painted_face_on_the_key_release_and_Enter_when_it_goes_down() {
     var button = new Button { Bounds = new(0, 0, 120, 30), Text = "Go", Image = new HeadlessImage(16, 16) };
     var clicks = 0;
     button.Click += (_, _) => ++clicks;
@@ -248,11 +248,16 @@ internal sealed class ButtonImageTests {
     canvas.RaiseKeyDown(Keys.Space);
     var afterDown = clicks;
     canvas.RaiseKeyUp(Keys.Space);
+    var afterSpace = clicks;
+    canvas.RaiseKeyDown(Keys.Enter);
+    var afterEnter = clicks;
     canvas.RaiseKeyUp(Keys.Enter);
 
     Assert.Multiple(() => {
-      Assert.That(afterDown, Is.Zero, "a held key must not auto-repeat the click");
-      Assert.That(clicks, Is.EqualTo(2));
+      Assert.That(afterDown, Is.Zero, "a held Space must not auto-repeat the click");
+      Assert.That(afterSpace, Is.EqualTo(1));
+      Assert.That(afterEnter, Is.EqualTo(2), "Enter clicks the default button, which the focused one is");
+      Assert.That(clicks, Is.EqualTo(2), "a release of Enter alone is no click");
     });
   }
 

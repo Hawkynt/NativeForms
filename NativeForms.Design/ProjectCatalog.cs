@@ -41,6 +41,9 @@ public static class ProjectCatalog {
   public const string UserControlCategory = "Project";
 
   private const string ToolkitAssembly = "Hawkynt.NativeForms";
+  // The chart and diagram packages are catalogued with the toolkit (ToolkitCatalog), so a project referencing them does not list them again.
+  private const string ChartingAssembly = "Hawkynt.NativeForms.Charting";
+  private const string DiagramsAssembly = "Hawkynt.NativeForms.Diagrams";
   private const string UserControlType = "Hawkynt.NativeForms.UserControl";
   private const string ControlType = "Hawkynt.NativeForms.Control";
   private const string ComponentType = "Hawkynt.NativeForms.ComponentModel.Component";
@@ -48,6 +51,7 @@ public static class ProjectCatalog {
   private const string CategoryAttribute = "Hawkynt.NativeForms.ComponentModel.DesignerCategoryAttribute";
   private const string DefaultAttribute = "Hawkynt.NativeForms.ComponentModel.DesignerDefaultAttribute";
   private const string IconAttribute = "Hawkynt.NativeForms.ComponentModel.DesignerIconAttribute";
+  private const string DefaultEventAttribute = "Hawkynt.NativeForms.ComponentModel.DesignerDefaultEventAttribute";
   private static readonly HashSet<string> _SkippedFolders = new(StringComparer.OrdinalIgnoreCase) { "bin", "obj", ".git", ".vs", "node_modules" };
 
   /// <summary>Reads the catalog of a project; see the type's remarks for what it lists.</summary>
@@ -223,7 +227,11 @@ public static class ProjectCatalog {
         byName.TryAdd(Path.GetFileName(path), path);
 
     var platform = (AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
-    foreach (var path in platform)
+    // The ports and the compatibility package the importer checks against lie beside the designer too. A project has a
+    // port only from its own packages, and the compatibility package once it names it, restored or not.
+    var compat = projectPath is null || ReferencesPackage(projectPath, WinFormsMapping.CompatPackage);
+    foreach (var path in platform.Where(p => Path.GetFileNameWithoutExtension(p) is var name
+                 && !WinFormsPort.All.Any(port => port.Package == name) && (compat || name != WinFormsMapping.CompatPackage)))
       byName.TryAdd(Path.GetFileName(path), path);
 
     var toolkit = Path.Combine(AppContext.BaseDirectory, ToolkitAssembly + ".dll");
@@ -231,6 +239,16 @@ public static class ProjectCatalog {
       byName.TryAdd(Path.GetFileName(toolkit), toolkit);
 
     return [.. byName.Values.Select(Reference)];
+  }
+
+  private static bool ReferencesPackage(string projectPath, string package) {
+    try {
+      return XElement.Load(projectPath).Descendants().Any(e => e.Name.LocalName is "PackageReference" or "ProjectReference"
+        && Path.GetFileName(((string?)e.Attribute("Include") ?? "").Replace('\\', '/')) is var name
+        && (name.Equals(package, StringComparison.OrdinalIgnoreCase) || name.Equals(package + ".csproj", StringComparison.OrdinalIgnoreCase)));
+    } catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Xml.XmlException) {
+      return false;
+    }
   }
 
   /// <summary>A reference to an assembly, with its XML documentation when the file lies beside it (packages and reference packs ship one).</summary>
@@ -322,10 +340,10 @@ public static class ProjectCatalog {
 
     /// <summary>Whether a referenced assembly is a library that can hold controls: it references the toolkit and is not the toolkit.</summary>
     public bool IsLibrary(IAssemblySymbol assembly)
-      => assembly.Name != ToolkitAssembly && assembly.Modules.Any(m => m.ReferencedAssemblies.Any(r => r.Name == ToolkitAssembly));
+      => assembly.Name is not (ToolkitAssembly or ChartingAssembly or DiagramsAssembly) && assembly.Modules.Any(m => m.ReferencedAssemblies.Any(r => r.Name == ToolkitAssembly));
 
     public void AddAssembly(IAssemblySymbol assembly) {
-      if (!_seen.Add(assembly) || assembly.Name == ToolkitAssembly)
+      if (!_seen.Add(assembly) || assembly.Name is ToolkitAssembly or ChartingAssembly or DiagramsAssembly)
         return;
 
       foreach (var type in AllTypes(assembly.GlobalNamespace)) {
@@ -425,10 +443,15 @@ public static class ProjectCatalog {
       var category = StringArgument(type, CategoryAttribute) ?? (designerFile is not null ? UserControlCategory : assembly.Name);
       var own = this.OwnProperties(type, toolkitBase);
       var ownEvents = this.OwnEvents(type, toolkitBase);
+      string? defaultEvent = null;
+      for (var t = type; t is not null && defaultEvent is null && t.ContainingAssembly?.Name != ToolkitAssembly; t = t.BaseType)
+        defaultEvent = StringArgument(t, DefaultEventAttribute);
       return new(
         FullName(type), runtimeType, category, StringArgument(type, IconAttribute) ?? type.Name, browsable, factory,
         [.. own, .. inherited.Where(p => !own.Exists(o => o.Name == p.Name))],
-        [.. ownEvents, .. inheritedEvents.Where(e => !ownEvents.Exists(o => o.Name == e.Name))]);
+        [.. ownEvents, .. inheritedEvents.Where(e => !ownEvents.Exists(o => o.Name == e.Name))]) {
+        DefaultEvent = defaultEvent ?? standIn?.DefaultEvent,
+      };
     }
 
     private HashSet<string> SettableNames(INamedTypeSymbol type) {

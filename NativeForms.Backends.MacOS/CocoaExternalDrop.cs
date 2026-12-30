@@ -68,6 +68,7 @@ internal static unsafe partial class CocoaExternalDrop {
   [UnmanagedCallersOnly]
   private static nuint DraggingEntered(nint self, nint selector, nint draggingInfo) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (!_windows.ContainsKey(self) || draggingInfo == 0)
         return 0;
 
@@ -75,7 +76,9 @@ internal static unsafe partial class CocoaExternalDrop {
           draggingInfo,
           CocoaRuntime.sel_registerName("draggingSourceOperationMask")));
       return (sourceMask & _Copy) != 0 ? _Copy : 0;
-    } catch {
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
       return 0;
     }
   }
@@ -83,6 +86,7 @@ internal static unsafe partial class CocoaExternalDrop {
   [UnmanagedCallersOnly]
   private static byte PerformDragOperation(nint self, nint selector, nint draggingInfo) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (!_windows.TryGetValue(self, out var owner) || draggingInfo == 0)
         return 0;
 
@@ -113,7 +117,9 @@ internal static unsafe partial class CocoaExternalDrop {
         // Dropped virtual files are read while the drop is delivered; the received copies go now.
         CocoaFilePromises.TryDelete(promised.Folder);
       }
-    } catch {
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
       return 0;
     }
   }
@@ -121,8 +127,11 @@ internal static unsafe partial class CocoaExternalDrop {
   private static byte Deliver(CocoaWindowPeer owner, object payload, Point screen)
       => ExternalDropBridge.Route(owner, payload, DragDropEffects.Copy, screen) == DragDropEffects.Copy ? (byte)1 : (byte)0;
 
-  private static string[] ReadFiles(nint draggingInfo) {
-    var pasteboard = CocoaRuntime.SendPointer(draggingInfo, CocoaRuntime.sel_registerName("draggingPasteboard"));
+  private static string[] ReadFiles(nint draggingInfo)
+      => ReadFileUrls(CocoaRuntime.SendPointer(draggingInfo, CocoaRuntime.sel_registerName("draggingPasteboard")));
+
+  /// <summary>The paths of the file URLs on <paramref name="pasteboard"/> — a drag's or the general one.</summary>
+  internal static string[] ReadFileUrls(nint pasteboard) {
     var urlClass = CocoaRuntime.objc_getClass("NSURL");
     var arrayClass = CocoaRuntime.objc_getClass("NSArray");
     if (pasteboard == 0 || urlClass == 0 || arrayClass == 0)

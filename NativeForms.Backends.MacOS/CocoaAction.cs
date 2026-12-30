@@ -17,33 +17,59 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// shape the canvas's <c>drawRect:</c> already uses.
 /// </para>
 /// <para>
-/// One instance per control rather than one shared instance keyed by sender: the sender is the control
-/// and would work, but a peer that swaps its widget would then have to remember to re-key itself, and
-/// a target that answers for exactly one control cannot be pointed at the wrong one.
+/// The controls share one instance (<see cref="Shared"/>), and the peer is found by the sender, which is the
+/// control: <see cref="CocoaFocus.PeerOf"/> knows it already and follows a peer that swaps its widget, so a
+/// control costs neither a target nor a delegate of its own (#1087). Only something that is not a control peer,
+/// the tray icon, gets a target with a handler (<see cref="Create"/>).
 /// </para>
 /// </remarks>
 internal static unsafe partial class CocoaAction {
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _class;
 
-  /// <summary>What each target does, by target pointer — the map that replaces a captured closure.</summary>
+  /// <summary>What each target of its own does, by target pointer — the map that replaces a captured closure.</summary>
   private static readonly ConcurrentDictionary<nint, Action> _handlers = new();
+
+  /// <summary>The target every control peer shares, built on first use and never released.</summary>
+  private static nint _shared;
+
+  /// <summary>The target that hands an action to the peer of the control that sent it, or zero.</summary>
+  internal static nint Shared => _shared != 0 ? _shared : _shared = New();
+
+  /// <summary>Has <paramref name="peer"/>'s control send its action to <see cref="Shared"/>.</summary>
+  internal static void Attach(CocoaControlPeer peer) {
+    if (peer.Handle == 0 || Shared is not (var target and not 0))
+      return;
+
+    CocoaRuntime.SendVoid(peer.Handle, CocoaRuntime.sel_registerName("setTarget:"), target);
+    CocoaRuntime.SendVoid(peer.Handle, CocoaRuntime.sel_registerName("setAction:"), Selector);
+  }
+
+  /// <summary>The selectors a combo box's menu announces its opening and closing with.</summary>
+  internal static nint MenuOpenedSelector => CocoaRuntime.sel_registerName("nativeFormsMenuOpened:");
+
+  /// <inheritdoc cref="MenuOpenedSelector"/>
+  internal static nint MenuClosedSelector => CocoaRuntime.sel_registerName("nativeFormsMenuClosed:");
 
   /// <summary>The selector every target built here answers.</summary>
   internal static nint Selector => CocoaRuntime.sel_registerName("nativeFormsAction:");
 
   /// <summary>Builds a target that runs <paramref name="handler"/> when messaged, or zero.</summary>
   internal static nint Create(Action handler) {
+    var target = New();
+    if (target != 0)
+      _handlers[target] = handler;
+
+    return target;
+  }
+
+  private static nint New() {
     EnsureClass();
     if (_class == 0)
       return 0;
 
     var allocated = CocoaRuntime.SendPointer(_class, CocoaRuntime.sel_registerName("alloc"));
-    var target = allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("init"));
-    if (target != 0)
-      _handlers[target] = handler;
-
-    return target;
+    return allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("init"));
   }
 
   /// <summary>Forgets a target, so a disposed peer's handler is not held alive by this map.</summary>
@@ -66,15 +92,50 @@ internal static unsafe partial class CocoaAction {
 
     // "v@:@": returns void, takes self, _cmd and the sending control.
     CocoaRuntime.class_addMethod(created, Selector, PerformPointer, "v@:@");
+    CocoaRuntime.class_addMethod(created, MenuOpenedSelector, MenuOpenedPointer, "v@:@");
+    CocoaRuntime.class_addMethod(created, MenuClosedSelector, MenuClosedPointer, "v@:@");
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;
   }
 
   [UnmanagedCallersOnly]
   private static void Perform(nint self, nint selector, nint sender) {
-    if (_handlers.TryGetValue(self, out var handler))
-      handler();
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (self == _shared)
+        (CocoaFocus.PeerOf(sender) as CocoaControlPeer)?.OnAction();
+      else if (_handlers.TryGetValue(self, out var handler))
+        handler();
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
+
+  [UnmanagedCallersOnly]
+  private static void MenuOpened(nint self, nint selector, nint notification) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      ComboOf(notification)?.OnDropDownOpened();
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  [UnmanagedCallersOnly]
+  private static void MenuClosed(nint self, nint selector, nint notification) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      ComboOf(notification)?.OnDropDownClosed();
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  private static CocoaComboBoxPeer? ComboOf(nint notification)
+      => CocoaFocus.PeerOf(CocoaRuntime.SendPointer(notification, CocoaRuntime.sel_registerName("object"))) as CocoaComboBoxPeer;
 }
 
 /// <summary>
@@ -176,8 +237,14 @@ internal static unsafe partial class CocoaAppearanceObserver {
 
   [UnmanagedCallersOnly]
   private static void ObserveValue(nint self, nint selector, nint keyPath, nint changed, nint change, nint context) {
-    if (_handlers.TryGetValue(self, out var handler))
-      handler();
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (_handlers.TryGetValue(self, out var handler))
+        handler();
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 }
 
@@ -221,13 +288,17 @@ internal static unsafe partial class CocoaTextViewDelegate {
   private static nint _class;
 
   /// <summary>What each delegate reports link clicks to, by delegate pointer.</summary>
-  private static readonly ConcurrentDictionary<nint, Action<string>> _handlers = new();
-
-  /// <summary>What each delegate reports the user's edits to, by delegate pointer.</summary>
-  private static readonly ConcurrentDictionary<nint, Action> _changes = new();
+  private static readonly ConcurrentDictionary<nint, Action<string, int>> _handlers = new();
 
   /// <summary>The character limit each delegate enforces, by delegate pointer.</summary>
   private static readonly ConcurrentDictionary<nint, int> _limits = new();
+
+  /// <summary>What each delegate reports selection moves to, by delegate pointer.</summary>
+  private static readonly ConcurrentDictionary<nint, Action> _selections = new();
+
+  /// <summary>Who each delegate asks whether a range may be replaced at all, by delegate pointer —
+  /// the rich box's protected text.</summary>
+  private static readonly ConcurrentDictionary<nint, Func<CocoaRuntime.NSRange, bool>> _guards = new();
 
   /// <summary>Builds a text view delegate, or zero.</summary>
   internal static nint Create() {
@@ -239,16 +310,22 @@ internal static unsafe partial class CocoaTextViewDelegate {
     return allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("init"));
   }
 
-  /// <summary>Points a delegate's link clicks at <paramref name="handler"/>.</summary>
-  internal static void Report(nint target, Action<string> handler) {
+  /// <summary>Points a delegate's link clicks at <paramref name="handler"/>, which gets the URL and the index clicked.</summary>
+  internal static void Report(nint target, Action<string, int> handler) {
     if (target != 0)
       _handlers[target] = handler;
   }
 
-  /// <summary>Points a delegate's change notifications at <paramref name="handler"/>.</summary>
-  internal static void ReportChanges(nint target, Action handler) {
+  /// <summary>Points a delegate's selection notifications at <paramref name="handler"/>.</summary>
+  internal static void ReportSelection(nint target, Action handler) {
     if (target != 0)
-      _changes[target] = handler;
+      _selections[target] = handler;
+  }
+
+  /// <summary>Lets <paramref name="mayChange"/> refuse an edit before it happens.</summary>
+  internal static void Guard(nint target, Func<CocoaRuntime.NSRange, bool> mayChange) {
+    if (target != 0)
+      _guards[target] = mayChange;
   }
 
   /// <summary>Sets the characters a delegate lets its text view hold; zero or less lifts the limit.</summary>
@@ -268,8 +345,9 @@ internal static unsafe partial class CocoaTextViewDelegate {
       return;
 
     _handlers.TryRemove(target, out _);
-    _changes.TryRemove(target, out _);
     _limits.TryRemove(target, out _);
+    _selections.TryRemove(target, out _);
+    _guards.TryRemove(target, out _);
   }
 
   private static void EnsureClass() {
@@ -315,24 +393,58 @@ internal static unsafe partial class CocoaTextViewDelegate {
         ShouldChangeTextPointer,
         "c@:@{_NSRange=QQ}@");
 
+    CocoaRuntime.class_addMethod(
+        created,
+        CocoaRuntime.sel_registerName("textViewDidChangeSelection:"),
+        SelectionDidChangePointer,
+        "v@:@");
+
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;
+  }
+
+  /// <summary>The text view moved its selection.</summary>
+  [UnmanagedCallersOnly]
+  private static void SelectionDidChange(nint self, nint selector, nint notification) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (_selections.TryGetValue(self, out var handler))
+        handler();
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <summary>The user edited the text, whichever of the two objects reported it.</summary>
   [UnmanagedCallersOnly]
   private static void TextDidChange(nint self, nint selector, nint notification) {
-    if (_changes.TryGetValue(self, out var handler))
-      handler();
+    try {
+      using var held = CocoaLifetime.Hold();
+      // The notification's object is the text view or the field, which the box is registered under.
+      var editor = CocoaRuntime.SendPointer(notification, CocoaRuntime.sel_registerName("object"));
+      CocoaTextBoxPeer.BoxOf(editor)?.OnTextChanged();
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]
   private static byte ClickedOnLink(nint self, nint selector, nint textView, nint link, nint index) {
-    if (!_handlers.TryGetValue(self, out var handler) || UrlOf(link) is not { Length: > 0 } url)
-      return 0;
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (!_handlers.TryGetValue(self, out var handler) || UrlOf(link) is not { Length: > 0 } url)
+        return 0;
 
-    handler(url);
-    return 1; // handled here, so AppKit does not also open it
+      handler(url, (int)index);
+      return 1; // handled here, so AppKit does not also open it
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>
@@ -347,13 +459,24 @@ internal static unsafe partial class CocoaTextViewDelegate {
   /// </remarks>
   [UnmanagedCallersOnly]
   private static byte ShouldChangeText(nint self, nint selector, nint textView, CocoaRuntime.NSRange range, nint replacement) {
-    if (!_limits.TryGetValue(self, out var limit) || limit <= 0 || replacement == 0)
-      return 1;
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (_guards.TryGetValue(self, out var mayChange) && !mayChange(range))
+        return 0;
 
-    var added = (int)CocoaRuntime.SendInteger(replacement, CocoaRuntime.sel_registerName("length"));
-    var content = CocoaRuntime.SendPointer(textView, CocoaRuntime.sel_registerName("string"));
-    var current = (int)CocoaRuntime.SendInteger(content, CocoaRuntime.sel_registerName("length"));
-    return current - (int)range.Length + added <= limit ? (byte)1 : (byte)0;
+      if (!_limits.TryGetValue(self, out var limit) || limit <= 0 || replacement == 0)
+        return 1;
+
+      var added = (int)CocoaRuntime.SendInteger(replacement, CocoaRuntime.sel_registerName("length"));
+      var content = CocoaRuntime.SendPointer(textView, CocoaRuntime.sel_registerName("string"));
+      var current = (int)CocoaRuntime.SendInteger(content, CocoaRuntime.sel_registerName("length"));
+      return current - (int)range.Length + added <= limit ? (byte)1 : (byte)0;
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>The text of a link attribute's value, or empty when it is neither a URL nor a string.</summary>
@@ -474,22 +597,34 @@ internal static unsafe partial class CocoaLengthFormatter {
   /// <summary>A field's object value is its string, so displaying it is handing it back.</summary>
   [UnmanagedCallersOnly]
   private static nint StringForObjectValue(nint self, nint selector, nint value) {
-    if (value == 0)
-      return 0;
+    try {
+      if (value == 0)
+        return 0;
 
-    var strings = CocoaRuntime.objc_getClass("NSString");
-    return strings != 0 && CocoaRuntime.SendBool(value, CocoaRuntime.sel_registerName("isKindOfClass:"), strings)
-        ? value
-        : 0;
+      var strings = CocoaRuntime.objc_getClass("NSString");
+      return strings != 0 && CocoaRuntime.SendBool(value, CocoaRuntime.sel_registerName("isKindOfClass:"), strings)
+          ? value
+          : 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>And reading it back is the same identity in the other direction.</summary>
   [UnmanagedCallersOnly]
   private static byte GetObjectValue(nint self, nint selector, nint value, nint text, nint error) {
-    if (value != 0)
-      Marshal.WriteIntPtr(value, text);
+    try {
+      if (value != 0)
+        Marshal.WriteIntPtr(value, text);
 
-    return 1;
+      return 1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>
@@ -505,29 +640,35 @@ internal static unsafe partial class CocoaLengthFormatter {
       nint original,
       CocoaRuntime.NSRange originalRange,
       nint error) {
-    if (!_limits.TryGetValue(self, out var limit) || limit <= 0 || partial == 0)
-      return 1;
+    try {
+      if (!_limits.TryGetValue(self, out var limit) || limit <= 0 || partial == 0)
+        return 1;
 
-    nint proposed = Marshal.ReadIntPtr(partial);
-    if (proposed == 0)
-      return 1;
+      var proposed = Marshal.ReadIntPtr(partial);
+      if (proposed == 0)
+        return 1;
 
-    var length = (int)CocoaRuntime.SendInteger(proposed, CocoaRuntime.sel_registerName("length"));
-    if (length <= limit)
-      return 1;
+      var length = (int)CocoaRuntime.SendInteger(proposed, CocoaRuntime.sel_registerName("length"));
+      if (length <= limit)
+        return 1;
 
-    // Autoreleased, which is what a formatter is required to hand back here: the field editor
-    // takes it and the pool the event was pulled inside of owns it.
-    var truncated = CocoaRuntime.SendIndex(proposed, CocoaRuntime.sel_registerName("substringToIndex:"), limit);
-    if (truncated == 0)
-      return 0; // nothing to substitute, so refuse the edit rather than let it through
+      // Autoreleased, which is what a formatter is required to hand back here: the field editor
+      // takes it and the pool the event was pulled inside of owns it.
+      var truncated = CocoaRuntime.SendIndex(proposed, CocoaRuntime.sel_registerName("substringToIndex:"), limit);
+      if (truncated == 0)
+        return 0; // nothing to substitute, so refuse the edit rather than let it through
 
-    Marshal.WriteIntPtr(partial, truncated);
-    if (proposedRange != 0 && (nint)Marshal.ReadIntPtr(proposedRange) > limit) {
-      Marshal.WriteIntPtr(proposedRange, (nint)limit);
-      Marshal.WriteIntPtr(proposedRange, IntPtr.Size, IntPtr.Zero);
+      Marshal.WriteIntPtr(partial, truncated);
+      if (proposedRange != 0 && Marshal.ReadIntPtr(proposedRange) > limit) {
+        Marshal.WriteIntPtr(proposedRange, limit);
+        Marshal.WriteIntPtr(proposedRange, nint.Size, 0);
+      }
+
+      return 0; // "not as proposed" -- the substitute above is what stands
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
-    return 0; // "not as proposed" -- the substitute above is what stands
+    return default;
   }
 }

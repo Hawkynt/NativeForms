@@ -345,11 +345,11 @@ internal sealed class FilePickerTests {
     var picker = CreatePicker(out _, out var canvas, out _);
 
     // Empty is not an error — the plain themed border.
-    Assert.That(canvas.RaisePaint().Operations, Does.Contain("rect #FFC8C8C8 0,0,199,25"));
+    Assert.That(canvas.RaisePaint().Operations, Does.Contain("rect #FFC8C8C8 0,0,200,26"));
 
     picker.SelectedPath = "/definitely/not/here.txt";
 
-    Assert.That(canvas.RaisePaint().Operations, Does.Contain("rect #FFE81123 0,0,199,25"), "the warning frame");
+    Assert.That(canvas.RaisePaint().Operations, Does.Contain("rect #FFE81123 0,0,200,26"), "the warning frame");
   }
 
   [Test]

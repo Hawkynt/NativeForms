@@ -28,8 +28,53 @@ internal sealed partial class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
   /// <inheritdoc />
   public event EventHandler? DropDownClosed;
 
+  /// <summary>The toggle button inside the combo box, which is what takes the focus.</summary>
+  private nint _button;
+
   /// <inheritdoc />
-  protected override nint CreateWidget() => NativeMethods.gtk_combo_box_text_new();
+  private protected override nint FocusWidget => _widget != 0 && _button != 0 ? _button : _widget;
+
+  /// <inheritdoc />
+  private protected override bool HasListOpen => _shown;
+
+  /// <inheritdoc />
+  private protected override bool ActsOnCharacters => true;
+
+  /// <inheritdoc />
+  private protected override bool Type(char character) {
+    var index = TypeAhead.Next(_items, this.GetSelectedIndex(), character);
+    if (index >= 0)
+      NativeMethods.gtk_combo_box_set_active(_widget, index); // the user's doing: "changed" reports it
+    return true;
+  }
+
+  /// <inheritdoc />
+  protected override unsafe nint CreateWidget() {
+    var combo = NativeMethods.gtk_combo_box_text_new();
+    nint button = 0;
+    FindFocusable(combo, (nint)(&button));
+    _button = button;
+    return combo;
+  }
+
+  /// <summary>Descends into the internal children of the combo box and notes the first one that takes the focus.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static unsafe void OnChild(nint widget, nint found) {
+    try {
+      if (*(nint*)found != 0)
+        return;
+
+      if (NativeMethods.gtk_widget_get_can_focus(widget) != 0)
+        *(nint*)found = widget;
+      else if (NativeMethods.IsContainer(widget))
+        FindFocusable(widget, found);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  private static unsafe void FindFocusable(nint container, nint found)
+    => NativeMethods.gtk_container_forall(container, OnChildPointer, found);
 
   /// <inheritdoc />
   protected override void ApplyText(string text) { }
@@ -117,15 +162,21 @@ internal sealed partial class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
     _shown = shown;
     if (shown)
       DropDownOpened?.Invoke(this, EventArgs.Empty);
-    else
+    else {
       DropDownClosed?.Invoke(this, EventArgs.Empty);
+      this.SettleLentFocus();
+    }
   }
 
   /// <summary>Native handler for "changed", shaped as <c>void (GtkComboBox *, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnChanged(nint widget, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkComboBoxPeer peer)
-      peer.RaiseChanged();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkComboBoxPeer peer)
+        peer.RaiseChanged();
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <summary>
@@ -134,7 +185,11 @@ internal sealed partial class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnPopupShown(nint widget, nint pspec, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkComboBoxPeer peer)
-      peer.RaisePopupShown();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkComboBoxPeer peer)
+        peer.RaisePopupShown();
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 }

@@ -77,6 +77,20 @@ internal sealed class LabelTests {
   }
 
   [Test]
+  public void AutoSize_takes_the_label_text_measure_the_backend_gives() {
+    var label = new Label { Text = "label1", AutoSize = true };
+    var backend = new HeadlessBackend { LabelTextMeasure = (text, _) => new(text.Length * 7 + 7, 16) };
+    var form = new Form();
+    form.Controls.Add(label);
+    Application.Run(form, backend);
+
+    Assert.Multiple(() => {
+      Assert.That(label.Size, Is.EqualTo(new Size(6 * 7 + 7, 16)), "the margins Windows Forms' TextRenderer keeps (#653)");
+      Assert.That(label.PreferredSize, Is.EqualTo(new Size(6 * 7 + 7, 16)));
+    });
+  }
+
+  [Test]
   public void AutoSize_resizes_on_text_change_while_realized() {
     var label = new Label { Text = "Hi", AutoSize = true };
     Realize(label);

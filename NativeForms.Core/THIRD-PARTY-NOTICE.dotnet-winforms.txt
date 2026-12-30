@@ -1,0 +1,47 @@
+Portions of NativeForms.Core come from dotnet/winforms: the background image layout of
+Drawing/BackgroundImageRenderer.cs is converted from ControlPaint.CalculateBackgroundImageRectangle
+and ControlPaint.DrawBackgroundImage; the layout, texts and button verdicts of
+Dialogs/ThreadExceptionDialog.cs and the routing of Application.ThreadException and
+Application.SetUnhandledExceptionMode in Application.ThreadException.cs are converted from
+ThreadExceptionDialog, Application.ThreadContext.OnThreadException and NativeWindow.
+The push and pull of ComponentModel/Binding.cs and the value
+conversions of ComponentModel/Binding.Formatting.cs are converted from Binding.PushData/PullData and
+the internal Formatter, with type converters and reflection replaced by compiled member accessors.
+The task dialog's model (Dialogs/TaskDialog: TaskDialog,
+TaskDialogPage and its controls) follows the API and the rules of System.Windows.Forms.TaskDialog —
+which button closes the dialog, the placeholder result, the order of the page events, the checks
+before a page shows and while it shows — and the Win32 backend's TaskDialogIndirect peer follows its
+use of the TDN_/TDM_ protocol. The composed dialog GTK and macOS show is an addition of this repository.
+KeysConverter.cs converts System.Windows.Forms.KeysConverter (its name table and display order, the
+parsing and writing of a shortcut's terms), with the invariant names only and the enum parsing
+reflection-free.
+Printing/PrinterUnitConvert.cs converts System.Drawing.Printing.PrinterUnitConvert (its units per
+hundredth of an inch and its rounding), and the four quality levels Printing/PrinterSettings.cs puts
+before a printer's resolutions follow PrinterSettings.PrinterResolutions.
+Controls/TableLayoutPanel.WindowsForms.cs converts Layout/TableLayout.cs: the placement of the children, the
+sizes of the tracks, the place inside a cell and the order of children that compare equal.
+https://github.com/dotnet/winforms
+
+The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

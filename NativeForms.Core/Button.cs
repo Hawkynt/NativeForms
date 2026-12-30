@@ -1,7 +1,7 @@
 using System.Drawing;
-using System.Windows.Input;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -10,113 +10,64 @@ namespace Hawkynt.NativeForms;
 /// like every other button on the user's desktop — and owner-drawn in that platform's own theme for
 /// the one face no platform button can express, an image beside a caption (PRD §12).
 /// </summary>
-public class Button : OwnerDrawnControl {
-  /// <summary>Interpret a single ampersand as an Alt access key and two as one literal ampersand.</summary>
-  public bool UseMnemonic {
-    get => field;
-    set {
-      if (field == value)
-        return;
-      field = value;
-      this.Peer?.SetText(this.PeerCaption);
-      this.Invalidate();
-    }
-  } = true;
+[DesignerCategory("Common controls")]
+public partial class Button : ButtonBase, IButtonControl {
+  /// <inheritdoc cref="Control.AutoSize"/>
+  /// <remarks>The button fits its caption (and image) plus its padding and the face's own margins, scaled for the DPI; the container applies it in its layout pass.</remarks>
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
+  }
 
-  private protected override string PeerCaption => this.UseMnemonic ? this.Text : this.Text.Replace("&", "&&", StringComparison.Ordinal);
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <summary>
+  /// How the auto-sized button follows its content: <see cref="AutoSizeMode.GrowOnly"/> (the default,
+  /// as in Windows Forms) grows to fit and never shrinks, <see cref="AutoSizeMode.GrowAndShrink"/> fits
+  /// exactly. Has no effect while <see cref="AutoSize"/> is off.
+  /// </summary>
+  public AutoSizeMode AutoSizeMode {
+    get => this.GetAutoSizeMode();
+    set => this.SetAutoSizeModeAndRelayout(value);
+  }
+
+  /// <summary>The margins the face keeps around its content, in logical pixels — the Windows Forms
+  /// system-button allowance (<c>Button.GetPreferredSizeCore</c>), scaled for the DPI.</summary>
+  private static readonly Size _FaceMargins = new(14, 9);
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The caption measured in the button's font, beside, above or over the image per
+  /// <see cref="TextImageRelation"/>, plus <see cref="Control.Padding"/> and the face margins scaled
+  /// for the DPI. Under <see cref="AutoSizeMode.GrowOnly"/> never less than the current size, as in
+  /// Windows Forms. Before realization there is nothing to measure with: the current size.
+  /// </remarks>
+  private protected override Size GetPreferredSizeCore(Size proposedSize) {
+    if (this.Backend is not { } backend)
+      return this.Size;
+
+    var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
+    var content = ContentLayout.Measure(
+        this.ContentImageSize,
+        caption.Length == 0 ? Size.Empty : backend.MeasureText(caption, this.Font),
+        this.TextImageRelation);
+    var margins = this.LogicalToDevice(_FaceMargins);
+    var padding = this.Padding;
+    var preferred = new Size(content.Width + margins.Width + padding.Horizontal, content.Height + margins.Height + padding.Vertical);
+    return this.GetAutoSizeMode() == AutoSizeMode.GrowAndShrink
+        ? preferred
+        : new(Math.Max(preferred.Width, this.Width), Math.Max(preferred.Height, this.Height));
+  }
 
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.PushButton;
 
   private IButtonPeer? _buttonPeer;
-
-  /// <summary>Whether a press that started on this button is still down, which is what the painted
-  /// face shows sunken.</summary>
-  private bool _pressed;
-
-  /// <summary>Whether the pointer is over the painted face, which is what raises a
-  /// <see cref="FlatStyle.Popup"/> button out of flat.</summary>
-  private bool _hovered;
-
-  /// <summary>
-  /// The image shown on the button face, or <see langword="null"/> for a text-only button. An image
-  /// on its own is rendered by the widget, which centres it on all three platforms. An image
-  /// <em>beside a caption</em> is the promotion gate (§12): none of the three draws both the same
-  /// way — GTK places the image, a classic Win32 button renders the bitmap alone and drops the
-  /// caption, AppKit has its own idea — so a captioned image gives up the widget and is painted
-  /// through the shared <see cref="ContentLayout"/>, which comes out identical everywhere.
-  /// </summary>
-  public IImage? Image {
-    get => field;
-    set {
-      if (field == value)
-        return;
-
-      field = value;
-      this.UpdateImageAnimation();
-      this.ReconsiderPromotion();
-      this.PushImage();
-      this.Invalidate();
-    }
-  }
-
-  /// <inheritdoc/>
-  private protected override IImage? AnimatedImageSlot => this.Image;
-
-  /// <summary>
-  /// Where the image anchors within the button face. Honoured exactly by the painted face; advisory
-  /// on the widget, which offers no free placement on any backend but is handed the value anyway so
-  /// a capable one can use it. Defaults to <see cref="ContentAlignment.MiddleCenter"/>, matching
-  /// Windows Forms.
-  /// </summary>
-  public ContentAlignment ImageAlign {
-    get => field;
-    set {
-      if (field == value)
-        return;
-
-      field = value;
-      this.PushImage();
-      this.Invalidate();
-    }
-  } = ContentAlignment.MiddleCenter;
-
-  /// <summary>
-  /// How image and text share the button face. Honoured exactly by the painted face — which is the
-  /// half that draws whenever there is both an image and a caption to arrange. On the widget it is
-  /// advisory: GTK maps the four directional values onto the button's image position
-  /// (<see cref="TextImageRelation.Overlay"/> renders as
-  /// <see cref="TextImageRelation.ImageBeforeText"/>), and Win32 offers no placement control at all.
-  /// </summary>
-  public TextImageRelation TextImageRelation {
-    get => field;
-    set {
-      if (field == value)
-        return;
-
-      field = value;
-      this.PushImage();
-      this.Invalidate();
-    }
-  } = TextImageRelation.ImageBeforeText;
-
-  /// <summary>
-  /// How the face is drawn. <see cref="FlatStyle.Standard"/> and <see cref="FlatStyle.System"/> are
-  /// the platform's own button and keep the widget; <see cref="FlatStyle.Flat"/> and
-  /// <see cref="FlatStyle.Popup"/> are faces no platform button offers, so they join
-  /// <see cref="Image"/> as the promotion gate (§12) and are painted in the desktop's own colours.
-  /// </summary>
-  public FlatStyle FlatStyle {
-    get => field;
-    set {
-      if (field == value)
-        return;
-
-      field = value;
-      this.ReconsiderPromotion();
-      this.Invalidate();
-    }
-  }
 
   /// <summary>
   /// The verdict a click reports to the owning <see cref="Form"/>. Anything other than
@@ -124,45 +75,6 @@ public class Button : OwnerDrawnControl {
   /// turn closes the form when it is shown modally — exactly the WinForms dialog contract.
   /// </summary>
   public DialogResult DialogResult { get; set; }
-
-  /// <summary>
-  /// The MVVM command a click executes (with <see cref="CommandParameter"/>). Attaching a command
-  /// puts <see cref="Control.Enabled"/> under its guard: <see cref="ICommand.CanExecute"/> is
-  /// applied immediately and re-applied on every <see cref="ICommand.CanExecuteChanged"/>, so a
-  /// view-model greys the button out automatically. Setting <see langword="null"/> detaches the
-  /// subscription and leaves <see cref="Control.Enabled"/> at its last value.
-  /// </summary>
-  public ICommand? Command {
-    get => field;
-    set {
-      if (ReferenceEquals(field, value))
-        return;
-
-      if (field is not null)
-        field.CanExecuteChanged -= this.OnCommandCanExecuteChanged;
-
-      field = value;
-      if (value is null)
-        return;
-
-      value.CanExecuteChanged += this.OnCommandCanExecuteChanged;
-      this.Enabled = value.CanExecute(this.CommandParameter);
-    }
-  }
-
-  /// <summary>The argument handed to <see cref="Command"/>'s guard and execute delegates.
-  /// Changing it re-queries the guard.</summary>
-  public object? CommandParameter {
-    get => field;
-    set {
-      if (Equals(field, value))
-        return;
-
-      field = value;
-      if (this.Command is { } command)
-        this.Enabled = command.CanExecute(value);
-    }
-  }
 
   /// <inheritdoc/>
   public override bool IsNativeWidget => _buttonPeer is not null;
@@ -183,19 +95,11 @@ public class Button : OwnerDrawnControl {
   /// while the peer is being created — the one moment this question is actually asked.
   /// </param>
   private bool IsNativeEligible(IPlatformBackend? backend)
-      => (this.Image is null || this.Text.Length == 0 || (backend?.ButtonRendersImageWithText ?? false))
-      && this.FlatStyle is FlatStyle.Standard or FlatStyle.System;
+      => (!this.HasImage || this.Text.Length == 0 || (backend?.ButtonRendersImageWithText ?? false)) && !this.HasPaintedFace;
 
-  /// <summary>What <see cref="IsNativeWidget"/> would be if the peer were built right now.</summary>
-  private bool WouldBeNative(IPlatformBackend? backend)
+  /// <inheritdoc/>
+  private protected override bool WouldBeNative(IPlatformBackend? backend)
       => (this.UseNativeWidget ?? Application.PreferNativeWidgets) && this.IsNativeEligible(backend);
-
-  /// <summary>Moves the button between the widget and the canvas when a property change crossed the
-  /// gate. The swap runs both ways and is invisible to the application.</summary>
-  private void ReconsiderPromotion() {
-    if (this.IsRealized && this.IsNativeWidget != this.WouldBeNative(this.Backend))
-      this.RerealizePeer();
-  }
 
   /// <inheritdoc/>
   private protected override IControlPeer CreatePeer(IPlatformBackend backend)
@@ -207,9 +111,9 @@ public class Button : OwnerDrawnControl {
 
     if (peer is IButtonPeer button) {
       _buttonPeer = button;
-      button.Clicked += (_, _) => this.OnClick(EventArgs.Empty);
+      button.Clicked += (_, _) => this.OnUserClick();
       this.PushImage();
-      if (_isDefault)
+      if (this.IsDefault)
         button.SetDefault(true);
     }
 
@@ -232,166 +136,76 @@ public class Button : OwnerDrawnControl {
 
   /// <summary>Forwards the buffered image triple to the realized peer, resolving an animated image to
   /// its current frame — the shared clock calls this again as the frame advances.</summary>
-  private void PushImage() => _buttonPeer?.SetImage(this.CurrentFrameOf(this.Image), this.ImageAlign, this.TextImageRelation);
+  private protected override void PushImage() {
+    _buttonPeer?.SetImage(this.ResolveImage(this.Backend), this.ImageAlign, this.TextImageRelation);
+  }
 
   // --- The painted half --------------------------------------------------------------------------
 
   /// <summary>A button takes the keyboard on either path.</summary>
   protected override bool Focusable => true;
 
-  /// <summary>Space and Enter work the button rather than reaching the form's accept routing.</summary>
-  protected override bool IsInputKey(Keys keyData) => keyData is Keys.Space or Keys.Enter;
+  /// <summary>Space works the button. Enter is a dialog key: the form clicks its default button, which is this one
+  /// while it has the focus.</summary>
+  protected override bool IsInputKey(Keys keyData) => keyData is Keys.Space;
 
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;
-    var font = this.Font;
-    var face = new Rectangle(0, 0, this.Width - 1, this.Height - 1);
-
-    g.FillRectangle(this.Parent?.BackColor ?? theme.ControlBackground, new Rectangle(0, 0, this.Width, this.Height));
-
-    // Flat carries no frame at all; Popup wears one only while the pointer is on it, which is the
-    // whole difference between the two. A press draws the frame either way — without it a pressed
-    // flat button is a rectangle that changed colour, and nothing says it is a button being held.
-    var framed = this.FlatStyle switch {
-      FlatStyle.Flat => _pressed,
-      FlatStyle.Popup => _pressed || _hovered,
-      _ => true,
-    };
-
-    var fill = _pressed ? theme.SelectionBackground : (Color?)null;
-    if (framed)
-      GlyphRenderer.DrawButtonFace(g, theme, face, this.Enabled, fill);
-    else
-      g.FillRectangle(fill ?? theme.ControlBackground, face);
+    var textColor = this.PaintButtonFace(g, @checked: false);
 
     // The default button carries the accent border the platform would give it; that emphasis is
     // what tells the user which button Enter works, so the painted half cannot drop it.
-    if (_isDefault)
-      g.DrawRoundedRectangle(theme.Accent, face, theme.ButtonCornerRadius);
+    if (this.IsDefault && theme.ButtonCornerRadius > 0)
+      g.DrawRoundedRectangle(theme.Accent, new Rectangle(0, 0, this.Width, this.Height), theme.ButtonCornerRadius);
+    else if (this.IsDefault)
+      g.DrawRectangle(theme.Accent, new Rectangle(0, 0, this.Width, this.Height));
 
-    var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
-    var color = this.Enabled ? this.ForeColor : theme.DisabledText;
-    var client = this.DisplayRectangle;
-    if (this.Image is not { } image) {
-      this.PaintCaption(g, font, color, caption, client, ContentAlignment.MiddleCenter);
-      return;
-    }
-
-    // Right-to-left mirrors which side the icon leads on, exactly like the CheckBox face.
-    var relation = this.IsRightToLeft ? RtlLayout.Mirror(this.TextImageRelation) : this.TextImageRelation;
-    ContentLayout.Arrange(
-        client,
-        new Size(image.Width, image.Height),
-        caption.Length == 0 ? Size.Empty : g.MeasureText(caption, font),
-        relation,
-        caption.Length == 0 ? this.ImageAlign : ContentAlignment.MiddleCenter,
-        out var imageRect,
-        out var textRect);
-
-    IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
-    if (caption.Length > 0)
-      this.PaintCaption(g, font, color, caption, textRect, ContentAlignment.MiddleCenter);
-  }
-
-  /// <summary>Draws the caption with its mnemonic underlined, in the box the layout gave it.</summary>
-  private void PaintCaption(IGraphics g, Font font, Color color, string caption, Rectangle bounds, ContentAlignment alignment) {
-    g.DrawText(caption, font, color, bounds, alignment);
+    this.PaintContent(g, this.DisplayRectangle, textColor);
 
     if (this.Focused)
       GlyphRenderer.DrawFocusRing(
           g,
-          this.Theme,
-          new(2, 2, Math.Max(0, this.Width - 5), Math.Max(0, this.Height - 5)),
-          Math.Max(0, this.Theme.ButtonCornerRadius - 2)); // inset by the same amount as the ring
-
-    if (this.UseMnemonic)
-      Mnemonics.Underline(g, this.Text, caption, font, color, bounds, alignment);
+          theme,
+          new(2, 2, Math.Max(0, this.Width - 4), Math.Max(0, this.Height - 4)),
+          Math.Max(0, theme.ButtonCornerRadius - 2)); // inset by the same amount as the ring
   }
 
   /// <inheritdoc/>
-  protected override void OnMouseDown(MouseEventArgs e) {
-    if (e.Button != MouseButtons.Left)
-      return;
+  private protected override bool ValidatesBeforeClick => true;
 
-    _pressed = true;
-    this.Invalidate();
-  }
-
-  /// <inheritdoc/>
-  protected override void OnMouseUp(MouseEventArgs e) {
-    if (e.Button != MouseButtons.Left || !_pressed)
-      return;
-
-    _pressed = false;
-    this.Invalidate();
-
-    // A press that wandered off the face before it was released is a cancelled click, which is
-    // what every platform button does and what a user expects to be able to do.
-    if (HitTest.ClientContains(this, e.Location))
-      this.OnClick(EventArgs.Empty);
-  }
-
-  /// <inheritdoc/>
-  protected override void OnMouseMove(MouseEventArgs e) {
-    if (_hovered)
-      return;
-
-    _hovered = true;
-    this.Invalidate();
-  }
-
-  /// <inheritdoc/>
-  protected override void OnMouseLeave(EventArgs e) {
-    if (!_pressed && !_hovered)
-      return;
-
-    _pressed = false;
-    _hovered = false;
-    this.Invalidate();
-  }
-
-  /// <summary>Space and Enter activate on the key <em>release</em>, like the Windows Forms button
-  /// base — a held key must not auto-repeat the click.</summary>
+  /// <summary>Space activates on the key <em>release</em>, like the Windows Forms button base — a held key must
+  /// not auto-repeat the click. Enter clicks when it goes down, through the form's dialog keys.</summary>
   protected override void OnKeyUp(KeyEventArgs e) {
-    if (e.KeyCode is not (Keys.Space or Keys.Enter))
+    if (e.KeyCode is not Keys.Space || e.IsWidgetKey) // the platform widget clicks itself
       return;
 
     this.OnClick(EventArgs.Empty);
     e.Handled = true;
   }
 
-  private bool _isDefault;
-
   /// <summary>
-  /// Whether this is the form's default (accept) button, which the platform paints with its default
-  /// emphasis and which Enter activates. Set by <see cref="Form.AcceptButton"/>; buffered until the
-  /// peer exists, like every other button setting.
+  /// Tells the button whether it is its form's default button, the one Enter works, which the platform paints with
+  /// its default emphasis: the <see cref="Form"/> calls it for the <see cref="Form.AcceptButton"/> and for a focused
+  /// button, as Windows Forms' <c>Button.NotifyDefault</c>. Override it to show the default another way, or not at all.
   /// </summary>
-  internal void SetDefault(bool isDefault) {
-    if (_isDefault == isDefault)
-      return;
-
-    _isDefault = isDefault;
-    _buttonPeer?.SetDefault(isDefault);
-    this.Invalidate(); // the painted half draws the emphasis itself
+  /// <param name="value"><see langword="true"/> while it is the default button.</param>
+  public virtual void NotifyDefault(bool value) {
+    if (this.IsDefault != value)
+      this.IsDefault = value;
   }
 
-  /// <summary>The guard's answer may have changed; re-apply it to <see cref="Control.Enabled"/>.</summary>
-  private void OnCommandCanExecuteChanged(object? sender, EventArgs e) {
-    if (this.Command is { } command)
-      this.Enabled = command.CanExecute(this.CommandParameter);
+  /// <inheritdoc/>
+  private protected override void OnIsDefaultChanged() {
+    _buttonPeer?.SetDefault(this.IsDefault);
+    base.OnIsDefaultChanged();
   }
 
-  /// <summary>Raises <see cref="Control.Click"/>, executes <see cref="Command"/> when its guard
-  /// agrees, then reports <see cref="DialogResult"/> to the owning form.</summary>
+  /// <summary>Raises <see cref="Control.Click"/>, executes <see cref="ButtonBase.Command"/> when its
+  /// guard agrees, then reports <see cref="DialogResult"/> to the owning form.</summary>
   protected override void OnClick(EventArgs e) {
     base.OnClick(e);
-
-    var command = this.Command;
-    if (command is not null && command.CanExecute(this.CommandParameter))
-      command.Execute(this.CommandParameter);
 
     if (this.DialogResult == DialogResult.None)
       return;

@@ -6,8 +6,8 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 
 /// <summary>
 /// The GTK peer for a promoted <see cref="ListBox"/>: a <c>GtkTreeView</c> of one text column inside a
-/// <c>GtkScrolledWindow</c> (PRD §12), so the desktop supplies the rows, the selection, the scrolling,
-/// the kinetic overshoot and the type-ahead search.
+/// <c>GtkScrolledWindow</c> (PRD §12), so the desktop supplies the rows, the selection, the scrolling
+/// and the kinetic overshoot. A typed letter selects the next item starting with it, as in Windows Forms.
 /// </summary>
 /// <remarks>
 /// The scrolled window is the widget the container sees, because it is what carries the bounds and the
@@ -29,10 +29,34 @@ internal sealed partial class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
   public event EventHandler? ItemActivated;
 
   /// <inheritdoc />
+  private protected override bool ActsOnEnter => true;
+
+  /// <inheritdoc />
+  private protected override bool ActsOnCharacters => true;
+
+  /// <inheritdoc />
+  private protected override bool Type(char character) {
+    var index = TypeAhead.Next(_items, this.GetSelectedIndex(), character);
+    if (index < 0)
+      return true;
+
+    // The user's doing: "changed" reports it.
+    var path = NativeMethods.gtk_tree_path_new_from_indicesv([index], 1);
+    NativeMethods.gtk_tree_view_set_cursor(_treeView, path, 0, 0);
+    NativeMethods.gtk_tree_path_free(path);
+    return true;
+  }
+
+  /// <inheritdoc />
+  private protected override nint FocusWidget => _widget != 0 ? _treeView : 0;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() {
     _store = NativeMethods.gtk_list_store_newv(1, [(nint)NativeMethods.G_TYPE_STRING]);
     _treeView = NativeMethods.gtk_tree_view_new_with_model(_store);
     NativeMethods.gtk_tree_view_set_headers_visible(_treeView, 0);
+    NativeMethods.gtk_tree_view_set_enable_search(_treeView, 0); // a window of GTK's own that takes the keyboard; see Type
+    NativeMethods.gtk_tree_view_set_search_column(_treeView, -1);
 
     var renderer = NativeMethods.gtk_cell_renderer_text_new();
     var column = NativeMethods.gtk_tree_view_column_new();
@@ -80,16 +104,35 @@ internal sealed partial class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
     _suppress = true;
     try {
       if (index < 0) {
+        this.EnsureCursor();
         NativeMethods.gtk_tree_selection_unselect_all(selection);
         return;
       }
 
       var path = NativeMethods.gtk_tree_path_new_from_indicesv([index], 1);
-      NativeMethods.gtk_tree_selection_select_path(selection, path);
+      // The cursor and not only the selection: the arrow keys go on from the cursor.
+      NativeMethods.gtk_tree_view_set_cursor(_treeView, path, 0, 0);
       NativeMethods.gtk_tree_path_free(path);
     } finally {
       _suppress = false;
     }
+  }
+
+  /// <summary>
+  /// Puts the cursor on the first row when it is on none, which selects that row: a tree view without a cursor does this
+  /// itself when it gets the focus, and would report a selection nobody made.
+  /// </summary>
+  private void EnsureCursor() {
+    if (_items.Length == 0)
+      return;
+
+    NativeMethods.gtk_tree_view_get_cursor(_treeView, out var path, 0);
+    if (path == 0) {
+      path = NativeMethods.gtk_tree_path_new_from_indicesv([0], 1);
+      NativeMethods.gtk_tree_view_set_cursor(_treeView, path, 0, 0);
+    }
+
+    NativeMethods.gtk_tree_path_free(path);
   }
 
   /// <inheritdoc />
@@ -114,6 +157,16 @@ internal sealed partial class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
 
     var path = NativeMethods.gtk_tree_path_new_from_indicesv([index], 1);
     NativeMethods.gtk_tree_view_scroll_to_cell(_treeView, path, 0, 0, 0, 0);
+    NativeMethods.gtk_tree_path_free(path);
+  }
+
+  /// <inheritdoc />
+  public void SetTopIndex(int index) {
+    if (_treeView == 0 || index < 0)
+      return;
+
+    var path = NativeMethods.gtk_tree_path_new_from_indicesv([index], 1);
+    NativeMethods.gtk_tree_view_scroll_to_cell(_treeView, path, 0, 1, 0, 0); // aligned: the row at the top
     NativeMethods.gtk_tree_path_free(path);
   }
 
@@ -184,8 +237,12 @@ internal sealed partial class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
   /// <summary>Native handler for "changed", shaped as <c>void (GtkTreeSelection *, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnSelectionChanged(nint selection, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkListBoxPeer peer)
-      peer.RaiseSelectionChanged();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkListBoxPeer peer)
+        peer.RaiseSelectionChanged();
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <summary>
@@ -194,7 +251,11 @@ internal sealed partial class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnRowActivated(nint treeView, nint path, nint column, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkListBoxPeer peer)
-      peer.ItemActivated?.Invoke(peer, EventArgs.Empty);
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkListBoxPeer peer)
+        peer.ItemActivated?.Invoke(peer, EventArgs.Empty);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 }

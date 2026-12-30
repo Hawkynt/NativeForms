@@ -6,11 +6,28 @@ namespace Hawkynt.NativeForms.ComponentModel;
 /// <c>System.ComponentModel.Component</c> minus the designer machinery: no sites, no reflection,
 /// just deterministic disposal and optional ownership by an <see cref="IContainer"/>.
 /// </summary>
-public abstract class Component : IDisposable {
+public abstract partial class Component : IDisposable {
   private bool _disposed;
+  private System.ComponentModel.EventHandlerList? _events;
+
+  /// <summary>
+  /// The handlers of the events a derived component declares itself, as <c>System.ComponentModel.Component.Events</c>;
+  /// made on first use, and emptied after <see cref="Disposed"/> was raised.
+  /// </summary>
+  protected System.ComponentModel.EventHandlerList Events => _events ??= new();
+
+  /// <summary>Whether the component runs inside a designer: never, as the NativeForms designer does not run a project's code.</summary>
+  protected bool DesignMode => false;
+
+  /// <summary>Whether <see cref="Dispose()"/> has run or is running.</summary>
+  private protected bool IsDisposedCore => _disposed;
 
   /// <summary>The container that owns (and will dispose) this component, or <see langword="null"/>.</summary>
   public IContainer? Container { get; internal set; }
+
+  /// <summary>Arbitrary caller-owned data attached to the component, exactly like Windows Forms' <c>Tag</c>
+  /// on its components; the toolkit never reads it.</summary>
+  public object? Tag { get; set; }
 
   /// <summary>Raised once, after the component has been disposed.</summary>
   public event EventHandler? Disposed;
@@ -31,6 +48,7 @@ public abstract class Component : IDisposable {
     this.Dispose(true);
     this.Container?.Remove(this);
     this.Disposed?.Invoke(this, EventArgs.Empty);
+    _events?.Dispose();
     GC.SuppressFinalize(this);
   }
 }
@@ -55,7 +73,7 @@ public interface IContainer : IDisposable {
 /// addition when the container itself is disposed — the pattern generated WinForms code relies on
 /// (<c>components.Dispose()</c> in a form's <c>Dispose</c>).
 /// </summary>
-public sealed class Container : IContainer {
+public sealed partial class Container : IContainer {
   private readonly List<Component> _components = [];
 
   /// <inheritdoc/>

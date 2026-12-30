@@ -132,6 +132,7 @@ internal sealed class DesignSurfaceArrangeTests {
   public void Mirrored_layout_aligns_visible_left_edges_and_preserves_logical_coordinates() {
     var surface = Selected("button1", "label1");
     surface.Scene.Root.RightToLeft = RightToLeft.Yes;
+    ((DesignRootPanel)surface.Scene.Root).RightToLeftLayout = true;
     Assert.That(surface.Align(DesignAlignment.Lefts), Is.True);
     Assert.That(Bounds(surface, "label1").Right, Is.EqualTo(Bounds(surface, "button1").Right));
   }

@@ -3,13 +3,13 @@ using Hawkynt.NativeForms.Backends;
 namespace Hawkynt.NativeForms.Backends.MacOS;
 
 /// <summary>
-/// A recurring timer whose tick is marshalled onto the UI thread through the backend's post queue.
+/// A recurring timer whose tick is marshalled onto the UI thread through the backend's queue of due timers.
 /// </summary>
 /// <remarks>
-/// The tick fires on a thread-pool thread and is immediately handed to <see cref="CocoaBackend.Post"/>
+/// The tick fires on a thread-pool thread and is immediately handed to <see cref="CocoaBackend.PostTick"/>
 /// rather than run there: everything a tick touches is UI state, and the toolkit's contract is that
 /// <c>Tick</c> arrives on the UI thread. Doing the work on the pool thread would be a race that looks
-/// fine until a repaint happens to overlap it.
+/// fine until a repaint happens to overlap it. While one tick waits for a busy UI thread the next ones are dropped.
 /// </remarks>
 internal sealed partial class CocoaTimerPeer(CocoaBackend backend) : ITimerPeer {
   private System.Threading.Timer? _timer;
@@ -21,6 +21,9 @@ internal sealed partial class CocoaTimerPeer(CocoaBackend backend) : ITimerPeer 
   /// </summary>
   private volatile bool _running;
 
+  /// <summary>1 while a tick waits for the UI thread.</summary>
+  private int _waiting;
+
   /// <inheritdoc/>
   public event EventHandler? Tick;
 
@@ -28,12 +31,19 @@ internal sealed partial class CocoaTimerPeer(CocoaBackend backend) : ITimerPeer 
   public void Start(int intervalMs) {
     var period = Math.Max(1, intervalMs);
     _running = true;
-    _timer ??= new(_ => backend.Post(() => {
-      if (_running)
-        this.Tick?.Invoke(this, EventArgs.Empty);
-    }));
+    _timer ??= new(_ => {
+      if (Interlocked.Exchange(ref _waiting, 1) == 0)
+        backend.PostTick(this);
+    });
 
     _timer.Change(period, period);
+  }
+
+  /// <summary>Raises the tick that waited, on the UI thread.</summary>
+  internal void RunTick() {
+    Volatile.Write(ref _waiting, 0); // before the handler, which may take longer than the interval
+    if (_running)
+      this.Tick?.Invoke(this, EventArgs.Empty);
   }
 
   /// <inheritdoc/>

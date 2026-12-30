@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -15,9 +16,42 @@ namespace Hawkynt.NativeForms;
 /// milliseconds; each tick advances an integer phase and invalidates — nothing on the tick or paint
 /// path allocates. A speed of 0 pauses the animation.
 /// </remarks>
+[DesignerCategory("Data and visualization")]
 public class ProgressBar : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 100×23.</summary>
+  protected override Size DefaultSize => new(100, 23);
+
+  /// <summary>
+  /// Whether the control mirrors its layout when <see cref="Control.RightToLeft"/> resolves to
+  /// <see cref="NativeForms.RightToLeft.Yes"/>: the fill grows from the right edge (a vertical bar is unaffected). Painting, mouse coordinates and hosted children
+  /// are mirrored together, so the control's own coordinates run from the right. Off by default, as in
+  /// Windows Forms; without it only the text direction changes.
+  /// </summary>
+  public bool RightToLeftLayout {
+    get => this.RightToLeftLayoutValue;
+    set => this.SetRightToLeftLayout(value);
+  }
+
+  /// <summary>Raised after <see cref="RightToLeftLayout"/> changed.</summary>
+  public event EventHandler? RightToLeftLayoutChanged {
+    add => this.AddHandler(RightToLeftLayoutChangedEvent, value);
+    remove => this.RemoveHandler(RightToLeftLayoutChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="RightToLeftLayoutChanged"/>.</summary>
+  protected virtual void OnRightToLeftLayoutChanged(EventArgs e) => this.RaiseEvent(RightToLeftLayoutChangedEvent, e);
+
+  /// <inheritdoc/>
+  private protected override bool SupportsRightToLeftLayout => true;
+
+  /// <inheritdoc/>
+  private protected override void RaiseRightToLeftLayoutChanged() => this.OnRightToLeftLayoutChanged(EventArgs.Empty);
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.ProgressBar;
+
+  internal override AccessibleRange? AccessibleRange
+      => this.Style == ProgressBarStyle.Marquee ? null : new(this.Minimum, this.Maximum, this.Value, false);
 
   private IProgressBarPeer? _native;
 
@@ -148,6 +182,10 @@ public class ProgressBar : OwnerDrawnControl {
   /// <summary>Advances <see cref="Value"/> by <see cref="Step"/>, clamped at <see cref="Maximum"/>.</summary>
   public void PerformStep() => this.Value = _value + this.Step;
 
+  /// <summary>Advances <see cref="Value"/> by <paramref name="value"/> (back for a negative one), clamped into the range, as Windows Forms' <c>ProgressBar.Increment</c>.</summary>
+  /// <param name="value">How far to move.</param>
+  public void Increment(int value) => this.Value = (int)Math.Clamp((long)_value + value, int.MinValue, int.MaxValue);
+
   /// <summary>Raised when <see cref="Value"/> changes.</summary>
   public event EventHandler? ValueChanged;
 
@@ -209,7 +247,7 @@ public class ProgressBar : OwnerDrawnControl {
     else
       this.PaintBlocks(g, theme);
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   /// <summary>Paints the determinate accent fill proportional to <see cref="Value"/>.</summary>

@@ -18,7 +18,12 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 public abstract class ScrollBar : OwnerDrawnControl {
   /// <inheritdoc/>
+  private protected override Padding WindowsFormsMargin => Padding.Empty;
+
+  /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.ScrollBar;
+
+  internal override AccessibleRange? AccessibleRange => new(this.Minimum, this.MaximumValue, this.Value, false);
 
   private int _minimum;
   private int _maximum = 100;
@@ -150,6 +155,16 @@ public abstract class ScrollBar : OwnerDrawnControl {
     return base.CreatePeer(backend);
   }
 
+  /// <summary>
+  /// Hands the range and the position to the bar again and repaints it — Windows Forms' push of the scroll info to
+  /// its native bar, which a subclass calls after changing what the bar shows behind the properties' back.
+  /// </summary>
+  protected void UpdateScrollInfo() {
+    this.PushNativeRange();
+    _native?.SetValue(_value);
+    this.Invalidate();
+  }
+
   /// <summary>Pushes the whole range quartet, which the platforms take as one unit.</summary>
   private void PushNativeRange() => _native?.SetRange(_minimum, _maximum, this.LargeChange, this.SmallChange);
 
@@ -164,7 +179,7 @@ public abstract class ScrollBar : OwnerDrawnControl {
       return;
 
     if (type == ScrollEventType.EndScroll) {
-      this.RaiseScroll(type);
+      this.Value = this.RaiseScroll(type);
       return;
     }
 
@@ -240,7 +255,7 @@ public abstract class ScrollBar : OwnerDrawnControl {
   protected override void OnMouseUp(MouseEventArgs e) {
     if (_dragging) {
       _dragging = false;
-      this.RaiseScroll(ScrollEventType.EndScroll);
+      this.Value = this.RaiseScroll(ScrollEventType.EndScroll);
       this.Invalidate();
     }
 
@@ -249,6 +264,46 @@ public abstract class ScrollBar : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseLeave(EventArgs e) => this.ReleaseArrow();
+
+  /// <inheritdoc/>
+  protected override bool Focusable => true;
+
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
+  /// <summary>Tab passes a scroll bar by, as in Windows Forms.</summary>
+  private protected override bool DefaultTabStop => false;
+
+  /// <summary>The keys the stock Windows bar moves on: either pair of arrows, Page Up/Down, Home and End.</summary>
+  protected override void OnKeyDown(KeyEventArgs e) {
+    if (e.IsWidgetKey || e.Modifiers != KeyModifiers.None)
+      return; // the platform's bar scrolls itself
+
+    switch (e.KeyCode) {
+      case Keys.Up or Keys.Left:
+        this.ScrollBy(-this.SmallChange, ScrollEventType.SmallDecrement);
+        break;
+      case Keys.Down or Keys.Right:
+        this.ScrollBy(this.SmallChange, ScrollEventType.SmallIncrement);
+        break;
+      case Keys.PageUp:
+        this.ScrollBy(-this.LargeChange, ScrollEventType.LargeDecrement);
+        break;
+      case Keys.PageDown:
+        this.ScrollBy(this.LargeChange, ScrollEventType.LargeIncrement);
+        break;
+      case Keys.Home:
+        this.SetValue(_minimum, ScrollEventType.First);
+        break;
+      case Keys.End:
+        this.SetValue(this.MaximumValue, ScrollEventType.Last);
+        break;
+      default:
+        return;
+    }
+
+    e.Handled = true;
+  }
 
   /// <inheritdoc/>
   private protected override void OnUnrealized() {
@@ -296,22 +351,35 @@ public abstract class ScrollBar : OwnerDrawnControl {
   private void ScrollBy(int delta, ScrollEventType type) => this.SetValue(_value + delta, type);
 
   /// <summary>Applies a user-gestured value: clamps, repaints, and raises <see cref="Scroll"/>
-  /// then <see cref="ValueChanged"/> — only when the value actually moved.</summary>
+  /// then <see cref="ValueChanged"/> — only when the value actually moved. A <see cref="Scroll"/> handler
+  /// may redirect the gesture through <see cref="ScrollEventArgs.NewValue"/>, as in Windows Forms.</summary>
   private void SetValue(int value, ScrollEventType type) {
     var clamped = Math.Clamp(value, _minimum, this.MaximumValue);
     if (_value == clamped)
       return;
 
+    var old = _value;
     _value = clamped;
+    var wanted = Math.Clamp(this.RaiseScroll(type, old), _minimum, this.MaximumValue);
+    if (wanted != _value) {
+      _value = wanted;
+      _native?.SetValue(wanted);
+    }
+
     this.Invalidate();
-    this.RaiseScroll(type);
-    this.OnValueChanged(EventArgs.Empty);
+    if (_value != old)
+      this.OnValueChanged(EventArgs.Empty);
   }
 
   /// <summary>Raises <see cref="Scroll"/> without allocating when nobody listens.</summary>
-  private void RaiseScroll(ScrollEventType type) {
-    if (this.Scroll is not null)
-      this.OnScroll(new(type, _value));
+  /// <returns>The value the handlers left in <see cref="ScrollEventArgs.NewValue"/>, else the current value.</returns>
+  private int RaiseScroll(ScrollEventType type, int? oldValue = null) {
+    if (this.Scroll is null)
+      return _value;
+
+    var e = new ScrollEventArgs(type, oldValue ?? _value, _value, this.IsVertical ? ScrollOrientation.VerticalScroll : ScrollOrientation.HorizontalScroll);
+    this.OnScroll(e);
+    return e.NewValue;
   }
 
   /// <summary>The event coordinate along the bar's axis.</summary>

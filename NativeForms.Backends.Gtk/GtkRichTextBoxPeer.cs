@@ -27,7 +27,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// masking and max length remain single-line-entry features and are no-ops here, exactly like the
 /// multiline half of <see cref="GtkTextBoxPeer"/>.
 /// </remarks>
-internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
+internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGtkTypingPeer {
   private const string _BulletPrefix = "• ";
 
   private bool _readOnly;
@@ -36,9 +36,27 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
   private bool _detectUrls;
   private float _zoom = 1f;
   private string? _rtf;
+  private bool _wordWrap = true;
+  private ScrollBars _scrollBars = ScrollBars.Both;
+  private bool _scrollBarsForced;
+  private bool _shortcutsEnabled = true;
+  private bool _enableAutoDragDrop = true;
+  private int _rightMargin;
+  private bool _showSelectionMargin;
+
+  /// <summary>The selection last reported through <see cref="SelectionChanged"/>, so the many
+  /// "mark-set" emissions of one gesture surface as one event.</summary>
+  private (int Start, int Length) _reportedSelection;
+
+  /// <summary>Width of the gutter <see cref="SetShowSelectionMargin"/> opens on the left, in pixels.</summary>
+  private const int _SelectionMarginWidth = 8;
 
   /// <summary>The <c>GtkTextView</c> inside the scrolled window.</summary>
   private nint _textView;
+
+  /// <summary>Whether <see cref="ReplaceSelection"/> is editing, so the buffer's two "changed" emissions — the
+  /// deletion and the insertion — are reported as the one edit they are.</summary>
+  private bool _replacing;
 
   /// <inheritdoc />
   public event EventHandler? TextChangedByUser;
@@ -47,10 +65,49 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
   public event EventHandler<KeyEventArgs>? KeyDown;
 
   /// <inheritdoc />
-  public event EventHandler<string>? LinkClicked;
+  /// <remarks>Filtered by <see cref="GtkTyping"/>, out of the buffer's "insert-text".</remarks>
+  public event EventHandler<KeyPressEventArgs>? KeyPress {
+    add => this.Typing.KeyPress += value;
+    remove => this.Typing.KeyPress -= value;
+  }
+
+  /// <inheritdoc />
+  public event EventHandler<KeyEventArgs>? KeyUp {
+    add => this.Typing.KeyUp += value;
+    remove => this.Typing.KeyUp -= value;
+  }
+
+  private GtkTyping? _typing;
+
+  /// <inheritdoc />
+  public GtkTyping Typing => _typing ??= new(this);
+
+  /// <inheritdoc />
+  public event EventHandler<LinkClickedEventArgs>? LinkClicked;
+
+  /// <inheritdoc />
+  public event EventHandler? Protected;
+
+  /// <inheritdoc />
+  public event EventHandler? SelectionChanged;
+
+  /// <inheritdoc />
+  public event EventHandler? HScroll;
+
+  /// <inheritdoc />
+  public event EventHandler? VScroll;
+
+  /// <inheritdoc />
+  public event EventHandler<Rectangle>? ContentsResized;
+
+  /// <inheritdoc />
+  private protected override bool SuppressesDefaultContextMenu => !_shortcutsEnabled;
 
   /// <summary>The view's <c>GtkTextBuffer</c> (owned by the view).</summary>
   private nint Buffer => NativeMethods.gtk_text_view_get_buffer(_textView);
+
+  /// <inheritdoc />
+  private protected override bool OffersKeys => false;
 
   /// <summary>
   /// The <c>GtkTextView</c>, not the <c>GtkScrolledWindow</c> wrapped around it: the view is what
@@ -70,8 +127,10 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
   }
 
   /// <inheritdoc />
-  protected override void ApplyText(string text)
-      => NativeMethods.gtk_text_buffer_set_text(this.Buffer, text, -1);
+  protected override void ApplyText(string text) {
+    using var write = this.Typing.BeginWrite();
+    NativeMethods.gtk_text_buffer_set_text(this.Buffer, text, -1);
+  }
 
   /// <inheritdoc />
   protected override void OnWidgetRealized() {
@@ -83,6 +142,9 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
 
     this.ApplyZoom();
     this.RefreshLinks();
+    this.ApplyWrapAndScrollBars();
+    this.ApplyMargins();
+    _reportedSelection = this.GetSelection();
 
     if (!_selfHandle.IsAllocated)
       _selfHandle = GCHandle.Alloc(this);
@@ -96,7 +158,179 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
 
       var keyPressed = OnKeyPressPointer;
       NativeMethods.g_signal_connect_data(_textView, "key-press-event", keyPressed, GCHandle.ToIntPtr(_selfHandle), 0, 0);
+      GtkTyping.Connect(_textView, this.Buffer, GCHandle.ToIntPtr(_selfHandle));
+
+      var data = GCHandle.ToIntPtr(_selfHandle);
+      var markSet = OnMarkSetPointer;
+      NativeMethods.g_signal_connect_data(this.Buffer, "mark-set", markSet, data, 0, NativeMethods.G_CONNECT_AFTER);
+
+      var horizontal = NativeMethods.gtk_scrolled_window_get_hadjustment(_widget);
+      var vertical = NativeMethods.gtk_scrolled_window_get_vadjustment(_widget);
+      var hScrolled = OnHorizontalScrolledPointer;
+      var vScrolled = OnVerticalScrolledPointer;
+      var resized = OnExtentChangedPointer;
+      NativeMethods.g_signal_connect_data(horizontal, "value-changed", hScrolled, data, 0, 0);
+      NativeMethods.g_signal_connect_data(vertical, "value-changed", vScrolled, data, 0, 0);
+      NativeMethods.g_signal_connect_data(vertical, "changed", resized, data, 0, 0);
+
+      // The right-click and Menu key reach the view, which answers with its own menu; the core,
+      // and a box whose shortcuts are off, get first say.
+      var press = OnViewButtonPressPointer;
+      NativeMethods.g_signal_connect_data(_textView, "button-press-event", press, data, 0, 0);
+      var menu = OnViewPopupMenuPointer;
+      NativeMethods.g_signal_connect_data(_textView, "popup-menu", menu, data, 0, 0);
+
+      // A drop is refused from the user handlers, which run ahead of the view's own: the view keeps
+      // its drag target, so switching the option back on needs nothing restored.
+      var dragMotion = OnDragMotionPointer;
+      var dragDrop = OnDragDropPointer;
+      NativeMethods.g_signal_connect_data(_textView, "drag-motion", dragMotion, data, 0, 0);
+      NativeMethods.g_signal_connect_data(_textView, "drag-drop", dragDrop, data, 0, 0);
     }
+  }
+
+  /// <inheritdoc />
+  public void SetWordWrap(bool wordWrap) {
+    _wordWrap = wordWrap;
+    if (_widget != 0)
+      this.ApplyWrapAndScrollBars();
+  }
+
+  /// <inheritdoc />
+  public void SetScrollBars(ScrollBars scrollBars, bool forced) {
+    _scrollBars = scrollBars;
+    _scrollBarsForced = forced;
+    if (_widget != 0)
+      this.ApplyWrapAndScrollBars();
+  }
+
+  /// <inheritdoc />
+  public void SetShortcutsEnabled(bool enabled) => _shortcutsEnabled = enabled;
+
+  /// <inheritdoc />
+  /// <remarks>GTK selects whole words on a double-click and has no option to extend a drag selection
+  /// word by word, so the setting is kept but changes nothing here.</remarks>
+  public void SetAutoWordSelection(bool enabled) { }
+
+  /// <inheritdoc />
+  /// <remarks>Bullets are a literal paragraph prefix here, which carries no indent of its own, so the
+  /// setting is kept but changes nothing.</remarks>
+  public void SetBulletIndent(int indent) { }
+
+  /// <inheritdoc />
+  public void SetEnableAutoDragDrop(bool enabled) => _enableAutoDragDrop = enabled;
+
+  /// <inheritdoc />
+  public void SetRightMargin(int margin) {
+    _rightMargin = margin;
+    if (_widget != 0)
+      this.ApplyMargins();
+  }
+
+  /// <inheritdoc />
+  public void SetShowSelectionMargin(bool show) {
+    _showSelectionMargin = show;
+    if (_widget != 0)
+      this.ApplyMargins();
+  }
+
+  /// <inheritdoc />
+  public void SetSelectionProtected(bool @protected) {
+    if (_widget == 0)
+      return;
+
+    var (start, length) = this.GetSelection();
+    var tag = this.EnsureTag("protected");
+    var buffer = this.Buffer;
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var from, start);
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var to, start + length);
+    if (@protected)
+      NativeMethods.gtk_text_buffer_apply_tag(buffer, tag, in from, in to);
+    else
+      NativeMethods.gtk_text_buffer_remove_tag(buffer, tag, in from, in to);
+  }
+
+  /// <inheritdoc />
+  public override void SetBounds(Rectangle bounds) {
+    base.SetBounds(bounds);
+    if (_widget != 0 && _rightMargin > 0)
+      this.ApplyMargins(); // the wrap column is measured from the left edge, so it moves with the width
+  }
+
+  /// <summary>Pushes the wrap mode and the bar policy together; see the plain text peer.</summary>
+  private void ApplyWrapAndScrollBars() {
+    NativeMethods.gtk_text_view_set_wrap_mode(_textView, _wordWrap ? NativeMethods.GTK_WRAP_WORD_CHAR : NativeMethods.GTK_WRAP_NONE);
+    var shown = _scrollBarsForced ? NativeMethods.GTK_POLICY_ALWAYS : NativeMethods.GTK_POLICY_AUTOMATIC;
+    var horizontal = _wordWrap
+        ? NativeMethods.GTK_POLICY_NEVER
+        : (_scrollBars & ScrollBars.Horizontal) != 0 ? shown : NativeMethods.GTK_POLICY_EXTERNAL;
+    var vertical = (_scrollBars & ScrollBars.Vertical) != 0 ? shown : NativeMethods.GTK_POLICY_EXTERNAL;
+    NativeMethods.gtk_scrolled_window_set_policy(_widget, horizontal, vertical);
+  }
+
+  /// <summary>
+  /// Applies the selection gutter as left padding and the right margin as right padding. WinForms
+  /// measures <c>RightMargin</c> from the left edge — the width the lines wrap at — while GTK pads
+  /// from the right, so the padding is whatever the box is wider than the margin.
+  /// </summary>
+  private void ApplyMargins() {
+    NativeMethods.gtk_text_view_set_left_margin(_textView, _showSelectionMargin ? _SelectionMarginWidth : 0);
+    NativeMethods.gtk_text_view_set_right_margin(_textView, _rightMargin > 0 ? Math.Max(0, _bounds.Width - _rightMargin) : 0);
+  }
+
+  /// <summary>
+  /// Raises <see cref="Protected"/> when a key would edit protected text. The view refuses such an
+  /// edit on its own (the tag is not editable); this only tells the core it happened.
+  /// </summary>
+  private void CheckProtectedEdit(in GdkEventKey e) {
+    if (Protected is not { } handler)
+      return;
+
+    var key = GtkCanvasPeer.ToKey(in e);
+    var modifiers = GtkCanvasPeer.ToModifiers(e.State);
+    var edits = key is Keys.Back or Keys.Delete or Keys.Enter or Keys.Tab
+        || ((modifiers & ~KeyModifiers.Shift) == 0 && NativeMethods.gdk_keyval_to_unicode(e.KeyVal) is var c && c >= 0x20 && c != 0x7F);
+    if (!edits)
+      return;
+
+    var (start, length) = this.GetSelection();
+    if (length == 0) {
+      if (key == Keys.Back) {
+        if (start == 0)
+          return;
+
+        --start;
+      } else if (key == Keys.Delete && start >= NativeMethods.gtk_text_buffer_get_char_count(this.Buffer))
+        return;
+    }
+
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(this.Buffer, out var iter, start);
+    if (NativeMethods.gtk_text_iter_editable(in iter, Bool(!_readOnly)) == 0 && !_readOnly)
+      handler(this, EventArgs.Empty);
+  }
+
+  /// <summary>Raises <see cref="SelectionChanged"/> when the reported selection actually moved.</summary>
+  private void HandleMarkSet(nint mark) {
+    var buffer = this.Buffer;
+    if (mark != NativeMethods.gtk_text_buffer_get_insert(buffer) && mark != NativeMethods.gtk_text_buffer_get_selection_bound(buffer))
+      return;
+
+    var selection = this.GetSelection();
+    if (selection == _reportedSelection)
+      return;
+
+    _reportedSelection = selection;
+    SelectionChanged?.Invoke(this, EventArgs.Empty);
+  }
+
+  /// <summary>Reports the content's new extent once the view re-measured it.</summary>
+  private void HandleExtentChanged() {
+    if (ContentsResized is not { } handler)
+      return;
+
+    var width = NativeMethods.gtk_adjustment_get_upper(NativeMethods.gtk_scrolled_window_get_hadjustment(_widget));
+    var height = NativeMethods.gtk_adjustment_get_upper(NativeMethods.gtk_scrolled_window_get_vadjustment(_widget));
+    handler(this, new Rectangle(0, 0, (int)width, (int)height));
   }
 
   // --- ITextBoxPeer ----------------------------------------------------------------------------
@@ -147,6 +381,50 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
     NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var ins, start + length);
     NativeMethods.gtk_text_buffer_select_range(buffer, in ins, in bound);
   }
+
+  /// <inheritdoc />
+  /// <remarks>Deletes the selection and inserts at the cursor, interactively, so the tags around the edit stay and
+  /// protected text is not touched; GTK 3 keeps no undo buffer, so the core keeps the snapshot.</remarks>
+  public bool ReplaceSelection(string text) {
+    if (_widget == 0)
+      return false;
+
+    var buffer = this.Buffer;
+    using var write = this.Typing.BeginWrite();
+    _replacing = true;
+    try {
+      NativeMethods.gtk_text_buffer_delete_selection(buffer, 1, 1);
+      if (text.Length != 0)
+        NativeMethods.gtk_text_buffer_insert_interactive_at_cursor(buffer, text, -1, 1);
+    } finally {
+      _replacing = false;
+    }
+
+    this.HandleChanged();
+    return true;
+  }
+
+  /// <inheritdoc />
+  public void ScrollToCaret() {
+    if (_widget != 0)
+      NativeMethods.gtk_text_view_scroll_mark_onscreen(_textView, NativeMethods.gtk_text_buffer_get_insert(this.Buffer));
+  }
+
+  /// <inheritdoc />
+  /// <remarks>The view's display lines, so a wrapped line counts as the lines it is shown as.</remarks>
+  public int GetLineFromCharIndex(int index)
+    => _widget == 0 ? Text.TextLines.LineOf(this.GetText(), index) : GtkTextGeometry.LineOf(_textView, index);
+
+  /// <inheritdoc />
+  public int GetFirstCharIndexFromLine(int line)
+    => _widget == 0 ? Text.TextLines.FirstCharOf(this.GetText(), line) : GtkTextGeometry.FirstCharOf(_textView, line);
+
+  /// <inheritdoc />
+  /// <remarks>The view's cell of the character, from the top-left of the scrolled window.</remarks>
+  public Point? GetPositionFromCharIndex(int index) => _widget == 0 ? null : GtkTextGeometry.PositionInView(_textView, _widget, index);
+
+  /// <inheritdoc />
+  public int GetCharIndexFromPosition(Point point) => _widget == 0 ? -1 : GtkTextGeometry.IndexInView(_textView, _widget, point);
 
   /// <inheritdoc />
   public (int Start, int Length) GetSelection() {
@@ -216,6 +494,223 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
   }
 
   /// <inheritdoc />
+  /// <remarks>The family is a <c>family:</c> tag (<c>family</c>), the size a <c>size:</c> tag and the styles their own
+  /// tags; a family the system lacks renders in Pango's fallback.</remarks>
+  public void SetSelectionFont(string family, float sizeInPoints, FontStyle style) {
+    if (_widget == 0)
+      return;
+
+    var (start, length) = this.GetSelection();
+    this.RemoveTagsWithPrefix("family:", start, length);
+    this.RemoveTagsWithPrefix("size:", start, length);
+    if (!string.IsNullOrEmpty(family))
+      this.SetTagged(FamilyTagName(family), start, length, true);
+    if (sizeInPoints > 0f)
+      this.SetTagged(SizeTagName(sizeInPoints), start, length, true);
+
+    this.SetTagged("bold", start, length, (style & FontStyle.Bold) != 0);
+    this.SetTagged("italic", start, length, (style & FontStyle.Italic) != 0);
+    this.SetTagged("underline", start, length, (style & FontStyle.Underline) != 0);
+    this.SetTagged("strike", start, length, (style & FontStyle.Strikeout) != 0);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>A <c>bg:</c> tag (<c>background</c>), one per character like the text color.</remarks>
+  public void SetSelectionBackColor(Color color) {
+    if (_widget == 0)
+      return;
+
+    var (start, length) = this.GetSelection();
+    this.RemoveTagsWithPrefix("bg:", start, length);
+    if (!color.IsEmpty)
+      this.SetTagged(BackColorTagName(color), start, length, true);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>A <c>rise:</c> tag (<c>rise</c>, in Pango units of the pixels).</remarks>
+  public void SetSelectionCharOffset(int pixels) {
+    if (_widget == 0)
+      return;
+
+    var (start, length) = this.GetSelection();
+    this.RemoveTagsWithPrefix("rise:", start, length);
+    if (pixels != 0)
+      this.SetTagged(RiseTagName(pixels), start, length, true);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>Read from the indent tags at the start of the paragraph the selection starts in.</remarks>
+  public (int Indent, int Hanging, int Right) GetSelectionIndents() {
+    if (_widget == 0)
+      return RtfSerializer.IndentsAt(this.GetRtf(), this.GetSelection().Start);
+
+    var text = this.GetText();
+    var start = Math.Clamp(this.GetSelection().Start, 0, text.Length);
+    while (start > 0 && text[start - 1] != '\n')
+      --start;
+
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(this.Buffer, out var iter, start);
+    return IndentsOf(ActiveTagNames(in iter));
+  }
+
+  /// <inheritdoc />
+  /// <remarks>
+  /// Each paragraph keeps its indents as three tags over its characters: <c>li:</c> the left margin of every line
+  /// (<c>left-margin</c>, the indent plus the hanging indent), <c>fi:</c> the first line's offset from it
+  /// (<c>indent</c>, minus the hanging indent) and <c>ri:</c> the right margin (<c>right-margin</c>). An empty
+  /// paragraph has no characters to hold them, as with the alignment.
+  /// </remarks>
+  public void SetSelectionIndents(int? indent, int? hanging, int? right) {
+    if (_widget == 0)
+      return;
+
+    var text = this.GetText();
+    var (start, length) = this.ParagraphRange();
+    var end = start + length;
+    for (var paragraphStart = start; paragraphStart <= end;) {
+      var paragraphEnd = text.IndexOf('\n', paragraphStart);
+      if (paragraphEnd < 0 || paragraphEnd > end)
+        paragraphEnd = end;
+
+      if (paragraphEnd > paragraphStart) {
+        NativeMethods.gtk_text_buffer_get_iter_at_offset(this.Buffer, out var iter, paragraphStart);
+        var (oldIndent, oldHanging, oldRight) = IndentsOf(ActiveTagNames(in iter));
+        this.RemoveTagsWithPrefix("li:", paragraphStart, paragraphEnd - paragraphStart);
+        this.RemoveTagsWithPrefix("fi:", paragraphStart, paragraphEnd - paragraphStart);
+        this.RemoveTagsWithPrefix("ri:", paragraphStart, paragraphEnd - paragraphStart);
+        this.TagIndents(paragraphStart, paragraphEnd - paragraphStart, indent ?? oldIndent, hanging ?? oldHanging, right ?? oldRight);
+      }
+
+      paragraphStart = paragraphEnd + 1;
+    }
+  }
+
+  /// <inheritdoc />
+  /// <remarks>Read from the <c>tabs:</c> tag at the start of the paragraph the selection starts in.</remarks>
+  public int[] GetSelectionTabs() {
+    if (_widget == 0)
+      return RtfSerializer.TabsAt(this.GetRtf(), this.GetSelection().Start);
+
+    var text = this.GetText();
+    var start = Math.Clamp(this.GetSelection().Start, 0, text.Length);
+    while (start > 0 && text[start - 1] != '\n')
+      --start;
+
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(this.Buffer, out var iter, start);
+    return TabsOf(ActiveTagNames(in iter));
+  }
+
+  /// <inheritdoc />
+  /// <remarks>
+  /// A paragraph keeps its tab stops as one <c>tabs:</c> tag over its characters (<c>tabs</c>, a pixel
+  /// <c>PangoTabArray</c> of left stops); an empty paragraph has no characters to hold it, as with the indents.
+  /// </remarks>
+  public void SetSelectionTabs(int[] tabs) {
+    if (_widget == 0)
+      return;
+
+    var text = this.GetText();
+    var (start, length) = this.ParagraphRange();
+    var end = start + length;
+    for (var paragraphStart = start; paragraphStart <= end;) {
+      var paragraphEnd = text.IndexOf('\n', paragraphStart);
+      if (paragraphEnd < 0 || paragraphEnd > end)
+        paragraphEnd = end;
+
+      if (paragraphEnd > paragraphStart) {
+        this.RemoveTagsWithPrefix("tabs:", paragraphStart, paragraphEnd - paragraphStart);
+        if (tabs.Length != 0)
+          this.SetTagged(TabsTagName(tabs), paragraphStart, paragraphEnd - paragraphStart, true);
+      }
+
+      paragraphStart = paragraphEnd + 1;
+    }
+  }
+
+  /// <summary>The tag name of a paragraph's tab stops (<c>tabs:40,100</c>, invariant pixels).</summary>
+  private static string TabsTagName(int[] tabs) {
+    var name = new System.Text.StringBuilder("tabs:");
+    for (var t = 0; t < tabs.Length; ++t) {
+      if (t != 0)
+        name.Append(',');
+      name.Append(tabs[t].ToString(CultureInfo.InvariantCulture));
+    }
+
+    return name.ToString();
+  }
+
+  /// <summary>The tab stops the <c>tabs:</c> tag among <paramref name="names"/> stands for; none without one.</summary>
+  private static int[] TabsOf(List<string> names) {
+    foreach (var name in names)
+      if (name.StartsWith("tabs:", StringComparison.Ordinal))
+        return ParseTabs(name);
+
+    return [];
+  }
+
+  /// <summary>The pixel positions a <c>tabs:</c> tag name lists.</summary>
+  private static int[] ParseTabs(string name) {
+    var parts = name[5..].Split(',', StringSplitOptions.RemoveEmptyEntries);
+    var tabs = new int[parts.Length];
+    for (var t = 0; t < parts.Length; ++t)
+      tabs[t] = int.Parse(parts[t], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+
+    return tabs;
+  }
+
+  /// <summary>Sets a tag's <c>tabs</c> to left stops at the pixel positions of a <c>tabs:</c> tag name.</summary>
+  private static void SetTabsProperty(nint tag, string name) {
+    var tabs = ParseTabs(name);
+    var array = NativeMethods.pango_tab_array_new(tabs.Length, 1);
+    for (var t = 0; t < tabs.Length; ++t)
+      NativeMethods.pango_tab_array_set_tab(array, t, NativeMethods.PANGO_TAB_LEFT, tabs[t]);
+
+    var gValue = default(NativeMethods.GValue);
+    NativeMethods.g_value_init(ref gValue, NativeMethods.pango_tab_array_get_type());
+    NativeMethods.g_value_set_boxed(ref gValue, array);
+    NativeMethods.g_object_set_property(tag, "tabs", in gValue);
+    NativeMethods.g_value_unset(ref gValue);
+    NativeMethods.pango_tab_array_free(array);
+  }
+
+  /// <summary>Tags a paragraph's characters with its indents, leaving out the ones that are zero.</summary>
+  private void TagIndents(int start, int length, int indent, int hanging, int right) {
+    var left = indent + hanging;
+    if (left != 0)
+      this.SetTagged("li:" + left.ToString(CultureInfo.InvariantCulture), start, length, true);
+    if (hanging != 0)
+      this.SetTagged("fi:" + (-hanging).ToString(CultureInfo.InvariantCulture), start, length, true);
+    if (right != 0)
+      this.SetTagged("ri:" + right.ToString(CultureInfo.InvariantCulture), start, length, true);
+  }
+
+  /// <summary>The indents the <c>li:</c>, <c>fi:</c> and <c>ri:</c> tags among <paramref name="names"/> stand for.</summary>
+  private static (int Indent, int Hanging, int Right) IndentsOf(List<string> names) {
+    var (left, first, right) = (0, 0, 0);
+    foreach (var name in names)
+      switch (IndentTag(name)) {
+        case ("left-margin", var pixels): left = pixels; break;
+        case ("indent", var pixels): first = pixels; break;
+        case ("right-margin", var pixels): right = pixels; break;
+      }
+
+    return (left + first, -first, right);
+  }
+
+  /// <summary>The GtkTextTag property and pixels an indent tag name stands for, or <see langword="null"/> for another tag.</summary>
+  private static (string Property, int Pixels)? IndentTag(string name) {
+    if (name.Length < 4 || name[2] != ':' || !int.TryParse(name.AsSpan(3), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var pixels))
+      return null;
+
+    return name[..2] switch {
+      "li" => ("left-margin", pixels),
+      "fi" => ("indent", pixels),
+      "ri" => ("right-margin", pixels),
+      _ => null,
+    };
+  }
+
+  /// <inheritdoc />
   public void SetSelectionAlignment(ContentAlignment alignment) {
     if (_widget == 0)
       return;
@@ -239,6 +734,7 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
     var text = this.GetText();
     var (start, length) = this.ParagraphRange();
     var buffer = this.Buffer;
+    using var write = this.Typing.BeginWrite();
 
     // Walk the paragraphs back to front so earlier offsets stay valid across edits.
     var lineStarts = new List<int>();
@@ -289,6 +785,45 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
     _rtf = rtf;
     if (_widget != 0)
       this.ApplyRtf(rtf);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>The selected stretch of the buffer, read back through its tags like <see cref="GetRtf"/>.</remarks>
+  public string GetSelectedRtf() {
+    var (start, length) = this.GetSelection();
+    return _widget == 0
+        ? RtfSerializer.Slice(this.GetRtf(), start, length)
+        : RtfSerializer.Write(this.ExportDocument(start, start + length));
+  }
+
+  /// <inheritdoc />
+  /// <remarks>
+  /// Deletes the selection and inserts the document's text at its place with its tags, so the rest of the buffer and
+  /// its formatting stay as they are. A bulleted paragraph gets its literal bullet where it starts a line.
+  /// </remarks>
+  public void SetSelectedRtf(string rtf) {
+    var (start, length) = this.GetSelection();
+    if (_widget == 0) {
+      this.SetRtf(RtfSerializer.Splice(this.GetRtf(), start, length, rtf, out var buffered));
+      this.SetSelection(start + buffered, 0);
+      return;
+    }
+
+    var buffer = this.Buffer;
+    int inserted;
+    _replacing = true;
+    try {
+      NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var from, start);
+      NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var to, start + length);
+      NativeMethods.gtk_text_buffer_delete(buffer, ref from, ref to);
+      var text = this.GetText();
+      inserted = this.InsertDocument(start, RtfSerializer.ParseFragment(rtf), atLineStart: start == 0 || start <= text.Length && text[start - 1] == '\n');
+    } finally {
+      _replacing = false;
+    }
+
+    // Not reported as a change: the core reads the text back itself, knowing where the edit began.
+    this.SetSelection(start + inserted, 0);
   }
 
   // --- Formatting helpers ----------------------------------------------------------------------
@@ -373,11 +908,25 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
         SetDoubleProperty(tag, "scale", _zoom);
         break;
 
+      case "protected":
+        SetBoolProperty(tag, "editable", false);
+        break;
+
       default:
         if (name.StartsWith("fg:", StringComparison.Ordinal))
           SetStringProperty(tag, "foreground", name[3..]);
         else if (name.StartsWith("size:", StringComparison.Ordinal))
           SetIntProperty(tag, "size", (int)(float.Parse(name[5..], CultureInfo.InvariantCulture) * NativeMethods.PANGO_SCALE));
+        else if (name.StartsWith("family:", StringComparison.Ordinal))
+          SetStringProperty(tag, "family", name[7..]);
+        else if (name.StartsWith("bg:", StringComparison.Ordinal))
+          SetStringProperty(tag, "background", name[3..]);
+        else if (name.StartsWith("tabs:", StringComparison.Ordinal))
+          SetTabsProperty(tag, name);
+        else if (name.StartsWith("rise:", StringComparison.Ordinal))
+          SetIntProperty(tag, "rise", int.Parse(name.AsSpan(5), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) * NativeMethods.PANGO_SCALE);
+        else if (IndentTag(name) is var (property, pixels))
+          SetIntProperty(tag, property, property == "indent" ? pixels : Math.Max(0, pixels)); // GTK refuses negative margins
         break;
     }
 
@@ -456,26 +1005,56 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
   /// <summary>Replaces the buffer from RTF, rebuilding the tag soup run by run.</summary>
   private void ApplyRtf(string rtf) {
     var document = RtfSerializer.Parse(rtf);
-    var buffer = this.Buffer;
+    using var write = this.Typing.BeginWrite();
+    NativeMethods.gtk_text_buffer_set_text(this.Buffer, PlainOf(document, atLineStart: true), -1);
+    this.TagDocument(0, document, atLineStart: true);
+    this.ApplyZoom();
+    this.RefreshLinks();
+  }
 
+  /// <summary>
+  /// Inserts <paramref name="document"/> at <paramref name="offset"/>: its text, without the tags of the text around
+  /// it, then its own tags. Returns the number of characters inserted.
+  /// </summary>
+  private int InsertDocument(int offset, RichDocument document, bool atLineStart) {
+    var buffer = this.Buffer;
+    var plain = PlainOf(document, atLineStart);
+    using var write = this.Typing.BeginWrite();
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var iter, offset);
+    NativeMethods.gtk_text_buffer_insert(buffer, ref iter, plain, -1);
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var from, offset);
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var to, offset + plain.Length);
+    NativeMethods.gtk_text_buffer_remove_all_tags(buffer, in from, in to);
+    this.TagDocument(offset, document, atLineStart);
+    this.ApplyZoom();
+    this.RefreshLinks();
+    return plain.Length;
+  }
+
+  /// <summary>The buffer text of <paramref name="document"/>: its paragraphs on lines of their own, a bulleted one
+  /// behind its literal bullet wherever it starts a line.</summary>
+  private static string PlainOf(RichDocument document, bool atLineStart) {
     var plain = new System.Text.StringBuilder();
     for (var p = 0; p < document.Paragraphs.Count; ++p) {
       if (p != 0)
         plain.Append('\n');
 
       var paragraph = document.Paragraphs[p];
-      if (paragraph.Bullet)
+      if (paragraph.Bullet && (p != 0 || atLineStart))
         plain.Append(_BulletPrefix);
 
       plain.Append(paragraph.ToPlainText());
     }
 
-    NativeMethods.gtk_text_buffer_set_text(buffer, plain.ToString(), -1);
+    return plain.ToString();
+  }
 
-    var offset = 0;
-    foreach (var paragraph in document.Paragraphs) {
+  /// <summary>Tags the text of <paramref name="document"/>, as <see cref="PlainOf"/> laid it out from <paramref name="offset"/>.</summary>
+  private void TagDocument(int offset, RichDocument document, bool atLineStart) {
+    for (var p = 0; p < document.Paragraphs.Count; ++p) {
+      var paragraph = document.Paragraphs[p];
       var paragraphStart = offset;
-      if (paragraph.Bullet)
+      if (paragraph.Bullet && (p != 0 || atLineStart))
         offset += _BulletPrefix.Length;
 
       foreach (var run in paragraph.Runs) {
@@ -492,6 +1071,12 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
           this.SetTagged(ColorTagName(run.Color), offset, length, true);
         if (run.FontSize > 0f)
           this.SetTagged(SizeTagName(run.FontSize), offset, length, true);
+        if (run.FontFamily is { } family)
+          this.SetTagged(FamilyTagName(family), offset, length, true);
+        if (!run.BackColor.IsEmpty)
+          this.SetTagged(BackColorTagName(run.BackColor), offset, length, true);
+        if (run.Offset != 0)
+          this.SetTagged(RiseTagName(run.Offset), offset, length, true);
 
         offset += length;
       }
@@ -503,22 +1088,28 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
       };
       if (alignTag is not null && offset > paragraphStart)
         this.SetTagged(alignTag, paragraphStart, offset - paragraphStart, true);
+      if (offset > paragraphStart)
+        this.TagIndents(paragraphStart, offset - paragraphStart, paragraph.Indent, paragraph.HangingIndent, paragraph.RightIndent);
+      if (offset > paragraphStart && paragraph.Tabs.Length != 0)
+        this.SetTagged(TabsTagName(paragraph.Tabs), paragraphStart, offset - paragraphStart, true);
 
       ++offset; // the '\n'
     }
-
-    this.ApplyZoom();
-    this.RefreshLinks();
   }
 
   /// <summary>Rebuilds a <see cref="RichDocument"/> from the buffer by walking its tag toggles.</summary>
-  private RichDocument ExportDocument() {
+  private RichDocument ExportDocument(int from = 0, int to = int.MaxValue) {
     var buffer = this.Buffer;
     var document = new RichDocument();
     var paragraph = new RichParagraph();
 
     NativeMethods.gtk_text_buffer_get_bounds(buffer, out var iter, out var end);
-    var endOffset = NativeMethods.gtk_text_iter_get_offset(in end);
+    var total = NativeMethods.gtk_text_iter_get_offset(in end);
+    var endOffset = Math.Clamp(to, 0, total);
+    if (endOffset < total)
+      NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out end, endOffset);
+    if (from > 0)
+      NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out iter, Math.Min(from, endOffset));
     while (NativeMethods.gtk_text_iter_get_offset(in iter) < endOffset) {
       var segmentEnd = iter;
       NativeMethods.gtk_text_iter_forward_to_tag_toggle(ref segmentEnd, 0);
@@ -532,7 +1123,12 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
       var style = FontStyle.Regular;
       var color = Color.Empty;
       var size = 0f;
+      string? family = null;
+      var back = Color.Empty;
+      var rise = 0;
       ContentAlignment? alignment = null;
+      var indents = IndentsOf(ActiveTagNames(in iter));
+      var tabs = TabsOf(ActiveTagNames(in iter));
       foreach (var name in ActiveTagNames(in iter))
         switch (name) {
           case "bold": style |= FontStyle.Bold; break;
@@ -546,6 +1142,12 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
               color = ParseColorTag(name);
             else if (name.StartsWith("size:", StringComparison.Ordinal))
               size = float.Parse(name[5..], CultureInfo.InvariantCulture);
+            else if (name.StartsWith("family:", StringComparison.Ordinal))
+              family = name[7..];
+            else if (name.StartsWith("bg:", StringComparison.Ordinal))
+              back = ParseColorTag(name);
+            else if (name.StartsWith("rise:", StringComparison.Ordinal))
+              rise = int.Parse(name.AsSpan(5), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
             break;
         }
 
@@ -554,9 +1156,11 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
         var newline = segment.IndexOf('\n', pieceStart);
         var piece = newline < 0 ? segment[pieceStart..] : segment[pieceStart..newline];
         if (piece.Length != 0) {
-          paragraph.Runs.Add(new(piece, style, color, size));
+          paragraph.Runs.Add(new(piece, style, color, size, family, back, rise));
           if (alignment is not null)
             paragraph.Alignment = alignment.Value;
+          (paragraph.Indent, paragraph.HangingIndent, paragraph.RightIndent) = indents;
+          paragraph.Tabs = tabs;
         }
 
         if (newline < 0)
@@ -585,7 +1189,7 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
       if (first.Text.Length == _BulletPrefix.Length)
         candidate.Runs.RemoveAt(0);
       else
-        candidate.Runs[0] = new(first.Text[_BulletPrefix.Length..], first.Style, first.Color, first.FontSize);
+        candidate.Runs[0] = first.WithText(first.Text[_BulletPrefix.Length..]);
     }
 
     return document;
@@ -621,6 +1225,15 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
 
   /// <summary>The canonical tag name of a color (<c>fg:#RRGGBB</c>).</summary>
   private static string ColorTagName(Color color) => $"fg:#{color.R:X2}{color.G:X2}{color.B:X2}";
+
+  /// <summary>The tag name of a font family.</summary>
+  private static string FamilyTagName(string family) => "family:" + family;
+
+  /// <summary>The tag name of a highlight color.</summary>
+  private static string BackColorTagName(Color color) => $"bg:#{color.R:X2}{color.G:X2}{color.B:X2}";
+
+  /// <summary>The tag name of a baseline offset in pixels.</summary>
+  private static string RiseTagName(int pixels) => "rise:" + pixels.ToString(CultureInfo.InvariantCulture);
 
   /// <summary>The canonical tag name of a font size (<c>size:14</c>, invariant).</summary>
   private static string SizeTagName(float sizeInPoints) => $"size:{sizeInPoints.ToString("0.##", CultureInfo.InvariantCulture)}";
@@ -671,6 +1284,9 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
 
   /// <summary>Reports the change and re-derives the derived tagging (links, zoom coverage).</summary>
   private void HandleChanged() {
+    if (_replacing)
+      return;
+
     TextChangedByUser?.Invoke(this, EventArgs.Empty);
 
     // Fresh characters carry neither the zoom scale nor link detection yet; re-derive both.
@@ -714,7 +1330,7 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
 
     var length = UrlLengthAt(text, start);
     if (length != 0)
-      LinkClicked?.Invoke(this, text.Substring(start, length));
+      LinkClicked?.Invoke(this, new(text.Substring(start, length), start, length));
   }
 
   /// <summary>
@@ -724,8 +1340,12 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnChanged(nint emitter, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
-      peer.HandleChanged();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
+        peer.HandleChanged();
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <summary>
@@ -735,10 +1355,16 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnButtonReleased(nint widget, nint eventPtr, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
-      peer.HandleButtonReleased(eventPtr);
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
+        peer.HandleButtonReleased(eventPtr);
 
-    return 0;
+      return 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>
@@ -747,17 +1373,145 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnKeyPress(nint widget, nint eventPtr, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer peer)
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer peer)
+        return 0;
 
-    if (peer.KeyDown is not { } handler)
-      return 0;
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+        MarkOffered(eventPtr);
+        var key = GtkCanvasPeer.ToKey(in e);
+        var modifiers = GtkCanvasPeer.ToModifiers(e.State);
+        if (peer.KeyDown is { } handler) {
+          var args = new KeyEventArgs(key, modifiers);
+          handler(peer, args);
+          if (args.Handled)
+            return 1;
+        }
 
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-      var args = new KeyEventArgs(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State));
-      handler(peer, args);
-      return args.Handled ? 1 : 0;
+        if (peer.Typing.OfferControlKey(key, modifiers))
+          return 1;
+
+        peer.CheckProtectedEdit(in e);
+        return 0;
+      }
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
+
+    return default;
+  }
+
+  /// <summary>Native "mark-set" handler: <c>void (GtkTextBuffer*, GtkTextIter*, GtkTextMark*, gpointer)</c>.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static void OnMarkSet(nint buffer, nint iter, nint mark, nint userData) {
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer && peer._widget != 0)
+        peer.HandleMarkSet(mark);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  /// <summary>Native "value-changed" handler of the horizontal adjustment.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static void OnHorizontalScrolled(nint adjustment, nint userData) {
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
+        peer.HScroll?.Invoke(peer, EventArgs.Empty);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  /// <summary>Native "value-changed" handler of the vertical adjustment.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static void OnVerticalScrolled(nint adjustment, nint userData) {
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer)
+        peer.VScroll?.Invoke(peer, EventArgs.Empty);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  /// <summary>Native "changed" handler of the vertical adjustment: its bounds follow the content's height.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static void OnExtentChanged(nint adjustment, nint userData) {
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRichTextBoxPeer peer && peer._widget != 0)
+        peer.HandleExtentChanged();
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  /// <summary>Native "button-press-event" handler on the view; see <see cref="GtkTextBoxPeer"/>.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnViewButtonPress(nint widget, nint eventPtr, nint userData) {
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer peer)
+        return 0;
+
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+        if (e.Type != NativeMethods.GDK_BUTTON_PRESS || e.Button != 3)
+          return 0;
+
+        return peer.RaiseContextMenu((int)e.X, (int)e.Y) ? 1 : 0;
+      }
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
+  }
+
+  /// <summary>Native "popup-menu" handler on the view (Shift+F10 / Menu key).</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnViewPopupMenu(nint widget, nint userData) {
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer peer)
+        return 0;
+
+      NativeMethods.gtk_widget_get_allocation(widget, out var allocation);
+      return peer.RaiseContextMenu(allocation.Width / 2, allocation.Height / 2) ? 1 : 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
+  }
+
+  /// <summary>Native "drag-motion" handler: refuses every drop while auto drag-and-drop is off.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnDragMotion(nint widget, nint context, int x, int y, uint time, nint userData) {
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer { _enableAutoDragDrop: false })
+        return 0;
+
+      NativeMethods.gdk_drag_status(context, 0, time);
+      return 1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
+  }
+
+  /// <summary>Native "drag-drop" handler: ends a refused drop as failed while auto drag-and-drop is off.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static int OnDragDrop(nint widget, nint context, int x, int y, uint time, nint userData) {
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRichTextBoxPeer { _enableAutoDragDrop: false })
+        return 0;
+
+      NativeMethods.gtk_drag_finish(context, 0, 0, time);
+      return 1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 }

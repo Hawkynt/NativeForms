@@ -8,6 +8,18 @@ namespace Hawkynt.NativeForms.Design;
 /// can draw the layout grid as dots under the controls, which the surface view turns on.
 /// </summary>
 internal sealed class DesignRootPanel : Panel {
+  /// <summary>The form's <c>RightToLeftLayout</c>: with a right-to-left direction the preview mirrors where the controls sit, as the form will.</summary>
+  public bool RightToLeftLayout {
+    get => this.RightToLeftLayoutValue;
+    set => this.SetRightToLeftLayout(value);
+  }
+
+  private protected override bool SupportsRightToLeftLayout => true;
+
+  // The panel stands in for the form's client area, which places its children mirrored but is not
+  // itself drawn mirrored.
+  private protected override bool MirrorsOwnSurface => false;
+
   /// <summary>The grid pitch the dots are drawn at; empty (the default) draws none.</summary>
   public Size GridDots {
     get;

@@ -158,6 +158,11 @@ internal static unsafe partial class GtkFileDragSource {
       if (directSave is not null)
         OfferDirectSave(context, directSave);
 
+      _shown = default;
+      ShowImage(context, DragDropSession.NativeImage);
+      if (DragDropSession.NativeSourceListens)
+        WatchAction(context);
+
       return true;
     } finally {
       if (targets != 0)
@@ -165,6 +170,53 @@ internal static unsafe partial class GtkFileDragSource {
 
       NativeMethods.gdk_event_free(current);
     }
+  }
+
+  /// <summary>
+  /// Reports each change of the action the drop target under the pointer would take to the drag's source
+  /// as <see cref="Control.GiveFeedback"/> — the feedback GDK gives a source (<c>action-changed</c>, GTK 3.20
+  /// and later; older GDKs have no such signal and give none). GDK draws its own drag cursors, so the
+  /// answer's <see cref="GiveFeedbackEventArgs.UseDefaultCursors"/> has nothing to turn off.
+  /// </summary>
+  private static void WatchAction(nint context) {
+    var type = **(nuint**)context; // G_OBJECT_TYPE: the class pointer comes first, the class starts with its GType
+    if (NativeMethods.g_signal_lookup("action-changed", type) == 0)
+      return;
+
+    NativeMethods.g_signal_connect_data(
+        context, "action-changed", OnActionChangedPointer, 0, 0, 0);
+  }
+
+  /// <summary>Native "action-changed": <c>void (GdkDragContext*, GdkDragAction, gpointer)</c>.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+  private static void OnActionChanged(nint context, int action, nint userData) {
+    try {
+      DragDropSession.GiveNativeFeedback(ToEffects(action) & _allowed);
+      ShowImage(context, DragDropSession.NativeImage);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  /// <summary>The drag image the drag shows, so a feedback that leaves it alone sets nothing.</summary>
+  private static DragImage _shown;
+
+  /// <summary>
+  /// The source's drag image as the drag's icon (<c>gtk_drag_set_icon_pixbuf</c>, the pointer at its cursor offset);
+  /// without one GTK keeps its default icon. A drag image the source changes in <see cref="Control.GiveFeedback"/>
+  /// replaces it.
+  /// </summary>
+  private static void ShowImage(nint context, DragImage image) {
+    if (image == _shown || image.Image is not GtkImage { Surface: not 0 } source)
+      return;
+
+    var pixbuf = GtkRuntimeNative.gdk_pixbuf_get_from_surface(source.Surface, 0, 0, source.Width, source.Height);
+    if (pixbuf == 0)
+      return;
+
+    NativeMethods.gtk_drag_set_icon_pixbuf(context, pixbuf, image.CursorOffset.X, image.CursorOffset.Y);
+    NativeMethods.g_object_unref(pixbuf); // the drag holds its own reference
+    _shown = image;
   }
 
   /// <summary>
@@ -259,6 +311,7 @@ internal static unsafe partial class GtkFileDragSource {
       NativeMethods.gdk_property_delete(_directSaveWindow, NativeMethods.gdk_atom_intern(DirectSave, 0));
 
     _active = false;
+    _shown = default;
     _uris = null;
     _files = null;
     _directSaveWindow = 0;
@@ -270,10 +323,10 @@ internal static unsafe partial class GtkFileDragSource {
   /// <summary>Native "drag-data-get": <c>void (GtkWidget*, GdkDragContext*, GtkSelectionData*, guint info, guint time, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
   private static void OnDragDataGet(nint widget, nint context, nint selectionData, uint info, uint time, nint userData) {
-    if (!_active)
-      return;
-
     try {
+      if (!_active)
+        return;
+
       if (info == _DirectSaveInfo) {
         AnswerDirectSave(context, selectionData);
         return;
@@ -285,8 +338,9 @@ internal static unsafe partial class GtkFileDragSource {
 
       if (_uris != null && NativeMethods.gtk_selection_data_set_uris(selectionData, (nint)_uris) != 0)
         _directSaveFailed = false; // a target that fell back from direct save got the files after all
-    } catch {
-      // An exception must not unwind into GTK's C frames; the target receives no data.
+    } catch (Exception exception) {
+      // The target receives no data.
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -363,7 +417,12 @@ internal static unsafe partial class GtkFileDragSource {
   /// Answers FALSE so GTK still plays its snap-back animation.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
   private static int OnDragFailed(nint widget, nint context, int result, nint userData) {
-    _failed = true;
+    try {
+      _failed = true;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
     return 0;
   }
 
@@ -371,17 +430,17 @@ internal static unsafe partial class GtkFileDragSource {
   /// outcome — none after a failure, or after a direct save that did not save — and returns to idle.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
   private static void OnDragEnd(nint widget, nint context, nint userData) {
-    if (!_active)
-      return;
-
-    var effect = _failed || _directSaveFailed
-        ? DragDropEffects.None
-        : ToEffects(NativeMethods.gdk_drag_context_get_selected_action(context)) & _allowed;
-    var completed = Clear();
     try {
+      if (!_active)
+        return;
+
+      var effect = _failed || _directSaveFailed
+          ? DragDropEffects.None
+          : ToEffects(NativeMethods.gdk_drag_context_get_selected_action(context)) & _allowed;
+      var completed = Clear();
       completed?.Invoke(effect);
-    } catch {
-      // An exception must not unwind into GTK's C frames.
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }

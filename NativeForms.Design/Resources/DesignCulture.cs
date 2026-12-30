@@ -24,8 +24,14 @@ internal static class DesignCulture {
     var language = culture.Split('-')[0];
     var rtl = CultureEntry.GetCultures().Any(c => c.IsRightToLeft &&
       (c.Name.Equals(culture, StringComparison.OrdinalIgnoreCase) || c.Name.Equals(language, StringComparison.OrdinalIgnoreCase)));
-    if (rtl && localization.GetEffectiveValue(DesignDocument.RootName, "RightToLeft", culture)?.Code is not "RightToLeft.No")
+    if (rtl && localization.GetEffectiveValue(DesignDocument.RootName, "RightToLeft", culture)?.Code is not "RightToLeft.No") {
       document.SetProperty(DesignDocument.RootName, "RightToLeft", DesignValue.Enum("RightToLeft", "Yes"));
+
+      // A form previews the right-to-left culture mirrored, as RightToLeftLayout shows it (#456),
+      // unless the form or the culture turned that off.
+      if (document.RootType is "Form" && localization.GetEffectiveValue(DesignDocument.RootName, "RightToLeftLayout", culture)?.Code is not "false")
+        document.SetProperty(DesignDocument.RootName, "RightToLeftLayout", DesignValue.Bool(true));
+    }
     var history = new DesignHistory(document, codeBehind: neutral.CodeBehind);
     var baseline = Values(document);
     var structure = Structure(document).ToArray();

@@ -153,11 +153,9 @@ internal sealed class DesignerShellTests {
     var window = Window();
     var groups = ToolboxView.Groups(ToolkitCatalog.Catalog);
 
-    var categoryOfGroup = window.InsertTab.Groups.Select(g => groups.Single(c => g.Text == c.Category || g.Text.StartsWith(c.Category + " ", StringComparison.Ordinal)).Category);
     Assert.Multiple(() => {
-      Assert.That(categoryOfGroup.Distinct(), Is.EqualTo(groups.Select(g => g.Category)));
+      Assert.That(window.InsertTab.Groups.Select(g => g.Text), Is.EqualTo(groups.Select(g => g.Category)), "one group per category, none split by letter");
       Assert.That(window.InsertTab.Groups.All(g => g.Items.Count <= DesignerWindow.InsertGroupSize), Is.True);
-      Assert.That(window.InsertTab.Groups.Count, Is.GreaterThan(groups.Count), "the toolkit has a category too big for one group");
       Assert.That(RibbonItems(window.InsertTab).Select(i => i.Text), Is.EqualTo(groups.SelectMany(g => g.Types).Select(t => t.Name)), "every control, in toolbox order");
       Assert.That(RibbonItems(window.InsertTab).All(i => !i.Enabled), Is.True, "nothing to insert into without a form");
     });

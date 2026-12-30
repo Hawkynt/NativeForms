@@ -161,4 +161,53 @@ internal sealed class NativeGroupBoxPromotionTests {
       Assert.That(group.Controls, Has.Count.EqualTo(1), "re-realizing is state transparent");
     });
   }
+
+  // --- FlatStyle (#454) --------------------------------------------------------------------------
+
+  [TestCase(FlatStyle.Standard, true)]
+  [TestCase(FlatStyle.System, true)]
+  [TestCase(FlatStyle.Flat, false)]
+  [TestCase(FlatStyle.Popup, false)]
+  public void FlatStyle_decides_between_the_platform_frame_and_the_painted_one(FlatStyle style, bool native) {
+    var group = Group();
+    group.FlatStyle = style;
+
+    Assert.That(Realize(group, Promoting()).IsNativeWidget, Is.EqualTo(native));
+  }
+
+  [Test]
+  public void FlatStyle_defaults_to_Standard()
+    => Assert.That(new GroupBox().FlatStyle, Is.EqualTo(FlatStyle.Standard));
+
+  [Test]
+  public void Flattening_a_live_frame_swaps_to_the_painter_and_back() {
+    var group = Group();
+    group.Controls.Add(new Button { Bounds = new(12, 34, 100, 24), Text = "Inside" });
+    Realize(group, Promoting());
+    Assume.That(group.IsNativeWidget, Is.True);
+
+    group.FlatStyle = FlatStyle.Flat;
+    Assert.Multiple(() => {
+      Assert.That(group.IsNativeWidget, Is.False);
+      Assert.That(group.Controls, Has.Count.EqualTo(1));
+    });
+
+    group.FlatStyle = FlatStyle.Standard;
+    Assert.That(group.IsNativeWidget, Is.True);
+  }
+
+  [Test]
+  public void A_flat_frame_paints_the_border_and_the_caption() {
+    var group = Group();
+    group.FlatStyle = FlatStyle.Flat;
+    var backend = Promoting();
+    Realize(group, backend);
+
+    var ops = backend.Created.OfType<HeadlessCanvasPeer>().First().RaisePaint().Operations;
+
+    Assert.Multiple(() => {
+      Assert.That(ops.Exists(o => o.StartsWith("rect ", StringComparison.Ordinal)), Is.True, "the frame");
+      Assert.That(ops.Exists(o => o.StartsWith("text \"Size\"", StringComparison.Ordinal)), Is.True, "the caption");
+    });
+  }
 }

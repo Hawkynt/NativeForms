@@ -19,14 +19,13 @@ leading bytes and returns a `DecodedImage` (one frame for the stills, several fo
 | **CUR** | An ICO with directory type 2; the hotspot is read from the entry. |
 | **ANI** | RIFF/ACON: the `fram` list of ICO/CUR frames with the `anih` rate and optional `rate`/`seq` chunks; loops forever. |
 
-Every decoder produces row-major **0xAARRGGBB** pixels (straight alpha). The encoders live only in the
-test project, so the shipped library carries a decoder alone.
+Every decoder produces row-major **0xAARRGGBB** pixels (straight alpha).
 
 To get pixels *out* of something you drew, paint it on an off-screen surface
 (`IPlatformBackend.CreateBitmapSurface`, see
 [custom-controls.md](custom-controls.md#api)) and read it back with `CopyPixels`: the same
-row-major 0xAARRGGBB layout, every pixel opaque. Since the library ships no encoder, writing a PNG
-from those pixels is up to the application's own encoder.
+row-major 0xAARRGGBB layout, every pixel opaque. `ImageEncoder` writes such pixels as a PNG, JPEG, BMP or
+icon file; the WinForms compatibility package adds GIF and TIFF.
 
 `ImageList.AddPng` / `ImageList.AddIco` are conveniences that decode and store (nearest-neighbor
 resampled to the list's `ImageSize`).
@@ -50,6 +49,33 @@ pictureBox.AnimatedImage = image;   // still or animated
 - **Disabling** the hosting control **freezes** the animation on its current frame and paints it
   **grayscale**; re-enabling **resumes exactly where it stopped** (the paused span is excluded from the
   clock — distinct from hiding, which keeps the virtual clock running).
+
+## System icons
+
+`Hawkynt.NativeForms.Drawing.SystemIcons` offers the platform's standard icons as `System.Drawing.SystemIcons` does:
+`Application`, `Error`, `Question`, `Warning`, `Information`, `WinLogo`, `Shield`, and the older names `Asterisk`
+(Information), `Exclamation` (Warning) and `Hand` (Error). Each is an `IImage` of 32 × 32 pixels, loaded once per
+backend and shared, so do not dispose it.
+
+| Backend | Source |
+|---|---|
+| Win32 | `LoadIconW` with the `IDI_*` stock icon, drawn with `DrawIconEx` |
+| GTK | the default icon theme by freedesktop name (`dialog-error`, `dialog-warning`, `dialog-information`, `dialog-question`, `application-x-executable`, `start-here`, `security-high`, with fallbacks) |
+| Cocoa | the application icon, `NSComputer`, and `-[NSWorkspace iconForFileType:]` with the alert type codes `'stop'`, `'caut'`, `'note'`, `'ques'`, `'lock'` |
+
+A backend that has no such icon (`IPlatformBackend.GetSystemIcon` answers `null`) gets a glyph in the colours of the
+owner-drawn message box. An icon is read back by drawing it once over black and once over white, which recovers
+each pixel's coverage, so masked and alpha icons both keep their transparent edge. The import maps
+`System.Drawing.SystemIcons` onto this class.
+
+## File icons
+
+`IImage.ExtractAssociatedIcon(filePath)` is `System.Drawing.Icon.ExtractAssociatedIcon`: the icon the platform shows
+for the file, 32 × 32 pixels — a program's own icon, otherwise its file type's. It throws for a null or empty path
+and `FileNotFoundException` for a missing file, and answers `null` when the platform has no icon. Win32 calls
+`ExtractAssociatedIconW` as Windows Forms does; GTK looks GIO's `standard::icon` (the content type's themed icon)
+up in the icon theme, `text-x-generic` when the theme has none of its names; Cocoa asks
+`-[NSWorkspace iconForFile:]`. The import maps `Icon.ExtractAssociatedIcon` onto it.
 
 ## Custom cursors from a `.cur` / `.ani` file
 

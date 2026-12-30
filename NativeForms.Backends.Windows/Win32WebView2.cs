@@ -47,6 +47,9 @@ internal static unsafe partial class Win32WebView2 {
   private static void** _completedVtable;
 
   [ThreadStatic] private static nint _environment;
+
+  /// <summary>This thread's environment once it has started, else zero; owned here, not by the caller.</summary>
+  internal static nint Environment => _environment;
   [ThreadStatic] private static bool _creating;
   [ThreadStatic] private static bool _failed;
   [ThreadStatic] private static List<WebViewPeer>? _waiting;
@@ -82,10 +85,38 @@ internal static unsafe partial class Win32WebView2 {
   private static bool HasBrowserVersion(nint export) {
     char* version = null;
     var hr = ((delegate* unmanaged[Stdcall]<char*, char**, int>)export)(null, &version);
-    if (version != null)
+    if (version != null) {
+      _version = new string(version);
       NativeMethods.CoTaskMemFree((nint)version);
+    }
 
     return hr >= 0 && version != null;
+  }
+
+  private static string? _version;
+
+  /// <summary>
+  /// The runtime's version, <c>major.minor.build.patch</c>: what the loader reported, else what EdgeUpdate records
+  /// for the Evergreen runtime (its <c>pv</c>, or the name of the versioned folder it is installed in); <see langword="null"/>
+  /// without a runtime.
+  /// </summary>
+  internal static string? Version {
+    get {
+      if (!IsAvailable)
+        return null;
+      if (_version is not null)
+        return _version;
+
+      foreach (var root in (ReadOnlySpan<nint>)[NativeMethods.HKEY_LOCAL_MACHINE, NativeMethods.HKEY_CURRENT_USER]) {
+        if (ReadRegistryString(root, NativeMethods.WebView2ClientsKey, "pv") is { Length: > 0 } pv && pv != "0.0.0.0")
+          return _version = pv;
+        if (ReadRegistryString(root, NativeMethods.WebView2ClientStateKey, "EBWebView") is { Length: > 0 } folder
+            && Path.GetFileName(folder.TrimEnd('\\', '/')) is { Length: > 0 } name && char.IsAsciiDigit(name[0]))
+          return _version = name;
+      }
+
+      return null;
+    }
   }
 
   /// <summary>The installed Evergreen runtime's <c>EmbeddedBrowserWebView.dll</c>, or <see langword="null"/>.</summary>
@@ -201,7 +232,7 @@ internal static unsafe partial class Win32WebView2 {
   }
 
   /// <summary>The managed side of the environment-completed handler; it carries no state of its own.</summary>
-  private sealed class EnvironmentHandler : IWin32ComCallable {
+  private sealed partial class EnvironmentHandler : IWin32ComCallable {
     internal static readonly EnvironmentHandler Instance = new();
 
     public bool Supports(in Guid iid) => iid == NativeMethods.IID_ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler;

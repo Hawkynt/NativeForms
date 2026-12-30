@@ -47,6 +47,7 @@ internal sealed class ProjectCatalogTests {
     /// <summary>A round gauge.</summary>
     [DesignerCategory("Gauges")]
     [DesignerIcon("Progress")]
+    [DesignerDefaultEvent("Overflow")]
     public class Gauge : Panel {
       /// <summary>The largest value the <see cref="Gauge"/> shows.</summary>
       public int Maximum { get; set; } = 100;
@@ -59,6 +60,8 @@ internal sealed class ProjectCatalogTests {
       public event EventHandler? Overflow;
       public event EventHandler<MouseEventArgs>? Pressed;
     }
+
+    public class BigGauge : Gauge;
     """;
 
   [Test]
@@ -123,6 +126,8 @@ internal sealed class ProjectCatalogTests {
       Assert.That(gauge.FindEvent("Overflow")!.ArgumentsTypeName, Is.EqualTo("System.EventArgs"));
       Assert.That(gauge.FindEvent("Pressed")!.ArgumentsTypeName, Is.EqualTo("Hawkynt.NativeForms.MouseEventArgs"));
       Assert.That(gauge.FindEvent("Click"), Is.Not.Null, "the toolkit base's events follow");
+      Assert.That(gauge.DefaultEvent, Is.EqualTo("Overflow"), "[DesignerDefaultEvent] is read from source");
+      Assert.That(ProjectCatalog.Load(project).Find("Acme.BigGauge")!.DefaultEvent, Is.EqualTo("Overflow"), "and inherited");
     });
   }
 
@@ -152,6 +157,17 @@ internal sealed class ProjectCatalogTests {
       Assert.That(catalog.Types.Select(t => t.FullName), Is.EquivalentTo(new[] { "Acme.Ok", "Acme.Outer.Inner", "Acme.Unlisted" }));
       Assert.That(catalog.Toolbox.Select(t => t.FullName), Is.EquivalentTo(new[] { "Acme.Ok", "Acme.Outer.Inner" }));
       Assert.That(catalog.Find("Ok")!.Category, Is.EqualTo("App"), "without [DesignerCategory] the group is the assembly");
+    });
+  }
+
+  /// <summary>#1135: an imported project that keeps its DataGrid opens before its packages are restored; the toolbox offers only DataGridView.</summary>
+  [Test]
+  public void Given_AProjectWithTheCompatibilityPackage_When_Loaded_Then_ItsDataGridIsKnownButNotInTheToolbox() {
+    var project = this.Project("App/App.csproj", "<ItemGroup><PackageReference Include=\"Hawkynt.NativeForms.WinForms\" Version=\"1.0.0\" /></ItemGroup>");
+    var catalog = ProjectCatalog.Load(project);
+    Assert.Multiple(() => {
+      Assert.That(catalog.Find("Hawkynt.NativeForms.WinForms.DataGrid")?.Type, Is.EqualTo(typeof(DataGridView)));
+      Assert.That(catalog.Toolbox, Is.Empty);
     });
   }
 

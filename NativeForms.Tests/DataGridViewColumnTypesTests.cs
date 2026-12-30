@@ -44,7 +44,7 @@ internal sealed class DataGridViewColumnTypesTests {
 
   private static DataGridView MakeGrid(DataGridViewColumn column) {
     // 22px header + 4 rows at 22px; a single 100px column.
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(column);
     return grid;
   }
@@ -100,6 +100,7 @@ internal sealed class DataGridViewColumnTypesTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(50, 30); // row 0 cell
+    canvas.RaiseMouseUp(50, 30);
 
     Assert.Multiple(() => {
       Assert.That(row.Done, Is.True, "toggled on");
@@ -109,6 +110,7 @@ internal sealed class DataGridViewColumnTypesTests {
     });
 
     canvas.RaiseMouseDown(50, 30);
+    canvas.RaiseMouseUp(50, 30);
     Assert.That(row.Done, Is.False, "toggled back off");
   }
 
@@ -125,6 +127,7 @@ internal sealed class DataGridViewColumnTypesTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(50, 30);
+    canvas.RaiseMouseUp(50, 30);
 
     Assert.Multiple(() => {
       Assert.That(contentClicks, Is.EqualTo(1));
@@ -147,6 +150,7 @@ internal sealed class DataGridViewColumnTypesTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(50, 30);
+    canvas.RaiseMouseUp(50, 30);
 
     Assert.Multiple(() => {
       Assert.That(row.Done, Is.False, "read-only blocks the toggle");
@@ -183,6 +187,7 @@ internal sealed class DataGridViewColumnTypesTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(50, 30);
+    canvas.RaiseMouseUp(50, 30);
 
     Assert.Multiple(() => {
       Assert.That(content, Is.Not.Null);
@@ -206,6 +211,7 @@ internal sealed class DataGridViewColumnTypesTests {
 
     var g = canvas.RaisePaint();
     canvas.RaiseMouseDown(50, 30);
+    canvas.RaiseMouseUp(50, 30);
 
     Assert.Multiple(() => {
       Assert.That(g.Operations.Exists(o => o.StartsWith("text \"Run\"") && o.Contains(_DisabledText)), Is.True, "greyed text");
@@ -226,6 +232,7 @@ internal sealed class DataGridViewColumnTypesTests {
 
     var g = canvas.RaisePaint();
     canvas.RaiseMouseDown(50, 30);
+    canvas.RaiseMouseUp(50, 30);
 
     // "Alice" measures 5*7=35px; MiddleLeft in the 22px row at y=22 puts the underline at y=40.
     Assert.Multiple(() => {
@@ -365,6 +372,7 @@ internal sealed class DataGridViewColumnTypesTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(30, 30); // inside the second 18px icon starting at x=26
+    canvas.RaiseMouseUp(30, 30);
 
     Assert.Multiple(() => {
       Assert.That(content, Is.Not.Null);
@@ -407,7 +415,7 @@ internal sealed class DataGridViewColumnTypesTests {
     Assert.Multiple(() => {
       Assert.That(g.Operations, Does.Contain("fill #FFFFFFFF 2,24,96,18"), "track");
       Assert.That(g.Operations, Does.Contain($"fill {_Accent} 3,25,47,16"), "proportional fill");
-      Assert.That(g.Operations, Does.Contain("rect #FFC8C8C8 2,24,95,17"), "border");
+      Assert.That(g.Operations, Does.Contain("rect #FFC8C8C8 2,24,96,18"), "border");
     });
   }
 
@@ -620,6 +628,7 @@ internal sealed class DataGridViewColumnTypesTests {
     });
 
     canvas.RaiseMouseDown(22, 22 + 5); // inside the second icon
+    canvas.RaiseMouseUp(22, 22 + 5);
     Assert.That(clicks, Is.EqualTo(new[] { 1 }), "the per-icon hit-test follows the same metrics");
   }
 

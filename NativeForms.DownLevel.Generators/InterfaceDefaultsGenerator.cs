@@ -21,7 +21,7 @@ namespace NativeForms.DownLevel.Generators;
 /// <c>Hawkynt.NativeForms.InterfaceDefaults.Interface_Member</c> — the same body, moved.
 /// </para>
 /// <para>
-/// Every unimplemented method and read-only property is forwarded (events get empty accessors, as
+/// Every unimplemented method and property is forwarded (events and setters get empty accessors, as
 /// their defaults are all empty). The forwarder is looked up by name only when the generated code
 /// compiles, so a member that has no default on the newer frameworks either surfaces there as the
 /// usual missing-member error or here as a missing forwarder. An implementing class must be
@@ -94,6 +94,11 @@ public sealed class InterfaceDefaultsGenerator : IIncrementalGenerator {
             members.Append("  ").Append(property.Type.ToDisplayString(Emit.TypeFormat)).Append(' ')
               .Append(faceName).Append('.').Append(property.Name)
               .Append(" => global::").Append(DefaultsName).Append('.').Append(forwarder).AppendLine("(this);");
+            break;
+          case IPropertySymbol { IsIndexer: false, GetMethod: not null, SetMethod.IsInitOnly: false } property:
+            members.Append("  ").Append(property.Type.ToDisplayString(Emit.TypeFormat)).Append(' ')
+              .Append(faceName).Append('.').Append(property.Name)
+              .Append(" { get => global::").Append(DefaultsName).Append('.').Append(forwarder).AppendLine("(this); set { } }");
             break;
           case IEventSymbol @event:
             members.Append("  event ").Append(@event.Type.ToDisplayString(Emit.TypeFormat)).Append(' ')

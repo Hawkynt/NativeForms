@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.ComponentModel;
 /// time, so nothing here defeats trimming or NativeAOT, and an instance costs only its own fields
 /// plus two (usually null) event slots.
 /// </summary>
-public abstract class ObservableObject : INotifyPropertyChanged, INotifyPropertyChanging {
+public abstract partial class ObservableObject : INotifyPropertyChanged, INotifyPropertyChanging {
   /// <summary>The current validation errors, keyed by property name. Null until the first error.</summary>
   private Dictionary<string, string>? _errors;
 

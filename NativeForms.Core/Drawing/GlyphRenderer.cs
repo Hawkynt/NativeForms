@@ -38,7 +38,7 @@ internal static class GlyphRenderer {
       CheckState.Indeterminate => ThemePartState.Mixed,
       _ => ThemePartState.Normal,
     };
-    if (g.DrawThemePart(ThemePart.CheckBox, enabled ? partState : partState | ThemePartState.Disabled, box))
+    if (g.TryDrawThemePart(ThemePart.CheckBox, enabled ? partState : partState | ThemePartState.Disabled, box))
       return;
 
     g.FillRectangle(theme.FieldBackground, box);
@@ -61,12 +61,53 @@ internal static class GlyphRenderer {
   }
 
   /// <summary>
+  /// Draws a flat check box: the theme's field, frame and mark without the platform's own glyph, which is
+  /// what a <see cref="FlatStyle.Flat"/> or <see cref="FlatStyle.Popup"/> box shows. A
+  /// <paramref name="fill"/> or <paramref name="border"/> replaces the theme's; a
+  /// <paramref name="borderSize"/> of 0 draws no frame.
+  /// </summary>
+  public static void DrawFlatCheckBox(IGraphics g, ITheme theme, Rectangle box, CheckState state, bool enabled, Color? fill, Color? border, int borderSize) {
+    var mark = enabled ? theme.Accent : theme.DisabledText;
+    g.FillRectangle(fill ?? theme.FieldBackground, box);
+    if (borderSize > 0)
+      g.DrawRectangle(border ?? (state is CheckState.Unchecked ? theme.Border : mark), box, borderSize);
+
+    var w = box.Width;
+    var h = box.Height;
+    switch (state) {
+      case CheckState.Checked:
+        var thickness = Math.Max(1, w / 7);
+        g.DrawLine(mark, box.X + (3 * w / 14), box.Y + (7 * h / 14), box.X + (6 * w / 14), box.Y + (10 * h / 14), thickness);
+        g.DrawLine(mark, box.X + (6 * w / 14), box.Y + (10 * h / 14), box.X + (11 * w / 14), box.Y + (3 * h / 14), thickness);
+        break;
+
+      case CheckState.Indeterminate:
+        g.FillRectangle(mark, new(box.X + (4 * w / 14), box.Y + (4 * h / 14), Math.Max(1, 6 * w / 14), Math.Max(1, 6 * h / 14)));
+        break;
+    }
+  }
+
+  /// <summary>A flat radio ring: the counterpart of <see cref="DrawFlatCheckBox"/>.</summary>
+  public static void DrawFlatRadioButton(IGraphics g, ITheme theme, Rectangle circle, bool isChecked, bool enabled, Color? fill, Color? border, int borderSize) {
+    var mark = enabled ? theme.Accent : theme.DisabledText;
+    g.FillEllipse(fill ?? theme.FieldBackground, circle);
+    if (borderSize > 0)
+      g.DrawEllipse(border ?? (isChecked ? mark : theme.Border), circle, borderSize);
+    if (!isChecked)
+      return;
+
+    var insetX = circle.Width / 4;
+    var insetY = circle.Height / 4;
+    g.FillEllipse(mark, new Rectangle(circle.X + insetX, circle.Y + insetY, circle.Width - (2 * insetX), circle.Height - (2 * insetY)));
+  }
+
+  /// <summary>
   /// Draws a radio-button circle — the platform's own when the surface offers it, else a field-colored
   /// ring with an accent dot when checked — scaled into <paramref name="circle"/>.
   /// </summary>
   public static void DrawRadioButton(IGraphics g, ITheme theme, Rectangle circle, bool isChecked, bool enabled = true) {
     var state = isChecked ? ThemePartState.Checked : ThemePartState.Normal;
-    if (g.DrawThemePart(ThemePart.RadioButton, enabled ? state : state | ThemePartState.Disabled, circle))
+    if (g.TryDrawThemePart(ThemePart.RadioButton, enabled ? state : state | ThemePartState.Disabled, circle))
       return;
 
     g.FillEllipse(theme.FieldBackground, circle);
@@ -95,9 +136,9 @@ internal static class GlyphRenderer {
 
     // A custom fill (a tile turning red past its threshold) is not something the platform's bar can
     // show, so only the accent fill goes through the platform's parts.
-    if (fill == theme.Accent && g.DrawThemePart(ThemePart.ProgressTrack, ThemePartState.Normal, bounds)) {
+    if (fill == theme.Accent && g.TryDrawThemePart(ThemePart.ProgressTrack, ThemePartState.Normal, bounds)) {
       if (filled > 0)
-        g.DrawThemePart(ThemePart.ProgressFill, ThemePartState.Normal, new(bounds.X + 1, bounds.Y + 1, filled, bounds.Height - 2));
+        g.TryDrawThemePart(ThemePart.ProgressFill, ThemePartState.Normal, new(bounds.X + 1, bounds.Y + 1, filled, bounds.Height - 2));
 
       return;
     }
@@ -106,7 +147,34 @@ internal static class GlyphRenderer {
     if (filled > 0)
       g.FillRectangle(fill, new(bounds.X + 1, bounds.Y + 1, filled, bounds.Height - 2));
 
-    g.DrawRectangle(theme.Border, new(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+    g.DrawRectangle(theme.Border, bounds);
+  }
+
+  /// <summary>
+  /// Draws a themed marquee progress bar: the track of <see cref="DrawProgressBar(IGraphics, ITheme, Rectangle, int, int, int)"/>
+  /// with an accent segment <paramref name="length"/> pixels long starting <paramref name="offset"/>
+  /// pixels into the inner track, clipped to it — the sweep of an operation of unknown length.
+  /// </summary>
+  public static void DrawMarqueeProgressBar(IGraphics g, ITheme theme, Rectangle bounds, int offset, int length) {
+    var track = bounds.Width - 2;
+    var start = Math.Max(0, offset);
+    var end = Math.Min(track, offset + length);
+    var segment = end > start && bounds.Height > 2
+        ? new Rectangle(bounds.X + 1 + start, bounds.Y + 1, end - start, bounds.Height - 2)
+        : Rectangle.Empty;
+
+    if (g.DrawThemePart(ThemePart.ProgressTrack, ThemePartState.Normal, bounds)) {
+      if (!segment.IsEmpty)
+        g.DrawThemePart(ThemePart.ProgressFill, ThemePartState.Normal, segment);
+
+      return;
+    }
+
+    g.FillRectangle(theme.FieldBackground, bounds);
+    if (!segment.IsEmpty)
+      g.FillRectangle(theme.Accent, segment);
+
+    g.DrawRectangle(theme.Border, bounds);
   }
 
   /// <summary>Draws a themed push-button face (control-colored fill, themed border, centered text;
@@ -159,6 +227,22 @@ internal static class GlyphRenderer {
       g.DrawLine(color, left + i, cy - 3 + i, left + i, cy + 4 - i);
   }
 
+  /// <summary>
+  /// Draws the new-row star of a grid's row header — WinForms' five-pixel asterisk — with its left edge at
+  /// <paramref name="bounds"/>' left, centered vertically.
+  /// </summary>
+  public static void DrawNewRowMarker(IGraphics g, Color color, Rectangle bounds) {
+    var x = bounds.X;
+    var y = bounds.Y + (bounds.Height / 2) - 2;
+    g.DrawLine(color, x + 2, y, x + 2, y + 2);         // the upper arm
+    g.DrawLine(color, x, y + 1, x, y + 2);             // the left and right arms
+    g.DrawLine(color, x + 4, y + 1, x + 4, y + 2);
+    g.DrawLine(color, x, y + 2, x + 4, y + 2);         // the centre bar
+    g.DrawLine(color, x + 1, y + 3, x + 3, y + 3);
+    g.DrawLine(color, x + 1, y + 4, x + 1, y + 4);     // the lower arms
+    g.DrawLine(color, x + 3, y + 4, x + 3, y + 4);
+  }
+
   /// <summary>The number of stacked-line rows in the themed drop-down arrow.</summary>
   private const int _ComboArrowRows = 5;
 
@@ -166,7 +250,7 @@ internal static class GlyphRenderer {
   /// <paramref name="bounds"/>: the platform's own when the surface offers it, else a downward
   /// triangle of five stacked lines, centered.</summary>
   public static void DrawComboArrow(IGraphics g, Color color, Rectangle bounds, bool enabled = true) {
-    if (g.DrawThemePart(ThemePart.ComboDropDownButton, enabled ? ThemePartState.Normal : ThemePartState.Disabled, bounds))
+    if (g.TryDrawThemePart(ThemePart.ComboDropDownButton, enabled ? ThemePartState.Normal : ThemePartState.Disabled, bounds))
       return;
 
     var centerX = bounds.X + (bounds.Width / 2);
@@ -203,7 +287,7 @@ internal static class GlyphRenderer {
       Font? font = null) {
     // The platform's header face draws its own divider, so the separator is drawn only on the
     // toolkit's own face.
-    var themed = g.DrawThemePart(ThemePart.HeaderItem, ThemePartState.Normal, bounds);
+    var themed = g.TryDrawThemePart(ThemePart.HeaderItem, ThemePartState.Normal, bounds);
     if (!themed)
       g.FillRectangle(theme.HeaderBackground, bounds);
 
@@ -300,7 +384,7 @@ internal static class GlyphRenderer {
       g.DrawLine(color, center - _ClearArm, middle + _ClearArm, center + _ClearArm, middle - _ClearArm);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1));
+    g.DrawRectangle(theme.Border, bounds);
   }
 
   /// <summary>

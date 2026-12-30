@@ -18,6 +18,25 @@ internal sealed class ComponentModelTests {
       Assert.That(new ToolTip(), Is.InstanceOf<Component>());
       Assert.That(new NotifyIcon(), Is.InstanceOf<Component>());
       Assert.That(new ContextMenuStrip(), Is.InstanceOf<Component>());
+      Assert.That(new ImageList(), Is.InstanceOf<Component>());
+    });
+  }
+
+  [Test]
+  public void Every_component_and_the_image_list_carry_caller_data_in_Tag() {
+    var tag = new object();
+    Component[] components = [new Timer(), new ToolTip(), new NotifyIcon(), new HelpProvider(), new ErrorProvider(), new ContextMenuStrip()];
+    using var images = new ImageList(16);
+
+    foreach (var component in components)
+      component.Tag = tag;
+
+    images.Tag = tag;
+
+    Assert.Multiple(() => {
+      Assert.That(components.Select(c => c.Tag), Is.All.SameAs(tag));
+      Assert.That(images.Tag, Is.SameAs(tag));
+      Assert.That(new Timer().Tag, Is.Null, "unset by default");
     });
   }
 

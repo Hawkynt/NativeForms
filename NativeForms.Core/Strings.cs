@@ -126,6 +126,16 @@ public static class Strings {
     }
   } = "(none)";
 
+  /// <summary>The caption of a <see cref="MonthCalendar"/>'s today row; <c>{0}</c> is today's date in
+  /// <see cref="DateTimeFormat"/>'s <c>MM/dd/yyyy</c>.</summary>
+  public static string CalendarToday {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Today: {0}";
+
   /// <summary>The header of the implicit <see cref="ListView"/> group holding ungrouped items.</summary>
   public static string DefaultListViewGroupHeader {
     get => field;
@@ -227,6 +237,177 @@ public static class Strings {
     }
   } = "Enter to apply, Esc to cancel";
 
+  /// <summary>A file dialog's warning when <see cref="FileDialog.CheckFileExists"/> refuses a name: <c>{0}</c> the path.</summary>
+  public static string FileDialogFileNotFound {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0}\nFile not found.\nCheck the file name and try again.";
+
+  /// <summary>A file dialog's warning when <see cref="FileDialog.CheckPathExists"/> refuses a name: <c>{0}</c> the path.</summary>
+  public static string FileDialogPathNotFound {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0}\nPath does not exist.\nCheck the path and try again.";
+
+  /// <summary>A file dialog's warning when <see cref="FileDialog.ValidateNames"/> refuses a name: <c>{0}</c> the path.</summary>
+  public static string FileDialogInvalidName {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0}\nThe file name is not valid.";
+
+  /// <summary>A save dialog's question before overwriting (<see cref="SaveFileDialog.OverwritePrompt"/>): <c>{0}</c> the path.</summary>
+  public static string FileDialogOverwritePrompt {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0} already exists.\nDo you want to replace it?";
+
+  /// <summary>A save dialog's question before creating (<see cref="SaveFileDialog.CreatePrompt"/>): <c>{0}</c> the path.</summary>
+  public static string FileDialogCreatePrompt {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0} does not exist.\nDo you want to create it?";
+
+  /// <summary>A save dialog's warning when <see cref="SaveFileDialog.CheckWriteAccess"/> refuses a name: <c>{0}</c> the path.</summary>
+  public static string FileDialogNoWriteAccess {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0}\nYou do not have permission to write this file.";
+
+  /// <summary>An open dialog's warning when <see cref="OpenFileDialog.SelectReadOnly"/> is off and a read-only file was chosen: <c>{0}</c> the path.</summary>
+  public static string FileDialogReadOnly {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "{0}\nThis file is read-only.\nChoose another file.";
+
+  /// <summary>The caption of a composed <see cref="TaskDialog"/>'s expander while its details are hidden.</summary>
+  public static string TaskDialogShowDetails {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "See details";
+
+  /// <summary>The caption of a composed <see cref="TaskDialog"/>'s expander while its details show.</summary>
+  public static string TaskDialogHideDetails {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Hide details";
+
+  /// <summary>The text a <see cref="PrintPreviewControl"/> shows while its document has no pages or there is none.</summary>
+  public static string PrintPreviewEmpty {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Document does not contain any pages.";
+
+  /// <summary>The caption of a <see cref="PrintPreviewDialog"/>.</summary>
+  public static string PrintPreviewTitle {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Print preview";
+
+  /// <summary>The print button of a <see cref="PrintPreviewDialog"/>.</summary>
+  public static string PrintPreviewPrint {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Print";
+
+  /// <summary>The close button of a <see cref="PrintPreviewDialog"/>.</summary>
+  public static string PrintPreviewClose {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Close";
+
+  /// <summary>The label before the page number of a <see cref="PrintPreviewDialog"/>.</summary>
+  public static string PrintPreviewPage {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Page";
+
+  /// <summary>The zoom entry of a <see cref="PrintPreviewDialog"/> that fits the pages into the window.</summary>
+  public static string PrintPreviewZoomAuto {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Auto";
+
+  /// <summary>The title of a <see cref="PrintControllerWithStatusDialog"/>'s window unless the application gives one.</summary>
+  public static string PrintStatusTitle {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Printing";
+
+  /// <summary>What a <see cref="PrintControllerWithStatusDialog"/>'s window says while a page prints: {0} is the page, {1} the document's name.</summary>
+  public static string PrintStatusPage {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Printing page {0} of '{1}'";
+
+  /// <summary>What a <see cref="PrintControllerWithStatusDialog"/>'s window says once Cancel was pressed.</summary>
+  public static string PrintStatusCanceling {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Cancelling...";
+
+  /// <summary>The cancel button of a <see cref="PrintControllerWithStatusDialog"/>'s window.</summary>
+  public static string PrintStatusCancel {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Cancel";
+
   /// <summary>Restores every provider to its built-in default.</summary>
   public static void Reset() {
     SearchPlaceholder = "Search";
@@ -242,6 +423,7 @@ public static class Strings {
     FilterAll = "(All)";
     FilterBlank = "(Blank)";
     NoColor = "(none)";
+    CalendarToday = "Today: {0}";
     DefaultListViewGroupHeader = "Default";
     WebViewUnavailable = "Web content is not available";
     ShortcutControlPrefix = "Ctrl+";
@@ -250,5 +432,24 @@ public static class Strings {
     AbbreviatedDayNames = _DefaultDayNames;
     AbbreviatedMonthNames = _DefaultMonthNames;
     DateTimeFormat = CultureInfo.InvariantCulture;
+    FileDialogFileNotFound = "{0}\nFile not found.\nCheck the file name and try again.";
+    FileDialogPathNotFound = "{0}\nPath does not exist.\nCheck the path and try again.";
+    FileDialogInvalidName = "{0}\nThe file name is not valid.";
+    FileDialogOverwritePrompt = "{0} already exists.\nDo you want to replace it?";
+    FileDialogCreatePrompt = "{0} does not exist.\nDo you want to create it?";
+    FileDialogNoWriteAccess = "{0}\nYou do not have permission to write this file.";
+    FileDialogReadOnly = "{0}\nThis file is read-only.\nChoose another file.";
+    TaskDialogShowDetails = "See details";
+    TaskDialogHideDetails = "Hide details";
+    PrintPreviewEmpty = "Document does not contain any pages.";
+    PrintPreviewTitle = "Print preview";
+    PrintPreviewPrint = "Print";
+    PrintPreviewClose = "Close";
+    PrintPreviewPage = "Page";
+    PrintPreviewZoomAuto = "Auto";
+    PrintStatusTitle = "Printing";
+    PrintStatusPage = "Printing page {0} of '{1}'";
+    PrintStatusCanceling = "Cancelling...";
+    PrintStatusCancel = "Cancel";
   }
 }

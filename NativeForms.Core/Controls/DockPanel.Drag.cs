@@ -1,8 +1,10 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
+[DesignerCategory("Containers and layout")]
 public partial class DockPanel {
   private const int _DragThreshold = 4;
   private const int _GuideSize = 30;
@@ -719,7 +721,7 @@ public partial class DockPanel {
 
     if (!_previewRect.IsEmpty) {
       g.FillRectangle(Color.FromArgb(90, theme.Accent), _previewRect);
-      g.DrawRectangle(theme.Accent, new Rectangle(_previewRect.X, _previewRect.Y, _previewRect.Width - 1, _previewRect.Height - 1), 2);
+      g.DrawRectangle(theme.Accent, _previewRect, 2);
     }
 
     this.PaintGuideDiamond(g, theme);

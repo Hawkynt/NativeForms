@@ -9,6 +9,7 @@ namespace Hawkynt.NativeForms;
 internal static class TreeNavigation {
   /// <summary>Applies one key to the host's selection/expansion state; returns whether it was handled.</summary>
   public static bool HandleKey(ITreeNodeHost host, TreeRowList rows, int visibleRows, bool checkBoxes, KeyEventArgs e) {
+    using var gesture = TreeGesture.Begin(TreeViewAction.ByKeyboard);
     var count = rows.Count;
     var node = host.SelectedNode;
     var index = node is null ? -1 : rows.IndexOf(node);
@@ -50,6 +51,31 @@ internal static class TreeNavigation {
       case Keys.Enter when node is not null: node.Toggle(); return true;
       default: return false;
     }
+  }
+
+  /// <summary>
+  /// Selects the visible node the characters typed so far lead to (<see cref="LetterSearch"/>); returns whether one was found.
+  /// Spaces are no part of the search, as in the native tree.
+  /// </summary>
+  public static bool HandleCharacter(Control owner, ITreeNodeHost host, TreeRowList rows, char character) {
+    var count = rows.Count;
+    if (count == 0 || character == ' ' || char.IsControl(character))
+      return false;
+
+    var text = LetterSearch.Add(owner, character, out var next);
+    var current = host.SelectedNode is { } node ? rows.IndexOf(node) : -1;
+    var start = current < 0 ? 0 : next ? current + 1 : current;
+    for (var i = 0; i < count; ++i) {
+      var candidate = rows[(start + i) % count];
+      if (!candidate.Text.StartsWith(text, StringComparison.CurrentCultureIgnoreCase))
+        continue;
+
+      using var gesture = TreeGesture.Begin(TreeViewAction.ByKeyboard);
+      host.SelectedNode = candidate;
+      return true;
+    }
+
+    return false;
   }
 
   private static void Select(ITreeNodeHost host, TreeRowList rows, int index)

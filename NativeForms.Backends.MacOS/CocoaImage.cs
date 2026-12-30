@@ -49,6 +49,15 @@ internal sealed partial class CocoaImage(int width, int height, ReadOnlySpan<int
   /// <inheritdoc/>
   public IImage? DisabledImage => _disabled ??= this.CreateGrayscale();
 
+  /// <inheritdoc/>
+  public bool TryCopyPixels(Span<int> argb) {
+    if (argb.Length < this.Pixels.Length)
+      return false;
+
+    this.Pixels.CopyTo(argb);
+    return true;
+  }
+
   /// <summary>
   /// Realises the greyed copy: every channel replaced by the pixel's luminance, alpha untouched.
   /// </summary>

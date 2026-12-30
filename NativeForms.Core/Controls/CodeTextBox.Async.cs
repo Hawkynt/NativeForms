@@ -2,12 +2,14 @@ using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Text;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
 // Asynchronous language services: completion, semantic colouring and hover content, each running on
 // a text snapshot under a cancellation token, its result applied on the UI thread only while the
 // text it was computed for is still current.
+[DesignerCategory("Text input")]
 public partial class CodeTextBox {
   /// <summary>How long the editor waits after an edit or a scroll before asking for semantic ranges, in milliseconds.</summary>
   private const int _SemanticDelay = 250;

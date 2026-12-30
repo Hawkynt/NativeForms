@@ -31,6 +31,31 @@ internal abstract partial class Win32ControlPeer : IControlPeer {
   /// <inheritdoc/>
   public nint NativeHandle => this.Handle;
 
+  /// <summary>The control the peer realizes, whose <c>WndProc</c> the window's messages are offered to.</summary>
+  internal Control? Owner;
+
+  /// <inheritdoc/>
+  public virtual void AttachAccessible(Control owner) => this.Owner = owner;
+
+  /// <summary>Whether the message to stack the children is on its way.</summary>
+  private bool _arranges;
+
+  /// <summary>
+  /// Has the children of a container with the child order of Windows Forms stacked once the messages before this one are
+  /// done, so adding many of them does it once.
+  /// </summary>
+  internal void RequestArrange() {
+    if (!_arranges && Handle != 0 && this.Owner is { FirstChildOnTop: true })
+      _arranges = NativeMethods.PostMessageW(Handle, Win32SiblingOrder.Message, 0, 0);
+  }
+
+  /// <summary>Stacks the children, below <paramref name="above"/> if there is one.</summary>
+  private protected void Arrange(nint above = 0) {
+    _arranges = false;
+    if (this.Owner is { FirstChildOnTop: true, HasChildren: true } owner)
+      Win32SiblingOrder.Arrange(Handle, owner.Controls, above);
+  }
+
   /// <inheritdoc/>
   public virtual void SetBounds(Rectangle bounds) {
     _bounds = bounds;
@@ -135,6 +160,23 @@ internal abstract partial class Win32ControlPeer : IControlPeer {
   /// </para>
   /// </remarks>
   public virtual void SetAccessibleInfo(string? name, string? description, AccessibleRole role) {
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The stock control's own accessible object becomes the live region (<see cref="Win32LiveRegion"/>); its name is the text.</remarks>
+  public virtual void NotifyLiveRegion(string text, AutomationLiveSetting setting) => Win32LiveRegion.Raise(this.Handle, setting);
+
+  /// <inheritdoc/>
+  /// <remarks>A UIA notification raised on the window's host provider, which speaks for the stock control.</remarks>
+  public virtual unsafe bool NotifyAutomation(AccessibleObject element, AutomationNotificationKind kind, AutomationNotificationProcessing processing, string text) {
+    if (this.Handle == 0 || !NativeMethods.UiaClientsAreListening() || NativeMethods.UiaHostProviderFromHwnd(this.Handle, out var provider) < 0 || provider == 0)
+      return false;
+
+    try {
+      return Win32UiaProvider.RaiseNotification(provider, text, (int)kind, (int)processing);
+    } finally {
+      NativeMethods.Release(provider);
+    }
   }
 
   /// <inheritdoc/>

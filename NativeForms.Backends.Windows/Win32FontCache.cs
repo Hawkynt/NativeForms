@@ -39,8 +39,26 @@ internal static class Win32FontCache {
     return handle;
   }
 
+  /// <summary>
+  /// The shared <c>HFONT</c> for a descriptor at the given DPI turned by <paramref name="escapement"/>
+  /// tenths of a degree anticlockwise (900 reads bottom to top, 2700 top to bottom); 0 on GDI failure.
+  /// </summary>
+  internal static nint GetRotated(Font font, int dpi, int escapement) {
+    if (_rotated.TryGetValue((font, dpi, escapement), out var handle))
+      return handle;
+
+    handle = Create(font, dpi, escapement);
+    if (handle != 0)
+      _rotated[(font, dpi, escapement)] = handle;
+
+    return handle;
+  }
+
+  /// <summary>The turned fonts of vertical captions, kept apart so the upright cache keeps its key.</summary>
+  private static readonly Dictionary<(Font Font, int Dpi, int Escapement), nint> _rotated = [];
+
   /// <summary>Creates the GDI font: point size scaled to the DPI, style flags mapped onto weight/italic/underline/strikeout.</summary>
-  private static nint Create(Font font, int dpi) {
+  private static nint Create(Font font, int dpi, int escapement = 0) {
     var height = -NativeMethods.MulDiv((int)Math.Round(font.SizeInPoints), dpi, 72);
     var weight = (font.Style & FontStyle.Bold) != 0 ? NativeMethods.FW_BOLD : NativeMethods.FW_NORMAL;
     var italic = (font.Style & FontStyle.Italic) != 0 ? 1u : 0u;
@@ -50,8 +68,8 @@ internal static class Win32FontCache {
     return NativeMethods.CreateFontW(
         height,
         0,
-        0,
-        0,
+        escapement,
+        escapement,
         weight,
         italic,
         underline,

@@ -16,7 +16,9 @@ namespace Hawkynt.NativeForms.StartupProbe;
 /// covered surface may never be asked to paint (Win32 clips siblings), and then no first paint would be seen.
 /// A form that lays out its chrome by hand can still put a sibling over the strip, as the demo's menu bar
 /// does; on Win32 the strip's window is therefore raised to the top of its siblings once it exists.
-/// Memory is read on the tick after the paint, once the paint's own transients are behind it.
+/// Memory is read on the tick after the paint, once the paint's own transients are behind it: the working set as it
+/// is, then the managed heap after a collection, so the number is what the form holds and not when the runtime last
+/// happened to collect (3673 KB against 2250 KB for the same form on the macOS runners, #705).
 /// </remarks>
 internal static partial class StartupReport {
   /// <summary>Starts the report line; the JSON object follows on the same line.</summary>
@@ -65,6 +67,29 @@ internal static partial class StartupReport {
     };
   }
 
+  /// <summary>
+  /// The <c>reference</c> scenario: a fixed amount of managed work without the toolkit, timed like a form's start.
+  /// The harness reads how slow the machine is today from it.
+  /// </summary>
+  public static void Reference() {
+    var random = new Random(1);
+    var words = new List<string>();
+    for (var i = 0; i < 60_000; ++i)
+      words.Add(random.Next().ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+    words.Sort(string.CompareOrdinal);
+    var counts = new Dictionary<char, int>();
+    foreach (var word in words)
+      foreach (var letter in word)
+        counts[letter] = counts.GetValueOrDefault(letter) + 1;
+
+    using var self = Process.GetCurrentProcess();
+    var elapsed = (DateTime.Now - self.StartTime).TotalMilliseconds;
+    var line = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{{\"scenario\":\"reference\",\"letters\":{counts.Count},\"startup_ms\":{elapsed:F1}}}");
+    Console.Out.WriteLine(Prefix + line);
+    Console.Out.Flush();
+  }
+
   private static void FirstPaint() {
     _paintMs = _sinceMain.Elapsed.TotalMilliseconds;
 
@@ -83,6 +108,8 @@ internal static partial class StartupReport {
 
   private static void Report() {
     _reported = true;
+    var workingSet = Environment.WorkingSet;
+    var heap = ManagedHeap.LiveBytes();
     using var buffer = new MemoryStream();
     using (var json = new Utf8JsonWriter(buffer)) {
       json.WriteStartObject();
@@ -94,8 +121,8 @@ internal static partial class StartupReport {
       json.WriteNumber("startup_ms", Math.Round(_sinceProcessStartMs, 1));
       json.WriteNumber("main_to_paint_ms", Math.Round(_paintMs, 1));
       json.WriteNumber("main_to_loaded_ms", Math.Round(_loadedMs, 1));
-      json.WriteNumber("working_set_kb", Environment.WorkingSet / 1024);
-      json.WriteNumber("managed_heap_kb", GC.GetTotalMemory(false) / 1024);
+      json.WriteNumber("working_set_kb", workingSet / 1024);
+      json.WriteNumber("managed_heap_kb", heap / 1024);
       json.WriteEndObject();
     }
 

@@ -26,12 +26,19 @@ internal sealed unsafe partial class Win32DropTarget : IWin32ComCallable {
   private static readonly void** _vtable = CreateVtable();
 
   private readonly IWindowPeer _window;
+  private readonly nint _hwnd;
   private Win32DroppedData? _dropped;
 
-  private Win32DropTarget(IWindowPeer window) => _window = window;
+  /// <summary>The drop description last written onto the hover's data object; <see cref="DropImageType.Invalid"/> while the drag image helper is not involved.</summary>
+  /// <summary>The <c>DROPEFFECT</c> the last enter or move answered, which the drag image helper's drop gets.</summary>
+  private uint _effect;
 
-  /// <summary>A new drop target for <paramref name="window"/> with one reference, owned by the caller.</summary>
-  internal static nint Create(IWindowPeer window) => Win32ComObject.Create(_vtable, new Win32DropTarget(window));
+  private (DropImageType Type, string Message, string Insert) _described = (DropImageType.Invalid, string.Empty, string.Empty);
+
+  private Win32DropTarget(IWindowPeer window, nint hwnd) => (_window, _hwnd) = (window, hwnd);
+
+  /// <summary>A new drop target for <paramref name="window"/> (on <paramref name="hwnd"/>) with one reference, owned by the caller.</summary>
+  internal static nint Create(IWindowPeer window, nint hwnd = 0) => Win32ComObject.Create(_vtable, new Win32DropTarget(window, hwnd));
 
   /// <summary>
   /// Registers a drop target for <paramref name="window"/> on <paramref name="hwnd"/>; answers whether
@@ -41,7 +48,7 @@ internal sealed unsafe partial class Win32DropTarget : IWin32ComCallable {
     if (hwnd == 0 || !Win32Ole.EnsureInitialized())
       return false;
 
-    var target = Create(window);
+    var target = Create(window, hwnd);
     try {
       return NativeMethods.RegisterDragDrop(hwnd, target) >= 0;
     } finally {
@@ -75,9 +82,11 @@ internal sealed unsafe partial class Win32DropTarget : IWin32ComCallable {
 
       target.Forget();
       target._dropped = Win32DroppedData.Read(dataObject);
-      if (target._dropped is { } dropped)
+      if (target._dropped is { } dropped) {
         *effect = Win32FileDragSource.ToDropEffect(
-            ExternalDropBridge.DragEnter(target._window, dropped.Payload, allowed, new Point(point.x, point.y)));
+            ExternalDropBridge.DragEnter(target._window, dropped.Payload, allowed, new Point(point.x, point.y), (int)keyState));
+        target.Describe(point, *effect);
+      }
 
       return NativeMethods.S_OK;
     } catch {
@@ -95,8 +104,10 @@ internal sealed unsafe partial class Win32DropTarget : IWin32ComCallable {
     var allowed = Win32FileDragSource.ToEffects(*effect);
     *effect = 0;
     try {
-      if (Win32ComObject.Target<Win32DropTarget>(self) is { _dropped: not null } target)
-        *effect = Win32FileDragSource.ToDropEffect(ExternalDropBridge.DragOver(target._window, allowed, new Point(point.x, point.y)));
+      if (Win32ComObject.Target<Win32DropTarget>(self) is { _dropped: not null } target) {
+        *effect = Win32FileDragSource.ToDropEffect(ExternalDropBridge.DragOver(target._window, allowed, new Point(point.x, point.y), (int)keyState));
+        target.Describe(point, *effect);
+      }
 
       return NativeMethods.S_OK;
     } catch {
@@ -109,8 +120,10 @@ internal sealed unsafe partial class Win32DropTarget : IWin32ComCallable {
   private static int DragLeave(nint self) {
     try {
       if (Win32ComObject.Target<Win32DropTarget>(self) is { } target) {
-        if (target._dropped is not null)
+        if (target._dropped is not null) {
+          target.Undescribe(drop: false, default, 0);
           ExternalDropBridge.DragLeave(target._window);
+        }
 
         target.Forget();
       }
@@ -137,11 +150,14 @@ internal sealed unsafe partial class Win32DropTarget : IWin32ComCallable {
         // OLE always enters before it drops; a drop out of nowhere is translated here.
         if (target._dropped is null && Win32DroppedData.Read(dataObject) is { } late) {
           target._dropped = late;
-          ExternalDropBridge.DragEnter(target._window, late.Payload, allowed, new Point(point.x, point.y));
+          ExternalDropBridge.DragEnter(target._window, late.Payload, allowed, new Point(point.x, point.y), (int)keyState);
         }
 
-        if (target._dropped is not null)
-          *effect = Win32FileDragSource.ToDropEffect(ExternalDropBridge.Drop(target._window, allowed, new Point(point.x, point.y)));
+        if (target._dropped is not null) {
+          // As Windows Forms does: the drag image ends with the last effect before the handler runs.
+          target.Undescribe(drop: true, point, target._effect);
+          *effect = Win32FileDragSource.ToDropEffect(ExternalDropBridge.Drop(target._window, allowed, new Point(point.x, point.y), (int)keyState));
+        }
       } finally {
         target.Forget();
       }
@@ -150,6 +166,50 @@ internal sealed unsafe partial class Win32DropTarget : IWin32ComCallable {
     } catch {
       return NativeMethods.E_UNEXPECTED;
     }
+  }
+
+  /// <summary>
+  /// After an enter or a move: writes the drop description a target set onto the data object when it changed, and
+  /// has the shell's drag image helper enter or follow the pointer; a target that no longer describes the drop (the
+  /// pointer moved to another one) takes the description off and the drag image helper leaves.
+  /// </summary>
+  private void Describe(NativeMethods.POINT point, uint effect) {
+    _effect = effect;
+    var type = ExternalDropBridge.GetDropDescription(_window, out var message, out var insert);
+    if (type == DropImageType.Invalid) {
+      this.Undescribe(drop: false, point, effect);
+      return;
+    }
+
+    if (_dropped is not { DataObject: not 0 and var dataObject })
+      return;
+
+    var entering = _described.Type == DropImageType.Invalid;
+    if (_described != (type, message, insert)) {
+      _described = (type, message, insert);
+      Win32DropDescription.Set(dataObject, type, message, insert);
+    }
+
+    if (entering)
+      Win32DropDescription.Enter(_hwnd, dataObject, point, effect);
+    else
+      Win32DropDescription.Over(point, effect);
+  }
+
+  /// <summary>Takes a written drop description off the data object and ends the drag image helper, by a drop or a leave.</summary>
+  private void Undescribe(bool drop, NativeMethods.POINT point, uint effect) {
+    if (_described.Type == DropImageType.Invalid)
+      return;
+
+    _described = (DropImageType.Invalid, string.Empty, string.Empty);
+    if (_dropped is not { DataObject: not 0 and var dataObject })
+      return;
+
+    Win32DropDescription.Clear(dataObject);
+    if (drop)
+      Win32DropDescription.Drop(dataObject, point, effect);
+    else
+      Win32DropDescription.Leave();
   }
 
   /// <summary>Lets go of the translated data object, ending the virtual files' access to it.</summary>

@@ -32,7 +32,7 @@ internal sealed class FocusModelTests {
       Assert.That(new TextBox().TabStop, Is.True);
       Assert.That(new RichTextBox().TabStop, Is.True);
       Assert.That(new CheckBox().TabStop, Is.True);
-      Assert.That(new RadioButton().TabStop, Is.True);
+      Assert.That(new RadioButton().TabStop, Is.False, "WinForms: only the checked button of a group is a stop");
       Assert.That(new LinkLabel().TabStop, Is.True);
       Assert.That(new ComboBox().TabStop, Is.True);
       Assert.That(new ListBox().TabStop, Is.True);
@@ -398,11 +398,14 @@ internal sealed class FocusModelTests {
   [Test]
   public void The_AcceptButton_is_marked_default_on_its_peer_and_the_previous_one_is_cleared() {
     var form = new Form();
+    var box = new CheckBox();
     var ok = new Button { Text = "OK" };
     var apply = new Button { Text = "Apply" };
+    form.Controls.Add(box);
     form.Controls.Add(ok);
     form.Controls.Add(apply);
     Realize(form);
+    Assert.That(box.Focused, Is.True, "a focused button would be the default itself (UpdateDefaultButton)");
 
     form.AcceptButton = ok;
     Assert.That(((HeadlessButtonPeer)ok.Peer!).IsDefault, Is.True);
@@ -742,10 +745,10 @@ internal sealed class FocusModelTests {
     form.MoveFocus(null, forward: true);
     form.MoveFocus(first, forward: true);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    form.MoveFocus(second, forward: true);
-    form.MoveFocus(first, forward: true);
-    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    var bytes = AllocationMeter.Measure(() => {
+      form.MoveFocus(second, forward: true);
+      form.MoveFocus(first, forward: true);
+    }, 1, warmups: 0);
 
     Assert.That(bytes, Is.Zero, $"{bytes} bytes for two keyboard focus moves");
   }

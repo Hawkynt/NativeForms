@@ -214,4 +214,40 @@ internal sealed class ScrollBarTests {
       Assert.That(scrolls, Is.Zero);
     });
   }
+
+  [Test]
+  public void UpdateScrollInfo_repaints_the_bar() {
+    var bar = new ProbeBar { Bounds = new(0, 0, 16, 132) };
+    var canvas = CanvasOf(Realize(bar));
+    var before = canvas.InvalidateCount;
+
+    bar.Update();
+
+    Assert.That(canvas.InvalidateCount, Is.GreaterThan(before));
+  }
+
+  private sealed class ProbeBar : VScrollBar {
+    public new void Update() => this.UpdateScrollInfo();
+  }
+
+  [Test]
+  public void Given_a_focused_bar_When_a_navigation_key_goes_down_Then_it_scrolls_and_Tab_still_passes_it_by() {
+    var bar = CreateVertical();
+    var canvas = CanvasOf(Realize(bar));
+    var log = new List<(ScrollEventType, int)>();
+    bar.Scroll += (_, e) => log.Add((e.Type, e.NewValue));
+
+    bar.Focus();
+    foreach (var key in new[] { Keys.Down, Keys.Right, Keys.PageDown, Keys.PageUp, Keys.Up, Keys.Left, Keys.End, Keys.Home, Keys.A })
+      canvas.RaiseKeyDown(key);
+
+    Assert.Multiple(() => {
+      Assert.That((bar.Focused, bar.TabStop), Is.EqualTo((true, false)));
+      Assert.That(log, Is.EqualTo(new[] {
+        (ScrollEventType.SmallIncrement, 5), (ScrollEventType.SmallIncrement, 10), (ScrollEventType.LargeIncrement, 30),
+        (ScrollEventType.LargeDecrement, 10), (ScrollEventType.SmallDecrement, 5), (ScrollEventType.SmallDecrement, 0),
+        (ScrollEventType.Last, 80), (ScrollEventType.First, 0),
+      }));
+    });
+  }
 }

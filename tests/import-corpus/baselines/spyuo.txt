@@ -1,0 +1,1685 @@
+Dll/Dll.csproj | AssemblyInfo | Adjusted | 1
+Dll/Dll.csproj | AssemblyVersion | Adjusted | 1
+Dll/Dll.csproj | Hawkynt.NativeForms | Adjusted | 1
+Dll/Dll.csproj | Import | Adjusted | 1
+Dll/Dll.csproj | Project | Adjusted | 1
+Dll/Dll.csproj | Reference | Adjusted | 5
+Dll/Dll.csproj | TargetFrameworkVersion | Adjusted | 1
+Dll/Dll.csproj | TreatWarningsAsErrors | Mapped | 2
+Dll/Dll.csproj | Ultima | NeedsAttention | 1
+Dll/Loot Analyzer/Item.cs | CS0103 | NeedsAttention | 2
+Dll/Loot Analyzer/Item.cs | CS0246 | NeedsAttention | 6
+Dll/Packets/Commands/CommandCastSpell.cs | CS0246 | NeedsAttention | 2
+Dll/Packets/Normal/ContainerContent.cs | CS0103 | NeedsAttention | 1
+Dll/Packets/Normal/GraphicalEffect.cs | CS0103 | NeedsAttention | 1
+Dll/Packets/Normal/HuedEffect.cs | CS0103 | NeedsAttention | 1
+Dll/Packets/Normal/LocalizedList.cs | CS0246 | NeedsAttention | 5
+Dll/Packets/Normal/LocalizedMessage.cs | CS0246 | NeedsAttention | 2
+Dll/Packets/Normal/LocalizedMessage.cs | System.Windows.Forms | Adjusted | 1
+Dll/Packets/Normal/MobileIncoming.cs | CS0103 | NeedsAttention | 1
+Dll/Packets/Normal/ParticleEffect.cs | CS0103 | NeedsAttention | 1
+Dll/Packets/Normal/PlaySound.cs | CS0103 | NeedsAttention | 1
+Dll/Packets/Normal/PlaySound.cs | CS0246 | NeedsAttention | 10
+Dll/Packets/Normal/PlaySound.cs | CS1069 | NeedsAttention | 3
+Dll/Packets/Normal/PlaySound.cs | System.Windows.Forms | Adjusted | 1
+Dll/Packets/Normal/WorldItem.cs | CS0103 | NeedsAttention | 1
+Dll/Packets/Packet.cs | System.Windows.Forms | Adjusted | 1
+Exe/About.Designer.cs | AutoScaleBaseSize | Adjusted | 1
+Exe/About.Designer.cs | Dispose | Adjusted | 1
+Exe/About.Designer.cs | Font | Adjusted | 6
+Exe/About.Designer.cs | Form.AutoScaleDimensions | Same | 1
+Exe/About.Designer.cs | Form.AutoScaleMode | Convert | 1
+Exe/About.Designer.cs | Form.ClientSize | Same | 1
+Exe/About.Designer.cs | Form.Font | Convert | 1
+Exe/About.Designer.cs | Form.FormBorderStyle | Convert | 1
+Exe/About.Designer.cs | Form.MaximizeBox | Same | 1
+Exe/About.Designer.cs | Form.MinimizeBox | Same | 1
+Exe/About.Designer.cs | Form.Name | Same | 1
+Exe/About.Designer.cs | Form.ShowInTaskbar | Same | 1
+Exe/About.Designer.cs | Form.StartPosition | Convert | 1
+Exe/About.Designer.cs | Label.Font | Convert | 3
+Exe/About.Designer.cs | Label.Location | Same | 3
+Exe/About.Designer.cs | Label.Name | Same | 3
+Exe/About.Designer.cs | Label.Size | Same | 3
+Exe/About.Designer.cs | Label.TabIndex | Same | 3
+Exe/About.Designer.cs | Label.Text | Same | 3
+Exe/About.Designer.cs | Label.TextAlign | Convert | 2
+Exe/About.Designer.cs | LinkLabel.Font | Convert | 1
+Exe/About.Designer.cs | LinkLabel.LinkArea | Same | 1
+Exe/About.Designer.cs | LinkLabel.LinkBehavior | Convert | 1
+Exe/About.Designer.cs | LinkLabel.LinkClicked | Same | 1
+Exe/About.Designer.cs | LinkLabel.Location | Same | 1
+Exe/About.Designer.cs | LinkLabel.Name | Same | 1
+Exe/About.Designer.cs | LinkLabel.Size | Same | 1
+Exe/About.Designer.cs | LinkLabel.TabIndex | Same | 1
+Exe/About.Designer.cs | LinkLabel.TabStop | Same | 1
+Exe/About.Designer.cs | LinkLabel.Text | Same | 1
+Exe/About.Designer.cs | System.Windows.Forms | Adjusted | 1
+Exe/About.Designer.cs | component | Label | 3
+Exe/About.Designer.cs | component | LinkLabel | 1
+Exe/About.Designer.cs | source | Form | 1
+Exe/About.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+Exe/About.Designer.cs | this.AutoScaleMode | Mapped | 1
+Exe/About.Designer.cs | this.ClientSize | Mapped | 1
+Exe/About.Designer.cs | this.Controls.AddRange | Mapped | 1
+Exe/About.Designer.cs | this.Font | Mapped | 1
+Exe/About.Designer.cs | this.FormBorderStyle | Mapped | 1
+Exe/About.Designer.cs | this.MaximizeBox | Mapped | 1
+Exe/About.Designer.cs | this.MinimizeBox | Mapped | 1
+Exe/About.Designer.cs | this.Name | Mapped | 1
+Exe/About.Designer.cs | this.ResumeLayout | Mapped | 1
+Exe/About.Designer.cs | this.ShowInTaskbar | Mapped | 1
+Exe/About.Designer.cs | this.StartPosition | Mapped | 1
+Exe/About.Designer.cs | this.SuspendLayout | Mapped | 1
+Exe/About.Designer.cs | this.lEditor | Mapped | 1
+Exe/About.Designer.cs | this.lEditor.Font | Mapped | 1
+Exe/About.Designer.cs | this.lEditor.Location | Mapped | 1
+Exe/About.Designer.cs | this.lEditor.Name | Mapped | 1
+Exe/About.Designer.cs | this.lEditor.Size | Mapped | 1
+Exe/About.Designer.cs | this.lEditor.TabIndex | Mapped | 1
+Exe/About.Designer.cs | this.lEditor.Text | Mapped | 1
+Exe/About.Designer.cs | this.lEditor.TextAlign | Mapped | 1
+Exe/About.Designer.cs | this.lEmail | Mapped | 1
+Exe/About.Designer.cs | this.lEmail.Font | Mapped | 1
+Exe/About.Designer.cs | this.lEmail.Location | Mapped | 1
+Exe/About.Designer.cs | this.lEmail.Name | Mapped | 1
+Exe/About.Designer.cs | this.lEmail.Size | Mapped | 1
+Exe/About.Designer.cs | this.lEmail.TabIndex | Mapped | 1
+Exe/About.Designer.cs | this.lEmail.Text | Mapped | 1
+Exe/About.Designer.cs | this.lEmail.TextAlign | Mapped | 1
+Exe/About.Designer.cs | this.lPhenos | Mapped | 1
+Exe/About.Designer.cs | this.lPhenos.Font | Mapped | 1
+Exe/About.Designer.cs | this.lPhenos.Location | Mapped | 1
+Exe/About.Designer.cs | this.lPhenos.Name | Mapped | 1
+Exe/About.Designer.cs | this.lPhenos.Size | Mapped | 1
+Exe/About.Designer.cs | this.lPhenos.TabIndex | Mapped | 1
+Exe/About.Designer.cs | this.lPhenos.Text | Mapped | 1
+Exe/About.Designer.cs | this.llUodreams | Mapped | 1
+Exe/About.Designer.cs | this.llUodreams.Font | Mapped | 1
+Exe/About.Designer.cs | this.llUodreams.LinkArea | Mapped | 1
+Exe/About.Designer.cs | this.llUodreams.LinkBehavior | Mapped | 1
+Exe/About.Designer.cs | this.llUodreams.LinkClicked | Mapped | 1
+Exe/About.Designer.cs | this.llUodreams.Location | Mapped | 1
+Exe/About.Designer.cs | this.llUodreams.Name | Mapped | 1
+Exe/About.Designer.cs | this.llUodreams.Size | Mapped | 1
+Exe/About.Designer.cs | this.llUodreams.TabIndex | Mapped | 1
+Exe/About.Designer.cs | this.llUodreams.TabStop | Mapped | 1
+Exe/About.Designer.cs | this.llUodreams.Text | Mapped | 1
+Exe/About.cs | About | Adjusted | 1
+Exe/About.cs | System.Windows.Forms | Adjusted | 1
+Exe/Display.Designer.cs | AutoScaleBaseSize | Adjusted | 1
+Exe/Display.Designer.cs | ColumnHeader.Text | Same | 8
+Exe/Display.Designer.cs | ColumnHeader.Width | Same | 6
+Exe/Display.Designer.cs | ContextMenuStrip.Opening | Same | 1
+Exe/Display.Designer.cs | Dispose | Adjusted | 1
+Exe/Display.Designer.cs | Font | Adjusted | 3
+Exe/Display.Designer.cs | Form.AutoScaleDimensions | Same | 1
+Exe/Display.Designer.cs | Form.AutoScaleMode | Convert | 1
+Exe/Display.Designer.cs | Form.ClientSize | Same | 1
+Exe/Display.Designer.cs | Form.Font | Convert | 1
+Exe/Display.Designer.cs | Form.FormClosing | Same | 1
+Exe/Display.Designer.cs | Form.Menu | Adjusted | 1
+Exe/Display.Designer.cs | Form.MinimumSize | Same | 1
+Exe/Display.Designer.cs | Form.Name | Same | 1
+Exe/Display.Designer.cs | Form.StartPosition | Convert | 1
+Exe/Display.Designer.cs | ListView.ContextMenuStrip | Same | 1
+Exe/Display.Designer.cs | ListView.Dock | Convert | 1
+Exe/Display.Designer.cs | ListView.Font | Convert | 1
+Exe/Display.Designer.cs | ListView.FullRowSelect | Same | 1
+Exe/Display.Designer.cs | ListView.GridLines | Same | 1
+Exe/Display.Designer.cs | ListView.HeaderStyle | Convert | 1
+Exe/Display.Designer.cs | ListView.HideSelection | Same | 1
+Exe/Display.Designer.cs | ListView.ItemActivate | Same | 1
+Exe/Display.Designer.cs | ListView.Location | Same | 1
+Exe/Display.Designer.cs | ListView.MultiSelect | Same | 1
+Exe/Display.Designer.cs | ListView.Name | Same | 1
+Exe/Display.Designer.cs | ListView.SelectedIndexChanged | Same | 1
+Exe/Display.Designer.cs | ListView.Size | Same | 1
+Exe/Display.Designer.cs | ListView.TabIndex | Same | 1
+Exe/Display.Designer.cs | ListView.View | Convert | 1
+Exe/Display.Designer.cs | MainMenu.MenuItems | Adjusted | 1
+Exe/Display.Designer.cs | MenuItem.MenuItems | Adjusted | 7
+Exe/Display.Designer.cs | MenuItem.Shortcut | Adjusted | 3
+Exe/Display.Designer.cs | MenuStrip.Dock | Convert | 1
+Exe/Display.Designer.cs | OpenFileDialog.FileName | Same | 2
+Exe/Display.Designer.cs | OpenFileDialog.Filter | Same | 3
+Exe/Display.Designer.cs | OpenFileDialog.Multiselect | Same | 1
+Exe/Display.Designer.cs | SaveFileDialog.FileName | Same | 6
+Exe/Display.Designer.cs | SaveFileDialog.Filter | Same | 7
+Exe/Display.Designer.cs | SaveFileDialog.Title | Same | 4
+Exe/Display.Designer.cs | System.Windows.Forms | Adjusted | 1
+Exe/Display.Designer.cs | System.Windows.Forms.View.Details | Adjusted | 1
+Exe/Display.Designer.cs | ToolStripMenuItem.Click | Same | 26
+Exe/Display.Designer.cs | ToolStripMenuItem.Enabled | Same | 8
+Exe/Display.Designer.cs | ToolStripMenuItem.ShortcutKeys | Convert | 3
+Exe/Display.Designer.cs | ToolStripMenuItem.Text | Same | 33
+Exe/Display.Designer.cs | component | ColumnHeader | 8
+Exe/Display.Designer.cs | component | ContextMenuStrip | 1
+Exe/Display.Designer.cs | component | ListView | 1
+Exe/Display.Designer.cs | component | MenuStrip | 1
+Exe/Display.Designer.cs | component | OpenFileDialog | 3
+Exe/Display.Designer.cs | component | SaveFileDialog | 7
+Exe/Display.Designer.cs | component | ToolStripMenuItem | 33
+Exe/Display.Designer.cs | component | ToolStripSeparator | 1
+Exe/Display.Designer.cs | lvPackets.UseCompatibleStateImageBehavior | Adjusted | 1
+Exe/Display.Designer.cs | miAbout.Index | Adjusted | 1
+Exe/Display.Designer.cs | miAttach.Index | Adjusted | 1
+Exe/Display.Designer.cs | miAutoScrolling.Index | Adjusted | 1
+Exe/Display.Designer.cs | miClear.Index | Adjusted | 1
+Exe/Display.Designer.cs | miDetach.Index | Adjusted | 1
+Exe/Display.Designer.cs | miExit.Index | Adjusted | 1
+Exe/Display.Designer.cs | miExitSeparator | Adjusted | 1
+Exe/Display.Designer.cs | miExitSeparator.Index | Adjusted | 1
+Exe/Display.Designer.cs | miExtractBooks.Index | Adjusted | 1
+Exe/Display.Designer.cs | miExtractGump.Index | Adjusted | 1
+Exe/Display.Designer.cs | miExtractGumpSphere.Index | Adjusted | 1
+Exe/Display.Designer.cs | miExtractItem.Index | Adjusted | 1
+Exe/Display.Designer.cs | miExtractItems.Index | Adjusted | 1
+Exe/Display.Designer.cs | miFilter.Index | Adjusted | 1
+Exe/Display.Designer.cs | miHelp.Index | Adjusted | 1
+Exe/Display.Designer.cs | miHide.Index | Adjusted | 1
+Exe/Display.Designer.cs | miLoad.Index | Adjusted | 1
+Exe/Display.Designer.cs | miLoadBin.Index | Adjusted | 1
+Exe/Display.Designer.cs | miLogs.Index | Adjusted | 1
+Exe/Display.Designer.cs | miLootAnalyze.Index | Adjusted | 1
+Exe/Display.Designer.cs | miLootAnalyzer.Index | Adjusted | 1
+Exe/Display.Designer.cs | miLootSave.Index | Adjusted | 1
+Exe/Display.Designer.cs | miOnTop.Index | Adjusted | 1
+Exe/Display.Designer.cs | miOptions.Index | Adjusted | 1
+Exe/Display.Designer.cs | miPause.Index | Adjusted | 1
+Exe/Display.Designer.cs | miProcess.Index | Adjusted | 1
+Exe/Display.Designer.cs | miSaveAs.Index | Adjusted | 1
+Exe/Display.Designer.cs | miSaveBin.Index | Adjusted | 1
+Exe/Display.Designer.cs | miSaveHexAs.Index | Adjusted | 1
+Exe/Display.Designer.cs | miSetBaseTime.Index | Adjusted | 1
+Exe/Display.Designer.cs | miShowHidden.Index | Adjusted | 1
+Exe/Display.Designer.cs | miStart.Index | Adjusted | 1
+Exe/Display.Designer.cs | miTools.Index | Adjusted | 1
+Exe/Display.Designer.cs | miVendorAnalyze.Index | Adjusted | 1
+Exe/Display.Designer.cs | miVendorAnalyzer.Index | Adjusted | 1
+Exe/Display.Designer.cs | source | Form | 1
+Exe/Display.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+Exe/Display.Designer.cs | this.AutoScaleMode | Mapped | 1
+Exe/Display.Designer.cs | this.ClientSize | Mapped | 1
+Exe/Display.Designer.cs | this.Controls.Add | Mapped | 2
+Exe/Display.Designer.cs | this.Font | Mapped | 1
+Exe/Display.Designer.cs | this.FormClosing | Mapped | 1
+Exe/Display.Designer.cs | this.MinimumSize | Mapped | 1
+Exe/Display.Designer.cs | this.Name | Mapped | 1
+Exe/Display.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
+Exe/Display.Designer.cs | this.ResumeLayout | Mapped | 1
+Exe/Display.Designer.cs | this.SetIcon | Mapped | 1
+Exe/Display.Designer.cs | this.StartPosition | Mapped | 1
+Exe/Display.Designer.cs | this.SuspendLayout | Mapped | 1
+Exe/Display.Designer.cs | this.chASCII | Mapped | 1
+Exe/Display.Designer.cs | this.chASCII.Text | Mapped | 1
+Exe/Display.Designer.cs | this.chASCII.Width | Mapped | 1
+Exe/Display.Designer.cs | this.chDifTime | Mapped | 1
+Exe/Display.Designer.cs | this.chDifTime.Text | Mapped | 1
+Exe/Display.Designer.cs | this.chLength | Mapped | 1
+Exe/Display.Designer.cs | this.chLength.Text | Mapped | 1
+Exe/Display.Designer.cs | this.chLength.Width | Mapped | 1
+Exe/Display.Designer.cs | this.chMessage | Mapped | 1
+Exe/Display.Designer.cs | this.chMessage.Text | Mapped | 1
+Exe/Display.Designer.cs | this.chMessage.Width | Mapped | 1
+Exe/Display.Designer.cs | this.chPacket | Mapped | 1
+Exe/Display.Designer.cs | this.chPacket.Text | Mapped | 1
+Exe/Display.Designer.cs | this.chPacket.Width | Mapped | 1
+Exe/Display.Designer.cs | this.chRelTime | Mapped | 1
+Exe/Display.Designer.cs | this.chRelTime.Text | Mapped | 1
+Exe/Display.Designer.cs | this.chTime | Mapped | 1
+Exe/Display.Designer.cs | this.chTime.Text | Mapped | 1
+Exe/Display.Designer.cs | this.chTime.Width | Mapped | 1
+Exe/Display.Designer.cs | this.chType | Mapped | 1
+Exe/Display.Designer.cs | this.chType.Text | Mapped | 1
+Exe/Display.Designer.cs | this.chType.Width | Mapped | 1
+Exe/Display.Designer.cs | this.components | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.Columns.AddRange | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.ContextMenuStrip | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.Dock | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.Font | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.FullRowSelect | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.GridLines | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.HeaderStyle | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.HideSelection | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.ItemActivate | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.Location | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.MultiSelect | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.Name | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.SelectedIndexChanged | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.Size | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.TabIndex | Mapped | 1
+Exe/Display.Designer.cs | this.lvPackets.View | Mapped | 1
+Exe/Display.Designer.cs | this.mainContextMenu | Adjusted | 1
+Exe/Display.Designer.cs | this.mainContextMenu.Name | Mapped | 1
+Exe/Display.Designer.cs | this.mainContextMenu.Opening | Mapped | 1
+Exe/Display.Designer.cs | this.mainContextMenu.Size | Mapped | 1
+Exe/Display.Designer.cs | this.mainMenu | Mapped | 1
+Exe/Display.Designer.cs | this.mainMenu.Dock | Mapped | 1
+Exe/Display.Designer.cs | this.mainMenu.Items.AddRange | Mapped | 1
+Exe/Display.Designer.cs | this.miAbout | Mapped | 1
+Exe/Display.Designer.cs | this.miAbout.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miAbout.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miAttach | Mapped | 1
+Exe/Display.Designer.cs | this.miAttach.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miAttach.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miAutoScrolling | Mapped | 1
+Exe/Display.Designer.cs | this.miAutoScrolling.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miAutoScrolling.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miClear | Mapped | 1
+Exe/Display.Designer.cs | this.miClear.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miClear.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miDetach | Mapped | 1
+Exe/Display.Designer.cs | this.miDetach.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miDetach.Enabled | Mapped | 1
+Exe/Display.Designer.cs | this.miDetach.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miExit | Mapped | 1
+Exe/Display.Designer.cs | this.miExit.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miExit.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miExitSeparator | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractBooks | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractBooks.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractBooks.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractGump | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractGump.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractGump.Enabled | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractGump.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractGumpSphere | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractGumpSphere.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractGumpSphere.Enabled | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractGumpSphere.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractItem | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractItem.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractItem.Enabled | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractItem.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractItems | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractItems.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miExtractItems.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miFilter | Mapped | 1
+Exe/Display.Designer.cs | this.miFilter.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miFilter.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miHelp | Mapped | 1
+Exe/Display.Designer.cs | this.miHelp.DropDownItems.AddRange | Mapped | 1
+Exe/Display.Designer.cs | this.miHelp.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miHide | Mapped | 1
+Exe/Display.Designer.cs | this.miHide.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miHide.Enabled | Mapped | 1
+Exe/Display.Designer.cs | this.miHide.ShortcutKeys | Mapped | 1
+Exe/Display.Designer.cs | this.miHide.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miLoad | Mapped | 1
+Exe/Display.Designer.cs | this.miLoad.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miLoad.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miLoadBin | Mapped | 1
+Exe/Display.Designer.cs | this.miLoadBin.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miLoadBin.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miLogs | Mapped | 1
+Exe/Display.Designer.cs | this.miLogs.DropDownItems.AddRange | Mapped | 1
+Exe/Display.Designer.cs | this.miLogs.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miLootAnalyze | Mapped | 1
+Exe/Display.Designer.cs | this.miLootAnalyze.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miLootAnalyze.ShortcutKeys | Mapped | 1
+Exe/Display.Designer.cs | this.miLootAnalyze.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miLootAnalyzer | Mapped | 1
+Exe/Display.Designer.cs | this.miLootAnalyzer.DropDownItems.AddRange | Mapped | 1
+Exe/Display.Designer.cs | this.miLootAnalyzer.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miLootSave | Mapped | 1
+Exe/Display.Designer.cs | this.miLootSave.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miLootSave.ShortcutKeys | Mapped | 1
+Exe/Display.Designer.cs | this.miLootSave.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miOnTop | Mapped | 1
+Exe/Display.Designer.cs | this.miOnTop.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miOnTop.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miOptions | Mapped | 1
+Exe/Display.Designer.cs | this.miOptions.DropDownItems.AddRange | Mapped | 1
+Exe/Display.Designer.cs | this.miOptions.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miPause | Mapped | 1
+Exe/Display.Designer.cs | this.miPause.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miPause.Enabled | Mapped | 1
+Exe/Display.Designer.cs | this.miPause.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miProcess | Mapped | 1
+Exe/Display.Designer.cs | this.miProcess.DropDownItems.AddRange | Mapped | 1
+Exe/Display.Designer.cs | this.miProcess.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miSaveAs | Mapped | 1
+Exe/Display.Designer.cs | this.miSaveAs.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miSaveAs.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miSaveBin | Mapped | 1
+Exe/Display.Designer.cs | this.miSaveBin.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miSaveBin.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miSaveHexAs | Mapped | 1
+Exe/Display.Designer.cs | this.miSaveHexAs.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miSaveHexAs.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miSetBaseTime | Mapped | 1
+Exe/Display.Designer.cs | this.miSetBaseTime.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miSetBaseTime.Enabled | Mapped | 1
+Exe/Display.Designer.cs | this.miSetBaseTime.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miShowHidden | Mapped | 1
+Exe/Display.Designer.cs | this.miShowHidden.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miShowHidden.Enabled | Mapped | 1
+Exe/Display.Designer.cs | this.miShowHidden.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miStart | Mapped | 1
+Exe/Display.Designer.cs | this.miStart.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miStart.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miTools | Mapped | 1
+Exe/Display.Designer.cs | this.miTools.DropDownItems.AddRange | Mapped | 1
+Exe/Display.Designer.cs | this.miTools.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miVendorAnalyze | Mapped | 1
+Exe/Display.Designer.cs | this.miVendorAnalyze.Click | Mapped | 1
+Exe/Display.Designer.cs | this.miVendorAnalyze.Text | Mapped | 1
+Exe/Display.Designer.cs | this.miVendorAnalyzer | Mapped | 1
+Exe/Display.Designer.cs | this.miVendorAnalyzer.DropDownItems.AddRange | Mapped | 1
+Exe/Display.Designer.cs | this.miVendorAnalyzer.Text | Mapped | 1
+Exe/Display.Designer.cs | this.ofdLoad | Mapped | 1
+Exe/Display.Designer.cs | this.ofdLoad.FileName | Mapped | 1
+Exe/Display.Designer.cs | this.ofdLoad.Filter | Mapped | 1
+Exe/Display.Designer.cs | this.ofdLoadBin | Mapped | 1
+Exe/Display.Designer.cs | this.ofdLoadBin.FileName | Mapped | 1
+Exe/Display.Designer.cs | this.ofdLoadBin.Filter | Mapped | 1
+Exe/Display.Designer.cs | this.ofdLoadBin.Multiselect | Mapped | 1
+Exe/Display.Designer.cs | this.ofdStart | Mapped | 1
+Exe/Display.Designer.cs | this.ofdStart.Filter | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractBook | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractBook.FileName | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractBook.Filter | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractBook.Title | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractGump | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractGump.FileName | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractGump.Filter | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractGump.Title | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractGumpSphere | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractGumpSphere.FileName | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractGumpSphere.Filter | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractItems | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractItems.FileName | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractItems.Filter | Mapped | 1
+Exe/Display.Designer.cs | this.sfdExtractItems.Title | Mapped | 1
+Exe/Display.Designer.cs | this.sfdSaveAs | Mapped | 1
+Exe/Display.Designer.cs | this.sfdSaveAs.FileName | Mapped | 1
+Exe/Display.Designer.cs | this.sfdSaveAs.Filter | Mapped | 1
+Exe/Display.Designer.cs | this.sfdSaveBin | Mapped | 1
+Exe/Display.Designer.cs | this.sfdSaveBin.FileName | Mapped | 1
+Exe/Display.Designer.cs | this.sfdSaveBin.Filter | Mapped | 1
+Exe/Display.Designer.cs | this.sfdSaveVendor | Mapped | 1
+Exe/Display.Designer.cs | this.sfdSaveVendor.Filter | Mapped | 1
+Exe/Display.Designer.cs | this.sfdSaveVendor.Title | Mapped | 1
+Exe/Display.cs | Application.Run | Adjusted | 1
+Exe/Display.cs | BeginInvoke | Adjusted | 1
+Exe/Display.cs | CS0030 | NeedsAttention | 10
+Exe/Display.cs | CS0103 | NeedsAttention | 1
+Exe/Display.cs | CS1503 | NeedsAttention | 1
+Exe/Display.cs | Display | Adjusted | 1
+Exe/Display.cs | ListViewItem.SubItems | Adjusted | 1
+Exe/Display.cs | System.Windows.Forms | Adjusted | 1
+Exe/Display.resx | $this.Icon | Adjusted | 1
+Exe/Exe.csproj | ../Dll/Dll.csproj | Mapped | 1
+Exe/Exe.csproj | AssemblyInfo | Adjusted | 1
+Exe/Exe.csproj | AssemblyVersion | Adjusted | 1
+Exe/Exe.csproj | Hawkynt.NativeForms | Adjusted | 1
+Exe/Exe.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
+Exe/Exe.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
+Exe/Exe.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+Exe/Exe.csproj | Import | Adjusted | 1
+Exe/Exe.csproj | Project | Adjusted | 1
+Exe/Exe.csproj | Reference | Adjusted | 5
+Exe/Exe.csproj | TargetFrameworkVersion | Adjusted | 1
+Exe/Exe.csproj | TreatWarningsAsErrors | Mapped | 2
+Exe/Exe.csproj | Ultima | NeedsAttention | 1
+Exe/Exe.csproj | app.manifest | Adjusted | 1
+Exe/Filter.Designer.cs | AutoScaleBaseSize | Adjusted | 1
+Exe/Filter.Designer.cs | Button.Click | Same | 6
+Exe/Filter.Designer.cs | Button.DialogResult | Convert | 2
+Exe/Filter.Designer.cs | Button.Enabled | Same | 1
+Exe/Filter.Designer.cs | Button.Location | Same | 7
+Exe/Filter.Designer.cs | Button.Name | Same | 7
+Exe/Filter.Designer.cs | Button.Size | Same | 4
+Exe/Filter.Designer.cs | Button.TabIndex | Same | 7
+Exe/Filter.Designer.cs | Button.Text | Same | 7
+Exe/Filter.Designer.cs | CheckBox.CheckedChanged | Same | 1
+Exe/Filter.Designer.cs | CheckBox.Location | Same | 1
+Exe/Filter.Designer.cs | CheckBox.Name | Same | 1
+Exe/Filter.Designer.cs | CheckBox.Size | Same | 1
+Exe/Filter.Designer.cs | CheckBox.TabIndex | Same | 1
+Exe/Filter.Designer.cs | CheckBox.Text | Same | 1
+Exe/Filter.Designer.cs | CheckedListBox.ItemCheck | Same | 1
+Exe/Filter.Designer.cs | CheckedListBox.Location | Same | 1
+Exe/Filter.Designer.cs | CheckedListBox.Name | Same | 1
+Exe/Filter.Designer.cs | CheckedListBox.SelectedIndexChanged | Same | 1
+Exe/Filter.Designer.cs | CheckedListBox.Size | Same | 1
+Exe/Filter.Designer.cs | CheckedListBox.TabIndex | Same | 1
+Exe/Filter.Designer.cs | Dispose | Adjusted | 1
+Exe/Filter.Designer.cs | Font | Adjusted | 2
+Exe/Filter.Designer.cs | Form.AcceptButton | Same | 1
+Exe/Filter.Designer.cs | Form.AutoScaleDimensions | Same | 1
+Exe/Filter.Designer.cs | Form.AutoScaleMode | Convert | 1
+Exe/Filter.Designer.cs | Form.CancelButton | Same | 1
+Exe/Filter.Designer.cs | Form.ClientSize | Same | 1
+Exe/Filter.Designer.cs | Form.Font | Convert | 1
+Exe/Filter.Designer.cs | Form.FormBorderStyle | Convert | 1
+Exe/Filter.Designer.cs | Form.MaximizeBox | Same | 1
+Exe/Filter.Designer.cs | Form.MinimizeBox | Same | 1
+Exe/Filter.Designer.cs | Form.Name | Same | 1
+Exe/Filter.Designer.cs | Form.ShowInTaskbar | Same | 1
+Exe/Filter.Designer.cs | Form.StartPosition | Convert | 1
+Exe/Filter.Designer.cs | Form.Text | Same | 1
+Exe/Filter.Designer.cs | OpenFileDialog.FileName | Same | 1
+Exe/Filter.Designer.cs | OpenFileDialog.Filter | Same | 1
+Exe/Filter.Designer.cs | SaveFileDialog.FileName | Same | 1
+Exe/Filter.Designer.cs | SaveFileDialog.Filter | Same | 1
+Exe/Filter.Designer.cs | System.Windows.Forms | Adjusted | 1
+Exe/Filter.Designer.cs | component | Button | 7
+Exe/Filter.Designer.cs | component | CheckBox | 1
+Exe/Filter.Designer.cs | component | CheckedListBox | 1
+Exe/Filter.Designer.cs | component | OpenFileDialog | 1
+Exe/Filter.Designer.cs | component | SaveFileDialog | 1
+Exe/Filter.Designer.cs | source | Form | 1
+Exe/Filter.Designer.cs | this.AcceptButton | Mapped | 1
+Exe/Filter.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+Exe/Filter.Designer.cs | this.AutoScaleMode | Mapped | 1
+Exe/Filter.Designer.cs | this.CancelButton | Mapped | 1
+Exe/Filter.Designer.cs | this.ClientSize | Mapped | 1
+Exe/Filter.Designer.cs | this.Controls.AddRange | Mapped | 1
+Exe/Filter.Designer.cs | this.Font | Mapped | 1
+Exe/Filter.Designer.cs | this.FormBorderStyle | Mapped | 1
+Exe/Filter.Designer.cs | this.MaximizeBox | Mapped | 1
+Exe/Filter.Designer.cs | this.MinimizeBox | Mapped | 1
+Exe/Filter.Designer.cs | this.Name | Mapped | 1
+Exe/Filter.Designer.cs | this.ResumeLayout | Mapped | 1
+Exe/Filter.Designer.cs | this.ShowInTaskbar | Mapped | 1
+Exe/Filter.Designer.cs | this.StartPosition | Mapped | 1
+Exe/Filter.Designer.cs | this.SuspendLayout | Mapped | 1
+Exe/Filter.Designer.cs | this.Text | Mapped | 1
+Exe/Filter.Designer.cs | this.bCancel | Mapped | 1
+Exe/Filter.Designer.cs | this.bCancel.DialogResult | Mapped | 1
+Exe/Filter.Designer.cs | this.bCancel.Location | Mapped | 1
+Exe/Filter.Designer.cs | this.bCancel.Name | Mapped | 1
+Exe/Filter.Designer.cs | this.bCancel.TabIndex | Mapped | 1
+Exe/Filter.Designer.cs | this.bCancel.Text | Mapped | 1
+Exe/Filter.Designer.cs | this.bDetails | Mapped | 1
+Exe/Filter.Designer.cs | this.bDetails.Click | Mapped | 1
+Exe/Filter.Designer.cs | this.bDetails.Enabled | Mapped | 1
+Exe/Filter.Designer.cs | this.bDetails.Location | Mapped | 1
+Exe/Filter.Designer.cs | this.bDetails.Name | Mapped | 1
+Exe/Filter.Designer.cs | this.bDetails.TabIndex | Mapped | 1
+Exe/Filter.Designer.cs | this.bDetails.Text | Mapped | 1
+Exe/Filter.Designer.cs | this.bLoad | Mapped | 1
+Exe/Filter.Designer.cs | this.bLoad.Click | Mapped | 1
+Exe/Filter.Designer.cs | this.bLoad.Location | Mapped | 1
+Exe/Filter.Designer.cs | this.bLoad.Name | Mapped | 1
+Exe/Filter.Designer.cs | this.bLoad.Size | Mapped | 1
+Exe/Filter.Designer.cs | this.bLoad.TabIndex | Mapped | 1
+Exe/Filter.Designer.cs | this.bLoad.Text | Mapped | 1
+Exe/Filter.Designer.cs | this.bOk | Mapped | 1
+Exe/Filter.Designer.cs | this.bOk.Click | Mapped | 1
+Exe/Filter.Designer.cs | this.bOk.DialogResult | Mapped | 1
+Exe/Filter.Designer.cs | this.bOk.Location | Mapped | 1
+Exe/Filter.Designer.cs | this.bOk.Name | Mapped | 1
+Exe/Filter.Designer.cs | this.bOk.TabIndex | Mapped | 1
+Exe/Filter.Designer.cs | this.bOk.Text | Mapped | 1
+Exe/Filter.Designer.cs | this.bSave | Mapped | 1
+Exe/Filter.Designer.cs | this.bSave.Click | Mapped | 1
+Exe/Filter.Designer.cs | this.bSave.Location | Mapped | 1
+Exe/Filter.Designer.cs | this.bSave.Name | Mapped | 1
+Exe/Filter.Designer.cs | this.bSave.Size | Mapped | 1
+Exe/Filter.Designer.cs | this.bSave.TabIndex | Mapped | 1
+Exe/Filter.Designer.cs | this.bSave.Text | Mapped | 1
+Exe/Filter.Designer.cs | this.bSelectAll | Mapped | 1
+Exe/Filter.Designer.cs | this.bSelectAll.Click | Mapped | 1
+Exe/Filter.Designer.cs | this.bSelectAll.Location | Mapped | 1
+Exe/Filter.Designer.cs | this.bSelectAll.Name | Mapped | 1
+Exe/Filter.Designer.cs | this.bSelectAll.Size | Mapped | 1
+Exe/Filter.Designer.cs | this.bSelectAll.TabIndex | Mapped | 1
+Exe/Filter.Designer.cs | this.bSelectAll.Text | Mapped | 1
+Exe/Filter.Designer.cs | this.bUnselectAll | Mapped | 1
+Exe/Filter.Designer.cs | this.bUnselectAll.Click | Mapped | 1
+Exe/Filter.Designer.cs | this.bUnselectAll.Location | Mapped | 1
+Exe/Filter.Designer.cs | this.bUnselectAll.Name | Mapped | 1
+Exe/Filter.Designer.cs | this.bUnselectAll.Size | Mapped | 1
+Exe/Filter.Designer.cs | this.bUnselectAll.TabIndex | Mapped | 1
+Exe/Filter.Designer.cs | this.bUnselectAll.Text | Mapped | 1
+Exe/Filter.Designer.cs | this.cbShowAll | Mapped | 1
+Exe/Filter.Designer.cs | this.cbShowAll.CheckedChanged | Mapped | 1
+Exe/Filter.Designer.cs | this.cbShowAll.Location | Mapped | 1
+Exe/Filter.Designer.cs | this.cbShowAll.Name | Mapped | 1
+Exe/Filter.Designer.cs | this.cbShowAll.Size | Mapped | 1
+Exe/Filter.Designer.cs | this.cbShowAll.TabIndex | Mapped | 1
+Exe/Filter.Designer.cs | this.cbShowAll.Text | Mapped | 1
+Exe/Filter.Designer.cs | this.clbPackets | Mapped | 1
+Exe/Filter.Designer.cs | this.clbPackets.ItemCheck | Mapped | 1
+Exe/Filter.Designer.cs | this.clbPackets.Location | Mapped | 1
+Exe/Filter.Designer.cs | this.clbPackets.Name | Mapped | 1
+Exe/Filter.Designer.cs | this.clbPackets.SelectedIndexChanged | Mapped | 1
+Exe/Filter.Designer.cs | this.clbPackets.Size | Mapped | 1
+Exe/Filter.Designer.cs | this.clbPackets.TabIndex | Mapped | 1
+Exe/Filter.Designer.cs | this.ofdLoad | Mapped | 1
+Exe/Filter.Designer.cs | this.ofdLoad.FileName | Mapped | 1
+Exe/Filter.Designer.cs | this.ofdLoad.Filter | Mapped | 1
+Exe/Filter.Designer.cs | this.sfdSave | Mapped | 1
+Exe/Filter.Designer.cs | this.sfdSave.FileName | Mapped | 1
+Exe/Filter.Designer.cs | this.sfdSave.Filter | Mapped | 1
+Exe/Filter.cs | Filter | Adjusted | 1
+Exe/Filter.cs | System.Windows.Forms | Adjusted | 1
+Exe/LootFilterForm.Designer.cs | AutoScaleBaseSize | Adjusted | 1
+Exe/LootFilterForm.Designer.cs | Button.Click | Same | 3
+Exe/LootFilterForm.Designer.cs | Button.DialogResult | Convert | 2
+Exe/LootFilterForm.Designer.cs | Button.Location | Same | 5
+Exe/LootFilterForm.Designer.cs | Button.Name | Same | 5
+Exe/LootFilterForm.Designer.cs | Button.Size | Same | 5
+Exe/LootFilterForm.Designer.cs | Button.TabIndex | Same | 5
+Exe/LootFilterForm.Designer.cs | Button.Text | Same | 5
+Exe/LootFilterForm.Designer.cs | ButtonSelectFile.UseVisualStyleBackColor | Adjusted | 1
+Exe/LootFilterForm.Designer.cs | CheckBox.AutoSize | Same | 6
+Exe/LootFilterForm.Designer.cs | CheckBox.CheckState | Convert | 6
+Exe/LootFilterForm.Designer.cs | CheckBox.CheckStateChanged | Same | 5
+Exe/LootFilterForm.Designer.cs | CheckBox.Checked | Same | 6
+Exe/LootFilterForm.Designer.cs | CheckBox.CheckedChanged | Same | 1
+Exe/LootFilterForm.Designer.cs | CheckBox.Location | Same | 6
+Exe/LootFilterForm.Designer.cs | CheckBox.Name | Same | 6
+Exe/LootFilterForm.Designer.cs | CheckBox.Size | Same | 6
+Exe/LootFilterForm.Designer.cs | CheckBox.TabIndex | Same | 6
+Exe/LootFilterForm.Designer.cs | CheckBox.Text | Same | 6
+Exe/LootFilterForm.Designer.cs | CheckedListBox.ItemCheck | Same | 2
+Exe/LootFilterForm.Designer.cs | CheckedListBox.Location | Same | 2
+Exe/LootFilterForm.Designer.cs | CheckedListBox.Name | Same | 2
+Exe/LootFilterForm.Designer.cs | CheckedListBox.SelectedIndexChanged | Same | 1
+Exe/LootFilterForm.Designer.cs | CheckedListBox.Size | Same | 2
+Exe/LootFilterForm.Designer.cs | CheckedListBox.TabIndex | Same | 2
+Exe/LootFilterForm.Designer.cs | Dispose | Adjusted | 1
+Exe/LootFilterForm.Designer.cs | Font | Adjusted | 4
+Exe/LootFilterForm.Designer.cs | Form.AcceptButton | Same | 1
+Exe/LootFilterForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
+Exe/LootFilterForm.Designer.cs | Form.AutoScaleMode | Convert | 1
+Exe/LootFilterForm.Designer.cs | Form.CancelButton | Same | 1
+Exe/LootFilterForm.Designer.cs | Form.ClientSize | Same | 1
+Exe/LootFilterForm.Designer.cs | Form.Font | Convert | 1
+Exe/LootFilterForm.Designer.cs | Form.FormBorderStyle | Convert | 1
+Exe/LootFilterForm.Designer.cs | Form.MaximizeBox | Same | 1
+Exe/LootFilterForm.Designer.cs | Form.MinimizeBox | Same | 1
+Exe/LootFilterForm.Designer.cs | Form.Name | Same | 1
+Exe/LootFilterForm.Designer.cs | Form.ShowInTaskbar | Same | 1
+Exe/LootFilterForm.Designer.cs | Form.Shown | Same | 1
+Exe/LootFilterForm.Designer.cs | Form.StartPosition | Convert | 1
+Exe/LootFilterForm.Designer.cs | Form.Text | Same | 1
+Exe/LootFilterForm.Designer.cs | Label.AutoSize | Same | 2
+Exe/LootFilterForm.Designer.cs | Label.Font | Convert | 2
+Exe/LootFilterForm.Designer.cs | Label.Location | Same | 2
+Exe/LootFilterForm.Designer.cs | Label.Name | Same | 2
+Exe/LootFilterForm.Designer.cs | Label.Size | Same | 2
+Exe/LootFilterForm.Designer.cs | Label.TabIndex | Same | 2
+Exe/LootFilterForm.Designer.cs | Label.Text | Same | 2
+Exe/LootFilterForm.Designer.cs | OpenFileDialog.FileName | Same | 1
+Exe/LootFilterForm.Designer.cs | OpenFileDialog.Filter | Same | 1
+Exe/LootFilterForm.Designer.cs | RadioButton.AutoSize | Same | 2
+Exe/LootFilterForm.Designer.cs | RadioButton.Checked | Same | 1
+Exe/LootFilterForm.Designer.cs | RadioButton.CheckedChanged | Same | 1
+Exe/LootFilterForm.Designer.cs | RadioButton.Enabled | Same | 2
+Exe/LootFilterForm.Designer.cs | RadioButton.Location | Same | 2
+Exe/LootFilterForm.Designer.cs | RadioButton.Margin | Same | 2
+Exe/LootFilterForm.Designer.cs | RadioButton.Name | Same | 2
+Exe/LootFilterForm.Designer.cs | RadioButton.Size | Same | 2
+Exe/LootFilterForm.Designer.cs | RadioButton.TabIndex | Same | 2
+Exe/LootFilterForm.Designer.cs | RadioButton.TabStop | Same | 1
+Exe/LootFilterForm.Designer.cs | RadioButton.Text | Same | 2
+Exe/LootFilterForm.Designer.cs | RadioExclude.UseVisualStyleBackColor | Adjusted | 1
+Exe/LootFilterForm.Designer.cs | RadioInclude.UseVisualStyleBackColor | Adjusted | 1
+Exe/LootFilterForm.Designer.cs | SaveFileDialog.FileName | Same | 2
+Exe/LootFilterForm.Designer.cs | SaveFileDialog.Filter | Same | 2
+Exe/LootFilterForm.Designer.cs | System.Windows.Forms | Adjusted | 1
+Exe/LootFilterForm.Designer.cs | TextBox.Enabled | Same | 1
+Exe/LootFilterForm.Designer.cs | TextBox.Leave | Same | 1
+Exe/LootFilterForm.Designer.cs | TextBox.Location | Same | 2
+Exe/LootFilterForm.Designer.cs | TextBox.MaxLength | Same | 2
+Exe/LootFilterForm.Designer.cs | TextBox.Name | Same | 2
+Exe/LootFilterForm.Designer.cs | TextBox.Size | Same | 2
+Exe/LootFilterForm.Designer.cs | TextBox.TabIndex | Same | 2
+Exe/LootFilterForm.Designer.cs | ToggleAllMobiles.UseVisualStyleBackColor | Adjusted | 1
+Exe/LootFilterForm.Designer.cs | ToggleAos.UseVisualStyleBackColor | Adjusted | 1
+Exe/LootFilterForm.Designer.cs | ToggleArmor.UseVisualStyleBackColor | Adjusted | 1
+Exe/LootFilterForm.Designer.cs | ToggleOther.UseVisualStyleBackColor | Adjusted | 1
+Exe/LootFilterForm.Designer.cs | ToggleWeapon.UseVisualStyleBackColor | Adjusted | 1
+Exe/LootFilterForm.Designer.cs | ToggleWearable.UseVisualStyleBackColor | Adjusted | 1
+Exe/LootFilterForm.Designer.cs | component | Button | 5
+Exe/LootFilterForm.Designer.cs | component | CheckBox | 6
+Exe/LootFilterForm.Designer.cs | component | CheckedListBox | 2
+Exe/LootFilterForm.Designer.cs | component | Label | 2
+Exe/LootFilterForm.Designer.cs | component | OpenFileDialog | 1
+Exe/LootFilterForm.Designer.cs | component | RadioButton | 2
+Exe/LootFilterForm.Designer.cs | component | SaveFileDialog | 2
+Exe/LootFilterForm.Designer.cs | component | TextBox | 2
+Exe/LootFilterForm.Designer.cs | source | Form | 1
+Exe/LootFilterForm.Designer.cs | this.AcceptButton | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.AutoScaleMode | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonCancel | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonCancel.DialogResult | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonCancel.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonCancel.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonCancel.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonCancel.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonCancel.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonLoad | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonLoad.Click | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonLoad.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonLoad.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonLoad.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonLoad.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonLoad.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonOk | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonOk.DialogResult | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonOk.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonOk.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonOk.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonOk.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonOk.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSave | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSave.Click | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSave.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSave.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSave.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSave.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSave.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSelectFile | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSelectFile.Click | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSelectFile.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSelectFile.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSelectFile.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSelectFile.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ButtonSelectFile.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.CancelButton | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ClientSize | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.Controls.Add | Mapped | 19
+Exe/LootFilterForm.Designer.cs | this.FilterLoad | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.FilterLoad.FileName | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.FilterLoad.Filter | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.FilterSave | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.FilterSave.FileName | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.FilterSave.Filter | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.Font | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.FormBorderStyle | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ItemFilter | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ItemFilter.ItemCheck | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ItemFilter.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ItemFilter.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ItemFilter.SelectedIndexChanged | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ItemFilter.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ItemFilter.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelItemFilter | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelItemFilter.AutoSize | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelItemFilter.Font | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelItemFilter.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelItemFilter.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelItemFilter.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelItemFilter.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelItemFilter.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelMobileFilter | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelMobileFilter.AutoSize | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelMobileFilter.Font | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelMobileFilter.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelMobileFilter.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelMobileFilter.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelMobileFilter.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LabelMobileFilter.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LootSave | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LootSave.FileName | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.LootSave.Filter | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.MaximizeBox | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.MinimizeBox | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.MobileFilter | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.MobileFilter.ItemCheck | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.MobileFilter.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.MobileFilter.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.MobileFilter.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.MobileFilter.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.PerformLayout | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.PropertyFilter | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.PropertyFilter.Enabled | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.PropertyFilter.Leave | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.PropertyFilter.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.PropertyFilter.MaxLength | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.PropertyFilter.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.PropertyFilter.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.PropertyFilter.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioExclude | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioExclude.AutoSize | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioExclude.CheckedChanged | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioExclude.Enabled | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioExclude.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioExclude.Margin | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioExclude.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioExclude.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioExclude.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioExclude.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioInclude | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioInclude.AutoSize | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioInclude.Checked | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioInclude.Enabled | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioInclude.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioInclude.Margin | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioInclude.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioInclude.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioInclude.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioInclude.TabStop | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.RadioInclude.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ResumeLayout | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.SavePath | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.SavePath.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.SavePath.MaxLength | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.SavePath.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.SavePath.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.SavePath.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ShowInTaskbar | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.Shown | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.StartPosition | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.SuspendLayout | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAllMobiles | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAllMobiles.AutoSize | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAllMobiles.CheckState | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAllMobiles.Checked | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAllMobiles.CheckedChanged | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAllMobiles.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAllMobiles.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAllMobiles.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAllMobiles.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAllMobiles.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAos | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAos.AutoSize | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAos.CheckState | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAos.CheckStateChanged | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAos.Checked | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAos.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAos.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAos.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAos.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleAos.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleArmor | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleArmor.AutoSize | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleArmor.CheckState | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleArmor.CheckStateChanged | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleArmor.Checked | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleArmor.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleArmor.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleArmor.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleArmor.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleArmor.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleOther | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleOther.AutoSize | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleOther.CheckState | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleOther.CheckStateChanged | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleOther.Checked | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleOther.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleOther.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleOther.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleOther.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleOther.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWeapon | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWeapon.AutoSize | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWeapon.CheckState | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWeapon.CheckStateChanged | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWeapon.Checked | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWeapon.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWeapon.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWeapon.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWeapon.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWeapon.Text | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWearable | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWearable.AutoSize | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWearable.CheckState | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWearable.CheckStateChanged | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWearable.Checked | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWearable.Location | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWearable.Name | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWearable.Size | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWearable.TabIndex | Mapped | 1
+Exe/LootFilterForm.Designer.cs | this.ToggleWearable.Text | Mapped | 1
+Exe/LootFilterForm.cs | LootFilterForm | Adjusted | 1
+Exe/LootFilterForm.cs | System.Windows.Forms | Adjusted | 1
+Exe/PacketDetails.Designer.cs | AutoScaleBaseSize | Adjusted | 1
+Exe/PacketDetails.Designer.cs | Controls | Adjusted | 1
+Exe/PacketDetails.Designer.cs | Dispose | Adjusted | 1
+Exe/PacketDetails.Designer.cs | Font | Adjusted | 9
+Exe/PacketDetails.Designer.cs | Form.AutoScaleDimensions | Same | 1
+Exe/PacketDetails.Designer.cs | Form.AutoScaleMode | Convert | 1
+Exe/PacketDetails.Designer.cs | Form.ClientSize | Same | 1
+Exe/PacketDetails.Designer.cs | Form.Font | Convert | 1
+Exe/PacketDetails.Designer.cs | Form.FormBorderStyle | Convert | 1
+Exe/PacketDetails.Designer.cs | Form.MaximizeBox | Same | 1
+Exe/PacketDetails.Designer.cs | Form.MinimizeBox | Same | 1
+Exe/PacketDetails.Designer.cs | Form.Name | Same | 1
+Exe/PacketDetails.Designer.cs | Form.StartPosition | Convert | 1
+Exe/PacketDetails.Designer.cs | Form.Text | Same | 1
+Exe/PacketDetails.Designer.cs | Label.Location | Same | 5
+Exe/PacketDetails.Designer.cs | Label.Name | Same | 5
+Exe/PacketDetails.Designer.cs | Label.Size | Same | 5
+Exe/PacketDetails.Designer.cs | Label.TabIndex | Same | 5
+Exe/PacketDetails.Designer.cs | Label.Text | Same | 5
+Exe/PacketDetails.Designer.cs | System.Windows.Forms | Adjusted | 1
+Exe/PacketDetails.Designer.cs | TextBox.Font | Convert | 7
+Exe/PacketDetails.Designer.cs | TextBox.Location | Same | 7
+Exe/PacketDetails.Designer.cs | TextBox.MaxLength | Same | 7
+Exe/PacketDetails.Designer.cs | TextBox.Multiline | Same | 2
+Exe/PacketDetails.Designer.cs | TextBox.Name | Same | 7
+Exe/PacketDetails.Designer.cs | TextBox.ReadOnly | Same | 7
+Exe/PacketDetails.Designer.cs | TextBox.ScrollBars | Convert | 2
+Exe/PacketDetails.Designer.cs | TextBox.Size | Same | 7
+Exe/PacketDetails.Designer.cs | TextBox.TabIndex | Same | 7
+Exe/PacketDetails.Designer.cs | TextBox.Text | Same | 7
+Exe/PacketDetails.Designer.cs | component | Label | 5
+Exe/PacketDetails.Designer.cs | component | TextBox | 7
+Exe/PacketDetails.Designer.cs | source | Form | 1
+Exe/PacketDetails.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.AutoScaleMode | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.ClientSize | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.Controls.AddRange | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.Font | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.FormBorderStyle | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.MaximizeBox | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.MinimizeBox | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.Name | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.ResumeLayout | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.StartPosition | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.SuspendLayout | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.Text | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lDifTime | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lDifTime.Location | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lDifTime.Name | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lDifTime.Size | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lDifTime.TabIndex | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lDifTime.Text | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lLength | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lLength.Location | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lLength.Name | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lLength.Size | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lLength.TabIndex | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lLength.Text | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lRelTime | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lRelTime.Location | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lRelTime.Name | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lRelTime.Size | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lRelTime.TabIndex | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lRelTime.Text | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lTime | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lTime.Location | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lTime.Name | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lTime.Size | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lTime.TabIndex | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lTime.Text | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lType | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lType.Location | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lType.Name | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lType.Size | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lType.TabIndex | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.lType.Text | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbDifTime | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbDifTime.Font | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbDifTime.Location | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbDifTime.MaxLength | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbDifTime.Name | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbDifTime.ReadOnly | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbDifTime.Size | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbDifTime.TabIndex | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbDifTime.Text | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbLength | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbLength.Font | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbLength.Location | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbLength.MaxLength | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbLength.Name | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbLength.ReadOnly | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbLength.Size | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbLength.TabIndex | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbLength.Text | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbMessage | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbMessage.Font | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbMessage.Location | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbMessage.MaxLength | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbMessage.Multiline | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbMessage.Name | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbMessage.ReadOnly | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbMessage.ScrollBars | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbMessage.Size | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbMessage.TabIndex | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbMessage.Text | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbPacket | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbPacket.Font | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbPacket.Location | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbPacket.MaxLength | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbPacket.Multiline | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbPacket.Name | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbPacket.ReadOnly | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbPacket.ScrollBars | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbPacket.Size | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbPacket.TabIndex | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbPacket.Text | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbRelTime | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbRelTime.Font | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbRelTime.Location | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbRelTime.MaxLength | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbRelTime.Name | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbRelTime.ReadOnly | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbRelTime.Size | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbRelTime.TabIndex | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbRelTime.Text | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbTime | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbTime.Font | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbTime.Location | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbTime.MaxLength | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbTime.Name | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbTime.ReadOnly | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbTime.Size | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbTime.TabIndex | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbTime.Text | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbType | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbType.Font | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbType.Location | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbType.MaxLength | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbType.Name | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbType.ReadOnly | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbType.Size | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbType.TabIndex | Mapped | 1
+Exe/PacketDetails.Designer.cs | this.tbType.Text | Mapped | 1
+Exe/PacketDetails.cs | PacketDetails | Adjusted | 1
+Exe/PacketDetails.cs | System.Windows.Forms | Adjusted | 1
+Exe/PacketListViewItem.cs | CS0103 | NeedsAttention | 9
+Exe/PacketListViewItem.cs | CS0509 | NeedsAttention | 1
+Exe/PacketListViewItem.cs | CS1729 | NeedsAttention | 1
+Exe/PacketListViewItem.cs | System.Windows.Forms | Adjusted | 1
+Exe/PacketPump.cs | BeginInvoke | Adjusted | 2
+Exe/PacketPump.cs | System.Windows.Forms | Adjusted | 1
+Exe/PacketRecoder.cs | CS1501 | NeedsAttention | 1
+Exe/PacketRecoder.cs | CS1729 | NeedsAttention | 1
+Exe/PropsFilter.Designer.cs | AutoScaleBaseSize | Adjusted | 1
+Exe/PropsFilter.Designer.cs | Button.DialogResult | Convert | 2
+Exe/PropsFilter.Designer.cs | Button.Location | Same | 2
+Exe/PropsFilter.Designer.cs | Button.Name | Same | 2
+Exe/PropsFilter.Designer.cs | Button.TabIndex | Same | 2
+Exe/PropsFilter.Designer.cs | Button.Text | Same | 2
+Exe/PropsFilter.Designer.cs | CheckedListBox.ItemCheck | Same | 1
+Exe/PropsFilter.Designer.cs | CheckedListBox.Location | Same | 1
+Exe/PropsFilter.Designer.cs | CheckedListBox.Name | Same | 1
+Exe/PropsFilter.Designer.cs | CheckedListBox.SelectedIndexChanged | Same | 1
+Exe/PropsFilter.Designer.cs | CheckedListBox.Size | Same | 1
+Exe/PropsFilter.Designer.cs | CheckedListBox.TabIndex | Same | 1
+Exe/PropsFilter.Designer.cs | Dispose | Adjusted | 1
+Exe/PropsFilter.Designer.cs | Font | Adjusted | 3
+Exe/PropsFilter.Designer.cs | Form.AcceptButton | Same | 1
+Exe/PropsFilter.Designer.cs | Form.AutoScaleDimensions | Same | 1
+Exe/PropsFilter.Designer.cs | Form.AutoScaleMode | Convert | 1
+Exe/PropsFilter.Designer.cs | Form.CancelButton | Same | 1
+Exe/PropsFilter.Designer.cs | Form.ClientSize | Same | 1
+Exe/PropsFilter.Designer.cs | Form.Font | Convert | 1
+Exe/PropsFilter.Designer.cs | Form.FormBorderStyle | Convert | 1
+Exe/PropsFilter.Designer.cs | Form.MaximizeBox | Same | 1
+Exe/PropsFilter.Designer.cs | Form.MinimizeBox | Same | 1
+Exe/PropsFilter.Designer.cs | Form.Name | Same | 1
+Exe/PropsFilter.Designer.cs | Form.ShowInTaskbar | Same | 1
+Exe/PropsFilter.Designer.cs | Form.StartPosition | Convert | 1
+Exe/PropsFilter.Designer.cs | Form.Text | Same | 1
+Exe/PropsFilter.Designer.cs | Label.Enabled | Same | 2
+Exe/PropsFilter.Designer.cs | Label.Location | Same | 2
+Exe/PropsFilter.Designer.cs | Label.Name | Same | 2
+Exe/PropsFilter.Designer.cs | Label.Size | Same | 2
+Exe/PropsFilter.Designer.cs | Label.TabIndex | Same | 2
+Exe/PropsFilter.Designer.cs | Label.Text | Same | 2
+Exe/PropsFilter.Designer.cs | RadioButton.Checked | Same | 1
+Exe/PropsFilter.Designer.cs | RadioButton.CheckedChanged | Same | 2
+Exe/PropsFilter.Designer.cs | RadioButton.Enabled | Same | 2
+Exe/PropsFilter.Designer.cs | RadioButton.Location | Same | 2
+Exe/PropsFilter.Designer.cs | RadioButton.Name | Same | 2
+Exe/PropsFilter.Designer.cs | RadioButton.Size | Same | 2
+Exe/PropsFilter.Designer.cs | RadioButton.TabIndex | Same | 2
+Exe/PropsFilter.Designer.cs | RadioButton.TabStop | Same | 1
+Exe/PropsFilter.Designer.cs | RadioButton.Text | Same | 2
+Exe/PropsFilter.Designer.cs | System.Windows.Forms | Adjusted | 1
+Exe/PropsFilter.Designer.cs | System.Windows.Forms.HorizontalAlignment.Center | Adjusted | 1
+Exe/PropsFilter.Designer.cs | TextBox.AcceptsReturn | Same | 1
+Exe/PropsFilter.Designer.cs | TextBox.AcceptsTab | Same | 1
+Exe/PropsFilter.Designer.cs | TextBox.Enabled | Same | 1
+Exe/PropsFilter.Designer.cs | TextBox.Font | Convert | 1
+Exe/PropsFilter.Designer.cs | TextBox.Location | Same | 2
+Exe/PropsFilter.Designer.cs | TextBox.MaxLength | Same | 2
+Exe/PropsFilter.Designer.cs | TextBox.Name | Same | 2
+Exe/PropsFilter.Designer.cs | TextBox.ReadOnly | Same | 1
+Exe/PropsFilter.Designer.cs | TextBox.Size | Same | 2
+Exe/PropsFilter.Designer.cs | TextBox.TabIndex | Same | 2
+Exe/PropsFilter.Designer.cs | TextBox.Text | Same | 2
+Exe/PropsFilter.Designer.cs | TextBox.TextAlign | Convert | 1
+Exe/PropsFilter.Designer.cs | TextBox.TextChanged | Same | 1
+Exe/PropsFilter.Designer.cs | component | Button | 2
+Exe/PropsFilter.Designer.cs | component | CheckedListBox | 1
+Exe/PropsFilter.Designer.cs | component | Label | 2
+Exe/PropsFilter.Designer.cs | component | RadioButton | 2
+Exe/PropsFilter.Designer.cs | component | TextBox | 2
+Exe/PropsFilter.Designer.cs | source | Form | 1
+Exe/PropsFilter.Designer.cs | this.AcceptButton | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.AutoScaleMode | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.CancelButton | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.ClientSize | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.Controls.AddRange | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.Font | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.FormBorderStyle | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.MaximizeBox | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.MinimizeBox | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.Name | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.ResumeLayout | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.ShowInTaskbar | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.StartPosition | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.SuspendLayout | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.Text | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.bCancel | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.bCancel.DialogResult | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.bCancel.Location | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.bCancel.Name | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.bCancel.TabIndex | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.bCancel.Text | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.bOk | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.bOk.DialogResult | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.bOk.Location | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.bOk.Name | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.bOk.TabIndex | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.bOk.Text | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.clbProps | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.clbProps.ItemCheck | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.clbProps.Location | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.clbProps.Name | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.clbProps.SelectedIndexChanged | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.clbProps.Size | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.clbProps.TabIndex | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lMust | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lMust.Enabled | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lMust.Location | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lMust.Name | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lMust.Size | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lMust.TabIndex | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lMust.Text | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lValues | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lValues.Enabled | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lValues.Location | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lValues.Name | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lValues.Size | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lValues.TabIndex | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.lValues.Text | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbHave | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbHave.Checked | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbHave.CheckedChanged | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbHave.Enabled | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbHave.Location | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbHave.Name | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbHave.Size | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbHave.TabIndex | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbHave.TabStop | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbHave.Text | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbNotHave | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbNotHave.CheckedChanged | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbNotHave.Enabled | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbNotHave.Location | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbNotHave.Name | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbNotHave.Size | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbNotHave.TabIndex | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.rbNotHave.Text | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbFormat | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbFormat.Location | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbFormat.MaxLength | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbFormat.Name | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbFormat.ReadOnly | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbFormat.Size | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbFormat.TabIndex | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbFormat.Text | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbFormat.TextAlign | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbPropValue | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbPropValue.AcceptsReturn | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbPropValue.AcceptsTab | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbPropValue.Enabled | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbPropValue.Font | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbPropValue.Location | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbPropValue.MaxLength | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbPropValue.Name | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbPropValue.Size | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbPropValue.TabIndex | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbPropValue.Text | Mapped | 1
+Exe/PropsFilter.Designer.cs | this.tbPropValue.TextChanged | Mapped | 1
+Exe/PropsFilter.cs | PropsFilter | Adjusted | 1
+Exe/PropsFilter.cs | System.Windows.Forms | Adjusted | 1
+Exe/SelectBook.Designer.cs | AutoScaleBaseSize | Adjusted | 1
+Exe/SelectBook.Designer.cs | Button.DialogResult | Convert | 2
+Exe/SelectBook.Designer.cs | Button.Location | Same | 2
+Exe/SelectBook.Designer.cs | Button.Name | Same | 2
+Exe/SelectBook.Designer.cs | Button.Size | Same | 1
+Exe/SelectBook.Designer.cs | Button.TabIndex | Same | 2
+Exe/SelectBook.Designer.cs | Button.Text | Same | 2
+Exe/SelectBook.Designer.cs | Dispose | Adjusted | 1
+Exe/SelectBook.Designer.cs | Font | Adjusted | 2
+Exe/SelectBook.Designer.cs | Form.AcceptButton | Same | 1
+Exe/SelectBook.Designer.cs | Form.AutoScaleDimensions | Same | 1
+Exe/SelectBook.Designer.cs | Form.AutoScaleMode | Convert | 1
+Exe/SelectBook.Designer.cs | Form.CancelButton | Same | 1
+Exe/SelectBook.Designer.cs | Form.ClientSize | Same | 1
+Exe/SelectBook.Designer.cs | Form.Font | Convert | 1
+Exe/SelectBook.Designer.cs | Form.FormBorderStyle | Convert | 1
+Exe/SelectBook.Designer.cs | Form.MaximizeBox | Same | 1
+Exe/SelectBook.Designer.cs | Form.MinimizeBox | Same | 1
+Exe/SelectBook.Designer.cs | Form.Name | Same | 1
+Exe/SelectBook.Designer.cs | Form.ShowInTaskbar | Same | 1
+Exe/SelectBook.Designer.cs | Form.StartPosition | Convert | 1
+Exe/SelectBook.Designer.cs | Form.Text | Same | 1
+Exe/SelectBook.Designer.cs | ListBox.HorizontalScrollbar | Same | 1
+Exe/SelectBook.Designer.cs | ListBox.Name | Same | 1
+Exe/SelectBook.Designer.cs | ListBox.Size | Same | 1
+Exe/SelectBook.Designer.cs | ListBox.TabIndex | Same | 1
+Exe/SelectBook.Designer.cs | System.Windows.Forms | Adjusted | 1
+Exe/SelectBook.Designer.cs | component | Button | 2
+Exe/SelectBook.Designer.cs | component | ListBox | 1
+Exe/SelectBook.Designer.cs | source | Form | 1
+Exe/SelectBook.Designer.cs | this.AcceptButton | Mapped | 1
+Exe/SelectBook.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+Exe/SelectBook.Designer.cs | this.AutoScaleMode | Mapped | 1
+Exe/SelectBook.Designer.cs | this.CancelButton | Mapped | 1
+Exe/SelectBook.Designer.cs | this.ClientSize | Mapped | 1
+Exe/SelectBook.Designer.cs | this.Controls.AddRange | Mapped | 1
+Exe/SelectBook.Designer.cs | this.Font | Mapped | 1
+Exe/SelectBook.Designer.cs | this.FormBorderStyle | Mapped | 1
+Exe/SelectBook.Designer.cs | this.MaximizeBox | Mapped | 1
+Exe/SelectBook.Designer.cs | this.MinimizeBox | Mapped | 1
+Exe/SelectBook.Designer.cs | this.Name | Mapped | 1
+Exe/SelectBook.Designer.cs | this.ResumeLayout | Mapped | 1
+Exe/SelectBook.Designer.cs | this.ShowInTaskbar | Mapped | 1
+Exe/SelectBook.Designer.cs | this.StartPosition | Mapped | 1
+Exe/SelectBook.Designer.cs | this.SuspendLayout | Mapped | 1
+Exe/SelectBook.Designer.cs | this.Text | Mapped | 1
+Exe/SelectBook.Designer.cs | this.bCancel | Mapped | 1
+Exe/SelectBook.Designer.cs | this.bCancel.DialogResult | Mapped | 1
+Exe/SelectBook.Designer.cs | this.bCancel.Location | Mapped | 1
+Exe/SelectBook.Designer.cs | this.bCancel.Name | Mapped | 1
+Exe/SelectBook.Designer.cs | this.bCancel.Size | Mapped | 1
+Exe/SelectBook.Designer.cs | this.bCancel.TabIndex | Mapped | 1
+Exe/SelectBook.Designer.cs | this.bCancel.Text | Mapped | 1
+Exe/SelectBook.Designer.cs | this.bExctract | Mapped | 1
+Exe/SelectBook.Designer.cs | this.bExctract.DialogResult | Mapped | 1
+Exe/SelectBook.Designer.cs | this.bExctract.Location | Mapped | 1
+Exe/SelectBook.Designer.cs | this.bExctract.Name | Mapped | 1
+Exe/SelectBook.Designer.cs | this.bExctract.TabIndex | Mapped | 1
+Exe/SelectBook.Designer.cs | this.bExctract.Text | Mapped | 1
+Exe/SelectBook.Designer.cs | this.lbBooks | Mapped | 1
+Exe/SelectBook.Designer.cs | this.lbBooks.HorizontalScrollbar | Mapped | 1
+Exe/SelectBook.Designer.cs | this.lbBooks.Name | Mapped | 1
+Exe/SelectBook.Designer.cs | this.lbBooks.Size | Mapped | 1
+Exe/SelectBook.Designer.cs | this.lbBooks.TabIndex | Mapped | 1
+Exe/SelectBook.cs | SelectBook | Adjusted | 1
+Exe/SelectBook.cs | System.Windows.Forms | Adjusted | 1
+Exe/SelectProcess.Designer.cs | AutoScaleBaseSize | Adjusted | 1
+Exe/SelectProcess.Designer.cs | Button.DialogResult | Convert | 2
+Exe/SelectProcess.Designer.cs | Button.Location | Same | 2
+Exe/SelectProcess.Designer.cs | Button.Name | Same | 2
+Exe/SelectProcess.Designer.cs | Button.Size | Same | 1
+Exe/SelectProcess.Designer.cs | Button.TabIndex | Same | 2
+Exe/SelectProcess.Designer.cs | Button.Text | Same | 2
+Exe/SelectProcess.Designer.cs | Dispose | Adjusted | 1
+Exe/SelectProcess.Designer.cs | Font | Adjusted | 2
+Exe/SelectProcess.Designer.cs | Form.AcceptButton | Same | 1
+Exe/SelectProcess.Designer.cs | Form.AutoScaleDimensions | Same | 1
+Exe/SelectProcess.Designer.cs | Form.AutoScaleMode | Convert | 1
+Exe/SelectProcess.Designer.cs | Form.CancelButton | Same | 1
+Exe/SelectProcess.Designer.cs | Form.ClientSize | Same | 1
+Exe/SelectProcess.Designer.cs | Form.Font | Convert | 1
+Exe/SelectProcess.Designer.cs | Form.FormBorderStyle | Convert | 1
+Exe/SelectProcess.Designer.cs | Form.MaximizeBox | Same | 1
+Exe/SelectProcess.Designer.cs | Form.MinimizeBox | Same | 1
+Exe/SelectProcess.Designer.cs | Form.Name | Same | 1
+Exe/SelectProcess.Designer.cs | Form.ShowInTaskbar | Same | 1
+Exe/SelectProcess.Designer.cs | Form.StartPosition | Convert | 1
+Exe/SelectProcess.Designer.cs | Form.Text | Same | 1
+Exe/SelectProcess.Designer.cs | ListBox.Name | Same | 1
+Exe/SelectProcess.Designer.cs | ListBox.Size | Same | 1
+Exe/SelectProcess.Designer.cs | ListBox.TabIndex | Same | 1
+Exe/SelectProcess.Designer.cs | System.Windows.Forms | Adjusted | 1
+Exe/SelectProcess.Designer.cs | component | Button | 2
+Exe/SelectProcess.Designer.cs | component | ListBox | 1
+Exe/SelectProcess.Designer.cs | source | Form | 1
+Exe/SelectProcess.Designer.cs | this.AcceptButton | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.AutoScaleMode | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.CancelButton | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.ClientSize | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.Controls.AddRange | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.Font | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.FormBorderStyle | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.MaximizeBox | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.MinimizeBox | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.Name | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.ResumeLayout | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.ShowInTaskbar | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.StartPosition | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.SuspendLayout | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.Text | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.bCancel | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.bCancel.DialogResult | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.bCancel.Location | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.bCancel.Name | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.bCancel.Size | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.bCancel.TabIndex | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.bCancel.Text | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.bOk | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.bOk.DialogResult | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.bOk.Location | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.bOk.Name | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.bOk.TabIndex | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.bOk.Text | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.lbProcesses | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.lbProcesses.Name | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.lbProcesses.Size | Mapped | 1
+Exe/SelectProcess.Designer.cs | this.lbProcesses.TabIndex | Mapped | 1
+Exe/SelectProcess.cs | SelectProcess | Adjusted | 1
+Exe/SelectProcess.cs | System.Windows.Forms | Adjusted | 1
+SpyUO.sln | api | System.Drawing.ContentAlignment | 2
+SpyUO.sln | api | System.Drawing.ContentAlignment.TopRight | 2
+SpyUO.sln | api | System.Drawing.Font | 15
+SpyUO.sln | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit, byte) | 15
+SpyUO.sln | api | System.Drawing.FontStyle | 15
+SpyUO.sln | api | System.Drawing.FontStyle.Bold | 4
+SpyUO.sln | api | System.Drawing.FontStyle.Regular | 11
+SpyUO.sln | api | System.Drawing.GraphicsUnit | 15
+SpyUO.sln | api | System.Drawing.GraphicsUnit.Point | 15
+SpyUO.sln | api | System.Drawing.Icon | 1
+SpyUO.sln | api | System.Drawing.Point | 58
+SpyUO.sln | api | System.Drawing.Point..ctor(int, int) | 58
+SpyUO.sln | api | System.Drawing.Size | 71
+SpyUO.sln | api | System.Drawing.Size..ctor(int, int) | 71
+SpyUO.sln | api | System.Windows.Forms.Application | 3
+SpyUO.sln | api | System.Windows.Forms.Application.ApplicationExit | 1
+SpyUO.sln | api | System.Windows.Forms.Application.Exit() | 1
+SpyUO.sln | api | System.Windows.Forms.Application.Run(Form) | 1
+SpyUO.sln | api | System.Windows.Forms.Button | 36
+SpyUO.sln | api | System.Windows.Forms.Button..ctor() | 18
+SpyUO.sln | api | System.Windows.Forms.Button.DialogResult (set) | 10
+SpyUO.sln | api | System.Windows.Forms.Button.DialogResult | 10
+SpyUO.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 9
+SpyUO.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 1
+SpyUO.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.CheckBox | 6
+SpyUO.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.RadioButton | 2
+SpyUO.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 9
+SpyUO.sln | api | System.Windows.Forms.CheckBox | 14
+SpyUO.sln | api | System.Windows.Forms.CheckBox..ctor() | 7
+SpyUO.sln | api | System.Windows.Forms.CheckBox.CheckState (set) | 6
+SpyUO.sln | api | System.Windows.Forms.CheckBox.CheckState | 6
+SpyUO.sln | api | System.Windows.Forms.CheckBox.CheckStateChanged | 5
+SpyUO.sln | api | System.Windows.Forms.CheckBox.Checked (set) | 9
+SpyUO.sln | api | System.Windows.Forms.CheckBox.Checked | 17
+SpyUO.sln | api | System.Windows.Forms.CheckBox.CheckedChanged | 2
+SpyUO.sln | api | System.Windows.Forms.CheckState | 18
+SpyUO.sln | api | System.Windows.Forms.CheckState.Checked | 5
+SpyUO.sln | api | System.Windows.Forms.CheckState.Indeterminate | 5
+SpyUO.sln | api | System.Windows.Forms.CheckState.Unchecked | 4
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox | 8
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox..ctor() | 4
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.GetItemCheckState(int) | 1
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.GetItemChecked(int) | 3
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.ItemCheck | 4
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.Items then Add | 4
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.Items then AddRange | 2
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.Items then Clear | 2
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.Items | 12
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.ObjectCollection.Add(object, CheckState) | 2
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.ObjectCollection.Add(object, bool) | 1
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.SetItemCheckState(int, CheckState) | 1
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.SetItemChecked(int, bool) | 2
+SpyUO.sln | api | System.Windows.Forms.ColumnHeader | 17
+SpyUO.sln | api | System.Windows.Forms.ColumnHeader..ctor() | 8
+SpyUO.sln | api | System.Windows.Forms.ColumnHeader.Text (set) | 8
+SpyUO.sln | api | System.Windows.Forms.ColumnHeader.Text | 9
+SpyUO.sln | api | System.Windows.Forms.ColumnHeader.Width (set) | 6
+SpyUO.sln | api | System.Windows.Forms.ColumnHeader.Width | 6
+SpyUO.sln | api | System.Windows.Forms.ColumnHeaderStyle | 1
+SpyUO.sln | api | System.Windows.Forms.ColumnHeaderStyle.Nonclickable | 1
+SpyUO.sln | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.OpenFileDialog | 4
+SpyUO.sln | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.SaveFileDialog | 12
+SpyUO.sln | api | System.Windows.Forms.CommonDialog.ShowDialog() | 16
+SpyUO.sln | api | System.Windows.Forms.CommonDialog.ShowDialog(IWin32Window) on System.Windows.Forms.OpenFileDialog | 1
+SpyUO.sln | api | System.Windows.Forms.CommonDialog.ShowDialog(IWin32Window) | 1
+SpyUO.sln | api | System.Windows.Forms.ContextMenuStrip | 2
+SpyUO.sln | api | System.Windows.Forms.ContextMenuStrip..ctor(IContainer) | 1
+SpyUO.sln | api | System.Windows.Forms.Control | 8
+SpyUO.sln | api | System.Windows.Forms.Control.AutoSize (set) | 10
+SpyUO.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.CheckBox | 6
+SpyUO.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 2
+SpyUO.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.RadioButton | 2
+SpyUO.sln | api | System.Windows.Forms.Control.AutoSize | 10
+SpyUO.sln | api | System.Windows.Forms.Control.BeginInvoke(Delegate) | 1
+SpyUO.sln | api | System.Windows.Forms.Control.BeginInvoke(Delegate, params object[]) on System.Windows.Forms.Form | 1
+SpyUO.sln | api | System.Windows.Forms.Control.BeginInvoke(Delegate, params object[]) | 2
+SpyUO.sln | api | System.Windows.Forms.Control.CheckForIllegalCrossThreadCalls (set) | 1
+SpyUO.sln | api | System.Windows.Forms.Control.CheckForIllegalCrossThreadCalls | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 9
+SpyUO.sln | api | System.Windows.Forms.Control.Click | 9
+SpyUO.sln | api | System.Windows.Forms.Control.ContextMenuStrip (set) | 1
+SpyUO.sln | api | System.Windows.Forms.Control.ContextMenuStrip on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.ContextMenuStrip | 1
+SpyUO.sln | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 20
+SpyUO.sln | api | System.Windows.Forms.Control.ControlCollection.AddRange(params Control[]) | 6
+SpyUO.sln | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 26
+SpyUO.sln | api | System.Windows.Forms.Control.Controls then Add | 20
+SpyUO.sln | api | System.Windows.Forms.Control.Controls then AddRange | 6
+SpyUO.sln | api | System.Windows.Forms.Control.Controls | 26
+SpyUO.sln | api | System.Windows.Forms.Control.Dock (set) | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Dock | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Enabled (set) | 27
+SpyUO.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Button | 3
+SpyUO.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Label | 6
+SpyUO.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.RadioButton | 12
+SpyUO.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.TextBox | 6
+SpyUO.sln | api | System.Windows.Forms.Control.Enabled | 27
+SpyUO.sln | api | System.Windows.Forms.Control.Font (set) | 15
+SpyUO.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 5
+SpyUO.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.LinkLabel | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.TextBox | 8
+SpyUO.sln | api | System.Windows.Forms.Control.Font | 15
+SpyUO.sln | api | System.Windows.Forms.Control.Handle on System.Windows.Forms.Form | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Handle | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Leave on System.Windows.Forms.TextBox | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Leave | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Location (set) | 58
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 18
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.CheckBox | 7
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.CheckedListBox | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 12
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.LinkLabel | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.RadioButton | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 11
+SpyUO.sln | api | System.Windows.Forms.Control.Location | 58
+SpyUO.sln | api | System.Windows.Forms.Control.Margin (set) | 2
+SpyUO.sln | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.RadioButton | 2
+SpyUO.sln | api | System.Windows.Forms.Control.Margin | 2
+SpyUO.sln | api | System.Windows.Forms.Control.MinimumSize (set) | 1
+SpyUO.sln | api | System.Windows.Forms.Control.MinimumSize on System.Windows.Forms.Form | 1
+SpyUO.sln | api | System.Windows.Forms.Control.MinimumSize | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Name (set) | 69
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 18
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.CheckBox | 7
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.CheckedListBox | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ContextMenuStrip | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 8
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 12
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.LinkLabel | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ListBox | 2
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.RadioButton | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 11
+SpyUO.sln | api | System.Windows.Forms.Control.Name | 69
+SpyUO.sln | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+SpyUO.sln | api | System.Windows.Forms.Control.PerformLayout() | 1
+SpyUO.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 8
+SpyUO.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) | 8
+SpyUO.sln | api | System.Windows.Forms.Control.Show() on System.Windows.Forms.Form | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Show() | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Size (set) | 54
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 11
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.CheckBox | 7
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.CheckedListBox | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ContextMenuStrip | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 12
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.LinkLabel | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ListBox | 2
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.RadioButton | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 11
+SpyUO.sln | api | System.Windows.Forms.Control.Size | 54
+SpyUO.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 8
+SpyUO.sln | api | System.Windows.Forms.Control.SuspendLayout() | 8
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex (set) | 60
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 18
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.CheckBox | 7
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.CheckedListBox | 4
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 12
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.LinkLabel | 1
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ListBox | 2
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.RadioButton | 4
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 11
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex | 60
+SpyUO.sln | api | System.Windows.Forms.Control.Text (set) | 70
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 18
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.CheckBox | 7
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 8
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 12
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.LinkLabel | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.RadioButton | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 25
+SpyUO.sln | api | System.Windows.Forms.Control.Text | 75
+SpyUO.sln | api | System.Windows.Forms.Control.TextChanged on System.Windows.Forms.TextBox | 1
+SpyUO.sln | api | System.Windows.Forms.Control.TextChanged | 1
+SpyUO.sln | api | System.Windows.Forms.DialogResult | 33
+SpyUO.sln | api | System.Windows.Forms.DialogResult.Cancel | 5
+SpyUO.sln | api | System.Windows.Forms.DialogResult.OK | 27
+SpyUO.sln | api | System.Windows.Forms.DockStyle | 1
+SpyUO.sln | api | System.Windows.Forms.DockStyle.Fill | 1
+SpyUO.sln | api | System.Windows.Forms.FileDialog.FileName (set) | 14
+SpyUO.sln | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.OpenFileDialog | 10
+SpyUO.sln | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.SaveFileDialog | 22
+SpyUO.sln | api | System.Windows.Forms.FileDialog.FileName | 32
+SpyUO.sln | api | System.Windows.Forms.FileDialog.FileNames on System.Windows.Forms.OpenFileDialog | 1
+SpyUO.sln | api | System.Windows.Forms.FileDialog.FileNames | 1
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Filter (set) | 15
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.OpenFileDialog | 5
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.SaveFileDialog | 10
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Filter | 15
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Title (set) | 4
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Title on System.Windows.Forms.SaveFileDialog | 4
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Title | 4
+SpyUO.sln | api | System.Windows.Forms.Form | 8
+SpyUO.sln | api | System.Windows.Forms.Form.AcceptButton (set) | 5
+SpyUO.sln | api | System.Windows.Forms.Form.AcceptButton | 5
+SpyUO.sln | api | System.Windows.Forms.Form.AutoScaleBaseSize (set) | 8
+SpyUO.sln | api | System.Windows.Forms.Form.AutoScaleBaseSize | 8
+SpyUO.sln | api | System.Windows.Forms.Form.CancelButton (set) | 5
+SpyUO.sln | api | System.Windows.Forms.Form.CancelButton | 5
+SpyUO.sln | api | System.Windows.Forms.Form.ClientSize (set) | 8
+SpyUO.sln | api | System.Windows.Forms.Form.ClientSize | 8
+SpyUO.sln | api | System.Windows.Forms.Form.FormBorderStyle (set) | 7
+SpyUO.sln | api | System.Windows.Forms.Form.FormBorderStyle | 7
+SpyUO.sln | api | System.Windows.Forms.Form.FormClosing | 1
+SpyUO.sln | api | System.Windows.Forms.Form.Icon (set) | 1
+SpyUO.sln | api | System.Windows.Forms.Form.Icon | 1
+SpyUO.sln | api | System.Windows.Forms.Form.MaximizeBox (set) | 7
+SpyUO.sln | api | System.Windows.Forms.Form.MaximizeBox | 7
+SpyUO.sln | api | System.Windows.Forms.Form.Menu (set) | 1
+SpyUO.sln | api | System.Windows.Forms.Form.Menu | 1
+SpyUO.sln | api | System.Windows.Forms.Form.MinimizeBox (set) | 7
+SpyUO.sln | api | System.Windows.Forms.Form.MinimizeBox | 7
+SpyUO.sln | api | System.Windows.Forms.Form.ShowDialog() | 6
+SpyUO.sln | api | System.Windows.Forms.Form.ShowInTaskbar (set) | 6
+SpyUO.sln | api | System.Windows.Forms.Form.ShowInTaskbar | 6
+SpyUO.sln | api | System.Windows.Forms.Form.Shown | 1
+SpyUO.sln | api | System.Windows.Forms.Form.StartPosition (set) | 7
+SpyUO.sln | api | System.Windows.Forms.Form.StartPosition | 7
+SpyUO.sln | api | System.Windows.Forms.Form.TopMost (set) | 5
+SpyUO.sln | api | System.Windows.Forms.Form.TopMost | 10
+SpyUO.sln | api | System.Windows.Forms.FormBorderStyle | 7
+SpyUO.sln | api | System.Windows.Forms.FormBorderStyle.FixedDialog | 7
+SpyUO.sln | api | System.Windows.Forms.FormClosingEventArgs | 1
+SpyUO.sln | api | System.Windows.Forms.FormClosingEventHandler | 1
+SpyUO.sln | api | System.Windows.Forms.FormStartPosition | 7
+SpyUO.sln | api | System.Windows.Forms.FormStartPosition.CenterParent | 7
+SpyUO.sln | api | System.Windows.Forms.HorizontalAlignment | 1
+SpyUO.sln | api | System.Windows.Forms.HorizontalAlignment.Center | 1
+SpyUO.sln | api | System.Windows.Forms.ItemCheckEventArgs | 4
+SpyUO.sln | api | System.Windows.Forms.ItemCheckEventArgs.Index | 2
+SpyUO.sln | api | System.Windows.Forms.ItemCheckEventArgs.NewValue | 5
+SpyUO.sln | api | System.Windows.Forms.ItemCheckEventHandler | 4
+SpyUO.sln | api | System.Windows.Forms.Label | 24
+SpyUO.sln | api | System.Windows.Forms.Label..ctor() | 12
+SpyUO.sln | api | System.Windows.Forms.Label.TextAlign (set) | 2
+SpyUO.sln | api | System.Windows.Forms.Label.TextAlign | 2
+SpyUO.sln | api | System.Windows.Forms.Layout.ArrangedElementCollection.Count on System.Windows.Forms.ToolStripItemCollection | 1
+SpyUO.sln | api | System.Windows.Forms.Layout.ArrangedElementCollection.Count | 1
+SpyUO.sln | api | System.Windows.Forms.LinkArea | 1
+SpyUO.sln | api | System.Windows.Forms.LinkArea..ctor(int, int) | 1
+SpyUO.sln | api | System.Windows.Forms.LinkBehavior | 1
+SpyUO.sln | api | System.Windows.Forms.LinkBehavior.HoverUnderline | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel | 2
+SpyUO.sln | api | System.Windows.Forms.LinkLabel..ctor() | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.LinkArea (set) | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.LinkArea | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.LinkBehavior (set) | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.LinkBehavior | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.LinkClicked | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.TabStop (set) | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.TabStop | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabelLinkClickedEventArgs | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabelLinkClickedEventHandler | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox | 4
+SpyUO.sln | api | System.Windows.Forms.ListBox..ctor() | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.BeginUpdate() on System.Windows.Forms.CheckedListBox | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.BeginUpdate() | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.EndUpdate() on System.Windows.Forms.CheckedListBox | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.EndUpdate() | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.HorizontalScrollbar (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.HorizontalScrollbar | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.Items then AddRange | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.Items | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.Add(object) on System.Windows.Forms.CheckedListBox.ObjectCollection | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.Add(object) | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.AddRange(params object[]) on System.Windows.Forms.CheckedListBox.ObjectCollection | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.AddRange(params object[]) | 4
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.Clear() on System.Windows.Forms.CheckedListBox.ObjectCollection | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.Clear() | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.Count on System.Windows.Forms.CheckedListBox.ObjectCollection | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.Count | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.this[int] | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.SelectedIndexChanged on System.Windows.Forms.CheckedListBox | 3
+SpyUO.sln | api | System.Windows.Forms.ListBox.SelectedIndexChanged | 3
+SpyUO.sln | api | System.Windows.Forms.ListBox.SelectedItem on System.Windows.Forms.CheckedListBox | 3
+SpyUO.sln | api | System.Windows.Forms.ListBox.SelectedItem | 5
+SpyUO.sln | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.CheckedListBox | 10
+SpyUO.sln | api | System.Windows.Forms.ListControl.SelectedIndex | 10
+SpyUO.sln | api | System.Windows.Forms.ListView | 4
+SpyUO.sln | api | System.Windows.Forms.ListView..ctor() | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.BeginUpdate() | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ColumnHeaderCollection.AddRange(params ColumnHeader[]) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ColumnHeaderCollection.Count | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ColumnHeaderCollection.this[int] | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.Columns then AddRange | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.Columns | 3
+SpyUO.sln | api | System.Windows.Forms.ListView.EndUpdate() | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.EnsureVisible(int) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.FullRowSelect (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.FullRowSelect | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.GridLines (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.GridLines | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.HeaderStyle (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.HeaderStyle | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ItemActivate | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.Items then Add | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.Items then Clear | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.Items then RemoveAt | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.Items | 10
+SpyUO.sln | api | System.Windows.Forms.ListView.ListViewItemCollection.Add(ListViewItem) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ListViewItemCollection.Clear() | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ListViewItemCollection.Count | 2
+SpyUO.sln | api | System.Windows.Forms.ListView.ListViewItemCollection.RemoveAt(int) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ListViewItemCollection.this[int] | 2
+SpyUO.sln | api | System.Windows.Forms.ListView.MultiSelect (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.MultiSelect | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedIndexChanged | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedIndexCollection.Count | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedIndexCollection.this[int] | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedIndices | 2
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedItems | 7
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedListViewItemCollection | 2
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedListViewItemCollection.Count | 3
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedListViewItemCollection.this[int] | 6
+SpyUO.sln | api | System.Windows.Forms.ListView.UseCompatibleStateImageBehavior (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.UseCompatibleStateImageBehavior | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.View (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.View | 1
+SpyUO.sln | api | System.Windows.Forms.ListViewItem | 2
+SpyUO.sln | api | System.Windows.Forms.ListViewItem..ctor(string) | 1
+SpyUO.sln | api | System.Windows.Forms.ListViewItem.ListViewSubItem.Text (set) | 2
+SpyUO.sln | api | System.Windows.Forms.ListViewItem.ListViewSubItem.Text | 3
+SpyUO.sln | api | System.Windows.Forms.ListViewItem.ListViewSubItemCollection.Add(string) | 7
+SpyUO.sln | api | System.Windows.Forms.ListViewItem.ListViewSubItemCollection.this[int] | 3
+SpyUO.sln | api | System.Windows.Forms.ListViewItem.SubItems then Add | 7
+SpyUO.sln | api | System.Windows.Forms.ListViewItem.SubItems | 10
+SpyUO.sln | api | System.Windows.Forms.MainMenu | 2
+SpyUO.sln | api | System.Windows.Forms.MainMenu..ctor(IContainer) | 1
+SpyUO.sln | api | System.Windows.Forms.Menu.MenuItemCollection.AddRange(MenuItem[]) | 8
+SpyUO.sln | api | System.Windows.Forms.Menu.MenuItems on System.Windows.Forms.MainMenu | 1
+SpyUO.sln | api | System.Windows.Forms.Menu.MenuItems on System.Windows.Forms.MenuItem | 7
+SpyUO.sln | api | System.Windows.Forms.Menu.MenuItems then AddRange | 8
+SpyUO.sln | api | System.Windows.Forms.Menu.MenuItems | 8
+SpyUO.sln | api | System.Windows.Forms.MenuItem | 76
+SpyUO.sln | api | System.Windows.Forms.MenuItem..ctor() | 34
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Checked (set) | 5
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Checked | 7
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Click | 26
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Enabled (set) | 35
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Enabled | 35
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Index (set) | 34
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Index | 34
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Shortcut (set) | 3
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Shortcut | 3
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Text (set) | 34
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Text | 34
+SpyUO.sln | api | System.Windows.Forms.MessageBox | 18
+SpyUO.sln | api | System.Windows.Forms.MessageBox.Show(string, string, MessageBoxButtons, MessageBoxIcon) | 18
+SpyUO.sln | api | System.Windows.Forms.MessageBoxButtons | 18
+SpyUO.sln | api | System.Windows.Forms.MessageBoxButtons.OK | 18
+SpyUO.sln | api | System.Windows.Forms.MessageBoxIcon | 18
+SpyUO.sln | api | System.Windows.Forms.MessageBoxIcon.Error | 17
+SpyUO.sln | api | System.Windows.Forms.MessageBoxIcon.Information | 1
+SpyUO.sln | api | System.Windows.Forms.OpenFileDialog | 10
+SpyUO.sln | api | System.Windows.Forms.OpenFileDialog..ctor() | 5
+SpyUO.sln | api | System.Windows.Forms.OpenFileDialog.Multiselect (set) | 1
+SpyUO.sln | api | System.Windows.Forms.OpenFileDialog.Multiselect | 1
+SpyUO.sln | api | System.Windows.Forms.Padding | 2
+SpyUO.sln | api | System.Windows.Forms.Padding..ctor(int, int, int, int) | 2
+SpyUO.sln | api | System.Windows.Forms.RadioButton | 8
+SpyUO.sln | api | System.Windows.Forms.RadioButton..ctor() | 4
+SpyUO.sln | api | System.Windows.Forms.RadioButton.Checked (set) | 4
+SpyUO.sln | api | System.Windows.Forms.RadioButton.Checked | 6
+SpyUO.sln | api | System.Windows.Forms.RadioButton.CheckedChanged | 3
+SpyUO.sln | api | System.Windows.Forms.RadioButton.TabStop (set) | 2
+SpyUO.sln | api | System.Windows.Forms.RadioButton.TabStop | 2
+SpyUO.sln | api | System.Windows.Forms.SaveFileDialog | 20
+SpyUO.sln | api | System.Windows.Forms.SaveFileDialog..ctor() | 10
+SpyUO.sln | api | System.Windows.Forms.ScrollBars | 2
+SpyUO.sln | api | System.Windows.Forms.ScrollBars.Vertical | 2
+SpyUO.sln | api | System.Windows.Forms.Shortcut | 3
+SpyUO.sln | api | System.Windows.Forms.Shortcut.CtrlA | 1
+SpyUO.sln | api | System.Windows.Forms.Shortcut.CtrlS | 1
+SpyUO.sln | api | System.Windows.Forms.Shortcut.Del | 1
+SpyUO.sln | api | System.Windows.Forms.TextBox | 22
+SpyUO.sln | api | System.Windows.Forms.TextBox..ctor() | 11
+SpyUO.sln | api | System.Windows.Forms.TextBox.AcceptsReturn (set) | 1
+SpyUO.sln | api | System.Windows.Forms.TextBox.AcceptsReturn | 1
+SpyUO.sln | api | System.Windows.Forms.TextBox.ScrollBars (set) | 2
+SpyUO.sln | api | System.Windows.Forms.TextBox.ScrollBars | 2
+SpyUO.sln | api | System.Windows.Forms.TextBox.TextAlign (set) | 1
+SpyUO.sln | api | System.Windows.Forms.TextBox.TextAlign | 1
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.AcceptsTab (set) | 1
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.AcceptsTab on System.Windows.Forms.TextBox | 1
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.AcceptsTab | 1
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.Multiline (set) | 2
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.Multiline on System.Windows.Forms.TextBox | 2
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.Multiline | 2
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.ReadOnly (set) | 8
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.ReadOnly on System.Windows.Forms.TextBox | 8
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.ReadOnly | 8
+SpyUO.sln | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.ContextMenuStrip | 3
+SpyUO.sln | api | System.Windows.Forms.ToolStrip.Items then Clear | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStrip.Items | 3
+SpyUO.sln | api | System.Windows.Forms.ToolStripButton | 2
+SpyUO.sln | api | System.Windows.Forms.ToolStripButton..ctor(string) | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStripDropDown.Opening on System.Windows.Forms.ContextMenuStrip | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStripDropDown.Opening | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStripItem.Click on System.Windows.Forms.ToolStripButton | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStripItem.Click | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStripItemCollection | 2
+SpyUO.sln | api | System.Windows.Forms.ToolStripItemCollection.Add(ToolStripItem) | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStripItemCollection.Clear() | 1
+SpyUO.sln | api | System.Windows.Forms.View | 1
+SpyUO.sln | api | System.Windows.Forms.View.Details | 1
+SpyUO.sln | build | Failed | 1
+SpyUO.sln | forms | 8 | 1

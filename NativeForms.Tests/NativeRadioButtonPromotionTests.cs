@@ -132,6 +132,28 @@ internal sealed class NativeRadioButtonPromotionTests {
     });
   }
 
+  // Windows Forms: the focus selects a radio button unless a mouse press brings it, where the release does.
+  [TestCase(MouseButtons.None, true)]
+  [TestCase(MouseButtons.Left, false)]
+  public void The_focus_selects_the_button_unless_a_press_on_the_widget_brings_it(MouseButtons held, bool selected) {
+    var backend = Promoting();
+    var button = Button();
+    var state = !selected;
+    var form = new Form();
+    form.Controls.Add(new TextBox { Bounds = new(0, 40, 120, 20), TabIndex = 0 });
+    form.Controls.Add(button);
+    form.Shown += (_, _) => {
+      backend.MouseButtons = held;
+      backend.Created.OfType<HeadlessRadioButtonPeer>().Single().RaiseGotFocus();
+      state = button.Checked;
+      form.Close();
+    };
+
+    Application.Run(form, backend);
+
+    Assert.That(state, Is.EqualTo(selected));
+  }
+
   [Test]
   public void A_click_on_the_widget_raises_CheckedChanged_and_Click_exactly_once() {
     var backend = Promoting();

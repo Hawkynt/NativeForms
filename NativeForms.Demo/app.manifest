@@ -23,13 +23,11 @@
     </application>
   </compatibility>
 
-  <!-- ComCtl32 version 6. A process reaches it no other way: the side-by-side assembly is bound at
-       load time from this declaration, so there is no call an application or a library can make to
-       switch it on afterwards. What it decides is which of two implementations every stock control
-       in the process is - the themed one or the one from Windows 2000 - and with it whether an EDIT
-       answers EM_SETCUEBANNER at all and whether the SysLink class exists to promote a LinkLabel
-       onto. An application that ships without it gets a working toolkit that looks a decade out of
-       date on its own desktop. -->
+  <!-- ComCtl32 version 6, declared at load time: it decides which of two implementations every
+       stock control in the process is - the themed one or the one from Windows 2000 - and with it
+       whether an EDIT answers EM_SETCUEBANNER and whether the SysLink class exists to promote a
+       LinkLabel onto. The Win32 backend also binds it on its UI thread for an application that ships
+       no such manifest (Win32CommonControls); declaring it here makes it the process default. -->
   <dependency>
     <dependentAssembly>
       <assemblyIdentity

@@ -1,30 +1,52 @@
 ## Basics
-AXWindow "NativeForms Gallery"
+AXRadioButton "Basics"
   AXStaticText "Button + MVVM counter"
   AXStaticText "Click the button."
   AXProgressIndicator
+  AXButton "Click me 🎨"
+  AXButton "Disabled" [disabled]
   AXStaticText "Button → modal dialog"
+  AXButton "Show a modal MessageBox…"
   AXStaticText "Result: (not asked yet)"
+  AXButton "Custom box…"
+  AXButton "TaskDialog…"
   AXStaticText "Button: FlatStyle (painted)"
+  AXButton "Flat"
+  AXButton "Popup"
+  AXStaticText "CheckBox: Appearance = Button (painted)"
+  AXCheckBox "Toggle" [checked]
+  AXCheckBox "Flat toggle"
   AXStaticText "Label"
   AXStaticText "AutoSize measures this label."
   AXStaticText "TextAlign = MiddleCenter"
   AXStaticText "LinkLabel"
-  AXLink "Open the project page 🔗"
+  AXLink "Open the project page or the issue list 🔗"
   AXStaticText "CheckBox"
+  AXCheckBox "Plain check box ☑️"
+  AXCheckBox "Checked from the start" [checked]
+  AXCheckBox "With an animated icon"
+  AXCheckBox "Disabled" [disabled]
+  AXCheckBox "Tri-state (click me: on → mixed → off)" [mixed]
   AXStaticText "ToggleSwitch"
+  AXCheckBox "Notifications 🔔 (colour emoji)" [checked]
   AXStaticText "Label: mnemonic and image"
-  AXStaticText "Underlined mnemonic"
+  AXStaticText "&Underlined mnemonic"
   AXStaticText "&Literal"
   AXStaticText "…a picture, and no caption at all"
+  AXStaticText "AutoEllipsis cuts a caption far too long for its label — hover it for the rest"
   AXStaticText "RadioButton (nested in a GroupBox)"
+  AXGroup "Size 📏"
+    AXRadioButton "Small 🐣"
+    AXRadioButton "Medium" [checked]
+    AXRadioButton "Large"
   AXStaticText "ProgressBar"
   AXProgressIndicator
   AXProgressIndicator
   AXProgressIndicator
-  AXBusyIndicator
+  AXProgressIndicator
   AXStaticText "0 %"
   AXStaticText "50 %"
   AXStaticText "100 %"
   AXStaticText "PictureBox (animated + gradients)"
-  AXStaticText "NativeForms Gallery"
+  AXImage
+

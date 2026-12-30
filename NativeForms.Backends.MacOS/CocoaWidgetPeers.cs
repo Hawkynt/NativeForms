@@ -29,19 +29,9 @@ internal partial class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
   private protected const nint _Switch = 3;
   private protected const nint _Radio = 4;
 
-  private readonly nint _target;
-
   private protected CocoaCheckBoxPeer(nint buttonType)
       : base(Create(buttonType)) {
-    if (this.Handle == 0)
-      return;
-
-    _target = CocoaAction.Create(this.OnToggled);
-    if (_target == 0)
-      return;
-
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setTarget:"), _target);
-    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setAction:"), CocoaAction.Selector);
+    CocoaAction.Attach(this);
   }
 
   public CocoaCheckBoxPeer()
@@ -76,6 +66,9 @@ internal partial class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
   public bool GetChecked() => this.GetCheckState() is not CheckState.Unchecked;
 
   /// <inheritdoc/>
+  private protected override bool ActOnKey(Keys key, bool repeated) => this.ClickOnSpace(key, repeated);
+
+  /// <inheritdoc/>
   /// <remarks>NSControlStateValue: mixed −1, off 0, on 1.</remarks>
   public void SetCheckState(CheckState value) {
     _state = value;
@@ -95,9 +88,9 @@ internal partial class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
 
   /// <inheritdoc/>
   /// <remarks>
-  /// <c>allowsMixedState</c> makes AppKit's own click cycle three-stepped — off, on, mixed — which is
-  /// the cycle <see cref="CheckBox"/> runs, so the state read back after a click keeps agreeing with
-  /// the core rather than needing to be corrected.
+  /// <c>allowsMixedState</c> makes AppKit's own click cycle three-stepped, but in another order than
+  /// <see cref="CheckBox"/> has it: a click on a checked one clears it. The core works out the next state itself and
+  /// puts the widget right.
   /// </remarks>
   public void SetThreeState(bool value) {
     if (this.Handle != 0)
@@ -107,7 +100,7 @@ internal partial class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
   private CheckState _state;
 
   /// <summary>The widget reporting that the user worked it.</summary>
-  private void OnToggled() {
+  internal override void OnAction() {
     _state = this.GetCheckState();
     CheckedChanged?.Invoke(this, EventArgs.Empty);
   }
@@ -119,12 +112,6 @@ internal partial class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
         CheckState.Indeterminate => -1,
         _ => 0,
       };
-
-  /// <inheritdoc/>
-  public override void Dispose() {
-    CocoaAction.Forget(_target);
-    base.Dispose();
-  }
 }
 
 /// <summary>A radio button: the same <c>NSButton</c>, wearing the radio type.</summary>
@@ -133,12 +120,10 @@ internal partial class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
 /// rule to radio buttons sharing a superview, and a peer's superview is its control's parent, so the
 /// two cannot reach different answers — which is why this asks for the real radio type rather than
 /// dressing a switch up as one and losing the platform's keyboard behaviour with it.
+/// The keyboard, though, is the core's, as every widget's (<see cref="CocoaControlPeer.InterceptWidgetKey"/>): the arrows walk
+/// the core's group in tab order and Tab follows the core's order, in which only the checked button stops.
 /// </remarks>
-internal sealed partial class CocoaRadioButtonPeer : CocoaCheckBoxPeer, IRadioButtonPeer {
-  public CocoaRadioButtonPeer()
-      : base(_Radio) {
-  }
-}
+internal sealed partial class CocoaRadioButtonPeer() : CocoaCheckBoxPeer(_Radio), IRadioButtonPeer;
 
 /// <summary>
 /// A caption frame: a real <c>NSBox</c>, filling a plain view that carries the control's own
@@ -163,7 +148,7 @@ internal sealed partial class CocoaRadioButtonPeer : CocoaCheckBoxPeer, IRadioBu
 /// </para>
 /// </remarks>
 internal sealed partial class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
-  private readonly nint _box;
+  private nint _box;
 
   public CocoaGroupBoxPeer()
       : base(CocoaCanvasPeer.CreateFlippedView()) {
@@ -175,8 +160,18 @@ internal sealed partial class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPee
         ? 0
         : CocoaRuntime.SendRectInit(allocated, CocoaRuntime.sel_registerName("initWithFrame:"), new(0, 0, 1, 1));
 
-    if (_box != 0)
-      CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("addSubview:"), _box);
+    if (_box == 0)
+      return;
+
+    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("addSubview:"), _box);
+    CocoaLifetime.HandOver(_box);
+  }
+
+  /// <inheritdoc/>
+  public override void Dispose() {
+    _box = 0;
+    CocoaChildOrder.Forget(this.Handle);
+    base.Dispose();
   }
 
   /// <inheritdoc/>
@@ -187,12 +182,13 @@ internal sealed partial class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPee
       CocoaRuntime.SendRectVoidOnly(_box, CocoaRuntime.sel_registerName("setFrame:"), new(0, 0, bounds.Width, bounds.Height));
   }
 
-  /// <summary>The caption belongs to the box; the view behind it has nothing to say.</summary>
+  /// <summary>The caption belongs to the box; the view behind it has nothing to say. The marked letter is not
+  /// underlined: a box's title is plain text.</summary>
   public override void SetText(string text) {
     if (_box == 0)
       return;
 
-    var title = CocoaRuntime.NSString(text);
+    var title = CocoaRuntime.NSString(Drawing.Mnemonics.Strip(text));
     if (title == 0)
       return;
 
@@ -214,13 +210,15 @@ internal sealed partial class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPee
     if (this.Handle == 0 || ViewOf(child) is not { } view)
       return;
 
+    CocoaChildOrder.Follow(this.Handle, this.Owner);
     CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("addSubview:"), view);
   }
 
   /// <inheritdoc/>
-  /// <remarks>Bookkeeping only, and there is none: the child peer's own disposal takes its view out
-  /// of this one.</remarks>
-  public void RemoveChild(IControlPeer child) { }
+  public void RemoveChild(IControlPeer child) {
+    if (ViewOf(child) is { } view)
+      CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("removeFromSuperview"));
+  }
 
   /// <summary>The AppKit object behind a peer, whichever kind of peer it is.</summary>
   private static nint? ViewOf(IControlPeer child)
@@ -280,6 +278,16 @@ internal sealed unsafe partial class CocoaLinkLabelPeer : CocoaControlPeer, ILin
   /// <inheritdoc/>
   public event EventHandler? LinkActivated;
 
+  /// <inheritdoc/>
+  /// <remarks>A text field follows its link on a click only.</remarks>
+  private protected override bool ActOnKey(Keys key, bool repeated) {
+    if (key != Keys.Enter)
+      return false;
+
+    LinkActivated?.Invoke(this, EventArgs.Empty);
+    return true;
+  }
+
   private static nint Create() {
     EnsureClass();
     if (_class == 0)
@@ -321,17 +329,43 @@ internal sealed unsafe partial class CocoaLinkLabelPeer : CocoaControlPeer, ILin
         ClickedOnLinkPointer,
         "c@:@@Q");
 
+    // "c@:": a field that is selectable but not editable refuses the keyboard, and a link takes it.
+    CocoaRuntime.class_addMethod(
+        created,
+        CocoaRuntime.sel_registerName("acceptsFirstResponder"),
+        AcceptsFirstResponderPointer,
+        "c@:");
+
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;
   }
 
   [UnmanagedCallersOnly]
-  private static byte ClickedOnLink(nint self, nint selector, nint textView, nint link, nint index) {
-    if (!_links.TryGetValue(self, out var label))
-      return 0;
+  private static byte AcceptsFirstResponder(nint self, nint selector) {
+    try {
+      return _links.ContainsKey(self) ? (byte)1 : (byte)0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
 
-    label.LinkActivated?.Invoke(label, EventArgs.Empty);
-    return 1; // handled: the application's LinkClicked is the hook, not the platform's browser
+    return default;
+  }
+
+  [UnmanagedCallersOnly]
+  private static byte ClickedOnLink(nint self, nint selector, nint textView, nint link, nint index) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (!_links.TryGetValue(self, out var label))
+        return 0;
+
+      label.LinkActivated?.Invoke(label, EventArgs.Empty);
+      return 1; // handled: the application's LinkClicked is the hook, not the platform's browser
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 
   /// <inheritdoc/>
@@ -408,7 +442,7 @@ internal sealed unsafe partial class CocoaLinkLabelPeer : CocoaControlPeer, ILin
   /// <inheritdoc/>
   public override void Dispose() {
     if (this.Handle != 0)
-      _links.TryRemove(this.Handle, out _);
+      _links.TryRemove(new(this.Handle, this));
 
     base.Dispose();
   }

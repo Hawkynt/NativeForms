@@ -108,12 +108,19 @@ internal static class StartupHarness {
       // A scenario that crashes or never paints is reported and the others still run, so one broken
       // scenario does not hide the numbers of the rest; the exit code says 2 all the same.
       var command = Wrap(launcher, profile.Limits, identity.Uid, identity.Gid, exe, arguments);
+      var reference = Wrap(launcher, profile.Limits, identity.Uid, identity.Gid, probe, ["--scenario", StartupBudgets.Reference]);
       var runs = new List<IReadOnlyDictionary<string, double>>();
+      var references = new List<IReadOnlyDictionary<string, double>>();
       try {
+        // The reference alternates with the scenario, so both meet the machine in the same state.
         for (var run = 0; run <= options.Runs; ++run) {
+          var speed = RunOnce(reference, StartupBudgets.Reference);
           var report = RunOnce(command, scenario);
-          if (run > 0)
-            runs.Add(report);
+          if (run == 0)
+            continue;
+
+          references.Add(speed);
+          runs.Add(report);
         }
       } catch (StartupHarnessException e) {
         Console.Error.WriteLine($"startup: {e.Message}");
@@ -124,7 +131,10 @@ internal static class StartupHarness {
       var key = $"{scenario}/{options.Build}";
       var medians = Medians(runs);
       results.Add(new(key, runs, medians));
-      verdicts.AddRange(budgets.Check(profile, os, key, medians));
+      var referenceMs = Medians(references)["startup_ms"];
+      var slowness = StartupBudgets.Slowness(profile, os, options.Build, referenceMs);
+      Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{key}: reference work {referenceMs:0.#} ms, timing limit x{slowness:0.##}"));
+      verdicts.AddRange(budgets.Check(profile, os, key, medians, slowness));
     }
 
     var constrained = launcher != CgroupLauncher.None;

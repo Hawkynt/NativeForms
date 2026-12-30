@@ -57,6 +57,9 @@ public abstract class DropDownButtonBase : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
   /// <summary>The lazily created drop-down engine; only valid while the control is realized.</summary>
   private MenuDropDown Engine {
     get {
@@ -105,7 +108,7 @@ public abstract class DropDownButtonBase : OwnerDrawnControl {
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;
-    GlyphRenderer.DrawButtonFace(g, theme, new Rectangle(0, 0, this.Width - 1, this.Height - 1), string.Empty, this.Enabled);
+    GlyphRenderer.DrawButtonFace(g, theme, new Rectangle(0, 0, this.Width, this.Height), string.Empty, this.Enabled);
 
     var textColor = this.Enabled ? theme.ControlText : theme.DisabledText;
     var content = new Rectangle(0, 0, this.Width - ArrowZoneWidth, this.Height);

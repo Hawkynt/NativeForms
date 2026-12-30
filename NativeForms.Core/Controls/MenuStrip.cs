@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -16,11 +17,11 @@ namespace Hawkynt.NativeForms;
 /// The bar is owner-drawn on every backend for now; the native menu bar mapping (Win32 <c>HMENU</c>,
 /// <c>GtkMenuBar</c>, <c>NSMenu</c>) is tracked in <c>docs/PRD.md</c> §7.6. Shortcuts and
 /// Alt+mnemonics are dispatched form-wide through the owning form's dialog-key chain, which every
-/// focused owner-drawn surface feeds — the form finds its menu strips and routes chords into
-/// <see cref="ProcessShortcut"/> and Alt+letter into <see cref="OpenMnemonic"/>. Keys held inside
-/// native widgets (text boxes) cannot be previewed yet, so shortcuts don't fire from there.
+/// focused owner-drawn surface and native widget feeds — the form finds its menu strips and routes chords into
+/// <see cref="ProcessShortcut"/> and Alt+letter into <see cref="OpenMnemonic"/>.
 /// </remarks>
-public class MenuStrip : OwnerDrawnControl {
+[DesignerCategory("Menus and navigation")]
+public partial class MenuStrip : ToolStripBase {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.MenuBar;
 
@@ -32,25 +33,72 @@ public class MenuStrip : OwnerDrawnControl {
   private int _openIndex = -1;
   private int _pressedCommand = -1;
 
-  /// <summary>Cached per-item pixel widths, index-aligned with <see cref="Items"/>; 0 marks an
+  /// <summary>The control that had the focus before the bar took it for a menu, which gets it back after.</summary>
+  private Control? _focusReturn;
+
+  /// <summary>Cached size per item, index-aligned with <see cref="ToolStripBase.Items"/>; width 0 marks an
   /// unmeasured slot. Invalidated by the Items.Changed hook, by (un)realization and by a theme
   /// font swap, so per-event hit-testing stops re-measuring text natively on every mouse move.</summary>
-  private int[]? _itemWidths;
+  private Size[]? _itemSizes;
 
   /// <summary>The theme font the cache was measured with; a different snapshot voids it.</summary>
   private Font _measuredFont;
 
+  /// <inheritdoc cref="Control.AutoSize"/>
+  /// <remarks>On by default, as in Windows Forms: the bar grows to one line of items; off, it keeps the height it is given.</remarks>
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
+  }
+
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <summary>The strip grows to its row of items itself, on realization and on theme and font
+  /// changes; the container's auto-size pass leaves it alone.</summary>
+  internal override bool SizesItself => true;
+
+  /// <inheritdoc/>
+  private protected override void OnAutoSizeSwitched() => this.GrowToContentHeight();
+
+  /// <inheritdoc/>
+  internal override Rectangle ItemBounds(ToolStripItem item) {
+    var index = this.Items.IndexOf(item);
+    return index < 0 || !item.Available ? Rectangle.Empty : this.ItemSlot(index, item);
+  }
+
+  /// <summary>A menu bar creates a <see cref="ToolStripMenuItem"/>, or a <see cref="ToolStripSeparator"/> for the text <c>"-"</c>, as in Windows Forms.</summary>
+  /// <inheritdoc/>
+  protected internal override ToolStripItem CreateDefaultItem(string? text, IImage? image, EventHandler? onClick)
+    => ToolStripItemFactory.CreateMenuItem(text, image, onClick);
+
   /// <summary>Creates an empty menu bar.</summary>
   public MenuStrip() {
-    this.Items = new();
+    this.AutoSize = true;
     this.Items.Changed += (_, _) => {
-      _itemWidths = null;
+      _itemSizes = null;
+      if (!_measuring) // a MeasureItem handler that changes its item has the next pass measure it again, not this one
+        this.GrowToContentHeight();
       this.Invalidate();
     };
   }
 
-  /// <summary>The top-level items. Mutating the collection (or any item in it) repaints the bar.</summary>
-  public ToolStripItemCollection Items { get; }
+  /// <summary>
+  /// The icons items without their own <see cref="ToolStripItem.ImageList"/> take their
+  /// <see cref="ToolStripItem.ImageIndex"/>/<see cref="ToolStripItem.ImageKey"/> from, as in Windows Forms,
+  /// or <see langword="null"/>. Kept on <see cref="ToolStripBase.Items"/>, so the strip carries no extra field.
+  /// </summary>
+  public ImageList? ImageList {
+    get => this.Items.ImageList;
+    set {
+      this.BindImageListAnimation(this.Items.ImageList, value);
+      this.Items.ImageList = value;
+    }
+  }
 
   /// <summary>The index of the top-level item whose drop-down is open, or -1.</summary>
   public int OpenIndex => _openIndex;
@@ -69,14 +117,43 @@ public class MenuStrip : OwnerDrawnControl {
   protected override bool IsInputKey(Keys keyData)
       => _dropDown is { IsOpen: true }
           ? keyData is Keys.Enter or Keys.Escape or Keys.Tab
-          : keyData == Keys.Enter && _hoverIndex >= 0;
+          : _hoverIndex >= 0 && (keyData == Keys.Enter || this.HoveredItem?.IsInputKey(keyData) == true);
+
+  /// <summary>The top-level item the keyboard is on, or <see langword="null"/>.</summary>
+  private ToolStripItem? HoveredItem => _hoverIndex >= 0 && _hoverIndex < this.Items.Count ? this.Items[_hoverIndex] : null;
+
+  /// <summary>The highlighted top-level item: the one whose menu is open, else the one the pointer or the keyboard is on.</summary>
+  internal override ToolStripItem? SelectedItem => _openIndex >= 0 && _openIndex < this.Items.Count ? this.Items[_openIndex] : this.HoveredItem;
+
+  /// <inheritdoc/>
+  internal override void SelectItem(ToolStripItem item) {
+    var index = this.Items.IndexOf(item);
+    if (index < 0 || !item.Available)
+      return;
+
+    this.MoveHighlight(index, _openIndex);
+    this.Invalidate();
+  }
+
+  /// <summary>Sets the hovered and the open item; when that changes the highlighted one, both items hear it.</summary>
+  private void MoveHighlight(int hover, int open) {
+    var old = this.SelectedItem;
+    _hoverIndex = hover;
+    _openIndex = open;
+    var now = this.SelectedItem;
+    if (ReferenceEquals(old, now))
+      return;
+
+    old?.RaiseSelectedChanged();
+    now?.RaiseSelectedChanged();
+  }
 
   /// <summary>
   /// Dispatches a shortcut chord (for example <c>Keys.Control | Keys.S</c>) to the first enabled,
   /// visible menu item registered for it, searching the whole item tree. Returns whether one fired.
   /// </summary>
   internal bool ProcessShortcut(Keys keyData)
-      => keyData != Keys.None && (keyData & Keys.KeyCode) != Keys.None && DispatchShortcut(this.Items, keyData);
+      => keyData != Keys.None && (keyData & Keys.KeyCode) != Keys.None && this.DispatchShortcut(this.Items, keyData);
 
   /// <summary>
   /// Activates the top-level item whose mnemonic matches <paramref name="mnemonic"/> (uppercased) —
@@ -88,16 +165,37 @@ public class MenuStrip : OwnerDrawnControl {
     if (index < 0)
       return false;
 
-    this.Focus();
-    this.Activate(index);
+    this.TakeFocus();
+    if (!this.Items[index].ProcessMnemonic(mnemonic))
+      this.Activate(index);
     return true;
+  }
+
+  /// <summary>
+  /// F10 on the form whose main menu this is: focuses the bar and opens the first visible, enabled menu.
+  /// Returns whether there was one.
+  /// </summary>
+  internal bool OpenFirstMenu() {
+    if (!this.Visible || !this.Enabled)
+      return false;
+
+    for (var i = 0; i < this.Items.Count; ++i) {
+      if (this.Items[i] is not ToolStripDropDownItem { Visible: true, Enabled: true, HasDropDownItems: true })
+        continue;
+
+      this.TakeFocus();
+      this.OpenDropDown(i);
+      return true;
+    }
+
+    return false;
   }
 
   /// <summary>The visible, enabled top-level item whose mnemonic is <paramref name="upper"/>, or -1.</summary>
   private int MnemonicItem(char upper) {
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
-      if (item.Visible && item.Enabled && item.MnemonicIndex >= 0 && char.ToUpperInvariant(item.DisplayText[item.MnemonicIndex]) == upper)
+      if (item.Available && item.Enabled && item.MnemonicIndex >= 0 && char.ToUpperInvariant(item.DisplayText[item.MnemonicIndex]) == upper)
         return i;
     }
 
@@ -106,7 +204,7 @@ public class MenuStrip : OwnerDrawnControl {
 
   /// <summary>Whether the item at <paramref name="index"/> is a command on the bar: a menu item with no drop-down of its own.</summary>
   private bool IsCommand(int index)
-      => index >= 0 && index < this.Items.Count && this.Items[index] is ToolStripMenuItem { HasDropDownItems: false };
+      => index >= 0 && index < this.Items.Count && this.Items[index] is ToolStripMenuItem { CanOpenDropDown: false };
 
   /// <summary>Opens the item's menu, or — for a command on the bar — closes any open menu and runs it.</summary>
   private void Activate(int index) {
@@ -116,7 +214,24 @@ public class MenuStrip : OwnerDrawnControl {
     }
 
     this.CloseDropDown();
+    this.RaiseItemClicked(this.Items[index]);
     this.Items[index].PerformClick();
+    this.EndFocusedInteraction();
+  }
+
+  /// <summary>Focuses the bar for a menu interaction, remembering the control that had the focus to give it back after.</summary>
+  private void TakeFocus() {
+    if (!this.Focused && this.FindForm()?.ActiveControl is { } active && !ReferenceEquals(active, this))
+      _focusReturn = active;
+
+    this.Focus();
+  }
+
+  /// <inheritdoc/>
+  private protected override Control? ReleaseFocusReturn() {
+    var control = _focusReturn;
+    _focusReturn = null;
+    return control;
   }
 
   /// <summary>Opens the drop-down of the item at <paramref name="index"/> below the bar.</summary>
@@ -124,28 +239,84 @@ public class MenuStrip : OwnerDrawnControl {
     if (index < 0 || index >= this.Items.Count || this.Backend is null)
       return;
 
-    if (this.Items[index] is not ToolStripDropDownItem { HasDropDownItems: true } item || !item.Enabled)
+    if (this.Items[index] is not ToolStripDropDownItem { CanOpenDropDown: true } item || !item.Enabled)
       return;
 
-    // Open first: switching menus re-enters Closed (which resets the open index) via CloseAll.
-    this.Engine.Open(item.DropDownItems, this.PointToScreen(new(this.ItemLeft(index), this.Height)));
-    _openIndex = index;
+    // Open first: switching menus re-enters Closed (which resets the open index) via CloseAll. The
+    // bar stays in menu mode through the switch, so it reports no deactivation in between.
+    var wasActive = _openIndex >= 0;
+    _switching = wasActive;
+    bool opened;
+    try {
+      var direction = item.DropDownDirection;
+      opened = this.Engine.Open(item.DropDown, this.PointToScreen(DropDownAnchor(this.ItemSlot(index, item), direction)), direction: direction);
+    } finally {
+      _switching = false;
+    }
+
+    if (opened) {
+      this.MoveHighlight(_hoverIndex, index);
+      if (!wasActive)
+        this.OnMenuActivate(EventArgs.Empty);
+    } else if (wasActive) {
+      this.OnMenuDeactivate(EventArgs.Empty); // the menu it replaced closed, and nothing took its place
+      this.EndFocusedInteraction();
+    }
+
     this.Invalidate();
   }
 
-  /// <summary>Closes the open drop-down cascade, if any.</summary>
-  public void CloseDropDown() => _dropDown?.CloseAll();
+  /// <summary>Closes the open drop-down cascade, if any, unless the drop-down keeps itself open.</summary>
+  public void CloseDropDown() => _dropDown?.CloseAll(ToolStripDropDownCloseReason.CloseCalled);
+
+  /// <summary>Set while one top-level menu replaces another, so the close in between is no deactivation.</summary>
+  private bool _switching;
+
+  /// <summary>Set while an item's <see cref="ToolStripMenuItem.MeasureItem"/> runs.</summary>
+  private bool _measuring;
+
+  /// <summary>Raised when the bar enters menu mode: the first of its drop-downs opens.</summary>
+  public event EventHandler? MenuActivate;
+
+  /// <summary>Raised when the bar leaves menu mode: its open drop-down closed and none replaced it.</summary>
+  public event EventHandler? MenuDeactivate;
+
+  /// <summary>Raises <see cref="MenuActivate"/>.</summary>
+  protected virtual void OnMenuActivate(EventArgs e) => this.MenuActivate?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="MenuDeactivate"/>.</summary>
+  protected virtual void OnMenuDeactivate(EventArgs e) => this.MenuDeactivate?.Invoke(this, e);
 
   /// <summary>The Windows Forms default of 200×24.</summary>
   protected override Size DefaultSize => new(200, 24);
 
-  /// <summary>One text line plus the padding above and below it.</summary>
-  private protected override int MinimumContentHeight
-      => (this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + 8;
+  /// <summary>One text line plus the room above and below it and the bar's padding, or more for an item with a taller font or one the application measures taller.</summary>
+  private protected override int MinimumContentHeight {
+    get {
+      if (!this.AutoSize)
+        return 0;
+
+      var height = this.LineHeight(this.Theme.DefaultFont);
+      for (var i = 0; i < this.Items.Count; ++i)
+        if (this.Items[i] is { Available: true } item && (item.Font is not null || item is ToolStripMenuItem { OwnerDraw: true }))
+          height = Math.Max(height, this.ItemSize(i, item).Height);
+
+      return height + this.RowMargin(0) + this.Padding.Vertical;
+    }
+  }
+
+  /// <summary>The height a caption in <paramref name="font"/> needs on the bar.</summary>
+  private int LineHeight(Font font) => (this.Backend?.MeasureText("Ag", font).Height ?? 0) + (this.IsWindowsForms ? 4 : 8);
+
+  /// <inheritdoc/>
+  private protected override void OnStripLayoutChanged() {
+    _itemSizes = null; // the spacing counts in an item's height
+    base.OnStripLayoutChanged();
+  }
 
   private protected override void OnRealized(IControlPeer peer) {
+    _itemSizes = null; // measurements now come from the live backend
     base.OnRealized(peer);
-    _itemWidths = null; // measurements now come from the live backend
   }
 
   private protected override void OnUnrealized() {
@@ -153,7 +324,8 @@ public class MenuStrip : OwnerDrawnControl {
     _dropDown?.CloseAll();
     _dropDown = null;
     _openIndex = -1;
-    _itemWidths = null;
+    _itemSizes = null;
+    _focusReturn = null;
   }
 
   /// <summary>The lazily created drop-down engine, wired to reset the bar state on close.</summary>
@@ -163,8 +335,13 @@ public class MenuStrip : OwnerDrawnControl {
       if (engine is null) {
         _dropDown = engine = new(this.Backend!, this.Theme);
         engine.Closed += (_, _) => {
-          _openIndex = -1;
+          var wasActive = _openIndex >= 0;
+          this.MoveHighlight(_hoverIndex, -1);
           this.Invalidate();
+          if (wasActive && !_switching) {
+            this.OnMenuDeactivate(EventArgs.Empty);
+            this.EndFocusedInteraction();
+          }
         };
         engine.BarMove = this.OnBarMove;
       }
@@ -180,32 +357,66 @@ public class MenuStrip : OwnerDrawnControl {
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;
-    g.FillRectangle(theme.ControlBackground, new(0, 0, this.Width, this.Height));
+    var renderer = this.Renderer;
+    var args = ToolStrip.RenderArguments.Shared;
+    var full = new Rectangle(0, 0, this.Width, this.Height);
+    var strip = args.Strip;
+    strip.Graphics = g;
+    strip.Theme = theme;
+    strip.ToolStrip = this;
+    strip.AffectedBounds = full;
+    strip.BackColor = theme.ControlBackground;
+    renderer.DrawToolStripBackground(strip);
+    this.PaintBackgroundImage(g, full, e.ClipRectangle);
+    this.PaintMdiGlyphs(g, theme);
 
-    var x = 0;
+    var padding = this.Padding;
+    var x = this.ItemsLeft;
+    var rowHeight = Math.Max(0, this.Height - padding.Vertical);
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
-      if (!item.Visible)
+      if (!item.Available)
         continue;
 
       var width = this.ItemWidth(i, item);
-      var rect = new Rectangle(x, 0, width, this.Height);
-      var active = i == _openIndex || (i == _hoverIndex && item.Enabled);
-      if (active)
-        GlyphRenderer.FillSelection(g, theme, rect);
+      var margin = item.Margin;
+      var rect = new Rectangle(x + margin.Left, padding.Top + margin.Top, width, Math.Max(0, rowHeight - margin.Vertical));
+      var open = i == _openIndex;
+      var active = open || (i == _hoverIndex && item.Enabled);
+      x += width + margin.Horizontal;
+      item.PaintBackgroundImage(g, rect, this.Backend);
+      if (item is ToolStripMenuItem { OwnerDraw: true } drawn) {
+        drawn.PaintOwnerDrawn(g, theme, i, rect, active);
+        continue;
+      }
 
-      var textColor = !item.Enabled ? theme.DisabledText : active ? theme.SelectionText : theme.ControlText;
-      var textRect = new Rectangle(x + ItemPadding, 0, width - (2 * ItemPadding), this.Height);
-      ToolStripRenderer.PaintMnemonicText(g, theme.DefaultFont, textColor, item, textRect);
-      x += width;
+      var background = args.Item;
+      StatusStrip.FillItemArgs(background, g, theme, this, item, rect);
+      background.Selected = active;
+      background.Pressed = open;
+      renderer.DrawMenuItemBackground(background);
+
+      var text = args.Text;
+      StatusStrip.FillItemArgs(text, g, theme, this, item, rect);
+      text.Selected = active;
+      text.Pressed = open;
+      text.Text = item.DisplayText;
+      text.TextFont = item.Font ?? theme.DefaultFont;
+      text.TextColor = !item.Enabled ? theme.DisabledText : active ? theme.SelectionText : theme.ControlText;
+      text.TextDirection = ToolStripTextDirection.Horizontal;
+      text.TextFormat = TextFormatFlags.VerticalCenter | TextFormatFlags.Left;
+      text.TextRectangle = new(rect.X + ItemPadding, rect.Y, width - (2 * ItemPadding), rect.Height);
+      renderer.DrawItemText(text);
     }
+
+    renderer.DrawToolStripBorder(strip);
   }
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
     base.OnMouseDown(e);
-    this.Focus();
-    if (e.Button != MouseButtons.Left)
+    this.TakeFocus();
+    if (this.HandleMdiMouseDown(e) || e.Button != MouseButtons.Left)
       return;
 
     var index = this.ItemAt(e.X);
@@ -226,6 +437,9 @@ public class MenuStrip : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
     base.OnMouseUp(e);
+    if (this.HandleMdiMouseUp(e))
+      return;
+
     var pressed = _pressedCommand;
     _pressedCommand = -1;
     if (pressed >= 0 && e.Button == MouseButtons.Left && e.Y >= 0 && e.Y < this.Height && this.ItemAt(e.X) == pressed)
@@ -255,7 +469,7 @@ public class MenuStrip : OwnerDrawnControl {
     if (index == _hoverIndex)
       return;
 
-    _hoverIndex = index;
+    this.MoveHighlight(index, _openIndex);
     this.Invalidate();
 
     // The classic menu gesture: while a menu is open, sliding along the bar switches it live.
@@ -269,7 +483,7 @@ public class MenuStrip : OwnerDrawnControl {
     if (_hoverIndex < 0)
       return;
 
-    _hoverIndex = -1;
+    this.MoveHighlight(-1, _openIndex);
     this.Invalidate();
   }
 
@@ -289,6 +503,12 @@ public class MenuStrip : OwnerDrawnControl {
         e.Handled = true;
       }
 
+      return;
+    }
+
+    // The item the keyboard is on sees the key first and may keep it, or claim it as its own input.
+    if (this.HoveredItem is { } hovered && (hovered.ProcessDialogKey(e.KeyData) || hovered.IsInputKey(e.KeyData))) {
+      e.Handled = true;
       return;
     }
 
@@ -344,7 +564,8 @@ public class MenuStrip : OwnerDrawnControl {
     if (index < 0)
       return;
 
-    this.Activate(index);
+    if (!this.Items[index].ProcessMnemonic(e.KeyChar))
+      this.Activate(index);
     e.Handled = true;
   }
 
@@ -354,7 +575,7 @@ public class MenuStrip : OwnerDrawnControl {
     if (next == _hoverIndex)
       return;
 
-    _hoverIndex = next;
+    this.MoveHighlight(next, _openIndex);
     this.Invalidate();
   }
 
@@ -367,7 +588,7 @@ public class MenuStrip : OwnerDrawnControl {
     var index = start;
     for (var step = 0; step < count; ++step) {
       index = ((index + direction) % count + count) % count;
-      if (this.Items[index].Visible)
+      if (this.Items[index].Available)
         return index;
     }
 
@@ -376,37 +597,77 @@ public class MenuStrip : OwnerDrawnControl {
 
   /// <summary>The pixel width of the top-level item at <paramref name="index"/>, from the cache
   /// when it is warm, measured (and cached) otherwise.</summary>
-  private int ItemWidth(int index, ToolStripItem item) {
+  private int ItemWidth(int index, ToolStripItem item) => this.ItemSize(index, item).Width;
+
+  /// <summary>As <see cref="ItemWidth"/>, with the height the item needs.</summary>
+  private Size ItemSize(int index, ToolStripItem item) {
     var font = this.Theme.DefaultFont;
-    var cache = _itemWidths;
+    var cache = _itemSizes;
     if (cache is null || cache.Length != this.Items.Count || _measuredFont != font) {
-      _itemWidths = cache = new int[this.Items.Count];
+      _itemSizes = cache = new Size[this.Items.Count];
       _measuredFont = font;
     }
 
-    var width = cache[index];
-    if (width == 0)
-      cache[index] = width = this.MeasureItemWidth(item);
+    var size = cache[index];
+    if (size.Width == 0)
+      cache[index] = size = this.MeasureItem(index, item);
 
-    return width;
+    return size;
   }
 
   /// <summary>Measures one top-level item: padded caption plus an optional icon.</summary>
-  private int MeasureItemWidth(ToolStripItem item) {
+  private Size MeasureItem(int index, ToolStripItem item) {
+    var height = this.LineHeight(item.Font ?? this.Theme.DefaultFont);
+    if (!item.AutoSize && item.Size.Width > 0)
+      return new(item.Size.Width, height);
+
     var width = (2 * ItemPadding) + this.MeasureItemText(item);
     if (item.HasIcon)
       width += 20;
 
-    return width;
+    if (item is not ToolStripMenuItem { OwnerDraw: true } drawn || this.Backend is not { } backend)
+      return new(width, height);
+
+    IBitmapSurface? surface = null;
+    var outer = _measuring;
+    _measuring = true;
+    try {
+      var size = drawn.MeasureOwnerDrawn(backend, ref surface, this.Theme, index, new(width - (2 * ItemPadding), height));
+      return new((2 * ItemPadding) + size.Width, size.Height);
+    } finally {
+      _measuring = outer;
+      surface?.Dispose();
+    }
   }
 
-  /// <summary>The x-offset of the visible item at <paramref name="index"/>.</summary>
+  /// <summary>Where the first top-level item starts: within the padding, after a maximized child's window icon.</summary>
+  private int ItemsLeft => this.MdiLeadingWidth + this.Padding.Left;
+
+  /// <summary>The top-level item's box on the bar: its offset and width, the bar's height within its padding, less its margin.</summary>
+  private Rectangle ItemSlot(int index, ToolStripItem item) {
+    var (padding, margin) = (this.Padding, item.Margin);
+    return new(this.ItemLeft(index) + margin.Left, padding.Top + margin.Top, this.ItemWidth(index, item), Math.Max(0, this.Height - padding.Vertical - margin.Vertical));
+  }
+
+  /// <inheritdoc/>
+  internal override void ShowItemDropDown(ToolStripDropDownItem item) => this.OpenDropDown(this.Items.IndexOf(item));
+
+  /// <inheritdoc/>
+  internal override Point DropDownLocationOf(ToolStripDropDownItem item) {
+    var index = this.Items.IndexOf(item);
+    if (index < 0 || this.Backend is null)
+      return Point.Empty;
+
+    return this.PointToScreen(DropDownOrigin(this.ItemSlot(index, item), item.DropDownDirection, this.Engine.ComputeSize(item.DropDownItems)));
+  }
+
+  /// <summary>The x-offset of the visible item at <paramref name="index"/>, before its margin.</summary>
   private int ItemLeft(int index) {
-    var x = 0;
+    var x = this.ItemsLeft;
     for (var i = 0; i < index; ++i) {
       var item = this.Items[i];
-      if (item.Visible)
-        x += this.ItemWidth(i, item);
+      if (item.Available)
+        x += this.ItemWidth(i, item) + item.Margin.Horizontal;
     }
 
     return x;
@@ -414,17 +675,19 @@ public class MenuStrip : OwnerDrawnControl {
 
   /// <summary>The index of the visible item under x-coordinate <paramref name="x"/>, or -1.</summary>
   private int ItemAt(int x) {
-    var left = 0;
+    var left = this.ItemsLeft;
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
-      if (!item.Visible)
+      if (!item.Available)
         continue;
 
       var width = this.ItemWidth(i, item);
+      var margin = item.Margin;
+      left += margin.Left;
       if (x >= left && x < left + width)
         return i;
 
-      left += width;
+      left += width + margin.Right;
     }
 
     return -1;
@@ -432,23 +695,11 @@ public class MenuStrip : OwnerDrawnControl {
 
   /// <summary>Measures an item's caption with the backend's text engine (falls back to zero before realization).</summary>
   private int MeasureItemText(ToolStripItem item)
-      => this.Backend?.MeasureText(item.DisplayText, this.Theme.DefaultFont).Width ?? 0;
+      => this.Backend?.MeasureText(item.DisplayText, item.Font ?? this.Theme.DefaultFont).Width ?? 0;
 
-  /// <summary>Depth-first shortcut dispatch over an item tree.</summary>
-  private static bool DispatchShortcut(ToolStripItemCollection items, Keys keyData) {
-    for (var i = 0; i < items.Count; ++i) {
-      if (items[i] is not ToolStripMenuItem item || !item.Visible)
-        continue;
-
-      if (item.ShortcutKeys == keyData && item.Enabled) {
-        item.PerformClick();
-        return true;
-      }
-
-      if (item.HasDropDownItems && DispatchShortcut(item.DropDownItems, keyData))
-        return true;
-    }
-
-    return false;
+  /// <summary>Depth-first shortcut dispatch over an item tree, through each item's <see cref="ToolStripItem.ProcessCmdKey"/>.</summary>
+  private bool DispatchShortcut(ToolStripItemCollection items, Keys keyData) {
+    var m = Message.Create(this.Handle, (keyData & Keys.Alt) != 0 ? 0x0104 : 0x0100, (nint)(int)(keyData & Keys.KeyCode), 0);
+    return ToolStripItem.DispatchCmdKey(items, ref m, keyData);
   }
 }

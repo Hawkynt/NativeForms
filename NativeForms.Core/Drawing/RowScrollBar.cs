@@ -3,7 +3,8 @@ using System.Drawing;
 namespace Hawkynt.NativeForms.Drawing;
 
 /// <summary>
-/// The vertical scrollbar a row-based owner-drawn list paints down its own right edge.
+/// The scrollbar a row-based owner-drawn list paints down its own right edge, or, built horizontal,
+/// along its bottom edge (a multi-column list scrolls in columns, a wide one in steps of pixels).
 /// </summary>
 /// <remarks>
 /// <see cref="ScrollBarRenderer"/> already knows how a scrollbar is shaped; what it does not know is
@@ -19,7 +20,7 @@ namespace Hawkynt.NativeForms.Drawing;
 /// beside grids.
 /// </para>
 /// </remarks>
-internal sealed class RowScrollBar {
+internal sealed class RowScrollBar(bool vertical = true) {
   private bool _dragging;
   private int _grabOffset;
 
@@ -40,12 +41,19 @@ internal sealed class RowScrollBar {
   public static Rectangle StripOf(ITheme theme, int width, int top, int height)
       => new(width - theme.ScrollBarSize, top, theme.ScrollBarSize, Math.Max(0, height - top));
 
+  /// <summary>
+  /// The strip a horizontal bar occupies: the bottom edge, short of <paramref name="rightInset"/>
+  /// so it leaves the corner under a vertical bar free.
+  /// </summary>
+  public static Rectangle BottomStripOf(ITheme theme, int width, int height, int rightInset)
+      => new(0, height - theme.ScrollBarSize, Math.Max(0, width - rightInset), theme.ScrollBarSize);
+
   public void Paint(IGraphics g, ITheme theme, Rectangle strip, int rowCount, int visibleRows, int position)
       => ScrollBarRenderer.Paint(
           g,
           theme,
           strip,
-          vertical: true,
+          vertical,
           0,
           Math.Max(0, rowCount - 1),
           position,
@@ -62,14 +70,15 @@ internal sealed class RowScrollBar {
 
     var maximum = Math.Max(0, rowCount - 1);
     var page = Math.Max(1, visibleRows);
-    switch (ScrollBarRenderer.HitTest(strip, vertical: true, 0, maximum, position, page, location)) {
+    switch (ScrollBarRenderer.HitTest(strip, vertical, 0, maximum, position, page, location)) {
       case ScrollBarPart.DecreaseArrow: return position - 1;
       case ScrollBarPart.IncreaseArrow: return position + 1;
       case ScrollBarPart.DecreaseChannel: return position - page;
       case ScrollBarPart.IncreaseChannel: return position + page;
       case ScrollBarPart.Thumb:
         _dragging = true;
-        _grabOffset = location.Y - ScrollBarRenderer.ThumbRect(strip, vertical: true, 0, maximum, position, page).Y;
+        var thumb = ScrollBarRenderer.ThumbRect(strip, vertical, 0, maximum, position, page);
+        _grabOffset = vertical ? location.Y - thumb.Y : location.X - thumb.X;
         return position;
 
       default: return -1;
@@ -77,11 +86,15 @@ internal sealed class RowScrollBar {
   }
 
   /// <summary>Scrubs a thumb drag to the pointer, mapping pixels back onto a row.</summary>
-  public int Drag(Rectangle strip, int rowCount, int visibleRows, int y) {
+  /// <param name="strip">The bar's strip.</param>
+  /// <param name="rowCount">The rows (or columns, or steps) there are.</param>
+  /// <param name="visibleRows">How many of them fit.</param>
+  /// <param name="coordinate">The pointer along the bar: y for a vertical bar, x for a horizontal one.</param>
+  public int Drag(Rectangle strip, int rowCount, int visibleRows, int coordinate) {
     var maximum = Math.Max(0, rowCount - 1);
     var page = Math.Max(1, visibleRows);
-    var track = ScrollBarRenderer.TrackRect(strip, vertical: true);
-    return ScrollBarRenderer.ValueFromThumbOffset(strip, vertical: true, 0, maximum, page, y - _grabOffset - track.Y);
+    var track = ScrollBarRenderer.TrackRect(strip, vertical);
+    return ScrollBarRenderer.ValueFromThumbOffset(strip, vertical, 0, maximum, page, coordinate - _grabOffset - (vertical ? track.Y : track.X));
   }
 
   public void Release() => _dragging = false;

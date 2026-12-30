@@ -91,7 +91,7 @@ reflection-free two-way `PropertyBinding<T>` live in `Hawkynt.NativeForms.Compon
 
 ## 🖼️ Screenshots
 
-Explore all 18 tabs in `NativeForms.Demo`, in the order they appear in the app. The demo's
+Explore all 19 tabs in `NativeForms.Demo`, in the order they appear in the app. The demo's
 `--autopilot` walkthrough captured these on Linux with GTK. Click any image for the full view.
 
 | | | |
@@ -102,6 +102,8 @@ Explore all 18 tabs in `NativeForms.Demo`, in the order they appear in the app. 
 | ![Context menus and attach points](docs/screenshots/19-menus.png)<br>**Menus** | ![Toolbars with hosted controls](docs/screenshots/20-toolbars.png)<br>**Tools** | ![Day shading, blocked dates and time pickers](docs/screenshots/21-datetime.png)<br>**Date/Time** |
 | ![PictureBox sizing and transparency](docs/screenshots/24-images.png)<br>**Images** | ![Navigation rail, chips and notifications](docs/screenshots/28-widgets.png)<br>**Widgets** | ![Property grid and code editor](docs/screenshots/29-editors.png)<br>**Editors** |
 | ![Native and themed controls side by side](docs/screenshots/30-native.png)<br>**Native** | ![Embedded page in WebKitGTK](docs/screenshots/31-web.png)<br>**Web** | ![GraphView pipeline with connected ports](docs/screenshots/32-diagram.png)<br>**Diagram** |
+| ![MDI child forms tiled in a workspace](docs/screenshots/33-mdi.png)<br>**MDI** | ![Two-page invoice in the print preview](docs/screenshots/34-print.png)<br>**Print** | ![Line, stacked column, donut and candlestick charts](docs/screenshots/35-charts.png)<br>**Charts** |
+| ![Ten comparison chart types in one page](docs/screenshots/36-chart-types.png)<br>**Chart types** | ![A network diagram beside the list of diagram types](docs/screenshots/37-diagrams.png)<br>**Diagrams** | |
 
 See the [colour mixer](docs/screenshots/25-colorpicker-mixer.png), [docking overlays](docs/screenshots/docking-drag.png),
 [month scheduler](docs/screenshots/calendar-month.png), [modal dialog](docs/screenshots/messagebox.png)
@@ -153,16 +155,16 @@ Families are listed alphabetically, and so are the controls inside each one.
 
 | Family | Controls (each links to its reference page) |
 |---|---|
-| App shell & notifications | [`InfoBar`](docs/controls/infobar.md) (inline banner) · [`NavigationView`](docs/controls/navigationview.md) (collapsible side rail, overlay pane modes) · [`SegmentedControl`](docs/controls/segmentedcontrol.md) · [`Toast`](docs/controls/infobar.md#toast) (transient corner notification) |
+| App shell & notifications | [`ErrorProvider`](docs/controls/errorprovider.md) (validation icon beside a control) · [`InfoBar`](docs/controls/infobar.md) (inline banner) · [`NavigationView`](docs/controls/navigationview.md) (collapsible side rail, overlay pane modes) · [`SegmentedControl`](docs/controls/segmentedcontrol.md) · [`Toast`](docs/controls/infobar.md#toast) (transient corner notification) |
 | Buttons & toggles | [`Button`](docs/controls/button.md) · [`CheckBox`](docs/controls/checkbox.md) · [`ColorPicker`](docs/controls/colorpicker.md) (SV/wheel mixer, RGB·HSL·HSV·CMYK tabs, eyedropper) · [`GridPicker`](docs/controls/gridpicker.md) (Office table-size chooser) · [`LinkLabel`](docs/controls/linklabel.md) · [`RadioButton`](docs/controls/radiobutton.md) · [`SplitButton` / `DropDownButton`](docs/controls/splitbutton.md) · [`ToggleSwitch`](docs/controls/toggleswitch.md) |
-| Containers & layout | [`Accordion`](docs/controls/accordion.md) · [`Backstage`](docs/controls/backstage.md) (ribbon File button, full-window page) · [`DockPanel`](docs/controls/dockpanel.md) (float, auto-hide, drag back to re-dock) · [`Expander`](docs/controls/expander.md) · [`FlowLayoutPanel`](docs/controls/flowlayoutpanel.md) · [`GroupBox`](docs/controls/groupbox.md) · [`Panel`](docs/controls/panel.md) (AutoScroll) · [`Ribbon`](docs/controls/ribbon.md) · [`SplitContainer`](docs/controls/splitcontainer.md) · [`TabControl`](docs/controls/tabcontrol.md) · [`TableLayoutPanel`](docs/controls/tablelayoutpanel.md) · [`ZoomPanel`](docs/controls/zoompanel.md) (wheel-zoom / drag-pan canvas) |
+| Containers & layout | [`Accordion`](docs/controls/accordion.md) · [`Backstage`](docs/controls/backstage.md) (ribbon File button, full-window page) · [`DockPanel`](docs/controls/dockpanel.md) (float, auto-hide, drag back to re-dock) · [`Expander`](docs/controls/expander.md) · [`FlowLayoutPanel`](docs/controls/flowlayoutpanel.md) · [`GroupBox`](docs/controls/groupbox.md) · [`Panel`](docs/controls/panel.md) (AutoScroll) · [`Ribbon`](docs/controls/ribbon.md) · [`SplitContainer`](docs/controls/splitcontainer.md) · [`Splitter`](docs/controls/splitter.md) (docked bar resizing its neighbour) · [`TabControl`](docs/controls/tabcontrol.md) · [`TableLayoutPanel`](docs/controls/tablelayoutpanel.md) · [`ZoomPanel`](docs/controls/zoompanel.md) (wheel-zoom / drag-pan canvas) |
 | Data grid | [`DataGridView`](docs/controls/datagridview.md) — virtualized, 15 column kinds, editing, sorting, frozen columns, reorder, merged rows, clipboard copy/paste |
 | Diagrams | [`GraphView`](docs/controls/graphview.md) (nodes, typed ports, edges drawn by drag, groups, zoom/pan, minimap, path highlighting, pluggable layout) |
 | Editors & inspectors | [`CodeTextBox`](docs/controls/codetextbox.md) (gutter, tokenizer, completion list with kind glyphs, details and documentation, squiggles and gutter markers, folding, multiple carets and column selection, find and replace, bracket matching and auto-closing, minimap, signature help and quick info, code-action lightbulb, linked editing and snippets, word wrap, whitespace, guides, rulers and zoom) · [`PropertyGrid`](docs/controls/propertygrid.md) (typed rows, attribute-driven via source generator) · [`Ruler`](docs/controls/ruler.md) (units, zoom, guides) |
 | Labels & media | [`IconLabel`](docs/controls/iconlabel.md) (image **and** text) · [`ImageList`](docs/controls/imagelist.md) (icons + badges) · [`Label`](docs/controls/label.md) · [`PictureBox`](docs/controls/picturebox.md) · [`WebView`](docs/controls/webview.md) (WebView2 / WebKitGTK / WKWebView, script execution, print, zoom; placeholder without an engine) |
 | Lists & trees | [`CheckedListBox`](docs/controls/checkedlistbox.md) · [`ComboBox`](docs/controls/combobox.md) · [`CulturePicker`](docs/controls/culturepicker.md) (languages with flags, search, RTL badge) · [`ListBox`](docs/controls/listbox.md) · [`ListView`](docs/controls/listview.md) (5 views, groups, virtual mode) · [`TreeListView`](docs/controls/treelistview.md) · [`TreeView`](docs/controls/treeview.md) |
-| Menus, toolbars, status | [`Breadcrumb`](docs/controls/breadcrumb.md) (Explorer navigation bar) · [`ContextMenuStrip`](docs/controls/contextmenustrip.md) · [`MenuButton`](docs/controls/menubutton.md) (hamburger) · [`MenuStrip`](docs/controls/menustrip.md) · [`NotifyIcon`](docs/controls/notifyicon.md) · [`StatusStrip`](docs/controls/statusstrip.md) · [`ToolStrip`](docs/controls/toolstrip.md) · [`ToolTip`](docs/controls/tooltip.md) |
-| Non-visual | [`Application` & backends](docs/controls/application.md) · [`Control` base class](docs/controls/control.md) · [`Timer`](docs/controls/timer.md) |
+| Menus, toolbars, status | [`Breadcrumb`](docs/controls/breadcrumb.md) (Explorer navigation bar) · [`ContextMenuStrip`](docs/controls/contextmenustrip.md) · [`MenuButton`](docs/controls/menubutton.md) (hamburger) · [`MenuStrip`](docs/controls/menustrip.md) · [`NotifyIcon`](docs/controls/notifyicon.md) · [`StatusStrip`](docs/controls/statusstrip.md) · [`ToolStrip`](docs/controls/toolstrip.md) · [`ToolStripComboBox`](docs/controls/toolstripcombobox.md) · [`ToolStripTextBox`](docs/controls/toolstriptextbox.md) · [`ToolTip`](docs/controls/tooltip.md) |
+| Non-visual | [`Application` & backends](docs/controls/application.md) · [`Control` base class](docs/controls/control.md) · [`HelpProvider`](docs/controls/helpprovider.md) (F1 help) · [`Timer`](docs/controls/timer.md) |
 | Paths | [`FilePicker`](docs/controls/filepicker.md) (open/save, filters, multi-select) · [`FolderPicker`](docs/controls/folderpicker.md) |
 | Ranges & dates | [`DateTimePicker`](docs/controls/datetimepicker.md) · [`HScrollBar` / `VScrollBar`](docs/controls/scrollbar.md) · [`MonthCalendar`](docs/controls/monthcalendar.md) · [`ProgressBar`](docs/controls/progressbar.md) (incl. marquee) · [`ProgressTile`](docs/controls/progresstile.md) (Explorer-style drive tile) · [`RangeSlider`](docs/controls/rangeslider.md) (two-thumb) · [`TimePicker`](docs/controls/timepicker.md) (double-click for the analog [`ClockFace`](docs/controls/clockface.md)) · [`TrackBar`](docs/controls/trackbar.md) |
 | Scheduling | [`CalendarView`](docs/controls/calendarview.md) — Outlook-style Day/Work Week/Week/Month scheduler, virtualized, side-by-side overlap packing, all-day band, "now" line |
@@ -177,7 +179,7 @@ representative property settings, plus the MVVM counter wiring.
 Open the [print estimate example](examples/PrintQuote/) to try the designer with a working app.
 It calculates a quote from the number of copies, paper stock, ink and finishing options.
 
-![Print estimate open in the NativeForms designer on GTK with Copy quote selected, resize handles, the control tree and the Click handler in Events](docs/screenshots/designer-gtk.png)
+![Print estimate open in the NativeForms designer on GTK: the Estimated total panel selected with its margin, border and padding drawn around it, and Alt held over Copy quote showing the distances to it and to the form](docs/screenshots/designer-gtk.png)
 
 From the repository root with .NET 10, open the form and then run the app with these commands.
 
@@ -242,6 +244,10 @@ Hawkynt.NativeForms.Backends.Windows    Win32   via [LibraryImport]   — shippi
 Hawkynt.NativeForms.Backends.Gtk        GTK 3   via [LibraryImport]   — shipping
 Hawkynt.NativeForms.Backends.MacOS      Cocoa   via objc_msgSend      — under construction
 Hawkynt.NativeForms.Flags               optional asset package: country/region flag PNGs (16/24/32 px)
+Hawkynt.NativeForms.WinForms            WinForms compatibility members for imported projects (C# 14 extensions)
+Hawkynt.NativeForms.Charting            the owner-drawn Chart: line, area, bar, pie, scatter, bubble, financial series
+Hawkynt.NativeForms.Diagrams            the owner-drawn DiagramControl: Sankey, chord, arc, network, tree, flow chart, UML, C4, Git, racks, networks, bit fields
+Hawkynt.NativeForms.FastColoredTextBox  FastColoredTextBox ported, for applications that use the FCTB package
 Hawkynt.NativeForms.Designer            the designer app, dotnet tool `nativeforms-designer` (Roslyn, tool side)
 Hawkynt.NativeForms.Templates           the `dotnet new nativeforms-form` item template
 ```

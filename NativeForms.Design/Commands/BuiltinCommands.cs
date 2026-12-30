@@ -19,6 +19,8 @@ internal static partial class BuiltinCommands {
     ComponentRename(),
     PropertySet(),
     PropertyReset(),
+    ExtenderSet(),
+    ExtenderReset(),
     EventWire(),
     HandlerCreate(),
     BindingAdd(),
@@ -64,8 +66,9 @@ internal static partial class BuiltinCommands {
       } else
         name = DesignNames.Unique(document, type.Name);
 
-      // The designer file imports the toolkit only, so a type of another library goes in with its namespace.
-      var written = ToolkitCatalog.Catalog.Find(type.FullName) is not null ? type.Name : type.FullName;
+      // The designer file imports the toolkit's namespace only, so a type of another namespace (the chart
+      // package's, another library's) goes in with its namespace.
+      var written = type.FullName == "Hawkynt.NativeForms." + type.Name ? type.Name : type.FullName;
       DesignerCommandPlan plan;
       if (type.CreateInstance() is Control control) {
         var parent = a.OptionalString("parent") ?? DesignDocument.RootName;
@@ -189,6 +192,8 @@ internal static partial class BuiltinCommands {
       var old = Component(c, a, "component", allowRoot: false);
       var newName = a.String("name");
       var history = c.History;
+      if (history.Document.FindComponent(old) is { IsInherited: true })
+        throw a.Error("component", $"'{old}' is inherited from {history.Document.BaseDesign?.Header.Name}; rename it there.");
       if (newName == old)
         return DesignerCommandPlan.Replace(history, "Rename " + old, history.Text, history.CodeBehind);
       if (!CodeNames.IsValid(newName))

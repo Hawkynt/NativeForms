@@ -298,4 +298,36 @@ internal sealed class TextBoxTests {
     box.AppendText(string.Empty);
     Assert.That(changes, Is.Zero, "appending nothing is a no-op");
   }
+  [Test]
+  public void TextAlign_defaults_to_left_and_keeps_only_the_horizontal_part() {
+    var box = new TextBox();
+    Assert.That(box.TextAlign, Is.EqualTo(Drawing.ContentAlignment.MiddleLeft));
+
+    box.TextAlign = Drawing.ContentAlignment.TopRight;
+    Assert.That(box.TextAlign, Is.EqualTo(Drawing.ContentAlignment.MiddleRight), "a text box has one line to align, so only the column counts");
+
+    box.TextAlign = Drawing.ContentAlignment.BottomCenter;
+    Assert.That(box.TextAlign, Is.EqualTo(Drawing.ContentAlignment.MiddleCenter));
+  }
+
+  [Test]
+  public void TextAlign_flushes_on_realization_and_forwards_later_changes() {
+    var box = new TextBox { TextAlign = Drawing.ContentAlignment.MiddleRight };
+    var backend = Realize(box);
+    var peer = PeerOf(backend);
+    Assert.That(peer.TextAlign, Is.EqualTo(Drawing.ContentAlignment.MiddleRight));
+
+    box.TextAlign = Drawing.ContentAlignment.MiddleCenter;
+    Assert.That(peer.TextAlign, Is.EqualTo(Drawing.ContentAlignment.MiddleCenter));
+
+    var calls = peer.Calls.Count;
+    box.TextAlign = Drawing.ContentAlignment.TopCenter;
+    Assert.That(peer.Calls, Has.Count.EqualTo(calls), "the same column is not pushed again");
+  }
+
+  [Test]
+  public void A_left_aligned_box_sends_no_alignment_on_realization() {
+    var backend = Realize(new TextBox());
+    Assert.That(PeerOf(backend).Calls, Has.None.StartsWith("textAlign="));
+  }
 }

@@ -32,9 +32,13 @@ public sealed class GtkWebViewTests {
     form.Controls.Add(view);
     var navigated = new List<string>();
     var failures = new List<WebViewNavigationFailedEventArgs>();
+    // Application.Exit closes the form, which releases the native widget: read it while the page shows.
+    var nativeWidget = false;
     void ExitWhenLoaded() {
-      if (navigated.Count > 0 && view.DocumentTitle == "WebKit page" || failures.Count > 0)
+      if (navigated.Count > 0 && view.DocumentTitle == "WebKit page" || failures.Count > 0) {
+        nativeWidget = view.IsNativeWidget;
         Application.Exit();
+      }
     }
 
     view.Navigated += (_, e) => {
@@ -58,7 +62,7 @@ public sealed class GtkWebViewTests {
 
     Assert.Multiple(() => {
       Assert.That(failures, Is.Empty, () => $"{failures[0].Error} {failures[0].NativeStatus}");
-      Assert.That(view.IsNativeWidget, Is.True);
+      Assert.That(nativeWidget, Is.True);
       Assert.That(navigated, Is.EqualTo(new[] { url }));
       Assert.That(view.DocumentTitle, Is.EqualTo("WebKit page"));
     });
@@ -77,6 +81,66 @@ public sealed class GtkWebViewTests {
       Assert.Ignore("WebKitGTK (libwebkit2gtk-4.1 or -4.0) is not installed.");
 
     WebViewEngineScenario.Verify(WebViewEngineScenario.Run(backend));
+  }
+
+  [Test]
+  public void Given_the_Windows_Forms_options_then_the_document_script_navigation_control_and_load_events_work_on_the_engine() {
+    if (!OperatingSystem.IsLinux())
+      Assert.Ignore("GTK is only exercised on Linux.");
+
+    if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")))
+      Assert.Ignore("No DISPLAY: WebKitGTK needs a real display.");
+
+    var backend = new GtkBackend();
+    if (!backend.IsWebViewAvailable)
+      Assert.Ignore("WebKitGTK (libwebkit2gtk-4.1 or -4.0) is not installed.");
+
+    WebViewOptionsScenario.Verify(WebViewOptionsScenario.Run(backend));
+  }
+
+  [Test]
+  public void Given_a_request_with_a_body_and_headers_then_the_server_receives_them() {
+    if (!OperatingSystem.IsLinux())
+      Assert.Ignore("GTK is only exercised on Linux.");
+
+    if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")))
+      Assert.Ignore("No DISPLAY: WebKitGTK needs a real display.");
+
+    var backend = new GtkBackend();
+    if (!backend.IsWebViewAvailable)
+      Assert.Ignore("WebKitGTK (libwebkit2gtk-4.1 or -4.0) is not installed.");
+
+    WebViewRequestScenario.Verify(WebViewRequestScenario.Run(backend));
+  }
+
+  [Test]
+  public void Given_the_script_bridge_then_messages_status_and_window_external_reach_the_host() {
+    if (!OperatingSystem.IsLinux())
+      Assert.Ignore("GTK is only exercised on Linux.");
+
+    if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")))
+      Assert.Ignore("No DISPLAY: WebKitGTK needs a real display.");
+
+    var backend = new GtkBackend();
+    if (!backend.IsWebViewAvailable)
+      Assert.Ignore("WebKitGTK (libwebkit2gtk-4.1 or -4.0) is not installed.");
+
+    WebViewBridgeScenario.Verify(WebViewBridgeScenario.Run(backend));
+  }
+
+  [Test]
+  public void Given_the_HTML_document_objects_then_they_read_change_and_hear_the_page() {
+    if (!OperatingSystem.IsLinux())
+      Assert.Ignore("GTK is only exercised on Linux.");
+
+    if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")))
+      Assert.Ignore("No DISPLAY: WebKitGTK needs a real display.");
+
+    var backend = new GtkBackend();
+    if (!backend.IsWebViewAvailable)
+      Assert.Ignore("WebKitGTK (libwebkit2gtk-4.1 or -4.0) is not installed.");
+
+    WebViewDomScenario.Verify(WebViewDomScenario.Run(backend));
   }
 
   [TestCase("WebKitNetworkError", 302, WebViewError.Aborted)]

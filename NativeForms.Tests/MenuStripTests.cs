@@ -474,4 +474,21 @@ internal sealed class MenuStripTests {
   [TestCase(Keys.F2, "Ctrl+F2")]
   public void An_OEM_shortcut_displays_its_US_key_cap(Keys key, string expected)
       => Assert.That(ToolStripMenuItem.FormatShortcut(Keys.Control | key), Is.EqualTo(expected));
+
+  [Test]
+  public void The_Windows_Forms_constructors_set_caption_click_handler_shortcut_and_children() {
+    var clicks = 0;
+    var open = new ToolStripMenuItem("&Open", null, (_, _) => ++clicks, Keys.Control | Keys.O);
+    var save = new ToolStripMenuItem("&Save", null, (_, _) => clicks += 10);
+    var file = new ToolStripMenuItem("&File", null, open, new ToolStripSeparator(), save);
+    open.PerformClick();
+    save.PerformClick();
+
+    Assert.Multiple(() => {
+      Assert.That((open.Text, open.ShortcutKeys, open.Image), Is.EqualTo(("&Open", Keys.Control | Keys.O, (Drawing.IImage?)null)));
+      Assert.That(clicks, Is.EqualTo(11), "each handler is subscribed to Click");
+      Assert.That(file.DropDownItems, Is.EqualTo(new ToolStripItem[] { open, file.DropDownItems[1], save }));
+      Assert.That(file.DropDownItems[1], Is.TypeOf<ToolStripSeparator>());
+    });
+  }
 }

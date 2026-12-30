@@ -2,7 +2,7 @@ namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
 /// <see cref="ListView.SetDataSource{T}"/>: the reflection-free value-binding parity with
-/// <see cref="ListBox.DataSource"/> — a snapshot fill whose rows are produced by a caller-supplied
+/// <see cref="ListControl.DataSource"/> — a snapshot fill whose rows are produced by a caller-supplied
 /// item factory, with the source model riding along in <see cref="ListViewItem.Tag"/>.
 /// </summary>
 [TestFixture]

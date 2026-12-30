@@ -180,10 +180,10 @@ internal sealed class TimerTests {
     var peer = backend.Timers[0];
 
     peer.FireTick(); // warm up so first-call JIT compilation isn't counted
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    peer.FireTick();
-    peer.FireTick();
-    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    var bytes = AllocationMeter.Measure(() => {
+      peer.FireTick();
+      peer.FireTick();
+    }, 1, warmups: 0);
 
     Assert.That(bytes, Is.Zero, $"{bytes} bytes for two ticks");
   }

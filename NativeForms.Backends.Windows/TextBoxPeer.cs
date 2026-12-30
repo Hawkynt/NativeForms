@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Backends.Windows;
 
@@ -45,12 +46,20 @@ internal unsafe partial class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
 
   private bool _multiline;
   private bool _hasFrame = true;
+
+  /// <summary>The alignment style bits — 0 (<c>ES_LEFT</c>), <c>ES_CENTER</c> or <c>ES_RIGHT</c>.</summary>
+  private uint _alignStyle;
   private string _placeholder = string.Empty;
   private char _passwordChar;
   private bool _readOnly;
   private int _maxLength;
   private int _selectionStart;
   private int _selectionLength;
+  private bool _wordWrap = true;
+  private ScrollBars _scrollBars;
+  private bool _scrollBarsForced = true;
+  private bool _hideSelection = true;
+  private bool _shortcutsEnabled = true;
   private nint _parentHandle;
   private int _controlId;
 
@@ -64,12 +73,31 @@ internal unsafe partial class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
   protected override string WindowClass => "EDIT";
 
   /// <inheritdoc/>
+  /// <remarks>
+  /// A multiline box carries its scroll bars, and wraps unless <c>ES_AUTOHSCROLL</c> lets its lines run on —
+  /// both creation-time styles, like <c>ES_NOHIDESEL</c>, so changing any of them rebuilds the window.
+  /// </remarks>
   protected override uint ExtraStyle
       => NativeMethods.WS_TABSTOP
          | (_hasFrame ? NativeMethods.WS_BORDER : 0)
+         | _alignStyle
+         | (_hideSelection ? 0 : NativeMethods.ES_NOHIDESEL)
+         | this.ExtraEditStyle
          | (_multiline
-             ? NativeMethods.ES_MULTILINE | NativeMethods.ES_AUTOVSCROLL | NativeMethods.WS_VSCROLL
+             ? NativeMethods.ES_MULTILINE | NativeMethods.ES_AUTOVSCROLL
+               | (_wordWrap ? 0 : NativeMethods.ES_AUTOHSCROLL)
+               | ((_scrollBars & ScrollBars.Vertical) != 0 ? NativeMethods.WS_VSCROLL : 0)
+               | ((_scrollBars & ScrollBars.Horizontal) != 0 ? NativeMethods.WS_HSCROLL : 0)
              : NativeMethods.ES_AUTOHSCROLL);
+
+  /// <summary>The style bits a subclass adds for its window class (the rich edit's selection bar, forced bars).</summary>
+  private protected virtual uint ExtraEditStyle => 0;
+
+  /// <summary>Whether the bars stay on screen when there is nothing to scroll.</summary>
+  private protected bool ScrollBarsForced => _scrollBarsForced;
+
+  /// <summary>Whether a multiline box wraps its lines.</summary>
+  private protected bool WordWrap => _wordWrap;
 
   /// <inheritdoc/>
   internal override void CreateChildHandle(nint parent, int controlId) {
@@ -122,6 +150,51 @@ internal unsafe partial class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
     base.Dispose();
   }
 
+  /// <inheritdoc/>
+  public event EventHandler<KeyPressEventArgs>? KeyPress;
+
+  /// <inheritdoc/>
+  public event EventHandler<KeyEventArgs>? KeyUp;
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Every character the <c>EDIT</c> types arrives here as <c>WM_CHAR</c>: a keystroke's (posted by
+  /// <c>TranslateMessage</c>, control characters included) and an input method's committed text, which
+  /// <c>DefWindowProc</c> turns into one <c>WM_IME_CHAR</c> and then one <c>WM_CHAR</c> per character. A paste is
+  /// <c>WM_PASTE</c> and the core's writes are <c>WM_SETTEXT</c>/<c>EM_REPLACESEL</c>, so neither raises anything.
+  /// Offered from inside the control's <c>base.WndProc</c>, as WinForms raises it, so a <c>WndProc</c> override
+  /// that swallows the message also swallows the event.
+  /// </remarks>
+  private protected override bool OnCharMessage(ref nint character) {
+    if (KeyPress is not { } handler)
+      return true;
+
+    var args = new KeyPressEventArgs((char)character);
+    handler(this, args);
+    if (args.Handled)
+      return false;
+
+    character = args.KeyChar;
+    return true;
+  }
+
+  /// <inheritdoc/>
+  private protected override bool OnKeyUpMessage(nint virtualKey) {
+    if (KeyUp is not { } handler)
+      return false;
+
+    var args = new KeyEventArgs((Keys)(int)virtualKey, Win32CanvasPeer.CurrentModifiers());
+    handler(this, args);
+    return args.Handled;
+  }
+
+  /// <inheritdoc/>
+  public void DiscardTypedCharacter() => this.DiscardQueuedCharacter();
+
+  /// <inheritdoc/>
+  /// <remarks><see cref="EditProc"/> has offered the key already.</remarks>
+  private protected override bool OnKeyDownMessage(nint virtualKey) => false;
+
   /// <summary>
   /// The EDIT's subclass procedure: gives the owning control first refusal on every key down and
   /// swallows the ones it claims, then defers to the rest of the chain. The peer is found by HWND
@@ -129,20 +202,34 @@ internal unsafe partial class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly]
   private static nint EditProc(nint hwnd, uint msg, nint wParam, nint lParam, nuint id, nint refData) {
-    if (_edits.TryGetValue(hwnd, out var peer)
-        && msg is NativeMethods.WM_KEYDOWN or NativeMethods.WM_SYSKEYDOWN
-        && peer.RaiseKeyDown(wParam))
-      return 0;
+    try {
+      if (_edits.TryGetValue(hwnd, out var peer)
+          && msg is NativeMethods.WM_KEYDOWN or NativeMethods.WM_SYSKEYDOWN
+          && peer.RaiseKeyDown(wParam))
+        return 0;
 
-    var result = NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
+      // Without shortcuts the edit's own cut/copy/paste menu stays closed, while a ContextMenuStrip the
+      // core opens through the pointer subclass further down the chain still does: it is asked here, and
+      // the message goes no further either way.
+      if (peer is { _shortcutsEnabled: false } && msg == NativeMethods.WM_CONTEXTMENU) {
+        peer.OnContextMenu(lParam);
+        return 0;
+      }
 
-    // After the control has drawn, never instead of it: the hint is an overlay on an empty box, so
-    // the EDIT still owns its background, its border and its caret. Same shape as the GTK half,
-    // which hangs its placeholder off the text view's "draw" signal with G_CONNECT_AFTER.
-    if (msg == NativeMethods.WM_PAINT && peer is not null)
-      peer.PaintPlaceholder(hwnd);
+      var result = NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
 
-    return result;
+      // After the control has drawn, never instead of it: the hint is an overlay on an empty box, so
+      // the EDIT still owns its background, its border and its caret. Same shape as the GTK half,
+      // which hangs its placeholder off the text view's "draw" signal with G_CONNECT_AFTER.
+      if (msg == NativeMethods.WM_PAINT && peer is not null)
+        peer.PaintPlaceholder(hwnd);
+
+      return result;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 
   /// <summary>
@@ -199,6 +286,11 @@ internal unsafe partial class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
 
     var args = new KeyEventArgs((Keys)(int)virtualKey, Win32CanvasPeer.CurrentModifiers());
     handler(this, args);
+
+    // TranslateMessage has already queued the key's character; SuppressKeyPress takes it back out, as WinForms does.
+    if (args.SuppressKeyPress)
+      this.DiscardQueuedCharacter();
+
     return args.Handled;
   }
 
@@ -221,11 +313,46 @@ internal unsafe partial class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
     if (Handle == 0)
       return;
 
+    var above = NativeMethods.GetWindow(Handle, NativeMethods.GW_HWNDPREV);
     this.Unsubclass();
     NativeMethods.DestroyWindow(Handle);
     Handle = 0;
     this.CreateChildHandle(_parentHandle, _controlId);
+    this.PlaceBelow(above);
   }
+
+  /// <inheritdoc/>
+  public void SetWordWrap(bool wordWrap) {
+    if (_wordWrap == wordWrap)
+      return;
+
+    _wordWrap = wordWrap;
+    if (_multiline)
+      this.Rebuild();
+  }
+
+  /// <inheritdoc/>
+  public void SetScrollBars(ScrollBars scrollBars, bool forced) {
+    if (_scrollBars == scrollBars && _scrollBarsForced == forced)
+      return;
+
+    _scrollBars = scrollBars;
+    _scrollBarsForced = forced;
+    if (_multiline)
+      this.Rebuild();
+  }
+
+  /// <inheritdoc/>
+  public void SetHideSelection(bool hideSelection) {
+    if (_hideSelection == hideSelection)
+      return;
+
+    _hideSelection = hideSelection;
+    this.Rebuild();
+  }
+
+  /// <inheritdoc/>
+  public void SetShortcutsEnabled(bool enabled) => _shortcutsEnabled = enabled;
 
   /// <inheritdoc/>
   public void SetHasFrame(bool hasFrame) {
@@ -233,17 +360,47 @@ internal unsafe partial class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
       return;
 
     _hasFrame = hasFrame;
+
+    // WS_BORDER is a creation-time style on an EDIT, so rebuild the HWND with the new bit.
+    this.Rebuild();
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <c>ES_CENTER</c> and <c>ES_RIGHT</c> are creation-time styles as well — an EDIT reads them when it
+  /// is built and ignores a later <c>SetWindowLong</c> — so the HWND is rebuilt, as WinForms does when
+  /// <c>TextAlign</c> changes.
+  /// </remarks>
+  public void SetTextAlign(ContentAlignment alignment) {
+    var style = ((int)alignment % 3) switch {
+      1 => NativeMethods.ES_CENTER,
+      2 => NativeMethods.ES_RIGHT,
+      _ => 0u,
+    };
+    if (_alignStyle == style)
+      return;
+
+    _alignStyle = style;
+    this.Rebuild();
+  }
+
+  /// <summary>
+  /// Rebuilds a live HWND with the current style bits — the capture-text/selection, destroy and
+  /// recreate <see cref="SetMultiline"/> uses; the control id is reused, so the parent's
+  /// <c>WM_COMMAND</c> routing keeps working.
+  /// </summary>
+  private protected void Rebuild() {
     if (Handle == 0)
       return;
 
-    // WS_BORDER is a creation-time style on an EDIT, so rebuild the HWND with the new bit — the same
-    // capture-text/selection, destroy and recreate SetMultiline uses; the control id is reused.
     this.SetText(this.GetText());
     (_selectionStart, _selectionLength) = this.GetSelection();
+    var above = NativeMethods.GetWindow(Handle, NativeMethods.GW_HWNDPREV);
     this.Unsubclass();
     NativeMethods.DestroyWindow(Handle);
     Handle = 0;
     this.CreateChildHandle(_parentHandle, _controlId);
+    this.PlaceBelow(above);
   }
 
   /// <inheritdoc/>
@@ -308,8 +465,9 @@ internal unsafe partial class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
     // EN_CHANGE arrives once the EDIT has finished the edit and moved its caret past what was
     // inserted, so during a change the caret is walked back to where the edit began — the
     // convention ITextBoxPeer.GetSelection promises, and the one a GtkEntry reports natively.
-    // _text still holds the value the core last pushed, which is exactly the pre-edit content —
-    // measured the way the widget counts it, since the difference being taken is the widget's.
+    // _text still holds the content before this edit — the core's last push or the widget's last
+    // reported edit, whichever came later (OnCommand keeps it in step) — measured the way the
+    // widget counts it, since the difference being taken is the widget's.
     if (_inChange)
       start -= Math.Max(0, GetTextLength() - NativeLengthOf(_text));
 
@@ -323,6 +481,82 @@ internal unsafe partial class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
     var text = this.GetText();
     var from = CoreIndexOf(text, start);
     return (from, CoreIndexOf(text, end) - from);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>EM_REPLACESEL</c> with undo: the edit lands in the control's own undo buffer, and a rich edit keeps
+  /// the formatting around it. The control reports it through <c>EN_CHANGE</c> like a typed one.</remarks>
+  public bool ReplaceSelection(string text) {
+    if (Handle == 0)
+      return false;
+
+    NativeMethods.SendMessageStringW(Handle, NativeMethods.EM_REPLACESEL, 1, ToNativeLineEndings(text));
+    return true;
+  }
+
+  /// <summary>The widget's index for the core index <paramref name="index"/>, as <see cref="SetSelection"/> converts it.</summary>
+  private protected int ToNativeIndex(int index) => _multiline ? NativeIndexOf(this.GetText(), index) : index;
+
+  /// <summary>The core index for the widget index <paramref name="index"/>, as <see cref="GetSelection"/> converts it.</summary>
+  private protected int ToCoreIndex(int index) => _multiline ? CoreIndexOf(this.GetText(), index) : index;
+
+  /// <inheritdoc/>
+  /// <remarks><c>EM_LINEFROMCHAR</c>: the line as displayed, so a wrapped line counts as the lines it wraps into.</remarks>
+  public virtual int GetLineFromCharIndex(int index)
+    => Handle == 0 ? Hawkynt.NativeForms.Text.TextLines.LineOf(this.GetText(), index) : (int)NativeMethods.SendMessageW(Handle, NativeMethods.EM_LINEFROMCHAR, this.ToNativeIndex(index), 0);
+
+  /// <inheritdoc/>
+  /// <remarks><c>EM_LINEINDEX</c>, counted as <see cref="GetLineFromCharIndex"/> counts.</remarks>
+  public int GetFirstCharIndexFromLine(int line) {
+    if (Handle == 0)
+      return Hawkynt.NativeForms.Text.TextLines.FirstCharOf(this.GetText(), line);
+
+    var index = (int)NativeMethods.SendMessageW(Handle, NativeMethods.EM_LINEINDEX, line, 0);
+    return index < 0 ? -1 : this.ToCoreIndex(index);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>EM_POSFROMCHAR</c>, in the editor's client coordinates (inside its frame), as Windows Forms answers.</remarks>
+  public virtual System.Drawing.Point? GetPositionFromCharIndex(int index) {
+    if (Handle == 0)
+      return null;
+
+    var packed = (long)NativeMethods.SendMessageW(Handle, NativeMethods.EM_POSFROMCHAR, this.ToNativeIndex(index), 0);
+    return packed == -1 ? System.Drawing.Point.Empty : new System.Drawing.Point((short)(packed & 0xFFFF), (short)(packed >> 16 & 0xFFFF));
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>EM_CHARFROMPOS</c> on the client point; an EDIT answers the index in 16 bits, as in Windows Forms.</remarks>
+  public virtual int GetCharIndexFromPosition(System.Drawing.Point point) {
+    if (Handle == 0)
+      return -1;
+
+    var packed = (long)NativeMethods.SendMessageW(Handle, NativeMethods.EM_CHARFROMPOS, 0, (nint)((point.Y & 0xFFFF) << 16 | point.X & 0xFFFF));
+    return this.ToCoreIndex((int)(packed & 0xFFFF));
+  }
+
+  /// <inheritdoc/>
+  public bool HasUndo => Handle != 0;
+
+  /// <inheritdoc/>
+  public bool CanUndo => Handle != 0 && NativeMethods.SendMessageW(Handle, NativeMethods.EM_CANUNDO, 0, 0) != 0;
+
+  /// <inheritdoc/>
+  public void Undo() {
+    if (Handle != 0)
+      NativeMethods.SendMessageW(Handle, NativeMethods.EM_UNDO, 0, 0);
+  }
+
+  /// <inheritdoc/>
+  public void ClearUndo() {
+    if (Handle != 0)
+      NativeMethods.SendMessageW(Handle, NativeMethods.EM_EMPTYUNDOBUFFER, 0, 0);
+  }
+
+  /// <inheritdoc/>
+  public void ScrollToCaret() {
+    if (Handle != 0)
+      NativeMethods.SendMessageW(Handle, NativeMethods.EM_SCROLLCARET, 0, 0);
   }
 
   /// <summary>The character count the EDIT currently holds, in the widget's own numbering.</summary>
@@ -421,6 +655,11 @@ internal unsafe partial class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
           TextChangedByUser?.Invoke(this, EventArgs.Empty);
         } finally {
           _inChange = false;
+
+          // The edit is the widget's, not a push from the core, so nothing else brings _text up to
+          // date — and GetSelection measures the next edit against it. Left at the core's last push,
+          // the second typed character was taken for two and reported as starting at 0 (#565).
+          _text = this.GetText();
         }
 
         break;

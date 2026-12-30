@@ -37,7 +37,7 @@ internal sealed class DataGridViewPasteTests {
   /// <summary>Two writable text columns (Name, City) over three rows, current cell at (0, 0).</summary>
   private static DataGridView MakeTextGrid(out List<Row> rows) {
     rows = [new() { Name = "Alice" }, new() { Name = "Bob" }, new() { Name = "Carol" }];
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Row)o!).Name) {
       TextSetter = static (o, value) => ((Row)o!).Name = value,
     });
@@ -145,7 +145,7 @@ internal sealed class DataGridViewPasteTests {
   public void Paste_converts_check_numeric_date_time_and_combo_cells() {
     var choices = new object?[] { "New", "Active", "Done" };
     var rows = new List<Row> { new() { Status = "New" } };
-    var grid = new DataGridView { Bounds = new(0, 0, 400, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 400, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Done", static _ => null) {
       Kind = DataGridViewColumnKind.Check,
       CheckedSelector = static o => ((Row)o!).Done,
@@ -191,7 +191,7 @@ internal sealed class DataGridViewPasteTests {
   [Test]
   public void Unparseable_text_skips_the_cell_without_writing() {
     var rows = new List<Row> { new() { Done = true, Age = 7 } };
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Done", static _ => null) {
       Kind = DataGridViewColumnKind.Check,
       CheckedSelector = static o => ((Row)o!).Done,

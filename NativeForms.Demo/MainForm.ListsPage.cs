@@ -55,7 +55,7 @@ internal sealed partial class MainForm {
     checkedList.SetItemChecked(0, true);
     checkedList.SetItemChecked(1, true);
     checkedList.ItemCheck += (_, e) =>
-        this.SetStatus($"CheckedListBox: \"{checkedList.Items[e.Index]}\" will be {(e.NewValue ? "checked" : "unchecked")}.");
+        this.SetStatus($"CheckedListBox: \"{checkedList.Items[e.Index]}\" will be {(e.NewValue == CheckState.Checked ? "checked" : "unchecked")}.");
 
     var comboList = new ComboBox {
       Bounds = new(16, 368, 300, 26),
@@ -101,6 +101,7 @@ internal sealed partial class MainForm {
       Bounds = new(340, 36, 300, 180),
       ItemHeight = 22,
       FullRowSelect = true,
+      HideSelection = false, // keep the selected row visible while another control has focus
     };
     details.Columns.AddRange([
         new ColumnHeader("Name", 130),
@@ -158,6 +159,8 @@ internal sealed partial class MainForm {
       ItemHeight = 22,
       AllowReorder = true,
       LabelEdit = true,
+      HideSelection = false,
+      HotTracking = true,
     };
     var solution = new TreeNode("Solution 🗂️") { ImageIndex = _IconFolder };
     var core = new TreeNode("Core") { ImageIndex = _IconFolder };
@@ -195,6 +198,10 @@ internal sealed partial class MainForm {
     tree.AfterSelect += (_, e) => this.SetStatus($"TreeView: \"{e.Node?.Text}\" selected.");
     tree.NodeDrop += (_, e) => this.SetStatus($"TreeView: dropped \"{e.DraggedNode.Text}\" {e.Location} \"{e.TargetNode?.Text}\".");
     tree.AfterLabelEdit += (_, e) => this.SetStatus($"TreeView: renamed to \"{e.Label}\".");
+    tree.NodeMouseClick += (_, e) => {
+      if (e.Button == MouseButtons.Right)
+        this.SetStatus($"TreeView: right-clicked \"{e.Node.FullPath}\".");
+    };
 
     var treeList = new TreeListView {
       Bounds = new(664, 292, 300, 220),

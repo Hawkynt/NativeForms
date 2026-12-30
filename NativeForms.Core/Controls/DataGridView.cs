@@ -15,7 +15,7 @@ namespace Hawkynt.NativeForms;
 /// checked-list cells (<see cref="DataGridViewColumnKind"/>), headers sort through an index indirection that never
 /// mutates <see cref="Items"/>, and presentation (row colors/heights/visibility, cell styles,
 /// display formatting, cell tooltips) is driven by optional per-row/per-cell selectors. Cells edit
-/// in place through <see cref="BeginEdit"/> — a hosted editor, popup or dialog per
+/// in place through <see cref="BeginEdit(int, int)"/> — a hosted editor, popup or dialog per
 /// <see cref="DataGridViewColumnKind"/>, entered per <see cref="EditMode"/>, with Tab/Enter walking
 /// the editable cells — columns can be frozen, fill-sized by weight, drag-reordered through a
 /// display-order indirection and copied to (or pasted from, via <see cref="Paste"/>) the clipboard
@@ -34,11 +34,14 @@ namespace Hawkynt.NativeForms;
 /// no guaranteed Enter-key moment to commit at. Like <see cref="UpDownBase"/>, edits are committed at the honest points available:
 /// Enter/Escape when the key reaches the grid surface (backends that route popup/canvas keys), a
 /// press on the grid outside the editor, the edited row scrolling out of the visible window (commit,
-/// matching the classic grid), and the explicit <see cref="CommitEdit"/>/<see cref="CancelEdit"/>
+/// matching the classic grid), and the explicit <see cref="CommitEdit()"/>/<see cref="CancelEdit"/>
 /// calls. User keystrokes flow into the hosted editor's native widget and are read back on commit.
 /// </para>
 /// </remarks>
 public partial class DataGridView : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 240×150.</summary>
+  protected override Size DefaultSize => new(240, 150);
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Table;
 
@@ -50,7 +53,6 @@ public partial class DataGridView : OwnerDrawnControl {
   private const int _MinColumnWidth = 8;
   private const int _ComboArrowRows = 5;
   private const int _ComboArrowZone = 16;
-  private const int _MaxComboPopupRows = 8;
   private const int _MaxListPopupRows = 12;
   private const int _CheckGlyphGap = 4;
 
@@ -58,7 +60,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// summary — and what <see cref="Paste"/> splits such a summary back apart on.</summary>
   private const string _SetSummarySeparator = ", ";
 
-  private readonly List<DataGridViewColumn> _columns = [];
+  private readonly DataGridViewColumnCollection _columns;
 
   private int _selectedRowIndex = -1;
   private int _topRow;
@@ -118,12 +120,14 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Creates a data grid.</summary>
   public DataGridView() {
+    _columns = new(this);
     this.Items = new();
     this.Items.ListChanged += this.OnItemsChanged;
   }
 
-  /// <summary>The columns shown. Mutate then call <see cref="OwnerDrawnControl.Invalidate()"/> to repaint.</summary>
-  public IList<DataGridViewColumn> Columns => _columns;
+  /// <summary>The columns shown, found by index or by <see cref="DataGridViewColumn.Name"/>. Mutate then call
+  /// <see cref="OwnerDrawnControl.Invalidate()"/> to repaint.</summary>
+  public DataGridViewColumnCollection Columns => _columns;
 
   /// <summary>The row items shown. Mutating this collection repaints the control.</summary>
   public ObservableList<object?> Items { get; }
@@ -138,24 +142,45 @@ public partial class DataGridView : OwnerDrawnControl {
       this.ClampScroll();
       this.SyncEditorToScroll();
       this.Invalidate();
+      this.RaiseChanged(_autoSizeRowsModeChangedEvent);
     }
   }
 
-  /// <summary>The pixel height of a data row. Defaults to the theme row height.</summary>
+  /// <summary>
+  /// The pixel height of a data row. Defaults to WinForms' row height — the height of a line of the theme's
+  /// font plus 9 pixels — once the grid is realized, and to the theme row height before.
+  /// </summary>
   public int RowHeight {
-    get => _rowHeight ?? this.Theme.RowHeight;
+    get => _rowHeight ?? this.DefaultRowHeight;
     set {
       _rowHeight = Math.Max(1, value);
       this.Invalidate();
     }
   }
 
-  /// <summary>The pixel height of the column-header row. Defaults to <see cref="RowHeight"/>.</summary>
+  /// <summary>WinForms' default height of the column-header row, in 96-dpi pixels.</summary>
+  private const int _DefaultColumnHeaderHeight = 23;
+
+  /// <summary>WinForms' default width of the row-header column, in 96-dpi pixels.</summary>
+  private const int _DefaultRowHeaderWidth = 41;
+
+  /// <summary>
+  /// The pixel height of the column-header row. Defaults to 23 pixels at 96 dpi, as in WinForms; under
+  /// <see cref="DataGridViewColumnHeadersHeightSizeMode.AutoSize"/> it is the measured height once the
+  /// grid has painted.
+  /// </summary>
   public int ColumnHeaderHeight {
-    get => _columnHeaderHeight ?? this.RowHeight;
+    get => _styles is { ColumnHeaderHeightSizeMode: DataGridViewColumnHeadersHeightSizeMode.AutoSize, AutoHeaderHeight: > 0 } styles
+        ? styles.AutoHeaderHeight
+        : _columnHeaderHeight ?? this.LogicalToDevice(_DefaultColumnHeaderHeight);
     set {
-      _columnHeaderHeight = Math.Max(1, value);
+      var height = Math.Max(1, value);
+      if (height == _columnHeaderHeight)
+        return;
+      _columnHeaderHeight = height;
+      this.ClampScroll();
       this.Invalidate();
+      this.RaiseColumnHeaderHeightChanged();
     }
   }
 
@@ -169,32 +194,44 @@ public partial class DataGridView : OwnerDrawnControl {
   } = true;
 
   /// <summary>Whether a header column is painted at the left edge, with a marker triangle on the
-  /// selected row. Defaults to <see langword="false"/>.</summary>
+  /// current row and a star on the new row. Defaults to <see langword="true"/>, as in WinForms.</summary>
   public bool ShowRowHeaders {
     get => field;
     set {
       field = value;
       this.Invalidate();
     }
+  } = true;
+
+  /// <summary>
+  /// The pixel width of the row-header column when <see cref="ShowRowHeaders"/> is enabled — 41 pixels at
+  /// 96 dpi until set, as in WinForms; the automatic <see cref="RowHeaderWidthSizeMode"/> values replace it
+  /// with the marker's width.
+  /// </summary>
+  public int RowHeaderWidth {
+    get => this.RowHeaderWidthSizeMode is DataGridViewRowHeadersWidthSizeMode.EnableResizing or DataGridViewRowHeadersWidthSizeMode.DisableResizing
+        ? field > 0 ? field : this.LogicalToDevice(_DefaultRowHeaderWidth)
+        : this.AutoRowHeaderWidth;
+    set {
+      var width = Math.Max(1, value);
+      if (width == field)
+        return;
+      field = width;
+      this.Invalidate();
+      this.RaiseRowHeaderWidthChanged();
+    }
   }
 
-  /// <summary>The pixel width of the row-header column when <see cref="ShowRowHeaders"/> is enabled.</summary>
-  public int RowHeaderWidth {
-    get => field;
-    set {
-      field = Math.Max(1, value);
-      this.Invalidate();
-    }
-  } = 24;
-
-  /// <summary>Whether grid lines are painted. Defaults to <see langword="true"/>.</summary>
+  /// <summary>Whether grid lines are painted: <see cref="CellBorderStyle"/> as a switch. Switching it on
+  /// from <see cref="DataGridViewCellBorderStyle.None"/> gives <see cref="DataGridViewCellBorderStyle.Single"/>.
+  /// Defaults to <see langword="true"/>.</summary>
   public bool ShowGridLines {
-    get => field;
+    get => this.CellBorderStyle != DataGridViewCellBorderStyle.None;
     set {
-      field = value;
-      this.Invalidate();
+      if (value != this.ShowGridLines)
+        this.CellBorderStyle = value ? DataGridViewCellBorderStyle.Single : DataGridViewCellBorderStyle.None;
     }
-  } = true;
+  }
 
   /// <summary>Whether every other data row is tinted with <see cref="AlternatingRowColor"/>.</summary>
   public bool AlternatingRows {
@@ -241,7 +278,15 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Whether dragging a column divider in the header resizes that column. Defaults to
   /// <see langword="true"/>; the grab zone is ±3 px around the divider.</summary>
-  public bool AllowUserToResizeColumns { get; set; } = true;
+  public bool AllowUserToResizeColumns {
+    get => field;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.RaiseChanged(_allowUserToResizeColumnsChangedEvent);
+    }
+  } = true;
 
   /// <summary>
   /// Whether each column header offers a filter: a funnel glyph that opens the column's distinct
@@ -258,15 +303,31 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Whether dragging a column header past a neighbor reorders the display: the drag
   /// rewrites <see cref="DataGridViewColumn.DisplayIndex"/> on every column while
   /// <see cref="Columns"/> keeps its model order. Defaults to <see langword="false"/>.</summary>
-  public bool AllowUserToOrderColumns { get; set; }
+  public bool AllowUserToOrderColumns {
+    get => field;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.RaiseChanged(_allowUserToOrderColumnsChangedEvent);
+    }
+  }
 
   /// <summary>
   /// Whether several rows can be selected at once with Ctrl (toggle) and Shift (display-order
-  /// range) clicks and Shift+arrows, like a <see cref="SelectionMode.MultiExtended"/> list box.
+  /// range) clicks and Shift+arrows, like a <see cref="Hawkynt.NativeForms.SelectionMode.MultiExtended"/> list box.
   /// <see cref="SelectedRowIndex"/> stays the current row; <see cref="SelectedItems"/> enumerates
   /// the whole set. Defaults to <see langword="false"/>.
   /// </summary>
-  public bool MultiSelect { get; set; }
+  public bool MultiSelect {
+    get => field;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.RaiseChanged(_multiSelectChangedEvent);
+    }
+  }
 
   /// <summary>
   /// Optional selector merging a row into one full-width cell: a row whose result is
@@ -278,7 +339,16 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Whether every cell in the grid refuses edits and check toggling. Combined with the
   /// column and per-cell levels by <see cref="IsCellReadOnly"/>.</summary>
-  public bool ReadOnly { get; set; }
+  public bool ReadOnly {
+    get => field;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.Invalidate();
+      this.RaiseChanged(_readOnlyChangedEvent);
+    }
+  }
 
   /// <summary>Optional per-row background color over the row item; <see langword="null"/> (selector
   /// or result) keeps the default. Runs on the paint path — return a plain color, capture nothing.</summary>
@@ -302,9 +372,11 @@ public partial class DataGridView : OwnerDrawnControl {
   public int HorizontalOffset {
     get => Math.Min(field, this.MaxHorizontalOffset);
     set {
+      var before = this.HorizontalOffset;
       field = Math.Max(0, value);
       this.Invalidate();
       this.SyncEditorToScroll();
+      this.ReportScroll(before, this.HorizontalOffset, ScrollOrientation.HorizontalScroll);
     }
   }
 
@@ -314,7 +386,7 @@ public partial class DataGridView : OwnerDrawnControl {
   public int SelectedRowIndex {
     get => _selectedRowIndex;
     set {
-      var clamped = value < -1 || value >= this.RowSourceCount ? -1 : value;
+      var clamped = value < -1 || value >= this.DisplayRowCount ? -1 : value;
       if (clamped != _selectedRowIndex && !this.ValidateRowChange())
         return;
 
@@ -327,7 +399,8 @@ public partial class DataGridView : OwnerDrawnControl {
       }
 
       _anchorRowIndex = clamped;
-      if (clamped == _selectedRowIndex && !multiChanged)
+      var cellsChanged = this.CollapseToCurrentCell(clamped);
+      if (clamped == _selectedRowIndex && !multiChanged && !cellsChanged)
         return;
 
       _selectedRowIndex = clamped;
@@ -347,6 +420,14 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <see cref="MultiSelect"/> has built one, otherwise the single selected row.</summary>
   public IEnumerable<object?> SelectedItems {
     get {
+      if (this.HeaderSelectedRows is { Count: > 0 } headerRows) {
+        for (var i = 0; i < headerRows.Count; ++i)
+          if (headerRows[i] < this.RowSourceCount)
+            yield return this.GetRowItem(headerRows[i]);
+
+        yield break;
+      }
+
       if (this.MultiSelect && _multiSelection is { } multi) {
         for (var i = 0; i < multi.Count; ++i)
           if (multi[i] < this.RowSourceCount)
@@ -364,7 +445,13 @@ public partial class DataGridView : OwnerDrawnControl {
   /// cell.</summary>
   public int CurrentColumnIndex {
     get => _currentColumnIndex;
-    set => _currentColumnIndex = Math.Max(0, value);
+    set {
+      this.SetCurrentColumn(value);
+      if (this.CollapseToCurrentCell(_selectedRowIndex)) {
+        this.Invalidate();
+        this.OnSelectionChanged(EventArgs.Empty);
+      }
+    }
   }
 
   /// <summary>The display index of the first visible data row (vertical scroll position).
@@ -373,16 +460,26 @@ public partial class DataGridView : OwnerDrawnControl {
   public int TopRow {
     get => _topRow;
     set {
+      var before = _topRow;
       _topRow = Math.Max(0, value);
       this.ClampScroll();
       this.Invalidate();
       this.SyncEditorToScroll();
+      this.ReportScroll(before, _topRow, ScrollOrientation.VerticalScroll);
     }
   }
 
   /// <summary>How cells enter edit mode. Defaults to
   /// <see cref="DataGridViewEditMode.EditOnKeystrokeOrF2"/>.</summary>
-  public DataGridViewEditMode EditMode { get; set; }
+  public DataGridViewEditMode EditMode {
+    get => field;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.RaiseChanged(_editModeChangedEvent);
+    }
+  }
 
   /// <summary>Whether resting the pointer on a cell whose column has a
   /// <see cref="DataGridViewColumn.TooltipSelector"/> pops that text up near the cursor. Defaults
@@ -469,20 +566,56 @@ public partial class DataGridView : OwnerDrawnControl {
   /// already ran its own <see cref="CellValidating"/>.</summary>
   public event EventHandler? PasteCompleted;
 
-  /// <summary>Replaces the rows from any sequence (one-way binding convenience); reads back the
-  /// sequence last assigned, or <see langword="null"/>.</summary>
-  public IEnumerable? DataSource {
+  /// <summary>
+  /// Replaces the rows from a data source (one-way binding convenience): any sequence, an
+  /// <see cref="System.ComponentModel.IListSource"/>, a <see cref="BindingSource"/>, or an object whose
+  /// <see cref="DataMember"/> names its list; a single object is one row. Reads back what was last assigned,
+  /// or <see langword="null"/>. <see cref="DataBindingComplete"/> follows every fill.
+  /// </summary>
+  public object? DataSource {
     get;
     set {
+      var changed = !ReferenceEquals(field, value);
       field = value;
-      this.Items.Clear();
-      if (value is null)
-        return;
-
-      foreach (var item in value)
-        this.Items.Add(item);
+      this.FillFromDataSource();
+      if (changed)
+        this.RaiseChanged(_dataSourceChangedEvent);
     }
   }
+
+  private static readonly object _dataMemberKey = new();
+  private static readonly object _dataMemberChangedEvent = new();
+
+  /// <summary>
+  /// The member of <see cref="DataSource"/> whose list the grid shows, or empty for the data source itself:
+  /// resolved as <see cref="BindingSource.DataMember"/> resolves it — through the items' <c>[Bindable]</c>
+  /// lookup or a <c>DataSet</c>'s tables, and over a <see cref="BindingSource"/> the list of its current item. The rows are read when the
+  /// data source or the member is set.
+  /// </summary>
+  public string DataMember {
+    get => this.TryGetAttached(_dataMemberKey, out var member) ? (string)member! : string.Empty;
+    set {
+      value ??= string.Empty;
+      if (value == this.DataMember)
+        return;
+
+      if (value.Length == 0)
+        this.ClearAttached(_dataMemberKey);
+      else
+        this.SetAttached(_dataMemberKey, value);
+      this.FillFromDataSource();
+      this.OnDataMemberChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>Raised after <see cref="DataMember"/> changed.</summary>
+  public event EventHandler? DataMemberChanged {
+    add => this.AddHandler(_dataMemberChangedEvent, value);
+    remove => this.RemoveHandler(_dataMemberChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="DataMemberChanged"/>.</summary>
+  protected virtual void OnDataMemberChanged(EventArgs e) => this.RaiseEvent(_dataMemberChangedEvent, e);
 
   /// <inheritdoc/>
   protected override bool Focusable => true;
@@ -491,7 +624,8 @@ public partial class DataGridView : OwnerDrawnControl {
   /// Tab/Shift+Tab (in-grid cell navigation) while a cell edit runs.</summary>
   protected override bool IsInputKey(Keys keyData)
       => keyData == Keys.Enter
-         || (this.IsEditing && keyData is Keys.Escape or Keys.Tab or (Keys.Tab | Keys.Shift));
+         || (this.IsEditing && keyData is Keys.Escape or Keys.Tab or (Keys.Tab | Keys.Shift))
+         || (!this.IsEditing && keyData is Keys.Tab or (Keys.Tab | Keys.Shift) && this.TryFindTabCell(keyData == Keys.Tab ? 1 : -1, out _, out _));
 
   /// <summary>The pixel height of the column-header row, or 0 when hidden.</summary>
   protected int HeaderHeight => this.ShowColumnHeaders ? this.ColumnHeaderHeight : 0;
@@ -501,7 +635,7 @@ public partial class DataGridView : OwnerDrawnControl {
   protected int VisibleRowCount {
     get {
       this.UpdateScrollBarVisibility();
-      var height = this.Height - this.HeaderHeight - (_horizontalScrollBarVisible ? this.Theme.ScrollBarSize : 0);
+      var height = this.Height - this.HeaderHeight - this.FrozenRowsHeight - (_horizontalScrollBarVisible ? this.Theme.ScrollBarSize : 0);
       if (this.MeasureRows)
         return this.RowsFitting(_topRow, 1, height);
       return Math.Max(1, height / this.RowHeight);
@@ -516,7 +650,8 @@ public partial class DataGridView : OwnerDrawnControl {
     get {
       var total = 0;
       for (var i = 0; i < _columns.Count; ++i)
-        total += _columns[i].Width;
+        if (_columns[i].Visible)
+          total += _columns[i].Width;
       return total;
     }
   }
@@ -526,7 +661,7 @@ public partial class DataGridView : OwnerDrawnControl {
     get {
       var total = 0;
       for (var i = 0; i < _columns.Count; ++i)
-        if (_columns[i].Frozen)
+        if (_columns[i].Frozen && _columns[i].Visible)
           total += _columns[i].Width;
       return total;
     }
@@ -549,16 +684,22 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>The hosted editor control while a <see cref="DataGridViewColumnKind.Text"/>,
   /// <see cref="DataGridViewColumnKind.MaskedText"/>, <see cref="DataGridViewColumnKind.NumericUpDown"/>
-  /// or <see cref="DataGridViewColumnKind.DomainUpDown"/> cell is in edit mode, or
-  /// <see langword="null"/> (popup- and dialog-based kinds host no child control).</summary>
+  /// or <see cref="DataGridViewColumnKind.DomainUpDown"/> cell is in edit mode, the
+  /// <see cref="DataGridViewComboBoxEditingControl"/> a <see cref="DataGridViewColumnKind.ComboBox"/> cell's edit hands
+  /// out (not hosted: the popup picks), or <see langword="null"/> (the other popup- and dialog-based kinds host no
+  /// child control).</summary>
   public Control? EditingControl => _textEditor is not null ? _textEditor
       : _numericEditor is not null ? _numericEditor
       : _timeEditor is not null ? _timeEditor
-      : _domainEditor;
+      : _domainEditor is not null ? _domainEditor
+      : _pipeline?.ComboEditor;
 
   /// <summary>Raises <see cref="SelectionChanged"/>.</summary>
   protected virtual void OnSelectionChanged(EventArgs e) {
+    this.TrackSelectionOrder();
+    this.ReportSelectedStates();
     this.NotifyAccessibleCurrentCell();
+    this.ReportCurrentCell();
     this.SelectionChanged?.Invoke(this, e);
   }
 
@@ -570,8 +711,10 @@ public partial class DataGridView : OwnerDrawnControl {
   /// </summary>
   private bool ValidateRowChange() {
     var current = _selectedRowIndex;
-    if (current < 0)
-      return true;
+    if (current < 0 || current >= this.RowSourceCount) {
+      this.ClearRowDirty();
+      return true; // nothing current, or the new row, which has no item to validate
+    }
 
     var columnIndex = _columns.Count == 0 ? -1 : Math.Min(_currentColumnIndex, _columns.Count - 1);
     if (this.RowValidating is not null) {
@@ -584,6 +727,7 @@ public partial class DataGridView : OwnerDrawnControl {
     if (this.RowValidated is not null)
       this.OnRowValidated(new(current, columnIndex));
 
+    this.ClearRowDirty();
     return true;
   }
 
@@ -625,7 +769,8 @@ public partial class DataGridView : OwnerDrawnControl {
   /// or the column's per-cell predicate) makes the cell read-only, matching WinForms semantics.
   /// </summary>
   public bool IsCellReadOnly(object? rowItem, DataGridViewColumn column)
-      => this.ReadOnly || column.ReadOnly || (column.ReadOnlyCellSelector?.Invoke(rowItem) ?? false);
+      => this.ReadOnly || column.ReadOnly || (column.ReadOnlyCellSelector?.Invoke(rowItem) ?? false) || this.IsRowReadOnly(rowItem)
+         || this.IsCellOwnReadOnly(column, rowItem);
 
   /// <summary>The tooltip text the column's <see cref="DataGridViewColumn.TooltipSelector"/> yields
   /// for the given cell, or <see langword="null"/>. Indices are model (Items/Columns) indices.</summary>
@@ -641,10 +786,13 @@ public partial class DataGridView : OwnerDrawnControl {
 
     var column = _columns[columnIndex];
     var item = this.GetRowItem(rowIndex);
+    if (this.ShowCellErrors && this.MayHaveCellErrors(column) && this.CellErrorText(column, item, rowIndex, columnIndex) is { Length: > 0 } error)
+      return error;
+
     if (imageIndex >= 0 && column.ImageTooltipSelector is { } perImage && perImage(item, imageIndex) is { } text)
       return text;
 
-    return column.TooltipSelector?.Invoke(item);
+    return this.ToolTipThroughEvent(columnIndex, rowIndex, this.OwnCellToolTipText(column, item) ?? column.TooltipSelector?.Invoke(item));
   }
 
   /// <summary>The index of the icon under a point inside a <see cref="DataGridViewColumnKind.MultiImage"/>
@@ -677,6 +825,12 @@ public partial class DataGridView : OwnerDrawnControl {
   /// never mutated — rebuilt lazily after item changes.
   /// </summary>
   public void Sort(DataGridViewColumn? column, SortOrder order) {
+    // A sort shows its own arrow: the glyphs code set on the headers go, as in WinForms.
+    for (var i = 0; i < _columns.Count; ++i)
+      _columns[i].SortGlyph = null;
+
+    if (_pipeline is { } pipeline)
+      pipeline.RowComparer = null;
     if (column is null || order == SortOrder.None) {
       _sortedColumn = null;
       _sortOrder = SortOrder.None;
@@ -685,6 +839,10 @@ public partial class DataGridView : OwnerDrawnControl {
       _sortedColumn = column;
       _sortOrder = order;
       _sortDirty = true;
+      if (this.GetHandler(_sortedEvent) is not null) {
+        this.EnsureSortMap(); // sorted now, so the handler sees the new order
+        this.OnSorted(EventArgs.Empty);
+      }
     }
 
     this.Invalidate();
@@ -700,6 +858,11 @@ public partial class DataGridView : OwnerDrawnControl {
     if (display < 0)
       return;
 
+    // A frozen row always shows.
+    if (display < this.FrozenRowCount)
+      return;
+
+    var before = _topRow;
     if (display < _topRow)
       _topRow = display;
     else if (display >= _topRow + this.VisibleRowCount) {
@@ -709,11 +872,12 @@ public partial class DataGridView : OwnerDrawnControl {
 
     this.ClampScroll();
     this.SyncEditorToScroll();
+    this.ReportScroll(before, _topRow, ScrollOrientation.VerticalScroll);
   }
 
   private void OnItemsChanged(object? sender, ListChangedEventArgs e) {
-    if (_selectedRowIndex >= this.RowSourceCount)
-      _selectedRowIndex = this.RowSourceCount - 1;
+    if (_selectedRowIndex >= this.DisplayRowCount)
+      _selectedRowIndex = this.DisplayRowCount - 1;
 
     if (_multiSelection is { } multi)
       while (multi.Count > 0 && multi[^1] >= this.RowSourceCount)
@@ -721,6 +885,9 @@ public partial class DataGridView : OwnerDrawnControl {
 
     if (_anchorRowIndex >= this.RowSourceCount)
       _anchorRowIndex = this.RowSourceCount - 1;
+
+    this.TrimCellSelection(this.RowSourceCount);
+    this.ForgetSelectionOrder();
 
     if (this.IsEditing && _editRowIndex >= this.RowSourceCount)
       this.CancelEdit();
@@ -731,24 +898,46 @@ public partial class DataGridView : OwnerDrawnControl {
     this.ClampScroll();
     this.Invalidate();
     this.SyncEditorToScroll();
+    this.ReportRowsChanged(e);
+    this.RequestAutoSize(nameof(this.Items)); // a no-op unless AutoSize is on
   }
 
+  /// <summary>The display row a walk over the visible rows starts at: the first frozen row, else <see cref="TopRow"/>.</summary>
+  private int FirstWalkRow => this.FrozenRowCount > 0 ? 0 : Math.Max(0, _topRow);
+
+  /// <summary>The display row a walk over the visible rows visits after <paramref name="display"/>: past the last frozen
+  /// row it goes on at <see cref="TopRow"/>.</summary>
+  private int NextWalkRow(int display) => ++display == this.FrozenRowCount ? Math.Max(display, _topRow) : display;
+
   private void ClampScroll() {
-    var maxTop = Math.Max(0, this.RowSourceCount - this.ScrollPageSize);
-    _topRow = Math.Clamp(_topRow, 0, maxTop);
+    // The frozen rows never scroll, so the first scrolling row is as high as the scroll position goes.
+    var frozen = this.FrozenRowCount;
+    var maxTop = Math.Max(frozen, this.DisplayRowCount - this.ScrollPageSize);
+    _topRow = Math.Clamp(_topRow, frozen, maxTop);
   }
 
   /// <summary>Rebuilds the display→model sort map when a sort is active and the items changed.
   /// Kept closure-free so the steady-state calls (every repaint passes through here) allocate
-  /// nothing — the rebuild itself lives in <see cref="RebuildSortMap"/>, entered only on a sort
+  /// nothing — the rebuild itself lives in <see cref="RebuildSortMap(DataGridViewColumn, int)"/>, entered only on a sort
   /// gesture or item mutation.</summary>
   private void EnsureSortMap() {
     var column = _sortedColumn;
 
     // Virtual mode sorts at the source: building a map here would have to fetch every row to compare
     // them, which is exactly what the mode exists to avoid.
+    if (column is null && _pipeline?.RowComparer is { } comparer && !this.VirtualMode) {
+      var rows = this.RowSourceCount;
+      if (_sortDirty || _sortMap is not { } sorted || sorted.Length != rows)
+        this.RebuildSortMap(comparer, rows);
+      return;
+    }
+
     if (column is null || _sortOrder == SortOrder.None || this.VirtualMode) {
-      _sortMap = null;
+      if (_sortMap is not null) {
+        _sortMap = null;
+        this.OnRowOrderChanged();
+      }
+
       return;
     }
 
@@ -773,21 +962,36 @@ public partial class DataGridView : OwnerDrawnControl {
 
     var direction = _sortOrder == SortOrder.Descending ? -1 : 1;
     var items = this.Items;
+    // One argument instance serves the whole sort; the column's own comparison decides without asking.
+    var args = column.SortComparison is null && this.GetHandler(_sortCompareEvent) is not null
+        ? new DataGridViewSortCompareEventArgs(column, null, null, -1, -1)
+        : null;
     Array.Sort(map, (a, b) => {
-      var result = CompareRows(column, items[a], items[b]);
+      var result = args is null ? this.CompareRows(column, items[a], items[b]) : this.CompareRowsThroughEvent(args, column, items[a], items[b], a, b);
       return result != 0 ? direction * result : a - b; // ties keep model order
     });
 
     _sortMap = map;
     _sortDirty = false;
+    this.OnRowOrderChanged();
   }
 
-  private static int CompareRows(DataGridViewColumn column, object? x, object? y) {
+  /// <summary>The display order changed: which rows alternate changed with it, and so may their text.</summary>
+  private void OnRowOrderChanged() {
+    if (_styles is not { } styles)
+      return;
+
+    styles.InverseSortMap = null;
+    if (styles.Alternating.AffectsText)
+      this.InvalidateDisplayText();
+  }
+
+  private int CompareRows(DataGridViewColumn column, object? x, object? y) {
     if (column.SortComparison is { } comparison)
       return comparison(x, y);
 
-    var left = column.ValueSelector(x);
-    var right = column.ValueSelector(y);
+    var left = this.CellValue(column, x);
+    var right = this.CellValue(column, y);
     if (left is null)
       return right is null ? 0 : -1;
     if (right is null)
@@ -819,6 +1023,7 @@ public partial class DataGridView : OwnerDrawnControl {
       _virtualDiscovered = 0;
       _virtualCountFinal = false;
       _selectedRowIndex = -1;
+      _rowState?.VirtualRows = null;
       _sortMap = null;   // the grid cannot compare rows it has not fetched
       this.Invalidate();
     }
@@ -834,12 +1039,14 @@ public partial class DataGridView : OwnerDrawnControl {
       if (field == value)
         return;
 
+      var before = field;
       field = value;
       _virtualDiscovered = 0;
       _virtualCountFinal = false;
       if (this.VirtualMode) {
         _sortMap = null;
         this.Invalidate();
+        this.ReportVirtualRowCountChanged(before, value);
       }
     }
   }
@@ -887,10 +1094,30 @@ public partial class DataGridView : OwnerDrawnControl {
     if (modelIndex < 0)
       return false;
 
-    var probe = new RetrieveVirtualRowEventArgs(modelIndex);
-    this.RetrieveVirtualRow?.Invoke(this, probe);
+    if (this.VirtualCells) {
+      item = this.VirtualRowAt(modelIndex);
+      return true;
+    }
+
+    var pipeline = this.Pipeline;
+    var shared = !pipeline.VirtualRowProbeBusy;
+    var probe = shared ? pipeline.VirtualRowProbe ??= new(modelIndex) : new RetrieveVirtualRowEventArgs(modelIndex);
+    probe.Reset(modelIndex);
+    bool endOfRows;
+    try {
+      pipeline.VirtualRowProbeBusy = true;
+      this.RetrieveVirtualRow?.Invoke(this, probe);
+      (item, endOfRows) = (probe.Item, probe.EndOfRows);
+    } finally {
+      if (shared) {
+        pipeline.VirtualRowProbeBusy = false;
+        probe.Item = null; // hold no row past its probe
+      }
+    }
+
     if (this.UnknownVirtualSize) {
-      if (probe.EndOfRows || probe.Item is null) {
+      if (endOfRows || item is null) {
+        item = null;
         _virtualCountFinal = true;
         _virtualDiscovered = modelIndex;
         return false;
@@ -900,8 +1127,7 @@ public partial class DataGridView : OwnerDrawnControl {
         _virtualDiscovered = modelIndex + 1;
     }
 
-    item = probe.Item;
-    return probe.Item is not null || !this.UnknownVirtualSize;
+    return item is not null || !this.UnknownVirtualSize;
   }
 
   /// <summary>The row item at a model index, or <see langword="null"/> when it does not exist.</summary>
@@ -910,14 +1136,15 @@ public partial class DataGridView : OwnerDrawnControl {
     return item;
   }
 
-  private int ToModelIndex(int displayIndex) {
+  // The new row follows every sorted row, so past the items both maps are the identity.
+  private protected int ToModelIndex(int displayIndex) {
     var map = _sortMap;
-    return map is null ? displayIndex : map[displayIndex];
+    return map is null || displayIndex >= map.Length ? displayIndex : map[displayIndex];
   }
 
   private int ToDisplayIndex(int modelIndex) {
     var map = _sortMap;
-    if (map is null)
+    if (map is null || modelIndex >= map.Length)
       return modelIndex;
 
     for (var i = 0; i < map.Length; ++i)
@@ -934,13 +1161,20 @@ public partial class DataGridView : OwnerDrawnControl {
   /// indirection like the sort map — <see cref="Columns"/> is never reordered.
   /// </summary>
   private void EnsureDisplayMap() {
-    var count = _columns.Count;
+    // Hidden columns stay out of the map, so everything that walks the display order skips them.
+    var columns = _columns;
+    var count = 0;
+    for (var i = 0; i < columns.Count; ++i)
+      if (columns[i].Visible)
+        ++count;
+
     var map = _displayMap;
     if (map is null || map.Length != count)
       _displayMap = map = new int[count];
 
-    for (var i = 0; i < count; ++i)
-      map[i] = i;
+    for (int i = 0, d = 0; i < columns.Count; ++i)
+      if (columns[i].Visible)
+        map[d++] = i;
 
     for (var i = 1; i < count; ++i) {
       var value = map[i];
@@ -956,7 +1190,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Orders two columns (by model index) for the display map: frozen before scrolling,
   /// then by effective display index, then by model position.</summary>
-  private int CompareColumnOrder(int leftModel, int rightModel) {
+  internal int CompareColumnOrder(int leftModel, int rightModel) {
     var left = _columns[leftModel];
     var right = _columns[rightModel];
     if (left.Frozen != right.Frozen)
@@ -968,7 +1202,7 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   private bool IsRowHidden(object? item)
-      => (this.RowHiddenSelector?.Invoke(item) ?? false) || this.IsFilteredOut(item);
+      => (this.RowHiddenSelector?.Invoke(item) ?? false) || this.IsRowHiddenByItsSetting(item) || this.IsFilteredOut(item);
 
   /// <summary>Whether any column's filter rejects the text that column displays for this row.</summary>
   private bool IsFilteredOut(object? item) {
@@ -977,7 +1211,7 @@ public partial class DataGridView : OwnerDrawnControl {
       if (column.Filter is not { } accepted)
         continue;
 
-      if (!accepted.Contains(ComputeDisplayText(column, item)))
+      if (!accepted.Contains(this.ComputeDisplayText(column, item, -1)))
         return true;
     }
 
@@ -1002,7 +1236,7 @@ public partial class DataGridView : OwnerDrawnControl {
       if ((this.RowHiddenSelector?.Invoke(item) ?? false) || this.IsFilteredOutByOthers(item, column))
         continue;
 
-      var text = ComputeDisplayText(column, item);
+      var text = this.ComputeDisplayText(column, item, i);
       if (seen.Add(text))
         values.Add(text);
     }
@@ -1017,7 +1251,7 @@ public partial class DataGridView : OwnerDrawnControl {
       if (ReferenceEquals(column, except) || column.Filter is not { } accepted)
         continue;
 
-      if (!accepted.Contains(ComputeDisplayText(column, item)))
+      if (!accepted.Contains(this.ComputeDisplayText(column, item, -1)))
         return true;
     }
 
@@ -1125,9 +1359,11 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Whether the row is part of the selection: the Ctrl/Shift set while
   /// <see cref="MultiSelect"/> has built one, otherwise the single selected row.</summary>
   private bool IsRowSelected(int modelIndex)
-      => this.MultiSelect && _multiSelection is { } multi
-          ? multi.BinarySearch(modelIndex) >= 0
-          : modelIndex == _selectedRowIndex;
+      => this.HeaderSelectedRows is { } headerRows
+          ? headerRows.BinarySearch(modelIndex) >= 0
+          : this.MultiSelect && _multiSelection is { } multi
+              ? multi.BinarySearch(modelIndex) >= 0
+              : modelIndex == _selectedRowIndex;
 
   /// <summary>
   /// Applies a mouse row-selection gesture. Without <see cref="MultiSelect"/> this is a plain
@@ -1237,8 +1473,8 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   // Avoid probing arbitrary items from a virtual provider just to size its scroll thumb.
-  private bool MeasureRows => this.AutoSizeRowsMode != DataGridViewAutoSizeRowsMode.None && this.Backend is not null && !this.VirtualMode;
-  private int DataHeight => this.Height - this.HeaderHeight - (_horizontalScrollBarVisible ? this.Theme.ScrollBarSize : 0);
+  private bool MeasureRows => (this.AutoSizeRowsMode != DataGridViewAutoSizeRowsMode.None || this.HasRowStrips) && this.Backend is not null && !this.VirtualMode;
+  private int DataHeight => this.Height - this.HeaderHeight - this.FrozenRowsHeight - (_horizontalScrollBarVisible ? this.Theme.ScrollBarSize : 0);
 
   private int ScrollPageSize {
     get {
@@ -1263,21 +1499,42 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   private int GetRowHeightFor(object? item, int modelIndex) {
+    var height = this.OwnRowHeightFor(item, modelIndex);
+    if (_rowState?.AnyMinimumHeight ?? false)
+      height = Math.Max(this.OwnMinimumRowHeight(item), height);
+    if (this.GetHandler(_rowHeightInfoNeededEvent) is not null)
+      height = this.RowHeightThroughEvent(modelIndex, height, item);
+    return height + this.RowStripHeight(item);
+  }
+
+  /// <summary>A row's height before its minimum and <see cref="RowHeightInfoNeeded"/>: its own, the selector's, the
+  /// contents' or <see cref="RowHeight"/>.</summary>
+  private int OwnRowHeightFor(object? item, int modelIndex) {
+    if (this.TryGetResizedHeight(item, out var resized))
+      return resized;
     if (this.RowHeightSelector?.Invoke(item) is { } explicitHeight)
       return Math.Max(1, explicitHeight);
-    var height = this.RowHeight;
     if (this.AutoSizeRowsMode == DataGridViewAutoSizeRowsMode.None || this.Backend is not { } backend || this.MergedTextOf(item) is not null)
-      return height;
+      return this.RowHeight;
+    return this.ContentRowHeight(item, modelIndex, backend);
+  }
+
+  /// <summary>The height a row's contents need: its wrapped text cells, at least <see cref="RowHeight"/>.</summary>
+  private int ContentRowHeight(object? item, int modelIndex, IPlatformBackend backend) {
+    var height = this.RowHeight;
     for (var i = 0; i < _columns.Count; ++i) {
       var column = _columns[i];
-      var width = column.Width - 2 * _CellPadding;
-      if (!column.WrapText || width <= 0 || column.Kind != DataGridViewColumnKind.Text || column.ImageSelector?.Invoke(item) is not null)
+      if (column.Kind != DataGridViewColumnKind.Text || !column.Visible)
+        continue;
+      var style = this.CellStyle(column, item, modelIndex);
+      var width = column.Width - 2 * _CellPadding - style.Padding.Horizontal;
+      if (!Wraps(column, style) || width <= 0 || column.ImageSelector?.Invoke(item) is not null)
         continue;
       var text = this.GetDisplayText(column, item, modelIndex);
       if (text.Length == 0)
         continue;
-      var wrapped = this.WrappedLines(text, width, backend, null);
-      height = Math.Max(height, wrapped.Lines.Count * wrapped.LineHeight + _CellPadding);
+      var wrapped = this.WrappedLines(text, width, style.Font ?? this.Font, backend, null);
+      height = Math.Max(height, wrapped.Lines.Count * wrapped.LineHeight + _CellPadding + style.Padding.Vertical);
     }
     return height;
   }
@@ -1286,32 +1543,66 @@ public partial class DataGridView : OwnerDrawnControl {
   /// formatting run once per changed cell, never per frame, so a steady-state repaint (and a
   /// scroll over already-shown rows) allocates nothing.</summary>
   private string GetDisplayText(DataGridViewColumn column, object? item, int modelIndex) {
-    var count = this.RowSourceCount;
-    var cache = column.DisplayTextCache;
-    if (cache is null || cache.Length != count)
-      column.DisplayTextCache = cache = count > 0 ? new string?[count] : [];
+    // A virtual cell asks for its value on every paint, as WinForms' does, so nothing it showed goes stale.
+    if (item is VirtualRow)
+      return this.ComputeDisplayText(column, item, modelIndex);
 
-    return (uint)modelIndex < (uint)cache.Length
-        ? cache[modelIndex] ??= ComputeDisplayText(column, item)
-        : ComputeDisplayText(column, item);
+    var count = this.RowSourceCount;
+    if ((uint)modelIndex >= (uint)count)
+      return this.ComputeDisplayText(column, item, modelIndex);
+
+    var cache = column.DisplayTextCache;
+    if (cache is null || cache.RowCount != count)
+      column.DisplayTextCache = cache = new(count);
+
+    if (cache.Get(modelIndex) is { } cached)
+      return cached;
+
+    var text = this.ComputeDisplayText(column, item, modelIndex);
+    cache.Set(modelIndex, text);
+    return text;
   }
 
   /// <summary>Builds the text a cell displays: the display-text override, else — for a set-valued
   /// cell — the joined summary of its items, else the value formatted by
-  /// <see cref="DataGridViewColumn.FormatSelector"/> (the CellFormatting seam), else the value's
-  /// <c>ToString()</c>.</summary>
-  private static string ComputeDisplayText(DataGridViewColumn column, object? item) {
+  /// <see cref="DataGridViewColumn.FormatSelector"/> (the CellFormatting seam), else the value as the
+  /// cell's style formats it (<see cref="DataGridViewCellStyle.Format"/>,
+  /// <see cref="DataGridViewCellStyle.FormatProvider"/>, <see cref="DataGridViewCellStyle.NullValue"/>).</summary>
+  private string ComputeDisplayText(DataGridViewColumn column, object? item, int modelIndex) {
     if (column.DisplayTextSelector?.Invoke(item) is { } overridden)
       return overridden;
+
+    if (column.UseColumnTextForValue && column.Kind is DataGridViewColumnKind.Button or DataGridViewColumnKind.Link)
+      return column.Text ?? string.Empty;
+
+    if (column.Kind == DataGridViewColumnKind.Image)
+      return string.Empty; // an image cell shows, and copies, no text
 
     if (IsSetValued(column))
       return SetSummaryText(column, column.CheckedItemsSelector?.Invoke(item));
 
-    var value = column.ValueSelector(item);
-    if (column.Kind == DataGridViewColumnKind.ListBox && column.ItemDisplaySelector is { } display)
+    var value = this.CellValue(column, item);
+    if (column.ItemValueSelector is not null && column.Kind is DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown or DataGridViewColumnKind.ListBox) {
+      // The cell holds a member of a choice: it shows that choice's text, as WinForms' DisplayMember.
+      var choices = this.ChoicesFor(column, item);
+      for (var i = 0; i < choices.Count; ++i)
+        if (Equals(column.ChoiceValue(choices[i]), value))
+          return ChoiceDisplayText(column, choices[i]);
+    } else if (column.Kind == DataGridViewColumnKind.ListBox && column.ItemDisplaySelector is { } display)
       return display(value);
 
-    return (column.FormatSelector is { } format ? format(value) : value?.ToString()) ?? string.Empty;
+    if (this.GetHandler(_cellFormattingEvent) is not null) {
+      var style = this.CellStyle(column, item, modelIndex);
+      if (this.FormatThroughEvent(column, modelIndex, ref value, ref style) is { } formatted)
+        return formatted;
+
+      return column.FormatSelector is { } handlerFormat ? handlerFormat(value) ?? string.Empty : style.FormatValue(value);
+    }
+
+    if (column.FormatSelector is { } format)
+      return format(value) ?? string.Empty;
+
+    return this.CellStyle(column, item, modelIndex).FormatValue(value);
   }
 
   /// <summary>Whether the column's cells hold a whole set of items rather than one value: a
@@ -1320,7 +1611,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <see cref="DataGridViewColumn.SelectionMode"/> admits more than one pick.</summary>
   private static bool IsSetValued(DataGridViewColumn column) => column.Kind switch {
     DataGridViewColumnKind.CheckedListBox => true,
-    DataGridViewColumnKind.ListBox => column.SelectionMode is SelectionMode.MultiSimple or SelectionMode.MultiExtended,
+    DataGridViewColumnKind.ListBox => column.SelectionMode is global::Hawkynt.NativeForms.SelectionMode.MultiSimple or global::Hawkynt.NativeForms.SelectionMode.MultiExtended,
     _ => false,
   };
 
@@ -1357,17 +1648,17 @@ public partial class DataGridView : OwnerDrawnControl {
   private void InvalidateDisplayText(int modelIndex) {
     var columns = _columns;
     for (var i = 0; i < columns.Count; ++i)
-      if (columns[i].DisplayTextCache is { } cache && (uint)modelIndex < (uint)cache.Length)
-        cache[modelIndex] = null;
+      columns[i].DisplayTextCache?.Clear(modelIndex);
   }
 
   /// <summary>The text an editor seeds from: the raw <see cref="DataGridViewColumn.ValueSelector"/>
   /// value — formatting is display-only.</summary>
-  private static string GetEditText(DataGridViewColumn column, object? item)
-      => column.ValueSelector(item)?.ToString() ?? string.Empty;
+  private string GetEditText(DataGridViewColumn column, object? item)
+      => this.CellValue(column, item)?.ToString() ?? string.Empty;
 
   /// <summary>Finds the data row at the given y-coordinate by walking the visible window (skipping
-  /// hidden rows, honoring per-row heights). Returns the model index, or -1.</summary>
+  /// hidden rows, honoring per-row heights). Returns the model index, or -1; the height is that of the cells, without
+  /// the strip a derived grid may have below them.</summary>
   private int HitTestRow(int y, out int rowTop, out int rowHeight) {
     this.EnsureSortMap();
     rowTop = 0;
@@ -1376,22 +1667,28 @@ public partial class DataGridView : OwnerDrawnControl {
     var count = this.RowSourceCount;
     var height = this.Height;
     var currentY = this.HeaderHeight;
-    var display = Math.Max(0, _topRow);
+    var display = this.FirstWalkRow;
     while (currentY < height && display < count) {
       var modelIndex = this.ToModelIndex(display);
       var item = this.GetRowItem(modelIndex);
-      ++display;
+      display = this.NextWalkRow(display);
       if (this.IsRowHidden(item))
         continue;
 
       var h = this.GetRowHeightFor(item, modelIndex);
       if (y < currentY + h) {
         rowTop = currentY;
-        rowHeight = h;
+        rowHeight = h - this.RowStripHeight(item);
         return modelIndex;
       }
 
       currentY += h;
+    }
+
+    if (display >= count && this.ShowsNewRow && y >= currentY && y < currentY + this.RowHeight) {
+      rowTop = currentY;
+      rowHeight = this.RowHeight;
+      return count;
     }
 
     return -1;
@@ -1469,17 +1766,19 @@ public partial class DataGridView : OwnerDrawnControl {
     var viewportWidth = this.Width - this.ContentLeft;
     var viewportHeight = this.Height - this.HeaderHeight;
     var contentWidth = this.TotalColumnWidth;
-    var contentHeight = (long)this.RowSourceCount * this.RowHeight;
+    var contentHeight = (long)this.DisplayRowCount * this.RowHeight;
     if (this.MeasureRows && contentHeight <= viewportHeight) {
-      contentHeight = 0;
+      contentHeight = this.ShowsNewRow ? this.RowHeight : 0;
       for (var i = 0; i < this.Items.Count && contentHeight <= viewportHeight; ++i)
         if (!this.IsRowHidden(this.Items[i]))
           contentHeight += this.GetRowHeightFor(this.Items[i], i);
     }
-    var vertical = contentHeight > viewportHeight;
-    var horizontal = contentWidth > viewportWidth - (vertical ? size : 0);
+    // A bar ScrollBars leaves out never shows, and so never narrows the viewport for the other.
+    var allowVertical = this.AllowsVerticalScrollBar;
+    var vertical = allowVertical && contentHeight > viewportHeight;
+    var horizontal = this.AllowsHorizontalScrollBar && contentWidth > viewportWidth - (vertical ? size : 0);
     if (horizontal)
-      vertical = contentHeight > viewportHeight - size;
+      vertical = allowVertical && contentHeight > viewportHeight - size;
 
     _verticalScrollBarVisible = vertical;
     _horizontalScrollBarVisible = horizontal;
@@ -1508,7 +1807,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>The vertical scroll range in display rows: <see cref="TopRow"/> travels it with the
   /// visible page as the thumb's share.</summary>
   private void GetVerticalScrollRange(out int maximum, out int largeChange) {
-    maximum = Math.Max(0, this.RowSourceCount - 1);
+    maximum = Math.Max(0, this.DisplayRowCount - 1);
     largeChange = this.ScrollPageSize;
   }
 
@@ -1530,7 +1829,7 @@ public partial class DataGridView : OwnerDrawnControl {
     this.UpdateScrollBarVisibility();
     if (_verticalScrollBarVisible) {
       this.GetVerticalScrollRange(out var maximum, out var largeChange);
-      ScrollBarRenderer.Paint(g, theme, this.VerticalScrollBarBounds, vertical: true, 0, maximum, _topRow, largeChange,
+      ScrollBarRenderer.Paint(g, theme, this.VerticalScrollBarBounds, vertical: true, this.FrozenRowCount, maximum, _topRow, largeChange,
           _scrollDragging && _scrollDragVertical ? ScrollBarPart.Thumb : ScrollBarPart.None);
     }
 
@@ -1555,13 +1854,13 @@ public partial class DataGridView : OwnerDrawnControl {
     if (_verticalScrollBarVisible && this.VerticalScrollBarBounds.Contains(location)) {
       var bounds = this.VerticalScrollBarBounds;
       this.GetVerticalScrollRange(out var maximum, out var largeChange);
-      switch (ScrollBarRenderer.HitTest(bounds, true, 0, maximum, _topRow, largeChange, location)) {
+      switch (ScrollBarRenderer.HitTest(bounds, true, this.FrozenRowCount, maximum, _topRow, largeChange, location)) {
         case ScrollBarPart.DecreaseArrow: this.ScrollRows(-1); break;
         case ScrollBarPart.IncreaseArrow: this.ScrollRows(1); break;
         case ScrollBarPart.DecreaseChannel: this.ScrollRows(-largeChange); break;
         case ScrollBarPart.IncreaseChannel: this.ScrollRows(largeChange); break;
         case ScrollBarPart.Thumb: {
-            var thumb = ScrollBarRenderer.ThumbRect(bounds, true, 0, maximum, _topRow, largeChange);
+            var thumb = ScrollBarRenderer.ThumbRect(bounds, true, this.FrozenRowCount, maximum, _topRow, largeChange);
             _scrollDragging = true;
             _scrollDragVertical = true;
             _scrollDragOffset = location.Y - thumb.Y;
@@ -1605,7 +1904,7 @@ public partial class DataGridView : OwnerDrawnControl {
       this.GetVerticalScrollRange(out var maximum, out var largeChange);
       var track = ScrollBarRenderer.TrackRect(bounds, true);
       var offset = e.Y - _scrollDragOffset - track.Y;
-      this.TopRow = ScrollBarRenderer.ValueFromThumbOffset(bounds, true, 0, maximum, largeChange, offset);
+      this.TopRow = ScrollBarRenderer.ValueFromThumbOffset(bounds, true, this.FrozenRowCount, maximum, largeChange, offset);
       return;
     }
 
@@ -1620,10 +1919,12 @@ public partial class DataGridView : OwnerDrawnControl {
   /// the shared tail of the wheel, the scrollbar arrows and the channel pages.</summary>
   private void ScrollRows(int delta) {
     this.EnsureSortMap();
+    var before = _topRow;
     _topRow = this.StepDisplayRow(_topRow, Math.Sign(delta), Math.Abs(delta));
     this.ClampScroll();
     this.Invalidate();
     this.SyncEditorToScroll();
+    this.ReportScroll(before, _topRow, ScrollOrientation.VerticalScroll);
   }
 
   /// <summary>Steps a display row index by up to <paramref name="steps"/> non-hidden rows.</summary>
@@ -1631,11 +1932,12 @@ public partial class DataGridView : OwnerDrawnControl {
     if (direction == 0)
       return from;
 
-    var count = this.RowSourceCount;
+    var items = this.RowSourceCount;
+    var count = this.DisplayRowCount;
     var display = from;
     while (steps-- > 0) {
       var next = display + direction;
-      while (next >= 0 && next < count && this.IsRowHidden(this.GetRowItem(this.ToModelIndex(next))))
+      while (next >= 0 && next < items && this.IsRowHidden(this.GetRowItem(this.ToModelIndex(next))))
         next += direction;
 
       if (next < 0 || next >= count)
@@ -1653,7 +1955,8 @@ public partial class DataGridView : OwnerDrawnControl {
   /// display-order range from the anchor instead of collapsing the set.</summary>
   private void MoveSelection(int steps, bool extend = false) {
     this.EnsureSortMap();
-    var count = this.RowSourceCount;
+    var items = this.RowSourceCount;
+    var count = this.DisplayRowCount;
     if (count == 0 || steps == 0)
       return;
 
@@ -1666,12 +1969,13 @@ public partial class DataGridView : OwnerDrawnControl {
     var remaining = Math.Abs(steps);
     var display = _selectedRowIndex >= 0 ? this.ToDisplayIndex(_selectedRowIndex) : -1;
     var target = -1;
+    var limit = this.DisplayRowCount; // the new row is a stop past the last data row
     while (remaining-- > 0) {
       var next = display + direction;
-      while (next >= 0 && next < count && !this.IsRowNavigable(this.ToModelIndex(next)))
+      while (next >= 0 && next < items && !this.IsRowNavigable(this.ToModelIndex(next)))
         next += direction;
 
-      if (next < 0 || next >= count)
+      if (next < 0 || next >= limit)
         break;
 
       display = next;
@@ -1682,12 +1986,15 @@ public partial class DataGridView : OwnerDrawnControl {
       return;
 
     var modelIndex = this.ToModelIndex(target);
-    if (extend && this.MultiSelect && _anchorRowIndex >= 0) {
+    if (extend && this.MultiSelect && _anchorRowIndex >= 0 && !this.IsNewRow(modelIndex)) {
       // The extending move changes the current row, so it validates like every other leave.
       if (modelIndex != _selectedRowIndex && !this.ValidateRowChange())
         return;
 
-      this.SelectDisplayRange(_anchorRowIndex, modelIndex);
+      if (this.CellSelection is { Mode: not DataGridViewSelectionMode.FullColumnSelect, AnchorColumn: >= 0 } state)
+        this.SelectCellRectangle(state, _anchorRowIndex, state.AnchorColumn, modelIndex, Math.Min(_currentColumnIndex, _columns.Count - 1));
+      else if (!this.IsCellSelectionMode)
+        this.SelectDisplayRange(_anchorRowIndex, modelIndex);
       this.ApplyMultiSelection(modelIndex);
     } else
       this.SelectedRowIndex = modelIndex;
@@ -1706,14 +2013,14 @@ public partial class DataGridView : OwnerDrawnControl {
       this.SelectedRowIndex = this.ToModelIndex(display);
   }
 
-  /// <inheritdoc/>
-  protected override void OnMouseDown(MouseEventArgs e) {
+  /// <summary>The grid's own handling of a mouse down; <see cref="OnMouseDown"/> adds the cell mouse events around it.</summary>
+  private void MouseDownCore(MouseEventArgs e) {
     this.Focus();
     this.HideCellToolTip();
     if (e.Button != MouseButtons.Left) {
-      // Other buttons only report a header press — a column menu is the usual answer to it.
-      if (e.Y < this.HeaderHeight && this.HitTestColumnDivider(e.X) < 0 && this.HitTestColumn(e.X, out var left) is var column and >= 0)
-        this.OnColumnHeaderMouseClick(new(column, -1, e.X - left, e.Y, e.Button, e.Modifiers));
+      // Other buttons only arm a header click — a column menu is the usual answer to it.
+      if (e.Y < this.HeaderHeight && this.HitTestColumnDivider(e.X) < 0 && this.HitTestColumn(e.X, out _) >= 0)
+        this.Mouse.HeaderClick = true;
 
       return;
     }
@@ -1729,6 +2036,9 @@ public partial class DataGridView : OwnerDrawnControl {
     if (this.IsEditing && !this.CommitEdit())
       return;
 
+    if (this.BeginHeaderEdgeDrag(e) || this.BeginRowResize(e))
+      return;
+
     if (e.Y < this.HeaderHeight) {
       this.HandleHeaderMouseDown(e);
       return;
@@ -1740,6 +2050,12 @@ public partial class DataGridView : OwnerDrawnControl {
     // Armed before the press selects anything, so Ctrl comes out right: the press toggles the row
     // under the pointer, the band covers that same row, and the two must not cancel out.
     this.BeginMarquee(e);
+    if (rowIndex < 0 && this.HitTestNewRow(e.Y)) {
+      // The new row has no item yet: a press makes it current, and an edit begun there adds the item.
+      this.PressNewRow(e.X);
+      return;
+    }
+
     if (rowIndex < 0) {
       this.ClearSelectionOnEmptyPress(e.Modifiers);
       return;
@@ -1749,15 +2065,19 @@ public partial class DataGridView : OwnerDrawnControl {
     if (this.MergedTextOf(item) is not null)
       return; // merged rows have no cells and take no selection
 
-    if (this.IsRowSelectable(item))
-      this.SelectRowWithModifiers(rowIndex, e.Modifiers);
-
     var columnIndex = this.HitTestColumn(e.X, out var cellLeft);
+    if (this.IsRowSelectable(item)) {
+      if (this.IsCellSelectionMode)
+        this.SelectCellWithModifiers(rowIndex, columnIndex, e.Modifiers);
+      else
+        this.SelectRowWithModifiers(rowIndex, e.Modifiers);
+    }
+
     if (columnIndex < 0)
       return;
 
-    _currentColumnIndex = columnIndex;
-    this.HandleCellMouseDown(rowIndex, columnIndex, item, e.X - cellLeft, rowHeight);
+    this.SetCurrentColumn(columnIndex);
+    this.HandleCellMouseDown(rowIndex, columnIndex, e.X - cellLeft, rowHeight);
     if (this.EditMode == DataGridViewEditMode.EditOnEnter)
       this.BeginEdit(rowIndex, columnIndex); // the cell became current, so it edits
   }
@@ -1788,12 +2108,24 @@ public partial class DataGridView : OwnerDrawnControl {
       return;
     }
 
-    this.OnColumnHeaderMouseClick(new(columnIndex, -1, x - columnLeft, e.Y, e.Button, e.Modifiers));
+    // The click, and the sort it brings, come with the release over the same header, as in WinForms.
+    this.Mouse.HeaderClick = true;
 
     if (this.AllowUserToOrderColumns)
       _dragColumnIndex = columnIndex; // armed; a later move past a neighbor reorders
 
-    var column = _columns[columnIndex];
+    if (this.SelectsColumnsFromHeader)
+      this.SelectColumnFromHeader(columnIndex, e.Modifiers); // the column modes select on the press
+  }
+
+  /// <summary>A header cell was clicked — pressed and released over it: <see cref="ColumnHeaderMouseClick"/>, then
+  /// the built-in sort of an automatically sorted column, unless the column modes select from the header.</summary>
+  private void ColumnHeaderClicked(DataGridViewCellMouseEventArgs e) {
+    this.OnColumnHeaderMouseClick(e);
+    if (e.Button != MouseButtons.Left || this.SelectsColumnsFromHeader || (uint)e.ColumnIndex >= (uint)_columns.Count)
+      return;
+
+    var column = _columns[e.ColumnIndex];
     if (column.SortMode != DataGridViewColumnSortMode.Automatic)
       return;
 
@@ -1827,14 +2159,88 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <see cref="AllowUserToResizeColumns"/> default, and auto-sized columns never resize by hand —
   /// their width is the auto-size policy's to give.</summary>
   private bool CanUserResizeColumn(DataGridViewColumn column)
-      => column.AutoSizeMode == DataGridViewAutoSizeColumnMode.None
+      => this.InheritedAutoSizeMode(column) == DataGridViewAutoSizeColumnMode.None
           && column.Resizable switch {
             DataGridViewTriState.True => true,
             DataGridViewTriState.False => false,
             _ => this.AllowUserToResizeColumns,
           };
 
-  private void HandleCellMouseDown(int rowIndex, int columnIndex, object? item, int cellX, int rowHeight) {
+  /// <summary>
+  /// A check cell's state: its <see cref="DataGridViewColumn.CheckedSelector"/>, else its value read the WinForms
+  /// way — a <see cref="bool"/> or a <see cref="CheckState"/> as it is, the column's
+  /// <see cref="DataGridViewColumn.TrueValue"/>, <see cref="DataGridViewColumn.FalseValue"/> or
+  /// <see cref="DataGridViewColumn.IndeterminateValue"/>, and anything else unchecked.
+  /// </summary>
+  private CheckState CheckStateOf(DataGridViewColumn column, object? item) {
+    if (column.CheckedSelector is { } selector)
+      return selector(item) ? CheckState.Checked : CheckState.Unchecked;
+
+    var value = this.CellValue(column, item);
+    if (value is null)
+      return CheckState.Unchecked;
+    if (column.TrueValue is { } trueValue && Equals(value, trueValue))
+      return CheckState.Checked;
+    if (column.FalseValue is { } falseValue && Equals(value, falseValue))
+      return CheckState.Unchecked;
+    if (column.ThreeState && column.IndeterminateValue is { } indeterminate && Equals(value, indeterminate))
+      return CheckState.Indeterminate;
+
+    return value switch {
+      bool flag => flag ? CheckState.Checked : CheckState.Unchecked,
+      CheckState state when column.ThreeState || state != CheckState.Indeterminate => state,
+      _ => CheckState.Unchecked,
+    };
+  }
+
+  /// <summary>Moves a check cell to its next state, as a click on it does; a read-only cell stays as it is.</summary>
+  private void ToggleCheckCell(int rowIndex, int columnIndex, DataGridViewColumn column, object? item) {
+    if (this.IsCellReadOnly(item, column))
+      return;
+
+    if (column.CheckedSetter is { } checkedSetter)
+      checkedSetter(item, !(column.CheckedSelector?.Invoke(item) ?? false));
+    else if (column.CheckedSelector is not null || !this.TryStoreCellValue(columnIndex, item, NextCheckValue(column, this.CheckStateOf(column, item))))
+      return;
+    this.InvalidateDisplayText(rowIndex);
+    this.Invalidate();
+    this.ReportStored(rowIndex, columnIndex, validated: false);
+  }
+
+  /// <summary>The value a click stores in a check cell in <paramref name="state"/>: the next state (unchecked,
+  /// checked, then indeterminate under <see cref="DataGridViewColumn.ThreeState"/>) as the column's value for it,
+  /// else as a <see cref="CheckState"/> (three states) or a <see cref="bool"/>.</summary>
+  private static object NextCheckValue(DataGridViewColumn column, CheckState state) {
+    var next = state switch {
+      CheckState.Unchecked => CheckState.Checked,
+      CheckState.Checked when column.ThreeState => CheckState.Indeterminate,
+      _ => CheckState.Unchecked,
+    };
+
+    return next switch {
+      CheckState.Checked => column.TrueValue ?? (column.ThreeState ? CheckState.Checked : true),
+      CheckState.Indeterminate => column.IndeterminateValue ?? CheckState.Indeterminate,
+      _ => column.FalseValue ?? (column.ThreeState ? CheckState.Unchecked : false),
+    };
+  }
+
+  /// <summary>A column was shown or hidden: the current cell leaves a hidden column for the first one shown, and the
+  /// grid repaints.</summary>
+  internal void OnColumnVisibilityChanged(DataGridViewColumn column) {
+    if (!column.Visible && _columns.IndexOf(column) is var index and >= 0 && index == _currentColumnIndex) {
+      if (this.IsEditing && index == _editColumnIndex)
+        this.CancelEdit();
+
+      this.EnsureDisplayMap();
+      if (_displayMap is [var first, ..])
+        this.SetCurrentColumn(first);
+    }
+
+    this.Invalidate();
+  }
+
+  /// <summary>A press on a data cell: arms its click, which the release over the same cell delivers, as in WinForms.</summary>
+  private void HandleCellMouseDown(int rowIndex, int columnIndex, int cellX, int rowHeight) {
     var now = Environment.TickCount64;
     var isDouble = rowIndex == _lastClickRowIndex
         && columnIndex == _lastClickColumnIndex
@@ -1842,6 +2248,16 @@ public partial class DataGridView : OwnerDrawnControl {
     _lastClickRowIndex = rowIndex;
     _lastClickColumnIndex = columnIndex;
     _lastClickTime = isDouble ? 0 : now; // reset so a triple click is not two doubles
+
+    var mouse = this.Mouse;
+    (mouse.ClickArmed, mouse.ClickX, mouse.ClickHeight, mouse.ClickDouble) = (true, cellX, rowHeight, isDouble);
+  }
+
+  /// <summary>A data cell was clicked — pressed and released over it: <see cref="CellClick"/>, the double click and
+  /// the content click (a check cell toggles there).</summary>
+  private void CellClicked(int rowIndex, int columnIndex, int cellX, int rowHeight, bool isDouble) {
+    if ((uint)columnIndex >= (uint)_columns.Count || !this.TryGetRowItem(rowIndex, out var item))
+      return;
 
     this.OnCellClick(new(rowIndex, columnIndex));
     if (isDouble) {
@@ -1853,24 +2269,29 @@ public partial class DataGridView : OwnerDrawnControl {
     var column = _columns[columnIndex];
     switch (column.Kind) {
       case DataGridViewColumnKind.Check: {
-          this.OnCellContentClick(new(rowIndex, columnIndex));
-          if (column.CheckedSetter is null || this.IsCellReadOnly(item, column))
-            break;
-
-          column.CheckedSetter(item, !(column.CheckedSelector?.Invoke(item) ?? false));
-          this.InvalidateDisplayText(rowIndex);
-          this.Invalidate();
+          this.ContentClicked(rowIndex, columnIndex, isDouble);
+          this.ToggleCheckCell(rowIndex, columnIndex, column, item);
           break;
         }
 
       case DataGridViewColumnKind.Button: {
           if (column.EnabledSelector?.Invoke(item) ?? true)
-            this.OnCellContentClick(new(rowIndex, columnIndex));
+            this.ContentClicked(rowIndex, columnIndex, isDouble);
           break;
         }
 
       case DataGridViewColumnKind.Link: {
-          this.OnCellContentClick(new(rowIndex, columnIndex));
+          this.ContentClicked(rowIndex, columnIndex, isDouble);
+          break;
+        }
+
+      case DataGridViewColumnKind.Image: {
+          if (this.ImageCellImage(column, item) is not { } image)
+            break;
+
+          var placed = ImageCellBounds(column, image, new(0, 0, column.Width, rowHeight), this.Backend?.GetDpiScale() ?? 1);
+          if (cellX >= Math.Max(0, placed.Left) && cellX < Math.Min(column.Width, placed.Right))
+            this.ContentClicked(rowIndex, columnIndex, isDouble);
           break;
         }
 
@@ -1885,19 +2306,25 @@ public partial class DataGridView : OwnerDrawnControl {
             break;
 
           var index = relative / slot;
-          if (index < images.Count && (relative % slot) < iconSize)
+          if (index < images.Count && (relative % slot) < iconSize) {
             this.OnCellContentClick(new(rowIndex, columnIndex, index));
+            if (isDouble)
+              this.OnCellContentDoubleClick(new(rowIndex, columnIndex, index));
+          }
           break;
         }
     }
   }
 
-  /// <inheritdoc/>
-  protected override void OnMouseMove(MouseEventArgs e) {
+  /// <summary>The grid's own handling of a mouse move; <see cref="OnMouseMove"/> adds the cell mouse events around it.</summary>
+  private void MouseMoveCore(MouseEventArgs e) {
     if (_scrollDragging) {
       this.HandleScrollBarDrag(e);
       return;
     }
+
+    if (this.DragHeaderEdge(e) || this.DragRowResize(e))
+      return;
 
     if (_resizeColumnIndex >= 0 && _resizeColumnIndex < _columns.Count) {
       var column = _columns[_resizeColumnIndex];
@@ -1919,6 +2346,8 @@ public partial class DataGridView : OwnerDrawnControl {
         return; // a drag never crosses the frozen boundary
 
       this.MoveColumnToDisplayPositionOf(_dragColumnIndex, target);
+      if (_mouse is { } mouse)
+        mouse.HeaderClick = false; // a reorder is no click
       this.Invalidate();
       return;
     }
@@ -1953,8 +2382,8 @@ public partial class DataGridView : OwnerDrawnControl {
       _columns[map[d]].DisplayIndex = d;
   }
 
-  /// <inheritdoc/>
-  protected override void OnMouseUp(MouseEventArgs e) {
+  /// <summary>The grid's own handling of a mouse up; <see cref="OnMouseUp"/> adds the cell mouse events around it.</summary>
+  private void MouseUpCore(MouseEventArgs e) {
     if (_scrollDragging) {
       _scrollDragging = false;
       this.Invalidate();
@@ -1962,6 +2391,8 @@ public partial class DataGridView : OwnerDrawnControl {
 
     _resizeColumnIndex = -1;
     _dragColumnIndex = -1;
+    this.EndHeaderEdgeDrag();
+    this.EndRowResize();
     this.EndMarquee();
   }
 
@@ -1973,7 +2404,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// still behaves as a plain click.
   /// </summary>
   private void BeginMarquee(MouseEventArgs e) {
-    if (!this.MultiSelect)
+    if (!this.MultiSelect || this.IsCellSelectionMode)
       return;
 
     var combine = (e.Modifiers & KeyModifiers.Control) != 0
@@ -2061,14 +2492,14 @@ public partial class DataGridView : OwnerDrawnControl {
     var count = this.RowSourceCount;
     var height = this.Height;
     var y = this.HeaderHeight;
-    var display = Math.Max(0, _topRow);
+    var display = this.FirstWalkRow;
 
     while (y < height && display < count) {
       var modelIndex = this.ToModelIndex(display);
       if (!this.TryGetRowItem(modelIndex, out var item))
         break;
 
-      ++display;
+      display = this.NextWalkRow(display);
       if (this.IsRowHidden(item))
         continue;
 
@@ -2085,6 +2516,7 @@ public partial class DataGridView : OwnerDrawnControl {
     _hoverRowIndex = -1;
     _hoverColumnIndex = -1;
     this.HideCellToolTip();
+    this.LeaveMouseCell();
   }
 
   /// <inheritdoc/>
@@ -2092,6 +2524,11 @@ public partial class DataGridView : OwnerDrawnControl {
     this.HideCellToolTip();
     if ((e.Modifiers & KeyModifiers.Shift) != 0) {
       this.HorizontalOffset = this.HorizontalOffset - (Math.Sign(e.Delta) * _WheelHorizontalStep);
+      return;
+    }
+
+    if (!this.IsVerticalScrollBarVisible && this.DisplayRowCount <= Math.Max(this.FrozenRowCount, this.ScrollPageSize)) {
+      base.OnMouseWheel(e); // nothing to scroll here: the container's turn
       return;
     }
 
@@ -2109,15 +2546,23 @@ public partial class DataGridView : OwnerDrawnControl {
     switch (e.KeyCode) {
       case Keys.Down: this.MoveSelection(1, e.Shift); break;
       case Keys.Up: this.MoveSelection(-1, e.Shift); break;
+      case Keys.Left: handled = this.MoveCurrentColumn(-1, e.Shift); break;
+      case Keys.Right: handled = this.MoveCurrentColumn(1, e.Shift); break;
+      case Keys.A when e.Control && this.MultiSelect: this.SelectAll(); break;
       case Keys.Home when this.RowSourceCount > 0: this.SelectEdge(first: true); break;
       case Keys.End: this.SelectEdge(first: false); break;
       case Keys.PageDown: this.MoveSelection(this.VisibleRowCount, e.Shift); break;
       case Keys.PageUp: this.MoveSelection(-this.VisibleRowCount, e.Shift); break;
+      case Keys.Tab: handled = this.MoveCurrentCellByTab(e.Shift ? -1 : 1); break;
+      case Keys.Delete: handled = this.DeleteSelectedRows(); break;
       case Keys.F2 when _selectedRowIndex >= 0 && _columns.Count > 0
             && this.EditMode != DataGridViewEditMode.EditProgrammatically:
         this.BeginEdit(_selectedRowIndex, Math.Min(_currentColumnIndex, _columns.Count - 1));
         break;
       case Keys.C when e.Control: {
+          if (this.ClipboardCopyMode == DataGridViewClipboardCopyMode.Disable)
+            break;
+
           var content = this.GetClipboardContent();
           if (content.Length > 0)
             this.Backend?.SetClipboardText(content);
@@ -2141,8 +2586,17 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnKeyPress(KeyPressEventArgs e) {
-    if (this.IsEditing || char.IsControl(e.KeyChar))
+    if (char.IsControl(e.KeyChar))
       return;
+
+    if (this.IsEditing) {
+      if (_editPopupShown && _columns[_editColumnIndex] is { Kind: DataGridViewColumnKind.ComboBox, AutoComplete: true } combo) {
+        this.CompleteComboChoice(combo, e.KeyChar);
+        e.Handled = true;
+      }
+
+      return;
+    }
 
     if (_selectedRowIndex < 0 || _columns.Count == 0 || this.EditMode == DataGridViewEditMode.EditProgrammatically)
       return;
@@ -2169,39 +2623,59 @@ public partial class DataGridView : OwnerDrawnControl {
     var theme = this.Theme;
     var width = this.Width;
     var height = this.Height;
-    g.FillRectangle(theme.FieldBackground, new Rectangle(0, 0, width, height));
+    var background = this.BackgroundColor;
+    g.FillRectangle(background, new Rectangle(0, 0, width, height));
 
     this.EnsureSortMap();
     this.EnsureDisplayMap();
     this.AutoSizeColumns(g);
     this.ApplyFillWidths();
+    this.MeasureAutoHeaderHeight(g);
+    if (this.GetHandler(_cellPaintingEvent) is not null || this.GetHandler(_rowPrePaintEvent) is not null || this.GetHandler(_rowPostPaintEvent) is not null)
+      this.Pipeline.PaintClip = e.ClipRectangle;
 
     var header = this.HeaderHeight;
     var contentLeft = this.ContentLeft;
     var frozenWidth = this.FrozenWidth;
     var scrollEdge = contentLeft + frozenWidth;
-    var showGridLines = this.ShowGridLines;
+    var horizontalLines = this.HasHorizontalLines;
+    var relief = this.CellRelief;
     var count = this.RowSourceCount;
+    var gridDefault = this.DefaultCellStyle;
+    var fieldBack = gridDefault.BackColor.IsEmpty ? theme.FieldBackground : gridDefault.BackColor;
+    // Rows, headers and lines end with the last column; the background shows to the right of it and
+    // below the last row, as in WinForms.
+    var rowsRight = this.RowsRight;
 
     g.PushClip(new Rectangle(contentLeft, 0, Math.Max(0, width - contentLeft), height));
 
     if (this.ShowColumnHeaders) {
-      g.FillRectangle(theme.HeaderBackground, new Rectangle(0, 0, width, header));
+      var headerStyle = this.HeaderStyle();
+      var visual = this.EnableHeadersVisualStyles;
+      g.FillRectangle(visual || headerStyle.BackColor.IsEmpty ? theme.HeaderBackground : headerStyle.BackColor, new Rectangle(0, 0, rowsRight, header));
       if (frozenWidth > 0) {
         g.PushClip(new Rectangle(scrollEdge, 0, Math.Max(0, width - scrollEdge), header));
-        this.PaintHeaderCells(g, theme, header, frozen: false);
+        this.PaintHeaderCells(g, theme, header, frozen: false, headerStyle);
         g.PopClip();
-        this.PaintHeaderCells(g, theme, header, frozen: true);
+        this.PaintHeaderCells(g, theme, header, frozen: true, headerStyle);
       } else
-        this.PaintHeaderCells(g, theme, header, frozen: false);
+        this.PaintHeaderCells(g, theme, header, frozen: false, headerStyle);
 
-      g.DrawLine(theme.Border, 0, header - 1, width, header - 1);
+      g.DrawLine(this.GridColor, 0, header - 1, rowsRight - 1, header - 1);
     }
 
     // Pass 1: row backgrounds, merged rows and separators — and every cell while nothing is
-    // frozen, so the common grid pays for exactly one row walk.
+    // frozen, so the common grid pays for exactly one row walk. Frozen rows come first, the
+    // scrolling ones follow them from TopRow.
+    var frozenRows = this.FrozenRowCount;
+    var frozenBottom = 0;
+    // A RowPrePaint handler decides per row what paints; the later passes look its answer up by the row's place.
+    var prePaint = this.GetHandler(_rowPrePaintEvent) is not null;
+    var rowParts = prePaint ? this.Pipeline.RowParts ??= [] : null;
+    rowParts?.Clear();
+    var focusParts = DataGridViewPaintParts.All;
     var y = header;
-    var display = Math.Max(0, _topRow);
+    var display = this.FirstWalkRow;
     while (y < height && display < count) {
       var modelIndex = this.ToModelIndex(display);
       // The unknown-size virtual source only reveals the end when asked, so a row the loop
@@ -2209,47 +2683,83 @@ public partial class DataGridView : OwnerDrawnControl {
       if (!this.TryGetRowItem(modelIndex, out var item))
         break;
       var displayIndex = display;
-      ++display;
+      display = this.NextWalkRow(display);
       if (this.IsRowHidden(item))
         continue;
 
-      var rowHeight = this.GetRowHeightFor(item, modelIndex);
+      var strip = this.RowStripHeight(item);
+      var rowHeight = this.GetRowHeightFor(item, modelIndex) - strip;
       var selected = this.IsRowSelected(modelIndex);
-      if (selected)
-        GlyphRenderer.FillSelection(g, theme, new Rectangle(0, y, width, rowHeight));
-      else if (this.RowBackColorSelector?.Invoke(item) is { } rowBack)
-        g.FillRectangle(rowBack, new Rectangle(0, y, width, rowHeight));
-      else if (this.AlternatingRows && (displayIndex & 1) == 1)
-        g.FillRectangle(this.AlternatingRowColor, new Rectangle(0, y, width, rowHeight));
+      var rowLevel = this.RowLevelStyle(item, IsAlternateDisplayRow(displayIndex));
+      var rowBounds = new Rectangle(0, y, rowsRight, rowHeight);
+      var parts = DataGridViewPaintParts.All;
+      if (prePaint) {
+        var row = new RowPaint(item, modelIndex, rowBounds, selected, rowLevel, this.RowFillOf(theme, rowLevel, gridDefault, selected, fieldBack));
+        parts = this.RaiseRowPrePaint(g, row, displayIndex, first: rowParts!.Count == 0, last: y + rowHeight + strip >= height || (display >= count && !this.ShowsNewRow));
+        rowParts.Add(parts);
+        if (modelIndex == _selectedRowIndex)
+          focusParts = parts;
+      }
 
-      if (this.MergedTextOf(item) is { } mergedText)
+      var rowFill = (parts & DataGridViewPaintParts.Background) != 0
+          ? this.PaintRowBackground(g, theme, rowBounds, rowLevel, gridDefault, selected, background, fieldBack)
+          : this.RowFillOf(theme, rowLevel, gridDefault, selected, fieldBack);
+
+      if ((parts & _ContentParts) == 0) {
+        // The handler took the content out, or painted the row itself.
+      } else if (this.MergedTextOf(item) is { } mergedText)
         g.DrawText(mergedText, this.Font, theme.ControlText,
-            new Rectangle(contentLeft + _CellPadding, y, Math.Max(0, width - contentLeft - _CellPadding), rowHeight), ContentAlignment.MiddleLeft);
+            new Rectangle(contentLeft + _CellPadding, y, Math.Max(0, rowsRight - contentLeft - _CellPadding), rowHeight), ContentAlignment.MiddleLeft);
       else if (frozenWidth == 0)
-        this.PaintRowCells(g, theme, item, modelIndex, y, rowHeight, selected, frozen: false);
+        this.PaintRowCells(g, theme, item, modelIndex, y, rowHeight, selected, frozen: false, rowLevel, rowFill);
 
-      if (showGridLines)
-        g.DrawLine(theme.GridLine, 0, y + rowHeight - 1, width, y + rowHeight - 1);
+      if (horizontalLines && (parts & DataGridViewPaintParts.Border) != 0)
+        this.DrawCellEdge(g, theme, 0, y + rowHeight - 1, rowsRight - 1, y + rowHeight - 1, vertical: false, relief);
 
-      y += rowHeight;
+      y += rowHeight + strip;
+      if (displayIndex < frozenRows)
+        frozenBottom = y;
     }
+
+    // The new row follows the last row, when the loop above reached it; its parts come last in the row paint answers.
+    if (display >= count && this.ShowsNewRow && y < height) {
+      var parts = DataGridViewPaintParts.All;
+      if (prePaint) {
+        parts = this.RaiseRowPrePaint(g, this.NewRowPaint(y, gridDefault, fieldBack), count, first: rowParts!.Count == 0, last: true);
+        rowParts.Add(parts);
+        if (this.IsNewRow(_selectedRowIndex))
+          focusParts = parts;
+      }
+
+      y += this.PaintNewRow(g, theme, y, gridDefault, fieldBack, parts);
+    }
+
+    // The vertical lines end with the last row.
+    var rowsBottom = Math.Min(height, y);
 
     if (frozenWidth > 0) {
       // Pass 2: the scrolling cells, clipped so they slide under the frozen run; pass 3: the
       // frozen cells at their pinned positions, sealed with the frozen seam.
       g.PushClip(new Rectangle(scrollEdge, header, Math.Max(0, width - scrollEdge), Math.Max(0, height - header)));
-      this.PaintCellRun(g, theme, header, height, count, frozen: false);
+      this.PaintCellRun(g, theme, header, height, count, frozen: false, gridDefault, fieldBack, rowParts);
       g.PopClip();
-      this.PaintCellRun(g, theme, header, height, count, frozen: true);
-      g.DrawLine(theme.Border, scrollEdge - 1, 0, scrollEdge - 1, height);
+      this.PaintCellRun(g, theme, header, height, count, frozen: true, gridDefault, fieldBack, rowParts);
+      g.DrawLine(theme.Border, scrollEdge - 1, 0, scrollEdge - 1, rowsBottom);
     }
 
-    if (showGridLines) {
+    if (this.HasVerticalLines) {
       if (this.FullRowTextSelector is null)
-        this.PaintColumnGridLines(g, theme, header, height);
+        this.PaintColumnGridLines(g, theme, header, rowsBottom);
       else
-        this.PaintColumnGridLineSegments(g, theme, header, height, count);
+        this.PaintColumnGridLineSegments(g, theme, header, rowsBottom, count);
     }
+
+    // The frozen rows' seam, as the frozen columns have theirs.
+    if (frozenBottom > 0)
+      g.DrawLine(theme.Border, 0, frozenBottom - 1, rowsRight - 1, frozenBottom - 1);
+
+    if ((focusParts & DataGridViewPaintParts.Focus) != 0 && this.Focused && this.CurrentCellBounds() is { IsEmpty: false } focusCell)
+      GlyphRenderer.DrawFocusRing(g, theme, Rectangle.Inflate(focusCell, -1, -1) with { Width = focusCell.Width - 3, Height = focusCell.Height - 3 });
 
     if (_marquee is { Active: true } marquee)
       GlyphRenderer.DrawSelectionBand(g, theme, marquee.Band, theme.FieldBackground);
@@ -2257,18 +2767,48 @@ public partial class DataGridView : OwnerDrawnControl {
     g.PopClip();
 
     if (this.ShowRowHeaders)
-      this.PaintRowHeaders(g, theme, header, height, count);
+      this.PaintRowHeaders(g, theme, header, Math.Min(height, rowsBottom), count, rowParts);
+
+    if (this.HasRowStrips)
+      this.PaintRowStrips(g, header, height, count, rowsRight);
+
+    if (this.GetHandler(_rowPostPaintEvent) is not null)
+      this.RaiseRowPostPaints(g, theme, header, height, count, rowsRight, gridDefault, fieldBack, rowParts);
 
     this.PaintScrollBars(g, theme);
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+    this.PaintBorder(g, theme, width, height);
+  }
+
+  /// <summary>
+  /// Fills a row's background from its row level (selection colours for a selected row) and returns the
+  /// colour the row now shows, so cells repaint only where theirs differs.
+  /// </summary>
+  private Color PaintRowBackground(IGraphics g, ITheme theme, Rectangle bounds, in DataGridViewCellStyle rowLevel, in DataGridViewCellStyle gridDefault,
+      bool selected, Color background, Color fieldBack) {
+    if (selected) {
+      var selection = !rowLevel.SelectionBackColor.IsEmpty ? rowLevel.SelectionBackColor : gridDefault.SelectionBackColor;
+      if (selection.IsEmpty) {
+        GlyphRenderer.FillSelection(g, theme, bounds);
+        return theme.SelectionBackground;
+      }
+
+      g.FillRectangle(selection, bounds);
+      return selection;
+    }
+
+    var back = rowLevel.BackColor.IsEmpty ? fieldBack : rowLevel.BackColor;
+    if (back != background)
+      g.FillRectangle(back, bounds);
+    return back;
   }
 
   /// <summary>Paints the header cells of one run — the frozen columns at their pinned positions or
   /// the scrolling columns shifted by <see cref="HorizontalOffset"/> — walking the display order.</summary>
-  private void PaintHeaderCells(IGraphics g, ITheme theme, int header, bool frozen) {
+  private void PaintHeaderCells(IGraphics g, ITheme theme, int header, bool frozen, in DataGridViewCellStyle headerStyle) {
     var map = _displayMap!;
     var x = this.ContentLeft;
     var passedFrozen = false;
+    var painting = this.GetHandler(_cellPaintingEvent) is not null;
     for (var d = 0; d < map.Length; ++d) {
       var column = _columns[map[d]];
       if (!passedFrozen && !column.Frozen) {
@@ -2277,48 +2817,111 @@ public partial class DataGridView : OwnerDrawnControl {
       }
 
       if (column.Frozen == frozen) {
-        // The funnel takes the trailing corner and the sort arrow sits inboard of it, so the
-        // two never share pixels and the caption is told what both cost.
-        var filterReserve = this.AllowUserToFilterColumns ? _FilterZoneWidth : 0;
-        var sorted = ReferenceEquals(column, _sortedColumn) && _sortOrder != SortOrder.None;
-        var sortReserve = sorted ? _SortArrowZoneWidth : 0;
-
-        GlyphRenderer.DrawHeaderCell(
-            g,
-            theme,
-            new Rectangle(x, 0, column.Width, header),
-            column.HeaderText,
-            column.Alignment,
-            _CellPadding,
-            separator: false,
-            trailingReserve: filterReserve + sortReserve,
-            font: this.Font);
-
-        if (sorted)
-          GlyphRenderer.DrawSortArrow(
-              g,
-              theme.HeaderText,
-              new Rectangle(x + column.Width - _SortArrowZoneWidth - filterReserve, 0, 10, header),
-              _sortOrder == SortOrder.Ascending);
-
-        if (filterReserve > 0)
-          GlyphRenderer.DrawFilterFunnel(
-              g,
-              column.Filter is null ? theme.HeaderText : theme.Accent,
-              new Rectangle(x + column.Width - _FilterZoneWidth, 0, _FilterGlyphWidth, header),
-              active: column.Filter is not null);
+        var bounds = new Rectangle(x, 0, column.Width, header);
+        var style = column.HeaderStyle is { IsEmpty: false } own ? own.InheritFrom(headerStyle) : headerStyle;
+        if (painting)
+          this.PaintColumnHeaderThroughEvent(g, column, map[d], bounds, style);
+        else
+          this.PaintColumnHeader(g, theme, column, bounds, style);
       }
 
       x += column.Width;
     }
   }
 
+  /// <summary>Paints one column header with its sort arrow, its filter funnel and its divider.</summary>
+  private void PaintColumnHeader(IGraphics g, ITheme theme, DataGridViewColumn column, Rectangle bounds, in DataGridViewCellStyle headerStyle,
+      DataGridViewPaintParts parts = DataGridViewPaintParts.All) {
+    // The funnel takes the trailing corner and the sort arrow sits inboard of it, so the
+    // two never share pixels and the caption is told what both cost.
+    var (x, header) = (bounds.X, bounds.Height);
+    // The style's padding keeps the glyphs off as it does the caption.
+    var (glyphTop, glyphHeight) = (headerStyle.Padding.Top, Math.Max(0, header - headerStyle.Padding.Vertical));
+    var filterReserve = this.AllowUserToFilterColumns ? _FilterZoneWidth : 0;
+    var glyph = column.SortGlyph ?? (ReferenceEquals(column, _sortedColumn) ? _sortOrder : SortOrder.None);
+    var sorted = glyph != SortOrder.None;
+    var sortReserve = sorted ? _SortArrowZoneWidth : 0;
+
+    var headerText = this.PaintHeaderCell(g, theme, bounds, column, headerStyle, filterReserve + sortReserve, parts);
+    if (this.EnableHeadersVisualStyles && (parts & DataGridViewPaintParts.Border) != 0)
+      g.DrawLine(this.GridColor, x + column.Width - 1, 0, x + column.Width - 1, header - 1);
+
+    // The sort arrow and the funnel are the header's content, as its caption is.
+    if ((parts & DataGridViewPaintParts.ContentForeground) == 0)
+      return;
+
+    if (sorted)
+      GlyphRenderer.DrawSortArrow(
+          g,
+          headerText,
+          new Rectangle(x + column.Width - _SortArrowZoneWidth - filterReserve, glyphTop, 10, glyphHeight),
+          glyph == SortOrder.Ascending);
+
+    if (filterReserve > 0)
+      GlyphRenderer.DrawFilterFunnel(
+          g,
+          column.Filter is null ? headerText : theme.Accent,
+          new Rectangle(x + column.Width - _FilterZoneWidth, glyphTop, _FilterGlyphWidth, glyphHeight),
+          active: column.Filter is not null);
+  }
+
+  /// <summary>
+  /// Paints one column-header cell and returns its text colour. With <see cref="EnableHeadersVisualStyles"/>
+  /// the platform's header part and the theme's colours draw it; without, the header style's colours and
+  /// <see cref="ColumnHeaderBorderStyle"/>. The style's font, alignment, padding and wrap mode apply either way.
+  /// </summary>
+  private Color PaintHeaderCell(IGraphics g, ITheme theme, Rectangle bounds, DataGridViewColumn column, in DataGridViewCellStyle style, int trailingReserve,
+      DataGridViewPaintParts parts = DataGridViewPaintParts.All) {
+    var font = style.Font ?? this.Font;
+    var alignment = style.Alignment ?? column.Alignment;
+    var padding = style.Padding;
+    // Header captions wrap unless the style says otherwise, as WinForms' default header style does.
+    var wrap = style.WrapMode != DataGridViewTriState.False;
+    var background = (parts & DataGridViewPaintParts.Background) != 0;
+    if (this.EnableHeadersVisualStyles && !wrap && padding == default && parts == DataGridViewPaintParts.All) {
+      GlyphRenderer.DrawHeaderCell(g, theme, bounds, column.HeaderText, alignment, _CellPadding, separator: false, trailingReserve: trailingReserve, font: font);
+      return theme.HeaderText;
+    }
+
+    Color foreColor;
+    if (this.EnableHeadersVisualStyles) {
+      if (background && !g.TryDrawThemePart(ThemePart.HeaderItem, ThemePartState.Normal, bounds))
+        g.FillRectangle(theme.HeaderBackground, bounds);
+      foreColor = theme.HeaderText;
+    } else {
+      if (background)
+        g.FillRectangle(style.BackColor.IsEmpty ? theme.HeaderBackground : style.BackColor, bounds);
+      if ((parts & DataGridViewPaintParts.Border) != 0)
+        DrawHeaderEdge(g, theme, bounds, this.ColumnHeaderBorderStyle);
+      foreColor = style.ForeColor.IsEmpty ? theme.HeaderText : style.ForeColor;
+    }
+
+    if ((parts & DataGridViewPaintParts.ContentForeground) == 0)
+      return foreColor;
+
+    var textRect = new Rectangle(
+        bounds.X + _CellPadding + padding.Left,
+        bounds.Y + padding.Top,
+        Math.Max(0, bounds.Width - (2 * _CellPadding) - padding.Horizontal - trailingReserve),
+        Math.Max(0, bounds.Height - padding.Vertical));
+    g.PushClip(bounds);
+    if (wrap)
+      this.PaintWrapped(g, column.HeaderText, foreColor, textRect, alignment, font);
+    else
+      g.DrawText(column.HeaderText, font, foreColor, textRect, alignment);
+    g.PopClip();
+    return foreColor;
+  }
+
   /// <summary>Paints the data cells of one row for one run (frozen or scrolling columns), walking
   /// the display order with the same geometry as <see cref="PaintHeaderCells"/>.</summary>
-  private void PaintRowCells(IGraphics g, ITheme theme, object? item, int modelIndex, int y, int rowHeight, bool selected, bool frozen) {
+  private void PaintRowCells(IGraphics g, ITheme theme, object? item, int modelIndex, int y, int rowHeight, bool selected, bool frozen,
+      in DataGridViewCellStyle rowLevel, Color rowFill) {
     var map = _displayMap!;
     var x = this.ContentLeft;
     var passedFrozen = false;
+    var cellMode = !selected && this.IsCellSelectionMode;
+    var painting = this.GetHandler(_cellPaintingEvent) is not null;
     for (var d = 0; d < map.Length; ++d) {
       var column = _columns[map[d]];
       if (!passedFrozen && !column.Frozen) {
@@ -2326,8 +2929,16 @@ public partial class DataGridView : OwnerDrawnControl {
         x -= this.HorizontalOffset;
       }
 
-      if (column.Frozen == frozen)
-        this.PaintCell(g, theme, column, item, modelIndex, new Rectangle(x, y, column.Width, rowHeight), selected);
+      if (column.Frozen == frozen) {
+        var bounds = new Rectangle(x, y, column.Width, rowHeight);
+        var cellSelected = cellMode && IsSelectedIn(this.CellSelection!, map[d], modelIndex);
+        if (painting)
+          this.PaintDataCellThroughEvent(g, column, map[d], item, modelIndex, bounds, selected, cellSelected, rowLevel, rowFill);
+        else if (cellSelected)
+          this.PaintSelectedCell(g, theme, column, item, modelIndex, bounds, rowLevel);
+        else
+          this.PaintCell(g, theme, column, item, modelIndex, bounds, selected, rowLevel, rowFill);
+      }
 
       x += column.Width;
     }
@@ -2335,24 +2946,33 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Walks the visible rows painting the cells of one column run — the frozen-column
   /// passes of <see cref="OnPaint"/>. Merged rows were already painted full-width and are skipped.</summary>
-  private void PaintCellRun(IGraphics g, ITheme theme, int header, int height, int count, bool frozen) {
+  private void PaintCellRun(IGraphics g, ITheme theme, int header, int height, int count, bool frozen, in DataGridViewCellStyle gridDefault, Color fieldBack,
+      List<DataGridViewPaintParts>? rowParts) {
+    var ordinal = 0;
     var y = header;
-    var display = Math.Max(0, _topRow);
+    var display = this.FirstWalkRow;
     while (y < height && display < count) {
       var modelIndex = this.ToModelIndex(display);
       // The unknown-size virtual source only reveals the end when asked, so a row the loop
       // already scheduled can turn out not to exist.
       if (!this.TryGetRowItem(modelIndex, out var item))
         break;
-      ++display;
+      var displayIndex = display;
+      display = this.NextWalkRow(display);
       if (this.IsRowHidden(item))
         continue;
 
-      var rowHeight = this.GetRowHeightFor(item, modelIndex);
-      if (this.MergedTextOf(item) is null)
-        this.PaintRowCells(g, theme, item, modelIndex, y, rowHeight, this.IsRowSelected(modelIndex), frozen);
+      var strip = this.RowStripHeight(item);
+      var rowHeight = this.GetRowHeightFor(item, modelIndex) - strip;
+      var parts = rowParts is not null && ordinal < rowParts.Count ? rowParts[ordinal] : DataGridViewPaintParts.All;
+      ++ordinal;
+      if ((parts & _ContentParts) != 0 && this.MergedTextOf(item) is null) {
+        var selected = this.IsRowSelected(modelIndex);
+        var rowLevel = this.RowLevelStyle(item, IsAlternateDisplayRow(displayIndex));
+        this.PaintRowCells(g, theme, item, modelIndex, y, rowHeight, selected, frozen, rowLevel, this.RowFillOf(theme, rowLevel, gridDefault, selected, fieldBack));
+      }
 
-      y += rowHeight;
+      y += rowHeight + strip;
     }
   }
 
@@ -2361,6 +2981,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// are suppressed.</summary>
   private void PaintColumnGridLines(IGraphics g, ITheme theme, int top, int bottom) {
     var map = _displayMap!;
+    var relief = this.CellRelief;
     var contentLeft = this.ContentLeft;
     var scrollEdge = contentLeft + this.FrozenWidth;
     var width = this.Width;
@@ -2376,7 +2997,7 @@ public partial class DataGridView : OwnerDrawnControl {
       x += column.Width;
       var edge = column.Frozen ? contentLeft : scrollEdge;
       if (x > edge && x < width)
-        g.DrawLine(theme.GridLine, x - 1, top, x - 1, bottom);
+        this.DrawCellEdge(g, theme, x - 1, top, x - 1, bottom, vertical: true, relief);
     }
   }
 
@@ -2384,14 +3005,14 @@ public partial class DataGridView : OwnerDrawnControl {
   /// cell — the gridline variant used while <see cref="FullRowTextSelector"/> is set.</summary>
   private void PaintColumnGridLineSegments(IGraphics g, ITheme theme, int header, int height, int count) {
     var y = header;
-    var display = Math.Max(0, _topRow);
+    var display = this.FirstWalkRow;
     while (y < height && display < count) {
       var modelIndex = this.ToModelIndex(display);
       // The unknown-size virtual source only reveals the end when asked, so a row the loop
       // already scheduled can turn out not to exist.
       if (!this.TryGetRowItem(modelIndex, out var item))
         break;
-      ++display;
+      display = this.NextWalkRow(display);
       if (this.IsRowHidden(item))
         continue;
 
@@ -2404,18 +3025,54 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   /// <summary>Paints one data cell according to its column's <see cref="DataGridViewColumnKind"/>.</summary>
-  private void PaintCell(IGraphics g, ITheme theme, DataGridViewColumn column, object? item, int modelIndex, Rectangle cellRect, bool selected) {
-    var style = column.CellStyleSelector?.Invoke(item) ?? default;
-    if (style.BackColor is { } backColor)
-      g.FillRectangle(backColor, cellRect);
+  private void PaintCell(IGraphics g, ITheme theme, DataGridViewColumn column, object? item, int modelIndex, Rectangle bounds, bool selected,
+      in DataGridViewCellStyle rowLevel, Color rowFill) {
+    var cellStyle = this.OwnCellStyle(column, item);
+    var style = this.PaintStyleOf(column, item, modelIndex, cellStyle, rowLevel);
+    this.PaintCell(g, theme, column, item, modelIndex, bounds, selected, cellStyle, style, rowFill, CellFill.WhereItDiffers, withContent: true);
+  }
+
+  /// <summary>The style a cell paints with: its own over the row level, the column's and the grid's, after <see cref="CellFormatting"/>.</summary>
+  private DataGridViewCellStyle PaintStyleOf(DataGridViewColumn column, object? item, int modelIndex, in DataGridViewCellStyle cellStyle, in DataGridViewCellStyle rowLevel)
+      => this.FormatStyleForPaint(column, item, modelIndex, cellStyle.InheritFrom(rowLevel).InheritFrom(column.DefaultCellStyle).InheritFrom(this.DefaultCellStyle));
+
+  /// <summary>Whether a cell fills its background: not at all, only where it differs from its row's, or always.</summary>
+  private enum CellFill : byte { None, WhereItDiffers, Always }
+
+  /// <summary>Paints one data cell in the given style: its background as <paramref name="fill"/> says, then its content
+  /// when <paramref name="withContent"/> asks for it.</summary>
+  private void PaintCell(IGraphics g, ITheme theme, DataGridViewColumn column, object? item, int modelIndex, Rectangle bounds, bool selected,
+      in DataGridViewCellStyle cellStyle, in DataGridViewCellStyle style, Color rowFill, CellFill fill, bool withContent) {
+    // A selected cell takes the selection colours of its chain; where none is set, a colour the cell
+    // itself sets still wins over the theme's selection, as it always has for CellStyleSelector.
+    var back = !selected ? style.BackColor
+        : !style.SelectionBackColor.IsEmpty ? style.SelectionBackColor
+        : !cellStyle.BackColor.IsEmpty ? cellStyle.BackColor : theme.SelectionBackground;
+    if (fill == CellFill.Always && (back.IsEmpty ? rowFill : back) is { IsEmpty: false } always)
+      g.FillRectangle(always, bounds);
+    else if (fill == CellFill.WhereItDiffers && !back.IsEmpty && back != rowFill)
+      g.FillRectangle(back, bounds);
+
+    if (!withContent)
+      return;
 
     var alignment = style.Alignment ?? column.Alignment;
-    var foreColor = style.ForeColor ?? (selected ? theme.SelectionText : theme.ControlText);
+    var foreColor = !selected ? (style.ForeColor.IsEmpty ? theme.ControlText : style.ForeColor)
+        : !style.SelectionForeColor.IsEmpty ? style.SelectionForeColor
+        : !cellStyle.ForeColor.IsEmpty ? cellStyle.ForeColor : theme.SelectionText;
+    var font = style.Font ?? this.Font;
+    var padding = style.Padding;
+
+    // The style's padding moves the content in from the cell edges; the background above still fills the
+    // whole cell.
+    var cellRect = padding == default
+        ? bounds
+        : new Rectangle(bounds.X + padding.Left, bounds.Y + padding.Top, Math.Max(0, bounds.Width - padding.Horizontal), Math.Max(0, bounds.Height - padding.Vertical));
 
     // Clip content to the cell so a value wider than its column — a long link and its full-width
     // underline especially — cannot bleed into the neighbouring column. The background fill above
     // is deliberately outside the clip so it still paints the whole cell.
-    g.PushClip(cellRect);
+    g.PushClip(bounds);
     switch (column.Kind) {
       case DataGridViewColumnKind.Check: {
           var boxSize = Math.Max(6, Math.Min(this.Theme.CheckBoxSize, cellRect.Height - 4));
@@ -2424,7 +3081,7 @@ public partial class DataGridView : OwnerDrawnControl {
               cellRect.Y + ((cellRect.Height - boxSize) / 2),
               boxSize,
               boxSize);
-          GlyphRenderer.DrawCheckBox(g, theme, box, column.CheckedSelector?.Invoke(item) ?? false);
+          GlyphRenderer.DrawCheckBox(g, theme, box, this.CheckStateOf(column, item));
           break;
         }
 
@@ -2441,16 +3098,17 @@ public partial class DataGridView : OwnerDrawnControl {
           // selection background is the accent (the default one, and GTK's Adwaita) would
           // otherwise paint the selected row's link in its own background and lose it entirely.
           var text = this.GetDisplayText(column, item, modelIndex);
-          var linkColor = style.ForeColor ?? (selected ? theme.SelectionText : theme.Accent);
+          // Only a cell's own colour replaces the link colour: the levels above it describe text.
+          var linkColor = selected ? foreColor : cellStyle.ForeColor.IsEmpty ? theme.Accent : cellStyle.ForeColor;
           var textRect = new Rectangle(cellRect.X + _CellPadding, cellRect.Y, Math.Max(0, cellRect.Width - _CellPadding), cellRect.Height);
 
           // Shortened before it is measured, because the rule below it is placed from that
           // measurement: an address too long for its column drew a clipped link with an underline
           // running on past it and under the column beside it.
-          text = TextTrim.ToWidth(g, text, this.Font, textRect.Width);
-          g.DrawText(text, this.Font, linkColor, textRect, alignment);
+          text = TextTrim.ToWidth(g, text, font, textRect.Width);
+          g.DrawText(text, font, linkColor, textRect, alignment);
 
-          var size = g.MeasureText(text, this.Font);
+          var size = g.MeasureText(text, font);
           var left = textRect.X;
           if (alignment is ContentAlignment.TopCenter or ContentAlignment.MiddleCenter or ContentAlignment.BottomCenter)
             left = textRect.X + ((textRect.Width - size.Width) / 2);
@@ -2479,6 +3137,20 @@ public partial class DataGridView : OwnerDrawnControl {
           break;
         }
 
+      case DataGridViewColumnKind.Image: {
+          if (this.ImageCellImage(column, item) is not { } frame)
+            break;
+
+          var placed = ImageCellBounds(column, frame, cellRect, g.DeviceScale);
+          var clip = column.ImageLayout is DataGridViewImageCellLayout.Normal or DataGridViewImageCellLayout.NotSet;
+          if (clip)
+            g.PushClip(cellRect);
+          g.DrawImage(frame, placed, column.ImageScaling);
+          if (clip)
+            g.PopClip();
+          break;
+        }
+
       case DataGridViewColumnKind.Progress: {
           var bar = new Rectangle(cellRect.X + 2, cellRect.Y + 2, Math.Max(0, cellRect.Width - 4), Math.Max(0, cellRect.Height - 4));
           GlyphRenderer.DrawProgressBar(g, theme, bar, column.ProgressSelector?.Invoke(item) ?? 0, 0, 100);
@@ -2500,19 +3172,24 @@ public partial class DataGridView : OwnerDrawnControl {
       // combo and a single-select list, the joined set summary for the set-valued ones) plus the
       // drop affordance that says a list opens here.
       case DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.ListBox or DataGridViewColumnKind.CheckedListBox: {
-          var arrowZone = Math.Min(_ComboArrowZone, cellRect.Width);
+          var arrow = column.Kind != DataGridViewColumnKind.ComboBox
+            || column.ShowsDropDownArrow(modelIndex == this.SelectedRowIndex && _columns.IndexOf(column) == this.CurrentColumnIndex);
+          var arrowZone = arrow ? Math.Min(_ComboArrowZone, cellRect.Width) : 0;
           var textRect = new Rectangle(cellRect.X + _CellPadding, cellRect.Y, Math.Max(0, cellRect.Width - _CellPadding - arrowZone), cellRect.Height);
 
           // The rectangle already has the arrow zone taken out of it, so a value wider than what
           // is left ran under the arrow and out of the cell rather than stopping at either.
           g.DrawText(
-              TextTrim.ToWidth(g, this.GetDisplayText(column, item, modelIndex), this.Font, textRect.Width),
-              this.Font,
+              TextTrim.ToWidth(g, this.GetDisplayText(column, item, modelIndex), font, textRect.Width),
+              font,
               foreColor,
               textRect,
               alignment);
 
           // The drop arrow: a themed triangle of stacked lines, like the ComboBox field's.
+          if (!arrow)
+            break;
+
           var centerX = cellRect.Right - arrowZone + (arrowZone / 2);
           var arrowTop = cellRect.Y + ((cellRect.Height - _ComboArrowRows) / 2);
           for (var i = 0; i < _ComboArrowRows; ++i)
@@ -2529,10 +3206,10 @@ public partial class DataGridView : OwnerDrawnControl {
           var icon = this.CurrentFrameOf(column.ImageSelector?.Invoke(item));
           if (icon is null) {
             var plain = new Rectangle(cellRect.X + _CellPadding, cellRect.Y, Math.Max(0, cellRect.Width - (2 * _CellPadding)), cellRect.Height);
-            if (column.WrapText)
-              this.PaintWrapped(g, text, foreColor, plain, alignment);
+            if (Wraps(column, style))
+              this.PaintWrapped(g, text, foreColor, plain, alignment, font);
             else
-              g.DrawText(TextTrim.ToWidth(g, text, this.Font, plain.Width), this.Font, foreColor, plain, alignment);
+              g.DrawText(TextTrim.ToWidth(g, text, font, plain.Width), font, foreColor, plain, alignment);
 
             break;
           }
@@ -2544,7 +3221,7 @@ public partial class DataGridView : OwnerDrawnControl {
           ContentLayout.Arrange(
               content,
               box,
-              text.Length == 0 ? Size.Empty : g.MeasureText(text, this.Font),
+              text.Length == 0 ? Size.Empty : g.MeasureText(text, font),
               column.TextImageRelation,
               alignment,
               out var imageRect,
@@ -2577,12 +3254,16 @@ public partial class DataGridView : OwnerDrawnControl {
               _ => (textRect, ContentAlignment.MiddleLeft),
             };
 
-            g.DrawText(TextTrim.ToWidth(g, text, this.Font, band.Width), this.Font, foreColor, band, bandAlignment);
+            g.DrawText(TextTrim.ToWidth(g, text, font, band.Width), font, foreColor, band, bandAlignment);
           }
 
           break;
         }
     }
+
+    if (this.ShowCellErrors && this.MayHaveCellErrors(column)
+        && this.CellErrorText(column, item, modelIndex, _columns.IndexOf(column)).Length > 0)
+      this.PaintErrorGlyph(g, bounds);
 
     g.PopClip();
   }
@@ -2590,30 +3271,30 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>The wrapped lines of the cells painted lately, by text and width, so a repaint allocates nothing.</summary>
   private readonly Dictionary<(string Text, int Width, Font Font, double Scale), (List<string> Lines, int LineHeight)> _wrapped = [];
 
-  private (List<string> Lines, int LineHeight) WrappedLines(string text, int width, IPlatformBackend? backend, IGraphics? graphics) {
-    var key = (text, width, this.Font, this.Backend?.GetDpiScale() ?? 1);
+  private (List<string> Lines, int LineHeight) WrappedLines(string text, int width, Font font, IPlatformBackend? backend, IGraphics? graphics) {
+    var key = (text, width, font, this.Backend?.GetDpiScale() ?? 1);
     if (_wrapped.TryGetValue(key, out var lines))
       return lines;
     if (_wrapped.Count >= 4096)
       _wrapped.Clear();
-    var lineHeight = (graphics?.MeasureText("Ag", this.Font) ?? backend!.MeasureText("Ag", this.Font)).Height;
-    return _wrapped[key] = (Measure(text, width, this.Font, backend, graphics), Math.Max(1, lineHeight));
+    var lineHeight = (graphics?.MeasureText("Ag", font) ?? backend!.MeasureText("Ag", font)).Height;
+    return _wrapped[key] = (Measure(text, width, font, backend, graphics), Math.Max(1, lineHeight));
 
     static List<string> Measure(string caption, int available, Font font, IPlatformBackend? platform, IGraphics? g)
       => TextWrapper.Wrap(caption, available, s => (g?.MeasureText(s, font) ?? platform!.MeasureText(s, font)).Width, breakLongWords: true);
   }
 
   /// <summary>Paints a <see cref="DataGridViewColumn.WrapText"/> cell: as many wrapped lines as fit, from the top.</summary>
-  private void PaintWrapped(IGraphics g, string text, Color foreColor, Rectangle bounds, ContentAlignment alignment) {
+  private void PaintWrapped(IGraphics g, string text, Color foreColor, Rectangle bounds, ContentAlignment alignment, Font font) {
     if (text.Length == 0 || bounds.Width <= 0)
       return;
 
-    var (lines, lineHeight) = this.WrappedLines(text, bounds.Width, null, g);
+    var (lines, lineHeight) = this.WrappedLines(text, bounds.Width, font, null, g);
     var fitting = Math.Max(1, (bounds.Height - _CellPadding) / lineHeight);
     if (lines.Count == 1 || fitting == 1) {
       // One line, or a row too short for two: the classic single line, vertically aligned as before.
       var single = lines.Count == 1 ? lines[0] : lines[0] + TextTrim.Ellipsis;
-      g.DrawText(TextTrim.ToWidth(g, single, this.Font, bounds.Width), this.Font, foreColor, bounds, alignment);
+      g.DrawText(TextTrim.ToWidth(g, single, font, bounds.Width), font, foreColor, bounds, alignment);
       return;
     }
 
@@ -2624,8 +3305,8 @@ public partial class DataGridView : OwnerDrawnControl {
     };
     var y = bounds.Y + (_CellPadding / 2);
     for (var i = 0; i < lines.Count && i < fitting; ++i) {
-      var line = i == fitting - 1 && i < lines.Count - 1 ? TextTrim.ToWidth(g, lines[i] + TextTrim.Ellipsis, this.Font, bounds.Width) : lines[i];
-      g.DrawText(line, this.Font, foreColor, new Rectangle(bounds.X, y, bounds.Width, lineHeight), horizontal);
+      var line = i == fitting - 1 && i < lines.Count - 1 ? TextTrim.ToWidth(g, lines[i] + TextTrim.Ellipsis, font, bounds.Width) : lines[i];
+      g.DrawText(line, font, foreColor, new Rectangle(bounds.X, y, bounds.Width, lineHeight), horizontal);
       y += lineHeight;
     }
   }
@@ -2663,6 +3344,31 @@ public partial class DataGridView : OwnerDrawnControl {
         IconPlacement.Draw(g, frame, new Rectangle(x, y, badge, badge));
   }
 
+  /// <summary>The image an <see cref="DataGridViewColumnKind.Image"/> cell shows: its value when that is an image, else
+  /// the column's <see cref="DataGridViewColumn.Image"/>, at its current frame.</summary>
+  private IImage? ImageCellImage(DataGridViewColumn column, object? item)
+      => (this.CellValue(column, item) as IImage ?? column.Image) is { } image ? this.CurrentFrameOf(image) : null;
+
+  /// <summary>Where an <see cref="DataGridViewColumnKind.Image"/> cell's image lands in the cell, as its
+  /// <see cref="DataGridViewColumn.ImageLayout"/> places it; shared by painting and hit-testing.</summary>
+  private static Rectangle ImageCellBounds(DataGridViewColumn column, IImage image, Rectangle cell, double deviceScale) {
+    var scale = deviceScale > 0 && double.IsFinite(deviceScale) ? deviceScale : 1;
+    var width = image.Width / scale;
+    var height = image.Height / scale;
+    if (width <= 0 || height <= 0 || column.ImageLayout == DataGridViewImageCellLayout.Stretch)
+      return cell;
+
+    if (column.ImageLayout == DataGridViewImageCellLayout.Zoom) {
+      var factor = Math.Min(cell.Width / width, cell.Height / height);
+      width *= factor;
+      height *= factor;
+    }
+
+    var drawnWidth = (int)Math.Round(width);
+    var drawnHeight = (int)Math.Round(height);
+    return new(cell.X + ((cell.Width - drawnWidth) / 2), cell.Y + ((cell.Height - drawnHeight) / 2), drawnWidth, drawnHeight);
+  }
+
   /// <summary>The icon edge and stride of a <see cref="DataGridViewColumnKind.MultiImage"/> cell, shared
   /// by its painting and its per-icon hit-testing so the two never drift apart.</summary>
   private static (int Size, int Stride, int Inset) MultiImageMetrics(DataGridViewColumn column, int rowHeight) {
@@ -2676,34 +3382,111 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Paints the row-header column: themed strip, per-row separators and the marker
   /// triangle on the selected row.</summary>
-  private void PaintRowHeaders(IGraphics g, ITheme theme, int header, int height, int count) {
+  private void PaintRowHeaders(IGraphics g, ITheme theme, int header, int height, int count, List<DataGridViewPaintParts>? rowParts) {
     var rowHeaderWidth = this.RowHeaderWidth;
-    g.FillRectangle(theme.HeaderBackground, new Rectangle(0, 0, rowHeaderWidth, height));
+    var visual = this.EnableHeadersVisualStyles;
+    var style = this.RowHeaderDefaultCellStyle;
+    var back = visual || style.BackColor.IsEmpty ? theme.HeaderBackground : style.BackColor;
+    var marker = visual || style.ForeColor.IsEmpty ? theme.HeaderText : style.ForeColor;
+    var edge = visual ? DataGridViewHeaderBorderStyle.Single : this.RowHeaderBorderStyle;
+    g.FillRectangle(back, new Rectangle(0, 0, rowHeaderWidth, height));
+    var painting = this.GetHandler(_cellPaintingEvent) is not null;
+    var ordinal = 0;
 
     var y = header;
-    var display = Math.Max(0, _topRow);
+    var display = this.FirstWalkRow;
     while (y < height && display < count) {
       var modelIndex = this.ToModelIndex(display);
       // The unknown-size virtual source only reveals the end when asked, so a row the loop
       // already scheduled can turn out not to exist.
       if (!this.TryGetRowItem(modelIndex, out var item))
         break;
-      ++display;
+      display = this.NextWalkRow(display);
       if (this.IsRowHidden(item))
         continue;
 
-      var rowHeight = this.GetRowHeightFor(item, modelIndex);
-      if (modelIndex == _selectedRowIndex)
-        GlyphRenderer.DrawRowMarker(g, theme.HeaderText, new Rectangle(0, y, rowHeaderWidth, rowHeight));
+      var strip = this.RowStripHeight(item);
+      var rowHeight = this.GetRowHeightFor(item, modelIndex) - strip;
+      var cell = new Rectangle(0, y, rowHeaderWidth, rowHeight);
+      // A row a RowPrePaint handler painted itself keeps its header to the handler too.
+      if (rowParts is null || ordinal >= rowParts.Count || rowParts[ordinal] != DataGridViewPaintParts.None) {
+        if (painting)
+          this.PaintRowHeaderThroughEvent(g, item, modelIndex, cell);
+        else
+          this.PaintRowHeaderCell(g, theme, item, modelIndex, cell);
+      }
 
-      g.DrawLine(theme.GridLine, 0, y + rowHeight - 1, rowHeaderWidth, y + rowHeight - 1);
-      y += rowHeight;
+      ++ordinal;
+      y += rowHeight + strip;
     }
 
-    if (this.ShowColumnHeaders)
-      g.DrawLine(theme.Border, 0, header - 1, rowHeaderWidth, header - 1);
+    // The new row's header carries the star, after the marker while the new row is current.
+    if (display >= count && this.ShowsNewRow && y < height
+        && (rowParts is null || ordinal >= rowParts.Count || rowParts[ordinal] != DataGridViewPaintParts.None))
+      this.PaintNewRowHeader(g, theme, new Rectangle(0, y, rowHeaderWidth, this.RowHeight));
 
-    g.DrawLine(theme.Border, rowHeaderWidth - 1, 0, rowHeaderWidth - 1, height);
+    if (this.ShowColumnHeaders)
+      g.DrawLine(this.GridColor, 0, header - 1, rowHeaderWidth, header - 1);
+
+    g.DrawLine(this.GridColor, rowHeaderWidth - 1, 0, rowHeaderWidth - 1, height - 1);
+  }
+
+  /// <summary>Paints one row's header cell: the current-row marker or the editing pencil, the error glyph and its edge.</summary>
+  /// <remarks>The header strip under the cells is filled once for every row; a <see cref="CellPainting"/> handler that
+  /// asks for the background (<paramref name="ownBackground"/>) has the cell's own filled again over what it drew.</remarks>
+  private void PaintRowHeaderCell(IGraphics g, ITheme theme, object? item, int modelIndex, Rectangle cell,
+      DataGridViewPaintParts parts = DataGridViewPaintParts.All, bool ownBackground = false) {
+    var visual = this.EnableHeadersVisualStyles;
+    var style = this.RowHeaderStyleOf(item);
+    var marker = visual || style.ForeColor.IsEmpty ? theme.HeaderText : style.ForeColor;
+    var current = modelIndex == _selectedRowIndex;
+    if ((parts & DataGridViewPaintParts.Background) != 0) {
+      if (ownBackground)
+        g.FillRectangle(visual || style.BackColor.IsEmpty ? theme.HeaderBackground : style.BackColor, cell);
+      if (!visual && current && !style.SelectionBackColor.IsEmpty)
+        g.FillRectangle(style.SelectionBackColor, cell);
+    }
+
+    if ((parts & DataGridViewPaintParts.ContentForeground) != 0)
+      this.PaintRowHeaderContent(g, theme, item, modelIndex, cell, style, current, marker);
+
+    if ((parts & DataGridViewPaintParts.ErrorIcon) != 0 && this.ShowRowErrors && this.MayHaveRowErrors && this.RowErrorText(item, modelIndex).Length > 0)
+      this.PaintErrorGlyph(g, cell);
+
+    if ((parts & DataGridViewPaintParts.Border) != 0)
+      this.DrawRowHeaderEdge(g, theme, cell, visual ? DataGridViewHeaderBorderStyle.Single : this.RowHeaderBorderStyle);
+  }
+
+  /// <summary>A row header's content: the current-row marker or the editing pencil, and its text.</summary>
+  private void PaintRowHeaderContent(IGraphics g, ITheme theme, object? item, int modelIndex, Rectangle cell, in DataGridViewCellStyle style, bool current, Color marker) {
+    var visual = this.EnableHeadersVisualStyles;
+    if (current) {
+      var glyph = !visual && !style.SelectionForeColor.IsEmpty ? style.SelectionForeColor : marker;
+      if (modelIndex == _editRowIndex && this.ShowEditingIcon)
+        PaintEditingPencil(g, glyph, cell);
+      else
+        GlyphRenderer.DrawRowMarker(g, glyph, MarkerZone(cell));
+    }
+
+    if (this.RowHeaderText(item) is { Length: > 0 } headerText)
+      this.PaintRowHeaderText(g, theme, headerText, cell, style);
+    this.PaintRowHeaderExtra(g, cell, item);
+  }
+
+  /// <summary>How far the marker sits from a row header's left edge, as WinForms places its glyphs.</summary>
+  private const int _MarkerLeft = 7;
+
+  /// <summary>Where a row header draws its four-pixel marker: near the left edge in a wide header, as in
+  /// WinForms; centered in one too narrow for that.</summary>
+  private static Rectangle MarkerZone(Rectangle cell)
+      => cell.Width >= _MarkerLeft + 12 ? cell with { X = cell.X + _MarkerLeft, Width = 4 } : cell;
+
+  /// <summary>Draws the edge under one row-header cell in its <see cref="RowHeaderBorderStyle"/>.</summary>
+  private void DrawRowHeaderEdge(IGraphics g, ITheme theme, Rectangle cell, DataGridViewHeaderBorderStyle edge) {
+    if (edge == DataGridViewHeaderBorderStyle.Single || edge == DataGridViewHeaderBorderStyle.Custom)
+      g.DrawLine(this.GridColor, 0, cell.Bottom - 1, cell.Width, cell.Bottom - 1);
+    else
+      DrawHeaderEdge(g, theme, cell, edge);
   }
 
   /// <summary>Applies <see cref="DataGridViewAutoSizeColumnMode.AllCells"/> by measuring the cell
@@ -2712,7 +3495,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var columns = _columns;
     for (var c = 0; c < columns.Count; ++c) {
       var column = columns[c];
-      if (column.AutoSizeMode != DataGridViewAutoSizeColumnMode.AllCells)
+      if (!column.Visible || this.InheritedAutoSizeMode(column) != DataGridViewAutoSizeColumnMode.AllCells)
         continue;
 
       var font = this.Font;
@@ -2720,21 +3503,21 @@ public partial class DataGridView : OwnerDrawnControl {
       var count = this.RowSourceCount;
       var height = this.Height;
       var y = this.HeaderHeight;
-      var display = Math.Max(0, _topRow);
+      var display = this.FirstWalkRow;
       while (y < height && display < count) {
         var modelIndex = this.ToModelIndex(display);
         // The unknown-size virtual source only reveals the end when asked, so a row the loop
         // already scheduled can turn out not to exist.
         if (!this.TryGetRowItem(modelIndex, out var item))
           break;
-        ++display;
+        display = this.NextWalkRow(display);
         if (this.IsRowHidden(item))
           continue;
 
         var rowHeight = this.GetRowHeightFor(item, modelIndex);
         var cellWidth = g.MeasureText(this.GetDisplayText(column, item, modelIndex), font).Width;
         if (column.ImageSelector?.Invoke(item) is not null)
-          cellWidth += rowHeight - 4 + _IconGap;
+          cellWidth += rowHeight - this.RowStripHeight(item) - 4 + _IconGap;
 
         if (cellWidth > widest)
           widest = cellWidth;
@@ -2761,7 +3544,10 @@ public partial class DataGridView : OwnerDrawnControl {
     var hasFill = false;
     for (var i = 0; i < columns.Count; ++i) {
       var column = columns[i];
-      if (column.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill) {
+      if (!column.Visible)
+        continue;
+
+      if (this.InheritedAutoSizeMode(column) == DataGridViewAutoSizeColumnMode.Fill) {
         totalWeight += column.FillWeight;
         hasFill = true;
       } else
@@ -2777,7 +3563,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var weightUsed = 0f;
     for (var i = 0; i < columns.Count; ++i) {
       var column = columns[i];
-      if (column.AutoSizeMode != DataGridViewAutoSizeColumnMode.Fill)
+      if (!column.Visible || this.InheritedAutoSizeMode(column) != DataGridViewAutoSizeColumnMode.Fill)
         continue;
 
       weightUsed += column.FillWeight;
@@ -2803,6 +3589,9 @@ public partial class DataGridView : OwnerDrawnControl {
   /// another cell is committed first; its validation veto also refuses the new edit.
   /// </summary>
   public bool BeginEdit(int rowIndex, int columnIndex) {
+    if (rowIndex >= 0 && rowIndex == this.NewRowIndex)
+      return this.BeginNewRowEdit(columnIndex);
+
     if (rowIndex < 0 || rowIndex >= this.RowSourceCount || columnIndex < 0 || columnIndex >= _columns.Count)
       return false;
 
@@ -2815,6 +3604,9 @@ public partial class DataGridView : OwnerDrawnControl {
     var column = _columns[columnIndex];
     var item = this.GetRowItem(rowIndex);
     if (this.IsCellReadOnly(item, column) || !IsCellEditable(column))
+      return false;
+    // A column whose choices are its cells' own edits only the cells that have some.
+    if (column is { Kind: DataGridViewColumnKind.ComboBox, HasCellChoices: true, HasChoices: false } && this.ChoicesFor(column, item).Count == 0)
       return false;
 
     if (this.MergedTextOf(item) is not null || this.IsRowHidden(item))
@@ -2844,7 +3636,9 @@ public partial class DataGridView : OwnerDrawnControl {
 
     switch (column.Kind) {
       case DataGridViewColumnKind.Text: {
-          var editor = new TextBox { Text = GetEditText(column, item), Bounds = cellBounds, TabStop = false };
+          var editor = new DataGridViewTextBoxEditingControl { Text = this.GetEditText(column, item), Bounds = cellBounds, TabStop = false, MaxLength = column.MaxInputLength };
+          editor.EditingControlDataGridView = this;
+          editor.EditingControlRowIndex = rowIndex;
           _textEditor = editor;
           this.Controls.Add(editor);
           this.HookEditorDirty(editor);
@@ -2852,8 +3646,8 @@ public partial class DataGridView : OwnerDrawnControl {
         }
 
       case DataGridViewColumnKind.MaskedText: {
-          var editor = new MaskedTextBox { Mask = column.Mask, Bounds = cellBounds, TabStop = false };
-          editor.Text = GetEditText(column, item); // after the mask, so the seed maps into it
+          var editor = new MaskedTextBox { Mask = column.Mask, TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Bounds = cellBounds, TabStop = false };
+          editor.Text = this.GetEditText(column, item); // after the mask, so the seed maps into it
           _textEditor = editor;
           this.Controls.Add(editor);
           this.HookEditorDirty(editor);
@@ -2893,15 +3687,15 @@ public partial class DataGridView : OwnerDrawnControl {
         }
 
       case DataGridViewColumnKind.DomainUpDown: {
-          var choices = column.ItemsSelector!(item);
+          var choices = this.ChoicesFor(column, item);
           _editChoices = choices;
           var editor = new DomainUpDown { Bounds = cellBounds, TabStop = false };
-          var current = column.ValueSelector(item);
+          var current = this.CellValue(column, item);
           for (var i = 0; i < choices.Count; ++i)
             editor.Items.Add(ChoiceDisplayText(column, choices[i]));
 
           for (var i = 0; i < choices.Count; ++i)
-            if (Equals(choices[i], current)) {
+            if (Equals(column.ChoiceValue(choices[i]), current)) {
               editor.SelectedIndex = i;
               break;
             }
@@ -2914,6 +3708,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
       case DataGridViewColumnKind.ComboBox:
         this.OpenComboPopup(backend!, column, item, cellBounds);
+        this.MakeComboEditor(column, rowIndex);
         break;
 
       case DataGridViewColumnKind.ListBox or DataGridViewColumnKind.CheckedListBox:
@@ -2927,8 +3722,9 @@ public partial class DataGridView : OwnerDrawnControl {
 
     _editRowIndex = rowIndex;
     _editColumnIndex = columnIndex;
-    _currentColumnIndex = columnIndex;
+    this.SetCurrentColumn(columnIndex);
     this.Invalidate();
+    this.ShowEditingControl(column, item, rowIndex);
     return true;
   }
 
@@ -2941,7 +3737,11 @@ public partial class DataGridView : OwnerDrawnControl {
   /// has ticked through <see cref="DataGridViewColumn.CheckedItemsSetter"/>. A no-op returning
   /// <see langword="true"/> while nothing edits.
   /// </summary>
-  public bool CommitEdit() {
+  public bool CommitEdit() => this.CommitEditCore(leave: true);
+
+  /// <summary>Stores the active edit as <see cref="CommitEdit()"/> does, then leaves the cell in edit mode (as WinForms'
+  /// <c>CommitEdit</c> does) or ends the edit.</summary>
+  private bool CommitEditCore(bool leave) {
     if (!this.IsEditing)
       return true;
 
@@ -2949,69 +3749,104 @@ public partial class DataGridView : OwnerDrawnControl {
     var columnIndex = _editColumnIndex;
     var column = _columns[columnIndex];
     var item = this.GetRowItem(rowIndex);
-    switch (column.Kind) {
-      case DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText: {
-          var text = _textEditor!.Text; // for a masked cell this is the masked rendering
-          if (!this.ValidateCell(rowIndex, columnIndex, text))
-            return false;
-
-          column.TextSetter!(item, text);
-          break;
-        }
-
-      case DataGridViewColumnKind.NumericUpDown: {
-          var value = _numericEditor!.Value; // the getter commits a pending typed edit first
-          if (!this.ValidateCell(rowIndex, columnIndex, value))
-            return false;
-
-          column.NumberSetter!(item, value);
-          break;
-        }
-
-      case DataGridViewColumnKind.TimePicker: {
-          var value = _timeEditor!.Value;
-          if (!this.ValidateCell(rowIndex, columnIndex, value))
-            return false;
-
-          column.TimeSetter!(item, value);
-          break;
-        }
-
-      case DataGridViewColumnKind.DomainUpDown: {
-          // Match the editor's text against the choices, like the editor's own commit points
-          // do — this also catches a typed choice that was never stepped to.
-          var text = _domainEditor!.Text;
-          var choices = _editChoices!;
-          for (var i = 0; i < choices.Count; ++i) {
-            if (!string.Equals(ChoiceDisplayText(column, choices[i]), text, StringComparison.OrdinalIgnoreCase))
-              continue;
-
-            if (!this.ValidateCell(rowIndex, columnIndex, choices[i]))
+    var stored = false;
+    try {
+      switch (column.Kind) {
+        case DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText: {
+            var text = _textEditor!.Text; // for a masked cell this is the masked rendering
+            if (!this.ValidateCell(rowIndex, columnIndex, text))
               return false;
 
-            column.ValueSetter!(item, choices[i]);
+            this.StoreEditedText(rowIndex, columnIndex, column, item, text);
+            stored = true;
             break;
           }
 
-          break; // no match writes nothing — the cell keeps its value, like the editor's revert
-        }
+        case DataGridViewColumnKind.NumericUpDown: {
+            var value = _numericEditor!.Value; // the getter commits a pending typed edit first
+            if (!this.ValidateCell(rowIndex, columnIndex, value))
+              return false;
 
-      case DataGridViewColumnKind.ListBox or DataGridViewColumnKind.CheckedListBox: {
-          // A single-select list popup already committed its pick on the click, exactly like the
-          // combo's; only the set-valued kinds carry pending state to write here.
-          if (_editItemStates is not { } states)
+            column.NumberSetter!(item, value);
+            stored = true;
             break;
+          }
 
-          var picked = PickedItems(_editChoices!, states);
-          if (!this.ValidateCell(rowIndex, columnIndex, picked))
-            return false;
+        case DataGridViewColumnKind.TimePicker: {
+            var value = _timeEditor!.Value;
+            if (!this.ValidateCell(rowIndex, columnIndex, value))
+              return false;
 
-          column.CheckedItemsSetter!(item, picked);
-          break;
-        }
+            column.TimeSetter!(item, value);
+            stored = true;
+            break;
+          }
+
+        case DataGridViewColumnKind.DomainUpDown: {
+            // Match the editor's text against the choices, like the editor's own commit points
+            // do — this also catches a typed choice that was never stepped to.
+            var text = _domainEditor!.Text;
+            var choices = _editChoices!;
+            for (var i = 0; i < choices.Count; ++i) {
+              if (!string.Equals(ChoiceDisplayText(column, choices[i]), text, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+              var picked = column.ChoiceValue(choices[i]);
+              if (!this.ValidateCell(rowIndex, columnIndex, picked))
+                return false;
+
+              stored = this.TryStoreCellValue(columnIndex, item, picked);
+              break;
+            }
+
+            break; // no match writes nothing — the cell keeps its value, like the editor's revert
+          }
+
+        case DataGridViewColumnKind.ComboBox: {
+            // A pick commits on its own; a choice code selected in the editing control is stored here.
+            if (_pipeline?.ComboEditor is not { EditingControlValueChanged: true, SelectedIndex: >= 0 } editor)
+              break;
+
+            var picked = column.ChoiceValue(editor.SelectedItem);
+            if (!this.ValidateCell(rowIndex, columnIndex, picked))
+              return false;
+
+            stored = this.TryStoreCellValue(columnIndex, item, picked);
+            break;
+          }
+
+        case DataGridViewColumnKind.ListBox or DataGridViewColumnKind.CheckedListBox: {
+            // A single-select list popup already committed its pick on the click, exactly like the
+            // combo's; only the set-valued kinds carry pending state to write here.
+            if (_editItemStates is not { } states)
+              break;
+
+            var picked = PickedItems(_editChoices!, states);
+            if (!this.ValidateCell(rowIndex, columnIndex, picked))
+              return false;
+
+            column.CheckedItemsSetter!(item, picked);
+            stored = true;
+            break;
+          }
+      }
+    } catch (Exception exception) {
+      if (!this.HandleCommitError(exception, rowIndex, columnIndex))
+        throw;
+
+      return !this.IsEditing;
     }
 
     this.InvalidateDisplayText(rowIndex);
+    if (stored)
+      this.ReportStored(rowIndex, columnIndex, validated: true);
+
+    if (!leave) {
+      this.ResetEditDirty();
+      this.Invalidate();
+      return true;
+    }
+
     this.EndEdit(rowIndex, columnIndex);
     return true;
   }
@@ -3019,22 +3854,30 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Leaves edit mode without writing anything, raising <see cref="CellEndEdit"/>. A
   /// no-op while nothing edits.</summary>
   public void CancelEdit() {
-    if (this.IsEditing)
-      this.EndEdit(_editRowIndex, _editColumnIndex);
+    if (!this.IsEditing)
+      return;
+
+    var rowIndex = _editRowIndex;
+    var pending = this.IsPendingNewRow(rowIndex);
+    this.EndEdit(rowIndex, _editColumnIndex);
+    if (pending)
+      this.DropPendingNewRow(rowIndex);
   }
 
   /// <summary>Whether the column's kind can edit at all: its kind-specific selectors and setter
   /// must be present, like a check cell without a <see cref="DataGridViewColumn.CheckedSetter"/>
   /// is display-only.</summary>
   private static bool IsCellEditable(DataGridViewColumn column) => column.Kind switch {
-    DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText => column.TextSetter is not null,
-    DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown => column.ItemsSelector is not null && column.ValueSetter is not null,
-    DataGridViewColumnKind.ListBox => column.ItemsSelector is not null && column.SelectionMode switch {
-      SelectionMode.None => false,
-      SelectionMode.One => column.ValueSetter is not null,
+    DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText
+        => column.TextSetter is not null || column.IsUnbound || (column.ValueType is not null && column.ValueSetter is not null),
+    // An unbound column stores the pick in its row's cells, or hands it to CellValuePushed in virtual mode.
+    DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown => (column.HasChoices || column.HasCellChoices) && (column.ValueSetter is not null || column.IsUnbound),
+    DataGridViewColumnKind.ListBox => column.HasChoices && column.SelectionMode switch {
+      global::Hawkynt.NativeForms.SelectionMode.None => false,
+      global::Hawkynt.NativeForms.SelectionMode.One => column.ValueSetter is not null,
       _ => column.CheckedItemsSelector is not null && column.CheckedItemsSetter is not null,
     },
-    DataGridViewColumnKind.CheckedListBox => column.ItemsSelector is not null && column.CheckedItemsSelector is not null && column.CheckedItemsSetter is not null,
+    DataGridViewColumnKind.CheckedListBox => column.HasChoices && column.CheckedItemsSelector is not null && column.CheckedItemsSetter is not null,
     DataGridViewColumnKind.NumericUpDown => column.NumberSelector is not null && column.NumberSetter is not null,
     DataGridViewColumnKind.TimePicker => column.TimeSelector is not null && column.TimeSetter is not null,
     DataGridViewColumnKind.DateTime => column.DateSelector is not null && column.DateSetter is not null,
@@ -3059,12 +3902,13 @@ public partial class DataGridView : OwnerDrawnControl {
   /// picked.
   /// </summary>
   private bool EditColorCell(IPlatformBackend backend, int rowIndex, int columnIndex, DataGridViewColumn column, object? item) {
-    _currentColumnIndex = columnIndex;
+    this.SetCurrentColumn(columnIndex);
     var picked = backend.ShowColorDialog(column.ColorSelector!(item));
     if (picked is { } color && this.ValidateCell(rowIndex, columnIndex, color)) {
       column.ColorSetter!(item, color);
       this.InvalidateDisplayText(rowIndex);
       this.Invalidate();
+      this.ReportStored(rowIndex, columnIndex, validated: true);
     }
 
     this.OnCellEndEdit(new(rowIndex, columnIndex));
@@ -3074,6 +3918,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Tears the editor surface down (hosted child or popup), resets the edit state and
   /// raises <see cref="CellEndEdit"/> — the shared tail of commit and cancel.</summary>
   private void EndEdit(int rowIndex, int columnIndex) {
+    _rowState?.PendingNewItem = null; // a commit keeps the added row; a cancel dropped it already
     _editRowIndex = -1;
     _editColumnIndex = -1;
     _editChoices = null;
@@ -3083,6 +3928,11 @@ public partial class DataGridView : OwnerDrawnControl {
       _textEditor = null;
       textEditor.TextChanged -= this.OnEditorTextChanged;
       this.Controls.Remove(textEditor);
+    }
+
+    if (_pipeline is { ComboEditor: { } comboEditor } pipelineState) {
+      pipelineState.ComboEditor = null;
+      comboEditor.SelectedIndexChanged -= this.OnEditorTextChanged;
     }
 
     if (_numericEditor is { } numericEditor) {
@@ -3301,7 +4151,7 @@ public partial class DataGridView : OwnerDrawnControl {
     if (nextRow != _selectedRowIndex)
       this.SelectedRowIndex = nextRow;
 
-    _currentColumnIndex = nextColumn;
+    this.SetCurrentColumn(nextColumn);
     if (this.EditMode == DataGridViewEditMode.EditOnEnter)
       this.BeginEdit(nextRow, nextColumn);
   }
@@ -3411,42 +4261,14 @@ public partial class DataGridView : OwnerDrawnControl {
   /// when the cell lies outside the visible window — the geometry editors are hosted over.
   /// </summary>
   public Rectangle GetCellBounds(int rowIndex, int columnIndex) {
-    if (rowIndex < 0 || rowIndex >= this.RowSourceCount || columnIndex < 0 || columnIndex >= _columns.Count)
+    if (rowIndex < 0 || rowIndex >= this.DisplayRowCount || columnIndex < 0 || columnIndex >= _columns.Count)
       return Rectangle.Empty;
 
     this.ApplyFillWidths();
-    this.EnsureSortMap();
-    this.EnsureDisplayMap();
-
-    var count = this.RowSourceCount;
-    var height = this.Height;
-    var y = this.HeaderHeight;
-    var display = Math.Max(0, _topRow);
-    var rowTop = -1;
-    var rowHeight = 0;
-    while (y < height && display < count) {
-      var modelIndex = this.ToModelIndex(display);
-      // The unknown-size virtual source only reveals the end when asked, so a row the loop
-      // already scheduled can turn out not to exist.
-      if (!this.TryGetRowItem(modelIndex, out var item))
-        break;
-      ++display;
-      if (this.IsRowHidden(item))
-        continue;
-
-      var h = this.GetRowHeightFor(item, modelIndex);
-      if (modelIndex == rowIndex) {
-        rowTop = y;
-        rowHeight = h;
-        break;
-      }
-
-      y += h;
-    }
-
-    if (rowTop < 0)
+    if (!this.TryGetRowPlace(rowIndex, out var rowTop, out var rowHeight))
       return Rectangle.Empty;
 
+    this.EnsureDisplayMap();
     var map = _displayMap!;
     var contentLeft = this.ContentLeft;
     var scrollEdge = contentLeft + this.FrozenWidth;
@@ -3472,21 +4294,61 @@ public partial class DataGridView : OwnerDrawnControl {
     return Rectangle.Empty;
   }
 
+  /// <summary>Where a row's cells start and how high they are; <see langword="false"/> for a row out of view.</summary>
+  private bool TryGetRowPlace(int rowIndex, out int rowTop, out int rowHeight) {
+    this.EnsureSortMap();
+
+    var count = this.RowSourceCount;
+    var height = this.Height;
+    var y = this.HeaderHeight;
+    var display = this.FirstWalkRow;
+    rowTop = -1;
+    rowHeight = 0;
+    while (y < height && display < count) {
+      var modelIndex = this.ToModelIndex(display);
+      // The unknown-size virtual source only reveals the end when asked, so a row the loop
+      // already scheduled can turn out not to exist.
+      if (!this.TryGetRowItem(modelIndex, out var item))
+        break;
+      display = this.NextWalkRow(display);
+      if (this.IsRowHidden(item))
+        continue;
+
+      var h = this.GetRowHeightFor(item, modelIndex);
+      if (modelIndex == rowIndex) {
+        rowTop = y;
+        rowHeight = h - this.RowStripHeight(item);
+        break;
+      }
+
+      y += h;
+    }
+
+    if (rowTop < 0 && this.IsNewRow(rowIndex) && display >= count && y < height) {
+      rowTop = y;
+      rowHeight = this.RowHeight;
+    }
+
+    return rowTop >= 0;
+  }
+
   // --- The edit popup (combo choices / calendar) -------------------------------------------------
 
   /// <summary>Opens the choice list of a <see cref="DataGridViewColumnKind.ComboBox"/> cell below
   /// the cell, hover starting on the current value.</summary>
   private void OpenComboPopup(IPlatformBackend backend, DataGridViewColumn column, object? item, Rectangle cellBounds) {
-    var choices = column.ItemsSelector!(item);
+    if (_pipeline is { } pipeline)
+      pipeline.ComboTyped = null;
+    var choices = this.ChoicesFor(column, item);
     _editChoices = choices;
-    _editPopupRows = Math.Max(1, Math.Min(choices.Count, _MaxComboPopupRows));
-    _editPopupSize = new Size(cellBounds.Width, _editPopupRows * this.Theme.RowHeight);
+    _editPopupRows = Math.Max(1, Math.Min(choices.Count, column.MaxDropDownItems));
+    _editPopupSize = new Size(Math.Max(cellBounds.Width, column.DropDownWidth), _editPopupRows * this.Theme.RowHeight);
     _editPopupTop = 0;
 
     _editHoverIndex = -1;
-    var current = column.ValueSelector(item);
+    var current = this.CellValue(column, item);
     for (var i = 0; i < choices.Count; ++i)
-      if (Equals(choices[i], current)) {
+      if (Equals(column.ChoiceValue(choices[i]), current)) {
         _editHoverIndex = i;
         break;
       }
@@ -3506,7 +4368,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// view.
   /// </summary>
   private void OpenListPopup(IPlatformBackend backend, DataGridViewColumn column, object? item, Rectangle cellBounds) {
-    var choices = column.ItemsSelector!(item);
+    var choices = this.ChoicesFor(column, item);
     _editChoices = choices;
     _editPopupRows = Math.Max(1, Math.Min(choices.Count, _MaxListPopupRows));
     _editPopupSize = new Size(cellBounds.Width, _editPopupRows * this.Theme.RowHeight);
@@ -3531,9 +4393,9 @@ public partial class DataGridView : OwnerDrawnControl {
       _editAnchorIndex = _editHoverIndex;
     } else {
       _editItemStates = null;
-      var current = column.ValueSelector(item);
+      var current = this.CellValue(column, item);
       for (var i = 0; i < choices.Count; ++i)
-        if (Equals(choices[i], current)) {
+        if (Equals(column.ChoiceValue(choices[i]), current)) {
           _editHoverIndex = i;
           break;
         }
@@ -3638,7 +4500,7 @@ public partial class DataGridView : OwnerDrawnControl {
       ListBox.DrawRowContent(g, theme, textRect, ChoiceDisplayText(column, choices[i]), null, highlighted);
     }
 
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new Rectangle(0, 0, size.Width, size.Height));
   }
 
   private void OnEditPopupMouseDown(MouseEventArgs e) {
@@ -3665,7 +4527,7 @@ public partial class DataGridView : OwnerDrawnControl {
     }
 
     _editHoverIndex = row;
-    if (this.IsCheckedListEditing || _columns[_editColumnIndex].SelectionMode == SelectionMode.MultiSimple || e.Control)
+    if (this.IsCheckedListEditing || _columns[_editColumnIndex].SelectionMode == global::Hawkynt.NativeForms.SelectionMode.MultiSimple || e.Control)
       this.ToggleEditItem(row, !states[row]);
     else if (e.Shift && _editAnchorIndex >= 0) {
       // MultiExtended's Shift+click: the anchor..row run replaces the picked set.
@@ -3695,12 +4557,12 @@ public partial class DataGridView : OwnerDrawnControl {
       return;
 
     if (this.CellItemCheck is not null) {
-      var args = new ItemCheckEventArgs(index, current, value);
+      var args = new ItemCheckEventArgs(index, ItemCheckEventArgs.Of(value), ItemCheckEventArgs.Of(current));
       this.OnCellItemCheck(args);
-      if (args.NewValue == current)
+      if (args.NewValue == CheckState.Checked == current)
         return;
 
-      value = args.NewValue;
+      value = args.NewValue == CheckState.Checked;
     }
 
     states[index] = value;
@@ -3784,18 +4646,40 @@ public partial class DataGridView : OwnerDrawnControl {
     this.CancelEdit();
   }
 
+  /// <summary>Makes the <see cref="DataGridViewComboBoxEditingControl"/> a combo cell's edit hands out: the popup's
+  /// choices, the cell's value selected.</summary>
+  private void MakeComboEditor(DataGridViewColumn column, int rowIndex) {
+    var editor = new DataGridViewComboBoxEditingControl { DisplaySelector = choice => ChoiceDisplayText(column, choice) };
+    if (column.ItemValueSelector is { } value)
+      editor.ValueSelector = value;
+    var choices = _editChoices!;
+    for (var i = 0; i < choices.Count; ++i)
+      editor.Items.Add(choices[i]);
+    editor.SelectedIndex = _editHoverIndex;
+    editor.EditingControlDataGridView = this;
+    editor.EditingControlRowIndex = rowIndex;
+    editor.SelectedIndexChanged += this.OnEditorTextChanged;
+    this.Pipeline.ComboEditor = editor;
+  }
+
   /// <summary>Validates and writes the picked combo choice through the column's
   /// <see cref="DataGridViewColumn.ValueSetter"/>, ending the edit; a validation veto keeps the
   /// popup open.</summary>
   private void CommitComboChoice(int index) {
     var rowIndex = _editRowIndex;
     var columnIndex = _editColumnIndex;
-    var choice = _editChoices![index];
+    var column = _columns[columnIndex];
+    var choice = column.ChoiceValue(_editChoices![index]);
+    if (_pipeline?.ComboEditor is { } editor)
+      editor.SelectedIndex = index; // the editing control selects the pick first, as WinForms' does
     if (!this.ValidateCell(rowIndex, columnIndex, choice))
       return;
 
-    _columns[columnIndex].ValueSetter!(this.GetRowItem(rowIndex), choice);
+    if (!this.TryStoreCellValue(columnIndex, this.GetRowItem(rowIndex), choice))
+      return;
+
     this.InvalidateDisplayText(rowIndex);
+    this.ReportStored(rowIndex, columnIndex, validated: true);
     this.EndEdit(rowIndex, columnIndex);
   }
 
@@ -3816,7 +4700,37 @@ public partial class DataGridView : OwnerDrawnControl {
 
     column.DateSetter!(item, proposed);
     this.InvalidateDisplayText(rowIndex);
+    this.ReportStored(rowIndex, columnIndex, validated: true);
     this.EndEdit(rowIndex, columnIndex);
+  }
+
+  /// <summary>Moves the combo hover to the first choice whose display text starts with what was typed since the popup
+  /// opened, ignoring case; when nothing does any more, the keystroke starts a new search on its own.</summary>
+  private void CompleteComboChoice(DataGridViewColumn column, char typed) {
+    var pipeline = this.Pipeline;
+    var prefix = (pipeline.ComboTyped ?? string.Empty) + typed;
+    var found = this.FindComboChoice(column, prefix);
+    if (found < 0 && prefix.Length > 1) {
+      prefix = typed.ToString();
+      found = this.FindComboChoice(column, prefix);
+    }
+
+    pipeline.ComboTyped = found < 0 ? null : prefix;
+    if (found < 0 || found == _editHoverIndex)
+      return;
+
+    _editHoverIndex = found;
+    this.EnsureComboPopupVisible(found);
+    _editPopup?.InvalidateAll();
+  }
+
+  private int FindComboChoice(DataGridViewColumn column, string prefix) {
+    var choices = _editChoices!;
+    for (var i = 0; i < choices.Count; ++i)
+      if (ChoiceDisplayText(column, choices[i]).StartsWith(prefix, StringComparison.CurrentCultureIgnoreCase))
+        return i;
+
+    return -1;
   }
 
   /// <summary>Moves the combo hover row by <paramref name="delta"/>, clamped, scrolling it into view.</summary>
@@ -3866,8 +4780,10 @@ public partial class DataGridView : OwnerDrawnControl {
     var hoverRowHeight = 0;
     var hoverCellX = 0;
     var rowIndex = e.Y >= this.HeaderHeight ? this.HitTestRow(e.Y, out hoverRowHeight, out _) : -1;
-    var columnIndex = rowIndex >= 0 ? this.HitTestColumn(e.X, out hoverCellX) : -1;
-    var imageIndex = columnIndex >= 0 ? this.HitTestCellImage(rowIndex, columnIndex, hoverCellX, hoverRowHeight) : -1;
+    var columnIndex = rowIndex >= 0 || (e.Y >= 0 && e.Y < this.HeaderHeight) ? this.HitTestColumn(e.X, out hoverCellX) : -1;
+    if (columnIndex < 0 && rowIndex >= 0 && !(this.ShowRowHeaders && e.X < this.RowHeaderWidth))
+      columnIndex = -2; // past the last column: no row header tip
+    var imageIndex = columnIndex >= 0 && rowIndex >= 0 ? this.HitTestCellImage(rowIndex, columnIndex, hoverCellX, hoverRowHeight) : -1;
     (_tip ??= new(this, this.HoveredCellTooltip)).Location = e.Location;
     if (rowIndex == _hoverRowIndex && columnIndex == _hoverColumnIndex && imageIndex == _hoverImageIndex)
       return;
@@ -3880,51 +4796,15 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>The hovered cell's tip text, or <see langword="null"/> when there is nothing to show.</summary>
   private string? HoveredCellTooltip()
-      => _hoverRowIndex >= 0 && _hoverColumnIndex >= 0 ? this.GetCellTooltip(_hoverRowIndex, _hoverColumnIndex, _hoverImageIndex) : null;
+      => _hoverColumnIndex == -1 && _hoverRowIndex >= 0 ? this.RowHeaderTooltip(_hoverRowIndex)
+          : (uint)_hoverColumnIndex >= (uint)_columns.Count ? null
+          : _hoverRowIndex >= 0 ? this.GetCellTooltip(_hoverRowIndex, _hoverColumnIndex, _hoverImageIndex)
+          : this.ToolTipThroughEvent(_hoverColumnIndex, -1, _columns[_hoverColumnIndex].ToolTipText is { Length: > 0 } headerTip ? headerTip : null);
 
   /// <summary>Hides the cell tip and disarms any pending delay.</summary>
   private void HideCellToolTip() => _tip?.Hide();
 
-  // --- Clipboard ---------------------------------------------------------------------------------
-
-  /// <summary>
-  /// The selection as clipboard text: one line per selected row in display order, the cells in
-  /// display column order formatted through the usual display selectors and joined with tabs;
-  /// merged rows contribute their full-row text as the whole line. Empty without a selection.
-  /// Ctrl+C puts exactly this on the system clipboard through the backend.
-  /// </summary>
-  public string GetClipboardContent() {
-    this.EnsureSortMap();
-    this.EnsureDisplayMap();
-
-    var builder = new StringBuilder();
-    var map = _displayMap!;
-    var count = this.RowSourceCount;
-    var first = true;
-    for (var display = 0; display < count; ++display) {
-      var modelIndex = this.ToModelIndex(display);
-      if (!this.IsRowSelected(modelIndex))
-        continue;
-
-      if (!first)
-        builder.Append("\r\n");
-      first = false;
-
-      var item = this.GetRowItem(modelIndex);
-      if (this.MergedTextOf(item) is { } mergedText) {
-        builder.Append(mergedText);
-        continue;
-      }
-
-      for (var d = 0; d < map.Length; ++d) {
-        if (d > 0)
-          builder.Append('\t');
-        builder.Append(this.GetDisplayText(_columns[map[d]], item, modelIndex));
-      }
-    }
-
-    return builder.ToString();
-  }
+  // --- Paste -------------------------------------------------------------------------------------
 
   /// <summary>
   /// Pastes tab-separated text into the grid starting at the current cell: lines map onto display
@@ -3941,7 +4821,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// reverse (the Excel-style block paste every WinForms grid hand-rolls).
   /// </remarks>
   public void Paste(string text) {
-    if (string.IsNullOrEmpty(text) || _selectedRowIndex < 0 || _columns.Count == 0)
+    if (string.IsNullOrEmpty(text) || _selectedRowIndex < 0 || this.IsNewRow(_selectedRowIndex) || _columns.Count == 0)
       return;
 
     this.EnsureSortMap();
@@ -3969,8 +4849,10 @@ public partial class DataGridView : OwnerDrawnControl {
 
       var cells = lines[l].TrimEnd('\r').Split('\t');
       for (var c = 0; c < cells.Length && startColumn + c < map.Length; ++c)
-        if (this.TryPasteCell(rowIndex, map[startColumn + c], cells[c]))
+        if (this.TryPasteCell(rowIndex, map[startColumn + c], cells[c])) {
           this.InvalidateDisplayText(rowIndex);
+          this.ReportStored(rowIndex, map[startColumn + c], validated: true);
+        }
     }
 
     this.Invalidate();
@@ -4044,10 +4926,10 @@ public partial class DataGridView : OwnerDrawnControl {
           // The mirror image of the cell's own summary: split it back on the separator and map
           // every piece onto a choice. One unknown piece fails the whole cell, so a partial set
           // is never written.
-          if (column.ItemsSelector is null || column.CheckedItemsSetter is not { } setter)
+          if (!column.HasChoices || column.CheckedItemsSetter is not { } setter)
             return false;
 
-          var choices = column.ItemsSelector(item);
+          var choices = this.ChoicesFor(column, item);
           var pieces = text.Split(',');
           var states = new bool[choices.Count];
           for (var p = 0; p < pieces.Length; ++p) {
@@ -4090,19 +4972,19 @@ public partial class DataGridView : OwnerDrawnControl {
         }
 
       case DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown or DataGridViewColumnKind.ListBox: {
-          if (column.ItemsSelector is null || column.ValueSetter is not { } setter)
+          if (!(column.HasChoices || column.HasCellChoices) || (column.ValueSetter is null && !column.IsUnbound))
             return false;
 
-          var choices = column.ItemsSelector(item);
+          var choices = this.ChoicesFor(column, item);
           for (var i = 0; i < choices.Count; ++i) {
             if (!string.Equals(ChoiceDisplayText(column, choices[i]), text, StringComparison.Ordinal))
               continue;
 
-            if (!this.ValidateCell(rowIndex, columnIndex, choices[i]))
+            var picked = column.ChoiceValue(choices[i]);
+            if (!this.ValidateCell(rowIndex, columnIndex, picked))
               return false;
 
-            setter(item, choices[i]);
-            return true;
+            return this.TryStoreCellValue(columnIndex, item, picked);
           }
 
           return false;

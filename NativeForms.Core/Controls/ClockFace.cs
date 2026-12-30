@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Globalization;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -41,7 +42,7 @@ public enum ClockFacePrecision {
 /// Like <c>CalendarCore</c> behind <see cref="MonthCalendar"/>, this surface is deliberately dual: the
 /// familiar <see cref="OwnerDrawnControl"/> overrides let it stand alone in a form, while the public
 /// <see cref="Paint(IGraphics, ITheme, Size)"/>/<c>Handle…</c> engine methods and the
-/// <see cref="Invalidated"/>/<see cref="Committed"/>/<see cref="Cancelled"/> callback slots let a host
+/// <see cref="RepaintRequested"/>/<see cref="Committed"/>/<see cref="Cancelled"/> callback slots let a host
 /// paint it into a light-dismiss popup — which is exactly how <see cref="TimePicker"/> opens it on a
 /// double-click. Every string it paints and the hand endpoint are cached and rebuilt only on a
 /// stage/value change, never per frame, so a steady repaint allocates nothing.
@@ -52,6 +53,7 @@ public enum ClockFacePrecision {
 /// lands. The minute and seconds rings are labelled at the twelve five-unit marks but a click or drag
 /// snaps to the nearest single unit, so any minute is reachable.</para>
 /// </remarks>
+[DesignerCategory("Date and time")]
 public class ClockFace : OwnerDrawnControl {
   /// <summary>The gap around the dial and header.</summary>
   private const int _Margin = 8;
@@ -170,7 +172,7 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>Invoked whenever a host surface needs repainting — the popup-hosting hook, left
   /// <see langword="null"/> for a stand-alone control that repaints through its own canvas.</summary>
-  public Action? Invalidated { get; set; }
+  public Action? RepaintRequested { get; set; }
 
   /// <summary>Invoked when the user commits: the OK affordance, or Enter on the final stage.</summary>
   public Action? Committed { get; set; }
@@ -194,7 +196,7 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>The natural popup size for a dial painted with the given theme: a square dial framed by
   /// a header (the readout and AM/PM toggle) and a footer (the OK affordance).</summary>
-  public static Size PreferredSize(ITheme theme) {
+  public static new Size PreferredSize(ITheme theme) {
     var band = theme.RowHeight + 8;
     var dial = 8 * theme.RowHeight;
     return new(dial + (2 * _Margin), band + dial + band);
@@ -233,7 +235,7 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>The laid-out geometry of the dial for a theme and size — value type, so both painting
   /// and hit-testing share one definition without allocating.</summary>
-  private readonly struct Layout {
+  private readonly struct DialLayout {
     public readonly int CenterX;
     public readonly int CenterY;
     public readonly int OuterRadius;
@@ -245,7 +247,7 @@ public class ClockFace : OwnerDrawnControl {
     public readonly bool TwentyFourHour;
     public readonly bool ShowSeconds;
 
-    public Layout(ITheme theme, Size size, bool twentyFourHour, bool showSeconds) {
+    public DialLayout(ITheme theme, Size size, bool twentyFourHour, bool showSeconds) {
       this.Width = size.Width;
       this.Height = size.Height;
       this.TwentyFourHour = twentyFourHour;
@@ -312,7 +314,7 @@ public class ClockFace : OwnerDrawnControl {
   };
 
   /// <summary>Recomputes the cached hand endpoint when the value, stage or size moved.</summary>
-  private void EnsureGeometry(in Layout layout) {
+  private void EnsureGeometry(in DialLayout layout) {
     var size = new Size(layout.Width, layout.Height);
     if (_geometrySize == size && _geometryValue == _value && _geometryStage == _stage)
       return;
@@ -336,17 +338,17 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>Paints the whole dial into <paramref name="size"/> with <paramref name="theme"/>: the
   /// header readout and AM/PM toggle, the number ring(s), the hand and hub, and the OK affordance.</summary>
-  public void Paint(IGraphics g, ITheme theme, Size size) {
+  public new void Paint(IGraphics g, ITheme theme, Size size) {
     g.FillRectangle(theme.FieldBackground, new(0, 0, size.Width, size.Height));
 
-    var layout = new Layout(theme, size, this.Use24HourClock, this.ShowSeconds);
+    var layout = new DialLayout(theme, size, this.Use24HourClock, this.ShowSeconds);
     this.EnsureGeometry(layout);
     var font = theme.DefaultFont;
 
     this.PaintHeader(g, theme, layout, font);
 
     if (layout.OuterRadius <= 0) {
-      g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
+      g.DrawRectangle(theme.Border, new(0, 0, size.Width, size.Height));
       return;
     }
 
@@ -358,12 +360,12 @@ public class ClockFace : OwnerDrawnControl {
 
     this.PaintRing(g, theme, layout, font);
 
-    g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new(0, 0, size.Width, size.Height));
   }
 
   /// <summary>Paints the header: the hh:mm(:ss) readout with the active part accented, and the AM/PM
   /// toggle on a 12-hour dial.</summary>
-  private void PaintHeader(IGraphics g, ITheme theme, in Layout layout, Font font) {
+  private void PaintHeader(IGraphics g, ITheme theme, in DialLayout layout, Font font) {
     var digits = _twoDigits ??= BuildTwoDigits();
     for (var i = 0; i < layout.SegmentCount; ++i) {
       var stage = (ClockFaceStage)i;
@@ -398,7 +400,7 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>Paints the twelve (or twenty-four) ring numbers, the selected one in the selection
   /// colour on top of the accent selector already drawn.</summary>
-  private void PaintRing(IGraphics g, ITheme theme, in Layout layout, Font font) {
+  private void PaintRing(IGraphics g, ITheme theme, in DialLayout layout, Font font) {
     var active = this.ActiveIndex();
     var numberWidth = g.MeasureText("00", font).Width;
 
@@ -451,7 +453,7 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>Paints one ring number centred at its position, in the selection colour when it is the
   /// hand's target on this ring.</summary>
-  private void PaintNumber(IGraphics g, ITheme theme, in Layout layout, Font font, string text, int index, int radius, int activeIndex) {
+  private void PaintNumber(IGraphics g, ITheme theme, in DialLayout layout, Font font, string text, int index, int radius, int activeIndex) {
     var (dx, dy) = Direction(index);
     var px = layout.CenterX + (int)Math.Round(dx * radius);
     var py = layout.CenterY + (int)Math.Round(dy * radius);
@@ -480,7 +482,7 @@ public class ClockFace : OwnerDrawnControl {
     if (e.Button != MouseButtons.Left)
       return;
 
-    var layout = new Layout(theme, size, this.Use24HourClock, this.ShowSeconds);
+    var layout = new DialLayout(theme, size, this.Use24HourClock, this.ShowSeconds);
     _pressedOnDial = false;
 
     if (layout.OkButton.Contains(e.Location)) {
@@ -513,7 +515,7 @@ public class ClockFace : OwnerDrawnControl {
     if (!_dragging)
       return;
 
-    var layout = new Layout(theme, size, this.Use24HourClock, this.ShowSeconds);
+    var layout = new DialLayout(theme, size, this.Use24HourClock, this.ShowSeconds);
     this.SetFromPoint(layout, e.X, e.Y);
   }
 
@@ -608,7 +610,7 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>Sets the active part from a dial point: the nearest number on the hour ring (choosing
   /// the inner/outer 24-hour ring by distance), or the nearest single unit on the minute/seconds ring.</summary>
-  private void SetFromPoint(in Layout layout, int x, int y) {
+  private void SetFromPoint(in DialLayout layout, int x, int y) {
     var dx = x - layout.CenterX;
     var dy = y - layout.CenterY;
 
@@ -641,10 +643,10 @@ public class ClockFace : OwnerDrawnControl {
   }
 
   /// <summary>Requests a repaint on whichever surface hosts the dial — its own canvas when realized,
-  /// the host popup through <see cref="Invalidated"/> when not.</summary>
+  /// the host popup through <see cref="RepaintRequested"/> when not.</summary>
   private void Repaint() {
     this.Invalidate();
-    this.Invalidated?.Invoke();
+    this.RepaintRequested?.Invoke();
   }
 
   private static int Wrap(int value, int period) => ((value % period) + period) % period;

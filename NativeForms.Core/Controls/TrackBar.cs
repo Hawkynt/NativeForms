@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -11,9 +12,46 @@ namespace Hawkynt.NativeForms;
 /// native trackbar: arrows step by <see cref="SmallChange"/> (Left/Up toward the minimum),
 /// PageUp/PageDown by <see cref="LargeChange"/>, Home/End jump to the ends.
 /// </summary>
+[DesignerCategory("Selectors")]
 public class TrackBar : OwnerDrawnControl {
+  /// <summary>The Windows Forms default of 104×45 — 45 being the height of a horizontal track bar at 96 DPI.</summary>
+  protected override Size DefaultSize => new(104, 45);
+
+  /// <summary>
+  /// Whether the control mirrors its layout when <see cref="Control.RightToLeft"/> resolves to
+  /// <see cref="NativeForms.RightToLeft.Yes"/>: the minimum sits at the right end and the thumb moves leftward as the value grows (a vertical slider moves its ticks to the other side). Painting, mouse coordinates and hosted children
+  /// are mirrored together, so the control's own coordinates run from the right. Off by default, as in
+  /// Windows Forms; without it only the text direction changes.
+  /// </summary>
+  public bool RightToLeftLayout {
+    get => this.RightToLeftLayoutValue;
+    set => this.SetRightToLeftLayout(value);
+  }
+
+  /// <summary>Raised after <see cref="RightToLeftLayout"/> changed.</summary>
+  public event EventHandler? RightToLeftLayoutChanged {
+    add => this.AddHandler(RightToLeftLayoutChangedEvent, value);
+    remove => this.RemoveHandler(RightToLeftLayoutChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="RightToLeftLayoutChanged"/>.</summary>
+  protected virtual void OnRightToLeftLayoutChanged(EventArgs e) => this.RaiseEvent(RightToLeftLayoutChangedEvent, e);
+
+  /// <inheritdoc/>
+  private protected override bool SupportsRightToLeftLayout => true;
+
+  /// <inheritdoc/>
+  private protected override void RaiseRightToLeftLayoutChanged() => this.OnRightToLeftLayoutChanged(EventArgs.Empty);
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Slider;
+
+  internal override AccessibleRange? AccessibleRange => new(_minimum, _maximum, _value, true);
+
+  internal override void StepAccessible(int direction) {
+    if (this.Enabled)
+      this.SetValueFromGesture(_value + Math.Sign(direction) * this.SmallChange);
+  }
 
   private ITrackBarPeer? _native;
   private bool? _nativeOffered;
@@ -30,6 +68,45 @@ public class TrackBar : OwnerDrawnControl {
   /// <summary>Which path this control would take if it were realized right now.</summary>
   private bool WouldBeNative
       => (this.UseNativeWidget ?? Application.PreferNativeWidgets) && IsNativeEligible && (_nativeOffered ?? true);
+
+  /// <inheritdoc cref="Control.AutoSize"/>
+  /// <remarks>On, the thickness across the track — the height of a horizontal bar, the width of a vertical one — is fixed at the platform's slider thickness (the scroll-bar size × 8 / 3, the Windows Forms rule, 45 px at 96 dpi on Windows), whatever size is assigned; the length along the track stays free. Off by default here, so a bar keeps the size it is given (Windows Forms defaults to on, and its designer writes that thickness into the size anyway).</remarks>
+  [DesignerBrowsable(true)]
+  public override bool AutoSize {
+    get => base.AutoSize;
+    set => base.AutoSize = value;
+  }
+
+  /// <inheritdoc cref="Control.AutoSizeChanged"/>
+  public new event EventHandler? AutoSizeChanged {
+    add => base.AutoSizeChanged += value;
+    remove => base.AutoSizeChanged -= value;
+  }
+
+  /// <summary>The thickness an auto-sized bar takes across its track: the platform's scroll-bar
+  /// size × 8 / 3, Windows Forms' <c>TrackBar.PreferredDimension</c>.</summary>
+  private int PreferredDimension => this.Theme.ScrollBarSize * 8 / 3;
+
+  /// <summary>The bar fixes its own thickness in <see cref="ConstrainSize"/>; the container's
+  /// auto-size pass leaves it alone.</summary>
+  internal override bool SizesItself => true;
+
+  /// <inheritdoc/>
+  private protected override void OnAutoSizeSwitched() => this.Size = this.Size;
+
+  /// <inheritdoc/>
+  /// <remarks>An auto-sized bar's thickness across the track is <see cref="PreferredDimension"/>.</remarks>
+  private protected override Size ConstrainSize(Size size) {
+    if (this.AutoSize)
+      size = this.Orientation == Orientation.Vertical ? new(this.PreferredDimension, size.Height) : new(size.Width, this.PreferredDimension);
+
+    return base.ConstrainSize(size);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The current length along the track, and the auto-sized thickness across it.</remarks>
+  private protected override Size GetPreferredSizeCore(Size proposedSize)
+      => this.Orientation == Orientation.Vertical ? new(this.PreferredDimension, this.Height) : new(this.Width, this.PreferredDimension);
 
   /// <summary>Track inset at both ends, leaving room for the thumb to center over the extremes.</summary>
   private const int _EndMargin = 8;
@@ -50,6 +127,7 @@ public class TrackBar : OwnerDrawnControl {
   private int _maximum = 10;
   private int _value;
   private bool _dragging;
+  private bool _initializing;
   private int _dragOffset;
 
   /// <summary>The value at the start of the track.</summary>
@@ -60,7 +138,7 @@ public class TrackBar : OwnerDrawnControl {
         return;
 
       _minimum = value;
-      if (_maximum < _minimum)
+      if (_maximum < _minimum && !_initializing)
         _maximum = _minimum;
 
       this.PushNativeRangeAndTicks();
@@ -77,7 +155,7 @@ public class TrackBar : OwnerDrawnControl {
         return;
 
       _maximum = value;
-      if (_minimum > _maximum)
+      if (_minimum > _maximum && !_initializing)
         _minimum = _maximum;
 
       this.PushNativeRangeAndTicks();
@@ -90,15 +168,50 @@ public class TrackBar : OwnerDrawnControl {
   public int Value {
     get => _value;
     set {
-      var clamped = Math.Clamp(value, _minimum, _maximum);
+      var clamped = _initializing ? value : Math.Clamp(value, _minimum, _maximum);
       if (_value == clamped)
         return;
 
       _value = clamped;
       _native?.SetValue(clamped); // silent: the peer must not re-raise what we are about to raise
       this.Invalidate();
+      this.NotifyAccessible(AccessibleEvent.ValueChange);
       this.OnValueChanged(EventArgs.Empty);
     }
+  }
+
+  /// <summary>
+  /// Sets <see cref="Minimum"/> and <see cref="Maximum"/> at once, as Windows Forms' <c>TrackBar.SetRange</c>; a maximum
+  /// below the minimum becomes the minimum. The value is clamped into the new range.
+  /// </summary>
+  /// <param name="minValue">The value at the start of the track.</param>
+  /// <param name="maxValue">The value at the end of the track.</param>
+  public void SetRange(int minValue, int maxValue) {
+    if (maxValue < minValue)
+      maxValue = minValue;
+
+    var initializing = _initializing;
+    _initializing = true; // no clamping in between: the new pair may not overlap the old one
+    this.Minimum = minValue;
+    this.Maximum = maxValue;
+    _initializing = initializing;
+    if (!initializing)
+      this.Value = _value;
+  }
+
+  /// <summary>
+  /// Starts setting the track bar up, as Windows Forms' <c>TrackBar.BeginInit</c>: until <see cref="EndInit"/>,
+  /// <see cref="Value"/>, <see cref="Minimum"/> and <see cref="Maximum"/> take any order without clamping each other.
+  /// </summary>
+  public void BeginInit() => _initializing = true;
+
+  /// <summary>Ends <see cref="BeginInit"/>: a maximum below the minimum becomes the minimum, and the value is clamped into the range.</summary>
+  public void EndInit() {
+    _initializing = false;
+    if (_maximum < _minimum)
+      this.Maximum = _minimum;
+
+    this.Value = _value;
   }
 
   /// <summary>The step an arrow key changes the value by. At least 1.</summary>
@@ -147,6 +260,11 @@ public class TrackBar : OwnerDrawnControl {
 
       field = value;
 
+      // An auto-sized bar turns on the spot, as in Windows Forms: the length stays the length and the
+      // fixed thickness moves to the other axis.
+      if (this.AutoSize)
+        this.Size = new(this.Height, this.Width);
+
       // GTK fixes a scale's orientation at construction, so a live turn rebuilds the widget rather
       // than leaving a horizontal one drawn sideways.
       if (this.IsNativeWidget)
@@ -185,6 +303,9 @@ public class TrackBar : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override bool Focusable => true;
+
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
 
   /// <summary>Whether the track runs top to bottom.</summary>
   private bool IsVertical => this.Orientation == Orientation.Vertical;
@@ -398,6 +519,9 @@ public class TrackBar : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
+    if (e.IsWidgetKey)
+      return; // the platform widget moves its own thumb
+
     switch (e.KeyCode) {
       case Keys.Left:
       case Keys.Up:

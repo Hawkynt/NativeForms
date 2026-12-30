@@ -62,6 +62,12 @@ theme and repaint. While a theme is set, a desktop theme change still repaints b
 application's theme. The backends stay sealed: an application supplies a theme, it does not subclass a
 backend.
 
+While a theme other than the backend's own is set, owner-drawn controls stop handing their standard
+parts (check boxes, scroll bars, header cells, combo and spin buttons, tree glyphs, progress bars, tab
+close buttons) to the platform's visual style and paint them from the theme, so a part and its caption
+never mix the desktop's colours with the application's. Assigning `Application.SystemTheme` keeps the
+platform parts. `ThemeParts.AreEnabled` tells which applies.
+
 ### Theme resources
 
 A theme can ship as data: a `*.nftheme` file names a base and states only what differs. It is read
@@ -101,6 +107,9 @@ ThemeResource.FromTheme(myTheme, ThemeBase.Light).Save(File.Create("mine.nftheme
 | `Name`, `DefaultFont`, one nullable property per `ITheme` colour and metric | The stated entries; `null` keeps the base's. |
 | `Application.FollowSystemTheme(light, dark)` | Follows the desktop: the dark resource while the desktop theme's window background is dark, the light one otherwise, switched on every desktop theme change. A high-contrast desktop always wins (`Theme` becomes `null`). Overloads take `ThemeResource`s or `ITheme`s. |
 | `Application.StopFollowingSystemTheme()` / `IsFollowingSystemTheme` | Stops or reports following. Assigning `Theme` also stops it. |
+| `Application.SetColorMode(SystemColorMode)` / `ColorMode` | WinForms' color mode over the same following: `System` sets `Theme` to `null` (the desktop's own look, light or dark); `Classic` keeps the desktop's look while it is light and paints with `DefaultTheme` while it is dark; `Dark` keeps it while it is dark and paints with `DarkTheme` while it is light. A high-contrast desktop always wins. `ColorMode` is `Classic` until set. Unlike WinForms, `Classic` on a light desktop and `System` keep the platform's own colours rather than the classic Windows ones |
+| `Application.SystemColorMode` / `IsDarkModeEnabled` | Whether the desktop runs dark (`Dark` or `Classic`, from `SystemTheme`'s window background), and whether the application paints dark: `ColorMode` is `Dark`, or `System` on a dark desktop, and the desktop is not high contrast |
+| `Application.SetDefaultFont(Font)` | The font every control without one of its own or a parent's starts with, in place of the theme's; `Control.DefaultFont` answers it and native widgets take it. Throws `InvalidOperationException` once a form is open, as in WinForms. Owner-drawn chrome (captions, tips, help pop-ups) keeps the theme's font |
 | `Application.SystemTheme` / `SystemThemeChanged` | The desktop's own theme (the running backend's; `DefaultTheme` outside `Run`), never the application's, and the event raised when the desktop changes it. Use them to show something in the desktop's look, or to tell whether the desktop runs high contrast, while the application themes itself. |
 | `Control.ThemeOverride` | A theme for one control and everything inside it, in place of `Application.Theme` and the desktop's. Owner-drawn controls paint with it, native widgets take its colours, and unset `ForeColor`/`BackColor` resolve against it. Children inherit it, and the nearest one wins. Setting it repaints the subtree. A designer uses it to preview a form in light or dark inside chrome of another theme. |
 
@@ -153,6 +162,19 @@ A change repaints every owner-drawn control at once. Remote sessions are detecte
 `IPlatformBackend.IsRemoteSession`: `GetSystemMetrics(SM_REMOTESESSION)` on Win32; on GTK an SSH session
 (`SSH_CONNECTION`/`SSH_CLIENT`) or a network `DISPLAY` (`host:0`) on X11; not on macOS.
 
+## The desktop: screens, clipboard and keys
+
+The static services WinForms code-behind reaches for, served by the running backend:
+
+| Type | Members | Platforms |
+|---|---|---|
+| `Screen` | `AllScreens` (primary first), `PrimaryScreen`, `FromControl`, `FromHandle`, `FromPoint`, `FromRectangle`, `GetBounds`, `GetWorkingArea`; each with `Bounds`, `WorkingArea`, `Primary`, `DeviceName`, `BitsPerPixel` | `EnumDisplayMonitors`, GDK monitors and their work areas, `NSScreen` frames flipped to a top-left origin. A backend without monitors answers one screen of its screen size |
+| `SystemInformation` | The WinForms metrics: `DoubleClickTime`, `DoubleClickSize`, `DragSize`, `CaptionHeight`, scroll-bar and border sizes, `MonitorCount`, `PrimaryMonitorSize`, `WorkingArea`, `VirtualScreen`, `MenuFont` (the theme font), `MouseButtons`, `ComputerName`, `UserName`, `UserDomainName` and more | Win32 asks `GetSystemMetrics` and `SystemParametersInfoW`; GTK its double-click, drag and blink settings; macOS the double-click interval. The rest are the Windows values at 96 DPI |
+| `SystemInformation` settings | The rest of WinForms' members (#769): the `Is…Enabled` switches, `MenuAccessKeysUnderlined`, `CaretWidth`, focus, resize-border and thumb thicknesses, caption, menu and minimized-window sizes, `PopupMenuAlignment`, `Arrange…`, `BootMode`, `ScreenOrientation`, `Network`, `UserInteractive`, the `Get…ForDpi` methods (`GetMenuFontForDpi` is `MenuFont`, whose size is in points) and `PowerStatus`; `OSFeature` and `FeatureSupport` answer `LayeredWindows` and `Themes` (by object or by name, without reflection) and `IsPresent(SystemParameter)` | Win32 reads every one natively; GTK the animation, font smoothing, network and Linux power values; macOS the animation and power line values. The rest are the Windows 10 values at 96 DPI, a `ForDpi` value scaled from the display's (see [backends](../backends.md#the-runtime-services)) |
+| `Clipboard` | `SetText`/`GetText`/`ContainsText` (also per `TextDataFormat`), `SetImage`/`GetImage`/`ContainsImage`, `SetFileDropList`/`GetFileDropList`/`ContainsFileDropList` (fully qualified paths), `SetAudio`/`GetAudioStream`/`ContainsAudio`, `SetData`/`GetData`/`ContainsData`, `SetDataAsJson<T>`, `TryGetData<T>`, `SetDataObject` (with `copy`, `retryTimes` and `retryDelay`: retried while another application holds the clipboard, then `ExternalException`), `GetDataObject`, `Clear`. Every part of a data object goes out at once; other applications see the text, the image, the files and every format whose data is a string (UTF-8), bytes or a stream. Any other object stays in this process, which reads back the very object it placed for as long as the clipboard still holds that content (a private owner format tells). Formats another application placed read back as strings (rich text, HTML, CSV, OEM text) or as a `MemoryStream` | Win32: one `OpenClipboard` with `CF_UNICODETEXT`, `CF_DIB`, `CF_HDROP` and registered formats; GTK: `gtk_clipboard_set_with_data` with MIME targets (`text/rtf`, `text/html`, `text/csv`, `audio/x-wav`, else the name) and `x-special/gnome-copied-files`; macOS: `NSPasteboard` with UTIs and file URLs, not yet run on a Mac. HTML goes out as given: Win32 expects the `CF_HTML` header, GTK and macOS plain HTML. A backend that cannot carry an image makes `SetImage` throw `NotSupportedException`; one that places only text puts out the text or the image of a data object |
+| `DataObject`, `DataFormats` | The data of the clipboard and of a drag, as Windows Forms' `DataStore` keeps it: names ignore case, and data stored with `autoConvert` (the default) also answers to its other names — text to `Text`, `UnicodeText` and `System.String`, files to `FileDrop` and the shell's file names, an image to `Bitmap`; `GetData`/`GetDataPresent`/`GetFormats` with `autoConvert`, by `Type` and by format; `SetData(object)` under the type's full name; `TryGetData<T>` (also as `DataObjectExtensions` on any `IDataObject`, and as the `ITypedDataObject` interface `DataObject` implements); text per `TextDataFormat` (`Text`, `UnicodeText`, `Rtf`, `Html`, `CommaSeparatedValue`); `SetFileDropList`/`GetFileDropList` (the `string[]` a drop carries); `SetAudio`/`GetAudioStream` (`WaveAudio`). Objects stay objects: `SetDataAsJson<T>` keeps the object and does not serialize it, which for an arbitrary `T` needs reflection NativeAOT forbids. `DataFormats` has every Windows Forms name; `GetFormat` numbers the standard formats as Win32 does (`CF_TEXT` = 1 … `CF_LOCALE` = 16) | Format numbers of other names: Win32's `RegisterClipboardFormat` and `GetClipboardFormatName`; GTK and macOS do not number formats, so the toolkit counts from `0xC000` itself |
+| `SendKeys` | `Send`, `SendWait`, `Flush`, with the WinForms syntax (`+` `^` `%`, groups, `{ENTER}`, `{F5 3}`, `~`) | Real keystrokes: `SendInput` on Win32, key events on the GDK queue on GTK, `CGEvent`s posted to the application on Cocoa, so filters, `WndProc` and the platform's key bindings see them. Without a form, or for a key the platform has no code for, they go to the focused control: the dialog-key chain, the control's key handling, and characters into a text box |
+
 ## API
 
 `Application`:
@@ -160,8 +182,36 @@ A change repaints every owner-drawn control at once. Remote sessions are detecte
 | Method | Description |
 |---|---|
 | `Exit()` | Requests the running message loop to exit (forwards to the backend's `Quit`) |
+| `OnThreadException(Exception)` | Reports an exception that escaped a UI-thread handler: raises `ThreadException`, or shows the `ThreadExceptionDialog` |
 | `Run(Form mainForm)` | Resolves a backend via `BackendRegistry.Resolve()`, realizes and shows `mainForm` (applying its `StartPosition` against the backend's screen size), and blocks in the message loop until it closes |
 | `Run(Form mainForm, IPlatformBackend backend)` | Same, on an explicit backend — the seam tests use for the headless backend |
+| `DoEvents()` | Handles the events waiting in the native queue and the work posted from other threads, then returns. A no-op outside `Run` |
+
+| Member | Description |
+|---|---|
+| `StartupPath` / `ExecutablePath` | The application's folder (no trailing separator) and the path of the process's executable |
+| `ProductName` / `ProductVersion` / `CompanyName` | Read from the executable's version resource, else from the entry assembly beside it; `ProductName` falls back to the executable's name, `ProductVersion` to `1.0.0.0`. Settable |
+| `MessageLoop` | Whether `Run` is active on the calling thread |
+| `RenderWithVisualStyles` | Always `true`: owner-drawn controls paint in the platform theme, the rest are platform widgets |
+| `OpenForms` | The forms currently shown, in the order they opened; indexable by `Name` |
+| `ThreadException` | `System.Threading.ThreadExceptionEventHandler`. While it has a handler, an exception thrown by an event handler, a `Timer` tick, a `BeginInvoke` callback or a posted continuation goes to it instead of ending the loop. Every native callback routes through it: Win32's window messages, GTK's signals, sources and class callbacks, Cocoa's delegates, actions and blocks |
+| `ApplicationExit` | Raised once when `Run` returns |
+| `AddMessageFilter(IMessageFilter)` / `RemoveMessageFilter` | Adds or removes a filter whose `PreFilterMessage(ref Message)` sees messages before they are dispatched; the first that answers true swallows the message and ends the chain. Win32 offers every queued message; GTK and Cocoa offer the input messages they synthesize ([backends.md](../backends.md#message-filters)) |
+| `Idle` | Raised when the loop has run out of work. Win32 raises it each time the queue empties; GTK from an idle-priority source re-armed at most ten times a second; macOS once each time the loop finds nothing waiting. A backend without an idle hook gets a 100 ms `Timer` instead |
+| `UseWaitCursor` | In the `Hawkynt.NativeForms.WinForms` package: sets `UseWaitCursor` on every open form |
+| `SetUnhandledExceptionMode(UnhandledExceptionMode[, bool threadScope])` | Whether UI-thread exceptions are caught: `Automatic` (unless a debugger is attached and nobody subscribed), `ThrowException`, `CatchException`; a thread mode other than `Automatic` overrides the application mode |
+| `ThreadException` (event) | Receives every exception that escaped a UI-thread handler; the loop goes on. One handler: subscribing replaces the previous one, as in Windows Forms |
+| `CommonAppDataPath` / `LocalUserAppDataPath` / `UserAppDataPath` | `CompanyName/ProductName/ProductVersion` under the shared, the local and the roaming application-data folder, created when missing |
+| `CommonAppDataRegistry` / `UserAppDataRegistry` | In the `Hawkynt.NativeForms.WinForms` package: `Software\CompanyName\ProductName\ProductVersion` under `HKEY_LOCAL_MACHINE` or `HKEY_CURRENT_USER`, created when missing. Windows only; elsewhere they throw `PlatformNotSupportedException` |
+| `VisualStyleState` | In the `Hawkynt.NativeForms.WinForms` package: where visual styles apply, `ClientAndNonClientAreasEnabled` until set. `VisualStyleRenderer.IsSupported` is `true` while the client area is enabled, as in WinForms; the backends draw their widgets and frames in the platform style either way |
+| `CurrentCulture` / `CurrentInputLanguage` | The thread's culture and `InputLanguage.CurrentInputLanguage`, both settable |
+| `Restart()` | `Exit` as usual; unless a form refuses to close, starts the executable again with the same arguments |
+| `EnterThreadModal` / `LeaveThreadModal` | Raised when the outermost modal loop begins and ends (`ShowDialog`, a message box, a common dialog), with the thread as sender |
+| `RegisterMessageLoop(MessageLoopCallback)` / `UnregisterMessageLoop()` | A callback `MessageLoop` asks outside `Run`, for a host that pumps messages itself |
+| `RaiseIdle(EventArgs)` / `FilterMessage(ref Message)` | Raise `Idle`, or run a message through the message filters, from code |
+| `AllowQuit` / `UseVisualStyles` / `HighDpiMode` | Always `true`, `true` and `PerMonitorV2`: every backend scales each window for its display |
+| `SafeTopLevelCaptionFormat` | Kept as set (default `{1} - {0} - {2}`); .NET runs no partially trusted code, so no caption uses it |
+| `SetSuspendState(PowerState, bool force, bool disableWakeEvent)` | Asks the platform to sleep or hibernate; whether it took the request. Win32 and GTK (logind); not on macOS ([backends.md](../backends.md#the-runtime-services)) |
 
 `BackendRegistry` (`Hawkynt.NativeForms.Backends`):
 
@@ -180,15 +230,25 @@ A change repaints every owner-drawn control at once. Remote sessions are detecte
 
 **Modal interplay.** `Form.ShowDialog` runs a *nested* native loop inside the one `Run` pumps; the outer loop keeps running underneath and `Run` does not return while a dialog is up. See [form.md](form.md).
 
-**Exit/Quit semantics.** `Application.Exit()` is a *request*: it calls `IPlatformBackend.Quit()` on the backend the current `Run` selected, which posts a quit to the native loop. Before any `Run` (or after it returned), `Exit()` is a harmless no-op. Closing the main window ends the loop on its own — `Exit` is only needed to end it programmatically.
+**Exit/Quit semantics.** `Application.Exit()` asks every open form through `FormClosing` (`CloseReason.ApplicationExitCall`) and, when none cancels, closes them all (`FormClosed`) and ends the loop. It works from `Load`: `Run` then returns without starting a loop. It works from another thread: the forms are asked and closed on the loop's thread while the caller waits, so do not call it from a thread the UI thread is waiting for. Before any `Run` (or after it returned), `Exit()` is a harmless no-op. Closing the main window ends the loop on its own.
 
-**Threading.** The thread that calls `Run` becomes the UI thread: its id anchors `Control.InvokeRequired`, and a `NativeFormsSynchronizationContext` is installed on it for the duration of the loop — `Post` queues onto the loop, `Send` runs inline on the loop thread or blocks from any other, so `await` continuations inside event handlers resume on the UI thread. From worker threads, marshal through `Control.Invoke(Action)` (blocking, exception-propagating) or `Control.BeginInvoke(Action)` (fire-and-forget) — see [control.md](control.md). `Run` also arms any `Timer` started before the loop existed.
+**Threading.** The thread that calls `Run` becomes the UI thread: its id anchors `Control.InvokeRequired`, and a `NativeFormsSynchronizationContext` is installed on it for the duration of the loop — `Post` queues onto the loop, `Send` runs inline on the loop thread or blocks from any other, so `await` continuations inside event handlers resume on the UI thread. WinForms' `WindowsFormsSynchronizationContext` imports as this type: `NativeFormsSynchronizationContext.AutoInstall = false` (per thread) keeps `Run` from installing it, `Uninstall()` puts the thread's earlier context back and turns `AutoInstall` off, and `new NativeFormsSynchronizationContext()` marshals onto the running loop. From worker threads, marshal through `Control.Invoke(Action)` (blocking, exception-propagating) or `Control.BeginInvoke(Action)` (fire-and-forget) — see [control.md](control.md). `Run` also arms any `Timer` started before the loop existed.
 
 **One binary, many platforms — or trim to one.** Registration is explicit construction, never reflection, so the trimmer sees exactly which backends ship. Register all three and only the backend whose `IsSupported` matches the running OS is ever realized (the Cocoa backend is under construction; what it does not do yet is listed in [Backends compared](../backends.md)). Register only `Win32Backend` and a Windows build carries no GTK or Cocoa code at all. Resolution order is registration order: put the preferred backend first.
+
+**Unhandled exceptions.** Every place the loop calls application code catches what escapes it, as Windows Forms' window procedure does: a form's `Load` and `Shown`, the Win32 window, subclass and timer procedures and the dispatcher's posted actions, the GTK signal and source handlers, the Cocoa callbacks and the actions its loop drains. The exception goes to `Application.ThreadException`; without a subscriber the `ThreadExceptionDialog` shows it with Details, Continue and Quit (Quit ends the process). Either way the loop goes on — a form whose `Load` threw (no database, a missing file) still appears, as it does in Windows Forms. Under `UnhandledExceptionMode.ThrowException` nothing is reported. An exception must still never unwind through the platform's own frames, so every native callback hands it to one boundary. The boundary keeps it and ends the loop it was thrown in: the innermost modal dialog is cancelled, or the main loop quits. Then `ShowDialog`, `DoEvents` or `Run` rethrows it with the stack it was thrown with, so it reaches the code that started the loop. A dialog whose `FormClosing` cancels keeps running until it closes.
+
+```csharp
+Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+Application.ThreadException += (_, e) => log.Error(e.Exception);
+Application.Run(new MainForm());
+```
 
 ## Differences from System.Windows.Forms.Application
 
 - `Run` always takes a `Form` — there is no form-less `Application.Run()` overload and no `ApplicationContext`.
+- No `ThreadExit` event and no `ApplicationContext`. There is no `EnableVisualStyles`, `SetCompatibleTextRenderingDefault` or `SetHighDpiMode`: the platform's styles and DPI handling always apply, and the importer drops those calls from `Program.cs`.
+- Message filters see every queued message only on Win32. GTK and Cocoa synthesize the key, character, pointer and wheel messages from their own events; a filter's changes to a message are not dispatched, and there is no `IMessageModifyAndFilter`.
 - No `DoEvents()` (the loop is never pumped manually), no `Idle` event, no `OpenForms` collection, no `ApplicationExit`/`ThreadExit` events, no `EnableVisualStyles`/`SetHighDpiMode` bootstrap calls.
-- `Exit()` only requests the loop to quit; it raises no events and does not close forms individually.
+- `SetUnhandledExceptionMode` may be called at any time; Windows Forms throws once a window exists. The exception dialog's details leave out the loaded assemblies (listing them needs reflection), and its caption is the active form's text or the application's name rather than "Microsoft .NET".
 - Cocoa-specific differences and remaining gaps are listed in [Backends compared](../backends.md) and tracked in [../PRD.md](../PRD.md) §10 (M9).

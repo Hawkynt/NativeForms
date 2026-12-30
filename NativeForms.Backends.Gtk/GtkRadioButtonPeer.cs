@@ -14,7 +14,9 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// owns grouping itself (siblings sharing a parent). Both are satisfied by giving every peer a private,
 /// never-parented group partner — an anchor that is activated to represent "none of them". The visible
 /// widget is therefore always in a two-member group, so it can be turned off, and cross-button exclusion
-/// stays where the core already implements it.
+/// stays where the core already implements it. The keyboard follows the grouping: GTK would move the
+/// focus among a group's members and stop Tab on every one of them, so the widget's keys reach the core
+/// first, as every widget's do, which walks its own group with the arrows and its own order with Tab.
 /// </remarks>
 internal sealed partial class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
   private nint _anchor;
@@ -23,6 +25,9 @@ internal sealed partial class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonP
 
   /// <inheritdoc />
   public event EventHandler? CheckedChanged;
+
+  /// <inheritdoc />
+  private protected override bool ClicksOnSpace => true;
 
   /// <inheritdoc />
   protected override nint CreateWidget() {
@@ -60,21 +65,22 @@ internal sealed partial class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonP
 
     var data = this.PinSelf();
     unsafe {
-      var callback = OnToggledPointer;
-      NativeMethods.g_signal_connect_data(_widget, "toggled", callback, data, 0, 0);
+      var callback = OnClickedPointer;
+      NativeMethods.g_signal_connect_data(_widget, "clicked", callback, data, 0, 0);
     }
   }
 
   /// <summary>
   /// Reports a user activation. GTK has already switched the widget on by the time this runs, so the
   /// core is told about the click and decides the state — including unchecking the siblings — exactly
-  /// as it does for the owner-drawn button.
+  /// as it does for the owner-drawn button. A click on the checked button changes nothing and is a click all the same,
+  /// so "clicked" is what is listened to; GTK emits it for a state set from code too, which is no click.
   /// </summary>
-  private void RaiseToggled() {
-    if (_suppressToggle || !this.GetChecked())
+  private void RaiseClicked() {
+    if (_suppressToggle)
       return;
 
-    _checked = true;
+    _checked = this.GetChecked();
     CheckedChanged?.Invoke(this, EventArgs.Empty);
   }
 
@@ -89,13 +95,17 @@ internal sealed partial class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonP
   }
 
   /// <summary>
-  /// Native handler for the radio button's "toggled" signal, shaped as
+  /// Native handler for the radio button's "clicked" signal, shaped as
   /// <c>void (GtkWidget *widget, gpointer user_data)</c>; recovers the peer from
   /// <paramref name="userData"/>.
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
-  private static void OnToggled(nint widget, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRadioButtonPeer peer)
-      peer.RaiseToggled();
+  private static void OnClicked(nint widget, nint userData) {
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRadioButtonPeer peer)
+        peer.RaiseClicked();
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 }

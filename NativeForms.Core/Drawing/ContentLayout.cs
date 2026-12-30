@@ -14,6 +14,39 @@ internal static class ContentLayout {
   internal const int Gap = 4;
 
   /// <summary>
+  /// The size of the block <see cref="Arrange"/> lays out: image and text side by side or stacked per
+  /// <paramref name="relation"/> with <see cref="Gap"/> between them, overlaid for
+  /// <see cref="TextImageRelation.Overlay"/>, and either one alone when the other is empty.
+  /// </summary>
+  public static Size Measure(Size imageSize, Size textSize, TextImageRelation relation) {
+    var hasImage = imageSize.Width > 0 && imageSize.Height > 0;
+    var hasText = textSize.Width > 0 && textSize.Height > 0;
+    if (!hasImage)
+      return hasText ? textSize : Size.Empty;
+    if (!hasText)
+      return imageSize;
+
+    return relation switch {
+      TextImageRelation.ImageBeforeText or TextImageRelation.TextBeforeImage
+          => new(imageSize.Width + Gap + textSize.Width, Math.Max(imageSize.Height, textSize.Height)),
+      TextImageRelation.ImageAboveText or TextImageRelation.TextAboveImage
+          => new(Math.Max(imageSize.Width, textSize.Width), imageSize.Height + Gap + textSize.Height),
+      _ => new(Math.Max(imageSize.Width, textSize.Width), Math.Max(imageSize.Height, textSize.Height)),
+    };
+  }
+
+  /// <summary>
+  /// The preferred size of a check box or radio button face: the <paramref name="glyph"/> square,
+  /// <paramref name="gap"/>, then the image and the caption side by side (the face lays them out that
+  /// way), as tall as the taller of glyph and content, plus <paramref name="padding"/>.
+  /// </summary>
+  public static Size MeasureGlyphFace(int glyph, int gap, Size imageSize, Size textSize, Padding padding) {
+    var content = Measure(imageSize, textSize, TextImageRelation.ImageBeforeText);
+    var width = glyph + (content.IsEmpty ? 0 : gap + content.Width);
+    return new(width + padding.Horizontal, Math.Max(glyph, content.Height) + padding.Vertical);
+  }
+
+  /// <summary>
   /// Computes where the image and the text sit within <paramref name="bounds"/>. An empty
   /// <paramref name="imageSize"/> or <paramref name="textSize"/> yields an empty rectangle for that
   /// part (and no gap); with <see cref="TextImageRelation.Overlay"/> both parts anchor independently.

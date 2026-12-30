@@ -14,6 +14,27 @@ internal sealed class GtkKeyMappingTests {
   // GDK names the function keys contiguously from 0xffbe, the same way Keys runs from F1.
   private const uint _GdkKeyF1 = 0xffbe;
 
+  [TestCase(0xffe1u, Keys.ShiftKey)]
+  [TestCase(0xffe2u, Keys.ShiftKey)]
+  [TestCase(0xffe3u, Keys.ControlKey)]
+  [TestCase(0xffe4u, Keys.ControlKey)]
+  [TestCase(0xffe9u, Keys.Menu)]
+  [TestCase(0xffeau, Keys.Menu)]
+  public void Modifier_keys_arrive_as_their_win32_virtual_keys(uint keyval, Keys expected)
+    => Assert.That(GtkCanvasPeer.ToKey(keyval), Is.EqualTo(expected));
+
+  // The WM_CHAR of each key, so an owner-drawn editor that types from KeyPress works alike on both platforms.
+  [TestCase(0xff0du, KeyModifiers.None, '\r')]
+  [TestCase(0xff8du, KeyModifiers.None, '\r')]
+  [TestCase(0xff0du, KeyModifiers.Control, '\n')]
+  [TestCase(0xff08u, KeyModifiers.None, '\b')]
+  [TestCase(0xff08u, KeyModifiers.Control, '\x7f')]
+  [TestCase(0xff09u, KeyModifiers.None, '\t')]
+  [TestCase(0xfe20u, KeyModifiers.Shift, '\t')]
+  [TestCase(0xff1bu, KeyModifiers.None, '\x1b')]
+  public void Editing_keys_type_their_control_character(uint keyval, KeyModifiers modifiers, char expected)
+    => Assert.That(GtkCanvasPeer.TypedCharacter(keyval, modifiers), Is.EqualTo(expected));
+
   [Test]
   public void Shift_tab_arrives_as_iso_left_tab_and_keeps_its_tab_key()
     => Assert.That(GtkCanvasPeer.ToKey(0xfe20), Is.EqualTo(Keys.Tab));

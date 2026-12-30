@@ -34,7 +34,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>How a render target stores and blends pixels.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct D2D1_PIXEL_FORMAT {
+  internal partial struct D2D1_PIXEL_FORMAT {
     /// <summary>A <c>DXGI_FORMAT</c>; 87 is <c>B8G8R8A8_UNORM</c>, 0 lets Direct2D choose.</summary>
     internal uint format;
 
@@ -44,7 +44,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>The properties a render target is created with.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct D2D1_RENDER_TARGET_PROPERTIES {
+  internal partial struct D2D1_RENDER_TARGET_PROPERTIES {
     /// <summary>A <c>D2D1_RENDER_TARGET_TYPE</c>; 0 is "whatever is available".</summary>
     internal uint type;
 
@@ -66,7 +66,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>A rectangle in device-independent pixels.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct D2D1_RECT_F {
+  internal partial struct D2D1_RECT_F {
     /// <summary>The left edge.</summary>
     internal float left;
 
@@ -82,7 +82,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>A colour in straight alpha, each channel 0..1.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct D2D1_COLOR_F {
+  internal partial struct D2D1_COLOR_F {
     /// <summary>Red.</summary>
     internal float r;
 
@@ -99,7 +99,7 @@ internal static unsafe partial class NativeMethods {
   /// <summary>The size a laid-out text block occupies. Only the first members are read here, but the
   /// whole structure has to be present so the callee writes inside our buffer.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct DWRITE_TEXT_METRICS {
+  internal partial struct DWRITE_TEXT_METRICS {
     /// <summary>The left edge of the formatted text relative to the layout box.</summary>
     internal float left;
 

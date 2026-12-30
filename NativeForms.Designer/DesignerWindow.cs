@@ -512,6 +512,7 @@ internal sealed partial class DesignerWindow : Form {
       SnapFeatures = _snapFeatures,
       SnapThreshold = _snapThreshold,
       SnapSpacing = _snapSpacing,
+      ShowBoxModel = settings.ShowBoxModel,
     };
     surface.Commands.CodeStyle = CodeStyle.ForFile(session.Paths.CodeFile);
     var inspector = new DesignInspector(surface);

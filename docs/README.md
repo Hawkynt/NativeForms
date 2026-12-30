@@ -35,6 +35,14 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 [the month scheduler](screenshots/calendar-month.png), [a modal MessageBox](screenshots/messagebox.png),
 [a context menu](screenshots/context-menu.png).
 
+Every picture in [`screenshots/`](screenshots/) is generated: `.github/workflows/generate.yml` runs the
+gallery's autopilot and `--shoot`, the designer's documentation scenes
+(`nativeforms-designer --shoot <scene> <file.png>`) and the PrintQuote example, and after each landing
+on main commits the pictures that changed through the `generated/refresh` pull request. On a pull request
+it only previews them: the changed pictures are the `generated` artifact of its run, and the pull request
+commits none (they are in `.github/generated-files.txt`). A picture that differs only by the clock (dates,
+clock faces) keeps the committed file.
+
 ## Guides
 
 | Page | Covers |
@@ -47,6 +55,10 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | [Startup and memory budgets](performance.md) | Cold start, working set and managed heap measured per profile (`desktop`, `low`, `tiny`) and checked against budgets in CI; the `startup` harness, its scenarios and cgroup limits |
 | [Designer](designer.md) | The designer app (`nativeforms-designer`), launching it from Visual Studio, VS Code and Rider, the `nativeforms-form` item template and its package, the project's own controls in the toolbox, the `.Designer.cs` file convention, how `NativeForms.Design` reads and writes it, and the generated design-time catalog (custom controls in the designer) |
 | [WinForms import mapping](winforms-import.md) | Generated: how each System.Windows.Forms type, property, event and enum maps to NativeForms, mapped, partial or unsupported, and the fallbacks for what is missing |
+| [WinForms runtime API coverage](winforms-api-coverage.md) | Generated: every public and protected WinForms and System.Drawing member as mapped, rewritten, out of scope or missing, ranked by its use in the import corpus, with the issue for each missing group |
+| [WPF import coverage](wpf-import.md) | Generated: every WPF element, markup extension, value converter and member as mapped, partial, out of scope or not mapped, with the issue that has it, ranked by its use in Microsoft's samples |
+| [WinForms import mapping files](winforms-import-mapping-files.md) | The JSON format that maps third-party controls, where files are read from, their precedence and errors |
+| [WinForms import: third-party suites](winforms-import-third-party.md) | Generated: what each shipped mapping file (ScintillaNET, FastColoredTextBox, DockPanel Suite, Krypton, ObjectListView, MetroFramework) covers |
 | [PRD](PRD.md) | The authoritative feature checklist and roadmap |
 
 ## Control reference
@@ -59,6 +71,7 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `Breadcrumb` | owner-drawn | [breadcrumb.md](controls/breadcrumb.md) |
 | `Button` | native | [button.md](controls/button.md) |
 | `CalendarView` | owner-drawn | [calendarview.md](controls/calendarview.md) |
+| `Chart` (line, area, bar, pie, scatter, bubble, financial; package `Hawkynt.NativeForms.Charting`) | owner-drawn | [chart.md](controls/chart.md) |
 | `CheckBox` | native or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [checkbox.md](controls/checkbox.md) |
 | `CheckedListBox` | owner-drawn (never promoted — its row check boxes are its own painting) | [checkedlistbox.md](controls/checkedlistbox.md) |
 | `ClockFace` | owner-drawn + popup dial | [clockface.md](controls/clockface.md) |
@@ -70,9 +83,12 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `CulturePicker` | owner-drawn + popup | [culturepicker.md](controls/culturepicker.md) |
 | `DataGridView` | owner-drawn | [datagridview.md](controls/datagridview.md) |
 | `DateTimePicker` | owner-drawn + popup calendar | [datetimepicker.md](controls/datetimepicker.md) |
+| `DiagramControl` (Sankey, chord, arc, network, tree, dendrogram, flow chart, UML, entity relationship, data flow, C4, Git graph, requirements, blocks, racks, networks, packets, registers, waveforms; package `Hawkynt.NativeForms.Diagrams`) | owner-drawn | [diagramcontrol.md](controls/diagramcontrol.md) |
 | `DockPanel` / `DockContent` | owner-drawn + windows | [dockpanel.md](controls/dockpanel.md) |
 | `DomainUpDown` | owner-drawn + hosted editor | [domainupdown.md](controls/domainupdown.md) |
+| `ErrorProvider` | owner-drawn icon beside the control + tip | [errorprovider.md](controls/errorprovider.md) |
 | `Expander` | owner-drawn | [expander.md](controls/expander.md) |
+| `FastColoredTextBox` (port of the WinForms control; package `Hawkynt.NativeForms.FastColoredTextBox`) | owner-drawn | [fastcoloredtextbox.md](controls/fastcoloredtextbox.md) |
 | `FilePicker` | owner-drawn + hosted editor | [filepicker.md](controls/filepicker.md) |
 | `FlowLayoutPanel` | owner-drawn layout | [flowlayoutpanel.md](controls/flowlayoutpanel.md) |
 | `FolderPicker` | owner-drawn + hosted editor | [folderpicker.md](controls/folderpicker.md) |
@@ -80,6 +96,7 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `GraphView` (node/port/edge diagram) | owner-drawn | [graphview.md](controls/graphview.md) |
 | `GridPicker` (Office table-size chooser) | owner-drawn | [gridpicker.md](controls/gridpicker.md) |
 | `GroupBox` | native or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [groupbox.md](controls/groupbox.md) |
+| `HelpProvider` (+ `Help`) | owner-drawn (popup) + the platform's URI handler | [helpprovider.md](controls/helpprovider.md) |
 | `HScrollBar` / `VScrollBar` | native or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [scrollbar.md](controls/scrollbar.md) |
 | `IconLabel` | owner-drawn | [iconlabel.md](controls/iconlabel.md) |
 | `ImageList` | — | [imagelist.md](controls/imagelist.md) |
@@ -89,6 +106,7 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `ListBox` | native or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [listbox.md](controls/listbox.md) |
 | `ListView` | owner-drawn | [listview.md](controls/listview.md) |
 | `MaskedTextBox` | native + core mask engine | [maskedtextbox.md](controls/maskedtextbox.md) |
+| `MdiClient` (MDI workspace, child form frames) | owner-drawn | [mdiclient.md](controls/mdiclient.md) |
 | `MenuButton` | owner-drawn + popup menu | [menubutton.md](controls/menubutton.md) |
 | `MenuStrip` + menu items | owner-drawn (popup engine) | [menustrip.md](controls/menustrip.md) |
 | `MessageBox` + common dialogs | native | [dialogs.md](controls/dialogs.md) |
@@ -98,6 +116,7 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `NumericUpDown` | owner-drawn + hosted editor | [numericupdown.md](controls/numericupdown.md) |
 | `Panel` (incl. `AutoScroll`) | owner-drawn | [panel.md](controls/panel.md) |
 | `PictureBox` | owner-drawn | [picturebox.md](controls/picturebox.md) |
+| `PrintDocument` / `PrintPreviewControl` / `PrintPreviewDialog` + `PrintDialog` / `PageSetupDialog` | native printing and dialogs, owner-drawn preview | [printing.md](controls/printing.md) |
 | `ProgressBar` | native (horizontal) or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [progressbar.md](controls/progressbar.md) |
 | `ProgressTile` | owner-drawn | [progresstile.md](controls/progresstile.md) |
 | `PropertyGrid` | owner-drawn + hosted editors/pickers | [propertygrid.md](controls/propertygrid.md) |
@@ -110,6 +129,7 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `SegmentedControl` | owner-drawn | [segmentedcontrol.md](controls/segmentedcontrol.md) |
 | `SplitButton` / `DropDownButton` | owner-drawn | [splitbutton.md](controls/splitbutton.md) |
 | `SplitContainer` | owner-drawn | [splitcontainer.md](controls/splitcontainer.md) |
+| `Splitter` | owner-drawn | [splitter.md](controls/splitter.md) |
 | `StatusStrip` | owner-drawn | [statusstrip.md](controls/statusstrip.md) |
 | `TabControl` / `TabPage` | owner-drawn | [tabcontrol.md](controls/tabcontrol.md) |
 | `TableLayoutPanel` | owner-drawn layout | [tablelayoutpanel.md](controls/tablelayoutpanel.md) |
@@ -119,6 +139,8 @@ Interaction states: [docking drag overlays](screenshots/docking-drag.png),
 | `ToggleSwitch` | owner-drawn | [toggleswitch.md](controls/toggleswitch.md) |
 | `TokenBox` | owner-drawn + hosted editor | [tokenbox.md](controls/tokenbox.md) |
 | `ToolStrip` | owner-drawn | [toolstrip.md](controls/toolstrip.md) |
+| `ToolStripComboBox` | hosted `ComboBox` | [toolstripcombobox.md](controls/toolstripcombobox.md) |
+| `ToolStripTextBox` | hosted native `TextBox` | [toolstriptextbox.md](controls/toolstriptextbox.md) |
 | `ToolTip` | owner-drawn (popup) | [tooltip.md](controls/tooltip.md) |
 | `TrackBar` | native or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [trackbar.md](controls/trackbar.md) |
 | `TreeListView` | owner-drawn | [treelistview.md](controls/treelistview.md) |

@@ -133,6 +133,7 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `ClearUndo()` | Forgets the undo and redo history. |
 | `Copy()` | Copies the selection to the clipboard; no-op without a selection. With several carets their selections are copied one per line. |
 | `Cut()` | Moves the selection to the clipboard; no-op without a selection. With several carets, as `Copy` then deletes them. |
+| `DeselectAll()` | Collapses the selection to a caret at its start (`SelectionLength = 0`). |
 | `GetFirstCharIndexFromLine(int)` | Offset of a line's first character, or `-1` for a line that does not exist. |
 | `GetCharIndexFromPosition(Point)` | The offset of the character boundary nearest a client point. |
 | `GetFoldingAt(int line)` | The outermost folding section starting on a line, or `null`. |
@@ -142,6 +143,7 @@ var screen = editor.PointToScreen(new Point(caret.Left, caret.Bottom));
 | `GetLineFromCharIndex(int)` | The line holding an offset, clamped to the document. |
 | `GetPositionFromCharIndex(int)` | Client-coordinate top-left of an offset's character cell, after the gutter and the scroll (negative Y above the view). |
 | `Paste()` | Replaces the selection with the clipboard text (line breaks normalized); no-op when the clipboard holds no text. With several carets, a text of as many lines as carets gives each its own line. |
+| `Paste(string text)` | The same edit with the given text, as one undo step; the program's own write, so it also works while `ReadOnly`. |
 | `HideToolTip()` | Closes the hover tooltip. |
 | `RemoveGutterMarker(GutterMarker)` / `RemoveGutterMarkers(Predicate)` | Removes one / every matching gutter marker. |
 | `RemoveMarker(TextMarker)` / `RemoveMarkers(Predicate)` | Removes one / every matching marker; the predicate form returns the count. |

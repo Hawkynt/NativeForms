@@ -45,7 +45,11 @@ internal interface ICocoaFocusTarget {
 /// </para>
 /// </remarks>
 internal static unsafe partial class CocoaFocus {
-  /// <summary>The peers that can hold the keyboard, by the view AppKit would name.</summary>
+  /// <summary>The peers by every view AppKit names one of them with.</summary>
+  /// <remarks>
+  /// The one map from a view to its peer: the keyboard, an action's sender, a table's questions, a menu's
+  /// announcements and the canvas callbacks all look here, so a control costs one entry per view (#1087).
+  /// </remarks>
   private static readonly ConcurrentDictionary<nint, ICocoaFocusTarget> _targets = new();
 
   /// <summary>Whoever the toolkit last said had it, so a change is reported once and only once.</summary>
@@ -58,7 +62,10 @@ internal static unsafe partial class CocoaFocus {
   /// </remarks>
   private static ICocoaFocusTarget? _focused;
 
-  /// <summary>Makes a peer findable by the view AppKit will hand the keyboard to.</summary>
+  /// <summary>The peer registered for exactly this view, or null.</summary>
+  internal static ICocoaFocusTarget? PeerOf(nint view) => view != 0 && _targets.TryGetValue(view, out var target) ? target : null;
+
+  /// <summary>Makes a peer findable by a view (or menu) AppKit will name it with.</summary>
   internal static void Watch(nint view, ICocoaFocusTarget target) {
     if (view != 0)
       _targets[view] = target;
@@ -70,9 +77,11 @@ internal static unsafe partial class CocoaFocus {
   /// <remarks>
   /// The current holder is dropped along with it. A peer that goes away while it has the keyboard
   /// would otherwise stay in <see cref="_focused"/> and swallow the next arrival as a repeat.
+  /// Only <paramref name="target"/>'s own entry goes: AppKit hands the address of a freed view to the next one, and
+  /// a peer let go late must not unhook the control that lives there now.
   /// </remarks>
-  internal static void Forget(nint view) {
-    if (view == 0 || !_targets.TryRemove(view, out var target))
+  internal static void Forget(nint view, ICocoaFocusTarget target) {
+    if (view == 0 || !_targets.TryRemove(new(view, target)))
       return;
 
     if (ReferenceEquals(target, _focused))
@@ -119,7 +128,7 @@ internal static unsafe partial class CocoaFocus {
   /// a delegate it has not got would cost a message for nothing.
   /// </para>
   /// </remarks>
-  private static ICocoaFocusTarget? Resolve(nint responder) {
+  internal static ICocoaFocusTarget? Resolve(nint responder) {
     if (responder == 0)
       return null;
 
@@ -222,6 +231,8 @@ internal static unsafe partial class CocoaFocus {
 
     // "c@:@": answers a BOOL, takes self, _cmd and the responder being installed.
     CocoaRuntime.class_addMethod(created, selector, implementation, "c@:@");
+    if (superName == "NSPanel")
+      CocoaRuntime.class_addMethod(created, CocoaRuntime.sel_registerName("canBecomeKeyWindow"), PanelCanBecomeKeyPointer, "c@:");
     CocoaRuntime.objc_registerClassPair(created);
     return cls = created;
   }
@@ -256,13 +267,43 @@ internal static unsafe partial class CocoaFocus {
   /// </para>
   /// </remarks>
   [UnmanagedCallersOnly]
-  private static byte WindowMakeFirstResponder(nint self, nint selector, nint responder)
-      => Forward(_windowBase, self, selector, responder);
+  private static byte WindowMakeFirstResponder(nint self, nint selector, nint responder) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      return Forward(_windowBase, self, selector, responder);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
+  }
+
+  /// <summary>A borderless panel is never key by itself; a popup is once a control it hosts takes the keyboard.</summary>
+  [UnmanagedCallersOnly]
+  private static byte PanelCanBecomeKey(nint self, nint selector) {
+    try {
+      return CocoaPopupPeer.MayBeKey(self) ? (byte)1 : (byte)0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
+  }
 
   /// <inheritdoc cref="WindowMakeFirstResponder"/>
   [UnmanagedCallersOnly]
-  private static byte PanelMakeFirstResponder(nint self, nint selector, nint responder)
-      => Forward(_panelBase, self, selector, responder);
+  private static byte PanelMakeFirstResponder(nint self, nint selector, nint responder) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      return Forward(_panelBase, self, selector, responder);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
+  }
 
   /// <inheritdoc cref="WindowMakeFirstResponder"/>
   private static byte Forward(nint implementation, nint self, nint selector, nint responder) {
@@ -274,7 +315,7 @@ internal static unsafe partial class CocoaFocus {
       --_depth;
     }
 
-    if (_depth == 0)
+    if (_depth == 0 && CocoaPopupPeer.ResponderMoved(self))
       Moved(CocoaRuntime.SendPointer(self, CocoaRuntime.sel_registerName("firstResponder")));
 
     return accepted;

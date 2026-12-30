@@ -5,7 +5,30 @@ using Hawkynt.NativeForms.Design;
 
 namespace Hawkynt.NativeForms.Designer;
 
-internal sealed record ImportRequest(string Input, string? OutputDirectory = null, bool InPlace = false, string? ReportPath = null, bool Build = true);
+internal sealed record ImportRequest(string Input, string? OutputDirectory = null, bool InPlace = false, string? ReportPath = null, bool Build = true, string? PackageVersion = null) {
+  /// <summary>Mapping files or folders read over the shipped, profile and project ones (<c>--mapping</c>, #473).</summary>
+  public IReadOnlyList<string> Mappings { get; init; } = [];
+
+  /// <summary>The code page of sources without a byte-order mark that are not UTF-8 and whose project sets no
+  /// <c>CodePage</c> (<c>--code-page</c>, #600); <see langword="null"/>: the importer's default, Windows-1252.</summary>
+  public int? LegacyCodePage { get; init; }
+
+  /// <summary>What to do with a solution's own copy of the chart source (<c>--chart-source</c>, #1097).</summary>
+  public ChartSourceHandling ChartSource { get; init; }
+
+  /// <summary>How long the check build may take before it is stopped and recorded as not finished (#736);
+  /// <see langword="null"/>: no limit.</summary>
+  public TimeSpan? BuildTimeout { get; init; }
+
+  /// <inheritdoc/>
+  public bool Equals(ImportRequest? other)
+    => other is not null && (this.Input, this.OutputDirectory, this.InPlace, this.ReportPath, this.Build, this.PackageVersion, this.LegacyCodePage, this.BuildTimeout, this.ChartSource)
+      == (other.Input, other.OutputDirectory, other.InPlace, other.ReportPath, other.Build, other.PackageVersion, other.LegacyCodePage, other.BuildTimeout, other.ChartSource)
+      && this.Mappings.SequenceEqual(other.Mappings);
+
+  /// <inheritdoc/>
+  public override int GetHashCode() => HashCode.Combine(this.Input, this.OutputDirectory, this.InPlace, this.ReportPath, this.Build, this.PackageVersion, this.LegacyCodePage, this.Mappings.Count);
+}
 
 internal sealed record MigrationResult(ProjectImportResult Project, string ReportPath, bool? Built);
 
@@ -22,6 +45,12 @@ internal static class ImportCommand {
       if (File.Exists(result.ReportPath))
         output.WriteLine($"Report: {result.ReportPath}");
       output.WriteLine(FormattableString.Invariant($"{project.Forms.Count} forms, {project.Report.Count(MigrationOutcome.Fallback)} fallbacks, {project.Report.Count(MigrationOutcome.NeedsAttention)} need attention."));
+      if (project.Projects.Count == 0) {
+        errors.WriteLine("Nothing was converted.");
+        foreach (var item in project.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention))
+          errors.WriteLine($"{item.File}({item.Line}): {item.Item} {item.Detail}");
+        return 1;
+      }
       if (result.Built is false) {
         errors.WriteLine("Build failed.");
         foreach (var item in project.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention))
@@ -50,21 +79,26 @@ internal static partial class ProjectMigration {
     var requested = request.ReportPath is null ? null : Path.GetFullPath(request.ReportPath);
     var input = Path.GetFullPath(request.Input);
     progress?.Report("Converting " + Path.GetFileName(input));
-    var project = await ProjectImporter.ImportAsync(input, new() {
+    var options = new ProjectImportOptions {
       OutputDirectory = request.OutputDirectory, InPlace = request.InPlace, Progress = progress, ReservedReportPath = requested,
-    }, token).ConfigureAwait(false);
+      PackageVersion = request.PackageVersion, ChartSource = request.ChartSource,
+      Mappings = request.Mappings.Count == 0 ? null : new WinFormsMappingSources { Files = [.. request.Mappings.Select(Path.GetFullPath)] },
+    };
+    if (request.LegacyCodePage is { } codePage)
+      options = options with { LegacyCodePage = codePage };
+    var project = await ProjectImporter.ImportAsync(input, options, token).ConfigureAwait(false);
     var folder = Path.GetDirectoryName(project.EntryPoint)!;
     if (project.AlreadyImported)
       return PreviousResult(project, folder, requested, token);
 
     var reportPath = requested ?? DefaultReport(folder, findExisting: false);
-    var report = LocateItems(project.Report, folder);
+    var report = LocateItems(project.Report, folder, project.LineMaps);
     if (project.BackupDirectory is { } backup)
       report.Add(new(Path.GetFileName(project.EntryPoint), 0, "Backup", MigrationOutcome.Adjusted, $"Original files saved in {backup}"));
     bool? built = null;
-    if (request.Build) {
+    if (request.Build && project.Projects.Count > 0) {
       progress?.Report("Building " + Path.GetFileName(project.EntryPoint));
-      built = await BuildAsync(project.EntryPoint, folder, report, token).ConfigureAwait(false);
+      built = await BuildAsync(project.EntryPoint, folder, report, request.BuildTimeout, token).ConfigureAwait(false);
       if (built.Value) {
         var confirmed = new MigrationReport();
         foreach (var item in report.Items)
@@ -146,7 +180,8 @@ internal static partial class ProjectMigration {
 
   // The rewrite can insert imports, resource assignments or guarded statements ahead of a
   // location. Navigate to the occurrence in the final file closest to the source line.
-  private static MigrationReport LocateItems(MigrationReport original, string folder) {
+  // An entry of a file converted from Visual Basic names the .vb line of the line it lands on (#620).
+  private static MigrationReport LocateItems(MigrationReport original, string folder, IReadOnlyList<Design.VisualBasic.VbLineMap> maps) {
     var report = new MigrationReport();
     var sources = new Dictionary<string, string[]>(StringComparer.Ordinal);
     foreach (var item in original.Items) {
@@ -173,7 +208,10 @@ internal static partial class ProjectMigration {
           }
         }
       }
-      report.Add(item with { Line = line });
+      var located = item with { Line = line };
+      if (line != item.Line && line > 0 && maps.FirstOrDefault(m => string.Equals(m.CsFile, item.File, StringComparison.Ordinal)) is { } map && map.VbLineOf(line) is > 0 and var vbLine)
+        located = located with { ConvertedFrom = Design.VisualBasic.VbLineMap.Place(map.VbFile, vbLine) };
+      report.Add(located);
     }
     return report;
   }
@@ -181,14 +219,33 @@ internal static partial class ProjectMigration {
   [GeneratedRegex(@"^(?<file>.+?)(?:\((?<line>\d+)(?:,\d+)*\))?\s*:\s*(?<severity>error|warning)\s+(?<code>[A-Z]+\d+)\s*:\s*(?<message>.+)$", RegexOptions.CultureInvariant)]
   private static partial Regex BuildDiagnostic();
 
-  private static async Task<bool> BuildAsync(string entry, string folder, MigrationReport report, CancellationToken token) {
+  /// <summary>
+  /// The analysis settings of the project stay in the converted project, but the check build runs with the
+  /// default analysis and without warnings as errors (#736): a heavy analyzer configuration can neither keep it
+  /// busy for many minutes nor fail it, and the platform check (CA1416) the report lists still runs.
+  /// </summary>
+  internal static readonly string[] CheckBuildProperties = [
+    "-p:AnalysisMode=Default", "-p:AnalysisLevelSuffix=", "-p:TreatWarningsAsErrors=false", "-p:CodeAnalysisTreatWarningsAsErrors=false",
+    "-p:WarningsAsErrors=", "-p:CodeAnalysisRuleSet=",
+  ];
+
+  private static async Task<bool> BuildAsync(string entry, string folder, MigrationReport report, TimeSpan? timeout, CancellationToken token) {
+    // Build through the resolved path: given a path through a symbolic link, MSBuild keeps the link in
+    // ProjectDir while the compiler resolves its inputs, and the two no longer share a prefix.
+    entry = RealPath(entry);
+    folder = RealPath(folder);
     var info = new ProcessStartInfo("dotnet") {
       ArgumentList = { "build", entry, "-c", "Release", "--nologo", "--disable-build-servers", "-v", "minimal" },
       WorkingDirectory = folder,
       RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true,
       Environment = { ["DOTNET_CLI_UI_LANGUAGE"] = "en" },
     };
+    foreach (var property in CheckBuildProperties)
+      info.ArgumentList.Add(property);
     using var process = new Process { StartInfo = info };
+    using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
+    if (timeout is { } span)
+      limit.CancelAfter(span);
     try {
       token.ThrowIfCancellationRequested();
       process.Start();
@@ -199,13 +256,17 @@ internal static partial class ProjectMigration {
     var stdout = process.StandardOutput.ReadToEndAsync();
     var stderr = process.StandardError.ReadToEndAsync();
     try {
-      await process.WaitForExitAsync(token).ConfigureAwait(false);
+      await process.WaitForExitAsync(limit.Token).ConfigureAwait(false);
     } catch (OperationCanceledException) {
       try {
         process.Kill(entireProcessTree: true);
       } catch (InvalidOperationException) when (process.HasExited) { }
       await process.WaitForExitAsync().ConfigureAwait(false);
-      throw;
+      await Task.WhenAll(stdout, stderr).ConfigureAwait(false);
+      token.ThrowIfCancellationRequested();
+      report.Add(new(Path.GetFileName(entry), 0, "Build timeout", MigrationOutcome.NeedsAttention,
+        FormattableString.Invariant($"The check build did not finish within {timeout!.Value.TotalSeconds:0.###} s and was stopped.")));
+      return false;
     } finally {
       await Task.WhenAll(stdout, stderr).ConfigureAwait(false);
     }
@@ -231,5 +292,23 @@ internal static partial class ProjectMigration {
     if (!succeeded && !hasError)
       report.Add(new(Path.GetFileName(entry), 0, "dotnet build", MigrationOutcome.NeedsAttention, log.Trim()));
     return succeeded;
+  }
+
+  /// <summary>An existing path with every symbolic link or junction along it resolved; a missing part stays as written.</summary>
+  internal static string RealPath(string path) {
+    var full = Path.GetFullPath(path);
+    var root = Path.GetPathRoot(full) ?? "";
+    var current = root;
+    var parts = full[root.Length..].Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
+    for (var i = 0; i < parts.Length; ++i) {
+      var next = Path.Combine(current, parts[i]);
+      FileSystemInfo info = Directory.Exists(next) ? new DirectoryInfo(next) : new FileInfo(next);
+      if (!info.Exists)
+        return Path.Combine([next, .. parts[(i + 1)..]]);
+      current = info.LinkTarget is not null && info.ResolveLinkTarget(returnFinalTarget: true) is { } target
+        ? RealPath(target.FullName)
+        : next;
+    }
+    return current;
   }
 }

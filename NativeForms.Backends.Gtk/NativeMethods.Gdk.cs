@@ -10,6 +10,10 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 internal static partial class NativeMethods {
   private const string Gdk = "libgdk-3.so.0";
 
+  /// <summary>Raises a GDK window above its siblings — an MDI child brought to the front.</summary>
+  [LibraryImport(Gdk)]
+  internal static partial void gdk_window_raise(nint window);
+
   // --- GdkEventMask bits (subset the canvas subscribes to) ------------------------------------
 
   internal const int GDK_POINTER_MOTION_MASK = 1 << 2;
@@ -66,6 +70,12 @@ internal static partial class NativeMethods {
 
   /// <summary>The function keys run contiguously from <c>F1</c>, so the whole block maps as a range.</summary>
   internal const uint GDK_KEY_F1 = 0xffbe;
+  internal const uint GDK_KEY_Shift_L = 0xffe1;
+  internal const uint GDK_KEY_Shift_R = 0xffe2;
+  internal const uint GDK_KEY_Control_L = 0xffe3;
+  internal const uint GDK_KEY_Control_R = 0xffe4;
+  internal const uint GDK_KEY_Alt_L = 0xffe9;
+  internal const uint GDK_KEY_Alt_R = 0xffea;
 
   /// <summary>The last function key this toolkit names; <see cref="Keys.F12"/> is its counterpart.</summary>
   internal const uint GDK_KEY_F12 = 0xffc9;
@@ -164,6 +174,10 @@ internal static partial class NativeMethods {
   [LibraryImport(Gdk)]
   internal static partial void gdk_device_get_position(nint device, out nint screen, out int x, out int y);
 
+  /// <summary>Moves a device's pointer to a position on <paramref name="screen"/>; Wayland compositors ignore it.</summary>
+  [LibraryImport(Gdk)]
+  internal static partial void gdk_device_warp(nint device, nint screen, int x, int y);
+
   /// <summary>Reads a device's position relative to <paramref name="window"/> and the modifier/button
   /// mask it holds (<c>GDK_BUTTON1_MASK</c> …). Returns the child window under the device, or 0.</summary>
   [LibraryImport(Gdk)]
@@ -200,6 +214,10 @@ internal static partial class NativeMethods {
   /// clip is unbounded (the rectangle then spans the whole surface).</summary>
   [LibraryImport(Gdk)]
   internal static partial int gdk_cairo_get_clip_rectangle(nint cr, out GdkRectangle rect);
+
+  /// <summary>Reads the state flags (<c>GDK_WINDOW_STATE_*</c>) the window manager has announced for a toplevel.</summary>
+  [LibraryImport(Gdk)]
+  internal static partial int gdk_window_get_state(nint window);
 
   // --- GdkWindowState bits --------------------------------------------------------------------
 
@@ -263,7 +281,7 @@ internal static partial class NativeMethods {
 
 /// <summary>A GDK rectangle — also a widget's <c>GtkAllocation</c>: integer position and size.</summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkRectangle {
+internal partial struct GdkRectangle {
   /// <summary>The x-coordinate of the left edge.</summary>
   public int X;
 
@@ -279,7 +297,7 @@ internal struct GdkRectangle {
 
 /// <summary>The four RGBA components a GDK color carries, each a double in the 0..1 range.</summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkRGBA {
+internal partial struct GdkRGBA {
   /// <summary>Red component (0..1).</summary>
   public double Red;
 
@@ -298,7 +316,7 @@ internal struct GdkRGBA {
 /// press/release. Layout matches the C struct up to <see cref="Button"/> on 64-bit platforms.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkEventButton {
+internal partial struct GdkEventButton {
   /// <summary>The <c>GdkEventType</c> discriminator.</summary>
   public int Type;
 
@@ -338,7 +356,7 @@ internal struct GdkEventButton {
 
 /// <summary>The leading fields of <c>GdkEventMotion</c> — enough to read the pointer position.</summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkEventMotion {
+internal partial struct GdkEventMotion {
   /// <summary>The <c>GdkEventType</c> discriminator.</summary>
   public int Type;
 
@@ -378,7 +396,7 @@ internal struct GdkEventMotion {
 
 /// <summary>The leading fields of <c>GdkEventScroll</c> — enough to read position and direction.</summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkEventScroll {
+internal partial struct GdkEventScroll {
   /// <summary>The <c>GdkEventType</c> discriminator.</summary>
   public int Type;
 
@@ -422,7 +440,7 @@ internal struct GdkEventScroll {
 
 /// <summary>The fields of <c>GdkEventConfigure</c> — a top-level window's new position and size.</summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkEventConfigure {
+internal partial struct GdkEventConfigure {
   /// <summary>The <c>GdkEventType</c> discriminator.</summary>
   public int Type;
 
@@ -447,7 +465,7 @@ internal struct GdkEventConfigure {
 
 /// <summary>The fields of <c>GdkEventWindowState</c> — which <c>GDK_WINDOW_STATE_*</c> bits flipped.</summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkEventWindowState {
+internal partial struct GdkEventWindowState {
   /// <summary>The <c>GdkEventType</c> discriminator.</summary>
   public int Type;
 
@@ -469,7 +487,7 @@ internal struct GdkEventWindowState {
 /// it came from. The trailing <c>is_modifier</c> bit-field is never read, so it is left off.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkEventKey {
+internal partial struct GdkEventKey {
   /// <summary>The <c>GdkEventType</c> discriminator.</summary>
   public int Type;
 

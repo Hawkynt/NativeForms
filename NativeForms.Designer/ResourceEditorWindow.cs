@@ -99,7 +99,10 @@ internal sealed class ResourceEditorWindow : Form {
       Dock = DockStyle.Fill,
       RowHeight = 24,
       ShowRowHeaders = false,
+      AllowUserToAddRows = false,
+      SelectionMode = DataGridViewSelectionMode.FullRowSelect,
       AllowUserToResizeColumns = true,
+      AllowUserToDeleteRows = false, // a key goes through the Remove command, which keeps the files in step
       FullRowTextSelector = static o => ((ResourceRow)o!).Header,
     };
     this.Grid.AllowDrop = true;
@@ -276,7 +279,7 @@ internal sealed class ResourceEditorWindow : Form {
   /// <summary>The background a cell paints with (empty culture: the neutral column): severity first (missing value or linked file, untranslated), then changed since save.</summary>
   public Color? CellBackColor(string key, string culture) {
     var style = culture.Length == 0 ? this.NeutralCellStyle(key) : this.CultureCellStyle(key, culture);
-    return style.BackColor;
+    return style.BackColor.IsEmpty ? null : style.BackColor;
   }
 
   /// <summary>

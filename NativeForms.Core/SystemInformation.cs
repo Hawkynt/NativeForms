@@ -3,7 +3,7 @@ using Hawkynt.NativeForms.Backends;
 namespace Hawkynt.NativeForms;
 
 /// <summary>Desktop-wide user preferences an application may want to honour.</summary>
-public static class SystemInformation {
+public static partial class SystemInformation {
   /// <summary>
   /// Whether the user lets applications animate their content: <see langword="false"/> when a
   /// reduced-motion preference is set — Windows' "Show animations in Windows"

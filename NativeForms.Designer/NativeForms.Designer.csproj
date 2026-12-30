@@ -28,6 +28,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The GTK capture the gallery photographs itself with, shared by the designer's documentation scenes. -->
+    <Compile Include="..\NativeForms.Demo\Autopilot.Capture.cs" Link="Shoot\Capture.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Designer.Tests" />
   </ItemGroup>
 

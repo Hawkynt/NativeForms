@@ -12,7 +12,7 @@ internal sealed class DataGridViewColumnFilterTests {
 
   private static DataGridView MakeGrid(out HeadlessBackend backend, out HeadlessCanvasPeer canvas) {
     // 22px header, then rows at 22px; columns at x 0..100 (Name) and 100..200 (City).
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 200), AllowUserToFilterColumns = true };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 200), AllowUserToFilterColumns = true }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("City", static o => ((Person)o!).City));
     grid.Items.AddRange(
@@ -215,6 +215,7 @@ internal sealed class DataGridViewColumnFilterTests {
     grid.Columns[1].SortMode = DataGridViewColumnSortMode.Automatic;
 
     canvas.RaiseMouseDown(130, 10); // well left of the funnel zone
+    canvas.RaiseMouseUp(130, 10);
 
     Assert.Multiple(() => {
       Assert.That(grid.SortedColumn, Is.SameAs(grid.Columns[1]));
@@ -229,6 +230,7 @@ internal sealed class DataGridViewColumnFilterTests {
     grid.Columns[1].SortMode = DataGridViewColumnSortMode.Automatic;
 
     canvas.RaiseMouseDown(195, 10);
+    canvas.RaiseMouseUp(195, 10);
 
     Assert.Multiple(() => {
       Assert.That(grid.SortedColumn, Is.SameAs(grid.Columns[1]));

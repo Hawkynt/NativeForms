@@ -1,0 +1,894 @@
+AssemblyInfo.vb | Encoding | Adjusted | 1
+Dir2Mnu.cs | CS1503 | NeedsAttention | 1
+Dir2Mnu.cs | MenuItem.IsParent | Adjusted | 1
+Dir2Mnu.cs | MenuItem.MenuItems | Adjusted | 1
+Dir2Mnu.cs | MenuItem.Mnemonic | Adjusted | 1
+Dir2Mnu.cs | MenuItem.Parent | Adjusted | 1
+Dir2Mnu.cs | Strings | Adjusted | 1
+Dir2Mnu.cs | System.Windows.Forms | Adjusted | 1
+DirectoryDialog.cs | System.Windows.Forms | Adjusted | 1
+DirectoryDialog.vb | Declare CoTaskMemFree | Mapped | 1
+DirectoryDialog.vb | Declare SHBrowseForFolder | NeedsAttention | 1
+DirectoryDialog.vb | Declare SHGetPathFromIDList | NeedsAttention | 1
+DirectoryDialog.vb | Declare lstrcat | Adjusted | 1
+DirectoryDialog.vb | Encoding | Adjusted | 1
+INIReader.vb | DllImport GetPrivateProfileInt | NeedsAttention | 1
+INIReader.vb | DllImport GetPrivateProfileSectionNames | NeedsAttention | 1
+INIReader.vb | DllImport GetPrivateProfileString | NeedsAttention | 1
+INIReader.vb | DllImport GetPrivateProfileStruct | NeedsAttention | 1
+INIReader.vb | DllImport WritePrivateProfileSection | NeedsAttention | 1
+INIReader.vb | DllImport WritePrivateProfileString | NeedsAttention | 1
+INIReader.vb | DllImport WritePrivateProfileStruct | NeedsAttention | 1
+INIReader.vb | Encoding | Adjusted | 1
+Microsoft.Common.CurrentVersion.targets | MSB3822 | NeedsAttention | 1
+PCStitch.cs | CS1061 | NeedsAttention | 3
+PCStitch.cs | FromFile5 | NeedsAttention | 1
+PCStitch.cs | FromFile6 | NeedsAttention | 1
+PCStitch.cs | FromFile7 | NeedsAttention | 1
+PCStitch.cs | System.Windows.Forms | Adjusted | 1
+PCStitch.vb | x | Adjusted | 1
+PCStitch.vb | y | Adjusted | 1
+Patterns.csproj | AssemblyInfo | Adjusted | 1
+Patterns.csproj | AssemblyVersion | Adjusted | 1
+Patterns.csproj | Hawkynt.NativeForms | Adjusted | 1
+Patterns.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
+Patterns.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
+Patterns.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+Patterns.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
+Patterns.csproj | Import | Adjusted | 1
+Patterns.csproj | Project | Adjusted | 1
+Patterns.csproj | Reference | Adjusted | 5
+Patterns.csproj | TargetFrameworkProfile | Adjusted | 1
+Patterns.csproj | TargetFrameworkVersion | Adjusted | 1
+Patterns.csproj | TreatWarningsAsErrors | Mapped | 2
+Patterns.csproj | api | System.Drawing.Bitmap | 27
+Patterns.csproj | api | System.Drawing.Bitmap..ctor(Image) | 5
+Patterns.csproj | api | System.Drawing.Bitmap..ctor(int, int) | 7
+Patterns.csproj | api | System.Drawing.Bitmap..ctor(string) | 4
+Patterns.csproj | api | System.Drawing.Bitmap.GetPixel(int, int) | 10
+Patterns.csproj | api | System.Drawing.Bitmap.SetPixel(int, int, Color) | 2
+Patterns.csproj | api | System.Drawing.Color | 36
+Patterns.csproj | api | System.Drawing.Color.B then ToString | 1
+Patterns.csproj | api | System.Drawing.Color.B | 1
+Patterns.csproj | api | System.Drawing.Color.Black | 4
+Patterns.csproj | api | System.Drawing.Color.Equals(Color) | 2
+Patterns.csproj | api | System.Drawing.Color.FromArgb(int, int, int) | 1
+Patterns.csproj | api | System.Drawing.Color.FromArgb(int, int, int, int) | 1
+Patterns.csproj | api | System.Drawing.Color.G then ToString | 1
+Patterns.csproj | api | System.Drawing.Color.G | 1
+Patterns.csproj | api | System.Drawing.Color.R then ToString | 1
+Patterns.csproj | api | System.Drawing.Color.R | 1
+Patterns.csproj | api | System.Drawing.Color.Red | 1
+Patterns.csproj | api | System.Drawing.Color.ToArgb() | 24
+Patterns.csproj | api | System.Drawing.Color.White | 5
+Patterns.csproj | api | System.Drawing.Color.WhiteSmoke | 1
+Patterns.csproj | api | System.Drawing.ContentAlignment | 3
+Patterns.csproj | api | System.Drawing.ContentAlignment.MiddleLeft | 1
+Patterns.csproj | api | System.Drawing.ContentAlignment.MiddleRight | 2
+Patterns.csproj | api | System.Drawing.Font | 1
+Patterns.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit, byte) | 1
+Patterns.csproj | api | System.Drawing.FontStyle | 1
+Patterns.csproj | api | System.Drawing.FontStyle.Regular | 1
+Patterns.csproj | api | System.Drawing.Graphics | 11
+Patterns.csproj | api | System.Drawing.Graphics.ClipBounds | 2
+Patterns.csproj | api | System.Drawing.Graphics.DrawImage(Image, Rectangle, Rectangle, GraphicsUnit) | 1
+Patterns.csproj | api | System.Drawing.Graphics.DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit, ImageAttributes) | 4
+Patterns.csproj | api | System.Drawing.Graphics.DrawImage(Image, int, int) | 1
+Patterns.csproj | api | System.Drawing.Graphics.FillRectangle(Brush, Rectangle) | 1
+Patterns.csproj | api | System.Drawing.Graphics.FillRectangle(Brush, RectangleF) | 2
+Patterns.csproj | api | System.Drawing.Graphics.FromImage(Image) | 5
+Patterns.csproj | api | System.Drawing.Graphics.VisibleClipBounds | 2
+Patterns.csproj | api | System.Drawing.GraphicsUnit | 6
+Patterns.csproj | api | System.Drawing.GraphicsUnit.Pixel | 5
+Patterns.csproj | api | System.Drawing.GraphicsUnit.Point | 1
+Patterns.csproj | api | System.Drawing.Image | 4
+Patterns.csproj | api | System.Drawing.Image.FromFile(string) | 2
+Patterns.csproj | api | System.Drawing.Image.Height on System.Drawing.Bitmap | 8
+Patterns.csproj | api | System.Drawing.Image.Height | 10
+Patterns.csproj | api | System.Drawing.Image.Save(string) | 1
+Patterns.csproj | api | System.Drawing.Image.Save(string, ImageFormat) on System.Drawing.Bitmap | 2
+Patterns.csproj | api | System.Drawing.Image.Save(string, ImageFormat) | 3
+Patterns.csproj | api | System.Drawing.Image.Size on System.Drawing.Bitmap | 1
+Patterns.csproj | api | System.Drawing.Image.Size | 1
+Patterns.csproj | api | System.Drawing.Image.Width on System.Drawing.Bitmap | 8
+Patterns.csproj | api | System.Drawing.Image.Width | 10
+Patterns.csproj | api | System.Drawing.Imaging.ColorAdjustType | 2
+Patterns.csproj | api | System.Drawing.Imaging.ColorAdjustType.Bitmap | 2
+Patterns.csproj | api | System.Drawing.Imaging.ColorMap | 2
+Patterns.csproj | api | System.Drawing.Imaging.ColorMap..ctor() | 1
+Patterns.csproj | api | System.Drawing.Imaging.ColorMap.NewColor (set) | 1
+Patterns.csproj | api | System.Drawing.Imaging.ColorMap.NewColor | 1
+Patterns.csproj | api | System.Drawing.Imaging.ColorMap.OldColor (set) | 1
+Patterns.csproj | api | System.Drawing.Imaging.ColorMap.OldColor | 1
+Patterns.csproj | api | System.Drawing.Imaging.ImageAttributes | 8
+Patterns.csproj | api | System.Drawing.Imaging.ImageAttributes..ctor() | 3
+Patterns.csproj | api | System.Drawing.Imaging.ImageAttributes.SetColorKey(Color, Color, ColorAdjustType) | 2
+Patterns.csproj | api | System.Drawing.Imaging.ImageAttributes.SetRemapTable(params ColorMap[]) | 1
+Patterns.csproj | api | System.Drawing.Imaging.ImageFormat | 5
+Patterns.csproj | api | System.Drawing.Imaging.ImageFormat.Bmp | 2
+Patterns.csproj | api | System.Drawing.Imaging.ImageFormat.Png | 1
+Patterns.csproj | api | System.Drawing.Imaging.ImageFormat.Tiff | 1
+Patterns.csproj | api | System.Drawing.Point | 44
+Patterns.csproj | api | System.Drawing.Point..ctor(int, int) | 32
+Patterns.csproj | api | System.Drawing.Point.Offset(int, int) | 1
+Patterns.csproj | api | System.Drawing.Point.X (set) | 1
+Patterns.csproj | api | System.Drawing.Point.X | 8
+Patterns.csproj | api | System.Drawing.Point.Y (set) | 1
+Patterns.csproj | api | System.Drawing.Point.Y | 8
+Patterns.csproj | api | System.Drawing.Rectangle | 18
+Patterns.csproj | api | System.Drawing.Rectangle..ctor(Point, Size) | 2
+Patterns.csproj | api | System.Drawing.Rectangle..ctor(int, int, int, int) | 8
+Patterns.csproj | api | System.Drawing.Rectangle.Bottom | 1
+Patterns.csproj | api | System.Drawing.Rectangle.Height | 2
+Patterns.csproj | api | System.Drawing.Rectangle.Left | 2
+Patterns.csproj | api | System.Drawing.Rectangle.Right | 1
+Patterns.csproj | api | System.Drawing.Rectangle.Top | 2
+Patterns.csproj | api | System.Drawing.Rectangle.Width | 2
+Patterns.csproj | api | System.Drawing.RectangleF.Height | 1
+Patterns.csproj | api | System.Drawing.RectangleF.Width | 1
+Patterns.csproj | api | System.Drawing.Size | 40
+Patterns.csproj | api | System.Drawing.Size..ctor(int, int) | 38
+Patterns.csproj | api | System.Drawing.Size.Height | 1
+Patterns.csproj | api | System.Drawing.Size.Width | 2
+Patterns.csproj | api | System.Drawing.SolidBrush | 4
+Patterns.csproj | api | System.Drawing.SolidBrush..ctor(Color) | 2
+Patterns.csproj | api | System.Drawing.SystemColors | 1
+Patterns.csproj | api | System.Drawing.SystemColors.Control | 1
+Patterns.csproj | api | System.Drawing.TextureBrush | 2
+Patterns.csproj | api | System.Drawing.TextureBrush..ctor(Image) | 1
+Patterns.csproj | api | System.Windows.Forms.AnchorStyles | 6
+Patterns.csproj | api | System.Windows.Forms.AnchorStyles.Bottom | 1
+Patterns.csproj | api | System.Windows.Forms.AnchorStyles.Left | 1
+Patterns.csproj | api | System.Windows.Forms.AnchorStyles.None | 1
+Patterns.csproj | api | System.Windows.Forms.AnchorStyles.Right | 1
+Patterns.csproj | api | System.Windows.Forms.AnchorStyles.Top | 1
+Patterns.csproj | api | System.Windows.Forms.Application | 6
+Patterns.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+Patterns.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+Patterns.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+Patterns.csproj | api | System.Windows.Forms.Application.StartupPath | 3
+Patterns.csproj | api | System.Windows.Forms.BorderStyle | 3
+Patterns.csproj | api | System.Windows.Forms.BorderStyle.Fixed3D | 2
+Patterns.csproj | api | System.Windows.Forms.BorderStyle.FixedSingle | 1
+Patterns.csproj | api | System.Windows.Forms.Button | 24
+Patterns.csproj | api | System.Windows.Forms.Button..ctor() | 9
+Patterns.csproj | api | System.Windows.Forms.Button.DialogResult (set) | 2
+Patterns.csproj | api | System.Windows.Forms.Button.DialogResult | 2
+Patterns.csproj | api | System.Windows.Forms.ColorDialog | 2
+Patterns.csproj | api | System.Windows.Forms.ColorDialog..ctor() | 1
+Patterns.csproj | api | System.Windows.Forms.ColorDialog.Color (set) | 3
+Patterns.csproj | api | System.Windows.Forms.ColorDialog.Color | 12
+Patterns.csproj | api | System.Windows.Forms.ComboBox | 4
+Patterns.csproj | api | System.Windows.Forms.ComboBox..ctor() | 2
+Patterns.csproj | api | System.Windows.Forms.ComboBox.Items then AddRange | 2
+Patterns.csproj | api | System.Windows.Forms.ComboBox.Items | 2
+Patterns.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.AddRange(params object[]) | 2
+Patterns.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.ColorDialog | 3
+Patterns.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.OpenFileDialog | 1
+Patterns.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.SaveFileDialog | 3
+Patterns.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() | 7
+Patterns.csproj | api | System.Windows.Forms.ContainerControl.Validate() on System.Windows.Forms.Form | 2
+Patterns.csproj | api | System.Windows.Forms.ContainerControl.Validate() | 2
+Patterns.csproj | api | System.Windows.Forms.Control | 4
+Patterns.csproj | api | System.Windows.Forms.Control.Anchor (set) | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Panel | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Anchor | 2
+Patterns.csproj | api | System.Windows.Forms.Control.BackColor (set) | 10
+Patterns.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Button | 12
+Patterns.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Panel | 1
+Patterns.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.PictureBox | 2
+Patterns.csproj | api | System.Windows.Forms.Control.BackColor | 15
+Patterns.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 8
+Patterns.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Form | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Label | 4
+Patterns.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Panel | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Click | 14
+Patterns.csproj | api | System.Windows.Forms.Control.ClientSize on System.Windows.Forms.Panel | 1
+Patterns.csproj | api | System.Windows.Forms.Control.ClientSize | 1
+Patterns.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 19
+Patterns.csproj | api | System.Windows.Forms.Control.ControlCollection.AddRange(params Control[]) | 3
+Patterns.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 11
+Patterns.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.GroupBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Panel | 10
+Patterns.csproj | api | System.Windows.Forms.Control.Controls then Add | 19
+Patterns.csproj | api | System.Windows.Forms.Control.Controls then AddRange | 3
+Patterns.csproj | api | System.Windows.Forms.Control.Controls | 22
+Patterns.csproj | api | System.Windows.Forms.Control.CreateGraphics() on System.Windows.Forms.Form | 1
+Patterns.csproj | api | System.Windows.Forms.Control.CreateGraphics() on System.Windows.Forms.Panel | 1
+Patterns.csproj | api | System.Windows.Forms.Control.CreateGraphics() | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Dock (set) | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.ListBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Dock | 1
+Patterns.csproj | api | System.Windows.Forms.Control.DoubleClick on System.Windows.Forms.ListBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.DoubleClick | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Enabled (set) | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Label | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.TextBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Enabled | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Font (set) | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.ListBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Font | 1
+Patterns.csproj | api | System.Windows.Forms.Control.ForeColor (set) | 2
+Patterns.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.TextBox | 2
+Patterns.csproj | api | System.Windows.Forms.Control.ForeColor | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Height (set) | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Panel | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.StatusBar | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Height | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Hide() on System.Windows.Forms.Form | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Hide() | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Left (set) | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.Panel | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Left | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Location (set) | 30
+Patterns.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 9
+Patterns.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ComboBox | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.GroupBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 9
+Patterns.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ListBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Panel | 3
+Patterns.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.PictureBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.StatusBar | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 3
+Patterns.csproj | api | System.Windows.Forms.Control.Location | 30
+Patterns.csproj | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.Form | 1
+Patterns.csproj | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.Panel | 1
+Patterns.csproj | api | System.Windows.Forms.Control.MouseDown | 2
+Patterns.csproj | api | System.Windows.Forms.Control.MouseMove on System.Windows.Forms.Form | 1
+Patterns.csproj | api | System.Windows.Forms.Control.MouseMove on System.Windows.Forms.Panel | 1
+Patterns.csproj | api | System.Windows.Forms.Control.MouseMove | 2
+Patterns.csproj | api | System.Windows.Forms.Control.MouseUp on System.Windows.Forms.Form | 1
+Patterns.csproj | api | System.Windows.Forms.Control.MouseUp on System.Windows.Forms.Panel | 1
+Patterns.csproj | api | System.Windows.Forms.Control.MouseUp | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Name (set) | 35
+Patterns.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 9
+Patterns.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ComboBox | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 4
+Patterns.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.GroupBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 9
+Patterns.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ListBox | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Panel | 3
+Patterns.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.PictureBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.StatusBar | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 3
+Patterns.csproj | api | System.Windows.Forms.Control.Name | 35
+Patterns.csproj | api | System.Windows.Forms.Control.Paint on System.Windows.Forms.Form | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Paint on System.Windows.Forms.Panel | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Paint | 3
+Patterns.csproj | api | System.Windows.Forms.Control.PointToClient(Point) on System.Windows.Forms.Form | 1
+Patterns.csproj | api | System.Windows.Forms.Control.PointToClient(Point) on System.Windows.Forms.Panel | 1
+Patterns.csproj | api | System.Windows.Forms.Control.PointToClient(Point) | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Refresh() on System.Windows.Forms.Form | 4
+Patterns.csproj | api | System.Windows.Forms.Control.Refresh() | 4
+Patterns.csproj | api | System.Windows.Forms.Control.Resize on System.Windows.Forms.Form | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Resize | 1
+Patterns.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 4
+Patterns.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.GroupBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Panel | 2
+Patterns.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 7
+Patterns.csproj | api | System.Windows.Forms.Control.Size (set) | 29
+Patterns.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 7
+Patterns.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ComboBox | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.GroupBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 9
+Patterns.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ListBox | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Panel | 3
+Patterns.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.PictureBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.StatusBar | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 3
+Patterns.csproj | api | System.Windows.Forms.Control.Size | 29
+Patterns.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 4
+Patterns.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.GroupBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Panel | 2
+Patterns.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 7
+Patterns.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 30
+Patterns.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 9
+Patterns.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ComboBox | 2
+Patterns.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.GroupBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 9
+Patterns.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ListBox | 2
+Patterns.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Panel | 3
+Patterns.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.StatusBar | 1
+Patterns.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 3
+Patterns.csproj | api | System.Windows.Forms.Control.TabIndex | 30
+Patterns.csproj | api | System.Windows.Forms.Control.Text (set) | 26
+Patterns.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 5
+Patterns.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.ComboBox | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 8
+Patterns.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.GroupBox | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 9
+Patterns.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.StatusBar | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 9
+Patterns.csproj | api | System.Windows.Forms.Control.Text | 36
+Patterns.csproj | api | System.Windows.Forms.Control.Top (set) | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Top on System.Windows.Forms.Panel | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Top | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Visible (set) | 3
+Patterns.csproj | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.Panel | 5
+Patterns.csproj | api | System.Windows.Forms.Control.Visible | 5
+Patterns.csproj | api | System.Windows.Forms.Control.Width (set) | 1
+Patterns.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Panel | 2
+Patterns.csproj | api | System.Windows.Forms.Control.Width | 2
+Patterns.csproj | api | System.Windows.Forms.Cursor | 2
+Patterns.csproj | api | System.Windows.Forms.Cursor.Position | 2
+Patterns.csproj | api | System.Windows.Forms.DialogResult | 14
+Patterns.csproj | api | System.Windows.Forms.DialogResult.Cancel | 7
+Patterns.csproj | api | System.Windows.Forms.DialogResult.OK | 1
+Patterns.csproj | api | System.Windows.Forms.DialogResult.Yes | 4
+Patterns.csproj | api | System.Windows.Forms.DockStyle | 1
+Patterns.csproj | api | System.Windows.Forms.DockStyle.Fill | 1
+Patterns.csproj | api | System.Windows.Forms.FileDialog.FileName (set) | 2
+Patterns.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.OpenFileDialog | 4
+Patterns.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.SaveFileDialog | 5
+Patterns.csproj | api | System.Windows.Forms.FileDialog.FileName | 9
+Patterns.csproj | api | System.Windows.Forms.FileDialog.FileOk on System.Windows.Forms.OpenFileDialog | 1
+Patterns.csproj | api | System.Windows.Forms.FileDialog.FileOk on System.Windows.Forms.SaveFileDialog | 2
+Patterns.csproj | api | System.Windows.Forms.FileDialog.FileOk | 3
+Patterns.csproj | api | System.Windows.Forms.FileDialog.Filter (set) | 4
+Patterns.csproj | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.OpenFileDialog | 1
+Patterns.csproj | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.SaveFileDialog | 3
+Patterns.csproj | api | System.Windows.Forms.FileDialog.Filter | 4
+Patterns.csproj | api | System.Windows.Forms.FileDialog.FilterIndex on System.Windows.Forms.SaveFileDialog | 1
+Patterns.csproj | api | System.Windows.Forms.FileDialog.FilterIndex | 1
+Patterns.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory (set) | 2
+Patterns.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory on System.Windows.Forms.OpenFileDialog | 1
+Patterns.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory on System.Windows.Forms.SaveFileDialog | 1
+Patterns.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory | 2
+Patterns.csproj | api | System.Windows.Forms.Form | 4
+Patterns.csproj | api | System.Windows.Forms.Form..ctor() | 4
+Patterns.csproj | api | System.Windows.Forms.Form.AcceptButton (set) | 1
+Patterns.csproj | api | System.Windows.Forms.Form.AcceptButton | 1
+Patterns.csproj | api | System.Windows.Forms.Form.AutoScaleBaseSize (set) | 4
+Patterns.csproj | api | System.Windows.Forms.Form.AutoScaleBaseSize | 4
+Patterns.csproj | api | System.Windows.Forms.Form.CancelButton (set) | 2
+Patterns.csproj | api | System.Windows.Forms.Form.CancelButton | 2
+Patterns.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 4
+Patterns.csproj | api | System.Windows.Forms.Form.ClientSize | 6
+Patterns.csproj | api | System.Windows.Forms.Form.Close() | 3
+Patterns.csproj | api | System.Windows.Forms.Form.Closing | 1
+Patterns.csproj | api | System.Windows.Forms.Form.FormBorderStyle (set) | 1
+Patterns.csproj | api | System.Windows.Forms.Form.FormBorderStyle | 1
+Patterns.csproj | api | System.Windows.Forms.Form.Load | 2
+Patterns.csproj | api | System.Windows.Forms.Form.MaximizeBox (set) | 1
+Patterns.csproj | api | System.Windows.Forms.Form.MaximizeBox | 1
+Patterns.csproj | api | System.Windows.Forms.Form.Menu (set) | 1
+Patterns.csproj | api | System.Windows.Forms.Form.Menu | 1
+Patterns.csproj | api | System.Windows.Forms.Form.MinimizeBox (set) | 1
+Patterns.csproj | api | System.Windows.Forms.Form.MinimizeBox | 1
+Patterns.csproj | api | System.Windows.Forms.Form.ShowDialog() | 2
+Patterns.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 1
+Patterns.csproj | api | System.Windows.Forms.Form.StartPosition | 1
+Patterns.csproj | api | System.Windows.Forms.FormBorderStyle | 1
+Patterns.csproj | api | System.Windows.Forms.FormBorderStyle.FixedSingle | 1
+Patterns.csproj | api | System.Windows.Forms.FormStartPosition | 1
+Patterns.csproj | api | System.Windows.Forms.FormStartPosition.CenterParent | 1
+Patterns.csproj | api | System.Windows.Forms.GroupBox | 2
+Patterns.csproj | api | System.Windows.Forms.GroupBox..ctor() | 1
+Patterns.csproj | api | System.Windows.Forms.GroupBox.TabStop (set) | 1
+Patterns.csproj | api | System.Windows.Forms.GroupBox.TabStop | 1
+Patterns.csproj | api | System.Windows.Forms.IWin32Window | 1
+Patterns.csproj | api | System.Windows.Forms.IWin32Window.Handle | 1
+Patterns.csproj | api | System.Windows.Forms.InvalidateEventArgs | 4
+Patterns.csproj | api | System.Windows.Forms.InvalidateEventArgs..ctor(Rectangle) | 1
+Patterns.csproj | api | System.Windows.Forms.InvalidateEventArgs.InvalidRect | 2
+Patterns.csproj | api | System.Windows.Forms.Label | 18
+Patterns.csproj | api | System.Windows.Forms.Label..ctor() | 9
+Patterns.csproj | api | System.Windows.Forms.Label.TextAlign (set) | 3
+Patterns.csproj | api | System.Windows.Forms.Label.TextAlign | 3
+Patterns.csproj | api | System.Windows.Forms.ListBox | 4
+Patterns.csproj | api | System.Windows.Forms.ListBox..ctor() | 2
+Patterns.csproj | api | System.Windows.Forms.ListBox.ItemHeight (set) | 1
+Patterns.csproj | api | System.Windows.Forms.ListBox.ItemHeight | 1
+Patterns.csproj | api | System.Windows.Forms.ListBox.Items then Add | 3
+Patterns.csproj | api | System.Windows.Forms.ListBox.Items | 9
+Patterns.csproj | api | System.Windows.Forms.ListBox.MultiColumn (set) | 2
+Patterns.csproj | api | System.Windows.Forms.ListBox.MultiColumn | 2
+Patterns.csproj | api | System.Windows.Forms.ListBox.ObjectCollection.Add(object) | 3
+Patterns.csproj | api | System.Windows.Forms.ListBox.ObjectCollection.Count | 1
+Patterns.csproj | api | System.Windows.Forms.ListBox.ObjectCollection.this[int] (set) | 1
+Patterns.csproj | api | System.Windows.Forms.ListBox.ObjectCollection.this[int] | 5
+Patterns.csproj | api | System.Windows.Forms.ListBox.SelectedIndexChanged | 1
+Patterns.csproj | api | System.Windows.Forms.ListControl.SelectedIndex (set) | 1
+Patterns.csproj | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.ListBox | 7
+Patterns.csproj | api | System.Windows.Forms.ListControl.SelectedIndex | 7
+Patterns.csproj | api | System.Windows.Forms.MainMenu | 2
+Patterns.csproj | api | System.Windows.Forms.MainMenu..ctor() | 1
+Patterns.csproj | api | System.Windows.Forms.Menu.IsParent on System.Windows.Forms.MenuItem | 1
+Patterns.csproj | api | System.Windows.Forms.Menu.IsParent | 1
+Patterns.csproj | api | System.Windows.Forms.Menu.MenuItemCollection.Add(MenuItem) | 1
+Patterns.csproj | api | System.Windows.Forms.Menu.MenuItemCollection.AddRange(MenuItem[]) | 7
+Patterns.csproj | api | System.Windows.Forms.Menu.MenuItemCollection.this[int] | 1
+Patterns.csproj | api | System.Windows.Forms.Menu.MenuItems on System.Windows.Forms.MainMenu | 1
+Patterns.csproj | api | System.Windows.Forms.Menu.MenuItems on System.Windows.Forms.MenuItem | 8
+Patterns.csproj | api | System.Windows.Forms.Menu.MenuItems then Add | 1
+Patterns.csproj | api | System.Windows.Forms.Menu.MenuItems then AddRange | 7
+Patterns.csproj | api | System.Windows.Forms.Menu.MenuItems | 9
+Patterns.csproj | api | System.Windows.Forms.MenuItem | 82
+Patterns.csproj | api | System.Windows.Forms.MenuItem..ctor() | 31
+Patterns.csproj | api | System.Windows.Forms.MenuItem.Click | 15
+Patterns.csproj | api | System.Windows.Forms.MenuItem.Enabled (set) | 12
+Patterns.csproj | api | System.Windows.Forms.MenuItem.Enabled | 12
+Patterns.csproj | api | System.Windows.Forms.MenuItem.Index (set) | 30
+Patterns.csproj | api | System.Windows.Forms.MenuItem.Index | 30
+Patterns.csproj | api | System.Windows.Forms.MenuItem.Mnemonic | 1
+Patterns.csproj | api | System.Windows.Forms.MenuItem.Parent | 1
+Patterns.csproj | api | System.Windows.Forms.MenuItem.Shortcut (set) | 7
+Patterns.csproj | api | System.Windows.Forms.MenuItem.Shortcut | 7
+Patterns.csproj | api | System.Windows.Forms.MenuItem.Text (set) | 33
+Patterns.csproj | api | System.Windows.Forms.MenuItem.Text | 36
+Patterns.csproj | api | System.Windows.Forms.MessageBox | 13
+Patterns.csproj | api | System.Windows.Forms.MessageBox.Show(string) | 3
+Patterns.csproj | api | System.Windows.Forms.MessageBox.Show(string, string, MessageBoxButtons) | 2
+Patterns.csproj | api | System.Windows.Forms.MessageBox.Show(string, string, MessageBoxButtons, MessageBoxIcon) | 8
+Patterns.csproj | api | System.Windows.Forms.MessageBoxButtons | 10
+Patterns.csproj | api | System.Windows.Forms.MessageBoxButtons.OK | 6
+Patterns.csproj | api | System.Windows.Forms.MessageBoxButtons.YesNoCancel | 4
+Patterns.csproj | api | System.Windows.Forms.MessageBoxIcon | 8
+Patterns.csproj | api | System.Windows.Forms.MessageBoxIcon.Error | 1
+Patterns.csproj | api | System.Windows.Forms.MessageBoxIcon.Warning | 7
+Patterns.csproj | api | System.Windows.Forms.MouseButtons | 2
+Patterns.csproj | api | System.Windows.Forms.MouseButtons.Left | 1
+Patterns.csproj | api | System.Windows.Forms.MouseButtons.Right | 1
+Patterns.csproj | api | System.Windows.Forms.MouseEventArgs | 3
+Patterns.csproj | api | System.Windows.Forms.MouseEventArgs.Button | 2
+Patterns.csproj | api | System.Windows.Forms.OpenFileDialog | 2
+Patterns.csproj | api | System.Windows.Forms.OpenFileDialog..ctor() | 1
+Patterns.csproj | api | System.Windows.Forms.PaintEventArgs | 2
+Patterns.csproj | api | System.Windows.Forms.Panel | 6
+Patterns.csproj | api | System.Windows.Forms.Panel..ctor() | 3
+Patterns.csproj | api | System.Windows.Forms.Panel.BorderStyle (set) | 2
+Patterns.csproj | api | System.Windows.Forms.Panel.BorderStyle | 2
+Patterns.csproj | api | System.Windows.Forms.PictureBox | 2
+Patterns.csproj | api | System.Windows.Forms.PictureBox..ctor() | 1
+Patterns.csproj | api | System.Windows.Forms.PictureBox.BorderStyle (set) | 1
+Patterns.csproj | api | System.Windows.Forms.PictureBox.BorderStyle | 1
+Patterns.csproj | api | System.Windows.Forms.PictureBox.TabIndex (set) | 1
+Patterns.csproj | api | System.Windows.Forms.PictureBox.TabIndex | 1
+Patterns.csproj | api | System.Windows.Forms.PictureBox.TabStop (set) | 1
+Patterns.csproj | api | System.Windows.Forms.PictureBox.TabStop | 1
+Patterns.csproj | api | System.Windows.Forms.SaveFileDialog | 4
+Patterns.csproj | api | System.Windows.Forms.SaveFileDialog..ctor() | 2
+Patterns.csproj | api | System.Windows.Forms.ScrollableControl.AutoScroll (set) | 1
+Patterns.csproj | api | System.Windows.Forms.ScrollableControl.AutoScroll on System.Windows.Forms.Panel | 1
+Patterns.csproj | api | System.Windows.Forms.ScrollableControl.AutoScroll | 1
+Patterns.csproj | api | System.Windows.Forms.Shortcut | 7
+Patterns.csproj | api | System.Windows.Forms.Shortcut.CtrlN | 2
+Patterns.csproj | api | System.Windows.Forms.Shortcut.CtrlO | 1
+Patterns.csproj | api | System.Windows.Forms.Shortcut.CtrlP | 1
+Patterns.csproj | api | System.Windows.Forms.Shortcut.CtrlS | 1
+Patterns.csproj | api | System.Windows.Forms.Shortcut.CtrlShiftS | 1
+Patterns.csproj | api | System.Windows.Forms.Shortcut.CtrlW | 1
+Patterns.csproj | api | System.Windows.Forms.StatusBar | 2
+Patterns.csproj | api | System.Windows.Forms.StatusBar..ctor() | 1
+Patterns.csproj | api | System.Windows.Forms.TextBox | 9
+Patterns.csproj | api | System.Windows.Forms.TextBox..ctor() | 3
+Patterns.csproj | api | System.Windows.Forms.ToolTip | 2
+Patterns.csproj | api | System.Windows.Forms.ToolTip..ctor(IContainer) | 1
+Patterns.csproj | api | System.Windows.Forms.ToolTip.SetToolTip(Control, string) | 8
+Patterns.csproj | app.manifest | Adjusted | 1
+Patterns.csproj | build | Failed | 1
+Patterns.csproj | forms | 3 | 1
+Patterns.vbproj | AllowUnsafeBlocks | Adjusted | 1
+Patterns.vbproj | CheckForOverflowUnderflow | Adjusted | 1
+Patterns.vbproj | Project | Adjusted | 1
+Patterns.vbproj | StartupObject | Adjusted | 1
+Program.cs | Application.Run | Adjusted | 1
+Program.cs | EnableVisualStyles | Adjusted | 1
+Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
+Program.cs | System.Windows.Forms | Adjusted | 1
+StopWatch.vb | Declare QueryPerformanceCounter | Mapped | 1
+StopWatch.vb | Declare QueryPerformanceFrequency | Mapped | 1
+StopWatch.vb | Encoding | Adjusted | 1
+Validate.cs | System.Windows.Forms | Adjusted | 1
+VersionInfo.Designer.cs | AutoScaleBaseSize | Adjusted | 1
+VersionInfo.Designer.cs | CS1069 | NeedsAttention | 2
+VersionInfo.Designer.cs | Font | Adjusted | 2
+VersionInfo.Designer.cs | Form.AutoScaleDimensions | Same | 1
+VersionInfo.Designer.cs | Form.AutoScaleMode | Convert | 1
+VersionInfo.Designer.cs | Form.ClientSize | Same | 1
+VersionInfo.Designer.cs | Form.Font | Convert | 1
+VersionInfo.Designer.cs | Form.Name | Same | 1
+VersionInfo.Designer.cs | Form.StartPosition | Convert | 1
+VersionInfo.Designer.cs | Form.Text | Same | 1
+VersionInfo.Designer.cs | ListBox.Dock | Convert | 1
+VersionInfo.Designer.cs | ListBox.MultiColumn | Same | 1
+VersionInfo.Designer.cs | ListBox.Name | Same | 1
+VersionInfo.Designer.cs | ListBox.Size | Same | 1
+VersionInfo.Designer.cs | ListBox.TabIndex | Same | 1
+VersionInfo.Designer.cs | System.Windows.Forms | Adjusted | 1
+VersionInfo.Designer.cs | component | ListBox | 1
+VersionInfo.Designer.cs | component | OleDbConnection | 1
+VersionInfo.Designer.cs | source | Form | 1
+VersionInfo.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+VersionInfo.Designer.cs | this.AutoScaleMode | Mapped | 1
+VersionInfo.Designer.cs | this.ClientSize | Mapped | 1
+VersionInfo.Designer.cs | this.Controls.AddRange | Mapped | 1
+VersionInfo.Designer.cs | this.Font | Mapped | 1
+VersionInfo.Designer.cs | this.ListBox1 | Mapped | 1
+VersionInfo.Designer.cs | this.ListBox1.Dock | Mapped | 1
+VersionInfo.Designer.cs | this.ListBox1.MultiColumn | Mapped | 1
+VersionInfo.Designer.cs | this.ListBox1.Name | Mapped | 1
+VersionInfo.Designer.cs | this.ListBox1.Size | Mapped | 1
+VersionInfo.Designer.cs | this.ListBox1.TabIndex | Mapped | 1
+VersionInfo.Designer.cs | this.Name | Mapped | 1
+VersionInfo.Designer.cs | this.ResumeLayout | Mapped | 1
+VersionInfo.Designer.cs | this.StartPosition | Mapped | 1
+VersionInfo.Designer.cs | this.SuspendLayout | Mapped | 1
+VersionInfo.Designer.cs | this.Text | Mapped | 1
+VersionInfo.Designer.cs | this.odbConVersions | Mapped | 1
+VersionInfo.cs | System.Windows.Forms | Adjusted | 1
+VersionInfo.cs | VersionInfo | Adjusted | 1
+frmColorCount.Designer.cs | AutoScaleBaseSize | Adjusted | 1
+frmColorCount.Designer.cs | Button.Click | Same | 2
+frmColorCount.Designer.cs | Button.DialogResult | Convert | 1
+frmColorCount.Designer.cs | Button.Location | Same | 2
+frmColorCount.Designer.cs | Button.Name | Same | 2
+frmColorCount.Designer.cs | Button.Size | Same | 2
+frmColorCount.Designer.cs | Button.TabIndex | Same | 2
+frmColorCount.Designer.cs | Button.Text | Same | 2
+frmColorCount.Designer.cs | Font | Adjusted | 3
+frmColorCount.Designer.cs | Form.AutoScaleDimensions | Same | 1
+frmColorCount.Designer.cs | Form.AutoScaleMode | Convert | 1
+frmColorCount.Designer.cs | Form.CancelButton | Same | 1
+frmColorCount.Designer.cs | Form.ClientSize | Same | 1
+frmColorCount.Designer.cs | Form.Font | Convert | 1
+frmColorCount.Designer.cs | Form.Load | Same | 1
+frmColorCount.Designer.cs | Form.MaximizeBox | Same | 1
+frmColorCount.Designer.cs | Form.MinimizeBox | Same | 1
+frmColorCount.Designer.cs | Form.Name | Same | 1
+frmColorCount.Designer.cs | Form.StartPosition | Convert | 1
+frmColorCount.Designer.cs | Form.Text | Same | 1
+frmColorCount.Designer.cs | Label.Location | Same | 2
+frmColorCount.Designer.cs | Label.Name | Same | 2
+frmColorCount.Designer.cs | Label.Size | Same | 2
+frmColorCount.Designer.cs | Label.TabIndex | Same | 2
+frmColorCount.Designer.cs | Label.Text | Same | 2
+frmColorCount.Designer.cs | ListBox.DoubleClick | Same | 1
+frmColorCount.Designer.cs | ListBox.Font | Convert | 1
+frmColorCount.Designer.cs | ListBox.ItemHeight | Same | 1
+frmColorCount.Designer.cs | ListBox.Location | Same | 1
+frmColorCount.Designer.cs | ListBox.MultiColumn | Same | 1
+frmColorCount.Designer.cs | ListBox.Name | Same | 1
+frmColorCount.Designer.cs | ListBox.SelectedIndexChanged | Same | 1
+frmColorCount.Designer.cs | ListBox.Size | Same | 1
+frmColorCount.Designer.cs | ListBox.TabIndex | Same | 1
+frmColorCount.Designer.cs | PictureBox.BackColor | Same | 1
+frmColorCount.Designer.cs | PictureBox.BorderStyle | Convert | 1
+frmColorCount.Designer.cs | PictureBox.Location | Same | 1
+frmColorCount.Designer.cs | PictureBox.Name | Same | 1
+frmColorCount.Designer.cs | PictureBox.Size | Same | 1
+frmColorCount.Designer.cs | PictureBox.TabIndex | Same | 1
+frmColorCount.Designer.cs | PictureBox.TabStop | Same | 1
+frmColorCount.Designer.cs | SaveFileDialog.FileOk | Same | 1
+frmColorCount.Designer.cs | component | Button | 2
+frmColorCount.Designer.cs | component | Label | 2
+frmColorCount.Designer.cs | component | ListBox | 1
+frmColorCount.Designer.cs | component | PictureBox | 1
+frmColorCount.Designer.cs | component | SaveFileDialog | 1
+frmColorCount.Designer.cs | source | Form | 1
+frmColorCount.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+frmColorCount.Designer.cs | this.AutoScaleMode | Mapped | 1
+frmColorCount.Designer.cs | this.CancelButton | Mapped | 1
+frmColorCount.Designer.cs | this.ClientSize | Mapped | 1
+frmColorCount.Designer.cs | this.Controls.Add | Mapped | 6
+frmColorCount.Designer.cs | this.Font | Mapped | 1
+frmColorCount.Designer.cs | this.ListBox1 | Mapped | 1
+frmColorCount.Designer.cs | this.ListBox1.DoubleClick | Mapped | 1
+frmColorCount.Designer.cs | this.ListBox1.Font | Mapped | 1
+frmColorCount.Designer.cs | this.ListBox1.ItemHeight | Mapped | 1
+frmColorCount.Designer.cs | this.ListBox1.Location | Mapped | 1
+frmColorCount.Designer.cs | this.ListBox1.MultiColumn | Mapped | 1
+frmColorCount.Designer.cs | this.ListBox1.Name | Mapped | 1
+frmColorCount.Designer.cs | this.ListBox1.SelectedIndexChanged | Mapped | 1
+frmColorCount.Designer.cs | this.ListBox1.Size | Mapped | 1
+frmColorCount.Designer.cs | this.ListBox1.TabIndex | Mapped | 1
+frmColorCount.Designer.cs | this.Load | Mapped | 1
+frmColorCount.Designer.cs | this.MaximizeBox | Mapped | 1
+frmColorCount.Designer.cs | this.MinimizeBox | Mapped | 1
+frmColorCount.Designer.cs | this.Name | Mapped | 1
+frmColorCount.Designer.cs | this.PictureBox1 | Mapped | 1
+frmColorCount.Designer.cs | this.PictureBox1.BackColor | Mapped | 1
+frmColorCount.Designer.cs | this.PictureBox1.BorderStyle | Mapped | 1
+frmColorCount.Designer.cs | this.PictureBox1.Location | Mapped | 1
+frmColorCount.Designer.cs | this.PictureBox1.Name | Mapped | 1
+frmColorCount.Designer.cs | this.PictureBox1.Size | Mapped | 1
+frmColorCount.Designer.cs | this.PictureBox1.TabIndex | Mapped | 1
+frmColorCount.Designer.cs | this.PictureBox1.TabStop | Mapped | 1
+frmColorCount.Designer.cs | this.ResumeLayout | Mapped | 1
+frmColorCount.Designer.cs | this.StartPosition | Mapped | 1
+frmColorCount.Designer.cs | this.SuspendLayout | Mapped | 1
+frmColorCount.Designer.cs | this.Text | Mapped | 1
+frmColorCount.Designer.cs | this.btnCancel | Mapped | 1
+frmColorCount.Designer.cs | this.btnCancel.Click | Mapped | 1
+frmColorCount.Designer.cs | this.btnCancel.DialogResult | Mapped | 1
+frmColorCount.Designer.cs | this.btnCancel.Location | Mapped | 1
+frmColorCount.Designer.cs | this.btnCancel.Name | Mapped | 1
+frmColorCount.Designer.cs | this.btnCancel.Size | Mapped | 1
+frmColorCount.Designer.cs | this.btnCancel.TabIndex | Mapped | 1
+frmColorCount.Designer.cs | this.btnCancel.Text | Mapped | 1
+frmColorCount.Designer.cs | this.btnSaveAsText | Mapped | 1
+frmColorCount.Designer.cs | this.btnSaveAsText.Click | Mapped | 1
+frmColorCount.Designer.cs | this.btnSaveAsText.Location | Mapped | 1
+frmColorCount.Designer.cs | this.btnSaveAsText.Name | Mapped | 1
+frmColorCount.Designer.cs | this.btnSaveAsText.Size | Mapped | 1
+frmColorCount.Designer.cs | this.btnSaveAsText.TabIndex | Mapped | 1
+frmColorCount.Designer.cs | this.btnSaveAsText.Text | Mapped | 1
+frmColorCount.Designer.cs | this.lblColor | Mapped | 1
+frmColorCount.Designer.cs | this.lblColor.Location | Mapped | 1
+frmColorCount.Designer.cs | this.lblColor.Name | Mapped | 1
+frmColorCount.Designer.cs | this.lblColor.Size | Mapped | 1
+frmColorCount.Designer.cs | this.lblColor.TabIndex | Mapped | 1
+frmColorCount.Designer.cs | this.lblColor.Text | Mapped | 1
+frmColorCount.Designer.cs | this.lblCount | Mapped | 1
+frmColorCount.Designer.cs | this.lblCount.Location | Mapped | 1
+frmColorCount.Designer.cs | this.lblCount.Name | Mapped | 1
+frmColorCount.Designer.cs | this.lblCount.Size | Mapped | 1
+frmColorCount.Designer.cs | this.lblCount.TabIndex | Mapped | 1
+frmColorCount.Designer.cs | this.lblCount.Text | Mapped | 1
+frmColorCount.Designer.cs | this.sfd | Mapped | 1
+frmColorCount.Designer.cs | this.sfd.FileOk | Mapped | 1
+frmColorCount.cs | frmColorCount | Adjusted | 1
+frmColorCount.vb | InputBox | NeedsAttention | 1
+frmColorCount.vb | ListBox1.DoubleClick | Adjusted | 1
+frmColorCount.vb | ListBox1.SelectedIndexChanged | Adjusted | 1
+frmColorCount.vb | MyBase.Load | Adjusted | 1
+frmColorCount.vb | btnCancel.Click | Adjusted | 1
+frmColorCount.vb | btnSaveAsText.Click | Adjusted | 1
+frmColorCount.vb | sfd.FileOk | Adjusted | 1
+frmFileNew.Designer.cs | AutoScaleBaseSize | Adjusted | 1
+frmFileNew.Designer.cs | Button.Click | Same | 1
+frmFileNew.Designer.cs | Button.DialogResult | Convert | 1
+frmFileNew.Designer.cs | Button.Location | Same | 2
+frmFileNew.Designer.cs | Button.Name | Same | 2
+frmFileNew.Designer.cs | Button.TabIndex | Same | 2
+frmFileNew.Designer.cs | Button.Text | Same | 2
+frmFileNew.Designer.cs | ComboBox.DropDownStyle | Convert | 2
+frmFileNew.Designer.cs | ComboBox.Location | Same | 2
+frmFileNew.Designer.cs | ComboBox.Name | Same | 2
+frmFileNew.Designer.cs | ComboBox.Size | Same | 2
+frmFileNew.Designer.cs | ComboBox.TabIndex | Same | 2
+frmFileNew.Designer.cs | ComboBox.Text | Same | 2
+frmFileNew.Designer.cs | Font | Adjusted | 2
+frmFileNew.Designer.cs | Form.AcceptButton | Same | 1
+frmFileNew.Designer.cs | Form.AutoScaleDimensions | Same | 1
+frmFileNew.Designer.cs | Form.AutoScaleMode | Convert | 1
+frmFileNew.Designer.cs | Form.CancelButton | Same | 1
+frmFileNew.Designer.cs | Form.ClientSize | Same | 1
+frmFileNew.Designer.cs | Form.Font | Convert | 1
+frmFileNew.Designer.cs | Form.FormBorderStyle | Convert | 1
+frmFileNew.Designer.cs | Form.Name | Same | 1
+frmFileNew.Designer.cs | Form.StartPosition | Convert | 1
+frmFileNew.Designer.cs | Form.Text | Same | 1
+frmFileNew.Designer.cs | GroupBox | Adjusted | 1
+frmFileNew.Designer.cs | GroupBox.Location | Same | 1
+frmFileNew.Designer.cs | GroupBox.Name | Same | 1
+frmFileNew.Designer.cs | GroupBox.Padding | Same | 1
+frmFileNew.Designer.cs | GroupBox.Size | Same | 1
+frmFileNew.Designer.cs | GroupBox.TabIndex | Same | 1
+frmFileNew.Designer.cs | GroupBox.TabStop | Same | 1
+frmFileNew.Designer.cs | GroupBox.Text | Same | 1
+frmFileNew.Designer.cs | Label.Enabled | Same | 1
+frmFileNew.Designer.cs | Label.Location | Same | 3
+frmFileNew.Designer.cs | Label.Name | Same | 3
+frmFileNew.Designer.cs | Label.Size | Same | 3
+frmFileNew.Designer.cs | Label.TabIndex | Same | 3
+frmFileNew.Designer.cs | Label.Text | Same | 3
+frmFileNew.Designer.cs | Label.TextAlign | Convert | 3
+frmFileNew.Designer.cs | System.Windows.Forms | Adjusted | 1
+frmFileNew.Designer.cs | TextBox.Enabled | Same | 1
+frmFileNew.Designer.cs | TextBox.Location | Same | 3
+frmFileNew.Designer.cs | TextBox.MaxLength | Same | 3
+frmFileNew.Designer.cs | TextBox.Name | Same | 3
+frmFileNew.Designer.cs | TextBox.Size | Same | 3
+frmFileNew.Designer.cs | TextBox.TabIndex | Same | 3
+frmFileNew.Designer.cs | TextBox.Text | Same | 3
+frmFileNew.Designer.cs | component | Button | 2
+frmFileNew.Designer.cs | component | ComboBox | 2
+frmFileNew.Designer.cs | component | GroupBox | 1
+frmFileNew.Designer.cs | component | Label | 3
+frmFileNew.Designer.cs | component | TextBox | 3
+frmFileNew.Designer.cs | source | Form | 1
+frmFileNew.Designer.cs | this.AcceptButton | Mapped | 1
+frmFileNew.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+frmFileNew.Designer.cs | this.AutoScaleMode | Mapped | 1
+frmFileNew.Designer.cs | this.CancelButton | Mapped | 1
+frmFileNew.Designer.cs | this.ClientSize | Mapped | 1
+frmFileNew.Designer.cs | this.Controls.AddRange | Mapped | 1
+frmFileNew.Designer.cs | this.Font | Mapped | 1
+frmFileNew.Designer.cs | this.FormBorderStyle | Mapped | 1
+frmFileNew.Designer.cs | this.Name | Mapped | 1
+frmFileNew.Designer.cs | this.ResumeLayout | Mapped | 1
+frmFileNew.Designer.cs | this.StartPosition | Mapped | 1
+frmFileNew.Designer.cs | this.SuspendLayout | Mapped | 1
+frmFileNew.Designer.cs | this.Text | Mapped | 1
+frmFileNew.Designer.cs | this.btnCancel | Mapped | 1
+frmFileNew.Designer.cs | this.btnCancel.DialogResult | Mapped | 1
+frmFileNew.Designer.cs | this.btnCancel.Location | Mapped | 1
+frmFileNew.Designer.cs | this.btnCancel.Name | Mapped | 1
+frmFileNew.Designer.cs | this.btnCancel.TabIndex | Mapped | 1
+frmFileNew.Designer.cs | this.btnCancel.Text | Mapped | 1
+frmFileNew.Designer.cs | this.btnOK | Mapped | 1
+frmFileNew.Designer.cs | this.btnOK.Click | Mapped | 1
+frmFileNew.Designer.cs | this.btnOK.Location | Mapped | 1
+frmFileNew.Designer.cs | this.btnOK.Name | Mapped | 1
+frmFileNew.Designer.cs | this.btnOK.TabIndex | Mapped | 1
+frmFileNew.Designer.cs | this.btnOK.Text | Mapped | 1
+frmFileNew.Designer.cs | this.cboHeight | Mapped | 1
+frmFileNew.Designer.cs | this.cboHeight.DropDownStyle | Mapped | 1
+frmFileNew.Designer.cs | this.cboHeight.Items.AddRange | Mapped | 1
+frmFileNew.Designer.cs | this.cboHeight.Location | Mapped | 1
+frmFileNew.Designer.cs | this.cboHeight.Name | Mapped | 1
+frmFileNew.Designer.cs | this.cboHeight.Size | Mapped | 1
+frmFileNew.Designer.cs | this.cboHeight.TabIndex | Mapped | 1
+frmFileNew.Designer.cs | this.cboHeight.Text | Mapped | 1
+frmFileNew.Designer.cs | this.cboWidth | Mapped | 1
+frmFileNew.Designer.cs | this.cboWidth.DropDownStyle | Mapped | 1
+frmFileNew.Designer.cs | this.cboWidth.Items.AddRange | Mapped | 1
+frmFileNew.Designer.cs | this.cboWidth.Location | Mapped | 1
+frmFileNew.Designer.cs | this.cboWidth.Name | Mapped | 1
+frmFileNew.Designer.cs | this.cboWidth.Size | Mapped | 1
+frmFileNew.Designer.cs | this.cboWidth.TabIndex | Mapped | 1
+frmFileNew.Designer.cs | this.cboWidth.Text | Mapped | 1
+frmFileNew.Designer.cs | this.grpImageParams | Mapped | 1
+frmFileNew.Designer.cs | this.grpImageParams.Controls.AddRange | Mapped | 1
+frmFileNew.Designer.cs | this.grpImageParams.Location | Mapped | 1
+frmFileNew.Designer.cs | this.grpImageParams.Name | Mapped | 1
+frmFileNew.Designer.cs | this.grpImageParams.Padding | Mapped | 1
+frmFileNew.Designer.cs | this.grpImageParams.ResumeLayout | Mapped | 1
+frmFileNew.Designer.cs | this.grpImageParams.Size | Mapped | 1
+frmFileNew.Designer.cs | this.grpImageParams.SuspendLayout | Mapped | 1
+frmFileNew.Designer.cs | this.grpImageParams.TabIndex | Mapped | 1
+frmFileNew.Designer.cs | this.grpImageParams.TabStop | Mapped | 1
+frmFileNew.Designer.cs | this.grpImageParams.Text | Mapped | 1
+frmFileNew.Designer.cs | this.lblHeight | Mapped | 1
+frmFileNew.Designer.cs | this.lblHeight.Location | Mapped | 1
+frmFileNew.Designer.cs | this.lblHeight.Name | Mapped | 1
+frmFileNew.Designer.cs | this.lblHeight.Size | Mapped | 1
+frmFileNew.Designer.cs | this.lblHeight.TabIndex | Mapped | 1
+frmFileNew.Designer.cs | this.lblHeight.Text | Mapped | 1
+frmFileNew.Designer.cs | this.lblHeight.TextAlign | Mapped | 1
+frmFileNew.Designer.cs | this.lblName | Mapped | 1
+frmFileNew.Designer.cs | this.lblName.Enabled | Mapped | 1
+frmFileNew.Designer.cs | this.lblName.Location | Mapped | 1
+frmFileNew.Designer.cs | this.lblName.Name | Mapped | 1
+frmFileNew.Designer.cs | this.lblName.Size | Mapped | 1
+frmFileNew.Designer.cs | this.lblName.TabIndex | Mapped | 1
+frmFileNew.Designer.cs | this.lblName.Text | Mapped | 1
+frmFileNew.Designer.cs | this.lblName.TextAlign | Mapped | 1
+frmFileNew.Designer.cs | this.lblWidth | Mapped | 1
+frmFileNew.Designer.cs | this.lblWidth.Location | Mapped | 1
+frmFileNew.Designer.cs | this.lblWidth.Name | Mapped | 1
+frmFileNew.Designer.cs | this.lblWidth.Size | Mapped | 1
+frmFileNew.Designer.cs | this.lblWidth.TabIndex | Mapped | 1
+frmFileNew.Designer.cs | this.lblWidth.Text | Mapped | 1
+frmFileNew.Designer.cs | this.lblWidth.TextAlign | Mapped | 1
+frmFileNew.Designer.cs | this.txtHeight | Mapped | 1
+frmFileNew.Designer.cs | this.txtHeight.Location | Mapped | 1
+frmFileNew.Designer.cs | this.txtHeight.MaxLength | Mapped | 1
+frmFileNew.Designer.cs | this.txtHeight.Name | Mapped | 1
+frmFileNew.Designer.cs | this.txtHeight.Size | Mapped | 1
+frmFileNew.Designer.cs | this.txtHeight.TabIndex | Mapped | 1
+frmFileNew.Designer.cs | this.txtHeight.Text | Mapped | 1
+frmFileNew.Designer.cs | this.txtName | Mapped | 1
+frmFileNew.Designer.cs | this.txtName.Enabled | Mapped | 1
+frmFileNew.Designer.cs | this.txtName.Location | Mapped | 1
+frmFileNew.Designer.cs | this.txtName.MaxLength | Mapped | 1
+frmFileNew.Designer.cs | this.txtName.Name | Mapped | 1
+frmFileNew.Designer.cs | this.txtName.Size | Mapped | 1
+frmFileNew.Designer.cs | this.txtName.TabIndex | Mapped | 1
+frmFileNew.Designer.cs | this.txtName.Text | Mapped | 1
+frmFileNew.Designer.cs | this.txtWidth | Mapped | 1
+frmFileNew.Designer.cs | this.txtWidth.Location | Mapped | 1
+frmFileNew.Designer.cs | this.txtWidth.MaxLength | Mapped | 1
+frmFileNew.Designer.cs | this.txtWidth.Name | Mapped | 1
+frmFileNew.Designer.cs | this.txtWidth.Size | Mapped | 1
+frmFileNew.Designer.cs | this.txtWidth.TabIndex | Mapped | 1
+frmFileNew.Designer.cs | this.txtWidth.Text | Mapped | 1
+frmFileNew.cs | CS1061 | NeedsAttention | 2
+frmFileNew.cs | System.Windows.Forms | Adjusted | 1
+frmFileNew.cs | frmFileNew | Adjusted | 1
+frmFileNew.vb | btnOK.Click | Adjusted | 1
+frmMain.cs | AutoScaleBaseSize | Adjusted | 1
+frmMain.cs | Bitmap | Adjusted | 3
+frmMain.cs | Closing | Adjusted | 1
+frmMain.cs | Container | Adjusted | 1
+frmMain.cs | Controls | Adjusted | 1
+frmMain.cs | Form.Menu | Adjusted | 1
+frmMain.cs | IContainer | Adjusted | 1
+frmMain.cs | MainMenu.MenuItems | Adjusted | 1
+frmMain.cs | MenuItem.MenuItems | Adjusted | 6
+frmMain.cs | MenuItem.Shortcut | Adjusted | 7
+frmMain.cs | MenuItem2 | Adjusted | 1
+frmMain.cs | MenuItem2.Index | Adjusted | 1
+frmMain.cs | System.Windows.Forms | Adjusted | 1
+frmMain.cs | frmMain | NeedsAttention | 2
+frmMain.cs | mnuColors.Index | Adjusted | 1
+frmMain.cs | mnuColorsBackground.Index | Adjusted | 1
+frmMain.cs | mnuColorsCountColors.Index | Adjusted | 1
+frmMain.cs | mnuColorsLeft.Index | Adjusted | 1
+frmMain.cs | mnuColorsOutlines.Index | Adjusted | 1
+frmMain.cs | mnuColorsRight.Index | Adjusted | 1
+frmMain.cs | mnuFile.Index | Adjusted | 1
+frmMain.cs | mnuFileClose.Index | Adjusted | 1
+frmMain.cs | mnuFileExit.Index | Adjusted | 1
+frmMain.cs | mnuFileExport.Index | Adjusted | 1
+frmMain.cs | mnuFileExportMaterialLibrary.Index | Adjusted | 1
+frmMain.cs | mnuFileExportPattern.Index | Adjusted | 1
+frmMain.cs | mnuFileExportPovRayScene.Index | Adjusted | 1
+frmMain.cs | mnuFileImport.Index | Adjusted | 1
+frmMain.cs | mnuFileImportMaterialLibrary.Index | Adjusted | 1
+frmMain.cs | mnuFileNew.Index | Adjusted | 1
+frmMain.cs | mnuFileOpen.Index | Adjusted | 1
+frmMain.cs | mnuFilePrint.Index | Adjusted | 1
+frmMain.cs | mnuFileSave.Index | Adjusted | 1
+frmMain.cs | mnuFileSaveAs.Index | Adjusted | 1
+frmMain.cs | mnuFileSavePicture.Index | Adjusted | 1
+frmMain.cs | mnuHelp.Index | Adjusted | 1
+frmMain.cs | mnuHelpAbout.Index | Adjusted | 1
+frmMain.cs | mnuPatterns.Index | Adjusted | 1
+frmMain.cs | mnuSeparator1 | Adjusted | 1
+frmMain.cs | mnuSeparator1.Index | Adjusted | 1
+frmMain.cs | mnuSeparator2 | Adjusted | 1
+frmMain.cs | mnuSeparator2.Index | Adjusted | 1
+frmMain.cs | mnuSeparator4 | Adjusted | 1
+frmMain.cs | mnuSeparator4.Index | Adjusted | 1
+frmMain.cs | mnuWindow.Index | Adjusted | 1
+frmMain.cs | mnuWindowColorPanel.Index | Adjusted | 1
+frmMain.cs | sbMain.Text | Adjusted | 2
+frmMain.vb | Encoding | Adjusted | 1
+frmMain.vb | MyBase.Click | Adjusted | 1
+frmMain.vb | MyBase.Closing | Adjusted | 1
+frmMain.vb | MyBase.Load | Adjusted | 1
+frmMain.vb | MyBase.MouseDown | Adjusted | 1
+frmMain.vb | MyBase.MouseMove | Adjusted | 1
+frmMain.vb | MyBase.MouseUp | Adjusted | 1
+frmMain.vb | MyBase.Paint | Adjusted | 1
+frmMain.vb | MyBase.Resize | Adjusted | 1
+frmMain.vb | btnBackground.Click | Adjusted | 1
+frmMain.vb | btnColorCount.Click | Adjusted | 1
+frmMain.vb | btnLeft.Click | Adjusted | 1
+frmMain.vb | btnOutlines.Click | Adjusted | 1
+frmMain.vb | btnRight.Click | Adjusted | 1
+frmMain.vb | d2m | Adjusted | 1
+frmMain.vb | d2m.Click | Adjusted | 1
+frmMain.vb | lblBackground.Click | Adjusted | 1
+frmMain.vb | lblLeft.Click | Adjusted | 1
+frmMain.vb | lblOutlines.Click | Adjusted | 1
+frmMain.vb | lblRight.Click | Adjusted | 1
+frmMain.vb | mnuColorsBackground.Click | Adjusted | 1
+frmMain.vb | mnuColorsCountColors.Click | Adjusted | 1
+frmMain.vb | mnuColorsLeft.Click | Adjusted | 1
+frmMain.vb | mnuColorsOutlines.Click | Adjusted | 1
+frmMain.vb | mnuColorsRight.Click | Adjusted | 1
+frmMain.vb | mnuFileClose.Click | Adjusted | 1
+frmMain.vb | mnuFileExit.Click | Adjusted | 1
+frmMain.vb | mnuFileNew.Click | Adjusted | 1
+frmMain.vb | mnuFileOpen.Click | Adjusted | 1
+frmMain.vb | mnuFileSave.Click | Adjusted | 1
+frmMain.vb | mnuFileSaveAs.Click | Adjusted | 1
+frmMain.vb | mnuFileSavePicture.Click | Adjusted | 1
+frmMain.vb | mnuHelpAbout.Click | Adjusted | 1
+frmMain.vb | mnuWindowColorPanel.Click | Adjusted | 1
+frmMain.vb | myPattern | Adjusted | 1
+frmMain.vb | myPattern.Invalidated | Adjusted | 1
+frmMain.vb | ofd.FileOk | Adjusted | 1
+frmMain.vb | pnlDisplay.Click | Adjusted | 1
+frmMain.vb | pnlDisplay.MouseDown | Adjusted | 1
+frmMain.vb | pnlDisplay.MouseMove | Adjusted | 1
+frmMain.vb | pnlDisplay.MouseUp | Adjusted | 1
+frmMain.vb | pnlDisplay.Paint | Adjusted | 1
+frmMain.vb | pnlOuter.Paint | Adjusted | 1
+frmMain.vb | sfd.FileOk | Adjusted | 1
+igpPattern.cs | Bitmap | Adjusted | 6
+igpPattern.cs | System.Windows.Forms | Adjusted | 1
+igpPattern.vb | bmpTemp | Adjusted | 1
+igpPattern.vb | cMap | Adjusted | 1
+igpPattern.vb | colOld | Adjusted | 1
+igpPattern.vb | graTemp | Adjusted | 1
+igpPattern.vb | imageAttr | Adjusted | 1
+igpPattern.vb | imageAttrMain | Adjusted | 1
+igpPattern.vb | imageAttrTemp | Adjusted | 1
+igpPattern.vb | oldH | Adjusted | 1
+igpPattern.vb | oldRect | Adjusted | 1
+igpPattern.vb | oldW | Adjusted | 1
+igpPattern.vb | stOld | Adjusted | 1

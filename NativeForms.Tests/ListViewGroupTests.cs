@@ -103,7 +103,7 @@ internal sealed class ListViewGroupTests {
   [Test]
   public void Icon_view_groups_wrap_cells_under_their_header() {
     var list = MakeGrouped();
-    list.View = ListViewView.LargeIcon; // 4 cells of 64×58 per row
+    list.View = ListViewView.LargeIcon; // 4 cells of 64×68 per row
     var docs = list.Groups[0];
     list.Items.AddRange(
     [
@@ -114,10 +114,10 @@ internal sealed class ListViewGroupTests {
 
     // Documents header row (22px), then Letter/Report/Extra1/Extra2 and a wrapped Extra3.
     Assert.Multiple(() => {
-      Assert.That(list.GetItemBounds(1), Is.EqualTo(new Rectangle(0, 22, 64, 58)), "first cell under the header");
-      Assert.That(list.GetItemBounds(5), Is.EqualTo(new Rectangle(192, 22, 64, 58)), "fourth cell of the group row");
-      Assert.That(list.GetItemBounds(6), Is.EqualTo(new Rectangle(0, 80, 64, 58)), "wrapped to the next cell row");
-      Assert.That(list.GetItemBounds(0).Y, Is.EqualTo(160), "Song.mp3 under the Media header (138 + 22)");
+      Assert.That(list.GetItemBounds(1), Is.EqualTo(new Rectangle(0, 22, 64, 68)), "first cell under the header");
+      Assert.That(list.GetItemBounds(5), Is.EqualTo(new Rectangle(192, 22, 64, 68)), "fourth cell of the group row");
+      Assert.That(list.GetItemBounds(6), Is.EqualTo(new Rectangle(0, 90, 64, 68)), "wrapped to the next cell row");
+      Assert.That(list.GetItemBounds(0).Y, Is.EqualTo(180), "Song.mp3 under the Media header (158 + 22)");
     });
   }
 

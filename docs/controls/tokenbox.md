@@ -57,7 +57,7 @@ form.Controls.Add(tags);
 
 - **Enter** or **comma** commits the typed text as a chip; **Backspace** on an empty editor deletes the last one; clicking a chip's trailing × removes it.
 - The suggestion drop-down is a grabbing popup whose key events are routed back into the hosted editor, so typing keeps filtering (the same pattern [`Breadcrumb`](breadcrumb.md) uses).
-- Chips wrap to a new row when the current one runs out; the editor takes the remainder of the last row, dropping to the next when too little is left.
+- Chips wrap to a new row when the current one runs out; the editor takes the remainder of the last row, dropping to the next when too little is left. The flow is recomputed from a value type on every paint and click, so a repaint allocates nothing.
 
 ## Differences from WinForms
 

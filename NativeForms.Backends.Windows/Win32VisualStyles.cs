@@ -11,9 +11,9 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// </summary>
 /// <remarks>
 /// "On" means what decides it for the stock controls too: the desktop runs a style, the application
-/// has not opted out, and the process is bound to ComCtl32 version 6. An application shipped without
-/// the common-controls manifest gets classic stock controls, so its painted twins must be classic as
-/// well, or the two would disagree side by side. Theme handles are cached per class and DPI and
+/// has not opted out, and the process is bound to ComCtl32 version 6 (its manifest, or the context
+/// <see cref="Win32CommonControls"/> activates). A process left on version 5 gets classic stock controls,
+/// so its painted twins must be classic as well, or the two would disagree side by side. Theme handles are cached per class and DPI and
 /// dropped when the desktop announces a theme change.
 /// </remarks>
 internal static unsafe class Win32VisualStyles {
@@ -99,8 +99,22 @@ internal static unsafe class Win32VisualStyles {
   // --- The visual-style path -------------------------------------------------------------------
 
   // uxtheme part and state ids (vssym32.h).
+  private const int BP_PUSHBUTTON = 1;
   private const int BP_RADIOBUTTON = 2;
   private const int BP_CHECKBOX = 3;
+  private const int BP_GROUPBOX = 4;
+  private const int EP_EDITTEXT = 1;
+  private const int TKP_TRACK = 1;
+  private const int TKP_TRACKVERT = 2;
+  private const int TKP_THUMB = 3;
+  private const int TKP_THUMBBOTTOM = 4;
+  private const int TKP_THUMBTOP = 5;
+  private const int TKP_THUMBVERT = 6;
+  private const int TKP_THUMBLEFT = 7;
+  private const int TKP_THUMBRIGHT = 8;
+  private const int TABP_TABITEM = 1;
+  private const int TABP_PANE = 9;
+  private const int SBP_SIZEBOX = 10;
   private const int SBP_ARROWBTN = 1;
   private const int SBP_THUMBBTNHORZ = 2;
   private const int SBP_THUMBBTNVERT = 3;
@@ -115,8 +129,11 @@ internal static unsafe class Win32VisualStyles {
   private const int SPNP_UP = 1;
   private const int SPNP_DOWN = 2;
   private const int PP_BAR = 1;
+  private const int PP_BARVERT = 2;
   private const int PP_CHUNK = 3;
+  private const int PP_CHUNKVERT = 4;
   private const int PP_FILL = 5;
+  private const int PP_FILLVERT = 6;
 
   private static bool DrawThemed(nint hdc, int dpi, ThemePart part, ThemePartState state, Rectangle bounds) {
     var (className, partId, stateId) = Map(part, state);
@@ -125,10 +142,12 @@ internal static unsafe class Win32VisualStyles {
       return DrawClassic(hdc, part, state, bounds);
 
     // The newer styles split some parts; older ones only define the original.
-    if (partId == CP_DROPDOWNBUTTONRIGHT && !NativeMethods.IsThemePartDefined(theme, CP_DROPDOWNBUTTONRIGHT, 0))
+    if (part == ThemePart.ComboDropDownButton && !NativeMethods.IsThemePartDefined(theme, CP_DROPDOWNBUTTONRIGHT, 0))
       partId = CP_DROPDOWNBUTTON;
-    else if (partId == PP_FILL && !NativeMethods.IsThemePartDefined(theme, PP_FILL, 0))
+    else if (part == ThemePart.ProgressFill && !NativeMethods.IsThemePartDefined(theme, PP_FILL, 0))
       partId = PP_CHUNK;
+    else if (part == ThemePart.ProgressFillVertical && !NativeMethods.IsThemePartDefined(theme, PP_FILLVERT, 0))
+      partId = PP_CHUNKVERT;
 
     var rect = ToRect(bounds);
     if (NativeMethods.DrawThemeBackground(theme, hdc, partId, stateId, &rect, null) < 0)
@@ -186,9 +205,46 @@ internal static unsafe class Win32VisualStyles {
       ThemePart.SpinDown => ("SPIN", SPNP_DOWN, interaction),
       ThemePart.ProgressTrack => ("PROGRESS", PP_BAR, 1),
       ThemePart.ProgressFill => ("PROGRESS", PP_FILL, 1),
+      ThemePart.ProgressTrackVertical => ("PROGRESS", PP_BARVERT, 1),
+      ThemePart.ProgressFillVertical => ("PROGRESS", PP_FILLVERT, 1),
+
+      // The push button adds the default button (5) after the four; the group box is normal or disabled.
+      ThemePart.PushButton => ("BUTTON", BP_PUSHBUTTON, interaction == 1 && (state & ThemePartState.Default) != 0 ? 5 : interaction),
+      ThemePart.GroupBox => ("BUTTON", BP_GROUPBOX, (state & ThemePartState.Disabled) != 0 ? 2 : 1),
+
+      // The edit field: normal, hot, selected, disabled, focused, read-only (1–6).
+      ThemePart.TextField => ("EDIT", EP_EDITTEXT, (state & ThemePartState.Disabled) != 0 ? 4
+          : (state & ThemePartState.ReadOnly) != 0 ? 6
+          : (state & ThemePartState.Focused) != 0 ? 5
+          : (state & ThemePartState.Hot) != 0 ? 2
+          : 1),
+
+      // Track bar thumbs: normal, hot, pressed, focused, disabled (1–5).
+      ThemePart.TrackBarTrackHorizontal => ("TRACKBAR", TKP_TRACK, 1),
+      ThemePart.TrackBarTrackVertical => ("TRACKBAR", TKP_TRACKVERT, 1),
+      ThemePart.TrackBarThumbHorizontal => ("TRACKBAR", TKP_THUMB, Thumb(state)),
+      ThemePart.TrackBarThumbVertical => ("TRACKBAR", TKP_THUMBVERT, Thumb(state)),
+      ThemePart.TrackBarThumbUp => ("TRACKBAR", TKP_THUMBTOP, Thumb(state)),
+      ThemePart.TrackBarThumbDown => ("TRACKBAR", TKP_THUMBBOTTOM, Thumb(state)),
+      ThemePart.TrackBarThumbLeft => ("TRACKBAR", TKP_THUMBLEFT, Thumb(state)),
+      ThemePart.TrackBarThumbRight => ("TRACKBAR", TKP_THUMBRIGHT, Thumb(state)),
+
+      // A tab: normal, hot, selected, disabled (1–4).
+      ThemePart.TabItem => ("TAB", TABP_TABITEM, (state & ThemePartState.Disabled) != 0 ? 4 : (state & ThemePartState.Checked) != 0 ? 3 : (state & ThemePartState.Hot) != 0 ? 2 : 1),
+      ThemePart.TabPane => ("TAB", TABP_PANE, 0),
+
+      ThemePart.ScrollBarSizeBox => ("SCROLLBAR", SBP_SIZEBOX, 1),
+      ThemePart.ScrollBarGripperHorizontal => ("SCROLLBAR", SBP_GRIPPERHORZ, 0),
+      ThemePart.ScrollBarGripperVertical => ("SCROLLBAR", SBP_GRIPPERVERT, 0),
       _ => throw new ArgumentOutOfRangeException(nameof(part), part, null),
     };
   }
+
+  private static int Thumb(ThemePartState state) => (state & ThemePartState.Disabled) != 0 ? 5
+      : (state & ThemePartState.Pressed) != 0 ? 3
+      : (state & ThemePartState.Hot) != 0 ? 2
+      : (state & ThemePartState.Focused) != 0 ? 4
+      : 1;
 
   /// <summary>The cached style handle for a class at a DPI; 0 when the style has none.</summary>
   private static nint Open(string className, int dpi) {
@@ -286,12 +342,35 @@ internal static unsafe class Win32VisualStyles {
         NativeMethods.FillRect(hdc, in rect, NativeMethods.GetSysColorBrush(NativeMethods.COLOR_BTNFACE));
         return NativeMethods.DrawEdge(hdc, &rect, NativeMethods.BDR_SUNKENOUTER, NativeMethods.BF_RECT);
 
-      case ThemePart.ProgressFill:
+      case ThemePart.ProgressFill or ThemePart.ProgressFillVertical:
         NativeMethods.FillRect(hdc, in rect, NativeMethods.GetSysColorBrush(NativeMethods.COLOR_HIGHLIGHT));
         return true;
 
+      case ThemePart.ProgressTrackVertical:
+        NativeMethods.FillRect(hdc, in rect, NativeMethods.GetSysColorBrush(NativeMethods.COLOR_BTNFACE));
+        return NativeMethods.DrawEdge(hdc, &rect, NativeMethods.BDR_SUNKENOUTER, NativeMethods.BF_RECT);
+
+      case ThemePart.PushButton:
+        return NativeMethods.DrawFrameControl(hdc, &rect, NativeMethods.DFC_BUTTON, flags | NativeMethods.DFCS_BUTTONPUSH);
+
+      case ThemePart.GroupBox:
+        return NativeMethods.DrawEdge(hdc, &rect, NativeMethods.EDGE_ETCHED, NativeMethods.BF_RECT);
+
+      case ThemePart.TextField:
+        NativeMethods.FillRect(hdc, in rect, NativeMethods.GetSysColorBrush((state & (ThemePartState.Disabled | ThemePartState.ReadOnly)) != 0 ? NativeMethods.COLOR_BTNFACE : NativeMethods.COLOR_WINDOW));
+        return NativeMethods.DrawEdge(hdc, &rect, NativeMethods.EDGE_SUNKEN, NativeMethods.BF_RECT);
+
+      case ThemePart.TrackBarTrackHorizontal or ThemePart.TrackBarTrackVertical:
+        return NativeMethods.DrawEdge(hdc, &rect, NativeMethods.EDGE_SUNKEN, NativeMethods.BF_RECT | NativeMethods.BF_MIDDLE);
+
+      case ThemePart.TrackBarThumbHorizontal or ThemePart.TrackBarThumbVertical:
+        return NativeMethods.DrawEdge(hdc, &rect, NativeMethods.EDGE_RAISED, NativeMethods.BF_RECT | NativeMethods.BF_MIDDLE);
+
+      case ThemePart.ScrollBarSizeBox:
+        return NativeMethods.DrawFrameControl(hdc, &rect, NativeMethods.DFC_SCROLL, NativeMethods.DFCS_SCROLLSIZEGRIP);
+
       default:
-        return false; // the tree glyph: the toolkit's ± box is the classic glyph
+        return false; // the tree glyph (the toolkit's ± box is the classic one), pointed thumbs, tabs, grippers: the toolkit draws them
     }
   }
 

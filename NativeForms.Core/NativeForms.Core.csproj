@@ -31,11 +31,21 @@
        (paint-args reuse) for the same reason. -->
   <ItemGroup>
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+    <!-- Shares the headless backend above, on which it runs converted forms. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Design.Tests" />
     <!-- Scene rendering uses the same visibility decision as a child peer. -->
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Design" />
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Backends.Windows" />
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Backends.Gtk" />
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Backends.MacOS" />
+    <!-- The gallery's autopilot and shoot hold the animation clock, so a picture never catches a frame. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Demo" />
+    <!-- The chart package is an owner-drawn control family of its own: it shares the hover tip,
+         the colour maths and the theme hooks every owner-drawn control in the core uses. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Charting" />
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Diagrams" />
+    <!-- The compatibility package reads which drop-down hosts a control. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.WinForms" />
   </ItemGroup>
 
   <ItemGroup>

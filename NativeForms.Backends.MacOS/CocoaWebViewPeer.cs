@@ -16,8 +16,11 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// <see cref="UnmanagedCallersOnlyAttribute"/> methods, serves every view and finds the peer by the view it is
 /// told about: <c>decidePolicyForNavigationAction</c> → Navigating (main frame only; cancelled through the
 /// decision block), <c>didFinishNavigation</c> → Navigated, <c>didFailNavigation</c> /
-/// <c>didFailProvisionalNavigation</c> → NavigationFailed. The title is observed through key-value observing on
-/// <c>title</c>, so a script that changes it is reported too.
+/// <c>didFailProvisionalNavigation</c> → NavigationFailed, <c>decidePolicyForNavigationResponse</c> for a type the
+/// view cannot show → DownloadStarting. The same object is the UI delegate, whose
+/// <c>createWebViewWithConfiguration:…</c> reports NewWindowRequested and answers nil. The title and
+/// <c>estimatedProgress</c> are observed through key-value observing, so a script that changes the title is
+/// reported too. The document script is a main-frame <c>WKUserScript</c> at document start.
 /// </para>
 /// <para>
 /// <c>file:</c> addresses go through <c>loadFileURL:allowingReadAccessToURL:</c> with read access to the file's
@@ -30,12 +33,22 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// </para>
 /// </remarks>
 internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebViewPeer {
+  /// <inheritdoc/>
+  private protected override bool OffersKeys => false;
+
   private const string _WebKitPath = "/System/Library/Frameworks/WebKit.framework/WebKit";
   private const string _ObjC = "/usr/lib/libobjc.A.dylib";
 
   /// <summary><c>WKNavigationActionPolicyCancel</c> / <c>WKNavigationActionPolicyAllow</c>.</summary>
   private const nint _PolicyCancel = 0;
   private const nint _PolicyAllow = 1;
+
+  /// <summary><c>WKNavigationResponsePolicyCancel</c> / <c>WKNavigationResponsePolicyAllow</c>.</summary>
+  private const nint _ResponseCancel = 0;
+  private const nint _ResponseAllow = 1;
+
+  /// <summary><c>WKUserScriptInjectionTimeAtDocumentStart</c>.</summary>
+  private const nint _AtDocumentStart = 0;
 
   /// <summary><c>NSKeyValueObservingOptionNew</c>.</summary>
   private const nint _ObserveNew = 1;
@@ -47,6 +60,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   private static nint _delegateClass;
   private static nint _delegate;
   private static nint _titleKey;
+  private static nint _progressKey;
   private static nint _stackBlockClass;
   private static BlockDescriptor* _scriptDescriptor;
   private static long _lastScript;
@@ -59,7 +73,9 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
 
   private string _title = string.Empty;
   private string _loadingUrl = string.Empty;
+  private long _progress = -1;
   private bool _observing;
+  private bool _messages;
   private bool _disposed;
 
   [LibraryImport(_ObjC, EntryPoint = "objc_msgSend")]
@@ -67,7 +83,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
 
   /// <summary>The C block literal layout (<c>Block_literal_1</c>) followed by one captured pointer-sized value.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  private struct BlockLiteral {
+  private partial struct BlockLiteral {
     public nint Isa;
     public int Flags;
     public int Reserved;
@@ -78,7 +94,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
 
   /// <summary>The C block descriptor (<c>Block_descriptor_1</c>): reserved, and the literal's size.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  private struct BlockDescriptor {
+  private partial struct BlockDescriptor {
     public nuint Reserved;
     public nuint Size;
   }
@@ -90,7 +106,9 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
 
     _views[this.Handle] = this;
     CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setNavigationDelegate:"), _delegate);
+    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("setUIDelegate:"), _delegate);
     CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("addObserver:forKeyPath:options:context:"), _delegate, _titleKey, _ObserveNew, 0);
+    CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("addObserver:forKeyPath:options:context:"), _delegate, _progressKey, _ObserveNew, 0);
     _observing = true;
   }
 
@@ -98,6 +116,69 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   public event EventHandler<WebViewNavigatedEventArgs>? Navigated;
   public event EventHandler<WebViewNavigationFailedEventArgs>? NavigationFailed;
   public event EventHandler? DocumentTitleChanged;
+  public event EventHandler<WebViewNewWindowEventArgs>? NewWindowRequested;
+  public event EventHandler<WebViewProgressChangedEventArgs>? ProgressChanged;
+  public event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting;
+  public event EventHandler<WebViewMessageReceivedEventArgs>? MessageReceived;
+
+  /// <summary>WebKit.framework's <c>CFBundleShortVersionString</c>, or <see langword="null"/> without it.</summary>
+  internal static string? Version {
+    get {
+      if (!IsAvailable)
+        return null;
+
+      var identifier = CocoaRuntime.NSString("com.apple.WebKit");
+      var key = CocoaRuntime.NSString("CFBundleShortVersionString");
+      try {
+        var bundle = identifier == 0 ? 0 : CocoaRuntime.SendPointer(CocoaRuntime.objc_getClass("NSBundle"), CocoaRuntime.sel_registerName("bundleWithIdentifier:"), identifier);
+        var version = bundle == 0 || key == 0 ? 0 : CocoaRuntime.SendPointer(bundle, CocoaRuntime.sel_registerName("objectForInfoDictionaryKey:"), key);
+        return version == 0 ? null : CocoaNative.ReadString(version) is { Length: > 0 } text ? text : null;
+      } finally {
+        if (identifier != 0)
+          CocoaNative.CFRelease(identifier);
+        if (key != 0)
+          CocoaNative.CFRelease(key);
+      }
+    }
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The shared delegate as the script message handler <c>nativeForms</c> of the view's user content controller,
+  /// which gives pages <c>window.webkit.messageHandlers.nativeForms.postMessage</c>.
+  /// </remarks>
+  public void EnableMessages() {
+    if (_messages || this.Handle == 0 || UserContentController() is not (var controller and not 0))
+      return;
+
+    _messages = true;
+    var name = CocoaRuntime.NSString("nativeForms");
+    CocoaRuntime.SendVoid(controller, CocoaRuntime.sel_registerName("addScriptMessageHandler:name:"), _delegate, name);
+    if (name != 0)
+      CocoaNative.CFRelease(name);
+  }
+
+  private nint UserContentController() {
+    var configuration = CocoaRuntime.SendPointer(this.Handle, CocoaRuntime.sel_registerName("configuration"));
+    return configuration == 0 ? 0 : CocoaRuntime.SendPointer(configuration, CocoaRuntime.sel_registerName("userContentController"));
+  }
+
+  /// <summary><c>userContentController:didReceiveScriptMessage:</c> — the message's view, and its body as text.</summary>
+  [UnmanagedCallersOnly]
+  private static void DidReceiveScriptMessage(nint self, nint selector, nint controller, nint message) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (message == 0 || From(CocoaRuntime.SendPointer(message, CocoaRuntime.sel_registerName("webView"))) is not { } peer || peer.MessageReceived is not { } handler)
+        return;
+
+      var body = CocoaRuntime.SendPointer(message, CocoaRuntime.sel_registerName("body"));
+      var text = body == 0 ? string.Empty : CocoaNative.ReadString(CocoaRuntime.SendPointer(body, CocoaRuntime.sel_registerName("description")));
+      handler(peer, new(text));
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   /// <summary>Whether WebKit.framework loaded, <c>WKWebView</c> exists and the delegate class could be built.</summary>
   internal static bool IsAvailable {
@@ -121,7 +202,8 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
       _stackBlockClass = stackBlock;
 
     _titleKey = CocoaRuntime.NSString("title"); // kept for the process
-    return _titleKey != 0 && EnsureDelegate() != 0;
+    _progressKey = CocoaRuntime.NSString("estimatedProgress");
+    return _titleKey != 0 && _progressKey != 0 && EnsureDelegate() != 0;
   }
 
   private static nint Create() {
@@ -156,6 +238,17 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
 
       if (CocoaRuntime.objc_getProtocol("WKNavigationDelegate") is var protocol and not 0)
         CocoaRuntime.class_addProtocol(created, protocol);
+      if (CocoaRuntime.objc_getProtocol("WKUIDelegate") is var uiProtocol and not 0)
+        CocoaRuntime.class_addProtocol(created, uiProtocol);
+      if (CocoaRuntime.objc_getProtocol("WKScriptMessageHandler") is var messageProtocol and not 0)
+        CocoaRuntime.class_addProtocol(created, messageProtocol);
+
+      // "v@:@@": the user content controller and the WKScriptMessage.
+      CocoaRuntime.class_addMethod(
+          created,
+          CocoaRuntime.sel_registerName("userContentController:didReceiveScriptMessage:"),
+          DidReceiveScriptMessagePointer,
+          "v@:@@");
 
       // "v@:@@@?": the view, the navigation action and the decision block.
       CocoaRuntime.class_addMethod(
@@ -163,6 +256,20 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
           CocoaRuntime.sel_registerName("webView:decidePolicyForNavigationAction:decisionHandler:"),
           DecidePolicyPointer,
           "v@:@@@?");
+
+      // "v@:@@@?": the view, the navigation response and the decision block.
+      CocoaRuntime.class_addMethod(
+          created,
+          CocoaRuntime.sel_registerName("webView:decidePolicyForNavigationResponse:decisionHandler:"),
+          DecideResponsePointer,
+          "v@:@@@?");
+
+      // "@@:@@@@": the view, the configuration, the navigation action and the window features; answers nil.
+      CocoaRuntime.class_addMethod(
+          created,
+          CocoaRuntime.sel_registerName("webView:createWebViewWithConfiguration:forNavigationAction:windowFeatures:"),
+          CreateWebViewPointer,
+          "@@:@@@@");
 
       // "v@:@@": the view and the WKNavigation.
       CocoaRuntime.class_addMethod(
@@ -240,6 +347,52 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   }
 
   /// <inheritdoc/>
+  /// <remarks>An <c>NSMutableURLRequest</c> with the method, <c>HTTPBody</c> and header fields, loaded by <c>loadRequest:</c>; a file address loads as <see cref="Navigate(string)"/> does.</remarks>
+  public void Navigate(string url, byte[]? postData, string? headers) {
+    if (this.Handle == 0)
+      return;
+
+    if (url.StartsWith("file:", StringComparison.OrdinalIgnoreCase)) {
+      this.Navigate(url);
+      return;
+    }
+
+    var text = CocoaRuntime.NSString(url);
+    var address = text == 0 ? 0 : CocoaRuntime.SendPointer(CocoaRuntime.objc_getClass("NSURL"), CocoaRuntime.sel_registerName("URLWithString:"), text);
+    if (text != 0)
+      CocoaNative.CFRelease(text);
+
+    if (address == 0) {
+      NavigationFailed?.Invoke(this, new(url, WebViewError.Unknown));
+      return;
+    }
+
+    var request = CocoaRuntime.SendPointer(CocoaRuntime.objc_getClass("NSMutableURLRequest"), CocoaRuntime.sel_registerName("requestWithURL:"), address);
+    if (request == 0)
+      return;
+
+    if (postData is not null) {
+      var post = CocoaRuntime.NSString("POST");
+      CocoaRuntime.SendVoid(request, CocoaRuntime.sel_registerName("setHTTPMethod:"), post);
+      CocoaNative.CFRelease(post);
+      nint body;
+      fixed (byte* bytes = postData)
+        body = CocoaRuntime.SendPointer(CocoaRuntime.objc_getClass("NSData"), CocoaRuntime.sel_registerName("dataWithBytes:length:"), (nint)bytes, postData.Length);
+      CocoaRuntime.SendVoid(request, CocoaRuntime.sel_registerName("setHTTPBody:"), body);
+    }
+
+    foreach (var (name, value) in WebViewRequest.Headers(headers)) {
+      var field = CocoaRuntime.NSString(name);
+      var content = CocoaRuntime.NSString(value);
+      CocoaRuntime.SendVoid(request, CocoaRuntime.sel_registerName("setValue:forHTTPHeaderField:"), content, field);
+      CocoaNative.CFRelease(content);
+      CocoaNative.CFRelease(field);
+    }
+
+    CocoaRuntime.SendPointer(this.Handle, CocoaRuntime.sel_registerName("loadRequest:"), request);
+  }
+
+  /// <inheritdoc/>
   public void NavigateToString(string html) {
     if (this.Handle == 0)
       return;
@@ -268,6 +421,49 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   public void Reload() {
     if (this.Handle != 0)
       CocoaRuntime.SendPointer(this.Handle, CocoaRuntime.sel_registerName("reload"));
+  }
+
+  /// <inheritdoc/>
+  public void Stop() {
+    if (this.Handle != 0)
+      CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("stopLoading"));
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>A main-frame <c>WKUserScript</c> at document start in the view's user content controller.</remarks>
+  public void SetDocumentScript(string? script) {
+    if (this.Handle == 0)
+      return;
+
+    var controller = this.UserContentController();
+    if (controller == 0)
+      return;
+
+    CocoaRuntime.SendVoid(controller, CocoaRuntime.sel_registerName("removeAllUserScripts"));
+    if (script is null)
+      return;
+
+    var source = CocoaRuntime.NSString(script);
+    var allocated = source == 0 ? 0 : CocoaRuntime.Allocate("WKUserScript");
+    var userScript = allocated == 0
+        ? 0
+        : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("initWithSource:injectionTime:forMainFrameOnly:"), source, _AtDocumentStart, 1);
+    if (userScript != 0) {
+      CocoaRuntime.SendVoid(controller, CocoaRuntime.sel_registerName("addUserScript:"), userScript);
+      CocoaRuntime.SendVoid(userScript, CocoaRuntime.sel_registerName("release"));
+    }
+
+    if (source != 0)
+      CocoaNative.CFRelease(source);
+  }
+
+  /// <summary>Reports the load's progress out of 100, once per step.</summary>
+  private void ReportProgress(long progress) {
+    if (progress == _progress)
+      return;
+
+    _progress = progress;
+    ProgressChanged?.Invoke(this, new(progress, 100));
   }
 
   /// <inheritdoc/>
@@ -347,6 +543,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   [UnmanagedCallersOnly]
   private static void ScriptCompleted(nint block, nint result, nint error) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (!_scripts.TryRemove(((BlockLiteral*)block)->Captured, out var call) || call.Peer._disposed)
         return;
 
@@ -354,8 +551,9 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
         call.Completed(null, ScriptError(error));
       else
         call.Completed(Json(result), null);
-    } catch {
-      // An exception must not unwind into WebKit's frames.
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -415,54 +613,133 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
 
   [UnmanagedCallersOnly]
   private static void DecidePolicy(nint self, nint selector, nint view, nint action, nint decision) {
-    var policy = _PolicyAllow;
     try {
-      var frame = CocoaRuntime.SendPointer(action, CocoaRuntime.sel_registerName("targetFrame"));
-      var mainFrame = frame != 0 && CocoaRuntime.SendBool(frame, CocoaRuntime.sel_registerName("isMainFrame"));
-      if (mainFrame && From(view) is { } peer && peer.Navigating is { } handler) {
-        var request = CocoaRuntime.SendPointer(action, CocoaRuntime.sel_registerName("request"));
-        var url = request == 0 ? string.Empty : Address(CocoaRuntime.SendPointer(request, CocoaRuntime.sel_registerName("URL")));
-        var e = new WebViewNavigatingEventArgs(url);
-        handler(peer, e);
-        if (e.Cancel)
-          policy = _PolicyCancel;
+      using var held = CocoaLifetime.Hold();
+      var policy = _PolicyAllow;
+      try {
+        var frame = CocoaRuntime.SendPointer(action, CocoaRuntime.sel_registerName("targetFrame"));
+        var mainFrame = frame != 0 && CocoaRuntime.SendBool(frame, CocoaRuntime.sel_registerName("isMainFrame"));
+        if (mainFrame && From(view) is { } peer && peer.Navigating is { } handler) {
+          var request = CocoaRuntime.SendPointer(action, CocoaRuntime.sel_registerName("request"));
+          var url = request == 0 ? string.Empty : Address(CocoaRuntime.SendPointer(request, CocoaRuntime.sel_registerName("URL")));
+          var e = new WebViewNavigatingEventArgs(url);
+          handler(peer, e);
+          if (e.Cancel)
+            policy = _PolicyCancel;
+        }
+      } catch (Exception exception) {
+        // The decision below still answers: the navigation goes ahead.
+        Application.OnNativeCallbackException(exception);
       }
-    } catch {
-      // An exception must not unwind into WebKit's frames; the navigation goes ahead.
+
+      // The decision block must be called exactly once: void (^)(WKNavigationActionPolicy).
+      if (decision != 0)
+        ((delegate* unmanaged[Cdecl]<nint, nint, void>)((BlockLiteral*)decision)->Invoke)(decision, policy);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  /// <summary>A response WebKit cannot show: the download it would be is announced, and refused when cancelled.</summary>
+  [UnmanagedCallersOnly]
+  private static void DecideResponse(nint self, nint selector, nint view, nint navigationResponse, nint decision) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      var policy = _ResponseAllow;
+      try {
+        if (From(view) is { } peer && peer.DownloadStarting is { } handler
+            && CocoaRuntime.SendBool(navigationResponse, CocoaRuntime.sel_registerName("isForMainFrame"))
+            && !CocoaRuntime.SendBool(navigationResponse, CocoaRuntime.sel_registerName("canShowMIMEType"))) {
+          var response = CocoaRuntime.SendPointer(navigationResponse, CocoaRuntime.sel_registerName("response"));
+          var url = response == 0 ? string.Empty : Address(CocoaRuntime.SendPointer(response, CocoaRuntime.sel_registerName("URL")));
+          var name = response == 0 ? string.Empty : CocoaNative.ReadString(CocoaRuntime.SendPointer(response, CocoaRuntime.sel_registerName("suggestedFilename")));
+          var e = new WebViewDownloadStartingEventArgs(url, name);
+          handler(peer, e);
+          if (e.Cancel)
+            policy = _ResponseCancel;
+        }
+      } catch (Exception exception) {
+        // The decision below still answers: the response goes ahead.
+        Application.OnNativeCallbackException(exception);
+      }
+
+      // The decision block must be called exactly once: void (^)(WKNavigationResponsePolicy).
+      if (decision != 0)
+        ((delegate* unmanaged[Cdecl]<nint, nint, void>)((BlockLiteral*)decision)->Invoke)(decision, policy);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  /// <summary>The page wants a window: none is created (nil), the core decides about the address.</summary>
+  [UnmanagedCallersOnly]
+  private static nint CreateWebView(nint self, nint selector, nint view, nint configuration, nint action, nint features) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (From(view) is { } peer && peer.NewWindowRequested is { } handler) {
+        var request = action == 0 ? 0 : CocoaRuntime.SendPointer(action, CocoaRuntime.sel_registerName("request"));
+        handler(peer, new(request == 0 ? string.Empty : Address(CocoaRuntime.SendPointer(request, CocoaRuntime.sel_registerName("URL")))));
+      }
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
     }
 
-    // The decision block must be called exactly once: void (^)(WKNavigationActionPolicy).
-    if (decision != 0)
-      ((delegate* unmanaged[Cdecl]<nint, nint, void>)((BlockLiteral*)decision)->Invoke)(decision, policy);
+    return 0;
   }
 
   [UnmanagedCallersOnly]
   private static void DidStart(nint self, nint selector, nint view, nint navigation) {
-    if (From(view) is { } peer)
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (From(view) is not { } peer)
+        return;
+
       peer._loadingUrl = Address(CocoaRuntime.SendPointer(view, CocoaRuntime.sel_registerName("URL")));
+      peer._progress = -1;
+      peer.ReportProgress(0);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+  }
+
+  /// <summary>Ends a load's progress at 100, if it was reported at all.</summary>
+  private void EndProgress() {
+    if (_progress >= 0)
+      this.ReportProgress(100);
+
+    _progress = -1;
   }
 
   [UnmanagedCallersOnly]
   private static void DidFinish(nint self, nint selector, nint view, nint navigation) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (From(view) is not { } peer)
         return;
 
+      peer.EndProgress();
       peer.Navigated?.Invoke(peer, new(Address(CocoaRuntime.SendPointer(view, CocoaRuntime.sel_registerName("URL")))));
       peer.ReadTitle();
-    } catch {
-      // An exception must not unwind into WebKit's frames.
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
     }
   }
 
   [UnmanagedCallersOnly]
   private static void DidFail(nint self, nint selector, nint view, nint navigation, nint error) {
     try {
+      using var held = CocoaLifetime.Hold();
       if (From(view) is not { } peer || error == 0)
         return;
 
       var domain = CocoaNative.ReadString(CocoaRuntime.SendPointer(error, CocoaRuntime.sel_registerName("domain")));
       var code = CocoaRuntime.SendInteger(error, CocoaRuntime.sel_registerName("code"));
+      peer.EndProgress();
       if (domain == "WebKitErrorDomain" && code == _FrameLoadInterrupted)
         return; // a navigation the core cancelled — the contract is silence
 
@@ -473,17 +750,28 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
         CocoaNative.CFRelease(key);
 
       peer.NavigationFailed?.Invoke(peer, new(url.Length > 0 ? url : peer._loadingUrl, MapError(domain, (int)code), (int)code));
-    } catch {
-      // An exception must not unwind into WebKit's frames.
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
     }
   }
 
   [UnmanagedCallersOnly]
   private static void ObserveValue(nint self, nint selector, nint keyPath, nint target, nint change, nint context) {
     try {
-      From(target)?.ReadTitle();
-    } catch {
-      // An exception must not unwind into Foundation's frames.
+      using var held = CocoaLifetime.Hold();
+      if (From(target) is not { } peer)
+        return;
+
+      if (keyPath != 0 && CocoaRuntime.SendBool(keyPath, CocoaRuntime.sel_registerName("isEqualToString:"), _progressKey)) {
+        if (peer._progress >= 0)
+          peer.ReportProgress((long)Math.Round(Math.Clamp(CocoaRuntime.SendDouble(target, CocoaRuntime.sel_registerName("estimatedProgress")), 0, 1) * 100));
+      } else {
+        peer.ReadTitle();
+      }
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -517,7 +805,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   /// <remarks>An <c>NSView</c> has no <c>setEnabled:</c>, and sending it would end the process.</remarks>
   public override void SetEnabled(bool enabled) { }
 
-  /// <summary>Stops observing, forgets the view and its scripts, and takes the view out of its window.</summary>
+  /// <summary>Stops observing and forgets the view and its scripts; the base class releases the view.</summary>
   public override void Dispose() {
     if (!_disposed) {
       _disposed = true;
@@ -528,17 +816,24 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
           if (call.Peer == this)
             _scripts.TryRemove(id, out _);
 
-        if (_observing)
+        if (_observing) {
           CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("removeObserver:forKeyPath:"), _delegate, _titleKey);
+          CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("removeObserver:forKeyPath:"), _delegate, _progressKey);
+        }
+
+        if (_messages && this.UserContentController() is var controller and not 0) {
+          var name = CocoaRuntime.NSString("nativeForms");
+          CocoaRuntime.SendVoid(controller, CocoaRuntime.sel_registerName("removeScriptMessageHandlerForName:"), name);
+          if (name != 0)
+            CocoaNative.CFRelease(name);
+        }
 
         CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("setNavigationDelegate:"), 0);
+        CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("setUIDelegate:"), 0);
         CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("stopLoading"));
-        CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("removeFromSuperview"));
       }
 
       base.Dispose();
-      if (view != 0)
-        CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("release"));
     }
   }
 }

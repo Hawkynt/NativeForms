@@ -1,0 +1,315 @@
+using System.Drawing;
+
+namespace Hawkynt.NativeForms.Charting;
+
+/// <summary>How the shape of a bar or column is shaded.</summary>
+public enum ChartBarDrawingStyle : byte {
+  /// <summary>Flat.</summary>
+  Default,
+
+  /// <summary>As a standing or lying cylinder.</summary>
+  Cylinder,
+
+  /// <summary>With a raised edge.</summary>
+  Emboss,
+
+  /// <summary>Light at the top, dark at the bottom.</summary>
+  LightToDark,
+
+  /// <summary>As a wedge with slanted sides.</summary>
+  Wedge,
+}
+
+/// <summary>Where the value label of a point stands.</summary>
+public enum ChartLabelPlacement : byte {
+  /// <summary>Where the chart type puts it: over a point, beyond the end of a bar.</summary>
+  Auto,
+
+  /// <summary>Above the point.</summary>
+  Top,
+
+  /// <summary>Below the point.</summary>
+  Bottom,
+
+  /// <summary>Left of the point; at the start of a lying bar.</summary>
+  Left,
+
+  /// <summary>Right of the point; inside the end of a lying bar.</summary>
+  Right,
+
+  /// <summary>Above the point to the left.</summary>
+  TopLeft,
+
+  /// <summary>Above the point to the right.</summary>
+  TopRight,
+
+  /// <summary>Below the point to the left.</summary>
+  BottomLeft,
+
+  /// <summary>Below the point to the right.</summary>
+  BottomRight,
+
+  /// <summary>On the point; in the middle of a bar.</summary>
+  Center,
+}
+
+/// <summary>Where the labels of a pie's slices stand.</summary>
+public enum ChartPieLabelStyle : byte {
+  /// <summary>In the slices.</summary>
+  Inside,
+
+  /// <summary>Beside the pie, joined to their slice by a line.</summary>
+  Outside,
+
+  /// <summary>Nowhere.</summary>
+  Disabled,
+}
+
+/// <summary>How a pie or donut is shaded.</summary>
+public enum ChartPieDrawingStyle : byte {
+  /// <summary>Flat.</summary>
+  Default,
+
+  /// <summary>Darker towards its edge.</summary>
+  SoftEdge,
+
+  /// <summary>Hollow, lit from below.</summary>
+  Concave,
+}
+
+/// <summary>How the series of a radar are drawn.</summary>
+public enum ChartRadarDrawingStyle : byte {
+  /// <summary>Filled, with an outline.</summary>
+  Area,
+
+  /// <summary>Only the outline.</summary>
+  Line,
+
+  /// <summary>Only the markers.</summary>
+  Marker,
+}
+
+/// <content>What DataVisualization sets through custom properties: shapes, slices, labels, bubbles, boxes.</content>
+public sealed partial class ChartSeriesOptions {
+  /// <summary>The share of a category's place its bars fill, 0 to 2.</summary>
+  public double PointWidth {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? Renderers.BarRenderer.PointWidth : Math.Clamp(value, 0, 2));
+  } = Renderers.BarRenderer.PointWidth;
+
+  /// <summary>The width of a bar in pixels at 96 dpi; 0 (the default) follows <see cref="PointWidth"/>.</summary>
+  public int PixelPointWidth {
+    get => field;
+    set => this.Set(ref field, Math.Max(0, value));
+  }
+
+  /// <summary>The least width of a bar in pixels at 96 dpi.</summary>
+  public int MinPixelPointWidth {
+    get => field;
+    set => this.Set(ref field, Math.Max(0, value));
+  }
+
+  /// <summary>The greatest width of a bar in pixels at 96 dpi; 0 (the default) has no limit.</summary>
+  public int MaxPixelPointWidth {
+    get => field;
+    set => this.Set(ref field, Math.Max(0, value));
+  }
+
+  /// <summary>Whether bars of several series stand side by side rather than behind each other; one series that says no is enough.</summary>
+  public bool DrawSideBySide {
+    get => field;
+    set => this.Set(ref field, value);
+  } = true;
+
+  /// <summary>Stacked series of one group stand on each other, the groups beside each other.</summary>
+  public string StackedGroupName {
+    get => field;
+    set => this.Set(ref field, value ?? string.Empty);
+  } = string.Empty;
+
+  /// <summary>How bars and columns are shaded.</summary>
+  public ChartBarDrawingStyle DrawingStyle {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Where value labels stand.</summary>
+  public ChartLabelPlacement LabelPlacement {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>How far a spline swings, 0 (straight) to 2.</summary>
+  public double LineTension {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 0.5 : Math.Clamp(value, 0, 2));
+  } = 0.5;
+
+  /// <summary>Whether an area shows a line from each point down to its base.</summary>
+  public bool ShowMarkerLines {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Where the first slice of a pie starts in degrees clockwise from the top.</summary>
+  public double PieStartAngle {
+    get => field;
+    set => this.Set(ref field, double.IsFinite(value) ? value % 360 : 0);
+  } = 0;
+
+  /// <summary>How a pie or donut is shaded.</summary>
+  public ChartPieDrawingStyle PieDrawingStyle {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Where the labels of slices stand.</summary>
+  public ChartPieLabelStyle PieLabelStyle {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The lines to the labels beside a pie; <see cref="Color.Empty"/> takes the text's colour.</summary>
+  public Color PieLineColor {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The length of a label's line away from the pie in percent of its radius.</summary>
+  public double LabelsRadialLineSize {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 1 : Math.Clamp(value, 0, 100));
+  } = 1;
+
+  /// <summary>The length of the level part of a label's line in percent of the radius.</summary>
+  public double LabelsHorizontalLineSize {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 1 : Math.Clamp(value, 0, 100));
+  } = 1;
+
+  /// <summary>Whether every slice is pulled out of the pie.</summary>
+  public bool Exploded {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Slices smaller than this are drawn as one, in percent of the total or, without <see cref="CollectedThresholdUsePercent"/>, as a value; 0 (the default) keeps them all.</summary>
+  public double CollectedThreshold {
+    get => field;
+    set => this.Set(ref field, double.IsFinite(value) ? Math.Max(0, value) : 0);
+  } = 0;
+
+  /// <summary>Whether <see cref="CollectedThreshold"/> is in percent.</summary>
+  public bool CollectedThresholdUsePercent {
+    get => field;
+    set => this.Set(ref field, value);
+  } = true;
+
+  /// <summary>The colour of the collected slice; <see cref="Color.Empty"/> takes that of its first point.</summary>
+  public Color CollectedColor {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The label of the collected slice; empty shows its value.</summary>
+  public string CollectedLabel {
+    get => field;
+    set => this.Set(ref field, value ?? string.Empty);
+  } = string.Empty;
+
+  /// <summary>The collected slice's text in the legend.</summary>
+  public string CollectedLegendText {
+    get => field;
+    set => this.Set(ref field, value ?? string.Empty);
+  } = "Other";
+
+  /// <summary>The hover tip of the collected slice; empty shows its text and value.</summary>
+  public string CollectedToolTip {
+    get => field;
+    set => this.Set(ref field, value ?? string.Empty);
+  } = string.Empty;
+
+  /// <summary>Whether the collected slice is pulled out of the pie.</summary>
+  public bool CollectedSliceExploded {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>How a radar draws the series.</summary>
+  public ChartRadarDrawingStyle RadarDrawingStyle {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Whether the web of a radar has round rings instead of straight ones.</summary>
+  public bool RoundWeb {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The largest bubble's diameter in percent of the plot's shorter side.</summary>
+  public double BubbleMaxSize {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 15 : Math.Clamp(value, 0, 100));
+  } = 15;
+
+  /// <summary>The smallest bubble's diameter in percent of the plot's shorter side.</summary>
+  public double BubbleMinSize {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 0 : Math.Clamp(value, 0, 100));
+  } = 0;
+
+  /// <summary>The size value the smallest bubble stands for; <see cref="double.NaN"/> (the default) is 0.</summary>
+  public double BubbleScaleMin {
+    get => field;
+    set => this.Set(ref field, value);
+  } = double.NaN;
+
+  /// <summary>The size value the largest bubble stands for; <see cref="double.NaN"/> (the default) is the largest there is.</summary>
+  public double BubbleScaleMax {
+    get => field;
+    set => this.Set(ref field, value);
+  } = double.NaN;
+
+  /// <summary>Whether a bubble's label shows its size instead of its value.</summary>
+  public bool BubbleUseSizeForLabel {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Whether a box plot marks the average.</summary>
+  public bool ShowAverage {
+    get => field;
+    set => this.Set(ref field, value);
+  } = true;
+
+  /// <summary>Whether a box plot marks the median.</summary>
+  public bool ShowMedian {
+    get => field;
+    set => this.Set(ref field, value);
+  } = true;
+
+  /// <summary>Whether a box plot shows the values beyond its whiskers.</summary>
+  public bool ShowUnusualValues {
+    get => field;
+    set => this.Set(ref field, value);
+  } = true;
+
+  /// <summary>The name of the series a box plot sums up, one or several separated by semicolons: each becomes a box.</summary>
+  public string BoxPlotSeries {
+    get => field;
+    set => this.Set(ref field, value ?? string.Empty);
+  } = string.Empty;
+
+  /// <summary>How many percent of the values lie below the box of <see cref="BoxPlotSeries"/>, and above it.</summary>
+  public double BoxPlotPercentile {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 25 : Math.Clamp(value, 0, 50));
+  } = 25;
+
+  /// <summary>How many percent of the values lie below the lower whisker of <see cref="BoxPlotSeries"/>, and above the upper one.</summary>
+  public double BoxPlotWhiskerPercentile {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 10 : Math.Clamp(value, 0, 50));
+  } = 10;
+}

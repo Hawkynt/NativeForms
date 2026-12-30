@@ -164,7 +164,7 @@ internal sealed class FlowLayoutPanelTests {
   }
 
   [Test]
-  public void Overflowing_flow_paints_a_scrollbar_and_scrolls_peers_not_logical_bounds() {
+  public void Overflowing_flow_paints_a_scrollbar_and_scrolls_the_children() {
     var panel = new FlowLayoutPanel { Bounds = new(0, 0, 100, 50), AutoScroll = true };
     panel.Controls.AddRange(MakeChild(60, 30), MakeChild(60, 30), MakeChild(60, 30));
     var canvas = Realize(panel, out var backend);
@@ -175,7 +175,7 @@ internal sealed class FlowLayoutPanelTests {
 
     Assert.Multiple(() => {
       Assert.That(g.Operations.Exists(o => o.StartsWith(_TrackFill)), Is.True, "scrollbar track painted");
-      Assert.That(panel.Controls[0].Bounds, Is.EqualTo(new Rectangle(0, 0, 60, 30)), "logical bounds stay put");
+      Assert.That(panel.Controls[0].Bounds, Is.EqualTo(new Rectangle(0, -40, 60, 30)), "the child moves");
       Assert.That(firstPeer.Bounds, Is.EqualTo(new Rectangle(0, -40, 60, 30)), "peer moves by the clamped wheel step");
     });
   }

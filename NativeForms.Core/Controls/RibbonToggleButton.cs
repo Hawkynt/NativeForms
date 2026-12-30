@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms;
 /// ribbon paints the item held down; <see cref="ToolStripItem.Command"/> still executes, so a
 /// view-model can observe the toggle the same way it observes a push button.
 /// </summary>
-public class RibbonToggleButton : RibbonItem {
+public partial class RibbonToggleButton : RibbonItem {
   /// <summary>Creates an empty toggle button.</summary>
   public RibbonToggleButton() { }
 

@@ -187,6 +187,19 @@ Nested paths chain typed selectors instead of parsing `"a.b.c"`: `BindingPath.Ch
 nameof(vm.Child), v => v.Child, nameof(Child.Name), c => c.Name, onChanged)` returns a
 `ChainedBinding` that re-subscribes when the middle link is swapped and observes the leaf property.
 
+**`DataContext` as the source root.** `Control.DataContext` is ambient, as in WinForms (.NET 7+):
+set it once on a form or panel and every descendant without its own sees it. `BindDataContext`
+binds against whatever the control's context is and re-binds when it changes — on the control, on
+an ancestor, or because the control moved under another parent:
+
+```csharp
+form.DataContext = vm;
+label.BindDataContext<Label, MainViewModel, string>(nameof(vm.Count), v => v.Display, (c, text) => c.Text = text);
+box.BindDataContext<TextBox, MainViewModel>((c, v) => c.Bind(v, nameof(v.Name), …)); // any shape
+```
+
+`DataContextChanged` tells a control its context changed, for anything a binding does not cover.
+
 ### The primitive, spelled out
 
 A two-way binding, mirroring the binding tests — any target with a value and a change event fits
@@ -345,6 +358,7 @@ which is how the lookup is reached without ever naming a `Type`.
 | **In the lookup** | every public, readable, non-static, non-indexer property — including get-only computed ones |
 | **Not in it** | fields, private or protected properties, static properties, indexers |
 | **Matching** | exact and case-sensitive |
+| **Listed** | `GetBindableMembers()` lists them in declaration order (the class's own first), each with its `[DisplayName]` and `[Browsable]`: what a `DataGridView` generates its columns from |
 | **A name that is not there** | throws `ArgumentException` from `SetDataSource`, naming the member and the type |
 
 That last row is the point of doing it at compile time. A reflection-based binder answers a typo with a
@@ -354,6 +368,77 @@ corresponding selector is left alone, so this composes with the lambda surface r
 Without the generator the attribute is inert: the class still compiles and the selector surfaces still
 work — only `SetDataSource`'s name overload is unavailable, because the interface is unimplemented. See
 [PropertyGrid — getting the generator](controls/propertygrid.md#getting-the-generator).
+
+## Windows Forms bindings — `DataBindings`
+
+Code ported from Windows Forms binds a control property to a data member by name, and so can code here:
+
+```csharp
+nameBox.DataBindings.Add("Text", customers, "Name", true, DataSourceUpdateMode.OnPropertyChanged);
+cityBox.DataBindings.Add("Text", customers, "Address.City");          // a nested path
+priceBox.DataBindings.Add(new Binding("Text", order, "Price", true) { FormatString = "C2" });
+```
+
+`Binding` behaves as in Windows Forms: `Format`/`Parse`, `FormattingEnabled`, `FormatString`, `FormatInfo`,
+`NullValue`, `DataSourceNullValue`, `ControlUpdateMode`, `DataSourceUpdateMode` (`OnValidation` writes back when
+the control validates, `OnPropertyChanged` on every change, `Never` only through `WriteValue`) and
+`BindingComplete`. A binding to a `BindingSource` or a list follows its current item; the controls of a form
+share one `CurrencyManager` per data source through `BindingContext` (`Position`, `Current`, `PositionChanged`,
+`EndCurrentEdit`, `CancelCurrentEdit`, `Refresh`), a plain object binds through a `PropertyManager`.
+
+The names resolve without reflection. Each member comes from the item's `[Bindable]` lookup, which also writes
+the member and follows its change — `INotifyPropertyChanged`, or a `NameChanged` event as Windows Forms'
+convention has it; the control property from the toolkit's own table (`Text`, `Checked`, `Value`,
+`SelectedValue`, …) or a `[Bindable]` control's lookup. ADO.NET data names its own members, so tables, relations and
+columns need nothing more:
+
+```csharp
+nameBox.DataBindings.Add("Text", set, "Menu.Beverages");             // a table's current row
+sizeBox.DataBindings.Add("Text", set, "Menu.MenuSizes.Size");        // a relation's rows, which follow it
+form.BindingContext[set, "Menu"].Position++;                         // moves both
+```
+
+Where nothing knows a name, pass the members compiled:
+
+```csharp
+box.DataBindings.Add(new Binding("Text", invoice, "Total") {
+    MemberPath = [BindableMember.Create<Invoice, decimal>("Total", static i => i.Total, static (i, v) => i.Total = v)],
+});
+```
+
+The name-based `Add` takes them too (`memberPath:`, `propertyMember:`) and returns the binding. That is what the
+WinForms importer writes when Roslyn knows the data source's item type — so a converted form
+binds a `DataTable` column, or any class, with no lookup at run time — and where it does not, it marks the
+project's classes on the path `[Bindable]` (and partial). A name that resolves nowhere throws
+`ArgumentException` at the `Add` that named it.
+
+Code that asks what a list holds gets Windows Forms' answers in its terms, still without reflection:
+`ListBindingHelper` (`GetList`, `GetListName`, `GetListItemType`, `GetListItemProperties`), a currency's
+`GetItemProperties()`, and a binding source's `GetItemProperties`, `GetListName`, `ApplySort` by
+`PropertyDescriptor` (one or a `ListSortDescriptionCollection`), `SortProperty`, `SortDirection`,
+`SortDescriptions` and `GetRelatedCurrencyManager` (`ICurrencyManagerProvider`). The descriptors come from a list
+that describes itself (`ITypedList`, a `DataView`'s columns), else from the items' `[Bindable]` lookup, wrapping
+its `BindableMember`s. Windows Forms describes an item *type*; here the items describe themselves, so an empty
+list has no properties yet, and an item type is an array's element type, a generic list's type argument or the
+first item's type.
+
+Code that extends or watches the plumbing finds Windows Forms' hooks: a `BindingContext` subclass overrides
+`AddCore`, `RemoveCore`, `ClearCore` and `OnCollectionChanged` (`Add`, `Remove`, `Clear` call them, and
+`CollectionChanged` is raised, where Windows Forms throws on subscribing), `BindingContext.UpdateBinding` moves a
+binding to another context's currency; a `BindingsCollection` (a control's or a currency's) runs `AddCore`,
+`RemoveCore` and `ClearCore` between `CollectionChanging` and `CollectionChanged`; a project's own currency derives
+from `BindingManagerBase` (`onCurrentChangedHandler` and `onPositionChangedHandler` back the events,
+`UpdateIsBinding` is its to write); a `CurrencyManager` raises `ItemChanged`, `ListChanged` (in
+System.ComponentModel's terms) and `MetaDataChanged` (`ResetBindings(true)`), and keeps `listposition` and
+`finalType` for a derived class; a `BindingNavigator` holds its refresh back between `BeginInit` and `EndInit`,
+and `OnRefreshItems()` runs `RefreshItemsCore` before the `RefreshItems` event.
+
+A strip item is a bindable component too (`IBindableComponent`, as in Windows Forms):
+`saveButton.DataBindings.Add("Enabled", document, "IsDirty")`. It binds `Text`, `Enabled`, `Visible`, `Tag`,
+`BackColor`, `ForeColor`, `Image`, `ToolTipText`, `Checked`/`CheckState` (buttons and menu items),
+`SelectedIndex`/`SelectedItem` (`ToolStripComboBox`) and `Value` (`ToolStripProgressBarItem`) by name, and follows
+the `BindingContext` of its strip (a drop-down's items that of the owning item, a `ContextMenuStrip`'s items one of the menu's own, which can be set to the form's); as in Windows Forms it is never
+validated, so `OnValidation` writes back only through `WriteValue`.
 
 ## Worked example
 
@@ -423,8 +508,8 @@ Application.Run(new CounterForm());
 **Lambdas everywhere.** Every binding/configuration surface — the `Bind` sugar, column
 value/image/style selectors, read-only predicates, display-text/tooltip providers — accepts plain
 `Func<>`/`Action<>` lambdas, never string member names and never `Expression<>` trees (interpreted
-under NativeAOT). The WinForms string API (`DataBindings.Add("Text", vm, "Name")`) is a permanent
-non-goal — it needs reflection.
+under NativeAOT). The WinForms string API (`DataBindings.Add("Text", vm, "Name")`) is there for ported
+code, and resolves its names through `[Bindable]` or compiled members, never through reflection.
 
 Planned, not yet implemented — tracked box-by-box in `docs/PRD.md` §3 and §6:
 

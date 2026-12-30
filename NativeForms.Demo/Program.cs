@@ -60,6 +60,11 @@ if (followIndex >= 0 && followIndex + 2 < args.Length) {
 }
 
 var shooting = Array.IndexOf(args, "--shoot") >= 0;
+
+// Animated images hold their first frame while the gallery is photographed: a spinner otherwise shows
+// whichever frame the capture happened to catch, and the docs would get a new picture every run.
+if (shooting || Autopilot.Enabled)
+  AnimationClock.Instance.Suspended = true;
 var shootFailures = 0;
 var shootShots = 0;
 
@@ -98,12 +103,22 @@ if (shooting) {
 if (measureStartup)
   Console.WriteLine($"  phase backends-registered: {startup.Elapsed.TotalMilliseconds:F1} ms");
 
-// --a11y-tree FILE --a11y-case NAME writes the NSAccessibility tree of one accessibility test case
-// shown as the only window, then exits (macOS only; see the gallery variant below).
-var caseIndex = Array.IndexOf(args, "--a11y-case");
-var treeIndex = Array.IndexOf(args, "--a11y-tree");
-if (caseIndex >= 0 && caseIndex + 1 < args.Length && treeIndex >= 0 && treeIndex + 1 < args.Length)
-  return AccessibilityTree.DumpCase(args[caseIndex + 1], args[treeIndex + 1]);
+// --a11y-show NAME shows a window for an accessibility client in another process; AccessibilityTreeTests is that client on macOS.
+var showIndex = Array.IndexOf(args, "--a11y-show");
+if (showIndex >= 0 && showIndex + 1 < args.Length)
+  return AccessibilityTree.Show(args[showIndex + 1]);
+
+// --runtime-check FILE uses the backend's runtime services from a running window and writes what works,
+// then exits. CocoaRuntimeServicesTests starts it on macOS.
+var runtimeIndex = Array.IndexOf(args, "--runtime-check");
+if (runtimeIndex >= 0 && runtimeIndex + 1 < args.Length)
+  return RuntimeCheck.Run(args[runtimeIndex + 1]);
+
+// --sibling-order FILE CONTAINER ORDER writes which of a container's overlapping children are on top, then
+// exits. SiblingOrderTests starts it.
+var orderIndex = Array.IndexOf(args, "--sibling-order");
+if (orderIndex >= 0 && orderIndex + 3 < args.Length)
+  return SiblingOrder.Run(args[orderIndex + 1], args[orderIndex + 2], Enum.Parse<ContainerChildOrder>(args[orderIndex + 3]));
 
 // --measure-startup-minimal isolates the toolkit's cold floor from the gallery's construction cost:
 // a bare one-label window instead of the whole tabbed showcase.
@@ -112,12 +127,6 @@ Form form = minimalStartup
     : new MainForm();
 if (!minimalStartup)
   Autopilot.Attach((MainForm)form);
-
-// --a11y-tree FILE writes the NSAccessibility tree of every gallery page, then exits. macOS only:
-// AccessibilityTreeTests starts it there, because AppKit answers only on the main thread and a test
-// runner's thread is not that.
-if (!minimalStartup && treeIndex >= 0 && treeIndex + 1 < args.Length)
-  return AccessibilityTree.Dump((MainForm)form, args[treeIndex + 1]);
 
 // --page N opens the gallery on its Nth tab — a still frame for a real screen grab, which (unlike the
 // in-process shot) shows stock controls exactly as the desktop composes them.
@@ -293,6 +302,12 @@ if (shooting) {
       if (Shoot.Appearance is { } appearance)
         Note("  " + appearance);
 
+      if (pages is not null && (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())) {
+        Shoot.WheelScroll(form, Note, ref shootFailures);
+        Shoot.HostedDropDown(form, Note, ref shootFailures);
+        Shoot.DialogKeys(form, Note, ref shootFailures);
+      }
+
       // Last of the lot, and after the shutter has stopped. It is the only check here that
       // nests a message loop inside this one — a second shutter tick arriving mid-dialog would
       // photograph the wrong window — and the only one whose failure mode is a wait rather than
@@ -304,6 +319,9 @@ if (shooting) {
         Note("  modal dialog: showing one, which blocks until it closes itself");
         if (Shoot.Modal() is { } modal)
           Note("  " + modal);
+
+        Note("  " + Shoot.RefusedSessionEnd(form, ref shootFailures));
+        Shoot.OwnedDialogs(form, Note, ref shootFailures);
       }
 
       // Say what was actually exercised, not just that nothing complained: a run that injected
@@ -319,9 +337,19 @@ if (shooting) {
           ? $"shoot: {page} page(s), every check passed{injected}"
           : $"shoot: {shootFailures} check(s) failed across {page} page(s){injected}");
 
+      // AppKit ends the process itself once every form agreed, with exit code 0: only for a run that passed.
+      if (OperatingSystem.IsMacOS() && shootFailures == 0) {
+        Shoot.EndSession(form, Note);
+        ++shootFailures;
+        Note("session end: FAILED, the application is still running after it agreed");
+      }
+
       form.Close();
     }
   };
+
+  if (pages is not null && (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()))
+    Shoot.ApplicationExits(Note, ref shootFailures);
 
   Note("gallery constructed, waiting for the window");
 }

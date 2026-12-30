@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// owning <see cref="WindowPeer"/> parents the peer through <see cref="CreateChildHandle"/>, at which
 /// point the buffered state captured by <see cref="Win32ControlPeer"/> is flushed onto it.
 /// </summary>
-internal abstract partial class Win32ChildPeer : Win32ControlPeer {
+internal abstract partial class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPeer, IWindowMessageDefault {
   /// <summary>The subclass identity — one per peer class is enough, the HWND disambiguates.</summary>
   private const nuint _PointerSubclassId = 1;
 
@@ -19,6 +19,9 @@ internal abstract partial class Win32ChildPeer : Win32ControlPeer {
 
   /// <summary>The HMENU control id this peer was created with, for <see cref="RecreateHandle"/>.</summary>
   private int _controlId;
+
+  /// <summary>Whether the window is created with <c>WS_EX_LAYOUTRTL</c>; see <see cref="SetRightToLeftLayout"/>.</summary>
+  private bool _layoutRtl;
 
   /// <summary>
   /// The subclassed windows and the peers behind them, keyed by HWND.
@@ -32,6 +35,9 @@ internal abstract partial class Win32ChildPeer : Win32ControlPeer {
   /// now.
   /// </remarks>
   private static readonly ConcurrentDictionary<nint, Win32ChildPeer> _pointerPeers = new();
+
+  /// <summary>Whether the window belongs to a peer that offers its keys to the core: every one but the browser, which keeps them.</summary>
+  private protected static bool OffersKeys(nint hwnd) => _pointerPeers.TryGetValue(hwnd, out var peer) && peer is not WebViewPeer;
 
   /// <summary>Whether leave tracking is currently armed, so it is re-armed once per crossing.</summary>
   private bool _leaveTracked;
@@ -56,7 +62,7 @@ internal abstract partial class Win32ChildPeer : Win32ControlPeer {
     // painted over, so what is seen on top is what the clicks reach (#138).
     var style = NativeMethods.WS_CHILD | NativeMethods.WS_VISIBLE | NativeMethods.WS_CLIPSIBLINGS | ExtraStyle;
     Handle = NativeMethods.CreateWindowExW(
-        0,
+        _layoutRtl ? NativeMethods.WS_EX_LAYOUTRTL : 0,
         WindowClass,
         string.Empty,
         style,
@@ -68,9 +74,39 @@ internal abstract partial class Win32ChildPeer : Win32ControlPeer {
         controlId,
         NativeMethods.GetModuleHandleW(null),
         0);
+    this.Host?.RequestArrange(); // Windows creates it under its siblings
 
     this.InstallPointerSubclass();
     FlushState();
+  }
+
+  /// <summary>The peer the window is a child of, which stacks its children (<see cref="Win32SiblingOrder"/>).</summary>
+  internal Win32ControlPeer? Host { get; set; }
+
+  /// <summary>Moves the window right below <paramref name="sibling"/>, or on top of all siblings for 0.</summary>
+  internal void PlaceBelow(nint sibling)
+      => NativeMethods.SetWindowPos(Handle, sibling, 0, 0, 0, 0, NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <c>WS_EX_LAYOUTRTL</c> mirrors the common control itself — a progress bar fills from the right, a
+  /// trackbar's minimum moves to the right end — and is applied to a live window by rewriting its
+  /// extended style and repainting it; a window created later (or rebuilt) gets it at creation.
+  /// </remarks>
+  public void SetRightToLeftLayout(bool mirrored) {
+    if (_layoutRtl == mirrored)
+      return;
+
+    _layoutRtl = mirrored;
+    if (Handle == 0)
+      return;
+
+    var exStyle = (uint)NativeMethods.GetWindowLongPtrW(Handle, NativeMethods.GWL_EXSTYLE);
+    exStyle = mirrored ? exStyle | NativeMethods.WS_EX_LAYOUTRTL : exStyle & ~NativeMethods.WS_EX_LAYOUTRTL;
+    NativeMethods.SetWindowLongPtrW(Handle, NativeMethods.GWL_EXSTYLE, (nint)exStyle);
+    unsafe {
+      NativeMethods.InvalidateRect(Handle, null, true);
+    }
   }
 
   /// <summary>
@@ -99,14 +135,34 @@ internal abstract partial class Win32ChildPeer : Win32ControlPeer {
   }
 
   /// <summary>
-  /// The subclass procedure: observes the pointer messages, then always defers. Static and
-  /// <see cref="UnmanagedCallersOnlyAttribute"/> so COMCTL32 can call it through a function
-  /// pointer, with the peer found by HWND rather than through a captured closure or a handle in the
-  /// reference data — a window the map does not know is simply passed straight on.
+  /// The subclass procedure: offers every message to the control's <c>WndProc</c>, whose <c>base.WndProc</c> runs
+  /// <see cref="DefaultHandling"/>. Static and <see cref="UnmanagedCallersOnlyAttribute"/>
+  /// so COMCTL32 can call it through a function pointer, with the peer found by HWND rather than through a captured
+  /// closure or a handle in the reference data — a window the map does not know is simply passed straight on.
   /// </summary>
   [UnmanagedCallersOnly]
   private static nint PointerSubclassProc(nint hwnd, uint msg, nint wParam, nint lParam, nuint id, nint refData) {
-    if (_pointerPeers.TryGetValue(hwnd, out var peer))
+    try {
+      _pointerPeers.TryGetValue(hwnd, out var peer);
+      if (peer?.Owner is not { } owner)
+        return DefaultHandling(peer, hwnd, msg, wParam, lParam);
+
+      var m = Message.Create(hwnd, (int)msg, wParam, lParam);
+      Control.OfferWindowMessage(owner, ref m, peer);
+      return m.Result;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
+  }
+
+  /// <summary>
+  /// The toolkit's handling of a native control's message: observes the pointer messages and offers the keys and
+  /// context menu to the control, then defers to the stock control.
+  /// </summary>
+  private static nint DefaultHandling(Win32ChildPeer? peer, nint hwnd, uint msg, nint wParam, nint lParam) {
+    if (peer is not null)
       switch (msg) {
         case NativeMethods.WM_MOUSEMOVE:
           peer.OnPointerMoveMessage(lParam);
@@ -121,19 +177,108 @@ internal abstract partial class Win32ChildPeer : Win32ControlPeer {
           if (peer.OnContextMenu(lParam))
             return 0;
           break;
+        case NativeMethods.WM_KEYDOWN or NativeMethods.WM_SYSKEYDOWN:
+          if (peer.OnKeyDownMessage(wParam))
+            return 0;
+          break;
+        case NativeMethods.WM_CHAR:
+        case _WM_SYSCHAR when peer is not TextBoxPeer: // WinForms raises KeyPress for an Alt chord too
+          // The stock control types what the peer leaves in wParam, or nothing.
+          if (!peer.OnCharMessage(ref wParam))
+            return 0;
+          break;
+        case NativeMethods.WM_KEYUP or NativeMethods.WM_SYSKEYUP:
+          if (peer.OnKeyUpMessage(wParam))
+            return 0;
+          break;
+        case NativeMethods.WM_SETFOCUS or NativeMethods.WM_KILLFOCUS when peer.ReportsFocusItself && !peer.IsRebuilding:
+          var result = peer.PassToStock(hwnd, msg, wParam, lParam);
+          if (msg == NativeMethods.WM_SETFOCUS)
+            peer.RaiseGotFocus();
+          else
+            peer.RaiseLostFocus();
+          return result;
         default:
           break;
       }
 
-    return NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
+    return peer?.PassToStock(hwnd, msg, wParam, lParam) ?? NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
   }
+
+  /// <summary>Gives the stock control a message the toolkit has seen; a peer overrides it to change what the control makes of one.</summary>
+  private protected virtual nint PassToStock(nint hwnd, uint msg, nint wParam, nint lParam)
+    => NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
+
+  /// <summary><c>base.WndProc</c> runs the toolkit's handling and the stock control's; <c>DefWndProc</c> only the latter.</summary>
+  nint IWindowMessageDefault.RunDefault(in Message m, bool platformOnly)
+    => platformOnly
+        ? NativeMethods.DefSubclassProc(m.HWnd, (uint)m.Msg, m.WParam, m.LParam)
+        : DefaultHandling(this, m.HWnd, (uint)m.Msg, m.WParam, m.LParam);
+
+  /// <summary>
+  /// Whether the focus is read off <c>WM_SETFOCUS</c> and <c>WM_KILLFOCUS</c>, for a class that has no
+  /// <c>WM_COMMAND</c> notification for it (a trackbar, a link).
+  /// </summary>
+  private protected virtual bool ReportsFocusItself => false;
+
+  /// <summary>
+  /// Offers a <c>WM_KEYDOWN</c> (<c>WM_SYSKEYDOWN</c> with Alt) to the core before the stock control sees it;
+  /// <see langword="true"/> swallows it. No dialog manager runs here, so without this a stock control keeps Tab, Enter
+  /// and Escape to itself (#1061). A peer with a key route of its own overrides it.
+  /// </summary>
+  private protected virtual bool OnKeyDownMessage(nint virtualKey) {
+    if (this.Owner is not { } owner)
+      return false;
+
+    var e = new KeyEventArgs((Keys)(int)virtualKey, Win32CanvasPeer.CurrentModifiers());
+    var handled = owner.OfferWidgetKey(e);
+    if (e.SuppressKeyPress)
+      this.DiscardQueuedCharacter();
+    return handled;
+  }
+
+  /// <summary>
+  /// Takes the character of the key being handled back out of the queue: <c>TranslateMessage</c> put its
+  /// <c>WM_CHAR</c> there before the key reached the core, and WinForms never dispatches a key its preprocessing took.
+  /// </summary>
+  private protected void DiscardQueuedCharacter() {
+    if (Handle == 0)
+      return;
+
+    RuntimeNative.PeekMessageW(out _, Handle, NativeMethods.WM_CHAR, NativeMethods.WM_CHAR, RuntimeNative.PM_REMOVE);
+    RuntimeNative.PeekMessageW(out _, Handle, _WM_SYSCHAR, _WM_SYSCHAR, RuntimeNative.PM_REMOVE);
+  }
+
+  /// <summary>The character of an Alt chord, queued after its <c>WM_SYSKEYDOWN</c>.</summary>
+  private const uint _WM_SYSCHAR = 0x0106;
+
+  /// <summary>
+  /// Offers a <c>WM_CHAR</c> to the core before the stock control types it: <see langword="false"/> swallows it, and
+  /// a character written back to <paramref name="character"/> is typed instead (#1075).
+  /// </summary>
+  private protected virtual bool OnCharMessage(ref nint character) {
+    if (this.Owner is not { } owner)
+      return true;
+
+    var typed = (char)character;
+    var handled = owner.OfferWidgetCharacter(ref typed);
+    character = typed;
+    return !handled;
+  }
+
+  /// <summary>
+  /// Offers a <c>WM_KEYUP</c> (<c>WM_SYSKEYUP</c> with Alt) to the core before the stock control sees it; returning
+  /// <see langword="true"/> swallows it (#1075).
+  /// </summary>
+  private protected virtual bool OnKeyUpMessage(nint virtualKey)
+    => this.Owner is { } owner && owner.OfferWidgetKeyUp(new((Keys)(int)virtualKey, Win32CanvasPeer.CurrentModifiers()));
 
   /// <summary>
   /// Turns a <c>WM_CONTEXTMENU</c> into a client-space context-menu request: the cursor position for a
   /// right-click, or the control's centre when the Menu/Shift+F10 key raised it (<paramref name="lParam"/>
   /// is -1). Returns whether the core opened a menu, so the caller can suppress the default one.
   /// </summary>
-  private bool OnContextMenu(nint lParam) {
+  private protected bool OnContextMenu(nint lParam) {
     if (!this.HasContextMenuListener)
       return false;
 
@@ -180,17 +325,30 @@ internal abstract partial class Win32ChildPeer : Win32ControlPeer {
 
   /// <summary>
   /// Rebuilds the HWND with the current style bits. Several stock controls read their style only at
-  /// creation (<c>BS_DEFPUSHBUTTON</c>, <c>PBS_MARQUEE</c>, <c>TBS_VERT</c>), so changing one means
-  /// making a new window; buffered state is re-flushed by creation.
+  /// creation (<c>BS_BITMAP</c>, <c>PBS_MARQUEE</c>, <c>TBS_VERT</c>), so changing one means
+  /// making a new window; buffered state is re-flushed by creation, and the new window takes the focus
+  /// over from the old one before that goes.
   /// </summary>
   private protected void RecreateHandle() {
     if (Handle == 0)
       return;
 
-    NativeMethods.DestroyWindow(Handle);
-    Handle = 0;
-    this.CreateChildHandle(_parent, _controlId);
+    var old = Handle;
+    var focused = NativeMethods.GetFocus() == old;
+    this.IsRebuilding = true;
+    try {
+      this.CreateChildHandle(_parent, _controlId);
+      this.PlaceBelow(old);
+      if (focused)
+        NativeMethods.SetFocus(Handle);
+      NativeMethods.DestroyWindow(old);
+    } finally {
+      this.IsRebuilding = false;
+    }
   }
+
+  /// <summary>Whether <see cref="RecreateHandle"/> is moving the focus between the two windows, which nobody else did.</summary>
+  private protected bool IsRebuilding { get; private set; }
 
   /// <summary>
   /// Handles a <c>WM_COMMAND</c> notification addressed to this control. The base implementation does
@@ -219,4 +377,13 @@ internal abstract partial class Win32ChildPeer : Win32ControlPeer {
   /// implementation does nothing; controls with structured notifications (rich edits) override it.
   /// </summary>
   internal virtual void OnNotify(int code, nint lParam) { }
+
+  /// <summary>
+  /// A <c>WM_NOTIFY</c> whose answer matters — a rich edit's <c>EN_PROTECTED</c> is refused by a nonzero one.
+  /// The default passes it to <see cref="OnNotify"/> and answers 0.
+  /// </summary>
+  internal virtual nint OnNotifyWithResult(int code, nint lParam) {
+    this.OnNotify(code, lParam);
+    return 0;
+  }
 }

@@ -29,6 +29,13 @@ public sealed class Timer : Component {
   /// <summary>Creates a timer bound to whatever backend the application runs on.</summary>
   public Timer() { }
 
+  /// <summary>Creates a stopped timer that <paramref name="container"/> disposes along with itself.</summary>
+  /// <param name="container">The owner, such as a form's <c>components</c>.</param>
+  public Timer(IContainer container) : this() {
+    ArgumentNullException.ThrowIfNull(container);
+    container.Add(this);
+  }
+
   /// <summary>Creates a timer against an explicit backend. Intended for tests.</summary>
   internal Timer(IPlatformBackend backend) {
     ArgumentNullException.ThrowIfNull(backend);
@@ -140,6 +147,12 @@ public sealed class Timer : Component {
     }
   }
 
-  /// <summary>Forwards a native tick to <see cref="Tick"/> subscribers; allocation-free.</summary>
-  private void OnPeerTick(object? sender, EventArgs e) => Tick?.Invoke(this, EventArgs.Empty);
+  /// <summary>Forwards a native tick to <see cref="Tick"/> subscribers; allocation-free. An exception goes to <see cref="Application.ThreadException"/> when somebody handles it there.</summary>
+  private void OnPeerTick(object? sender, EventArgs e) {
+    try {
+      Tick?.Invoke(this, EventArgs.Empty);
+    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+      Application.OnThreadException(exception);
+    }
+  }
 }

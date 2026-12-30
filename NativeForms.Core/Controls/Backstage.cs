@@ -1,12 +1,13 @@
 using System.Collections.ObjectModel;
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
 /// <summary>An entry of a <see cref="Backstage"/>'s command list: a <see cref="BackstageCommand"/> or a
 /// <see cref="BackstagePage"/>.</summary>
-public abstract class BackstageItem {
+public abstract partial class BackstageItem {
   internal Backstage? Owner;
 
   /// <summary>The caption in the command list.</summary>
@@ -29,7 +30,7 @@ public abstract class BackstageItem {
 }
 
 /// <summary>A command of a <see cref="Backstage"/> — Save, Print, Close — that raises <see cref="Click"/>.</summary>
-public sealed class BackstageCommand : BackstageItem {
+public sealed partial class BackstageCommand : BackstageItem {
   /// <summary>Creates a command with the given caption.</summary>
   public BackstageCommand(string text) => this.Text = text;
 
@@ -50,7 +51,7 @@ public sealed class BackstageCommand : BackstageItem {
 /// A page of a <see cref="Backstage"/> — Open, Recent, Settings, About — that shows its
 /// <see cref="Content"/> to the right of the command list while selected.
 /// </summary>
-public sealed class BackstagePage : BackstageItem {
+public sealed partial class BackstagePage : BackstageItem {
   /// <summary>Creates a page with the given caption and content.</summary>
   public BackstagePage(string text, Control? content = null) {
     this.Text = text;
@@ -65,13 +66,13 @@ public sealed class BackstagePage : BackstageItem {
 }
 
 /// <summary>The page a <see cref="Backstage.PageSelected"/> event is about.</summary>
-public sealed class BackstagePageEventArgs(BackstagePage page) : EventArgs {
+public sealed partial class BackstagePageEventArgs(BackstagePage page) : EventArgs {
   /// <summary>The page now shown.</summary>
   public BackstagePage Page { get; } = page;
 }
 
 /// <summary>The entries of a <see cref="Backstage"/>, in command-list order.</summary>
-public sealed class BackstageItemCollection : Collection<BackstageItem> {
+public sealed partial class BackstageItemCollection : Collection<BackstageItem> {
   private readonly Backstage _owner;
 
   internal BackstageItemCollection(Backstage owner) => _owner = owner;
@@ -129,7 +130,8 @@ public sealed class BackstageItemCollection : Collection<BackstageItem> {
 /// whatever controls the application hands it, native widgets included.
 /// </para>
 /// </remarks>
-public class Backstage : OwnerDrawnControl {
+[DesignerCategory("Menus and navigation")]
+public partial class Backstage : OwnerDrawnControl {
   private const int _ListWidth = 180;
   private const int _RowPadding = 12;
   private const int _ContentMargin = 24;
@@ -455,7 +457,7 @@ public class Backstage : OwnerDrawnControl {
         g.DrawText(item!.Text, font, color, new Rectangle(padding, bounds.Y, Math.Max(0, listWidth - (2 * padding)), rowHeight), ContentAlignment.MiddleLeft);
 
       if (row == _focusRow && this.Focused)
-        g.DrawRectangle(selected ? theme.Accent : theme.SelectionText, new Rectangle(bounds.X + 2, bounds.Y + 2, bounds.Width - 5, bounds.Height - 5));
+        g.DrawRectangle(selected ? theme.Accent : theme.SelectionText, new Rectangle(bounds.X + 2, bounds.Y + 2, bounds.Width - 4, bounds.Height - 4));
     }
 
     if (this.SelectedPage is { } page) {

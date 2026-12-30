@@ -12,7 +12,11 @@ namespace Hawkynt.NativeForms;
 /// arbitrary objects; their text and icon are produced by reflection-free selector delegates, so
 /// binding stays trim/AOT-safe.
 /// </summary>
-public class ListBox : OwnerDrawnControl {
+[DesignerCategory("Common controls")]
+public partial class ListBox : ListControl {
+  /// <summary>The Windows Forms default of 120×96.</summary>
+  protected override Size DefaultSize => new(120, 96);
+
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.List;
 
@@ -37,22 +41,34 @@ public class ListBox : OwnerDrawnControl {
   private protected override bool UsesFieldColors => true;
 
   /// <summary>Creates a list box.</summary>
-  public ListBox() {
-    this.Items = new();
-    this.Items.ListChanged += this.OnItemsListChanged;
-  }
-
-  /// <summary>The items shown. Mutating this collection repaints the control.</summary>
-  public ObservableList<object?> Items { get; }
+  public ListBox() => this.Items.ListChanged += this.OnItemsListChanged;
 
   /// <summary>Produces the display text for an item. Defaults to <c>ToString()</c>.</summary>
-  public Func<object?, string> DisplaySelector {
+  public override Func<object?, string> DisplaySelector {
     get => field;
     set {
       field = value ?? (static item => item?.ToString() ?? string.Empty);
+      var resorted = false;
+      if (_extras is { } extras) {
+        extras.WidestRow = -1;
+        if (extras.Sorted) {
+          this.SortItems(); // the order is by display text, so new text is a new order
+          resorted = true;
+        }
+      }
+
+      if (_native is { } peer && !resorted)
+        this.PushNativeItems(peer); // the widget shows its own copy of the texts
+
       this.Invalidate();
     }
   } = static item => item?.ToString() ?? string.Empty;
+
+  /// <inheritdoc/>
+  internal override bool ItemsSorted => this.Sorted;
+
+  /// <inheritdoc/>
+  protected override bool AllowSelection => this.SelectionMode != SelectionMode.None;
 
   /// <summary>Optional selector producing an icon for an item; <see langword="null"/> for none.</summary>
   public Func<object?, IImage?>? ImageSelector {
@@ -62,16 +78,26 @@ public class ListBox : OwnerDrawnControl {
         return;
 
       field = value;
+      if (_extras is { } extras)
+        extras.WidestRow = -1;
+
       this.ReconsiderPromotion(); // per-item icons are what a stock list cannot show
       this.Invalidate();
     }
   }
 
-  /// <summary>The pixel height of a row. Defaults to the theme row height.</summary>
-  public int ItemHeight {
+  /// <summary>
+  /// The pixel height of a row. Defaults to the theme row height. In a
+  /// <see cref="DrawMode.OwnerDrawVariable"/> list it is the height <see cref="MeasureItem"/> starts
+  /// from, so changing it measures every item again.
+  /// </summary>
+  public virtual int ItemHeight {
     get => _itemHeight ?? this.Theme.RowHeight;
     set {
       _itemHeight = Math.Max(1, value);
+      _extras?.Heights?.Reset(this.Items.Count);
+      if (_extras is { } extras)
+        extras.WidestRow = -1;
       this.ReconsiderPromotion(); // a stock list lays rows out at its own height
       this.Invalidate();
     }
@@ -94,7 +120,7 @@ public class ListBox : OwnerDrawnControl {
   /// The first selected index, or -1 for none. Setting it replaces the whole selection with the
   /// one item (in <see cref="SelectionMode.None"/> it only moves the caret).
   /// </summary>
-  public int SelectedIndex {
+  public override int SelectedIndex {
     get => _selectedIndices.Count > 0 ? _selectedIndices[0] : -1;
     set {
       var clamped = value < -1 || value >= this.Items.Count ? -1 : value;
@@ -111,11 +137,13 @@ public class ListBox : OwnerDrawnControl {
     }
   }
 
-  /// <summary>The selected row indices, sorted ascending. Empty for none.</summary>
-  public IReadOnlyList<int> SelectedIndices => _selectedIndices;
+  /// <summary>The selected row indices, sorted ascending; empty for none. <c>Add</c>, <c>Remove</c> and
+  /// <c>Clear</c> select and deselect rows, as WinForms' <c>SelectedIndexCollection</c>.</summary>
+  public SelectedIndexCollection SelectedIndices => this.SelectedItems.Indices;
 
-  /// <summary>The selected items, in index order. A live view over <see cref="SelectedIndices"/>.</summary>
-  public IReadOnlyList<object?> SelectedItems => field ??= new SelectedItemList(this);
+  /// <summary>The selected items, in index order; a live view over <see cref="SelectedIndices"/>. <c>Add</c>,
+  /// <c>Remove</c> and <c>Clear</c> select and deselect them, as WinForms' <c>SelectedObjectCollection</c>.</summary>
+  public SelectedObjectCollection SelectedItems => field ??= new(this);
 
   /// <summary>The first selected item, or <see langword="null"/>.</summary>
   public object? SelectedItem {
@@ -131,8 +159,68 @@ public class ListBox : OwnerDrawnControl {
   /// <remarks>A promoted list has one selection and one caret, and the platform keeps them together.</remarks>
   public int FocusedIndex => _native is null ? _focusedIndex : this.SelectedIndex;
 
-  /// <summary>The index of the first visible row (scroll position).</summary>
-  public int TopIndex => _native is { } peer ? peer.GetTopIndex() : _topIndex;
+  /// <summary>
+  /// The index of the first visible row (scroll position); in a <see cref="MultiColumn"/> list the first item of the
+  /// first visible column. Setting it scrolls there, as far as the rows reach: the last row stays at the bottom.
+  /// Set before the list is shown, it opens scrolled there.
+  /// </summary>
+  public int TopIndex {
+    get => _native is { } peer ? peer.GetTopIndex() : _topIndex;
+    set {
+      value = Math.Max(0, value);
+      if (_native is { } peer) {
+        peer.SetTopIndex(value);
+        return;
+      }
+
+      _topIndex = value;
+      if (!this.IsRealized)
+        return;
+
+      this.ClampScroll();
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>What <see cref="FindString(string?)"/> and <see cref="FindStringExact(string?)"/> return when no item matches.</summary>
+  public const int NoMatches = -1;
+
+  /// <summary>
+  /// The index of the first item whose display text starts with <paramref name="s"/>, compared without regard to
+  /// case; <see cref="NoMatches"/> when none does or <paramref name="s"/> is <see langword="null"/>.
+  /// </summary>
+  public int FindString(string? s) => this.FindString(s, -1);
+
+  /// <summary>
+  /// The index of the first item after <paramref name="startIndex"/> whose display text starts with
+  /// <paramref name="s"/>, compared without regard to case. The search wraps past the last item to the first and
+  /// ends at <paramref name="startIndex"/>; -1 starts at the top.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The list has items and <paramref name="startIndex"/> is below -1 or not below their count.</exception>
+  public int FindString(string? s, int startIndex) => this.FindItem(s, startIndex, exact: false);
+
+  /// <summary>
+  /// The index of the first item whose display text is <paramref name="s"/>, compared without regard to case;
+  /// <see cref="NoMatches"/> when none is or <paramref name="s"/> is <see langword="null"/>.
+  /// </summary>
+  public int FindStringExact(string? s) => this.FindStringExact(s, -1);
+
+  /// <summary>
+  /// The index of the first item after <paramref name="startIndex"/> whose display text is <paramref name="s"/>,
+  /// compared without regard to case, wrapping like <see cref="FindString(string?, int)"/>.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The list has items and <paramref name="startIndex"/> is below -1 or not below their count.</exception>
+  public int FindStringExact(string? s, int startIndex) => this.FindItem(s, startIndex, exact: true);
+
+  /// <summary>
+  /// Opens a batch of <see cref="ListControl.Items"/> changes. The list repaints at the next frame however many
+  /// items changed in between, so there is nothing to hold back; the pair is there so a batch reads the same as in
+  /// WinForms.
+  /// </summary>
+  public void BeginUpdate() { }
+
+  /// <summary>Closes a batch opened by <see cref="BeginUpdate"/>.</summary>
+  public void EndUpdate() { }
 
   private IListBoxPeer? _native;
   private bool? _nativeOffered;
@@ -144,7 +232,9 @@ public class ListBox : OwnerDrawnControl {
   /// <summary>
   /// Whether the current property values are all expressible by a platform list. A stock list shows
   /// rows of plain text at its own row height and carries one selection, so per-item icons, a custom
-  /// <see cref="ItemHeight"/> and every multi-selection mode keep the painter.
+  /// <see cref="ItemHeight"/>, every multi-selection mode, owner drawing (<see cref="DrawMode"/>), columns,
+  /// a horizontal or always-visible scroll bar, partial rows, unexpanded tabs and a missing border keep
+  /// the painter.
   /// </summary>
   /// <remarks>
   /// A subclass that paints anything of its own into a row — a check box, a badge — must override this
@@ -154,7 +244,8 @@ public class ListBox : OwnerDrawnControl {
   private protected virtual bool IsNativeEligible
       => this.SelectionMode == SelectionMode.One
       && this.ImageSelector is null
-      && _itemHeight is null;
+      && _itemHeight is null
+      && this.AppearanceIsNativeEligible;
 
   /// <summary>What <see cref="IsNativeWidget"/> would be if the peer were built right now.</summary>
   private bool WouldBeNative
@@ -168,6 +259,8 @@ public class ListBox : OwnerDrawnControl {
       if (offered is { } peer) {
         _native = peer;
         this.PushNativeItems(peer);
+        if (_topIndex > 0)
+          peer.SetTopIndex(_topIndex);
         peer.SelectionChanged += this.OnNativeSelectionChanged;
         peer.ItemActivated += this.OnNativeItemActivated;
         return peer;
@@ -251,32 +344,22 @@ public class ListBox : OwnerDrawnControl {
       this.Items.Add(item);
   }
 
-  /// <summary>Replaces the items from any sequence (one-way binding convenience).</summary>
-  public IEnumerable? DataSource {
-    set {
-      this.Items.Clear();
-      if (value is null)
-        return;
-
-      foreach (var item in value)
-        this.Items.Add(item);
-    }
-  }
-
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
-  /// <summary>The number of fully visible rows.</summary>
-  protected int VisibleRowCount => Math.Max(1, this.Height / this.ItemHeight);
-
-  /// <summary>Whether the list is showing a scrollbar of its own, which only an unpromoted one does.</summary>
-  private bool HasScrollBar => _native is null && RowScrollBar.IsNeeded(this.Items.Count, this.VisibleRowCount);
+  /// <summary>The number of fully visible rows below <see cref="TopIndex"/>; for a
+  /// <see cref="MultiColumn"/> list, the items of the fully visible columns.</summary>
+  protected int VisibleRowCount {
+    get {
+      var layout = this.ComputeLayout();
+      return layout.MultiColumn
+          ? layout.RowsPerColumn * layout.VisibleColumns
+          : this.RowsFitting(_topIndex, layout.ClientHeight);
+    }
+  }
 
   /// <summary>The width the rows have, which is the control's less whatever the bar takes.</summary>
-  protected int ContentWidth
-      => this.Width - (this.HasScrollBar ? this.Theme.ScrollBarSize : 0);
-
-  private Rectangle ScrollBarStrip => RowScrollBar.StripOf(this.Theme, this.Width, 0, this.Height);
+  protected int ContentWidth => this.ComputeLayout().ClientWidth;
 
   /// <summary>Whether the row at the given index is selected.</summary>
   public bool GetSelected(int index) => _selectedIndices.BinarySearch(index) >= 0;
@@ -315,26 +398,60 @@ public class ListBox : OwnerDrawnControl {
     if (_native is { } peer)
       return peer.IndexFromPoint(x, y);
 
-    // A press on the bar is not a press on the row behind it.
-    if (this.HasScrollBar && x >= this.ContentWidth)
+    // A press on a bar is not a press on the row behind it.
+    var layout = this.ComputeLayout();
+    if (x >= layout.ClientWidth || y >= layout.ClientHeight)
       return -1;
 
-    var row = _topIndex + (y / this.ItemHeight);
-    return row >= 0 && row < this.Items.Count ? row : -1;
+    var count = this.Items.Count;
+    if (layout.MultiColumn) {
+      var row = y / this.ItemHeight;
+      if (row >= layout.RowsPerColumn)
+        return -1;
+
+      var index = _topIndex + (x / this.EffectiveColumnWidth * layout.RowsPerColumn) + row;
+      return index < count ? index : -1;
+    }
+
+    this.EnsureMeasured(null);
+    var top = 0;
+    for (var i = _topIndex; i < count; ++i) {
+      top += this.RowHeightAt(i);
+      if (y < top)
+        return i;
+    }
+
+    return -1;
   }
 
   /// <summary>Raises <see cref="SelectedIndexChanged"/>.</summary>
-  protected virtual void OnSelectedIndexChanged(EventArgs e) => this.SelectedIndexChanged?.Invoke(this, e);
+  /// <remarks>Then <see cref="ListControl.SelectedValueChanged"/>, and a bound <see cref="BindingSource"/> moves along.</remarks>
+  protected override void OnSelectedIndexChanged(EventArgs e) {
+    this.SelectedIndexChanged?.Invoke(this, e);
+    base.OnSelectedIndexChanged(e);
+  }
 
   /// <summary>
-  /// Reacts to a mutation of <see cref="Items"/>: keeps the selection, caret and anchor pointing at
+  /// Reacts to a mutation of <see cref="ListControl.Items"/>: keeps the selection, caret and anchor pointing at
   /// the same items (pruning what vanished), clamps the scroll position and repaints. Subclasses
   /// override to keep parallel per-item state aligned, then call the base.
   /// </summary>
   protected virtual void OnItemsChanged(ListChangedEventArgs e) {
     var count = this.Items.Count;
     var changed = false;
+    this.ApplyToExtras(e);
     switch (e.ChangeType) {
+      case ListChangeType.Moved: {
+          // The same items stay selected; only their indices shift between the two ends of the move.
+          for (var i = 0; i < _selectedIndices.Count; ++i)
+            _selectedIndices[i] = MovedIndex(_selectedIndices[i], e.OldIndex, e.Index);
+
+          _selectedIndices.Sort();
+          _focusedIndex = MovedIndex(_focusedIndex, e.OldIndex, e.Index);
+          _anchorIndex = MovedIndex(_anchorIndex, e.OldIndex, e.Index);
+          break;
+        }
+
       case ListChangeType.Added: {
           var pos = _selectedIndices.BinarySearch(e.Index);
           for (var i = pos >= 0 ? pos : ~pos; i < _selectedIndices.Count; ++i)
@@ -389,8 +506,9 @@ public class ListBox : OwnerDrawnControl {
         }
     }
 
-    // The widget holds its own copy of the list, so any structural change re-sends it whole.
-    if (_native is { } peer)
+    // The widget holds its own copy of the list, so any structural change re-sends it whole — but a
+    // whole-list sort re-sends it once at the end rather than once per move.
+    if (_native is { } peer && _extras is not { Sorting: true })
       this.PushNativeItems(peer);
 
     this.ClampScroll();
@@ -399,30 +517,17 @@ public class ListBox : OwnerDrawnControl {
       this.OnSelectedIndexChanged(EventArgs.Empty);
   }
 
-  private void OnItemsListChanged(object? sender, ListChangedEventArgs e) => this.OnItemsChanged(e);
-
-  private void ClampScroll() {
-    var maxTop = Math.Max(0, this.Items.Count - this.VisibleRowCount);
-    _topIndex = Math.Clamp(_topIndex, 0, maxTop);
+  private void OnItemsListChanged(object? sender, ListChangedEventArgs e) {
+    this.OnItemsChanged(e);
+    this.PlaceSorted(e);
   }
 
-  /// <summary>Scrolls so the given index is visible.</summary>
-  public void EnsureVisible(int index) {
-    if (index < 0)
-      return;
-
-    if (_native is { } peer) {
-      peer.ScrollIntoView(index);
-      return;
-    }
-
-    if (index < _topIndex)
-      _topIndex = index;
-    else if (index >= _topIndex + this.VisibleRowCount)
-      _topIndex = index - this.VisibleRowCount + 1;
-
-    this.ClampScroll();
-  }
+  /// <summary>Where an index ends up when the item at <paramref name="from"/> moves to <paramref name="to"/>.</summary>
+  internal static int MovedIndex(int index, int from, int to)
+      => index == from ? to
+      : from < to && index > from && index <= to ? index - 1
+      : to < from && index >= to && index < from ? index + 1
+      : index;
 
   // --- Selection core: mutate the sorted index list, report whether anything changed ----------
 
@@ -482,17 +587,8 @@ public class ListBox : OwnerDrawnControl {
     if (e.Button != MouseButtons.Left)
       return;
 
-    if (this.HasScrollBar) {
-      var scrolled = _scrollBar.MouseDown(
-          this.Theme, this.ScrollBarStrip, this.Items.Count, this.VisibleRowCount, _topIndex, e.Location);
-
-      if (scrolled >= 0) {
-        _topIndex = scrolled;
-        this.ClampScroll();
-        this.Invalidate();
-        return;
-      }
-    }
+    if (_native is null && this.MouseDownOnBars(this.ComputeLayout(), e.Location))
+      return;
 
     var row = this.IndexFromPoint(e.X, e.Y);
     if (row < 0)
@@ -535,26 +631,62 @@ public class ListBox : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnMouseWheel(MouseEventArgs e) {
-    _topIndex -= Math.Sign(e.Delta) * 3;
+    // A multi-column list scrolls sideways, a column a notch, as its scroll bar does.
+    var layout = this.ComputeLayout();
+    if (layout.MultiColumn ? layout.Columns <= layout.VisibleColumns : this.MaxTopIndex(layout.ClientHeight) == 0) {
+      base.OnMouseWheel(e); // nothing to scroll here: the container's turn
+      return;
+    }
+
+    if (layout.MultiColumn)
+      _topIndex -= Math.Sign(e.Delta) * layout.RowsPerColumn;
+    else
+      _topIndex -= Math.Sign(e.Delta) * 3;
+
     this.ClampScroll();
     this.Invalidate();
   }
 
   /// <inheritdoc/>
   protected override void OnMouseMove(MouseEventArgs e) {
-    if (!_scrollBar.IsDragging)
-      return;
-
-    _topIndex = _scrollBar.Drag(this.ScrollBarStrip, this.Items.Count, this.VisibleRowCount, e.Y);
-    this.ClampScroll();
-    this.Invalidate();
+    if (_scrollBar.IsDragging) {
+      var layout = this.ComputeLayout();
+      var count = this.Items.Count;
+      _topIndex = _scrollBar.Drag(this.VerticalStrip(layout), count, count - this.MaxTopIndex(layout.ClientHeight), e.Y);
+      this.ClampScroll();
+      this.Invalidate();
+    } else if (_extras?.HorizontalBar is { IsDragging: true } bar) {
+      var layout = this.ComputeLayout();
+      var (units, visible, _) = this.HorizontalUnits(layout);
+      this.ScrollHorizontally(layout, bar.Drag(this.HorizontalStrip(layout), units, visible, e.X));
+    }
   }
 
   /// <inheritdoc/>
-  protected override void OnMouseUp(MouseEventArgs e) => _scrollBar.Release();
+  protected override void OnMouseUp(MouseEventArgs e) {
+    _scrollBar.Release();
+    _extras?.HorizontalBar?.Release();
+  }
+
+  /// <inheritdoc/>
+  protected override void OnGotFocus(EventArgs e) {
+    base.OnGotFocus(e);
+    if (this.IsOwnerDrawn)
+      this.Invalidate(); // the focused row's state changes
+  }
+
+  /// <inheritdoc/>
+  protected override void OnLostFocus(EventArgs e) {
+    base.OnLostFocus(e);
+    if (this.IsOwnerDrawn)
+      this.Invalidate();
+  }
 
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
+    if (e.IsWidgetKey)
+      return; // the platform widget moves its own selection
+
     var mode = this.SelectionMode;
     var count = this.Items.Count;
 
@@ -568,7 +700,10 @@ public class ListBox : OwnerDrawnControl {
       return;
     }
 
+    var columnStep = this.MultiColumn ? this.ComputeLayout().RowsPerColumn : 0;
     var target = e.KeyCode switch {
+      Keys.Right when columnStep > 0 => Math.Min(count - 1, _focusedIndex + columnStep),
+      Keys.Left when columnStep > 0 => Math.Max(0, _focusedIndex - columnStep),
       Keys.Down => Math.Min(count - 1, _focusedIndex + 1),
       Keys.Up => Math.Max(0, _focusedIndex - 1),
       Keys.Home => 0,
@@ -581,12 +716,30 @@ public class ListBox : OwnerDrawnControl {
       return;
 
     e.Handled = true;
-    if (target < 0 || target >= count)
+    if (target >= 0 && target < count)
+      this.MoveCaret(target, e.Shift);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>A letter moves to the next item starting with it, as in the native list; Space belongs to the toggle in
+  /// <see cref="SelectionMode.MultiSimple"/>.</remarks>
+  protected override void OnKeyPress(KeyPressEventArgs e) {
+    if (e.IsWidgetKey || char.IsControl(e.KeyChar) || e.KeyChar == ' ' && this.SelectionMode == SelectionMode.MultiSimple)
       return;
 
+    var target = this.FindLetter(e.KeyChar, _focusedIndex);
+    if (target < 0)
+      return;
+
+    e.Handled = true;
+    this.MoveCaret(target, extend: false);
+  }
+
+  /// <summary>Moves the caret to a row by the keyboard and selects as the mode says; <paramref name="extend"/> is Shift held.</summary>
+  private void MoveCaret(int target, bool extend) {
     _focusedIndex = target;
     this.EnsureVisible(target);
-    switch (mode) {
+    switch (this.SelectionMode) {
       case SelectionMode.None:
       case SelectionMode.MultiSimple:
         this.Invalidate(); // the caret moved; the selection stays put
@@ -597,7 +750,7 @@ public class ListBox : OwnerDrawnControl {
         this.FinishSelectionGesture(this.SelectOnlyCore(target));
         break;
 
-      case SelectionMode.MultiExtended when e.Shift:
+      case SelectionMode.MultiExtended when extend:
         if (_anchorIndex < 0)
           _anchorIndex = target;
 
@@ -617,23 +770,17 @@ public class ListBox : OwnerDrawnControl {
     var theme = this.Theme;
     g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
 
-    var rowHeight = this.ItemHeight;
-    var rowWidth = this.ContentWidth;
-    var last = Math.Min(this.Items.Count, _topIndex + this.VisibleRowCount + 1);
-    for (var i = _topIndex; i < last; ++i) {
-      var y = (i - _topIndex) * rowHeight;
-      var rowRect = new Rectangle(0, y, rowWidth, rowHeight);
-      var selected = this.GetSelected(i);
-      if (selected)
-        GlyphRenderer.FillSelection(g, theme, rowRect);
+    this.EnsureMeasured(g);
+    var layout = this.ComputeLayout();
+    var ownerDrawn = this.IsOwnerDrawn;
+    if (layout.MultiColumn)
+      this.PaintColumns(g, theme, layout, ownerDrawn);
+    else
+      this.PaintRows(g, theme, layout, ownerDrawn);
 
-      this.OnDrawRow(g, i, rowRect, selected);
-    }
-
-    if (this.HasScrollBar)
-      _scrollBar.Paint(g, theme, this.ScrollBarStrip, this.Items.Count, this.VisibleRowCount, _topIndex);
-
-    g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+    this.PaintBars(g, theme, layout);
+    if (this.BorderStyle != BorderStyle.None)
+      g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
   }
 
   /// <summary>
@@ -641,16 +788,20 @@ public class ListBox : OwnerDrawnControl {
   /// already painted. Subclasses override to add leading adornments and delegate to the base with
   /// the remaining, right-shifted bounds.
   /// </summary>
-  protected virtual void OnDrawRow(IGraphics g, int index, Rectangle bounds, bool selected)
-      => DrawRowContent(
-          g,
-          this.Theme,
-          bounds,
-          this.DisplaySelector(this.Items[index]),
-          this.ImageSelector?.Invoke(this.Items[index]),
-          selected,
-          this.Font,
-          this.ForeColor);
+  protected virtual void OnDrawRow(IGraphics g, int index, Rectangle bounds, bool selected) {
+    var item = this.Items[index];
+    var text = this.DisplaySelector(item);
+    DrawRowContent(
+        g,
+        this.Theme,
+        bounds,
+        text,
+        this.ImageSelector?.Invoke(item),
+        selected,
+        this.Font,
+        this.ForeColor,
+        tabs: this.UseTabStops && text.Contains('\t') ? this.TabsForRow() : null);
+  }
 
   /// <summary>
   /// Paints the icon-plus-text body of one list row — the single row renderer every list-shaped
@@ -668,7 +819,8 @@ public class ListBox : OwnerDrawnControl {
       bool selected,
       Font? font = null,
       Color foreColor = default,
-      ImageScaling scaling = ImageScaling.Crisp) {
+      ImageScaling scaling = ImageScaling.Crisp,
+      TabbedText? tabs = null) {
     var textLeft = bounds.X + 2;
     if (icon is not null) {
       var iconSize = RowIconSize(bounds);
@@ -678,21 +830,141 @@ public class ListBox : OwnerDrawnControl {
 
     var textColor = selected ? theme.SelectionText : foreColor.IsEmpty ? theme.ControlText : foreColor;
     var textRect = new Rectangle(textLeft, bounds.Y, bounds.Right - textLeft, bounds.Height);
-    g.DrawText(text, font ?? theme.DefaultFont, textColor, textRect, ContentAlignment.MiddleLeft);
+    if (tabs is not null && text.Contains('\t'))
+      DrawTabbedText(g, tabs, text, font ?? theme.DefaultFont, textColor, textRect);
+    else
+      g.DrawText(text, font ?? theme.DefaultFont, textColor, textRect, ContentAlignment.MiddleLeft);
   }
 
   /// <summary>The edge of the square icon box <see cref="DrawRowContent"/> gives a row of <paramref name="bounds"/>.</summary>
   internal static int RowIconSize(Rectangle bounds) => bounds.Height - 4;
 
-  /// <summary>A live, allocation-free mapping of the selected indices onto their items.</summary>
-  private sealed class SelectedItemList(ListBox owner) : IReadOnlyList<object?> {
-    public int Count => owner._selectedIndices.Count;
+  /// <summary>
+  /// The selected row indices of a <see cref="ListBox"/>, sorted ascending, as WinForms'
+  /// <c>ListBox.SelectedIndexCollection</c>: a live view that selects and deselects rows through <see cref="Add"/>,
+  /// <see cref="Remove"/> and <see cref="Clear"/>. Like WinForms it reports <see cref="IsReadOnly"/>.
+  /// </summary>
+  public sealed partial class SelectedIndexCollection : IReadOnlyList<int>, ICollection {
+    private readonly ListBox _owner;
 
-    public object? this[int index] => owner.Items[owner._selectedIndices[index]];
+    /// <summary>The collection of <paramref name="owner"/>, as WinForms' constructor.</summary>
+    public SelectedIndexCollection(ListBox owner) => _owner = owner ?? throw new ArgumentNullException(nameof(owner));
 
+    /// <inheritdoc/>
+    public int Count => _owner._selectedIndices.Count;
+
+    /// <summary>The index of the <paramref name="index"/>-th selected row.</summary>
+    public int this[int index] => _owner._selectedIndices[index];
+
+    /// <summary><see langword="true"/>, as WinForms reports it; <see cref="Add"/> and <see cref="Remove"/> still select.</summary>
+    public bool IsReadOnly => true;
+
+    /// <summary>Whether the row at <paramref name="selectedIndex"/> is selected.</summary>
+    public bool Contains(int selectedIndex) => _owner._selectedIndices.BinarySearch(selectedIndex) >= 0;
+
+    /// <summary>Where <paramref name="selectedIndex"/> stands among the selected rows, or -1 when it is not selected.</summary>
+    public int IndexOf(int selectedIndex) => _owner._selectedIndices.BinarySearch(selectedIndex) is >= 0 and var at ? at : -1;
+
+    /// <summary>Selects the row at <paramref name="index"/>, as <see cref="SetSelected"/>.</summary>
+    public void Add(int index) => _owner.SetSelected(index, true);
+
+    /// <summary>Deselects the row at <paramref name="index"/>; an unselected or unknown row does nothing.</summary>
+    public void Remove(int index) {
+      if (this.Contains(index))
+        _owner.SetSelected(index, false);
+    }
+
+    /// <summary>Deselects every row, as <see cref="ClearSelected"/>.</summary>
+    public void Clear() => _owner.ClearSelected();
+
+    /// <summary>Copies the selected indices into <paramref name="destination"/> from <paramref name="index"/> on.</summary>
+    public void CopyTo(Array destination, int index) {
+      ArgumentNullException.ThrowIfNull(destination);
+      var selected = _owner._selectedIndices;
+      for (var i = 0; i < selected.Count; ++i)
+        destination.SetValue(selected[i], index + i);
+    }
+
+    bool ICollection.IsSynchronized => false;
+
+    object ICollection.SyncRoot => this;
+
+    /// <inheritdoc/>
+    public IEnumerator<int> GetEnumerator() => _owner._selectedIndices.GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
+  }
+
+  /// <summary>
+  /// The selected items of a <see cref="ListBox"/>, in index order, as WinForms' <c>ListBox.SelectedObjectCollection</c>:
+  /// a live view that selects and deselects items through <see cref="Add"/>, <see cref="Remove"/> and
+  /// <see cref="Clear"/>. Like WinForms it reports <see cref="IsReadOnly"/> and refuses assigning through the indexer.
+  /// </summary>
+  public sealed partial class SelectedObjectCollection : IReadOnlyList<object?>, ICollection {
+    private readonly ListBox _owner;
+
+    /// <summary>The collection of <paramref name="owner"/>, as WinForms' constructor.</summary>
+    public SelectedObjectCollection(ListBox owner) => _owner = owner ?? throw new ArgumentNullException(nameof(owner));
+
+    /// <summary>The index view this item view maps, made on first use.</summary>
+    internal SelectedIndexCollection Indices => field ??= new(_owner);
+
+    /// <inheritdoc/>
+    public int Count => _owner._selectedIndices.Count;
+
+    /// <summary>The <paramref name="index"/>-th selected item; assigning one throws <see cref="NotSupportedException"/>, as in WinForms.</summary>
+    public object? this[int index] {
+      get => _owner.Items[_owner._selectedIndices[index]];
+      set => throw new NotSupportedException("The selected items are changed by selecting rows.");
+    }
+
+    /// <summary><see langword="true"/>, as WinForms reports it; <see cref="Add"/> and <see cref="Remove"/> still select.</summary>
+    public bool IsReadOnly => true;
+
+    /// <summary>Whether <paramref name="selectedObject"/> is a selected item.</summary>
+    public bool Contains(object? selectedObject) => this.IndexOf(selectedObject) >= 0;
+
+    /// <summary>Where <paramref name="selectedObject"/> stands among the selected items, or -1 when it is not selected.</summary>
+    public int IndexOf(object? selectedObject) {
+      var selected = _owner._selectedIndices;
+      for (var i = 0; i < selected.Count; ++i)
+        if (Equals(_owner.Items[selected[i]], selectedObject))
+          return i;
+
+      return -1;
+    }
+
+    /// <summary>Selects the first row holding <paramref name="value"/>; an item not in the list does nothing.</summary>
+    public void Add(object? value) {
+      if (_owner.Items.IndexOf(value) is >= 0 and var index)
+        _owner.SetSelected(index, true);
+    }
+
+    /// <summary>Deselects <paramref name="value"/>; an unselected item does nothing.</summary>
+    public void Remove(object? value) {
+      if (this.IndexOf(value) is >= 0 and var at)
+        _owner.SetSelected(_owner._selectedIndices[at], false);
+    }
+
+    /// <summary>Deselects every row, as <see cref="ClearSelected"/>.</summary>
+    public void Clear() => _owner.ClearSelected();
+
+    /// <summary>Copies the selected items into <paramref name="destination"/> from <paramref name="index"/> on.</summary>
+    public void CopyTo(Array destination, int index) {
+      ArgumentNullException.ThrowIfNull(destination);
+      var selected = _owner._selectedIndices;
+      for (var i = 0; i < selected.Count; ++i)
+        destination.SetValue(_owner.Items[selected[i]], index + i);
+    }
+
+    bool ICollection.IsSynchronized => false;
+
+    object ICollection.SyncRoot => this;
+
+    /// <inheritdoc/>
     public IEnumerator<object?> GetEnumerator() {
-      for (var i = 0; i < owner._selectedIndices.Count; ++i)
-        yield return owner.Items[owner._selectedIndices[i]];
+      for (var i = 0; i < _owner._selectedIndices.Count; ++i)
+        yield return _owner.Items[_owner._selectedIndices[i]];
     }
 
     IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();

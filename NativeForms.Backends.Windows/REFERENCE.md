@@ -25,7 +25,12 @@ Implements `IPlatformBackend`.
 | `IsSupported` | `bool IsSupported { get; }` |  |
 | `IsWebViewAvailable` | `bool IsWebViewAvailable { get; }` |  |
 | `Name` | `string Name { get; }` |  |
+| `Printing` | `IPrintSystem Printing { get; }` |  |
 | `Theme` | `ITheme Theme { get; }` |  |
+| `WebViewVersion` | `string WebViewVersion { get; }` |  |
+| `AddFont` | `bool AddFont(byte[] file, string path)` |  |
+| `Beep` | `void Beep()` |  |
+| `ClearClipboard` | `void ClearClipboard()` |  |
 | `CreateBitmapSurface` | `IBitmapSurface CreateBitmapSurface(int width, int height, Color background)` |  |
 | `CreateButton` | `IButtonPeer CreateButton()` |  |
 | `CreateCanvas` | `ICanvasPeer CreateCanvas()` |  |
@@ -42,24 +47,59 @@ Implements `IPlatformBackend`.
 | `CreateRadioButton` | `IRadioButtonPeer CreateRadioButton()` |  |
 | `CreateRichTextBox` | `IRichTextBoxPeer CreateRichTextBox()` |  |
 | `CreateScrollBar` | `IScrollBarPeer CreateScrollBar(bool vertical)` |  |
+| `CreateTaskDialog` | `ITaskDialogPeer CreateTaskDialog()` |  |
 | `CreateTextBox` | `ITextBoxPeer CreateTextBox()` |  |
 | `CreateTimer` | `ITimerPeer CreateTimer()` |  |
 | `CreateTrackBar` | `ITrackBarPeer CreateTrackBar(bool vertical)` |  |
 | `CreateWebView` | `IWebViewPeer CreateWebView()` |  |
+| `CreateWindowGraphics` | `IGraphics CreateWindowGraphics(IControlPeer peer)` |  |
 | `CreateWindow` | `IWindowPeer CreateWindow()` |  |
+| `DoEvents` | `void DoEvents()` |  |
+| `GetClipboardFiles` | `string[] GetClipboardFiles()` |  |
+| `GetClipboardFormatName` | `string GetClipboardFormatName(int id)` |  |
+| `GetClipboardFormat` | `byte[] GetClipboardFormat(string format)` |  |
+| `GetClipboardImage` | `IImage GetClipboardImage()` |  |
 | `GetClipboardText` | `string GetClipboardText()` |  |
+| `GetCursorClip` | `Rectangle? GetCursorClip()` |  |
 | `GetCursorPosition` | `Point? GetCursorPosition()` |  |
 | `GetDpiScale` | `double GetDpiScale()` |  |
+| `GetFileIcon` | `IImage GetFileIcon(string path, int size)` |  |
+| `GetFontFamilies` | `IReadOnlyList<string> GetFontFamilies()` |  |
+| `GetFontTable` | `byte[] GetFontTable(Font font, string tag)` |  |
+| `GetInputLanguage` | `InputLanguage GetInputLanguage(bool systemDefault)` |  |
+| `GetInputLanguages` | `IReadOnlyList<InputLanguage> GetInputLanguages()` |  |
+| `GetModifierKeys` | `Keys GetModifierKeys()` |  |
+| `GetMouseButtons` | `MouseButtons GetMouseButtons()` |  |
 | `GetScreenSize` | `Size GetScreenSize()` |  |
+| `GetScreens` | `IReadOnlyList<ScreenInfo> GetScreens()` |  |
+| `GetSystemIcon` | `IImage GetSystemIcon(SystemIcon icon, int size)` |  |
+| `GetSystemMetricForDpi` | `int? GetSystemMetricForDpi(SystemMetric metric, int dpi)` |  |
+| `GetSystemMetric` | `int? GetSystemMetric(SystemMetric metric)` |  |
+| `HandledFileDialogFlags` | `FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options)` |  |
+| `IsKeyLocked` | `bool IsKeyLocked(Keys key)` |  |
+| `MeasureLabelText` | `Size MeasureLabelText(string text, Font font)` |  |
 | `MeasureText` | `Size MeasureText(string text, Font font)` |  |
+| `OpenUri` | `bool OpenUri(string uri)` |  |
 | `Post` | `void Post(Action action)` |  |
 | `Quit` | `void Quit()` |  |
+| `RegisterClipboardFormat` | `int RegisterClipboardFormat(string format)` |  |
 | `Run` | `void Run(IWindowPeer mainWindow)` |  |
 | `SampleScreenPixel` | `Color SampleScreenPixel(Point screen)` |  |
+| `SendKeys` | `bool SendKeys(ReadOnlySpan<KeyStroke> strokes)` |  |
+| `SetClipboardContent` | `bool? SetClipboardContent(ClipboardContent content)` |  |
+| `SetClipboardImage` | `bool SetClipboardImage(IImage image)` |  |
 | `SetClipboardText` | `void SetClipboardText(string text)` |  |
+| `SetCursorClip` | `bool SetCursorClip(Rectangle? screen)` |  |
+| `SetCursorPosition` | `bool SetCursorPosition(Point screen)` |  |
+| `SetIdleHandler` | `bool SetIdleHandler(Action handler)` |  |
+| `SetInputLanguage` | `void SetInputLanguage(InputLanguage language)` |  |
 | `SetLiteRendering` | `void SetLiteRendering(bool lite)` |  |
+| `SetSuspendState` | `bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(Color color)` |  |
+| `ShowColorDialog` | `Color? ShowColorDialog(in ColorDialogOptions options)` |  |
 | `ShowFileDialog` | `string[] ShowFileDialog(in FileDialogOptions options)` |  |
 | `ShowFontDialog` | `Font? ShowFontDialog(Font font)` |  |
+| `ShowFontDialog` | `FontDialogResult? ShowFontDialog(in FontDialogOptions options)` |  |
 | `ShowMessageBox` | `DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer owner = null)` |  |
+| `ShowMessageBox` | `DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options, IWindowPeer owner)` |  |
 | `ThemeChanged` | `event EventHandler ThemeChanged` |  |

@@ -67,7 +67,7 @@
   <ItemGroup Condition="'$(NativeFormsDownLevel)' == 'true' AND '$(IsRoslynComponent)' != 'true'">
     <!-- Polyfills for the BCL surface the toolkit uses beyond what each older runtime ships. On
          .NET 10 and later nothing is missing, so modern consumers carry no extra dependency. -->
-    <PackageReference Include="FrameworkExtensions.Backports" Version="1.0.0.1347" />
+    <PackageReference Include="FrameworkExtensions.Backports" Version="1.0.1.9999" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' != '' AND $([MSBuild]::GetTargetFrameworkIdentifier('$(TargetFramework)')) == '.NETFramework'">
     <!-- .NET Framework reference assemblies, so every leg builds on Linux and macOS runners too. -->

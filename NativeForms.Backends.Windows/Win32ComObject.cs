@@ -29,7 +29,7 @@ internal interface IWin32ComCallable {
 /// </remarks>
 internal static unsafe partial class Win32ComObject {
   [StructLayout(LayoutKind.Sequential)]
-  private struct Instance {
+  private partial struct Instance {
     public void** Vtable;
     public nint Handle;
     public int References;

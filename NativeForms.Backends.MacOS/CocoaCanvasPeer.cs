@@ -26,10 +26,10 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _viewClass;
 
-  /// <summary>Live canvases by view pointer, so the static callback can find the one being painted.</summary>
-  private static readonly System.Collections.Concurrent.ConcurrentDictionary<nint, CocoaCanvasPeer> _canvases = new();
+  /// <summary>Whether the view is an owner-drawn surface.</summary>
+  internal static bool IsCanvas(nint view) => CanvasOf(view) is not null;
 
-  private readonly nint _view;
+  private nint _view;
   private Rectangle _bounds;
 
   public CocoaCanvasPeer() {
@@ -42,7 +42,6 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
     if (_view == 0)
       return;
 
-    _canvases[_view] = this;
     CocoaFocus.Watch(_view, this);
     InstallTrackingArea(_view);
   }
@@ -86,8 +85,10 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
         view,
         0);
 
-    if (area != 0)
+    if (area != 0) {
       CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("addTrackingArea:"), area);
+      CocoaLifetime.HandOver(area);
+    }
   }
 
   /// <summary>
@@ -132,7 +133,7 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
   /// area both saying the same thing.
   /// </remarks>
   internal static bool IsOwnView(nint view)
-      => view != 0 && _viewClass != 0 && CocoaRuntime.object_getClass(view) == _viewClass;
+      => view != 0 && _viewClass != 0 && CocoaRuntime.object_getClass(view) is var cls && (cls == _viewClass || CocoaChildOrder.IsOrdered(cls));
 
   public event EventHandler<PaintEventArgs>? Paint;
   public event EventHandler<MouseEventArgs>? MouseDown;
@@ -212,12 +213,31 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
         ResetCursorRectsPointer,
         "v@:");
 
+    // The help VoiceOver reads (VO-Shift-H): asked of the control's accessible object on every request,
+    // which is where Control.QueryAccessibilityHelp answers, the description standing in for none.
+    CocoaRuntime.class_addMethod(
+        created,
+        CocoaRuntime.sel_registerName("accessibilityHelp"),
+        AccessibilityHelpPointer,
+        "@@:");
+
+    CocoaCanvasAccessibility.AddTo(created, superclass);
+
     // Without this the view never becomes first responder and no key ever arrives.
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("acceptsFirstResponder"),
         AcceptsFirstResponderPointer,
         "c@:");
+
+    // A click on a window in the background acts on the surface under it as well as bringing the
+    // window forward, as it does on Win32 and GTK; AppKit would otherwise spend it on the activation
+    // alone. A strip's AllowClickThrough is this behaviour, so it holds on every backend.
+    CocoaRuntime.class_addMethod(
+        created,
+        CocoaRuntime.sel_registerName("acceptsFirstMouse:"),
+        AcceptsFirstMousePointer,
+        "c@:@");
 
     CocoaRuntime.objc_registerClassPair(created);
     _viewClass = created;
@@ -268,42 +288,66 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
     return modifiers;
   }
 
-  private static CocoaCanvasPeer? CanvasOf(nint self) => _canvases.TryGetValue(self, out var canvas) ? canvas : null;
+  private static CocoaCanvasPeer? CanvasOf(nint self) => CocoaFocus.PeerOf(self) as CocoaCanvasPeer;
 
   [UnmanagedCallersOnly]
   private static void OnMouseDown(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var at = LocationOf(self, theEvent);
-    canvas.MouseDown?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
+      var at = LocationOf(self, theEvent);
+      canvas.MouseDown?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]
   private static void OnMouseUp(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var at = LocationOf(self, theEvent);
-    canvas.MouseUp?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
+      var at = LocationOf(self, theEvent);
+      canvas.MouseUp?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]
   private static void OnOtherMouseDown(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var at = LocationOf(self, theEvent);
-    canvas.MouseDown?.Invoke(canvas, new(OtherButtonOf(theEvent), at.X, at.Y, 0, ModifiersOf(theEvent)));
+      var at = LocationOf(self, theEvent);
+      canvas.MouseDown?.Invoke(canvas, new(OtherButtonOf(theEvent), at.X, at.Y, 0, ModifiersOf(theEvent)));
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]
   private static void OnOtherMouseUp(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var at = LocationOf(self, theEvent);
-    canvas.MouseUp?.Invoke(canvas, new(OtherButtonOf(theEvent), at.X, at.Y, 0, ModifiersOf(theEvent)));
+      var at = LocationOf(self, theEvent);
+      canvas.MouseUp?.Invoke(canvas, new(OtherButtonOf(theEvent), at.X, at.Y, 0, ModifiersOf(theEvent)));
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <summary>Which button an otherMouse* event is about: AppKit numbers them from zero.</summary>
@@ -318,68 +362,127 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
 
   [UnmanagedCallersOnly]
   private static void OnMouseMoved(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var at = LocationOf(self, theEvent);
-    var motion = new MouseEventArgs(MouseButtons.None, at.X, at.Y, 0, ModifiersOf(theEvent));
-    canvas.MouseMove?.Invoke(canvas, motion);
-    canvas.PointerMove?.Invoke(canvas, motion);
+      var at = LocationOf(self, theEvent);
+      var motion = new MouseEventArgs(MouseButtons.None, at.X, at.Y, 0, ModifiersOf(theEvent));
+      canvas.MouseMove?.Invoke(canvas, motion);
+      canvas.PointerMove?.Invoke(canvas, motion);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]
   private static void OnMouseExited(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is { } canvas) {
-      canvas.MouseLeave?.Invoke(canvas, EventArgs.Empty);
-      canvas.PointerLeave?.Invoke(canvas, EventArgs.Empty);
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (CanvasOf(self) is { } canvas) {
+        canvas.MouseLeave?.Invoke(canvas, EventArgs.Empty);
+        canvas.PointerLeave?.Invoke(canvas, EventArgs.Empty);
+      }
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
     }
   }
 
   [UnmanagedCallersOnly]
   private static void OnRightMouseDown(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var at = LocationOf(self, theEvent);
-    canvas.MouseDown?.Invoke(canvas, new(MouseButtons.Right, at.X, at.Y, 0, ModifiersOf(theEvent)));
-    canvas.ContextMenuRequested?.Invoke(canvas, new(at));
+      var at = LocationOf(self, theEvent);
+      canvas.MouseDown?.Invoke(canvas, new(MouseButtons.Right, at.X, at.Y, 0, ModifiersOf(theEvent)));
+      canvas.ContextMenuRequested?.Invoke(canvas, new(at));
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]
   private static void OnScrollWheel(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
-
-    var at = LocationOf(self, theEvent);
-    // AppKit reports the wheel in points; the toolkit counts notches of 120 like every other backend.
-    var delta = (int)(CocoaRuntime.SendDouble(theEvent, CocoaRuntime.sel_registerName("scrollingDeltaY")) * 120);
-    canvas.MouseWheel?.Invoke(canvas, new(MouseButtons.None, at.X, at.Y, delta, ModifiersOf(theEvent)));
+    try {
+      using var held = CocoaLifetime.Hold();
+      var at = LocationOf(self, theEvent);
+      // AppKit reports the wheel in points; the toolkit counts notches of 120 like every other backend.
+      var delta = (int)(CocoaRuntime.SendDouble(theEvent, CocoaRuntime.sel_registerName("scrollingDeltaY")) * 120);
+      var e = new MouseEventArgs(MouseButtons.None, at.X, at.Y, delta, ModifiersOf(theEvent));
+      if (CanvasOf(self) is { } canvas)
+        canvas.MouseWheel?.Invoke(canvas, e);
+      else if (!CocoaWindowPeer.RaiseWheel(self, e)
+               && CocoaRuntime.SendPointer(self, CocoaRuntime.sel_registerName("nextResponder")) is var next and not 0)
+        CocoaRuntime.SendVoid(next, CocoaRuntime.sel_registerName("scrollWheel:"), theEvent); // a bare host has no use for it
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]
   private static void KeyDownEvent(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is not { } canvas)
-      return;
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (CanvasOf(self) is not { } canvas)
+        return;
 
-    var modifiers = ModifiersOf(theEvent);
-    canvas.KeyDown?.Invoke(canvas, new(KeyOf(theEvent), modifiers));
+      if (CameFromWidget(theEvent))
+        return;
 
-    // The typed characters come separately from the key, because a keystroke and the text it
-    // produces are different things — dead keys and IME make one keystroke none or several.
-    var characters = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("characters"));
-    if (characters == 0)
-      return;
+      canvas.KeyDown?.Invoke(canvas, new(KeyOf(theEvent), ModifiersOf(theEvent)));
 
-    foreach (var c in CocoaNative.ReadString(characters))
-      if (!char.IsControl(c))
-        canvas.KeyPress?.Invoke(canvas, new(c));
+      // The typed characters come separately from the key, because a keystroke and the text it
+      // produces are different things — dead keys and IME make one keystroke none or several.
+      var characters = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("characters"));
+      if (characters == 0)
+        return;
+
+      foreach (var c in CocoaNative.ReadString(characters))
+        if (!char.IsControl(c))
+          canvas.KeyPress?.Invoke(canvas, new(c));
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   [UnmanagedCallersOnly]
   private static void KeyUpEvent(nint self, nint selector, nint theEvent) {
-    if (CanvasOf(self) is { } canvas)
-      canvas.KeyUp?.Invoke(canvas, new(KeyOf(theEvent), ModifiersOf(theEvent)));
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (CanvasOf(self) is { } canvas && !CameFromWidget(theEvent))
+        canvas.KeyUp?.Invoke(canvas, new(KeyOf(theEvent), ModifiersOf(theEvent)));
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
+
+  /// <summary>Whether the key was a widget's inside, which left it alone, and came up the responder chain: the core has heard of it already.</summary>
+  private static bool CameFromWidget(nint theEvent) {
+    var window = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("window"));
+    return window != 0 && CocoaFocus.Resolve(CocoaRuntime.SendPointer(window, CocoaRuntime.sel_registerName("firstResponder"))) is CocoaControlPeer;
+  }
+
+  /// <summary>
+  /// The character a key types, as <c>WM_CHAR</c> has it; <c>'\0'</c> for a key that types none. AppKit has characters of
+  /// its own for Backspace, a Shift+Tab and the keypad's Enter, and private ones for the arrows and function keys.
+  /// </summary>
+  internal static char TypedCharacter(nint theEvent, Keys key) => key switch {
+    Keys.Enter => '\r',
+    Keys.Back => '\b',
+    Keys.Tab => '\t',
+    Keys.Escape => '\x1b',
+    Keys.Delete => '\0',
+    _ => CocoaMessageFilter.Typed(theEvent) is var typed && typed is < '\uF700' or > '\uF8FF' ? typed : '\0',
+  };
 
   /// <summary>The toolkit key for an event, read from its key code and then from what it types.</summary>
   /// <remarks>
@@ -479,31 +582,51 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
   /// </remarks>
   [UnmanagedCallersOnly]
   private static void ResetCursorRects(nint self, nint selector) {
-    var cursor = CocoaCursor.For(self);
-    if (cursor == 0)
-      return;
+    try {
+      var cursor = CocoaCursor.For(self);
+      if (cursor == 0)
+        return;
 
-    var bounds = CocoaRuntime.SendRect(self, CocoaRuntime.sel_registerName("bounds"));
-    CocoaRuntime.SendCursorRect(self, CocoaRuntime.sel_registerName("addCursorRect:cursor:"), bounds, cursor);
+      var bounds = CocoaRuntime.SendRect(self, CocoaRuntime.sel_registerName("bounds"));
+      CocoaRuntime.SendCursorRect(self, CocoaRuntime.sel_registerName("addCursorRect:cursor:"), bounds, cursor);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <summary>Answers YES, so this view's coordinates run top-left down like the toolkit's.</summary>
   [UnmanagedCallersOnly]
   private static byte IsFlipped(nint self, nint selector) => 1;
 
+  /// <summary>The activating click goes through to the surface (see the class setup).</summary>
+  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  private static byte AcceptsFirstMouse(nint self, nint selector, nint theEvent) => 1;
+
   /// <summary>AppKit's paint callback, dispatched to the canvas that owns the view.</summary>
   [UnmanagedCallersOnly]
   private static void DrawRect(nint self, nint selector, CocoaRuntime.CGRect dirty) {
-    if (!_canvases.TryGetValue(self, out var canvas))
-      return;
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (CanvasOf(self) is not { } canvas) {
+        // A window's content view is of this class too, with no canvas behind it: it paints the
+        // window's background image, if the window has one.
+        if (CocoaNative.CurrentContext() is var windowContext and not 0)
+          CocoaWindowPeer.DrawBackground(self, windowContext);
 
-    var context = CocoaNative.CurrentContext();
-    if (context == 0)
-      return;
+        return;
+      }
 
-    var area = new Rectangle(0, 0, canvas._bounds.Width, canvas._bounds.Height);
-    using var graphics = new CocoaGraphics(context);
-    canvas.Paint?.Invoke(canvas, new(graphics, area));
+      var context = CocoaNative.CurrentContext();
+      if (context == 0)
+        return;
+
+      var area = new Rectangle(0, 0, canvas._bounds.Width, canvas._bounds.Height);
+      using var graphics = new CocoaGraphics(context);
+      canvas.Paint?.Invoke(canvas, new(graphics, area));
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   public void SetBounds(Rectangle bounds) {
@@ -529,6 +652,8 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
     if (_view == 0)
       return;
 
+    CocoaChildOrder.Follow(_view, _accessibleOwner);
+
     var view = child switch {
       CocoaCanvasPeer canvas when canvas.Handle != 0 => canvas.Handle,
       CocoaControlPeer control when control.Handle != 0 => control.Handle,
@@ -536,6 +661,19 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
     };
 
     if (view != 0)
+      CocoaRuntime.SendVoid(_view, CocoaRuntime.sel_registerName("addSubview:"), view);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>Adding a subview that is already one moves it to the top of its siblings.</remarks>
+  public void BringChildToFront(IControlPeer child) {
+    var view = child switch {
+      CocoaCanvasPeer canvas => canvas.Handle,
+      CocoaControlPeer control => control.Handle,
+      _ => 0,
+    };
+
+    if (_view != 0 && view != 0)
       CocoaRuntime.SendVoid(_view, CocoaRuntime.sel_registerName("addSubview:"), view);
   }
 
@@ -562,13 +700,67 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
   /// accessibility client — the view is one rectangle of pixels — so whatever the core says here is
   /// the only description there will ever be.
   /// </remarks>
-  public void SetAccessibleInfo(string? name, string? description, AccessibleRole role)
-      => CocoaAccessibility.Describe(_view, name, description, role);
+  public void SetAccessibleInfo(string? name, string? description, AccessibleRole role) {
+    _accessibleDescription = description;
+    CocoaAccessibility.Describe(_view, name, description, role);
+  }
+
+  /// <summary>The description the core set, which <c>accessibilityHelp</c> answers when the control has no help.</summary>
+  private string? _accessibleDescription;
+
+  /// <summary>The control this canvas realizes, whose accessible object answers <c>accessibilityHelp</c>.</summary>
+  private Control? _accessibleOwner;
+
+  /// <inheritdoc/>
+  public void AttachAccessible(Control owner) => _accessibleOwner = owner;
+
+  /// <summary>The control painted on <paramref name="view"/>; null for a view without one, such as a window's content.</summary>
+  internal static Control? OwnerOf(nint view) => CanvasOf(view)?._accessibleOwner;
+
+  /// <inheritdoc/>
+  /// <remarks>The control's own check mark or position; its parts have no elements here yet (#269).</remarks>
+  public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) {
+    if (kind is AccessibleEvent.StateChange or AccessibleEvent.ValueChange && _accessibleOwner is { } owner && ReferenceEquals(owner.AccessibilityObject, element))
+      CocoaAccessibility.ValueChanged(_view);
+  }
+
+  /// <inheritdoc/>
+  public void NotifyLiveRegion(string text, AutomationLiveSetting setting) => CocoaAccessibility.Announce(_view, text, setting);
+
+  /// <summary><c>accessibilityHelp</c>: the control's help, else its description, as an autoreleased string; nil for none.</summary>
+  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  private static nint AccessibilityHelp(nint self, nint selector) {
+    try {
+      using var held = CocoaLifetime.Hold();
+      if (CanvasOf(self) is not { } canvas)
+        return 0;
+
+      string? help;
+      try {
+        help = canvas._accessibleOwner?.AccessibilityObject.Help;
+      } catch {
+        help = null; // an exception must not unwind into AppKit's frames
+      }
+
+      if (string.IsNullOrEmpty(help))
+        help = canvas._accessibleDescription;
+
+      if (string.IsNullOrEmpty(help) || CocoaRuntime.NSString(help) is not (var text and not 0))
+        return 0;
+
+      return CocoaRuntime.SendPointer(text, CocoaRuntime.sel_registerName("autorelease"));
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
+  }
 
   /// <inheritdoc/>
   /// <remarks>Parked for the view's own <see cref="ResetCursorRects"/> to claim, since AppKit asks
   /// rather than being told.</remarks>
-  public void SetCursor(Cursor cursor) => CocoaCursor.Apply(_view, cursor);
+  public void SetCursor(Cursor cursor) => CocoaCursor.Apply(_view, cursor, this);
 
   /// <inheritdoc/>
   /// <remarks>
@@ -624,11 +816,11 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
   public void SetColors(Color foreColor, Color backColor) { }
 
   public void Dispose() {
-    if (_view == 0)
-      return;
-
-    _canvases.TryRemove(_view, out _);
-    CocoaFocus.Forget(_view);
-    CocoaCursor.Forget(_view);
+    var view = _view;
+    _view = 0;
+    CocoaFocus.Forget(view, this);
+    CocoaCursor.Forget(view, this);
+    CocoaChildOrder.Forget(view);
+    CocoaLifetime.Discard(view);
   }
 }

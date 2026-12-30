@@ -5,7 +5,7 @@ using Hawkynt.NativeForms.Tests.Fakes;
 namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
-/// A <see cref="CheckBox"/> with an <see cref="CheckBox.Image"/> paints the icon between the check
+/// A <see cref="CheckBox"/> with an <see cref="ButtonBase.Image"/> paints the icon between the check
 /// square and the caption through the shared content layout, shifting the text right; without one the
 /// classic text placement stays untouched.
 /// </summary>

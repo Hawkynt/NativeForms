@@ -10,9 +10,12 @@ namespace NativeForms.Generators;
 
 /// <summary>
 /// Emits a <c>PopulateGrid(PropertyGrid)</c> method for every <c>[GridEditable]</c> partial class: one row
-/// per public settable property, with the editor inferred from the property type and the category /
-/// description / range read from the <c>Grid*</c> attributes — resolved at compile time from the Roslyn
-/// symbol model, so the running app carries no reflection.
+/// per public settable property, and per get-only one whose object describes itself, with the editor inferred from the property type and the category /
+/// description / range read from the <c>Grid*</c> attributes (or, without them, from
+/// <c>System.ComponentModel</c>'s <c>[DisplayName]</c>, <c>[Category]</c>, <c>[Description]</c>,
+/// <c>[Browsable(false)]</c> and <c>[ReadOnly(true)]</c>) — resolved at compile time from the Roslyn
+/// symbol model, so the running app carries no reflection. The class also implements <c>IGridEditable</c>,
+/// so it can be assigned to <c>PropertyGrid.SelectedObject</c>.
 /// </summary>
 [Generator]
 public sealed class PropertyGridGenerator : IIncrementalGenerator {
@@ -75,7 +78,7 @@ public sealed class PropertyGridGenerator : IIncrementalGenerator {
       sb.AppendLine("{");
     }
 
-    sb.Append("    partial class ").Append(type.Name).AppendLine();
+    sb.Append("    partial class ").Append(type.Name).AppendLine(" : global::Hawkynt.NativeForms.IGridEditable");
     sb.AppendLine("    {");
     sb.AppendLine("        /// <summary>Adds a row per editable property to <paramref name=\"grid\"/> (source-generated).</summary>");
     sb.AppendLine("        public void PopulateGrid(global::Hawkynt.NativeForms.PropertyGrid grid)");
@@ -85,16 +88,28 @@ public sealed class PropertyGridGenerator : IIncrementalGenerator {
       if (member is not IPropertySymbol prop
           || prop.IsStatic || prop.IsIndexer
           || prop.DeclaredAccessibility != Accessibility.Public
-          || prop.GetMethod is null || prop.SetMethod is null
-          || HasAttribute(prop, "GridIgnoreAttribute"))
+          || prop.GetMethod is null
+          || (prop.SetMethod is null && !DescribesItself(prop.Type))
+          || HasAttribute(prop, "GridIgnoreAttribute")
+          || ComponentModelFlag(prop, "BrowsableAttribute") == false)
         continue;
 
-      var display = GetStringArgument(prop, "GridDisplayNameAttribute") ?? prop.Name;
-      var category = GetStringArgument(prop, "GridCategoryAttribute");
-      var description = GetStringArgument(prop, "GridDescriptionAttribute");
+      // The Grid* attributes first, then System.ComponentModel's, which a WinForms model already carries.
+      var display = GetStringArgument(prop, "GridDisplayNameAttribute") ?? ComponentModelText(prop, "DisplayNameAttribute") ?? prop.Name;
+      var category = GetStringArgument(prop, "GridCategoryAttribute") ?? ComponentModelText(prop, "CategoryAttribute");
+      var description = GetStringArgument(prop, "GridDescriptionAttribute") ?? ComponentModelText(prop, "DescriptionAttribute");
+      var readOnly = ComponentModelFlag(prop, "ReadOnlyAttribute") == true;
       var reference = "this." + prop.Name;
 
       sb.Append("            grid.");
+      if (prop.SetMethod is null) {
+        // An object held for good: its own row cannot be written, the rows below it can.
+        sb.Append("AddRow(").Append(Quote(display)).Append(", () => ").Append(reference).Append(", static _ => { }");
+        AppendOptions(sb, category, description, null, null);
+        sb.AppendLine(").Set = null;");
+        continue;
+      }
+
       if (prop.Type.TypeKind == TypeKind.Enum) {
         sb.Append(HasFlags(prop.Type) ? "AddFlagsEnumRow(" : "AddEnumRow(");
         sb.Append(Quote(display)).Append(", () => ").Append(reference).Append(", v => ").Append(reference).Append(" = v");
@@ -106,7 +121,7 @@ public sealed class PropertyGridGenerator : IIncrementalGenerator {
         AppendOptions(sb, category, description, range.HasValue ? range.Value.Min : (double?)null, range.HasValue ? range.Value.Max : (double?)null);
       }
 
-      sb.AppendLine(");");
+      sb.AppendLine(readOnly ? ").Set = null;" : ");");
     }
 
     sb.AppendLine("        }");
@@ -368,6 +383,9 @@ public sealed class PropertyGridGenerator : IIncrementalGenerator {
     if (underlying.TypeKind == TypeKind.Enum)
       return HasFlags(underlying) ? "CheckedListBox" : "ComboBox";
 
+    if (IsImageShaped(underlying, list: false))
+      return "Image";
+
     var name = underlying.ToDisplayString();
     return name switch {
       "System.DateTime" or "System.DateOnly" => "DateTime",
@@ -414,6 +432,19 @@ public sealed class PropertyGridGenerator : IIncrementalGenerator {
   }
 
   /// <summary>The attribute of the given name applied to a symbol, or <see langword="null"/>.</summary>
+  /// <summary>Whether a property grid can open an object of the type into rows of its own: it is generated a
+  /// description, or implements one.</summary>
+  private static bool DescribesItself(ITypeSymbol type) {
+    if (type.TypeKind != TypeKind.Class && type.TypeKind != TypeKind.Interface)
+      return false;
+
+    return HasAttribute(type, "GridEditableAttribute") || HasAttribute(type, "BindableAttribute")
+        || IsDescription(type) || type.AllInterfaces.Any(IsDescription);
+
+    static bool IsDescription(ITypeSymbol candidate) => candidate.OriginalDefinition.ToDisplayString()
+        is "Hawkynt.NativeForms.IGridEditable" or "Hawkynt.NativeForms.IBindableItem" or "System.ComponentModel.ICustomTypeDescriptor";
+  }
+
   private static AttributeData? GetAttribute(ISymbol symbol, string attributeName) {
     foreach (var attribute in symbol.GetAttributes())
       if (attribute.AttributeClass?.Name == attributeName)
@@ -460,6 +491,33 @@ public sealed class PropertyGridGenerator : IIncrementalGenerator {
     if (maximum.HasValue)
       sb.Append(", maximum: ").Append(maximum.Value.ToString("R", CultureInfo.InvariantCulture)).Append('D');
   }
+
+  /// <summary>The string argument of a <c>System.ComponentModel</c> attribute, or <see langword="null"/>.</summary>
+  private static string? ComponentModelText(ISymbol symbol, string attributeName) {
+    foreach (var attribute in symbol.GetAttributes())
+      if (IsComponentModel(attribute, attributeName)
+          && attribute.ConstructorArguments.Length > 0
+          && attribute.ConstructorArguments[0].Value is string value)
+        return value;
+
+    return null;
+  }
+
+  /// <summary>The flag of a <c>System.ComponentModel</c> attribute (<c>[Browsable(false)]</c>,
+  /// <c>[ReadOnly(true)]</c>), or <see langword="null"/> without one.</summary>
+  private static bool? ComponentModelFlag(ISymbol symbol, string attributeName) {
+    foreach (var attribute in symbol.GetAttributes())
+      if (IsComponentModel(attribute, attributeName)
+          && attribute.ConstructorArguments.Length > 0
+          && attribute.ConstructorArguments[0].Value is bool value)
+        return value;
+
+    return null;
+  }
+
+  private static bool IsComponentModel(AttributeData attribute, string attributeName)
+      => attribute.AttributeClass is { } type && type.Name == attributeName
+          && type.ContainingNamespace?.ToDisplayString() == "System.ComponentModel";
 
   private static bool HasAttribute(ISymbol symbol, string attributeName) {
     foreach (var attribute in symbol.GetAttributes())

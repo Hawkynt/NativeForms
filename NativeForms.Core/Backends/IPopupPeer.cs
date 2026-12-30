@@ -27,6 +27,38 @@ public interface IPopupPeer : ICanvasPeer {
   /// </remarks>
   bool LightDismiss { get; set; }
 
+  /// <summary>
+  /// Whether the platform draws a drop shadow under the surface, the way it does under its own menus.
+  /// Set it before <see cref="ShowAt"/>. Off by default — a tooltip or a list wants none; the menu engine
+  /// turns it on for menus whose <see cref="ToolStripDropDown.DropShadowEnabled"/> is set. A backend
+  /// that cannot shadow a top-level surface ignores it, hence the no-op default.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  bool DropShadow {
+    get => false;
+    set { }
+  }
+#else
+  bool DropShadow { get; set; }
+#endif
+
+  /// <summary>
+  /// Whether the surface holds controls the user works in (added with <see cref="IContainerPeer.AddChild"/>) rather
+  /// than only what its owner paints. Their windows then get the mouse themselves, one of them may take the
+  /// keyboard, and light dismiss must not get in the way: the surface watches for a press outside it instead of
+  /// catching every press, and neither the keyboard moving into it nor a popup one of the controls opens dismisses
+  /// it. The keyboard stays where it is until a control on the surface is focused or clicked, and goes back there
+  /// when the surface hides. Set it before <see cref="ShowAt"/>. Off by default.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  bool HostsControls {
+    get => false;
+    set { }
+  }
+#else
+  bool HostsControls { get; set; }
+#endif
+
   /// <summary>Shows the surface at the given screen position with the given size, arming light
   /// dismiss unless <see cref="LightDismiss"/> was turned off.</summary>
   void ShowAt(Point screenLocation, Size size);

@@ -43,14 +43,22 @@ internal sealed partial class LiteGraphics : IGraphics {
 
   public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling) => _inner.DrawImage(image, bounds, scaling);
 
+  public void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling) => _inner.DrawImageMirrored(image, bounds, scaling);
+
   public double DeviceScale => _inner.DeviceScale;
 
   public void PushClip(Rectangle bounds) => _inner.PushClip(bounds);
+
+  public void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => _inner.PushClip(points, figureLengths, fillMode);
 
   public void PopClip() => _inner.PopClip();
 
   public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming)
       => _inner.DrawText(text, font, color, bounds, alignment, trimming);
+
+  public void DrawTextRotated(string text, Font font, Color color, Rectangle bounds, bool clockwise)
+      => _inner.DrawTextRotated(text, font, color, bounds, clockwise);
 
   public string Ellipsize(string text, Font font, int maxWidth) => _inner.Ellipsize(text, font, maxWidth);
 
@@ -79,6 +87,18 @@ internal sealed partial class LiteGraphics : IGraphics {
   public void DrawPolygon(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = DashStyle.Solid) => _inner.DrawPolygon(color, points, thickness, dashStyle);
 
   public void FillPolygon(Color color, ReadOnlySpan<Point> points) => _inner.FillPolygon(color, points);
+
+  public void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => _inner.FillPath(color, points, figureLengths, fillMode);
+
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, System.Numerics.Matrix3x2 transform)
+      => _inner.DrawText(text, font, color, bounds, alignment, trimming, transform);
+
+  public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform)
+      => _inner.DrawImage(image, bounds, scaling, transform);
+
+  public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => _inner.FillPath(pattern, points, figureLengths, fillMode);
 
   public void DrawBezier(Color color, Point start, Point control1, Point control2, Point end, int thickness = 1, DashStyle dashStyle = DashStyle.Solid)
       => _inner.DrawBezier(color, start, control1, control2, end, thickness, dashStyle);

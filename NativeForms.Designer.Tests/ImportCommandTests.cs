@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Designer.Tests;
 internal sealed class ImportCommandTests {
   [Test]
   public void Open_routes_project_and_view_files_to_the_wizard_without_building_them() {
-    foreach (var name in new[] { "Sales.SLN", "Sales.slnx", "Sales.csproj", "Main.xaml", "Contacts.aspx", "Toolbar.ascx" }) {
+    foreach (var name in new[] { "Sales.SLN", "Sales.slnx", "Sales.csproj", "Legacy.vbproj", "Main.xaml", "Contacts.aspx", "Toolbar.ascx" }) {
       var command = DesignerCommandLine.Parse([name]);
       Assert.That(command.Import, Is.Null);
       Assert.That(ImportWizard.Accepts(command.File!), Is.True);
@@ -23,11 +23,61 @@ internal sealed class ImportCommandTests {
       Assert.That(cli.Import, Is.EqualTo(new ImportRequest("One Project.sln", "my dir", false, "changes.json", false)));
       Assert.That(DesignerCommandLine.Parse(["import", "Local.csproj", "--in-place"]).Import, Is.EqualTo(new ImportRequest("Local.csproj", InPlace: true)));
       Assert.That(DesignerCommandLine.Parse(["import", "--help"]).ShowHelp, Is.True);
-      Assert.That(DesignerCommandLine.Usage, Does.Contain("import").And.Contain("--no-build").And.Contain("--in-place"));
+      Assert.That(DesignerCommandLine.Usage, Does.Contain("import").And.Contain("--no-build").And.Contain("--in-place").And.Contain("--mapping"));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.csproj", "--mapping", "krypton.json", "--mapping=suites"]).Import!.Mappings,
+        Is.EqualTo(new[] { "krypton.json", "suites" }), "#473: --mapping may be given more than once");
+    });
+  }
+
+  [TestCase("1253", 1253)]
+  [TestCase("shift_jis", 932)]
+  [TestCase("Windows-1251", 1251)]
+  public void Import_takes_the_code_page_of_legacy_sources_by_number_or_name(string value, int codePage) {
+    // #600: a project that sets no CodePage was read in Windows-1252; the option names another ANSI code page.
+    var cli = DesignerCommandLine.Parse(["import", "App.csproj", "--code-page", value]);
+    Assert.Multiple(() => {
+      Assert.That(cli.Error, Is.Null);
+      Assert.That(cli.Import!.LegacyCodePage, Is.EqualTo(codePage));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.csproj", "--code-page=" + value]).Import!.LegacyCodePage, Is.EqualTo(codePage));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.csproj"]).Import!.LegacyCodePage, Is.Null, "no option: the importer's default");
+      Assert.That(DesignerCommandLine.Usage, Does.Contain("--code-page"));
+    });
+  }
+
+  [Test]
+  public void Import_takes_the_decision_about_a_copy_of_the_chart_source() {
+    Assert.Multiple(() => {
+      Assert.That(DesignerCommandLine.Parse(["import", "App.sln"]).Import!.ChartSource, Is.EqualTo(ChartSourceHandling.Auto));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.sln", "--chart-source", "package"]).Import!.ChartSource, Is.EqualTo(ChartSourceHandling.Package));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.sln", "--chart-source=convert"]).Import!.ChartSource, Is.EqualTo(ChartSourceHandling.Convert));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.sln", "--chart-source", "both"]).Error, Does.Contain("package or convert"));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.sln", "--chart-source"]).Error, Does.Contain("package or convert"));
+      Assert.That(DesignerCommandLine.Usage, Does.Contain("--chart-source"));
+    });
+  }
+
+  [Test]
+  public async Task The_code_page_option_decodes_sources_without_a_byte_order_mark() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch, winForms: true);
+    var root = Path.GetDirectoryName(file)!;
+    // "Καλημέρα" in Windows-1253, which is not valid UTF-8 and reads as Latin letters in Windows-1252.
+    File.WriteAllBytes(Path.Combine(root, "Greeting.cs"),
+      [.. "class Greeting { const string Text = \""u8, 0xCA, 0xE1, 0xEB, 0xE7, 0xEC, 0xDD, 0xF1, 0xE1, .. "\"; }"u8]);
+    var output = scratch.File("Converted");
+    var result = await ImportCommand.RunAsync(new(file, output, Build: false) { LegacyCodePage = 1253 }, TextWriter.Null, TextWriter.Null);
+    Assert.Multiple(() => {
+      Assert.That(result, Is.Zero);
+      Assert.That(File.ReadAllText(Path.Combine(output, "Greeting.cs")), Does.Contain("Καλημέρα"));
     });
   }
 
   [TestCase("import")]
+  [TestCase("import", "App.csproj", "--code-page")]
+  [TestCase("import", "App.csproj", "--code-page", "klingon")]
+  [TestCase("import", "App.csproj", "--code-page=0")]
+  [TestCase("import", "App.csproj", "--code-page=1")]
+  [TestCase("import", "App.csproj", "--code-page", "65001")]
   [TestCase("import", "App.csproj", "--out")]
   [TestCase("import", "App.csproj", "--out", "--no-build")]
   [TestCase("import", "App.csproj", "--report=")]
@@ -36,6 +86,8 @@ internal sealed class ImportCommandTests {
   [TestCase("import", "App.csproj", "--in-place", "--in-place")]
   [TestCase("import", "App.csproj", "App.sln")]
   [TestCase("import", "App.csproj", "--smoke")]
+  [TestCase("import", "App.csproj", "--mapping")]
+  [TestCase("import", "App.csproj", "--mapping=")]
   public void Invalid_import_options_are_refused(params string[] args)
     => Assert.That(DesignerCommandLine.Parse(args).Error, Is.Not.Null.And.Not.Empty);
 
@@ -102,6 +154,62 @@ internal sealed class ImportCommandTests {
   }
 
   [Test]
+  public async Task Given_strict_analysis_settings_When_imported_Then_they_are_kept_and_reported_and_the_check_build_ignores_them() {
+    // #736: a faithful translation keeps the settings; the check build runs with the default analysis and
+    // without warnings as errors, so a heavy analyzer configuration can neither hang nor fail it.
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch);
+    var folder = Path.GetDirectoryName(file)!;
+    File.WriteAllText(file, """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <TargetFramework>net8.0</TargetFramework>
+          <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+          <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+          <CodeAnalysisRuleSet>strict.ruleset</CodeAnalysisRuleSet>
+        </PropertyGroup>
+      </Project>
+      """);
+    File.WriteAllText(Path.Combine(folder, "strict.ruleset"), """
+      <RuleSet Name="strict" ToolsVersion="16.0">
+        <Rules AnalyzerId="Microsoft.CodeAnalysis.CSharp" RuleNamespace="Microsoft.CodeAnalysis.CSharp">
+          <Rule Id="CS0168" Action="Error" />
+        </Rules>
+      </RuleSet>
+      """);
+    File.WriteAllText(Path.Combine(folder, "Source.cs"), "public class A { public void M() { int unused; } }");
+    var output = scratch.File("converted");
+
+    var result = await ProjectMigration.RunAsync(new(file, output));
+
+    var items = result.Project.Report.Items;
+    var project = File.ReadAllText(Path.Combine(output, "App.csproj"));
+    Assert.Multiple(() => {
+      Assert.That(result.Built, Is.True, result.Project.Report.ToMarkdown());
+      Assert.That(project, Does.Contain("<TreatWarningsAsErrors>true</TreatWarningsAsErrors>")
+        .And.Contain("<AnalysisMode>AllEnabledByDefault</AnalysisMode>").And.Contain("<CodeAnalysisRuleSet>strict.ruleset</CodeAnalysisRuleSet>"));
+      foreach (var setting in (string[])["TreatWarningsAsErrors", "AnalysisMode", "CodeAnalysisRuleSet"])
+        Assert.That(items.Any(i => i.Item == setting && i.Outcome == MigrationOutcome.Mapped && i.Detail.Contains("carried over", StringComparison.Ordinal)), Is.True, setting);
+    });
+  }
+
+  [Test]
+  public async Task Given_a_build_timeout_When_the_check_build_does_not_finish_Then_it_is_recorded_and_the_import_completes() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch);
+    File.WriteAllText(Path.Combine(Path.GetDirectoryName(file)!, "Source.cs"), "public class A {}");
+
+    var result = await ProjectMigration.RunAsync(new(file, scratch.File("converted")) { BuildTimeout = TimeSpan.FromMilliseconds(1) });
+
+    Assert.Multiple(() => {
+      Assert.That(result.Built, Is.False);
+      Assert.That(result.Project.Report.Items.Any(i => i.Item == "Build timeout" && i.Outcome == MigrationOutcome.NeedsAttention), Is.True,
+        result.Project.Report.ToMarkdown());
+      Assert.That(File.Exists(result.ReportPath), Is.True);
+    });
+  }
+
+  [Test]
   public async Task Compiler_diagnostics_use_the_output_folder_even_when_a_parent_is_a_link() {
     if (OperatingSystem.IsWindows())
       Assert.Ignore("Creating directory links requires elevated privileges on some Windows hosts.");
@@ -117,6 +225,49 @@ internal sealed class ImportCommandTests {
     Assert.That(result.Built, Is.False);
     Assert.That(result.Project.Report.Items.Any(i => i.Item == "CS0246" && i.File == "Game.cs"), Is.True,
       result.Project.Report.ToMarkdown());
+  }
+
+  [Test]
+  public void Real_path_resolves_every_linked_folder_and_keeps_a_missing_tail() {
+    if (OperatingSystem.IsWindows())
+      Assert.Ignore("Creating directory links requires elevated privileges on some Windows hosts.");
+
+    using var scratch = new ScratchFolder();
+    var physical = Directory.CreateDirectory(scratch.File("physical/inner")).FullName;
+    var outer = Directory.CreateSymbolicLink(scratch.File("outer"), Path.GetDirectoryName(physical)!).FullName;
+    File.WriteAllText(Path.Combine(physical, "App.csproj"), "");
+    var expected = ProjectMigration.RealPath(Path.Combine(physical, "App.csproj"));
+    Assert.Multiple(() => {
+      Assert.That(ProjectMigration.RealPath(Path.Combine(outer, "inner", "App.csproj")), Is.EqualTo(expected));
+      Assert.That(ProjectMigration.RealPath(Path.Combine(outer, "inner", "missing", "x.cs")), Is.EqualTo(Path.Combine(Path.GetDirectoryName(expected)!, "missing", "x.cs")));
+    });
+  }
+
+  [Test]
+  public async Task A_resource_class_in_a_subfolder_builds_when_the_output_runs_through_a_link() {
+    if (OperatingSystem.IsWindows())
+      Assert.Ignore("Creating directory links requires elevated privileges on some Windows hosts.");
+
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch, winForms: true);
+    var folder = Path.GetDirectoryName(file)!;
+    Directory.CreateDirectory(Path.Combine(folder, "Texts"));
+    File.WriteAllText(Path.Combine(folder, "Texts", "Resources.resx"), """
+      <?xml version="1.0" encoding="utf-8"?>
+      <root>
+        <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+        <resheader name="version"><value>2.0</value></resheader>
+        <data name="Go" xml:space="preserve"><value>Go</value></data>
+      </root>
+      """);
+    File.WriteAllText(Path.Combine(folder, "Home.cs"), "namespace App;\r\npartial class Home : System.Windows.Forms.Form {\r\n  public Home() { InitializeComponent(); this.Text = App.Texts.Resources.Go; }\r\n}\r\n");
+    // macOS /var is itself a link: the build used to see ProjectDir through it and the resx without it.
+    var physical = Directory.CreateDirectory(scratch.File("physical"));
+    var link = Directory.CreateSymbolicLink(scratch.File("alias"), physical.FullName);
+    // Built against nuget.org: a tree with stamped versions references packages that are published after its tests only (#1185).
+    var released = new ToolkitPackages("Hawkynt.NativeForms=1.0.0").Find("Hawkynt.NativeForms").Version;
+    var result = await ProjectMigration.RunAsync(new(file, Path.Combine(link.FullName, "output"), PackageVersion: released));
+    Assert.That(result.Built, Is.True, result.Project.Report.ToMarkdown());
   }
 
   [Test]
@@ -139,6 +290,61 @@ internal sealed class ImportCommandTests {
       Assert.That(first.Project.Report.Items.Count, Is.GreaterThan(1));
       Assert.That(second.Project.Report.Items.Count, Is.EqualTo(first.Project.Report.Items.Count));
       Assert.That(second.Project.Forms, Is.EqualTo(first.Project.Forms));
+    });
+  }
+
+  [Test]
+  public async Task A_mapping_file_named_on_the_command_line_maps_a_third_party_control_and_a_broken_one_stops_with_its_line() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch, true);
+    var folder = Path.GetDirectoryName(file)!;
+    File.WriteAllText(Path.Combine(folder, "Home.Designer.cs"), """
+      namespace App;
+      partial class Home {
+        private Acme.Gauge level;
+        void InitializeComponent() {
+          level = new Acme.Gauge();
+          level.Reading = 40;
+          Controls.Add(level);
+        }
+      }
+      """);
+    var mapping = scratch.File("acme.json");
+    File.WriteAllText(mapping, """
+      { "format": 1, "name": "Acme", "version": 1, "packages": { "remove": ["Acme.Gauges"] },
+        "types": [ { "source": "Acme.Gauge", "base": "System.Windows.Forms.Control", "target": "ProgressBar",
+                     "properties": [ { "source": "Reading", "kind": "rename", "target": "Value" } ] } ] }
+      """);
+    var output = scratch.File("Converted");
+
+    var result = await ImportCommand.RunAsync(new(file, output, Build: false) { Mappings = [mapping] }, TextWriter.Null, TextWriter.Null);
+
+    Assert.That(result, Is.Zero);
+    Assert.That(File.ReadAllText(Path.Combine(output, "Home.Designer.cs")), Does.Contain("level.Value = 40;").And.Not.Contain("Acme."));
+
+    File.WriteAllText(mapping, "{ \"format\": 1, \"name\": \"Acme\", \"version\": 1,\n  \"types\": [ { \"source\": \"Acme.Gauge\", \"target\": 7 } ] }");
+    var errors = new StringWriter();
+    var failed = await ImportCommand.RunAsync(new(file, scratch.File("Again"), Build: false) { Mappings = [mapping] }, TextWriter.Null, errors);
+
+    Assert.That(failed, Is.EqualTo(1));
+    Assert.That(errors.ToString(), Does.Contain(mapping + "(2,").And.Contain("target must be a string"));
+  }
+
+  [Test]
+  public async Task A_project_nothing_converts_in_writes_its_report_without_a_build() {
+    using var scratch = new ScratchFolder();
+    var folder = Directory.CreateDirectory(scratch.File("Source files")).FullName;
+    var file = Path.Combine(folder, "Names.fsproj");
+    File.WriteAllText(file, """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>""");
+    using var output = new StringWriter();
+    using var errors = new StringWriter();
+    var code = await ImportCommand.RunAsync(new(file), output, errors);
+    var converted = scratch.File("Names.NativeForms");
+    Assert.Multiple(() => {
+      Assert.That(code, Is.EqualTo(1));
+      Assert.That(errors.ToString(), Does.Contain("Nothing was converted"));
+      Assert.That(File.Exists(Path.Combine(converted, "migration.json")), Is.True);
+      Assert.That(Directory.Exists(Path.Combine(converted, "obj")), Is.False);
     });
   }
 

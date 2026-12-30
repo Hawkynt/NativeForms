@@ -32,6 +32,9 @@ internal sealed partial class GtkCheckBoxPeer : GtkControlPeer, ICheckBoxPeer {
   public event EventHandler? CheckedChanged;
 
   /// <inheritdoc />
+  private protected override bool ClicksOnSpace => true;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() => NativeMethods.gtk_check_button_new_with_label(_text);
 
   /// <inheritdoc />
@@ -114,7 +117,11 @@ internal sealed partial class GtkCheckBoxPeer : GtkControlPeer, ICheckBoxPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnToggled(nint widget, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkCheckBoxPeer peer)
-      peer.RaiseToggled();
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkCheckBoxPeer peer)
+        peer.RaiseToggled();
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 }

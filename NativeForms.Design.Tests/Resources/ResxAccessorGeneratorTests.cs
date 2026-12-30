@@ -98,6 +98,38 @@ internal sealed class ResxAccessorGeneratorTests {
     });
   }
 
+  private const string UseManager = """
+    public static class Probe {
+      public static string? ByKey(string key) => App.Strings.ResourceManager.GetString(key);
+      public static string? ByKeyIn(string key, string culture) => App.Strings.ResourceManager.GetString(key, new Named(culture));
+      // The tests run with InvariantGlobalization, where only the invariant culture can be created; the
+      // manager reads nothing but the name.
+      private sealed class Named(string name) : System.Globalization.CultureInfo("") {
+        public override string Name => name;
+      }
+      public static object? ObjectByKey(string key) => App.Strings.ResourceManager.GetObject(key);
+      public static bool IsManager() => App.Strings.ResourceManager is System.Resources.ResourceManager && ReferenceEquals(App.Strings.ResourceManager, App.Strings.ResourceManager);
+    }
+    """;
+
+  [Test]
+  public void Given_Accessors_Then_AResourceManagerReadsTheSameTablesByName() {
+    var run = Run(UseManager, _Strings);
+    Application.UICulture = "de";
+
+    Assert.Multiple(() => {
+      Assert.That(Invoke(run, "IsManager"), Is.True, "one manager instance, assignable to a System.Resources.ResourceManager field");
+      Assert.That(Invoke(run, "ByKey", "Save"), Is.EqualTo("Speichern"), "no culture follows Application.UICulture");
+      Assert.That(Invoke(run, "ByKey", "Missing"), Is.Null);
+      Assert.That(Invoke(run, "ByKeyIn", "Greeting", "de-CH"), Is.EqualTo("Grüezi"), "an explicit culture walks its own fallbacks");
+      Assert.That(Invoke(run, "ByKeyIn", "Save", "de-CH"), Is.EqualTo("Speichern"));
+      Assert.That(Invoke(run, "ByKeyIn", "Greeting", ""), Is.EqualTo("Hello"), "the invariant culture reads the neutral table");
+      Assert.That(Invoke(run, "ObjectByKey", "Only"), Is.EqualTo("Neutral only"));
+      Assert.That(Invoke(run, "ObjectByKey", "Logo"), Is.EqualTo(Convert.FromBase64String(BluePng)), "byte resources come back as byte[]");
+      Assert.That(Invoke(run, "ObjectByKey", "Missing"), Is.Null);
+    });
+  }
+
   [Test]
   public void Given_AnImagePerCulture_Then_BytesAndDecodedPixelsFollowTheCulture() {
     var run = Run(Use, _Strings);
@@ -161,6 +193,19 @@ internal sealed class ResxAccessorGeneratorTests {
     });
   }
 
+  // The build resolves a symbolic link in its working directory while ProjectDir keeps it (macOS's /var is
+  // /private/var), so the project folder and the resx path may disagree on the prefix of the same directory.
+  [TestCase("/var/folders/t/nf-1/converted/", "/private/var/folders/t/nf-1/converted/Paging/MainFormAssets.resx")]
+  [TestCase("/private/var/folders/t/nf-1/converted/", "/var/folders/t/nf-1/converted/Paging/MainFormAssets.resx")]
+  [TestCase("/home/me/link/nf-1/converted/", "/home/me/real/nf-1/converted/Paging/MainFormAssets.resx")]
+  [TestCase("/home/me/link/converted/", "/home/me/real/converted/Paging/MainFormAssets.resx")]
+  [TestCase("C:\\Users\\me\\App\\", "C:/Users/me/App/Paging/MainFormAssets.resx")]
+  public void Given_TheSameFolderThroughAnotherPrefix_Then_TheNamespaceStillFollowsTheFolder(string projectDir, string path) {
+    var run = Run("public static class Probe { public static string A() => App.Paging.MainFormAssets.Title; }", [(path, Resx(("Title", "T")))], projectDir: projectDir);
+
+    Assert.That(run.Output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error), Is.Empty);
+  }
+
   [Test]
   public void Given_AResxInASubfolder_Then_TheNamespaceFollowsTheFolder() {
     var run = Run("public static class Probe { public static string A() => App.Properties.Resources.Title; }", [("/src/App/Properties/Resources.resx", Resx(("Title", "T")))]);
@@ -208,7 +253,7 @@ internal sealed class ResxAccessorGeneratorTests {
     public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => _Empty;
   }
 
-  private static GeneratorRun Run(string source, (string Path, string Text)[] files, bool withToolkit = true) {
+  private static GeneratorRun Run(string source, (string Path, string Text)[] files, bool withToolkit = true, string projectDir = ProjectDir) {
     var references = withToolkit ? References() : References().Where(r => !(r.Display ?? "").EndsWith("Hawkynt.NativeForms.dll", StringComparison.OrdinalIgnoreCase)).ToImmutableArray();
     var compilation = CSharpCompilation.Create(
         "ResxSample" + Guid.NewGuid().ToString("N"),
@@ -216,7 +261,7 @@ internal sealed class ResxAccessorGeneratorTests {
         references,
         new(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
 
-    var options = new OptionsProvider(new Options(new() { ["build_property.RootNamespace"] = "App", ["build_property.ProjectDir"] = ProjectDir }));
+    var options = new OptionsProvider(new Options(new() { ["build_property.RootNamespace"] = "App", ["build_property.ProjectDir"] = projectDir }));
     GeneratorDriver driver = CSharpGeneratorDriver.Create(
         [new ResxAccessorGenerator().AsSourceGenerator()],
         files.Select(f => (AdditionalText)new Text(f.Path, f.Text)),

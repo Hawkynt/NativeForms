@@ -13,6 +13,10 @@ internal sealed class TransformedGraphicsIconTests {
   /// <summary>An inner surface that records what it is asked to draw, at a device scale of its own.</summary>
   private sealed class Recording(double deviceScale) : IGraphics {
     public readonly List<(Rectangle Bounds, ImageScaling? Scaling)> Images = [];
+    public readonly List<(System.Numerics.Matrix3x2 Transform, Point[] Points)> Patterns = [];
+
+    public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
+      => this.Patterns.Add((pattern.Transform, points.ToArray()));
 
     public double DeviceScale => deviceScale;
     public void DrawImage(IImage image, Rectangle bounds) => this.Images.Add((bounds, null));
@@ -44,6 +48,19 @@ internal sealed class TransformedGraphicsIconTests {
     var graphics = new TransformedGraphics(new Recording(surface), Point.Empty, zoom);
 
     Assert.That(((IGraphics)graphics).DeviceScale, Is.EqualTo(expected));
+  }
+
+  [Test]
+  public void A_pattern_fill_is_zoomed_with_its_path() {
+    var inner = new Recording(1);
+    IGraphics graphics = new TransformedGraphics(inner, new Point(10, 20), 2);
+
+    graphics.FillPath(new PixelPattern([0, 0], 2, 1, System.Numerics.Matrix3x2.CreateTranslation(1, 0)), [new(0, 0), new(4, 0), new(4, 4)], [3]);
+
+    Assert.Multiple(() => {
+      Assert.That(inner.Patterns[0].Points, Is.EqualTo(new Point[] { new(10, 20), new(18, 20), new(18, 28) }));
+      Assert.That(inner.Patterns[0].Transform, Is.EqualTo(new System.Numerics.Matrix3x2(2, 0, 0, 2, 12, 20)));
+    });
   }
 
   [Test]

@@ -21,6 +21,7 @@ namespace Hawkynt.NativeForms;
 /// control therefore always has an effect; the one behavioral difference is that a native widget's
 /// tip is dismissed by the pointer leaving rather than by a button press.
 /// </remarks>
+[DesignerProvideProperty("ToolTip", typeof(Control))]
 public sealed class ToolTip : Component {
   /// <summary>The offset from the cursor to the popup's top-left corner, in logical pixels —
   /// scaled through <see cref="Control.LogicalToDevice(int)"/> when the tip is shown.</summary>
@@ -35,6 +36,16 @@ public sealed class ToolTip : Component {
   /// <summary>The opacity of a tip that is fading in, 0…1.</summary>
   private double _opacity = 1;
   private bool _fading;
+
+  /// <summary>Creates a tool tip component.</summary>
+  public ToolTip() { }
+
+  /// <summary>Creates a tool tip component that <paramref name="container"/> disposes along with itself.</summary>
+  /// <param name="container">The owner, such as a form's <c>components</c>.</param>
+  public ToolTip(IContainer container) : this() {
+    ArgumentNullException.ThrowIfNull(container);
+    container.Add(this);
+  }
 
   private readonly Dictionary<Control, string> _texts = [];
   private Timer? _timer;
@@ -54,6 +65,10 @@ public sealed class ToolTip : Component {
   private bool _shown;
   private bool _autoPopPhase;
 
+  /// <summary>Until when (<see cref="Environment.TickCount64"/>) a tip that just went away lets the next
+  /// control's tip come up after <see cref="ReshowDelay"/> instead of <see cref="InitialDelay"/>.</summary>
+  private long _reshowUntil;
+
   /// <summary>Milliseconds the pointer must rest on a control before its tip appears. Defaults to 500.</summary>
   public int InitialDelay {
     get => field;
@@ -65,6 +80,93 @@ public sealed class ToolTip : Component {
     get => field;
     set => field = Math.Max(1, value);
   } = 5000;
+
+  /// <summary>
+  /// Milliseconds before the next control's tip comes up when the pointer moves to it from a control
+  /// whose tip was just showing. Defaults to 100.
+  /// </summary>
+  public int ReshowDelay {
+    get => field;
+    set => field = Math.Max(1, value);
+  } = 100;
+
+  /// <summary>
+  /// Sets all three delays from one value, as WinForms does: <see cref="InitialDelay"/> to it,
+  /// <see cref="AutoPopDelay"/> to ten times it and <see cref="ReshowDelay"/> to a fifth of it. Reads back
+  /// the last value set. Defaults to 500.
+  /// </summary>
+  public int AutomaticDelay {
+    get => field;
+    set {
+      field = Math.Max(1, value);
+      this.InitialDelay = field;
+      this.AutoPopDelay = field * 10;
+      this.ReshowDelay = field / 5;
+    }
+  } = 500;
+
+  /// <summary>
+  /// Whether tips show at all. Off hides a tip that is up and keeps any from showing until it is turned
+  /// on again; the registrations stay. Defaults to <see langword="true"/>. This is WinForms'
+  /// <c>ToolTip.Active</c>.
+  /// </summary>
+  public bool Enabled {
+    get => field;
+    set {
+      field = value;
+      if (!value)
+        this.Hide();
+    }
+  } = true;
+
+  /// <summary>
+  /// The title shown in bold above the text, after <see cref="ToolTipIcon"/>. Empty (the default) shows
+  /// no title row. A titled tip is drawn on the toolkit's own tip surface, on native widgets too.
+  /// </summary>
+  public string ToolTipTitle {
+    get => field;
+    set => field = value ?? string.Empty;
+  } = string.Empty;
+
+  /// <summary>
+  /// The icon in the title row: information, warning or error, drawn as the theme's status disc.
+  /// <see cref="NativeForms.ToolTipIcon.None"/> (the default) shows none. A tip with an icon is drawn on
+  /// the toolkit's own tip surface, on native widgets too.
+  /// </summary>
+  public ToolTipIcon ToolTipIcon { get; set; }
+
+  /// <summary>
+  /// Whether the tip is a balloon: a rounded frame with a stem pointing up at the pointer, placed just
+  /// below it. Drawn on the toolkit's own tip surface, which stays rectangular. Defaults to
+  /// <see langword="false"/>.
+  /// </summary>
+  public bool IsBalloon { get; set; }
+
+  /// <summary>
+  /// The tip's background, or <see cref="Color.Empty"/> (the default) for the theme's. A coloured tip is
+  /// drawn on the toolkit's own tip surface, on native widgets too.
+  /// </summary>
+  public Color BackColor { get; set; }
+
+  /// <summary>The tip's text colour, or <see cref="Color.Empty"/> (the default) for the theme's.</summary>
+  public Color ForeColor { get; set; }
+
+  /// <summary>
+  /// Whether ampersands are read as mnemonic prefixes, as a menu would: a single <c>&amp;</c> is left
+  /// out and <c>&amp;&amp;</c> shows as one. Defaults to <see langword="false"/>, which shows the text
+  /// as registered.
+  /// </summary>
+  public bool StripAmpersands { get; set; }
+
+  /// <summary>
+  /// Whether the tip may animate at all. Off shows it at once whatever <see cref="UseFading"/> says.
+  /// Defaults to <see langword="true"/>.
+  /// </summary>
+  public bool UseAnimation { get; set; } = true;
+
+  /// <summary>Whether the tip needs the toolkit's own surface for a title, an icon, a balloon or colours.</summary>
+  private bool IsStyled
+      => this.ToolTipTitle.Length > 0 || this.ToolTipIcon != ToolTipIcon.None || this.IsBalloon || !this.BackColor.IsEmpty || !this.ForeColor.IsEmpty;
 
   /// <summary>
   /// Whether a tip is currently up. For an owner-drawn control this is the toolkit popup's own
@@ -146,10 +248,128 @@ public sealed class ToolTip : Component {
       return;
 
     _shown = false;
+    _reshowUntil = Environment.TickCount64 + this.InitialDelay;
     if (control is { IsNativeWidget: true })
       control.Peer?.ShowToolTip(null);
 
     _popup?.Hide();
+  }
+
+  /// <summary>
+  /// Shows <paramref name="text"/> for <paramref name="window"/> until <see cref="Hide(IWin32Window)"/>: under the
+  /// pointer while it is over the window, else at the window's centre. Nothing shows while the window's form is not
+  /// the active one, as in WinForms.
+  /// </summary>
+  public void Show(string? text, IWin32Window window) => this.ShowNear(text, window, 0);
+
+  /// <summary>Shows <paramref name="text"/> for <paramref name="window"/> as <see cref="Show(string?, IWin32Window)"/> does, for <paramref name="duration"/> milliseconds.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
+  public void Show(string? text, IWin32Window window, int duration) {
+    ArgumentOutOfRangeException.ThrowIfNegative(duration);
+    this.ShowNear(text, window, duration);
+  }
+
+  /// <summary>Shows <paramref name="text"/> at <paramref name="point"/>, relative to <paramref name="window"/>'s top-left corner, until <see cref="Hide(IWin32Window)"/>.</summary>
+  public void Show(string? text, IWin32Window window, Point point) => this.ShowAt(text, window, point, 0);
+
+  /// <summary>Shows <paramref name="text"/> at <paramref name="point"/>, relative to <paramref name="window"/>, for <paramref name="duration"/> milliseconds.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
+  public void Show(string? text, IWin32Window window, Point point, int duration) {
+    ArgumentOutOfRangeException.ThrowIfNegative(duration);
+    this.ShowAt(text, window, point, duration);
+  }
+
+  /// <summary>Shows <paramref name="text"/> at (<paramref name="x"/>, <paramref name="y"/>), relative to <paramref name="window"/>, until <see cref="Hide(IWin32Window)"/>.</summary>
+  public void Show(string? text, IWin32Window window, int x, int y) => this.ShowAt(text, window, new(x, y), 0);
+
+  /// <summary>Shows <paramref name="text"/> at (<paramref name="x"/>, <paramref name="y"/>), relative to <paramref name="window"/>, for <paramref name="duration"/> milliseconds.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
+  public void Show(string? text, IWin32Window window, int x, int y, int duration) {
+    ArgumentOutOfRangeException.ThrowIfNegative(duration);
+    this.ShowAt(text, window, new(x, y), duration);
+  }
+
+  /// <summary>Takes down the tip shown for <paramref name="window"/>; a tip of another window stays.</summary>
+  public void Hide(IWin32Window window) {
+    ArgumentNullException.ThrowIfNull(window);
+    if (_shown && ReferenceEquals(_shownControl, TargetOf(window)))
+      this.Hide();
+  }
+
+  /// <summary>Forgets every control's tip, as if each were set to an empty text, and takes down the one showing.</summary>
+  public void RemoveAll() {
+    foreach (var control in _texts.Keys)
+      this.Unhook(control);
+
+    _texts.Clear();
+    this.Hide();
+  }
+
+  /// <summary>Stops the timer that takes a tip shown for a duration down, so it stays up.</summary>
+  public void StopTimer() => _timer?.Stop();
+
+  /// <summary>Whether the component gives <paramref name="target"/> a tip: every <see cref="Control"/>.</summary>
+  public bool CanExtend(object target) => target is Control;
+
+  /// <summary>The control a window argument names: the control itself, or the open form with its handle.</summary>
+  private static Control? TargetOf(IWin32Window window) => window as Control ?? window.OwnerForm();
+
+  /// <summary>The tip of <see cref="Show(string?, IWin32Window)"/>: under the pointer when it is over the window, else at the window's centre.</summary>
+  private void ShowNear(string? text, IWin32Window window, int duration) {
+    ArgumentNullException.ThrowIfNull(window);
+    if (TargetOf(window) is not { Backend: { } backend } control || !IsActive(control))
+      return;
+
+    var origin = Origin(control);
+    var bounds = new Rectangle(origin, control.Size);
+    var location = backend.GetCursorPosition() is { } pointer && bounds.Contains(pointer)
+        ? new Point(pointer.X, pointer.Y + control.LogicalToDevice(CursorOffset))
+        : new Point(bounds.Left + (bounds.Width / 2), bounds.Top + (bounds.Height / 2));
+    this.ShowFor(backend, control, text, location, duration);
+  }
+
+  /// <summary>The tip of the overloads with a position, relative to the window's top-left corner.</summary>
+  private void ShowAt(string? text, IWin32Window window, Point point, int duration) {
+    ArgumentNullException.ThrowIfNull(window);
+    if (TargetOf(window) is not { Backend: { } backend } control || !IsActive(control))
+      return;
+
+    var origin = Origin(control);
+    this.ShowFor(backend, control, text, new(origin.X + point.X, origin.Y + point.Y), duration);
+  }
+
+  /// <summary>Whether the window's form is the active one, which WinForms asks before it shows a tip from code.</summary>
+  private static bool IsActive(Control control) => control.FindForm() is { } form && ReferenceEquals(Form.ActiveForm, form);
+
+  /// <summary>The window's top-left corner on the screen: a form's frame, any other control's client origin.</summary>
+  private static Point Origin(Control control) => control is Form form ? form.Location : control.PointToScreen(Point.Empty);
+
+  /// <summary>Puts a tip shown from code up through the toolkit surface and, for a duration, arms the timer that takes it down.</summary>
+  private void ShowFor(IPlatformBackend backend, Control control, string? text, Point location, int duration) {
+    this.Hide();
+    text ??= string.Empty;
+    if (this.StripAmpersands)
+      text = StripMnemonics(text);
+
+    var size = this.IsStyled ? this.MeasureStyled(backend, text) : MeasureTip(backend, text);
+    if (this.Popup is { } popupHandler) {
+      var args = new PopupEventArgs(control, control, this.IsBalloon, size);
+      popupHandler(this, args);
+      if (args.Cancel)
+        return;
+
+      size = new(Math.Max(1, args.ToolTipSize.Width), Math.Max(1, args.ToolTipSize.Height));
+    }
+
+    this.ShowPopup(backend, control, location, text, size);
+    if (duration <= 0)
+      return;
+
+    _autoPopPhase = true;
+    var timer = this.TimerFor(backend);
+    timer.Stop();
+    timer.Interval = duration;
+    timer.Start();
   }
 
   /// <summary>Hides the tip, detaches every observed control and releases the native popup and timer.</summary>
@@ -174,13 +394,13 @@ public sealed class ToolTip : Component {
 
     _hoverControl = control;
     _hoverPoint = e.Location;
-    if (_shown)
+    if (_shown || !this.Enabled)
       return;
 
     _autoPopPhase = false;
     var timer = this.TimerFor(control.Backend);
     timer.Stop();
-    timer.Interval = this.InitialDelay;
+    timer.Interval = Environment.TickCount64 <= _reshowUntil ? this.ReshowDelay : this.InitialDelay;
     timer.Start();
   }
 
@@ -199,13 +419,16 @@ public sealed class ToolTip : Component {
     }
 
     var control = _hoverControl;
-    if (control?.Backend is not { } backend || !_texts.TryGetValue(control, out var text))
+    if (!this.Enabled || control?.Backend is not { } backend || !_texts.TryGetValue(control, out var text))
       return;
 
-    var usePlatformTip = control.IsNativeWidget && !this.OwnerDraw;
-    var size = MeasureTip(backend, text);
+    if (this.StripAmpersands)
+      text = StripMnemonics(text);
+
+    var usePlatformTip = control.IsNativeWidget && !this.OwnerDraw && !this.IsStyled;
+    var size = this.IsStyled ? this.MeasureStyled(backend, text) : MeasureTip(backend, text);
     if (this.Popup is { } popupHandler) {
-      var args = new PopupEventArgs(control, size);
+      var args = new PopupEventArgs(control, control, this.IsBalloon, size);
       popupHandler(this, args);
       if (args.Cancel)
         return;
@@ -219,8 +442,11 @@ public sealed class ToolTip : Component {
     // Button is an OwnerDrawnControl wearing a real widget, and asking the type would float a
     // grabbing popup over a control that has a platform tip going spare. See ShowNativeTip.
     // An owner-drawn tip needs the toolkit surface whichever half the control is on.
+    // A balloon's stem points up at the pointer, so the balloon sits right under it.
+    var below = this.IsBalloon ? BalloonGap : control.LogicalToDevice(CursorOffset);
+    var left = this.IsBalloon ? -BalloonStemOffset : 0;
     if (!usePlatformTip)
-      this.ShowPopup(backend, control, control.PointToScreen(new(_hoverPoint.X, _hoverPoint.Y + control.LogicalToDevice(CursorOffset))), text, size);
+      this.ShowPopup(backend, control, control.PointToScreen(new(_hoverPoint.X + left, _hoverPoint.Y + below)), text, size);
     else if (!this.ShowNativeTip(control, text))
       return;
 
@@ -278,7 +504,7 @@ public sealed class ToolTip : Component {
 
     // Fade only where the user lets applications animate and Lite mode is off; otherwise the tip
     // appears whole at once.
-    var fade = this.UseFading && Application.AnimationsAllowed(backend);
+    var fade = this.UseAnimation && this.UseFading && Application.AnimationsAllowed(backend);
     _opacity = fade ? 0 : 1;
     popup.SetOpacity(_opacity);
     popup.ShowAt(screenLocation, size);
@@ -313,9 +539,128 @@ public sealed class ToolTip : Component {
     var theme = Application.ThemeFor(backend);
 
     if (this.OwnerDraw && this.Draw is { } draw && _shownControl is { } control)
-      draw(this, new DrawToolTipEventArgs(e.Graphics, control, new(Point.Empty, _shownSize), _shownText, theme));
+      draw(this, new DrawToolTipEventArgs(e.Graphics, control, new(Point.Empty, _shownSize), _shownText, theme) {
+        BackColor = this.BackColor.IsEmpty ? theme.FieldBackground : this.BackColor,
+        ForeColor = this.ForeColor.IsEmpty ? theme.ControlText : this.ForeColor,
+      });
+    else if (this.IsStyled)
+      this.PaintStyled(e.Graphics, theme, _shownText, _shownSize);
     else
       PaintTip(e.Graphics, theme, _shownText);
+  }
+
+  /// <summary>The edge of the title row's icon.</summary>
+  internal const int IconSize = 16;
+
+  /// <summary>The height of a balloon's stem.</summary>
+  internal const int BalloonStem = 8;
+
+  /// <summary>How far right of the balloon's left edge the stem's tip sits.</summary>
+  internal const int BalloonStemOffset = 12;
+
+  /// <summary>The gap between the pointer and the tip of a balloon's stem.</summary>
+  internal const int BalloonGap = 2;
+
+  /// <summary>The corner radius of a balloon.</summary>
+  internal const int BalloonRadius = 6;
+
+  /// <summary>The colour of a title icon's disc.</summary>
+  internal static Color IconColor(ITheme theme, ToolTipIcon icon) => icon switch {
+    ToolTipIcon.Warning => Color.FromArgb(0xE8, 0x8A, 0x00),
+    ToolTipIcon.Error => GlyphRenderer.Warning,
+    _ => theme.Accent,
+  };
+
+  /// <summary>The glyph on a title icon's disc.</summary>
+  internal static string IconGlyph(ToolTipIcon icon) => icon switch {
+    ToolTipIcon.Warning => "!",
+    ToolTipIcon.Error => "×",
+    _ => "i",
+  };
+
+  /// <summary>The text as a menu shows it: a single ampersand left out, a double one shown once.</summary>
+  internal static string StripMnemonics(string text) {
+    if (!text.Contains('&', StringComparison.Ordinal))
+      return text;
+
+    var result = new System.Text.StringBuilder(text.Length);
+    for (var i = 0; i < text.Length; ++i) {
+      if (text[i] != '&') {
+        result.Append(text[i]);
+        continue;
+      }
+
+      if (i + 1 < text.Length && text[i + 1] == '&') {
+        result.Append('&');
+        ++i;
+      }
+    }
+
+    return result.ToString();
+  }
+
+  /// <summary>The bold title font for <paramref name="font"/>.</summary>
+  private static Font TitleFont(Font font) => font.WithStyle(FontStyle.Bold);
+
+  /// <summary>The title row's size from the measured title: the icon, a gap and the bold title,
+  /// whichever are there.</summary>
+  private Size HeaderSize(Size title) {
+    if (this.ToolTipTitle.Length == 0 && this.ToolTipIcon == ToolTipIcon.None)
+      return Size.Empty;
+
+    var icon = this.ToolTipIcon == ToolTipIcon.None ? 0 : IconSize;
+    var gap = icon > 0 && title.Width > 0 ? TextPadding : 0;
+    return new(icon + gap + title.Width, Math.Max(icon, title.Height));
+  }
+
+  /// <summary>The size of a styled tip: the title row over the text, padded, with a balloon's stem.</summary>
+  private Size MeasureStyled(IPlatformBackend backend, string text) {
+    var font = Application.ThemeFor(backend).DefaultFont;
+    var header = this.HeaderSize(this.ToolTipTitle.Length == 0 ? Size.Empty : backend.MeasureText(this.ToolTipTitle, TitleFont(font)));
+    var body = backend.MeasureText(text, font);
+    var gap = header.Height > 0 ? TextPadding : 0;
+    var stem = this.IsBalloon ? BalloonStem : 0;
+    return new(Math.Max(header.Width, body.Width) + (2 * TextPadding), header.Height + gap + body.Height + (2 * TextPadding) + stem);
+  }
+
+  /// <summary>Paints a styled tip: its colours, a box or balloon frame, the title row and the text.</summary>
+  private void PaintStyled(IGraphics g, ITheme theme, string text, Size size) {
+    var back = this.BackColor.IsEmpty ? theme.FieldBackground : this.BackColor;
+    var fore = this.ForeColor.IsEmpty ? theme.ControlText : this.ForeColor;
+    var font = theme.DefaultFont;
+    var stem = this.IsBalloon ? BalloonStem : 0;
+    g.FillRectangle(back, new(0, 0, size.Width, size.Height));
+    if (this.IsBalloon) {
+      g.DrawRoundedRectangle(theme.Border, new(0, stem, size.Width, size.Height - stem), BalloonRadius);
+
+      // The stem: its base cut out of the frame's top edge, its two sides meeting at the pointer.
+      ReadOnlySpan<Point> cut = [new(BalloonStemOffset, 0), new(BalloonStemOffset, stem + 1), new(BalloonStemOffset + stem, stem + 1)];
+      g.FillPolygon(back, cut);
+      g.DrawLine(theme.Border, BalloonStemOffset, 0, BalloonStemOffset, stem);
+      g.DrawLine(theme.Border, BalloonStemOffset, 0, BalloonStemOffset + stem, stem);
+    } else
+      g.DrawRectangle(theme.Border, new(0, 0, size.Width, size.Height));
+
+    var top = stem + TextPadding;
+    var title = this.ToolTipTitle.Length == 0 ? Size.Empty : g.MeasureText(this.ToolTipTitle, TitleFont(font));
+    var header = this.HeaderSize(title);
+    if (header.Height > 0) {
+      var x = TextPadding;
+      if (this.ToolTipIcon != ToolTipIcon.None) {
+        var disc = new Rectangle(x, top + ((header.Height - IconSize) / 2), IconSize, IconSize);
+        g.FillEllipse(IconColor(theme, this.ToolTipIcon), disc);
+        g.DrawText(IconGlyph(this.ToolTipIcon), font, Color.White, disc, ContentAlignment.MiddleCenter);
+        x += IconSize + TextPadding;
+      }
+
+      if (this.ToolTipTitle.Length > 0)
+        g.DrawText(this.ToolTipTitle, TitleFont(font), fore, new(x, top + ((header.Height - title.Height) / 2), title.Width, title.Height));
+
+      top += header.Height + TextPadding;
+    }
+
+    var body = g.MeasureText(text, font);
+    g.DrawText(text, font, fore, new(TextPadding, top, body.Width, body.Height));
   }
 
   /// <summary>The popup size a tip text needs: the measured text plus border padding — shared with
@@ -331,7 +676,7 @@ public sealed class ToolTip : Component {
     var textSize = g.MeasureText(text, theme.DefaultFont);
     var size = new Size(textSize.Width + (2 * TextPadding), textSize.Height + (2 * TextPadding));
     g.FillRectangle(theme.FieldBackground, new(0, 0, size.Width, size.Height));
-    g.DrawRectangle(theme.Border, new(0, 0, size.Width - 1, size.Height - 1));
+    g.DrawRectangle(theme.Border, new(0, 0, size.Width, size.Height));
     g.DrawText(text, theme.DefaultFont, theme.ControlText, new(TextPadding, TextPadding, textSize.Width, textSize.Height));
   }
 

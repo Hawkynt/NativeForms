@@ -7,7 +7,8 @@ internal sealed partial class MainForm {
   /// <summary>
   /// The Layout page: a flow layout panel wrapping a dozen buttons, a 3×3 table layout panel with
   /// mixed column/row styles, spans and visible cell borders, a splitter with two labelled panels,
-  /// a collapsible expander, and an auto-scrolling panel whose content is larger than its frame.
+  /// a collapsible expander, an auto-scrolling panel whose content is larger than its frame, and a classic
+  /// splitter resizing the panel docked beside it.
   /// </summary>
   private TabPage BuildLayoutPage() {
     var page = new TabPage("Layout") { ImageIndex = _IconPurple };
@@ -98,17 +99,30 @@ internal sealed partial class MainForm {
           Text = $"Cell {row},{column}",
         });
 
+    // A docked panel, the Splitter beside it and a fill, added in the designer's order (the last docks first).
+    // The padding keeps the docked children inside the host's frame line.
+    var dockHost = new Panel { Bounds = new(500, 438, 300, 80), BorderStyle = BorderStyle.FixedSingle, Padding = new(1) };
+    var docked = new Panel { Dock = DockStyle.Left, Width = 110, BorderStyle = BorderStyle.FixedSingle };
+    docked.Controls.Add(new Label { Bounds = new(6, 6, 96, 20), Text = "Docked left" });
+    var fillPanel = new Panel { Dock = DockStyle.Fill };
+    fillPanel.Controls.Add(new Label { Bounds = new(8, 6, 170, 20), Text = "Fill (drag the bar)" });
+    var splitter = new Splitter { Width = 5, MinSize = 60, MinExtra = 80 };
+    splitter.SplitterMoved += (_, _) => this.SetStatus($"Splitter: the docked panel is {splitter.SplitPosition} px wide.");
+    dockHost.Controls.AddRange(fillPanel, splitter, docked);
+
     page.Controls.AddRange(
         Caption("Expander (click the header)", 500, 12),
         expander,
         Caption("Panel (AutoScroll, 464×200 content)", 500, 198),
-        scrollPanel);
+        scrollPanel,
+        Caption("Splitter (beside a panel docked left)", 500, 414),
+        dockHost);
 
     // --- Column 3: tab-strip alignment ------------------------------------------------------
 
-    TabControl AlignedTabs(TabAlignment alignment, int y, bool closable = false) {
-      var tc = new TabControl { Bounds = new(812, y, 172, 104), Alignment = alignment, ShowCloseButtons = closable };
-      tc.TabPages.AddRange(new TabPage("One"), new TabPage("Two"), new TabPage("Tri"));
+    TabControl AlignedTabs(TabAlignment alignment, int y, bool closable = false, TabAppearance appearance = TabAppearance.Normal) {
+      var tc = new TabControl { Bounds = new(812, y, 172, 104), Alignment = alignment, ShowCloseButtons = closable, Appearance = appearance, ShowToolTips = true };
+      tc.TabPages.AddRange(new TabPage("One") { ToolTipText = "The first page" }, new TabPage("Two"), new TabPage("Tri"));
       tc.TabPages[0].Controls.Add(new Label { Bounds = new(10, 10, 110, 20), Text = $"{alignment} strip" });
       if (closable)
         tc.TabClosed += (_, e) => this.SetStatus($"TabControl: closed tab \"{e.Page.Text}\".");
@@ -119,15 +133,17 @@ internal sealed partial class MainForm {
     page.Controls.AddRange(
         Caption("TabControl.Alignment", 812, 12, 172),
         AlignedTabs(TabAlignment.Top, 36, closable: true),
-        AlignedTabs(TabAlignment.Bottom, 152),
+        AlignedTabs(TabAlignment.Bottom, 152, appearance: TabAppearance.Buttons),
         AlignedTabs(TabAlignment.Left, 268),
         AlignedTabs(TabAlignment.Right, 384));
 
     // Snapshotted the instant each value was authored, so the restore cannot drift away from it.
     var splitterDistance = split.SplitterDistance;
     var expanderOpen = expander.Expanded;
+    var dockedWidth = docked.Width;
     this.OnReset(() => {
       split.SplitterDistance = splitterDistance;
+      docked.Width = dockedWidth;
       expander.Expanded = expanderOpen;
       scrollPanel.AutoScrollPosition = Point.Empty;
     });
@@ -136,6 +152,7 @@ internal sealed partial class MainForm {
     this.Publish("layout.flow", flow);
     this.Publish("layout.table", table);
     this.Publish("layout.split", split);
+    this.Publish("layout.splitter", splitter);
     this.Publish("layout.expander", expander);
     this.Publish("layout.scrollPanel", scrollPanel);
 

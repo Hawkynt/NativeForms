@@ -25,6 +25,9 @@ internal static partial class NativeMethods {
   /// <summary>Value of <c>GTK_STATE_FLAG_NORMAL</c> — the default, unmodified widget state.</summary>
   internal const uint GTK_STATE_FLAG_NORMAL = 0;
 
+  /// <summary>The pressed state (<c>GTK_STATE_FLAG_ACTIVE</c>).</summary>
+  internal const uint GTK_STATE_FLAG_ACTIVE = 1;
+
   // --- Library init and main loop -------------------------------------------------------------
 
   /// <summary>Initializes GTK. Passing <c>0, 0</c> (NULL argc/argv) is the supported no-args form.</summary>
@@ -59,9 +62,26 @@ internal static partial class NativeMethods {
   [LibraryImport("libgtk-3.so.0")]
   internal static partial void gtk_layout_put(nint layout, nint widget, int x, int y);
 
+  /// <summary>The <c>GdkWindow</c> a <c>GtkLayout</c> draws its children into.</summary>
+  [LibraryImport("libgtk-3.so.0")]
+  internal static partial nint gtk_layout_get_bin_window(nint layout);
+
+  /// <summary>Whether a "draw" handler's cairo context is the pass for <paramref name="window"/>, of the
+  /// several a widget with more than one <c>GdkWindow</c> is drawn in.</summary>
+  [LibraryImport("libgtk-3.so.0")]
+  internal static partial int gtk_cairo_should_draw_window(nint cr, nint window);
+
   /// <summary>Adds <paramref name="widget"/> to the single-child container <paramref name="container"/>.</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_container_add(nint container, nint widget);
+
+  /// <summary>Whether the window shows focus rectangles now (GTK hides them until the keyboard is used).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial int gtk_window_get_focus_visible(nint window);
+
+  /// <summary>Whether the window shows mnemonic underlines now (with <c>gtk-auto-mnemonics</c>, only while Alt is held).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial int gtk_window_get_mnemonics_visible(nint window);
 
   /// <summary>Sets the title-bar caption of a window (UTF-8).</summary>
   [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
@@ -141,9 +161,25 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial void gtk_window_unmaximize(nint window);
 
+  /// <summary>Whether the window takes the input focus when it is mapped.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_window_set_focus_on_map(nint window, int setting);
+
   /// <summary>Asks the window manager to keep the window above all normal windows.</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_window_set_keep_above(nint window, int setting);
+
+  /// <summary>Asks the window manager to show (or hide) the window's close button.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_window_set_deletable(nint window, int setting);
+
+  /// <summary>Asks the window manager to leave the window out of the taskbar.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_window_set_skip_taskbar_hint(nint window, int setting);
+
+  /// <summary>Whether the window is the active toplevel (it has the keyboard focus of the seat).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial int gtk_window_is_active(nint window);
 
   /// <summary>Sets the widget's overall opacity (0..1); on a top-level this needs a compositor.</summary>
   [LibraryImport(Gtk)]
@@ -164,7 +200,7 @@ internal static partial class NativeMethods {
   /// struct (eight <c>gint</c>s, two <c>gdouble</c>s, one <c>GdkGravity</c>).
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GdkGeometry {
+  internal partial struct GdkGeometry {
     /// <summary>The smallest width the user can resize to.</summary>
     public int MinWidth;
 
@@ -220,6 +256,16 @@ internal static partial class NativeMethods {
   /// <summary>Enables or greys out a widget for interaction (<c>gboolean</c> is passed as 1/0).</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_widget_set_sensitive(nint widget, int sensitive);
+
+  /// <summary><c>GTK_TEXT_DIR_NONE</c>: the widget follows the default direction.</summary>
+  internal const int GTK_TEXT_DIR_NONE = 0;
+
+  /// <summary><c>GTK_TEXT_DIR_RTL</c>: the widget lays itself out right to left.</summary>
+  internal const int GTK_TEXT_DIR_RTL = 2;
+
+  /// <summary>Sets the reading direction a widget lays itself out in (<c>GtkTextDirection</c>).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_widget_set_direction(nint widget, int direction);
 
   /// <summary>Requests a minimum/fixed size for a widget; -1 means "natural size".</summary>
   [LibraryImport(Gtk)]
@@ -345,7 +391,7 @@ internal static partial class NativeMethods {
 
   /// <summary>A row cursor into a <c>GtkTreeModel</c>; opaque, but fixed-size and blittable.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GtkTreeIter {
+  internal partial struct GtkTreeIter {
     /// <summary>The model's stamp, used to detect a stale iterator.</summary>
     internal int stamp;
 
@@ -386,6 +432,14 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial void gtk_tree_view_set_headers_visible(nint treeView, int visible);
 
+  /// <summary>Whether typing in a tree view opens its search box.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_tree_view_set_enable_search(nint treeView, int enable);
+
+  /// <summary>The column the search box looks in; -1 keeps the box shut for its key binding (Ctrl+F) too.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_tree_view_set_search_column(nint treeView, int column);
+
   /// <summary>Creates a cell renderer that draws text.</summary>
   [LibraryImport(Gtk)]
   internal static partial nint gtk_cell_renderer_text_new();
@@ -413,10 +467,6 @@ internal static partial class NativeMethods {
   /// <summary>Reads the selected row; returns 0 when nothing is selected.</summary>
   [LibraryImport(Gtk)]
   internal static partial int gtk_tree_selection_get_selected(nint selection, out nint model, out GtkTreeIter iter);
-
-  /// <summary>Selects the row at a path.</summary>
-  [LibraryImport(Gtk)]
-  internal static partial void gtk_tree_selection_select_path(nint selection, nint path);
 
   /// <summary>Clears the selection.</summary>
   [LibraryImport(Gtk)]
@@ -490,6 +540,10 @@ internal static partial class NativeMethods {
   /// <summary>Replaces a frame's caption.</summary>
   [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
   internal static partial void gtk_frame_set_label(nint frame, string? label);
+
+  /// <summary>The label showing a frame's caption, or 0 without one.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_frame_get_label_widget(nint frame);
 
   /// <summary>Creates a <c>GtkComboBoxText</c> — a drop-down list of plain strings.</summary>
   [LibraryImport(Gtk)]
@@ -638,6 +692,10 @@ internal static partial class NativeMethods {
   internal static bool IsLabel(nint widget)
       => widget != 0 && g_type_check_instance_is_a(widget, g_type_from_name("GtkLabel")) != 0;
 
+  /// <summary>Whether a widget is a <c>GtkContainer</c>.</summary>
+  internal static bool IsContainer(nint widget)
+      => widget != 0 && g_type_check_instance_is_a(widget, g_type_from_name("GtkContainer")) != 0;
+
   // --- Widget images ---------------------------------------------------------------------------
 
   /// <summary>The image sits left of the button's label (a <c>GtkPositionType</c> value).</summary>
@@ -714,6 +772,14 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial void gtk_entry_set_invisible_char(nint entry, uint ch);
 
+  /// <summary>Places the entry's text horizontally: 0 left, 0.5 centred, 1 right (mirrored under RTL).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_entry_set_alignment(nint entry, float xalign);
+
+  /// <summary>Sets a text view's default justification (<c>GtkJustification</c>: 0 left, 1 right, 2 centre).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_text_view_set_justification(nint textView, int justification);
+
   /// <summary>Caps the number of characters the entry accepts; 0 means unlimited.</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_entry_set_max_length(nint entry, int max);
@@ -738,6 +804,14 @@ internal static partial class NativeMethods {
   /// returns <c>TRUE</c> (1) when a non-empty selection exists.</summary>
   [LibraryImport(Gtk)]
   internal static partial int gtk_editable_get_selection_bounds(nint editable, out int startPos, out int endPos);
+
+  /// <summary>Inserts UTF-8 text at <paramref name="position"/>, which is moved past it (<c>GtkEditable</c>).</summary>
+  [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial void gtk_editable_insert_text(nint editable, string text, int length, ref int position);
+
+  /// <summary>The characters between two offsets (-1 is the end) as a newly allocated UTF-8 string — free with <see cref="g_free"/>.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_editable_get_chars(nint editable, int startPos, int endPos);
 
   // --- Text view (multiline) ------------------------------------------------------------------
 
@@ -801,7 +875,7 @@ internal static partial class NativeMethods {
   /// and be passed by reference.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GtkTextIter {
+  internal partial struct GtkTextIter {
     private nint _dummy1, _dummy2;
     private int _dummy3, _dummy4, _dummy5, _dummy6, _dummy7, _dummy8;
     private nint _dummy9, _dummy10;
@@ -826,6 +900,38 @@ internal static partial class NativeMethods {
   /// <summary>Sets whether a widget accepts keyboard focus (<c>gboolean</c> is passed as 1/0).</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_widget_set_can_focus(nint widget, int canFocus);
+
+  /// <summary>Whether a widget may take the keyboard focus.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial int gtk_widget_get_can_focus(nint widget);
+
+  /// <summary>Adds state flags to a widget (<c>clear</c> drops the others first).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_widget_set_state_flags(nint widget, uint flags, int clear);
+
+  /// <summary>Takes state flags off a widget.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_widget_unset_state_flags(nint widget, uint flags);
+
+  /// <summary>Clicks a button, a check button or a radio button as a mouse does.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_button_clicked(nint button);
+
+  /// <summary>Selects a row and puts the keyboard cursor on it.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_tree_view_set_cursor(nint treeView, nint path, nint focusColumn, int startEditing);
+
+  /// <summary>The row the keyboard cursor is on, to be freed by the caller, or 0 without one.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_tree_view_get_cursor(nint treeView, out nint path, nint focusColumn);
+
+  /// <summary>Whether a widget is the focus widget of its window.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial int gtk_widget_is_focus(nint widget);
+
+  /// <summary>Calls <c>void (GtkWidget*, gpointer)</c> for every child of a container, its own internal ones too.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_container_forall(nint container, nint callback, nint data);
 
   /// <summary>Adds the given <c>GdkEventMask</c> bits to those the widget's window receives.</summary>
   [LibraryImport(Gtk)]
@@ -901,6 +1007,21 @@ internal static partial class NativeMethods {
   [LibraryImport(GObject)]
   internal static partial int g_value_get_int(ref GValue value);
 
+  /// <summary>Creates an empty <c>GtkCssProvider</c>.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_css_provider_new();
+
+  /// <summary>Loads a style sheet into a provider; a <paramref name="length"/> of -1 reads up to the terminator.</summary>
+  [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial int gtk_css_provider_load_from_data(nint provider, string data, nint length, nint error);
+
+  /// <summary>Adds a style provider to one widget's style context, at <paramref name="priority"/>.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_style_context_add_provider(nint context, nint provider, uint priority);
+
+  /// <summary><c>GTK_STYLE_PROVIDER_PRIORITY_APPLICATION</c>: above the theme, below the user's own <c>gtk.css</c>.</summary>
+  internal const uint GTK_STYLE_PROVIDER_PRIORITY_APPLICATION = 600;
+
   /// <summary>Creates a <c>GtkButton</c> with no caption — a style probe, never shown.</summary>
   [LibraryImport(Gtk)]
   internal static partial nint gtk_button_new();
@@ -970,6 +1091,18 @@ internal static partial class NativeMethods {
   [LibraryImport(GLib)]
   internal static partial void g_free(nint mem);
 
+  /// <summary>
+  /// Opens a URI with the desktop's handler for it (GTK 3.22): the browser, a document viewer, the mail
+  /// client. Returns non-zero on success; on failure <paramref name="error"/> holds a <c>GError</c> to free
+  /// with <see cref="g_error_free"/>.
+  /// </summary>
+  [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial int gtk_show_uri_on_window(nint parent, string uri, uint timestamp, out nint error);
+
+  /// <summary>Frees a <c>GError</c>.</summary>
+  [LibraryImport(GLib)]
+  internal static partial void g_error_free(nint error);
+
   /// <summary>The name of a <c>GQuark</c> — how a <c>GError</c>'s domain is told apart; the string is GLib's own.</summary>
   [LibraryImport(GLib)]
   internal static partial nint g_quark_to_string(uint quark);
@@ -1008,6 +1141,10 @@ internal static partial class NativeMethods {
   /// <summary>The <c>GConnectFlags</c> bit that runs a handler after the signal's class closure.</summary>
   internal const int G_CONNECT_AFTER = 1;
 
+  /// <summary>Stops the signal of that name being emitted on <paramref name="instance"/>: no later handler and no default runs.</summary>
+  [LibraryImport(GObject, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial void g_signal_stop_emission_by_name(nint instance, string detailedSignal);
+
   /// <summary>
   /// Connects <paramref name="cHandler"/> (a C function pointer) to the named signal on
   /// <paramref name="instance"/>, threading <paramref name="data"/> through as the callback's
@@ -1023,4 +1160,15 @@ internal static partial class NativeMethods {
       nint data,
       nint destroyData,
       int connectFlags);
+
+  /// <summary><c>GSignalMatchType</c>: match handlers by their user data.</summary>
+  internal const int G_SIGNAL_MATCH_DATA = 1 << 4;
+
+  /// <summary>The id of the first handler of <paramref name="instance"/> that matches <paramref name="mask"/>, or 0.</summary>
+  [LibraryImport(GObject)]
+  internal static partial nuint g_signal_handler_find(nint instance, int mask, uint signalId, uint detail, nint closure, nint func, nint data);
+
+  /// <summary>Disconnects every handler of <paramref name="instance"/> that matches <paramref name="mask"/>.</summary>
+  [LibraryImport(GObject)]
+  internal static partial uint g_signal_handlers_disconnect_matched(nint instance, int mask, uint signalId, uint detail, nint closure, nint func, nint data);
 }

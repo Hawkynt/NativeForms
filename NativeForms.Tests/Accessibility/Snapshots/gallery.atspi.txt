@@ -8,15 +8,19 @@ page tab "Basics"
   label "Button → modal dialog"
   button "Show a modal MessageBox…" [focusable]
   label "Result: (not asked yet)"
-  button "Custom MessageBox…" [focusable]
+  button "Custom box…" [focusable]
+  button "TaskDialog…" [focusable]
   label "Button: FlatStyle (painted)"
   button "Flat" [focusable]
   button "Popup" [focusable]
+  label "CheckBox: Appearance = Button (painted)"
+  check box "Toggle" [checked, focusable]
+  check box "Flat toggle" [focusable]
   label "Label"
   label "AutoSize measures this label."
   label "TextAlign = MiddleCenter"
   label "LinkLabel"
-  link "Open the project page 🔗" [focusable]
+  link "Open the project page or the issue list 🔗" [focusable]
   label "CheckBox"
   check box "Plain check box ☑️" [focusable]
   check box "Checked from the start" [checked, focusable]
@@ -31,6 +35,7 @@ page tab "Basics"
   panel
   label "…a picture, and no caption at all"
   panel "…and one with a &caption beside it"
+  label "AutoEllipsis cuts a caption far too long for its label — hover it for the rest"
   label "RadioButton (nested in a GroupBox)"
   grouping "Size 📏"
     radio button "Small 🐣" [focusable]

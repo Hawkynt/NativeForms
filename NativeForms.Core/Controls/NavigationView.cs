@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -18,6 +19,7 @@ namespace Hawkynt.NativeForms;
 /// outside it (light dismiss), on Escape and after a selection; it slides open and shut over 150 ms unless
 /// the desktop asks for reduced motion.
 /// </remarks>
+[DesignerCategory("Menus and navigation")]
 public class NavigationView : OwnerDrawnControl {
   private const int _RowHeight = 34;
   private const int _IconZone = 40;

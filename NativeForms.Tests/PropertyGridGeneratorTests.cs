@@ -37,6 +37,37 @@ internal partial class GeneratedSettings {
 
 internal enum GeneratedDock { None, Left, Top, Right, Bottom }
 
+/// <summary>A model annotated the way a WinForms settings class is, with <c>System.ComponentModel</c> attributes.</summary>
+[GridEditable]
+internal partial class ComponentModelSettings {
+  [System.ComponentModel.Category("Connection")]
+  [System.ComponentModel.Description("The server to connect to.")]
+  [System.ComponentModel.DisplayName("Host name")]
+  public string Host { get; set; } = "localhost";
+
+  [System.ComponentModel.ReadOnly(true)]
+  public int Port { get; set; } = 80;
+
+  [System.ComponentModel.Browsable(false)]
+  public string Token { get; set; } = "";
+
+  [System.ComponentModel.ReadOnly(true)]
+  public GeneratedDock Side { get; set; }
+}
+
+/// <summary>A model holding other models: one for good, one replaceable, one the grid knows nothing about.</summary>
+[GridEditable]
+internal partial class NestedSettings {
+  [GridCategory("Server")]
+  public ComponentModelSettings Server { get; } = new();
+
+  public ComponentModelSettings? Fallback { get; set; }
+
+  public System.Drawing.Size Window { get; set; } = new(800, 600);
+
+  public System.Text.StringBuilder Log { get; } = new();
+}
+
 /// <summary>
 /// The <c>NativeForms.Generators</c> source generator emits a reflection-free <c>PopulateGrid</c> that adds a
 /// row per public settable property, honouring the <c>Grid*</c> attributes.
@@ -49,6 +80,26 @@ internal sealed class PropertyGridGeneratorTests {
     form.Controls.Add(grid);
     Application.Run(form, backend);
     return grid;
+  }
+
+  [Test]
+  public void PopulateGrid_opens_the_objects_a_model_holds() {
+    var model = new NestedSettings();
+    var grid = new PropertyGrid { SelectedObject = model };
+
+    var server = grid.Rows[0];
+    server.GridItems["Host name"]!.Set!("db1");
+    grid.Rows[2].GridItems["Width"]!.Set!("640");
+
+    Assert.Multiple(() => {
+      Assert.That(grid.Rows.Select(r => r.Name), Is.EqualTo(new[] { "Server", "Fallback", "Window" }), "a get-only object that describes itself has a row, any other has none");
+      Assert.That(server.Category, Is.EqualTo("Server"));
+      Assert.That(server.Set, Is.Null);
+      Assert.That(server.GridItems["Port"]!.Set, Is.Null);
+      Assert.That(grid.Rows[1].Expandable, Is.False, "nothing is there yet");
+      Assert.That(model.Server.Host, Is.EqualTo("db1"));
+      Assert.That(model.Window, Is.EqualTo(new System.Drawing.Size(640, 600)));
+    });
   }
 
   [Test]
@@ -196,5 +247,32 @@ internal sealed class PropertyGridGeneratorTests {
     list.SetDataSource(models, m => m.ToListViewItem());
 
     Assert.That(list.Items.Select(i => i.Text), Is.EqualTo(new[] { "First", "Second" }));
+  }
+
+  [Test]
+  public void A_generated_model_is_a_selectable_object() {
+    var model = new GeneratedSettings();
+    var grid = new PropertyGrid();
+
+    grid.SelectedObject = model;
+
+    Assert.Multiple(() => {
+      Assert.That(model, Is.InstanceOf<IGridEditable>());
+      Assert.That(grid.Rows.Select(r => r.Name), Is.EquivalentTo(new[] { "Name", "Enabled", "Width", "Dock" }));
+    });
+  }
+
+  [Test]
+  public void System_ComponentModel_attributes_name_categorize_describe_hide_and_lock_rows() {
+    var grid = new PropertyGrid { SelectedObject = new ComponentModelSettings() };
+
+    var host = grid.Rows.Single(r => r.Name == "Host name");
+    Assert.Multiple(() => {
+      Assert.That(grid.Rows.Select(r => r.Name), Is.EqualTo(new[] { "Host name", "Port", "Side" }), "[Browsable(false)] hides Token");
+      Assert.That((host.Category, host.Description), Is.EqualTo(("Connection", "The server to connect to.")));
+      Assert.That(host.Set, Is.Not.Null);
+      Assert.That(grid.Rows.Single(r => r.Name == "Port").Set, Is.Null, "[ReadOnly(true)]");
+      Assert.That(grid.Rows.Single(r => r.Name == "Side").Set, Is.Null, "[ReadOnly(true)] on an enum row");
+    });
   }
 }

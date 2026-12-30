@@ -88,6 +88,8 @@ internal sealed class MigrationReportWindow : Form {
       Dock = DockStyle.Fill,
       ReadOnly = true,
       ShowRowHeaders = false,
+      AllowUserToAddRows = false,
+      SelectionMode = DataGridViewSelectionMode.FullRowSelect,
       RowHeight = 24,
       AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
       AllowUserToResizeColumns = true,
@@ -154,7 +156,7 @@ internal sealed class MigrationReportWindow : Form {
   public string SummaryText => _summary.Text;
 
   /// <summary>The outcome shown, or <see langword="null"/> for everything.</summary>
-  public MigrationOutcome? Shown {
+  public MigrationOutcome? ShownOutcome {
     get => _show.SelectedIndex switch {
       1 => MigrationOutcome.NeedsAttention,
       2 => MigrationOutcome.Fallback,
@@ -180,24 +182,31 @@ internal sealed class MigrationReportWindow : Form {
     if (this.Grid.SelectedItem is not MigrationItem item || item.File.Length == 0)
       return false;
 
+    var (file, line) = (item.File, item.Line);
     string path;
     try {
-      path = Path.GetFullPath(item.File, Path.GetFullPath(this.Folder));
+      path = Path.GetFullPath(file, Path.GetFullPath(this.Folder));
+      // The import replaced a file in another language (a .vb file, #620): open where its code went.
+      if (!File.Exists(path) && item.ConvertedTo is { } converted && converted.LastIndexOf(':') is var colon and > 0
+          && int.TryParse(converted.AsSpan(colon + 1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var convertedLine)) {
+        (file, line) = (converted[..colon], convertedLine);
+        path = Path.GetFullPath(file, Path.GetFullPath(this.Folder));
+      }
     } catch (Exception e) when (e is ArgumentException or IOException or NotSupportedException) {
       _prompts.ShowError(e.Message);
       return false;
     }
     if (!File.Exists(path)) {
-      _prompts.ShowError($"{item.File} is not in {this.Folder}.");
+      _prompts.ShowError($"{file} is not in {this.Folder}.");
       return false;
     }
 
-    _prompts.OpenCode(path, Math.Max(1, item.Line));
+    _prompts.OpenCode(path, Math.Max(1, line));
     return true;
   }
 
   private void Refill() {
-    var shown = this.Shown;
+    var shown = this.ShownOutcome;
     var items = this.Report.Items.Where(i => shown is null || i.Outcome == shown)
       .OrderByDescending(i => i.Outcome).ThenBy(i => i.File, StringComparer.Ordinal).ThenBy(i => i.Line).ToList();
     this.Grid.Items.Clear();
@@ -206,7 +215,7 @@ internal sealed class MigrationReportWindow : Form {
       $"{this.Report.Count(MigrationOutcome.NeedsAttention)} need attention, {this.Report.Count(MigrationOutcome.Fallback)} fallbacks, {this.Report.Count(MigrationOutcome.Adjusted)} adjusted, {this.Report.Count(MigrationOutcome.Mapped)} mapped");
   }
 
-  private static string Detail(MigrationItem item) => item.MovedTo is null ? item.Detail : $"{item.Detail} Moved to {item.MovedTo}.";
+  private static string Detail(MigrationItem item) => item.FullDetail;
 
   private static DataGridViewCellStyle Style(MigrationOutcome outcome) => outcome switch {
     MigrationOutcome.NeedsAttention => new(_SeverityText, _AttentionBack),

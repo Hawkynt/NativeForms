@@ -133,7 +133,7 @@ internal static partial class NativeMethods {
   /// <remarks>The two trailing buffers are fixed-size by contract, so the struct is blittable and the
   /// message can be sent without any marshalling.</remarks>
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-  internal unsafe struct LITEM {
+  internal unsafe partial struct LITEM {
     /// <summary>Which of the other members carry meaning (the <c>LIF_*</c> flags).</summary>
     internal uint mask;
 
@@ -179,6 +179,12 @@ internal static partial class NativeMethods {
   /// <summary>Combo box: the selection changed.</summary>
   internal const int CBN_SELCHANGE = 1;
 
+  /// <summary>Combo box: it received the keyboard focus.</summary>
+  internal const int CBN_SETFOCUS = 3;
+
+  /// <summary>Combo box: it lost the keyboard focus.</summary>
+  internal const int CBN_KILLFOCUS = 4;
+
   /// <summary>Combo box: the list is about to be shown.</summary>
   internal const int CBN_DROPDOWN = 7;
 
@@ -187,6 +193,7 @@ internal static partial class NativeMethods {
 
   /// <summary>List box: notify the owner of selections.</summary>
   internal const uint LBS_NOTIFY = 0x0001;
+  internal const uint LBS_USETABSTOPS = 0x0080;
 
   /// <summary>List box: always show the vertical scroll bar's space.</summary>
   internal const uint LBS_DISABLENOSCROLL = 0x1000;
@@ -217,6 +224,12 @@ internal static partial class NativeMethods {
 
   /// <summary>List box: an item was double-clicked.</summary>
   internal const int LBN_DBLCLK = 2;
+
+  /// <summary>List box: it received the keyboard focus (needs <c>LBS_NOTIFY</c>).</summary>
+  internal const int LBN_SETFOCUS = 4;
+
+  /// <summary>List box: it lost the keyboard focus (needs <c>LBS_NOTIFY</c>).</summary>
+  internal const int LBN_KILLFOCUS = 5;
 
   // --- Stand-alone scroll bars -------------------------------------------------------------------
 
@@ -270,7 +283,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The range, page and position of a scroll bar.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct SCROLLINFO {
+  internal partial struct SCROLLINFO {
     /// <summary>The size of this structure, in bytes.</summary>
     internal uint cbSize;
 
@@ -355,7 +368,7 @@ internal static partial class NativeMethods {
   /// cases are read, which is all a role or a child identifier ever is.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct VARIANT {
+  internal partial struct VARIANT {
     /// <summary>The <c>VARTYPE</c>; 3 is <c>VT_I4</c>.</summary>
     internal ushort vt;
 
@@ -385,7 +398,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The argument of <see cref="InitCommonControlsEx"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct INITCOMMONCONTROLSEX {
+  internal partial struct INITCOMMONCONTROLSEX {
     /// <summary>The size of this structure, in bytes.</summary>
     internal uint dwSize;
 

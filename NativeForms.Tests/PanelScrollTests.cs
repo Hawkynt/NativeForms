@@ -7,8 +7,8 @@ namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
 /// <see cref="Panel.AutoScroll"/> must paint themed scrollbars only while children overflow the
-/// client area, and scroll by physically moving the child peers: the child's logical
-/// <see cref="Control.Bounds"/> never changes, only the rectangle pushed to its peer does.
+/// client area, and scroll by moving the children: their <see cref="Control.Bounds"/> follow the content,
+/// and the rectangle pushed to a child's peer is trimmed to the viewport.
 /// </summary>
 [TestFixture]
 internal sealed class PanelScrollTests {
@@ -72,9 +72,10 @@ internal sealed class PanelScrollTests {
   }
 
   [Test]
-  public void Wheel_scrolls_children_by_moving_their_peers_and_keeps_logical_bounds() {
+  public void Wheel_scrolls_by_moving_the_children() {
     var panel = new Panel { Bounds = new(0, 0, 100, 100), AutoScroll = true };
-    var button = new Button { Bounds = new(10, 150, 60, 30) };
+    // TabStop off: the initial focus would otherwise scroll the only control into view (#439).
+    var button = new Button { Bounds = new(10, 150, 60, 30), TabStop = false };
     panel.Controls.Add(button);
     var canvas = Realize(panel, out var backend);
     var buttonPeer = backend.Created.OfType<HeadlessButtonPeer>().Single();
@@ -83,7 +84,7 @@ internal sealed class PanelScrollTests {
 
     Assert.Multiple(() => {
       Assert.That(panel.AutoScrollPosition, Is.EqualTo(new Point(0, -_WheelStep)));
-      Assert.That(button.Bounds, Is.EqualTo(new Rectangle(10, 150, 60, 30)), "logical bounds stay put");
+      Assert.That(button.Bounds, Is.EqualTo(new Rectangle(10, 150 - _WheelStep, 60, 30)), "the child moves at its full size");
 
       // Scrolled to y=84 the child straddles the 100px viewport's bottom edge, so the peer is
       // both moved and trimmed to the 16px that remain visible.
@@ -113,7 +114,8 @@ internal sealed class PanelScrollTests {
   [Test]
   public void Thumb_drag_updates_AutoScrollPosition() {
     var panel = new Panel { Bounds = new(0, 0, 100, 100), AutoScroll = true };
-    panel.Controls.Add(new Button { Bounds = new(10, 150, 60, 30) });
+    // TabStop off: the initial focus would otherwise scroll the only control into view (#439).
+    panel.Controls.Add(new Button { Bounds = new(10, 150, 60, 30), TabStop = false });
     var canvas = Realize(panel, out _);
 
     // Extent 180, viewport 100: the vertical track is the right 16px column.
@@ -143,10 +145,10 @@ internal sealed class PanelScrollTests {
     Assert.Multiple(() => {
       Assert.That(panel.AutoScrollPosition, Is.EqualTo(new Point(-50, 0)));
 
-      // Logical x 150 less the 50px scroll puts the child at the 100px viewport's right edge,
+      // x 150 less the 50px scroll puts the child at the 100px viewport's right edge,
       // so it is off-screen entirely and collapses rather than painting beside the panel.
       Assert.That(buttonPeer.Bounds, Is.EqualTo(new Rectangle(100, 10, 0, 20)));
-      Assert.That(button.Bounds, Is.EqualTo(new Rectangle(150, 10, 60, 20)), "logical bounds stay untouched");
+      Assert.That(button.Bounds, Is.EqualTo(new Rectangle(100, 10, 60, 20)), "the child itself keeps its size");
     });
   }
 
@@ -246,14 +248,15 @@ internal sealed class PanelScrollTests {
   [Test]
   public void A_child_below_the_viewport_is_trimmed_at_the_bottom_edge() {
     var panel = new Panel { Bounds = new(0, 0, 100, 100), AutoScroll = true };
-    var low = new Button { Bounds = new(10, 90, 60, 30) };
+    // TabStop off: the initial focus would otherwise scroll the only control into view (#439).
+    var low = new Button { Bounds = new(10, 90, 60, 30), TabStop = false };
     panel.Controls.Add(low);
     Realize(panel, out var backend);
     var lowPeer = backend.Created.OfType<HeadlessButtonPeer>().Single();
 
     Assert.Multiple(() => {
       Assert.That(lowPeer.Bounds, Is.EqualTo(new Rectangle(10, 90, 60, 10)), "trimmed to the 100px viewport");
-      Assert.That(low.Bounds, Is.EqualTo(new Rectangle(10, 90, 60, 30)), "logical bounds stay untouched");
+      Assert.That(low.Bounds, Is.EqualTo(new Rectangle(10, 90, 60, 30)), "the child's own bounds are not trimmed");
     });
   }
 }

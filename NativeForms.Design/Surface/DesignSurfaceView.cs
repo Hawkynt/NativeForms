@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Globalization;
 using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
 
@@ -56,6 +57,7 @@ public sealed class DesignSurfaceView : Panel {
   private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, object?> _hooked = [];
   private Control? _root;
   private (bool Vertical, int Position)? _guidePreview;
+  private DesignMeasurement _edited;
 
   /// <summary>Shows a surface.</summary>
   public DesignSurfaceView(DesignSurface surface) {
@@ -71,7 +73,10 @@ public sealed class DesignSurfaceView : Panel {
         this.DropToolboxItem(type, this.PointToClient(new(e.X, e.Y)));
     };
 
-    surface.SceneChanged += (_, _) => this.ShowScene();
+    surface.SceneChanged += (_, _) => {
+      this.CloseMeasurementEditor();
+      this.ShowScene();
+    };
     surface.AdornersChanged += (_, _) => {
       this.Arrange();
       if (_picture.Parent is not null)
@@ -167,9 +172,67 @@ public sealed class DesignSurfaceView : Panel {
   public IEnumerable<(AdornerKind Kind, Rectangle Bounds)> Adorners
     => _glyphs.Where(g => g.Visible).Select(g => (g.Kind, g.Bounds));
 
-  /// <summary>The distance labels currently shown beside spacing snap lines, with where they are.</summary>
+  /// <summary>The distance labels currently shown beside spacing snap lines and measurements, with where they are.</summary>
   public IEnumerable<(string Text, Rectangle Bounds)> DistanceLabels
     => _glyphs.Where(g => g.Visible && g.Kind == AdornerKind.Distance).Select(g => (g.Label ?? string.Empty, g.Bounds));
+
+  /// <summary>The inline box a double-clicked measurement label opened for an exact distance, or <see langword="null"/>.</summary>
+  public TextBox? MeasurementEditor { get; private set; }
+
+  /// <summary>
+  /// Opens <see cref="MeasurementEditor"/> over the label of one of the surface's
+  /// <see cref="DesignSurface.Measurements"/>, as double-clicking the label does. Enter moves the
+  /// selection to the typed distance in one undo step; Escape closes the box without a change.
+  /// </summary>
+  /// <param name="index">The measurement's index.</param>
+  /// <returns>Whether there was such a measurement.</returns>
+  public bool EditMeasurement(int index) {
+    var measurements = this.Surface.Measurements;
+    if ((uint)index >= (uint)measurements.Count)
+      return false;
+
+    this.CloseMeasurementEditor();
+    _edited = measurements[index];
+    var text = _edited.Distance.ToString(CultureInfo.InvariantCulture);
+    var label = DistanceBounds(text, this.LineBounds(_edited.Line), _edited.Line.Vertical);
+    var editor = new TextBox { Text = text, Bounds = new(label.X, label.Y, Math.Max(48, label.Width), 22) };
+    editor.KeyDown += (_, e) => e.Handled = this.MeasurementEditKey(e.KeyCode);
+    this.MeasurementEditor = editor;
+    this.Controls.Add(editor);
+    editor.Focus();
+    editor.SelectAll();
+    return true;
+  }
+
+  /// <summary>A key in the measurement editor: Enter applies a whole non-negative number, Escape cancels.</summary>
+  /// <returns>Whether the key was used.</returns>
+  internal bool MeasurementEditKey(Keys key) {
+    switch (key & Keys.KeyCode) {
+      case Keys.Escape:
+        this.CloseMeasurementEditor();
+        this.Focus();
+        return true;
+      case Keys.Enter:
+        if (this.MeasurementEditor is not { } editor
+            || !int.TryParse(editor.Text, NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out var distance))
+          return true;
+
+        this.CloseMeasurementEditor();
+        this.Focus();
+        this.Surface.SetMeasurement(_edited, distance);
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  private void CloseMeasurementEditor() {
+    if (this.MeasurementEditor is not { } editor)
+      return;
+
+    this.MeasurementEditor = null;
+    this.Controls.Remove(editor);
+  }
 
   /// <summary>The tray entries shown under the form, one per non-visual component.</summary>
   public IReadOnlyList<Label> TrayItems => _tray;
@@ -319,6 +382,9 @@ public sealed class DesignSurfaceView : Panel {
     var surface = this.Surface;
     var scene = surface.Scene;
     var used = 0;
+    if (surface.BoxModel is { } model)
+      this.PlaceBoxModel(ref used, model, anchors: surface.Measurements.Count == 0);
+
     foreach (var name in surface.Selection.Names) {
       if (!scene.Contains(name))
         continue;
@@ -326,6 +392,11 @@ public sealed class DesignSurfaceView : Panel {
       var bounds = scene.BoundsOf(name);
       var primary = name == surface.Selection.Primary;
       this.Frame(ref used, AdornerKind.Frame, bounds, primary && surface.Selection.Count > 1 ? 2 : 1);
+      if (primary && surface.Spacing is { CanEdit: true } spacing && !surface.TabOrderMode) {
+        this.PlaceSpacing(ref used, spacing, this.SurfaceToView(bounds));
+        continue;
+      }
+
       foreach (var grip in surface.GripsOf(name))
         this.Place(ref used, !grip.Enabled ? AdornerKind.DisabledGrip : primary ? AdornerKind.PrimaryGrip : AdornerKind.SecondaryGrip, grip.Bounds);
     }
@@ -347,16 +418,31 @@ public sealed class DesignSurfaceView : Panel {
         SnapLineKind.Guide => AdornerKind.GuideSnapLine,
         _ => AdornerKind.SnapLine,
       };
-      var a = this.SurfaceToView(line.Vertical ? new Point(line.Position, line.Start) : new Point(line.Start, line.Position));
-      var b = this.SurfaceToView(line.Vertical ? new Point(line.Position, line.End) : new Point(line.End, line.Position));
-      var bounds = line.Vertical ? new Rectangle(a.X, a.Y, 1, Math.Max(1, b.Y - a.Y)) : new Rectangle(a.X, a.Y, Math.Max(1, b.X - a.X), 1);
+      var bounds = this.LineBounds(line);
       this.PlaceView(ref used, kind, bounds);
       if (line.Label is { } label)
         this.PlaceView(ref used, AdornerKind.Distance, DistanceBounds(label, bounds, line.Vertical), label);
     }
 
+    var measurements = surface.Measurements;
+    for (var i = 0; i < measurements.Count; ++i) {
+      var line = measurements[i].Line;
+      var bounds = this.LineBounds(line);
+      this.PlaceView(ref used, AdornerKind.Measurement, bounds);
+      this.PlaceView(ref used, AdornerKind.Distance, DistanceBounds(line.Label ?? string.Empty, bounds, line.Vertical), line.Label, measurement: i);
+    }
+
     if (!surface.RubberBand.IsEmpty)
       this.Frame(ref used, AdornerKind.RubberBand, surface.RubberBand);
+
+    if (!surface.DockPreview.IsEmpty)
+      this.Frame(ref used, AdornerKind.DockPreview, surface.DockPreview, 3);
+    foreach (var (dock, bounds) in surface.DockTargets) {
+      this.Place(ref used, AdornerKind.DockTarget, bounds);
+      var target = _glyphs[used - 1];
+      target.SpacingSide = dock;
+      target.Highlight = dock == surface.DockTarget;
+    }
 
     foreach (var (name, finding) in surface.Badges)
       if (scene.Contains(name) || name == DesignDocument.RootName) {
@@ -388,6 +474,13 @@ public sealed class DesignSurfaceView : Panel {
   /// <summary>The width of a tab-order number badge: room for its digits and dots.</summary>
   public static int TabOrderBadgeWidth(string number) => 8 + (6 * number.Length);
 
+  /// <summary>A snap or measurement line in view coordinates, at least one pixel across.</summary>
+  private Rectangle LineBounds(SnapLine line) {
+    var a = this.SurfaceToView(line.Vertical ? new Point(line.Position, line.Start) : new Point(line.Start, line.Position));
+    var b = this.SurfaceToView(line.Vertical ? new Point(line.Position, line.End) : new Point(line.End, line.Position));
+    return line.Vertical ? new(a.X, a.Y, 1, Math.Max(1, b.Y - a.Y)) : new(a.X, a.Y, Math.Max(1, b.X - a.X), 1);
+  }
+
   /// <summary>A small box for a distance label, beside the middle of its line.</summary>
   private static Rectangle DistanceBounds(string text, Rectangle line, bool vertical) {
     var width = 6 + 6 * text.Length;
@@ -412,12 +505,89 @@ public sealed class DesignSurfaceView : Panel {
     this.PlaceView(ref used, kind, new(r.Right, r.Top, thickness, r.Height));
   }
 
-  private void Place(ref int used, AdornerKind kind, Rectangle surfaceBounds) {
-    var r = this.SurfaceToView(surfaceBounds);
-    this.PlaceView(ref used, kind, new(r.X, r.Y, Math.Max(1, r.Width), Math.Max(1, r.Height)));
+  /// <summary>
+  /// The selected control's box model: margin bands outside, border and padding bands inside, the
+  /// edges it is docked to, or the anchor lines to its container with their lengths.
+  /// </summary>
+  private void PlaceBoxModel(ref int used, DesignBoxModel model, bool anchors) {
+    var bounds = model.Bounds;
+    Bands(ref used, AdornerKind.MarginBand, model.MarginBounds, model.Margin, "Margin");
+    var border = new Padding(model.Border);
+    Bands(ref used, AdornerKind.BorderBand, bounds, border, "Border");
+    var inside = Rectangle.FromLTRB(bounds.Left + model.Border, bounds.Top + model.Border, Math.Max(bounds.Left + model.Border, bounds.Right - model.Border), Math.Max(bounds.Top + model.Border, bounds.Bottom - model.Border));
+    Bands(ref used, AdornerKind.PaddingBand, inside, model.Padding, "Padding");
+
+    if (model.Dock != DockStyle.None) {
+      var view = this.SurfaceToView(bounds);
+      const int edge = 3;
+      if (model.Dock is DockStyle.Top or DockStyle.Fill)
+        this.PlaceView(ref used, AdornerKind.DockEdge, new(view.Left, view.Top, view.Width, edge), description: $"Docked {model.Dock}");
+      if (model.Dock is DockStyle.Bottom or DockStyle.Fill)
+        this.PlaceView(ref used, AdornerKind.DockEdge, new(view.Left, view.Bottom - edge, view.Width, edge), description: $"Docked {model.Dock}");
+      if (model.Dock is DockStyle.Left or DockStyle.Fill)
+        this.PlaceView(ref used, AdornerKind.DockEdge, new(view.Left, view.Top, edge, view.Height), description: $"Docked {model.Dock}");
+      if (model.Dock is DockStyle.Right or DockStyle.Fill)
+        this.PlaceView(ref used, AdornerKind.DockEdge, new(view.Right - edge, view.Top, edge, view.Height), description: $"Docked {model.Dock}");
+    }
+
+    if (!anchors)
+      return;
+
+    foreach (var line in model.AnchorLines) {
+      var view = this.LineBounds(line);
+      this.PlaceView(ref used, AdornerKind.AnchorLine, view, description: $"Anchored, {line.Label} px to the container");
+      const int pin = 5;
+      var end = line.Vertical
+        ? new Rectangle(view.X - pin / 2, line.Start < bounds.Top ? view.Top : view.Bottom - pin, pin, pin)
+        : new Rectangle(line.Start < bounds.Left ? view.Left : view.Right - pin, view.Y - pin / 2, pin, pin);
+      this.PlaceView(ref used, AdornerKind.AnchorLine, end);
+      this.PlaceView(ref used, AdornerKind.AnchorDistance, DistanceBounds(line.Label ?? string.Empty, view, line.Vertical), line.Label);
+    }
+
+    // Four strips: the full width above and below, the height between them at the sides.
+    void Bands(ref int used, AdornerKind kind, Rectangle outer, Padding sides, string what) {
+      var left = Math.Min(sides.Left, outer.Width);
+      var right = Math.Min(sides.Right, Math.Max(0, outer.Width - left));
+      var top = Math.Min(sides.Top, outer.Height);
+      var bottom = Math.Min(sides.Bottom, Math.Max(0, outer.Height - top));
+      if (top > 0)
+        this.Place(ref used, kind, new(outer.Left, outer.Top, outer.Width, top), $"{what} top {sides.Top}");
+      if (bottom > 0)
+        this.Place(ref used, kind, new(outer.Left, outer.Bottom - bottom, outer.Width, bottom), $"{what} bottom {sides.Bottom}");
+      if (left > 0)
+        this.Place(ref used, kind, new(outer.Left, outer.Top + top, left, outer.Height - top - bottom), $"{what} left {sides.Left}");
+      if (right > 0)
+        this.Place(ref used, kind, new(outer.Right - right, outer.Top + top, right, outer.Height - top - bottom), $"{what} right {sides.Right}");
+    }
   }
 
-  private void PlaceView(ref int used, AdornerKind kind, Rectangle viewBounds, string? label = null, string? description = null) {
+  private void PlaceSpacing(ref int used, DesignSpacing spacing, Rectangle bounds) {
+    var padding = spacing.Property == "Padding";
+    foreach (var side in DesignSpacing.Sides) {
+      var value = DesignSpacing.At(spacing.Value, side);
+      var text = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+      var width = Math.Max(20, 8 + text.Length * 7);
+      var horizontal = side is DockStyle.Left or DockStyle.Right;
+      var half = horizontal ? width / 2 : 10;
+      var distance = (int)Math.Round(value * this.Zoom);
+      var offset = padding ? Math.Min(Math.Max(half, distance), Math.Max(0, (horizontal ? bounds.Width : bounds.Height) / 2 - half))
+        : -Math.Max(half + 1, distance);
+      var x = side == DockStyle.Left ? bounds.Left + offset : side == DockStyle.Right ? bounds.Right - offset : bounds.Left + bounds.Width / 2;
+      var y = side == DockStyle.Top ? bounds.Top + offset : side == DockStyle.Bottom ? bounds.Bottom - offset : bounds.Top + bounds.Height / 2;
+      this.PlaceView(ref used, AdornerKind.SpacingHandle, new(x - width / 2, y - 10, width, 20), text, $"{spacing.Property} {side} {text}");
+      var glyph = _glyphs[used - 1];
+      glyph.SpacingSide = side;
+      glyph.SpacingColor = padding ? SpacingDiagram.PaddingColor : SpacingDiagram.MarginColor;
+      glyph.Highlight = side == spacing.Side;
+    }
+  }
+
+  private void Place(ref int used, AdornerKind kind, Rectangle surfaceBounds, string? description = null) {
+    var r = this.SurfaceToView(surfaceBounds);
+    this.PlaceView(ref used, kind, new(r.X, r.Y, Math.Max(1, r.Width), Math.Max(1, r.Height)), description: description);
+  }
+
+  private void PlaceView(ref int used, AdornerKind kind, Rectangle viewBounds, string? label = null, string? description = null, int measurement = -1) {
     if (used == _glyphs.Count) {
       var created = new AdornerGlyph();
       this.Hook(created);
@@ -428,6 +598,7 @@ public sealed class DesignSurfaceView : Panel {
     var glyph = _glyphs[used++];
     glyph.Kind = kind;
     glyph.Label = label;
+    glyph.Measurement = measurement;
     glyph.AccessibleName = description ?? label;
     glyph.Bounds = viewBounds;
     glyph.Visible = true;
@@ -451,22 +622,53 @@ public sealed class DesignSurfaceView : Panel {
   /// <summary>Routes a control's pointer and key input to the surface, in surface coordinates.</summary>
   private void Hook(Control control) {
     control.MouseDown += (_, e) => {
+      // A measurement label takes its own double-click instead of selecting what lies under it.
+      if (control is AdornerGlyph { Measurement: >= 0 })
+        return;
+
+      if (control is AdornerGlyph { Kind: AdornerKind.SpacingHandle } glyph && this.Surface.Spacing is { } spacing) {
+        if (e.Button == MouseButtons.Left) {
+          this.Focus();
+          spacing.Begin(spacing.Property, glyph.SpacingSide, this.ToSurface(control, e));
+        }
+        return;
+      }
       if (this.Surface.MouseDown(this.ToSurface(control, e), e.Button, e.Modifiers))
         this.Focus();
     };
     control.MouseMove += (_, e) => {
       var point = this.ToSurface(control, e);
-      this.Surface.MouseMove(point, e.Modifiers);
+      if (this.Surface.Spacing is { IsDragging: true } spacing)
+        spacing.Move(point);
+      // Over a measurement label with Alt held, keep measuring what the label belongs to.
+      else if (control is not AdornerGlyph { Measurement: >= 0 } || (e.Modifiers & KeyModifiers.Alt) == 0)
+        this.Surface.MouseMove(point, e.Modifiers);
       this.PointerMoved?.Invoke(this, point);
     };
-    control.MouseUp += (_, e) => this.Surface.MouseUp(this.ToSurface(control, e), e.Modifiers);
+    control.MouseUp += (_, e) => {
+      var point = this.ToSurface(control, e);
+      if (this.Surface.Spacing is { IsDragging: true } spacing) {
+        spacing.Move(point);
+        spacing.End();
+      } else
+        this.Surface.MouseUp(point, e.Modifiers);
+    };
     control.PreviewKeyDown += (_, e) => {
       if (e.KeyCode == Keys.Tab && (e.Modifiers & (Keys.Control | Keys.Alt)) == 0 && this.Surface.Scene.Root.Controls.Count > 0)
         e.IsInputKey = true;
     };
     control.MouseWheel += (_, e) => this.Wheel(this.ToView(control, e), e.Delta, e.Modifiers);
     control.KeyDown += (_, e) => e.Handled = this.Surface.KeyDown(e.KeyCode, e.Modifiers);
-    control.DoubleClick += (_, _) => this.PerformComponentDoubleClick();
+    control.KeyUp += (_, e) => this.Surface.KeyUp(e.KeyCode, e.Modifiers);
+    control.DoubleClick += (_, _) => {
+      if (control is AdornerGlyph { Measurement: >= 0 and var index })
+        this.EditMeasurement(index);
+      else if (control is AdornerGlyph { Kind: AdornerKind.SpacingHandle } && this.Surface.Spacing is { } spacing) {
+        spacing.Cancel();
+        spacing.RequestExactValue();
+      } else
+        this.PerformComponentDoubleClick();
+    };
   }
 
   /// <summary>The wheel turned at a view point: Ctrl zooms around it, Shift scrolls sideways, otherwise it scrolls down or up.</summary>
@@ -577,6 +779,36 @@ public enum AdornerKind {
 
   /// <summary>The tab-order number of a component clicked since the overlay opened.</summary>
   TabOrderSet,
+
+  /// <summary>A distance shown while Alt is held (<see cref="DesignSurface.Measurements"/>); a <see cref="Distance"/> label goes with it.</summary>
+  Measurement,
+
+  /// <summary>A draggable side of the current selection's margin or padding.</summary>
+  SpacingHandle,
+
+  /// <summary>A dock target shown while one control is moved; its side is in the glyph.</summary>
+  DockTarget,
+
+  /// <summary>The frame of where the moved control would dock.</summary>
+  DockPreview,
+
+  /// <summary>One side of the selected control's margin (<see cref="DesignSurface.BoxModel"/>).</summary>
+  MarginBand,
+
+  /// <summary>One side of the selected control's border.</summary>
+  BorderBand,
+
+  /// <summary>One side of the selected control's padding.</summary>
+  PaddingBand,
+
+  /// <summary>An edge the selected control is docked to.</summary>
+  DockEdge,
+
+  /// <summary>An anchor line from the selected control to its container, or the pin at its end.</summary>
+  AnchorLine,
+
+  /// <summary>The length an anchor line keeps, as a small label.</summary>
+  AnchorDistance,
 }
 
 /// <summary>One adorner: a small opaque control that paints a grip, a frame edge, a snap line or the container glyph.</summary>
@@ -589,9 +821,23 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
   private static readonly Color _TabOrderColor = Color.FromArgb(0x40, 0x40, 0x48);
 
   public AdornerKind Kind { get; set; }
+  public DockStyle SpacingSide { get; set; }
+  public Color SpacingColor { get; set; }
+  public bool Highlight { get; set; }
 
   /// <summary>The text a <see cref="AdornerKind.Distance"/> label shows.</summary>
   public string? Label { get; set; }
+
+  /// <summary>The index of the measurement a distance label shows, or -1.</summary>
+  public int Measurement { get; set; } = -1;
+
+  private static Rectangle DockGlyph(DockStyle side, Rectangle r) => side switch {
+    DockStyle.Top => new(r.X, r.Y, r.Width, Math.Max(2, r.Height / 3)),
+    DockStyle.Bottom => new(r.X, r.Bottom - Math.Max(2, r.Height / 3), r.Width, Math.Max(2, r.Height / 3)),
+    DockStyle.Left => new(r.X, r.Y, Math.Max(2, r.Width / 3), r.Height),
+    DockStyle.Right => new(r.Right - Math.Max(2, r.Width / 3), r.Y, Math.Max(2, r.Width / 3), r.Height),
+    _ => r,
+  };
 
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
@@ -599,6 +845,36 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
     var all = new Rectangle(0, 0, this.Width, this.Height);
     var edge = new Rectangle(0, 0, Math.Max(0, this.Width - 1), Math.Max(0, this.Height - 1));
     switch (this.Kind) {
+      case AdornerKind.SpacingHandle:
+        g.FillRectangle(this.SpacingColor, all);
+        g.DrawRectangle(this.Highlight ? Color.Black : Color.Gray, edge);
+        g.DrawText(this.Label ?? string.Empty, new(theme.DefaultFont.Family, 8, FontStyle.Bold), Color.Black, all, ContentAlignment.MiddleCenter);
+        break;
+      case AdornerKind.DockTarget:
+        g.FillRectangle(this.Highlight ? Color.FromArgb(190, 234, 231) : theme.WindowBackground, all);
+        g.DrawRectangle(AnchorDiagram.DockColor, edge);
+        g.FillRectangle(AnchorDiagram.DockColor, DockGlyph(this.SpacingSide, Rectangle.Inflate(all, -4, -4)));
+        break;
+      case AdornerKind.DockPreview:
+      case AdornerKind.DockEdge:
+        g.FillRectangle(AnchorDiagram.DockColor, all);
+        break;
+      case AdornerKind.MarginBand:
+        g.FillRectangle(SpacingDiagram.MarginColor, all);
+        break;
+      case AdornerKind.BorderBand:
+        g.FillRectangle(SpacingDiagram.BorderColor, all);
+        break;
+      case AdornerKind.PaddingBand:
+        g.FillRectangle(SpacingDiagram.PaddingColor, all);
+        break;
+      case AdornerKind.AnchorLine:
+        g.FillRectangle(AnchorDiagram.AnchorColor, all);
+        break;
+      case AdornerKind.AnchorDistance:
+        g.FillRectangle(AnchorDiagram.AnchorColor, all);
+        g.DrawText(this.Label ?? string.Empty, new(theme.DefaultFont.Family, 7), Color.White, all, ContentAlignment.MiddleCenter);
+        break;
       case AdornerKind.PrimaryGrip:
         g.FillRectangle(theme.WindowBackground, all);
         g.DrawRectangle(theme.ControlText, edge);
@@ -617,6 +893,7 @@ internal sealed class AdornerGlyph : OwnerDrawnControl {
         break;
       case AdornerKind.SnapLine:
       case AdornerKind.SpacingSnapLine:
+      case AdornerKind.Measurement:
         g.FillRectangle(_SnapLineColor, all);
         break;
       case AdornerKind.BaselineSnapLine:

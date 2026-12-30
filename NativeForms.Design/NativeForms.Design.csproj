@@ -13,19 +13,29 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The WinForms mapping files for third-party suites (#473), next to the assemblies of whatever ships the
+         designer (mappings/*.json), where WinFormsMappingSources looks for them. -->
+    <None Include="Import/Mappings/*.json" Link="mappings/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The public API of the controls the toolkit ports (WinFormsPort.cs), for binding an application's code, and of the DataVisualization chart (ChartSourceCopy.cs). -->
+    <EmbeddedResource Include="Import/Ports/*.api.txt" LogicalName="%(Filename)%(Extension)" />
+    <!-- The types of WPF, WinUI and MAUI for the XAML import (XamlDialect.cs), written by tests/xaml-model/types. -->
+    <EmbeddedResource Include="Import/Xaml/Types/*.txt" LogicalName="xaml-types.%(Filename)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The SDK's solution readers, for both .sln and .slnx. Tool side only. -->
     <PackageReference Include="Microsoft.VisualStudio.SolutionPersistence" Version="1.0.52" />
     <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
     <!-- Inspect known records in legacy .resx files without instantiating the serialized types. -->
     <PackageReference Include="System.Formats.Nrbf" Version="10.0.16" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.3.0" />
     <!-- The language services of the code view (CodeIntel/): the workspace, its MSBuild loader and the
          C# features (completion, classification, code fixes and refactorings). Roslyn's MEF host
          composes these by reflection; that is Roslyn's own code inside this tool, never Core's or an
          app's (see docs/designer.md, "The Roslyn workspace"). -->
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.14.0" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" Version="4.14.0" />
-    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="4.14.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.3.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" Version="5.3.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="5.3.0" />
     <PackageReference Include="Microsoft.Build.Locator" Version="1.11.2" />
     <!-- MSBuild itself comes from the installed SDK, found by MSBuildLocator; these are compile-time
          only (the locator's own rule), and lift the workspace's 17.7.2 past GHSA-h4j7-5rxr-p4wc. The
@@ -58,9 +68,71 @@
        its design-time catalog: factories, properties and events as delegates, no reflection. -->
   <ItemGroup>
     <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+    <!-- The compatibility package, so the import's compiler check sees the members a converted file uses from it. -->
+    <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
+    <!-- The chart package: its Chart is catalogued beside the toolkit's controls, and imported charts compile against it. -->
+    <ProjectReference Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
+    <!-- The diagram package, catalogued the same way. -->
+    <ProjectReference Include="..\NativeForms.Diagrams\NativeForms.Diagrams.csproj" />
+    <!-- The ported controls: an application imported with the original's package is checked against the port (#755). -->
+    <ProjectReference Include="..\NativeForms.FastColoredTextBox\NativeForms.FastColoredTextBox.csproj" />
+    <!-- Referenced as an assembly too: the import's compiler check runs the generators a converted project's
+         build runs (resource accessors, form resources, bindable members, property grids), #577. -->
     <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj"
-                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
   </ItemGroup>
+
+  <!-- The versions of the packages this tree makes, for the import (Import/ToolkitPackages.cs, #1185). version.pl stamps them
+       into the project files before a release is packed, so the importer that ships with it references exactly the packages
+       pushed beside it. Read in every build and written only when they differ, so a changed version recompiles this project
+       and an unchanged one does not. -->
+  <ItemGroup>
+    <ToolkitPackage Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+    <ToolkitPackage Include="..\NativeForms.Backends.Windows\NativeForms.Backends.Windows.csproj" />
+    <ToolkitPackage Include="..\NativeForms.Backends.Gtk\NativeForms.Backends.Gtk.csproj" />
+    <ToolkitPackage Include="..\NativeForms.Backends.MacOS\NativeForms.Backends.MacOS.csproj" />
+    <ToolkitPackage Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
+    <ToolkitPackage Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
+    <ToolkitPackage Include="..\NativeForms.Diagrams\NativeForms.Diagrams.csproj" />
+    <ToolkitPackage Include="..\NativeForms.FastColoredTextBox\NativeForms.FastColoredTextBox.csproj" />
+    <UpToDateCheckInput Include="@(ToolkitPackage)" />
+  </ItemGroup>
+
+  <Target Name="_ReadToolkitPackageVersions" Outputs="%(ToolkitPackage.Identity)">
+    <PropertyGroup>
+      <_ToolkitPackageProject>%(ToolkitPackage.FullPath)</_ToolkitPackageProject>
+      <_ToolkitPackageId />
+      <_ToolkitPackageVersion />
+    </PropertyGroup>
+    <XmlPeek XmlInputPath="$(_ToolkitPackageProject)" Query="/Project/PropertyGroup/PackageId/text()">
+      <Output TaskParameter="Result" PropertyName="_ToolkitPackageId" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(_ToolkitPackageProject)" Query="/Project/PropertyGroup/Version/text()">
+      <Output TaskParameter="Result" PropertyName="_ToolkitPackageVersion" />
+    </XmlPeek>
+    <Error Condition="'$(_ToolkitPackageId)' == '' Or '$(_ToolkitPackageVersion)' == ''" Text="$(_ToolkitPackageProject) declares no PackageId or no Version, which the importer references." />
+    <ItemGroup>
+      <_ToolkitPackageVersions Include="$(_ToolkitPackageId)=$(_ToolkitPackageVersion)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_WriteToolkitPackageVersions" DependsOnTargets="_ReadToolkitPackageVersions" BeforeTargets="BeforeCompile;CoreCompile">
+    <PropertyGroup>
+      <_ToolkitPackageSource>$(IntermediateOutputPath)ToolkitPackages.Build.g.cs</_ToolkitPackageSource>
+      <_ToolkitPackageSet>@(_ToolkitPackageVersions, ' ')</_ToolkitPackageSet>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ToolkitPackageLine Include="namespace Hawkynt.NativeForms.Design%3B" />
+      <_ToolkitPackageLine Include="internal sealed partial class ToolkitPackages {" />
+      <_ToolkitPackageLine Include="  private const string _Build = &quot;$(_ToolkitPackageSet)&quot;%3B" />
+      <_ToolkitPackageLine Include="}" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_ToolkitPackageSource)" Lines="@(_ToolkitPackageLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(_ToolkitPackageSource)" />
+      <FileWrites Include="$(_ToolkitPackageSource)" />
+    </ItemGroup>
+  </Target>
 
   <!-- The compiler does not load a referenced assembly's XML documentation, so the catalog's property
        descriptions would be empty. Hand the toolkit's documentation file to the generator instead. It

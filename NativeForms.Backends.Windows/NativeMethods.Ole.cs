@@ -115,7 +115,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary><c>FORMATETC</c>: which clipboard format, item, aspect and storage media.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct FORMATETC {
+  internal partial struct FORMATETC {
     public ushort cfFormat;
     public nint ptd;
     public uint dwAspect;
@@ -125,7 +125,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary><c>STGMEDIUM</c>: the medium (one handle of the union) and who releases it.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct STGMEDIUM {
+  internal partial struct STGMEDIUM {
     public uint tymed;
     public nint handle;
     public nint pUnkForRelease;
@@ -133,14 +133,14 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary><c>FILETIME</c>: 100-nanosecond intervals since 1601, split in halves.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct FILETIME {
+  internal partial struct FILETIME {
     public uint dwLowDateTime;
     public uint dwHighDateTime;
   }
 
   /// <summary><c>STATSTG</c>, as <c>IStream::Stat</c> fills it.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct STATSTG {
+  internal partial struct STATSTG {
     public nint pwcsName;
     public uint type;
     public ulong cbSize;
@@ -169,6 +169,10 @@ internal static unsafe partial class NativeMethods {
   /// <summary>Returns the id of a registered clipboard format, registering it on first use.</summary>
   [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
   internal static partial uint RegisterClipboardFormatW(string format);
+
+  /// <summary>The name of a registered clipboard format; 0 for a standard or unknown one.</summary>
+  [LibraryImport("user32.dll")]
+  internal static partial int GetClipboardFormatNameW(uint format, char* name, int capacity);
 
   /// <summary>The standard <c>IEnumFORMATETC</c> over a copy of <paramref name="formats"/>.</summary>
   [LibraryImport("shell32.dll")]

@@ -199,6 +199,35 @@ public sealed class DesignTabOrderTests {
     });
   }
 
+  [Test]
+  public void Radio_buttons_take_part_although_they_are_no_tab_stop_until_checked() {
+    var surface = Surface("""
+      namespace Sample;
+
+      partial class Sheet
+      {
+          private void InitializeComponent()
+          {
+              this.small = new RadioButton();
+              this.large = new RadioButton();
+              this.SuspendLayout();
+              this.small.Location = new Point(12, 12);
+              this.large.Location = new Point(12, 40);
+              this.Controls.Add(this.small);
+              this.Controls.Add(this.large);
+              this.ResumeLayout(false);
+          }
+
+          private RadioButton small;
+          private RadioButton large;
+      }
+      """);
+
+    Assume.That(surface.Scene.Find("small")!.TabStop, Is.False);
+    Assert.That(DesignTabOrder.ReadingOrder(surface.Scene, DesignDocument.RootName), Is.EqualTo(new[] { "small", "large" }),
+        "Tab reaches a radio group through its checked button, or its first, so the order still numbers every button");
+  }
+
   private static Point Center(DesignSurface surface, string name) {
     var bounds = surface.Scene.BoundsOf(name);
     return new(bounds.X + (bounds.Width / 2), bounds.Y + (bounds.Height / 2));

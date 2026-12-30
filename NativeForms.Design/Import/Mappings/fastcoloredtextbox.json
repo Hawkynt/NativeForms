@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../docs/schemas/winforms-mapping.schema.json",
+  "format": 1,
+  "name": "FastColoredTextBox",
+  "description": "FastColoredTextBox (LGPL-3.0; PavelTorgashov/FastColoredTextBox) and the packages that build it for later .NET versions. The toolkit ports the control, so its types keep their names.",
+  "version": 2,
+  "namespaces": ["FastColoredTextBoxNS"],
+  "packages": {
+    "remove": [
+      "FCTB", "FastColoredTextBox", "FastColoredTextBox.Net5", "FastColoredTextBox-net5", "FastColoredTextBox.Net6", "FastColoredTextBox.NET10",
+      "FastColoredTextBoxchinese", "FCTB-wired", "Fk.FCTB", "Vax-FCTB", "Sara-FCTB", "Dax-FCTB", "Fungusware-FCTB"
+    ]
+  },
+  "port": "Hawkynt.NativeForms.FastColoredTextBox"
+}

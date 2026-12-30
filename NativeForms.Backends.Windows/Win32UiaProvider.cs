@@ -28,7 +28,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// </remarks>
 internal sealed unsafe partial class Win32UiaProvider {
   [StructLayout(LayoutKind.Sequential)]
-  private struct Block {
+  private partial struct Block {
     public void** Simple;
     public void** Fragment;
     public void** Root;
@@ -103,6 +103,71 @@ internal sealed unsafe partial class Win32UiaProvider {
       case AccessibleEvent.NameChange:
         RaiseChange(element, NativeMethods.UIA_NamePropertyId);
         break;
+
+      case AccessibleEvent.SelectionAdd or AccessibleEvent.SelectionRemove:
+        NativeMethods.UiaRaiseAutomationEvent(element.Native, kind == AccessibleEvent.SelectionAdd
+            ? NativeMethods.UIA_SelectionItem_ElementAddedToSelectionEventId
+            : NativeMethods.UIA_SelectionItem_ElementRemovedFromSelectionEventId);
+        RaiseChange(element, NativeMethods.UIA_SelectionItemIsSelectedPropertyId);
+        break;
+
+      case AccessibleEvent.SelectionWithin:
+        NativeMethods.UiaRaiseAutomationEvent(element.Native, NativeMethods.UIA_Selection_InvalidatedEventId);
+        break;
+
+      case AccessibleEvent.DescriptionChange or AccessibleEvent.HelpChange:
+        RaiseChange(element, NativeMethods.UIA_HelpTextPropertyId);
+        break;
+
+      case AccessibleEvent.ValueChange:
+        RaiseChange(element, NativeMethods.UIA_ValueValuePropertyId);
+        break;
+
+      case AccessibleEvent.AcceleratorChange:
+        RaiseChange(element, NativeMethods.UIA_AccessKeyPropertyId);
+        break;
+    }
+  }
+
+  /// <summary>Whether <see cref="Notify"/> raises <paramref name="kind"/> as UI Automation's own event; the others go out as WinEvents.</summary>
+  internal static bool RaisesAsUia(AccessibleEvent kind) => kind is AccessibleEvent.Reorder or AccessibleEvent.Focus or AccessibleEvent.Selection
+      or AccessibleEvent.StateChange or AccessibleEvent.NameChange or AccessibleEvent.SelectionAdd or AccessibleEvent.SelectionRemove
+      or AccessibleEvent.SelectionWithin or AccessibleEvent.DescriptionChange or AccessibleEvent.HelpChange or AccessibleEvent.ValueChange
+      or AccessibleEvent.AcceleratorChange;
+
+  /// <summary>
+  /// Announces <paramref name="text"/> as the new content of a live region on the control: a UIA
+  /// notification (Windows 10 1709 and later; earlier systems have none to raise).
+  /// </summary>
+  internal void Announce(string text, AutomationLiveSetting setting)
+      => this.Announce(this.RootElement, text, NativeMethods.NotificationKind_Other,
+          setting == AutomationLiveSetting.Assertive ? NativeMethods.NotificationProcessing_ImportantMostRecent : NativeMethods.NotificationProcessing_MostRecent);
+
+  /// <summary>
+  /// Raises <see cref="AccessibleObject.RaiseAutomationNotification"/> for <paramref name="accessible"/> as the UIA
+  /// notification it is (the enums carry UIA's own numbers); false when nobody listens or the system has none.
+  /// </summary>
+  internal bool Announce(AccessibleObject accessible, string text, AutomationNotificationKind kind, AutomationNotificationProcessing processing)
+      => this.Announce(this.ElementOf(accessible), text, (int)kind, (int)processing);
+
+  private bool Announce(Element element, string text, int kind, int processing) {
+    if (!NativeMethods.UiaClientsAreListening())
+      return false;
+
+    return RaiseNotification(element.Native, text, kind, processing);
+  }
+
+  /// <summary>Raises a UIA notification from <paramref name="provider"/> (Windows 10 1709 and later; earlier systems have none to raise).</summary>
+  internal static bool RaiseNotification(nint provider, string text, int kind, int processing) {
+    var display = NativeMethods.AllocBstr(text);
+    var activity = NativeMethods.AllocBstr("Hawkynt.NativeForms.LiveRegion");
+    try {
+      return NativeMethods.UiaRaiseNotificationEvent(provider, kind, processing, display, activity) >= 0;
+    } catch (EntryPointNotFoundException) {
+      return false;
+    } finally {
+      NativeMethods.SysFreeString(display);
+      NativeMethods.SysFreeString(activity);
     }
   }
 
@@ -139,7 +204,7 @@ internal sealed unsafe partial class Win32UiaProvider {
   private bool Holds(AccessibleObject accessible) => _elements.TryGetValue(accessible, out _);
 
   /// <summary>One element: the managed half of a provider block.</summary>
-  private sealed class Element : IDisposable {
+  private sealed partial class Element : IDisposable {
     private readonly Win32UiaProvider _provider;
     private readonly int _id;
     private bool _connected = true;
@@ -194,6 +259,8 @@ internal sealed unsafe partial class Win32UiaProvider {
         NativeMethods.UIA_ExpandCollapsePatternId => (state & (AccessibleStates.Expanded | AccessibleStates.Collapsed)) != 0,
         NativeMethods.UIA_SelectionItemPatternId => role == AccessibleRole.RadioButton || (state & AccessibleStates.Selectable) != 0,
         NativeMethods.UIA_InvokePatternId => role is AccessibleRole.PushButton or AccessibleRole.Link or AccessibleRole.MenuItem,
+        // A part with a value (a cell's text): read through the pattern, and set through it into Value.
+        NativeMethods.UIA_ValuePatternId => !this.IsRoot && this.Accessible.Value is not null,
         _ => false,
       };
     }
@@ -212,8 +279,25 @@ internal sealed unsafe partial class Win32UiaProvider {
         case NativeMethods.UIA_NamePropertyId:
           return accessible.Name is { Length: > 0 } name && SetString(value, name);
 
-        case NativeMethods.UIA_HelpTextPropertyId:
-          return accessible.Description is { Length: > 0 } help && SetString(value, help);
+        // Windows Forms answers the access key with the element's keyboard shortcut ("Alt+S").
+        case NativeMethods.UIA_AccessKeyPropertyId:
+          return accessible.KeyboardShortcut is { Length: > 0 } shortcut && SetString(value, shortcut);
+
+        case NativeMethods.UIA_ValueValuePropertyId:
+          return this.HasPattern(NativeMethods.UIA_ValuePatternId) && SetString(value, accessible.Value ?? "");
+
+        case NativeMethods.UIA_ValueIsReadOnlyPropertyId:
+          return this.HasPattern(NativeMethods.UIA_ValuePatternId) && SetBool(value, (state & AccessibleStates.ReadOnly) != 0);
+
+        // The element's help (Control.QueryAccessibilityHelp), as Windows Forms answers it; the
+        // description stands in where there is none, so a described element keeps saying it.
+        case NativeMethods.UIA_HelpTextPropertyId: {
+          var help = accessible.Help;
+          if (string.IsNullOrEmpty(help))
+            help = accessible.Description;
+
+          return !string.IsNullOrEmpty(help) && SetString(value, help);
+        }
 
         case NativeMethods.UIA_IsEnabledPropertyId:
           return SetBool(value, (state & AccessibleStates.Unavailable) == 0);
@@ -257,59 +341,44 @@ internal sealed unsafe partial class Win32UiaProvider {
           return default;
 
         var bounds = this.Accessible.Bounds;
-        var origin = new NativeMethods.POINT { x = bounds.X, y = bounds.Y };
-        NativeMethods.ClientToScreen(_provider._hwnd, ref origin);
-        return new() { left = origin.x, top = origin.y, width = bounds.Width, height = bounds.Height };
+        return new() { left = bounds.X, top = bounds.Y, width = bounds.Width, height = bounds.Height };
       }
     }
 
-    /// <summary>The element <paramref name="direction"/> leads to (UIA's <c>NavigateDirection</c>), or null.</summary>
+    /// <summary>
+    /// The element <paramref name="direction"/> leads to (UIA's <c>NavigateDirection</c>), or null: the parent,
+    /// and the siblings and children as the element's <see cref="AccessibleObject.Navigate"/> answers.
+    /// </summary>
     internal Element? Navigate(int direction) {
       var accessible = this.Accessible;
-      switch (direction) {
-        case 0: // parent
-          return this.IsRoot || accessible.Parent is not { } parent ? null : _provider.ElementOf(parent);
+      if (direction == 0) // parent
+        return this.IsRoot || accessible.Parent is not { } parent ? null : _provider.ElementOf(parent);
 
-        case 1: // next sibling
-        case 2: // previous sibling
-          if (this.IsRoot || accessible.Parent is not { } container)
-            return null;
+      // A sibling of the root is another window, which the host provider knows.
+      if (this.IsRoot && direction is 1 or 2)
+        return null;
 
-          var index = accessible.IndexInParent + (direction == 1 ? 1 : -1);
-          return index >= 0 && index < container.GetChildCount() && container.GetChild(index) is { } sibling
-              ? _provider.ElementOf(sibling)
-              : null;
+      var navigation = direction switch {
+        1 => AccessibleNavigation.Next,
+        2 => AccessibleNavigation.Previous,
+        3 => AccessibleNavigation.FirstChild,
+        4 => AccessibleNavigation.LastChild,
+        _ => (AccessibleNavigation)0,
+      };
+      if (navigation == 0 || accessible.Navigate(navigation) is not { } target || target.IsControlRoot)
+        return null;
 
-        case 3: // first child
-        case 4: // last child
-          var count = accessible.GetChildCount();
-          if (count == 0)
-            return null;
-
-          return accessible.GetChild(direction == 3 ? 0 : count - 1) is { } child ? _provider.ElementOf(child) : null;
-
-        default:
-          return null;
-      }
+      return _provider.ElementOf(target);
     }
 
-    /// <summary>The deepest shown part under the screen point, or the root itself.</summary>
+    /// <summary>
+    /// The deepest part under the screen point, or the root itself: the element's
+    /// <see cref="AccessibleObject.HitTest"/>, asked again of each part it answers with.
+    /// </summary>
     internal Element FromPoint(double x, double y) {
-      var point = new NativeMethods.POINT { x = (int)x, y = (int)y };
-      NativeMethods.ScreenToClient(_provider._hwnd, ref point);
       var current = this.Accessible;
       for (var depth = 0; depth < 64; ++depth) {
-        AccessibleObject? hit = null;
-        var count = current.GetChildCount();
-        for (var i = 0; i < count; ++i)
-          if (current.GetChild(i) is { } child
-              && (child.State & (AccessibleStates.Offscreen | AccessibleStates.Invisible)) == 0
-              && child.Bounds.Contains(point.x, point.y)) {
-            hit = child;
-            break;
-          }
-
-        if (hit is null)
+        if (current.HitTest((int)x, (int)y) is not { } hit || ReferenceEquals(hit, current) || hit.IsControlRoot)
           break;
 
         current = hit;
@@ -384,7 +453,22 @@ internal sealed unsafe partial class Win32UiaProvider {
     AccessibleRole.MenuItem => 50011,     // MenuItem
     AccessibleRole.ToolBar => 50021,      // ToolBar
     AccessibleRole.Window => 50032,       // Window
-    AccessibleRole.Graphic => 50006,      // Image
+    AccessibleRole.Graphic or AccessibleRole.Animation or AccessibleRole.Chart or AccessibleRole.Diagram
+      or AccessibleRole.Equation or AccessibleRole.Indicator or AccessibleRole.Character => 50006, // Image
+    AccessibleRole.Application or AccessibleRole.Dialog => 50032, // Window
+    AccessibleRole.Client or AccessibleRole.PropertyPage => 50033, // Pane
+    AccessibleRole.Dial => 50015,         // Slider
+    AccessibleRole.Document => 50030,     // Document
+    AccessibleRole.Grip => 50027,         // Thumb
+    AccessibleRole.HelpBalloon or AccessibleRole.ToolTip => 50022, // ToolTip
+    AccessibleRole.HotkeyField or AccessibleRole.IpAddress => 50004, // Edit
+    AccessibleRole.MenuPopup => 50009,    // Menu
+    AccessibleRole.OutlineButton => 50000, // Button
+    AccessibleRole.Separator => 50038,    // Separator
+    AccessibleRole.SpinButton => 50016,   // Spinner
+    AccessibleRole.StatusBar => 50017,    // StatusBar
+    AccessibleRole.TitleBar => 50037,     // TitleBar
+    AccessibleRole.Clock => 50020,        // Text
     _ => isRoot ? 50033 : 50025,          // Pane for a control, Custom for a part
   };
 
@@ -675,6 +759,7 @@ internal sealed unsafe partial class Win32UiaPattern : IWin32ComCallable, IDispo
   private static readonly void** _expandCollapse = CreateExpandCollapse();
   private static readonly void** _selectionItem = CreateSelectionItem();
   private static readonly void** _invoke = CreateInvoke();
+  private static readonly void** _value = CreateValue();
 
   private readonly AccessibleObject _element;
   private readonly Guid _iid;
@@ -693,6 +778,7 @@ internal sealed unsafe partial class Win32UiaPattern : IWin32ComCallable, IDispo
     NativeMethods.UIA_ExpandCollapsePatternId => Win32ComObject.Create(_expandCollapse, new Win32UiaPattern(element, NativeMethods.IID_IExpandCollapseProvider, container)),
     NativeMethods.UIA_SelectionItemPatternId => Win32ComObject.Create(_selectionItem, new Win32UiaPattern(element, NativeMethods.IID_ISelectionItemProvider, container)),
     NativeMethods.UIA_InvokePatternId => Win32ComObject.Create(_invoke, new Win32UiaPattern(element, NativeMethods.IID_IInvokeProvider, container)),
+    NativeMethods.UIA_ValuePatternId => Win32ComObject.Create(_value, new Win32UiaPattern(element, NativeMethods.IID_IValueProvider, container)),
     _ => 0,
   };
 
@@ -726,10 +812,18 @@ internal sealed unsafe partial class Win32UiaPattern : IWin32ComCallable, IDispo
   private static void** CreateSelectionItem() {
     var vtable = Win32ComObject.CreateVtable(8);
     vtable[3] = (delegate* unmanaged[Stdcall]<nint, int>)SelectPointer;
-    vtable[4] = (delegate* unmanaged[Stdcall]<nint, int>)SelectPointer;
+    vtable[4] = (delegate* unmanaged[Stdcall]<nint, int>)AddToSelectionPointer;
     vtable[5] = (delegate* unmanaged[Stdcall]<nint, int>)RemoveFromSelectionPointer;
     vtable[6] = (delegate* unmanaged[Stdcall]<nint, int*, int>)GetIsSelectedPointer;
     vtable[7] = (delegate* unmanaged[Stdcall]<nint, nint*, int>)GetSelectionContainerPointer;
+    return vtable;
+  }
+
+  private static void** CreateValue() {
+    var vtable = Win32ComObject.CreateVtable(6);
+    vtable[3] = (delegate* unmanaged[Stdcall]<nint, char*, int>)SetValuePointer;
+    vtable[4] = (delegate* unmanaged[Stdcall]<nint, nint*, int>)GetValuePointer;
+    vtable[5] = (delegate* unmanaged[Stdcall]<nint, int*, int>)GetIsReadOnlyPointer;
     return vtable;
   }
 
@@ -787,14 +881,48 @@ internal sealed unsafe partial class Win32UiaPattern : IWin32ComCallable, IDispo
     });
   }
 
-  [UnmanagedCallersOnly]
-  private static int Select(nint self) => Run(self, element => {
-    element.Focus();
+  private static int Select(nint self, AccessibleSelection flags) => Run(self, element => {
+    element.Select(flags);
     return NativeMethods.S_OK;
   });
 
   [UnmanagedCallersOnly]
-  private static int RemoveFromSelection(nint self) => NativeMethods.S_OK;
+  private static int Select(nint self) => Select(self, AccessibleSelection.TakeSelection | AccessibleSelection.TakeFocus);
+
+  [UnmanagedCallersOnly]
+  private static int AddToSelection(nint self) => Select(self, AccessibleSelection.AddSelection);
+
+  [UnmanagedCallersOnly]
+  private static int RemoveFromSelection(nint self) => Select(self, AccessibleSelection.RemoveSelection);
+
+  [UnmanagedCallersOnly]
+  private static int SetValue(nint self, char* text) => Run(self, element => {
+    element.Value = text == null ? null : new string(text);
+    return NativeMethods.S_OK;
+  });
+
+  [UnmanagedCallersOnly]
+  private static int GetValue(nint self, nint* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = 0;
+    return Run(self, element => {
+      *result = NativeMethods.AllocBstr(element.Value ?? "");
+      return NativeMethods.S_OK;
+    });
+  }
+
+  [UnmanagedCallersOnly]
+  private static int GetIsReadOnly(nint self, int* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    return Run(self, element => {
+      *result = (element.State & AccessibleStates.ReadOnly) != 0 ? 1 : 0;
+      return NativeMethods.S_OK;
+    });
+  }
 
   [UnmanagedCallersOnly]
   private static int GetIsSelected(nint self, int* result) {

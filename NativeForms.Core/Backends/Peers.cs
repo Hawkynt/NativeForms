@@ -159,6 +159,37 @@ public interface IControlPeer : IDisposable {
 #else
   void NotifyAccessible(AccessibleEvent kind, AccessibleObject element);
 #endif
+
+  /// <summary>
+  /// Announces that the text of a live region on this peer changed to <paramref name="text"/>: a UI
+  /// Automation live region on Windows, an ATK notification on GTK, an <c>NSAccessibility</c>
+  /// announcement on macOS. Backends that cannot express it ignore it.
+  /// </summary>
+  /// <param name="text">What the region says now.</param>
+  /// <param name="setting">How urgently; never <see cref="AutomationLiveSetting.Off"/>.</param>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void NotifyLiveRegion(string text, AutomationLiveSetting setting) { }
+#else
+  void NotifyLiveRegion(string text, AutomationLiveSetting setting);
+#endif
+
+  /// <summary>
+  /// Has a screen reader announce <paramref name="text"/> for <paramref name="element"/>
+  /// (<see cref="AccessibleObject.RaiseAutomationNotification"/>): a UI Automation notification on Windows.
+  /// By default it is a live-region announcement, assertive for the <c>Important…</c> processings and polite
+  /// otherwise, which is what ATK and NSAccessibility can say.
+  /// </summary>
+  /// <returns>Whether the platform was told.</returns>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  bool NotifyAutomation(AccessibleObject element, AutomationNotificationKind kind, AutomationNotificationProcessing processing, string text) {
+    this.NotifyLiveRegion(text, processing is AutomationNotificationProcessing.ImportantAll or AutomationNotificationProcessing.ImportantMostRecent
+        ? AutomationLiveSetting.Assertive
+        : AutomationLiveSetting.Polite);
+    return true;
+  }
+#else
+  bool NotifyAutomation(AccessibleObject element, AutomationNotificationKind kind, AutomationNotificationProcessing processing, string text);
+#endif
 }
 
 /// <summary>
@@ -177,6 +208,17 @@ public interface IContainerPeer : IControlPeer {
   /// themselves — that is the child peer's own <see cref="System.IDisposable.Dispose"/>.
   /// </summary>
   void RemoveChild(IControlPeer child);
+
+  /// <summary>
+  /// Raises a child above its siblings, so it paints over them and takes the pointer where they
+  /// overlap — what an MDI client does to the child form it activates. Siblings otherwise stack in
+  /// the order they were added. The default does nothing, for a container whose children never overlap.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void BringChildToFront(IControlPeer child) { }
+#else
+  void BringChildToFront(IControlPeer child);
+#endif
 }
 
 /// <summary>A top-level window peer — the native side of a <see cref="Form"/>.</summary>
@@ -190,6 +232,14 @@ public interface IWindowPeer : IContainerPeer {
   /// destroyed — so the caller still owns the peer and disposes it normally. Blocks until closed.
   /// </summary>
   void RunModal(IWindowPeer? owner);
+
+  /// <summary>Shows the window as <see cref="Show"/> does, but leaves the keyboard focus with the window that has
+  /// it (<see cref="Form"/>'s <c>ShowWithoutActivation</c>).</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void ShowWithoutActivation() => this.Show();
+#else
+  void ShowWithoutActivation();
+#endif
 
   /// <summary>
   /// Closes the window as the native close button would: <see cref="Closed"/> is raised, and a
@@ -242,6 +292,16 @@ public interface IWindowPeer : IContainerPeer {
   void SetTopMost(bool topMost);
 
   /// <summary>
+  /// Brings the window to the front and gives it the keyboard focus, as far as the platform lets an application
+  /// take the focus — the seam behind <see cref="Form.Activate"/>. The default does nothing.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void Activate() { }
+#else
+  void Activate();
+#endif
+
+  /// <summary>
   /// Makes this window owned by <paramref name="owner"/> (or by nothing): an owned window stays above
   /// its owner and is minimized with it. A no-op on a backend without window ownership.
   /// </summary>
@@ -268,11 +328,35 @@ public interface IWindowPeer : IContainerPeer {
   void SetOpacity(double opacity);
 
   /// <summary>
+  /// Paints <paramref name="image"/> over the window's background colour behind every child, laid out by
+  /// <paramref name="layout"/> through the core's shared layout (so a form places it exactly as a panel
+  /// does); <see langword="null"/> removes it. Win32 paints it in <c>WM_ERASEBKGND</c>, GTK in the
+  /// client layout's <c>draw</c> handler before the children, Cocoa in the content view's
+  /// <c>drawRect:</c>. The image is one this backend created.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetBackgroundImage(IImage? image, ImageLayout layout) { }
+#else
+  void SetBackgroundImage(IImage? image, ImageLayout layout);
+#endif
+
+  /// <summary>
+  /// The client-area rectangle the background image is laid out over: the content of a form that scrolls, whose
+  /// corner is negative once it has. An empty one, the initial state, is the client area itself, whatever its size.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetBackgroundImageArea(Rectangle area) { }
+#else
+  void SetBackgroundImageArea(Rectangle area);
+#endif
+
+  /// <summary>
   /// Raised before the window commits to closing — from <c>WM_CLOSE</c> on Win32, the
   /// <c>delete-event</c> signal on GTK, or a <see cref="Close"/> call. Setting
   /// <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> vetoes the close and the window
   /// stays open; otherwise the close proceeds and <see cref="Closed"/> follows. The seam behind
-  /// <see cref="Form.FormClosing"/>.
+  /// <see cref="Form.FormClosing"/>. A backend that knows who asked passes a
+  /// <see cref="WindowCloseRequestedEventArgs"/>; plain arguments mean the user.
   /// </summary>
   event EventHandler<System.ComponentModel.CancelEventArgs>? CloseRequested;
 
@@ -313,6 +397,186 @@ public interface IWindowPeer : IContainerPeer {
   event EventHandler? MoveSizeEnded { add { } remove { } }
 #else
   event EventHandler? MoveSizeEnded;
+#endif
+
+  /// <summary>
+  /// Raised for a turn of the wheel over the window that no child took: over its own client area or over a platform
+  /// widget that leaves the wheel to its parent. In client coordinates, 120 a notch, positive away from the user.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler<MouseEventArgs>? MouseWheel { add { } remove { } }
+#else
+  event EventHandler<MouseEventArgs>? MouseWheel;
+#endif
+
+  /// <summary>
+  /// Whether the caption carries the window menu and its buttons (<see cref="Form.ControlBox"/>). Win32 toggles
+  /// <c>WS_SYSMENU</c>, which takes the close, minimize, maximize and help buttons with it; GTK sets
+  /// <c>gtk_window_set_deletable</c>, and macOS drops the closable, miniaturizable and resizable caption buttons.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetControlBox(bool visible) { }
+#else
+  void SetControlBox(bool visible);
+#endif
+
+  /// <summary>
+  /// Whether the caption shows a help button (<see cref="Form.HelpButton"/>); the core only asks for it when the
+  /// minimize and maximize boxes are both off, as Windows shows it only then. Win32 sets <c>WS_EX_CONTEXTHELP</c>
+  /// and reports a click through <see cref="HelpButtonClicked"/>; a backend without the button keeps the default.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetHelpButton(bool visible) { }
+#else
+  void SetHelpButton(bool visible);
+#endif
+
+  /// <summary>
+  /// Raised when the user clicks the caption's help button. Setting
+  /// <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> keeps the platform from entering its
+  /// context-help mode. The seam behind <see cref="Form.HelpButtonClicked"/>.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler<System.ComponentModel.CancelEventArgs>? HelpButtonClicked { add { } remove { } }
+#else
+  event EventHandler<System.ComponentModel.CancelEventArgs>? HelpButtonClicked;
+#endif
+
+  /// <summary>Whether the caption shows the window's icon (<see cref="Form.ShowIcon"/>). The taskbar keeps it.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetShowIcon(bool visible) { }
+#else
+  void SetShowIcon(bool visible);
+#endif
+
+  /// <summary>
+  /// Whether the window has an entry of its own in the taskbar (<see cref="Form.ShowInTaskbar"/>): Win32 takes an
+  /// unowned window's away through a hidden owner, GTK sets the skip-taskbar hint.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetShowInTaskbar(bool visible) { }
+#else
+  void SetShowInTaskbar(bool visible);
+#endif
+
+  /// <summary>Whether a size grip sits in the client area's lower-right corner (<see cref="Form.SizeGripStyle"/>, resolved by the core).</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetSizeGrip(bool visible) { }
+#else
+  void SetSizeGrip(bool visible);
+#endif
+
+  /// <summary>
+  /// The colour that is drawn transparent, click-through included (<see cref="Form.TransparencyKey"/>), or
+  /// <see cref="Color.Empty"/> for none. Win32 uses a layered window's colour key.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetTransparencyKey(Color key) { }
+#else
+  void SetTransparencyKey(Color key);
+#endif
+
+  /// <summary>What screen captures see of the window (<see cref="Form.FormScreenCaptureMode"/>).</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetScreenCaptureMode(ScreenCaptureMode mode) { }
+#else
+  void SetScreenCaptureMode(ScreenCaptureMode mode);
+#endif
+
+  /// <summary>The bounds a maximized window takes, in screen coordinates; empty for the working area (<see cref="Form.MaximizedBounds"/>).</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetMaximizedBounds(Rectangle bounds) { }
+#else
+  void SetMaximizedBounds(Rectangle bounds);
+#endif
+
+  /// <summary>
+  /// The colours of the window frame and caption (<see cref="Form.FormBorderColor"/>,
+  /// <see cref="Form.FormCaptionBackColor"/>, <see cref="Form.FormCaptionTextColor"/>);
+  /// <see cref="Color.Empty"/> leaves a part to the platform. Win32 sets the DWM border, caption and text colour attributes.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetChromeColors(Color border, Color captionBack, Color captionText) { }
+#else
+  void SetChromeColors(Color border, Color captionBack, Color captionText);
+#endif
+
+  /// <summary>How the frame's corners are drawn (<see cref="Form.FormCornerPreference"/>). Win32 sets <c>DWMWA_WINDOW_CORNER_PREFERENCE</c>.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetCornerPreference(FormCornerPreference preference) { }
+#else
+  void SetCornerPreference(FormCornerPreference preference);
+#endif
+
+  /// <summary>Raised when the window becomes the active (foreground, key) window. The seam behind <see cref="Form.Activated"/>.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler? Activated { add { } remove { } }
+#else
+  event EventHandler? Activated;
+#endif
+
+  /// <summary>Raised when the window stops being the active window. The seam behind <see cref="Form.Deactivate"/>.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler? Deactivated { add { } remove { } }
+#else
+  event EventHandler? Deactivated;
+#endif
+
+  /// <summary>
+  /// Raised when the window moves to a display of another DPI, before the backend moves it to the suggested
+  /// rectangle; cancelling keeps the window where it is. The seam behind <see cref="Form.DpiChanged"/>.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler<DpiChangedEventArgs>? DpiChanged { add { } remove { } }
+#else
+  event EventHandler<DpiChangedEventArgs>? DpiChanged;
+#endif
+
+  /// <summary>Raised when the user asks to switch the keyboard language while the window is active; cancelling refuses it.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler<InputLanguageChangingEventArgs>? InputLanguageChanging { add { } remove { } }
+#else
+  event EventHandler<InputLanguageChangingEventArgs>? InputLanguageChanging;
+#endif
+
+  /// <summary>Raised after the window's keyboard language changed.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler<InputLanguageChangedEventArgs>? InputLanguageChanged { add { } remove { } }
+#else
+  event EventHandler<InputLanguageChangedEventArgs>? InputLanguageChanged;
+#endif
+
+  /// <summary>
+  /// Runs <paramref name="action"/> once, when the window has painted for the first time after <see cref="Show"/>
+  /// (at once when it already has): Win32 paints synchronously as it shows, GTK after its first <c>draw</c>. The
+  /// default runs it at once, for a backend that cannot tell. The seam behind <see cref="Form.Shown"/>.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void InvokeWhenPainted(Action action) => action();
+#else
+  void InvokeWhenPainted(Action action);
+#endif
+
+  /// <summary>
+  /// The cues the window shows now: <see cref="UICues.ShowFocus"/> and <see cref="UICues.ShowKeyboard"/> —
+  /// <c>WM_QUERYUISTATE</c> on Win32, <c>focus-visible</c> and <c>mnemonics-visible</c> on GTK. A platform
+  /// that always shows both (macOS) keeps the default.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  UICues UICues => UICues.Shown;
+#else
+  UICues UICues { get; }
+#endif
+
+  /// <summary>
+  /// Raised when the window starts or stops showing a cue (the first Alt or Tab shows them on Windows and
+  /// GTK), with the cues shown now and the ones that changed — <c>WM_UPDATEUISTATE</c> on Win32, the
+  /// property notifications on GTK. The seam behind <see cref="Control.ChangeUICues"/>.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler<UICuesEventArgs>? UICuesChanged { add { } remove { } }
+#else
+  event EventHandler<UICuesEventArgs>? UICuesChanged;
 #endif
 }
 
@@ -365,6 +629,17 @@ public interface ILabelPeer : IControlPeer {
   void SetUseMnemonic(bool useMnemonic);
 
   /// <summary>
+  /// Whether a caption that does not fit ends in an ellipsis instead of being clipped: Win32
+  /// <c>SS_ENDELLIPSIS</c>, GTK <c>PANGO_ELLIPSIZE_END</c>, Cocoa tail truncation. The default does
+  /// nothing, for a platform whose label cannot.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetAutoEllipsis(bool autoEllipsis) { }
+#else
+  void SetAutoEllipsis(bool autoEllipsis);
+#endif
+
+  /// <summary>
   /// Shows <paramref name="image"/> in the label, or clears it for <see langword="null"/>. No
   /// toolkit renders image and text in one static widget, so backends render the image natively only
   /// while the caption is empty (Win32 <c>SS_BITMAP</c> static, GTK swaps in a <c>GtkImage</c>); a
@@ -407,8 +682,147 @@ public interface ITextBoxPeer : IControlPeer {
   /// of nesting a second border inside it.</summary>
   void SetHasFrame(bool hasFrame);
 
+  /// <summary>Aligns the text within the box. Only the column of <paramref name="alignment"/> counts —
+  /// left, centre or right; the core never sends a left alignment to a fresh widget, which starts
+  /// that way.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetTextAlign(ContentAlignment alignment) { }
+#else
+  void SetTextAlign(ContentAlignment alignment);
+#endif
+
+  /// <summary>Wraps a multiline box's long lines at its right edge, or lets them scroll sideways. The core
+  /// only sends <see langword="false"/> to a fresh widget, which starts wrapping.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetWordWrap(bool wordWrap) { }
+#else
+  void SetWordWrap(bool wordWrap);
+#endif
+
+  /// <summary>
+  /// Shows a multiline box's scroll bars: <paramref name="forced"/> keeps a bar on screen at all times (a
+  /// <see cref="TextBox"/>'s, as the Win32 <c>EDIT</c> draws them), otherwise a bar appears only while the text
+  /// overflows that way (a <see cref="RichTextBox"/>'s). A box without a bar still scrolls with the caret.
+  /// Sent once on realization and on every change.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetScrollBars(ScrollBars scrollBars, bool forced) { }
+#else
+  void SetScrollBars(ScrollBars scrollBars, bool forced);
+#endif
+
+  /// <summary>Whether the selection disappears while the widget does not have the focus. The core only sends
+  /// <see langword="false"/> to a fresh widget, which starts hiding it.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetHideSelection(bool hideSelection) { }
+#else
+  void SetHideSelection(bool hideSelection);
+#endif
+
+  /// <summary>Whether the editor's own context menu (cut, copy, paste …) opens. The core swallows the editing
+  /// shortcuts itself; it only sends <see langword="false"/> to a fresh widget.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetShortcutsEnabled(bool enabled) { }
+#else
+  void SetShortcutsEnabled(bool enabled);
+#endif
+
   /// <summary>Selects <paramref name="length"/> characters starting at <paramref name="start"/> (length 0 places the caret).</summary>
   void SetSelection(int start, int length);
+
+  /// <summary>
+  /// Replaces the selection with <paramref name="text"/> (an empty string deletes it) through the widget's own
+  /// editing, so its undo buffer records the change and a rich editor keeps the formatting around it — the Win32
+  /// <c>EM_REPLACESEL</c>. The widget reports the result through <see cref="TextChangedByUser"/> once. The core has
+  /// already applied casing, length limit and line breaks to <paramref name="text"/>. Returns <see langword="false"/>
+  /// when the widget has no such edit; the core then replaces the whole text itself.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  bool ReplaceSelection(string text) => false;
+#else
+  bool ReplaceSelection(string text);
+#endif
+
+  /// <summary>Whether the widget keeps an undo buffer of its own (a Win32 <c>EDIT</c> or rich edit). Without one
+  /// the core keeps a single-level buffer, and <see cref="CanUndo"/>, <see cref="Undo"/> and
+  /// <see cref="ClearUndo"/> are never called.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  bool HasUndo => false;
+#else
+  bool HasUndo { get; }
+#endif
+
+  /// <summary>Whether the widget's undo buffer holds an edit to take back — <c>EM_CANUNDO</c>.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  bool CanUndo => false;
+#else
+  bool CanUndo { get; }
+#endif
+
+  /// <summary>Takes back the last edit in the widget's undo buffer — <c>EM_UNDO</c>; the widget reports the
+  /// restored text through <see cref="TextChangedByUser"/>.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void Undo() { }
+#else
+  void Undo();
+#endif
+
+  /// <summary>Empties the widget's undo buffer — <c>EM_EMPTYUNDOBUFFER</c>.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void ClearUndo() { }
+#else
+  void ClearUndo();
+#endif
+
+  /// <summary>Scrolls the caret into view — <c>EM_SCROLLCARET</c>. A single-line widget that always keeps the
+  /// caret visible needs no implementation.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void ScrollToCaret() { }
+#else
+  void ScrollToCaret();
+#endif
+
+  /// <summary>
+  /// The line the character at <paramref name="index"/> (clamped to the text) is on, counting from 0. A platform that
+  /// wraps lines counts the lines as displayed (Win32 <c>EM_LINEFROMCHAR</c>); the default counts the line breaks
+  /// of <see cref="GetText"/>.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  int GetLineFromCharIndex(int index) => Text.TextLines.LineOf(this.GetText(), index);
+#else
+  int GetLineFromCharIndex(int index);
+#endif
+
+  /// <summary>
+  /// The index of the first character of line <paramref name="line"/> (not negative), counted as
+  /// <see cref="GetLineFromCharIndex"/> counts, or -1 past the last line (Win32 <c>EM_LINEINDEX</c>).
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  int GetFirstCharIndexFromLine(int line) => Text.TextLines.FirstCharOf(this.GetText(), line);
+#else
+  int GetFirstCharIndexFromLine(int line);
+#endif
+
+  /// <summary>
+  /// Where the character at <paramref name="index"/> is drawn: the top-left of its cell in pixels from the widget's
+  /// top-left, or <see langword="null"/> when the peer cannot say and the core measures the text itself.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  System.Drawing.Point? GetPositionFromCharIndex(int index) => null;
+#else
+  System.Drawing.Point? GetPositionFromCharIndex(int index);
+#endif
+
+  /// <summary>
+  /// The index of the character nearest <paramref name="point"/> (pixels from the widget's top-left), counting a point
+  /// past a character's middle as the next index, as a caret would land; from 0 to the text length, or -1 when the
+  /// peer cannot say and the core measures the text itself.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  int GetCharIndexFromPosition(System.Drawing.Point point) => -1;
+#else
+  int GetCharIndexFromPosition(System.Drawing.Point point);
+#endif
 
   /// <summary>
   /// Returns the current selection as a start/length pair (length 0 = a bare caret).
@@ -441,6 +855,50 @@ public interface ITextBoxPeer : IControlPeer {
   /// lives in the editor and never reaches the composite's own surface.
   /// </remarks>
   event EventHandler<KeyEventArgs>? KeyDown;
+
+  /// <summary>
+  /// Raised for every character the user types into the widget, <em>before</em> the widget inserts
+  /// it: once per character of an input method's committed text, and for the control characters a
+  /// Windows edit receives as <c>WM_CHAR</c> (Enter <c>'\r'</c>, Backspace <c>'\b'</c>, Escape,
+  /// Ctrl+letter). A handler that sets <see cref="KeyPressEventArgs.Handled"/> keeps the character
+  /// out of the widget; one that assigns <see cref="KeyPressEventArgs.KeyChar"/> has the new character
+  /// inserted in its place. A paste, a drop and the core's own writes raise nothing, as in WinForms.
+  /// It follows <see cref="KeyDown"/> and precedes <see cref="KeyUp"/> of the key that typed it.
+  /// A backend that cannot observe typing leaves this empty.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler<KeyPressEventArgs>? KeyPress {
+    add { }
+    remove { }
+  }
+#else
+  event EventHandler<KeyPressEventArgs>? KeyPress;
+#endif
+
+  /// <summary>
+  /// Drops the character of the key <see cref="KeyDown"/> just reported, which the core took for itself (the
+  /// form's dialog keys, a shortcut it turned off, the completion list's keys): as in WinForms, a key the
+  /// preprocessing consumed types nothing and raises no <see cref="KeyPress"/>. Only a platform that has queued
+  /// the character before the key reached the core (Win32's <c>WM_CHAR</c>) has anything to drop; a handled key
+  /// on the others never types.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void DiscardTypedCharacter() { }
+#else
+  void DiscardTypedCharacter();
+#endif
+
+  /// <summary>
+  /// Raised for a key released inside the widget. A backend that cannot observe it leaves this empty.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler<KeyEventArgs>? KeyUp {
+    add { }
+    remove { }
+  }
+#else
+  event EventHandler<KeyEventArgs>? KeyUp;
+#endif
 }
 
 /// <summary>
@@ -487,8 +945,270 @@ public interface IRichTextBoxPeer : ITextBoxPeer {
   /// <see cref="ITextBoxPeer.TextChangedByUser"/> like any other widget-side change.</summary>
   void SetRtf(string rtf);
 
-  /// <summary>Raised when the user activates a detected link; the argument is the link's text (the URL).</summary>
-  event EventHandler<string>? LinkClicked;
+  /// <summary>Raised when the user activates a detected link, with the link's text (the URL) and where it is in the text.</summary>
+  event EventHandler<LinkClickedEventArgs>? LinkClicked;
+
+  /// <summary>
+  /// Returns the current selection as an RTF document — an empty one when nothing is selected. The default slices the
+  /// core subset out of <see cref="GetRtf"/>, for a peer whose offsets are those of its RTF document's plain text;
+  /// a platform with a native RTF writer writes the selection itself (Win32 <c>SFF_SELECTION</c>).
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  string GetSelectedRtf() {
+    var (start, length) = this.GetSelection();
+    return Text.RtfSerializer.Slice(this.GetRtf(), start, length);
+  }
+#else
+  string GetSelectedRtf();
+#endif
+
+  /// <summary>
+  /// Replaces the current selection with <paramref name="rtf"/>, an RTF document or, where it does not open like one,
+  /// plain text, and leaves the caret after what was inserted. The default splices the parsed fragment into
+  /// <see cref="GetRtf"/> and sets the result through <see cref="SetRtf"/>; a platform with a native RTF reader pastes
+  /// it over the selection itself. The core reads the resulting text back afterwards, so a peer need not report it.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetSelectedRtf(string rtf) {
+    var (start, length) = this.GetSelection();
+    this.SetRtf(Text.RtfSerializer.Splice(this.GetRtf(), start, length, rtf, out var inserted));
+    this.SetSelection(start + inserted, 0);
+  }
+#else
+  void SetSelectedRtf(string rtf);
+#endif
+
+  /// <summary>
+  /// The indents, in pixels, of the paragraph the selection starts in: the first line's distance from the left edge,
+  /// how much further the other lines start, and the distance from the right edge. The default reads them from
+  /// <see cref="GetRtf"/>; a platform with paragraph formats of its own answers from those.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  (int Indent, int Hanging, int Right) GetSelectionIndents() => Text.RtfSerializer.IndentsAt(this.GetRtf(), this.GetSelection().Start);
+#else
+  (int Indent, int Hanging, int Right) GetSelectionIndents();
+#endif
+
+  /// <summary>
+  /// Sets the indents, in pixels, of every paragraph the selection touches; a <see langword="null"/> one stays as each
+  /// paragraph has it. The default rewrites the document through <see cref="GetRtf"/> and <see cref="SetRtf"/> and keeps
+  /// the selection.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetSelectionIndents(int? indent, int? hanging, int? right) {
+    var (start, length) = this.GetSelection();
+    this.SetRtf(Text.RtfSerializer.WithIndents(this.GetRtf(), start, length, indent, hanging, right));
+    this.SetSelection(start, length);
+  }
+#else
+  void SetSelectionIndents(int? indent, int? hanging, int? right);
+#endif
+
+  /// <summary>
+  /// The tab stops, in pixels, of the paragraph the selection starts in. The default reads them from
+  /// <see cref="GetRtf"/>; a platform with paragraph formats of its own answers from those.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  int[] GetSelectionTabs() => Text.RtfSerializer.TabsAt(this.GetRtf(), this.GetSelection().Start);
+#else
+  int[] GetSelectionTabs();
+#endif
+
+  /// <summary>
+  /// Sets the tab stops, in pixels and ascending, of every paragraph the selection touches; an empty array clears them.
+  /// The default rewrites the document through <see cref="GetRtf"/> and <see cref="SetRtf"/> and keeps the selection.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetSelectionTabs(int[] tabs) {
+    var (start, length) = this.GetSelection();
+    this.SetRtf(Text.RtfSerializer.WithTabs(this.GetRtf(), start, length, tabs));
+    this.SetSelection(start, length);
+  }
+#else
+  void SetSelectionTabs(int[] tabs);
+#endif
+
+  /// <summary>
+  /// The character format the selection shares (<see cref="Text.RichCharFormat.Of"/>): an empty selection reads the
+  /// character before the caret. The default reads it from <see cref="GetRtf"/>; a platform with character formats of
+  /// its own answers from those.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  Text.RichCharFormat GetSelectionCharFormat() {
+    var (start, length) = this.GetSelection();
+    return Text.RtfSerializer.CharFormatOf(this.GetRtf(), start, length);
+  }
+#else
+  Text.RichCharFormat GetSelectionCharFormat();
+#endif
+
+  /// <summary>Sets the font family, size in points and style flags of the selection. The default rewrites the document
+  /// through <see cref="GetRtf"/> and <see cref="SetRtf"/> and keeps the selection, so it formats nothing while the
+  /// selection is empty.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetSelectionFont(string family, float sizeInPoints, FontStyle style)
+    => this.FormatSelection(run => new(run.Text, style, run.Color, sizeInPoints, family, run.BackColor, run.Offset));
+#else
+  void SetSelectionFont(string family, float sizeInPoints, FontStyle style);
+#endif
+
+  /// <summary>Highlights the selection in <paramref name="color"/>; <see cref="Color.Empty"/> removes the highlight. The
+  /// default rewrites the document like <see cref="SetSelectionFont"/>.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetSelectionBackColor(Color color)
+    => this.FormatSelection(run => new(run.Text, run.Style, run.Color, run.FontSize, run.FontFamily, color, run.Offset));
+#else
+  void SetSelectionBackColor(Color color);
+#endif
+
+  /// <summary>Raises the selection <paramref name="pixels"/> above the baseline, or lowers it when negative. The default
+  /// rewrites the document like <see cref="SetSelectionFont"/>.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetSelectionCharOffset(int pixels)
+    => this.FormatSelection(run => new(run.Text, run.Style, run.Color, run.FontSize, run.FontFamily, run.BackColor, pixels));
+#else
+  void SetSelectionCharOffset(int pixels);
+#endif
+
+  /// <summary>Reformats the runs of the selection through the core RTF subset, keeping the selection.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  private void FormatSelection(Func<Text.RichTextRun, Text.RichTextRun> format) {
+    var (start, length) = this.GetSelection();
+    if (length == 0)
+      return;
+
+    this.SetRtf(Text.RtfSerializer.WithCharFormat(this.GetRtf(), start, length, format));
+    this.SetSelection(start, length);
+  }
+#endif
+
+  /// <summary>Selects whole words while the user drags a selection, as the Win32 rich edit's
+  /// <c>ECO_AUTOWORDSELECTION</c> does. The core only sends <see langword="true"/> to a fresh widget.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetAutoWordSelection(bool enabled) { }
+#else
+  void SetAutoWordSelection(bool enabled);
+#endif
+
+  /// <summary>The gap, in pixels, between a bullet and the text of its paragraph; 0 is the platform's default.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetBulletIndent(int pixels) { }
+#else
+  void SetBulletIndent(int pixels);
+#endif
+
+  /// <summary>Sets the Rich Edit language options (<c>IMF_*</c> flags); a widget without them ignores the call. The core
+  /// sends them on realization.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetLanguageOptions(int options) { }
+#else
+  void SetLanguageOptions(int options);
+#endif
+
+  /// <summary>The language options the widget holds, or <see langword="null"/> when it has none and the core's value stands.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  int? GetLanguageOptions() => null;
+#else
+  int? GetLanguageOptions();
+#endif
+
+  /// <summary>Whether the widget's own history (see <see cref="ITextBoxPeer.HasUndo"/>) holds an undone edit to redo.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  bool CanRedo => false;
+#else
+  bool CanRedo { get; }
+#endif
+
+  /// <summary>Redoes the last undone edit in the widget's own history.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void Redo() { }
+#else
+  void Redo();
+#endif
+
+  /// <summary>What the edit the widget's undo would take back was, as a Rich Edit <c>UNDONAMEID</c> (0 unknown,
+  /// 1 typing, 2 delete, 3 drag and drop, 4 cut, 5 paste).</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  int UndoActionId => 0;
+#else
+  int UndoActionId { get; }
+#endif
+
+  /// <summary>What the edit the widget's redo would repeat was, as a Rich Edit <c>UNDONAMEID</c>.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  int RedoActionId => 0;
+#else
+  int RedoActionId { get; }
+#endif
+
+  /// <summary>Whether text (and, where the platform has them, objects) can be dragged within, into and out of
+  /// the editor. The core always sends it on realization.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetEnableAutoDragDrop(bool enabled) { }
+#else
+  void SetEnableAutoDragDrop(bool enabled);
+#endif
+
+  /// <summary>Wraps lines at <paramref name="pixels"/> from the left edge instead of at the right edge; 0 wraps at the edge.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetRightMargin(int pixels) { }
+#else
+  void SetRightMargin(int pixels);
+#endif
+
+  /// <summary>Shows a strip along the left edge where a click selects the line, as the Win32 rich edit's
+  /// <c>ES_SELECTIONBAR</c> does. The core only sends <see langword="true"/> to a fresh widget.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetShowSelectionMargin(bool show) { }
+#else
+  void SetShowSelectionMargin(bool show);
+#endif
+
+  /// <summary>
+  /// Marks the current selection as protected, or not: the widget refuses any edit that would change protected
+  /// text and raises <see cref="Protected"/> instead. A command on the selection, like the other formatting calls.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetSelectionProtected(bool protect) { }
+#else
+  void SetSelectionProtected(bool protect);
+#endif
+
+  /// <summary>Raised when the user tried to change protected text; the edit did not happen.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler? Protected { add { } remove { } }
+#else
+  event EventHandler? Protected;
+#endif
+
+  /// <summary>Raised when the selection or the caret moved, by the user or by the program.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler? SelectionChanged { add { } remove { } }
+#else
+  event EventHandler? SelectionChanged;
+#endif
+
+  /// <summary>Raised when the user scrolled the view sideways.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler? HScroll { add { } remove { } }
+#else
+  event EventHandler? HScroll;
+#endif
+
+  /// <summary>Raised when the user scrolled the view up or down.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler? VScroll { add { } remove { } }
+#else
+  event EventHandler? VScroll;
+#endif
+
+  /// <summary>Raised when the size the document needs changed; the argument is that size as a rectangle at the
+  /// view's origin, the width the box's own and the height what the text takes.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler<Rectangle>? ContentsResized { add { } remove { } }
+#else
+  event EventHandler<Rectangle>? ContentsResized;
+#endif
 }
 
 /// <summary>
@@ -512,6 +1232,61 @@ public interface INotifyIconPeer : IDisposable {
 
   /// <summary>Raised when the user double-clicks the icon with the primary button.</summary>
   event EventHandler? DoubleClick;
+
+  /// <summary>Raised when a mouse button goes down on the icon; the position is the pointer's, in screen
+  /// coordinates. A shell that does not report presses raises nothing.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler<MouseEventArgs>? MouseDown { add { } remove { } }
+#else
+  event EventHandler<MouseEventArgs>? MouseDown;
+#endif
+
+  /// <summary>Raised when the pointer moves over the icon; the position is in screen coordinates. A shell
+  /// that does not report movement raises nothing.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler<MouseEventArgs>? MouseMove { add { } remove { } }
+#else
+  event EventHandler<MouseEventArgs>? MouseMove;
+#endif
+
+  /// <summary>Raised when a mouse button is released over the icon; the position is in screen coordinates.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler<MouseEventArgs>? MouseUp { add { } remove { } }
+#else
+  event EventHandler<MouseEventArgs>? MouseUp;
+#endif
+
+  /// <summary>
+  /// Shows a notification for the icon: a tray balloon where the shell has them, a desktop notification
+  /// otherwise. <paramref name="timeout"/> is a hint in milliseconds that shells may ignore. A shell that
+  /// can show none ignores the call.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void ShowBalloonTip(string title, string text, ToolTipIcon icon, int timeout) { }
+#else
+  void ShowBalloonTip(string title, string text, ToolTipIcon icon, int timeout);
+#endif
+
+  /// <summary>Raised when the notification <see cref="ShowBalloonTip"/> asked for is on screen.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler? BalloonTipShown { add { } remove { } }
+#else
+  event EventHandler? BalloonTipShown;
+#endif
+
+  /// <summary>Raised when the user clicks the notification.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler? BalloonTipClicked { add { } remove { } }
+#else
+  event EventHandler? BalloonTipClicked;
+#endif
+
+  /// <summary>Raised when the notification goes away without a click: timed out, closed or replaced.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler? BalloonTipClosed { add { } remove { } }
+#else
+  event EventHandler? BalloonTipClosed;
+#endif
 }
 
 /// <summary>
@@ -588,7 +1363,8 @@ public interface ICheckBoxPeer : IControlPeer {
 /// paints them: grouping stays in the core, which already unchecks the siblings sharing a parent. Both
 /// platforms are therefore asked for a <em>non-automatic</em> radio, one that reports the click and
 /// leaves the state to us — an automatic one would define its own group and fight the core over who owns
-/// the selection.
+/// the selection. The keyboard is the core's for the same reason: the arrow keys walk the core's group
+/// and Tab the core's order, so the widget offers its keys to the core first, as every widget does.
 /// </remarks>
 public interface IRadioButtonPeer : ICheckBoxPeer;
 
@@ -631,7 +1407,15 @@ public interface IScrollBarPeer : IControlPeer {
 /// each rendering path — and on Windows it would also strand the children's <c>WM_COMMAND</c>
 /// notifications at a stock control that discards them.
 /// </remarks>
-public interface IGroupBoxPeer : IContainerPeer;
+public interface IGroupBoxPeer : IContainerPeer {
+  /// <summary>Draws the frame's top line <paramref name="pixels"/> below the top of the control, for a frame without a caption
+  /// that keeps the room of one. A platform whose empty frame does so by itself (Win32) needs nothing here.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetFrameTop(int pixels) { }
+#else
+  void SetFrameTop(int pixels);
+#endif
+}
 
 
 /// <summary>
@@ -695,6 +1479,13 @@ public interface IListBoxPeer : IControlPeer {
   /// </summary>
   int GetTopIndex();
 
+  /// <summary>Scrolls so the given index is the first visible row, as far as the rows reach.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetTopIndex(int index) => this.ScrollIntoView(index);
+#else
+  void SetTopIndex(int index);
+#endif
+
   /// <summary>The index of the row at the given client coordinates, or -1 for none.</summary>
   int IndexFromPoint(int x, int y);
 }
@@ -717,6 +1508,18 @@ public interface ILinkLabelPeer : IControlPeer {
   void SetVisited(bool visited);
 }
 
+
+/// <summary>
+/// The optional capability of a native widget to mirror its own layout — the platform's right-to-left
+/// layout (<c>WS_EX_LAYOUTRTL</c> on Win32, <c>gtk_widget_set_direction</c> on GTK,
+/// <c>userInterfaceLayoutDirection</c> on Cocoa). A promoted control with <c>RightToLeftLayout</c>
+/// (a progress bar filling from the right, a slider whose minimum is on the right) sets it; drawn
+/// controls mirror through their paint surface instead and never ask a canvas for it.
+/// </summary>
+public interface IRightToLeftLayoutPeer {
+  /// <summary>Mirrors the widget's layout (<see langword="true"/>) or restores left to right.</summary>
+  void SetRightToLeftLayout(bool mirrored);
+}
 
 /// <summary>
 /// A native progress indicator (Win32 <c>msctls_progress32</c>, GTK <c>GtkProgressBar</c>). Created only
@@ -789,6 +1592,42 @@ public interface IWebViewPeer : IControlPeer {
   /// <summary>Raised when the loaded document's title changed; read it from <see cref="DocumentTitle"/>.</summary>
   event EventHandler? DocumentTitleChanged;
 
+  /// <summary>
+  /// Raised when the page asks for a new window. The peer never opens one itself, whatever the handler sets;
+  /// the core decides what happens to the address.
+  /// </summary>
+  event EventHandler<WebViewNewWindowEventArgs>? NewWindowRequested;
+
+  /// <summary>Raised as a top-level load progresses: 0 as it starts, the maximum as it ends, and in between where the engine says.</summary>
+  event EventHandler<WebViewProgressChangedEventArgs>? ProgressChanged;
+
+  /// <summary>Raised before the engine starts a download; the peer refuses it when the handler sets Cancel.</summary>
+  event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting;
+
+  /// <summary>
+  /// Raised, on the UI thread, with every string a page posted to the host's message channel once
+  /// <see cref="EnableMessages"/> opened it. The default never raises it, for an engine without a channel.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  event EventHandler<WebViewMessageReceivedEventArgs>? MessageReceived {
+    add { }
+    remove { }
+  }
+#else
+  event EventHandler<WebViewMessageReceivedEventArgs>? MessageReceived;
+#endif
+
+  /// <summary>
+  /// Opens the host's message channel to every later document and the current one: WebView2's
+  /// <c>window.chrome.webview.postMessage</c>, WebKit's <c>window.webkit.messageHandlers.nativeForms.postMessage</c>.
+  /// Called at most once per peer. The default does nothing, for an engine without a channel.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void EnableMessages() { }
+#else
+  void EnableMessages();
+#endif
+
   /// <summary>The current document's title, or an empty string.</summary>
   string DocumentTitle { get; }
 
@@ -804,6 +1643,19 @@ public interface IWebViewPeer : IControlPeer {
   /// <summary>Loads a document from an HTML string.</summary>
   void NavigateToString(string html);
 
+  /// <summary>
+  /// Loads an absolute http, https or file address (validated by the core) with a request of the caller's: a POST
+  /// of <paramref name="postData"/> when it is not <see langword="null"/>, else a GET, carrying
+  /// <paramref name="headers"/> — <c>Name: value</c> lines separated by CR LF — when it is not
+  /// <see langword="null"/>. The default loads the address as <see cref="Navigate(string)"/> does, for an engine that
+  /// cannot shape the request.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void Navigate(string url, byte[]? postData, string? headers) => this.Navigate(url);
+#else
+  void Navigate(string url, byte[]? postData, string? headers);
+#endif
+
   /// <summary>Moves one entry back in the history.</summary>
   void GoBack();
 
@@ -812,6 +1664,24 @@ public interface IWebViewPeer : IControlPeer {
 
   /// <summary>Reloads the current document.</summary>
   void Reload();
+
+  /// <summary>Stops the load in progress. The default does nothing.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void Stop() { }
+#else
+  void Stop();
+#endif
+
+  /// <summary>
+  /// Makes <paramref name="script"/> run at the start of every later top-level document, before the page's own
+  /// scripts, replacing the one set before; <see langword="null"/> removes it. The core runs it in the current
+  /// document itself. The default does nothing, for an engine without user scripts.
+  /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  void SetDocumentScript(string? script) { }
+#else
+  void SetDocumentScript(string? script);
+#endif
 
   /// <summary>
   /// Opens the engine's own print UI for the current document. The default does nothing, for an engine

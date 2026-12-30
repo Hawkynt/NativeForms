@@ -16,7 +16,11 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// <inheritdoc/>
   public bool IsSupported => OperatingSystem.IsMacOS();
 
+  /// <summary>Cocoa hands the input of realized forms and native controls to their <c>WndProc</c> as synthesized messages.</summary>
+  public bool SynthesizesWindowMessages => true;
+
   private ITheme? _theme;
+  private CocoaPrintSystem? _printing;
 
   /// <inheritdoc/>
   /// <remarks>
@@ -27,7 +31,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// </remarks>
   public ITheme Theme => _theme ??= new CocoaTheme();
 
-  private static class AppearanceNames {
+  private static partial class AppearanceNames {
     internal static readonly nint Dark = CocoaRuntime.Constant("NSAppearanceNameDarkAqua");
     internal static readonly nint Light = CocoaRuntime.Constant("NSAppearanceNameAqua");
   }
@@ -117,6 +121,13 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   public double GetDpiScale() => 1.0;
 
   /// <inheritdoc/>
+  /// <remarks>A unit is the point: CoreText draws a font of so many points as so many units.</remarks>
+  public double TextUnitsPerPoint => 1.0;
+
+  /// <inheritdoc/>
+  public IPrintSystem? Printing => _printing ??= new CocoaPrintSystem(this);
+
+  /// <inheritdoc/>
   public IWindowPeer CreateWindow() => new CocoaWindowPeer(this);
 
   /// <inheritdoc/>
@@ -155,6 +166,12 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   public void SetLiteRendering(bool lite) => CocoaGraphics.Lite = lite;
 
   /// <inheritdoc/>
+  public void Beep() {
+    if (CocoaRuntime.Available)
+      CocoaNative.NSBeep();
+  }
+
+  /// <inheritdoc/>
   public bool? ClientAreaAnimation {
     get {
       var workspace = CocoaRuntime.SendToClass("NSWorkspace", "sharedWorkspace");
@@ -170,7 +187,14 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// <c>+[NSEvent mouseLocation]</c> is in Cocoa's bottom-left screen space; it is flipped against the
   /// main display's height, the same flip <see cref="CocoaRuntime.TryScreenPoint"/> makes.
   /// </remarks>
-  public Point? GetCursorPosition() {
+  public Point? GetCursorPosition() => CursorPosition();
+
+  /// <inheritdoc/>
+  /// <remarks><c>CGWarpMouseCursorPosition</c>, whose global display space has the same top-left origin as the toolkit's screen space.</remarks>
+  public bool SetCursorPosition(Point screen) => CocoaNative.CGWarpMouseCursorPosition(new() { X = screen.X, Y = screen.Y }) == 0;
+
+  /// <summary>The pointer in top-left screen space, as <see cref="GetCursorPosition"/>.</summary>
+  internal static Point? CursorPosition() {
     var nsEvent = CocoaRuntime.objc_getClass("NSEvent");
     if (nsEvent == 0)
       return null;
@@ -199,6 +223,24 @@ public sealed partial class CocoaBackend : IPlatformBackend {
     return CocoaNative.TryMeasure(text, font, out var width, out var height)
         ? new((int)Math.Ceiling(width), (int)Math.Ceiling(height))
         : new((int)Math.Ceiling(text.Length * font.SizeInPoints * 0.6), (int)Math.Ceiling(font.SizeInPoints * 1.3));
+  }
+
+  /// <inheritdoc/>
+  public unsafe byte[]? GetFontTable(Font font, string tag) {
+    if (tag.Length != 4 || CocoaFontCache.FontFor(font) is not (not 0 and var face))
+      return null;
+
+    var name = (uint)(tag[0] << 24 | tag[1] << 16 | tag[2] << 8 | tag[3]);
+    var data = CocoaNative.CTFontCopyTable(face, name, 0);
+    if (data == 0)
+      return null;
+
+    try {
+      var length = (int)CocoaNative.CFDataGetLength(data);
+      return length <= 0 ? null : new ReadOnlySpan<byte>((void*)CocoaNative.CFDataGetBytePtr(data), length).ToArray();
+    } finally {
+      CocoaNative.CFRelease(data);
+    }
   }
 
   /// <inheritdoc/>
@@ -252,7 +294,6 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
   /// <inheritdoc/>
   public DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer? owner = null) {
-    _ = owner;
     var alert = CocoaRuntime.Allocate("NSAlert");
     if (alert != 0)
       alert = CocoaRuntime.SendPointer(alert, CocoaRuntime.sel_registerName("init"));
@@ -284,14 +325,17 @@ public sealed partial class CocoaBackend : IPlatformBackend {
         MessageBoxButtons.RetryCancel => [("Retry", DialogResult.Retry), ("Cancel", DialogResult.Cancel)],
         MessageBoxButtons.AbortRetryIgnore =>
             [("Abort", DialogResult.Abort), ("Retry", DialogResult.Retry), ("Ignore", DialogResult.Ignore)],
+        MessageBoxButtons.CancelTryContinue =>
+            [("Try Again", DialogResult.TryAgain), ("Continue", DialogResult.Continue), ("Cancel", DialogResult.Cancel)],
         _ => [("OK", DialogResult.OK)],
       };
 
       foreach (var choice in choices)
         SetString(alert, "addButtonWithTitle:", choice.Title);
 
-      // runModal answers NSAlertFirstButtonReturn (1000) plus the button's index.
-      var chosen = (int)(CocoaRuntime.SendInteger(alert, CocoaRuntime.sel_registerName("runModal")) - 1000);
+      // Both ways answer NSAlertFirstButtonReturn (1000) plus the button's index.
+      var response = this.RunSheet(alert, SheetParent(owner)) ?? CocoaRuntime.SendInteger(alert, CocoaRuntime.sel_registerName("runModal"));
+      var chosen = (int)(response - 1000);
       return (uint)chosen < (uint)choices.Length ? choices[chosen].Result : DialogResult.Cancel;
     } finally {
       CocoaRuntime.SendVoid(alert, CocoaRuntime.sel_registerName("release"));
@@ -320,35 +364,89 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
   /// <inheritdoc/>
   /// <remarks>
+  /// <para>
   /// <c>NSOpenPanel</c> for opening and choosing a folder, <c>NSSavePanel</c> for saving — the same
   /// object family the rest of the platform uses, so the sidebar, tags, recents and every keyboard
   /// habit come for free rather than being reimplemented badly.
+  /// </para>
+  /// <para>
+  /// A panel can be run again after it answered, keeping its folder and selection, so a confirmed
+  /// choice <see cref="FileDialogOptions.Validate"/> refuses runs it once more and the user carries on
+  /// where they were. With an owner on screen the panel is a sheet on its window. The read-only box is
+  /// the panel's accessory view. A save panel always asks
+  /// before replacing a file and an open panel answers existing items only, which is what
+  /// <see cref="HandledFileDialogFlags"/> reports. Help, pinned places, the interaction requirement,
+  /// the legacy dialog and the compact save panel have no AppKit counterpart (docs/backends.md).
+  /// </para>
   /// </remarks>
   public string[]? ShowFileDialog(in FileDialogOptions options) {
     var saving = options.Kind == FileDialogKind.Save;
+    var folders = options.Kind == FileDialogKind.SelectFolder;
     var panel = CocoaRuntime.SendToClass(saving ? "NSSavePanel" : "NSOpenPanel", saving ? "savePanel" : "openPanel");
     if (panel == 0)
       return null;
 
-    if (options.Title.Length > 0)
+    if (!string.IsNullOrEmpty(options.Title))
       SetString(panel, "setMessage:", options.Title);
 
-    if (options.FileName.Length > 0)
-      SetString(panel, "setNameFieldStringValue:", options.FileName);
+    if (!string.IsNullOrEmpty(options.FileName))
+      SetString(panel, "setNameFieldStringValue:", Path.GetFileName(options.FileName));
 
+    if (!string.IsNullOrEmpty(options.InitialDirectory) && FileUrl(options.InitialDirectory) is var directory and not 0)
+      CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setDirectoryURL:"), directory);
+
+    CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setShowsHiddenFiles:"), options.Has(FileDialogFlags.ShowHiddenFiles));
+    CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setCanCreateDirectories:"), !folders || options.Has(FileDialogFlags.ShowNewFolderButton));
+
+    nint readOnly = 0;
     if (!saving) {
-      var folders = options.Kind == FileDialogKind.SelectFolder;
       CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setCanChooseFiles:"), !folders);
       CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setCanChooseDirectories:"), folders);
       CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setAllowsMultipleSelection:"), options.Multiselect);
+      CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setResolvesAliases:"), folders || options.Has(FileDialogFlags.DereferenceLinks));
+
+      if (!folders && options.Has(FileDialogFlags.ShowReadOnly) && ReadOnlyBox(options.Has(FileDialogFlags.ReadOnlyChecked)) is var box and not 0) {
+        readOnly = box;
+        CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setAccessoryView:"), box);
+        CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setAccessoryViewDisclosed:"), true);
+      }
     }
 
-    // NSModalResponseOK
-    if (CocoaRuntime.SendInteger(panel, CocoaRuntime.sel_registerName("runModal")) != 1)
-      return null;
+    while (true) {
+      // NSModalResponseOK
+      if ((this.RunSheet(panel, SheetParent(options.Owner)) ?? CocoaRuntime.SendInteger(panel, CocoaRuntime.sel_registerName("runModal"))) != 1)
+        return null;
 
-    // An open panel answers with every URL chosen; a save panel has exactly one.
-    if (saving || !options.Multiselect)
+      if (ReadPanel(panel, !saving && options.Multiselect) is not { } paths)
+        continue;
+
+      if (options.Validate is { } validate) {
+        if (validate(paths) is not { } accepted)
+          continue;
+
+        paths = accepted;
+      }
+
+      if (readOnly != 0)
+        options.ReadOnlyCheckedChanged?.Invoke(CocoaRuntime.SendInteger(readOnly, CocoaRuntime.sel_registerName("state")) != 0);
+
+      if (options.Has(FileDialogFlags.AddToRecent))
+        NoteRecent(paths);
+
+      return paths;
+    }
+  }
+
+  /// <inheritdoc/>
+  public FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options) => options.Kind switch {
+    FileDialogKind.Save => FileDialogFlags.OverwritePrompt,
+    FileDialogKind.Open => FileDialogFlags.CheckFileExists | FileDialogFlags.CheckPathExists | FileDialogFlags.DereferenceLinks,
+    _ => FileDialogFlags.None,
+  };
+
+  /// <summary>What a panel answered: every URL of an open panel with multiple selection, the one URL otherwise.</summary>
+  private static string[]? ReadPanel(nint panel, bool multiple) {
+    if (!multiple)
       return PathOf(CocoaRuntime.SendPointer(panel, CocoaRuntime.sel_registerName("URL"))) is { } single
           ? [single]
           : null;
@@ -364,6 +462,50 @@ public sealed partial class CocoaBackend : IPlatformBackend {
         chosen.Add(path);
 
     return chosen.Count > 0 ? [.. chosen] : null;
+  }
+
+  /// <summary>An autoreleased <c>NSURL</c> for a file-system path, or 0.</summary>
+  private static nint FileUrl(string path) {
+    var urls = CocoaRuntime.objc_getClass("NSURL");
+    var text = CocoaRuntime.NSString(path);
+    if (urls == 0 || text == 0)
+      return 0;
+
+    try {
+      return CocoaRuntime.SendPointer(urls, CocoaRuntime.sel_registerName("fileURLWithPath:"), text);
+    } finally {
+      CocoaNative.CFRelease(text);
+    }
+  }
+
+  /// <summary>The open panel's "Open as read-only" check box (<c>+[NSButton checkboxWithTitle:target:action:]</c>), or 0.</summary>
+  private static nint ReadOnlyBox(bool isChecked) {
+    var buttons = CocoaRuntime.objc_getClass("NSButton");
+    var title = CocoaRuntime.NSString("Open as read-only");
+    if (buttons == 0 || title == 0)
+      return 0;
+
+    try {
+      var box = CocoaRuntime.SendPointer(buttons, CocoaRuntime.sel_registerName("checkboxWithTitle:target:action:"), title, 0, 0);
+      if (box != 0)
+        CocoaRuntime.SendVoid(box, CocoaRuntime.sel_registerName("setState:"), isChecked ? (nint)1 : 0);
+
+      return box;
+    } finally {
+      CocoaNative.CFRelease(title);
+    }
+  }
+
+  /// <summary>Adds confirmed paths to the application's recent documents (<c>NSDocumentController</c>).</summary>
+  private static void NoteRecent(string[] paths) {
+    var controller = CocoaRuntime.SendToClass("NSDocumentController", "sharedDocumentController");
+    if (controller == 0)
+      return;
+
+    var note = CocoaRuntime.sel_registerName("noteNewRecentDocumentURL:");
+    foreach (var path in paths)
+      if (FileUrl(path) is var url and not 0)
+        CocoaRuntime.SendVoid(controller, note, url);
   }
 
   /// <inheritdoc/>
@@ -383,7 +525,19 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// that hands back exactly what it was given has not changed anything.
   /// </para>
   /// </remarks>
-  public Color? ShowColorDialog(Color color) {
+  public Color? ShowColorDialog(Color color)
+      => this.ShowColorDialog(new ColorDialogOptions { Color = color, Flags = ColorDialogFlags.AllowFullOpen });
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <see cref="ColorDialogFlags.FullOpen"/> opens the panel on its RGB sliders, the counterpart of
+  /// the custom-colour editor. The panel's pickers are chosen per application before it first
+  /// appears, so <see cref="ColorDialogFlags.AllowFullOpen"/> off cannot take them away here, and it
+  /// has no Help button; every colour is solid and offered, so <see cref="ColorDialogFlags.AnyColor"/>
+  /// and <see cref="ColorDialogFlags.SolidColorOnly"/> change nothing.
+  /// </remarks>
+  public Color? ShowColorDialog(in ColorDialogOptions options) {
+    var color = options.Color;
     var panel = CocoaRuntime.SendToClass("NSColorPanel", "sharedColorPanel");
     if (panel == 0)
       return null;
@@ -405,12 +559,23 @@ public sealed partial class CocoaBackend : IPlatformBackend {
     if (initial != 0)
       CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setColor:"), initial);
 
-    if (!RunPanel(panel))
+    // NSColorPanelModeRGB
+    if (options.Has(ColorDialogFlags.FullOpen))
+      CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("setMode:"), (nint)1);
+
+    if (!RunPanel(panel, SheetParent(options.Owner)))
       return null;
 
     var chosen = ReadColor(CocoaRuntime.SendPointer(panel, CocoaRuntime.sel_registerName("color")));
-    return chosen is { } picked && picked != color ? picked : null;
+    return chosen is { } picked && !IsSameColor(picked, color) ? picked : null;
   }
+
+  /// <summary>Whether two colours look the same: <see cref="Color"/>'s own equality tells <see cref="Color.Black"/> from the same colour without its name.</summary>
+  /// <remarks>Without the alpha channel, which the panel does not offer.</remarks>
+  internal static bool IsSameColor(Color a, Color b) => ((a.ToArgb() ^ b.ToArgb()) & 0xFFFFFF) == 0;
+
+  /// <summary>Whether the font panel still holds what it opened with.</summary>
+  internal static bool IsSameChoice(FontDialogResult a, FontDialogResult b) => a.Font == b.Font && IsSameColor(a.Color, b.Color);
 
   /// <summary>An <c>NSColor</c> as the toolkit's, converted to sRGB first, or null.</summary>
   /// <remarks>
@@ -440,8 +605,9 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   private static int Channel(double component) => (int)Math.Clamp(Math.Round(component * 255), 0, 255);
 
   /// <summary>
-  /// Shows a shared panel and pumps events until the user closes it, answering whether it ever
-  /// appeared.
+  /// Shows a shared panel, above the window <paramref name="parent"/> unless that is 0, and pumps events
+  /// until the user closes it, answering whether it ever appeared; <paramref name="tick"/>, when given, runs every
+  /// tenth of a second meanwhile.
   /// </summary>
   /// <remarks>
   /// The loop's exit condition is the panel's own visibility rather than the session's return value
@@ -449,30 +615,26 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// appear ends the wait at once — a call that blocked forever on a window nobody can see is the one
   /// failure worse than answering as if cancelled, which is what this seam did before.
   /// </remarks>
-  private static bool RunPanel(nint panel) {
-    var app = CocoaRuntime.SendToClass("NSApplication", "sharedApplication");
-    if (app == 0)
-      return false;
-
+  private bool RunPanel(nint panel, nint parent, Action? tick = null) {
     CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("makeKeyAndOrderFront:"), 0);
     if (!CocoaRuntime.SendBool(panel, CocoaRuntime.sel_registerName("isVisible")))
       return false;
 
-    var session = CocoaRuntime.SendPointer(app, CocoaRuntime.sel_registerName("beginModalSessionForWindow:"), panel);
-    if (session == 0)
-      return false;
-
+    using var kept = CocoaLifetime.Keep(parent); // a handler may dispose the owner meanwhile
+    AttachPanel(panel, parent);
     try {
-      // NSModalResponseContinue
-      const nint running = -1002;
-      var run = CocoaRuntime.sel_registerName("runModalSession:");
-      var visible = CocoaRuntime.sel_registerName("isVisible");
+      // The first tick comes at once: it sees the panel before the user can have changed anything.
+      var clock = new System.Diagnostics.Stopwatch();
+      this.RunSession(panel, () => {
+        if (tick is not null && (!clock.IsRunning || clock.ElapsedMilliseconds >= 100)) {
+          tick();
+          clock.Restart();
+        }
 
-      while (CocoaRuntime.SendInteger(app, run, session) == running
-          && CocoaRuntime.SendBool(panel, visible))
-        System.Threading.Thread.Sleep(5); // the session returns at once when the queue is empty
+        return false; // the panel leaving the screen is what ends it
+      });
     } finally {
-      CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("endModalSession:"), session);
+      DetachPanel(panel);
     }
 
     return true;
@@ -480,27 +642,103 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
   /// <inheritdoc/>
   /// <remarks>
-  /// The font panel is run the same way, and read a different way. It reports nothing directly:
-  /// changing a setting sends <c>changeFont:</c> up the responder chain, and what that handler is
-  /// expected to do is ask <c>NSFontManager</c> to convert its current font. So this asks the same
-  /// question once, at the end — <c>convertFont:</c> applies whatever the user did to the font that
-  /// was handed in, which needs no target object and no responder of our own.
+  /// The font panel is run the same way, and read a different way. Changing a setting sends
+  /// <c>changeFont:</c> up the responder chain, and only inside that message does <c>NSFontManager</c>'s
+  /// <c>convertFont:</c> convert anything. The panel's own <c>panelConvertFont:</c> applies its settings to
+  /// the font that was handed in at any time, which needs no target object and no responder of our own.
   /// </remarks>
-  public Font? ShowFontDialog(Font font) {
+  public Font? ShowFontDialog(Font font)
+      => this.ShowFontDialog(new FontDialogOptions { Font = font, Color = Color.Black }) is { } chosen ? chosen.Font : null;
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <para>
+  /// The panel's effects — underline, strikethrough, text colour — reach an application as
+  /// <c>changeAttributes:</c> and can be read inside that message only, which <see cref="CocoaFontPanelEffects"/>
+  /// takes as the panel's delegate. Underline and strikeout are read with
+  /// <see cref="FontDialogFlags.ShowEffects"/>, the colour with <see cref="FontDialogFlags.ShowColor"/> as well.
+  /// </para>
+  /// <para>
+  /// The panel applies as the user goes and has no Apply button, so with
+  /// <see cref="FontDialogFlags.ShowApply"/> every change raises <see cref="FontDialogOptions.Apply"/>
+  /// as it happens. <see cref="FontDialogFlags.FixedPitchOnly"/> cannot filter the panel's list; a
+  /// proportional choice is refused with an alert and the panel opens again. The panel lists
+  /// installed fonts only and has no Help button; the Windows font-list switches change nothing.
+  /// </para>
+  /// </remarks>
+  public FontDialogResult? ShowFontDialog(in FontDialogOptions options) {
+    var font = options.Font;
     var manager = CocoaRuntime.SendToClass("NSFontManager", "sharedFontManager");
     var initial = CocoaRuntime.NSFontOf(font);
     if (manager == 0 || initial == 0)
       return null;
 
-    CocoaRuntime.SendVoid(manager, CocoaRuntime.sel_registerName("setSelectedFont:isMultiple:"), initial, false);
+    var apply = options.Has(FontDialogFlags.ShowApply) ? options.Apply : null;
+    var effects = options.Has(FontDialogFlags.ShowEffects);
+    var showColour = effects && options.Has(FontDialogFlags.ShowColor);
+    var colour = options.Color;
+    while (true) {
+      CocoaRuntime.SendVoid(manager, CocoaRuntime.sel_registerName("setSelectedFont:isMultiple:"), initial, false);
 
-    // fontPanel:YES creates the panel if there is not one yet.
-    var panel = CocoaRuntime.SendBoolArgument(manager, CocoaRuntime.sel_registerName("fontPanel:"), true);
-    if (panel == 0 || !RunPanel(panel))
-      return null;
+      // fontPanel:YES creates the panel if there is not one yet.
+      var panel = CocoaRuntime.SendBoolArgument(manager, CocoaRuntime.sel_registerName("fontPanel:"), true);
+      if (panel == 0)
+        return null;
 
-    var chosen = CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("convertFont:"), initial);
-    if (chosen == 0 || CocoaRuntime.SendBool(chosen, CocoaRuntime.sel_registerName("isEqual:"), initial))
+      // What the untouched panel answers. Not the font asked for: one that is not installed opens as the system font.
+      var opened = default(FontDialogResult?);
+      var last = default(FontDialogResult?);
+      var shown = default(FontDialogResult?);
+      var chosen = default(FontDialogResult?);
+      void Read() {
+        if ((opened is not null && apply is null) || ReadFontPanel(panel, manager, initial, font, effects, showColour, colour) is not { } current || current == last)
+          return;
+
+        last = current;
+        if (opened is null)
+          opened = current;
+        else
+          apply?.Invoke(current);
+      }
+
+      CocoaFontPanelEffects.Begin(panel, font, colour, Read);
+      try {
+        if (!RunPanel(panel, SheetParent(options.Owner), () => {
+              Read();
+              var current = ReadFontPanel(panel, manager, initial, font, effects: true, showColour: true, colour);
+              if (current == shown)
+                return;
+
+              shown = current; // a change of the font empties the panel's effects too
+              CocoaFontPanelEffects.Show(manager);
+            }))
+          return null;
+
+        Read();
+        chosen = ReadFontPanel(panel, manager, initial, font, effects, showColour, colour);
+      } finally {
+        CocoaFontPanelEffects.End(panel);
+      }
+
+      if (chosen is null || opened is not { } untouched || IsSameChoice(chosen.Value, untouched))
+        return null;
+
+      if (options.Has(FontDialogFlags.FixedPitchOnly) && !IsFixedPitch(panel, initial)) {
+        this.ShowMessageBox("Choose a fixed-pitch font.", "Font", MessageBoxButtons.OK, MessageBoxIcon.Warning, options.Owner);
+        continue;
+      }
+
+      return chosen;
+    }
+  }
+
+  /// <summary>
+  /// What the font panel holds now: <c>panelConvertFont:</c> of the font handed in, with the underline,
+  /// strikethrough and colour the dialog's attributes carry, each where it is asked for.
+  /// </summary>
+  private static FontDialogResult? ReadFontPanel(nint panel, nint manager, nint initial, Font font, bool effects, bool showColour, Color colour) {
+    var chosen = CocoaRuntime.SendPointer(panel, CocoaRuntime.sel_registerName("panelConvertFont:"), initial);
+    if (chosen == 0)
       return null;
 
     var family = CocoaRuntime.SendPointer(chosen, CocoaRuntime.sel_registerName("familyName"));
@@ -509,16 +747,47 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
     // NSFontTraitMask: italic is bit 0, bold bit 1 — the same pair the rich text box converts with.
     var traits = CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("traitsOfFont:"), chosen);
-    var style = FontStyle.Regular;
+    var style = font.Style & (FontStyle.Underline | FontStyle.Strikeout);
     if ((traits & 2) != 0)
       style |= FontStyle.Bold;
     if ((traits & 1) != 0)
       style |= FontStyle.Italic;
 
-    return new(
-        name.Length > 0 ? name : font.Family,
-        size > 0 ? (float)size : font.SizeInPoints,
-        style);
+    var attributes = CocoaFontPanelEffects.Attributes;
+    if (effects)
+      style = (style & ~(FontStyle.Underline | FontStyle.Strikeout))
+          | (HasLine(CocoaFontPanelEffects.Underline) ? FontStyle.Underline : FontStyle.Regular)
+          | (HasLine(CocoaFontPanelEffects.Strikethrough) ? FontStyle.Strikeout : FontStyle.Regular);
+
+    // The colour handed in stays as it is, name included, until another one is chosen.
+    if (showColour && ReadColor(Attribute(attributes, CocoaFontPanelEffects.TextColor)) is { } picked && !IsSameColor(picked, colour))
+      colour = picked;
+
+    return new FontDialogResult(
+        new Font(name.Length > 0 ? name : font.Family, size > 0 ? (float)size : font.SizeInPoints, style),
+        colour);
+
+    bool HasLine(string name)
+        => Attribute(attributes, name) is var line and not 0 && CocoaRuntime.SendInteger(line, CocoaRuntime.sel_registerName("integerValue")) != 0;
+  }
+
+  /// <summary>One entry of an attribute dictionary by its key's string value, or 0.</summary>
+  private static nint Attribute(nint attributes, string key) {
+    var text = CocoaRuntime.NSString(key);
+    if (text == 0)
+      return 0;
+
+    try {
+      return CocoaRuntime.SendPointer(attributes, CocoaRuntime.sel_registerName("objectForKey:"), text);
+    } finally {
+      CocoaNative.CFRelease(text);
+    }
+  }
+
+  /// <summary>Whether the panel's current choice is a fixed-pitch font.</summary>
+  private static bool IsFixedPitch(nint panel, nint initial) {
+    var chosen = CocoaRuntime.SendPointer(panel, CocoaRuntime.sel_registerName("panelConvertFont:"), initial);
+    return chosen != 0 && CocoaRuntime.SendBool(chosen, CocoaRuntime.sel_registerName("isFixedPitch"));
   }
 
   /// <inheritdoc/>
@@ -527,6 +796,10 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// <inheritdoc/>
   /// <remarks>WebKit.framework, loaded on first ask; every supported macOS has it.</remarks>
   public bool IsWebViewAvailable => CocoaWebViewPeer.IsAvailable;
+
+  /// <inheritdoc/>
+  /// <remarks>WebKit.framework's <c>CFBundleShortVersionString</c>.</remarks>
+  public string? WebViewVersion => CocoaWebViewPeer.Version;
 
   /// <inheritdoc/>
   /// <remarks>A <c>WKWebView</c> (#134), or <see langword="null"/> — the placeholder — when it cannot be built.</remarks>
@@ -562,6 +835,35 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   }
 
   /// <inheritdoc/>
+  /// <remarks>
+  /// Not supported: macOS lets an application ask for sleep only through an Apple event to the system
+  /// (<c>loginwindow</c>), which needs the Automation entitlement and the user's consent; always false.
+  /// </remarks>
+  public bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent) => false;
+
+  /// <inheritdoc/>
+  /// <inheritdoc/>
+  /// <remarks><c>-[NSWorkspace openURL:]</c>: the default browser for a web address, the app that owns
+  /// the document type for a <c>file:</c> URI.</remarks>
+  public bool OpenUri(string uri) {
+    ArgumentNullException.ThrowIfNull(uri);
+    var workspace = CocoaRuntime.SendToClass("NSWorkspace", "sharedWorkspace");
+    var urlClass = CocoaRuntime.objc_getClass("NSURL");
+    if (workspace == 0 || urlClass == 0)
+      return false;
+
+    var text = CocoaRuntime.NSString(uri);
+    if (text == 0)
+      return false;
+
+    try {
+      var url = CocoaRuntime.SendPointer(urlClass, CocoaRuntime.sel_registerName("URLWithString:"), text);
+      return url != 0 && CocoaRuntime.SendBool(workspace, CocoaRuntime.sel_registerName("openURL:"), url);
+    } finally {
+      CocoaNative.CFRelease(text);
+    }
+  }
+
   /// <inheritdoc/>
   public string? GetClipboardText() {
     var board = CocoaRuntime.SendToClass("NSPasteboard", "generalPasteboard");
@@ -608,16 +910,17 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// drained between events and <c>run</c> never comes back to let that happen.
   /// </para>
   /// </remarks>
-  public void Run(IWindowPeer mainWindow) {
+  public void Run(IWindowPeer? mainWindow) {
     var app = CocoaRuntime.SendToClass("NSApplication", "sharedApplication");
     if (app == 0)
       return;
 
     // NSApplicationActivationPolicyRegular
     CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("setActivationPolicy:"), 0);
+    CocoaApplicationDelegate.Install(app);
     CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("finishLaunching"));
     CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("activateIgnoringOtherApps:"), true);
-    mainWindow.Show();
+    mainWindow?.Show();
 
     _running = true;
     var nextEvent = CocoaRuntime.sel_registerName("nextEventMatchingMask:untilDate:inMode:dequeue:");
@@ -626,12 +929,13 @@ public sealed partial class CocoaBackend : IPlatformBackend {
     var distantPast = CocoaRuntime.SendToClass("NSDate", "distantPast");
 
     while (_running) {
-      while (_posted.TryDequeue(out var action))
-        action();
-
-      CocoaWindowPeer.PollGestures();
+      using var turn = CocoaLifetime.Turn();
+      var busy = this.RunPostedWork();
+      if (!_dueTicks.IsEmpty && !InputWaits(app, nextEvent, distantPast, mode))
+        busy |= this.RunDueTicks();
 
       var next = CocoaRuntime.SendEvent(app, nextEvent, unchecked((nint)ulong.MaxValue), distantPast, mode, true);
+      this.LoopTurned(busy || next != 0);
       if (next == 0) {
         // Nothing waiting: yield rather than spin, so an idle application is not a busy one.
         System.Threading.Thread.Sleep(5);
@@ -642,6 +946,9 @@ public sealed partial class CocoaBackend : IPlatformBackend {
         CocoaRuntime.SendVoid(app, sendEvent, next);
     }
 
+    // The quit was this loop's (a login window's, say). Reset here and not at the next start: a window painted at once
+    // raises Shown before its loop runs, and a dialog opened there would close itself.
+    _quitting = false;
     if (mode != 0)
       CocoaNative.CFRelease(mode);
   }
@@ -683,6 +990,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
     try {
       for (; handled < limit; ++handled) {
+        using var turn = CocoaLifetime.Turn();
         var next = CocoaRuntime.SendEvent(app, nextEvent, unchecked((nint)ulong.MaxValue), distantPast, mode, true);
         if (next == 0)
           break;
@@ -702,11 +1010,14 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// </summary>
   /// <remarks>
   /// <para>
-  /// The open popups get first refusal. A press outside the deepest one closes it and is swallowed,
-  /// which is what a pointer grab would do on the platforms that take one. The text box gets second
-  /// refusal, for the reason <see cref="CocoaTextBoxPeer.InterceptKey"/> gives: this is the only
+  /// The application's message filters see it first, as the Windows Forms loop offers them every message
+  /// (<see cref="CocoaMessageFilter"/>); a modal session offers only the presses and keys it peeks at. The open
+  /// popups get the next refusal. A press outside the deepest one closes it and is swallowed,
+  /// which is what a pointer grab would do on the platforms that take one. The text box comes after
+  /// them, for the reason <see cref="CocoaTextBoxPeer.InterceptKey"/> gives: this is the only
   /// place on this platform that stands ahead of the editor's own handling, so a key the toolkit
-  /// consumes is one that is never sent on.
+  /// consumes is one that is never sent on. Any other focused widget is offered its keys the same way. What nobody
+  /// consumed may still be an editing shortcut (<see cref="CocoaEditingKeys"/>).
   /// </para>
   /// <para>
   /// One method rather than a pair of calls at the site that made them, because there are two sites
@@ -719,9 +1030,77 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// </para>
   /// </remarks>
   private static bool Intercept(nint theEvent) {
-    CocoaWindowPeer.ObserveEvent(theEvent);
-    return CocoaPopupPeer.Intercept(theEvent) || CocoaTextBoxPeer.InterceptKey(theEvent);
+    try {
+      using var held = CocoaLifetime.Hold(); // the interceptions use the responder and its window after the handlers they run
+      CocoaWindowPeer.ObserveEvent(theEvent);
+      return CocoaMessageFilter.Filter(theEvent) || CocoaPopupPeer.Intercept(theEvent) || CocoaWindowPeer.InterceptHelp(theEvent) || CocoaTextBoxPeer.InterceptKey(theEvent)
+          || CocoaControlPeer.InterceptWidgetKey(theEvent) || CocoaEditingKeys.Intercept(theEvent);
+    } catch (Exception exception) {
+      using var held = CocoaLifetime.Hold();
+      // A handler the interception ran threw: reported like one from a callback, and the event consumed.
+      Application.OnNativeCallbackException(exception);
+      return true;
+    }
   }
+
+  /// <summary>
+  /// The managed half of a loop turn: the posted actions (<c>BeginInvoke</c>, <c>await</c>
+  /// continuations) and the gesture poll; timers tick in <see cref="RunDueTicks"/>. Each action that throws is reported on its own, so the rest
+  /// of the queue still runs, as an exception from a Windows Forms message does. Answers whether any
+  /// action ran.
+  /// </summary>
+  internal bool RunPostedWork() {
+    var busy = false;
+    while (_posted.TryDequeue(out var action)) {
+      busy = true;
+      try {
+        action();
+      } catch (Exception exception) {
+        Application.OnNativeCallbackException(exception);
+      }
+    }
+
+    try {
+      CocoaWindowPeer.PollGestures();
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return busy;
+  }
+
+  /// <summary>The timers with a tick waiting, each at most once.</summary>
+  private readonly System.Collections.Concurrent.ConcurrentQueue<CocoaTimerPeer> _dueTicks = new();
+
+  /// <summary>Has <paramref name="timer"/> tick when the loop gets to it; called on a pool thread.</summary>
+  internal void PostTick(CocoaTimerPeer timer) => _dueTicks.Enqueue(timer);
+
+  /// <summary>
+  /// The timers' part of a loop turn: one tick of every timer that is due, as Windows has a <c>WM_TIMER</c> wait at
+  /// most once per timer. A tick that falls due meanwhile is the next turn's, so a handler slower than its interval
+  /// does not keep the loop from the events. Answers whether anything ticked.
+  /// </summary>
+  internal bool RunDueTicks() {
+    var due = _dueTicks.Count;
+    for (var i = 0; i < due && _dueTicks.TryDequeue(out var timer); ++i)
+      try {
+        timer.RunTick();
+      } catch (Exception exception) {
+        Application.OnNativeCallbackException(exception);
+      }
+
+    return due != 0;
+  }
+
+  /// <summary>
+  /// Whether a key or a mouse button waits in the queue. A tick lets those go first, as <c>WM_TIMER</c> does on Windows:
+  /// one that moved the focus would otherwise send a key pressed before it to another control (#1094).
+  /// </summary>
+  private static bool InputWaits(nint app, nint nextEvent, nint distantPast, nint mode)
+    => CocoaRuntime.SendEvent(app, nextEvent, _KeysAndButtons, distantPast, mode, false) != 0;
+
+  /// <summary>Keys and mouse buttons going down or up, as an <c>NSEventMask</c>.</summary>
+  private const nint _KeysAndButtons = (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 10) | (1 << 11) | (1 << 25) | (1 << 26);
 
   private volatile bool _running;
 
@@ -730,7 +1109,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// Separate from <see cref="_running"/> on purpose. That flag says the loop is turning, and it is
   /// false both before <see cref="Run"/> starts and after it ends — so a modal dialog reading it
   /// would close itself instantly when one is shown from an application that never called
-  /// <see cref="Run"/> at all. This one only ever goes true, and only because somebody said so.
+  /// <see cref="Run"/> at all. This one only goes true because somebody said so, until the loop it ends has returned.
   /// </remarks>
   private volatile bool _quitting;
 
@@ -774,13 +1153,16 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// — while there is still only one place the toolkit stands ahead of the platform.
   /// </para>
   /// </remarks>
-  internal void RunModal(CocoaWindowPeer peer) {
+  internal void RunModal(CocoaWindowPeer peer) => this.RunSession(peer.Handle, () => peer.IsClosed);
+
+  /// <summary>Pumps a modal session on <paramref name="window"/> until <paramref name="ended"/>, it is off screen or the application quits.</summary>
+  private void RunSession(nint window, Func<bool> ended) {
     var app = CocoaRuntime.SendToClass("NSApplication", "sharedApplication");
     var visible = CocoaRuntime.sel_registerName("isVisible");
-    var window = peer.Handle;
     if (app == 0 || window == 0 || !CocoaRuntime.SendBool(window, visible))
       return; // a window nobody can see is not something to block on
 
+    using var kept = CocoaLifetime.Keep(window); // the session ends after the handler that disposed it
     var session = CocoaRuntime.SendPointer(app, CocoaRuntime.sel_registerName("beginModalSessionForWindow:"), window);
     if (session == 0)
       return;
@@ -792,7 +1174,8 @@ public sealed partial class CocoaBackend : IPlatformBackend {
       const nint running = -1002;
       var run = CocoaRuntime.sel_registerName("runModalSession:");
 
-      while (!_quitting && !peer.IsClosed) {
+      while (!_quitting && !ended()) {
+        using var turn = CocoaLifetime.Turn();
         // Ahead of the session's turn, so a press the toolkit wants is gone before the session
         // can dispatch it to whatever sits behind the popup it should have closed.
         InterceptPending(app, mode);
@@ -803,11 +1186,9 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
         // The reason this is a session at all. A dialog is not a pause in the application:
         // its timers still tick and its background work still comes home, and both arrive
-        // through this queue.
-        while (_posted.TryDequeue(out var action))
-          action();
-
-        CocoaWindowPeer.PollGestures();
+        // through these queues. The session has handled the waiting input by now.
+        this.RunPostedWork();
+        this.RunDueTicks();
         System.Threading.Thread.Sleep(5); // the session returns at once when the queue is empty
       }
     } finally {
@@ -844,7 +1225,19 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
     for (var i = 0; i < 16; ++i) {
       var pending = CocoaRuntime.SendEvent(app, next, _Interceptable, distantPast, mode, false);
-      if (pending == 0 || !Intercept(pending))
+      if (pending == 0)
+        break;
+
+      // A key goes to the key window, which the session lets through anyway. It is taken out before it is offered: a
+      // list it opens reads the queue itself and would find it again. Dispatching it here offers every key once.
+      if ((int)CocoaRuntime.SendInteger(pending, CocoaRuntime.sel_registerName("type")) is 10 or 11) {
+        CocoaRuntime.SendEvent(app, next, _Interceptable, distantPast, mode, true);
+        if (!Intercept(pending))
+          CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("sendEvent:"), pending);
+        continue;
+      }
+
+      if (!Intercept(pending))
         break;
 
       CocoaRuntime.SendEvent(app, next, _Interceptable, distantPast, mode, true);
@@ -853,8 +1246,8 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
   /// <summary>
   /// The events <see cref="Intercept"/> can consume, as an <c>NSEventMask</c>: a left, right or
-  /// other mouse press, and a key going down.
+  /// other mouse press, and a key going down or up.
   /// </summary>
   /// <remarks>A mask bit is one shifted by the event's own type, which is how AppKit spells this.</remarks>
-  private const nint _Interceptable = (1 << 1) | (1 << 3) | (1 << 10) | (1 << 25);
+  private const nint _Interceptable = (1 << 1) | (1 << 3) | (1 << 10) | (1 << 11) | (1 << 25);
 }

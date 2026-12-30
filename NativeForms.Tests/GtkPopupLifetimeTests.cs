@@ -75,7 +75,7 @@ public sealed partial class GtkPopupLifetimeTests {
       } catch (Exception exception) {
         observed.Failure = exception.ToString();
       } finally {
-        Application.Exit();
+        form.Close();
       }
     };
     timer.Start();
@@ -84,7 +84,7 @@ public sealed partial class GtkPopupLifetimeTests {
     watchdog.Tick += (_, _) => {
       watchdog.Stop();
       observed.Failure ??= "The GTK loop never reached the observation tick.";
-      Application.Exit();
+      form.Close();
     };
     watchdog.Start();
 

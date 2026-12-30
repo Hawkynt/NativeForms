@@ -166,15 +166,20 @@ internal sealed partial class TextTrimTests {
       names[i] = $"a rather long file name number {i} that does not fit its column.txt";
 
     const int Width = 20 * 7; // twenty chars of the headless metrics — every name overflows
-    foreach (var name in names)
-      TextTrim.ToWidth(g, name, TestFont, Width);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var frame = 0; frame < 10; ++frame)
+    // Twice, because the memo is shared by the whole process and starts over at its cap: when the
+    // labels of earlier tests nearly fill it, it empties halfway through the first pass and forgets
+    // the names before that point. The second pass finds room for all of them.
+    for (var pass = 0; pass < 2; ++pass)
       foreach (var name in names)
         TextTrim.ToWidth(g, name, TestFont, Width);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    var allocated = AllocationMeter.Measure(() => {
+      foreach (var name in names)
+        TextTrim.ToWidth(g, name, TestFont, Width);
+    }, 10, warmups: 0);
+
+    Assert.That(allocated, Is.Zero);
   }
 
   [Test]

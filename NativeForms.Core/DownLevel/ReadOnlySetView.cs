@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// itself only from .NET Framework 4.6. Still an <see cref="ICollection{T}"/>, so a membership test
 /// through LINQ keeps the set's constant-time lookup.
 /// </summary>
-internal sealed class ReadOnlySetView<T>(HashSet<T> set) : IReadOnlyCollection<T>, ICollection<T> {
+internal sealed partial class ReadOnlySetView<T>(HashSet<T> set) : IReadOnlyCollection<T>, ICollection<T> {
   public int Count => set.Count;
   public bool IsReadOnly => true;
   public bool Contains(T item) => set.Contains(item);

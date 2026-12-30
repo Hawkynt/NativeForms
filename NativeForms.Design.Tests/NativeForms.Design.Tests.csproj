@@ -19,6 +19,11 @@
     <Using Include="NUnit.Framework" />
   </ItemGroup>
 
+  <!-- The toolkit tests' display-free backend: converted forms open their menus and paint on it. -->
+  <ItemGroup>
+    <Compile Include="..\NativeForms.Tests\Fakes\HeadlessBackend.cs;..\NativeForms.Tests\Fakes\StubTheme.cs;..\NativeForms.Tests\Fakes\HeadlessPrintSystem.cs" LinkBase="Fakes" />
+  </ItemGroup>
+
   <!-- Real-world .resx files from dotnet/winforms (MIT, see the notice in the folder) for the
        resource model's round-trip tests. -->
   <ItemGroup>
@@ -31,6 +36,9 @@
     <None Include="Assist\Transcripts\*.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- Recorded HTTP responses for the vendor providers (AnthropicChatProviderTests, ...). -->
     <None Include="Assist\Fixtures\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Import\Fixtures\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- A font of our own (WinFormsDrawingConversionTests). -->
+    <None Include="..\NativeForms.Tests\Fixtures\Fonts\shapes.ttf" Link="shapes.ttf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- The WinForms reference assemblies, as metadata only: WinFormsMappingTests checks every WinForms name of

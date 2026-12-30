@@ -21,6 +21,9 @@ internal sealed partial class GtkLinkLabelPeer : GtkControlPeer, ILinkLabelPeer 
   public event EventHandler? LinkActivated;
 
   /// <inheritdoc />
+  private protected override bool ActsOnEnter => true;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() => NativeMethods.gtk_link_button_new_with_label(string.Empty, _text);
 
   /// <inheritdoc />
@@ -50,9 +53,15 @@ internal sealed partial class GtkLinkLabelPeer : GtkControlPeer, ILinkLabelPeer 
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnActivateLink(nint widget, nint userData) {
-    if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkLinkLabelPeer peer)
-      peer.LinkActivated?.Invoke(peer, EventArgs.Empty);
+    try {
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkLinkLabelPeer peer)
+        peer.LinkActivated?.Invoke(peer, EventArgs.Empty);
 
-    return 1;
+      return 1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return default;
   }
 }

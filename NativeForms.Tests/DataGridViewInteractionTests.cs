@@ -22,7 +22,7 @@ internal sealed class DataGridViewInteractionTests {
 
   private static DataGridView MakeGrid() {
     // 22px header + 4 rows at 22px; columns at x 0..100 and 100..160.
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("Age", static o => ((Person)o!).Age) { Width = 60 });
     grid.Items.AddRange([new Person("Alice", 30), new Person("Bob", 25), new Person("Carol", 40)]);
@@ -37,6 +37,7 @@ internal sealed class DataGridViewInteractionTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(110, 50); // column 1, row 1
+    canvas.RaiseMouseUp(110, 50);
 
     Assert.Multiple(() => {
       Assert.That(click, Is.Not.Null);
@@ -57,7 +58,9 @@ internal sealed class DataGridViewInteractionTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(110, 50);
+    canvas.RaiseMouseUp(110, 50);
     canvas.RaiseMouseDown(110, 50);
+    canvas.RaiseMouseUp(110, 50);
 
     Assert.Multiple(() => {
       Assert.That(cellClicks, Is.EqualTo(2), "every press clicks");
@@ -124,7 +127,7 @@ internal sealed class DataGridViewInteractionTests {
     var g = canvas.RaisePaint();
 
     Assert.Multiple(() => {
-      Assert.That(g.Operations, Does.Contain("fill #FFECECEC 0,0,24,110"), "row-header strip");
+      Assert.That(g.Operations, Does.Contain("fill #FFECECEC 0,0,24,88"), "row-header strip down to the last row");
       Assert.That(g.Operations.Exists(o => o.StartsWith("text \"Name\"") && o.Contains("@28,0")), Is.True, "columns start right of the strip");
     });
   }
@@ -270,7 +273,7 @@ internal sealed class DataGridViewInteractionTests {
       Assert.That(g.Operations.Exists(o => o.StartsWith("text \"Alice\"") && o.Contains("@4,22")), Is.True, "frozen cell pinned");
       Assert.That(g.Operations.Exists(o => o.StartsWith("text \"Age\"") && o.Contains("@54,0")), Is.True, "scrolling header shifted by the offset (100 - 50 + 4)");
       Assert.That(g.Operations, Does.Contain("clip 100,0,100,22"), "scrolling headers clip to the right of the frozen run");
-      Assert.That(g.Operations, Does.Contain("line #FFC8C8C8 99,0-99,110"), "frozen seam");
+      Assert.That(g.Operations, Does.Contain("line #FFC8C8C8 99,0-99,88"), "frozen seam down to the last row");
     });
   }
 
@@ -283,9 +286,11 @@ internal sealed class DataGridViewInteractionTests {
     grid.HorizontalOffset = 50;
 
     canvas.RaiseMouseDown(50, 30); // inside the pinned Name column
+    canvas.RaiseMouseUp(50, 30);
     Assert.That(click!.ColumnIndex, Is.Zero, "the frozen column wins over the columns scrolled beneath it");
 
     canvas.RaiseMouseDown(105, 30); // Age spans 50..110 but only shows right of the 100px pin
+    canvas.RaiseMouseUp(105, 30);
     Assert.That(click.ColumnIndex, Is.EqualTo(1));
   }
 
@@ -352,6 +357,7 @@ internal sealed class DataGridViewInteractionTests {
     grid.Columns[1].SortMode = DataGridViewColumnSortMode.Automatic;
     var canvas = Realize(grid);
     canvas.RaiseMouseDown(130, 5); // sort ascending by age: Bob(25), Alice(30), Carol(40)
+    canvas.RaiseMouseUp(130, 5);
 
     canvas.RaiseMouseDown(10, 30);                                  // Bob (display row 0)
     canvas.RaiseMouseDown(10, 50, modifiers: KeyModifiers.Control); // + Alice (display row 1)

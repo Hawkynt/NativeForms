@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -25,6 +26,7 @@ public sealed class GridRangeEventArgs(int rows, int columns) : EventArgs {
 /// allocates nothing. Unlike Word the grid does not grow past <see cref="MaxColumns"/>/<see cref="MaxRows"/>
 /// when the pointer is dragged beyond its edge; size those to the largest table the picker should offer.
 /// </remarks>
+[DesignerCategory("Selectors")]
 public class GridPicker : OwnerDrawnControl {
   private readonly GridPickerCore _core = new();
 
@@ -53,8 +55,9 @@ public class GridPicker : OwnerDrawnControl {
   /// <summary>The hovered row count, or zero while nothing is hovered.</summary>
   public int Rows => _core.Rows;
 
-  /// <summary>The natural pixel size of the grid plus its caption strip, under the current theme.</summary>
-  public Size PreferredSize => _core.PreferredSize(this.Theme);
+  /// <inheritdoc/>
+  /// <remarks>The natural pixel size of the grid plus its caption strip, under the current theme.</remarks>
+  private protected override Size GetPreferredSizeCore(Size proposedSize) => _core.PreferredSize(this.Theme);
 
   /// <summary>Raised when a valid block is committed by click or Enter.</summary>
   public event EventHandler<GridRangeEventArgs>? RangeSelected;

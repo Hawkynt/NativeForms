@@ -18,7 +18,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Setting_the_mask_renders_literals_and_prompts() {
-    var box = new MaskedTextBox { Mask = "(000) 000-0000" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "(000) 000-0000" };
 
     Assert.Multiple(() => {
       Assert.That(box.Text, Is.EqualTo("(___) ___-____"));
@@ -28,7 +28,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Programmatic_text_maps_into_the_mask_slots() {
-    var box = new MaskedTextBox { Mask = "(000) 000-0000" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "(000) 000-0000" };
 
     box.Text = "1234567890";
 
@@ -40,7 +40,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Input_literals_matching_the_mask_are_consumed() {
-    var box = new MaskedTextBox { Mask = "(000) 000-0000" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "(000) 000-0000" };
 
     box.Text = "(123) 456-7890";
 
@@ -49,7 +49,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Partial_input_leaves_prompts_in_the_remaining_slots() {
-    var box = new MaskedTextBox { Mask = "00-00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00-00" };
 
     box.Text = "12";
 
@@ -61,7 +61,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Optional_slots_do_not_block_MaskCompleted() {
-    var box = new MaskedTextBox { Mask = "09" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "09" };
 
     box.Text = "1";
 
@@ -73,7 +73,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Escaped_mask_characters_are_literals() {
-    var box = new MaskedTextBox { Mask = @"\09" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = @"\09" };
 
     box.Text = "7";
 
@@ -82,7 +82,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Invalid_programmatic_text_is_rejected_and_keeps_the_last_valid_value() {
-    var box = new MaskedTextBox { Mask = "LL" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "LL" };
     box.Text = "ab";
 
     box.Text = "12";
@@ -92,7 +92,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Invalid_user_edit_reverts_the_widget_to_the_last_valid_value() {
-    var box = new MaskedTextBox { Mask = "00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00" };
     var backend = Realize(box);
     var peer = PeerOf(backend);
     peer.SimulateUserInput("12");
@@ -110,7 +110,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Valid_user_edit_applies_and_raises_MaskedTextChanged() {
-    var box = new MaskedTextBox { Mask = "00-00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00-00" };
     var backend = Realize(box);
     var raised = 0;
     box.MaskedTextChanged += (_, _) => ++raised;
@@ -131,7 +131,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Typing_digits_fills_the_slots_and_skips_the_literals() {
-    var box = new MaskedTextBox { Mask = "(000) 000-0000" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "(000) 000-0000" };
     var backend = Realize(box);
 
     PeerOf(backend).SimulateTyping("5551234567");
@@ -148,7 +148,7 @@ internal sealed class MaskedTextBoxTests {
     // What End leaves behind: the caret sits after the last mask position, where no slot can
     // take the character. Falling back to the first still-empty slot is what makes the box
     // typable at all from there, instead of refusing every key.
-    var box = new MaskedTextBox { Mask = "00-00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00-00" };
     var backend = Realize(box);
     var peer = PeerOf(backend);
     peer.SetSelection(5, 0);
@@ -159,8 +159,8 @@ internal sealed class MaskedTextBoxTests {
   }
 
   [Test]
-  public void Typing_over_a_filled_slot_replaces_it_and_moves_on() {
-    var box = new MaskedTextBox { Mask = "00-00" };
+  public void Typing_over_a_filled_slot_in_overwrite_mode_replaces_it_and_moves_on() {
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00-00", InsertKeyMode = InsertKeyMode.Overwrite };
     var backend = Realize(box);
     var peer = PeerOf(backend);
     peer.SimulateTyping("1234");
@@ -173,7 +173,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void A_typed_literal_is_absorbed_by_the_matching_mask_position() {
-    var box = new MaskedTextBox { Mask = "00-00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00-00" };
     var backend = Realize(box);
 
     PeerOf(backend).SimulateTyping("12-34");
@@ -183,7 +183,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Deleting_a_character_empties_its_slot_and_leaves_the_literals() {
-    var box = new MaskedTextBox { Mask = "00-00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00-00" };
     var backend = Realize(box);
     var peer = PeerOf(backend);
     peer.SimulateTyping("1234");
@@ -200,7 +200,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Replacing_a_selection_clears_the_slots_it_covered_and_applies_the_replacement() {
-    var box = new MaskedTextBox { Mask = "00-00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00-00" };
     var backend = Realize(box);
     var peer = PeerOf(backend);
     peer.SimulateTyping("1234");
@@ -213,7 +213,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void A_typed_character_the_slot_refuses_is_rejected_without_a_TextChanged() {
-    var box = new MaskedTextBox { Mask = "00-00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00-00" };
     var backend = Realize(box);
     var peer = PeerOf(backend);
     peer.SimulateTyping("12");
@@ -235,7 +235,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Typing_into_a_full_mask_from_past_its_end_reports_no_room_left() {
-    var box = new MaskedTextBox { Mask = "00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00" };
     var backend = Realize(box);
     var peer = PeerOf(backend);
     peer.SimulateTyping("12");
@@ -256,7 +256,7 @@ internal sealed class MaskedTextBoxTests {
   public void The_caret_pushed_back_after_a_keystroke_lands_on_the_next_editable_slot() {
     // The literals are not the user's to stand on: after the last digit of a group the caret
     // has to jump the separator, or the next keystroke would resolve to the same slot again.
-    var box = new MaskedTextBox { Mask = "00-00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00-00" };
     var backend = Realize(box);
     var peer = PeerOf(backend);
 
@@ -267,7 +267,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void CharacterCasing_is_applied_before_the_mask() {
-    var box = new MaskedTextBox { Mask = "LL", CharacterCasing = CharacterCasing.Upper };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "LL", CharacterCasing = CharacterCasing.Upper };
 
     box.Text = "ab";
 
@@ -276,7 +276,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Prompt_characters_in_the_input_leave_slots_empty() {
-    var box = new MaskedTextBox { Mask = "00-00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00-00" };
 
     box.Text = "12-__";
 
@@ -288,7 +288,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void PromptChar_change_rerenders_the_empty_slots() {
-    var box = new MaskedTextBox { Mask = "00-00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00-00" };
     box.Text = "12";
 
     box.PromptChar = '#';
@@ -298,7 +298,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Mask_change_remaps_the_existing_content() {
-    var box = new MaskedTextBox { Mask = "0000" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "0000" };
     box.Text = "1234";
 
     box.Mask = "00-00";
@@ -308,7 +308,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Mask_change_discards_content_that_no_longer_fits() {
-    var box = new MaskedTextBox { Mask = "LL" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "LL" };
     box.Text = "ab";
 
     box.Mask = "00";
@@ -318,7 +318,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void GetTextWithoutPromptOrLiterals_strips_literals_and_prompts() {
-    var box = new MaskedTextBox { Mask = "(000) 000-0000" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "(000) 000-0000" };
     box.Text = "12345";
 
     Assert.That(box.GetTextWithoutPromptOrLiterals(), Is.EqualTo("12345"));
@@ -339,7 +339,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void Excess_input_beyond_the_mask_is_rejected() {
-    var box = new MaskedTextBox { Mask = "000" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "000" };
     box.Text = "123";
 
     box.Text = "1234";
@@ -349,7 +349,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void MaskInputRejected_reports_position_and_hint_for_a_misfit_character() {
-    var box = new MaskedTextBox { Mask = "00-00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00-00", RejectInputOnFirstFailure = true };
     var backend = Realize(box);
     MaskInputRejectedEventArgs? rejected = null;
     box.MaskInputRejected += (_, e) => rejected = e;
@@ -367,7 +367,7 @@ internal sealed class MaskedTextBoxTests {
 
   [Test]
   public void MaskInputRejected_reports_the_end_position_for_overflowing_input() {
-    var box = new MaskedTextBox { Mask = "00" };
+    var box = new MaskedTextBox { TextMaskFormat = MaskFormat.IncludePromptAndLiterals, Mask = "00" };
     MaskInputRejectedEventArgs? rejected = null;
     box.MaskInputRejected += (_, e) => rejected = e;
 

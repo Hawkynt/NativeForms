@@ -25,7 +25,14 @@ Implements `IPlatformBackend`.
 | `IsSupported` | `bool IsSupported { get; }` |  |
 | `IsWebViewAvailable` | `bool IsWebViewAvailable { get; }` |  |
 | `Name` | `string Name { get; }` |  |
+| `Printing` | `IPrintSystem Printing { get; }` |  |
+| `SynthesizesWindowMessages` | `bool SynthesizesWindowMessages { get; }` | Cocoa hands the input of realized forms and native controls to their `WndProc` as synthesized messages. |
+| `TextUnitsPerPoint` | `double TextUnitsPerPoint { get; }` |  |
 | `Theme` | `ITheme Theme { get; }` |  |
+| `WebViewVersion` | `string WebViewVersion { get; }` |  |
+| `AddFont` | `bool AddFont(byte[] file, string path)` |  |
+| `Beep` | `void Beep()` |  |
+| `ClearClipboard` | `void ClearClipboard()` |  |
 | `CreateBitmapSurface` | `IBitmapSurface CreateBitmapSurface(int width, int height, Color background)` |  |
 | `CreateButton` | `IButtonPeer CreateButton()` |  |
 | `CreateCanvas` | `ICanvasPeer CreateCanvas()` |  |
@@ -47,20 +54,43 @@ Implements `IPlatformBackend`.
 | `CreateTrackBar` | `ITrackBarPeer CreateTrackBar(bool vertical)` |  |
 | `CreateWebView` | `IWebViewPeer CreateWebView()` |  |
 | `CreateWindow` | `IWindowPeer CreateWindow()` |  |
+| `DoEvents` | `void DoEvents()` |  |
+| `GetClipboardFiles` | `string[] GetClipboardFiles()` |  |
+| `GetClipboardFormat` | `byte[] GetClipboardFormat(string format)` |  |
+| `GetClipboardImage` | `IImage GetClipboardImage()` |  |
 | `GetClipboardText` | `string GetClipboardText()` |  |
 | `GetCursorPosition` | `Point? GetCursorPosition()` |  |
 | `GetDpiScale` | `double GetDpiScale()` |  |
+| `GetFileIcon` | `IImage GetFileIcon(string path, int size)` |  |
+| `GetFontFamilies` | `IReadOnlyList<string> GetFontFamilies()` |  |
+| `GetFontTable` | `byte[] GetFontTable(Font font, string tag)` |  |
+| `GetModifierKeys` | `Keys GetModifierKeys()` |  |
+| `GetMouseButtons` | `MouseButtons GetMouseButtons()` |  |
 | `GetScreenSize` | `Size GetScreenSize()` |  |
+| `GetScreens` | `IReadOnlyList<ScreenInfo> GetScreens()` |  |
+| `GetSystemIcon` | `IImage GetSystemIcon(SystemIcon icon, int size)` |  |
+| `GetSystemMetric` | `int? GetSystemMetric(SystemMetric metric)` |  |
+| `HandledFileDialogFlags` | `FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options)` |  |
+| `IsKeyLocked` | `bool IsKeyLocked(Keys key)` |  |
 | `MeasureText` | `Size MeasureText(string text, Font font)` |  |
+| `OpenUri` | `bool OpenUri(string uri)` |  |
 | `Post` | `void Post(Action action)` |  |
 | `PumpEvents` | `int PumpEvents(int limit = 64)` | Runs whatever is waiting in the application's queue through one turn of this loop — the toolkit's interception first, then AppKit's own dispatch — and answers how many events it handled. |
 | `Quit` | `void Quit()` |  |
 | `Run` | `void Run(IWindowPeer mainWindow)` |  |
+| `SendKeys` | `bool SendKeys(ReadOnlySpan<KeyStroke> strokes)` |  |
 | `SetApplicationAppearance` | `void SetApplicationAppearance(bool? dark)` |  |
+| `SetClipboardContent` | `bool? SetClipboardContent(ClipboardContent content)` |  |
+| `SetClipboardImage` | `bool SetClipboardImage(IImage image)` |  |
 | `SetClipboardText` | `void SetClipboardText(string text)` |  |
+| `SetCursorPosition` | `bool SetCursorPosition(Point screen)` |  |
+| `SetIdleHandler` | `bool SetIdleHandler(Action handler)` |  |
 | `SetLiteRendering` | `void SetLiteRendering(bool lite)` |  |
+| `SetSuspendState` | `bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(Color color)` |  |
+| `ShowColorDialog` | `Color? ShowColorDialog(in ColorDialogOptions options)` |  |
 | `ShowFileDialog` | `string[] ShowFileDialog(in FileDialogOptions options)` |  |
 | `ShowFontDialog` | `Font? ShowFontDialog(Font font)` |  |
+| `ShowFontDialog` | `FontDialogResult? ShowFontDialog(in FontDialogOptions options)` |  |
 | `ShowMessageBox` | `DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer owner = null)` |  |
 | `ThemeChanged` | `event EventHandler ThemeChanged` |  |

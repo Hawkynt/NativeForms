@@ -67,6 +67,20 @@ work is implemented **and** tested (and, for visuals, verified on the target pla
    to `main`, never merge by hand. A red batch comes back as a failed `train/full` status and a
    comment with the run link; a merge triggers the nightly (dated prerelease + GFS prune).
 
+**Generated files are main-only — never commit them in a pull request.** `.github/generated-files.txt`
+lists them: the screenshots, the package READMEs' API sections and `REFERENCE.md`, the import documents
+(`docs/winforms-import*.md`, `docs/import-corpus-coverage.md`, `docs/winforms-api-coverage.md`, `docs/wpf-import.md`),
+`WinFormsCoverage.baseline`, `WinFormsApiCoverage.baseline`, `WpfCoverage.baseline` and the
+wide corpus baselines. Their currency tests regenerate them into the test output folder instead of
+comparing them, which is the default, so a local `dotnet test` is green while main's refresh is pending;
+only ci.yml on main (the release run) sets `NATIVEFORMS_ASSERT_GENERATED=1` and compares the committed
+copies. After each landing `generate.yml` refreshes them on main through the `generated/refresh` pull request. A
+regression still fails (a coverage row that got worse, a wide sample that regressed); fix the cause, do
+not commit the document. The one exception is a deliberate coverage regression: that is a hand edit of
+`WinFormsCoverage.baseline`, and shows in review. `NATIVEFORMS_REGENERATE_DOCS=1` rewrites the committed copies; locally that is fine for a look, leave the
+result out of the commit (`.github/workflows/scripts/strip-generated.sh origin/main` drops it). The core
+corpus baselines are not generated: a pull request that changes the core set's outcome commits them.
+
 Stable releases are **manual** (`gh workflow run release.yml`) — never cut one unless explicitly asked.
 
 ## Sourcing an implementation
