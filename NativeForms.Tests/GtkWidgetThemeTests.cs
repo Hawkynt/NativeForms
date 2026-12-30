@@ -24,7 +24,8 @@ public sealed partial class GtkWidgetThemeTests {
     return [new Button { Text = "i" }, combo, new TextBox(), new TextBox { Multiline = true }, new RichTextBox(), list];
   }
 
-  /// <summary>The colour in the middle of the left half of each widget, where no caption is, at one moment after another.</summary>
+  /// <summary>The colour in the middle of the left half of each widget, where no caption is, after the start and after each step.</summary>
+  /// <remarks>GTK's own theme fades a colour in for 200 ms, so a face counts once that time is over and it no longer changes.</remarks>
   private static Color[][] Faces(Action<Form> prepare, params Action<Form>[] then) {
     if (!OperatingSystem.IsLinux() || string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")))
       Assert.Ignore("Works on real GTK widgets, which need a display.");
@@ -38,9 +39,18 @@ public sealed partial class GtkWidgetThemeTests {
 
     prepare(form);
     var faces = new List<Color[]>();
-    var timer = new Timer { Interval = 50 };
+    var timer = new Timer { Interval = 100 };
+    var ticks = 0;
+    Color[] last = [];
     timer.Tick += (_, _) => {
-      faces.Add([.. widgets.Select(static w => Pixel(((GtkControlPeer)w.Peer!).WidgetHandle, 100, 29))]);
+      Color[] now = [.. widgets.Select(static w => Pixel(((GtkControlPeer)w.Peer!).WidgetHandle, 100, 29))];
+      var settled = ++ticks >= 4 && now.SequenceEqual(last);
+      last = now;
+      if (!settled && ticks < 50)
+        return;
+
+      ticks = 0;
+      faces.Add(now);
       if (faces.Count > then.Length) {
         timer.Stop();
         form.Close();
