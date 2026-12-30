@@ -52,7 +52,7 @@ public sealed partial class Win32Backend {
     Draw(icon, size, Color.White, onWhite);
     var argb = new int[size * size];
     for (var i = 0; i < argb.Length; ++i)
-      argb[i] = SystemIcons.Matte(onBlack[i], onWhite[i]);
+      argb[i] = Drawing.SystemIcons.Matte(onBlack[i], onWhite[i]);
     return new Win32Image(size, size, argb);
 
     static void Draw(nint icon, int size, Color background, Span<int> pixels) {

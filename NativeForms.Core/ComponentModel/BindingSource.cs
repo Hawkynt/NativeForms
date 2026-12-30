@@ -788,10 +788,10 @@ public partial class BindingSource : Component, IList, INotifyListChanged, INoti
   /// <summary>The members and directions of a Windows Forms sort string.</summary>
   /// <exception cref="ArgumentException">A part is not <c>Member</c>, <c>Member ASC</c> or <c>Member DESC</c>.</exception>
   private static (string Member, bool Descending)[] ParseSort(string sort) {
-    var parts = sort.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    var parts = TrimmedSplit.Split(sort, ',');
     var keys = new (string, bool)[parts.Length];
     for (var i = 0; i < parts.Length; ++i) {
-      var words = parts[i].Split(' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+      var words = TrimmedSplit.Split(parts[i], ' ');
       var descending = words.Length == 2 && words[1].Equals("DESC", StringComparison.OrdinalIgnoreCase);
       if (words.Length is 0 or > 2 || words.Length == 2 && !descending && !words[1].Equals("ASC", StringComparison.OrdinalIgnoreCase))
         throw new ArgumentException($"'{parts[i]}' is not a sort description: write a member name, optionally followed by ASC or DESC.", nameof(sort));
@@ -864,7 +864,7 @@ public partial class BindingSource : Component, IList, INotifyListChanged, INoti
 }
 
 /// <summary>The problem a <see cref="BindingSource"/> reports through <see cref="BindingSource.DataError"/> instead of throwing it.</summary>
-public class BindingManagerDataErrorEventArgs(Exception exception) : EventArgs {
+public partial class BindingManagerDataErrorEventArgs(Exception exception) : EventArgs {
   /// <summary>What went wrong.</summary>
   public Exception Exception { get; } = exception;
 }

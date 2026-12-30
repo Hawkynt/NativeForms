@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms;
 /// its <see cref="ComboBox.SelectedIndex"/> follows the pick. The grid picks in its own popup list, so the control is
 /// never hosted on screen; made by the grid, never designed.</summary>
 [DesignerBrowsable(false)]
-public class DataGridViewComboBoxEditingControl : ComboBox, IDataGridViewEditingControl {
+public partial class DataGridViewComboBoxEditingControl : ComboBox, IDataGridViewEditingControl {
   /// <summary>A drop-down list, as the grid makes it.</summary>
   public DataGridViewComboBoxEditingControl() => this.DropDownStyle = ComboBoxStyle.DropDownList;
 

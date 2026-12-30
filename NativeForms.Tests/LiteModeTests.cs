@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// </summary>
 [TestFixture]
 [NonParallelizable]
-internal sealed class LiteModeTests {
+internal sealed partial class LiteModeTests {
   [TearDown]
   public void Reset() {
     Application.RenderingMode = RenderingMode.Full;
@@ -30,7 +30,7 @@ internal sealed class LiteModeTests {
   }
 
   /// <summary>Counts the decorative calls that reach the surface and records the rest.</summary>
-  private sealed class Counting(RecordingGraphics inner) : IGraphics {
+  private sealed partial class Counting(RecordingGraphics inner) : IGraphics {
     public int Gradients;
     public int Shadows;
     public RecordingGraphics Inner { get; } = inner;

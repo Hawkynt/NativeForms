@@ -43,6 +43,7 @@ public interface IBitmapSurface : IImage {
   /// <exception cref="ObjectDisposedException">The surface was disposed.</exception>
   void CopyPixels(Span<int> argb);
 
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   /// <inheritdoc/>
   bool IImage.TryCopyPixels(Span<int> argb) {
     if (argb.Length < this.Width * this.Height)
@@ -51,4 +52,5 @@ public interface IBitmapSurface : IImage {
     this.CopyPixels(argb);
     return true;
   }
+#endif
 }

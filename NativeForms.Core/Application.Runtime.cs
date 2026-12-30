@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace Hawkynt.NativeForms;
 
 /// <summary>The forms whose window is open, in the order they opened: <see cref="Application.OpenForms"/>.</summary>
-public sealed class FormCollection : IReadOnlyList<Form> {
+public sealed partial class FormCollection : IReadOnlyList<Form> {
   private readonly Func<IReadOnlyList<Form>> _forms;
 
   internal FormCollection(Func<IReadOnlyList<Form>> forms) => _forms = forms;
@@ -41,10 +41,10 @@ public static partial class Application {
   private static Timer? _idleFallback;
 
   /// <summary>
-  /// The folder the application started from: the folder of the executable (<see cref="AppContext.BaseDirectory"/>,
+  /// The folder the application started from: the folder of the executable (<see cref="AppDomain.BaseDirectory"/>,
   /// which is also right for a single-file or NativeAOT app), without a trailing separator, as WinForms has it.
   /// </summary>
-  public static string StartupPath => Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+  public static string StartupPath => Path.TrimEndingDirectorySeparator(AppDomain.CurrentDomain.BaseDirectory);
 
   /// <summary>
   /// Whether a message loop runs on the calling thread: <see cref="Run(Form)"/> is active and was called from it, or,

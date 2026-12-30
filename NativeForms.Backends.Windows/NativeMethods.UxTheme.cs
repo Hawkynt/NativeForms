@@ -74,7 +74,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>What a module's <c>DllGetVersion</c> fills in.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct DLLVERSIONINFO {
+  internal partial struct DLLVERSIONINFO {
     /// <summary>The size of this structure, in bytes.</summary>
     public uint cbSize;
 

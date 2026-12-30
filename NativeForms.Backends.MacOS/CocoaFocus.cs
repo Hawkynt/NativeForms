@@ -44,7 +44,7 @@ internal interface ICocoaFocusTarget {
 /// <c>NSTextView</c> holding it.
 /// </para>
 /// </remarks>
-internal static unsafe class CocoaFocus {
+internal static unsafe partial class CocoaFocus {
   /// <summary>The peers by every view AppKit names one of them with.</summary>
   /// <remarks>
   /// The one map from a view to its peer: the keyboard, an action's sender, a table's questions, a menu's
@@ -81,7 +81,7 @@ internal static unsafe class CocoaFocus {
   /// a peer let go late must not unhook the control that lives there now.
   /// </remarks>
   internal static void Forget(nint view, ICocoaFocusTarget target) {
-    if (view == 0 || !_targets.TryRemove(new(view, target)))
+    if (view == 0 || !((ICollection<KeyValuePair<nint, ICocoaFocusTarget>>)_targets).Remove(new(view, target)))
       return;
 
     if (ReferenceEquals(target, _focused))
@@ -197,7 +197,7 @@ internal static unsafe class CocoaFocus {
           ref _windowBase,
           "NSWindow",
           "NativeFormsWindow",
-          (nint)(delegate* unmanaged<nint, nint, nint, byte>)&WindowMakeFirstResponder);
+          WindowMakeFirstResponderPointer);
 
   /// <summary>
   /// The class a popup allocates: the same reporting, on an <c>NSPanel</c> so it can be told to work
@@ -209,7 +209,7 @@ internal static unsafe class CocoaFocus {
           ref _panelBase,
           "NSPanel",
           "NativeFormsPanel",
-          (nint)(delegate* unmanaged<nint, nint, nint, byte>)&PanelMakeFirstResponder);
+          PanelMakeFirstResponderPointer);
 
   /// <summary>Builds one of the two runtime classes, or answers zero where AppKit is not here.</summary>
   private static nint Ensure(ref nint cls, ref nint baseImplementation, string superName, string name, nint implementation) {
@@ -232,7 +232,7 @@ internal static unsafe class CocoaFocus {
     // "c@:@": answers a BOOL, takes self, _cmd and the responder being installed.
     CocoaRuntime.class_addMethod(created, selector, implementation, "c@:@");
     if (superName == "NSPanel")
-      CocoaRuntime.class_addMethod(created, CocoaRuntime.sel_registerName("canBecomeKeyWindow"), (nint)(delegate* unmanaged<nint, nint, byte>)&PanelCanBecomeKey, "c@:");
+      CocoaRuntime.class_addMethod(created, CocoaRuntime.sel_registerName("canBecomeKeyWindow"), PanelCanBecomeKeyPointer, "c@:");
     CocoaRuntime.objc_registerClassPair(created);
     return cls = created;
   }
@@ -310,7 +310,7 @@ internal static unsafe class CocoaFocus {
     byte accepted;
     ++_depth;
     try {
-      accepted = ((delegate* unmanaged<nint, nint, nint, byte>)implementation)(self, selector, responder);
+      accepted = ((delegate* unmanaged[Cdecl]<nint, nint, nint, byte>)implementation)(self, selector, responder);
     } finally {
       --_depth;
     }

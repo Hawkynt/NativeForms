@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// <see cref="GtkGraphics"/> over a context of its own. <see cref="GtkGraphics.DrawImage(IImage, System.Drawing.Rectangle)"/> paints it
 /// like a <see cref="GtkImage"/>; <see cref="CopyPixels"/> flushes Cairo and reads the buffer back.
 /// </summary>
-internal sealed class GtkBitmapSurface : IBitmapSurface {
+internal sealed partial class GtkBitmapSurface : IBitmapSurface {
   private nint _surface;
   private nint _cr;
   private GtkGraphics? _graphics;

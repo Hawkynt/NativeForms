@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// <c>GtkFixed</c>; child peers are dropped into that <c>GtkFixed</c> by absolute coordinates to
 /// mirror Windows Forms' absolute layout.
 /// </summary>
-internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
+internal sealed partial class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   private readonly nint _fixed;
   private readonly nint _layout;
 
@@ -132,42 +132,43 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
     this.PinSelf();
     unsafe {
       var userData = GCHandle.ToIntPtr(_selfHandle);
-      var keyCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnMnemonic;
+      var keyCallback = OnMnemonicPointer;
       NativeMethods.g_signal_connect_data(_widget, "key-press-event", keyCallback, userData, 0, 0);
-      var destroyCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnDestroy;
+
+      var destroyCallback = OnDestroyPointer;
       NativeMethods.g_signal_connect_data(_widget, "destroy", destroyCallback, userData, 0, 0);
 
-      var deleteCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnDeleteEvent;
+      var deleteCallback = OnDeleteEventPointer;
       NativeMethods.g_signal_connect_data(_widget, "delete-event", deleteCallback, userData, 0, 0);
 
-      var configureCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnConfigureEvent;
+      var configureCallback = OnConfigureEventPointer;
       NativeMethods.g_signal_connect_data(_widget, "configure-event", configureCallback, userData, 0, 0);
 
-      var stateCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnWindowStateEvent;
+      var stateCallback = OnWindowStateEventPointer;
       NativeMethods.g_signal_connect_data(_widget, "window-state-event", stateCallback, userData, 0, 0);
 
-      var focusCuesCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnFocusVisibleChanged;
+      var focusCuesCallback = OnFocusVisibleChangedPointer;
       NativeMethods.g_signal_connect_data(_widget, "notify::focus-visible", focusCuesCallback, userData, 0, 0);
-      var keyboardCuesCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnMnemonicsVisibleChanged;
+      var keyboardCuesCallback = OnMnemonicsVisibleChangedPointer;
       NativeMethods.g_signal_connect_data(_widget, "notify::mnemonics-visible", keyboardCuesCallback, userData, 0, 0);
 
-      var dropCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, int, uint, nint, int>)&OnDragDrop;
+      var dropCallback = OnDragDropPointer;
       NativeMethods.g_signal_connect_data(_widget, "drag-drop", dropCallback, userData, 0, 0);
 
-      var dataCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, int, nint, uint, uint, nint, void>)&OnDragDataReceived;
+      var dataCallback = OnDragDataReceivedPointer;
       NativeMethods.g_signal_connect_data(_widget, "drag-data-received", dataCallback, userData, 0, 0);
 
-      var activeCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnIsActiveChanged;
+      var activeCallback = OnIsActiveChangedPointer;
       NativeMethods.g_signal_connect_data(_widget, "notify::is-active", activeCallback, userData, 0, 0);
 
-      var scaleCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnScaleFactorChanged;
+      var scaleCallback = OnScaleFactorChangedPointer;
       NativeMethods.g_signal_connect_data(_widget, "notify::scale-factor", scaleCallback, userData, 0, 0);
 
       NativeMethods.gtk_widget_add_events(_widget, NativeMethods.GDK_SCROLL_MASK | NativeMethods.GDK_SMOOTH_SCROLL_MASK);
-      var scrollCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnScroll;
+      var scrollCallback = OnScrollPointer;
       NativeMethods.g_signal_connect_data(_widget, "scroll-event", scrollCallback, userData, 0, 0);
 
-      var drawnCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnDrawn;
+      var drawnCallback = OnDrawnPointer;
       NativeMethods.g_signal_connect_data(_widget, "draw", drawnCallback, userData, 0, NativeMethods.G_CONNECT_AFTER);
     }
 
@@ -498,7 +499,7 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
     if (image is not null && !_backgroundDrawConnected) {
       _backgroundDrawConnected = true;
       unsafe {
-        var drawCallback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnLayoutDraw;
+        var drawCallback = OnLayoutDrawPointer;
         NativeMethods.g_signal_connect_data(_layout, "draw", drawCallback, GCHandle.ToIntPtr(_selfHandle), 0, 0);
       }
     }
@@ -794,7 +795,7 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
       return;
 
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, int>)&OnGesturePoll;
+      var callback = OnGesturePollPointer;
       _gesturePoll = NativeMethods.g_timeout_add_full(
           NativeMethods.G_PRIORITY_DEFAULT, GtkMoveSizeGesture.PollIntervalMs, callback, this.PinSelf(), 0);
     }

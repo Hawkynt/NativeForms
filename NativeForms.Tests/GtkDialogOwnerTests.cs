@@ -51,9 +51,9 @@ internal sealed partial class GtkDialogOwnerTests {
 
     Assert.Multiple(() => {
       Assert.That(failure, Is.Null);
-      Assert.That(window, Is.Not.EqualTo(nint.Zero));
+      Assert.That(window, Is.Not.EqualTo(IntPtr.Zero));
       Assert.That(owned, Is.EqualTo(window), "the dialog's transient parent");
-      Assert.That(unowned, Is.EqualTo(nint.Zero), "no parent without an owner");
+      Assert.That(unowned, Is.EqualTo(IntPtr.Zero), "no parent without an owner");
     });
 
     // The transient parent the dialog had while it was up, or null when it never showed.

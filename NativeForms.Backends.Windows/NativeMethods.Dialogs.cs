@@ -100,7 +100,7 @@ internal static partial class NativeMethods {
   /// dialog's <see cref="OPENFILENAMEW"/>, and (for share violations) a file name.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct OFNOTIFYW {
+  internal partial struct OFNOTIFYW {
     /// <summary>The notification header; <c>code</c> is the <c>CDN_*</c> value.</summary>
     public NMHDR hdr;
 
@@ -201,7 +201,7 @@ internal static partial class NativeMethods {
   /// so the struct stays fully blittable.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct OPENFILENAMEW {
+  internal partial struct OPENFILENAMEW {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint lStructSize;
 
@@ -274,7 +274,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The <c>SHBrowseForFolderW</c> request.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct BROWSEINFOW {
+  internal partial struct BROWSEINFOW {
     /// <summary>Owner window, or 0.</summary>
     public nint hwndOwner;
 
@@ -302,7 +302,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The <c>ChooseColorW</c> request. <c>lpCustColors</c> must point at 16 writable COLORREFs.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct CHOOSECOLORW {
+  internal partial struct CHOOSECOLORW {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint lStructSize;
 
@@ -333,7 +333,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The <c>ChooseFontW</c> request. <c>lpLogFont</c> points at a caller-owned in/out <see cref="LOGFONTW"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct CHOOSEFONTW {
+  internal partial struct CHOOSEFONTW {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint lStructSize;
 

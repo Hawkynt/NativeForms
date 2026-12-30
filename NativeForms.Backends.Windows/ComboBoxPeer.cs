@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// left, so the window is created tall enough for the list the core asked for; the control clips itself to
 /// the field when closed, which is why the child bounds still match the control's.
 /// </remarks>
-internal sealed class ComboBoxPeer : Win32ChildPeer, IComboBoxPeer {
+internal sealed partial class ComboBoxPeer : Win32ChildPeer, IComboBoxPeer {
   /// <summary>How far below the field the list is allowed to drop, in pixels.</summary>
   private const int _DropDownHeight = 240;
 

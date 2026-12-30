@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// the one face no platform button can express, an image beside a caption (PRD §12).
 /// </summary>
 [DesignerCategory("Common controls")]
-public class Button : ButtonBase, IButtonControl {
+public partial class Button : ButtonBase, IButtonControl {
   /// <inheritdoc cref="Control.AutoSize"/>
   /// <remarks>The button fits its caption (and image) plus its padding and the face's own margins, scaled for the DPI; the container applies it in its layout pass.</remarks>
   [DesignerBrowsable(true)]
@@ -95,7 +95,7 @@ public class Button : ButtonBase, IButtonControl {
   /// while the peer is being created — the one moment this question is actually asked.
   /// </param>
   private bool IsNativeEligible(IPlatformBackend? backend)
-      => (!this.HasImage || this.Text.Length == 0 || (backend?.ButtonRendersImageWithText ?? false)) && !this.HasPaintedFace;
+      => (!this.HasImage || this.Text.Length == 0 || (backend?.ButtonRendersImageWithText ?? false)) && !this.HasPaintedFace && this.OwnFaceColor.IsEmpty;
 
   /// <inheritdoc/>
   private protected override bool WouldBeNative(IPlatformBackend? backend)

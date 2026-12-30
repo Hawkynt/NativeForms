@@ -276,7 +276,7 @@ public sealed class EncoderParameter : IDisposable {
       EncoderParameterValueType.ValueTypeLong => 4,
       EncoderParameterValueType.ValueTypeRational or EncoderParameterValueType.ValueTypeLongRange => 8,
       EncoderParameterValueType.ValueTypeRationalRange => 16,
-      EncoderParameterValueType.ValueTypePointer => nint.Size,
+      EncoderParameterValueType.ValueTypePointer => IntPtr.Size,
       _ => throw new InvalidOperationException("Bitmap region is already locked."),
     };
     var bytes = new byte[checked(size * count)];

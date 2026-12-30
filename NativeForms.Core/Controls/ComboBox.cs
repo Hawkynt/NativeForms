@@ -20,6 +20,12 @@ public partial class ComboBox : ListControl, ITextEditorHost {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.ComboBox;
 
+  internal override string? AccessibleValueText => this.Text;
+
+  internal override bool HasAccessiblePress => true;
+
+  internal override void PressAccessible() => this.DroppedDown = !this.DroppedDown;
+
   private int _selectedIndex = -1;
   private bool _droppedDown;
   private bool _focused;

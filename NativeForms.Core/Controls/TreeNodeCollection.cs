@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms;
 /// owning control — if one is attached — to re-flatten its visible rows and repaint. Fully usable
 /// before any control or backend exists.
 /// </summary>
-public sealed class TreeNodeCollection : IReadOnlyList<TreeNode> {
+public sealed partial class TreeNodeCollection : IReadOnlyList<TreeNode> {
   private readonly List<TreeNode> _items = [];
   private readonly TreeNode? _ownerNode;
   private readonly ITreeNodeHost? _ownerHost;

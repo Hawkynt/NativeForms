@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="IImage"/>, which is what both of the former become in a converted project. A decoded image
 /// (<see cref="AnimatedImage"/>) shows its first frame in the platform dialog and animates in the composed one.
 /// </remarks>
-public class TaskDialogIcon : IDisposable {
+public partial class TaskDialogIcon : IDisposable {
   /// <summary>No icon.</summary>
   public static readonly TaskDialogIcon None = new(TaskDialogStandardIcon.None);
 

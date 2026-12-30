@@ -36,7 +36,7 @@ public partial class ListView {
   }
 
   /// <summary>The selected row indices, sorted ascending, as WinForms' <c>ListView.SelectedIndexCollection</c>.</summary>
-  public sealed class SelectedIndexCollection : IReadOnlyList<int>, ICollection {
+  public sealed partial class SelectedIndexCollection : IReadOnlyList<int>, ICollection {
     private readonly ListView _owner;
 
     /// <summary>The selected indices of <paramref name="owner"/>; the same as its <see cref="SelectedIndices"/>.</summary>
@@ -95,7 +95,7 @@ public partial class ListView {
   }
 
   /// <summary>The selected items, in index order, as WinForms' <c>ListView.SelectedListViewItemCollection</c>.</summary>
-  public sealed class SelectedListViewItemCollection : IReadOnlyList<ListViewItem>, ICollection {
+  public sealed partial class SelectedListViewItemCollection : IReadOnlyList<ListViewItem>, ICollection {
     private readonly ListView _owner;
 
     /// <summary>The selected items of <paramref name="owner"/>; the same as its <see cref="SelectedItems"/>.</summary>
@@ -151,7 +151,7 @@ public partial class ListView {
   }
 
   /// <summary>The checked item indices, sorted ascending, as WinForms' <c>ListView.CheckedIndexCollection</c>.</summary>
-  public sealed class CheckedIndexCollection : IReadOnlyList<int>, ICollection {
+  public sealed partial class CheckedIndexCollection : IReadOnlyList<int>, ICollection {
     private readonly ListView _owner;
 
     /// <summary>The checked indices of <paramref name="owner"/>; the same as its <see cref="CheckedIndices"/>.</summary>
@@ -216,7 +216,7 @@ public partial class ListView {
   }
 
   /// <summary>The checked items, in index order, as WinForms' <c>ListView.CheckedListViewItemCollection</c>.</summary>
-  public sealed class CheckedListViewItemCollection : IReadOnlyList<ListViewItem>, ICollection {
+  public sealed partial class CheckedListViewItemCollection : IReadOnlyList<ListViewItem>, ICollection {
     private readonly ListView _owner;
 
     /// <summary>The checked items of <paramref name="owner"/>; the same as its <see cref="CheckedItems"/>.</summary>

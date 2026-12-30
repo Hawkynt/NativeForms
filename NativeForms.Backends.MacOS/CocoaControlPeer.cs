@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// frame, hidden state and enablement, so those live here once rather than in each peer. What differs
 /// — a label's alignment, a button's action — belongs to the subclass.
 /// </remarks>
-internal abstract class CocoaControlPeer : IControlPeer, ISpaceClickPeer, ICocoaFocusTarget, IRightToLeftLayoutPeer {
+internal abstract partial class CocoaControlPeer : IControlPeer, ISpaceClickPeer, ICocoaFocusTarget, IRightToLeftLayoutPeer {
   private Rectangle _bounds;
 
   private protected CocoaControlPeer(nint handle) => this.Handle = handle;
@@ -441,7 +441,7 @@ internal abstract class CocoaControlPeer : IControlPeer, ISpaceClickPeer, ICocoa
 /// property and ignore the next, which is worse than not underlining anything.
 /// </para>
 /// </remarks>
-internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
+internal sealed partial class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
   private static readonly nint _FontKey = CocoaRuntime.Constant("NSFontAttributeName");
   private static readonly nint _Foreground = CocoaRuntime.Constant("NSForegroundColorAttributeName");
   private static readonly nint _Underline = CocoaRuntime.Constant("NSUnderlineStyleAttributeName");
@@ -815,7 +815,7 @@ internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
 /// target and a selector has to be the action. Both are <see cref="CocoaAction"/>'s, which every promoted
 /// control shares: the action names the button that sent it, so a button cannot report for another one.
 /// </remarks>
-internal sealed class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
+internal sealed partial class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
   /// <inheritdoc/>
   private protected override bool ActOnKey(Keys key, bool repeated) => this.ClickOnSpace(key, repeated);
 
@@ -1003,7 +1003,7 @@ internal sealed class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
 /// there and only reaches the editor if nothing consumed it.
 /// </para>
 /// </remarks>
-internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
+internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   /// <inheritdoc/>
   private protected override bool OffersKeys => false;
 
@@ -1487,7 +1487,7 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
       chars[kept++] = args.KeyChar;
     }
 
-    return changed ? new string(chars[..kept]) : null;
+    return changed ? chars[..kept].ToString() : null;
   }
 
   /// <summary>

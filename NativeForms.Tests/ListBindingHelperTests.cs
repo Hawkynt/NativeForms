@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// or the list's own <see cref="ITypedList"/>, without reflection.
 /// </summary>
 [TestFixture]
-internal sealed class ListBindingHelperTests {
+internal sealed partial class ListBindingHelperTests {
   private static List<BindablePerson> People() => [
     new() { Name = "Grace", Id = 2 },
     new() { Name = "Ada", Id = 1 },
@@ -19,7 +19,7 @@ internal sealed class ListBindingHelperTests {
   ];
 
   /// <summary>A view model whose list a related currency reaches by name.</summary>
-  private sealed class Team(string name) : IBindableItem {
+  private sealed partial class Team(string name) : IBindableItem {
     public string Name { get; } = name;
 
     public List<BindablePerson> Members { get; } = People();
@@ -37,7 +37,7 @@ internal sealed class ListBindingHelperTests {
   }
 
   /// <summary>A hand-written item that lists none of its members: a name still finds them.</summary>
-  private sealed class Bare(Team team) : IBindableItem {
+  private sealed partial class Bare(Team team) : IBindableItem {
     public Func<object?, object?>? FindMember(string memberName)
       => memberName == "Members" ? _ => team.Members : null;
   }

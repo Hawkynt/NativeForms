@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms;
 /// drawing allocates nothing per frame; a handler must not keep it beyond the call. The drawing
 /// surface is clipped to <see cref="Bounds"/> while the handler runs.
 /// </remarks>
-public class DrawItemEventArgs : EventArgs, IDisposable {
+public partial class DrawItemEventArgs : EventArgs, IDisposable {
   private ITheme _theme = null!;
 
   internal DrawItemEventArgs() { }
@@ -107,7 +107,7 @@ public class DrawItemEventArgs : EventArgs, IDisposable {
 /// following <c>DrawItem</c> draws. The answer is remembered until the item is replaced. Like
 /// <see cref="DrawItemEventArgs"/>, one instance is reused.
 /// </remarks>
-public sealed class MeasureItemEventArgs : EventArgs {
+public sealed partial class MeasureItemEventArgs : EventArgs {
   internal MeasureItemEventArgs() { }
 
   /// <summary>The arguments of measuring the item at <paramref name="index"/> by hand, as WinForms: no height or width yet.</summary>

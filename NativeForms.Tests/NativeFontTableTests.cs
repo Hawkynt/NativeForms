@@ -5,7 +5,9 @@ using Hawkynt.NativeForms.Backends.Gtk;
 using Hawkynt.NativeForms.Backends.MacOS;
 using Hawkynt.NativeForms.Backends.Windows;
 using Hawkynt.NativeForms.WinForms.Drawing;
+#if !NETFRAMEWORK // there for every file
 using Font = Hawkynt.NativeForms.Drawing.Font;
+#endif
 
 namespace Hawkynt.NativeForms.Tests;
 

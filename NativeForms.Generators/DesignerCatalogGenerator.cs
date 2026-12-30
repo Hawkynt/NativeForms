@@ -96,7 +96,7 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
       foreach (var entry in file)
         docs[entry.Key] = entry.Value;
 
-    var catalog = new CatalogBuilder(spc, docs);
+    var catalog = new CatalogBuilder(spc, docs, PartBases(target));
     foreach (var assembly in CataloguedAssemblies(target))
       catalog.AddAssembly(assembly);
 
@@ -125,8 +125,23 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
     return result;
   }
 
+  /// <summary>The base types the attribute's <c>Parts</c> names.</summary>
+  private static List<INamedTypeSymbol> PartBases(INamedTypeSymbol target) {
+    var result = new List<INamedTypeSymbol>();
+    foreach (var attribute in target.GetAttributes())
+      if (attribute.AttributeClass?.ToDisplayString() == MarkerAttribute)
+        foreach (var argument in attribute.NamedArguments)
+          if (argument is { Key: "Parts", Value: { Kind: TypedConstantKind.Array, IsNull: false } })
+            foreach (var value in argument.Value.Values)
+              if (value.Value is INamedTypeSymbol type)
+                result.Add(type);
+
+    return result;
+  }
+
   /// <summary>Collects types and their shared member entries, then renders the generated file.</summary>
-  private sealed class CatalogBuilder(SourceProductionContext spc, Dictionary<string, string> docs) {
+  private sealed class CatalogBuilder(SourceProductionContext spc, Dictionary<string, string> docs, List<INamedTypeSymbol> partBases) {
+    private readonly List<string> _parts = [];
     private readonly List<(INamedTypeSymbol Type, List<int> Properties, List<int> Events, List<string> Extenders)> _types = [];
     private readonly Dictionary<ISymbol, int> _propertyIndex = new(SymbolEqualityComparer.Default);
     private readonly Dictionary<ISymbol, int> _eventIndex = new(SymbolEqualityComparer.Default);
@@ -149,6 +164,76 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
       types.Sort(static (a, b) => string.CompareOrdinal(a.ToDisplayString(_PlainName), b.ToDisplayString(_PlainName)));
       foreach (var type in types)
         _types.Add((type, this.CollectProperties(type), this.CollectEvents(type), this.CollectExtenders(type)));
+
+      if (partBases.Count == 0)
+        return;
+
+      var parts = new List<INamedTypeSymbol>();
+      foreach (var type in AllTypes(assembly.GlobalNamespace))
+        if (type is { TypeKind: TypeKind.Class, IsAbstract: false, IsStatic: false, Arity: 0 } && IsEffectivelyPublic(type) && !IsObsolete(type)
+            && (this.IsPart(type) || IsDesignable(type) && this.CollectMembers(type).Count > 0))
+          parts.Add(type);
+
+      parts.Sort(static (a, b) => string.CompareOrdinal(a.ToDisplayString(_PlainName), b.ToDisplayString(_PlainName)));
+      foreach (var type in parts)
+        _parts.Add(this.PartEntry(type));
+    }
+
+    /// <summary>Whether a type is one of the attribute's <c>Parts</c> or derives from one.</summary>
+    private bool IsPart(ITypeSymbol type) {
+      for (ITypeSymbol? current = type; current is not null; current = current.BaseType)
+        foreach (var part in partBases)
+          if (SymbolEqualityComparer.Default.Equals(current, part))
+            return true;
+
+      return false;
+    }
+
+    /// <summary>The part type a collection holds (<c>ICollection&lt;ChartSeries&gt;</c>), or <see langword="null"/>.</summary>
+    private INamedTypeSymbol? ElementOf(ITypeSymbol type) {
+      foreach (var i in type.AllInterfaces)
+        if (i.OriginalDefinition.SpecialType == SpecialType.System_Collections_Generic_ICollection_T && i.TypeArguments[0] is INamedTypeSymbol element && this.IsPart(element))
+          return element;
+
+      return null;
+    }
+
+    /// <summary>The read-only properties that lead to another part or to a collection of parts.</summary>
+    private List<IPropertySymbol> CollectMembers(INamedTypeSymbol type) {
+      var seen = new HashSet<string>(StringComparer.Ordinal);
+      var result = new List<IPropertySymbol>();
+      for (var current = type; current is not null && current.SpecialType != SpecialType.System_Object; current = current.BaseType)
+        foreach (var member in current.GetMembers())
+          if (member is IPropertySymbol { IsStatic: false, IsIndexer: false, DeclaredAccessibility: Accessibility.Public, GetMethod.DeclaredAccessibility: Accessibility.Public } property
+              && seen.Add(property.Name) && property.SetMethod is not { DeclaredAccessibility: Accessibility.Public } && !IsObsolete(property)
+              && (this.IsPart(property.Type) || this.ElementOf(property.Type) is not null))
+            result.Add(property);
+
+      result.Sort(static (a, b) => string.CompareOrdinal(a.Name, b.Name));
+      return result;
+    }
+
+    private string PartEntry(INamedTypeSymbol type) {
+      var typeName = type.ToDisplayString(_FullName);
+      var constructible = type.InstanceConstructors.Any(static c => c.DeclaredAccessibility == Accessibility.Public && c.Parameters.Length == 0);
+      var sb = new StringBuilder();
+      sb.Append("new ").Append(Model).Append("DesignerPartInfo(").Append(Quote(type.ToDisplayString(_PlainName))).Append(", typeof(").Append(typeName).Append("), ")
+        .Append(constructible ? "static () => new " + typeName + "()" : "null").Append(", new ").Append(Model).Append("DesignerPropertyInfo[] {");
+      // What code can set counts here, not what a property grid shows: a hidden property still has its effect.
+      AppendIndices(sb, "__DesignerMembers.P", this.CollectProperties(type, browsableOnly: false));
+      sb.Append(" }, new ").Append(Model).Append("DesignerPartMember[] {");
+      foreach (var member in this.CollectMembers(type)) {
+        sb.Append(" new(").Append(Quote(member.Name)).Append(", static o => ((").Append(member.ContainingType.ToDisplayString(_FullName)).Append(")o).").Append(Escape(member.Name));
+        if (this.ElementOf(member.Type) is { } element) {
+          var elementName = element.ToDisplayString(_FullName);
+          sb.Append(", typeof(").Append(elementName).Append("), static (c, v) => ((global::System.Collections.Generic.ICollection<").Append(elementName).Append(">)c).Add((").Append(elementName)
+            .Append(")v), static c => ((global::System.Collections.Generic.ICollection<").Append(elementName).Append(">)c).Clear()");
+        }
+
+        sb.Append("),");
+      }
+
+      return sb.Append(" })").ToString();
     }
 
     /// <summary>
@@ -227,7 +312,7 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
       return false;
     }
 
-    private List<int> CollectProperties(INamedTypeSymbol type) {
+    private List<int> CollectProperties(INamedTypeSymbol type, bool browsableOnly = true) {
       var seen = new HashSet<string>(StringComparer.Ordinal);
       var chosen = new List<IPropertySymbol>();
       for (var current = type; current is not null && current.SpecialType != SpecialType.System_Object; current = current.BaseType)
@@ -238,7 +323,7 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
 
           // The most-derived public declaration decides: an override that hides the member, or a `new`
           // read-only redeclaration, removes it rather than falling back to the base's.
-          if (IsDesignableProperty(property))
+          if (IsDesignableProperty(property, browsableOnly))
             chosen.Add(property);
         }
 
@@ -375,6 +460,12 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
       foreach (var name in _enums)
         sb.Append("                ").Append(Quote(name)).AppendLine(",");
 
+      sb.AppendLine("            },");
+      sb.Append("            new ").Append(Model).AppendLine("DesignerPartInfo[]");
+      sb.AppendLine("            {");
+      foreach (var part in _parts)
+        sb.Append("                ").Append(part).AppendLine(",");
+
       sb.AppendLine("            });");
 
       for (var i = 0; i < _types.Count; ++i)
@@ -503,7 +594,7 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
   }
 
   /// <summary>A property the designer can show and write: public get and set, a value type it can hold, browsable.</summary>
-  private static bool IsDesignableProperty(IPropertySymbol property) {
+  private static bool IsDesignableProperty(IPropertySymbol property, bool browsableOnly) {
     if (property.GetMethod is not { DeclaredAccessibility: Accessibility.Public }
         || property.SetMethod is not { DeclaredAccessibility: Accessibility.Public, IsInitOnly: false }
         || property.ReturnsByRef || property.ReturnsByRefReadonly)
@@ -514,7 +605,7 @@ public sealed class DesignerCatalogGenerator : IIncrementalGenerator {
         || type.IsRefLikeType)
       return false;
 
-    return IsBrowsable(property);
+    return browsableOnly ? IsBrowsable(property) : !IsObsolete(property);
   }
 
   /// <summary>

@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// well, so <see cref="SetValue"/> suppresses the callback. GtkScale marks can be placed independently
 /// on either side, so this peer can preserve every <see cref="TickStyle"/> configuration exactly.
 /// </remarks>
-internal sealed class GtkTrackBarPeer(bool vertical) : GtkControlPeer, ITrackBarPeer, ITrackBarTickPeer {
+internal sealed partial class GtkTrackBarPeer(bool vertical) : GtkControlPeer, ITrackBarPeer, ITrackBarTickPeer {
   private const int _Horizontal = 0;
   private const int _Vertical = 1;
   private const int _Left = 0;
@@ -132,7 +132,7 @@ internal sealed class GtkTrackBarPeer(bool vertical) : GtkControlPeer, ITrackBar
 
     var data = this.PinSelf();
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnValueChanged;
+      var callback = OnValueChangedPointer;
       NativeMethods.g_signal_connect_data(_widget, "value-changed", callback, data, 0, 0);
     }
   }

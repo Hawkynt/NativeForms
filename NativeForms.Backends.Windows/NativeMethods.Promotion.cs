@@ -133,7 +133,7 @@ internal static partial class NativeMethods {
   /// <remarks>The two trailing buffers are fixed-size by contract, so the struct is blittable and the
   /// message can be sent without any marshalling.</remarks>
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-  internal unsafe struct LITEM {
+  internal unsafe partial struct LITEM {
     /// <summary>Which of the other members carry meaning (the <c>LIF_*</c> flags).</summary>
     internal uint mask;
 
@@ -283,7 +283,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The range, page and position of a scroll bar.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct SCROLLINFO {
+  internal partial struct SCROLLINFO {
     /// <summary>The size of this structure, in bytes.</summary>
     internal uint cbSize;
 
@@ -359,7 +359,7 @@ internal static partial class NativeMethods {
   internal static unsafe int GetAccessibleRole(nint accessible, out VARIANT role) {
     var self = VARIANT.Self;
     fixed (VARIANT* r = &role)
-      return ((delegate* unmanaged<nint, VARIANT*, VARIANT*, int>)(((void**)*(void**)accessible)[13]))(
+      return ((delegate* unmanaged[Stdcall]<nint, VARIANT*, VARIANT*, int>)(((void**)*(void**)accessible)[13]))(
           accessible, &self, r);
   }
 
@@ -368,7 +368,7 @@ internal static partial class NativeMethods {
   /// cases are read, which is all a role or a child identifier ever is.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct VARIANT {
+  internal partial struct VARIANT {
     /// <summary>The <c>VARTYPE</c>; 3 is <c>VT_I4</c>.</summary>
     internal ushort vt;
 
@@ -398,7 +398,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The argument of <see cref="InitCommonControlsEx"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct INITCOMMONCONTROLSEX {
+  internal partial struct INITCOMMONCONTROLSEX {
     /// <summary>The size of this structure, in bytes.</summary>
     internal uint dwSize;
 

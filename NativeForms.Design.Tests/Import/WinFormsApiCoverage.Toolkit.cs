@@ -9,7 +9,7 @@ internal static partial class WinFormsApiCoverage {
   /// member of the same name and kind, as static or as instance as the WinForms one, that takes the same number
   /// of arguments; a protected virtual one needs a counterpart that can be overridden.
   /// </summary>
-  private sealed class Toolkit {
+  internal sealed class Toolkit {
     private readonly Compilation _compilation;
     private readonly Dictionary<string, List<ISymbol>> _extensions = new(StringComparer.Ordinal);
 

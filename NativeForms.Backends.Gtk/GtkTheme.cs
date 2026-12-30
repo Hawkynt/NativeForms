@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// user's light/dark scheme; any color or metric GTK does not expose falls back to
 /// <see cref="DefaultTheme"/>. The default font is parsed from the <c>gtk-font-name</c> setting.
 /// </summary>
-internal sealed class GtkTheme : ITheme {
+internal sealed partial class GtkTheme : ITheme {
   private static readonly DefaultTheme _fallback = DefaultTheme.Instance;
 
   /// <summary>Snapshots the desktop palette and font at construction.</summary>

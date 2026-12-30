@@ -16,7 +16,7 @@ internal sealed class DesignWorkspaceTests {
   private static readonly string _AppProject = $"""
     <Project Sdk="Microsoft.NET.Sdk">
       <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
       </PropertyGroup>
@@ -300,7 +300,7 @@ internal sealed class DesignWorkspaceTests {
     var folder = Path.Combine(_root, "Big");
     var project = Write(Path.Combine(folder, "Big.csproj"), $"""
       <Project Sdk="Microsoft.NET.Sdk">
-        <PropertyGroup><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable></PropertyGroup>
+        <PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable></PropertyGroup>
         <ItemGroup><Reference Include="{_Toolkit}" /></ItemGroup>
       </Project>
       """);

@@ -10,7 +10,7 @@ public abstract partial class ToolStripItem : IBindableComponent {
   private static readonly object _bindingContextChangedEvent = new();
 
   /// <summary>An item's data binding state, apart from its other settings: most items never bind.</summary>
-  private sealed class ItemBindings {
+  private sealed partial class ItemBindings {
     public ControlBindingsCollection? DataBindings;
 
     /// <summary>The context set on the item itself.</summary>

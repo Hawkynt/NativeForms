@@ -36,7 +36,7 @@ public class PrintPreviewDialog : Form {
     bar.Controls.Add(print);
 
     foreach (var zoom in _zooms)
-      _zoom.Items.Add(zoom == 0 ? Strings.PrintPreviewZoomAuto : string.Create(System.Globalization.CultureInfo.CurrentCulture, $"{zoom * 100:0}%"));
+      _zoom.Items.Add(zoom == 0 ? Strings.PrintPreviewZoomAuto : Culture.Format(System.Globalization.CultureInfo.CurrentCulture, $"{zoom * 100:0}%"));
     _zoom.SelectedIndex = 0;
     _zoom.SelectedIndexChanged += (_, _) => this.ApplyZoom();
     bar.Controls.Add(_zoom);

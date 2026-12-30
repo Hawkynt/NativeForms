@@ -493,6 +493,7 @@ public class MaskedTextBox : TextBox {
         return;
       }
 
+#if NET8_0_OR_GREATER
       if (value == typeof(DateTime)) this.SetValidatingType<DateTime>();
       else if (value == typeof(int)) this.SetValidatingType<int>();
       else if (value == typeof(long)) this.SetValidatingType<long>();
@@ -514,9 +515,17 @@ public class MaskedTextBox : TextBox {
       else if (value == typeof(string)) this.SetValidatingType<string>();
       else
         throw new ArgumentException($"{value} is not a type the box knows by name; set it with SetValidatingType<T>().", nameof(value));
+#else
+      if (!_parsers.TryGetValue(value, out var parse))
+        throw new ArgumentException($"{value} is not a type the box knows by name.", nameof(value));
+
+      _validatingType = value;
+      _parse = parse;
+#endif
     }
   }
 
+#if NET8_0_OR_GREATER
   /// <summary>Validates the text as <typeparamref name="T"/> from now on, parsed by its own
   /// <see cref="IParsable{TSelf}.TryParse(string, IFormatProvider, out TSelf)"/>; <see cref="ValidatingType"/>
   /// reads <c>typeof(T)</c>.</summary>
@@ -525,6 +534,35 @@ public class MaskedTextBox : TextBox {
     _validatingType = typeof(T);
     _parse = static (text, provider) => T.TryParse(text, provider, out var value) ? (true, value) : (false, null);
   }
+#else
+  /// <summary>How the known types read text, as their <c>IParsable</c> implementations do from .NET 8 on.</summary>
+  private static readonly Dictionary<Type, Func<string, IFormatProvider, (bool Valid, object? Value)>> _parsers = new() {
+    [typeof(int)] = static (text, provider) => int.TryParse(text, NumberStyles.Integer, provider, out var value) ? (true, value) : (false, null),
+    [typeof(long)] = static (text, provider) => long.TryParse(text, NumberStyles.Integer, provider, out var value) ? (true, value) : (false, null),
+    [typeof(short)] = static (text, provider) => short.TryParse(text, NumberStyles.Integer, provider, out var value) ? (true, value) : (false, null),
+    [typeof(byte)] = static (text, provider) => byte.TryParse(text, NumberStyles.Integer, provider, out var value) ? (true, value) : (false, null),
+    [typeof(sbyte)] = static (text, provider) => sbyte.TryParse(text, NumberStyles.Integer, provider, out var value) ? (true, value) : (false, null),
+    [typeof(uint)] = static (text, provider) => uint.TryParse(text, NumberStyles.Integer, provider, out var value) ? (true, value) : (false, null),
+    [typeof(ulong)] = static (text, provider) => ulong.TryParse(text, NumberStyles.Integer, provider, out var value) ? (true, value) : (false, null),
+    [typeof(ushort)] = static (text, provider) => ushort.TryParse(text, NumberStyles.Integer, provider, out var value) ? (true, value) : (false, null),
+    [typeof(decimal)] = static (text, provider) => decimal.TryParse(text, NumberStyles.Number, provider, out var value) ? (true, value) : (false, null),
+    [typeof(double)] = static (text, provider) => double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, provider, out var value) ? (true, value) : (false, null),
+    [typeof(float)] = static (text, provider) => float.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, provider, out var value) ? (true, value) : (false, null),
+    [typeof(DateTime)] = static (text, provider) => DateTime.TryParse(text, provider, DateTimeStyles.None, out var value) ? (true, value) : (false, null),
+    [typeof(DateTimeOffset)] = static (text, provider) => DateTimeOffset.TryParse(text, provider, DateTimeStyles.None, out var value) ? (true, value) : (false, null),
+    [typeof(DateOnly)] = static (text, provider) => DateOnly.TryParse(text, provider, DateTimeStyles.None, out var value) ? (true, value) : (false, null),
+    [typeof(TimeOnly)] = static (text, provider) => TimeOnly.TryParse(text, provider, DateTimeStyles.None, out var value) ? (true, value) : (false, null),
+    [typeof(TimeSpan)] = static (text, provider) => TimeSpan.TryParse(text, provider, out var value) ? (true, value) : (false, null),
+    [typeof(Guid)] = static (text, _) => Guid.TryParse(text, out var value) ? (true, value) : (false, null),
+    [typeof(char)] = static (text, _) => char.TryParse(text, out var value) ? (true, value) : (false, null),
+    [typeof(string)] = static (text, _) => (true, text),
+  };
+
+  /// <summary>Validates the text as <typeparamref name="T"/> from now on, one of the types <see cref="ValidatingType"/>
+  /// knows; <c>IParsable</c>, which opens this to any type, came with .NET 7 and covers every one of them since .NET 8.</summary>
+  /// <typeparam name="T">The type to parse the text as.</typeparam>
+  public void SetValidatingType<T>() => this.ValidatingType = typeof(T);
+#endif
 
   /// <summary>
   /// Parses the text as <see cref="ValidatingType"/> with <see cref="Culture"/>, raises

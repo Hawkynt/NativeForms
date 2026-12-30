@@ -141,6 +141,9 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return Toolkit + ".ToolStripItemClickedEventArgs";
     if (relative == "StatusBarDrawItemEventArgs")
       return Toolkit + ".StatusStripDrawItemEventArgs";
+    // The children of a control and the pages of a tab control are collections of their own, not nested ones (#1175).
+    if (relative is "Control.ControlCollection" or "TabControl.TabPageCollection")
+      return Toolkit + "." + Simple(type);
     // The removed DataGrid's hit-test parts are DataGridView's, its column styles the grid's columns and its cell the
     // compatibility package's (#762).
     if (relative == "DataGrid.HitTestType")

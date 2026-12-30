@@ -796,5 +796,9 @@ internal interface ITextEditorHost {
   void OnEditorKeyUp(KeyEventArgs e);
 
   /// <summary>The editor lost the focus; a composite that does not care leaves this as it is.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void OnEditorLostFocus(EventArgs e) { }
+#else
+  void OnEditorLostFocus(EventArgs e);
+#endif
 }

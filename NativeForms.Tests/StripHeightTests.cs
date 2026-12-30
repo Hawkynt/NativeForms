@@ -28,6 +28,8 @@ internal sealed class StripHeightTests {
     return strip;
   }
 
+#if NET11_0_OR_GREATER
+  // Drives the gallery application, which, like every application here, targets the newest .NET only.
   [Test]
   public void Gallery_chrome_honours_strip_growth_and_resizing() {
     var window = new Form { Size = new Size(1320, 720) };
@@ -49,6 +51,7 @@ internal sealed class StripHeightTests {
       Assert.That(status.Bounds, Is.EqualTo(new Rectangle(0, 575, 960, 25)));
     });
   }
+#endif
 
   [Test]
   public void Strips_start_at_their_Windows_Forms_default_sizes() {

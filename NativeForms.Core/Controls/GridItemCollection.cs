@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// The rows below a grid item, as WinForms' <c>GridItemCollection</c>: a read-only list, looked up by position or by
 /// label. A row that is one value has <see cref="Empty"/> as its <see cref="PropertyGridRow.GridItems"/>.
 /// </summary>
-public sealed class GridItemCollection : IEnumerable<PropertyGridRow> {
+public sealed partial class GridItemCollection : IEnumerable<PropertyGridRow> {
   private readonly IReadOnlyList<PropertyGridRow> _items;
 
   internal GridItemCollection(IReadOnlyList<PropertyGridRow> items) => _items = items;

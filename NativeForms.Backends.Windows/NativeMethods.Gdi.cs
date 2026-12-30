@@ -253,7 +253,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>The paint information filled in by <see cref="BeginPaint"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct PAINTSTRUCT {
+  internal partial struct PAINTSTRUCT {
     /// <summary>The display device context to paint on.</summary>
     public nint hdc;
 
@@ -275,7 +275,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>Parameters for <see cref="TrackMouseEvent"/> — requests <c>WM_MOUSELEAVE</c> tracking.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct TRACKMOUSEEVENT {
+  internal partial struct TRACKMOUSEEVENT {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint cbSize;
 
@@ -291,7 +291,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>The margins and tab length <c>DrawTextExW</c> lays text out with.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct DRAWTEXTPARAMS {
+  internal partial struct DRAWTEXTPARAMS {
     /// <summary>The structure's size in bytes.</summary>
     public uint cbSize;
 
@@ -310,7 +310,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>The metrics of a GDI font, as filled in by <c>GetTextMetricsW</c>; only the cell height is read.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct TEXTMETRICW {
+  internal partial struct TEXTMETRICW {
     public int tmHeight;
     public int tmAscent;
     public int tmDescent;
@@ -335,7 +335,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>A width/height pair, as filled in by <c>GetTextExtentPoint32W</c>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct SIZE {
+  internal partial struct SIZE {
     /// <summary>The horizontal extent.</summary>
     public int cx;
 
@@ -345,7 +345,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>A device-independent-bitmap header describing pixel layout for <see cref="CreateDIBSection"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct BITMAPINFOHEADER {
+  internal partial struct BITMAPINFOHEADER {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint biSize;
 
@@ -385,7 +385,7 @@ internal static unsafe partial class NativeMethods {
   /// <see cref="CreateDIBSection"/> expects for a <c>BITMAPINFO*</c>.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct BITMAPINFO {
+  internal partial struct BITMAPINFO {
     /// <summary>The pixel-format header.</summary>
     public BITMAPINFOHEADER bmiHeader;
 
@@ -395,7 +395,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>The controlling per-pixel-alpha blend used by <see cref="AlphaBlend"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct BLENDFUNCTION {
+  internal partial struct BLENDFUNCTION {
     /// <summary>The blend operation (see <c>AC_SRC_OVER</c>).</summary>
     public byte BlendOp;
 
@@ -411,7 +411,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>A logical font description, as carried by <see cref="NONCLIENTMETRICSW"/>.</summary>
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-  internal struct LOGFONTW {
+  internal partial struct LOGFONTW {
     /// <summary>Character cell/character height; negative requests a point-derived character height.</summary>
     public int lfHeight;
 
@@ -457,7 +457,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>The system's non-client metrics, including the UI fonts, from <c>SPI_GETNONCLIENTMETRICS</c>.</summary>
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-  internal struct NONCLIENTMETRICSW {
+  internal partial struct NONCLIENTMETRICSW {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint cbSize;
 
@@ -625,7 +625,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>Describes one tool registered with a tooltip control.</summary>
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-  internal struct TOOLINFOW {
+  internal partial struct TOOLINFOW {
     public uint cbSize;
     public uint uFlags;
     public nint hwnd;
@@ -844,7 +844,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>A world transform: x' = x·eM11 + y·eM21 + eDx, y' = x·eM12 + y·eM22 + eDy.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct XFORM {
+  internal partial struct XFORM {
     public float eM11, eM12, eM21, eM22, eDx, eDy;
   }
 
@@ -910,7 +910,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>The high-contrast accessibility parameters, from <see cref="SPI_GETHIGHCONTRAST"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct HIGHCONTRASTW {
+  internal partial struct HIGHCONTRASTW {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint cbSize;
 

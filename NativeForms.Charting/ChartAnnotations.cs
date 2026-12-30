@@ -715,7 +715,7 @@ public class PolylineAnnotation : ChartAnnotation {
   }
 
   /// <summary>The points of a figure.</summary>
-  private protected Span<Point> Figure(int index) => this.Outline.AsSpan(this.Figures[index]..(index + 1 < this.Figures.Count ? this.Figures[index + 1] : this.Outline.Length));
+  private protected Span<Point> Figure(int index) => this.Outline.AsSpan()[this.Figures[index]..(index + 1 < this.Figures.Count ? this.Figures[index + 1] : this.Outline.Length)];
 
   internal override bool Covers(Point location) {
     for (var i = 0; i < this.Figures.Count; ++i)
