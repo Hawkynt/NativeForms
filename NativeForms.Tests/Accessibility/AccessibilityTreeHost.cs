@@ -124,6 +124,12 @@ internal static class AccessibilityTreeHost {
   }
 
   /// <summary>
+  /// How long one window or page may take. Every answer crosses two processes, so all gallery pages together take
+  /// minutes on a busy runner; a limit for the whole gallery would stop a slow reading as if it hung.
+  /// </summary>
+  private static readonly TimeSpan _windowLimit = TimeSpan.FromMinutes(3);
+
+  /// <summary>
   /// Has a gallery process show <paramref name="name"/> (<see cref="AccessibilityTree"/>) and, each time it says the window
   /// stands, calls <paramref name="read"/> with the section's name and the process, which it reads from outside as VoiceOver does.
   /// </summary>
@@ -145,10 +151,11 @@ internal static class AccessibilityTreeHost {
     };
     using var process = Process.Start(start) ?? throw new InvalidOperationException("the gallery did not start");
     var errors = process.StandardError.ReadToEndAsync();
-    using var overdue = new System.Threading.Timer(_ => process.Kill(true), null, TimeSpan.FromMinutes(3), Timeout.InfiniteTimeSpan);
+    using var overdue = new System.Threading.Timer(_ => process.Kill(true), null, _windowLimit, Timeout.InfiniteTimeSpan);
     try {
       while (process.StandardOutput.ReadLine() is { } line)
         if (line.StartsWith("ready ", StringComparison.Ordinal)) {
+          overdue.Change(_windowLimit, Timeout.InfiniteTimeSpan);
           read(line["ready ".Length..], process.Id);
           process.StandardInput.WriteLine();
         }
