@@ -287,10 +287,6 @@ public abstract partial class Control {
   public virtual void ResetText() => this.Text = string.Empty;
 
   /// <summary>Moves this control to the top of its parent's z-order, over its siblings.</summary>
-  /// <remarks>
-  /// On Windows this holds for a <see cref="Panel"/>, <see cref="GroupBox"/> or <see cref="Form"/> whose <c>ChildOrder</c> is
-  /// <see cref="ContainerChildOrder.WindowsForms"/>; in any other parent the control goes under its siblings there (#1174).
-  /// </remarks>
   public void BringToFront() {
     if (this.Parent is not { } parent || !(parent.FirstChildOnTop ? parent.Controls.MoveToStart(this) : parent.Controls.MoveToEnd(this)))
       return;
@@ -300,10 +296,6 @@ public abstract partial class Control {
   }
 
   /// <summary>Moves this control to the bottom of its parent's z-order, under its siblings.</summary>
-  /// <remarks>
-  /// On Windows this holds for a <see cref="Panel"/>, <see cref="GroupBox"/> or <see cref="Form"/> whose <c>ChildOrder</c> is
-  /// <see cref="ContainerChildOrder.WindowsForms"/>; in any other parent the control comes over its siblings there (#1174).
-  /// </remarks>
   public void SendToBack() {
     if (this.Parent is not { } parent || !(parent.FirstChildOnTop ? parent.Controls.MoveToEnd(this) : parent.Controls.MoveToStart(this)))
       return;

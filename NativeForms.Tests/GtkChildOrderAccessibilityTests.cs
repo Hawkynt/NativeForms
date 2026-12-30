@@ -68,14 +68,24 @@ public sealed unsafe partial class GtkChildOrderAccessibilityTests {
 
   [Test]
   public void Given_the_child_order_of_Windows_Forms_When_children_change_then_everything_ATK_answers_follows_the_collection(
-      [Values("Form", "Panel", "GroupBox")] string container, [Values] bool whileShown) {
-    var order = whileShown ? ContainerChildOrder.LastOnTop : ContainerChildOrder.WindowsForms;
+      [Values("Form", "Panel", "GroupBox")] string container, [Values] bool whileShown)
+      => Follow(container, whileShown ? ContainerChildOrder.LastOnTop : ContainerChildOrder.WindowsForms, ContainerChildOrder.WindowsForms);
+
+  /// <summary>#1205: a client that has read the window hears of every child that comes later.</summary>
+  [Test]
+  public void Given_no_child_order_When_children_change_then_everything_ATK_answers_follows_the_collection(
+      [Values("Form", "Panel", "GroupBox", "Expander")] string container)
+      => Follow(container, ContainerChildOrder.LastOnTop, ContainerChildOrder.LastOnTop);
+
+  private static void Follow(string container, ContainerChildOrder order, ContainerChildOrder shownOrder) {
     var form = new Form { Text = "atk order", ClientSize = new(320, 260) };
     Control host = form;
     if (container == "Panel")
       form.Controls.Add(host = new Panel { Bounds = new(5, 5, 310, 250), ChildOrder = order });
     else if (container == "GroupBox")
       form.Controls.Add(host = new GroupBox { Text = "frame", Bounds = new(5, 5, 310, 250), ChildOrder = order });
+    else if (container == "Expander")
+      form.Controls.Add(host = new Expander { Text = "more", Bounds = new(5, 5, 310, 250) });
     else
       form.ChildOrder = order;
 
@@ -114,7 +124,8 @@ public sealed unsafe partial class GtkChildOrderAccessibilityTests {
         foreach (var child in host.Controls) {
           var bounds = child.Bounds;
           var point = new System.Drawing.Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
-          var top = host.Controls.First(c => c.Bounds.Contains(point)).Text;
+          var there = host.Controls.Where(c => c.Bounds.Contains(point));
+          var top = (shownOrder == ContainerChildOrder.WindowsForms ? there.First() : there.Last()).Text;
           atk_component_get_extents(gtk_widget_get_accessible(child.Peer!.NativeHandle), out var x, out var y, out var width, out var height, 0);
           var hit = atk_component_ref_accessible_at_point(parent, x + width / 2, y + height / 2, 0);
           if (hit == 0 || Name(hit) != top)
@@ -126,11 +137,11 @@ public sealed unsafe partial class GtkChildOrderAccessibilityTests {
 
       Step("shown", () => {
         if (host is Form f)
-          f.ChildOrder = ContainerChildOrder.WindowsForms;
+          f.ChildOrder = shownOrder;
         else if (host is Panel p)
-          p.ChildOrder = ContainerChildOrder.WindowsForms;
-        else
-          ((GroupBox)host).ChildOrder = ContainerChildOrder.WindowsForms;
+          p.ChildOrder = shownOrder;
+        else if (host is GroupBox g)
+          g.ChildOrder = shownOrder;
       });
       Step("last to the front", () => host.Controls[3].BringToFront());
       Step("one to the front", () => host.Controls[2].BringToFront());

@@ -509,12 +509,18 @@ went to another. Floating dock panes are owned by their form, so clicking the fo
 them behind it.
 
 **One window order for covering and reading.** The topmost sibling window covers the others, and UI Automation reads the
-siblings from the top one down; a window cannot tell it another order. So the children keep the order they were added in,
-the first one on top, and a control whose window is rebuilt for a style keeps its place. A container with `ChildOrder =
-WindowsForms` stacks its children in the order of `Controls`, where both orders agree (#1165, #1174). Tab, arrow keys and
+siblings from the top one down. With `ChildOrder = WindowsForms` both orders agree: the first of `Controls` is on top and is
+read first (#1165). Without it the last one is on top, so the two contradict each other (#1174). Then only a child that
+overlaps an earlier sibling goes above it, and all others keep the order they are read in; the container looks again when a
+child comes, moves, hides or is shown. For a container with such an overlap its provider tells UI Automation the order of
+`Controls` (`IRawElementProviderHwndOverride`, which gives each child window its place and leaves the rest to the window; a control that
+has accessible parts of its own leaves them to Windows). A
+client that walks the windows by itself still finds overlapping siblings from the top one down. Tab, arrow keys and
 mnemonics go through the core and do not depend on it, nor does docking. GTK paints and reads one list from its first child
 on, so there such a container holds its children in reverse to stack them, and its ATK object reports them in the order of
-`Controls`: by index, in `children-changed` and in what a child says of its place. The child at a point is the topmost one. macOS is alike: there the container's view answers
+`Controls`: by index, in `children-changed` and in what a child says of its place. In every container a child added while it is shown is announced by the backend, because
+`gtk_fixed_put` raises no `children-changed::add`, and the child at a point is the topmost one (GTK would ask from the lowest
+up, #1205). macOS is alike: there the container's view answers
 `accessibilityChildren` in that order.
 
 **Text is measured at the scale it is painted at.** `MeasureText` used the screen DC's `LOGPIXELSY`, which is the system DPI. A per-monitor-aware window paints at its own monitor's DPI, so measurements and painting could disagree, and callers rescaled by hand. It now measures at the DPI `GetDpiScale()` reports, which is the `IPlatformBackend` contract.

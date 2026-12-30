@@ -100,6 +100,10 @@ internal sealed partial class WinFormsRewriter {
         || Member(left) is not var (receiver, name, node)
         || receiver is not null && !IsPure(receiver) && !this.IsChartElement(receiver))
       return false;
+    if (this.IsHiddenButtonColour(assignment))
+      return true;
+    if (this.IsButtonColourReset(assignment))
+      return false; // TranslateStatement writes it
 
     var subscription = assignment.Kind() is SyntaxKind.AddAssignmentExpression or SyntaxKind.SubtractAssignmentExpression;
     if (!subscription && !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) || !(IsPure(value) || subscription && IsHandler(value)))
@@ -112,7 +116,10 @@ internal sealed partial class WinFormsRewriter {
         || (subscription ? Mapping.FindEvent(owner, name) : Mapping.FindProperty(owner, name)) is not { Kind: WinFormsMemberKind.Drop } map)
       return false;
 
-    this.Record(statement, $"{Simple(owner)}.{name}", "Dropped: " + (map.Note ?? "NativeForms has no such setting."));
+    if (this.LostButtonSwitch(assignment) is { } lost)
+      this.Record(statement, $"{Simple(owner)}.{name}", lost, MigrationOutcome.NeedsAttention);
+    else
+      this.Record(statement, $"{Simple(owner)}.{name}", "Dropped: " + (map.Note ?? "NativeForms has no such setting."));
     return true;
 
     static bool IsHandler(ExpressionSyntax expression) => expression switch {
@@ -134,6 +141,10 @@ internal sealed partial class WinFormsRewriter {
   private string[]? TranslateStatement(ExpressionStatementSyntax statement) {
     if (this.IsCellStyleCall(statement.Expression))
       return null; // written back where the style came from (WinFormsRewriter.CellStyles)
+    if (statement.Expression is AssignmentExpressionSyntax colour && this.IsButtonColourReset(colour)) {
+      this.Record(statement, colour.Left.ToString(), "Use ResetBackColor: it gives the button the theme's face back.");
+      return [Member(colour.Left) is { Receiver: { } button } ? $"{this.Visit(button)!.WithoutTrivia()}.ResetBackColor();" : "ResetBackColor();"];
+    }
     switch (statement.Expression) {
       case AssignmentExpressionSyntax assignment when Member(assignment.Left) is var (receiver, name, node): {
         var use = assignment.Kind() switch {

@@ -120,6 +120,12 @@ public sealed class DesignerDefaultEventAttribute(string name) : Attribute {
 public sealed class GenerateDesignerCatalogAttribute(params Type[] assemblyOf) : Attribute {
   /// <summary>One type from each assembly to catalogue; empty for the declaring assembly.</summary>
   public Type[] AssemblyOf { get; } = assemblyOf;
+
+  /// <summary>
+  /// Base types of the objects controls are built from and that are no components themselves (a chart's series,
+  /// axes and legends): they and what derives from them are listed in <see cref="DesignerCatalog.Parts"/>, not in the toolbox.
+  /// </summary>
+  public Type[] Parts { get; set; } = [];
 }
 
 /// <summary>

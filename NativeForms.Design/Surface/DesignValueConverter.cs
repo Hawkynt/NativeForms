@@ -47,6 +47,22 @@ public static class DesignValueConverter {
     }
   }
 
+  /// <summary>Converts a constant expression as written, without a document's value around it.</summary>
+  internal static bool TryConvert(ExpressionSyntax expression, Type targetType, out object? result) {
+    result = null;
+    var target = Nullable.GetUnderlyingType(targetType) ?? targetType;
+    if (expression.ContainsDiagnostics)
+      return false;
+    if (expression.IsKind(SyntaxKind.NullLiteralExpression))
+      return !targetType.IsValueType || target != targetType;
+
+    try {
+      return Evaluate(expression, target) is { } evaluated && (result = Coerce(evaluated, target)) is not null;
+    } catch (Exception e) when (e is FormatException or InvalidCastException or OverflowException or ArgumentException) {
+      return false;
+    }
+  }
+
   private static string ReferencedName(ExpressionSyntax expression) => expression switch {
     MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } m => m.Name.Identifier.ValueText,
     IdentifierNameSyntax i => i.Identifier.ValueText,
@@ -72,6 +88,10 @@ public static class DesignValueConverter {
         var left = Evaluate(binary.Left, expected);
         var right = Evaluate(binary.Right, expected);
         return left is null || right is null ? null : Enum.ToObject(expected, ToInt64(left) | ToInt64(right));
+
+      // The designer breaks a long text into literals.
+      case BinaryExpressionSyntax joined when joined.IsKind(SyntaxKind.AddExpression):
+        return Evaluate(joined.Left, expected) is string head && Evaluate(joined.Right, expected) is string tail ? head + tail : null;
 
       case MemberAccessExpressionSyntax member:
         return Member(DesignValue.LastIdentifier(member.Expression), member.Name.Identifier.ValueText, expected);
@@ -102,6 +122,17 @@ public static class DesignValueConverter {
   }
 
   private static object? Member(string type, string name, Type expected) {
+    if (type == "Color" && name == "Empty")
+      return Color.Empty;
+    if (type is "Double" or "double" or "Single" or "float" && name is "NaN" or "MaxValue" or "MinValue") {
+      var single = type is "Single" or "float";
+      return name switch {
+        "NaN" => double.NaN,
+        "MaxValue" => single ? float.MaxValue : double.MaxValue,
+        _ => single ? float.MinValue : double.MinValue,
+      };
+    }
+
     if (type is "Color" or "SystemColors")
       return Enum.TryParse<KnownColor>(name, out var known) ? Color.FromKnownColor(known) : null;
 

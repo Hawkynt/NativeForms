@@ -83,6 +83,28 @@ internal abstract partial class Win32ChildPeer : Win32ControlPeer, IRightToLeftL
   /// <summary>The peer the window is a child of, which stacks its children (<see cref="Win32SiblingOrder"/>).</summary>
   internal Win32ControlPeer? Host { get; set; }
 
+  /// <summary>Where the window can cover a sibling; empty while it is hidden.</summary>
+  internal Rectangle CoveredBounds => _visible ? _bounds : default;
+
+  /// <summary>Whether the window exists and is not hidden, so a client is to find it.</summary>
+  internal bool IsShown => _visible && Handle != 0;
+
+  /// <inheritdoc/>
+  public override void SetBounds(Rectangle bounds) {
+    var moved = bounds != _bounds;
+    base.SetBounds(bounds);
+    if (moved && _visible)
+      this.Host?.RequestArrange(); // it may cover other siblings now
+  }
+
+  /// <inheritdoc/>
+  public override void SetVisible(bool visible) {
+    var changed = visible != _visible;
+    base.SetVisible(visible);
+    if (changed)
+      this.Host?.RequestArrange();
+  }
+
   /// <summary>Moves the window right below <paramref name="sibling"/>, or on top of all siblings for 0.</summary>
   internal void PlaceBelow(nint sibling)
       => NativeMethods.SetWindowPos(Handle, sibling, 0, 0, 0, 0, NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);

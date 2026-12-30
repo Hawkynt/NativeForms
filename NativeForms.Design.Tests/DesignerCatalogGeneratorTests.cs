@@ -132,6 +132,50 @@ internal sealed class DesignerCatalogGeneratorTests {
     }));
 
   [Test]
+  public void Given_Parts_When_Catalogued_Then_TheyAndTheirHoldersAreListedWithTypedAccess() {
+    var run = Run("""
+      using System;
+      using System.Collections.Generic;
+      using Hawkynt.NativeForms;
+      using Hawkynt.NativeForms.ComponentModel;
+
+      namespace Samples;
+
+      [GenerateDesignerCatalog(Parts = [typeof(Piece)])]
+      public static partial class PartCatalog;
+
+      public abstract class Piece { public string Name { get; set; } = ""; public object? Tag { get; set; } }
+      public sealed class Axis : Piece { [DesignerBrowsable(false)] public int Length { get; set; } internal Axis() { } }
+      public class Row : Piece { public Axis Axis { get; } = new(); [Obsolete] public int Old { get; set; } }
+      internal sealed class Hidden : Row;
+      public sealed class Plot : OwnerDrawnControl { public List<Row> Rows { get; } = []; public List<string> Names { get; } = []; }
+      public sealed class Plain : OwnerDrawnControl;
+      """);
+    var catalog = Load(run.Output, "Samples.PartCatalog");
+    var plot = catalog.Find("Plot")!.CreateInstance();
+    var rows = catalog.FindPart(plot.GetType())!.FindMember("Rows")!;
+    var row = catalog.FindPart("global::Samples.Row")!;
+    var added = row.Factory!();
+    rows.Add!(rows.GetValue(plot)!, added);
+    var axis = catalog.FindPart("Axis")!;
+    axis.FindProperty("Length")!.SetValue(row.FindMember("Axis")!.GetValue(added)!, 5);
+
+    Assert.Multiple(() => {
+      Assert.That(run.Diagnostics, Is.Empty);
+      Assert.That(run.Output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error), Is.Empty);
+      Assert.That(catalog.Parts.Select(p => p.Name), Is.EqualTo(new[] { "Axis", "Plot", "Row" }));
+      Assert.That(catalog.Types.Select(t => t.Name), Is.EqualTo(new[] { "Plain", "Plot" }), "parts are no toolbox items");
+      Assert.That(axis.Factory, Is.Null, "no public constructor");
+      Assert.That(rows.ElementType!.Name, Is.EqualTo("Row"));
+      Assert.That(((System.Collections.ICollection)rows.GetValue(plot)!), Has.Count.EqualTo(1));
+      Assert.That(axis.FindProperty("Length")!.GetValue(row.FindMember("Axis")!.GetValue(added)!), Is.EqualTo(5));
+      Assert.That(row.FindProperty("Name"), Is.Not.Null);
+      Assert.That(row.FindProperty("Old"), Is.Null);
+      Assert.That(DesignerCatalog.Combine(SampleCatalog, catalog).Parts, Has.Count.EqualTo(3));
+    });
+  }
+
+  [Test]
   public void Given_ADefaultEvent_When_Catalogued_Then_TheTypeAndItsDerivedTypesNameIt()
     => Assert.That((Type("Gauge").DefaultEvent, Type("BigGauge").DefaultEvent, Type("BaseWidget").DefaultEvent), Is.EqualTo(("Moved", "Moved", (string?)null)));
 

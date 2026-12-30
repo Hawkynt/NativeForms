@@ -159,6 +159,11 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
   /// </remarks>
   public override void SetAccessibleInfo(string? name, string? description, AccessibleRole role) {
     _accessibleName = name;
+    if (_uia is not null && (role == AccessibleRole.Default) != (_accessibleRole == AccessibleRole.Default)) {
+      _uia.Dispose(); // it says more or less than before; the next request makes the right one
+      _uia = null;
+    }
+
     _accessibleRole = role;
     if (this.Handle != 0)
       NativeMethods.SetWindowTextW(this.Handle, name ?? string.Empty);
@@ -229,10 +234,12 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
   /// </remarks>
   private nint OnGetObject(nint wParam, nint lParam) {
     if ((int)lParam == NativeMethods.UiaRootObjectId) {
-      if (_accessibleOwner is not { } owner || _accessibleRole == AccessibleRole.Default || this.Handle == 0)
+      // A plain panel is Windows' own to describe, except for the order its children are read in.
+      var plain = _accessibleRole == AccessibleRole.Default;
+      if (_accessibleOwner is not { } owner || plain && !this.ReadsInOtherOrder || this.Handle == 0)
         return 0;
 
-      _uia ??= new(this.Handle, owner);
+      _uia ??= new(this.Handle, owner, plain);
       return _uia.Reply(wParam, lParam);
     }
 
@@ -276,6 +283,8 @@ internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFi
     // destroyed by the child peer's own Dispose.
     if (this._children is null || child is not Win32ChildPeer childPeer)
       return;
+
+    _uia?.Forget(childPeer.Owner);
 
     foreach (var (id, peer) in this._children)
       if (ReferenceEquals(peer, childPeer)) {

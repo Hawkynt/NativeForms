@@ -95,7 +95,7 @@ public partial class Button : ButtonBase, IButtonControl {
   /// while the peer is being created — the one moment this question is actually asked.
   /// </param>
   private bool IsNativeEligible(IPlatformBackend? backend)
-      => (!this.HasImage || this.Text.Length == 0 || (backend?.ButtonRendersImageWithText ?? false)) && !this.HasPaintedFace;
+      => (!this.HasImage || this.Text.Length == 0 || (backend?.ButtonRendersImageWithText ?? false)) && !this.HasPaintedFace && this.OwnFaceColor.IsEmpty;
 
   /// <inheritdoc/>
   private protected override bool WouldBeNative(IPlatformBackend? backend)
