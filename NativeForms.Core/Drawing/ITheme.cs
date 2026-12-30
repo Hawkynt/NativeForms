@@ -51,9 +51,13 @@ public interface ITheme {
   /// <remarks>Defaults to <see cref="Border"/> moved halfway toward <see cref="ControlText"/>, so a theme
   /// that does not query it still gets a line darker than its borders; in high contrast it is the text
   /// colour.</remarks>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   Color WindowFrame => this.IsHighContrast
       ? this.ControlText
       : Color.FromArgb(0xFF, (this.Border.R + this.ControlText.R) / 2, (this.Border.G + this.ControlText.G) / 2, (this.Border.B + this.ControlText.B) / 2);
+#else
+  Color WindowFrame { get; }
+#endif
 
   /// <summary>Background of a column/row header.</summary>
   Color HeaderBackground { get; }
@@ -95,7 +99,11 @@ public interface ITheme {
   /// rather than in the renderer because the answer belongs to the desktop: GTK reads it from the
   /// button's own style context, so it follows the user's theme rather than a number picked here.
   /// </remarks>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   int ButtonCornerRadius => 0;
+#else
+  int ButtonCornerRadius { get; }
+#endif
 
   /// <summary>
   /// The edge length of a check-box square and a radio-button circle, in pixels at the primary
@@ -104,5 +112,9 @@ public interface ITheme {
   /// check columns of lists, trees and grids size their glyph from it, so a painted twin matches the
   /// widget beside it at any DPI. 14 by default.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   int CheckBoxSize => GlyphRenderer.CheckBoxSize;
+#else
+  int CheckBoxSize { get; }
+#endif
 }

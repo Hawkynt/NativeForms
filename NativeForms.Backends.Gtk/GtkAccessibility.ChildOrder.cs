@@ -45,15 +45,15 @@ internal static unsafe partial class GtkAccessibility {
     var remove = (int)parent.ClassSize + sizeof(nint);
     _parentInitialize = (delegate* unmanaged[Cdecl]<nint, nint, void>)Read(klass, InitializeSlot);
     _parentRemove = (delegate* unmanaged[Cdecl]<nint, nint, nint, int>)Read(klass, remove);
-    Write(klass, InitializeSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&CanvasInitialize);
-    Write(klass, remove, (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&CanvasRemove);
+    Write(klass, InitializeSlot, CanvasInitializePointer);
+    Write(klass, remove, CanvasRemovePointer);
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void CanvasComponentInit(nint iface, nint data) {
     try {
       _parentRefAtPoint = (delegate* unmanaged[Cdecl]<nint, int, int, int, nint>)Read(iface, ComponentRefAtPointSlot);
-      Write(iface, ComponentRefAtPointSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, int, int, nint>)&CanvasRefAtPoint);
+      Write(iface, ComponentRefAtPointSlot, CanvasRefAtPointPointer);
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }

@@ -239,7 +239,7 @@ public partial class BindingSource {
       // A literal is a string or a number: bring it to the member's type where that is how they compare.
       if (left is bool && right is string text && bool.TryParse(text, out var flag))
         right = flag;
-      else if (left is DateTime && right is string date && DateTime.TryParse(date, CultureInfo.InvariantCulture, out var parsed))
+      else if (left is DateTime && right is string date && DateTime.TryParse(date, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
         right = parsed;
       else if (left is Enum && right is decimal number)
         left = Convert.ToDecimal(left, CultureInfo.InvariantCulture);

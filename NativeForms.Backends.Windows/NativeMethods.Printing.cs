@@ -119,7 +119,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The classic print dialog's request.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct PRINTDLGW {
+  internal partial struct PRINTDLGW {
     public uint lStructSize;
     public nint hwndOwner;
     public nint hDevMode;
@@ -143,14 +143,14 @@ internal static partial class NativeMethods {
 
   /// <summary>One page range of the Windows 2000 print dialog.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct PRINTPAGERANGE {
+  internal partial struct PRINTPAGERANGE {
     public uint nFromPage;
     public uint nToPage;
   }
 
   /// <summary>The Windows 2000 print dialog's request.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct PRINTDLGEXW {
+  internal partial struct PRINTDLGEXW {
     public uint lStructSize;
     public nint hwndOwner;
     public nint hDevMode;
@@ -176,14 +176,14 @@ internal static partial class NativeMethods {
 
   /// <summary>A point in the page setup request.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct PSDPOINT {
+  internal partial struct PSDPOINT {
     public int x;
     public int y;
   }
 
   /// <summary>A margin rectangle in the page setup request (left, top, right, bottom).</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct PSDRECT {
+  internal partial struct PSDRECT {
     public int left;
     public int top;
     public int right;
@@ -192,7 +192,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The page setup dialog's request.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct PAGESETUPDLGW {
+  internal partial struct PAGESETUPDLGW {
     public uint lStructSize;
     public nint hwndOwner;
     public nint hDevMode;
@@ -211,7 +211,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The document a print job starts.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct DOCINFOW {
+  internal partial struct DOCINFOW {
     public int cbSize;
     public nint lpszDocName;
     public nint lpszOutput;

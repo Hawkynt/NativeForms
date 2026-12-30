@@ -122,8 +122,10 @@ public sealed class CultureEntry {
   }
 
   private static bool IsInvariantGlobalization() {
+#if !NETFRAMEWORK || NET46_OR_GREATER
     if (AppContext.TryGetSwitch("System.Globalization.Invariant", out var invariant))
       return invariant;
+#endif
 
     var variable = Environment.GetEnvironmentVariable("DOTNET_SYSTEM_GLOBALIZATION_INVARIANT");
     return variable is "1" || string.Equals(variable, "true", StringComparison.OrdinalIgnoreCase);

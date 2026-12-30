@@ -104,7 +104,7 @@ internal sealed class WinFormsTextPathCaptureTests {
 
       var glyph = points.AsSpan(first, i + 1 - first).ToArray();
       first = i + 1;
-      result.Append(CultureInfo.InvariantCulture, $"{Number(glyph.Min(static p => p.X))},{Number(glyph.Min(static p => p.Y))},{Number(glyph.Max(static p => p.X))},{Number(glyph.Max(static p => p.Y))} ");
+      result.Append(FormattableString.Invariant($"{Number(glyph.Min(static p => p.X))},{Number(glyph.Min(static p => p.Y))},{Number(glyph.Max(static p => p.X))},{Number(glyph.Max(static p => p.Y))} "));
     }
 
     return result.Length == 0 ? "empty" : result.ToString();
@@ -114,7 +114,7 @@ internal sealed class WinFormsTextPathCaptureTests {
     var result = new StringBuilder();
     var (points, types) = (path.PathPoints, path.PathTypes);
     for (var i = 0; i < points.Length; ++i)
-      result.Append(CultureInfo.InvariantCulture, $"{Number(points[i].X)},{Number(points[i].Y)}:{types[i]:x2} ");
+      result.Append(FormattableString.Invariant($"{Number(points[i].X)},{Number(points[i].Y)}:{types[i]:x2} "));
     return result.Length == 0 ? "empty" : result.ToString();
   }
 
@@ -210,7 +210,7 @@ internal sealed class WinFormsTextPathCaptureTests {
                 using var path = new GraphicsPath();
                 path.AddString("l\nl\nl\nl", face, 0, em, new RectangleF(0, 0, 300, height), format);
                 if (path.PointCount / 4 != last)
-                  result.Append(CultureInfo.InvariantCulture, $"{Number(height)}={last = path.PointCount / 4} ");
+                  result.Append(FormattableString.Invariant($"{Number(height)}={last = path.PointCount / 4} "));
               }
 
               return result.ToString();
@@ -369,7 +369,7 @@ internal sealed class WinFormsTextPathCaptureTests {
         if (left[k] == right[k])
           continue;
 
-        if (wanted[i].Contains(':') && k == left.Length - 1 || !float.TryParse(left[k], CultureInfo.InvariantCulture, out var a) || !float.TryParse(right[k], CultureInfo.InvariantCulture, out var b)
+        if (wanted[i].Contains(':') && k == left.Length - 1 || !float.TryParse(left[k], NumberStyles.Float, CultureInfo.InvariantCulture, out var a) || !float.TryParse(right[k], NumberStyles.Float, CultureInfo.InvariantCulture, out var b)
             || Math.Abs(a - b) > Math.Max(tolerance, Math.Abs(a) * 0.0006f))
           return $"part {i} is {given[i]}, not {wanted[i]}\n  GDI+ {expected}\n  here {actual}";
       }
@@ -441,7 +441,7 @@ internal sealed class WinFormsTextPathTests {
     for (int i = 0, first = 0; i < points.Length; ++i)
       if ((types[i] & (byte)PathPointType.PathMarker) != 0 || i == points.Length - 1) {
         var letter = points[first..(i + 1)];
-        result.Add(string.Create(CultureInfo.InvariantCulture, $"{letter.Min(static p => p.X):0.##},{letter.Min(static p => p.Y):0.##}"));
+        result.Add(FormattableString.Invariant($"{letter.Min(static p => p.X):0.##},{letter.Min(static p => p.Y):0.##}"));
         first = i + 1;
       }
 

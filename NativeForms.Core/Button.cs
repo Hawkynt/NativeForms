@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// the one face no platform button can express, an image beside a caption (PRD §12).
 /// </summary>
 [DesignerCategory("Common controls")]
-public class Button : ButtonBase, IButtonControl {
+public partial class Button : ButtonBase, IButtonControl {
   /// <inheritdoc cref="Control.AutoSize"/>
   /// <remarks>The button fits its caption (and image) plus its padding and the face's own margins, scaled for the DPI; the container applies it in its layout pass.</remarks>
   [DesignerBrowsable(true)]

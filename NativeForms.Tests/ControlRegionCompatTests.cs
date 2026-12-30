@@ -1,6 +1,8 @@
 using System.Drawing;
 using Hawkynt.NativeForms.WinForms;
+#if !NETFRAMEWORK // there for every file
 using Region = Hawkynt.NativeForms.WinForms.Drawing.Region;
+#endif
 
 namespace Hawkynt.NativeForms.Tests;
 

@@ -53,7 +53,7 @@ public enum ContainerSpacing {
 /// lazily made part, so a panel that never scrolls carries a single null reference for all of it.
 /// </remarks>
 [DesignerCategory("Containers and layout")]
-public class Panel : OwnerDrawnControl, IScrollHost {
+public partial class Panel : OwnerDrawnControl, IScrollHost {
   /// <summary>Creates a panel.</summary>
   public Panel() => this.ChildSpacingCore = this.DefaultChildSpacing;
 

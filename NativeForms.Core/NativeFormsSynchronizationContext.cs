@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms;
 /// WinForms' <c>WindowsFormsSynchronizationContext</c> imports as this type: <see cref="AutoInstall"/>,
 /// <see cref="Uninstall"/>, the public constructor and <see cref="Dispose"/> behave as there.
 /// </remarks>
-public sealed class NativeFormsSynchronizationContext : SynchronizationContext, IDisposable {
+public sealed partial class NativeFormsSynchronizationContext : SynchronizationContext, IDisposable {
   // Thread statics start false on every thread, so the flag is kept inverted, as WinForms keeps it.
   [ThreadStatic]
   private static bool t_doNotAutoInstall;

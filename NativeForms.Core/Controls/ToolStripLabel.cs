@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// link colours, underlined as <see cref="LinkBehavior"/> says, with the hand cursor over it — whose
 /// <see cref="ToolStripItem.Click"/> follows the link. <see cref="ToolStripStatusLabel"/> builds on it.
 /// </summary>
-public class ToolStripLabel : ToolStripItem {
+public partial class ToolStripLabel : ToolStripItem {
   /// <summary>Creates an empty label.</summary>
   public ToolStripLabel() { }
 

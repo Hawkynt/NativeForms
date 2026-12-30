@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// owning <see cref="WindowPeer"/> parents the peer through <see cref="CreateChildHandle"/>, at which
 /// point the buffered state captured by <see cref="Win32ControlPeer"/> is flushed onto it.
 /// </summary>
-internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPeer, IWindowMessageDefault {
+internal abstract partial class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPeer, IWindowMessageDefault {
   /// <summary>The subclass identity — one per peer class is enough, the HWND disambiguates.</summary>
   private const nuint _PointerSubclassId = 1;
 
@@ -151,7 +151,7 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
     _pointerPeers[Handle] = this;
     NativeMethods.SetWindowSubclass(
         Handle,
-        (nint)(delegate* unmanaged<nint, uint, nint, nint, nuint, nint, nint>)&PointerSubclassProc,
+        PointerSubclassProcPointer,
         _PointerSubclassId,
         0);
   }
@@ -339,7 +339,7 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
     if (Handle != 0 && _pointerPeers.TryRemove(Handle, out _))
       NativeMethods.RemoveWindowSubclass(
           Handle,
-          (nint)(delegate* unmanaged<nint, uint, nint, nint, nuint, nint, nint>)&PointerSubclassProc,
+          PointerSubclassProcPointer,
           _PointerSubclassId);
 
     base.Dispose();

@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using System.Runtime.InteropServices;
 
 namespace Hawkynt.NativeForms.Backends.MacOS;
 
@@ -21,7 +22,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// the same name fails, and a gallery has dozens of canvases.
 /// </para>
 /// </remarks>
-internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, IFileDragSourcePeer, IVirtualFileDragSourcePeer {
+internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, IFileDragSourcePeer, IVirtualFileDragSourcePeer {
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _viewClass;
 
@@ -166,7 +167,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("drawRect:"),
-        (nint)(delegate* unmanaged<nint, nint, CocoaRuntime.CGRect, void>)&DrawRect,
+        DrawRectPointer,
         "v@:{CGRect={CGPoint=dd}{CGSize=dd}}");
 
     // A flipped view puts its origin at the top left with y growing down, which is the toolkit's
@@ -176,40 +177,40 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("isFlipped"),
-        (nint)(delegate* unmanaged<nint, nint, byte>)&IsFlipped,
+        IsFlippedPointer,
         "c@:");
 
     // The input selectors. AppKit delivers each as a method on the view, so each is a function
     // pointer on the runtime class exactly as drawRect: is — the pattern, repeated, rather than a
     // second mechanism.
-    Add(created, "mouseDown:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseDown);
-    Add(created, "mouseUp:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseUp);
-    Add(created, "mouseDragged:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseMoved);
-    Add(created, "mouseMoved:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseMoved);
+    Add(created, "mouseDown:", OnMouseDownPointer);
+    Add(created, "mouseUp:", OnMouseUpPointer);
+    Add(created, "mouseDragged:", OnMouseMovedPointer);
+    Add(created, "mouseMoved:", OnMouseMovedPointer);
 
     // The tracking area's own pair. Entering is a move like any other, so it goes to the same
     // place; leaving is what puts a highlight out again, and without it the last cell the pointer
     // touched stays lit after the pointer has gone somewhere else entirely.
-    Add(created, "mouseEntered:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseMoved);
-    Add(created, "mouseExited:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseExited);
-    Add(created, "rightMouseDown:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnRightMouseDown);
+    Add(created, "mouseEntered:", OnMouseMovedPointer);
+    Add(created, "mouseExited:", OnMouseExitedPointer);
+    Add(created, "rightMouseDown:", OnRightMouseDownPointer);
 
     // Everything that is neither the left nor the right button — the wheel pressed, and the two
     // side buttons a mouse puts under the thumb — arrives through this one pair and says which it
     // was in buttonNumber. Without them AppKit had no way to report any of the three.
-    Add(created, "otherMouseDown:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnOtherMouseDown);
-    Add(created, "otherMouseUp:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnOtherMouseUp);
-    Add(created, "otherMouseDragged:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnMouseMoved);
-    Add(created, "scrollWheel:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&OnScrollWheel);
-    Add(created, "keyDown:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&KeyDownEvent);
-    Add(created, "keyUp:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&KeyUpEvent);
+    Add(created, "otherMouseDown:", OnOtherMouseDownPointer);
+    Add(created, "otherMouseUp:", OnOtherMouseUpPointer);
+    Add(created, "otherMouseDragged:", OnMouseMovedPointer);
+    Add(created, "scrollWheel:", OnScrollWheelPointer);
+    Add(created, "keyDown:", KeyDownEventPointer);
+    Add(created, "keyUp:", KeyUpEventPointer);
 
     // The pointer's shape. AppKit has no "set the cursor on this view" message: a view declares
     // the rectangles it wants a shape over when asked to, and this is the asking.
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("resetCursorRects"),
-        (nint)(delegate* unmanaged<nint, nint, void>)&ResetCursorRects,
+        ResetCursorRectsPointer,
         "v@:");
 
     // The help VoiceOver reads (VO-Shift-H): asked of the control's accessible object on every request,
@@ -217,7 +218,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("accessibilityHelp"),
-        (nint)(delegate* unmanaged<nint, nint, nint>)&AccessibilityHelp,
+        AccessibilityHelpPointer,
         "@@:");
 
     CocoaCanvasAccessibility.AddTo(created, superclass);
@@ -226,7 +227,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("acceptsFirstResponder"),
-        (nint)(delegate* unmanaged<nint, nint, byte>)&AcceptsFirstResponder,
+        AcceptsFirstResponderPointer,
         "c@:");
 
     // A click on a window in the background acts on the surface under it as well as bringing the
@@ -235,7 +236,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("acceptsFirstMouse:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, byte>)&AcceptsFirstMouse,
+        AcceptsFirstMousePointer,
         "c@:@");
 
     CocoaRuntime.objc_registerClassPair(created);
@@ -257,9 +258,16 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// which is what it did before this question existed and what keeps a container out of the way of
   /// the children it holds.
   /// </remarks>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
-  private static byte AcceptsFirstResponder(nint self, nint selector)
-      => CanvasOf(self) is { } canvas && !canvas._focusable ? (byte)0 : (byte)1;
+  [UnmanagedCallersOnly]
+  private static byte AcceptsFirstResponder(nint self, nint selector) {
+    try {
+      return CanvasOf(self) is { } canvas && !canvas._focusable ? (byte)0 : (byte)1;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 1;
+  }
 
   /// <summary>Where an event landed, in the view's own (flipped) coordinates.</summary>
   internal static Point LocationOf(nint view, nint theEvent) {
@@ -289,7 +297,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
 
   private static CocoaCanvasPeer? CanvasOf(nint self) => CocoaFocus.PeerOf(self) as CocoaCanvasPeer;
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnMouseDown(nint self, nint selector, nint theEvent) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -304,7 +312,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     }
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnMouseUp(nint self, nint selector, nint theEvent) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -319,7 +327,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     }
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnOtherMouseDown(nint self, nint selector, nint theEvent) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -334,7 +342,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     }
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnOtherMouseUp(nint self, nint selector, nint theEvent) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -359,7 +367,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
         _ => MouseButtons.None,
       };
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnMouseMoved(nint self, nint selector, nint theEvent) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -376,7 +384,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     }
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnMouseExited(nint self, nint selector, nint theEvent) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -390,7 +398,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     }
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnRightMouseDown(nint self, nint selector, nint theEvent) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -406,7 +414,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     }
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void OnScrollWheel(nint self, nint selector, nint theEvent) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -425,7 +433,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     }
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void KeyDownEvent(nint self, nint selector, nint theEvent) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -452,7 +460,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     }
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void KeyUpEvent(nint self, nint selector, nint theEvent) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -579,7 +587,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// of these too without having a peer behind it. <c>NSView</c>'s own implementation claims nothing,
   /// so overriding it without calling up loses no platform behaviour.
   /// </remarks>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void ResetCursorRects(nint self, nint selector) {
     try {
       var cursor = CocoaCursor.For(self);
@@ -594,15 +602,15 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   }
 
   /// <summary>Answers YES, so this view's coordinates run top-left down like the toolkit's.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static byte IsFlipped(nint self, nint selector) => 1;
 
   /// <summary>The activating click goes through to the surface (see the class setup).</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static byte AcceptsFirstMouse(nint self, nint selector, nint theEvent) => 1;
 
   /// <summary>AppKit's paint callback, dispatched to the canvas that owns the view.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static void DrawRect(nint self, nint selector, CocoaRuntime.CGRect dirty) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -727,7 +735,7 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   public void NotifyLiveRegion(string text, AutomationLiveSetting setting) => CocoaAccessibility.Announce(_view, text, setting);
 
   /// <summary><c>accessibilityHelp</c>: the control's help, else its description, as an autoreleased string; nil for none.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static nint AccessibilityHelp(nint self, nint selector) {
     try {
       using var held = CocoaLifetime.Hold();

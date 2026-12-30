@@ -39,7 +39,7 @@ internal sealed partial class GtkPopupPeer {
       _watchesFocus = true;
       unsafe {
         NativeMethods.g_signal_connect_data(
-            _window, "set-focus", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnPopupSetFocus, GCHandle.ToIntPtr(_selfHandle), 0, 0);
+            _window, "set-focus", OnPopupSetFocusPointer, GCHandle.ToIntPtr(_selfHandle), 0, 0);
       }
     }
 
@@ -82,10 +82,10 @@ internal sealed partial class GtkPopupPeer {
       var data = GCHandle.ToIntPtr(_selfHandle);
       unsafe {
         _ownerHandlers = (
-            NativeMethods.g_signal_connect_data(_owner, "set-focus", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnOwnerSetFocus, data, 0, 0),
-            NativeMethods.g_signal_connect_data(_owner, "key-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnOwnerKey, data, 0, 0),
-            NativeMethods.g_signal_connect_data(_owner, "key-release-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnOwnerKey, data, 0, 0),
-            NativeMethods.g_signal_connect_data(_owner, "focus-out-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnOwnerFocusOut, data, 0, 0));
+            NativeMethods.g_signal_connect_data(_owner, "set-focus", OnOwnerSetFocusPointer, data, 0, 0),
+            NativeMethods.g_signal_connect_data(_owner, "key-press-event", OnOwnerKeyPointer, data, 0, 0),
+            NativeMethods.g_signal_connect_data(_owner, "key-release-event", OnOwnerKeyPointer, data, 0, 0),
+            NativeMethods.g_signal_connect_data(_owner, "focus-out-event", OnOwnerFocusOutPointer, data, 0, 0));
       }
 
       var focused = NativeMethods.gtk_window_get_focus(_owner);
@@ -203,7 +203,7 @@ internal sealed partial class GtkPopupPeer {
   }
 
   [StructLayout(LayoutKind.Sequential)]
-  private struct GdkEventFocus {
+  private partial struct GdkEventFocus {
     public int Type;
     public nint Window;
     public sbyte SendEvent;
@@ -211,7 +211,7 @@ internal sealed partial class GtkPopupPeer {
   }
 
   [StructLayout(LayoutKind.Sequential)]
-  private struct GdkEventGrabBroken {
+  private partial struct GdkEventGrabBroken {
     public int Type;
     public nint Window;
     public sbyte SendEvent;

@@ -16,7 +16,7 @@ public interface IFeatureSupport {
 /// Asks whether a feature is present, as WinForms' <c>FeatureSupport</c>: a derived class answers
 /// <see cref="GetVersionPresent(object)"/> for the feature objects it publishes (<see cref="OSFeature"/>).
 /// </summary>
-public abstract class FeatureSupport : IFeatureSupport {
+public abstract partial class FeatureSupport : IFeatureSupport {
   /// <summary>Creates the feature query.</summary>
   protected FeatureSupport() { }
 
@@ -63,7 +63,7 @@ public abstract class FeatureSupport : IFeatureSupport {
 /// <see cref="Form.Opacity"/>, which every backend honours) and <see cref="Themes"/> (present while
 /// <see cref="Application.RenderWithVisualStyles"/>), each version 0.0.0.0 when present as in WinForms.
 /// </summary>
-public class OSFeature : FeatureSupport {
+public partial class OSFeature : FeatureSupport {
   /// <summary>Translucent top-level windows.</summary>
   public static readonly object LayeredWindows = new();
 

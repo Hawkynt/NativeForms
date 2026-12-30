@@ -17,7 +17,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// <c>DEVNAMES</c> block. The page's origin is the paper's corner: the job moves the drawing by the
 /// printer's unprintable offset (<c>PHYSICALOFFSETX/Y</c>).
 /// </remarks>
-internal sealed unsafe class Win32PrintSystem : IPrintSystem {
+internal sealed unsafe partial class Win32PrintSystem : IPrintSystem {
   /// <inheritdoc/>
   public IReadOnlyList<string> InstalledPrinters {
     get {
@@ -201,7 +201,7 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
   private static string Name(char[] names, int index, int length) {
     var entry = names.AsSpan(index * length, length);
     var end = entry.IndexOf('\0');
-    return new string(end < 0 ? entry : entry[..end]);
+    return (end < 0 ? entry : entry[..end]).ToString();
   }
 
   /// <inheritdoc/>
@@ -611,7 +611,7 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
 }
 
 /// <summary>One document on a printer device context: <c>StartDocW</c>, a <c>StartPage</c>/<c>EndPage</c> per page, <c>EndDoc</c> or <c>AbortDoc</c>.</summary>
-internal sealed unsafe class Win32PrintJob : IPrintJob {
+internal sealed unsafe partial class Win32PrintJob : IPrintJob {
   private readonly string _printer;
   private readonly byte[] _devMode;
   private nint _hdc;

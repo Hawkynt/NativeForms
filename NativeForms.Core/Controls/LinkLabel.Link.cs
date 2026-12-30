@@ -9,7 +9,7 @@ public partial class LinkLabel {
   /// <see cref="Length"/>, in text elements), the data it stands for, and its own enabled and visited
   /// state. The counterpart of <c>System.Windows.Forms.LinkLabel.Link</c>.
   /// </summary>
-  public sealed class Link {
+  public sealed partial class Link {
     private int _start;
     private int _length;
     private bool _enabled = true;
@@ -111,7 +111,7 @@ public partial class LinkLabel {
   /// one link over the whole text; adding a link to a label still holding only that one replaces it, as
   /// in Windows Forms. Links may not overlap.
   /// </summary>
-  public sealed class LinkCollection : ICollection<Link> {
+  public sealed partial class LinkCollection : ICollection<Link> {
     private readonly LinkLabel _owner;
 
     /// <summary>A view onto the links of <paramref name="owner"/>: it reads and changes the same links as <see cref="LinkLabel.Links"/>.</summary>

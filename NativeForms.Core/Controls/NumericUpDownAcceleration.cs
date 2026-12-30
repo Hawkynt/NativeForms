@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms;
 /// has been held for <see cref="Seconds"/>, each step moves the value by <see cref="Increment"/>
 /// instead of <see cref="NumericUpDown.Increment"/>.
 /// </summary>
-public sealed class NumericUpDownAcceleration {
+public sealed partial class NumericUpDownAcceleration {
   /// <summary>Creates an acceleration step.</summary>
   /// <exception cref="ArgumentOutOfRangeException"><paramref name="seconds"/> or <paramref name="increment"/> is negative.</exception>
   public NumericUpDownAcceleration(int seconds, decimal increment) {
@@ -41,7 +41,7 @@ public sealed class NumericUpDownAcceleration {
 /// The acceleration table of a <see cref="NumericUpDown"/>, kept sorted by
 /// <see cref="NumericUpDownAcceleration.Seconds"/>; also holds the state of the spin running through it.
 /// </summary>
-public sealed class NumericUpDownAccelerationCollection : ICollection<NumericUpDownAcceleration> {
+public sealed partial class NumericUpDownAccelerationCollection : ICollection<NumericUpDownAcceleration> {
   /// <summary>How long a pause between two repeated arrow keys ends a keyboard spin. The editor reports
   /// no key release, so a gap longer than any keyboard repeat delay stands in for it.</summary>
   private const long _KeyReleaseGapMs = 600;

@@ -649,7 +649,7 @@ partial class FastColoredTextBox {
 
   protected override bool ProcessKeyMessage(ref Message m) {
     if (m.Msg == WM_CHAR)
-      ProcessMnemonic(Convert.ToChar(m.WParam.ToInt32()));
+      ProcessMnemonic(Convert.ToChar(checked((int)m.WParam)));
 
     if (m.Msg is not (WM_KEYDOWN or WM_SYSKEYDOWN))
       return base.ProcessKeyMessage(ref m);

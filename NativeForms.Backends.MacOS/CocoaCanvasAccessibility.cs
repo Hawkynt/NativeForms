@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 namespace Hawkynt.NativeForms.Backends.MacOS;
 
 /// <summary>
@@ -9,10 +10,10 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// <c>isAccessibilitySelectorAllowed:</c> is what keeps a label or a panel from offering a press: AppKit lists an attribute
 /// or action for every selector the class implements unless that says no.
 /// </remarks>
-internal static unsafe class CocoaCanvasAccessibility {
+internal static unsafe partial class CocoaCanvasAccessibility {
   private static nint _press, _increment, _decrement, _value, _minimum, _maximum, _allowed;
-  private static delegate* unmanaged<nint, nint, nint> _inheritedValue;
-  private static delegate* unmanaged<nint, nint, nint, byte> _inheritedAllowed;
+  private static delegate* unmanaged[Cdecl]<nint, nint, nint> _inheritedValue;
+  private static delegate* unmanaged[Cdecl]<nint, nint, nint, byte> _inheritedAllowed;
 
   /// <summary>Adds the answers to the canvas class while it is built.</summary>
   internal static void AddTo(nint cls, nint superclass) {
@@ -23,21 +24,21 @@ internal static unsafe class CocoaCanvasAccessibility {
     _minimum = CocoaRuntime.sel_registerName("accessibilityMinValue");
     _maximum = CocoaRuntime.sel_registerName("accessibilityMaxValue");
     _allowed = CocoaRuntime.sel_registerName("isAccessibilitySelectorAllowed:");
-    _inheritedValue = (delegate* unmanaged<nint, nint, nint>)CocoaRuntime.class_getMethodImplementation(superclass, _value);
-    _inheritedAllowed = (delegate* unmanaged<nint, nint, nint, byte>)CocoaRuntime.class_getMethodImplementation(superclass, _allowed);
+    _inheritedValue = (delegate* unmanaged[Cdecl]<nint, nint, nint>)CocoaRuntime.class_getMethodImplementation(superclass, _value);
+    _inheritedAllowed = (delegate* unmanaged[Cdecl]<nint, nint, nint, byte>)CocoaRuntime.class_getMethodImplementation(superclass, _allowed);
 
     foreach (var selector in (ReadOnlySpan<nint>)[_value, _minimum, _maximum])
-      CocoaRuntime.class_addMethod(cls, selector, (nint)(delegate* unmanaged<nint, nint, nint>)&Value, "@@:");
+      CocoaRuntime.class_addMethod(cls, selector, ValuePointer, "@@:");
 
     foreach (var selector in (ReadOnlySpan<nint>)[_press, _increment, _decrement])
-      CocoaRuntime.class_addMethod(cls, selector, (nint)(delegate* unmanaged<nint, nint, byte>)&Perform, "c@:");
+      CocoaRuntime.class_addMethod(cls, selector, PerformPointer, "c@:");
 
-    CocoaRuntime.class_addMethod(cls, CocoaRuntime.sel_registerName("isAccessibilityEnabled"), (nint)(delegate* unmanaged<nint, nint, byte>)&Enabled, "c@:");
-    CocoaRuntime.class_addMethod(cls, _allowed, (nint)(delegate* unmanaged<nint, nint, nint, byte>)&Allowed, "c@::");
+    CocoaRuntime.class_addMethod(cls, CocoaRuntime.sel_registerName("isAccessibilityEnabled"), EnabledPointer, "c@:");
+    CocoaRuntime.class_addMethod(cls, _allowed, AllowedPointer, "c@::");
   }
 
   /// <summary><c>accessibilityValue</c>, and the least and greatest one of a range, as autoreleased objects.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static nint Value(nint self, nint selector) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -65,7 +66,7 @@ internal static unsafe class CocoaCanvasAccessibility {
     return default;
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static byte Enabled(nint self, nint selector) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -79,7 +80,7 @@ internal static unsafe class CocoaCanvasAccessibility {
   }
 
   /// <summary>The three actions; 1 when the control had something to do.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static byte Perform(nint self, nint selector) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -100,7 +101,7 @@ internal static unsafe class CocoaCanvasAccessibility {
     return default;
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static byte Allowed(nint self, nint selector, nint asked) {
     try {
       using var held = CocoaLifetime.Hold();

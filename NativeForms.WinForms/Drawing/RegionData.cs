@@ -229,7 +229,7 @@ internal sealed class RegionNode {
     }
   }
 
-  private static float Float(ReadOnlySpan<byte> data) => BinaryPrimitives.ReadSingleLittleEndian(data);
+  private static float Float(ReadOnlySpan<byte> data) => BitConverter.Int32BitsToSingle(BinaryPrimitives.ReadInt32LittleEndian(data));
 
   private static GraphicsPath? ReadPath(ReadOnlySpan<byte> data) {
     var count = BinaryPrimitives.ReadInt32LittleEndian(data[4..]);

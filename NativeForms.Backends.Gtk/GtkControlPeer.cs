@@ -17,7 +17,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// the buffer and drop it into that container's <c>GtkFixed</c>. The window peer creates its own
 /// widget eagerly and overrides the pieces that differ (title, sizing).
 /// </remarks>
-internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightToLeftLayoutPeer {
+internal abstract partial class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightToLeftLayoutPeer {
   /// <summary>The native widget handle, or 0 before the widget is created.</summary>
   protected nint _widget;
 
@@ -216,7 +216,7 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
       return;
 
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnSizeAllocate;
+      var callback = OnSizeAllocatePointer;
       NativeMethods.g_signal_connect_data(
           _widget, "size-allocate", callback, this.PinSelf(), 0, NativeMethods.G_CONNECT_AFTER);
     }
@@ -471,10 +471,7 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
       return;
 
     _scaleHookedWidget = _widget;
-    unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnScaleFactorNotify;
-      NativeMethods.g_signal_connect_data(_widget, "notify::scale-factor", callback, this.PinSelf(), 0, 0);
-    }
+    NativeMethods.g_signal_connect_data(_widget, "notify::scale-factor", OnScaleFactorNotifyPointer, this.PinSelf(), 0, 0);
   }
 
   /// <summary>Native "notify::scale-factor" handler, shaped as <c>void (GObject*, GParamSpec*, gpointer)</c>.</summary>
@@ -501,7 +498,7 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
 
     _realizeHooked = true;
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnWidgetGdkRealized;
+      var callback = OnWidgetGdkRealizedPointer;
       NativeMethods.g_signal_connect_data(_widget, "realize", callback, this.PinSelf(), 0, 0);
     }
   }
@@ -666,9 +663,9 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
     unsafe {
       var data = GCHandle.ToIntPtr(_selfHandle);
       NativeMethods.g_signal_connect_data(
-          widget, "focus-in-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnFocusInSignal, data, 0, 0);
+          widget, "focus-in-event", OnFocusInSignalPointer, data, 0, 0);
       NativeMethods.g_signal_connect_data(
-          widget, "focus-out-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnFocusOutSignal, data, 0, 0);
+          widget, "focus-out-event", OnFocusOutSignalPointer, data, 0, 0);
     }
   }
 
@@ -740,9 +737,9 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
 
     var data = this.PinSelf();
     NativeMethods.g_signal_connect_data(
-        widget, "key-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPressSignal, data, 0, 0);
+        widget, "key-press-event", OnKeyPressSignalPointer, data, 0, 0);
     NativeMethods.g_signal_connect_data(
-        widget, "key-release-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyReleaseSignal, data, 0, 0);
+        widget, "key-release-event", OnKeyReleaseSignalPointer, data, 0, 0);
   }
 
   /// <summary>
@@ -878,9 +875,9 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
     var data = this.PinSelf();
     unsafe {
       NativeMethods.g_signal_connect_data(
-          _widget, "motion-notify-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnPointerMotionSignal, data, 0, 0);
+          _widget, "motion-notify-event", OnPointerMotionSignalPointer, data, 0, 0);
       NativeMethods.g_signal_connect_data(
-          _widget, "leave-notify-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnPointerLeaveSignal, data, 0, 0);
+          _widget, "leave-notify-event", OnPointerLeaveSignalPointer, data, 0, 0);
     }
   }
 
@@ -909,9 +906,9 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
     var data = this.PinSelf();
     unsafe {
       NativeMethods.g_signal_connect_data(
-          _widget, "button-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnContextButtonPress, data, 0, 0);
+          _widget, "button-press-event", OnContextButtonPressPointer, data, 0, 0);
       NativeMethods.g_signal_connect_data(
-          _widget, "popup-menu", (nint)(delegate* unmanaged[Cdecl]<nint, nint, int>)&OnPopupMenuSignal, data, 0, 0);
+          _widget, "popup-menu", OnPopupMenuSignalPointer, data, 0, 0);
     }
   }
 

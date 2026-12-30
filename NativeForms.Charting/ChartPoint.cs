@@ -35,7 +35,7 @@ public partial class ChartPoint : ChartElement {
   public ChartPoint(double x, string yValues) {
     ArgumentNullException.ThrowIfNull(yValues);
     this.XValue = x;
-    var parts = yValues.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    var parts = TrimmedSplit.Split(yValues, ',');
     _yValues = parts.Length == 0 ? [0] : Array.ConvertAll(parts, static p => double.Parse(p, CultureInfo.InvariantCulture));
   }
 
@@ -186,7 +186,7 @@ public partial class ChartPoint : ChartElement {
   internal bool Hidden { get; set; }
 
   /// <inheritdoc/>
-  public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"{this.XValue}, {string.Join(";", _yValues)}");
+  public override string ToString() => Culture.Format(CultureInfo.InvariantCulture, $"{this.XValue}, {string.Join(";", _yValues)}");
 }
 
 /// <summary>

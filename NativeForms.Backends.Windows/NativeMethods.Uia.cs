@@ -70,7 +70,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary><c>UiaRect</c>: left, top, width and height in screen pixels.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct UiaRect {
+  internal partial struct UiaRect {
     internal double left;
     internal double top;
     internal double width;

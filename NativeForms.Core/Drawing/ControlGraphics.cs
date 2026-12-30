@@ -22,7 +22,7 @@ namespace Hawkynt.NativeForms.Drawing;
 /// over, so its drawing is dropped, as is any drawing on a control that is not realized.</para>
 /// <para>Dispose it when done: on Win32 it holds a device context until then.</para>
 /// </remarks>
-public sealed class ControlGraphics : IGraphics, IDisposable {
+public sealed partial class ControlGraphics : IGraphics, IDisposable {
   /// <summary>The drawing waiting to be replayed over each owner-drawn control, held weakly so a dropped control takes it along.</summary>
   private static readonly ConditionalWeakTable<OwnerDrawnControl, Overlay> _overlays = new();
 
@@ -99,7 +99,7 @@ public sealed class ControlGraphics : IGraphics, IDisposable {
   }
 
   /// <summary>One control's recorded drawing.</summary>
-  private sealed class Overlay {
+  private sealed partial class Overlay {
     public readonly PageRecording Page = new();
     public readonly PageRecording.Recorder Recorder;
 

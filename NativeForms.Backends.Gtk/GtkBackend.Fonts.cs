@@ -52,7 +52,7 @@ public sealed unsafe partial class GtkBackend {
 
   /// <summary><c>FcFontSet</c>: how many patterns there are, how many fit, and the patterns.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  private struct FontSet {
+  private partial struct FontSet {
     public int Count;
     public int Capacity;
     public nint* Patterns;

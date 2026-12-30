@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// dialog). Counting the callbacks says exactly when nothing of AppKit is left below.
 /// Used on the UI thread only.
 /// </remarks>
-internal sealed class CocoaReleaseQueue(Action<nint> release) {
+internal sealed partial class CocoaReleaseQueue(Action<nint> release) {
   private readonly List<nint> _waiting = [];
   private int _held;
   private bool _draining;

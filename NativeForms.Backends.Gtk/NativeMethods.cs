@@ -4,7 +4,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 
 /// <summary>
 /// The complete set of GTK 3, GObject and GLib entry points this backend needs, bound with
-/// source-generated <see cref="LibraryImportAttribute"/> stubs so nothing is marshalled by
+/// source-generated <c>[LibraryImport]</c> stubs so nothing is marshalled by
 /// reflection at runtime — keeping the assembly trim- and NativeAOT-safe. All widget and
 /// <c>gpointer</c> handles are represented as <see cref="nint"/>; GTK strings are UTF-8.
 /// </summary>
@@ -200,7 +200,7 @@ internal static partial class NativeMethods {
   /// struct (eight <c>gint</c>s, two <c>gdouble</c>s, one <c>GdkGravity</c>).
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GdkGeometry {
+  internal partial struct GdkGeometry {
     /// <summary>The smallest width the user can resize to.</summary>
     public int MinWidth;
 
@@ -391,7 +391,7 @@ internal static partial class NativeMethods {
 
   /// <summary>A row cursor into a <c>GtkTreeModel</c>; opaque, but fixed-size and blittable.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GtkTreeIter {
+  internal partial struct GtkTreeIter {
     /// <summary>The model's stamp, used to detect a stale iterator.</summary>
     internal int stamp;
 
@@ -875,7 +875,7 @@ internal static partial class NativeMethods {
   /// and be passed by reference.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GtkTextIter {
+  internal partial struct GtkTextIter {
     private nint _dummy1, _dummy2;
     private int _dummy3, _dummy4, _dummy5, _dummy6, _dummy7, _dummy8;
     private nint _dummy9, _dummy10;

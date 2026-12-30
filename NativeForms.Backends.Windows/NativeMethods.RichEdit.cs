@@ -67,7 +67,7 @@ internal static partial class NativeMethods {
 
   /// <summary>Parameters for <see cref="EM_SETTEXTEX"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct SETTEXTEX {
+  internal partial struct SETTEXTEX {
     /// <summary>One of the <c>ST_*</c> options.</summary>
     public uint flags;
 
@@ -157,7 +157,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The common header every <see cref="WM_NOTIFY"/> notification starts with.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct NMHDR {
+  internal partial struct NMHDR {
     /// <summary>The HWND of the control sending the notification.</summary>
     public nint hwndFrom;
 
@@ -170,7 +170,7 @@ internal static partial class NativeMethods {
 
   /// <summary>A half-open character range (<c>cpMax</c> exclusive), rich edit's selection unit.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct CHARRANGE {
+  internal partial struct CHARRANGE {
     /// <summary>The first character of the range.</summary>
     public int cpMin;
 
@@ -180,7 +180,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The <c>EN_LINK</c> notification payload: which mouse message hit which character range.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct ENLINK {
+  internal partial struct ENLINK {
     /// <summary>The common notification header.</summary>
     public NMHDR nmhdr;
 
@@ -199,7 +199,7 @@ internal static partial class NativeMethods {
 
   /// <summary>Names a character range and receives its text (<see cref="EM_GETTEXTRANGE"/>).</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct TEXTRANGE {
+  internal partial struct TEXTRANGE {
     /// <summary>The range to copy.</summary>
     public CHARRANGE chrg;
 
@@ -209,7 +209,7 @@ internal static partial class NativeMethods {
 
   /// <summary>Drives <see cref="EM_STREAMIN"/>/<see cref="EM_STREAMOUT"/> through a callback.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct EDITSTREAM {
+  internal partial struct EDITSTREAM {
     /// <summary>Opaque caller state handed to every callback invocation (here: a <c>GCHandle</c>).</summary>
     public nint dwCookie;
 
@@ -225,7 +225,7 @@ internal static partial class NativeMethods {
   /// <see cref="dwMask"/> bit is set participate; the rest are ignored by the control.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal unsafe struct CHARFORMAT2W {
+  internal unsafe partial struct CHARFORMAT2W {
     /// <summary>Size of this structure, in bytes; identifies the CHARFORMAT2 revision.</summary>
     public uint cbSize;
 
@@ -292,7 +292,7 @@ internal static partial class NativeMethods {
   /// <see cref="dwMask"/> bit is set participate.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal unsafe struct PARAFORMAT2 {
+  internal unsafe partial struct PARAFORMAT2 {
     /// <summary>Size of this structure, in bytes; identifies the PARAFORMAT2 revision.</summary>
     public uint cbSize;
 

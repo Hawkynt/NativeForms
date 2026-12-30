@@ -53,7 +53,7 @@ internal sealed class WinFormsDataGridAccessibilityTests {
     Assert.That(row.Bounds.Contains(links[1].Bounds) && links[0].Bounds.Y >= row.GetChild(0)!.Bounds.Bottom, Is.True, $"{row.Bounds} {links[0].Bounds} {links[1].Bounds}");
     Assert.That((links[0].Navigate(AccessibleNavigation.Next), links[1].Navigate(AccessibleNavigation.Previous)), Is.EqualTo((links[1], links[0])));
 
-    var middle = links[1].Bounds.Location + links[1].Bounds.Size / 2;
+    var middle = links[1].Bounds.Location + new Size(links[1].Bounds.Width / 2, links[1].Bounds.Height / 2);
     Assert.That(grid.AccessibilityObject.HitTest(middle.X, middle.Y), Is.SameAs(links[1]));
     var cell = row.GetChild(1)!;
     Assert.That(grid.AccessibilityObject.HitTest(cell.Bounds.X + 2, cell.Bounds.Y + 2), Is.SameAs(cell));

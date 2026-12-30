@@ -39,7 +39,7 @@ internal enum MarqueeCombine {
 /// allocate through the whole gesture.
 /// </para>
 /// </remarks>
-internal sealed class MarqueeDrag : IDisposable {
+internal sealed partial class MarqueeDrag : IDisposable {
   /// <summary>
   /// How far the pointer must travel before a press counts as a band rather than a click. Without
   /// it every click would sweep a zero-sized band and rewrite the selection the click just made.

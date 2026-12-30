@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms;
 /// drop-down button that opens the very same <see cref="Items"/> as a popup menu, exactly as Office
 /// does.
 /// </summary>
-public class RibbonGroup {
+public partial class RibbonGroup {
   private int _cachedCaptionWidth = -1;
 
   /// <summary>Creates an untitled group.</summary>
@@ -124,7 +124,7 @@ public class RibbonGroup {
 }
 
 /// <summary>The ordered set of groups owned by a <see cref="RibbonTab"/>.</summary>
-public sealed class RibbonGroupCollection : IReadOnlyList<RibbonGroup> {
+public sealed partial class RibbonGroupCollection : IReadOnlyList<RibbonGroup> {
   private readonly RibbonTab _owner;
   private readonly List<RibbonGroup> _groups = [];
 

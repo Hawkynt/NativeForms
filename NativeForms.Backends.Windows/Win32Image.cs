@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// byte order so <c>AlphaBlend</c> can composite it with correct per-pixel alpha. The handle is owned by
 /// this instance and released on <see cref="Dispose"/>.
 /// </summary>
-internal sealed unsafe class Win32Image : IImage {
+internal sealed unsafe partial class Win32Image : IImage {
   private nint _bitmap;
 
   /// <summary>Creates the DIB section and fills it with premultiplied pixels from <paramref name="argb"/>.</summary>

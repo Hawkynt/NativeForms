@@ -154,7 +154,7 @@ public sealed partial class GtkBackend {
 
   /// <summary>One entry of the array <c>gdk_keymap_get_entries_for_keyval</c> fills.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  private struct GdkKeymapKey {
+  private partial struct GdkKeymapKey {
     public uint Keycode;
     public int Group;
     public int Level;

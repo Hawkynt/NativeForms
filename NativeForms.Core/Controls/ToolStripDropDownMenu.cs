@@ -43,5 +43,5 @@ public class ToolStripDropDownMenu : ToolStripDropDown {
   /// <summary>A menu drop-down creates a <see cref="ToolStripMenuItem"/>, or a <see cref="ToolStripSeparator"/> for the text <c>"-"</c>, as in Windows Forms.</summary>
   /// <inheritdoc/>
   protected internal override ToolStripItem CreateDefaultItem(string? text, IImage? image, EventHandler? onClick)
-    => IToolStrip.CreateMenuItem(text, image, onClick);
+    => ToolStripItemFactory.CreateMenuItem(text, image, onClick);
 }

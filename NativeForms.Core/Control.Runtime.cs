@@ -506,7 +506,7 @@ public abstract partial class Control {
     if (cancellationToken.IsCancellationRequested)
       return Task.FromCanceled<T>(cancellationToken);
 
-    var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+    var completion = new TaskCompletionSource<T>(LoopWait.Options);
     this.ResolveInvokeBackend().Post(async () => {
       if (cancellationToken.IsCancellationRequested) {
         completion.TrySetCanceled(cancellationToken);
@@ -561,7 +561,7 @@ public abstract partial class Control {
   }
 
   /// <summary>The <see cref="IAsyncResult"/> of <see cref="BeginInvoke(Action)"/>: completes when the posted work ran.</summary>
-  internal sealed class InvokeResult(Action action) : IAsyncResult {
+  internal sealed partial class InvokeResult(Action action) : IAsyncResult {
     private ManualResetEvent? _done;
     private volatile bool _completed;
 

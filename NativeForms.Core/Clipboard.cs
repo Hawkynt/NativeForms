@@ -1,5 +1,7 @@
 using System.Collections.Specialized;
+#if NET9_0_OR_GREATER
 using System.Reflection.Metadata;
+#endif
 using System.Runtime.InteropServices;
 using System.Text;
 using Hawkynt.NativeForms.Backends;
@@ -189,8 +191,10 @@ public static class Clipboard {
     return false;
   }
 
+#if NET9_0_OR_GREATER
   /// <summary>As <see cref="TryGetData{T}(string, out T)"/>; nothing is deserialized, so <paramref name="resolver"/> is not asked.</summary>
   public static bool TryGetData<T>(string format, Func<TypeName, Type?> resolver, out T data) => TryGetData(format, out data);
+#endif
 
   /// <summary>
   /// Places <paramref name="data"/> on the clipboard: an <see cref="IDataObject"/> with every format it holds, a string as

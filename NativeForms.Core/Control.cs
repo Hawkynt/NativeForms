@@ -106,7 +106,7 @@ public abstract partial class Control : IWin32Window {
   /// fall back to the ambient value inherited from the <see cref="Parent"/> chain and finally to
   /// the theme, exactly like the Windows Forms ambient properties.
   /// </summary>
-  private sealed class AppearanceState {
+  private sealed partial class AppearanceState {
     /// <summary>The explicitly set font, or <see langword="null"/> for ambient.</summary>
     public Font? Font;
 
@@ -161,7 +161,7 @@ public abstract partial class Control : IWin32Window {
   }
 
   /// <summary>One <see cref="AttachedProperty{T}"/> value: the property is the key.</summary>
-  internal struct AttachedValue {
+  internal partial struct AttachedValue {
     public object Key;
     public object? Value;
   }
@@ -2094,7 +2094,7 @@ public abstract partial class Control : IWin32Window {
   /// ever hovers pays a single null reference rather than two delegate slots — the same shape the
   /// appearance state uses.
   /// </summary>
-  private sealed class PointerRelay {
+  private sealed partial class PointerRelay {
     public EventHandler<MouseEventArgs>? Move;
     public EventHandler? Leave;
     public EventHandler? Enter;

@@ -11,11 +11,11 @@ namespace Hawkynt.NativeForms.Tests;
 /// <see cref="IDropTarget"/> on every control, and <see cref="DragDropEffects.Scroll"/>.
 /// </summary>
 [TestFixture]
-internal sealed class DataObjectTests {
+internal sealed partial class DataObjectTests {
   private sealed class Payload;
 
   /// <summary>An <see cref="IDataObject"/> that implements only the four members it must.</summary>
-  private sealed class MinimalData : IDataObject {
+  private sealed partial class MinimalData : IDataObject {
     private readonly Dictionary<string, object> _store = new(StringComparer.OrdinalIgnoreCase);
 
     public object? GetData(string format) => _store.GetValueOrDefault(format);
@@ -151,8 +151,10 @@ internal sealed class DataObjectTests {
       Assert.That(read, Is.SameAs(payload));
       Assert.That(data.TryGetData(out int number), Is.True);
       Assert.That(number, Is.EqualTo(42));
+#if NET9_0_OR_GREATER
       Assert.That(data.TryGetData("cats", _ => null, false, out Payload? resolved), Is.True);
       Assert.That(resolved, Is.SameAs(payload));
+#endif
     });
   }
 
@@ -273,14 +275,18 @@ internal sealed class DataObjectTests {
     var byType = typed.TryGetData(out Uri? uri);
     var byFormat = typed.TryGetData(DataFormats.Text, out string? text);
     var converted = typed.TryGetData(DataFormats.UnicodeText, true, out string? unicode);
+#if NET9_0_OR_GREATER
     var resolved = typed.TryGetData(DataFormats.Text, static _ => null, false, out string? viaResolver);
+#endif
     var wrongType = typed.TryGetData(DataFormats.Text, out Uri? _);
 
     Assert.Multiple(() => {
       Assert.That(byType && uri == new Uri("https://example.org/"), Is.True);
       Assert.That(byFormat && text == "cat", Is.True);
       Assert.That(converted && unicode == "cat", Is.True, "autoConvert finds text under its other names");
+#if NET9_0_OR_GREATER
       Assert.That(resolved && viaResolver == "cat", Is.True);
+#endif
       Assert.That(wrongType, Is.False);
     });
   }

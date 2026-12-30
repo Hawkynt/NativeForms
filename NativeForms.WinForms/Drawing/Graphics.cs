@@ -1,6 +1,8 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+#if !NETFRAMEWORK // named for every file there
 using Font = Hawkynt.NativeForms.Drawing.Font;
+#endif
 
 namespace Hawkynt.NativeForms.WinForms.Drawing;
 

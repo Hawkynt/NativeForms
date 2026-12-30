@@ -75,13 +75,13 @@ internal static unsafe partial class NativeMethods {
   internal const int PBST_PAUSED = 3;
 
   [StructLayout(LayoutKind.Sequential, Pack = 1)]
-  internal struct TASKDIALOG_BUTTON {
+  internal partial struct TASKDIALOG_BUTTON {
     internal int nButtonID;
     internal char* pszButtonText;
   }
 
   [StructLayout(LayoutKind.Sequential, Pack = 1)]
-  internal struct TASKDIALOGCONFIG {
+  internal partial struct TASKDIALOGCONFIG {
     internal uint cbSize;
     internal nint hwndParent;
     internal nint hInstance;
@@ -103,7 +103,7 @@ internal static unsafe partial class NativeMethods {
     internal char* pszCollapsedControlText;
     internal nint footerIcon;
     internal char* pszFooter;
-    internal delegate* unmanaged<nint, uint, nint, nint, nint, int> pfCallback;
+    internal nint pfCallback; // no function pointer: .NET Framework does not keep the layout of a structure that holds one
     internal nint lpCallbackData;
     internal uint cxWidth;
   }

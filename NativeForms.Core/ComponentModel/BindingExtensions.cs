@@ -32,7 +32,7 @@ namespace Hawkynt.NativeForms.ComponentModel;
 /// displayed is entirely the callback's choice, so any control can surface it.
 /// </para>
 /// </remarks>
-public static class BindingExtensions {
+public static partial class BindingExtensions {
   /// <summary>
   /// Binds a source property to this control through a plain value setter (which typically closes
   /// over the control). Supports <see cref="BindingMode.OneWay"/> and <see cref="BindingMode.OneTime"/>;
@@ -216,7 +216,7 @@ public static class BindingExtensions {
   }
 
   /// <summary>Re-makes a binding whenever the control's data context changes.</summary>
-  private sealed class DataContextBinding<TControl, TSource> : IDisposable
+  private sealed partial class DataContextBinding<TControl, TSource> : IDisposable
       where TControl : Control
       where TSource : class {
     private readonly TControl _target;

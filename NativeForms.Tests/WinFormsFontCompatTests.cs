@@ -2,8 +2,10 @@ using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Tests.Fakes;
 using Hawkynt.NativeForms.WinForms;
+#if !NETFRAMEWORK // there for every file
 using Font = Hawkynt.NativeForms.Drawing.Font;
 using FontStyle = Hawkynt.NativeForms.Drawing.FontStyle;
+#endif
 using G = Hawkynt.NativeForms.WinForms.Drawing;
 
 namespace Hawkynt.NativeForms.Tests;

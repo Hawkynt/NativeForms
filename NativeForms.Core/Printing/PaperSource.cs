@@ -40,5 +40,5 @@ public sealed class PaperSource {
   internal PaperSource Clone() => new(this.RawKind, _name);
 
   /// <inheritdoc/>
-  public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"[PaperSource {_name} Kind={this.Kind}]");
+  public override string ToString() => Culture.Format(CultureInfo.InvariantCulture, $"[PaperSource {_name} Kind={this.Kind}]");
 }
