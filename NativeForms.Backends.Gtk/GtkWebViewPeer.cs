@@ -68,6 +68,9 @@ internal sealed unsafe partial class GtkWebViewPeer : GtkControlPeer, IWebViewPe
   /// <inheritdoc />
   private protected override bool OffersKeys => false;
 
+  /// <inheritdoc />
+  private protected override bool WearsTheme => false;
+
   /// <inheritdoc/>
   protected override nint CreateWidget() => GtkWebKit.web_view_new();
 

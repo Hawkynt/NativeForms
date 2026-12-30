@@ -2716,13 +2716,16 @@ public abstract partial class Control : IWin32Window {
 
   /// <summary>
   /// The colour pair pushed into the peer: the ambient one, and — only on a native widget while an
-  /// application theme is set — the theme's colours in place of the unset halves. With the backend's own
-  /// theme both halves stay empty when unset, so the widget keeps the system's look exactly.
+  /// application theme is set, where the backend cannot dress the widget in it — the theme's colours in
+  /// place of the unset halves. With the backend's own theme both halves stay empty when unset, so the
+  /// widget keeps the system's look exactly.
   /// </summary>
-  private (Color Fore, Color Back) GetPeerColors() {
+  private (Color Fore, Color Back) GetPeerColors(IControlPeer peer) {
     var fore = this.GetAmbientForeColor();
     var back = this.GetAmbientBackColor();
-    if ((this.InheritedThemeOverride ?? Application.Theme) is not { } theme || !this.IsNativeWidget)
+    // While a control is being realized, only the peer tells: a button learns that it is native later.
+    var theme = this.IsNativeWidget || peer is not ICanvasPeer ? this.InheritedThemeOverride ?? Application.Theme : null;
+    if (peer.SetTheme(theme) || theme is null)
       return (fore, back);
 
     if (fore.IsEmpty)
@@ -2802,7 +2805,7 @@ public abstract partial class Control : IWin32Window {
   /// </summary>
   private void PushAmbientColors() {
     if (_peer is { } peer) {
-      var (fore, back) = this.GetPeerColors();
+      var (fore, back) = this.GetPeerColors(peer);
       peer.SetColors(fore, back);
     }
 
@@ -3624,7 +3627,7 @@ public abstract partial class Control : IWin32Window {
     if ((this.GetAmbientFont() ?? Application.DefaultFontOverride) is { } font)
       peer.SetFont(font);
 
-    var (foreColor, backColor) = this.GetPeerColors();
+    var (foreColor, backColor) = this.GetPeerColors(peer);
     if (!foreColor.IsEmpty || !backColor.IsEmpty)
       peer.SetColors(foreColor, backColor);
 

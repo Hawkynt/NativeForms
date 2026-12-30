@@ -631,6 +631,15 @@ built with `drawsBackground` off on purpose; and a button's title colour is not 
 own the font and the mnemonic too. This is implemented but not witnessed: the gallery sets no font or
 colour on a native widget, so nothing in the probe's shots or its census would change if it regressed.
 
+**A theme of the application on native widgets.** `IControlPeer.SetTheme` hands the theme (`Application.Theme`, or the
+nearest `ThemeOverride`) to the widget. GTK's answer that they wear it: a GTK theme draws most faces as an image over the
+background colour, and the parts inside a widget have rules of their own, so colours alone left light buttons, text views
+and lists on a dark form (#1198). `GtkWidgetTheme` turns the theme's colours into one style sheet for the process, once per
+set of colours, and a widget wears it by a style class; without a theme it has none and looks as the desktop says. No
+setting of the desktop is touched, and GTK's own dialogs keep the desktop's look. The other backends answer no and get the
+theme's colours through `SetColors`: on Win32 a themed push button, check box, radio button and group box draw their own
+text and face, and macOS switches the light or dark appearance of the whole application instead.
+
 A rounded rectangle is round here too. It was square until now — the two calls forwarded to their
 square siblings, which is why the toggle switch's pill, the toast, the info bar and the progress tiles
 photographed with corners the other two backends do not draw. CoreGraphics has no rounded-rectangle

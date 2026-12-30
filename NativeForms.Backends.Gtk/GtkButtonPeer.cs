@@ -78,6 +78,9 @@ internal sealed partial class GtkButtonPeer : GtkControlPeer, IButtonPeer {
   private protected override bool ClicksOnSpace => true;
 
   /// <inheritdoc />
+  private protected override bool ShowsBackColor => false;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() {
     var button = NativeMethods.gtk_button_new_with_label(_text);
     ApplyFit(button);

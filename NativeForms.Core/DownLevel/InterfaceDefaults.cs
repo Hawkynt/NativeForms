@@ -86,6 +86,8 @@ internal static class InterfaceDefaults {
 
   internal static void IControlPeer_SetAccessibleInfo(IControlPeer @this, string? name, string? description, AccessibleRole role) { }
 
+  internal static bool IControlPeer_SetTheme(IControlPeer @this, ITheme? theme) => false;
+
   internal static void IControlPeer_AttachAccessible(IControlPeer @this, Control owner) { }
 
   internal static void IControlPeer_NotifyAccessible(IControlPeer @this, AccessibleEvent kind, AccessibleObject element) { }

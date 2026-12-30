@@ -326,6 +326,10 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
         explicit or inherited colours win; nothing is pushed under the backend's own theme; a
         run-time switch re-applies. Pinned by `NativeThemeColorTests`, and on Win32 through the
         `WM_CTLCOLOREDIT` round trip by `Win32NativeThemeColorTests`.
+  - [x] GTK widgets wear the application's theme (#1198): faces, check and radio glyphs, the parts of a combo box and its
+        open list, editors, lists, group boxes, sliders, bars and links, whatever the desktop's theme draws; for
+        `Application.Theme` and `ThemeOverride`, at run time too, and a control's own colours win. The desktop's settings and
+        GTK's own dialogs stay as they are. `GtkWidgetThemeTests`, `NativeThemeColorTests`
 - [x] Reduced motion: `SystemInformation.ClientAreaAnimation` (Win32 `SPI_GETCLIENTAREAANIMATION`, GTK
       `gtk-enable-animations`, macOS `accessibilityDisplayShouldReduceMotion`) via the default-implemented
       `IPlatformBackend.ClientAreaAnimation`; true when unknown or before any backend is registered (#84)

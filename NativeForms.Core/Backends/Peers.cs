@@ -53,6 +53,17 @@ public interface IControlPeer : IDisposable {
   void SetColors(Color foreColor, Color backColor);
 
   /// <summary>
+  /// Dresses the widget in a theme the application set, or gives it the desktop's look back for <see langword="null"/>.
+  /// </summary>
+  /// <returns>Whether the widget wears it: then <see cref="SetColors"/> gets only the colours the application gave the
+  /// control. A backend that answers <see langword="false"/> (the default) gets the theme's colours there instead.</returns>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  bool SetTheme(Drawing.ITheme? theme) => false;
+#else
+  bool SetTheme(Drawing.ITheme? theme);
+#endif
+
+  /// <summary>
   /// Sets the pointer shape shown over the widget. Win32 resolves it in the <c>WM_SETCURSOR</c>
   /// handler; GTK sets the GDK window's cursor once that window exists.
   /// </summary>

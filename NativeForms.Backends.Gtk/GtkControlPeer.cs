@@ -72,6 +72,9 @@ internal abstract partial class GtkControlPeer : IControlPeer, ISpaceClickPeer, 
   /// <summary>Buffered background color; <see cref="Color.Empty"/> while the theme color applies.</summary>
   private Color _backColor;
 
+  /// <summary>The style class of the application's theme (<see cref="GtkWidgetTheme"/>), or <see langword="null"/> for the desktop's look.</summary>
+  private string? _themeClass;
+
   /// <summary>Buffered cursor, or null for the default pointer.</summary>
   private Cursor? _cursor;
 
@@ -342,6 +345,27 @@ internal abstract partial class GtkControlPeer : IControlPeer, ISpaceClickPeer, 
       this.ApplyCursor();
   }
 
+  /// <inheritdoc />
+  public bool SetTheme(ITheme? theme) {
+    if (!this.WearsTheme)
+      return false;
+
+    var name = theme is null ? null : GtkWidgetTheme.ClassOf(theme);
+    if (name == _themeClass)
+      return true;
+
+    if (_widget != 0)
+      this.ApplyThemeClass(_themeClass, name);
+    _themeClass = name;
+    return true;
+  }
+
+  /// <summary>Whether the peer is a widget GTK draws, which a theme of the application can dress.</summary>
+  private protected virtual bool WearsTheme => true;
+
+  /// <summary>Swaps the style class of <see cref="GtkWidgetTheme"/> on the widget, or on the part of it that GTK draws.</summary>
+  private protected virtual void ApplyThemeClass(string? old, string? name) => GtkWidgetTheme.Apply(_widget, old, name);
+
   /// <summary>Pushes the buffered font override onto the live widget.</summary>
   private void ApplyFont() {
     if (_font is not { } font)
@@ -352,6 +376,9 @@ internal abstract partial class GtkControlPeer : IControlPeer, ISpaceClickPeer, 
     NativeMethods.pango_font_description_free(description);
   }
 
+  /// <summary>Whether a background colour reaches the widget; a push button keeps its face (#1197).</summary>
+  private protected virtual bool ShowsBackColor => true;
+
   /// <summary>Pushes the buffered color overrides onto the live widget (empty clears an override).</summary>
   private void ApplyColors() {
     if (_foreColor.IsEmpty)
@@ -359,7 +386,7 @@ internal abstract partial class GtkControlPeer : IControlPeer, ISpaceClickPeer, 
     else
       NativeMethods.gtk_widget_override_color(_widget, NativeMethods.GTK_STATE_FLAG_NORMAL, ToRgba(_foreColor));
 
-    if (_backColor.IsEmpty)
+    if (_backColor.IsEmpty || !this.ShowsBackColor)
       NativeMethods.gtk_widget_override_background_color(_widget, NativeMethods.GTK_STATE_FLAG_NORMAL, 0);
     else
       NativeMethods.gtk_widget_override_background_color(_widget, NativeMethods.GTK_STATE_FLAG_NORMAL, ToRgba(_backColor));
@@ -631,6 +658,9 @@ internal abstract partial class GtkControlPeer : IControlPeer, ISpaceClickPeer, 
     NativeMethods.gtk_widget_set_sensitive(_widget, Bool(_enabled));
     if (_layoutRtl)
       this.ApplyDirection();
+
+    if (_themeClass is { } theme)
+      this.ApplyThemeClass(null, theme);
 
     this.ApplyFont();
     if (!_foreColor.IsEmpty || !_backColor.IsEmpty)

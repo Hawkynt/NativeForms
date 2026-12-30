@@ -77,6 +77,14 @@ internal sealed partial class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
     => NativeMethods.gtk_container_forall(container, OnChildPointer, found);
 
   /// <inheritdoc />
+  /// <remarks>The list is a window of its own, which only the accessible object of the combo box leads to.</remarks>
+  private protected override void ApplyThemeClass(string? old, string? name) {
+    base.ApplyThemeClass(old, name);
+    if (NativeMethods.gtk_combo_box_get_popup_accessible(_widget) is var popup and not 0)
+      GtkWidgetTheme.Apply(NativeMethods.gtk_accessible_get_widget(popup), old, name);
+  }
+
+  /// <inheritdoc />
   protected override void ApplyText(string text) { }
 
   /// <inheritdoc />

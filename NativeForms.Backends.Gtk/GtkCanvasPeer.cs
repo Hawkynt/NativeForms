@@ -72,6 +72,9 @@ internal partial class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSou
   private protected override bool OffersKeys => false;
 
   /// <inheritdoc />
+  private protected override bool WearsTheme => false;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() {
     // A GtkFixed rather than a GtkDrawingArea: same "draw" signal, but it can also host native
     // children. GtkFixed is window-less by default, so give it its own GDK window (before
