@@ -27,11 +27,11 @@ in its baseline (52 samples counted). A test keeps the statuses from getting wor
 
 | Status | Types | Members | Uses |
 | --- | ---: | ---: | ---: |
-| mapped | 1,144 | 10,691 | 125,716 |
+| mapped | 1,144 | 10,695 | 125,716 |
 | rewritten | 8 | 669 | 2,754 |
 | out of scope | 135 | 1,502 | 121 |
 | missing | 0 | 0 | 0 |
-| **all** | 1,287 | 12,862 | 128,591 |
+| **all** | 1,287 | 12,866 | 128,591 |
 
 The rewritten uses include 18 of properties that are not mapped, read to call a method a mapping row rewrites (`DataGrid.TableStyles.Add`).
 
@@ -322,7 +322,7 @@ Mapped (6): every member
 
 mapped
 
-Mapped (166): every member; used: `A` (16), `AliceBlue` (7), `Aqua` (1), `B` (26), `Black` (204), `Blue` (14), `CornflowerBlue` (1), `DarkBlue` (1), `DarkGray` (12), `DarkGreen` (9), `DarkKhaki` (4), `DarkOrange` (1), `DarkRed` (4), `DarkSeaGreen` (1), `DarkTurquoise` (1), `DimGray` (5), `DodgerBlue` (10), `Empty` (35), `Equals(Color)` (3), `Firebrick` (1), `ForestGreen` (7), `FromArgb(int)` (13), `FromArgb(int, Color)` (67), `FromArgb(int, int, int)` (622), `FromArgb(int, int, int, int)` (1,539), `FromKnownColor(KnownColor)` (1), `FromName(string)` (77), `Fuchsia` (3), `G` (26), `Gainsboro` (26), `Gold` (21), `Goldenrod` (1), `Gray` (57), `Green` (11), `IndianRed` (3), `Indigo` (1), `IsEmpty` (9), `IsKnownColor` (1), `IsSystemColor` (1), `Khaki` (2), `LightBlue` (3), `LightGray` (4), `LightPink` (3), `LightSkyBlue` (3), `LightSteelBlue` (4), `Lime` (4), `LimeGreen` (6), `Magenta` (96), `Maroon` (7), `MediumPurple` (2), `MidnightBlue` (1), `Name` (2), `Navy` (3), `OldLace` (50), `Orange` (5), `OrangeRed` (10), `PaleGoldenrod` (4), `PaleGreen` (2), `PaleTurquoise` (1), `PaleVioletRed` (1), `Pink` (2), `PowderBlue` (2), `Purple` (2), `R` (26), `Red` (51), `SeaGreen` (1), `Silver` (21), `SkyBlue` (1), `SlateGray` (1), `Tan` (1), `Teal` (9), `ToArgb()` (46), `Tomato` (1), `Transparent` (521), `White` (440), `WhiteSmoke` (73), `Yellow` (4), `op_Equality(Color, Color)` (17), `op_Inequality(Color, Color)` (13)
+Mapped (170): every member; used: `A` (16), `AliceBlue` (7), `Aqua` (1), `B` (26), `Black` (204), `Blue` (14), `CornflowerBlue` (1), `DarkBlue` (1), `DarkGray` (12), `DarkGreen` (9), `DarkKhaki` (4), `DarkOrange` (1), `DarkRed` (4), `DarkSeaGreen` (1), `DarkTurquoise` (1), `DimGray` (5), `DodgerBlue` (10), `Empty` (35), `Equals(Color)` (3), `Firebrick` (1), `ForestGreen` (7), `FromArgb(int)` (13), `FromArgb(int, Color)` (67), `FromArgb(int, int, int)` (622), `FromArgb(int, int, int, int)` (1,539), `FromKnownColor(KnownColor)` (1), `FromName(string)` (77), `Fuchsia` (3), `G` (26), `Gainsboro` (26), `Gold` (21), `Goldenrod` (1), `Gray` (57), `Green` (11), `IndianRed` (3), `Indigo` (1), `IsEmpty` (9), `IsKnownColor` (1), `IsSystemColor` (1), `Khaki` (2), `LightBlue` (3), `LightGray` (4), `LightPink` (3), `LightSkyBlue` (3), `LightSteelBlue` (4), `Lime` (4), `LimeGreen` (6), `Magenta` (96), `Maroon` (7), `MediumPurple` (2), `MidnightBlue` (1), `Name` (2), `Navy` (3), `OldLace` (50), `Orange` (5), `OrangeRed` (10), `PaleGoldenrod` (4), `PaleGreen` (2), `PaleTurquoise` (1), `PaleVioletRed` (1), `Pink` (2), `PowderBlue` (2), `Purple` (2), `R` (26), `Red` (51), `SeaGreen` (1), `Silver` (21), `SkyBlue` (1), `SlateGray` (1), `Tan` (1), `Teal` (9), `ToArgb()` (46), `Tomato` (1), `Transparent` (521), `White` (440), `WhiteSmoke` (73), `Yellow` (4), `op_Equality(Color, Color)` (17), `op_Inequality(Color, Color)` (13)
 
 #### `ColorTranslator` (501)
 
