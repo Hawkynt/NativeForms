@@ -6026,6 +6026,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] agrees with WPF's own reader and converters (`tests/xaml-model`)
   - [x] `MarkupView` works on the model: property elements count as attributes do, formatted text keeps its words, spacing and
         lengths follow the dialect, and each member that is not converted is reported with its own line
+- [x] In a project whose namespace or type is named like one of the toolkit or `System.Drawing` (`Store.Point`, a class
+      `Size`), the designer code has these names in full, compiles, and keeps them when a value is edited (#1200, `MarkupImportTests`)
 - [x] The coverage of the WPF import (#480), generated as `docs/wpf-import.md` from `WpfMapping`:
   - [x] every element, markup extension, value converter and member of the reference assemblies as mapped, partial, out of
         scope with a reason, or not mapped with the issue that has it
