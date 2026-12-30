@@ -59,6 +59,8 @@ public class ToggleSwitch : OwnerDrawnControl {
 
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.CheckButton;
 
+  internal override bool HasAccessiblePress => true;
+
   /// <summary>Toggles the switch and raises <see cref="Control.Click"/>.</summary>
   protected void Toggle() => this.OnClick(EventArgs.Empty);
 

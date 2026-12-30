@@ -220,6 +220,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
         (nint)(delegate* unmanaged<nint, nint, nint>)&AccessibilityHelp,
         "@@:");
 
+    CocoaCanvasAccessibility.AddTo(created, superclass);
+
     // Without this the view never becomes first responder and no key ever arrives.
     CocoaRuntime.class_addMethod(
         created,
@@ -710,6 +712,16 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
 
   /// <inheritdoc/>
   public void AttachAccessible(Control owner) => _accessibleOwner = owner;
+
+  /// <summary>The control painted on <paramref name="view"/>; null for a view without one, such as a window's content.</summary>
+  internal static Control? OwnerOf(nint view) => CanvasOf(view)?._accessibleOwner;
+
+  /// <inheritdoc/>
+  /// <remarks>The control's own check mark or position; its parts have no elements here yet (#269).</remarks>
+  public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) {
+    if (kind is AccessibleEvent.StateChange or AccessibleEvent.ValueChange && _accessibleOwner is { } owner && ReferenceEquals(owner.AccessibilityObject, element))
+      CocoaAccessibility.ValueChanged(_view);
+  }
 
   /// <inheritdoc/>
   public void NotifyLiveRegion(string text, AutomationLiveSetting setting) => CocoaAccessibility.Announce(_view, text, setting);

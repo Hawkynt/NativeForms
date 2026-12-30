@@ -27,6 +27,8 @@ public abstract class ButtonBase : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override bool ClicksOnRelease(Keys key) => key == Keys.Space;
 
+  internal override bool HasAccessiblePress => true;
+
   private const byte _LiteralAmpersands = 1;
   private const byte _Pressed = 2;
   private const byte _Hovered = 4;

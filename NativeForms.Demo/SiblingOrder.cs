@@ -45,7 +45,7 @@ internal static class SiblingOrder {
     return form;
   }
 
-  /// <summary>The name of a reading order case, for <c>--a11y-case</c>.</summary>
+  /// <summary>The name of a reading order case, for <c>--a11y-show</c>.</summary>
   public static string ReadingCase(string container, ContainerChildOrder order, bool overlap)
       => $"siblings {container} {order}{(overlap ? " overlapping" : "")}";
 
