@@ -663,8 +663,8 @@ internal sealed unsafe partial class Win32UiaProvider {
   }
 
   private static void** CreateOverrideVtable() {
-    var vtable = CreateUnknown(4, &OverrideQuery, &OverrideAddRef, &OverrideRelease);
-    vtable[3] = (delegate* unmanaged<nint, nint, nint*, int>)&GetOverrideProviderForHwnd;
+    var vtable = CreateUnknown(4, OverrideQueryPointer, OverrideAddRefPointer, OverrideReleasePointer);
+    vtable[3] = (delegate* unmanaged[Stdcall]<nint, nint, nint*, int>)GetOverrideProviderForHwndPointer;
     return vtable;
   }
 
