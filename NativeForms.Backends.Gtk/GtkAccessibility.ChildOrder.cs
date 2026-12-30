@@ -105,7 +105,7 @@ internal static unsafe partial class GtkAccessibility {
   private static void CanvasInitialize(nint accessible, nint widget) {
     try {
       _parentInitialize(accessible, widget);
-      if (!(_owners.TryGetValue(widget, out var owner) || _containers.TryGetValue(widget, out owner)) || owner is not (Form or Panel or GroupBox))
+      if (!(_owners.TryGetValue(widget, out var owner) || _containers.TryGetValue(widget, out owner)))
         return;
 
       var known = owner.FirstChildOnTop ? InOrder(widget, owner) : null;
@@ -127,7 +127,10 @@ internal static unsafe partial class GtkAccessibility {
       NativeMethods.atk_object_set_parent(target, accessible);
   }
 
-  /// <summary>Tells the clients of a container with the order about a child widget it has just been given.</summary>
+  /// <summary>
+  /// Tells the clients of a container about a child widget it has just been given: <c>gtk_fixed_put</c> says nothing, unlike
+  /// <c>gtk_container_add</c> (#1205). A child that goes is told by GTK.
+  /// </summary>
   public static void ChildAdded(nint container, nint child) {
     if (!_published.TryGetValue(container, out var known))
       return;
@@ -135,8 +138,10 @@ internal static unsafe partial class GtkAccessibility {
     var accessible = NativeMethods.gtk_widget_get_accessible(container);
     var ordered = Ordered(accessible, out _, out var owner);
     if (known is null) {
-      if (!ordered)
+      if (!ordered) {
+        EmitChildrenChanged(accessible, "add", Stacked(container).IndexOf(child), child);
         return;
+      }
 
       known = Stacked(container);
       known.Remove(child);
@@ -238,7 +243,8 @@ internal static unsafe partial class GtkAccessibility {
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static nint CanvasRefAtPoint(nint accessible, int x, int y, int coordinates) {
     try {
-      if (Ordered(accessible, out var widget, out _)) {
+      // GTK asks its children from the lowest up, so a covered one, or a group box's frame, would answer for the one on top.
+      if (NativeMethods.gtk_accessible_get_widget(accessible) is var widget && widget != 0) {
         var children = Stacked(widget);
         for (var i = children.Count - 1; i >= 0; --i)
           if (NativeMethods.gtk_widget_get_mapped(children[i]) != 0

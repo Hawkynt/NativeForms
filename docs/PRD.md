@@ -2985,6 +2985,9 @@ keeps every line; it lives in a package of its own, so nobody else pays for it, 
           `g_type_register_static` with function pointers; focus moves raise `active-descendant-changed`.
           Read back over AT-SPI: the 3×3 grid is a table of three rows of three named cells, and moving
           the current row in code selects that row's element.
+    - [x] GTK: a control added to a `Form`, `Panel`, `GroupBox` or `Expander` that is already shown is told to the
+          clients (`children-changed::add`, which GTK does not raise for the container it is put in), and the child at a
+          point is the topmost one in every container (`GtkChildOrderAccessibilityTests`, #1205)
     - [x] Win32/UI Automation: the canvas answers `WM_GETOBJECT` for `UiaRootObjectId` with a provider
           built from hand-made COM vtables (no COM interop, AOT-safe): the control is an
           `IRawElementProviderFragmentRoot`, each part an `IRawElementProviderFragment` with toggle,
