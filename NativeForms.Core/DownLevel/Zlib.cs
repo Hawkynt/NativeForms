@@ -12,6 +12,9 @@ internal static class Zlib {
     using (var z = new ZLibStream(compressed, CompressionLevel.Optimal, leaveOpen: true))
       z.Write(data, 0, data.Length);
 #else
+    if (data.Length == 0)
+      return []; // as ZLibStream, which writes nothing before the first byte
+
     compressed.WriteByte(0x78); // deflate, 32K window
     compressed.WriteByte(0x9C); // default level, no dictionary; the pair is a multiple of 31
     using (var z = new DeflateStream(compressed, CompressionLevel.Optimal, leaveOpen: true))
@@ -31,6 +34,9 @@ internal static class Zlib {
     return new ZLibStream(compressed, CompressionMode.Decompress);
 #else
     var method = compressed.ReadByte();
+    if (method < 0)
+      return compressed; // nothing holds nothing, as ZLibStream has it
+
     var flags = compressed.ReadByte();
     if (flags < 0 || (method & 0x0F) != 8 || (method << 8 | flags) % 31 != 0 || (flags & 0x20) != 0)
       throw new InvalidDataException("This is no zlib stream.");
