@@ -1116,6 +1116,8 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Children move with the content as in Windows Forms (#549): `Location` and `LocationChanged`, the corner of
         `DisplayRectangle` and a `BackgroundImage` follow `AutoScrollPosition`; docked, anchored, flowed, gridded,
         mirrored and scaled children keep their place in the content (`ScrolledChildrenTests`)
+  - [x] A bar that comes or goes with the size of a child places docked and anchored children beside it in the same pass (#481,
+        `AutoScrollTests`)
   - [x] The wheel scrolls the container around the control under the pointer (#549): a turn a control has no use for
         climbs its parents, over platform widgets too, until one scrolls or a handler sets `Handled`
         (`WheelScrollTests`, `GtkWheelScrollTests`)
@@ -6020,5 +6022,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         (`WpfMappingTests`); `WpfCoverage.baseline` fails on a regression with its row
   - [x] what is not mapped, ranked by its use in Microsoft's WPF, WinUI, UWP, MAUI and Xamarin.Forms samples
   - [x] the import's report names the issue for a placeholder and the reason for what stays out (`MarkupImportTests`)
+- [ ] The layout of WPF (#481), specified in `docs/designer.md` ("WPF layout"), tested by `WpfLayoutImportTests`:
+  - [x] a child stretches, aligns or centres in its cell as in WPF, by `Anchor`; least and greatest sizes
+  - [x] `StackPanel`, `DockPanel` and `UniformGrid` become tables that follow a resize; `Collapsed` takes no space in them, `Hidden` keeps it
+  - [x] a window, `Border`, `GroupBox` and `ScrollViewer` keep the margin and the alignment of their child
+  - [x] `WrapPanel` runs from the left; `Canvas.Right` and `Canvas.Bottom` keep their distance, `Panel.ZIndex` orders a `Canvas`
+  - [x] `Grid.ShowGridLines`, the line of a `Border` and the bars of a `ScrollViewer`
+  - [ ] least and greatest sizes of tracks and `SharedSizeGroup`, which `TableLayoutPanel` does not have (#1187)
+  - [ ] `GridSplitter`, a splitter between the tracks of a table (#1188)
+  - [ ] `Viewbox`, a panel that scales its content (#1189)
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.

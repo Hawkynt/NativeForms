@@ -20,6 +20,12 @@ internal abstract class ViewElement(string kind, int line) {
   /// <summary>The line of a member, or of the element without it.</summary>
   internal virtual int LineOf(string name) => line;
 
+  /// <summary>Whether something around it keeps its place while it is hidden.</summary>
+  internal bool KeepsPlace { get; set; }
+
+  /// <summary>Whether a member is set, without taking note of its value.</summary>
+  internal abstract bool Has(string name);
+
   /// <summary>A length or a number.</summary>
   internal abstract int Number(string name, int fallback = 0);
 
@@ -42,12 +48,20 @@ internal abstract class ViewElement(string kind, int line) {
 internal sealed class AddedElement(string kind, int line, params IReadOnlyList<ViewElement> children) : ViewElement(kind, line) {
   internal string? Text { get; init; }
   internal IReadOnlyList<XamlGridLength> Rows { get; init; } = [];
+  internal IReadOnlyList<XamlGridLength> Columns { get; init; } = [];
+
+  /// <summary>Its height, when it has one of its own.</summary>
+  internal int? Height { get; init; }
+
+  /// <summary>Its width, when it has one of its own.</summary>
+  internal int? Width { get; init; }
   internal override IReadOnlyList<ViewElement> Children => children;
   internal override string? Get(string name) => null;
-  internal override int Number(string name, int fallback = 0) => fallback;
+  internal override bool Has(string name) => false;
+  internal override int Number(string name, int fallback = 0) => name switch { "Width" => this.Width, "Height" => this.Height, _ => null } ?? fallback;
   internal override string? Caption(params ReadOnlySpan<string> names) => this.Text;
   internal override XamlThickness? Spacing(string name) => null;
-  internal override IReadOnlyList<XamlGridLength> Tracks(string axis) => axis == "Row" ? this.Rows : [];
+  internal override IReadOnlyList<XamlGridLength> Tracks(string axis) => axis == "Row" ? this.Rows : this.Columns;
 
   internal override void Review(MarkupView view) {
   }
@@ -94,6 +108,8 @@ internal sealed class XamlViewElement : ViewElement {
     _read.Add(this.Find(name)!);
     return value;
   }
+
+  internal override bool Has(string name) => this.Find(name) is not null;
 
   internal override string? Get(string name) => this.Value(name) switch {
     null => null,
@@ -225,6 +241,7 @@ internal sealed class XamlViewElement : ViewElement {
 /// <summary>An element of a WebForms page, under the name the XAML element for the same purpose has.</summary>
 internal sealed class HtmlViewElement(string kind, int line, Dictionary<string, string> attributes, IReadOnlyList<ViewElement> children, string text) : ViewElement(kind, line) {
   internal override IReadOnlyList<ViewElement> Children => children;
+  internal override bool Has(string name) => this.Get(name) is not null;
   internal override string? Get(string name) => attributes.GetValueOrDefault(name);
 
   internal override int Number(string name, int fallback = 0) {
