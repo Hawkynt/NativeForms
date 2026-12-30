@@ -376,16 +376,16 @@ internal sealed class PropertyGridItems {
     var culture = CultureInfo.CurrentCulture;
     var separator = culture.TextInfo.ListSeparator + " ";
     return value switch {
-      Size s => string.Create(culture, $"{s.Width}{separator}{s.Height}"),
-      SizeF s => string.Create(culture, $"{s.Width}{separator}{s.Height}"),
-      Point p => string.Create(culture, $"{p.X}{separator}{p.Y}"),
-      PointF p => string.Create(culture, $"{p.X}{separator}{p.Y}"),
-      Rectangle r => string.Create(culture, $"{r.X}{separator}{r.Y}{separator}{r.Width}{separator}{r.Height}"),
-      RectangleF r => string.Create(culture, $"{r.X}{separator}{r.Y}{separator}{r.Width}{separator}{r.Height}"),
-      Padding p => string.Create(culture, $"{p.Left}{separator}{p.Top}{separator}{p.Right}{separator}{p.Bottom}"),
+      Size s => Culture.Format(culture, $"{s.Width}{separator}{s.Height}"),
+      SizeF s => Culture.Format(culture, $"{s.Width}{separator}{s.Height}"),
+      Point p => Culture.Format(culture, $"{p.X}{separator}{p.Y}"),
+      PointF p => Culture.Format(culture, $"{p.X}{separator}{p.Y}"),
+      Rectangle r => Culture.Format(culture, $"{r.X}{separator}{r.Y}{separator}{r.Width}{separator}{r.Height}"),
+      RectangleF r => Culture.Format(culture, $"{r.X}{separator}{r.Y}{separator}{r.Width}{separator}{r.Height}"),
+      Padding p => Culture.Format(culture, $"{p.Left}{separator}{p.Top}{separator}{p.Right}{separator}{p.Bottom}"),
       Font { Family: null } => string.Empty,
-      Font { Style: FontStyle.Regular } f => string.Create(culture, $"{f.Family}{separator}{f.SizeInPoints}pt"),
-      Font f => string.Create(culture, $"{f.Family}{separator}{f.SizeInPoints}pt{separator}{_Style}{f.Style}"),
+      Font { Style: FontStyle.Regular } f => Culture.Format(culture, $"{f.Family}{separator}{f.SizeInPoints}pt"),
+      Font f => Culture.Format(culture, $"{f.Family}{separator}{f.SizeInPoints}pt{separator}{_Style}{f.Style}"),
       _ => null,
     };
   }

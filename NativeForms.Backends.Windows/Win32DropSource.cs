@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 namespace Hawkynt.NativeForms.Backends.Windows;
 
 /// <summary>
@@ -42,7 +43,7 @@ internal sealed unsafe partial class Win32DropSource : IWin32ComCallable {
   }
 
   /// <summary><c>IDropSource::QueryContinueDrag(BOOL fEscapePressed, DWORD grfKeyState)</c>.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static int QueryContinueDrag(nint self, int escapePressed, uint keyState) {
     var escape = escapePressed != 0;
     var proposed = escape
@@ -64,7 +65,7 @@ internal sealed unsafe partial class Win32DropSource : IWin32ComCallable {
   }
 
   /// <summary><c>IDropSource::GiveFeedback(DWORD dwEffect)</c>.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static int GiveFeedback(nint self, uint effect) {
     bool defaults;
     try {

@@ -716,6 +716,7 @@ internal sealed class DialogOptionsTests {
     });
   }
 
+#if NET6_0_OR_GREATER // an older framework does not resolve links
   [Test]
   public void Given_DereferenceLinks_Then_ALinkAnswersWithItsTarget() {
     var target = this.Existing("target.txt");
@@ -740,6 +741,7 @@ internal sealed class DialogOptionsTests {
       Assert.That(kept.FileName, Is.EqualTo(link));
     });
   }
+#endif
 
   [Test]
   public void Given_RestoreDirectory_Then_TheCurrentDirectoryIsPutBack() {

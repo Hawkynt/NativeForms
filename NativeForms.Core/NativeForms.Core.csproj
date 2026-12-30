@@ -55,6 +55,13 @@
                       SetTargetFramework="TargetFramework=netstandard2.0" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(TargetFramework)' != '' AND $([MSBuild]::GetTargetFrameworkIdentifier('$(TargetFramework)')) == '.NETFramework'">
+    <!-- PictureBox loads http(s) locations; .NET Framework keeps the client in an assembly of its own. -->
+    <Reference Include="System.Net.Http" Condition="$([MSBuild]::VersionGreaterThanOrEquals($([MSBuild]::GetTargetFrameworkVersion('$(TargetFramework)')), '4.5'))" />
+    <!-- INotifyCollectionChanged lives in WPF's base assembly there. -->
+    <Reference Include="WindowsBase" Condition="'$(TargetFramework)' == 'net35'" />
+  </ItemGroup>
+
   <!-- Bundle the PropertyGrid source generator INSIDE this package as an analyzer asset. It is not a
        ProjectReference (which would drag the netstandard2.0 analyzer into a consumer's NativeAOT publish
        graph and trip NETSDK1207); instead its prebuilt DLL is packed under analyzers/dotnet/cs. Referencing

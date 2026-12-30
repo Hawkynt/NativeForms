@@ -59,7 +59,11 @@ public interface INotifyListChanged {
 /// <summary>A read-only view of an <see cref="ObservableList{T}"/> that still reports its changes —
 /// handed to consumers that should observe but not mutate the list.</summary>
 /// <typeparam name="T">The element type.</typeparam>
+#if NETFRAMEWORK && !NET40_OR_GREATER
+public interface IReadOnlyObservableList<T> : IReadOnlyList<T>, INotifyListChanged; // IEnumerable<T> is invariant before 4.0
+#else
 public interface IReadOnlyObservableList<out T> : IReadOnlyList<T>, INotifyListChanged;
+#endif
 
 /// <summary>
 /// A lightweight observable list — the reflection-free replacement for <c>BindingList&lt;T&gt;</c> that

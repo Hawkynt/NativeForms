@@ -33,6 +33,7 @@ the designer and the probes are applications and target the newest .NET only.
 | Package                              | Target frameworks                                                                 | Runs on                                                                 |
 | ------------------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `Hawkynt.NativeForms` (core), `.Flags` | net11.0 – net5.0, netcoreapp3.1, netstandard2.1, netstandard2.0, net47, net45    | .NET Framework 4.5+, .NET Core 3.1, .NET 5 – 11, any .NET Standard 2.0 host |
+| `.WinForms`, `.Charting`, `.Diagrams`, `.FastColoredTextBox` | the same                                               | the same; painting and charts need a backend below                      |
 | `Hawkynt.NativeForms.Backends.Windows` | the same                                                                        | Windows: .NET Framework 4.5+ and .NET Core 3.1 / .NET 5+                |
 | `Hawkynt.NativeForms.Backends.Gtk`     | the same                                                                        | Linux (GTK 3): .NET Core 3.1 / .NET 5+, and Mono for the .NET Framework assets |
 | `Hawkynt.NativeForms.Backends.MacOS`   | the same without .NET Framework                                                 | macOS: .NET Core 3.1 / .NET 5+ — no .NET Framework runs on macOS        |
@@ -55,6 +56,10 @@ What changes between them is how the toolkit reaches the platform, never what it
   .NET 10 and 11 consumers carry no extra dependency.
 - **Trimming and Native AOT.** Every package is marked AOT-compatible from .NET 7, and CI publishes
   a consumer of all of them with Native AOT, warnings as errors, and runs it on each platform.
+
+Three members are narrower on older runtimes: `MaskedTextBox.ValidatingType` takes only the types it knows by name
+below .NET 8 (`IParsable<T>` covers `string` only from there), file dialogs hand back a symbolic link itself instead of
+its target below .NET 6, and `SystemColors.UseAlternativeColorSet` of `.WinForms` needs .NET 9.
 
 .NET Framework 3.5 and 4.0 are not supported: the public API is built on `IReadOnlyList<T>` and
 `IReadOnlyCollection<T>`, which those runtimes lack.

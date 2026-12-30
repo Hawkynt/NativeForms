@@ -572,7 +572,7 @@ internal sealed unsafe partial class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IR
 
     var selected = CocoaRuntime.SendRange(this.TextView, CocoaRuntime.sel_registerName("selectedRange"));
     var at = Math.Clamp(selected.Location, 0, length - 1);
-    var style = CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _Paragraph, at, 0);
+    var style = CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _Paragraph, (nint)at, 0);
     if (style == 0)
       return default;
 
@@ -644,7 +644,7 @@ internal sealed unsafe partial class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IR
       return [];
 
     var selected = CocoaRuntime.SendRange(this.TextView, CocoaRuntime.sel_registerName("selectedRange"));
-    var style = CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _Paragraph, Math.Clamp(selected.Location, 0, length - 1), 0);
+    var style = CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _Paragraph, (nint)Math.Clamp(selected.Location, 0, length - 1), 0);
     var stops = style == 0 ? 0 : CocoaRuntime.SendPointer(style, CocoaRuntime.sel_registerName("tabStops"));
     var count = stops == 0 ? 0 : (int)CocoaRuntime.SendInteger(stops, CocoaRuntime.sel_registerName("count"));
     var tabs = new int[count];

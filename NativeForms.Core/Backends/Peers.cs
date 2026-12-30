@@ -1070,8 +1070,8 @@ public interface IRichTextBoxPeer : ITextBoxPeer {
   void SetSelectionCharOffset(int pixels);
 #endif
 
-  /// <summary>Reformats the runs of the selection through the core RTF subset, keeping the selection.</summary>
 #if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  /// <summary>Reformats the runs of the selection through the core RTF subset, keeping the selection.</summary>
   private void FormatSelection(Func<Text.RichTextRun, Text.RichTextRun> format) {
     var (start, length) = this.GetSelection();
     if (length == 0)

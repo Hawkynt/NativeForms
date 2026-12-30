@@ -212,7 +212,7 @@ public interface IPlatformBackend {
 
   /// <summary>
   /// The icon the platform shows for the file at <paramref name="path"/> (a full path to an existing file) at
-  /// <paramref name="size"/> pixels square — what <see cref="IImage.ExtractAssociatedIcon"/> answers: Win32
+  /// <paramref name="size"/> pixels square — what <c>IImage.ExtractAssociatedIcon</c> answers: Win32
   /// <c>ExtractAssociatedIconW</c>, the GIO content-type icon on GTK, <c>-[NSWorkspace iconForFile:]</c> on Cocoa;
   /// <see langword="null"/> where the platform has none.
   /// </summary>

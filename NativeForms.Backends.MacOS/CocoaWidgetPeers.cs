@@ -442,7 +442,7 @@ internal sealed unsafe partial class CocoaLinkLabelPeer : CocoaControlPeer, ILin
   /// <inheritdoc/>
   public override void Dispose() {
     if (this.Handle != 0)
-      _links.TryRemove(new(this.Handle, this));
+      ((ICollection<KeyValuePair<nint, CocoaLinkLabelPeer>>)_links).Remove(new(this.Handle, this));
 
     base.Dispose();
   }

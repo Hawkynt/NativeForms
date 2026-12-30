@@ -121,5 +121,8 @@ internal sealed partial class DescribedMember(System.ComponentModel.PropertyDesc
 public static partial class BindableMemberLookup<T> where T : IBindableMembers {
   /// <summary>The model's member lookup, set by its generated code.</summary>
   public static Func<string, Func<object?, object?>?>? GetMemberAccessor { get; set; }
+
+  /// <summary>The model's readable properties, set by its generated code.</summary>
+  public static Func<IReadOnlyList<BindableMember>>? GetMembers { get; set; }
 }
 #endif

@@ -52,7 +52,7 @@ public partial class KeysConverter : TypeConverter, IComparer {
 
       var key = Keys.None;
       var foundKeyCode = false;
-      foreach (var token in text.Split('+', StringSplitOptions.TrimEntries)) {
+      foreach (var token in TrimmedSplit.SplitAll(text, '+')) {
         var current = Lookup(token) ?? (Enum.TryParse<Keys>(token, ignoreCase: false, out var named)
             ? named
             : throw new ArgumentException($"'{token}' is not a key.", nameof(value)));

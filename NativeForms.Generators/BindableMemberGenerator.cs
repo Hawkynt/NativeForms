@@ -95,7 +95,10 @@ public sealed class BindableMemberGenerator : IIncrementalGenerator {
     sb.AppendLine("#if !NET7_0_OR_GREATER");
     sb.AppendLine("        [global::System.Runtime.CompilerServices.ModuleInitializer]");
     sb.AppendLine("        internal static void RegisterMemberAccessor()");
-    sb.Append("            => global::Hawkynt.NativeForms.BindableMemberLookup<").Append(self).AppendLine(">.GetMemberAccessor = GetMemberAccessor;");
+    sb.AppendLine("        {");
+    sb.Append("            global::Hawkynt.NativeForms.BindableMemberLookup<").Append(self).AppendLine(">.GetMemberAccessor = GetMemberAccessor;");
+    sb.Append("            global::Hawkynt.NativeForms.BindableMemberLookup<").Append(self).AppendLine(">.GetMembers = GetBindableMembers;");
+    sb.AppendLine("        }");
     sb.AppendLine("#endif");
     sb.AppendLine();
     sb.AppendLine("        /// <summary>A public readable property of this type as a bindable member (read, write where it has a public setter, change event where it has a NameChanged event), or null.</summary>");

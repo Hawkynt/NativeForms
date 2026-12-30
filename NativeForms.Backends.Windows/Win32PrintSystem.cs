@@ -201,7 +201,7 @@ internal sealed unsafe partial class Win32PrintSystem : IPrintSystem {
   private static string Name(char[] names, int index, int length) {
     var entry = names.AsSpan(index * length, length);
     var end = entry.IndexOf('\0');
-    return new string(end < 0 ? entry : entry[..end]);
+    return (end < 0 ? entry : entry[..end]).ToString();
   }
 
   /// <inheritdoc/>

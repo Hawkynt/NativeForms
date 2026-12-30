@@ -40,7 +40,7 @@ internal static unsafe class Win32DropDescription {
   /// </summary>
   internal static byte[] Encode(DropImageType type, string message, string insert) {
     var bytes = new byte[Size];
-    MemoryMarshal.Write(bytes, (int)type);
+    MemoryMarshal.Cast<byte, int>(bytes.AsSpan())[0] = (int)type;
     Copy(message, bytes.AsSpan(sizeof(int), MaxPath * sizeof(char)));
     Copy(insert, bytes.AsSpan(sizeof(int) + MaxPath * sizeof(char), MaxPath * sizeof(char)));
     return bytes;

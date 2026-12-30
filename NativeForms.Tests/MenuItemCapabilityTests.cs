@@ -1,8 +1,10 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
+#if !NETFRAMEWORK // there for every file
 using Font = Hawkynt.NativeForms.Drawing.Font;
 using FontStyle = Hawkynt.NativeForms.Drawing.FontStyle;
+#endif
 
 namespace Hawkynt.NativeForms.Tests;
 
@@ -11,7 +13,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// measures and draws, columns within a drop-down, and right-to-left drop-downs.
 /// </summary>
 [TestFixture]
-internal sealed class MenuItemCapabilityTests {
+internal sealed partial class MenuItemCapabilityTests {
   private static HeadlessPopupPeer Popup(HeadlessBackend backend, int index = 0)
       => backend.Created.OfType<HeadlessPopupPeer>().ElementAt(index);
 
@@ -412,7 +414,7 @@ internal sealed class MenuItemCapabilityTests {
   }
 
   /// <summary>Records where each text goes and how it is aligned.</summary>
-  private sealed class TextGraphics : IGraphics {
+  private sealed partial class TextGraphics : IGraphics {
     public List<(string Text, Rectangle Bounds, ContentAlignment Alignment)> Texts { get; } = [];
 
     public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment = ContentAlignment.TopLeft) => this.Texts.Add((text, bounds, alignment));

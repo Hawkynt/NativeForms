@@ -46,4 +46,9 @@
     <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Shared by the backends; the core holds no unsafe code. -->
+    <Compile Include="..\build\NativeText.cs" Link="DownLevel\NativeText.cs" />
+  </ItemGroup>
+
 </Project>

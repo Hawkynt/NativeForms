@@ -54,7 +54,7 @@ public static class ScriptValue {
 
     using var document = JsonDocument.Parse(json!);
     var root = document.RootElement;
-    return root.ValueKind == JsonValueKind.Number && root.TryGetDecimal(out var exact) ? exact
+    return root.ValueKind == JsonValueKind.Number && decimal.TryParse(root.GetRawText(), NumberStyles.Float, CultureInfo.InvariantCulture, out var exact) ? exact
       : root.ValueKind == JsonValueKind.String && decimal.TryParse(root.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) ? parsed
       : (decimal)ToDouble(json);
   }

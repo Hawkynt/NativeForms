@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 namespace Hawkynt.NativeForms.Backends.MacOS;
 
 /// <summary>
@@ -37,7 +38,7 @@ internal static unsafe partial class CocoaCanvasAccessibility {
   }
 
   /// <summary><c>accessibilityValue</c>, and the least and greatest one of a range, as autoreleased objects.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static nint Value(nint self, nint selector) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -65,7 +66,7 @@ internal static unsafe partial class CocoaCanvasAccessibility {
     return default;
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static byte Enabled(nint self, nint selector) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -79,7 +80,7 @@ internal static unsafe partial class CocoaCanvasAccessibility {
   }
 
   /// <summary>The three actions; 1 when the control had something to do.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static byte Perform(nint self, nint selector) {
     try {
       using var held = CocoaLifetime.Hold();
@@ -100,7 +101,7 @@ internal static unsafe partial class CocoaCanvasAccessibility {
     return default;
   }
 
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static byte Allowed(nint self, nint selector, nint asked) {
     try {
       using var held = CocoaLifetime.Hold();

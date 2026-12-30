@@ -44,10 +44,10 @@
          net462 assets these frameworks load, but flag every framework they were not tested on. -->
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(NativeFormsDownLevel)' == 'true' AND !$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'netcoreapp3.0')) AND !$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'netstandard2.1'))">
-    <!-- .NET Framework and .NET Standard 2.0 carry no nullable annotations, so every BCL call would
-         warn. The toolkit's own annotations still compile in; the analysis runs on the annotated
-         frameworks. -->
+  <PropertyGroup Condition="'$(NativeFormsDownLevel)' == 'true'">
+    <!-- .NET Framework and .NET Standard 2.0 carry no nullable annotations and .NET Core 3.1 to .NET 9
+         fewer or different ones, so every such BCL call would warn. The toolkit's own annotations still
+         compile in; the analysis runs on the current frameworks. -->
     <Nullable>annotations</Nullable>
   </PropertyGroup>
   <!-- Runtime features the down-level frameworks lack, named the way FrameworkExtensions names them.

@@ -145,7 +145,7 @@ internal sealed partial class GtkTyping(object sender) {
       chars[kept++] = args.KeyChar;
     }
 
-    return changed ? new string(chars[..kept]) : null;
+    return changed ? chars[..kept].ToString() : null;
   }
 
   private static GtkTyping? From(nint data)

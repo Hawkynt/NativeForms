@@ -644,7 +644,7 @@ internal static unsafe partial class CocoaLengthFormatter {
       if (!_limits.TryGetValue(self, out var limit) || limit <= 0 || partial == 0)
         return 1;
 
-      var proposed = Marshal.ReadIntPtr(partial);
+      nint proposed = Marshal.ReadIntPtr(partial);
       if (proposed == 0)
         return 1;
 
@@ -659,9 +659,9 @@ internal static unsafe partial class CocoaLengthFormatter {
         return 0; // nothing to substitute, so refuse the edit rather than let it through
 
       Marshal.WriteIntPtr(partial, truncated);
-      if (proposedRange != 0 && Marshal.ReadIntPtr(proposedRange) > limit) {
-        Marshal.WriteIntPtr(proposedRange, limit);
-        Marshal.WriteIntPtr(proposedRange, nint.Size, 0);
+      if (proposedRange != 0 && (nint)Marshal.ReadIntPtr(proposedRange) > limit) {
+        Marshal.WriteIntPtr(proposedRange, (nint)limit);
+        Marshal.WriteIntPtr(proposedRange, IntPtr.Size, (nint)0);
       }
 
       return 0; // "not as proposed" -- the substitute above is what stands

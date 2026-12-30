@@ -148,6 +148,6 @@ public partial class BindingContext : IEnumerable<BindingManagerBase> {
 
     public override bool Equals(object? obj) => obj is Key other && this.Equals(other);
 
-    public override int GetHashCode() => HashCode.Combine(RuntimeHelpers.GetHashCode(_dataSource), StringComparer.OrdinalIgnoreCase.GetHashCode(_dataMember));
+    public override int GetHashCode() => HashCode.Combine(ReferenceEqualityComparer.Instance.GetHashCode(_dataSource), StringComparer.OrdinalIgnoreCase.GetHashCode(_dataMember));
   }
 }

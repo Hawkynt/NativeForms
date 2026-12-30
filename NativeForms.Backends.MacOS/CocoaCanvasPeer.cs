@@ -599,7 +599,7 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
   private static byte IsFlipped(nint self, nint selector) => 1;
 
   /// <summary>The activating click goes through to the surface (see the class setup).</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static byte AcceptsFirstMouse(nint self, nint selector, nint theEvent) => 1;
 
   /// <summary>AppKit's paint callback, dispatched to the canvas that owns the view.</summary>
@@ -728,7 +728,7 @@ internal sealed unsafe partial class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusT
   public void NotifyLiveRegion(string text, AutomationLiveSetting setting) => CocoaAccessibility.Announce(_view, text, setting);
 
   /// <summary><c>accessibilityHelp</c>: the control's help, else its description, as an autoreleased string; nil for none.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static nint AccessibilityHelp(nint self, nint selector) {
     try {
       using var held = CocoaLifetime.Hold();

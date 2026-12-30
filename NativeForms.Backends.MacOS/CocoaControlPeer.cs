@@ -1487,7 +1487,7 @@ internal partial class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
       chars[kept++] = args.KeyChar;
     }
 
-    return changed ? new string(chars[..kept]) : null;
+    return changed ? chars[..kept].ToString() : null;
   }
 
   /// <summary>

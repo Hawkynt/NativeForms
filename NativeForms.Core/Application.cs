@@ -342,11 +342,11 @@ public static partial class Application {
   /// nobody takes the work any more, and the caller would keep the process alive.
   /// </summary>
   private static void ExitFromWorker(IPlatformBackend backend, System.ComponentModel.CancelEventArgs? e) {
-    var completed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    var completed = new TaskCompletionSource<bool>(LoopWait.Options);
     backend.Post(() => {
       try {
         ExitOnLoop(e);
-        completed.SetResult();
+        completed.SetResult(true);
       } catch (Exception exception) {
         completed.SetException(exception);
       }

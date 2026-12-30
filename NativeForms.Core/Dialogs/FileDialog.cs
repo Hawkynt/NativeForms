@@ -381,7 +381,7 @@ public abstract class FileDialog : CommonDialog {
     if (this.FilterIndex < 1 || this.FilterIndex > filters.Length)
       return extensions;
 
-    foreach (var pattern in filters[this.FilterIndex - 1].Patterns.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
+    foreach (var pattern in TrimmedSplit.Split(filters[this.FilterIndex - 1].Patterns, ';')) {
       var dot = this.SupportMultiDottedExtensions ? pattern.IndexOf('.') : pattern.LastIndexOf('.');
       if (dot >= 0)
         extensions.Add(pattern[(dot + 1)..]);
@@ -399,6 +399,7 @@ public abstract class FileDialog : CommonDialog {
     return name.Length > 0 && name.AsSpan().IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
   }
 
+#if NET6_0_OR_GREATER
   /// <summary>The final target of a symbolic link, or the path itself when it is none (or dangles).</summary>
   private static string Dereference(string path) {
     try {
@@ -410,6 +411,10 @@ public abstract class FileDialog : CommonDialog {
       return path;
     }
   }
+#else
+  /// <summary>The path itself: following a symbolic link came with .NET 6.</summary>
+  private static string Dereference(string path) => path;
+#endif
 
   /// <summary>Shows a check's warning, naming the file, on the dialog's backend.</summary>
   private protected static void Warn(IPlatformBackend backend, string format, string name, string caption)
@@ -551,7 +556,11 @@ public sealed class OpenFileDialog : FileDialog {
       if ((File.GetAttributes(path) & FileAttributes.ReadOnly) != 0)
         return true;
 
+#if !NET7_0_OR_GREATER
+      return false; // the attribute above already stands for the write permissions there
+#else
       return !OperatingSystem.IsWindows() && (File.GetUnixFileMode(path) & (UnixFileMode.UserWrite | UnixFileMode.GroupWrite | UnixFileMode.OtherWrite)) == 0;
+#endif
     } catch (IOException) {
       return false;
     } catch (UnauthorizedAccessException) {

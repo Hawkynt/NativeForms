@@ -12,12 +12,12 @@ namespace Hawkynt.NativeForms.Tests;
 /// fills on Cairo and GDI+.
 /// </summary>
 [TestFixture]
-internal sealed class PatternFillTests {
+internal sealed partial class PatternFillTests {
   private const int _A = unchecked((int)0xFF102030);
   private const int _B = unchecked((int)0xFFA0B0C0);
 
   /// <summary>Implements only the abstract members, so a pattern fill runs the default.</summary>
-  private sealed class PixelGraphics : IGraphics {
+  private sealed partial class PixelGraphics : IGraphics {
     public Dictionary<Point, int> Pixels { get; } = [];
 
     public int Fills { get; private set; }

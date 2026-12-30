@@ -1,9 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot;PublishTrimmed">
 
   <PropertyGroup>
-    <!-- Built on C# extension members and span APIs of .NET 10; the older runtimes are the core's and the backends'. -->
     <TargetFramework />
-    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks>$(NativeFormsLibraryTargetFrameworks)</TargetFrameworks>
+    <!-- As in the core: a library is never published itself, and the SDK refuses these for the older frameworks. -->
+    <PublishAot>false</PublishAot>
+    <PublishTrimmed>false</PublishTrimmed>
     <AssemblyName>Hawkynt.NativeForms.FastColoredTextBox</AssemblyName>
     <!-- The original's namespace: an app imported from WinForms keeps every name it wrote. -->
     <RootNamespace>FastColoredTextBoxNS</RootNamespace>
@@ -22,10 +24,12 @@
     <Nullable>disable</Nullable>
 
     <!-- No reflection: a trim or AOT warning fails the build instead of reaching an app. -->
-    <IsAotCompatible>true</IsAotCompatible>
+    <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))">true</IsAotCompatible>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- The repository README packed by Directory.Build.targets yields to this package's own, as in every package. -->
     <WarningsNotAsErrors>$(WarningsNotAsErrors);NU5118</WarningsNotAsErrors>
+    <!-- No P/Invoke here: without stand-ins of its own for the interop attributes, the tests see the core's only. -->
+    <DefineConstants>$(DefineConstants);NO_NATIVE_CALLS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -35,7 +39,8 @@
   <ItemGroup>
     <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
     <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
-    <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false"
+                      SetTargetFramework="TargetFramework=netstandard2.0" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 
   <ItemGroup>
@@ -44,4 +49,10 @@
     <None Include="THIRD-PARTY-NOTICE.*.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Compile-time only: the default interface members for the frameworks before them. -->
+    <ProjectReference Include="..\NativeForms.DownLevel.Generators\NativeForms.DownLevel.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
+                      SetTargetFramework="TargetFramework=netstandard2.0" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
 </Project>

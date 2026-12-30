@@ -1,4 +1,7 @@
 using System.Drawing;
+#if !NETFRAMEWORK || NET45_OR_GREATER
+using System.Net.Http;
+#endif
 using Hawkynt.NativeForms.Drawing;
 using AsyncCompletedEventArgs = System.ComponentModel.AsyncCompletedEventArgs;
 using AsyncCompletedEventHandler = System.ComponentModel.AsyncCompletedEventHandler;
@@ -18,7 +21,9 @@ public partial class PictureBox {
   /// <summary>The chunk size the loader reads in; also the progress granularity.</summary>
   private const int _ReadChunk = 16 * 1024;
 
+#if !NETFRAMEWORK || NET45_OR_GREATER
   private static HttpClient? _http;
+#endif
 
   private LoadState? _load;
 
@@ -357,7 +362,9 @@ public partial class PictureBox {
   private static Uri Resolve(string location)
       => Uri.TryCreate(location, UriKind.Absolute, out var uri) ? uri : new Uri(Path.GetFullPath(location));
 
+#if !NETFRAMEWORK || NET45_OR_GREATER
   private static HttpClient Http => Volatile.Read(ref _http) ?? Interlocked.CompareExchange(ref _http, new HttpClient(), null) ?? _http!;
+#endif
 
   /// <summary>Reads every byte at <paramref name="location"/> synchronously.</summary>
   private static byte[] ReadAll(string location) {
@@ -366,28 +373,49 @@ public partial class PictureBox {
       return File.ReadAllBytes(uri.LocalPath);
 
     RequireHttp(uri);
+#if NET5_0_OR_GREATER
     using var response = Http.Send(new HttpRequestMessage(HttpMethod.Get, uri), HttpCompletionOption.ResponseHeadersRead);
     response.EnsureSuccessStatusCode();
     using var stream = response.Content.ReadAsStream();
     using var buffer = new MemoryStream();
     stream.CopyTo(buffer);
     return buffer.ToArray();
+#else
+    // No synchronous requests before .NET 5: waited for on a pool thread, where no message loop can be blocked by it.
+    return Task.Run(() => ReadAllAsync(location, null, CancellationToken.None)).GetAwaiter().GetResult();
+#endif
   }
 
   /// <summary>Reads every byte at <paramref name="location"/> in the background, reporting the percentage when the length is known.</summary>
   private static async Task<byte[]> ReadAllAsync(string location, Action<int>? progress, CancellationToken token) {
     var uri = Resolve(location);
     if (uri.IsFile) {
-      await using var file = new FileStream(uri.LocalPath, FileMode.Open, FileAccess.Read, FileShare.Read, _ReadChunk, useAsync: true);
+#if NETCOREAPP3_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER
+      await
+#endif
+      using var file = new FileStream(uri.LocalPath, FileMode.Open, FileAccess.Read, FileShare.Read, _ReadChunk, useAsync: true);
       return await CopyAsync(file, file.Length, progress, token).ConfigureAwait(false);
     }
 
     RequireHttp(uri);
+#if NETFRAMEWORK && !NET45_OR_GREATER
+    // No HttpClient before .NET Framework 4.5; its request object blocks, so a pool thread waits for the answer.
+    var request = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(uri);
+    using var abort = token.Register(request.Abort);
+    using var response = await Task.Run(request.GetResponse).ConfigureAwait(false);
+    using var stream = response.GetResponseStream()!;
+    return await CopyAsync(stream, response.ContentLength, progress, token).ConfigureAwait(false);
+#else
     using var response = await Http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
     response.EnsureSuccessStatusCode();
     var length = response.Content.Headers.ContentLength ?? -1;
+#if NET5_0_OR_GREATER
     await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
+#else
+    using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+#endif
     return await CopyAsync(stream, length, progress, token).ConfigureAwait(false);
+#endif
   }
 
   private static void RequireHttp(Uri uri) {

@@ -27,6 +27,15 @@ internal static class TrimmedSplit {
 #endif
   }
 
+  /// <summary>Every part of <paramref name="text"/> between <paramref name="separator"/>s, each trimmed, the empty ones too.</summary>
+  public static string[] SplitAll(string text, char separator) {
+    var parts = text.Split([separator], StringSplitOptions.None);
+    for (var i = 0; i < parts.Length; ++i)
+      parts[i] = parts[i].Trim();
+
+    return parts;
+  }
+
 #if !NET5_0_OR_GREATER
   private static string[] Trimmed(string[] parts) {
     var kept = 0;

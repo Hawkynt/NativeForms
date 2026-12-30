@@ -81,7 +81,7 @@ internal static unsafe partial class CocoaFocus {
   /// a peer let go late must not unhook the control that lives there now.
   /// </remarks>
   internal static void Forget(nint view, ICocoaFocusTarget target) {
-    if (view == 0 || !_targets.TryRemove(new(view, target)))
+    if (view == 0 || !((ICollection<KeyValuePair<nint, ICocoaFocusTarget>>)_targets).Remove(new(view, target)))
       return;
 
     if (ReferenceEquals(target, _focused))

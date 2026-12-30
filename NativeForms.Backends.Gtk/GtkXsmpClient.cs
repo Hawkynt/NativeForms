@@ -93,9 +93,9 @@ internal static unsafe partial class GtkXsmpClient {
       return false;
 
     // libICE's own handlers end the process when the session manager goes away or misunderstands a message.
-    NativeMethods.IceSetIOErrorHandler(&OnIOError);
-    NativeMethods.IceSetErrorHandler(&OnError);
-    NativeMethods.SmcSetErrorHandler(&OnError);
+    NativeMethods.IceSetIOErrorHandler((delegate* unmanaged[Cdecl]<nint, void>)OnIOErrorPointer);
+    NativeMethods.IceSetErrorHandler((delegate* unmanaged[Cdecl]<nint, int, int, nuint, int, int, nint, void>)OnErrorPointer);
+    NativeMethods.SmcSetErrorHandler((delegate* unmanaged[Cdecl]<nint, int, int, nuint, int, int, nint, void>)OnErrorPointer);
     return true;
   }
 

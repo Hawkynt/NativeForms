@@ -34,7 +34,7 @@ internal static unsafe partial class GtkClipboard {
   internal static byte[] GnomeFiles(IEnumerable<string> paths) {
     var text = new System.Text.StringBuilder("copy");
     foreach (var path in paths)
-      text.Append("\nfile://").AppendJoin('/', path.Split('/').Select(Uri.EscapeDataString));
+      text.Append("\nfile://").Append(string.Join("/", path.Split('/').Select(Uri.EscapeDataString)));
     return System.Text.Encoding.UTF8.GetBytes(text.ToString());
   }
 

@@ -2551,7 +2551,7 @@ internal sealed class HeadlessCheckBoxPeer : HeadlessPeer, ICheckBoxPeer, ISpace
 /// A stand-in for a real platform radio button. Models the GTK widget, which has already switched itself
 /// on by the time it reports; the core ignores the reported state and runs its own click path either way.
 /// </summary>
-internal sealed class HeadlessRadioButtonPeer : HeadlessPeer, IRadioButtonPeer, ISpaceClickPeer {
+internal sealed partial class HeadlessRadioButtonPeer : HeadlessPeer, IRadioButtonPeer, ISpaceClickPeer {
   void ISpaceClickPeer.ClickOnSpaceRelease() => this.RaiseUserSelect();
 
   private bool _checked;

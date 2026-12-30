@@ -37,6 +37,7 @@ public interface IImage : IDisposable {
   bool TryCopyPixels(Span<int> argb);
 #endif
 
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   /// <summary>
   /// The icon the platform shows for the file at <paramref name="filePath"/>, at the system icon size, as
   /// <c>System.Drawing.Icon.ExtractAssociatedIcon</c> returns it: the file's own icon for a program, else the icon
@@ -45,7 +46,6 @@ public interface IImage : IDisposable {
   /// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
   /// <exception cref="ArgumentException"><paramref name="filePath"/> is empty.</exception>
   /// <exception cref="FileNotFoundException">There is no file at <paramref name="filePath"/>.</exception>
-#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   static IImage? ExtractAssociatedIcon(string filePath) {
     ArgumentNullException.ThrowIfNull(filePath);
     if (filePath.Length == 0)
