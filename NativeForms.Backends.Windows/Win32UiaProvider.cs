@@ -60,6 +60,8 @@ internal sealed unsafe class Win32UiaProvider {
   private int _nextId;
 
   /// <summary>A provider for the canvas <paramref name="hwnd"/> showing <paramref name="owner"/>.</summary>
+  /// <param name="hwnd">The window the provider answers for.</param>
+  /// <param name="owner">The control that window shows.</param>
   /// <param name="ordersOnly">Whether it only says the order of the child windows, and the rest is left to Windows.</param>
   internal Win32UiaProvider(nint hwnd, Control owner, bool ordersOnly = false) {
     _hwnd = hwnd;
