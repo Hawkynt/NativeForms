@@ -1179,6 +1179,12 @@ strategy (may differ per platform; note exceptions inline).
       them), and `Command`. The rarely set members live in one lazily created part, so a default button
       allocates nothing more. The widget stays wherever it can draw the face; a flat or popup style, a
       caption aligned away from the widget's place and an ellipsised caption are painted (§12)
+  - [x] A `BackColor` of the button's own fills its face in every `FlatStyle` but `System`, also with `Appearance.Button`, and moves toward
+        `ForeColor` under the pointer and while pressed; such a button is painted, and gets its widget back when the colour is
+        cleared. An inherited colour leaves the face alone (#1197, `ButtonBaseTests`)
+  - [x] The import gives a button only the colour Windows Forms shows: one that `UseVisualStyleBackColor` hides and the
+        default `SystemColors.Control` are left out and reported, and code-behind that turns the switch on again calls
+        `ResetBackColor()`; what cannot be decided needs attention (#1197, `WinFormsButtonColourTests`)
   - [x] `CheckBox`/`RadioButton`: `Appearance.Button` (a toggle button in the platform's button style,
         pressed while checked, painted) + `AppearanceChanged`; `AutoCheck` (off: the click raises `Click`
         and runs the command only; a manual radio is left out of the group's automatic unchecking);

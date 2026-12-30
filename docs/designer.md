@@ -2933,6 +2933,13 @@ every change:
   with or without a receiver (`MenuStart += OnMenu;`, `this.MenuComplete -= OnMenu;`), whose handler is a method,
   a lambda or a delegate creation. One whose receiver or value calls or creates something stays for the compiler
   check to report.
+- **`UseVisualStyleBackColor`** decides whether a `Button`, or a `CheckBox`/`RadioButton` with `Appearance.Button`, of
+  the standard style shows its `BackColor`; NativeForms has only the colour (#1197). In `InitializeComponent` a
+  `BackColor` goes when the switch is turned on after it, and so does `SystemColors.Control`, the default colour: the
+  button keeps the platform's face, and the report says so. In code-behind, turning the switch on for a button with a
+  `BackColor`, or giving it `SystemColors.Control`, becomes `ResetBackColor()`. `SystemColors.Control` stays where the
+  code reads the colour, and a switch that is computed or turned off again needs attention. A flat or popup button shows
+  its colour in Windows Forms whatever the switch says, and keeps it.
 - **Code-behind** statements that use what a placeholder or a missing component lacks
   (`chart1.Series.Clear()`) stay where they are, under `#if WINFORMS_ORIGINAL`, and the report lists them as
   needing attention. That includes a statement that only names a missing component (`Show(printDialog1)`).
