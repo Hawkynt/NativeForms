@@ -279,8 +279,8 @@ public abstract class FileDialog : CommonDialog {
         var processed = this.Process(paths, handled, backend);
         if (processed is null) {
           options = options with {
-            FileName = paths.Length == 1 ? Path.GetFileName(paths[0]) : string.Empty,
-            InitialDirectory = Path.GetDirectoryName(paths[0]) ?? options.InitialDirectory,
+            FileName = paths.Length == 1 ? paths[0][NameStart(paths[0])..] : string.Empty,
+            InitialDirectory = FolderOf(paths[0]) ?? options.InitialDirectory,
             Flags = readOnly ? options.Flags | FileDialogFlags.ReadOnlyChecked : options.Flags & ~FileDialogFlags.ReadOnlyChecked,
           };
           continue;
@@ -388,6 +388,15 @@ public abstract class FileDialog : CommonDialog {
     }
 
     return extensions;
+  }
+
+  /// <summary>Where the file name starts in a path that may have been refused: <see cref="Path"/> throws at such characters on .NET Framework.</summary>
+  private static int NameStart(string path) => path.LastIndexOfAny([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar]) + 1;
+
+  /// <summary>The folder of a path that may have been refused, or null when it has none or cannot be told.</summary>
+  private static string? FolderOf(string path) {
+    var folder = path[..NameStart(path)];
+    return folder.Length == 0 || folder.AsSpan().IndexOfAny(Path.GetInvalidPathChars()) >= 0 ? null : Path.GetDirectoryName(folder) ?? folder;
   }
 
   /// <summary>Whether a full path holds only characters a path and a file name may hold.</summary>

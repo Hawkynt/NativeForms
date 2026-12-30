@@ -247,7 +247,7 @@ internal sealed unsafe partial class Win32TaskDialogPeer : ITaskDialogPeer {
     config->pszWindowTitle = page.String(content.Caption);
     config->pszMainInstruction = page.String(content.Heading);
     config->pszContent = page.String(content.Text);
-    config->pfCallback = (delegate* unmanaged[Stdcall]<nint, uint, nint, nint, nint, int>)CallbackPointer;
+    config->pfCallback = (nint)CallbackPointer;
     config->lpCallbackData = GCHandle.ToIntPtr(_self);
 
     var flags = 0;

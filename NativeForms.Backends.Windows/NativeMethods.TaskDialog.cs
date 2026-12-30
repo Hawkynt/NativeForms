@@ -103,7 +103,7 @@ internal static unsafe partial class NativeMethods {
     internal char* pszCollapsedControlText;
     internal nint footerIcon;
     internal char* pszFooter;
-    internal delegate* unmanaged[Stdcall]<nint, uint, nint, nint, nint, int> pfCallback;
+    internal nint pfCallback; // no function pointer: .NET Framework does not keep the layout of a structure that holds one
     internal nint lpCallbackData;
     internal uint cxWidth;
   }
