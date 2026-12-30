@@ -10,13 +10,22 @@ public sealed class DesignerCatalog {
   private readonly HashSet<string> _enumNames = new(StringComparer.Ordinal);
   private readonly DesignerTypeInfo[] _types;
   private readonly string[] _enumTypes;
+  private readonly DesignerPartInfo[] _parts;
 
   /// <summary>Creates a catalog over the given types and enum type names.</summary>
   /// <param name="types">The catalogued types; on a duplicate full name the first one wins.</param>
   /// <param name="enumTypes">Full names of the enum types values may be written in.</param>
-  public DesignerCatalog(IEnumerable<DesignerTypeInfo> types, IEnumerable<string> enumTypes) {
+  public DesignerCatalog(IEnumerable<DesignerTypeInfo> types, IEnumerable<string> enumTypes) : this(types, enumTypes, []) { }
+
+  /// <summary>Creates a catalog over the given types, enum type names and parts.</summary>
+  /// <param name="types">The catalogued types; on a duplicate full name the first one wins.</param>
+  /// <param name="enumTypes">Full names of the enum types values may be written in.</param>
+  /// <param name="parts">The objects controls are built from; on a duplicate full name the first one wins.</param>
+  public DesignerCatalog(IEnumerable<DesignerTypeInfo> types, IEnumerable<string> enumTypes, IEnumerable<DesignerPartInfo> parts) {
     ArgumentNullException.ThrowIfNull(types);
     ArgumentNullException.ThrowIfNull(enumTypes);
+    ArgumentNullException.ThrowIfNull(parts);
+    _parts = [.. parts];
 
     var kept = new List<DesignerTypeInfo>();
     foreach (var type in types)
@@ -60,6 +69,31 @@ public sealed class DesignerCatalog {
   /// <summary>The full names of the enum types the catalogued members use or the catalogued assemblies declare.</summary>
   public IReadOnlyList<string> EnumTypes => _enumTypes;
 
+  /// <summary>The objects controls are built from (<see cref="GenerateDesignerCatalogAttribute.Parts"/>), and the controls that hold them.</summary>
+  public IReadOnlyList<DesignerPartInfo> Parts => _parts;
+
+  /// <summary>Finds a part by full name (<c>global::</c> allowed) or simple name.</summary>
+  public DesignerPartInfo? FindPart(string typeName) {
+    ArgumentNullException.ThrowIfNull(typeName);
+    var name = StripGlobal(typeName);
+    foreach (var part in _parts)
+      if (part.FullName == name || part.Name == name)
+        return part;
+
+    return null;
+  }
+
+  /// <summary>The part entry of an object of that type: the type's own, or that of the nearest base with one.</summary>
+  public DesignerPartInfo? FindPart(Type type) {
+    ArgumentNullException.ThrowIfNull(type);
+    for (Type? current = type; current is not null; current = current.BaseType)
+      foreach (var part in _parts)
+        if (part.Type == current)
+          return part;
+
+    return null;
+  }
+
   /// <summary>Finds a type by full name (<c>Hawkynt.NativeForms.Button</c>, <c>global::</c> allowed) or unambiguous simple name.</summary>
   public DesignerTypeInfo? Find(string typeName) {
     ArgumentNullException.ThrowIfNull(typeName);
@@ -80,12 +114,14 @@ public sealed class DesignerCatalog {
     ArgumentNullException.ThrowIfNull(catalogs);
     var types = new List<DesignerTypeInfo>();
     var enums = new List<string>();
+    var parts = new List<DesignerPartInfo>();
     foreach (var catalog in catalogs) {
       types.AddRange(catalog._types);
       enums.AddRange(catalog._enumTypes);
+      parts.AddRange(catalog._parts);
     }
 
-    return new(types, enums);
+    return new(types, enums, parts);
   }
 
   private static string StripGlobal(string name) => name.StartsWith("global::", StringComparison.Ordinal) ? name[8..] : name;
@@ -241,6 +277,73 @@ public sealed class DesignerTypeInfo {
     return !Equals(property.GetValue(component), this.GetDefaultValue(property));
   }
 }
+
+/// <summary>
+/// A type whose objects a control is built from (a chart's series, axis or legend): how to create one, what can be set
+/// on it and which other parts it leads to. The control at the top has an entry as well.
+/// </summary>
+public sealed class DesignerPartInfo {
+  private readonly DesignerPropertyInfo[] _properties;
+  private readonly DesignerPartMember[] _members;
+
+  /// <summary>Creates a part entry (called by generated code).</summary>
+  public DesignerPartInfo(string fullName, Type type, Func<object>? factory, DesignerPropertyInfo[] properties, DesignerPartMember[] members) {
+    ArgumentNullException.ThrowIfNull(fullName);
+    ArgumentNullException.ThrowIfNull(type);
+    ArgumentNullException.ThrowIfNull(properties);
+    ArgumentNullException.ThrowIfNull(members);
+    this.FullName = fullName;
+    this.Name = DesignerCatalog.SimpleName(fullName);
+    this.Type = type;
+    this.Factory = factory;
+    _properties = properties;
+    _members = members;
+  }
+
+  /// <summary>The simple type name (<c>ChartSeries</c>).</summary>
+  public string Name { get; }
+
+  /// <summary>The namespace-qualified name.</summary>
+  public string FullName { get; }
+
+  /// <summary>The runtime type.</summary>
+  public Type Type { get; }
+
+  /// <summary>Creates a new instance, or <see langword="null"/> when the type has no public parameterless constructor.</summary>
+  public Func<object>? Factory { get; }
+
+  /// <summary>The settable properties, inherited and hidden ones included.</summary>
+  public IReadOnlyList<DesignerPropertyInfo> Properties => _properties;
+
+  /// <summary>The read-only properties that lead to another part or to a collection of parts.</summary>
+  public IReadOnlyList<DesignerPartMember> Members => _members;
+
+  /// <summary>The settable property of that name, or <see langword="null"/>.</summary>
+  public DesignerPropertyInfo? FindProperty(string name) {
+    foreach (var property in _properties)
+      if (string.Equals(property.Name, name, StringComparison.Ordinal))
+        return property;
+
+    return null;
+  }
+
+  /// <summary>The member of that name that leads to another part, or <see langword="null"/>.</summary>
+  public DesignerPartMember? FindMember(string name) {
+    foreach (var member in _members)
+      if (string.Equals(member.Name, name, StringComparison.Ordinal))
+        return member;
+
+    return null;
+  }
+}
+
+/// <summary>A read-only property that leads to another part (<c>AxisX.MajorGrid</c>) or to a collection of parts (<c>Series</c>).</summary>
+/// <param name="Name">The property name.</param>
+/// <param name="GetValue">Reads the property from its owner.</param>
+/// <param name="ElementType">The part type a collection holds; <see langword="null"/> for a single part.</param>
+/// <param name="Add">Adds an element to the collection <paramref name="GetValue"/> returned.</param>
+/// <param name="Clear">Empties the collection.</param>
+public sealed record DesignerPartMember(string Name, Func<object, object?> GetValue, Type? ElementType = null, Action<object, object>? Add = null, Action<object>? Clear = null);
 
 /// <summary>One browsable property: its name, type, accessors and grid metadata.</summary>
 public sealed class DesignerPropertyInfo {

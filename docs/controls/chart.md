@@ -25,7 +25,8 @@ chart.DataPointClicked += (_, e) => Console.WriteLine($"{e.Series.Name}: {e.Data
 ```
 
 `Chart` lives in a package of its own so the core stays small: `dotnet add package Hawkynt.NativeForms.Charting`.
-The designer lists it in the toolbox under *Data & visualization*.
+The designer lists it in the toolbox under *Data & visualization* and shows the areas, series and points its designer code
+builds, see [Charts on the surface](../designer.md#charts-on-the-surface).
 
 ## Model
 

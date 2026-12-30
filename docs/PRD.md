@@ -4116,6 +4116,9 @@ constructors work. The details are in [`designer.md`](designer.md).
       `HelpKeyword`, `HelpNavigator`, `ShowHelp`); the generator lists each `Get`/`Set` pair as a
       `DesignerExtenderInfo` with delegates, extended type and default, and warns with `NFG012` about a
       declaration without one.
+- [x] Parts (#1169): `[GenerateDesignerCatalog(…, Parts = [typeof(ChartElement)])]` lists the objects controls are built from
+      (`DesignerCatalog.Parts`): factory, settable properties and the paths to other parts and to collections of parts, as
+      delegates. They are no toolbox items; the toolkit's catalog lists the chart's (`DesignerCatalogGeneratorTests`).
 - [ ] `ShouldSerializeX()` method convention for defaults that are not constants (Should).
 - [x] `[DesignerIcon("Key")]` toolbox icon key (`DesignerTypeInfo.IconKey`; the simple type name
       without one), read by the generator and by the project catalog (#200).
@@ -4129,6 +4132,10 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Hit-testing (topmost, deepest component; deepest drop container) in surface coordinates.
 - [x] Replay tab pages, split panels, table cells, spans and styles, lists, strip menus and grid columns
       from designer code (#238). Keep child relationships and remove collection entries on deletion.
+- [x] Replay what a chart is built from (#1169): areas, axes, legends, titles, series, points and the other catalogued parts,
+      held in local variables or fields, with constant values. Nothing of the project runs: a method, a data source, a loop
+      or a project type is left out, the rest is drawn, and the chart says that some of it is only known at run time. The
+      file does not change (`ChartReplayTests`).
 - [x] Selection with primary and secondary, Ctrl toggles, Shift adds, the form only alone; rubber band.
 - [x] Choose primary, selection bounds or padded parent for alignment. Distribute centres or
       gaps on either axis and flip or rotate layout rectangles in one undo step. Distinguish the
