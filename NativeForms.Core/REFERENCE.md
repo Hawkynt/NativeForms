@@ -2298,7 +2298,7 @@ The order the children of a container stack and dock in, see `ChildOrder`.
 
 | Value | Numeric | Summary |
 | --- | --- | --- |
-| `LastOnTop` | `0` | The last child is on top (on Windows the first one, #1174), `BringToFront` makes a child the last one, and a child docked with `Fill` takes what all the others leave. |
+| `LastOnTop` | `0` | The last child is on top, `BringToFront` makes a child the last one, and a child docked with `Fill` takes what all the others leave. |
 | `WindowsForms` | `1` | The first child is on top, `BringToFront` makes a child the first one, and a child docked with `Fill` docks at its turn, from the last child to the first: those before it lie over it. |
 
 #### `ContainerSpacing`
@@ -2354,6 +2354,7 @@ Inherits `AccessibleObject`.
 | `Parent` | `override AccessibleObject Parent { get; }` | The element this one is a child of, or `null` for a control's own element, whose parent the platform knows from the control hierarchy. |
 | `Role` | `override AccessibleRole Role { get; }` | What the element is. |
 | `State` | `override AccessibleStates State { get; }` | The element's states. |
+| `DoDefaultAction` | `override void DoDefaultAction()` | Performs `DefaultAction`. |
 | `Focus` | `override void Focus()` | Moves the keyboard focus (and, for an item, the selection) to this element. |
 | `GetHelpTopic` | `override int GetHelpTopic(out string fileName)` | The help topic about the element: its id within the help file `fileName` names, or -1 (and a `null` file) when there is none. |
 | `HitTest` | `override AccessibleObject HitTest(int x, int y)` | The child at the screen point (`x`, `y`), this element when the point is on it but on none of its children, or `null` when it is outside. Children hidden or scrolled out of view are passed over. The platform asks it to find the element under the pointer, descending from the control's own element child by child. |
@@ -5448,7 +5449,7 @@ Inherits `Control`. Implements `IBindableComponent`, `IContainerControl`, `IDisp
 | `BreakpointHysteresis` | `int BreakpointHysteresis { get; set; }` | How far past a threshold, in logical pixels, the width must move before the breakpoint switches — so a window dragged back and forth across 800 does not flip its layout on every pixel. Defaults to 4. |
 | `Breakpoints` | `BreakpointCollection Breakpoints { get; }` | Named width thresholds that switch the form between layouts at run time — a side panel that turns into a hamburger pane below 800 pixels, a ribbon that minimizes on a small screen — without hand-written resize code. Widths are logical (96-DPI) pixels, so a breakpoint means the same physical width at every scale. See `ActiveBreakpoint` and `AddBreakpointOverride`. |
 | `CancelButton` | `IButtonControl CancelButton { get; set; }` | The button Escape clicks through the form's dialog-key chain. As in WinForms, assigning it gives the button a `Cancel` result when it still has none. The routing sees keys from owner-drawn surfaces and from native text boxes (through the peer key seam), and a focused control may claim Escape (to close its own drop-down or cancel its edit) first. |
-| `ChildOrder` | `ContainerChildOrder ChildOrder { get; set; }` | The order children stack and dock in: the last one is on top, on Windows the first one (#1174), and a filling child takes what the others leave (`LastOnTop`, the default), or both as in Windows Forms (`WindowsForms`), which converted containers use where it shows. |
+| `ChildOrder` | `ContainerChildOrder ChildOrder { get; set; }` | The order children stack and dock in: the last one is on top, and a filling child takes what the others leave (`LastOnTop`, the default), or both as in Windows Forms (`WindowsForms`), which converted containers use where it shows. |
 | `ChildSpacing` | `ContainerSpacing ChildSpacing { get; set; }` | The `Margin` of children none was assigned: zero (`None`, the default) or the one Windows Forms starts them with (`WindowsForms`), which converted forms use. It counts where the form sizes itself to its children. |
 | `ClientRectangle` | `override Rectangle ClientRectangle { get; }` | The client area at the origin, matching `System.Windows.Forms.Control.ClientRectangle`: a control's whole size, and a form's `ClientSize`. |
 | `ClientSize` | `override Size ClientSize { get; set; }` | The client area — the space children are laid out into — which on every platform is also what `Size` means for a form: the window peer adds the non-client frame itself (on Win32 the caption and borders measured at the window's DPI; on GTK the window manager's decorations). Windows Forms counts the frame in `Size`; here the two are equal. |
@@ -6378,7 +6379,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `GroupBox` | `GroupBox()` | Creates a group box. |
 | `AutoSizeMode` | `AutoSizeMode AutoSizeMode { get; set; }` | How the auto-sized group box follows its content: `GrowOnly` (the default, as in Windows Forms) grows to fit and never shrinks, `GrowAndShrink` fits exactly. Has no effect while `AutoSize` is off. |
 | `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
-| `ChildOrder` | `ContainerChildOrder ChildOrder { get; set; }` | The order children stack and dock in: the last one is on top, on Windows the first one (#1174), and a filling child takes what the others leave (`LastOnTop`, the default), or both as in Windows Forms (`WindowsForms`), which converted containers use where it shows. |
+| `ChildOrder` | `ContainerChildOrder ChildOrder { get; set; }` | The order children stack and dock in: the last one is on top, and a filling child takes what the others leave (`LastOnTop`, the default), or both as in Windows Forms (`WindowsForms`), which converted containers use where it shows. |
 | `ChildSpacing` | `ContainerSpacing ChildSpacing { get; set; }` | The `Margin` of children none was assigned: zero (`None`, the default) or the one Windows Forms starts them with (`WindowsForms`), which converted group boxes use. It counts where the group box sizes itself to its children; the frame line then lies within `Padding` too, where it otherwise adds a pixel, the auto-size leaves the caption's height free below the children, and a group box without a `Text` keeps the height of a text line on top. |
 | `DefaultChildSpacing` | `protected virtual ContainerSpacing DefaultChildSpacing { get; }` | The `ChildSpacing` a new group box of this class starts with. Read by the constructor. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×100. |
@@ -9208,7 +9209,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `AutoSizeMode` | `AutoSizeMode AutoSizeMode { get; set; }` | How the auto-sized panel follows its content: `GrowOnly` (the default, as in Windows Forms) grows to fit and never shrinks, `GrowAndShrink` fits exactly. Has no effect while `AutoSize` is off. |
 | `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The border drawn around the panel. |
-| `ChildOrder` | `ContainerChildOrder ChildOrder { get; set; }` | The order children stack and dock in: the last one is on top, on Windows the first one (#1174), and a filling child takes what the others leave (`LastOnTop`, the default), or both as in Windows Forms (`WindowsForms`), which converted containers use where it shows. |
+| `ChildOrder` | `ContainerChildOrder ChildOrder { get; set; }` | The order children stack and dock in: the last one is on top, and a filling child takes what the others leave (`LastOnTop`, the default), or both as in Windows Forms (`WindowsForms`), which converted containers use where it shows. |
 | `ChildSpacing` | `ContainerSpacing ChildSpacing { get; set; }` | The `Margin` of children none was assigned: zero (`None`, the default) or the one Windows Forms starts them with (`WindowsForms`), which converted panels use. It counts where the panel arranges its children by their margins or sizes itself to them. |
 | `DefaultChildSpacing` | `protected virtual ContainerSpacing DefaultChildSpacing { get; }` | The `ChildSpacing` a new panel of this class starts with. Read by the constructor. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×100. |
@@ -15788,7 +15789,7 @@ Inherits `CancelEventArgs`.
 
 ### Namespace `Hawkynt.NativeForms.ComponentModel`
 
-[`BindingExtensions`](#bindingextensions) · [`BindingFallback<T>`](#bindingfallbackt) · [`BindingMode`](#bindingmode) · [`BindingPath`](#bindingpath) · [`ChainedBinding<TRoot, TMid, TValue>`](#chainedbindingtroot-tmid-tvalue) · [`Component`](#component) · [`Container`](#container) · [`DesignerBrowsableAttribute`](#designerbrowsableattribute) · [`DesignerCatalog`](#designercatalog) · [`DesignerCategoryAttribute`](#designercategoryattribute) · [`DesignerDefaultAttribute`](#designerdefaultattribute) · [`DesignerDefaultEventAttribute`](#designerdefaulteventattribute) · [`DesignerEventInfo`](#designereventinfo) · [`DesignerExtenderInfo`](#designerextenderinfo) · [`DesignerIconAttribute`](#designericonattribute) · [`DesignerPropertyInfo`](#designerpropertyinfo) · [`DesignerProvidePropertyAttribute`](#designerprovidepropertyattribute) · [`DesignerTypeInfo`](#designertypeinfo) · [`GenerateDesignerCatalogAttribute`](#generatedesignercatalogattribute) · [`IContainer`](#icontainer) · [`INotifyListChanged`](#inotifylistchanged) · [`IReadOnlyObservableList<T>`](#ireadonlyobservablelistt) · [`ListChangeType`](#listchangetype) · [`ListChangedEventArgs`](#listchangedeventargs) · [`MigratedFromAttribute`](#migratedfromattribute) · [`ObservableList<T>`](#observablelistt) · [`ObservableObject`](#observableobject) · [`PropertyBinding<T>`](#propertybindingt) · [`PropertyBinding<TSource, TTarget>`](#propertybindingtsource-ttarget) · [`RelayCommand`](#relaycommand) · [`RelayCommand<T>`](#relaycommandt)
+[`BindingExtensions`](#bindingextensions) · [`BindingFallback<T>`](#bindingfallbackt) · [`BindingMode`](#bindingmode) · [`BindingPath`](#bindingpath) · [`ChainedBinding<TRoot, TMid, TValue>`](#chainedbindingtroot-tmid-tvalue) · [`Component`](#component) · [`Container`](#container) · [`DesignerBrowsableAttribute`](#designerbrowsableattribute) · [`DesignerCatalog`](#designercatalog) · [`DesignerCategoryAttribute`](#designercategoryattribute) · [`DesignerDefaultAttribute`](#designerdefaultattribute) · [`DesignerDefaultEventAttribute`](#designerdefaulteventattribute) · [`DesignerEventInfo`](#designereventinfo) · [`DesignerExtenderInfo`](#designerextenderinfo) · [`DesignerIconAttribute`](#designericonattribute) · [`DesignerPartInfo`](#designerpartinfo) · [`DesignerPartMember`](#designerpartmember) · [`DesignerPropertyInfo`](#designerpropertyinfo) · [`DesignerProvidePropertyAttribute`](#designerprovidepropertyattribute) · [`DesignerTypeInfo`](#designertypeinfo) · [`GenerateDesignerCatalogAttribute`](#generatedesignercatalogattribute) · [`IContainer`](#icontainer) · [`INotifyListChanged`](#inotifylistchanged) · [`IReadOnlyObservableList<T>`](#ireadonlyobservablelistt) · [`ListChangeType`](#listchangetype) · [`ListChangedEventArgs`](#listchangedeventargs) · [`MigratedFromAttribute`](#migratedfromattribute) · [`ObservableList<T>`](#observablelistt) · [`ObservableObject`](#observableobject) · [`PropertyBinding<T>`](#propertybindingt) · [`PropertyBinding<TSource, TTarget>`](#propertybindingtsource-ttarget) · [`RelayCommand`](#relaycommand) · [`RelayCommand<T>`](#relaycommandt)
 
 #### `BindingExtensions`
 
@@ -15896,10 +15897,14 @@ What the designer knows about the types it can place: a toolbox of factories plu
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `DesignerCatalog` | `DesignerCatalog(IEnumerable<DesignerTypeInfo> types, IEnumerable<string> enumTypes)` | Creates a catalog over the given types and enum type names. |
+| `DesignerCatalog` | `DesignerCatalog(IEnumerable<DesignerTypeInfo> types, IEnumerable<string> enumTypes, IEnumerable<DesignerPartInfo> parts)` | Creates a catalog over the given types, enum type names and parts. |
 | `EnumTypes` | `IReadOnlyList<string> EnumTypes { get; }` | The full names of the enum types the catalogued members use or the catalogued assemblies declare. |
+| `Parts` | `IReadOnlyList<DesignerPartInfo> Parts { get; }` | The objects controls are built from (`Parts`), and the controls that hold them. |
 | `Toolbox` | `IEnumerable<DesignerTypeInfo> Toolbox { get; }` | The types offered in the toolbox: catalogued and not hidden by `DesignerBrowsableAttribute`. |
 | `Types` | `IReadOnlyList<DesignerTypeInfo> Types { get; }` | Every catalogued type, in catalogue order. |
 | `Combine` | `static DesignerCatalog Combine(params DesignerCatalog[] catalogs)` | Merges catalogs (the toolkit's plus third-party ones); on a duplicate type the earlier catalog wins. |
+| `FindPart` | `DesignerPartInfo FindPart(Type type)` | The part entry of an object of that type: the type's own, or that of the nearest base with one. |
+| `FindPart` | `DesignerPartInfo FindPart(string typeName)` | Finds a part by full name (`global::` allowed) or simple name. |
 | `Find` | `DesignerTypeInfo Find(string typeName)` | Finds a type by full name (`Hawkynt.NativeForms.Button`, `global::` allowed) or unambiguous simple name. |
 | `IsEnumType` | `bool IsEnumType(string typeName)` | Whether a name, simple (`DockStyle`) or full, is one of `EnumTypes`. This is the question the code model asks to tell `DockStyle.Fill` from `Strings.Ok`. |
 
@@ -15991,6 +15996,37 @@ Inherits `Attribute`.
 public class InvoiceGrid : DataGridView;
 ```
 
+#### `DesignerPartInfo`
+
+A type whose objects a control is built from (a chart's series, axis or legend): how to create one, what can be set on it and which other parts it leads to. The control at the top has an entry as well.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DesignerPartInfo` | `DesignerPartInfo(string fullName, Type type, Func<object> factory, DesignerPropertyInfo[] properties, DesignerPartMember[] members)` | Creates a part entry (called by generated code). |
+| `Factory` | `Func<object> Factory { get; }` | Creates a new instance, or `null` when the type has no public parameterless constructor. |
+| `FullName` | `string FullName { get; }` | The namespace-qualified name. |
+| `Members` | `IReadOnlyList<DesignerPartMember> Members { get; }` | The read-only properties that lead to another part or to a collection of parts. |
+| `Name` | `string Name { get; }` | The simple type name (`ChartSeries`). |
+| `Properties` | `IReadOnlyList<DesignerPropertyInfo> Properties { get; }` | The settable properties, inherited and hidden ones included. |
+| `Type` | `Type Type { get; }` | The runtime type. |
+| `FindMember` | `DesignerPartMember FindMember(string name)` | The member of that name that leads to another part, or `null`. |
+| `FindProperty` | `DesignerPropertyInfo FindProperty(string name)` | The settable property of that name, or `null`. |
+
+#### `DesignerPartMember`
+
+A read-only property that leads to another part (`AxisX.MajorGrid`) or to a collection of parts (`Series`).
+
+Implements `IEquatable<DesignerPartMember>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DesignerPartMember` | `DesignerPartMember(string Name, Func<object, object> GetValue, Type ElementType = null, Action<object, object> Add = null, Action<object> Clear = null)` | A read-only property that leads to another part (`AxisX.MajorGrid`) or to a collection of parts (`Series`). |
+| `Add` | `Action<object, object> Add { get; init; }` | Adds an element to the collection `GetValue` returned. |
+| `Clear` | `Action<object> Clear { get; init; }` | Empties the collection. |
+| `ElementType` | `Type ElementType { get; init; }` | The part type a collection holds; `null` for a single part. |
+| `GetValue` | `Func<object, object> GetValue { get; init; }` | Reads the property from its owner. |
+| `Name` | `string Name { get; init; }` | The property name. |
+
 #### `DesignerPropertyInfo`
 
 One browsable property: its name, type, accessors and grid metadata.
@@ -16064,6 +16100,7 @@ Inherits `Attribute`.
 | --- | --- | --- |
 | `GenerateDesignerCatalogAttribute` | `GenerateDesignerCatalogAttribute(params Type[] assemblyOf)` | Opts a `static partial` class into the generated design-time catalog: the `NativeForms.Generators` source generator gives it a `Catalog` property listing every public, non-abstract, non-generic `Control` and `Component` with a public parameterless constructor, with their browsable properties and events, as delegates (no reflection). Without arguments the class's own assembly is catalogued; otherwise the assemblies containing the given types are. |
 | `AssemblyOf` | `Type[] AssemblyOf { get; }` | One type from each assembly to catalogue; empty for the declaring assembly. |
+| `Parts` | `Type[] Parts { get; set; }` | Base types of the objects controls are built from and that are no components themselves (a chart's series, axes and legends): they and what derives from them are listed in `Parts`, not in the toolbox. |
 
 ```csharp
 [GenerateDesignerCatalog(typeof(Button))]   // the toolkit's own controls

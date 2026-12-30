@@ -1986,8 +1986,8 @@ mapped: → `ButtonBase`
 
 Rewritten (4):
 
-- `UseVisualStyleBackColor` (436): dropped: NativeForms always draws in the current theme; there is no classic look to opt out of.
 - `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
+- `UseVisualStyleBackColor` (436): dropped: NativeForms has no such switch: a button without a BackColor of its own has the theme's face, and one with it shows that colour.
 - `UseCompatibleTextRendering` (1): dropped: NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 
@@ -2345,7 +2345,7 @@ Mapped (6): every member; used: `.ctor(Control)` (2)
 
 #### `Control.ControlCollection`
 
-mapped: → `ControlCollection` (through `Control.Controls`)
+mapped: → `ControlCollection`
 
 Out of scope (1):
 
@@ -6234,7 +6234,7 @@ Out of scope (1):
 
 #### `TabControl.TabPageCollection`
 
-mapped: → `TabPageCollection` (through `TabControl.TabPages`)
+mapped: → `TabPageCollection`
 
 Out of scope (1):
 
@@ -6280,7 +6280,7 @@ mapped: → `TabPage`
 
 Rewritten (1):
 
-- `UseVisualStyleBackColor` (30): dropped: NativeForms always draws in the current theme; there is no classic look to opt out of.
+- `UseVisualStyleBackColor` (30): dropped: NativeForms has no such switch: a button without a BackColor of its own has the theme's face, and one with it shows that colour.
 
 Mapped (20): `.ctor()` (34), `.ctor(string)`, `AutoSizeChanged`, `DockChanged`, `Enabled`, `EnabledChanged`, `GetTabPageOfComponent(object)`, `ImageIndex`, `ImageKey`, `Location` (33), `LocationChanged`, `PreferredSize`, `TabIndex` (33), `TabIndexChanged`, `TabStop`, `TabStopChanged`, `TextChanged`, `ToolTipText` (2), `Visible`, `VisibleChanged`
 

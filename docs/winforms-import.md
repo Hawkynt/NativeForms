@@ -1962,7 +1962,7 @@ Derives from `Panel`.
 - Properties:
   - mapped: `ImageIndex`, `ImageKey`, `ToolTipText`
   - dropped:
-    - `UseVisualStyleBackColor`: NativeForms always draws in the current theme; there is no classic look to opt out of.
+    - `UseVisualStyleBackColor`: NativeForms has no such switch: a button without a BackColor of its own has the theme's face, and one with it shows that colour.
 
 ### `TableLayoutPanel` → `TableLayoutPanel` (mapped)
 
@@ -2488,7 +2488,7 @@ Derives from `Control`.
     - `FlatAppearance` (from `Hawkynt.NativeForms.WinForms`): The toolkit keeps the colours as FlatBorderColor, FlatBorderSize, FlatMouseDownBackColor, FlatMouseOverBackColor and FlatCheckedBackColor; the package's FlatAppearance writes through to them.
   - dropped:
     - `UseCompatibleTextRendering`: NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.
-    - `UseVisualStyleBackColor`: NativeForms always draws in the current theme; there is no classic look to opt out of.
+    - `UseVisualStyleBackColor`: NativeForms has no such switch: a button without a BackColor of its own has the theme's face, and one with it shows that colour.
 
 - Events:
   - mapped: `AutoSizeChanged`, `CommandCanExecuteChanged`, `CommandChanged`, `CommandParameterChanged`
