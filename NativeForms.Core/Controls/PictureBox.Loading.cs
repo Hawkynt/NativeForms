@@ -414,7 +414,17 @@ public partial class PictureBox {
 #else
     using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
 #endif
+#if NETFRAMEWORK
+    // A read from the network does not hear the token there; closing the answer ends it.
+    using var abort = token.Register(response.Dispose);
+    try {
+      return await CopyAsync(stream, length, progress, token).ConfigureAwait(false);
+    } catch (Exception) when (token.IsCancellationRequested) {
+      throw new OperationCanceledException(token);
+    }
+#else
     return await CopyAsync(stream, length, progress, token).ConfigureAwait(false);
+#endif
 #endif
   }
 

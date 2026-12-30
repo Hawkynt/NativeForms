@@ -532,7 +532,7 @@ internal sealed class DialogOptionsTests {
 
   [Test]
   public void Given_AnInvalidName_Then_ValidateNamesRefusesIt_AndWithoutItEveryCheckIsSkipped() {
-    var bad = Path.Combine(_folder, "a\0b.txt");
+    var bad = _folder + Path.DirectorySeparatorChar + "a\0b.txt"; // Path.Combine refuses it on .NET Framework
     var backend = Unchecked();
     backend.FileDialogScript.Enqueue([bad]);
     var refused = new SaveFileDialog(backend).ShowDialog();

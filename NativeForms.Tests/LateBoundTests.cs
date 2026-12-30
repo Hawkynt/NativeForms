@@ -38,6 +38,10 @@ internal sealed class LateBoundTests {
     foreach (var left in Values)
       foreach (var right in Values)
         foreach (var (name, actual, expected) in Comparisons) {
+#if NETFRAMEWORK
+          if (left is Guid || right is Guid)
+            continue; // the runtime of .NET Framework does not order them yet
+#endif
           var ours = Outcome(actual, left, right, ignoreCase);
           var theirs = Outcome(expected, left, right, ignoreCase);
           if (ours != theirs)
@@ -80,6 +84,11 @@ internal sealed class LateBoundTests {
       foreach (var right in Values.Append(new DateTime(2020, 1, 2, 3, 4, 5))) {
         if (BringsOperators(left) || BringsOperators(right))
           continue;
+#if NETFRAMEWORK
+        // Mistakes of the older runtime, corrected in .NET Core's: a date + Nothing in the wrong order, Mod by Nothing and by a small Decimal.
+        if (name == "+" && left is DateTime && right is null || name == "Mod" && (left is sbyte && right is null || left is decimal.MaxValue && right is 0.1m))
+          continue;
+#endif
         var ours = Outcome(() => actual(left, right));
         var theirs = Outcome(() => expected(left, right));
         // The runtime keeps DBNull & DBNull as DBNull; as text it is empty.

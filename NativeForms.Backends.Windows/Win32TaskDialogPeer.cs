@@ -58,7 +58,8 @@ internal sealed unsafe partial class Win32TaskDialogPeer : ITaskDialogPeer {
     try {
       _page = this.Build(content);
       int button;
-      var show = (delegate* unmanaged[Stdcall]<NativeMethods.TASKDIALOGCONFIG*, int*, int*, int*, int>)_taskDialogIndirect;
+      // void*: .NET Framework marshals no pointer to a structure that holds pointers itself.
+      var show = (delegate* unmanaged[Stdcall]<void*, int*, int*, int*, int>)_taskDialogIndirect;
       // The dialog's own controls are created inside the call: version 6 stays pushed for all of it.
       var cookie = Win32CommonControls.Enter();
       int hr;

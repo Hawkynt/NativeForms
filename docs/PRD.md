@@ -159,7 +159,8 @@ Hawkynt.NativeForms.Designer           (the designer app, dotnet tool nativeform
 
 ## 4. Performance & footprint budget
 
-Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded goals):
+Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded goals). The allocation budgets hold on
+.NET 10 and later; older runtimes lack the span overloads they rest on, so the suite leaves them out on .NET Framework:
 
 - [x] `Control` instance overhead budget enforced by an allocation test (`AllocationBudgetTests`,
       `GC.GetAllocatedBytesForCurrentThread`), in three tiers: unrealized control **< 512 B**,

@@ -597,7 +597,7 @@ public sealed partial class GtkBackend {
       --count;
     }
 
-    var family = string.Join(' ', tokens, 0, count);
+    var family = string.Join(" ", tokens, 0, count);
     return new(family.Length == 0 ? fallback.Family : family, size, style);
   }
 }

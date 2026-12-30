@@ -225,7 +225,7 @@ public sealed partial class Cursor : System.IDisposable {
   public override bool Equals(object? obj) => obj is Cursor other && this == other;
 
   /// <inheritdoc/>
-  public override int GetHashCode() => this.Kind == CursorKind.Custom ? ReferenceEqualityComparer.Instance.GetHashCode(this) : (int)this.Kind;
+  public override int GetHashCode() => this.Kind == CursorKind.Custom ? base.GetHashCode() : (int)this.Kind;
 
   /// <summary>The stock shape this cursor renders as, or <see cref="CursorKind.Custom"/> for a bitmap.</summary>
   public CursorKind Kind { get; }

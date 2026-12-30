@@ -192,9 +192,19 @@ public static partial class LateBound {
     // Beyond the range of a Decimal, a product of two whole numbers is a Double.
     if (@operator == "*" && Math.Abs((double)x * (double)y) >= (double)decimal.MaxValue)
       return (double)x * (double)y;
-    var value = @operator switch { "+" => x + y, "-" => x - y, "*" => x * y, "\\" => x / y, _ => x % y };
+    var value = @operator switch { "+" => x + y, "-" => x - y, "*" => Product(x, y), "\\" => x / y, _ => x % y };
     return Fitted(value, type);
   }
+
+#if NET7_0_OR_GREATER
+  private static Int128 Product(Int128 x, Int128 y) => x * y;
+#else
+  /// <summary>The product of the magnitudes, then the sign: the Int128 of Backports 1.0.1.251 loses a carry when a factor is negative.</summary>
+  private static Int128 Product(Int128 x, Int128 y) {
+    var product = (x < 0 ? -x : x) * (y < 0 ? -y : y);
+    return x < 0 != y < 0 ? -product : product;
+  }
+#endif
 
   private static double Operate(double a, double b, string @operator) => @operator switch { "+" => a + b, "-" => a - b, "*" => a * b, "/" => a / b, _ => a % b };
 
