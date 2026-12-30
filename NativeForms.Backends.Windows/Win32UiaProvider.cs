@@ -12,8 +12,8 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// <remarks>
 /// <para>
 /// Built without COM interop, like <see cref="Win32ComObject"/>: each element is a block of native memory
-/// holding three vtable pointers (<c>IRawElementProviderSimple</c>, <c>IRawElementProviderFragment</c>,
-/// <c>IRawElementProviderFragmentRoot</c>), the <see cref="GCHandle"/> of its managed half and the
+/// holding four vtable pointers (<c>IRawElementProviderSimple</c>, <c>IRawElementProviderFragment</c>,
+/// <c>IRawElementProviderFragmentRoot</c>, <c>IRawElementProviderHwndOverride</c>), the <see cref="GCHandle"/> of its managed half and the
 /// reference count. An interface pointer is the address of its vtable field, so a method finds the block
 /// by subtracting that field's offset. Patterns (toggle, expand/collapse, selection item, invoke) are
 /// separate one-interface objects built by <see cref="Win32ComObject"/>.
@@ -25,6 +25,12 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// goes; a client still holding one then gets <c>UIA_E_ELEMENTNOTAVAILABLE</c>. MSAA clients keep getting
 /// the stock-control shadow of <see cref="Win32AccessibleShadow"/>.
 /// </para>
+/// <para>
+/// UI Automation reads child windows from the topmost one down. Where a container stacks them in another order than they are
+/// to be read in (<see cref="Win32SiblingOrder"/>, #1174), its root says so: <c>IRawElementProviderHwndOverride</c> answers with
+/// an element for each child window, and navigating between those follows <see cref="Control.Controls"/>. Such an element
+/// only has a place; all else comes from the window's own providers.
+/// </para>
 /// </remarks>
 internal sealed unsafe class Win32UiaProvider {
   [StructLayout(LayoutKind.Sequential)]
@@ -32,6 +38,7 @@ internal sealed unsafe class Win32UiaProvider {
     public void** Simple;
     public void** Fragment;
     public void** Root;
+    public void** Override;
     public nint Handle;
     public int References;
   }
@@ -39,20 +46,63 @@ internal sealed unsafe class Win32UiaProvider {
   private const int SimpleOffset = 0;
   private static readonly int FragmentOffset = sizeof(void*);
   private static readonly int RootOffset = 2 * sizeof(void*);
+  private static readonly int OverrideOffset = 3 * sizeof(void*);
 
   private static readonly void** _simpleVtable = CreateSimpleVtable();
   private static readonly void** _fragmentVtable = CreateFragmentVtable();
   private static readonly void** _rootVtable = CreateRootVtable();
+  private static readonly void** _overrideVtable = CreateOverrideVtable();
 
   private readonly nint _hwnd;
   private readonly Control _owner;
+  private readonly bool _ordersOnly;
   private readonly Dictionary<AccessibleObject, Element> _elements = new(ReferenceEqualityComparer.Instance);
   private int _nextId;
 
   /// <summary>A provider for the canvas <paramref name="hwnd"/> showing <paramref name="owner"/>.</summary>
-  internal Win32UiaProvider(nint hwnd, Control owner) {
+  /// <param name="hwnd">The window the provider answers for.</param>
+  /// <param name="owner">The control that window shows.</param>
+  /// <param name="ordersOnly">Whether it only says the order of the child windows, and the rest is left to Windows.</param>
+  internal Win32UiaProvider(nint hwnd, Control owner, bool ordersOnly = false) {
     _hwnd = hwnd;
     _owner = owner;
+    _ordersOnly = ordersOnly;
+  }
+
+  /// <summary>
+  /// Whether the root says the order of its child windows. A control with parts of its own leaves them to Windows, topmost
+  /// first: navigating from the root leads to the parts, and a window with a place no navigation reaches is not found at all.
+  /// </summary>
+  private bool OrdersWindows
+      => _owner is { HasChildren: true, Peer: Win32ControlPeer { ReadsInOtherOrder: true } }
+         && _owner.AccessibilityObject.Navigate(AccessibleNavigation.FirstChild) is null or { IsControlRoot: true };
+
+  /// <summary>
+  /// The next child window in reading order after the one at <paramref name="index"/>, or before it for a
+  /// <paramref name="step"/> of -1; null when there is none or Windows reads them in the right order by itself.
+  /// </summary>
+  private Element? WindowFrom(int index, int step) {
+    if (!this.OrdersWindows)
+      return null;
+
+    var children = _owner.Controls;
+    for (var i = index + step; i >= 0 && i < children.Count; i += step)
+      if (children[i].Peer is Win32ChildPeer { IsShown: true })
+        return this.ElementOf(children[i].AccessibilityObject);
+
+    return null;
+  }
+
+  /// <summary>The element that gives the child window <paramref name="hwnd"/> its place, or null to leave it to Windows.</summary>
+  private Element? WindowOf(nint hwnd) {
+    if (!this.OrdersWindows)
+      return null;
+
+    foreach (var child in _owner.Controls)
+      if (child.Peer is Win32ChildPeer { IsShown: true } peer && peer.Handle == hwnd)
+        return this.ElementOf(child.AccessibilityObject);
+
+    return null;
   }
 
   /// <summary>The element of <paramref name="accessible"/>, created on first use; owned here.</summary>
@@ -191,6 +241,12 @@ internal sealed unsafe class Win32UiaProvider {
       }
   }
 
+  /// <summary>Lets go of the child window of <paramref name="child"/>, which leaves the container.</summary>
+  internal void Forget(Control? child) {
+    if (child is { HasAccessibilityObject: true } && _elements.Remove(child.AccessibilityObject, out var element))
+      element.Disconnect();
+  }
+
   /// <summary>Drops every element, the root included: the canvas is going.</summary>
   internal void Dispose() {
     foreach (var element in _elements.Values)
@@ -217,6 +273,7 @@ internal sealed unsafe class Win32UiaProvider {
       block->Simple = _simpleVtable;
       block->Fragment = _fragmentVtable;
       block->Root = _rootVtable;
+      block->Override = _overrideVtable;
       block->Handle = GCHandle.ToIntPtr(GCHandle.Alloc(this));
       block->References = 1;
       this.Native = (nint)block;
@@ -230,6 +287,12 @@ internal sealed unsafe class Win32UiaProvider {
     internal nint FragmentPointer => this.Native + FragmentOffset;
 
     internal bool IsRoot => ReferenceEquals(this.Accessible, _provider._owner.HasAccessibilityObject ? _provider._owner.AccessibilityObject : null);
+
+    /// <summary>The control of a child window the element only gives a place (#1174), or null for the control itself and its parts.</summary>
+    internal Control? Window => this.IsRoot ? null : this.Accessible.RootOf;
+
+    /// <summary>Whether Windows and the window's own providers say what the element is.</summary>
+    private bool IsPlaceOnly => this.Window is not null || this.IsRoot && _provider._ordersOnly;
 
     internal bool Alive => _connected && _provider.Holds(this.Accessible);
 
@@ -252,6 +315,9 @@ internal sealed unsafe class Win32UiaProvider {
     internal int ControlType => ControlTypeOf(this.Accessible.Role, this.IsRoot);
 
     internal bool HasPattern(int pattern) {
+      if (this.IsPlaceOnly)
+        return false;
+
       var state = this.Accessible.State;
       var role = this.Accessible.Role;
       return pattern switch {
@@ -267,6 +333,9 @@ internal sealed unsafe class Win32UiaProvider {
 
     /// <summary>Writes the value of <paramref name="property"/>; false leaves it to UIA's default (or the host).</summary>
     internal bool Fill(int property, NativeMethods.VARIANT* value) {
+      if (this.IsPlaceOnly)
+        return false;
+
       var accessible = this.Accessible;
       var state = accessible.State;
       switch (property) {
@@ -337,7 +406,7 @@ internal sealed unsafe class Win32UiaProvider {
     /// <summary>Where the element is on screen; empty for the root, whose window the host describes.</summary>
     internal NativeMethods.UiaRect ScreenBounds {
       get {
-        if (this.IsRoot)
+        if (this.IsRoot || this.Window is not null)
           return default;
 
         var bounds = this.Accessible.Bounds;
@@ -351,6 +420,16 @@ internal sealed unsafe class Win32UiaProvider {
     /// </summary>
     internal Element? Navigate(int direction) {
       var accessible = this.Accessible;
+      if (this.Window is { } window) {
+        var index = _provider._owner.Controls.IndexOf(window);
+        return direction switch {
+          0 => _provider.RootElement,
+          1 when index >= 0 => _provider.WindowFrom(index, 1),
+          2 when index >= 0 => _provider.WindowFrom(index, -1),
+          _ => null, // its children are the window's
+        };
+      }
+
       if (direction == 0) // parent
         return this.IsRoot || accessible.Parent is not { } parent ? null : _provider.ElementOf(parent);
 
@@ -365,8 +444,10 @@ internal sealed unsafe class Win32UiaProvider {
         4 => AccessibleNavigation.LastChild,
         _ => (AccessibleNavigation)0,
       };
-      if (navigation == 0 || accessible.Navigate(navigation) is not { } target || target.IsControlRoot)
-        return null;
+      var target = navigation == 0 ? null : accessible.Navigate(navigation);
+      if (target is null || target.IsControlRoot)
+        // A container of windows has no parts of its own.
+        return this.IsRoot && direction is 3 or 4 ? direction == 3 ? _provider.WindowFrom(-1, 1) : _provider.WindowFrom(_provider._owner.Controls.Count, -1) : null;
 
       return _provider.ElementOf(target);
     }
@@ -396,7 +477,9 @@ internal sealed unsafe class Win32UiaProvider {
 
     internal int Id => _id;
 
-    internal nint Hwnd => _provider._hwnd;
+    internal nint Hwnd => this.Window is { } window ? (window.Peer as Win32ChildPeer)?.Handle ?? 0 : _provider._hwnd;
+
+    internal Element? WindowOf(nint hwnd) => _provider.WindowOf(hwnd);
   }
 
   // --- VARIANT helpers ---
@@ -518,6 +601,8 @@ internal sealed unsafe class Win32UiaProvider {
       target = FragmentOffset;
     else if (*iid == NativeMethods.IID_IRawElementProviderFragmentRoot && element is { IsRoot: true })
       target = RootOffset;
+    else if (*iid == NativeMethods.IID_IRawElementProviderHwndOverride && element is { IsRoot: true })
+      target = OverrideOffset;
     else
       return NativeMethods.E_NOINTERFACE;
 
@@ -577,6 +662,15 @@ internal sealed unsafe class Win32UiaProvider {
     return vtable;
   }
 
+  private static void** CreateOverrideVtable() {
+    var vtable = CreateUnknown(4, &OverrideQuery, &OverrideAddRef, &OverrideRelease);
+    vtable[3] = (delegate* unmanaged<nint, nint, nint*, int>)&GetOverrideProviderForHwnd;
+    return vtable;
+  }
+
+  [UnmanagedCallersOnly] private static int OverrideQuery(nint self, Guid* iid, nint* result) => QueryInterface(self, OverrideOffset, iid, result);
+  [UnmanagedCallersOnly] private static uint OverrideAddRef(nint self) => AddRef(self, OverrideOffset);
+  [UnmanagedCallersOnly] private static uint OverrideRelease(nint self) => Release(self, OverrideOffset);
   [UnmanagedCallersOnly] private static int SimpleQuery(nint self, Guid* iid, nint* result) => QueryInterface(self, SimpleOffset, iid, result);
   [UnmanagedCallersOnly] private static uint SimpleAddRef(nint self) => AddRef(self, SimpleOffset);
   [UnmanagedCallersOnly] private static uint SimpleRelease(nint self) => Release(self, SimpleOffset);
@@ -604,6 +698,9 @@ internal sealed unsafe class Win32UiaProvider {
       return NativeMethods.E_POINTER;
 
     *result = NativeMethods.ProviderOptions_ServerSideProvider;
+    if (From(self, SimpleOffset) is { Window: not null })
+      *result |= NativeMethods.ProviderOptions_OverrideProvider;
+
     return NativeMethods.S_OK;
   }
 
@@ -641,7 +738,7 @@ internal sealed unsafe class Win32UiaProvider {
       return NativeMethods.E_POINTER;
 
     *result = 0;
-    return Guard(self, SimpleOffset, element => element.IsRoot
+    return Guard(self, SimpleOffset, element => (element.IsRoot || element.Window is not null) && element.Hwnd != 0
         ? NativeMethods.UiaHostProviderFromHwnd(element.Hwnd, out *result)
         : NativeMethods.S_OK);
   }
@@ -667,8 +764,8 @@ internal sealed unsafe class Win32UiaProvider {
 
     *result = 0;
     return Guard(self, FragmentOffset, element => {
-      // The root's id is its window's, which the host provider supplies.
-      if (element.IsRoot)
+      // The id of the root and of a child window is the window's, which the host provider supplies.
+      if (element.IsRoot || element.Window is not null)
         return NativeMethods.S_OK;
 
       var array = NativeMethods.SafeArrayCreateVector(NativeMethods.VT_I4, 0, 2);
@@ -719,6 +816,20 @@ internal sealed unsafe class Win32UiaProvider {
     *result = 0;
     return Guard(self, FragmentOffset, element => {
       *result = Hand(element.Root, RootOffset);
+      return NativeMethods.S_OK;
+    });
+  }
+
+  // --- IRawElementProviderHwndOverride ---
+
+  [UnmanagedCallersOnly]
+  private static int GetOverrideProviderForHwnd(nint self, nint hwnd, nint* result) {
+    if (result == null)
+      return NativeMethods.E_POINTER;
+
+    *result = 0;
+    return Guard(self, OverrideOffset, element => {
+      *result = Hand(element.WindowOf(hwnd), SimpleOffset);
       return NativeMethods.S_OK;
     });
   }

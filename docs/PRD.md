@@ -1083,8 +1083,7 @@ strategy (may differ per platform; note exceptions inline).
           toolkit's default stays (last on top, `Fill` takes the rest). A state bit, no field. The importer writes it
           where it shows (`ContainerChildOrderTests`, `WinFormsChildOrderImportTests`)
     - [x] Win32: such a container stacks its child windows in the order of `Controls`, `BringToFront` included, under the
-          form's size grip; any other keeps the order Windows gives them, and with it the reading order of a screen
-          reader. A child whose window is rebuilt keeps its place (`Win32SiblingOrderTests`, `AccessibilityTreeTests`)
+          form's size grip. A child whose window is rebuilt keeps its place (`Win32SiblingOrderTests`, `AccessibilityTreeTests`)
     - [x] GTK: such a container is read in the order of `Controls` although its last child is painted first: the child at an
           index, its index and `children-changed` agree, the child at a point is the topmost one, and no accessible object
           outlives its control (`GtkChildOrderAccessibilityTests`)
@@ -1093,7 +1092,10 @@ strategy (may differ per platform; note exceptions inline).
           (`SiblingOrderTests`, `AccessibilityTreeTests`, the `views:` checks of `CocoaRuntimeServicesTests`)
     - [x] The stacking and the reading order are the same on Windows, macOS and GTK (`SiblingOrderTests`,
           `AccessibilityTreeTests`)
-    - [ ] Win32 without `ChildOrder`: the last child on top, as documented, without turning the reading order round (#1174)
+    - [x] Win32 without `ChildOrder`: the last child on top as on GTK and macOS, `BringToFront` and `SendToBack` as they are
+          named, also after adding, removing, moving, hiding and between native and painted siblings (#1174). Only children that
+          overlap are stacked anew, so apart ones keep their reading order; where some overlap, the container tells UI
+          Automation the order of `Controls` (`SiblingOrderTests`, `Win32SiblingOrderTests`, `AccessibilityTreeTests`)
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;
         `TableLayoutPanel.LayoutSettings`/`FlowLayoutPanel.LayoutSettings` as views of the panel

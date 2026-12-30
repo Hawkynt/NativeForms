@@ -32,6 +32,9 @@ public sealed class MdiClient : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override bool DefaultTabStop => false;
 
+  /// <summary>The children are stacked by their activation (<see cref="BringToFront"/>).</summary>
+  internal override bool StacksChildren => false;
+
   /// <summary>The active child, or <see langword="null"/>.</summary>
   internal Form? ActiveChild { get; private set; }
 

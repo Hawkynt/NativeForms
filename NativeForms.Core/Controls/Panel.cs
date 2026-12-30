@@ -18,7 +18,7 @@ public enum BorderStyle {
 
 /// <summary>The order the children of a container stack and dock in, see <see cref="Panel.ChildOrder"/>.</summary>
 public enum ContainerChildOrder {
-  /// <summary>The last child is on top (on Windows the first one, #1174), <see cref="Control.BringToFront"/> makes a child the
+  /// <summary>The last child is on top, <see cref="Control.BringToFront"/> makes a child the
   /// last one, and a child docked with <see cref="DockStyle.Fill"/> takes what all the others leave.</summary>
   LastOnTop,
 
@@ -71,7 +71,7 @@ public class Panel : OwnerDrawnControl, IScrollHost {
   protected virtual ContainerSpacing DefaultChildSpacing => ContainerSpacing.None;
 
   /// <summary>
-  /// The order children stack and dock in: the last one is on top, on Windows the first one (#1174), and a filling child
+  /// The order children stack and dock in: the last one is on top, and a filling child
   /// takes what the others leave (<see cref="ContainerChildOrder.LastOnTop"/>, the default), or both as in Windows Forms
   /// (<see cref="ContainerChildOrder.WindowsForms"/>), which converted containers use where it shows.
   /// </summary>

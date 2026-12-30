@@ -20,9 +20,13 @@ internal static unsafe partial class NativeMethods {
   /// <summary><c>ProviderOptions_ServerSideProvider</c>.</summary>
   internal const int ProviderOptions_ServerSideProvider = 2;
 
+  /// <summary><c>ProviderOptions_OverrideProvider</c>: it goes before the providers a child window has itself.</summary>
+  internal const int ProviderOptions_OverrideProvider = 8;
+
   internal static readonly Guid IID_IRawElementProviderSimple = new("d6dd68d1-86fd-4332-8666-9abedea2d24c");
   internal static readonly Guid IID_IRawElementProviderFragment = new("f7063da8-8359-439c-9297-bbc5299a7d87");
   internal static readonly Guid IID_IRawElementProviderFragmentRoot = new("620ce2a5-ab8f-40a9-86cb-de3c75599b58");
+  internal static readonly Guid IID_IRawElementProviderHwndOverride = new("1d5df27c-8947-4425-b8d9-79787bb460b8");
   internal static readonly Guid IID_IInvokeProvider = new("54fcb24b-e18e-47a2-b4d3-eccbe77599a2");
   internal static readonly Guid IID_IToggleProvider = new("56d00bd0-c4f4-433c-a836-1a52a57e0892");
   internal static readonly Guid IID_IExpandCollapseProvider = new("d847d3a5-cab0-4a98-8c32-ecb45c59ad24");
