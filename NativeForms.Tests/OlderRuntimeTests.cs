@@ -50,8 +50,11 @@ internal sealed class OlderRuntimeTests {
   [Test]
   public void Given_AGermanUser_When_TextIsFormattedInvariantly_Then_TheNumbersHavePoints() {
     var before = CultureInfo.CurrentCulture;
-    CultureInfo.CurrentCulture = new("de-DE");
+    var german = (CultureInfo)CultureInfo.InvariantCulture.Clone(); // the only culture the tests have
+    german.NumberFormat.NumberDecimalSeparator = ",";
+    CultureInfo.CurrentCulture = german;
     try {
+      Assert.That($"{1.5}", Is.EqualTo("1,5"));
       Assert.That(Culture.Format(CultureInfo.InvariantCulture, $"{1.5}"), Is.EqualTo("1.5"));
     } finally {
       CultureInfo.CurrentCulture = before;
