@@ -2530,6 +2530,13 @@ strategy (may differ per platform; note exceptions inline).
       `PathParser` delegate and raises `PathEntered`, Escape reverts, and an `AutoCompleteSource`
       delegate drops down a suggestion list that filters as you type (arrow/Enter/click to pick,
       Tab to complete-and-stay, a second Tab to leave the field)
+- [x] `Popup` (component, #1196) — non-visual `Component` floating any `Control` (`Child`) on an
+      `IPopupPeer` (`HostsControls = true`) relative to a `PlacementTarget` (`Bottom`, `Top`, `Left`,
+      `Right`, `Center`, `Relative`, `RelativePoint`), the pointer (`Mouse`, `MousePoint`), or screen
+      coordinates (`Absolute`, `AbsolutePoint`), shifted by `HorizontalOffset`/`VerticalOffset`; flips
+      to the opposite side with room and clamps to `Screen.WorkingArea` at screen edges; `StaysOpen`
+      controls light-dismiss on outside clicks and Escape without menu item-click rules; `IsOpen`
+      (deferred when set before realization), `Show()`/`Close()`, `Opened`/`Closed` (`PopupComponentTests`)
 
 ### 7.10 App-shell & advanced controls (shipped — the pieces a file explorer / image editor / media player / coding IDE / browser shell / settings app needed)
 - [x] `PropertyGrid` (owner) — two-column name/value editor grouped by category, with per-row typed
@@ -6074,7 +6081,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `ListView` with a `GridView`, and `DataGrid` with bound columns
   - [x] `Slider`, `ScrollBar`, `ProgressBar`, `DatePicker`, `Calendar`, `ToggleButton`, `RepeatButton`, `RichTextBox`, `WebBrowser`, `Separator`
   - [x] hints, accessible names, tab order, default and cancel buttons
-  - [ ] a `RepeatButton` that repeats and a `Popup`, which the toolkit does not have (#1195, #1196)
+  - [ ] a `RepeatButton` that repeats (#1195)
+  - [x] `Popup` with `Child`, `IsOpen`, `Placement`, `PlacementTarget`, `StaysOpen`, `HorizontalOffset`, `VerticalOffset`, `Opened` and `Closed` (#1196)
 - [ ] Styles and resources of WPF (#483), specified in `docs/designer.md` ("WPF styles and resources"), tested by `XamlStyleTests` and
       `WpfStyleImportTests`:
   - [x] keyed and implicit styles by WPF's lookup, `BasedOn`, and values of the element before those of its style

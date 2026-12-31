@@ -68,13 +68,14 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     this.Emit($"this.Text = {Quote(root.Get("Title") ?? name)};");
     _converted.Add(root);
     this.Paint(root, "this", "Form", "");
-    var children = this.Children(root).ToList();
+    var children = this.Children(root, "this").ToList();
     if (children.Count == 1)
       _hostedPage = children[0].Kind;
     if (this.Web || children.Count > 1)
       children = [new AddedElement("StackPanel", root.Line, children)];
     foreach (var child in children)
       this.Add(child, "this", "Form", width, height, 0);
+    this.EmitPopups();
     if (this.IsWpf)
       this.Hook(root, "Loaded", "this", "Load");
     foreach (var element in _converted)
@@ -215,9 +216,11 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     }
   }
 
-  private IEnumerable<ViewElement> Children(ViewElement element) {
+  private IEnumerable<ViewElement> Children(ViewElement element, string? parent = null) {
     foreach (var child in element.Children)
-      if (child.Kind == "BoxView" && child.Number("HeightRequest", 10) <= 2)
+      if (this.CollectPopup(child, parent))
+        continue;
+      else if (child.Kind == "BoxView" && child.Number("HeightRequest", 10) <= 2)
         this.Record(child.Line, "BoxView", "Omitted a decorative separator.", MigrationOutcome.Adjusted);
       else if (child.Kind is "ResourceDictionary" or "Style" or "DataTemplate" or "ControlTemplate")
         this.Record(child.Line, child.Kind, "Review this property or template in the original view.");
@@ -242,7 +245,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     }
   }
 
-  private void Add(ViewElement element, string parent, string container, int availableWidth, int availableHeight, int index, Room room = default) {
+  private string Add(ViewElement element, string? parent, string container, int availableWidth, int availableHeight, int index, Room room = default) {
     if (this.Arranges && this.Wrapped(element, container, room, availableWidth, availableHeight) is { } wrapped)
       element = wrapped;
     var kind = element.Kind;
@@ -274,14 +277,14 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       "Expander" => element.Get("Header") ?? element.Part("Header")?.Caption(),
       _ => null,
     };
-    var children = this.Children(element).ToList();
+    var children = this.Children(element, target).ToList();
     if (kind == "Grid")
       this.GroupOverlappingLabels(children);
     var horizontal = kind == "HorizontalStackLayout" || type == "FlowLayoutPanel" && (element.Get("Orientation") ?? (kind is "WrapPanel" or "ToolBarTray" && this.Arranges ? "Horizontal" : null)) == "Horizontal";
     var nested = type is "Panel" or "GroupBox" or "FlowLayoutPanel" or "TableLayoutPanel" or "Expander" or "Viewbox";
     int width, height;
     if (this.Arranges)
-      (width, height) = this.Arrange(element, target, type, nested, parent, container, caption, availableWidth, availableHeight, index, room);
+      (width, height) = this.Arrange(element, target, type, nested, parent ?? "", container, caption, availableWidth, availableHeight, index, room);
     else {
       height = Math.Clamp(element.Number("Height", element.Number("HeightRequest", nested ? Math.Max(48, children.Count * 42) : 32)), 1, 32000);
       width = Math.Clamp(element.Number("Width", element.Number("WidthRequest", container == "Horizontal" ? 120 : availableWidth - 12)), 1, 32000);
@@ -321,7 +324,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       var style = (bold, italic) switch { (true, true) => "Bold | Hawkynt.NativeForms.Drawing.FontStyle.Italic", (_, true) => "Italic", (true, _) => "Bold", _ => "Regular" };
       this.Emit(FormattableString.Invariant($"{target}.Font = new Hawkynt.NativeForms.Drawing.Font(\"Segoe UI\", {size}F, Hawkynt.NativeForms.Drawing.FontStyle.{style});"));
     }
-    this.Paint(element, target, type, parent);
+    this.Paint(element, target, type, parent ?? "");
     foreach (var side in this.Arranges ? [] : new[] { "Padding", "Margin" })
       if (element.Spacing(side) is { } space) {
         var numbers = new[] { space.Left, space.Top, space.Right, space.Bottom }.Select(v => (int)Math.Round(v)).ToArray();
@@ -366,16 +369,17 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     this.Common(element, kind, type, target);
 
     // What a canvas places from its right or bottom edge needs the size it has before it is laid out itself.
-    var joins = $"{parent}.Controls.Add({target});";
+    var joins = parent is null ? null : $"{parent}.Controls.Add({target});";
     if (this.Arranges && kind == "Canvas") {
       // The last one added is on top.
       children = [.. children.OrderBy(static c => c.Number("Panel.ZIndex", c.Number("Canvas.ZIndex")))];
       for (var i = 0; i < children.Count; ++i)
         this.Add(children[i], target, "Canvas", width, height, i, new(true, true));
+      if (joins is not null)
+        this.Emit(joins);
+    } else if (joins is not null)
       this.Emit(joins);
-    } else
-      this.Emit(joins);
-    if (container is "TableLayoutPanel" or "Table") {
+    if (parent is not null && container is "TableLayoutPanel" or "Table") {
       var (col, row) = (Math.Clamp(element.Cell.Column, 0, 255), Math.Clamp(element.Cell.Row, 0, 255));
       this.Emit($"{parent}.SetCellPosition({target}, {col}, {row});");
       foreach (var (axis, span) in new[] { ("Column", element.Cell.ColumnSpan), ("Row", element.Cell.RowSpan) })
@@ -383,7 +387,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
           this.Emit($"{parent}.Set{axis}Span({target}, {span});");
     }
     if (this.Parts(element, type, target, children, width, height))
-      return;
+      return target;
     if (type is "ComboBox" or "ListBox") {
       foreach (var child in children) {
         var value = child.Caption("Content", "Text");
@@ -398,20 +402,20 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       }
       if (element.Number("SelectedIndex", -1) is >= 0 and var selected && selected < children.Count)
         this.Emit($"{target}.SelectedIndex = {selected};");
-      return;
+      return target;
     }
     if (!nested) {
       if (kind == "Separator")
-        return;
+        return target;
       if (children.Count > 0 || type is "DataGridView" or "PictureBox")
         this.Record(element.Line, name, "Connect the original data, image or nested content.");
-      return;
+      return target;
     }
 
     if (this.Arranges) {
       if (kind != "Canvas")
         this.Fill(element, target, type, children, horizontal, width, height, room, container);
-      return;
+      return target;
     }
 
     var layout = children.Count == 1 && kind != "Canvas" ? "Fill" : "Panel";
@@ -429,6 +433,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
 
     for (var i = 0; i < children.Count; ++i)
       this.Add(children[i], target, layout, Math.Max(width, 1), Math.Max(height, 1), i);
+    return target;
 
     int Axis(string axis) {
       var specs = element.Tracks(axis);

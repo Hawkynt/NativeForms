@@ -38,6 +38,7 @@ internal static class WpfProbe {
       "DateTime" => ["2020-02-03"],
       "Uri" => ["https://example.com/"],
       "Style" => ["{StaticResource {x:Type Button}}"],
+      "UIElement" => ["{Binding ElementName=Go}", "{Binding Go}"],
       "GridLength" or "DataGridLength" => ["2*"],
       _ => ["{Binding Go}"],
     };
