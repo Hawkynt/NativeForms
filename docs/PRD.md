@@ -2530,7 +2530,7 @@ strategy (may differ per platform; note exceptions inline).
       `PathParser` delegate and raises `PathEntered`, Escape reverts, and an `AutoCompleteSource`
       delegate drops down a suggestion list that filters as you type (arrow/Enter/click to pick,
       Tab to complete-and-stay, a second Tab to leave the field)
-- [ ] `Popup` (component, #1196) — non-visual `Component` floating any `Control` (`Child`) on an
+- [x] `Popup` (component, #1196) — non-visual `Component` floating any `Control` (`Child`) on an
       `IPopupPeer` (`HostsControls = true`) relative to a `PlacementTarget` (`Bottom`, `Top`, `Left`,
       `Right`, `Center`, `Relative`, `RelativePoint`), the pointer (`Mouse`, `MousePoint`), or screen
       coordinates (`Absolute`, `AbsolutePoint`), shifted by `HorizontalOffset`/`VerticalOffset`; flips
