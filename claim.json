@@ -13,6 +13,7 @@
     "worker": "neon"
   },
   "issue": 1196,
+  "mergeConflict": true,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
   "renewedAt": "2026-12-31T12:32:07Z",
