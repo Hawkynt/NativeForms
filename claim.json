@@ -11,7 +11,7 @@
     "head": "d770fb816f9a5e49a25db864f2c3915cbfc68f42",
     "review": null
   },
-  "expiresAt": "2027-01-07T11:05:56Z",
+  "expiresAt": "2027-01-07T11:06:11Z",
   "generation": 2,
   "holder": {
     "manager": "archbtw2-2770",
@@ -20,7 +20,7 @@
   "issue": 1207,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
-  "renewedAt": "2026-12-31T11:05:56Z",
+  "renewedAt": "2026-12-31T11:06:11Z",
   "repairs": 1,
   "runs": [
     {
@@ -39,6 +39,6 @@
     }
   ],
   "state": "working",
-  "step": "train",
+  "step": "checks",
   "takeovers": 0
 }
