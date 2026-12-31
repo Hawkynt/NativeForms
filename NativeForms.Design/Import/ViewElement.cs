@@ -3,6 +3,9 @@ using System.Text;
 
 namespace Hawkynt.NativeForms.Design;
 
+/// <summary>One grid row or column definition with its length, pixel bounds and optional shared-size group.</summary>
+internal readonly record struct XamlTrack(XamlGridLength Length, int MinimumSize = 0, int MaximumSize = 0, string? SharedSizeGroup = null);
+
 /// <summary>An element of a view as the conversion asks for it: of XAML, on the XAML model, or of a WebForms page.</summary>
 internal abstract class ViewElement(string kind, int line) {
   internal string Kind => kind;
@@ -54,7 +57,7 @@ internal abstract class ViewElement(string kind, int line) {
   internal virtual object? Colour(string name) => null;
 
   /// <summary>The heights of a grid's <c>Row</c>s or the widths of its <c>Column</c>s.</summary>
-  internal virtual IReadOnlyList<XamlGridLength> Tracks(string axis) => [];
+  internal virtual IReadOnlyList<XamlTrack> Tracks(string axis) => [];
 
   /// <summary>Reports what the conversion did not ask for.</summary>
   internal abstract void Review(MarkupView view);
@@ -79,7 +82,8 @@ internal sealed class AddedElement(string kind, int line, params IReadOnlyList<V
   internal override int Number(string name, int fallback = 0) => name switch { "Width" => this.Width, "Height" => this.Height, _ => null } ?? fallback;
   internal override string? Caption(params ReadOnlySpan<string> names) => this.Text;
   internal override XamlThickness? Spacing(string name) => null;
-  internal override IReadOnlyList<XamlGridLength> Tracks(string axis) => axis == "Row" ? this.Rows : this.Columns;
+  internal override IReadOnlyList<XamlTrack> Tracks(string axis)
+    => (axis == "Row" ? this.Rows : this.Columns).Select(static l => new XamlTrack(l)).ToArray();
 
   internal override void Review(MarkupView view) {
   }
@@ -190,22 +194,28 @@ internal sealed class XamlViewElement : ViewElement {
     => (this.Value(name).Value switch { XamlThickness known => known, string text => XamlValues.Thickness(text, _document.Dialect), _ => (XamlThickness?)null }) is { } sides
       && new[] { sides.Left, sides.Top, sides.Right, sides.Bottom }.All(side => side is >= 0 and <= 10000) ? this.Read(name, sides) : null;
 
-  internal override IReadOnlyList<XamlGridLength> Tracks(string axis) {
+  internal override IReadOnlyList<XamlTrack> Tracks(string axis) {
     var name = axis + "Definitions";
     if (this.Find(name) is not { } member)
       return [];
     if (member.Text is { } text) {
       var lengths = text.Split(',').Select(t => XamlValues.GridLength(t, _document.Dialect)).ToArray();
-      return lengths.Contains(null) ? [] : this.Read(name, lengths.Select(l => l!.Value).ToArray());
+      return lengths.Contains(null) ? [] : this.Read(name, lengths.Select(l => new XamlTrack(l!.Value)).ToArray());
     }
 
     var measure = axis == "Row" ? "Height" : "Width";
+    var minName = axis == "Row" ? "MinHeight" : "MinWidth";
+    var maxName = axis == "Row" ? "MaxHeight" : "MaxWidth";
     var definitions = member.Values.OfType<XamlObject>().Where(o => o.Form == XamlForm.Element).ToArray();
     if (definitions.Length != member.Values.Count)
       return [];
 
     _tracks.AddRange(definitions.Select(d => new XamlViewElement(_document, d, _resources, _scope)));
-    return this.Read(name, _tracks[^definitions.Length..].Select(t => t.Value(measure).Value is XamlGridLength length ? t.Read(measure, length) : new(1, XamlGridUnit.Star)).ToArray());
+    return this.Read(name, _tracks[^definitions.Length..].Select(t => new XamlTrack(
+      t.Value(measure).Value is XamlGridLength length ? t.Read(measure, length) : new(1, XamlGridUnit.Star),
+      Math.Max(0, t.Number(minName)),
+      Math.Max(0, t.Number(maxName)),
+      t.Get("SharedSizeGroup") is { Length: > 0 } group ? group : null)).ToArray());
   }
 
   internal override string? Caption(params ReadOnlySpan<string> names) {
