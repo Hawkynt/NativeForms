@@ -23,6 +23,22 @@
   "pausedUntil": null,
   "renewedAt": "2026-12-31T10:33:41Z",
   "repairs": 1,
+  "runs": [
+    {
+      "active": true,
+      "agent": "antigravity",
+      "finished": "2026-12-31T10:33:42Z",
+      "kind": "pull-request",
+      "manager": "archbtw2-2770",
+      "model": "Gemini Neon (High)",
+      "models": [
+        "Gemini Neon (High)"
+      ],
+      "started": "2026-12-31T10:22:59Z",
+      "verdict": "handed-over",
+      "worker": "neon"
+    }
+  ],
   "state": "released",
   "step": "train",
   "takeovers": 0
