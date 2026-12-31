@@ -16,8 +16,7 @@
   "mergeConflict": true,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
-  "renewedAt": "2026-12-31T15:16:15Z",
-  "repairs": 1,
+  "renewedAt": "2026-12-31T15:16:19Z",
   "runs": [
     {
       "active": true,
@@ -50,7 +49,7 @@
     {
       "active": true,
       "agent": "antigravity",
-      "finished": "2026-12-31T14:09:05Z",
+      "finished": "2026-12-31T15:16:16Z",
       "kind": "continuation",
       "manager": "archbtw2-2770",
       "model": "Gemini Neon (High)",
@@ -58,11 +57,11 @@
         "Gemini Neon (High)"
       ],
       "started": "2026-12-31T14:00:23Z",
-      "verdict": "handed-over",
+      "verdict": "merged",
       "worker": "neon"
     }
   ],
-  "state": "working",
-  "step": "train",
+  "state": "done",
+  "step": "done",
   "takeovers": 0
 }
