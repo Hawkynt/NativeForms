@@ -1,15 +1,15 @@
 # The WPF import coverage ratchet (#480), checked by WpfMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or out of scope.
-elements mapped: 21
-elements not mapped: 280
+elements mapped: 22
+elements not mapped: 278
 elements out of scope: 73
-elements partial: 47
+elements partial: 48
 markup extensions not mapped: 17
-members mapped: 123
-members not mapped: 1849
+members mapped: 132
+members not mapped: 1838
 members out of scope: 340
-members partial: 27
+members partial: 29
 value converters not mapped: 7
 
 member AccessText.Background: not mapped
@@ -1148,18 +1148,11 @@ member Polygon.Points: not mapped
 member Polyline.FillRule: not mapped
 member Polyline.Points: not mapped
 member Popup.AllowsTransparency: not mapped
-member Popup.Child: not mapped
-member Popup.Closed: not mapped
 member Popup.CustomPopupPlacementCallback: not mapped
-member Popup.HorizontalOffset: not mapped
-member Popup.IsOpen: not mapped
-member Popup.Opened: not mapped
-member Popup.Placement: not mapped
+member Popup.Placement: partial
 member Popup.PlacementRectangle: not mapped
-member Popup.PlacementTarget: not mapped
+member Popup.PlacementTarget: partial
 member Popup.PopupAnimation: not mapped
-member Popup.StaysOpen: not mapped
-member Popup.VerticalOffset: not mapped
 member PowerEase.Power: not mapped
 member PriorityBinding.Bindings: not mapped
 member PropertyGroupDescription.Converter: not mapped
@@ -1742,8 +1735,6 @@ member VectorKeyFrame.KeyTime: not mapped
 member VectorKeyFrame.Value: not mapped
 member VideoDrawing.Player: not mapped
 member VideoDrawing.Rect: not mapped
-member Viewbox.Stretch: not mapped
-member Viewbox.StretchDirection: not mapped
 member VirtualizingPanel.ScrollUnit: not mapped
 member VirtualizingStackPanel.CanHorizontallyScroll: not mapped
 member VirtualizingStackPanel.CanVerticallyScroll: not mapped
@@ -2042,7 +2033,7 @@ type PolyLineSegment: not mapped
 type PolyQuadraticBezierSegment: not mapped
 type Polygon: not mapped
 type Polyline: not mapped
-type Popup: not mapped
+type Popup: partial
 type PowerEase: not mapped
 type PriorityBinding: not mapped
 type PropertyGroupDescription: not mapped
@@ -2144,7 +2135,6 @@ type UIElement: not mapped
 type VectorAnimation: not mapped
 type VectorAnimationUsingKeyFrames: not mapped
 type VideoDrawing: not mapped
-type Viewbox: not mapped
 type VirtualizingStackPanel: partial
 type VisualBrush: not mapped
 type VisualState: not mapped
