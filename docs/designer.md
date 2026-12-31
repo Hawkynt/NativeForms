@@ -2107,7 +2107,7 @@ so the panels of WPF and WinUI become tables (#481), and a converted window foll
 
 | WPF | becomes |
 |---|---|
-| `Grid` | a table; `*` tracks are percent, `Auto` auto-sized, lengths absolute; `ShowGridLines` draws the lines |
+| `Grid` | a table; `*` tracks are percent, `Auto` auto-sized, lengths absolute; `MinWidth`/`MaxWidth`/`MinHeight`/`MaxHeight` become `MinimumSize`/`MaximumSize`, `SharedSizeGroup` shares auto-sized tracks (a `*` track in a group becomes `AutoSize`), `Grid.IsSharedSizeScope` becomes `IsSharedSizeScope`, and `ShowGridLines` draws the lines |
 | `StackPanel`, `VirtualizingStackPanel` | one column (or row, when horizontal) of auto-sized tracks and a last one for the room that is left |
 | `DockPanel` | a table in which each docked child takes a row or column across what the children before it left; the last child gets the middle, or with `LastChildFill="False"` its edge |
 | `UniformGrid` | a table of equal tracks; without `Rows` or `Columns` as many as WPF makes, `FirstColumn` moves the first child |
@@ -2124,8 +2124,7 @@ centres it, as in WPF; that is its `Anchor`. `TextBlock` and `Label` fill the ce
 `Hidden` keeps the space it had, by a panel of that size around the control.
 
 A table that has auto-sized tracks lays out as in Windows Forms (`CellLayout = WindowsForms`), so its children have an explicit
-margin. Tracks with a least or greatest size, `SharedSizeGroup` (#1187) and
-`GridSplitter` (#1188) are not converted; the report has them.
+margin. `GridSplitter` (#1188) is not converted; the report has it.
 
 ### WPF controls
 
