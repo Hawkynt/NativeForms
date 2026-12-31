@@ -324,7 +324,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       var style = (bold, italic) switch { (true, true) => "Bold | Hawkynt.NativeForms.Drawing.FontStyle.Italic", (_, true) => "Italic", (true, _) => "Bold", _ => "Regular" };
       this.Emit(FormattableString.Invariant($"{target}.Font = new Hawkynt.NativeForms.Drawing.Font(\"Segoe UI\", {size}F, Hawkynt.NativeForms.Drawing.FontStyle.{style});"));
     }
-    this.Paint(element, target, type, parent);
+    this.Paint(element, target, type, parent ?? "");
     foreach (var side in this.Arranges ? [] : new[] { "Padding", "Margin" })
       if (element.Spacing(side) is { } space) {
         var numbers = new[] { space.Left, space.Top, space.Right, space.Bottom }.Select(v => (int)Math.Round(v)).ToArray();
