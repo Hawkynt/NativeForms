@@ -6,7 +6,7 @@
     "head": null,
     "review": null
   },
-  "expiresAt": "2027-01-07T13:46:47Z",
+  "expiresAt": "2027-01-07T13:47:58Z",
   "generation": 4,
   "holder": {
     "manager": "archbtw2-2770",
@@ -15,7 +15,7 @@
   "issue": 1195,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
-  "renewedAt": "2026-12-31T13:46:47Z",
+  "renewedAt": "2026-12-31T13:47:58Z",
   "runs": [
     {
       "active": true,
