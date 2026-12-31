@@ -111,6 +111,12 @@ internal sealed partial class MarkupView {
   /// <summary>The members and events of one kind of control only.</summary>
   private void Details(ViewElement element, string kind, string type, string target) {
     switch (type) {
+      case "Button" when kind == "RepeatButton":
+        this.Emit($"{target}.RepeatInterval = {Math.Max(1, element.Number("Interval", 50))};");
+        if (element.Number("Delay", int.MinValue) is not int.MinValue and var delay)
+          this.Emit($"{target}.RepeatDelay = {Math.Max(0, delay)};");
+        break;
+
       case "CheckBox":
         if (kind == "ToggleButton")
           this.Emit($"{target}.Appearance = Appearance.Button;");
