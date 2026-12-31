@@ -6072,7 +6072,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] a window, `Border`, `GroupBox` and `ScrollViewer` keep the margin and the alignment of their child
   - [x] `WrapPanel` runs from the left; `Canvas.Right` and `Canvas.Bottom` keep their distance, `Panel.ZIndex` orders a `Canvas`
   - [x] `Grid.ShowGridLines`, the line of a `Border` and the bars of a `ScrollViewer`
-  - [ ] least and greatest sizes of tracks and `SharedSizeGroup`, which `TableLayoutPanel` does not have (#1187)
+  - [x] least and greatest sizes of tracks and `SharedSizeGroup` on `TableLayoutPanel` (`MinimumSize`, `MaximumSize`, `SharedSizeGroup`, `Control.IsSharedSizeScope`, #1187)
   - [ ] `GridSplitter`, a splitter between the tracks of a table (#1188)
   - [x] `Viewbox`, a panel that scales its content (#1189)
 - [ ] The controls of WPF (#482), specified in `docs/designer.md` ("WPF controls"), tested by `WpfControlImportTests`:
