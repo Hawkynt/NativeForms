@@ -1,6 +1,6 @@
 {
   "branch": "feature/button-repeat",
-  "claimedAt": "2026-12-31T08:30:26Z",
+  "claimedAt": "2026-12-31T11:03:13Z",
   "conflictRepair": {
     "attempts": 1,
     "base": "f21e3e29ac6388a152c759b285fa43eb36c24e8b",
@@ -11,8 +11,8 @@
     "head": "fd3e20a1eefeb1b892828af98083960d04926158",
     "review": null
   },
-  "expiresAt": "2027-01-07T10:20:30Z",
-  "generation": 1,
+  "expiresAt": "2027-01-07T11:03:13Z",
+  "generation": 2,
   "holder": {
     "manager": "archbtw2-2770",
     "worker": "neon"
@@ -21,7 +21,7 @@
   "mergeConflict": true,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
-  "renewedAt": "2026-12-31T10:20:36Z",
+  "renewedAt": "2026-12-31T11:03:13Z",
   "repairs": 1,
   "runs": [
     {
@@ -36,7 +36,7 @@
       "worker": "neon"
     }
   ],
-  "state": "released",
+  "state": "working",
   "step": "train",
   "takeovers": 0
 }
