@@ -68,6 +68,8 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     this.Emit($"this.Text = {Quote(root.Get("Title") ?? name)};");
     _converted.Add(root);
     this.Paint(root, "this", "Form", "");
+    if (root.Get("Grid.IsSharedSizeScope") == "True")
+      this.Emit("this.IsSharedSizeScope = true;");
     var children = this.Children(root, "this").ToList();
     if (children.Count == 1)
       _hostedPage = children[0].Kind;
@@ -440,7 +442,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       var count = Math.Clamp(Math.Max(specs.Count, children.Select(c => axis == "Row" ? c.Cell.Row + c.Cell.RowSpan : c.Cell.Column + c.Cell.ColumnSpan).DefaultIfEmpty(1).Max()), 1, 256);
       this.Emit($"{target}.{axis}Count = {count};");
       for (var i = 0; i < count; ++i) {
-        var spec = i < specs.Count ? specs[i] : new(1, XamlGridUnit.Star);
+        var spec = i < specs.Count ? specs[i].Length : new(1, XamlGridUnit.Star);
         var mode = spec.Unit switch { XamlGridUnit.Auto => "AutoSize", XamlGridUnit.Star => "Percent", _ => "Absolute" };
         this.Emit(FormattableString.Invariant($"{target}.{axis}Styles.Add(new {axis}Style(SizeType.{mode}, {(float)(double.IsFinite(spec.Value) ? Math.Clamp(spec.Value, 0, 32000) : 1)}F));"));
       }

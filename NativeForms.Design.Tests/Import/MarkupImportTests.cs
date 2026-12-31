@@ -168,9 +168,9 @@ internal sealed class MarkupImportTests : ImportFixture {
       </Window>
       """);
     Assert.Multiple(() => {
-      Assert.That(designer, Does.Contain("RowStyle(SizeType.AutoSize").And.Contain("RowStyle(SizeType.Percent, 2F)").And.Contain("RowStyle(SizeType.Absolute, 96F)"));
+      Assert.That(designer, Does.Contain("RowStyle(SizeType.AutoSize").And.Contain("RowStyle(SizeType.Percent, 2F) { MinimumSize = 40 }").And.Contain("RowStyle(SizeType.Absolute, 96F)"));
       Assert.That(designer, Does.Contain("this.go.Text = \"Go\"").And.Contain("SetCellPosition(this.go, 0, 2)").And.Contain("this.go.Enabled = false"));
-      Assert.That(Attention(result), Is.EqualTo(new[] { "5 MinHeight" }));
+      Assert.That(Attention(result), Is.Empty);
     });
   }
 

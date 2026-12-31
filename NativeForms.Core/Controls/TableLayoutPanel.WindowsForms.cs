@@ -38,11 +38,20 @@ public partial class TableLayoutPanel {
     this.PlaceWindowsForms(children, out var columns, out var rows);
     var used = this.SizeTracks(children, columns, rows, border, space, measuring: false);
 
-    // The last track takes what is left.
-    if (columns > 0 && space.Width > used.Width)
-      _columnStrips[columns - 1].Min += space.Width - used.Width;
-    if (rows > 0 && space.Height > used.Height)
-      _rowStrips[rows - 1].Min += space.Height - used.Height;
+    // The last track takes what is left, without exceeding its MaximumSize when bounded.
+    if (columns > 0 && space.Width > used.Width) {
+      var extra = space.Width - used.Width;
+      if (this.StyleAt(horizontal: true, columns - 1) is { MaximumSize: > 0 } lastColumn)
+        extra = Math.Min(extra, Math.Max(0, lastColumn.EffectiveMaximum - _columnStrips[columns - 1].Min));
+      _columnStrips[columns - 1].Min += extra;
+    }
+
+    if (rows > 0 && space.Height > used.Height) {
+      var extra = space.Height - used.Height;
+      if (this.StyleAt(horizontal: false, rows - 1) is { MaximumSize: > 0 } lastRow)
+        extra = Math.Min(extra, Math.Max(0, lastRow.EffectiveMaximum - _rowStrips[rows - 1].Min));
+      _rowStrips[rows - 1].Min += extra;
+    }
 
     _layoutColumns = columns;
     _layoutRows = rows;
@@ -97,12 +106,25 @@ public partial class TableLayoutPanel {
         _slots[child] = slot;
       }
 
-    for (var i = 0; i < this.ColumnStyles.Count; ++i)
-      if (this.ColumnStyles[i] is { SizeType: SizeType.Absolute } column)
+    for (var i = 0; i < this.ColumnStyles.Count; ++i) {
+      var column = this.ColumnStyles[i];
+      if (column.SizeType == SizeType.Absolute)
         column.Width = ScaleLength(i == _layoutColumns - 1 && _columnWidths[i] > 0 ? _columnWidths[i] + this.CellBorder : (int)column.Width, factor.Width);
-    for (var i = 0; i < this.RowStyles.Count; ++i)
-      if (this.RowStyles[i] is { SizeType: SizeType.Absolute } row)
+      if (column.MinimumSize > 0)
+        column.MinimumSize = ScaleLength(column.MinimumSize, factor.Width);
+      if (column.MaximumSize > 0)
+        column.MaximumSize = ScaleLength(column.MaximumSize, factor.Width);
+    }
+
+    for (var i = 0; i < this.RowStyles.Count; ++i) {
+      var row = this.RowStyles[i];
+      if (row.SizeType == SizeType.Absolute)
         row.Height = ScaleLength(i == _layoutRows - 1 && _rowHeights[i] > 0 ? _rowHeights[i] + this.CellBorder : (int)row.Height, factor.Height);
+      if (row.MinimumSize > 0)
+        row.MinimumSize = ScaleLength(row.MinimumSize, factor.Height);
+      if (row.MaximumSize > 0)
+        row.MaximumSize = ScaleLength(row.MaximumSize, factor.Height);
+    }
 
     Size Scaled(Size size) => new(ScaleLength(size.Width, factor.Width), ScaleLength(size.Height, factor.Height));
   }
@@ -375,9 +397,9 @@ public partial class TableLayoutPanel {
       tallestSpan = Math.Max(tallestSpan, placement.RowSpan);
     }
 
-    var width = this.SizeColumns(taking, columns, widestSpan > 1, border, space.Width, measuring && !this.HonorsWidth(proposed.Width));
+    var width = this.SizeColumns(taking, columns, widestSpan > 1, border, space.Width, measuring && !this.HonorsWidth(proposed.Width), measuring);
     var spare = Math.Max(0, space.Width - width);
-    var height = this.SizeRows(taking, columns, rows, tallestSpan > 1, border, space.Height, spare, measuring && !this.HonorsHeight(proposed.Height));
+    var height = this.SizeRows(taking, columns, rows, tallestSpan > 1, border, space.Height, spare, measuring && !this.HonorsHeight(proposed.Height), measuring);
     return new(width, height);
   }
 
@@ -444,12 +466,18 @@ public partial class TableLayoutPanel {
     if (strips.Length < count)
       strips = new Strip[count];
     for (var i = 0; i < count; ++i) {
-      var size = this.IsAbsolute(horizontal, i) ? (int)Math.Round((double)this.StyledSize(horizontal, i)) : 0;
+      var size = 0;
+      if (this.IsAbsolute(horizontal, i)) {
+        size = (int)Math.Round((double)this.StyledSize(horizontal, i));
+        if (this.StyleAt(horizontal, i) is { HasBounds: true } style)
+          size = style.Clamp(size);
+      }
+
       strips[i] = new() { Min = size, Max = size };
     }
   }
 
-  private int SizeColumns(int taking, int columns, bool spans, int border, int space, bool unlimited) {
+  private int SizeColumns(int taking, int columns, bool spans, int border, int space, bool unlimited, bool measuring) {
     // The narrow spans first: a wide child only adds what the tracks under it still lack.
     if (spans)
       this.SortBySpan(taking, horizontal: true);
@@ -473,7 +501,7 @@ public partial class TableLayoutPanel {
       this.Distribute(horizontal: true, _columnStrips, columns, placement.Column, stop, max + child.Margin.Horizontal, border, max: true);
     }
 
-    var width = this.DistributeStyles(horizontal: true, _columnStrips, columns, space, border, unlimited);
+    var width = this.DistributeStyles(horizontal: true, _columnStrips, columns, space, border, unlimited, measuring);
     if (!unlimited || width <= space || space <= 1)
       return width;
 
@@ -494,10 +522,10 @@ public partial class TableLayoutPanel {
     return width - given;
   }
 
-  private int SizeRows(int taking, int columns, int rows, bool spans, int border, int space, int spareWidth, bool unlimited) {
+  private int SizeRows(int taking, int columns, int rows, bool spans, int border, int space, int spareWidth, bool unlimited, bool measuring) {
     var percentColumns = 0;
-    foreach (var style in this.ColumnStyles)
-      if (style.SizeType == SizeType.Percent)
+    for (var i = 0; i < this.ColumnStyles.Count; ++i)
+      if (this.ColumnStyles[i].SizeType == SizeType.Percent)
         ++percentColumns;
 
     if (spans)
@@ -521,7 +549,7 @@ public partial class TableLayoutPanel {
       this.Distribute(horizontal: false, _rowStrips, rows, placement.Row, stop, height, border, max: true);
     }
 
-    return this.DistributeStyles(horizontal: false, _rowStrips, rows, space, border, unlimited);
+    return this.DistributeStyles(horizontal: false, _rowStrips, rows, space, border, unlimited, measuring);
   }
 
   /// <summary>Makes the tracks from <paramref name="start"/> to <paramref name="stop"/> hold <paramref name="wanted"/> pixels together.</summary>
@@ -575,7 +603,34 @@ public partial class TableLayoutPanel {
   }
 
   /// <summary>Hands the space the children leave to the percent tracks, then to the auto-sized ones that can use it.</summary>
-  private int DistributeStyles(bool horizontal, Strip[] strips, int count, int space, int border, bool unlimited) {
+  private int DistributeStyles(bool horizontal, Strip[] strips, int count, int space, int border, bool unlimited, bool measuring) {
+    var hasBounds = this.AxisHasBounds(horizontal, count);
+    var hasShared = this.AxisHasSharedGroups(horizontal, count);
+    if (hasBounds) {
+      for (var i = 0; i < count; ++i)
+        if (this.KindOf(horizontal, i) == SizeType.AutoSize && this.StyleAt(horizontal, i) is { HasBounds: true } style) {
+          strips[i].Min = style.Clamp(strips[i].Min);
+          strips[i].Max = style.Clamp(strips[i].Max);
+        }
+    }
+
+    if (hasShared) {
+      Span<int> natural = count <= 64 ? stackalloc int[count] : new int[count];
+      for (var i = 0; i < count; ++i)
+        natural[i] = strips[i].Min;
+      if (!measuring)
+        this.RecordNaturalSharedSizes(horizontal, count, natural);
+
+      for (var i = 0; i < count; ++i)
+        if (this.KindOf(horizontal, i) == SizeType.AutoSize && this.StyleAt(horizontal, i) is { SharedSizeGroup: { } group } style) {
+          var shared = style.Clamp(this.SharedGroupMax(group, natural[i]));
+          strips[i].Min = shared;
+          strips[i].Max = Math.Max(shared, strips[i].Max);
+          if (!measuring)
+            this.RecordAppliedSharedSize(horizontal, count, i, shared);
+        }
+    }
+
     var (percent, percentHeld, otherHeld) = (0f, 0f, 0f);
     var used = 0;
     var styled = horizontal ? this.ColumnStyles.Count : this.RowStyles.Count;
@@ -591,20 +646,46 @@ public partial class TableLayoutPanel {
 
     var remaining = space - used;
     if (percent > 0 && !unlimited) {
-      if (percentHeld > space - otherHeld)
-        percentHeld = Math.Max(0, space - otherHeld);
-      if (remaining > 0)
-        percentHeld += remaining;
-      else if (remaining < 0)
-        percentHeld = space - otherHeld - (count * border);
+      if (!hasBounds) {
+        if (percentHeld > space - otherHeld)
+          percentHeld = Math.Max(0, space - otherHeld);
+        if (remaining > 0)
+          percentHeld += remaining;
+        else if (remaining < 0)
+          percentHeld = space - otherHeld - (count * border);
 
-      for (var i = 0; i < count; ++i) {
-        if (this.KindOf(horizontal, i) != SizeType.Percent)
-          continue;
+        for (var i = 0; i < count; ++i) {
+          if (this.KindOf(horizontal, i) != SizeType.Percent)
+            continue;
 
-        var size = (int)(this.StyledSize(horizontal, i) * percentHeld / percent);
-        used += size - strips[i].Min;
-        strips[i].Min = size;
+          var size = (int)(this.StyledSize(horizontal, i) * percentHeld / percent);
+          used += size - strips[i].Min;
+          strips[i].Min = size;
+        }
+      } else {
+        Span<int> target = count <= 64 ? stackalloc int[count] : new int[count];
+        Span<float> weights = count <= 64 ? stackalloc float[count] : new float[count];
+        Span<int> mins = count <= 64 ? stackalloc int[count] : new int[count];
+        Span<int> maxs = count <= 64 ? stackalloc int[count] : new int[count];
+        var fixedUsed = 0;
+        for (var i = 0; i < count; ++i)
+          if (this.KindOf(horizontal, i) == SizeType.Percent) {
+            weights[i] = this.StyledSize(horizontal, i);
+            var style = this.StyleAt(horizontal, i)!;
+            mins[i] = style.MinimumSize;
+            maxs[i] = style.EffectiveMaximum;
+          } else
+            fixedUsed += strips[i].Min;
+
+        var pool = Math.Max(0, space - fixedUsed - (count * border));
+        DistributePercentConstrained(target, weights, mins, maxs, pool);
+        for (var i = 0; i < count; ++i) {
+          if (weights[i] <= 0)
+            continue;
+
+          used += target[i] - strips[i].Min;
+          strips[i].Min = target[i];
+        }
       }
     } else if (percent > 0) {
       // Without a limit the largest child sets the scale of every percent track.
@@ -613,10 +694,11 @@ public partial class TableLayoutPanel {
         if (this.KindOf(horizontal, i) != SizeType.Percent)
           continue;
 
-        var held = strips[i].Min + border;
+        var minSize = hasBounds && this.StyleAt(horizontal, i) is { HasBounds: true } style ? style.Clamp(strips[i].Min) : strips[i].Min;
+        var held = minSize + border;
         if (this.StyledSize(horizontal, i) is var share and > 0)
           widest = Math.Max(widest, (int)Math.Round(held * percent / share));
-        used -= held;
+        used -= strips[i].Min + border;
       }
 
       used += widest;
@@ -625,6 +707,11 @@ public partial class TableLayoutPanel {
     remaining = space - used;
     for (var i = 0; i < count && remaining > 0; ++i) {
       if (this.KindOf(horizontal, i) != SizeType.AutoSize || Math.Min(strips[i].Max - strips[i].Min, remaining) is not (> 0 and var more))
+        continue;
+
+      if (hasBounds && this.StyleAt(horizontal, i) is { MaximumSize: > 0 } style)
+        more = Math.Min(more, Math.Max(0, style.EffectiveMaximum - strips[i].Min));
+      if (more <= 0)
         continue;
 
       used += more;

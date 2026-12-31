@@ -246,11 +246,71 @@ internal sealed class WpfLayoutImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Given_ColumnAndRowMinMaxBounds_When_Imported_Then_TracksRespectBoundsAndRedistribute() {
+    var view = await this.Show("""
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MinWidth="200" MaxWidth="Infinity"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" MaxHeight="60"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Button x:Name="a" Grid.Row="0" Grid.Column="0"/>
+        <Button x:Name="b" Grid.Row="0" Grid.Column="1"/>
+        <Button x:Name="c" Grid.Row="1" Grid.Column="0"/>
+      </Grid>
+      """, 300, 200);
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(view["a"], Is.EqualTo(new Rectangle(0, 0, 200, 60)));
+      Assert.That(view["b"], Is.EqualTo(new Rectangle(200, 0, 100, 60)));
+      Assert.That(view["c"], Is.EqualTo(new Rectangle(0, 60, 200, 140)));
+      Assert.That(view.Designer, Does.Contain("MinimumSize = 200").And.Contain("MaximumSize = 60"));
+      Assert.That(view.Attention, Does.Not.Contain("MinWidth").And.Not.Contain("MaxWidth").And.Not.Contain("MaxHeight"));
+    }
+  }
+
+  [Test]
+  public async Task Given_SharedSizeGroupAcrossTwoGridsInSharedSizeScope_When_Imported_Then_BothColumnsMatchLargestWidth() {
+    var view = await this.Show("""
+      <StackPanel x:Name="scope" Grid.IsSharedSizeScope="True">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition SharedSizeGroup="labels"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Button x:Name="a" Width="60" Height="25"/>
+          <Button x:Name="b" Grid.Column="1" Height="25"/>
+        </Grid>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" SharedSizeGroup="labels"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Button x:Name="c" Width="140" Height="25"/>
+          <Button x:Name="d" Grid.Column="1" Height="25"/>
+        </Grid>
+      </StackPanel>
+      """, 300, 200);
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(view.Scene.Find("scope")!.IsSharedSizeScope, Is.True);
+      Assert.That((view["b"].Left, view["b"].Width), Is.EqualTo((140, 160)));
+      Assert.That((view["d"].Left, view["d"].Width), Is.EqualTo((140, 160)));
+      Assert.That(view.Designer, Does.Contain("this.scope.IsSharedSizeScope = true;").And.Contain("SharedSizeGroup = \"labels\""));
+      Assert.That(view.Attention, Does.Not.Contain("Grid.IsSharedSizeScope").And.Not.Contain("SharedSizeGroup"));
+    }
+  }
+
+  [Test]
   public async Task Given_WhatATableCannotDo_Then_ItIsReported() {
     var view = await this.Show("""
       <Grid><Grid.ColumnDefinitions><ColumnDefinition MinWidth="40" SharedSizeGroup="a"/><ColumnDefinition/></Grid.ColumnDefinitions>
-        <GridSplitter/></Grid>
+        <GridSplitter x:Name="split"/></Grid>
       """);
-    Assert.That(view.Attention, Does.Contain("MinWidth").And.Contain("SharedSizeGroup"));
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(view.Attention, Does.Not.Contain("MinWidth").And.Not.Contain("SharedSizeGroup"));
+      Assert.That(view.Scene.Find("split"), Is.TypeOf<Panel>());
+    }
   }
 }

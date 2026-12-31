@@ -83,6 +83,8 @@ internal sealed partial class MarkupView {
     var (left, top, right, bottom) = (element.Number("Canvas.Left", int.MinValue), element.Number("Canvas.Top", int.MinValue), element.Number("Canvas.Right", int.MinValue), element.Number("Canvas.Bottom", int.MinValue));
     _ = element.Get("DockPanel.Dock");
     _ = element.Get("Panel.ZIndex");
+    if (element.Get("Grid.IsSharedSizeScope") == "True")
+      this.Emit($"{target}.IsSharedSizeScope = true;");
     var (ownWidth, ownHeight) = (element.Has("Width") || element is AddedElement { Width: not null }, element.Has("Height") || element is AddedElement { Height: not null });
     var (fillsWidth, fillsHeight) = (Fills(element, true) && !ownWidth, Fills(element, false) && !ownHeight);
     var (wantsWidth, wantsHeight) = (!ownWidth && (room.Wide || !fillsWidth), !ownHeight && (room.High || !fillsHeight));
@@ -234,7 +236,7 @@ internal sealed partial class MarkupView {
       this.Record(sharing.ElementAt(1).Line, "Grid", $"{sharing.Count()} elements share a cell, where WPF lays them over each other. The table moves them apart.");
 
     // The cells of Windows Forms measure what is in them and leave hidden controls out.
-    if (columns.Concat(rows).Any(static t => t.Unit == XamlGridUnit.Auto) || children.Any(static c => !Fills(c, true) || !Fills(c, false) || c.Get("Visibility") == "Collapsed"))
+    if (columns.Concat(rows).Any(static t => EffectiveUnit(t) == XamlGridUnit.Auto) || children.Any(static c => !Fills(c, true) || !Fills(c, false) || c.Get("Visibility") == "Collapsed"))
       this.Emit($"{target}.CellLayout = TableLayoutPanelCellLayout.WindowsForms;");
     if (element.Get("ShowGridLines") == "True")
       this.Emit($"{target}.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single;");
@@ -252,44 +254,57 @@ internal sealed partial class MarkupView {
       this.Add(children[i], target, "Table", Math.Max(1, Extent(columns, cell.Column, cell.ColumnSpan, width)), Math.Max(1, Extent(rows, cell.Row, cell.RowSpan, height)), i, free);
     }
 
-    void Write(string axis, IReadOnlyList<XamlGridLength> tracks) {
+    void Write(string axis, IReadOnlyList<XamlTrack> tracks) {
       this.Emit($"{target}.{axis}Count = {tracks.Count};");
       foreach (var track in tracks) {
-        var mode = track.Unit switch { XamlGridUnit.Auto => "AutoSize", XamlGridUnit.Star => "Percent", _ => "Absolute" };
-        this.Emit(FormattableString.Invariant($"{target}.{axis}Styles.Add(new {axis}Style(SizeType.{mode}, {(float)(double.IsFinite(track.Value) ? Math.Clamp(track.Value, 0, 32000) : 1)}F));"));
+        var mode = EffectiveUnit(track) switch { XamlGridUnit.Auto => "AutoSize", XamlGridUnit.Star => "Percent", _ => "Absolute" };
+        var amount = (float)(double.IsFinite(track.Length.Value) ? Math.Clamp(track.Length.Value, 0, 32000) : 1);
+        var parts = new List<string>(3);
+        if (track.MinimumSize > 0)
+          parts.Add(FormattableString.Invariant($"MinimumSize = {track.MinimumSize}"));
+        if (track.MaximumSize > 0)
+          parts.Add(FormattableString.Invariant($"MaximumSize = {track.MaximumSize}"));
+        if (track.SharedSizeGroup is { Length: > 0 } group)
+          parts.Add($"SharedSizeGroup = {Quote(group)}");
+        var initializer = parts.Count == 0 ? "" : " { " + string.Join(", ", parts) + " }";
+        this.Emit(FormattableString.Invariant($"{target}.{axis}Styles.Add(new {axis}Style(SizeType.{mode}, {amount}F){initializer});"));
       }
     }
 
-    static IEnumerable<XamlGridLength> Of(IReadOnlyList<XamlGridLength> tracks, int first, int span) => tracks.Skip(first).Take(Math.Max(1, span));
-    static bool IsAuto(IReadOnlyList<XamlGridLength> tracks, int first, int span) => Of(tracks, first, span).All(static t => t.Unit != XamlGridUnit.Star) && Of(tracks, first, span).Any(static t => t.Unit == XamlGridUnit.Auto);
+    // In WPF a star track with SharedSizeGroup sizes as Auto.
+    static XamlGridUnit EffectiveUnit(XamlTrack track) => track.SharedSizeGroup is { Length: > 0 } && track.Length.Unit == XamlGridUnit.Star ? XamlGridUnit.Auto : track.Length.Unit;
+    static IEnumerable<XamlTrack> Of(IReadOnlyList<XamlTrack> tracks, int first, int span) => tracks.Skip(first).Take(Math.Max(1, span));
+    static bool IsAuto(IReadOnlyList<XamlTrack> tracks, int first, int span) => Of(tracks, first, span).All(static t => EffectiveUnit(t) != XamlGridUnit.Star) && Of(tracks, first, span).Any(static t => EffectiveUnit(t) == XamlGridUnit.Auto);
 
     // About the room of a cell: the lengths as they are, the rest by weight.
-    static int Extent(IReadOnlyList<XamlGridLength> tracks, int first, int span, int room) {
-      var rest = Math.Max(0, room - tracks.Where(static t => t.Unit == XamlGridUnit.Pixel).Sum(static t => t.Value));
-      var weights = Math.Max(1e-6, tracks.Where(static t => t.Unit == XamlGridUnit.Star).Sum(static t => t.Value));
-      return (int)Math.Min(room, Of(tracks, first, span).Sum(t => t.Unit switch { XamlGridUnit.Pixel => t.Value, XamlGridUnit.Star => rest * t.Value / weights, _ => rest }));
+    static int Extent(IReadOnlyList<XamlTrack> tracks, int first, int span, int room) {
+      var rest = Math.Max(0, room - tracks.Where(static t => EffectiveUnit(t) == XamlGridUnit.Pixel).Sum(static t => t.Length.Value));
+      var weights = Math.Max(1e-6, tracks.Where(static t => EffectiveUnit(t) == XamlGridUnit.Star).Sum(static t => t.Length.Value));
+      return (int)Math.Min(room, Of(tracks, first, span).Sum(t => EffectiveUnit(t) switch { XamlGridUnit.Pixel => t.Length.Value, XamlGridUnit.Star => rest * t.Length.Value / weights, _ => rest }));
     }
   }
 
   /// <summary>The columns and rows a panel stands for. Each child gets its cell.</summary>
-  private (IReadOnlyList<XamlGridLength> Columns, IReadOnlyList<XamlGridLength> Rows) Tracks(ViewElement element, List<ViewElement> children, Room room) {
+  private (IReadOnlyList<XamlTrack> Columns, IReadOnlyList<XamlTrack> Rows) Tracks(ViewElement element, List<ViewElement> children, Room room) {
+    var auto = new XamlTrack(Auto);
+    var star = new XamlTrack(Star);
     switch (element.Kind) {
       case "StackPanel" or "VirtualizingStackPanel" or "ItemsControl": {
         var horizontal = element.Get("Orientation") == "Horizontal";
         for (var i = 0; i < children.Count; ++i)
           children[i].Cell = horizontal ? (0, i, 1, 1) : (i, 0, 1, 1);
-        var along = Enumerable.Repeat(Auto, children.Count).ToList();
+        var along = Enumerable.Repeat(auto, children.Count).ToList();
         if (along.Count == 0 || !(horizontal ? room.Wide : room.High))
-          along.Add(Star);
-        IReadOnlyList<XamlGridLength> across = [Star];
+          along.Add(star);
+        IReadOnlyList<XamlTrack> across = [star];
         return horizontal ? (along, across) : (across, along);
       }
 
       case "DockPanel": {
         var fills = element.Get("LastChildFill") != "False";
         var docked = children.Take(fills ? Math.Max(0, children.Count - 1) : children.Count).Select(static c => (Child: c, Edge: c.Get("DockPanel.Dock") ?? "Left")).ToArray();
-        var columns = Enumerable.Repeat(Auto, docked.Count(static d => d.Edge is "Left" or "Right") + 1).ToArray();
-        var rows = Enumerable.Repeat(Auto, docked.Count(static d => d.Edge is "Top" or "Bottom") + 1).ToArray();
+        var columns = Enumerable.Repeat(auto, docked.Count(static d => d.Edge is "Left" or "Right") + 1).ToArray();
+        var rows = Enumerable.Repeat(auto, docked.Count(static d => d.Edge is "Top" or "Bottom") + 1).ToArray();
         var (left, top, right, bottom) = (0, 0, columns.Length, rows.Length);
         foreach (var (child, edge) in docked)
           child.Cell = edge switch {
@@ -298,7 +313,7 @@ internal sealed partial class MarkupView {
             "Right" => (top, --right, bottom - top, 1),
             _ => (top, left++, bottom - top, 1),
           };
-        columns[left] = rows[top] = Star;
+        columns[left] = rows[top] = star;
         if (fills && children.Count > 0)
           children[^1].Cell = (top, left, 1, 1);
         return (columns, rows);
@@ -320,7 +335,7 @@ internal sealed partial class MarkupView {
           child.Cell = (0, 0, 1, 1);
         for (var i = 0; i < shown.Length; ++i)
           shown[i].Cell = ((i + first) / columns, (i + first) % columns, 1, 1);
-        return (Enumerable.Repeat(Star, columns).ToArray(), Enumerable.Repeat(Star, rows).ToArray());
+        return (Enumerable.Repeat(star, columns).ToArray(), Enumerable.Repeat(star, rows).ToArray());
       }
 
       default: {
@@ -329,10 +344,10 @@ internal sealed partial class MarkupView {
       }
     }
 
-    XamlGridLength[] Defined(string axis, Func<ViewElement, int> end) {
+    XamlTrack[] Defined(string axis, Func<ViewElement, int> end) {
       var given = element.Tracks(axis);
       var count = Math.Clamp(Math.Max(given.Count, children.Select(end).DefaultIfEmpty(1).Max()), 1, 256);
-      return Enumerable.Range(0, count).Select(i => i < given.Count ? given[i] : Star).ToArray();
+      return Enumerable.Range(0, count).Select(i => i < given.Count ? given[i] : star).ToArray();
     }
   }
 }
