@@ -1,0 +1,22 @@
+{
+  "branch": "issue/1189-a-panel-that-scales-its-content-wpf-s-vi",
+  "claimedAt": "2026-12-31T07:54:22Z",
+  "consumedThrough": {
+    "comment": null,
+    "head": null,
+    "review": null
+  },
+  "expiresAt": "2027-01-07T07:54:22Z",
+  "generation": 1,
+  "holder": {
+    "manager": "archbtw2-2770",
+    "worker": "neon"
+  },
+  "issue": 1189,
+  "model": "Gemini Neon (High)",
+  "pausedUntil": null,
+  "renewedAt": "2026-12-31T07:54:22Z",
+  "state": "working",
+  "step": "triage",
+  "takeovers": 0
+}
