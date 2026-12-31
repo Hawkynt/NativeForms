@@ -15,7 +15,7 @@
   "issue": 1196,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
-  "renewedAt": "2026-12-31T12:28:07Z",
+  "renewedAt": "2026-12-31T12:28:11Z",
   "runs": [
     {
       "active": true,
@@ -32,7 +32,7 @@
       "worker": "neon"
     }
   ],
-  "state": "working",
-  "step": "checks",
+  "state": "released",
+  "step": "train",
   "takeovers": 0
 }
