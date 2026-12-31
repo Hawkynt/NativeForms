@@ -16,6 +16,22 @@
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
   "renewedAt": "2026-12-31T07:52:53Z",
+  "runs": [
+    {
+      "active": true,
+      "agent": "antigravity",
+      "finished": "2026-12-31T07:52:54Z",
+      "kind": "first",
+      "manager": "archbtw2-2770",
+      "model": "Gemini Neon (High)",
+      "models": [
+        "Gemini Neon (High)"
+      ],
+      "started": "2026-12-31T07:50:06Z",
+      "verdict": "waiting",
+      "worker": "neon"
+    }
+  ],
   "state": "released",
   "step": "waiting",
   "takeovers": 0,
