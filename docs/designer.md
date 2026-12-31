@@ -2139,11 +2139,12 @@ margin. Tracks with a least or greatest size, `SharedSizeGroup` (#1187), `GridSp
 | `ListView` | with a `GridView` a `ListView` in details with its columns, else a `ListBox` |
 | `DataGrid` | `DataGridView`; a column's `Binding` of one name becomes its `DataPropertyName`, stars share the width, `Auto` measures the cells |
 | `Expander` | `Expander`, closed unless `IsExpanded` says otherwise |
+| `Popup` | `Popup` component (takes no layout slot in its container) with `Child`, `IsOpen`, `Placement`, `PlacementTarget`, `StaysOpen`, `HorizontalOffset`, `VerticalOffset`, `Opened` and `Closed`; `PlacementMode.Custom` is reported |
 | `Slider`, `ScrollBar`, `ProgressBar` | `TrackBar`, `HScrollBar`/`VScrollBar`, `ProgressBar`; they count in whole numbers, and the report names a value that is none |
 
 An access key (`_File`) becomes a mnemonic (`&File`), or goes where the control has none (`TabPage`, `Expander`). `ToolTip` texts go to
 a `ToolTip` component, `IsDefault` and `IsCancel` to the window's `AcceptButton` and `CancelButton`, `AutomationProperties.Name` and
-`HelpText` to the accessible name and description, `Loaded` of the window to `Load`. `Popup`, `MediaElement` and the ink controls become
+`HelpText` to the accessible name and description, `Loaded` of the window to `Load`. `MediaElement` and the ink controls become
 a placeholder; `Checked` and `Unchecked` handlers are reported, because `CheckedChanged` comes for both.
 
 ### WPF styles and resources
