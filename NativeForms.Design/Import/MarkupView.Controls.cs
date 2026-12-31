@@ -381,6 +381,7 @@ internal sealed partial class MarkupView {
       }
 
       var page = this.Part(child, "TabPage");
+      _colours[page] = _colours.GetValueOrDefault(target);
       if ((child.Get("Header") ?? child.Part("Header")?.Caption()) is { } header)
         this.Emit($"{page}.Text = {Quote(AccessKey(header, false).Replace("&&", "&", StringComparison.Ordinal))};");
       else

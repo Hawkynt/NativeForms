@@ -13,10 +13,11 @@ namespace Hawkynt.NativeForms.Design;
 /// <param name="path">The view's path for the report.</param>
 /// <param name="report">Takes what was converted, and what was not.</param>
 /// <param name="dialect">The dialect the project uses; without one the view decides.</param>
-internal sealed partial class MarkupView(string path, MigrationReport report, XamlDialect? dialect = null) {
+/// <param name="resources">The project's resources; without them the view only has its own.</param>
+internal sealed partial class MarkupView(string path, MigrationReport report, XamlDialect? dialect = null, XamlResources? resources = null) {
   private readonly StringBuilder _fields = new();
   private readonly StringBuilder _body = new();
-  private readonly HashSet<string> _names = new(StringComparer.Ordinal) { "InitializeComponent", "Controls", "Text", "Name", "Size", "ClientSize" };
+  private readonly HashSet<string> _names = new(StringComparer.Ordinal) { "InitializeComponent", "Controls", "Text", "Name", "Size", "ClientSize", ApplyTheme, "LeaveTheme" };
   internal readonly List<(int Line, string Target, string Event, string Method)> Events = [];
   internal readonly List<(string Button, MarkupView Destination)> Links = [];
   private readonly List<ViewElement> _converted = [];
@@ -25,7 +26,10 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
   private readonly MigrationReport _model = new();
   private bool _hasApart;
   private string? _hostedPage;
+  private XamlResources? _own;
   internal bool IsWpf { get; private set; }
+  /// <summary>Whether it is a dictionary of resources, and at which line.</summary>
+  internal int? Dictionary { get; private set; }
   internal bool NavigationHost { get; private set; }
   internal string Path => path;
 
@@ -63,6 +67,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     this.Emit($"this.{(this.UserControl ? "Size" : "ClientSize")} = new Size({width}, {height});");
     this.Emit($"this.Text = {Quote(root.Get("Title") ?? name)};");
     _converted.Add(root);
+    this.Paint(root, "this", "Form", "");
     var children = this.Children(root).ToList();
     if (children.Count == 1)
       _hostedPage = children[0].Kind;
@@ -76,6 +81,8 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       element.Review(this);
     foreach (var item in _model.Items)
       report.Add(item);
+    if (resources is null)
+      _own?.Finish(this.IsWpf);
     return true;
   }
 
@@ -114,8 +121,8 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     partial class {{this.ClassName}} {
     {{_fields}}
       private void InitializeComponent() {
-    {{_body}}{{string.Concat(hooks.Select(h => "    " + h + "\n"))}}  }
-    }
+    {{_body}}{{this.FollowTheme}}{{string.Concat(hooks.Select(h => "    " + h + "\n"))}}  }
+    {{this.ThemeMethods}}}
     """;
 
   /// <summary>Reads a XAML file; <see langword="null"/> when it is no view, which the report then says.</summary>
@@ -124,13 +131,17 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     this.IsWpf = document.Dialect == XamlDialect.Wpf;
     this.Arranges = this.IsWpf || document.Dialect == XamlDialect.WinUI;
     var isView = document.Root?.Type.Name is "Window" or "Page" or "ContentPage" or "ContentView" or "UserControl" or "NavigationWindow" or "FlyoutPage" or "TabbedPage";
+    if (document.Root is { Type.Name: "ResourceDictionary" } dictionary) {
+      this.Dictionary = dictionary.Position.Line;
+      return null;
+    }
     if (document.Root is { } root && !isView) {
       this.Record(root.Position.Line, root.Type.Name, "Kept as original markup. Review application startup, resources and navigation separately.");
       return null;
     }
 
     if (document.Root is not null)
-      return new(document, document.Root);
+      return new(document, document.Root, _own = resources ?? new(static _ => null, "", "", report, document.Dialect), _own.Application);
 
     this.Unreadable = _model.Items[0];
     report.Add(this.Unreadable);
@@ -310,6 +321,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       var style = (bold, italic) switch { (true, true) => "Bold | Hawkynt.NativeForms.Drawing.FontStyle.Italic", (_, true) => "Italic", (true, _) => "Bold", _ => "Regular" };
       this.Emit(FormattableString.Invariant($"{target}.Font = new Hawkynt.NativeForms.Drawing.Font(\"Segoe UI\", {size}F, Hawkynt.NativeForms.Drawing.FontStyle.{style});"));
     }
+    this.Paint(element, target, type, parent);
     foreach (var side in this.Arranges ? [] : new[] { "Padding", "Margin" })
       if (element.Spacing(side) is { } space) {
         var numbers = new[] { space.Left, space.Top, space.Right, space.Bottom }.Select(v => (int)Math.Round(v)).ToArray();

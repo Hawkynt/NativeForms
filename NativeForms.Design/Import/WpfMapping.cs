@@ -109,6 +109,9 @@ internal sealed partial class WpfMapping(WpfTypeMap[] types, WpfMemberMap[] memb
   /// <summary>Why the import leaves a member of an element out, the element's type and its base types looked through.</summary>
   internal string? ReasonOn(string type, string member) => Chain(type).Select(b => this.Reason(b, member)).FirstOrDefault(static r => r is not null);
 
+  /// <summary>The issue a member of an element is for, the element's type and its base types looked through.</summary>
+  internal WpfArea AreaOf(string type, string member) => this.AreaOf(Chain(type), member);
+
   /// <summary>Why an element becomes a placeholder; <see langword="null"/> for a type of the project.</summary>
   internal string? WhyNot(string type) => Chain(type).ToArray() is not { Length: > 0 } chain ? null : this.Reason(chain) ?? $"Not converted yet (#{this.AreaOf(chain).Issue}).";
 

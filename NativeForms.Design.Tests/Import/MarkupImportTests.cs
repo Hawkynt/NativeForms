@@ -202,13 +202,13 @@ internal sealed class MarkupImportTests : ImportFixture {
                   Width="wide"
                   FontSize="12pt"
                   ToolTip="{StaticResource tip}">
-            <Button.Style><Style/></Button.Style>
+            <Button.Style><Style><Style.Triggers><Trigger/></Style.Triggers></Style></Button.Style>
           </Button>
         </StackPanel>
       </Window>
       """);
     Assert.Multiple(() => {
-      Assert.That(Attention(result), Is.EquivalentTo(new[] { "4 Margin", "5 Button.Width", "7 ToolTip", "8 Button.Style" }));
+      Assert.That(Attention(result), Is.EquivalentTo(new[] { "4 Margin", "5 Button.Width", "7 tip", "8 Style.Triggers" }));
       Assert.That(result.Report.Items.Single(i => i.Item == "Design time").Line, Is.EqualTo(1));
       Assert.That(designer, Does.Contain("12F").And.Not.Contain("-4"));
     });
