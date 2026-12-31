@@ -204,4 +204,76 @@ internal sealed class WpfControlImportTests : ImportFixture {
       """, "private void H(object sender, EventArgs e) { }");
     Assert.That(view.Attention, Is.Empty);
   }
+
+  [Test]
+  public async Task Given_APopupWithAllPropertiesAndElementNameTarget_Then_ItConvertsWithoutTakingALayoutSlot() {
+    var view = await this.Show("""
+      <StackPanel x:Name="stack">
+        <TextBox x:Name="box"/>
+        <Popup x:Name="hint" PlacementTarget="{Binding ElementName=box}" Placement="Bottom" StaysOpen="False" HorizontalOffset="6" VerticalOffset="4" IsOpen="True" Opened="Hint_Opened" Closed="Hint_Closed">
+          <Border x:Name="card" Width="180" Height="60"><TextBlock Text="Pick one"/></Border>
+        </Popup>
+      </StackPanel>
+      """, "private void Hint_Opened(object sender, EventArgs e) { } private void Hint_Closed(object sender, EventArgs e) { }");
+    var stack = (TableLayoutPanel)view.Scene.Find("stack")!;
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(stack.Controls.Count, Is.EqualTo(1));
+      Assert.That(stack.RowCount, Is.EqualTo(2)); // 1 Auto row for box + 1 trailing Star filler, none for Popup
+      Assert.That(view.Designer, Does.Contain("new Hawkynt.NativeForms.Popup()"));
+      Assert.That(view.Designer, Does.Contain("this.hint.Child = this.card;"));
+      Assert.That(view.Designer, Does.Contain("this.hint.Placement = PopupPlacement.Bottom;"));
+      Assert.That(view.Designer, Does.Contain("this.hint.PlacementTarget = this.box;"));
+      Assert.That(view.Designer, Does.Contain("this.hint.StaysOpen = false;"));
+      Assert.That(view.Designer, Does.Contain("this.hint.HorizontalOffset = 6;"));
+      Assert.That(view.Designer, Does.Contain("this.hint.VerticalOffset = 4;"));
+      Assert.That(view.Designer, Does.Contain("this.hint.IsOpen = true;"));
+      Assert.That(view.Designer, Does.Contain("this.hint.Opened += this.Hint_Opened;"));
+      Assert.That(view.Designer, Does.Contain("this.hint.Closed += this.Hint_Closed;"));
+      Assert.That(view.Designer, Does.Not.Contain(".Controls.Add(this.hint)"));
+      Assert.That(view.Designer, Does.Not.Contain("this.stack.Controls.Add(this.card)"));
+      Assert.That(view.Attention, Is.Empty);
+    }
+  }
+
+  [Test]
+  public async Task Given_APopupWithForwardReferenceAndXReference_Then_TargetResolvesAndCustomPlacementIsReported() {
+    var view = await this.Show("""
+      <Grid>
+        <Popup x:Name="first" PlacementTarget="{Binding ElementName=later}" Placement="Top"><Button Content="A"/></Popup>
+        <Popup x:Name="second" PlacementTarget="{x:Reference later}" Placement="Custom"><Button Content="B"/></Popup>
+        <TextBox x:Name="later"/>
+      </Grid>
+      """);
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(view.Designer, Does.Contain("this.first.PlacementTarget = this.later;"));
+      Assert.That(view.Designer, Does.Contain("this.first.Placement = PopupPlacement.Top;"));
+      Assert.That(view.Designer, Does.Contain("this.second.PlacementTarget = this.later;"));
+      Assert.That(view.Attention, Is.EqualTo(new[] { "4 Placement" }));
+    }
+  }
+
+  [Test]
+  public async Task Given_APopupWithoutPlacementTarget_Then_TargetRelativeUsesParentAndMouseLeavesTargetUnset() {
+    var view = await this.Show("""
+      <Border x:Name="host">
+        <Popup x:Name="beside" Placement="Right"><Button Content="Go"/></Popup>
+      </Border>
+      """);
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(view.Designer, Does.Contain("this.beside.Placement = PopupPlacement.Right;"));
+      Assert.That(view.Designer, Does.Contain("this.beside.PlacementTarget = this.host;"));
+      Assert.That(view.Attention, Is.Empty);
+    }
+
+    var mouse = await this.Again("""
+      <Grid>
+        <Popup x:Name="atMouse" Placement="Mouse" StaysOpen="True"><Button Content="Here"/></Popup>
+      </Grid>
+      """);
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(mouse.Designer, Does.Contain("this.atMouse.Placement = PopupPlacement.Mouse;"));
+      Assert.That(mouse.Designer, Does.Not.Contain("this.atMouse.PlacementTarget"));
+      Assert.That(mouse.Attention, Is.Empty);
+    }
+  }
 }

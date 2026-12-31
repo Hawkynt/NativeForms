@@ -6081,7 +6081,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `Slider`, `ScrollBar`, `ProgressBar`, `DatePicker`, `Calendar`, `ToggleButton`, `RepeatButton`, `RichTextBox`, `WebBrowser`, `Separator`
   - [x] hints, accessible names, tab order, default and cancel buttons
   - [ ] a `RepeatButton` that repeats (#1195)
-  - [ ] `Popup` with `Child`, `IsOpen`, `Placement`, `PlacementTarget`, `StaysOpen`, `HorizontalOffset`, `VerticalOffset`, `Opened` and `Closed` (#1196)
+  - [x] `Popup` with `Child`, `IsOpen`, `Placement`, `PlacementTarget`, `StaysOpen`, `HorizontalOffset`, `VerticalOffset`, `Opened` and `Closed` (#1196)
 - [ ] Styles and resources of WPF (#483), specified in `docs/designer.md` ("WPF styles and resources"), tested by `XamlStyleTests` and
       `WpfStyleImportTests`:
   - [x] keyed and implicit styles by WPF's lookup, `BasedOn`, and values of the element before those of its style

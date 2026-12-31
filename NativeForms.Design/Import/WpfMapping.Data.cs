@@ -46,6 +46,7 @@ internal sealed partial class WpfMapping {
     new("Menu", "MenuStrip"),
     new("MenuItem", "ToolStripMenuItem") { Kind = WpfElementKind.Part },
     new("PasswordBox", "TextBox"),
+    new("Popup", "Popup") { Kind = WpfElementKind.Part },
     new("ProgressBar", "ProgressBar"),
     new("RadioButton", "RadioButton"),
     new("RepeatButton", "Button", "Clicks once for each press (#1195)."),
@@ -81,7 +82,7 @@ internal sealed partial class WpfMapping {
   private static readonly string[] _texts = ["Label", "TextBlock"];
   private static readonly string[] _headed = ["GroupBox", "Expander", "TabItem"];
   private static readonly string[] _ranges = ["Slider", "ScrollBar"];
-  private static readonly string[] _parts = ["ContextMenu", "MenuItem", "TabItem", "TreeViewItem", "StatusBarItem"];
+  private static readonly string[] _parts = ["ContextMenu", "MenuItem", "Popup", "TabItem", "TreeViewItem", "StatusBarItem"];
   private static readonly string[] _columns = ["DataGridTextColumn", "DataGridCheckBoxColumn", "DataGridComboBoxColumn", "DataGridHyperlinkColumn", "DataGridTemplateColumn"];
 
   private const string OnlyBold = "Bold and heavier are bold, normal is regular; the report has any other weight.";
@@ -187,6 +188,15 @@ internal sealed partial class WpfMapping {
     new("TabControl", "TabStripPlacement", "Alignment"),
     new("TabItem", "IsSelected", "SelectedIndex"),
     new("Expander", "IsExpanded", "Expanded"),
+    new("Popup", "Child", "Child") { IsContent = true },
+    new("Popup", "IsOpen", "IsOpen"),
+    new("Popup", "Placement", "Placement", Note: "Custom is reported.") { IsPartial = true },
+    new("Popup", "PlacementTarget", "PlacementTarget", Note: "By ElementName or x:Reference.") { IsPartial = true },
+    new("Popup", "StaysOpen", "StaysOpen"),
+    new("Popup", "HorizontalOffset", "HorizontalOffset"),
+    new("Popup", "VerticalOffset", "VerticalOffset"),
+    new("Popup", "Opened", "Opened"),
+    new("Popup", "Closed", "Closed"),
     new("TreeViewItem", "IsExpanded", "Expand()"),
     new("TreeViewItem", "IsSelected", "SelectedNode"),
     new("TreeView", "SelectedItemChanged", "AfterSelect"),

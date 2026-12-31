@@ -17,6 +17,12 @@ internal abstract class ViewElement(string kind, int line) {
   /// <summary>The literal value of a member; <see langword="null"/> when it is not set or not a literal.</summary>
   internal abstract string? Get(string name);
 
+  /// <summary>The literal value of a member when <paramref name="accept"/> accepts it; leaves rejected values unread so they stay in the report.</summary>
+  internal virtual string? GetIf(string name, Func<string, bool> accept) => this.Get(name) is { } value && accept(value) ? value : null;
+
+  /// <summary>The name of the element referenced by <c>{Binding ElementName=…}</c> or <c>{x:Reference …}</c>; <see langword="null"/> otherwise.</summary>
+  internal virtual string? ElementTarget(string name) => null;
+
   /// <summary>The line of a member, or of the element without it.</summary>
   internal virtual int LineOf(string name) => line;
 
@@ -271,6 +277,38 @@ internal sealed class XamlViewElement : ViewElement {
 
     _read.Add(member);
     return (_parts ??= [])[name] = member.Values.Select(v => new XamlViewElement(_document, (XamlObject)v, _resources, _scope)).ToArray();
+  }
+
+  internal override string? GetIf(string name, Func<string, bool> accept) {
+    var (raw, written) = this.Value(name);
+    var value = raw switch {
+      null or XamlObject => null,
+      XamlEnum values => string.Join(", ", values.Values),
+      bool flag => flag ? "True" : "False",
+      _ => written,
+    };
+    return value is not null && accept(value) ? this.Read(name, value) : null;
+  }
+
+  internal override string? ElementTarget(string name) {
+    if (this.Find(name) is not { Value: XamlObject { Form: XamlForm.Extension } extension } member)
+      return null;
+
+    if (extension.Type.Name == "Binding"
+        && extension["ElementName"]?.Text is { Length: > 0 } elementName
+        && extension.Members.TrueForAll(static m => m.Name is "ElementName" or "Mode")) {
+      _read.Add(member);
+      return elementName;
+    }
+
+    if (extension.Type.Name == "Reference"
+        && XamlDialect.IsLanguage(extension.Type.Namespace)
+        && (extension["Name"] ?? extension["_0"])?.Text is { Length: > 0 } referenced) {
+      _read.Add(member);
+      return referenced;
+    }
+
+    return null;
   }
 
   internal override string? Path(string name) {

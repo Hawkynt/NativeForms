@@ -40,12 +40,14 @@ internal sealed partial class MarkupView {
 
   /// <summary>Makes a field for an element: its name, or one after its type.</summary>
   private string Declare(ViewElement? element, string type) {
-    var name = element?.Get("Name") ?? element?.Get("ID");
+    var sourceName = element?.Get("Name") ?? element?.Get("ID");
+    var name = sourceName;
     if (string.IsNullOrEmpty(name) || !CodeNames.IsValid(name) || CodeNames.Escape(name) != name || !_names.Add(name)) {
       var prefix = char.ToLowerInvariant(type[0]) + type[1..];
       for (var n = 1; !_names.Add(name = prefix + n.ToString(CultureInfo.InvariantCulture)); ++n) { }
     }
 
+    this.RememberTarget(sourceName, name);
     _fields.AppendLine($"  private Hawkynt.NativeForms.{type} {name};");
     this.Emit($"this.{name} = new Hawkynt.NativeForms.{type}({(type == "DataGridViewColumn" ? "\"\"" : "")});");
     if (type != "ToolTip")
@@ -392,7 +394,7 @@ internal sealed partial class MarkupView {
         selected = index;
       this.Emit($"{target}.TabPages.Add({page});");
       ++index;
-      foreach (var content in this.Children(child))
+      foreach (var content in this.Children(child, page))
         this.Add(content, page, "Fill", Math.Max(1, width - 8), Math.Max(1, height - 32), 0);
     }
 
