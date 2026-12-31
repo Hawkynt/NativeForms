@@ -19,10 +19,10 @@ each member that is not converted an entry of the report with file and line. The
 
 | | mapped | partial | out of scope | not mapped |
 |---|---:|---:|---:|---:|
-| elements | 14 | 29 | 73 | 305 |
+| elements | 21 | 47 | 73 | 280 |
 | markup extensions | 0 | 0 | 0 | 17 |
 | value converters | 0 | 0 | 0 | 7 |
-| members | 59 | 11 | 340 | 1929 |
+| members | 123 | 27 | 340 | 1849 |
 
 Members are properties, attached properties and events, each counted where it is declared.
 
@@ -51,57 +51,57 @@ Counted in the XAML of Microsoft's own samples, ordered by the number of files. 
 | 7 | `GradientStop` | 89 | 669 | #488 |
 | 8 | `DoubleAnimation` | 80 | 272 | #487 |
 | 9 | `LinearGradientBrush` | 79 | 202 | #488 |
-| 10 | `TabItem` | 67 | 710 | #482 |
-| 11 | `TabControl` | 67 | 174 | #482 |
-| 12 | `ControlTemplate` | 48 | 113 | #486 |
-| 13 | `DataTemplate` | 48 | 63 | #486 |
-| 14 | `GeometryDrawing` | 43 | 257 | #488 |
-| 15 | `Trigger` | 41 | 135 | #487 |
-| 16 | `DrawingGroup` | 41 | 75 | #488 |
-| 17 | `RectangleGeometry` | 39 | 105 | #488 |
-| 18 | `Binding` | 39 | 89 | #484 |
-| 19 | `DrawingBrush` | 38 | 85 | #488 |
-| 20 | `Path` | 37 | 132 | #488 |
-| 21 | `MenuItem` | 34 | 239 | #482 |
-| 22 | `ResourceDictionary` | 33 | 53 | #483 |
-| 23 | `RotateTransform` | 32 | 89 | #488 |
-| 24 | `SolidColorBrush` | 30 | 82 | #488 |
-| 25 | `RadialGradientBrush` | 30 | 64 | #488 |
-| 26 | `ImageBrush` | 29 | 127 | #488 |
-| 27 | `ScaleTransform` | 28 | 44 | #488 |
-| 28 | `ContentPresenter` | 28 | 43 | #486 |
-| 29 | `Ellipse` | 27 | 51 | #488 |
-| 30 | `Menu` | 27 | 32 | #482 |
-| 31 | `FlowDocument` | 27 | 28 | #489 |
-| 32 | `Paragraph` | 26 | 369 | #489 |
-| 33 | `TranslateTransform` | 26 | 61 | #488 |
-| 34 | `EllipseGeometry` | 23 | 89 | #488 |
-| 35 | `Frame` | 22 | 109 | #490 |
-| 36 | `GeometryGroup` | 21 | 43 | #488 |
-| 37 | `ItemsControl` | 19 | 20 | #482 |
-| 38 | `TransformGroup` | 18 | 30 | #488 |
-| 39 | `XmlDataProvider` | 18 | 19 | #484 |
-| 40 | `Separator` | 17 | 43 | #482 |
-| 41 | `PathGeometry` | 16 | 48 | #488 |
-| 42 | `Pen` | 15 | 38 | #488 |
-| 43 | `ColorAnimation` | 15 | 26 | #487 |
-| 44 | `Viewbox` | 15 | 18 | #481 |
-| 45 | `Condition` | 13 | 45 | #487 |
-| 46 | `VisualBrush` | 12 | 21 | #488 |
-| 47 | `StopStoryboard` | 12 | 13 | #487 |
-| 48 | `DataTrigger` | 11 | 46 | #487 |
-| 49 | `BitmapImage` | 11 | 23 | #492 |
-| 50 | `Line` | 10 | 37 | #488 |
-| 51 | `DoubleAnimationUsingKeyFrames` | 10 | 23 | #487 |
-| 52 | `ContextMenu` | 10 | 19 | #482 |
-| 53 | `ParallelTimeline` | 10 | 17 | #487 |
-| 54 | `SkewTransform` | 10 | 16 | #488 |
-| 55 | `FlowDocumentPageViewer` | 10 | 10 | #489 |
-| 56 | `PathFigure` | 9 | 28 | #488 |
-| 57 | `LineGeometry` | 9 | 26 | #488 |
-| 58 | `SplineDoubleKeyFrame` | 9 | 19 | #487 |
-| 59 | `Expander` | 9 | 14 | #482 |
-| 60 | `MultiBinding` | 9 | 14 | #484 |
+| 10 | `ControlTemplate` | 48 | 113 | #486 |
+| 11 | `DataTemplate` | 48 | 63 | #486 |
+| 12 | `GeometryDrawing` | 43 | 257 | #488 |
+| 13 | `Trigger` | 41 | 135 | #487 |
+| 14 | `DrawingGroup` | 41 | 75 | #488 |
+| 15 | `RectangleGeometry` | 39 | 105 | #488 |
+| 16 | `Binding` | 39 | 89 | #484 |
+| 17 | `DrawingBrush` | 38 | 85 | #488 |
+| 18 | `Path` | 37 | 132 | #488 |
+| 19 | `ResourceDictionary` | 33 | 53 | #483 |
+| 20 | `RotateTransform` | 32 | 89 | #488 |
+| 21 | `SolidColorBrush` | 30 | 82 | #488 |
+| 22 | `RadialGradientBrush` | 30 | 64 | #488 |
+| 23 | `ImageBrush` | 29 | 127 | #488 |
+| 24 | `ScaleTransform` | 28 | 44 | #488 |
+| 25 | `ContentPresenter` | 28 | 43 | #486 |
+| 26 | `Ellipse` | 27 | 51 | #488 |
+| 27 | `FlowDocument` | 27 | 28 | #489 |
+| 28 | `Paragraph` | 26 | 369 | #489 |
+| 29 | `TranslateTransform` | 26 | 61 | #488 |
+| 30 | `EllipseGeometry` | 23 | 89 | #488 |
+| 31 | `Frame` | 22 | 109 | #490 |
+| 32 | `GeometryGroup` | 21 | 43 | #488 |
+| 33 | `TransformGroup` | 18 | 30 | #488 |
+| 34 | `XmlDataProvider` | 18 | 19 | #484 |
+| 35 | `PathGeometry` | 16 | 48 | #488 |
+| 36 | `Pen` | 15 | 38 | #488 |
+| 37 | `ColorAnimation` | 15 | 26 | #487 |
+| 38 | `Viewbox` | 15 | 18 | #481 |
+| 39 | `Condition` | 13 | 45 | #487 |
+| 40 | `VisualBrush` | 12 | 21 | #488 |
+| 41 | `StopStoryboard` | 12 | 13 | #487 |
+| 42 | `DataTrigger` | 11 | 46 | #487 |
+| 43 | `BitmapImage` | 11 | 23 | #492 |
+| 44 | `Line` | 10 | 37 | #488 |
+| 45 | `DoubleAnimationUsingKeyFrames` | 10 | 23 | #487 |
+| 46 | `ParallelTimeline` | 10 | 17 | #487 |
+| 47 | `SkewTransform` | 10 | 16 | #488 |
+| 48 | `FlowDocumentPageViewer` | 10 | 10 | #489 |
+| 49 | `PathFigure` | 9 | 28 | #488 |
+| 50 | `LineGeometry` | 9 | 26 | #488 |
+| 51 | `SplineDoubleKeyFrame` | 9 | 19 | #487 |
+| 52 | `MultiBinding` | 9 | 14 | #484 |
+| 53 | `Polyline` | 8 | 49 | #488 |
+| 54 | `Polygon` | 8 | 23 | #488 |
+| 55 | `DrawingImage` | 8 | 13 | #488 |
+| 56 | `Thumb` | 8 | 13 | #486 |
+| 57 | `GridSplitter` | 8 | 11 | #481 |
+| 58 | `LinearDoubleKeyFrame` | 7 | 30 | #487 |
+| 59 | `CommandBinding` | 7 | 13 | #485 |
+| 60 | `MultiTrigger` | 7 | 12 | #487 |
 
 ### WPF markup extensions that are not mapped
 
@@ -125,104 +125,104 @@ An attribute with a binding or resource counts for the member; that one is conve
 |---:|---|---:|---:|---|
 | 1 | `Setter.Property` | 168 | 1843 | #483 |
 | 2 | `Setter.Value` | 168 | 1843 | #483 |
-| 3 | `FrameworkElement.Style` | 168 | 1484 | #483 |
-| 4 | `FrameworkElement.Resources` | 165 | 185 | #483 |
-| 5 | `Style.TargetType` | 158 | 460 | #483 |
-| 6 | `Border.Background` | 143 | 319 | #488 |
-| 7 | `Panel.Background` | 139 | 193 | #488 |
-| 8 | `Shape.Fill` | 138 | 677 | #488 |
-| 9 | `Border.BorderBrush` | 134 | 300 | #488 |
-| 10 | `ButtonBase.Click` (partly) | 119 | 546 | #482 |
-| 11 | `Storyboard.TargetProperty` | 102 | 381 | #487 |
-| 12 | `Timeline.Duration` | 102 | 356 | #487 |
-| 13 | `Shape.Stroke` | 99 | 413 | #488 |
-| 14 | `FrameworkElement.Loaded` | 99 | 99 | #482 |
-| 15 | `EventTrigger.RoutedEvent` | 96 | 197 | #487 |
-| 16 | `Storyboard.TargetName` | 92 | 355 | #487 |
-| 17 | `Shape.StrokeThickness` | 91 | 375 | #488 |
-| 18 | `GradientStop.Color` | 89 | 669 | #488 |
-| 19 | `GradientStop.Offset` | 89 | 664 | #488 |
-| 20 | `Control.Background` | 88 | 248 | #488 |
-| 21 | `ScrollViewer.HorizontalScrollBarVisibility` (partly) | 82 | 131 | #481 |
-| 22 | `TextBlock.Foreground` | 80 | 177 | #488 |
-| 23 | `FrameworkElement.Triggers` | 79 | 102 | #487 |
-| 24 | `TextBlock.FontWeight` (partly) | 78 | 161 | #492 |
-| 25 | `DoubleAnimation.To` | 77 | 243 | #487 |
-| 26 | `GradientBrush.GradientStops` | 75 | 205 | #488 |
-| 27 | `LinearGradientBrush.EndPoint` | 72 | 167 | #488 |
-| 28 | `LinearGradientBrush.StartPoint` | 71 | 166 | #488 |
-| 29 | `ItemsControl.ItemsSource` | 71 | 96 | #484 |
-| 30 | `Page.WindowTitle` | 67 | 67 | #490 |
-| 31 | `TextBlock.TextWrapping` | 66 | 170 | #489 |
-| 32 | `DoubleAnimation.From` | 65 | 183 | #487 |
-| 33 | `AutomationProperties.Name` | 63 | 164 | #482 |
-| 34 | `Image.Source` | 62 | 115 | #492 |
-| 35 | `Page.Foreground` | 62 | 62 | #488 |
-| 36 | `Timeline.RepeatBehavior` | 51 | 128 | #487 |
-| 37 | `TabItem.IsSelected` | 49 | 52 | #482 |
-| 38 | `TabControl.TabStripPlacement` | 48 | 97 | #482 |
-| 39 | `ItemsControl.ItemTemplate` | 45 | 51 | #486 |
-| 40 | `TileBrush.TileMode` | 44 | 109 | #488 |
-| 41 | `GeometryDrawing.Geometry` | 43 | 257 | #488 |
-| 42 | `UIElement.RenderTransform` | 43 | 111 | #488 |
-| 43 | `TileBrush.Viewport` | 43 | 109 | #488 |
-| 44 | `Page.Background` | 43 | 43 | #488 |
-| 45 | `GeometryDrawing.Brush` | 41 | 243 | #488 |
-| 46 | `Trigger.Property` | 41 | 135 | #487 |
-| 47 | `Trigger.Value` | 41 | 135 | #487 |
-| 48 | `TextBlock.FontFamily` | 41 | 78 | #492 |
-| 49 | `Timeline.AutoReverse` | 40 | 109 | #487 |
-| 50 | `ScrollViewer.VerticalScrollBarVisibility` (partly) | 40 | 45 | #481 |
-| 51 | `RectangleGeometry.Rect` | 39 | 104 | #488 |
-| 52 | `Window.SizeToContent` | 39 | 39 | #490 |
-| 53 | `ControlTemplate.TargetType` | 38 | 87 | #486 |
-| 54 | `DrawingBrush.Drawing` | 38 | 85 | #488 |
-| 55 | `TileBrush.ViewportUnits` | 38 | 85 | #488 |
-| 56 | `UIElement.Focusable` | 38 | 76 | #482 |
-| 57 | `HeaderedItemsControl.Header` | 36 | 256 | #482 |
-| 58 | `Path.Data` | 36 | 130 | #488 |
-| 59 | `UIElement.Opacity` | 34 | 67 | #488 |
-| 60 | `DrawingGroup.Children` | 34 | 62 | #488 |
-| 61 | `Style.Triggers` | 32 | 70 | #487 |
-| 62 | `RotateTransform.Angle` | 30 | 80 | #488 |
-| 63 | `ImageBrush.ImageSource` | 29 | 127 | #488 |
-| 64 | `Brush.Opacity` | 29 | 99 | #488 |
-| 65 | `Border.CornerRadius` | 29 | 82 | #488 |
-| 66 | `Rectangle.RadiusX` | 29 | 63 | #488 |
-| 67 | `Rectangle.RadiusY` | 29 | 63 | #488 |
-| 68 | `BeginStoryboard.Name` | 29 | 36 | #487 |
-| 69 | `Binding.Path` | 28 | 74 | #484 |
-| 70 | `SolidColorBrush.Color` | 28 | 73 | #488 |
-| 71 | `ControlTemplate.Triggers` | 28 | 54 | #487 |
-| 72 | `Setter.TargetName` | 26 | 194 | #483 |
-| 73 | `TranslateTransform.Y` | 26 | 57 | #488 |
-| 74 | `Control.BorderBrush` | 25 | 30 | #488 |
-| 75 | `Selector.SelectionChanged` (partly) | 24 | 39 | #482 |
-| 76 | `EllipseGeometry.Center` | 23 | 89 | #488 |
-| 77 | `EllipseGeometry.RadiusX` | 23 | 89 | #488 |
-| 78 | `EllipseGeometry.RadiusY` | 23 | 89 | #488 |
-| 79 | `Control.Foreground` | 23 | 62 | #488 |
-| 80 | `Timeline.FillBehavior` | 23 | 49 | #487 |
-| 81 | `UIElement.ClipToBounds` | 23 | 32 | #481 |
-| 82 | `TranslateTransform.X` | 22 | 54 | #488 |
-| 83 | `FrameworkElement.DataContext` | 22 | 32 | #484 |
-| 84 | `EventTrigger.Actions` | 21 | 50 | #487 |
-| 85 | `ScaleTransform.ScaleX` | 21 | 34 | #488 |
-| 86 | `RotateTransform.CenterX` | 20 | 66 | #488 |
-| 87 | `RotateTransform.CenterY` | 20 | 66 | #488 |
-| 88 | `ButtonBase.Command` | 20 | 55 | #485 |
-| 89 | `Style.BasedOn` | 20 | 48 | #483 |
-| 90 | `ScaleTransform.ScaleY` | 20 | 33 | #488 |
-| 91 | `Control.BorderThickness` | 20 | 24 | #481 |
-| 92 | `ToggleButton.Checked` | 19 | 132 | #482 |
-| 93 | `RangeBase.Value` | 19 | 44 | #482 |
-| 94 | `XmlDataProvider.XPath` | 18 | 19 | #484 |
-| 95 | `Frame.Source` | 17 | 103 | #490 |
-| 96 | `FrameworkElement.ToolTip` | 17 | 68 | #482 |
-| 97 | `RangeBase.Maximum` | 17 | 39 | #482 |
-| 98 | `ItemsControl.ItemContainerStyle` | 17 | 23 | #483 |
-| 99 | `TextElement.Foreground` | 16 | 38 | #488 |
-| 100 | `ControllableStoryboardAction.BeginStoryboardName` | 16 | 31 | #487 |
+| 3 | `Style.TargetType` | 158 | 460 | #483 |
+| 4 | `Border.Background` (partly) | 143 | 319 | #488 |
+| 5 | `Panel.Background` (partly) | 139 | 193 | #488 |
+| 6 | `Shape.Fill` | 138 | 677 | #488 |
+| 7 | `Border.BorderBrush` | 134 | 300 | #488 |
+| 8 | `Storyboard.TargetProperty` | 102 | 381 | #487 |
+| 9 | `Timeline.Duration` | 102 | 356 | #487 |
+| 10 | `Shape.Stroke` | 99 | 413 | #488 |
+| 11 | `FrameworkElement.Loaded` (partly) | 99 | 99 | #482 |
+| 12 | `EventTrigger.RoutedEvent` | 96 | 197 | #487 |
+| 13 | `Storyboard.TargetName` | 92 | 355 | #487 |
+| 14 | `Shape.StrokeThickness` | 91 | 375 | #488 |
+| 15 | `GradientStop.Color` | 89 | 669 | #488 |
+| 16 | `GradientStop.Offset` | 89 | 664 | #488 |
+| 17 | `Control.Background` (partly) | 88 | 248 | #488 |
+| 18 | `ScrollViewer.HorizontalScrollBarVisibility` (partly) | 82 | 131 | #481 |
+| 19 | `TextBlock.Foreground` (partly) | 80 | 177 | #488 |
+| 20 | `FrameworkElement.Triggers` | 79 | 102 | #487 |
+| 21 | `TextBlock.FontWeight` (partly) | 78 | 161 | #492 |
+| 22 | `DoubleAnimation.To` | 77 | 243 | #487 |
+| 23 | `GradientBrush.GradientStops` | 75 | 205 | #488 |
+| 24 | `LinearGradientBrush.EndPoint` | 72 | 167 | #488 |
+| 25 | `LinearGradientBrush.StartPoint` | 71 | 166 | #488 |
+| 26 | `ItemsControl.ItemsSource` | 71 | 96 | #484 |
+| 27 | `Page.WindowTitle` | 67 | 67 | #490 |
+| 28 | `TextBlock.TextWrapping` | 66 | 170 | #489 |
+| 29 | `DoubleAnimation.From` | 65 | 183 | #487 |
+| 30 | `Image.Source` | 62 | 115 | #492 |
+| 31 | `Page.Foreground` (partly) | 62 | 62 | #488 |
+| 32 | `Timeline.RepeatBehavior` | 51 | 128 | #487 |
+| 33 | `ItemsControl.ItemTemplate` | 45 | 51 | #486 |
+| 34 | `TileBrush.TileMode` | 44 | 109 | #488 |
+| 35 | `GeometryDrawing.Geometry` | 43 | 257 | #488 |
+| 36 | `UIElement.RenderTransform` | 43 | 111 | #488 |
+| 37 | `TileBrush.Viewport` | 43 | 109 | #488 |
+| 38 | `Page.Background` (partly) | 43 | 43 | #488 |
+| 39 | `GeometryDrawing.Brush` | 41 | 243 | #488 |
+| 40 | `Trigger.Property` | 41 | 135 | #487 |
+| 41 | `Trigger.Value` | 41 | 135 | #487 |
+| 42 | `TextBlock.FontFamily` | 41 | 78 | #492 |
+| 43 | `Timeline.AutoReverse` | 40 | 109 | #487 |
+| 44 | `ScrollViewer.VerticalScrollBarVisibility` (partly) | 40 | 45 | #481 |
+| 45 | `RectangleGeometry.Rect` | 39 | 104 | #488 |
+| 46 | `Window.SizeToContent` | 39 | 39 | #490 |
+| 47 | `ControlTemplate.TargetType` | 38 | 87 | #486 |
+| 48 | `DrawingBrush.Drawing` | 38 | 85 | #488 |
+| 49 | `TileBrush.ViewportUnits` | 38 | 85 | #488 |
+| 50 | `UIElement.Focusable` | 38 | 76 | #482 |
+| 51 | `HeaderedItemsControl.Header` (partly) | 36 | 256 | #482 |
+| 52 | `Path.Data` | 36 | 130 | #488 |
+| 53 | `UIElement.Opacity` | 34 | 67 | #488 |
+| 54 | `DrawingGroup.Children` | 34 | 62 | #488 |
+| 55 | `Style.Triggers` | 32 | 70 | #487 |
+| 56 | `RotateTransform.Angle` | 30 | 80 | #488 |
+| 57 | `ImageBrush.ImageSource` | 29 | 127 | #488 |
+| 58 | `Brush.Opacity` | 29 | 99 | #488 |
+| 59 | `Border.CornerRadius` | 29 | 82 | #488 |
+| 60 | `Rectangle.RadiusX` | 29 | 63 | #488 |
+| 61 | `Rectangle.RadiusY` | 29 | 63 | #488 |
+| 62 | `BeginStoryboard.Name` | 29 | 36 | #487 |
+| 63 | `Binding.Path` | 28 | 74 | #484 |
+| 64 | `SolidColorBrush.Color` | 28 | 73 | #488 |
+| 65 | `ControlTemplate.Triggers` | 28 | 54 | #487 |
+| 66 | `Setter.TargetName` | 26 | 194 | #483 |
+| 67 | `TranslateTransform.Y` | 26 | 57 | #488 |
+| 68 | `Control.BorderBrush` | 25 | 30 | #488 |
+| 69 | `EllipseGeometry.Center` | 23 | 89 | #488 |
+| 70 | `EllipseGeometry.RadiusX` | 23 | 89 | #488 |
+| 71 | `EllipseGeometry.RadiusY` | 23 | 89 | #488 |
+| 72 | `Control.Foreground` (partly) | 23 | 62 | #488 |
+| 73 | `Timeline.FillBehavior` | 23 | 49 | #487 |
+| 74 | `UIElement.ClipToBounds` | 23 | 32 | #481 |
+| 75 | `TranslateTransform.X` | 22 | 54 | #488 |
+| 76 | `FrameworkElement.DataContext` | 22 | 32 | #484 |
+| 77 | `EventTrigger.Actions` | 21 | 50 | #487 |
+| 78 | `ScaleTransform.ScaleX` | 21 | 34 | #488 |
+| 79 | `RotateTransform.CenterX` | 20 | 66 | #488 |
+| 80 | `RotateTransform.CenterY` | 20 | 66 | #488 |
+| 81 | `ButtonBase.Command` | 20 | 55 | #485 |
+| 82 | `Style.BasedOn` | 20 | 48 | #483 |
+| 83 | `ScaleTransform.ScaleY` | 20 | 33 | #488 |
+| 84 | `Control.BorderThickness` | 20 | 24 | #481 |
+| 85 | `ToggleButton.Checked` | 19 | 132 | #482 |
+| 86 | `XmlDataProvider.XPath` | 18 | 19 | #484 |
+| 87 | `Frame.Source` | 17 | 103 | #490 |
+| 88 | `ItemsControl.ItemContainerStyle` | 17 | 23 | #483 |
+| 89 | `TextElement.Foreground` | 16 | 38 | #488 |
+| 90 | `ControllableStoryboardAction.BeginStoryboardName` | 16 | 31 | #487 |
+| 91 | `UIElement.RenderTransformOrigin` | 16 | 25 | #488 |
+| 92 | `EventTrigger.SourceName` | 15 | 53 | #487 |
+| 93 | `GeometryDrawing.Pen` | 15 | 38 | #488 |
+| 94 | `Pen.Brush` | 15 | 38 | #488 |
+| 95 | `Pen.Thickness` | 15 | 38 | #488 |
+| 96 | `Selector.SelectedIndex` (partly) | 15 | 30 | #482 |
+| 97 | `Image.Stretch` | 15 | 23 | #492 |
+| 98 | `Binding.Source` | 15 | 18 | #484 |
+| 99 | `ItemsControl.ItemsPanel` | 15 | 17 | #486 |
+| 100 | `Timeline.BeginTime` | 14 | 42 | #487 |
 
 ### WinUI and UWP elements that are not mapped
 
@@ -319,46 +319,71 @@ An attribute with a binding or resource counts for the member; that one is conve
 | WPF | becomes | | what differs |
 |---|---|---|---|
 | `Bold` | the text of the caption | mapped |  |
-| `Border` | `Panel` | partial | Without its background and rounded corners. |
-| `Button` | `Button` | partial |  |
+| `Border` | `Panel` | partial | Without its rounded corners. |
+| `Button` | `Button` | mapped |  |
 | `Calendar` | `MonthCalendar` | partial |  |
 | `Canvas` | `Panel` | mapped |  |
 | `CheckBox` | `CheckBox` | mapped |  |
 | `ColumnDefinition` | ColumnStyle | partial |  |
 | `ComboBox` | `ComboBox` | partial |  |
 | `ComboBoxItem` | an item of the list, its text | mapped |  |
-| `DataGrid` | `DataGridView` | partial | Without columns and rows. |
+| `ContextMenu` | ContextMenuStrip | partial |  |
+| `DataGrid` | `DataGridView` | partial |  |
+| `DataGridCheckBoxColumn` | DataGridViewColumn | partial | Of the kind Check. |
+| `DataGridComboBoxColumn` | DataGridViewColumn | partial | Of the kind ComboBox. |
+| `DataGridHyperlinkColumn` | DataGridViewColumn | partial | Of the kind Link. |
+| `DataGridTemplateColumn` | DataGridViewColumn | partial | Of the kind Text, without its template (#486). |
+| `DataGridTextColumn` | DataGridViewColumn | partial |  |
 | `DatePicker` | `DateTimePicker` | partial |  |
 | `DockPanel` | `TableLayoutPanel` | mapped |  |
+| `Expander` | `Expander` | partial | Without an access key. |
 | `Grid` | `TableLayoutPanel` | partial |  |
+| `GridView` | the view Details | partial |  |
+| `GridViewColumn` | ColumnHeader | partial |  |
 | `GroupBox` | `GroupBox` | mapped |  |
 | `Hyperlink` | the text of the caption | partial |  |
 | `Image` | `PictureBox` | partial | Without the picture (#492). |
 | `Italic` | the text of the caption | mapped |  |
+| `ItemsControl` | `TableLayoutPanel` | partial | One below the other, as in a StackPanel; without its templates (#486). |
 | `Label` | `Label` | partial |  |
 | `LineBreak` | a line break in the caption | mapped |  |
-| `ListBox` | `ListBox` | partial |  |
+| `ListBox` | `ListBox` | mapped |  |
 | `ListBoxItem` | an item of the list, its text | partial |  |
-| `ListView` | `ListBox` | partial | Without the columns of a GridView. |
+| `ListView` | `ListView` | mapped | A ListBox when its view is no GridView. |
 | `ListViewItem` | an item of the list, its text | mapped |  |
+| `Menu` | `MenuStrip` | partial |  |
+| `MenuItem` | ToolStripMenuItem | partial |  |
 | `NavigationWindow` | `Form` | partial | Buttons open the pages; there is no history (#490). |
 | `Page` | `Form` | partial |  |
 | `PasswordBox` | `TextBox` | partial |  |
-| `ProgressBar` | `ProgressBar` | partial |  |
+| `ProgressBar` | `ProgressBar` | mapped |  |
 | `RadioButton` | `RadioButton` | partial |  |
+| `RepeatButton` | `Button` | partial | Clicks once for each press (#1195). |
+| `RichTextBox` | `RichTextBox` | partial | Without its document (#489). |
 | `RowDefinition` | RowStyle | partial |  |
 | `Run` | the text of the caption | mapped |  |
+| `ScrollBar` | `VScrollBar` | partial | An HScrollBar when it is horizontal. |
 | `ScrollViewer` | `Panel` | partial | Its bars show when needed. |
-| `Slider` | `TrackBar` | partial |  |
+| `Separator` | `Label` | mapped | A line; in a menu or bar a ToolStripSeparator. |
+| `Slider` | `TrackBar` | partial | Counts in whole numbers. |
 | `Span` | the text of the caption | mapped |  |
 | `StackPanel` | `TableLayoutPanel` | partial | Scrolls when its children do not fit. |
+| `StatusBar` | `StatusStrip` | partial |  |
+| `StatusBarItem` | ToolStripStatusLabel | mapped | Or the item for the one control in it. |
+| `TabControl` | `TabControl` | partial |  |
+| `TabItem` | TabPage | mapped | Without an access key. |
 | `TextBlock` | `Label` | partial |  |
 | `TextBox` | `TextBox` | partial |  |
-| `ToggleButton` | `CheckBox` | partial | Looks like a check box. |
+| `ToggleButton` | `CheckBox` | partial | Looks like a button. |
+| `ToolBar` | `ToolStrip` | partial |  |
+| `ToolBarTray` | `FlowLayoutPanel` | partial |  |
+| `TreeView` | `TreeView` | partial |  |
+| `TreeViewItem` | TreeNode | partial |  |
 | `Underline` | the text of the caption | mapped |  |
 | `UniformGrid` | `TableLayoutPanel` | mapped |  |
 | `UserControl` | `UserControl` | mapped |  |
 | `VirtualizingStackPanel` | `TableLayoutPanel` | partial | Has all its children, also those out of view. |
+| `WebBrowser` | `WebView` | partial |  |
 | `Window` | `Form` | partial |  |
 | `WrapPanel` | `FlowLayoutPanel` | partial | Scrolls when its children do not fit. |
 
@@ -368,29 +393,74 @@ The last column has the elements where it is not every converted one.
 
 | WPF | sets | | on | what differs |
 |---|---|---|---|---|
+| `AutomationProperties.HelpText` | AccessibleDescription | mapped |  |  |
+| `AutomationProperties.Name` | AccessibleName | mapped |  |  |
+| `Border.Background` | BackColor | partial |  | One colour without transparency. A colour of the system follows the theme. |
 | `Border.BorderThickness` | BorderStyle | mapped |  | With a BorderBrush one pixel is drawn in the colour of the theme; the rest is padding. |
 | `Border.Padding` | Padding | mapped |  |  |
-| `ButtonBase.Click` | Click | partial | Button |  |
+| `Button.IsCancel` | CancelButton | mapped |  |  |
+| `Button.IsDefault` | AcceptButton | mapped |  |  |
+| `ButtonBase.Click` | Click | mapped | Button, RepeatButton, CheckBox, RadioButton, ToggleButton |  |
+| `Calendar.SelectedDate` | SelectionStart | mapped |  |  |
+| `Calendar.SelectedDatesChanged` | DateChanged | mapped |  |  |
 | `Canvas.Bottom` | Anchor | mapped |  |  |
 | `Canvas.Left` | Location | mapped |  |  |
 | `Canvas.Right` | Anchor | mapped |  |  |
 | `Canvas.Top` | Location | mapped |  |  |
 | `ColumnDefinition.Width` | ColumnStyles | mapped |  |  |
-| `ContentControl.Content` | Text, or the controls in it | mapped | Window, NavigationWindow, UserControl, ScrollViewer, Button, GroupBox, Label, CheckBox, RadioButton, ToggleButton, ComboBoxItem, ListBoxItem, ListViewItem |  |
+| `ComboBox.IsEditable` | DropDownStyle | mapped |  |  |
+| `ContentControl.Content` | Text, or the controls in it | mapped | Window, NavigationWindow, UserControl, ScrollViewer, Button, RepeatButton, GroupBox, Expander, TabItem, StatusBarItem, Label, CheckBox, RadioButton, ToggleButton, ComboBoxItem, ListBoxItem, ListViewItem |  |
+| `Control.Background` | BackColor | partial |  | One colour without transparency. A colour of the system follows the theme. |
 | `Control.FontSize` | Font | mapped |  | In points instead of 1/96 inch. |
 | `Control.FontWeight` | Font | partial |  | Bold and heavier are bold, normal is regular; the report has any other weight. |
+| `Control.Foreground` | ForeColor | partial |  | One colour without transparency. A colour of the system follows the theme. |
+| `Control.IsTabStop` | TabStop | mapped |  |  |
 | `Control.Padding` | Padding | mapped |  |  |
+| `Control.TabIndex` | TabIndex | mapped |  |  |
+| `DataGrid.AutoGenerateColumns` | AutoGenerateColumns | mapped |  |  |
+| `DataGrid.CanUserAddRows` | AllowUserToAddRows | mapped |  |  |
+| `DataGrid.CanUserDeleteRows` | AllowUserToDeleteRows | mapped |  |  |
+| `DataGrid.CanUserReorderColumns` | AllowUserToOrderColumns | mapped |  |  |
+| `DataGrid.CanUserResizeColumns` | AllowUserToResizeColumns | mapped |  |  |
+| `DataGrid.CanUserResizeRows` | AllowUserToResizeRows | mapped |  |  |
+| `DataGrid.Columns` | Columns | mapped |  |  |
+| `DataGrid.HeadersVisibility` | ShowColumnHeaders, ShowRowHeaders | mapped |  |  |
+| `DataGrid.IsReadOnly` | ReadOnly | mapped |  |  |
+| `DataGrid.SelectionMode` | MultiSelect | mapped |  |  |
+| `DataGridBoundColumn.Binding` | DataPropertyName | partial | DataGridTextColumn, DataGridCheckBoxColumn, DataGridHyperlinkColumn | A path of one name. |
+| `DataGridColumn.CanUserResize` | Resizable | mapped | DataGridTextColumn, DataGridCheckBoxColumn, DataGridComboBoxColumn, DataGridHyperlinkColumn, DataGridTemplateColumn |  |
+| `DataGridColumn.CanUserSort` | SortMode | mapped | DataGridTextColumn, DataGridCheckBoxColumn, DataGridComboBoxColumn, DataGridHyperlinkColumn, DataGridTemplateColumn |  |
+| `DataGridColumn.Header` | HeaderText | mapped | DataGridTextColumn, DataGridCheckBoxColumn, DataGridComboBoxColumn, DataGridHyperlinkColumn, DataGridTemplateColumn |  |
+| `DataGridColumn.IsReadOnly` | ReadOnly | mapped | DataGridTextColumn, DataGridCheckBoxColumn, DataGridComboBoxColumn, DataGridHyperlinkColumn, DataGridTemplateColumn |  |
+| `DataGridColumn.MinWidth` | MinimumWidth | mapped | DataGridTextColumn, DataGridCheckBoxColumn, DataGridComboBoxColumn, DataGridHyperlinkColumn, DataGridTemplateColumn |  |
+| `DataGridColumn.Visibility` | Visible | mapped | DataGridTextColumn, DataGridCheckBoxColumn, DataGridComboBoxColumn, DataGridHyperlinkColumn, DataGridTemplateColumn |  |
+| `DataGridColumn.Width` | Width, AutoSizeMode, FillWeight | mapped | DataGridTextColumn, DataGridCheckBoxColumn, DataGridComboBoxColumn, DataGridHyperlinkColumn, DataGridTemplateColumn | Auto measures the cells, stars share what is left. |
+| `DataGridComboBoxColumn.SelectedItemBinding` | DataPropertyName | partial |  | A path of one name. |
+| `DatePicker.SelectedDate` | Value | mapped |  |  |
+| `DatePicker.SelectedDateChanged` | ValueChanged | mapped |  |  |
 | `Decorator.Child` | the controls in it | mapped | Border |  |
 | `DockPanel.Dock` | the cell | mapped |  |  |
 | `DockPanel.LastChildFill` | the cells | mapped |  |  |
+| `Expander.IsExpanded` | Expanded | mapped |  |  |
+| `FrameworkContentElement.Resources` | the values that refer to them | mapped | RowDefinition, ColumnDefinition |  |
+| `FrameworkContentElement.Style` | what its setters set | mapped | RowDefinition, ColumnDefinition | As plain values on each element. |
+| `FrameworkElement.ContextMenu` | ContextMenuStrip | mapped |  |  |
 | `FrameworkElement.Height` | Height | mapped |  |  |
 | `FrameworkElement.HorizontalAlignment` | Anchor | mapped |  | Of a text, also its TextAlign. |
+| `FrameworkElement.Loaded` | Load | partial | Window, Page, NavigationWindow, UserControl |  |
 | `FrameworkElement.Margin` | Margin | mapped |  |  |
 | `FrameworkElement.MaxHeight` | MaximumSize | mapped |  |  |
 | `FrameworkElement.MaxWidth` | MaximumSize | mapped |  |  |
 | `FrameworkElement.MinHeight` | MinimumSize | mapped |  |  |
 | `FrameworkElement.MinWidth` | MinimumSize | mapped |  |  |
 | `FrameworkElement.Name` | Name | mapped |  |  |
+| `FrameworkElement.Name` | Name | mapped | ContextMenu, MenuItem, TabItem, TreeViewItem, StatusBarItem |  |
+| `FrameworkElement.Resources` | the values that refer to them | mapped |  | Styles, colours, solid brushes, numbers and texts; others are reported. |
+| `FrameworkElement.Resources` | the values that refer to them | mapped | ComboBoxItem, ListBoxItem, ListViewItem, ContextMenu, MenuItem, TabItem, TreeViewItem, StatusBarItem |  |
+| `FrameworkElement.Style` | what its setters set | mapped |  | As plain values on each element. Triggers are reported, and setters of members that are not converted. |
+| `FrameworkElement.Style` | what its setters set | mapped | ComboBoxItem, ListBoxItem, ListViewItem, ContextMenu, MenuItem, TabItem, TreeViewItem, StatusBarItem | As plain values on each element. |
+| `FrameworkElement.ToolTip` | ToolTip.SetToolTip | mapped |  | Its text. |
+| `FrameworkElement.ToolTip` | ToolTipText | mapped | MenuItem, StatusBarItem | Its text. |
 | `FrameworkElement.VerticalAlignment` | Anchor | mapped |  | Of a text, also its TextAlign. |
 | `FrameworkElement.Width` | Width | mapped |  |  |
 | `Grid.Column` | the cell | mapped |  |  |
@@ -400,37 +470,78 @@ The last column has the elements where it is not every converted one.
 | `Grid.RowDefinitions` | RowStyles | mapped |  |  |
 | `Grid.RowSpan` | SetRowSpan | mapped |  |  |
 | `Grid.ShowGridLines` | CellBorderStyle | mapped |  |  |
-| `HeaderedContentControl.Header` | Text | mapped | GroupBox |  |
-| `ItemsControl.Items` | Items | partial | ComboBox, ListBox, ListView |  |
+| `GridView.Columns` | Columns | mapped |  |  |
+| `GridViewColumn.Header` | Text | mapped |  |  |
+| `GridViewColumn.Width` | Width | mapped |  |  |
+| `HeaderedContentControl.Header` | Text | mapped | GroupBox, Expander, TabItem |  |
+| `HeaderedItemsControl.Header` | Text | partial | MenuItem, TreeViewItem |  |
+| `ItemsControl.Items` | Items | partial | ComboBox, ListBox, ListView, ItemsControl, Menu, MenuItem, ContextMenu, ToolBar, StatusBar, TabControl, TreeView, TreeViewItem |  |
+| `ListBox.SelectionMode` | SelectionMode | mapped |  |  |
+| `ListView.View` | View and Columns | mapped |  |  |
+| `MenuItem.Click` | Click | mapped |  |  |
+| `MenuItem.InputGestureText` | ShortcutKeys | mapped |  | The keys work here; WPF binds them elsewhere. ShortcutKeyDisplayString when they cannot be a shortcut. |
+| `MenuItem.IsCheckable` | CheckOnClick | mapped |  |  |
+| `MenuItem.IsChecked` | Checked | mapped |  |  |
+| `Page.Background` | BackColor | partial |  | One colour without transparency. A colour of the system follows the theme. |
 | `Page.Content` | the controls in it | mapped |  |  |
+| `Page.Foreground` | ForeColor | partial |  | One colour without transparency. A colour of the system follows the theme. |
 | `Page.Title` | Text | mapped |  |  |
+| `Panel.Background` | BackColor | partial |  | One colour without transparency. A colour of the system follows the theme. |
 | `Panel.Children` | Controls | mapped |  |  |
 | `Panel.ZIndex` | the order in Controls | mapped |  | In a Canvas; the cells of a table do not overlap. |
+| `ProgressBar.IsIndeterminate` | Style | mapped |  |  |
+| `ProgressBar.Orientation` | Orientation | mapped |  |  |
+| `RangeBase.LargeChange` | LargeChange | partial | Slider, ScrollBar |  |
+| `RangeBase.Maximum` | Maximum | mapped | Slider, ScrollBar, ProgressBar |  |
+| `RangeBase.Minimum` | Minimum | mapped | Slider, ScrollBar, ProgressBar |  |
+| `RangeBase.SmallChange` | SmallChange | partial | Slider, ScrollBar |  |
+| `RangeBase.Value` | Value | mapped | Slider, ScrollBar, ProgressBar |  |
+| `RangeBase.ValueChanged` | ValueChanged | partial | Slider, ScrollBar |  |
 | `RowDefinition.Height` | RowStyles | mapped |  |  |
 | `Run.Text` | Text | mapped |  |  |
+| `ScrollBar.Orientation` | the control | mapped |  |  |
 | `ScrollViewer.HorizontalScrollBarVisibility` | AutoScroll | partial | ScrollViewer | A hidden bar is shown, which the report says. |
 | `ScrollViewer.VerticalScrollBarVisibility` | AutoScroll | partial | ScrollViewer | A hidden bar is shown, which the report says. |
-| `Selector.SelectedIndex` | SelectedIndex | partial | ComboBox, ListBox, ListView |  |
-| `Selector.SelectionChanged` | SelectedIndexChanged | partial | ComboBox, ListBox, ListView |  |
+| `Selector.SelectedIndex` | SelectedIndex | partial | ComboBox, ListBox, ListView, TabControl |  |
+| `Selector.SelectionChanged` | SelectionChanged | mapped | DataGrid |  |
+| `Selector.SelectionChanged` | SelectedIndexChanged | mapped | ComboBox, ListBox, ListView, TabControl |  |
+| `Slider.Orientation` | Orientation | mapped |  |  |
+| `Slider.TickFrequency` | TickFrequency | mapped |  |  |
+| `Slider.TickPlacement` | TickStyle | mapped |  |  |
 | `Span.Inlines` | Text | mapped |  | Without its formatting. |
 | `StackPanel.Orientation` | the cells | mapped |  |  |
+| `TabControl.TabStripPlacement` | Alignment | mapped |  |  |
+| `TabItem.IsSelected` | SelectedIndex | mapped |  |  |
+| `TextBlock.Background` | BackColor | partial | TextBlock | One colour without transparency. A colour of the system follows the theme. |
 | `TextBlock.FontSize` | Font | mapped | TextBlock | In points instead of 1/96 inch. |
 | `TextBlock.FontWeight` | Font | partial | TextBlock | Bold and heavier are bold, normal is regular; the report has any other weight. |
+| `TextBlock.Foreground` | ForeColor | partial | TextBlock | One colour without transparency. A colour of the system follows the theme. |
 | `TextBlock.Inlines` | Text | mapped |  | Without its formatting. |
 | `TextBlock.Padding` | Padding | mapped |  |  |
 | `TextBlock.Text` | Text | mapped |  |  |
 | `TextBlock.TextAlignment` | TextAlign | mapped | TextBlock | Justify becomes left, which the report says. |
+| `TextBox.MaxLength` | MaxLength | mapped |  |  |
 | `TextBox.Text` | Text | mapped |  |  |
-| `TextBoxBase.AcceptsReturn` | Multiline | mapped | TextBox |  |
-| `TextBoxBase.IsReadOnly` | ReadOnly | mapped | TextBox |  |
-| `TextBoxBase.TextChanged` | TextChanged | mapped | TextBox |  |
+| `TextBoxBase.AcceptsReturn` | Multiline | mapped | TextBox, RichTextBox |  |
+| `TextBoxBase.IsReadOnly` | ReadOnly | mapped | TextBox, RichTextBox |  |
+| `TextBoxBase.TextChanged` | TextChanged | mapped | TextBox, RichTextBox |  |
 | `ToggleButton.IsChecked` | Checked | mapped |  |  |
+| `ToggleButton.IsThreeState` | ThreeState | partial | CheckBox, ToggleButton |  |
+| `ToolBarTray.Background` | BackColor | partial |  | One colour without transparency. A colour of the system follows the theme. |
+| `ToolBarTray.Orientation` | FlowDirection | mapped |  |  |
+| `ToolBarTray.ToolBars` | Controls | mapped |  |  |
+| `TreeView.SelectedItemChanged` | AfterSelect | mapped |  |  |
+| `TreeViewItem.IsExpanded` | Expand() | mapped |  |  |
+| `TreeViewItem.IsSelected` | SelectedNode | mapped |  |  |
 | `UIElement.IsEnabled` | Enabled | mapped |  |  |
+| `UIElement.IsEnabled` | Enabled | mapped | MenuItem, TabItem, StatusBarItem |  |
 | `UIElement.Visibility` | Visible | mapped |  | Hidden keeps its place in a panel that has room for what is in it. |
+| `UIElement.Visibility` | Visible | mapped | MenuItem, StatusBarItem |  |
 | `UniformGrid.Columns` | ColumnCount | mapped |  |  |
 | `UniformGrid.FirstColumn` | the cells | mapped |  |  |
 | `UniformGrid.Rows` | RowCount | mapped |  |  |
 | `VirtualizingStackPanel.Orientation` | the cells | mapped |  |  |
+| `WebBrowser.Source` | Url | mapped |  |  |
 | `Window.Title` | Text | mapped |  |  |
 | `WrapPanel.Orientation` | FlowDirection | mapped |  |  |
 
@@ -442,14 +553,14 @@ A type appears once, its own members under the issue that has them.
 
 Types (4): `Decorator`, `GridSplitter`, `InkPresenter`, `Viewbox`
 
-| members (68) of | |
+| members (67) of | |
 |---|---|
 | `AnchoredBlock` | BorderThickness, Margin, Padding |
 | `Block` | BorderThickness, FlowDirection, Margin, Padding |
 | `ColumnDefinition` | MaxWidth, MinWidth |
 | `Control` | BorderThickness, HorizontalContentAlignment, VerticalContentAlignment |
 | `DataGrid` | HorizontalScrollBarVisibility, VerticalScrollBarVisibility |
-| `DataGridColumn` | MaxWidth, MinWidth |
+| `DataGridColumn` | MaxWidth |
 | `DefinitionBase` | SharedSizeGroup |
 | `Floater` | HorizontalAlignment |
 | `FlowDocument` | FlowDirection |
@@ -474,80 +585,70 @@ Types (4): `Decorator`, `GridSplitter`, `InkPresenter`, `Viewbox`
 
 ### The control set (#482)
 
-Types (40): `ColorConvertedBitmapExtension`, `ContentControl`, `ContentElement`, `ContextMenu`, `Control`, `DataGridCheckBoxColumn`, `DataGridComboBoxColumn`, `DataGridHyperlinkColumn`, `DataGridTemplateColumn`, `DataGridTextColumn`, `DependencyObject`, `Expander`, `FrameworkContentElement`, `FrameworkElement`, `GestureRecognizer`, `GridView`, `GridViewColumn`, `HeaderedContentControl`, `HeaderedItemsControl`, `InkCanvas`, `ItemsControl`, `MediaElement`, `MediaPlayer`, `Menu`, `MenuItem`, `Popup`, `RepeatButton`, `ScrollBar`, `Separator`, `StatusBar`, `StatusBarItem`, `TabControl`, `TabItem`, `ToolBar`, `ToolBarTray`, `ToolTip`, `TreeView`, `TreeViewItem`, `UIElement`, `WebBrowser`
+Types (16): `ColorConvertedBitmapExtension`, `ContentControl`, `ContentElement`, `Control`, `DependencyObject`, `FrameworkContentElement`, `FrameworkElement`, `GestureRecognizer`, `HeaderedContentControl`, `HeaderedItemsControl`, `InkCanvas`, `MediaElement`, `MediaPlayer`, `Popup`, `ToolTip`, `UIElement`
 
-| members (644) of | |
+| members (580) of | |
 |---|---|
-| `AutomationProperties` | AcceleratorKey, AccessKey, AutomationId, HeadingLevel, HelpText, IsColumnHeader, IsDialog, IsOffscreenBehavior, IsRequiredForForm, IsRowHeader, ItemStatus, ItemType, LabeledBy, LiveSetting, Name, PositionInSet, SizeOfSet |
+| `AutomationProperties` | AcceleratorKey, AccessKey, AutomationId, HeadingLevel, IsColumnHeader, IsDialog, IsOffscreenBehavior, IsRequiredForForm, IsRowHeader, ItemStatus, ItemType, LabeledBy, LiveSetting, PositionInSet, SizeOfSet |
 | `BindingOperations` | SourceUpdatingBindingGroups, SourceUpdatingBindings |
-| `Button` | IsCancel, IsDefault |
 | `ButtonBase` | ClickMode |
-| `Calendar` | BlackoutDates, DisplayDate, DisplayDateChanged, DisplayDateEnd, DisplayDateStart, DisplayMode, DisplayModeChanged, FirstDayOfWeek, IsTodayHighlighted, SelectedDate, SelectedDates, SelectedDatesChanged, SelectionMode, SelectionModeChanged |
-| `ComboBox` | DropDownClosed, DropDownOpened, IsDropDownOpen, IsEditable, IsReadOnly, MaxDropDownHeight, ShouldPreserveUserEnteredPrefix, StaysOpenOnEdit, Text |
+| `Calendar` | BlackoutDates, DisplayDate, DisplayDateChanged, DisplayDateEnd, DisplayDateStart, DisplayMode, DisplayModeChanged, FirstDayOfWeek, IsTodayHighlighted, SelectedDates, SelectionMode, SelectionModeChanged |
+| `ComboBox` | DropDownClosed, DropDownOpened, IsDropDownOpen, IsReadOnly, MaxDropDownHeight, ShouldPreserveUserEnteredPrefix, StaysOpenOnEdit, Text |
 | `ContentElement` | AllowDrop, DragEnter, DragLeave, DragOver, Drop, Focusable, FocusableChanged, GiveFeedback, GotFocus, GotKeyboardFocus, GotMouseCapture, GotStylusCapture, GotTouchCapture, IsEnabled, IsEnabledChanged, IsKeyboardFocusWithinChanged, IsKeyboardFocusedChanged, IsMouseCaptureWithinChanged, IsMouseCapturedChanged, IsMouseDirectlyOverChanged, IsStylusCaptureWithinChanged, IsStylusCapturedChanged, IsStylusDirectlyOverChanged, KeyDown, KeyUp, LostFocus, LostKeyboardFocus, LostMouseCapture, LostStylusCapture, LostTouchCapture, MouseDown, MouseEnter, MouseLeave, MouseLeftButtonDown, MouseLeftButtonUp, MouseMove, MouseRightButtonDown, MouseRightButtonUp, MouseUp, MouseWheel, PreviewDragEnter, PreviewDragLeave, PreviewDragOver, PreviewDrop, PreviewGiveFeedback, PreviewGotKeyboardFocus, PreviewKeyDown, PreviewKeyUp, PreviewLostKeyboardFocus, PreviewMouseDown, PreviewMouseLeftButtonDown, PreviewMouseLeftButtonUp, PreviewMouseMove, PreviewMouseRightButtonDown, PreviewMouseRightButtonUp, PreviewMouseUp, PreviewMouseWheel, PreviewQueryContinueDrag, PreviewStylusButtonDown, PreviewStylusButtonUp, PreviewStylusDown, PreviewStylusInAirMove, PreviewStylusInRange, PreviewStylusMove, PreviewStylusOutOfRange, PreviewStylusSystemGesture, PreviewStylusUp, PreviewTextInput, PreviewTouchDown, PreviewTouchMove, PreviewTouchUp, QueryContinueDrag, QueryCursor, StylusButtonDown, StylusButtonUp, StylusDown, StylusEnter, StylusInAirMove, StylusInRange, StylusLeave, StylusMove, StylusOutOfRange, StylusSystemGesture, StylusUp, TextInput, TouchDown, TouchEnter, TouchLeave, TouchMove, TouchUp |
 | `ContextMenu` | Closed, CustomPopupPlacementCallback, HasDropShadow, HorizontalOffset, IsOpen, Opened, Placement, PlacementRectangle, PlacementTarget, StaysOpen, VerticalOffset |
 | `ContextMenuService` | ContextMenu, ContextMenuClosing, ContextMenuOpening, HasDropShadow, HorizontalOffset, IsEnabled, Placement, PlacementRectangle, PlacementTarget, ShowOnDisabled, VerticalOffset |
-| `Control` | IsTabStop, MouseDoubleClick, PreviewMouseDoubleClick, TabIndex |
-| `DataGrid` | AddingNewItem, AreRowDetailsFrozen, AutoGenerateColumns, AutoGeneratedColumns, AutoGeneratingColumn, BeginningEdit, CanUserAddRows, CanUserDeleteRows, CanUserReorderColumns, CanUserResizeColumns, CanUserResizeRows, CanUserSortColumns, CellEditEnding, ClipboardCopyMode, ColumnDisplayIndexChanged, ColumnHeaderDragCompleted, ColumnHeaderDragDelta, ColumnHeaderDragStarted, ColumnHeaderHeight, ColumnReordered, ColumnReordering, ColumnWidth, Columns, CopyingRowClipboardContent, CurrentCell, CurrentCellChanged, CurrentColumn, CurrentItem, FrozenColumnCount, GridLinesVisibility, HeadersVisibility, InitializingNewItem, IsReadOnly, LoadingRow, LoadingRowDetails, MaxColumnWidth, MinColumnWidth, MinRowHeight, PreparingCellForEdit, RowDetailsVisibilityChanged, RowDetailsVisibilityMode, RowEditEnding, RowHeaderWidth, RowHeight, RowValidationRules, SelectedCellsChanged, SelectionMode, SelectionUnit, Sorting, UnloadingRow, UnloadingRowDetails |
-| `DataGridBoundColumn` | Binding |
+| `Control` | MouseDoubleClick, PreviewMouseDoubleClick |
+| `DataGrid` | AddingNewItem, AreRowDetailsFrozen, AutoGeneratedColumns, AutoGeneratingColumn, BeginningEdit, CanUserSortColumns, CellEditEnding, ClipboardCopyMode, ColumnDisplayIndexChanged, ColumnHeaderDragCompleted, ColumnHeaderDragDelta, ColumnHeaderDragStarted, ColumnHeaderHeight, ColumnReordered, ColumnReordering, ColumnWidth, CopyingRowClipboardContent, CurrentCell, CurrentCellChanged, CurrentColumn, CurrentItem, FrozenColumnCount, GridLinesVisibility, InitializingNewItem, LoadingRow, LoadingRowDetails, MaxColumnWidth, MinColumnWidth, MinRowHeight, PreparingCellForEdit, RowDetailsVisibilityChanged, RowDetailsVisibilityMode, RowEditEnding, RowHeaderWidth, RowHeight, RowValidationRules, SelectedCellsChanged, SelectionUnit, Sorting, UnloadingRow, UnloadingRowDetails |
 | `DataGridCheckBoxColumn` | IsThreeState |
-| `DataGridColumn` | CanUserReorder, CanUserResize, CanUserSort, ClipboardContentBinding, CopyingCellClipboardContent, DisplayIndex, Header, IsReadOnly, PastingCellClipboardContent, SortDirection, SortMemberPath, Visibility, Width |
-| `DataGridComboBoxColumn` | SelectedItemBinding, SelectedValueBinding, TextBinding |
+| `DataGridColumn` | CanUserReorder, ClipboardContentBinding, CopyingCellClipboardContent, DisplayIndex, PastingCellClipboardContent, SortDirection, SortMemberPath |
+| `DataGridComboBoxColumn` | SelectedValueBinding, TextBinding |
 | `DataGridHyperlinkColumn` | ContentBinding, TargetName |
 | `DataGridTextColumn` | FontSize |
-| `DatePicker` | BlackoutDates, CalendarClosed, CalendarOpened, DateValidationError, DisplayDate, DisplayDateEnd, DisplayDateStart, FirstDayOfWeek, IsDropDownOpen, IsTodayHighlighted, SelectedDate, SelectedDateChanged, SelectedDateFormat, Text |
+| `DatePicker` | BlackoutDates, CalendarClosed, CalendarOpened, DateValidationError, DisplayDate, DisplayDateEnd, DisplayDateStart, FirstDayOfWeek, IsDropDownOpen, IsTodayHighlighted, SelectedDateFormat, Text |
 | `EventManager` | RoutedEventsForOwner |
-| `Expander` | Collapsed, ExpandDirection, Expanded, IsExpanded |
+| `Expander` | Collapsed, ExpandDirection, Expanded |
 | `FocusManager` | FocusedElement, GotFocus, IsFocusScope, LostFocus |
 | `FrameworkContentElement` | ContextMenu, ContextMenuClosing, ContextMenuOpening, Cursor, ForceCursor, Initialized, InputScope, Loaded, Name, Tag, ToolTip, ToolTipClosing, ToolTipOpening, Unloaded |
-| `FrameworkElement` | ContextMenu, ContextMenuClosing, ContextMenuOpening, Cursor, ForceCursor, Initialized, InputScope, Loaded, RequestBringIntoView, SizeChanged, Tag, ToolTip, ToolTipClosing, ToolTipOpening, Unloaded |
+| `FrameworkElement` | ContextMenuClosing, ContextMenuOpening, Cursor, ForceCursor, Initialized, InputScope, RequestBringIntoView, SizeChanged, Tag, ToolTipClosing, ToolTipOpening, Unloaded |
 | `Freezable` | Changed |
-| `GridView` | AllowsColumnReorder, ColumnCollection, ColumnHeaderContextMenu, ColumnHeaderStringFormat, ColumnHeaderToolTip, Columns |
-| `GridViewColumn` | DisplayMemberBinding, Header, Width |
-| `HeaderedItemsControl` | Header |
+| `GridView` | AllowsColumnReorder, ColumnCollection, ColumnHeaderContextMenu, ColumnHeaderStringFormat, ColumnHeaderToolTip |
+| `GridViewColumn` | DisplayMemberBinding |
 | `InkCanvas` | ActiveEditingModeChanged, Bottom, Children, DefaultDrawingAttributes, DefaultDrawingAttributesReplaced, DefaultStylusPointDescription, EditingMode, EditingModeChanged, EditingModeInverted, EditingModeInvertedChanged, EraserShape, Gesture, Left, MoveEnabled, PreferredPasteFormats, ResizeEnabled, Right, SelectionChanged, SelectionChanging, SelectionMoved, SelectionMoving, SelectionResized, SelectionResizing, StrokeCollected, StrokeErased, StrokeErasing, Strokes, StrokesReplaced, Top, UseCustomCursor |
 | `InputMethod` | HandwritingState, ImeConversionMode, ImeSentenceMode, ImeState, InputScope, IsInputMethodEnabled, IsInputMethodSuspended, MicrophoneState, PreferredImeConversionMode, PreferredImeSentenceMode, PreferredImeState, SpeechMode, StateChanged |
 | `ItemsControl` | AlternationCount, IsTextSearchCaseSensitive, IsTextSearchEnabled |
 | `KeyboardNavigation` | AcceptsReturn, ControlTabNavigation, DirectionalNavigation, IsTabStop, TabIndex, TabNavigation |
 | `Label` | Target |
-| `ListBox` | SelectionMode |
 | `ListBoxItem` | IsSelected, Selected, Unselected |
-| `ListView` | View |
 | `MediaElement` | Balance, BufferingEnded, BufferingStarted, Clock, IsMuted, LoadedBehavior, MediaEnded, MediaFailed, MediaOpened, Position, ScriptCommand, ScrubbingEnabled, Source, SpeedRatio, Stretch, StretchDirection, UnloadedBehavior, Volume |
 | `MediaPlayer` | Balance, BufferingEnded, BufferingStarted, Clock, IsMuted, MediaEnded, MediaFailed, MediaOpened, Position, ScriptCommand, ScrubbingEnabled, SpeedRatio, Volume |
 | `Menu` | IsMainMenu |
-| `MenuItem` | Checked, Click, IsCheckable, IsChecked, IsSubmenuOpen, StaysOpenOnClick, SubmenuClosed, SubmenuOpened, Unchecked |
+| `MenuItem` | Checked, IsSubmenuOpen, StaysOpenOnClick, SubmenuClosed, SubmenuOpened, Unchecked |
 | `PasswordBox` | IsInactiveSelectionHighlightEnabled, MaxLength, Password, PasswordChanged, PasswordChar |
 | `Popup` | AllowsTransparency, Child, Closed, CustomPopupPlacementCallback, HorizontalOffset, IsOpen, Opened, Placement, PlacementRectangle, PlacementTarget, PopupAnimation, StaysOpen, VerticalOffset |
-| `ProgressBar` | IsIndeterminate, Orientation |
 | `RadioButton` | GroupName |
-| `RangeBase` | LargeChange, Maximum, Minimum, SmallChange, Value, ValueChanged |
 | `RepeatButton` | Delay, Interval |
-| `ScrollBar` | Orientation, Scroll, ViewportSize |
+| `ScrollBar` | Scroll, ViewportSize |
 | `Selector` | IsSelected, Selected, Unselected |
-| `Slider` | AutoToolTipPlacement, AutoToolTipPrecision, Delay, Interval, IsDirectionReversed, IsMoveToPointEnabled, IsSelectionRangeEnabled, IsSnapToTickEnabled, Orientation, SelectionEnd, SelectionStart, TickFrequency, TickPlacement, Ticks |
+| `Slider` | AutoToolTipPlacement, AutoToolTipPrecision, Delay, Interval, IsDirectionReversed, IsMoveToPointEnabled, IsSelectionRangeEnabled, IsSnapToTickEnabled, SelectionEnd, SelectionStart, Ticks |
 | `Stylus` | GotStylusCapture, IsFlicksEnabled, IsPressAndHoldEnabled, IsTapFeedbackEnabled, IsTouchFeedbackEnabled, LostStylusCapture, PreviewStylusButtonDown, PreviewStylusButtonUp, PreviewStylusDown, PreviewStylusInAirMove, PreviewStylusInRange, PreviewStylusMove, PreviewStylusOutOfRange, PreviewStylusSystemGesture, PreviewStylusUp, StylusButtonDown, StylusButtonUp, StylusDown, StylusEnter, StylusInAirMove, StylusInRange, StylusLeave, StylusMove, StylusOutOfRange, StylusSystemGesture, StylusUp |
-| `TabControl` | TabStripPlacement |
-| `TabItem` | IsSelected |
-| `TextBox` | CaretIndex, CharacterCasing, MaxLength, MaxLines, MinLines, SelectedText, SelectionLength, SelectionStart, TextAlignment |
+| `TextBox` | CaretIndex, CharacterCasing, MaxLines, MinLines, SelectedText, SelectionLength, SelectionStart, TextAlignment |
 | `TextBoxBase` | AcceptsTab, AutoWordSelection, IsInactiveSelectionHighlightEnabled, IsReadOnlyCaretVisible, IsUndoEnabled, SelectionChanged, UndoLimit |
 | `TextSearch` | Text, TextPath |
-| `ToggleButton` | Checked, Indeterminate, IsThreeState, Unchecked |
+| `ToggleButton` | Checked, Indeterminate, Unchecked |
 | `ToolBar` | Band, BandIndex, IsOverflowOpen, OverflowMode |
-| `ToolBarTray` | IsLocked, IsLocked, Orientation, ToolBars |
+| `ToolBarTray` | IsLocked, IsLocked |
 | `ToolTip` | Closed, CustomPopupPlacementCallback, HasDropShadow, HorizontalOffset, IsOpen, Opened, Placement, PlacementRectangle, PlacementTarget, ShowsToolTipOnKeyboardFocus, StaysOpen, VerticalOffset |
 | `ToolTipService` | BetweenShowDelay, HasDropShadow, HorizontalOffset, InitialShowDelay, IsEnabled, Placement, PlacementRectangle, PlacementTarget, ShowDuration, ShowOnDisabled, ShowsToolTipOnKeyboardFocus, ToolTip, ToolTipClosing, ToolTipOpening, VerticalOffset |
-| `TreeView` | SelectedItemChanged |
-| `TreeViewItem` | Collapsed, Expanded, IsExpanded, IsSelected, Selected, Unselected |
+| `TreeViewItem` | Collapsed, Expanded, Selected, Unselected |
 | `UIElement` | AllowDrop, DragEnter, DragLeave, DragOver, Drop, Focusable, FocusableChanged, GiveFeedback, GotFocus, GotKeyboardFocus, GotMouseCapture, GotStylusCapture, GotTouchCapture, IsEnabledChanged, IsHitTestVisible, IsHitTestVisibleChanged, IsKeyboardFocusWithinChanged, IsKeyboardFocusedChanged, IsManipulationEnabled, IsMouseCaptureWithinChanged, IsMouseCapturedChanged, IsMouseDirectlyOverChanged, IsStylusCaptureWithinChanged, IsStylusCapturedChanged, IsStylusDirectlyOverChanged, IsVisibleChanged, KeyDown, KeyUp, LayoutUpdated, LostFocus, LostKeyboardFocus, LostMouseCapture, LostStylusCapture, LostTouchCapture, ManipulationBoundaryFeedback, ManipulationCompleted, ManipulationDelta, ManipulationInertiaStarting, ManipulationStarted, ManipulationStarting, MouseDown, MouseEnter, MouseLeave, MouseLeftButtonDown, MouseLeftButtonUp, MouseMove, MouseRightButtonDown, MouseRightButtonUp, MouseUp, MouseWheel, PreviewDragEnter, PreviewDragLeave, PreviewDragOver, PreviewDrop, PreviewGiveFeedback, PreviewGotKeyboardFocus, PreviewKeyDown, PreviewKeyUp, PreviewLostKeyboardFocus, PreviewMouseDown, PreviewMouseLeftButtonDown, PreviewMouseLeftButtonUp, PreviewMouseMove, PreviewMouseRightButtonDown, PreviewMouseRightButtonUp, PreviewMouseUp, PreviewMouseWheel, PreviewQueryContinueDrag, PreviewStylusButtonDown, PreviewStylusButtonUp, PreviewStylusDown, PreviewStylusInAirMove, PreviewStylusInRange, PreviewStylusMove, PreviewStylusOutOfRange, PreviewStylusSystemGesture, PreviewStylusUp, PreviewTextInput, PreviewTouchDown, PreviewTouchMove, PreviewTouchUp, QueryContinueDrag, QueryCursor, RenderSize, StylusButtonDown, StylusButtonUp, StylusDown, StylusEnter, StylusInAirMove, StylusInRange, StylusLeave, StylusMove, StylusOutOfRange, StylusSystemGesture, StylusUp, TextInput, TouchDown, TouchEnter, TouchLeave, TouchMove, TouchUp |
 | `VisualTreeHelper` | XSnappingGuidelines, YSnappingGuidelines |
-| `WebBrowser` | LoadCompleted, Navigated, Navigating, ObjectForScripting, Source |
+| `WebBrowser` | LoadCompleted, Navigated, Navigating, ObjectForScripting |
 
 ### Styles and resources (#483)
 
 Types (14): `ComponentResourceKey`, `DynamicResource`, `EventSetter`, `ResourceDictionary`, `Setter`, `StaticResource`, `Style`, `StyleSelector`, `ThemeDictionary`, `x:Array`, `x:Null`, `x:Reference`, `x:Static`, `x:Type`
 
-| members (57) of | |
+| members (53) of | |
 |---|---|
 | `Calendar` | CalendarButtonStyle, CalendarDayButtonStyle, CalendarItemStyle |
 | `ComponentResourceKey` | ResourceId, TypeInTargetAssembly |
@@ -559,8 +660,8 @@ Types (14): `ComponentResourceKey`, `DynamicResource`, `EventSetter`, `ResourceD
 | `DatePicker` | CalendarStyle |
 | `DynamicResource` | ResourceKey |
 | `EventSetter` | Event, HandledEventsToo, Handler |
-| `FrameworkContentElement` | FocusVisualStyle, OverridesDefaultStyle, Resources, Style |
-| `FrameworkElement` | FocusVisualStyle, OverridesDefaultStyle, Resources, Style |
+| `FrameworkContentElement` | FocusVisualStyle, OverridesDefaultStyle |
+| `FrameworkElement` | FocusVisualStyle, OverridesDefaultStyle |
 | `FrameworkTemplate` | Resources |
 | `GridSplitter` | PreviewStyle |
 | `GridView` | ColumnHeaderContainerStyle |
@@ -616,7 +717,7 @@ Types (16): `AlternationConverter`, `Binding`, `BindingGroup`, `BooleanToVisibil
 
 Types (5): `CommandBinding`, `KeyBinding`, `MouseBinding`, `RoutedCommand`, `RoutedUICommand`
 
-| members (32) of | |
+| members (31) of | |
 |---|---|
 | `ButtonBase` | Command, CommandParameter, CommandTarget |
 | `CommandBinding` | CanExecute, Command, Executed, PreviewCanExecute, PreviewExecuted |
@@ -624,7 +725,7 @@ Types (5): `CommandBinding`, `KeyBinding`, `MouseBinding`, `RoutedCommand`, `Rou
 | `Hyperlink` | Command, CommandParameter, CommandTarget |
 | `InputBinding` | Command, CommandParameter, CommandTarget, Gesture |
 | `KeyBinding` | Key, Modifiers |
-| `MenuItem` | Command, CommandParameter, CommandTarget, InputGestureText |
+| `MenuItem` | Command, CommandParameter, CommandTarget |
 | `MouseBinding` | MouseAction |
 | `RoutedCommand` | CanExecuteChanged, InputGestures |
 | `RoutedUICommand` | Text |
@@ -798,7 +899,7 @@ Types (125): `BackEase`, `BeginStoryboard`, `BooleanAnimationUsingKeyFrames`, `B
 
 Types (46): `ArcSegment`, `BezierSegment`, `BitmapCacheBrush`, `BlurEffect`, `CombinedGeometry`, `DashStyle`, `DrawingBrush`, `DrawingGroup`, `DrawingImage`, `DropShadowEffect`, `Ellipse`, `EllipseGeometry`, `GeneralTransformGroup`, `GeometryDrawing`, `GeometryGroup`, `GradientStop`, `ImageBrush`, `ImageDrawing`, `Line`, `LineGeometry`, `LineSegment`, `LinearGradientBrush`, `MatrixTransform`, `Path`, `PathFigure`, `PathGeometry`, `Pen`, `PixelShader`, `PolyBezierSegment`, `PolyLineSegment`, `PolyQuadraticBezierSegment`, `Polygon`, `Polyline`, `QuadraticBezierSegment`, `RadialGradientBrush`, `Rectangle`, `RectangleGeometry`, `RotateTransform`, `ScaleTransform`, `SkewTransform`, `SolidColorBrush`, `StreamGeometry`, `TransformGroup`, `TranslateTransform`, `VideoDrawing`, `VisualBrush`
 
-| members (198) of | |
+| members (188) of | |
 |---|---|
 | `AccessText` | Background, Foreground |
 | `AnchoredBlock` | BorderBrush |
@@ -807,11 +908,11 @@ Types (46): `ArcSegment`, `BezierSegment`, `BitmapCacheBrush`, `BlurEffect`, `Co
 | `BitmapCacheBrush` | AutoLayoutContent, BitmapCache, Target |
 | `Block` | BorderBrush |
 | `BlurEffect` | KernelType, Radius, RenderingBias |
-| `Border` | Background, BorderBrush, CornerRadius |
+| `Border` | BorderBrush, CornerRadius |
 | `Brush` | Opacity, RelativeTransform, Transform |
 | `BulletDecorator` | Background |
 | `CombinedGeometry` | Geometry1, Geometry2, GeometryCombineMode |
-| `Control` | Background, BorderBrush, Foreground |
+| `Control` | BorderBrush |
 | `DashStyle` | Dashes, Offset |
 | `DataGrid` | AlternatingRowBackground, HorizontalGridLinesBrush, RowBackground, VerticalGridLinesBrush |
 | `DataGridTextColumn` | Foreground |
@@ -839,8 +940,6 @@ Types (46): `ArcSegment`, `BezierSegment`, `BitmapCacheBrush`, `BlurEffect`, `Co
 | `LinearGradientBrush` | EndPoint, StartPoint |
 | `ListItem` | BorderBrush |
 | `MatrixTransform` | Matrix |
-| `Page` | Background, Foreground |
-| `Panel` | Background |
 | `PasswordBox` | CaretBrush, SelectionBrush, SelectionOpacity, SelectionTextBrush |
 | `Path` | Data |
 | `PathFigure` | IsClosed, IsFilled, Segments, StartPoint |
@@ -865,12 +964,10 @@ Types (46): `ArcSegment`, `BezierSegment`, `BitmapCacheBrush`, `BlurEffect`, `Co
 | `StreamGeometry` | FillRule |
 | `TableCell` | BorderBrush |
 | `TableColumn` | Background |
-| `TextBlock` | Background, Foreground, Foreground |
 | `TextBoxBase` | CaretBrush, SelectionBrush, SelectionOpacity, SelectionTextBrush |
 | `TextEffect` | Clip, Foreground |
 | `TextElement` | Background, Foreground, Foreground |
 | `TileBrush` | AlignmentX, AlignmentY, Stretch, TileMode, Viewbox, ViewboxUnits, Viewport, ViewportUnits |
-| `ToolBarTray` | Background |
 | `TransformGroup` | Children |
 | `TranslateTransform` | X, Y |
 | `UIElement` | Clip, Effect, Opacity, OpacityMask, RenderTransform, RenderTransformOrigin |
@@ -880,7 +977,7 @@ Types (46): `ArcSegment`, `BezierSegment`, `BitmapCacheBrush`, `BlurEffect`, `Co
 
 ### Text (#489)
 
-Types (24): `AccessText`, `BlockUIContainer`, `DocumentPageView`, `DocumentViewer`, `Figure`, `Floater`, `FlowDocument`, `FlowDocumentPageViewer`, `FlowDocumentReader`, `FlowDocumentScrollViewer`, `InlineUIContainer`, `List`, `ListItem`, `Paragraph`, `RichTextBox`, `Section`, `Table`, `TableCell`, `TableColumn`, `TableRow`, `TableRowGroup`, `TextDecoration`, `TextEffect`, `ZoomPercentageConverter`
+Types (23): `AccessText`, `BlockUIContainer`, `DocumentPageView`, `DocumentViewer`, `Figure`, `Floater`, `FlowDocument`, `FlowDocumentPageViewer`, `FlowDocumentReader`, `FlowDocumentScrollViewer`, `InlineUIContainer`, `List`, `ListItem`, `Paragraph`, `Section`, `Table`, `TableCell`, `TableColumn`, `TableRow`, `TableRowGroup`, `TextDecoration`, `TextEffect`, `ZoomPercentageConverter`
 
 | members (260) of | |
 |---|---|
