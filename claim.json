@@ -1,13 +1,13 @@
 {
   "branch": "issue/1195-a-button-that-repeats-its-click-while-it",
-  "claimedAt": "2026-12-31T07:50:04Z",
+  "claimedAt": "2026-12-31T11:03:27Z",
   "consumedThrough": {
     "comment": null,
     "head": null,
     "review": null
   },
-  "expiresAt": "2027-01-07T07:52:47Z",
-  "generation": 1,
+  "expiresAt": "2027-01-07T11:03:27Z",
+  "generation": 2,
   "holder": {
     "manager": "archbtw2-2770",
     "worker": "neon"
@@ -15,7 +15,7 @@
   "issue": 1195,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
-  "renewedAt": "2026-12-31T07:52:53Z",
+  "renewedAt": "2026-12-31T11:03:27Z",
   "runs": [
     {
       "active": true,
@@ -32,8 +32,7 @@
       "worker": "neon"
     }
   ],
-  "state": "released",
+  "state": "working",
   "step": "waiting",
-  "takeovers": 0,
-  "waitFor": 1213
+  "takeovers": 0
 }
