@@ -267,7 +267,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     if (kind == "Grid")
       this.GroupOverlappingLabels(children);
     var horizontal = kind == "HorizontalStackLayout" || type == "FlowLayoutPanel" && (element.Get("Orientation") ?? (kind is "WrapPanel" or "ToolBarTray" && this.Arranges ? "Horizontal" : null)) == "Horizontal";
-    var nested = type is "Panel" or "GroupBox" or "FlowLayoutPanel" or "TableLayoutPanel" or "Expander";
+    var nested = type is "Panel" or "GroupBox" or "FlowLayoutPanel" or "TableLayoutPanel" or "Expander" or "Viewbox";
     int width, height;
     if (this.Arranges)
       (width, height) = this.Arrange(element, target, type, nested, parent, container, caption, availableWidth, availableHeight, index, room);
