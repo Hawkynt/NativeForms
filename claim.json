@@ -8,7 +8,7 @@
   },
   "consumedThrough": {
     "comment": null,
-    "head": null,
+    "head": "98176885e3324494c28799e0da2e682015d81b58",
     "review": null
   },
   "expiresAt": "2027-01-07T10:46:51Z",
@@ -21,9 +21,9 @@
   "mergeConflict": true,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
-  "renewedAt": "2026-12-31T10:46:51Z",
+  "renewedAt": "2026-12-31T10:46:57Z",
   "repairs": 1,
-  "state": "working",
-  "step": "checks",
+  "state": "released",
+  "step": "train",
   "takeovers": 0
 }
