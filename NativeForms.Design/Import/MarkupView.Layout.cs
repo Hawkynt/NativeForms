@@ -17,7 +17,7 @@ internal sealed partial class MarkupView {
   private static readonly string[] _sizesToContent = ["Label", "Button", "CheckBox", "RadioButton"];
 
   private static bool IsText(ViewElement element) => element.Kind is "Label" or "TextBlock";
-  private static bool IsPanel(ViewElement element) => element.Kind is "Grid" or "StackPanel" or "VirtualizingStackPanel" or "DockPanel" or "UniformGrid" or "WrapPanel" or "Border" or "ScrollViewer" or "GroupBox";
+  private static bool IsPanel(ViewElement element) => element.Kind is "Grid" or "StackPanel" or "VirtualizingStackPanel" or "DockPanel" or "UniformGrid" or "WrapPanel" or "Border" or "ScrollViewer" or "GroupBox" or "ItemsControl" or "ToolBarTray";
   private static XamlGridLength Auto => new(1, XamlGridUnit.Auto);
   private static XamlGridLength Star => new(1, XamlGridUnit.Star);
 
@@ -58,12 +58,17 @@ internal sealed partial class MarkupView {
   }
 
   private static bool IsAutoSized(ViewElement element)
-    => WpfMapping.Default.Find(element.Kind) is { Kind: WpfElementKind.Control } map && _sizesToContent.Contains(map.Target) && !element.Has("Width") && !element.Has("Height");
+    => WpfMapping.Default.Find(element.Kind) is { Kind: WpfElementKind.Control } map && _sizesToContent.Contains(map.Target) && element.Kind != "Separator" && !element.Has("Width") && !element.Has("Height");
 
   /// <summary>About the height WPF gives a control of one line.</summary>
   private static int NaturalHeight(ViewElement element) {
     var line = (int)Math.Ceiling(Math.Clamp(element.Number("FontSize", 12), 1, 256) * 1.35);
     return WpfMapping.Default.Find(element.Kind)?.Target switch {
+      _ when element.Kind == "Separator" => 2,
+      "MenuStrip" or "ToolStrip" or "StatusStrip" => 26,
+      "Expander" => _expandedHeight,
+      "TabControl" => 200,
+      "ListView" or "TreeView" or "RichTextBox" or "WebView" or "VScrollBar" => 100,
       "Label" or "CheckBox" or "RadioButton" => line + 4,
       "ProgressBar" => 20,
       "ListBox" or "DataGridView" or "PictureBox" => 100,
@@ -82,12 +87,14 @@ internal sealed partial class MarkupView {
     var (fillsWidth, fillsHeight) = (Fills(element, true) && !ownWidth, Fills(element, false) && !ownHeight);
     var (wantsWidth, wantsHeight) = (!ownWidth && (room.Wide || !fillsWidth), !ownHeight && (room.High || !fillsHeight));
 
-    var width = Math.Clamp(element.Number("Width", wantsWidth && !nested ? Math.Max(100, (caption?.Length ?? 0) * 7 + 24) : availableWidth), 1, 32000);
-    var height = Math.Clamp(element.Number("Height", wantsHeight && !nested ? NaturalHeight(element) : availableHeight), 1, 32000);
+    // A panel takes the size of what is in it; an expander has one of its own to open to.
+    var holds = nested && type != "Expander";
+    var width = Math.Clamp(element.Number("Width", wantsWidth && !holds ? Math.Max(100, (caption?.Length ?? 0) * 7 + 24) : availableWidth), 1, 32000);
+    var height = Math.Clamp(element.Number("Height", wantsHeight && !holds ? NaturalHeight(element) : availableHeight), 1, 32000);
     var (minWidth, minHeight, maxWidth, maxHeight) = (element.Number("MinWidth"), element.Number("MinHeight"), element.Number("MaxWidth"), element.Number("MaxHeight"));
 
     // A canvas wants no room of its own, and neither does what stands for an unknown element.
-    var measures = nested ? IsPanel(element) : _sizesToContent.Contains(type) && !ownWidth && !ownHeight;
+    var measures = nested ? IsPanel(element) : _sizesToContent.Contains(type) && element.Kind != "Separator" && !ownWidth && !ownHeight;
     if ((wantsWidth || wantsHeight) && measures) {
       this.Emit($"{target}.AutoSize = true;");
       if (nested || type == "Button")
@@ -98,6 +105,9 @@ internal sealed partial class MarkupView {
         minHeight = maxHeight = height;
     }
 
+    // A bar docks itself where nothing else places it.
+    if (type is "MenuStrip" or "ToolStrip" or "StatusStrip" && container is "Canvas" or "Panel" or "Flow")
+      this.Emit($"{target}.Dock = DockStyle.None;");
     if (container is "Form" or "Fill")
       this.Emit($"{target}.Dock = DockStyle.Fill;");
     else if (container == "Scroll")
@@ -218,12 +228,12 @@ internal sealed partial class MarkupView {
       this.Emit($"{target}.CellLayout = TableLayoutPanelCellLayout.WindowsForms;");
     if (element.Get("ShowGridLines") == "True")
       this.Emit($"{target}.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single;");
-    if (element.Kind is "StackPanel" or "VirtualizingStackPanel" && !room.Wide && !room.High)
+    if (element.Kind is "StackPanel" or "VirtualizingStackPanel" or "ItemsControl" && !room.Wide && !room.High)
       this.Emit($"{target}.AutoScroll = true;");
 
     Write("Column", columns);
     Write("Row", rows);
-    var stacks = element.Kind is "StackPanel" or "VirtualizingStackPanel";
+    var stacks = element.Kind is "StackPanel" or "VirtualizingStackPanel" or "ItemsControl";
     var across = element.Get("Orientation") == "Horizontal";
     for (var i = 0; i < children.Count; ++i) {
       var cell = children[i].Cell;
@@ -254,7 +264,7 @@ internal sealed partial class MarkupView {
   /// <summary>The columns and rows a panel stands for. Each child gets its cell.</summary>
   private (IReadOnlyList<XamlGridLength> Columns, IReadOnlyList<XamlGridLength> Rows) Tracks(ViewElement element, List<ViewElement> children, Room room) {
     switch (element.Kind) {
-      case "StackPanel" or "VirtualizingStackPanel": {
+      case "StackPanel" or "VirtualizingStackPanel" or "ItemsControl": {
         var horizontal = element.Get("Orientation") == "Horizontal";
         for (var i = 0; i < children.Count; ++i)
           children[i].Cell = horizontal ? (0, i, 1, 1) : (i, 0, 1, 1);

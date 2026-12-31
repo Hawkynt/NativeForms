@@ -26,6 +26,15 @@ internal abstract class ViewElement(string kind, int line) {
   /// <summary>Whether a member is set, without taking note of its value.</summary>
   internal abstract bool Has(string name);
 
+  /// <summary>The elements a member has as a property element: <c>&lt;DataGrid.Columns&gt;</c>.</summary>
+  internal virtual IReadOnlyList<ViewElement> Parts(string name) => [];
+
+  /// <summary>The one element a member has.</summary>
+  internal ViewElement? Part(string name) => this.Parts(name) is [var only] ? only : null;
+
+  /// <summary>The path of a member's binding, where it is one name.</summary>
+  internal virtual string? Path(string name) => null;
+
   /// <summary>A length or a number.</summary>
   internal abstract int Number(string name, int fallback = 0);
 
@@ -74,6 +83,7 @@ internal sealed class XamlViewElement : ViewElement {
   private readonly HashSet<XamlMember> _read = [];
   private readonly List<XamlObject> _formatted = [];
   private readonly List<XamlViewElement> _tracks = [];
+  private Dictionary<string, XamlViewElement[]>? _parts;
 
   internal XamlViewElement(XamlDocument document, XamlObject node) : base(node.Type.Name, node.Position.Line) {
     (_document, _node) = (document, node);
@@ -199,6 +209,26 @@ internal sealed class XamlViewElement : ViewElement {
   }
 
   internal override IReadOnlyList<ViewElement> Children => field ??= this.Contents().ToArray();
+
+  internal override IReadOnlyList<ViewElement> Parts(string name) {
+    if (_parts?.GetValueOrDefault(name) is { } known)
+      return known;
+    if (this.Find(name) is not { Values.Count: > 0 } member || !member.Values.TrueForAll(static v => v is XamlObject { Form: XamlForm.Element }))
+      return [];
+
+    _read.Add(member);
+    return (_parts ??= [])[name] = member.Values.Select(v => new XamlViewElement(_document, (XamlObject)v)).ToArray();
+  }
+
+  internal override string? Path(string name) {
+    if (this.Find(name) is not { Value: XamlObject { Type.Name: "Binding", Form: XamlForm.Extension } binding } member || binding["Path"]?.Text is not { } path || !CodeNames.IsValid(path))
+      return null;
+
+    // What else it says, such as a converter or a format, stays in the report.
+    if (binding.Members.TrueForAll(static m => m.Name is "Path" or "Mode"))
+      _read.Add(member);
+    return path;
+  }
 
   private IEnumerable<ViewElement> Contents() {
     var content = _document.Dialect.Find(_node.Type)?.Content;

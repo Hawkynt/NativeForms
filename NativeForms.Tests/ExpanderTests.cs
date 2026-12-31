@@ -47,6 +47,22 @@ internal sealed class ExpanderTests {
   }
 
   [Test]
+  public void A_docked_child_lies_below_the_header_and_keeps_its_place_while_collapsed() {
+    var expander = new Expander { Text = "Details", Bounds = new(0, 0, 200, 150) };
+    var content = new Panel { Dock = DockStyle.Fill };
+    expander.Controls.Add(content);
+    Realize(expander, out _);
+    var open = new Rectangle(1, _HeaderHeight, 198, 150 - _HeaderHeight - 1);
+    Assert.That(content.Bounds, Is.EqualTo(open));
+
+    expander.Expanded = false;
+    Assert.That((expander.Height, content.Bounds), Is.EqualTo((_HeaderHeight, open)));
+
+    expander.Expanded = true;
+    Assert.That((expander.Height, content.Bounds), Is.EqualTo((150, open)));
+  }
+
+  [Test]
   public void Expanding_restores_the_height_and_the_child_peers() {
     var expander = new Expander { Text = "Details", Bounds = new(0, 0, 200, 150) };
     var button = new Button { Bounds = new(10, 40, 80, 24) };

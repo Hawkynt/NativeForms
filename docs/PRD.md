@@ -2403,7 +2403,8 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `ToggleSwitch` (owner) — themed pill + thumb, accent when on, optional caption, click/Space (snap, no animation yet)
 - [x] `SplitButton` / `DropDownButton` (owner) — shared `DropDownButtonBase` over the MenuDropDown engine; SplitButton gates its main action through `ICommand`
 - [x] `Expander` (owner) — collapsible header (themed triangle + caption, click/Space) +
-      content whose child peers hide while collapsed; height restores on expand
+      content whose child peers hide while collapsed; height restores on expand. Docked children lie
+      below the header (`ExpanderTests`)
 - [x] `Accordion` / `AccordionPane` (owner) — Outlook-style stack of collapsible panes hosting real
       nested children; `Single`/`Multiple` `ExpandMode`, `SelectedIndex`/`SelectedPane` +
       `SelectedIndexChanged`, cancelable `PaneExpanding` plus `PaneExpanded`/`PaneCollapsed`,
@@ -6066,5 +6067,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [ ] least and greatest sizes of tracks and `SharedSizeGroup`, which `TableLayoutPanel` does not have (#1187)
   - [ ] `GridSplitter`, a splitter between the tracks of a table (#1188)
   - [ ] `Viewbox`, a panel that scales its content (#1189)
+- [ ] The controls of WPF (#482), specified in `docs/designer.md` ("WPF controls"), tested by `WpfControlImportTests`:
+  - [x] `Menu`, `ContextMenu`, `ToolBar` and `StatusBar` with their items, access keys, shortcuts and handlers
+  - [x] `TabControl`, `TreeView`, `Expander` and `ItemsControl` with what is in them
+  - [x] `ListView` with a `GridView`, and `DataGrid` with bound columns
+  - [x] `Slider`, `ScrollBar`, `ProgressBar`, `DatePicker`, `Calendar`, `ToggleButton`, `RepeatButton`, `RichTextBox`, `WebBrowser`, `Separator`
+  - [x] hints, accessible names, tab order, default and cancel buttons
+  - [ ] a `RepeatButton` that repeats and a `Popup`, which the toolkit does not have (#1195, #1196)
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.
