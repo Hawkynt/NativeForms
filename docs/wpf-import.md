@@ -19,10 +19,10 @@ each member that is not converted an entry of the report with file and line. The
 
 | | mapped | partial | out of scope | not mapped |
 |---|---:|---:|---:|---:|
-| elements | 21 | 47 | 73 | 280 |
+| elements | 22 | 48 | 73 | 278 |
 | markup extensions | 0 | 0 | 0 | 17 |
 | value converters | 0 | 0 | 0 | 7 |
-| members | 123 | 27 | 340 | 1849 |
+| members | 132 | 29 | 340 | 1838 |
 
 Members are properties, attached properties and events, each counted where it is declared.
 
@@ -79,29 +79,29 @@ Counted in the XAML of Microsoft's own samples, ordered by the number of files. 
 | 35 | `PathGeometry` | 16 | 48 | #488 |
 | 36 | `Pen` | 15 | 38 | #488 |
 | 37 | `ColorAnimation` | 15 | 26 | #487 |
-| 38 | `Viewbox` | 15 | 18 | #481 |
-| 39 | `Condition` | 13 | 45 | #487 |
-| 40 | `VisualBrush` | 12 | 21 | #488 |
-| 41 | `StopStoryboard` | 12 | 13 | #487 |
-| 42 | `DataTrigger` | 11 | 46 | #487 |
-| 43 | `BitmapImage` | 11 | 23 | #492 |
-| 44 | `Line` | 10 | 37 | #488 |
-| 45 | `DoubleAnimationUsingKeyFrames` | 10 | 23 | #487 |
-| 46 | `ParallelTimeline` | 10 | 17 | #487 |
-| 47 | `SkewTransform` | 10 | 16 | #488 |
-| 48 | `FlowDocumentPageViewer` | 10 | 10 | #489 |
-| 49 | `PathFigure` | 9 | 28 | #488 |
-| 50 | `LineGeometry` | 9 | 26 | #488 |
-| 51 | `SplineDoubleKeyFrame` | 9 | 19 | #487 |
-| 52 | `MultiBinding` | 9 | 14 | #484 |
-| 53 | `Polyline` | 8 | 49 | #488 |
-| 54 | `Polygon` | 8 | 23 | #488 |
-| 55 | `DrawingImage` | 8 | 13 | #488 |
-| 56 | `Thumb` | 8 | 13 | #486 |
-| 57 | `GridSplitter` | 8 | 11 | #481 |
-| 58 | `LinearDoubleKeyFrame` | 7 | 30 | #487 |
-| 59 | `CommandBinding` | 7 | 13 | #485 |
-| 60 | `MultiTrigger` | 7 | 12 | #487 |
+| 38 | `Condition` | 13 | 45 | #487 |
+| 39 | `VisualBrush` | 12 | 21 | #488 |
+| 40 | `StopStoryboard` | 12 | 13 | #487 |
+| 41 | `DataTrigger` | 11 | 46 | #487 |
+| 42 | `BitmapImage` | 11 | 23 | #492 |
+| 43 | `Line` | 10 | 37 | #488 |
+| 44 | `DoubleAnimationUsingKeyFrames` | 10 | 23 | #487 |
+| 45 | `ParallelTimeline` | 10 | 17 | #487 |
+| 46 | `SkewTransform` | 10 | 16 | #488 |
+| 47 | `FlowDocumentPageViewer` | 10 | 10 | #489 |
+| 48 | `PathFigure` | 9 | 28 | #488 |
+| 49 | `LineGeometry` | 9 | 26 | #488 |
+| 50 | `SplineDoubleKeyFrame` | 9 | 19 | #487 |
+| 51 | `MultiBinding` | 9 | 14 | #484 |
+| 52 | `Polyline` | 8 | 49 | #488 |
+| 53 | `Polygon` | 8 | 23 | #488 |
+| 54 | `DrawingImage` | 8 | 13 | #488 |
+| 55 | `Thumb` | 8 | 13 | #486 |
+| 56 | `GridSplitter` | 8 | 11 | #481 |
+| 57 | `LinearDoubleKeyFrame` | 7 | 30 | #487 |
+| 58 | `CommandBinding` | 7 | 13 | #485 |
+| 59 | `MultiTrigger` | 7 | 12 | #487 |
+| 60 | `ContentControl` | 7 | 9 | #482 |
 
 ### WPF markup extensions that are not mapped
 
@@ -261,13 +261,13 @@ An attribute with a binding or resource counts for the member; that one is conve
 | 31 | `TransitionCollection` | 21 | 28 |
 | 32 | `CaptureElement` | 19 | 19 |
 | 33 | `CollectionViewSource` | 19 | 19 |
-| 34 | `Viewbox` | 18 | 26 |
-| 35 | `InkCanvas` | 17 | 20 |
-| 36 | `WebView` | 17 | 19 |
-| 37 | `ProgressRing` | 17 | 18 |
-| 38 | `MenuFlyoutItem` | 16 | 132 |
-| 39 | `NumberBox` | 16 | 47 |
-| 40 | `MenuFlyout` | 15 | 31 |
+| 34 | `InkCanvas` | 17 | 20 |
+| 35 | `WebView` | 17 | 19 |
+| 36 | `ProgressRing` | 17 | 18 |
+| 37 | `MenuFlyoutItem` | 16 | 132 |
+| 38 | `NumberBox` | 16 | 47 |
+| 39 | `MenuFlyout` | 15 | 31 |
+| 40 | `InfoBar` | 15 | 23 |
 
 ### MAUI and Xamarin.Forms elements that are not mapped
 
@@ -356,6 +356,7 @@ An attribute with a binding or resource counts for the member; that one is conve
 | `NavigationWindow` | `Form` | partial | Buttons open the pages; there is no history (#490). |
 | `Page` | `Form` | partial |  |
 | `PasswordBox` | `TextBox` | partial |  |
+| `Popup` | Popup | partial |  |
 | `ProgressBar` | `ProgressBar` | mapped |  |
 | `RadioButton` | `RadioButton` | partial |  |
 | `RepeatButton` | `Button` | partial | Clicks once for each press (#1195). |
@@ -382,6 +383,7 @@ An attribute with a binding or resource counts for the member; that one is conve
 | `Underline` | the text of the caption | mapped |  |
 | `UniformGrid` | `TableLayoutPanel` | mapped |  |
 | `UserControl` | `UserControl` | mapped |  |
+| `Viewbox` | `Viewbox` | mapped |  |
 | `VirtualizingStackPanel` | `TableLayoutPanel` | partial | Has all its children, also those out of view. |
 | `WebBrowser` | `WebView` | partial |  |
 | `Window` | `Form` | partial |  |
@@ -438,7 +440,7 @@ The last column has the elements where it is not every converted one.
 | `DataGridComboBoxColumn.SelectedItemBinding` | DataPropertyName | partial |  | A path of one name. |
 | `DatePicker.SelectedDate` | Value | mapped |  |  |
 | `DatePicker.SelectedDateChanged` | ValueChanged | mapped |  |  |
-| `Decorator.Child` | the controls in it | mapped | Border |  |
+| `Decorator.Child` | the controls in it | mapped | Border, Viewbox |  |
 | `DockPanel.Dock` | the cell | mapped |  |  |
 | `DockPanel.LastChildFill` | the cells | mapped |  |  |
 | `Expander.IsExpanded` | Expanded | mapped |  |  |
@@ -454,11 +456,11 @@ The last column has the elements where it is not every converted one.
 | `FrameworkElement.MinHeight` | MinimumSize | mapped |  |  |
 | `FrameworkElement.MinWidth` | MinimumSize | mapped |  |  |
 | `FrameworkElement.Name` | Name | mapped |  |  |
-| `FrameworkElement.Name` | Name | mapped | ContextMenu, MenuItem, TabItem, TreeViewItem, StatusBarItem |  |
+| `FrameworkElement.Name` | Name | mapped | ContextMenu, MenuItem, Popup, TabItem, TreeViewItem, StatusBarItem |  |
 | `FrameworkElement.Resources` | the values that refer to them | mapped |  | Styles, colours, solid brushes, numbers and texts; others are reported. |
-| `FrameworkElement.Resources` | the values that refer to them | mapped | ComboBoxItem, ListBoxItem, ListViewItem, ContextMenu, MenuItem, TabItem, TreeViewItem, StatusBarItem |  |
+| `FrameworkElement.Resources` | the values that refer to them | mapped | ComboBoxItem, ListBoxItem, ListViewItem, ContextMenu, MenuItem, Popup, TabItem, TreeViewItem, StatusBarItem |  |
 | `FrameworkElement.Style` | what its setters set | mapped |  | As plain values on each element. Triggers are reported, and setters of members that are not converted. |
-| `FrameworkElement.Style` | what its setters set | mapped | ComboBoxItem, ListBoxItem, ListViewItem, ContextMenu, MenuItem, TabItem, TreeViewItem, StatusBarItem | As plain values on each element. |
+| `FrameworkElement.Style` | what its setters set | mapped | ComboBoxItem, ListBoxItem, ListViewItem, ContextMenu, MenuItem, Popup, TabItem, TreeViewItem, StatusBarItem | As plain values on each element. |
 | `FrameworkElement.ToolTip` | ToolTip.SetToolTip | mapped |  | Its text. |
 | `FrameworkElement.ToolTip` | ToolTipText | mapped | MenuItem, StatusBarItem | Its text. |
 | `FrameworkElement.VerticalAlignment` | Anchor | mapped |  | Of a text, also its TextAlign. |
@@ -489,6 +491,15 @@ The last column has the elements where it is not every converted one.
 | `Panel.Background` | BackColor | partial |  | One colour without transparency. A colour of the system follows the theme. |
 | `Panel.Children` | Controls | mapped |  |  |
 | `Panel.ZIndex` | the order in Controls | mapped |  | In a Canvas; the cells of a table do not overlap. |
+| `Popup.Child` | Child | mapped |  |  |
+| `Popup.Closed` | Closed | mapped |  |  |
+| `Popup.HorizontalOffset` | HorizontalOffset | mapped |  |  |
+| `Popup.IsOpen` | IsOpen | mapped |  |  |
+| `Popup.Opened` | Opened | mapped |  |  |
+| `Popup.Placement` | Placement | partial |  | Custom is reported. |
+| `Popup.PlacementTarget` | PlacementTarget | partial |  | By ElementName or x:Reference. |
+| `Popup.StaysOpen` | StaysOpen | mapped |  |  |
+| `Popup.VerticalOffset` | VerticalOffset | mapped |  |  |
 | `ProgressBar.IsIndeterminate` | Style | mapped |  |  |
 | `ProgressBar.Orientation` | Orientation | mapped |  |  |
 | `RangeBase.LargeChange` | LargeChange | partial | Slider, ScrollBar |  |
@@ -540,6 +551,8 @@ The last column has the elements where it is not every converted one.
 | `UniformGrid.Columns` | ColumnCount | mapped |  |  |
 | `UniformGrid.FirstColumn` | the cells | mapped |  |  |
 | `UniformGrid.Rows` | RowCount | mapped |  |  |
+| `Viewbox.Stretch` | Stretch | mapped |  |  |
+| `Viewbox.StretchDirection` | StretchDirection | mapped |  |  |
 | `VirtualizingStackPanel.Orientation` | the cells | mapped |  |  |
 | `WebBrowser.Source` | Url | mapped |  |  |
 | `Window.Title` | Text | mapped |  |  |
@@ -551,9 +564,9 @@ A type appears once, its own members under the issue that has them.
 
 ### Layout (#481)
 
-Types (4): `Decorator`, `GridSplitter`, `InkPresenter`, `Viewbox`
+Types (3): `Decorator`, `GridSplitter`, `InkPresenter`
 
-| members (67) of | |
+| members (65) of | |
 |---|---|
 | `AnchoredBlock` | BorderThickness, Margin, Padding |
 | `Block` | BorderThickness, FlowDirection, Margin, Padding |
@@ -578,16 +591,15 @@ Types (4): `Decorator`, `GridSplitter`, `InkPresenter`, `Viewbox`
 | `TableCell` | BorderThickness, FlowDirection, Padding |
 | `TextBoxBase` | HorizontalScrollBarVisibility, VerticalScrollBarVisibility |
 | `UIElement` | ClipToBounds |
-| `Viewbox` | Stretch, StretchDirection |
 | `VirtualizingPanel` | ScrollUnit |
 | `VirtualizingStackPanel` | CanHorizontallyScroll, CanVerticallyScroll, CleanUpVirtualizedItem, ScrollOwner |
 | `WrapPanel` | ItemHeight, ItemWidth |
 
 ### The control set (#482)
 
-Types (16): `ColorConvertedBitmapExtension`, `ContentControl`, `ContentElement`, `Control`, `DependencyObject`, `FrameworkContentElement`, `FrameworkElement`, `GestureRecognizer`, `HeaderedContentControl`, `HeaderedItemsControl`, `InkCanvas`, `MediaElement`, `MediaPlayer`, `Popup`, `ToolTip`, `UIElement`
+Types (15): `ColorConvertedBitmapExtension`, `ContentControl`, `ContentElement`, `Control`, `DependencyObject`, `FrameworkContentElement`, `FrameworkElement`, `GestureRecognizer`, `HeaderedContentControl`, `HeaderedItemsControl`, `InkCanvas`, `MediaElement`, `MediaPlayer`, `ToolTip`, `UIElement`
 
-| members (580) of | |
+| members (571) of | |
 |---|---|
 | `AutomationProperties` | AcceleratorKey, AccessKey, AutomationId, HeadingLevel, IsColumnHeader, IsDialog, IsOffscreenBehavior, IsRequiredForForm, IsRowHeader, ItemStatus, ItemType, LabeledBy, LiveSetting, PositionInSet, SizeOfSet |
 | `BindingOperations` | SourceUpdatingBindingGroups, SourceUpdatingBindings |
@@ -624,7 +636,7 @@ Types (16): `ColorConvertedBitmapExtension`, `ContentControl`, `ContentElement`,
 | `Menu` | IsMainMenu |
 | `MenuItem` | Checked, IsSubmenuOpen, StaysOpenOnClick, SubmenuClosed, SubmenuOpened, Unchecked |
 | `PasswordBox` | IsInactiveSelectionHighlightEnabled, MaxLength, Password, PasswordChanged, PasswordChar |
-| `Popup` | AllowsTransparency, Child, Closed, CustomPopupPlacementCallback, HorizontalOffset, IsOpen, Opened, Placement, PlacementRectangle, PlacementTarget, PopupAnimation, StaysOpen, VerticalOffset |
+| `Popup` | AllowsTransparency, CustomPopupPlacementCallback, PlacementRectangle, PopupAnimation |
 | `RadioButton` | GroupName |
 | `RepeatButton` | Delay, Interval |
 | `ScrollBar` | Scroll, ViewportSize |
