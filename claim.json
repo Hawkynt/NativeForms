@@ -1,13 +1,13 @@
 {
   "branch": "issue/1196-a-pop-up-for-any-control-placed-at-anoth",
-  "claimedAt": "2026-12-31T12:32:07Z",
+  "claimedAt": "2026-12-31T13:37:32Z",
   "consumedThrough": {
     "comment": null,
     "head": null,
     "review": null
   },
-  "expiresAt": "2027-01-07T12:43:15Z",
-  "generation": 3,
+  "expiresAt": "2027-01-07T13:37:32Z",
+  "generation": 4,
   "holder": {
     "manager": "archbtw2-2770",
     "worker": "neon"
@@ -16,7 +16,7 @@
   "mergeConflict": true,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
-  "renewedAt": "2026-12-31T12:43:21Z",
+  "renewedAt": "2026-12-31T13:37:32Z",
   "repairs": 1,
   "runs": [
     {
@@ -62,7 +62,7 @@
       "worker": "neon"
     }
   ],
-  "state": "released",
+  "state": "working",
   "step": "train",
   "takeovers": 0
 }
