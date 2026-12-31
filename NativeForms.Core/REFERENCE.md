@@ -1287,10 +1287,19 @@ Inherits `ButtonBase`. Implements `IBindableComponent`, `IButtonControl`, `IDisp
 | `DialogResult` | `DialogResult DialogResult { get; set; }` | The verdict a click reports to the owning `Form`. Anything other than `None` makes a click set `DialogResult`, which in turn closes the form when it is shown modally — exactly the WinForms dialog contract. |
 | `Focusable` | `protected override bool Focusable { get; }` | A button takes the keyboard on either path. |
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Forces this control onto a real platform widget (`true`) or onto the owner-drawn painter (`false`); `null` — the default — follows `PreferNativeWidgets`. Controls that have no platform counterpart ignore it entirely (PRD §12). |
+| `RepeatDelay` | `int RepeatDelay { get; set; }` | The milliseconds the button is held before its click repeats. Without effect while `RepeatInterval` is 0. |
+| `RepeatInterval` | `int RepeatInterval { get; set; }` | The milliseconds between two clicks while the button is held; 0, the default, clicks once, when it is released. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Space works the button. Enter is a dialog key: the form clicks its default button, which is this one while it has the focus. |
 | `NotifyDefault` | `virtual void NotifyDefault(bool value)` | Tells the button whether it is its form's default button, the one Enter works, which the platform paints with its default emphasis: the `Form` calls it for the `AcceptButton` and for a focused button, as Windows Forms' `Button.NotifyDefault`. Override it to show the default another way, or not at all. |
 | `OnClick` | `protected override void OnClick(EventArgs e)` | Raises `Click`, executes `Command` when its guard agrees, then reports `DialogResult` to the owning form. |
+| `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnKeyUp` | `protected override void OnKeyUp(KeyEventArgs e)` | Space activates on the key release, like the Windows Forms button base — a held key must not auto-repeat the click. Enter clicks when it goes down, through the form's dialog keys. |
+| `OnLostFocus` | `protected override void OnLostFocus(EventArgs e)` | Raises `LostFocus`. |
+| `OnMouseCaptureChanged` | `protected override void OnMouseCaptureChanged(EventArgs e)` | Raises `MouseCaptureChanged`. |
+| `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
+| `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
+| `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
+| `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 | `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
@@ -5136,6 +5145,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | --- | --- | --- |
 | `Expander` | `Expander()` |  |
 | `Checked` | `bool Checked { get; set; }` | The header check box's state — an alias for `Expanded` (checked = open), so it can be two-way bound. Meaningful mainly with `ShowCheckBox` on; setting it expands or collapses either way. |
+| `DisplayRectangle` | `override Rectangle DisplayRectangle { get; }` | Where docked and anchored children go: below the header, inside the frame and the padding. While it is collapsed the children keep the room they have when it is open. |
 | `Expanded` | `bool Expanded { get; set; }` | Whether the content area is shown. Defaults to `true`. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `HeaderHeight` | `int HeaderHeight { get; }` | The pixel height of the header row — the whole control while collapsed. |
