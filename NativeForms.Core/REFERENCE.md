@@ -11880,6 +11880,9 @@ The sizing rule for one `TableLayoutPanel` track, specialized as `ColumnStyle` a
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `MaximumSize` | `int MaximumSize { get; set; }` | The largest size the track may take, in pixels; `0` sets no ceiling. |
+| `MinimumSize` | `int MinimumSize { get; set; }` | The smallest size the track may take, in pixels; `0` sets no floor. Wins over `MaximumSize` where the two cross. |
+| `SharedSizeGroup` | `string SharedSizeGroup { get; set; }` | Names a shared-size group: `AutoSize` tracks with the same non-empty group name inside one `IsSharedSizeScope` take the largest measured size among them, both within a table and across tables. Empty string is stored as `null`. |
 | `SizeType` | `SizeType SizeType { get; set; }` | How the track obtains its size. |
 
 #### `TableLayoutStyleCollection<TStyle>`

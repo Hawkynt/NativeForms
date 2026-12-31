@@ -19,10 +19,10 @@ each member that is not converted an entry of the report with file and line. The
 
 | | mapped | partial | out of scope | not mapped |
 |---|---:|---:|---:|---:|
-| elements | 22 | 48 | 73 | 278 |
+| elements | 26 | 44 | 73 | 278 |
 | markup extensions | 0 | 0 | 0 | 17 |
 | value converters | 0 | 0 | 0 | 7 |
-| members | 132 | 29 | 340 | 1838 |
+| members | 140 | 29 | 340 | 1830 |
 
 Members are properties, attached properties and events, each counted where it is declared.
 
@@ -324,7 +324,7 @@ An attribute with a binding or resource counts for the member; that one is conve
 | `Calendar` | `MonthCalendar` | partial |  |
 | `Canvas` | `Panel` | mapped |  |
 | `CheckBox` | `CheckBox` | mapped |  |
-| `ColumnDefinition` | ColumnStyle | partial |  |
+| `ColumnDefinition` | ColumnStyle | mapped |  |
 | `ComboBox` | `ComboBox` | partial |  |
 | `ComboBoxItem` | an item of the list, its text | mapped |  |
 | `ContextMenu` | ContextMenuStrip | partial |  |
@@ -337,7 +337,7 @@ An attribute with a binding or resource counts for the member; that one is conve
 | `DatePicker` | `DateTimePicker` | partial |  |
 | `DockPanel` | `TableLayoutPanel` | mapped |  |
 | `Expander` | `Expander` | partial | Without an access key. |
-| `Grid` | `TableLayoutPanel` | partial |  |
+| `Grid` | `TableLayoutPanel` | mapped |  |
 | `GridView` | the view Details | partial |  |
 | `GridViewColumn` | ColumnHeader | partial |  |
 | `GroupBox` | `GroupBox` | mapped |  |
@@ -359,9 +359,9 @@ An attribute with a binding or resource counts for the member; that one is conve
 | `Popup` | Popup | partial |  |
 | `ProgressBar` | `ProgressBar` | mapped |  |
 | `RadioButton` | `RadioButton` | partial |  |
-| `RepeatButton` | `Button` | partial | Clicks once for each press (#1195). |
+| `RepeatButton` | `Button` | mapped |  |
 | `RichTextBox` | `RichTextBox` | partial | Without its document (#489). |
-| `RowDefinition` | RowStyle | partial |  |
+| `RowDefinition` | RowStyle | mapped |  |
 | `Run` | the text of the caption | mapped |  |
 | `ScrollBar` | `VScrollBar` | partial | An HScrollBar when it is horizontal. |
 | `ScrollViewer` | `Panel` | partial | Its bars show when needed. |
@@ -409,6 +409,8 @@ The last column has the elements where it is not every converted one.
 | `Canvas.Left` | Location | mapped |  |  |
 | `Canvas.Right` | Anchor | mapped |  |  |
 | `Canvas.Top` | Location | mapped |  |  |
+| `ColumnDefinition.MaxWidth` | MaximumSize | mapped |  |  |
+| `ColumnDefinition.MinWidth` | MinimumSize | mapped |  |  |
 | `ColumnDefinition.Width` | ColumnStyles | mapped |  |  |
 | `ComboBox.IsEditable` | DropDownStyle | mapped |  |  |
 | `ContentControl.Content` | Text, or the controls in it | mapped | Window, NavigationWindow, UserControl, ScrollViewer, Button, RepeatButton, GroupBox, Expander, TabItem, StatusBarItem, Label, CheckBox, RadioButton, ToggleButton, ComboBoxItem, ListBoxItem, ListViewItem |  |
@@ -441,6 +443,7 @@ The last column has the elements where it is not every converted one.
 | `DatePicker.SelectedDate` | Value | mapped |  |  |
 | `DatePicker.SelectedDateChanged` | ValueChanged | mapped |  |  |
 | `Decorator.Child` | the controls in it | mapped | Border, Viewbox |  |
+| `DefinitionBase.SharedSizeGroup` | SharedSizeGroup | mapped | ColumnDefinition, RowDefinition |  |
 | `DockPanel.Dock` | the cell | mapped |  |  |
 | `DockPanel.LastChildFill` | the cells | mapped |  |  |
 | `Expander.IsExpanded` | Expanded | mapped |  |  |
@@ -468,6 +471,7 @@ The last column has the elements where it is not every converted one.
 | `Grid.Column` | the cell | mapped |  |  |
 | `Grid.ColumnDefinitions` | ColumnStyles | mapped |  |  |
 | `Grid.ColumnSpan` | SetColumnSpan | mapped |  |  |
+| `Grid.IsSharedSizeScope` | IsSharedSizeScope | mapped |  |  |
 | `Grid.Row` | the cell | mapped |  |  |
 | `Grid.RowDefinitions` | RowStyles | mapped |  |  |
 | `Grid.RowSpan` | SetRowSpan | mapped |  |  |
@@ -508,7 +512,11 @@ The last column has the elements where it is not every converted one.
 | `RangeBase.SmallChange` | SmallChange | partial | Slider, ScrollBar |  |
 | `RangeBase.Value` | Value | mapped | Slider, ScrollBar, ProgressBar |  |
 | `RangeBase.ValueChanged` | ValueChanged | partial | Slider, ScrollBar |  |
+| `RepeatButton.Delay` | RepeatDelay | mapped |  |  |
+| `RepeatButton.Interval` | RepeatInterval | mapped |  |  |
 | `RowDefinition.Height` | RowStyles | mapped |  |  |
+| `RowDefinition.MaxHeight` | MaximumSize | mapped |  |  |
+| `RowDefinition.MinHeight` | MinimumSize | mapped |  |  |
 | `Run.Text` | Text | mapped |  |  |
 | `ScrollBar.Orientation` | the control | mapped |  |  |
 | `ScrollViewer.HorizontalScrollBarVisibility` | AutoScroll | partial | ScrollViewer | A hidden bar is shown, which the report says. |
@@ -566,26 +574,22 @@ A type appears once, its own members under the issue that has them.
 
 Types (3): `Decorator`, `GridSplitter`, `InkPresenter`
 
-| members (65) of | |
+| members (59) of | |
 |---|---|
 | `AnchoredBlock` | BorderThickness, Margin, Padding |
 | `Block` | BorderThickness, FlowDirection, Margin, Padding |
-| `ColumnDefinition` | MaxWidth, MinWidth |
 | `Control` | BorderThickness, HorizontalContentAlignment, VerticalContentAlignment |
 | `DataGrid` | HorizontalScrollBarVisibility, VerticalScrollBarVisibility |
 | `DataGridColumn` | MaxWidth |
-| `DefinitionBase` | SharedSizeGroup |
 | `Floater` | HorizontalAlignment |
 | `FlowDocument` | FlowDirection |
 | `FlowDocumentScrollViewer` | HorizontalScrollBarVisibility, VerticalScrollBarVisibility |
 | `FrameworkElement` | FlowDirection, FlowDirection, LayoutTransform |
-| `Grid` | IsSharedSizeScope |
 | `GridSplitter` | DragIncrement, KeyboardIncrement, ResizeBehavior, ResizeDirection, ShowsPreview |
 | `InkPresenter` | Strokes |
 | `Inline` | FlowDirection |
 | `ListItem` | BorderThickness, FlowDirection, Margin, Padding |
 | `Panel` | IsItemsHost |
-| `RowDefinition` | MaxHeight, MinHeight |
 | `ScrollViewer` | CanContentScroll, CanContentScroll, IsDeferredScrollingEnabled, IsDeferredScrollingEnabled, PanningDeceleration, PanningDeceleration, PanningMode, PanningMode, PanningRatio, PanningRatio, ScrollChanged |
 | `StackPanel` | CanHorizontallyScroll, CanVerticallyScroll, ScrollOwner |
 | `TableCell` | BorderThickness, FlowDirection, Padding |
@@ -599,7 +603,7 @@ Types (3): `Decorator`, `GridSplitter`, `InkPresenter`
 
 Types (15): `ColorConvertedBitmapExtension`, `ContentControl`, `ContentElement`, `Control`, `DependencyObject`, `FrameworkContentElement`, `FrameworkElement`, `GestureRecognizer`, `HeaderedContentControl`, `HeaderedItemsControl`, `InkCanvas`, `MediaElement`, `MediaPlayer`, `ToolTip`, `UIElement`
 
-| members (571) of | |
+| members (569) of | |
 |---|---|
 | `AutomationProperties` | AcceleratorKey, AccessKey, AutomationId, HeadingLevel, IsColumnHeader, IsDialog, IsOffscreenBehavior, IsRequiredForForm, IsRowHeader, ItemStatus, ItemType, LabeledBy, LiveSetting, PositionInSet, SizeOfSet |
 | `BindingOperations` | SourceUpdatingBindingGroups, SourceUpdatingBindings |
@@ -638,7 +642,6 @@ Types (15): `ColorConvertedBitmapExtension`, `ContentControl`, `ContentElement`,
 | `PasswordBox` | IsInactiveSelectionHighlightEnabled, MaxLength, Password, PasswordChanged, PasswordChar |
 | `Popup` | AllowsTransparency, CustomPopupPlacementCallback, PlacementRectangle, PopupAnimation |
 | `RadioButton` | GroupName |
-| `RepeatButton` | Delay, Interval |
 | `ScrollBar` | Scroll, ViewportSize |
 | `Selector` | IsSelected, Selected, Unselected |
 | `Slider` | AutoToolTipPlacement, AutoToolTipPrecision, Delay, Interval, IsDirectionReversed, IsMoveToPointEnabled, IsSelectionRangeEnabled, IsSnapToTickEnabled, SelectionEnd, SelectionStart, Ticks |
