@@ -1169,6 +1169,10 @@ strategy (may differ per platform; note exceptions inline).
         release, Enter through the form's dialog keys, a press cancelled by sliding off the face, the `DialogResult` walk — and the swap
         runs both ways on a live control, invisibly to the application. `FlatStyle.Flat`/`Popup` are
         painted everywhere, since no platform button offers either
+  - [x] A click that repeats while the button is held (#1195): `RepeatInterval` (0, the default, clicks once at the release)
+        and `RepeatDelay` (500 ms), WPF's `RepeatButton`. The first click comes at the press, by mouse or Space; the repeat
+        rests while the pointer is off the button and ends with a dialog, a lost mouse or focus, or a disabled button.
+        Painted everywhere; a button without it keeps its size in memory (`ButtonRepeatTests`)
 - [x] `CheckBox` (native, or owner-drawn — §12) — `Checked` + `CheckedChanged`, click/Space toggle, themed checkmark;
       image + text via `ContentLayout`; tri-state `CheckState`/`ThreeState`/`CheckStateChanged`
       (`Indeterminate` reads as `Checked`, the Windows Forms rule; the click cycle only reaches it with
@@ -4405,7 +4409,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       members and unimported types; the item's `CompletionChange` (usings, signatures, caret) applied as
       one undo step.
 - [x] `CodeTextBox` completion: `CodeCompletionItem.CommitCharacters` and `GetChange` (edits outside the
-      word, one undo step, fallback to `InsertText`), lists of up to 200 items scrolling 8 rows at a time.
+      word, one undo step, fallback to `InsertText`), lists of up to 400 items scrolling 8 rows at a time.
 - [x] Organize usings (#218): unnecessary usings removed (CS8019, the IDE0005 fix's diagnostic, with
       documentation comments parsed), the rest sorted by `Formatter.OrganizeImportsAsync`, System first.
 - [x] Format document and selection with Roslyn's `Formatter`, honouring the project's `.editorconfig`

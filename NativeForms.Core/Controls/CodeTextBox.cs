@@ -16,7 +16,7 @@ public partial class CodeTextBox : OwnerDrawnControl {
   private const int _GutterPad = 6;
   private const int _TextPad = 4;
   private const int _MaxCompletionRows = 8;     // rows visible at once; longer lists scroll
-  private const int _MaxCompletionItems = 200;  // items a list holds
+  private const int _MaxCompletionItems = 400;  // items a list holds
 
   // Completion popup geometry in 96-dpi logical pixels, scaled through LogicalToDevice where used.
   private const int _CompletionPad = 4;           // left/right inset of a row's content

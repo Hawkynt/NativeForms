@@ -1056,7 +1056,7 @@ then assign the scheme to `DesignCodeServices.Scheme` again to recolour.
   glyph for its kind, its signature as the detail and the XML documentation summary in the strip below.
 - **Matching.** The typed prefix ranks the list: exact, then prefix (case first), then camel-case humps
   (`AL` → `AppendLine`, `sb` → `StringBuilder`), then substring. Roslyn's own best match (`FilterItems`)
-  leads its group, and an empty prefix keeps Roslyn's priority and sort order. The list holds 200 items and
+  leads its group, and an empty prefix keeps Roslyn's priority and sort order. The list holds 400 items and
   scrolls.
 - **Commit.** Enter, Tab or a click accept. So does a commit character from Roslyn's rules (`.`, `(`, `;`,
   …), but never a space, and only for an item that matched by prefix or humps. Roslyn's `CompletionChange`
