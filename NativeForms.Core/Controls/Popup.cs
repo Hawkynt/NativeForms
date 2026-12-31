@@ -11,6 +11,7 @@ namespace Hawkynt.NativeForms;
 /// inside <see cref="Child"/> never close the popup under menu rules; <see cref="StaysOpen"/> controls whether
 /// clicks outside it and Escape dismiss it.
 /// </summary>
+[DesignerCategory("Common controls")]
 public sealed class Popup : Component {
   private IPopupPeer? _popup;
   private DropDownSurface? _surface;
