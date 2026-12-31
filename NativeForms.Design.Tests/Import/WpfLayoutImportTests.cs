@@ -203,10 +203,53 @@ internal sealed class WpfLayoutImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Given_AViewboxWithStretchAndStretchDirection_Then_ItConvertsAndKeepsChildSize() {
+    var view = await this.Show("""
+      <Viewbox x:Name="vb" Stretch="UniformToFill" StretchDirection="DownOnly">
+        <Button x:Name="go" Width="100" Height="50" Content="Go"/>
+      </Viewbox>
+      """, 300, 300);
+    var box = (Viewbox)view.Scene.Find("vb")!;
+    var button = (Button)view.Scene.Find("go")!;
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(box.Stretch, Is.EqualTo(Stretch.UniformToFill));
+      Assert.That(box.StretchDirection, Is.EqualTo(StretchDirection.DownOnly));
+      Assert.That(button.Size, Is.EqualTo(new Size(100, 50)));
+      Assert.That(button.Dock, Is.EqualTo(DockStyle.None));
+      Assert.That(view.Designer, Does.Contain("this.vb.Stretch = Stretch.UniformToFill").And.Contain("this.vb.StretchDirection = StretchDirection.DownOnly"));
+      Assert.That(view.Attention, Does.Not.Contain("Viewbox").And.Not.Contain("Stretch").And.Not.Contain("StretchDirection"));
+    }
+
+    var rendered = DesignRenderer.Render(view.Scene, 1.0, static (w, h, bg) => new SoftwareBitmapSurface(w, h, bg));
+    Assert.That((rendered.Width, rendered.Height), Is.EqualTo((300, 300)));
+  }
+
+  [Test]
+  public async Task Given_AViewboxInDesignRenderer_When_Rendered_Then_ChildIsScaledAndNotDoubleDrawnUnscaled() {
+    var view = await this.Show("""
+      <Viewbox x:Name="vb" Stretch="Uniform">
+        <Border x:Name="inner" Width="100" Height="50"/>
+      </Viewbox>
+      """, 300, 300);
+    var box = (Viewbox)view.Scene.Find("vb")!;
+    var inner = (Panel)view.Scene.Find("inner")!;
+    box.BackColor = Color.White;
+    inner.BackColor = Color.Red;
+
+    var rendered = DesignRenderer.Render(view.Scene, 1.0, static (w, h, bg) => new SoftwareBitmapSurface(w, h, bg));
+    // Scaled 3x -> 300x150 centred at y = [75..225). Top letterbox (10, 10) must stay white (not unscaled red child at 0,0),
+    // and scaled interior (150, 150) must be red.
+    Assert.Multiple(() => {
+      Assert.That(rendered.Argb[(10 * 300) + 10], Is.EqualTo(Color.White.ToArgb()), "top letterbox must not have unscaled child drawn over it");
+      Assert.That(rendered.Argb[(150 * 300) + 150], Is.EqualTo(Color.Red.ToArgb()), "centred scaled child must fill (0, 75, 300, 150)");
+    });
+  }
+
+  [Test]
   public async Task Given_WhatATableCannotDo_Then_ItIsReported() {
     var view = await this.Show("""
       <Grid><Grid.ColumnDefinitions><ColumnDefinition MinWidth="40" SharedSizeGroup="a"/><ColumnDefinition/></Grid.ColumnDefinitions>
-        <GridSplitter/><Viewbox Grid.Column="1"><Button/></Viewbox></Grid>
+        <GridSplitter/></Grid>
       """);
     Assert.That(view.Attention, Does.Contain("MinWidth").And.Contain("SharedSizeGroup"));
   }

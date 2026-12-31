@@ -146,6 +146,7 @@ clock faces) keeps the committed file.
 | `TreeListView` | owner-drawn | [treelistview.md](controls/treelistview.md) |
 | `TreeView` | owner-drawn | [treeview.md](controls/treeview.md) |
 | `UserControl` | owner-drawn (a `Panel`) | [usercontrol.md](controls/usercontrol.md) |
+| `Viewbox` | owner-drawn layout | [viewbox.md](controls/viewbox.md) |
 | `WebView` | native engine (WebView2 / WebKitGTK / WKWebView) or owner-drawn placeholder | [webview.md](controls/webview.md) |
 | `ZoomPanel` | owner-drawn | [zoompanel.md](controls/zoompanel.md) |
 

@@ -3581,6 +3581,7 @@ same commit. `—` = not applicable.
 | `MenuButton` (hamburger menu)                                                    | ✔     | ✔    | [controls/menubutton.md](controls/menubutton.md)                                                     |
 | `TokenBox` (chips, autocomplete, per-chip style)                                 | ✔     | ✔    | [controls/tokenbox.md](controls/tokenbox.md)                                                         |
 | `ZoomPanel` (wheel-zoom, pan, rulers, grid, zoom slider)                         | ✔     | ✔    | [controls/zoompanel.md](controls/zoompanel.md)                                                       |
+| `Viewbox` (uniform/fill scaling panel with inverse hit-testing)                  | ✔     | ✔    | [controls/viewbox.md](controls/viewbox.md)                                                           |
 | `Ruler` (units, zoom, origin, highlight, guides)                                 | ✔     | ✔    | [controls/ruler.md](controls/ruler.md)                                                               |
 | `GraphView` (nodes, ports, edges, groups, minimap, highlighting, layout hook)     | ✔     | ✔    | [controls/graphview.md](controls/graphview.md)                                                       |
 | `Chart` (line, area, bar, pie, scatter, bubble, financial; axes, legends, titles) | ✔     | ✔    | [controls/chart.md](controls/chart.md)                                                               |
@@ -6066,7 +6067,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `Grid.ShowGridLines`, the line of a `Border` and the bars of a `ScrollViewer`
   - [ ] least and greatest sizes of tracks and `SharedSizeGroup`, which `TableLayoutPanel` does not have (#1187)
   - [ ] `GridSplitter`, a splitter between the tracks of a table (#1188)
-  - [ ] `Viewbox`, a panel that scales its content (#1189)
+  - [x] `Viewbox`, a panel that scales its content (#1189)
 - [ ] The controls of WPF (#482), specified in `docs/designer.md` ("WPF controls"), tested by `WpfControlImportTests`:
   - [x] `Menu`, `ContextMenu`, `ToolBar` and `StatusBar` with their items, access keys, shortcuts and handlers
   - [x] `TabControl`, `TreeView`, `Expander` and `ItemsControl` with what is in them

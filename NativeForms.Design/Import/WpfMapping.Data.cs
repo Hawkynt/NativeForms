@@ -16,6 +16,7 @@ internal sealed partial class WpfMapping {
     new("ScrollViewer", "Panel", "Its bars show when needed."),
     new("StackPanel", "TableLayoutPanel", "Scrolls when its children do not fit."),
     new("UniformGrid", "TableLayoutPanel"),
+    new("Viewbox", "Viewbox"),
     new("VirtualizingStackPanel", "TableLayoutPanel", "Has all its children, also those out of view."),
     new("WrapPanel", "FlowLayoutPanel", "Scrolls when its children do not fit."),
 
@@ -136,7 +137,7 @@ internal sealed partial class WpfMapping {
     new("Window", "Title", "Text") { IsOnRoots = true },
     new("Page", "Title", "Text") { IsOnRoots = true },
     new("Page", "Content", "the controls in it") { IsOnRoots = true },
-    new("Decorator", "Child", "the controls in it", ["Border"]) { IsContent = true },
+    new("Decorator", "Child", "the controls in it", ["Border", "Viewbox"]) { IsContent = true },
     new("Panel", "Children", "Controls") { IsContent = true },
     new("ItemsControl", "Items", "Items", [.. _lists, "ItemsControl", "Menu", "MenuItem", "ContextMenu", "ToolBar", "StatusBar", "TabControl", "TreeView", "TreeViewItem"]) { IsContent = true },
     new("TextBlock", "Inlines", "Text", Note: "Without its formatting.") { IsContent = true },
@@ -168,6 +169,8 @@ internal sealed partial class WpfMapping {
     new("UniformGrid", "Columns", "ColumnCount"),
     new("UniformGrid", "FirstColumn", "the cells"),
     new("UniformGrid", "Rows", "RowCount"),
+    new("Viewbox", "Stretch", "Stretch"),
+    new("Viewbox", "StretchDirection", "StretchDirection"),
     new("WrapPanel", "Orientation", "FlowDirection"),
 
     new("ButtonBase", "Click", "Click", ["Button", "RepeatButton", .. _toggles]),

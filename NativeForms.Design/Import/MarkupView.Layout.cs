@@ -17,7 +17,7 @@ internal sealed partial class MarkupView {
   private static readonly string[] _sizesToContent = ["Label", "Button", "CheckBox", "RadioButton"];
 
   private static bool IsText(ViewElement element) => element.Kind is "Label" or "TextBlock";
-  private static bool IsPanel(ViewElement element) => element.Kind is "Grid" or "StackPanel" or "VirtualizingStackPanel" or "DockPanel" or "UniformGrid" or "WrapPanel" or "Border" or "ScrollViewer" or "GroupBox" or "ItemsControl" or "ToolBarTray";
+  private static bool IsPanel(ViewElement element) => element.Kind is "Grid" or "StackPanel" or "VirtualizingStackPanel" or "DockPanel" or "UniformGrid" or "WrapPanel" or "Border" or "ScrollViewer" or "GroupBox" or "ItemsControl" or "ToolBarTray" or "Viewbox";
   private static XamlGridLength Auto => new(1, XamlGridUnit.Auto);
   private static XamlGridLength Star => new(1, XamlGridUnit.Star);
 
@@ -188,6 +188,16 @@ internal sealed partial class MarkupView {
         this.Emit($"{target}.AutoScroll = true;");
       for (var i = 0; i < children.Count; ++i)
         this.Add(children[i], target, "Flow", width, height, i, new(true, true));
+      return;
+    }
+
+    if (type == "Viewbox") {
+      if (element.Get("Stretch") is { } stretch && stretch != "Uniform")
+        this.Emit($"{target}.Stretch = Stretch.{stretch};");
+      if (element.Get("StretchDirection") is { } direction && direction != "Both")
+        this.Emit($"{target}.StretchDirection = StretchDirection.{direction};");
+      for (var i = 0; i < children.Count; ++i)
+        this.Add(children[i], target, "Viewbox", width, height, i, new(true, true));
       return;
     }
 

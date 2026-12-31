@@ -87,6 +87,14 @@ public static class DesignRenderer {
           break;
       }
 
+      // Viewbox.DrawTo already painted its scaled owner-drawn subtree; only non-owner-drawn
+      // descendants (such as TextBox) need drawing at their scaled bounds.
+      if (control is Viewbox viewbox) {
+        if (viewbox.ContentChild is { } content)
+          DrawViewboxNativeDescendants(local, viewbox, content);
+        return;
+      }
+
       // Recursion already tested every ancestor inside the scene. The host's
       // selected document must have no bearing on the off-screen picture.
       foreach (var child in control.Controls)
@@ -97,6 +105,44 @@ public static class DesignRenderer {
     } finally {
       local.PopClip();
     }
+  }
+
+  private static void DrawViewboxNativeDescendants(IGraphics viewboxGraphics, Viewbox viewbox, Control control) {
+    if (!control.IsVisibleInParent)
+      return;
+
+    if (control is TextBox box) {
+      var mapped = viewbox.MapDescendantPeerBounds(box);
+      if (mapped.Width <= 0 || mapped.Height <= 0)
+        return;
+
+      var display = viewbox.DisplayRectangle;
+      viewboxGraphics.PushClip(display);
+      try {
+        var boxGraphics = new TransformedGraphics(viewboxGraphics, mapped.Location, 1.0);
+        var scaledFont = viewbox.ScaleFont(box.Font);
+        var theme = DefaultTheme.Instance;
+        var rect = new Rectangle(0, 0, mapped.Width, mapped.Height);
+        boxGraphics.FillRectangle(box.BackColor, rect);
+        if (box.BorderStyle != BorderStyle.None)
+          boxGraphics.DrawRectangle(theme.Border, rect);
+
+        var text = box.UseSystemPasswordChar ? new string('●', box.Text.Length)
+          : box.PasswordChar != '\0' ? new string(box.PasswordChar, box.Text.Length)
+          : box.Text;
+        var inner = Rectangle.Inflate(rect, -3, -2);
+        boxGraphics.DrawText(text, scaledFont, box.Enabled ? box.ForeColor : theme.DisabledText, inner, box.Multiline ? ContentAlignment.TopLeft : ContentAlignment.MiddleLeft);
+      } finally {
+        viewboxGraphics.PopClip();
+      }
+      return;
+    }
+
+    if (control is Viewbox)
+      return;
+
+    foreach (var child in control.Controls)
+      DrawViewboxNativeDescendants(viewboxGraphics, viewbox, child);
   }
 
   private static void DrawTextBox(IGraphics g, TextBox box) {

@@ -2113,6 +2113,7 @@ so the panels of WPF and WinUI become tables (#481), and a converted window foll
 | `UniformGrid` | a table of equal tracks; without `Rows` or `Columns` as many as WPF makes, `FirstColumn` moves the first child |
 | `WrapPanel` | a wrapping `FlowLayoutPanel`, from the left unless `Orientation` says otherwise |
 | `Canvas` | a `Panel`; `Right` and `Bottom` keep their distance to that edge where `Left` or `Top` is not set; `Panel.ZIndex` orders its children |
+| `Viewbox` | a `Viewbox` with `Stretch` and `StretchDirection`; its child keeps the size it wants |
 | `Border`, `ScrollViewer`, `GroupBox`, a window | the child fills it; the child's margin becomes padding, and a child that is aligned gets a table of one cell |
 
 A child stretches in its cell unless it is aligned (`HorizontalAlignment`, `VerticalAlignment`) or has a size of its own, which
@@ -2123,8 +2124,8 @@ centres it, as in WPF; that is its `Anchor`. `TextBlock` and `Label` fill the ce
 `Hidden` keeps the space it had, by a panel of that size around the control.
 
 A table that has auto-sized tracks lays out as in Windows Forms (`CellLayout = WindowsForms`), so its children have an explicit
-margin. Tracks with a least or greatest size, `SharedSizeGroup` (#1187), `GridSplitter` (#1188) and
-`Viewbox` (#1189) are not converted; the report has them.
+margin. Tracks with a least or greatest size, `SharedSizeGroup` (#1187) and
+`GridSplitter` (#1188) are not converted; the report has them.
 
 ### WPF controls
 

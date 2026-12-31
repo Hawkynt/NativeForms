@@ -2787,7 +2787,7 @@ public abstract partial class Control : IWin32Window {
   /// (children with their own font keep theirs, cutting off that subtree's inheritance).
   /// </summary>
   private void PushAmbientFont(Font font) {
-    _peer?.SetFont(font);
+    _peer?.SetFont(this.FindScaledHost() is { } host ? host.ScaleFont(font) : font);
     this.OnAppearanceChanged();
     if (_controls is not { } children)
       return;
@@ -3457,6 +3457,52 @@ public abstract partial class Control : IWin32Window {
     }
   }
 
+  /// <summary>Whether this container realizes its children itself inside <see cref="OnChildrenRealized"/>.</summary>
+  private protected virtual bool RealizesChildrenItself => false;
+
+  /// <summary>Hook for containers with <see cref="RealizesChildrenItself"/>: a child was added while realized.</summary>
+  private protected virtual void OnAddedChildRealized(Control child) { }
+
+  /// <summary>Hook for containers with <see cref="RealizesChildrenItself"/>: a child is being unrealized.</summary>
+  private protected virtual void OnChildPeerUnrealizing(Control child) { }
+
+  /// <summary>Hook for owner-drawn controls virtually hosted by a <see cref="Viewbox"/> without an OS peer.</summary>
+  private protected virtual void OnVirtualBackendAttached(IPlatformBackend backend) { }
+
+  /// <summary>Hook for owner-drawn controls detaching from virtual <see cref="Viewbox"/> hosting.</summary>
+  private protected virtual void OnVirtualBackendDetached() { }
+
+  /// <summary>The nearest enclosing <see cref="Viewbox"/>, or <see langword="null"/> when not inside one.</summary>
+  internal Viewbox? FindScaledHost() {
+    for (var control = this.Parent; control is not null; control = control.Parent)
+      if (control is Viewbox viewbox)
+        return viewbox;
+
+    return null;
+  }
+
+  /// <summary>Attaches <paramref name="backend"/> without creating a native peer, for children painted scaled by a <see cref="Viewbox"/>.</summary>
+  internal void AttachVirtualBackend(IPlatformBackend backend) {
+    _backend = backend;
+    this.OnVirtualBackendAttached(backend);
+    if ((_state & State.Created) == 0) {
+      _state |= State.Created;
+      this.OnCreateControl();
+    }
+
+    this.RequestAutoSize(nameof(this.Peer));
+  }
+
+  /// <summary>Detaches the virtual backend previously attached by <see cref="AttachVirtualBackend"/>.</summary>
+  internal void DetachVirtualBackend() {
+    if (_peer is not null || _backend is null)
+      return;
+
+    AnimationClock.Instance.Unregister(this);
+    _backend = null;
+    this.OnVirtualBackendDetached();
+  }
+
   /// <summary>Hook for containers with peers outside <see cref="Controls"/> (a form's scroll bars):
   /// the children have just been realized into <paramref name="container"/>.</summary>
   private protected virtual void OnChildrenRealized(IContainerPeer container, IPlatformBackend backend) { }
@@ -3556,6 +3602,11 @@ public abstract partial class Control : IWin32Window {
       return;
     }
 
+    if (this.FindScaledHost() is { } host) {
+      _peer.SetBounds(host.MapDescendantPeerBounds(this));
+      return;
+    }
+
     var bounds = parent.GetChildPeerBounds(this);
 
     // A mirrored container (right to left, with RightToLeftLayout on up the chain) mirrors where its
@@ -3625,7 +3676,7 @@ public abstract partial class Control : IWin32Window {
     // Appearance is only flushed when set somewhere up the chain, so the overwhelmingly common
     // all-default control leaves the native widget's own font, colors and cursor untouched.
     if ((this.GetAmbientFont() ?? Application.DefaultFontOverride) is { } font)
-      peer.SetFont(font);
+      peer.SetFont(this.FindScaledHost() is { } host ? host.ScaleFont(font) : font);
 
     var (foreColor, backColor) = this.GetPeerColors(peer);
     if (!foreColor.IsEmpty || !backColor.IsEmpty)
@@ -3645,7 +3696,7 @@ public abstract partial class Control : IWin32Window {
       _layoutBounds = this.DisplayRectangle;
 
     if (peer is IContainerPeer container) {
-      if (_controls is { } children)
+      if (!this.RealizesChildrenItself && _controls is { } children)
         for (var i = 0; i < children.Count; ++i) {
           var child = children[this.FirstChildOnTop ? children.Count - 1 - i : i];
           container.AddChild(child.RealizeSelf(backend));
@@ -3671,11 +3722,19 @@ public abstract partial class Control : IWin32Window {
   /// no-op before realization — the child is picked up by the normal depth-first walk later.
   /// </summary>
   internal void RealizeAddedChild(Control child) {
-    if (_peer is not IContainerPeer container || _backend is null)
+    if (this.RealizesChildrenItself) {
+      this.OnAddedChildRealized(child);
       return;
+    }
 
-    container.AddChild(child.RealizeSelf(_backend));
-    child.RegisterMessageTargets(_backend);
+    if (_peer is IContainerPeer container && _backend is not null) {
+      container.AddChild(child.RealizeSelf(_backend));
+      child.RegisterMessageTargets(_backend);
+      return;
+    }
+
+    if (this.FindScaledHost() is { } host)
+      host.RealizeScaledSubtree(child);
   }
 
   /// <summary>
@@ -3683,8 +3742,18 @@ public abstract partial class Control : IWin32Window {
   /// disposed. A no-op when unrealized or when the child has no peer to drop.
   /// </summary>
   internal void UnrealizeChildPeer(Control child) {
-    if (_peer is IContainerPeer container && child._peer is { } childPeer)
+    if (this.RealizesChildrenItself) {
+      this.OnChildPeerUnrealizing(child);
+      return;
+    }
+
+    if (_peer is IContainerPeer container && child._peer is { } childPeer) {
       container.RemoveChild(childPeer);
+      return;
+    }
+
+    if (this.FindScaledHost() is { } host)
+      host.UnrealizeScaledSubtree(child);
   }
 
   /// <summary>
@@ -3745,8 +3814,10 @@ public abstract partial class Control : IWin32Window {
     if (_peer is not null)
       this.OnChildrenUnrealized();
 
-    if (_peer is null)
+    if (_peer is null) {
+      this.DetachVirtualBackend();
       return;
+    }
 
     this.OnHandleDestroyed(EventArgs.Empty);
     if (_peer is null)
