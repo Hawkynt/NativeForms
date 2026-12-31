@@ -19,7 +19,7 @@ public sealed unsafe partial class Win32Backend {
     try {
       // Every character set: a family comes once for each it has.
       var all = new NativeMethods.LOGFONTW { lfCharSet = DefaultCharSet };
-      EnumFontFamiliesExW(hdc, &all, &OnFontFamily, GCHandle.ToIntPtr(handle), 0);
+      EnumFontFamiliesExW(hdc, &all, (delegate* unmanaged[Stdcall]<NativeMethods.LOGFONTW*, void*, uint, nint, int>)OnFontFamilyPointer, GCHandle.ToIntPtr(handle), 0);
     } finally {
       handle.Free();
       NativeMethods.ReleaseDC(0, hdc);
@@ -42,7 +42,7 @@ public sealed unsafe partial class Win32Backend {
   }
 
   [LibraryImport("gdi32.dll")]
-  private static partial int EnumFontFamiliesExW(nint hdc, NativeMethods.LOGFONTW* logfont, delegate* unmanaged<NativeMethods.LOGFONTW*, void*, uint, nint, int> callback, nint state, uint flags);
+  private static partial int EnumFontFamiliesExW(nint hdc, NativeMethods.LOGFONTW* logfont, delegate* unmanaged[Stdcall]<NativeMethods.LOGFONTW*, void*, uint, nint, int> callback, nint state, uint flags);
 
   [LibraryImport("gdi32.dll")]
   private static partial nint AddFontMemResourceEx(byte[] file, uint size, nint reserved, out uint faces);

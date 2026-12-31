@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// The columns <see cref="DataGridView.SelectedColumns"/> held when it was read, the most recently selected first, as
 /// in WinForms.
 /// </summary>
-public sealed class DataGridViewSelectedColumnCollection : IReadOnlyList<DataGridViewColumn> {
+public sealed partial class DataGridViewSelectedColumnCollection : IReadOnlyList<DataGridViewColumn> {
   private readonly DataGridViewColumn[] _columns;
 
   internal DataGridViewSelectedColumnCollection(DataGridViewColumn[] columns) => _columns = columns;

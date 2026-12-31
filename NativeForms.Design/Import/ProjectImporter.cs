@@ -31,8 +31,12 @@ public sealed record ProjectImportOptions {
   public IProgress<string>? Progress { get; init; }
 
   /// <summary>One version for every <c>Hawkynt.NativeForms</c> package the converted projects reference, such as
-  /// <c>0.0.0-local</c> for packages packed from a NativeForms checkout. Defaults to the latest released set.</summary>
+  /// <c>0.0.0-local</c> for packages packed from a NativeForms checkout. Defaults to the versions released together with this importer, and
+  /// for one built from a checkout to the last released set.</summary>
   public string? PackageVersion { get; init; }
+
+  /// <summary>The set of toolkit packages to reference; those this importer was built with.</summary>
+  internal ToolkitPackages Toolkit { get; init; } = ToolkitPackages.Current;
 
   /// <summary>The code page of sources that have no byte-order mark and are not valid UTF-8, unless their
   /// project sets <c>CodePage</c>. Defaults to Windows-1252, the ANSI code page of Western Windows systems.</summary>
@@ -167,6 +171,7 @@ public static class ProjectImporter {
           var conversion = new ProjectConversion(stage, project, done, options.PackageVersion, solution, options.Mappings) {
             Source = Path.GetDirectoryName(Path.Combine(source, project)),
             References = graph.References,
+            Toolkit = options.Toolkit,
           };
           using var shared = solution.Shared(project, done);
           conversion.Convert(forms, cancellationToken);

@@ -24,7 +24,7 @@ public enum GraphPortMultiplicity {
 /// A connection point on a <see cref="GraphNode"/>: a named input or output with a type tag that decides,
 /// together with <see cref="GraphView.CanConnect"/>, which ports may be wired together.
 /// </summary>
-public sealed class GraphPort {
+public sealed partial class GraphPort {
   /// <summary>Creates a port.</summary>
   /// <param name="name">The caption drawn next to the port dot.</param>
   /// <param name="direction">Whether edges end (input) or start (output) here.</param>
@@ -74,7 +74,7 @@ public sealed class GraphPort {
 }
 
 /// <summary>The ports of a <see cref="GraphNode"/>, inputs and outputs in the order they were added.</summary>
-public sealed class GraphPortCollection : IReadOnlyList<GraphPort> {
+public sealed partial class GraphPortCollection : IReadOnlyList<GraphPort> {
   private readonly GraphNode _owner;
   private readonly List<GraphPort> _items = [];
 

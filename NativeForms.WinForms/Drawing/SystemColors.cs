@@ -10,8 +10,13 @@ namespace Hawkynt.NativeForms.WinForms.Drawing;
 /// </summary>
 public static class SystemColors {
   /// <summary>The theme, unless the alternative colours are asked for.</summary>
-  private static ITheme? Theme => UseAlternativeColorSet ? null : Application.Theme ?? Application.SystemTheme;
+  private static ITheme? Theme =>
+#if NET9_0_OR_GREATER
+    UseAlternativeColorSet ? null :
+#endif
+    Application.Theme ?? Application.SystemTheme;
 
+#if NET9_0_OR_GREATER
 #pragma warning disable SYSLIB5002 // The switch is .NET's own and marked as experimental there.
   /// <summary>
   /// Whether every colour is that of .NET's dark set instead of the theme's or the system's, as WinForms'
@@ -22,6 +27,7 @@ public static class SystemColors {
     set => System.Drawing.SystemColors.UseAlternativeColorSet = value;
   }
 #pragma warning restore SYSLIB5002
+#endif
 
   /// <summary>Active border: the theme's <see cref="ITheme.Border"/>.</summary>
   public static Color ActiveBorder => Theme?.Border ?? System.Drawing.SystemColors.ActiveBorder;

@@ -14,6 +14,12 @@ internal sealed class ChartCustomProperties {
 
   public string this[string name] => this.Find(name) is var at and >= 0 ? _all[at].Value : string.Empty;
 
+  public ChartCustomProperties Clone() {
+    var copy = new ChartCustomProperties();
+    copy._all.AddRange(_all);
+    return copy;
+  }
+
   public bool Contains(string name) => this.Find(name) >= 0;
 
   private int Find(string name) => _all.FindIndex(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
@@ -221,7 +227,7 @@ internal sealed class ChartCustomProperties {
     if (value[0] == '#' && uint.TryParse(value.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var hex))
       return Color.FromArgb(value.Length > 7 ? (int)hex : (int)(hex | 0xFF000000));
 
-    var parts = value.Split(',', StringSplitOptions.TrimEntries);
+    var parts = TrimmedSplit.SplitAll(value, ',');
     if (parts.Length is 3 or 4) {
       Span<int> channels = stackalloc int[4];
       for (var i = 0; i < parts.Length; ++i)

@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms;
 /// One tab of a <see cref="Ribbon"/>: a caption in the strip along the top and the
 /// <see cref="RibbonGroup"/>s shown side by side underneath while the tab is selected.
 /// </summary>
-public class RibbonTab {
+public partial class RibbonTab {
   private int _cachedTextWidth = -1;
 
   /// <summary>Creates an untitled tab.</summary>
@@ -75,7 +75,7 @@ public class RibbonTab {
 }
 
 /// <summary>The ordered set of tabs owned by a <see cref="Ribbon"/>.</summary>
-public sealed class RibbonTabCollection : IReadOnlyList<RibbonTab> {
+public sealed partial class RibbonTabCollection : IReadOnlyList<RibbonTab> {
   private readonly Ribbon _owner;
   private readonly List<RibbonTab> _tabs = [];
 

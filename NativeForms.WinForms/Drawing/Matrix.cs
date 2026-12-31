@@ -112,8 +112,10 @@ public sealed class Matrix : IDisposable, ICloneable {
 
   /// <summary>Transforms the points in place: those the span looks at, as GDI+'s overload changes them.</summary>
   public void TransformPoints(params ReadOnlySpan<PointF> pts) {
-    foreach (ref var p in Graphics.Writable(pts))
+    for (var i = 0; i < pts.Length; ++i) {
+      ref var p = ref Graphics.Writable(in pts[i]);
       p = this.Value.Apply(p.X, p.Y);
+    }
   }
 
   /// <summary>Transforms the points in place, rounded to whole pixels.</summary>
@@ -124,8 +126,10 @@ public sealed class Matrix : IDisposable, ICloneable {
 
   /// <summary>Transforms the points in place, rounded to whole pixels: those the span looks at, as GDI+'s overload changes them.</summary>
   public void TransformPoints(params ReadOnlySpan<Point> pts) {
-    foreach (ref var p in Graphics.Writable(pts))
+    for (var i = 0; i < pts.Length; ++i) {
+      ref var p = ref Graphics.Writable(in pts[i]);
       p = Point.Round(this.Value.Apply(p.X, p.Y));
+    }
   }
 
   /// <summary>Transforms the vectors in place, without the translation.</summary>
@@ -136,8 +140,10 @@ public sealed class Matrix : IDisposable, ICloneable {
 
   /// <summary>Transforms the vectors in place, without the translation: those the span looks at, as GDI+'s overload changes them.</summary>
   public void TransformVectors(params ReadOnlySpan<PointF> pts) {
-    foreach (ref var p in Graphics.Writable(pts))
+    for (var i = 0; i < pts.Length; ++i) {
+      ref var p = ref Graphics.Writable(in pts[i]);
       p = this.Value.ApplyVector(p.X, p.Y);
+    }
   }
 
   /// <summary>Transforms the vectors in place, without the translation, rounded to whole pixels.</summary>
@@ -148,8 +154,10 @@ public sealed class Matrix : IDisposable, ICloneable {
 
   /// <summary>Transforms the vectors in place, without the translation, rounded to whole pixels: those the span looks at, as GDI+'s overload changes them.</summary>
   public void TransformVectors(params ReadOnlySpan<Point> pts) {
-    foreach (ref var p in Graphics.Writable(pts))
+    for (var i = 0; i < pts.Length; ++i) {
+      ref var p = ref Graphics.Writable(in pts[i]);
       p = Point.Round(this.Value.ApplyVector(p.X, p.Y));
+    }
   }
 
   /// <summary>Transforms the vectors in place, without the translation, rounded to whole pixels, as GDI+'s <c>VectorTransformPoints</c>.</summary>

@@ -149,7 +149,7 @@ public sealed partial class Win32Backend {
 
 /// <summary>The USER32 and KERNEL32 calls behind SystemInformation's display and power members.</summary>
 internal static unsafe partial class SystemInformationNative {
-  internal struct SYSTEM_POWER_STATUS {
+  internal partial struct SYSTEM_POWER_STATUS {
     public byte ACLineStatus;
     public byte BatteryFlag;
     public byte BatteryLifePercent;

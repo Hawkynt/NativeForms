@@ -100,7 +100,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>One entry of <c>IFileDialog::SetFileTypes</c>: a display name and its <c>';'</c>-separated patterns.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct COMDLG_FILTERSPEC {
+  internal partial struct COMDLG_FILTERSPEC {
     /// <summary>The display name.</summary>
     public char* pszName;
 
@@ -125,89 +125,89 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary><c>IModalWindow::Show</c> — slot 3.</summary>
   internal static int FileDialogShow(nint dialog, nint owner)
-      => ((delegate* unmanaged<nint, nint, int>)Slot(dialog, 3))(dialog, owner);
+      => ((delegate* unmanaged[Stdcall]<nint, nint, int>)Slot(dialog, 3))(dialog, owner);
 
   /// <summary><c>IFileDialog::SetFileTypes</c> — slot 4.</summary>
   internal static int FileDialogSetFileTypes(nint dialog, uint count, COMDLG_FILTERSPEC* types)
-      => ((delegate* unmanaged<nint, uint, COMDLG_FILTERSPEC*, int>)Slot(dialog, 4))(dialog, count, types);
+      => ((delegate* unmanaged[Stdcall]<nint, uint, COMDLG_FILTERSPEC*, int>)Slot(dialog, 4))(dialog, count, types);
 
   /// <summary><c>IFileDialog::SetFileTypeIndex</c> — slot 5 (1-based).</summary>
   internal static int FileDialogSetFileTypeIndex(nint dialog, uint index)
-      => ((delegate* unmanaged<nint, uint, int>)Slot(dialog, 5))(dialog, index);
+      => ((delegate* unmanaged[Stdcall]<nint, uint, int>)Slot(dialog, 5))(dialog, index);
 
   /// <summary><c>IFileDialog::Advise</c> — slot 7.</summary>
   internal static int FileDialogAdvise(nint dialog, nint events, out uint cookie) {
     fixed (uint* c = &cookie)
-      return ((delegate* unmanaged<nint, nint, uint*, int>)Slot(dialog, 7))(dialog, events, c);
+      return ((delegate* unmanaged[Stdcall]<nint, nint, uint*, int>)Slot(dialog, 7))(dialog, events, c);
   }
 
   /// <summary><c>IFileDialog::Unadvise</c> — slot 8.</summary>
   internal static int FileDialogUnadvise(nint dialog, uint cookie)
-      => ((delegate* unmanaged<nint, uint, int>)Slot(dialog, 8))(dialog, cookie);
+      => ((delegate* unmanaged[Stdcall]<nint, uint, int>)Slot(dialog, 8))(dialog, cookie);
 
   /// <summary><c>IFileDialog::SetOptions</c> — slot 9.</summary>
   internal static int FileDialogSetOptions(nint dialog, uint options)
-      => ((delegate* unmanaged<nint, uint, int>)Slot(dialog, 9))(dialog, options);
+      => ((delegate* unmanaged[Stdcall]<nint, uint, int>)Slot(dialog, 9))(dialog, options);
 
   /// <summary><c>IFileDialog::SetFolder</c> — slot 12.</summary>
   internal static int FileDialogSetFolder(nint dialog, nint item)
-      => ((delegate* unmanaged<nint, nint, int>)Slot(dialog, 12))(dialog, item);
+      => ((delegate* unmanaged[Stdcall]<nint, nint, int>)Slot(dialog, 12))(dialog, item);
 
   /// <summary><c>IFileDialog::SetFileName</c> — slot 15.</summary>
   internal static int FileDialogSetFileName(nint dialog, string name) {
     fixed (char* n = name)
-      return ((delegate* unmanaged<nint, char*, int>)Slot(dialog, 15))(dialog, n);
+      return ((delegate* unmanaged[Stdcall]<nint, char*, int>)Slot(dialog, 15))(dialog, n);
   }
 
   /// <summary><c>IFileDialog::SetTitle</c> — slot 17.</summary>
   internal static int FileDialogSetTitle(nint dialog, string title) {
     fixed (char* t = title)
-      return ((delegate* unmanaged<nint, char*, int>)Slot(dialog, 17))(dialog, t);
+      return ((delegate* unmanaged[Stdcall]<nint, char*, int>)Slot(dialog, 17))(dialog, t);
   }
 
   /// <summary><c>IFileDialog::GetResult</c> — slot 20: the single confirmed item, to release.</summary>
   internal static int FileDialogGetResult(nint dialog, out nint item) {
     fixed (nint* i = &item)
-      return ((delegate* unmanaged<nint, nint*, int>)Slot(dialog, 20))(dialog, i);
+      return ((delegate* unmanaged[Stdcall]<nint, nint*, int>)Slot(dialog, 20))(dialog, i);
   }
 
   /// <summary><c>IFileDialog::AddPlace</c> — slot 21.</summary>
   internal static int FileDialogAddPlace(nint dialog, nint item, int place)
-      => ((delegate* unmanaged<nint, nint, int, int>)Slot(dialog, 21))(dialog, item, place);
+      => ((delegate* unmanaged[Stdcall]<nint, nint, int, int>)Slot(dialog, 21))(dialog, item, place);
 
   /// <summary><c>IFileDialog::SetClientGuid</c> — slot 24.</summary>
   internal static int FileDialogSetClientGuid(nint dialog, in Guid guid) {
     fixed (Guid* g = &guid)
-      return ((delegate* unmanaged<nint, Guid*, int>)Slot(dialog, 24))(dialog, g);
+      return ((delegate* unmanaged[Stdcall]<nint, Guid*, int>)Slot(dialog, 24))(dialog, g);
   }
 
   /// <summary><c>IFileDialog::SetDefaultExtension</c> — slot 22 (no dot).</summary>
   internal static int FileDialogSetDefaultExtension(nint dialog, string extension) {
     fixed (char* e = extension)
-      return ((delegate* unmanaged<nint, char*, int>)Slot(dialog, 22))(dialog, e);
+      return ((delegate* unmanaged[Stdcall]<nint, char*, int>)Slot(dialog, 22))(dialog, e);
   }
 
   /// <summary><c>IFileOpenDialog::GetResults</c> — slot 27: every confirmed item as an <c>IShellItemArray</c>, to release.</summary>
   internal static int FileOpenDialogGetResults(nint dialog, out nint items) {
     fixed (nint* i = &items)
-      return ((delegate* unmanaged<nint, nint*, int>)Slot(dialog, 27))(dialog, i);
+      return ((delegate* unmanaged[Stdcall]<nint, nint*, int>)Slot(dialog, 27))(dialog, i);
   }
 
   /// <summary><c>IShellItem::GetDisplayName</c> — slot 5: a <c>CoTaskMemAlloc</c>ed string.</summary>
   internal static int ShellItemGetDisplayName(nint item, uint sigdn, out char* name) {
     fixed (char** n = &name)
-      return ((delegate* unmanaged<nint, uint, char**, int>)Slot(item, 5))(item, sigdn, n);
+      return ((delegate* unmanaged[Stdcall]<nint, uint, char**, int>)Slot(item, 5))(item, sigdn, n);
   }
 
   /// <summary><c>IShellItemArray::GetCount</c> — slot 7.</summary>
   internal static int ShellItemArrayGetCount(nint items, out uint count) {
     fixed (uint* c = &count)
-      return ((delegate* unmanaged<nint, uint*, int>)Slot(items, 7))(items, c);
+      return ((delegate* unmanaged[Stdcall]<nint, uint*, int>)Slot(items, 7))(items, c);
   }
 
   /// <summary><c>IShellItemArray::GetItemAt</c> — slot 8: an item to release.</summary>
   internal static int ShellItemArrayGetItemAt(nint items, uint index, out nint item) {
     fixed (nint* i = &item)
-      return ((delegate* unmanaged<nint, uint, nint*, int>)Slot(items, 8))(items, index, i);
+      return ((delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)Slot(items, 8))(items, index, i);
   }
 }

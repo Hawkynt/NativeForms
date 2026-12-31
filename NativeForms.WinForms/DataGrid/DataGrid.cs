@@ -3,7 +3,9 @@ using System.ComponentModel;
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
 using Brush = Hawkynt.NativeForms.WinForms.Drawing.Brush;
+#if !NETFRAMEWORK // named for every file there
 using Graphics = Hawkynt.NativeForms.WinForms.Drawing.Graphics;
+#endif
 using SolidBrush = Hawkynt.NativeForms.WinForms.Drawing.SolidBrush;
 using StringAlignment = Hawkynt.NativeForms.WinForms.Drawing.StringAlignment;
 using StringFormat = Hawkynt.NativeForms.WinForms.Drawing.StringFormat;

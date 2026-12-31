@@ -56,7 +56,7 @@ public partial class ListBox {
   /// A list box's <see cref="CustomTabOffsets"/>, as WinForms' <c>ListBox.IntegerCollection</c>: <see cref="Add"/> keeps
   /// the values ascending and each once; a change repaints the list.
   /// </summary>
-  public sealed class IntegerCollection : IReadOnlyList<int>, ICollection {
+  public sealed partial class IntegerCollection : IReadOnlyList<int>, ICollection {
     private readonly ListBox _owner;
     private readonly List<int> _items = [];
 

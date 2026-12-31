@@ -5,7 +5,6 @@ Form1.Designer.cs | Button.Name | Same | 1
 Form1.Designer.cs | Button.Size | Same | 1
 Form1.Designer.cs | Button.TabIndex | Same | 1
 Form1.Designer.cs | Button.Text | Same | 1
-Form1.Designer.cs | CS1061 | NeedsAttention | 1
 Form1.Designer.cs | Dispose | Adjusted | 1
 Form1.Designer.cs | Font | Adjusted | 2
 Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -21,6 +20,7 @@ Form1.Designer.cs | Label.Name | Same | 1
 Form1.Designer.cs | Label.Size | Same | 1
 Form1.Designer.cs | Label.TabIndex | Same | 1
 Form1.Designer.cs | Label.Text | Same | 1
+Form1.Designer.cs | PrintDocument.PrintPage | Same | 1
 Form1.Designer.cs | PrintPreviewDialog.AutoScrollMargin | Same | 1
 Form1.Designer.cs | PrintPreviewDialog.AutoScrollMinSize | Same | 1
 Form1.Designer.cs | PrintPreviewDialog.ClientSize | Same | 1
@@ -78,7 +78,6 @@ Form1.Designer.cs | this.printPreviewDialog1.Icon | Mapped | 1
 Form1.Designer.cs | this.printPreviewDialog1.Name | Mapped | 1
 Form1.Designer.cs | this.printPreviewDialog1.StartPosition | Mapped | 1
 Form1.Designer.cs | this.printPreviewDialog1.Visible | Mapped | 1
-Form1.cs | PrintDocument1_PrintPage | NeedsAttention | 1
 Form1.cs | System.Drawing.Printing | Adjusted | 1
 Form1.resx | printPreviewDialog1.Icon | Adjusted | 1
 Program.cs | Application.Run | Adjusted | 1
@@ -89,6 +88,7 @@ Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms | Adjusted | 1
 Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
 Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 Sample_print_winform_print_preview.csproj | Project | Adjusted | 1
 Sample_print_winform_print_preview.csproj | TargetFramework | Adjusted | 1
 Sample_print_winform_print_preview.csproj | UseWindowsForms | Adjusted | 1

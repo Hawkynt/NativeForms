@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms;
 /// <c>Control.ControlCollection</c>: adding a control re-parents it (and realizes it immediately
 /// when the owner is already live), removing it clears the parent and tears down its native peers.
 /// </summary>
-public class ControlCollection : IReadOnlyList<Control> {
+public partial class ControlCollection : IReadOnlyList<Control> {
   private readonly Control _owner;
   private readonly List<Control> _items = [];
 
@@ -41,9 +41,12 @@ public class ControlCollection : IReadOnlyList<Control> {
     ArgumentNullException.ThrowIfNull(control);
 
     // As in Windows Forms, a control has one parent: adding one that has another moves it, and adding a child again
-    // moves it to the end, the top of the z-order.
+    // moves it to the end, the top of the z-order (its bottom with the first child on top).
     if (ReferenceEquals(control.Parent, _owner) && _items.Contains(control)) {
-      control.BringToFront();
+      if (_owner.FirstChildOnTop)
+        control.SendToBack();
+      else
+        control.BringToFront();
       return;
     }
     if (control.Parent is { } previous && previous.HasChildren)
@@ -60,6 +63,8 @@ public class ControlCollection : IReadOnlyList<Control> {
     control.AdoptInheritedTheme();
     _owner.RealizeAddedChild(control);
     _owner.NotifyChildAdded(control);
+    if (_owner.FirstChildOnTop)
+      _owner.RaiseSiblingsOver(control);
     control.RaiseParentChanged();
     control.RaiseAmbientChanges(before, after);
     _owner.RaiseControlAdded(control);
@@ -137,7 +142,7 @@ public class ControlCollection : IReadOnlyList<Control> {
   /// <summary>
   /// Moves a child to <paramref name="newIndex"/>; -1 or an index past the end moves it last. The index is the
   /// docking order (the last child docks first), and the native children are stacked again in the new order, the
-  /// last one on top.
+  /// last one on top (the first one with <see cref="ContainerChildOrder.WindowsForms"/>).
   /// </summary>
   /// <exception cref="ArgumentException"><paramref name="child"/> is not a child of the owner.</exception>
   public void SetChildIndex(Control child, int newIndex) {
@@ -149,7 +154,7 @@ public class ControlCollection : IReadOnlyList<Control> {
 
     _items.RemoveAt(index);
     _items.Insert(newIndex, child);
-    _owner.RestackChildren(Math.Min(index, newIndex));
+    _owner.RestackChildren(Math.Min(index, newIndex), Math.Max(index, newIndex));
     _owner.PerformLayout(child, "ChildIndex");
   }
 
@@ -177,7 +182,7 @@ public class ControlCollection : IReadOnlyList<Control> {
       this.RemoveAt(index);
   }
 
-  /// <summary>Moves a child last, to the top of the z-order; whether it moved.</summary>
+  /// <summary>Moves a child last, as a rule to the top of the z-order; whether it moved.</summary>
   internal bool MoveToEnd(Control control) {
     var index = _items.IndexOf(control);
     if (index < 0 || index == _items.Count - 1)
@@ -187,7 +192,7 @@ public class ControlCollection : IReadOnlyList<Control> {
     return true;
   }
 
-  /// <summary>Moves a child first, to the bottom of the z-order; whether it moved.</summary>
+  /// <summary>Moves a child first, as a rule to the bottom of the z-order; whether it moved.</summary>
   internal bool MoveToStart(Control control) {
     var index = _items.IndexOf(control);
     if (index <= 0)

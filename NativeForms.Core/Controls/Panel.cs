@@ -16,6 +16,17 @@ public enum BorderStyle {
   Fixed3D,
 }
 
+/// <summary>The order the children of a container stack and dock in, see <see cref="Panel.ChildOrder"/>.</summary>
+public enum ContainerChildOrder {
+  /// <summary>The last child is on top, <see cref="Control.BringToFront"/> makes a child the
+  /// last one, and a child docked with <see cref="DockStyle.Fill"/> takes what all the others leave.</summary>
+  LastOnTop,
+
+  /// <summary>The first child is on top, <see cref="Control.BringToFront"/> makes a child the first one, and a child docked
+  /// with <see cref="DockStyle.Fill"/> docks at its turn, from the last child to the first: those before it lie over it.</summary>
+  WindowsForms,
+}
+
 /// <summary>The room a container keeps around its children where nothing is assigned, see <see cref="Panel.ChildSpacing"/>.</summary>
 public enum ContainerSpacing {
   /// <summary>None: children sit side by side.</summary>
@@ -42,7 +53,7 @@ public enum ContainerSpacing {
 /// lazily made part, so a panel that never scrolls carries a single null reference for all of it.
 /// </remarks>
 [DesignerCategory("Containers and layout")]
-public class Panel : OwnerDrawnControl, IScrollHost {
+public partial class Panel : OwnerDrawnControl, IScrollHost {
   /// <summary>Creates a panel.</summary>
   public Panel() => this.ChildSpacingCore = this.DefaultChildSpacing;
 
@@ -58,6 +69,16 @@ public class Panel : OwnerDrawnControl, IScrollHost {
 
   /// <summary>The <see cref="ChildSpacing"/> a new panel of this class starts with. Read by the constructor.</summary>
   protected virtual ContainerSpacing DefaultChildSpacing => ContainerSpacing.None;
+
+  /// <summary>
+  /// The order children stack and dock in: the last one is on top, and a filling child
+  /// takes what the others leave (<see cref="ContainerChildOrder.LastOnTop"/>, the default), or both as in Windows Forms
+  /// (<see cref="ContainerChildOrder.WindowsForms"/>), which converted containers use where it shows.
+  /// </summary>
+  public ContainerChildOrder ChildOrder {
+    get => this.ChildOrderCore;
+    set => this.ChildOrderCore = value;
+  }
 
   /// <summary>The Windows Forms default of 200×100.</summary>
   protected override Size DefaultSize => new(200, 100);

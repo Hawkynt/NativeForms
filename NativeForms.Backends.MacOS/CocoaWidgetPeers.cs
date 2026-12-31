@@ -24,7 +24,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// control.
 /// </para>
 /// </remarks>
-internal class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
+internal partial class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
   /// <summary>NSButtonType: switch 3, radio 4.</summary>
   private protected const nint _Switch = 3;
   private protected const nint _Radio = 4;
@@ -123,7 +123,7 @@ internal class CocoaCheckBoxPeer : CocoaControlPeer, ICheckBoxPeer {
 /// The keyboard, though, is the core's, as every widget's (<see cref="CocoaControlPeer.InterceptWidgetKey"/>): the arrows walk
 /// the core's group in tab order and Tab follows the core's order, in which only the checked button stops.
 /// </remarks>
-internal sealed class CocoaRadioButtonPeer() : CocoaCheckBoxPeer(_Radio), IRadioButtonPeer;
+internal sealed partial class CocoaRadioButtonPeer() : CocoaCheckBoxPeer(_Radio), IRadioButtonPeer;
 
 /// <summary>
 /// A caption frame: a real <c>NSBox</c>, filling a plain view that carries the control's own
@@ -147,7 +147,7 @@ internal sealed class CocoaRadioButtonPeer() : CocoaCheckBoxPeer(_Radio), IRadio
 /// drawn in the wrong half, which reads as a layout bug rather than a coordinate one.
 /// </para>
 /// </remarks>
-internal sealed class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
+internal sealed partial class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
   private nint _box;
 
   public CocoaGroupBoxPeer()
@@ -170,6 +170,7 @@ internal sealed class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
   /// <inheritdoc/>
   public override void Dispose() {
     _box = 0;
+    CocoaChildOrder.Forget(this.Handle);
     base.Dispose();
   }
 
@@ -209,6 +210,7 @@ internal sealed class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
     if (this.Handle == 0 || ViewOf(child) is not { } view)
       return;
 
+    CocoaChildOrder.Follow(this.Handle, this.Owner);
     CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("addSubview:"), view);
   }
 
@@ -253,7 +255,7 @@ internal sealed class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
 /// one reach the same answer by the same arithmetic rather than by coincidence.
 /// </para>
 /// </remarks>
-internal sealed unsafe class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPeer {
+internal sealed unsafe partial class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPeer {
   private static readonly nint _Link = CocoaRuntime.Constant("NSLinkAttributeName");
   private static readonly nint _Underline = CocoaRuntime.Constant("NSUnderlineStyleAttributeName");
   private static readonly nint _Foreground = CocoaRuntime.Constant("NSForegroundColorAttributeName");
@@ -324,14 +326,14 @@ internal sealed unsafe class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPe
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("textView:clickedOnLink:atIndex:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, byte>)&ClickedOnLink,
+        ClickedOnLinkPointer,
         "c@:@@Q");
 
     // "c@:": a field that is selectable but not editable refuses the keyboard, and a link takes it.
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("acceptsFirstResponder"),
-        (nint)(delegate* unmanaged<nint, nint, byte>)&AcceptsFirstResponder,
+        AcceptsFirstResponderPointer,
         "c@:");
 
     CocoaRuntime.objc_registerClassPair(created);
@@ -440,7 +442,7 @@ internal sealed unsafe class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPe
   /// <inheritdoc/>
   public override void Dispose() {
     if (this.Handle != 0)
-      _links.TryRemove(new(this.Handle, this));
+      ((ICollection<KeyValuePair<nint, CocoaLinkLabelPeer>>)_links).Remove(new(this.Handle, this));
 
     base.Dispose();
   }
@@ -453,7 +455,7 @@ internal sealed unsafe class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPe
 /// Both are therefore refused rather than inherited: a progress bar has no caption to set, and macOS
 /// has no disabled look for one.
 /// </remarks>
-internal sealed class CocoaProgressBarPeer : CocoaControlPeer, IProgressBarPeer {
+internal sealed partial class CocoaProgressBarPeer : CocoaControlPeer, IProgressBarPeer {
   public CocoaProgressBarPeer()
       : base(Create()) {
   }

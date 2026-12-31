@@ -19,7 +19,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// and released straight after, so later drawing on the surface shows on the next draw.
 /// </para>
 /// </remarks>
-internal sealed unsafe class CocoaBitmapSurface : IBitmapSurface {
+internal sealed unsafe partial class CocoaBitmapSurface : IBitmapSurface {
   // kCGImageAlphaNoneSkipFirst | kCGBitmapByteOrder32Little: one little-endian 0x??RRGGBB word per
   // pixel, the layout the core's ARGB integers have, with the alpha byte ignored.
   private const uint _Format = 6 | (2u << 12);

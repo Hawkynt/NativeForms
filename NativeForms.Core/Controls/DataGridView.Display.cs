@@ -455,7 +455,7 @@ public partial class DataGridView {
 
   /// <summary>What <see cref="HitTest"/> found at a point: the kind of place, and the row and column there (-1 where
   /// there is none) with the edges they start at.</summary>
-  public sealed class HitTestInfo : IEquatable<HitTestInfo> {
+  public sealed partial class HitTestInfo : IEquatable<HitTestInfo> {
     /// <summary>The result for a point on none of the grid's parts.</summary>
     public static readonly HitTestInfo Nowhere = new(DataGridViewHitTestType.None, -1, -1, -1, -1);
 

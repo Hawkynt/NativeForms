@@ -534,6 +534,18 @@ public enum LegendStyle : byte {
   Row,
 }
 
+/// <summary>In which order a legend lists the series.</summary>
+public enum LegendItemOrder : byte {
+  /// <summary>As they were added; the last one first where a stacked area or column or a pyramid is among them.</summary>
+  Auto,
+
+  /// <summary>As they were added.</summary>
+  SameAsSeriesOrder,
+
+  /// <summary>The last one first.</summary>
+  ReversedSeriesOrder,
+}
+
 /// <summary>The shape of a legend that is a table.</summary>
 public enum LegendTableStyle : byte {
   /// <summary>Tall at the left and right, wide at the top and bottom.</summary>

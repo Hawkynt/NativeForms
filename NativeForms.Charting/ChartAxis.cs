@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Globalization;
+using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Charting;
@@ -52,7 +53,7 @@ public partial class ChartAxis : ChartIntervalElement {
   public double PositionToValue(double position) => this.PixelPositionToValue(position * this.Extent / 100);
 
   /// <summary>The chart's size in the direction of the axis.</summary>
-  private int Extent => this.Chart is { } chart ? Math.Max(1, this.Layout.Edge is AxisEdge.Bottom or AxisEdge.Top ? chart.Width : chart.Height) : 1;
+  private int Extent => this.Chart is { } chart ? Math.Max(1, this.Layout.Edge is AxisEdge.Bottom or AxisEdge.Top ? chart.Extent.Width : chart.Extent.Height) : 1;
 
   internal double ValueAt(ChartRenderContext context, double pixel) {
     var plot = context.PlotArea;
@@ -78,6 +79,20 @@ public partial class ChartAxis : ChartIntervalElement {
     (_, ChartAxisType.Primary) => ChartAxisName.Y,
     _ => ChartAxisName.Y2,
   };
+
+  /// <summary>What code calls the axis; never shown. Which axis it is, as DataVisualization words it, until set.</summary>
+  [DesignerBrowsable(false)]
+  public string Name {
+    get => _name ?? this.AxisName switch {
+      ChartAxisName.X => "X axis",
+      ChartAxisName.Y => "Y (Value) axis",
+      ChartAxisName.X2 => "Secondary X axis",
+      _ => "Secondary Y (Value) axis",
+    };
+    set => _name = value;
+  }
+
+  private string? _name;
 
   /// <summary>The axis title; empty shows none.</summary>
   public string Title {

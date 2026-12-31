@@ -282,21 +282,31 @@ internal static unsafe class Win32VisualStyles {
   }
 
   /// <summary>
-  /// The major version of the ComCtl32 this process is bound to: 6 when its manifest asks for the
-  /// themed common controls, 5 otherwise.
+  /// The major version of the ComCtl32 this process is bound to: 6 when its manifest or
+  /// <see cref="Win32CommonControls"/> asks for the themed common controls, 5 otherwise. It is asked inside
+  /// that context, as the first answer is kept and the first thread to ask need not have a backend yet.
   /// </summary>
   internal static int ComCtlMajorVersion() {
     if (_comCtlMajor is { } known)
       return known;
 
+    var cookie = Win32CommonControls.Enter();
+    try {
+      return (_comCtlMajor = QueryComCtlMajorVersion()).Value;
+    } finally {
+      Win32CommonControls.Leave(cookie);
+    }
+  }
+
+  private static int QueryComCtlMajorVersion() {
     var module = NativeMethods.LoadLibraryW("comctl32.dll");
     var getVersion = module != 0 ? NativeMethods.GetProcAddress(module, "DllGetVersion") : 0;
     if (getVersion == 0)
-      return (_comCtlMajor = 5).Value;
+      return 5;
 
     var info = new NativeMethods.DLLVERSIONINFO { cbSize = (uint)sizeof(NativeMethods.DLLVERSIONINFO) };
     var result = ((delegate* unmanaged[Stdcall]<NativeMethods.DLLVERSIONINFO*, int>)getVersion)(&info);
-    return (_comCtlMajor = result >= 0 ? (int)info.dwMajorVersion : 5).Value;
+    return result >= 0 ? (int)info.dwMajorVersion : 5;
   }
 
   // --- The classic path -----------------------------------------------------------------------

@@ -20,7 +20,7 @@ namespace Hawkynt.NativeForms;
 /// if (result == TaskDialogButton.Yes) Save();
 /// </code>
 /// </example>
-public sealed class TaskDialog : ITaskDialogEvents {
+public sealed partial class TaskDialog : ITaskDialogEvents {
   private TaskDialogPage? _page;
   private TaskDialogButton? _result;
   private bool _raisedCreated;

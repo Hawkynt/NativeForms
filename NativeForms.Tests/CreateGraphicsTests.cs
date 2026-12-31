@@ -2,7 +2,9 @@ using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
+#if !NETFRAMEWORK // there for every file
 using Font = Hawkynt.NativeForms.Drawing.Font;
+#endif
 
 namespace Hawkynt.NativeForms.Tests;
 
@@ -13,7 +15,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// </summary>
 [TestFixture]
 [NonParallelizable]
-internal sealed class CreateGraphicsTests {
+internal sealed partial class CreateGraphicsTests {
   private static readonly Font _Font = new("Sans", 9);
 
   [SetUp]
@@ -26,7 +28,7 @@ internal sealed class CreateGraphicsTests {
   }
 
   /// <summary>A window surface as a backend that draws outside a paint hands it out.</summary>
-  private sealed class WindowSurface : IGraphics, IDisposable {
+  private sealed partial class WindowSurface : IGraphics, IDisposable {
     public readonly RecordingGraphics Recording = new();
     public bool Disposed;
 
@@ -226,7 +228,7 @@ internal sealed class CreateGraphicsTests {
   }
 
   /// <summary>A surface that only counts, so the allocation measured is the replay's own.</summary>
-  private sealed class NullGraphics : IGraphics {
+  private sealed partial class NullGraphics : IGraphics {
     public int Calls;
 
     public void FillRectangle(Color color, Rectangle bounds) => ++this.Calls;

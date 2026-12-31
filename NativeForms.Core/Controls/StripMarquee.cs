@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// at the shortest <see cref="ToolStripProgressBarItem.MarqueeAnimationSpeed"/> among them, and only
 /// while it is realized and one of them sweeps — a strip without a marquee never creates it.
 /// </summary>
-internal sealed class StripMarquee : IDisposable {
+internal sealed partial class StripMarquee : IDisposable {
   private readonly Control _host;
   private readonly ToolStripItemCollection _items;
   private Timer? _timer;

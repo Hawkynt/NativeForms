@@ -54,6 +54,10 @@ public partial class LinkLabel : Label {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Link;
 
+  internal override bool HasAccessiblePress => true;
+
+  internal override void PressAccessible() => this.ActivateFocusedLink();
+
   /// <summary>Link labels take the keyboard focus and join the tab order.</summary>
   protected override bool Focusable => true;
 
@@ -810,15 +814,22 @@ public partial class LinkLabel : Label {
         break;
 
       case Keys.Enter or Keys.Space:
-        var parts = this.Parts;
-        parts.FocusLink ??= this.NextLink(forward: true);
-        if (parts.FocusLink is { Enabled: true } link) {
-          this.OnLinkClicked(new(link));
+        if (this.ActivateFocusedLink())
           e.Handled = true;
-        }
 
         break;
     }
+  }
+
+  /// <summary>Raises the click of the focused link, else of the first enabled one; false when there is none.</summary>
+  private bool ActivateFocusedLink() {
+    var parts = this.Parts;
+    parts.FocusLink ??= this.NextLink(forward: true);
+    if (parts.FocusLink is not { Enabled: true } link)
+      return false;
+
+    this.OnLinkClicked(new(link));
+    return true;
   }
 
   /// <inheritdoc/>

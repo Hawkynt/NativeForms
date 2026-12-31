@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// <c>NSTerminateCancel</c> calls the log-out off; once it agreed, <c>applicationWillTerminate:</c> closes the forms, and
 /// AppKit then ends the process, so <see cref="Application.Run(Form)"/> does not return.
 /// </remarks>
-internal static unsafe class CocoaApplicationDelegate {
+internal static unsafe partial class CocoaApplicationDelegate {
   private const nint _TerminateCancel = 0;
   private const nint _TerminateNow = 1;
 
@@ -54,9 +54,9 @@ internal static unsafe class CocoaApplicationDelegate {
 
     // "Q@:@": answers an NSApplicationTerminateReply, takes self, _cmd and the application; "v@:@": the notification.
     CocoaRuntime.class_addMethod(created, CocoaRuntime.sel_registerName("applicationShouldTerminate:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint>)&ShouldTerminate, "Q@:@");
+        ShouldTerminatePointer, "Q@:@");
     CocoaRuntime.class_addMethod(created, CocoaRuntime.sel_registerName("applicationWillTerminate:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, void>)&WillTerminate, "v@:@");
+        WillTerminatePointer, "v@:@");
     CocoaRuntime.objc_registerClassPair(created);
 
     var allocated = CocoaRuntime.SendPointer(created, CocoaRuntime.sel_registerName("alloc"));

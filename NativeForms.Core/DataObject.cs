@@ -1,5 +1,7 @@
 using System.Collections.Specialized;
+#if NET9_0_OR_GREATER
 using System.Reflection.Metadata;
+#endif
 
 namespace Hawkynt.NativeForms;
 
@@ -7,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// The names of the clipboard and drag-and-drop formats, as WinForms' <c>DataFormats</c>: the same strings, so data
 /// another Windows Forms or NativeForms application placed under a name is found under it.
 /// </summary>
-public static class DataFormats {
+public static partial class DataFormats {
   /// <summary>Plain text.</summary>
   public const string Text = "Text";
 
@@ -84,7 +86,7 @@ public static class DataFormats {
   internal const string MetafileObject = "System.Drawing.Imaging.Metafile";
 
   /// <summary>A clipboard format: its name and its id, as WinForms' <c>DataFormats.Format</c>.</summary>
-  public class Format(string name, int id) {
+  public partial class Format(string name, int id) {
     /// <summary>The format's name, such as <see cref="Text"/>.</summary>
     public string Name { get; } = name;
 
@@ -261,28 +263,60 @@ public interface IDataObject {
   void SetData(string format, object data);
 
   /// <summary>The data in <paramref name="format"/>, also under the format's other names when <paramref name="autoConvert"/> is set.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   object? GetData(string format, bool autoConvert) => this.GetData(format);
+#else
+  object? GetData(string format, bool autoConvert);
+#endif
 
   /// <summary>The data stored under the full name of <paramref name="format"/>.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   object? GetData(Type format) => format is null ? null : this.GetData(format.FullName!);
+#else
+  object? GetData(Type format);
+#endif
 
   /// <summary>Whether data in <paramref name="format"/> is present, also under the format's other names when <paramref name="autoConvert"/> is set.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   bool GetDataPresent(string format, bool autoConvert) => this.GetDataPresent(format);
+#else
+  bool GetDataPresent(string format, bool autoConvert);
+#endif
 
   /// <summary>Whether data is stored under the full name of <paramref name="format"/>.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   bool GetDataPresent(Type format) => format is not null && this.GetDataPresent(format.FullName!);
+#else
+  bool GetDataPresent(Type format);
+#endif
 
   /// <summary>The formats present, with the names they also answer to when <paramref name="autoConvert"/> is set.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   string[] GetFormats(bool autoConvert) => this.GetFormats();
+#else
+  string[] GetFormats(bool autoConvert);
+#endif
 
   /// <summary>Stores <paramref name="data"/> under the full name of its type.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void SetData(object data) => this.SetData(data.GetType().FullName!, data);
+#else
+  void SetData(object data);
+#endif
 
   /// <summary>Stores <paramref name="data"/> under <paramref name="format"/>; with <paramref name="autoConvert"/> it also answers to the format's other names.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void SetData(string format, bool autoConvert, object data) => this.SetData(format, data);
+#else
+  void SetData(string format, bool autoConvert, object data);
+#endif
 
   /// <summary>Stores <paramref name="data"/> under the full name of <paramref name="format"/>.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void SetData(Type format, object data) => this.SetData(format.FullName!, data);
+#else
+  void SetData(Type format, object data);
+#endif
 }
 
 /// <summary>
@@ -299,8 +333,10 @@ public interface ITypedDataObject {
   /// <summary>The data stored under <paramref name="format"/> (or, with <paramref name="autoConvert"/>, its other names), when it is a <typeparamref name="T"/>.</summary>
   bool TryGetData<T>(string format, bool autoConvert, out T data);
 
+#if NET9_0_OR_GREATER
   /// <summary>The data stored under <paramref name="format"/>, when it is a <typeparamref name="T"/>; <paramref name="resolver"/> names the types a serialized value may hold.</summary>
   bool TryGetData<T>(string format, Func<TypeName, Type?> resolver, bool autoConvert, out T data);
+#endif
 }
 
 /// <summary>
@@ -314,7 +350,7 @@ public interface ITypedDataObject {
 /// The store follows Windows Forms' <c>DataStore</c> (dotnet/winforms, MIT; see THIRD-PARTY-NOTICE.WinForms.txt): the
 /// lookup by exact name and then by the other names, and <c>SetData(object)</c> under the type's full name.
 /// </remarks>
-public class DataObject : IDataObject, ITypedDataObject {
+public partial class DataObject : IDataObject, ITypedDataObject {
   private readonly List<(string Format, object Data, bool AutoConvert)> _entries = [];
 
   /// <summary>Creates an empty data object.</summary>
@@ -449,15 +485,21 @@ public class DataObject : IDataObject, ITypedDataObject {
   /// <summary>The data stored under <paramref name="format"/> (or, with <paramref name="autoConvert"/>, its other names), when it is a <typeparamref name="T"/>.</summary>
   public bool TryGetData<T>(string format, bool autoConvert, out T data) => this.TryGetDataCore(format, null, autoConvert, out data);
 
+#if NET9_0_OR_GREATER
   /// <summary>
   /// The data stored under <paramref name="format"/>, when it is a <typeparamref name="T"/>. The data is the object that
   /// was stored, never deserialized, so <paramref name="resolver"/> is not asked.
   /// </summary>
   public bool TryGetData<T>(string format, Func<TypeName, Type?> resolver, bool autoConvert, out T data)
       => this.TryGetDataCore(format, resolver, autoConvert, out data);
+#endif
 
   /// <summary>The lookup behind every <c>TryGetData</c>; a derived data object may answer from elsewhere.</summary>
+#if NET9_0_OR_GREATER
   protected virtual bool TryGetDataCore<T>(string format, Func<TypeName, Type?>? resolver, bool autoConvert, out T data)
+#else
+  protected virtual bool TryGetDataCore<T>(string format, Delegate? resolver, bool autoConvert, out T data)
+#endif
       => this.TryGetEntry(format, autoConvert, out data);
 
   /// <summary>Whether <see cref="DataFormats.WaveAudio"/> is held.</summary>
@@ -589,7 +631,7 @@ public class DataObject : IDataObject, ITypedDataObject {
 }
 
 /// <summary>Typed reads of any <see cref="IDataObject"/>, as WinForms' <c>DataObjectExtensions</c>.</summary>
-public static class DataObjectExtensions {
+public static partial class DataObjectExtensions {
   /// <summary>The data stored under the full name of <typeparamref name="T"/>, when it is a <typeparamref name="T"/>.</summary>
   public static bool TryGetData<T>(this IDataObject dataObject, out T data)
       => dataObject.TryGetData(typeof(T).FullName!, false, out data);
@@ -613,7 +655,9 @@ public static class DataObjectExtensions {
     return false;
   }
 
+#if NET9_0_OR_GREATER
   /// <summary>As <see cref="TryGetData{T}(IDataObject, string, bool, out T)"/>; the data is never deserialized, so <paramref name="resolver"/> is not asked.</summary>
   public static bool TryGetData<T>(this IDataObject dataObject, string format, Func<TypeName, Type?> resolver, bool autoConvert, out T data)
       => dataObject.TryGetData(format, autoConvert, out data);
+#endif
 }

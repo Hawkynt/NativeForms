@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms;
 /// the value while it is being edited. Owner-drawn by the ribbon, so it sizes to a small row and keeps
 /// working inside a collapsed group's flyout.
 /// </summary>
-public class RibbonSpinner : RibbonFieldItem {
+public partial class RibbonSpinner : RibbonFieldItem {
   private decimal _minimum;
   private decimal _maximum = 100m;
   private decimal _value;

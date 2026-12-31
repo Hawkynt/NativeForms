@@ -25,6 +25,7 @@ Main.Designer.cs | BorderColor | Adjusted | 3
 Main.Designer.cs | Button.UseVisualStyleBackColor | Adjusted | 3
 Main.Designer.cs | CS0234 | NeedsAttention | 3
 Main.Designer.cs | CheckBox.UseVisualStyleBackColor | Adjusted | 1
+Main.Designer.cs | Controls | Adjusted | 1
 Main.Designer.cs | CopyResult (ExtraBlack.ExtraBlackButton) | NeedsAttention | 1
 Main.Designer.cs | Dispose(bool) | Adjusted | 1
 Main.Designer.cs | FlatAppearance | Adjusted | 6

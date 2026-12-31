@@ -22,8 +22,10 @@ Control.Designer.cs | Form.FormBorderStyle | Convert | 1
 Control.Designer.cs | Form.Name | Same | 1
 Control.Designer.cs | Form.SizeGripStyle | Convert | 1
 Control.Designer.cs | Form.Text | Same | 1
+Control.Designer.cs | GroupBox | Adjusted | 4
 Control.Designer.cs | GroupBox.Location | Same | 4
 Control.Designer.cs | GroupBox.Name | Same | 4
+Control.Designer.cs | GroupBox.Padding | Same | 4
 Control.Designer.cs | GroupBox.Size | Same | 4
 Control.Designer.cs | GroupBox.TabIndex | Same | 4
 Control.Designer.cs | GroupBox.TabStop | Same | 4
@@ -134,6 +136,7 @@ Control.Designer.cs | this.grpBehaviorSettings | Mapped | 1
 Control.Designer.cs | this.grpBehaviorSettings.Controls.Add | Mapped | 4
 Control.Designer.cs | this.grpBehaviorSettings.Location | Mapped | 1
 Control.Designer.cs | this.grpBehaviorSettings.Name | Mapped | 1
+Control.Designer.cs | this.grpBehaviorSettings.Padding | Mapped | 1
 Control.Designer.cs | this.grpBehaviorSettings.PerformLayout | Mapped | 1
 Control.Designer.cs | this.grpBehaviorSettings.ResumeLayout | Mapped | 1
 Control.Designer.cs | this.grpBehaviorSettings.Size | Mapped | 1
@@ -145,6 +148,7 @@ Control.Designer.cs | this.grpCameraSettings | Mapped | 1
 Control.Designer.cs | this.grpCameraSettings.Controls.Add | Mapped | 12
 Control.Designer.cs | this.grpCameraSettings.Location | Mapped | 1
 Control.Designer.cs | this.grpCameraSettings.Name | Mapped | 1
+Control.Designer.cs | this.grpCameraSettings.Padding | Mapped | 1
 Control.Designer.cs | this.grpCameraSettings.PerformLayout | Mapped | 1
 Control.Designer.cs | this.grpCameraSettings.ResumeLayout | Mapped | 1
 Control.Designer.cs | this.grpCameraSettings.Size | Mapped | 1
@@ -156,6 +160,7 @@ Control.Designer.cs | this.grpObjectSettings | Mapped | 1
 Control.Designer.cs | this.grpObjectSettings.Controls.Add | Mapped | 21
 Control.Designer.cs | this.grpObjectSettings.Location | Mapped | 1
 Control.Designer.cs | this.grpObjectSettings.Name | Mapped | 1
+Control.Designer.cs | this.grpObjectSettings.Padding | Mapped | 1
 Control.Designer.cs | this.grpObjectSettings.PerformLayout | Mapped | 1
 Control.Designer.cs | this.grpObjectSettings.ResumeLayout | Mapped | 1
 Control.Designer.cs | this.grpObjectSettings.Size | Mapped | 1
@@ -167,6 +172,7 @@ Control.Designer.cs | this.grpShadingSettings | Mapped | 1
 Control.Designer.cs | this.grpShadingSettings.Controls.Add | Mapped | 7
 Control.Designer.cs | this.grpShadingSettings.Location | Mapped | 1
 Control.Designer.cs | this.grpShadingSettings.Name | Mapped | 1
+Control.Designer.cs | this.grpShadingSettings.Padding | Mapped | 1
 Control.Designer.cs | this.grpShadingSettings.PerformLayout | Mapped | 1
 Control.Designer.cs | this.grpShadingSettings.ResumeLayout | Mapped | 1
 Control.Designer.cs | this.grpShadingSettings.Size | Mapped | 1
@@ -440,9 +446,11 @@ Form1.Designer.cs | Form.MainMenuStrip | Same | 1
 Form1.Designer.cs | Form.Name | Same | 1
 Form1.Designer.cs | Form.SizeGripStyle | Convert | 1
 Form1.Designer.cs | Form.Text | Same | 1
+Form1.Designer.cs | MenuStrip | Adjusted | 1
 Form1.Designer.cs | MenuStrip.Dock | Convert | 1
 Form1.Designer.cs | MenuStrip.Location | Same | 1
 Form1.Designer.cs | MenuStrip.Name | Same | 1
+Form1.Designer.cs | MenuStrip.Padding | Same | 1
 Form1.Designer.cs | MenuStrip.Size | Same | 1
 Form1.Designer.cs | MenuStrip.TabIndex | Same | 1
 Form1.Designer.cs | MenuStrip.Text | Same | 1
@@ -484,6 +492,7 @@ Form1.Designer.cs | this.MenuStrip1.Dock | Mapped | 1
 Form1.Designer.cs | this.MenuStrip1.Items.AddRange | Mapped | 1
 Form1.Designer.cs | this.MenuStrip1.Location | Mapped | 1
 Form1.Designer.cs | this.MenuStrip1.Name | Mapped | 1
+Form1.Designer.cs | this.MenuStrip1.Padding | Mapped | 1
 Form1.Designer.cs | this.MenuStrip1.PerformLayout | Mapped | 1
 Form1.Designer.cs | this.MenuStrip1.ResumeLayout | Mapped | 1
 Form1.Designer.cs | this.MenuStrip1.Size | Mapped | 1
@@ -904,7 +913,6 @@ Viewport.cs | CS0019 | NeedsAttention | 1
 Viewport.cs | CS0103 | NeedsAttention | 24
 Viewport.cs | CS0246 | NeedsAttention | 4
 Viewport.cs | CS0572 | NeedsAttention | 6
-Viewport.cs | CS1061 | NeedsAttention | 2
 Viewport.cs | CS1503 | NeedsAttention | 2
 Viewport.cs | System.Windows.Forms | Adjusted | 1
 Viewport.vb | Me.KeyDown | Adjusted | 1
@@ -913,7 +921,4 @@ Viewport.vb | Me.Load | Adjusted | 1
 Viewport.vb | Viewport() | Adjusted | 1
 Viewport.vb | picViewport.MouseDown | Adjusted | 1
 Viewport.vb | picViewport.MouseUp | Adjusted | 1
-vportLayers.cs | Buffer | NeedsAttention | 4
-vportLayers.cs | DrawFrame | NeedsAttention | 3
 vportLayers.cs | System.Windows.Forms | Adjusted | 1
-vportLayers.cs | vportLayer | NeedsAttention | 1

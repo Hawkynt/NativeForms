@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// input ports on the left and output ports on the right, and optional body text below them. Positions
 /// and sizes are in graph units (logical pixels at 100 % zoom).
 /// </summary>
-public sealed class GraphNode {
+public sealed partial class GraphNode {
   /// <summary>Creates a node.</summary>
   /// <param name="id">A key the application chooses; <see cref="GraphNodeCollection.Find"/> looks nodes up by it.</param>
   /// <param name="title">The header caption.</param>
@@ -187,7 +187,7 @@ public sealed class GraphNode {
 }
 
 /// <summary>The nodes of a <see cref="GraphView"/>, in paint order (later nodes are drawn on top).</summary>
-public sealed class GraphNodeCollection : IReadOnlyList<GraphNode> {
+public sealed partial class GraphNodeCollection : IReadOnlyList<GraphNode> {
   private readonly GraphView _owner;
   private readonly List<GraphNode> _items = [];
   private Dictionary<string, GraphNode>? _byId;

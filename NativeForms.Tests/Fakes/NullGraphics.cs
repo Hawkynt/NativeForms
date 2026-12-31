@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.Tests.Fakes;
 /// the control's own paint path. Text measures with the same deterministic metrics as
 /// <see cref="RecordingGraphics"/>.
 /// </summary>
-internal sealed class NullGraphics : IGraphics {
+internal sealed partial class NullGraphics : IGraphics {
   public void FillRectangle(Color color, Rectangle bounds) { }
   public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1) { }
   public void FillEllipse(Color color, Rectangle bounds) { }

@@ -16,7 +16,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="DropDownItems"/> on demand; an item with such a handler offers its drop-down (submenu
 /// arrow included) even while it has no children yet.
 /// </remarks>
-public abstract class ToolStripDropDownItem : ToolStripItem {
+public abstract partial class ToolStripDropDownItem : ToolStripItem {
   private ToolStripDropDown? _dropDown;
   private ToolStripDropDownDirection _dropDownDirection = ToolStripDropDownDirection.Default;
 

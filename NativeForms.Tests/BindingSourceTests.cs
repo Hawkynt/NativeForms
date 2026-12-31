@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// without reflection.
 /// </summary>
 [TestFixture]
-internal sealed class BindingSourceTests {
+internal sealed partial class BindingSourceTests {
   private static List<BindablePerson> People() => [
     new() { Name = "Ada", Id = 1 },
     new() { Name = "Grace", Id = 2 },
@@ -18,7 +18,7 @@ internal sealed class BindingSourceTests {
   ];
 
   /// <summary>A view model whose list a source reaches through <see cref="BindingSource.DataMember"/>.</summary>
-  private sealed class Team : IBindableItem {
+  private sealed partial class Team : IBindableItem {
     public List<BindablePerson> Members { get; } = People();
 
     public Func<object?, object?>? FindMember(string memberName)

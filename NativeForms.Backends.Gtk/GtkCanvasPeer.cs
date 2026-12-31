@@ -19,7 +19,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// buffered and placed as soon as the widget exists. <see cref="GtkPopupPeer"/> derives from it,
 /// hosting the same canvas widget inside a popup top-level for the light-dismiss surface.
 /// </summary>
-internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer, IVirtualFileDragSourcePeer {
+internal partial class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer, IVirtualFileDragSourcePeer {
   private const int GdkEventMask =
       NativeMethods.GDK_BUTTON_PRESS_MASK
       | NativeMethods.GDK_BUTTON_RELEASE_MASK
@@ -72,6 +72,9 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   private protected override bool OffersKeys => false;
 
   /// <inheritdoc />
+  private protected override bool WearsTheme => false;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() {
     // A GtkFixed rather than a GtkDrawingArea: same "draw" signal, but it can also host native
     // children. GtkFixed is window-less by default, so give it its own GDK window (before
@@ -102,16 +105,16 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
       // The "draw" pair brackets our own painting with a cairo clip so no OnPaint can bleed
       // past the control's rectangle. The allocation clamp that confines the native children
       // is the shared one on GtkControlPeer.
-      Connect("draw", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnDraw, data);
-      ConnectAfter("draw", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnDrawAfter, data);
-      Connect("button-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnButtonPress, data);
-      Connect("button-release-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnButtonRelease, data);
-      Connect("motion-notify-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnMotion, data);
-      Connect("scroll-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnScroll, data);
-      Connect("leave-notify-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnLeave, data);
-      Connect("grab-broken-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnGrabBroken, data);
-      Connect("key-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPress, data);
-      Connect("key-release-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyRelease, data);
+      Connect("draw", OnDrawPointer, data);
+      ConnectAfter("draw", OnDrawAfterPointer, data);
+      Connect("button-press-event", OnButtonPressPointer, data);
+      Connect("button-release-event", OnButtonReleasePointer, data);
+      Connect("motion-notify-event", OnMotionPointer, data);
+      Connect("scroll-event", OnScrollPointer, data);
+      Connect("leave-notify-event", OnLeavePointer, data);
+      Connect("grab-broken-event", OnGrabBrokenPointer, data);
+      Connect("key-press-event", OnKeyPressPointer, data);
+      Connect("key-release-event", OnKeyReleasePointer, data);
     }
   }
 
@@ -264,10 +267,12 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
 
   /// <inheritdoc />
   public override void Dispose() {
-    GtkAccessibility.Detach(_widget, this.Owner);
+    var widget = _widget;
+    GtkAccessibility.Detach(widget, this.Owner);
     _graphics?.Dispose();
     _graphics = null;
     base.Dispose();
+    GtkAccessibility.DetachContainer(widget);
   }
 
   private void RaiseMouseDown(MouseButtons button, int x, int y, KeyModifiers modifiers, int clicks = 1)

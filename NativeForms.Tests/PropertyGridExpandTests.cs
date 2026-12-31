@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// of the toolkit's value types, a generated or hand-written description, or the value's own descriptors.
 /// </summary>
 [TestFixture]
-internal sealed class PropertyGridExpandTests {
+internal sealed partial class PropertyGridExpandTests {
   // The headless theme: rows are 22 px. One category header is line 0, the first row line 1.
   private const int _Line = 22;
 
@@ -59,7 +59,7 @@ internal sealed class PropertyGridExpandTests {
     Right = 2,
   }
 
-  private sealed class Pen : IBindableItem {
+  private sealed partial class Pen : IBindableItem {
     private static readonly BindableMember[] _Members = [
       BindableMember.Create<Pen, int>("Width", static p => p.Width, static (p, v) => p.Width = v, displayName: "Line width"),
       BindableMember.Create<Pen, Shade>("Shade", static p => p.Shade, static (p, v) => p.Shade = v),

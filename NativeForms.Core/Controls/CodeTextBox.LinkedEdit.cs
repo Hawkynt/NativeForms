@@ -432,7 +432,7 @@ public partial class CodeTextBox {
         continue;
       }
 
-      var value = number == 0 ? string.Empty : defaults.GetValueOrDefault(number, text);
+      var value = number == 0 ? string.Empty : defaults.GetValueOrDefault(number, text) ?? text;
       stops.Add(new(number, result.Length, value.Length));
       result.Append(value);
     }

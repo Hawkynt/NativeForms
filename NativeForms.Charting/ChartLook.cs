@@ -181,15 +181,30 @@ internal sealed class ChartLook {
   public int? BorderWidth, MarkerSize, MarkerBorderWidth, MarkerStep, LabelAngle, LabelBorderWidth, ShadowOffset;
   public ChartLineStyle? BorderDash, LabelBorderDash;
   public Font? Font;
-  public string? LabelFormat, Label, AxisLabel;
+  public string? LabelFormat, Label, AxisLabel, MarkerImage;
+  public Color? MarkerImageTransparent;
+  public ChartBackImage? Image;
+  public ChartSmartLabelStyle? SmartLabels;
+  public EmptyPointHolder? Empty;
+
+  public ChartBackImage OwnImage => this.Image ??= new();
+
   public ChartBarDrawingStyle? Drawing;
   public ChartLabelPlacement? LabelPlacement;
   public ChartPieLabelStyle? PieLabels;
   public bool? Exploded;
   public ChartCustomProperties? Custom;
 
+  public ChartLook Clone() {
+    var copy = (ChartLook)this.MemberwiseClone();
+    copy.Custom = this.Custom?.Clone();
+    if (this.Image is { } image)
+      copy.Image = new() { Name = image.Name, Transparent = image.Transparent, Wrap = image.Wrap, Alignment = image.Alignment };
+    return copy;
+  }
+
   /// <summary>Whether a surface is more than one colour.</summary>
-  public bool FillsPlain => this.Gradient is null or ChartGradientStyle.None && this.Hatch is null or ChartHatchStyle.None;
+  public bool FillsPlain => this.Image is null && this.Gradient is null or ChartGradientStyle.None && this.Hatch is null or ChartHatchStyle.None;
 }
 
 /// <summary>Paints the shapes of points in the look of their series and themselves. Nothing here allocates.</summary>
@@ -214,6 +229,8 @@ internal static class PointPainter {
     } else
       SurfacePainter.Fill(g, box, color, point.BackGradientStyle, point.BackSecondaryColor);
 
+    if (point.HasBackImage)
+      ImagePainter.Fill(g, context.Chart, box, point.BackImage, point.BackImageTransparentColor, point.BackImageWrapMode, point.BackImageAlignment);
     Shade(g, box, point.DrawingStyle, !context.IsHorizontal);
     if (!point.BorderColor.IsEmpty)
       Frame(g, context, box, point.BorderColor, point.BorderWidth, point.BorderDashStyle);
@@ -312,12 +329,13 @@ internal static class PointPainter {
       return;
     }
 
-    if ((point?.BackHatchStyle ?? series.BackHatchStyle) is not ChartHatchStyle.None) {
+    if ((point?.BackHatchStyle ?? series.BackHatchStyle) is not ChartHatchStyle.None)
       Hatch(g, corners, color, point, series);
-      return;
-    }
-
-    SurfacePainter.FillPolygon(g, corners, color, point?.BackGradientStyle ?? series.BackGradientStyle, point?.BackSecondaryColor ?? series.BackSecondaryColor);
+    else
+      SurfacePainter.FillPolygon(g, corners, color, point?.BackGradientStyle ?? series.BackGradientStyle, point?.BackSecondaryColor ?? series.BackSecondaryColor);
+    if (point?.HasBackImage ?? series.Look?.Image is not null)
+      ImagePainter.FillPolygon(g, series.Chart, corners, point?.BackImage ?? series.BackImage, point?.BackImageTransparentColor ?? series.BackImageTransparentColor,
+        point?.BackImageWrapMode ?? series.BackImageWrapMode, point?.BackImageAlignment ?? series.BackImageAlignment);
   }
 
   /// <summary>Whether <see cref="Polygon"/> fills in one colour.</summary>

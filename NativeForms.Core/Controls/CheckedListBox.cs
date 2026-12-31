@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms;
 /// <param name="index">The index of the item about to change.</param>
 /// <param name="newCheckValue">The state the item is about to take.</param>
 /// <param name="currentValue">The item's state right now.</param>
-public sealed class ItemCheckEventArgs(int index, CheckState newCheckValue, CheckState currentValue) : EventArgs {
+public sealed partial class ItemCheckEventArgs(int index, CheckState newCheckValue, CheckState currentValue) : EventArgs {
   /// <summary>The index of the item about to change.</summary>
   public int Index { get; } = index;
 
@@ -34,7 +34,7 @@ public sealed class ItemCheckEventArgs(int index, CheckState newCheckValue, Chec
 /// selected rows, and every flip is announced through the vetoable <see cref="ItemCheck"/> event.
 /// </summary>
 [DesignerCategory("Data and visualization")]
-public class CheckedListBox : ListBox {
+public partial class CheckedListBox : ListBox {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.List;
 
@@ -249,7 +249,7 @@ public class CheckedListBox : ListBox {
   /// The checked row indices of a <see cref="CheckedListBox"/>, sorted ascending, as WinForms'
   /// <c>CheckedListBox.CheckedIndexCollection</c>: a live, read-only view over the check states.
   /// </summary>
-  public sealed class CheckedIndexCollection : IReadOnlyList<int>, ICollection {
+  public sealed partial class CheckedIndexCollection : IReadOnlyList<int>, ICollection {
     private readonly CheckedListBox _owner;
 
     internal CheckedIndexCollection(CheckedListBox owner) => _owner = owner;
@@ -323,7 +323,7 @@ public class CheckedListBox : ListBox {
   /// The checked items of a <see cref="CheckedListBox"/>, in index order, as WinForms'
   /// <c>CheckedListBox.CheckedItemCollection</c>: a live, read-only view; assigning through the indexer throws.
   /// </summary>
-  public sealed class CheckedItemCollection : IReadOnlyList<object?>, ICollection {
+  public sealed partial class CheckedItemCollection : IReadOnlyList<object?>, ICollection {
     private readonly CheckedListBox _owner;
 
     internal CheckedItemCollection(CheckedListBox owner) => _owner = owner;
@@ -386,7 +386,7 @@ public class CheckedListBox : ListBox {
 /// The Windows Forms <c>CheckedListBox.ObjectCollection.Add</c> overloads on a <see cref="CheckedListBox"/>'s
 /// <see cref="ListControl.Items"/>: an item added with its check state.
 /// </summary>
-public static class CheckedListBoxItemsExtensions {
+public static partial class CheckedListBoxItemsExtensions {
   extension(ObservableList<object?> items) {
     /// <summary>Adds <paramref name="item"/> checked or not and returns its index.</summary>
     /// <exception cref="InvalidOperationException">The list is not a <see cref="CheckedListBox"/>'s items.</exception>

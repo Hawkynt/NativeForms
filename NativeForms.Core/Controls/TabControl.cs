@@ -24,7 +24,7 @@ namespace Hawkynt.NativeForms;
 /// come from the most recent arrangement, which every paint and layout pass refreshes.
 /// </remarks>
 [DesignerCategory("Containers and layout")]
-public class TabControl : OwnerDrawnControl {
+public partial class TabControl : OwnerDrawnControl {
   /// <summary>The Windows Forms default of 200×100.</summary>
   protected override Size DefaultSize => new(200, 100);
 
@@ -85,7 +85,7 @@ public class TabControl : OwnerDrawnControl {
   /// The settings and handlers most tab controls never touch, allocated on first use so a plain tab
   /// control pays one reference for all of them.
   /// </summary>
-  private sealed class Extras {
+  private sealed partial class Extras {
     public TabAppearance Appearance;
     public TabDrawMode DrawMode;
     public TabSizeMode SizeMode;
@@ -1233,7 +1233,7 @@ public class TabControl : OwnerDrawnControl {
 /// tab control (realizing it immediately when the control is live); removing it tears its peer tree
 /// down and hands the selection to a neighboring page.
 /// </summary>
-public sealed class TabPageCollection : IReadOnlyList<TabPage> {
+public sealed partial class TabPageCollection : IReadOnlyList<TabPage> {
   private readonly TabControl _owner;
   private readonly List<TabPage> _pages = [];
 

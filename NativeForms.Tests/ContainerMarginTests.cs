@@ -21,7 +21,7 @@ internal sealed class ContainerMarginTests {
       var at = line.IndexOf(" => ", StringComparison.Ordinal);
       var (layout, expected) = (line[..at], line[(at + 4)..]);
       // Windows Forms hides a status panel that reaches under the size grip, and keeps a pixel of one with no height left.
-      if (Differs(layout) || layout.StartsWith("status", StringComparison.Ordinal) && (expected.Contains("| None", StringComparison.Ordinal) || expected.EndsWith(",1", StringComparison.Ordinal)))
+      if (layout.StartsWith("status", StringComparison.Ordinal) && (expected.Contains("| None", StringComparison.Ordinal) || expected.EndsWith(",1", StringComparison.Ordinal)))
         continue;
 
       ++count;
@@ -32,16 +32,6 @@ internal sealed class ContainerMarginTests {
 
     Assert.That(count, Is.GreaterThan(180));
     Assert.That(different, Is.Empty, $"{different.Count} of {count}:\n{string.Join("\n", different.Take(12))}");
-  }
-
-  /// <summary>What the toolkit still lays out in its own way.</summary>
-  private static bool Differs(string layout) {
-    var parts = layout.Split(" | ");
-    var (head, docks) = (Fields(parts[0]), parts[1..].Select(p => Fields(p).GetValueOrDefault("dock")).ToArray());
-    if (head.ContainsKey("tool") || head.ContainsKey("menu") || head.ContainsKey("status"))
-      return false;
-
-    return docks.Contains("Fill") && docks.Count(d => d is not null) > 1;
   }
 
   [Test]
@@ -199,9 +189,9 @@ internal sealed class ContainerMarginTests {
     var outer = new Panel { Size = new(600, 500) };
     Control container = parts[0].Split(' ')[0] switch {
       "flow" => new FlowLayoutPanel { ChildSpacing = ContainerSpacing.WindowsForms },
-      "group" => new GroupBox { Text = head.ContainsKey("untitled") ? "" : "Ag", ChildSpacing = ContainerSpacing.WindowsForms, Padding = new(3) },
-      "user" => new UserControl { ChildSpacing = ContainerSpacing.WindowsForms },
-      _ => new Panel { ChildSpacing = ContainerSpacing.WindowsForms },
+      "group" => new GroupBox { Text = head.ContainsKey("untitled") ? "" : "Ag", ChildSpacing = ContainerSpacing.WindowsForms, ChildOrder = ContainerChildOrder.WindowsForms, Padding = new(3) },
+      "user" => new UserControl { ChildSpacing = ContainerSpacing.WindowsForms, ChildOrder = ContainerChildOrder.WindowsForms },
+      _ => new Panel { ChildSpacing = ContainerSpacing.WindowsForms, ChildOrder = ContainerChildOrder.WindowsForms },
     };
     outer.Controls.Add(container);
     container.SuspendLayout();

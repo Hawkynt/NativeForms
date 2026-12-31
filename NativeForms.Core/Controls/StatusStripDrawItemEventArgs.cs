@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms;
 /// What a <see cref="StatusStrip.DrawItem"/> handler paints: one <see cref="ToolStripStatusLabel.OwnerDraw"/> panel. The
 /// strip hands the same instance to every panel of every paint, so a handler must not keep it.
 /// </summary>
-public class StatusStripDrawItemEventArgs : DrawItemEventArgs {
+public partial class StatusStripDrawItemEventArgs : DrawItemEventArgs {
   internal StatusStripDrawItemEventArgs() { }
 
   /// <summary>The arguments of a panel painted by hand, in the theme's text colour on the field background.</summary>

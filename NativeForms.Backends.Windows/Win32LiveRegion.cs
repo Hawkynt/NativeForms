@@ -33,7 +33,7 @@ internal static unsafe partial class Win32LiveRegion {
 
       // IAccPropServices::SetHwndProp(hwnd, idObject, idChild, idProp, var) — slot 6 (3 IUnknown,
       // SetPropValue, SetPropServer, ClearProps). The GUID and the VARIANT go by value.
-      var setHwndProp = (delegate* unmanaged<nint, nint, uint, uint, Guid, NativeMethods.VARIANT, int>)(*(void***)services)[6];
+      var setHwndProp = (delegate* unmanaged[Stdcall]<nint, nint, uint, uint, Guid, NativeMethods.VARIANT, int>)(*(void***)services)[6];
       setHwndProp(services, hwnd, unchecked((uint)NativeMethods.OBJID_CLIENT), CHILDID_SELF, LiveSetting_Property_GUID, value);
     }
 

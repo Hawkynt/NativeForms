@@ -65,7 +65,7 @@ internal sealed class GradeEventArgs : EventArgs;
 /// at the call rather than rendering blank rows.
 /// </summary>
 [TestFixture]
-internal sealed class BindableMemberGeneratorTests {
+internal sealed partial class BindableMemberGeneratorTests {
   private static readonly BindablePerson[] _People =
   [
       new() { Name = "Ada", Id = 1, Nickname = "A" },
@@ -263,7 +263,7 @@ internal sealed class BindableMemberGeneratorTests {
     });
   }
 
-  private sealed class HandWritten : IBindableItem {
+  private sealed partial class HandWritten : IBindableItem {
     public Func<object?, object?>? FindMember(string memberName) => memberName == "Value" ? static _ => 42 : null;
   }
 }

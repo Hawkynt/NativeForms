@@ -49,7 +49,7 @@ internal sealed class GtkPrintingTests {
 
     try {
       var pdf = Inflated(File.ReadAllBytes(path));
-      var boxes = Regex.Matches(pdf, @"/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]")
+      var boxes = Regex.Matches(pdf, @"/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]").Cast<Match>()
           .Select(static m => (Width: (int)Math.Round(double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)),
                                Height: (int)Math.Round(double.Parse(m.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture))))
           .ToList();
@@ -83,7 +83,7 @@ internal sealed class GtkPrintingTests {
         break;
 
       try {
-        using var input = new ZLibStream(new MemoryStream(pdf, start, end - start), CompressionMode.Decompress);
+        using var input = Zlib.Open(new MemoryStream(pdf, start, end - start));
         using var output = new MemoryStream();
         input.CopyTo(output);
         text.Append('\n').Append(Encoding.Latin1.GetString(output.ToArray()));

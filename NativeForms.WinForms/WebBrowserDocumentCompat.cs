@@ -33,7 +33,7 @@ public static class WebBrowserDocumentCompat {
         if (value is null)
           return;
 
-        using var reader = new StreamReader(value, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, leaveOpen: true);
+        using var reader = new StreamReader(value, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, bufferSize: 1024, leaveOpen: true);
         view.NavigateToString(reader.ReadToEnd());
       }
     }

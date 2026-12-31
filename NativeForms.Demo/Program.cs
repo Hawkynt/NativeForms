@@ -103,18 +103,22 @@ if (shooting) {
 if (measureStartup)
   Console.WriteLine($"  phase backends-registered: {startup.Elapsed.TotalMilliseconds:F1} ms");
 
-// --a11y-tree FILE --a11y-case NAME writes the NSAccessibility tree of one accessibility test case
-// shown as the only window, then exits (macOS only; see the gallery variant below).
-var caseIndex = Array.IndexOf(args, "--a11y-case");
-var treeIndex = Array.IndexOf(args, "--a11y-tree");
-if (caseIndex >= 0 && caseIndex + 1 < args.Length && treeIndex >= 0 && treeIndex + 1 < args.Length)
-  return AccessibilityTree.DumpCase(args[caseIndex + 1], args[treeIndex + 1]);
+// --a11y-show NAME shows a window for an accessibility client in another process; AccessibilityTreeTests is that client on macOS.
+var showIndex = Array.IndexOf(args, "--a11y-show");
+if (showIndex >= 0 && showIndex + 1 < args.Length)
+  return AccessibilityTree.Show(args[showIndex + 1]);
 
 // --runtime-check FILE uses the backend's runtime services from a running window and writes what works,
 // then exits. CocoaRuntimeServicesTests starts it on macOS.
 var runtimeIndex = Array.IndexOf(args, "--runtime-check");
 if (runtimeIndex >= 0 && runtimeIndex + 1 < args.Length)
   return RuntimeCheck.Run(args[runtimeIndex + 1]);
+
+// --sibling-order FILE CONTAINER ORDER writes which of a container's overlapping children are on top, then
+// exits. SiblingOrderTests starts it.
+var orderIndex = Array.IndexOf(args, "--sibling-order");
+if (orderIndex >= 0 && orderIndex + 3 < args.Length)
+  return SiblingOrder.Run(args[orderIndex + 1], args[orderIndex + 2], Enum.Parse<ContainerChildOrder>(args[orderIndex + 3]));
 
 // --measure-startup-minimal isolates the toolkit's cold floor from the gallery's construction cost:
 // a bare one-label window instead of the whole tabbed showcase.
@@ -123,12 +127,6 @@ Form form = minimalStartup
     : new MainForm();
 if (!minimalStartup)
   Autopilot.Attach((MainForm)form);
-
-// --a11y-tree FILE writes the NSAccessibility tree of every gallery page, then exits. macOS only:
-// AccessibilityTreeTests starts it there, because AppKit answers only on the main thread and a test
-// runner's thread is not that.
-if (!minimalStartup && treeIndex >= 0 && treeIndex + 1 < args.Length)
-  return AccessibilityTree.Dump((MainForm)form, args[treeIndex + 1]);
 
 // --page N opens the gallery on its Nth tab — a still frame for a real screen grab, which (unlike the
 // in-process shot) shows stock controls exactly as the desktop composes them.

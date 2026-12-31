@@ -20,7 +20,7 @@ namespace Hawkynt.NativeForms;
 /// </code>
 /// </example>
 [DesignerBrowsable(false)]
-public class UserControl : Panel, IContainerControl {
+public partial class UserControl : Panel, IContainerControl {
   /// <summary>The Windows Forms default of 150×150 — what a user control whose designer sets no size shows at.</summary>
   protected override Size DefaultSize => new(150, 150);
 

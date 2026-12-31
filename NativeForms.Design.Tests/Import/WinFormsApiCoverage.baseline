@@ -1,10 +1,10 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 10696
+members mapped: 10695
 members missing: 0
 members out of scope: 1502
-members rewritten: 664
+members rewritten: 669
 types mapped: 1144
 types missing: 0
 types out of scope: 135

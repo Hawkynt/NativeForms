@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// The installed keyboard input languages (<see cref="InputLanguage.InstalledInputLanguages"/>), read-only, with the
 /// queries of <c>System.Windows.Forms.InputLanguageCollection</c>.
 /// </summary>
-public sealed class InputLanguageCollection : IReadOnlyList<InputLanguage> {
+public sealed partial class InputLanguageCollection : IReadOnlyList<InputLanguage> {
   private readonly InputLanguage[] _languages;
 
   internal InputLanguageCollection(InputLanguage[] languages) => _languages = languages;

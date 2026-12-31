@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// <see cref="TextImageRelation"/>; <see cref="TextImageRelation.Overlay"/> renders as image-left, and
 /// the image alignment has no GTK mapping and is not rendered.
 /// </summary>
-internal sealed class GtkButtonPeer : GtkControlPeer, IButtonPeer {
+internal sealed partial class GtkButtonPeer : GtkControlPeer, IButtonPeer {
   private GtkImage? _image;
   private TextImageRelation _relation;
   private bool _isDefault;
@@ -78,6 +78,9 @@ internal sealed class GtkButtonPeer : GtkControlPeer, IButtonPeer {
   private protected override bool ClicksOnSpace => true;
 
   /// <inheritdoc />
+  private protected override bool ShowsBackColor => false;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() {
     var button = NativeMethods.gtk_button_new_with_label(_text);
     ApplyFit(button);
@@ -108,7 +111,7 @@ internal sealed class GtkButtonPeer : GtkControlPeer, IButtonPeer {
 
     var data = this.PinSelf();
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnClicked;
+      var callback = OnClickedPointer;
       NativeMethods.g_signal_connect_data(_widget, "clicked", callback, data, 0, 0);
     }
 

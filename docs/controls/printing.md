@@ -96,7 +96,7 @@ A window around a `PrintPreviewControl`, with a bar to print, zoom (Auto and 500
 
 ## Notes
 
-- **One drawing, every target.** The core runs the document and records each page's `IGraphics` calls in a `PageRecording`; the preview replays a recording at its zoom, and a print job replays it onto the printer at the printer's resolution. Replaying allocates nothing, so scrolling and zooming the preview stay off the allocation path.
+- **One drawing, every target.** The core runs the document and records each page's `IGraphics` calls in a `PageRecording`; the preview replays a recording at its zoom, and a print job replays it onto the printer at the printer's resolution. Turned text, paths, path clips and pattern fills are kept as such. Replaying allocates nothing, so scrolling and zooming the preview stay off the allocation path.
 - **Per backend.** Win32 replays onto a printer DC with `Win32Graphics` at the printer's `LOGPIXELSX`, moved by its unprintable offset, and calls `ResetDCW` when a page changes the layout. GTK collects the pages and runs a `GtkPrintOperation` over them, playing each onto the operation's Cairo context with `GtkGraphics`; print to file exports a PDF. macOS draws the pages into a PDF with `CocoaGraphics` and prints it with an `NSPrintOperation`, or writes it to the file. Details in [backends.md](../backends.md#printing).
 - **No printing, no job.** Where a backend has no printing (`IPlatformBackend.Printing` is `null`) the dialogs answer `Cancel` and `Print()` throws `InvalidPrinterException`.
 - **The designer** offers `PrintDocument`, `PrintDialog` and `PageSetupDialog` in the component tray and `PrintPreviewControl` under *Data and visualization*. `PrintPreviewDialog` is a window and, like `Form`, is created in code.

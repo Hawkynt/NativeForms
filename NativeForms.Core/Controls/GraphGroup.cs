@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="GraphNode.Group"/> it is (and behind its child groups), which collapses into a single box —
 /// edges to its members then end at that box.
 /// </summary>
-public sealed class GraphGroup {
+public sealed partial class GraphGroup {
   /// <summary>Creates a group.</summary>
   /// <param name="id">A key the application chooses.</param>
   /// <param name="title">The caption drawn in the frame's header.</param>
@@ -118,7 +118,7 @@ public sealed class GraphGroup {
 }
 
 /// <summary>The groups of a <see cref="GraphView"/>.</summary>
-public sealed class GraphGroupCollection : IReadOnlyList<GraphGroup> {
+public sealed partial class GraphGroupCollection : IReadOnlyList<GraphGroup> {
   private readonly GraphView _owner;
   private readonly List<GraphGroup> _items = [];
 

@@ -42,7 +42,7 @@ public sealed class BoxPlotRenderer : ShapeRenderer {
     if (options.BoxPlotSeries.Length == 0 || series.Chart is not { } chart)
       return;
 
-    var names = options.BoxPlotSeries.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    var names = TrimmedSplit.Split(options.BoxPlotSeries, ';');
     for (var i = 0; i < names.Length; ++i) {
       // "Series:Y2" names one of its values.
       var colon = names[i].LastIndexOf(":Y", StringComparison.OrdinalIgnoreCase);

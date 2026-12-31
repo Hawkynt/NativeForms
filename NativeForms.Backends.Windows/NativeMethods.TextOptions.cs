@@ -115,7 +115,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The <see cref="EN_REQUESTRESIZE"/> payload: the rectangle the content needs.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct REQRESIZE {
+  internal partial struct REQRESIZE {
     /// <summary>The common notification header.</summary>
     public NMHDR nmhdr;
 
@@ -125,7 +125,7 @@ internal static partial class NativeMethods {
 
   /// <summary>The <see cref="EN_PROTECTED"/> payload: the message that would change protected text.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct ENPROTECTED {
+  internal partial struct ENPROTECTED {
     /// <summary>The common notification header.</summary>
     public NMHDR nmhdr;
 

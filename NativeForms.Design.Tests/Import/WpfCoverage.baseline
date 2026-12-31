@@ -1,15 +1,15 @@
 # The WPF import coverage ratchet (#480), checked by WpfMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or out of scope.
-elements mapped: 11
-elements not mapped: 307
+elements mapped: 14
+elements not mapped: 305
 elements out of scope: 73
-elements partial: 30
+elements partial: 29
 markup extensions not mapped: 17
-members mapped: 42
-members not mapped: 1948
+members mapped: 59
+members not mapped: 1929
 members out of scope: 340
-members partial: 9
+members partial: 11
 value converters not mapped: 7
 
 member AccessText.Background: not mapped
@@ -143,7 +143,6 @@ member BooleanKeyFrame.KeyTime: not mapped
 member BooleanKeyFrame.Value: not mapped
 member Border.Background: not mapped
 member Border.BorderBrush: not mapped
-member Border.BorderThickness: not mapped
 member Border.CornerRadius: not mapped
 member BounceEase.Bounces: not mapped
 member BounceEase.Bounciness: not mapped
@@ -187,8 +186,6 @@ member Calendar.SelectedDates: not mapped
 member Calendar.SelectedDatesChanged: not mapped
 member Calendar.SelectionMode: not mapped
 member Calendar.SelectionModeChanged: not mapped
-member Canvas.Bottom: not mapped
-member Canvas.Right: not mapped
 member CharAnimationUsingKeyFrames.KeyFrames: not mapped
 member CharKeyFrame.KeyTime: not mapped
 member CharKeyFrame.Value: not mapped
@@ -558,8 +555,6 @@ member DecimalAnimationUsingKeyFrames.KeyFrames: not mapped
 member DecimalKeyFrame.KeyTime: not mapped
 member DecimalKeyFrame.Value: not mapped
 member DefinitionBase.SharedSizeGroup: not mapped
-member DockPanel.Dock: not mapped
-member DockPanel.LastChildFill: not mapped
 member DocumentPageView.DocumentPaginator: not mapped
 member DocumentPageView.PageConnected: not mapped
 member DocumentPageView.PageDisconnected: not mapped
@@ -764,16 +759,11 @@ member FrameworkElement.DataContextChanged: not mapped
 member FrameworkElement.FlowDirection: not mapped
 member FrameworkElement.FocusVisualStyle: not mapped
 member FrameworkElement.ForceCursor: not mapped
-member FrameworkElement.HorizontalAlignment: partial
 member FrameworkElement.Initialized: not mapped
 member FrameworkElement.InputScope: not mapped
 member FrameworkElement.Language: not mapped
 member FrameworkElement.LayoutTransform: not mapped
 member FrameworkElement.Loaded: not mapped
-member FrameworkElement.MaxHeight: not mapped
-member FrameworkElement.MaxWidth: not mapped
-member FrameworkElement.MinHeight: not mapped
-member FrameworkElement.MinWidth: not mapped
 member FrameworkElement.OverridesDefaultStyle: not mapped
 member FrameworkElement.RequestBringIntoView: not mapped
 member FrameworkElement.Resources: not mapped
@@ -787,7 +777,6 @@ member FrameworkElement.ToolTipClosing: not mapped
 member FrameworkElement.ToolTipOpening: not mapped
 member FrameworkElement.Triggers: not mapped
 member FrameworkElement.Unloaded: not mapped
-member FrameworkElement.VerticalAlignment: partial
 member FrameworkTemplate.Resources: not mapped
 member FrameworkTemplate.Template: not mapped
 member FrameworkTemplate.VisualTree: not mapped
@@ -806,7 +795,6 @@ member GradientBrush.SpreadMethod: not mapped
 member GradientStop.Color: not mapped
 member GradientStop.Offset: not mapped
 member Grid.IsSharedSizeScope: not mapped
-member Grid.ShowGridLines: not mapped
 member GridSplitter.DragIncrement: not mapped
 member GridSplitter.KeyboardIncrement: not mapped
 member GridSplitter.PreviewStyle: not mapped
@@ -1147,7 +1135,6 @@ member Page.WindowTitle: not mapped
 member Page.WindowWidth: not mapped
 member Panel.Background: not mapped
 member Panel.IsItemsHost: not mapped
-member Panel.ZIndex: not mapped
 member Paragraph.Inlines: not mapped
 member Paragraph.KeepTogether: not mapped
 member Paragraph.KeepWithNext: not mapped
@@ -1287,13 +1274,13 @@ member ScrollContentPresenter.CanHorizontallyScroll: not mapped
 member ScrollContentPresenter.CanVerticallyScroll: not mapped
 member ScrollContentPresenter.ScrollOwner: not mapped
 member ScrollViewer.CanContentScroll: not mapped
-member ScrollViewer.HorizontalScrollBarVisibility: not mapped
+member ScrollViewer.HorizontalScrollBarVisibility: partial
 member ScrollViewer.IsDeferredScrollingEnabled: not mapped
 member ScrollViewer.PanningDeceleration: not mapped
 member ScrollViewer.PanningMode: not mapped
 member ScrollViewer.PanningRatio: not mapped
 member ScrollViewer.ScrollChanged: not mapped
-member ScrollViewer.VerticalScrollBarVisibility: not mapped
+member ScrollViewer.VerticalScrollBarVisibility: partial
 member Section.Blocks: not mapped
 member Section.HasTrailingParagraphBreakOnPaste: not mapped
 member SeekStoryboard.Offset: not mapped
@@ -1798,9 +1785,6 @@ member UIElement.TouchLeave: not mapped
 member UIElement.TouchMove: not mapped
 member UIElement.TouchUp: not mapped
 member UIElement.Uid: not mapped
-member UniformGrid.Columns: not mapped
-member UniformGrid.FirstColumn: not mapped
-member UniformGrid.Rows: not mapped
 member Validation.Error: not mapped
 member Validation.ErrorTemplate: not mapped
 member Validation.Errors: not mapped
@@ -1827,7 +1811,6 @@ member VirtualizingPanel.ScrollUnit: not mapped
 member VirtualizingStackPanel.CanHorizontallyScroll: not mapped
 member VirtualizingStackPanel.CanVerticallyScroll: not mapped
 member VirtualizingStackPanel.CleanUpVirtualizedItem: not mapped
-member VirtualizingStackPanel.Orientation: not mapped
 member VirtualizingStackPanel.ScrollOwner: not mapped
 member VisualBrush.AutoLayoutContent: not mapped
 member VisualBrush.Visual: not mapped
@@ -1920,7 +1903,6 @@ type Calendar: partial
 type CalendarButton: not mapped
 type CalendarDayButton: not mapped
 type CalendarItem: not mapped
-type Canvas: partial
 type CharAnimationUsingKeyFrames: not mapped
 type CircleEase: not mapped
 type CollectionContainer: not mapped
@@ -1988,7 +1970,6 @@ type DiscreteSizeKeyFrame: not mapped
 type DiscreteStringKeyFrame: not mapped
 type DiscreteThicknessKeyFrame: not mapped
 type DiscreteVectorKeyFrame: not mapped
-type DockPanel: partial
 type DocumentPageView: not mapped
 type DocumentViewer: not mapped
 type DoubleAnimation: not mapped
@@ -2231,12 +2212,11 @@ type TreeView: not mapped
 type TreeViewItem: not mapped
 type Trigger: not mapped
 type UIElement: not mapped
-type UniformGrid: not mapped
 type VectorAnimation: not mapped
 type VectorAnimationUsingKeyFrames: not mapped
 type VideoDrawing: not mapped
 type Viewbox: not mapped
-type VirtualizingStackPanel: not mapped
+type VirtualizingStackPanel: partial
 type VisualBrush: not mapped
 type VisualState: not mapped
 type VisualStateGroup: not mapped
