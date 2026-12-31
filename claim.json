@@ -16,7 +16,7 @@
   "mergeConflict": true,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
-  "renewedAt": "2026-12-31T12:43:15Z",
+  "renewedAt": "2026-12-31T12:43:21Z",
   "repairs": 1,
   "runs": [
     {
@@ -48,7 +48,7 @@
       "worker": "neon"
     }
   ],
-  "state": "working",
-  "step": "checks",
+  "state": "released",
+  "step": "train",
   "takeovers": 0
 }
