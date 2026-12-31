@@ -1,6 +1,11 @@
 {
   "branch": "feature/wpf-controls",
   "claimedAt": "2026-12-31T10:34:23Z",
+  "conflictRepair": {
+    "attempts": 1,
+    "base": "f21e3e29ac6388a152c759b285fa43eb36c24e8b",
+    "head": "5b917c30bfeaf55896e2dc15052069e3a7a3ea6b"
+  },
   "consumedThrough": {
     "comment": null,
     "head": null,
@@ -13,6 +18,7 @@
     "worker": "neon"
   },
   "issue": 1201,
+  "mergeConflict": true,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
   "renewedAt": "2026-12-31T10:34:23Z",
