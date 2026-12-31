@@ -1,6 +1,6 @@
 {
   "branch": "feature/wpf-styles",
-  "claimedAt": "2026-12-31T10:22:56Z",
+  "claimedAt": "2026-12-31T11:05:56Z",
   "conflictRepair": {
     "attempts": 1,
     "base": "f21e3e29ac6388a152c759b285fa43eb36c24e8b",
@@ -11,8 +11,8 @@
     "head": "d770fb816f9a5e49a25db864f2c3915cbfc68f42",
     "review": null
   },
-  "expiresAt": "2027-01-07T10:33:35Z",
-  "generation": 1,
+  "expiresAt": "2027-01-07T11:05:56Z",
+  "generation": 2,
   "holder": {
     "manager": "archbtw2-2770",
     "worker": "neon"
@@ -21,7 +21,7 @@
   "mergeConflict": true,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
-  "renewedAt": "2026-12-31T10:33:41Z",
+  "renewedAt": "2026-12-31T11:05:56Z",
   "repairs": 1,
   "runs": [
     {
@@ -39,7 +39,7 @@
       "worker": "neon"
     }
   ],
-  "state": "released",
+  "state": "working",
   "step": "train",
   "takeovers": 0
 }
