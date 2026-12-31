@@ -30,6 +30,20 @@
       "started": "2026-12-31T07:54:23Z",
       "verdict": "waiting",
       "worker": "neon"
+    },
+    {
+      "active": true,
+      "agent": "antigravity",
+      "finished": "2026-12-31T11:47:27Z",
+      "kind": "first",
+      "manager": "archbtw2-2770",
+      "model": "Gemini Neon (High)",
+      "models": [
+        "Gemini Neon (High)"
+      ],
+      "started": "2026-12-31T11:28:12Z",
+      "verdict": "handed-over",
+      "worker": "neon"
     }
   ],
   "state": "released",
