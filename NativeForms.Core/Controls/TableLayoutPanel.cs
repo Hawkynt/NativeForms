@@ -147,10 +147,18 @@ public partial class TableLayoutPanel : Panel, ITableLayoutHost {
         this.RowCount = value.RowCount;
         this.ColumnStyles.Clear();
         foreach (var style in value.ColumnStyles)
-          this.ColumnStyles.Add(new ColumnStyle(style.SizeType, style.Width));
+          this.ColumnStyles.Add(new ColumnStyle(style.SizeType, style.Width) {
+            MinimumSize = style.MinimumSize,
+            MaximumSize = style.MaximumSize,
+            SharedSizeGroup = style.SharedSizeGroup,
+          });
         this.RowStyles.Clear();
         foreach (var style in value.RowStyles)
-          this.RowStyles.Add(new RowStyle(style.SizeType, style.Height));
+          this.RowStyles.Add(new RowStyle(style.SizeType, style.Height) {
+            MinimumSize = style.MinimumSize,
+            MaximumSize = style.MaximumSize,
+            SharedSizeGroup = style.SharedSizeGroup,
+          });
       } finally {
         this.ResumeLayout();
       }
@@ -424,6 +432,9 @@ public partial class TableLayoutPanel : Panel, ITableLayoutHost {
         _layingOut = false;
       }
 
+      if (this.HasSharedSizeGroups())
+        this.SyncSharedSizePeers();
+
       this.RefreshAutoScroll();
       this.Invalidate();
       return;
@@ -464,6 +475,9 @@ public partial class TableLayoutPanel : Panel, ITableLayoutHost {
     } finally {
       _layingOut = false;
     }
+
+    if (this.HasSharedSizeGroups())
+      this.SyncSharedSizePeers();
 
     this.RefreshAutoScroll();
     this.Invalidate();
@@ -655,19 +669,30 @@ public partial class TableLayoutPanel : Panel, ITableLayoutHost {
   /// Sizes one axis into the reused width/offset buffers: absolute tracks take their pixels,
   /// auto-sized tracks the largest single-span child (measured size plus margin), and percent
   /// tracks split what is left by weight — the last one absorbing the rounding remainder.
-  /// Unstyled tracks act as equal percent shares.
+  /// Unstyled tracks act as equal percent shares. Track bounds (<see cref="TableLayoutStyle.MinimumSize"/>,
+  /// <see cref="TableLayoutStyle.MaximumSize"/>) and <see cref="TableLayoutStyle.SharedSizeGroup"/>
+  /// are applied when any style on the axis uses them.
   /// </summary>
   private void SizeAxis(bool horizontal, int tracks, int children, int border, Rectangle display) {
     var sizes = horizontal ? _columnWidths : _rowHeights;
     var weights = horizontal ? _columnWeights : _rowWeights;
     var styled = horizontal ? this.ColumnStyles.Count : this.RowStyles.Count;
     var available = (horizontal ? display.Width : display.Height) - ((tracks + 1) * border);
+    var hasBounds = false;
+    var hasShared = false;
 
     for (var i = 0; i < tracks; ++i) {
       TableLayoutStyle? style = i >= styled ? null : horizontal ? this.ColumnStyles[i] : this.RowStyles[i];
+      if (style is not null) {
+        if (style.HasBounds)
+          hasBounds = true;
+        if (style.SizeType == SizeType.AutoSize && style.SharedSizeGroup is not null)
+          hasShared = true;
+      }
+
       switch (style?.SizeType ?? SizeType.Percent) {
         case SizeType.Absolute:
-          sizes[i] = (int)style!.Size;
+          sizes[i] = style!.HasBounds ? style.Clamp((int)style.Size) : (int)style.Size;
           weights[i] = 0;
           break;
         case SizeType.AutoSize:
@@ -694,6 +719,22 @@ public partial class TableLayoutPanel : Panel, ITableLayoutHost {
       sizes[track] = Math.Max(sizes[track], wanted);
     }
 
+    if (hasBounds) {
+      for (var i = 0; i < tracks; ++i)
+        if (weights[i] == _AutoSizeWeight && i < styled)
+          sizes[i] = this.StyleAt(horizontal, i)!.Clamp(sizes[i]);
+    }
+
+    if (hasShared) {
+      this.RecordNaturalSharedSizes(horizontal, tracks, sizes.AsSpan(0, tracks));
+      for (var i = 0; i < tracks; ++i)
+        if (weights[i] == _AutoSizeWeight && i < styled && this.StyleAt(horizontal, i) is { SharedSizeGroup: { } group } style) {
+          var shared = style.Clamp(this.SharedGroupMax(group, sizes[i]));
+          sizes[i] = shared;
+          this.RecordAppliedSharedSize(horizontal, tracks, i, shared);
+        }
+    }
+
     var fixedSum = 0;
     var totalWeight = 0f;
     var lastPercent = -1;
@@ -705,13 +746,25 @@ public partial class TableLayoutPanel : Panel, ITableLayoutHost {
         fixedSum += sizes[i];
 
     var remaining = Math.Max(0, available - fixedSum);
-    var assigned = 0;
-    for (var i = 0; i < tracks; ++i) {
-      if (weights[i] <= 0)
-        continue;
+    if (!hasBounds) {
+      var assigned = 0;
+      for (var i = 0; i < tracks; ++i) {
+        if (weights[i] <= 0)
+          continue;
 
-      sizes[i] = i == lastPercent ? remaining - assigned : (int)(remaining * weights[i] / totalWeight);
-      assigned += sizes[i];
+        sizes[i] = i == lastPercent ? remaining - assigned : (int)(remaining * weights[i] / totalWeight);
+        assigned += sizes[i];
+      }
+    } else if (totalWeight > 0) {
+      Span<int> mins = tracks <= 64 ? stackalloc int[tracks] : new int[tracks];
+      Span<int> maxs = tracks <= 64 ? stackalloc int[tracks] : new int[tracks];
+      for (var i = 0; i < tracks; ++i) {
+        var style = this.StyleAt(horizontal, i);
+        mins[i] = style?.MinimumSize ?? 0;
+        maxs[i] = style?.EffectiveMaximum ?? int.MaxValue;
+      }
+
+      DistributePercentConstrained(sizes.AsSpan(0, tracks), weights.AsSpan(0, tracks), mins, maxs, remaining);
     }
 
     var offsets = horizontal ? _columnOffsets : _rowOffsets;
@@ -814,7 +867,7 @@ public partial class TableLayoutPanel : Panel, ITableLayoutHost {
     Span<int> sizes = tracks <= 64 ? stackalloc int[tracks] : new int[tracks];
     for (var i = 0; i < tracks; ++i)
       if (i < styled && (horizontal ? (TableLayoutStyle)this.ColumnStyles[i] : this.RowStyles[i]) is { SizeType: SizeType.Absolute } style)
-        sizes[i] = -1 - (int)style.Size;
+        sizes[i] = -1 - (style.HasBounds ? style.Clamp((int)style.Size) : (int)style.Size);
 
     for (var i = 0; i < children; ++i) {
       var placement = _placements[i];
@@ -828,8 +881,18 @@ public partial class TableLayoutPanel : Panel, ITableLayoutHost {
     }
 
     var total = (tracks + 1) * border;
-    foreach (var size in sizes)
-      total += size < 0 ? -1 - size : size;
+    for (var i = 0; i < tracks; ++i) {
+      var size = sizes[i] < 0 ? -1 - sizes[i] : sizes[i];
+      if (sizes[i] >= 0 && i < styled) {
+        var style = this.StyleAt(horizontal, i)!;
+        if (style.HasBounds)
+          size = style.Clamp(size);
+        if (style.SizeType == SizeType.AutoSize && style.SharedSizeGroup is { } group)
+          size = style.Clamp(this.SharedGroupMax(group, size));
+      }
+
+      total += size;
+    }
 
     return total;
   }

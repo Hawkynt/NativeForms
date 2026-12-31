@@ -78,6 +78,9 @@ public abstract partial class Control : IWin32Window {
 
     /// <summary>The first child is on top and a filling one docks at its turn; see <see cref="ContainerChildOrder"/>.</summary>
     FirstChildOnTop = 1 << 23,
+
+    /// <summary>This control bounds a shared-size scope for <see cref="TableLayoutStyle.SharedSizeGroup"/> tracks.</summary>
+    SharedSizeScope = 1 << 24,
   }
 
   /// <summary>The bit position of the packed <see cref="AnchorStyles"/> flags inside <see cref="_state"/>.</summary>
@@ -1093,6 +1096,27 @@ public abstract partial class Control : IWin32Window {
       (_appearance ??= new()).MinimumSize = value;
       this.ApplySizeLimits();
       this.OnMinimumSizeChanged();
+    }
+  }
+
+  /// <summary>
+  /// Whether this control bounds a shared-size scope for <see cref="TableLayoutStyle.SharedSizeGroup"/>
+  /// tracks of itself and its descendants. Stored in a flag bit, so an unset control pays nothing.
+  /// </summary>
+  [DesignerCategory("Layout")]
+  public bool IsSharedSizeScope {
+    get => (_state & State.SharedSizeScope) != 0;
+    set {
+      if (((_state & State.SharedSizeScope) != 0) == value)
+        return;
+
+      if (value)
+        _state |= State.SharedSizeScope;
+      else
+        _state &= ~State.SharedSizeScope;
+
+      if (TableLayoutPanel.HasAnySharedSizeGroups)
+        TableLayoutPanel.RefreshSharedSizeScopeBoundary(this);
     }
   }
 
@@ -3422,10 +3446,16 @@ public abstract partial class Control : IWin32Window {
   internal void NotifyChildAdded(Control child) {
     child.InitLayout();
     this.OnChildAdded(child);
+    if (TableLayoutPanel.HasAnySharedSizeGroups)
+      TableLayoutPanel.OnHierarchyChanged(this, child);
   }
 
   /// <summary>Routes <see cref="ControlCollection.Remove"/> to the <see cref="OnChildRemoved"/> hook.</summary>
-  internal void NotifyChildRemoved(Control child) => this.OnChildRemoved(child);
+  internal void NotifyChildRemoved(Control child) {
+    this.OnChildRemoved(child);
+    if (TableLayoutPanel.HasAnySharedSizeGroups)
+      TableLayoutPanel.OnHierarchyChanged(this, child);
+  }
 
   /// <summary>Whether this control's layout pass is running — a scrolling container then defers its
   /// scroll refresh to the end of the pass instead of re-deriving the extent once per moved child.</summary>
