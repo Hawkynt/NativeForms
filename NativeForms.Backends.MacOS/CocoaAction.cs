@@ -23,7 +23,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// the tray icon, gets a target with a handler (<see cref="Create"/>).
 /// </para>
 /// </remarks>
-internal static unsafe class CocoaAction {
+internal static unsafe partial class CocoaAction {
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _class;
 
@@ -91,9 +91,9 @@ internal static unsafe class CocoaAction {
       return;
 
     // "v@:@": returns void, takes self, _cmd and the sending control.
-    CocoaRuntime.class_addMethod(created, Selector, (nint)(delegate* unmanaged<nint, nint, nint, void>)&Perform, "v@:@");
-    CocoaRuntime.class_addMethod(created, MenuOpenedSelector, (nint)(delegate* unmanaged<nint, nint, nint, void>)&MenuOpened, "v@:@");
-    CocoaRuntime.class_addMethod(created, MenuClosedSelector, (nint)(delegate* unmanaged<nint, nint, nint, void>)&MenuClosed, "v@:@");
+    CocoaRuntime.class_addMethod(created, Selector, PerformPointer, "v@:@");
+    CocoaRuntime.class_addMethod(created, MenuOpenedSelector, MenuOpenedPointer, "v@:@");
+    CocoaRuntime.class_addMethod(created, MenuClosedSelector, MenuClosedPointer, "v@:@");
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;
   }
@@ -164,7 +164,7 @@ internal static unsafe class CocoaAction {
 /// already have let go of — where one that is simply left in place costs a pointer and cannot misfire.
 /// </para>
 /// </remarks>
-internal static unsafe class CocoaAppearanceObserver {
+internal static unsafe partial class CocoaAppearanceObserver {
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _class;
 
@@ -228,7 +228,7 @@ internal static unsafe class CocoaAppearanceObserver {
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("observeValueForKeyPath:ofObject:change:context:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, nint, void>)&ObserveValue,
+        ObserveValuePointer,
         "v@:@@@^v");
 
     CocoaRuntime.objc_registerClassPair(created);
@@ -283,7 +283,7 @@ internal static unsafe class CocoaAppearanceObserver {
 /// object as a string would not fail, it would read some other field's bytes as characters.
 /// </para>
 /// </remarks>
-internal static unsafe class CocoaTextViewDelegate {
+internal static unsafe partial class CocoaTextViewDelegate {
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _class;
 
@@ -368,20 +368,20 @@ internal static unsafe class CocoaTextViewDelegate {
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("textDidChange:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, void>)&TextDidChange,
+        TextDidChangePointer,
         "v@:@");
 
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("controlTextDidChange:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, void>)&TextDidChange,
+        TextDidChangePointer,
         "v@:@");
 
     // "c@:@@Q": returns BOOL, takes self, _cmd, the text view, the link and the character index.
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("textView:clickedOnLink:atIndex:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, byte>)&ClickedOnLink,
+        ClickedOnLinkPointer,
         "c@:@@Q");
 
     // "c@:@{_NSRange=QQ}@": returns BOOL, takes self, _cmd, the text view, the range being
@@ -390,13 +390,13 @@ internal static unsafe class CocoaTextViewDelegate {
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("textView:shouldChangeTextInRange:replacementString:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, CocoaRuntime.NSRange, nint, byte>)&ShouldChangeText,
+        ShouldChangeTextPointer,
         "c@:@{_NSRange=QQ}@");
 
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("textViewDidChangeSelection:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, void>)&SelectionDidChange,
+        SelectionDidChangePointer,
         "v@:@");
 
     CocoaRuntime.objc_registerClassPair(created);
@@ -521,7 +521,7 @@ internal static unsafe class CocoaTextViewDelegate {
 /// would display an empty box, which is a far stranger bug than the one being fixed.
 /// </para>
 /// </remarks>
-internal static unsafe class CocoaLengthFormatter {
+internal static unsafe partial class CocoaLengthFormatter {
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _class;
 
@@ -570,7 +570,7 @@ internal static unsafe class CocoaLengthFormatter {
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("stringForObjectValue:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint>)&StringForObjectValue,
+        StringForObjectValuePointer,
         "@@:@");
 
     // "c@:^@@^@": answers BOOL, takes self, _cmd, where to put the value, the text and where to
@@ -578,7 +578,7 @@ internal static unsafe class CocoaLengthFormatter {
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("getObjectValue:forString:errorDescription:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, byte>)&GetObjectValue,
+        GetObjectValuePointer,
         "c@:^@@^@");
 
     // "c@:^@^{_NSRange=QQ}@{_NSRange=QQ}^@": answers BOOL, takes self, _cmd, the proposed string
@@ -587,7 +587,7 @@ internal static unsafe class CocoaLengthFormatter {
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("isPartialStringValid:proposedSelectedRange:originalString:originalSelectedRange:errorDescription:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, CocoaRuntime.NSRange, nint, byte>)&IsPartialStringValid,
+        IsPartialStringValidPointer,
         "c@:^@^{_NSRange=QQ}@{_NSRange=QQ}^@");
 
     CocoaRuntime.objc_registerClassPair(created);
@@ -644,7 +644,7 @@ internal static unsafe class CocoaLengthFormatter {
       if (!_limits.TryGetValue(self, out var limit) || limit <= 0 || partial == 0)
         return 1;
 
-      var proposed = Marshal.ReadIntPtr(partial);
+      nint proposed = Marshal.ReadIntPtr(partial);
       if (proposed == 0)
         return 1;
 
@@ -659,9 +659,9 @@ internal static unsafe class CocoaLengthFormatter {
         return 0; // nothing to substitute, so refuse the edit rather than let it through
 
       Marshal.WriteIntPtr(partial, truncated);
-      if (proposedRange != 0 && Marshal.ReadIntPtr(proposedRange) > limit) {
-        Marshal.WriteIntPtr(proposedRange, limit);
-        Marshal.WriteIntPtr(proposedRange, nint.Size, 0);
+      if (proposedRange != 0 && (nint)Marshal.ReadIntPtr(proposedRange) > limit) {
+        Marshal.WriteIntPtr(proposedRange, (nint)limit);
+        Marshal.WriteIntPtr(proposedRange, IntPtr.Size, (nint)0);
       }
 
       return 0; // "not as proposed" -- the substitute above is what stands

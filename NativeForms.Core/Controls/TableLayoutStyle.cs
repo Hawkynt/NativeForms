@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="ColumnStyle"/> and <see cref="RowStyle"/>. Editing a style that belongs to a live
 /// panel re-lays the grid out immediately.
 /// </summary>
-public abstract class TableLayoutStyle {
+public abstract partial class TableLayoutStyle {
   private protected TableLayoutStyle(SizeType sizeType, float size) {
     this.SizeType = sizeType;
     this.Size = size;
@@ -43,7 +43,7 @@ public abstract class TableLayoutStyle {
 }
 
 /// <summary>The sizing rule for one <see cref="TableLayoutPanel"/> column.</summary>
-public sealed class ColumnStyle : TableLayoutStyle {
+public sealed partial class ColumnStyle : TableLayoutStyle {
   /// <summary>Creates an auto-sized column style.</summary>
   public ColumnStyle() : base(SizeType.AutoSize, 0) { }
 
@@ -61,7 +61,7 @@ public sealed class ColumnStyle : TableLayoutStyle {
 }
 
 /// <summary>The sizing rule for one <see cref="TableLayoutPanel"/> row.</summary>
-public sealed class RowStyle : TableLayoutStyle {
+public sealed partial class RowStyle : TableLayoutStyle {
   /// <summary>Creates an auto-sized row style.</summary>
   public RowStyle() : base(SizeType.AutoSize, 0) { }
 
@@ -82,7 +82,7 @@ public sealed class RowStyle : TableLayoutStyle {
 /// The ordered styles of a <see cref="TableLayoutPanel"/> axis. Tracks beyond the styled ones share
 /// the remaining space equally; every mutation re-lays the owning grid out.
 /// </summary>
-public sealed class TableLayoutStyleCollection<TStyle> : IReadOnlyList<TStyle>
+public sealed partial class TableLayoutStyleCollection<TStyle> : IReadOnlyList<TStyle>
     where TStyle : TableLayoutStyle {
   private readonly Control _owner;
   private readonly List<TStyle> _items = [];

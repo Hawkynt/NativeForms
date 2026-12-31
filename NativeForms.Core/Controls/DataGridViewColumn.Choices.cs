@@ -212,7 +212,7 @@ public sealed partial class DataGridViewColumn {
 
   private readonly record struct MemberCache(Type? Type, Func<object?, object?>? Accessor);
 
-  private sealed class ChoiceSource {
+  private sealed partial class ChoiceSource {
     public ObservableList<object?>? Items;
     public object? DataSource;
     public IReadOnlyList<object?>? Choices;
@@ -230,7 +230,7 @@ public sealed partial class DataGridViewColumn {
   }
 
   /// <summary>A non-generic list read as it is now.</summary>
-  private sealed class LiveList(IList list) : IReadOnlyList<object?> {
+  private sealed partial class LiveList(IList list) : IReadOnlyList<object?> {
     public object? this[int index] => list[index];
 
     public int Count => list.Count;

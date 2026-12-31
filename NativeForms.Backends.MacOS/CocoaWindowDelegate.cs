@@ -53,7 +53,7 @@ internal interface ICocoaWindowDelegateTarget {
 /// takes it off the window again and releases it.
 /// </para>
 /// </remarks>
-internal static unsafe class CocoaWindowDelegate {
+internal static unsafe partial class CocoaWindowDelegate {
   /// <summary>The runtime class, built on first use.</summary>
   private static nint _class;
 
@@ -102,20 +102,20 @@ internal static unsafe class CocoaWindowDelegate {
       return;
 
     // "v@:@": returns void, takes self, _cmd and the NSNotification.
-    Add(created, "windowWillMove:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&WillMove);
-    Add(created, "windowDidMove:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidMove);
-    Add(created, "windowDidResize:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidResize);
-    Add(created, "windowWillStartLiveResize:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&WillStartLiveResize);
-    Add(created, "windowDidEndLiveResize:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidEndLiveResize);
-    Add(created, "windowDidBecomeKey:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidBecomeKey);
-    Add(created, "windowDidResignKey:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidResignKey);
-    Add(created, "windowDidChangeBackingProperties:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidChangeBackingProperties);
+    Add(created, "windowWillMove:", WillMovePointer);
+    Add(created, "windowDidMove:", DidMovePointer);
+    Add(created, "windowDidResize:", DidResizePointer);
+    Add(created, "windowWillStartLiveResize:", WillStartLiveResizePointer);
+    Add(created, "windowDidEndLiveResize:", DidEndLiveResizePointer);
+    Add(created, "windowDidBecomeKey:", DidBecomeKeyPointer);
+    Add(created, "windowDidResignKey:", DidResignKeyPointer);
+    Add(created, "windowDidChangeBackingProperties:", DidChangeBackingPropertiesPointer);
 
     // "@@:@@": answers an object, takes self, _cmd, the window and the object about to be edited.
     CocoaRuntime.class_addMethod(
         created,
         CocoaRuntime.sel_registerName("windowWillReturnFieldEditor:toObject:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint, nint>)&FieldEditor,
+        FieldEditorPointer,
         "@@:@@");
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;

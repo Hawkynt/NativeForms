@@ -109,7 +109,7 @@ public sealed class PaperSize {
 
   /// <inheritdoc/>
   public override string ToString()
-      => string.Create(CultureInfo.InvariantCulture, $"[PaperSize {_name} Kind={this.Kind} Height={_height} Width={_width}]");
+      => Culture.Format(CultureInfo.InvariantCulture, $"[PaperSize {_name} Kind={this.Kind} Height={_height} Width={_width}]");
 
   /// <summary>The standard size of these dimensions (within a hundredth of an inch), or <see cref="PaperKind.Custom"/>.</summary>
   internal static PaperKind Match(int width, int height) {

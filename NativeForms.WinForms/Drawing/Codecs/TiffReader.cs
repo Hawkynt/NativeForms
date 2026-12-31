@@ -206,8 +206,8 @@ internal sealed class TiffReader {
           Lzw.DecodeTiff(data, result);
           break;
         case 8 or 32946: {
-          using var inflated = new ZLibStream(new MemoryStream(data.ToArray()), CompressionMode.Decompress);
           try {
+            using var inflated = Zlib.Open(new MemoryStream(data.ToArray()));
             inflated.ReadAtLeast(result, result.Length, throwOnEndOfStream: false);
           } catch (InvalidDataException e) {
             throw new FormatException("The TIFF's Deflate data is damaged.", e);

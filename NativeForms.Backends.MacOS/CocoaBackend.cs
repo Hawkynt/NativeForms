@@ -31,7 +31,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// </remarks>
   public ITheme Theme => _theme ??= new CocoaTheme();
 
-  private static class AppearanceNames {
+  private static partial class AppearanceNames {
     internal static readonly nint Dark = CocoaRuntime.Constant("NSAppearanceNameDarkAqua");
     internal static readonly nint Light = CocoaRuntime.Constant("NSAppearanceNameAqua");
   }

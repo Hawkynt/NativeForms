@@ -65,7 +65,7 @@ public sealed class ToolTip : Component {
   private bool _shown;
   private bool _autoPopPhase;
 
-  /// <summary>Until when (<see cref="Environment.TickCount64"/>) a tip that just went away lets the next
+  /// <summary>Until when (<c>Environment.TickCount64</c>) a tip that just went away lets the next
   /// control's tip come up after <see cref="ReshowDelay"/> instead of <see cref="InitialDelay"/>.</summary>
   private long _reshowUntil;
 

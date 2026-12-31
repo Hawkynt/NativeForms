@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// and attaches the bitmap via <c>STM_SETIMAGE</c>; a captioned label keeps its text and does not
 /// render the image. The image alignment has no <c>SS_BITMAP</c> mapping and is not rendered.
 /// </summary>
-internal sealed class LabelPeer : Win32ChildPeer, ILabelPeer {
+internal sealed partial class LabelPeer : Win32ChildPeer, ILabelPeer {
   /// <inheritdoc/>
   internal override bool ShowsParentBackground => true;
 

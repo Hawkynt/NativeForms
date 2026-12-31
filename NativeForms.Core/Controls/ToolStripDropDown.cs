@@ -42,7 +42,7 @@ public partial class ToolStripDropDown : Component, IToolStrip {
   /// <param name="image">The icon; <see langword="null"/> for none.</param>
   /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
   protected internal virtual ToolStripItem CreateDefaultItem(string? text, IImage? image, EventHandler? onClick)
-    => IToolStrip.CreateButtonItem(text, image, onClick);
+    => ToolStripItemFactory.CreateButtonItem(text, image, onClick);
 
   /// <inheritdoc/>
   ToolStripItem IToolStrip.CreateDefaultItem(string? text, IImage? image, EventHandler? onClick) => this.CreateDefaultItem(text, image, onClick);

@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Printing;
 /// Recording happens once per page; <see cref="Render"/> reads the commands and allocates nothing, so a
 /// preview repaints a page without running the document again.
 /// </remarks>
-public sealed class PageRecording {
+public sealed partial class PageRecording {
   private readonly List<Command> _commands = [];
   private readonly List<Point> _points = [];
 
@@ -150,7 +150,7 @@ public sealed class PageRecording {
     PushClip, PopClip, Polyline, Polygon, FillPolygon, Bezier, Gradient, Shadow, MappedText, TurnedText, PushPath, FillPath,
   }
 
-  private struct Command {
+  private partial struct Command {
     public Op Op;
     public Color A, B;
     public Rectangle R;
@@ -164,12 +164,12 @@ public sealed class PageRecording {
   }
 
   /// <summary>How many points each figure of a path has.</summary>
-  private class Figures(int[] lengths) {
+  private partial class Figures(int[] lengths) {
     public readonly int[] Lengths = lengths;
   }
 
   /// <summary>The figures of a path filled with a picture, and a copy of the picture.</summary>
-  private sealed class PatternFigures(int[] lengths, in PixelPattern pattern, Matrix3x2 transform) : Figures(lengths) {
+  private sealed partial class PatternFigures(int[] lengths, in PixelPattern pattern, Matrix3x2 transform) : Figures(lengths) {
     public readonly int[] Argb = pattern.Argb[..(pattern.Width * pattern.Height)].ToArray();
     public readonly int Width = pattern.Width;
     public readonly int Height = pattern.Height;
@@ -178,7 +178,7 @@ public sealed class PageRecording {
   }
 
   /// <summary>Page units to target units; edges are mapped, not sizes, so adjoining boxes stay adjoining.</summary>
-  private readonly struct Mapper(double scale, int offsetX, int offsetY) {
+  private readonly partial struct Mapper(double scale, int offsetX, int offsetY) {
     public int X(int x) => offsetX + (int)Math.Round(x * scale);
 
     public int Y(int y) => offsetY + (int)Math.Round(y * scale);
@@ -200,7 +200,7 @@ public sealed class PageRecording {
   }
 
   /// <summary>The <see cref="IGraphics"/> a <see cref="PrintPageEventArgs"/> hands out: every call becomes a command.</summary>
-  internal sealed class Recorder(PageRecording page, Func<string, Font, Size> measure, Point origin) : IGraphics {
+  internal sealed partial class Recorder(PageRecording page, Func<string, Font, Size> measure, Point origin) : IGraphics {
     private int _depth;
 
     /// <summary>Closes clips the handler left open, so the recording is balanced.</summary>

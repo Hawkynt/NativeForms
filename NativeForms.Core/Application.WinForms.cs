@@ -140,8 +140,12 @@ public static partial class Application {
   /// </summary>
   public static void Restart() {
     var info = new ProcessStartInfo(ExecutablePath) { UseShellExecute = false };
+#if NETCOREAPP || NETSTANDARD2_1_OR_GREATER
     foreach (var argument in Environment.GetCommandLineArgs().AsSpan(1))
       info.ArgumentList.Add(argument);
+#else
+    info.Arguments = CommandLine.Join(Environment.GetCommandLineArgs().Skip(1));
+#endif
 
     var e = new CancelEventArgs();
     Exit(e);

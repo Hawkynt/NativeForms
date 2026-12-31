@@ -327,6 +327,17 @@ public class ControlAccessibleObject : AccessibleObject {
 
   /// <inheritdoc/>
   /// <remarks>
+  /// Clicks a button, check box, radio button or toggle switch as <see cref="Control.PerformClick"/> does, activates the
+  /// focused (else the first) link of a link label and opens or closes the list of a combo box; a disabled or hidden
+  /// control does nothing.
+  /// </remarks>
+  public override void DoDefaultAction() {
+    if (this.Owner is { HasAccessiblePress: true, Enabled: true, Visible: true } owner)
+      owner.PressAccessible();
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
   /// Asks the owner's <see cref="Control.QueryAccessibilityHelp"/> on every request, as Windows Forms
   /// does, so a <see cref="HelpProvider"/> or a handler answers with what is current; without a handler
   /// there is no help.
@@ -461,3 +472,10 @@ public class ControlAccessibleObject : AccessibleObject {
   public void NotifyClients(AccessibleEvent accEvent, int objectID, int childID)
       => this.NotifyClients(accEvent, objectID == Control.ClientObjectId ? childID : -1);
 }
+
+/// <summary>The range of a slider, scroll bar or progress bar and where it stands.</summary>
+/// <param name="Minimum">The least value.</param>
+/// <param name="Maximum">The greatest value.</param>
+/// <param name="Value">Where it stands.</param>
+/// <param name="CanStep">Whether the user moves it, so a client may too (<see cref="Control.StepAccessible"/>).</param>
+internal readonly record struct AccessibleRange(int Minimum, int Maximum, int Value, bool CanStep);

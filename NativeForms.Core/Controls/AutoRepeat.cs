@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms;
 /// a <see cref="Button.RepeatInterval"/>: after an initial delay (500 ms) the action repeats (every 50 ms) until <see cref="Stop"/>. Built on <see cref="Timer"/>,
 /// so headless tests drive it by firing timer ticks.
 /// </summary>
-internal sealed class AutoRepeat(Action action) : IDisposable {
+internal sealed partial class AutoRepeat(Action action) : IDisposable {
   private const int _InitialDelayMs = 500;
   private const int _RepeatDelayMs = 50;
 

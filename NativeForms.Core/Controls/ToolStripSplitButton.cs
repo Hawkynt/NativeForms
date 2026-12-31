@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms;
 /// drop-down. With a <see cref="ButtonDoubleClick"/> handler attached, the second click of a double
 /// click on the main zone raises that instead of a second click.
 /// </remarks>
-public class ToolStripSplitButton : ToolStripDropDownItem {
+public partial class ToolStripSplitButton : ToolStripDropDownItem {
   /// <summary>A button's caption doubles as its tooltip by default, as in Windows Forms.</summary>
   protected override bool DefaultAutoToolTip => true;
 

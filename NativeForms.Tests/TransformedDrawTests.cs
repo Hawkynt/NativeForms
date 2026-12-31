@@ -14,11 +14,11 @@ namespace Hawkynt.NativeForms.Tests;
 /// backends.
 /// </summary>
 [TestFixture]
-internal sealed class TransformedDrawTests {
+internal sealed partial class TransformedDrawTests {
   private static readonly Font _Font = new("Sans", 9);
 
   /// <summary>Implements only the abstract members (and records them), so the transformed calls run the defaults.</summary>
-  private sealed class Plain : IGraphics {
+  private sealed partial class Plain : IGraphics {
     public List<string> Calls { get; } = [];
     public List<Rectangle> Fills { get; } = [];
 
@@ -37,7 +37,7 @@ internal sealed class TransformedDrawTests {
     public void PopClip() { }
   }
 
-  private sealed class Picture(int width, int height, bool pixels) : IImage {
+  private sealed partial class Picture(int width, int height, bool pixels) : IImage {
     public int Width => width;
     public int Height => height;
     public void Dispose() { }

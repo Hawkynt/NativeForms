@@ -10,7 +10,7 @@ public sealed partial class WinFormsMapping {
   private const string Forms = "System.Windows.Forms.";
   private const string Component = "System.ComponentModel.Component";
   private const string NoIsupportInitialize = "NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.";
-  private const string VisualStyles = "NativeForms always draws in the current theme; there is no classic look to opt out of.";
+  private const string VisualStyles = "NativeForms has no such switch: a button without a BackColor of its own has the theme's face, and one with it shows that colour.";
   private const string AutoScaleOnForms = "NativeForms scales at the form: only Form has AutoScaleMode and AutoScaleDimensions.";
   private const string TextRendering = "NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.";
   private const string Toolkit = "global::Hawkynt.NativeForms.";

@@ -100,11 +100,11 @@ public sealed class AccessibilityTreeTests {
     var name = SiblingOrder.ReadingCase(container, order, overlap);
     AccessibleNode? shown = null, raised = null;
     if (OperatingSystem.IsMacOS())
-      AccessibilityTreeHost.ShowOnMac(["--a11y-show", name], (section, read) => {
+      AccessibilityTreeHost.ShowOnMac(name, (section, process) => {
         if (section.StartsWith("raised ", StringComparison.Ordinal))
-          raised = read();
+          raised = AxTreeReader.ReadWindow(process);
         else
-          shown = read();
+          shown = AxTreeReader.ReadWindow(process);
       });
     else {
       var (form, last) = SiblingOrder.ReadingForm(name)!.Value;
@@ -121,8 +121,86 @@ public sealed class AccessibilityTreeTests {
       Assert.That(Names(shown), Is.EqualTo("B0 B1 B2 B3"), shown?.Format());
       Assert.That(Names(raised), Is.EqualTo(order == ContainerChildOrder.WindowsForms ? "B3 B0 B1 B2" : "B0 B1 B2 B3"), raised?.Format());
     }
+  }
 
-    static string Names(AccessibleNode? tree) => string.Join(' ', (tree?.Format() ?? "").Split('"').Where(static t => t is ['B', >= '0' and <= '9']));
+  /// <summary>The captions "B0" to "B9" in the order they are read.</summary>
+  private static string Names(AccessibleNode? tree)
+      => string.Join(' ', (tree?.Format() ?? "").Split('"').Where(static t => t is ['B', >= '0' and <= '9']));
+
+  /// <summary>A container that says of itself what it paints, besides the controls in it.</summary>
+  private sealed class HeadedPanel : Panel {
+    protected override AccessibleObject CreateAccessibilityInstance() => new Root(this);
+
+    private sealed class Root(HeadedPanel owner) : ControlAccessibleObject(owner) {
+      private readonly Heading _heading = new(owner);
+
+      public override int GetChildCount() => 1;
+
+      public override AccessibleObject? GetChild(int index) => index == 0 ? _heading : null;
+    }
+
+    private sealed class Heading(HeadedPanel owner) : AccessibleObject {
+      public override AccessibleObject? Parent => owner.AccessibilityObject;
+
+      public override string? Name => "B4";
+
+      public override AccessibleRole Role => AccessibleRole.StaticText;
+
+      public override Rectangle Bounds => owner.RectangleToScreen(new(120, 5, 60, 20));
+    }
+  }
+
+  [Test]
+  public void Overlapping_controls_beside_a_containers_own_parts_all_stay_in_the_tree() {
+    Assume.That(OperatingSystem.IsWindows(), "only there the windows and the parts of a control come from two providers");
+    var host = new HeadedPanel { Bounds = new(10, 10, 220, 160), AccessibleRole = AccessibleRole.Grouping };
+    for (var i = 0; i < 4; ++i)
+      host.Controls.Add(new Label { Text = "B" + i, Bounds = new(20, 30 + i * 12, 80, 30) });
+    var form = new Form { Text = "parts and controls", Bounds = new(20, 20, 300, 220) };
+    form.Controls.Add(host);
+
+    AccessibleNode? tree = null;
+    var failure = AccessibilityTreeHost.Run(form, session => tree = session.Read());
+
+    Assert.That(failure, Is.Null, failure);
+    Assert.That(Names(tree).Split(' '), Is.EquivalentTo(new[] { "B0", "B1", "B2", "B3", "B4" }), tree?.Format());
+  }
+
+  /// <summary>
+  /// #1180: on macOS a client reads the value of a native and of a painted control alike, and works both by their actions. A
+  /// disabled button and a label offer none.
+  /// </summary>
+  [Test]
+  public void On_macOS_a_client_works_native_and_painted_controls() {
+    if (!OperatingSystem.IsMacOS())
+      Assert.Ignore("macOS only: AT-SPI and UI Automation are read by the tests of their own backends.");
+
+    AccessibilityTreeHost.ShowOnMac("actions", static (_, process) => {
+      string[] States(string name) => [.. AxTreeReader.ReadWindow(process)?.Find(name)?.States ?? ["not found"]];
+      using (Assert.EnterMultipleScope()) {
+        foreach (var name in (string[])["Native check", "Painted check", "Painted radio", "Switch"]) {
+          Assert.That(States(name), Is.Empty, name + " before");
+          Assert.That(AxTreeReader.Perform(process, name, "AXPress"), Is.Zero, name);
+          Assert.That(States(name), Is.EqualTo((string[])["checked"]), name + " after");
+        }
+
+        foreach (var name in (string[])["Native button", "Painted button"]) {
+          Assert.That(AxTreeReader.Perform(process, name, "AXPress"), Is.Zero, name);
+          Assert.That(AxTreeReader.ValueOf(process, "Status"), Is.EqualTo(name + " clicked"));
+        }
+
+        Assert.That(States("Painted volume"), Is.EqualTo((string[])["value 3"]));
+        Assert.That(AxTreeReader.Perform(process, "Painted volume", "AXIncrement"), Is.Zero);
+        Assert.That(States("Painted volume"), Is.EqualTo((string[])["value 4"]));
+        Assert.That(AxTreeReader.Perform(process, "Painted volume", "AXDecrement"), Is.Zero);
+        Assert.That(States("Painted volume"), Is.EqualTo((string[])["value 3"]));
+        Assert.That(States("Painted size"), Is.EqualTo((string[])["value Large"]));
+
+        Assert.That(States("Painted disabled"), Is.EqualTo((string[])["disabled"]));
+        Assert.That(AxTreeReader.ActionsOf(process, "Painted disabled"), Does.Not.Contain("AXPress"));
+        Assert.That(AxTreeReader.ActionsOf(process, "Status"), Does.Not.Contain("AXPress"));
+      }
+    });
   }
 
   private const string BasicsFirstCaption = "Button + MVVM counter";
@@ -186,11 +264,9 @@ public sealed class AccessibilityTreeTests {
       return read;
 
     var pages = new List<AccessibleNode?>();
-    if (OperatingSystem.IsMacOS()) {
-      var trees = AccessibilityTreeHost.MacGallery();
-      for (var page = 0; trees.TryGetValue("page " + page, out var tree); ++page)
-        pages.Add(tree);
-    } else {
+    if (OperatingSystem.IsMacOS())
+      AccessibilityTreeHost.ShowOnMac("gallery", (_, process) => pages.Add(AxTreeReader.ReadWindow(process)));
+    else {
       var form = new MainForm();
       var failure = AccessibilityTreeHost.Run(form, session => {
         var count = 0;

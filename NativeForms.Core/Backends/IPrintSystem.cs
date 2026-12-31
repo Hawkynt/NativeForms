@@ -20,10 +20,18 @@ public interface IPrintSystem {
   string? DefaultPrinterName { get; }
 
   /// <summary>The default printer's paper, or <see langword="null"/> to use the region's (Letter or A4).</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   PaperSize? DefaultPaperSize => null;
+#else
+  PaperSize? DefaultPaperSize { get; }
+#endif
 
   /// <summary>What the named printer can do, or <see langword="null"/> where the platform does not tell.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   PrinterCapabilities? GetCapabilities(string printerName) => null;
+#else
+  PrinterCapabilities? GetCapabilities(string printerName);
+#endif
 
   /// <summary>
   /// Shows the platform's print dialog, application-modal. Returns what the user chose, or

@@ -3,7 +3,7 @@ using System.Collections;
 namespace Hawkynt.NativeForms;
 
 /// <summary>One segment of a <see cref="Breadcrumb"/> — a path element with an optional icon.</summary>
-public sealed class BreadcrumbItem {
+public sealed partial class BreadcrumbItem {
   /// <summary>Creates an untitled segment.</summary>
   public BreadcrumbItem() { }
 
@@ -57,7 +57,7 @@ public sealed class BreadcrumbItem {
 }
 
 /// <summary>Identifies the segment a <see cref="Breadcrumb"/> event is about.</summary>
-public sealed class BreadcrumbItemEventArgs(BreadcrumbItem item, int index) : EventArgs {
+public sealed partial class BreadcrumbItemEventArgs(BreadcrumbItem item, int index) : EventArgs {
   /// <summary>The clicked segment.</summary>
   public BreadcrumbItem Item { get; } = item;
 
@@ -66,13 +66,13 @@ public sealed class BreadcrumbItemEventArgs(BreadcrumbItem item, int index) : Ev
 }
 
 /// <summary>Carries the text a <see cref="Breadcrumb"/> edit field committed.</summary>
-public sealed class BreadcrumbPathEventArgs(string path) : EventArgs {
+public sealed partial class BreadcrumbPathEventArgs(string path) : EventArgs {
   /// <summary>The full path the user entered, before parsing into segments.</summary>
   public string Path { get; } = path;
 }
 
 /// <summary>The ordered set of segments of a <see cref="Breadcrumb"/>, left to right.</summary>
-public sealed class BreadcrumbItemCollection : IReadOnlyList<BreadcrumbItem> {
+public sealed partial class BreadcrumbItemCollection : IReadOnlyList<BreadcrumbItem> {
   private readonly Breadcrumb _owner;
   private readonly List<BreadcrumbItem> _items = [];
 

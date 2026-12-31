@@ -21,7 +21,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// A sandboxed application asks the desktop portal first (<see cref="GtkSessionPortal"/>).
 /// </para>
 /// </remarks>
-internal static unsafe class GtkSessionManager {
+internal static unsafe partial class GtkSessionManager {
   private readonly record struct Service(string Name, string Path, string Manager, string Client);
 
   private static readonly Service[] _services = [
@@ -50,7 +50,7 @@ internal static unsafe class GtkSessionManager {
     if (BusForTest != 0)
       Connect(BusForTest);
     else if (GtkXsmpClient.ManagerForTest is null && HasSessionBus())
-      NativeMethods.g_bus_get(NativeMethods.G_BUS_TYPE_SESSION, 0, &OnBus, _run);
+      NativeMethods.g_bus_get(NativeMethods.G_BUS_TYPE_SESSION, 0, (delegate* unmanaged[Cdecl]<nint, nint, nint, void>)OnBusPointer, _run);
     else
       GtkXsmpClient.Start();
   }
@@ -93,12 +93,12 @@ internal static unsafe class GtkSessionManager {
   /// </summary>
   private static void Register(nint bus) {
     var service = _services[_service];
-    _subscription = NativeMethods.g_dbus_connection_signal_subscribe(bus, service.Name, service.Client, null, null, null, 0, &OnSignal, _run, 0);
+    _subscription = NativeMethods.g_dbus_connection_signal_subscribe(bus, service.Name, service.Client, null, null, null, 0, (delegate* unmanaged[Cdecl]<nint, nint, nint, nint, nint, nint, nint, void>)OnSignalPointer, _run, 0);
     var arguments = stackalloc nint[2] {
       NativeMethods.g_variant_new_string(AppDomain.CurrentDomain.FriendlyName),
       NativeMethods.g_variant_new_string(AutostartId ?? string.Empty),
     };
-    Call(bus, service.Path, service.Manager, "RegisterClient", NativeMethods.g_variant_new_tuple(arguments, 2), &OnRegistered);
+    Call(bus, service.Path, service.Manager, "RegisterClient", NativeMethods.g_variant_new_tuple(arguments, 2), (delegate* unmanaged[Cdecl]<nint, nint, nint, void>)OnRegisteredPointer);
   }
 
   private static void Unsubscribe() {

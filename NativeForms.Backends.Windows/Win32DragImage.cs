@@ -50,8 +50,8 @@ internal static unsafe class Win32DragImage {
       };
 
       // IDragSourceHelper2: SetFlags is slot 5, InitializeFromBitmap slot 3; the helper owns the bitmap once it took it.
-      ((delegate* unmanaged<nint, uint, int>)Win32DropDescription.Slot(helper, 5))(helper, AllowDropDescriptionText);
-      if (((delegate* unmanaged<nint, SHDRAGIMAGE*, nint, int>)Win32DropDescription.Slot(helper, 3))(helper, &drag, dataObject) < 0) {
+      ((delegate* unmanaged[Stdcall]<nint, uint, int>)Win32DropDescription.Slot(helper, 5))(helper, AllowDropDescriptionText);
+      if (((delegate* unmanaged[Stdcall]<nint, SHDRAGIMAGE*, nint, int>)Win32DropDescription.Slot(helper, 3))(helper, &drag, dataObject) < 0) {
         NativeMethods.DeleteObject(bitmap);
         return;
       }

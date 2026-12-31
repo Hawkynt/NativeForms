@@ -42,7 +42,7 @@ internal static partial class NativeMethods {
   /// <c>g_value_*</c> accessors below, so the union stays opaque.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GValue {
+  internal partial struct GValue {
     /// <summary>The <c>GType</c> of the held value (0 = unset).</summary>
     public nuint g_type;
 

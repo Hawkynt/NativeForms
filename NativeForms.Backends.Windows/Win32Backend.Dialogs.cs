@@ -317,7 +317,7 @@ public sealed partial class Win32Backend {
   /// The <c>IFileDialogEvents</c> sink that runs the core's check when the user confirms: a refusal
   /// answers <c>S_FALSE</c>, which keeps the dialog open.
   /// </summary>
-  private sealed unsafe class FileDialogEvents(Func<string[], string[]?> validate, bool multiple) : IWin32ComCallable {
+  private sealed unsafe partial class FileDialogEvents(Func<string[], string[]?> validate, bool multiple) : IWin32ComCallable {
     /// <summary>The vtable every sink shares: IUnknown, then the seven event methods.</summary>
     internal static void** Vtable => field != null ? field : field = CreateVtable();
 
@@ -332,13 +332,13 @@ public sealed partial class Win32Backend {
 
     private static void** CreateVtable() {
       var vtable = Win32ComObject.CreateVtable(10);
-      vtable[3] = (delegate* unmanaged<nint, nint, int>)&OnFileOk;
-      vtable[4] = (delegate* unmanaged<nint, nint, nint, int>)&OnFolderChanging;
-      vtable[5] = (delegate* unmanaged<nint, nint, int>)&OnNotify;
-      vtable[6] = (delegate* unmanaged<nint, nint, int>)&OnNotify;
-      vtable[7] = (delegate* unmanaged<nint, nint, nint, int*, int>)&OnResponse;
-      vtable[8] = (delegate* unmanaged<nint, nint, int>)&OnNotify;
-      vtable[9] = (delegate* unmanaged<nint, nint, nint, int*, int>)&OnResponse;
+      vtable[3] = (delegate* unmanaged[Stdcall]<nint, nint, int>)OnFileOkPointer;
+      vtable[4] = (delegate* unmanaged[Stdcall]<nint, nint, nint, int>)OnFolderChangingPointer;
+      vtable[5] = (delegate* unmanaged[Stdcall]<nint, nint, int>)OnNotifyPointer;
+      vtable[6] = (delegate* unmanaged[Stdcall]<nint, nint, int>)OnNotifyPointer;
+      vtable[7] = (delegate* unmanaged[Stdcall]<nint, nint, nint, int*, int>)OnResponsePointer;
+      vtable[8] = (delegate* unmanaged[Stdcall]<nint, nint, int>)OnNotifyPointer;
+      vtable[9] = (delegate* unmanaged[Stdcall]<nint, nint, nint, int*, int>)OnResponsePointer;
       return vtable;
     }
 
@@ -379,7 +379,7 @@ public sealed partial class Win32Backend {
   /// The state a hooked classic dialog shares with its hook: the callbacks, the file buffer the
   /// confirmed names are read from, and what the check accepted.
   /// </summary>
-  private sealed class DialogHook {
+  private sealed partial class DialogHook {
     public Func<string[], string[]?>? Validate { get; init; }
     public Action? Help { get; init; }
     public Action<FontDialogResult>? Apply { get; init; }
@@ -490,7 +490,7 @@ public sealed partial class Win32Backend {
           lpstrDefExt = (nint)extPtr,
           Flags = flags,
           FlagsEx = request.FlagsEx,
-          lpfnHook = hook is null ? 0 : (nint)(delegate* unmanaged<nint, uint, nint, nint, nint>)&FileDialogHook,
+          lpfnHook = hook is null ? 0 : FileDialogHookPointer,
         };
 
         var confirmed = saving
@@ -564,7 +564,7 @@ public sealed partial class Win32Backend {
           pszDisplayName = (nint)display,
           lpszTitle = (nint)titlePtr,
           ulFlags = flags,
-          lpfn = (nint)(delegate* unmanaged<nint, uint, nint, nint, int>)&FolderBrowserCallback,
+          lpfn = FolderBrowserCallbackPointer,
           lParam = (nint)startPtr,
         };
 
@@ -633,7 +633,7 @@ public sealed partial class Win32Backend {
         rgbResult = ToColorRef(color),
         lpCustColors = (nint)custom,
         Flags = flags,
-        lpfnHook = hook is null ? 0 : (nint)(delegate* unmanaged<nint, uint, nint, nint, nint>)&PickerHook,
+        lpfnHook = hook is null ? 0 : PickerHookPointer,
       };
 
       if (!NativeMethods.ChooseColorW(ref cc))
@@ -707,7 +707,7 @@ public sealed partial class Win32Backend {
         rgbColors = ToColorRef(color),
         nSizeMin = minSize,
         nSizeMax = maxSize,
-        lpfnHook = hook is null ? 0 : (nint)(delegate* unmanaged<nint, uint, nint, nint, nint>)&PickerHook,
+        lpfnHook = hook is null ? 0 : PickerHookPointer,
       };
 
       if (!NativeMethods.ChooseFontW(ref cf))

@@ -17,7 +17,7 @@ internal static unsafe partial class CocoaChildOrder {
 
   private static nint _class;
   private static nint _canvas;
-  private static delegate* unmanaged<nint, nint, nint> _inherited;
+  private static delegate* unmanaged[Cdecl]<nint, nint, nint> _inherited;
 
   [LibraryImport("/usr/lib/libobjc.A.dylib")]
   private static partial nint object_getClass(nint instance);
@@ -53,8 +53,8 @@ internal static unsafe partial class CocoaChildOrder {
       return;
 
     var selector = CocoaRuntime.sel_registerName("accessibilityChildren");
-    _inherited = (delegate* unmanaged<nint, nint, nint>)CocoaRuntime.class_getMethodImplementation(canvas, selector);
-    CocoaRuntime.class_addMethod(created, selector, (nint)(delegate* unmanaged<nint, nint, nint>)&Children, "@@:");
+    _inherited = (delegate* unmanaged[Cdecl]<nint, nint, nint>)CocoaRuntime.class_getMethodImplementation(canvas, selector);
+    CocoaRuntime.class_addMethod(created, selector, ChildrenPointer, "@@:");
     CocoaRuntime.objc_registerClassPair(created);
     _canvas = canvas;
     _class = created;

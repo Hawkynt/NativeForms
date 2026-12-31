@@ -39,7 +39,7 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
 
 
   /// <summary>The strip-wide settings nobody changed yet, made on the first change.</summary>
-  private sealed class StripSettings {
+  private sealed partial class StripSettings {
     public bool AllowMerge = true;
     public bool AllowItemReorder;
     public byte Border;
@@ -426,7 +426,7 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
   /// <param name="image">The icon; <see langword="null"/> for none.</param>
   /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
   protected internal virtual ToolStripItem CreateDefaultItem(string? text, IImage? image, EventHandler? onClick)
-    => IToolStrip.CreateButtonItem(text, image, onClick);
+    => ToolStripItemFactory.CreateButtonItem(text, image, onClick);
 
   /// <inheritdoc/>
   ToolStripItem IToolStrip.CreateDefaultItem(string? text, IImage? image, EventHandler? onClick) => this.CreateDefaultItem(text, image, onClick);

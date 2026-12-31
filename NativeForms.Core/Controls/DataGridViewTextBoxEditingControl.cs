@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms;
 /// <summary>The text box a <see cref="DataGridView"/> hosts while a <see cref="DataGridViewColumnKind.Text"/> cell
 /// edits; made by the grid, never designed.</summary>
 [DesignerBrowsable(false)]
-public class DataGridViewTextBoxEditingControl : TextBox, IDataGridViewEditingControl {
+public partial class DataGridViewTextBoxEditingControl : TextBox, IDataGridViewEditingControl {
   /// <inheritdoc/>
   public DataGridView? EditingControlDataGridView { get; set; }
 

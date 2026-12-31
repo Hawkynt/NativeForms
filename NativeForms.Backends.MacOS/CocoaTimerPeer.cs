@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// <c>Tick</c> arrives on the UI thread. Doing the work on the pool thread would be a race that looks
 /// fine until a repaint happens to overlap it. While one tick waits for a busy UI thread the next ones are dropped.
 /// </remarks>
-internal sealed class CocoaTimerPeer(CocoaBackend backend) : ITimerPeer {
+internal sealed partial class CocoaTimerPeer(CocoaBackend backend) : ITimerPeer {
   private System.Threading.Timer? _timer;
 
   /// <summary>

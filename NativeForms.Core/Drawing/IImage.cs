@@ -18,7 +18,11 @@ public interface IImage : IDisposable {
   /// the image. Rendering backends realise it lazily from their own pixels; the headless and
   /// benchmark fakes have no pixels and return <see langword="null"/>.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   IImage? DisabledImage => null;
+#else
+  IImage? DisabledImage { get; }
+#endif
 
   /// <summary>
   /// Copies the image's pixels into <paramref name="argb"/> as row-major, straight-alpha 0xAARRGGBB — the
@@ -27,8 +31,13 @@ public interface IImage : IDisposable {
   /// images and bitmap surfaces give them; the default gives none.
   /// </summary>
   /// <param name="argb">At least <see cref="Width"/> × <see cref="Height"/> long.</param>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   bool TryCopyPixels(Span<int> argb) => false;
+#else
+  bool TryCopyPixels(Span<int> argb);
+#endif
 
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   /// <summary>
   /// The icon the platform shows for the file at <paramref name="filePath"/>, at the system icon size, as
   /// <c>System.Drawing.Icon.ExtractAssociatedIcon</c> returns it: the file's own icon for a program, else the icon
@@ -49,4 +58,5 @@ public interface IImage : IDisposable {
     var backend = Application.Current ?? Backends.BackendRegistry.TryResolve();
     return backend?.GetFileIcon(filePath, SystemIcons.Size);
   }
+#endif
 }

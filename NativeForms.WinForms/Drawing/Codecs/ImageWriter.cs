@@ -216,10 +216,6 @@ internal static class ImageWriter {
         (row[x], row[x + 2]) = (row[x + 2], row[x]);
     }
 
-    using var compressed = new MemoryStream();
-    using (var z = new ZLibStream(compressed, CompressionLevel.Optimal, leaveOpen: true))
-      z.Write(raw);
-
     using var png = new MemoryStream();
     png.Write([0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A]);
     var header = new byte[13];
@@ -244,7 +240,7 @@ internal static class ImageWriter {
     ImageEncoder.Chunk(png, "pHYs"u8, [0, 0, 0x0E, 0xC3, 0, 0, 0x0E, 0xC3, 1]);
     foreach (var (type, body) in Metadata.PngChunks(items))
       ImageEncoder.Chunk(png, System.Text.Encoding.ASCII.GetBytes(type), body);
-    ImageEncoder.Chunk(png, "IDAT"u8, compressed.ToArray());
+    ImageEncoder.Chunk(png, "IDAT"u8, Zlib.Compress(raw));
     ImageEncoder.Chunk(png, "IEND"u8, []);
     return png.ToArray();
   }

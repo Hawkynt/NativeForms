@@ -106,7 +106,7 @@ public abstract partial class Control : IWin32Window {
   /// fall back to the ambient value inherited from the <see cref="Parent"/> chain and finally to
   /// the theme, exactly like the Windows Forms ambient properties.
   /// </summary>
-  private sealed class AppearanceState {
+  private sealed partial class AppearanceState {
     /// <summary>The explicitly set font, or <see langword="null"/> for ambient.</summary>
     public Font? Font;
 
@@ -161,7 +161,7 @@ public abstract partial class Control : IWin32Window {
   }
 
   /// <summary>One <see cref="AttachedProperty{T}"/> value: the property is the key.</summary>
-  internal struct AttachedValue {
+  internal partial struct AttachedValue {
     public object Key;
     public object? Value;
   }
@@ -534,6 +534,9 @@ public abstract partial class Control : IWin32Window {
 
   /// <summary>Whether the start of <see cref="Controls"/> is the top of the z-order, and not the end.</summary>
   internal bool FirstChildOnTop => (_state & State.FirstChildOnTop) != 0;
+
+  /// <summary>Whether <see cref="Controls"/> say how the children are stacked; not where the control stacks them itself.</summary>
+  internal virtual bool StacksChildren => true;
 
   /// <summary>The store behind the containers' <c>ChildOrder</c>.</summary>
   private protected ContainerChildOrder ChildOrderCore {
@@ -1361,6 +1364,21 @@ public abstract partial class Control : IWin32Window {
   /// <summary>States this kind of control adds to the common ones: a check box's mark, for instance.</summary>
   internal virtual AccessibleStates AccessibleStateFlags => AccessibleStates.None;
 
+  /// <summary>Whether a painted control of this kind has something a client can press (<see cref="PressAccessible"/>).</summary>
+  internal virtual bool HasAccessiblePress => false;
+
+  /// <summary>What <see cref="ControlAccessibleObject.DoDefaultAction"/> does for a control with <see cref="HasAccessiblePress"/>: the click.</summary>
+  internal virtual void PressAccessible() => this.PerformClick();
+
+  /// <summary>Where a control with a range stands, for a client that asks; <see langword="null"/> for one without.</summary>
+  internal virtual AccessibleRange? AccessibleRange => null;
+
+  /// <summary>Moves a control the user can slide by one small step: up for a positive <paramref name="direction"/>, down for a negative one.</summary>
+  internal virtual void StepAccessible(int direction) { }
+
+  /// <summary>The text a control shows as its value beside its name, such as the chosen item of a combo box.</summary>
+  internal virtual string? AccessibleValueText => null;
+
   /// <summary>Hands the peer the current name, description and role.</summary>
   private protected void PushAccessibility() {
     if (_peer is not { } peer)
@@ -2076,7 +2094,7 @@ public abstract partial class Control : IWin32Window {
   /// ever hovers pays a single null reference rather than two delegate slots — the same shape the
   /// appearance state uses.
   /// </summary>
-  private sealed class PointerRelay {
+  private sealed partial class PointerRelay {
     public EventHandler<MouseEventArgs>? Move;
     public EventHandler? Leave;
     public EventHandler? Enter;
@@ -2698,13 +2716,16 @@ public abstract partial class Control : IWin32Window {
 
   /// <summary>
   /// The colour pair pushed into the peer: the ambient one, and — only on a native widget while an
-  /// application theme is set — the theme's colours in place of the unset halves. With the backend's own
-  /// theme both halves stay empty when unset, so the widget keeps the system's look exactly.
+  /// application theme is set, where the backend cannot dress the widget in it — the theme's colours in
+  /// place of the unset halves. With the backend's own theme both halves stay empty when unset, so the
+  /// widget keeps the system's look exactly.
   /// </summary>
-  private (Color Fore, Color Back) GetPeerColors() {
+  private (Color Fore, Color Back) GetPeerColors(IControlPeer peer) {
     var fore = this.GetAmbientForeColor();
     var back = this.GetAmbientBackColor();
-    if ((this.InheritedThemeOverride ?? Application.Theme) is not { } theme || !this.IsNativeWidget)
+    // While a control is being realized, only the peer tells: a button learns that it is native later.
+    var theme = this.IsNativeWidget || peer is not ICanvasPeer ? this.InheritedThemeOverride ?? Application.Theme : null;
+    if (peer.SetTheme(theme) || theme is null)
       return (fore, back);
 
     if (fore.IsEmpty)
@@ -2784,7 +2805,7 @@ public abstract partial class Control : IWin32Window {
   /// </summary>
   private void PushAmbientColors() {
     if (_peer is { } peer) {
-      var (fore, back) = this.GetPeerColors();
+      var (fore, back) = this.GetPeerColors(peer);
       peer.SetColors(fore, back);
     }
 
@@ -3606,7 +3627,7 @@ public abstract partial class Control : IWin32Window {
     if ((this.GetAmbientFont() ?? Application.DefaultFontOverride) is { } font)
       peer.SetFont(font);
 
-    var (foreColor, backColor) = this.GetPeerColors();
+    var (foreColor, backColor) = this.GetPeerColors(peer);
     if (!foreColor.IsEmpty || !backColor.IsEmpty)
       peer.SetColors(foreColor, backColor);
 

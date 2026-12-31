@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="RemoveCore"/> and <see cref="ClearCore"/> a derived collection overrides, between
 /// <see cref="CollectionChanging"/> and <see cref="CollectionChanged"/>.
 /// </remarks>
-public class BindingsCollection : IReadOnlyList<Binding> {
+public partial class BindingsCollection : IReadOnlyList<Binding> {
   private List<Binding>? _list;
 
   internal BindingsCollection() { }
@@ -96,7 +96,7 @@ public class BindingsCollection : IReadOnlyList<Binding> {
 /// <see cref="ToolStripItem.DataBindings"/>. Adding a binding binds it, and removing it lets the component and the
 /// data source go.
 /// </summary>
-public class ControlBindingsCollection : BindingsCollection {
+public partial class ControlBindingsCollection : BindingsCollection {
   /// <summary>Creates the bindings of <paramref name="component"/>; a control or strip item makes its own (<see cref="Control.DataBindings"/>).</summary>
   /// <exception cref="ArgumentNullException"><paramref name="component"/> is <see langword="null"/>.</exception>
   public ControlBindingsCollection(IBindableComponent component) {

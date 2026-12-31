@@ -18,7 +18,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// single-line-only until an owner-drawn hint / core-side limit is added. Character casing is
 /// normalized by the core.
 /// </remarks>
-internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer, IGtkTypingPeer {
+internal sealed partial class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer, IGtkTypingPeer {
   private bool _multiline;
   private string _placeholder = string.Empty;
   private char _passwordChar;
@@ -134,7 +134,7 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer, IGtkTypingP
       _selfHandle = GCHandle.Alloc(this);
 
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnChanged;
+      var callback = OnChangedPointer;
       NativeMethods.g_signal_connect_data(
           _multiline ? this.Buffer : _widget, "changed", callback, GCHandle.ToIntPtr(_selfHandle), 0, 0);
 
@@ -142,7 +142,7 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer, IGtkTypingP
       // refusal on every key before GtkEntry/GtkTextView runs its own binding for it. A
       // G_CONNECT_AFTER handler would be useless here: "key-press-event" accumulates on the
       // handled flag, so the widget consuming the key ends the emission before it.
-      var keyPressed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPress;
+      var keyPressed = OnKeyPressPointer;
       NativeMethods.g_signal_connect_data(
           _multiline ? _textView : _widget, "key-press-event", keyPressed, GCHandle.ToIntPtr(_selfHandle), 0, 0);
       GtkTyping.Connect(_multiline ? _textView : _widget, _multiline ? this.Buffer : 0, GCHandle.ToIntPtr(_selfHandle));
@@ -150,22 +150,22 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer, IGtkTypingP
       // GtkTextView has no native placeholder, so paint one after its own draw when the buffer is
       // empty — the multiline counterpart of GtkEntry's gtk_entry_set_placeholder_text.
       if (_multiline) {
-        var draw = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnTextViewDraw;
+        var draw = OnTextViewDrawPointer;
         NativeMethods.g_signal_connect_data(
             _textView, "draw", draw, GCHandle.ToIntPtr(_selfHandle), 0, NativeMethods.G_CONNECT_AFTER);
 
         // The view, not the scrolled window, receives the right-click and the Menu key, and answers
         // both with its own menu; these give the core (and a disabled-shortcuts box) first say.
-        var press = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnViewButtonPress;
+        var press = OnViewButtonPressPointer;
         NativeMethods.g_signal_connect_data(_textView, "button-press-event", press, GCHandle.ToIntPtr(_selfHandle), 0, 0);
-        var menu = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int>)&OnViewPopupMenu;
+        var menu = OnViewPopupMenuPointer;
         NativeMethods.g_signal_connect_data(_textView, "popup-menu", menu, GCHandle.ToIntPtr(_selfHandle), 0, 0);
       }
 
       // Connected ahead of the shared focus signals, so the selection is parked before the core
       // hears the box lost focus.
-      var focusIn = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnEditFocusIn;
-      var focusOut = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnEditFocusOut;
+      var focusIn = OnEditFocusInPointer;
+      var focusOut = OnEditFocusOutPointer;
       var editor = _multiline ? _textView : _widget;
       NativeMethods.g_signal_connect_data(editor, "focus-in-event", focusIn, GCHandle.ToIntPtr(_selfHandle), 0, 0);
       NativeMethods.g_signal_connect_data(editor, "focus-out-event", focusOut, GCHandle.ToIntPtr(_selfHandle), 0, 0);
@@ -516,7 +516,7 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer, IGtkTypingP
     _caretRestoreQueued = true;
     var handle = GCHandle.Alloc(this);
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, int>)&OnCaretIdle;
+      var callback = OnCaretIdlePointer;
       NativeMethods.g_idle_add_full(_GPriorityHigh, callback, GCHandle.ToIntPtr(handle), 0);
     }
   }

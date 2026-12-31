@@ -20,6 +20,7 @@ namespace NativeForms.Generators;
 [Generator]
 public sealed class BindableMemberGenerator : IIncrementalGenerator {
   private const string MarkerAttribute = "Hawkynt.NativeForms.BindableAttribute";
+  private const string RegistryType = "Hawkynt.NativeForms.BindableMemberLookup`1";
 
   /// <summary>
   /// The generated member is a partial implementation, so the class has to be one — and cannot be
@@ -38,9 +39,12 @@ public sealed class BindableMemberGenerator : IIncrementalGenerator {
     var models = context.SyntaxProvider.ForAttributeWithMetadataName(
         MarkerAttribute,
         predicate: static (node, _) => node is ClassDeclarationSyntax,
-        transform: static (ctx, _) => (INamedTypeSymbol)ctx.TargetSymbol);
+        // Only the library builds without static abstract interface members carry the registry. Asking for
+        // the type itself, not for the consumer's NET7_0_OR_GREATER, follows the build that is referenced.
+        transform: static (ctx, _) => (Type: (INamedTypeSymbol)ctx.TargetSymbol,
+            Registers: ctx.SemanticModel.Compilation.GetTypeByMetadataName(RegistryType) is not null));
 
-    context.RegisterSourceOutput(models, static (spc, symbol) => Emit(spc, symbol));
+    context.RegisterSourceOutput(models, static (spc, model) => Emit(spc, model.Type, model.Registers));
   }
 
   /// <summary>Whether a base class has the lookup too, so this one's static members hide its.</summary>
@@ -53,7 +57,7 @@ public sealed class BindableMemberGenerator : IIncrementalGenerator {
     return false;
   }
 
-  private static void Emit(SourceProductionContext spc, INamedTypeSymbol type) {
+  private static void Emit(SourceProductionContext spc, INamedTypeSymbol type, bool registers) {
     var declaredPartial = false;
     foreach (var reference in type.DeclaringSyntaxReferences)
       if (reference.GetSyntax() is ClassDeclarationSyntax c && c.Modifiers.ToString().Contains("partial"))
@@ -90,6 +94,17 @@ public sealed class BindableMemberGenerator : IIncrementalGenerator {
         .Append(self).Append(")o!).").Append(Identifier(prop.Name)).AppendLine(",");
     sb.AppendLine("                _ => null,");
     sb.AppendLine("            };");
+    // Frameworks without static abstract interface members find the lookup through a registry the
+    // module initializer fills before any of the model's code runs.
+    if (registers) {
+      sb.AppendLine("        [global::System.Runtime.CompilerServices.ModuleInitializer]");
+      sb.AppendLine("        internal static void RegisterMemberAccessor()");
+      sb.AppendLine("        {");
+      sb.Append("            global::Hawkynt.NativeForms.BindableMemberLookup<").Append(self).AppendLine(">.GetMemberAccessor = GetMemberAccessor;");
+      sb.Append("            global::Hawkynt.NativeForms.BindableMemberLookup<").Append(self).AppendLine(">.GetMembers = GetBindableMembers;");
+      sb.AppendLine("        }");
+    }
+
     sb.AppendLine();
     sb.AppendLine("        /// <summary>A public readable property of this type as a bindable member (read, write where it has a public setter, change event where it has a NameChanged event), or null.</summary>");
     sb.Append("        public ").Append(hides).AppendLine("static global::Hawkynt.NativeForms.BindableMember? GetBindableMember(string memberName)");

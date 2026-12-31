@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms;
 /// controls. A handle that is no realized toolkit control's is kept, but no message arrives for it. Several windows can
 /// watch one handle; the last one assigned is asked first. The handle is released when the control gives it up.
 /// </remarks>
-public class NativeWindow : IWin32Window {
+public partial class NativeWindow : IWin32Window {
   /// <summary>The last window assigned to each watched handle; the ones before it hang off <see cref="_previous"/>.</summary>
   private static readonly Dictionary<nint, NativeWindow> _windows = [];
 

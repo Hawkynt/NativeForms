@@ -3641,7 +3641,6 @@ frmBasicViewer.vb | tsmFront.Click | Adjusted | 1
 frmBasicViewer.vb | tsmISO.Click | Adjusted | 1
 frmBasicViewer.vb | tsmRight.Click | Adjusted | 1
 frmBasicViewer.vb | tsmTop.Click | Adjusted | 1
-frmNewSetup.Designer.cs | Button.BackColor | Same | 2
 frmNewSetup.Designer.cs | Button.Click | Same | 2
 frmNewSetup.Designer.cs | Button.DialogResult | Convert | 1
 frmNewSetup.Designer.cs | Button.Font | Convert | 2
@@ -3652,6 +3651,7 @@ frmNewSetup.Designer.cs | Button.RightToLeft | Convert | 2
 frmNewSetup.Designer.cs | Button.Size | Same | 2
 frmNewSetup.Designer.cs | Button.TabIndex | Same | 2
 frmNewSetup.Designer.cs | Button.Text | Same | 2
+frmNewSetup.Designer.cs | Button.UseVisualStyleBackColor | Adjusted | 2
 frmNewSetup.Designer.cs | Dispose(bool) | Adjusted | 1
 frmNewSetup.Designer.cs | Font | Adjusted | 5
 frmNewSetup.Designer.cs | Form.AcceptButton | Same | 1
@@ -3691,8 +3691,8 @@ frmNewSetup.Designer.cs | TextBox.Name | Same | 1
 frmNewSetup.Designer.cs | TextBox.RightToLeft | Convert | 1
 frmNewSetup.Designer.cs | TextBox.Size | Same | 1
 frmNewSetup.Designer.cs | TextBox.TabIndex | Same | 1
-frmNewSetup.Designer.cs | cmdCancel.UseVisualStyleBackColor | Adjusted | 1
-frmNewSetup.Designer.cs | cmdOK.UseVisualStyleBackColor | Adjusted | 1
+frmNewSetup.Designer.cs | cmdCancel.BackColor | Adjusted | 1
+frmNewSetup.Designer.cs | cmdOK.BackColor | Adjusted | 1
 frmNewSetup.Designer.cs | component | Button | 2
 frmNewSetup.Designer.cs | component | Label | 1
 frmNewSetup.Designer.cs | component | TextBox | 1
@@ -3714,7 +3714,6 @@ frmNewSetup.Designer.cs | this.Location | Mapped | 1
 frmNewSetup.Designer.cs | this.MaximizeBox | Mapped | 1
 frmNewSetup.Designer.cs | this.MinimizeBox | Mapped | 1
 frmNewSetup.Designer.cs | this.Name | Mapped | 1
-frmNewSetup.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 frmNewSetup.Designer.cs | this.ResumeLayout | Mapped | 1
 frmNewSetup.Designer.cs | this.RightToLeft | Mapped | 1
 frmNewSetup.Designer.cs | this.ShowInTaskbar | Mapped | 1
@@ -3734,7 +3733,6 @@ frmNewSetup.Designer.cs | this._lblLabels_0.Size | Mapped | 1
 frmNewSetup.Designer.cs | this._lblLabels_0.TabIndex | Mapped | 1
 frmNewSetup.Designer.cs | this._lblLabels_0.Text | Mapped | 1
 frmNewSetup.Designer.cs | this.cmdCancel | Mapped | 1
-frmNewSetup.Designer.cs | this.cmdCancel.BackColor | Mapped | 1
 frmNewSetup.Designer.cs | this.cmdCancel.Click | Mapped | 1
 frmNewSetup.Designer.cs | this.cmdCancel.Cursor | Mapped | 1
 frmNewSetup.Designer.cs | this.cmdCancel.DialogResult | Mapped | 1
@@ -3747,7 +3745,6 @@ frmNewSetup.Designer.cs | this.cmdCancel.Size | Mapped | 1
 frmNewSetup.Designer.cs | this.cmdCancel.TabIndex | Mapped | 1
 frmNewSetup.Designer.cs | this.cmdCancel.Text | Mapped | 1
 frmNewSetup.Designer.cs | this.cmdOK | Mapped | 1
-frmNewSetup.Designer.cs | this.cmdOK.BackColor | Mapped | 1
 frmNewSetup.Designer.cs | this.cmdOK.Click | Mapped | 1
 frmNewSetup.Designer.cs | this.cmdOK.Cursor | Mapped | 1
 frmNewSetup.Designer.cs | this.cmdOK.Font | Mapped | 1

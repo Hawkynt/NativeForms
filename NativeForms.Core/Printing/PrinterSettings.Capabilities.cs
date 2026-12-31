@@ -87,16 +87,16 @@ public sealed partial class PrinterSettings {
   }
 
   /// <summary>The papers a printer takes (<see cref="PaperSizes"/>), as <c>PrinterSettings.PaperSizeCollection</c>.</summary>
-  public sealed class PaperSizeCollection(PaperSize[] array) : PrinterSettingsCollection<PaperSize>(array);
+  public sealed partial class PaperSizeCollection(PaperSize[] array) : PrinterSettingsCollection<PaperSize>(array);
 
   /// <summary>The trays and feeds of a printer (<see cref="PaperSources"/>), as <c>PrinterSettings.PaperSourceCollection</c>.</summary>
-  public sealed class PaperSourceCollection(PaperSource[] array) : PrinterSettingsCollection<PaperSource>(array);
+  public sealed partial class PaperSourceCollection(PaperSource[] array) : PrinterSettingsCollection<PaperSource>(array);
 
   /// <summary>The resolutions of a printer (<see cref="PrinterResolutions"/>), as <c>PrinterSettings.PrinterResolutionCollection</c>.</summary>
-  public sealed class PrinterResolutionCollection(PrinterResolution[] array) : PrinterSettingsCollection<PrinterResolution>(array);
+  public sealed partial class PrinterResolutionCollection(PrinterResolution[] array) : PrinterSettingsCollection<PrinterResolution>(array);
 
   /// <summary>The names of the installed printers (<see cref="InstalledPrinters"/>), as <c>PrinterSettings.StringCollection</c>.</summary>
-  public sealed class StringCollection(string[] array) : PrinterSettingsCollection<string>(array);
+  public sealed partial class StringCollection(string[] array) : PrinterSettingsCollection<string>(array);
 }
 
 /// <summary>
@@ -104,7 +104,7 @@ public sealed partial class PrinterSettings {
 /// read by index, and added to by the application.
 /// </summary>
 /// <typeparam name="T">The item.</typeparam>
-public abstract class PrinterSettingsCollection<T> : IReadOnlyList<T>, ICollection {
+public abstract partial class PrinterSettingsCollection<T> : IReadOnlyList<T>, ICollection {
   private readonly List<T> _items;
 
   /// <summary>A list of <paramref name="array"/>'s items.</summary>

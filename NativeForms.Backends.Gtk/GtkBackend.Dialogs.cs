@@ -193,7 +193,7 @@ public sealed partial class GtkBackend {
             NativeMethods.gtk_file_chooser_set_preview_widget(dialog, image);
             preview = GCHandle.Alloc(new PreviewTarget(image));
             NativeMethods.g_signal_connect_data(dialog, "update-preview",
-                (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnUpdatePreview, GCHandle.ToIntPtr(preview), 0, 0);
+                OnUpdatePreviewPointer, GCHandle.ToIntPtr(preview), 0, 0);
           }
 
           break;
@@ -244,7 +244,7 @@ public sealed partial class GtkBackend {
   public FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options) => FileDialogFlags.None;
 
   /// <summary>The preview pane a chooser's <c>update-preview</c> handler fills.</summary>
-  private sealed class PreviewTarget(nint image) {
+  private sealed partial class PreviewTarget(nint image) {
     public nint Image { get; } = image;
   }
 
@@ -337,7 +337,7 @@ public sealed partial class GtkBackend {
           NativeMethods.g_object_set_int(dialog, "show-editor", 1, 0);
       } else
         NativeMethods.g_signal_connect_data(dialog, "notify::show-editor",
-            (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnShowEditor, 0, 0, 0);
+            OnShowEditorPointer, 0, 0, 0);
 
       var response = NativeMethods.gtk_dialog_run(dialog);
       while (response == NativeMethods.GTK_RESPONSE_HELP) {
@@ -402,7 +402,7 @@ public sealed partial class GtkBackend {
     try {
       NativeMethods.gtk_font_chooser_set_font(dialog, BuildPangoDescription(font));
       if (options.Has(FontDialogFlags.FixedPitchOnly))
-        NativeMethods.gtk_font_chooser_set_filter_func(dialog, &OnlyMonospace, 0, 0);
+        NativeMethods.gtk_font_chooser_set_filter_func(dialog, (delegate* unmanaged[Cdecl]<nint, nint, nint, int>)OnlyMonospacePointer, 0, 0);
 
       if (options.Has(FontDialogFlags.ShowHelp) && options.HelpRequested is not null)
         NativeMethods.gtk_dialog_add_button(dialog, "_Help", NativeMethods.GTK_RESPONSE_HELP);
@@ -512,7 +512,7 @@ public sealed partial class GtkBackend {
     for (var i = 0; i < filters.Length; ++i) {
       var filter = NativeMethods.gtk_file_filter_new();
       NativeMethods.gtk_file_filter_set_name(filter, filters[i].Name);
-      foreach (var pattern in filters[i].Patterns.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+      foreach (var pattern in TrimmedSplit.Split(filters[i].Patterns, ';'))
         NativeMethods.gtk_file_filter_add_pattern(filter, pattern);
 
       NativeMethods.gtk_file_chooser_add_filter(dialog, filter);
@@ -561,8 +561,12 @@ public sealed partial class GtkBackend {
   private static string BuildPangoDescription(Font font) {
     var bold = (font.Style & FontStyle.Bold) != 0 ? " Bold" : string.Empty;
     var italic = (font.Style & FontStyle.Italic) != 0 ? " Italic" : string.Empty;
+#if NET6_0_OR_GREATER
     return string.Create(
         CultureInfo.InvariantCulture, $"{font.Family}{bold}{italic} {font.SizeInPoints:0.##}");
+#else
+    return string.Format(CultureInfo.InvariantCulture, "{0}{1}{2} {3:0.##}", font.Family, bold, italic, font.SizeInPoints);
+#endif
   }
 
   /// <summary>
@@ -593,7 +597,7 @@ public sealed partial class GtkBackend {
       --count;
     }
 
-    var family = string.Join(' ', tokens, 0, count);
+    var family = string.Join(" ", tokens, 0, count);
     return new(family.Length == 0 ? fallback.Family : family, size, style);
   }
 }

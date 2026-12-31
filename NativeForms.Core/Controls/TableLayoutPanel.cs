@@ -26,7 +26,7 @@ public partial class TableLayoutPanel : Panel, ITableLayoutHost {
   private const float _AutoSizeWeight = -1f;
 
   /// <summary>Per-child grid assignment: explicit cell (or -1/-1 for auto), spans, measured size.</summary>
-  private struct Slot {
+  private partial struct Slot {
     public int Column;
     public int Row;
     public int ColumnSpan;

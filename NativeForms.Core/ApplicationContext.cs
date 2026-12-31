@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// which by default ends the loop; a derived context overrides it to live on (a tray application, one that ends
 /// with its last form). <see cref="Application.Run(Form)"/> runs a context around its form.
 /// </summary>
-public class ApplicationContext : IDisposable {
+public partial class ApplicationContext : IDisposable {
   private Form? _mainForm;
 
   /// <summary>A context without a main form: the loop runs until <see cref="ExitThread"/> or <see cref="Application.Exit()"/>.</summary>

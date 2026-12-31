@@ -173,8 +173,8 @@ public static partial class LateBound {
   private static int? Ordered<T>(object? left, object? right) where T : struct, IComparable<T>
     => left is T or null && right is T or null ? ((T)(left ?? default(T))).CompareTo((T)(right ?? default(T))) : null;
 
-  private static int? Same<T>(object? left, object? right) where T : struct, IEquatable<T>
-    => left is T or null && right is T or null ? ((T)(left ?? default(T))).Equals((T)(right ?? default(T))) ? 0 : 1 : null;
+  private static int? Same<T>(object? left, object? right) where T : struct
+    => left is T or null && right is T or null ? EqualityComparer<T>.Default.Equals((T)(left ?? default(T)), (T)(right ?? default(T))) ? 0 : 1 : null;
 
   private static string Name(object? value) => value?.GetType().Name ?? "Nothing";
 }

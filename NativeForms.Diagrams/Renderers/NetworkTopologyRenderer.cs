@@ -291,7 +291,7 @@ public sealed class NetworkTopologyRenderer : DiagramRenderer {
     var scene = context.Scene;
     var arrangement = this.Arrangement;
     if (arrangement == NetworkLayout.FullMesh) {
-      var linked = new HashSet<(int, int)>(cables.Count);
+      var linked = new HashSet<(int, int)>();
       foreach (var cable in cables)
         linked.Add((Math.Min(cable.From, cable.To), Math.Max(cable.From, cable.To)));
       for (var i = 0; i < devices.Length; ++i)

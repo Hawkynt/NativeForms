@@ -16,7 +16,7 @@ namespace Hawkynt.NativeForms;
 /// only where they can act. Typing a position and pressing Enter (or leaving the box) moves there.
 /// </remarks>
 [DesignerCategory("Menus and navigation")]
-public class BindingNavigator : ToolStrip, System.ComponentModel.ISupportInitialize {
+public partial class BindingNavigator : ToolStrip, System.ComponentModel.ISupportInitialize {
   private BindingSource? _source;
   private bool _initializing;
   private ToolStripItem? _moveFirst;

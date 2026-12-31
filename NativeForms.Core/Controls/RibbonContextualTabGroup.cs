@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="Visible"/> is <see langword="false"/>, and while shown they carry a coloured marker in
 /// the group's <see cref="Color"/>.
 /// </summary>
-public sealed class RibbonContextualTabGroup {
+public sealed partial class RibbonContextualTabGroup {
   private readonly List<RibbonTab> _tabs = [];
 
   /// <summary>Creates a hidden contextual group with the given title and accent colour.</summary>
@@ -62,7 +62,7 @@ public sealed class RibbonContextualTabGroup {
 }
 
 /// <summary>The contextual tab groups of a <see cref="Ribbon"/>.</summary>
-public sealed class RibbonContextualTabGroupCollection : IReadOnlyList<RibbonContextualTabGroup> {
+public sealed partial class RibbonContextualTabGroupCollection : IReadOnlyList<RibbonContextualTabGroup> {
   private readonly Ribbon _owner;
   private readonly List<RibbonContextualTabGroup> _groups = [];
 
