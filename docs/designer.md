@@ -2141,6 +2141,7 @@ margin. Tracks with a least or greatest size, `SharedSizeGroup` (#1187) and
 | `DataGrid` | `DataGridView`; a column's `Binding` of one name becomes its `DataPropertyName`, stars share the width, `Auto` measures the cells |
 | `Expander` | `Expander`, closed unless `IsExpanded` says otherwise |
 | `Popup` | `Popup` component (takes no layout slot in its container) with `Child`, `IsOpen`, `Placement`, `PlacementTarget`, `StaysOpen`, `HorizontalOffset`, `VerticalOffset`, `Opened` and `Closed`; `PlacementMode.Custom` is reported |
+| `RepeatButton` | `Button` with `RepeatDelay` (from `Delay`, clamped to `>= 0`) and `RepeatInterval` (from `Interval`, clamped to `>= 1`, defaulting to `50` ms when omitted) |
 | `Slider`, `ScrollBar`, `ProgressBar` | `TrackBar`, `HScrollBar`/`VScrollBar`, `ProgressBar`; they count in whole numbers, and the report names a value that is none |
 
 An access key (`_File`) becomes a mnemonic (`&File`), or goes where the control has none (`TabPage`, `Expander`). `ToolTip` texts go to
