@@ -1,0 +1,22 @@
+{
+  "branch": "issue/1195-a-button-that-repeats-its-click-while-it",
+  "claimedAt": "2026-12-31T07:50:04Z",
+  "consumedThrough": {
+    "comment": null,
+    "head": null,
+    "review": null
+  },
+  "expiresAt": "2027-01-07T07:50:04Z",
+  "generation": 1,
+  "holder": {
+    "manager": "archbtw2-2770",
+    "worker": "neon"
+  },
+  "issue": 1195,
+  "model": "Gemini 4 Neon High",
+  "pausedUntil": null,
+  "renewedAt": "2026-12-31T07:50:04Z",
+  "state": "working",
+  "step": "triage",
+  "takeovers": 0
+}
