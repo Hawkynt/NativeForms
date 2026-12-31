@@ -17,6 +17,7 @@
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
   "renewedAt": "2026-12-31T14:00:41Z",
+  "repairs": 1,
   "runs": [
     {
       "active": true,
