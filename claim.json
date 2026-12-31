@@ -1,0 +1,22 @@
+{
+  "branch": "feature/wpf-controls",
+  "claimedAt": "2026-12-31T10:34:23Z",
+  "consumedThrough": {
+    "comment": null,
+    "head": null,
+    "review": null
+  },
+  "expiresAt": "2027-01-07T10:34:23Z",
+  "generation": 1,
+  "holder": {
+    "manager": "archbtw2-2770",
+    "worker": "neon"
+  },
+  "issue": 1201,
+  "model": "Gemini Neon (High)",
+  "pausedUntil": null,
+  "renewedAt": "2026-12-31T10:34:23Z",
+  "state": "working",
+  "step": "triage",
+  "takeovers": 0
+}
