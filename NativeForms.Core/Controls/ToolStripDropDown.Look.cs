@@ -11,7 +11,7 @@ public partial class ToolStripDropDown {
   private Look? _look;
 
   /// <summary>What was set on the drop-down, and the theme it is painted with while it differs from the desktop's.</summary>
-  private sealed class Look : ITheme {
+  private sealed partial class Look : ITheme {
     public string Name = string.Empty;
     public ToolStripRenderer? Renderer;
     public ToolStripRenderMode RenderMode = ToolStripRenderMode.ManagerRenderMode;

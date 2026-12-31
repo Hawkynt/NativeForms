@@ -5,7 +5,8 @@ namespace Hawkynt.NativeForms.Charting;
 /// <summary>
 /// Where a part of a chart is, in percent of what holds it: <see cref="ChartArea.Position"/>,
 /// <see cref="ChartTitle.Position"/> and <see cref="ChartLegend.ElementPosition"/> of the chart,
-/// <see cref="ChartArea.InnerPlotPosition"/> of the area. Setting a coordinate ends the automatic layout.
+/// <see cref="ChartArea.InnerPlotPosition"/> of the area. Setting a coordinate ends the automatic layout; until then the
+/// coordinates tell where the last layout put it.
 /// </summary>
 public sealed class ChartElementPosition : ChartElement {
   /// <summary>An automatic place.</summary>
@@ -36,25 +37,25 @@ public sealed class ChartElementPosition : ChartElement {
 
   /// <summary>The left edge, 0 to 100.</summary>
   public float X {
-    get => field;
+    get => this.Laid is { } laid ? laid.X : field;
     set => this.Set(ref field, value);
   }
 
   /// <summary>The upper edge, 0 to 100.</summary>
   public float Y {
-    get => field;
+    get => this.Laid is { } laid ? laid.Y : field;
     set => this.Set(ref field, value);
   }
 
   /// <summary>The width, 0 to 100.</summary>
   public float Width {
-    get => field;
+    get => this.Laid is { } laid ? laid.Width : field;
     set => this.Set(ref field, value);
   }
 
   /// <summary>The height, 0 to 100.</summary>
   public float Height {
-    get => field;
+    get => this.Laid is { } laid ? laid.Height : field;
     set => this.Set(ref field, value);
   }
 
@@ -63,6 +64,24 @@ public sealed class ChartElementPosition : ChartElement {
 
   /// <summary>Takes a rectangle in percent.</summary>
   public void FromRectangleF(RectangleF rectangle) => (this.X, this.Y, this.Width, this.Height) = (rectangle.X, rectangle.Y, rectangle.Width, rectangle.Height);
+
+  /// <summary>Where the last layout put an element that finds its place itself, or <see langword="null"/>.</summary>
+  private RectangleF? Laid {
+    get {
+      if (!this.Auto || this.Parent is not ChartElement { Chart: { } chart } owner)
+        return null;
+
+      var (place, outer) = owner switch {
+        ChartArea area when ReferenceEquals(area.InnerPlace, this) => (area.Context.PlotArea, area.Context.Bounds),
+        ChartArea area => (area.Context.Bounds, new(Point.Empty, chart.Extent)),
+        ChartLegend legend => (legend.Bounds, new(Point.Empty, chart.Extent)),
+        ChartTitle title => (title.Bounds, new(Point.Empty, chart.Extent)),
+        _ => (Rectangle.Empty, Rectangle.Empty),
+      };
+      return place.IsEmpty || outer.IsEmpty ? null
+        : new((place.X - outer.X) * 100f / outer.Width, (place.Y - outer.Y) * 100f / outer.Height, place.Width * 100f / outer.Width, place.Height * 100f / outer.Height);
+    }
+  }
 
   private void Set(ref float storage, float value) {
     storage = float.IsFinite(value) ? Math.Clamp(value, 0, 100) : 0;

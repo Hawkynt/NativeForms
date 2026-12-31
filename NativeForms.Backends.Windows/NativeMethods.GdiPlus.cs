@@ -33,7 +33,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>The <c>GdiplusStartupInput</c> structure.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GdiplusStartupInput {
+  internal partial struct GdiplusStartupInput {
     public uint GdiplusVersion;
     public nint DebugEventCallback;
     public int SuppressBackgroundThread;

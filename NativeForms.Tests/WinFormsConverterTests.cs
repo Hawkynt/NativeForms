@@ -8,9 +8,13 @@ using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
 using Hawkynt.NativeForms.WinForms;
 using Hawkynt.NativeForms.WinForms.Drawing;
+#if !NETFRAMEWORK // there for every file
 using Font = Hawkynt.NativeForms.Drawing.Font;
+#endif
 using FontConverter = Hawkynt.NativeForms.WinForms.Drawing.FontConverter;
+#if !NETFRAMEWORK // there for every file
 using FontStyle = Hawkynt.NativeForms.Drawing.FontStyle;
+#endif
 using GraphicsUnit = Hawkynt.NativeForms.WinForms.Drawing.GraphicsUnit;
 using ImageConverter = Hawkynt.NativeForms.WinForms.Drawing.ImageConverter;
 

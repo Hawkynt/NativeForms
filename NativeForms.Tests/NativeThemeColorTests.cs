@@ -19,7 +19,10 @@ internal sealed class NativeThemeColorTests {
   private static StubTheme Dark() => new() { FieldBackground = _fieldBack, ControlBackground = _controlBack, ControlText = _text };
 
   [TearDown]
-  public void Restore() => Application.Theme = null;
+  public void Restore() {
+    Application.Theme = null;
+    HeadlessBackend.WidgetsWearThemes = false;
+  }
 
   /// <summary>Realizes <paramref name="child"/> on a fresh form and returns the backend.</summary>
   private static HeadlessBackend Realize(Control child, HeadlessBackend? backend = null) {
@@ -42,6 +45,46 @@ internal sealed class NativeThemeColorTests {
       Assert.That(peer.BackColor, Is.EqualTo(_fieldBack));
       Assert.That(peer.ForeColor, Is.EqualTo(_text));
     });
+  }
+
+  [Test]
+  public void Given_an_app_theme_a_button_has_the_control_colours_from_the_start() {
+    Application.Theme = Dark();
+
+    var peer = Peer<HeadlessButtonPeer>(Realize(new Button()));
+
+    Assert.Multiple(() => {
+      Assert.That(peer.BackColor, Is.EqualTo(_controlBack));
+      Assert.That(peer.ForeColor, Is.EqualTo(_text));
+    });
+  }
+
+  [Test]
+  public void Given_a_widget_that_wears_the_theme_Then_it_gets_only_the_colours_of_the_application() {
+    HeadlessBackend.WidgetsWearThemes = true;
+    var theme = Dark();
+    Application.Theme = theme;
+    var box = new TextBox { BackColor = _explicit };
+
+    var peer = Peer<HeadlessTextBoxPeer>(Realize(box));
+
+    Assert.Multiple(() => {
+      Assert.That(peer.Theme, Is.SameAs(theme));
+      Assert.That(peer.BackColor, Is.EqualTo(_explicit));
+      Assert.That(peer.ForeColor, Is.EqualTo(Color.Empty));
+    });
+  }
+
+  [Test]
+  public void Given_a_theme_of_its_own_Then_the_widget_wears_it_until_it_is_taken_away() {
+    HeadlessBackend.WidgetsWearThemes = true;
+    var theme = Dark();
+    var button = new Button { ThemeOverride = theme };
+    var peer = Peer<HeadlessButtonPeer>(Realize(button));
+    Assert.That(peer.Theme, Is.SameAs(theme));
+
+    button.ThemeOverride = null;
+    Assert.That(peer.Theme, Is.Null);
   }
 
   [Test]

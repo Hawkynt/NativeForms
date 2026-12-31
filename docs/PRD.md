@@ -159,7 +159,8 @@ Hawkynt.NativeForms.Designer           (the designer app, dotnet tool nativeform
 
 ## 4. Performance & footprint budget
 
-Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded goals):
+Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded goals). The allocation budgets hold on
+.NET 10 and later; older runtimes lack the span overloads they rest on, so the suite leaves them out on .NET Framework:
 
 - [x] `Control` instance overhead budget enforced by an allocation test (`AllocationBudgetTests`,
       `GC.GetAllocatedBytesForCurrentThread`), in three tiers: unrealized control **< 512 B**,
@@ -175,6 +176,19 @@ Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded g
 - [x] **Trim/AOT can't regress**: per-platform NativeAOT publish in CI runs with
       `-p:TreatWarningsAsErrors=true`, so any IL2xxx/IL3xxx warning fails the build. Demo AOT binary is
       **~1.6 MB** self-contained (whole app + runtime); size reported in CI every run.
+- [x] **Every package, as a consumer meets it**: `NativeForms.AotSmoke` references core, the three
+      backends and the flags, is published with NativeAOT (warnings as errors) on each OS and run — a
+      window to first paint, an off-screen render read back, the flag images decoded — so a package
+      that trims or compiles ahead of time wrongly fails CI rather than a consumer.
+- [x] **Wide library targets, newest-only applications**: the packages build for .NET Framework 4.5
+      and 4.7, .NET Standard 2.0/2.1, .NET Core 3.1 and .NET 5 to 11 (macOS backend: no .NET
+      Framework), with FrameworkExtensions.Backports below .NET 10; the apps target .NET 11 only.
+      Below .NET 5 callbacks go through kept-alive delegates, below .NET 8 `[LibraryImport]` becomes
+      `[DllImport]`, and without default interface members the defaults are generated
+      (`NativeForms.DownLevel.Generators`). The suite runs on .NET 11, and on .NET 10 everywhere and
+      .NET Framework 4.8.1 on Windows less the tests that drive an application (gallery accessibility
+      trees, startup harness; on .NET Framework also the Cocoa tests and the virtual-file tests, which
+      call COM through function pointers). See [backends.md](backends.md#runtimes).
 - [x] Append to a bound `ObservableList<T>` with no listener allocates **0 bytes** (null-conditional
       short-circuits the event args) — asserted.
 - [x] Empty `Form` realized: **< 8 KB** managed allocation (measured ~920 B, asserted).
@@ -312,6 +326,10 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
         explicit or inherited colours win; nothing is pushed under the backend's own theme; a
         run-time switch re-applies. Pinned by `NativeThemeColorTests`, and on Win32 through the
         `WM_CTLCOLOREDIT` round trip by `Win32NativeThemeColorTests`.
+  - [x] GTK widgets wear the application's theme (#1198): faces, check and radio glyphs, the parts of a combo box and its
+        open list, editors, lists, group boxes, sliders, bars and links, whatever the desktop's theme draws; for
+        `Application.Theme` and `ThemeOverride`, at run time too, and a control's own colours win. The desktop's settings and
+        GTK's own dialogs stay as they are. `GtkWidgetThemeTests`, `NativeThemeColorTests`
 - [x] Reduced motion: `SystemInformation.ClientAreaAnimation` (Win32 `SPI_GETCLIENTAREAANIMATION`, GTK
       `gtk-enable-animations`, macOS `accessibilityDisplayShouldReduceMotion`) via the default-implemented
       `IPlatformBackend.ClientAreaAnimation`; true when unknown or before any backend is registered (#84)
@@ -1057,7 +1075,7 @@ strategy (may differ per platform; note exceptions inline).
         group box's default `Padding` of 3, and reports reads of `Margin`. Acceptance: 189 containers and the margins of 36
         controls measured on real WinForms (`tests/container-margins`) agree (`ContainerMarginTests`,
         `WinFormsContainerSpacingImportTests`)
-  - [ ] Converted containers and strips look like the original (#1165): the toolkit's defaults stay, the importer writes values
+  - [x] Converted containers and strips look like the original (#1165): the toolkit's defaults stay, the importer writes values
         that give the look of WinForms, and opts in where no value can. Acceptance: 401 containers and strips and the
         margins of 30 strip items measured on real WinForms (`tests/container-margins`) agree (`ContainerMarginTests`)
     - [x] `Padding` of a `ToolStrip`, `MenuStrip` or `StatusStrip` insets its items, grip, overflow button, hosted controls
@@ -1078,6 +1096,24 @@ strategy (may differ per platform; note exceptions inline).
           those of a panel out whose `WrapContents` is only ever `false`, and reports one that switches
     - [x] A `GroupBox` without a `Text`: with `ChildSpacing = WindowsForms` it keeps a text line above its children, with the
           frame through its middle, as WinForms does; the toolkit's default stays the frame line's pixel
+    - [x] Child order: `ChildOrder = WindowsForms` on a `Panel`, `GroupBox` or `Form` puts the first child on top and docks a
+          `Fill` child at its turn, under the docked ones before it; `BringToFront` then makes a child the first one. The
+          toolkit's default stays (last on top, `Fill` takes the rest). A state bit, no field. The importer writes it
+          where it shows (`ContainerChildOrderTests`, `WinFormsChildOrderImportTests`)
+    - [x] Win32: such a container stacks its child windows in the order of `Controls`, `BringToFront` included, under the
+          form's size grip. A child whose window is rebuilt keeps its place (`Win32SiblingOrderTests`, `AccessibilityTreeTests`)
+    - [x] GTK: such a container is read in the order of `Controls` although its last child is painted first: the child at an
+          index, its index and `children-changed` agree, the child at a point is the topmost one, and no accessible object
+          outlives its control (`GtkChildOrderAccessibilityTests`)
+    - [x] macOS: such a container answers `accessibilityChildren` in the order of `Controls` although its last child is the
+          lowest view; the hit test stays AppKit's and finds the topmost one, no view outlives its control
+          (`SiblingOrderTests`, `AccessibilityTreeTests`, the `views:` checks of `CocoaRuntimeServicesTests`)
+    - [x] The stacking and the reading order are the same on Windows, macOS and GTK (`SiblingOrderTests`,
+          `AccessibilityTreeTests`)
+    - [x] Win32 without `ChildOrder`: the last child on top as on GTK and macOS, `BringToFront` and `SendToBack` as they are
+          named, also after adding, removing, moving, hiding and between native and painted siblings (#1174). Only children that
+          overlap are stacked anew, so apart ones keep their reading order; where some overlap, the container tells UI
+          Automation the order of `Controls` (`SiblingOrderTests`, `Win32SiblingOrderTests`, `AccessibilityTreeTests`)
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;
         `TableLayoutPanel.LayoutSettings`/`FlowLayoutPanel.LayoutSettings` as views of the panel
@@ -1163,6 +1199,12 @@ strategy (may differ per platform; note exceptions inline).
       them), and `Command`. The rarely set members live in one lazily created part, so a default button
       allocates nothing more. The widget stays wherever it can draw the face; a flat or popup style, a
       caption aligned away from the widget's place and an ellipsised caption are painted (§12)
+  - [x] A `BackColor` of the button's own fills its face in every `FlatStyle` but `System`, also with `Appearance.Button`, and moves toward
+        `ForeColor` under the pointer and while pressed; such a button is painted, and gets its widget back when the colour is
+        cleared. An inherited colour leaves the face alone (#1197, `ButtonBaseTests`)
+  - [x] The import gives a button only the colour Windows Forms shows: one that `UseVisualStyleBackColor` hides and the
+        default `SystemColors.Control` are left out and reported, and code-behind that turns the switch on again calls
+        `ResetBackColor()`; what cannot be decided needs attention (#1197, `WinFormsButtonColourTests`)
   - [x] `CheckBox`/`RadioButton`: `Appearance.Button` (a toggle button in the platform's button style,
         pressed while checked, painted) + `AppearanceChanged`; `AutoCheck` (off: the click raises `Click`
         and runs the command only; a manual radio is left out of the group's automatic unchecking);
@@ -2681,7 +2723,21 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Annotations (#1098): text, rectangle, ellipse, framed text, seven kinds of callouts, lines, arrows, polylines,
     polygons and groups, placed in percent, by axis values or beside a point; selected, moved, resized, re-anchored and
     drawn by the user where allowed, with their events; changing one lays out only the annotations; converted on import
-  - [ ] Annotations: images and typing into a text (#1098)
+  - [x] Saved and printed charts (#1098): `Chart.SaveImage` as PNG, JPEG, BMP, TIFF and GIF or through an encoder of the
+    caller's, `CreateImage`, `Chart.Printing` with `PrintDocument`, `PrintPaint`, `PageSetup`, `PrintPreview` and `Print`;
+    a page keeps turned text, paths and pattern fills (`ChartOutputTests`, `PrintDocumentTests`)
+  - [x] Hooks of the application (#1098): `PrePaint`/`PostPaint` for each part of the chart with its place and
+    `ChartGraphics`, `GetToolTipText`, `LegendItemOrder`, `FindByValue` and its kin, `ChartPoint.Clone`; an automatic
+    place tells where it lies; GDI+ drawing on `ChartGraphics.Graphics` converts on import (`ChartHookTests`)
+  - [ ] Charts saved as metafiles (`ChartImageFormat.Emf`, `EmfPlus`, `EmfDual`) (#1098)
+  - [x] Images (#1096, #1098): `Chart.Images` by name or files by path, over the chart, areas, legends, titles, strips, skins
+    and points (stretched, repeated or in their own size), as markers, bubbles, legend cells and `ImageAnnotation`, with a
+    colour left out; patterns on every surface, gradients on strips (`ChartImageTests`)
+  - [x] Labels make room (#1098): `ChartSeries.SmartLabelStyle` and `ChartAnnotation.SmartLabelStyle` with the sides, steps, limits
+    and callout lines of DataVisualization (`ChartSmartLabelTests`)
+  - [x] Empty points (#1098): `ChartSeries.EmptyPointStyle` draws lines, areas and markers over a gap, between the values around it
+    or at 0 (`ChartEmptyPointTests`)
+  - [ ] Annotations: typing into a text (#1098)
   - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
   - [ ] Series on `X2Axis` with a scale of its own (#1098)
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot
@@ -2928,7 +2984,7 @@ keeps every line; it lives in a package of its own, so nobody else pays for it, 
         in the toolkit.
   - [x] **Accessibility-tree tests per backend** (#270): `AccessibilityTreeTests` dumps the tree of real
         windows as assistive technology reads it (AT-SPI over D-Bus on Linux, the UI Automation client on
-        Windows, the NSAccessibility attributes on macOS through the gallery's `--a11y-tree` switch) and
+        Windows, an AXUIElement client of a gallery process (`--a11y-show`) on macOS) and
         compares it with committed per-platform snapshots: one window per control, the gallery's Basics
         page, and a pass over every gallery page that fails on an unknown role or an unnamed button,
         check box, radio button, link, tab or menu item. Reading the GTK tree back this way found 20 of the
@@ -2948,6 +3004,9 @@ keeps every line; it lives in a package of its own, so nobody else pays for it, 
           `g_type_register_static` with function pointers; focus moves raise `active-descendant-changed`.
           Read back over AT-SPI: the 3×3 grid is a table of three rows of three named cells, and moving
           the current row in code selects that row's element.
+    - [x] GTK: a control added to a `Form`, `Panel`, `GroupBox` or `Expander` that is already shown is told to the
+          clients (`children-changed::add`, which GTK does not raise for the container it is put in), and the child at a
+          point is the topmost one in every container (`GtkChildOrderAccessibilityTests`, #1205)
     - [x] Win32/UI Automation: the canvas answers `WM_GETOBJECT` for `UiaRootObjectId` with a provider
           built from hand-made COM vtables (no COM interop, AOT-safe): the control is an
           `IRawElementProviderFragmentRoot`, each part an `IRawElementProviderFragment` with toggle,
@@ -2989,12 +3048,16 @@ keeps every line; it lives in a package of its own, so nobody else pays for it, 
           default action, button and link cells raise `CellContentClick`, cells and rows select through `Select`, a
           cell's `Value` setter stores it, `HitTest` finds the cell, `AccessibilityNotifyCurrentCellChanged` focuses it.
           The top-left header's element is out of scope with its cell (`DataGridViewAccessibleObjectTests`).
-  - [ ] macOS/NSAccessibility (`CocoaAccessibility.Describe` ships: it sets `setAccessibilityLabel:`,
-        `setAccessibilityHelp:` and a real AppKit role constant — resolved out of the framework's
-        exported symbols rather than hardcoded — behind a `respondsToSelector:` guard, and both
-        `CocoaCanvasPeer` and `CocoaControlPeer` call it, so the owner-drawn and promoted paths are
-        both covered. What is missing is the assertion the other two rows are ticked on: nothing reads
-        a role back out of NSAccessibility the way `GtkAccessibilityTests` reads it out of ATK).
+  - [x] **macOS/NSAccessibility**: label, help and AppKit's role constant on the view (`CocoaAccessibility.Describe`), behind
+        `respondsToSelector:`, for promoted and painted controls, read back by an `AXUIElement` client in another process, which is
+        what VoiceOver is (`AccessibilityTreeTests`)
+    - [x] a promoted control keeps its cell as the element: its value (check state, chosen item) and its press reach a client (#1180)
+    - [x] a painted control reports its value (check state, slider position with its range, chosen item, a label's text), whether
+          it is enabled, and press, increment and decrement as it has them; a label or a panel offers none. A changed check state
+          or slider position is announced as `AXValueChanged` (`AccessiblePressTests`,
+          `AccessibilityTreeTests.On_macOS_a_client_works_native_and_painted_controls`)
+    - [x] `ControlAccessibleObject.DoDefaultAction` clicks a button, check box, radio button or switch, opens a link or a combo
+          box's list; a disabled or hidden control does nothing
   - [ ] A screen reader announces a promoted and an owner-drawn control on both platforms — verified by
         hand, once, since no automation substitutes for hearing it. Note that wine cannot stand in for the
         Windows half: its `oleacc` reports every window as a generic client, so only the plumbing is
@@ -4085,6 +4148,9 @@ constructors work. The details are in [`designer.md`](designer.md).
       `HelpKeyword`, `HelpNavigator`, `ShowHelp`); the generator lists each `Get`/`Set` pair as a
       `DesignerExtenderInfo` with delegates, extended type and default, and warns with `NFG012` about a
       declaration without one.
+- [x] Parts (#1169): `[GenerateDesignerCatalog(…, Parts = [typeof(ChartElement)])]` lists the objects controls are built from
+      (`DesignerCatalog.Parts`): factory, settable properties and the paths to other parts and to collections of parts, as
+      delegates. They are no toolbox items; the toolkit's catalog lists the chart's (`DesignerCatalogGeneratorTests`).
 - [ ] `ShouldSerializeX()` method convention for defaults that are not constants (Should).
 - [x] `[DesignerIcon("Key")]` toolbox icon key (`DesignerTypeInfo.IconKey`; the simple type name
       without one), read by the generator and by the project catalog (#200).
@@ -4098,6 +4164,10 @@ constructors work. The details are in [`designer.md`](designer.md).
 - [x] Hit-testing (topmost, deepest component; deepest drop container) in surface coordinates.
 - [x] Replay tab pages, split panels, table cells, spans and styles, lists, strip menus and grid columns
       from designer code (#238). Keep child relationships and remove collection entries on deletion.
+- [x] Replay what a chart is built from (#1169): areas, axes, legends, titles, series, points and the other catalogued parts,
+      held in local variables or fields, with constant values. Nothing of the project runs: a method, a data source, a loop
+      or a project type is left out, the rest is drawn, and the chart says that some of it is only known at run time. The
+      file does not change (`ChartReplayTests`).
 - [x] Selection with primary and secondary, Ctrl toggles, Shift adds, the form only alone; rubber band.
 - [x] Choose primary, selection bounds or padded parent for alignment. Distribute centres or
       gaps on either axis and flip or rotate layout rectangles in one undo step. Distinguish the
@@ -5478,6 +5548,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       projects to net10.0, preserve explicit file lists, nesting, icons, manifests, assembly attributes,
       project references and custom build steps, and replace packages.config with PackageReference.
       Stage a separate copy by default. In-place import makes a sibling backup before replacing files.
+- [x] Converted projects reference the toolkit packages released with the importer (#1185): the build compiles in the versions
+      `version.pl` stamped into the eight package projects, and WinForms and markup imports reference exactly those. A build
+      from a checkout references the last released set and reports a package that nuget.org does not have;
+      `ProjectImportOptions.PackageVersion` wins over both (`ToolkitPackagesTests`).
+- [ ] A CI job checks the released set against nuget.org: every package exists, and the converted fixtures compile against it (#1185).
 - [x] Converted executables get an application manifest (#602): a project that names none and has no
       `app.manifest` gets one with the Common-Controls 6.0 dependency, per-monitor v2 DPI awareness and the
       supported-OS list, in place of the dropped `EnableVisualStyles`/`SetHighDpiMode` (`ProjectImportTests`).
@@ -5923,6 +5998,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `WndProc`, `ProcessCmdKey`, …) are kept under `#if WINFORMS_ORIGINAL` and reported with file and line;
       `SetStyle`/`UpdateStyles`/`DoubleBuffered`/`ResizeRedraw` dropped; `new Font(font, style)` as `WithStyle`.
       The converted control compiles, clicks and paints headless (`WinFormsCustomControlTests`).
+- [x] Classes derived from a type nothing can derive from in NativeForms (sealed, a struct, no usable constructor)
+      stay under `#if WINFORMS_ORIGINAL`, all parts, with one report entry that names the class, the type and the way
+      out instead of a bare compiler error; a type sealed without a decision fails the tests (#1175, `SealedTypesTests`).
 - [x] Designer attributes (#472): `[Category]`, `[Browsable]`, `[DefaultValue]`, `[DefaultEvent]`,
       `[ToolboxItem(false)]`, `[DesignerSerializationVisibility(Hidden)]` become the toolkit's `Designer*`
       attributes, `[Description]` the member's `<summary>`; `[DefaultProperty]`, `[ToolboxBitmap]` and the
@@ -5967,6 +6045,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] agrees with WPF's own reader and converters (`tests/xaml-model`)
   - [x] `MarkupView` works on the model: property elements count as attributes do, formatted text keeps its words, spacing and
         lengths follow the dialect, and each member that is not converted is reported with its own line
+- [x] In a project whose namespace or type is named like one of the toolkit or `System.Drawing` (`Store.Point`, a class
+      `Size`), the designer code has these names in full, compiles, and keeps them when a value is edited (#1200, `MarkupImportTests`)
 - [x] The coverage of the WPF import (#480), generated as `docs/wpf-import.md` from `WpfMapping`:
   - [x] every element, markup extension, value converter and member of the reference assemblies as mapped, partial, out of
         scope with a reason, or not mapped with the issue that has it

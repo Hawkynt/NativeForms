@@ -64,7 +64,7 @@ public enum CursorKind {
 /// hotspot — which the backend turns into a native cursor (<c>gdk_cursor_new_from_pixbuf</c> on GTK,
 /// <c>CreateIconIndirect</c> on Win32).
 /// </summary>
-public sealed class Cursor : System.IDisposable {
+public sealed partial class Cursor : System.IDisposable {
   /// <summary>
   /// The pointer's position in screen coordinates, readable outside any mouse event — pair it with
   /// <see cref="Control.PointToClient"/> to find where the pointer is over a control. Asks the running
@@ -225,7 +225,7 @@ public sealed class Cursor : System.IDisposable {
   public override bool Equals(object? obj) => obj is Cursor other && this == other;
 
   /// <inheritdoc/>
-  public override int GetHashCode() => this.Kind == CursorKind.Custom ? System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this) : (int)this.Kind;
+  public override int GetHashCode() => this.Kind == CursorKind.Custom ? base.GetHashCode() : (int)this.Kind;
 
   /// <summary>The stock shape this cursor renders as, or <see cref="CursorKind.Custom"/> for a bitmap.</summary>
   public CursorKind Kind { get; }
@@ -268,7 +268,7 @@ public sealed class Cursor : System.IDisposable {
 }
 
 /// <summary>The shared instances of the stock cursors, mirroring <c>System.Windows.Forms.Cursors</c>.</summary>
-public static class Cursors {
+public static partial class Cursors {
   /// <summary>The default arrow pointer.</summary>
   public static Cursor Arrow { get; } = new(CursorKind.Arrow);
 
@@ -363,7 +363,7 @@ public static class Cursors {
 }
 
 /// <summary>Draws the bitmap stock cursors: white shapes with a black outline on 32 × 32 transparent pixels.</summary>
-internal static class CursorShapes {
+internal static partial class CursorShapes {
   internal const int North = 1, NorthEast = 2, East = 4, SouthEast = 8, South = 16, SouthWest = 32, West = 64, NorthWest = 128;
 
   private const int Side = 32;

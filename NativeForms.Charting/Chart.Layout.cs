@@ -16,7 +16,7 @@ public partial class Chart {
 
   /// <summary>Lays the chart out if the data, size or theme changed since the last pass.</summary>
   internal void EnsureLayout(IGraphics? graphics) {
-    var size = new Size(this.Width, this.Height);
+    var size = this.Extent;
     if (_layoutValid && size == _layoutSize && ReferenceEquals(_layoutTheme, this.Theme) && _layoutBackColor == this.BackColor) {
       if (_notes is { IsStale: true })
         this.LayoutAnnotations();
@@ -57,7 +57,7 @@ public partial class Chart {
   /// <summary>The corner radius of a border skin in pixels at 96 dpi.</summary>
   internal const float SkinRadius = 15;
 
-  private double DpiScale => this.Backend?.GetDpiScale() ?? 1;
+  private double DpiScale => _output is { OnPaper: true } ? 1 : this.Backend?.GetDpiScale() ?? 1;
 
   private int Scale(int logical) => logical <= 0 ? logical : Math.Max(1, (int)Math.Round(logical * this.DpiScale));
 
@@ -141,7 +141,7 @@ public partial class Chart {
 
     foreach (var title in _titles.Items) {
       title.ResolvedFont = title.Font ?? font;
-      title.Lines = title.TextOrientation == ChartTextOrientation.Stacked ? [.. title.Text.EnumerateRunes().Select(static r => r.ToString())]
+      title.Lines = title.TextOrientation == ChartTextOrientation.Stacked ? StackedLines(title.Text)
         : title.Text.Contains('\n', StringComparison.Ordinal) || title.Text.Contains("\\n", StringComparison.Ordinal) ? title.Text.ReplaceLineEndings("\n").Replace("\\n", "\n", StringComparison.Ordinal).Split('\n')
         : [title.Text];
       title.Bounds = Rectangle.Empty;
@@ -159,11 +159,27 @@ public partial class Chart {
     }
   }
 
+  /// <summary>Every character of a stacked title on a line of its own; half a surrogate pair shows as the replacement character.</summary>
+  private static string[] StackedLines(string text) {
+#if NETCOREAPP3_0_OR_GREATER
+    return [.. text.EnumerateRunes().Select(static r => r.ToString())];
+#else
+    var lines = new List<string>(text.Length);
+    for (var i = 0; i < text.Length; ++i)
+      if (char.IsSurrogatePair(text, i))
+        lines.Add(text.Substring(i++, 2));
+      else
+        lines.Add(char.IsSurrogate(text[i]) ? "\uFFFD" : text[i].ToString());
+
+    return [.. lines];
+#endif
+  }
+
   private void LayoutTitle(ChartTitle title, ref Rectangle bounds) {
     if (!title.Visible || title.Text.Length == 0)
       return;
 
-    var chart = new Rectangle(0, 0, this.Width, this.Height);
+    var chart = new Rectangle(Point.Empty, this.Extent);
     var measured = Size.Empty;
     foreach (var line in title.Lines) {
       var size = this.Measure(line.Length == 0 ? " " : line, title.ResolvedFont);
@@ -209,7 +225,7 @@ public partial class Chart {
       foreach (var area in explicitAreas.Items)
         if (area.Visible)
           this.LayoutArea(area, area.OuterPlace is { Auto: false } place
-            ? place.Within(new(0, 0, this.Width, this.Height))
+            ? place.Within(new(Point.Empty, this.Extent))
             : new(bounds.X, bounds.Y + index++ * (height + gap), bounds.Width, height), font);
     } else
       this.LayoutArea(this.ImplicitArea, bounds, font);
@@ -301,6 +317,7 @@ public partial class Chart {
     this.LayoutAxes(context, font, allIndexed, showsValues, usesSecondary || area.Y2Axis.Visible);
     for (var g = 0; g < context.GroupCount; ++g)
       context.Use(g).Layout(context);
+    context.Labels = LabelArranger.Arrange(this, context);
   }
 
   private void GroupSeries(ChartArea area, ChartRenderContext context) {
@@ -769,7 +786,7 @@ public partial class Chart {
       return default;
 
     var length = mark is { Size: > 0 and var size }
-      ? Math.Max(1, (int)Math.Round(size * (axis.Layout.Edge is AxisEdge.Top or AxisEdge.Bottom ? this.Height : this.Width) / 100))
+      ? Math.Max(1, (int)Math.Round(size * (axis.Layout.Edge is AxisEdge.Top or AxisEdge.Bottom ? this.Extent.Height : this.Extent.Width) / 100))
       : this.Scale(major ? axis.MajorTickLength : (axis.MajorTickLength + 1) / 2);
     return (mark?.TickMarkStyle ?? ChartTickMarkStyle.OutsideArea) switch {
       ChartTickMarkStyle.OutsideArea => (length, 0),

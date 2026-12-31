@@ -30,6 +30,8 @@ internal static partial class RuntimeCheck {
     ("RichTextBox", static () => new RichTextBox { Text = "x" }, null),
     ("GroupBox", static () => new GroupBox { Text = "x", Controls = { new Button { Text = "y" } } }, null),
     ("Panel", static () => new Panel { Controls = { new Button { Text = "y" } } }, null),
+    ("Panel in the order of its children", static () => new Panel { ChildOrder = ContainerChildOrder.WindowsForms, Controls = { new Label { Text = "y" }, new Button { Text = "z" } } }, static c => AppKit.Get(c.Handle, "accessibilityChildren")),
+    ("GroupBox in the order of its children", static () => new GroupBox { ChildOrder = ContainerChildOrder.WindowsForms, Controls = { new Label { Text = "y" }, new Button { Text = "z" } } }, static c => AppKit.Get(c.Handle, "accessibilityChildren")),
     ("NumericUpDown", static () => new NumericUpDown(), null),
     ("DataGridView", static () => new DataGridView(), null),
     ("ListView", static () => new ListView(), null),
@@ -105,11 +107,16 @@ internal static partial class RuntimeCheck {
         if (name is not ("Button" or "TextBox" or "ListBox" or "Panel"))
           continue;
 
+        // A leak grows the working set in every round; the runtime's own heap and tiering grow it in one.
         Repeat(200); // what is made once
-        var before = Environment.WorkingSet;
-        Repeat(1000);
-        var more = (Environment.WorkingSet - before) / 1024;
-        Console.WriteLine($"working set: {more} KB more after 1000 of {name}");
+        var more = long.MaxValue;
+        for (var round = 0; round < 3 && more > WorkingSetPerThousand; ++round) {
+          var before = Environment.WorkingSet;
+          Repeat(1000);
+          more = Math.Min(more, (Environment.WorkingSet - before) / 1024);
+          Console.WriteLine($"working set: {more} KB more after 1000 of {name}");
+        }
+
         if (more > WorkingSetPerThousand)
           grown.Add($"{more} KB of {name}");
 

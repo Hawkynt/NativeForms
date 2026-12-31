@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.WinForms.Drawing;
 public static class Brushes {
   private static readonly SolidBrush?[] _brushes = new SolidBrush?[(int)KnownColor.RebeccaPurple + 1];
 
-  private static SolidBrush Get(KnownColor color) => _brushes[(int)color] ??= new(Color.FromKnownColor(color)) { IsShared = true };
+  private static SolidBrush Get(KnownColor color) => _brushes[(int)color] ??= new(NewerColors.Of(color)) { IsShared = true };
 
   /// <summary>A brush of transparent.</summary>
   public static Brush Transparent => Get(KnownColor.Transparent);

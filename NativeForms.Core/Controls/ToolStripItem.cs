@@ -122,7 +122,7 @@ public abstract partial class ToolStripItem : IDisposable {
   }
 
   /// <summary>The rarely set background settings, made on the first set.</summary>
-  private sealed class ItemBackground {
+  private sealed partial class ItemBackground {
     public IImage? Image;
     public ImageLayout Layout = ImageLayout.Tile;
   }

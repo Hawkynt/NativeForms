@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// button — <see cref="ToolStripItem.Command"/> executes on click and its guard drives the enabled
 /// state.
 /// </summary>
-public class RibbonButton : RibbonItem {
+public partial class RibbonButton : RibbonItem {
   /// <summary>Creates an empty ribbon button.</summary>
   public RibbonButton() { }
 

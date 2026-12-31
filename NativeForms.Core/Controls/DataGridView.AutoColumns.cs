@@ -40,7 +40,11 @@ public partial class DataGridView {
   /// <typeparam name="T">The item type, with the <c>[Bindable]</c> lookup.</typeparam>
   public void GenerateColumnsFor<T>() where T : IBindableMembers {
     if (this.AutoGenerateColumns)
+#if SUPPORTS_STATIC_ABSTRACT_INTERFACE_MEMBERS
       this.ApplyFields(Fields(T.GetBindableMembers()));
+#else
+      this.ApplyFields(Fields(BindableMemberLookup<T>.GetMembers?.Invoke() ?? []));
+#endif
   }
 
   /// <summary>Makes the columns for the rows a data source resolved to; called before the rows are replaced.</summary>

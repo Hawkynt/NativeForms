@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// going into a drop-down neither changes nor validates the form's active control. What a form does for its
 /// controls with the keyboard — Tab, the key preprocessing, Escape — the surface does for the hosted ones.
 /// </summary>
-internal sealed class DropDownSurface : Control {
+internal sealed partial class DropDownSurface : Control {
   private readonly ToolStripDropDown _dropDown;
   private IPopupPeer? _popup;
 
@@ -224,7 +224,7 @@ internal sealed class DropDownSurface : Control {
   /// The container the hosted controls' peers go into. It passes on what concerns the children only: the engine
   /// places, shows, paints and disposes the popup.
   /// </summary>
-  private sealed class PopupContents(IPopupPeer popup) : IContainerPeer {
+  private sealed partial class PopupContents(IPopupPeer popup) : IContainerPeer {
     public nint NativeHandle => popup.NativeHandle;
     public void AddChild(IControlPeer child) => popup.AddChild(child);
     public void RemoveChild(IControlPeer child) => popup.RemoveChild(child);

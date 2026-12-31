@@ -1158,7 +1158,8 @@ internal sealed partial class VbConverter {
     if (IsIntegral(target) || target is "char") {
       if (IsFloating(source)) {
         this.Using("System");
-        return new("(" + target + ")Math.Round(" + operand.Text + ")", CsExpr.Unary);
+        // By way of int, see VbArithmetic; a decimal is checked by its own conversion.
+        return new("(" + target + ")" + (source != "decimal" && target is ("byte" or "sbyte" or "short" or "ushort") ? "(int)" : "") + "Math.Round(" + operand.Text + ")", CsExpr.Unary);
       }
       if (IsIntegral(source) || source == "char" && target != "char" && false)
         return new("(" + target + ")" + operand.At(CsExpr.Unary), CsExpr.Unary);

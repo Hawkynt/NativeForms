@@ -18,6 +18,9 @@ public sealed class LegendItem : ChartElement {
     this.SymbolType = symbolType;
   }
 
+  /// <summary>An item with a text and an image; an empty one leaves the symbol in its colour.</summary>
+  public LegendItem(string text, Color color, string image) : this(text, color) => this.Image = image;
+
   private void Set<T>(ref T storage, T value) {
     if (EqualityComparer<T>.Default.Equals(storage, value))
       return;
@@ -82,6 +85,30 @@ public sealed class LegendItem : ChartElement {
 
   /// <summary>The colour of the marker's edge; <see cref="Color.Empty"/> draws none.</summary>
   public Color MarkerBorderColor {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The image of the marker: a name in <see cref="Chart.Images"/> or the path of a file.</summary>
+  public string MarkerImage {
+    get => field;
+    set => this.Set(ref field, value ?? string.Empty);
+  } = string.Empty;
+
+  /// <summary>The colour of the marker's image that is left out; <see cref="Color.Empty"/> (the default) for none.</summary>
+  public Color MarkerImageTransparentColor {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>An image instead of the symbol, as large as it: a name in <see cref="Chart.Images"/> or the path of a file.</summary>
+  public string Image {
+    get => field;
+    set => this.Set(ref field, value ?? string.Empty);
+  } = string.Empty;
+
+  /// <summary>The colour of <see cref="Image"/> that is left out; <see cref="Color.Empty"/> (the default) for none.</summary>
+  public Color BackImageTransparentColor {
     get => field;
     set => this.Set(ref field, value);
   }
@@ -264,10 +291,13 @@ public class LegendCell : LegendCellElement {
   /// <summary>A cell with a text.</summary>
   public LegendCell(string text) => this.Text = text;
 
-  /// <summary>A cell of a kind, with a text.</summary>
+  /// <summary>A cell of a kind, with a text, or an image's name.</summary>
   public LegendCell(LegendCellType cellType, string text, Drawing.ContentAlignment alignment = Drawing.ContentAlignment.MiddleCenter) {
     this.CellType = cellType;
-    this.Text = text;
+    if (cellType == LegendCellType.Image)
+      this.Image = text;
+    else
+      this.Text = text;
     this.Alignment = alignment;
   }
 
@@ -275,6 +305,24 @@ public class LegendCell : LegendCellElement {
   public LegendCellType CellType {
     get => field;
     set => this.Set(ref field, value);
+  }
+
+  /// <summary>What an <see cref="LegendCellType.Image"/> cell shows: a name in <see cref="Chart.Images"/> or the path of a file.</summary>
+  public string Image {
+    get => field;
+    set => this.Set(ref field, value ?? string.Empty);
+  } = string.Empty;
+
+  /// <summary>The colour of the image that is left out; <see cref="Color.Empty"/> (the default) for none.</summary>
+  public Color ImageTransparentColor {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The size of the image in percent of the size of a letter W in the legend's font; <see cref="Size.Empty"/> (the default) takes the image's own.</summary>
+  public Size ImageSize {
+    get => field;
+    set => this.Set(ref field, new(Math.Max(0, value.Width), Math.Max(0, value.Height)));
   }
 
   /// <summary>How many columns the cell takes.</summary>

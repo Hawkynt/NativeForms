@@ -15,7 +15,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// reserves for the border and label, and the same layout would sit differently on the two rendering
 /// paths.
 /// </remarks>
-internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
+internal sealed partial class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
   private nint _frame;
   private List<GtkControlPeer>? _children;
   private Size _size;
@@ -23,13 +23,16 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
 
   /// <inheritdoc />
   protected override nint CreateWidget() {
-    var fixedContainer = NativeMethods.gtk_fixed_new();
+    var fixedContainer = GtkAccessibility.CreateCanvasWidget();
     _frame = NativeMethods.gtk_frame_new(null);
     this.ApplyText(_text);
     NativeMethods.gtk_fixed_put(fixedContainer, _frame, 0, _top);
     NativeMethods.gtk_widget_show(_frame);
     return fixedContainer;
   }
+
+  /// <inheritdoc />
+  private protected override void ApplyThemeClass(string? old, string? name) => GtkWidgetTheme.Apply(_frame, old, name);
 
   /// <inheritdoc />
   protected override void ApplyText(string text) {
@@ -62,6 +65,8 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
   /// <inheritdoc />
   protected override void OnWidgetRealized() {
     this.SizeFrame();
+    if (this.Owner is { } owner)
+      GtkAccessibility.AttachContainer(_widget, owner);
 
     // Children handed over before the widget existed are placed now, in the order they arrived.
     if (_children is not { } children)
@@ -87,6 +92,13 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
     // removes it from this GtkFixed.
     if (child is GtkControlPeer peer)
       _children?.Remove(peer);
+  }
+
+  /// <inheritdoc />
+  public override void Dispose() {
+    var widget = _widget;
+    base.Dispose();
+    GtkAccessibility.DetachContainer(widget);
   }
 
   /// <summary>Stretches the frame over the whole surface, which a <c>GtkFixed</c> will not do for it.</summary>

@@ -91,17 +91,94 @@ public sealed class ChartBorderSkin : ChartElement {
     set => this.Set(ref field, value);
   } = Color.Gray;
 
-  /// <summary>How the frame runs from <see cref="BackColor"/> to <see cref="BackSecondaryColor"/>.</summary>
+  /// <summary>How the surface runs from its back colour to <see cref="BackSecondaryColor"/>.</summary>
   public ChartGradientStyle BackGradientStyle {
-    get => field;
-    set => this.Set(ref field, value);
+    get => _surface?.Gradient ?? default;
+    set {
+      if (this.BackGradientStyle == value)
+        return;
+
+      (_surface ??= new()).Gradient = value;
+      this.Repaint();
+    }
   }
 
-  /// <summary>The far colour of the frame's gradient; <see cref="Color.Empty"/> takes white.</summary>
+  /// <summary>The far colour of the gradient, or the ground of <see cref="BackHatchStyle"/>; <see cref="Color.Empty"/> takes white.</summary>
   public Color BackSecondaryColor {
-    get => field;
-    set => this.Set(ref field, value);
+    get => _surface?.Secondary ?? default;
+    set {
+      if (this.BackSecondaryColor == value)
+        return;
+
+      (_surface ??= new()).Secondary = value;
+      this.Repaint();
+    }
   }
+
+  /// <summary>The pattern of the surface, in its back colour over <see cref="BackSecondaryColor"/>; it takes the place of a gradient.</summary>
+  public ChartHatchStyle BackHatchStyle {
+    get => _surface?.Hatch ?? default;
+    set {
+      if (this.BackHatchStyle == value)
+        return;
+
+      (_surface ??= new()).Hatch = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The image over the surface: a name in <see cref="Chart.Images"/> or the path of a file; empty (the default) shows none, as does a file that cannot be read.</summary>
+  public string BackImage {
+    get => _surface?.Image?.Name ?? string.Empty;
+    set {
+      if (this.BackImage == (value ??= string.Empty))
+        return;
+
+      (_surface ??= new()).OwnImage.Name = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The colour of the image that lets the surface through; <see cref="Color.Empty"/> (the default) for none.</summary>
+  public Color BackImageTransparentColor {
+    get => _surface?.Image?.Transparent ?? default;
+    set {
+      if (this.BackImageTransparentColor == value)
+        return;
+
+      (_surface ??= new()).OwnImage.Transparent = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>How the image fills the surface; repeated unless set.</summary>
+  public ChartImageWrapMode BackImageWrapMode {
+    get => _surface?.Image?.Wrap ?? default;
+    set {
+      if (this.BackImageWrapMode == value)
+        return;
+
+      (_surface ??= new()).OwnImage.Wrap = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>Where an unscaled image lies.</summary>
+  public ChartImageAlignmentStyle BackImageAlignment {
+    get => _surface?.Image?.Alignment ?? default;
+    set {
+      if (this.BackImageAlignment == value)
+        return;
+
+      (_surface ??= new()).OwnImage.Alignment = value;
+      this.Repaint();
+    }
+  }
+
+  /// <summary>The gradient, pattern and image of the frame, or <see langword="null"/> without any.</summary>
+  internal ChartSurfaceStyle? Surface => _surface;
+
+  private ChartSurfaceStyle? _surface;
 
   /// <summary>The colour of the line around the frame.</summary>
   public Color BorderColor {
@@ -166,7 +243,8 @@ internal static class BorderSkinPainter {
 
   /// <summary>Paints the page, the skin and the chart's own surface in it.</summary>
   public static void Paint(IGraphics g, ChartBorderSkin skin, Rectangle bounds, float radius, float unit,
-      Color back, ChartGradientStyle gradient, Color secondary, Color border, int borderWidth) {
+      Color back, ChartSurfaceStyle? surface, Color border, int borderWidth) {
+    var chart = skin.Chart;
     g.FillRectangle(skin.PageColor, bounds);
     radius = MathF.Ceiling(Math.Min(radius, Math.Min(bounds.Width, bounds.Height) / 2f));
     if (radius < 1)
@@ -180,12 +258,12 @@ internal static class BorderSkinPainter {
         skin.PageColor.A == 0 ? Color.FromArgb(60, 0, 0, 0) : Shade(skin.PageColor, darkening));
       var lift = (int)Math.Round(3 * unit);
       var sheet = new Rectangle(bounds.X + lift, bounds.Y + lift, Less(bounds.Width, 0.75f), Less(bounds.Height, 0.75f));
-      Sheet(g, sheet, Corners.All, radius, back, gradient, secondary, border, borderWidth);
+      Sheet(g, chart, sheet, Corners.All, radius, back, surface, border, borderWidth);
       return;
     }
 
     if (!IsFrame(style)) {
-      Edged(g, bounds, Corners.All, radius, skin.PageColor, back, gradient, secondary, border, borderWidth, sunken: style == ChartBorderSkinStyle.Sunken, inner: false);
+      Edged(g, chart, bounds, Corners.All, radius, skin.PageColor, back, surface, border, borderWidth, sunken: style == ChartBorderSkinStyle.Sunken, inner: false);
       return;
     }
 
@@ -197,7 +275,7 @@ internal static class BorderSkinPainter {
       ChartBorderSkinStyle.FrameTitle7 => (Corners.All, Corners.TopLeft | Corners.BottomLeft),
       _ => (Corners.All, Corners.All),
     };
-    var plate = Edged(g, bounds, outerCorners, radius, skin.PageColor, skin.BackColor, skin.BackGradientStyle, skin.BackSecondaryColor, skin.BorderColor,
+    var plate = Edged(g, chart, bounds, outerCorners, radius, skin.PageColor, skin.BackColor, skin.Surface, skin.BorderColor,
       (int)Math.Round(skin.BorderWidth * unit), sunken: false, inner: false);
     if (style is ChartBorderSkinStyle.FrameThin5 or ChartBorderSkinStyle.FrameTitle5)
       Screws(g, plate, radius, unit, skin.BackColor);
@@ -205,13 +283,13 @@ internal static class BorderSkinPainter {
     var frame = Frame(style, radius);
     var sheetBounds = new Rectangle(bounds.X + (int)frame.Left, bounds.Y + (int)frame.Top, bounds.Width - (int)(frame.Left + frame.Right), bounds.Height - (int)(frame.Top + frame.Bottom));
     if (sheetBounds is { Width: > 0, Height: > 0 })
-      Edged(g, sheetBounds, innerCorners, radius, Color.Transparent, back, gradient, secondary, border, borderWidth, sunken: true, inner: true);
+      Edged(g, chart, sheetBounds, innerCorners, radius, Color.Transparent, back, surface, border, borderWidth, sunken: true, inner: true);
 
     int Less(int extent, float share) => extent - (int)Math.Round(radius * share);
   }
 
   /// <summary>A sheet with a light and a dark edge, on a soft shadow; returns where it went.</summary>
-  private static Rectangle Edged(IGraphics g, Rectangle bounds, Corners corners, float radius, Color page, Color back, ChartGradientStyle gradient, Color secondary,
+  private static Rectangle Edged(IGraphics g, Chart? chart, Rectangle bounds, Corners corners, float radius, Color page, Color back, ChartSurfaceStyle? surface,
       Color border, int borderWidth, bool sunken, bool inner) {
     var third = (int)Math.Round(radius * 0.3f);
     var sheet = new Rectangle(bounds.X, bounds.Y, bounds.Width - third, bounds.Height - third);
@@ -222,7 +300,7 @@ internal static class BorderSkinPainter {
     if (inner) // the frame's shadow falls onto its sunken sheet from above and from the left
       Soft(g, sheet with { X = sheet.X - third, Y = sheet.Y - third }, radius, 1.4f, Color.FromArgb(128, 0, 0, 0));
     Soft(g, sheet with { X = sheet.X + third, Y = sheet.Y + third }, radius, inner ? 1.4f : 0.9f, page.A == 0 ? Color.FromArgb(60, 0, 0, 0) : Shade(page, darkening + 0.2));
-    Sheet(g, sheet, corners, radius, back, gradient, secondary, border, borderWidth);
+    Sheet(g, chart, sheet, corners, radius, back, surface, border, borderWidth);
 
     var dark = Shade(back.IsEmpty ? Color.White : back, darkening);
     Edge(g, sheet, corners, radius, sunken ? dark : Color.White, upper: true);
@@ -232,17 +310,17 @@ internal static class BorderSkinPainter {
   }
 
   /// <summary>A sheet in its colour or gradient, with a line around it.</summary>
-  private static void Sheet(IGraphics g, Rectangle sheet, Corners corners, float radius, Color back, ChartGradientStyle gradient, Color secondary, Color border, int borderWidth) {
+  private static void Sheet(IGraphics g, Chart? chart, Rectangle sheet, Corners corners, float radius, Color back, ChartSurfaceStyle? surface, Color border, int borderWidth) {
     if (sheet.Width <= 0 || sheet.Height <= 0)
       return;
 
     Span<Point> outline = stackalloc Point[36];
     outline = outline[..Outline(outline, sheet, corners, radius)];
-    if (gradient == ChartGradientStyle.None && corners == Corners.All)
+    if (surface is not { Fills: true } && corners == Corners.All)
       g.FillRoundedRectangle(back, sheet, (int)radius);
     else {
       g.PushClip(outline, [outline.Length]);
-      SurfacePainter.Fill(g, sheet, back, gradient, secondary);
+      SurfacePainter.Fill(g, chart, sheet, back, surface);
       g.PopClip();
     }
 

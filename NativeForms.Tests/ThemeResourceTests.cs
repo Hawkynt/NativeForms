@@ -2,8 +2,10 @@ using System.Drawing;
 using System.Text;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
+#if !NETFRAMEWORK // .NET Framework gets these aliases globally (build/NetFrameworkAliases.cs)
 using Font = Hawkynt.NativeForms.Drawing.Font;
 using FontStyle = Hawkynt.NativeForms.Drawing.FontStyle;
+#endif
 
 namespace Hawkynt.NativeForms.Tests;
 

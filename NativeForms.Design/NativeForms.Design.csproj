@@ -82,6 +82,58 @@
                       OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
   </ItemGroup>
 
+  <!-- The versions of the packages this tree makes, for the import (Import/ToolkitPackages.cs, #1185). version.pl stamps them
+       into the project files before a release is packed, so the importer that ships with it references exactly the packages
+       pushed beside it. Read in every build and written only when they differ, so a changed version recompiles this project
+       and an unchanged one does not. -->
+  <ItemGroup>
+    <ToolkitPackage Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+    <ToolkitPackage Include="..\NativeForms.Backends.Windows\NativeForms.Backends.Windows.csproj" />
+    <ToolkitPackage Include="..\NativeForms.Backends.Gtk\NativeForms.Backends.Gtk.csproj" />
+    <ToolkitPackage Include="..\NativeForms.Backends.MacOS\NativeForms.Backends.MacOS.csproj" />
+    <ToolkitPackage Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
+    <ToolkitPackage Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
+    <ToolkitPackage Include="..\NativeForms.Diagrams\NativeForms.Diagrams.csproj" />
+    <ToolkitPackage Include="..\NativeForms.FastColoredTextBox\NativeForms.FastColoredTextBox.csproj" />
+    <UpToDateCheckInput Include="@(ToolkitPackage)" />
+  </ItemGroup>
+
+  <Target Name="_ReadToolkitPackageVersions" Outputs="%(ToolkitPackage.Identity)">
+    <PropertyGroup>
+      <_ToolkitPackageProject>%(ToolkitPackage.FullPath)</_ToolkitPackageProject>
+      <_ToolkitPackageId />
+      <_ToolkitPackageVersion />
+    </PropertyGroup>
+    <XmlPeek XmlInputPath="$(_ToolkitPackageProject)" Query="/Project/PropertyGroup/PackageId/text()">
+      <Output TaskParameter="Result" PropertyName="_ToolkitPackageId" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(_ToolkitPackageProject)" Query="/Project/PropertyGroup/Version/text()">
+      <Output TaskParameter="Result" PropertyName="_ToolkitPackageVersion" />
+    </XmlPeek>
+    <Error Condition="'$(_ToolkitPackageId)' == '' Or '$(_ToolkitPackageVersion)' == ''" Text="$(_ToolkitPackageProject) declares no PackageId or no Version, which the importer references." />
+    <ItemGroup>
+      <_ToolkitPackageVersions Include="$(_ToolkitPackageId)=$(_ToolkitPackageVersion)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_WriteToolkitPackageVersions" DependsOnTargets="_ReadToolkitPackageVersions" BeforeTargets="BeforeCompile;CoreCompile">
+    <PropertyGroup>
+      <_ToolkitPackageSource>$(IntermediateOutputPath)ToolkitPackages.Build.g.cs</_ToolkitPackageSource>
+      <_ToolkitPackageSet>@(_ToolkitPackageVersions, ' ')</_ToolkitPackageSet>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ToolkitPackageLine Include="namespace Hawkynt.NativeForms.Design%3B" />
+      <_ToolkitPackageLine Include="internal sealed partial class ToolkitPackages {" />
+      <_ToolkitPackageLine Include="  private const string _Build = &quot;$(_ToolkitPackageSet)&quot;%3B" />
+      <_ToolkitPackageLine Include="}" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_ToolkitPackageSource)" Lines="@(_ToolkitPackageLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(_ToolkitPackageSource)" />
+      <FileWrites Include="$(_ToolkitPackageSource)" />
+    </ItemGroup>
+  </Target>
+
   <!-- The compiler does not load a referenced assembly's XML documentation, so the catalog's property
        descriptions would be empty. Hand the toolkit's documentation file to the generator instead. It
        exists only once the toolkit is built, hence a target rather than a static item. -->

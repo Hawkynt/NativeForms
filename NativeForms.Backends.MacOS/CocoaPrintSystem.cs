@@ -226,7 +226,7 @@ internal sealed partial class CocoaPrintSystem(CocoaBackend backend) : IPrintSys
   /// A job writing a PDF in the temporary folder page by page, printed (or copied to the file asked
   /// for) when it ends and deleted after.
   /// </summary>
-  private sealed unsafe class CocoaPrintJob : IPrintJob {
+  private sealed unsafe partial class CocoaPrintJob : IPrintJob {
     private readonly PrintJobOptions _options;
     private readonly string _path;
     private nint _context;

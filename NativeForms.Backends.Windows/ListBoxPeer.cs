@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// item text to the default stops, as the painter does while <see cref="ListBox.UseTabStops"/> is on,
 /// which it must be for the list to be promoted.
 /// </remarks>
-internal sealed class ListBoxPeer : Win32ChildPeer, IListBoxPeer {
+internal sealed partial class ListBoxPeer : Win32ChildPeer, IListBoxPeer {
   private string[] _items = [];
   private int _selectedIndex = -1;
 

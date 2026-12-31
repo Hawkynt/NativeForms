@@ -1,6 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot;PublishTrimmed">
 
   <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(NativeFormsLibraryTargetFrameworks)</TargetFrameworks>
+    <!-- As in the core: a library is never published itself, and the SDK refuses these for the older frameworks. -->
+    <PublishAot>false</PublishAot>
+    <PublishTrimmed>false</PublishTrimmed>
     <AssemblyName>Hawkynt.NativeForms.Charting</AssemblyName>
     <RootNamespace>Hawkynt.NativeForms.Charting</RootNamespace>
     <PackageId>Hawkynt.NativeForms.Charting</PackageId>
@@ -15,7 +20,7 @@
 
     <!-- No reflection: the renderer for a chart type comes from a static table, never from scanning
          assemblies, and a trim or AOT warning fails the build instead of reaching an app. -->
-    <IsAotCompatible>true</IsAotCompatible>
+    <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))">true</IsAotCompatible>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- The repository README packed by Directory.Build.targets yields to this package's own, as in every package. -->
     <WarningsNotAsErrors>$(WarningsNotAsErrors);NU5118</WarningsNotAsErrors>
@@ -31,6 +36,7 @@
 
   <ItemGroup>
     <Compile Include="..\NativeForms.WinForms\Drawing\HatchTiles.cs" Link="Shared\HatchTiles.cs" />
+    <Compile Include="..\NativeForms.WinForms\Drawing\Codecs\Lzw.cs" Link="Shared\Lzw.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -41,4 +47,10 @@
     <None Include="..\NativeForms.WinForms\Drawing\THIRD-PARTY-NOTICE.wine.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Compile-time only: the default interface members for the frameworks before them. -->
+    <ProjectReference Include="..\NativeForms.DownLevel.Generators\NativeForms.DownLevel.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
+                      GlobalPropertiesToRemove="TargetFramework" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
 </Project>

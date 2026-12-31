@@ -69,6 +69,95 @@ public class ChartStripLine : ChartElement {
     set => this.Set(ref field, value);
   }
 
+  /// <summary>How the surface runs from its back colour to <see cref="BackSecondaryColor"/>.</summary>
+  public ChartGradientStyle BackGradientStyle {
+    get => _surface?.Gradient ?? default;
+    set {
+      if (this.BackGradientStyle == value)
+        return;
+
+      (_surface ??= new()).Gradient = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The far colour of the gradient, or the ground of <see cref="BackHatchStyle"/>; <see cref="Color.Empty"/> takes white.</summary>
+  public Color BackSecondaryColor {
+    get => _surface?.Secondary ?? default;
+    set {
+      if (this.BackSecondaryColor == value)
+        return;
+
+      (_surface ??= new()).Secondary = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The pattern of the surface, in its back colour over <see cref="BackSecondaryColor"/>; it takes the place of a gradient.</summary>
+  public ChartHatchStyle BackHatchStyle {
+    get => _surface?.Hatch ?? default;
+    set {
+      if (this.BackHatchStyle == value)
+        return;
+
+      (_surface ??= new()).Hatch = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The image over the surface: a name in <see cref="Chart.Images"/> or the path of a file; empty (the default) shows none, as does a file that cannot be read.</summary>
+  public string BackImage {
+    get => _surface?.Image?.Name ?? string.Empty;
+    set {
+      if (this.BackImage == (value ??= string.Empty))
+        return;
+
+      (_surface ??= new()).OwnImage.Name = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The colour of the image that lets the surface through; <see cref="Color.Empty"/> (the default) for none.</summary>
+  public Color BackImageTransparentColor {
+    get => _surface?.Image?.Transparent ?? default;
+    set {
+      if (this.BackImageTransparentColor == value)
+        return;
+
+      (_surface ??= new()).OwnImage.Transparent = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>How the image fills the surface; repeated unless set.</summary>
+  public ChartImageWrapMode BackImageWrapMode {
+    get => _surface?.Image?.Wrap ?? default;
+    set {
+      if (this.BackImageWrapMode == value)
+        return;
+
+      (_surface ??= new()).OwnImage.Wrap = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>Where an unscaled image lies.</summary>
+  public ChartImageAlignmentStyle BackImageAlignment {
+    get => _surface?.Image?.Alignment ?? default;
+    set {
+      if (this.BackImageAlignment == value)
+        return;
+
+      (_surface ??= new()).OwnImage.Alignment = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The gradient, pattern and image of the band, or <see langword="null"/> without any.</summary>
+  internal ChartSurfaceStyle? Surface => _surface;
+
+  private ChartSurfaceStyle? _surface;
+
   /// <summary>The colour of the line, or of the band's edges; <see cref="Color.Empty"/> takes the theme's text colour for a line and no edges for a band.</summary>
   public Color BorderColor {
     get => field;

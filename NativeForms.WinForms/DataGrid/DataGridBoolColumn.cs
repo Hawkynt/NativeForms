@@ -3,7 +3,9 @@ using System.Drawing;
 using Brush = Hawkynt.NativeForms.WinForms.Drawing.Brush;
 using ButtonState = Hawkynt.NativeForms.WinForms.Drawing.ButtonState;
 using ControlPaint = Hawkynt.NativeForms.WinForms.Drawing.ControlPaint;
+#if !NETFRAMEWORK // named for every file there
 using Graphics = Hawkynt.NativeForms.WinForms.Drawing.Graphics;
+#endif
 using SolidBrush = Hawkynt.NativeForms.WinForms.Drawing.SolidBrush;
 
 namespace Hawkynt.NativeForms.WinForms;

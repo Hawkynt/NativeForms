@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// The rows <see cref="DataGridView.SelectedRows"/> held when it was read, the most recently selected first, as in
 /// WinForms: a range selected at once comes last row first. Read again after the selection changed.
 /// </summary>
-public sealed class DataGridViewSelectedRowCollection : IReadOnlyList<DataGridViewRow> {
+public sealed partial class DataGridViewSelectedRowCollection : IReadOnlyList<DataGridViewRow> {
   private readonly DataGridView _grid;
   private readonly int[] _indexes;
 

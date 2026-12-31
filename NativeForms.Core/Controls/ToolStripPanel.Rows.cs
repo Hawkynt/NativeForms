@@ -8,7 +8,7 @@ public partial class ToolStripPanel {
   /// <c>ToolStripPanel.ToolStripPanelRowCollection</c>. A row added here takes room once a strip joins it; a row
   /// taken out lets its strips go, which then join rows again at their locations.
   /// </summary>
-  public class ToolStripPanelRowCollection : IReadOnlyList<ToolStripPanelRow> {
+  public partial class ToolStripPanelRowCollection : IReadOnlyList<ToolStripPanelRow> {
     private readonly ToolStripPanel _owner;
     private readonly List<ToolStripPanelRow> _rows = [];
 

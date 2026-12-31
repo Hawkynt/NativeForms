@@ -75,14 +75,14 @@ internal sealed partial class ProjectConversion {
     foreach (var file in code.Helpers.Keys)
       _items.Add(new XElement("Compile", new XAttribute("Include", Path.GetRelativePath(_folder, Path.Combine(_root, file)))));
 
-    this.AddPackageForView("Hawkynt.NativeForms", this.Toolkit("1.0.0.336"));
+    this.AddPackageForView("Hawkynt.NativeForms");
     _properties.Add(new XElement("TargetFramework", "net10.0"), new XElement(Marker, true),
       new XElement("EnableDefaultItems", false), new XElement("ImplicitUsings", "enable"));
     if (!main.UserControl) {
       _properties.Add(new XElement("OutputType", "WinExe"), new XElement("StartupObject", "NativeFormsStartup"));
-      this.AddPackageForView("Hawkynt.NativeForms.Backends.Windows", this.Toolkit("1.0.0.90"));
-      this.AddPackageForView("Hawkynt.NativeForms.Backends.Gtk", this.Toolkit("1.0.0.102"));
-      this.AddPackageForView("Hawkynt.NativeForms.Backends.MacOS", this.Toolkit("1.0.0.111"));
+      this.AddPackageForView("Hawkynt.NativeForms.Backends.Windows");
+      this.AddPackageForView("Hawkynt.NativeForms.Backends.Gtk");
+      this.AddPackageForView("Hawkynt.NativeForms.Backends.MacOS");
       Write("NativeFormsStartup.g.cs", $$"""
         using Hawkynt.NativeForms;
         using Hawkynt.NativeForms.Backends;
@@ -152,8 +152,8 @@ internal sealed partial class ProjectConversion {
       : Sets("UseWPF") || _xml.Descendants("Reference").Any(e => Include(e).Split(',')[0] == "PresentationFramework") ? XamlDialect.Wpf : null;
   }
 
-  private void AddPackageForView(string name, string version)
-    => _items.Add(new XElement("PackageReference", new XAttribute("Include", name), new XAttribute("Version", version)));
+  private void AddPackageForView(string name)
+    => _items.Add(new XElement("PackageReference", new XAttribute("Include", name), new XAttribute("Version", this.ToolkitVersion(name))));
 }
 
 /// <summary>A project whose only views cannot be read. The import reports it with its place and goes on.</summary>
@@ -163,7 +163,7 @@ internal sealed class UnreadableViewException(MigrationItem item) : Exception(it
 
 /// <summary>Check candidates together so handlers can use other methods, fields and helper files.
 /// An unsupported member stays in its original file with a report entry at its original line.</summary>
-internal sealed class ViewCode(string root, MigrationReport report) {
+internal sealed partial class ViewCode(string root, MigrationReport report) {
   private sealed record Member(string File, int Line, string Name, string Source);
   private readonly Dictionary<MarkupView, List<Member>> _members = [];
   internal readonly Dictionary<string, string> Helpers = new(ProjectImporter.Paths);
@@ -222,7 +222,7 @@ internal sealed class ViewCode(string root, MigrationReport report) {
 
       namespace {{view.Namespace}};
 
-      public partial class {{view.ClassName}} : Hawkynt.NativeForms.{{(view.UserControl ? "UserControl" : "Form")}} {
+      public partial class {{view.ClassName}} : {{this.InFull(view, "Hawkynt")}}.NativeForms.{{(view.UserControl ? "UserControl" : "Form")}} {
       {{ctor}}
       {{string.Join("\n\n", members.Select(m => "  " + m.Source))}}
       {{string.Join("\n", view.Links.Select(l => $"  private void {l.Button}_Click(object sender, EventArgs e) => new global::{l.Destination.Namespace}.{l.Destination.ClassName}().Show();"))}}
@@ -230,8 +230,8 @@ internal sealed class ViewCode(string root, MigrationReport report) {
       """;
   }
 
-  internal string Designer(MarkupView view) => view.Designer(view.Events.Select(e => $"{e.Target}.{e.Event} += this.{e.Method};")
-    .Concat(view.Links.Select(l => $"this.{l.Button}.Click += this.{l.Button}_Click;")));
+  internal string Designer(MarkupView view) => this.Unshadowed(view, view.Designer(view.Events.Select(e => $"{e.Target}.{e.Event} += this.{e.Method};")
+    .Concat(view.Links.Select(l => $"this.{l.Button}.Click += this.{l.Button}_Click;"))));
 
   internal void Check(List<MarkupView> views, CancellationToken token) {
     foreach (var view in views)
@@ -255,6 +255,8 @@ internal sealed class ViewCode(string root, MigrationReport report) {
       }
       trees.AddRange(this.Helpers.Select(h => CSharpSyntaxTree.ParseText(h.Value, path: h.Key, cancellationToken: token)));
       var compilation = CSharpCompilation.Create("ViewConversion", trees, references, new(OutputKind.DynamicallyLinkedLibrary));
+      if (this.FindShadows(views, compilation))
+        continue; // the designer code is another one now
       var errors = compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.IsInSource);
       var changed = false;
       foreach (var group in errors.GroupBy(e => e.Location.SourceTree!)) {

@@ -3,6 +3,7 @@ Class1.cs | UnPackMod.UnPackMod | Adjusted | 1
 Forms/Extras.Designer.cs | CS0234 | NeedsAttention | 1
 Forms/Extras.Designer.cs | Dispose(bool) | Adjusted | 1
 Forms/Extras.Designer.cs | Font | Adjusted | 2
+Forms/Extras.Designer.cs | GroupBox | Adjusted | 1
 Forms/Extras.Designer.cs | System.Windows.Forms | Adjusted | 1
 Forms/Extras.Designer.cs | cmdCSS17.UseVisualStyleBackColor | Adjusted | 1
 Forms/Extras.Designer.cs | cmdCSS17File.UseVisualStyleBackColor | Adjusted | 1
@@ -103,6 +104,7 @@ Forms/Extras.Designer.cs | this.gboOpenRCTnet | Mapped | 1
 Forms/Extras.Designer.cs | this.gboOpenRCTnet.Controls.Add | Mapped | 4
 Forms/Extras.Designer.cs | this.gboOpenRCTnet.Location | Mapped | 1
 Forms/Extras.Designer.cs | this.gboOpenRCTnet.Name | Mapped | 1
+Forms/Extras.Designer.cs | this.gboOpenRCTnet.Padding | Mapped | 1
 Forms/Extras.Designer.cs | this.gboOpenRCTnet.ResumeLayout | Mapped | 1
 Forms/Extras.Designer.cs | this.gboOpenRCTnet.Size | Mapped | 1
 Forms/Extras.Designer.cs | this.gboOpenRCTnet.SuspendLayout | Mapped | 1
@@ -126,6 +128,7 @@ Forms/Extras.vb | cmdSteamStub.Click | Adjusted | 1
 Forms/Extras.vb | cmdSyncAnyFolder.Click | Adjusted | 1
 Forms/Extras.vb | cmdSyncSaves.Click | Adjusted | 1
 Forms/Extras.vb | cmdWebStore.Click | Adjusted | 1
+Forms/FirstRunDialog.Designer.cs | Controls | Adjusted | 1
 Forms/FirstRunDialog.Designer.cs | Dispose(bool) | Adjusted | 1
 Forms/FirstRunDialog.Designer.cs | FirstRun_pictureBox.BeginInit | Adjusted | 1
 Forms/FirstRunDialog.Designer.cs | FirstRun_pictureBox.EndInit | Adjusted | 1
@@ -1090,6 +1093,7 @@ HelperLibrary.csproj | TargetFrameworkVersion | Adjusted | 1
 HelperLibrary.csproj | app.manifest | Adjusted | 1
 Launcher.Designer.cs | AllowWebBrowserDrop | Adjusted | 1
 Launcher.Designer.cs | CS0234 | NeedsAttention | 1
+Launcher.Designer.cs | Controls | Adjusted | 1
 Launcher.Designer.cs | Dispose(bool) | Adjusted | 1
 Launcher.Designer.cs | Font | Adjusted | 2
 Launcher.Designer.cs | IsWebBrowserContextMenuEnabled | Adjusted | 1
@@ -1686,6 +1690,7 @@ Launcher/Forms/Extras.Designer.cs | Form.Name | Same | 1
 Launcher/Forms/Extras.Designer.cs | Form.ShowInTaskbar | Same | 1
 Launcher/Forms/Extras.Designer.cs | GroupBox.Location | Same | 1
 Launcher/Forms/Extras.Designer.cs | GroupBox.Name | Same | 1
+Launcher/Forms/Extras.Designer.cs | GroupBox.Padding | Same | 1
 Launcher/Forms/Extras.Designer.cs | GroupBox.Size | Same | 1
 Launcher/Forms/Extras.Designer.cs | GroupBox.TabIndex | Same | 1
 Launcher/Forms/Extras.Designer.cs | GroupBox.TabStop | Same | 1
@@ -1936,6 +1941,7 @@ Launcher/OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | Form.Text | Same 
 Launcher/OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | StatusStrip.Dock | Convert | 1
 Launcher/OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | StatusStrip.Location | Same | 1
 Launcher/OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | StatusStrip.Name | Same | 1
+Launcher/OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | StatusStrip.Padding | Same | 1
 Launcher/OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | StatusStrip.Size | Same | 1
 Launcher/OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | StatusStrip.TabIndex | Same | 1
 Launcher/OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | StatusStrip.Text | Same | 1
@@ -2078,6 +2084,7 @@ OpenRCTdotNet/OpenRCTdotNetConfigure.vb | OpenRCTdotNetConfigure() | Adjusted | 
 OpenRCTdotNet/OpenRCTdotNetConfigure.vb | OpenRCTdotNetConfigure.Default | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetConfigure.vb | chkUploadSaves.CheckedChanged | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetLogin.Designer.cs | CS0234 | NeedsAttention | 1
+OpenRCTdotNet/OpenRCTdotNetLogin.Designer.cs | Controls | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetLogin.Designer.cs | Dispose(bool) | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetLogin.Designer.cs | Font | Adjusted | 2
 OpenRCTdotNet/OpenRCTdotNetLogin.Designer.cs | LogoPictureBox.BeginInit | Adjusted | 1
@@ -2175,8 +2182,10 @@ OpenRCTdotNet/OpenRCTdotNetLogin.vb | MyBase.Load | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetLogin.vb | OK.Click | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetLogin.vb | OpenRCTdotNetLogin() | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetLogin.vb | OpenRCTdotNetLogin.Default | Adjusted | 1
+OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | Controls | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | Dispose(bool) | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | Font | Adjusted | 2
+OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | StatusStrip | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.AutoScaleDimensions | Mapped | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.AutoScaleMode | Mapped | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.ClientSize | Mapped | 1
@@ -2191,6 +2200,7 @@ OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.StatusStrip1.Dock | M
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.StatusStrip1.Items.AddRange | Mapped | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.StatusStrip1.Location | Mapped | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.StatusStrip1.Name | Mapped | 1
+OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.StatusStrip1.Padding | Mapped | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.StatusStrip1.PerformLayout | Mapped | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.StatusStrip1.ResumeLayout | Mapped | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.StatusStrip1.Size | Mapped | 1

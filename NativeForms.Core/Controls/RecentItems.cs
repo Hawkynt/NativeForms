@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms;
 
 /// <summary>One entry of a <see cref="RecentItems"/> list: a path, whether it is pinned, and when it was
 /// last used.</summary>
-public sealed class RecentItem {
+public sealed partial class RecentItem {
   internal RecentItem(string path, bool pinned, DateTime lastUsed) {
     this.Path = path;
     this.Pinned = pinned;
@@ -40,7 +40,7 @@ public sealed class RecentItem {
 /// reflection), and an <see cref="ApplicationMenu"/> or a <see cref="Backstage"/> page shows it.
 /// </summary>
 /// <remarks>Paths compare ordinally ignoring case, the way file systems on Windows and macOS do.</remarks>
-public sealed class RecentItems : IReadOnlyList<RecentItem> {
+public sealed partial class RecentItems : IReadOnlyList<RecentItem> {
   private readonly List<RecentItem> _items = [];
 
   /// <summary>How many unpinned items are kept; older ones fall off the end. Defaults to 20.</summary>

@@ -282,10 +282,7 @@ internal sealed class WinFormsCodecTests {
       ImageEncoder.Chunk(png, "PLTE"u8, palette);
     if (transparency is not null)
       ImageEncoder.Chunk(png, "tRNS"u8, transparency);
-    using var data = new MemoryStream();
-    using (var z = new System.IO.Compression.ZLibStream(data, System.IO.Compression.CompressionLevel.Optimal, leaveOpen: true))
-      z.Write([0, .. row]);
-    ImageEncoder.Chunk(png, "IDAT"u8, data.ToArray());
+    ImageEncoder.Chunk(png, "IDAT"u8, Zlib.Compress([0, .. row]));
     ImageEncoder.Chunk(png, "IEND"u8, []);
     return png.ToArray();
   }

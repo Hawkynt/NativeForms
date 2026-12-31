@@ -27,11 +27,11 @@ in its baseline (52 samples counted). A test keeps the statuses from getting wor
 
 | Status | Types | Members | Uses |
 | --- | ---: | ---: | ---: |
-| mapped | 1,144 | 10,696 | 125,716 |
-| rewritten | 8 | 664 | 2,754 |
+| mapped | 1,144 | 10,695 | 125,716 |
+| rewritten | 8 | 669 | 2,754 |
 | out of scope | 135 | 1,502 | 121 |
 | missing | 0 | 0 | 0 |
-| **all** | 1,287 | 12,862 | 128,591 |
+| **all** | 1,287 | 12,866 | 128,591 |
 
 The rewritten uses include 18 of properties that are not mapped, read to call a method a mapping row rewrites (`DataGrid.TableStyles.Add`).
 
@@ -322,7 +322,7 @@ Mapped (6): every member
 
 mapped
 
-Mapped (166): every member; used: `A` (16), `AliceBlue` (7), `Aqua` (1), `B` (26), `Black` (204), `Blue` (14), `CornflowerBlue` (1), `DarkBlue` (1), `DarkGray` (12), `DarkGreen` (9), `DarkKhaki` (4), `DarkOrange` (1), `DarkRed` (4), `DarkSeaGreen` (1), `DarkTurquoise` (1), `DimGray` (5), `DodgerBlue` (10), `Empty` (35), `Equals(Color)` (3), `Firebrick` (1), `ForestGreen` (7), `FromArgb(int)` (13), `FromArgb(int, Color)` (67), `FromArgb(int, int, int)` (622), `FromArgb(int, int, int, int)` (1,539), `FromKnownColor(KnownColor)` (1), `FromName(string)` (77), `Fuchsia` (3), `G` (26), `Gainsboro` (26), `Gold` (21), `Goldenrod` (1), `Gray` (57), `Green` (11), `IndianRed` (3), `Indigo` (1), `IsEmpty` (9), `IsKnownColor` (1), `IsSystemColor` (1), `Khaki` (2), `LightBlue` (3), `LightGray` (4), `LightPink` (3), `LightSkyBlue` (3), `LightSteelBlue` (4), `Lime` (4), `LimeGreen` (6), `Magenta` (96), `Maroon` (7), `MediumPurple` (2), `MidnightBlue` (1), `Name` (2), `Navy` (3), `OldLace` (50), `Orange` (5), `OrangeRed` (10), `PaleGoldenrod` (4), `PaleGreen` (2), `PaleTurquoise` (1), `PaleVioletRed` (1), `Pink` (2), `PowderBlue` (2), `Purple` (2), `R` (26), `Red` (51), `SeaGreen` (1), `Silver` (21), `SkyBlue` (1), `SlateGray` (1), `Tan` (1), `Teal` (9), `ToArgb()` (46), `Tomato` (1), `Transparent` (521), `White` (440), `WhiteSmoke` (73), `Yellow` (4), `op_Equality(Color, Color)` (17), `op_Inequality(Color, Color)` (13)
+Mapped (170): every member; used: `A` (16), `AliceBlue` (7), `Aqua` (1), `B` (26), `Black` (204), `Blue` (14), `CornflowerBlue` (1), `DarkBlue` (1), `DarkGray` (12), `DarkGreen` (9), `DarkKhaki` (4), `DarkOrange` (1), `DarkRed` (4), `DarkSeaGreen` (1), `DarkTurquoise` (1), `DimGray` (5), `DodgerBlue` (10), `Empty` (35), `Equals(Color)` (3), `Firebrick` (1), `ForestGreen` (7), `FromArgb(int)` (13), `FromArgb(int, Color)` (67), `FromArgb(int, int, int)` (622), `FromArgb(int, int, int, int)` (1,539), `FromKnownColor(KnownColor)` (1), `FromName(string)` (77), `Fuchsia` (3), `G` (26), `Gainsboro` (26), `Gold` (21), `Goldenrod` (1), `Gray` (57), `Green` (11), `IndianRed` (3), `Indigo` (1), `IsEmpty` (9), `IsKnownColor` (1), `IsSystemColor` (1), `Khaki` (2), `LightBlue` (3), `LightGray` (4), `LightPink` (3), `LightSkyBlue` (3), `LightSteelBlue` (4), `Lime` (4), `LimeGreen` (6), `Magenta` (96), `Maroon` (7), `MediumPurple` (2), `MidnightBlue` (1), `Name` (2), `Navy` (3), `OldLace` (50), `Orange` (5), `OrangeRed` (10), `PaleGoldenrod` (4), `PaleGreen` (2), `PaleTurquoise` (1), `PaleVioletRed` (1), `Pink` (2), `PowderBlue` (2), `Purple` (2), `R` (26), `Red` (51), `SeaGreen` (1), `Silver` (21), `SkyBlue` (1), `SlateGray` (1), `Tan` (1), `Teal` (9), `ToArgb()` (46), `Tomato` (1), `Transparent` (521), `White` (440), `WhiteSmoke` (73), `Yellow` (4), `op_Equality(Color, Color)` (17), `op_Inequality(Color, Color)` (13)
 
 #### `ColorTranslator` (501)
 
@@ -1986,8 +1986,8 @@ mapped: → `ButtonBase`
 
 Rewritten (4):
 
-- `UseVisualStyleBackColor` (436): dropped: NativeForms always draws in the current theme; there is no classic look to opt out of.
 - `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
+- `UseVisualStyleBackColor` (436): dropped: NativeForms has no such switch: a button without a BackColor of its own has the theme's face, and one with it shows that colour.
 - `UseCompatibleTextRendering` (1): dropped: NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 
@@ -2345,7 +2345,7 @@ Mapped (6): every member; used: `.ctor(Control)` (2)
 
 #### `Control.ControlCollection`
 
-mapped: → `ControlCollection` (through `Control.Controls`)
+mapped: → `ControlCollection`
 
 Out of scope (1):
 
@@ -2478,7 +2478,7 @@ Out of scope (36):
 - `ColumnStartedEditing(Control)`, `ColumnStartedEditing(Rectangle)`: the painting and editing contract of a custom column style, which DataGrid drives with its `CurrencyManager`; a NativeForms column takes its cells' look and editor from its `Kind`, and custom drawing and editing go through the grid's `CellPainting` and `EditingControlShowing`
 - `OnAllowNavigationChanged(EventArgs)`, `OnCaptionVisibleChanged(EventArgs)`, `OnFlatModeChanged(EventArgs)`, `OnParentRowsLabelStyleChanged(EventArgs)`, `OnParentRowsVisibleChanged(EventArgs)`: the raiser of the change event of a setting the import drops or moves onto the caption label; nothing calls it
 
-Rewritten (59):
+Rewritten (64):
 
 - `CancelEditing()`: a subclass's call is `CancelEdit()`; that is not virtual, so an override of it overrides nothing (#762)
 - `ResetSelection()`: a subclass's call is `ClearSelection()` (#762)
@@ -2488,7 +2488,7 @@ Rewritten (59):
 - `OnDataSourceChanged(EventArgs)`: an override runs from the `DataSourceChanged` event
 - `OnReadOnlyChanged(EventArgs)`: an override runs from the `ReadOnlyChanged` event
 - `LinkColor`, `LinkHoverColor`, `ResetLinkColor()`, `ResetLinkHoverColor()`: dropped: DataGridView shows no links to related rows; a grid whose code navigates stays a DataGrid and has it.
-- `AllowNavigation`: dropped: DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for. While it is not false and the project's code relates tables, the grid stays a DataGrid, which has the links.
+- `AllowNavigation`: dropped: DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for. While it is not false and the project's code relates tables or reads the schema of a DataSet, the grid stays a DataGrid, which has the links.
 - `BeginInit()`, `EndInit()`: dropped: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
 - `ParentRowsBackColor`, `ParentRowsForeColor`, `ParentRowsLabelStyle`, `ParentRowsVisible`: dropped: Parent rows only show after navigating to related rows, which DataGridView does not do; a grid whose code navigates stays a DataGrid and has it.
 - `SubObjectsSiteChange(bool)`: dropped: Sites the table and column styles in the Visual Studio designer's container; the import folds them into the grid.
@@ -2496,7 +2496,7 @@ Rewritten (59):
 - `AllowNavigationChanged`, `FlatModeChanged`, `ParentRowsLabelStyleChanged`, `ParentRowsVisibleChanged`: dropped: The setting is dropped, so it never changes.
 - `this[int, int]`: the value of the cell at `[column, row]`: `grid[column, row].Value`, read or assigned (#762)
 - `this[DataGridCell]`: the value of the cell at the `DataGridCell`'s column and row: `grid[cell.ColumnNumber, cell.RowNumber].Value`, read or assigned (#762)
-- `AllowSorting`, `AlternatingBackColor`, `BackButtonClick`, `CaptionBackColor`, `CaptionFont`, `CaptionForeColor`, `CaptionText`, `CaptionVisible`, `CaptionVisibleChanged`, `CurrentRowIndex`, `DataMember`, `FirstVisibleColumn`, `Navigate`, `PreferredColumnWidth`, `Select(int)`, `SetDataBinding(object, string)`, `ShowParentDetailsButtonClick`, `TableStyles`: translated
+- `AllowSorting`, `AlternatingBackColor`, `BackButtonClick`, `CaptionBackColor`, `CaptionFont`, `CaptionForeColor`, `CaptionText`, `CaptionVisible`, `CaptionVisibleChanged`, `Collapse(int)`, `CurrentRowIndex`, `DataMember`, `Expand(int)`, `FirstVisibleColumn`, `IsExpanded(int)`, `Navigate`, `NavigateBack()`, `NavigateTo(int, string)`, `PreferredColumnWidth`, `Select(int)`, `SetDataBinding(object, string)`, `ShowParentDetailsButtonClick`, `TableStyles`: translated
 - `Scroll`: translated: DataGridView's Scroll passes ScrollEventArgs, an EventArgs, so the handler method takes it; a handler held in an EventHandler variable does not convert.
 - `SelectionBackColor`, `SelectionForeColor`: translated: The cells' default style; unset, the theme's.
 - `HeaderBackColor`, `HeaderFont`, `HeaderForeColor`: translated: The column and row headers' cell styles; unset, the theme's (the grid's font).
@@ -2506,7 +2506,7 @@ Rewritten (59):
 - `ResetHeaderBackColor()`, `ResetHeaderFont()`, `ResetHeaderForeColor()`: translated: The theme's again.
 - `ResetGridLineColor()`, `ResetSelectionBackColor()`, `ResetSelectionForeColor()`: translated: The theme's colour.
 
-Mapped (36): `.ctor()`, `BackgroundColor`, `BackgroundColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BeginEdit(DataGridColumnStyle, int)`, `BorderStyle`, `BorderStyleChanged`, `Collapse(int)`, `ColumnHeadersVisible`, `CurrentCellChanged`, `CursorChanged`, `DataSource`, `DataSourceChanged`, `EndEdit(DataGridColumnStyle, int, bool)`, `Expand(int)`, `GetCellBounds(DataGridCell)`, `GetCellBounds(int, int)`, `GetCurrentCellBounds()`, `GridLineColor`, `GridLineStyle`, `HitTest(Point)`, `HitTest(int, int)`, `IsExpanded(int)`, `IsSelected(int)`, `NavigateBack()`, `NavigateTo(int, string)`, `OnCurrentCellChanged(EventArgs)`, `PreferredRowHeight`, `ReadOnly`, `ReadOnlyChanged`, `ResetAlternatingBackColor()`, `RowHeaderWidth`, `RowHeadersVisible`, `TextChanged`, `UnSelect(int)`
+Mapped (31): `.ctor()`, `BackgroundColor`, `BackgroundColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BeginEdit(DataGridColumnStyle, int)`, `BorderStyle`, `BorderStyleChanged`, `ColumnHeadersVisible`, `CurrentCellChanged`, `CursorChanged`, `DataSource`, `DataSourceChanged`, `EndEdit(DataGridColumnStyle, int, bool)`, `GetCellBounds(DataGridCell)`, `GetCellBounds(int, int)`, `GetCurrentCellBounds()`, `GridLineColor`, `GridLineStyle`, `HitTest(Point)`, `HitTest(int, int)`, `IsSelected(int)`, `OnCurrentCellChanged(EventArgs)`, `PreferredRowHeight`, `ReadOnly`, `ReadOnlyChanged`, `ResetAlternatingBackColor()`, `RowHeaderWidth`, `RowHeadersVisible`, `TextChanged`, `UnSelect(int)`
 
 #### `DataGrid.HitTestInfo`
 
@@ -6234,7 +6234,7 @@ Out of scope (1):
 
 #### `TabControl.TabPageCollection`
 
-mapped: → `TabPageCollection` (through `TabControl.TabPages`)
+mapped: → `TabPageCollection`
 
 Out of scope (1):
 
@@ -6280,7 +6280,7 @@ mapped: → `TabPage`
 
 Rewritten (1):
 
-- `UseVisualStyleBackColor` (30): dropped: NativeForms always draws in the current theme; there is no classic look to opt out of.
+- `UseVisualStyleBackColor` (30): dropped: NativeForms has no such switch: a button without a BackColor of its own has the theme's face, and one with it shows that colour.
 
 Mapped (20): `.ctor()` (34), `.ctor(string)`, `AutoSizeChanged`, `DockChanged`, `Enabled`, `EnabledChanged`, `GetTabPageOfComponent(object)`, `ImageIndex`, `ImageKey`, `Location` (33), `LocationChanged`, `PreferredSize`, `TabIndex` (33), `TabIndexChanged`, `TabStop`, `TabStopChanged`, `TextChanged`, `ToolTipText` (2), `Visible`, `VisibleChanged`
 

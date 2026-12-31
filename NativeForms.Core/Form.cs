@@ -358,6 +358,16 @@ public partial class Form : Control, IContainerControl {
   protected virtual ContainerSpacing DefaultChildSpacing => ContainerSpacing.None;
 
   /// <summary>
+  /// The order children stack and dock in: the last one is on top, and a filling child
+  /// takes what the others leave (<see cref="ContainerChildOrder.LastOnTop"/>, the default), or both as in Windows Forms
+  /// (<see cref="ContainerChildOrder.WindowsForms"/>), which converted containers use where it shows.
+  /// </summary>
+  public ContainerChildOrder ChildOrder {
+    get => this.ChildOrderCore;
+    set => this.ChildOrderCore = value;
+  }
+
+  /// <summary>
   /// How the auto-sized form follows its content: <see cref="AutoSizeMode.GrowOnly"/> (the default,
   /// as in Windows Forms) grows to fit and never shrinks, <see cref="AutoSizeMode.GrowAndShrink"/> fits
   /// exactly. Has no effect while <see cref="AutoSize"/> is off.

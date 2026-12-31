@@ -18,7 +18,7 @@ namespace Hawkynt.NativeForms.ComponentModel;
 /// <typeparam name="TRoot">The observed root object.</typeparam>
 /// <typeparam name="TMid">The middle object; must notify so leaf changes are seen.</typeparam>
 /// <typeparam name="TValue">The leaf value type.</typeparam>
-public sealed class ChainedBinding<TRoot, TMid, TValue> : IDisposable
+public sealed partial class ChainedBinding<TRoot, TMid, TValue> : IDisposable
     where TRoot : INotifyPropertyChanged
     where TMid : class, INotifyPropertyChanged {
   private readonly TRoot _root;
@@ -118,7 +118,7 @@ public sealed class ChainedBinding<TRoot, TMid, TValue> : IDisposable
 
 /// <summary>Factory for nested-path bindings, so the generic arguments flow from the selectors at
 /// the call site instead of being spelled out.</summary>
-public static class BindingPath {
+public static partial class BindingPath {
   /// <summary>
   /// Chains two typed selectors into a live <c>root.Mid.Value</c> observation:
   /// <c>BindingPath.Chain(vm, nameof(vm.Child), v =&gt; v.Child, nameof(Child.Name), c =&gt; c.Name, onChanged)</c>.

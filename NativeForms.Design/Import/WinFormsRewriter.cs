@@ -141,6 +141,9 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return Toolkit + ".ToolStripItemClickedEventArgs";
     if (relative == "StatusBarDrawItemEventArgs")
       return Toolkit + ".StatusStripDrawItemEventArgs";
+    // The children of a control and the pages of a tab control are collections of their own, not nested ones (#1175).
+    if (relative is "Control.ControlCollection" or "TabControl.TabPageCollection")
+      return Toolkit + "." + Simple(type);
     // The removed DataGrid's hit-test parts are DataGridView's, its column styles the grid's columns and its cell the
     // compatibility package's (#762).
     if (relative == "DataGrid.HitTestType")
@@ -453,6 +456,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
     if (this.ImageListDraw(node, visited) is { } drawn)
       return drawn;
+    if (this.ChartingSave(node, visited) is { } saved)
+      return saved;
+    if (this.ChartingPrint(node, visited) is { } printed)
+      return printed;
     if (this.SurfaceCall(node, visited) is { } surfaced)
       return surfaced;
     var method = DesignValue.LastIdentifier(node.Expression);

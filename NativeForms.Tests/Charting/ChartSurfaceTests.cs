@@ -224,7 +224,8 @@ internal sealed class ChartSurfaceTests {
     foreach (var skinStyle in Enum.GetValues<ChartBorderSkinStyle>())
       foreach (var gradient in Enum.GetValues<ChartGradientStyle>()) {
         skin.SkinStyle = skinStyle;
-        var allocated = AllocationMeter.Measure(() => BorderSkinPainter.Paint(graphics, skin, bounds, 15, 1, Near, gradient, Far, Color.Black, 1), 3);
+        var surface = new ChartSurfaceStyle { Gradient = gradient, Secondary = Far };
+        var allocated = AllocationMeter.Measure(() => BorderSkinPainter.Paint(graphics, skin, bounds, 15, 1, Near, surface, Color.Black, 1), 3);
         Assert.That(allocated, Is.Zero, $"{skinStyle} {gradient}");
       }
   }

@@ -34,6 +34,16 @@ public class GroupBox : OwnerDrawnControl {
   /// <summary>The <see cref="ChildSpacing"/> a new group box of this class starts with. Read by the constructor.</summary>
   protected virtual ContainerSpacing DefaultChildSpacing => ContainerSpacing.None;
 
+  /// <summary>
+  /// The order children stack and dock in: the last one is on top, and a filling child
+  /// takes what the others leave (<see cref="ContainerChildOrder.LastOnTop"/>, the default), or both as in Windows Forms
+  /// (<see cref="ContainerChildOrder.WindowsForms"/>), which converted containers use where it shows.
+  /// </summary>
+  public ContainerChildOrder ChildOrder {
+    get => this.ChildOrderCore;
+    set => this.ChildOrderCore = value;
+  }
+
   /// <summary>The Windows Forms default of 200×100.</summary>
   protected override Size DefaultSize => new(200, 100);
 

@@ -307,4 +307,37 @@ internal sealed class MarkupImportTests : ImportFixture {
     Assert.That(result.Report.Items.Where(i => i.File == "Broken.xaml").Select(i => (i.Line, i.Outcome)), Is.EqualTo(new[] { (2, MigrationOutcome.NeedsAttention) }));
     Assert.That(this.Read("Broken.xaml"), Does.StartWith("<Window"));
   }
+
+  /// <summary>#1200: a member of an enclosing namespace wins over the using directives.</summary>
+  [TestCase("Store.Point", "")]
+  [TestCase("Store.Point.Views", "")]
+  [TestCase("Store", "namespace Store.Size; public class Helper;")]
+  [TestCase("Store", "namespace Store; public class Point; public class Size; public class DockStyle;")]
+  [TestCase("Store", "public class Point; public class Size;")]
+  [TestCase("Store.System.Hawkynt", "")]
+  public async Task Given_ANamespaceWithTheNameOfAToolkitType_When_Imported_Then_TheDesignerCodeCompilesAndCanBeEdited(string ns, string helper) {
+    this.Write("Store.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>");
+    this.Write("MainWindow.xaml", $"<Window {Wpf} x:Class=\"{ns}.MainWindow\" Width=\"400\" Height=\"300\"><Canvas><Button x:Name=\"go\" Content=\"new Point(1, 2)\" Canvas.Left=\"5\" Canvas.Top=\"6\" Width=\"90\" Height=\"30\" Click=\"Go\"/></Canvas></Window>");
+    this.Write("MainWindow.xaml.cs", $"namespace {ns}; public partial class MainWindow {{ public MainWindow() {{ InitializeComponent(); }} private void Go(object sender, RoutedEventArgs e) {{ }} }}");
+    if (helper.Length > 0)
+      this.Write("Helper.cs", helper);
+
+    var file = (await this.Import()).Forms.Single();
+    var document = DesignDocument.Parse(File.ReadAllText(file));
+    Assert.That(document.HasErrors, Is.False);
+    Compiles(File.ReadAllText(file));
+    Assert.That(File.ReadAllText(file), Does.Contain("\"new Point(1, 2)\"").And.Contain("this.go.Click += this.Go;"));
+    Assert.That(DesignScene.Build(document, ToolkitCatalog.Catalog).Find("go")!.Bounds.Size, Is.EqualTo(new System.Drawing.Size(90, 30)));
+
+    document.SetProperty("go", "Size", DesignValue.Size(91, 31));
+    Compiles(document.Write());
+    Assert.That(document.Write(), Does.Contain("Size(91, 31)"));
+
+    void Compiles(string designer) {
+      var errors = WinFormsReference.Instance.Toolkit.WithOptions(new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary)).AddSyntaxTrees(
+        new[] { designer, File.ReadAllText(file.Replace(".Designer.cs", ".cs")), helper, "global using System;" }.Select(static t => Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(t)))
+        .GetDiagnostics().Where(static d => d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
+      Assert.That(errors, Is.Empty, designer);
+    }
+  }
 }

@@ -233,6 +233,40 @@ internal sealed class PrintDocumentTests {
   }
 
   [Test]
+  public void Given_TurnedTextAndPathsOnAPage_When_Rendered_Then_TheyStayTurnedAndWhole() {
+    var document = new PrintDocument(new HeadlessBackend()) { OriginAtMargins = true };
+    document.DefaultPageSettings.Margins = new(100, 100, 50, 100);
+    document.PrintPage += (_, e) => {
+      var g = e.Graphics;
+      g.DrawText("Up", _font, Color.Black, new(0, 0, 40, 20), ContentAlignment.MiddleCenter, TextTrimming.None, new(0, -1, 1, 0, 10, 60));
+      g.DrawTextRotated("Side", _font, Color.Black, new(0, 0, 20, 40), true);
+      g.PushClip([new(0, 0), new(10, 0), new(0, 10)], [3]);
+      g.FillPath(Color.Red, [new(0, 0), new(10, 0), new(0, 10), new(1, 1), new(2, 1), new(1, 2)], [3, 3]);
+      g.FillPath(new PixelPattern([1, 2, 3, 4], 2, 2, System.Numerics.Matrix3x2.Identity), [new(0, 0), new(10, 0), new(0, 10)], [3]);
+    };
+    var page = document.RenderPreview(null).Single();
+    var output = new RecordingGraphics();
+
+    page.Render(output, 2, 2, 7, 9);
+
+    // The margins' corner lies at 100, 50 of the page: 207, 109 of the target. The turned box starts at 10, 60 of it.
+    var (corner, up) = (System.Numerics.Vector2.Transform(new(207, 109), Matrix(output, "\"Up\"")), output.Operations.Single(static o => o.Contains("\"Up\"")));
+    Assert.Multiple(() => {
+      Assert.That((corner.X, corner.Y), Is.EqualTo((227f, 229f)), up);
+      Assert.That(output.Operations, Does.Contain("vtext \"Side\" #FF000000 cw @207,109,40,80"));
+      Assert.That(output.Operations, Does.Contain("clippath 207,109 227,109 207,129 Alternate"));
+      Assert.That(output.Operations, Does.Contain("fillpath #FFFF0000 207,109 227,109 207,129 | 209,111 211,111 209,113 Alternate"));
+      Assert.That(output.Operations, Has.One.StartsWith("fillpattern 2x2 Tile 2,0,0,2,207,109 207,109 227,109 207,129"));
+      Assert.That(output.Operations[^1], Is.EqualTo("unclip"));
+    });
+
+    static System.Numerics.Matrix3x2 Matrix(RecordingGraphics g, string text) {
+      var m = Array.ConvertAll(g.Operations.Single(o => o.Contains(text)).Split(' ')[^1].Split(','), static v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture));
+      return new(m[0], m[1], m[2], m[3], m[4], m[5]);
+    }
+  }
+
+  [Test]
   public void Given_ARecording_When_RenderedAgain_Then_ItAllocatesNothing() {
     var document = new PrintDocument(new HeadlessBackend());
     document.PrintPage += (_, e) => {

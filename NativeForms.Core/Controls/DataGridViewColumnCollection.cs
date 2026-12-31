@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// grid's own column store, so it costs no object beyond the list it replaces, and <c>foreach</c> over it allocates
 /// nothing. Changing it does not repaint the grid; call <see cref="Control.Invalidate()"/> afterwards.
 /// </summary>
-public sealed class DataGridViewColumnCollection : IList<DataGridViewColumn>, IReadOnlyList<DataGridViewColumn> {
+public sealed partial class DataGridViewColumnCollection : IList<DataGridViewColumn>, IReadOnlyList<DataGridViewColumn> {
   private DataGridViewColumn[] _items = [];
 
   internal DataGridViewColumnCollection(DataGridView grid) => this.Grid = grid;
@@ -281,7 +281,7 @@ public sealed class DataGridViewColumnCollection : IList<DataGridViewColumn>, IR
   }
 
   /// <summary>Walks the columns in order.</summary>
-  public struct Enumerator : IEnumerator<DataGridViewColumn> {
+  public partial struct Enumerator : IEnumerator<DataGridViewColumn> {
     private readonly DataGridViewColumnCollection _columns;
     private int _index;
 

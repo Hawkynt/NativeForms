@@ -34,7 +34,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// backend was painted in.
 /// </para>
 /// </remarks>
-internal sealed class CocoaTheme : ITheme {
+internal sealed partial class CocoaTheme : ITheme {
   /// <summary>Reads the desktop's palette, font and metrics into an immutable snapshot.</summary>
   public CocoaTheme() {
     var fallback = DefaultTheme.Instance;

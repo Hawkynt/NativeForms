@@ -63,6 +63,15 @@ internal static partial class CocoaAccessibility {
   [LibraryImport("/System/Library/Frameworks/AppKit.framework/AppKit")]
   private static partial void NSAccessibilityPostNotificationWithUserInfo(nint element, nint notification, nint userInfo);
 
+  /// <summary>Tells the clients that the value of the element of <paramref name="view"/> changed: a check mark, a slider's position.</summary>
+  internal static void ValueChanged(nint view) {
+    if (view != 0 && Constant("NSAccessibilityValueChangedNotification") is var notification and not 0)
+      NSAccessibilityPostNotification(view, notification);
+  }
+
+  [LibraryImport("/System/Library/Frameworks/AppKit.framework/AppKit")]
+  private static partial void NSAccessibilityPostNotification(nint element, nint notification);
+
   /// <summary>Describes a view, ignoring the parts the caller left unset.</summary>
   internal static void Describe(nint view, string? name, string? description, AccessibleRole role) {
     if (view == 0)
@@ -78,8 +87,10 @@ internal static partial class CocoaAccessibility {
       Send(view, "setAccessibilityRole:", axRole);
 
       // A view AppKit does not already treat as an element is skipped over entirely, whatever
-      // role it claims — which is exactly the case an owner-drawn canvas is in.
-      Send(view, "setAccessibilityElement:", 1);
+      // role it claims — which is exactly the case an owner-drawn canvas is in. An NSControl is left as it
+      // is: its cell is the element, and making the view one takes the cell's value and press away (#1180).
+      if (!CocoaRuntime.SendBool(view, CocoaRuntime.sel_registerName("isKindOfClass:"), CocoaRuntime.objc_getClass("NSControl")))
+        Send(view, "setAccessibilityElement:", 1);
     }
   }
 

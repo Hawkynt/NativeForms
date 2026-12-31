@@ -73,7 +73,7 @@ public partial class Chart {
 
   /// <summary>Starts a waiting animation with the first paint that has something to show.</summary>
   private void BeginAnimation() {
-    if (_animation is not { Pending: true } animation || !this.HasData())
+    if (_animation is not { Pending: true } animation || this.IsStill || !this.HasData())
       return;
 
     animation.Pending = false;
@@ -134,7 +134,7 @@ public partial class Chart {
 
   /// <summary>The surface the data of an area is drawn on: <paramref name="graphics"/> itself unless the data is on its way.</summary>
   private IGraphics Animated(IGraphics graphics, ChartRenderContext context) {
-    if (_animation is not { Progress: < 1 } animation)
+    if (_animation is not { Progress: < 1 } animation || this.IsStill)
       return graphics;
 
     var plot = context.PlotArea;

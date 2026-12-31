@@ -10,13 +10,14 @@ namespace Hawkynt.NativeForms.Tests;
 internal sealed class WinFormsSynchronizeInvokeTests {
   /// <summary>Runs a form whose loop hands out what was posted until the condition holds.</summary>
   private static void Loop(Action<Form> start, Func<bool> done) {
-    var backend = new HeadlessBackend();
+    var queue = new System.Collections.Concurrent.ConcurrentQueue<Action>();
+    var backend = new HeadlessBackend { PostQueue = queue }; // without one, Post runs the call on the thread that posts it
     var form = new Form();
     backend.RunAction = () => {
       start(form);
       SpinWait.SpinUntil(() => {
-        for (; backend.PostedActions.Count > 0; backend.PostedActions.RemoveAt(0))
-          backend.PostedActions[0]?.Invoke();
+        while (queue.TryDequeue(out var posted))
+          posted();
         return done();
       }, TimeSpan.FromSeconds(20));
     };

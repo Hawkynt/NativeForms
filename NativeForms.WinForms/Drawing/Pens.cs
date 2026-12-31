@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.WinForms.Drawing;
 public static class Pens {
   private static readonly Pen?[] _pens = new Pen?[(int)KnownColor.RebeccaPurple + 1];
 
-  private static Pen Get(KnownColor color) => _pens[(int)color] ??= new(Color.FromKnownColor(color)) { IsShared = true };
+  private static Pen Get(KnownColor color) => _pens[(int)color] ??= new(NewerColors.Of(color)) { IsShared = true };
 
   /// <summary>A one-pixel pen of transparent.</summary>
   public static Pen Transparent => Get(KnownColor.Transparent);

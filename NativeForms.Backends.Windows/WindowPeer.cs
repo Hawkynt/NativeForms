@@ -18,7 +18,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// peer purely through the static <see cref="_windows"/> map keyed by HWND — no captured state crosses
 /// the native boundary.
 /// </remarks>
-internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindowMessageDefault {
+internal sealed unsafe partial class WindowPeer : Win32ControlPeer, IWindowPeer, IWindowMessageDefault {
   private const string ClassName = "HawkyntNativeFormsWindow";
 
   /// <summary>Maps a live HWND to its managed peer so the static <see cref="WndProc"/> can find it.</summary>
@@ -302,6 +302,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
 
     var controlId = _nextControlId++;
     _children[controlId] = childPeer;
+    childPeer.Host = this;
     childPeer.CreateChildHandle(Handle, controlId);
   }
 
@@ -311,6 +312,8 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
     // child window itself is destroyed by the child peer's own Dispose.
     if (child is not Win32ChildPeer childPeer)
       return;
+
+    _order?.Forget(childPeer.Owner);
 
     foreach (var (id, peer) in _children)
       if (ReferenceEquals(peer, childPeer)) {
@@ -514,6 +517,9 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
         0, 0, 0, 0, Handle, 0, NativeMethods.GetModuleHandleW(null), 0);
     this.PlaceSizeGrip();
   }
+
+  /// <summary>Tells UI Automation the order the children are read in where they are stacked in another one, once it asked.</summary>
+  private Win32UiaProvider? _order;
 
   /// <summary>Puts the grip in the client area's lower-right corner, above the other children.</summary>
   private void PlaceSizeGrip() {
@@ -961,7 +967,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
     var wc = new NativeMethods.WNDCLASSEXW {
       cbSize = (uint)sizeof(NativeMethods.WNDCLASSEXW),
       style = NativeMethods.CS_HREDRAW | NativeMethods.CS_VREDRAW,
-      lpfnWndProc = (nint)(delegate* unmanaged<nint, uint, nint, nint, nint>)&WndProc,
+      lpfnWndProc = WndProcPointer,
       hInstance = NativeMethods.GetModuleHandleW(null),
       hCursor = NativeMethods.LoadCursorW(0, NativeMethods.IDC_ARROW),
       // The dialog face, SystemColors.Control: what a Windows Forms form erases with, and what the stock
@@ -1162,6 +1168,17 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
 
         break;
 
+      case NativeMethods.WM_GETOBJECT:
+        if ((int)lParam == NativeMethods.UiaRootObjectId && _windows.TryGetValue(hwnd, out var readWindow) && readWindow is { ReadsInOtherOrder: true, Owner: { } readForm })
+          return (readWindow._order ??= new(hwnd, readForm, ordersOnly: true)).Reply(wParam, lParam);
+
+        break;
+
+      case Win32SiblingOrder.Message:
+        if (_windows.TryGetValue(hwnd, out var arrangedWindow))
+          arrangedWindow.Arrange(arrangedWindow._sizeGrip);
+        return 0;
+
       case NativeMethods.WM_ERASEBKGND:
         // A background image paints over the colour; otherwise an explicit BackColor replaces the
         // class background brush.
@@ -1302,6 +1319,8 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
 
   /// <inheritdoc/>
   public override void Dispose() {
+    _order?.Dispose();
+    _order = null;
     if (Handle != 0) {
       this.RevokeDropTarget(Handle);
       NativeMethods.DragAcceptFiles(Handle, false);

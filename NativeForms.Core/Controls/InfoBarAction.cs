@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms;
 /// out in collection order, right-aligned before the close button; each raises its own
 /// <see cref="Click"/> and may carry a hover tip.
 /// </summary>
-public sealed class InfoBarAction {
+public sealed partial class InfoBarAction {
   /// <summary>Creates an action with the given link text.</summary>
   /// <param name="text">The link text; <see langword="null"/> is treated as empty.</param>
   public InfoBarAction(string text) => this.Text = text;
@@ -42,7 +42,7 @@ public sealed class InfoBarAction {
 }
 
 /// <summary>The ordered <see cref="InfoBar.Actions"/> of an <see cref="InfoBar"/>.</summary>
-public sealed class InfoBarActionCollection : IReadOnlyList<InfoBarAction> {
+public sealed partial class InfoBarActionCollection : IReadOnlyList<InfoBarAction> {
   private readonly InfoBar _owner;
   private readonly List<InfoBarAction> _items = [];
 

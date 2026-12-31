@@ -62,7 +62,7 @@ public sealed partial class Win32Backend {
   public unsafe IReadOnlyList<ScreenInfo>? GetScreens() {
     var screens = _enumerated = [];
     try {
-      if (!RuntimeNative.EnumDisplayMonitors(0, 0, &OnMonitor, 0) || screens.Count == 0)
+      if (!RuntimeNative.EnumDisplayMonitors(0, 0, (delegate* unmanaged[Stdcall]<nint, nint, NativeMethods.RECT*, nint, int>)OnMonitorPointer, 0) || screens.Count == 0)
         return null;
       return screens;
     } finally {
@@ -355,7 +355,7 @@ internal static unsafe partial class RuntimeNative {
   internal const uint KEYEVENTF_KEYUP = 2;
   internal const uint KEYEVENTF_UNICODE = 4;
 
-  internal struct MONITORINFOEXW {
+  internal partial struct MONITORINFOEXW {
     public uint cbSize;
     public NativeMethods.RECT rcMonitor;
     public NativeMethods.RECT rcWork;
@@ -363,7 +363,7 @@ internal static unsafe partial class RuntimeNative {
     public fixed ushort szDevice[32];
   }
 
-  internal struct KEYBDINPUT {
+  internal partial struct KEYBDINPUT {
     public ushort wVk;
     public ushort wScan;
     public uint dwFlags;
@@ -372,7 +372,7 @@ internal static unsafe partial class RuntimeNative {
   }
 
   /// <summary>An <c>INPUT</c> of the keyboard kind, padded to the union's size (the mouse input).</summary>
-  internal struct INPUT {
+  internal partial struct INPUT {
     public uint type;
     public KEYBDINPUT ki;
     private readonly ulong _pad;
@@ -384,7 +384,7 @@ internal static unsafe partial class RuntimeNative {
 
   [LibraryImport("user32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]
-  internal static partial bool EnumDisplayMonitors(nint hdc, nint lprcClip, delegate* unmanaged<nint, nint, NativeMethods.RECT*, nint, int> lpfnEnum, nint dwData);
+  internal static partial bool EnumDisplayMonitors(nint hdc, nint lprcClip, delegate* unmanaged[Stdcall]<nint, nint, NativeMethods.RECT*, nint, int> lpfnEnum, nint dwData);
 
   [LibraryImport("user32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]

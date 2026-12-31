@@ -3,13 +3,15 @@ using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
 using G = Hawkynt.NativeForms.WinForms.Drawing;
+#if !NETFRAMEWORK // there for every file
 using Font = Hawkynt.NativeForms.Drawing.Font;
+#endif
 
 namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>#470: GDI+'s drawing model on top of <see cref="IGraphics"/>, as the importer's converted paint handlers use it.</summary>
 [TestFixture]
-internal sealed class WinFormsDrawingCompatTests {
+internal sealed partial class WinFormsDrawingCompatTests {
   private static readonly Font _Font = new("Sans", 9);
 
   private static (RecordingGraphics Recorder, G.Graphics Graphics) Surface() {
@@ -345,7 +347,7 @@ internal sealed class WinFormsDrawingCompatTests {
     Assert.That(allocated, Is.Zero);
   }
 
-  private sealed class TestImage(int width, int height) : IImage {
+  private sealed partial class TestImage(int width, int height) : IImage {
     public int Width => width;
     public int Height => height;
     public void Dispose() { }

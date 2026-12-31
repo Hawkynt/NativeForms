@@ -16,7 +16,7 @@ namespace Hawkynt.NativeForms.Drawing;
 /// the shared <see cref="AnimationClock"/> so the frame advances; drawn as a raw <see cref="IImage"/>
 /// with no subscriber it simply shows the frame current at paint time.
 /// </remarks>
-public sealed class AnimatedImage : IImage {
+public sealed partial class AnimatedImage : IImage {
   private readonly DecodedImage _decoded;
   private IPlatformBackend? _backend;
   private IImage?[] _images;

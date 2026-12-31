@@ -13,16 +13,15 @@ public partial class Chart {
     this.EnsureLayout(g);
     this.BeginAnimation();
     var theme = this.Theme;
-    var client = new Rectangle(0, 0, this.Width, this.Height);
+    var client = new Rectangle(Point.Empty, this.Extent);
     var borderWidth = this.Scale(this.BorderlineWidth);
     var borderColor = this.BorderlineColor.IsEmpty ? theme.Border : this.BorderlineColor;
     var skinned = _look?.Skin is { SkinStyle: not ChartBorderSkinStyle.None };
     if (skinned)
-      BorderSkinPainter.Paint(g, _look!.Skin!, client, SkinRadius * (float)this.DpiScale, (float)this.DpiScale, this.BackColor, _look.Gradient, _look.Secondary, borderColor, borderWidth);
+      BorderSkinPainter.Paint(g, _look!.Skin!, client, SkinRadius * (float)this.DpiScale, (float)this.DpiScale, this.BackColor, _look.Surface, borderColor, borderWidth);
     else
-      SurfacePainter.Fill(g, client, this.BackColor, this.BackGradientStyle, this.BackSecondaryColor);
-    if (this.PrePaint is { } prePaint)
-      prePaint(this, (_paintArgs ??= new(this)).Reset(g, client));
+      SurfacePainter.Fill(g, this, client, this.BackColor, _look?.Surface);
+    this.RaisePaint(this.PrePaint, g, this, client);
 
     if (_areas is { Count: > 0 } areas) {
       foreach (var area in areas.Items)
@@ -41,12 +40,23 @@ public partial class Chart {
     this.PaintAnnotations(g);
     if (borderWidth > 0 && !skinned) {
       var width = borderWidth;
-      var frame = new Rectangle(width / 2, width / 2, Math.Max(0, this.Width - width), Math.Max(0, this.Height - width));
+      var frame = new Rectangle(width / 2, width / 2, Math.Max(0, this.Extent.Width - width), Math.Max(0, this.Extent.Height - width));
       Span<Point> corners = [frame.Location, new(frame.Right, frame.Top), new(frame.Right, frame.Bottom), new(frame.Left, frame.Bottom)];
       g.DrawPolygon(borderColor, corners, width, ToDash(this.BorderlineDashStyle));
     }
 
-    this.PostPaint?.Invoke(this, (_paintArgs ??= new(this)).Reset(g, client));
+    this.RaisePaint(this.PostPaint, g, this, client);
+  }
+
+  private void RaisePaint(EventHandler<ChartPaintEventArgs>? handler, IGraphics g, object element, Rectangle bounds)
+    => handler?.Invoke(this, (_paintArgs ??= new(this)).Reset(g, element, bounds));
+
+  private void RaiseSeriesPaint(EventHandler<ChartPaintEventArgs>? handler, IGraphics g, ChartRenderContext context, RendererGroup group) {
+    if (handler is null)
+      return;
+
+    foreach (var series in group.Series)
+      this.RaisePaint(handler, g, series, context.PlotArea);
   }
 
   private void PaintTitles(IGraphics g, ITheme theme) {
@@ -62,8 +72,9 @@ public partial class Chart {
       if (title.Bounds.IsEmpty)
         continue;
 
+      this.RaisePaint(this.PrePaint, g, title, title.Bounds);
       this.PaintSurface(g, title, title.Bounds, title.BackColor, title.BorderColor.IsEmpty ? theme.Border : title.BorderColor, this.Scale(title.BorderWidth));
-      if (title.Surface is { ShadowOffset: not 0 } shadow && title.BackColor.A == 0 && shadow.Gradient == ChartGradientStyle.None) {
+      if (title.Surface is { ShadowOffset: not 0 } shadow && title.BackColor.A == 0 && !shadow.Fills) {
         // Without a surface the letters cast the shadow, in a mixed colour as text need not be translucent.
         var offset = this.ScaleOffset(shadow.ShadowOffset);
         var color = SurfacePainter.Mix(this.BackColor, Color.FromArgb(255, shadow.ShadowColor), shadow.ShadowColor.A / 255.0);
@@ -71,12 +82,13 @@ public partial class Chart {
       }
 
       DrawTitle(g, title, title.ForeColor.IsEmpty ? theme.ControlText : title.ForeColor, title.Bounds);
+      this.RaisePaint(this.PostPaint, g, title, title.Bounds);
     }
   }
 
   /// <summary>The shadow, the fill and the frame behind an element.</summary>
   private void PaintSurface(IGraphics g, ChartSurfaceElement element, Rectangle bounds, Color back, Color border, int borderWidth)
-    => SurfacePainter.Paint(g, bounds, back, element.Surface, border, borderWidth, element.Surface is { } surface ? this.ScaleOffset(surface.ShadowOffset) : 0);
+    => SurfacePainter.Paint(g, this, bounds, back, element.Surface, border, borderWidth, element.Surface is { } surface ? this.ScaleOffset(surface.ShadowOffset) : 0);
 
   private int ScaleOffset(int offset) => Math.Sign(offset) * this.Scale(Math.Abs(offset));
 
@@ -87,6 +99,7 @@ public partial class Chart {
       return;
 
     this.PaintSurface(g, area, context.UsesAxes ? plot : context.Bounds, area.BackColor, default, 0);
+    this.RaisePaint(this.PrePaint, g, area, plot);
 
     if (context.UsesAxes) {
       this.PaintInterlaced(g, theme, context, area.XAxis);
@@ -106,20 +119,27 @@ public partial class Chart {
     var slides = context.UsesAxes && this.IsSliding;
     if (slides)
       g.PushClip(plot);
-    g.PushClip(context.UsesAxes ? Rectangle.Intersect(Rectangle.Inflate(plot, overhang, overhang), context.Bounds) : context.Bounds);
+    var reach = context.UsesAxes ? Rectangle.Intersect(Rectangle.Inflate(plot, overhang, overhang), context.Bounds) : context.Bounds;
     var data = this.Animated(g, context);
-    for (var i = 0; i < context.GroupCount; ++i)
+    for (var i = 0; i < context.GroupCount; ++i) {
+      // Handlers draw outside the clip, as over the room above a bar.
+      this.RaiseSeriesPaint(this.PrePaint, g, context, context.Groups[i]);
+      g.PushClip(reach);
       context.Use(i).Render(context, data);
+      g.PopClip();
+      this.RaiseSeriesPaint(this.PostPaint, g, context, context.Groups[i]);
+    }
 
-    g.PopClip();
     for (var i = 0; i < context.GroupCount; ++i)
       foreach (var series in context.Groups[i].Series)
         ChartRenderer.DrawLabels(context, data, series);
     if (slides)
       g.PopClip();
 
-    if (!context.UsesAxes)
+    if (!context.UsesAxes) {
+      this.RaisePaint(this.PostPaint, g, area, plot);
       return;
+    }
 
     this.PaintBreaks(g, theme, context, area.YAxis);
     this.PaintBreaks(g, theme, context, area.Y2Axis);
@@ -134,7 +154,8 @@ public partial class Chart {
     if (area.SecondX is { } secondX)
       this.PaintAxis(g, theme, context, secondX);
     this.PaintBars(g, theme, context);
-    if (this.EnableCrosshair && _pointerInside && plot.Contains(_pointer)) {
+    this.RaisePaint(this.PostPaint, g, area, plot);
+    if (this.EnableCrosshair && _pointerInside && !this.IsStill && plot.Contains(_pointer)) {
       g.DrawLine(theme.DisabledText, _pointer.X, plot.Top, _pointer.X, plot.Bottom, 1, DashStyle.Dash);
       g.DrawLine(theme.DisabledText, plot.Left, _pointer.Y, plot.Right, _pointer.Y, 1, DashStyle.Dash);
     }
@@ -209,7 +230,7 @@ public partial class Chart {
     var upright = axis.IsXAxis != context.IsHorizontal;
     var (from, to) = upright ? (band.Left, band.Right) : (band.Top, band.Bottom);
     if (size > 0)
-      g.FillRectangle(strip.BackColor.IsEmpty ? ShapeRenderer.SurfaceOf(context) : strip.BackColor, band);
+      SurfacePainter.Fill(g, this, band, strip.BackColor.IsEmpty && strip.Surface is not { Fills: true } ? ShapeRenderer.SurfaceOf(context) : strip.BackColor, strip.Surface);
     if (strip.BorderWidth > 0 && (size <= 0 || !strip.BorderColor.IsEmpty)) {
       var color = strip.BorderColor.IsEmpty ? theme.ControlText : strip.BorderColor;
       var width = this.Scale(strip.BorderWidth);

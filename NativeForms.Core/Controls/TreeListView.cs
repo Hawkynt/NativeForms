@@ -23,7 +23,7 @@ namespace Hawkynt.NativeForms;
 /// <para>TODO: interactive column resize and label editing.</para>
 /// </remarks>
 [DesignerCategory("Data and visualization")]
-public class TreeListView : OwnerDrawnControl, ITreeNodeHost {
+public partial class TreeListView : OwnerDrawnControl, ITreeNodeHost {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Tree;
 

@@ -633,6 +633,10 @@ What it lists:
   setter delegates, category, and the setter's description. The default on a control is what a fresh
   provider reports for a fresh control (`GetExtenderDefault`). A declaration without a matching pair is
   warned about (`NFG012`) and left out.
+- **Parts** (`Parts`, `FindPart`): the objects a control is built from that are no components themselves, like the series
+  and axes of a chart. `Parts = [typeof(ChartElement)]` on the attribute names their base types. A part has its factory,
+  its settable properties and its `Members`: the read-only properties that lead to another part or to a collection of
+  parts, with a delegate to add to it. The toolbox does not offer parts.
 
 Each property has a getter and a setter delegate, its category, and its description: the `<summary>`
 of its XML documentation as plain text. A property is **serialized** exactly when its value differs from
@@ -729,7 +733,7 @@ The parts, all testable without a display:
 | Type | Does |
 |---|---|
 | `DesignHistory` | Runs commands on the document and keeps the file text before and after each one. Undo and redo re-read that text, so they are exact to the byte and replace `Document`. Commands with the same merge key fold into one step. A command that changes nothing records nothing. A command that throws leaves the document as it was. |
-| `DesignScene` | The live picture: real toolkit controls created by the catalog, under a `Panel` standing in for the form's client area (`ClientSize`, else `Size`, else 300×300). The toolkit's Dock/Anchor engine lays them out. Event handlers are never wired, so clicks, focus and timers do nothing. `Visible = false` is not replayed, because the designer shows hidden controls. Values outside the readable subset (opaque code) keep their defaults. Unknown types show as a `DesignPlaceholder`. Components without a parent are listed in `Tray`. Hit-testing, bounds and drop containers work in surface coordinates, with the origin at the form's top-left. |
+| `DesignScene` | The live picture: real toolkit controls created by the catalog, under a `Panel` standing in for the form's client area (`ClientSize`, else `Size`, else 300×300). The toolkit's Dock/Anchor engine lays them out. Event handlers are never wired, so clicks, focus and timers do nothing. `Visible = false` is not replayed, because the designer shows hidden controls. Values outside the readable subset (opaque code) keep their defaults. Unknown types show as a `DesignPlaceholder`. A chart shows what its code builds, see [below](#charts-on-the-surface). Components without a parent are listed in `Tray`. Hit-testing, bounds and drop containers work in surface coordinates, with the origin at the form's top-left. |
 | `DesignValueConverter` | Turns a `DesignValue` back into an object: literals, enums (flags and casts included), `Color`/`SystemColors`/`FromArgb`, `Point`/`Size`/`Rectangle`/`Padding`/`…F`, `new Font(family, size[, style])` and component references. |
 | `DesignSelection` | The selected names. The first is the primary; the form is only ever selected alone. |
 | `DesignGeometry` | The 8 grips (7 px), which grips the dock allows, resize maths with a minimum size, and grid steps. |
@@ -742,6 +746,31 @@ The parts, all testable without a display:
 
 The scene is rebuilt from the document after every change. While a drag is in progress, only the live
 controls move. The document is written once, on release.
+
+### Charts on the surface
+
+A chart shows the areas, axes, legends, titles, series, points, strip lines, labels and annotations that
+`InitializeComponent` builds for it (#1169), as the Windows Forms designer writes them:
+
+```csharp
+ChartSeries series1 = new ChartSeries();
+series1.Points.Add(new ChartPoint(1, 70));
+series1.Color = Color.Red;
+this.chart1.XAxis.MajorGrid.LineColor = Color.Silver;
+this.chart1.Series.Add(series1);
+```
+
+The surface reads these statements in their order and runs nothing of the project:
+
+| Read | Left out |
+|---|---|
+| `new` of a chart type of the toolkit, in a local variable, a field or an argument | types of the project, also ones derived from a chart type |
+| properties, also through a path (`XAxis.LabelStyle.Font`) or an element (`Series["East"]`, `Series[0]`) | event handlers |
+| `Add`, `AddRange` and `Clear` of the chart's collections, `AddXY` and `AddY` of the points | every other method, `DataBind` and data sources among them |
+| constants: numbers, texts, enums, colours, fonts, sizes, arrays of numbers and colours | variables, fields, resources, calls, `if`, loops |
+
+What is left out keeps its default and the rest is drawn. If it concerns the chart, a line at its lower left says
+*Some of this chart is only known at run time.* That line is on the surface only, not in the file or the running app.
 
 ### Align and distribute
 
@@ -2015,6 +2044,19 @@ import and names its file, line and column. Third-party types that no file maps 
 in the report, with the members the forms use. [The mapping-file reference](winforms-import-mapping-files.md)
 describes the format.
 
+### The toolkit packages of a converted project
+
+A converted project references the versions of the toolkit's packages that were packed together with the designer that converted it,
+for WinForms, WPF, WinUI, MAUI and WebForms projects alike. A release gives each package its own version before it packs them, and the
+build of `NativeForms.Design` reads those versions from the project files of the eight packages and compiles them in. An importer
+therefore writes code for exactly the packages it references. A nightly build is stamped the same way, but its packages are not
+on nuget.org: they are among the files of the nightly, to be used as a local feed.
+
+A designer built from a checkout has no such versions. It references the last released set, which `ToolkitPackages.cs` holds, and the
+report says of a package that was never released that it is not on nuget.org yet. Code that uses a member added since that release
+does not compile against it: pack the checkout into a local feed and set `ProjectImportOptions.PackageVersion`, one version for every
+package, which wins over both.
+
 ### Opening WPF, WinUI, MAUI and WebForms views
 
 Use **File > Open** to select a solution, C# project or a single `.xaml`, `.aspx` or `.ascx`
@@ -2038,7 +2080,9 @@ labels, lists, grids, stacks, positions, simple text and checked state. An attri
 parts. A member the conversion does not use has a report entry with its own line, and so does a definition of a row or
 column. A view that is not well-formed is reported with its line and left out; the others are converted. Roslyn checks the
 generated classes together with candidate methods and helper files. Compatible handlers can
-run in the new app. Review them before starting it. The original source stays alongside the
+run in the new app. Review them before starting it. Where the project's own namespaces or types have the name of one the
+designer code uses, such as `Store.Point` or a class `Size`, that code says `global::System.Drawing.Point`, and the designer
+keeps it so when it changes the value (#1200). The original source stays alongside the
 generated files. The original project is saved with the suffix `.csproj.original`. The new SDK
 project uses an explicit compile list and NativeForms packages. Review any other dependencies,
 build settings and assets you need to bring back.
@@ -2214,7 +2258,7 @@ run. The converter writes that version through `ProjectImportOptions.PackageVers
 `NuGet.config` restores every `Hawkynt.NativeForms` package from the local feed into a restore cache
 in the same folder. Each run replaces the toolkit packages in that cache and keeps the others.
 A member mapped in the same change therefore compiles before its package is released. Without
-`PackageVersion` the converter references the released packages.
+`PackageVersion` the converter references [the packages released with it](#the-toolkit-packages-of-a-converted-project).
 
 The thirteen inputs are the five markup examples above, the following MIT-licensed WinForms examples, and five
 samples of the repository's own under `tests/import-corpus/local` for the shapes those lack.
@@ -2641,6 +2685,10 @@ Each override of a WinForms member is translated in one of three ways:
 always paints itself double-buffered and repaints when resized. `new Font(font, style)` becomes
 `font.WithStyle(style)`. A GDI+ `OnPaint` body stays under `#if WINFORMS_ORIGINAL` and is reported.
 
+A class derived from a type that is sealed, a struct or without a usable constructor in NativeForms, a `DataGridViewRow` for
+example, stays under `#if WINFORMS_ORIGINAL` with all its parts (#1175). Its report entry names the class, that type and what to do
+instead; a use of the class elsewhere is reported with a reference to that entry.
+
 Designer attributes become the toolkit's, without reflection:
 
 | WinForms attribute | Converted |
@@ -2896,6 +2944,13 @@ A `ToolStrip`, `MenuStrip`, `StatusStrip` or `BindingNavigator` gets the same `C
 their WinForms margins; a tool strip or binding navigator also gets its default `GripStyle` of `Visible`. A strip that was a `MainMenu`, `ToolBar` or `StatusBar` keeps the toolkit's spacing: those had
 other metrics.
 
+The first child of a WinForms container is on top, and a child with `Dock = Fill` docks at its turn: siblings added before
+it lie over it (#1165). The toolkit has the last child on top and fills what is left. The rewrite sets `ChildOrder =
+ContainerChildOrder.WindowsForms` after the first `Controls.Add` of a form, panel, user control or group box where that
+shows: a filling child added after a docked or a placed one, placed children that overlap, or docked children with a
+filling one whose order code decides at run time (`Controls.Add`, `Dock` or `BringToFront` outside `InitializeComponent`).
+A container filled only inside an expression lambda is reported with its line instead.
+
 Left as documented differences, not written out: `MonthCalendar.FirstDayOfWeek` (WinForms follows the locale), `PictureBox.ErrorImage`
 and `InitialImage` (WinForms' built-in bitmaps have no toolkit counterpart), theme colours where WinForms reports
 system colours (`TreeView.LineColor`, the calendar and tool tip colours), `RichTextBox.MaxLength` (both
@@ -2924,6 +2979,13 @@ every change:
   with or without a receiver (`MenuStart += OnMenu;`, `this.MenuComplete -= OnMenu;`), whose handler is a method,
   a lambda or a delegate creation. One whose receiver or value calls or creates something stays for the compiler
   check to report.
+- **`UseVisualStyleBackColor`** decides whether a `Button`, or a `CheckBox`/`RadioButton` with `Appearance.Button`, of
+  the standard style shows its `BackColor`; NativeForms has only the colour (#1197). In `InitializeComponent` a
+  `BackColor` goes when the switch is turned on after it, and so does `SystemColors.Control`, the default colour: the
+  button keeps the platform's face, and the report says so. In code-behind, turning the switch on for a button with a
+  `BackColor`, or giving it `SystemColors.Control`, becomes `ResetBackColor()`. `SystemColors.Control` stays where the
+  code reads the colour, and a switch that is computed or turned off again needs attention. A flat or popup button shows
+  its colour in Windows Forms whatever the switch says, and keeps it.
 - **Code-behind** statements that use what a placeholder or a missing component lacks
   (`chart1.Series.Clear()`) stay where they are, under `#if WINFORMS_ORIGINAL`, and the report lists them as
   needing attention. That includes a statement that only names a missing component (`Show(printDialog1)`).

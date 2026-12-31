@@ -5,7 +5,9 @@ using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
 using Hawkynt.NativeForms.WinForms;
 using Brush = Hawkynt.NativeForms.WinForms.Drawing.Brush;
+#if !NETFRAMEWORK // there for every file
 using Graphics = Hawkynt.NativeForms.WinForms.Drawing.Graphics;
+#endif
 using HitTestType = Hawkynt.NativeForms.WinForms.DataGrid.HitTestType;
 
 namespace Hawkynt.NativeForms.Tests;

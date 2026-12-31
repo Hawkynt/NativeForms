@@ -14,6 +14,7 @@ frmMain.Designer.cs | Button3.UseVisualStyleBackColor | Adjusted | 1
 frmMain.Designer.cs | Button4.UseVisualStyleBackColor | Adjusted | 1
 frmMain.Designer.cs | Button5.UseVisualStyleBackColor | Adjusted | 1
 frmMain.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
+frmMain.Designer.cs | Controls | Adjusted | 1
 frmMain.Designer.cs | DataGridView.AllowUserToAddRows | Same | 1
 frmMain.Designer.cs | DataGridView.AllowUserToDeleteRows | Same | 1
 frmMain.Designer.cs | DataGridView.Anchor | Convert | 1
@@ -47,9 +48,11 @@ frmMain.Designer.cs | ProgressBar.Location | Same | 1
 frmMain.Designer.cs | ProgressBar.Name | Same | 1
 frmMain.Designer.cs | ProgressBar.Size | Same | 1
 frmMain.Designer.cs | ProgressBar.TabIndex | Same | 1
+frmMain.Designer.cs | StatusStrip | Adjusted | 1
 frmMain.Designer.cs | StatusStrip.Dock | Convert | 1
 frmMain.Designer.cs | StatusStrip.Location | Same | 1
 frmMain.Designer.cs | StatusStrip.Name | Same | 1
+frmMain.Designer.cs | StatusStrip.Padding | Same | 1
 frmMain.Designer.cs | StatusStrip.Size | Same | 1
 frmMain.Designer.cs | StatusStrip.TabIndex | Same | 1
 frmMain.Designer.cs | StatusStrip.Text | Same | 1
@@ -203,6 +206,7 @@ frmMain.Designer.cs | this.StatusStrip1.Dock | Mapped | 1
 frmMain.Designer.cs | this.StatusStrip1.Items.AddRange | Mapped | 1
 frmMain.Designer.cs | this.StatusStrip1.Location | Mapped | 1
 frmMain.Designer.cs | this.StatusStrip1.Name | Mapped | 1
+frmMain.Designer.cs | this.StatusStrip1.Padding | Mapped | 1
 frmMain.Designer.cs | this.StatusStrip1.PerformLayout | Mapped | 1
 frmMain.Designer.cs | this.StatusStrip1.ResumeLayout | Mapped | 1
 frmMain.Designer.cs | this.StatusStrip1.Size | Mapped | 1

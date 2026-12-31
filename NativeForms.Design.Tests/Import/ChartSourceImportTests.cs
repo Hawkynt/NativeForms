@@ -90,7 +90,7 @@ internal sealed class ChartSourceImportTests : ImportFixture {
   }
 
   private Task<ProjectImportResult> ImportWith(ChartSourceHandling handling, string entry = "Shop.sln")
-    => ProjectImporter.ImportAsync(Path.Combine(this.Input, entry), new() { OutputDirectory = this.Output, ChartSource = handling });
+    => ProjectImporter.ImportAsync(Path.Combine(this.Input, entry), new() { OutputDirectory = this.Output, ChartSource = handling, Toolkit = Released });
 
   private static string Open(MigrationReport report)
     => string.Join("\n", report.Items.Where(i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(i => $"{Path.GetFileName(i.File)}:{i.Line} {i.Item} {i.Detail}"));

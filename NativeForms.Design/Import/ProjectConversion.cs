@@ -156,26 +156,25 @@ internal sealed partial class ProjectConversion {
     }
     _usesCompat |= files.Any(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) && WinFormsConverter.ComparesLateBound(File.ReadAllText(f)));
     if (usesToolkit) {
-      // The four packages are released independently. Pin a matching, published set.
-      this.AddPackage("Hawkynt.NativeForms", this.Toolkit("1.0.0.336"));
+      this.AddToolkitPackage("Hawkynt.NativeForms");
       if (executable) {
-        this.AddPackage("Hawkynt.NativeForms.Backends.Windows", this.Toolkit("1.0.0.90"));
-        this.AddPackage("Hawkynt.NativeForms.Backends.Gtk", this.Toolkit("1.0.0.102"));
-        this.AddPackage("Hawkynt.NativeForms.Backends.MacOS", this.Toolkit("1.0.0.111"));
+        this.AddToolkitPackage("Hawkynt.NativeForms.Backends.Windows");
+        this.AddToolkitPackage("Hawkynt.NativeForms.Backends.Gtk");
+        this.AddToolkitPackage("Hawkynt.NativeForms.Backends.MacOS");
         this.AddManifest();
       }
       if (_usesCharting) {
         foreach (var chart in _xml.Descendants().Concat(_items.Elements()).Where(e => e.Name.LocalName is "PackageReference" or "Reference"
                      && Include(e).Split(',')[0].Trim() is "System.Windows.Forms.DataVisualization" or "HIC.System.Windows.Forms.DataVisualization").ToList())
           this.Remove(chart, "Replaced by the NativeForms charting package.");
-        this.AddPackage(WinFormsMapping.ChartingPackage, this.Toolkit("1.0.0"));
+        this.AddToolkitPackage(WinFormsMapping.ChartingPackage);
       }
     }
     foreach (var port in _ports)
-      this.AddPackage(port.Package, this.Toolkit("1.0.0"));
+      this.AddToolkitPackage(port.Package);
     // Only a project whose converted code uses a compatibility member needs the package; a class library without forms can.
     if (_usesCompat)
-      this.AddPackage(WinFormsMapping.CompatPackage, this.Toolkit("1.0.0"));
+      this.AddToolkitPackage(WinFormsMapping.CompatPackage);
 
     _xml.Elements().Where(e => e.Name.LocalName is "PropertyGroup" or "ItemGroup" && !e.HasElements && !e.Nodes().Any()).Remove();
     _xml.AddFirst(_properties);
@@ -393,11 +392,31 @@ internal sealed partial class ProjectConversion {
     }
   }
 
-  /// <summary>The requested version of a NativeForms package, else its released one.</summary>
-  private string Toolkit(string released) => _packageVersion ?? released;
+  /// <summary>The toolkit's packages and their versions; those this importer was built with.</summary>
+  internal ToolkitPackages Toolkit { get; init; } = ToolkitPackages.Current;
+
+  /// <summary>The version of a toolkit package: the requested one, else that of the set. Reports a package nuget.org does not have yet.</summary>
+  private string ToolkitVersion(string name) {
+    if (_packageVersion is not null)
+      return _packageVersion;
+
+    var (version, unreleased) = this.Toolkit.Find(name);
+    if (unreleased)
+      this.Review(_xml, name, $"The package is not on nuget.org yet: version {version} cannot be restored from there. Pack it from a NativeForms checkout into a local feed, or import with a released designer.");
+    return version;
+  }
+
+  /// <summary>References a toolkit package, unless the project does already.</summary>
+  private void AddToolkitPackage(string name) {
+    if (!this.HasPackage(name))
+      this.AddPackage(name, this.ToolkitVersion(name));
+  }
+
+  private bool HasPackage(string package)
+    => _xml.Descendants("PackageReference").Concat(_items.Elements("PackageReference")).Any(e => Include(e).Equals(package, StringComparison.OrdinalIgnoreCase));
 
   private void AddPackage(string name, string version, bool development = false) {
-    if (_xml.Descendants("PackageReference").Concat(_items.Elements("PackageReference")).Any(e => Include(e).Equals(name, StringComparison.OrdinalIgnoreCase)))
+    if (this.HasPackage(name))
       return;
 
     var package = new XElement("PackageReference", new XAttribute("Include", name), new XAttribute("Version", version));

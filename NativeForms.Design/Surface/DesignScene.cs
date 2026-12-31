@@ -88,6 +88,7 @@ public sealed partial class DesignScene {
       foreach (var property in inherited.Properties)
         this.Apply(control, type, property);
       this.Populate(control, inherited, catalog, own: true);
+      this.ReplayParts(control, inherited, catalog);
     }
 
     this.Populate(this.Root, document.RootComponent, catalog, own: true);
@@ -266,6 +267,7 @@ public sealed partial class DesignScene {
         ApplyLayout(control, property);
 
     this.Populate(control, component, catalog, own);
+    this.ReplayParts(control, component, catalog);
 
     // Selection needs the pages or items to exist.
     if (type is not null && control is TabControl or ComboBox or ListBox)
@@ -273,6 +275,30 @@ public sealed partial class DesignScene {
         this.Apply(control, type, property, own);
 
     return control;
+  }
+
+  /// <summary>What a chart that <c>InitializeComponent</c> does not fill completely says on the surface.</summary>
+  internal const string PartsNote = "Some of this chart is only known at run time.";
+
+  /// <summary>Shows what the document builds a chart from; a chart with more than can be read says so.</summary>
+  private void ReplayParts(Control control, DesignComponent component, DesignerCatalog catalog) {
+    if (DesignParts.Replay(catalog, component, control) is not { } parts)
+      return;
+
+    foreach (var name in parts.Fields)
+      if (component.Document.FindComponent(name) is { } field)
+        _items.Add(field);
+    if (parts.IsComplete || control is not OwnerDrawnControl)
+      return;
+
+    control.Paint += static (sender, e) => {
+      var shown = (OwnerDrawnControl)sender!;
+      var theme = shown.Theme;
+      var size = e.Graphics.MeasureText(PartsNote, theme.DefaultFont);
+      var box = new Rectangle(0, Math.Max(0, shown.Height - size.Height - 4), Math.Min(shown.Width, size.Width + 8), size.Height + 4);
+      e.Graphics.FillRectangle(theme.ControlBackground, box);
+      e.Graphics.DrawText(PartsNote, theme.DefaultFont, theme.DisabledText, new Rectangle(box.X + 4, box.Y, Math.Max(0, box.Width - 8), box.Height), Drawing.ContentAlignment.MiddleLeft);
+    };
   }
 
   /// <summary>Shows a user control's design inside it: its root's properties and its controls, which are not components of this scene.</summary>

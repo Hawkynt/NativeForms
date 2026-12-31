@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="ProgressBarStyle.Marquee"/> it sweeps a segment along the track instead, driven by the
 /// hosting strip every <see cref="MarqueeAnimationSpeed"/> milliseconds.
 /// </summary>
-public class ToolStripProgressBarItem : ToolStripItem {
+public partial class ToolStripProgressBarItem : ToolStripItem {
   /// <inheritdoc/>
   private protected override Padding WindowsFormsMargin(bool status) => status ? new(1, 3, 1, 3) : new(1, 2, 1, 1);
 

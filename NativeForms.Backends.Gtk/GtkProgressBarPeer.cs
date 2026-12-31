@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// The GTK peer for a promoted <see cref="ProgressBar"/>, wrapping a real <c>GtkProgressBar</c> (PRD §12),
 /// so the desktop's own trough, fill and animation are used rather than our approximation of them.
 /// </summary>
-internal sealed class GtkProgressBarPeer : GtkControlPeer, IProgressBarPeer {
+internal sealed partial class GtkProgressBarPeer : GtkControlPeer, IProgressBarPeer {
   private double _fraction;
   private bool _marquee;
 

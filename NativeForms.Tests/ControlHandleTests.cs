@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// tell the application when it comes and goes. Reading it never forces realization.
 /// </summary>
 [TestFixture]
-internal sealed class ControlHandleTests {
+internal sealed partial class ControlHandleTests {
   private static (Form Form, Button Button) ShownFormWithButton(Action<Form, Button>? before = null) {
     var button = new Button { Text = "OK" };
     var form = new Form();
@@ -170,7 +170,7 @@ internal sealed class ControlHandleTests {
   }
 
   /// <summary>A third-party peer written before <see cref="IControlPeer.NativeHandle"/> existed.</summary>
-  private sealed class HandleLessPeer : IControlPeer {
+  private sealed partial class HandleLessPeer : IControlPeer {
     public void SetBounds(System.Drawing.Rectangle bounds) { }
     public void SetText(string text) { }
     public void SetVisible(bool visible) { }

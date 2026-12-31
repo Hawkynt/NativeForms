@@ -13,10 +13,24 @@ public sealed class ChartPaintEventArgs : EventArgs {
   /// <summary>The surface to draw on.</summary>
   public IGraphics Graphics { get; private set; } = null!;
 
-  /// <summary>The chart's client rectangle.</summary>
+  /// <summary>Where <see cref="ChartElement"/> is, in pixels: the client rectangle for the chart, the plot for an area and a series.</summary>
   public Rectangle Bounds { get; private set; }
 
-  internal ChartPaintEventArgs Reset(IGraphics graphics, Rectangle bounds) {
+  /// <summary>
+  /// What was painted or is about to be: a <see cref="ChartArea"/>, <see cref="ChartSeries"/>, <see cref="ChartLegend"/>, <see cref="LegendCell"/>,
+  /// <see cref="ChartTitle"/> or, first and last, the <see cref="Chart"/> itself.
+  /// </summary>
+  public object ChartElement { get; private set; } = null!;
+
+  /// <summary>Where <see cref="ChartElement"/> is, in percent of the chart; the plot for an area and a series.</summary>
+  public ChartElementPosition Position => new(this.Bounds.X * 100f / this.Chart.Extent.Width, this.Bounds.Y * 100f / this.Chart.Extent.Height,
+    this.Bounds.Width * 100f / this.Chart.Extent.Width, this.Bounds.Height * 100f / this.Chart.Extent.Height);
+
+  /// <summary>The surface with conversions between pixels, percent of the chart and values of an axis.</summary>
+  public ChartGraphics ChartGraphics => field ??= new(this);
+
+  internal ChartPaintEventArgs Reset(IGraphics graphics, object element, Rectangle bounds) {
+    this.ChartElement = element;
     this.Graphics = graphics;
     this.Bounds = bounds;
     return this;
@@ -42,6 +56,21 @@ public sealed class ChartPointEventArgs(ChartSeries series, int seriesIndex, int
 
   /// <summary>The button pressed, for a click.</summary>
   public MouseButtons Button { get; } = button;
+}
+
+/// <summary>The text of a tip that is about to show for what the pointer rests on; <see cref="Text"/> may change it.</summary>
+public sealed class ChartToolTipEventArgs(int x, int y, string text, ChartHitTestResult result) : EventArgs {
+  /// <summary>Where the pointer is, from the left of the chart.</summary>
+  public int X { get; } = x;
+
+  /// <summary>Where the pointer is, from the top of the chart.</summary>
+  public int Y { get; } = y;
+
+  /// <summary>What the pointer rests on.</summary>
+  public ChartHitTestResult HitTestResult { get; } = result;
+
+  /// <summary>The tip; empty shows none.</summary>
+  public string Text { get; set; } = text;
 }
 
 /// <summary>A legend item that was clicked.</summary>

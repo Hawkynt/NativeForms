@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Drawing;
 /// selection and a cyan accent. The base a theme resource names with <c>"basedOn": "highContrast"</c>.
 /// A theme that follows the desktop uses the desktop's own high-contrast theme whenever one is active.
 /// </summary>
-public sealed class HighContrastTheme : ITheme {
+public sealed partial class HighContrastTheme : ITheme {
   /// <summary>The shared instance.</summary>
   public static HighContrastTheme Instance { get; } = new();
 
