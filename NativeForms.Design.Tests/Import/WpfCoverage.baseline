@@ -1,13 +1,13 @@
 # The WPF import coverage ratchet (#480), checked by WpfMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or out of scope.
-elements mapped: 22
+elements mapped: 26
 elements not mapped: 278
 elements out of scope: 73
-elements partial: 48
+elements partial: 44
 markup extensions not mapped: 17
-members mapped: 132
-members not mapped: 1838
+members mapped: 140
+members not mapped: 1830
 members out of scope: 340
 members partial: 29
 value converters not mapped: 7
@@ -210,8 +210,6 @@ member ColorConvertedBitmap.Source: not mapped
 member ColorConvertedBitmap.SourceColorContext: not mapped
 member ColorKeyFrame.KeyTime: not mapped
 member ColorKeyFrame.Value: not mapped
-member ColumnDefinition.MaxWidth: not mapped
-member ColumnDefinition.MinWidth: not mapped
 member CombinedGeometry.Geometry1: not mapped
 member CombinedGeometry.Geometry2: not mapped
 member CombinedGeometry.GeometryCombineMode: not mapped
@@ -525,7 +523,6 @@ member DecimalAnimationUsingKeyFrames.IsCumulative: not mapped
 member DecimalAnimationUsingKeyFrames.KeyFrames: not mapped
 member DecimalKeyFrame.KeyTime: not mapped
 member DecimalKeyFrame.Value: not mapped
-member DefinitionBase.SharedSizeGroup: not mapped
 member DocumentPageView.DocumentPaginator: not mapped
 member DocumentPageView.PageConnected: not mapped
 member DocumentPageView.PageDisconnected: not mapped
@@ -758,7 +755,6 @@ member GradientBrush.MappingMode: not mapped
 member GradientBrush.SpreadMethod: not mapped
 member GradientStop.Color: not mapped
 member GradientStop.Offset: not mapped
-member Grid.IsSharedSizeScope: not mapped
 member GridSplitter.DragIncrement: not mapped
 member GridSplitter.KeyboardIncrement: not mapped
 member GridSplitter.PreviewStyle: not mapped
@@ -1188,8 +1184,6 @@ member RelativeSource.AncestorLevel: not mapped
 member RelativeSource.AncestorType: not mapped
 member RelativeSource.Mode: not mapped
 member RenderOptions.BitmapScalingMode: not mapped
-member RepeatButton.Delay: not mapped
-member RepeatButton.Interval: not mapped
 member ResourceDictionary.DeferrableContent: not mapped
 member ResourceDictionary.InvalidatesImplicitDataTemplateResources: not mapped
 member ResourceDictionary.MergedDictionaries: not mapped
@@ -1203,8 +1197,6 @@ member RotateTransform.CenterY: not mapped
 member RoutedCommand.CanExecuteChanged: not mapped
 member RoutedCommand.InputGestures: not mapped
 member RoutedUICommand.Text: not mapped
-member RowDefinition.MaxHeight: not mapped
-member RowDefinition.MinHeight: not mapped
 member ScaleTransform.CenterX: not mapped
 member ScaleTransform.CenterY: not mapped
 member ScaleTransform.ScaleX: not mapped
@@ -1837,7 +1829,6 @@ type ColorAnimation: not mapped
 type ColorAnimationUsingKeyFrames: not mapped
 type ColorConvertedBitmap: not mapped
 type ColorConvertedBitmapExtension: not mapped
-type ColumnDefinition: partial
 type CombinedGeometry: not mapped
 type ComboBox: partial
 type CommandBinding: not mapped
@@ -1942,7 +1933,6 @@ type GeometryDrawing: not mapped
 type GeometryGroup: not mapped
 type GestureRecognizer: not mapped
 type GradientStop: not mapped
-type Grid: partial
 type GridSplitter: not mapped
 type GridView: partial
 type GridViewColumn: partial
@@ -2049,7 +2039,6 @@ type Rectangle: not mapped
 type RectangleGeometry: not mapped
 type RelativeSource: not mapped
 type RemoveStoryboard: not mapped
-type RepeatButton: partial
 type ResizeGrip: not mapped
 type ResourceDictionary: not mapped
 type ResumeStoryboard: not mapped
@@ -2057,7 +2046,6 @@ type RichTextBox: partial
 type RotateTransform: not mapped
 type RoutedCommand: not mapped
 type RoutedUICommand: not mapped
-type RowDefinition: partial
 type ScaleTransform: not mapped
 type ScrollBar: partial
 type ScrollContentPresenter: not mapped
