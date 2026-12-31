@@ -1,6 +1,11 @@
 {
   "branch": "feature/button-repeat",
   "claimedAt": "2026-12-31T08:30:26Z",
+  "conflictRepair": {
+    "attempts": 1,
+    "base": "f21e3e29ac6388a152c759b285fa43eb36c24e8b",
+    "head": "e52e9eb117a143cf4b0527ebfae82287bde05b5b"
+  },
   "consumedThrough": {
     "comment": null,
     "head": null,
@@ -13,6 +18,7 @@
     "worker": "neon"
   },
   "issue": 1213,
+  "mergeConflict": true,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
   "renewedAt": "2026-12-31T08:30:26Z",
