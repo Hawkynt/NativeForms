@@ -199,7 +199,7 @@ internal sealed class WpfControlImportTests : ImportFixture {
         <CheckBox IsThreeState="True" Click="H"/><TextBox MaxLength="9" TabIndex="3" IsTabStop="False" AutomationProperties.HelpText="h"/><RichTextBox AcceptsReturn="False" TextChanged="H"/>
         <DatePicker SelectedDateChanged="H"/><Calendar SelectedDate="2024-02-03" SelectedDatesChanged="H"/>
         <Slider Orientation="Vertical" SmallChange="1" LargeChange="2" TickPlacement="TopLeft" ValueChanged="H"/><Slider TickPlacement="BottomRight"/><ProgressBar Orientation="Vertical"/><ScrollBar SmallChange="1" LargeChange="2" ValueChanged="H"/>
-        <TabControl TabStripPlacement="Left"><TabItem Header="a" IsEnabled="False"/></TabControl><TabControl TabStripPlacement="Right"/><Button IsCancel="True"/>
+        <TabControl TabStripPlacement="Left"><TabItem Header="a" IsEnabled="False"/></TabControl><TabControl TabStripPlacement="Right"/><Button IsCancel="True"/><RepeatButton Delay="250" Interval="40"/>
         <ToolBar><Button Content="a" IsEnabled="False" Visibility="Collapsed" ToolTip="t" Click="H"/><TextBox Text="a"/><ComboBox SelectionChanged="H"/><ProgressBar Maximum="9" Minimum="1" Value="2"/></ToolBar></StackPanel>
       """, "private void H(object sender, EventArgs e) { }");
     Assert.That(view.Attention, Is.Empty);
@@ -274,6 +274,45 @@ internal sealed class WpfControlImportTests : ImportFixture {
       Assert.That(mouse.Designer, Does.Contain("this.atMouse.Placement = PopupPlacement.Mouse;"));
       Assert.That(mouse.Designer, Does.Not.Contain("this.atMouse.PlacementTarget"));
       Assert.That(mouse.Attention, Is.Empty);
+    }
+  }
+
+  [Test]
+  public async Task Given_ARepeatButtonWithDelayAndIntervalOrDefaults_Then_ItSetsRepeatDelayAndRepeatInterval() {
+    var view = await this.Show("""
+      <StackPanel>
+        <RepeatButton x:Name="up" Delay="250" Interval="40" Content="+"/>
+        <RepeatButton x:Name="step" Content="+"/>
+      </StackPanel>
+      """);
+    var up = (Button)view.Scene.Find("up")!;
+    var step = (Button)view.Scene.Find("step")!;
+    using (Assert.EnterMultipleScope()) {
+      Assert.That((up.RepeatDelay, up.RepeatInterval), Is.EqualTo((250, 40)));
+      Assert.That((step.RepeatDelay, step.RepeatInterval), Is.EqualTo((500, 50)));
+      Assert.That(view.Designer, Does.Contain("this.up.RepeatDelay = 250;").And.Contain("this.up.RepeatInterval = 40;"));
+      Assert.That(view.Designer, Does.Contain("this.step.RepeatInterval = 50;").And.Not.Contain("this.step.RepeatDelay"));
+      Assert.That(view.Attention, Is.Empty);
+    }
+  }
+
+  [Test]
+  public async Task Given_ARepeatButtonWithOutOfRangeOrBoundTiming_Then_LiteralsClampAndBindingsAreReported() {
+    var view = await this.Show("""
+      <StackPanel>
+        <RepeatButton x:Name="zero" Delay="0" Interval="0"/>
+        <RepeatButton x:Name="neg" Delay="-50" Interval="-10"/>
+        <RepeatButton x:Name="bound" Delay="{Binding D}" Interval="{Binding I}"/>
+      </StackPanel>
+      """);
+    var zero = (Button)view.Scene.Find("zero")!;
+    var neg = (Button)view.Scene.Find("neg")!;
+    var bound = (Button)view.Scene.Find("bound")!;
+    using (Assert.EnterMultipleScope()) {
+      Assert.That((zero.RepeatDelay, zero.RepeatInterval), Is.EqualTo((0, 1)));
+      Assert.That((neg.RepeatDelay, neg.RepeatInterval), Is.EqualTo((0, 1)));
+      Assert.That((bound.RepeatDelay, bound.RepeatInterval), Is.EqualTo((500, 50)));
+      Assert.That(view.Attention, Is.EqualTo(new[] { "5 Delay", "5 Interval" }));
     }
   }
 }

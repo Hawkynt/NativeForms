@@ -6075,13 +6075,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] least and greatest sizes of tracks and `SharedSizeGroup` on `TableLayoutPanel` (`MinimumSize`, `MaximumSize`, `SharedSizeGroup`, `Control.IsSharedSizeScope`, #1187)
   - [ ] `GridSplitter`, a splitter between the tracks of a table (#1188)
   - [x] `Viewbox`, a panel that scales its content (#1189)
-- [ ] The controls of WPF (#482), specified in `docs/designer.md` ("WPF controls"), tested by `WpfControlImportTests`:
+- [x] The controls of WPF (#482), specified in `docs/designer.md` ("WPF controls"), tested by `WpfControlImportTests`:
   - [x] `Menu`, `ContextMenu`, `ToolBar` and `StatusBar` with their items, access keys, shortcuts and handlers
   - [x] `TabControl`, `TreeView`, `Expander` and `ItemsControl` with what is in them
   - [x] `ListView` with a `GridView`, and `DataGrid` with bound columns
   - [x] `Slider`, `ScrollBar`, `ProgressBar`, `DatePicker`, `Calendar`, `ToggleButton`, `RepeatButton`, `RichTextBox`, `WebBrowser`, `Separator`
   - [x] hints, accessible names, tab order, default and cancel buttons
-  - [ ] a `RepeatButton` that repeats (#1195)
+  - [x] a `RepeatButton` that repeats (`Delay` -> `RepeatDelay`, `Interval` -> `RepeatInterval`, #1195)
   - [x] `Popup` with `Child`, `IsOpen`, `Placement`, `PlacementTarget`, `StaysOpen`, `HorizontalOffset`, `VerticalOffset`, `Opened` and `Closed` (#1196)
 - [ ] Styles and resources of WPF (#483), specified in `docs/designer.md` ("WPF styles and resources"), tested by `XamlStyleTests` and
       `WpfStyleImportTests`:
