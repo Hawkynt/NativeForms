@@ -58,6 +58,9 @@ public abstract class ButtonBase : OwnerDrawnControl {
     public Color FlatMouseOverBackColor;
     public Color FlatCheckedBackColor;
 
+    // Button only.
+    public Button.Repeater? Repeater;
+
     // CheckBox and RadioButton only.
     public Appearance Appearance;
     public bool ManualCheck;
@@ -569,6 +572,18 @@ public abstract class ButtonBase : OwnerDrawnControl {
   /// <summary>Whether a release only clicks after a press on the control; a check glyph also takes a bare release.</summary>
   private protected virtual bool ClickNeedsPress => true;
 
+  /// <summary>Whether a press on the control has clicked already, so its release does not.</summary>
+  private protected virtual bool ClicksOnPress => false;
+
+  /// <summary>Shows the face pressed or at rest.</summary>
+  private protected void SetPressed(bool pressed) {
+    if (this.IsPressed == pressed)
+      return;
+
+    this.SetFlag(_Pressed, pressed);
+    this.Invalidate();
+  }
+
   private void SetFlag(byte flag, bool on) => _flags = on ? (byte)(_flags | flag) : (byte)(_flags & ~flag);
 
   /// <summary>
@@ -623,7 +638,7 @@ public abstract class ButtonBase : OwnerDrawnControl {
 
     // A press that wandered off the face before it was released is a cancelled click, which is what every
     // platform button does and what a user expects to be able to do.
-    if (HitTest.ClientContains(this, e.Location))
+    if (!this.ClicksOnPress && HitTest.ClientContains(this, e.Location))
       this.OnUserClick();
   }
 
