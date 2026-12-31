@@ -1,6 +1,11 @@
 {
   "branch": "feature/wpf-styles",
   "claimedAt": "2026-12-31T10:22:56Z",
+  "conflictRepair": {
+    "attempts": 1,
+    "base": "f21e3e29ac6388a152c759b285fa43eb36c24e8b",
+    "head": "733626cf70162d97ace45ca5f01de6c4f103b1ba"
+  },
   "consumedThrough": {
     "comment": null,
     "head": null,
@@ -13,6 +18,7 @@
     "worker": "neon"
   },
   "issue": 1207,
+  "mergeConflict": true,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
   "renewedAt": "2026-12-31T10:22:56Z",
