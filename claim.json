@@ -1,13 +1,13 @@
 {
   "branch": "issue/1187-tablelayoutpanel-least-and-greatest-size",
-  "claimedAt": "2026-12-31T13:15:36Z",
+  "claimedAt": "2026-12-31T14:00:21Z",
   "consumedThrough": {
     "comment": null,
     "head": null,
     "review": null
   },
-  "expiresAt": "2027-01-07T13:45:45Z",
-  "generation": 2,
+  "expiresAt": "2027-01-07T14:00:21Z",
+  "generation": 3,
   "holder": {
     "manager": "archbtw2-2770",
     "worker": "neon"
@@ -15,7 +15,7 @@
   "issue": 1187,
   "model": "Gemini Neon (High)",
   "pausedUntil": null,
-  "renewedAt": "2026-12-31T13:45:51Z",
+  "renewedAt": "2026-12-31T14:00:21Z",
   "runs": [
     {
       "active": true,
@@ -46,7 +46,7 @@
       "worker": "neon"
     }
   ],
-  "state": "released",
+  "state": "working",
   "step": "train",
   "takeovers": 0
 }
