@@ -46,16 +46,23 @@ public sealed class DesignConstants(IEnumerable<string> files) {
     }
   }
 
-  /// <summary>Forgets what was read when a file changed on disk since.</summary>
-  /// <returns>Whether one did.</returns>
+  /// <summary>Reads the files again when one of them changed on disk since.</summary>
+  /// <returns>Whether a constant that was looked up is another one now; a file can change without that.</returns>
   public bool Reload() {
     if (_sources is null || !_files.Any(f => _stamps.GetValueOrDefault(f) != Stamp(f)))
       return false;
 
+    var known = _holders.ToDictionary(static h => h.Key, static h => Written(h.Value));
     _sources = null;
     _holders.Clear();
+    if (known.All(h => Written(this.HoldersNamed(h.Key)) == h.Value))
+      return false;
+
     ++this.Version;
     return true;
+
+    static string Written(List<Holder> holders)
+      => string.Join('\n', holders.SelectMany(static h => h.Values.Select(v => $"{h.FullName}.{v.Key} = {v.Value}")).Order(StringComparer.Ordinal));
   }
 
   /// <summary>An expression with the constants it names replaced by their values.</summary>

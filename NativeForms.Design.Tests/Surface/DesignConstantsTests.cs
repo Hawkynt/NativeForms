@@ -141,4 +141,18 @@ internal sealed class DesignConstantsTests {
     Assert.That(surface.RefreshUserControls(), Is.True);
     Assert.That(Shown(), Is.EqualTo("\"Take it\""));
   }
+
+  [Test]
+  public void Given_AFileThatChangesWithoutItsConstants_When_TheViewIsRefreshed_Then_NothingIsBuiltAgain() {
+    var surface = this.Open("this.ok.Text = Look.Ok;");
+    var changes = 0;
+    surface.SceneChanged += (_, _) => ++changes;
+    // As a save of the form's own code does.
+    File.WriteAllText(Path.Combine(_folder, "Look.cs"), Look + "class Other { internal const int A = 1; void Go() { } }");
+    Assert.That((surface.RefreshUserControls(), changes), Is.EqualTo((false, 0)));
+
+    File.WriteAllText(Path.Combine(_folder, "Look.cs"), Look.Replace("\"Accept\"", "\"Take it\"", StringComparison.Ordinal));
+    Assert.That((surface.RefreshUserControls(), changes), Is.EqualTo((true, 1)));
+    Assert.That(surface.Scene.Find("ok")!.Text, Is.EqualTo("Take it"));
+  }
 }
