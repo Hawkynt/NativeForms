@@ -163,6 +163,7 @@ internal sealed class ProjectImportTests {
     var result = await ProjectImporter.ImportAsync(file, new() { OutputDirectory = this.Output });
     var sources = Directory.EnumerateFiles(this.Output, "*.cs", SearchOption.AllDirectories)
       .ToDictionary(f => Path.GetRelativePath(this.Output, f), File.ReadAllText);
+    sources.Remove(Path.Combine("Docking", "WindowsFormsBehavior.cs")); // one per assembly, and this compiles both projects as one
     WinFormsConversionTests.Compile(sources);
     var document = File.ReadAllText(Path.Combine(this.Output, "App", "Document.cs"));
     Assert.That(document, Does.Contain("global::Suite.Docking.DockContent").And.Contain("global::Suite.Docking.DockState.DockLeft").And.Not.Contain("#if WINFORMS_ORIGINAL"));
