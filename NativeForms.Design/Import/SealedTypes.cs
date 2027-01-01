@@ -39,7 +39,8 @@ internal static class SealedTypes {
     Add(Cell, "DataGridViewCell", "DataGridViewButtonCell", "DataGridViewCheckBoxCell", "DataGridViewComboBoxCell", "DataGridViewImageCell", "DataGridViewLinkCell", "DataGridViewTextBoxCell",
       "DataGridViewColumnHeaderCell", "DataGridViewRowHeaderCell");
     Add(PaintArgs, "DataGridViewCellPaintingEventArgs", "DataGridViewRowPrePaintEventArgs", "DataGridViewRowPostPaintEventArgs", "Charting.ChartPaintEventArgs");
-    Add(ChartPart, "Charting.ChartAxis", "Charting.ChartCursor", "Charting.ChartGraphics", "Charting.ChartPrinting", "Charting.ChartScaleView", "Charting.ChartScrollBar");
+    Add(ChartPart, "Charting.ChartAxis", "Charting.ChartCursor", "Charting.ChartDataManipulator", "Charting.ChartGraphics", "Charting.ChartPrinting", "Charting.ChartScaleView", "Charting.ChartScrollBar",
+      "Charting.ChartSerializer", "Charting.ChartStatisticFormula");
     return ways;
 
     void Add(string way, params ReadOnlySpan<string> types) {

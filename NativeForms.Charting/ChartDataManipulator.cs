@@ -63,7 +63,7 @@ public interface IChartPointFilter {
 }
 
 /// <summary>Compares points by one of their values or by their axis label.</summary>
-public sealed class ChartPointComparer : IComparer<ChartPoint> {
+public class ChartPointComparer : IComparer<ChartPoint> {
   private readonly string? _value;
   private readonly int _sign;
 

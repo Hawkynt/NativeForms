@@ -50,7 +50,7 @@ internal sealed partial class ChartMetafileWindowsTests {
     return g.ToArray();
   }
 
-  private sealed class Pixels : IImage {
+  private sealed partial class Pixels : IImage {
     public int Width => 2;
     public int Height => 1;
 
