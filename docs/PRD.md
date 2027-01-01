@@ -3516,7 +3516,9 @@ keeps every line; it lives in a package of its own, so nobody else pays for it, 
       LGPL-3.0-or-later expression, and a `.snupkg` of portable symbols; each is versioned
       MAJOR.MINOR.PATCH from its own csproj with `version.pl --stamp` appending the commit count of
       that project's own folder, so an untouched package composes the version it already published
-      and `--skip-duplicate` leaves it alone. `release.yml` (manual dispatch only) publishes them to
+      and `--skip-duplicate` leaves it alone. The designer package carries the importer, the toolkit and the
+      backends, so its version is declared in `Directory.Build.props` and counts the commits of the whole
+      repository (#1185, `PackageVersionTests`). `release.yml` (manual dispatch only) publishes them to
       nuget.org with a Trusted Publishing OIDC key, falling back to a stored token, and fails the
       release if a pushed package never becomes available. Demo, tests, benchmarks, trim probe and
       the generator itself are `IsPackable=false` and produce nothing.
@@ -5637,7 +5639,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Converted projects reference the toolkit packages released with the importer (#1185): the build compiles in the versions
       `version.pl` stamped into the ten package projects, and WinForms and markup imports reference exactly those. A build
       from a checkout references the last released set and reports a package that nuget.org does not have;
-      `ProjectImportOptions.PackageVersion` wins over both (`ToolkitPackagesTests`).
+      `ProjectImportOptions.PackageVersion` wins over both (`ToolkitPackagesTests`). A test run by hand after a release
+      compares that set with the newest versions on nuget.org (`TestCategory=NuGet`).
 - [ ] A CI job checks the released set against nuget.org: every package exists, and the converted fixtures compile against it (#1185).
 - [x] Converted executables get an application manifest (#602): a project that names none and has no
       `app.manifest` gets one with the Common-Controls 6.0 dependency, per-monitor v2 DPI awareness and the
