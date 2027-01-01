@@ -278,8 +278,8 @@ Painting, hover, selection and hit testing follow from that list.
 ### 3-D areas
 
 `ChartArea.Area3DStyle.Enable3D` draws an area with depth. It works for every type with axes and for pies and donuts, which
-face the viewer at an inclination of 0 and are seen from the edge at 90; round markers become balls and square ones cubes. Funnels and pyramids are bodies with a round or a square base (`StageBase`), tilted by `StageTilt`; radar and polar charts, as in the
-original, and the types it does not know (gauges, maps, treemaps).
+face the viewer at an inclination of 0 and are seen from the edge at 90; round markers become balls and square ones cubes. Funnels and pyramids are bodies with a round or a square base (`StageBase`), tilted by `StageTilt`.
+Radar and polar charts stay flat, as in the original, and so do the types it does not know (gauges, maps, treemaps).
 
 ```csharp
 var style = chart.ChartAreas[0].Area3DStyle;
@@ -298,7 +298,7 @@ style.Perspective = 10;   // the far end smaller; ends IsRightAngleAxes
 | `WallWidth` | Thickness of the back wall, the side wall and the floor, which take the area's `BackColor` and border |
 | `LightStyle` | `None`, `Simplistic` (each side in a fixed shade), `Realistic` (by the angle to the light) |
 
-Series stand behind each other with the first at the back. Lines and splines are ribbons, `DrawingStyle=Cylinder` makes round
+Series stand behind each other with the first at the back. Types that lay out all their series together, such as box plots, share one row. Lines and splines are ribbons, `DrawingStyle=Cylinder` makes round
 bars, markers and texts keep their size and face the viewer. A point is found where it is seen: a bar in front covers the ones
 behind it. Annotations at a point go where the point shows. Cursors, scroll bars, shadows and zooming with the mouse are for flat
 areas; a view (`ScaleView`) set in code cuts the solids off at its ends. Gradients and patterns of a bar become one colour.

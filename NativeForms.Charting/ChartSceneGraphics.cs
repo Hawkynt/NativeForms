@@ -235,9 +235,14 @@ internal sealed partial class ChartSceneGraphics(ChartScene scene) : IGraphics, 
       if (Math.Sign(Area(quad)) != facing || ny > 0 != towards)
         continue;
 
-      _inner.FillPolygon(scene.Shade(solid.Fill, nx, ny), quad);
-      if (solid.Stroke.IsEmpty)
+      var shade = scene.Shade(solid.Fill, nx, ny);
+      _inner.FillPolygon(shade, quad);
+      if (solid.Stroke.IsEmpty) {
+        // No seam where the next piece of a curve begins.
+        if (!IsCorner(points, (i + 1) % points.Length))
+          _inner.DrawLine(shade, quad[0].X, quad[0].Y, quad[3].X, quad[3].Y, 2);
         continue;
+      }
 
       bool begins = IsCorner(points, i), ends = IsCorner(points, (i + 1) % points.Length);
       if (begins && ends) {

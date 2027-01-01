@@ -420,6 +420,15 @@ public sealed class ChartRenderContext {
     return renderer;
   }
 
+  /// <summary>Every series of the renderer at work, also those in other rows of a 3-D area: what <see cref="Shapes"/> counts by.</summary>
+  internal List<ChartSeries> GroupSeries => _group!.Series;
+
+  /// <summary>Whether the row at work draws the shapes of a series of <see cref="GroupSeries"/>; those of no series belong to the last one.</summary>
+  internal bool Draws(int series) {
+    var all = _group!.Series;
+    return ReferenceEquals(_series, all) || _series.Count == all.Count || _series.Contains(all[series < 0 ? all.Count - 1 : series]);
+  }
+
   /// <summary>Where the data is drawn.</summary>
   public Rectangle PlotArea { get; internal set; }
 

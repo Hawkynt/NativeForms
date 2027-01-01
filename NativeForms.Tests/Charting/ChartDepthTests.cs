@@ -103,6 +103,52 @@ internal sealed class ChartDepthTests {
     });
   }
 
+  [TestCase(ChartType.RangeArea, null)]
+  [TestCase(ChartType.SplineRange, null)]
+  [TestCase(ChartType.BoxPlot, "a")]
+  public void Given_TwoSeriesOfShapes_When_TheyHaveRowsOfTheirOwn_Then_EachIsDrawnOnceInItsRowAndFoundThere(ChartType type, string? stack) {
+    var chart = Deep(type);
+    foreach (var (color, offset) in ((Color, double)[])[(_One, 6), (_Two, 0)]) {
+      var series = chart.Series.Add("S" + offset);
+      series.Color = color;
+      if (stack is not null)
+        series.Options.StackedGroupName = stack + offset;
+      for (var i = 1; i < 5; ++i)
+        series.Points.AddXY(i, offset + 1, offset + 2, offset + 3, offset + 4, offset + 5);
+    }
+
+    var operations = Paint(chart).Operations.ToList();
+    var area = chart.ChartAreas[0];
+    var scene = Scene(chart);
+    Assert.Multiple(() => {
+      Assert.That(scene.RowCount, Is.EqualTo(2));
+      Assert.That(operations.FindLastIndex(static o => o.Contains(Hex(_One))), Is.GreaterThanOrEqualTo(0).And.LessThan(operations.FindIndex(static o => o.Contains(Hex(_Two)))), "the first is behind the second");
+      Assert.That(Faces(operations, _One), Has.Length.EqualTo(Faces(operations, _Two).Length), "neither is drawn twice");
+      Assert.That(area.GetSeriesZPosition(chart.Series[0]), Is.LessThan(area.GetSeriesZPosition(chart.Series[1])));
+    });
+    // The one behind stands higher, so that the front row leaves it in sight.
+    for (var s = 0; s < 2; ++s) {
+      var context = area.Context;
+      // Box plots of two series stand beside each other in a slot.
+      var aside = type == ChartType.BoxPlot ? (int)((s - 0.5) * context.SlotSize * 0.4) : 0;
+      var at = new Point(context.XToPixel(context.PlotX(chart.Series[s], 1)) + aside, context.YToPixel((type == ChartType.BoxPlot ? 3 : 1.5) + (s == 0 ? 6 : 0)));
+      Assert.That(chart.HitTest(scene.Show(chart.Series[s], at))?.Series, Is.SameAs(chart.Series[s]), "found in its row");
+    }
+  }
+
+  [TestCase(ChartType.SplineArea)]
+  [TestCase(ChartType.SplineRange)]
+  public void Given_ACurve_When_DrawnWithoutABorder_Then_NoSeamShowsBetweenItsPieces(ChartType type) {
+    var chart = Deep(type);
+    var series = chart.Series.Add("Curve");
+    series.Color = _One;
+    foreach (var value in (double[])[3, 6, 4, 8])
+      series.Points.AddXY(series.Points.Count + 1, value, value + 2);
+    var operations = Paint(chart).Operations;
+    var shades = operations.Where(static o => o.StartsWith("fillpoly", StringComparison.Ordinal)).Select(static o => o.Split(' ')[1]).ToHashSet();
+    Assert.That(operations.Count(o => o.StartsWith("line", StringComparison.Ordinal) && shades.Contains(o.Split(' ')[1])), Is.GreaterThan(10), "each joint is covered in the colour of its piece");
+  }
+
   [TestCase(ChartType.Area)]
   [TestCase(ChartType.SplineArea)]
   public void Given_AnAreaWithABorder_When_Drawn_Then_TheTopOfACurveHasNoEdgesAcross(ChartType type) {

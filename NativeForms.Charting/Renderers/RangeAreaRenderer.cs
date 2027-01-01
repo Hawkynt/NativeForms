@@ -91,6 +91,10 @@ public sealed class RangeAreaRenderer : ShapeRenderer {
       }
     }
   }
+
+  /// <summary>Each range stands in a row of its own, as an area does.</summary>
+  internal override bool SharesDepth(ChartRenderContext context) => false;
+
   private Point[] Edge(ChartSeries series, Point[] points)
     => this.ChartType == ChartType.SplineRange ? LineRenderer.Smooth(points, series.OptionsOrDefault.LineTension) : points;
 }
