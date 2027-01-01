@@ -23,11 +23,11 @@ internal static class AllocationMeter {
     long bytes = 0;
     var interrupted = 0;
     for (var measured = 0; measured < steps;) {
-      var pause = GC.GetTotalPauseDuration();
+      var pause = Pauses();
       var before = GC.GetAllocatedBytesForCurrentThread();
       step();
       var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-      if (GC.GetTotalPauseDuration() != pause) {
+      if (Pauses() != pause) {
         if (++interrupted > steps)
           throw new InvalidOperationException($"A collection paused {interrupted} of the steps; too few ran uninterrupted to measure.");
 
@@ -40,4 +40,12 @@ internal static class AllocationMeter {
 
     return bytes;
   }
+
+  /// <summary>Changes with every collection: the time they took, or their number before .NET 7 told it.</summary>
+  internal static long Pauses()
+#if NET7_0_OR_GREATER
+    => GC.GetTotalPauseDuration().Ticks;
+#else
+    => GC.CollectionCount(0);
+#endif
 }

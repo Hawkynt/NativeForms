@@ -24,7 +24,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// a PDF.
 /// </para>
 /// </remarks>
-internal sealed unsafe class GtkPrintSystem : IPrintSystem {
+internal sealed unsafe partial class GtkPrintSystem : IPrintSystem {
   private const double _PointsPerUnit = 0.72;
   private const double _FontScale = 0.75;
   private const int _CacheMilliseconds = 5000;
@@ -151,7 +151,7 @@ internal sealed unsafe class GtkPrintSystem : IPrintSystem {
     GtkBackend.EnsureReady();
     _enumerating = [];
     _enumeratedDefault = null;
-    NativeMethods.gtk_enumerate_printers((nint)(delegate* unmanaged[Cdecl]<nint, nint, int>)&OnPrinter, 0, 0, 1);
+    NativeMethods.gtk_enumerate_printers(OnPrinterPointer, 0, 0, 1);
     var result = (now, _enumerating, _enumeratedDefault);
     _enumerating = null;
     _cache = result;
@@ -293,7 +293,7 @@ internal sealed unsafe class GtkPrintSystem : IPrintSystem {
   }
 
   /// <summary>The job: pages are kept until <see cref="End"/>, which runs the operation over them.</summary>
-  private sealed class GtkPrintJob(PrintJobOptions options) : IPrintJob {
+  private sealed partial class GtkPrintJob(PrintJobOptions options) : IPrintJob {
     private readonly List<PageRecording> _pages = [];
     private GtkGraphics? _graphics;
 
@@ -320,9 +320,9 @@ internal sealed unsafe class GtkPrintSystem : IPrintSystem {
         NativeMethods.gtk_print_operation_set_use_full_page(operation, 1);
         NativeMethods.gtk_print_operation_set_unit(operation, NativeMethods.GTK_UNIT_POINTS);
         NativeMethods.g_signal_connect_data(operation, "request-page-setup",
-            (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, nint, nint, void>)&OnRequestPageSetup, GCHandle.ToIntPtr(self), 0, 0);
+            OnRequestPageSetupPointer, GCHandle.ToIntPtr(self), 0, 0);
         NativeMethods.g_signal_connect_data(operation, "draw-page",
-            (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, nint, void>)&OnDrawPage, GCHandle.ToIntPtr(self), 0, 0);
+            OnDrawPagePointer, GCHandle.ToIntPtr(self), 0, 0);
 
         var action = NativeMethods.GTK_PRINT_OPERATION_ACTION_PRINT;
         if (options.Printer.PrintToFile) {

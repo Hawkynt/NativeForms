@@ -96,7 +96,7 @@ public sealed partial class ListViewItem {
   /// One cell of a <see cref="ListViewItem"/>'s row, as WinForms' <c>ListViewSubItem</c>. While it is one of an item's
   /// <see cref="Cells"/> its <see cref="Text"/> is that cell's text; on its own it keeps its text until it is added.
   /// </summary>
-  public sealed class ListViewSubItem {
+  public sealed partial class ListViewSubItem {
     private string _text = string.Empty;
 
     /// <summary>Creates a cell with no text.</summary>
@@ -220,7 +220,7 @@ public sealed partial class ListViewItem {
   /// cell answers every time; a change made straight to <see cref="SubItems"/> that adds or removes a text starts the
   /// cells afresh.
   /// </summary>
-  public sealed class ListViewSubItemCollection : IList<ListViewSubItem>, IReadOnlyList<ListViewSubItem>, IList {
+  public sealed partial class ListViewSubItemCollection : IList<ListViewSubItem>, IReadOnlyList<ListViewSubItem>, IList {
     private readonly ListViewItem _owner;
     private readonly List<ListViewSubItem?> _views = [null];
 

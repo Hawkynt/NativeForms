@@ -12,7 +12,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>The argument of <see cref="CreateActCtxW"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct ACTCTXW {
+  internal partial struct ACTCTXW {
     internal uint cbSize;
     internal uint dwFlags;
     internal char* lpSource;

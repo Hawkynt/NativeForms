@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// <c>System.Windows.Forms.KeysConverter</c> does. It reads and writes the invariant names WinForms uses; a name it
 /// does not know is read as a <see cref="Keys"/> member name (<c>"Control"</c>, <c>"OemPeriod"</c>).
 /// </summary>
-public class KeysConverter : TypeConverter, IComparer {
+public partial class KeysConverter : TypeConverter, IComparer {
   /// <summary>
   /// The names, in the order WinForms tries them: the modifiers are written in the order they appear here (Ctrl, Alt,
   /// Shift), and the first entry that names the key code wins.
@@ -52,7 +52,7 @@ public class KeysConverter : TypeConverter, IComparer {
 
       var key = Keys.None;
       var foundKeyCode = false;
-      foreach (var token in text.Split('+', StringSplitOptions.TrimEntries)) {
+      foreach (var token in TrimmedSplit.SplitAll(text, '+')) {
         var current = Lookup(token) ?? (Enum.TryParse<Keys>(token, ignoreCase: false, out var named)
             ? named
             : throw new ArgumentException($"'{token}' is not a key.", nameof(value)));

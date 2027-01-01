@@ -174,7 +174,7 @@ internal static class Metadata {
       else if (type.SequenceEqual("pHYs"u8) && length == 9)
         resolution = [PropertyItem.Of(PixelUnit, 1, body[8..]), Exif.Long(PixelsPerUnitX, BinaryPrimitives.ReadInt32BigEndian(body)), Exif.Long(PixelsPerUnitY, BinaryPrimitives.ReadInt32BigEndian(body[4..]))];
       else if (type.SequenceEqual("tIME"u8) && length == 7)
-        items.Add(PropertyItem.Of(DateTime, 2, Encoding.ASCII.GetBytes(string.Create(CultureInfo.InvariantCulture,
+        items.Add(PropertyItem.Of(DateTime, 2, Encoding.ASCII.GetBytes(Culture.Format(CultureInfo.InvariantCulture,
           $"{BinaryPrimitives.ReadUInt16BigEndian(body):0000}:{body[2]:00}:{body[3]:00} {body[4]:00}:{body[5]:00}:{body[6]:00}\0"))));
       else if (type.SequenceEqual("tEXt"u8) && body.IndexOf((byte)0) is > 0 and var end)
         foreach (var id in (ReadOnlySpan<int>)[Description, Artist, Copyright, Software, DateTimeOriginal])

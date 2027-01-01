@@ -1,7 +1,9 @@
 using System.Drawing;
 using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Backends.Gtk;
+#if !NETFRAMEWORK
 using Hawkynt.NativeForms.Backends.MacOS;
+#endif
 using Hawkynt.NativeForms.Backends.Windows;
 using Hawkynt.NativeForms.Drawing;
 
@@ -23,8 +25,10 @@ public sealed class NativeBitmapSurfaceTests {
   private static IBitmapSurface Create(int width, int height, Color background) {
     if (OperatingSystem.IsWindows())
       return new Win32BitmapSurface(width, height, background);
+#if !NETFRAMEWORK
     if (OperatingSystem.IsMacOS())
       return new CocoaBackend().CreateBitmapSurface(width, height, background);
+#endif
     if (OperatingSystem.IsLinux() && NativeLibrary.TryLoad("libcairo.so.2", out _))
       return new GtkBitmapSurface(width, height, background);
 

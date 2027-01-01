@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// back with <c>TBM_GETPOS</c> rather than taken from <c>wParam</c>. <c>TBS_VERT</c> and tick placement
 /// are creation-time styles, which is why changing either causes the core to re-realize the peer.
 /// </remarks>
-internal sealed class TrackBarPeer : Win32ChildPeer, ITrackBarPeer, ITrackBarTickPeer {
+internal sealed partial class TrackBarPeer : Win32ChildPeer, ITrackBarPeer, ITrackBarTickPeer {
   private const uint _TbsAutoTicks = 0x0001;
   private const uint _TbsTop = 0x0004;
   private const uint _TbsBoth = 0x0008;

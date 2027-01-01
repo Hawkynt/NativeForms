@@ -11,11 +11,11 @@ namespace Hawkynt.NativeForms.Tests;
 /// third-party <see cref="IGraphics"/>) draws them as, composed from lines and rectangles.
 /// </summary>
 [TestFixture]
-internal sealed class PathPrimitiveTests {
+internal sealed partial class PathPrimitiveTests {
   private static readonly Color _Ink = Color.FromArgb(255, 10, 20, 30);
 
   /// <summary>Implements only the abstract members, so every path call runs the defaults.</summary>
-  private sealed class PrimitiveGraphics : IGraphics {
+  private sealed partial class PrimitiveGraphics : IGraphics {
     public List<(Point From, Point To, int Thickness)> Lines { get; } = [];
     public List<Rectangle> Fills { get; } = [];
 

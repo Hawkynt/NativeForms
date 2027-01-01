@@ -1193,7 +1193,9 @@ internal static partial class VbSemanticRepair {
       if (target is IErrorTypeSymbol || source is IErrorTypeSymbol)
         return null;
       if (IsIntegral(target) && IsFloating(source))
-        return "(" + type + ")global::System.Math.Round(" + expression + ")";
+        // By way of int, see VbArithmetic; a decimal is checked by its own conversion.
+        return "(" + type + ")" + (source.SpecialType != SpecialType.System_Decimal && target.SpecialType is (SpecialType.System_Byte or SpecialType.System_SByte or SpecialType.System_Int16 or SpecialType.System_UInt16) ? "(int)" : "")
+          + "global::System.Math.Round(" + expression + ")";
       if (target.SpecialType == SpecialType.System_String && (IsNumeric(source) || source.SpecialType is SpecialType.System_Boolean or SpecialType.System_Char || source.TypeKind == TypeKind.Enum))
         return Operand(expression) + ".ToString()";
       if (IsBoolean(target) && (IsNumeric(source) || source.TypeKind == TypeKind.Enum))

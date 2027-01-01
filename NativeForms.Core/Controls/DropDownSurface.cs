@@ -11,14 +11,17 @@ namespace Hawkynt.NativeForms;
 /// going into a drop-down neither changes nor validates the form's active control. What a form does for its
 /// controls with the keyboard — Tab, the key preprocessing, Escape — the surface does for the hosted ones.
 /// </summary>
-internal sealed class DropDownSurface : Control {
-  private readonly ToolStripDropDown _dropDown;
+internal sealed partial class DropDownSurface : Control {
+  private readonly ToolStripDropDown? _dropDown;
+  private readonly Popup? _ownerPopup;
   private IPopupPeer? _popup;
 
   private DropDownSurface(ToolStripDropDown dropDown) => _dropDown = dropDown;
 
-  /// <summary>The drop-down the controls are hosted in.</summary>
-  internal ToolStripDropDown DropDown => _dropDown;
+  private DropDownSurface(Popup ownerPopup) => _ownerPopup = ownerPopup;
+
+  /// <summary>The drop-down the controls are hosted in, or <see langword="null"/> when hosting a <see cref="Popup"/>.</summary>
+  internal ToolStripDropDown? DropDown => _dropDown;
 
   /// <summary>The window the open drop-down belongs to, which owns the popups of the hosted controls.</summary>
   internal IWindowPeer? OwnerWindow { get; private set; }
@@ -97,8 +100,25 @@ internal sealed class DropDownSurface : Control {
     return surface;
   }
 
+  /// <summary>Puts <paramref name="child"/> on <paramref name="popup"/> for a <see cref="Popup"/> component and returns the hosting surface.</summary>
+  internal static DropDownSurface Open(Popup ownerPopup, Control child, IPlatformBackend backend, IPopupPeer popup, IWindowPeer? owner) {
+    var surface = new DropDownSurface(ownerPopup) {
+      _popup = popup,
+      OwnerWindow = owner,
+      ActiveControl = null,
+    };
+    child.Location = Point.Empty;
+    surface.Controls.Add(child);
+    popup.HostsControls = true;
+    surface.RealizeSelf(backend);
+    return surface;
+  }
+
   /// <summary>Makes the hosted controls children of the surface, and lets go of those whose item left the drop-down.</summary>
   internal void Adopt() {
+    if (_dropDown is null)
+      return;
+
     var items = _dropDown.Items;
     for (var i = this.Controls.Count - 1; i >= 0; --i)
       if (this.HostOf(this.Controls[i]) is null)
@@ -119,12 +139,20 @@ internal sealed class DropDownSurface : Control {
     this.ActiveControl = null;
     if (ReferenceEquals(_last, this))
       _last = null;
-    for (var i = 0; i < _dropDown.Items.Count; ++i)
-      if (_dropDown.Items[i] is ToolStripControlHost host)
-        host.Placed = false;
+    if (_dropDown is not null) {
+      for (var i = 0; i < _dropDown.Items.Count; ++i)
+        if (_dropDown.Items[i] is ToolStripControlHost host)
+          host.Placed = false;
+    } else {
+      for (var i = this.Controls.Count - 1; i >= 0; --i)
+        this.Controls.RemoveAt(i);
+    }
   }
 
   private ToolStripControlHost? HostOf(Control child) {
+    if (_dropDown is null)
+      return null;
+
     for (var i = 0; i < _dropDown.Items.Count; ++i)
       if (_dropDown.Items[i] is ToolStripControlHost host && ReferenceEquals(host.Control, child))
         return host;
@@ -146,7 +174,8 @@ internal sealed class DropDownSurface : Control {
   }
 
   /// <inheritdoc/>
-  private protected override bool GetChildPeerVisible(Control child) => child.IsVisibleLocal && this.HostOf(child) is { Placed: true };
+  private protected override bool GetChildPeerVisible(Control child)
+    => child.IsVisibleLocal && (_dropDown is null || this.HostOf(child) is { Placed: true });
 
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) => new PopupContents(_popup!);
 
@@ -169,7 +198,7 @@ internal sealed class DropDownSurface : Control {
       return true;
     if (input)
       return false;
-    if (_dropDown.ProcessDialogKey(keyData))
+    if (_dropDown is not null && _dropDown.ProcessDialogKey(keyData))
       return true;
 
     switch (keyData) {
@@ -181,9 +210,12 @@ internal sealed class DropDownSurface : Control {
       case Keys.Enter when source is IButtonControl button:
         button.PerformClick();
         return true;
-      case Keys.Escape when _dropDown.IsOpen:
+      case Keys.Escape when _dropDown is { IsOpen: true }:
         _dropDown.Close(ToolStripDropDownCloseReason.Keyboard);
         return !_dropDown.IsOpen;
+      case Keys.Escape when _ownerPopup is { IsOpen: true, StaysOpen: false }:
+        _ownerPopup.Close();
+        return !_ownerPopup.IsOpen;
       default:
         return false;
     }
@@ -224,7 +256,7 @@ internal sealed class DropDownSurface : Control {
   /// The container the hosted controls' peers go into. It passes on what concerns the children only: the engine
   /// places, shows, paints and disposes the popup.
   /// </summary>
-  private sealed class PopupContents(IPopupPeer popup) : IContainerPeer {
+  private sealed partial class PopupContents(IPopupPeer popup) : IContainerPeer {
     public nint NativeHandle => popup.NativeHandle;
     public void AddChild(IControlPeer child) => popup.AddChild(child);
     public void RemoveChild(IControlPeer child) => popup.RemoveChild(child);

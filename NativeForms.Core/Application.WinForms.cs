@@ -106,8 +106,12 @@ public static partial class Application {
   /// <summary>Raised when the last modal loop of the UI thread has ended, with the thread as sender.</summary>
   public static event EventHandler? LeaveThreadModal;
 
+  /// <summary>How many modal loops have begun so far: a change tells that one ran in between, and took the mouse and keys.</summary>
+  internal static int ModalLoops { get; private set; }
+
   /// <summary>Counts a modal loop in; the outermost raises <see cref="EnterThreadModal"/>.</summary>
   internal static void BeginModal() {
+    ++ModalLoops;
     if (++_modalDepth == 1)
       EnterThreadModal?.Invoke(Thread.CurrentThread, EventArgs.Empty);
   }
@@ -136,8 +140,12 @@ public static partial class Application {
   /// </summary>
   public static void Restart() {
     var info = new ProcessStartInfo(ExecutablePath) { UseShellExecute = false };
+#if NETCOREAPP || NETSTANDARD2_1_OR_GREATER
     foreach (var argument in Environment.GetCommandLineArgs().AsSpan(1))
       info.ArgumentList.Add(argument);
+#else
+    info.Arguments = CommandLine.Join(Environment.GetCommandLineArgs().Skip(1));
+#endif
 
     var e = new CancelEventArgs();
     Exit(e);

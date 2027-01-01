@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// terminal gets none and <see cref="Deliver"/> shows nothing. <c>shouldPresentNotification:</c> answers
 /// yes, so the notification shows while the application is in front, as a tray balloon would.
 /// </remarks>
-internal static unsafe class CocoaNotifications {
+internal static unsafe partial class CocoaNotifications {
   private static readonly ConcurrentDictionary<nint, (Action Shown, Action Clicked)> _routes = new();
   private static nint _delegate;
 
@@ -100,11 +100,11 @@ internal static unsafe class CocoaNotifications {
 
     // "v@:@@": returns void, takes self, _cmd, the centre and the notification; "c@:@@" returns a BOOL.
     CocoaRuntime.class_addMethod(created, CocoaRuntime.sel_registerName("userNotificationCenter:didDeliverNotification:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint, void>)&Delivered, "v@:@@");
+        DeliveredPointer, "v@:@@");
     CocoaRuntime.class_addMethod(created, CocoaRuntime.sel_registerName("userNotificationCenter:didActivateNotification:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint, void>)&Activated, "v@:@@");
+        ActivatedPointer, "v@:@@");
     CocoaRuntime.class_addMethod(created, CocoaRuntime.sel_registerName("userNotificationCenter:shouldPresentNotification:"),
-        (nint)(delegate* unmanaged<nint, nint, nint, nint, byte>)&ShouldPresent, "c@:@@");
+        ShouldPresentPointer, "c@:@@");
     CocoaRuntime.objc_registerClassPair(created);
 
     var allocated = CocoaRuntime.SendPointer(created, CocoaRuntime.sel_registerName("alloc"));

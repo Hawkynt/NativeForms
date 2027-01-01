@@ -91,7 +91,7 @@ internal static partial class NativeMethods {
 
   /// <summary>What <see cref="WM_HELP"/> carries.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct HELPINFO {
+  internal partial struct HELPINFO {
     public uint cbSize;
     public int iContextType;
     public int iCtrlId;

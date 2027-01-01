@@ -34,7 +34,7 @@ public sealed partial class GtkBackend {
 /// <c>online</c>, a <c>Battery</c>'s <c>status</c>, <c>capacity</c> and <c>energy_now</c>/<c>power_now</c> (or
 /// <c>charge_now</c>/<c>current_now</c>). Answers <see langword="null"/> where the folder is missing (not Linux).
 /// </summary>
-internal static class LinuxPowerSupply {
+internal static partial class LinuxPowerSupply {
   internal const string Root = "/sys/class/power_supply";
 
   /// <summary>One SystemInformation power value read from <paramref name="root"/>.</summary>

@@ -102,7 +102,11 @@ internal static class ChartImageWriter {
   private static void Reduce(ReadOnlySpan<int> argb, byte[] palette, byte[] indices) {
     var counts = new Dictionary<int, int>();
     foreach (var pixel in argb)
+#if NET6_0_OR_GREATER
       System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(counts, pixel & 0xFFFFFF, out _)++;
+#else
+      counts[pixel & 0xFFFFFF] = counts.TryGetValue(pixel & 0xFFFFFF, out var seen) ? seen + 1 : 1;
+#endif
     var colors = new int[counts.Count];
     counts.Keys.CopyTo(colors, 0);
 

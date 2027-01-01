@@ -12,7 +12,7 @@ public static partial class ImageEncoder {
 
   /// <summary>
   /// PNG (ISO/IEC 15948, W3C PNG 2nd edition): 8-bit RGB, or RGBA with <paramref name="alpha"/>, no interlace,
-  /// filter type None per row, zlib through <see cref="ZLibStream"/>; the CRC is the specification's CRC-32
+  /// filter type None per row, zlib through <see cref="Zlib"/>; the CRC is the specification's CRC-32
   /// (polynomial 0xEDB88320).
   /// </summary>
   /// <exception cref="ArgumentOutOfRangeException">A side is zero or negative.</exception>
@@ -33,10 +33,6 @@ public static partial class ImageEncoder {
       }
     }
 
-    using var compressed = new MemoryStream();
-    using (var z = new ZLibStream(compressed, CompressionLevel.Optimal, leaveOpen: true))
-      z.Write(raw);
-
     using var png = new MemoryStream();
     png.Write([0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A]);
     var header = new byte[13];
@@ -45,7 +41,7 @@ public static partial class ImageEncoder {
     header[8] = 8;   // bit depth
     header[9] = alpha ? (byte)6 : (byte)2;
     Chunk(png, "IHDR"u8, header);
-    Chunk(png, "IDAT"u8, compressed.ToArray());
+    Chunk(png, "IDAT"u8, Zlib.Compress(raw));
     Chunk(png, "IEND"u8, []);
     return png.ToArray();
   }

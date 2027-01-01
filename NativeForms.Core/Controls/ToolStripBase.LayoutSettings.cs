@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms;
 // rarely-made settings.
 public abstract partial class ToolStripBase : IFlowLayoutHost, ITableLayoutHost {
   /// <summary>A strip's flow and grid, and the settings object handed out for its current style.</summary>
-  internal sealed class StripLayoutState(ToolStripBase owner) {
+  internal sealed partial class StripLayoutState(ToolStripBase owner) {
     public FlowDirection FlowDirection = FlowDirection.LeftToRight;
     public bool WrapContents = true;
     public int ColumnCount;

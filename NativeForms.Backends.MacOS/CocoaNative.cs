@@ -272,7 +272,7 @@ internal static partial class CocoaNative {
   /// glyphs into wedges.
   /// </remarks>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct CGAffineTransform {
+  internal partial struct CGAffineTransform {
     public double A, B, C, D, Tx, Ty;
   }
 

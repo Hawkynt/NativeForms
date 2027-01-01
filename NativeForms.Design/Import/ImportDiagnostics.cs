@@ -59,6 +59,7 @@ internal static class ImportDiagnostics {
     if (implicitUsings)
       trees.Add(CSharpSyntaxTree.ParseText(SdkImplicitUsings, cancellationToken: token));
     var compilation = Generate(CSharpCompilation.Create("AfterImport", trees, references, new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true)), generated ?? GeneratorInputs.None, token);
+    var kept = KeepUnderivable(files, ref compilation, report, token);
     for (var pass = 0; pass < 4; ++pass) {
       token.ThrowIfCancellationRequested();
       var changed = false;
@@ -137,9 +138,54 @@ internal static class ImportDiagnostics {
       if (!syntaxErrors.TryGetValue(tree, out var syntax))
         syntaxErrors[tree] = syntax = [.. tree.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error)];
       var fault = unparsedBefore?.Contains(line.Path) != true && syntax.Contains(error);
+      if (error.Id is "CS0246" or "CS0103" or "CS0426" && kept.FirstOrDefault(k => message.Contains($"'{k}'", StringComparison.Ordinal)) is { } gone)
+        message = $"'{gone}' is only there under #if {WinFormsFallbacks.OriginalSymbol}, see its own entry.";
       report.Add(new(line.Path, line.StartLinePosition.Line + 1, error.Id, MigrationOutcome.NeedsAttention,
         (fault ? "The converter left code that does not parse; this is a converter fault, please report it with the original file. " : "Check after restoring the project. ") + message));
     }
+  }
+
+  /// <summary>
+  /// Keeps each class that derives from a toolkit type nothing can derive from (<see cref="SealedTypes"/>) under
+  /// <c>#if WINFORMS_ORIGINAL</c>, all its parts, with a report entry that says why and what to do instead (#1175).
+  /// </summary>
+  /// <returns>The names of those classes.</returns>
+  private static List<string> KeepUnderivable(Dictionary<string, string> files, ref Compilation compilation, MigrationReport report, CancellationToken token) {
+    var kept = new List<string>();
+    var parts = new HashSet<SyntaxNode>();
+    foreach (var tree in compilation.SyntaxTrees.Where(t => files.ContainsKey(t.FilePath))) {
+      SemanticModel? model = null;
+      foreach (var node in tree.GetRoot(token).DescendantNodes(static n => n is not (StatementSyntax or ExpressionSyntax))) {
+        if (node is not TypeDeclarationSyntax { BaseList.Types: [{ Type: var written }, ..] } declaration || node is not (ClassDeclarationSyntax or RecordDeclarationSyntax))
+          continue;
+        model ??= compilation.GetSemanticModel(tree);
+        if (model.GetTypeInfo(written, token).Type is not INamedTypeSymbol type || !IsPackage(type.ContainingAssembly?.Name) || SealedTypes.Obstacle(type) is not { } why
+            || model.GetDeclaredSymbol(declaration, token) is not INamedTypeSymbol symbol)
+          continue;
+
+        kept.Add(symbol.Name);
+        foreach (var reference in symbol.DeclaringSyntaxReferences)
+          if (files.ContainsKey(reference.SyntaxTree.FilePath))
+            parts.Add(reference.GetSyntax(token));
+        report.Add(new(tree.FilePath, declaration.Identifier.GetLocation().GetLineSpan().StartLinePosition.Line + 1, symbol.Name, MigrationOutcome.NeedsAttention,
+          $"It derives from {SealedTypes.Name(type)}, which {why} in NativeForms. {SealedTypes.WayOut(type)} Original declaration kept under #if {WinFormsFallbacks.OriginalSymbol}.") {
+            Original = declaration.ToString(),
+          });
+      }
+    }
+
+    foreach (var file in parts.Where(p => !p.Ancestors().Any(parts.Contains)).GroupBy(static p => p.SyntaxTree)) {
+      var newLine = files[file.Key.FilePath].Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+      var text = file.Key.GetText(token).WithChanges(file.OrderBy(static p => p.SpanStart).SelectMany(p => {
+        // With the comments before it, unless a directive stands among them.
+        var from = p.GetLeadingTrivia().Any(static t => t.IsDirective) ? p.SpanStart : p.FullSpan.Start;
+        return new TextChange[] { new(new(from, 0), $"{newLine}#if {WinFormsFallbacks.OriginalSymbol}{newLine}"), new(new(p.Span.End, 0), $"{newLine}#endif{newLine}") };
+      }));
+      files[file.Key.FilePath] = text.ToString();
+      compilation = compilation.ReplaceSyntaxTree(file.Key, file.Key.WithChangedText(text));
+    }
+
+    return kept;
   }
 
   /// <summary>
@@ -189,6 +235,9 @@ internal static class ImportDiagnostics {
     }
   }
 
+  private static bool IsPackage(string? assembly) => assembly is Package or CompatPackage or WinFormsMapping.ChartingPackage or FrameworkControls.ChartingCompat or FrameworkControls.Diagrams
+    or FrameworkControls.DiagramsCompat || WinFormsPort.Find(assembly) is not null;
+
   private static bool NativeMemberFailure(SemanticModel model, SyntaxNode node, string id) {
     if (id == "CS0103" && node.Parent is AssignmentExpressionSyntax add && add.IsKind(SyntaxKind.AddAssignmentExpression)
         && model.GetSymbolInfo(add.Left).Symbol is IEventSymbol { ContainingAssembly.Name: { } declaring } && IsPackage(declaring))
@@ -205,8 +254,6 @@ internal static class ImportDiagnostics {
       if (InheritsFromPackage(model.GetTypeInfo(access.Expression).Type as INamedTypeSymbol))
         return true;
     return false;
-
-    static bool IsPackage(string? assembly) => assembly is Package or CompatPackage or WinFormsMapping.ChartingPackage or FrameworkControls.ChartingCompat or FrameworkControls.Diagrams or FrameworkControls.DiagramsCompat || WinFormsPort.Find(assembly) is not null;
 
     static bool InheritsFromPackage(INamedTypeSymbol? type) {
       for (; type is not null; type = type.BaseType)

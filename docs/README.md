@@ -116,6 +116,7 @@ clock faces) keeps the committed file.
 | `NumericUpDown` | owner-drawn + hosted editor | [numericupdown.md](controls/numericupdown.md) |
 | `Panel` (incl. `AutoScroll`) | owner-drawn | [panel.md](controls/panel.md) |
 | `PictureBox` | owner-drawn | [picturebox.md](controls/picturebox.md) |
+| `Popup` | hosted control on `IPopupPeer` | [popup.md](controls/popup.md) |
 | `PrintDocument` / `PrintPreviewControl` / `PrintPreviewDialog` + `PrintDialog` / `PageSetupDialog` | native printing and dialogs, owner-drawn preview | [printing.md](controls/printing.md) |
 | `ProgressBar` | native (horizontal) or owner-drawn — see [PRD §12](PRD.md#12-native-peer-promotion-opt-into-real-widgets-where-the-platform-has-one) | [progressbar.md](controls/progressbar.md) |
 | `ProgressTile` | owner-drawn | [progresstile.md](controls/progresstile.md) |
@@ -146,6 +147,7 @@ clock faces) keeps the committed file.
 | `TreeListView` | owner-drawn | [treelistview.md](controls/treelistview.md) |
 | `TreeView` | owner-drawn | [treeview.md](controls/treeview.md) |
 | `UserControl` | owner-drawn (a `Panel`) | [usercontrol.md](controls/usercontrol.md) |
+| `Viewbox` | owner-drawn layout | [viewbox.md](controls/viewbox.md) |
 | `WebView` | native engine (WebView2 / WebKitGTK / WKWebView) or owner-drawn placeholder | [webview.md](controls/webview.md) |
 | `ZoomPanel` | owner-drawn | [zoompanel.md](controls/zoompanel.md) |
 

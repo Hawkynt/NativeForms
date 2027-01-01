@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// <see cref="GCHandle"/> passed as the dialog's reference data. A page's strings and button arrays live in
 /// native memory the dialog reads from until the next page shows (<c>TDN_NAVIGATED</c>) or the dialog ends.
 /// </remarks>
-internal sealed unsafe class Win32TaskDialogPeer : ITaskDialogPeer {
+internal sealed unsafe partial class Win32TaskDialogPeer : ITaskDialogPeer {
   private ITaskDialogEvents? _events;
   private GCHandle _self;
   private nint _owner;
@@ -58,7 +58,8 @@ internal sealed unsafe class Win32TaskDialogPeer : ITaskDialogPeer {
     try {
       _page = this.Build(content);
       int button;
-      var show = (delegate* unmanaged[Stdcall]<NativeMethods.TASKDIALOGCONFIG*, int*, int*, int*, int>)_taskDialogIndirect;
+      // void*: .NET Framework marshals no pointer to a structure that holds pointers itself.
+      var show = (delegate* unmanaged[Stdcall]<void*, int*, int*, int*, int>)_taskDialogIndirect;
       // The dialog's own controls are created inside the call: version 6 stays pushed for all of it.
       var cookie = Win32CommonControls.Enter();
       int hr;
@@ -246,7 +247,7 @@ internal sealed unsafe class Win32TaskDialogPeer : ITaskDialogPeer {
     config->pszWindowTitle = page.String(content.Caption);
     config->pszMainInstruction = page.String(content.Heading);
     config->pszContent = page.String(content.Text);
-    config->pfCallback = &Callback;
+    config->pfCallback = (nint)CallbackPointer;
     config->lpCallbackData = GCHandle.ToIntPtr(_self);
 
     var flags = 0;
@@ -369,7 +370,7 @@ internal sealed unsafe class Win32TaskDialogPeer : ITaskDialogPeer {
           : 0;
 
   /// <summary>One page in native memory: the config, its strings and arrays, and the icons it made.</summary>
-  private sealed class Page(TaskDialogContent content) : IDisposable {
+  private sealed partial class Page(TaskDialogContent content) : IDisposable {
     private readonly List<nint> _strings = [];
     private readonly List<nint> _arrays = [];
     private readonly List<nint> _icons = [];

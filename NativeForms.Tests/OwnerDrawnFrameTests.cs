@@ -13,8 +13,13 @@ internal sealed partial class OwnerDrawnFrameTests {
   private const int _Width = 180;
   private const int _Height = 90;
 
+#if NET7_0_OR_GREATER
   [GeneratedRegex(@"^(rect|round) \S+ 0,\d+,(\d+),(\d+)")]
   private static partial Regex Outline();
+#else
+  private static Regex Outline() => _outline;
+  private static readonly Regex _outline = new(@"^(rect|round) \S+ 0,\d+,(\d+),(\d+)");
+#endif
 
   private static IEnumerable<Type> Controls()
       => typeof(OwnerDrawnControl).Assembly.GetExportedTypes()

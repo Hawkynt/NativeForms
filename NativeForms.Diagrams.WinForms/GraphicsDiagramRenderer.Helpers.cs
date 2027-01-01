@@ -1,9 +1,6 @@
 using System.Drawing;
 using System.Linq;
 using Hawkynt.NativeForms.WinForms.Drawing;
-using Brush = Hawkynt.NativeForms.WinForms.Drawing.Brush;
-using Font = Hawkynt.NativeForms.Drawing.Font;
-using Graphics = Hawkynt.NativeForms.WinForms.Drawing.Graphics;
 
 namespace Hawkynt.NativeForms.Diagrams.WinForms;
 

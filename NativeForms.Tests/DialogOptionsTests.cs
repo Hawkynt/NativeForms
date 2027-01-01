@@ -532,7 +532,7 @@ internal sealed class DialogOptionsTests {
 
   [Test]
   public void Given_AnInvalidName_Then_ValidateNamesRefusesIt_AndWithoutItEveryCheckIsSkipped() {
-    var bad = Path.Combine(_folder, "a\0b.txt");
+    var bad = _folder + Path.DirectorySeparatorChar + "a\0b.txt"; // Path.Combine refuses it on .NET Framework
     var backend = Unchecked();
     backend.FileDialogScript.Enqueue([bad]);
     var refused = new SaveFileDialog(backend).ShowDialog();
@@ -716,6 +716,7 @@ internal sealed class DialogOptionsTests {
     });
   }
 
+#if NET6_0_OR_GREATER // an older framework does not resolve links
   [Test]
   public void Given_DereferenceLinks_Then_ALinkAnswersWithItsTarget() {
     var target = this.Existing("target.txt");
@@ -740,6 +741,7 @@ internal sealed class DialogOptionsTests {
       Assert.That(kept.FileName, Is.EqualTo(link));
     });
   }
+#endif
 
   [Test]
   public void Given_RestoreDirectory_Then_TheCurrentDirectoryIsPutBack() {

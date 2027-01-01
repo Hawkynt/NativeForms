@@ -20,7 +20,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// gains or loses the third state afterwards has it swapped in place on the live window.
 /// </para>
 /// </remarks>
-internal sealed class CheckBoxPeer : Win32ButtonClassPeer, ICheckBoxPeer {
+internal sealed partial class CheckBoxPeer : Win32ButtonClassPeer, ICheckBoxPeer {
   /// <inheritdoc/>
   internal override bool ShowsParentBackground => true;
 

@@ -42,6 +42,8 @@ Inherits the common members of [`Control`](control.md), plus the owner-drawn sur
 
 ## Notes
 
+- Docked and anchored children lie below the header, inside the frame (`DisplayRectangle`), and keep their place
+  while the expander is collapsed.
 - Collapsing hides the child *peers* only — each child's logical `Visible` stays untouched, so
   expanding brings back exactly the children that were visible before. A child added while collapsed
   realizes hidden and appears on expand.

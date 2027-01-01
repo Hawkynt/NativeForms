@@ -22,7 +22,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// <c>EDITSTREAM</c> cookie as a <see cref="GCHandle"/> — the sanctioned static-recovery pattern,
 /// no marshalled delegates.
 /// </remarks>
-internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
+internal sealed unsafe partial class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
   private static int _msfteditLoaded;
 
   private bool _detectUrls;
@@ -501,7 +501,7 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
     try {
       var stream = new NativeMethods.EDITSTREAM {
         dwCookie = GCHandle.ToIntPtr(cookie),
-        pfnCallback = (nint)(delegate* unmanaged<nint, nint, int, int*, uint>)&StreamOutCallback,
+        pfnCallback = StreamOutCallbackPointer,
       };
       NativeMethods.SendMessageW(Handle, NativeMethods.EM_STREAMOUT, format, (nint)(&stream));
     } finally {
@@ -674,7 +674,7 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
   }
 
   /// <summary>The read cursor for <see cref="StreamInCallback"/>.</summary>
-  private sealed class StreamInState(byte[] data) {
+  private sealed partial class StreamInState(byte[] data) {
     /// <summary>The RTF bytes being fed to the control.</summary>
     public byte[] Data { get; } = data;
 

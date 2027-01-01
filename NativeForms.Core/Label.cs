@@ -22,7 +22,7 @@ namespace Hawkynt.NativeForms;
 /// next, and the same control has to look the same everywhere.
 /// </remarks>
 [DesignerCategory("Common controls")]
-public class Label : OwnerDrawnControl, IAutomationLiveRegion {
+public partial class Label : OwnerDrawnControl, IAutomationLiveRegion {
   /// <inheritdoc/>
   private protected override Padding WindowsFormsMargin => new(3, 0, 3, 0);
 
@@ -31,7 +31,7 @@ public class Label : OwnerDrawnControl, IAutomationLiveRegion {
   private bool _pressed;
 
   /// <summary>The rarely set image-list reference and the ellipsis tip, kept off the label's own fields.</summary>
-  private sealed class LabelExtras {
+  private sealed partial class LabelExtras {
     public ImageList? ImageList;
     public int ImageIndex = -1;
     public string ImageKey = string.Empty;
@@ -480,6 +480,7 @@ public class Label : OwnerDrawnControl, IAutomationLiveRegion {
 
       field = value;
       _labelPeer?.SetUseMnemonic(value);
+      this.PushAccessibility();
       this.UpdateNativeness();
       this.ApplyAutoSize();
       this.UpdateWrapping();
@@ -487,6 +488,9 @@ public class Label : OwnerDrawnControl, IAutomationLiveRegion {
       this.Invalidate();
     }
   } = true;
+
+  /// <inheritdoc/>
+  internal override bool TextHasMnemonic => this.UseMnemonic;
 
   /// <summary>
   /// The image shown beside the caption, or <see langword="null"/>. Assigning one moves the label off
@@ -797,7 +801,7 @@ public class Label : OwnerDrawnControl, IAutomationLiveRegion {
   }
 
   /// <summary>The wrapped lines of the last painted caption, kept until the text, width or font changes.</summary>
-  private sealed class WrapCache {
+  private sealed partial class WrapCache {
     public string? Text;
     public int Width;
     public Font Font;

@@ -61,6 +61,6 @@ internal static unsafe partial class NativeMethods {
     fixed (Guid* h = &handler)
     fixed (Guid* i = &iid)
     fixed (nint* r = &result)
-      return ((delegate* unmanaged<nint, nint, Guid*, Guid*, nint*, int>)Slot(itemArray, 3))(itemArray, 0, h, i, r);
+      return ((delegate* unmanaged[Stdcall]<nint, nint, Guid*, Guid*, nint*, int>)Slot(itemArray, 3))(itemArray, 0, h, i, r);
   }
 }

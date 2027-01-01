@@ -1,15 +1,15 @@
 # The WPF import coverage ratchet (#480), checked by WpfMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or out of scope.
-elements mapped: 11
-elements not mapped: 307
+elements mapped: 26
+elements not mapped: 278
 elements out of scope: 73
-elements partial: 30
+elements partial: 44
 markup extensions not mapped: 17
-members mapped: 42
-members not mapped: 1948
+members mapped: 140
+members not mapped: 1830
 members out of scope: 340
-members partial: 9
+members partial: 29
 value converters not mapped: 7
 
 member AccessText.Background: not mapped
@@ -46,7 +46,6 @@ member AutomationProperties.AcceleratorKey: not mapped
 member AutomationProperties.AccessKey: not mapped
 member AutomationProperties.AutomationId: not mapped
 member AutomationProperties.HeadingLevel: not mapped
-member AutomationProperties.HelpText: not mapped
 member AutomationProperties.IsColumnHeader: not mapped
 member AutomationProperties.IsDialog: not mapped
 member AutomationProperties.IsOffscreenBehavior: not mapped
@@ -56,7 +55,6 @@ member AutomationProperties.ItemStatus: not mapped
 member AutomationProperties.ItemType: not mapped
 member AutomationProperties.LabeledBy: not mapped
 member AutomationProperties.LiveSetting: not mapped
-member AutomationProperties.Name: not mapped
 member AutomationProperties.PositionInSet: not mapped
 member AutomationProperties.SizeOfSet: not mapped
 member BackEase.Amplitude: not mapped
@@ -141,9 +139,8 @@ member BlurEffect.RenderingBias: not mapped
 member BooleanAnimationUsingKeyFrames.KeyFrames: not mapped
 member BooleanKeyFrame.KeyTime: not mapped
 member BooleanKeyFrame.Value: not mapped
-member Border.Background: not mapped
+member Border.Background: partial
 member Border.BorderBrush: not mapped
-member Border.BorderThickness: not mapped
 member Border.CornerRadius: not mapped
 member BounceEase.Bounces: not mapped
 member BounceEase.Bounciness: not mapped
@@ -152,9 +149,6 @@ member Brush.RelativeTransform: not mapped
 member Brush.Transform: not mapped
 member BulletDecorator.Background: not mapped
 member BulletDecorator.Bullet: not mapped
-member Button.IsCancel: not mapped
-member Button.IsDefault: not mapped
-member ButtonBase.Click: partial
 member ButtonBase.ClickMode: not mapped
 member ButtonBase.Command: not mapped
 member ButtonBase.CommandParameter: not mapped
@@ -182,13 +176,9 @@ member Calendar.DisplayMode: not mapped
 member Calendar.DisplayModeChanged: not mapped
 member Calendar.FirstDayOfWeek: not mapped
 member Calendar.IsTodayHighlighted: not mapped
-member Calendar.SelectedDate: not mapped
 member Calendar.SelectedDates: not mapped
-member Calendar.SelectedDatesChanged: not mapped
 member Calendar.SelectionMode: not mapped
 member Calendar.SelectionModeChanged: not mapped
-member Canvas.Bottom: not mapped
-member Canvas.Right: not mapped
 member CharAnimationUsingKeyFrames.KeyFrames: not mapped
 member CharKeyFrame.KeyTime: not mapped
 member CharKeyFrame.Value: not mapped
@@ -220,15 +210,12 @@ member ColorConvertedBitmap.Source: not mapped
 member ColorConvertedBitmap.SourceColorContext: not mapped
 member ColorKeyFrame.KeyTime: not mapped
 member ColorKeyFrame.Value: not mapped
-member ColumnDefinition.MaxWidth: not mapped
-member ColumnDefinition.MinWidth: not mapped
 member CombinedGeometry.Geometry1: not mapped
 member CombinedGeometry.Geometry2: not mapped
 member CombinedGeometry.GeometryCombineMode: not mapped
 member ComboBox.DropDownClosed: not mapped
 member ComboBox.DropDownOpened: not mapped
 member ComboBox.IsDropDownOpen: not mapped
-member ComboBox.IsEditable: not mapped
 member ComboBox.IsReadOnly: not mapped
 member ComboBox.MaxDropDownHeight: not mapped
 member ComboBox.ShouldPreserveUserEnteredPrefix: not mapped
@@ -368,19 +355,17 @@ member ContextMenuService.PlacementRectangle: not mapped
 member ContextMenuService.PlacementTarget: not mapped
 member ContextMenuService.ShowOnDisabled: not mapped
 member ContextMenuService.VerticalOffset: not mapped
-member Control.Background: not mapped
+member Control.Background: partial
 member Control.BorderBrush: not mapped
 member Control.BorderThickness: not mapped
 member Control.FontFamily: not mapped
 member Control.FontStretch: not mapped
 member Control.FontStyle: not mapped
 member Control.FontWeight: partial
-member Control.Foreground: not mapped
+member Control.Foreground: partial
 member Control.HorizontalContentAlignment: not mapped
-member Control.IsTabStop: not mapped
 member Control.MouseDoubleClick: not mapped
 member Control.PreviewMouseDoubleClick: not mapped
-member Control.TabIndex: not mapped
 member Control.Template: not mapped
 member Control.VerticalContentAlignment: not mapped
 member ControlTemplate.TargetType: not mapped
@@ -393,15 +378,9 @@ member DashStyle.Offset: not mapped
 member DataGrid.AddingNewItem: not mapped
 member DataGrid.AlternatingRowBackground: not mapped
 member DataGrid.AreRowDetailsFrozen: not mapped
-member DataGrid.AutoGenerateColumns: not mapped
 member DataGrid.AutoGeneratedColumns: not mapped
 member DataGrid.AutoGeneratingColumn: not mapped
 member DataGrid.BeginningEdit: not mapped
-member DataGrid.CanUserAddRows: not mapped
-member DataGrid.CanUserDeleteRows: not mapped
-member DataGrid.CanUserReorderColumns: not mapped
-member DataGrid.CanUserResizeColumns: not mapped
-member DataGrid.CanUserResizeRows: not mapped
 member DataGrid.CanUserSortColumns: not mapped
 member DataGrid.CellEditEnding: not mapped
 member DataGrid.CellStyle: not mapped
@@ -415,7 +394,6 @@ member DataGrid.ColumnHeaderStyle: not mapped
 member DataGrid.ColumnReordered: not mapped
 member DataGrid.ColumnReordering: not mapped
 member DataGrid.ColumnWidth: not mapped
-member DataGrid.Columns: not mapped
 member DataGrid.CopyingRowClipboardContent: not mapped
 member DataGrid.CurrentCell: not mapped
 member DataGrid.CurrentCellChanged: not mapped
@@ -425,11 +403,9 @@ member DataGrid.DragIndicatorStyle: not mapped
 member DataGrid.DropLocationIndicatorStyle: not mapped
 member DataGrid.FrozenColumnCount: not mapped
 member DataGrid.GridLinesVisibility: not mapped
-member DataGrid.HeadersVisibility: not mapped
 member DataGrid.HorizontalGridLinesBrush: not mapped
 member DataGrid.HorizontalScrollBarVisibility: not mapped
 member DataGrid.InitializingNewItem: not mapped
-member DataGrid.IsReadOnly: not mapped
 member DataGrid.LoadingRow: not mapped
 member DataGrid.LoadingRowDetails: not mapped
 member DataGrid.MaxColumnWidth: not mapped
@@ -452,14 +428,13 @@ member DataGrid.RowStyleSelector: not mapped
 member DataGrid.RowValidationErrorTemplate: not mapped
 member DataGrid.RowValidationRules: not mapped
 member DataGrid.SelectedCellsChanged: not mapped
-member DataGrid.SelectionMode: not mapped
 member DataGrid.SelectionUnit: not mapped
 member DataGrid.Sorting: not mapped
 member DataGrid.UnloadingRow: not mapped
 member DataGrid.UnloadingRowDetails: not mapped
 member DataGrid.VerticalGridLinesBrush: not mapped
 member DataGrid.VerticalScrollBarVisibility: not mapped
-member DataGridBoundColumn.Binding: not mapped
+member DataGridBoundColumn.Binding: partial
 member DataGridBoundColumn.EditingElementStyle: not mapped
 member DataGridBoundColumn.ElementStyle: not mapped
 member DataGridCell.IsEditing: not mapped
@@ -468,33 +443,26 @@ member DataGridCell.Selected: not mapped
 member DataGridCell.Unselected: not mapped
 member DataGridCheckBoxColumn.IsThreeState: not mapped
 member DataGridColumn.CanUserReorder: not mapped
-member DataGridColumn.CanUserResize: not mapped
-member DataGridColumn.CanUserSort: not mapped
 member DataGridColumn.CellStyle: not mapped
 member DataGridColumn.ClipboardContentBinding: not mapped
 member DataGridColumn.CopyingCellClipboardContent: not mapped
 member DataGridColumn.DisplayIndex: not mapped
 member DataGridColumn.DragIndicatorStyle: not mapped
-member DataGridColumn.Header: not mapped
 member DataGridColumn.HeaderStringFormat: not mapped
 member DataGridColumn.HeaderStyle: not mapped
 member DataGridColumn.HeaderTemplate: not mapped
 member DataGridColumn.HeaderTemplateSelector: not mapped
-member DataGridColumn.IsReadOnly: not mapped
 member DataGridColumn.MaxWidth: not mapped
-member DataGridColumn.MinWidth: not mapped
 member DataGridColumn.PastingCellClipboardContent: not mapped
 member DataGridColumn.SortDirection: not mapped
 member DataGridColumn.SortMemberPath: not mapped
-member DataGridColumn.Visibility: not mapped
-member DataGridColumn.Width: not mapped
 member DataGridColumnHeader.SeparatorBrush: not mapped
 member DataGridColumnHeader.SeparatorVisibility: not mapped
 member DataGridComboBoxColumn.DisplayMemberPath: not mapped
 member DataGridComboBoxColumn.EditingElementStyle: not mapped
 member DataGridComboBoxColumn.ElementStyle: not mapped
 member DataGridComboBoxColumn.ItemsSource: not mapped
-member DataGridComboBoxColumn.SelectedItemBinding: not mapped
+member DataGridComboBoxColumn.SelectedItemBinding: partial
 member DataGridComboBoxColumn.SelectedValueBinding: not mapped
 member DataGridComboBoxColumn.SelectedValuePath: not mapped
 member DataGridComboBoxColumn.TextBinding: not mapped
@@ -542,8 +510,6 @@ member DatePicker.DisplayDateStart: not mapped
 member DatePicker.FirstDayOfWeek: not mapped
 member DatePicker.IsDropDownOpen: not mapped
 member DatePicker.IsTodayHighlighted: not mapped
-member DatePicker.SelectedDate: not mapped
-member DatePicker.SelectedDateChanged: not mapped
 member DatePicker.SelectedDateFormat: not mapped
 member DatePicker.Text: not mapped
 member DecimalAnimation.By: not mapped
@@ -557,9 +523,6 @@ member DecimalAnimationUsingKeyFrames.IsCumulative: not mapped
 member DecimalAnimationUsingKeyFrames.KeyFrames: not mapped
 member DecimalKeyFrame.KeyTime: not mapped
 member DecimalKeyFrame.Value: not mapped
-member DefinitionBase.SharedSizeGroup: not mapped
-member DockPanel.Dock: not mapped
-member DockPanel.LastChildFill: not mapped
 member DocumentPageView.DocumentPaginator: not mapped
 member DocumentPageView.PageConnected: not mapped
 member DocumentPageView.PageDisconnected: not mapped
@@ -638,7 +601,6 @@ member EventTrigger.SourceName: not mapped
 member Expander.Collapsed: not mapped
 member Expander.ExpandDirection: not mapped
 member Expander.Expanded: not mapped
-member Expander.IsExpanded: not mapped
 member ExponentialEase.Exponent: not mapped
 member Figure.CanDelayPlacement: not mapped
 member Figure.Height: not mapped
@@ -745,9 +707,7 @@ member FrameworkContentElement.Language: not mapped
 member FrameworkContentElement.Loaded: not mapped
 member FrameworkContentElement.Name: not mapped
 member FrameworkContentElement.OverridesDefaultStyle: not mapped
-member FrameworkContentElement.Resources: not mapped
 member FrameworkContentElement.SourceUpdated: not mapped
-member FrameworkContentElement.Style: not mapped
 member FrameworkContentElement.Tag: not mapped
 member FrameworkContentElement.TargetUpdated: not mapped
 member FrameworkContentElement.ToolTip: not mapped
@@ -755,7 +715,6 @@ member FrameworkContentElement.ToolTipClosing: not mapped
 member FrameworkContentElement.ToolTipOpening: not mapped
 member FrameworkContentElement.Unloaded: not mapped
 member FrameworkElement.BindingGroup: not mapped
-member FrameworkElement.ContextMenu: not mapped
 member FrameworkElement.ContextMenuClosing: not mapped
 member FrameworkElement.ContextMenuOpening: not mapped
 member FrameworkElement.Cursor: not mapped
@@ -764,30 +723,21 @@ member FrameworkElement.DataContextChanged: not mapped
 member FrameworkElement.FlowDirection: not mapped
 member FrameworkElement.FocusVisualStyle: not mapped
 member FrameworkElement.ForceCursor: not mapped
-member FrameworkElement.HorizontalAlignment: partial
 member FrameworkElement.Initialized: not mapped
 member FrameworkElement.InputScope: not mapped
 member FrameworkElement.Language: not mapped
 member FrameworkElement.LayoutTransform: not mapped
-member FrameworkElement.Loaded: not mapped
-member FrameworkElement.MaxHeight: not mapped
-member FrameworkElement.MaxWidth: not mapped
-member FrameworkElement.MinHeight: not mapped
-member FrameworkElement.MinWidth: not mapped
+member FrameworkElement.Loaded: partial
 member FrameworkElement.OverridesDefaultStyle: not mapped
 member FrameworkElement.RequestBringIntoView: not mapped
-member FrameworkElement.Resources: not mapped
 member FrameworkElement.SizeChanged: not mapped
 member FrameworkElement.SourceUpdated: not mapped
-member FrameworkElement.Style: not mapped
 member FrameworkElement.Tag: not mapped
 member FrameworkElement.TargetUpdated: not mapped
-member FrameworkElement.ToolTip: not mapped
 member FrameworkElement.ToolTipClosing: not mapped
 member FrameworkElement.ToolTipOpening: not mapped
 member FrameworkElement.Triggers: not mapped
 member FrameworkElement.Unloaded: not mapped
-member FrameworkElement.VerticalAlignment: partial
 member FrameworkTemplate.Resources: not mapped
 member FrameworkTemplate.Template: not mapped
 member FrameworkTemplate.VisualTree: not mapped
@@ -805,8 +755,6 @@ member GradientBrush.MappingMode: not mapped
 member GradientBrush.SpreadMethod: not mapped
 member GradientStop.Color: not mapped
 member GradientStop.Offset: not mapped
-member Grid.IsSharedSizeScope: not mapped
-member Grid.ShowGridLines: not mapped
 member GridSplitter.DragIncrement: not mapped
 member GridSplitter.KeyboardIncrement: not mapped
 member GridSplitter.PreviewStyle: not mapped
@@ -821,16 +769,13 @@ member GridView.ColumnHeaderStringFormat: not mapped
 member GridView.ColumnHeaderTemplate: not mapped
 member GridView.ColumnHeaderTemplateSelector: not mapped
 member GridView.ColumnHeaderToolTip: not mapped
-member GridView.Columns: not mapped
 member GridViewColumn.CellTemplate: not mapped
 member GridViewColumn.CellTemplateSelector: not mapped
 member GridViewColumn.DisplayMemberBinding: not mapped
-member GridViewColumn.Header: not mapped
 member GridViewColumn.HeaderContainerStyle: not mapped
 member GridViewColumn.HeaderStringFormat: not mapped
 member GridViewColumn.HeaderTemplate: not mapped
 member GridViewColumn.HeaderTemplateSelector: not mapped
-member GridViewColumn.Width: not mapped
 member GridViewHeaderRowPresenter.AllowsColumnReorder: not mapped
 member GridViewHeaderRowPresenter.ColumnHeaderContainerStyle: not mapped
 member GridViewHeaderRowPresenter.ColumnHeaderContextMenu: not mapped
@@ -851,7 +796,7 @@ member GroupStyle.Panel: not mapped
 member HeaderedContentControl.HeaderStringFormat: not mapped
 member HeaderedContentControl.HeaderTemplate: not mapped
 member HeaderedContentControl.HeaderTemplateSelector: not mapped
-member HeaderedItemsControl.Header: not mapped
+member HeaderedItemsControl.Header: partial
 member HeaderedItemsControl.HeaderStringFormat: not mapped
 member HeaderedItemsControl.HeaderTemplate: not mapped
 member HeaderedItemsControl.HeaderTemplateSelector: not mapped
@@ -1018,7 +963,6 @@ member List.ListItems: not mapped
 member List.MarkerOffset: not mapped
 member List.MarkerStyle: not mapped
 member List.StartIndex: not mapped
-member ListBox.SelectionMode: not mapped
 member ListBoxItem.IsSelected: not mapped
 member ListBoxItem.Selected: not mapped
 member ListBoxItem.Unselected: not mapped
@@ -1032,7 +976,6 @@ member ListItem.Margin: not mapped
 member ListItem.Padding: not mapped
 member ListItem.SiblingListItems: not mapped
 member ListItem.TextAlignment: not mapped
-member ListView.View: not mapped
 member Localization.Attributes: not mapped
 member Localization.Comments: not mapped
 member MatrixAnimationUsingKeyFrames.KeyFrames: not mapped
@@ -1080,14 +1023,10 @@ member Menu.IsMainMenu: not mapped
 member MenuBase.ItemContainerTemplateSelector: not mapped
 member MenuBase.UsesItemContainerTemplate: not mapped
 member MenuItem.Checked: not mapped
-member MenuItem.Click: not mapped
 member MenuItem.Command: not mapped
 member MenuItem.CommandParameter: not mapped
 member MenuItem.CommandTarget: not mapped
 member MenuItem.Icon: not mapped
-member MenuItem.InputGestureText: not mapped
-member MenuItem.IsCheckable: not mapped
-member MenuItem.IsChecked: not mapped
 member MenuItem.IsSubmenuOpen: not mapped
 member MenuItem.ItemContainerTemplateSelector: not mapped
 member MenuItem.StaysOpenOnClick: not mapped
@@ -1135,19 +1074,18 @@ member ObjectDataProvider.ObjectInstance: not mapped
 member ObjectDataProvider.ObjectType: not mapped
 member ObjectKeyFrame.KeyTime: not mapped
 member ObjectKeyFrame.Value: not mapped
-member Page.Background: not mapped
+member Page.Background: partial
 member Page.FontFamily: not mapped
 member Page.FontSize: not mapped
-member Page.Foreground: not mapped
+member Page.Foreground: partial
 member Page.KeepAlive: not mapped
 member Page.ShowsNavigationUI: not mapped
 member Page.Template: not mapped
 member Page.WindowHeight: not mapped
 member Page.WindowTitle: not mapped
 member Page.WindowWidth: not mapped
-member Panel.Background: not mapped
+member Panel.Background: partial
 member Panel.IsItemsHost: not mapped
-member Panel.ZIndex: not mapped
 member Paragraph.Inlines: not mapped
 member Paragraph.KeepTogether: not mapped
 member Paragraph.KeepWithNext: not mapped
@@ -1206,22 +1144,13 @@ member Polygon.Points: not mapped
 member Polyline.FillRule: not mapped
 member Polyline.Points: not mapped
 member Popup.AllowsTransparency: not mapped
-member Popup.Child: not mapped
-member Popup.Closed: not mapped
 member Popup.CustomPopupPlacementCallback: not mapped
-member Popup.HorizontalOffset: not mapped
-member Popup.IsOpen: not mapped
-member Popup.Opened: not mapped
-member Popup.Placement: not mapped
+member Popup.Placement: partial
 member Popup.PlacementRectangle: not mapped
-member Popup.PlacementTarget: not mapped
+member Popup.PlacementTarget: partial
 member Popup.PopupAnimation: not mapped
-member Popup.StaysOpen: not mapped
-member Popup.VerticalOffset: not mapped
 member PowerEase.Power: not mapped
 member PriorityBinding.Bindings: not mapped
-member ProgressBar.IsIndeterminate: not mapped
-member ProgressBar.Orientation: not mapped
 member PropertyGroupDescription.Converter: not mapped
 member PropertyGroupDescription.PropertyName: not mapped
 member PropertyGroupDescription.StringComparison: not mapped
@@ -1232,12 +1161,9 @@ member RadialGradientBrush.GradientOrigin: not mapped
 member RadialGradientBrush.RadiusX: not mapped
 member RadialGradientBrush.RadiusY: not mapped
 member RadioButton.GroupName: not mapped
-member RangeBase.LargeChange: not mapped
-member RangeBase.Maximum: not mapped
-member RangeBase.Minimum: not mapped
-member RangeBase.SmallChange: not mapped
-member RangeBase.Value: not mapped
-member RangeBase.ValueChanged: not mapped
+member RangeBase.LargeChange: partial
+member RangeBase.SmallChange: partial
+member RangeBase.ValueChanged: partial
 member RectAnimation.By: not mapped
 member RectAnimation.EasingFunction: not mapped
 member RectAnimation.From: not mapped
@@ -1258,8 +1184,6 @@ member RelativeSource.AncestorLevel: not mapped
 member RelativeSource.AncestorType: not mapped
 member RelativeSource.Mode: not mapped
 member RenderOptions.BitmapScalingMode: not mapped
-member RepeatButton.Delay: not mapped
-member RepeatButton.Interval: not mapped
 member ResourceDictionary.DeferrableContent: not mapped
 member ResourceDictionary.InvalidatesImplicitDataTemplateResources: not mapped
 member ResourceDictionary.MergedDictionaries: not mapped
@@ -1273,13 +1197,10 @@ member RotateTransform.CenterY: not mapped
 member RoutedCommand.CanExecuteChanged: not mapped
 member RoutedCommand.InputGestures: not mapped
 member RoutedUICommand.Text: not mapped
-member RowDefinition.MaxHeight: not mapped
-member RowDefinition.MinHeight: not mapped
 member ScaleTransform.CenterX: not mapped
 member ScaleTransform.CenterY: not mapped
 member ScaleTransform.ScaleX: not mapped
 member ScaleTransform.ScaleY: not mapped
-member ScrollBar.Orientation: not mapped
 member ScrollBar.Scroll: not mapped
 member ScrollBar.ViewportSize: not mapped
 member ScrollContentPresenter.CanContentScroll: not mapped
@@ -1287,13 +1208,13 @@ member ScrollContentPresenter.CanHorizontallyScroll: not mapped
 member ScrollContentPresenter.CanVerticallyScroll: not mapped
 member ScrollContentPresenter.ScrollOwner: not mapped
 member ScrollViewer.CanContentScroll: not mapped
-member ScrollViewer.HorizontalScrollBarVisibility: not mapped
+member ScrollViewer.HorizontalScrollBarVisibility: partial
 member ScrollViewer.IsDeferredScrollingEnabled: not mapped
 member ScrollViewer.PanningDeceleration: not mapped
 member ScrollViewer.PanningMode: not mapped
 member ScrollViewer.PanningRatio: not mapped
 member ScrollViewer.ScrollChanged: not mapped
-member ScrollViewer.VerticalScrollBarVisibility: not mapped
+member ScrollViewer.VerticalScrollBarVisibility: partial
 member Section.Blocks: not mapped
 member Section.HasTrailingParagraphBreakOnPaste: not mapped
 member SeekStoryboard.Offset: not mapped
@@ -1306,7 +1227,6 @@ member Selector.SelectedIndex: partial
 member Selector.SelectedItem: not mapped
 member Selector.SelectedValue: not mapped
 member Selector.SelectedValuePath: not mapped
-member Selector.SelectionChanged: partial
 member Selector.Unselected: not mapped
 member SetStoryboardSpeedRatio.SpeedRatio: not mapped
 member Setter.Property: not mapped
@@ -1357,11 +1277,8 @@ member Slider.IsDirectionReversed: not mapped
 member Slider.IsMoveToPointEnabled: not mapped
 member Slider.IsSelectionRangeEnabled: not mapped
 member Slider.IsSnapToTickEnabled: not mapped
-member Slider.Orientation: not mapped
 member Slider.SelectionEnd: not mapped
 member Slider.SelectionStart: not mapped
-member Slider.TickFrequency: not mapped
-member Slider.TickPlacement: not mapped
 member Slider.Ticks: not mapped
 member SolidColorBrush.Color: not mapped
 member SoundPlayerAction.Source: not mapped
@@ -1428,8 +1345,6 @@ member Stylus.StylusUp: not mapped
 member TabControl.ContentStringFormat: not mapped
 member TabControl.ContentTemplate: not mapped
 member TabControl.ContentTemplateSelector: not mapped
-member TabControl.TabStripPlacement: not mapped
-member TabItem.IsSelected: not mapped
 member Table.CellSpacing: not mapped
 member Table.Columns: not mapped
 member Table.RowGroups: not mapped
@@ -1457,13 +1372,13 @@ member TemplateBinding.Converter: not mapped
 member TemplateBinding.ConverterParameter: not mapped
 member TemplateBinding.Property: not mapped
 member TemplateKey.DataType: not mapped
-member TextBlock.Background: not mapped
+member TextBlock.Background: partial
 member TextBlock.BaselineOffset: not mapped
 member TextBlock.FontFamily: not mapped
 member TextBlock.FontStretch: not mapped
 member TextBlock.FontStyle: not mapped
 member TextBlock.FontWeight: partial
-member TextBlock.Foreground: not mapped
+member TextBlock.Foreground: partial
 member TextBlock.IsHyphenationEnabled: not mapped
 member TextBlock.LineHeight: not mapped
 member TextBlock.LineStackingStrategy: not mapped
@@ -1473,7 +1388,6 @@ member TextBlock.TextTrimming: not mapped
 member TextBlock.TextWrapping: not mapped
 member TextBox.CaretIndex: not mapped
 member TextBox.CharacterCasing: not mapped
-member TextBox.MaxLength: not mapped
 member TextBox.MaxLines: not mapped
 member TextBox.MinLines: not mapped
 member TextBox.SelectedText: not mapped
@@ -1578,17 +1492,15 @@ member Timeline.SpeedRatio: not mapped
 member TimelineGroup.Children: not mapped
 member ToggleButton.Checked: not mapped
 member ToggleButton.Indeterminate: not mapped
-member ToggleButton.IsThreeState: not mapped
+member ToggleButton.IsThreeState: partial
 member ToggleButton.Unchecked: not mapped
 member ToolBar.Band: not mapped
 member ToolBar.BandIndex: not mapped
 member ToolBar.IsOverflowOpen: not mapped
 member ToolBar.OverflowMode: not mapped
 member ToolBarOverflowPanel.WrapWidth: not mapped
-member ToolBarTray.Background: not mapped
+member ToolBarTray.Background: partial
 member ToolBarTray.IsLocked: not mapped
-member ToolBarTray.Orientation: not mapped
-member ToolBarTray.ToolBars: not mapped
 member ToolTip.Closed: not mapped
 member ToolTip.CustomPopupPlacementCallback: not mapped
 member ToolTip.HasDropShadow: not mapped
@@ -1630,12 +1542,9 @@ member TransformedBitmap.Source: not mapped
 member TransformedBitmap.Transform: not mapped
 member TranslateTransform.X: not mapped
 member TranslateTransform.Y: not mapped
-member TreeView.SelectedItemChanged: not mapped
 member TreeView.SelectedValuePath: not mapped
 member TreeViewItem.Collapsed: not mapped
 member TreeViewItem.Expanded: not mapped
-member TreeViewItem.IsExpanded: not mapped
-member TreeViewItem.IsSelected: not mapped
 member TreeViewItem.Selected: not mapped
 member TreeViewItem.Unselected: not mapped
 member Trigger.Property: not mapped
@@ -1798,9 +1707,6 @@ member UIElement.TouchLeave: not mapped
 member UIElement.TouchMove: not mapped
 member UIElement.TouchUp: not mapped
 member UIElement.Uid: not mapped
-member UniformGrid.Columns: not mapped
-member UniformGrid.FirstColumn: not mapped
-member UniformGrid.Rows: not mapped
 member Validation.Error: not mapped
 member Validation.ErrorTemplate: not mapped
 member Validation.Errors: not mapped
@@ -1821,13 +1727,10 @@ member VectorKeyFrame.KeyTime: not mapped
 member VectorKeyFrame.Value: not mapped
 member VideoDrawing.Player: not mapped
 member VideoDrawing.Rect: not mapped
-member Viewbox.Stretch: not mapped
-member Viewbox.StretchDirection: not mapped
 member VirtualizingPanel.ScrollUnit: not mapped
 member VirtualizingStackPanel.CanHorizontallyScroll: not mapped
 member VirtualizingStackPanel.CanVerticallyScroll: not mapped
 member VirtualizingStackPanel.CleanUpVirtualizedItem: not mapped
-member VirtualizingStackPanel.Orientation: not mapped
 member VirtualizingStackPanel.ScrollOwner: not mapped
 member VisualBrush.AutoLayoutContent: not mapped
 member VisualBrush.Visual: not mapped
@@ -1849,7 +1752,6 @@ member WebBrowser.LoadCompleted: not mapped
 member WebBrowser.Navigated: not mapped
 member WebBrowser.Navigating: not mapped
 member WebBrowser.ObjectForScripting: not mapped
-member WebBrowser.Source: not mapped
 member Window.Activated: not mapped
 member Window.AllowsTransparency: not mapped
 member Window.Closed: not mapped
@@ -1913,14 +1815,12 @@ type Border: partial
 type BorderGapMaskConverter: not mapped
 type BounceEase: not mapped
 type BulletDecorator: not mapped
-type Button: partial
 type ByteAnimation: not mapped
 type ByteAnimationUsingKeyFrames: not mapped
 type Calendar: partial
 type CalendarButton: not mapped
 type CalendarDayButton: not mapped
 type CalendarItem: not mapped
-type Canvas: partial
 type CharAnimationUsingKeyFrames: not mapped
 type CircleEase: not mapped
 type CollectionContainer: not mapped
@@ -1929,7 +1829,6 @@ type ColorAnimation: not mapped
 type ColorAnimationUsingKeyFrames: not mapped
 type ColorConvertedBitmap: not mapped
 type ColorConvertedBitmapExtension: not mapped
-type ColumnDefinition: partial
 type CombinedGeometry: not mapped
 type ComboBox: partial
 type CommandBinding: not mapped
@@ -1938,7 +1837,7 @@ type Condition: not mapped
 type ContentControl: not mapped
 type ContentElement: not mapped
 type ContentPresenter: not mapped
-type ContextMenu: not mapped
+type ContextMenu: partial
 type Control: not mapped
 type ControlTemplate: not mapped
 type CroppedBitmap: not mapped
@@ -1949,17 +1848,17 @@ type DataGrid: partial
 type DataGridCell: not mapped
 type DataGridCellsPanel: not mapped
 type DataGridCellsPresenter: not mapped
-type DataGridCheckBoxColumn: not mapped
+type DataGridCheckBoxColumn: partial
 type DataGridColumnHeader: not mapped
 type DataGridColumnHeadersPresenter: not mapped
-type DataGridComboBoxColumn: not mapped
+type DataGridComboBoxColumn: partial
 type DataGridDetailsPresenter: not mapped
-type DataGridHyperlinkColumn: not mapped
+type DataGridHyperlinkColumn: partial
 type DataGridRow: not mapped
 type DataGridRowHeader: not mapped
 type DataGridRowsPresenter: not mapped
-type DataGridTemplateColumn: not mapped
-type DataGridTextColumn: not mapped
+type DataGridTemplateColumn: partial
+type DataGridTextColumn: partial
 type DataTemplate: not mapped
 type DataTemplateKey: not mapped
 type DataTemplateSelector: not mapped
@@ -1988,7 +1887,6 @@ type DiscreteSizeKeyFrame: not mapped
 type DiscreteStringKeyFrame: not mapped
 type DiscreteThicknessKeyFrame: not mapped
 type DiscreteVectorKeyFrame: not mapped
-type DockPanel: partial
 type DocumentPageView: not mapped
 type DocumentViewer: not mapped
 type DoubleAnimation: not mapped
@@ -2018,7 +1916,7 @@ type EllipseGeometry: not mapped
 type EventSetter: not mapped
 type EventTrigger: not mapped
 type ExceptionValidationRule: not mapped
-type Expander: not mapped
+type Expander: partial
 type ExponentialEase: not mapped
 type Figure: not mapped
 type Floater: not mapped
@@ -2035,10 +1933,9 @@ type GeometryDrawing: not mapped
 type GeometryGroup: not mapped
 type GestureRecognizer: not mapped
 type GradientStop: not mapped
-type Grid: partial
 type GridSplitter: not mapped
-type GridView: not mapped
-type GridViewColumn: not mapped
+type GridView: partial
+type GridViewColumn: partial
 type GridViewColumnHeader: not mapped
 type GridViewHeaderRowPresenter: not mapped
 type GridViewRowPresenter: not mapped
@@ -2062,7 +1959,7 @@ type Int64Animation: not mapped
 type Int64AnimationUsingKeyFrames: not mapped
 type ItemContainerTemplate: not mapped
 type ItemContainerTemplateKey: not mapped
-type ItemsControl: not mapped
+type ItemsControl: partial
 type ItemsPanelTemplate: not mapped
 type ItemsPresenter: not mapped
 type JournalEntryListConverter: not mapped
@@ -2089,18 +1986,16 @@ type LinearSizeKeyFrame: not mapped
 type LinearThicknessKeyFrame: not mapped
 type LinearVectorKeyFrame: not mapped
 type List: not mapped
-type ListBox: partial
 type ListBoxItem: partial
 type ListItem: not mapped
-type ListView: partial
 type MatrixAnimationUsingKeyFrames: not mapped
 type MatrixAnimationUsingPath: not mapped
 type MatrixTransform: not mapped
 type MediaElement: not mapped
 type MediaPlayer: not mapped
 type MediaTimeline: not mapped
-type Menu: not mapped
-type MenuItem: not mapped
+type Menu: partial
+type MenuItem: partial
 type MenuScrollingVisibilityConverter: not mapped
 type MouseBinding: not mapped
 type MultiBinding: not mapped
@@ -2128,10 +2023,9 @@ type PolyLineSegment: not mapped
 type PolyQuadraticBezierSegment: not mapped
 type Polygon: not mapped
 type Polyline: not mapped
-type Popup: not mapped
+type Popup: partial
 type PowerEase: not mapped
 type PriorityBinding: not mapped
-type ProgressBar: partial
 type PropertyGroupDescription: not mapped
 type QuadraticBezierSegment: not mapped
 type QuadraticEase: not mapped
@@ -2145,23 +2039,20 @@ type Rectangle: not mapped
 type RectangleGeometry: not mapped
 type RelativeSource: not mapped
 type RemoveStoryboard: not mapped
-type RepeatButton: not mapped
 type ResizeGrip: not mapped
 type ResourceDictionary: not mapped
 type ResumeStoryboard: not mapped
-type RichTextBox: not mapped
+type RichTextBox: partial
 type RotateTransform: not mapped
 type RoutedCommand: not mapped
 type RoutedUICommand: not mapped
-type RowDefinition: partial
 type ScaleTransform: not mapped
-type ScrollBar: not mapped
+type ScrollBar: partial
 type ScrollContentPresenter: not mapped
 type ScrollViewer: partial
 type Section: not mapped
 type SeekStoryboard: not mapped
 type SelectiveScrollingGrid: not mapped
-type Separator: not mapped
 type SetStoryboardSpeedRatio: not mapped
 type Setter: not mapped
 type SineEase: not mapped
@@ -2189,16 +2080,14 @@ type SplineThicknessKeyFrame: not mapped
 type SplineVectorKeyFrame: not mapped
 type StackPanel: partial
 type StaticResource: not mapped
-type StatusBar: not mapped
-type StatusBarItem: not mapped
+type StatusBar: partial
 type StopStoryboard: not mapped
 type Storyboard: not mapped
 type StreamGeometry: not mapped
 type StringAnimationUsingKeyFrames: not mapped
 type Style: not mapped
 type StyleSelector: not mapped
-type TabControl: not mapped
-type TabItem: not mapped
+type TabControl: partial
 type TabPanel: not mapped
 type Table: not mapped
 type TableCell: not mapped
@@ -2218,31 +2107,29 @@ type Thumb: not mapped
 type ThumbButtonInfo: not mapped
 type TickBar: not mapped
 type ToggleButton: partial
-type ToolBar: not mapped
+type ToolBar: partial
 type ToolBarOverflowPanel: not mapped
 type ToolBarPanel: not mapped
-type ToolBarTray: not mapped
+type ToolBarTray: partial
 type ToolTip: not mapped
 type Track: not mapped
 type TransformGroup: not mapped
 type TransformedBitmap: not mapped
 type TranslateTransform: not mapped
-type TreeView: not mapped
-type TreeViewItem: not mapped
+type TreeView: partial
+type TreeViewItem: partial
 type Trigger: not mapped
 type UIElement: not mapped
-type UniformGrid: not mapped
 type VectorAnimation: not mapped
 type VectorAnimationUsingKeyFrames: not mapped
 type VideoDrawing: not mapped
-type Viewbox: not mapped
-type VirtualizingStackPanel: not mapped
+type VirtualizingStackPanel: partial
 type VisualBrush: not mapped
 type VisualState: not mapped
 type VisualStateGroup: not mapped
 type VisualStateManager: not mapped
 type VisualTransition: not mapped
-type WebBrowser: not mapped
+type WebBrowser: partial
 type Window: partial
 type WindowChrome: not mapped
 type WrapPanel: partial

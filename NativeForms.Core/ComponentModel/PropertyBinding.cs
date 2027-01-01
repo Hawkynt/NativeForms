@@ -26,7 +26,7 @@ public enum BindingMode {
 /// MVC and MVP.
 /// </summary>
 /// <typeparam name="T">The bound value type.</typeparam>
-public sealed class PropertyBinding<T> : IDisposable {
+public sealed partial class PropertyBinding<T> : IDisposable {
   private readonly INotifyPropertyChanged _source;
   private readonly string _sourcePropertyName;
   private readonly Func<T> _getSource;
@@ -160,7 +160,7 @@ public sealed class PropertyBinding<T> : IDisposable {
 /// </summary>
 /// <typeparam name="TSource">The source property's value type.</typeparam>
 /// <typeparam name="TTarget">The target's value type.</typeparam>
-public sealed class PropertyBinding<TSource, TTarget> : IDisposable {
+public sealed partial class PropertyBinding<TSource, TTarget> : IDisposable {
   private readonly PropertyBinding<TTarget> _inner;
 
   /// <summary>

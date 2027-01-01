@@ -1,5 +1,4 @@
 using System.Drawing;
-using Graphics = Hawkynt.NativeForms.WinForms.Drawing.Graphics;
 
 namespace Hawkynt.NativeForms.Diagrams.WinForms;
 

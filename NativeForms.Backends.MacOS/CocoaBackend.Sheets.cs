@@ -20,7 +20,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 public sealed unsafe partial class CocoaBackend {
   /// <summary>The C block literal layout (<c>Block_literal_1</c>) followed by one captured number.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  private struct SheetBlock {
+  private partial struct SheetBlock {
     public nint Isa;
     public int Flags;
     public int Reserved;
@@ -31,7 +31,7 @@ public sealed unsafe partial class CocoaBackend {
 
   /// <summary>The C block descriptor (<c>Block_descriptor_1</c>): reserved, and the literal's size.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  private struct SheetBlockDescriptor {
+  private partial struct SheetBlockDescriptor {
     public nuint Reserved;
     public nuint Size;
   }
@@ -76,7 +76,7 @@ public sealed unsafe partial class CocoaBackend {
       // A stack block: AppKit copies it before the call returns, and the copy carries the number along.
       var block = new SheetBlock {
         Isa = _sheetBlockClass,
-        Invoke = (nint)(delegate* unmanaged<nint, nint, void>)&SheetCompleted,
+        Invoke = SheetCompletedPointer,
         Descriptor = (nint)_sheetBlockDescriptor,
         Captured = id,
       };
@@ -176,7 +176,7 @@ public sealed unsafe partial class CocoaBackend {
       return 0;
 
     // "v@:@q^v": returns void, takes self, _cmd, the panel, the return code and the context.
-    CocoaRuntime.class_addMethod(created, SheetEndedSelector, (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, void>)&SheetEnded, "v@:@q^v");
+    CocoaRuntime.class_addMethod(created, SheetEndedSelector, SheetEndedPointer, "v@:@q^v");
     CocoaRuntime.objc_registerClassPair(created);
     return _sheetDelegate = CocoaRuntime.SendPointer(CocoaRuntime.SendPointer(created, CocoaRuntime.sel_registerName("alloc")), CocoaRuntime.sel_registerName("init"));
   }

@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms;
 /// selected rows or columns first (the most recently selected band first, a row's cells in column order, a column's
 /// cells down the rows), then the individually selected cells, the most recently selected first.
 /// </summary>
-public sealed class DataGridViewSelectedCellCollection : IReadOnlyList<DataGridViewCell> {
+public sealed partial class DataGridViewSelectedCellCollection : IReadOnlyList<DataGridViewCell> {
   private readonly DataGridView _grid;
   private readonly long[] _keys;
 

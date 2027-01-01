@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// item is pushed into the overflow. In a <see cref="ToolStripDropDown"/> the control is live inside the
 /// popup, in a row as large as the control.
 /// </summary>
-public class ToolStripControlHost : ToolStripItem {
+public partial class ToolStripControlHost : ToolStripItem {
   private static readonly object _hostedTextChangedEvent = new();
   private static readonly object _keyDownEvent = new();
   private static readonly object _keyUpEvent = new();
@@ -343,7 +343,7 @@ public class ToolStripControlHost : ToolStripItem {
   /// </summary>
   /// <param name="toolStripHostedControl">The hosted control.</param>
   /// <param name="toolStripControlHost">The item hosting it.</param>
-  public class ToolStripHostedControlAccessibleObject(Control toolStripHostedControl, ToolStripControlHost toolStripControlHost)
+  public partial class ToolStripHostedControlAccessibleObject(Control toolStripHostedControl, ToolStripControlHost toolStripControlHost)
       : ControlAccessibleObject(toolStripHostedControl) {
     /// <inheritdoc/>
     public override AccessibleObject? Parent => toolStripControlHost.AccessibilityObject;

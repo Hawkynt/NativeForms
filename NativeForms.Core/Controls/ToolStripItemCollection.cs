@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="ContainsKey"/>, <see cref="IndexOfKey"/> and <see cref="Find"/> compare names ignoring case,
 /// as Windows Forms does.
 /// </remarks>
-public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
+public sealed partial class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
   private readonly List<ToolStripItem> _items = [];
 
   /// <summary>Whether the collection only lists its items, leaving them where they are (<see cref="ToolStripItemCollection(IToolStrip, ToolStripItem[])"/>).</summary>
@@ -104,7 +104,7 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
   /// <param name="image">The icon; <see langword="null"/> for none.</param>
   /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
   public ToolStripItem Add(string? text, IImage? image, EventHandler? onClick) {
-    var item = this.Host is { } host ? host.CreateDefaultItem(text, image, onClick) : IToolStrip.CreateButtonItem(text, image, onClick);
+    var item = this.Host is { } host ? host.CreateDefaultItem(text, image, onClick) : ToolStripItemFactory.CreateButtonItem(text, image, onClick);
     this.Add(item);
     return item;
   }

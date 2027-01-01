@@ -1,3 +1,4 @@
+using Hawkynt.NativeForms.Backends;
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.ComponentModel;
@@ -137,6 +138,29 @@ public class Expander : OwnerDrawnControl {
   /// this veto's.
   /// </summary>
   private protected override bool GetChildPeerVisible(Control child) => this.Expanded && child.IsVisibleLocal;
+
+  /// <summary>
+  /// Where docked and anchored children go: below the header, inside the frame and the padding. While it is collapsed
+  /// the children keep the room they have when it is open.
+  /// </summary>
+  public override Rectangle DisplayRectangle {
+    get {
+      var padding = this.Padding;
+      var top = this.HeaderHeight + padding.Top;
+      var height = this.Expanded ? this.Height : Math.Max(_expandedHeight, this.Height);
+      return new(1 + padding.Left, top, Math.Max(0, this.Width - 2 - padding.Horizontal), Math.Max(0, height - top - 1 - padding.Bottom));
+    }
+  }
+
+  /// <inheritdoc/>
+  private protected override Size ChromeSize => new(2 + this.Padding.Horizontal, this.HeaderHeight + 1 + this.Padding.Vertical);
+
+  /// <inheritdoc/>
+  /// <remarks>The platform's row height is known only now: docked children move below the header.</remarks>
+  private protected override void OnChildrenRealized(IContainerPeer container, IPlatformBackend backend) {
+    base.OnChildrenRealized(container, backend);
+    this.PerformLayout();
+  }
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) => this.Focus();

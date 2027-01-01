@@ -201,7 +201,7 @@ internal sealed class ControlPaintWinFormsTests {
     Assert.Multiple(() => {
       Assert.That(bullet, Is.EqualTo(new[] { "fill #FFFFFFFF 0,0,12,12", "fillellipse #FF000000 4,4,4,4" }));
       Assert.That(recorder.Operations[0], Is.EqualTo("fill #FF0000FF 0,0,12,12"));
-      Assert.That(recorder.Operations.Skip(1), Has.Count.EqualTo(2).And.All.StartWith("line #FFFF0000"));
+      Assert.That(recorder.Operations.Skip(1).ToArray(), Has.Length.EqualTo(2).And.All.StartWith("line #FFFF0000"));
     });
   }
 

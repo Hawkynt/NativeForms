@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 namespace Hawkynt.NativeForms.Backends.Windows;
 
 /// <summary>
@@ -11,7 +12,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// drops, the default drag cursors show the effect. Built like every COM object of this backend, by
 /// <see cref="Win32ComObject"/> over a static vtable, so no delegate is marshalled.
 /// </remarks>
-internal sealed unsafe class Win32DropSource : IWin32ComCallable {
+internal sealed unsafe partial class Win32DropSource : IWin32ComCallable {
   internal static readonly Guid IID_IDropSource = new("00000121-0000-0000-c000-000000000046");
 
   /// <summary><c>DRAGDROP_S_CANCEL</c>: the drag ends without a drop.</summary>
@@ -36,13 +37,13 @@ internal sealed unsafe class Win32DropSource : IWin32ComCallable {
 
   private static void** CreateVtable() {
     var vtable = Win32ComObject.CreateVtable(5);
-    vtable[3] = (delegate* unmanaged<nint, int, uint, int>)&QueryContinueDrag;
-    vtable[4] = (delegate* unmanaged<nint, uint, int>)&GiveFeedback;
+    vtable[3] = (delegate* unmanaged[Stdcall]<nint, int, uint, int>)QueryContinueDragPointer;
+    vtable[4] = (delegate* unmanaged[Stdcall]<nint, uint, int>)GiveFeedbackPointer;
     return vtable;
   }
 
   /// <summary><c>IDropSource::QueryContinueDrag(BOOL fEscapePressed, DWORD grfKeyState)</c>.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static int QueryContinueDrag(nint self, int escapePressed, uint keyState) {
     var escape = escapePressed != 0;
     var proposed = escape
@@ -64,7 +65,7 @@ internal sealed unsafe class Win32DropSource : IWin32ComCallable {
   }
 
   /// <summary><c>IDropSource::GiveFeedback(DWORD dwEffect)</c>.</summary>
-  [System.Runtime.InteropServices.UnmanagedCallersOnly]
+  [UnmanagedCallersOnly]
   private static int GiveFeedback(nint self, uint effect) {
     bool defaults;
     try {

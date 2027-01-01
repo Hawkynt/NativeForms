@@ -1,5 +1,7 @@
 using Hawkynt.NativeForms.Tests.Fakes;
+#if !NETFRAMEWORK // there for every file
 using ContentAlignment = Hawkynt.NativeForms.Drawing.ContentAlignment;
+#endif
 
 namespace Hawkynt.NativeForms.Tests;
 

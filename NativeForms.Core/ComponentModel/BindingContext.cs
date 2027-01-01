@@ -18,7 +18,7 @@ namespace Hawkynt.NativeForms;
 /// object a <see cref="PropertyManager"/>. A data member navigates from there:
 /// <c>context[customers, "Orders"]</c> follows the orders of the current customer.
 /// </remarks>
-public class BindingContext : IEnumerable<BindingManagerBase> {
+public partial class BindingContext : IEnumerable<BindingManagerBase> {
   private readonly Dictionary<Key, BindingManagerBase> _managers = new();
 
   /// <summary>The currency of <paramref name="dataSource"/>.</summary>
@@ -140,7 +140,7 @@ public class BindingContext : IEnumerable<BindingManagerBase> {
   }
 
   /// <summary>A data source by reference and a member ignoring case, as Windows Forms keys its currencies.</summary>
-  private readonly struct Key(object dataSource, string dataMember) : IEquatable<Key> {
+  private readonly partial struct Key(object dataSource, string dataMember) : IEquatable<Key> {
     private readonly object _dataSource = dataSource;
     private readonly string _dataMember = dataMember;
 
@@ -148,6 +148,6 @@ public class BindingContext : IEnumerable<BindingManagerBase> {
 
     public override bool Equals(object? obj) => obj is Key other && this.Equals(other);
 
-    public override int GetHashCode() => HashCode.Combine(RuntimeHelpers.GetHashCode(_dataSource), StringComparer.OrdinalIgnoreCase.GetHashCode(_dataMember));
+    public override int GetHashCode() => HashCode.Combine(ReferenceEqualityComparer.Instance.GetHashCode(_dataSource), StringComparer.OrdinalIgnoreCase.GetHashCode(_dataMember));
   }
 }
