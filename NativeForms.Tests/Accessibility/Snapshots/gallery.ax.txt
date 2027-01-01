@@ -30,7 +30,7 @@ AXRadioButton "Basics"
   AXStaticText "ToggleSwitch"
   AXCheckBox "Notifications 🔔 (colour emoji)" [checked]
   AXStaticText "Label: mnemonic and image"
-  AXStaticText "&Underlined mnemonic"
+  AXStaticText "Underlined mnemonic"
   AXStaticText "&Literal"
   AXStaticText "…a picture, and no caption at all"
   AXStaticText "AutoEllipsis cuts a caption far too long for its label — hover it for the rest"

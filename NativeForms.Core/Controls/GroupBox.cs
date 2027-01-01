@@ -50,6 +50,9 @@ public class GroupBox : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Grouping;
 
+  /// <inheritdoc/>
+  internal override bool TextHasMnemonic => true;
+
   /// <inheritdoc cref="Control.AutoSize"/>
   /// <remarks>The group box fits its children plus its frame, caption and padding.</remarks>
   [DesignerBrowsable(true)]

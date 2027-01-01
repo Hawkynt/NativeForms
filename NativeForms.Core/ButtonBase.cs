@@ -83,10 +83,14 @@ public abstract class ButtonBase : OwnerDrawnControl {
 
       _flags = value ? (byte)(_flags & ~_LiteralAmpersands) : (byte)(_flags | _LiteralAmpersands);
       this.Peer?.SetText(this.PeerCaption);
+      this.PushAccessibility();
       this.RequestAutoSize(nameof(this.UseMnemonic));
       this.Invalidate();
     }
   }
+
+  /// <inheritdoc/>
+  internal override bool TextHasMnemonic => this.UseMnemonic;
 
   /// <inheritdoc/>
   private protected override string PeerCaption => this.UseMnemonic ? this.Text : this.Text.Replace("&", "&&", StringComparison.Ordinal);

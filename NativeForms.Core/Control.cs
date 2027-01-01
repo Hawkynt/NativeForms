@@ -1371,9 +1371,13 @@ public abstract partial class Control : IWin32Window {
 
   /// <summary>
   /// The name to announce when <see cref="AccessibleName"/> is unset: the control's text, which is what
-  /// the user sees. A control whose text is decorative overrides this.
+  /// the user sees, so without the <c>&amp;</c> of a mnemonic. A control whose text is decorative overrides this.
   /// </summary>
-  private protected virtual string? DefaultAccessibleName => this.Text.Length > 0 ? this.Text : null;
+  private protected virtual string? DefaultAccessibleName
+      => this.Text.Length == 0 ? null : this.TextHasMnemonic ? Drawing.Mnemonics.Strip(this.Text) : this.Text;
+
+  /// <summary>Whether <c>&amp;</c> in <see cref="Text"/> marks a mnemonic and is not shown.</summary>
+  internal virtual bool TextHasMnemonic => false;
 
   /// <summary>What this kind of control is. Overridden by every control with a role worth announcing.</summary>
   private protected virtual AccessibleRole DefaultAccessibleRole => AccessibleRole.Default;

@@ -95,7 +95,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 |---|---|---|---|
 | `AccessibleDescription` | `string?` | `null` | A longer description announced after the name |
 | `AccessibleDefaultActionDescription` | `string?` | `null` | What the default action does, the `DefaultAction` of the control's `AccessibilityObject`; kept in the sparse slots. GTK exposes it as the ATK action of an owner-drawn control; Win32 UI Automation and Cocoa have no default-action text |
-| `AccessibleName` | `string?` | `null` | What assistive technology calls the control; unset, the control's `Text` is used |
+| `AccessibleName` | `string?` | `null` | What assistive technology calls the control; unset, the control's `Text` is used, without the `&` of a mnemonic where the control has one (`&&` is announced as one ampersand) |
 | `AccessibleRole` | `AccessibleRole` | `Default` | What the control is; unset, each control reports its own kind |
 | `AccessibilityObject` | `AccessibleObject` | created on first read | The element assistive technology talks to: name, role, state, bounds, default action and, for composite controls, the inner parts as child elements |
 | `CreateAccessibilityInstance()` | `AccessibleObject` (protected virtual) | a `ControlAccessibleObject` | Override to publish a control's own parts, as `DataGridView`, `TreeView` and `ListView` do |
