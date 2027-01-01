@@ -405,7 +405,7 @@ public sealed class DesignInspector {
   }
 
   /// <summary>A property's description, before it the constant its value comes from when all selected components have that one.</summary>
-  private string Described(string description, IReadOnlyList<string> selected, string property) {
+  private string? Described(string? description, IReadOnlyList<string> selected, string property) {
     var names = selected.Select(n => this.Document.FindComponent(n)!.Properties.FirstOrDefault(p => p.Name == property)?.Value.ConstantNames).Distinct().ToArray();
     return names is [{ } constant] ? $"From {constant}. {description}".TrimEnd() : description;
   }
