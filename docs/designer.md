@@ -2055,7 +2055,8 @@ on nuget.org: they are among the files of the nightly, to be used as a local fee
 A designer built from a checkout has no such versions. It references the last released set, which `ToolkitPackages.cs` holds, and the
 report says of a package that was never released that it is not on nuget.org yet. Code that uses a member added since that release
 does not compile against it: pack the checkout into a local feed and set `ProjectImportOptions.PackageVersion`, one version for every
-package, which wins over both.
+package, which wins over both. After a release, `dotnet test NativeForms.Design.Tests --filter TestCategory=NuGet` compares the set with
+the newest versions on nuget.org and names every difference.
 
 ### Opening WPF, WinUI, MAUI and WebForms views
 
