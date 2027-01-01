@@ -22,6 +22,7 @@ public sealed class DesignHistory {
   private readonly Func<string, bool>? _isEnumType;
   private readonly string _rootType;
   private readonly DesignDocument? _baseDesign;
+  private readonly DesignConstants? _constants;
   private readonly List<Entry> _undo = [];
   private readonly List<Entry> _redo = [];
   private string _text;
@@ -42,6 +43,7 @@ public sealed class DesignHistory {
     _isEnumType = isEnumType;
     _rootType = document.RootType;
     _baseDesign = document.BaseDesign;
+    _constants = document.Constants;
     _text = document.Write();
     _codeBehind = codeBehind;
   }
@@ -255,7 +257,13 @@ public sealed class DesignHistory {
     return true;
   }
 
-  private DesignDocument Read(string text) => DesignDocument.Parse(text, _isEnumType, _rootType, _baseDesign);
+  /// <summary>Reads the document again from the same text, because a constant it refers to has another value now.</summary>
+  internal void ReadAgain() {
+    this.Document = this.Read(_text);
+    this.Changed?.Invoke(this, EventArgs.Empty);
+  }
+
+  private DesignDocument Read(string text) => DesignDocument.Parse(text, _isEnumType, _rootType, _baseDesign, _constants);
 
   private sealed record Entry(string Description, string Before, string After, string? CodeBefore, string? CodeAfter, string? MergeKey, Func<bool, bool>? Write);
 }

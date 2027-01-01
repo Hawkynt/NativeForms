@@ -287,7 +287,7 @@ public sealed class DesignInspector {
       var editable = DesignPropertyText.IsEditable(property.PropertyType) && !this.IsReadOnly(selected, p);
       rows.Add(new(p, () => this.ValueText(selected, p), editable ? this.Command(s => this.SetValue(p, s)) : null) {
         Category = property.Category.Length > 0 ? property.Category : "Misc",
-        Description = property.Description,
+        Description = this.Described(property.Description, selected, p),
         Editor = DesignPropertyText.EditorOf(property.PropertyType),
         Choices = DesignPropertyText.ChoicesOf(property.PropertyType),
         AllowNull = Nullable.GetUnderlyingType(property.PropertyType) is not null,
@@ -402,6 +402,12 @@ public sealed class DesignInspector {
     }
 
     return shown ?? string.Empty;
+  }
+
+  /// <summary>A property's description, before it the constant its value comes from when all selected components have that one.</summary>
+  private string Described(string description, IReadOnlyList<string> selected, string property) {
+    var names = selected.Select(n => this.Document.FindComponent(n)!.Properties.FirstOrDefault(p => p.Name == property)?.Value.ConstantNames).Distinct().ToArray();
+    return names is [{ } constant] ? $"From {constant}. {description}".TrimEnd() : description;
   }
 
   private string ValueTextOf(string name, string property) {

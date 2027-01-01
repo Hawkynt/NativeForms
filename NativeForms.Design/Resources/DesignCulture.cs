@@ -8,7 +8,7 @@ internal static class DesignCulture {
     ArgumentNullException.ThrowIfNull(neutral);
     ArgumentNullException.ThrowIfNull(resources);
     ArgumentException.ThrowIfNullOrEmpty(culture);
-    var document = DesignDocument.Parse(neutral.Text, rootType: neutral.Document.RootType);
+    var document = DesignDocument.Parse(neutral.Text, rootType: neutral.Document.RootType, constants: neutral.Document.Constants);
     var localization = DesignLocalization.Over(document, resources);
     var own = resources.Document(culture) ?? throw new ArgumentException("Unknown form culture.", nameof(culture));
     var entries = own.Entries.DistinctBy(e => e.Name).ToDictionary(e => e.Name);

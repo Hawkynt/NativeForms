@@ -16,10 +16,13 @@ namespace Hawkynt.NativeForms.Design;
 /// </example>
 /// <param name="files">The full type name of each user control and the path of its <c>.Designer.cs</c>.</param>
 public sealed class DesignUserControls(IReadOnlyDictionary<string, string> files) {
-  private readonly Dictionary<string, (DateTime Written, long Length, DesignDocument? Document)> _read = new(StringComparer.OrdinalIgnoreCase);
+  private readonly Dictionary<string, (DateTime Written, long Length, (DesignConstants? Read, int Version) Values, DesignDocument? Document)> _read = new(StringComparer.OrdinalIgnoreCase);
 
   /// <summary>The full type name of each user control and the path of its <c>.Designer.cs</c>.</summary>
   public IReadOnlyDictionary<string, string> Files { get; } = files ?? throw new ArgumentNullException(nameof(files));
+
+  /// <summary>The project's named constants the designs refer to, or <see langword="null"/>; a surface shows them with those of its own document.</summary>
+  public DesignConstants? Constants { get; set; }
 
   /// <summary>The design of a user control by its full type name; <see langword="null"/> when it has none or the file does not parse.</summary>
   public DesignDocument? Find(string typeName) {
@@ -28,19 +31,20 @@ public sealed class DesignUserControls(IReadOnlyDictionary<string, string> files
       return null;
 
     var (written, length) = Stamp(path);
-    if (_read.TryGetValue(path, out var known) && known.Written == written && known.Length == length)
+    var values = (this.Constants, this.Constants?.Version ?? 0);
+    if (_read.TryGetValue(path, out var known) && known.Written == written && known.Length == length && known.Values == values)
       return known.Document;
 
     DesignDocument? document = null;
     try {
-      var parsed = DesignDocument.Parse(File.ReadAllText(path), rootType: "UserControl");
+      var parsed = DesignDocument.Parse(File.ReadAllText(path), rootType: "UserControl", constants: this.Constants);
       if (!parsed.HasErrors)
         document = parsed;
     } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
       // A file being written or gone shows as the plain user control until it can be read.
     }
 
-    _read[path] = (written, length, document);
+    _read[path] = (written, length, values, document);
     return document;
   }
 

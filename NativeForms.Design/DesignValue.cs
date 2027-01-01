@@ -29,6 +29,10 @@ public enum DesignValueKind {
 
   /// <summary>Another component of the same form, such as <c>this.button1</c>.</summary>
   ComponentReference,
+
+  /// <summary>A value with named constants of the project in it, such as <c>AppResources.Accent</c> or
+  /// <c>new Size(AppResources.Side, 30)</c>; <see cref="DesignValue.Meaning"/> is the value they stand for.</summary>
+  Constant,
 }
 
 /// <summary>
@@ -38,6 +42,15 @@ public enum DesignValueKind {
 /// <param name="Kind">How the value is understood.</param>
 /// <param name="Code">The expression, exactly as written to the file.</param>
 public sealed record DesignValue(DesignValueKind Kind, string Code) {
+  /// <summary>For <see cref="DesignValueKind.Constant"/>: the value with the constants' own values in place of their names.</summary>
+  public DesignValue? Meaning { get; init; }
+
+  /// <summary>For <see cref="DesignValueKind.Constant"/>: the constants it names, as written.</summary>
+  public string? ConstantNames { get; init; }
+
+  /// <summary>The value itself, whatever name it goes by.</summary>
+  internal DesignValue Plain => this.Meaning ?? this;
+
   private static readonly HashSet<string> _ConstructedTypes = ["Point", "PointF", "Size", "SizeF", "Rectangle", "RectangleF", "Padding", "LinkArea", "Font"];
   private static readonly HashSet<string> _ColorTypes = ["Color", "SystemColors"];
 
@@ -98,7 +111,12 @@ public sealed record DesignValue(DesignValueKind Kind, string Code) {
   /// <summary>Classifies an expression, or returns <see langword="null"/> when it is outside the subset.</summary>
   internal static DesignValue? Classify(ExpressionSyntax expression, ValueScope scope) {
     var kind = KindOf(expression, scope);
-    return kind is { } k ? new(k, expression.ToString()) : null;
+    if (kind is { } k)
+      return new(k, expression.ToString());
+
+    return scope.Constants?.Expand(expression, out var names) is { } expanded && KindOf(expanded, scope) is { } meant
+      ? new(DesignValueKind.Constant, expression.ToString()) { Meaning = new(meant, expanded.ToString()), ConstantNames = names }
+      : null;
   }
 
   private static DesignValueKind? KindOf(ExpressionSyntax expression, ValueScope scope) {
@@ -186,5 +204,5 @@ public sealed record DesignValue(DesignValueKind Kind, string Code) {
   };
 }
 
-/// <summary>Which simple names are components and which are enum types, for classifying a value.</summary>
-internal readonly record struct ValueScope(Func<string, bool> IsComponent, Func<string, bool> IsEnumType);
+/// <summary>Which simple names are components and which are enum types, and the project's constants, for classifying a value.</summary>
+internal readonly record struct ValueScope(Func<string, bool> IsComponent, Func<string, bool> IsEnumType, DesignConstants? Constants = null);

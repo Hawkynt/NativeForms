@@ -78,9 +78,9 @@ internal sealed partial class MarkupView {
       return;
 
     if (element.Get("AutomationProperties.Name") is { } spoken)
-      this.Emit($"{target}.AccessibleName = {Quote(spoken)};");
+      this.Emit($"{target}.AccessibleName = {this.Words(element, spoken, spoken, "AutomationProperties.Name")};");
     if (element.Get("AutomationProperties.HelpText") is { } help)
-      this.Emit($"{target}.AccessibleDescription = {Quote(help)};");
+      this.Emit($"{target}.AccessibleDescription = {this.Words(element, help, help, "AutomationProperties.HelpText")};");
     if (!this.IsWpf)
       return;
 
@@ -91,7 +91,7 @@ internal sealed partial class MarkupView {
       this.Emit($"{target}.TabStop = {(IsTrue(stop) ? "true" : "false")};");
     if (element.Get("ToolTip") is { Length: > 0 } hint) {
       _toolTip ??= this.Declare(null, "ToolTip");
-      this.Emit($"this.{_toolTip}.SetToolTip({target}, {Quote(hint)});");
+      this.Emit($"this.{_toolTip}.SetToolTip({target}, {this.Words(element, hint, hint, "ToolTip")});");
     }
 
     if (element.Part("ContextMenu") is { Kind: "ContextMenu" } menu) {
@@ -206,7 +206,7 @@ internal sealed partial class MarkupView {
     // The greatest value first: WPF's own is 10 for a slider, 100 for a progress bar and 1 for a scroll bar.
     foreach (var name in (string[])["Maximum", "Minimum", "Value"])
       if (element.Has(name)) {
-        this.Emit($"{target}.{name} = {element.Number(name)};");
+        this.Emit($"{target}.{name} = {this.Length(element, element.Number(name), name)};");
         if (double.TryParse(element.Get(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var exact) && exact != Math.Floor(exact))
           this.Record(element.LineOf(name), name, $"Review {name} = {element.Get(name)}: the control counts in whole numbers.");
       }
@@ -255,7 +255,7 @@ internal sealed partial class MarkupView {
         this.Columns(element.Part("View")!, target);
         foreach (var child in children)
           if (child.Caption("Content") is { Length: > 0 } text) {
-            this.Emit($"{target}.Items.Add({Quote(text)});");
+            this.Emit($"{target}.Items.Add({this.Words(child, text, text, "Content")});");
             _converted.Add(child);
           } else
             this.Record(child.Line, child.Kind, "Review the item template.");
@@ -301,7 +301,7 @@ internal sealed partial class MarkupView {
   private void Item(ViewElement item, string type, string target, string container) {
     var text = item.Kind == "MenuItem" ? item.Get("Header") ?? item.Part("Header")?.Caption() : item.Caption("Text", "Content");
     if (text is { Length: > 0 })
-      this.Emit($"{target}.Text = {Quote(type is "ToolStripTextBox" or "ToolStripStatusLabel" ? text : item.Kind == "TextBlock" ? text.Replace("&", "&&", StringComparison.Ordinal) : AccessKey(text))};");
+      this.Emit($"{target}.Text = {this.Words(item, text, type is "ToolStripTextBox" or "ToolStripStatusLabel" ? text : item.Kind == "TextBlock" ? text.Replace("&", "&&", StringComparison.Ordinal) : AccessKey(text), "Header", "Text", "Content")};");
     else if (type is "ToolStripButton" or "ToolStripMenuItem")
       this.Record(item.Line, item.Kind, "Connect the original image or content; the item has no text.");
 
@@ -310,7 +310,7 @@ internal sealed partial class MarkupView {
     if (item.Get("Visibility") is "Hidden" or "Collapsed")
       this.Emit($"{target}.Visible = false;");
     if (item.Get("ToolTip") is { Length: > 0 } hint)
-      this.Emit($"{target}.ToolTipText = {Quote(hint)};");
+      this.Emit($"{target}.ToolTipText = {this.Words(item, hint, hint, "ToolTip")};");
 
     switch (type) {
       case "ToolStripMenuItem":
@@ -338,7 +338,7 @@ internal sealed partial class MarkupView {
       case "ToolStripComboBox":
         foreach (var entry in this.Children(item))
           if (entry.Caption("Content", "Text") is { Length: > 0 } value) {
-            this.Emit($"{target}.Items.Add({Quote(value)});");
+            this.Emit($"{target}.Items.Add({this.Words(entry, value, value, "Content", "Text")});");
             _converted.Add(entry);
           }
         this.Hook(item, "SelectionChanged", target, "SelectedIndexChanged");
@@ -347,7 +347,7 @@ internal sealed partial class MarkupView {
       case "ToolStripProgressBarItem":
         foreach (var name in (string[])["Maximum", "Minimum", "Value"])
           if (item.Has(name))
-            this.Emit($"{target}.{name} = {item.Number(name)};");
+            this.Emit($"{target}.{name} = {this.Length(item, item.Number(name), name)};");
         break;
     }
   }
@@ -391,7 +391,7 @@ internal sealed partial class MarkupView {
       var page = this.Part(child, "TabPage");
       _colours[page] = _colours.GetValueOrDefault(target);
       if ((child.Get("Header") ?? child.Part("Header")?.Caption()) is { } header)
-        this.Emit($"{page}.Text = {Quote(AccessKey(header, false).Replace("&&", "&", StringComparison.Ordinal))};");
+        this.Emit($"{page}.Text = {this.Words(child, header, AccessKey(header, false).Replace("&&", "&", StringComparison.Ordinal), "Header")};");
       else
         this.Record(child.LineOf("Header"), "TabItem.Header", "Give the page a caption; its header is no text.");
       if (IsFalse(child.Get("IsEnabled")))
@@ -417,7 +417,7 @@ internal sealed partial class MarkupView {
 
       var node = this.Part(child, "TreeNode");
       if ((child is AddedElement ? child.Caption() : child.Get("Header") ?? child.Part("Header")?.Caption()) is { } text)
-        this.Emit($"{node}.Text = {Quote(text)};");
+        this.Emit($"{node}.Text = {this.Words(child, text, text, "Header")};");
       else
         this.Record(child.Line, child.Kind, "Review the item template.");
       this.Emit($"{parent}.Nodes.Add({node});");
@@ -434,9 +434,9 @@ internal sealed partial class MarkupView {
     foreach (var child in this.Children(view)) {
       var column = this.Part(child, "ColumnHeader");
       if ((child.Get("Header") ?? child.Part("Header")?.Caption("Content")) is { } header)
-        this.Emit($"{column}.Text = {Quote(header)};");
+        this.Emit($"{column}.Text = {this.Words(child, header, header, "Header")};");
       if (child.Number("Width") is > 0 and var width)
-        this.Emit($"{column}.Width = {width};");
+        this.Emit($"{column}.Width = {this.Length(child, width, "Width")};");
       this.Emit($"{target}.Columns.Add({column});");
     }
   }
@@ -466,13 +466,13 @@ internal sealed partial class MarkupView {
       var column = this.Part(child, "DataGridViewColumn");
       this.Emit($"{column}.Kind = DataGridViewColumnKind.{kind};");
       if ((child.Get("Header") ?? child.Part("Header")?.Caption()) is { } header)
-        this.Emit($"{column}.HeaderText = {Quote(header)};");
+        this.Emit($"{column}.HeaderText = {this.Words(child, header, header, "Header")};");
       if (child.Path(kind == "ComboBox" ? "SelectedItemBinding" : "Binding") is { } path)
         this.Emit($"{column}.DataPropertyName = {Quote(path)};");
       if (child.Get("Width") is { } size)
         this.Measure(child, column, size);
       if (child.Number("MinWidth") is > 0 and var least)
-        this.Emit($"{column}.MinimumWidth = {least};");
+        this.Emit($"{column}.MinimumWidth = {this.Length(child, least, "MinWidth")};");
       if (child.Get("IsReadOnly") is { } locked)
         this.Emit($"{column}.ReadOnly = {(IsTrue(locked) ? "true" : "false")};");
       if (child.Get("Visibility") is "Hidden" or "Collapsed")
@@ -493,6 +493,6 @@ internal sealed partial class MarkupView {
     } else if (size is "Auto" or "SizeToCells" or "SizeToHeader")
       this.Emit($"{target}.AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells;");
     else if (column.Number("Width") is > 0 and var pixels)
-      this.Emit($"{target}.Width = {pixels};");
+      this.Emit($"{target}.Width = {this.Length(column, pixels, "Width")};");
   }
 }

@@ -453,13 +453,13 @@ internal sealed partial class DesignerWindow : Form {
     }
   }
 
-  /// <summary>Shows the form again when the designer file of a user control on it changed on disk.</summary>
+  /// <summary>Shows the form again when the designer file of a user control on it, or a constant of the project it uses, changed on disk.</summary>
   /// <returns>Whether the form was shown again.</returns>
   public bool CheckUserControlChanges() {
     if (this.Surface?.RefreshUserControls() != true)
       return false;
 
-    _status.Text = "A user control on the form changed; it shows its new design";
+    _status.Text = "A user control or a constant of the project changed; the form shows it as it is now";
     return true;
   }
 

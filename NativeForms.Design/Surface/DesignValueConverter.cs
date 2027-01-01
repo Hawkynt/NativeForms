@@ -23,6 +23,7 @@ public static class DesignValueConverter {
     ArgumentNullException.ThrowIfNull(value);
     ArgumentNullException.ThrowIfNull(targetType);
     result = null;
+    value = value.Plain;
     var target = Nullable.GetUnderlyingType(targetType) ?? targetType;
     var nullable = !targetType.IsValueType || target != targetType;
     try {

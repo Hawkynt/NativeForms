@@ -44,6 +44,37 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     => report.Add(new(path, line, item, outcome, detail));
 
   private static string Quote(string text) => SymbolDisplay.FormatLiteral(text, true);
+
+  /// <summary>A value as code: the constant of the resource an element has it from, else the value itself.</summary>
+  /// <param name="element">The element.</param>
+  /// <param name="type">The type of the value.</param>
+  /// <param name="code">The value.</param>
+  /// <param name="member">The member that has it.</param>
+  private string Shared(ViewElement element, string type, string code, string member)
+    => resources?.Constants is { } constants && element.From(member) is { } from ? constants.Use(from, type, code, this.Namespace) : code;
+
+  /// <summary>A length as code: the constant when one of the members has it, and the view did not limit or compute another.</summary>
+  private string Length(ViewElement element, int value, params ReadOnlySpan<string> members) {
+    var code = value.ToString(CultureInfo.InvariantCulture);
+    foreach (var member in members)
+      if (element.Has(member) && element.Number(member, int.MinValue) == value)
+        return this.Shared(element, "int", code, member);
+    return code;
+  }
+
+  /// <summary>A text as code, also where the view writes it in another way than XAML.</summary>
+  /// <param name="element">The element.</param>
+  /// <param name="text">The text it has.</param>
+  /// <param name="written">The text as the control takes it.</param>
+  /// <param name="members">The members that could have it.</param>
+  private string Words(ViewElement element, string text, string written, params ReadOnlySpan<string> members) {
+    if (resources?.Constants is { } constants)
+      foreach (var member in members)
+        if (element.Has(member) && element.From(member, text) is { } from)
+          return constants.Use(from, "string", Quote(written), this.Namespace);
+    return Quote(written);
+  }
+
   private void Emit(string statement) => _body.Append("    ").AppendLine(statement);
 
   internal bool Read(string file, string defaultNamespace, HashSet<string> used) {
@@ -64,8 +95,8 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     this.Record(root.Line, root.Kind, $"Converted to {this.Namespace}.{this.ClassName}. Review sizing and platform-specific behavior.", MigrationOutcome.Adjusted);
     var width = Math.Max(160, root.Number("Width", root.Number("WidthRequest", 720)));
     var height = Math.Max(100, root.Number("Height", root.Number("HeightRequest", 520)));
-    this.Emit($"this.{(this.UserControl ? "Size" : "ClientSize")} = new Size({width}, {height});");
-    this.Emit($"this.Text = {Quote(root.Get("Title") ?? name)};");
+    this.Emit($"this.{(this.UserControl ? "Size" : "ClientSize")} = new Size({this.Length(root, width, "Width", "WidthRequest")}, {this.Length(root, height, "Height", "HeightRequest")});");
+    this.Emit($"this.Text = {(root.Get("Title") is { } title ? this.Words(root, title, title, "Title") : Quote(name))};");
     _converted.Add(root);
     this.Paint(root, "this", "Form", "");
     if (root.Get("Grid.IsSharedSizeScope") == "True")
@@ -302,7 +333,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       var x = element.Number("Canvas.Left");
       var y = element.Number("Canvas.Top", container == "Panel" ? index * 36 : 0);
       this.Emit($"{target}.Location = new Point({x}, {y});");
-      this.Emit($"{target}.Size = new Size({width}, {height});");
+      this.Emit($"{target}.Size = new Size({this.Length(element, width, "Width", "WidthRequest")}, {this.Length(element, height, "Height", "HeightRequest")});");
     }
     if (type == "Label") {
       var horizontalText = (element.Get("HorizontalTextAlignment") ?? element.Get("TextAlignment") ?? element.Get("HorizontalAlignment")) switch {
@@ -324,20 +355,24 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     if (bold || italic || font is > 0 and <= 256) {
       var size = font is > 0 and <= 256 ? font * 0.75f : 11f;
       var style = (bold, italic) switch { (true, true) => "Bold | Hawkynt.NativeForms.Drawing.FontStyle.Italic", (_, true) => "Italic", (true, _) => "Bold", _ => "Regular" };
-      this.Emit(FormattableString.Invariant($"{target}.Font = new Hawkynt.NativeForms.Drawing.Font(\"Segoe UI\", {size}F, Hawkynt.NativeForms.Drawing.FontStyle.{style});"));
+      var points = FormattableString.Invariant($"{size}F");
+      if (font is > 0 and <= 256)
+        points = this.Shared(element, ViewConstants.Points, points, "FontSize");
+      this.Emit($"{target}.Font = new Hawkynt.NativeForms.Drawing.Font(\"Segoe UI\", {points}, Hawkynt.NativeForms.Drawing.FontStyle.{style});");
     }
     this.Paint(element, target, type, parent ?? "");
     foreach (var side in this.Arranges ? [] : new[] { "Padding", "Margin" })
       if (element.Spacing(side) is { } space) {
         var numbers = new[] { space.Left, space.Top, space.Right, space.Bottom }.Select(v => (int)Math.Round(v)).ToArray();
-        this.Emit($"{target}.{side} = new Padding({(numbers.Distinct().Count() == 1 ? numbers[0].ToString(CultureInfo.InvariantCulture) : string.Join(", ", numbers))});");
+        this.Emit($"{target}.{side} = {this.Shared(element, "Padding", $"new Padding({(numbers.Distinct().Count() == 1 ? numbers[0].ToString(CultureInfo.InvariantCulture) : string.Join(", ", numbers))})", side)};");
       }
 
     if (caption is { Length: > 0 } && kind != "PasswordBox") {
+      var words = caption;
       if (type != "TextBox")
         caption = type == "Expander" ? AccessKey(caption, false).Replace("&&", "&", StringComparison.Ordinal)
           : this.IsWpf && kind != "TextBlock" ? AccessKey(caption) : caption.Replace("&", "&&", StringComparison.Ordinal);
-      this.Emit($"{target}.Text = {Quote(caption)};");
+      this.Emit($"{target}.Text = {this.Words(element, words, caption, "Text", "Content", "Header", "Value")};");
     }
     if (element.Get("IsEnabled") is "False" or "false" || element.Get("Enabled") is "False" or "false")
       this.Emit($"{target}.Enabled = false;");
@@ -353,7 +388,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       if (kind == "PasswordBox")
         this.Emit($"{target}.PasswordChar = '*';");
       if ((element.Get("Placeholder") ?? element.Get("PlaceholderText")) is { } hint)
-        this.Emit($"{target}.PlaceholderText = {Quote(hint)};");
+        this.Emit($"{target}.PlaceholderText = {this.Words(element, hint, hint, "Placeholder", "PlaceholderText")};");
     }
 
     var eventName = type switch {
@@ -398,7 +433,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
           continue;
         }
 
-        this.Emit($"{target}.Items.Add({Quote(value)});");
+        this.Emit($"{target}.Items.Add({this.Words(child, value, value, "Content", "Text")});");
         if (!this.Web)
           _converted.Add(child);
       }
