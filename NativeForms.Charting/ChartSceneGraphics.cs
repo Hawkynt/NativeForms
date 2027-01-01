@@ -22,7 +22,7 @@ internal interface IMarkerSurface {
 /// no renderer has to know about the depth. One instance serves every frame, and its buffers only grow, so that a frame
 /// allocates nothing.
 /// </summary>
-internal sealed class ChartSceneGraphics(ChartScene scene) : IGraphics, IMarkerSurface {
+internal sealed partial class ChartSceneGraphics(ChartScene scene) : IGraphics, IMarkerSurface {
   private enum Mode : byte { Solids, Wall, Beside, Front }
 
   private enum Kind : byte { Prism, Cylinder, Ribbon, Ellipse, Sphere, Cube, Polygon, Line, Text, Image }
