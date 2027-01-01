@@ -27,6 +27,12 @@ public partial class Chart {
   /// <summary>Raised when <see cref="SelectedPoints"/> changed.</summary>
   public event EventHandler? SelectionChanged;
 
+  /// <summary>Raises <see cref="DataPointClicked"/>.</summary>
+  protected virtual void OnDataPointClicked(ChartPointEventArgs e) => this.DataPointClicked?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="DataPointHovered"/>.</summary>
+  protected virtual void OnDataPointHovered(ChartPointEventArgs e) => this.DataPointHovered?.Invoke(this, e);
+
   /// <summary>The selected points, in no particular order.</summary>
   public IReadOnlyCollection<ChartPoint> SelectedPoints => (IReadOnlyCollection<ChartPoint>?)_selected ?? [];
 
@@ -87,7 +93,7 @@ public partial class Chart {
       return new() {
         ElementType = ChartHitTestElement.LegendItem,
         Series = item.Series,
-        SeriesIndex = item.Series is { } s ? this.Series.IndexOf(s) : -1,
+        SeriesIndex = item.Series is { } s ? this.IndexOf(s) : -1,
         PointIndex = item.PointIndex,
         DataPoint = item.Series is { } owner && item.PointIndex >= 0 ? owner.Points[item.PointIndex] : null,
         Object = item,
@@ -122,7 +128,7 @@ public partial class Chart {
               return new() {
                 ElementType = ChartHitTestElement.DataPointLabel,
                 Series = series,
-                SeriesIndex = this.Series.IndexOf(series),
+                SeriesIndex = this.IndexOf(series),
                 PointIndex = geometry.LabelPoints[i],
                 DataPoint = series.Points[geometry.LabelPoints[i]],
                 ChartArea = area,
@@ -194,7 +200,7 @@ public partial class Chart {
       return;
 
     if (series is not null)
-      this.DataPointHovered?.Invoke(this, new(series, hit.SeriesIndex, point, _pointer, MouseButtons.None));
+      this.OnDataPointHovered(new(series, hit.SeriesIndex, point, _pointer, MouseButtons.None));
 
     if (!this.EnableTooltips || this.GetToolTipText is not null)
       return;
@@ -260,7 +266,7 @@ public partial class Chart {
         this.ToggleLegendItem(item);
         return;
       case ChartHitTestElement.DataPoint or ChartHitTestElement.DataPointLabel when hit.Series is { } series:
-        this.DataPointClicked?.Invoke(this, new(series, hit.SeriesIndex, hit.PointIndex, new(e.X, e.Y), e.Button));
+        this.OnDataPointClicked(new(series, hit.SeriesIndex, hit.PointIndex, new(e.X, e.Y), e.Button));
         if (e.Button == MouseButtons.Left)
           this.Select(series, hit.PointIndex, (e.Modifiers & KeyModifiers.Control) != 0);
         return;
@@ -363,6 +369,8 @@ public partial class Chart {
     var point = series.Points.Items[index];
     if (point.ShownLabel is { } label)
       return this.Expand(label, series, index, percent);
+    if (this.DataLabelsShowNames && point.AxisLabel is { Length: > 0 } name)
+      return name;
 
     return FormatNumber(point.Y, point.LabelFormat);
   }

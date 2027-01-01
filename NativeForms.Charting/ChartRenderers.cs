@@ -4,7 +4,7 @@ namespace Hawkynt.NativeForms.Charting;
 
 /// <summary>
 /// The renderer of every <see cref="ChartType"/>: the built-in ones by a switch, more by
-/// <see cref="Register"/>. No reflection: a renderer is an instance someone constructed.
+/// <see cref="Register(ChartRenderer)"/>. No reflection: a renderer is an instance someone constructed.
 /// </summary>
 public static class ChartRenderers {
   private static readonly Dictionary<ChartType, ChartRenderer> _registered = [];
@@ -15,6 +15,13 @@ public static class ChartRenderers {
     ArgumentNullException.ThrowIfNull(renderer);
     lock (_lock)
       _registered[renderer.ChartType] = renderer;
+  }
+
+  /// <summary>Makes <paramref name="renderer"/> draw <paramref name="type"/>, whichever type it names itself.</summary>
+  public static void Register(ChartType type, ChartRenderer renderer) {
+    ArgumentNullException.ThrowIfNull(renderer);
+    lock (_lock)
+      _registered[type] = renderer;
   }
 
   /// <summary>Removes a registered renderer, so the built-in one draws its type again.</summary>
@@ -30,7 +37,7 @@ public static class ChartRenderers {
         if (_registered.TryGetValue(type, out var registered))
           return registered;
 
-    return BuiltIn(type) ?? LineRenderer.Line;
+    return BuiltInOrLine(type);
   }
 
   /// <summary>Whether a renderer, built in or registered, draws <paramref name="type"/>.</summary>
@@ -41,6 +48,9 @@ public static class ChartRenderers {
 
     return BuiltIn(type) is not null;
   }
+
+  /// <summary>The toolkit's own renderer of <paramref name="type"/>, whatever is registered.</summary>
+  internal static ChartRenderer BuiltInOrLine(ChartType type) => BuiltIn(type) ?? LineRenderer.Line;
 
   private static ChartRenderer? BuiltIn(ChartType type) => type switch {
     ChartType.Line => LineRenderer.Line,

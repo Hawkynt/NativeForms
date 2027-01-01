@@ -403,7 +403,7 @@ public sealed class PieRenderer : ChartRenderer {
       return new() {
         ElementType = ChartHitTestElement.DataPoint,
         Series = series,
-        SeriesIndex = context.Chart!.Series.IndexOf(series),
+        SeriesIndex = context.Chart!.IndexOf(series),
         PointIndex = pointIndex,
         DataPoint = series.Points[pointIndex],
         ChartArea = context.Area,

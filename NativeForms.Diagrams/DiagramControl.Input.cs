@@ -112,13 +112,32 @@ public partial class DiagramControl {
     if (!layout.Plot.Contains(location) || layout.LegendBounds.Contains(location))
       return null;
 
+    if (layout.Hits is { } hits) {
+      var at = this.BeforeZoom(layout, location);
+      foreach (var (element, box) in hits)
+        if (box.Contains(at))
+          return element;
+    }
+
     var view = this.CurrentView(layout);
     return layout.Scene.HitTest(view.ToScene(location), this.Scale(4) / view.Scale);
   }
 
+  /// <summary>Where a point of the control is at a zoom of 1.</summary>
+  private PointF BeforeZoom(LayoutState layout, Point at)
+    => new((at.X - layout.Plot.X - _pan.X) / this.ZoomLevel + layout.Plot.X, (at.Y - layout.Plot.Y - _pan.Y) / this.ZoomLevel + layout.Plot.Y);
+
   /// <summary>What an element covers in the control.</summary>
   internal Rectangle HitBounds(DiagramElement element) {
     this.EnsureLayout(null);
+    if (_layout!.Hits is { } hits)
+      foreach (var (hit, box) in hits)
+        if (ReferenceEquals(hit, element))
+          return Rectangle.Round(new RectangleF(
+              (box.X - _layout.Plot.X) * this.ZoomLevel + _layout.Plot.X + _pan.X,
+              (box.Y - _layout.Plot.Y) * this.ZoomLevel + _layout.Plot.Y + _pan.Y,
+              box.Width * this.ZoomLevel, box.Height * this.ZoomLevel));
+
     var bounds = _layout!.Scene.BoundsOf(element);
     return bounds.IsEmpty ? Rectangle.Empty : this.CurrentView(_layout).ToDevice(bounds);
   }

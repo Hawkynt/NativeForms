@@ -115,6 +115,8 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 | `ColorPalette` | `ChartColorPalette` | `Theme` | The colours series take in turn: `Theme` derives them from the accent (pure colours in high contrast); the WinForms palettes (`BrightPastel`, `Bright`, `Pastel`, `Excel`, `Berry`, …) and `Custom` with `CustomColors`. |
 | `ShowLegend` | `bool` | `true` | Whether the implicit legend shows while `Legends` is empty. |
 | `ShowDataLabels` / `DataLabelPosition` | `bool` / `ChartDataLabelPosition` | `false` / `Top` | Value labels on every point (a series' `IsValueShownAsLabel` does it for one). |
+| `DataLabelsShowNames` | `bool` | `false` | Value labels show a point's `AxisLabel` where it has one. |
+| `TitleFont` / `TitleColor`, `SubtitleFont` / `SubtitleColor` | `Font?` / `Color` | `null` / `Empty` | Look of the two headings; unset, the title is the chart's font larger and bold in the theme's text colour, the subtitle the chart's font in the muted one. |
 | `EnableTooltips` | `bool` | `true` | Hover tips: the point's `ToolTip`, or series, X and value. |
 | `SelectionMode` | `ChartSelectionMode` | `None` | `Single`, `Multiple` or `Series`: clicking selects points. |
 | `EnableCrosshair` | `bool` | `false` | A crosshair follows the pointer over the plot. |
@@ -314,3 +316,21 @@ instead prints what its own handlers draw.
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and
 code and swaps the DataVisualization package for `Hawkynt.NativeForms.Charting`.
+
+## Differences from FrameworkExtensions
+
+The importer converts `SimpleChart` and `AdvancedChart` of `FrameworkExtensions.System.Windows.Forms` to this control and
+swaps the package. Every public member compiles after the import:
+
+| FrameworkExtensions | NativeForms |
+|---|---|
+| `SimpleChart`, `AdvancedChart` | `Chart`, with the original's size, grid and labels written out |
+| `AdvancedChartType`, `ChartDataSeries`, `ChartDataPoint`, `AdvancedMarkerStyle`, `ChartLegendPosition` | `ChartType`, `ChartSeries`, `ChartPoint`, `ChartMarkerStyle`, `ChartDocking` |
+| `ChartPoint.Label` | `AxisLabel` |
+| `AddSeries(name, type)`, `Clear()`, `Refresh()` | `AddTypedSeries(name, type)`, `Series.Clear()`, `Redraw()` |
+| `GanttTasks`, `OHLCData`, `HierarchicalData` and the other collections of the control | the same names, extension members of `Hawkynt.NativeForms.Charting.WinForms`; new code adds the points (`GanttTask`, …) to a series |
+| `ChartRenderer`, `ChartRenderContext` of an own renderer | `GraphicsChartRenderer`, `GraphicsChartRenderContext`: the same members over a GDI+ `Graphics` |
+| `ToImage`, `SaveAsImage` | extension members of `Hawkynt.NativeForms.WinForms` for every owner-drawn control |
+| `NeckWidth`, `BullishColor` and the other settings of a built-in renderer | none: the assignment goes and is listed in the report |
+
+Names go by the type they are bound to: a `LegendItem` of DataVisualization or a `ChartSeries` of the project stays its own.

@@ -188,3 +188,17 @@ control centres the picture and makes it smaller until it fits. One that does is
 - Circle packing and the circles of a Venn diagram are the same source as in the chart package, compiled into both;
   neither package needs the other.
 - The network compares all pairs of nodes; a thousand nodes take a noticeable moment.
+
+## Differences from FrameworkExtensions
+
+The importer converts `DiagramControl` of `FrameworkExtensions.System.Windows.Forms` to this control and swaps the package.
+Types and members keep their names, except:
+
+| FrameworkExtensions | NativeForms |
+|---|---|
+| `NetworkData.Nodes`, `.Edges` | `Nodes`, `Edges` |
+| `DiagramNodeShape.Custom` | `Actor`: the original draws a person there |
+| `node.Fields = list` and the other lists of the data | `node.FieldList = list`, an extension member; adding to `Fields` works as before |
+| `DiagramRenderer`, `DiagramRenderContext` of an own renderer | `GraphicsDiagramRenderer`, `GraphicsDiagramRenderContext` of `Hawkynt.NativeForms.Diagrams.WinForms`: the same members over a GDI+ `Graphics` |
+| `ToImage`, `SaveAsImage` | extension members of `Hawkynt.NativeForms.WinForms` for every owner-drawn control |
+| `NodeWidth`, `LevelSpacing` and the other sizes of a built-in renderer | none: the assignment goes and is listed in the report |

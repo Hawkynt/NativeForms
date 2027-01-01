@@ -49,7 +49,7 @@ internal static class ImportDiagnostics {
       IReadOnlySet<string>? unparsedBefore = null, IReadOnlyCollection<string>? referenced = null, IReadOnlyDictionary<string, List<string>>? drawing = null, bool implicitUsings = false,
       GeneratorInputs? generated = null, IReadOnlyList<MetadataReference>? ports = null,
       CSharpParseOptions? options = null) {
-    MetadataReference[] references = [.. platform, Toolkit, Compat, ChartingReference, .. ports ?? []];
+    MetadataReference[] references = [.. platform, Toolkit, Compat, .. (ports ?? []).Contains(FrameworkControls.References[0]) ? [] : new[] { ChartingReference }, .. ports ?? []];
     // The converted projects this one references, so their types are not taken for missing ones.
     if (referenced is { Count: > 0 })
       references = [.. references, CSharpCompilation.Create(WinFormsConverter.ReferencedProjects,
@@ -283,7 +283,8 @@ internal static class ImportDiagnostics {
     }
   }
 
-  private static bool IsPackage(string? assembly) => assembly is Package or CompatPackage or WinFormsMapping.ChartingPackage || WinFormsPort.Find(assembly) is not null;
+  private static bool IsPackage(string? assembly) => assembly is Package or CompatPackage or WinFormsMapping.ChartingPackage or FrameworkControls.ChartingCompat or FrameworkControls.Diagrams
+    or FrameworkControls.DiagramsCompat || WinFormsPort.Find(assembly) is not null;
 
   private static bool NativeMemberFailure(SemanticModel model, SyntaxNode node, string id) {
     if (id == "CS0103" && node.Parent is AssignmentExpressionSyntax add && add.IsKind(SyntaxKind.AddAssignmentExpression)

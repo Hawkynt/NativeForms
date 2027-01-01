@@ -33,7 +33,7 @@ the designer and the probes are applications and target the newest .NET only.
 | Package                              | Target frameworks                                                                 | Runs on                                                                 |
 | ------------------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `Hawkynt.NativeForms` (core), `.Flags` | net11.0 – net5.0, netcoreapp3.1, netstandard2.1, netstandard2.0, net47, net45    | .NET Framework 4.5+, .NET Core 3.1, .NET 5 – 11, any .NET Standard 2.0 host |
-| `.WinForms`, `.Charting`, `.Diagrams`, `.FastColoredTextBox` | the same                                               | the same; painting and charts need a backend below                      |
+| `.WinForms`, `.Charting`, `.Diagrams`, `.Charting.WinForms`, `.Diagrams.WinForms`, `.FastColoredTextBox` | the same                                               | the same; painting and charts need a backend below                      |
 | `Hawkynt.NativeForms.Backends.Windows` | the same                                                                        | Windows: .NET Framework 4.5+ and .NET Core 3.1 / .NET 5+                |
 | `Hawkynt.NativeForms.Backends.Gtk`     | the same                                                                        | Linux (GTK 3): .NET Core 3.1 / .NET 5+, and Mono for the .NET Framework assets |
 | `Hawkynt.NativeForms.Backends.MacOS`   | the same without .NET Framework                                                 | macOS: .NET Core 3.1 / .NET 5+ — no .NET Framework runs on macOS        |

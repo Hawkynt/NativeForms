@@ -173,7 +173,7 @@ public sealed class ScatterRenderer : ChartRenderer {
     return best is null ? null : new() {
       ElementType = ChartHitTestElement.DataPoint,
       Series = best,
-      SeriesIndex = context.Chart!.Series.IndexOf(best),
+      SeriesIndex = context.Chart!.IndexOf(best),
       PointIndex = bestPoint,
       DataPoint = best.Points[bestPoint],
       ChartArea = context.Area,

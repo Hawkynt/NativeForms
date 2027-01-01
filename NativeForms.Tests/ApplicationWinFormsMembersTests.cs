@@ -12,11 +12,14 @@ namespace Hawkynt.NativeForms.Tests;
 [TestFixture]
 [NonParallelizable]
 internal sealed class ApplicationWinFormsMembersTests {
+  // The suite runs once per target framework, side by side: each process has data folders of its own to create and delete.
+  private static readonly string _Company = $"Acme {Process.GetCurrentProcess().Id.ToString(CultureInfo.InvariantCulture)}";
+
   private string? _home;
 
   [SetUp]
   public void Names() {
-    Application.CompanyName = "Acme";
+    Application.CompanyName = _Company;
     Application.ProductName = "Rocket";
     Application.ProductVersion = "1.2.3";
   }
@@ -36,20 +39,20 @@ internal sealed class ApplicationWinFormsMembersTests {
   public void The_data_paths_are_the_folders_under_company_product_and_version_and_exist() {
     var user = Application.UserAppDataPath;
     var local = Application.LocalUserAppDataPath;
-    _home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Acme");
+    _home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), _Company);
 
     Assert.Multiple(() => {
-      Assert.That(user, Is.EqualTo(Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Acme", "Rocket", "1.2.3")));
-      Assert.That(local, Is.EqualTo(Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Acme", "Rocket", "1.2.3")));
+      Assert.That(user, Is.EqualTo(Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), _Company, "Rocket", "1.2.3")));
+      Assert.That(local, Is.EqualTo(Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), _Company, "Rocket", "1.2.3")));
       Assert.That(Directory.Exists(user) && Directory.Exists(local), Is.True);
     });
 
-    var localHome = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Acme");
+    var localHome = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), _Company);
     if (localHome != _home && Directory.Exists(localHome))
       Directory.Delete(localHome, recursive: true);
 
     // The shared folder is the machine's (/usr/share on Linux and macOS): a user may not create in it, and the exception says so.
-    var commonHome = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Acme");
+    var commonHome = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), _Company);
     var existed = Directory.Exists(commonHome);
     try {
       Assert.That(Application.CommonAppDataPath, Is.EqualTo(Path.Join(commonHome, "Rocket", "1.2.3")));

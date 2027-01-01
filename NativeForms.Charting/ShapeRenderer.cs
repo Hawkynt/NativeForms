@@ -40,7 +40,7 @@ public abstract class ShapeRenderer : ChartRenderer {
     return new() {
       ElementType = ChartHitTestElement.DataPoint,
       Series = series,
-      SeriesIndex = context.Chart!.Series.IndexOf(series),
+      SeriesIndex = context.Chart!.IndexOf(series),
       PointIndex = point,
       DataPoint = series.Points[point],
       ChartArea = context.Area,

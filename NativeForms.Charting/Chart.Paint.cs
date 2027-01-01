@@ -61,9 +61,9 @@ public partial class Chart {
 
   private void PaintTitles(IGraphics g, ITheme theme) {
     if (!_titleBounds.IsEmpty)
-      g.DrawText(this.Title, this.TitleFont, theme.ControlText, _titleBounds, ContentAlignment.MiddleCenter, TextTrimming.Ellipsis);
+      g.DrawText(this.Title, this.EffectiveTitleFont, this.TitleColor.IsEmpty ? theme.ControlText : this.TitleColor, _titleBounds, ContentAlignment.MiddleCenter, TextTrimming.Ellipsis);
     if (!_subtitleBounds.IsEmpty)
-      g.DrawText(this.Subtitle, this.Font, theme.DisabledText, _subtitleBounds, ContentAlignment.MiddleCenter, TextTrimming.Ellipsis);
+      g.DrawText(this.Subtitle, this.SubtitleFont ?? this.Font, this.SubtitleColor.IsEmpty ? theme.DisabledText : this.SubtitleColor, _subtitleBounds, ContentAlignment.MiddleCenter, TextTrimming.Ellipsis);
 
     if (_titles is null)
       return;
@@ -125,7 +125,8 @@ public partial class Chart {
       // Handlers draw outside the clip, as over the room above a bar.
       this.RaiseSeriesPaint(this.PrePaint, g, context, context.Groups[i]);
       g.PushClip(reach);
-      context.Use(i).Render(context, data);
+      var renderer = context.Use(i);
+      renderer.Render(context, renderer.AnimatesItself ? g : data);
       g.PopClip();
       this.RaiseSeriesPaint(this.PostPaint, g, context, context.Groups[i]);
     }

@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Charting.WinForms" />
   </ItemGroup>
 
   <ItemGroup>

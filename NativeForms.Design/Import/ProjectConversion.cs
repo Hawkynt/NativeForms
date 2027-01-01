@@ -24,6 +24,7 @@ internal sealed partial class ProjectConversion {
   private bool _usesCompat;
   private bool _usesCharting;
   private readonly List<WinFormsPort> _ports = [];
+  private IReadOnlyList<string>? _frameworkPackages;
   private bool _netFramework;
   private bool _formsUsing;
 
@@ -169,6 +170,13 @@ internal sealed partial class ProjectConversion {
           this.Remove(chart, "Replaced by the NativeForms charting package.");
         this.AddToolkitPackage(WinFormsMapping.ChartingPackage);
       }
+    }
+    if (_frameworkPackages is not null) {
+      foreach (var reference in _xml.Descendants().Concat(_items.Elements()).Where(e => e.Name.LocalName is "PackageReference" or "Reference"
+                   && Include(e).Split(',')[0].Trim().Equals(FrameworkControls.SourcePackage, StringComparison.OrdinalIgnoreCase)).ToList())
+        this.Swap(reference, "Replaced by the NativeForms chart and diagram packages. Its extension methods for WinForms controls have no counterpart; where the code calls one, the call is listed.");
+      foreach (var package in _frameworkPackages)
+        this.AddToolkitPackage(package);
     }
     foreach (var port in _ports)
       this.AddToolkitPackage(port.Package);

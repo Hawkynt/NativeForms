@@ -18,6 +18,9 @@ public sealed record WinFormsConversionResult(IReadOnlyDictionary<string, string
 
   /// <summary>Whether a converted file uses a DataVisualization chart, so the project needs a reference to <see cref="WinFormsMapping.ChartingPackage"/>.</summary>
   public bool UsesCharting { get; init; }
+
+  /// <summary>The packages the converted FrameworkExtensions charts and diagrams need (#557), or <see langword="null"/> where the project has none.</summary>
+  internal IReadOnlyList<string>? FrameworkPackages { get; init; }
 }
 
 /// <summary>Converts C# source in memory. Uses reference assemblies as metadata without running project code.</summary>
@@ -108,6 +111,16 @@ public static class WinFormsConverter {
     // A suite imported as source keeps its own types, here and in the projects that reference it (#1018).
     var declared = WinFormsThirdParty.Declared(sources.Where(s => s.Key.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).Select(s => s.Value).Concat(referenced), cancellationToken);
     WinFormsThirdParty.ReportOwn(project, mapping, declared, report);
+    var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report).ToList();
+    var assumed = CSharpSyntaxTree.ParseText("global using System; global using System.Drawing; global using System.Windows.Forms;"
+      + (implicitUsings ? ImportDiagnostics.SdkImplicitUsings.Replace("global using global::System;", "", StringComparison.Ordinal) : ""));
+    // Its charts and diagrams get the toolkit's names first; from here on the code binds against those.
+    var framework = FrameworkControls.AreUsed(declared, sources.Values.Concat(referenced));
+    if (framework) {
+      var converted = FrameworkControls.Convert(sources, referenced, references, assumed, options, report, cancellationToken);
+      sources = converted.Files;
+      referenced = [.. converted.Referenced, converted.Declarations];
+    }
     // A suite the toolkit ports: its public API stands in for the package, so the code binds like that of a referenced project (#755).
     var ports = WinFormsPort.Used(mapping, declared, [.. sources.Values, .. referenced]);
     if (ports.Count > 0) {
@@ -180,13 +193,10 @@ public static class WinFormsConverter {
 
     var removedBars = files.Select(f => (f.Key, Bars: WinFormsRewriter.RemovedBarsOf(f.Value, options))).Where(f => f.Bars.Count > 0).ToDictionary(f => f.Key, f => f.Bars, ProjectImporter.Paths);
     var legacyCompat = WinFormsLegacy.Apply(files, report, keeps, formsUsing, cancellationToken, options);
-    var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report).ToList();
     var lateBound = files.Values.Any(ComparesLateBound);
     if (lateBound)
       references.Add(ImportDiagnostics.Compat);
     var trees = files.Select(f => CSharpSyntaxTree.ParseText(f.Value, options, f.Key, cancellationToken: cancellationToken)).ToArray();
-    var assumed = CSharpSyntaxTree.ParseText("global using System; global using System.Drawing; global using System.Windows.Forms;"
-      + (implicitUsings ? ImportDiagnostics.SdkImplicitUsings.Replace("global using global::System;", "", StringComparison.Ordinal) : ""));
     if (referenced.Count > 0)
       references.Add(CSharpCompilation.Create(ReferencedProjects,
         [.. referenced.Select(code => CSharpSyntaxTree.ParseText(code, cancellationToken: cancellationToken)), assumed],
@@ -229,7 +239,8 @@ public static class WinFormsConverter {
 
     var unparsed = sources.Where(s => CSharpSyntaxTree.ParseText(s.Value, options, cancellationToken: cancellationToken).GetDiagnostics(cancellationToken).Any(d => d.Severity == DiagnosticSeverity.Error))
       .Select(s => s.Key).ToHashSet(ProjectImporter.Paths);
-    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted, drawing, implicitUsings, generated, [.. ports.Select(p => p.Reference)], options);
+    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted, drawing, implicitUsings, generated,
+      [.. ports.Select(p => p.Reference), .. framework ? FrameworkControls.References : []], options);
     // A method kept whole: what the conversion did inside it no longer happens.
     foreach (var (file, methods) in drawingItems)
       foreach (var (method, items) in methods)
@@ -237,7 +248,10 @@ public static class WinFormsConverter {
           report.Remove(items);
     // Converted drawing needs the package only where it is compiled, not where it ended up kept under #if.
     usesCompat |= files.Values.Any(UsesDrawingShim);
-    return new(files, forms, report) { UsesCompat = usesCompat, UsesSuites = suites, UsesCharting = charting, Ports = ports };
+    var packages = framework ? FrameworkControls.PackagesUsed(files.Values) : null;
+    return new(files, forms, report) {
+      UsesCompat = usesCompat || framework && files.Values.Any(FrameworkControls.UsesCompat), UsesSuites = suites, UsesCharting = charting, Ports = ports, FrameworkPackages = packages,
+    };
 
     static SyntaxTree Declaration(string type) {
       var name = type.Replace("global::", "", StringComparison.Ordinal);
@@ -425,6 +439,7 @@ internal sealed partial class ProjectConversion {
     forms.AddRange(result.Forms);
     _usesCompat |= result.UsesCompat;
     _usesCharting |= result.UsesCharting;
+    _frameworkPackages = result.FrameworkPackages;
     foreach (var (file, converted) in result.Files) {
       var text = converted;
       if (_formResources.TryGetValue(file, out var resources) && resources.Localizable) {
