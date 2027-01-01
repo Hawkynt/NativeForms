@@ -182,9 +182,15 @@ public partial class TableLayoutPanel {
     }
 
     var (cells, widest, tallest, pinned) = (0L, 0, 0, 0);
+    var hasSharing = false;
     for (var i = 0; i < children; ++i) {
       if (!this.TakesPart(i))
         continue;
+
+      if (this.SharesItsCell(i, children)) {
+        hasSharing = true;
+        continue;
+      }
 
       var slot = this.GetSlot(this.Controls[i]);
       cells += (long)slot.ColumnSpan * slot.RowSpan;
@@ -234,6 +240,9 @@ public partial class TableLayoutPanel {
           columns = Math.Max(columnCount, columns);
         break;
     }
+
+    if (hasSharing)
+      this.PlaceSharing(children, columns, rows);
   }
 
   private bool TakesPart(int index) => this.Controls[index] is { IsLayoutExempt: false, IsVisibleLocal: true };

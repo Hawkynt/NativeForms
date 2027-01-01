@@ -1026,6 +1026,11 @@ strategy (may differ per platform; note exceptions inline).
       resizes that sibling within `MinSize`/`MinExtra`, `SplitPosition`, `SplitterMoving`/`SplitterMoved`
       (`SplitterEventArgs`, `SplitX`/`SplitY` changeable while moving), Escape cancels a drag, arrow keys after
       a click, the thickness kept across a dock change; WinForms' `Splitter` imports as it is (#454)
+- [x] `TableLayoutSplitter` (owner) — a bar in a cell of a `TableLayoutPanel` that drags the columns or rows beside it
+      (#1188, WPF's `GridSplitter`): percent tracks share anew and keep that ratio on a resize, other tracks change by the
+      distance; `ResizeDirection`, `ResizeBehavior`, `DragIncrement`, `KeyboardIncrement`, `SplitterMoved`; track limits
+      hold, Escape restores, the arrow keys move it; at the edge of a cell it lies over the content
+      (`TableLayoutSplitterTests`, both `CellLayout`s)
 - [x] `DockPanel` / `DockContent` (owner) — Visual-Studio-style docking manager: a lazy layout tree of
       splitter regions whose leaves are tab groups, a central document well, panes docked to any edge
       (tabbed + splittered), `Floating` panes in real top-level windows (secondary windows no longer
@@ -3626,6 +3631,7 @@ same commit. `—` = not applicable.
 | `TabControl` / `TabPage`                                                         | ✔     | ✔    | [controls/tabcontrol.md](controls/tabcontrol.md)                                                     |
 | `SplitContainer`                                                                 | ✔     | ✔    | [controls/splitcontainer.md](controls/splitcontainer.md)                                             |
 | `Splitter` (docked bar resizing its docked neighbour)                            | ✔     | ✔    | [controls/splitter.md](controls/splitter.md)                                                         |
+| `TableLayoutSplitter` (bar between the tracks of a table)                        | ✔     | ✔    | [controls/tablelayoutsplitter.md](controls/tablelayoutsplitter.md)                                   |
 | `Expander`                                                                       | ✔     | ✔    | [controls/expander.md](controls/expander.md)                                                         |
 | `Accordion` / `AccordionPane`                                                    | ✔     | ✔    | [controls/accordion.md](controls/accordion.md)                                                       |
 | `Ribbon` (tabs, groups, items + fields, group/tab flyouts, minimize-to-strip)    | ✔     | ✔    | [controls/ribbon.md](controls/ribbon.md)                                                             |
@@ -6151,7 +6157,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `WrapPanel` runs from the left; `Canvas.Right` and `Canvas.Bottom` keep their distance, `Panel.ZIndex` orders a `Canvas`
   - [x] `Grid.ShowGridLines`, the line of a `Border` and the bars of a `ScrollViewer`
   - [x] least and greatest sizes of tracks and `SharedSizeGroup` on `TableLayoutPanel` (`MinimumSize`, `MaximumSize`, `SharedSizeGroup`, `Control.IsSharedSizeScope`, #1187)
-  - [ ] `GridSplitter`, a splitter between the tracks of a table (#1188)
+  - [x] `GridSplitter`, a splitter between the tracks of a table (`TableLayoutSplitter`, #1188)
   - [x] `Viewbox`, a panel that scales its content (#1189)
 - [x] The controls of WPF (#482), specified in `docs/designer.md` ("WPF controls"), tested by `WpfControlImportTests`:
   - [x] `Menu`, `ContextMenu`, `ToolBar` and `StatusBar` with their items, access keys, shortcuts and handlers
