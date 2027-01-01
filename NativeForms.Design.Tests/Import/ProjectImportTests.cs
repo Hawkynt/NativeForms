@@ -395,7 +395,8 @@ internal sealed class ProjectImportTests {
     });
   }
 
-  [TestCase("1.0.0.692", true)]
+  [TestCase("1.0.0.693", true)]
+  [TestCase("1.0.0.692", false, Description = "the release of 2026-12-30, which has no switch")]
   [TestCase("1.0.0", false, Description = "no stamped version: the last released toolkit, which has no switch")]
   public async Task The_behaviour_file_follows_the_toolkit_the_importer_was_built_with(string built, bool written) {
     this.Write("Store.csproj", Sdk);

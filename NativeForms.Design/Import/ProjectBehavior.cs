@@ -4,7 +4,7 @@ internal sealed partial class ProjectConversion {
   private const string BehaviorFile = "WindowsFormsBehavior.cs";
 
   /// <summary>The last released toolkit without <c>Application.SetDefaultControlBehavior</c>.</summary>
-  private static readonly Version _withoutBehavior = new(1, 0, 0, 336);
+  private static readonly Version _withoutBehavior = new(1, 0, 0, 692);
 
   /// <summary>
   /// Asks for the event behaviour of Windows Forms (#1177). A module initializer runs before the first type of its
