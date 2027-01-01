@@ -2696,6 +2696,8 @@ Code that names the type of a control's collection gets the toolkit's (#1182): `
 `ObjectCollection` of the lists an `ObservableList<object>`, and the layout panel's style collections a `TableLayoutStyleCollection<T>`.
 The items of a `ListViewGroup` are a read-only view of the list's, of another type: passing them as `ListViewItemCollection`
 gives a report entry `ListViewGroup.Items` that says what to write instead (`IReadOnlyList<ListViewItem>` fits both).
+`Add` returns nothing in the toolkit: code that uses the position (or the `ListViewItem`) it returns in Windows Forms gets an
+entry that names `Add` and where to read the value instead.
 
 Designer attributes become the toolkit's, without reflection:
 

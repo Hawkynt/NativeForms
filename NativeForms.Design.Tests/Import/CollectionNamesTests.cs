@@ -114,4 +114,37 @@ internal sealed class CollectionNamesTests {
     }, referenceDirectory: WinFormsReference.Instance.Folder);
     Assert.That(result.Report.Items.Single(static i => i.Outcome == MigrationOutcome.NeedsAttention).Detail, Does.StartWith("It derives from ComponentModel.ObservableList"));
   }
+
+  [TestCase("ListBox.ObjectCollection c) { int i = c.Add(1); }", "ListBox.ObjectCollection")]
+  [TestCase("ListBox.ObjectCollection c) { var i = c.Add(1); }", "ListBox.ObjectCollection")]
+  [TestCase("ComboBox.ObjectCollection c) { if (c.Add(1) == 0) c.Clear(); }", "ComboBox.ObjectCollection")]
+  [TestCase("ListBox list) { list.SelectedIndex = list.Items.Add(1); }", "on the control itself")]
+  [TestCase("ListBox.ObjectCollection c) { System.Math.Abs(c.Add(1)); }", "as an argument")]
+  [TestCase("ListView.ColumnHeaderCollection c) { int i = c.Add(new ColumnHeader()); }", "columns")]
+  [TestCase("TableLayoutRowStyleCollection c) { int i = c.Add(new RowStyle()); }", "styles")]
+  public void Given_ThePositionAddReturns_When_Converted_Then_TheReportNamesAddAndWhereToReadIt(string code, string what) {
+    var entry = Attention(code);
+    Assert.Multiple(() => {
+      Assert.That(entry.Item, Does.EndWith(".Add"), what);
+      Assert.That(entry.Detail, Does.Contain("returns nothing").And.Contain("Count - 1").And.Contain("IndexOf").And.Not.Contain("void"), what);
+      Assert.That(entry.Line, Is.EqualTo(2), what);
+    });
+  }
+
+  [TestCase("ListView.ListViewItemCollection c) { ListViewItem i = c.Add(new ListViewItem()); }")]
+  [TestCase("ListView.ListViewItemCollection c) { c.Add(new ListViewItem()).Checked = true; }")]
+  public void Given_TheItemAddReturns_When_Converted_Then_TheReportNamesAdd(string code) {
+    var entry = Attention(code);
+    Assert.Multiple(() => {
+      Assert.That(entry.Item, Does.EndWith(".Add"));
+      Assert.That(entry.Detail, Does.Contain("returns nothing").And.Contain("the item itself").And.Not.Contain("Count - 1"));
+    });
+  }
+
+  [TestCase("ListBox.ObjectCollection c) { new System.Collections.Generic.List<int>().ForEach(n => c.Add(n)); int wrong = \"\"; }")]
+  public void Given_AnotherErrorBesideAnAdd_When_Converted_Then_ItKeepsItsOwnText(string code) => Assert.That(Attention(code).Item, Is.EqualTo("CS0029"));
+
+  private static MigrationItem Attention(string parameterAndBody)
+    => WinFormsConverter.Convert(new Dictionary<string, string> { ["Use.cs"] = "using System.Windows.Forms;\npublic static class Use { public static void Of(" + parameterAndBody + " }\n" }, referenceDirectory: WinFormsReference.Instance.Folder)
+      .Report.Items.Single(static i => i.Outcome == MigrationOutcome.NeedsAttention);
 }

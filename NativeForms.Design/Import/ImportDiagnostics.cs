@@ -144,6 +144,10 @@ internal static class ImportDiagnostics {
         report.Add(new(line.Path, line.StartLinePosition.Line + 1, GroupItemsName, MigrationOutcome.NeedsAttention, view));
         continue;
       }
+      if (AddedResult(error, compilation, token) is var (add, instead)) {
+        report.Add(new(line.Path, line.StartLinePosition.Line + 1, add, MigrationOutcome.NeedsAttention, instead));
+        continue;
+      }
       report.Add(new(line.Path, line.StartLinePosition.Line + 1, error.Id, MigrationOutcome.NeedsAttention,
         (fault ? "The converter left code that does not parse; this is a converter fault, please report it with the original file. " : "Check after restoring the project. ") + message));
     }
@@ -162,6 +166,32 @@ internal static class ImportDiagnostics {
         ? "The items of a ListViewGroup are a read-only view of the list's items, not a list of their own, so they do not fit a ListViewItemCollection. "
           + "Take IReadOnlyList<ListViewItem> where the code only reads, which fits both; to add an item to the group, set its Group and add it to the list's Items."
         : null;
+
+  /// <summary>
+  /// What to do where code uses the result of a collection's <c>Add</c> (#1182): in Windows Forms it is the position of
+  /// the new entry, or the new item of a list view; the toolkit's lists return nothing.
+  /// </summary>
+  /// <returns>The member and the report's text, or <see langword="null"/> for another error.</returns>
+  private static (string Member, string Detail)? AddedResult(Diagnostic error, Compilation compilation, CancellationToken token) {
+    if (error.Id is not ("CS0019" or "CS0023" or "CS0029" or "CS0815" or "CS1503"))
+      return null;
+    var tree = error.Location.SourceTree!;
+    var node = tree.GetRoot(token).FindNode(error.Location.SourceSpan, getInnermostNodeForTie: true);
+    SemanticModel? model = null;
+    foreach (var call in node.DescendantNodesAndSelf(static n => n is not AnonymousFunctionExpressionSyntax).OfType<InvocationExpressionSyntax>()) {
+      if (call.Parent is ExpressionStatementSyntax || call.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Add" })
+        continue;
+      model ??= compilation.GetSemanticModel(tree);
+      if (model.GetSymbolInfo(call, token).Symbol is not IMethodSymbol { ReturnsVoid: true, ContainingType: { Name: "ObservableList" or "TableLayoutStyleCollection", TypeArguments: [var entry] } list }
+          || !list.ContainingNamespace.ToDisplayString().StartsWith("Hawkynt.NativeForms", StringComparison.Ordinal))
+        continue;
+      return ($"{list.Name}<{entry.Name}>.Add", "Add returns nothing. " + (entry.Name == "ListViewItem"
+        ? "In Windows Forms it returns the new item: create the item in a variable first, add it, and go on with the item itself."
+        : "In Windows Forms it returns the position of the new entry: read it after the call, as Count - 1, or with IndexOf where the list is sorted."));
+    }
+
+    return null;
+  }
 
   /// <summary>
   /// Keeps each class that derives from a toolkit type nothing can derive from (<see cref="SealedTypes"/>) under

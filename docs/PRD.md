@@ -6018,7 +6018,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       out instead of a bare compiler error; a type sealed without a decision fails the tests (#1175, `SealedTypesTests`).
 - [x] Collection types named in code (parameters, fields, return types, casts; C# and Visual Basic) become the type of the
       toolkit's property: items, columns and groups of a list view, the lists' `ObjectCollection`, `DomainUpDown` items and
-      the layout panel's styles; calls on them are translated as on the control (#1182, `CollectionNamesTests`).
+      the layout panel's styles; calls on them are translated as on the control, a use of what
+      `Add` returned is reported by name (#1182, `CollectionNamesTests`).
 - [x] Designer attributes (#472): `[Category]`, `[Browsable]`, `[DefaultValue]`, `[DefaultEvent]`,
       `[ToolboxItem(false)]`, `[DesignerSerializationVisibility(Hidden)]` become the toolkit's `Designer*`
       attributes, `[Description]` the member's `<summary>`; `[DefaultProperty]`, `[ToolboxBitmap]` and the
