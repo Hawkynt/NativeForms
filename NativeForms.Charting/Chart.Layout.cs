@@ -107,7 +107,7 @@ public partial class Chart {
     this.LayoutAnnotations();
   }
 
-  private static bool AllAtZero(ChartSeries series) {
+  internal static bool AllAtZero(ChartSeries series) {
     foreach (var point in series.Points.Items)
       if (point.XValue != 0)
         return false;

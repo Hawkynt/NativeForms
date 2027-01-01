@@ -91,12 +91,14 @@ Shapes and labels follow `ChartSeries.Options`:
 |---|---|
 | `PointWidth`, `PixelPointWidth`, `MinPixelPointWidth`, `MaxPixelPointWidth`, `DrawSideBySide`, `StackedGroupName`, `DrawingStyle` | Width and shading (`Cylinder`, `Emboss`, `LightToDark`, `Wedge`) of bars; bars behind each other; stacks beside each other. |
 | `LabelPlacement` | Where value labels stand: around a point, inside a lying bar. |
+| `SolidFill` | Areas, ranges, radars and bubbles in the full colour of the series instead of a translucent one. |
 | `LineTension`, `ShowMarkerLines` | How far a spline swings; lines from the points of an area down to its base. |
 | `PieStartAngle`, `PieDrawingStyle`, `PieLabelStyle`, `PieLineColor`, `LabelsRadialLineSize`, `LabelsHorizontalLineSize`, `Exploded`, `HoleRatio` | Turn, shading, labels beside the pie, slices pulled out, the hole of a donut. |
 | `CollectedThreshold`, `CollectedLabel`, `CollectedLegendText`, `CollectedColor`, `CollectedToolTip`, `CollectedSliceExploded` | Small slices drawn as one. |
 | `BubbleMaxSize`, `BubbleMinSize`, `BubbleScaleMin`, `BubbleScaleMax`, `BubbleUseSizeForLabel` | How large bubbles are. |
-| `RadarDrawingStyle`, `RoundWeb` | A radar's series as area, line or markers; round rings. |
+| `RadarDrawingStyle`, `RoundWeb`, `CircularLabelsStyle` | The series of a radar as area, line or markers, of a polar chart as line or markers; round or straight rings; names level, along the circle or along the spokes. |
 | `BoxPlotSeries`, `BoxPlotPercentile`, `BoxPlotWhiskerPercentile`, `ShowAverage`, `ShowMedian`, `ShowUnusualValues` | Boxes worked out from other series, and what they show. |
+| `ErrorBarSeries`, `ErrorBarType`, `ErrorBarAmount`, `ErrorBarStyle`, `ErrorBarCenterMarkerStyle`, `ErrorBarCenterLine` | Whose values error bars stand on, how long they are (`FixedValue`, `Percentage`, `StandardDeviation`, `StandardError`), which half shows, and what marks the value. |
 
 A point has `DrawingStyle`, `LabelPlacement`, `PieLabelStyle` and `Exploded` of its own.
 
@@ -147,7 +149,7 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 ### Chart types
 
 Each type is drawn by a `ChartRenderer`; `ChartRenderers.Register` replaces one or adds your own for a
-type, statically and without reflection. The basic types are `Line`, `Spline`, `Step`, `Area`, `StepArea`,
+type, statically and without reflection. The basic types are `Line`, `Spline`, `Step`, `Area`, `SplineArea`, `StepArea`,
 `StackedArea`, `StackedArea100`, `Column`, `Bar`, `StackedColumn`, `StackedBar`, `StackedColumn100`,
 `StackedBar100`, `Pie`, `Donut`, `Scatter`, `Bubble`, `Candlestick` and `OHLC`. A renderer computes its
 geometry in `Layout` (once per change of data, size or theme) into reusable buffers, and `Render` only
@@ -164,13 +166,15 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `Dumbbell` | One row per category, the dots of all series joined from lowest to highest. | |
 | `Bullet` | A bar against a target over bands of ranges; without ranges no bands. | value, target, end of each range… |
 | `Radar` | A polygon per series over one spoke per category. | |
+| `Polar` | Points by angle (X, clockwise from the top) and distance, joined by an open line. The range of the category axis is the whole circle, 0 to 360 by default, its `Crossing` the direction of 0, its `Interval` the step of the spokes. | |
 | `PolarArea`, `Nightingale` | Slices of equal angle: the radius or the area follows the value. | |
 | `RangePlot` | A capped line per point with a dot at an optional middle. | low, high, middle |
+| `RangeColumn`, `RangeBar` | Bars from one value to another, upright or lying; several points may share a category. | from, to |
 | `SmallMultiples` | A panel with a line per series, all on one scale, headed by the series' name. | |
 | **Trend** | | |
 | `StreamGraph` | Smooth bands stacked around a middle line; the band's width is the value, so the value axis is hidden. | |
 | `Sparkline` | A bare line per series, each in its own row and scale, with a dot (and on request the value) at its end. | |
-| `RangeArea` | The band between two values, with a line at an optional middle. | low, high, middle |
+| `RangeArea`, `SplineRange` | The band between two values, with a line at an optional middle; `SplineRange` in curves. | low, high, middle |
 | `BumpArea` | A band per series at its rank, rank 1 on top. | rank, optional width |
 | `Barcode` | A stripe at each X value, the stronger the higher the value; a row per series. | |
 | **Part to whole** | | |
@@ -190,6 +194,7 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `Cumulative` | The running share of the total in steps, 0 to 100 %. | |
 | `PopulationPyramid` | Two series back to back, amounts without a sign. | |
 | `OneDimensionalHeatmap` | A row of shaded cells per series with a key. | |
+| `ErrorBar` | How far each value may be off: a line with caps between two bounds. `Options.ErrorBarSeries` takes values, places and axes from another series, `ErrorBarType` works out the bounds. | value, lower, upper |
 | **Correlation** | | |
 | `CategoricalScatter`, `ConnectedScatter` | Markers over categories, or joined in point order with arrows. | |
 | `QuadrantChart` | A scatter chart in quarters named by `Options.QuadrantNames`, meeting at `Options.CenterX`/`CenterY`. | |
@@ -218,6 +223,7 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | **Prices** | | |
 | `Waterfall` | Changes, each from where the last one ended; a `new ChartTotal(name)` stands from zero to the sum so far. | |
 | `Kagi`, `Renko`, `PointFigure` | The moves of a price without its time, in steps of `Options.BoxSize`, turning after `Options.ReversalAmount`. | price, or high, low, open, close |
+| `ThreeLineBreak` | A line for every new high or low, without the time; it turns once the price breaks the last `Options.LinesInBreak` lines, 3 by default. | price, or high, low, open, close |
 | **Special forms** | | |
 | `Funnel`, `Pyramid` | Stages as wide, or as high, as their values. | |
 | `Gauge`, `CircularGauge` | A dial per point from the `Minimum` to the `Maximum` of the value axis, 0 to 100 by default; the axis' `StripLines` are its zones. | |
@@ -245,12 +251,19 @@ series.Points.Add(new ChartNode("photos", "Photos", 74, parentId: "media"));
 Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Columns`, `UnitValue`,
 `TreemapLayout`, `Bands`, `LowColor`, `CenterX`, `CenterY`,
 `QuadrantNames`, `Levels`, `Period`, `Turns`, `ShowToday`,
-`BoxSize`, `ReversalAmount`, `MinFontSize`, `MaxFontSize`, and for the look of single types:
+`BoxSize`, `ReversalAmount`, `LinesInBreak`, `UsedYValue` (which value is the price), `MinFontSize`, `MaxFontSize`, and for the look of single types:
 
 | Option | Types | Meaning |
 |---|---|---|
-| `RisingColor`, `FallingColor` | `Candlestick`, `OHLC`, `Waterfall`, `Kagi`, `Renko`, `PointFigure` | The colours of the ways up and down; without them those of `FinancialRenderer`, for all charts. |
+| `RisingColor`, `FallingColor` | `Candlestick`, `OHLC`, `Waterfall`, `Kagi`, `Renko`, `PointFigure`, `ThreeLineBreak` | The colours of the ways up and down; without them those of `FinancialRenderer`, for all charts. With a `RisingColor` alone, falling prices take the `Color` of the series. |
 | `NeckWidth`, `NeckHeight` | `Funnel` | A neck as a share of the plot; the stages narrow to it instead of to the next stage. |
+| `StageLayout`, `StageGap`, `MinStageHeight` | `Funnel`, `Pyramid` | `Height`: stages as high as their values in a funnel that narrows evenly to its neck, or a pyramid from its base up; `Width`: a funnel as wide as its values at the ends of the stages; the space between and the least height, in percent. |
+| `WeighsBySurface` | `Pyramid` | Layers weighed by the surface, with `StageLayout.Height`. |
+| `StageLabelStyle`, `StageLabelsLeft`, `StageLabelAlignment` | `Funnel`, `Pyramid` | With a `StageLayout`: labels in the stages (top, middle, bottom), beside them, or in a column joined by lines (`PieLineColor`), right or left. |
+| `OpenCloseStyle`, `OpenCloseMarks` | `OHLC` | Lines, triangles or a candle's body for the opening price, the closing one or both. |
+| `LabelPrice` | `OHLC`, `Candlestick` | The price labels show; the highest by default. |
+| `UsedHighValue`, `UsedLowValue`, `ProportionalSymbols` | `PointFigure` | The values rising and falling columns follow; whether symbols are as wide as high. |
+| `MinPieSize` | `Pie`, `Donut` | The least size beside long labels, in percent. |
 | `StartAngle`, `SweepAngle`, `ArcThickness` | `Gauge` | Where the scale begins, clockwise from the top, how far it goes round, and its thickness as a share of the radius. |
 | `CellGap` | `Heatmap`, `MatrixChart`, `Treemap` | The gap between the cells. |
 | `SymbolCount` | `IconArray` | How many figures are shared out, a hundred by default. |
@@ -361,7 +374,8 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | Defaults: column series, `BrightPastel`, no legend unless added, thin lines without markers | `Line`, `Theme`, an implicit legend, 2 px lines with markers (the importer restores the WinForms defaults) |
 | `AxisScaleView`, `AxisScrollBar`, `Cursor` | `ChartScaleView`, `ChartScrollBar`, `ChartCursor` |
 | `StripLine` | `ChartStripLine`; without a colour of its own it takes one of the theme instead of staying invisible |
-| `SeriesChartType.Range`, `SplineRange`, `PointAndFigure` | `RangeArea`, `RangeArea`, `PointFigure` |
+| `SeriesChartType.Range`, `PointAndFigure` | `RangeArea`, `PointFigure` |
+| Areas, ranges, radars and bubbles in the full colour of the series | Translucent by default, so that the grid and the series behind show; `Options.SolidFill` fills them, and the importer sets it |
 | `Axis.LabelAutoFitStyle` starts with the largest font allowed (`IncreaseFont`) | The default starts with the labels' own font; set `IncreaseFont` for the other. Labels that fit in no way are left out instead of overlapping |
 | 3-D areas | The settings are kept in `ChartArea.Area3DStyle`; the area is drawn flat so far |
 | `LegendItemOrder.SameAsSeriesOrder` turns the items round, `ReversedSeriesOrder` does not | As the names say; the importer swaps the two |
@@ -370,14 +384,17 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | `BorderDashStyle.NotSet` hides a line, whatever its width | A line shows when its `BorderWidth` is not 0; the importer sets 1 where a dash style was set without a width |
 | `BorderSkin.BorderDashStyle` | Not available: the line around a skin is solid |
 | `BackImage`, `MarkerImage`, `LegendCell.Image` from a web address | A name in `Images` or a file; what cannot be read is left out instead of an exception |
-| Custom properties of stock, funnel, pyramid, polar and error bar charts, `CircularLabelsStyle` | Kept, but without effect so far; the import report names them |
-| `DoughnutRadius`, `AreaDrawingStyle=Circle` | `Options.HoleRatio`, `Options.RoundWeb` |
+| `FunnelStyle`, `Funnel`/`PyramidPointGap`, `…MinPointHeight`, `…LabelStyle`, `…OutsideLabelPlacement`, `…InsideLabelAlignment`, `PyramidValueType`, `CalloutLineColor` | `Options.StageLayout`, `StageGap`, `MinStageHeight`, `StageLabelStyle`, `StageLabelsLeft`, `StageLabelAlignment`, `WeighsBySurface`, `PieLineColor`. A series created as funnel or pyramid gets `StageLayout.Height`; one that becomes it later in code has to set it |
+| `OpenCloseStyle`, `ShowOpenClose`, `LabelValueType`, `UsedYValueHigh`, `UsedYValueLow` | `Options.OpenCloseStyle`, `OpenCloseMarks`, `LabelPrice`, `UsedHighValue`, `UsedLowValue` |
+| `DoughnutRadius`, `AreaDrawingStyle=Circle`, `PolarDrawingStyle` | `Options.HoleRatio`, `Options.RoundWeb` (a radar without it has a straight web, there a round one), `Options.RadarDrawingStyle` |
+| `PriceUpColor`, `PriceDownColor`, `NumberOfLinesInBreak` | `Options.RisingColor`, `Options.FallingColor`, `Options.LinesInBreak` |
+| `ErrorBarType=StandardError(2)` | `Options.ErrorBarType` and `ErrorBarAmount`. The standard error is worked out as there, from the squares of the values and not of their distances from the mean |
 | `PrintingManager` | `ChartPrinting` |
-| `ChartSerializer.Format` | Left out: files are always XML. `RangeBar`, `RangeColumn`, `Polar`, `ErrorBar` and `ThreeLineBreak` in a file are values the charts do not know yet |
+| `ChartSerializer.Format` | Left out: files are always XML |
+| Areas, bubbles, funnels, pyramids and price charts loaded from a file | Every type loads, in the look of this toolkit: what the importer writes per type (`SolidFill`, `StageLayout`, `LabelPrice`, `UsedHighValue`, `UsedLowValue`) is in no file of DataVisualization; set it after loading |
 | `SaveImage(stream, ImageFormat)` | `SaveImage(stream, (picture, stream) => …)` with an encoder of the caller's |
 | `ChartImageFormat.EmfPlus`, `EmfDual` | `Emf`, which every reader of metafiles knows |
 | `AllowTextEditing` of annotations | Not available yet |
-| Range bar, range column, polar, error bar and three line break types | Not available yet |
 | `DataManipulator.FinancialFormula`, `ExportSeriesValues`, the tests and distributions of `Statistics` | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and

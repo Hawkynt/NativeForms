@@ -136,6 +136,18 @@ public sealed partial class ChartSeriesOptions : ChartElement {
     set => this.Set(ref field, double.IsFinite(value) ? Math.Max(0, value) : 0);
   }
 
+  /// <summary>How many lines a price has to break to turn a <see cref="ChartType.ThreeLineBreak"/> chart, 3 by default.</summary>
+  public int LinesInBreak {
+    get => field;
+    set => this.Set(ref field, Math.Max(1, value));
+  } = 3;
+
+  /// <summary>Which of a point's values, from 0, is the price of a chart without time; -1 (the default) takes the closing one, the fourth, or the only one.</summary>
+  public int UsedYValue {
+    get => field;
+    set => this.Set(ref field, Math.Max(-1, value));
+  } = -1;
+
   /// <summary>The size in points of a word cloud's smallest word.</summary>
   public double MinFontSize {
     get => field;

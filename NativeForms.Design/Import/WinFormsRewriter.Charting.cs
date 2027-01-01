@@ -148,31 +148,6 @@ internal sealed partial class WinFormsRewriter {
   private string? ChartingOwner(ExpressionSyntax expression)
     => this.ChartingType(expression) is { } type && !type.EndsWith("[]", StringComparison.Ordinal) ? ChartingSource + "." + type : null;
 
-  /// <summary>Settings by name (<c>series["FunnelStyle"]</c>) the charting package keeps but does not draw yet.</summary>
-  private static readonly HashSet<string> _undrawnChartSettings = new([
-    "PriceUpColor", "PriceDownColor", "OpenCloseStyle", "ShowOpenClose", "LabelValueType", "CircularLabelsStyle", "PolarDrawingStyle", "MinimumRelativePieSize",
-    "FunnelStyle", "FunnelLabelStyle", "FunnelNeckWidth", "FunnelNeckHeight", "FunnelMinPointHeight", "FunnelPointGap", "FunnelInsideLabelAlignment", "FunnelOutsideLabelPlacement",
-    "PyramidLabelStyle", "PyramidMinPointHeight", "PyramidPointGap", "PyramidInsideLabelAlignment", "PyramidOutsideLabelPlacement", "PyramidValueType", "CalloutLineColor",
-    "ErrorBarStyle", "ErrorBarCenterMarkerStyle", "ErrorBarSeries", "ErrorBarType", "UsedYValue", "UsedYValueHigh", "UsedYValueLow", "ProportionalSymbols", "NumberOfLinesInBreak",
-  ], StringComparer.OrdinalIgnoreCase);
-
-  /// <summary>Reports settings by name that have no effect yet, where the source writes the name.</summary>
-  private void NoteChartingSettings(AssignmentExpressionSyntax node) {
-    if (!this.Charting)
-      return;
-
-    IEnumerable<string> names = node.Left switch {
-      ElementAccessExpressionSyntax { ArgumentList.Arguments: [{ Expression: LiteralExpressionSyntax { Token.Value: string name } }], Expression: var owner }
-        when this.ChartingType(owner) is "Series" or "DataPoint" => [name],
-      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "CustomProperties", Expression: var owner }
-        when node.Right is LiteralExpressionSyntax { Token.Value: string all } && this.ChartingType(owner) is "Series" or "DataPoint" => all.Split(',').Select(static p => p.Split('=')[0].Trim()),
-      _ => [],
-    };
-    foreach (var name in names)
-      if (_undrawnChartSettings.Contains(name))
-        this.Record(node, $"\"{name}\"", "The setting is kept; the chart is drawn without it so far.", MigrationOutcome.Fallback);
-  }
-
   /// <summary>A renamed member of a chart element, or <see langword="null"/>.</summary>
   private SyntaxNode? ChartingRename(MemberAccessExpressionSyntax node) {
     if (!this.Charting || this.ChartingOwner(node.Expression) is not { } owner)
@@ -324,6 +299,42 @@ internal sealed partial class WinFormsRewriter {
   };
 
   /// <summary>
+  /// The defaults of a series that depend on its type: a funnel or pyramid shows its values by height, the latter from its
+  /// base up, a stock chart labels closing prices, point and figure columns follow the high and the low, and areas, ranges,
+  /// radars and bubbles are filled in their full colour.
+  /// </summary>
+  private string[] TypeDefaults(SyntaxNode creation, string type, IEnumerable<AssignmentExpressionSyntax> settings, string prefix) {
+    if (type != "Series")
+      return [];
+
+    var own = (settings.LastOrDefault(a => a.Left.ToString() == prefix + "ChartType")?.Right as MemberAccessExpressionSyntax)?.Name.Identifier.ValueText switch {
+      "Funnel" or "Pyramid" => (string[])[$"StageLayout = global::{ChartingTarget}.ChartStageLayout.Height"],
+      "Stock" or "Candlestick" => [$"LabelPrice = global::{ChartingTarget}.ChartPriceValue.Close"],
+      "PointAndFigure" => ["UsedHighValue = 0", "UsedLowValue = 1"],
+      { } written when _filledTypes.Contains(written) => ["SolidFill = true"],
+      _ => [],
+    };
+    return own is ["SolidFill = true"] || !this.MayBecomeFilled(creation) ? own : [.. own, "SolidFill = true"];
+  }
+
+  private static readonly HashSet<string> _filledTypes = new(["Area", "SplineArea", "StackedArea", "StackedArea100", "Range", "SplineRange", "Radar", "Bubble"], StringComparer.Ordinal);
+
+  /// <summary>
+  /// Whether the class gives a series a type later on, beside the statements that create it, which may be one that is
+  /// filled: a type of these, or one that is only known at run time.
+  /// </summary>
+  private bool MayBecomeFilled(SyntaxNode creation) {
+    if (creation.FirstAncestorOrSelf<TypeDeclarationSyntax>() is not { } type)
+      return false;
+
+    var block = creation.FirstAncestorOrSelf<BlockSyntax>();
+    var parts = model.GetDeclaredSymbol(type)?.DeclaringSyntaxReferences.Select(static r => r.GetSyntax()) ?? [type];
+    return parts.SelectMany(static p => p.DescendantNodes().OfType<AssignmentExpressionSyntax>())
+      .Any(a => DesignValue.LastIdentifier(a.Left) == "ChartType" && a.FirstAncestorOrSelf<BlockSyntax>() != block
+        && (a.Right is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: var name } right || !right.Expression.ToString().EndsWith("SeriesChartType", StringComparison.Ordinal) || _filledTypes.Contains(name)));
+  }
+
+  /// <summary>
   /// The line widths to set to 1: a DataVisualization line is one pixel wide but not drawn before it has a dash style,
   /// the charting package's is a line of no width.
   /// </summary>
@@ -360,7 +371,8 @@ internal sealed partial class WinFormsRewriter {
       : [];
     var later = settings.Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal);
     var statements = defaults.Where(d => !later.Contains(target + "." + d.Source)).Select(d => $"{target}.{d.Target};")
-      .Concat(BorderWidths(type, settings, target + ".").Select(w => $"{target}.{w} = 1;")).ToArray();
+      .Concat(BorderWidths(type, settings, target + ".").Select(w => $"{target}.{w} = 1;"))
+      .Concat(this.TypeDefaults(statement, type, settings, target + ".").Select(d => $"{target}.Options.{d};")).ToArray();
     if (statements.Length == 0)
       return [];
 
@@ -378,7 +390,8 @@ internal sealed partial class WinFormsRewriter {
     var set = init?.Expressions.OfType<AssignmentExpressionSyntax>().Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal) ?? [];
     var members = defaults.Where(d => !set.Contains(d.Source) && !set.Contains(d.Target[..d.Target.IndexOf(' ')]))
       .Select(d => d.Target.Replace(".MajorGrid.Enabled = true", " = { MajorGrid = { Enabled = true } }", StringComparison.Ordinal))
-      .Concat(BorderWidths(type, original.Initializer?.Expressions.OfType<AssignmentExpressionSyntax>() ?? [], "").Where(static w => !w.Contains('.')).Select(static w => w + " = 1")).ToArray();
+      .Concat(BorderWidths(type, original.Initializer?.Expressions.OfType<AssignmentExpressionSyntax>() ?? [], "").Where(static w => !w.Contains('.')).Select(static w => w + " = 1"))
+      .Concat(this.TypeDefaults(original, type, original.Initializer?.Expressions.OfType<AssignmentExpressionSyntax>() ?? [], "") is { Length: > 0 } own ? ["Options = { " + string.Join(", ", own) + " }"] : []).ToArray();
     if (members.Length == 0)
       return result;
 

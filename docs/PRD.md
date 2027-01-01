@@ -2757,9 +2757,25 @@ strategy (may differ per platform; note exceptions inline).
   - [ ] Chart formulas (#1098): financial formulas, hypothesis tests and distributions, points as a `DataSet`
   - [x] Charts as files (#1098): `Chart.Serializer` saves, loads and resets a chart as the XML of DataVisualization, whole, only the
     data or the look, or by lists of names; `Chart.LoadTemplate` reads its templates. Every setting of every chart
-    element is in the tables, which a test compares with the public properties (`ChartSerializerTests`)
+    element is in the tables, which a test compares with the public properties, and every
+    `SeriesChartType` loads (`ChartSerializerTests`)
   - [ ] Annotations: typing into a text (#1098)
-  - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
+  - [x] Range columns and range bars (#1098): bars from one value to another, with the widths, shades and places of columns;
+    series behind each other keep a width of their own (`RangeBarChartTests`)
+  - [x] Spline areas and spline ranges (#1098): fill and edges along the curve of `Spline`, by `LineTension`
+    (`SplineAreaChartTests`)
+  - [x] `Options.SolidFill` (#1098): areas, ranges, radars and bubbles in the full colour of the series; set by the importer,
+    also where the code gives a series its type at run time (`SplineAreaChartTests`, `WinFormsConversionTests`)
+  - [x] Three line break charts (#1098): the rule of DataVisualization with `LinesInBreak`, the price by `UsedYValue`,
+    `PriceUpColor` as `RisingColor` (`LineBreakChartTests`)
+  - [x] Error bars (#1098): own bounds, or those of another series with the amounts of DataVisualization, on its columns and
+    axes; half bars, caps, markers (`ErrorBarChartTests`)
+  - [x] Polar charts (#1098): angle and distance with the range, direction and spokes of DataVisualization, round or straight
+    webs, names level, along the circle or the spokes, also for a radar (`PolarChartTests`)
+  - [x] Custom properties of stock, funnel, pyramid, point and figure charts and the least size of a pie (#1098):
+    stages by height or width, a pyramid from its base up, gaps, least heights, labels inside, outside or in a column with
+    callouts; open and close marks and the labelled price; the values and symbols of a point and figure chart
+    (`ChartTypeSettingTests`)
   - [x] Series on `X2Axis` with a scale of its own (#1098): `ChartSeries.XAxisType`; range, categories, dates, zoom, grid and
     strip lines per category axis, at no cost while no series is on it (`ChartSecondXAxisTests`)
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot

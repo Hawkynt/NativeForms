@@ -5,7 +5,8 @@ namespace Hawkynt.NativeForms.Charting.Renderers;
 
 /// <summary>
 /// A rectangle per point in category slots: upright (<see cref="ChartType.Column"/>) or lying
-/// (<see cref="ChartType.Bar"/>), side by side for several series or stacked (and to 100 %).
+/// (<see cref="ChartType.Bar"/>), side by side for several series or stacked (and to 100 %), from zero or from one
+/// value of the point to the next (<see cref="ChartType.RangeColumn"/>, <see cref="ChartType.RangeBar"/>).
 /// </summary>
 public sealed class BarRenderer : ChartRenderer {
   /// <summary>Upright, side by side.</summary>
@@ -26,6 +27,12 @@ public sealed class BarRenderer : ChartRenderer {
   /// <summary>Lying, stacked to 100 %.</summary>
   public static BarRenderer StackedBar100 { get; } = new(ChartType.StackedBar100);
 
+  /// <summary>Upright, from the first to the second value.</summary>
+  public static BarRenderer RangeColumn { get; } = new(ChartType.RangeColumn);
+
+  /// <summary>Lying, from the first to the second value.</summary>
+  public static BarRenderer RangeBar { get; } = new(ChartType.RangeBar);
+
   private BarRenderer(ChartType type) => this.ChartType = type;
 
   /// <summary>The share of a category slot the bars of one slot fill, as Windows Forms charts' <c>PointWidth</c> 0.8.</summary>
@@ -39,9 +46,14 @@ public sealed class BarRenderer : ChartRenderer {
 
   /// <inheritdoc/>
   public override ChartOrientation DefaultOrientation
-    => this.ChartType is ChartType.Bar or ChartType.StackedBar or ChartType.StackedBar100 ? ChartOrientation.Horizontal : ChartOrientation.Vertical;
+    => this.ChartType is ChartType.Bar or ChartType.StackedBar or ChartType.StackedBar100 or ChartType.RangeBar ? ChartOrientation.Horizontal : ChartOrientation.Vertical;
 
-  private bool IsStacked => this.ChartType is not (ChartType.Column or ChartType.Bar);
+  /// <inheritdoc/>
+  public override bool StartsFromZero => !this.IsRange;
+
+  private bool IsRange => this.ChartType is ChartType.RangeColumn or ChartType.RangeBar;
+
+  private bool IsStacked => this.ChartType is not (ChartType.Column or ChartType.Bar) && !this.IsRange;
 
   private bool IsPercent => this.ChartType is ChartType.StackedColumn100 or ChartType.StackedBar100;
 
@@ -52,6 +64,13 @@ public sealed class BarRenderer : ChartRenderer {
       Stacking.Measure(context.Series, axis, this.IsPercent, ref min, ref max);
     else
       base.MeasureValues(context, axis, ref min, ref max);
+
+    if (this.IsRange)
+      foreach (var series in context.Series)
+        if (series.YAxisType == axis)
+          foreach (var point in series.Points.Items)
+            if (!point.IsEmpty && point.Value(1, point.Y) is var to && double.IsFinite(to))
+              (min, max) = (Math.Min(min, to), Math.Max(max, to));
   }
 
   /// <inheritdoc/>
@@ -61,30 +80,18 @@ public sealed class BarRenderer : ChartRenderer {
     if (all.Count == 0)
       return;
 
-    // One series may set the width for all; bars drawn behind each other have the whole of it.
-    var options = ChartSeriesOptions.Default;
-    var beside = true;
-    foreach (var series in all) {
-      if (ReferenceEquals(options, ChartSeriesOptions.Default))
-        options = series.OptionsOrDefault;
-      beside &= series.OptionsOrDefault.DrawSideBySide;
-    }
-
+    // One series may set the width for all; bars drawn behind each other have the whole of it, or a width of their own.
+    var (options, beside) = Shared(all);
     var lanes = this.IsStacked ? Stacking.GroupOf(all, all.Count).Count : beside ? all.Count : 1;
-    var width = context.SlotSize * options.PointWidth / lanes;
-    if (options.PixelPointWidth > 0)
-      width = context.Scale(options.PixelPointWidth);
-    if (options.MinPixelPointWidth > 0)
-      width = Math.Max(width, context.Scale(options.MinPixelPointWidth));
-    if (options.MaxPixelPointWidth > 0)
-      width = Math.Min(width, context.Scale(options.MaxPixelPointWidth));
-    var group = width * lanes;
+    var shared = WidthOf(context, options, lanes);
     var minimum = context.Scale(3);
     for (var s = 0; s < all.Count; ++s) {
       var series = all[s];
       var geometry = series.Geometry;
       var lane = this.IsStacked ? Stacking.GroupOf(all, s).Index : beside ? s : 0;
       var points = series.Points.Items;
+      var width = beside || this.IsStacked || ReferenceEquals(series.OptionsOrDefault, ChartSeriesOptions.Default) ? shared : WidthOf(context, series.OptionsOrDefault, 1);
+      var group = width * lanes;
       for (var i = 0; i < points.Count; ++i) {
         var point = points[i];
         if (point.IsEmpty || !double.IsFinite(point.Y))
@@ -92,11 +99,12 @@ public sealed class BarRenderer : ChartRenderer {
 
         var (from, to) = this.IsStacked
           ? Stacking.Range(all, s, i, series.YAxisType, this.IsPercent)
-          : (0d, point.Y);
+          : this.IsRange ? (point.Y, point.Value(1, point.Y)) : (0d, point.Y);
+        if (!double.IsFinite(to))
+          continue;
+
         var center = context.XToPixel(context.CategoryOf(series, i));
-        var start = context.YToPixel(from, series.YAxisType);
-        if (!this.IsStacked)
-          start = context.Baseline(series.YAxisType);
+        var start = this.IsStacked || this.IsRange ? context.YToPixel(from, series.YAxisType) : context.Baseline(series.YAxisType);
         var end = context.YToPixel(to, series.YAxisType);
         var offset = -group / 2 + lane * width;
         Rectangle box;
@@ -129,6 +137,44 @@ public sealed class BarRenderer : ChartRenderer {
           context.AddLabel(series, i, tip);
       }
     }
+  }
+
+  private static (ChartSeriesOptions Options, bool Beside) Shared(ChartSeriesView all) {
+    var options = ChartSeriesOptions.Default;
+    var beside = true;
+    foreach (var series in all) {
+      if (ReferenceEquals(options, ChartSeriesOptions.Default))
+        options = series.OptionsOrDefault;
+      beside &= series.OptionsOrDefault.DrawSideBySide;
+    }
+
+    return (options, beside);
+  }
+
+  /// <summary>How far the bars of a series stand from the middle of their slots, for what belongs to them; 0 for a series of another kind.</summary>
+  internal static double OffsetOf(ChartRenderContext context, ChartSeries series) {
+    for (var g = 0; g < context.GroupCount; ++g)
+      if (context.Groups[g] is { Renderer: BarRenderer { IsStacked: false } } group && group.Series.IndexOf(series) is >= 0 and var lane) {
+        var (options, beside) = Shared(new(group.Series));
+        if (!beside)
+          return 0;
+
+        var offset = (lane - (group.Series.Count - 1) / 2.0) * WidthOf(context, options, group.Series.Count);
+        return context.IsHorizontal ? -offset : offset;
+      }
+
+    return 0;
+  }
+
+  private static double WidthOf(ChartRenderContext context, ChartSeriesOptions options, int lanes) {
+    var width = context.SlotSize * options.PointWidth / lanes;
+    if (options.PixelPointWidth > 0)
+      width = context.Scale(options.PixelPointWidth);
+    if (options.MinPixelPointWidth > 0)
+      width = Math.Max(width, context.Scale(options.MinPixelPointWidth));
+    if (options.MaxPixelPointWidth > 0)
+      width = Math.Min(width, context.Scale(options.MaxPixelPointWidth));
+    return width;
   }
 
   /// <inheritdoc/>

@@ -57,6 +57,7 @@ public static class ChartRenderers {
     ChartType.Spline => LineRenderer.Spline,
     ChartType.Step => LineRenderer.Step,
     ChartType.Area => AreaRenderer.Area,
+    ChartType.SplineArea => AreaRenderer.SplineArea,
     ChartType.StepArea => AreaRenderer.StepArea,
     ChartType.StackedArea => AreaRenderer.Stacked,
     ChartType.StackedArea100 => AreaRenderer.Stacked100,
@@ -85,6 +86,7 @@ public static class ChartRenderers {
     ChartType.StreamGraph => StreamGraphRenderer.StreamGraph,
     ChartType.Sparkline => SparklineRenderer.Sparkline,
     ChartType.RangeArea => RangeAreaRenderer.RangeArea,
+    ChartType.SplineRange => RangeAreaRenderer.SplineRange,
     ChartType.BumpArea => BumpAreaRenderer.BumpArea,
     ChartType.Barcode => BarcodeRenderer.Barcode,
     ChartType.SemiCircleDonut => RingRenderer.SemiCircleDonut,
@@ -152,6 +154,11 @@ public static class ChartRenderers {
     ChartType.IconArray => PictogramRenderer.IconArray,
     ChartType.Venn => SetDiagramRenderer.Venn,
     ChartType.EulerDiagram => SetDiagramRenderer.EulerDiagram,
+    ChartType.RangeColumn => BarRenderer.RangeColumn,
+    ChartType.RangeBar => BarRenderer.RangeBar,
+    ChartType.ThreeLineBreak => BrickRenderer.ThreeLineBreak,
+    ChartType.ErrorBar => ErrorBarRenderer.ErrorBar,
+    ChartType.Polar => PolarRenderer.Polar,
     _ => null,
   };
 }

@@ -34,7 +34,7 @@ internal static class ChartSchemas {
 
   private static readonly ChartKind<ChartType> Types = ChartKinds.Choice(
     [("Point", ChartType.Scatter), ("StepLine", ChartType.Step), ("Doughnut", ChartType.Donut), ("Stock", ChartType.OHLC), ("Range", ChartType.RangeArea), ("PointAndFigure", ChartType.PointFigure)],
-    [("FastPoint", ChartType.Scatter), ("FastLine", ChartType.Line), ("SplineArea", ChartType.Area), ("SplineRange", ChartType.RangeArea)]);
+    [("FastPoint", ChartType.Scatter), ("FastLine", ChartType.Line)]);
 
   #region Shared
 
@@ -205,6 +205,8 @@ internal static class ChartSchemas {
     .Value("ShowToday", Flag, static o => o.ShowToday, static (o, v) => o.ShowToday = v)
     .Value("BoxSize", Number, static o => o.BoxSize, static (o, v) => o.BoxSize = v)
     .Value("ReversalAmount", Number, static o => o.ReversalAmount, static (o, v) => o.ReversalAmount = v)
+    .Value("LinesInBreak", Whole, static o => o.LinesInBreak, static (o, v) => o.LinesInBreak = v)
+    .Value("UsedYValue", Whole, static o => o.UsedYValue, static (o, v) => o.UsedYValue = v)
     .Value("MinFontSize", Number, static o => o.MinFontSize, static (o, v) => o.MinFontSize = v)
     .Value("MaxFontSize", Number, static o => o.MaxFontSize, static (o, v) => o.MaxFontSize = v)
     .Value("TreemapLayout", ChartKinds.Choice<TreemapLayout>(), static o => o.TreemapLayout, static (o, v) => o.TreemapLayout = v)
@@ -231,6 +233,7 @@ internal static class ChartSchemas {
     .Value("DrawingStyle", ChartKinds.Choice<ChartBarDrawingStyle>(), static o => o.DrawingStyle, static (o, v) => o.DrawingStyle = v)
     .Value("LabelPlacement", ChartKinds.Choice<ChartLabelPlacement>(), static o => o.LabelPlacement, static (o, v) => o.LabelPlacement = v)
     .Value("LineTension", Number, static o => o.LineTension, static (o, v) => o.LineTension = v)
+    .Value("SolidFill", Flag, static o => o.SolidFill, static (o, v) => o.SolidFill = v)
     .Value("ShowMarkerLines", Flag, static o => o.ShowMarkerLines, static (o, v) => o.ShowMarkerLines = v)
     .Value("PieStartAngle", Number, static o => o.PieStartAngle, static (o, v) => o.PieStartAngle = v)
     .Value("PieDrawingStyle", ChartKinds.Choice<ChartPieDrawingStyle>(), static o => o.PieDrawingStyle, static (o, v) => o.PieDrawingStyle = v)
@@ -247,7 +250,8 @@ internal static class ChartSchemas {
     .Text("CollectedToolTip", static o => o.CollectedToolTip, static (o, v) => o.CollectedToolTip = v ?? string.Empty)
     .Value("CollectedSliceExploded", Flag, static o => o.CollectedSliceExploded, static (o, v) => o.CollectedSliceExploded = v)
     .Value("RadarDrawingStyle", ChartKinds.Choice<ChartRadarDrawingStyle>(), static o => o.RadarDrawingStyle, static (o, v) => o.RadarDrawingStyle = v)
-    .Value("RoundWeb", Flag, static o => o.RoundWeb, static (o, v) => o.RoundWeb = v)
+    .Text("RoundWeb", static o => o.RoundWeb?.ToString(), static (o, v) => o.RoundWeb = bool.TryParse(v, out var round) ? round : null)
+    .Value("CircularLabelsStyle", ChartKinds.Choice<ChartCircularLabelsStyle>(), static o => o.CircularLabelsStyle, static (o, v) => o.CircularLabelsStyle = v)
     .Value("BubbleMaxSize", Number, static o => o.BubbleMaxSize, static (o, v) => o.BubbleMaxSize = v)
     .Value("BubbleMinSize", Number, static o => o.BubbleMinSize, static (o, v) => o.BubbleMinSize = v)
     .Value("BubbleScaleMin", Number, static o => o.BubbleScaleMin, static (o, v) => o.BubbleScaleMin = v)
@@ -258,7 +262,27 @@ internal static class ChartSchemas {
     .Value("ShowUnusualValues", Flag, static o => o.ShowUnusualValues, static (o, v) => o.ShowUnusualValues = v)
     .Text("BoxPlotSeries", static o => o.BoxPlotSeries, static (o, v) => o.BoxPlotSeries = v ?? string.Empty)
     .Value("BoxPlotPercentile", Number, static o => o.BoxPlotPercentile, static (o, v) => o.BoxPlotPercentile = v)
-    .Value("BoxPlotWhiskerPercentile", Number, static o => o.BoxPlotWhiskerPercentile, static (o, v) => o.BoxPlotWhiskerPercentile = v);
+    .Value("BoxPlotWhiskerPercentile", Number, static o => o.BoxPlotWhiskerPercentile, static (o, v) => o.BoxPlotWhiskerPercentile = v)
+    .Text("ErrorBarSeries", static o => o.ErrorBarSeries, static (o, v) => o.ErrorBarSeries = v ?? string.Empty)
+    .Text("ErrorBarType", static o => o.ErrorBarType?.ToString(), static (o, v) => o.ErrorBarType = Enum.TryParse<ChartErrorBarType>(v, true, out var type) && Enum.IsDefined(type) ? type : null)
+    .Value("ErrorBarAmount", Number, static o => o.ErrorBarAmount, static (o, v) => o.ErrorBarAmount = v)
+    .Value("ErrorBarStyle", ChartKinds.Choice<ChartErrorBarStyle>(), static o => o.ErrorBarStyle, static (o, v) => o.ErrorBarStyle = v)
+    .Value("ErrorBarCenterMarkerStyle", ChartKinds.Choice<ChartMarkerStyle>(), static o => o.ErrorBarCenterMarkerStyle, static (o, v) => o.ErrorBarCenterMarkerStyle = v)
+    .Value("ErrorBarCenterLine", Flag, static o => o.ErrorBarCenterLine, static (o, v) => o.ErrorBarCenterLine = v)
+    .Value("MinPieSize", Number, static o => o.MinPieSize, static (o, v) => o.MinPieSize = v)
+    .Value("StageLayout", ChartKinds.Choice<ChartStageLayout>(), static o => o.StageLayout, static (o, v) => o.StageLayout = v)
+    .Value("StageGap", Number, static o => o.StageGap, static (o, v) => o.StageGap = v)
+    .Value("MinStageHeight", Number, static o => o.MinStageHeight, static (o, v) => o.MinStageHeight = v)
+    .Value("WeighsBySurface", Flag, static o => o.WeighsBySurface, static (o, v) => o.WeighsBySurface = v)
+    .Value("StageLabelStyle", ChartKinds.Choice<ChartStageLabelStyle>(), static o => o.StageLabelStyle, static (o, v) => o.StageLabelStyle = v)
+    .Value("StageLabelsLeft", Flag, static o => o.StageLabelsLeft, static (o, v) => o.StageLabelsLeft = v)
+    .Value("StageLabelAlignment", ChartKinds.Choice<ChartLabelPlacement>(), static o => o.StageLabelAlignment, static (o, v) => o.StageLabelAlignment = v)
+    .Value("OpenCloseStyle", ChartKinds.Choice<ChartOpenCloseStyle>(), static o => o.OpenCloseStyle, static (o, v) => o.OpenCloseStyle = v)
+    .Value("OpenCloseMarks", ChartKinds.Choice<ChartOpenCloseMarks>(), static o => o.OpenCloseMarks, static (o, v) => o.OpenCloseMarks = v)
+    .Text("LabelPrice", static o => o.LabelPrice?.ToString(), static (o, v) => o.LabelPrice = Enum.TryParse<ChartPriceValue>(v, true, out var price) && Enum.IsDefined(price) ? price : null)
+    .Value("UsedHighValue", Whole, static o => o.UsedHighValue, static (o, v) => o.UsedHighValue = v)
+    .Value("UsedLowValue", Whole, static o => o.UsedLowValue, static (o, v) => o.UsedLowValue = v)
+    .Value("ProportionalSymbols", Flag, static o => o.ProportionalSymbols, static (o, v) => o.ProportionalSymbols = v);
 
   private static readonly ChartSchema Series = new ChartSchema<ChartSeries>("Series", static () => new() { ChartType = ChartType.Column, LineWidth = 1, MarkerStyle = ChartMarkerStyle.None, MarkerSize = 5 })
     .Named()

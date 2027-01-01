@@ -24,11 +24,14 @@ public sealed class FinancialRenderer : ChartRenderer {
   /// <summary>The colour of points that closed below their open, unless the point sets its own.</summary>
   public static Color FallingColor { get; set; } = Color.FromArgb(214, 69, 65);
 
-  /// <summary>The colour of a way up or down: the series' own, or the one of all charts.</summary>
+  /// <summary>
+  /// The colour of a way up or down: the series' own, or the one of all charts. A series with a colour and one for rising
+  /// prices falls in the former, as in DataVisualization.
+  /// </summary>
   internal static Color TrendColor(ChartSeries series, bool rising) {
     var options = series.OptionsOrDefault;
     var own = rising ? options.RisingColor : options.FallingColor;
-    return !own.IsEmpty ? own : rising ? RisingColor : FallingColor;
+    return !own.IsEmpty ? own : !rising && !options.RisingColor.IsEmpty && !series.Color.IsEmpty ? series.Color : rising ? RisingColor : FallingColor;
   }
 
   /// <inheritdoc/>
@@ -67,6 +70,7 @@ public sealed class FinancialRenderer : ChartRenderer {
     foreach (var series in context.Series) {
       var geometry = series.Geometry;
       var points = series.Points.Items;
+      var marks = this.IsCandle(series) ? (Open: false, Close: false) : Marks(series);
       for (var i = 0; i < points.Count; ++i) {
         var point = points[i];
         if (point.IsEmpty)
@@ -93,17 +97,17 @@ public sealed class FinancialRenderer : ChartRenderer {
         if (context.IsHorizontal) {
           body = new(Math.Min(pOpen.X, pClose.X), pOpen.Y - half, Math.Max(1, Math.Abs(pClose.X - pOpen.X)), half * 2);
           geometry.AddSegment(pLow, pHigh);
-          if (this.ChartType == ChartType.OHLC) {
+          if (marks.Open)
             geometry.AddSegment(pOpen, new(pOpen.X, pOpen.Y + half));
+          if (marks.Close)
             geometry.AddSegment(pClose, new(pClose.X, pClose.Y - half));
-          }
         } else {
           body = new(pOpen.X - half, Math.Min(pOpen.Y, pClose.Y), half * 2, Math.Max(1, Math.Abs(pClose.Y - pOpen.Y)));
           geometry.AddSegment(pHigh, pLow);
-          if (this.ChartType == ChartType.OHLC) {
+          if (marks.Open)
             geometry.AddSegment(pOpen, new(pOpen.X - half, pOpen.Y));
+          if (marks.Close)
             geometry.AddSegment(pClose, new(pClose.X + half, pClose.Y));
-          }
         }
 
         geometry.AddMarker(pHigh, body, color, i);
@@ -114,15 +118,31 @@ public sealed class FinancialRenderer : ChartRenderer {
     }
   }
 
+  private bool IsCandle(ChartSeries series) => this.ChartType == ChartType.Candlestick || series.OptionsOrDefault.OpenCloseStyle == ChartOpenCloseStyle.Candlestick;
+
+  private static (bool Open, bool Close) Marks(ChartSeries series) {
+    var marks = series.OptionsOrDefault.OpenCloseMarks;
+    return (marks != ChartOpenCloseMarks.Close, marks != ChartOpenCloseMarks.Open);
+  }
+
+  /// <summary>Fills a triangle with its tip at the price and its base, as high as it is long, at the side.</summary>
+  private static void Triangle(IGraphics graphics, Color color, Point tip, Point side) {
+    int x = (side.Y - tip.Y) / 2, y = (side.X - tip.X) / 2;
+    ReadOnlySpan<Point> corners = [tip, new(side.X - x, side.Y - y), new(side.X + x, side.Y + y)];
+    graphics.FillPolygon(color, corners);
+  }
+
   /// <inheritdoc/>
   public override void Render(ChartRenderContext context, IGraphics graphics) {
     ArgumentNullException.ThrowIfNull(context);
     ArgumentNullException.ThrowIfNull(graphics);
     var chart = context.Chart!;
-    var perPoint = this.ChartType == ChartType.OHLC ? 3 : 1;
     foreach (var series in context.Series) {
       var geometry = series.Geometry;
       var width = Math.Max(1, context.Scale(Math.Max(1, series.LineWidth / 2)));
+      var candle = this.IsCandle(series);
+      var perPoint = candle ? 1 : Marks(series) is (true, true) ? 3 : 2;
+      var triangles = series.OptionsOrDefault.OpenCloseStyle == ChartOpenCloseStyle.Triangle;
       for (var i = 0; i < geometry.MarkerCount; ++i) {
         var pointIndex = geometry.MarkerPoints[i];
         var color = geometry.Colors[i];
@@ -132,10 +152,13 @@ public sealed class FinancialRenderer : ChartRenderer {
         for (var k = 0; k < perPoint; ++k) {
           var from = geometry.Segments[(i * perPoint + k) * 2];
           var to = geometry.Segments[(i * perPoint + k) * 2 + 1];
-          graphics.DrawLine(color, from.X, from.Y, to.X, to.Y, this.ChartType == ChartType.OHLC ? Math.Max(2, width) : width);
+          if (k > 0 && triangles)
+            Triangle(graphics, color, from, to);
+          else
+            graphics.DrawLine(color, from.X, from.Y, to.X, to.Y, candle ? width : Math.Max(2, width));
         }
 
-        if (this.ChartType == ChartType.Candlestick) {
+        if (candle) {
           graphics.FillRectangle(color, geometry.Rects[i]);
           graphics.DrawRectangle(Darken(color, 0.25f), geometry.Rects[i]);
         }
