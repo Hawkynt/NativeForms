@@ -342,7 +342,7 @@ internal sealed partial class CocoaPopupPeer : IPopupPeer {
 /// click and then a double click, and an application that listens to both hears both.
 /// </para>
 /// </remarks>
-internal sealed class CocoaNotifyIconPeer : INotifyIconPeer {
+internal sealed partial class CocoaNotifyIconPeer : INotifyIconPeer {
   /// <summary>NSVariableStatusItemLength: the item is as wide as what it shows.</summary>
   private const double _Variable = -1;
 

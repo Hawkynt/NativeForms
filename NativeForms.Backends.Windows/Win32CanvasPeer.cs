@@ -18,7 +18,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// moment it is created. <see cref="Win32PopupPeer"/> derives from it, reusing the same window class,
 /// procedure and event pipeline for the light-dismiss popup surface.
 /// </summary>
-internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSourcePeer, IVirtualFileDragSourcePeer {
+internal unsafe partial class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSourcePeer, IVirtualFileDragSourcePeer {
   /// <summary>The shared canvas window class every owner-drawn surface (canvas or popup) is built from.</summary>
   private protected const string ClassName = "HawkyntNativeFormsCanvas";
 
@@ -158,7 +158,16 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   /// so its window text is free to carry the accessible name that MSAA would otherwise not have.
   /// </remarks>
   public override void SetAccessibleInfo(string? name, string? description, AccessibleRole role) {
+    // Windows takes the access key of an MSAA object from the mark in the window text, and leaves the mark out of the name.
+    if (_accessibleOwner is { AccessibleName: null, TextHasMnemonic: true } owner)
+      name = owner.Text;
+
     _accessibleName = name;
+    if (_uia is not null && (role == AccessibleRole.Default) != (_accessibleRole == AccessibleRole.Default)) {
+      _uia.Dispose(); // it says more or less than before; the next request makes the right one
+      _uia = null;
+    }
+
     _accessibleRole = role;
     if (this.Handle != 0)
       NativeMethods.SetWindowTextW(this.Handle, name ?? string.Empty);
@@ -229,10 +238,12 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   /// </remarks>
   private nint OnGetObject(nint wParam, nint lParam) {
     if ((int)lParam == NativeMethods.UiaRootObjectId) {
-      if (_accessibleOwner is not { } owner || _accessibleRole == AccessibleRole.Default || this.Handle == 0)
+      // A plain panel is Windows' own to describe, except for the order its children are read in.
+      var plain = _accessibleRole == AccessibleRole.Default;
+      if (_accessibleOwner is not { } owner || plain && !this.ReadsInOtherOrder || this.Handle == 0)
         return 0;
 
-      _uia ??= new(this.Handle, owner);
+      _uia ??= new(this.Handle, owner, plain);
       return _uia.Reply(wParam, lParam);
     }
 
@@ -276,6 +287,8 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
     // destroyed by the child peer's own Dispose.
     if (this._children is null || child is not Win32ChildPeer childPeer)
       return;
+
+    _uia?.Forget(childPeer.Owner);
 
     foreach (var (id, peer) in this._children)
       if (ReferenceEquals(peer, childPeer)) {
@@ -638,7 +651,7 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
     var wc = new NativeMethods.WNDCLASSEXW {
       cbSize = (uint)sizeof(NativeMethods.WNDCLASSEXW),
       style = NativeMethods.CS_HREDRAW | NativeMethods.CS_VREDRAW,
-      lpfnWndProc = (nint)(delegate* unmanaged<nint, uint, nint, nint, nint>)&WndProc,
+      lpfnWndProc = WndProcPointer,
       hInstance = NativeMethods.GetModuleHandleW(null),
       hCursor = NativeMethods.LoadCursorW(0, NativeMethods.IDC_ARROW),
 
@@ -660,7 +673,7 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
     var wc = new NativeMethods.WNDCLASSEXW {
       cbSize = (uint)sizeof(NativeMethods.WNDCLASSEXW),
       style = NativeMethods.CS_HREDRAW | NativeMethods.CS_VREDRAW | NativeMethods.CS_DROPSHADOW,
-      lpfnWndProc = (nint)(delegate* unmanaged<nint, uint, nint, nint, nint>)&WndProc,
+      lpfnWndProc = WndProcPointer,
       hInstance = NativeMethods.GetModuleHandleW(null),
       hCursor = NativeMethods.LoadCursorW(0, NativeMethods.IDC_ARROW),
       hbrBackground = 0,

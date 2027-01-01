@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.Printing;
 /// The four margins of a printed page, in hundredths of an inch as in <c>System.Drawing.Printing.Margins</c>.
 /// A fresh instance has one inch (100) on every side.
 /// </summary>
-public sealed class Margins : IEquatable<Margins> {
+public sealed partial class Margins : IEquatable<Margins> {
   private int _left, _right, _top, _bottom;
 
   /// <summary>One-inch margins.</summary>
@@ -51,7 +51,7 @@ public sealed class Margins : IEquatable<Margins> {
 
   /// <inheritdoc/>
   public override string ToString()
-      => string.Create(CultureInfo.InvariantCulture, $"[Margins Left={_left} Right={_right} Top={_top} Bottom={_bottom}]");
+      => Culture.Format(CultureInfo.InvariantCulture, $"[Margins Left={_left} Right={_right} Top={_top} Bottom={_bottom}]");
 
   /// <summary>Whether two margins are equal, both <see langword="null"/> included.</summary>
   public static bool operator ==(Margins? left, Margins? right) => left is null ? right is null : left.Equals(right);

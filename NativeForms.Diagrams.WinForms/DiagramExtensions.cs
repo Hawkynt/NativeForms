@@ -7,7 +7,7 @@ public enum DiagramFlowDirection { LeftToRight, RightToLeft, TopToBottom, Bottom
 
 /// <summary>The members of the original's diagram data the toolkit's does not carry, under their names.</summary>
 public static class DiagramExtensions {
-  private static readonly ConditionalWeakTable<DiagramHierarchyNode, StrongBox<int>> _depths = [];
+  private static readonly ConditionalWeakTable<DiagramHierarchyNode, StrongBox<int>> _depths = new();
 
   extension(DiagramElementEventArgs e) {
     /// <summary>What was clicked or hovered: the element, or the object a renderer of the application registered.</summary>

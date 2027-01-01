@@ -116,7 +116,11 @@ internal sealed class ApplicationWinFormsMembersTests {
     Assert.Multiple(() => {
       Assert.That(backend.DidQuit, Is.True);
       Assert.That(started!.FileName, Is.EqualTo(Application.ExecutablePath));
+#if NETFRAMEWORK
+      Assert.That(started.Arguments, Is.EqualTo(CommandLine.Join(Environment.GetCommandLineArgs().Skip(1))));
+#else
       Assert.That(started.ArgumentList, Is.EqualTo(Environment.GetCommandLineArgs()[1..]));
+#endif
     });
   }
 

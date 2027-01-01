@@ -16,7 +16,7 @@ namespace Hawkynt.NativeForms.Text;
 /// predecessor's start, so one node absorbs an edit's shift for everything after it) and an interval
 /// tree (each node knows the furthest end in its subtree, so whole subtrees are skipped by a query).
 /// </remarks>
-public sealed class TextSegmentCollection<T> : ICollection<T>, IReadOnlyCollection<T>, ISegmentTree where T : TextSegment {
+public sealed partial class TextSegmentCollection<T> : ICollection<T>, IReadOnlyCollection<T>, ISegmentTree where T : TextSegment {
   private TextSegment? _root;
   private int _count;
   private readonly List<T> _scratch = [];
@@ -590,7 +590,7 @@ public sealed class TextSegmentCollection<T> : ICollection<T>, IReadOnlyCollecti
   IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
 
   /// <summary>Walks the segments in start order.</summary>
-  public struct Enumerator : IEnumerator<T> {
+  public partial struct Enumerator : IEnumerator<T> {
     private TextSegment? _next;
     private T? _current;
 

@@ -28,7 +28,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// they are offered from the event loop with the key (<see cref="CocoaTextBoxPeer.InterceptKey"/>).
 /// </para>
 /// </remarks>
-internal static unsafe class CocoaTyping {
+internal static unsafe partial class CocoaTyping {
   /// <summary>The runtime class, built on first use, or zero.</summary>
   private static nint _class;
 
@@ -97,7 +97,7 @@ internal static unsafe class CocoaTyping {
     CocoaRuntime.class_addMethod(
         created,
         selector,
-        (nint)(delegate* unmanaged<nint, nint, nint, CocoaRuntime.NSRange, void>)&InsertText,
+        InsertTextPointer,
         "v@:@{_NSRange=QQ}");
     CocoaRuntime.objc_registerClassPair(created);
     _insertText = inherited;
@@ -134,7 +134,7 @@ internal static unsafe class CocoaTyping {
   }
 
   private static void Inherited(nint self, nint selector, nint text, CocoaRuntime.NSRange range)
-      => ((delegate* unmanaged<nint, nint, nint, CocoaRuntime.NSRange, void>)_insertText)(self, selector, text, range);
+      => ((delegate* unmanaged[Cdecl]<nint, nint, nint, CocoaRuntime.NSRange, void>)_insertText)(self, selector, text, range);
 
   /// <summary>The characters of an <c>NSString</c> or an <c>NSAttributedString</c>.</summary>
   private static string ReadText(nint text) {

@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// A <c>BUTTON</c> sends <c>BN_SETFOCUS</c> and <c>BN_KILLFOCUS</c> only with the style <c>BS_NOTIFY</c>; without it
 /// the toolkit never hears that the button has the focus (#1048).
 /// </remarks>
-internal abstract class Win32ButtonClassPeer : Win32ChildPeer, ISpaceClickPeer {
+internal abstract partial class Win32ButtonClassPeer : Win32ChildPeer, ISpaceClickPeer {
   /// <inheritdoc/>
   protected sealed override string WindowClass => "BUTTON";
 

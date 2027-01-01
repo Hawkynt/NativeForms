@@ -227,7 +227,7 @@ internal sealed class ChartCustomProperties {
     if (value[0] == '#' && uint.TryParse(value.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var hex))
       return Color.FromArgb(value.Length > 7 ? (int)hex : (int)(hex | 0xFF000000));
 
-    var parts = value.Split(',', StringSplitOptions.TrimEntries);
+    var parts = TrimmedSplit.SplitAll(value, ',');
     if (parts.Length is 3 or 4) {
       Span<int> channels = stackalloc int[4];
       for (var i = 0; i < parts.Length; ++i)

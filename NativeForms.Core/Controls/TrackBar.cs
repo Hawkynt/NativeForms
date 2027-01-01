@@ -46,6 +46,13 @@ public class TrackBar : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.Slider;
 
+  internal override AccessibleRange? AccessibleRange => new(_minimum, _maximum, _value, true);
+
+  internal override void StepAccessible(int direction) {
+    if (this.Enabled)
+      this.SetValueFromGesture(_value + Math.Sign(direction) * this.SmallChange);
+  }
+
   private ITrackBarPeer? _native;
   private bool? _nativeOffered;
 
@@ -168,6 +175,7 @@ public class TrackBar : OwnerDrawnControl {
       _value = clamped;
       _native?.SetValue(clamped); // silent: the peer must not re-raise what we are about to raise
       this.Invalidate();
+      this.NotifyAccessible(AccessibleEvent.ValueChange);
       this.OnValueChanged(EventArgs.Empty);
     }
   }

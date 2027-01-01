@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms;
 /// toggle behavior. Commands wire up exactly like on a menu item: <see cref="ToolStripItem.Command"/>
 /// executes on click and its guard drives the enabled state.
 /// </summary>
-public class ToolStripButton : ToolStripItem {
+public partial class ToolStripButton : ToolStripItem {
   /// <summary>A button's caption doubles as its tooltip by default, as in Windows Forms.</summary>
   protected override bool DefaultAutoToolTip => true;
 

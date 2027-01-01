@@ -44,6 +44,6 @@ public sealed class PrinterResolution {
 
   /// <inheritdoc/>
   public override string ToString() => _kind != PrinterResolutionKind.Custom
-    ? string.Create(CultureInfo.InvariantCulture, $"[PrinterResolution {_kind}]")
-    : string.Create(CultureInfo.InvariantCulture, $"[PrinterResolution X={this.X} Y={this.Y}]");
+    ? Culture.Format(CultureInfo.InvariantCulture, $"[PrinterResolution {_kind}]")
+    : Culture.Format(CultureInfo.InvariantCulture, $"[PrinterResolution X={this.X} Y={this.Y}]");
 }

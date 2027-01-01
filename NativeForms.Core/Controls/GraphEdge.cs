@@ -24,7 +24,7 @@ public enum GraphArrowheads {
 /// A directed connection of a <see cref="GraphView"/>: from an output port to an input port, or from node
 /// to node when the graph has no ports (a call or dependency graph).
 /// </summary>
-public sealed class GraphEdge {
+public sealed partial class GraphEdge {
   /// <summary>Creates an edge from an output port to an input port.</summary>
   /// <exception cref="ArgumentException">A port is not attached to a node.</exception>
   public GraphEdge(GraphPort source, GraphPort target) {
@@ -147,7 +147,7 @@ public sealed class GraphEdge {
 }
 
 /// <summary>The edges of a <see cref="GraphView"/>.</summary>
-public sealed class GraphEdgeCollection : IReadOnlyList<GraphEdge> {
+public sealed partial class GraphEdgeCollection : IReadOnlyList<GraphEdge> {
   private readonly GraphView _owner;
   private readonly List<GraphEdge> _items = [];
 

@@ -24,4 +24,17 @@
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
+  <!-- .NET 7's [LibraryImport] generator refuses a by-reference Guid (`in Guid riid`, the COM
+       factory and accessibility entry points) unless runtime marshalling is disabled for the whole
+       assembly; .NET 8's accepts it. On .NET 7 the toolkit's own generator implements those
+       declarations instead, as [DllImport]s with the same native signature, exactly as it does
+       below .NET 7, so the SDK's copy is taken out of that one build. -->
+  <Target Name="_NativeFormsUseDownLevelLibraryImportOnNet7"
+          AfterTargets="ResolveTargetingPackAssets"
+          Condition="'$(TargetFramework)' == 'net7.0'">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Filename)' == 'Microsoft.Interop.LibraryImportGenerator'" />
+    </ItemGroup>
+  </Target>
+
 </Project>

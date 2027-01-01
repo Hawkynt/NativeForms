@@ -24,7 +24,7 @@ public sealed partial class GtkBackend {
 
   /// <summary>Puts <see cref="OnGdkEvent"/> ahead of GTK's own dispatch; called once, after <c>gtk_init</c>.</summary>
   private static unsafe void HookMessageFilters()
-    => GtkMessageNative.gdk_event_handler_set(&OnGdkEvent, 0, 0);
+    => GtkMessageNative.gdk_event_handler_set((delegate* unmanaged[Cdecl]<nint, nint, void>)OnGdkEventPointer, 0, 0);
 
   /// <summary>GTK hands the input of realized forms and native controls to their <c>WndProc</c> as synthesized messages.</summary>
   public bool SynthesizesWindowMessages => true;
@@ -158,7 +158,7 @@ internal static unsafe partial class GtkMessageNative {
 
   /// <summary>Sets the function GDK passes every event to (GTK's is <c>gtk_main_do_event</c>).</summary>
   [LibraryImport(Gdk)]
-  internal static partial void gdk_event_handler_set(delegate* unmanaged<nint, nint, void> func, nint data, nint notify);
+  internal static partial void gdk_event_handler_set(delegate* unmanaged[Cdecl]<nint, nint, void> func, nint data, nint notify);
 
   /// <summary>The widget an event's window belongs to, or zero.</summary>
   [LibraryImport(Gtk)]

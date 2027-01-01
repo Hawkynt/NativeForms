@@ -158,7 +158,7 @@ public partial class MenuStrip {
   }
 
   /// <summary>The lazily created MDI state of a menu bar.</summary>
-  private sealed class MdiPart {
+  private sealed partial class MdiPart {
     /// <summary>The menu that carries the window list.</summary>
     public ToolStripMenuItem? WindowListItem { get; set; }
 
@@ -207,7 +207,7 @@ public partial class MenuStrip {
   }
 
   /// <summary>One entry of the window list: choosing it activates its child, restoring it when it is minimized.</summary>
-  private sealed class WindowListEntry(Form child) : ToolStripMenuItem {
+  private sealed partial class WindowListEntry(Form child) : ToolStripMenuItem {
     /// <inheritdoc/>
     internal override bool IsWindowListEntry => true;
 

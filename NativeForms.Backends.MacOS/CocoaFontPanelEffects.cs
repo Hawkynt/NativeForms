@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// of the colour and nothing of an effect taken away. So the panel gets a delegate for the time of the dialog, which AppKit
 /// asks before the main window: a focused rich text box behind the dialog would take the change for its own text otherwise.
 /// </remarks>
-internal static unsafe class CocoaFontPanelEffects {
+internal static unsafe partial class CocoaFontPanelEffects {
   internal const string Underline = "NSUnderline";
   internal const string Strikethrough = "NSStrikethrough";
   internal const string TextColor = "NSColor";
@@ -91,8 +91,8 @@ internal static unsafe class CocoaFontPanelEffects {
       return 0;
 
     // "v@:@": takes self, _cmd and the sender.
-    CocoaRuntime.class_addMethod(created, CocoaRuntime.sel_registerName("changeAttributes:"), (nint)(delegate* unmanaged<nint, nint, nint, void>)&ChangeAttributes, "v@:@");
-    CocoaRuntime.class_addMethod(created, CocoaRuntime.sel_registerName("changeFont:"), (nint)(delegate* unmanaged<nint, nint, nint, void>)&ChangeFont, "v@:@");
+    CocoaRuntime.class_addMethod(created, CocoaRuntime.sel_registerName("changeAttributes:"), ChangeAttributesPointer, "v@:@");
+    CocoaRuntime.class_addMethod(created, CocoaRuntime.sel_registerName("changeFont:"), ChangeFontPointer, "v@:@");
     CocoaRuntime.objc_registerClassPair(created);
     return CocoaRuntime.SendPointer(CocoaRuntime.SendPointer(created, CocoaRuntime.sel_registerName("alloc")), CocoaRuntime.sel_registerName("init"));
   }

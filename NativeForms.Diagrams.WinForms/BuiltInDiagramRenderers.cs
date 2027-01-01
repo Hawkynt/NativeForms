@@ -2,10 +2,7 @@
 
 using System.Drawing;
 using Hawkynt.NativeForms.WinForms.Drawing;
-using Font = Hawkynt.NativeForms.Drawing.Font;
 using DashStyle = Hawkynt.NativeForms.Drawing.DashStyle;
-using FontStyle = Hawkynt.NativeForms.Drawing.FontStyle;
-using Graphics = Hawkynt.NativeForms.WinForms.Drawing.Graphics;
 
 using Hawkynt.NativeForms.Diagrams.Renderers;
 

@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// A toolbar button whose whole surface opens a drop-down of its <see cref="ToolStripDropDownItem.DropDownItems"/>
 /// through the shared menu engine; the trailing arrow zone just makes the affordance visible.
 /// </summary>
-public class ToolStripDropDownButton : ToolStripDropDownItem {
+public partial class ToolStripDropDownButton : ToolStripDropDownItem {
   /// <summary>A button's caption doubles as its tooltip by default, as in Windows Forms.</summary>
   protected override bool DefaultAutoToolTip => true;
 

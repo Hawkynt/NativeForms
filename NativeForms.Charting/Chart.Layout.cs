@@ -143,7 +143,7 @@ public partial class Chart {
 
     foreach (var title in _titles.Items) {
       title.ResolvedFont = title.Font ?? font;
-      title.Lines = title.TextOrientation == ChartTextOrientation.Stacked ? [.. title.Text.EnumerateRunes().Select(static r => r.ToString())]
+      title.Lines = title.TextOrientation == ChartTextOrientation.Stacked ? StackedLines(title.Text)
         : title.Text.Contains('\n', StringComparison.Ordinal) || title.Text.Contains("\\n", StringComparison.Ordinal) ? title.Text.ReplaceLineEndings("\n").Replace("\\n", "\n", StringComparison.Ordinal).Split('\n')
         : [title.Text];
       title.Bounds = Rectangle.Empty;
@@ -159,6 +159,22 @@ public partial class Chart {
 
       this.LayoutTitle(title, ref bounds);
     }
+  }
+
+  /// <summary>Every character of a stacked title on a line of its own; half a surrogate pair shows as the replacement character.</summary>
+  private static string[] StackedLines(string text) {
+#if NETCOREAPP3_0_OR_GREATER
+    return [.. text.EnumerateRunes().Select(static r => r.ToString())];
+#else
+    var lines = new List<string>(text.Length);
+    for (var i = 0; i < text.Length; ++i)
+      if (char.IsSurrogatePair(text, i))
+        lines.Add(text.Substring(i++, 2));
+      else
+        lines.Add(char.IsSurrogate(text[i]) ? "\uFFFD" : text[i].ToString());
+
+    return [.. lines];
+#endif
   }
 
   private void LayoutTitle(ChartTitle title, ref Rectangle bounds) {

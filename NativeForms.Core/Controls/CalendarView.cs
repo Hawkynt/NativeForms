@@ -30,7 +30,7 @@ namespace Hawkynt.NativeForms;
 /// </para>
 /// </remarks>
 [DesignerCategory("Date and time")]
-public class CalendarView : OwnerDrawnControl {
+public partial class CalendarView : OwnerDrawnControl {
   private const int _GutterWidth = 52;
   private const int _ChipPadding = 3;
   private const int _AllDayMaxRows = 3;
@@ -43,7 +43,7 @@ public class CalendarView : OwnerDrawnControl {
   /// occupies and its pre-formatted chip caption. Timed boxes carry a content-space y (translated by
   /// the scroll offset when painted); fixed boxes (the all-day band, month chips) carry an absolute
   /// client rectangle. The caption is built here, on rebuild, never on the paint path.</summary>
-  private struct ApptBox {
+  private partial struct ApptBox {
     public int Index;
     public Rectangle Rect;
     public bool Timed;
@@ -1636,7 +1636,7 @@ public class CalendarView : OwnerDrawnControl {
   }
 
   /// <summary>Orders appointments by start instant for the snapshot's binary-search window.</summary>
-  private sealed class AppointmentStartComparer : IComparer<Appointment> {
+  private sealed partial class AppointmentStartComparer : IComparer<Appointment> {
     public static readonly AppointmentStartComparer Instance = new();
 
     public int Compare(Appointment x, Appointment y) => x.Start.CompareTo(y.Start);

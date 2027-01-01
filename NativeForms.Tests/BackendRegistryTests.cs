@@ -5,7 +5,7 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms.Tests;
 
 [TestFixture]
-internal sealed class BackendRegistryTests {
+internal sealed partial class BackendRegistryTests {
   [SetUp]
   public void Reset() => BackendRegistry.Clear();
 
@@ -41,7 +41,7 @@ internal sealed class BackendRegistryTests {
     Assert.That(BackendRegistry.Registered, Has.Count.EqualTo(1));
   }
 
-  private abstract class StubBackend : IPlatformBackend {
+  private abstract partial class StubBackend : IPlatformBackend {
     public abstract string Name { get; }
     public abstract bool IsSupported { get; }
     public ITheme Theme => DefaultTheme.Instance;

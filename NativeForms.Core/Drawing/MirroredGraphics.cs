@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Drawing;
 /// instance shared by every control (painting runs on the UI thread), rebound to each paint's surface,
 /// so a mirrored repaint allocates nothing once the point buffer has grown.
 /// </summary>
-internal sealed class MirroredGraphics : IGraphics {
+internal sealed partial class MirroredGraphics : IGraphics {
   /// <summary>The one wrapper every mirrored paint rebinds; nested paints hand it back as they found it.</summary>
   internal static MirroredGraphics Shared => field ??= new();
 

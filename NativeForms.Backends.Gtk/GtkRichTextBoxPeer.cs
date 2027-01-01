@@ -27,7 +27,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// masking and max length remain single-line-entry features and are no-ops here, exactly like the
 /// multiline half of <see cref="GtkTextBoxPeer"/>.
 /// </remarks>
-internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGtkTypingPeer {
+internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGtkTypingPeer {
   private const string _BulletPrefix = "• ";
 
   private bool _readOnly;
@@ -150,40 +150,40 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
       _selfHandle = GCHandle.Alloc(this);
 
     unsafe {
-      var changed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnChanged;
+      var changed = OnChangedPointer;
       NativeMethods.g_signal_connect_data(this.Buffer, "changed", changed, GCHandle.ToIntPtr(_selfHandle), 0, 0);
 
-      var released = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnButtonReleased;
+      var released = OnButtonReleasedPointer;
       NativeMethods.g_signal_connect_data(_textView, "button-release-event", released, GCHandle.ToIntPtr(_selfHandle), 0, 0);
 
-      var keyPressed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPress;
+      var keyPressed = OnKeyPressPointer;
       NativeMethods.g_signal_connect_data(_textView, "key-press-event", keyPressed, GCHandle.ToIntPtr(_selfHandle), 0, 0);
       GtkTyping.Connect(_textView, this.Buffer, GCHandle.ToIntPtr(_selfHandle));
 
       var data = GCHandle.ToIntPtr(_selfHandle);
-      var markSet = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, nint, void>)&OnMarkSet;
+      var markSet = OnMarkSetPointer;
       NativeMethods.g_signal_connect_data(this.Buffer, "mark-set", markSet, data, 0, NativeMethods.G_CONNECT_AFTER);
 
       var horizontal = NativeMethods.gtk_scrolled_window_get_hadjustment(_widget);
       var vertical = NativeMethods.gtk_scrolled_window_get_vadjustment(_widget);
-      var hScrolled = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnHorizontalScrolled;
-      var vScrolled = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnVerticalScrolled;
-      var resized = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnExtentChanged;
+      var hScrolled = OnHorizontalScrolledPointer;
+      var vScrolled = OnVerticalScrolledPointer;
+      var resized = OnExtentChangedPointer;
       NativeMethods.g_signal_connect_data(horizontal, "value-changed", hScrolled, data, 0, 0);
       NativeMethods.g_signal_connect_data(vertical, "value-changed", vScrolled, data, 0, 0);
       NativeMethods.g_signal_connect_data(vertical, "changed", resized, data, 0, 0);
 
       // The right-click and Menu key reach the view, which answers with its own menu; the core,
       // and a box whose shortcuts are off, get first say.
-      var press = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnViewButtonPress;
+      var press = OnViewButtonPressPointer;
       NativeMethods.g_signal_connect_data(_textView, "button-press-event", press, data, 0, 0);
-      var menu = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int>)&OnViewPopupMenu;
+      var menu = OnViewPopupMenuPointer;
       NativeMethods.g_signal_connect_data(_textView, "popup-menu", menu, data, 0, 0);
 
       // A drop is refused from the user handlers, which run ahead of the view's own: the view keeps
       // its drag target, so switching the option back on needs nothing restored.
-      var dragMotion = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, int, uint, nint, int>)&OnDragMotion;
-      var dragDrop = (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, int, uint, nint, int>)&OnDragDrop;
+      var dragMotion = OnDragMotionPointer;
+      var dragDrop = OnDragDropPointer;
       NativeMethods.g_signal_connect_data(_textView, "drag-motion", dragMotion, data, 0, 0);
       NativeMethods.g_signal_connect_data(_textView, "drag-drop", dragDrop, data, 0, 0);
     }

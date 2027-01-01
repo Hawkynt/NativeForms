@@ -21,7 +21,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// The application asks not to be started again with the next session, since it has no state to come back with.
 /// </para>
 /// </remarks>
-internal static unsafe class GtkXsmpClient {
+internal static unsafe partial class GtkXsmpClient {
   private enum State {
     /// <summary>Nothing is being saved, or the answer is given.</summary>
     Idle,
@@ -54,10 +54,10 @@ internal static unsafe class GtkXsmpClient {
       return;
 
     var callbacks = new NativeMethods.SmcCallbacks {
-      SaveYourself = &OnSaveYourself,
-      Die = &OnDie,
-      SaveComplete = &OnSaveComplete,
-      ShutdownCancelled = &OnShutdownCancelled,
+      SaveYourself = (delegate* unmanaged[Cdecl]<nint, nint, int, int, int, int, void>)OnSaveYourselfPointer,
+      Die = (delegate* unmanaged[Cdecl]<nint, nint, void>)OnDiePointer,
+      SaveComplete = (delegate* unmanaged[Cdecl]<nint, nint, void>)OnSaveCompletePointer,
+      ShutdownCancelled = (delegate* unmanaged[Cdecl]<nint, nint, void>)OnShutdownCancelledPointer,
     };
     byte error = 0;
     _state = State.Idle;
@@ -69,7 +69,7 @@ internal static unsafe class GtkXsmpClient {
     NativeMemory.Free((void*)client);
     SetProperties(_connection);
     _source = NativeMethods.g_unix_fd_add(NativeMethods.IceConnectionNumber(NativeMethods.SmcGetIceConnection(_connection)),
-      NativeMethods.G_IO_IN | NativeMethods.G_IO_ERR | NativeMethods.G_IO_HUP, &OnReadable, 0);
+      NativeMethods.G_IO_IN | NativeMethods.G_IO_ERR | NativeMethods.G_IO_HUP, (delegate* unmanaged[Cdecl]<int, int, nint, int>)OnReadablePointer, 0);
   }
 
   /// <summary>Leaves the session manager, which waits for its clients to go before the session ends.</summary>
@@ -93,9 +93,9 @@ internal static unsafe class GtkXsmpClient {
       return false;
 
     // libICE's own handlers end the process when the session manager goes away or misunderstands a message.
-    NativeMethods.IceSetIOErrorHandler(&OnIOError);
-    NativeMethods.IceSetErrorHandler(&OnError);
-    NativeMethods.SmcSetErrorHandler(&OnError);
+    NativeMethods.IceSetIOErrorHandler((delegate* unmanaged[Cdecl]<nint, void>)OnIOErrorPointer);
+    NativeMethods.IceSetErrorHandler((delegate* unmanaged[Cdecl]<nint, int, int, nuint, int, int, nint, void>)OnErrorPointer);
+    NativeMethods.SmcSetErrorHandler((delegate* unmanaged[Cdecl]<nint, int, int, nuint, int, int, nint, void>)OnErrorPointer);
     return true;
   }
 
@@ -162,7 +162,7 @@ internal static unsafe class GtkXsmpClient {
       if (shutdown != 0 && interactStyle != NativeMethods.SmInteractStyleNone && _state == State.Idle) {
         _state = State.Requested;
         var dialog = interactStyle == NativeMethods.SmInteractStyleAny ? NativeMethods.SmDialogNormal : NativeMethods.SmDialogError;
-        if (NativeMethods.SmcInteractRequest(connection, dialog, &OnInteract, 0) != 0)
+        if (NativeMethods.SmcInteractRequest(connection, dialog, (delegate* unmanaged[Cdecl]<nint, nint, void>)OnInteractPointer, 0) != 0)
           return;
         _state = State.Idle;
       }
@@ -180,7 +180,7 @@ internal static unsafe class GtkXsmpClient {
 
       // Not from here: a form that shows a message box runs a loop inside, in which GLib would not dispatch this source again,
       // and the manager's Die or ShutdownCancelled would go unheard.
-      NativeMethods.g_idle_add_full(NativeMethods.G_PRIORITY_DEFAULT, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&OnAsk, connection, 0);
+      NativeMethods.g_idle_add_full(NativeMethods.G_PRIORITY_DEFAULT, OnAskPointer, connection, 0);
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }

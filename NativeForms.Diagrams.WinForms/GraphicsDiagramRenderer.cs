@@ -1,6 +1,5 @@
 using System.Drawing;
 using System.Runtime.CompilerServices;
-using Graphics = Hawkynt.NativeForms.WinForms.Drawing.Graphics;
 
 namespace Hawkynt.NativeForms.Diagrams.WinForms;
 
@@ -126,7 +125,7 @@ public abstract partial class GraphicsDiagramRenderer : DiagramRenderer {
         paint.Hits.Add((element, box));
 
     if (areas is not null)
-      (_areas ??= []).AddOrUpdate(diagram, areas);
+      (_areas ??= new()).AddOrUpdate(diagram, areas);
     else if (last is not null)
       _areas!.Remove(diagram);
   }

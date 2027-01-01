@@ -136,6 +136,7 @@ public static class WinFormsFallbacks {
     }
 
     // InitializeComponent.
+    var coloured = statements.Select(Target).Where(static t => t is { Member: "BackColor", Field: not null }).Select(static t => t!.Field!).ToHashSet(StringComparer.Ordinal);
     foreach (var statement in statements) {
       // A statement that uses a missing component anywhere (this.Controls.Add(this.statusPanel1)).
       if (statement.DescendantNodes().OfType<IdentifierNameSyntax>().Any(i => fields.TryGetValue(i.Identifier.ValueText, out var f) && f.Kind == FieldKind.Missing)) {
@@ -178,7 +179,7 @@ public static class WinFormsFallbacks {
         var item = target.Field is null ? $"this.{member}" : $"{target.Field}.{member}";
         if (map is { Kind: WinFormsMemberKind.Unsupported })
           moved.Add((statement, item, map.Note ?? "Unsupported in NativeForms.", MigrationOutcome.Fallback));
-        else if (map is { Kind: WinFormsMemberKind.Drop })
+        else if (map is { Kind: WinFormsMemberKind.Drop } && !(member == "UseVisualStyleBackColor" && target.Field is { } button && coloured.Contains(button))) // decides about the colour (WinFormsRewriter.ButtonColours)
           moved.Add((statement, item, "Dropped: " + (map.Note ?? "NativeForms has no such setting."), MigrationOutcome.Adjusted));
       }
     }

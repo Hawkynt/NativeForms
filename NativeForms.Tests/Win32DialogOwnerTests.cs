@@ -115,7 +115,7 @@ internal sealed partial class Win32DialogOwnerTests {
     Assert.Multiple(() => {
       Assert.That(failure, Is.Null);
       Assert.That(seen, Is.True);
-      Assert.That(window, Is.Not.EqualTo(nint.Zero));
+      Assert.That(window, Is.Not.EqualTo(IntPtr.Zero));
       if (owned) {
         Assert.That(owner, Is.EqualTo(window));
         Assert.That(blocked, Is.True, "the owner takes no input while the dialog is up");
@@ -123,7 +123,7 @@ internal sealed partial class Win32DialogOwnerTests {
 
       Assert.That(enabled, Is.True, "the owner takes input again afterwards");
       Assert.That(result, Is.EqualTo(answer == _IDOK ? DialogResult.OK : DialogResult.Cancel));
-      Assert.That(OwnDialog(), Is.EqualTo(nint.Zero), "the dialog is gone");
+      Assert.That(OwnDialog(), Is.EqualTo(IntPtr.Zero), "the dialog is gone");
     });
   }
 

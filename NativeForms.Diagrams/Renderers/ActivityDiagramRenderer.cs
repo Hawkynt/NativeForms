@@ -66,7 +66,7 @@ public sealed class ActivityDiagramRenderer : DiagramRenderer {
       foreach (var node in context.NodesOf(context.Diagram.Edges))
         if (node.Group is null || !_index.ContainsKey(node.Group)) {
           given.Insert(0, null);
-          foreach (var key in _index.Keys)
+          foreach (var key in _index.Keys.ToArray()) // .NET Framework allows no change while enumerating
             ++_index[key];
           break;
         }

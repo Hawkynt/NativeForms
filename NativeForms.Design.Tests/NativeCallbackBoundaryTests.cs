@@ -25,13 +25,17 @@ internal sealed class NativeCallbackBoundaryTests {
     foreach (var file in Sources(project)) {
       var root = CSharpSyntaxTree.ParseText(File.ReadAllText(file), new CSharpParseOptions(LanguageVersion.Preview)).GetRoot();
       foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
-        if (method.AttributeLists.SelectMany(static l => l.Attributes).Any(static a => a.Name.ToString() is "UnmanagedCallersOnly" or "UnmanagedCallersOnlyAttribute"))
+        if (method.AttributeLists.SelectMany(static l => l.Attributes).Any(static a => a.Name.ToString().Split('.')[^1] is "UnmanagedCallersOnly" or "UnmanagedCallersOnlyAttribute"))
           yield return (Path.GetFileName(file), method);
     }
   }
 
   /// <summary>What is wrong with a callback's shape, or <see langword="null"/> when nothing can escape it.</summary>
   internal static string? Problem(MethodDeclarationSyntax method, bool accessibility) {
+    // A constant cannot throw.
+    if (method.ExpressionBody is { Expression: LiteralExpressionSyntax })
+      return null;
+
     if (method.Body is not { } body)
       return "has no block body to hold the try";
 

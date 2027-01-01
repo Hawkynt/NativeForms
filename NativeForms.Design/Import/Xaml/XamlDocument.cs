@@ -24,6 +24,9 @@ internal sealed class XamlDocument {
 
   private XamlDocument(string path, MigrationReport report) => (_path, _report) = (path, report);
 
+  /// <summary>The file's name for the report.</summary>
+  internal string Path => _path;
+
   /// <summary>Reads a file.</summary>
   /// <param name="reader">Its text.</param>
   /// <param name="path">Its name for the report.</param>
@@ -55,17 +58,27 @@ internal sealed class XamlDocument {
   internal object? Value(XamlObject target, string member, string? owner = null) {
     if ((owner is null ? target[member] : target.Attached(owner, member)) is not { Value: { } value } found)
       return null;
+    return this.Value(target.Type, member, owner, found, value);
+  }
+
+  /// <summary>A value as the type of a member has it, wherever it is written: at the element, or in a style or resource.</summary>
+  /// <param name="target">The type of the element.</param>
+  /// <param name="member">The member's name.</param>
+  /// <param name="owner">The type that attaches it, for an attached one.</param>
+  /// <param name="written">Where the value comes from; one that its type does not take is reported once for it.</param>
+  /// <param name="value">The value.</param>
+  internal object? Value(XamlTypeName target, string member, string? owner, XamlMember written, XamlValue value) {
     if (value is not XamlText text)
       return value;
 
-    var type = owner is null ? this.Dialect.Find(target.Type)?.Property(member) : this.Dialect.Find(owner)?.Attached(member) ?? this.Dialect.Find(owner)?.Property(member);
+    var type = owner is null ? this.Dialect.Find(target)?.Property(member) : this.Dialect.Find(owner)?.Attached(member) ?? this.Dialect.Find(owner)?.Property(member);
     if (type is null)
       return text.Text;
 
     var result = this.Dialect == XamlDialect.Maui ? MauiValue(owner, member, text.Text) : null;
     result ??= XamlValues.Convert(type, text.Text, this.Dialect);
-    if (result is null && _refused.Add(found))
-      this.Report(text.Position.Line, $"{owner ?? target.Type.Name}.{member}", $"\"{text.Text}\" is not a {type.TrimEnd('?')}. Set the value by hand.");
+    if (result is null && _refused.Add(written))
+      this.Report((value == written.Value ? text.Position : written.Position).Line, $"{owner ?? target.Name}.{member}", $"\"{text.Text}\" is not a {type.TrimEnd('?')}. Set the value by hand.");
     return result;
   }
 

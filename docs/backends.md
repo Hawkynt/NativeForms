@@ -25,6 +25,45 @@ own in-process capture. Nothing is staged, and nothing is a mock-up.
 | Drops in                                  | final drop, file URIs         | OLE `IDropTarget`: hover + virtual files | final drop, file URLs + file promises (promises not verified)                                                                                |
 | CI verification                           | autopilot, 160 checks, gating | 16-page shoot + real `SendInput`, gating | 16-page shoot + `NSEvent`s posted into the application's own queue (no Accessibility grant needed), reporting                                 |
 
+## Runtimes
+
+The packages are libraries, so they build for every runtime a consumer may still be on; the demo,
+the designer and the probes are applications and target the newest .NET only.
+
+| Package                              | Target frameworks                                                                 | Runs on                                                                 |
+| ------------------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `Hawkynt.NativeForms` (core), `.Flags` | net11.0 – net5.0, netcoreapp3.1, netstandard2.1, netstandard2.0, net47, net45    | .NET Framework 4.5+, .NET Core 3.1, .NET 5 – 11, any .NET Standard 2.0 host |
+| `.WinForms`, `.Charting`, `.Diagrams`, `.Charting.WinForms`, `.Diagrams.WinForms`, `.FastColoredTextBox` | the same                                               | the same; painting and charts need a backend below                      |
+| `Hawkynt.NativeForms.Backends.Windows` | the same                                                                        | Windows: .NET Framework 4.5+ and .NET Core 3.1 / .NET 5+                |
+| `Hawkynt.NativeForms.Backends.Gtk`     | the same                                                                        | Linux (GTK 3): .NET Core 3.1 / .NET 5+, and Mono for the .NET Framework assets |
+| `Hawkynt.NativeForms.Backends.MacOS`   | the same without .NET Framework                                                 | macOS: .NET Core 3.1 / .NET 5+ — no .NET Framework runs on macOS        |
+
+What changes between them is how the toolkit reaches the platform, never what it does:
+
+- **Native callbacks.** From .NET 5 a callback is an `[UnmanagedCallersOnly]` method handed over by
+  address: no delegate, nothing to keep alive. Before that the same method is wrapped in a delegate
+  of the same signature and calling convention, `Marshal.GetFunctionPointerForDelegate` makes the
+  thunk, and the delegate is held for the life of the process. The `NativeForms.DownLevel.Generators`
+  analyzer writes both forms from the one method.
+- **P/Invoke.** `[LibraryImport]` from .NET 8; before that (.NET 7 included, whose generator cannot
+  marshal `in Guid`) the same declarations compile to `[DllImport]` with the identical native
+  signature (UTF-8 strings are encoded and pinned by hand).
+- **Interfaces.** The backend and drawing interfaces give optional members a default body from
+  .NET Core 3.0 and .NET Standard 2.1. Before that they are abstract and the analyzer gives each
+  implementing class the same default, so a custom backend or `IGraphics` must be `partial` there.
+- **BCL surface.** Below .NET 10 the missing APIs come from
+  [FrameworkExtensions.Backports](https://www.nuget.org/packages/FrameworkExtensions.Backports);
+  .NET 10 and 11 consumers carry no extra dependency.
+- **Trimming and Native AOT.** Every package is marked AOT-compatible from .NET 7, and CI publishes
+  a consumer of all of them with Native AOT, warnings as errors, and runs it on each platform.
+
+Three members are narrower on older runtimes: `MaskedTextBox.ValidatingType` takes only the types it knows by name
+below .NET 8 (`IParsable<T>` covers `string` only from there), file dialogs hand back a symbolic link itself instead of
+its target below .NET 6, and `SystemColors.UseAlternativeColorSet` of `.WinForms` needs .NET 9.
+
+.NET Framework 3.5 and 4.0 are not supported: the public API is built on `IReadOnlyList<T>` and
+`IReadOnlyCollection<T>`, which those runtimes lack.
+
 ## Side by side
 
 Every page of the gallery, left to right: GTK 3, Win32, Cocoa. Nothing is scaled — each panel is that
@@ -470,12 +509,18 @@ went to another. Floating dock panes are owned by their form, so clicking the fo
 them behind it.
 
 **One window order for covering and reading.** The topmost sibling window covers the others, and UI Automation reads the
-siblings from the top one down; a window cannot tell it another order. So the children keep the order they were added in,
-the first one on top, and a control whose window is rebuilt for a style keeps its place. A container with `ChildOrder =
-WindowsForms` stacks its children in the order of `Controls`, where both orders agree (#1165, #1174). Tab, arrow keys and
+siblings from the top one down. With `ChildOrder = WindowsForms` both orders agree: the first of `Controls` is on top and is
+read first (#1165). Without it the last one is on top, so the two contradict each other (#1174). Then only a child that
+overlaps an earlier sibling goes above it, and all others keep the order they are read in; the container looks again when a
+child comes, moves, hides or is shown. For a container with such an overlap its provider tells UI Automation the order of
+`Controls` (`IRawElementProviderHwndOverride`, which gives each child window its place and leaves the rest to the window; a control that
+has accessible parts of its own leaves them to Windows). A
+client that walks the windows by itself still finds overlapping siblings from the top one down. Tab, arrow keys and
 mnemonics go through the core and do not depend on it, nor does docking. GTK paints and reads one list from its first child
 on, so there such a container holds its children in reverse to stack them, and its ATK object reports them in the order of
-`Controls`: by index, in `children-changed` and in what a child says of its place. The child at a point is the topmost one. macOS is alike: there the container's view answers
+`Controls`: by index, in `children-changed` and in what a child says of its place. In every container a child added while it is shown is announced by the backend, because
+`gtk_fixed_put` raises no `children-changed::add`, and the child at a point is the topmost one (GTK would ask from the lowest
+up, #1205). macOS is alike: there the container's view answers
 `accessibilityChildren` in that order.
 
 **Text is measured at the scale it is painted at.** `MeasureText` used the screen DC's `LOGPIXELSY`, which is the system DPI. A per-monitor-aware window paints at its own monitor's DPI, so measurements and painting could disagree, and callers rescaled by hand. It now measures at the DPI `GetDpiScale()` reports, which is the `IPlatformBackend` contract.
@@ -585,6 +630,15 @@ built with `drawsBackground` off on purpose; and a button's title colour is not 
 `NSButton` has no `setTextColor:` and the only way past that is an attributed title, which would then
 own the font and the mnemonic too. This is implemented but not witnessed: the gallery sets no font or
 colour on a native widget, so nothing in the probe's shots or its census would change if it regressed.
+
+**A theme of the application on native widgets.** `IControlPeer.SetTheme` hands the theme (`Application.Theme`, or the
+nearest `ThemeOverride`) to the widget. GTK's answer that they wear it: a GTK theme draws most faces as an image over the
+background colour, and the parts inside a widget have rules of their own, so colours alone left light buttons, text views
+and lists on a dark form (#1198). `GtkWidgetTheme` turns the theme's colours into one style sheet for the process, once per
+set of colours, and a widget wears it by a style class; without a theme it has none and looks as the desktop says. No
+setting of the desktop is touched, and GTK's own dialogs keep the desktop's look. The other backends answer no and get the
+theme's colours through `SetColors`: on Win32 a themed push button, check box, radio button and group box draw their own
+text and face, and macOS switches the light or dark appearance of the whole application instead.
 
 A rounded rectangle is round here too. It was square until now — the two calls forwarded to their
 square siblings, which is why the toggle switch's pill, the toast, the info bar and the progress tiles
@@ -981,6 +1035,13 @@ AppKit control already answers for itself, so this mostly refines what the platf
 an owner-drawn canvas, which is one unlabelled rectangle of pixels to a screen reader and where it is
 the only description there will ever be. A role macOS has no word for is left alone rather than
 guessed at.
+
+What a control is worth goes the same two ways (#1180). An `NSControl`'s cell is its element, with the
+check state or the chosen item as value and a press to go with it, so the view is never made an element
+itself: that would hide the cell and take both away. A canvas answers from the control's accessible
+object: `accessibilityValue`, the range of a slider, `isAccessibilityEnabled`, and press, increment and
+decrement where the control has them, which `isAccessibilitySelectorAllowed:` keeps from being offered
+by a label.
 
 A point on a control now names a place on the screen. It did not: the peers answered by adding the
 widget's own frame origin to the client point, which is the point's place in its *parent*. For a

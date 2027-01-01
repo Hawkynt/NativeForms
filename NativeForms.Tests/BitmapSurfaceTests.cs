@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// <see cref="NativeBitmapSurfaceTests"/>.
 /// </summary>
 [TestFixture]
-public sealed class BitmapSurfaceTests {
+public sealed partial class BitmapSurfaceTests {
   private static readonly Color _Paper = Color.FromArgb(255, 0x10, 0x20, 0x30);
 
   private static HeadlessBitmapSurface Create(int width = 4, int height = 3)
@@ -174,7 +174,7 @@ public sealed class BitmapSurfaceTests {
   }
 
   /// <summary>A backend that predates the member: everything else is beside the point.</summary>
-  private sealed class SurfacelessBackend : IPlatformBackend {
+  private sealed partial class SurfacelessBackend : IPlatformBackend {
     public string Name => "Surfaceless";
     public bool IsSupported => true;
     public ITheme Theme => DefaultTheme.Instance;

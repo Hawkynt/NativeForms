@@ -844,7 +844,7 @@ public partial class ListBox : ListControl {
   /// <c>ListBox.SelectedIndexCollection</c>: a live view that selects and deselects rows through <see cref="Add"/>,
   /// <see cref="Remove"/> and <see cref="Clear"/>. Like WinForms it reports <see cref="IsReadOnly"/>.
   /// </summary>
-  public sealed class SelectedIndexCollection : IReadOnlyList<int>, ICollection {
+  public sealed partial class SelectedIndexCollection : IReadOnlyList<int>, ICollection {
     private readonly ListBox _owner;
 
     /// <summary>The collection of <paramref name="owner"/>, as WinForms' constructor.</summary>
@@ -900,7 +900,7 @@ public partial class ListBox : ListControl {
   /// a live view that selects and deselects items through <see cref="Add"/>, <see cref="Remove"/> and
   /// <see cref="Clear"/>. Like WinForms it reports <see cref="IsReadOnly"/> and refuses assigning through the indexer.
   /// </summary>
-  public sealed class SelectedObjectCollection : IReadOnlyList<object?>, ICollection {
+  public sealed partial class SelectedObjectCollection : IReadOnlyList<object?>, ICollection {
     private readonly ListBox _owner;
 
     /// <summary>The collection of <paramref name="owner"/>, as WinForms' constructor.</summary>

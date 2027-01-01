@@ -4,7 +4,9 @@ using System.Data;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+#if !NETFRAMEWORK // named for every file there
 using Graphics = Hawkynt.NativeForms.WinForms.Drawing.Graphics;
+#endif
 using SystemColors = Hawkynt.NativeForms.WinForms.Drawing.SystemColors;
 
 namespace Hawkynt.NativeForms.WinForms;

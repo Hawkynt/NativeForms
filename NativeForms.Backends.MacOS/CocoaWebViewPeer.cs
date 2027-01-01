@@ -83,7 +83,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
 
   /// <summary>The C block literal layout (<c>Block_literal_1</c>) followed by one captured pointer-sized value.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  private struct BlockLiteral {
+  private partial struct BlockLiteral {
     public nint Isa;
     public int Flags;
     public int Reserved;
@@ -94,7 +94,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
 
   /// <summary>The C block descriptor (<c>Block_descriptor_1</c>): reserved, and the literal's size.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  private struct BlockDescriptor {
+  private partial struct BlockDescriptor {
     public nuint Reserved;
     public nuint Size;
   }
@@ -247,59 +247,59 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
       CocoaRuntime.class_addMethod(
           created,
           CocoaRuntime.sel_registerName("userContentController:didReceiveScriptMessage:"),
-          (nint)(delegate* unmanaged<nint, nint, nint, nint, void>)&DidReceiveScriptMessage,
+          DidReceiveScriptMessagePointer,
           "v@:@@");
 
       // "v@:@@@?": the view, the navigation action and the decision block.
       CocoaRuntime.class_addMethod(
           created,
           CocoaRuntime.sel_registerName("webView:decidePolicyForNavigationAction:decisionHandler:"),
-          (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, void>)&DecidePolicy,
+          DecidePolicyPointer,
           "v@:@@@?");
 
       // "v@:@@@?": the view, the navigation response and the decision block.
       CocoaRuntime.class_addMethod(
           created,
           CocoaRuntime.sel_registerName("webView:decidePolicyForNavigationResponse:decisionHandler:"),
-          (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, void>)&DecideResponse,
+          DecideResponsePointer,
           "v@:@@@?");
 
       // "@@:@@@@": the view, the configuration, the navigation action and the window features; answers nil.
       CocoaRuntime.class_addMethod(
           created,
           CocoaRuntime.sel_registerName("webView:createWebViewWithConfiguration:forNavigationAction:windowFeatures:"),
-          (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, nint, nint>)&CreateWebView,
+          CreateWebViewPointer,
           "@@:@@@@");
 
       // "v@:@@": the view and the WKNavigation.
       CocoaRuntime.class_addMethod(
           created,
           CocoaRuntime.sel_registerName("webView:didStartProvisionalNavigation:"),
-          (nint)(delegate* unmanaged<nint, nint, nint, nint, void>)&DidStart,
+          DidStartPointer,
           "v@:@@");
       CocoaRuntime.class_addMethod(
           created,
           CocoaRuntime.sel_registerName("webView:didFinishNavigation:"),
-          (nint)(delegate* unmanaged<nint, nint, nint, nint, void>)&DidFinish,
+          DidFinishPointer,
           "v@:@@");
 
       // "v@:@@@": the view, the WKNavigation and the NSError.
       CocoaRuntime.class_addMethod(
           created,
           CocoaRuntime.sel_registerName("webView:didFailNavigation:withError:"),
-          (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, void>)&DidFail,
+          DidFailPointer,
           "v@:@@@");
       CocoaRuntime.class_addMethod(
           created,
           CocoaRuntime.sel_registerName("webView:didFailProvisionalNavigation:withError:"),
-          (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, void>)&DidFail,
+          DidFailPointer,
           "v@:@@@");
 
       // "v@:@@@^v": the key path, the observed object, the change dictionary and the context.
       CocoaRuntime.class_addMethod(
           created,
           CocoaRuntime.sel_registerName("observeValueForKeyPath:ofObject:change:context:"),
-          (nint)(delegate* unmanaged<nint, nint, nint, nint, nint, nint, void>)&ObserveValue,
+          ObserveValuePointer,
           "v@:@@@^v");
 
       CocoaRuntime.objc_registerClassPair(created);
@@ -523,7 +523,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
     // A stack block: WebKit copies it before this call returns, and the copy carries the number along.
     var block = new BlockLiteral {
       Isa = _stackBlockClass,
-      Invoke = (nint)(delegate* unmanaged<nint, nint, nint, void>)&ScriptCompleted,
+      Invoke = ScriptCompletedPointer,
       Descriptor = (nint)_scriptDescriptor,
       Captured = id,
     };
@@ -634,7 +634,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
 
       // The decision block must be called exactly once: void (^)(WKNavigationActionPolicy).
       if (decision != 0)
-        ((delegate* unmanaged<nint, nint, void>)((BlockLiteral*)decision)->Invoke)(decision, policy);
+        ((delegate* unmanaged[Cdecl]<nint, nint, void>)((BlockLiteral*)decision)->Invoke)(decision, policy);
     } catch (Exception exception) {
       using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);
@@ -666,7 +666,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
 
       // The decision block must be called exactly once: void (^)(WKNavigationResponsePolicy).
       if (decision != 0)
-        ((delegate* unmanaged<nint, nint, void>)((BlockLiteral*)decision)->Invoke)(decision, policy);
+        ((delegate* unmanaged[Cdecl]<nint, nint, void>)((BlockLiteral*)decision)->Invoke)(decision, policy);
     } catch (Exception exception) {
       using var held = CocoaLifetime.Hold();
       Application.OnNativeCallbackException(exception);

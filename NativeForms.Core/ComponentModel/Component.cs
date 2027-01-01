@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.ComponentModel;
 /// <c>System.ComponentModel.Component</c> minus the designer machinery: no sites, no reflection,
 /// just deterministic disposal and optional ownership by an <see cref="IContainer"/>.
 /// </summary>
-public abstract class Component : IDisposable {
+public abstract partial class Component : IDisposable {
   private bool _disposed;
   private System.ComponentModel.EventHandlerList? _events;
 
@@ -73,7 +73,7 @@ public interface IContainer : IDisposable {
 /// addition when the container itself is disposed — the pattern generated WinForms code relies on
 /// (<c>components.Dispose()</c> in a form's <c>Dispose</c>).
 /// </summary>
-public sealed class Container : IContainer {
+public sealed partial class Container : IContainer {
   private readonly List<Component> _components = [];
 
   /// <inheritdoc/>

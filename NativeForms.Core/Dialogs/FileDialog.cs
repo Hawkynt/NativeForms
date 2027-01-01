@@ -279,8 +279,8 @@ public abstract class FileDialog : CommonDialog {
         var processed = this.Process(paths, handled, backend);
         if (processed is null) {
           options = options with {
-            FileName = paths.Length == 1 ? Path.GetFileName(paths[0]) : string.Empty,
-            InitialDirectory = Path.GetDirectoryName(paths[0]) ?? options.InitialDirectory,
+            FileName = paths.Length == 1 ? paths[0][NameStart(paths[0])..] : string.Empty,
+            InitialDirectory = FolderOf(paths[0]) ?? options.InitialDirectory,
             Flags = readOnly ? options.Flags | FileDialogFlags.ReadOnlyChecked : options.Flags & ~FileDialogFlags.ReadOnlyChecked,
           };
           continue;
@@ -381,13 +381,22 @@ public abstract class FileDialog : CommonDialog {
     if (this.FilterIndex < 1 || this.FilterIndex > filters.Length)
       return extensions;
 
-    foreach (var pattern in filters[this.FilterIndex - 1].Patterns.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
+    foreach (var pattern in TrimmedSplit.Split(filters[this.FilterIndex - 1].Patterns, ';')) {
       var dot = this.SupportMultiDottedExtensions ? pattern.IndexOf('.') : pattern.LastIndexOf('.');
       if (dot >= 0)
         extensions.Add(pattern[(dot + 1)..]);
     }
 
     return extensions;
+  }
+
+  /// <summary>Where the file name starts in a path that may have been refused: <see cref="Path"/> throws at such characters on .NET Framework.</summary>
+  private static int NameStart(string path) => path.LastIndexOfAny([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar]) + 1;
+
+  /// <summary>The folder of a path that may have been refused, or null when it has none or cannot be told.</summary>
+  private static string? FolderOf(string path) {
+    var folder = path[..NameStart(path)];
+    return folder.Length == 0 || folder.AsSpan().IndexOfAny(Path.GetInvalidPathChars()) >= 0 ? null : Path.GetDirectoryName(folder) ?? folder;
   }
 
   /// <summary>Whether a full path holds only characters a path and a file name may hold.</summary>
@@ -399,6 +408,7 @@ public abstract class FileDialog : CommonDialog {
     return name.Length > 0 && name.AsSpan().IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
   }
 
+#if NET6_0_OR_GREATER
   /// <summary>The final target of a symbolic link, or the path itself when it is none (or dangles).</summary>
   private static string Dereference(string path) {
     try {
@@ -410,6 +420,10 @@ public abstract class FileDialog : CommonDialog {
       return path;
     }
   }
+#else
+  /// <summary>The path itself: following a symbolic link came with .NET 6.</summary>
+  private static string Dereference(string path) => path;
+#endif
 
   /// <summary>Shows a check's warning, naming the file, on the dialog's backend.</summary>
   private protected static void Warn(IPlatformBackend backend, string format, string name, string caption)
@@ -551,7 +565,11 @@ public sealed class OpenFileDialog : FileDialog {
       if ((File.GetAttributes(path) & FileAttributes.ReadOnly) != 0)
         return true;
 
+#if !NET7_0_OR_GREATER
+      return false; // the attribute above already stands for the write permissions there
+#else
       return !OperatingSystem.IsWindows() && (File.GetUnixFileMode(path) & (UnixFileMode.UserWrite | UnixFileMode.GroupWrite | UnixFileMode.OtherWrite)) == 0;
+#endif
     } catch (IOException) {
       return false;
     } catch (UnauthorizedAccessException) {

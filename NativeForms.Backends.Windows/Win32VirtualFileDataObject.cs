@@ -28,7 +28,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// cleaned up (or not) by Explorer.
 /// </para>
 /// </remarks>
-internal sealed unsafe class Win32VirtualFileDataObject : IWin32ComCallable {
+internal sealed unsafe partial class Win32VirtualFileDataObject : IWin32ComCallable {
   private static readonly void** _vtable = CreateVtable();
 
   private static readonly Guid IID_IDataObject = new("0000010e-0000-0000-c000-000000000046");
@@ -74,15 +74,15 @@ internal sealed unsafe class Win32VirtualFileDataObject : IWin32ComCallable {
 
   private static void** CreateVtable() {
     var vtable = Win32ComObject.CreateVtable(12);
-    vtable[3] = (delegate* unmanaged<nint, NativeMethods.FORMATETC*, NativeMethods.STGMEDIUM*, int>)&GetData;
-    vtable[4] = (delegate* unmanaged<nint, NativeMethods.FORMATETC*, NativeMethods.STGMEDIUM*, int>)&GetDataHere;
-    vtable[5] = (delegate* unmanaged<nint, NativeMethods.FORMATETC*, int>)&QueryGetData;
-    vtable[6] = (delegate* unmanaged<nint, NativeMethods.FORMATETC*, NativeMethods.FORMATETC*, int>)&GetCanonicalFormatEtc;
-    vtable[7] = (delegate* unmanaged<nint, NativeMethods.FORMATETC*, NativeMethods.STGMEDIUM*, int, int>)&SetData;
-    vtable[8] = (delegate* unmanaged<nint, uint, nint*, int>)&EnumFormatEtc;
-    vtable[9] = (delegate* unmanaged<nint, NativeMethods.FORMATETC*, uint, nint, uint*, int>)&DAdvise;
-    vtable[10] = (delegate* unmanaged<nint, uint, int>)&DUnadvise;
-    vtable[11] = (delegate* unmanaged<nint, nint*, int>)&EnumDAdvise;
+    vtable[3] = (delegate* unmanaged[Stdcall]<nint, NativeMethods.FORMATETC*, NativeMethods.STGMEDIUM*, int>)GetDataPointer;
+    vtable[4] = (delegate* unmanaged[Stdcall]<nint, NativeMethods.FORMATETC*, NativeMethods.STGMEDIUM*, int>)GetDataHerePointer;
+    vtable[5] = (delegate* unmanaged[Stdcall]<nint, NativeMethods.FORMATETC*, int>)QueryGetDataPointer;
+    vtable[6] = (delegate* unmanaged[Stdcall]<nint, NativeMethods.FORMATETC*, NativeMethods.FORMATETC*, int>)GetCanonicalFormatEtcPointer;
+    vtable[7] = (delegate* unmanaged[Stdcall]<nint, NativeMethods.FORMATETC*, NativeMethods.STGMEDIUM*, int, int>)SetDataPointer;
+    vtable[8] = (delegate* unmanaged[Stdcall]<nint, uint, nint*, int>)EnumFormatEtcPointer;
+    vtable[9] = (delegate* unmanaged[Stdcall]<nint, NativeMethods.FORMATETC*, uint, nint, uint*, int>)DAdvisePointer;
+    vtable[10] = (delegate* unmanaged[Stdcall]<nint, uint, int>)DUnadvisePointer;
+    vtable[11] = (delegate* unmanaged[Stdcall]<nint, nint*, int>)EnumDAdvisePointer;
     return vtable;
   }
 

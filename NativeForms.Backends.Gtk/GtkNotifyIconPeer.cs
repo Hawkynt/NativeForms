@@ -17,7 +17,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// arrive on the main context as <see cref="UnmanagedCallersOnlyAttribute"/> callbacks, and find their
 /// peer through static maps by call token and notification id — no delegates cross the boundary.
 /// </remarks>
-internal sealed unsafe class GtkNotifyIconPeer : INotifyIconPeer {
+internal sealed unsafe partial class GtkNotifyIconPeer : INotifyIconPeer {
   private const string Service = "org.freedesktop.Notifications";
   private const string ObjectPath = "/org/freedesktop/Notifications";
 
@@ -74,7 +74,7 @@ internal sealed unsafe class GtkNotifyIconPeer : INotifyIconPeer {
     var token = (nint)Interlocked.Increment(ref _nextToken);
     _pending[token] = this;
     var parameters = BuildNotify(AppDomain.CurrentDomain.FriendlyName, _current, IconName(icon), title, text, timeout > 0 ? timeout : -1);
-    NativeMethods.g_dbus_connection_call(bus, Service, ObjectPath, Service, "Notify", parameters, 0, 0, -1, 0, &OnNotified, token);
+    NativeMethods.g_dbus_connection_call(bus, Service, ObjectPath, Service, "Notify", parameters, 0, 0, -1, 0, (delegate* unmanaged[Cdecl]<nint, nint, nint, void>)OnNotifiedPointer, token);
   }
 
   /// <inheritdoc/>
@@ -136,7 +136,7 @@ internal sealed unsafe class GtkNotifyIconPeer : INotifyIconPeer {
       return;
 
     _subscribed = true;
-    NativeMethods.g_dbus_connection_signal_subscribe(bus, null, Service, null, ObjectPath, null, 0, &OnSignal, 0, 0);
+    NativeMethods.g_dbus_connection_signal_subscribe(bus, null, Service, null, ObjectPath, null, 0, (delegate* unmanaged[Cdecl]<nint, nint, nint, nint, nint, nint, nint, void>)OnSignalPointer, 0, 0);
   }
 
   /// <summary>The <c>Notify</c> reply: the notification is up, under the id it returned.</summary>

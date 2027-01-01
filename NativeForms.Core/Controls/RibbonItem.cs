@@ -15,7 +15,7 @@ namespace Hawkynt.NativeForms;
 /// ribbon on every mouse move never re-measures text natively. The cache is dropped whenever the
 /// owning group reports a change (a new caption, a new icon) or the font snapshot moves.
 /// </remarks>
-public abstract class RibbonItem : ToolStripItem {
+public abstract partial class RibbonItem : ToolStripItem {
   private int _cachedTextWidth = -1;
 
   /// <summary>
@@ -23,7 +23,7 @@ public abstract class RibbonItem : ToolStripItem {
   /// reference: the two-line wrap of a large caption, a shortcut chord and a drop-down menu. Only
   /// items that wrap, carry a shortcut or drop a menu ever allocate it.
   /// </summary>
-  private sealed class Extras {
+  private sealed partial class Extras {
     public bool WrapValid;
     public string Line1 = string.Empty;
     public string? Line2;

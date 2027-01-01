@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 internal static unsafe partial class NativeMethods {
   /// <summary><c>GTypeInfo</c>: how a GType subclass is laid out and initialised (72 bytes on LP64).</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GTypeInfo {
+  internal partial struct GTypeInfo {
     public ushort ClassSize;
     public nint BaseInit;
     public nint BaseFinalize;
@@ -21,7 +21,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary><c>GTypeQuery</c>: a type's class and instance sizes.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GTypeQuery {
+  internal partial struct GTypeQuery {
     public nuint Type;
     public nint TypeName;
     public uint ClassSize;
@@ -30,7 +30,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary><c>GInterfaceInfo</c>: how a type implements an interface.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GInterfaceInfo {
+  internal partial struct GInterfaceInfo {
     public nint InterfaceInit;
     public nint InterfaceFinalize;
     public nint InterfaceData;
@@ -38,7 +38,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary><c>GSignalQuery</c>: a signal's parameters.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GSignalQuery {
+  internal partial struct GSignalQuery {
     public uint Id;
     public nint Name;
     public nuint Owner;

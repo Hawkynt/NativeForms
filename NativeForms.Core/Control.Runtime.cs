@@ -287,10 +287,6 @@ public abstract partial class Control {
   public virtual void ResetText() => this.Text = string.Empty;
 
   /// <summary>Moves this control to the top of its parent's z-order, over its siblings.</summary>
-  /// <remarks>
-  /// On Windows this holds for a <see cref="Panel"/>, <see cref="GroupBox"/> or <see cref="Form"/> whose <c>ChildOrder</c> is
-  /// <see cref="ContainerChildOrder.WindowsForms"/>; in any other parent the control goes under its siblings there (#1174).
-  /// </remarks>
   public void BringToFront() {
     if (this.Parent is not { } parent || !(parent.FirstChildOnTop ? parent.Controls.MoveToStart(this) : parent.Controls.MoveToEnd(this)))
       return;
@@ -300,10 +296,6 @@ public abstract partial class Control {
   }
 
   /// <summary>Moves this control to the bottom of its parent's z-order, under its siblings.</summary>
-  /// <remarks>
-  /// On Windows this holds for a <see cref="Panel"/>, <see cref="GroupBox"/> or <see cref="Form"/> whose <c>ChildOrder</c> is
-  /// <see cref="ContainerChildOrder.WindowsForms"/>; in any other parent the control comes over its siblings there (#1174).
-  /// </remarks>
   public void SendToBack() {
     if (this.Parent is not { } parent || !(parent.FirstChildOnTop ? parent.Controls.MoveToEnd(this) : parent.Controls.MoveToStart(this)))
       return;
@@ -514,7 +506,7 @@ public abstract partial class Control {
     if (cancellationToken.IsCancellationRequested)
       return Task.FromCanceled<T>(cancellationToken);
 
-    var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+    var completion = new TaskCompletionSource<T>(LoopWait.Options);
     this.ResolveInvokeBackend().Post(async () => {
       if (cancellationToken.IsCancellationRequested) {
         completion.TrySetCanceled(cancellationToken);
@@ -569,7 +561,7 @@ public abstract partial class Control {
   }
 
   /// <summary>The <see cref="IAsyncResult"/> of <see cref="BeginInvoke(Action)"/>: completes when the posted work ran.</summary>
-  internal sealed class InvokeResult(Action action) : IAsyncResult {
+  internal sealed partial class InvokeResult(Action action) : IAsyncResult {
     private ManualResetEvent? _done;
     private volatile bool _completed;
 

@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms;
 /// grid's rows are its <see cref="DataGridView.Items"/>, so there is no row object to copy; the template
 /// applies to all of them at once.
 /// </summary>
-public sealed class DataGridViewRowTemplate : IEquatable<DataGridViewRowTemplate> {
+public sealed partial class DataGridViewRowTemplate : IEquatable<DataGridViewRowTemplate> {
   private DataGridView? _owner;
   private int _height;
 

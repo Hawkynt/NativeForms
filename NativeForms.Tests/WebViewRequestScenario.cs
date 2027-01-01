@@ -37,8 +37,8 @@ internal static class WebViewRequestScenario {
     view.NavigateToString("<!doctype html><title>start</title>");
 
     async Task<string> Load(Action navigate) {
-      var loaded = new TaskCompletionSource();
-      void Done(object? sender, WebViewNavigatedEventArgs e) => loaded.TrySetResult();
+      var loaded = new TaskCompletionSource<bool>();
+      void Done(object? sender, WebViewNavigatedEventArgs e) => loaded.TrySetResult(true);
       view.DocumentCompleted += Done;
       navigate();
       await loaded.Task;
