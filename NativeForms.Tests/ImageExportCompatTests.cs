@@ -15,7 +15,10 @@ namespace Hawkynt.NativeForms.Tests;
 [NonParallelizable]
 internal sealed class ImageExportCompatTests {
   [SetUp]
-  public void Register() => BackendRegistry.Register(new HeadlessBackend());
+  public void Register() {
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new HeadlessBackend());
+  }
 
   [TearDown]
   public void Reset() => BackendRegistry.Clear();
