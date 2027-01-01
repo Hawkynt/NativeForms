@@ -2591,6 +2591,8 @@ internal sealed partial class HeadlessGroupBoxPeer : HeadlessPeer, IGroupBoxPeer
 
   public void SetFrameTop(int pixels) => this.FrameTop = pixels;
 
+  public bool DrawsFrame { get; set; } = true;
+
   public void AddChild(IControlPeer child) => this.Children.Add(child);
 
   public void RemoveChild(IControlPeer child) => this.Children.Remove(child);

@@ -25,6 +25,17 @@ public abstract partial class OwnerDrawnControl : Control {
   /// the fallback until the control is realized.</summary>
   protected internal ITheme Theme { get; private set; } = DefaultTheme.Instance;
 
+  /// <summary>
+  /// Has <see cref="Theme"/> name the theme in force while a face is painted onto a platform widget, and returns the one to
+  /// put back: only a painted control follows the theme all the time, and what a widget measures must not change with a paint.
+  /// </summary>
+  private protected ITheme SwapTheme(ITheme? back = null) {
+    var previous = this.Theme;
+    if ((back ?? (this.Backend is { } backend ? this.ThemeFor(backend) : null)) is { } theme)
+      this.Theme = theme;
+    return previous;
+  }
+
   /// <summary>Owner-drawn surfaces take no focus by default; interactive controls override.</summary>
   protected override bool Focusable => false;
 
