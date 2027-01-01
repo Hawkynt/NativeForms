@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.WinForms`
 
-[`ApplicationCompat`](#applicationcompat) · [`BaseCollection`](#basecollection) · [`BindableComponent`](#bindablecomponent) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`DataGrid`](#datagrid) · [`DataGrid.HitTestInfo`](#datagridhittestinfo) · [`DataGrid.HitTestType`](#datagridhittesttype) · [`DataGridBoolColumn`](#datagridboolcolumn) · [`DataGridCell`](#datagridcell) · [`DataGridColumnStyle`](#datagridcolumnstyle) · [`DataGridCompat`](#datagridcompat) · [`DataGridLineStyle`](#datagridlinestyle) · [`DataGridParentRowsLabelStyle`](#datagridparentrowslabelstyle) · [`DataGridTableStyle`](#datagridtablestyle) · [`DataGridTextBox`](#datagridtextbox) · [`DataGridTextBoxColumn`](#datagridtextboxcolumn) · [`DropDownCompat`](#dropdowncompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`GridColumnStylesCollection`](#gridcolumnstylescollection) · [`GridTableStylesCollection`](#gridtablestylescollection) · [`HtmlDocument`](#htmldocument) · [`HtmlElement`](#htmlelement) · [`HtmlElementCollection`](#htmlelementcollection) · [`HtmlElementErrorEventArgs`](#htmlelementerroreventargs) · [`HtmlElementEventArgs`](#htmlelementeventargs) · [`HtmlElementInsertionOrientation`](#htmlelementinsertionorientation) · [`HtmlHistory`](#htmlhistory) · [`HtmlWindow`](#htmlwindow) · [`HtmlWindowCollection`](#htmlwindowcollection) · [`ImageCodecCompat`](#imagecodeccompat) · [`ImageCompat`](#imagecompat) · [`ImageEditCompat`](#imageeditcompat) · [`ImageEffectsCompat`](#imageeffectscompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat) · [`MenuCompat`](#menucompat) · [`NavigateEventArgs`](#navigateeventargs) · [`NavigateEventHandler`](#navigateeventhandler) · [`PaletteCompat`](#palettecompat) · [`PrintingCompat`](#printingcompat) · [`StatusBarCompat`](#statusbarcompat) · [`StatusBarPanelAutoSize`](#statusbarpanelautosize) · [`StatusBarPanelBorderStyle`](#statusbarpanelborderstyle) · [`StatusBarPanelClickEventArgs`](#statusbarpanelclickeventargs) · [`StatusBarPanelClickEventHandler`](#statusbarpanelclickeventhandler) · [`StatusBarPanelStyle`](#statusbarpanelstyle) · [`StockIconCompat`](#stockiconcompat) · [`SynchronizeInvoke`](#synchronizeinvoke) · [`ToolBarAppearance`](#toolbarappearance) · [`ToolBarButtonStyle`](#toolbarbuttonstyle) · [`ToolBarCompat`](#toolbarcompat) · [`ToolBarTextAlign`](#toolbartextalign) · [`WebBrowserCompat`](#webbrowsercompat) · [`WebBrowserDocumentCompat`](#webbrowserdocumentcompat) · [`WebBrowserEncryptionLevel`](#webbrowserencryptionlevel) · [`WebBrowserReadyState`](#webbrowserreadystate) · [`WebBrowserRefreshOption`](#webbrowserrefreshoption)
+[`ApplicationCompat`](#applicationcompat) · [`BaseCollection`](#basecollection) · [`BindableComponent`](#bindablecomponent) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`DataGrid`](#datagrid) · [`DataGrid.HitTestInfo`](#datagridhittestinfo) · [`DataGrid.HitTestType`](#datagridhittesttype) · [`DataGridBoolColumn`](#datagridboolcolumn) · [`DataGridCell`](#datagridcell) · [`DataGridColumnStyle`](#datagridcolumnstyle) · [`DataGridCompat`](#datagridcompat) · [`DataGridLineStyle`](#datagridlinestyle) · [`DataGridParentRowsLabelStyle`](#datagridparentrowslabelstyle) · [`DataGridTableStyle`](#datagridtablestyle) · [`DataGridTextBox`](#datagridtextbox) · [`DataGridTextBoxColumn`](#datagridtextboxcolumn) · [`DropDownCompat`](#dropdowncompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`GridColumnStylesCollection`](#gridcolumnstylescollection) · [`GridTableStylesCollection`](#gridtablestylescollection) · [`HtmlDocument`](#htmldocument) · [`HtmlElement`](#htmlelement) · [`HtmlElementCollection`](#htmlelementcollection) · [`HtmlElementErrorEventArgs`](#htmlelementerroreventargs) · [`HtmlElementEventArgs`](#htmlelementeventargs) · [`HtmlElementInsertionOrientation`](#htmlelementinsertionorientation) · [`HtmlHistory`](#htmlhistory) · [`HtmlWindow`](#htmlwindow) · [`HtmlWindowCollection`](#htmlwindowcollection) · [`ImageCodecCompat`](#imagecodeccompat) · [`ImageCompat`](#imagecompat) · [`ImageEditCompat`](#imageeditcompat) · [`ImageEffectsCompat`](#imageeffectscompat) · [`ImageExportCompat`](#imageexportcompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat) · [`MenuCompat`](#menucompat) · [`NavigateEventArgs`](#navigateeventargs) · [`NavigateEventHandler`](#navigateeventhandler) · [`PaletteCompat`](#palettecompat) · [`PrintingCompat`](#printingcompat) · [`StatusBarCompat`](#statusbarcompat) · [`StatusBarPanelAutoSize`](#statusbarpanelautosize) · [`StatusBarPanelBorderStyle`](#statusbarpanelborderstyle) · [`StatusBarPanelClickEventArgs`](#statusbarpanelclickeventargs) · [`StatusBarPanelClickEventHandler`](#statusbarpanelclickeventhandler) · [`StatusBarPanelStyle`](#statusbarpanelstyle) · [`StockIconCompat`](#stockiconcompat) · [`SynchronizeInvoke`](#synchronizeinvoke) · [`ToolBarAppearance`](#toolbarappearance) · [`ToolBarButtonStyle`](#toolbarbuttonstyle) · [`ToolBarCompat`](#toolbarcompat) · [`ToolBarTextAlign`](#toolbartextalign) · [`WebBrowserCompat`](#webbrowsercompat) · [`WebBrowserDocumentCompat`](#webbrowserdocumentcompat) · [`WebBrowserEncryptionLevel`](#webbrowserencryptionlevel) · [`WebBrowserReadyState`](#webbrowserreadystate) · [`WebBrowserRefreshOption`](#webbrowserrefreshoption)
 
 #### `ApplicationCompat`
 
@@ -922,6 +922,15 @@ GDI+'s `Bitmap.ApplyEffect` on the toolkit's `IImage` (#768). `ApplyEffect` chan
 | `ApplyEffect` | `static void ApplyEffect(this IImage image, Effect effect, Rectangle area = null)` | Runs `effect` over `area` of an off-screen bitmap, over all of it for an empty rectangle, as GDI+'s `Bitmap.ApplyEffect`. The bitmap is opaque: where an effect leaves a pixel translucent it shows white behind it. |
 | `WithEffect` | `static IImage WithEffect(this IImage image, Effect effect, Rectangle area = null)` | The image after `effect` ran over `area` of it, over all of it for an empty rectangle: a new image, or the image itself, changed in place, when it is an off-screen bitmap. |
 
+#### `ImageExportCompat`
+
+The picture exports `SimpleChart`, `AdvancedChart` and `DiagramControl` of `FrameworkExtensions.System.Windows.Forms` have, for any control that paints itself.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `SaveAsImage` | `static void SaveAsImage(this OwnerDrawnControl control, string path, ImageFormat format = null)` | Writes the control as it paints on screen into a picture file, as PNG unless `format` says otherwise. |
+| `ToImage` | `static IImage ToImage(this OwnerDrawnControl control, int width = 0, int height = 0)` | The control as it paints on screen, on a new bitmap of `width` by `height`; 0 takes the control's. Another size lays the control out anew, it does not stretch the picture. |
+
 #### `ListViewDrawCompat`
 
 WinForms' `DrawText(TextFormatFlags)` of the list view's owner-draw arguments (#765): the flags' horizontal and vertical alignment place the text, which is shortened to fit and drawn in the list's font and the state's colour as the arguments' own `DrawText` does.
@@ -1229,6 +1238,34 @@ WinForms' `System.Windows.Forms.WebBrowserRefreshOption`: how thoroughly a page 
 | `IfExpired` | `1` | A reload of what expired. |
 | `Continue` | `2` | A reload that continues where it stopped. |
 | `Completely` | `3` | A reload of everything. |
+
+### Namespace `Hawkynt.NativeForms.WinForms.Collections`
+
+[`ListCompat`](#listcompat)
+
+#### `ListCompat`
+
+The methods of `List` code calls on a collection that is a `List` in the original and an `IList` of its own in the toolkit, such as the points of a chart. A namespace of its own keeps them apart from the extension methods an application has for its lists.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `AddRange` | `static void AddRange<T>(this IList<T> list, IEnumerable<T> items)` | Adds several items at the end. |
+| `ConvertAll` | `static List<TOutput> ConvertAll<T, TOutput>(this IList<T> list, Converter<T, TOutput> converter)` | What `converter` makes of every item. |
+| `Exists` | `static bool Exists<T>(this IList<T> list, Predicate<T> match)` | Whether an item matches. |
+| `FindAll` | `static List<T> FindAll<T>(this IList<T> list, Predicate<T> match)` | The items that match. |
+| `FindIndex` | `static int FindIndex<T>(this IList<T> list, Predicate<T> match)` | The index of the first item that matches, or -1. |
+| `FindLast` | `static T FindLast<T>(this IList<T> list, Predicate<T> match)` | The last item that matches, or the default value. |
+| `Find` | `static T Find<T>(this IList<T> list, Predicate<T> match)` | The first item that matches, or the default value. |
+| `ForEach` | `static void ForEach<T>(this IList<T> list, Action<T> action)` | Calls `action` with every item. |
+| `GetRange` | `static List<T> GetRange<T>(this IList<T> list, int index, int count)` | A copy of `count` items from `index` on. |
+| `InsertRange` | `static void InsertRange<T>(this IList<T> list, int index, IEnumerable<T> items)` | Inserts several items at `index`. |
+| `RemoveAll` | `static int RemoveAll<T>(this IList<T> list, Predicate<T> match)` | Removes every item that matches; returns how many there were. |
+| `RemoveRange` | `static void RemoveRange<T>(this IList<T> list, int index, int count)` | Removes `count` items from `index` on. |
+| `ReverseItems` | `static void ReverseItems<T>(this IList<T> list)` | Turns the order of the items round: the original's `Reverse`, which LINQ has another meaning for. |
+| `Sort` | `static void Sort<T>(this IList<T> list)` | Puts the items into order. |
+| `Sort` | `static void Sort<T>(this IList<T> list, Comparison<T> comparison)` | Puts the items into order. |
+| `Sort` | `static void Sort<T>(this IList<T> list, IComparer<T> comparer)` | Puts the items into order. |
+| `TrueForAll` | `static bool TrueForAll<T>(this IList<T> list, Predicate<T> match)` | Whether every item matches. |
 
 ### Namespace `Hawkynt.NativeForms.WinForms.Drawing`
 
