@@ -200,6 +200,28 @@ box.BindDataContext<TextBox, MainViewModel>((c, v) => c.Bind(v, nameof(v.Name), 
 
 `DataContextChanged` tells a control its context changed, for anything a binding does not cover.
 
+### A path of any length — `BindPath`
+
+`BindPath` binds along `Customer.City.Name` from the data context, which may come after the binding and change:
+
+```csharp
+box.BindPath<TextBox, Shop, string>("Customer.City.Name", [s => s.Customer, s => s.Customer.City], s => s.Customer.City.Name, (c, v) => c.Text = v,
+    BindingMode.TwoWay, (s, v) => s.Customer.City.Name = v, c => c.Text, update: DataSourceUpdateMode.OnValidation, fallback: "none");
+```
+
+The owners are the objects between the source and the last name; each is read only where the one before it is there. Every one that
+has `INotifyPropertyChanged` is followed, and a replaced one is forgotten. While the path leads nowhere the control has `fallback`.
+
+- `update` says when an edit is written: `OnPropertyChanged` (by the control's event, `subscribe`), `OnValidation`, or `Never`, which
+  leaves it to `UpdateSource()`. A value nobody edited is not written, so a formatted or rounded one does not change the source.
+- An exception of the conversion or the setter keeps the source as it is and is in `PathBinding.Error`.
+- `source` binds to an object instead of the data context, `subscribeSource` to one that tells its changes by an event, such as
+  another control; `context` takes the data context of another control. The path `"."` is the source itself.
+- A change on another thread reaches the control on its own, and the binding ends with the control.
+
+`ListControl.SetDataSource(items, selectFirst: false)` sets a list without selecting its first item, and keeps the selected one
+where the new list has it. A list follows single changes of an `ObservableCollection<T>`, and the selection stays on its item.
+
 ### The primitive, spelled out
 
 A two-way binding, mirroring the binding tests — any target with a value and a change event fits

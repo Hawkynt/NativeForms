@@ -3,8 +3,9 @@ using System.Globalization;
 namespace Hawkynt.NativeForms.Design;
 
 internal sealed partial class XamlResources {
-  /// <summary>The first resource of each kind that no value was made of, by file, and how many there are.</summary>
-  private readonly Dictionary<(string File, string Kind), (int Line, int Count)> _left = [];
+  /// <summary>The resources that are no value, with their file, and those a binding uses all the same.</summary>
+  private readonly List<(XamlObject Node, string File)> _objects = [];
+  private readonly HashSet<XamlObject> _taken = new(ReferenceEqualityComparer.Instance);
   private readonly HashSet<XamlObject> _known = new(ReferenceEqualityComparer.Instance);
   private readonly Dictionary<string, (string File, int Line)> _dynamic = new(StringComparer.Ordinal);
   private int _styleTotal;
@@ -21,11 +22,12 @@ internal sealed partial class XamlResources {
       return;
     if (node.Type.Name == "Style")
       ++_styleTotal;
-    else if (!IsValue(node)) {
-      var (line, count) = _left.GetValueOrDefault((file, node.Type.Name), (node.Position.Line, 0));
-      _left[(file, node.Type.Name)] = (line, count + 1);
-    }
+    else if (!IsValue(node))
+      _objects.Add((node, file));
   }
+
+  /// <summary>Notes that a converted binding uses a resource, which the report then does not have as left over.</summary>
+  internal void Take(XamlObject node) => _taken.Add(node);
 
   private static bool IsValue(XamlObject node) => node.Type.Name is "ResourceDictionary" or "Color" || SolidColour(node) is not null || PlainText(node) is not null;
 
@@ -37,8 +39,10 @@ internal sealed partial class XamlResources {
       foreach (var item in own.Items.Skip(read))
         report.Add(item);
 
-    foreach (var ((file, kind), (line, count)) in _left)
+    foreach (var group in _objects.Where(o => !_taken.Contains(o.Node)).GroupBy(static o => (o.File, Kind: o.Node.Type.Name))) {
+      var ((file, kind), line, count) = (group.Key, group.First().Node.Position.Line, group.Count());
       this.Report(file, line, kind, $"{(count > 1 ? string.Create(CultureInfo.InvariantCulture, $"{count} resources of this kind, the first one here. ") : "")}{(isWpf ? WpfMapping.Default.WhyNot(kind) : null) ?? "Not converted."} Review them in the original file.");
+    }
 
     foreach (var setter in _setters.Where(static s => s.Missed.Count > 0)) {
       var kinds = setter.Missed.ToArray();

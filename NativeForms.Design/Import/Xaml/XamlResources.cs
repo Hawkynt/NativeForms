@@ -233,6 +233,13 @@ internal sealed partial class XamlResources(Func<string, string?> read, string h
     return found;
   }
 
+  /// <summary>Whether the application has a resource, so that all views share it.</summary>
+  internal bool IsShared(XamlObject resource) {
+    return Has(this.Application);
+
+    bool Has(XamlScope scope) => scope.Own.Any(r => r.Node == resource) || scope.Merged.Exists(Has);
+  }
+
   private static bool IsReference(XamlObject node) => node is { Form: XamlForm.Extension, Type.Name: "StaticResource" or "DynamicResource" or "ThemeResource" };
 
   private static bool Before(XamlPosition a, XamlPosition b) => a.Line < b.Line || a.Line == b.Line && a.Column < b.Column;

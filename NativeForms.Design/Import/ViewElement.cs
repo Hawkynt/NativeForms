@@ -44,6 +44,15 @@ internal abstract class ViewElement(string kind, int line) {
   /// <summary>The path of a member's binding, where it is one name.</summary>
   internal virtual string? Path(string name) => null;
 
+  /// <summary>The object a member has, an extension included, which counts as read; <see langword="null"/> when it has none <paramref name="accept"/> takes.</summary>
+  internal virtual XamlObject? Node(string name, Func<XamlObject, bool>? accept = null) => null;
+
+  /// <summary>Its data context at design time.</summary>
+  internal virtual XamlObject? DesignContext => null;
+
+  /// <summary>Follows a reference to a resource from here.</summary>
+  internal virtual XamlValue? Follow(XamlValue value) => value;
+
   /// <summary>A length or a number.</summary>
   internal abstract int Number(string name, int fallback = 0);
 
@@ -320,6 +329,18 @@ internal sealed class XamlViewElement : ViewElement {
 
     return null;
   }
+
+  internal override XamlObject? Node(string name, Func<XamlObject, bool>? accept = null) {
+    if (this.Find(name) is not { Value: XamlObject node } member || accept?.Invoke(node) == false)
+      return null;
+
+    _read.Add(member);
+    return node;
+  }
+
+  internal override XamlObject? DesignContext => _node.Apart.Members.Find(static m => m.Name == "DataContext")?.Value as XamlObject;
+
+  internal override XamlValue? Follow(XamlValue value) => _resources.Resolve(value, _node, _document.Path, _scope);
 
   internal override string? Path(string name) {
     if (this.Find(name) is not { Value: XamlObject { Type.Name: "Binding", Form: XamlForm.Extension } binding } member || binding["Path"]?.Text is not { } path || !CodeNames.IsValid(path))

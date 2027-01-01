@@ -2172,6 +2172,48 @@ styles went to how many elements. It also has every setter that an element of th
 for it: templates (#486), triggers (#487), gradients, images and borders (#488); and each line of code that replaces a resource at
 run time.
 
+### WPF data bindings
+
+A `{Binding}` becomes one `BindPath` statement at the end of `InitializeComponent` (#484), typed and compiled, without a lookup
+by name at run time ([mvvm.md](mvvm.md#a-path-of-any-length--bindpath)):
+
+```csharp
+this.nameBox.BindPath<TextBox, global::Store.MainViewModel, string>("Customer.Name", [s => s.Customer], s => s.Customer.Name, (c, v) => c.Text = v,
+      BindingMode.TwoWay, (s, v) => s.Customer.Name = v, c => c.Text, update: DataSourceUpdateMode.OnValidation);
+```
+
+- **The type of the data context** is that of the nearest element that has one: an object written in place, a resource,
+  `{x:Static}`, a binding to a part of the context around it; else what the code assigns to `DataContext`, also from another class or
+  by `GetRequiredService<T>()`; else `d:DataContext`; for the view at last its own member `ViewModel`. The code keeps setting the
+  context; a context of another type counts as none.
+- **A path** is looked up name by name in that type. It follows each object on it that has `INotifyPropertyChanged`. While it leads
+  nowhere, the control has `FallbackValue` or WPF's default.
+- **Sources**: the data context, `ElementName`, `RelativeSource` with `Self` and `FindAncestor`, `Source` with a resource or
+  `{x:Static}`. At another element a path starts with a member in the table below, or with `DataContext`; at the window also with a
+  property of its class, which then keeps its `INotifyPropertyChanged`.
+- **Direction and time** are WPF's: `Mode` and `UpdateSourceTrigger`, and without them the default of the property. `LostFocus`
+  becomes `OnValidation`. Only an edit is written. An edit that cannot be converted leaves the source as it is.
+- **Values**: `StringFormat`, `TargetNullValue`, `FallbackValue`, `Converter` with its parameter and culture. Numbers and dates are
+  written and read in the culture WPF uses, en-US, unless the project overrides `LanguageProperty`: `NativeFormsBindings.Culture` is the
+  one place to change that.
+- **Converters** of the project run as they are. `NativeFormsViews/WpfTypes.cs` has the few types of WPF they are written against
+  (`IValueConverter`, `Visibility`, `Binding.DoNothing`), and `NativeFormsBindings` one object of each. `BooleanToVisibilityConverter` needs none.
+
+| WPF | bound to |
+|---|---|
+| `Text` of `TextBox`, `TextBlock`, `ComboBox`; `Content`, `Header`, `Title` that are texts | `Text` |
+| `IsChecked`, `IsExpanded`, `IsReadOnly`, `IsEnabled` | `Checked`, `Expanded`, `ReadOnly`, `Enabled` |
+| `Visibility` | `Visible`; `Hidden` gives up its place as `Collapsed` does |
+| `Value`, `Minimum`, `Maximum` | the same, in whole numbers; the rounded value is not written back |
+| `SelectedDate` of `DatePicker` | `Value`; the control shows today where there is no date |
+| `ItemsSource` of `ListBox` and `ComboBox`, with `DisplayMemberPath` and `SelectedValuePath` | `DataSource`, without selecting the first item, with `DisplaySelector` and `ValueSelector` |
+| `SelectedItem`, `SelectedValue`, `SelectedIndex` | the same |
+
+The report names every other binding with its line and the reason: a name its type does not have, an index or attached property in
+the path, a type the property does not take. Still open in #484: `MultiBinding` and `PriorityBinding`, validation
+(`ValidationRules`, `ValidatesOn…`), the current item of a collection, the rows of a `DataGrid` and a `GridView`, `CollectionViewSource`, bindings of menu and bar items and in
+styles, and view models whose properties a source generator writes. The designer shows the statements read-only.
+
 ### WPF coverage
 
 [wpf-import.md](wpf-import.md) lists what the import does with each WPF element, markup extension, value converter and
