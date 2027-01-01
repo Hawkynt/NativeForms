@@ -81,7 +81,7 @@ internal static unsafe partial class NativeMethods {
   /// reads only what <c>uFlags</c> marks as valid.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct NOTIFYICONDATAW {
+  internal partial struct NOTIFYICONDATAW {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint cbSize;
 
@@ -131,7 +131,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>Describes the bitmaps an icon is built from for <see cref="CreateIconIndirect"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct ICONINFO {
+  internal partial struct ICONINFO {
     /// <summary>Non-zero for an icon, zero for a cursor.</summary>
     public int fIcon;
 

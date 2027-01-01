@@ -101,7 +101,7 @@ internal sealed class CSharpCompletionTests {
         Assert.That(click?.Kind, Is.EqualTo(CodeCompletionKind.Event));
         Assert.That(click?.Detail, Does.Contain("EventHandler").And.Contain("Click"));
         Assert.That(click?.Documentation, Is.Not.Null.And.Not.Empty);
-        Assert.That(items.Select(i => i.Text), Is.Unique);
+        Assert.That(items.Select(i => i.Text), Is.Unique.And.Contain("Visible").And.Contain("Width"), "the whole list, not only its start");
       });
     }
   }

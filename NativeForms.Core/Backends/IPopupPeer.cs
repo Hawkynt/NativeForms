@@ -33,10 +33,14 @@ public interface IPopupPeer : ICanvasPeer {
   /// turns it on for menus whose <see cref="ToolStripDropDown.DropShadowEnabled"/> is set. A backend
   /// that cannot shadow a top-level surface ignores it, hence the no-op default.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   bool DropShadow {
     get => false;
     set { }
   }
+#else
+  bool DropShadow { get; set; }
+#endif
 
   /// <summary>
   /// Whether the surface holds controls the user works in (added with <see cref="IContainerPeer.AddChild"/>) rather
@@ -46,10 +50,14 @@ public interface IPopupPeer : ICanvasPeer {
   /// it. The keyboard stays where it is until a control on the surface is focused or clicked, and goes back there
   /// when the surface hides. Set it before <see cref="ShowAt"/>. Off by default.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   bool HostsControls {
     get => false;
     set { }
   }
+#else
+  bool HostsControls { get; set; }
+#endif
 
   /// <summary>Shows the surface at the given screen position with the given size, arming light
   /// dismiss unless <see cref="LightDismiss"/> was turned off.</summary>
@@ -62,7 +70,11 @@ public interface IPopupPeer : ICanvasPeer {
   /// A backend that cannot resize a mapped surface keeps the size it opened with, hence the no-op
   /// default.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void Resize(Size size) { }
+#else
+  void Resize(Size size);
+#endif
 
   /// <summary>Hides the surface and releases any grab, without raising <see cref="Dismissed"/>.</summary>
   void Hide();
@@ -73,11 +85,19 @@ public interface IPopupPeer : ICanvasPeer {
   /// grab loss. This is what lets a menu cascade open a submenu without the parent level closing.
   /// A surface that takes no grab (a tooltip) needs nothing here, hence the no-op default.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void ExpectGrabHandoff() { }
+#else
+  void ExpectGrabHandoff();
+#endif
 
   /// <summary>Re-takes the light-dismiss grab a now-closed child popup held, so this surface again
   /// catches outside clicks and Escape. A no-op if it already holds the grab, is hidden, or never grabs.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void Regrab() { }
+#else
+  void Regrab();
+#endif
 
   /// <summary>
   /// Anchors this surface to another popup as its parent instead of the owning window — the relationship
@@ -86,7 +106,11 @@ public interface IPopupPeer : ICanvasPeer {
   /// and the submenu never appears. Must be set before <see cref="ShowAt"/>. A backend whose popups are
   /// free-floating top-levels (Win32) needs nothing here, hence the no-op default.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void SetParentPopup(IPopupPeer parent) { }
+#else
+  void SetParentPopup(IPopupPeer parent);
+#endif
 
   /// <summary>
   /// Offered a press that landed outside this surface, in screen coordinates, before it light-dismisses.
@@ -118,5 +142,9 @@ public interface IPopupPeer : ICanvasPeer {
   /// until the surface exists. The default does nothing, so a backend that cannot blend a top-level
   /// surface keeps showing it opaque.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void SetOpacity(double opacity) { }
+#else
+  void SetOpacity(double opacity);
+#endif
 }

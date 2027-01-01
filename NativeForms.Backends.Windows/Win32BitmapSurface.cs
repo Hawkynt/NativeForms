@@ -21,7 +21,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// whole life and anything drawing it blits from that DC.
 /// </para>
 /// </remarks>
-internal sealed unsafe class Win32BitmapSurface : IBitmapSurface {
+internal sealed unsafe partial class Win32BitmapSurface : IBitmapSurface {
   private nint _dc;
   private nint _bitmap;
   private nint _oldBitmap;

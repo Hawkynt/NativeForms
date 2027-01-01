@@ -10,8 +10,8 @@ namespace Hawkynt.NativeForms.Tests;
 /// </summary>
 [TestFixture]
 [NonParallelizable]
-internal sealed class LabelAndTipMembersTests {
-  private sealed class Picture(int width, int height) : IImage {
+internal sealed partial class LabelAndTipMembersTests {
+  private sealed partial class Picture(int width, int height) : IImage {
     public int Width => width;
     public int Height => height;
     public void Dispose() { }

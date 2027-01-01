@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// sees the flowed extent and scrolls the overflow by moving peers.
 /// </summary>
 [DesignerCategory("Containers and layout")]
-public class FlowLayoutPanel : Panel, IFlowLayoutHost {
+public partial class FlowLayoutPanel : Panel, IFlowLayoutHost {
   /// <summary>
   /// The flow settings as Windows Forms' tool strips hand them out: a view of this panel's direction, wrapping and
   /// flow breaks, created on each read.

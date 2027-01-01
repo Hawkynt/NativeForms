@@ -78,6 +78,9 @@ public abstract partial class Control : IWin32Window {
 
     /// <summary>The first child is on top and a filling one docks at its turn; see <see cref="ContainerChildOrder"/>.</summary>
     FirstChildOnTop = 1 << 23,
+
+    /// <summary>This control bounds a shared-size scope for <see cref="TableLayoutStyle.SharedSizeGroup"/> tracks.</summary>
+    SharedSizeScope = 1 << 24,
   }
 
   /// <summary>The bit position of the packed <see cref="AnchorStyles"/> flags inside <see cref="_state"/>.</summary>
@@ -106,7 +109,7 @@ public abstract partial class Control : IWin32Window {
   /// fall back to the ambient value inherited from the <see cref="Parent"/> chain and finally to
   /// the theme, exactly like the Windows Forms ambient properties.
   /// </summary>
-  private sealed class AppearanceState {
+  private sealed partial class AppearanceState {
     /// <summary>The explicitly set font, or <see langword="null"/> for ambient.</summary>
     public Font? Font;
 
@@ -161,7 +164,7 @@ public abstract partial class Control : IWin32Window {
   }
 
   /// <summary>One <see cref="AttachedProperty{T}"/> value: the property is the key.</summary>
-  internal struct AttachedValue {
+  internal partial struct AttachedValue {
     public object Key;
     public object? Value;
   }
@@ -534,6 +537,9 @@ public abstract partial class Control : IWin32Window {
 
   /// <summary>Whether the start of <see cref="Controls"/> is the top of the z-order, and not the end.</summary>
   internal bool FirstChildOnTop => (_state & State.FirstChildOnTop) != 0;
+
+  /// <summary>Whether <see cref="Controls"/> say how the children are stacked; not where the control stacks them itself.</summary>
+  internal virtual bool StacksChildren => true;
 
   /// <summary>The store behind the containers' <c>ChildOrder</c>.</summary>
   private protected ContainerChildOrder ChildOrderCore {
@@ -1093,6 +1099,27 @@ public abstract partial class Control : IWin32Window {
     }
   }
 
+  /// <summary>
+  /// Whether this control bounds a shared-size scope for <see cref="TableLayoutStyle.SharedSizeGroup"/>
+  /// tracks of itself and its descendants. Stored in a flag bit, so an unset control pays nothing.
+  /// </summary>
+  [DesignerCategory("Layout")]
+  public bool IsSharedSizeScope {
+    get => (_state & State.SharedSizeScope) != 0;
+    set {
+      if (((_state & State.SharedSizeScope) != 0) == value)
+        return;
+
+      if (value)
+        _state |= State.SharedSizeScope;
+      else
+        _state &= ~State.SharedSizeScope;
+
+      if (TableLayoutPanel.HasAnySharedSizeGroups)
+        TableLayoutPanel.RefreshSharedSizeScopeBoundary(this);
+    }
+  }
+
   /// <summary>Hook for controls that size themselves: <see cref="MaximumSize"/> changed.</summary>
   private protected virtual void OnMaximumSizeChanged() { }
 
@@ -1364,6 +1391,21 @@ public abstract partial class Control : IWin32Window {
 
   /// <summary>States this kind of control adds to the common ones: a check box's mark, for instance.</summary>
   internal virtual AccessibleStates AccessibleStateFlags => AccessibleStates.None;
+
+  /// <summary>Whether a painted control of this kind has something a client can press (<see cref="PressAccessible"/>).</summary>
+  internal virtual bool HasAccessiblePress => false;
+
+  /// <summary>What <see cref="ControlAccessibleObject.DoDefaultAction"/> does for a control with <see cref="HasAccessiblePress"/>: the click.</summary>
+  internal virtual void PressAccessible() => this.PerformClick();
+
+  /// <summary>Where a control with a range stands, for a client that asks; <see langword="null"/> for one without.</summary>
+  internal virtual AccessibleRange? AccessibleRange => null;
+
+  /// <summary>Moves a control the user can slide by one small step: up for a positive <paramref name="direction"/>, down for a negative one.</summary>
+  internal virtual void StepAccessible(int direction) { }
+
+  /// <summary>The text a control shows as its value beside its name, such as the chosen item of a combo box.</summary>
+  internal virtual string? AccessibleValueText => null;
 
   /// <summary>Hands the peer the current name, description and role.</summary>
   private protected void PushAccessibility() {
@@ -2080,7 +2122,7 @@ public abstract partial class Control : IWin32Window {
   /// ever hovers pays a single null reference rather than two delegate slots — the same shape the
   /// appearance state uses.
   /// </summary>
-  private sealed class PointerRelay {
+  private sealed partial class PointerRelay {
     public EventHandler<MouseEventArgs>? Move;
     public EventHandler? Leave;
     public EventHandler? Enter;
@@ -2702,13 +2744,16 @@ public abstract partial class Control : IWin32Window {
 
   /// <summary>
   /// The colour pair pushed into the peer: the ambient one, and — only on a native widget while an
-  /// application theme is set — the theme's colours in place of the unset halves. With the backend's own
-  /// theme both halves stay empty when unset, so the widget keeps the system's look exactly.
+  /// application theme is set, where the backend cannot dress the widget in it — the theme's colours in
+  /// place of the unset halves. With the backend's own theme both halves stay empty when unset, so the
+  /// widget keeps the system's look exactly.
   /// </summary>
-  private (Color Fore, Color Back) GetPeerColors() {
+  private (Color Fore, Color Back) GetPeerColors(IControlPeer peer) {
     var fore = this.GetAmbientForeColor();
     var back = this.GetAmbientBackColor();
-    if ((this.InheritedThemeOverride ?? Application.Theme) is not { } theme || !this.IsNativeWidget)
+    // While a control is being realized, only the peer tells: a button learns that it is native later.
+    var theme = this.IsNativeWidget || peer is not ICanvasPeer ? this.InheritedThemeOverride ?? Application.Theme : null;
+    if (peer.SetTheme(theme) || theme is null)
       return (fore, back);
 
     if (fore.IsEmpty)
@@ -2770,7 +2815,7 @@ public abstract partial class Control : IWin32Window {
   /// (children with their own font keep theirs, cutting off that subtree's inheritance).
   /// </summary>
   private void PushAmbientFont(Font font) {
-    _peer?.SetFont(font);
+    _peer?.SetFont(this.FindScaledHost() is { } host ? host.ScaleFont(font) : font);
     this.OnAppearanceChanged();
     if (_controls is not { } children)
       return;
@@ -2788,7 +2833,7 @@ public abstract partial class Control : IWin32Window {
   /// </summary>
   private void PushAmbientColors() {
     if (_peer is { } peer) {
-      var (fore, back) = this.GetPeerColors();
+      var (fore, back) = this.GetPeerColors(peer);
       peer.SetColors(fore, back);
     }
 
@@ -3405,10 +3450,16 @@ public abstract partial class Control : IWin32Window {
   internal void NotifyChildAdded(Control child) {
     child.InitLayout();
     this.OnChildAdded(child);
+    if (TableLayoutPanel.HasAnySharedSizeGroups)
+      TableLayoutPanel.OnHierarchyChanged(this, child);
   }
 
   /// <summary>Routes <see cref="ControlCollection.Remove"/> to the <see cref="OnChildRemoved"/> hook.</summary>
-  internal void NotifyChildRemoved(Control child) => this.OnChildRemoved(child);
+  internal void NotifyChildRemoved(Control child) {
+    this.OnChildRemoved(child);
+    if (TableLayoutPanel.HasAnySharedSizeGroups)
+      TableLayoutPanel.OnHierarchyChanged(this, child);
+  }
 
   /// <summary>Whether this control's layout pass is running — a scrolling container then defers its
   /// scroll refresh to the end of the pass instead of re-deriving the extent once per moved child.</summary>
@@ -3438,6 +3489,52 @@ public abstract partial class Control : IWin32Window {
       else
         _autoScrollOffset.Set(this, value);
     }
+  }
+
+  /// <summary>Whether this container realizes its children itself inside <see cref="OnChildrenRealized"/>.</summary>
+  private protected virtual bool RealizesChildrenItself => false;
+
+  /// <summary>Hook for containers with <see cref="RealizesChildrenItself"/>: a child was added while realized.</summary>
+  private protected virtual void OnAddedChildRealized(Control child) { }
+
+  /// <summary>Hook for containers with <see cref="RealizesChildrenItself"/>: a child is being unrealized.</summary>
+  private protected virtual void OnChildPeerUnrealizing(Control child) { }
+
+  /// <summary>Hook for owner-drawn controls virtually hosted by a <see cref="Viewbox"/> without an OS peer.</summary>
+  private protected virtual void OnVirtualBackendAttached(IPlatformBackend backend) { }
+
+  /// <summary>Hook for owner-drawn controls detaching from virtual <see cref="Viewbox"/> hosting.</summary>
+  private protected virtual void OnVirtualBackendDetached() { }
+
+  /// <summary>The nearest enclosing <see cref="Viewbox"/>, or <see langword="null"/> when not inside one.</summary>
+  internal Viewbox? FindScaledHost() {
+    for (var control = this.Parent; control is not null; control = control.Parent)
+      if (control is Viewbox viewbox)
+        return viewbox;
+
+    return null;
+  }
+
+  /// <summary>Attaches <paramref name="backend"/> without creating a native peer, for children painted scaled by a <see cref="Viewbox"/>.</summary>
+  internal void AttachVirtualBackend(IPlatformBackend backend) {
+    _backend = backend;
+    this.OnVirtualBackendAttached(backend);
+    if ((_state & State.Created) == 0) {
+      _state |= State.Created;
+      this.OnCreateControl();
+    }
+
+    this.RequestAutoSize(nameof(this.Peer));
+  }
+
+  /// <summary>Detaches the virtual backend previously attached by <see cref="AttachVirtualBackend"/>.</summary>
+  internal void DetachVirtualBackend() {
+    if (_peer is not null || _backend is null)
+      return;
+
+    AnimationClock.Instance.Unregister(this);
+    _backend = null;
+    this.OnVirtualBackendDetached();
   }
 
   /// <summary>Hook for containers with peers outside <see cref="Controls"/> (a form's scroll bars):
@@ -3539,6 +3636,11 @@ public abstract partial class Control : IWin32Window {
       return;
     }
 
+    if (this.FindScaledHost() is { } host) {
+      _peer.SetBounds(host.MapDescendantPeerBounds(this));
+      return;
+    }
+
     var bounds = parent.GetChildPeerBounds(this);
 
     // A mirrored container (right to left, with RightToLeftLayout on up the chain) mirrors where its
@@ -3608,9 +3710,9 @@ public abstract partial class Control : IWin32Window {
     // Appearance is only flushed when set somewhere up the chain, so the overwhelmingly common
     // all-default control leaves the native widget's own font, colors and cursor untouched.
     if ((this.GetAmbientFont() ?? Application.DefaultFontOverride) is { } font)
-      peer.SetFont(font);
+      peer.SetFont(this.FindScaledHost() is { } host ? host.ScaleFont(font) : font);
 
-    var (foreColor, backColor) = this.GetPeerColors();
+    var (foreColor, backColor) = this.GetPeerColors(peer);
     if (!foreColor.IsEmpty || !backColor.IsEmpty)
       peer.SetColors(foreColor, backColor);
 
@@ -3628,7 +3730,7 @@ public abstract partial class Control : IWin32Window {
       _layoutBounds = this.DisplayRectangle;
 
     if (peer is IContainerPeer container) {
-      if (_controls is { } children)
+      if (!this.RealizesChildrenItself && _controls is { } children)
         for (var i = 0; i < children.Count; ++i) {
           var child = children[this.FirstChildOnTop ? children.Count - 1 - i : i];
           container.AddChild(child.RealizeSelf(backend));
@@ -3654,11 +3756,19 @@ public abstract partial class Control : IWin32Window {
   /// no-op before realization — the child is picked up by the normal depth-first walk later.
   /// </summary>
   internal void RealizeAddedChild(Control child) {
-    if (_peer is not IContainerPeer container || _backend is null)
+    if (this.RealizesChildrenItself) {
+      this.OnAddedChildRealized(child);
       return;
+    }
 
-    container.AddChild(child.RealizeSelf(_backend));
-    child.RegisterMessageTargets(_backend);
+    if (_peer is IContainerPeer container && _backend is not null) {
+      container.AddChild(child.RealizeSelf(_backend));
+      child.RegisterMessageTargets(_backend);
+      return;
+    }
+
+    if (this.FindScaledHost() is { } host)
+      host.RealizeScaledSubtree(child);
   }
 
   /// <summary>
@@ -3666,8 +3776,18 @@ public abstract partial class Control : IWin32Window {
   /// disposed. A no-op when unrealized or when the child has no peer to drop.
   /// </summary>
   internal void UnrealizeChildPeer(Control child) {
-    if (_peer is IContainerPeer container && child._peer is { } childPeer)
+    if (this.RealizesChildrenItself) {
+      this.OnChildPeerUnrealizing(child);
+      return;
+    }
+
+    if (_peer is IContainerPeer container && child._peer is { } childPeer) {
       container.RemoveChild(childPeer);
+      return;
+    }
+
+    if (this.FindScaledHost() is { } host)
+      host.UnrealizeScaledSubtree(child);
   }
 
   /// <summary>
@@ -3728,8 +3848,10 @@ public abstract partial class Control : IWin32Window {
     if (_peer is not null)
       this.OnChildrenUnrealized();
 
-    if (_peer is null)
+    if (_peer is null) {
+      this.DetachVirtualBackend();
       return;
+    }
 
     this.OnHandleDestroyed(EventArgs.Empty);
     if (_peer is null)

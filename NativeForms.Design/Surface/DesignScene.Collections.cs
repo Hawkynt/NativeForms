@@ -268,8 +268,11 @@ public sealed partial class DesignScene {
     => component.CreationArguments is { Length: > 0 } code && SyntaxFactory.ParseExpression(code) is LiteralExpressionSyntax { Token.Value: string text } ? text : null;
 
   private static void ApplyStyle(TableLayoutPanel table, string path, string code) {
-    if (SyntaxFactory.ParseExpression(code) is not ObjectCreationExpressionSyntax { ArgumentList.Arguments: var args } creation
-        || args.Count > 2 || DesignValue.LastIdentifier(creation.Type) != (path == "ColumnStyles" ? "ColumnStyle" : "RowStyle"))
+    if (SyntaxFactory.ParseExpression(code) is not ObjectCreationExpressionSyntax creation
+        || DesignValue.LastIdentifier(creation.Type) != (path == "ColumnStyles" ? "ColumnStyle" : "RowStyle"))
+      return;
+    var args = creation.ArgumentList?.Arguments ?? default;
+    if (args.Count > 2)
       return;
     var kind = SizeType.AutoSize;
     var size = 0f;
@@ -278,9 +281,41 @@ public sealed partial class DesignScene {
       return;
     if (args.Count == 2 && (DesignValue.Classify(args[1].Expression, scope) is not { } amount || !TryConvert(amount, out size) || !float.IsFinite(size) || size < 0))
       return;
-    if (path == "ColumnStyles")
-      table.ColumnStyles.Add(new(kind, size));
+    TableLayoutStyle style = path == "ColumnStyles" ? new ColumnStyle(kind, size) : new RowStyle(kind, size);
+    if (creation.Initializer is { RawKind: (int)SyntaxKind.ObjectInitializerExpression } initializer) {
+      foreach (var expression in initializer.Expressions) {
+        if (expression is not AssignmentExpressionSyntax { Left: IdentifierNameSyntax name } assignment
+            || DesignValue.Classify(assignment.Right, scope) is not { } value)
+          continue;
+        switch (name.Identifier.ValueText) {
+          case "SizeType" when TryConvert<SizeType>(value, out var assignedKind):
+            style.SizeType = assignedKind;
+            break;
+          case "Width" when style is ColumnStyle column && TryConvert<float>(value, out var width) && float.IsFinite(width) && width >= 0:
+            column.Width = width;
+            break;
+          case "Height" when style is RowStyle row && TryConvert<float>(value, out var height) && float.IsFinite(height) && height >= 0:
+            row.Height = height;
+            break;
+          case "MinimumSize" when TryConvert<int>(value, out var min) && min >= 0:
+            style.MinimumSize = min;
+            break;
+          case "MaximumSize" when TryConvert<int>(value, out var max) && max >= 0:
+            style.MaximumSize = max;
+            break;
+          case "SharedSizeGroup" when value.Kind == DesignValueKind.Null:
+            style.SharedSizeGroup = null;
+            break;
+          case "SharedSizeGroup" when TryConvert<string>(value, out var group):
+            style.SharedSizeGroup = group;
+            break;
+        }
+      }
+    }
+
+    if (style is ColumnStyle columnStyle)
+      table.ColumnStyles.Add(columnStyle);
     else
-      table.RowStyles.Add(new(kind, size));
+      table.RowStyles.Add((RowStyle)style);
   }
 }

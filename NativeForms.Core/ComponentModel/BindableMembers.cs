@@ -1,10 +1,12 @@
+using System.ComponentModel;
+
 namespace Hawkynt.NativeForms;
 
 /// <summary>
 /// Resolves member names against the lookup a <see cref="BindableAttribute"/> model's generated code
 /// provides, turning a miss into an immediate, legible failure.
 /// </summary>
-internal static class BindableMembers {
+internal static partial class BindableMembers {
   /// <summary>
   /// The accessor for a named member of <typeparamref name="T"/>.
   /// </summary>
@@ -20,7 +22,11 @@ internal static class BindableMembers {
   /// <exception cref="ArgumentException">No public readable property of that name exists.</exception>
   public static Func<object?, object?> Require<T>(string memberName, string parameterName)
       where T : IBindableMembers
+#if SUPPORTS_STATIC_ABSTRACT_INTERFACE_MEMBERS
       => T.GetMemberAccessor(memberName)
+#else
+      => BindableMemberLookup<T>.GetMemberAccessor?.Invoke(memberName)
+#endif
          ?? throw new ArgumentException(
              $"'{memberName}' is not a public readable property of {typeof(T).Name}.",
              parameterName);
@@ -80,7 +86,7 @@ internal static class BindableMembers {
 
 /// <summary>A member a list describes itself (a <c>DataView</c>'s column), over the descriptor the list wrote.</summary>
 /// <remarks>Its change is heard through the item's <see cref="System.ComponentModel.INotifyPropertyChanged"/>, as a <c>DataRowView</c> raises it.</remarks>
-internal sealed class DescribedMember(System.ComponentModel.PropertyDescriptor descriptor) : BindableMember(descriptor.Name) {
+internal sealed partial class DescribedMember(System.ComponentModel.PropertyDescriptor descriptor) : BindableMember(descriptor.Name) {
   /// <summary>Whether the member is a list: a data set's table, a relation's rows.</summary>
   public bool IsList => typeof(System.Collections.IList).IsAssignableFrom(descriptor.PropertyType) && !descriptor.PropertyType.IsArray;
 
@@ -100,3 +106,23 @@ internal sealed class DescribedMember(System.ComponentModel.PropertyDescriptor d
 
   public override bool IsMemberOf(object? component) => component is not null;
 }
+
+#if !SUPPORTS_STATIC_ABSTRACT_INTERFACE_MEMBERS
+/// <summary>
+/// Where a <see cref="BindableAttribute"/> model's generated lookup is found on frameworks without
+/// static abstract interface members.
+/// </summary>
+/// <remarks>
+/// The generated code registers the type's lookup here from a module initializer, so it is in place
+/// before any code of the model's assembly runs. Not meant to be called directly.
+/// </remarks>
+/// <typeparam name="T">The model type.</typeparam>
+[EditorBrowsable(EditorBrowsableState.Never)]
+public static partial class BindableMemberLookup<T> where T : IBindableMembers {
+  /// <summary>The model's member lookup, set by its generated code.</summary>
+  public static Func<string, Func<object?, object?>?>? GetMemberAccessor { get; set; }
+
+  /// <summary>The model's readable properties, set by its generated code.</summary>
+  public static Func<IReadOnlyList<BindableMember>>? GetMembers { get; set; }
+}
+#endif

@@ -1,6 +1,7 @@
 App.xaml | Application | NeedsAttention | 1
 App.xaml.cs | Source | NeedsAttention | 1
 Calculator.csproj | Project | NeedsAttention | 1
+Calculator.csproj | Styles | Adjusted | 1
 Calculator.csproj | build | Succeeded | 1
 Calculator.csproj | forms | 1 | 1
 MainPage.xaml | BoxView | Adjusted | 1
@@ -48,4 +49,9 @@ Platforms/Windows/App.xaml | MauiWinUIApplication | NeedsAttention | 1
 Platforms/Windows/App.xaml.cs | Source | NeedsAttention | 1
 Platforms/iOS/AppDelegate.cs | Source | NeedsAttention | 1
 Platforms/iOS/Program.cs | Source | NeedsAttention | 1
-Resources/Styles.xaml | ResourceDictionary | NeedsAttention | 1
+Resources/Styles.xaml | ResourceDictionary | Adjusted | 1
+Resources/Styles.xaml | Setter BackgroundColor | NeedsAttention | 1
+Resources/Styles.xaml | Setter CornerRadius | NeedsAttention | 1
+Resources/Styles.xaml | Setter FontFamily | NeedsAttention | 2
+Resources/Styles.xaml | Setter TextColor | NeedsAttention | 1
+Resources/Styles.xaml | Setter VisualStateManager.VisualStateGroups | NeedsAttention | 1

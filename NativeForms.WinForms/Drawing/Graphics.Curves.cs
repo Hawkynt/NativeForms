@@ -1,5 +1,5 @@
 using System.Drawing;
-using System.Runtime.InteropServices;
+using System.Runtime.CompilerServices;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.WinForms.Drawing;
@@ -11,8 +11,10 @@ public sealed partial class Graphics {
   public void TransformPoints(CoordinateSpace destSpace, CoordinateSpace srcSpace, params ReadOnlySpan<PointF> pts) {
     if (this.SpaceTransform(destSpace, srcSpace) is not { } map)
       return;
-    foreach (ref var p in Writable(pts))
+    for (var i = 0; i < pts.Length; ++i) {
+      ref var p = ref Writable(in pts[i]);
       p = map.Apply(p.X, p.Y);
+    }
   }
 
   /// <summary>Converts the points <paramref name="pts"/> looks at in place, rounded to whole pixels, as GDI+'s overload does.</summary>
@@ -20,12 +22,14 @@ public sealed partial class Graphics {
   public void TransformPoints(CoordinateSpace destSpace, CoordinateSpace srcSpace, params ReadOnlySpan<Point> pts) {
     if (this.SpaceTransform(destSpace, srcSpace) is not { } map)
       return;
-    foreach (ref var p in Writable(pts))
+    for (var i = 0; i < pts.Length; ++i) {
+      ref var p = ref Writable(in pts[i]);
       p = Point.Round(map.Apply(p.X, p.Y));
+    }
   }
 
-  /// <summary>The memory behind a span GDI+ declares read-only and yet changes.</summary>
-  internal static Span<T> Writable<T>(ReadOnlySpan<T> values) => MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(values), values.Length);
+  /// <summary>An element of a span GDI+ declares read-only and yet changes.</summary>
+  internal static ref T Writable<T>(ref readonly T value) => ref Unsafe.AsRef(in value);
 
   /// <summary>Draws connected lines through the points.</summary>
   public void DrawLines(Pen pen, params ReadOnlySpan<PointF> points) {

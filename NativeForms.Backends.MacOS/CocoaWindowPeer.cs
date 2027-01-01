@@ -23,7 +23,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// fatal. What is genuinely missing is tracked in <c>docs/PRD.md</c> §2 rather than by exception.
 /// </para>
 /// </remarks>
-internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget {
+internal sealed partial class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget {
   private readonly CocoaBackend _backend;
   // NSWindowStyleMask
   private const nint _Titled = 1 << 0;

@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="Control.Controls"/>, positions it from the group layout and hides its peer while the
 /// owning tab is not selected, the ribbon is minimized or the group has collapsed into a drop-down.
 /// </summary>
-public class RibbonHostItem : RibbonItem {
+public partial class RibbonHostItem : RibbonItem {
   /// <summary>Creates a host item for the given control, one stacked row tall by default.</summary>
   public RibbonHostItem(Control control) {
     ArgumentNullException.ThrowIfNull(control);

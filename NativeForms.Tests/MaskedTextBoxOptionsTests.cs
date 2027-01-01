@@ -302,6 +302,7 @@ internal sealed class MaskedTextBoxOptionsTests {
     });
   }
 
+#if NET8_0_OR_GREATER // IParsable
   [Test]
   public void Any_parsable_type_validates_through_SetValidatingType() {
     var box = new MaskedTextBox { Mask = "0000" };
@@ -314,6 +315,7 @@ internal sealed class MaskedTextBoxOptionsTests {
     });
     Assert.Throws<ArgumentException>(() => box.ValidatingType = typeof(Version));
   }
+#endif
 
   [Test]
   public void MaskChanged_fires_once_per_change() {

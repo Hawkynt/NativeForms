@@ -27,7 +27,7 @@ internal sealed class MarkupImportTests : ImportFixture {
       Assert.That(doc.HasErrors, Is.False);
       Assert.That(doc.HasInitializeComponent, Is.True);
       Assert.That(doc.Components.Select(c => c.Name), Does.Contain("go").And.Contain("hello"));
-      Assert.That(designer, Does.Contain("TableLayoutPanel").And.Contain("FlowLayoutPanel").And.Contain("SetCellPosition").And.Contain("Next && More"));
+      Assert.That(designer, Does.Contain("TableLayoutPanel").And.Contain("SetCellPosition").And.Contain("Next && More"));
       Assert.That(designer, Does.Contain("go.Click += this.Go"));
       Assert.That(File.ReadAllText(form.Replace(".Designer.cs", ".cs")), Does.Contain("hello.Text = \"Clicked\""));
       Assert.That(result.Report.Items.Any(i => i.Detail.Contains("{Binding Name}") && i.Line == 6), Is.True);
@@ -168,9 +168,9 @@ internal sealed class MarkupImportTests : ImportFixture {
       </Window>
       """);
     Assert.Multiple(() => {
-      Assert.That(designer, Does.Contain("RowStyle(SizeType.AutoSize").And.Contain("RowStyle(SizeType.Percent, 2F)").And.Contain("RowStyle(SizeType.Absolute, 96F)"));
+      Assert.That(designer, Does.Contain("RowStyle(SizeType.AutoSize").And.Contain("RowStyle(SizeType.Percent, 2F) { MinimumSize = 40 }").And.Contain("RowStyle(SizeType.Absolute, 96F)"));
       Assert.That(designer, Does.Contain("this.go.Text = \"Go\"").And.Contain("SetCellPosition(this.go, 0, 2)").And.Contain("this.go.Enabled = false"));
-      Assert.That(Attention(result), Is.EqualTo(new[] { "5 MinHeight" }));
+      Assert.That(Attention(result), Is.Empty);
     });
   }
 
@@ -202,15 +202,15 @@ internal sealed class MarkupImportTests : ImportFixture {
                   Width="wide"
                   FontSize="12pt"
                   ToolTip="{StaticResource tip}">
-            <Button.Style><Style/></Button.Style>
+            <Button.Style><Style><Style.Triggers><Trigger/></Style.Triggers></Style></Button.Style>
           </Button>
         </StackPanel>
       </Window>
       """);
     Assert.Multiple(() => {
-      Assert.That(Attention(result), Is.EquivalentTo(new[] { "4 Margin", "5 Button.Width", "7 ToolTip", "8 Button.Style" }));
+      Assert.That(Attention(result), Is.EquivalentTo(new[] { "4 Margin", "5 Button.Width", "7 tip", "8 Style.Triggers" }));
       Assert.That(result.Report.Items.Single(i => i.Item == "Design time").Line, Is.EqualTo(1));
-      Assert.That(designer, Does.Contain("12F").And.Not.Contain("Margin"));
+      Assert.That(designer, Does.Contain("12F").And.Not.Contain("-4"));
     });
   }
 
@@ -279,12 +279,12 @@ internal sealed class MarkupImportTests : ImportFixture {
   public async Task Given_WhatIsNotConvertedYet_When_Imported_Then_ThePlaceholderNamesTheIssue() {
     var (_, result) = await this.View($"""
       <Window {Wpf}><StackPanel>
-        <TabControl/>
-        <Slider Orientation="Vertical"/>
+        <MediaElement/>
+        <Slider Ticks="1,2"/>
       </StackPanel></Window>
       """);
-    Assert.That(result.Report.Items.Single(static i => i.Line == 2).Detail, Is.EqualTo("TabControl → Panel. Not converted yet (#482)."));
-    Assert.That(Attention(result), Does.Contain("3 Orientation"));
+    Assert.That(result.Report.Items.Single(static i => i.Line == 2).Detail, Is.EqualTo("MediaElement → Panel. Not converted yet (#482)."));
+    Assert.That(Attention(result), Does.Contain("3 Ticks"));
   }
 
   [Test]
@@ -306,5 +306,38 @@ internal sealed class MarkupImportTests : ImportFixture {
     Assert.That(result.Forms, Is.Empty);
     Assert.That(result.Report.Items.Where(i => i.File == "Broken.xaml").Select(i => (i.Line, i.Outcome)), Is.EqualTo(new[] { (2, MigrationOutcome.NeedsAttention) }));
     Assert.That(this.Read("Broken.xaml"), Does.StartWith("<Window"));
+  }
+
+  /// <summary>#1200: a member of an enclosing namespace wins over the using directives.</summary>
+  [TestCase("Store.Point", "")]
+  [TestCase("Store.Point.Views", "")]
+  [TestCase("Store", "namespace Store.Size; public class Helper;")]
+  [TestCase("Store", "namespace Store; public class Point; public class Size; public class DockStyle;")]
+  [TestCase("Store", "public class Point; public class Size;")]
+  [TestCase("Store.System.Hawkynt", "")]
+  public async Task Given_ANamespaceWithTheNameOfAToolkitType_When_Imported_Then_TheDesignerCodeCompilesAndCanBeEdited(string ns, string helper) {
+    this.Write("Store.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>");
+    this.Write("MainWindow.xaml", $"<Window {Wpf} x:Class=\"{ns}.MainWindow\" Width=\"400\" Height=\"300\"><Canvas><Button x:Name=\"go\" Content=\"new Point(1, 2)\" Canvas.Left=\"5\" Canvas.Top=\"6\" Width=\"90\" Height=\"30\" Click=\"Go\"/></Canvas></Window>");
+    this.Write("MainWindow.xaml.cs", $"namespace {ns}; public partial class MainWindow {{ public MainWindow() {{ InitializeComponent(); }} private void Go(object sender, RoutedEventArgs e) {{ }} }}");
+    if (helper.Length > 0)
+      this.Write("Helper.cs", helper);
+
+    var file = (await this.Import()).Forms.Single();
+    var document = DesignDocument.Parse(File.ReadAllText(file));
+    Assert.That(document.HasErrors, Is.False);
+    Compiles(File.ReadAllText(file));
+    Assert.That(File.ReadAllText(file), Does.Contain("\"new Point(1, 2)\"").And.Contain("this.go.Click += this.Go;"));
+    Assert.That(DesignScene.Build(document, ToolkitCatalog.Catalog).Find("go")!.Bounds.Size, Is.EqualTo(new System.Drawing.Size(90, 30)));
+
+    document.SetProperty("go", "Size", DesignValue.Size(91, 31));
+    Compiles(document.Write());
+    Assert.That(document.Write(), Does.Contain("Size(91, 31)"));
+
+    void Compiles(string designer) {
+      var errors = WinFormsReference.Instance.Toolkit.WithOptions(new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary)).AddSyntaxTrees(
+        new[] { designer, File.ReadAllText(file.Replace(".Designer.cs", ".cs")), helper, "global using System;" }.Select(static t => Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(t)))
+        .GetDiagnostics().Where(static d => d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
+      Assert.That(errors, Is.Empty, designer);
+    }
   }
 }

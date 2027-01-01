@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Hawkynt.NativeForms.AotSmoke</AssemblyName>
+    <RootNamespace>Hawkynt.NativeForms.AotSmoke</RootNamespace>
+    <IsPackable>false</IsPackable>
+
+    <!-- The consumer's view of every shipped package under Native AOT: CI publishes this with trim and
+         AOT warnings as errors and runs it (under Xvfb on Linux). It registers all three backends,
+         shows a form with a flag image, waits for the first paint, renders off-screen through the
+         platform's own bitmap surface and exits non-zero on any mismatch. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+    <ProjectReference Include="..\NativeForms.Backends.Windows\NativeForms.Backends.Windows.csproj" />
+    <ProjectReference Include="..\NativeForms.Backends.Gtk\NativeForms.Backends.Gtk.csproj" />
+    <ProjectReference Include="..\NativeForms.Backends.MacOS\NativeForms.Backends.MacOS.csproj" />
+    <ProjectReference Include="..\NativeForms.Flags\NativeForms.Flags.csproj" />
+  </ItemGroup>
+
+</Project>

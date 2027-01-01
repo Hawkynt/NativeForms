@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// </summary>
 [TestFixture]
 [NonParallelizable]
-internal sealed class WinFormsClipAndMeasureTests {
+internal sealed partial class WinFormsClipAndMeasureTests {
   [SetUp]
   [TearDown]
   public void Reset() => BackendRegistry.Clear();
@@ -296,7 +296,7 @@ internal sealed class WinFormsClipAndMeasureTests {
   }
 
   /// <summary>An <see cref="IGraphics"/> with only the members it must have, to reach the default path clip.</summary>
-  private sealed class PlainClip : IGraphics {
+  private sealed partial class PlainClip : IGraphics {
     public Rectangle? Pushed;
     public void FillRectangle(Color color, Rectangle bounds) { }
     public void FillRoundedRectangle(Color color, Rectangle bounds, int radius) { }

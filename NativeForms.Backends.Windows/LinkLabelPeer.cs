@@ -15,7 +15,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// reports <c>NM_CLICK</c>/<c>NM_RETURN</c> either way, and without one there is nothing for the shell to
 /// launch behind the application's back.
 /// </remarks>
-internal sealed class LinkLabelPeer : Win32ChildPeer, ILinkLabelPeer {
+internal sealed partial class LinkLabelPeer : Win32ChildPeer, ILinkLabelPeer {
   /// <inheritdoc/>
   internal override bool ShowsParentBackground => true;
 

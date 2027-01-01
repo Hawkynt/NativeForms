@@ -49,9 +49,9 @@ internal sealed class AllocationMeterTests {
 
   /// <summary>Spins, allocating nothing, until a collection pauses the thread or two seconds pass.</summary>
   private static void WaitForTheNextPause() {
-    var pause = GC.GetTotalPauseDuration();
+    var pause = AllocationMeter.Pauses();
     var start = Stopwatch.GetTimestamp();
-    while (GC.GetTotalPauseDuration() == pause && Stopwatch.GetElapsedTime(start) < TimeSpan.FromSeconds(2))
+    while (AllocationMeter.Pauses() == pause && Stopwatch.GetElapsedTime(start) < TimeSpan.FromSeconds(2))
       Thread.SpinWait(64);
   }
 }

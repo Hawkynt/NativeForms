@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// style, so switching modes recreates the window, and the marquee animates itself once started rather
 /// than needing per-tick pulses.
 /// </remarks>
-internal sealed class ProgressBarPeer : Win32ChildPeer, IProgressBarPeer {
+internal sealed partial class ProgressBarPeer : Win32ChildPeer, IProgressBarPeer {
   private const int _Scale = 10000;
 
   private double _fraction;

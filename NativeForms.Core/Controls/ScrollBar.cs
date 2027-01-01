@@ -23,6 +23,8 @@ public abstract class ScrollBar : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.ScrollBar;
 
+  internal override AccessibleRange? AccessibleRange => new(this.Minimum, this.MaximumValue, this.Value, false);
+
   private int _minimum;
   private int _maximum = 100;
   private int _value;

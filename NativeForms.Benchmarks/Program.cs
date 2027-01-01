@@ -260,11 +260,18 @@ internal static class Program {
   private static void BuildForm(int n, bool loop, double budgetMs = double.MaxValue) {
     BuildManyControlForm(64, loop); // warm-up
 
-    var watch = Stopwatch.StartNew();
-    BuildManyControlForm(n, loop);
-    watch.Stop();
+    // The fastest of five: a garbage collection inside a single run took 20 to 30 ms on the build machines, a quadratic
+    // cost is in every run.
+    var ms = double.MaxValue;
+    for (var run = 0; run < 5; ++run) {
+      GC.Collect();
+      GC.WaitForPendingFinalizers();
+      var watch = Stopwatch.StartNew();
+      BuildManyControlForm(n, loop);
+      watch.Stop();
+      ms = Math.Min(ms, watch.Elapsed.TotalMilliseconds);
+    }
 
-    var ms = watch.Elapsed.TotalMilliseconds;
     var label = loop ? "loop" : "range";
     Emit($"scale.build{label}{n}", $"{{\"ms\":{F(ms)}}}", $"{ms,10:F2} ms   ({n} controls, {label})");
 

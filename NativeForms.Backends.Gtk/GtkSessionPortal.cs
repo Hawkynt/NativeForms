@@ -19,7 +19,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// take longer, a "save changes?" for instance, and released again once they agree.
 /// </para>
 /// </remarks>
-internal static unsafe class GtkSessionPortal {
+internal static unsafe partial class GtkSessionPortal {
   private const string _Name = "org.freedesktop.portal.Desktop";
   private const string _Path = "/org/freedesktop/portal/desktop";
   private const string _Interface = "org.freedesktop.portal.Inhibit";
@@ -76,9 +76,9 @@ internal static unsafe class GtkSessionPortal {
     // The portal derives the session's path from the caller and its token, so signals can be told apart from the first on.
     var caller = Marshal.PtrToStringUTF8(NativeMethods.g_dbus_connection_get_unique_name(bus)) ?? string.Empty;
     _session = $"{_Path}/session/{caller.TrimStart(':').Replace('.', '_')}/{token}";
-    _subscription = NativeMethods.g_dbus_connection_signal_subscribe(bus, _Name, _Interface, "StateChanged", _Path, null, 0, &OnStateChanged, _run, 0);
+    _subscription = NativeMethods.g_dbus_connection_signal_subscribe(bus, _Name, _Interface, "StateChanged", _Path, null, 0, (delegate* unmanaged[Cdecl]<nint, nint, nint, nint, nint, nint, nint, void>)OnStateChangedPointer, _run, 0);
     var arguments = stackalloc nint[2] { NativeMethods.g_variant_new_string(string.Empty), Options("session_handle_token", token) };
-    Call(_Path, _Interface, "CreateMonitor", NativeMethods.g_variant_new_tuple(arguments, 2), &OnMonitorCreated);
+    Call(_Path, _Interface, "CreateMonitor", NativeMethods.g_variant_new_tuple(arguments, 2), (delegate* unmanaged[Cdecl]<nint, nint, nint, void>)OnMonitorCreatedPointer);
   }
 
   /// <summary>Closes the monitor and whatever still holds the log-out up.</summary>
@@ -183,7 +183,7 @@ internal static unsafe class GtkSessionPortal {
     var ready = false;
     _asking = true;
     _calledOff = false;
-    _timer = NativeMethods.g_timeout_add_full(NativeMethods.G_PRIORITY_DEFAULT, _Patience, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&OnPatienceOver, 0, 0);
+    _timer = NativeMethods.g_timeout_add_full(NativeMethods.G_PRIORITY_DEFAULT, _Patience, OnPatienceOverPointer, 0, 0);
     try {
       ready = Application.QuerySessionEnd();
     } finally {
@@ -245,7 +245,7 @@ internal static unsafe class GtkSessionPortal {
       NativeMethods.g_variant_new_uint32(Logout),
       Options("reason", AppDomain.CurrentDomain.FriendlyName),
     };
-    Call(_Path, _Interface, "Inhibit", NativeMethods.g_variant_new_tuple(arguments, 3), &OnInhibited);
+    Call(_Path, _Interface, "Inhibit", NativeMethods.g_variant_new_tuple(arguments, 3), (delegate* unmanaged[Cdecl]<nint, nint, nint, void>)OnInhibitedPointer);
   }
 
   /// <summary>Lets the log-out go on again.</summary>

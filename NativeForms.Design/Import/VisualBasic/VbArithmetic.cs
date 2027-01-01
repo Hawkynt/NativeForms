@@ -184,7 +184,9 @@ internal sealed partial class VbArithmetic(SemanticModel model, bool checks, boo
     var value = visited.ArgumentList.Arguments[0].Expression.WithoutTrivia();
     var number = model.GetTypeInfo(argument, token).Type;
     var text = number switch {
-      { SpecialType: SpecialType.System_Single or SpecialType.System_Double } => "global::System.Math.Round(" + value + ")",
+      { SpecialType: SpecialType.System_Single or SpecialType.System_Double }
+        // By way of int, as Visual Basic's runtime went: a direct cast to a small type saturates from .NET 11 on instead of keeping the low bits.
+        => (type is "byte" or "sbyte" or "short" or "ushort" ? "(int)" : "") + "global::System.Math.Round(" + value + ")",
       _ when Of(number) is { Nullable: false } => value is BinaryExpressionSyntax or ConditionalExpressionSyntax or CastExpressionSyntax ? "(" + value + ")" : value.ToString(),
       _ => null,
     };

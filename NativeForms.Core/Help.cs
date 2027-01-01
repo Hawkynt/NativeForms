@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms;
 /// <remarks>
 /// A help target is opened through <see cref="IPlatformBackend.OpenUri"/>: <c>ShellExecute</c> on
 /// Windows, <c>gtk_show_uri_on_window</c> on GTK and <c>NSWorkspace</c> on macOS. A relative path is
-/// resolved against the application's folder (<see cref="AppContext.BaseDirectory"/>), so a help file
+/// resolved against the application's folder (<see cref="AppDomain.BaseDirectory"/>), so a help file
 /// shipped beside the executable is found however the application was started.
 /// </remarks>
 public static class Help {
@@ -128,7 +128,7 @@ public static class Help {
   private static Uri ToUri(string url)
       => Uri.TryCreate(url, UriKind.Absolute, out var uri)
           ? uri
-          : new Uri(Path.GetFullPath(url, AppContext.BaseDirectory));
+          : new Uri(Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, url)));
 
   /// <summary>Whether a target is a compiled HTML help file, which only its own viewer can look inside.</summary>
   private static bool IsCompiledHelp(Uri target)

@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// colours and passes them on, so no renderer has to know about animation. One instance serves every frame, and its
 /// buffer only grows, so a frame allocates nothing.
 /// </summary>
-internal sealed class AnimatedGraphics : IGraphics {
+internal sealed partial class AnimatedGraphics : IGraphics {
   private IGraphics _inner = null!;
   private Point[] _points = [];
   private double _scaleX, _scaleY, _opacity, _textOpacity;

@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="ToolStripItem.Command"/>, enabled state and icon (<see cref="ToolStripItem.Image"/> or
 /// <c>ImageList</c> + <c>ImageIndex</c>/<c>ImageKey</c>) wire up exactly as anywhere else.
 /// </summary>
-public sealed class RibbonQuickAccessCollection : IReadOnlyList<RibbonButton> {
+public sealed partial class RibbonQuickAccessCollection : IReadOnlyList<RibbonButton> {
   private readonly Ribbon _owner;
   private readonly List<RibbonButton> _items = [];
 

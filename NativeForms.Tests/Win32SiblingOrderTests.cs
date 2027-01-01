@@ -5,8 +5,9 @@ using Hawkynt.NativeForms.Backends.Windows;
 namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
-/// #1165: the order of sibling windows. A screen reader reads them from the top one down, so they keep the order they were
-/// added in, and a container with the child order of Windows Forms follows its <see cref="Control.Controls"/> whatever moves.
+/// #1165, #1174: the order of sibling windows. A screen reader reads them from the top one down, so they keep the order of
+/// <see cref="Control.Controls"/> until one covers another: then the later one is on top, or the earlier one with the child
+/// order of Windows Forms.
 /// </summary>
 [TestFixture]
 [NonParallelizable]
@@ -33,9 +34,9 @@ public sealed partial class Win32SiblingOrderTests {
     new Button { Text = "c", Bounds = new(40, 60, 60, 24) },
   ];
 
-  [TestCase(100)]
-  [TestCase(60)]
-  public void Given_no_child_order_then_siblings_keep_the_order_they_were_added_in(int top) {
+  [TestCase(100, "a b c")]
+  [TestCase(60, "a c b")]
+  public void Given_no_child_order_then_only_a_sibling_over_another_goes_above_it(int top, string expected) {
     var children = Three();
     children[2].Top = top;
     var added = "";
@@ -45,7 +46,63 @@ public sealed partial class Win32SiblingOrderTests {
       form.Close();
     });
 
-    Assert.That(added, Is.EqualTo("a b c"));
+    Assert.That(added, Is.EqualTo(expected));
+  }
+
+  [Test]
+  public void Given_no_child_order_When_children_change_then_the_later_one_stays_on_top() {
+    var children = Three();
+    var seen = new List<string>();
+
+    Show(children, form => {
+      children[1].BringToFront(); // over the button now
+      seen.Add(Stack(form));
+      children[1].SendToBack();
+      seen.Add(Stack(form));
+      form.Controls.Add(new Panel { Text = "d", Bounds = new(10, 10, 100, 100) });
+      seen.Add(Stack(form));
+      form.Controls.Remove(children[2]);
+      seen.Add(Stack(form));
+      form.Close();
+    });
+
+    Assert.That(seen, Is.EqualTo(new[] { "a b c", "c b a", "d c b a", "d b a" }));
+  }
+
+  [Test]
+  public void Given_no_child_order_When_a_sibling_moves_hides_or_shows_then_the_order_follows_what_it_covers() {
+    var children = Three();
+    var seen = new List<string>();
+
+    Show(children, form => {
+      children[2].Top = 100;
+      seen.Add(Stack(form));
+      children[2].Top = 10;
+      seen.Add(Stack(form));
+      children[2].Visible = false;
+      seen.Add(Stack(form));
+      children[2].Visible = true;
+      seen.Add(Stack(form));
+      form.Close();
+    });
+
+    Assert.That(seen, Is.EqualTo(new[] { "a b c", "c a b", "a b c", "c a b" }));
+  }
+
+  [TestCase("", ExpectedResult = "")]
+  [TestCase("0 20 40", ExpectedResult = "0 1 2")]
+  [TestCase("0 5 10", ExpectedResult = "2 1 0")]
+  [TestCase("0 20 25 50", ExpectedResult = "0 2 1 3")]
+  [TestCase("0 20 40 5", ExpectedResult = "3 0 1 2")]
+  [TestCase("0 20 40 45", ExpectedResult = "0 1 3 2")]
+  [TestCase("0 10 20", ExpectedResult = "0 1 2")]
+  public string Given_places_in_a_row_ten_wide_then_a_later_one_goes_above_those_it_covers(string places) {
+    var bounds = places.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(static x => new Rectangle(int.Parse(x), 0, 10, 10)).ToArray();
+    var order = new int[bounds.Length];
+    var reordered = Win32SiblingOrder.Stack(bounds, order);
+
+    Assert.That(reordered, Is.EqualTo(!order.SequenceEqual(order.Order())));
+    return string.Join(' ', order);
   }
 
   [Test]
@@ -91,7 +148,7 @@ public sealed partial class Win32SiblingOrderTests {
       form.Close();
     });
 
-    Assert.That(rebuilt, Is.EqualTo("a b c"));
+    Assert.That(rebuilt, Is.EqualTo("a c b")); // the last one covers it
   }
 
   [TestCase(ContainerChildOrder.LastOnTop)]
@@ -110,18 +167,18 @@ public sealed partial class Win32SiblingOrderTests {
   }
 
   [Test]
-  public void Given_the_child_order_of_Windows_Forms_then_the_first_is_hit_as_the_form_reports() {
+  public void Given_the_topmost_sibling_then_it_is_hit_as_the_form_reports([Values] ContainerChildOrder order, [Values] bool native) {
     var over = new Panel { Bounds = new(40, 30, 80, 60), BackColor = Color.Blue };
-    var under = new Panel { Bounds = new(10, 10, 80, 60), BackColor = Color.Red };
+    Control under = native ? new Button { Bounds = new(10, 10, 80, 60) } : new Panel { Bounds = new(10, 10, 80, 60), BackColor = Color.Red };
     Look before = default, after = default;
 
-    Show([over, under], form => {
+    Show(order == ContainerChildOrder.WindowsForms ? [over, under] : [under, over], form => {
       before = Look.At(form, new(60, 50));
       under.BringToFront();
       Application.DoEvents();
       after = Look.At(form, new(60, 50));
       form.Close();
-    }, ContainerChildOrder.WindowsForms);
+    }, order);
 
     using (Assert.EnterMultipleScope()) {
       Assert.That(before, Is.EqualTo(new Look(over, over)));

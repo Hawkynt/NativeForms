@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// For the same reason the core sees the keys first, as every child's (<see cref="Win32ChildPeer"/>):
 /// the arrows walk the core's group and Tab the core's order, which no dialog manager here would know.
 /// </remarks>
-internal sealed class RadioButtonPeer : Win32ButtonClassPeer, IRadioButtonPeer {
+internal sealed partial class RadioButtonPeer : Win32ButtonClassPeer, IRadioButtonPeer {
   /// <inheritdoc/>
   internal override bool ShowsParentBackground => true;
 

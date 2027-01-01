@@ -26,7 +26,7 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary><c>SmcCallbacks</c>: four callbacks, each followed by its client data.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct SmcCallbacks {
+  internal partial struct SmcCallbacks {
     /// <summary>Connection, data, save type, shutdown, interact style, fast.</summary>
     public delegate* unmanaged[Cdecl]<nint, nint, int, int, int, int, void> SaveYourself;
     public nint SaveYourselfData;
@@ -39,13 +39,13 @@ internal static unsafe partial class NativeMethods {
   }
 
   [StructLayout(LayoutKind.Sequential)]
-  internal struct SmPropValue {
+  internal partial struct SmPropValue {
     public int Length;
     public byte* Value;
   }
 
   [StructLayout(LayoutKind.Sequential)]
-  internal struct SmProp {
+  internal partial struct SmProp {
     public byte* Name;
     public byte* Type;
     public int Count;

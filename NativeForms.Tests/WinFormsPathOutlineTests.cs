@@ -127,7 +127,7 @@ internal sealed class WinFormsPathOutlineTests {
 
     var (a, b) = (Words(expected), Words(actual));
     return a.Length == b.Length && a.Zip(b).All(pair => pair.First == pair.Second
-      || (float.TryParse(pair.First, CultureInfo.InvariantCulture, out var x) && float.TryParse(pair.Second, CultureInfo.InvariantCulture, out var y) && MathF.Abs(x - y) <= tolerance));
+      || (float.TryParse(pair.First, NumberStyles.Float, CultureInfo.InvariantCulture, out var x) && float.TryParse(pair.Second, NumberStyles.Float, CultureInfo.InvariantCulture, out var y) && MathF.Abs(x - y) <= tolerance));
   }
 
   private static void AreCaptured(string section, IEnumerable<string> lines, float tolerance = 0.001f) => AreCaptured(Capture[section], lines, tolerance);

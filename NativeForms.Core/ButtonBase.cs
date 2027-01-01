@@ -27,6 +27,8 @@ public abstract class ButtonBase : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override bool ClicksOnRelease(Keys key) => key == Keys.Space;
 
+  internal override bool HasAccessiblePress => true;
+
   private const byte _LiteralAmpersands = 1;
   private const byte _Pressed = 2;
   private const byte _Hovered = 4;
@@ -55,6 +57,9 @@ public abstract class ButtonBase : OwnerDrawnControl {
     public Color FlatMouseDownBackColor;
     public Color FlatMouseOverBackColor;
     public Color FlatCheckedBackColor;
+
+    // Button only.
+    public Button.Repeater? Repeater;
 
     // CheckBox and RadioButton only.
     public Appearance Appearance;
@@ -498,6 +503,14 @@ public abstract class ButtonBase : OwnerDrawnControl {
     base.OnBackgroundImageSettingsChanged();
   }
 
+  /// <inheritdoc/>
+  /// <remarks>No platform button shows a colour of its own on its face, so setting or clearing <see cref="Control.BackColor"/>
+  /// moves the control too.</remarks>
+  private protected override void OnAppearanceChanged() {
+    this.ReconsiderPromotion();
+    base.OnAppearanceChanged();
+  }
+
   /// <summary>Moves the control between the widget and the canvas when a property change crossed the gate.
   /// The swap runs both ways and is invisible to the application.</summary>
   private protected void ReconsiderPromotion() {
@@ -563,6 +576,18 @@ public abstract class ButtonBase : OwnerDrawnControl {
   /// <summary>Whether a release only clicks after a press on the control; a check glyph also takes a bare release.</summary>
   private protected virtual bool ClickNeedsPress => true;
 
+  /// <summary>Whether a press on the control has clicked already, so its release does not.</summary>
+  private protected virtual bool ClicksOnPress => false;
+
+  /// <summary>Shows the face pressed or at rest.</summary>
+  private protected void SetPressed(bool pressed) {
+    if (this.IsPressed == pressed)
+      return;
+
+    this.SetFlag(_Pressed, pressed);
+    this.Invalidate();
+  }
+
   private void SetFlag(byte flag, bool on) => _flags = on ? (byte)(_flags | flag) : (byte)(_flags & ~flag);
 
   /// <summary>
@@ -617,7 +642,7 @@ public abstract class ButtonBase : OwnerDrawnControl {
 
     // A press that wandered off the face before it was released is a cancelled click, which is what every
     // platform button does and what a user expects to be able to do.
-    if (HitTest.ClientContains(this, e.Location))
+    if (!this.ClicksOnPress && HitTest.ClientContains(this, e.Location))
       this.OnUserClick();
   }
 
@@ -648,6 +673,8 @@ public abstract class ButtonBase : OwnerDrawnControl {
   /// one under the pointer for popup), the <c>Flat…</c> colours where the style is flat or popup, and the
   /// pressed fill while it is held or <paramref name="checked"/>.
   /// </summary>
+  /// <remarks>A <see cref="Control.BackColor"/> of its own is the face, as in Windows Forms, and moves toward the caption's
+  /// colour under the pointer and while held or checked. One inherited from the parent leaves the theme's face.</remarks>
   /// <returns>The colour the caption takes on this face: the theme's selection text over its selection fill,
   /// else <see cref="Control.ForeColor"/>, and the disabled text colour while disabled.</returns>
   private protected Color PaintButtonFace(IGraphics g, bool @checked) {
@@ -665,6 +692,8 @@ public abstract class ButtonBase : OwnerDrawnControl {
         : @checked ? FlatColor(flat, state?.FlatCheckedBackColor)
         : hovered ? FlatColor(flat, state?.FlatMouseOverBackColor)
         : null;
+    if (own is null && this.OwnFaceColor is { IsEmpty: false } backColor)
+      own = this.OwnFace(backColor, pressed || @checked ? 20 : hovered ? 10 : 0);
     var selected = own is null && (pressed || @checked);
     var fill = selected ? theme.SelectionBackground : own;
 
@@ -730,6 +759,21 @@ public abstract class ButtonBase : OwnerDrawnControl {
 
   /// <summary>The frame of a flat check glyph: <see cref="FlatBorderColor"/> where it is set, else the theme's.</summary>
   private protected Color? FlatGlyphBorder => FlatColor(true, _state?.FlatBorderColor);
+
+  /// <summary>The back colour set on the button itself, which its face shows; the platform draws one of <see cref="FlatStyle.System"/> without it.</summary>
+  private protected Color OwnFaceColor => this.FlatStyle == FlatStyle.System ? Color.Empty : this.ExplicitBackColor;
+
+  /// <summary>The own back colour <paramref name="percent"/> of the way to the caption's; a see-through one lies on the parent's.</summary>
+  private Color OwnFace(Color face, int percent) {
+    if (face.A < 255)
+      face = Mix(this.Parent?.BackColor ?? this.Theme.ControlBackground, face, face.A * 100 / 255);
+    return percent == 0 ? face : Mix(face, this.ForeColor, percent);
+
+    static Color Mix(Color from, Color to, int percent) => Color.FromArgb(
+        from.R + (((to.R - from.R) * percent) / 100),
+        from.G + (((to.G - from.G) * percent) / 100),
+        from.B + (((to.B - from.B) * percent) / 100));
+  }
 
   private static Color? FlatColor(bool flat, Color? color) => flat && color is { IsEmpty: false } c ? c : null;
 

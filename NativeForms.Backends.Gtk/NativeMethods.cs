@@ -4,7 +4,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 
 /// <summary>
 /// The complete set of GTK 3, GObject and GLib entry points this backend needs, bound with
-/// source-generated <see cref="LibraryImportAttribute"/> stubs so nothing is marshalled by
+/// source-generated <c>[LibraryImport]</c> stubs so nothing is marshalled by
 /// reflection at runtime — keeping the assembly trim- and NativeAOT-safe. All widget and
 /// <c>gpointer</c> handles are represented as <see cref="nint"/>; GTK strings are UTF-8.
 /// </summary>
@@ -200,7 +200,7 @@ internal static partial class NativeMethods {
   /// struct (eight <c>gint</c>s, two <c>gdouble</c>s, one <c>GdkGravity</c>).
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GdkGeometry {
+  internal partial struct GdkGeometry {
     /// <summary>The smallest width the user can resize to.</summary>
     public int MinWidth;
 
@@ -391,7 +391,7 @@ internal static partial class NativeMethods {
 
   /// <summary>A row cursor into a <c>GtkTreeModel</c>; opaque, but fixed-size and blittable.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GtkTreeIter {
+  internal partial struct GtkTreeIter {
     /// <summary>The model's stamp, used to detect a stale iterator.</summary>
     internal int stamp;
 
@@ -875,7 +875,7 @@ internal static partial class NativeMethods {
   /// and be passed by reference.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GtkTextIter {
+  internal partial struct GtkTextIter {
     private nint _dummy1, _dummy2;
     private int _dummy3, _dummy4, _dummy5, _dummy6, _dummy7, _dummy8;
     private nint _dummy9, _dummy10;
@@ -1018,6 +1018,26 @@ internal static partial class NativeMethods {
   /// <summary>Adds a style provider to one widget's style context, at <paramref name="priority"/>.</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_style_context_add_provider(nint context, nint provider, uint priority);
+
+  /// <summary>Adds a style provider for every widget of this process on a screen, at <paramref name="priority"/>.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_style_context_add_provider_for_screen(nint screen, nint provider, uint priority);
+
+  /// <summary>Gives a widget a style class.</summary>
+  [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial void gtk_style_context_add_class(nint context, string name);
+
+  /// <summary>Takes a style class off a widget.</summary>
+  [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial void gtk_style_context_remove_class(nint context, string name);
+
+  /// <summary>The accessible object of the list a combo box opens, or 0.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_combo_box_get_popup_accessible(nint combo);
+
+  /// <summary>The screen of the default display, or 0.</summary>
+  [LibraryImport(Gdk)]
+  internal static partial nint gdk_screen_get_default();
 
   /// <summary><c>GTK_STYLE_PROVIDER_PRIORITY_APPLICATION</c>: above the theme, below the user's own <c>gtk.css</c>.</summary>
   internal const uint GTK_STYLE_PROVIDER_PRIORITY_APPLICATION = 600;

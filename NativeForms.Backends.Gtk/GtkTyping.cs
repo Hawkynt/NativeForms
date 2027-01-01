@@ -35,7 +35,7 @@ internal interface IGtkTypingPeer {
 /// the selection's text goes back, so a filtered key leaves the box as it was, as on Windows.
 /// </para>
 /// </remarks>
-internal sealed class GtkTyping(object sender) {
+internal sealed partial class GtkTyping(object sender) {
   private readonly object _sender = sender;
 
   /// <summary>How deep the peer is inside its own writes, which raise nothing.</summary>
@@ -68,7 +68,7 @@ internal sealed class GtkTyping(object sender) {
   }
 
   /// <summary>The span of one of the peer's own writes.</summary>
-  internal readonly struct WriteScope(GtkTyping typing) : IDisposable {
+  internal readonly partial struct WriteScope(GtkTyping typing) : IDisposable {
     public void Dispose() => --typing._writing;
   }
 
@@ -79,18 +79,18 @@ internal sealed class GtkTyping(object sender) {
   /// </summary>
   internal static unsafe void Connect(nint editor, nint buffer, nint data) {
     if (buffer == 0) {
-      NativeMethods.g_signal_connect_data(editor, "insert-text", (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, int*, nint, void>)&OnEditableInsert, data, 0, 0);
-      NativeMethods.g_signal_connect_data(editor, "delete-text", (nint)(delegate* unmanaged[Cdecl]<nint, int, int, nint, void>)&OnEditableDelete, data, 0, 0);
+      NativeMethods.g_signal_connect_data(editor, "insert-text", OnEditableInsertPointer, data, 0, 0);
+      NativeMethods.g_signal_connect_data(editor, "delete-text", OnEditableDeletePointer, data, 0, 0);
     } else {
-      NativeMethods.g_signal_connect_data(buffer, "insert-text", (nint)(delegate* unmanaged[Cdecl]<nint, NativeMethods.GtkTextIter*, nint, int, nint, void>)&OnBufferInsert, data, 0, 0);
-      NativeMethods.g_signal_connect_data(buffer, "delete-range", (nint)(delegate* unmanaged[Cdecl]<nint, NativeMethods.GtkTextIter*, NativeMethods.GtkTextIter*, nint, void>)&OnBufferDelete, data, 0, 0);
+      NativeMethods.g_signal_connect_data(buffer, "insert-text", OnBufferInsertPointer, data, 0, 0);
+      NativeMethods.g_signal_connect_data(buffer, "delete-range", OnBufferDeletePointer, data, 0, 0);
     }
 
-    NativeMethods.g_signal_connect_data(editor, "paste-clipboard", (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnPaste, data, 0, 0);
-    NativeMethods.g_signal_connect_data(editor, "drag-data-received", (nint)(delegate* unmanaged[Cdecl]<nint, nint, int, int, nint, uint, uint, nint, void>)&OnDrop, data, 0, 0);
-    NativeMethods.g_signal_connect_data(editor, "button-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnButtonPress, data, 0, 0);
-    NativeMethods.g_signal_connect_data(editor, "preedit-changed", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnPreeditChanged, data, 0, 0);
-    NativeMethods.g_signal_connect_data(editor, "key-release-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyRelease, data, 0, 0);
+    NativeMethods.g_signal_connect_data(editor, "paste-clipboard", OnPastePointer, data, 0, 0);
+    NativeMethods.g_signal_connect_data(editor, "drag-data-received", OnDropPointer, data, 0, 0);
+    NativeMethods.g_signal_connect_data(editor, "button-press-event", OnButtonPressPointer, data, 0, 0);
+    NativeMethods.g_signal_connect_data(editor, "preedit-changed", OnPreeditChangedPointer, data, 0, 0);
+    NativeMethods.g_signal_connect_data(editor, "key-release-event", OnKeyReleasePointer, data, 0, 0);
   }
 
   /// <summary>
@@ -145,7 +145,7 @@ internal sealed class GtkTyping(object sender) {
       chars[kept++] = args.KeyChar;
     }
 
-    return changed ? new string(chars[..kept]) : null;
+    return changed ? chars[..kept].ToString() : null;
   }
 
   private static GtkTyping? From(nint data)

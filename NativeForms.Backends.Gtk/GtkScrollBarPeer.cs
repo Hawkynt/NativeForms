@@ -18,7 +18,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// latched by the first and consumed by the second.
 /// </para>
 /// </remarks>
-internal sealed class GtkScrollBarPeer : GtkControlPeer, IScrollBarPeer {
+internal sealed partial class GtkScrollBarPeer : GtkControlPeer, IScrollBarPeer {
   private readonly bool _vertical;
   private int _minimum;
   private int _maximum = 100;
@@ -74,10 +74,10 @@ internal sealed class GtkScrollBarPeer : GtkControlPeer, IScrollBarPeer {
 
     var data = this.PinSelf();
     unsafe {
-      var change = (nint)(delegate* unmanaged[Cdecl]<nint, int, double, nint, int>)&OnChangeValue;
+      var change = OnChangeValuePointer;
       NativeMethods.g_signal_connect_data(_widget, "change-value", change, data, 0, 0);
 
-      var changed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnValueChanged;
+      var changed = OnValueChangedPointer;
       NativeMethods.g_signal_connect_data(_widget, "value-changed", changed, data, 0, 0);
     }
   }

@@ -21,7 +21,7 @@ namespace Hawkynt.NativeForms;
 /// their row, so nothing on the pointer path ever measures text.
 /// </remarks>
 [DesignerCategory("Containers and layout")]
-public class Accordion : OwnerDrawnControl {
+public partial class Accordion : OwnerDrawnControl {
   private const int _GlyphSize = 8;
   private const int _GlyphInset = 8;
   private const int _Gap = 6;
@@ -669,7 +669,7 @@ public class Accordion : OwnerDrawnControl {
 /// accordion (realizing it immediately when the control is live); removing it tears its peer tree
 /// down and hands the selection to a neighbouring pane.
 /// </summary>
-public sealed class AccordionPaneCollection : IReadOnlyList<AccordionPane> {
+public sealed partial class AccordionPaneCollection : IReadOnlyList<AccordionPane> {
   private readonly Accordion _owner;
   private readonly List<AccordionPane> _panes = [];
 

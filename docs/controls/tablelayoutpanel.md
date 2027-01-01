@@ -40,7 +40,7 @@ form.Controls.Add(table);
 | `CellLayout` | `TableLayoutPanelCellLayout` | `FillCells` | How children sit in their cells and what a track without a style takes: the toolkit's way (`FillCells`), or as in Windows Forms (`WindowsForms`), see [Cells as in Windows Forms](#cells-as-in-windows-forms). A derived class changes the default by overriding `DefaultCellLayout`. |
 | `ColumnCount` | `int` | `1` | The number of columns; coerced to at least one. With `CellLayout.WindowsForms` it starts at 0 (no columns until a child needs one) and a negative count throws `ArgumentOutOfRangeException`. |
 | `ColumnStyles` | `TableLayoutStyleCollection<ColumnStyle>` | empty | The sizing rules per column, in track order: `Add`, `Insert`, `Remove`, `RemoveAt`, `Clear`, `IndexOf`, `Contains` and an assignable indexer, each laying the grid out again. |
-| `LayoutSettings` | `TableLayoutSettings` | — | The grid settings as Windows Forms hands them out — a view of the counts, `GrowStyle`, `CellBorderStyle`, the styles and the cell positions (`Get`/`SetColumn`, `Row`, `CellPosition`, `ColumnSpan`, `RowSpan` taking an `object`); assigning another table's settings copies its counts, `GrowStyle`, `CellBorderStyle` and styles. |
+| `LayoutSettings` | `TableLayoutSettings` | — | The grid settings as Windows Forms hands them out — a view of the counts, `GrowStyle`, `CellBorderStyle`, the styles and the cell positions (`Get`/`SetColumn`, `Row`, `CellPosition`, `ColumnSpan`, `RowSpan` taking an `object`); assigning another table's settings copies its counts, `GrowStyle`, `CellBorderStyle` and styles (bounds and `SharedSizeGroup` included). |
 | `GrowStyle` | `TableLayoutPanelGrowStyle` | `AddRows` | What a child no free cell can hold does: `AddRows` lays out rows below, `AddColumns` columns to the right (`ColumnCount`/`RowCount` keep their values, as in WinForms); with `FixedSize` laying out a table too small for its controls throws `ArgumentException`. |
 | `RowCount` | `int` | `1` | The number of rows; as `ColumnCount`. |
 | `RowStyles` | `TableLayoutStyleCollection<RowStyle>` | empty | The sizing rules per row, in track order. |
@@ -72,14 +72,30 @@ common members of [`Control`](control.md).
 
 ### Styles
 
-`ColumnStyle` / `RowStyle` (both `TableLayoutStyle`) carry a `SizeType` and a size (`Width` /
-`Height`); the parameterless constructors create auto-sized styles. Editing a style that belongs to
-a live panel — including its `Width`/`Height` — re-lays the grid out immediately, as does every
-mutation of the style collections (`Add`, `RemoveAt`, `Clear`).
+`ColumnStyle` / `RowStyle` (both `TableLayoutStyle`) carry a `SizeType`, a size (`Width` /
+`Height`), optional pixel bounds (`MinimumSize` and `MaximumSize`, 0 for unbounded, throwing
+`ArgumentOutOfRangeException` when negative; `MinimumSize` wins where the two cross), and an
+optional `SharedSizeGroup` name (`string?`, empty treated as `null`). The parameterless
+constructors create auto-sized styles. Editing a style that belongs to a live panel — including its
+`Width`/`Height`, `MinimumSize`, `MaximumSize` or `SharedSizeGroup` — re-lays the grid out
+immediately, as does every mutation of the style collections (`Add`, `RemoveAt`, `Clear`).
 
 `SizeType` (enum): `AutoSize` (sized to the largest child in the track, plus that child's margin),
 `Absolute` (fixed pixels), `Percent` (a weighted share of the space left after absolute and
 auto-sized tracks). Tracks beyond the styled ones share the remaining space equally.
+
+- **Least and greatest track sizes.** `MinimumSize` and `MaximumSize` clamp `Absolute`, `AutoSize`
+  and `Percent` tracks in both `FillCells` and `WindowsForms` layouts, as well as
+  `GetPreferredSize`. When a `Percent` track hits its `MinimumSize` or `MaximumSize`, it keeps that
+  bound and the remaining `Percent` tracks redistribute the leftover space. Under
+  `CellLayout.WindowsForms`, extra space handed to the last track respects its `MaximumSize`, and
+  `ScaleControl` scales track bounds with the absolute tracks.
+- **Shared size groups.** `AutoSize` tracks with the same non-empty `SharedSizeGroup` within a
+  scope take the largest measured size among them, both within one table and across tables, and
+  re-lay out peers when content, styles, visibility or parentage change. Any `Control` with
+  `IsSharedSizeScope = true` bounds a scope for itself and its descendants; without one, the
+  topmost ancestor `Control` in the tree acts as the scope. Tables without track bounds or shared
+  groups keep their layout and zero-allocation warm pass.
 
 ## Notes
 

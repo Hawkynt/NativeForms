@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.ComponentModel;
 /// An <see cref="ICommand"/> that forwards to delegates — the standard way to expose a view-model
 /// action to a button in MVVM. Reflection-free and allocation-light.
 /// </summary>
-public sealed class RelayCommand : ICommand {
+public sealed partial class RelayCommand : ICommand {
   private readonly Action _execute;
   private readonly Func<bool>? _canExecute;
 
@@ -32,7 +32,7 @@ public sealed class RelayCommand : ICommand {
 
 /// <summary>A strongly-typed <see cref="ICommand"/> whose delegates receive the command parameter.</summary>
 /// <typeparam name="T">The command parameter type.</typeparam>
-public sealed class RelayCommand<T> : ICommand {
+public sealed partial class RelayCommand<T> : ICommand {
   private readonly Action<T?> _execute;
   private readonly Func<T?, bool>? _canExecute;
 

@@ -43,14 +43,22 @@ public interface ICanvasPeer : IContainerPeer {
   /// another window capturing it, a grab breaking — so the press will never see its release. Not raised
   /// for the surface's own release. A backend that cannot tell leaves it silent.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   event EventHandler? CaptureLost { add { } remove { } }
+#else
+  event EventHandler? CaptureLost;
+#endif
 
   /// <summary>
   /// Gives up the mouse capture of the press in flight, for <see cref="Control.Capture"/> set to <see langword="false"/>:
   /// the platform stops sending the press's moves and release to the surface where it can. Win32 releases its
   /// capture; GTK and Cocoa keep the press's implicit grab until the button goes up, so they do nothing.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   void ReleaseCapture() { }
+#else
+  void ReleaseCapture();
+#endif
 
   /// <summary>Requests a repaint of the given client-space region.</summary>
   void Invalidate(Rectangle bounds);

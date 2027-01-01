@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>#572: GDI+'s hatch, texture and path-gradient brushes, filled through <see cref="PixelPattern"/>s.</summary>
 [TestFixture]
-internal sealed class WinFormsBrushCompatTests {
+internal sealed partial class WinFormsBrushCompatTests {
   private static (RecordingGraphics Recorder, G.Graphics Graphics) Surface() {
     var recorder = new RecordingGraphics();
     return (recorder, new G.Graphics(recorder));
@@ -129,7 +129,7 @@ internal sealed class WinFormsBrushCompatTests {
 
   // ---- texture ----------------------------------------------------------------------------------
 
-  private sealed class Picture3x2 : IImage {
+  private sealed partial class Picture3x2 : IImage {
     public static readonly int[] Pixels = [1, 2, 3, 4, 5, 6];
     public int Width => 3;
     public int Height => 2;
@@ -140,7 +140,7 @@ internal sealed class WinFormsBrushCompatTests {
     }
   }
 
-  private sealed class Opaque(int width, int height) : IImage {
+  private sealed partial class Opaque(int width, int height) : IImage {
     public int Width => width;
     public int Height => height;
     public void Dispose() { }
