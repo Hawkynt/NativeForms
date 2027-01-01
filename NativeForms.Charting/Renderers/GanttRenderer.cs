@@ -92,7 +92,7 @@ public sealed class GanttRenderer : ShapeRenderer {
     var quiet = Mix(context.Chart.BackColor, ink, context.Theme.IsHighContrast ? 1 : 0.55);
     var head = context.Scale(4);
     for (var row = 0; row < tasks.Count; ++row)
-      if (context.Series[tasks[row].Series].Points.Items[tasks[row].Point] is GanttTask waiting)
+      if (context.Series[tasks[row].Series] is var owner && owner.OptionsOrDefault.ShowDependencies && owner.Points.Items[tasks[row].Point] is GanttTask waiting)
         foreach (var id in waiting.Dependencies)
           if (id is not null && rows.TryGetValue(id, out var first) && first != row)
             Arrow(shapes, bars[first], bars[row], head, quiet);
@@ -109,11 +109,14 @@ public sealed class GanttRenderer : ShapeRenderer {
       }
 
       var progress = point is GanttTask task ? task.Progress / 100 : 1;
-      shapes.Rectangle(s, i, box, Mix(context.Chart.BackColor, color, progress >= 1 ? 1 : 0.4), series.BorderColor.IsEmpty ? color : series.BorderColor);
+      var options = series.OptionsOrDefault;
+      var done = options.CompletedColor.IsEmpty ? color : options.CompletedColor;
+      var left = options.RemainingColor.IsEmpty ? Mix(context.Chart.BackColor, color, 0.4) : options.RemainingColor;
+      shapes.Rectangle(s, i, box, progress >= 1 ? done : left, series.BorderColor.IsEmpty ? color : series.BorderColor);
       if (progress is > 0 and < 1)
-        shapes.Rectangle(s, i, box with { Width = (int)Math.Round(box.Width * progress) }, color);
+        shapes.Rectangle(s, i, box with { Width = (int)Math.Round(box.Width * progress) }, done);
       if (WantsLabel(context, series, point) && point is GanttTask)
-        TextInside(context, point.ShownLabel is null ? progress.ToString("P0", CultureInfo.CurrentCulture) : context.Chart.FormatLabel(series, i, progress), series.Geometry.LabelFont, progress >= 0.5 ? color : Mix(context.Chart.BackColor, color, 0.4), box, series.LabelForeColor);
+        TextInside(context, point.ShownLabel is null ? progress.ToString("P0", CultureInfo.CurrentCulture) : context.Chart.FormatLabel(series, i, progress), series.Geometry.LabelFont, progress >= 0.5 ? done : left, box, series.LabelForeColor);
     }
 
     var today = DateTime.Today.ToOADate();

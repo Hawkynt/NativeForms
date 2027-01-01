@@ -9,6 +9,12 @@ public sealed class ComponentDiagramRenderer : DiagramRenderer {
 
   private const float _Arm = 14, _Ball = 5;
 
+  /// <summary>The least width of a component; a longer text makes it wider.</summary>
+  public float NodeWidth { get; set; }
+
+  /// <summary>The least height of a component; more text makes it higher.</summary>
+  public float NodeHeight { get; set; }
+
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.ComponentDiagram;
 
@@ -27,7 +33,7 @@ public sealed class ComponentDiagramRenderer : DiagramRenderer {
       var rows = Math.Max(component.ProvidedInterfaces.Count, component.RequiredInterfaces.Count);
       var side = Math.Max(Widest(component.ProvidedInterfaces), Widest(component.RequiredInterfaces));
       graph.Add(
-          component, component.Id, new(size.Width + 44, Math.Max(size.Height + 10, rows * line + 8)), component.Position, DiagramNodeShape.Component,
+          component, component.Id, DiagramShapes.AtLeast(DiagramNodeShape.Component, new(size.Width + 44, Math.Max(size.Height + 10, rows * line + 8)), this.NodeWidth, this.NodeHeight), component.Position, DiagramNodeShape.Component,
           margin: rows == 0 ? 0 : _Arm + 2 * _Ball + 4 + side);
     }
 

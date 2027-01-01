@@ -59,7 +59,7 @@ public class OHLCDataPoint : IChartItem {
 }
 
 /// <summary>The price bars of a chart.</summary>
-public sealed class OHLCDataCollection(Chart? owner) : ChartItemCollection<OHLCDataPoint>(owner);
+public class OHLCDataCollection(Chart? owner) : ChartItemCollection<OHLCDataPoint>(owner);
 
 /// <summary>A node of a treemap, sunburst or icicle chart: below another by <see cref="ParentId"/>, or in its <see cref="Children"/>.</summary>
 public class HierarchicalDataPoint : IChartItem {
@@ -123,7 +123,7 @@ public class HierarchicalDataPoint : IChartItem {
 }
 
 /// <summary>The nodes of a chart.</summary>
-public sealed class HierarchicalDataCollection(Chart? owner) : ChartItemCollection<HierarchicalDataPoint>(owner) {
+public class HierarchicalDataCollection(Chart? owner) : ChartItemCollection<HierarchicalDataPoint>(owner) {
   /// <summary>Puts every node into the <see cref="HierarchicalDataPoint.Children"/> of its parent; returns the one without a parent, the last if there are several.</summary>
   public HierarchicalDataPoint? BuildTree() {
     var lookup = new Dictionary<string, HierarchicalDataPoint>(StringComparer.Ordinal);
@@ -194,7 +194,7 @@ public class NetworkNode : IChartItem {
 }
 
 /// <summary>The places of a chart.</summary>
-public sealed class NetworkNodeCollection(Chart? owner) : ChartItemCollection<NetworkNode>(owner);
+public class NetworkNodeCollection(Chart? owner) : ChartItemCollection<NetworkNode>(owner);
 
 /// <summary>A connection between two places of a connection map.</summary>
 public class NetworkEdge : IChartItem {
@@ -247,7 +247,7 @@ public class NetworkEdge : IChartItem {
 }
 
 /// <summary>The connections of a chart.</summary>
-public sealed class NetworkEdgeCollection(Chart? owner) : ChartItemCollection<NetworkEdge>(owner);
+public class NetworkEdgeCollection(Chart? owner) : ChartItemCollection<NetworkEdge>(owner);
 
 /// <summary>A task of a Gantt chart.</summary>
 public class GanttTaskData : IChartItem {
@@ -319,7 +319,7 @@ public class GanttTaskData : IChartItem {
 }
 
 /// <summary>The tasks of a chart.</summary>
-public sealed class GanttTaskCollection(Chart? owner) : ChartItemCollection<GanttTaskData>(owner);
+public class GanttTaskCollection(Chart? owner) : ChartItemCollection<GanttTaskData>(owner);
 
 /// <summary>An event of a timeline chart.</summary>
 public class TimelineEventData : IChartItem {
@@ -371,7 +371,7 @@ public class TimelineEventData : IChartItem {
 }
 
 /// <summary>The events of a chart.</summary>
-public sealed class TimelineEventCollection(Chart? owner) : ChartItemCollection<TimelineEventData>(owner);
+public class TimelineEventCollection(Chart? owner) : ChartItemCollection<TimelineEventData>(owner);
 
 /// <summary>A day of a calendar heat map.</summary>
 public class CalendarHeatmapDay : IChartItem {
@@ -415,7 +415,7 @@ public class CalendarHeatmapDay : IChartItem {
 }
 
 /// <summary>The days of a chart.</summary>
-public sealed class CalendarHeatmapCollection(Chart? owner) : ChartItemCollection<CalendarHeatmapDay>(owner);
+public class CalendarHeatmapCollection(Chart? owner) : ChartItemCollection<CalendarHeatmapDay>(owner);
 
 /// <summary>A box of a box plot or a shape of a violin plot.</summary>
 public class BoxPlotData : IChartItem {
@@ -513,7 +513,7 @@ public class BoxPlotData : IChartItem {
 }
 
 /// <summary>The boxes of a chart.</summary>
-public sealed class BoxPlotDataCollection(Chart? owner) : ChartItemCollection<BoxPlotData>(owner);
+public class BoxPlotDataCollection(Chart? owner) : ChartItemCollection<BoxPlotData>(owner);
 
 /// <summary>A bar of a histogram: how many values fall between two bounds.</summary>
 public class HistogramBin : IChartItem {
@@ -564,7 +564,7 @@ public class HistogramBin : IChartItem {
 }
 
 /// <summary>The bars of a chart.</summary>
-public sealed class HistogramBinCollection(Chart? owner) : ChartItemCollection<HistogramBin>(owner) {
+public class HistogramBinCollection(Chart? owner) : ChartItemCollection<HistogramBin>(owner) {
   /// <summary>Counts values into <paramref name="binCount"/> bars of the same width.</summary>
   public static HistogramBinCollection FromValues(Chart? owner, IEnumerable<double> values, int binCount = 10) {
     var result = new HistogramBinCollection(owner);
@@ -637,7 +637,7 @@ public class HeatmapCell : IChartItem {
 }
 
 /// <summary>The cells of a chart.</summary>
-public sealed class HeatmapCellCollection(Chart? owner) : ChartItemCollection<HeatmapCell>(owner);
+public class HeatmapCellCollection(Chart? owner) : ChartItemCollection<HeatmapCell>(owner);
 
 /// <summary>A stage of a funnel chart.</summary>
 public class FunnelStage : IChartItem {
@@ -677,7 +677,7 @@ public class FunnelStage : IChartItem {
 }
 
 /// <summary>The stages of a chart.</summary>
-public sealed class FunnelStageCollection(Chart? owner) : ChartItemCollection<FunnelStage>(owner);
+public class FunnelStageCollection(Chart? owner) : ChartItemCollection<FunnelStage>(owner);
 
 /// <summary>A word of a word cloud.</summary>
 public class WordCloudWord : IChartItem {
@@ -717,7 +717,7 @@ public class WordCloudWord : IChartItem {
 }
 
 /// <summary>The words of a chart.</summary>
-public sealed class WordCloudCollection(Chart? owner) : ChartItemCollection<WordCloudWord>(owner);
+public class WordCloudCollection(Chart? owner) : ChartItemCollection<WordCloudWord>(owner);
 
 /// <summary>A coloured zone of a gauge.</summary>
 public class GaugeZone {
@@ -746,7 +746,7 @@ public class GaugeZone {
 }
 
 /// <summary>The zones of a chart.</summary>
-public sealed class GaugeZoneCollection(Chart? owner) : ChartItemCollection<GaugeZone>(owner);
+public class GaugeZoneCollection(Chart? owner) : ChartItemCollection<GaugeZone>(owner);
 
 /// <summary>A bar of a bullet chart.</summary>
 public class BulletData : IChartItem {
@@ -799,7 +799,7 @@ public class BulletData : IChartItem {
 }
 
 /// <summary>The bars of a chart.</summary>
-public sealed class BulletDataCollection(Chart? owner) : ChartItemCollection<BulletData>(owner);
+public class BulletDataCollection(Chart? owner) : ChartItemCollection<BulletData>(owner);
 
 /// <summary>A change, or a total, of a waterfall chart.</summary>
 public class WaterfallStep : IChartItem {
@@ -847,7 +847,7 @@ public class WaterfallStep : IChartItem {
 }
 
 /// <summary>The steps of a chart.</summary>
-public sealed class WaterfallStepCollection(Chart? owner) : ChartItemCollection<WaterfallStep>(owner);
+public class WaterfallStepCollection(Chart? owner) : ChartItemCollection<WaterfallStep>(owner);
 
 /// <summary>A range of a range plot.</summary>
 public class RangePoint : IChartItem {
@@ -901,7 +901,7 @@ public class RangePoint : IChartItem {
 }
 
 /// <summary>The ranges of a chart.</summary>
-public sealed class RangePointCollection(Chart? owner) : ChartItemCollection<RangePoint>(owner);
+public class RangePointCollection(Chart? owner) : ChartItemCollection<RangePoint>(owner);
 
 /// <summary>A value on a spoke of a radar chart.</summary>
 public class RadarPoint : IChartItem {
@@ -936,7 +936,7 @@ public class RadarPoint : IChartItem {
 }
 
 /// <summary>The values of a chart.</summary>
-public sealed class RadarPointCollection(Chart? owner) : ChartItemCollection<RadarPoint>(owner);
+public class RadarPointCollection(Chart? owner) : ChartItemCollection<RadarPoint>(owner);
 
 /// <summary>A region of a choropleth map; one without bounds is not drawn.</summary>
 public class MapRegionData : IChartItem {
@@ -986,7 +986,7 @@ public class MapRegionData : IChartItem {
 }
 
 /// <summary>The regions of a chart.</summary>
-public sealed class MapRegionCollection(Chart? owner) : ChartItemCollection<MapRegionData>(owner);
+public class MapRegionCollection(Chart? owner) : ChartItemCollection<MapRegionData>(owner);
 
 /// <summary>A circle on a bubble map, placed from 0 to 100 in each direction.</summary>
 public class BubbleMapPoint : IChartItem {
@@ -1036,4 +1036,4 @@ public class BubbleMapPoint : IChartItem {
 }
 
 /// <summary>The circles of a chart.</summary>
-public sealed class BubbleMapPointCollection(Chart? owner) : ChartItemCollection<BubbleMapPoint>(owner);
+public class BubbleMapPointCollection(Chart? owner) : ChartItemCollection<BubbleMapPoint>(owner);

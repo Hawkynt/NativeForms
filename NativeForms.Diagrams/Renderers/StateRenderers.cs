@@ -9,13 +9,19 @@ public sealed class StateDiagramRenderer : DiagramRenderer {
   /// <summary>The direction the states follow each other in.</summary>
   public LayeredGraphDirection Direction { get; init; }
 
+  /// <summary>The least width of a state; a longer text makes it wider.</summary>
+  public float NodeWidth { get; set; }
+
+  /// <summary>The least height of a state; more text makes it higher.</summary>
+  public float NodeHeight { get; set; }
+
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.StateDiagram;
 
   /// <inheritdoc/>
   public override void Layout(DiagramLayoutContext context) {
     ArgumentNullException.ThrowIfNull(context);
-    var chart = new NodeChart(context) { Arrow = DiagramArrow.Open, AlwaysDirected = true };
+    var chart = new NodeChart(context) { Arrow = DiagramArrow.Open, AlwaysDirected = true, Least = new(this.NodeWidth, this.NodeHeight) };
     chart.Arrange(this.Direction);
     chart.Draw();
   }

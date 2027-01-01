@@ -9,6 +9,12 @@ namespace Hawkynt.NativeForms.Diagrams.Renderers;
 public sealed class ActivityDiagramRenderer : DiagramRenderer {
   internal static readonly ActivityDiagramRenderer Default = new();
 
+  /// <summary>The least width of a node; a longer text makes it wider.</summary>
+  public float NodeWidth { get; set; }
+
+  /// <summary>The least height of a node; more text makes it higher.</summary>
+  public float NodeHeight { get; set; }
+
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.ActivityDiagram;
 
@@ -27,14 +33,14 @@ public sealed class ActivityDiagramRenderer : DiagramRenderer {
   public override void Layout(DiagramLayoutContext context) {
     ArgumentNullException.ThrowIfNull(context);
     if (context.Diagram.Swimlanes.Count == 0) {
-      var chart = new NodeChart(context) { Arrow = DiagramArrow.Open, AlwaysDirected = true, LabelOf = Guard };
+      var chart = new NodeChart(context) { Arrow = DiagramArrow.Open, AlwaysDirected = true, LabelOf = Guard, Least = new(this.NodeWidth, this.NodeHeight) };
       chart.Arrange();
       chart.Draw();
       return;
     }
 
     var lanes = new Lanes(context);
-    var inLanes = new NodeChart(context) { Arrow = DiagramArrow.Open, AlwaysDirected = true, LabelOf = Guard, ColorOf = lanes.ColorOf };
+    var inLanes = new NodeChart(context) { Arrow = DiagramArrow.Open, AlwaysDirected = true, LabelOf = Guard, Least = new(this.NodeWidth, this.NodeHeight), ColorOf = lanes.ColorOf };
     inLanes.Arrange(laneOf: lanes.Of, laneWidths: lanes.Widths);
     lanes.Draw(inLanes.Graph);
     inLanes.Draw();

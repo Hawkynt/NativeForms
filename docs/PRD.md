@@ -2836,11 +2836,28 @@ strategy (may differ per platform; note exceptions inline).
         and `GraphicsDiagramRenderer` of the two compatibility packages, with the original's context, helpers and
         hit-test registration over the GDI+ `Graphics` of `Hawkynt.NativeForms.WinForms`. Given such a renderer, when the
         form is converted, then it compiles, draws into the plot and its points or nodes can be clicked
-  - [x] Settings of the original's built-in renderers without a counterpart (`NeckWidth`, `BullishColor`, …): the
-        assignment goes and is reported, a read gets the original's default (#1126)
-  - [x] Parts of a control an application creates itself (`new DiagramNodeCollection(diagram)`, …): the toolkit only
-        creates them with the control. Given such code, when it is converted, then it is reported, compiles, and throws
-        `NotSupportedException` where it runs
+  - [x] Settings of the original's built-in renderers (#1126): colours, widths, necks, angles, gaps and node sizes are
+        options of the toolkit's renderers (`ChartSeries.Options`, properties of the diagram renderers), and the
+        compatibility packages' renderers have them by the original's names and defaults. Given such a setting, when it
+        is set before or after the first paint, then the next paint shows it; a node never gets smaller than its text.
+        What the original ignores (`ColorSteps`, `ActivationWidth`, a decision tree's `VerticalSpacing`) compiles without
+        effect
+  - [x] `MindMapRenderer.RingRadius`, `RingGap` (#1126): thoughts on rings around the one they belong to, each in its
+        share of the angle; without a radius they stand to the right and left as before. The original's `MinRadius` and
+        `RadiusIncrement` set them
+  - [x] Collections an application creates itself (#1126; `new DiagramNodeCollection(diagram)`,
+        `new ChartSeriesCollection(chart)`, …): the original's control never shows one, it is a list that repaints the
+        control. `DiagramList<T>`, `ChartSeriesList` and `ChartPointList` of the compatibility packages are such lists.
+        Given one, when an element goes in or out, then the control repaints, shows what it did before, and the element
+        stays with the diagram or chart it is in. Given a class of the application that derives from a collection of the
+        original, when it is converted, then it derives from these, or from the compatibility package's own collection
+  - [x] Objects of the application in `RegisterHitTestRect` (#1126) that are none of the diagram's data: given one is
+        clicked, when the converted handler reads `e.Element`, then it gets that object; `ElementTypeName` names its
+        type. `new DiagramElementEventArgs(object, RectangleF)` takes any object
+  - [x] `On…` methods (#1126): both controls raise every event of a click, a hover, the selection and the zoom through a
+        `protected virtual` method, `Chart.SelectionChanged` with the selected points. Given a class that derives from one
+        of the original's controls and overrides or calls such a method, when it is converted, then both stay as they
+        are; an override that does not call its base keeps the event from being raised
   - [x] `ToImage` and `SaveAsImage` of all three come from `Hawkynt.NativeForms.WinForms` for every owner-drawn control
         (`OwnerDrawnControl.DrawTo` on an off-screen image, `Image.Save`), so neither control's package needs the other
   - [x] References: the charting packages only where a chart is used, the diagram packages only where a diagram is;

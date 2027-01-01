@@ -18,6 +18,7 @@ internal static class FrameworkControlsStub {
   /// <summary>Members a conversion writes that the original has under no name.</summary>
   private static readonly Dictionary<string, string> Added = new(StringComparer.Ordinal) {
     [Chart + "Chart"] = $"public {ChartCompat}FrameworkChartEvents FrameworkEvents {{ get; }} public {ChartCompat}ChartGridLineStyle GridLineStyle {{ get; set; }} public bool DataLabelsShowNames {{ get; set; }}",
+    [Diagram + "DiagramElementEventArgs"] = "public object Subject { get; }",
     [FrameworkControls.ChartingCompat + ".GraphicsChartRenderer"] = $"public static extern GraphicsChartRenderer Registered({Chart}ChartType type);",
     [FrameworkControls.DiagramsCompat + ".GraphicsDiagramRenderer"] = $"public static extern GraphicsDiagramRenderer Registered({Diagram}DiagramType type);",
   };
@@ -88,10 +89,15 @@ internal static class FrameworkControlsStub {
       namespace {{FrameworkControls.Diagrams}} {
       public class DiagramCollection<T> : System.Collections.Generic.List<T> { public extern T BuildTree(); }
       }
+      namespace {{FrameworkControls.DiagramsCompat}} {
+      public class DiagramList<T> : {{FrameworkControls.Diagrams}}.DiagramCollection<T> { public DiagramList({{Diagram}}DiagramControl owner) { } }
+      public static class FrameworkDiagramEvents { public static extern {{Diagram}}DiagramElementEventArgs ElementArgs(object element, System.Drawing.RectangleF bounds); }
+      }
       namespace {{FrameworkControls.ChartingCompat}} {
+      public class ChartSeriesList : {{Chart}}ChartSeriesCollection { public ChartSeriesList({{Chart}}Chart owner) : base(owner) { } }
+      public class ChartPointList : {{Chart}}ChartPointCollection { public ChartPointList({{Chart}}Chart owner) : base(owner) { } }
       public class FrameworkChartEvents {
-      public event System.EventHandler<{{ChartCompat}}ChartSelectionEventArgs> SelectionChanged;
-      public event System.EventHandler<{{ChartCompat}}ChartZoomEventArgs> ZoomChanged;
+      public event System.EventHandler<{{Chart}}ChartZoomEventArgs> ZoomChanged;
       public static extern {{FrameworkControls.Charting}}.ChartPointEventArgs PointArgs({{FrameworkControls.Charting}}.ChartPoint point, {{FrameworkControls.Charting}}.ChartSeries series = null, System.Windows.Forms.MouseButtons button = System.Windows.Forms.MouseButtons.None);
       }
       }

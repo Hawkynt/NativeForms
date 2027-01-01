@@ -133,7 +133,7 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 | `Animate()` | Shows the data in motion again, as after new data. |
 | `DataPointClicked` / `DataPointHovered` | A point was clicked or came under the pointer. |
 | `LegendItemClicked` | A legend item was clicked; unless handled, it hides or shows its series (or its slice). |
-| `SelectionChanged` | The selected points changed. |
+| `SelectionChanged` | The selected points changed; `e.SelectedPoints` are those selected now. |
 | `Customize` | Before each layout pass: adjust series, axes or labels from the data. |
 | `AxisViewChanging` / `AxisViewChanged` | The user zooms or scrolls; the first can change the position and size. |
 | `AxisScrollBarClicked` | A part of a scroll bar was clicked; `IsHandled` keeps the chart from acting on it. |
@@ -242,7 +242,17 @@ series.Points.Add(new ChartNode("photos", "Photos", 74, parentId: "media"));
 Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Columns`, `UnitValue`,
 `TreemapLayout`, `Bands`, `LowColor`, `CenterX`, `CenterY`,
 `QuadrantNames`, `Levels`, `Period`, `Turns`, `ShowToday`,
-`BoxSize`, `ReversalAmount`, `MinFontSize`, `MaxFontSize`.
+`BoxSize`, `ReversalAmount`, `MinFontSize`, `MaxFontSize`, and for the look of single types:
+
+| Option | Types | Meaning |
+|---|---|---|
+| `RisingColor`, `FallingColor` | `Candlestick`, `OHLC`, `Waterfall`, `Kagi`, `Renko`, `PointFigure` | The colours of the ways up and down; without them those of `FinancialRenderer`, for all charts. |
+| `NeckWidth`, `NeckHeight` | `Funnel` | A neck as a share of the plot; the stages narrow to it instead of to the next stage. |
+| `StartAngle`, `SweepAngle`, `ArcThickness` | `Gauge` | Where the scale begins, clockwise from the top, how far it goes round, and its thickness as a share of the radius. |
+| `CellGap` | `Heatmap`, `MatrixChart`, `Treemap` | The gap between the cells. |
+| `SymbolCount` | `IconArray` | How many figures are shared out, a hundred by default. |
+| `CompletedColor`, `RemainingColor`, `ShowDependencies` | `Gantt` | The colours of what is done and what is left of all tasks, and whether arrows are drawn. |
+| `LineColor`, `AlternateSides` | `Timeline` | The colour of the line, and whether events stand on both sides of it or all above. |
 
 A renderer of your own derives from `ShapeRenderer`: override `LayoutShapes` and add rectangles, ellipses,
 polygons, lines and texts to the `ChartShapes` it is given, each with the index of its series and point.
@@ -331,6 +341,7 @@ swaps the package. Every public member compiles after the import:
 | `GanttTasks`, `OHLCData`, `HierarchicalData` and the other collections of the control | the same names, extension members of `Hawkynt.NativeForms.Charting.WinForms`; new code adds the points (`GanttTask`, …) to a series |
 | `ChartRenderer`, `ChartRenderContext` of an own renderer | `GraphicsChartRenderer`, `GraphicsChartRenderContext`: the same members over a GDI+ `Graphics` |
 | `ToImage`, `SaveAsImage` | extension members of `Hawkynt.NativeForms.WinForms` for every owner-drawn control |
-| `NeckWidth`, `BullishColor` and the other settings of a built-in renderer | none: the assignment goes and is listed in the report |
+| `NeckWidth`, `BullishColor` and the other settings of a built-in renderer | the same names on the renderers of `Hawkynt.NativeForms.Charting.WinForms`; new code sets `ChartSeries.Options` |
+| `new ChartSeriesCollection(chart)`, `new ChartPointCollection(chart)` and classes that derive from them | `ChartSeriesList`, `ChartPointList` of `Hawkynt.NativeForms.Charting.WinForms`: as in the original lists of their own that repaint the chart and are not shown |
 
 Names go by the type they are bound to: a `LegendItem` of DataVisualization or a `ChartSeries` of the project stays its own.

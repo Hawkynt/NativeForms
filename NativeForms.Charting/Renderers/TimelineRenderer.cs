@@ -49,21 +49,25 @@ public sealed class TimelineRenderer : ShapeRenderer {
     var font = context.Chart!.Font;
     var ink = context.Theme.ControlText;
     var quiet = Mix(context.Chart.BackColor, ink, context.Theme.IsHighContrast ? 1 : 0.65);
+    var options = context.Series[0].OptionsOrDefault;
+    var stroke = options.LineColor.IsEmpty ? quiet : options.LineColor;
     var bounds = context.PlotArea = context.Bounds;
     int line = context.MeasureText("0", font).Height, pad = context.Scale(5), radius = context.Scale(5);
-    var axis = bounds.Y + bounds.Height / 2;
+    // With all events above it the line stands as low as its dates allow.
+    var sides = options.AlternateSides ? 2 : 1;
+    var axis = sides == 2 ? bounds.Y + bounds.Height / 2 : bounds.Bottom - radius - line - pad;
     var side = Math.Min(context.Scale(30), bounds.Width / 8);
     var scale = new DateScale(events[0].Date, events[^1].Date, bounds.X + side, bounds.Width - side * 2);
-    shapes.Line(-1, -1, new(bounds.Left, axis), new(bounds.Right - 1, axis), quiet, context.Scale(2));
+    shapes.Line(-1, -1, new(bounds.Left, axis), new(bounds.Right - 1, axis), stroke, context.Scale(2));
     // Lanes of cards on both sides, the nearest first; each remembers where its last card ends.
     var lines = 2;
     foreach (var (_, s, i) in events)
       if (context.Series[s].Points.Items[i] is TimelineEvent { Description.Length: > 0 })
         lines = 3;
     var height = line * lines + pad * 2;
-    var room = bounds.Height / 2 - radius - line - pad;
+    var room = sides == 2 ? bounds.Height / 2 - radius - line - pad : axis - bounds.Y - radius - pad * 2;
     var lanes = Math.Max(0, (room + pad) / (height + pad));
-    var ends = new int[lanes * 2];
+    var ends = new int[lanes * sides];
     Array.Fill(ends, int.MinValue);
     var cards = new (Rectangle Box, int Lane)[events.Count];
     for (var e = 0; e < events.Count; ++e) {
@@ -73,12 +77,12 @@ public sealed class TimelineRenderer : ShapeRenderer {
       wide = Math.Min(wide + pad * 2, Math.Min(context.Scale(160), bounds.Width));
       var left = Math.Clamp(scale.At(events[e].Date) - wide / 2, bounds.Left, bounds.Right - wide);
       for (var k = 0; k < ends.Length; ++k) {
-        var lane = k / 2 * 2 + (k + e) % 2;
+        var lane = sides == 2 ? k / 2 * 2 + (k + e) % 2 : k;
         if (ends[lane] > left)
           continue;
 
-        var above = lane % 2 == 0;
-        var away = (lane / 2) * (height + pad);
+        var above = sides == 1 || lane % 2 == 0;
+        var away = lane / sides * (height + pad);
         cards[e] = (new(left, above ? axis - radius - pad * 2 - away - height : axis + radius + line + pad + away, wide, height), lane);
         ends[lane] = left + wide + pad;
         break;
@@ -88,7 +92,7 @@ public sealed class TimelineRenderer : ShapeRenderer {
     // Round dates below the line, except where a card hangs through the text.
     foreach (var (x, text) in scale.Marks(context, font)) {
       var width = context.MeasureText(text, font).Width;
-      shapes.Line(-1, -1, new(x, axis), new(x, axis + radius), quiet);
+      shapes.Line(-1, -1, new(x, axis), new(x, axis + radius), stroke);
       var crossed = false;
       for (var e = 0; e < events.Count && !crossed; ++e)
         crossed = cards[e].Box.Y > axis && Math.Abs(scale.At(events[e].Date) - x) <= width / 2 + 1;
@@ -99,7 +103,7 @@ public sealed class TimelineRenderer : ShapeRenderer {
     for (var e = 0; e < events.Count; ++e)
       if (cards[e].Box is { IsEmpty: false } box) {
         var x = scale.At(events[e].Date);
-        shapes.Line(events[e].Series, -1, new(x, axis), new(x, box.Y < axis ? box.Bottom : box.Top), quiet);
+        shapes.Line(events[e].Series, -1, new(x, axis), new(x, box.Y < axis ? box.Bottom : box.Top), stroke);
       }
 
     for (var e = 0; e < events.Count; ++e) {

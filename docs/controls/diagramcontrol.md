@@ -60,7 +60,7 @@ the chart package. The designer lists it in the toolbox under *Data & visualizat
 | `Waveform` | `Signals` | The signals of `TimingDiagram` alone. |
 | `CirclePacking` | `HierarchyNodes` | Circles in circles, a leaf as large as its `Value`; the legend names the top groups. |
 | `OrgChart` | `HierarchyNodes` | Boxes of one size, joined at right angles. `OrgChartRenderer.Orientation` turns it. |
-| `MindMap` | `HierarchyNodes` | The root in the middle, its branches right and left of it, a colour for each. |
+| `MindMap` | `HierarchyNodes` | The root in the middle, its branches right and left of it or on rings (`MindMapRenderer.RingRadius`), a colour for each. |
 | `WBS` | `HierarchyNodes` | The first level side by side, all below in a column, numbered 1, 1.1, 1.1.1. |
 | `Fishbone` | `HierarchyNodes` | The root is the effect at the head, its children the bones, all below them causes. `FishboneRenderer.BoneAngle` leans the bones. |
 | `DecisionTree` | `HierarchyNodes` | Diamonds for what has children, boxes for outcomes; `Value` is the probability on the way to a node, 0.25 for 25 %. `DecisionTreeRenderer.Orientation` turns it. |
@@ -135,7 +135,8 @@ A changed property or collection shows with the next paint; several changes lay 
 ### Events
 
 `NodeClicked`, `EdgeClicked`, `LinkClicked`, `ElementClicked`, `NodeHovered`, `EdgeHovered`, `ElementHovered`,
-`SelectionChanged`, `ZoomChanged`.
+`SelectionChanged`, `ZoomChanged`. Each is raised through a `protected virtual` method (`OnNodeClicked`, …) a derived control
+can override or call.
 
 ## Mouse and keyboard
 
@@ -176,6 +177,26 @@ The built-in renderers take their options the same way:
 diagram.CustomRenderer = new NetworkTopologyRenderer { Arrangement = NetworkLayout.Tree };
 ```
 
+Sizes are the least a node gets: a longer text makes it larger, so none is cut.
+
+| Renderer | Options |
+|---|---|
+| `SankeyRenderer` | `NodeWidth`, `NodePadding` |
+| `ChordRenderer` | `GroupGap` |
+| `NetworkRenderer` | `MinNodeSize`, `MaxNodeSize` (radii) |
+| `OrgChartRenderer` | `Orientation`, `NodeWidth`, `NodeHeight`, `LevelGap`, `SiblingGap` |
+| `MindMapRenderer` | `RingRadius`, `RingGap`: thoughts on rings instead of to the right and left |
+| `WBSRenderer` | `NodeWidth`, `NodeHeight`, `LevelGap`, `PartGap` |
+| `DecisionTreeRenderer` | `Orientation`, `DecisionSize`, `NodeWidth`, `NodeHeight` |
+| `FishboneRenderer` | `BoneAngle` |
+| `StateDiagramRenderer`, `ActivityDiagramRenderer`, `ComponentDiagramRenderer`, `DeploymentDiagramRenderer`, `PackageDiagramRenderer` | `NodeWidth`, `NodeHeight` |
+| `UseCaseDiagramRenderer` | `NodeWidth`, `NodeHeight`, `ActorHeight` |
+| `ClassDiagramRenderer` | `NodeWidth`, `HeaderHeight`, `RowHeight` |
+| `SequenceDiagramRenderer` | `HeaderHeight`, `LifelineSpacing`, `MessageSpacing` |
+| `TimingDiagramRenderer` | `RowHeight` |
+
+Set them before the first paint; to change one later set `CustomRenderer` again.
+
 Coordinates are 1/96 inch before zoom. A renderer that does not read `context.Viewport` draws at its natural size: the
 control centres the picture and makes it smaller until it fits. One that does is asked again when the control is resized.
 
@@ -201,4 +222,7 @@ Types and members keep their names, except:
 | `node.Fields = list` and the other lists of the data | `node.FieldList = list`, an extension member; adding to `Fields` works as before |
 | `DiagramRenderer`, `DiagramRenderContext` of an own renderer | `GraphicsDiagramRenderer`, `GraphicsDiagramRenderContext` of `Hawkynt.NativeForms.Diagrams.WinForms`: the same members over a GDI+ `Graphics` |
 | `ToImage`, `SaveAsImage` | extension members of `Hawkynt.NativeForms.WinForms` for every owner-drawn control |
-| `NodeWidth`, `LevelSpacing` and the other sizes of a built-in renderer | none: the assignment goes and is listed in the report |
+| `NodeWidth`, `LevelSpacing` and the other sizes of a built-in renderer | the same names on the renderers of `Hawkynt.NativeForms.Diagrams.WinForms` |
+| `MindMapDiagramRenderer.MinRadius`, `.RadiusIncrement` | the same names, on rings as in the original; new code sets `RingRadius` and `RingGap` of `MindMapRenderer` |
+| `new DiagramNodeCollection(diagram)` and a class that derives from such a collection | `DiagramList<DiagramNode>` of `Hawkynt.NativeForms.Diagrams.WinForms`: as in the original a list of its own that repaints the diagram and is not shown |
+| `ElementClicked` with an object of the application's own | `e.Subject`, an extension member; `e.Element` where the code asks for one of the diagram's own types |

@@ -102,7 +102,6 @@ internal static class FrameworkControlsTable {
     [Charts + "AdvancedChart.Refresh"] = new("Redraw"),
     [Charts + "AdvancedChart.TriggerAnimation"] = new("Animate"),
     [Charts + "AdvancedChart.Legend"] = new("DefaultLegend"),
-    [Charts + "AdvancedChart.SelectionChanged"] = new("FrameworkEvents.SelectionChanged"),
     [Charts + "AdvancedChart.ZoomChanged"] = new("FrameworkEvents.ZoomChanged"),
     [Charts + "AdvancedChart.CustomRenderer"] = new() { Read = "({0}.CustomRenderer as global::" + ChartCompat + "GraphicsChartRenderer)" },
     [Charts + "AdvancedChart.TooltipTrigger"] = new() { Dropped = "The tip shows while the pointer rests on a point, as in the original whatever this says.", Read = "global::" + ChartCompat + "ChartTooltipTrigger.Hover" },
@@ -133,7 +132,6 @@ internal static class FrameworkControlsTable {
     [Diagrams + "DiagramControl.NetworkData"] = new() { Read = "{0}" },
     [Diagrams + "DiagramControl.CustomRenderer"] = new() { Read = "({0}.CustomRenderer as global::" + DiagramCompat + "GraphicsDiagramRenderer)" },
     [Diagrams + "Renderers.NetworkTopologyDiagramRenderer.Layout"] = new("Arrangement"),
-    [Diagrams + "DiagramElementEventArgs.ElementTypeName"] = new() { Read = "{0}.Element.GetType().Name" },
     [Diagrams + "DiagramHierarchyNode.Children"] = new() { List = "ChildList" },
     [Diagrams + "DiagramClassNode.Fields"] = new() { List = "FieldList" },
     [Diagrams + "DiagramClassNode.Methods"] = new() { List = "MethodList" },
@@ -155,81 +153,6 @@ internal static class FrameworkControlsTable {
     [Charts + "AdvancedChart.GetRenderer"] = ChartCompat + "GraphicsChartRenderer.Registered",
     [Diagrams + "DiagramControl.RegisterRenderer"] = Diagram + "DiagramRenderers.Register",
     [Diagrams + "DiagramControl.GetRenderer"] = DiagramCompat + "GraphicsDiagramRenderer.Registered",
-  }.ToFrozenDictionary(StringComparer.Ordinal);
-
-  /// <summary>
-  /// The settings of the original's renderers the toolkit's have no equivalent for, each with the value the original starts
-  /// with: an assignment goes, a read gets that value.
-  /// </summary>
-  private static readonly FrozenDictionary<string, string> Looks = new Dictionary<string, string>(StringComparer.Ordinal) {
-    [Charts + "Diagrams.Renderers.ActivityDiagramRenderer.ActivityHeight"] = "40f",
-    [Charts + "Diagrams.Renderers.ActivityDiagramRenderer.ActivityWidth"] = "100f",
-    [Charts + "Diagrams.Renderers.ChordDiagramRenderer.GroupGap"] = "3f",
-    [Charts + "Diagrams.Renderers.ClassDiagramRenderer.ClassWidth"] = "150f",
-    [Charts + "Diagrams.Renderers.ClassDiagramRenderer.HeaderHeight"] = "25f",
-    [Charts + "Diagrams.Renderers.ClassDiagramRenderer.MemberLineHeight"] = "18f",
-    [Charts + "Diagrams.Renderers.ComponentDiagramRenderer.ComponentHeight"] = "60f",
-    [Charts + "Diagrams.Renderers.ComponentDiagramRenderer.ComponentWidth"] = "120f",
-    [Charts + "Diagrams.Renderers.DecisionTreeDiagramRenderer.DecisionSize"] = "40f",
-    [Charts + "Diagrams.Renderers.DecisionTreeDiagramRenderer.OutcomeHeight"] = "30f",
-    [Charts + "Diagrams.Renderers.DecisionTreeDiagramRenderer.OutcomeWidth"] = "80f",
-    [Charts + "Diagrams.Renderers.DecisionTreeDiagramRenderer.VerticalSpacing"] = "50f",
-    [Charts + "Diagrams.Renderers.DeploymentDiagramRenderer.NodeHeight"] = "100f",
-    [Charts + "Diagrams.Renderers.DeploymentDiagramRenderer.NodeWidth"] = "150f",
-    [Charts + "Diagrams.Renderers.FishboneDiagramRenderer.BoneAngle"] = "60f",
-    [Charts + "Diagrams.Renderers.MindMapDiagramRenderer.MinRadius"] = "80f",
-    [Charts + "Diagrams.Renderers.MindMapDiagramRenderer.RadiusIncrement"] = "100f",
-    [Charts + "Diagrams.Renderers.NetworkDiagramRenderer.MaxNodeSize"] = "30f",
-    [Charts + "Diagrams.Renderers.NetworkDiagramRenderer.MinNodeSize"] = "10f",
-    [Charts + "Diagrams.Renderers.OrgChartDiagramRenderer.LevelSpacing"] = "40f",
-    [Charts + "Diagrams.Renderers.OrgChartDiagramRenderer.NodeHeight"] = "60f",
-    [Charts + "Diagrams.Renderers.OrgChartDiagramRenderer.NodeWidth"] = "120f",
-    [Charts + "Diagrams.Renderers.OrgChartDiagramRenderer.SiblingSpacing"] = "20f",
-    [Charts + "Diagrams.Renderers.PackageDiagramRenderer.PackageHeight"] = "80f",
-    [Charts + "Diagrams.Renderers.PackageDiagramRenderer.PackageWidth"] = "120f",
-    [Charts + "Diagrams.Renderers.SankeyDiagramRenderer.NodePadding"] = "10f",
-    [Charts + "Diagrams.Renderers.SankeyDiagramRenderer.NodeWidth"] = "20f",
-    [Charts + "Diagrams.Renderers.SequenceDiagramRenderer.ActivationWidth"] = "12f",
-    [Charts + "Diagrams.Renderers.SequenceDiagramRenderer.HeaderHeight"] = "40f",
-    [Charts + "Diagrams.Renderers.SequenceDiagramRenderer.LifelineSpacing"] = "120f",
-    [Charts + "Diagrams.Renderers.SequenceDiagramRenderer.MessageSpacing"] = "40f",
-    [Charts + "Diagrams.Renderers.StateDiagramRenderer.StateHeight"] = "50f",
-    [Charts + "Diagrams.Renderers.StateDiagramRenderer.StateWidth"] = "100f",
-    [Charts + "Diagrams.Renderers.TimingDiagramRenderer.RowHeight"] = "60f",
-    [Charts + "Diagrams.Renderers.UseCaseDiagramRenderer.ActorSize"] = "40f",
-    [Charts + "Diagrams.Renderers.UseCaseDiagramRenderer.UseCaseHeight"] = "50f",
-    [Charts + "Diagrams.Renderers.UseCaseDiagramRenderer.UseCaseWidth"] = "120f",
-    [Charts + "Diagrams.Renderers.WBSDiagramRenderer.HorizontalSpacing"] = "15f",
-    [Charts + "Diagrams.Renderers.WBSDiagramRenderer.NodeHeight"] = "50f",
-    [Charts + "Diagrams.Renderers.WBSDiagramRenderer.NodeWidth"] = "100f",
-    [Charts + "Diagrams.Renderers.WBSDiagramRenderer.VerticalSpacing"] = "30f",
-    [Charts + "Renderers.CalendarHeatmapRenderer.ColorSteps"] = "5",
-    [Charts + "Renderers.CandlestickRenderer.BearishColor"] = "global::System.Drawing.Color.FromArgb(231, 76, 60)",
-    [Charts + "Renderers.CandlestickRenderer.BullishColor"] = "global::System.Drawing.Color.FromArgb(38, 166, 91)",
-    [Charts + "Renderers.FunnelChartRenderer.NeckHeight"] = "0.4f",
-    [Charts + "Renderers.FunnelChartRenderer.NeckWidth"] = "0.3f",
-    [Charts + "Renderers.GanttChartRenderer.CompletedColor"] = "global::System.Drawing.Color.FromArgb(38, 166, 91)",
-    [Charts + "Renderers.GanttChartRenderer.RemainingColor"] = "global::System.Drawing.Color.FromArgb(189, 195, 199)",
-    [Charts + "Renderers.GanttChartRenderer.ShowDependencies"] = "true",
-    [Charts + "Renderers.GaugeChartRenderer.ArcThickness"] = "0.15f",
-    [Charts + "Renderers.GaugeChartRenderer.StartAngle"] = "135f",
-    [Charts + "Renderers.GaugeChartRenderer.SweepAngle"] = "270f",
-    [Charts + "Renderers.HeatmapRenderer.CellPadding"] = "1",
-    [Charts + "Renderers.IconArrayRenderer.TotalIcons"] = "100",
-    [Charts + "Renderers.KagiChartRenderer.YangColor"] = "global::System.Drawing.Color.FromArgb(38, 166, 91)",
-    [Charts + "Renderers.KagiChartRenderer.YinColor"] = "global::System.Drawing.Color.FromArgb(231, 76, 60)",
-    [Charts + "Renderers.OHLCRenderer.BearishColor"] = "global::System.Drawing.Color.FromArgb(231, 76, 60)",
-    [Charts + "Renderers.OHLCRenderer.BullishColor"] = "global::System.Drawing.Color.FromArgb(38, 166, 91)",
-    [Charts + "Renderers.PointFigureRenderer.OColor"] = "global::System.Drawing.Color.FromArgb(231, 76, 60)",
-    [Charts + "Renderers.PointFigureRenderer.XColor"] = "global::System.Drawing.Color.FromArgb(38, 166, 91)",
-    [Charts + "Renderers.RenkoChartRenderer.BearishColor"] = "global::System.Drawing.Color.FromArgb(231, 76, 60)",
-    [Charts + "Renderers.RenkoChartRenderer.BullishColor"] = "global::System.Drawing.Color.FromArgb(38, 166, 91)",
-    [Charts + "Renderers.TimelineChartRenderer.AlternatePosition"] = "true",
-    [Charts + "Renderers.TimelineChartRenderer.AxisColor"] = "global::System.Drawing.Color.Gray",
-    [Charts + "Renderers.TreemapRenderer.Padding"] = "2",
-    [Charts + "Renderers.WaterfallChartRenderer.NegativeColor"] = "global::System.Drawing.Color.FromArgb(231, 76, 60)",
-    [Charts + "Renderers.WaterfallChartRenderer.PositiveColor"] = "global::System.Drawing.Color.FromArgb(38, 166, 91)",
-    [Charts + "Renderers.WaterfallChartRenderer.TotalColor"] = "global::System.Drawing.Color.FromArgb(52, 73, 94)",
   }.ToFrozenDictionary(StringComparer.Ordinal);
 
   /// <summary>A font the toolkit has as <c>Font?</c>, where the original has a reference that may be <see langword="null"/>: read as the font drawn with.</summary>
@@ -269,6 +192,16 @@ internal static class FrameworkControlsTable {
     return (Toolkit.Value.GetTypeByMetadataName(ChartCompat + simple) is not null ? ChartCompat : Chart) + simple;
   }
 
+  /// <summary>
+  /// The full name of the type application code creates or derives from. A collection it creates itself is shown by no
+  /// control in the original, so it becomes a list of its own, assignable to the type the control's collections have.
+  /// </summary>
+  internal static string OwnTypeName(INamedTypeSymbol type) => type.OriginalDefinition.ToDisplayString() switch {
+    Charts + "ChartSeriesCollection" => ChartCompat + "ChartSeriesList",
+    Charts + "ChartPointCollection" => ChartCompat + "ChartPointList",
+    _ => TypeName(type).Replace(Diagram + "DiagramCollection<", DiagramCompat + "DiagramList<", StringComparison.Ordinal),
+  };
+
   /// <summary>What a list of the original holds, or <see langword="null"/> for a type that is none.</summary>
   internal static INamedTypeSymbol? Element(INamedTypeSymbol type)
     => type.BaseType is { Name: "List", TypeArguments: [INamedTypeSymbol element] } ? element : null;
@@ -297,8 +230,6 @@ internal static class FrameworkControlsTable {
       return (listed ?? new(), import);
     if (listed?.Read is not null)
       return (listed, null);
-    if (Looks.GetValueOrDefault(Key(member)) is { } value)
-      return (new() { Dropped = "A detail of the original's drawing; the toolkit's renderer of this type has its own look.", Read = value }, null);
     return null;
   }
 
@@ -309,11 +240,6 @@ internal static class FrameworkControlsTable {
         return true;
     return false;
   }
-
-  /// <summary>Whether application code can create a type as it did the original.</summary>
-  internal static bool CanCreate(INamedTypeSymbol type)
-    => type.Name != "DiagramElementEventArgs" && Find(TypeName(type)) is { } target
-      && (target.IsAbstract || target.InstanceConstructors.Any(static c => c.DeclaredAccessibility == Accessibility.Public));
 
   private static string Key(ISymbol member) => $"{member.ContainingType.OriginalDefinition.ToDisplayString()}.{member.Name}";
 

@@ -8,6 +8,12 @@ public sealed class DeploymentDiagramRenderer : DiagramRenderer {
 
   private const float _Depth = 9;
 
+  /// <summary>The least width of a node with nothing in it; a longer text makes it wider.</summary>
+  public float NodeWidth { get; set; }
+
+  /// <summary>The least height of a node with nothing in it; more text makes it higher.</summary>
+  public float NodeHeight { get; set; }
+
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.DeploymentDiagram;
 
@@ -40,7 +46,7 @@ public sealed class DeploymentDiagramRenderer : DiagramRenderer {
       var text = new Compartments(context);
       text.AddHead(node.Stereotype, node.Text);
       texts.Add(text);
-      graph.Add(node, node.Id, text.Size + new SizeF(_Depth + 8, _Depth + 8), node.Position, frame: frame);
+      graph.Add(node, node.Id, DiagramShapes.AtLeast(DiagramNodeShape.Rectangle, text.Size + new SizeF(_Depth + 8, _Depth + 8), this.NodeWidth, this.NodeHeight), node.Position, frame: frame);
     }
 
     foreach (var i in order)
@@ -135,6 +141,12 @@ public sealed class DeploymentDiagramRenderer : DiagramRenderer {
 public sealed class PackageDiagramRenderer : DiagramRenderer {
   internal static readonly PackageDiagramRenderer Default = new();
 
+  /// <summary>The least width of a package with no other in it; a longer text makes it wider.</summary>
+  public float NodeWidth { get; set; } = 110;
+
+  /// <summary>The least height of such a package below its tab; more text makes it higher.</summary>
+  public float NodeHeight { get; set; }
+
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.PackageDiagram;
 
@@ -188,8 +200,8 @@ public sealed class PackageDiagramRenderer : DiagramRenderer {
       foreach (var name in contents[i])
         text.Add(name, context.SmallFont);
       texts.Add(text);
-      var size = text.Size;
-      graph.Add(package, package.Id, new(Math.Max(110, size.Width + 8), size.Height + tab + 8), package.Position, DiagramNodeShape.Package, frame);
+      var size = DiagramShapes.AtLeast(DiagramNodeShape.Package, text.Size + new SizeF(8, 8), this.NodeWidth, this.NodeHeight);
+      graph.Add(package, package.Id, new(size.Width, size.Height + tab), package.Position, DiagramNodeShape.Package, frame);
     }
 
     graph.ConnectEdges();

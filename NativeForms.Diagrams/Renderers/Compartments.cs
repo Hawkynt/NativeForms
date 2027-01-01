@@ -13,6 +13,15 @@ internal sealed class Compartments(DiagramLayoutContext context) {
   /// <param name="Size">The size of <paramref name="Text"/>.</param>
   private readonly record struct Row(string Text, Font Font, string? Mark, string? Detail, bool IsUnderlined, SizeF Size);
 
+  /// <summary>The least width of the box.</summary>
+  public float Width { get; init; }
+
+  /// <summary>The least height of its head.</summary>
+  public float HeadHeight { get; init; }
+
+  /// <summary>The least height of a row below the head.</summary>
+  public float RowHeight { get; init; }
+
   private const float _Side = 10, _Above = 5, _Between = 1;
 
   private readonly List<Row> _rows = [];
@@ -23,7 +32,10 @@ internal sealed class Compartments(DiagramLayoutContext context) {
   public void Add(string? text, Font? font = null, string? mark = null, string? detail = null, bool underlined = false) {
     text = string.IsNullOrEmpty(text) ? " " : text;
     var used = font ?? context.Font;
-    _rows.Add(new(text, used, mark, detail, underlined, context.Measure(text, used)));
+    SizeF size = context.Measure(text, used);
+    if (_rules.Count > 0 && this.RowHeight > size.Height)
+      size.Height = this.RowHeight;
+    _rows.Add(new(text, used, mark, detail, underlined, size));
     if (!string.IsNullOrEmpty(mark))
       _marks = Math.Max(_marks, context.Measure(mark, context.SmallFont).Width + 8);
     if (!string.IsNullOrEmpty(detail))
@@ -43,17 +55,28 @@ internal sealed class Compartments(DiagramLayoutContext context) {
   /// <summary>A stereotype between its guillemets, which it may already have.</summary>
   public static string Guillemets(string text) => text.StartsWith('«') ? text : $"«{text}»";
 
+  /// <summary>What the head is higher than its rows need.</summary>
+  private float HeadRoom {
+    get {
+      var height = 2 * _Above;
+      for (var i = 0; i < (_rules.Count > 0 ? _rules[0] : _rows.Count); ++i)
+        height += _rows[i].Size.Height + _Between;
+      return this.HeadHeight > height ? this.HeadHeight - height : 0;
+    }
+  }
+
   /// <summary>The room the rows take.</summary>
   public SizeF Size {
     get {
-      float width = 0, height = _Above * 2 * (_rules.Count + 1);
+      float width = 0, height = _Above * 2 * (_rules.Count + 1) + this.HeadRoom;
       var head = _rules.Count > 0 ? _rules[0] : _rows.Count;
       for (var i = 0; i < _rows.Count; ++i) {
         width = Math.Max(width, _rows[i].Size.Width + (i < head ? 0 : _marks + _details));
         height += _rows[i].Size.Height + _Between;
       }
 
-      return new(width + 2 * _Side, height);
+      width += 2 * _Side;
+      return new(this.Width > width ? this.Width : width, height);
     }
   }
 
@@ -76,8 +99,9 @@ internal sealed class Compartments(DiagramLayoutContext context) {
     var scene = context.Scene;
     var head = _rules.Count > 0 ? _rules[0] : _rows.Count;
     scene.Rectangle(box, head < _rows.Count ? context.Background : fill, stroke, 1.5f);
+    var room = this.HeadRoom;
     if (head < _rows.Count) {
-      var height = 2 * _Above;
+      var height = 2 * _Above + room;
       for (var i = 0; i < head; ++i)
         height += _rows[i].Size.Height + _Between;
       scene.Rectangle(box with { Height = height }, fill, stroke, 1.5f);
@@ -87,7 +111,9 @@ internal sealed class Compartments(DiagramLayoutContext context) {
     var rule = 0;
     for (var i = 0; i <= _rows.Count; ++i) {
       if (i == 0)
-        y += _Above;
+        y += _Above + room / 2;
+      if (i == head)
+        y += room / 2;
       while (rule < _rules.Count && _rules[rule] == i) {
         y += _Above;
         if (rule++ > 0)

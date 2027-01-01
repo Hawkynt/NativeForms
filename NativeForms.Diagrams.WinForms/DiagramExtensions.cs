@@ -9,6 +9,14 @@ public enum DiagramFlowDirection { LeftToRight, RightToLeft, TopToBottom, Bottom
 public static class DiagramExtensions {
   private static readonly ConditionalWeakTable<DiagramHierarchyNode, StrongBox<int>> _depths = new();
 
+  extension(DiagramElementEventArgs e) {
+    /// <summary>What was clicked or hovered: the element, or the object a renderer of the application registered.</summary>
+    public object? Subject => e.Element is DiagramArea area ? area.Tag : e.Element;
+
+    /// <summary>The name of the type of <c>Subject</c>.</summary>
+    public string ElementTypeName => e.Subject?.GetType().Name ?? "Unknown";
+  }
+
   extension(DiagramHierarchyNode element) {
     /// <summary>How many nodes are above this one, as of the last <c>BuildTree</c>.</summary>
     public int Depth => _depths.TryGetValue(element, out var depth) ? depth.Value : 0;

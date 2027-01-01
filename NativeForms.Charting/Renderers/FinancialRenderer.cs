@@ -24,6 +24,13 @@ public sealed class FinancialRenderer : ChartRenderer {
   /// <summary>The colour of points that closed below their open, unless the point sets its own.</summary>
   public static Color FallingColor { get; set; } = Color.FromArgb(214, 69, 65);
 
+  /// <summary>The colour of a way up or down: the series' own, or the one of all charts.</summary>
+  internal static Color TrendColor(ChartSeries series, bool rising) {
+    var options = series.OptionsOrDefault;
+    var own = rising ? options.RisingColor : options.FallingColor;
+    return !own.IsEmpty ? own : rising ? RisingColor : FallingColor;
+  }
+
   /// <inheritdoc/>
   public override ChartType ChartType { get; }
 
@@ -79,8 +86,8 @@ public sealed class FinancialRenderer : ChartRenderer {
         var pClose = context.ToPixel(x, close, series.YAxisType);
         var rising = close >= open;
         var color = !point.Color.IsEmpty ? point.Color
-          : context.Theme.IsHighContrast ? (rising ? Color.Lime : Color.Red)
-          : rising ? RisingColor : FallingColor;
+          : context.Theme.IsHighContrast && (rising ? series.OptionsOrDefault.RisingColor : series.OptionsOrDefault.FallingColor).IsEmpty ? (rising ? Color.Lime : Color.Red)
+          : TrendColor(series, rising);
 
         Rectangle body;
         if (context.IsHorizontal) {

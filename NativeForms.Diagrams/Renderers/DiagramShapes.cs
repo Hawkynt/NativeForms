@@ -10,8 +10,11 @@ internal static class DiagramShapes {
   /// <summary>The slant of parallelograms, hexagons and manual input.</summary>
   private const float _Slant = 14;
 
-  /// <summary>The height of the figure of an actor, and of the tab of a package.</summary>
-  private const float _Figure = 40, _Tab = 12;
+  /// <summary>The height of the tab of a package.</summary>
+  private const float _Tab = 12;
+
+  /// <summary>The height of the figure of an actor.</summary>
+  public const float FigureHeight = 40;
 
   /// <summary>Whether a shape is a device of a network.</summary>
   public static bool IsDevice(DiagramNodeShape shape) => shape is >= DiagramNodeShape.Router and <= DiagramNodeShape.LoadBalancer;
@@ -40,7 +43,7 @@ internal static class DiagramShapes {
   };
 
   /// <summary>The box a shape needs so that a text of a size stands inside its outline.</summary>
-  public static SizeF Around(DiagramNodeShape shape, SizeF text) {
+  public static SizeF Around(DiagramNodeShape shape, SizeF text, float figure = FigureHeight) {
     if (SymbolSize(shape) is { IsEmpty: false } symbol)
       return symbol;
 
@@ -75,7 +78,7 @@ internal static class DiagramShapes {
       case DiagramNodeShape.SendSignal:
         return new(width + _Slant, height);
       case DiagramNodeShape.Actor:
-        return new(Math.Max(text.Width + 4, 40), _Figure + 4 + text.Height);
+        return new(Math.Max(text.Width + 4, figure), figure + 4 + text.Height);
       case DiagramNodeShape.Component:
         return new(width + 28, height + 6);
       default:
@@ -83,8 +86,18 @@ internal static class DiagramShapes {
     }
   }
 
+  /// <summary>A size made larger until it is as large as asked for; a circle stays one, and a symbol keeps its size.</summary>
+  public static SizeF AtLeast(DiagramNodeShape shape, SizeF size, float width, float height) {
+    if (IsSymbol(shape))
+      return size;
+
+    // Written so that no number at all asks for nothing.
+    var tall = height > size.Height ? height : size.Height;
+    return shape is DiagramNodeShape.Circle or DiagramNodeShape.Event ? new(tall, tall) : new(width > size.Width ? width : size.Width, tall);
+  }
+
   /// <summary>Where the text of a shape stands.</summary>
-  public static RectangleF TextBox(DiagramNodeShape shape, RectangleF box) => shape switch {
+  public static RectangleF TextBox(DiagramNodeShape shape, RectangleF box, float figure = FigureHeight) => shape switch {
     DiagramNodeShape.Triangle => new(box.X + box.Width * 0.18f, box.Y + box.Height * 0.45f, box.Width * 0.64f, box.Height * 0.5f),
     DiagramNodeShape.Cylinder => RectangleF.FromLTRB(box.X, box.Y + _Curl * 1.5f, box.Right, box.Bottom),
     DiagramNodeShape.Document => new(box.X, box.Y, box.Width, box.Height - _Curl),
@@ -92,13 +105,13 @@ internal static class DiagramShapes {
     DiagramNodeShape.Package => RectangleF.FromLTRB(box.X, box.Y + _Tab, box.Right, box.Bottom),
     DiagramNodeShape.AcceptEvent => RectangleF.FromLTRB(box.X + _Slant, box.Y, box.Right, box.Bottom),
     DiagramNodeShape.SendSignal => new(box.X, box.Y, box.Width - _Slant, box.Height),
-    DiagramNodeShape.Actor => RectangleF.FromLTRB(box.X, box.Y + _Figure + 4, box.Right, box.Bottom),
+    DiagramNodeShape.Actor => RectangleF.FromLTRB(box.X, box.Y + figure + 4, box.Right, box.Bottom),
     DiagramNodeShape.Component => new(box.X, box.Y, box.Width - 24, box.Height),
     _ => box,
   };
 
   /// <summary>Draws a shape.</summary>
-  public static void Draw(DiagramScene scene, DiagramNodeShape shape, RectangleF box, Color fill, Color stroke, float width = 1.5f) {
+  public static void Draw(DiagramScene scene, DiagramNodeShape shape, RectangleF box, Color fill, Color stroke, float width = 1.5f, float figure = FigureHeight) {
     switch (shape) {
       case DiagramNodeShape.Rectangle:
       case DiagramNodeShape.Pool:
@@ -153,7 +166,7 @@ internal static class DiagramShapes {
         return;
       case DiagramNodeShape.Actor:
         scene.HitArea(box);
-        Figure(scene, new(box.X + box.Width / 2, box.Y), _Figure, fill, stroke, width);
+        Figure(scene, new(box.X + box.Width / 2, box.Y), figure, fill, stroke, width);
         return;
       case DiagramNodeShape.Component:
         scene.Rectangle(box, fill, stroke, width);

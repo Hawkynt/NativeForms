@@ -43,6 +43,40 @@ internal sealed class TemporalChartTests {
   }
 
   [Test]
+  public void Colours_of_the_whole_plan_replace_those_of_the_tasks() {
+    var chart = Of(ChartType.Gantt, new GanttTask("a", "A", new(2025, 1, 1), new(2025, 1, 5)) { Progress = 50 }, new GanttTask("b", "B", new(2025, 1, 5), new(2025, 1, 9), "a"));
+    var with = Paint(chart).Operations.Count;
+    var options = chart.Series[0].Options;
+    (options.CompletedColor, options.RemainingColor, options.ShowDependencies) = (Color.Teal, Color.Silver, false);
+    var g = Paint(chart);
+    Assert.Multiple(() => {
+      Assert.That(g.Operations, Has.Some.StartsWith("fill " + Hex(Color.Teal)).And.Some.StartsWith("fill " + Hex(Color.Silver)));
+      Assert.That(g.Operations, Has.Count.LessThan(with), "no arrow");
+    });
+  }
+
+  [Test]
+  public void Events_on_one_side_all_stand_above_the_line_with_as_many_cards() {
+    var chart = Of(ChartType.Timeline, [.. Enumerable.Range(0, 7).Select(static i => new TimelineEvent(new DateTime(2025, 1, 1).AddDays(i * 3), $"Event {i}"))]);
+    static Rectangle[] Cards(Hawkynt.NativeForms.Tests.Fakes.RecordingGraphics g) => [.. g.Operations.Where(static o => o.StartsWith("fillround ", StringComparison.OrdinalIgnoreCase)).Select(static o => {
+      var n = o.Split(' ')[2].Split(',').Select(int.Parse).ToArray();
+      return new Rectangle(n[0], n[1], n[2], n[3]);
+    })];
+    var both = Cards(Paint(chart));
+    chart.Series[0].Options.AlternateSides = false;
+    chart.Series[0].Options.LineColor = Color.Teal;
+    var g = Paint(chart);
+    var cards = Cards(g);
+    var dot = Middle(Box(chart, 0, 0)).Y;
+    Assert.Multiple(() => {
+      Assert.That(cards, Has.Length.EqualTo(both.Length));
+      Assert.That(cards.Select(static c => c.Bottom), Is.All.LessThan(dot));
+      Assert.That(cards.Select(static c => c.Top), Is.All.GreaterThanOrEqualTo(chart.DefaultArea.Context.Bounds.Top));
+      Assert.That(g.Operations, Has.Some.Contains(Hex(Color.Teal)));
+    });
+  }
+
+  [Test]
   public void Today_is_marked_only_inside_the_plan() {
     static int Lines(DateTime start, bool show) {
       var chart = Of(ChartType.Gantt, new GanttTask("a", "A", start, start.AddDays(10)));

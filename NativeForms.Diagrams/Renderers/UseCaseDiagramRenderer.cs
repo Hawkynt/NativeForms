@@ -11,6 +11,15 @@ public sealed class UseCaseDiagramRenderer : DiagramRenderer {
 
   private const float _WidestText = 130;
 
+  /// <summary>The least width of a use case; a longer text makes it wider.</summary>
+  public float NodeWidth { get; set; }
+
+  /// <summary>The least height of a use case; more text makes it higher.</summary>
+  public float NodeHeight { get; set; }
+
+  /// <summary>The height of the figure of a person.</summary>
+  public float ActorHeight { get; set; } = DiagramShapes.FigureHeight;
+
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.UseCaseDiagram;
 
@@ -30,7 +39,7 @@ public sealed class UseCaseDiagramRenderer : DiagramRenderer {
       sides.TryAdd(actor.Id, actor.IsSystem);
       if (actor.IsSystem)
         name.Insert(0, "«system»");
-      graph.Add(actor, actor.Id, DiagramShapes.Around(shape, context.Measure(name, context.Font)), actor.Position, shape);
+      graph.Add(actor, actor.Id, DiagramShapes.Around(shape, context.Measure(name, context.Font), this.ActorHeight), actor.Position, shape);
     }
 
     foreach (var useCase in context.Diagram.UseCases) {
@@ -50,7 +59,7 @@ public sealed class UseCaseDiagramRenderer : DiagramRenderer {
       points.AddRange(useCase.ExtensionPoints);
       texts.Add((name, points));
       SizeF size = context.Measure(name, context.Font), more = context.Measure(points, context.SmallFont);
-      graph.Add(useCase, useCase.Id, DiagramShapes.Around(DiagramNodeShape.UseCase, new(Math.Max(size.Width, more.Width), size.Height + more.Height)), useCase.Position, DiagramNodeShape.UseCase, frame);
+      graph.Add(useCase, useCase.Id, DiagramShapes.AtLeast(DiagramNodeShape.UseCase, DiagramShapes.Around(DiagramNodeShape.UseCase, new(Math.Max(size.Width, more.Width), size.Height + more.Height)), this.NodeWidth, this.NodeHeight), useCase.Position, DiagramNodeShape.UseCase, frame);
     }
 
     foreach (var edge in context.Diagram.Edges) {
@@ -83,9 +92,9 @@ public sealed class UseCaseDiagramRenderer : DiagramRenderer {
 
       context.Inks(null, context.Palette(0), out var fill, out var stroke, out var ink);
       scene.Element = box.Element;
-      DiagramShapes.Draw(scene, box.Shape, box.Bounds, fill, stroke);
+      DiagramShapes.Draw(scene, box.Shape, box.Bounds, fill, stroke, figure: this.ActorHeight);
       var (name, points) = texts[i];
-      var at = DiagramShapes.TextBox(box.Shape, box.Bounds);
+      var at = DiagramShapes.TextBox(box.Shape, box.Bounds, this.ActorHeight);
       if (points.Count == 0) {
         context.Write(name, context.Font, ink, at);
         continue;

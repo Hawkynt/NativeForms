@@ -98,43 +98,104 @@ public class HorizonChartRenderer() : BuiltInRenderer(ChartType.Horizon);
 public class OneDimensionalHeatmapRenderer() : BuiltInRenderer(ChartType.OneDimensionalHeatmap);
 
 /// <summary>Draws <see cref="ChartType.Candlestick"/>.</summary>
-public class CandlestickRenderer() : BuiltInRenderer(ChartType.Candlestick);
+public class CandlestickRenderer() : BuiltInRenderer(ChartType.Candlestick) {
+  /// <summary>The colour of days that closed higher.</summary>
+  public Color BullishColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(38, 166, 91);
+
+  /// <summary>The colour of days that closed lower.</summary>
+  public Color BearishColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(231, 76, 60);
+
+  internal override void Prepare(ChartSeries series) {
+    series.Options.RisingColor = this.BullishColor;
+    series.Options.FallingColor = this.BearishColor;
+  }
+}
 
 /// <summary>Draws <see cref="ChartType.OHLC"/>.</summary>
-public class OHLCRenderer() : BuiltInRenderer(ChartType.OHLC);
+public class OHLCRenderer() : BuiltInRenderer(ChartType.OHLC) {
+  /// <summary>The colour of days that closed higher.</summary>
+  public Color BullishColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(38, 166, 91);
+
+  /// <summary>The colour of days that closed lower.</summary>
+  public Color BearishColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(231, 76, 60);
+
+  internal override void Prepare(ChartSeries series) {
+    series.Options.RisingColor = this.BullishColor;
+    series.Options.FallingColor = this.BearishColor;
+  }
+}
 
 /// <summary>Draws <see cref="ChartType.Waterfall"/>.</summary>
-public class WaterfallChartRenderer() : BuiltInRenderer(ChartType.Waterfall);
+public class WaterfallChartRenderer() : BuiltInRenderer(ChartType.Waterfall) {
+  /// <summary>The colour of gains.</summary>
+  public Color PositiveColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(38, 166, 91);
+
+  /// <summary>The colour of losses.</summary>
+  public Color NegativeColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(231, 76, 60);
+
+  /// <summary>The colour of totals.</summary>
+  public Color TotalColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(52, 73, 94);
+
+  internal override void Prepare(ChartSeries series) {
+    series.Options.RisingColor = this.PositiveColor;
+    series.Options.FallingColor = this.NegativeColor;
+    series.EffectiveColor = this.TotalColor;
+  }
+}
 
 /// <summary>Draws <see cref="ChartType.Kagi"/>.</summary>
 public class KagiChartRenderer() : BuiltInRenderer(ChartType.Kagi) {
+  /// <summary>The colour above the last high.</summary>
+  public Color YangColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(38, 166, 91);
+
+  /// <summary>The colour below the last low.</summary>
+  public Color YinColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(231, 76, 60);
+
   /// <summary>How many percent the price must turn by.</summary>
-  public double ReversalAmount { get; set; } = 4.0;
+  public double ReversalAmount { get => field; set => this.Set(ref field, value); } = 4.0;
 
   internal override void Prepare(ChartSeries series) {
+    series.Options.RisingColor = this.YangColor;
+    series.Options.FallingColor = this.YinColor;
     series.Options.ReversalAmount = this.ReversalAmount;
   }
 }
 
 /// <summary>Draws <see cref="ChartType.Renko"/>.</summary>
 public class RenkoChartRenderer() : BuiltInRenderer(ChartType.Renko) {
+  /// <summary>The colour of rising bricks.</summary>
+  public Color BullishColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(38, 166, 91);
+
+  /// <summary>The colour of falling bricks.</summary>
+  public Color BearishColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(231, 76, 60);
+
   /// <summary>How much a brick stands for; 0 lets the chart choose.</summary>
-  public double BrickSize { get; set; }
+  public double BrickSize { get => field; set => this.Set(ref field, value); }
 
   internal override void Prepare(ChartSeries series) {
+    series.Options.RisingColor = this.BullishColor;
+    series.Options.FallingColor = this.BearishColor;
     series.Options.BoxSize = this.BrickSize;
   }
 }
 
 /// <summary>Draws <see cref="ChartType.PointFigure"/>.</summary>
 public class PointFigureRenderer() : BuiltInRenderer(ChartType.PointFigure) {
+  /// <summary>The colour of the rising columns' marks.</summary>
+  public Color XColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(38, 166, 91);
+
+  /// <summary>The colour of the falling columns' marks.</summary>
+  public Color OColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(231, 76, 60);
+
   /// <summary>How much a mark stands for; 0 lets the chart choose.</summary>
-  public double BoxSize { get; set; }
+  public double BoxSize { get => field; set => this.Set(ref field, value); }
 
   /// <summary>By how many marks the price must turn.</summary>
-  public int ReversalBoxes { get; set; } = 3;
+  public int ReversalBoxes { get => field; set => this.Set(ref field, value); } = 3;
 
   internal override void Prepare(ChartSeries series) {
+    series.Options.RisingColor = this.XColor;
+    series.Options.FallingColor = this.OColor;
     series.Options.BoxSize = this.BoxSize;
     series.Options.ReversalAmount = this.ReversalBoxes;
   }
@@ -217,10 +278,10 @@ public class OrderedBarRenderer() : BuiltInRenderer(ChartType.OrderedBar);
 /// <summary>Draws <see cref="ChartType.TableHeatmap"/>.</summary>
 public class TableHeatmapRenderer() : BuiltInRenderer(ChartType.TableHeatmap) {
   /// <summary>The colour of the lowest value.</summary>
-  public Color LowColor { get; set; } = Color.FromArgb(255, 255, 255);
+  public Color LowColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(255, 255, 255);
 
   /// <summary>The colour of the highest value.</summary>
-  public Color HighColor { get; set; } = Color.FromArgb(52, 152, 219);
+  public Color HighColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(52, 152, 219);
 
   internal override void Prepare(ChartSeries series) {
     series.Options.LowColor = this.LowColor;
@@ -262,29 +323,66 @@ public class QuadrantChartRenderer() : BuiltInRenderer(ChartType.QuadrantChart);
 public class MatrixChartRenderer() : BuiltInRenderer(ChartType.MatrixChart);
 
 /// <summary>Draws <see cref="ChartType.Funnel"/>.</summary>
-public class FunnelChartRenderer() : BuiltInRenderer(ChartType.Funnel);
+public class FunnelChartRenderer() : BuiltInRenderer(ChartType.Funnel) {
+  /// <summary>The width of the neck as a share of the plot's.</summary>
+  public float NeckWidth { get => field; set => this.Set(ref field, value); } = 0.3f;
+
+  /// <summary>The height of the neck as a share of the plot's.</summary>
+  public float NeckHeight { get => field; set => this.Set(ref field, value); } = 0.4f;
+
+  internal override void Prepare(ChartSeries series) {
+    series.Options.NeckWidth = this.NeckWidth;
+    series.Options.NeckHeight = this.NeckHeight;
+  }
+}
 
 /// <summary>Draws <see cref="ChartType.Pyramid"/>.</summary>
 public class PyramidChartRenderer() : BuiltInRenderer(ChartType.Pyramid);
 
 /// <summary>Draws <see cref="ChartType.Gauge"/>.</summary>
-public class GaugeChartRenderer() : BuiltInRenderer(ChartType.Gauge);
+public class GaugeChartRenderer() : BuiltInRenderer(ChartType.Gauge) {
+  /// <summary>Where the scale begins, in degrees clockwise from the right.</summary>
+  public float StartAngle { get => field; set => this.Set(ref field, value); } = 135;
+
+  /// <summary>How many degrees the scale goes round.</summary>
+  public float SweepAngle { get => field; set => this.Set(ref field, value); } = 270;
+
+  /// <summary>The thickness of the scale as a share of its radius.</summary>
+  public float ArcThickness { get => field; set => this.Set(ref field, value); } = 0.15f;
+
+  internal override void Prepare(ChartSeries series) {
+    series.Options.StartAngle = this.StartAngle + 90;
+    series.Options.SweepAngle = this.SweepAngle;
+    series.Options.ArcThickness = this.ArcThickness;
+  }
+}
 
 /// <summary>Draws <see cref="ChartType.Treemap"/>.</summary>
-public class TreemapRenderer() : BuiltInRenderer(ChartType.Treemap);
+public class TreemapRenderer() : BuiltInRenderer(ChartType.Treemap) {
+  /// <summary>The gap between the rectangles.</summary>
+  public int Padding { get => field; set => this.Set(ref field, value); } = 2;
+
+  internal override void Prepare(ChartSeries series) {
+    series.Options.CellGap = this.Padding;
+  }
+}
 
 /// <summary>Draws <see cref="ChartType.Sunburst"/>.</summary>
 public class SunburstRenderer() : BuiltInRenderer(ChartType.Sunburst);
 
 /// <summary>Draws <see cref="ChartType.Heatmap"/>.</summary>
 public class HeatmapRenderer() : BuiltInRenderer(ChartType.Heatmap) {
+  /// <summary>The room left free on each side of a cell.</summary>
+  public int CellPadding { get => field; set => this.Set(ref field, value); } = 1;
+
   /// <summary>The colour of the lowest value.</summary>
-  public Color LowColor { get; set; } = Color.FromArgb(255, 255, 255);
+  public Color LowColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(255, 255, 255);
 
   /// <summary>The colour of the highest value.</summary>
-  public Color HighColor { get; set; } = Color.FromArgb(231, 76, 60);
+  public Color HighColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(231, 76, 60);
 
   internal override void Prepare(ChartSeries series) {
+    series.Options.CellGap = this.CellPadding * 2;
     series.Options.LowColor = this.LowColor;
     series.EffectiveColor = this.HighColor;
   }
@@ -293,10 +391,10 @@ public class HeatmapRenderer() : BuiltInRenderer(ChartType.Heatmap) {
 /// <summary>Draws <see cref="ChartType.WordCloud"/>.</summary>
 public class WordCloudRenderer() : BuiltInRenderer(ChartType.WordCloud) {
   /// <summary>The size of the least word, in points.</summary>
-  public float MinFontSize { get; set; } = 10;
+  public float MinFontSize { get => field; set => this.Set(ref field, value); } = 10;
 
   /// <summary>The size of the first word, in points.</summary>
-  public float MaxFontSize { get; set; } = 60;
+  public float MaxFontSize { get => field; set => this.Set(ref field, value); } = 60;
 
   internal override void Prepare(ChartSeries series) {
     series.Options.MinFontSize = this.MinFontSize;
@@ -309,10 +407,14 @@ public class VennDiagramRenderer() : BuiltInRenderer(ChartType.Venn);
 
 /// <summary>Draws <see cref="ChartType.IconArray"/>.</summary>
 public class IconArrayRenderer() : BuiltInRenderer(ChartType.IconArray) {
+  /// <summary>How many icons there are.</summary>
+  public int TotalIcons { get => field; set => this.Set(ref field, value); } = 100;
+
   /// <summary>How many icons stand in a row.</summary>
-  public int IconsPerRow { get; set; } = 10;
+  public int IconsPerRow { get => field; set => this.Set(ref field, value); } = 10;
 
   internal override void Prepare(ChartSeries series) {
+    series.Options.SymbolCount = this.TotalIcons;
     series.Options.Columns = this.IconsPerRow;
   }
 }
@@ -320,7 +422,7 @@ public class IconArrayRenderer() : BuiltInRenderer(ChartType.IconArray) {
 /// <summary>Draws <see cref="ChartType.Waffle"/>.</summary>
 public class WaffleChartRenderer() : BuiltInRenderer(ChartType.Waffle) {
   /// <summary>How many squares stand in a row.</summary>
-  public int GridSize { get; set; } = 10;
+  public int GridSize { get => field; set => this.Set(ref field, value); } = 10;
 
   internal override void Prepare(ChartSeries series) {
     series.Options.Columns = this.GridSize;
@@ -339,7 +441,7 @@ public class ParliamentChartRenderer() : BuiltInRenderer(ChartType.Parliament);
 /// <summary>Draws <see cref="ChartType.Unit"/>.</summary>
 public class UnitChartRenderer() : BuiltInRenderer(ChartType.Unit) {
   /// <summary>How many units stand in a row.</summary>
-  public int UnitsPerRow { get; set; } = 10;
+  public int UnitsPerRow { get => field; set => this.Set(ref field, value); } = 10;
 
   internal override void Prepare(ChartSeries series) {
     series.Options.Columns = this.UnitsPerRow;
@@ -349,7 +451,7 @@ public class UnitChartRenderer() : BuiltInRenderer(ChartType.Unit) {
 /// <summary>Draws <see cref="ChartType.Pictogram"/>.</summary>
 public class PictogramRenderer() : BuiltInRenderer(ChartType.Pictogram) {
   /// <summary>How many icons the largest value has.</summary>
-  public int IconsPerRow { get; set; } = 5;
+  public int IconsPerRow { get => field; set => this.Set(ref field, value); } = 5;
 
   internal override void Prepare(ChartSeries series) {
     series.Options.Columns = this.IconsPerRow;
@@ -369,15 +471,33 @@ public class CircularGaugeRenderer() : BuiltInRenderer(ChartType.CircularGauge);
 public class EulerDiagramRenderer() : BuiltInRenderer(ChartType.EulerDiagram);
 
 /// <summary>Draws <see cref="ChartType.Gantt"/>.</summary>
-public class GanttChartRenderer() : BuiltInRenderer(ChartType.Gantt);
+public class GanttChartRenderer() : BuiltInRenderer(ChartType.Gantt) {
+  /// <summary>The colour of what is done; one without alpha takes the task's.</summary>
+  public Color CompletedColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(38, 166, 91);
+
+  /// <summary>The colour of what is left.</summary>
+  public Color RemainingColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(189, 195, 199);
+
+  /// <summary>Whether arrows lead to the tasks that wait for others.</summary>
+  public bool ShowDependencies { get => field; set => this.Set(ref field, value); } = true;
+
+  internal override void Prepare(ChartSeries series) {
+    series.Options.CompletedColor = this.CompletedColor.A > 0 ? this.CompletedColor : Color.Empty;
+    series.Options.RemainingColor = this.RemainingColor;
+    series.Options.ShowDependencies = this.ShowDependencies;
+  }
+}
 
 /// <summary>Draws <see cref="ChartType.CalendarHeatmap"/>.</summary>
 public class CalendarHeatmapRenderer() : BuiltInRenderer(ChartType.CalendarHeatmap) {
+  /// <summary>Without effect, as in the original.</summary>
+  public int ColorSteps { get; set; } = 5;
+
   /// <summary>The colour of the lowest value.</summary>
-  public Color LowColor { get; set; } = Color.FromArgb(238, 238, 238);
+  public Color LowColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(238, 238, 238);
 
   /// <summary>The colour of the highest value.</summary>
-  public Color HighColor { get; set; } = Color.FromArgb(39, 174, 96);
+  public Color HighColor { get => field; set => this.Set(ref field, value); } = Color.FromArgb(39, 174, 96);
 
   internal override void Prepare(ChartSeries series) {
     series.Options.LowColor = this.LowColor;
@@ -386,12 +506,23 @@ public class CalendarHeatmapRenderer() : BuiltInRenderer(ChartType.CalendarHeatm
 }
 
 /// <summary>Draws <see cref="ChartType.Timeline"/>.</summary>
-public class TimelineChartRenderer() : BuiltInRenderer(ChartType.Timeline);
+public class TimelineChartRenderer() : BuiltInRenderer(ChartType.Timeline) {
+  /// <summary>The colour of the line.</summary>
+  public Color AxisColor { get => field; set => this.Set(ref field, value); } = Color.Gray;
+
+  /// <summary>Whether events stand above and below the line in turn, or all above.</summary>
+  public bool AlternatePosition { get => field; set => this.Set(ref field, value); } = true;
+
+  internal override void Prepare(ChartSeries series) {
+    series.Options.LineColor = this.AxisColor;
+    series.Options.AlternateSides = this.AlternatePosition;
+  }
+}
 
 /// <summary>Draws <see cref="ChartType.Seasonal"/>.</summary>
 public class SeasonalChartRenderer() : BuiltInRenderer(ChartType.Seasonal) {
   /// <summary>What the seasons are.</summary>
-  public SeasonalPeriod Period { get; set; } = SeasonalPeriod.Monthly;
+  public SeasonalPeriod Period { get => field; set => this.Set(ref field, value); } = SeasonalPeriod.Monthly;
 
   internal override void Prepare(ChartSeries series) {
     series.Options.Period = this.Period;
@@ -401,7 +532,7 @@ public class SeasonalChartRenderer() : BuiltInRenderer(ChartType.Seasonal) {
 /// <summary>Draws <see cref="ChartType.Spiral"/>.</summary>
 public class SpiralPlotRenderer() : BuiltInRenderer(ChartType.Spiral) {
   /// <summary>How often the spiral goes around.</summary>
-  public int Turns { get; set; } = 3;
+  public int Turns { get => field; set => this.Set(ref field, value); } = 3;
 
   internal override void Prepare(ChartSeries series) {
     series.Options.Turns = this.Turns;

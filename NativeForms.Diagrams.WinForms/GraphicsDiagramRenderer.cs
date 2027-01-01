@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Runtime.CompilerServices;
 
 namespace Hawkynt.NativeForms.Diagrams.WinForms;
 
@@ -12,6 +13,10 @@ namespace Hawkynt.NativeForms.Diagrams.WinForms;
 /// <remarks>For a new renderer derive from <see cref="DiagramRenderer"/>: it lays out once and repaints without allocating.</remarks>
 public abstract partial class GraphicsDiagramRenderer : DiagramRenderer {
   private DiagramRenderer? _inner;
+  private WeakReference<DiagramControl>? _drawn;
+
+  /// <summary>What stands for the application's own objects in the last paint of each diagram, so that the one under the pointer stays the same.</summary>
+  private ConditionalWeakTable<DiagramControl, Dictionary<object, DiagramArea>>? _areas;
 
   /// <summary>A renderer that draws by itself.</summary>
   protected GraphicsDiagramRenderer() { }
@@ -22,7 +27,16 @@ public abstract partial class GraphicsDiagramRenderer : DiagramRenderer {
   /// <summary>The toolkit's renderer that draws, for one of the original's whose settings it knows.</summary>
   private protected DiagramRenderer Inner {
     get => _inner!;
-    set => _inner = value;
+    set {
+      _inner = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>A setting changed: the diagram drawn last shows it.</summary>
+  private protected void Changed() {
+    if (_drawn?.TryGetTarget(out var diagram) == true)
+      diagram.ModelChanged();
   }
 
   /// <summary>The renderer registered for a type, or one that stands for the toolkit's own: what the original's <c>GetRenderer</c> returns.</summary>
@@ -44,7 +58,15 @@ public abstract partial class GraphicsDiagramRenderer : DiagramRenderer {
   internal sealed override bool IgnoresScene => _inner is null;
 
   /// <inheritdoc/>
-  public sealed override void Layout(DiagramLayoutContext context) => _inner?.Layout(context);
+  public sealed override void Layout(DiagramLayoutContext context) {
+    ArgumentNullException.ThrowIfNull(context);
+    if (_inner is null)
+      return;
+
+    if (!(_drawn?.TryGetTarget(out var last) == true && ReferenceEquals(last, context.Diagram)))
+      _drawn = new(context.Diagram);
+    _inner.Layout(context);
+  }
 
   /// <inheritdoc/>
   public sealed override void GetLegendItems(DiagramLayoutContext context, IList<DiagramLegendItem> items) {
@@ -92,9 +114,20 @@ public abstract partial class GraphicsDiagramRenderer : DiagramRenderer {
     if (known is not null)
       foreach (var (element, box) in paint.SceneElements())
         known[element] = box;
+    Dictionary<object, DiagramArea>? last = null, areas = null;
+    _areas?.TryGetValue(diagram, out last);
     foreach (var (key, box) in context.HitTestRects)
-      if (key is DiagramElement element && !(known?.TryGetValue(key, out var scene) == true && scene == box))
+      if (key is not DiagramElement element) {
+        var area = last?.GetValueOrDefault(key) ?? new DiagramArea { Tag = key };
+        (areas ??= [])[key] = area;
+        paint.Hits.Add((area, box));
+      } else if (!(known?.TryGetValue(key, out var scene) == true && scene == box))
         paint.Hits.Add((element, box));
+
+    if (areas is not null)
+      (_areas ??= new()).AddOrUpdate(diagram, areas);
+    else if (last is not null)
+      _areas!.Remove(diagram);
   }
 }
 

@@ -144,16 +144,92 @@ public abstract class C4DiagramRendererBase : GraphicsDiagramRenderer {
 }
 
 /// <summary>Draws <see cref="DiagramType.Sankey"/>.</summary>
-public class SankeyDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.Sankey);
+public class SankeyDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.SankeyRenderer _inner = new() { NodeWidth = 20, NodePadding = 10 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public SankeyDiagramRenderer() : base(DiagramType.Sankey) => this.Inner = _inner;
+
+  /// <summary>The width of a node.</summary>
+  public float NodeWidth {
+    get => _inner.NodeWidth;
+    set {
+      if (_inner.NodeWidth == value)
+        return;
+
+      _inner.NodeWidth = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The gap between two nodes of a column.</summary>
+  public float NodePadding {
+    get => _inner.NodePadding;
+    set {
+      if (_inner.NodePadding == value)
+        return;
+
+      _inner.NodePadding = value;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.Chord"/>.</summary>
-public class ChordDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.Chord);
+public class ChordDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.ChordRenderer _inner = new() { GroupGap = 3 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public ChordDiagramRenderer() : base(DiagramType.Chord) => this.Inner = _inner;
+
+  /// <summary>The gap between two members, in degrees.</summary>
+  public float GroupGap {
+    get => _inner.GroupGap;
+    set {
+      if (_inner.GroupGap == value)
+        return;
+
+      _inner.GroupGap = value;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.Arc"/>.</summary>
 public class ArcDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.Arc);
 
 /// <summary>Draws <see cref="DiagramType.Network"/>.</summary>
-public class NetworkDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.Network);
+public class NetworkDiagramRenderer : BuiltInDiagramRenderer {
+  // The original's sizes are diameters, the toolkit's radii.
+  private readonly NetworkRenderer _inner = new() { MinNodeSize = 5, MaxNodeSize = 15 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public NetworkDiagramRenderer() : base(DiagramType.Network) => this.Inner = _inner;
+
+  /// <summary>The diameter of the smallest node.</summary>
+  public float MinNodeSize {
+    get => _inner.MinNodeSize * 2;
+    set {
+      if (_inner.MinNodeSize * 2 == value)
+        return;
+
+      _inner.MinNodeSize = value / 2;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The diameter of the largest node.</summary>
+  public float MaxNodeSize {
+    get => _inner.MaxNodeSize * 2;
+    set {
+      if (_inner.MaxNodeSize * 2 == value)
+        return;
+
+      _inner.MaxNodeSize = value / 2;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.Tree"/>.</summary>
 public class TreeDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.Tree) {
@@ -174,52 +250,535 @@ public class CirclePackingDiagramRenderer() : BuiltInDiagramRenderer(DiagramType
 public class FlowChartDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.FlowChart);
 
 /// <summary>Draws <see cref="DiagramType.OrgChart"/>.</summary>
-public class OrgChartDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.OrgChart);
+public class OrgChartDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.OrgChartRenderer _inner = new() { NodeWidth = 120, NodeHeight = 60, LevelGap = 40, SiblingGap = 20 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public OrgChartDiagramRenderer() : base(DiagramType.OrgChart) => this.Inner = _inner;
+
+  /// <summary>The least width of a box.</summary>
+  public float NodeWidth {
+    get => _inner.NodeWidth;
+    set {
+      if (_inner.NodeWidth == value)
+        return;
+
+      _inner.NodeWidth = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least height of a box.</summary>
+  public float NodeHeight {
+    get => _inner.NodeHeight;
+    set {
+      if (_inner.NodeHeight == value)
+        return;
+
+      _inner.NodeHeight = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The gap between two levels.</summary>
+  public float LevelSpacing {
+    get => _inner.LevelGap;
+    set {
+      if (_inner.LevelGap == value)
+        return;
+
+      _inner.LevelGap = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The gap between two boxes side by side.</summary>
+  public float SiblingSpacing {
+    get => _inner.SiblingGap;
+    set {
+      if (_inner.SiblingGap == value)
+        return;
+
+      _inner.SiblingGap = value;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.MindMap"/>.</summary>
-public class MindMapDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.MindMap);
+public class MindMapDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.MindMapRenderer _inner = new() { RingRadius = 180, RingGap = 100 };
+  private float _minRadius = 80;
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public MindMapDiagramRenderer() : base(DiagramType.MindMap) => this.Inner = _inner;
+
+  /// <summary>How far thoughts stand from the one they belong to, before the increment of their level.</summary>
+  public float MinRadius {
+    get => _minRadius;
+    set => this.Set(value, this.RadiusIncrement);
+  }
+
+  /// <summary>What each level adds, the first one too.</summary>
+  public float RadiusIncrement {
+    get => _inner.RingGap;
+    set => this.Set(_minRadius, value);
+  }
+
+  private void Set(float radius, float increment) {
+    if (_minRadius == radius && _inner.RingGap == increment)
+      return;
+
+    _minRadius = radius;
+    _inner.RingGap = increment;
+    _inner.RingRadius = radius + increment;
+    this.Changed();
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.WBS"/>.</summary>
-public class WBSDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.WBS);
+public class WBSDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.WBSRenderer _inner = new() { NodeWidth = 100, NodeHeight = 50, PartGap = 15, LevelGap = 30 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public WBSDiagramRenderer() : base(DiagramType.WBS) => this.Inner = _inner;
+
+  /// <summary>The least width of a box.</summary>
+  public float NodeWidth {
+    get => _inner.NodeWidth;
+    set {
+      if (_inner.NodeWidth == value)
+        return;
+
+      _inner.NodeWidth = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least height of a box.</summary>
+  public float NodeHeight {
+    get => _inner.NodeHeight;
+    set {
+      if (_inner.NodeHeight == value)
+        return;
+
+      _inner.NodeHeight = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The gap between two parts side by side.</summary>
+  public float HorizontalSpacing {
+    get => _inner.PartGap;
+    set {
+      if (_inner.PartGap == value)
+        return;
+
+      _inner.PartGap = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The gap between a project and its parts.</summary>
+  public float VerticalSpacing {
+    get => _inner.LevelGap;
+    set {
+      if (_inner.LevelGap == value)
+        return;
+
+      _inner.LevelGap = value;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.Fishbone"/>.</summary>
-public class FishboneDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.Fishbone);
+public class FishboneDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.FishboneRenderer _inner = new() { BoneAngle = 60 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public FishboneDiagramRenderer() : base(DiagramType.Fishbone) => this.Inner = _inner;
+
+  /// <summary>The angle between the spine and the bones, in degrees from 30 to 90.</summary>
+  public float BoneAngle {
+    get => _inner.BoneAngle;
+    set {
+      if (_inner.BoneAngle == value)
+        return;
+
+      _inner.BoneAngle = value;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.DecisionTree"/>.</summary>
-public class DecisionTreeDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.DecisionTree);
+public class DecisionTreeDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.DecisionTreeRenderer _inner = new() { DecisionSize = 40, NodeWidth = 80, NodeHeight = 30 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public DecisionTreeDiagramRenderer() : base(DiagramType.DecisionTree) => this.Inner = _inner;
+
+  /// <summary>The least size of a decision.</summary>
+  public float DecisionSize {
+    get => _inner.DecisionSize;
+    set {
+      if (_inner.DecisionSize == value)
+        return;
+
+      _inner.DecisionSize = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least width of a outcome.</summary>
+  public float OutcomeWidth {
+    get => _inner.NodeWidth;
+    set {
+      if (_inner.NodeWidth == value)
+        return;
+
+      _inner.NodeWidth = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least height of a outcome.</summary>
+  public float OutcomeHeight {
+    get => _inner.NodeHeight;
+    set {
+      if (_inner.NodeHeight == value)
+        return;
+
+      _inner.NodeHeight = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>Without effect, as in the original.</summary>
+  public float VerticalSpacing { get; set; } = 50;
+}
 
 /// <summary>Draws <see cref="DiagramType.ClassDiagram"/>.</summary>
-public class ClassDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.ClassDiagram);
+public class ClassDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.ClassDiagramRenderer _inner = new() { NodeWidth = 150, HeaderHeight = 25, RowHeight = 18 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public ClassDiagramRenderer() : base(DiagramType.ClassDiagram) => this.Inner = _inner;
+
+  /// <summary>The least width of a class.</summary>
+  public float ClassWidth {
+    get => _inner.NodeWidth;
+    set {
+      if (_inner.NodeWidth == value)
+        return;
+
+      _inner.NodeWidth = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least height of the part with the name.</summary>
+  public float HeaderHeight {
+    get => _inner.HeaderHeight;
+    set {
+      if (_inner.HeaderHeight == value)
+        return;
+
+      _inner.HeaderHeight = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least height of a field or method.</summary>
+  public float MemberLineHeight {
+    get => _inner.RowHeight;
+    set {
+      if (_inner.RowHeight == value)
+        return;
+
+      _inner.RowHeight = value;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.SequenceDiagram"/>.</summary>
-public class SequenceDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.SequenceDiagram);
+public class SequenceDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.SequenceDiagramRenderer _inner = new() { HeaderHeight = 40, LifelineSpacing = 120, MessageSpacing = 40 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public SequenceDiagramRenderer() : base(DiagramType.SequenceDiagram) => this.Inner = _inner;
+
+  /// <summary>The least height of the head of a lifeline.</summary>
+  public float HeaderHeight {
+    get => _inner.HeaderHeight;
+    set {
+      if (_inner.HeaderHeight == value)
+        return;
+
+      _inner.HeaderHeight = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least distance between two lifelines.</summary>
+  public float LifelineSpacing {
+    get => _inner.LifelineSpacing;
+    set {
+      if (_inner.LifelineSpacing == value)
+        return;
+
+      _inner.LifelineSpacing = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least distance between two messages.</summary>
+  public float MessageSpacing {
+    get => _inner.MessageSpacing;
+    set {
+      if (_inner.MessageSpacing == value)
+        return;
+
+      _inner.MessageSpacing = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>Without effect, as in the original.</summary>
+  public float ActivationWidth { get; set; } = 12;
+}
 
 /// <summary>Draws <see cref="DiagramType.StateDiagram"/>.</summary>
-public class StateDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.StateDiagram);
+public class StateDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.StateDiagramRenderer _inner = new() { NodeWidth = 100, NodeHeight = 50 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public StateDiagramRenderer() : base(DiagramType.StateDiagram) => this.Inner = _inner;
+
+  /// <summary>The least width of a state.</summary>
+  public float StateWidth {
+    get => _inner.NodeWidth;
+    set {
+      if (_inner.NodeWidth == value)
+        return;
+
+      _inner.NodeWidth = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least height of a state.</summary>
+  public float StateHeight {
+    get => _inner.NodeHeight;
+    set {
+      if (_inner.NodeHeight == value)
+        return;
+
+      _inner.NodeHeight = value;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.UseCaseDiagram"/>.</summary>
-public class UseCaseDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.UseCaseDiagram);
+public class UseCaseDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.UseCaseDiagramRenderer _inner = new() { NodeWidth = 120, NodeHeight = 50, ActorHeight = 40 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public UseCaseDiagramRenderer() : base(DiagramType.UseCaseDiagram) => this.Inner = _inner;
+
+  /// <summary>The least width of a use case.</summary>
+  public float UseCaseWidth {
+    get => _inner.NodeWidth;
+    set {
+      if (_inner.NodeWidth == value)
+        return;
+
+      _inner.NodeWidth = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least height of a use case.</summary>
+  public float UseCaseHeight {
+    get => _inner.NodeHeight;
+    set {
+      if (_inner.NodeHeight == value)
+        return;
+
+      _inner.NodeHeight = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The height of the figure of a person.</summary>
+  public float ActorSize {
+    get => _inner.ActorHeight;
+    set {
+      if (_inner.ActorHeight == value)
+        return;
+
+      _inner.ActorHeight = value;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.ActivityDiagram"/>.</summary>
-public class ActivityDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.ActivityDiagram);
+public class ActivityDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.ActivityDiagramRenderer _inner = new() { NodeWidth = 100, NodeHeight = 40 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public ActivityDiagramRenderer() : base(DiagramType.ActivityDiagram) => this.Inner = _inner;
+
+  /// <summary>The least width of a activity.</summary>
+  public float ActivityWidth {
+    get => _inner.NodeWidth;
+    set {
+      if (_inner.NodeWidth == value)
+        return;
+
+      _inner.NodeWidth = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least height of a activity.</summary>
+  public float ActivityHeight {
+    get => _inner.NodeHeight;
+    set {
+      if (_inner.NodeHeight == value)
+        return;
+
+      _inner.NodeHeight = value;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.ComponentDiagram"/>.</summary>
-public class ComponentDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.ComponentDiagram);
+public class ComponentDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.ComponentDiagramRenderer _inner = new() { NodeWidth = 120, NodeHeight = 60 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public ComponentDiagramRenderer() : base(DiagramType.ComponentDiagram) => this.Inner = _inner;
+
+  /// <summary>The least width of a component.</summary>
+  public float ComponentWidth {
+    get => _inner.NodeWidth;
+    set {
+      if (_inner.NodeWidth == value)
+        return;
+
+      _inner.NodeWidth = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least height of a component.</summary>
+  public float ComponentHeight {
+    get => _inner.NodeHeight;
+    set {
+      if (_inner.NodeHeight == value)
+        return;
+
+      _inner.NodeHeight = value;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.DeploymentDiagram"/>.</summary>
-public class DeploymentDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.DeploymentDiagram);
+public class DeploymentDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.DeploymentDiagramRenderer _inner = new() { NodeWidth = 150, NodeHeight = 100 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public DeploymentDiagramRenderer() : base(DiagramType.DeploymentDiagram) => this.Inner = _inner;
+
+  /// <summary>The least width of a node.</summary>
+  public float NodeWidth {
+    get => _inner.NodeWidth;
+    set {
+      if (_inner.NodeWidth == value)
+        return;
+
+      _inner.NodeWidth = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least height of a node.</summary>
+  public float NodeHeight {
+    get => _inner.NodeHeight;
+    set {
+      if (_inner.NodeHeight == value)
+        return;
+
+      _inner.NodeHeight = value;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.ObjectDiagram"/>.</summary>
 public class ObjectDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.ObjectDiagram);
 
 /// <summary>Draws <see cref="DiagramType.PackageDiagram"/>.</summary>
-public class PackageDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.PackageDiagram);
+public class PackageDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.PackageDiagramRenderer _inner = new() { NodeWidth = 120, NodeHeight = 80 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public PackageDiagramRenderer() : base(DiagramType.PackageDiagram) => this.Inner = _inner;
+
+  /// <summary>The least width of a package.</summary>
+  public float PackageWidth {
+    get => _inner.NodeWidth;
+    set {
+      if (_inner.NodeWidth == value)
+        return;
+
+      _inner.NodeWidth = value;
+      this.Changed();
+    }
+  }
+
+  /// <summary>The least height of a package.</summary>
+  public float PackageHeight {
+    get => _inner.NodeHeight;
+    set {
+      if (_inner.NodeHeight == value)
+        return;
+
+      _inner.NodeHeight = value;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.CommunicationDiagram"/>.</summary>
 public class CommunicationDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.CommunicationDiagram);
 
 /// <summary>Draws <see cref="DiagramType.TimingDiagram"/>.</summary>
-public class TimingDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.TimingDiagram);
+public class TimingDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.TimingDiagramRenderer _inner = new() { RowHeight = 60 };
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public TimingDiagramRenderer() : base(DiagramType.TimingDiagram) => this.Inner = _inner;
+
+  /// <summary>The height of a row; rows move closer where they do not all fit.</summary>
+  public float RowHeight {
+    get => _inner.RowHeight;
+    set {
+      if (_inner.RowHeight == value)
+        return;
+
+      _inner.RowHeight = value;
+      this.Changed();
+    }
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.InteractionOverview"/>.</summary>
 public class InteractionOverviewDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.InteractionOverview);

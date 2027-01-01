@@ -69,7 +69,7 @@ public sealed class WaterfallRenderer : ShapeRenderer {
       var isTotal = point is ChartTotal;
       double from = isTotal ? 0 : sum, to = isTotal ? sum : sum + point.Y;
       sum = to;
-      var color = !point.Color.IsEmpty ? point.Color : isTotal ? series.EffectiveColor : point.Y >= 0 ? FinancialRenderer.RisingColor : FinancialRenderer.FallingColor;
+      var color = !point.Color.IsEmpty ? point.Color : isTotal ? series.EffectiveColor : FinancialRenderer.TrendColor(series, point.Y >= 0);
       var across = context.XToPixel(context.CategoryOf(series, i));
       int start = context.YToPixel(from, series.YAxisType), end = context.YToPixel(to, series.YAxisType);
       if (double.IsFinite(last))

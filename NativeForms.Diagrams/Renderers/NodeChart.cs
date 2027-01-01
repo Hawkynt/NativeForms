@@ -24,6 +24,9 @@ internal sealed class NodeChart {
   /// <summary>Whether the names of nodes that are no symbols are underlined.</summary>
   public bool Underlined { get; init; }
 
+  /// <summary>The least size of the nodes that are no symbols.</summary>
+  public SizeF Least { get; init; }
+
   /// <summary>The colour of nodes without one of their own; by default their group's.</summary>
   public Func<DiagramNode, Color>? ColorOf { get; init; }
 
@@ -48,7 +51,7 @@ internal sealed class NodeChart {
       if (!symbol)
         text += extra;
       this.Graph.Add(
-          node, node.Id, DiagramShapes.Around(node.Shape, text), node.Position, node.Shape,
+          node, node.Id, DiagramShapes.AtLeast(node.Shape, DiagramShapes.Around(node.Shape, text), this.Least.Width, this.Least.Height), node.Position, node.Shape,
           margin: symbol && _texts[i].Count > 0 ? text.Width + _Beside : 0, lane: laneOf?.Invoke(node) ?? 0);
     }
 

@@ -46,13 +46,16 @@ internal sealed class FrameworkControlsRewriter(SemanticModel model, MigrationRe
   }
 
   private string Name(INamedTypeSymbol type, SyntaxNode node) {
-    var target = FrameworkControlsTable.TypeName(type);
+    var target = node.Parent is ObjectCreationExpressionSyntax or BaseTypeSyntax ? FrameworkControlsTable.OwnTypeName(type) : FrameworkControlsTable.TypeName(type);
     if (_reported.Add(target))
       this.Report(node, type.ToDisplayString(), $"Becomes {target}.", MigrationOutcome.Mapped);
-    if (target.IndexOf('<') is var generic and > 0)
-      return $"{this.Name(target[..generic], node)}<{this.Name(FrameworkControlsTable.TypeName(FrameworkControlsTable.Element(type)!), node)}>";
-    return this.Name(target, node);
+    return this.Name(target, FrameworkControlsTable.Element(type), node);
   }
+
+  /// <summary>A toolkit type that may be generic over the counterpart of an original one.</summary>
+  private string Name(string target, INamedTypeSymbol? element, SyntaxNode node) => target.IndexOf('<') is var generic and > 0
+    ? $"{this.Name(target[..generic], node)}<{this.Name(FrameworkControlsTable.TypeName(element!), node)}>"
+    : this.Name(target, node);
 
   /// <summary>A toolkit type as the file can write it: its simple name where that means nothing else there.</summary>
   private string Name(string target, SyntaxNode node) {
@@ -79,24 +82,32 @@ internal sealed class FrameworkControlsRewriter(SemanticModel model, MigrationRe
     if (this.TypeOf(node) is { } type)
       return ParseName(this.Name(type, node)).WithTriviaFrom(node);
     if (this.MemberOf(node) is not { } member)
-      return base.VisitIdentifierName(node);
+      return (node.Parent is InvocationExpressionSyntax or ArgumentSyntax or EqualsValueClauseSyntax ? this.ListMember(node, null, node) : null) ?? base.VisitIdentifierName(node);
     if (node.Parent is CrefSyntax)
       return this.Member(node, null, member) as IdentifierNameSyntax ?? node;
+    if (node.Parent is NameColonSyntax { Parent: SubpatternSyntax tested } && member is { Name: "Element", ContainingType.Name: "DiagramElementEventArgs" } && !this.NamesElements(tested.Pattern)) {
+      this.Imports.Add(FrameworkControls.DiagramsCompat);
+      return IdentifierName("Subject").WithTriviaFrom(node);
+    }
+
     if (node.Parent is NameColonSyntax)
       return node.Parent.Parent is SubpatternSyntax && FrameworkControlsTable.Find(member) is var (found, _) ? IdentifierName(found.Path ?? member.Name).WithTriviaFrom(node) : node;
     return this.Member(node, null, member) ?? node;
   }
+
+  public override SyntaxNode? VisitGenericName(GenericNameSyntax node)
+    => node.Parent is InvocationExpressionSyntax && this.ListMember(node, null, node) is { } converted ? converted : base.VisitGenericName(node);
 
   public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node) {
     if (this.TypeOf(node) is { } type)
       return ParseExpression(this.Name(type, node)).WithTriviaFrom(node);
     if (this.MemberOf(node) is { } member && this.Member(node, node.Expression, member) is { } converted)
       return converted;
-    return this.ListMember(node) ?? base.VisitMemberAccessExpression(node);
+    return this.ListMember(node, node.Expression, node.Name) ?? base.VisitMemberAccessExpression(node);
   }
 
   public override SyntaxNode? VisitMemberBindingExpression(MemberBindingExpressionSyntax node) {
-    if (this.MemberOf(node) is not { } member || FrameworkControlsTable.Find(member) is not var (found, import))
+    if (this.MemberOf(node) is not { } member || this.Find(member, node) is not var (found, import))
       return base.VisitMemberBindingExpression(node);
     if (import is not null)
       this.Imports.Add(import);
@@ -117,6 +128,40 @@ internal sealed class FrameworkControlsRewriter(SemanticModel model, MigrationRe
 
   private void Renamed(SyntaxNode node, ISymbol member, string path) => this.Report(node, $"{member.ContainingType.Name}.{member.Name}", $"Becomes {path}.");
 
+  /// <summary>What becomes of a member where it is read; see <see cref="FrameworkControlsTable.Find(ISymbol)"/>.</summary>
+  private (FrameworkMember Member, string? Import)? Find(ISymbol member, ExpressionSyntax node)
+    => member is { Name: "Element", ContainingType.Name: "DiagramElementEventArgs" } && !this.AsksForElement(node) ? (new("Subject"), FrameworkControls.DiagramsCompat) : FrameworkControlsTable.Find(member);
+
+  /// <summary>
+  /// Whether code only wants to know if what was clicked is a certain element of the diagram's data. What else may have been
+  /// clicked, an object a renderer of the application registered, is a no there; anywhere else the code needs that object.
+  /// </summary>
+  private bool AsksForElement(ExpressionSyntax node) {
+    while (node.Parent is ParenthesizedExpressionSyntax || node.Parent is ConditionalAccessExpressionSyntax access && access.WhenNotNull == node)
+      node = (ExpressionSyntax)node.Parent;
+    return node.Parent switch {
+      BinaryExpressionSyntax { RawKind: (int)SyntaxKind.IsExpression or (int)SyntaxKind.AsExpression } b => this.TypeOf(b.Right) is not null,
+      BinaryExpressionSyntax { RawKind: (int)SyntaxKind.EqualsExpression or (int)SyntaxKind.NotEqualsExpression } b => model.GetTypeInfo(b.Left == node ? b.Right : b.Left).Type is { TypeKind: TypeKind.Class } other && IsOriginal(other),
+      CastExpressionSyntax c => this.TypeOf(c.Type) is not null,
+      IsPatternExpressionSyntax p => this.NamesElements(p.Pattern),
+      SwitchExpressionSyntax s => s.Arms.All(a => this.NamesElements(a.Pattern)),
+      SwitchStatementSyntax s => s.Sections.SelectMany(static x => x.Labels).All(l => l is DefaultSwitchLabelSyntax || l is CasePatternSwitchLabelSyntax c && this.NamesElements(c.Pattern) || l is CaseSwitchLabelSyntax v && this.TypeOf(v.Value) is not null),
+      _ => false,
+    };
+  }
+
+  /// <summary>Whether a pattern only accepts elements of the original's data, or everything without giving it a name.</summary>
+  private bool NamesElements(PatternSyntax pattern) => pattern switch {
+    DeclarationPatternSyntax d => this.TypeOf(d.Type) is not null,
+    RecursivePatternSyntax r => r.Type is { } type && this.TypeOf(type) is not null,
+    TypePatternSyntax t => this.TypeOf(t.Type) is not null,
+    ConstantPatternSyntax c => this.TypeOf(c.Expression) is not null,
+    UnaryPatternSyntax u => this.NamesElements(u.Pattern),
+    BinaryPatternSyntax b => this.NamesElements(b.Left) && this.NamesElements(b.Right),
+    ParenthesizedPatternSyntax p => this.NamesElements(p.Pattern),
+    _ => pattern is DiscardPatternSyntax,
+  };
+
   /// <summary>A member of the original as the toolkit has it; <see langword="null"/> where nothing changes.</summary>
   private ExpressionSyntax? Member(ExpressionSyntax node, ExpressionSyntax? receiver, ISymbol member) {
     if (member is IFieldSymbol { ContainingType.TypeKind: TypeKind.Enum } value)
@@ -127,7 +172,7 @@ internal sealed class FrameworkControlsRewriter(SemanticModel model, MigrationRe
       return ParseExpression($"{this.Name(@static[..dot], node)}{@static[dot..]}").WithTriviaFrom(node);
     }
 
-    if (member.IsStatic || FrameworkControlsTable.Find(member) is not var (found, import))
+    if (member.IsStatic || this.Find(member, node) is not var (found, import))
       return null;
 
     var target = receiver is null ? "this" : this.Visit(receiver)!.WithoutTrivia().ToString();
@@ -189,25 +234,48 @@ internal sealed class FrameworkControlsRewriter(SemanticModel model, MigrationRe
   /// <summary>Whether an expression is a <c>List&lt;T&gt;</c> in the original and a collection of another kind in the toolkit.</summary>
   private bool IsOwnList(ExpressionSyntax expression)
     => this.MemberOf(expression) is { } member && FrameworkControlsTable.Find(member) is ({ List: not null }, _)
-      || model.GetTypeInfo(expression).Type is INamedTypeSymbol collection && IsOriginal(collection) && FrameworkControlsTable.Element(collection) is not null && !FrameworkControlsTable.IsList(collection);
+      || Collection(model.GetTypeInfo(expression).Type) is { } collection && !FrameworkControlsTable.IsList(collection);
 
-  /// <summary>A method of <c>List&lt;T&gt;</c> on a collection that is no such list in the toolkit.</summary>
-  private ExpressionSyntax? ListMember(MemberAccessExpressionSyntax node) {
-    if (model.GetSymbolInfo(node).Symbol is not IMethodSymbol { ContainingType: { Name: "List", ContainingNamespace.Name: "Generic" } } method
-        || !this.IsOwnList(node.Expression))
+  /// <summary>The original's collection a type is or derives from, or <see langword="null"/>.</summary>
+  private static INamedTypeSymbol? Collection(ITypeSymbol? type) {
+    for (var t = type as INamedTypeSymbol; t is not null; t = t.BaseType)
+      if (IsOriginal(t))
+        return FrameworkControlsTable.Element(t) is null ? null : t;
+    return null;
+  }
+
+  /// <summary>
+  /// A method of <c>List&lt;T&gt;</c> on a collection that is no such list in the toolkit; without a receiver it is called
+  /// inside a class that derives from the collection.
+  /// </summary>
+  private ExpressionSyntax? ListMember(ExpressionSyntax node, ExpressionSyntax? receiver, SimpleNameSyntax called) {
+    if (model.GetSymbolInfo(node).Symbol is not IMethodSymbol { ContainingType: { Name: "List", ContainingNamespace.Name: "Generic" } list } member)
       return null;
 
-    var target = this.Visit(node.Expression)!.WithoutTrivia();
-    if (method.Name != "Reverse" && !ListMethods.Contains(method.Name))
+    INamedTypeSymbol? own = null;
+    if (receiver is null or BaseExpressionSyntax) {
+      own = Collection(model.GetEnclosingSymbol(node.SpanStart)?.ContainingType);
+      if (own is null || FrameworkControlsTable.IsList(own))
+        return null;
+    } else if (!this.IsOwnList(receiver))
+      return null;
+
+    if (member.Name != "Reverse" && !ListMethods.Contains(member.Name))
       return null;
     this.Imports.Add(FrameworkControls.Lists);
-    var name = method.Name == "Reverse" ? "ReverseItems" : method.Name;
+    var name = member.Name == "Reverse" ? "ReverseItems" : member.Name;
     // Written out, the type arguments of an extension start with the item's.
-    if (node.Name is GenericNameSyntax generic) {
-      var item = method.ContainingType.TypeArguments[0];
+    if (called is GenericNameSyntax generic) {
+      var item = list.TypeArguments[0];
       name += $"<{(item is INamedTypeSymbol type && IsOriginal(type) ? this.Name(type, node) : item.ToMinimalDisplayString(model, node.SpanStart))}, {string.Join(", ", generic.TypeArgumentList.Arguments.Select(a => this.Visit(a)))}>";
     }
 
+    // What the class itself has under the name must not be called for the base's.
+    var target = receiver switch {
+      null => "this",
+      BaseExpressionSyntax => $"(({this.Name(own!, node)})this)",
+      _ => this.Visit(receiver)!.WithoutTrivia().ToString(),
+    };
     return ParseExpression($"{target}.{name}").WithTriviaFrom(node);
   }
 
@@ -327,12 +395,13 @@ internal sealed class FrameworkControlsRewriter(SemanticModel model, MigrationRe
     if (model.GetTypeInfo(node).Type is not INamedTypeSymbol type || !IsOriginal(type))
       return visited;
 
-    if (!FrameworkControlsTable.CanCreate(type)) {
-      this.Report(node, type.ToDisplayString(), "The toolkit creates these itself, as part of a control. Throws until it is replaced: use the control's own, or a List<T>.", MigrationOutcome.NeedsAttention);
-      // As a statement of its own nothing takes the value.
-      var target = node.Parent is ExpressionStatementSyntax ? "_ = " : "";
-      return ParseExpression($"{target}(true ? throw new global::System.NotSupportedException(\"{type.Name}\") : default({this.Name(type, node)}))").WithTriviaFrom(node);
-    }
+    // Any object can be what an element's event is about.
+    if (type.Name == "DiagramElementEventArgs" && visited.ArgumentList is { } about)
+      return ParseExpression($"{this.Name(FrameworkControls.DiagramsCompat + ".FrameworkDiagramEvents", node)}.ElementArgs{about.WithoutTrivia()}").WithTriviaFrom(node);
+
+    // The type the code declares takes the control's own collection too, so a new list is named.
+    if (visited is ImplicitObjectCreationExpressionSyntax { ArgumentList: var given } && FrameworkControlsTable.OwnTypeName(type) is var own && own != FrameworkControlsTable.TypeName(type))
+      return ObjectCreationExpression(ParseTypeName(this.Name(own, FrameworkControlsTable.Element(type)!, node)).WithLeadingTrivia(Space), given, visited.Initializer).WithTriviaFrom(node);
 
     // The third argument of a point names it on the axis; the toolkit's third is what its label says.
     if (type.Name == "ChartPoint" && visited.ArgumentList is { Arguments: { Count: 3 } arguments } list) {
@@ -453,8 +522,7 @@ internal sealed class FrameworkControlsRewriter(SemanticModel model, MigrationRe
   #region Derived controls
 
   /// <summary>
-  /// A class derived from one of the controls: its constructors give it the original's defaults, and an <c>On…</c> method
-  /// the toolkit's control does not have becomes a handler of the event.
+  /// A class derived from one of the controls: its constructors give it the original's defaults.
   /// </summary>
   public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node) {
     var visited = (ClassDeclarationSyntax)base.VisitClassDeclaration(node)!;
@@ -468,12 +536,6 @@ internal sealed class FrameworkControlsRewriter(SemanticModel model, MigrationRe
       statements.AddRange(defaults.Select(d => $"this.{d.Member} = {this.Fill(d.Value, node)};"));
     }
 
-    foreach (var method in node.Members.OfType<MethodDeclarationSyntax>())
-      if (this.RaisedEvent(method) is var (raised, import)) {
-        if (import is not null)
-          this.Imports.Add(import);
-        statements.Add($"this.{raised} += (_, e) => this.{method.Identifier.ValueText}(e);");
-      }
     if (statements.Count == 0)
       return visited;
 
@@ -496,31 +558,6 @@ internal sealed class FrameworkControlsRewriter(SemanticModel model, MigrationRe
       return constructor.WithExpressionBody(null).WithSemicolonToken(default).WithBody(body.WithStatements(body.Statements.InsertRange(0, added)));
     });
   }
-
-  /// <summary>The event an override raises in the original, as the toolkit names it, where the toolkit has no such method.</summary>
-  private (string Path, string? Import)? RaisedEvent(MethodDeclarationSyntax method) {
-    if (model.GetDeclaredSymbol(method)?.OverriddenMethod is not { } overridden || !IsOriginal(overridden) || !overridden.Name.StartsWith("On", StringComparison.Ordinal)
-        || FrameworkControlsTable.Find(overridden) is not null
-        || overridden.ContainingType.GetMembers(overridden.Name[2..]).OfType<IEventSymbol>().FirstOrDefault() is not { } raised || FrameworkControlsTable.Find(raised) is not var (found, import))
-      return null;
-    return (found.Path ?? raised.Name, import);
-  }
-
-  public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node) {
-    if (this.RaisedEvent(node) is null)
-      return base.VisitMethodDeclaration(node);
-
-    // Its base raised the event, which happens before this is called now.
-    var name = node.Identifier.ValueText;
-    var calls = node.DescendantNodes().OfType<ExpressionStatementSyntax>().Where(s => s.Parent is BlockSyntax && s.Expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax, Name.Identifier.ValueText: var called } } && called == name).ToHashSet();
-    _raising.UnionWith(calls);
-    var visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
-    return visited.WithModifiers(TokenList(visited.Modifiers.Select(static m => m.IsKind(SyntaxKind.OverrideKeyword) ? Token(SyntaxKind.VirtualKeyword).WithTriviaFrom(m) : m)));
-  }
-
-  private readonly HashSet<ExpressionStatementSyntax> _raising = [];
-
-  public override SyntaxNode? Visit(SyntaxNode? node) => node is ExpressionStatementSyntax statement && _raising.Contains(statement) ? null : base.Visit(node);
 
   #endregion
 

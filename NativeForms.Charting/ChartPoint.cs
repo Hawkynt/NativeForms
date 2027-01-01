@@ -195,13 +195,16 @@ public partial class ChartPoint : ChartElement {
 /// or to items through selectors (<see cref="DataBind{T}(IEnumerable{T}, Func{T, double}, Func{T, double})"/>).
 /// Nothing reads members by name, so it is trim- and NativeAOT-safe.
 /// </summary>
-public sealed partial class ChartPointCollection : ChartElementCollection<ChartPoint> {
-  private readonly ChartSeries _series;
+public partial class ChartPointCollection : ChartElementCollection<ChartPoint> {
+  private readonly ChartSeries? _series;
 
   internal ChartPointCollection(ChartSeries owner) : base(owner) => _series = owner;
 
   /// <summary>Takes what the values are from the first one that tells, unless the application said it.</summary>
   private void Note(object? x, object? y) {
+    if (_series is null)
+      return; // a list of the application's own
+
     if (_series.XValueType == ChartValueType.Auto && x is DateTime or DateTimeOffset or TimeSpan)
       _series.XValueType = TypeOf(x);
     if (_series.YValueType == ChartValueType.Auto && y is DateTime or DateTimeOffset or TimeSpan)
@@ -331,7 +334,7 @@ public sealed partial class ChartPointCollection : ChartElementCollection<ChartP
 
   private void Replace(IEnumerable<ChartPoint> points) {
     foreach (var p in this.Items)
-      p.Parent = null;
+      this.Release(p);
     this.Items.Clear();
     this.AddRange(points);
   }

@@ -65,12 +65,18 @@ public sealed class TreemapRenderer : TreeRenderer {
     var chart = context.Chart!;
     if (node.Parent is not null) {
       var box = Snap(x, y, width, height);
+      var space = context.Series[0].OptionsOrDefault.CellGap;
+      if (space > 0) {
+        space = context.Scale(space);
+        box = new(box.X + space / 2, box.Y + space / 2, box.Width - space, box.Height - space);
+      }
+
       if (box.Width < 1 || box.Height < 1)
         return;
 
       var leaf = node.Children.Count == 0;
       var fill = leaf ? node.Color : Mix(chart.BackColor, node.Color, 0.35);
-      shapes.Rectangle(node.Series, node.Point, box, fill, chart.BackColor);
+      shapes.Rectangle(node.Series, node.Point, box, fill, space < 0 ? chart.BackColor : default);
       var font = context.Series[node.Series].Geometry.LabelFont;
       var text = TextOf(context, node);
       var size = context.MeasureText(text, font);

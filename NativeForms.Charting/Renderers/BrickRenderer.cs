@@ -79,7 +79,7 @@ public sealed class BrickRenderer : ShapeRenderer {
     for (var k = 0; k < count; ++k) {
       var (from, to, point) = PriceMoves.At(shapes, k);
       var rising = to >= from;
-      var color = rising ? FinancialRenderer.RisingColor : FinancialRenderer.FallingColor;
+      var color = FinancialRenderer.TrendColor(series, rising);
       var x = context.XToPixel(k);
       if (this.ChartType == ChartType.Renko) {
         // A falling brick is hollow: the way shows without the colour.
