@@ -2757,7 +2757,8 @@ strategy (may differ per platform; note exceptions inline).
   - [ ] Chart formulas (#1098): financial formulas, hypothesis tests and distributions, points as a `DataSet`
   - [x] Charts as files (#1098): `Chart.Serializer` saves, loads and resets a chart as the XML of DataVisualization, whole, only the
     data or the look, or by lists of names; `Chart.LoadTemplate` reads its templates. Every setting of every chart
-    element is in the tables, which a test compares with the public properties (`ChartSerializerTests`)
+    element is in the tables, which a test compares with the public properties, and every
+    `SeriesChartType` loads (`ChartSerializerTests`)
   - [ ] Annotations: typing into a text (#1098)
   - [x] Range columns and range bars (#1098): bars from one value to another, with the widths, shades and places of columns;
     series behind each other keep a width of their own (`RangeBarChartTests`)

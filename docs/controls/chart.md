@@ -391,6 +391,7 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | `ErrorBarType=StandardError(2)` | `Options.ErrorBarType` and `ErrorBarAmount`. The standard error is worked out as there, from the squares of the values and not of their distances from the mean |
 | `PrintingManager` | `ChartPrinting` |
 | `ChartSerializer.Format` | Left out: files are always XML |
+| Areas, bubbles, funnels, pyramids and price charts loaded from a file | Every type loads, in the look of this toolkit: what the importer writes per type (`SolidFill`, `StageLayout`, `LabelPrice`, `UsedHighValue`, `UsedLowValue`) is in no file of DataVisualization; set it after loading |
 | `SaveImage(stream, ImageFormat)` | `SaveImage(stream, (picture, stream) => …)` with an encoder of the caller's |
 | `ChartImageFormat.EmfPlus`, `EmfDual` | `Emf`, which every reader of metafiles knows |
 | `AllowTextEditing` of annotations | Not available yet |

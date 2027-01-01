@@ -212,6 +212,63 @@ internal sealed class ChartSerializerTests {
     Assert.That((sales.Color, sales.Points.Count, sales.ChartType), Is.EqualTo((Color.Red, 2, ChartType.Line)));
   }
 
+  // SeriesChartType of DataVisualization, every member; the fast ones are written as what they are drawn as.
+  [TestCase("Point", ChartType.Scatter)]
+  [TestCase("FastPoint", ChartType.Scatter, "Point")]
+  [TestCase("Bubble", ChartType.Bubble)]
+  [TestCase("Line", ChartType.Line)]
+  [TestCase("Spline", ChartType.Spline)]
+  [TestCase("StepLine", ChartType.Step)]
+  [TestCase("FastLine", ChartType.Line, "Line")]
+  [TestCase("Bar", ChartType.Bar)]
+  [TestCase("StackedBar", ChartType.StackedBar)]
+  [TestCase("StackedBar100", ChartType.StackedBar100)]
+  [TestCase("Column", ChartType.Column)]
+  [TestCase("StackedColumn", ChartType.StackedColumn)]
+  [TestCase("StackedColumn100", ChartType.StackedColumn100)]
+  [TestCase("Area", ChartType.Area)]
+  [TestCase("SplineArea", ChartType.SplineArea)]
+  [TestCase("StackedArea", ChartType.StackedArea)]
+  [TestCase("StackedArea100", ChartType.StackedArea100)]
+  [TestCase("Pie", ChartType.Pie)]
+  [TestCase("Doughnut", ChartType.Donut)]
+  [TestCase("Stock", ChartType.OHLC)]
+  [TestCase("Candlestick", ChartType.Candlestick)]
+  [TestCase("Range", ChartType.RangeArea)]
+  [TestCase("SplineRange", ChartType.SplineRange)]
+  [TestCase("RangeBar", ChartType.RangeBar)]
+  [TestCase("RangeColumn", ChartType.RangeColumn)]
+  [TestCase("Radar", ChartType.Radar)]
+  [TestCase("Polar", ChartType.Polar)]
+  [TestCase("ErrorBar", ChartType.ErrorBar)]
+  [TestCase("BoxPlot", ChartType.BoxPlot)]
+  [TestCase("Renko", ChartType.Renko)]
+  [TestCase("ThreeLineBreak", ChartType.ThreeLineBreak)]
+  [TestCase("Kagi", ChartType.Kagi)]
+  [TestCase("PointAndFigure", ChartType.PointFigure)]
+  [TestCase("Funnel", ChartType.Funnel)]
+  [TestCase("Pyramid", ChartType.Pyramid)]
+  public void Given_AnyTypeOfDataVisualization_When_LoadedAndSaved_Then_ItKeepsItsTypeAndName(string name, ChartType type, string? written = null) {
+    var chart = Load($"""<Chart><Series><Series Name="S" ChartType="{name}" /></Series></Chart>""");
+
+    Assert.That(chart.Series["S"].ChartType, Is.EqualTo(type));
+    Assert.That(Save(chart), type == ChartType.Column ? Does.Not.Contain("ChartType") : Does.Contain($"ChartType=\"{written ?? name}\""), "columns are the default, which a file leaves out");
+    Assert.That(Load(Save(chart)).Series["S"].ChartType, Is.EqualTo(type));
+  }
+
+  [Test]
+  public void Given_AFileWithSettingsOfErrorBars_When_Loaded_Then_TheyAreTheOptionsOfTheSeries() {
+    var options = Load("""
+      <Chart><Series>
+        <Series Name="S" ChartType="Column" />
+        <Series Name="E" ChartType="ErrorBar" CustomProperties="ErrorBarSeries=S:Y1, ErrorBarType=StandardError(2), ErrorBarStyle=UpperError" />
+      </Series></Chart>
+      """).Series["E"].Options;
+
+    Assert.That((options.ErrorBarSeries, options.ErrorBarType, options.ErrorBarAmount, options.ErrorBarStyle),
+      Is.EqualTo(("S:Y1", (ChartErrorBarType?)ChartErrorBarType.StandardError, 2d, ChartErrorBarStyle.UpperError)));
+  }
+
   [TestCase("""<Chart Mystery="1" />""", "Chart.Mystery")]
   [TestCase("""<Chart><Mystery /></Chart>""", "Chart.Mystery")]
   [TestCase("""<Chart Palette="Mystery" />""", "Chart.Palette")]
