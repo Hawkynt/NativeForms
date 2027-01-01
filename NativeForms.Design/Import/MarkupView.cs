@@ -13,10 +13,11 @@ namespace Hawkynt.NativeForms.Design;
 /// <param name="path">The view's path for the report.</param>
 /// <param name="report">Takes what was converted, and what was not.</param>
 /// <param name="dialect">The dialect the project uses; without one the view decides.</param>
-internal sealed class MarkupView(string path, MigrationReport report, XamlDialect? dialect = null) {
+/// <param name="resources">The project's resources; without them the view only has its own.</param>
+internal sealed partial class MarkupView(string path, MigrationReport report, XamlDialect? dialect = null, XamlResources? resources = null) {
   private readonly StringBuilder _fields = new();
   private readonly StringBuilder _body = new();
-  private readonly HashSet<string> _names = new(StringComparer.Ordinal) { "InitializeComponent", "Controls", "Text", "Name", "Size", "ClientSize" };
+  private readonly HashSet<string> _names = new(StringComparer.Ordinal) { "InitializeComponent", "Controls", "Text", "Name", "Size", "ClientSize", ApplyTheme, "LeaveTheme" };
   internal readonly List<(int Line, string Target, string Event, string Method)> Events = [];
   internal readonly List<(string Button, MarkupView Destination)> Links = [];
   private readonly List<ViewElement> _converted = [];
@@ -25,7 +26,10 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
   private readonly MigrationReport _model = new();
   private bool _hasApart;
   private string? _hostedPage;
+  private XamlResources? _own;
   internal bool IsWpf { get; private set; }
+  /// <summary>Whether it is a dictionary of resources, and at which line.</summary>
+  internal int? Dictionary { get; private set; }
   internal bool NavigationHost { get; private set; }
   internal string Path => path;
 
@@ -63,17 +67,25 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
     this.Emit($"this.{(this.UserControl ? "Size" : "ClientSize")} = new Size({width}, {height});");
     this.Emit($"this.Text = {Quote(root.Get("Title") ?? name)};");
     _converted.Add(root);
-    var children = this.Children(root).ToList();
+    this.Paint(root, "this", "Form", "");
+    if (root.Get("Grid.IsSharedSizeScope") == "True")
+      this.Emit("this.IsSharedSizeScope = true;");
+    var children = this.Children(root, "this").ToList();
     if (children.Count == 1)
       _hostedPage = children[0].Kind;
     if (this.Web || children.Count > 1)
       children = [new AddedElement("StackPanel", root.Line, children)];
     foreach (var child in children)
       this.Add(child, "this", "Form", width, height, 0);
+    this.EmitPopups();
+    if (this.IsWpf)
+      this.Hook(root, "Loaded", "this", "Load");
     foreach (var element in _converted)
       element.Review(this);
     foreach (var item in _model.Items)
       report.Add(item);
+    if (resources is null)
+      _own?.Finish(this.IsWpf);
     return true;
   }
 
@@ -112,22 +124,27 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
     partial class {{this.ClassName}} {
     {{_fields}}
       private void InitializeComponent() {
-    {{_body}}{{string.Concat(hooks.Select(h => "    " + h + "\n"))}}  }
-    }
+    {{_body}}{{this.FollowTheme}}{{string.Concat(hooks.Select(h => "    " + h + "\n"))}}  }
+    {{this.ThemeMethods}}}
     """;
 
   /// <summary>Reads a XAML file; <see langword="null"/> when it is no view, which the report then says.</summary>
   private XamlViewElement? Xaml(string file) {
     var document = XamlDocument.Read(new StringReader(SourceEncoding.Decode(File.ReadAllBytes(file), 1252, xml: true).Text), path, _model, dialect);
     this.IsWpf = document.Dialect == XamlDialect.Wpf;
+    this.Arranges = this.IsWpf || document.Dialect == XamlDialect.WinUI;
     var isView = document.Root?.Type.Name is "Window" or "Page" or "ContentPage" or "ContentView" or "UserControl" or "NavigationWindow" or "FlyoutPage" or "TabbedPage";
+    if (document.Root is { Type.Name: "ResourceDictionary" } dictionary) {
+      this.Dictionary = dictionary.Position.Line;
+      return null;
+    }
     if (document.Root is { } root && !isView) {
       this.Record(root.Position.Line, root.Type.Name, "Kept as original markup. Review application startup, resources and navigation separately.");
       return null;
     }
 
     if (document.Root is not null)
-      return new(document, document.Root);
+      return new(document, document.Root, _own = resources ?? new(static _ => null, "", "", report, document.Dialect), _own.Application);
 
     this.Unreadable = _model.Items[0];
     report.Add(this.Unreadable);
@@ -201,9 +218,11 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
     }
   }
 
-  private IEnumerable<ViewElement> Children(ViewElement element) {
+  private IEnumerable<ViewElement> Children(ViewElement element, string? parent = null) {
     foreach (var child in element.Children)
-      if (child.Kind == "BoxView" && child.Number("HeightRequest", 10) <= 2)
+      if (this.CollectPopup(child, parent))
+        continue;
+      else if (child.Kind == "BoxView" && child.Number("HeightRequest", 10) <= 2)
         this.Record(child.Line, "BoxView", "Omitted a decorative separator.", MigrationOutcome.Adjusted);
       else if (child.Kind is "ResourceDictionary" or "Style" or "DataTemplate" or "ControlTemplate")
         this.Record(child.Line, child.Kind, "Review this property or template in the original view.");
@@ -228,7 +247,9 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
     }
   }
 
-  private void Add(ViewElement element, string parent, string container, int availableWidth, int availableHeight, int index) {
+  private string Add(ViewElement element, string? parent, string container, int availableWidth, int availableHeight, int index, Room room = default) {
+    if (this.Arranges && this.Wrapped(element, container, room, availableWidth, availableHeight) is { } wrapped)
+      element = wrapped;
     var kind = element.Kind;
     this.NavigationHost |= kind == "NavigationView";
     var type = this.IsWpf ? WpfMapping.Default.Find(kind) is { Kind: WpfElementKind.Control } known ? known.Target : "" : kind switch {
@@ -238,51 +259,51 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
       "Picker" => "ComboBox", "CollectionView" => "ListBox", "GridView" => "DataGridView",
       "StackLayout" or "HorizontalStackLayout" or "VerticalStackLayout" or "FlexLayout" => "FlowLayoutPanel",
       "AbsoluteLayout" or "ScrollView" or "Frame" or "ContentView" or "Panel" => "Panel",
+      "StackPanel" when !this.Arranges => "FlowLayoutPanel",
       // The other names WPF has too.
       _ => WpfMapping.Default.Find(kind) is { Kind: WpfElementKind.Control } shared ? shared.Target : "",
     };
     var fallback = type.Length == 0;
     if (fallback)
       type = "Panel";
-    var sourceName = element.Get("Name") ?? element.Get("ID");
-    var name = sourceName;
-    if (string.IsNullOrEmpty(name) || !CodeNames.IsValid(name) || CodeNames.Escape(name) != name || !_names.Add(name)) {
-      var prefix = char.ToLowerInvariant(type[0]) + type[1..];
-      for (var n = 1; !_names.Add(name = prefix + n.ToString(CultureInfo.InvariantCulture)); ++n) { }
-    }
+    type = Chosen(element, type);
+    var name = this.Declare(element, type);
     var target = "this." + name;
     this.Record(element.Line, name, $"{kind} → {type}{(fallback && this.IsWpf && WpfMapping.Default.WhyNot(kind) is { } why ? ". " + why : "")}", fallback ? MigrationOutcome.Fallback : MigrationOutcome.Mapped);
     _converted.Add(element);
-    _fields.AppendLine($"  private Hawkynt.NativeForms.{type} {name};");
-    this.Emit($"{target} = new Hawkynt.NativeForms.{type}();");
-    this.Emit($"{target}.Name = {Quote(name)};");
     // The text of a caption is no child.
     var caption = type switch {
       "TextBox" => element.Caption("Text", "Value"),
       "Label" or "Button" or "CheckBox" or "RadioButton" => element.Caption("Text", "Content", "Header", "Value"),
       "GroupBox" => element.Get("Header"),
+      "Expander" => element.Get("Header") ?? element.Part("Header")?.Caption(),
       _ => null,
     };
-    var children = this.Children(element).ToList();
+    var children = this.Children(element, target).ToList();
     if (kind == "Grid")
       this.GroupOverlappingLabels(children);
-    var horizontal = kind == "HorizontalStackLayout" || type == "FlowLayoutPanel" && element.Get("Orientation") == "Horizontal";
-    var nested = type is "Panel" or "GroupBox" or "FlowLayoutPanel" or "TableLayoutPanel";
-    var height = Math.Clamp(element.Number("Height", element.Number("HeightRequest", nested ? Math.Max(48, children.Count * 42) : 32)), 1, 32000);
-    var width = Math.Clamp(element.Number("Width", element.Number("WidthRequest", container == "Horizontal" ? 120 : availableWidth - 12)), 1, 32000);
-    if (this.Web && type == "Label" && caption?.Length > 60) {
-      this.Emit($"{target}.UseNativeWidget = false;");
-      height = Math.Max(height, 22 * Math.Min(100, 1 + caption.Length / Math.Max(1, width / 9)));
+    var horizontal = kind == "HorizontalStackLayout" || type == "FlowLayoutPanel" && (element.Get("Orientation") ?? (kind is "WrapPanel" or "ToolBarTray" && this.Arranges ? "Horizontal" : null)) == "Horizontal";
+    var nested = type is "Panel" or "GroupBox" or "FlowLayoutPanel" or "TableLayoutPanel" or "Expander" or "Viewbox";
+    int width, height;
+    if (this.Arranges)
+      (width, height) = this.Arrange(element, target, type, nested, parent ?? "", container, caption, availableWidth, availableHeight, index, room);
+    else {
+      height = Math.Clamp(element.Number("Height", element.Number("HeightRequest", nested ? Math.Max(48, children.Count * 42) : 32)), 1, 32000);
+      width = Math.Clamp(element.Number("Width", element.Number("WidthRequest", container == "Horizontal" ? 120 : availableWidth - 12)), 1, 32000);
+      if (this.Web && type == "Label" && caption?.Length > 60) {
+        this.Emit($"{target}.UseNativeWidget = false;");
+        height = Math.Max(height, 22 * Math.Min(100, 1 + caption.Length / Math.Max(1, width / 9)));
+      }
+      if (container is "Form" or "TableLayoutPanel" or "Fill") {
+        height = availableHeight;
+        width = availableWidth;
+        this.Emit($"{target}.Dock = DockStyle.Fill;");
+      }
+      var x = element.Number("Canvas.Left");
+      var y = element.Number("Canvas.Top", container == "Panel" ? index * 36 : 0);
+      this.Emit($"{target}.Location = new Point({x}, {y});");
+      this.Emit($"{target}.Size = new Size({width}, {height});");
     }
-    if (container is "Form" or "TableLayoutPanel" or "Fill") {
-      height = availableHeight;
-      width = availableWidth;
-      this.Emit($"{target}.Dock = DockStyle.Fill;");
-    }
-    var x = element.Number("Canvas.Left");
-    var y = element.Number("Canvas.Top", container == "Panel" ? index * 36 : 0);
-    this.Emit($"{target}.Location = new Point({x}, {y});");
-    this.Emit($"{target}.Size = new Size({width}, {height});");
     if (type == "Label") {
       var horizontalText = (element.Get("HorizontalTextAlignment") ?? element.Get("TextAlignment") ?? element.Get("HorizontalAlignment")) switch {
         "Center" => "Center", "Right" or "End" => "Right", _ => "Left",
@@ -305,7 +326,8 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
       var style = (bold, italic) switch { (true, true) => "Bold | Hawkynt.NativeForms.Drawing.FontStyle.Italic", (_, true) => "Italic", (true, _) => "Bold", _ => "Regular" };
       this.Emit(FormattableString.Invariant($"{target}.Font = new Hawkynt.NativeForms.Drawing.Font(\"Segoe UI\", {size}F, Hawkynt.NativeForms.Drawing.FontStyle.{style});"));
     }
-    foreach (var side in new[] { "Padding", "Margin" })
+    this.Paint(element, target, type, parent ?? "");
+    foreach (var side in this.Arranges ? [] : new[] { "Padding", "Margin" })
       if (element.Spacing(side) is { } space) {
         var numbers = new[] { space.Left, space.Top, space.Right, space.Bottom }.Select(v => (int)Math.Round(v)).ToArray();
         this.Emit($"{target}.{side} = new Padding({(numbers.Distinct().Count() == 1 ? numbers[0].ToString(CultureInfo.InvariantCulture) : string.Join(", ", numbers))});");
@@ -313,7 +335,8 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
 
     if (caption is { Length: > 0 } && kind != "PasswordBox") {
       if (type != "TextBox")
-        caption = caption.Replace("&", "&&", StringComparison.Ordinal);
+        caption = type == "Expander" ? AccessKey(caption, false).Replace("&&", "&", StringComparison.Ordinal)
+          : this.IsWpf && kind != "TextBlock" ? AccessKey(caption) : caption.Replace("&", "&&", StringComparison.Ordinal);
       this.Emit($"{target}.Text = {Quote(caption)};");
     }
     if (element.Get("IsEnabled") is "False" or "false" || element.Get("Enabled") is "False" or "false")
@@ -344,14 +367,29 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
           break;
         }
 
-    this.Emit($"{parent}.Controls.Add({target});");
-    if (container == "TableLayoutPanel") {
+    this.Details(element, kind, type, target);
+    this.Common(element, kind, type, target);
+
+    // What a canvas places from its right or bottom edge needs the size it has before it is laid out itself.
+    var joins = parent is null ? null : $"{parent}.Controls.Add({target});";
+    if (this.Arranges && kind == "Canvas") {
+      // The last one added is on top.
+      children = [.. children.OrderBy(static c => c.Number("Panel.ZIndex", c.Number("Canvas.ZIndex")))];
+      for (var i = 0; i < children.Count; ++i)
+        this.Add(children[i], target, "Canvas", width, height, i, new(true, true));
+      if (joins is not null)
+        this.Emit(joins);
+    } else if (joins is not null)
+      this.Emit(joins);
+    if (parent is not null && container is "TableLayoutPanel" or "Table") {
       var (col, row) = (Math.Clamp(element.Cell.Column, 0, 255), Math.Clamp(element.Cell.Row, 0, 255));
       this.Emit($"{parent}.SetCellPosition({target}, {col}, {row});");
       foreach (var (axis, span) in new[] { ("Column", element.Cell.ColumnSpan), ("Row", element.Cell.RowSpan) })
         if (span is > 1 and <= 256)
           this.Emit($"{parent}.Set{axis}Span({target}, {span});");
     }
+    if (this.Parts(element, type, target, children, width, height))
+      return target;
     if (type is "ComboBox" or "ListBox") {
       foreach (var child in children) {
         var value = child.Caption("Content", "Text");
@@ -366,12 +404,20 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
       }
       if (element.Number("SelectedIndex", -1) is >= 0 and var selected && selected < children.Count)
         this.Emit($"{target}.SelectedIndex = {selected};");
-      return;
+      return target;
     }
     if (!nested) {
+      if (kind == "Separator")
+        return target;
       if (children.Count > 0 || type is "DataGridView" or "PictureBox")
         this.Record(element.Line, name, "Connect the original data, image or nested content.");
-      return;
+      return target;
+    }
+
+    if (this.Arranges) {
+      if (kind != "Canvas")
+        this.Fill(element, target, type, children, horizontal, width, height, room, container);
+      return target;
     }
 
     var layout = children.Count == 1 && kind != "Canvas" ? "Fill" : "Panel";
@@ -389,13 +435,14 @@ internal sealed class MarkupView(string path, MigrationReport report, XamlDialec
 
     for (var i = 0; i < children.Count; ++i)
       this.Add(children[i], target, layout, Math.Max(width, 1), Math.Max(height, 1), i);
+    return target;
 
     int Axis(string axis) {
       var specs = element.Tracks(axis);
       var count = Math.Clamp(Math.Max(specs.Count, children.Select(c => axis == "Row" ? c.Cell.Row + c.Cell.RowSpan : c.Cell.Column + c.Cell.ColumnSpan).DefaultIfEmpty(1).Max()), 1, 256);
       this.Emit($"{target}.{axis}Count = {count};");
       for (var i = 0; i < count; ++i) {
-        var spec = i < specs.Count ? specs[i] : new(1, XamlGridUnit.Star);
+        var spec = i < specs.Count ? specs[i].Length : new(1, XamlGridUnit.Star);
         var mode = spec.Unit switch { XamlGridUnit.Auto => "AutoSize", XamlGridUnit.Star => "Percent", _ => "Absolute" };
         this.Emit(FormattableString.Invariant($"{target}.{axis}Styles.Add(new {axis}Style(SizeType.{mode}, {(float)(double.IsFinite(spec.Value) ? Math.Clamp(spec.Value, 0, 32000) : 1)}F));"));
       }

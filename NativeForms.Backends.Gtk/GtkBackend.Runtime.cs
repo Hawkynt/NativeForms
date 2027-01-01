@@ -38,7 +38,7 @@ public sealed partial class GtkBackend {
     if (_idleArmed)
       return;
     _idleArmed = true;
-    NativeMethods.g_idle_add_full(GPriorityDefaultIdle, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&OnLoopIdle, 0, 0);
+    NativeMethods.g_idle_add_full(GPriorityDefaultIdle, OnLoopIdlePointer, 0, 0);
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -50,7 +50,7 @@ public sealed partial class GtkBackend {
 
       idle();
       if (_idle is not null)
-        NativeMethods.g_timeout_add_full(GPriorityDefaultIdle, 100, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&OnRearmIdle, 0, 0);
+        NativeMethods.g_timeout_add_full(GPriorityDefaultIdle, 100, OnRearmIdlePointer, 0, 0);
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }

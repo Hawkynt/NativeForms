@@ -39,7 +39,7 @@ internal static partial class NativeMethods {
 
   /// <summary>One page range of a print setting, 0-based and inclusive.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GtkPageRange {
+  internal partial struct GtkPageRange {
     public int Start;
     public int End;
   }

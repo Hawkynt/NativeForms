@@ -23,7 +23,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// no reason to stay put.
 /// </para>
 /// </remarks>
-internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextBoxPeer {
+internal sealed unsafe partial class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextBoxPeer {
   private static readonly nint _ForegroundColour = CocoaRuntime.Constant("NSForegroundColorAttributeName");
   private static readonly nint _Font = CocoaRuntime.Constant("NSFontAttributeName");
   private static readonly nint _Underline = CocoaRuntime.Constant("NSUnderlineStyleAttributeName");
@@ -317,7 +317,7 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
     var length = (int)CocoaRuntime.SendInteger(data, CocoaRuntime.sel_registerName("length"));
     return bytes == 0 || length <= 0
         ? null
-        : System.Text.Encoding.UTF8.GetString(new ReadOnlySpan<byte>((void*)bytes, length));
+        : System.Text.Encoding.UTF8.GetString((byte*)bytes, length);
   }
 
   private static nint EmptyDictionary() => CocoaRuntime.SendToClass("NSDictionary", "dictionary");
@@ -572,7 +572,7 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
 
     var selected = CocoaRuntime.SendRange(this.TextView, CocoaRuntime.sel_registerName("selectedRange"));
     var at = Math.Clamp(selected.Location, 0, length - 1);
-    var style = CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _Paragraph, at, 0);
+    var style = CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _Paragraph, (nint)at, 0);
     if (style == 0)
       return default;
 
@@ -644,7 +644,7 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
       return [];
 
     var selected = CocoaRuntime.SendRange(this.TextView, CocoaRuntime.sel_registerName("selectedRange"));
-    var style = CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _Paragraph, Math.Clamp(selected.Location, 0, length - 1), 0);
+    var style = CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _Paragraph, (nint)Math.Clamp(selected.Location, 0, length - 1), 0);
     var stops = style == 0 ? 0 : CocoaRuntime.SendPointer(style, CocoaRuntime.sel_registerName("tabStops"));
     var count = stops == 0 ? 0 : (int)CocoaRuntime.SendInteger(stops, CocoaRuntime.sel_registerName("count"));
     var tabs = new int[count];

@@ -22,22 +22,71 @@ internal static partial class AxTreeReader {
   public static bool IsTrusted() => AXIsProcessTrusted() != 0;
 
   /// <summary>The tree of the first window of <paramref name="process"/>, or <see langword="null"/> while it has none.</summary>
-  public static AccessibleNode? ReadWindow(int process) {
+  public static AccessibleNode? ReadWindow(int process) => InWindow(process, static window => {
+    var budget = _MaxNodes;
+    return Read(window, ref budget);
+  });
+
+  /// <summary>The text of the element named <paramref name="name"/>.</summary>
+  public static string? ValueOf(int process, string name) => InWindow(process, window => OnNamed(window, name, static found => Text(found, "AXValue")));
+
+  /// <summary>What a client can have the element named <paramref name="name"/> do; null when there is no such element.</summary>
+  public static string[]? ActionsOf(int process, string name) => InWindow(process, window => OnNamed(window, name, static found => {
+    if (AXUIElementCopyActionNames(found, out var names) != 0)
+      return [];
+
+    try {
+      return Enumerable.Range(0, (int)CFArrayGetCount(names)).Select(i => String(CFArrayGetValueAtIndex(names, i)) ?? "?").ToArray();
+    } finally {
+      CFRelease(names);
+    }
+  }));
+
+  /// <summary>Has the element named <paramref name="name"/> do <paramref name="action"/>; 0 when it did, else the <c>AXError</c>, null without such an element.</summary>
+  public static int? Perform(int process, string name, string action) => InWindow(process, window => OnNamed(window, name, found => {
+    var text = CFStringCreateWithCString(0, action, _Utf8);
+    try {
+      return (int?)AXUIElementPerformAction(found, text);
+    } finally {
+      CFRelease(text);
+    }
+  }));
+
+  private static T? InWindow<T>(int process, Func<nint, T?> use) {
     var application = AXUIElementCreateApplication(process);
     try {
       var windows = Copy(application, "AXWindows");
       if (windows == 0)
-        return null;
+        return default;
 
       try {
-        var budget = _MaxNodes;
-        return CFArrayGetCount(windows) > 0 ? Read(CFArrayGetValueAtIndex(windows, 0), ref budget) : null;
+        return CFArrayGetCount(windows) > 0 ? use(CFArrayGetValueAtIndex(windows, 0)) : default;
       } finally {
         CFRelease(windows);
       }
     } finally {
       CFRelease(application);
     }
+  }
+
+  /// <summary>Calls <paramref name="use"/> with the first element of that name, in document order.</summary>
+  private static T? OnNamed<T>(nint element, string name, Func<nint, T?> use) {
+    if (Text(element, "AXTitle") == name || Text(element, "AXDescription") == name)
+      return use(element);
+
+    var list = Copy(element, "AXChildren");
+    if (list == 0)
+      return default;
+
+    try {
+      for (nint i = 0, count = CFArrayGetCount(list); i < count; ++i)
+        if (OnNamed(CFArrayGetValueAtIndex(list, i), name, use) is { } result)
+          return result;
+    } finally {
+      CFRelease(list);
+    }
+
+    return default;
   }
 
   private static AccessibleNode Read(nint element, ref int budget) {
@@ -63,6 +112,9 @@ internal static partial class AxTreeReader {
           states.Add("mixed");
           break;
       }
+
+    if (role is "AXSlider" or "AXPopUpButton" or "AXComboBox" && (Text(element, "AXValue") ?? Number(element, "AXValue")?.ToString()) is { Length: > 0 } value)
+      states.Add("value " + value);
 
     if (Number(element, "AXExpanded") is { } expanded)
       states.Add(expanded != 0 ? "expanded" : "collapsed");
@@ -94,14 +146,18 @@ internal static partial class AxTreeReader {
       return null;
 
     try {
-      if (CFGetTypeID(value) != CFStringGetTypeID())
-        return null;
-
-      var buffer = new byte[CFStringGetLength(value) * 4 + 1];
-      return CFStringGetCString(value, buffer, buffer.Length, _Utf8) == 0 ? null : System.Text.Encoding.UTF8.GetString(buffer, 0, Array.IndexOf(buffer, (byte)0));
+      return String(value);
     } finally {
       CFRelease(value);
     }
+  }
+
+  private static string? String(nint value) {
+    if (CFGetTypeID(value) != CFStringGetTypeID())
+      return null;
+
+    var buffer = new byte[CFStringGetLength(value) * 4 + 1];
+    return CFStringGetCString(value, buffer, buffer.Length, _Utf8) == 0 ? null : System.Text.Encoding.UTF8.GetString(buffer, 0, Array.IndexOf(buffer, (byte)0));
   }
 
   private static long? Number(nint element, string attribute) {
@@ -138,6 +194,12 @@ internal static partial class AxTreeReader {
 
   [LibraryImport(_Services)]
   private static partial int AXUIElementCopyAttributeValue(nint element, nint attribute, out nint value);
+
+  [LibraryImport(_Services)]
+  private static partial int AXUIElementCopyActionNames(nint element, out nint names);
+
+  [LibraryImport(_Services)]
+  private static partial int AXUIElementPerformAction(nint element, nint action);
 
   [LibraryImport(_Foundation)]
   private static partial void CFRelease(nint instance);

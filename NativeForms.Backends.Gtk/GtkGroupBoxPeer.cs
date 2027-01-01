@@ -15,7 +15,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// reserves for the border and label, and the same layout would sit differently on the two rendering
 /// paths.
 /// </remarks>
-internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
+internal sealed partial class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
   private nint _frame;
   private List<GtkControlPeer>? _children;
   private Size _size;
@@ -30,6 +30,9 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
     NativeMethods.gtk_widget_show(_frame);
     return fixedContainer;
   }
+
+  /// <inheritdoc />
+  private protected override void ApplyThemeClass(string? old, string? name) => GtkWidgetTheme.Apply(_frame, old, name);
 
   /// <inheritdoc />
   protected override void ApplyText(string text) {

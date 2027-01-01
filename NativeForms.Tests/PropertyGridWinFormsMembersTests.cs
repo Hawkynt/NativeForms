@@ -1,7 +1,9 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
+#if !NETFRAMEWORK // there for every file
 using Font = Hawkynt.NativeForms.Drawing.Font;
+#endif
 
 namespace Hawkynt.NativeForms.Tests;
 
@@ -10,7 +12,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// selected objects and the selection events.
 /// </summary>
 [TestFixture]
-internal sealed class PropertyGridWinFormsMembersTests {
+internal sealed partial class PropertyGridWinFormsMembersTests {
   // The headless theme: rows are 22 px, a text line 16 px. With the toolbar, rows start at 26 (a 22 px
   // button and 2 px around it); with large buttons at 42. In the 300 px grid the description strip
   // takes the bottom 54 px (a name and two description lines plus 3 px above and below) from y = 246,
@@ -323,7 +325,7 @@ internal sealed class PropertyGridWinFormsMembersTests {
 
   // --- Glyphs -----------------------------------------------------------------------------------
 
-  private sealed class ThemedSurface(RecordingGraphics inner) : IGraphics {
+  private sealed partial class ThemedSurface(RecordingGraphics inner) : IGraphics {
     public int Parts;
     public void FillRectangle(Color color, Rectangle bounds) => inner.FillRectangle(color, bounds);
     public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1) => inner.DrawRectangle(color, bounds, thickness);

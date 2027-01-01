@@ -4,7 +4,7 @@ using Hawkynt.NativeForms.Demo;
 namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
-/// #1165: which of a container's overlapping children covers the others, read off the picture of a real window on each
+/// #1165, #1174: which of a container's overlapping children covers the others, read off the picture of a real window on each
 /// platform. The gallery takes it (<c>--sibling-order</c>, <see cref="SiblingOrder"/>), as AppKit needs the main thread.
 /// </summary>
 [TestFixture]
@@ -15,16 +15,12 @@ public sealed class SiblingOrderTests {
   [Test]
   public void Given_the_child_order_of_Windows_Forms_then_the_first_child_is_on_top(
       [ValueSource(typeof(SiblingOrder), nameof(SiblingOrder.Containers))] string container)
-      => Assert.That(Run(container, ContainerChildOrder.WindowsForms), Is.EqualTo("added: red red button\nraised: blue red magenta\n"));
+      => Assert.That(Run(container, ContainerChildOrder.WindowsForms), Is.EqualTo("added: red red button\nraised: blue red magenta\nchanged: green green magenta\n"));
 
   [Test]
   public void Given_no_child_order_then_the_last_child_is_on_top(
-      [ValueSource(typeof(SiblingOrder), nameof(SiblingOrder.Containers))] string container) {
-    if (OperatingSystem.IsWindows())
-      Assert.Ignore("Windows keeps the first window on top there (#1174).");
-
-    Assert.That(Run(container, ContainerChildOrder.LastOnTop), Is.EqualTo("added: blue green magenta\nraised: red red button\n"));
-  }
+      [ValueSource(typeof(SiblingOrder), nameof(SiblingOrder.Containers))] string container)
+      => Assert.That(Run(container, ContainerChildOrder.LastOnTop), Is.EqualTo("added: blue green magenta\nraised: red red button\nchanged: yellow green magenta\n"));
 
   private static string Run(string container, ContainerChildOrder order) {
     if (OperatingSystem.IsLinux() && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")))

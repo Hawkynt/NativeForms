@@ -281,7 +281,7 @@ internal static partial class NativeMethods {
 
 /// <summary>A GDK rectangle — also a widget's <c>GtkAllocation</c>: integer position and size.</summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkRectangle {
+internal partial struct GdkRectangle {
   /// <summary>The x-coordinate of the left edge.</summary>
   public int X;
 
@@ -297,7 +297,7 @@ internal struct GdkRectangle {
 
 /// <summary>The four RGBA components a GDK color carries, each a double in the 0..1 range.</summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkRGBA {
+internal partial struct GdkRGBA {
   /// <summary>Red component (0..1).</summary>
   public double Red;
 
@@ -316,7 +316,7 @@ internal struct GdkRGBA {
 /// press/release. Layout matches the C struct up to <see cref="Button"/> on 64-bit platforms.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkEventButton {
+internal partial struct GdkEventButton {
   /// <summary>The <c>GdkEventType</c> discriminator.</summary>
   public int Type;
 
@@ -356,7 +356,7 @@ internal struct GdkEventButton {
 
 /// <summary>The leading fields of <c>GdkEventMotion</c> — enough to read the pointer position.</summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkEventMotion {
+internal partial struct GdkEventMotion {
   /// <summary>The <c>GdkEventType</c> discriminator.</summary>
   public int Type;
 
@@ -396,7 +396,7 @@ internal struct GdkEventMotion {
 
 /// <summary>The leading fields of <c>GdkEventScroll</c> — enough to read position and direction.</summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkEventScroll {
+internal partial struct GdkEventScroll {
   /// <summary>The <c>GdkEventType</c> discriminator.</summary>
   public int Type;
 
@@ -440,7 +440,7 @@ internal struct GdkEventScroll {
 
 /// <summary>The fields of <c>GdkEventConfigure</c> — a top-level window's new position and size.</summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkEventConfigure {
+internal partial struct GdkEventConfigure {
   /// <summary>The <c>GdkEventType</c> discriminator.</summary>
   public int Type;
 
@@ -465,7 +465,7 @@ internal struct GdkEventConfigure {
 
 /// <summary>The fields of <c>GdkEventWindowState</c> — which <c>GDK_WINDOW_STATE_*</c> bits flipped.</summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkEventWindowState {
+internal partial struct GdkEventWindowState {
   /// <summary>The <c>GdkEventType</c> discriminator.</summary>
   public int Type;
 
@@ -487,7 +487,7 @@ internal struct GdkEventWindowState {
 /// it came from. The trailing <c>is_modifier</c> bit-field is never read, so it is left off.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
-internal struct GdkEventKey {
+internal partial struct GdkEventKey {
   /// <summary>The <c>GdkEventType</c> discriminator.</summary>
   public int Type;
 

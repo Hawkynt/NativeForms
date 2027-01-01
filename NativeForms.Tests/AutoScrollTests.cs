@@ -57,6 +57,30 @@ internal sealed class AutoScrollTests {
     });
   }
 
+  /// <summary>Given an auto-sized child docked to the top, a bar that its content brings or takes away changes its width in the same pass.</summary>
+  [TestCase(false)]
+  [TestCase(true)]
+  public void A_bar_that_comes_or_goes_with_the_content_changes_the_width_of_a_docked_child(bool onForm) {
+    var form = new Form { ClientSize = new(300, 200) };
+    Control host = form;
+    if (onForm)
+      form.AutoScroll = true;
+    else
+      form.Controls.Add(host = new Panel { Dock = DockStyle.Fill, AutoScroll = true });
+    var stack = new Panel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top };
+    var content = new Button { Bounds = new(0, 0, 50, 100) };
+    stack.Controls.Add(content);
+    host.Controls.Add(stack);
+    Realize(form);
+    Assert.That((stack.Width, stack.Height), Is.EqualTo((300, 100)));
+
+    content.Height = 400;
+    Assert.That((stack.Width, stack.Height), Is.EqualTo((300 - _Bar, 400)));
+
+    content.Height = 100;
+    Assert.That((stack.Width, stack.Height), Is.EqualTo((300, 100)));
+  }
+
   /// <summary>Given AutoScrollMinSize = (800, 0) on a 400px wide panel, a horizontal bar appears even when empty.</summary>
   [TestCaseSource(nameof(ScrollingContainers))]
   public void A_minimum_size_wider_than_the_client_shows_a_horizontal_bar_on_an_empty_container(Func<Panel> create) {

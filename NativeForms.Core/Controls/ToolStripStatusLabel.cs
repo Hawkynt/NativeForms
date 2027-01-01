@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="ToolStripLabel"/>, so it can be a link as well, and <see cref="BorderSides"/> frames it
 /// in a <see cref="BorderStyle"/>.
 /// </summary>
-public class ToolStripStatusLabel : ToolStripLabel, IAutomationLiveRegion {
+public partial class ToolStripStatusLabel : ToolStripLabel, IAutomationLiveRegion {
   /// <inheritdoc/>
   private protected override Padding WindowsFormsMargin(bool status) => new(0, 3, 0, 2);
 

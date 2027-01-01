@@ -104,6 +104,7 @@ public sealed partial class DesignDocument {
 
     var existing = this.LiveStatements.LastOrDefault(s => s.Kind == DesignStatementKind.Property && s.Target == component && s.Member == property);
     if (existing is not null) {
+      value = QualifiedLike(existing.Value, value);
       if (existing.Value == value)
         return;
 
@@ -124,6 +125,19 @@ public sealed partial class DesignDocument {
       Renderer = () => $"{this.Access(component, property)} = {statement.Value!.Code};",
     };
     this.InsertInBlock(component, statement);
+  }
+
+  /// <summary>
+  /// <paramref name="value"/> with its type written in full where the value it replaces has it so: the short name means
+  /// something else in this file's namespace (#1200).
+  /// </summary>
+  private static DesignValue QualifiedLike(DesignValue? old, DesignValue value) {
+    if (old?.Code is not { } before || !before.StartsWith("new global::", StringComparison.Ordinal) || !value.Code.StartsWith("new ", StringComparison.Ordinal))
+      return value;
+
+    var type = before[4..before.IndexOfAny(['(', ' ', '{'], 4)];
+    var name = type[(type.LastIndexOf('.') + 1)..];
+    return value.Code.StartsWith($"new {name}(", StringComparison.Ordinal) ? new(value.Kind, "new " + type + value.Code[(4 + name.Length)..]) : value;
   }
 
   /// <summary>Removes a property assignment, so the property goes back to its default.</summary>

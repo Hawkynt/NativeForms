@@ -19,7 +19,7 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// double flip looks like and is easy to miss while the only things drawn are symmetric rectangles.
 /// </para>
 /// </remarks>
-internal sealed class CocoaGraphics(nint context) : IGraphics, IDisposable {
+internal sealed partial class CocoaGraphics(nint context) : IGraphics, IDisposable {
   private readonly nint _context = Enter(context);
 
   /// <summary>Saves the state this instance will restore, leaving the flipped view's transform alone.</summary>

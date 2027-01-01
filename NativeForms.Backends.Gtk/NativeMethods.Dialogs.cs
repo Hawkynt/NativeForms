@@ -56,7 +56,7 @@ internal static partial class NativeMethods {
 
   /// <summary>A singly-linked <c>GSList</c> cell, as returned by <see cref="gtk_file_chooser_get_filenames"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct GSList {
+  internal partial struct GSList {
     /// <summary>The payload pointer (here: a heap UTF-8 string to free with <see cref="g_free"/>).</summary>
     public nint Data;
 

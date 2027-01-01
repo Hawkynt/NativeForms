@@ -44,7 +44,7 @@ internal static class GifWriter {
     // GDI+ names the transparent entry of its own accord only where the image says nothing of its frames.
     if (Item(items, Metadata.IndexTransparent) is [var named, ..])
       transparent = named;
-    else if (delay >= 0 && transparent >= 0 && !indices.AsSpan().Contains((byte)transparent))
+    else if (delay >= 0 && transparent >= 0 && indices.AsSpan().IndexOf((byte)transparent) < 0)
       transparent = -1;
     List<byte> frame = [];
     if (transparent >= 0 || delay >= 0)

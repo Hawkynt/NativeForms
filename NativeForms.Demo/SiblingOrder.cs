@@ -5,8 +5,9 @@ namespace Hawkynt.NativeForms.Demo;
 
 /// <summary>
 /// <c>--sibling-order FILE CONTAINER ORDER</c>: shows overlapping children of a <c>Form</c>, <c>Panel</c> or
-/// <c>GroupBox</c> with that <see cref="ContainerChildOrder"/>, photographs the window as added and after each lower one was
-/// brought to the front, and writes which control covers each overlap, <c>added: …</c> and <c>raised: …</c> (#1165).
+/// <c>GroupBox</c> with that <see cref="ContainerChildOrder"/>, photographs the window as added, after each lower one was
+/// brought to the front, and after some were sent to the back, one was removed and one added, and writes which control covers
+/// each overlap, <c>added: …</c>, <c>raised: …</c> and <c>changed: …</c> (#1165, #1174).
 /// </summary>
 /// <remarks>
 /// <c>SiblingOrderTests</c> starts it on every platform: AppKit works only on the process's main thread, which a test
@@ -20,7 +21,7 @@ internal static class SiblingOrder {
 
   private static readonly (string Name, Color Color)[] _colors = [
     ("red", Color.FromArgb(255, 0, 0)), ("green", Color.FromArgb(0, 255, 0)), ("blue", Color.FromArgb(0, 0, 255)),
-    ("magenta", Color.FromArgb(255, 0, 255)), ("marker", _marker),
+    ("magenta", Color.FromArgb(255, 0, 255)), ("yellow", Color.FromArgb(255, 255, 0)), ("marker", _marker),
   ];
 
   /// <summary>Where the picture is read: on all three panels, on the first two, and on the button and the panel after it.</summary>
@@ -45,7 +46,7 @@ internal static class SiblingOrder {
     return form;
   }
 
-  /// <summary>The name of a reading order case, for <c>--a11y-case</c>.</summary>
+  /// <summary>The name of a reading order case, for <c>--a11y-show</c>.</summary>
   public static string ReadingCase(string container, ContainerChildOrder order, bool overlap)
       => $"siblings {container} {order}{(overlap ? " overlapping" : "")}";
 
@@ -91,6 +92,14 @@ internal static class SiblingOrder {
             break;
           case 10:
             File.AppendAllText(file, $"raised: {Read(form, children[5].Bounds, file)}\n");
+            var host = children[2].Parent!;
+            children[0].SendToBack();
+            children[3].SendToBack();
+            host.Controls.Remove(children[2]);
+            host.Controls.Add(new Panel { Bounds = new(70, 60, 80, 60), BackColor = _colors[4].Color });
+            break;
+          case 15:
+            File.AppendAllText(file, $"changed: {Read(form, children[5].Bounds, file)}\n");
             exit = 0;
             timer.Stop();
             form.Close();

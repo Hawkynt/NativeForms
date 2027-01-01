@@ -40,7 +40,7 @@ internal static unsafe class Win32DropDescription {
   /// </summary>
   internal static byte[] Encode(DropImageType type, string message, string insert) {
     var bytes = new byte[Size];
-    MemoryMarshal.Write(bytes, (int)type);
+    MemoryMarshal.Cast<byte, int>(bytes.AsSpan())[0] = (int)type;
     Copy(message, bytes.AsSpan(sizeof(int), MaxPath * sizeof(char)));
     Copy(insert, bytes.AsSpan(sizeof(int) + MaxPath * sizeof(char), MaxPath * sizeof(char)));
     return bytes;
@@ -75,7 +75,7 @@ internal static unsafe class Win32DropDescription {
       return;
 
     try {
-      ((delegate* unmanaged<nint, nint, nint, NativeMethods.POINT*, uint, int>)Slot(helper, 3))(helper, hwnd, dataObject, &point, effect);
+      ((delegate* unmanaged[Stdcall]<nint, nint, nint, NativeMethods.POINT*, uint, int>)Slot(helper, 3))(helper, hwnd, dataObject, &point, effect);
     } finally {
       NativeMethods.Release(helper);
     }
@@ -87,7 +87,7 @@ internal static unsafe class Win32DropDescription {
       return;
 
     try {
-      ((delegate* unmanaged<nint, NativeMethods.POINT*, uint, int>)Slot(helper, 5))(helper, &point, effect);
+      ((delegate* unmanaged[Stdcall]<nint, NativeMethods.POINT*, uint, int>)Slot(helper, 5))(helper, &point, effect);
     } finally {
       NativeMethods.Release(helper);
     }
@@ -99,7 +99,7 @@ internal static unsafe class Win32DropDescription {
       return;
 
     try {
-      ((delegate* unmanaged<nint, int>)Slot(helper, 4))(helper);
+      ((delegate* unmanaged[Stdcall]<nint, int>)Slot(helper, 4))(helper);
     } finally {
       NativeMethods.Release(helper);
     }
@@ -111,7 +111,7 @@ internal static unsafe class Win32DropDescription {
       return;
 
     try {
-      ((delegate* unmanaged<nint, nint, NativeMethods.POINT*, uint, int>)Slot(helper, 6))(helper, dataObject, &point, effect);
+      ((delegate* unmanaged[Stdcall]<nint, nint, NativeMethods.POINT*, uint, int>)Slot(helper, 6))(helper, dataObject, &point, effect);
     } finally {
       NativeMethods.Release(helper);
     }
@@ -144,7 +144,7 @@ internal static unsafe class Win32DropDescription {
       tymed = NativeMethods.TYMED_HGLOBAL,
     };
     var medium = new NativeMethods.STGMEDIUM { tymed = NativeMethods.TYMED_HGLOBAL, handle = global };
-    if (((delegate* unmanaged<nint, NativeMethods.FORMATETC*, NativeMethods.STGMEDIUM*, int, int>)Slot(dataObject, 7))(dataObject, &formatEtc, &medium, 1) < 0)
+    if (((delegate* unmanaged[Stdcall]<nint, NativeMethods.FORMATETC*, NativeMethods.STGMEDIUM*, int, int>)Slot(dataObject, 7))(dataObject, &formatEtc, &medium, 1) < 0)
       NativeMethods.GlobalFree(global);
   }
 

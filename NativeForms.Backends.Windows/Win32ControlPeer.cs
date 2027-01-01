@@ -10,12 +10,12 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// it to the native HWND once one exists (immediately for a window, on first parenting for a child).
 /// Property writes made before the handle is created are flushed by <see cref="FlushState"/>.
 /// </summary>
-internal abstract class Win32ControlPeer : IControlPeer {
+internal abstract partial class Win32ControlPeer : IControlPeer {
   /// <summary>Buffered caption/content text, applied whenever a native handle exists.</summary>
   protected string _text = string.Empty;
 
   private protected Rectangle _bounds;
-  private bool _visible = true;
+  private protected bool _visible = true;
   private bool _enabled = true;
   private Font? _font;
   private Color _foreColor;
@@ -41,19 +41,24 @@ internal abstract class Win32ControlPeer : IControlPeer {
   private bool _arranges;
 
   /// <summary>
-  /// Has the children of a container with the child order of Windows Forms stacked once the messages before this one are
-  /// done, so adding many of them does it once.
+  /// Has the children of a container stacked once the messages before this one are done, so adding or moving many of them
+  /// does it once.
   /// </summary>
   internal void RequestArrange() {
-    if (!_arranges && Handle != 0 && this.Owner is { FirstChildOnTop: true })
+    if (!_arranges && Handle != 0 && this.Owner is { StacksChildren: true, HasChildren: true } owner && owner.Controls.Count > 1)
       _arranges = NativeMethods.PostMessageW(Handle, Win32SiblingOrder.Message, 0, 0);
   }
+
+  /// <summary>
+  /// Whether the child windows are stacked in another order than they are to be read in, so that UI Automation has to be told
+  /// the latter (<see cref="Win32UiaProvider"/>).
+  /// </summary>
+  internal bool ReadsInOtherOrder { get; private set; }
 
   /// <summary>Stacks the children, below <paramref name="above"/> if there is one.</summary>
   private protected void Arrange(nint above = 0) {
     _arranges = false;
-    if (this.Owner is { FirstChildOnTop: true, HasChildren: true } owner)
-      Win32SiblingOrder.Arrange(Handle, owner.Controls, above);
+    this.ReadsInOtherOrder = this.Owner is { StacksChildren: true, HasChildren: true } owner && Win32SiblingOrder.Arrange(Handle, owner, above);
   }
 
   /// <inheritdoc/>

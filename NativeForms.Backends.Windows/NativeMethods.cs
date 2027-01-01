@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// <summary>
 /// The complete Win32 surface this backend touches: USER32/KERNEL32 entry points, the handful of
 /// structs the message loop needs, and the window-style/message constants. Everything here is
-/// source-generated P/Invoke (<see cref="LibraryImportAttribute"/>) over blittable, pointer-sized
+/// source-generated P/Invoke (<c>[LibraryImport]</c>) over blittable, pointer-sized
 /// handles (<see cref="nint"/>/<see cref="nuint"/>) so the whole layer stays trim- and AOT-safe.
 /// </summary>
 internal static partial class NativeMethods {
@@ -367,14 +367,14 @@ internal static partial class NativeMethods {
   /// source-generated marshalling.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct WNDCLASSEXW {
+  internal partial struct WNDCLASSEXW {
     /// <summary>Size of this structure, in bytes.</summary>
     public uint cbSize;
 
     /// <summary>Class style flags (<c>CS_*</c>).</summary>
     public uint style;
 
-    /// <summary>Pointer to the window procedure (a <c>delegate* unmanaged</c> function pointer).</summary>
+    /// <summary>Pointer to the window procedure (a <c>delegate* unmanaged[Stdcall]</c> function pointer).</summary>
     public nint lpfnWndProc;
 
     /// <summary>Extra bytes to allocate following the window-class structure.</summary>
@@ -407,7 +407,7 @@ internal static partial class NativeMethods {
 
   /// <summary>A point (x, y) in the message queue's <see cref="MSG.pt"/> field.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct POINT {
+  internal partial struct POINT {
     /// <summary>The x-coordinate.</summary>
     public int x;
 
@@ -417,7 +417,7 @@ internal static partial class NativeMethods {
 
   /// <summary>A rectangle described by its edges (left, top, right, bottom).</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct RECT {
+  internal partial struct RECT {
     /// <summary>The x-coordinate of the left edge.</summary>
     public int left;
 
@@ -436,7 +436,7 @@ internal static partial class NativeMethods {
   /// <c>ptMinTrackSize</c>/<c>ptMaxTrackSize</c> pair caps user resizing.
   /// </summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct MINMAXINFO {
+  internal partial struct MINMAXINFO {
     /// <summary>Reserved.</summary>
     public POINT ptReserved;
 
@@ -455,7 +455,7 @@ internal static partial class NativeMethods {
 
   /// <summary>A thread message as returned by <see cref="GetMessageW"/>.</summary>
   [StructLayout(LayoutKind.Sequential)]
-  internal struct MSG {
+  internal partial struct MSG {
     /// <summary>Handle to the window whose procedure receives the message.</summary>
     public nint hwnd;
 

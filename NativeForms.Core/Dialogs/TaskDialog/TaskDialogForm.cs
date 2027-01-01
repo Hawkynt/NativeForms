@@ -16,7 +16,7 @@ namespace Hawkynt.NativeForms;
 /// command links; under it a row with the expander's toggle at the left and the push buttons at the
 /// right, then the verification box, then the footnote (and the expanded information placed after it).
 /// </remarks>
-internal sealed class TaskDialogForm : Form, ITaskDialogPeer {
+internal sealed partial class TaskDialogForm : Form, ITaskDialogPeer {
   private const int _Pad = 12;
   private const int _Gap = 10;
   private const int _SmallGap = 6;

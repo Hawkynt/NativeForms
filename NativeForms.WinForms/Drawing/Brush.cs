@@ -563,7 +563,7 @@ public sealed class StringFormat : IDisposable, ICloneable {
     ArgumentNullException.ThrowIfNull(tabStops);
     if (firstTabOffset < 0)
       throw new ArgumentException($"Value of '{firstTabOffset}' is not valid for 'firstTabOffset'.", nameof(firstTabOffset));
-    if (tabStops.AsSpan().ContainsAnyInRange(float.NegativeInfinity, -float.Epsilon))
+    if (Array.Exists(tabStops, static stop => stop < 0))
       throw new NotImplementedException("A tab stop cannot be negative.");
 
     this.FirstTabOffset = firstTabOffset;

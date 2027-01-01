@@ -18,7 +18,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// focus among a group's members and stop Tab on every one of them, so the widget's keys reach the core
 /// first, as every widget's do, which walks its own group with the arrows and its own order with Tab.
 /// </remarks>
-internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
+internal sealed partial class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
   private nint _anchor;
   private bool _checked;
   private bool _suppressToggle;
@@ -65,7 +65,7 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
 
     var data = this.PinSelf();
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnClicked;
+      var callback = OnClickedPointer;
       NativeMethods.g_signal_connect_data(_widget, "clicked", callback, data, 0, 0);
     }
   }

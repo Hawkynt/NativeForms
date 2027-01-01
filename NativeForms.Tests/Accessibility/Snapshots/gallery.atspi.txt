@@ -30,11 +30,11 @@ page tab "Basics"
   label "ToggleSwitch"
   check box "Notifications 🔔 (colour emoji)" [checked, focusable]
   label "Label: mnemonic and image"
-  label "&Underlined mnemonic"
+  label "Underlined mnemonic"
   label "&Literal"
   panel
   label "…a picture, and no caption at all"
-  panel "…and one with a &caption beside it"
+  panel "…and one with a caption beside it"
   label "AutoEllipsis cuts a caption far too long for its label — hover it for the rest"
   label "RadioButton (nested in a GroupBox)"
   grouping "Size 📏"

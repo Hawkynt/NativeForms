@@ -118,7 +118,7 @@ public partial class Control {
   /// Records the handles of a subtree its container has just placed: a GTK widget is only made when it is put into
   /// its parent, after the control's own realization.
   /// </summary>
-  private void RegisterMessageTargets(IPlatformBackend backend) {
+  internal void RegisterMessageTargets(IPlatformBackend backend) {
     if (!backend.SynthesizesWindowMessages || _peer is not { } peer)
       return;
 

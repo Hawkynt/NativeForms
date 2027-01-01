@@ -68,7 +68,10 @@ public abstract partial class OwnerDrawnControl : Control {
   /// <summary>Requests a full repaint of the canvas surface, which erases what <see cref="Control.CreateGraphics"/> drew on it.</summary>
   public override void Invalidate() {
     ControlGraphics.Erase(this);
-    _canvas?.InvalidateAll();
+    if (_canvas is not null)
+      _canvas.InvalidateAll();
+    else
+      this.FindScaledHost()?.Invalidate();
     this.NotifyInvalidated(this.ClientRectangle);
   }
 
@@ -77,7 +80,10 @@ public abstract partial class OwnerDrawnControl : Control {
   /// everything <see cref="Control.CreateGraphics"/> drew on it.</summary>
   public override void Invalidate(Rectangle region) {
     ControlGraphics.Erase(this);
-    _canvas?.Invalidate(this.IsMirroredSurface ? RtlLayout.Mirror(region, this.Width) : region);
+    if (_canvas is not null)
+      _canvas.Invalidate(this.IsMirroredSurface ? RtlLayout.Mirror(region, this.Width) : region);
+    else
+      this.FindScaledHost()?.Invalidate();
     this.NotifyInvalidated(region);
   }
 
@@ -100,6 +106,73 @@ public abstract partial class OwnerDrawnControl : Control {
 
   /// <summary>Repaints in the new <see cref="Application.RenderingMode"/>.</summary>
   private void OnRenderingModeChanged(object? sender, EventArgs e) => this.Invalidate();
+
+  /// <inheritdoc/>
+  private protected override void OnVirtualBackendAttached(IPlatformBackend backend) {
+    this.Theme = this.ThemeFor(backend);
+    _themeSource = backend;
+    backend.ThemeChanged += this.OnBackendThemeChanged;
+    Application.ThemeChanged += this.OnBackendThemeChanged;
+    Application.RenderingModeChanged += this.OnRenderingModeChanged;
+    this.GrowToContentHeight();
+    this.UpdateImageAnimation();
+  }
+
+  /// <inheritdoc/>
+  private protected override void OnVirtualBackendDetached() {
+    if (_themeSource is { } backend) {
+      backend.ThemeChanged -= this.OnBackendThemeChanged;
+      Application.ThemeChanged -= this.OnBackendThemeChanged;
+      Application.RenderingModeChanged -= this.OnRenderingModeChanged;
+      _themeSource = null;
+    }
+  }
+
+  /// <summary>Routes a pointer press forwarded from an enclosing <see cref="Viewbox"/>.</summary>
+  internal void DispatchScaledMouseDown(MouseEventArgs e) {
+    if (!this.Enabled)
+      return;
+
+    this.Route(InputKind.MouseDown, this.MirrorInput(e), e);
+  }
+
+  /// <summary>Routes a pointer release forwarded from an enclosing <see cref="Viewbox"/>.</summary>
+  internal void DispatchScaledMouseUp(MouseEventArgs e) {
+    var pressed = this.IsMousePressInFlight;
+    this.IsMousePressInFlight = false;
+    try {
+      if (!this.Enabled)
+        return;
+
+      this.Route(pressed ? InputKind.PressedMouseUp : InputKind.MouseUp, this.MirrorInput(e), e);
+    } finally {
+      if (pressed)
+        this.OnMouseCaptureChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>Routes pointer movement forwarded from an enclosing <see cref="Viewbox"/>.</summary>
+  internal void DispatchScaledMouseMove(MouseEventArgs e) {
+    if (this.Enabled)
+      this.Route(InputKind.MouseMove, this.MirrorInput(e), e);
+  }
+
+  /// <summary>Routes pointer leave forwarded from an enclosing <see cref="Viewbox"/>.</summary>
+  internal void DispatchScaledMouseLeave() {
+    this.OnMouseLeave(EventArgs.Empty);
+    this.CanvasMouseLeave?.Invoke(this, EventArgs.Empty);
+  }
+
+  /// <summary>Routes mouse wheel input forwarded from an enclosing <see cref="Viewbox"/>.</summary>
+  internal void DispatchScaledMouseWheel(MouseEventArgs e) => this.ReceiveWheel(e);
+
+  /// <summary>Paints this control into <paramref name="e"/> without allocating fresh event arguments.</summary>
+  internal void PaintInto(PaintEventArgs e) {
+    this.PaintFrame(e);
+    this.OnPaint(e);
+    this.PaintScrollBars(e);
+    this.RaisePaintEvent(e);
+  }
 
   /// <inheritdoc/>
   private protected override void OnUnrealized() {

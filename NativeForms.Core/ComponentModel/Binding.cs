@@ -513,7 +513,7 @@ public class Binding {
   }
 
   /// <summary>The first <paramref name="count"/> segments of the path.</summary>
-  private string PathTo(int count) => count == 1 ? _segments[0] : string.Join('.', _segments, 0, count);
+  private string PathTo(int count) => count == 1 ? _segments[0] : string.Join(".", _segments, 0, count);
 
   private void Unwalk() {
     for (var i = 0; i < _segments.Length; ++i) {

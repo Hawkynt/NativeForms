@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Tests.Fakes;
 /// and input logic can be unit-tested without a windowing system. <see cref="Run"/> returns
 /// immediately rather than blocking on a message loop.
 /// </summary>
-internal sealed class HeadlessBackend : IPlatformBackend {
+internal sealed partial class HeadlessBackend : IPlatformBackend {
   public List<HeadlessPeer> Created { get; } = [];
   public List<HeadlessTimerPeer> Timers { get; } = [];
   public List<HeadlessNotifyIconPeer> NotifyIcons { get; } = [];
@@ -149,6 +149,9 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   public event EventHandler? ThemeChanged;
 
   public bool? DarkAppearance { get; private set; }
+  /// <summary>Whether the native widgets answer a theme by wearing it, as GTK's do; off by default, as elsewhere.</summary>
+  [ThreadStatic] public static bool WidgetsWearThemes;
+
   public void SetApplicationAppearance(bool? dark) => this.DarkAppearance = dark;
 
   /// <summary>Raises <see cref="ThemeChanged"/> as the platform would after a desktop theme change.</summary>
@@ -732,7 +735,7 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 }
 
 /// <summary>Base recorder peer.</summary>
-internal abstract class HeadlessPeer : IControlPeer {
+internal abstract partial class HeadlessPeer : IControlPeer {
   private static long _lastHandle;
 
   /// <summary>A process-unique stand-in for a native handle, so identity can be asserted.</summary>
@@ -910,6 +913,14 @@ internal abstract class HeadlessPeer : IControlPeer {
   public void SetEnabled(bool enabled) => this.Enabled = enabled;
   public void SetFont(Font font) => this.Font = font;
 
+  /// <summary>The application's theme this peer was given last.</summary>
+  public ITheme? Theme { get; private set; }
+
+  public bool SetTheme(ITheme? theme) {
+    this.Theme = theme;
+    return HeadlessBackend.WidgetsWearThemes;
+  }
+
   public void SetColors(Color foreColor, Color backColor) {
     this.ForeColor = foreColor;
     this.BackColor = backColor;
@@ -1020,7 +1031,7 @@ internal abstract class HeadlessPeer : IControlPeer {
   }
 }
 
-internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : HeadlessPeer, IWindowPeer {
+internal sealed partial class HeadlessWindowPeer(HeadlessBackend? backend = null) : HeadlessPeer, IWindowPeer {
   public List<IControlPeer> Children { get; } = [];
   public bool Shown { get; private set; }
 
@@ -1366,7 +1377,7 @@ internal sealed class HeadlessButtonPeer : HeadlessPeer, IButtonPeer, ISpaceClic
   public void RaiseClicked() => this.Clicked?.Invoke(this, EventArgs.Empty);
 }
 
-internal sealed class HeadlessLabelPeer : HeadlessPeer, ILabelPeer {
+internal sealed partial class HeadlessLabelPeer : HeadlessPeer, ILabelPeer {
   public bool WordWrap { get; private set; }
   public void SetWordWrap(bool wrap) => this.WordWrap = wrap;
   public ContentAlignment TextAlign { get; private set; }
@@ -1388,7 +1399,7 @@ internal sealed class HeadlessLabelPeer : HeadlessPeer, ILabelPeer {
 }
 
 /// <summary>A text-box peer that records every edit-specific setting and lets tests simulate user edits.</summary>
-internal class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
+internal partial class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
   public bool Multiline { get; private set; }
   public string Placeholder { get; private set; } = string.Empty;
   public char PasswordChar { get; private set; }
@@ -1638,7 +1649,7 @@ internal class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
 /// keeps the last document set through RTF, and round-trips <see cref="GetRtf"/> through the core
 /// <see cref="RtfSerializer"/> — the reference implementation of the RTF-less platform contract.
 /// </summary>
-internal sealed class HeadlessRichTextBoxPeer : HeadlessTextBoxPeer, IRichTextBoxPeer {
+internal sealed partial class HeadlessRichTextBoxPeer : HeadlessTextBoxPeer, IRichTextBoxPeer {
   private RichDocument? _document;
 
   /// <summary>The language options the core sent, or <see langword="null"/> before any; while
@@ -1769,7 +1780,7 @@ internal sealed class HeadlessRichTextBoxPeer : HeadlessTextBoxPeer, IRichTextBo
 }
 
 /// <summary>A timer peer that records every Start/Stop and lets tests raise ticks by hand.</summary>
-internal sealed class HeadlessTimerPeer : ITimerPeer {
+internal sealed partial class HeadlessTimerPeer : ITimerPeer {
   public List<int> StartedIntervals { get; } = [];
   public int StopCount { get; private set; }
   public bool IsRunning { get; private set; }
@@ -1797,7 +1808,7 @@ internal sealed class HeadlessTimerPeer : ITimerPeer {
 }
 
 /// <summary>A tray-icon peer that records every state push and lets tests raise clicks by hand.</summary>
-internal sealed class HeadlessNotifyIconPeer : INotifyIconPeer {
+internal sealed partial class HeadlessNotifyIconPeer : INotifyIconPeer {
   public int IconWidth { get; private set; }
   public int IconHeight { get; private set; }
   public int[]? IconPixels { get; private set; }
@@ -1851,7 +1862,7 @@ internal sealed class HeadlessNotifyIconPeer : INotifyIconPeer {
   public void FireDoubleClick() => this.DoubleClick?.Invoke(this, EventArgs.Empty);
 }
 
-internal sealed class HeadlessImage(int width, int height, int[]? pixels = null) : IImage {
+internal sealed partial class HeadlessImage(int width, int height, int[]? pixels = null) : IImage {
   public int Width { get; } = width;
   public int Height { get; } = height;
 
@@ -1876,7 +1887,7 @@ internal sealed class HeadlessImage(int width, int height, int[]? pixels = null)
 /// to the bitmap, so a test asserts what was drawn on it. It rasterises nothing, so
 /// <see cref="CopyPixels"/> reads back the background it was created with.
 /// </summary>
-internal sealed class HeadlessBitmapSurface : IBitmapSurface {
+internal sealed partial class HeadlessBitmapSurface : IBitmapSurface {
   private RecordingGraphics? _graphics;
 
   public HeadlessBitmapSurface(int width, int height, Color background) {
@@ -1909,7 +1920,7 @@ internal sealed class HeadlessBitmapSurface : IBitmapSurface {
 }
 
 /// <summary>A canvas peer that can also drag virtual files natively; created when <see cref="HeadlessBackend.OfferVirtualFileDrag"/> is set.</summary>
-internal sealed class HeadlessVirtualFileCanvasPeer : HeadlessCanvasPeer, IVirtualFileDragSourcePeer {
+internal sealed partial class HeadlessVirtualFileCanvasPeer : HeadlessCanvasPeer, IVirtualFileDragSourcePeer {
   /// <summary>
   /// Scripts the operating-system drag of virtual files, the way <see cref="HeadlessCanvasPeer.NativeFileDrag"/>
   /// scripts the drag of paths; <see langword="null"/> declines.
@@ -1922,7 +1933,7 @@ internal sealed class HeadlessVirtualFileCanvasPeer : HeadlessCanvasPeer, IVirtu
 }
 
 /// <summary>A canvas peer whose events tests can raise directly, with a recording graphics surface.</summary>
-internal class HeadlessCanvasPeer : HeadlessPeer, ICanvasPeer, IFileDragSourcePeer {
+internal partial class HeadlessCanvasPeer : HeadlessPeer, ICanvasPeer, IFileDragSourcePeer {
   public List<IControlPeer> Children { get; } = [];
   public bool Focusable { get; private set; }
   public int InvalidateCount { get; private set; }
@@ -2067,7 +2078,7 @@ internal class HeadlessCanvasPeer : HeadlessPeer, ICanvasPeer, IFileDragSourcePe
 }
 
 /// <summary>A popup peer that records every ShowAt/Hide and lets tests trigger light dismissal.</summary>
-internal sealed class HeadlessPopupPeer : HeadlessCanvasPeer, IPopupPeer {
+internal sealed partial class HeadlessPopupPeer : HeadlessCanvasPeer, IPopupPeer {
   /// <summary>The window the surface was created for, so tests can assert that a popup is anchored
   /// to the form that opened it rather than floating unowned.</summary>
   public IWindowPeer? OwnerWindow { get; init; }
@@ -2164,7 +2175,7 @@ internal sealed class HeadlessPopupPeer : HeadlessCanvasPeer, IPopupPeer {
 /// that fell wholly or partly outside — the assertion hook for "a control's paint is clipped to its
 /// client rectangle".
 /// </summary>
-internal sealed class RecordingGraphics : IGraphics {
+internal sealed partial class RecordingGraphics : IGraphics {
   private const int _CharWidth = 7;
   private const int _LineHeight = 16;
 
@@ -2551,7 +2562,7 @@ internal sealed class HeadlessCheckBoxPeer : HeadlessPeer, ICheckBoxPeer, ISpace
 /// A stand-in for a real platform radio button. Models the GTK widget, which has already switched itself
 /// on by the time it reports; the core ignores the reported state and runs its own click path either way.
 /// </summary>
-internal sealed class HeadlessRadioButtonPeer : HeadlessPeer, IRadioButtonPeer, ISpaceClickPeer {
+internal sealed partial class HeadlessRadioButtonPeer : HeadlessPeer, IRadioButtonPeer, ISpaceClickPeer {
   void ISpaceClickPeer.ClickOnSpaceRelease() => this.RaiseUserSelect();
 
   private bool _checked;
@@ -2571,7 +2582,7 @@ internal sealed class HeadlessRadioButtonPeer : HeadlessPeer, IRadioButtonPeer, 
 
 
 /// <summary>A stand-in for a real platform caption frame, so the promoted path is testable headlessly.</summary>
-internal sealed class HeadlessGroupBoxPeer : HeadlessPeer, IGroupBoxPeer {
+internal sealed partial class HeadlessGroupBoxPeer : HeadlessPeer, IGroupBoxPeer {
   /// <summary>The child peers this frame is hosting, in the order they arrived.</summary>
   public List<IControlPeer> Children { get; } = [];
 
@@ -2587,7 +2598,7 @@ internal sealed class HeadlessGroupBoxPeer : HeadlessPeer, IGroupBoxPeer {
 
 
 /// <summary>A stand-in for a real platform list, so the promoted path is testable headlessly.</summary>
-internal sealed class HeadlessListBoxPeer : HeadlessPeer, IListBoxPeer {
+internal sealed partial class HeadlessListBoxPeer : HeadlessPeer, IListBoxPeer {
   /// <summary>The row height the fake lays its rows out at, so the geometry readers have an answer.</summary>
   private const int _RowHeight = 20;
 
@@ -2639,7 +2650,7 @@ internal sealed class HeadlessListBoxPeer : HeadlessPeer, IListBoxPeer {
 
 
 /// <summary>A stand-in for a real platform drop-down list, so the promoted path is testable headlessly.</summary>
-internal sealed class HeadlessComboBoxPeer : HeadlessPeer, IComboBoxPeer {
+internal sealed partial class HeadlessComboBoxPeer : HeadlessPeer, IComboBoxPeer {
   private int _selectedIndex = -1;
 
   public event EventHandler? SelectionChanged;
@@ -2684,7 +2695,7 @@ internal sealed class HeadlessComboBoxPeer : HeadlessPeer, IComboBoxPeer {
 
 
 /// <summary>A stand-in for a real platform scroll bar, so the promoted path is testable headlessly.</summary>
-internal sealed class HeadlessScrollBarPeer : HeadlessPeer, IScrollBarPeer {
+internal sealed partial class HeadlessScrollBarPeer : HeadlessPeer, IScrollBarPeer {
   private int _value;
 
   public event EventHandler<ScrollEventType>? Scrolled;
@@ -2727,7 +2738,7 @@ internal sealed class HeadlessScrollBarPeer : HeadlessPeer, IScrollBarPeer {
 
 
 /// <summary>A stand-in for a real platform hyperlink, so the promoted path is testable headlessly.</summary>
-internal sealed class HeadlessLinkLabelPeer : HeadlessPeer, ILinkLabelPeer {
+internal sealed partial class HeadlessLinkLabelPeer : HeadlessPeer, ILinkLabelPeer {
   public event EventHandler? LinkActivated;
 
   public bool Visited { get; private set; }
@@ -2801,7 +2812,7 @@ internal sealed class HeadlessTrackBarPeer : HeadlessPeer, ITrackBarPeer, IRight
 /// A stand-in for a browser engine: it records what the core asked for and, on demand, plays a navigation
 /// through the same Navigating → Navigated sequence a real engine does, with a simple history.
 /// </summary>
-internal sealed class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
+internal sealed partial class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
   private readonly List<string> _history = [];
   private int _current = -1;
 

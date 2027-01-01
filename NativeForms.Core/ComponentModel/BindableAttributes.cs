@@ -31,6 +31,7 @@ public sealed class BindableAttribute : Attribute;
 /// concrete type, with no instance, no dictionary of types, and nothing for a trimmer to fail to see.
 /// </remarks>
 public interface IBindableMembers {
+#if SUPPORTS_STATIC_ABSTRACT_INTERFACE_MEMBERS
   /// <summary>
   /// The accessor for the named public readable property, or <see langword="null"/> when the type has
   /// no such member.
@@ -43,6 +44,7 @@ public interface IBindableMembers {
   /// a grid generates its columns from. The generator lists them; implemented by hand, the default lists none.
   /// </summary>
   static virtual IReadOnlyList<BindableMember> GetBindableMembers() => [];
+#endif
 }
 
 /// <summary>
@@ -70,13 +72,21 @@ public interface IBindableItem {
   /// <see cref="FindMember"/>.
   /// </remarks>
   /// <param name="memberName">The property name, matched exactly and case-sensitively.</param>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   BindableMember? FindBindableMember(string memberName)
       => this.FindMember(memberName) is { } get ? BindableMember.ReadOnly(memberName, get) : null;
+#else
+  BindableMember? FindBindableMember(string memberName);
+#endif
 
   /// <summary>
   /// Every public readable property of this object's type, in declaration order: what a
   /// <see cref="DataGridView"/> generates its columns from (<see cref="DataGridView.AutoGenerateColumns"/>). The
   /// generator lists them; implemented by hand, the default lists none.
   /// </summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
   IReadOnlyList<BindableMember> GetBindableMembers() => [];
+#else
+  IReadOnlyList<BindableMember> GetBindableMembers();
+#endif
 }

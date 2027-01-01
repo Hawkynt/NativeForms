@@ -23,7 +23,7 @@ namespace Hawkynt.NativeForms;
 /// and when the surface loses focus. Subclasses may add further commit points, as
 /// <see cref="NumericUpDown"/> does on <c>Value</c> reads.
 /// </remarks>
-public abstract class UpDownBase : OwnerDrawnControl, ITextEditorHost {
+public abstract partial class UpDownBase : OwnerDrawnControl, ITextEditorHost {
   /// <summary>The Windows Forms default of 120×23 — the height in Segoe UI 9 pt.</summary>
   protected override Size DefaultSize => new(120, 23);
 

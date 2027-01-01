@@ -4,7 +4,7 @@ namespace Hawkynt.NativeForms;
 
 /// <summary>The cells of one <see cref="DataGridViewRow"/>, one per column in <see cref="DataGridView.Columns"/> order,
 /// found by index or by <see cref="DataGridViewColumn.Name"/>.</summary>
-public sealed class DataGridViewCellCollection : IReadOnlyList<DataGridViewCell> {
+public sealed partial class DataGridViewCellCollection : IReadOnlyList<DataGridViewCell> {
   private readonly DataGridViewRow _row;
 
   internal DataGridViewCellCollection(DataGridViewRow row) => _row = row;

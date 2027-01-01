@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Text;
+#if NET8_0_OR_GREATER
 using System.Text.Unicode;
+#endif
 using Hawkynt.NativeForms.Text;
 
 namespace Hawkynt.NativeForms;
@@ -95,22 +97,35 @@ public partial class RichTextBox {
   /// <summary>Plain text by its byte order mark, else as UTF-8 where it is valid UTF-8, else as Latin-1.</summary>
   private static string DecodePlain(byte[] bytes) {
     ReadOnlySpan<byte> span = bytes;
-    if (span.StartsWith(Encoding.UTF8.Preamble))
-      return Encoding.UTF8.GetString(span[3..]);
-    if (span.StartsWith(Encoding.Unicode.Preamble) || span.StartsWith(Encoding.BigEndianUnicode.Preamble))
+    if (span.StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]))
+      return Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
+    if (span.StartsWith(_LittleEndianMark) || span.StartsWith(_BigEndianMark))
       return DecodeUnicode(bytes);
 
+#if NET8_0_OR_GREATER
     return Utf8.IsValid(span) ? Encoding.UTF8.GetString(span) : Encoding.Latin1.GetString(span);
+#else
+    try {
+      return new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true).GetString(bytes);
+    } catch (DecoderFallbackException) {
+      return Encoding.Latin1.GetString(bytes);
+    }
+#endif
   }
 
   /// <summary>UTF-16 by its byte order mark, little-endian without one.</summary>
   private static string DecodeUnicode(byte[] bytes) {
     ReadOnlySpan<byte> span = bytes;
-    if (span.StartsWith(Encoding.BigEndianUnicode.Preamble))
-      return Encoding.BigEndianUnicode.GetString(span[2..]);
+    if (span.StartsWith(_BigEndianMark))
+      return Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2);
 
-    return Encoding.Unicode.GetString(span.StartsWith(Encoding.Unicode.Preamble) ? span[2..] : span);
+    var start = span.StartsWith(_LittleEndianMark) ? 2 : 0;
+    return Encoding.Unicode.GetString(bytes, start, bytes.Length - start);
   }
+
+  private static ReadOnlySpan<byte> _LittleEndianMark => [0xFF, 0xFE];
+
+  private static ReadOnlySpan<byte> _BigEndianMark => [0xFE, 0xFF];
 
   /// <summary>Every line break as <c>\n</c>, as a rich editor keeps them.</summary>
   private static string UnifyLineBreaks(string text) => text.Contains('\r') ? text.Replace("\r\n", "\n").Replace('\r', '\n') : text;

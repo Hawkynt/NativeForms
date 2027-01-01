@@ -75,7 +75,7 @@ public sealed partial class ImageList {
   /// and resampled to the list's <see cref="ImageSize"/>; reading one back makes a new image of the running
   /// backend. Keys are matched without case.
   /// </summary>
-  public sealed class ImageCollection : IEnumerable<IImage> {
+  public sealed partial class ImageCollection : IEnumerable<IImage> {
     private readonly ImageList _owner;
 
     internal ImageCollection(ImageList owner) => _owner = owner;

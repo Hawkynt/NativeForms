@@ -21,7 +21,7 @@ public enum ListChangeType {
 }
 
 /// <summary>Describes a change to an <see cref="ObservableList{T}"/>.</summary>
-public sealed class ListChangedEventArgs : EventArgs {
+public sealed partial class ListChangedEventArgs : EventArgs {
   /// <summary>A single-index change (add/remove/replace/reset).</summary>
   public ListChangedEventArgs(ListChangeType changeType, int index) {
     this.ChangeType = changeType;
@@ -62,7 +62,11 @@ public interface INotifyListChanged {
 /// <summary>A read-only view of an <see cref="ObservableList{T}"/> that still reports its changes —
 /// handed to consumers that should observe but not mutate the list.</summary>
 /// <typeparam name="T">The element type.</typeparam>
+#if NETFRAMEWORK && !NET40_OR_GREATER
+public interface IReadOnlyObservableList<T> : IReadOnlyList<T>, INotifyListChanged; // IEnumerable<T> is invariant before 4.0
+#else
 public interface IReadOnlyObservableList<out T> : IReadOnlyList<T>, INotifyListChanged;
+#endif
 
 /// <summary>
 /// A lightweight observable list — the reflection-free replacement for <c>BindingList&lt;T&gt;</c> that
@@ -71,7 +75,7 @@ public interface IReadOnlyObservableList<out T> : IReadOnlyList<T>, INotifyListC
 /// untyped consumer (a list control's <c>DataSource</c>, a <see cref="BindingSource"/>) reads and adds through.
 /// </summary>
 /// <typeparam name="T">The element type.</typeparam>
-public sealed class ObservableList<T> : IList<T>, IReadOnlyList<T>, IReadOnlyObservableList<T>, IList {
+public sealed partial class ObservableList<T> : IList<T>, IReadOnlyList<T>, IReadOnlyObservableList<T>, IList {
   private readonly List<T> _items;
 
   /// <summary>Creates an empty list.</summary>

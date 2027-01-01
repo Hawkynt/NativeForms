@@ -50,6 +50,9 @@ public class ProgressBar : OwnerDrawnControl {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.ProgressBar;
 
+  internal override AccessibleRange? AccessibleRange
+      => this.Style == ProgressBarStyle.Marquee ? null : new(this.Minimum, this.Maximum, this.Value, false);
+
   private IProgressBarPeer? _native;
 
   /// <summary>Whether the backend offered a widget the last time we asked; <see langword="null"/> until

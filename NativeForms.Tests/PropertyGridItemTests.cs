@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// pictures, and <c>PropertyValueChangedEventArgs</c> built by code.
 /// </summary>
 [TestFixture]
-internal sealed class PropertyGridItemTests {
+internal sealed partial class PropertyGridItemTests {
   // The headless theme: rows are 22 px; without the toolbar the first category header is line 0.
 
   private sealed class Model {
@@ -18,7 +18,7 @@ internal sealed class PropertyGridItemTests {
     public string Size = "10";
   }
 
-  private sealed class Picture(int width, int height) : IImage {
+  private sealed partial class Picture(int width, int height) : IImage {
     public int Width => width;
     public int Height => height;
     public void Dispose() { }

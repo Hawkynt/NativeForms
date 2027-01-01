@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// per column, or the <see cref="DataGridView.NewItemFactory"/>'s item) and are refused for a bound grid;
 /// removing from a bound grid goes to the bound list when it allows it, as in Windows Forms.
 /// </summary>
-public sealed class DataGridViewRowCollection : IReadOnlyList<DataGridViewRow> {
+public sealed partial class DataGridViewRowCollection : IReadOnlyList<DataGridViewRow> {
   private readonly DataGridView _grid;
 
   internal DataGridViewRowCollection(DataGridView grid) => _grid = grid;

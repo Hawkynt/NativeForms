@@ -633,6 +633,10 @@ What it lists:
   setter delegates, category, and the setter's description. The default on a control is what a fresh
   provider reports for a fresh control (`GetExtenderDefault`). A declaration without a matching pair is
   warned about (`NFG012`) and left out.
+- **Parts** (`Parts`, `FindPart`): the objects a control is built from that are no components themselves, like the series
+  and axes of a chart. `Parts = [typeof(ChartElement)]` on the attribute names their base types. A part has its factory,
+  its settable properties and its `Members`: the read-only properties that lead to another part or to a collection of
+  parts, with a delegate to add to it. The toolbox does not offer parts.
 
 Each property has a getter and a setter delegate, its category, and its description: the `<summary>`
 of its XML documentation as plain text. A property is **serialized** exactly when its value differs from
@@ -729,7 +733,7 @@ The parts, all testable without a display:
 | Type | Does |
 |---|---|
 | `DesignHistory` | Runs commands on the document and keeps the file text before and after each one. Undo and redo re-read that text, so they are exact to the byte and replace `Document`. Commands with the same merge key fold into one step. A command that changes nothing records nothing. A command that throws leaves the document as it was. |
-| `DesignScene` | The live picture: real toolkit controls created by the catalog, under a `Panel` standing in for the form's client area (`ClientSize`, else `Size`, else 300×300). The toolkit's Dock/Anchor engine lays them out. Event handlers are never wired, so clicks, focus and timers do nothing. `Visible = false` is not replayed, because the designer shows hidden controls. Values outside the readable subset (opaque code) keep their defaults. Unknown types show as a `DesignPlaceholder`. Components without a parent are listed in `Tray`. Hit-testing, bounds and drop containers work in surface coordinates, with the origin at the form's top-left. |
+| `DesignScene` | The live picture: real toolkit controls created by the catalog, under a `Panel` standing in for the form's client area (`ClientSize`, else `Size`, else 300×300). The toolkit's Dock/Anchor engine lays them out. Event handlers are never wired, so clicks, focus and timers do nothing. `Visible = false` is not replayed, because the designer shows hidden controls. Values outside the readable subset (opaque code) keep their defaults. Unknown types show as a `DesignPlaceholder`. A chart shows what its code builds, see [below](#charts-on-the-surface). Components without a parent are listed in `Tray`. Hit-testing, bounds and drop containers work in surface coordinates, with the origin at the form's top-left. |
 | `DesignValueConverter` | Turns a `DesignValue` back into an object: literals, enums (flags and casts included), `Color`/`SystemColors`/`FromArgb`, `Point`/`Size`/`Rectangle`/`Padding`/`…F`, `new Font(family, size[, style])` and component references. |
 | `DesignSelection` | The selected names. The first is the primary; the form is only ever selected alone. |
 | `DesignGeometry` | The 8 grips (7 px), which grips the dock allows, resize maths with a minimum size, and grid steps. |
@@ -742,6 +746,31 @@ The parts, all testable without a display:
 
 The scene is rebuilt from the document after every change. While a drag is in progress, only the live
 controls move. The document is written once, on release.
+
+### Charts on the surface
+
+A chart shows the areas, axes, legends, titles, series, points, strip lines, labels and annotations that
+`InitializeComponent` builds for it (#1169), as the Windows Forms designer writes them:
+
+```csharp
+ChartSeries series1 = new ChartSeries();
+series1.Points.Add(new ChartPoint(1, 70));
+series1.Color = Color.Red;
+this.chart1.XAxis.MajorGrid.LineColor = Color.Silver;
+this.chart1.Series.Add(series1);
+```
+
+The surface reads these statements in their order and runs nothing of the project:
+
+| Read | Left out |
+|---|---|
+| `new` of a chart type of the toolkit, in a local variable, a field or an argument | types of the project, also ones derived from a chart type |
+| properties, also through a path (`XAxis.LabelStyle.Font`) or an element (`Series["East"]`, `Series[0]`) | event handlers |
+| `Add`, `AddRange` and `Clear` of the chart's collections, `AddXY` and `AddY` of the points | every other method, `DataBind` and data sources among them |
+| constants: numbers, texts, enums, colours, fonts, sizes, arrays of numbers and colours | variables, fields, resources, calls, `if`, loops |
+
+What is left out keeps its default and the rest is drawn. If it concerns the chart, a line at its lower left says
+*Some of this chart is only known at run time.* That line is on the surface only, not in the file or the running app.
 
 ### Align and distribute
 
@@ -1027,7 +1056,7 @@ then assign the scheme to `DesignCodeServices.Scheme` again to recolour.
   glyph for its kind, its signature as the detail and the XML documentation summary in the strip below.
 - **Matching.** The typed prefix ranks the list: exact, then prefix (case first), then camel-case humps
   (`AL` → `AppendLine`, `sb` → `StringBuilder`), then substring. Roslyn's own best match (`FilterItems`)
-  leads its group, and an empty prefix keeps Roslyn's priority and sort order. The list holds 200 items and
+  leads its group, and an empty prefix keeps Roslyn's priority and sort order. The list holds 400 items and
   scrolls.
 - **Commit.** Enter, Tab or a click accept. So does a commit character from Roslyn's rules (`.`, `(`, `;`,
   …), but never a space, and only for an item that matched by prefix or humps. Roslyn's `CompletionChange`
@@ -2054,13 +2083,15 @@ labels, lists, grids, stacks, positions, simple text and checked state. An attri
 parts. A member the conversion does not use has a report entry with its own line, and so does a definition of a row or
 column. A view that is not well-formed is reported with its line and left out; the others are converted. Roslyn checks the
 generated classes together with candidate methods and helper files. Compatible handlers can
-run in the new app. Review them before starting it. The original source stays alongside the
+run in the new app. Review them before starting it. Where the project's own namespaces or types have the name of one the
+designer code uses, such as `Store.Point` or a class `Size`, that code says `global::System.Drawing.Point`, and the designer
+keeps it so when it changes the value (#1200). The original source stays alongside the
 generated files. The original project is saved with the suffix `.csproj.original`. The new SDK
 project uses an explicit compile list and NativeForms packages. Review any other dependencies,
 build settings and assets you need to bring back.
 
 Look in the report for unsupported controls represented by panels, original C# outside the
-compile list, markup expressions, resource dictionaries and bindings. Navigation shells may
+compile list, markup expressions, resources without a plain value and bindings. Navigation shells may
 use buttons to open separate forms. Templates, CSS, browser links, master pages, ASP.NET server
 events and postbacks need application-specific work. The sample checks on Linux used the
 following snapshots.
@@ -2071,6 +2102,78 @@ following snapshots.
 | [WindowsAppSDK-Samples](https://github.com/microsoft/WindowsAppSDK-Samples/tree/87e6982b5fad443a2918430b6802456efda7926b/Samples/AppLifecycle/RestartRegistration/cs-winui-packaged) | Six WinUI views and fallback navigation |
 | [maui-samples](https://github.com/dotnet/maui-samples/tree/a04fa61c7102b925f889c2d9ece93f4f8ba2fef2/10.0/Apps/Calculator/src/Calculator) | Calculator, including the original arithmetic helper and button handlers |
 | [AspNetDocs](https://github.com/dotnet/AspNetDocs/blob/cb9441a5ef5ac5cf006cee3ef602082a4fe47576/aspnet/config-builder/MyConfigBuilders/Default.aspx) | Standalone WebForms page |
+
+### WPF layout
+
+WPF measures what an element wants and arranges it in the room its panel gives it. `TableLayoutPanel` does the same with tracks,
+so the panels of WPF and WinUI become tables (#481), and a converted window follows a resize:
+
+| WPF | becomes |
+|---|---|
+| `Grid` | a table; `*` tracks are percent, `Auto` auto-sized, lengths absolute; `MinWidth`/`MaxWidth`/`MinHeight`/`MaxHeight` become `MinimumSize`/`MaximumSize`, `SharedSizeGroup` shares auto-sized tracks (a `*` track in a group becomes `AutoSize`), `Grid.IsSharedSizeScope` becomes `IsSharedSizeScope`, and `ShowGridLines` draws the lines |
+| `StackPanel`, `VirtualizingStackPanel` | one column (or row, when horizontal) of auto-sized tracks and a last one for the room that is left |
+| `DockPanel` | a table in which each docked child takes a row or column across what the children before it left; the last child gets the middle, or with `LastChildFill="False"` its edge |
+| `UniformGrid` | a table of equal tracks; without `Rows` or `Columns` as many as WPF makes, `FirstColumn` moves the first child |
+| `WrapPanel` | a wrapping `FlowLayoutPanel`, from the left unless `Orientation` says otherwise |
+| `Canvas` | a `Panel`; `Right` and `Bottom` keep their distance to that edge where `Left` or `Top` is not set; `Panel.ZIndex` orders its children |
+| `Viewbox` | a `Viewbox` with `Stretch` and `StretchDirection`; its child keeps the size it wants |
+| `Border`, `ScrollViewer`, `GroupBox`, a window | the child fills it; the child's margin becomes padding, and a child that is aligned gets a table of one cell |
+
+A child stretches in its cell unless it is aligned (`HorizontalAlignment`, `VerticalAlignment`) or has a size of its own, which
+centres it, as in WPF; that is its `Anchor`. `TextBlock` and `Label` fill the cell and align their text instead.
+`MinWidth`, `MinHeight`, `MaxWidth` and `MaxHeight` become `MinimumSize` and `MaximumSize`.
+
+`Visibility="Collapsed"` takes no space in an `Auto` track, a stack or a dock, also when the code hides the control later;
+`Hidden` keeps the space it had, by a panel of that size around the control.
+
+A table that has auto-sized tracks lays out as in Windows Forms (`CellLayout = WindowsForms`), so its children have an explicit
+margin. `GridSplitter` (#1188) is not converted; the report has it.
+
+### WPF controls
+
+[wpf-import.md](wpf-import.md) has every control and member. Those with parts of their own (#482):
+
+| WPF | becomes |
+|---|---|
+| `Menu`, `ContextMenu`, `MenuItem`, `Separator` | `MenuStrip`, the control's `ContextMenuStrip`, `ToolStripMenuItem`, `ToolStripSeparator`; `InputGestureText` becomes the shortcut where its keys can be one, else the text beside the item |
+| `ToolBar`, `StatusBar` | `ToolStrip`, `StatusStrip`; buttons, texts, combo boxes, text boxes and progress bars in them become items, anything else is reported |
+| `TabControl`, `TabItem` | `TabControl`, `TabPage` with the content filling it |
+| `TreeView`, `TreeViewItem` | `TreeView`, nested `TreeNode`s |
+| `ListView` | with a `GridView` a `ListView` in details with its columns, else a `ListBox` |
+| `DataGrid` | `DataGridView`; a column's `Binding` of one name becomes its `DataPropertyName`, stars share the width, `Auto` measures the cells |
+| `Expander` | `Expander`, closed unless `IsExpanded` says otherwise |
+| `Popup` | `Popup` component (takes no layout slot in its container) with `Child`, `IsOpen`, `Placement`, `PlacementTarget`, `StaysOpen`, `HorizontalOffset`, `VerticalOffset`, `Opened` and `Closed`; `PlacementMode.Custom` is reported |
+| `RepeatButton` | `Button` with `RepeatDelay` (from `Delay`, clamped to `>= 0`) and `RepeatInterval` (from `Interval`, clamped to `>= 1`, defaulting to `50` ms when omitted) |
+| `Slider`, `ScrollBar`, `ProgressBar` | `TrackBar`, `HScrollBar`/`VScrollBar`, `ProgressBar`; they count in whole numbers, and the report names a value that is none |
+
+An access key (`_File`) becomes a mnemonic (`&File`), or goes where the control has none (`TabPage`, `Expander`). `ToolTip` texts go to
+a `ToolTip` component, `IsDefault` and `IsCancel` to the window's `AcceptButton` and `CancelButton`, `AutomationProperties.Name` and
+`HelpText` to the accessible name and description, `Loaded` of the window to `Load`. `MediaElement` and the ink controls become
+a placeholder; `Checked` and `Unchecked` handlers are reported, because `CheckedChanged` comes for both.
+
+### WPF styles and resources
+
+The import resolves styles and resources itself (#483); it reads App.xaml, the dictionaries it merges and the resources of the
+views, and runs nothing. Each element gets the values as if they were written on it:
+
+- **Which style** an element has is WPF's choice: the one `Style` names, else one without a key for exactly its type, looked for
+  from the element outwards to the application. A style for a base class needs its key. `BasedOn` is followed, also
+  `{StaticResource {x:Type Button}}`; the nearest setter counts, and whatever the element sets itself beats the style, also a
+  default or a binding.
+- **Dictionaries** are merged by relative path, `/Styles/A.xaml`, `/Store;component/…`, `pack://application:,,,/…` or WinUI's `ms-appx:///…`; own keys
+  come before merged ones, later files before earlier ones. One of another assembly is reported.
+- **Values** come from `StaticResource`, `DynamicResource` and WinUI's `ThemeResource`: styles, colours, solid brushes, numbers,
+  lengths, distances and texts. A `StaticResource` before its definition fails in WPF, and the report says so.
+- **`Background` and `Foreground`** of one solid colour become `BackColor` and `ForeColor`. The toolkit hands both on to what is
+  inside, as Windows Forms does, while in WPF a field or a button keeps its own; the import gives those the theme's colour back.
+- **Colours of the system** (`SystemColors`, and the keys of the Fluent themes such as `TextFillColorPrimaryBrush`) follow the
+  toolkit's theme: a generated `ApplyThemeColors` takes them from `ITheme` when the view loads and when the theme changes. The
+  design view does not run it and shows the default colour. Nothing is written where the control has that colour anyway.
+
+The generated code has plain values, so a style is no longer one place to edit (#1192); the report says once per project how many
+styles went to how many elements. It also has every setter that an element of the style does not take, once, with the issue
+for it: templates (#486), triggers (#487), gradients, images and borders (#488); and each line of code that replaces a resource at
+run time.
 
 ### WPF coverage
 
@@ -2587,6 +2690,10 @@ Each override of a WinForms member is translated in one of three ways:
 always paints itself double-buffered and repaints when resized. `new Font(font, style)` becomes
 `font.WithStyle(style)`. A GDI+ `OnPaint` body stays under `#if WINFORMS_ORIGINAL` and is reported.
 
+A class derived from a type that is sealed, a struct or without a usable constructor in NativeForms, a `DataGridViewRow` for
+example, stays under `#if WINFORMS_ORIGINAL` with all its parts (#1175). Its report entry names the class, that type and what to do
+instead; a use of the class elsewhere is reported with a reference to that entry.
+
 Designer attributes become the toolkit's, without reflection:
 
 | WinForms attribute | Converted |
@@ -2877,6 +2984,13 @@ every change:
   with or without a receiver (`MenuStart += OnMenu;`, `this.MenuComplete -= OnMenu;`), whose handler is a method,
   a lambda or a delegate creation. One whose receiver or value calls or creates something stays for the compiler
   check to report.
+- **`UseVisualStyleBackColor`** decides whether a `Button`, or a `CheckBox`/`RadioButton` with `Appearance.Button`, of
+  the standard style shows its `BackColor`; NativeForms has only the colour (#1197). In `InitializeComponent` a
+  `BackColor` goes when the switch is turned on after it, and so does `SystemColors.Control`, the default colour: the
+  button keeps the platform's face, and the report says so. In code-behind, turning the switch on for a button with a
+  `BackColor`, or giving it `SystemColors.Control`, becomes `ResetBackColor()`. `SystemColors.Control` stays where the
+  code reads the colour, and a switch that is computed or turned off again needs attention. A flat or popup button shows
+  its colour in Windows Forms whatever the switch says, and keeps it.
 - **Code-behind** statements that use what a placeholder or a missing component lacks
   (`chart1.Series.Clear()`) stay where they are, under `#if WINFORMS_ORIGINAL`, and the report lists them as
   needing attention. That includes a statement that only names a missing component (`Show(printDialog1)`).

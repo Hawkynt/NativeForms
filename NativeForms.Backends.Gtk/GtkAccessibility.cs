@@ -92,7 +92,7 @@ internal static unsafe partial class GtkAccessibility {
   private const int HelpSlot = 3;
 
   /// <summary>The ATK object of an element, as <see cref="AccessibleObject.PlatformData"/> holds it.</summary>
-  private sealed class Element(nint handle) {
+  private sealed partial class Element(nint handle) {
     public nint Handle { get; } = handle;
   }
 
@@ -227,17 +227,17 @@ internal static unsafe partial class GtkAccessibility {
 
     // The accessible first: the canvas class names it when its class is initialised.
     _canvasAccessibleType = Register(NativeMethods.gtk_container_accessible_get_type(), "NativeFormsCanvasAccessible",
-        (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&CanvasAccessibleClassInit);
-    var hit = new NativeMethods.GInterfaceInfo { InterfaceInit = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&CanvasComponentInit };
+        CanvasAccessibleClassInitPointer);
+    var hit = new NativeMethods.GInterfaceInfo { InterfaceInit = CanvasComponentInitPointer };
     NativeMethods.g_type_add_interface_static(_canvasAccessibleType, NativeMethods.atk_component_get_type(), &hit);
     _canvasType = Register(NativeMethods.gtk_fixed_get_type(), "NativeFormsCanvas",
-        (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&CanvasClassInit);
+        CanvasClassInitPointer);
     _elementType = Register(NativeMethods.atk_object_get_type(), "NativeFormsAccessibleElement",
-        (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&ElementClassInit);
+        ElementClassInitPointer);
 
-    var component = new NativeMethods.GInterfaceInfo { InterfaceInit = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&ComponentInit };
+    var component = new NativeMethods.GInterfaceInfo { InterfaceInit = ComponentInitPointer };
     NativeMethods.g_type_add_interface_static(_elementType, NativeMethods.atk_component_get_type(), &component);
-    var action = new NativeMethods.GInterfaceInfo { InterfaceInit = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&ActionInit };
+    var action = new NativeMethods.GInterfaceInfo { InterfaceInit = ActionInitPointer };
     NativeMethods.g_type_add_interface_static(_elementType, NativeMethods.atk_action_get_type(), &action);
   }
 
@@ -273,10 +273,10 @@ internal static unsafe partial class GtkAccessibility {
       _parentRefChild = (delegate* unmanaged[Cdecl]<nint, int, nint>)Read(klass, RefChildSlot);
       _parentRefStateSet = (delegate* unmanaged[Cdecl]<nint, nint>)Read(klass, RefStateSetSlot);
       _parentGetDescription = (delegate* unmanaged[Cdecl]<nint, nint>)Read(klass, GetDescriptionSlot);
-      Write(klass, GetNChildrenSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&CanvasNChildren);
-      Write(klass, RefChildSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&CanvasRefChild);
-      Write(klass, RefStateSetSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&CanvasRefStateSet);
-      Write(klass, GetDescriptionSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&CanvasDescription);
+      Write(klass, GetNChildrenSlot, CanvasNChildrenPointer);
+      Write(klass, RefChildSlot, CanvasRefChildPointer);
+      Write(klass, RefStateSetSlot, CanvasRefStateSetPointer);
+      Write(klass, GetDescriptionSlot, CanvasDescriptionPointer);
       OverrideChildOrder(klass);
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
@@ -286,13 +286,13 @@ internal static unsafe partial class GtkAccessibility {
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void ElementClassInit(nint klass, nint data) {
     try {
-      Write(klass, GetNameSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&ElementName);
-      Write(klass, GetDescriptionSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&ElementDescription);
-      Write(klass, GetNChildrenSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementNChildren);
-      Write(klass, RefChildSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&ElementRefChild);
-      Write(klass, GetIndexInParentSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementIndexInParent);
-      Write(klass, GetRoleSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementRole);
-      Write(klass, RefStateSetSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&ElementRefStateSet);
+      Write(klass, GetNameSlot, ElementNamePointer);
+      Write(klass, GetDescriptionSlot, ElementDescriptionPointer);
+      Write(klass, GetNChildrenSlot, ElementNChildrenPointer);
+      Write(klass, RefChildSlot, ElementRefChildPointer);
+      Write(klass, GetIndexInParentSlot, ElementIndexInParentPointer);
+      Write(klass, GetRoleSlot, ElementRolePointer);
+      Write(klass, RefStateSetSlot, ElementRefStateSetPointer);
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }
@@ -301,8 +301,8 @@ internal static unsafe partial class GtkAccessibility {
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void ComponentInit(nint iface, nint data) {
     try {
-      Write(iface, ComponentGetExtentsSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int*, int*, int*, int*, int, void>)&ElementExtents);
-      Write(iface, ComponentGrabFocusSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementGrabFocus);
+      Write(iface, ComponentGetExtentsSlot, ElementExtentsPointer);
+      Write(iface, ComponentGrabFocusSlot, ElementGrabFocusPointer);
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }
@@ -311,9 +311,9 @@ internal static unsafe partial class GtkAccessibility {
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void ActionInit(nint iface, nint data) {
     try {
-      Write(iface, ActionDoActionSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, int>)&ElementDoAction);
-      Write(iface, ActionGetNActionsSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementNActions);
-      Write(iface, ActionGetNameSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&ElementActionName);
+      Write(iface, ActionDoActionSlot, ElementDoActionPointer);
+      Write(iface, ActionGetNActionsSlot, ElementNActionsPointer);
+      Write(iface, ActionGetNameSlot, ElementActionNamePointer);
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }

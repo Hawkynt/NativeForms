@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// function once another owner takes the clipboard. <c>gtk_clipboard_set_can_store</c> lets a clipboard manager keep
 /// the content after the application exits. Reading asks for one target with <c>gtk_clipboard_wait_for_contents</c>.
 /// </summary>
-internal static unsafe class GtkClipboard {
+internal static unsafe partial class GtkClipboard {
   private const uint TextInfo = 1, ImageInfo = 2, UriInfo = 3, GnomeFilesInfo = 4, FormatInfo = 100;
   private const string GnomeCopiedFiles = "x-special/gnome-copied-files";
 
@@ -34,7 +34,7 @@ internal static unsafe class GtkClipboard {
   internal static byte[] GnomeFiles(IEnumerable<string> paths) {
     var text = new System.Text.StringBuilder("copy");
     foreach (var path in paths)
-      text.Append("\nfile://").AppendJoin('/', path.Split('/').Select(Uri.EscapeDataString));
+      text.Append("\nfile://").Append(string.Join("/", path.Split('/').Select(Uri.EscapeDataString)));
     return System.Text.Encoding.UTF8.GetBytes(text.ToString());
   }
 
@@ -58,8 +58,8 @@ internal static unsafe class GtkClipboard {
         // Taking the clipboard first clears what this process offered before (OnClear), so the new content goes in after.
         var taken = GtkClipboardNative.gtk_clipboard_set_with_data(
             clipboard, table, (uint)count,
-            (nint)(delegate* unmanaged[Cdecl]<nint, nint, uint, nint, void>)&OnGet,
-            (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnClear, 0) != 0;
+            OnGetPointer,
+            OnClearPointer, 0) != 0;
         if (!taken)
           return false;
 

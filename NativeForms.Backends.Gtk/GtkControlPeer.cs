@@ -17,7 +17,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// the buffer and drop it into that container's <c>GtkFixed</c>. The window peer creates its own
 /// widget eagerly and overrides the pieces that differ (title, sizing).
 /// </remarks>
-internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightToLeftLayoutPeer {
+internal abstract partial class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightToLeftLayoutPeer {
   /// <summary>The native widget handle, or 0 before the widget is created.</summary>
   protected nint _widget;
 
@@ -71,6 +71,9 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
 
   /// <summary>Buffered background color; <see cref="Color.Empty"/> while the theme color applies.</summary>
   private Color _backColor;
+
+  /// <summary>The style class of the application's theme (<see cref="GtkWidgetTheme"/>), or <see langword="null"/> for the desktop's look.</summary>
+  private string? _themeClass;
 
   /// <summary>Buffered cursor, or null for the default pointer.</summary>
   private Cursor? _cursor;
@@ -216,7 +219,7 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
       return;
 
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnSizeAllocate;
+      var callback = OnSizeAllocatePointer;
       NativeMethods.g_signal_connect_data(
           _widget, "size-allocate", callback, this.PinSelf(), 0, NativeMethods.G_CONNECT_AFTER);
     }
@@ -342,6 +345,27 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
       this.ApplyCursor();
   }
 
+  /// <inheritdoc />
+  public bool SetTheme(ITheme? theme) {
+    if (!this.WearsTheme)
+      return false;
+
+    var name = theme is null ? null : GtkWidgetTheme.ClassOf(theme);
+    if (name == _themeClass)
+      return true;
+
+    if (_widget != 0)
+      this.ApplyThemeClass(_themeClass, name);
+    _themeClass = name;
+    return true;
+  }
+
+  /// <summary>Whether the peer is a widget GTK draws, which a theme of the application can dress.</summary>
+  private protected virtual bool WearsTheme => true;
+
+  /// <summary>Swaps the style class of <see cref="GtkWidgetTheme"/> on the widget, or on the part of it that GTK draws.</summary>
+  private protected virtual void ApplyThemeClass(string? old, string? name) => GtkWidgetTheme.Apply(_widget, old, name);
+
   /// <summary>Pushes the buffered font override onto the live widget.</summary>
   private void ApplyFont() {
     if (_font is not { } font)
@@ -352,6 +376,9 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
     NativeMethods.pango_font_description_free(description);
   }
 
+  /// <summary>Whether a background colour reaches the widget; a push button keeps its face (#1197).</summary>
+  private protected virtual bool ShowsBackColor => true;
+
   /// <summary>Pushes the buffered color overrides onto the live widget (empty clears an override).</summary>
   private void ApplyColors() {
     if (_foreColor.IsEmpty)
@@ -359,7 +386,7 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
     else
       NativeMethods.gtk_widget_override_color(_widget, NativeMethods.GTK_STATE_FLAG_NORMAL, ToRgba(_foreColor));
 
-    if (_backColor.IsEmpty)
+    if (_backColor.IsEmpty || !this.ShowsBackColor)
       NativeMethods.gtk_widget_override_background_color(_widget, NativeMethods.GTK_STATE_FLAG_NORMAL, 0);
     else
       NativeMethods.gtk_widget_override_background_color(_widget, NativeMethods.GTK_STATE_FLAG_NORMAL, ToRgba(_backColor));
@@ -471,10 +498,7 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
       return;
 
     _scaleHookedWidget = _widget;
-    unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnScaleFactorNotify;
-      NativeMethods.g_signal_connect_data(_widget, "notify::scale-factor", callback, this.PinSelf(), 0, 0);
-    }
+    NativeMethods.g_signal_connect_data(_widget, "notify::scale-factor", OnScaleFactorNotifyPointer, this.PinSelf(), 0, 0);
   }
 
   /// <summary>Native "notify::scale-factor" handler, shaped as <c>void (GObject*, GParamSpec*, gpointer)</c>.</summary>
@@ -501,7 +525,7 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
 
     _realizeHooked = true;
     unsafe {
-      var callback = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnWidgetGdkRealized;
+      var callback = OnWidgetGdkRealizedPointer;
       NativeMethods.g_signal_connect_data(_widget, "realize", callback, this.PinSelf(), 0, 0);
     }
   }
@@ -635,6 +659,9 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
     if (_layoutRtl)
       this.ApplyDirection();
 
+    if (_themeClass is { } theme)
+      this.ApplyThemeClass(null, theme);
+
     this.ApplyFont();
     if (!_foreColor.IsEmpty || !_backColor.IsEmpty)
       this.ApplyColors();
@@ -666,9 +693,9 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
     unsafe {
       var data = GCHandle.ToIntPtr(_selfHandle);
       NativeMethods.g_signal_connect_data(
-          widget, "focus-in-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnFocusInSignal, data, 0, 0);
+          widget, "focus-in-event", OnFocusInSignalPointer, data, 0, 0);
       NativeMethods.g_signal_connect_data(
-          widget, "focus-out-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnFocusOutSignal, data, 0, 0);
+          widget, "focus-out-event", OnFocusOutSignalPointer, data, 0, 0);
     }
   }
 
@@ -740,9 +767,9 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
 
     var data = this.PinSelf();
     NativeMethods.g_signal_connect_data(
-        widget, "key-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPressSignal, data, 0, 0);
+        widget, "key-press-event", OnKeyPressSignalPointer, data, 0, 0);
     NativeMethods.g_signal_connect_data(
-        widget, "key-release-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyReleaseSignal, data, 0, 0);
+        widget, "key-release-event", OnKeyReleaseSignalPointer, data, 0, 0);
   }
 
   /// <summary>
@@ -878,9 +905,9 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
     var data = this.PinSelf();
     unsafe {
       NativeMethods.g_signal_connect_data(
-          _widget, "motion-notify-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnPointerMotionSignal, data, 0, 0);
+          _widget, "motion-notify-event", OnPointerMotionSignalPointer, data, 0, 0);
       NativeMethods.g_signal_connect_data(
-          _widget, "leave-notify-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnPointerLeaveSignal, data, 0, 0);
+          _widget, "leave-notify-event", OnPointerLeaveSignalPointer, data, 0, 0);
     }
   }
 
@@ -909,9 +936,9 @@ internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightTo
     var data = this.PinSelf();
     unsafe {
       NativeMethods.g_signal_connect_data(
-          _widget, "button-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnContextButtonPress, data, 0, 0);
+          _widget, "button-press-event", OnContextButtonPressPointer, data, 0, 0);
       NativeMethods.g_signal_connect_data(
-          _widget, "popup-menu", (nint)(delegate* unmanaged[Cdecl]<nint, nint, int>)&OnPopupMenuSignal, data, 0, 0);
+          _widget, "popup-menu", OnPopupMenuSignalPointer, data, 0, 0);
     }
   }
 

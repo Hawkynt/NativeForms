@@ -3,7 +3,7 @@ namespace Hawkynt.NativeForms;
 /// <summary>A range of whole days, the shape of <see cref="MonthCalendar.SelectionRange"/>, matching
 /// <c>System.Windows.Forms.SelectionRange</c>. A snapshot: changing it changes no calendar until it is
 /// assigned back. Two ranges are equal when they cover the same days.</summary>
-public sealed class SelectionRange : IEquatable<SelectionRange> {
+public sealed partial class SelectionRange : IEquatable<SelectionRange> {
   /// <summary>Creates an empty range.</summary>
   public SelectionRange() { }
 

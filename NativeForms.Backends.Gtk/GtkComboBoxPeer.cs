@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// signals, so both edges arrive on one <c>notify</c> callback and are told apart by reading the property
 /// back.
 /// </remarks>
-internal sealed class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
+internal sealed partial class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
   private string[] _items = [];
   private int _selectedIndex = -1;
   private bool _suppress;
@@ -74,7 +74,15 @@ internal sealed class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
   }
 
   private static unsafe void FindFocusable(nint container, nint found)
-    => NativeMethods.gtk_container_forall(container, (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnChild, found);
+    => NativeMethods.gtk_container_forall(container, OnChildPointer, found);
+
+  /// <inheritdoc />
+  /// <remarks>The list is a window of its own, which only the accessible object of the combo box leads to.</remarks>
+  private protected override void ApplyThemeClass(string? old, string? name) {
+    base.ApplyThemeClass(old, name);
+    if (NativeMethods.gtk_combo_box_get_popup_accessible(_widget) is var popup and not 0)
+      GtkWidgetTheme.Apply(NativeMethods.gtk_accessible_get_widget(popup), old, name);
+  }
 
   /// <inheritdoc />
   protected override void ApplyText(string text) { }
@@ -132,10 +140,10 @@ internal sealed class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
 
     var data = this.PinSelf();
     unsafe {
-      var changed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnChanged;
+      var changed = OnChangedPointer;
       NativeMethods.g_signal_connect_data(_widget, "changed", changed, data, 0, 0);
 
-      var popup = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnPopupShown;
+      var popup = OnPopupShownPointer;
       NativeMethods.g_signal_connect_data(_widget, "notify::popup-shown", popup, data, 0, 0);
     }
   }

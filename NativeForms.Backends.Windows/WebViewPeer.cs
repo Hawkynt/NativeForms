@@ -42,7 +42,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// (<c>ICoreWebView2_16::ShowPrintUI</c>), or <c>window.print()</c> on a runtime without it.
 /// </para>
 /// </remarks>
-internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
+internal sealed unsafe partial class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   private const int _Starting = 0;
   private const int _Completed = 1;
   private const int _Title = 2;
@@ -286,7 +286,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
 
     if (_documentScriptVtable == null) {
       var vtable = Win32ComObject.CreateVtable(4);
-      vtable[3] = (delegate* unmanaged<nint, int, char*, int>)&DocumentScriptAdded;
+      vtable[3] = (delegate* unmanaged[Stdcall]<nint, int, char*, int>)DocumentScriptAddedPointer;
       _documentScriptVtable = vtable;
     }
 
@@ -354,7 +354,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
     if (NativeMethods.QueryInterface(_core, NativeMethods.IID_ICoreWebView2_21, out var core21) >= 0 && core21 != 0) {
       if (_scriptWithResultVtable == null) {
         var vtable = Win32ComObject.CreateVtable(4);
-        vtable[3] = (delegate* unmanaged<nint, int, nint, int>)&ScriptWithResultCompleted;
+        vtable[3] = (delegate* unmanaged[Stdcall]<nint, int, nint, int>)ScriptWithResultCompletedPointer;
         _scriptWithResultVtable = vtable;
       }
 
@@ -365,7 +365,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
     } else {
       if (_scriptVtable == null) {
         var vtable = Win32ComObject.CreateVtable(4);
-        vtable[3] = (delegate* unmanaged<nint, int, char*, int>)&ScriptCompleted;
+        vtable[3] = (delegate* unmanaged[Stdcall]<nint, int, char*, int>)ScriptCompletedPointer;
         _scriptVtable = vtable;
       }
 
@@ -436,7 +436,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
 
     if (_controllerVtable == null) {
       var vtable = Win32ComObject.CreateVtable(4);
-      vtable[3] = (delegate* unmanaged<nint, int, nint, int>)&ControllerCompleted;
+      vtable[3] = (delegate* unmanaged[Stdcall]<nint, int, nint, int>)ControllerCompletedPointer;
       _controllerVtable = vtable;
     }
 
@@ -501,7 +501,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
     _core = core;
     if (_eventVtable == null) {
       var vtable = Win32ComObject.CreateVtable(4);
-      vtable[3] = (delegate* unmanaged<nint, nint, nint, int>)&EventRaised;
+      vtable[3] = (delegate* unmanaged[Stdcall]<nint, nint, nint, int>)EventRaisedPointer;
       _eventVtable = vtable;
     }
 
@@ -705,14 +705,14 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   }
 
   /// <summary>The managed side of the controller-completed handler; <see cref="Peer"/> is cut on dispose.</summary>
-  private sealed class Sink(WebViewPeer peer, Guid iid) : IWin32ComCallable {
+  private sealed partial class Sink(WebViewPeer peer, Guid iid) : IWin32ComCallable {
     public WebViewPeer? Peer = peer;
 
     public bool Supports(in Guid id) => id == iid;
   }
 
   /// <summary>The managed side of one script's completion handler: the peer, and whom to tell.</summary>
-  private sealed class ScriptSink(WebViewPeer peer, Action<string?, Exception?> completed, Guid iid) : IWin32ComCallable {
+  private sealed partial class ScriptSink(WebViewPeer peer, Action<string?, Exception?> completed, Guid iid) : IWin32ComCallable {
     public readonly WebViewPeer Peer = peer;
     public readonly Action<string?, Exception?> Completed = completed;
 
@@ -720,7 +720,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   }
 
   /// <summary>The managed side of one document script's completion handler: which replacement it belongs to.</summary>
-  private sealed class DocumentScriptSink(WebViewPeer peer, int generation) : IWin32ComCallable {
+  private sealed partial class DocumentScriptSink(WebViewPeer peer, int generation) : IWin32ComCallable {
     public readonly WebViewPeer Peer = peer;
     public readonly int Generation = generation;
 
@@ -728,7 +728,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   }
 
   /// <summary>The managed side of one event handler: which event, and the peer it reports to.</summary>
-  private sealed class EventSink(WebViewPeer peer, int kind, Guid iid) : IWin32ComCallable {
+  private sealed partial class EventSink(WebViewPeer peer, int kind, Guid iid) : IWin32ComCallable {
     public readonly WebViewPeer Peer = peer;
     public readonly int Kind = kind;
 

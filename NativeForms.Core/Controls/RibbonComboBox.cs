@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms;
 /// change the selection; in the open list the arrows walk it, Enter commits and Escape closes it
 /// unchanged.
 /// </remarks>
-public class RibbonComboBox : RibbonFieldItem {
+public partial class RibbonComboBox : RibbonFieldItem {
   private ObservableList<string>? _items;
   private int _selectedIndex = -1;
 

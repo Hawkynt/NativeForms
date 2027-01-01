@@ -24,6 +24,8 @@ internal sealed class ButtonFamilyDesignTests {
             this.go.FlatMouseOverBackColor = Color.Lime;
             this.go.FlatStyle = FlatStyle.Flat;
             this.go.Name = "go";
+            this.go.RepeatDelay = 250;
+            this.go.RepeatInterval = 33;
             this.go.TextAlign = ContentAlignment.BottomRight;
             this.go.UseMnemonic = false;
             this.bold.Appearance = Appearance.Button;
@@ -106,6 +108,8 @@ internal sealed class ButtonFamilyDesignTests {
       Assert.That(go.FlatStyle, Is.EqualTo(FlatStyle.Flat));
       Assert.That(go.TextAlign, Is.EqualTo(ContentAlignment.BottomRight));
       Assert.That(go.UseMnemonic, Is.False);
+      Assert.That(go.RepeatDelay, Is.EqualTo(250));
+      Assert.That(go.RepeatInterval, Is.EqualTo(33));
       Assert.That(bold.Appearance, Is.EqualTo(Appearance.Button));
       Assert.That(bold.AutoCheck, Is.False);
       Assert.That(bold.CheckAlign, Is.EqualTo(ContentAlignment.MiddleRight));

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -11,19 +12,32 @@ internal sealed partial class ProjectConversion {
   private bool ConvertViews(string[] files, List<string> forms, CancellationToken token) {
     var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     var views = new List<MarkupView>();
+    var dictionaries = new List<(MarkupView View, int Line)>();
     MigrationItem? unreadable = null;
     var dialect = this.XamlDialectOf();
+    var resources = this.ReadResources(files, dialect ?? XamlDialect.Wpf);
     foreach (var file in files.Where(IsView)) {
       token.ThrowIfCancellationRequested();
-      var view = new MarkupView(Path.GetRelativePath(_root, file), _report, dialect);
+      var view = new MarkupView(Path.GetRelativePath(_root, file), _report, dialect, resources);
       if (view.Read(file, this.RootNamespace, used))
         views.Add(view);
       unreadable ??= view.Unreadable;
+      if (view.Dictionary is { } line)
+        dictionaries.Add((view, line));
     }
     if (views.Count == 0 && unreadable is not null)
       throw new UnreadableViewException(unreadable);
     if (views.Count == 0)
       throw new InvalidDataException($"No supported visual root in {_project}. Choose a window, page or user control.");
+
+    foreach (var (view, line) in dictionaries)
+      if (resources.IsMerged(view.Path))
+        view.Record(line, "ResourceDictionary", "What the views take from it are plain values there. The file stays as it is.", MigrationOutcome.Adjusted);
+      else
+        view.Record(line, "ResourceDictionary", "Kept as original markup: no view and not the application merges it.");
+    if (resources.Finish(views.Exists(static v => v.IsWpf)) is { } styles)
+      _report.Add(new(Path.GetRelativePath(_root, _path), 1, "Styles", MigrationOutcome.Adjusted, styles));
+    this.ReportReplacedResources(files, resources);
 
     // Keep an exact copy of the input project. An explicit compile list avoids platform
     // targets, server lifecycle code, duplicate generated sources and old entry points.
@@ -97,6 +111,38 @@ internal sealed partial class ProjectConversion {
     }
   }
 
+  /// <summary>Reads the resources of the application, and gives access to the dictionaries of the project.</summary>
+  private XamlResources ReadResources(string[] files, XamlDialect dialect) {
+    // Windows, where the project comes from, does not mind the case of a path.
+    var known = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    foreach (var file in files.Where(static f => f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)))
+      known.TryAdd(Path.GetRelativePath(_root, file).Replace('\\', '/'), file);
+    var home = Path.GetRelativePath(_root, _folder).Replace('\\', '/');
+    var resources = new XamlResources(Read, home == "." ? "" : home, _xml.Descendants("AssemblyName").FirstOrDefault()?.Value.Trim() ?? Path.GetFileNameWithoutExtension(_path), _report, dialect);
+    // MAUI has one more for each platform, deeper down.
+    var application = known.Keys.Where(static f => f.Split('/')[^1].Equals("App.xaml", StringComparison.OrdinalIgnoreCase)).MinBy(static f => f.Count(static c => c == '/'))
+      ?? known.Keys.FirstOrDefault(f => Read(f)!.Contains("<Application", StringComparison.Ordinal));
+    if (application is not null)
+      resources.ReadApplication(application);
+    return resources;
+
+    string? Read(string file) => known.TryGetValue(file, out var path) ? SourceEncoding.Decode(File.ReadAllBytes(path), 1252, xml: true).Text : null;
+  }
+
+  /// <summary>Reports code that replaces a resource the views have as a plain value.</summary>
+  private void ReportReplacedResources(string[] files, XamlResources resources) {
+    foreach (var file in files.Where(static f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))) {
+      var text = File.ReadAllText(file);
+      foreach (Match match in ReplacedResource().Matches(text))
+        if (resources.IsDynamic(match.Groups[1].Value))
+          _report.Add(new(Path.GetRelativePath(_root, file), text.AsSpan(0, match.Index).Count('\n') + 1, match.Groups[1].Value, MigrationOutcome.NeedsAttention,
+            "The code replaces this resource, whose value the views have as a plain one. Set the properties of the controls here."));
+    }
+  }
+
+  [GeneratedRegex("""\bResources\s*\[\s*"([^"]+)"\s*\]\s*=(?!=)""", RegexOptions.CultureInvariant)]
+  private static partial Regex ReplacedResource();
+
   /// <summary>The XAML dialect the project's build settings name; <see langword="null"/> when they name none.</summary>
   private XamlDialect? XamlDialectOf() {
     bool Sets(string property) => _xml.Descendants(property).Any(IsTrue);
@@ -117,7 +163,7 @@ internal sealed class UnreadableViewException(MigrationItem item) : Exception(it
 
 /// <summary>Check candidates together so handlers can use other methods, fields and helper files.
 /// An unsupported member stays in its original file with a report entry at its original line.</summary>
-internal sealed class ViewCode(string root, MigrationReport report) {
+internal sealed partial class ViewCode(string root, MigrationReport report) {
   private sealed record Member(string File, int Line, string Name, string Source);
   private readonly Dictionary<MarkupView, List<Member>> _members = [];
   internal readonly Dictionary<string, string> Helpers = new(ProjectImporter.Paths);
@@ -147,7 +193,7 @@ internal sealed class ViewCode(string root, MigrationReport report) {
       }
       var rewritten = member;
       if (member is MethodDeclarationSyntax method && view.Events.Any(e => e.Method == name) && method.ParameterList.Parameters.Count == 2 &&
-          method.ParameterList.Parameters[1].Type is { } eventType && eventType.ToString().EndsWith("EventArgs", StringComparison.Ordinal))
+          method.ParameterList.Parameters[1].Type is { } eventType && eventType.ToString().Split('<')[0].EndsWith("EventArgs", StringComparison.Ordinal))
         rewritten = method.ReplaceNode(eventType, SyntaxFactory.ParseTypeName("EventArgs").WithTriviaFrom(eventType));
       members.Add(new(file, line, name, rewritten.ToString()));
     }
@@ -176,7 +222,7 @@ internal sealed class ViewCode(string root, MigrationReport report) {
 
       namespace {{view.Namespace}};
 
-      public partial class {{view.ClassName}} : Hawkynt.NativeForms.{{(view.UserControl ? "UserControl" : "Form")}} {
+      public partial class {{view.ClassName}} : {{this.InFull(view, "Hawkynt")}}.NativeForms.{{(view.UserControl ? "UserControl" : "Form")}} {
       {{ctor}}
       {{string.Join("\n\n", members.Select(m => "  " + m.Source))}}
       {{string.Join("\n", view.Links.Select(l => $"  private void {l.Button}_Click(object sender, EventArgs e) => new global::{l.Destination.Namespace}.{l.Destination.ClassName}().Show();"))}}
@@ -184,8 +230,8 @@ internal sealed class ViewCode(string root, MigrationReport report) {
       """;
   }
 
-  internal string Designer(MarkupView view) => view.Designer(view.Events.Select(e => $"{e.Target}.{e.Event} += this.{e.Method};")
-    .Concat(view.Links.Select(l => $"this.{l.Button}.Click += this.{l.Button}_Click;")));
+  internal string Designer(MarkupView view) => this.Unshadowed(view, view.Designer(view.Events.Select(e => $"{e.Target}.{e.Event} += this.{e.Method};")
+    .Concat(view.Links.Select(l => $"this.{l.Button}.Click += this.{l.Button}_Click;"))));
 
   internal void Check(List<MarkupView> views, CancellationToken token) {
     foreach (var view in views)
@@ -209,6 +255,8 @@ internal sealed class ViewCode(string root, MigrationReport report) {
       }
       trees.AddRange(this.Helpers.Select(h => CSharpSyntaxTree.ParseText(h.Value, path: h.Key, cancellationToken: token)));
       var compilation = CSharpCompilation.Create("ViewConversion", trees, references, new(OutputKind.DynamicallyLinkedLibrary));
+      if (this.FindShadows(views, compilation))
+        continue; // the designer code is another one now
       var errors = compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.IsInSource);
       var changed = false;
       foreach (var group in errors.GroupBy(e => e.Location.SourceTree!)) {

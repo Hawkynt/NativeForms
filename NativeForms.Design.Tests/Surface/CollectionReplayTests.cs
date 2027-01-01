@@ -141,4 +141,68 @@ internal sealed class CollectionReplayTests {
     var text = document.Write();
     Assert.That(text, Does.Contain("tabs.TabPages.Add(this.last)").And.Contain("tabs.TabPages.Add(this.next)"));
   }
+
+  [Test]
+  public void Given_TableStylesWithBoundsAndSharedSizeGroup_When_ParsedWrittenAndReplayed_Then_SourceIsPreservedAndLayoutMatches() {
+    const string source = """
+      partial class ConstrainedGrid {
+        Panel scope;
+        TableLayoutPanel top;
+        TableLayoutPanel bottom;
+        Button a;
+        Button b;
+        Button c;
+        Button d;
+        void InitializeComponent() {
+          this.scope = new Panel();
+          this.top = new TableLayoutPanel();
+          this.bottom = new TableLayoutPanel();
+          this.a = new Button();
+          this.b = new Button();
+          this.c = new Button();
+          this.d = new Button();
+          this.scope.IsSharedSizeScope = true;
+          this.scope.Size = new Size(300, 200);
+          this.top.Location = new Point(0, 0);
+          this.top.Size = new Size(300, 100);
+          this.top.ColumnCount = 2;
+          this.top.RowCount = 1;
+          this.top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F) { MinimumSize = 200 });
+          this.top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+          this.top.RowStyles.Add(new RowStyle { SizeType = SizeType.AutoSize, MinimumSize = 30, MaximumSize = 60, SharedSizeGroup = "rows" });
+          this.top.Controls.Add(this.a, 0, 0);
+          this.top.Controls.Add(this.b, 1, 0);
+          this.bottom.Location = new Point(0, 100);
+          this.bottom.Size = new Size(300, 100);
+          this.bottom.ColumnCount = 2;
+          this.bottom.RowCount = 1;
+          this.bottom.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize) { SharedSizeGroup = "labels" });
+          this.bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+          this.bottom.RowStyles.Add(new RowStyle(SizeType.AutoSize) { SharedSizeGroup = "rows" });
+          this.c.Size = new Size(120, 50);
+          this.bottom.Controls.Add(this.c, 0, 0);
+          this.bottom.Controls.Add(this.d, 1, 0);
+          this.scope.Controls.Add(this.top);
+          this.scope.Controls.Add(this.bottom);
+          this.Controls.Add(this.scope);
+        }
+      }
+      """;
+    var document = DesignDocument.Parse(source);
+    Assert.That(document.HasErrors, Is.False);
+    Assert.That(document.Write(), Is.EqualTo(source));
+    var scene = DesignScene.Build(document, ToolkitCatalog.Catalog);
+    var scope = (Panel)scene.Find("scope")!;
+    var top = (TableLayoutPanel)scene.Find("top")!;
+    var bottom = (TableLayoutPanel)scene.Find("bottom")!;
+    Assert.Multiple(() => {
+      Assert.That(scope.IsSharedSizeScope, Is.True);
+      Assert.That(top.ColumnStyles[0].MinimumSize, Is.EqualTo(200));
+      Assert.That(top.GetColumnWidths(), Is.EqualTo(new[] { 200, 100 }));
+      Assert.That((top.RowStyles[0].MinimumSize, top.RowStyles[0].MaximumSize, top.RowStyles[0].SharedSizeGroup), Is.EqualTo((30, 60, "rows")));
+      Assert.That(top.GetRowHeights()[0], Is.EqualTo(50));
+      Assert.That(bottom.GetRowHeights()[0], Is.EqualTo(50));
+      Assert.That(bottom.ColumnStyles[0].SharedSizeGroup, Is.EqualTo("labels"));
+    });
+  }
 }
