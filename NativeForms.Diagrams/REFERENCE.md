@@ -307,14 +307,23 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `HitTest` | `DiagramHitTestResult HitTest(Point location)` | What lies at a point of the control: an element, the legend, the title, the plot. |
 | `HitTest` | `DiagramHitTestResult HitTest(int x, int y)` | What lies at a point of the control: an element, the legend, the title, the plot. |
 | `IsSelected` | `bool IsSelected(DiagramElement element)` | Whether an element is selected. |
+| `OnEdgeClicked` | `protected virtual void OnEdgeClicked(DiagramEdgeEventArgs e)` | Raises `EdgeClicked`. |
+| `OnEdgeHovered` | `protected virtual void OnEdgeHovered(DiagramEdgeEventArgs e)` | Raises `EdgeHovered`. |
+| `OnElementClicked` | `protected virtual void OnElementClicked(DiagramElementEventArgs e)` | Raises `ElementClicked`. |
+| `OnElementHovered` | `protected virtual void OnElementHovered(DiagramElementEventArgs e)` | Raises `ElementHovered`. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` |  |
+| `OnLinkClicked` | `protected virtual void OnLinkClicked(DiagramLinkEventArgs e)` | Raises `LinkClicked`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` |  |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` |  |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` |  |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` |  |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` |  |
+| `OnNodeClicked` | `protected virtual void OnNodeClicked(DiagramNodeEventArgs e)` | Raises `NodeClicked`. |
+| `OnNodeHovered` | `protected virtual void OnNodeHovered(DiagramNodeEventArgs e)` | Raises `NodeHovered`. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` |  |
 | `OnResize` | `protected override void OnResize(EventArgs e)` |  |
+| `OnSelectionChanged` | `protected virtual void OnSelectionChanged(EventArgs e)` | Raises `SelectionChanged`. |
+| `OnZoomChanged` | `protected virtual void OnZoomChanged(EventArgs e)` | Raises `ZoomChanged`. |
 | `PaletteColor` | `Color PaletteColor(int index)` | The `index`th colour of the palette in effect; it starts over after the last. |
 | `ResetZoom` | `void ResetZoom()` | Fits the whole picture into the plot again. |
 | `SetSelected` | `void SetSelected(DiagramElement element, bool selected)` | Selects or unselects an element. |
@@ -1356,6 +1365,8 @@ Inherits `DiagramRenderer`.
 | --- | --- | --- |
 | `ActivityDiagramRenderer` | `ActivityDiagramRenderer()` |  |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
+| `NodeHeight` | `float NodeHeight { get; set; }` | The least height of a node; more text makes it higher. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The least width of a node; a longer text makes it wider. |
 | `GetLegendItems` | `override void GetLegendItems(DiagramLayoutContext context, IList<DiagramLegendItem> items)` | Adds what the legend explains; by default the groups of the nodes. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
 
@@ -1500,6 +1511,9 @@ Inherits `DiagramRenderer`.
 | --- | --- | --- |
 | `ClassDiagramRenderer` | `ClassDiagramRenderer()` |  |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
+| `HeaderHeight` | `float HeaderHeight { get; set; }` | The least height of the part with the name. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The least width of a class; a longer text makes it wider. |
+| `RowHeight` | `float RowHeight { get; set; }` | The least height of a field or method. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
 
 #### `CommunicationDiagramRenderer`
@@ -1524,6 +1538,8 @@ Inherits `DiagramRenderer`.
 | --- | --- | --- |
 | `ComponentDiagramRenderer` | `ComponentDiagramRenderer()` |  |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
+| `NodeHeight` | `float NodeHeight { get; set; }` | The least height of a component; more text makes it higher. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The least width of a component; a longer text makes it wider. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
 
 #### `DataFlowRenderer`
@@ -1548,7 +1564,10 @@ Inherits `DiagramRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `DecisionTreeRenderer` | `DecisionTreeRenderer()` |  |
+| `DecisionSize` | `float DecisionSize { get; set; }` | The least width and height of a decision. |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
+| `NodeHeight` | `float NodeHeight { get; set; }` | The least height of a outcome; more text makes it higher. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The least width of a outcome; a longer text makes it wider. |
 | `Orientation` | `TreeOrientation Orientation { get; init; }` | The direction the tree grows in. |
 | `GetLegendItems` | `override void GetLegendItems(DiagramLayoutContext context, IList<DiagramLegendItem> items)` | Adds what the legend explains; by default the groups of the nodes. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
@@ -1576,6 +1595,8 @@ Inherits `DiagramRenderer`.
 | --- | --- | --- |
 | `DeploymentDiagramRenderer` | `DeploymentDiagramRenderer()` |  |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
+| `NodeHeight` | `float NodeHeight { get; set; }` | The least height of a node with nothing in it; more text makes it higher. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The least width of a node with nothing in it; a longer text makes it wider. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
 
 #### `EntityRelationshipRenderer`
@@ -1600,7 +1621,7 @@ Inherits `DiagramRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `FishboneRenderer` | `FishboneRenderer()` |  |
-| `BoneAngle` | `float BoneAngle { get; init; }` | The angle between the spine and the bones, in degrees from 30 to 90. |
+| `BoneAngle` | `float BoneAngle { get; set; }` | The angle between the spine and the bones, in degrees from 30 to 90. |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
 | `GetLegendItems` | `override void GetLegendItems(DiagramLayoutContext context, IList<DiagramLegendItem> items)` | Adds what the legend explains; by default the groups of the nodes. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
@@ -1684,7 +1705,7 @@ Inherits `DiagramRenderer`.
 
 #### `MindMapRenderer`
 
-Draws a subject in the middle with its thoughts to the right and left, about as much on either side. All that belongs to one of the first thoughts has its colour.
+Draws a subject in the middle with its thoughts to the right and left, about as much on either side, or on rings (`RingRadius`). All that belongs to one of the first thoughts has its colour.
 
 Inherits `DiagramRenderer`.
 
@@ -1692,6 +1713,8 @@ Inherits `DiagramRenderer`.
 | --- | --- | --- |
 | `MindMapRenderer` | `MindMapRenderer()` |  |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
+| `RingGap` | `float RingGap { get; set; }` | How much further each level stands from the thought it belongs to than the level before. |
+| `RingRadius` | `float RingRadius { get; set; }` | How far the first thoughts stand from the middle of the subject, all around it; 0 sets them to the right and left. Thoughts below them stand on rings around the one they belong to, each in its share of the angle. The radius holds however long the texts are. |
 | `GetLegendItems` | `override void GetLegendItems(DiagramLayoutContext context, IList<DiagramLegendItem> items)` | Adds what the legend explains; by default the groups of the nodes. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
 
@@ -1744,7 +1767,11 @@ Inherits `DiagramRenderer`.
 | --- | --- | --- |
 | `OrgChartRenderer` | `OrgChartRenderer()` |  |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
+| `LevelGap` | `float LevelGap { get; set; }` | The gap between two levels. |
+| `NodeHeight` | `float NodeHeight { get; set; }` | The least height of a box; all are as high as the highest needs. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The least width of a box; all are as wide as the widest needs. |
 | `Orientation` | `TreeOrientation Orientation { get; init; }` | The direction the chart grows in. |
+| `SiblingGap` | `float SiblingGap { get; set; }` | The gap between two boxes side by side. |
 | `GetLegendItems` | `override void GetLegendItems(DiagramLayoutContext context, IList<DiagramLegendItem> items)` | Adds what the legend explains; by default the groups of the nodes. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
 
@@ -1758,6 +1785,8 @@ Inherits `DiagramRenderer`.
 | --- | --- | --- |
 | `PackageDiagramRenderer` | `PackageDiagramRenderer()` |  |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
+| `NodeHeight` | `float NodeHeight { get; set; }` | The least height of such a package below its tab; more text makes it higher. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The least width of a package with no other in it; a longer text makes it wider. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
 
 #### `PacketDiagramRenderer`
@@ -1836,6 +1865,9 @@ Inherits `DiagramRenderer`.
 | --- | --- | --- |
 | `SequenceDiagramRenderer` | `SequenceDiagramRenderer()` |  |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
+| `HeaderHeight` | `float HeaderHeight { get; set; }` | The least height of the head of a lifeline. |
+| `LifelineSpacing` | `float LifelineSpacing { get; set; }` | The least distance between two lifelines; longer texts move them further apart. |
+| `MessageSpacing` | `float MessageSpacing { get; set; }` | The least distance between two messages. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
 
 #### `StateDiagramRenderer`
@@ -1849,6 +1881,8 @@ Inherits `DiagramRenderer`.
 | `StateDiagramRenderer` | `StateDiagramRenderer()` |  |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
 | `Direction` | `LayeredGraphDirection Direction { get; init; }` | The direction the states follow each other in. |
+| `NodeHeight` | `float NodeHeight { get; set; }` | The least height of a state; more text makes it higher. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The least width of a state; a longer text makes it wider. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
 
 #### `TimingDiagramRenderer`
@@ -1861,7 +1895,7 @@ Inherits `DiagramRenderer`.
 | --- | --- | --- |
 | `TimingDiagramRenderer` | `TimingDiagramRenderer()` |  |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
-| `RowHeight` | `float RowHeight { get; init; }` | The height of a row; rows move closer where they do not all fit. |
+| `RowHeight` | `float RowHeight { get; set; }` | The height of a row; rows move closer where they do not all fit. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
 
 #### `TreeRenderer`
@@ -1887,7 +1921,10 @@ Inherits `DiagramRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `UseCaseDiagramRenderer` | `UseCaseDiagramRenderer()` |  |
+| `ActorHeight` | `float ActorHeight { get; set; }` | The height of the figure of a person. |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
+| `NodeHeight` | `float NodeHeight { get; set; }` | The least height of a use case; more text makes it higher. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The least width of a use case; a longer text makes it wider. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
 
 #### `VennDiagramRenderer`
@@ -1913,6 +1950,10 @@ Inherits `DiagramRenderer`.
 | --- | --- | --- |
 | `WBSRenderer` | `WBSRenderer()` |  |
 | `DiagramType` | `override DiagramType DiagramType { get; }` | The type this renderer draws. |
+| `LevelGap` | `float LevelGap { get; set; }` | The gap between a project and its parts. |
+| `NodeHeight` | `float NodeHeight { get; set; }` | The least height of a box; more text makes it higher. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The least width of a box; a longer text makes it wider. |
+| `PartGap` | `float PartGap { get; set; }` | The gap between two parts side by side. |
 | `GetLegendItems` | `override void GetLegendItems(DiagramLayoutContext context, IList<DiagramLegendItem> items)` | Adds what the legend explains; by default the groups of the nodes. |
 | `Layout` | `override void Layout(DiagramLayoutContext context)` | Describes the diagram in `Scene`. |
 

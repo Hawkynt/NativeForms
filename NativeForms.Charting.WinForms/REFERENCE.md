@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.Charting.WinForms`
 
-[`BoxPlotData`](#boxplotdata) · [`BoxPlotDataCollection`](#boxplotdatacollection) · [`BubbleMapPoint`](#bubblemappoint) · [`BubbleMapPointCollection`](#bubblemappointcollection) · [`BubblePoint`](#bubblepoint) · [`BuiltInRenderer`](#builtinrenderer) · [`BulletData`](#bulletdata) · [`BulletDataCollection`](#bulletdatacollection) · [`CalendarHeatmapCollection`](#calendarheatmapcollection) · [`CalendarHeatmapDay`](#calendarheatmapday) · [`ChartAxisLabelPosition`](#chartaxislabelposition) · [`ChartExportFormat`](#chartexportformat) · [`ChartExtensions`](#chartextensions) · [`ChartFlowDirection`](#chartflowdirection) · [`ChartGridLineStyle`](#chartgridlinestyle) · [`ChartInterpolation`](#chartinterpolation) · [`ChartItemCollection<T>`](#chartitemcollectiont) · [`ChartSelectionEventArgs`](#chartselectioneventargs) · [`ChartShape`](#chartshape) · [`ChartStackMode`](#chartstackmode) · [`ChartTooltipTrigger`](#charttooltiptrigger) · [`ChartZoomEventArgs`](#chartzoomeventargs) · [`FrameworkChartEvents`](#frameworkchartevents) · [`FunnelStage`](#funnelstage) · [`FunnelStageCollection`](#funnelstagecollection) · [`GanttTaskCollection`](#gantttaskcollection) · [`GanttTaskData`](#gantttaskdata) · [`GaugeZone`](#gaugezone) · [`GaugeZoneCollection`](#gaugezonecollection) · [`GraphicsChartRenderContext`](#graphicschartrendercontext) · [`GraphicsChartRenderer`](#graphicschartrenderer) · [`HeatmapCell`](#heatmapcell) · [`HeatmapCellCollection`](#heatmapcellcollection) · [`HierarchicalDataCollection`](#hierarchicaldatacollection) · [`HierarchicalDataPoint`](#hierarchicaldatapoint) · [`HistogramBin`](#histogrambin) · [`HistogramBinCollection`](#histogrambincollection) · [`MapRegionCollection`](#mapregioncollection) · [`MapRegionData`](#mapregiondata) · [`NetworkData`](#networkdata) · [`NetworkEdge`](#networkedge) · [`NetworkEdgeCollection`](#networkedgecollection) · [`NetworkNode`](#networknode) · [`NetworkNodeCollection`](#networknodecollection) · [`OHLCDataCollection`](#ohlcdatacollection) · [`OHLCDataPoint`](#ohlcdatapoint) · [`RadarPoint`](#radarpoint) · [`RadarPointCollection`](#radarpointcollection) · [`RangePoint`](#rangepoint) · [`RangePointCollection`](#rangepointcollection) · [`TimelineEventCollection`](#timelineeventcollection) · [`TimelineEventData`](#timelineeventdata) · [`WaterfallStep`](#waterfallstep) · [`WaterfallStepCollection`](#waterfallstepcollection) · [`WordCloudCollection`](#wordcloudcollection) · [`WordCloudWord`](#wordcloudword)
+[`BoxPlotData`](#boxplotdata) · [`BoxPlotDataCollection`](#boxplotdatacollection) · [`BubbleMapPoint`](#bubblemappoint) · [`BubbleMapPointCollection`](#bubblemappointcollection) · [`BubblePoint`](#bubblepoint) · [`BuiltInRenderer`](#builtinrenderer) · [`BulletData`](#bulletdata) · [`BulletDataCollection`](#bulletdatacollection) · [`CalendarHeatmapCollection`](#calendarheatmapcollection) · [`CalendarHeatmapDay`](#calendarheatmapday) · [`ChartAxisLabelPosition`](#chartaxislabelposition) · [`ChartExportFormat`](#chartexportformat) · [`ChartExtensions`](#chartextensions) · [`ChartFlowDirection`](#chartflowdirection) · [`ChartGridLineStyle`](#chartgridlinestyle) · [`ChartInterpolation`](#chartinterpolation) · [`ChartItemCollection<T>`](#chartitemcollectiont) · [`ChartPointList`](#chartpointlist) · [`ChartSeriesList`](#chartserieslist) · [`ChartShape`](#chartshape) · [`ChartStackMode`](#chartstackmode) · [`ChartTooltipTrigger`](#charttooltiptrigger) · [`FrameworkChartEvents`](#frameworkchartevents) · [`FunnelStage`](#funnelstage) · [`FunnelStageCollection`](#funnelstagecollection) · [`GanttTaskCollection`](#gantttaskcollection) · [`GanttTaskData`](#gantttaskdata) · [`GaugeZone`](#gaugezone) · [`GaugeZoneCollection`](#gaugezonecollection) · [`GraphicsChartRenderContext`](#graphicschartrendercontext) · [`GraphicsChartRenderer`](#graphicschartrenderer) · [`HeatmapCell`](#heatmapcell) · [`HeatmapCellCollection`](#heatmapcellcollection) · [`HierarchicalDataCollection`](#hierarchicaldatacollection) · [`HierarchicalDataPoint`](#hierarchicaldatapoint) · [`HistogramBin`](#histogrambin) · [`HistogramBinCollection`](#histogrambincollection) · [`MapRegionCollection`](#mapregioncollection) · [`MapRegionData`](#mapregiondata) · [`NetworkData`](#networkdata) · [`NetworkEdge`](#networkedge) · [`NetworkEdgeCollection`](#networkedgecollection) · [`NetworkNode`](#networknode) · [`NetworkNodeCollection`](#networknodecollection) · [`OHLCDataCollection`](#ohlcdatacollection) · [`OHLCDataPoint`](#ohlcdatapoint) · [`RadarPoint`](#radarpoint) · [`RadarPointCollection`](#radarpointcollection) · [`RangePoint`](#rangepoint) · [`RangePointCollection`](#rangepointcollection) · [`TimelineEventCollection`](#timelineeventcollection) · [`TimelineEventData`](#timelineeventdata) · [`WaterfallStep`](#waterfallstep) · [`WaterfallStepCollection`](#waterfallstepcollection) · [`WordCloudCollection`](#wordcloudcollection) · [`WordCloudWord`](#wordcloudword)
 
 #### `BoxPlotData`
 
@@ -317,16 +317,25 @@ Inherits `List<T>`. Implements `ICollection`, `ICollection<T>`, `IEnumerable`, `
 | `Add` | `void Add(T item)` | Adds an item and repaints the chart. |
 | `Clear` | `void Clear()` | Removes every item and repaints the chart. |
 
-#### `ChartSelectionEventArgs`
+#### `ChartPointList`
 
-The points a `SelectionChanged` is about.
+A list of points that belongs to no series, for code that creates or derives from the original's `ChartPointCollection`. As there, `owner` repaints when the list changes but does not show it: it shows the `Points` of its series. A point in the list stays with the series it is in.
 
-Inherits `EventArgs`.
+Inherits `ChartPointCollection`. Implements `ICollection<ChartPoint>`, `IEnumerable`, `IEnumerable<ChartPoint>`, `IList<ChartPoint>`, `IReadOnlyCollection<ChartPoint>`, `IReadOnlyList<ChartPoint>`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `ChartSelectionEventArgs` | `ChartSelectionEventArgs(IList<ChartPoint> selectedPoints)` | The points a `SelectionChanged` is about. |
-| `SelectedPoints` | `IList<ChartPoint> SelectedPoints { get; }` | The selected points. |
+| `ChartPointList` | `ChartPointList(Chart owner)` | A list of points that belongs to no series, for code that creates or derives from the original's `ChartPointCollection`. As there, `owner` repaints when the list changes but does not show it: it shows the `Points` of its series. A point in the list stays with the series it is in. |
+
+#### `ChartSeriesList`
+
+A list of series that belongs to no chart, for code that creates or derives from the original's `ChartSeriesCollection`. As there, `owner` repaints when the list changes but does not show it: it shows `Series`. A series in the list stays with the chart it is in.
+
+Inherits `ChartSeriesCollection`. Implements `ICollection<ChartSeries>`, `IEnumerable`, `IEnumerable<ChartSeries>`, `IList<ChartSeries>`, `IReadOnlyCollection<ChartSeries>`, `IReadOnlyList<ChartSeries>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartSeriesList` | `ChartSeriesList(Chart owner)` | A list of series that belongs to no chart, for code that creates or derives from the original's `ChartSeriesCollection`. As there, `owner` repaints when the list changes but does not show it: it shows `Series`. A series in the list stays with the chart it is in. |
 
 #### `ChartShape`
 
@@ -362,27 +371,14 @@ What shows a tip in the original; the chart shows it while the pointer rests on 
 | `Click` | `2` |  |
 | `Both` | `3` |  |
 
-#### `ChartZoomEventArgs`
-
-How far a `ZoomChanged` brought the data closer.
-
-Inherits `EventArgs`.
-
-| Member | Signature | Summary |
-| --- | --- | --- |
-| `ChartZoomEventArgs` | `ChartZoomEventArgs(double xZoomFactor, double yZoomFactor)` | How far a `ZoomChanged` brought the data closer. |
-| `XZoomFactor` | `double XZoomFactor { get; }` | How many times the whole range of X values is wider than the one shown. |
-| `YZoomFactor` | `double YZoomFactor { get; }` | How many times the whole range of Y values is higher than the one shown. |
-
 #### `FrameworkChartEvents`
 
-The events of an `AdvancedChart` the toolkit's chart does not raise in that form; get them from `chart.FrameworkEvents`.
+The event of an `AdvancedChart` the toolkit's chart does not have; get it from `chart.FrameworkEvents`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `PointArgs` | `static ChartPointEventArgs PointArgs(ChartPoint point, ChartSeries series = null, MouseButtons button = 0)` | The arguments of a click or hover, for code that raises `DataPointClicked` or `DataPointHovered` itself. |
-| `SelectionChanged` | `event EventHandler<ChartSelectionEventArgs> SelectionChanged` | Raised when the selected points changed. |
-| `ZoomChanged` | `event EventHandler<ChartZoomEventArgs> ZoomChanged` | Raised when the zoom changed. |
+| `ZoomChanged` | `event EventHandler<ChartZoomEventArgs> ZoomChanged` | Raised by `OnZoomChanged` of the chart when the zoom changed. |
 
 #### `FunnelStage`
 
@@ -956,6 +952,7 @@ Inherits `BuiltInRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `CalendarHeatmapRenderer` | `CalendarHeatmapRenderer()` | Draws `CalendarHeatmap`. |
+| `ColorSteps` | `int ColorSteps { get; set; }` | Without effect, as in the original. |
 | `HighColor` | `Color HighColor { get; set; }` | The colour of the highest value. |
 | `LowColor` | `Color LowColor { get; set; }` | The colour of the lowest value. |
 
@@ -968,6 +965,8 @@ Inherits `BuiltInRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `CandlestickRenderer` | `CandlestickRenderer()` | Draws `Candlestick`. |
+| `BearishColor` | `Color BearishColor { get; set; }` | The colour of days that closed lower. |
+| `BullishColor` | `Color BullishColor { get; set; }` | The colour of days that closed higher. |
 
 #### `CategoricalScatterRenderer`
 
@@ -1158,6 +1157,8 @@ Inherits `BuiltInRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `FunnelChartRenderer` | `FunnelChartRenderer()` | Draws `Funnel`. |
+| `NeckHeight` | `float NeckHeight { get; set; }` | The height of the neck as a share of the plot's. |
+| `NeckWidth` | `float NeckWidth { get; set; }` | The width of the neck as a share of the plot's. |
 
 #### `GanttChartRenderer`
 
@@ -1168,6 +1169,9 @@ Inherits `BuiltInRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `GanttChartRenderer` | `GanttChartRenderer()` | Draws `Gantt`. |
+| `CompletedColor` | `Color CompletedColor { get; set; }` | The colour of what is done; one without alpha takes the task's. |
+| `RemainingColor` | `Color RemainingColor { get; set; }` | The colour of what is left. |
+| `ShowDependencies` | `bool ShowDependencies { get; set; }` | Whether arrows lead to the tasks that wait for others. |
 
 #### `GaugeChartRenderer`
 
@@ -1178,6 +1182,9 @@ Inherits `BuiltInRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `GaugeChartRenderer` | `GaugeChartRenderer()` | Draws `Gauge`. |
+| `ArcThickness` | `float ArcThickness { get; set; }` | The thickness of the scale as a share of its radius. |
+| `StartAngle` | `float StartAngle { get; set; }` | Where the scale begins, in degrees clockwise from the right. |
+| `SweepAngle` | `float SweepAngle { get; set; }` | How many degrees the scale goes round. |
 
 #### `GeographicHeatmapRenderer`
 
@@ -1218,6 +1225,7 @@ Inherits `BuiltInRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `HeatmapRenderer` | `HeatmapRenderer()` | Draws `Heatmap`. |
+| `CellPadding` | `int CellPadding { get; set; }` | The room left free on each side of a cell. |
 | `HighColor` | `Color HighColor { get; set; }` | The colour of the highest value. |
 | `LowColor` | `Color LowColor { get; set; }` | The colour of the lowest value. |
 
@@ -1271,6 +1279,7 @@ Inherits `BuiltInRenderer`.
 | --- | --- | --- |
 | `IconArrayRenderer` | `IconArrayRenderer()` | Draws `IconArray`. |
 | `IconsPerRow` | `int IconsPerRow { get; set; }` | How many icons stand in a row. |
+| `TotalIcons` | `int TotalIcons { get; set; }` | How many icons there are. |
 
 #### `JitterPlotRenderer`
 
@@ -1292,6 +1301,8 @@ Inherits `BuiltInRenderer`.
 | --- | --- | --- |
 | `KagiChartRenderer` | `KagiChartRenderer()` | Draws `Kagi`. |
 | `ReversalAmount` | `double ReversalAmount { get; set; }` | How many percent the price must turn by. |
+| `YangColor` | `Color YangColor { get; set; }` | The colour above the last high. |
+| `YinColor` | `Color YinColor { get; set; }` | The colour below the last low. |
 
 #### `LineChartRenderer`
 
@@ -1362,6 +1373,8 @@ Inherits `BuiltInRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `OHLCRenderer` | `OHLCRenderer()` | Draws `OHLC`. |
+| `BearishColor` | `Color BearishColor { get; set; }` | The colour of days that closed lower. |
+| `BullishColor` | `Color BullishColor { get; set; }` | The colour of days that closed higher. |
 
 #### `OneDimensionalHeatmapRenderer`
 
@@ -1434,7 +1447,9 @@ Inherits `BuiltInRenderer`.
 | --- | --- | --- |
 | `PointFigureRenderer` | `PointFigureRenderer()` | Draws `PointFigure`. |
 | `BoxSize` | `double BoxSize { get; set; }` | How much a mark stands for; 0 lets the chart choose. |
+| `OColor` | `Color OColor { get; set; }` | The colour of the falling columns' marks. |
 | `ReversalBoxes` | `int ReversalBoxes { get; set; }` | By how many marks the price must turn. |
+| `XColor` | `Color XColor { get; set; }` | The colour of the rising columns' marks. |
 
 #### `PolarAreaRenderer`
 
@@ -1535,7 +1550,9 @@ Inherits `BuiltInRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `RenkoChartRenderer` | `RenkoChartRenderer()` | Draws `Renko`. |
+| `BearishColor` | `Color BearishColor { get; set; }` | The colour of falling bricks. |
 | `BrickSize` | `double BrickSize { get; set; }` | How much a brick stands for; 0 lets the chart choose. |
+| `BullishColor` | `Color BullishColor { get; set; }` | The colour of rising bricks. |
 
 #### `RidgelineRenderer`
 
@@ -1760,6 +1777,8 @@ Inherits `BuiltInRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `TimelineChartRenderer` | `TimelineChartRenderer()` | Draws `Timeline`. |
+| `AlternatePosition` | `bool AlternatePosition { get; set; }` | Whether events stand above and below the line in turn, or all above. |
+| `AxisColor` | `Color AxisColor { get; set; }` | The colour of the line. |
 
 #### `TreemapRenderer`
 
@@ -1770,6 +1789,7 @@ Inherits `BuiltInRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `TreemapRenderer` | `TreemapRenderer()` | Draws `Treemap`. |
+| `Padding` | `int Padding { get; set; }` | The gap between the rectangles. |
 
 #### `UnitChartRenderer`
 
@@ -1822,6 +1842,9 @@ Inherits `BuiltInRenderer`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `WaterfallChartRenderer` | `WaterfallChartRenderer()` | Draws `Waterfall`. |
+| `NegativeColor` | `Color NegativeColor { get; set; }` | The colour of losses. |
+| `PositiveColor` | `Color PositiveColor { get; set; }` | The colour of gains. |
+| `TotalColor` | `Color TotalColor { get; set; }` | The colour of totals. |
 
 #### `WordCloudRenderer`
 

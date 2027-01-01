@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.Diagrams.WinForms`
 
-[`BuiltInDiagramRenderer`](#builtindiagramrenderer) · [`DiagramExtensions`](#diagramextensions) · [`DiagramFlowDirection`](#diagramflowdirection) · [`GraphicsDiagramHitTestResult`](#graphicsdiagramhittestresult) · [`GraphicsDiagramLegendItem`](#graphicsdiagramlegenditem) · [`GraphicsDiagramRenderContext`](#graphicsdiagramrendercontext) · [`GraphicsDiagramRenderer`](#graphicsdiagramrenderer) · [`GraphicsDiagramRenderer.VirtualCanvas`](#graphicsdiagramrenderervirtualcanvas)
+[`BuiltInDiagramRenderer`](#builtindiagramrenderer) · [`DiagramExtensions`](#diagramextensions) · [`DiagramFlowDirection`](#diagramflowdirection) · [`DiagramList<T>`](#diagramlistt) · [`FrameworkDiagramEvents`](#frameworkdiagramevents) · [`GraphicsDiagramHitTestResult`](#graphicsdiagramhittestresult) · [`GraphicsDiagramLegendItem`](#graphicsdiagramlegenditem) · [`GraphicsDiagramRenderContext`](#graphicsdiagramrendercontext) · [`GraphicsDiagramRenderer`](#graphicsdiagramrenderer) · [`GraphicsDiagramRenderer.VirtualCanvas`](#graphicsdiagramrenderervirtualcanvas)
 
 #### `BuiltInDiagramRenderer`
 
@@ -35,6 +35,7 @@ The members of the original's diagram data the toolkit's does not carry, under t
 | `get_ChildList` | `static List<DiagramHierarchyNode> get_ChildList(DiagramHierarchyNode element)` | A copy of `Children`; assigning a list puts its items there. |
 | `get_ContainedElementList` | `static List<string> get_ContainedElementList(DiagramPackage element)` | A copy of `ContainedElements`; assigning a list puts its items there. |
 | `get_Depth` | `static int get_Depth(DiagramHierarchyNode element)` | How many nodes are above this one, as of the last `BuildTree`. |
+| `get_ElementTypeName` | `static string get_ElementTypeName(DiagramElementEventArgs e)` | The name of the type of `Subject`. |
 | `get_ExtensionPointList` | `static List<string> get_ExtensionPointList(DiagramUseCase element)` | A copy of `ExtensionPoints`; assigning a list puts its items there. |
 | `get_FieldList` | `static List<DiagramClassMember> get_FieldList(DiagramClassNode element)` | A copy of `Fields`; assigning a list puts its items there. |
 | `get_MethodList` | `static List<DiagramClassMember> get_MethodList(DiagramClassNode element)` | A copy of `Methods`; assigning a list puts its items there. |
@@ -42,6 +43,7 @@ The members of the original's diagram data the toolkit's does not carry, under t
 | `get_ProvidedInterfaceList` | `static List<string> get_ProvidedInterfaceList(DiagramComponent element)` | A copy of `ProvidedInterfaces`; assigning a list puts its items there. |
 | `get_RequiredInterfaceList` | `static List<string> get_RequiredInterfaceList(DiagramComponent element)` | A copy of `RequiredInterfaces`; assigning a list puts its items there. |
 | `get_SetIdList` | `static List<string> get_SetIdList(DiagramSetIntersection element)` | A copy of `SetIds`; assigning a list puts its items there. |
+| `get_Subject` | `static object get_Subject(DiagramElementEventArgs e)` | What was clicked or hovered: the element, or the object a renderer of the application registered. |
 | `get_TransitionList` | `static List<DiagramSignalTransition> get_TransitionList(DiagramSignal element)` | A copy of `Transitions`; assigning a list puts its items there. |
 | `set_ActionList` | `static void set_ActionList(DiagramJourneyStage element, List<DiagramJourneyAction> value)` | A copy of `Actions`; assigning a list puts its items there. |
 | `set_ArtifactIdList` | `static void set_ArtifactIdList(DiagramDeploymentNode element, List<string> value)` | A copy of `ArtifactIds`; assigning a list puts its items there. |
@@ -67,6 +69,24 @@ Where a flow leads, for code that keeps such a value.
 | `RightToLeft` | `1` |  |
 | `TopToBottom` | `2` |  |
 | `BottomToTop` | `3` |  |
+
+#### `DiagramList<T>`
+
+A list of diagram elements that belongs to no diagram, for code that creates or derives from the original's collections (`DiagramNodeCollection`, `DiagramEdgeCollection`, …). As there, `owner` repaints when the list changes but does not show it: it shows its own collections. An element in the list stays with the diagram it is in.
+
+Inherits `DiagramCollection<T>`. Implements `ICollection`, `ICollection<T>`, `IEnumerable`, `IEnumerable<T>`, `IList`, `IList<T>`, `IReadOnlyCollection<T>`, `IReadOnlyList<T>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DiagramList` | `DiagramList(DiagramControl owner)` | A list of diagram elements that belongs to no diagram, for code that creates or derives from the original's collections (`DiagramNodeCollection`, `DiagramEdgeCollection`, …). As there, `owner` repaints when the list changes but does not show it: it shows its own collections. An element in the list stays with the diagram it is in. |
+
+#### `FrameworkDiagramEvents`
+
+For code that raises the events of a diagram itself.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ElementArgs` | `static DiagramElementEventArgs ElementArgs(object element, RectangleF bounds)` | The arguments of `ElementClicked` and `ElementHovered` for any object. |
 
 #### `GraphicsDiagramHitTestResult`
 
@@ -109,7 +129,7 @@ What a `GraphicsDiagramRenderer` draws with, as the original's `DiagramControl` 
 | `HitTestRects` | `Dictionary<object, RectangleF> HitTestRects { get; }` | Where the elements were drawn, by `RegisterHitTestRect`. |
 | `PlotArea` | `RectangleF PlotArea { get; set; }` | Where the picture goes. |
 | `TotalBounds` | `RectangleF TotalBounds { get; set; }` | The whole control. |
-| `RegisterHitTestRect` | `void RegisterHitTestRect(object element, RectangleF rect)` | Says where an element of the diagram was drawn, so that it can be hovered, clicked and selected. An object that is no `DiagramElement` stays in `HitTestRects`; the control raises nothing for it. |
+| `RegisterHitTestRect` | `void RegisterHitTestRect(object element, RectangleF rect)` | Says where an element of the diagram was drawn, so that it can be hovered, clicked and selected. So can an object that is none: the events then carry it as `e.Subject`. |
 
 #### `GraphicsDiagramRenderer`
 
@@ -178,7 +198,9 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `ActivityDiagramRenderer` | `ActivityDiagramRenderer()` | Draws `ActivityDiagram`. |
+| `ActivityDiagramRenderer` | `ActivityDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `ActivityHeight` | `float ActivityHeight { get; set; }` | The least height of a activity. |
+| `ActivityWidth` | `float ActivityWidth { get; set; }` | The least width of a activity. |
 
 #### `ArcDiagramRenderer`
 
@@ -290,7 +312,8 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `ChordDiagramRenderer` | `ChordDiagramRenderer()` | Draws `Chord`. |
+| `ChordDiagramRenderer` | `ChordDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `GroupGap` | `float GroupGap { get; set; }` | The gap between two members, in degrees. |
 
 #### `CirclePackingDiagramRenderer`
 
@@ -310,7 +333,10 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `ClassDiagramRenderer` | `ClassDiagramRenderer()` | Draws `ClassDiagram`. |
+| `ClassDiagramRenderer` | `ClassDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `ClassWidth` | `float ClassWidth { get; set; }` | The least width of a class. |
+| `HeaderHeight` | `float HeaderHeight { get; set; }` | The least height of the part with the name. |
+| `MemberLineHeight` | `float MemberLineHeight { get; set; }` | The least height of a field or method. |
 
 #### `CommunicationDiagramRenderer`
 
@@ -330,7 +356,9 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `ComponentDiagramRenderer` | `ComponentDiagramRenderer()` | Draws `ComponentDiagram`. |
+| `ComponentDiagramRenderer` | `ComponentDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `ComponentHeight` | `float ComponentHeight { get; set; }` | The least height of a component. |
+| `ComponentWidth` | `float ComponentWidth { get; set; }` | The least width of a component. |
 
 #### `DataFlowDiagramRenderer`
 
@@ -350,7 +378,11 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `DecisionTreeDiagramRenderer` | `DecisionTreeDiagramRenderer()` | Draws `DecisionTree`. |
+| `DecisionTreeDiagramRenderer` | `DecisionTreeDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `DecisionSize` | `float DecisionSize { get; set; }` | The least size of a decision. |
+| `OutcomeHeight` | `float OutcomeHeight { get; set; }` | The least height of a outcome. |
+| `OutcomeWidth` | `float OutcomeWidth { get; set; }` | The least width of a outcome. |
+| `VerticalSpacing` | `float VerticalSpacing { get; set; }` | Without effect, as in the original. |
 
 #### `DendrogramDiagramRenderer`
 
@@ -370,7 +402,9 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `DeploymentDiagramRenderer` | `DeploymentDiagramRenderer()` | Draws `DeploymentDiagram`. |
+| `DeploymentDiagramRenderer` | `DeploymentDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `NodeHeight` | `float NodeHeight { get; set; }` | The least height of a node. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The least width of a node. |
 
 #### `EntityRelationshipDiagramRenderer`
 
@@ -390,7 +424,8 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `FishboneDiagramRenderer` | `FishboneDiagramRenderer()` | Draws `Fishbone`. |
+| `FishboneDiagramRenderer` | `FishboneDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `BoneAngle` | `float BoneAngle { get; set; }` | The angle between the spine and the bones, in degrees from 30 to 90. |
 
 #### `FlowChartDiagramRenderer`
 
@@ -460,7 +495,9 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `MindMapDiagramRenderer` | `MindMapDiagramRenderer()` | Draws `MindMap`. |
+| `MindMapDiagramRenderer` | `MindMapDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `MinRadius` | `float MinRadius { get; set; }` | How far thoughts stand from the one they belong to, before the increment of their level. |
+| `RadiusIncrement` | `float RadiusIncrement { get; set; }` | What each level adds, the first one too. |
 
 #### `NetworkDiagramRenderer`
 
@@ -470,7 +507,9 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `NetworkDiagramRenderer` | `NetworkDiagramRenderer()` | Draws `Network`. |
+| `NetworkDiagramRenderer` | `NetworkDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `MaxNodeSize` | `float MaxNodeSize { get; set; }` | The diameter of the largest node. |
+| `MinNodeSize` | `float MinNodeSize { get; set; }` | The diameter of the smallest node. |
 
 #### `NetworkTopologyDiagramRenderer`
 
@@ -501,7 +540,11 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `OrgChartDiagramRenderer` | `OrgChartDiagramRenderer()` | Draws `OrgChart`. |
+| `OrgChartDiagramRenderer` | `OrgChartDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `LevelSpacing` | `float LevelSpacing { get; set; }` | The gap between two levels. |
+| `NodeHeight` | `float NodeHeight { get; set; }` | The least height of a box. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The least width of a box. |
+| `SiblingSpacing` | `float SiblingSpacing { get; set; }` | The gap between two boxes side by side. |
 
 #### `PackageDiagramRenderer`
 
@@ -511,7 +554,9 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `PackageDiagramRenderer` | `PackageDiagramRenderer()` | Draws `PackageDiagram`. |
+| `PackageDiagramRenderer` | `PackageDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `PackageHeight` | `float PackageHeight { get; set; }` | The least height of a package. |
+| `PackageWidth` | `float PackageWidth { get; set; }` | The least width of a package. |
 
 #### `PacketDiagramRenderer`
 
@@ -561,7 +606,9 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `SankeyDiagramRenderer` | `SankeyDiagramRenderer()` | Draws `Sankey`. |
+| `SankeyDiagramRenderer` | `SankeyDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `NodePadding` | `float NodePadding { get; set; }` | The gap between two nodes of a column. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The width of a node. |
 
 #### `SequenceDiagramRenderer`
 
@@ -571,7 +618,11 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `SequenceDiagramRenderer` | `SequenceDiagramRenderer()` | Draws `SequenceDiagram`. |
+| `SequenceDiagramRenderer` | `SequenceDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `ActivationWidth` | `float ActivationWidth { get; set; }` | Without effect, as in the original. |
+| `HeaderHeight` | `float HeaderHeight { get; set; }` | The least height of the head of a lifeline. |
+| `LifelineSpacing` | `float LifelineSpacing { get; set; }` | The least distance between two lifelines. |
+| `MessageSpacing` | `float MessageSpacing { get; set; }` | The least distance between two messages. |
 
 #### `StateDiagramRenderer`
 
@@ -581,7 +632,9 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `StateDiagramRenderer` | `StateDiagramRenderer()` | Draws `StateDiagram`. |
+| `StateDiagramRenderer` | `StateDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `StateHeight` | `float StateHeight { get; set; }` | The least height of a state. |
+| `StateWidth` | `float StateWidth { get; set; }` | The least width of a state. |
 
 #### `TimingDiagramRenderer`
 
@@ -591,7 +644,8 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `TimingDiagramRenderer` | `TimingDiagramRenderer()` | Draws `TimingDiagram`. |
+| `TimingDiagramRenderer` | `TimingDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `RowHeight` | `float RowHeight { get; set; }` | The height of a row; rows move closer where they do not all fit. |
 
 #### `TreeDiagramRenderer`
 
@@ -612,7 +666,10 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `UseCaseDiagramRenderer` | `UseCaseDiagramRenderer()` | Draws `UseCaseDiagram`. |
+| `UseCaseDiagramRenderer` | `UseCaseDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `ActorSize` | `float ActorSize { get; set; }` | The height of the figure of a person. |
+| `UseCaseHeight` | `float UseCaseHeight { get; set; }` | The least height of a use case. |
+| `UseCaseWidth` | `float UseCaseWidth { get; set; }` | The least width of a use case. |
 
 #### `VennDiagramRenderer`
 
@@ -632,7 +689,11 @@ Inherits `BuiltInDiagramRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `WBSDiagramRenderer` | `WBSDiagramRenderer()` | Draws `WBS`. |
+| `WBSDiagramRenderer` | `WBSDiagramRenderer()` | Creates one that looks as the original does untouched. |
+| `HorizontalSpacing` | `float HorizontalSpacing { get; set; }` | The gap between two parts side by side. |
+| `NodeHeight` | `float NodeHeight { get; set; }` | The least height of a box. |
+| `NodeWidth` | `float NodeWidth { get; set; }` | The least width of a box. |
+| `VerticalSpacing` | `float VerticalSpacing { get; set; }` | The gap between a project and its parts. |
 
 #### `WaveformDiagramRenderer`
 
