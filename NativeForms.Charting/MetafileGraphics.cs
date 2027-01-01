@@ -15,7 +15,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// translucent brushes and pens: a translucent area or solid line becomes one blended pixel stretched behind a clip
 /// path; translucent dashes, curves, outlines and texts take the colour they have over the background.
 /// </remarks>
-internal sealed class MetafileGraphics : IGraphics {
+internal sealed partial class MetafileGraphics : IGraphics {
   private const int U = 16;
   private const uint NullBrush = 0x80000005, NullPen = 0x80000008;
 
@@ -535,7 +535,7 @@ internal sealed class MetafileGraphics : IGraphics {
       _file.Write([(byte)(font.Style.HasFlag(FontStyle.Italic) ? 1 : 0), (byte)(font.Style.HasFlag(FontStyle.Underline) ? 1 : 0), (byte)(font.Style.HasFlag(FontStyle.Strikeout) ? 1 : 0), 1, 0, 0, 0, 0]);
       Span<byte> panose = stackalloc byte[320 - 28];
       panose.Clear();
-      Encoding.Unicode.GetBytes(font.Family.AsSpan(0, Math.Min(31, font.Family.Length)), panose);
+      Encoding.Unicode.GetBytes(font.Family[..Math.Min(31, font.Family.Length)]).CopyTo(panose);
       _file.Write(panose);
       this.End();
       _fonts.Add((font, height, angle), handle);

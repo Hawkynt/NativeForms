@@ -167,7 +167,7 @@ internal static class ChartSchemas {
       .Value("Row", Whole, static o => o.Row, static (o, v) => o.Row = v)
       .Text("RowLabel", static o => o.RowLabel, static (o, v) => o.RowLabel = v).Point(),
     new ChartSchema<MapRegion>("MapRegion", static () => new(string.Empty, 0))
-      .Text("Outline", static o => string.Join(";", o.Outline.Select(static p => string.Create(CultureInfo.InvariantCulture, $"{p.X:R},{p.Y:R}"))), static (o, v) => o.Outline = ReadOutline(v)).Point(),
+      .Text("Outline", static o => string.Join(";", o.Outline.Select(static p => Culture.Format(CultureInfo.InvariantCulture, $"{p.X:R},{p.Y:R}"))), static (o, v) => o.Outline = ReadOutline(v)).Point(),
     new ChartSchema<GanttTask>("GanttTask", static () => new(string.Empty, string.Empty, default, default) { IsMilestone = false })
       .Text("Id", static o => o.Id, static (o, v) => o.Id = v ?? string.Empty)
       .Value("Progress", Number, static o => o.Progress, static (o, v) => o.Progress = v)
@@ -496,7 +496,7 @@ internal static class ChartSchemas {
     .Value("BackColor", Paint, static o => o.BackColor, static (o, v) => o.BackColor = v)
     .Value("Alignment", Corner, static o => o.Alignment, static (o, v) => o.Alignment = v)
     .Value("SeriesSymbolSize", ChartKinds.Extent, static o => o.SeriesSymbolSize, static (o, v) => o.SeriesSymbolSize = v)
-    .Text("Margins", static o => string.Create(CultureInfo.InvariantCulture, $"{o.Margins.Top}, {o.Margins.Bottom}, {o.Margins.Left}, {o.Margins.Right}"),
+    .Text("Margins", static o => Culture.Format(CultureInfo.InvariantCulture, $"{o.Margins.Top}, {o.Margins.Bottom}, {o.Margins.Left}, {o.Margins.Right}"),
       static (o, v) => o.Margins = ChartKinds.WholeNumbers(v ?? "0, 0, 15, 15", 4) is var n ? new(n[0], n[1], n[2], n[3]) : new())
     .Text("ToolTip", static o => o.ToolTip, static (o, v) => o.ToolTip = v ?? string.Empty);
 
@@ -578,7 +578,7 @@ internal static class ChartSchemas {
     .Value("HeaderSeparatorColor", Paint, static o => o.HeaderSeparatorColor, static (o, v) => o.HeaderSeparatorColor = v)
     .Value("ItemColumnSeparator", Separator, static o => o.ItemColumnSeparator, static (o, v) => o.ItemColumnSeparator = v)
     .Value("ItemColumnSeparatorColor", Paint, static o => o.ItemColumnSeparatorColor, static (o, v) => o.ItemColumnSeparatorColor = v)
-    .Text("FloatingPosition", static o => string.Create(CultureInfo.InvariantCulture, $"{o.FloatingPosition.X}, {o.FloatingPosition.Y}"), static (o, v) => o.FloatingPosition = ChartKinds.WholeNumbers(v ?? "0, 0", 2) is var n ? new(n[0], n[1]) : default)
+    .Text("FloatingPosition", static o => Culture.Format(CultureInfo.InvariantCulture, $"{o.FloatingPosition.X}, {o.FloatingPosition.Y}"), static (o, v) => o.FloatingPosition = ChartKinds.WholeNumbers(v ?? "0, 0", 2) is var n ? new(n[0], n[1]) : default)
     .Value("InteractiveHighlight", Flag, static o => o.InteractiveHighlight, static (o, v) => o.InteractiveHighlight = v)
     .Value("AllowToggle", Flag, static o => o.AllowToggle, static (o, v) => o.AllowToggle = v)
     .Without("MaximumAutoSize", "ItemColumnSpacing", "TextWrapThreshold", "InsideChartArea")

@@ -19,7 +19,7 @@ internal static class ChartKinds {
   public static readonly ChartKind<Font> Letters = new(WriteFont, ReadFont);
 
   public static readonly ChartKind<Size> Extent = new(
-    static v => string.Create(_invariant, $"{v.Width}, {v.Height}"),
+    static v => Culture.Format(_invariant, $"{v.Width}, {v.Height}"),
     static s => WholeNumbers(s, 2) is var n ? new(n[0], n[1]) : default);
 
   /// <summary>An enumeration by the names of its values.</summary>
@@ -49,8 +49,8 @@ internal static class ChartKinds {
   public static string WriteColor(Color color)
     => color.IsEmpty ? string.Empty
       : color.IsKnownColor ? color.Name
-      : color.A == 255 ? string.Create(_invariant, $"{color.R}, {color.G}, {color.B}")
-      : string.Create(_invariant, $"{color.A}, {color.R}, {color.G}, {color.B}");
+      : color.A == 255 ? Culture.Format(_invariant, $"{color.R}, {color.G}, {color.B}")
+      : Culture.Format(_invariant, $"{color.A}, {color.R}, {color.G}, {color.B}");
 
   public static Color ReadColor(string text) {
     text = text.Trim();
@@ -80,10 +80,10 @@ internal static class ChartKinds {
 
   /// <summary>A font as the FontConverter of .NET writes it: <c>Arial, 8.25pt, style=Bold, Italic</c>.</summary>
   private static string WriteFont(Font font)
-    => string.Create(_invariant, $"{font.Family}, {font.SizeInPoints:R}pt") + (font.Style == FontStyle.Regular ? string.Empty : ", style=" + font.Style);
+    => Culture.Format(_invariant, $"{font.Family}, {font.SizeInPoints:R}pt") + (font.Style == FontStyle.Regular ? string.Empty : ", style=" + font.Style);
 
   private static Font ReadFont(string text) {
-    var parts = text.Split(',', StringSplitOptions.TrimEntries);
+    var parts = Array.ConvertAll(text.Split(','), static part => part.Trim());
     var size = 8.25f;
     var style = FontStyle.Regular;
     for (var i = 1; i < parts.Length; ++i) {

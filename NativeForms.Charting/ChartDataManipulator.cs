@@ -552,8 +552,8 @@ public sealed class ChartDataManipulator {
   private static (string Place, string[] Functions) Parse(string formula, int count) {
     var found = new string?[count + 1];
     string? common = null;
-    foreach (var entry in formula.ToUpperInvariant().Split(',', StringSplitOptions.TrimEntries)) {
-      var parts = entry.Split(':', StringSplitOptions.TrimEntries);
+    foreach (var entry in Array.ConvertAll(formula.ToUpperInvariant().Split(','), static part => part.Trim())) {
+      var parts = Array.ConvertAll(entry.Split(':'), static part => part.Trim());
       var value = parts switch {
         [_] or ["Y", _] => 1,
         ["X", _] => 0,
@@ -704,7 +704,7 @@ public sealed class ChartStatisticFormula {
     if (first.Points.Count != second.Points.Count)
       throw new ArgumentException($"'{firstName}' and '{secondName}' do not have the same number of points.");
 
-    var pairs = first.Points.Zip(second.Points).Where(static p => !p.First.IsEmpty && !p.Second.IsEmpty).ToArray();
+    var pairs = first.Points.Zip(second.Points, static (a, b) => (First: a, Second: b)).Where(static p => !p.First.IsEmpty && !p.Second.IsEmpty).ToArray();
     return pairs.Length > 0 ? ([.. pairs.Select(static p => p.First.Y)], [.. pairs.Select(static p => p.Second.Y)]) : throw new ArgumentException($"'{firstName}' and '{secondName}' have no values in common.");
   }
 }

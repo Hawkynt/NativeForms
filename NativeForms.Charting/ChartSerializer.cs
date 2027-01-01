@@ -317,7 +317,7 @@ public sealed class ChartSerializer {
   /// <summary>Writes elements with what they have beyond their defaults.</summary>
   private sealed class Writer(ChartSerializer serializer, Sink sink) {
     private readonly Dictionary<ChartSchema, object> _standards = [];
-    private readonly ConditionalWeakTable<object, string?[]> _defaults = [];
+    private readonly ConditionalWeakTable<object, string?[]> _defaults = new();
 
     public void Write(ChartSchema schema, object source, object standard, string name, string? template, bool always) {
       sink.Open(name, template is null ? null : Template, template);
@@ -418,7 +418,7 @@ public sealed class ChartSerializer {
       if (string.IsNullOrWhiteSpace(content))
         return [];
 
-      return [.. content.Split(',').Select(static entry => entry.Split('.', StringSplitOptions.TrimEntries) is [{ Length: > 0 } type, { Length: > 0 } property]
+      return [.. content.Split(',').Select(static entry => Array.ConvertAll(entry.Split('.'), static part => part.Trim()) is [{ Length: > 0 } type, { Length: > 0 } property]
         ? (new Mask(type), new Mask(property))
         : throw new ArgumentException($"'{entry.Trim()}' is not of the form Class.Property."))];
     }
