@@ -90,6 +90,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `ColorPalette` | `ChartColorPalette ColorPalette { get; set; }` | The colours series take in turn when they set none of their own. |
 | `CustomColors` | `Color[] CustomColors { get; set; }` | The colours of `Custom`. |
 | `DataLabelPosition` | `ChartDataLabelPosition DataLabelPosition { get; set; }` | Where the labels of `ShowDataLabels` go. |
+| `DataLabelsShowNames` | `bool DataLabelsShowNames { get; set; }` | Whether the labels of `ShowDataLabels` show a point's `AxisLabel` instead of its value, where it has one. |
 | `DefaultArea` | `ChartArea DefaultArea { get; }` | The first area, or the implicit one while `ChartAreas` is empty. |
 | `DefaultLegend` | `ChartLegend DefaultLegend { get; }` | The first legend, or the implicit one while `Legends` is empty. |
 | `EnableAnimation` | `bool EnableAnimation { get; set; }` | Whether the data appears in motion when it is first shown and on `Animate`. Axes, legend and titles stand still. Nothing moves where the desktop asks for reduced motion or the application paints in lite mode. |
@@ -105,7 +106,11 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `Series` | `ChartSeriesCollection Series { get; }` | The series to draw. |
 | `ShowDataLabels` | `bool ShowDataLabels { get; set; }` | Whether every point shows its value, as with `IsValueShownAsLabel` on each series. |
 | `ShowLegend` | `bool ShowLegend { get; set; }` | Whether a legend shows while `Legends` is empty. |
+| `SubtitleColor` | `Color SubtitleColor { get; set; }` | The colour of `Subtitle`; `Empty` takes the theme's muted text colour. |
+| `SubtitleFont` | `Font? SubtitleFont { get; set; }` | The font of `Subtitle`; `null` takes the chart's. |
 | `Subtitle` | `string Subtitle { get; set; }` | A second, smaller line under `Title`; empty shows none. |
+| `TitleColor` | `Color TitleColor { get; set; }` | The colour of `Title`; `Empty` takes the theme's text colour. |
+| `TitleFont` | `Font? TitleFont { get; set; }` | The font of `Title`; `null` takes the chart's, larger and bold. |
 | `Title` | `string Title { get; set; }` | A heading above the plot; empty shows none. More titles go into `Titles`. |
 | `Titles` | `ChartTitleCollection Titles { get; }` | The titles, besides `Title`. |
 | `X2Axis` | `ChartAxis X2Axis { get; }` | The second category axis of the first area, off until enabled. |
@@ -121,6 +126,8 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `HitTest` | `ChartHitTestResult HitTest(Point location)` | What lies at a point of the chart. |
 | `HitTest` | `ChartHitTestResult HitTest(int x, int y)` | What lies at a point of the chart: a data point, a legend item, a title, an axis, a plot. |
 | `IsSelected` | `bool IsSelected(ChartPoint point)` | Whether a point is selected. |
+| `OnDataPointClicked` | `protected virtual void OnDataPointClicked(ChartPointEventArgs e)` | Raises `DataPointClicked`. |
+| `OnDataPointHovered` | `protected virtual void OnDataPointHovered(ChartPointEventArgs e)` | Raises `DataPointHovered`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` |  |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` |  |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` |  |
@@ -879,14 +886,14 @@ What `HitTest` found at a point.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ChartHitTestResult` | `ChartHitTestResult()` |  |
-| `Axis` | `ChartAxis Axis { get; init; }` | The axis. |
-| `ChartArea` | `ChartArea ChartArea { get; init; }` | The chart area. |
-| `DataPoint` | `ChartPoint DataPoint { get; init; }` | The point. |
-| `ElementType` | `ChartHitTestElement ElementType { get; init; }` | The kind of element. |
-| `Object` | `object Object { get; init; }` | The element itself: a title, a legend, a legend item, an axis. |
-| `PointIndex` | `int PointIndex { get; init; }` | The point's index in its series, or -1. |
-| `SeriesIndex` | `int SeriesIndex { get; init; }` | The series' index in `Series`, or -1. |
-| `Series` | `ChartSeries Series { get; init; }` | The series of the point, label or legend item. |
+| `Axis` | `ChartAxis Axis { get; set; }` | The axis. |
+| `ChartArea` | `ChartArea ChartArea { get; set; }` | The chart area. |
+| `DataPoint` | `ChartPoint DataPoint { get; set; }` | The point. |
+| `ElementType` | `ChartHitTestElement ElementType { get; set; }` | The kind of element. |
+| `Object` | `object Object { get; set; }` | The element itself: a title, a legend, a legend item, an axis. |
+| `PointIndex` | `int PointIndex { get; set; }` | The point's index in its series, or -1. |
+| `SeriesIndex` | `int SeriesIndex { get; set; }` | The series' index in `Series`, or -1. |
+| `Series` | `ChartSeries Series { get; set; }` | The series of the point, label or legend item. |
 
 #### `ChartImageAlignmentStyle`
 
@@ -1493,6 +1500,7 @@ The renderer of every `ChartType`: the built-in ones by a switch, more by `Regis
 | `Get` | `static ChartRenderer Get(ChartType type)` | The renderer of `type`: a registered one, else the built-in one, else the line renderer. |
 | `IsSupported` | `static bool IsSupported(ChartType type)` | Whether a renderer, built in or registered, draws `type`. |
 | `Register` | `static void Register(ChartRenderer renderer)` | Makes `renderer` draw its `ChartType`, replacing the built-in one. |
+| `Register` | `static void Register(ChartType type, ChartRenderer renderer)` | Makes `renderer` draw `type`, whichever type it names itself. |
 | `Unregister` | `static bool Unregister(ChartType type)` | Removes a registered renderer, so the built-in one draws its type again. |
 
 #### `ChartScaleBreakStyle`
