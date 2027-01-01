@@ -35,12 +35,27 @@ public partial class Chart {
       this.Apply(axis, plain, context.PlotArea.Width);
   }
 
+  /// <summary>The largest labels auto-fit may make: those of the other axes, where all have to be alike.</summary>
+  private float _labelSize = float.MaxValue;
+
+  /// <summary>The size of the smallest labels auto-fit made in an area, or 0 where all are alike.</summary>
+  private static float SmallestLabels(ChartArea area) {
+    float smallest = float.MaxValue, largest = 0;
+    foreach (var axis in (ReadOnlySpan<ChartAxis?>)[area.XAxis, area.YAxis, area.Y2Axis, area.SecondX])
+      if (axis is { Layout: { Shown: true, Font: var font }, IsLabelAutoFit: true, LabelStyle.Enabled: true }) {
+        smallest = Math.Min(smallest, font.SizeInPoints);
+        largest = Math.Max(largest, font.SizeInPoints);
+      }
+
+    return smallest < largest ? smallest : 0;
+  }
+
   /// <summary>Tries one look after another and keeps the first that fits; <see langword="false"/> when none does.</summary>
   private bool Fit(ChartRenderContext context, ChartAxis axis, Font font, int limit) {
     var allowed = axis.LabelAutoFitStyle;
     var smallest = (float)Math.Min(axis.LabelAutoFitMinFontSize, axis.LabelAutoFitMaxFontSize);
     var largest = (float)Math.Max(axis.LabelAutoFitMinFontSize, axis.LabelAutoFitMaxFontSize);
-    var size = allowed.HasFlag(ChartLabelAutoFitStyles.IncreaseFont) ? largest : font.SizeInPoints;
+    var size = Math.Min(_labelSize, allowed.HasFlag(ChartLabelAutoFitStyles.IncreaseFont) ? largest : font.SizeInPoints);
     var shrinks = allowed.HasFlag(ChartLabelAutoFitStyles.DecreaseFont);
     var middle = (smallest + largest) / 2;
     var level = axis.Layout.Edge is AxisEdge.Bottom or AxisEdge.Top;

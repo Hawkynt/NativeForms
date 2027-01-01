@@ -18,5 +18,5 @@ public class SampledPoint : ChartPoint {
   /// <summary>The values, ascending.</summary>
   public IReadOnlyList<double> Samples => this.Sorted;
 
-  internal double[] Sorted { get; }
+  internal double[] Sorted { get; set; }
 }

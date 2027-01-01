@@ -114,7 +114,7 @@ public sealed class BarRenderer : ChartRenderer {
           tip = new(box.Left + box.Width / 2, to >= from ? box.Top : box.Bottom);
         }
 
-        geometry.AddMarker(tip, box, point.Color.IsEmpty ? series.EffectiveColor : point.Color, i);
+        geometry.AddMarker(tip, box, series.ColorOf(i), i);
         var hit = box;
         if (hit.Width < minimum)
           hit = new(hit.X - (minimum - hit.Width) / 2, hit.Y, minimum, hit.Height);

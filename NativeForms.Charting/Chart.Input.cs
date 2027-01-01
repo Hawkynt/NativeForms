@@ -157,17 +157,20 @@ public partial class Chart {
 
   /// <summary>The grid line or, below it, the strip line at a point of the plot, or <see langword="null"/>.</summary>
   private ChartHitTestResult? HitLines(ChartArea area, ChartRenderContext context, Point location) {
-    ReadOnlySpan<ChartAxis> axes = [area.XAxis, area.YAxis, area.Y2Axis];
+    ReadOnlySpan<ChartAxis?> axes = [area.XAxis, area.YAxis, area.Y2Axis, area.SecondX];
     foreach (var axis in axes)
-      if (axis.AxisType == ChartAxisType.Primary || axis.Layout.Shown)
+      if (axis is not null && (axis.AxisType == ChartAxisType.Primary || axis.Layout.Shown))
         if ((this.PaintMajorGrid(null, this.Theme, context, axis, location) ? axis.MajorGrid : this.PaintMinorGrid(null, this.Theme, context, axis, location) ? axis.MinorGrid : null) is { } grid)
           return new() { ElementType = ChartHitTestElement.Gridlines, Axis = axis, ChartArea = area, Object = grid };
 
     foreach (var axis in axes)
-      if (this.PaintStrips(null, this.Theme, context, axis, location) is { } strip)
+      if (axis is not null && this.PaintStrips(null, this.Theme, context, axis, location) is { } strip)
         return new() { ElementType = ChartHitTestElement.StripLines, Axis = axis, ChartArea = area, Object = strip };
     return null;
   }
+
+  /// <summary>The category axis a series runs along.</summary>
+  internal ChartAxis XAxisOf(ChartSeries series) => this.AreaOf(series) is var area && series.XAxisType == ChartAxisType.Secondary ? area.X2Axis : area.XAxis;
 
   /// <summary>What lies at a point of the chart.</summary>
   public ChartHitTestResult HitTest(Point location) => this.HitTest(location.X, location.Y);
@@ -188,10 +191,13 @@ public partial class Chart {
       ChartCustomLabel { ToolTip.Length: > 0 } custom => custom,
       ChartTitle { ToolTip.Length: > 0 } title => title,
       ChartAnnotation { ToolTip.Length: > 0 } annotation => annotation,
-      LegendItem item when item.TipAt(_pointer).Length > 0 => item,
+      LegendItem item when this.TipOf(item).Length > 0 => item,
+      _ when hit is { Axis: { ToolTip.Length: > 0 } axis, ElementType: ChartHitTestElement.Axis or ChartHitTestElement.AxisLabel or ChartHitTestElement.AxisTitle or ChartHitTestElement.TickMarks } => axis,
       _ => (ChartElement?)null,
     };
-    var changed = !ReferenceEquals(series, _hotSeries) || point != _hotPoint || !ReferenceEquals(label, _hotLabel);
+    var onLabel = hit.ElementType == ChartHitTestElement.DataPointLabel;
+    var changed = !ReferenceEquals(series, _hotSeries) || point != _hotPoint || !ReferenceEquals(label, _hotLabel) || onLabel != _hotOnLabel;
+    _hotOnLabel = onLabel;
     _hotLabel = label;
     var legendChanged = !ReferenceEquals(legendItem, _hotLegendItem);
     _hotSeries = series;
@@ -344,14 +350,32 @@ public partial class Chart {
       case ChartAnnotation annotation:
         return annotation.ToolTip;
       case LegendItem item:
-        return item.TipAt(_pointer);
+        return this.TipOf(item);
+      case ChartAxis axis:
+        return axis.ToolTip;
     }
 
     if (_hotSeries is not { } series || _hotPoint < 0 || _hotPoint >= series.Points.Count)
       return null;
 
+    if (_hotOnLabel && series.Points[_hotPoint].LabelToolTip is { Length: > 0 } tip)
+      return this.Expand(tip, series, _hotPoint, double.NaN);
+
     return this.ToolTipText(series, _hotPoint);
   }
+
+  /// <summary>The tip of a legend item at the pointer: its cell's, its own, or that of the point or the series it stands for.</summary>
+  private string TipOf(LegendItem item) {
+    if (item.TipAt(_pointer) is { Length: > 0 } own)
+      return own;
+    if (item.Series is not { } series)
+      return string.Empty;
+
+    var tip = item.PointIndex >= 0 && item.PointIndex < series.Points.Count ? series.Points[item.PointIndex].LegendToolTip : series.LegendToolTip;
+    return tip.Length == 0 || series.Points.Count == 0 ? tip : this.Expand(tip, series, Math.Max(0, item.PointIndex), double.NaN);
+  }
+
+  private bool _hotOnLabel;
 
   /// <summary>The tip text of a point, keywords filled in.</summary>
   internal string ToolTipText(ChartSeries series, int index) {
@@ -365,7 +389,7 @@ public partial class Chart {
 
     var x = !string.IsNullOrEmpty(point.ShownAxisLabel) ? point.ShownAxisLabel
       : series.Indexed ? (index + 1).ToString(CultureInfo.CurrentCulture)
-      : this.AreaOf(series).XAxis.FormatValue(point.XValue);
+      : this.XAxisOf(series).FormatValue(point.XValue);
     var y = series.Renderer?.DescribeValues(series, index) is { } described ? described : point.YValues.Length == 1 ? FormatNumber(point.Y, point.LabelFormat) : JoinValues(point.YValues, point.LabelFormat);
     return string.IsNullOrEmpty(series.Name) ? $"{x}: {y}" : $"{series.Name}\n{x}: {y}";
   }

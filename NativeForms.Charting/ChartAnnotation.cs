@@ -216,6 +216,8 @@ public abstract class ChartAnnotation : ChartSurfaceElement {
 
   private ChartSmartLabelStyle? _smartLabels;
 
+  internal ChartSmartLabelStyle? OwnSmartLabels => _smartLabels;
+
   /// <summary>The settings for making room, or <see langword="null"/> when the annotation keeps its place.</summary>
   internal ChartSmartLabelStyle? MovesBy
     => this is TextAnnotation && this.HasAnchor && double.IsNaN(this.X) && double.IsNaN(this.Y) && (_smartLabels ?? ChartSmartLabelStyle.Default) is { Enabled: true } style ? style : null;

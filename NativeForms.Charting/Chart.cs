@@ -478,7 +478,11 @@ public partial class Chart : OwnerDrawnControl {
       return;
 
     foreach (var series in _drawn.Items)
-      if (series.Color.IsEmpty)
+      if (series.Renderer is ShapeRenderer { GivesPointsColors: true } or Renderers.PieRenderer || series.Palette != ChartColorPalette.Custom) {
+        for (var i = 0; i < series.Points.Count; ++i)
+          if (series.Points[i].Color.IsEmpty)
+            series.Points[i].Color = Renderers.PieRenderer.SliceColor(series, i);
+      } else if (series.Color.IsEmpty)
         series.Color = series.EffectiveColor;
   }
 
@@ -486,12 +490,14 @@ public partial class Chart : OwnerDrawnControl {
   public void UpdateLayout() => this.EnsureLayout(null);
 
   /// <summary>The <paramref name="index"/>th colour of the palette in effect.</summary>
-  public Color PaletteColor(int index) {
+  public Color PaletteColor(int index) => this.PaletteColor(this.ColorPalette, index);
+
+  internal Color PaletteColor(ChartColorPalette palette, int index) {
     index = Math.Max(0, index);
-    if (this.ColorPalette == ChartColorPalette.Custom && this.CustomColors is { Length: > 0 } custom)
+    if (palette == ChartColorPalette.Custom && this.CustomColors is { Length: > 0 } custom)
       return custom[index % custom.Length];
 
-    if (ChartPalettes.Table(this.ColorPalette) is { } table)
+    if (ChartPalettes.Table(palette) is { } table)
       return table[index % table.Length];
 
     var colors = _themeColors ??= new Color[ChartPalettes.ThemeColors];

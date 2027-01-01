@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.Charting;
 // Custom labels: the first row goes through the layout of the automatic labels, further ones get rows of their own beyond it.
 public partial class Chart {
   /// <summary>The place of a value written in the terms of the application: categories and indexed points count from 1.</summary>
-  private static double PlaceOf(ChartRenderContext context, ChartAxis axis, double value) => axis.IsXAxis && context.IsCategorical ? context.SlotOfValue(value) : value;
+  private static double PlaceOf(ChartRenderContext context, ChartAxis axis, double value) => axis.IsXAxis && context.For(axis).IsCategorical ? context.SlotOfValue(value) : value;
 
   /// <summary>Puts the custom labels of the first row in the place of the automatic ones; <see langword="false"/> when there are none.</summary>
   private static bool CustomTicks(ChartRenderContext context, ChartAxis axis) {

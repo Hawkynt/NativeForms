@@ -79,10 +79,16 @@ public partial class Chart {
   /// <summary>Limits the ranges of the axes to what their views show.</summary>
   private static void ApplyViews(ChartRenderContext context) {
     var area = context.Area!;
+    context.Turn(false);
     (context.XMin, context.XMax) = ApplyView(context, area.XAxis, context.XMin, context.XMax);
+    if (context.SplitsX) {
+      context.Turn(true);
+      (context.XMin, context.XMax) = ApplyView(context, area.X2Axis, context.XMin, context.XMax);
+    }
+
     (context.YMin, context.YMax) = ApplyView(context, area.YAxis, context.YMin, context.YMax);
     (context.Y2Min, context.Y2Max) = ApplyView(context, area.Y2Axis, context.Y2Min, context.Y2Max);
-    context.IsZoomed = area.XAxis.Layout.Zoomed || area.YAxis.Layout.Zoomed || area.Y2Axis.Layout.Zoomed;
+    context.IsZoomed = area.XAxis.Layout.Zoomed || area.YAxis.Layout.Zoomed || area.Y2Axis.Layout.Zoomed || area.SecondX is { Layout.Zoomed: true };
   }
 
   private static (double Min, double Max) ApplyView(ChartRenderContext context, ChartAxis axis, double min, double max) {
@@ -127,8 +133,8 @@ public partial class Chart {
 
   /// <summary>Takes the room of the scroll bars beyond the labels from an area.</summary>
   private Rectangle WithoutBars(Rectangle bounds, ChartArea area) {
-    foreach (var axis in (ReadOnlySpan<ChartAxis>)[area.XAxis, area.YAxis, area.Y2Axis])
-      if (this.BarRoom(axis, false) is > 0 and var room)
+    foreach (var axis in (ReadOnlySpan<ChartAxis?>)[area.XAxis, area.YAxis, area.Y2Axis, area.SecondX])
+      if (axis is not null && this.BarRoom(axis, false) is > 0 and var room)
         bounds = axis.Layout.Edge switch {
           AxisEdge.Left => Shrink(bounds, left: room),
           AxisEdge.Right => Shrink(bounds, right: room),
@@ -140,7 +146,10 @@ public partial class Chart {
 
   private void PlaceBars(ChartRenderContext context) {
     var (plot, area) = (context.PlotArea, context.Area!);
-    foreach (var axis in (ReadOnlySpan<ChartAxis>)[area.XAxis, area.YAxis, area.Y2Axis]) {
+    foreach (var axis in (ReadOnlySpan<ChartAxis?>)[area.XAxis, area.YAxis, area.Y2Axis, area.SecondX]) {
+      if (axis is null)
+        continue;
+
       int inside = this.BarRoom(axis, true), room = inside + this.BarRoom(axis, false);
       if (room == 0) {
         axis.Bar?.Bounds = Rectangle.Empty;
@@ -168,8 +177,8 @@ public partial class Chart {
       return;
 
     var area = context.Area!;
-    foreach (var axis in (ReadOnlySpan<ChartAxis>)[area.XAxis, area.YAxis, area.Y2Axis])
-      if (axis.Bar is { Bounds.IsEmpty: false } bar && axis.Layout.Zoomed)
+    foreach (var axis in (ReadOnlySpan<ChartAxis?>)[area.XAxis, area.YAxis, area.Y2Axis, area.SecondX])
+      if (axis?.Bar is { Bounds.IsEmpty: false } bar && axis.Layout.Zoomed)
         PaintBar(g, theme, bar);
   }
 
@@ -274,8 +283,8 @@ public partial class Chart {
   private ChartScrollBar? BarAt(Point location) {
     foreach (var area in this.ShownAreas())
       if (area.Visible && area.Context is { UsesAxes: true, IsZoomed: true })
-        foreach (var axis in (ReadOnlySpan<ChartAxis>)[area.XAxis, area.YAxis, area.Y2Axis])
-          if (axis.Bar is { } bar && axis.Layout.Zoomed && bar.Bounds.Contains(location))
+        foreach (var axis in (ReadOnlySpan<ChartAxis?>)[area.XAxis, area.YAxis, area.Y2Axis, area.SecondX])
+          if (axis?.Bar is { } bar && axis.Layout.Zoomed && bar.Bounds.Contains(location))
             return bar;
     return null;
   }

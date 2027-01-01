@@ -377,7 +377,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return ((MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(node)!).WithName(IdentifierName(renamed).WithTriviaFrom(node.Name));
       }
     }
-    return this.ChartingRename(node) ?? base.VisitMemberAccessExpression(node);
+    return this.ChartingFont(node) ?? this.ChartingRename(node) ?? base.VisitMemberAccessExpression(node);
   }
 
   public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) {
@@ -425,6 +425,12 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return synchronized;
     if (this.CellStyleMemberAssignment(node, visited) is { } copied)
       return copied;
+    if (this.ChartingAlignment(node, visited) is { } aligned)
+      return aligned;
+    if (this.IsFontReset(node) && visited.Left is MemberAccessExpressionSyntax or IdentifierNameSyntax) {
+      this.Record(node, "Font", "Use ResetFont, which takes the font of the parent again.");
+      return ParseExpression((visited.Left is MemberAccessExpressionSyntax reset ? reset.Expression.WithoutTrivia() + "." : "") + "ResetFont()").WithTriviaFrom(node);
+    }
     if (node.Kind() is SyntaxKind.AddAssignmentExpression or SyntaxKind.SubtractAssignmentExpression
         && node.Right is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var method] } handler
         && (model.GetTypeInfo(handler).Type?.TypeKind == TypeKind.Delegate || designer && handler.Type.ToString().EndsWith("EventHandler", StringComparison.Ordinal)))
@@ -493,6 +499,11 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     if (method is "GetColumn" or "GetRow" && this.Owner(call.Expression) == "TableLayoutPanel") {
       this.Record(node, method, "Read the corresponding coordinate of GetCellPosition.");
       return ParseExpression($"{next.Expression}.GetCellPosition{visited.ArgumentList}.{method[3..]}").WithTriviaFrom(node);
+    }
+    if (method == "Add" && node.Parent is not ExpressionStatementSyntax && visited.ArgumentList.Arguments.Count == 1
+        && model.GetSymbolInfo(node).Symbol is IMethodSymbol { ReturnType.SpecialType: SpecialType.System_Int32 } adder && adder.ContainingType.ToDisplayString() == Forms + ".TreeNodeCollection") {
+      this.Record(node, "TreeNodeCollection.Add", "Returns the node; read its Index.");
+      return ParseExpression($"{visited.WithoutTrivia()}.Index").WithTriviaFrom(node);
     }
     if (method == "GetControlFromPosition" && this.Owner(call.Expression) == "TableLayoutPanel"
         && visited.ArgumentList.Arguments is [var x, var y]) {

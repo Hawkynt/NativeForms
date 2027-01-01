@@ -2740,7 +2740,8 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Hooks of the application (#1098): `PrePaint`/`PostPaint` for each part of the chart with its place and
     `ChartGraphics`, `GetToolTipText`, `LegendItemOrder`, `FindByValue` and its kin, `ChartPoint.Clone`; an automatic
     place tells where it lies; GDI+ drawing on `ChartGraphics.Graphics` converts on import (`ChartHookTests`)
-  - [ ] Charts saved as metafiles (`ChartImageFormat.Emf`, `EmfPlus`, `EmfDual`) (#1098)
+  - [x] Charts saved as metafiles (`ChartImageFormat.Emf`; `EmfPlus` and `EmfDual` import as it) (#1098): lines, areas and texts
+    as records of [MS-EMF], translucent areas blended (`ChartMetafileTests`)
   - [x] Images (#1096, #1098): `Chart.Images` by name or files by path, over the chart, areas, legends, titles, strips, skins
     and points (stretched, repeated or in their own size), as markers, bubbles, legend cells and `ImageAnnotation`, with a
     colour left out; patterns on every surface, gradients on strips (`ChartImageTests`)
@@ -2748,9 +2749,19 @@ strategy (may differ per platform; note exceptions inline).
     and callout lines of DataVisualization (`ChartSmartLabelTests`)
   - [x] Empty points (#1098): `ChartSeries.EmptyPointStyle` draws lines, areas and markers over a gap, between the values around it
     or at 0 (`ChartEmptyPointTests`)
+  - [x] Seldom used chart members (#1098): palettes for the points of a series, tips of legend items, value labels and axes,
+    points left out of the legend, dashed axis lines, one label size for all axes (`ChartLastMembersTests`)
+  - [x] Chart data manipulator (#1098): `Chart.DataManipulator` and `ChartSeries.Sort` sort, fill, filter, group and copy the
+    points of series as DataVisualization does, with mean, median, variance, covariance and correlation
+    (`ChartDataManipulatorTests`)
+  - [ ] Chart formulas (#1098): financial formulas, hypothesis tests and distributions, points as a `DataSet`
+  - [x] Charts as files (#1098): `Chart.Serializer` saves, loads and resets a chart as the XML of DataVisualization, whole, only the
+    data or the look, or by lists of names; `Chart.LoadTemplate` reads its templates. Every setting of every chart
+    element is in the tables, which a test compares with the public properties (`ChartSerializerTests`)
   - [ ] Annotations: typing into a text (#1098)
   - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
-  - [ ] Series on `X2Axis` with a scale of its own (#1098)
+  - [x] Series on `X2Axis` with a scale of its own (#1098): `ChartSeries.XAxisType`; range, categories, dates, zoom, grid and
+    strip lines per category axis, at no cost while no series is on it (`ChartSecondXAxisTests`)
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot
         keeps a third of it; otherwise a smaller font, then the other side, then cut texts, then no legend. Labels
         beside the plot leave it half of the area (`ChartLegendRoomTests`)

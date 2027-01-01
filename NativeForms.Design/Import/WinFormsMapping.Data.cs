@@ -1893,7 +1893,10 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Chart", "Control", ChartTarget + "Chart") with {
       Note = "Series of every 2-D type but polar, range bar, range column, error bar and three line break.",
       Properties = [
-        ..Same("BorderlineColor", "BorderlineWidth", "BorderlineDashStyle", "BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "BorderSkin", "Images", "Printing"),
+        Rename("BorderColor", "BorderlineColor"),
+        Rename("BorderWidth", "BorderlineWidth"),
+        Rename("BorderDashStyle", "BorderlineDashStyle"),
+        ..Same("BorderlineColor", "BorderlineWidth", "BorderlineDashStyle", "BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "BorderSkin", "Images", "Printing", "Serializer", "DataManipulator"),
         Rename("Palette", "ColorPalette"),
         Rename("PaletteCustomColors", "CustomColors"),
         Drop("AntiAliasing", "NativeForms always draws lines, shapes and text antialiased."),
@@ -1906,26 +1909,47 @@ public sealed partial class WinFormsMapping {
           "AnnotationPositionChanging", "AnnotationPositionChanged", "AnnotationSelectionChanged", "AnnotationPlaced"),
       ],
       Methods = [
-        ..Same("ChartAreas.Add", "Series.Add", "Legends.Add", "Titles.Add", "Annotations.Add", "Images.Add", "ResetAutoValues", "SaveImage"),
+        ..Same("ChartAreas.Add", "Series.Add", "Legends.Add", "Titles.Add", "Annotations.Add", "Images.Add", "ResetAutoValues", "SaveImage", "LoadTemplate"),
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+        Drop("BeginInit", NoIsupportInitialize),
+        Drop("EndInit", NoIsupportInitialize),
       ],
     },
     Map(Charting + "PrintingManager", null, ChartTarget + "ChartPrinting") with {
       Properties = [..Same("PrintDocument")],
       Methods = [..Same("Print", "PrintPreview", "PageSetup", "PrintPaint")],
     },
+    Map(Charting + "ChartSerializer", null, ChartTarget + "ChartSerializer") with {
+      Note = "Reads and writes the XML files and templates of Windows Forms.",
+      Properties = [
+        ..Same("Content", "SerializableContent", "NonSerializableContent", "IsResetWhenLoading", "IsUnknownAttributeIgnored", "IsTemplateMode"),
+        Drop("Format", "A chart is always saved as XML."),
+      ],
+      Methods = [..Same("Save", "Load", "Reset")],
+    },
+    Map(Charting + "DataManipulator", null, ChartTarget + "ChartDataManipulator") with {
+      Note = "Financial formulas and the export to a DataSet are not available yet.",
+      Properties = [..Same("FilterSetEmptyPoints", "FilterMatchedPoints", "IsEmptyPointIgnored", "Statistics")],
+      Methods = [..Same("Sort", "InsertEmptyPoints", "Filter", "FilterTopN", "Group", "GroupByAxisLabel", "CopySeriesValues")],
+    },
+    Map(Charting + "StatisticFormula", null, ChartTarget + "ChartStatisticFormula") with {
+      Note = "The hypothesis tests and distributions are not available yet.",
+      Methods = [..Same("Mean", "Median", "Variance", "Covariance", "Correlation")],
+    },
+    Map(Charting + "DataPointComparer", null, ChartTarget + "ChartPointComparer"),
+    Map(Charting + "IDataPointFilter", null, ChartTarget + "IChartPointFilter"),
     Map(Charting + "ChartArea", Charting + "ChartNamedElement", ChartTarget + "ChartArea") with {
       Properties = [
         ..Same("BackColor", "BorderColor", "BorderWidth", "Visible", "BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "ShadowColor", "ShadowOffset", "BorderDashStyle"),
         Rename("AxisX", "XAxis"),
-        SameWith("AxisX2", "Shows the range of AxisX; series on it are not scaled apart.") with { Kind = WinFormsMemberKind.Rename, Target = "X2Axis" },
+        Rename("AxisX2", "X2Axis"),
         Rename("AxisY", "YAxis"),
         Rename("AxisY2", "Y2Axis"),
         SameWith("Position", "In percent of the chart, as in Windows Forms."),
         SameWith("InnerPlotPosition", "In percent of the area, as in Windows Forms."),
         SameWith("Area3DStyle", "Kept; the area is drawn flat so far."),
-        ..Same("CursorX", "CursorY", "Axes", "AlignWithChartArea", "AlignmentOrientation", "AlignmentStyle"),
+        ..Same("CursorX", "CursorY", "Axes", "AlignWithChartArea", "AlignmentOrientation", "AlignmentStyle", "IsSameFontSizeForAllAxes"),
       ],
       Methods = [..Same("RecalculateAxesScale")],
     },
@@ -1943,14 +1967,14 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map(Charting + "ElementPosition", null, ChartTarget + "ChartElementPosition") with {
-      Properties = [..Same("Auto", "X", "Y", "Width", "Height")],
+      Properties = [..Same("Auto", "X", "Y", "Width", "Height", "Right", "Bottom", "Size")],
       Methods = [..Same("ToRectangleF", "FromRectangleF")],
     },
     // WinForms names its axes; a NativeForms axis is the area's XAxis, YAxis or Y2Axis.
     Map(Charting + "Axis", Charting + "ChartNamedElement", ChartTarget + "ChartAxis") with {
       InheritsMembers = false,
       Properties = [
-        ..Same("AxisName", "Name", "Tag", "Title", "LineColor", "LineWidth", "Minimum", "Maximum", "Enabled", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "MajorTickMark", "MinorTickMark", "CustomLabels", "ScaleView", "ScrollBar", "LabelStyle", "StripLines",
+        ..Same("AxisName", "Name", "Tag", "Title", "TitleAlignment", "ToolTip", "LineDashStyle", "LineColor", "LineWidth", "Minimum", "Maximum", "Enabled", "Interval", "IntervalOffset", "IntervalType", "IntervalOffsetType", "IsStartedFromZero", "IsMarginVisible", "MajorGrid", "MinorGrid", "MajorTickMark", "MinorTickMark", "CustomLabels", "ScaleView", "ScrollBar", "LabelStyle", "StripLines",
           "IsLabelAutoFit", "LabelAutoFitStyle", "LabelAutoFitMinFontSize", "LabelAutoFitMaxFontSize",
           "Crossing", "IsMarksNextToAxis", "ArrowStyle", "LogarithmBase", "IsInterlaced", "InterlacedColor", "ScaleBreakStyle"),
         SameWith("IntervalAutoMode", "Left alone, a value axis takes as many steps as it has room for (VariableCount)."),
@@ -1962,7 +1986,7 @@ public sealed partial class WinFormsMapping {
           Get = "({target}.ScaleType == global::Hawkynt.NativeForms.Charting.ChartScaleType.Logarithmic)",
         }),
       ],
-      Methods = [..Same("StripLines.Add", "CustomLabels.Add", "ValueToPixelPosition", "PixelPositionToValue", "ValueToPosition", "PositionToValue"), Rename("GetPosition", "ValueToPosition")],
+      Methods = [..Same("StripLines.Add", "CustomLabels.Add", "ValueToPixelPosition", "PixelPositionToValue", "ValueToPosition", "PositionToValue"), Rename("GetPosition", "ValueToPosition"), Drop("RoundAxisValues", "A category axis with numbers or dates always starts and ends at a whole step.")],
     },
     Map(Charting + "AxisScaleBreakStyle", null, ChartTarget + "ChartScaleBreakStyle") with {
       Properties = [..Same("Enabled", "BreakLineStyle", "Spacing", "MaxNumberOfBreaks", "CollapsibleSpaceThreshold", "StartFromZero", "LineColor", "LineWidth", "LineDashStyle")],
@@ -2015,7 +2039,7 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "Series", Charting + "DataPointCustomProperties", ChartTarget + "ChartSeries") with {
       Note = "An imported series keeps the WinForms look: a column series of 1-pixel lines without markers unless it says otherwise.",
       Properties = [
-        ..Same("ChartType", "ChartArea", "Legend", "LegendText", "IsVisibleInLegend", "IsValueShownAsLabel", "LabelFormat", "LabelForeColor", "Color", "BorderColor", "MarkerStyle", "MarkerSize", "MarkerColor", "ToolTip", "IsXValueIndexed", "YAxisType", "XValueType", "YValueType"),
+        ..Same("Palette", "LegendToolTip", "LabelToolTip", "ChartType", "ChartArea", "Legend", "LegendText", "IsVisibleInLegend", "IsValueShownAsLabel", "LabelFormat", "LabelForeColor", "Color", "BorderColor", "MarkerStyle", "MarkerSize", "MarkerColor", "ToolTip", "IsXValueIndexed", "XAxisType", "YAxisType", "XValueType", "YValueType"),
         ..Same("BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "MarkerImage", "MarkerImageTransparentColor", "SmartLabelStyle", "EmptyPointStyle", "ShadowColor", "ShadowOffset", "MarkerBorderColor", "MarkerBorderWidth", "MarkerStep", "LabelAngle", "LabelBackColor", "LabelBorderColor", "LabelBorderWidth", "LabelBorderDashStyle", "CustomProperties", "Label", "AxisLabel"),
         Rename("BorderWidth", "LineWidth"),
         Rename("BorderDashStyle", "LineStyle"),
@@ -2032,7 +2056,7 @@ public sealed partial class WinFormsMapping {
     Map(Charting + "DataPoint", Charting + "DataPointCustomProperties", ChartTarget + "ChartPoint") with {
       InheritsMembers = false,
       Properties = [
-        ..Same("Tag", "XValue", "YValues", "Label", "AxisLabel", "LegendText", "ToolTip", "Color", "MarkerStyle", "IsValueShownAsLabel", "IsEmpty"),
+        ..Same("LegendToolTip", "LabelToolTip", "IsVisibleInLegend", "Tag", "XValue", "YValues", "Label", "AxisLabel", "LegendText", "ToolTip", "Color", "MarkerStyle", "IsValueShownAsLabel", "IsEmpty"),
         ..Same("BorderColor", "BorderWidth", "BorderDashStyle", "BackGradientStyle", "BackSecondaryColor", "BackHatchStyle", "BackImage", "BackImageTransparentColor", "BackImageWrapMode", "BackImageAlignment", "MarkerImage", "MarkerImageTransparentColor", "MarkerSize", "MarkerColor", "MarkerBorderColor", "MarkerBorderWidth",
           "LabelFormat", "LabelForeColor", "LabelAngle", "LabelBackColor", "LabelBorderColor", "LabelBorderWidth", "LabelBorderDashStyle", "CustomProperties"),
         Convert("Font", WinFormsConversion.Font),
@@ -2295,7 +2319,12 @@ public sealed partial class WinFormsMapping {
     EnumMap("UnhandledExceptionMode", "UnhandledExceptionMode", "Automatic", "ThrowException", "CatchException"),
     EnumMap("View", "ListViewView", "LargeIcon", "Details", "SmallIcon", "List", "Tile"),
     EnumMap(Charting + "SeriesChartType", "Charting.ChartType", "Point=Scatter", "FastPoint=Scatter", "Bubble", "Line", "Spline", "StepLine=Step", "FastLine=Line", "Bar", "StackedBar", "StackedBar100", "Column", "StackedColumn", "StackedColumn100", "Area", "SplineArea=Area", "StackedArea", "StackedArea100", "Pie", "Doughnut=Donut", "Stock=OHLC", "Candlestick", "Range=RangeArea", "SplineRange=RangeArea", "RangeBar=", "RangeColumn=", "Radar", "Polar=", "ErrorBar=", "BoxPlot", "Renko", "ThreeLineBreak=", "Kagi", "PointAndFigure=PointFigure", "Funnel", "Pyramid"),
-    EnumMap(Charting + "ChartImageFormat", "Charting.ChartImageFormat", "Jpeg", "Png", "Bmp", "Tiff", "Gif", "Emf=", "EmfDual=", "EmfPlus="),
+    EnumMap(Charting + "ChartImageFormat", "Charting.ChartImageFormat", "Jpeg", "Png", "Bmp", "Tiff", "Gif", "Emf", "EmfDual=Emf", "EmfPlus=Emf"),
+    EnumMap(Charting + "IntervalType", "Charting.ChartIntervalType", "Number", "Years", "Months", "Weeks", "Days", "Hours", "Minutes", "Seconds", "Milliseconds"),
+    EnumMap(Charting + "PointSortOrder", "Charting.ChartPointSortOrder", "Ascending", "Descending"),
+    EnumMap(Charting + "DateRangeType", "Charting.ChartDateRange", "Year", "Month", "DayOfWeek", "DayOfMonth", "Hour", "Minute"),
+    EnumMap(Charting + "CompareMethod", "Charting.ChartCompareMethod", "MoreThan", "LessThan", "EqualTo", "MoreThanOrEqualTo", "LessThanOrEqualTo", "NotEqualTo"),
+    EnumMap(Charting + "SerializationContents", "Charting.ChartSerializationContents", "Default", "Data", "Appearance", "All"),
     EnumMap(Charting + "MarkerStyle", "Charting.ChartMarkerStyle", "None", "Square", "Circle", "Diamond", "Triangle", "Cross", "Star4=Star", "Star5=Star", "Star6=Star", "Star10=Star"),
     EnumMap(Charting + "GradientStyle", "Charting.ChartGradientStyle", "None", "LeftRight", "TopBottom", "Center", "DiagonalLeft", "DiagonalRight", "HorizontalCenter", "VerticalCenter"),
     EnumMap(Charting + "ChartHatchStyle", "Charting.ChartHatchStyle", "None", "Horizontal", "Vertical", "ForwardDiagonal", "BackwardDiagonal", "Cross", "DiagonalCross", "Percent05", "Percent10", "Percent20", "Percent25", "Percent30", "Percent40", "Percent50", "Percent60", "Percent70", "Percent75", "Percent80", "Percent90", "LightDownwardDiagonal", "LightUpwardDiagonal", "DarkDownwardDiagonal", "DarkUpwardDiagonal", "WideDownwardDiagonal", "WideUpwardDiagonal", "LightVertical", "LightHorizontal", "NarrowVertical", "NarrowHorizontal", "DarkVertical", "DarkHorizontal", "DashedDownwardDiagonal", "DashedUpwardDiagonal", "DashedHorizontal", "DashedVertical", "SmallConfetti", "LargeConfetti", "ZigZag", "Wave", "DiagonalBrick", "HorizontalBrick", "Weave", "Plaid", "Divot", "DottedGrid", "DottedDiamond", "Shingle", "Trellis", "Sphere", "SmallGrid", "SmallCheckerBoard", "LargeCheckerBoard", "OutlinedDiamond", "SolidDiamond"),

@@ -79,7 +79,7 @@ public partial class Chart {
   #region Crossing axes
 
   /// <summary>The axis across another one.</summary>
-  private static ChartAxis Across(ChartRenderContext context, ChartAxis axis) => axis.IsXAxis ? context.YAxis : context.XAxis;
+  private static ChartAxis Across(ChartRenderContext context, ChartAxis axis) => axis.IsXAxis ? context.YAxis : context.Area!.XAxis;
 
   /// <summary>About how far from its edge an axis runs inside the plot, as long as the plot is not known.</summary>
   private static int CrossingRoom(ChartRenderContext context, ChartAxis axis, Rectangle bounds) {
@@ -139,9 +139,9 @@ public partial class Chart {
     var plot = context.PlotArea;
     var (level, line) = (IsLevel(axis), axis.Layout.Line);
     if (level)
-      g.DrawLine(color, plot.Left, line, plot.Right, line, width);
+      g.DrawLine(color, plot.Left, line, plot.Right, line, width, ToDash(axis.LineDashStyle));
     else
-      g.DrawLine(color, line, plot.Top, line, plot.Bottom, width);
+      g.DrawLine(color, line, plot.Top, line, plot.Bottom, width, ToDash(axis.LineDashStyle));
     if (axis.ArrowStyle == ChartAxisArrowStyle.None)
       return;
 

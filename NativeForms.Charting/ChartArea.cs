@@ -29,9 +29,9 @@ public partial class ChartArea : ChartSurfaceElement {
   public ChartAxis Y2Axis { get; }
 
   /// <summary>
-  /// A second category axis at the opposite side (the top; the right for bar charts), hidden until its
-  /// <see cref="ChartAxis.Enabled"/> is <see cref="ChartAxisEnabled.True"/>. It shows the range of <see cref="XAxis"/>
-  /// with labels, marks and a title of its own.
+  /// A second category axis at the opposite side (the top; the right for bar charts), with the range of
+  /// the series on it (<see cref="ChartSeries.XAxisType"/>). Without any it is hidden until its <see cref="ChartAxis.Enabled"/>
+  /// is <see cref="ChartAxisEnabled.True"/>, and then shows the range of <see cref="XAxis"/> with labels, marks and a title of its own.
   /// </summary>
   public ChartAxis X2Axis => this.SecondX ??= new(true, ChartAxisType.Secondary) { Parent = this };
 
@@ -96,6 +96,18 @@ public partial class ChartArea : ChartSurfaceElement {
         return;
 
       this.OuterPlace = value.For(this);
+      this.Changed();
+    }
+  }
+
+  /// <summary>Whether <see cref="ChartAxis.IsLabelAutoFit"/> gives the labels of all axes the size of the smallest.</summary>
+  public bool IsSameFontSizeForAllAxes {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
       this.Changed();
     }
   }

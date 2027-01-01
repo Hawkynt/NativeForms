@@ -32,11 +32,11 @@ builds, see [Charts on the surface](../designer.md#charts-on-the-surface).
 
 | Type | What it is |
 |---|---|
-| `ChartSeries` | `Name`, `Points`, `ChartType` (`null` takes the chart's), `Color`, `BorderColor`, `LineWidth`, `LineStyle`, `ShowMarkers`, `MarkerStyle`, `MarkerSize`, `MarkerColor`, `ChartArea`, `Legend`, `LegendText`, `IsVisibleInLegend`, `IsValueShownAsLabel`, `LabelFormat`, `YAxisType` (primary or secondary value axis), `IsXValueIndexed`, `ToolTip`, `Visible`, `EmptyPointStyle` (its `Color` draws the line over empty points, its `MarkerStyle` the points; a gap unless set), `SmartLabelStyle`, the look below and `Options` for what only some types know. |
-| `ChartPoint` | `XValue`, `YValues` (one value; high, low, open, close for financial types; value and size for bubbles), `AxisLabel`, `Label`, `LegendText`, `ToolTip`, `Color`, `MarkerStyle`, `IsValueShownAsLabel`, `IsEmpty`, and the look below where it differs from its series. |
+| `ChartSeries` | `Name`, `Points`, `ChartType` (`null` takes the chart's), `Color`, `BorderColor`, `LineWidth`, `LineStyle`, `ShowMarkers`, `MarkerStyle`, `MarkerSize`, `MarkerColor`, `ChartArea`, `Legend`, `LegendText`, `IsVisibleInLegend`, `Palette` (colours for its points, one after another), `ToolTip`, `LabelToolTip`, `LegendToolTip`, `IsValueShownAsLabel`, `LabelFormat`, `XAxisType`, `YAxisType` (primary or secondary value axis), `IsXValueIndexed`, `Visible`, `EmptyPointStyle` (its `Color` draws the line over empty points, its `MarkerStyle` the points; a gap unless set), `SmartLabelStyle`, the look below and `Options` for what only some types know. |
+| `ChartPoint` | `XValue`, `YValues` (one value; high, low, open, close for financial types; value and size for bubbles), `AxisLabel`, `Label`, `LegendText`, `ToolTip`, `LabelToolTip`, `LegendToolTip`, `IsVisibleInLegend` (pies), `Color`, `MarkerStyle`, `IsValueShownAsLabel`, `IsEmpty`, and the look below where it differs from its series. |
 | `ChartPointCollection` | `AddXY(x, y…)` (a string or date X becomes a category or date), `AddY(y…)`, `DataBindXY(xs, ys…)`, `DataBindY(ys…)`, typed `DataBind(items, x, y)` / `DataBindY(items, y)`; `FindByValue`, `FindAllByValue`, `FindMaxByValue`, `FindMinByValue` by `"X"`, `"Y"`, `"Y2"`…. |
-| `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `X2Axis` (the categories once more at the opposite side, off until enabled), `BackColor`, `BorderColor`, `BorderWidth`, `Position` and `InnerPlotPosition` (percent; automatic until set, and then tell where the area lies), `Visible`, `CursorX`, `CursorY`, `Area3DStyle` (kept, but drawn flat so far) and the surface settings below. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
-| `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval` with `IntervalType` (a number or years to milliseconds) and `IntervalOffset`, `Enabled` (`Auto`, `True`, `False`), `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`, `Angle`, `IsStaggered`), `IsLabelAutoFit`, `LabelAutoFitStyle`, `LabelAutoFitMinFontSize`/`MaxFontSize`, `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `StripLines`, `CustomLabels`, `ScaleView`, `ScrollBar`, `Categories`, `Visible`. |
+| `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `X2Axis` (at the opposite side, with the range of the series on it (`XAxisType`), or the categories once more when enabled without any), `BackColor`, `BorderColor`, `BorderWidth`, `Position` and `InnerPlotPosition` (percent; automatic until set, and then tell where the area lies), `Visible`, `CursorX`, `CursorY`, `Area3DStyle` (kept, but drawn flat so far) and the surface settings below. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
+| `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval` with `IntervalType` (a number or years to milliseconds) and `IntervalOffset`, `Enabled` (`Auto`, `True`, `False`), `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `LineDashStyle`, `TitleAlignment` of a level axis, `ToolTip`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`, `Angle`, `IsStaggered`), `IsLabelAutoFit`, `LabelAutoFitStyle`, `LabelAutoFitMinFontSize`/`MaxFontSize`, `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `StripLines`, `CustomLabels`, `ScaleView`, `ScrollBar`, `Categories`, `Visible`. |
 | `ChartSmartLabelStyle` | `ChartSeries.SmartLabelStyle`: value labels that would cover another label or a marker move around their point (`MovingDirection`), up to `MaxMovingDistance` pixels away and with a line back to it (`CalloutStyle`, `CalloutLineColor`…), and are left out where nothing is free (`IsOverlappedHidden`). `Enabled` is on. Texts at an anchor (`ChartAnnotation.SmartLabelStyle`) do the same. |
 | `ChartScaleView` | The part of an axis that is shown: `Position`, `Size` (`NaN` shows all) and their units, `Zoom`, `ZoomReset`, `Scroll`, `ViewMinimum`, `ViewMaximum`, `SmallScrollSize`, `MinSize`, `Zoomable`. |
 | `ChartScrollBar` | Moves the view, beside the plot while the axis is zoomed: `Enabled`, `Size`, `ButtonStyle` (scroll buttons and one that takes the last zoom back), `IsPositionedInside`, `BackColor`, `ButtonColor`, `LineColor`. |
@@ -117,7 +117,7 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 | `ShowDataLabels` / `DataLabelPosition` | `bool` / `ChartDataLabelPosition` | `false` / `Top` | Value labels on every point (a series' `IsValueShownAsLabel` does it for one). |
 | `DataLabelsShowNames` | `bool` | `false` | Value labels show a point's `AxisLabel` where it has one. |
 | `TitleFont` / `TitleColor`, `SubtitleFont` / `SubtitleColor` | `Font?` / `Color` | `null` / `Empty` | Look of the two headings; unset, the title is the chart's font larger and bold in the theme's text colour, the subtitle the chart's font in the muted one. |
-| `EnableTooltips` | `bool` | `true` | Hover tips: the point's `ToolTip`, or series, X and value. |
+| `EnableTooltips` | `bool` | `true` | Hover tips: the point's `ToolTip`, or series, X and value; `ToolTip` of legend items, axes, titles and annotations, `LabelToolTip` on value labels. |
 | `SelectionMode` | `ChartSelectionMode` | `None` | `Single`, `Multiple` or `Series`: clicking selects points. |
 | `EnableCrosshair` | `bool` | `false` | A crosshair follows the pointer over the plot. |
 | `BorderlineColor` / `BorderlineWidth` / `BorderlineDashStyle` | | `Empty` / `0` / `Solid` | A frame around the whole chart. |
@@ -130,6 +130,9 @@ Areas, legends and titles are found by name (`chart.Series["Revenue"]`, `series.
 | Name | Description |
 |---|---|
 | `HitTest(x, y)` | What is under a point: `ChartHitTestResult` with `ElementType` (`DataPoint`, `DataPointLabel`, `Legend`, `LegendItem`, `LegendTitle`, `LegendHeader`, `Axis`, `AxisLabel`, `AxisTitle`, `TickMarks`, `Gridlines`, `StripLines`, `Title`, the parts of a scroll bar such as `ScrollBarThumbTracker`, `PlotArea`, `None`), the `Object` that was hit, the series and point index. |
+| `Serializer` | Saves the chart to XML, loads it and resets it, whole or in part: see [Files and templates](#files-and-templates). |
+| `DataManipulator` | Sorts, fills, filters and groups points: see [Sorting, filtering and grouping points](#sorting-filtering-and-grouping-points). |
+| `LoadTemplate(file)` | Gives the chart the look of a template and leaves its data. |
 | `Animate()` | Shows the data in motion again, as after new data. |
 | `DataPointClicked` / `DataPointHovered` | A point was clicked or came under the pointer. |
 | `LegendItemClicked` | A legend item was clicked; unless handled, it hides or shows its series (or its slice). |
@@ -278,7 +281,10 @@ Painting, hover, selection and hit testing follow from that list.
 ## Saving and printing
 
 `SaveImage` writes the chart as it shows, without the pointer's highlight and with all data in place, to a file or a
-stream as PNG, JPEG, BMP, TIFF or GIF. `CreateImage` returns the picture itself.
+stream as PNG, JPEG, BMP, TIFF, GIF or enhanced metafile (`Emf`, whose lines and texts stay sharp at any size).
+`CreateImage` returns the picture itself.
+In a metafile, translucent dashes, curves, outlines and texts take the colour they have over the chart's background.
+LibreOffice shows light translucent areas too dark and does not clip a picture scaled into a pie slice; GDI and GDI+ draw both as they are.
 
 ```csharp
 chart.SaveImage("sales.png", ChartImageFormat.Png);
@@ -291,6 +297,55 @@ document.PrintPage += (_, e) => chart.Printing.PrintPaint(e.Graphics, new(100, 1
 
 `Printing.PrintDocument` prints the chart as large as the margins allow, in its proportions. A document set there
 instead prints what its own handlers draw.
+
+## Sorting, filtering and grouping points
+
+```csharp
+chart.Series["Sales"].Sort(ChartPointSortOrder.Descending);
+
+var data = chart.DataManipulator;
+data.Sort(ChartPointSortOrder.Ascending, "X", "Sales, Costs");               // Costs follows Sales
+data.InsertEmptyPoints(1, ChartIntervalType.Days, "Sales");                  // an empty point for each missing day
+data.Filter(ChartDateRange.DayOfWeek, "0,6", "Sales");                       // no weekends
+data.Group("AVE, X:CENTER", 1, ChartIntervalType.Weeks, "Sales", "Weekly");  // into a series of its own
+double mean = data.Statistics.Mean("Sales");
+```
+
+Each method takes a series, or names with commas between them (`*` for all). Several series are changed alike and need the
+same X values. A result goes into the series itself, or into another, which is made if no series has its name.
+
+- Values are `X`, `Y`, `Y2` and so on; sorting also knows `AxisLabel`. Equal points keep their order.
+- `Filter` compares a value, a part of the date, or asks an `IChartPointFilter`; `FilterTopN` keeps the largest or smallest.
+  `FilterMatchedPoints` turns a filter around, and `FilterSetEmptyPoints` leaves empty points for those that go.
+- `Group` and `GroupByAxisLabel` know `MIN`, `MAX`, `AVE`, `SUM`, `FIRST`, `LAST`, `COUNT`, `DISTINCTCOUNT`, `VARIANCE`,
+  `DEVIATION`, `HILO` and `HILOOPCL`, per value as `Y2:MAX`. Empty points don't count, unless `IsEmptyPointIgnored` is off.
+- `Statistics` has `Mean`, `Median`, `Variance`, `Covariance` and `Correlation`.
+
+## Files and templates
+
+```csharp
+chart.Serializer.Save("sales.xml");
+chart.Serializer.Load("sales.xml");              // everything the chart had before is gone
+
+chart.Serializer.Content = ChartSerializationContents.Appearance;
+chart.Serializer.Reset();                        // plain again, the data stay
+
+chart.Serializer.SerializableContent = "Chart.Series, Series.*Color, *.Font";
+chart.LoadTemplate("SkyBlue.xml");
+```
+
+The files are those of `System.Windows.Forms.DataVisualization`, with its names, values and defaults, so either side reads
+what both know. What only NativeForms has (`ShowLegend`, `Options` of a series, points of their own kind such as
+`GanttTask`) is written under its own name; Windows Forms needs `IsUnknownAttributeIgnored` for it, or a file saved
+without. `Save` and `Load` take a file name, a stream, a text writer or reader, or an XML one.
+
+- `SerializableContent` and `NonSerializableContent` list `Class.Property`, each with a `*` at its start or end if need be;
+  the more exact entry wins. `Content` fills them for the data or the look.
+- `IsResetWhenLoading` (the default) first resets what is about to be loaded. Without it, elements of the same name keep
+  what the file does not say.
+- `IsTemplateMode` writes and reads templates: elements count by their order, or for all.
+- A name or a value the charts do not know throws an `InvalidOperationException`, unless `IsUnknownAttributeIgnored`.
+- The defaults, also of `Reset`, are those of Windows Forms: a column chart in `BrightPastel` without a legend.
 
 ## Differences from WinForms
 
@@ -311,7 +366,6 @@ instead prints what its own handlers draw.
 | 3-D areas | The settings are kept in `ChartArea.Area3DStyle`; the area is drawn flat so far |
 | `LegendItemOrder.SameAsSeriesOrder` turns the items round, `ReversedSeriesOrder` does not | As the names say; the importer swaps the two |
 | `Series.YValuesPerPoint` | Left out: a point holds as many values as it is given |
-| `Series.XAxisType` | Not available: `X2Axis` shows the range of `XAxis` |
 | `TickMark.Size` is 1 percent | 0, which takes `MajorTickLength` in pixels |
 | `BorderDashStyle.NotSet` hides a line, whatever its width | A line shows when its `BorderWidth` is not 0; the importer sets 1 where a dash style was set without a width |
 | `BorderSkin.BorderDashStyle` | Not available: the line around a skin is solid |
@@ -319,10 +373,12 @@ instead prints what its own handlers draw.
 | Custom properties of stock, funnel, pyramid, polar and error bar charts, `CircularLabelsStyle` | Kept, but without effect so far; the import report names them |
 | `DoughnutRadius`, `AreaDrawingStyle=Circle` | `Options.HoleRatio`, `Options.RoundWeb` |
 | `PrintingManager` | `ChartPrinting` |
+| `ChartSerializer.Format` | Left out: files are always XML. `RangeBar`, `RangeColumn`, `Polar`, `ErrorBar` and `ThreeLineBreak` in a file are values the charts do not know yet |
 | `SaveImage(stream, ImageFormat)` | `SaveImage(stream, (picture, stream) => …)` with an encoder of the caller's |
-| `ChartImageFormat.Emf`, `EmfPlus`, `EmfDual` | Not available yet |
+| `ChartImageFormat.EmfPlus`, `EmfDual` | `Emf`, which every reader of metafiles knows |
 | `AllowTextEditing` of annotations | Not available yet |
-| Data manipulator, range bar, range column, polar, error bar and three line break types | Not available yet |
+| Range bar, range column, polar, error bar and three line break types | Not available yet |
+| `DataManipulator.FinancialFormula`, `ExportSeriesValues`, the tests and distributions of `Statistics` | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and
 code and swaps the DataVisualization package for `Hawkynt.NativeForms.Charting`.

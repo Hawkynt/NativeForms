@@ -67,7 +67,7 @@ public sealed class AreaRenderer : ChartRenderer {
         var pixel = context.ToPixel(context.PlotX(series, i), above, series.YAxisType);
         geometry.AddPath(pixel);
         geometry.AddFill(pixel);
-        geometry.AddMarker(pixel, Rectangle.Empty, points[i].Color.IsEmpty ? series.EffectiveColor : points[i].Color, i);
+        geometry.AddMarker(pixel, Rectangle.Empty, series.ColorOf(i), i);
         geometry.AddHit(new(pixel.X - hit, pixel.Y - hit, hit * 2, hit * 2), i);
         var middle = context.ToPixel(context.PlotX(series, i), (below + above) / 2, series.YAxisType);
         if (Math.Abs(above - below) > 0)

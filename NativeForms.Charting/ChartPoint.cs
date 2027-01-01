@@ -15,6 +15,12 @@ public partial class ChartPoint : ChartElement {
   /// <summary>A point at 0 with the value 0.</summary>
   public ChartPoint() => _yValues = [0];
 
+  /// <summary>A point at 0 with as many values as those of a series, all 0.</summary>
+  public ChartPoint(ChartSeries series) {
+    ArgumentNullException.ThrowIfNull(series);
+    _yValues = new double[ChartDataManipulator.ValuesOf(series)];
+  }
+
   /// <summary>A point at <paramref name="x"/> with the value <paramref name="y"/>.</summary>
   public ChartPoint(double x, double y) {
     this.XValue = x;

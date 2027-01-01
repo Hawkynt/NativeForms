@@ -166,6 +166,18 @@ public partial class ChartSeries : ChartNamedElement {
     }
   } = true;
 
+  /// <summary>The category axis the series runs along: <see cref="ChartArea.XAxis"/>, or <see cref="ChartArea.X2Axis"/> with a range of its own.</summary>
+  public ChartAxisType XAxisType {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.Changed();
+    }
+  }
+
   /// <summary>The value axis the series is plotted against.</summary>
   public ChartAxisType YAxisType {
     get => field;
@@ -290,6 +302,12 @@ public partial class ChartSeries : ChartNamedElement {
       this.Changed();
     }
   }
+
+  /// <summary>Sorts the points by <c>X</c>, <c>Y</c>, <c>Y2</c> and so on or <c>AxisLabel</c>.</summary>
+  public void Sort(ChartPointSortOrder pointSortOrder, string sortBy = "Y") => this.Sort(new ChartPointComparer(this, pointSortOrder, sortBy));
+
+  /// <summary>Sorts the points by a comparison; equal ones keep their order.</summary>
+  public void Sort(IComparer<ChartPoint> comparer) => ChartDataManipulator.Sort(comparer, [this]);
 
   /// <summary>What only some chart types know: the hole of a donut, the layout of a treemap.</summary>
   public ChartSeriesOptions Options => _options ??= new() { Parent = this };
