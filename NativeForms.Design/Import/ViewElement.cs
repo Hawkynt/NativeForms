@@ -44,6 +44,28 @@ internal abstract class ViewElement(string kind, int line) {
   /// <summary>About the height its text has, when that is known.</summary>
   internal int? TextHeight { get; set; }
 
+  /// <summary>The size a shape wants.</summary>
+  internal System.Drawing.Size? NaturalSize { get; set; }
+
+  /// <summary>How far a shape is from the place it has in a canvas.</summary>
+  internal System.Drawing.Point Offset { get; set; }
+
+  /// <summary>Whether it is a resource an element refers to, and not written in the element.</summary>
+  internal bool IsResource { get; init; }
+
+  /// <summary>A member's value by its type, an object as an element, a colour of the theme as its name; <see cref="Accept"/> says that it was used.</summary>
+  internal virtual object? Typed(string name) => null;
+
+  /// <summary>Notes that a member did what it says.</summary>
+  internal virtual void Accept(string name) {
+  }
+
+  /// <summary>A number with its fraction; <see langword="null"/> when it is not set or none.</summary>
+  internal virtual double? Real(string name) => null;
+
+  /// <summary>The members nothing asked for.</summary>
+  internal virtual IEnumerable<string> Unread => [];
+
   /// <summary>Whether a member is set, without taking note of its value.</summary>
   internal abstract bool Has(string name);
 
@@ -170,7 +192,12 @@ internal sealed class XamlViewElement : ViewElement {
 
   /// <summary>A member's value by its type: what the element sets, whatever it is, else what its style does. References to resources are followed.</summary>
   /// <returns>The value, and the text it is made of; no value when it is not set, no literal, or not one its type takes.</returns>
-  private (object? Value, string? Text) Value(string name) {
+  private (object? Value, string? Text) Value(string name) => this.Value(name, out _);
+
+  /// <param name="name">The member.</param>
+  /// <param name="home">The resource that has the value, or the style with it; <see langword="null"/> when the element has it.</param>
+  private (object? Value, string? Text) Value(string name, out XamlResource? home) {
+    home = null;
     if (this.Find(name) is not { } member) {
       if (_style?.Value(name, _node.Type) is not { } styled)
         return default;
@@ -178,6 +205,7 @@ internal sealed class XamlViewElement : ViewElement {
       if (styled.Value is null)
         _read.Add(styled.Setter);
       this.Remember(name, styled.Value, styled.From);
+      home = styled.From.Count > 0 ? styled.From[^1] : styled.Setter.Style;
       return (styled.Value, styled.Text);
     }
 
@@ -194,6 +222,7 @@ internal sealed class XamlViewElement : ViewElement {
     if (value is null)
       _read.Add(member);
     this.Remember(name, value, from);
+    home = from.Count > 0 ? from[^1] : null;
     return (value, (resolved as XamlText)?.Text);
   }
 
@@ -223,6 +252,22 @@ internal sealed class XamlViewElement : ViewElement {
     else if (_style?.Setters.GetValueOrDefault(name) is { } setter)
       _read.Add(setter);
   }
+
+  internal override void Accept(string name) => this.Take(name);
+
+  internal override object? Typed(string name) => this.Value(name, out var home).Value switch {
+    XamlObject { Form: XamlForm.Extension } reference => reference.Type.Name == "Null" ? System.Drawing.Color.Transparent : XamlResources.ThemeColour(reference),
+    XamlObject { Form: XamlForm.Element } node => new XamlViewElement(home?.Document ?? _document, node, _resources, home?.Scope ?? _scope) { IsResource = home is not null },
+    var value => value,
+  };
+
+  internal override double? Real(string name) => this.Value(name).Value switch {
+    double number when double.IsFinite(number) => this.Read(name, number),
+    int number => this.Read(name, (double)number),
+    _ => null,
+  };
+
+  internal override IEnumerable<string> Unread => _node.Members.Where(m => m.Kind == XamlMemberKind.Own && !_read.Contains(m)).Select(static m => m.Name);
 
   internal override bool Has(string name) => this.Find(name) is not null || _style?.Setters.ContainsKey(name) == true;
 

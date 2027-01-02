@@ -1,21 +1,24 @@
 using System.Globalization;
 
-namespace Hawkynt.NativeForms.Design;
+namespace Hawkynt.NativeForms.Drawing;
+
+/// <summary>A point of a path.</summary>
+internal readonly record struct PathPoint(double X, double Y);
 
 /// <summary>A part of a figure, from where the part before it ends.</summary>
-internal abstract record XamlSegment(XamlPoint End);
+internal abstract record PathSegment(PathPoint End);
 
-internal sealed record XamlLine(XamlPoint End) : XamlSegment(End);
+internal sealed record PathLine(PathPoint End) : PathSegment(End);
 
-internal sealed record XamlCubic(XamlPoint Control1, XamlPoint Control2, XamlPoint End) : XamlSegment(End);
+internal sealed record PathCubic(PathPoint Control1, PathPoint Control2, PathPoint End) : PathSegment(End);
 
-internal sealed record XamlQuadratic(XamlPoint Control, XamlPoint End) : XamlSegment(End);
+internal sealed record PathQuadratic(PathPoint Control, PathPoint End) : PathSegment(End);
 
-internal sealed record XamlArc(double RadiusX, double RadiusY, double Rotation, bool Large, bool Clockwise, XamlPoint End) : XamlSegment(End);
+internal sealed record PathArc(double RadiusX, double RadiusY, double Rotation, bool Large, bool Clockwise, PathPoint End) : PathSegment(End);
 
 /// <summary>A connected line.</summary>
-internal sealed record XamlFigure(XamlPoint Start) {
-  internal List<XamlSegment> Segments { get; } = [];
+internal sealed record PathFigure(PathPoint Start) {
+  internal List<PathSegment> Segments { get; } = [];
   internal bool Closed { get; set; }
 }
 
@@ -23,9 +26,9 @@ internal sealed record XamlFigure(XamlPoint Start) {
 /// The path mini-language of <c>Path.Data</c>, in absolute coordinates. A port of WPF's <c>AbbreviatedGeometryParser</c>
 /// (THIRD-PARTY-NOTICE.dotnet-wpf.txt), so it takes and refuses what WPF does.
 /// </summary>
-internal sealed record XamlGeometry(bool NonZero, IReadOnlyList<XamlFigure> Figures) {
+internal sealed record PathGeometry(bool NonZero, IReadOnlyList<PathFigure> Figures) {
   /// <summary>Reads a path; <see langword="null"/> when it is not one. An empty text is a path without a figure.</summary>
-  internal static XamlGeometry? Parse(string text) {
+  internal static PathGeometry? Parse(string text) {
     var at = 0;
     while (at < text.Length && char.IsWhiteSpace(text[at]))
       ++at;
@@ -48,12 +51,12 @@ internal sealed record XamlGeometry(bool NonZero, IReadOnlyList<XamlFigure> Figu
   private sealed class Parser(string text, int at) {
     private int _at = at;
     private bool _failed;
-    private XamlFigure? _figure;
-    private XamlPoint _start;
-    private XamlPoint _last;
-    private XamlPoint _control;
+    private PathFigure? _figure;
+    private PathPoint _start;
+    private PathPoint _last;
+    private PathPoint _control;
 
-    internal List<XamlFigure> Figures { get; } = [];
+    internal List<PathFigure> Figures { get; } = [];
 
     internal bool Read() {
       var previous = ' ';
@@ -72,14 +75,14 @@ internal sealed record XamlGeometry(bool NonZero, IReadOnlyList<XamlFigure> Figu
             this.Figures.Add(_figure = new(_start));
             previous = 'M';
             while (this.HasNumber(true)) {
-              this.Add(new XamlLine(this.Point(command, false)));
+              this.Add(new PathLine(this.Point(command, false)));
               previous = 'L';
             }
 
             break;
           case 'L' or 'H' or 'V':
             do
-              this.Add(new XamlLine(command switch {
+              this.Add(new PathLine(command switch {
                 'h' => _last with { X = _last.X + this.Number(false) },
                 'H' => _last with { X = this.Number(false) },
                 'v' => _last with { Y = _last.Y + this.Number(false) },
@@ -91,7 +94,7 @@ internal sealed record XamlGeometry(bool NonZero, IReadOnlyList<XamlFigure> Figu
             break;
           case 'C' or 'S':
             do {
-              XamlPoint first;
+              PathPoint first;
               if (command is 's' or 'S') {
                 first = previous == 'C' ? this.Reflected : _last;
                 _control = this.Point(command, false);
@@ -100,14 +103,14 @@ internal sealed record XamlGeometry(bool NonZero, IReadOnlyList<XamlFigure> Figu
                 _control = this.Point(command, true);
               }
 
-              this.Add(new XamlCubic(first, _control, this.Point(command, true)));
+              this.Add(new PathCubic(first, _control, this.Point(command, true)));
               previous = 'C';
             } while (this.HasNumber(true));
 
             break;
           case 'Q' or 'T':
             do {
-              XamlPoint end;
+              PathPoint end;
               if (command is 't' or 'T') {
                 _control = previous == 'Q' ? this.Reflected : _last;
                 end = this.Point(command, false);
@@ -116,14 +119,14 @@ internal sealed record XamlGeometry(bool NonZero, IReadOnlyList<XamlFigure> Figu
                 end = this.Point(command, true);
               }
 
-              this.Add(new XamlQuadratic(_control, end));
+              this.Add(new PathQuadratic(_control, end));
               previous = 'Q';
             } while (this.HasNumber(true));
 
             break;
           case 'A':
             do
-              this.Add(new XamlArc(this.Number(false), this.Number(true), this.Number(true), this.Flag(), this.Flag(), this.Point(command, true)));
+              this.Add(new PathArc(this.Number(false), this.Number(true), this.Number(true), this.Flag(), this.Flag(), this.Point(command, true)));
             while (this.HasNumber(true));
             previous = 'A';
             break;
@@ -142,7 +145,7 @@ internal sealed record XamlGeometry(bool NonZero, IReadOnlyList<XamlFigure> Figu
     }
 
     /// <summary>The current figure; after a closed one, a new one from its start.</summary>
-    private XamlFigure Figure {
+    private PathFigure Figure {
       get {
         if (_figure is null)
           this.Figures.Add(_figure = new(_start));
@@ -150,9 +153,9 @@ internal sealed record XamlGeometry(bool NonZero, IReadOnlyList<XamlFigure> Figu
       }
     }
 
-    private XamlPoint Reflected => new(2 * _last.X - _control.X, 2 * _last.Y - _control.Y);
+    private PathPoint Reflected => new(2 * _last.X - _control.X, 2 * _last.Y - _control.Y);
 
-    private void Add(XamlSegment segment) {
+    private void Add(PathSegment segment) {
       this.Figure.Segments.Add(segment);
       _last = segment.End;
     }
@@ -235,7 +238,7 @@ internal sealed record XamlGeometry(bool NonZero, IReadOnlyList<XamlFigure> Figu
     }
 
     /// <summary>A point; of a lower-case command it is relative to the last one.</summary>
-    private XamlPoint Point(char command, bool takesComma) {
+    private PathPoint Point(char command, bool takesComma) {
       var x = this.Number(takesComma);
       var y = this.Number(true);
       return char.IsAsciiLetterLower(command) ? new(_last.X + x, _last.Y + y) : new(x, y);

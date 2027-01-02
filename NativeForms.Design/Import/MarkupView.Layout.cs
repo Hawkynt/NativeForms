@@ -66,7 +66,7 @@ internal sealed partial class MarkupView {
   /// <summary>About the height WPF gives a control of one line.</summary>
   private static int NaturalHeight(ViewElement element) {
     var line = (int)Math.Ceiling(Math.Clamp(element.Number("FontSize", 12), 1, 256) * 1.35);
-    return element.TextHeight ?? WpfMapping.Default.Find(element.Kind)?.Target switch {
+    return element.NaturalSize?.Height ?? element.TextHeight ?? WpfMapping.Default.Find(element.Kind)?.Target switch {
       _ when element.Kind == "Separator" => 2,
       "MenuStrip" or "ToolStrip" or "StatusStrip" => 26,
       "Expander" => _expandedHeight,
@@ -95,7 +95,7 @@ internal sealed partial class MarkupView {
 
     // A panel takes the size of what is in it; an expander has one of its own to open to.
     var holds = nested && type != "Expander";
-    var width = Math.Clamp(element.Number("Width", wantsWidth && !holds ? type == "TableLayoutSplitter" ? _splitterThickness : Math.Max(100, (caption?.Length ?? 0) * 7 + 24) : availableWidth), 1, 32000);
+    var width = Math.Clamp(element.Number("Width", wantsWidth && !holds ? element.NaturalSize is { } wanted ? wanted.Width : type == "TableLayoutSplitter" ? _splitterThickness : Math.Max(100, (caption?.Length ?? 0) * 7 + 24) : availableWidth), 1, 32000);
     if (element.IsBox)
       element.TextHeight = this.TextOf(element)!.Height(width, element.Number("FontSize", 12), Wraps(element));
     var height = Math.Clamp(element.Number("Height", wantsHeight && !holds ? NaturalHeight(element) : availableHeight), 1, 32000);
@@ -138,7 +138,7 @@ internal sealed partial class MarkupView {
         this.Emit($"{target}.Anchor = {Anchors(x != left ? ["Right"] : ["Left"], y != top ? ["Bottom"] : ["Top"])};");
     } else if (container == "Panel")
       y = index * 36;
-    this.Emit($"{target}.Location = new Point({(x == int.MinValue ? 0 : x)}, {(y == int.MinValue ? 0 : y)});");
+    this.Emit($"{target}.Location = new Point({(x == int.MinValue ? 0 : x) + element.Offset.X}, {(y == int.MinValue ? 0 : y) + element.Offset.Y});");
     this.Emit($"{target}.Size = new Size({this.Length(element, width, "Width")}, {this.Length(element, height, "Height")});");
     if (minWidth > 0 || minHeight > 0)
       this.Emit($"{target}.MinimumSize = new Size({this.Length(element, minWidth, "MinWidth", "Width")}, {this.Length(element, minHeight, "MinHeight", "Height")});");

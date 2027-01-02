@@ -20,6 +20,13 @@ internal sealed partial class WpfMapping {
     new("VirtualizingStackPanel", "TableLayoutPanel", "Has all its children, also those out of view."),
     new("WrapPanel", "FlowLayoutPanel", "Scrolls when its children do not fit."),
 
+    new("Ellipse", "ShapeBox"),
+    new("Line", "ShapeBox"),
+    new("Path", "ShapeBox"),
+    new("Polygon", "ShapeBox"),
+    new("Polyline", "ShapeBox"),
+    new("Rectangle", "ShapeBox"),
+
     new("AccessText", "Label"),
     new("Button", "Button"),
     new("ContextMenu", "ContextMenuStrip") { Kind = WpfElementKind.Part },
@@ -107,6 +114,7 @@ internal sealed partial class WpfMapping {
   private static readonly string[] _parts = ["ContextMenu", "MenuItem", "Popup", "TabItem", "TreeViewItem", "StatusBarItem"];
   private static readonly string[] _pressed = ["Button", "RepeatButton", .. _toggles];
   private static readonly string[] _inputs = ["KeyBinding", "MouseBinding"];
+  private static readonly string[] _shapes = ["Ellipse", "Line", "Path", "Polygon", "Polyline", "Rectangle"];
   private static readonly string[] _columns = ["DataGridTextColumn", "DataGridCheckBoxColumn", "DataGridComboBoxColumn", "DataGridHyperlinkColumn", "DataGridTemplateColumn"];
 
   private const string OnlyBold = "Bold and heavier are bold, normal is regular; the report has any other weight.";
@@ -254,6 +262,27 @@ internal sealed partial class WpfMapping {
     new("Viewbox", "Stretch", "Stretch"),
     new("Viewbox", "StretchDirection", "StretchDirection"),
     new("WrapPanel", "Orientation", "FlowDirection"),
+
+    new("Shape", "Fill", "FillColor or Fill", _shapes, "A colour or a gradient; other brushes are reported.") { IsPartial = true },
+    new("Shape", "Stroke", "StrokeColor", _shapes, "A colour; of a gradient the first one, which the report says.") { IsPartial = true },
+    new("Shape", "StrokeThickness", "StrokeThickness", _shapes),
+    new("Shape", "StrokeDashArray", "DashPattern", _shapes),
+    new("Shape", "StrokeStartLineCap", "StrokeCap", _shapes, "For both ends."),
+    new("Shape", "StrokeEndLineCap", "StrokeCap", _shapes, "Where it is the same as at the start.") { IsPartial = true },
+    new("Shape", "StrokeLineJoin", "StrokeJoin", _shapes),
+    new("Shape", "Stretch", "Stretch", _shapes),
+    new("UIElement", "Opacity", "the alpha of its colours", _shapes),
+    new("Rectangle", "RadiusX", "CornerRadiusX"),
+    new("Rectangle", "RadiusY", "CornerRadiusY"),
+    new("Line", "X1", "Data"),
+    new("Line", "Y1", "Data"),
+    new("Line", "X2", "Data"),
+    new("Line", "Y2", "Data"),
+    new("Polygon", "Points", "Data"),
+    new("Polygon", "FillRule", "Data"),
+    new("Polyline", "Points", "Data"),
+    new("Polyline", "FillRule", "Data"),
+    new("Path", "Data", "Data", Note: "Also geometries written as elements; a combined one and transforms are reported.") { IsPartial = true },
 
     new("ButtonBase", "Click", "Click", ["Button", "RepeatButton", .. _toggles]),
     new("Button", "IsDefault", "AcceptButton"),
