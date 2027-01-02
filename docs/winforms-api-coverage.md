@@ -27,8 +27,8 @@ in its baseline (52 samples counted). A test keeps the statuses from getting wor
 
 | Status | Types | Members | Uses |
 | --- | ---: | ---: | ---: |
-| mapped | 1,144 | 10,695 | 125,716 |
-| rewritten | 8 | 669 | 2,754 |
+| mapped | 1,144 | 10,698 | 125,716 |
+| rewritten | 8 | 666 | 2,754 |
 | out of scope | 135 | 1,502 | 121 |
 | missing | 0 | 0 | 0 |
 | **all** | 1,287 | 12,866 | 128,591 |
@@ -3984,12 +3984,11 @@ Mapped (6): every member
 
 mapped: → `ErrorProvider`
 
-Rewritten (2):
+Rewritten (1):
 
-- `OnRightToLeftChanged(EventArgs)`: an override runs from the `RightToLeftChanged` event
 - `.ctor(IContainer)` (2): in `InitializeComponent`: created, then added to the form's component container
 
-Mapped (22): `.ctor()`, `.ctor(ContainerControl)`, `BindToDataAndErrors(object, string)`, `BlinkRate`, `BlinkStyle`, `CanExtend(object)`, `Clear()` (2), `ContainerControl` (2), `DataMember`, `DataSource`, `GetError(Control)`, `GetIconAlignment(Control)`, `GetIconPadding(Control)`, `HasErrors`, `Icon` (1), `RightToLeft`, `RightToLeftChanged`, `SetError(Control, string)` (2), `SetIconAlignment(Control, ErrorIconAlignment)`, `SetIconPadding(Control, int)`, `Tag`, `UpdateBinding()`
+Mapped (23): `.ctor()`, `.ctor(ContainerControl)`, `BindToDataAndErrors(object, string)`, `BlinkRate`, `BlinkStyle`, `CanExtend(object)`, `Clear()` (2), `ContainerControl` (2), `DataMember`, `DataSource`, `GetError(Control)`, `GetIconAlignment(Control)`, `GetIconPadding(Control)`, `HasErrors`, `Icon` (1), `OnRightToLeftChanged(EventArgs)`, `RightToLeft`, `RightToLeftChanged`, `SetError(Control, string)` (2), `SetIconAlignment(Control, ErrorIconAlignment)`, `SetIconPadding(Control, int)`, `Tag`, `UpdateBinding()`
 
 #### `FeatureSupport`
 
@@ -4071,11 +4070,7 @@ Out of scope (2):
 - `EventApply`: the key of an event in Component.Events; a NativeForms dialog keeps FileOk and Apply as events of their own: subscribe to them, or override OnFileOk
 - `Options`: the module handle and the OFN_/CC_/CF_ flags of a Win32 common dialog structure; each backend builds its own dialog from the dialog's properties
 
-Rewritten (1):
-
-- `OnApply(EventArgs)`: an override runs from the `Apply` event
-
-Mapped (17): `.ctor()` (1), `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts`, `Apply`, `Color` (1), `FixedPitchOnly`, `Font`, `FontMustExist`, `MaxSize`, `MinSize`, `ScriptsOnly`, `ShowApply`, `ShowColor`, `ShowEffects`, `ShowHelp`
+Mapped (18): `.ctor()` (1), `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts`, `Apply`, `Color` (1), `FixedPitchOnly`, `Font`, `FontMustExist`, `MaxSize`, `MinSize`, `OnApply(EventArgs)`, `ScriptsOnly`, `ShowApply`, `ShowColor`, `ShowEffects`, `ShowHelp`
 
 #### `Form` (292)
 
@@ -6566,12 +6561,11 @@ Mapped (4): every member; used: `BottomRight` (3), `None` (3)
 
 mapped: → `Timer`
 
-Rewritten (2):
+Rewritten (1):
 
-- `OnTick(EventArgs)`: an override runs from the `Tick` event
 - `.ctor(IContainer)` (19): in `InitializeComponent`: created, then added to the form's component container
 
-Mapped (7): `.ctor()` (21), `Enabled` (63), `Interval` (48), `Start()` (12), `Stop()` (14), `Tag`, `Tick` (41)
+Mapped (8): `.ctor()` (21), `Enabled` (63), `Interval` (48), `OnTick(EventArgs)`, `Start()` (12), `Stop()` (14), `Tag`, `Tick` (41)
 
 #### `ToolBar`
 

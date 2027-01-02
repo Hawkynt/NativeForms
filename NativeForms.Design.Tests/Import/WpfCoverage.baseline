@@ -1,42 +1,35 @@
 # The WPF import coverage ratchet (#480), checked by WpfMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or out of scope.
-elements mapped: 26
-elements not mapped: 278
+elements mapped: 29
+elements not mapped: 262
 elements out of scope: 73
-elements partial: 44
+elements partial: 57
 markup extensions not mapped: 17
-members mapped: 140
-members not mapped: 1830
-members out of scope: 340
-members partial: 29
+members mapped: 189
+members not mapped: 1757
+members out of scope: 342
+members partial: 51
 value converters not mapped: 7
 
-member AccessText.Background: not mapped
+member AccessText.Background: partial
 member AccessText.BaselineOffset: not mapped
 member AccessText.FontFamily: not mapped
-member AccessText.FontSize: not mapped
 member AccessText.FontStretch: not mapped
 member AccessText.FontStyle: not mapped
-member AccessText.FontWeight: not mapped
-member AccessText.Foreground: not mapped
+member AccessText.FontWeight: partial
+member AccessText.Foreground: partial
 member AccessText.LineHeight: not mapped
 member AccessText.LineStackingStrategy: not mapped
-member AccessText.Text: not mapped
-member AccessText.TextAlignment: not mapped
-member AccessText.TextDecorations: not mapped
+member AccessText.TextDecorations: partial
 member AccessText.TextEffects: not mapped
-member AccessText.TextTrimming: not mapped
-member AccessText.TextWrapping: not mapped
 member AdornedElementPlaceholder.Child: not mapped
-member AnchoredBlock.Blocks: not mapped
 member AnchoredBlock.BorderBrush: not mapped
 member AnchoredBlock.BorderThickness: not mapped
 member AnchoredBlock.LineHeight: not mapped
 member AnchoredBlock.LineStackingStrategy: not mapped
 member AnchoredBlock.Margin: not mapped
 member AnchoredBlock.Padding: not mapped
-member AnchoredBlock.TextAlignment: not mapped
 member ArcSegment.IsLargeArc: not mapped
 member ArcSegment.Point: not mapped
 member ArcSegment.RotationAngle: not mapped
@@ -128,10 +121,8 @@ member Block.FlowDirection: not mapped
 member Block.IsHyphenationEnabled: not mapped
 member Block.LineHeight: not mapped
 member Block.LineStackingStrategy: not mapped
-member Block.Margin: not mapped
 member Block.Padding: not mapped
 member Block.SiblingBlocks: not mapped
-member Block.TextAlignment: not mapped
 member BlockUIContainer.Child: not mapped
 member BlurEffect.KernelType: not mapped
 member BlurEffect.Radius: not mapped
@@ -536,7 +527,6 @@ member DocumentViewer.ShowPageBorders: not mapped
 member DocumentViewer.VerticalOffset: not mapped
 member DocumentViewer.VerticalPageSpacing: not mapped
 member DocumentViewer.Zoom: not mapped
-member DocumentViewerBase.Document: not mapped
 member DocumentViewerBase.IsMasterPage: not mapped
 member DocumentViewerBase.PageViews: not mapped
 member DocumentViewerBase.PageViewsChanged: not mapped
@@ -612,19 +602,16 @@ member Figure.Width: not mapped
 member Figure.WrapDirection: not mapped
 member Floater.HorizontalAlignment: not mapped
 member Floater.Width: not mapped
-member FlowDocument.Background: not mapped
-member FlowDocument.Blocks: not mapped
+member FlowDocument.Background: partial
 member FlowDocument.ColumnGap: not mapped
 member FlowDocument.ColumnRuleBrush: not mapped
 member FlowDocument.ColumnRuleWidth: not mapped
 member FlowDocument.ColumnWidth: not mapped
 member FlowDocument.FlowDirection: not mapped
-member FlowDocument.FontFamily: not mapped
-member FlowDocument.FontSize: not mapped
+member FlowDocument.FontFamily: partial
 member FlowDocument.FontStretch: not mapped
-member FlowDocument.FontStyle: not mapped
-member FlowDocument.FontWeight: not mapped
-member FlowDocument.Foreground: not mapped
+member FlowDocument.FontWeight: partial
+member FlowDocument.Foreground: partial
 member FlowDocument.IsColumnWidthFlexible: not mapped
 member FlowDocument.IsHyphenationEnabled: not mapped
 member FlowDocument.IsOptimalParagraphEnabled: not mapped
@@ -637,16 +624,13 @@ member FlowDocument.MinPageWidth: not mapped
 member FlowDocument.PageHeight: not mapped
 member FlowDocument.PagePadding: not mapped
 member FlowDocument.PageWidth: not mapped
-member FlowDocument.TextAlignment: not mapped
 member FlowDocument.TextEffects: not mapped
 member FlowDocumentPageViewer.IsInactiveSelectionHighlightEnabled: not mapped
 member FlowDocumentPageViewer.MaxZoom: not mapped
 member FlowDocumentPageViewer.MinZoom: not mapped
 member FlowDocumentPageViewer.SelectionBrush: not mapped
 member FlowDocumentPageViewer.SelectionOpacity: not mapped
-member FlowDocumentPageViewer.Zoom: not mapped
 member FlowDocumentPageViewer.ZoomIncrement: not mapped
-member FlowDocumentReader.Document: not mapped
 member FlowDocumentReader.IsFindEnabled: not mapped
 member FlowDocumentReader.IsInactiveSelectionHighlightEnabled: not mapped
 member FlowDocumentReader.IsPageViewEnabled: not mapped
@@ -658,9 +642,7 @@ member FlowDocumentReader.MinZoom: not mapped
 member FlowDocumentReader.SelectionBrush: not mapped
 member FlowDocumentReader.SelectionOpacity: not mapped
 member FlowDocumentReader.ViewingMode: not mapped
-member FlowDocumentReader.Zoom: not mapped
 member FlowDocumentReader.ZoomIncrement: not mapped
-member FlowDocumentScrollViewer.Document: not mapped
 member FlowDocumentScrollViewer.HorizontalScrollBarVisibility: not mapped
 member FlowDocumentScrollViewer.IsInactiveSelectionHighlightEnabled: not mapped
 member FlowDocumentScrollViewer.IsSelectionEnabled: not mapped
@@ -670,7 +652,6 @@ member FlowDocumentScrollViewer.MinZoom: not mapped
 member FlowDocumentScrollViewer.SelectionBrush: not mapped
 member FlowDocumentScrollViewer.SelectionOpacity: not mapped
 member FlowDocumentScrollViewer.VerticalScrollBarVisibility: not mapped
-member FlowDocumentScrollViewer.Zoom: not mapped
 member FlowDocumentScrollViewer.ZoomIncrement: not mapped
 member FocusManager.FocusedElement: not mapped
 member FocusManager.GotFocus: not mapped
@@ -718,7 +699,6 @@ member FrameworkElement.BindingGroup: not mapped
 member FrameworkElement.ContextMenuClosing: not mapped
 member FrameworkElement.ContextMenuOpening: not mapped
 member FrameworkElement.Cursor: not mapped
-member FrameworkElement.DataContext: not mapped
 member FrameworkElement.DataContextChanged: not mapped
 member FrameworkElement.FlowDirection: not mapped
 member FrameworkElement.FocusVisualStyle: not mapped
@@ -755,12 +735,6 @@ member GradientBrush.MappingMode: not mapped
 member GradientBrush.SpreadMethod: not mapped
 member GradientStop.Color: not mapped
 member GradientStop.Offset: not mapped
-member GridSplitter.DragIncrement: not mapped
-member GridSplitter.KeyboardIncrement: not mapped
-member GridSplitter.PreviewStyle: not mapped
-member GridSplitter.ResizeBehavior: not mapped
-member GridSplitter.ResizeDirection: not mapped
-member GridSplitter.ShowsPreview: not mapped
 member GridView.AllowsColumnReorder: not mapped
 member GridView.ColumnCollection: not mapped
 member GridView.ColumnHeaderContainerStyle: not mapped
@@ -808,12 +782,9 @@ member HierarchicalDataTemplate.ItemStringFormat: not mapped
 member HierarchicalDataTemplate.ItemTemplate: not mapped
 member HierarchicalDataTemplate.ItemTemplateSelector: not mapped
 member HierarchicalDataTemplate.ItemsSource: not mapped
-member Hyperlink.Click: not mapped
 member Hyperlink.Command: not mapped
 member Hyperlink.CommandParameter: not mapped
 member Hyperlink.CommandTarget: not mapped
-member Hyperlink.NavigateUri: not mapped
-member Hyperlink.RequestNavigate: not mapped
 member Hyperlink.TargetName: not mapped
 member Image.DpiChanged: not mapped
 member Image.ImageFailed: not mapped
@@ -858,7 +829,7 @@ member InkPresenter.Strokes: not mapped
 member Inline.BaselineAlignment: not mapped
 member Inline.FlowDirection: not mapped
 member Inline.SiblingInlines: not mapped
-member Inline.TextDecorations: not mapped
+member Inline.TextDecorations: partial
 member InlineUIContainer.Child: not mapped
 member InputBinding.Command: not mapped
 member InputBinding.CommandParameter: not mapped
@@ -929,7 +900,7 @@ member ItemsControl.ItemTemplate: not mapped
 member ItemsControl.ItemTemplateSelector: not mapped
 member ItemsControl.Items: partial
 member ItemsControl.ItemsPanel: not mapped
-member ItemsControl.ItemsSource: not mapped
+member ItemsControl.ItemsSource: partial
 member JournalEntry.KeepAlive: not mapped
 member JournalEntry.Name: not mapped
 member JournalEntry.Source: not mapped
@@ -949,7 +920,7 @@ member KeyboardNavigation.DirectionalNavigation: not mapped
 member KeyboardNavigation.IsTabStop: not mapped
 member KeyboardNavigation.TabIndex: not mapped
 member KeyboardNavigation.TabNavigation: not mapped
-member Label.Target: not mapped
+member Label.Target: partial
 member Line.X1: not mapped
 member Line.X2: not mapped
 member Line.Y1: not mapped
@@ -959,23 +930,17 @@ member LineGeometry.StartPoint: not mapped
 member LineSegment.Point: not mapped
 member LinearGradientBrush.EndPoint: not mapped
 member LinearGradientBrush.StartPoint: not mapped
-member List.ListItems: not mapped
 member List.MarkerOffset: not mapped
-member List.MarkerStyle: not mapped
-member List.StartIndex: not mapped
 member ListBoxItem.IsSelected: not mapped
 member ListBoxItem.Selected: not mapped
 member ListBoxItem.Unselected: not mapped
-member ListItem.Blocks: not mapped
 member ListItem.BorderBrush: not mapped
 member ListItem.BorderThickness: not mapped
 member ListItem.FlowDirection: not mapped
 member ListItem.LineHeight: not mapped
 member ListItem.LineStackingStrategy: not mapped
-member ListItem.Margin: not mapped
 member ListItem.Padding: not mapped
 member ListItem.SiblingListItems: not mapped
-member ListItem.TextAlignment: not mapped
 member Localization.Attributes: not mapped
 member Localization.Comments: not mapped
 member MatrixAnimationUsingKeyFrames.KeyFrames: not mapped
@@ -1086,13 +1051,11 @@ member Page.WindowTitle: not mapped
 member Page.WindowWidth: not mapped
 member Panel.Background: partial
 member Panel.IsItemsHost: not mapped
-member Paragraph.Inlines: not mapped
 member Paragraph.KeepTogether: not mapped
 member Paragraph.KeepWithNext: not mapped
 member Paragraph.MinOrphanLines: not mapped
 member Paragraph.MinWidowLines: not mapped
-member Paragraph.TextDecorations: not mapped
-member Paragraph.TextIndent: not mapped
+member Paragraph.TextDecorations: partial
 member ParallelTimeline.SlipBehavior: not mapped
 member PasswordBox.CaretBrush: not mapped
 member PasswordBox.IsInactiveSelectionHighlightEnabled: not mapped
@@ -1189,7 +1152,6 @@ member ResourceDictionary.InvalidatesImplicitDataTemplateResources: not mapped
 member ResourceDictionary.MergedDictionaries: not mapped
 member ResourceDictionary.Source: not mapped
 member RichTextBox.CaretPosition: not mapped
-member RichTextBox.Document: not mapped
 member RichTextBox.IsDocumentEnabled: not mapped
 member RotateTransform.Angle: not mapped
 member RotateTransform.CenterX: not mapped
@@ -1215,7 +1177,6 @@ member ScrollViewer.PanningMode: not mapped
 member ScrollViewer.PanningRatio: not mapped
 member ScrollViewer.ScrollChanged: not mapped
 member ScrollViewer.VerticalScrollBarVisibility: partial
-member Section.Blocks: not mapped
 member Section.HasTrailingParagraphBreakOnPaste: not mapped
 member SeekStoryboard.Offset: not mapped
 member SeekStoryboard.Origin: not mapped
@@ -1224,8 +1185,8 @@ member Selector.IsSelected: not mapped
 member Selector.IsSynchronizedWithCurrentItem: not mapped
 member Selector.Selected: not mapped
 member Selector.SelectedIndex: partial
-member Selector.SelectedItem: not mapped
-member Selector.SelectedValue: not mapped
+member Selector.SelectedItem: partial
+member Selector.SelectedValue: partial
 member Selector.SelectedValuePath: not mapped
 member Selector.Unselected: not mapped
 member SetStoryboardSpeedRatio.SpeedRatio: not mapped
@@ -1347,8 +1308,6 @@ member TabControl.ContentTemplate: not mapped
 member TabControl.ContentTemplateSelector: not mapped
 member Table.CellSpacing: not mapped
 member Table.Columns: not mapped
-member Table.RowGroups: not mapped
-member TableCell.Blocks: not mapped
 member TableCell.BorderBrush: not mapped
 member TableCell.BorderThickness: not mapped
 member TableCell.ColumnSpan: not mapped
@@ -1360,8 +1319,6 @@ member TableCell.RowSpan: not mapped
 member TableCell.TextAlignment: not mapped
 member TableColumn.Background: not mapped
 member TableColumn.Width: not mapped
-member TableRow.Cells: not mapped
-member TableRowGroup.Rows: not mapped
 member TaskbarItemInfo.Description: not mapped
 member TaskbarItemInfo.Overlay: not mapped
 member TaskbarItemInfo.ProgressState: not mapped
@@ -1382,10 +1339,8 @@ member TextBlock.Foreground: partial
 member TextBlock.IsHyphenationEnabled: not mapped
 member TextBlock.LineHeight: not mapped
 member TextBlock.LineStackingStrategy: not mapped
-member TextBlock.TextDecorations: not mapped
+member TextBlock.TextDecorations: partial
 member TextBlock.TextEffects: not mapped
-member TextBlock.TextTrimming: not mapped
-member TextBlock.TextWrapping: not mapped
 member TextBox.CaretIndex: not mapped
 member TextBox.CharacterCasing: not mapped
 member TextBox.MaxLines: not mapped
@@ -1395,7 +1350,6 @@ member TextBox.SelectionLength: not mapped
 member TextBox.SelectionStart: not mapped
 member TextBox.TextAlignment: not mapped
 member TextBox.TextDecorations: not mapped
-member TextBox.TextWrapping: not mapped
 member TextBoxBase.AcceptsTab: not mapped
 member TextBoxBase.AutoWordSelection: not mapped
 member TextBoxBase.CaretBrush: not mapped
@@ -1419,13 +1373,11 @@ member TextEffect.Foreground: not mapped
 member TextEffect.PositionCount: not mapped
 member TextEffect.PositionStart: not mapped
 member TextEffect.Transform: not mapped
-member TextElement.Background: not mapped
-member TextElement.FontFamily: not mapped
-member TextElement.FontSize: not mapped
+member TextElement.Background: partial
+member TextElement.FontFamily: partial
 member TextElement.FontStretch: not mapped
-member TextElement.FontStyle: not mapped
-member TextElement.FontWeight: not mapped
-member TextElement.Foreground: not mapped
+member TextElement.FontWeight: partial
+member TextElement.Foreground: partial
 member TextElement.TextEffects: not mapped
 member TextSearch.Text: not mapped
 member TextSearch.TextPath: not mapped
@@ -1795,7 +1747,7 @@ member XmlDataProvider.XPath: not mapped
 member XmlDataProvider.XmlNamespaceManager: not mapped
 member XmlNamespaceMapping.Prefix: not mapped
 member XmlNamespaceMapping.Uri: not mapped
-type AccessText: not mapped
+type AccessText: partial
 type AdornedElementPlaceholder: not mapped
 type AdornerDecorator: not mapped
 type AlternationConverter: not mapped
@@ -1918,12 +1870,12 @@ type EventTrigger: not mapped
 type ExceptionValidationRule: not mapped
 type Expander: partial
 type ExponentialEase: not mapped
-type Figure: not mapped
-type Floater: not mapped
-type FlowDocument: not mapped
-type FlowDocumentPageViewer: not mapped
-type FlowDocumentReader: not mapped
-type FlowDocumentScrollViewer: not mapped
+type Figure: partial
+type Floater: partial
+type FlowDocument: partial
+type FlowDocumentPageViewer: partial
+type FlowDocumentReader: partial
+type FlowDocumentScrollViewer: partial
 type FormatConvertedBitmap: not mapped
 type Frame: not mapped
 type FrameworkContentElement: not mapped
@@ -1933,7 +1885,6 @@ type GeometryDrawing: not mapped
 type GeometryGroup: not mapped
 type GestureRecognizer: not mapped
 type GradientStop: not mapped
-type GridSplitter: not mapped
 type GridView: partial
 type GridViewColumn: partial
 type GridViewColumnHeader: not mapped
@@ -1985,9 +1936,9 @@ type LinearSingleKeyFrame: not mapped
 type LinearSizeKeyFrame: not mapped
 type LinearThicknessKeyFrame: not mapped
 type LinearVectorKeyFrame: not mapped
-type List: not mapped
+type List: partial
 type ListBoxItem: partial
-type ListItem: not mapped
+type ListItem: partial
 type MatrixAnimationUsingKeyFrames: not mapped
 type MatrixAnimationUsingPath: not mapped
 type MatrixTransform: not mapped
@@ -2006,7 +1957,7 @@ type NotifyDataErrorValidationRule: not mapped
 type ObjectAnimationUsingKeyFrames: not mapped
 type ObjectDataProvider: not mapped
 type Page: partial
-type Paragraph: not mapped
+type Paragraph: partial
 type ParallelTimeline: not mapped
 type PasswordBox: partial
 type Path: not mapped
@@ -2050,7 +2001,7 @@ type ScaleTransform: not mapped
 type ScrollBar: partial
 type ScrollContentPresenter: not mapped
 type ScrollViewer: partial
-type Section: not mapped
+type Section: partial
 type SeekStoryboard: not mapped
 type SelectiveScrollingGrid: not mapped
 type SetStoryboardSpeedRatio: not mapped
@@ -2089,11 +2040,9 @@ type Style: not mapped
 type StyleSelector: not mapped
 type TabControl: partial
 type TabPanel: not mapped
-type Table: not mapped
-type TableCell: not mapped
+type Table: partial
+type TableCell: partial
 type TableColumn: not mapped
-type TableRow: not mapped
-type TableRowGroup: not mapped
 type TaskbarItemInfo: not mapped
 type TemplateBinding: not mapped
 type TextBlock: partial

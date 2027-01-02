@@ -15,7 +15,6 @@ ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | Chart.TabInd
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | Chart1.BeginInit | Adjusted | 1
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | Chart1.EndInit | Adjusted | 1
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | ChartArea | Adjusted | 1
-ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | ComboBox.DropDownStyle | Convert | 2
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | ComboBox.Location | Same | 2
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | ComboBox.Name | Same | 2
@@ -233,7 +232,8 @@ ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | title1.Shado
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.Designer.cs | title1.Text | Mapped | 1
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.cs | AntiAliasingSample | Adjusted | 1
-ChartAppearance/AntiAliasingSample/AntiAliasingSample.cs | CS1061 | NeedsAttention | 2
+ChartAppearance/AntiAliasingSample/AntiAliasingSample.cs | Chart.AntiAliasing | Adjusted | 1
+ChartAppearance/AntiAliasingSample/AntiAliasingSample.cs | Chart.TextAntiAliasingQuality | Adjusted | 1
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.cs | System.Windows.Forms | Adjusted | 1
 ChartAppearance/AntiAliasingSample/AntiAliasingSample.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartAppearance/Appearance/ChartAppearance.Designer.cs | AxisX | Adjusted | 5
@@ -555,14 +555,16 @@ ChartAppearance/Appearance/ChartAppearance.Designer.cs | title1.Position.Y | Map
 ChartAppearance/Appearance/ChartAppearance.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartAppearance/Appearance/ChartAppearance.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartAppearance/Appearance/ChartAppearance.Designer.cs | title1.Text | Mapped | 1
-ChartAppearance/Appearance/ChartAppearance.cs | CS1061 | NeedsAttention | 3
+ChartAppearance/Appearance/ChartAppearance.cs | BorderColor | Adjusted | 1
+ChartAppearance/Appearance/ChartAppearance.cs | BorderDashStyle | Adjusted | 1
+ChartAppearance/Appearance/ChartAppearance.cs | BorderWidth | Adjusted | 1
 ChartAppearance/Appearance/ChartAppearance.cs | ChartAppearance | Adjusted | 1
-ChartAppearance/Appearance/ChartAppearance.cs | ChartDashStyle.Parse | Adjusted | 1
 ChartAppearance/Appearance/ChartAppearance.cs | ChartHatchStyle.Parse | Adjusted | 1
 ChartAppearance/Appearance/ChartAppearance.cs | ChartImageAlignmentStyle.Parse | Adjusted | 1
 ChartAppearance/Appearance/ChartAppearance.cs | ChartImageWrapMode.Parse | Adjusted | 1
 ChartAppearance/Appearance/ChartAppearance.cs | Encoding | Adjusted | 1
 ChartAppearance/Appearance/ChartAppearance.cs | GradientStyle.Parse | Adjusted | 1
+ChartAppearance/Appearance/ChartAppearance.cs | Parse ChartDashStyle | Adjusted | 1
 ChartAppearance/Appearance/ChartAppearance.cs | System.Windows.Forms | Adjusted | 1
 ChartAppearance/Appearance/ChartAppearance.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartAppearance/Borders/Borders.Designer.cs | AxisX | Adjusted | 5
@@ -582,7 +584,6 @@ ChartAppearance/Borders/Borders.Designer.cs | Chart.TabIndex | Same | 1
 ChartAppearance/Borders/Borders.Designer.cs | Chart1.BeginInit | Adjusted | 1
 ChartAppearance/Borders/Borders.Designer.cs | Chart1.EndInit | Adjusted | 1
 ChartAppearance/Borders/Borders.Designer.cs | ChartArea | Adjusted | 1
-ChartAppearance/Borders/Borders.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartAppearance/Borders/Borders.Designer.cs | ComboBox.DropDownStyle | Convert | 8
 ChartAppearance/Borders/Borders.Designer.cs | ComboBox.Location | Same | 8
 ChartAppearance/Borders/Borders.Designer.cs | ComboBox.Name | Same | 8
@@ -844,10 +845,10 @@ ChartAppearance/Borders/Borders.Designer.cs | title1.Text | Mapped | 1
 ChartAppearance/Borders/Borders.cs | BorderSkin.BorderDashStyle | Adjusted | 2
 ChartAppearance/Borders/Borders.cs | Borders | Adjusted | 1
 ChartAppearance/Borders/Borders.cs | Encoding | Adjusted | 1
+ChartAppearance/Borders/Borders.cs | Parse ChartDashStyle | Adjusted | 1
 ChartAppearance/Borders/Borders.cs | System.Windows.Forms | Adjusted | 1
 ChartAppearance/Borders/Borders.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Parse | Adjusted | 1
 ChartAppearance/Borders/Borders.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.NotSet | Adjusted | 1
-ChartAppearance/Borders/Borders.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Parse | Adjusted | 1
 ChartAppearance/Borders/Borders.cs | System.Windows.Forms.DataVisualization.Charting.ChartHatchStyle.Parse | Adjusted | 1
 ChartAppearance/Borders/Borders.cs | System.Windows.Forms.DataVisualization.Charting.GradientStyle.None | Adjusted | 1
 ChartAppearance/Borders/Borders.cs | System.Windows.Forms.DataVisualization.Charting.GradientStyle.Parse | Adjusted | 1
@@ -865,7 +866,6 @@ ChartAppearance/UsingGaps3D/UsingGaps3D.Designer.cs | Chart.Name | Same | 1
 ChartAppearance/UsingGaps3D/UsingGaps3D.Designer.cs | Chart.Size | Same | 1
 ChartAppearance/UsingGaps3D/UsingGaps3D.Designer.cs | Chart.TabIndex | Same | 1
 ChartAppearance/UsingGaps3D/UsingGaps3D.Designer.cs | ChartArea | Adjusted | 1
-ChartAppearance/UsingGaps3D/UsingGaps3D.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartAppearance/UsingGaps3D/UsingGaps3D.Designer.cs | Dispose | Adjusted | 1
 ChartAppearance/UsingGaps3D/UsingGaps3D.Designer.cs | Enabled | Adjusted | 1
 ChartAppearance/UsingGaps3D/UsingGaps3D.Designer.cs | Font | Adjusted | 2
@@ -1097,7 +1097,6 @@ ChartAppearance/UsingPerspectives/UsingPerspectives.Designer.cs | Chart.Name | S
 ChartAppearance/UsingPerspectives/UsingPerspectives.Designer.cs | Chart.Size | Same | 1
 ChartAppearance/UsingPerspectives/UsingPerspectives.Designer.cs | Chart.TabIndex | Same | 1
 ChartAppearance/UsingPerspectives/UsingPerspectives.Designer.cs | ChartArea | Adjusted | 1
-ChartAppearance/UsingPerspectives/UsingPerspectives.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartAppearance/UsingPerspectives/UsingPerspectives.Designer.cs | Dispose | Adjusted | 1
 ChartAppearance/UsingPerspectives/UsingPerspectives.Designer.cs | Enabled | Adjusted | 1
 ChartAppearance/UsingPerspectives/UsingPerspectives.Designer.cs | Font | Adjusted | 2
@@ -1468,7 +1467,6 @@ ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.Designer.cs 
 ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.Designer.cs | Chart.TabIndex | Same | 1
 ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.Designer.cs | Chart1.BeginInit | Adjusted | 1
 ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.Designer.cs | Chart1.EndInit | Adjusted | 1
-ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.Designer.cs | ComboBox.DropDownStyle | Convert | 8
 ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.Designer.cs | ComboBox.Location | Same | 8
 ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.Designer.cs | ComboBox.Name | Same | 8
@@ -1717,7 +1715,7 @@ ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.Designer.cs 
 ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.cs | AnnotationAppearance | Adjusted | 1
-ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.cs | ChartDashStyle.Parse | Adjusted | 1
+ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.cs | Parse ChartDashStyle | Adjusted | 1
 ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/Annotations/AnnotationAppearance/AnnotationAppearance.cs | TextStyle.Parse | Adjusted | 1
@@ -2380,7 +2378,6 @@ ChartFeatures/Annotations/AnnotationSmartLabels/AnnotationSmartLabels.cs | Syste
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | AxisX | Adjusted | 5
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | Chart.BackGradientStyle | Same | 1
@@ -2394,11 +2391,10 @@ ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | Chart.
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | Chart1.BeginInit | Adjusted | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | Chart1.EndInit | Adjusted | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | ChartArea | Adjusted | 1
-ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | ComboBox.DropDownStyle | Convert | 4
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | ComboBox.Location | Same | 4
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | ComboBox.Name | Same | 4
-ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | ComboBox.SelectedIndexChanged | Same | 3
+ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | ComboBox.SelectedIndexChanged | Same | 4
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | ComboBox.Size | Same | 4
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | ComboBox.TabIndex | Same | 4
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | Dispose | Adjusted | 1
@@ -2592,12 +2588,12 @@ ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | this.p
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.cs | AnnotationStyles | Adjusted | 1
-ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.cs | Annotation_SelectedIndexChanged | NeedsAttention | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.cs | ArrowStyle.Parse | Adjusted | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.cs | BorderSkinStyle.Parse | Adjusted | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.cs | CalloutStyle.Parse | Adjusted | 1
-ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.cs | ChartDashStyle.Parse | Adjusted | 4
+ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.cs | GraphicsPath.AddPolygon | Adjusted | 2
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.cs | LineAnchorCapStyle.Parse | Adjusted | 8
+ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.cs | Parse ChartDashStyle | Adjusted | 4
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Annotations/AnnotationStyles/AnnotationStyles.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/Annotations/FreeDrawAnnotation/FreeDrawAnnotation.Designer.cs | AxisX | Adjusted | 9
@@ -2872,7 +2868,6 @@ ChartFeatures/Annotations/GroupingAnnotations/GroupingAnnotations.Designer.cs | 
 ChartFeatures/Annotations/GroupingAnnotations/GroupingAnnotations.Designer.cs | Chart1.EndInit | Adjusted | 1
 ChartFeatures/Annotations/GroupingAnnotations/GroupingAnnotations.Designer.cs | Chart1.TextAntiAliasingQuality | Adjusted | 1
 ChartFeatures/Annotations/GroupingAnnotations/GroupingAnnotations.Designer.cs | ChartArea | Adjusted | 1
-ChartFeatures/Annotations/GroupingAnnotations/GroupingAnnotations.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/Annotations/GroupingAnnotations/GroupingAnnotations.Designer.cs | Dispose | Adjusted | 1
 ChartFeatures/Annotations/GroupingAnnotations/GroupingAnnotations.Designer.cs | Enabled | Adjusted | 1
 ChartFeatures/Annotations/GroupingAnnotations/GroupingAnnotations.Designer.cs | Font | Adjusted | 3
@@ -3268,7 +3263,6 @@ ChartFeatures/Axis/Appearance/AxisAppearance.Designer.cs | AxisX2 | Adjusted | 3
 ChartFeatures/Axis/Appearance/AxisAppearance.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/Axis/Appearance/AxisAppearance.Designer.cs | AxisY2 | Adjusted | 6
 ChartFeatures/Axis/Appearance/AxisAppearance.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/Axis/Appearance/AxisAppearance.Designer.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/Axis/Appearance/AxisAppearance.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Axis/Appearance/AxisAppearance.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/Axis/Appearance/AxisAppearance.Designer.cs | Chart.BackGradientStyle | Same | 1
@@ -3536,8 +3530,7 @@ ChartFeatures/Axis/Appearance/AxisAppearance.cs | AxisArrowStyle.None | Adjusted
 ChartFeatures/Axis/Appearance/AxisAppearance.cs | AxisEnabled.False | Adjusted | 1
 ChartFeatures/Axis/Appearance/AxisAppearance.cs | AxisEnabled.True | Adjusted | 1
 ChartFeatures/Axis/Appearance/AxisAppearance.cs | AxisY2 | Adjusted | 7
-ChartFeatures/Axis/Appearance/AxisAppearance.cs | CS1061 | NeedsAttention | 2
-ChartFeatures/Axis/Appearance/AxisAppearance.cs | ChartDashStyle.Parse | Adjusted | 1
+ChartFeatures/Axis/Appearance/AxisAppearance.cs | Parse ChartDashStyle | Adjusted | 1
 ChartFeatures/Axis/Appearance/AxisAppearance.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/Appearance/AxisAppearance.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | AxisX | Adjusted | 10
@@ -4470,6 +4463,7 @@ ChartFeatures/Axis/Crossing And Reverse/AxisCrossing.cs | AxisCrossing | Adjuste
 ChartFeatures/Axis/Crossing And Reverse/AxisCrossing.cs | AxisX | Adjusted | 1
 ChartFeatures/Axis/Crossing And Reverse/AxisCrossing.cs | AxisY | Adjusted | 1
 ChartFeatures/Axis/Crossing And Reverse/AxisCrossing.cs | IsReversed | Adjusted | 2
+ChartFeatures/Axis/Crossing And Reverse/AxisCrossing.cs | Parse SeriesChartType | Adjusted | 1
 ChartFeatures/Axis/Crossing And Reverse/AxisCrossing.cs | SeriesChartType.Column | Adjusted | 1
 ChartFeatures/Axis/Crossing And Reverse/AxisCrossing.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/Crossing And Reverse/AxisCrossing.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -4758,8 +4752,8 @@ ChartFeatures/Axis/GridLinesAndTickMarks/GridLinesTicks.Designer.cs | title1.Sha
 ChartFeatures/Axis/GridLinesAndTickMarks/GridLinesTicks.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/Axis/GridLinesAndTickMarks/GridLinesTicks.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/Axis/GridLinesAndTickMarks/GridLinesTicks.cs | AxisX | Adjusted | 24
-ChartFeatures/Axis/GridLinesAndTickMarks/GridLinesTicks.cs | ChartDashStyle.Parse | Adjusted | 4
 ChartFeatures/Axis/GridLinesAndTickMarks/GridLinesTicks.cs | GridLinesTicks | Adjusted | 1
+ChartFeatures/Axis/GridLinesAndTickMarks/GridLinesTicks.cs | Parse ChartDashStyle | Adjusted | 4
 ChartFeatures/Axis/GridLinesAndTickMarks/GridLinesTicks.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/GridLinesAndTickMarks/GridLinesTicks.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/Axis/HighlightDateRanges/HighlightDateRange.Designer.cs | AxisX | Adjusted | 6
@@ -4975,7 +4969,6 @@ ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | Panel.Name | 
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | Panel.Size | Same | 1
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | Panel.TabIndex | Same | 1
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | Series | Adjusted | 2
-ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | Series.YValuesPerPoint | Adjusted | 2
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
@@ -5028,6 +5021,7 @@ ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | series1.Marke
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | series1.Name | Mapped | 1
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | series1.Points.Add | Mapped | 8
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | series1.ShadowOffset | Mapped | 1
+ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | series2.BorderColor | Mapped | 1
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | series2.ChartArea | Mapped | 1
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | series2.ChartType | Mapped | 1
@@ -5036,6 +5030,7 @@ ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | series2.Marke
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | series2.Name | Mapped | 1
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | series2.Points.Add | Mapped | 8
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | series2.ShadowOffset | Mapped | 1
+ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | series2.YValuesPerPoint | Mapped | 1
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | source | UserControl | 1
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | this.Chart1 | Mapped | 1
 ChartFeatures/Axis/InterlacedStrips/InterlacedStrips.Designer.cs | this.Chart1.BackColor | Mapped | 1
@@ -5938,7 +5933,6 @@ ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | Panel.Name | 
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | Panel.Size | Same | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | Panel.TabIndex | Same | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | Series | Adjusted | 1
-ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | Series.YValuesPerPoint | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
@@ -5990,6 +5984,7 @@ ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | series1.Color
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | series1.Legend | Mapped | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | series1.Name | Mapped | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | series1.ShadowOffset | Mapped | 1
+ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | source | UserControl | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | stripLine1.BackColor | Mapped | 1
 ChartFeatures/Axis/Strip Lines Offset/StripIntervals.Designer.cs | stripLine1.Interval | Mapped | 1
@@ -6428,13 +6423,12 @@ ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | this.panel1.Si
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | AxisX | Adjusted | 6
-ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | CS0266 | NeedsAttention | 4
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | Chart.AntiAliasing | Adjusted | 2
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | StripLineTitle | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
-ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | TextAlignment | Adjusted | 1
-ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | TextLineAlignment | Adjusted | 1
+ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | TextAlignment | Adjusted | 2
+ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | TextLineAlignment | Adjusted | 2
 ChartFeatures/Axis/StripLines/StripLines.Designer.cs | AxisX | Adjusted | 5
 ChartFeatures/Axis/StripLines/StripLines.Designer.cs | AxisY | Adjusted | 4
 ChartFeatures/Axis/StripLines/StripLines.Designer.cs | BackColor | Adjusted | 1
@@ -6703,10 +6697,10 @@ ChartFeatures/Axis/StripLines/StripLines.Designer.cs | title1.ShadowColor | Mapp
 ChartFeatures/Axis/StripLines/StripLines.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/Axis/StripLines/StripLines.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/Axis/StripLines/StripLines.cs | AxisX | Adjusted | 10
-ChartFeatures/Axis/StripLines/StripLines.cs | ChartDashStyle.Parse | Adjusted | 1
 ChartFeatures/Axis/StripLines/StripLines.cs | ChartHatchStyle.Parse | Adjusted | 1
 ChartFeatures/Axis/StripLines/StripLines.cs | GradientStyle.None | Adjusted | 1
 ChartFeatures/Axis/StripLines/StripLines.cs | GradientStyle.Parse | Adjusted | 1
+ChartFeatures/Axis/StripLines/StripLines.cs | Parse ChartDashStyle | Adjusted | 1
 ChartFeatures/Axis/StripLines/StripLines.cs | StripLines | Adjusted | 1
 ChartFeatures/Axis/StripLines/StripLines.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/StripLines/StripLines.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -7041,7 +7035,6 @@ ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | RadioButton.
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | RadioButton.TabStop | Same | 3
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | RadioButton.Text | Same | 3
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | Series | Adjusted | 4
-ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | Series.YValuesPerPoint | Adjusted | 2
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
@@ -7123,6 +7116,7 @@ ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series1.Char
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series1.Legend | Mapped | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series1.Name | Mapped | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series1.Points.Add | Mapped | 11
+ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series2.BorderColor | Mapped | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series2.ChartArea | Mapped | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series2.ChartType | Mapped | 1
@@ -7135,6 +7129,7 @@ ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series3.Char
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series3.Legend | Mapped | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series3.Name | Mapped | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series3.Points.Add | Mapped | 11
+ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series3.YValuesPerPoint | Mapped | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series4.BorderColor | Mapped | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series4.ChartArea | Mapped | 1
 ChartFeatures/ChartArea/AlignmentTypes/AlignmentTypes.Designer.cs | series4.ChartType | Mapped | 1
@@ -7618,10 +7613,10 @@ ChartFeatures/ChartArea/Appearance/Appearance.Designer.cs | title1.ShadowColor |
 ChartFeatures/ChartArea/Appearance/Appearance.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/ChartArea/Appearance/Appearance.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/ChartArea/Appearance/Appearance.cs | Appearance | Adjusted | 1
-ChartFeatures/ChartArea/Appearance/Appearance.cs | ChartDashStyle.Parse | Adjusted | 1
 ChartFeatures/ChartArea/Appearance/Appearance.cs | ChartHatchStyle.Parse | Adjusted | 1
 ChartFeatures/ChartArea/Appearance/Appearance.cs | GradientStyle.None | Adjusted | 1
 ChartFeatures/ChartArea/Appearance/Appearance.cs | GradientStyle.Parse | Adjusted | 1
+ChartFeatures/ChartArea/Appearance/Appearance.cs | Parse ChartDashStyle | Adjusted | 1
 ChartFeatures/ChartArea/Appearance/Appearance.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/ChartArea/Appearance/Appearance.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.Designer.cs | AxisX | Adjusted | 4
@@ -7852,7 +7847,6 @@ ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.Designer.cs | title1.ShadowColor
 ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.cs | ChartArea3D | Adjusted | 1
-ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/ChartArea/ChartArea3D/ChartArea3D.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/ChartArea/ChartAreaPosition/ChartAreaPosition.Designer.cs | AxisX | Adjusted | 9
@@ -8242,7 +8236,6 @@ ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | Panel.Na
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | Panel.Size | Same | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | Panel.TabIndex | Same | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | Series | Adjusted | 1
-ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | Series.YValuesPerPoint | Adjusted | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
@@ -8293,6 +8286,7 @@ ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | series1.
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | series1.Name | Mapped | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | series1.Points.Add | Mapped | 7
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | series1.ShadowOffset | Mapped | 1
+ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | source | UserControl | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | this.Chart1 | Mapped | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | this.Chart1.BackColor | Mapped | 1
@@ -8391,9 +8385,9 @@ ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | title1.S
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | AxisX | Adjusted | 5
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | AxisY | Adjusted | 5
-ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | CS1061 | NeedsAttention | 2
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | ChartInDataPoint | Adjusted | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | GetPosition | Adjusted | 2
+ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | Parse SeriesChartType | Adjusted | 2
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | SeriesChartType.Bubble | Adjusted | 2
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/ChartArea/ChartInDataPoint/ChartInDataPoint.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -8556,7 +8550,7 @@ ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.Designer.cs | this.panel1
 ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | ChartArea3DStyle.Enable3D | Fallback | 1
+ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | ChartArea | Adjusted | 1
 ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | ChartInDoughnut | Adjusted | 1
 ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | Enabled | Adjusted | 4
 ChartFeatures/ChartArea/InsideDoughnut/ChartInDoughnut.cs | System.Windows.Forms | Adjusted | 1
@@ -9829,6 +9823,7 @@ ChartFeatures/DataSeries/AddingSeries/AddingSeries.Designer.cs | this.panel1.Sus
 ChartFeatures/DataSeries/AddingSeries/AddingSeries.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartFeatures/DataSeries/AddingSeries/AddingSeries.cs | AddingSeries | Adjusted | 1
 ChartFeatures/DataSeries/AddingSeries/AddingSeries.cs | BorderWidth | Adjusted | 1
+ChartFeatures/DataSeries/AddingSeries/AddingSeries.cs | Parse SeriesChartType | Adjusted | 1
 ChartFeatures/DataSeries/AddingSeries/AddingSeries.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/DataSeries/AddingSeries/AddingSeries.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/DataSeries/HidingSeries/HidingSeries.Designer.cs | AxisX | Adjusted | 5
@@ -10071,7 +10066,6 @@ ChartFeatures/DataSeries/IndexedX/IndexedX.Designer.cs | Chart.TabIndex | Same |
 ChartFeatures/DataSeries/IndexedX/IndexedX.Designer.cs | Chart1.BeginInit | Adjusted | 1
 ChartFeatures/DataSeries/IndexedX/IndexedX.Designer.cs | Chart1.EndInit | Adjusted | 1
 ChartFeatures/DataSeries/IndexedX/IndexedX.Designer.cs | ChartArea | Adjusted | 1
-ChartFeatures/DataSeries/IndexedX/IndexedX.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/DataSeries/IndexedX/IndexedX.Designer.cs | CheckBox.CheckedChanged | Same | 1
 ChartFeatures/DataSeries/IndexedX/IndexedX.Designer.cs | CheckBox.Location | Same | 1
 ChartFeatures/DataSeries/IndexedX/IndexedX.Designer.cs | CheckBox.Name | Same | 1
@@ -10529,7 +10523,6 @@ ChartFeatures/DataSeries/PointWidthAndDepth/PointWidthAndDepth.Designer.cs | thi
 ChartFeatures/DataSeries/PointWidthAndDepth/PointWidthAndDepth.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/DataSeries/PointWidthAndDepth/PointWidthAndDepth.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/DataSeries/PointWidthAndDepth/PointWidthAndDepth.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/DataSeries/PointWidthAndDepth/PointWidthAndDepth.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/DataSeries/PointWidthAndDepth/PointWidthAndDepth.cs | PointWidthAndDepth | Adjusted | 1
 ChartFeatures/DataSeries/PointWidthAndDepth/PointWidthAndDepth.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/DataSeries/PointWidthAndDepth/PointWidthAndDepth.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -10778,7 +10771,6 @@ ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.Designer.cs | this.panel1.S
 ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | AxisType.Parse | Adjusted | 4
-ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | CS1061 | NeedsAttention | 2
 ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | Encoding | Adjusted | 1
 ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | SecondaryAxis | Adjusted | 1
 ChartFeatures/DataSeries/SecondaryAxis/SecondaryAxis.cs | System.Windows.Forms | Adjusted | 1
@@ -10800,7 +10792,6 @@ ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.Designer.cs | Chart.TabInde
 ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.Designer.cs | Chart1.BeginInit | Adjusted | 1
 ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.Designer.cs | Chart1.EndInit | Adjusted | 1
 ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.Designer.cs | ChartArea | Adjusted | 1
-ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.Designer.cs | CheckBox.CheckedChanged | Same | 1
 ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.Designer.cs | CheckBox.Location | Same | 1
 ChartFeatures/DataSeries/Series Z Order/SeriesZOrder.Designer.cs | CheckBox.Name | Same | 1
@@ -11319,11 +11310,10 @@ ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.Designer.cs | title1
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | BorderDashStyle | Adjusted | 1
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | BorderWidth | Adjusted | 1
-ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | CS1061 | NeedsAttention | 4
-ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | ChartDashStyle.Parse | Adjusted | 2
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | ChartHatchStyle.Parse | Adjusted | 2
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | Encoding | Adjusted | 1
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | GradientStyle.Parse | Adjusted | 2
+ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | Parse ChartDashStyle | Adjusted | 2
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | SeriesAppearance | Adjusted | 1
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/DataSeries/SeriesAppearance/Series Appearance.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -11993,7 +11983,7 @@ ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.Designer.cs | title1.ShadowCo
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | Encoding | Adjusted | 1
-ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | MarkerStyle.Parse | Adjusted | 3
+ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | Parse MarkerStyle | Adjusted | 3
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | UsingMarkers | Adjusted | 1
@@ -12779,9 +12769,9 @@ ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.Desi
 ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.cs | AxisX | Adjusted | 1
-ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.cs | ChartDashStyle.Parse | Adjusted | 2
 ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.cs | CursorAppearance | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.cs | GridTickTypes.All | Adjusted | 3
+ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.cs | Parse ChartDashStyle | Adjusted | 2
 ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorAppearance/CursorAppearance.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.Designer.cs | AxisX | Adjusted | 8
@@ -12789,7 +12779,6 @@ ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.Designer.cs | Ax
 ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.Designer.cs | AxisY | Adjusted | 12
 ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.Designer.cs | AxisY2 | Adjusted | 7
 ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.Designer.cs | BackColor | Adjusted | 1
-ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.Designer.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.Designer.cs | Chart.BackColor | Same | 1
 ChartFeatures/InteractiveCharting/Cursors/CursorAxis/CursorAxis.Designer.cs | Chart.BackGradientStyle | Same | 1
@@ -13487,7 +13476,6 @@ ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCur
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | Panel.Size | Same | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | Panel.TabIndex | Same | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | Series | Adjusted | 2
-ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | Series.YValuesPerPoint | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
@@ -13585,6 +13573,7 @@ ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCur
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | series1.Legend | Mapped | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | series1.Name | Mapped | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | series1.ShadowColor | Mapped | 1
+ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | series2.BorderColor | Mapped | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | series2.BorderWidth | Mapped | 1
 ChartFeatures/InteractiveCharting/Cursors/MultiChartAreaCursor/MultiChartAreaCursor.Designer.cs | series2.ChartArea | Mapped | 1
@@ -14286,7 +14275,6 @@ ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.Design
 ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.Designer.cs | Chart1.BeginInit | Adjusted | 1
 ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.Designer.cs | Chart1.EndInit | Adjusted | 1
 ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.Designer.cs | ChartArea | Adjusted | 1
-ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.Designer.cs | ComboBox.DropDownStyle | Convert | 1
 ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.Designer.cs | ComboBox.Location | Same | 1
 ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.Designer.cs | ComboBox.Name | Same | 1
@@ -14462,6 +14450,7 @@ ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.Design
 ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.cs | AxisY | Adjusted | 3
 ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.cs | ChartElementType | Adjusted | 2
 ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.cs | ChartElementType.DataPoint | Adjusted | 2
+ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.cs | Parse SeriesChartType | Adjusted | 1
 ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.cs | PointsDragging | Adjusted | 1
 ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.cs | SeriesChartType.Column | Adjusted | 2
 ChartFeatures/InteractiveCharting/Selection/PointsDragging/PointsDragging.cs | System.Windows.Forms | Adjusted | 1
@@ -15270,7 +15259,6 @@ ChartFeatures/InteractiveCharting/ToolTips/UsingToolTips/UsingToolTips.Designer.
 ChartFeatures/InteractiveCharting/ToolTips/UsingToolTips/UsingToolTips.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/InteractiveCharting/ToolTips/UsingToolTips/UsingToolTips.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/InteractiveCharting/ToolTips/UsingToolTips/UsingToolTips.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/InteractiveCharting/ToolTips/UsingToolTips/UsingToolTips.cs | CS1061 | NeedsAttention | 2
 ChartFeatures/InteractiveCharting/ToolTips/UsingToolTips/UsingToolTips.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/InteractiveCharting/ToolTips/UsingToolTips/UsingToolTips.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/InteractiveCharting/ToolTips/UsingToolTips/UsingToolTips.cs | UsingToolTips | Adjusted | 1
@@ -17355,7 +17343,6 @@ ChartFeatures/Labels/EquallySizedAutoFitFont/EquallySizedAutoFont.Designer.cs | 
 ChartFeatures/Labels/EquallySizedAutoFitFont/EquallySizedAutoFont.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/Labels/EquallySizedAutoFitFont/EquallySizedAutoFont.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Labels/EquallySizedAutoFitFont/EquallySizedAutoFont.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/Labels/EquallySizedAutoFitFont/EquallySizedAutoFont.cs | CS1061 | NeedsAttention | 1
 ChartFeatures/Labels/EquallySizedAutoFitFont/EquallySizedAutoFont.cs | EquallySizedAutoFont | Adjusted | 1
 ChartFeatures/Labels/EquallySizedAutoFitFont/EquallySizedAutoFont.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Labels/EquallySizedAutoFitFont/EquallySizedAutoFont.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -18889,7 +18876,6 @@ ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | Chart.TabIn
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | Chart1.BeginInit | Adjusted | 1
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | Chart1.EndInit | Adjusted | 1
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | ChartArea | Adjusted | 1
-ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | ComboBox.DropDownStyle | Convert | 8
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | ComboBox.Location | Same | 8
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | ComboBox.Name | Same | 8
@@ -19155,8 +19141,8 @@ ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | title1.Shad
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.cs | BackColor | Adjusted | 1
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.cs | LegendAppearance | Adjusted | 1
+ChartFeatures/Legend/LegendAppearance/LegendAppearance.cs | Parse ChartDashStyle | Adjusted | 1
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.cs | System.Windows.Forms | Adjusted | 1
-ChartFeatures/Legend/LegendAppearance/LegendAppearance.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Parse | Adjusted | 1
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.cs | System.Windows.Forms.DataVisualization.Charting.ChartHatchStyle.Parse | Adjusted | 1
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.cs | System.Windows.Forms.DataVisualization.Charting.GradientStyle.None | Adjusted | 1
 ChartFeatures/Legend/LegendAppearance/LegendAppearance.cs | System.Windows.Forms.DataVisualization.Charting.GradientStyle.Parse | Adjusted | 1
@@ -19186,7 +19172,6 @@ ChartFeatures/Legend/LegendCellColumns/LegendCellColumns.Designer.cs | Chart1.Be
 ChartFeatures/Legend/LegendCellColumns/LegendCellColumns.Designer.cs | Chart1.EndInit | Adjusted | 1
 ChartFeatures/Legend/LegendCellColumns/LegendCellColumns.Designer.cs | Chart1.TextAntiAliasingQuality | Adjusted | 1
 ChartFeatures/Legend/LegendCellColumns/LegendCellColumns.Designer.cs | ChartArea | Adjusted | 1
-ChartFeatures/Legend/LegendCellColumns/LegendCellColumns.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/Legend/LegendCellColumns/LegendCellColumns.Designer.cs | CheckBox.CheckAlign | Convert | 3
 ChartFeatures/Legend/LegendCellColumns/LegendCellColumns.Designer.cs | CheckBox.CheckState | Convert | 3
 ChartFeatures/Legend/LegendCellColumns/LegendCellColumns.Designer.cs | CheckBox.Checked | Same | 3
@@ -19402,7 +19387,6 @@ ChartFeatures/Legend/LegendCellSpan/LegendCellSpan.Designer.cs | Chart.Name | Sa
 ChartFeatures/Legend/LegendCellSpan/LegendCellSpan.Designer.cs | Chart.Size | Same | 1
 ChartFeatures/Legend/LegendCellSpan/LegendCellSpan.Designer.cs | Chart.TabIndex | Same | 1
 ChartFeatures/Legend/LegendCellSpan/LegendCellSpan.Designer.cs | ChartArea | Adjusted | 1
-ChartFeatures/Legend/LegendCellSpan/LegendCellSpan.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/Legend/LegendCellSpan/LegendCellSpan.Designer.cs | Dispose | Adjusted | 1
 ChartFeatures/Legend/LegendCellSpan/LegendCellSpan.Designer.cs | Font | Adjusted | 3
 ChartFeatures/Legend/LegendCellSpan/LegendCellSpan.Designer.cs | Label.Font | Convert | 1
@@ -20428,7 +20412,7 @@ ChartFeatures/Legend/LegendFont/LegendFont.Designer.cs | this.panel1.ResumeLayou
 ChartFeatures/Legend/LegendFont/LegendFont.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/Legend/LegendFont/LegendFont.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Legend/LegendFont/LegendFont.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/Legend/LegendFont/LegendFont.cs | CS1061 | NeedsAttention | 2
+ChartFeatures/Legend/LegendFont/LegendFont.cs | Font | Adjusted | 1
 ChartFeatures/Legend/LegendFont/LegendFont.cs | ForeColor | Adjusted | 1
 ChartFeatures/Legend/LegendFont/LegendFont.cs | LegendFont | Adjusted | 1
 ChartFeatures/Legend/LegendFont/LegendFont.cs | System.Windows.Forms | Adjusted | 1
@@ -20443,14 +20427,12 @@ ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Button.Ac
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Button.AccessibleName | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Button.BackgroundImage | Convert | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Button.Click | Same | 1
-ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Button.Font | Convert | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Button.Location | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Button.Name | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Button.Size | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Button.TabIndex | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Button.Text | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Button.UseVisualStyleBackColor | Adjusted | 1
-ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | CS0037 | NeedsAttention | 4
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Chart | Adjusted | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Chart.AccessibleDescription | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Chart.AccessibleName | Same | 1
@@ -20466,9 +20448,9 @@ ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Chart.Nam
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Chart.Size | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Chart.TabIndex | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | ChartArea | Adjusted | 1
-ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Dispose | Adjusted | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Docking | Adjusted | 1
+ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Font | Adjusted | 2
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | ForeColor | Adjusted | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Label.AccessibleDescription | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Label.AccessibleName | Same | 1
@@ -20483,7 +20465,6 @@ ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Name | Ad
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Panel.AccessibleDescription | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Panel.AccessibleName | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Panel.BackgroundImage | Convert | 1
-ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Panel.Font | Convert | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Panel.Location | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Panel.Name | Same | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | Panel.Size | Same | 1
@@ -20698,7 +20679,6 @@ ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.butt
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.buttonRandomData.AccessibleName | Mapped | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.buttonRandomData.BackgroundImage | Mapped | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.buttonRandomData.Click | Mapped | 1
-ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.buttonRandomData.Font | Mapped | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.buttonRandomData.Location | Mapped | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.buttonRandomData.Name | Mapped | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.buttonRandomData.Size | Mapped | 1
@@ -20738,7 +20718,6 @@ ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.pane
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.panel1.AccessibleName | Mapped | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.panel1.BackgroundImage | Mapped | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.panel1.Controls.Add | Mapped | 1
-ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.panel1.Font | Mapped | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.panel1.Location | Mapped | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.panel1.Name | Mapped | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | this.panel1.ResumeLayout | Mapped | 1
@@ -21007,7 +20986,7 @@ ChartFeatures/Legend/LegendStyleAndPosition/LegendStylePosition.Designer.cs | th
 ChartFeatures/Legend/LegendStyleAndPosition/LegendStylePosition.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/Legend/LegendStyleAndPosition/LegendStylePosition.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Legend/LegendStyleAndPosition/LegendStylePosition.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/Legend/LegendStyleAndPosition/LegendStylePosition.cs | CS0266 | NeedsAttention | 2
+ChartFeatures/Legend/LegendStyleAndPosition/LegendStylePosition.cs | Alignment | Adjusted | 1
 ChartFeatures/Legend/LegendStyleAndPosition/LegendStylePosition.cs | Docking | Adjusted | 1
 ChartFeatures/Legend/LegendStyleAndPosition/LegendStylePosition.cs | Docking.Parse | Adjusted | 1
 ChartFeatures/Legend/LegendStyleAndPosition/LegendStylePosition.cs | Enabled | Adjusted | 1
@@ -21306,13 +21285,13 @@ ChartFeatures/Legend/LegendTitle/LegendTitle.Designer.cs | this.tb_Text.Size | M
 ChartFeatures/Legend/LegendTitle/LegendTitle.Designer.cs | this.tb_Text.TabIndex | Mapped | 1
 ChartFeatures/Legend/LegendTitle/LegendTitle.Designer.cs | this.tb_Text.Text | Mapped | 1
 ChartFeatures/Legend/LegendTitle/LegendTitle.Designer.cs | this.tb_Text.TextChanged | Mapped | 1
-ChartFeatures/Legend/LegendTitle/LegendTitle.cs | CS0266 | NeedsAttention | 2
 ChartFeatures/Legend/LegendTitle/LegendTitle.cs | Docking | Adjusted | 1
 ChartFeatures/Legend/LegendTitle/LegendTitle.cs | Docking.Parse | Adjusted | 1
 ChartFeatures/Legend/LegendTitle/LegendTitle.cs | LegendSeparatorStyle.Parse | Adjusted | 1
 ChartFeatures/Legend/LegendTitle/LegendTitle.cs | LegendTitle | Adjusted | 1
 ChartFeatures/Legend/LegendTitle/LegendTitle.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Legend/LegendTitle/LegendTitle.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
+ChartFeatures/Legend/LegendTitle/LegendTitle.cs | TitleAlignment | Adjusted | 1
 ChartFeatures/Legend/MultipleLegends/MultipleLegends.Designer.cs | AxisX | Adjusted | 17
 ChartFeatures/Legend/MultipleLegends/MultipleLegends.Designer.cs | AxisX2 | Adjusted | 12
 ChartFeatures/Legend/MultipleLegends/MultipleLegends.Designer.cs | AxisY | Adjusted | 16
@@ -21639,7 +21618,6 @@ ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Des
 ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | Chart1.BeginInit | Adjusted | 1
 ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | Chart1.EndInit | Adjusted | 1
 ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | ChartArea | Adjusted | 2
-ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 2
 ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | CheckBox.CheckedChanged | Same | 1
 ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | CheckBox.Location | Same | 1
 ChartFeatures/Legend/MultipleLegendsWithCheckBox/MultipleLegendsWithCheckBox.Designer.cs | CheckBox.Name | Same | 1
@@ -21861,7 +21839,6 @@ ChartFeatures/Palettes/Palettes.Designer.cs | RadioButton.Size | Same | 2
 ChartFeatures/Palettes/Palettes.Designer.cs | RadioButton.TabIndex | Same | 2
 ChartFeatures/Palettes/Palettes.Designer.cs | RadioButton.TabStop | Same | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | RadioButton.Text | Same | 2
-ChartFeatures/Palettes/Palettes.Designer.cs | Series.YValuesPerPoint | Adjusted | 3
 ChartFeatures/Palettes/Palettes.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
@@ -21986,16 +21963,19 @@ ChartFeatures/Palettes/Palettes.Designer.cs | series2.BorderWidth | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | series2.CustomProperties | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | series2.EmptyPointStyle.BackImageAlignment | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | series2.Name | Mapped | 1
+ChartFeatures/Palettes/Palettes.Designer.cs | series2.YValuesPerPoint | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | series3.BackImageAlignment | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | series3.BorderWidth | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | series3.CustomProperties | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | series3.EmptyPointStyle.BackImageAlignment | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | series3.Name | Mapped | 1
+ChartFeatures/Palettes/Palettes.Designer.cs | series3.YValuesPerPoint | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | series4.BackImageAlignment | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | series4.BorderWidth | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | series4.CustomProperties | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | series4.EmptyPointStyle.BackImageAlignment | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | series4.Name | Mapped | 1
+ChartFeatures/Palettes/Palettes.Designer.cs | series4.YValuesPerPoint | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | source | UserControl | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | this.BackColor | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | this.Controls.Add | Mapped | 3
@@ -22084,10 +22064,10 @@ ChartFeatures/Palettes/Palettes.Designer.cs | title1.Position.Y | Mapped | 1
 ChartFeatures/Palettes/Palettes.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/Palettes/Palettes.cs | BorderWidth | Adjusted | 1
 ChartFeatures/Palettes/Palettes.cs | ChartColorPalette.None | Adjusted | 1
-ChartFeatures/Palettes/Palettes.cs | ChartColorPalette.Parse | Adjusted | 1
 ChartFeatures/Palettes/Palettes.cs | Palette | Adjusted | 2
 ChartFeatures/Palettes/Palettes.cs | PaletteCustomColors | Adjusted | 4
 ChartFeatures/Palettes/Palettes.cs | Palettes | Adjusted | 1
+ChartFeatures/Palettes/Palettes.cs | Parse ChartColorPalette | Adjusted | 1
 ChartFeatures/Palettes/Palettes.cs | Series | Adjusted | 1
 ChartFeatures/Palettes/Palettes.cs | SeriesChartType.Column | Adjusted | 1
 ChartFeatures/Palettes/Palettes.cs | System.Windows.Forms | Adjusted | 1
@@ -22333,7 +22313,6 @@ ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | Panel.N
 ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | Panel.Size | Same | 1
 ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | Panel.TabIndex | Same | 1
 ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | Series | Adjusted | 1
-ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | Series.YValuesPerPoint | Adjusted | 1
 ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | System.Drawing.Printing | Adjusted | 1
 ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -22393,6 +22372,7 @@ ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | series2
 ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | series2.Legend | Mapped | 1
 ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | series2.Name | Mapped | 1
 ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | series2.XValueType | Mapped | 1
+ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | series2.YValuesPerPoint | Mapped | 1
 ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | source | UserControl | 1
 ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | this.BackColor | Mapped | 1
 ChartFeatures/Printing/MultipagePrinting/MultipagePrinting.Designer.cs | this.Controls.Add | Mapped | 3
@@ -22606,9 +22586,9 @@ ChartFeatures/Printing/PrinterFriendlyCharts/PrinterFriendlyCharts.Designer.cs |
 ChartFeatures/Printing/PrinterFriendlyCharts/PrinterFriendlyCharts.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartFeatures/Printing/PrinterFriendlyCharts/PrinterFriendlyCharts.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/Printing/PrinterFriendlyCharts/PrinterFriendlyCharts.Designer.cs | title1.Text | Mapped | 1
-ChartFeatures/Printing/PrinterFriendlyCharts/PrinterFriendlyCharts.cs | CS1061 | NeedsAttention | 4
 ChartFeatures/Printing/PrinterFriendlyCharts/PrinterFriendlyCharts.cs | Chart | Adjusted | 1
 ChartFeatures/Printing/PrinterFriendlyCharts/PrinterFriendlyCharts.cs | PrinterFriendlyCharts | Adjusted | 1
+ChartFeatures/Printing/PrinterFriendlyCharts/PrinterFriendlyCharts.cs | SerializationContents.Data | Adjusted | 1
 ChartFeatures/Printing/PrinterFriendlyCharts/PrinterFriendlyCharts.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Printing/PrinterFriendlyCharts/PrinterFriendlyCharts.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/Printing/PrintingAndPreviewing/PrintPreview.Designer.cs | AxisX | Adjusted | 3
@@ -22632,7 +22612,6 @@ ChartFeatures/Printing/PrintingAndPreviewing/PrintPreview.Designer.cs | Chart.Na
 ChartFeatures/Printing/PrintingAndPreviewing/PrintPreview.Designer.cs | Chart.Size | Same | 1
 ChartFeatures/Printing/PrintingAndPreviewing/PrintPreview.Designer.cs | Chart.TabIndex | Same | 1
 ChartFeatures/Printing/PrintingAndPreviewing/PrintPreview.Designer.cs | ChartArea | Adjusted | 1
-ChartFeatures/Printing/PrintingAndPreviewing/PrintPreview.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/Printing/PrintingAndPreviewing/PrintPreview.Designer.cs | CheckBox.CheckState | Convert | 1
 ChartFeatures/Printing/PrintingAndPreviewing/PrintPreview.Designer.cs | CheckBox.Checked | Same | 1
 ChartFeatures/Printing/PrintingAndPreviewing/PrintPreview.Designer.cs | CheckBox.Location | Same | 1
@@ -22834,7 +22813,6 @@ ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | Panel.Nam
 ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | Panel.Size | Same | 1
 ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | Panel.TabIndex | Same | 1
 ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | Series | Adjusted | 1
-ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | Series.YValuesPerPoint | Adjusted | 1
 ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | System.Drawing.Printing | Adjusted | 1
 ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -22890,6 +22868,7 @@ ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | series1.L
 ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | series1.LegendText | Mapped | 1
 ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | series1.Name | Mapped | 1
 ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | series1.Points.Add | Mapped | 11
+ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | series2.BorderColor | Mapped | 1
 ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | series2.BorderWidth | Mapped | 1
 ChartFeatures/Printing/PrintingSettings/PrintingSettings.Designer.cs | series2.ChartArea | Mapped | 1
@@ -23169,7 +23148,8 @@ ChartFeatures/SavingAndCopyingImages/SavingAndCopyingImages.Designer.cs | this.p
 ChartFeatures/SavingAndCopyingImages/SavingAndCopyingImages.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/SavingAndCopyingImages/SavingAndCopyingImages.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartFeatures/SavingAndCopyingImages/SavingAndCopyingImages.cs | Bitmap | Adjusted | 2
-ChartFeatures/SavingAndCopyingImages/SavingAndCopyingImages.cs | CS0117 | NeedsAttention | 4
+ChartFeatures/SavingAndCopyingImages/SavingAndCopyingImages.cs | ChartImageFormat.EmfDual | Adjusted | 1
+ChartFeatures/SavingAndCopyingImages/SavingAndCopyingImages.cs | ChartImageFormat.EmfPlus | Adjusted | 1
 ChartFeatures/SavingAndCopyingImages/SavingAndCopyingImages.cs | SaveImage | Adjusted | 2
 ChartFeatures/SavingAndCopyingImages/SavingAndCopyingImages.cs | SavingAndCopyingImages | Adjusted | 1
 ChartFeatures/SavingAndCopyingImages/SavingAndCopyingImages.cs | System.Windows.Forms | Adjusted | 1
@@ -23212,7 +23192,6 @@ ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | 
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | Panel.Size | Same | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | Panel.TabIndex | Same | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | Series | Adjusted | 3
-ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | Series.YValuesPerPoint | Adjusted | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | System.Drawing.Printing | Adjusted | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -23276,6 +23255,7 @@ ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | 
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | series1.Points.Add | Mapped | 11
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | series1.ShadowColor | Mapped | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | series1.ShadowOffset | Mapped | 1
+ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | series2.BorderColor | Mapped | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | series2.BorderWidth | Mapped | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | series2.ChartArea | Mapped | 1
@@ -23374,8 +23354,10 @@ ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | 
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.cs | BasicSerialization | Adjusted | 1
-ChartFeatures/Serialization/BasicSerialization/BasicSerialization.cs | CS1061 | NeedsAttention | 7
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.cs | ChartDashStyle.Solid | Adjusted | 2
+ChartFeatures/Serialization/BasicSerialization/BasicSerialization.cs | SerializationContents.All | Adjusted | 1
+ChartFeatures/Serialization/BasicSerialization/BasicSerialization.cs | SerializationContents.Appearance | Adjusted | 1
+ChartFeatures/Serialization/BasicSerialization/BasicSerialization.cs | SerializationContents.Default | Adjusted | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.cs | System.Drawing.Printing | Adjusted | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Serialization/BasicSerialization/BasicSerialization.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -23525,7 +23507,7 @@ ChartFeatures/Serialization/Templates/Templates.Designer.cs | this.panel1.Resume
 ChartFeatures/Serialization/Templates/Templates.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/Serialization/Templates/Templates.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Serialization/Templates/Templates.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/Serialization/Templates/Templates.cs | CS1061 | NeedsAttention | 4
+ChartFeatures/Serialization/Templates/Templates.cs | SerializationContents.Appearance | Adjusted | 1
 ChartFeatures/Serialization/Templates/Templates.cs | System.Drawing.Printing | Adjusted | 1
 ChartFeatures/Serialization/Templates/Templates.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Serialization/Templates/Templates.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -23548,7 +23530,6 @@ ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | Chart.TabIndex | Same |
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | Chart1.BeginInit | Adjusted | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | Chart1.EndInit | Adjusted | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | ChartArea | Adjusted | 1
-ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | ComboBox.DropDownStyle | Convert | 6
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | ComboBox.Location | Same | 6
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | ComboBox.Name | Same | 6
@@ -23805,8 +23786,8 @@ ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | title1.Name | Mapped | 
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | title1.Text | Mapped | 1
-ChartFeatures/Titles/ChartTitle/ChartTitle.cs | CS1061 | NeedsAttention | 2
 ChartFeatures/Titles/ChartTitle/ChartTitle.cs | ChartTitle | Adjusted | 1
+ChartFeatures/Titles/ChartTitle/ChartTitle.cs | Font | Adjusted | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartFeatures/Titles/MultipleTitles/MultilpleTitles.Designer.cs | AxisX | Adjusted | 9
@@ -25616,7 +25597,7 @@ ChartSamples.csproj | api | System.Windows.Forms.WebBrowser | 4
 ChartSamples.csproj | api | System.Windows.Forms.WebBrowser..ctor() | 2
 ChartSamples.csproj | api | System.Windows.Forms.WebBrowser.Navigate(string) | 2
 ChartSamples.csproj | app.manifest | Adjusted | 1
-ChartSamples.csproj | build | Failed | 1
+ChartSamples.csproj | build | Succeeded | 1
 ChartSamples.csproj | forms | 142 | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | AxisX | Adjusted | 3
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | AxisY | Adjusted | 3
@@ -25633,7 +25614,6 @@ ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | Chart.Name | Same | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | Chart.Size | Same | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | Chart.TabIndex | Same | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | ChartArea | Adjusted | 1
-ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | CheckBox.CheckAlign | Convert | 2
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | CheckBox.CheckedChanged | Same | 2
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | CheckBox.Location | Same | 2
@@ -25675,7 +25655,6 @@ ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | RadioButton.TabStop | Sam
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | RadioButton.Text | Same | 2
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | RadioButton.TextAlign | Convert | 2
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | Series | Adjusted | 2
-ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | Series.YValuesPerPoint | Adjusted | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
@@ -25729,6 +25708,7 @@ ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | series1.CustomProperties 
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | series1.Legend | Mapped | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | series1.Name | Mapped | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | series1.Points.Add | Mapped | 9
+ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | series2.BorderColor | Mapped | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | series2.ChartArea | Mapped | 1
 ChartTypes/AreaCharts/3DArea/AreaChart3D.Designer.cs | series2.ChartType | Mapped | 1
@@ -26086,7 +26066,6 @@ ChartTypes/AreaCharts/Area/AreaChartType.Designer.cs | this.radioButtonSplineAre
 ChartTypes/AreaCharts/Area/AreaChartType.Designer.cs | this.radioButtonSplineArea.TextAlign | Mapped | 1
 ChartTypes/AreaCharts/Area/AreaChartType.cs | AreaChartType | Adjusted | 1
 ChartTypes/AreaCharts/Area/AreaChartType.cs | AxisX | Adjusted | 1
-ChartTypes/AreaCharts/Area/AreaChartType.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/AreaCharts/Area/AreaChartType.cs | MarkerStyle.Circle | Adjusted | 4
 ChartTypes/AreaCharts/Area/AreaChartType.cs | MarkerStyle.None | Adjusted | 4
 ChartTypes/AreaCharts/Area/AreaChartType.cs | SeriesChartType.Area | Adjusted | 2
@@ -26107,7 +26086,6 @@ ChartTypes/BarColumnCharts/3DBarColumn/BarColumn3D.Designer.cs | Chart.Name | Sa
 ChartTypes/BarColumnCharts/3DBarColumn/BarColumn3D.Designer.cs | Chart.Size | Same | 1
 ChartTypes/BarColumnCharts/3DBarColumn/BarColumn3D.Designer.cs | Chart.TabIndex | Same | 1
 ChartTypes/BarColumnCharts/3DBarColumn/BarColumn3D.Designer.cs | ChartArea | Adjusted | 1
-ChartTypes/BarColumnCharts/3DBarColumn/BarColumn3D.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/BarColumnCharts/3DBarColumn/BarColumn3D.Designer.cs | CheckBox.CheckAlign | Convert | 3
 ChartTypes/BarColumnCharts/3DBarColumn/BarColumn3D.Designer.cs | CheckBox.CheckState | Convert | 2
 ChartTypes/BarColumnCharts/3DBarColumn/BarColumn3D.Designer.cs | CheckBox.Checked | Same | 2
@@ -26374,7 +26352,6 @@ ChartTypes/BarColumnCharts/3DCylinder/Cylinder3D.Designer.cs | Chart.Name | Same
 ChartTypes/BarColumnCharts/3DCylinder/Cylinder3D.Designer.cs | Chart.Size | Same | 1
 ChartTypes/BarColumnCharts/3DCylinder/Cylinder3D.Designer.cs | Chart.TabIndex | Same | 1
 ChartTypes/BarColumnCharts/3DCylinder/Cylinder3D.Designer.cs | ChartArea | Adjusted | 1
-ChartTypes/BarColumnCharts/3DCylinder/Cylinder3D.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/BarColumnCharts/3DCylinder/Cylinder3D.Designer.cs | CheckBox.CheckAlign | Convert | 1
 ChartTypes/BarColumnCharts/3DCylinder/Cylinder3D.Designer.cs | CheckBox.CheckState | Convert | 1
 ChartTypes/BarColumnCharts/3DCylinder/Cylinder3D.Designer.cs | CheckBox.Checked | Same | 1
@@ -26814,7 +26791,6 @@ ChartTypes/BarColumnCharts/BarColumn/BarColumnChartType.Designer.cs | title1.Sha
 ChartTypes/BarColumnCharts/BarColumn/BarColumnChartType.Designer.cs | title1.Text | Mapped | 1
 ChartTypes/BarColumnCharts/BarColumn/BarColumnChartType.cs | AxisX | Adjusted | 4
 ChartTypes/BarColumnCharts/BarColumn/BarColumnChartType.cs | BarColumnChartType | Adjusted | 1
-ChartTypes/BarColumnCharts/BarColumn/BarColumnChartType.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/BarColumnCharts/BarColumn/BarColumnChartType.cs | DateTimeIntervalType.Days | Adjusted | 2
 ChartTypes/BarColumnCharts/BarColumn/BarColumnChartType.cs | SeriesChartType.Bar | Adjusted | 1
 ChartTypes/BarColumnCharts/BarColumn/BarColumnChartType.cs | SeriesChartType.Column | Adjusted | 1
@@ -27045,8 +27021,8 @@ ChartTypes/BarColumnCharts/Stacked/StackedChartType.Designer.cs | this.panel1.Si
 ChartTypes/BarColumnCharts/Stacked/StackedChartType.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartTypes/BarColumnCharts/Stacked/StackedChartType.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartTypes/BarColumnCharts/Stacked/StackedChartType.cs | AxisX | Adjusted | 1
-ChartTypes/BarColumnCharts/Stacked/StackedChartType.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/BarColumnCharts/Stacked/StackedChartType.cs | LightStyle.Simplistic | Adjusted | 1
+ChartTypes/BarColumnCharts/Stacked/StackedChartType.cs | Parse SeriesChartType | Adjusted | 4
 ChartTypes/BarColumnCharts/Stacked/StackedChartType.cs | StackedChartType | Adjusted | 1
 ChartTypes/BarColumnCharts/Stacked/StackedChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/BarColumnCharts/Stacked/StackedChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -27054,7 +27030,6 @@ ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | AxisX | Adjusted | 
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | AxisY | Adjusted | 5
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | BackColor | Adjusted | 1
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | BorderWidth | Adjusted | 2
-ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | CS0234 | NeedsAttention | 4
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | Chart.BackGradientStyle | Same | 1
@@ -27094,6 +27069,7 @@ ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | System.Windows.Form
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid | Adjusted | 1
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.GradientStyle.TopBottom | Adjusted | 2
+ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Polar | Adjusted | 2
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | UserControl.BackColor | Same | 1
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | UserControl.Font | Convert | 1
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | UserControl.Load | Same | 1
@@ -27276,8 +27252,6 @@ ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | title1.Name | Mappe
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/CircularCharts/Polar/PolarChartType.Designer.cs | title1.Text | Mapped | 1
-ChartTypes/CircularCharts/Polar/PolarChartType.cs | "CircularLabelsStyle" | Fallback | 2
-ChartTypes/CircularCharts/Polar/PolarChartType.cs | "PolarDrawingStyle" | Fallback | 2
 ChartTypes/CircularCharts/Polar/PolarChartType.cs | BorderWidth | Adjusted | 2
 ChartTypes/CircularCharts/Polar/PolarChartType.cs | Encoding | Adjusted | 1
 ChartTypes/CircularCharts/Polar/PolarChartType.cs | PolarChartType | Adjusted | 1
@@ -27485,7 +27459,6 @@ ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | title1.ForeColor | 
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/CircularCharts/Radar/RadarChartType.Designer.cs | title1.Text | Mapped | 1
-ChartTypes/CircularCharts/Radar/RadarChartType.cs | "CircularLabelsStyle" | Fallback | 2
 ChartTypes/CircularCharts/Radar/RadarChartType.cs | BorderWidth | Adjusted | 4
 ChartTypes/CircularCharts/Radar/RadarChartType.cs | RadarChartType | Adjusted | 1
 ChartTypes/CircularCharts/Radar/RadarChartType.cs | System.Windows.Forms | Adjusted | 1
@@ -27709,9 +27682,9 @@ ChartTypes/CombinationalCharts/Combinatorial/CombinatorialChartType.Designer.cs 
 ChartTypes/CombinationalCharts/Combinatorial/CombinatorialChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/CombinationalCharts/Combinatorial/CombinatorialChartType.Designer.cs | title1.Text | Mapped | 1
 ChartTypes/CombinationalCharts/Combinatorial/CombinatorialChartType.cs | AxisX | Adjusted | 1
-ChartTypes/CombinationalCharts/Combinatorial/CombinatorialChartType.cs | CS1061 | NeedsAttention | 2
-ChartTypes/CombinationalCharts/Combinatorial/CombinatorialChartType.cs | ChartArea3DStyle.Enable3D | Fallback | 1
+ChartTypes/CombinationalCharts/Combinatorial/CombinatorialChartType.cs | BorderWidth | Adjusted | 2
 ChartTypes/CombinationalCharts/Combinatorial/CombinatorialChartType.cs | CombinatorialChartType | Adjusted | 1
+ChartTypes/CombinationalCharts/Combinatorial/CombinatorialChartType.cs | Parse SeriesChartType | Adjusted | 3
 ChartTypes/CombinationalCharts/Combinatorial/CombinatorialChartType.cs | SeriesChartType.Area | Adjusted | 1
 ChartTypes/CombinationalCharts/Combinatorial/CombinatorialChartType.cs | SeriesChartType.Line | Adjusted | 1
 ChartTypes/CombinationalCharts/Combinatorial/CombinatorialChartType.cs | SeriesChartType.Spline | Adjusted | 1
@@ -27884,11 +27857,10 @@ ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | AxisX | Adjusted | 1
 ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | AxisY | Adjusted | 1
 ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | AxisY2 | Adjusted | 2
 ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | BorderWidth | Adjusted | 1
-ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | CS1061 | NeedsAttention | 1
-ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | LightStyle.Realistic | Adjusted | 1
 ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | MarkerStyle.Circle | Adjusted | 1
 ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | ParetoChartType | Adjusted | 1
+ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | PointSortOrder.Descending | Adjusted | 1
 ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | Series | Adjusted | 1
 ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | SeriesChartType.Column | Adjusted | 1
 ChartTypes/CombinationalCharts/Pareto/ParetoChartType.cs | SeriesChartType.Line | Adjusted | 2
@@ -27940,7 +27912,6 @@ ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | Panel.N
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | Panel.Size | Same | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | Panel.TabIndex | Same | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | Series | Adjusted | 3
-ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | Series.YValuesPerPoint | Adjusted | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.AreaAlignmentOrientations.Horizontal | Adjusted | 1
@@ -28027,6 +27998,7 @@ ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | series2
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | series2.CustomProperties | Mapped | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | series2.Legend | Mapped | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | series2.Name | Mapped | 1
+ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | series2.YValuesPerPoint | Mapped | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | series3.ChartArea | Mapped | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | series3.ChartType | Mapped | 1
 ChartTypes/DataDistributionCharts/BoxPlot/BoxPlotChartType.Designer.cs | series3.CustomProperties | Mapped | 1
@@ -28403,7 +28375,6 @@ ChartTypes/DataDistributionCharts/Histogram/Histogram.cs | System.Windows.Forms.
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | AxisX | Adjusted | 3
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | AxisY | Adjusted | 3
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | CS0234 | NeedsAttention | 2
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | Chart.BackGradientStyle | Same | 1
@@ -28439,12 +28410,12 @@ ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | Panel.Name | Same | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | Panel.Size | Same | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | Panel.TabIndex | Same | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | Series | Adjusted | 2
-ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | Series.YValuesPerPoint | Adjusted | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid | Adjusted | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.GradientStyle.TopBottom | Adjusted | 2
+ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.ErrorBar | Adjusted | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | UserControl.BackColor | Same | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | UserControl.Font | Convert | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | UserControl.Load | Same | 1
@@ -28492,6 +28463,7 @@ ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | series2.MarkerBorderColor | 
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | series2.MarkerSize | Mapped | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | series2.Name | Mapped | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | series2.ShadowOffset | Mapped | 1
+ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | series2.YValuesPerPoint | Mapped | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | source | UserControl | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | this.BackColor | Mapped | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | this.Controls.Add | Mapped | 4
@@ -28602,12 +28574,9 @@ ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | this.panel1.ResumeLayout | M
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | this.panel1.Size | Mapped | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartTypes/ErrorBar/ErrorBarChartType.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartTypes/ErrorBar/ErrorBarChartType.cs | "ErrorBarCenterMarkerStyle" | Fallback | 1
-ChartTypes/ErrorBar/ErrorBarChartType.cs | "ErrorBarSeries" | Fallback | 1
-ChartTypes/ErrorBar/ErrorBarChartType.cs | "ErrorBarStyle" | Fallback | 1
-ChartTypes/ErrorBar/ErrorBarChartType.cs | "ErrorBarType" | Fallback | 1
 ChartTypes/ErrorBar/ErrorBarChartType.cs | ErrorBarChartType | Adjusted | 1
 ChartTypes/ErrorBar/ErrorBarChartType.cs | MarkerStyle.None | Adjusted | 2
+ChartTypes/ErrorBar/ErrorBarChartType.cs | Parse MarkerStyle | Adjusted | 1
 ChartTypes/ErrorBar/ErrorBarChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/ErrorBar/ErrorBarChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | AxisX | Adjusted | 10
@@ -28655,7 +28624,6 @@ ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | Panel.Size | S
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | Panel.TabIndex | Same | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | Position | Adjusted | 5
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | Series | Adjusted | 2
-ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | Series.YValuesPerPoint | Adjusted | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | SeriesChartType.Stock | Adjusted | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -28752,6 +28720,7 @@ ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | series1.ChartT
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | series1.IsVisibleInLegend | Mapped | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | series1.Name | Mapped | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | series1.XValueType | Mapped | 1
+ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | series2.BorderColor | Mapped | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | series2.ChartArea | Mapped | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | series2.Color | Mapped | 1
@@ -28839,9 +28808,6 @@ ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | this.panel1.Re
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | this.panel1.Size | Mapped | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | "OpenCloseStyle" | Fallback | 1
-ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | "ShowOpenClose" | Fallback | 1
-ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | CS1061 | NeedsAttention | 4
 ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | Chart.BeginInit | Adjusted | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | Chart.EndInit | Adjusted | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | FinancialChartType | Adjusted | 1
@@ -28849,6 +28815,7 @@ ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | ImageStyle | Adjusted |
 ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | LegendImageStyle.Marker | Adjusted | 2
 ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | LegendItem | Adjusted | 2
 ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | Name | Adjusted | 2
+ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | Parse SeriesChartType | Adjusted | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | AxisX | Adjusted | 3
@@ -28866,7 +28833,6 @@ ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | Chart.Name | Same | 1
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | Chart.Size | Same | 1
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | Chart.TabIndex | Same | 1
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | ChartArea | Adjusted | 1
-ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | CheckBox.CheckAlign | Convert | 2
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | CheckBox.CheckedChanged | Same | 2
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | CheckBox.Location | Same | 2
@@ -29060,6 +29026,7 @@ ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | this.panel1.SuspendLayou
 ChartTypes/LineCharts/3DLine/LineCurves3D.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartTypes/LineCharts/3DLine/LineCurves3D.cs | AxisX | Adjusted | 1
 ChartTypes/LineCharts/3DLine/LineCurves3D.cs | LineCurves3D | Adjusted | 1
+ChartTypes/LineCharts/3DLine/LineCurves3D.cs | Parse SeriesChartType | Adjusted | 1
 ChartTypes/LineCharts/3DLine/LineCurves3D.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/LineCharts/3DLine/LineCurves3D.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/LineCharts/FastLine/FastLineChartType.Designer.cs | AxisX | Adjusted | 6
@@ -29263,6 +29230,7 @@ ChartTypes/LineCharts/FastLine/FastLineChartType.Designer.cs | title1.ShadowOffs
 ChartTypes/LineCharts/FastLine/FastLineChartType.Designer.cs | title1.Text | Mapped | 1
 ChartTypes/LineCharts/FastLine/FastLineChartType.cs | Encoding | Adjusted | 1
 ChartTypes/LineCharts/FastLine/FastLineChartType.cs | FastLineChartType | Adjusted | 1
+ChartTypes/LineCharts/FastLine/FastLineChartType.cs | Parse SeriesChartType | Adjusted | 1
 ChartTypes/LineCharts/FastLine/FastLineChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/LineCharts/FastLine/FastLineChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.Designer.cs | AxisX | Adjusted | 3
@@ -29309,6 +29277,7 @@ ChartTypes/LineCharts/LineCurves/LineCurvesChartType.Designer.cs | Panel.Locatio
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.Designer.cs | Panel.Name | Same | 1
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.Designer.cs | Panel.Size | Same | 1
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.Designer.cs | Panel.TabIndex | Same | 1
+ChartTypes/LineCharts/LineCurves/LineCurvesChartType.Designer.cs | Series | Adjusted | 2
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
@@ -29479,11 +29448,11 @@ ChartTypes/LineCharts/LineCurves/LineCurvesChartType.Designer.cs | this.panel1.S
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.cs | AxisX | Adjusted | 1
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.cs | BorderWidth | Adjusted | 4
-ChartTypes/LineCharts/LineCurves/LineCurvesChartType.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.cs | LineCurvesChartType | Adjusted | 1
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.cs | MarkerStyle.Circle | Adjusted | 1
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.cs | MarkerStyle.Diamond | Adjusted | 1
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.cs | MarkerStyle.None | Adjusted | 2
+ChartTypes/LineCharts/LineCurves/LineCurvesChartType.cs | Parse SeriesChartType | Adjusted | 2
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/LineCharts/LineCurves/LineCurvesChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/PieDoughnutCharts/3DPie/PieChart3D.Designer.cs | AxisX | Adjusted | 3
@@ -29757,8 +29726,8 @@ ChartTypes/PieDoughnutCharts/3DPie/PieChart3D.Designer.cs | title1.Name | Mapped
 ChartTypes/PieDoughnutCharts/3DPie/PieChart3D.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartTypes/PieDoughnutCharts/3DPie/PieChart3D.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/PieDoughnutCharts/3DPie/PieChart3D.Designer.cs | title1.Text | Mapped | 1
-ChartTypes/PieDoughnutCharts/3DPie/PieChart3D.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/PieDoughnutCharts/3DPie/PieChart3D.cs | Enabled | Adjusted | 2
+ChartTypes/PieDoughnutCharts/3DPie/PieChart3D.cs | Parse SeriesChartType | Adjusted | 1
 ChartTypes/PieDoughnutCharts/3DPie/PieChart3D.cs | PieChart3D | Adjusted | 1
 ChartTypes/PieDoughnutCharts/3DPie/PieChart3D.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PieDoughnutCharts/3DPie/PieChart3D.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -30059,6 +30028,7 @@ ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.Designer.cs | this.textBo
 ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.Designer.cs | this.textBoxCollectedLegend.Size | Mapped | 1
 ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.Designer.cs | this.textBoxCollectedLegend.TabIndex | Mapped | 1
 ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.Designer.cs | this.textBoxCollectedLegend.TextChanged | Mapped | 1
+ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.cs | Parse SeriesChartType | Adjusted | 1
 ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.cs | PieCollected | Adjusted | 1
 ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PieDoughnutCharts/PieCollected/PieCollected.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -30268,6 +30238,7 @@ ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.Designer.cs | thi
 ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.cs | Encoding | Adjusted | 1
+ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.cs | Parse SeriesChartType | Adjusted | 1
 ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.cs | PieCollectedData | Adjusted | 1
 ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PieDoughnutCharts/PieCollectedData/PieCollectedData.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -30285,7 +30256,6 @@ ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | Chart.Name | Same | 
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | Chart.Size | Same | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | Chart.TabIndex | Same | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | ChartArea | Adjusted | 1
-ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | CheckBox.CheckAlign | Convert | 2
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | CheckBox.CheckedChanged | Same | 2
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | CheckBox.Location | Same | 2
@@ -30316,7 +30286,6 @@ ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | Panel.Name | Same | 
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | Panel.Size | Same | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | Panel.TabIndex | Same | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | Series | Adjusted | 2
-ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | Series.YValuesPerPoint | Adjusted | 2
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
@@ -30368,6 +30337,7 @@ ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | series1.IsValueShown
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | series1.Legend | Mapped | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | series1.Name | Mapped | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | series1.Points.Add | Mapped | 5
+ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | series2.BorderColor | Mapped | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | series2.ChartArea | Mapped | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | series2.ChartType | Mapped | 1
@@ -30377,6 +30347,7 @@ ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | series2.IsValueShown
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | series2.Legend | Mapped | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | series2.Name | Mapped | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | series2.Points.Add | Mapped | 5
+ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | series2.YValuesPerPoint | Mapped | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | source | UserControl | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | this.BackColor | Mapped | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | this.Controls.Add | Mapped | 3
@@ -30503,9 +30474,8 @@ ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | title1.ShadowColor |
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | title1.Text | Mapped | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.cs | BubbleChartType | Adjusted | 1
-ChartTypes/PointCharts/Bubble/BubbleChartType.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.cs | MarkerStyle.None | Adjusted | 1
-ChartTypes/PointCharts/Bubble/BubbleChartType.cs | MarkerStyle.Parse | Adjusted | 1
+ChartTypes/PointCharts/Bubble/BubbleChartType.cs | Parse MarkerStyle | Adjusted | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/PointCharts/Point/PointChartType.Designer.cs | AxisX | Adjusted | 3
@@ -30707,7 +30677,6 @@ ChartTypes/PointCharts/Point/PointChartType.Designer.cs | this.panel1.Size | Map
 ChartTypes/PointCharts/Point/PointChartType.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartTypes/PointCharts/Point/PointChartType.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartTypes/PointCharts/Point/PointChartType.cs | AxisY | Adjusted | 2
-ChartTypes/PointCharts/Point/PointChartType.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/PointCharts/Point/PointChartType.cs | LightStyle.Realistic | Adjusted | 1
 ChartTypes/PointCharts/Point/PointChartType.cs | MarkerStyle.Circle | Adjusted | 1
 ChartTypes/PointCharts/Point/PointChartType.cs | MarkerStyle.Cross | Adjusted | 1
@@ -30719,7 +30688,6 @@ ChartTypes/PointCharts/Point/PointChartType.cs | PointChartType | Adjusted | 1
 ChartTypes/PointCharts/Point/PointChartType.cs | SeriesChartType.Point | Adjusted | 2
 ChartTypes/PointCharts/Point/PointChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PointCharts/Point/PointChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
-ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | "PriceUpColor" | Fallback | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | AxisX | Adjusted | 4
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | AxisY | Adjusted | 4
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | BackColor | Adjusted | 1
@@ -30889,12 +30857,10 @@ ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | title1.Nam
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.Designer.cs | title1.Text | Mapped | 1
-ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.cs | "PriceUpColor" | Fallback | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.cs | KagiChartType | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.cs | SeriesChartType.Kagi | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Kagi/KagiChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
-ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | "PriceUpColor" | Fallback | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | AxisX | Adjusted | 4
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | AxisY | Adjusted | 4
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | BackColor | Adjusted | 1
@@ -30944,7 +30910,6 @@ ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Desi
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | Panel.Size | Same | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | Panel.TabIndex | Same | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | Series | Adjusted | 1
-ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | Series.YValuesPerPoint | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
@@ -30998,6 +30963,7 @@ ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Desi
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | series1.Name | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | series1.XValueType | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | series1.YValueType | Mapped | 1
+ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | source | UserControl | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | this.BackColor | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | this.Controls.Add | Mapped | 4
@@ -31097,14 +31063,11 @@ ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Desi
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.Designer.cs | title1.Text | Mapped | 1
-ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | "PriceUpColor" | Fallback | 1
-ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | "ProportionalSymbols" | Fallback | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | Encoding | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | PointAndFigureChartType | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | SeriesChartType.PointAndFigure | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/PointAndFigure/PointAndFigureChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
-ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | "PriceUpColor" | Fallback | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | AxisX | Adjusted | 4
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | AxisY | Adjusted | 4
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | BackColor | Adjusted | 1
@@ -31266,16 +31229,13 @@ ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | title1.N
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.Designer.cs | title1.Text | Mapped | 1
-ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.cs | "PriceUpColor" | Fallback | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.cs | RenkoChartType | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.cs | SeriesChartType.Renko | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/Renko/RenkoChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
-ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | "PriceUpColor" | Fallback | 1
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | AxisX | Adjusted | 4
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | AxisY | Adjusted | 4
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | CS0234 | NeedsAttention | 2
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | Chart.BackGradientStyle | Same | 1
@@ -31316,6 +31276,7 @@ ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Desi
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid | Adjusted | 2
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.GradientStyle.TopBottom | Adjusted | 2
+ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.ThreeLineBreak | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | UserControl.BackColor | Same | 1
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | UserControl.Font | Convert | 1
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | UserControl.Load | Same | 1
@@ -31434,13 +31395,10 @@ ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Desi
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.Designer.cs | title1.Text | Mapped | 1
-ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.cs | "NumberOfLinesInBreak" | Fallback | 1
-ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.cs | "PriceUpColor" | Fallback | 1
-ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.cs | CS0117 | NeedsAttention | 1
+ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.cs | SeriesChartType.ThreeLineBreak | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/PriceRangeFinancialCharts/ThreeLineBreak/ThreeLineBreakChartType.cs | ThreeLineBreakChartType | Adjusted | 1
-ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | "FunnelMinPointHeight" | Fallback | 1
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | AxisX | Adjusted | 3
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | AxisY | Adjusted | 3
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | BackColor | Adjusted | 1
@@ -31722,18 +31680,9 @@ ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | title1.Posit
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.Designer.cs | title1.Text | Mapped | 1
-ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.cs | "FunnelInsideLabelAlignment" | Fallback | 1
-ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.cs | "FunnelLabelStyle" | Fallback | 1
-ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.cs | "FunnelMinPointHeight" | Fallback | 1
-ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.cs | "FunnelOutsideLabelPlacement" | Fallback | 1
-ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.cs | "FunnelPointGap" | Fallback | 1
-ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.cs | "FunnelStyle" | Fallback | 1
-ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.cs | FunnelChartType | Adjusted | 1
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PyramidFunnelCharts/Funnel/FunnelChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
-ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | "FunnelMinPointHeight" | Fallback | 1
-ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | "PyramidPointGap" | Fallback | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | AxisX | Adjusted | 3
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | AxisY | Adjusted | 3
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | BackColor | Adjusted | 1
@@ -31748,7 +31697,6 @@ ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | Chart.Name
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | Chart.Size | Same | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | Chart.TabIndex | Same | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | ChartArea | Adjusted | 1
-ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | CheckBox.CheckAlign | Convert | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | CheckBox.CheckState | Convert | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | CheckBox.Checked | Same | 1
@@ -32021,13 +31969,6 @@ ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | title1.Pos
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.Designer.cs | title1.Text | Mapped | 1
-ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.cs | "PyramidInsideLabelAlignment" | Fallback | 1
-ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.cs | "PyramidLabelStyle" | Fallback | 1
-ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.cs | "PyramidMinPointHeight" | Fallback | 1
-ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.cs | "PyramidOutsideLabelPlacement" | Fallback | 1
-ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.cs | "PyramidPointGap" | Fallback | 1
-ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.cs | "PyramidValueType" | Fallback | 1
-ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.cs | PyramidChartType | Adjusted | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PyramidFunnelCharts/Pyramid/PyramidChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -32046,7 +31987,6 @@ ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | Chart.Name | Same | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | Chart.Size | Same | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | Chart.TabIndex | Same | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | ChartArea | Adjusted | 1
-ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | CheckBox.CheckAlign | Convert | 3
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | CheckBox.CheckedChanged | Same | 3
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | CheckBox.Location | Same | 3
@@ -32077,7 +32017,6 @@ ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | Panel.Name | Same | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | Panel.Size | Same | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | Panel.TabIndex | Same | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | Series | Adjusted | 2
-ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | Series.YValuesPerPoint | Adjusted | 2
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
@@ -32134,6 +32073,7 @@ ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | series1.Legend | Mapped | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | series1.Name | Mapped | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | series1.XValueType | Mapped | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | series1.YValueType | Mapped | 1
+ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | series2.BorderColor | Mapped | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | series2.ChartArea | Mapped | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | series2.ChartType | Mapped | 1
@@ -32142,6 +32082,7 @@ ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | series2.Legend | Mapped | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | series2.Name | Mapped | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | series2.XValueType | Mapped | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | series2.YValueType | Mapped | 1
+ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | series2.YValuesPerPoint | Mapped | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | source | UserControl | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | this.BackColor | Mapped | 1
 ChartTypes/RangeCharts/3DRange/Range3D.Designer.cs | this.Controls.Add | Mapped | 3
@@ -32265,8 +32206,6 @@ ChartTypes/RangeCharts/3DRange/Range3D.cs | System.Windows.Forms.DataVisualizati
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | AxisX | Adjusted | 4
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | AxisY | Adjusted | 5
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | CS0234 | NeedsAttention | 4
-ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | CS1061 | NeedsAttention | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Chart | Adjusted | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Chart.BackGradientStyle | Same | 1
@@ -32276,10 +32215,10 @@ ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Chart.BorderlineDashS
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Chart.BorderlineWidth | Same | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Chart.Location | Same | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Chart.Name | Same | 1
+ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Chart.PostPaint | Same | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Chart.Size | Same | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Chart.TabIndex | Same | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | ChartArea | Adjusted | 1
-ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Dispose | Adjusted | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Docking | Adjusted | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Font | Adjusted | 2
@@ -32311,13 +32250,13 @@ ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Panel.TabIndex | Same
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Rotation.BeginInit | Adjusted | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Rotation.EndInit | Adjusted | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Series | Adjusted | 2
-ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | Series.YValuesPerPoint | Adjusted | 2
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid | Adjusted | 2
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Docking.Bottom | Adjusted | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting.GradientStyle.TopBottom | Adjusted | 1
+ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.RangeBar | Adjusted | 2
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | UserControl.BackColor | Same | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | UserControl.Font | Convert | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | UserControl.Load | Same | 1
@@ -32370,6 +32309,7 @@ ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | series1.CustomPropert
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | series1.Legend | Mapped | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | series1.Name | Mapped | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | series1.YValueType | Mapped | 1
+ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | series2.BorderColor | Mapped | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | series2.ChartArea | Mapped | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | series2.ChartType | Mapped | 1
@@ -32378,6 +32318,7 @@ ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | series2.CustomPropert
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | series2.Legend | Mapped | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | series2.Name | Mapped | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | series2.YValueType | Mapped | 1
+ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | series2.YValuesPerPoint | Mapped | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | source | UserControl | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | this.BackColor | Mapped | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | this.Controls.Add | Mapped | 3
@@ -32462,7 +32403,8 @@ ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | title1.Name | Mapped 
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.Designer.cs | title1.Text | Mapped | 1
-ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.cs | AxisY | Adjusted | 6
+ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.cs | AxisX | Adjusted | 4
+ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.cs | AxisY | Adjusted | 10
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.cs | DateTimeIntervalType.Days | Adjusted | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.cs | RangeBar3D | Adjusted | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.cs | System.Windows.Forms | Adjusted | 1
@@ -32470,7 +32412,6 @@ ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.cs | System.Windows.Forms.DataVisua
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.cs | TextAlignment | Adjusted | 1
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.cs | TextLineAlignment | Adjusted | 3
 ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.cs | TextOrientation.Rotated90 | Adjusted | 1
-ChartTypes/RangeCharts/3DRangeBar/RangeBar3D.cs | chart1_PostPaint | NeedsAttention | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | AxisX | Adjusted | 4
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | AxisY | Adjusted | 3
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | BackColor | Adjusted | 1
@@ -32515,7 +32456,6 @@ ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | Panel.Name | Same | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | Panel.Size | Same | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | Panel.TabIndex | Same | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | Series | Adjusted | 2
-ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | Series.YValuesPerPoint | Adjusted | 2
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
@@ -32565,12 +32505,14 @@ ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | series1.ChartType | Ma
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | series1.Color | Mapped | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | series1.Legend | Mapped | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | series1.Name | Mapped | 1
+ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | series2.BorderColor | Mapped | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | series2.ChartArea | Mapped | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | series2.ChartType | Mapped | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | series2.Color | Mapped | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | series2.Legend | Mapped | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | series2.Name | Mapped | 1
+ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | series2.YValuesPerPoint | Mapped | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | source | UserControl | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | this.BackColor | Mapped | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | this.Controls.Add | Mapped | 3
@@ -32660,7 +32602,6 @@ ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | this.panel1.Size | Map
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartTypes/RangeCharts/Range/RangeChartType.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartTypes/RangeCharts/Range/RangeChartType.cs | AxisX | Adjusted | 1
-ChartTypes/RangeCharts/Range/RangeChartType.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/RangeCharts/Range/RangeChartType.cs | RangeChartType | Adjusted | 1
 ChartTypes/RangeCharts/Range/RangeChartType.cs | SeriesChartType.Range | Adjusted | 1
 ChartTypes/RangeCharts/Range/RangeChartType.cs | SeriesChartType.SplineRange | Adjusted | 1
@@ -32669,8 +32610,6 @@ ChartTypes/RangeCharts/Range/RangeChartType.cs | System.Windows.Forms.DataVisual
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | AxisX | Adjusted | 4
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | AxisY | Adjusted | 4
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | CS0234 | NeedsAttention | 4
-ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | CS1061 | NeedsAttention | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Chart.BackGradientStyle | Same | 1
@@ -32679,6 +32618,7 @@ ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Chart.Borderline
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Chart.BorderlineWidth | Same | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Chart.Location | Same | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Chart.Name | Same | 1
+ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Chart.PostPaint | Same | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Chart.Size | Same | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Chart.TabIndex | Same | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | ChartArea | Adjusted | 1
@@ -32705,13 +32645,13 @@ ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Panel.Size | Sam
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Panel.TabIndex | Same | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Position | Adjusted | 5
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Series | Adjusted | 2
-ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | Series.YValuesPerPoint | Adjusted | 2
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid | Adjusted | 2
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Docking.Bottom | Adjusted | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.GradientStyle.TopBottom | Adjusted | 1
+ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.RangeBar | Adjusted | 2
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | UserControl.BackColor | Same | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | UserControl.Font | Convert | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | UserControl.Load | Same | 1
@@ -32767,6 +32707,7 @@ ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | series1.Color | 
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | series1.CustomProperties | Mapped | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | series1.Legend | Mapped | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | series1.Name | Mapped | 1
+ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | series2.BorderColor | Mapped | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | series2.ChartArea | Mapped | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | series2.ChartType | Mapped | 1
@@ -32774,6 +32715,7 @@ ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | series2.Color | 
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | series2.CustomProperties | Mapped | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | series2.Legend | Mapped | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | series2.Name | Mapped | 1
+ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | series2.YValuesPerPoint | Mapped | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | source | UserControl | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | this.BackColor | Mapped | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | this.Controls.Add | Mapped | 3
@@ -32823,18 +32765,17 @@ ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | this.panel1.Resu
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | this.panel1.Size | Mapped | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.Designer.cs | this.panel1.TabIndex | Mapped | 1
+ChartTypes/RangeCharts/RangeBar/RangeBarChartType.cs | AxisName.X | Adjusted | 2
+ChartTypes/RangeCharts/RangeBar/RangeBarChartType.cs | AxisName.Y | Adjusted | 2
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.cs | AxisY | Adjusted | 3
-ChartTypes/RangeCharts/RangeBar/RangeBarChartType.cs | CS0117 | NeedsAttention | 2
-ChartTypes/RangeCharts/RangeBar/RangeBarChartType.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.cs | RangeBarChartType | Adjusted | 1
+ChartTypes/RangeCharts/RangeBar/RangeBarChartType.cs | SeriesChartType.RangeBar | Adjusted | 2
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/RangeCharts/RangeBar/RangeBarChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
-ChartTypes/RangeCharts/RangeBar/RangeBarChartType.cs | chart1_PostPaint | NeedsAttention | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | AxisX | Adjusted | 3
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | AxisY | Adjusted | 3
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | AxisY2 | Adjusted | 4
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | BackColor | Adjusted | 1
-ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | CS0234 | NeedsAttention | 4
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | Chart | Adjusted | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | Chart.BackColor | Same | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | Chart.BackGradientStyle | Same | 1
@@ -32878,7 +32819,6 @@ ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | Panel.Name
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | Panel.Size | Same | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | Panel.TabIndex | Same | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | Series | Adjusted | 2
-ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | Series.YValuesPerPoint | Adjusted | 2
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.AxisEnabled.True | Adjusted | 1
@@ -32886,6 +32826,7 @@ ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | System.Win
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid | Adjusted | 2
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.Docking.Bottom | Adjusted | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.GradientStyle.TopBottom | Adjusted | 1
+ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.RangeColumn | Adjusted | 2
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | UserControl.BackColor | Same | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | UserControl.Font | Convert | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | UserControl.Load | Same | 1
@@ -32936,6 +32877,7 @@ ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | series1.Cu
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | series1.Legend | Mapped | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | series1.Name | Mapped | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | series1.Points.Add | Mapped | 6
+ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | series1.YValuesPerPoint | Mapped | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | series2.BorderColor | Mapped | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | series2.ChartArea | Mapped | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | series2.ChartType | Mapped | 1
@@ -32944,6 +32886,7 @@ ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | series2.Cu
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | series2.Legend | Mapped | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | series2.Name | Mapped | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | series2.Points.Add | Mapped | 6
+ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | series2.YValuesPerPoint | Mapped | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | source | UserControl | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | this.BackColor | Mapped | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | this.Controls.Add | Mapped | 3
@@ -33026,10 +32969,9 @@ ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | title1.Nam
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.Designer.cs | title1.Text | Mapped | 1
-ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.cs | CS0117 | NeedsAttention | 2
-ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.cs | ChartArea3DStyle.Enable3D | Fallback | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.cs | Encoding | Adjusted | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.cs | RangeColumnChartType | Adjusted | 1
+ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.cs | SeriesChartType.RangeColumn | Adjusted | 2
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/RangeCharts/RangeColumn/RangeColumnChartType.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 GettingStarted/BasicPopulatingData/BasicPopulatingData.Designer.cs | AxisX | Adjusted | 1
@@ -33640,12 +33582,12 @@ SampleMain/MainForm.Designer.cs | this.webBrowser1.Location | Mapped | 1
 SampleMain/MainForm.Designer.cs | this.webBrowser1.Name | Mapped | 1
 SampleMain/MainForm.Designer.cs | this.webBrowser1.Size | Mapped | 1
 SampleMain/MainForm.Designer.cs | this.webBrowser1.TabIndex | Mapped | 1
-SampleMain/MainForm.cs | CS0029 | NeedsAttention | 4
 SampleMain/MainForm.cs | ContextMenu | Adjusted | 1
 SampleMain/MainForm.cs | Icon | Adjusted | 1
 SampleMain/MainForm.cs | MainForm | Adjusted | 1
 SampleMain/MainForm.cs | Navigate | Adjusted | 1
 SampleMain/MainForm.cs | System.Windows.Forms | Adjusted | 1
+SampleMain/MainForm.cs | TreeNodeCollection.Add | Adjusted | 2
 SampleMain/MainForm.cs | WndProc | NeedsAttention | 1
 SampleMain/TabPageButton.cs | Category | Adjusted | 3
 SampleMain/TabPageButton.cs | DefaultValue | Adjusted | 3
@@ -33666,7 +33608,6 @@ Utilities/ActivityLegend/ActivityLegend.cs | AxisName.Y2 | Adjusted | 1
 Utilities/ActivityLegend/ActivityLegend.cs | AxisType.Primary | Adjusted | 1
 Utilities/ActivityLegend/ActivityLegend.cs | AxisType.Secondary | Adjusted | 1
 Utilities/ActivityLegend/ActivityLegend.cs | AxisX | Adjusted | 2
-Utilities/ActivityLegend/ActivityLegend.cs | CS1061 | NeedsAttention | 3
 Utilities/ActivityLegend/ActivityLegend.cs | Docking | Adjusted | 4
 Utilities/ActivityLegend/ActivityLegend.cs | Docking.Left | Adjusted | 2
 Utilities/ActivityLegend/ActivityLegend.cs | Docking.Right | Adjusted | 2
@@ -33674,17 +33615,23 @@ Utilities/ActivityLegend/ActivityLegend.cs | Encoding | Adjusted | 1
 Utilities/ActivityLegend/ActivityLegend.cs | IsReversed | Adjusted | 2
 Utilities/ActivityLegend/ActivityLegend.cs | Legend | Adjusted | 1
 Utilities/ActivityLegend/ActivityLegend.cs | LegendItem | Adjusted | 1
+Utilities/ActivityLegend/ActivityLegend.cs | PointSortOrder.Ascending | Adjusted | 1
+Utilities/ActivityLegend/ActivityLegend.cs | PointSortOrder.Descending | Adjusted | 1
 Utilities/ActivityLegend/ActivityLegend.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
+Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | Axis.RoundAxisValues | Adjusted | 1
 Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | AxisName.X | Adjusted | 2
 Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | AxisX | Adjusted | 25
-Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | AxisY | Adjusted | 2
-Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | CS0103 | NeedsAttention | 2
-Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | CS0266 | NeedsAttention | 4
-Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | CS1061 | NeedsAttention | 2
-Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | Enabled | Adjusted | 1
+Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | AxisY | Adjusted | 1
+Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | Color | Adjusted | 1
+Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | Enabled | Adjusted | 2
+Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | Font | Adjusted | 1
+Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | ForeColor | Adjusted | 1
 Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | GridTickTypes.None | Adjusted | 1
 Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | LabelMarkStyle.None | Adjusted | 1
+Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | PointSortOrder.Ascending | Adjusted | 1
+Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | Series | Adjusted | 1
 Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
+Utilities/ChartDataTableHelper/ChartDataTableHelper.cs | TitleFont | Adjusted | 1
 Utilities/DigitalFilter/FFT.cs | Encoding | Adjusted | 1
 Utilities/DigitalFilter/FFT.vb | Encoding | Adjusted | 1
 Utilities/DigitalFilter/FIRFilters.cs | Encoding | Adjusted | 1
@@ -33699,11 +33646,10 @@ Utilities/HistogramChartHelper/HistogramChartHelper.cs | BorderDashStyle | Adjus
 Utilities/HistogramChartHelper/HistogramChartHelper.cs | BorderWidth | Adjusted | 1
 Utilities/HistogramChartHelper/HistogramChartHelper.cs | ChartDashStyle.Solid | Adjusted | 1
 Utilities/HistogramChartHelper/HistogramChartHelper.cs | Enabled | Adjusted | 1
+Utilities/HistogramChartHelper/HistogramChartHelper.cs | Series | Adjusted | 1
 Utilities/HistogramChartHelper/HistogramChartHelper.cs | SeriesChartType.Column | Adjusted | 1
 Utilities/HistogramChartHelper/HistogramChartHelper.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | BorderWidth | Adjusted | 2
-Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | CS1061 | NeedsAttention | 4
-Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | CS1503 | NeedsAttention | 2
 Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | ChartArea | Adjusted | 1
 Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | Series | Adjusted | 1
 Utilities/PieCollectedDataHelper/PieCollectedDataHelper.cs | SeriesChartType.Doughnut | Adjusted | 1
@@ -33713,7 +33659,7 @@ Utilities/RangeSpliceChartHelper/LineUtils.cs | AxisName.X | Adjusted | 1
 Utilities/RangeSpliceChartHelper/LineUtils.cs | AxisName.Y | Adjusted | 1
 Utilities/RangeSpliceChartHelper/LineUtils.cs | Series | Adjusted | 1
 Utilities/RangeSpliceChartHelper/LineUtils.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
-Utilities/RangeSpliceChartHelper/RangeSpliceChartHelper.cs | CS0103 | NeedsAttention | 2
+Utilities/RangeSpliceChartHelper/RangeSpliceChartHelper.cs | PointSortOrder.Descending | Adjusted | 1
 Utilities/RangeSpliceChartHelper/RangeSpliceChartHelper.cs | SeriesChartType.Line | Adjusted | 2
 Utilities/RangeSpliceChartHelper/RangeSpliceChartHelper.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 Utilities/SampleMain/MainForm.cs | Encoding | Adjusted | 1
@@ -33721,7 +33667,6 @@ Utilities/SampleMain/TabPageButton.cs | Encoding | Adjusted | 1
 Utilities/SampleMain/VerticalTabControl.cs | Encoding | Adjusted | 1
 Utilities/SixSigma/SixSigma.cs | AxisX | Adjusted | 45
 Utilities/SixSigma/SixSigma.cs | AxisY | Adjusted | 47
-Utilities/SixSigma/SixSigma.cs | CS1061 | NeedsAttention | 1
 Utilities/SixSigma/SixSigma.cs | Encoding | Adjusted | 1
 Utilities/SixSigma/SixSigma.cs | Series | Adjusted | 8
 Utilities/SixSigma/SixSigma.cs | SeriesChartType.Line | Adjusted | 8

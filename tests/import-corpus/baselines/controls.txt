@@ -338,7 +338,6 @@ ChartControl.Designer.cs | AxisY2 | Adjusted | 2
 ChartControl.Designer.cs | BackColor | Adjusted | 3
 ChartControl.Designer.cs | BorderWidth | Adjusted | 2
 ChartControl.Designer.cs | CS0123 | NeedsAttention | 1
-ChartControl.Designer.cs | CS0234 | NeedsAttention | 3
 ChartControl.Designer.cs | Chart | Adjusted | 4
 ChartControl.Designer.cs | Chart.BackColor | Same | 4
 ChartControl.Designer.cs | Chart.BackGradientStyle | Same | 4
@@ -360,12 +359,13 @@ ChartControl.Designer.cs | Form.Name | Same | 1
 ChartControl.Designer.cs | Form.StartPosition | Convert | 1
 ChartControl.Designer.cs | Form.Text | Same | 1
 ChartControl.Designer.cs | Position | Adjusted | 5
-ChartControl.Designer.cs | Series.YValuesPerPoint | Adjusted | 1
 ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.BorderSkinStyle.Emboss | Adjusted | 4
 ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartDashStyle.Solid | Adjusted | 4
 ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.GradientStyle.TopBottom | Adjusted | 8
 ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.MarkerStyle.Circle | Adjusted | 1
+ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.ErrorBar | Adjusted | 1
 ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Pie | Adjusted | 1
+ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Polar | Adjusted | 2
 ChartControl.Designer.cs | chart1.BeginInit | Adjusted | 1
 ChartControl.Designer.cs | chart1.EndInit | Adjusted | 1
 ChartControl.Designer.cs | chart2.BeginInit | Adjusted | 1
@@ -557,6 +557,7 @@ ChartControl.Designer.cs | series6.MarkerBorderColor | Mapped | 1
 ChartControl.Designer.cs | series6.MarkerSize | Mapped | 1
 ChartControl.Designer.cs | series6.Name | Mapped | 1
 ChartControl.Designer.cs | series6.ShadowOffset | Mapped | 1
+ChartControl.Designer.cs | series6.YValuesPerPoint | Mapped | 1
 ChartControl.Designer.cs | series7.BorderColor | Mapped | 1
 ChartControl.Designer.cs | series7.ChartArea | Mapped | 1
 ChartControl.Designer.cs | series7.ChartType | Mapped | 1
@@ -669,7 +670,6 @@ ChartControl.Designer.cs | title4.Name | Mapped | 1
 ChartControl.Designer.cs | title4.ShadowColor | Mapped | 1
 ChartControl.Designer.cs | title4.ShadowOffset | Mapped | 1
 ChartControl.Designer.cs | title4.Text | Mapped | 1
-ChartControl.cs | "ErrorBarSeries" | Fallback | 1
 ChartControl.cs | AxisX | Adjusted | 4
 ChartControl.cs | CS0103 | NeedsAttention | 2
 ChartControl.cs | CS0246 | NeedsAttention | 2
