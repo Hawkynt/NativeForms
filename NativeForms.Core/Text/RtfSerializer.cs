@@ -89,7 +89,7 @@ public static class RtfSerializer {
       }
 
     var result = new StringBuilder();
-    result.Append(@"{\rtf1\ansi\deff0{\fonttbl{\f0\fnil;}");
+    result.Append(@"{\rtf1\ansi\deff0{\fonttbl").Append(UnnamedFont);
     for (var f = 0; f < fonts.Count; ++f) {
       result.Append(@"{\f").Append(f + 1).Append(@"\fnil ");
       AppendEscaped(result, fonts[f]);
@@ -127,6 +127,34 @@ public static class RtfSerializer {
 
     result.Append('}');
     return result.ToString();
+  }
+
+  /// <summary>The font table entry <see cref="Write"/> gives the control's own font, which the document does not name.</summary>
+  private const string UnnamedFont = @"{\f0\fnil;}";
+
+  /// <summary>
+  /// <paramref name="rtf"/> with the control's own font spelled out: a native reader takes a font of its choice and
+  /// 12 points where <see cref="Write"/> leaves both open. Documents of other writers come back as they are.
+  /// </summary>
+  internal static string WithDefaultFont(string rtf, string family, float points) {
+    ArgumentNullException.ThrowIfNull(rtf);
+    ArgumentException.ThrowIfNullOrEmpty(family);
+
+    var font = rtf.IndexOf(UnnamedFont, StringComparison.Ordinal);
+    if (font < 0)
+      return rtf;
+
+    var start = font + UnnamedFont.Length;
+    var body = rtf.IndexOf(@"\pard", start, StringComparison.Ordinal);
+    if (body < 0)
+      return rtf;
+
+    var result = new StringBuilder(rtf.Length + family.Length + 16);
+    result.Append(rtf, 0, font).Append(@"{\f0\fnil ");
+    AppendEscaped(result, family);
+    return result.Append(";}").Append(rtf, start, body - start)
+        .Append(@"\f0\fs").Append((int)MathF.Round(points * 2))
+        .Append(rtf, body, rtf.Length - body).ToString();
   }
 
   /// <summary>Twips per pixel at the 96 dpi the model's pixel indents are measured in.</summary>
