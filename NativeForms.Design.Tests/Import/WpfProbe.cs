@@ -25,6 +25,9 @@ internal static class WpfProbe {
   private static IEnumerable<string> Values(INamedTypeSymbol owner, string name, WpfMemberForm form) {
     if (form == WpfMemberForm.Event)
       return ["Handle"];
+    // Nobody writes a text for these.
+    if (name is "DataContext" or "SelectedItem" or "SelectedValue")
+      return ["{Binding Go}"];
 
     var type = form == WpfMemberForm.Property ? owner.GetMembers(name).OfType<IPropertySymbol>().First().Type : owner.GetMembers("Set" + name).OfType<IMethodSymbol>().FirstOrDefault()?.Parameters[1].Type ?? owner;
     if (type is INamedTypeSymbol { Name: "Nullable", TypeArguments: [var inner] })
