@@ -19,7 +19,7 @@ internal sealed partial class MarkupView {
   private static bool IsTrue(string? value) => value is "True" or "true";
 
   /// <summary>A caption with WPF's access key, <c>_File</c>, as <c>&amp;File</c>; without one where the control has no mnemonic.</summary>
-  private static string AccessKey(string text, bool hasMnemonic = true) {
+  internal static string AccessKey(string text, bool hasMnemonic = true) {
     var result = new StringBuilder(text.Length + 1);
     for (var i = 0; i < text.Length; ++i)
       if (text[i] == '_' && i + 1 < text.Length) {
@@ -48,6 +48,8 @@ internal sealed partial class MarkupView {
     }
 
     this.RememberTarget(sourceName, name);
+    if (element is not null)
+      this.NoteElement(element, type, name, sourceName);
     _fields.AppendLine($"  private Hawkynt.NativeForms.{type} {name};");
     this.Emit($"this.{name} = new Hawkynt.NativeForms.{type}({(type == "DataGridViewColumn" ? "\"\"" : "")});");
     if (type != "ToolTip")

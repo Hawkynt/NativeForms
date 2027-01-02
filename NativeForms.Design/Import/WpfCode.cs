@@ -25,7 +25,7 @@ internal sealed partial class WpfCode : CSharpSyntaxRewriter {
     ["RoutedEventHandler"] = "EventHandler", ["TextChangedEventHandler"] = "EventHandler", ["SelectionChangedEventHandler"] = "EventHandler",
   };
 
-  private static readonly string[] _spaces = ["System.Windows", "System.Windows.Controls", "System.Windows.Input", "Microsoft.Win32"];
+  private static readonly string[] _spaces = ["System.Windows", "System.Windows.Controls", "System.Windows.Controls.Primitives", "System.Windows.Input", "Microsoft.Win32"];
 
   private static readonly Dictionary<string, string> _parameters = new(StringComparer.Ordinal) {
     ["HighContrast"] = "HighContrast", ["WorkArea"] = "WorkingArea", ["ClientAreaAnimation"] = "ClientAreaAnimation",
@@ -38,21 +38,29 @@ internal sealed partial class WpfCode : CSharpSyntaxRewriter {
   private readonly bool _hasFolders;
   private string? _sender, _argument;
 
-  private WpfCode(HashSet<string> own, bool hasFolders) => (_own, _hasFolders) = (own, hasFolders);
+  private WpfCode(HashSet<string> own, bool hasFolders, WpfElements elements, WpfElements.FileTypes file) => (_own, _hasFolders, _elements, _file) = (own, hasFolders, elements, file);
 
   /// <summary>The priorities the converted calls no longer have.</summary>
   private SortedSet<string> Priorities { get; } = new(StringComparer.Ordinal);
 
+  /// <summary>What the converted code does otherwise.</summary>
+  private SortedSet<string> Notes { get; } = new(StringComparer.Ordinal);
+
   /// <summary>Converts a member of a view's class.</summary>
   /// <param name="member">The member, in the tree of its file.</param>
   /// <param name="own">The names the file declares, which mean what they say.</param>
-  /// <param name="lost">The dispatcher priorities that have no counterpart.</param>
-  internal static MemberDeclarationSyntax Convert(MemberDeclarationSyntax member, HashSet<string> own, out IReadOnlyCollection<string> lost) {
-    var rewriter = new WpfCode(own, member.SyntaxTree.ToString().Contains("OpenFolderDialog", StringComparison.Ordinal));
+  /// <param name="elements">The elements of the view.</param>
+  /// <param name="file">The types in the file.</param>
+  /// <param name="notes">What it does otherwise than before.</param>
+  internal static MemberDeclarationSyntax Convert(MemberDeclarationSyntax member, HashSet<string> own, WpfElements elements, WpfElements.FileTypes file, out IReadOnlyCollection<string> notes) {
+    var rewriter = new WpfCode(own, member.SyntaxTree.ToString().Contains("OpenFolderDialog", StringComparison.Ordinal), elements, file) { _isOfItem = member is MethodDeclarationSyntax { Identifier.ValueText: var method } && elements.IsOfItem(method) };
     if (member is MethodDeclarationSyntax { ParameterList.Parameters: [var sender, { Type: { } type } argument] } && NameOf(type) is { } name && _types.GetValueOrDefault(name) == "EventArgs")
       (rewriter._sender, rewriter._argument) = (sender.Identifier.ValueText, argument.Identifier.ValueText);
     var result = (MemberDeclarationSyntax)rewriter.Visit(member);
-    lost = rewriter.Priorities;
+    if (rewriter.Priorities.Count > 0)
+      rewriter.Notes.Add($"The calls to the dispatcher run in their order: DispatcherPriority.{string.Join(", ", rewriter.Priorities)} has no counterpart.");
+    notes = rewriter.Notes;
+    elements.View.ShowPlain(rewriter.Texts);
     return result;
   }
 
@@ -120,6 +128,7 @@ internal sealed partial class WpfCode : CSharpSyntaxRewriter {
 
   public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node)
     => this.NameFor(node) is { } name ? SyntaxFactory.IdentifierName(name).WithTriviaFrom(node)
+      : this.Read(node) is { } own ? own
       : this.IsVerdict(node) ? this.Verdict(node, node)
       : node;
 
@@ -137,6 +146,8 @@ internal sealed partial class WpfCode : CSharpSyntaxRewriter {
       return Code("SystemInformation." + parameter, node);
     if (name is ("MainWindow" or "Windows") && this.IsApplication(node.Expression))
       return Code(name == "Windows" ? "Application.OpenForms" : "System.Linq.Enumerable.FirstOrDefault(Application.OpenForms)", node);
+    if (this.Read(node) is { } read)
+      return read;
     if (this.IsVerdict(node))
       return this.Verdict(node, node.Update((ExpressionSyntax)this.Visit(node.Expression), node.OperatorToken, node.Name));
 
@@ -152,7 +163,7 @@ internal sealed partial class WpfCode : CSharpSyntaxRewriter {
     if (node.Parent is MemberAccessExpressionSyntax access && access.Name == node || node.Parent is QualifiedNameSyntax qualified && qualified.Right == node || node.Parent is NameColonSyntax or NameEqualsSyntax or AliasQualifiedNameSyntax
         || node.Parent is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment && assignment.Left == node)
       return node is IdentifierNameSyntax named && _hasFolders && node.Parent is AssignmentExpressionSyntax ? Folder(named).Identifier.ValueText is var folder && folder != named.Identifier.ValueText ? folder : null : null;
-    return NameOf(node) is { } name && (node is not IdentifierNameSyntax || !_own.Contains(name)) ? _types.GetValueOrDefault(name) : null;
+    return NameOf(node) is { } name && (node is not IdentifierNameSyntax || !_own.Contains(name)) ? _types.GetValueOrDefault(name) ?? this.ElementType(node, name) : null;
   }
 
   /// <summary>The last name of a type of WPF, written with its namespace or without.</summary>
@@ -192,6 +203,9 @@ internal sealed partial class WpfCode : CSharpSyntaxRewriter {
       return this.Verdict(node, (ExpressionSyntax)base.VisitInvocationExpression(node)!);
     if (node.Expression is not MemberAccessExpressionSyntax { Expression: var target, Name: var member })
       return base.VisitInvocationExpression(node);
+
+    if (this.Called(node, target, member.Identifier.ValueText) is { } called)
+      return called;
 
     var arguments = node.ArgumentList.Arguments;
     switch (member.Identifier.ValueText) {
@@ -289,6 +303,9 @@ internal sealed partial class WpfCode : CSharpSyntaxRewriter {
   // --- statements ---
 
   public override SyntaxNode? VisitExpressionStatement(ExpressionStatementSyntax node) {
+    if (this.Statement(node) is { } statement)
+      return statement;
+
     switch (node.Expression) {
       // A click does not go on to the parents here.
       case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Handled", Expression: IdentifierNameSyntax { Identifier.ValueText: var argument } }, Right: LiteralExpressionSyntax } when argument == _argument:
@@ -350,6 +367,9 @@ internal sealed partial class WpfCode : CSharpSyntaxRewriter {
   }
 
   public override SyntaxNode? VisitBinaryExpression(BinaryExpressionSyntax node) {
+    if (this.Compared(node) is { } compared)
+      return compared;
+
     var (verdict, other) = this.IsVerdict(node.Left) ? (node.Left, node.Right) : this.IsVerdict(node.Right) ? (node.Right, node.Left) : default;
     if (verdict is null)
       return base.VisitBinaryExpression(node);
@@ -375,9 +395,13 @@ internal sealed partial class WpfCode : CSharpSyntaxRewriter {
   }
 
   public override SyntaxNode? VisitCastExpression(CastExpressionSyntax node)
-    => node.Type is PredefinedTypeSyntax { Keyword.RawKind: (int)SyntaxKind.BoolKeyword } && this.IsVerdict(node.Expression) ? this.IsOk(node, node.Expression, true) : base.VisitCastExpression(node);
+    => node.Type is not PredefinedTypeSyntax { Keyword.RawKind: (int)SyntaxKind.BoolKeyword } ? base.VisitCastExpression(node)
+      : this.IsCheck(node.Expression, out var box, out _) ? Code(box + "Checked", node)
+      : this.IsVerdict(node.Expression) ? this.IsOk(node, node.Expression, true) : base.VisitCastExpression(node);
 
   public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node) {
+    if (this.Written(node) is { } written)
+      return written;
     if (!node.IsKind(SyntaxKind.SimpleAssignmentExpression) || Bare(node.Left) is InvocationExpressionSyntax || !this.IsVerdict(node.Left))
       return base.VisitAssignmentExpression(node);
 
@@ -393,7 +417,7 @@ internal sealed partial class WpfCode : CSharpSyntaxRewriter {
   /// <summary>An operand before a dot, converted.</summary>
   private string Operand(ExpressionSyntax node) {
     var code = this.Visit(node).WithoutTrivia().ToString();
-    return Bare(node) is IdentifierNameSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax or ThisExpressionSyntax or ElementAccessExpressionSyntax ? code : $"({code})";
+    return node is ParenthesizedExpressionSyntax || Bare(node) is IdentifierNameSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax or ThisExpressionSyntax or ElementAccessExpressionSyntax ? code : $"({code})";
   }
 
   private static ExpressionSyntax Code(string code, SyntaxNode replaced) => SyntaxFactory.ParseExpression(code).WithTriviaFrom(replaced);
