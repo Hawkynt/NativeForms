@@ -38,8 +38,13 @@ internal sealed class CodeBehindImportTests : ImportFixture {
 
   /// <summary>Compiles what the converted project compiles.</summary>
   private void AssertBuilds() {
+    foreach (var symbols in new string[][] { [], ["DEBUG"] })
+      this.AssertBuilds(Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default.WithPreprocessorSymbols(symbols));
+  }
+
+  private void AssertBuilds(Microsoft.CodeAnalysis.CSharp.CSharpParseOptions options) {
     var files = System.Xml.Linq.XElement.Parse(this.Read("Store.csproj")).Descendants("Compile").Select(c => (string)c.Attribute("Include")!).Where(static f => !f.EndsWith("NativeFormsStartup.g.cs", StringComparison.Ordinal));
-    var trees = files.Select(f => Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(this.Read(f))).Append(Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(ViewCode.Imports));
+    var trees = files.Select(f => Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(this.Read(f), options)).Append(Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(ViewCode.Imports));
     var compilation = Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create("Converted", trees,
       [.. WinFormsConverter.Platform.Value, Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(typeof(Control).Assembly.Location)], new(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary));
     Assert.That(compilation.GetDiagnostics().Where(static d => d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error), Is.Empty);
@@ -224,5 +229,102 @@ internal sealed class CodeBehindImportTests : ImportFixture {
     await this.Import("MainWindow.xaml");
 
     Assert.That(File.Exists(Path.Combine(this.Output, "MainWindow.cs")), Is.False);
+  }
+
+  /// <summary>Converts the window with these lines in its class, which begins in line 3.</summary>
+  private Task<ProjectImportResult> ImportMembers(string members) {
+    this.Write("Store.csproj", Project);
+    this.Write("MainWindow.xaml", Window);
+    this.Write("MainWindow.xaml.cs", "using System.Windows;\nnamespace Store;\npublic partial class MainWindow : Window {\n" + members + "\n}\n");
+    return this.Import();
+  }
+
+  private static string WhyNotWired(ProjectImportResult result)
+    => result.Report.Items.Single(static i => i.File.EndsWith(".xaml", StringComparison.Ordinal) && i.Item == "Go_Click" && i.Outcome == MigrationOutcome.NeedsAttention).Detail;
+
+  [TestCase("#region Events\n{0}\n#endregion")]
+  [TestCase("#region Fields\nprivate int _a;\n#endregion\n{0}")]
+  [TestCase("#pragma warning disable CS0168\n{0}\n#pragma warning restore CS0168")]
+  [TestCase("#warning Look at this\n{0}")]
+  [TestCase("#if SILVERLIGHT\nprivate int _a;\n#endif\n{0}")]
+  public async Task Given_directives_before_a_handler_Then_it_is_taken_and_wired(string around) {
+    var result = await this.ImportMembers(string.Format(System.Globalization.CultureInfo.InvariantCulture, around, "private void Go_Click(object sender, RoutedEventArgs e) => text.Text = \"x\";"));
+
+    Assert.Multiple(() => {
+      Assert.That(this.Hand, Does.Contain("private void Go_Click(object sender, EventArgs e)").And.Not.Contain("#"));
+      Assert.That(this.Designer, Does.Contain("go.Click += this.Go_Click;"));
+      Assert.That(Attention(result, "MainWindow.xaml"), Is.Empty);
+    });
+    this.AssertBuilds();
+  }
+
+  [Test]
+  public async Task Given_conditions_and_regions_inside_a_handler_Then_it_is_taken_with_them() {
+    var result = await this.ImportMembers("""
+      private void Go_Click(object sender, RoutedEventArgs e) {
+        #region Text
+      #if DEBUG
+        text.Text = "debug";
+      #else
+        text.Text = "release";
+      #endif
+        #endregion
+      }
+      """);
+
+    Assert.Multiple(() => {
+      Assert.That(this.Hand, Does.Contain("#if DEBUG").And.Contain("\"debug\"").And.Contain("#else").And.Contain("\"release\"").And.Contain("#endif").And.Contain("#endregion"));
+      Assert.That(this.Designer, Does.Contain("go.Click += this.Go_Click;"));
+      Assert.That(Attention(result, "MainWindow.xaml.cs"), Is.Empty);
+    });
+    this.AssertBuilds();
+  }
+
+  [Test]
+  public async Task Given_code_that_only_the_debug_build_has_and_that_does_not_compile_Then_the_member_is_reported() {
+    var result = await this.ImportMembers("private void Go_Click(object sender, RoutedEventArgs e) {\n#if DEBUG\n  System.Windows.Media.VisualTreeHelper.GetParent(this);\n#endif\n}");
+
+    Assert.Multiple(() => {
+      Assert.That(this.Hand, Does.Not.Contain("Go_Click"));
+      Assert.That(this.Designer, Does.Not.Contain("Go_Click"));
+      Assert.That(Attention(result, "MainWindow.xaml.cs"), Is.EqualTo(new[] { "4 Go_Click" }));
+    });
+    this.AssertBuilds();
+  }
+
+  [TestCase("#if DEBUG")]
+  [TestCase("#if !DEBUG")]
+  public async Task Given_a_condition_around_several_members_Then_all_are_reported_and_the_event_says_why(string condition) {
+    var result = await this.ImportMembers(condition + """
+
+      private void Go_Click(object sender, RoutedEventArgs e) { }
+      private int _first;
+      #if TRACE
+      private void Deeper() { }
+      #endif
+      #else
+      private void Other() { }
+      #endif
+      private void After() { }
+      """);
+
+    Assert.Multiple(() => {
+      Assert.That(this.Hand, Does.Contain("After").And.Not.Contain("_first").And.Not.Contain("Other").And.Not.Contain("Deeper").And.Not.Contain("Go_Click"));
+      Assert.That(Attention(result, "MainWindow.xaml.cs"), Is.EqualTo(new[] { "5 Go_Click", "6 FieldDeclaration", "8 Deeper", "11 Other" }));
+      Assert.That(WhyNotWired(result), Does.Contain("MainWindow.xaml.cs, line 5").And.Contain("#if in line 4").And.Not.Contain("was not found"));
+    });
+    this.AssertBuilds();
+  }
+
+  [TestCase("#if DEBUG\nprivate void Go_Click(object sender, RoutedEventArgs e) {\n#else\nprivate void Go_Click(object sender, RoutedEventArgs e) {\n#endif\n}", "begins in it and ends outside")]
+  [TestCase("private void Go_Click(object sender, RoutedEventArgs e) {\n#if DEBUG\n  if (e != null) {\n#endif\n}", "complete code")]
+  public async Task Given_a_condition_that_cuts_through_a_handler_Then_the_event_says_why_it_is_not_wired(string members, string why) {
+    var result = await this.ImportMembers(members + "\nprivate void After() { }");
+
+    Assert.Multiple(() => {
+      Assert.That(this.Hand, Does.Not.Contain("Go_Click").And.Contain("After"));
+      Assert.That(WhyNotWired(result), Does.Contain(why));
+    });
+    this.AssertBuilds();
   }
 }
