@@ -2,14 +2,14 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or out of scope.
 elements mapped: 31
-elements not mapped: 259
+elements not mapped: 258
 elements out of scope: 73
-elements partial: 58
+elements partial: 59
 markup extensions not mapped: 17
-members mapped: 203
-members not mapped: 1739
-members out of scope: 342
-members partial: 55
+members mapped: 206
+members not mapped: 1730
+members out of scope: 345
+members partial: 58
 value converters not mapped: 7
 
 member AccessText.Background: partial
@@ -99,15 +99,11 @@ member BitmapCacheBrush.AutoLayoutContent: not mapped
 member BitmapCacheBrush.BitmapCache: not mapped
 member BitmapCacheBrush.Target: not mapped
 member BitmapImage.BaseUri: not mapped
-member BitmapImage.CacheOption: not mapped
-member BitmapImage.CreateOptions: not mapped
 member BitmapImage.DecodePixelHeight: not mapped
 member BitmapImage.DecodePixelWidth: not mapped
 member BitmapImage.Rotation: not mapped
 member BitmapImage.SourceRect: not mapped
 member BitmapImage.StreamSource: not mapped
-member BitmapImage.UriCachePolicy: not mapped
-member BitmapImage.UriSource: not mapped
 member BitmapSource.DecodeFailed: not mapped
 member BitmapSource.DownloadCompleted: not mapped
 member BitmapSource.DownloadFailed: not mapped
@@ -784,9 +780,9 @@ member Hyperlink.CommandTarget: not mapped
 member Hyperlink.TargetName: not mapped
 member Image.DpiChanged: not mapped
 member Image.ImageFailed: not mapped
-member Image.Source: not mapped
-member Image.Stretch: not mapped
-member Image.StretchDirection: not mapped
+member Image.Source: partial
+member Image.Stretch: partial
+member Image.StretchDirection: partial
 member ImageBrush.ImageSource: not mapped
 member ImageDrawing.ImageSource: not mapped
 member ImageDrawing.Rect: not mapped
@@ -980,7 +976,6 @@ member MenuBase.ItemContainerTemplateSelector: not mapped
 member MenuBase.UsesItemContainerTemplate: not mapped
 member MenuItem.Checked: not mapped
 member MenuItem.CommandTarget: partial
-member MenuItem.Icon: not mapped
 member MenuItem.IsSubmenuOpen: not mapped
 member MenuItem.ItemContainerTemplateSelector: not mapped
 member MenuItem.StaysOpenOnClick: not mapped
@@ -1698,7 +1693,6 @@ member Window.ContentRendered: not mapped
 member Window.Deactivated: not mapped
 member Window.DialogResult: not mapped
 member Window.DpiChanged: not mapped
-member Window.Icon: not mapped
 member Window.Left: not mapped
 member Window.LocationChanged: not mapped
 member Window.Owner: not mapped
@@ -1744,7 +1738,7 @@ type BezierSegment: not mapped
 type Binding: not mapped
 type BindingGroup: not mapped
 type BitmapCacheBrush: not mapped
-type BitmapImage: not mapped
+type BitmapImage: partial
 type BlockUIContainer: not mapped
 type BlurEffect: not mapped
 type BooleanAnimationUsingKeyFrames: not mapped
