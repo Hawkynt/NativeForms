@@ -212,7 +212,7 @@ public abstract partial class ToolStripItem : IDisposable {
   /// view-model guard greys the item out automatically.
   /// </summary>
   public bool Enabled {
-    get => field && this.Owner is not ToolStripDropDown { Enabled: false } && (this.Command?.CanExecute(this.CommandParameter) ?? true);
+    get => this.Answer(field && this.Owner is not ToolStripDropDown { Enabled: false } && (this.Command is not { } command || this.CanRun(command)));
     set {
       if (field == value)
         return;
@@ -426,8 +426,8 @@ public abstract partial class ToolStripItem : IDisposable {
   protected virtual void OnRequestCommandExecute(EventArgs e) {
     var command = this.Command;
     var parameter = this.CommandParameter;
-    if (command is not null && command.CanExecute(parameter))
-      command.Execute(parameter);
+    if (command is not null && this.CanRun(command))
+      ComponentModel.CommandRouting.Execute(command, parameter, this.CommandSource(command));
   }
 
   /// <summary>Raises <see cref="Click"/>. Subclasses toggle their check state before delegating here.</summary>
@@ -540,11 +540,5 @@ public abstract partial class ToolStripItem : IDisposable {
     this.MnemonicIndex = mnemonic;
     this.MnemonicPrefix = mnemonic > 0 ? result[..mnemonic] : string.Empty;
     this.MnemonicCharText = mnemonic >= 0 ? result[mnemonic].ToString() : string.Empty;
-  }
-
-  /// <summary>The command's guard changed; the effective <see cref="Enabled"/> may differ now.</summary>
-  private void OnCanExecuteChanged(object? sender, EventArgs e) {
-    this.NotifyOwner();
-    this.OnCommandCanExecuteChanged(e);
   }
 }

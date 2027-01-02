@@ -53,6 +53,12 @@ internal abstract class ViewElement(string kind, int line) {
   /// <summary>The object a member has, an extension included, which counts as read; <see langword="null"/> when it has none <paramref name="accept"/> takes.</summary>
   internal virtual XamlObject? Node(string name, Func<XamlObject, bool>? accept = null) => null;
 
+  /// <summary>The text a member has in the file, whatever its type; <see langword="null"/> when it has none.</summary>
+  internal virtual string? Raw(string name) => this.Get(name);
+
+  /// <summary>The element of the XAML file; <see langword="null"/> for another one.</summary>
+  internal virtual XamlObject? Written => null;
+
   /// <summary>Its data context at design time.</summary>
   internal virtual XamlObject? DesignContext => null;
 
@@ -371,6 +377,16 @@ internal sealed class XamlViewElement : ViewElement {
 
     _read.Add(member);
     return node;
+  }
+
+  internal override XamlObject Written => _node;
+
+  internal override string? Raw(string name) {
+    if (this.Find(name) is not { Text: { } text } member)
+      return null;
+
+    _read.Add(member);
+    return text;
   }
 
   internal override XamlObject? DesignContext => _node.Apart.Members.Find(static m => m.Name == "DataContext")?.Value as XamlObject;

@@ -96,7 +96,7 @@ internal sealed partial class ViewBindings {
     if (element.Outer is null && _compilation.GetTypeByMetadataName($"{_view.Namespace}.{_view.ClassName}") is { } view && (names.Length == 0 || Members(view, names[0]).Any()))
       return new(view, ["source: this"], names);
 
-    if (names.Length == 0 || MarkupView.FindBound(element.Type, names[0]) is not { Value: not BoundValue.Visible and not BoundValue.Items } member)
+    if (element.Item is not null || names.Length == 0 || MarkupView.FindBound(element.Type, names[0]) is not { Value: not BoundValue.Visible and not BoundValue.Items } member)
       throw new UnresolvedException($"The import has no source for {(names.Length == 0 ? "the element itself" : $"{element.Element.Kind}.{names[0]}")}.");
 
     var arguments = new List<string> { "source: " + element.Target };
@@ -126,11 +126,11 @@ internal sealed partial class ViewBindings {
     }
   }
 
-  private static string ControlType(MarkupScope scope) => scope.Outer is null ? "Control" : scope.Type;
+  private static string ControlType(MarkupScope scope) => scope.Outer is null || scope.Item is not null ? "Control" : scope.Type;
 
   /// <summary>The call; <paramref name="more"/> is what writes back, by position, and what has a name.</summary>
   private static string Call(MarkupScope scope, Found found, string type, string value, string property, string[] more)
-    => $"{scope.Target}.BindPath<{ControlType(scope)}, {found.SourceType}, {type}>({SymbolDisplay.FormatLiteral(found.Path, true)}, [{string.Join(", ", found.Owners)}], s => {value}, (c, v) => {(property == "DataSource" ? "c.SetDataSource(v, false)" : $"c.{property} = v")}"
+    => $"{scope.Target}.BindPath<{ControlType(scope)}, {found.SourceType}, {type}>({SymbolDisplay.FormatLiteral(found.Path, true)}, [{string.Join(", ", found.Owners)}], s => {value}, (c, v) => {(property == "DataSource" ? "c.SetDataSource(v, false)" : $"{scope.Item ?? "c"}.{property} = v")}"
       + string.Concat(more.Concat(found.Arguments).Select(static (m, i) => (i == 0 ? ",\n      " : ", ") + m)) + ");";
 
   private void Convert(MarkupBinding binding) {
@@ -139,7 +139,7 @@ internal sealed partial class ViewBindings {
     var notes = new List<string>();
     var converter = this.ConverterOf(scope, node);
     var value = this.Shown(scope, member, node, found, converter, notes);
-    var type = member.Value switch { BoundValue.Text or BoundValue.Content => "string", BoundValue.Bool or BoundValue.Visible => "bool", BoundValue.Whole => "int", BoundValue.Date => "System.DateTime", _ => "object" };
+    var type = member.Value switch { BoundValue.Text or BoundValue.Content => "string", BoundValue.Bool or BoundValue.Visible => "bool", BoundValue.Whole => "int", BoundValue.Date => "System.DateTime", BoundValue.Command => _command, _ => "object" };
     var more = new List<string>();
 
     var written = node.Text("Mode")?.Trim();
@@ -299,6 +299,10 @@ internal sealed partial class ViewBindings {
         result = converter is not null || Bare(type).SpecialType != SpecialType.System_DateTime ? throw new UnresolvedException($"{found.Path} is no plain DateTime.") : CanBeNull(type) ? $"{value} ?? System.DateTime.Today" : value;
         if (CanBeNull(type))
           notes.Add("The control always has a date; without one it shows today.");
+        break;
+
+      case BoundValue.Command:
+        result = converter is { IsVisibility: false } ? $"({_command}){Converted(_command)}" : converter is null && Is(type, _command) ? value : Mismatch();
         break;
 
       default:

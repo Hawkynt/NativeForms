@@ -25,6 +25,7 @@ internal sealed partial class WpfMapping {
     new("Calendar", "MonthCalendar"),
     new("CheckBox", "CheckBox"),
     new("ComboBox", "ComboBox"),
+    new("CommandBinding", "CommandBinding") { Kind = WpfElementKind.Part },
     new("ComboBoxItem", "an item of the list, its text") { Kind = WpfElementKind.Part },
     new("DataGrid", "DataGridView"),
     new("DataGridCheckBoxColumn", "DataGridViewColumn", "Of the kind Check.") { Kind = WpfElementKind.Part },
@@ -41,6 +42,7 @@ internal sealed partial class WpfMapping {
     new("Image", "PictureBox", "Without the picture (#492)."),
     new("ItemsControl", "TableLayoutPanel", "One below the other, as in a StackPanel; without its templates (#486)."),
     new("Label", "Label"),
+    new("KeyBinding", "InputBinding") { Kind = WpfElementKind.Part },
     new("ListBox", "ListBox"),
     new("ListBoxItem", "an item of the list, its text") { Kind = WpfElementKind.Part },
     new("ListView", "ListView", "A ListBox when its view is no GridView."),
@@ -48,6 +50,7 @@ internal sealed partial class WpfMapping {
     new("Menu", "MenuStrip"),
     new("MenuItem", "ToolStripMenuItem") { Kind = WpfElementKind.Part },
     new("PasswordBox", "TextBox"),
+    new("MouseBinding", "InputBinding") { Kind = WpfElementKind.Part },
     new("Popup", "Popup") { Kind = WpfElementKind.Part },
     new("ProgressBar", "ProgressBar"),
     new("RadioButton", "RadioButton"),
@@ -85,6 +88,8 @@ internal sealed partial class WpfMapping {
   private static readonly string[] _headed = ["GroupBox", "Expander", "TabItem"];
   private static readonly string[] _ranges = ["Slider", "ScrollBar"];
   private static readonly string[] _parts = ["ContextMenu", "MenuItem", "Popup", "TabItem", "TreeViewItem", "StatusBarItem"];
+  private static readonly string[] _pressed = ["Button", "RepeatButton", .. _toggles];
+  private static readonly string[] _inputs = ["KeyBinding", "MouseBinding"];
   private static readonly string[] _columns = ["DataGridTextColumn", "DataGridCheckBoxColumn", "DataGridComboBoxColumn", "DataGridHyperlinkColumn", "DataGridTemplateColumn"];
 
   private const string OnlyBold = "Bold and heavier are bold, normal is regular; the report has any other weight.";
@@ -196,7 +201,25 @@ internal sealed partial class WpfMapping {
     new("ToggleButton", "IsThreeState", "ThreeState", ["CheckBox", "ToggleButton"]),
 
     new("HeaderedItemsControl", "Header", "Text", ["MenuItem", "TreeViewItem"]),
-    new("MenuItem", "InputGestureText", "ShortcutKeys", Note: "The keys work here; WPF binds them elsewhere. ShortcutKeyDisplayString when they cannot be a shortcut."),
+    new("MenuItem", "InputGestureText", "ShortcutKeyDisplayString", Note: "ShortcutKeys, so that the keys work, for an item without a command whose keys the view does not bind."),
+    new("ButtonBase", "Command", "Command", _pressed, "A binding, a command of WPF's libraries, or one of the project."),
+    new("ButtonBase", "CommandParameter", "CommandParameter", _pressed),
+    new("ButtonBase", "CommandTarget", "CommandTarget", _pressed, "By ElementName or x:Reference.") { IsPartial = true },
+    new("MenuItem", "Command", "Command", Note: "The item has the text and the keys of a routed command when it has none of its own."),
+    new("MenuItem", "CommandParameter", "CommandParameter"),
+    new("MenuItem", "CommandTarget", "CommandTarget", Note: "By ElementName or x:Reference, or the PlacementTarget of its context menu.") { IsPartial = true },
+    new("UIElement", "CommandBindings", "GetCommandBindings") { IsContent = true, IsOnRoots = true },
+    new("UIElement", "InputBindings", "GetInputBindings") { IsContent = true, IsOnRoots = true },
+    new("CommandBinding", "Command", "Command", Note: "By name or from a resource.") { IsPartial = true },
+    new("CommandBinding", "Executed", "Executed"),
+    new("CommandBinding", "CanExecute", "CanExecute"),
+    new("InputBinding", "Command", "Command", _inputs),
+    new("InputBinding", "CommandParameter", "CommandParameter", _inputs),
+    new("InputBinding", "CommandTarget", "CommandTarget", _inputs, "By ElementName or x:Reference.") { IsPartial = true },
+    new("InputBinding", "Gesture", "Keys", _inputs),
+    new("KeyBinding", "Key", "Keys", Note: "Without the Windows key."),
+    new("KeyBinding", "Modifiers", "Keys", Note: "Without the Windows key."),
+    new("MouseBinding", "MouseAction", "Button and Clicks", Note: "Without the click of the wheel."),
     new("MenuItem", "IsCheckable", "CheckOnClick"),
     new("MenuItem", "IsChecked", "Checked"),
     new("MenuItem", "Click", "Click"),

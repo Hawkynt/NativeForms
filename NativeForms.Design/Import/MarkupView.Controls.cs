@@ -313,16 +313,21 @@ internal sealed partial class MarkupView {
       }
 
       var name = this.Part(item, type);
-      this.Item(item, type, name, container);
+      var outer = _scope;
+      var says = this.BindItem(item, type, name);
+      this.Item(item, type, name, container, says);
+      _scope = outer;
       this.Emit($"{target}.{collection}.Add({name});");
     }
   }
 
-  private void Item(ViewElement item, string type, string target, string container) {
+  private void Item(ViewElement item, string type, string target, string container, ItemCaption caption) {
     var text = item.Kind == "MenuItem" ? item.Get("Header") ?? item.Part("Header")?.Caption() : item.Caption("Text", "Content");
     if (text is { Length: > 0 })
       this.Emit($"{target}.Text = {this.Words(item, text, type is "ToolStripTextBox" or "ToolStripStatusLabel" ? text : item.Kind == "TextBlock" ? text.Replace("&", "&&", StringComparison.Ordinal) : AccessKey(text), "Header", "Text", "Content")};");
-    else if (type is "ToolStripButton" or "ToolStripMenuItem")
+    else if (caption.Text is { } own)
+      this.Emit($"{target}.Text = {Quote(own)};");
+    else if (type is "ToolStripButton" or "ToolStripMenuItem" && !caption.IsOfCommand)
       this.Record(item.Line, item.Kind, "Connect the original image or content; the item has no text.");
 
     if (IsFalse(item.Get("IsEnabled")))
@@ -339,7 +344,7 @@ internal sealed partial class MarkupView {
         if (IsTrue(item.Get("IsChecked")))
           this.Emit($"{target}.Checked = true;");
         if (item.Get("InputGestureText") is { Length: > 0 } gesture)
-          this.Emit(Shortcut(gesture) is { } keys ? $"{target}.ShortcutKeys = {keys};" : $"{target}.ShortcutKeyDisplayString = {Quote(gesture)};");
+          this.Emit(Shortcut(gesture) is { } keys && !this.IsBoundElsewhere(item, gesture) ? $"{target}.ShortcutKeys = {keys};" : $"{target}.ShortcutKeyDisplayString = {Quote(gesture)};");
         this.Hook(item, "Click", target, "Click");
         if (item is not AddedElement)
           this.Items(item, target, "DropDownItems", container);

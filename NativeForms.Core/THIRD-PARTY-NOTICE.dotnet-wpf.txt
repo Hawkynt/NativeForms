@@ -3,6 +3,12 @@ splitter resizes, in which direction, how far, and what becomes of their lengths
 percent tracks give, and the restoring of every track, are additions of this repository.
 https://github.com/dotnet/wpf/blob/4aff730d0aed8d28668f591ca85dd6289b5f23f1/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/GridSplitter.cs
 
+ComponentModel/CommandRouting.cs, CommandBinding.cs, InputBinding.cs, CommandRequery.cs and ApplicationCommands.cs follow
+CommandManager, CommandBinding, CommandHelpers, InputBindingCollection, KeyGesture and ApplicationCommands of dotnet/wpf: where a
+command looks for who answers it, which key or click starts one, and the names, texts and keys of the commands. The requery when the
+application is idle and the keys the controls keep for themselves are additions of this repository.
+https://github.com/dotnet/wpf/tree/main/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Input/Command
+
 The MIT License (MIT)
 
 Copyright (c) .NET Foundation and Contributors

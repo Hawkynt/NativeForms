@@ -49,6 +49,7 @@ public abstract class ButtonBase : OwnerDrawnControl {
     public string? ImageKey;
     public ICommand? Command;
     public object? CommandParameter;
+    public Control? CommandTarget;
     public EventHandler? CommandChanged;
     public EventHandler? CommandParameterChanged;
     public EventHandler? CommandCanExecuteChanged;
@@ -349,7 +350,7 @@ public abstract class ButtonBase : OwnerDrawnControl {
       this.State.Command = value;
       if (value is not null) {
         value.CanExecuteChanged += this.OnCommandGuardChanged;
-        this.Enabled = value.CanExecute(this.CommandParameter);
+        this.Enabled = this.CanRun(value);
       }
 
       this.OnCommandChanged(EventArgs.Empty);
@@ -365,9 +366,25 @@ public abstract class ButtonBase : OwnerDrawnControl {
 
       this.State.CommandParameter = value;
       if (this.Command is { } command)
-        this.Enabled = command.CanExecute(value);
+        this.Enabled = this.CanRun(command);
 
       this.OnCommandParameterChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>
+  /// The control a <see cref="ComponentModel.RoutedCommand"/> in <see cref="Command"/> starts at, such as the text box a button
+  /// copies from; the button itself without one. Other commands do not use it. Changing it re-queries the guard.
+  /// </summary>
+  public Control? CommandTarget {
+    get => _state?.CommandTarget;
+    set {
+      if (ReferenceEquals(this.CommandTarget, value))
+        return;
+
+      this.State.CommandTarget = value;
+      if (this.Command is { } command)
+        this.Enabled = this.CanRun(command);
     }
   }
 
@@ -411,7 +428,7 @@ public abstract class ButtonBase : OwnerDrawnControl {
   /// <summary>The guard's answer may have changed; re-apply it to <see cref="Control.Enabled"/>.</summary>
   private void OnCommandGuardChanged(object? sender, EventArgs e) {
     if (this.Command is { } command)
-      this.Enabled = command.CanExecute(this.CommandParameter);
+      this.Enabled = this.CanRun(command);
 
     this.OnCommandCanExecuteChanged(EventArgs.Empty);
   }
@@ -430,9 +447,11 @@ public abstract class ButtonBase : OwnerDrawnControl {
   /// <param name="e">The click's arguments.</param>
   protected virtual void OnRequestCommandExecute(EventArgs e) {
     var command = this.Command;
-    if (command is not null && command.CanExecute(this.CommandParameter))
-      command.Execute(this.CommandParameter);
+    if (command is not null && this.CanRun(command))
+      ComponentModel.CommandRouting.Execute(command, this.CommandParameter, this.CommandTarget ?? this);
   }
+
+  private bool CanRun(ICommand command) => ComponentModel.CommandRouting.CanExecute(command, this.CommandParameter, this.CommandTarget ?? this);
 
   // --- Check box and radio button members, stored here ---------------------------------------------
 

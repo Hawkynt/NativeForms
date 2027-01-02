@@ -429,12 +429,12 @@ public abstract partial class ToolStripItem {
   /// <summary>The value the <see cref="Command"/> receives in <see cref="System.Windows.Input.ICommand.CanExecute"/>
   /// and <see cref="System.Windows.Input.ICommand.Execute"/>; <see langword="null"/> by default.</summary>
   public object? CommandParameter {
-    get => _settings?.CommandParameter;
+    get => _settings?.CommandParameter is TargetedParameter targeted ? targeted.Parameter : _settings?.CommandParameter;
     set {
       if (Equals(value, this.CommandParameter))
         return;
 
-      this.Settings.CommandParameter = value;
+      this.Settings.CommandParameter = this.CommandTarget is { } target ? new TargetedParameter(value, target) : value;
       this.NotifyOwner();
       this.OnCommandParameterChanged(EventArgs.Empty);
     }

@@ -515,6 +515,9 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       `onError` callback done; full `INotifyDataErrorInfo` + built-in control error visuals
       deliberately out (display is the app's callback)
 - [x] Binding to nested paths via chained typed selectors (`BindingPath.Chain`, re-subscribes on middle-object swap; one-way).
+- [x] Routed commands (`RoutedCommand`, `CommandBinding`, `InputBinding`, `ApplicationCommands`, `CommandRequery`; `RoutedCommandTests`, #485): they
+      go from the focus or a target outwards to the form, text boxes answer the editing ones, keys and clicks start them, and
+      `Enabled` follows on idle without a repaint when nothing changed. No field on `Control`.
 - [x] Binding along a path of any length from the data context, another object or another control, both ways, with the update on each
       change, on validation or on demand (`BindPath`, `PathBindingTests`, #484); `SetDataSource(source, selectFirst)`, and the selection stays on
       its item when an `ObservableCollection<T>` changes.
@@ -6211,7 +6214,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [ ] `MultiBinding`, `PriorityBinding`
   - [ ] `ValidationRules`, `IDataErrorInfo`, `INotifyDataErrorInfo` by `ErrorProvider`
   - [ ] rows of a `DataGrid` and a `GridView`; `CollectionViewSource` and the current item of a collection
-  - [ ] bindings of menu and bar items, and in styles
+  - [ ] bindings of menu and bar items other than commands, and in styles
   - [ ] view models of `CommunityToolkit.Mvvm` with generated properties
+- [x] The commands of WPF (#485), specified in `docs/designer.md` ("WPF commands"), tested by `WpfCommandImportTests`, which compiles and
+      runs the converted window:
+  - [x] `Command`, `CommandParameter` and `CommandTarget` of buttons, menu and bar items: bound, by name, static or from a resource
+  - [x] `KeyBinding` and `MouseBinding` on any element; `InputGestureText` is only shown where the keys are bound elsewhere
+  - [x] `CommandBinding` with `Executed` and `CanExecute`; the code-behind keeps WPF's names for commands, keys and `CommandManager`
+  - [x] what is not converted is reported with line and reason
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.

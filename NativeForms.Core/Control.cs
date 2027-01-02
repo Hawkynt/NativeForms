@@ -799,6 +799,11 @@ public abstract partial class Control : IWin32Window {
       return true;
     }
 
+    if (ComponentModel.CommandRouting.ProcessKey(this, keyData)) {
+      claimedAsInput = false;
+      return true;
+    }
+
     claimedAsInput = this.IsInputKey(keyData);
     return !claimedAsInput && this.ProcessDialogKey(keyData);
   }
@@ -2170,6 +2175,9 @@ public abstract partial class Control : IWin32Window {
   internal const int DoubleClickTime = _DoubleClickMs;
   private const int _DoubleClickSlop = 4;
 
+  /// <summary>How far apart in pixels the presses of a double-click may be.</summary>
+  internal const int DoubleClickSlop = _DoubleClickSlop;
+
   private PointerRelay? _pointer;
 
   /// <summary>Raised whenever the control's size changes — programmatically, by the Anchor/Dock
@@ -2570,6 +2578,7 @@ public abstract partial class Control : IWin32Window {
   /// <see cref="MouseDoubleClick"/>/<see cref="DoubleClick"/>.
   /// </summary>
   internal void RaiseMouseDown(MouseEventArgs e) {
+    ComponentModel.CommandRouting.ProcessClick(this, e);
     if (_pointer is not { } relay)
       return;
 
