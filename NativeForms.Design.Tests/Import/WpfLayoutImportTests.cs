@@ -17,10 +17,10 @@ internal sealed class WpfLayoutImportTests : ImportFixture {
     var document = DesignDocument.Parse(designer);
     Assert.That(document.HasErrors, Is.False);
     var scene = DesignScene.Build(document, ToolkitCatalog.Catalog);
-    return new(designer, scene, result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention).Select(static i => i.Item).ToArray());
+    return new(designer, scene, result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention).Select(static i => i.Item).ToArray(), result.Report.Items.Where(static i => i.Outcome != MigrationOutcome.Mapped).Select(static i => i.Item).ToArray());
   }
 
-  private sealed record View(string Designer, DesignScene Scene, string[] Attention) {
+  private sealed record View(string Designer, DesignScene Scene, string[] Attention, string[] Reported) {
     internal Rectangle this[string name] => this.Scene.BoundsOf(name);
 
     /// <summary>The control's outermost container gets another size, as when the window is resized.</summary>
@@ -302,15 +302,71 @@ internal sealed class WpfLayoutImportTests : ImportFixture {
     }
   }
 
+  private const string ThreeColumns = """<Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="{0}"/><ColumnDefinition/></Grid.ColumnDefinitions>""";
+
+  private static void Move(View view, string name, int by) => Assert.That(((TableLayoutSplitter)view.Scene.Find(name)!).MoveBy(by), Is.True);
+
+  [TestCase("5", "HorizontalAlignment=\"Stretch\"")]
+  [TestCase("Auto", "Width=\"5\" HorizontalAlignment=\"Stretch\"")]
+  [TestCase("Auto", "Width=\"5\" HorizontalAlignment=\"Center\" VerticalAlignment=\"Stretch\"")]
+  [TestCase("Auto", "Width=\"5\" ResizeBehavior=\"PreviousAndNext\"")]
+  public async Task Given_AGridSplitterInItsOwnColumn_When_Moved_Then_TheColumnsBesideItChange(string width, string attributes) {
+    var view = await this.Show($"<Grid>{string.Format(ThreeColumns, width)}<Button x:Name=\"a\"/><GridSplitter x:Name=\"bar\" Grid.Column=\"1\" {attributes}/><Button x:Name=\"b\" Grid.Column=\"2\"/></Grid>", 305);
+    Assert.That((view["a"], view["bar"], view["b"]), Is.EqualTo((new Rectangle(0, 0, 150, 200), new Rectangle(150, 0, 5, 200), new Rectangle(155, 0, 150, 200))));
+    Move(view, "bar", 30);
+    Assert.That((view["a"].Width, view["bar"].Left, view["b"].Width), Is.EqualTo((180, 180, 120)));
+    view.Resize(605, 200);
+    Assert.That((view["a"].Width, view["b"].Width), Is.EqualTo((360, 240)));
+    Assert.That(view.Attention, Is.EqualTo(new[] { "Project" }));
+  }
+
   [Test]
-  public async Task Given_WhatATableCannotDo_Then_ItIsReported() {
+  public async Task Given_AGridSplitterInARow_When_Moved_Then_TheRowsBesideItChange() {
+    var view = await this.Show("""
+      <Grid><Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+        <Button x:Name="a"/><GridSplitter x:Name="bar" Grid.Row="1" Height="6" HorizontalAlignment="Stretch"/><Button x:Name="b" Grid.Row="2"/></Grid>
+      """, 300, 206);
+    Assert.That((view["a"].Height, view["bar"], view["b"].Height), Is.EqualTo((100, new Rectangle(0, 100, 300, 6), 100)));
+    Move(view, "bar", -20);
+    Assert.That((view["a"].Height, view["b"].Height), Is.EqualTo((80, 120)));
+  }
+
+  [Test]
+  public async Task Given_AGridSplitterAtTheEdgeOfAColumnWithContent_Then_BothStayInTheColumnAndItResizesItAndTheNext() {
+    // The splitter of WPF is at the right unless something else is said.
+    var view = await this.Show("""
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="100"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Button x:Name="a" Margin="0,0,5,0"/><GridSplitter x:Name="bar" Width="5"/><Button x:Name="b" Grid.Column="1"/></Grid>
+      """);
+    Assert.That((view["a"], view["bar"], view["b"]), Is.EqualTo((new Rectangle(0, 0, 95, 200), new Rectangle(95, 0, 5, 200), new Rectangle(100, 0, 200, 200))));
+    Move(view, "bar", 40);
+    Assert.That((view["a"].Width, view["bar"].Left, view["b"].Width), Is.EqualTo((135, 135, 160)));
+    Assert.That(view.Attention, Is.EqualTo(new[] { "Project" }));
+  }
+
+  [Test]
+  public async Task Given_WhatAGridSplitterSets_Then_ItIsConverted_And_ItsPreviewIsReported() {
+    var view = await this.Show("""
+      <Grid><GridSplitter x:Name="a" ResizeDirection="Rows" ResizeBehavior="CurrentAndNext" DragIncrement="4" KeyboardIncrement="20" ShowsPreview="True"/>
+        <GridSplitter x:Name="b" Grid.Row="1" Width="200" Height="5" HorizontalAlignment="Stretch"/></Grid>
+      """);
+    var (a, b) = ((TableLayoutSplitter)view.Scene.Find("a")!, (TableLayoutSplitter)view.Scene.Find("b")!);
+    using (Assert.EnterMultipleScope()) {
+      Assert.That((a.ResizeDirection, a.ResizeBehavior, a.DragIncrement, a.KeyboardIncrement), Is.EqualTo((TableResizeDirection.Rows, TableResizeBehavior.CurrentAndNext, 4, 20)));
+      Assert.That(b.ResizeDirection, Is.EqualTo(TableResizeDirection.Rows), "wider than high");
+      Assert.That(view.Reported, Does.Contain("ShowsPreview"));
+    }
+  }
+
+  [Test]
+  public async Task Given_TracksWithLimits_Then_NothingOfThemIsReported() {
     var view = await this.Show("""
       <Grid><Grid.ColumnDefinitions><ColumnDefinition MinWidth="40" SharedSizeGroup="a"/><ColumnDefinition/></Grid.ColumnDefinitions>
         <GridSplitter x:Name="split"/></Grid>
       """);
     using (Assert.EnterMultipleScope()) {
-      Assert.That(view.Attention, Does.Not.Contain("MinWidth").And.Not.Contain("SharedSizeGroup"));
-      Assert.That(view.Scene.Find("split"), Is.TypeOf<Panel>());
+      Assert.That(view.Attention, Is.EqualTo(new[] { "Project" }));
+      Assert.That(view.Scene.Find("split"), Is.TypeOf<TableLayoutSplitter>());
     }
   }
 }

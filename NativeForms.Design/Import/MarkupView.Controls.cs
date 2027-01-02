@@ -108,6 +108,16 @@ internal sealed partial class MarkupView {
     }
   }
 
+  /// <summary>
+  /// The direction of a splitter that stretches across but has a width. It is centred here, which would say columns; WPF goes on
+  /// to its other alignment and its shape. <see langword="null"/> where both say the same.
+  /// </summary>
+  private static string? ResizedDespiteItsSize(ViewElement element)
+    => element.Has("Width") && Written(element, true) == "Stretch" && (Written(element, false) != "Stretch" || element.Number("Width") > element.Number("Height", int.MaxValue)) ? "Rows" : null;
+
+  private static string Written(ViewElement element, bool horizontal)
+    => element.Get(horizontal ? "HorizontalAlignment" : "VerticalAlignment") ?? element.DefaultAlignment(horizontal);
+
   /// <summary>The members and events of one kind of control only.</summary>
   private void Details(ViewElement element, string kind, string type, string target) {
     switch (type) {
@@ -115,6 +125,16 @@ internal sealed partial class MarkupView {
         this.Emit($"{target}.RepeatInterval = {Math.Max(1, element.Number("Interval", 50))};");
         if (element.Number("Delay", int.MinValue) is not int.MinValue and var delay)
           this.Emit($"{target}.RepeatDelay = {Math.Max(0, delay)};");
+        break;
+
+      case "TableLayoutSplitter":
+        if ((element.Get("ResizeDirection") is { } direction and not "Auto" ? direction : ResizedDespiteItsSize(element)) is { } resized)
+          this.Emit($"{target}.ResizeDirection = TableResizeDirection.{resized};");
+        if (element.Get("ResizeBehavior") is { } behavior and not "BasedOnAlignment")
+          this.Emit($"{target}.ResizeBehavior = TableResizeBehavior.{behavior};");
+        foreach (var increment in (string[])["DragIncrement", "KeyboardIncrement"])
+          if (element.Number(increment, int.MinValue) is not int.MinValue and var pixels)
+            this.Emit($"{target}.{increment} = {Math.Max(1, pixels)};");
         break;
 
       case "CheckBox":

@@ -89,7 +89,7 @@ show it with the same text, icon, state and shortcut, and its tooltip names the 
 | Tab | Groups |
 |---|---|
 | Home | Undo, Redo, Delete, alignment and its reference, equal sizing, distribution, horizontal and vertical flips, and 90° layout rotation |
-| Insert | The toolbox's categories in the same order, a button per control; the groups fold into drop-down buttons when the window is too narrow for them, and a library's category of more than 15 controls splits into alphabetical groups (`Gauges A–K`) |
+| Insert | The toolbox's categories in the same order, a button per control; the groups fold into drop-down buttons when the window is too narrow for them, and a library's category of more than 18 controls splits into alphabetical groups (`Gauges A–K`) |
 | Layout | Snap mode and grid size, independent targets and tolerance, tab order and docking |
 | Code | View (Code F7, Design Shift+F7), Files (the designer file, reopen closed Ctrl+Shift+T), the selected component's default event handler |
 | View | Panes (Toolbox, Outline, Properties, Errors), Zoom (in, out, 100%, a level from 25% to 400%), Show (rulers, grid, clear guides), Reset layout, Theme, Accent, Form preview, Form theme (New theme, Edit theme), Accessibility (Vision simulation) |
@@ -2114,6 +2114,7 @@ so the panels of WPF and WinUI become tables (#481), and a converted window foll
 | `UniformGrid` | a table of equal tracks; without `Rows` or `Columns` as many as WPF makes, `FirstColumn` moves the first child |
 | `WrapPanel` | a wrapping `FlowLayoutPanel`, from the left unless `Orientation` says otherwise |
 | `Canvas` | a `Panel`; `Right` and `Bottom` keep their distance to that edge where `Left` or `Top` is not set; `Panel.ZIndex` orders its children |
+| `GridSplitter` | a [`TableLayoutSplitter`](controls/tablelayoutsplitter.md) with `ResizeDirection`, `ResizeBehavior` and the increments, at the right of its cell unless it is aligned; 5 px where it has no size. `ShowsPreview` is left out: the tracks follow the pointer |
 | `Viewbox` | a `Viewbox` with `Stretch` and `StretchDirection`; its child keeps the size it wants |
 | `Border`, `ScrollViewer`, `GroupBox`, a window | the child fills it; the child's margin becomes padding, and a child that is aligned gets a table of one cell |
 
@@ -2125,7 +2126,7 @@ centres it, as in WPF; that is its `Anchor`. `TextBlock` and `Label` fill the ce
 `Hidden` keeps the space it had, by a panel of that size around the control.
 
 A table that has auto-sized tracks lays out as in Windows Forms (`CellLayout = WindowsForms`), so its children have an explicit
-margin. `GridSplitter` (#1188) is not converted; the report has it.
+margin.
 
 ### WPF controls
 

@@ -99,6 +99,7 @@ auto-sized tracks). Tracks beyond the styled ones share the remaining space equa
 
 ## Notes
 
+- **Resizing by the user.** A [`TableLayoutSplitter`](tablelayoutsplitter.md) in a cell drags the columns or rows beside it.
 - **Default size.** A new table layout panel is 200×100, the Windows Forms `DefaultSize` (a panel's).
 - **Placement.** Explicit cell assignments are clamped into the grid and marked first; then children
   without one scan row-major for the next run of free cells their spans fit into. A child no free
@@ -149,7 +150,7 @@ table.Controls.Add(new Button { Text = "Takes no cell", Visible = false });
 | A track without a style | shares the space left | is auto-sized; the last track takes what is left |
 | A child whose `Margin` was never assigned | touches its cell | keeps the margin controls have in Windows Forms: 3 (labels 3 left and right, tool strips and scroll bars none, `MonthCalendar` 9); its `Margin` still reads as zero |
 | A cell past the grid | is clamped into it (`AddColumns` grows) | `AddRows` adds rows for it, `AddColumns` columns |
-| A child pinned to a taken cell | overlaps | moves on to the next free one |
+| A child pinned to a taken cell | overlaps | moves on to the next free one; a `TableLayoutSplitter` stays and lies over the cell |
 | Scaling (`AutoScaleMode`) | leaves the styles alone | scales the absolute tracks with the children |
 
 The rules and the order children are placed and measured in are converted from Windows Forms' layout engine.
