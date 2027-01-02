@@ -338,7 +338,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
           view.Events.Remove(hook);
         }
     MetadataReference[] references = [..WinFormsConverter.Platform.Value, MetadataReference.CreateFromFile(typeof(Control).Assembly.Location)];
-    SyntaxTree[] common = [CSharpSyntaxTree.ParseText(Imports + (hasUsings ? string.Concat(LaterUsings.Select(static n => $" global using {n};")) : "")), CSharpSyntaxTree.ParseText(ViewBindings.WpfTypes), CSharpSyntaxTree.ParseText(WpfCommands.Types), CSharpSyntaxTree.ParseText(WpfCode.Threading)];
+    SyntaxTree[] common = [CSharpSyntaxTree.ParseText(Imports + (hasUsings ? string.Concat(LaterUsings.Select(static n => $" global using {n};")) : "")), CSharpSyntaxTree.ParseText(ViewBindings.WpfTypes), CSharpSyntaxTree.ParseText(WpfCommands.Types)];
     for (;;) {
       token.ThrowIfCancellationRequested();
       var trees = new List<SyntaxTree>(common);
@@ -346,6 +346,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
       if (shared is not null)
         trees.Add(shared);
       var owners = new Dictionary<SyntaxTree, (MarkupView View, bool Designer)>();
+      trees.Add(CSharpSyntaxTree.ParseText(WpfCode.Threading, cancellationToken: token));
       foreach (var view in views) {
         foreach (var designer in new[] { false, true }) {
           var tree = CSharpSyntaxTree.ParseText(designer ? this.Designer(view) : this.Source(view), cancellationToken: token);
