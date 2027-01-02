@@ -52,7 +52,7 @@ public sealed class PieRenderer : ChartRenderer {
         continue;
 
       items.Add(new LegendItem {
-        Text = point.LegendText ?? point.ShownAxisLabel ?? (series.Indexed || chart is null ? (i + 1).ToString(System.Globalization.CultureInfo.CurrentCulture) : chart.XAxisOf(series).FormatValue(point.XValue)),
+        Text = point.LegendText ?? point.ShownAxisLabel ?? Labelled(i) ?? (series.Indexed || chart is null ? (i + 1).ToString(System.Globalization.CultureInfo.CurrentCulture) : chart.XAxisOf(series).FormatValue(point.XValue)),
         Color = SliceColor(series, i),
         SymbolType = LegendSymbolType.Rectangle,
         Visible = series.Visible && !point.Hidden,
@@ -72,6 +72,10 @@ public sealed class PieRenderer : ChartRenderer {
         PointIndex = collected,
         Tag = points[collected],
       });
+
+    // Its data label, if it has one of its own.
+    string? Labelled(int index) => chart is null || points[index].Label is not { Length: > 0 } ? null
+      : chart.FormatLabel(series, index, Math.Abs(points[index].Y) / Math.Max(Total(series), 1e-300));
   }
 
   private static double Total(ChartSeries series) {

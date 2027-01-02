@@ -107,6 +107,12 @@ public class ChartElementCollection<T> : IList<T>, IReadOnlyList<T> where T : Ch
     this.OnChanged();
   }
 
+  /// <summary>Adds an element at the end and returns it.</summary>
+  public T Append(T item) {
+    this.Add(item);
+    return item;
+  }
+
   /// <summary>Adds several elements at the end.</summary>
   public void AddRange(IEnumerable<T> items) {
     ArgumentNullException.ThrowIfNull(items);

@@ -515,7 +515,10 @@ public class ChartLabelStyle : ChartIntervalElement {
   /// <summary>Labels at the values of the axis.</summary>
   public ChartLabelStyle() : base(ChartIntervalType.NotSet) { }
 
-  /// <summary>Whether labels less than half an interval from the ends of the axis are shown.</summary>
+  /// <summary>
+  /// Whether the labels at the ends of the axis are shown. Labels of numbers have ends only where the first stands at the
+  /// start of the axis; dates less than half an interval from an end count as one.
+  /// </summary>
   public bool IsEndLabelVisible {
     get => field;
     set => this.Set(ref field, value);
@@ -680,6 +683,9 @@ internal sealed class AxisLayout {
   /// <summary>Whether the labels are repeated otherwise than the axis, so that its lines and marks are not at the labels.</summary>
   public bool OwnLabels;
 
+  /// <summary>Whether the area has nothing to show and leaves the axis out with all that belongs to it.</summary>
+  public bool Off;
+
   /// <summary>Whether the labels are custom ones.</summary>
   public bool HasCustomLabels;
 
@@ -692,7 +698,7 @@ internal sealed class AxisLayout {
   public void Reset() {
     this.Count = this.Slots = 0;
     this.Segments = null;
-    this.Shown = this.Cut = this.OwnLabels = this.HasCustomLabels = this.Zoomed = false;
+    this.Shown = this.Off = this.Cut = this.OwnLabels = this.HasCustomLabels = this.Zoomed = false;
     this.IntervalType = ChartIntervalType.Number;
     this.ValueType = ChartValueType.Auto;
     this.Bounds = this.TitleBounds = Rectangle.Empty;

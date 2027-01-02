@@ -127,4 +127,25 @@ internal sealed class ChartLastMembersTests {
     _series.Points.AddXY(1, 2, 3);
     Assert.That(new ChartPoint(_series).YValues, Is.EqualTo(new double[2]));
   }
+
+  // #1098: an indexed series of dates counts the days in the format of its axis.
+  [Test]
+  public void Given_PointsWithoutXOfADateSeries_When_TheAxisHasAFormat_Then_ItsLabelsAreDates() {
+    _series.XValueType = ChartValueType.DateTime;
+    Assert.That(_peer.RaisePaint().TextDraws.Select(static t => t.Text), Does.Contain("1").And.Contain("4"));
+    _chart.XAxis.LabelStyle.Format = "yyyy-MM-dd";
+    Assert.That(_peer.RaisePaint().TextDraws.Select(static t => t.Text), Does.Contain("1899-12-31").And.Contain("1900-01-03"));
+  }
+
+  [Test]
+  public void Given_ASliceWithALabel_When_TheLegendIsDrawn_Then_ItIsNamedByIt() {
+    _chart.ChartType = ChartType.Pie;
+    _series.Points[0].Label = "Canada #VALY";
+    (_series.Points[1].Label, _series.Points[1].AxisLabel) = ("38 %", "Spain");
+    (_series.Points[2].Label, _series.Points[2].LegendText) = ("23 %", "Italy");
+    _peer.RaisePaint();
+    var items = new List<LegendItem>();
+    ChartRenderers.Get(ChartType.Pie).GetLegendItems(_series, items);
+    Assert.That(items.Select(static i => i.Text), Is.EqualTo(new[] { "Canada 3", "Spain", "Italy", "4" }));
+  }
 }
