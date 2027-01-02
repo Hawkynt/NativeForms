@@ -88,7 +88,21 @@ internal sealed partial class GtkButtonPeer : GtkControlPeer, IButtonPeer {
   }
 
   /// <inheritdoc />
-  protected override void ApplyText(string text) => NativeMethods.gtk_button_set_label(_widget, GtkLabelPeer.TranslateMnemonics(text));
+  protected override void ApplyText(string text) {
+    NativeMethods.gtk_button_set_label(_widget, GtkLabelPeer.TranslateMnemonics(text));
+    this.EllipsizeCaption();
+  }
+
+  /// <summary>Lets a caption wider than the button end in an ellipsis.</summary>
+  /// <remarks>
+  /// The toolkit's bounds cap the button (<see cref="GtkControlPeer.ClampAllocation"/>), so the caption has to give way
+  /// rather than draw over the neighbouring controls. GTK builds the label anew with every text, image and image
+  /// position, so this follows each of them (#1247).
+  /// </remarks>
+  private void EllipsizeCaption() {
+    if (NativeMethods.LabelIn(_widget) is var caption and not 0)
+      NativeMethods.gtk_label_set_ellipsize(caption, NativeMethods.PANGO_ELLIPSIZE_END);
+  }
 
   /// <inheritdoc />
   public void SetImage(IImage? image, ContentAlignment imageAlign, TextImageRelation relation) {
@@ -105,13 +119,6 @@ internal sealed partial class GtkButtonPeer : GtkControlPeer, IButtonPeer {
   protected override void OnWidgetRealized() {
     NativeMethods.gtk_button_set_use_underline(_widget, 1);
     this.ApplyText(_text);
-    // The toolkit's bounds cap the button (GtkControlPeer.ClampAllocation), so a caption wider
-    // than them has to give way; elide its tail the way GTK itself does rather than let it draw
-    // over the neighbouring controls.
-    var caption = NativeMethods.gtk_bin_get_child(_widget);
-    if (NativeMethods.IsLabel(caption))
-      NativeMethods.gtk_label_set_ellipsize(caption, NativeMethods.PANGO_ELLIPSIZE_END);
-
     var data = this.PinSelf();
     unsafe {
       var callback = OnClickedPointer;
@@ -141,6 +148,7 @@ internal sealed partial class GtkButtonPeer : GtkControlPeer, IButtonPeer {
   private void ApplyImage() {
     if (_image is not { Surface: not 0 } image) {
       NativeMethods.gtk_button_set_image(_widget, 0);
+      this.EllipsizeCaption();
       this.RestoreFontLines();
       return;
     }
@@ -157,6 +165,7 @@ internal sealed partial class GtkButtonPeer : GtkControlPeer, IButtonPeer {
       _ => NativeMethods.GTK_POS_LEFT,
     });
     NativeMethods.gtk_button_set_always_show_image(_widget, 1);
+    this.EllipsizeCaption();
     this.RestoreFontLines();
   }
 
