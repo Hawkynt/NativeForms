@@ -356,7 +356,8 @@ public partial class TableLayoutPanel : Panel, ITableLayoutHost {
         continue;
 
       var slot = this.GetSlot(child);
-      cells += (long)slot.ColumnSpan * slot.RowSpan;
+      if (!this.SharesItsCell(i, children))
+        cells += (long)slot.ColumnSpan * slot.RowSpan;
       if (slot.Column >= 0 && slot.Row >= 0 && ((long)slot.Column + slot.ColumnSpan > columns || (long)slot.Row + slot.RowSpan > rows))
         throw new ArgumentException($"A control lies outside the table: its GrowStyle is FixedSize and it has {columns} × {rows} cells.");
     }
@@ -512,7 +513,8 @@ public partial class TableLayoutPanel : Panel, ITableLayoutHost {
           continue;
 
         var slot = this.GetSlot(this.Controls[i]);
-        cells += slot.ColumnSpan * Math.Min(slot.RowSpan, rows);
+        if (!this.SharesItsCell(i, children))
+          cells += slot.ColumnSpan * Math.Min(slot.RowSpan, rows);
         widest = Math.Max(widest, slot.Column >= 0 && slot.Row >= 0 ? slot.Column + slot.ColumnSpan : slot.ColumnSpan);
       }
 

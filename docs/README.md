@@ -134,6 +134,7 @@ clock faces) keeps the committed file.
 | `StatusStrip` | owner-drawn | [statusstrip.md](controls/statusstrip.md) |
 | `TabControl` / `TabPage` | owner-drawn | [tabcontrol.md](controls/tabcontrol.md) |
 | `TableLayoutPanel` | owner-drawn layout | [tablelayoutpanel.md](controls/tablelayoutpanel.md) |
+| `TableLayoutSplitter` | owner-drawn | [tablelayoutsplitter.md](controls/tablelayoutsplitter.md) |
 | `TextBox` | native | [textbox.md](controls/textbox.md) |
 | `TimePicker` | owner-drawn + popup clock | [timepicker.md](controls/timepicker.md) |
 | `Timer` | — | [timer.md](controls/timer.md) |

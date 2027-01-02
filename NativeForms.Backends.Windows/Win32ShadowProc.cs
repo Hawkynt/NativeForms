@@ -34,6 +34,12 @@ internal static unsafe partial class Win32ShadowProc {
         0);
   }
 
+  /// <summary>Lets the window draw itself again.</summary>
+  public static void Uninstall(nint handle) {
+    Forget(handle);
+    NativeMethods.RemoveWindowSubclass(handle, ShadowProcPointer, _SubclassId);
+  }
+
   /// <summary>Forgets a shadow whose window is going away.</summary>
   public static void Forget(nint handle) => _shadows.TryRemove(handle, out _);
 
@@ -51,6 +57,9 @@ internal static unsafe partial class Win32ShadowProc {
         // drawing is exactly what leaves the canvas's own paint visible.
         NativeMethods.ValidateRect(hwnd, 0);
         return 0;
+
+      case NativeMethods.WM_PRINTCLIENT:
+        return 0; // nor into a picture of the window
 
       default:
         return NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);

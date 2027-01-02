@@ -20,6 +20,9 @@ internal abstract class ViewElement(string kind, int line) {
   /// <summary>The literal value of a member; <see langword="null"/> when it is not set or not a literal.</summary>
   internal abstract string? Get(string name);
 
+  /// <summary>Where it goes along an axis when neither it nor its style says so.</summary>
+  internal virtual string DefaultAlignment(bool horizontal) => "Stretch";
+
   /// <summary>The literal value of a member when <paramref name="accept"/> accepts it; leaves rejected values unread so they stay in the report.</summary>
   internal virtual string? GetIf(string name, Func<string, bool> accept) => this.Get(name) is { } value && accept(value) ? value : null;
 
@@ -113,6 +116,10 @@ internal sealed class XamlViewElement : ViewElement {
     _style = resources.Style(node, document, _scope);
     this.Cell = (this.Number("Grid.Row"), this.Number("Grid.Column"), this.Number("Grid.RowSpan", 1), this.Number("Grid.ColumnSpan", 1));
   }
+
+  /// <remarks>Only WPF's own splitter starts at the right; the one of the Community Toolkit for WinUI stretches.</remarks>
+  internal override string DefaultAlignment(bool horizontal)
+    => horizontal && this.Kind == "GridSplitter" && _document.Dialect == XamlDialect.Wpf ? "Right" : base.DefaultAlignment(horizontal);
 
   private XamlMember? Find(string name) => name.IndexOf('.') is > 0 and var dot ? _node.Attached(name[..dot], name[(dot + 1)..]) : name switch {
     "Name" => _node.Directive(name) ?? _node[name],

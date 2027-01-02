@@ -1426,6 +1426,14 @@ public interface IGroupBoxPeer : IContainerPeer {
 #else
   void SetFrameTop(int pixels);
 #endif
+
+  /// <summary>Whether the widget draws frame and caption. One that cannot draw them in the application's theme answers
+  /// <see langword="false"/> while there is one, and the control paints them on the peer's surface.</summary>
+#if SUPPORTS_DEFAULT_INTERFACE_METHODS
+  bool DrawsFrame => true;
+#else
+  bool DrawsFrame { get; }
+#endif
 }
 
 

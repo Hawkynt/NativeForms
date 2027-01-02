@@ -330,6 +330,12 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
         open list, editors, lists, group boxes, sliders, bars and links, whatever the desktop's theme draws; for
         `Application.Theme` and `ThemeOverride`, at run time too, and a control's own colours win. The desktop's settings and
         GTK's own dialogs stay as they are. `GtkWidgetThemeTests`, `NativeThemeColorTests`
+  - [ ] Win32 buttons wear the application's theme (#1208): the face and caption of a native push button, check box, radio
+        button and group box are drawn in the theme's colours, as their painted twins are, for `Application.Theme` and
+        `ThemeOverride`, at run time too; without a theme of the application the visual style draws them as before. The
+        windows stay the stock ones (input, screen readers) and no setting of the desktop is touched. The arrow of a combo
+        box and the scroll bars of editors and lists keep the desktop's look. `Win32WidgetThemeTests`, `WidgetFaceTests`.
+        Open: a picture on Windows of every native widget under `DarkTheme` (seen under Wine so far)
 - [x] Reduced motion: `SystemInformation.ClientAreaAnimation` (Win32 `SPI_GETCLIENTAREAANIMATION`, GTK
       `gtk-enable-animations`, macOS `accessibilityDisplayShouldReduceMotion`) via the default-implemented
       `IPlatformBackend.ClientAreaAnimation`; true when unknown or before any backend is registered (#84)
@@ -1026,6 +1032,11 @@ strategy (may differ per platform; note exceptions inline).
       resizes that sibling within `MinSize`/`MinExtra`, `SplitPosition`, `SplitterMoving`/`SplitterMoved`
       (`SplitterEventArgs`, `SplitX`/`SplitY` changeable while moving), Escape cancels a drag, arrow keys after
       a click, the thickness kept across a dock change; WinForms' `Splitter` imports as it is (#454)
+- [x] `TableLayoutSplitter` (owner) — a bar in a cell of a `TableLayoutPanel` that drags the columns or rows beside it
+      (#1188, WPF's `GridSplitter`): percent tracks share anew and keep that ratio on a resize, other tracks change by the
+      distance; `ResizeDirection`, `ResizeBehavior`, `DragIncrement`, `KeyboardIncrement`, `SplitterMoved`; track limits
+      hold, Escape restores, the arrow keys move it; at the edge of a cell it lies over the content
+      (`TableLayoutSplitterTests`, both `CellLayout`s)
 - [x] `DockPanel` / `DockContent` (owner) — Visual-Studio-style docking manager: a lazy layout tree of
       splitter regions whose leaves are tab groups, a central document well, panes docked to any edge
       (tabbed + splittered), `Floating` panes in real top-level windows (secondary windows no longer
@@ -3527,7 +3538,9 @@ keeps every line; it lives in a package of its own, so nobody else pays for it, 
       LGPL-3.0-or-later expression, and a `.snupkg` of portable symbols; each is versioned
       MAJOR.MINOR.PATCH from its own csproj with `version.pl --stamp` appending the commit count of
       that project's own folder, so an untouched package composes the version it already published
-      and `--skip-duplicate` leaves it alone. `release.yml` (manual dispatch only) publishes them to
+      and `--skip-duplicate` leaves it alone. The designer package carries the importer, the toolkit and the
+      backends, so its version is declared in `Directory.Build.props` and counts the commits of the whole
+      repository (#1185, `PackageVersionTests`). `release.yml` (manual dispatch only) publishes them to
       nuget.org with a Trusted Publishing OIDC key, falling back to a stored token, and fails the
       release if a pushed package never becomes available. Demo, tests, benchmarks, trim probe and
       the generator itself are `IsPackable=false` and produce nothing.
@@ -3637,6 +3650,7 @@ same commit. `—` = not applicable.
 | `TabControl` / `TabPage`                                                         | ✔     | ✔    | [controls/tabcontrol.md](controls/tabcontrol.md)                                                     |
 | `SplitContainer`                                                                 | ✔     | ✔    | [controls/splitcontainer.md](controls/splitcontainer.md)                                             |
 | `Splitter` (docked bar resizing its docked neighbour)                            | ✔     | ✔    | [controls/splitter.md](controls/splitter.md)                                                         |
+| `TableLayoutSplitter` (bar between the tracks of a table)                        | ✔     | ✔    | [controls/tablelayoutsplitter.md](controls/tablelayoutsplitter.md)                                   |
 | `Expander`                                                                       | ✔     | ✔    | [controls/expander.md](controls/expander.md)                                                         |
 | `Accordion` / `AccordionPane`                                                    | ✔     | ✔    | [controls/accordion.md](controls/accordion.md)                                                       |
 | `Ribbon` (tabs, groups, items + fields, group/tab flyouts, minimize-to-strip)    | ✔     | ✔    | [controls/ribbon.md](controls/ribbon.md)                                                             |
@@ -5648,7 +5662,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Converted projects reference the toolkit packages released with the importer (#1185): the build compiles in the versions
       `version.pl` stamped into the ten package projects, and WinForms and markup imports reference exactly those. A build
       from a checkout references the last released set and reports a package that nuget.org does not have;
-      `ProjectImportOptions.PackageVersion` wins over both (`ToolkitPackagesTests`).
+      `ProjectImportOptions.PackageVersion` wins over both (`ToolkitPackagesTests`). A test run by hand after a release
+      compares that set with the newest versions on nuget.org (`TestCategory=NuGet`).
 - [ ] A CI job checks the released set against nuget.org: every package exists, and the converted fixtures compile against it (#1185).
 - [x] Converted executables get an application manifest (#602): a project that names none and has no
       `app.manifest` gets one with the Common-Controls 6.0 dependency, per-monitor v2 DPI awareness and the
@@ -6162,7 +6177,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `WrapPanel` runs from the left; `Canvas.Right` and `Canvas.Bottom` keep their distance, `Panel.ZIndex` orders a `Canvas`
   - [x] `Grid.ShowGridLines`, the line of a `Border` and the bars of a `ScrollViewer`
   - [x] least and greatest sizes of tracks and `SharedSizeGroup` on `TableLayoutPanel` (`MinimumSize`, `MaximumSize`, `SharedSizeGroup`, `Control.IsSharedSizeScope`, #1187)
-  - [ ] `GridSplitter`, a splitter between the tracks of a table (#1188)
+  - [x] `GridSplitter`, a splitter between the tracks of a table (`TableLayoutSplitter`, #1188)
   - [x] `Viewbox`, a panel that scales its content (#1189)
 - [x] The controls of WPF (#482), specified in `docs/designer.md` ("WPF controls"), tested by `WpfControlImportTests`:
   - [x] `Menu`, `ContextMenu`, `ToolBar` and `StatusBar` with their items, access keys, shortcuts and handlers
