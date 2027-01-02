@@ -62,16 +62,17 @@ internal sealed partial class ProjectConversion {
     Directory.CreateDirectory(folder);
     var hasUsings = _xml.Descendants("ImplicitUsings").Any(static e => e.Value.Trim().ToLowerInvariant() is "enable" or "true");
     var code = new ViewCode(_root, _report, bindings, hasUsings, constants);
+    code.Find(views, files.Where(static f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).Select(f => Path.GetRelativePath(_root, f)));
     foreach (var view in views) {
       view.AddPageLinks(views);
       code.Read(view);
     }
     foreach (var file in files.Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))) {
       var relative = Path.GetRelativePath(_root, file);
-      if (views.Any(v => ProjectImporter.Paths.Equals(v.Path + ".cs", relative)))
-        continue;
-      code.AddHelper(relative);
+      if (!code.IsCodeBehind(relative))
+        code.AddHelper(relative);
     }
+    code.AddNeighbours();
     code.Check(views, token);
     foreach (var view in views) {
       var designer = view.ClassName + ".Designer.cs";
@@ -80,6 +81,8 @@ internal sealed partial class ProjectConversion {
       Write(designer, code.Designer(view), hand);
       forms.Add(Path.GetRelativePath(_root, Path.Combine(folder, designer)));
     }
+    foreach (var (file, source) in code.NeighbourSources())
+      Write(FreeName(ViewName().Replace(Path.GetFileNameWithoutExtension(file), "")), source);
     if (bindings.SharedSource is { } shared)
       Write(ViewBindings.SharedClass + ".cs", shared);
     if (code.NeedsWpfTypes)
@@ -118,6 +121,13 @@ internal sealed partial class ProjectConversion {
     new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk"), _properties, _items).Save(_path);
     return true;
 
+    string FreeName(string name) {
+      var free = name + ".Types.cs";
+      for (var i = 2; File.Exists(Path.Combine(folder, free)); ++i)
+        free = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{name}.Types{i}.cs");
+      return free;
+    }
+
     void Write(string file, string source, string? parent = null) {
       var path = Path.Combine(folder, file);
       using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
@@ -127,6 +137,10 @@ internal sealed partial class ProjectConversion {
         parent is null ? null : new XElement("DependentUpon", parent)));
     }
   }
+
+  /// <summary>The <c>.xaml</c> in the name of a code file.</summary>
+  [GeneratedRegex(@"\.xaml$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+  private static partial Regex ViewName();
 
   /// <summary>Reads the resources of the application, and gives access to the dictionaries of the project.</summary>
   private XamlResources ReadResources(string[] files, XamlDialect dialect) {
@@ -204,8 +218,13 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
   internal readonly Dictionary<string, string> Helpers = new(ProjectImporter.Paths);
 
   internal void Read(MarkupView view) {
-    var members = _members[view] = [];
-    var file = view.Path + ".cs";
+    _members[view] = [];
+    foreach (var file in _files[view])
+      this.Read(view, file);
+  }
+
+  private void Read(MarkupView view, string file) {
+    var members = _members[view];
     var path = Path.Combine(root, file);
     if (!File.Exists(path))
       return;
@@ -216,12 +235,15 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
       "Original code retained. Review constructors, imports, inheritance and lifecycle calls in the converted class."));
     if (type is null)
       return;
-    foreach (var member in type.Members) {
+    var types = PartsOf(view, classes, type);
+    this.NoteNotifier(view, types);
+    _taken[file] = [.. _taken.GetValueOrDefault(file, []), .. types.Select(static t => t.Span)];
+    foreach (var member in types.SelectMany(static t => t.Members)) {
       var line = member.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
       var name = member switch {
         MethodDeclarationSyntax m => m.Identifier.ValueText,
         // A view that is its own view model tells its bindings what changed.
-        EventFieldDeclarationSyntax { Declaration.Variables: [{ Identifier.ValueText: _notifies }] } when type.BaseList?.Types.Any(static b => b.Type.ToString().Split('.')[^1] == "INotifyPropertyChanged") == true => _notifies,
+        EventFieldDeclarationSyntax { Declaration.Variables: [{ Identifier.ValueText: _notifies }] } when _notifying.Contains(view) => _notifies,
         _ => member.Kind().ToString(),
       };
       if (name != _notifies && member is not (MethodDeclarationSyntax or FieldDeclarationSyntax or PropertyDeclarationSyntax or ConstructorDeclarationSyntax)
@@ -302,7 +324,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
       }
       if (constants.Any)
         trees.Add(CSharpSyntaxTree.ParseText(this.Constants(), cancellationToken: token));
-      trees.AddRange(this.Helpers.Select(h => CSharpSyntaxTree.ParseText(h.Value, path: h.Key, cancellationToken: token)));
+      trees.AddRange(this.Helpers.Concat(this.Neighbours).Select(h => CSharpSyntaxTree.ParseText(h.Value, path: h.Key, cancellationToken: token)));
       var compilation = CSharpCompilation.Create("ViewConversion", trees, references, new(OutputKind.DynamicallyLinkedLibrary));
       if (this.FindShadows(views, compilation))
         continue; // the designer code is another one now
@@ -312,6 +334,11 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
         var tree = group.Key;
         if (this.Helpers.Remove(tree.FilePath)) {
           this.Attention(tree.FilePath, group.First().Location.GetLineSpan().StartLinePosition.Line + 1, "Source", group.First().GetMessage());
+          changed = true;
+          continue;
+        }
+        if (this.Neighbours.ContainsKey(tree.FilePath)) {
+          this.DropNeighbours(tree, [.. group]);
           changed = true;
           continue;
         }
@@ -378,7 +405,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
       foreach (var bound in view.BindingStatements)
         if (bound.Result is { } result)
           view.Record(bound.Line, bound.Item, $"{bound.Source} → {result}", MigrationOutcome.Mapped);
-    this.NeedsWpfTypes = this.Helpers.Values.Any(static h => h.Contains("System.Windows", StringComparison.Ordinal))
+    this.NeedsWpfTypes = this.Helpers.Values.Concat(this.Neighbours.Values).Any(static h => h.Contains("System.Windows", StringComparison.Ordinal))
       || views.Exists(static v => v.BindingStatements.Exists(static b => b.Code.Contains("System.Windows.", StringComparison.Ordinal)));
   }
 

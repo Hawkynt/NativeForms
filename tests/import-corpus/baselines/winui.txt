@@ -21,7 +21,6 @@ MainPage.xaml.cs | NavView_ItemInvoked | NeedsAttention | 1
 MainPage.xaml.cs | NavView_Loaded | NeedsAttention | 1
 MainPage.xaml.cs | NavView_Navigate | NeedsAttention | 1
 MainPage.xaml.cs | NotifyUser | NeedsAttention | 1
-MainPage.xaml.cs | PropertyDeclaration | NeedsAttention | 1
 MainPage.xaml.cs | UpdateStatus | NeedsAttention | 1
 MainWindow.xaml | Navigation | Fallback | 1
 MainWindow.xaml | Window | Adjusted | 1
@@ -110,8 +109,8 @@ S3_RebootTypeDetection.xaml | tableLayoutPanel3 | Mapped | 1
 S3_RebootTypeDetection.xaml.cs | Code-behind | Adjusted | 1
 S3_RebootTypeDetection.xaml.cs | ConstructorDeclaration | NeedsAttention | 1
 S3_RebootTypeDetection.xaml.cs | restart_Click | NeedsAttention | 1
-S3_RebootTypeDetection.xaml.cs | setRestartTypeText | NeedsAttention | 1
-SampleConfiguration.cs | Source | NeedsAttention | 1
+SampleConfiguration.cs | Code-behind | Adjusted | 1
+SampleConfiguration.cs | SampleConfig | NeedsAttention | 1
 SettingsPage.xaml | Checked | NeedsAttention | 3
 SettingsPage.xaml | Grid | NeedsAttention | 1
 SettingsPage.xaml | Page | Adjusted | 1

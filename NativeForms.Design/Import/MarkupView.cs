@@ -36,6 +36,9 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
 
   /// <summary>The entry that says why the file could not be read.</summary>
   internal MigrationItem? Unreadable { get; private set; }
+
+  /// <summary>The class <c>x:Class</c> names, with its namespace; <see langword="null"/> where the view names none.</summary>
+  internal string? CodeClass { get; private set; }
   internal string ClassName { get; private set; } = "";
   internal string Namespace { get; private set; } = "";
   internal bool UserControl { get; private set; }
@@ -83,6 +86,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     if (root is null)
       return false;
 
+    this.CodeClass = this.Web ? null : root.Get("Class");
     var parts = root.Get("Class")?.Split('.');
     this.Namespace = string.Join('.', (parts is { Length: > 1 } && parts.All(CodeNames.IsValid) ? parts[..^1] : defaultNamespace.Split('.')).Select(CodeNames.Escape));
     var name = parts?.Last() ?? System.IO.Path.GetFileNameWithoutExtension(path);
