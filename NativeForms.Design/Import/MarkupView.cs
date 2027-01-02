@@ -27,6 +27,9 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
   private readonly MigrationReport _model = new();
   private bool _hasApart;
   private string? _hostedPage;
+
+  /// <summary>The root of a view that is a panel or a control; the user control has it as its only child.</summary>
+  private ViewElement? _rootPanel;
   private XamlResources? _own;
   internal bool IsWpf { get; private set; }
   /// <summary>Whether it is a dictionary of resources, and at which line.</summary>
@@ -96,14 +99,18 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     for (var i = 2; !used.Add(this.ClassName); ++i)
       this.ClassName = name + i.ToString(CultureInfo.InvariantCulture);
     _names.Add(this.ClassName);
-    this.UserControl = root.Kind is "ContentView" or "UserControl" || path.EndsWith(".ascx", StringComparison.OrdinalIgnoreCase);
-    this.Record(root.Line, root.Kind, $"Converted to {this.Namespace}.{this.ClassName}. Review sizing and platform-specific behavior.", MigrationOutcome.Adjusted);
+    this.UserControl = _rootPanel is not null || root.Kind is "ContentView" or "UserControl" || path.EndsWith(".ascx", StringComparison.OrdinalIgnoreCase);
+    this.Record(root.Line, root.Kind, $"Converted to {this.Namespace}.{this.ClassName}{(_rootPanel is null ? "" : $", a user control with the {root.Kind} in it")}. Review sizing and platform-specific behavior.", MigrationOutcome.Adjusted);
     var width = Math.Max(160, root.Number("Width", root.Number("WidthRequest", 720)));
     var height = Math.Max(100, root.Number("Height", root.Number("HeightRequest", 520)));
+    if (_rootPanel?.Spacing("Margin") is { } around)
+      (width, height) = (width + (int)Math.Round(around.Left + around.Right), height + (int)Math.Round(around.Top + around.Bottom));
     this.Emit($"this.{(this.UserControl ? "Size" : "ClientSize")} = new Size({this.Length(root, width, "Width", "WidthRequest")}, {this.Length(root, height, "Height", "HeightRequest")});");
     this.Emit($"this.Text = {(root.Get("Title") is { } title ? this.Words(root, title, title, "Title") : Quote(name))};");
-    _converted.Add(root);
     this.Bind(root, "Form", "this", null);
+    if (_rootPanel is not null)
+      root = new AddedElement("UserControl", root.Line, root);
+    _converted.Add(root);
     this.Paint(root, "this", "Form", "");
     if (root.Get("Grid.IsSharedSizeScope") == "True")
       this.Emit("this.IsSharedSizeScope = true;");
@@ -117,7 +124,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     this.EmitPopups();
     this.EmitLabelled();
     if (this.IsWpf)
-      this.Hook(root, "Loaded", "this", "Load");
+      this.Hook(_rootPanel ?? root, "Loaded", "this", "Load");
     foreach (var element in _converted)
       element.Review(this);
     foreach (var item in _model.Items)
@@ -176,18 +183,27 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       this.Dictionary = dictionary.Position.Line;
       return null;
     }
-    if (document.Root is { } root && !isView) {
+    var isPanel = !isView && document.Root is { } panel && panel.Directive("Class") is not null && IsShown(document.Dialect.Find(panel.Type));
+    if (document.Root is { } root && !isView && !isPanel) {
       this.Record(root.Position.Line, root.Type.Name, "Kept as original markup. Review application startup, resources and navigation separately.");
       return null;
     }
 
-    if (document.Root is not null)
-      return new(document, document.Root, _own = resources ?? new(static _ => null, "", "", report, document.Dialect), _own.Application);
+    if (document.Root is not null) {
+      var view = new XamlViewElement(document, document.Root, _own = resources ?? new(static _ => null, "", "", report, document.Dialect), _own.Application);
+      if (isPanel)
+        _rootPanel = view;
+      return view;
+    }
 
     this.Unreadable = _model.Items[0];
     report.Add(this.Unreadable);
     return null;
   }
+
+  /// <summary>Whether it is a panel or a control, which a view can have as its root instead of a window, a page or a user control.</summary>
+  private static bool IsShown(XamlTypeInfo? type)
+    => type?.Bases.Any(static b => b.Name is "UIElement" or "View") == true && !type.Bases.Any(static b => b.Name is "Page" or "Window");
 
   /// <summary>Says once per view that it has design-time members.</summary>
   internal void ReportApart(int line) {

@@ -6214,6 +6214,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] the report has each setter, trigger and resource that is not converted once, and what became of the styles
   - [x] a named resource stays one place to edit (#1192): a constant in `AppResources`, which elements and styles refer to, one
         constant to another where a brush takes its colour from a resource; the report has each that is written out as well
+- [x] Views of WPF with a panel or a control as their root become user controls; a WPF project without views is left as it was and
+      reported with the files that use WPF (#1253), specified in `docs/designer.md` ("Opening WPF, WinUI, MAUI and WebForms views"),
+      tested by `WpfRootImportTests`.
 - [x] The texts of WPF (#489), specified in `docs/designer.md` ("WPF texts"), tested by `WpfTextImportTests`:
   - [x] inlines: one format is the font and colour of a `Label`, several are a read-only `RichTextBox`
   - [x] `Hyperlink` as a link of a `LinkLabel` with its address; its handler gets the address of the link, a web address without one opens
