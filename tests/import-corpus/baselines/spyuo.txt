@@ -405,7 +405,6 @@ Exe/Display.Designer.cs | this.sfdSaveVendor.Title | Mapped | 1
 Exe/Display.cs | Application.Run | Adjusted | 1
 Exe/Display.cs | BeginInvoke | Adjusted | 1
 Exe/Display.cs | CS0103 | NeedsAttention | 1
-Exe/Display.cs | CS0246 | NeedsAttention | 19
 Exe/Display.cs | Display | Adjusted | 1
 Exe/Display.cs | ListViewItem.SubItems | Adjusted | 1
 Exe/Display.cs | System.Windows.Forms | Adjusted | 1
@@ -977,10 +976,9 @@ Exe/PacketDetails.Designer.cs | this.tbType.ReadOnly | Mapped | 1
 Exe/PacketDetails.Designer.cs | this.tbType.Size | Mapped | 1
 Exe/PacketDetails.Designer.cs | this.tbType.TabIndex | Mapped | 1
 Exe/PacketDetails.Designer.cs | this.tbType.Text | Mapped | 1
-Exe/PacketDetails.cs | CS0246 | NeedsAttention | 3
 Exe/PacketDetails.cs | PacketDetails | Adjusted | 1
 Exe/PacketDetails.cs | System.Windows.Forms | Adjusted | 1
-Exe/PacketListViewItem.cs | PacketListViewItem | NeedsAttention | 1
+Exe/PacketListViewItem.cs | ListViewItem.SubItems | Adjusted | 9
 Exe/PacketListViewItem.cs | System.Windows.Forms | Adjusted | 1
 Exe/PacketPump.cs | BeginInvoke | Adjusted | 2
 Exe/PacketPump.cs | System.Windows.Forms | Adjusted | 1

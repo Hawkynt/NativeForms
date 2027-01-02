@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.Charting`
 
-[`AnnotationPathPoint`](#annotationpathpoint) · [`ArrowAnnotation`](#arrowannotation) · [`Border3DAnnotation`](#border3dannotation) · [`CalloutAnnotation`](#calloutannotation) · [`Chart`](#chart) · [`ChartAlignment`](#chartalignment) · [`ChartAnimationStyle`](#chartanimationstyle) · [`ChartAnnotation`](#chartannotation) · [`ChartAnnotationGroup`](#chartannotationgroup) · [`ChartAnnotationPositionChangingEventArgs`](#chartannotationpositionchangingeventargs) · [`ChartArea`](#chartarea) · [`ChartArea3DStyle`](#chartarea3dstyle) · [`ChartAreaAlignmentOrientations`](#chartareaalignmentorientations) · [`ChartAreaAlignmentStyles`](#chartareaalignmentstyles) · [`ChartAreaCollection`](#chartareacollection) · [`ChartArrowAnnotationStyle`](#chartarrowannotationstyle) · [`ChartAxis`](#chartaxis) · [`ChartAxisArrowStyle`](#chartaxisarrowstyle) · [`ChartAxisEnabled`](#chartaxisenabled) · [`ChartAxisName`](#chartaxisname) · [`ChartAxisType`](#chartaxistype) · [`ChartBarDrawingStyle`](#chartbardrawingstyle) · [`ChartBorderSkin`](#chartborderskin) · [`ChartBorderSkinStyle`](#chartborderskinstyle) · [`ChartBreakLineStyle`](#chartbreaklinestyle) · [`ChartCalloutStyle`](#chartcalloutstyle) · [`ChartCell`](#chartcell) · [`ChartColorPalette`](#chartcolorpalette) · [`ChartCursor`](#chartcursor) · [`ChartCursorEventArgs`](#chartcursoreventargs) · [`ChartCustomLabel`](#chartcustomlabel) · [`ChartCustomLabelCollection`](#chartcustomlabelcollection) · [`ChartDataLabelPosition`](#chartdatalabelposition) · [`ChartDocking`](#chartdocking) · [`ChartElement`](#chartelement) · [`ChartElementCollection<T>`](#chartelementcollectiont) · [`ChartElementPosition`](#chartelementposition) · [`ChartGradientStyle`](#chartgradientstyle) · [`ChartGraphics`](#chartgraphics) · [`ChartGrid`](#chartgrid) · [`ChartGridTickTypes`](#chartgridticktypes) · [`ChartHatchStyle`](#charthatchstyle) · [`ChartHitTestElement`](#charthittestelement) · [`ChartHitTestResult`](#charthittestresult) · [`ChartImageAlignmentStyle`](#chartimagealignmentstyle) · [`ChartImageFormat`](#chartimageformat) · [`ChartImageWrapMode`](#chartimagewrapmode) · [`ChartIntervalAutoMode`](#chartintervalautomode) · [`ChartIntervalElement`](#chartintervalelement) · [`ChartIntervalType`](#chartintervaltype) · [`ChartLabelAlignmentStyles`](#chartlabelalignmentstyles) · [`ChartLabelAutoFitStyles`](#chartlabelautofitstyles) · [`ChartLabelCalloutStyle`](#chartlabelcalloutstyle) · [`ChartLabelMarkStyle`](#chartlabelmarkstyle) · [`ChartLabelOutsidePlotAreaStyle`](#chartlabeloutsideplotareastyle) · [`ChartLabelPlacement`](#chartlabelplacement) · [`ChartLabelStyle`](#chartlabelstyle) · [`ChartLegend`](#chartlegend) · [`ChartLegendCollection`](#chartlegendcollection) · [`ChartLegendItemEventArgs`](#chartlegenditemeventargs) · [`ChartLightStyle`](#chartlightstyle) · [`ChartLineCapStyle`](#chartlinecapstyle) · [`ChartLineStyle`](#chartlinestyle) · [`ChartLink`](#chartlink) · [`ChartMarkerStyle`](#chartmarkerstyle) · [`ChartNamedElement`](#chartnamedelement) · [`ChartNamedElementCollection<T>`](#chartnamedelementcollectiont) · [`ChartNode`](#chartnode) · [`ChartOrientation`](#chartorientation) · [`ChartPaintEventArgs`](#chartpainteventargs) · [`ChartPieDrawingStyle`](#chartpiedrawingstyle) · [`ChartPieLabelStyle`](#chartpielabelstyle) · [`ChartPoint`](#chartpoint) · [`ChartPointCollection`](#chartpointcollection) · [`ChartPointEventArgs`](#chartpointeventargs) · [`ChartPrinting`](#chartprinting) · [`ChartRadarDrawingStyle`](#chartradardrawingstyle) · [`ChartRenderContext`](#chartrendercontext) · [`ChartRenderer`](#chartrenderer) · [`ChartRenderers`](#chartrenderers) · [`ChartScaleBreakStyle`](#chartscalebreakstyle) · [`ChartScaleType`](#chartscaletype) · [`ChartScaleView`](#chartscaleview) · [`ChartScrollBar`](#chartscrollbar) · [`ChartScrollBarButtons`](#chartscrollbarbuttons) · [`ChartScrollBarEventArgs`](#chartscrollbareventargs) · [`ChartScrollBarPart`](#chartscrollbarpart) · [`ChartScrollType`](#chartscrolltype) · [`ChartSelectionEventArgs`](#chartselectioneventargs) · [`ChartSelectionMode`](#chartselectionmode) · [`ChartSeries`](#chartseries) · [`ChartSeriesCollection`](#chartseriescollection) · [`ChartSeriesOptions`](#chartseriesoptions) · [`ChartSeriesView`](#chartseriesview) · [`ChartShapes`](#chartshapes) · [`ChartSmartLabelStyle`](#chartsmartlabelstyle) · [`ChartStartFromZero`](#chartstartfromzero) · [`ChartStatistics`](#chartstatistics) · [`ChartStripLine`](#chartstripline) · [`ChartStripLineCollection`](#chartstriplinecollection) · [`ChartSurfaceElement`](#chartsurfaceelement) · [`ChartTextOrientation`](#charttextorientation) · [`ChartTextStyle`](#charttextstyle) · [`ChartTickMark`](#charttickmark) · [`ChartTickMarkStyle`](#charttickmarkstyle) · [`ChartTitle`](#charttitle) · [`ChartTitleCollection`](#charttitlecollection) · [`ChartToolTipEventArgs`](#charttooltipeventargs) · [`ChartTotal`](#charttotal) · [`ChartType`](#charttype) · [`ChartValueType`](#chartvaluetype) · [`ChartViewEventArgs`](#chartvieweventargs) · [`ChartZoomEventArgs`](#chartzoomeventargs) · [`EllipseAnnotation`](#ellipseannotation) · [`GanttTask`](#gantttask) · [`HorizontalLineAnnotation`](#horizontallineannotation) · [`ImageAnnotation`](#imageannotation) · [`LegendCell`](#legendcell) · [`LegendCellCollection`](#legendcellcollection) · [`LegendCellColumn`](#legendcellcolumn) · [`LegendCellColumnCollection`](#legendcellcolumncollection) · [`LegendCellColumnType`](#legendcellcolumntype) · [`LegendCellElement`](#legendcellelement) · [`LegendCellType`](#legendcelltype) · [`LegendItem`](#legenditem) · [`LegendItemCollection`](#legenditemcollection) · [`LegendItemOrder`](#legenditemorder) · [`LegendMargins`](#legendmargins) · [`LegendSeparatorStyle`](#legendseparatorstyle) · [`LegendStyle`](#legendstyle) · [`LegendSymbolType`](#legendsymboltype) · [`LegendTableStyle`](#legendtablestyle) · [`LineAnnotation`](#lineannotation) · [`MapRegion`](#mapregion) · [`NamedImage`](#namedimage) · [`NamedImageCollection`](#namedimagecollection) · [`PolygonAnnotation`](#polygonannotation) · [`PolylineAnnotation`](#polylineannotation) · [`RectangleAnnotation`](#rectangleannotation) · [`SampledPoint`](#sampledpoint) · [`SeasonalPeriod`](#seasonalperiod) · [`SeriesGeometry`](#seriesgeometry) · [`SetOverlap`](#setoverlap) · [`ShapeRenderer`](#shaperenderer) · [`TextAnnotation`](#textannotation) · [`TimelineEvent`](#timelineevent) · [`TreemapLayout`](#treemaplayout) · [`VerticalLineAnnotation`](#verticallineannotation)
+[`AnnotationPathPoint`](#annotationpathpoint) · [`ArrowAnnotation`](#arrowannotation) · [`Border3DAnnotation`](#border3dannotation) · [`CalloutAnnotation`](#calloutannotation) · [`Chart`](#chart) · [`ChartAlignment`](#chartalignment) · [`ChartAnimationStyle`](#chartanimationstyle) · [`ChartAnnotation`](#chartannotation) · [`ChartAnnotationGroup`](#chartannotationgroup) · [`ChartAnnotationPositionChangingEventArgs`](#chartannotationpositionchangingeventargs) · [`ChartArea`](#chartarea) · [`ChartArea3DStyle`](#chartarea3dstyle) · [`ChartAreaAlignmentOrientations`](#chartareaalignmentorientations) · [`ChartAreaAlignmentStyles`](#chartareaalignmentstyles) · [`ChartAreaCollection`](#chartareacollection) · [`ChartArrowAnnotationStyle`](#chartarrowannotationstyle) · [`ChartAxis`](#chartaxis) · [`ChartAxisArrowStyle`](#chartaxisarrowstyle) · [`ChartAxisEnabled`](#chartaxisenabled) · [`ChartAxisName`](#chartaxisname) · [`ChartAxisType`](#chartaxistype) · [`ChartBarDrawingStyle`](#chartbardrawingstyle) · [`ChartBorderSkin`](#chartborderskin) · [`ChartBorderSkinStyle`](#chartborderskinstyle) · [`ChartBreakLineStyle`](#chartbreaklinestyle) · [`ChartCalloutStyle`](#chartcalloutstyle) · [`ChartCell`](#chartcell) · [`ChartCircularLabelsStyle`](#chartcircularlabelsstyle) · [`ChartColorPalette`](#chartcolorpalette) · [`ChartCompareMethod`](#chartcomparemethod) · [`ChartCursor`](#chartcursor) · [`ChartCursorEventArgs`](#chartcursoreventargs) · [`ChartCustomLabel`](#chartcustomlabel) · [`ChartCustomLabelCollection`](#chartcustomlabelcollection) · [`ChartDataLabelPosition`](#chartdatalabelposition) · [`ChartDataManipulator`](#chartdatamanipulator) · [`ChartDateRange`](#chartdaterange) · [`ChartDocking`](#chartdocking) · [`ChartElement`](#chartelement) · [`ChartElementCollection<T>`](#chartelementcollectiont) · [`ChartElementPosition`](#chartelementposition) · [`ChartErrorBarStyle`](#charterrorbarstyle) · [`ChartErrorBarType`](#charterrorbartype) · [`ChartGradientStyle`](#chartgradientstyle) · [`ChartGraphics`](#chartgraphics) · [`ChartGrid`](#chartgrid) · [`ChartGridTickTypes`](#chartgridticktypes) · [`ChartHatchStyle`](#charthatchstyle) · [`ChartHitTestElement`](#charthittestelement) · [`ChartHitTestResult`](#charthittestresult) · [`ChartImageAlignmentStyle`](#chartimagealignmentstyle) · [`ChartImageFormat`](#chartimageformat) · [`ChartImageWrapMode`](#chartimagewrapmode) · [`ChartIntervalAutoMode`](#chartintervalautomode) · [`ChartIntervalElement`](#chartintervalelement) · [`ChartIntervalType`](#chartintervaltype) · [`ChartLabelAlignmentStyles`](#chartlabelalignmentstyles) · [`ChartLabelAutoFitStyles`](#chartlabelautofitstyles) · [`ChartLabelCalloutStyle`](#chartlabelcalloutstyle) · [`ChartLabelMarkStyle`](#chartlabelmarkstyle) · [`ChartLabelOutsidePlotAreaStyle`](#chartlabeloutsideplotareastyle) · [`ChartLabelPlacement`](#chartlabelplacement) · [`ChartLabelStyle`](#chartlabelstyle) · [`ChartLegend`](#chartlegend) · [`ChartLegendCollection`](#chartlegendcollection) · [`ChartLegendItemEventArgs`](#chartlegenditemeventargs) · [`ChartLightStyle`](#chartlightstyle) · [`ChartLineCapStyle`](#chartlinecapstyle) · [`ChartLineStyle`](#chartlinestyle) · [`ChartLink`](#chartlink) · [`ChartMarkerStyle`](#chartmarkerstyle) · [`ChartNamedElement`](#chartnamedelement) · [`ChartNamedElementCollection<T>`](#chartnamedelementcollectiont) · [`ChartNames`](#chartnames) · [`ChartNode`](#chartnode) · [`ChartOpenCloseMarks`](#chartopenclosemarks) · [`ChartOpenCloseStyle`](#chartopenclosestyle) · [`ChartOrientation`](#chartorientation) · [`ChartPaintEventArgs`](#chartpainteventargs) · [`ChartPieDrawingStyle`](#chartpiedrawingstyle) · [`ChartPieLabelStyle`](#chartpielabelstyle) · [`ChartPoint`](#chartpoint) · [`ChartPoint3D`](#chartpoint3d) · [`ChartPointCollection`](#chartpointcollection) · [`ChartPointComparer`](#chartpointcomparer) · [`ChartPointEventArgs`](#chartpointeventargs) · [`ChartPointSortOrder`](#chartpointsortorder) · [`ChartPriceValue`](#chartpricevalue) · [`ChartPrinting`](#chartprinting) · [`ChartRadarDrawingStyle`](#chartradardrawingstyle) · [`ChartRenderContext`](#chartrendercontext) · [`ChartRenderer`](#chartrenderer) · [`ChartRenderers`](#chartrenderers) · [`ChartScaleBreakStyle`](#chartscalebreakstyle) · [`ChartScaleType`](#chartscaletype) · [`ChartScaleView`](#chartscaleview) · [`ChartScrollBar`](#chartscrollbar) · [`ChartScrollBarButtons`](#chartscrollbarbuttons) · [`ChartScrollBarEventArgs`](#chartscrollbareventargs) · [`ChartScrollBarPart`](#chartscrollbarpart) · [`ChartScrollType`](#chartscrolltype) · [`ChartSelectionEventArgs`](#chartselectioneventargs) · [`ChartSelectionMode`](#chartselectionmode) · [`ChartSerializationContents`](#chartserializationcontents) · [`ChartSerializer`](#chartserializer) · [`ChartSeries`](#chartseries) · [`ChartSeriesCollection`](#chartseriescollection) · [`ChartSeriesOptions`](#chartseriesoptions) · [`ChartSeriesView`](#chartseriesview) · [`ChartShapes`](#chartshapes) · [`ChartSmartLabelStyle`](#chartsmartlabelstyle) · [`ChartStageBase`](#chartstagebase) · [`ChartStageLabelStyle`](#chartstagelabelstyle) · [`ChartStageLayout`](#chartstagelayout) · [`ChartStartFromZero`](#chartstartfromzero) · [`ChartStatisticFormula`](#chartstatisticformula) · [`ChartStatistics`](#chartstatistics) · [`ChartStripLine`](#chartstripline) · [`ChartStripLineCollection`](#chartstriplinecollection) · [`ChartSurfaceElement`](#chartsurfaceelement) · [`ChartTextOrientation`](#charttextorientation) · [`ChartTextStyle`](#charttextstyle) · [`ChartTickMark`](#charttickmark) · [`ChartTickMarkStyle`](#charttickmarkstyle) · [`ChartTitle`](#charttitle) · [`ChartTitleCollection`](#charttitlecollection) · [`ChartToolTipEventArgs`](#charttooltipeventargs) · [`ChartTotal`](#charttotal) · [`ChartType`](#charttype) · [`ChartValueType`](#chartvaluetype) · [`ChartViewEventArgs`](#chartvieweventargs) · [`ChartZoomEventArgs`](#chartzoomeventargs) · [`EllipseAnnotation`](#ellipseannotation) · [`GanttTask`](#gantttask) · [`HorizontalLineAnnotation`](#horizontallineannotation) · [`IChartPointFilter`](#ichartpointfilter) · [`ImageAnnotation`](#imageannotation) · [`LegendCell`](#legendcell) · [`LegendCellCollection`](#legendcellcollection) · [`LegendCellColumn`](#legendcellcolumn) · [`LegendCellColumnCollection`](#legendcellcolumncollection) · [`LegendCellColumnType`](#legendcellcolumntype) · [`LegendCellElement`](#legendcellelement) · [`LegendCellType`](#legendcelltype) · [`LegendItem`](#legenditem) · [`LegendItemCollection`](#legenditemcollection) · [`LegendItemOrder`](#legenditemorder) · [`LegendMargins`](#legendmargins) · [`LegendSeparatorStyle`](#legendseparatorstyle) · [`LegendStyle`](#legendstyle) · [`LegendSymbolType`](#legendsymboltype) · [`LegendTableStyle`](#legendtablestyle) · [`LineAnnotation`](#lineannotation) · [`MapRegion`](#mapregion) · [`NamedImage`](#namedimage) · [`NamedImageCollection`](#namedimagecollection) · [`PolygonAnnotation`](#polygonannotation) · [`PolylineAnnotation`](#polylineannotation) · [`RectangleAnnotation`](#rectangleannotation) · [`SampledPoint`](#sampledpoint) · [`SeasonalPeriod`](#seasonalperiod) · [`SeriesGeometry`](#seriesgeometry) · [`SetOverlap`](#setoverlap) · [`ShapeRenderer`](#shaperenderer) · [`TextAnnotation`](#textannotation) · [`TimelineEvent`](#timelineevent) · [`TreemapLayout`](#treemaplayout) · [`VerticalLineAnnotation`](#verticallineannotation)
 
 #### `AnnotationPathPoint`
 
@@ -80,6 +80,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `BackImageWrapMode` | `ChartImageWrapMode BackImageWrapMode { get; set; }` | How the image fills the surface; repeated unless set. |
 | `BackImage` | `string BackImage { get; set; }` | The image over the surface: a name in `Images` or the path of a file; empty (the default) shows none, as does a file that cannot be read. |
 | `BackSecondaryColor` | `Color BackSecondaryColor { get; set; }` | The far colour of the gradient, or the ground of `BackHatchStyle`; `Empty` takes white. |
+| `BarsAtXValues` | `bool BarsAtXValues { get; set; }` | Whether columns, bars and boxes stand at their X values, numbers or dates, as in DataVisualization, instead of one slot each: gaps between the values show, and the axis' `Interval` counts in values. Points without X values and logarithmic axes keep their slots. |
 | `BorderSkin` | `ChartBorderSkin BorderSkin { get; set; }` | The frame the chart stands in; its `SkinStyle` turns it on. |
 | `BorderlineColor` | `Color BorderlineColor { get; set; }` | The colour of the frame around the whole chart; `Empty` takes the theme's border colour. |
 | `BorderlineDashStyle` | `ChartLineStyle BorderlineDashStyle { get; set; }` | The frame's dash pattern. |
@@ -91,6 +92,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `CustomColors` | `Color[] CustomColors { get; set; }` | The colours of `Custom`. |
 | `DataLabelPosition` | `ChartDataLabelPosition DataLabelPosition { get; set; }` | Where the labels of `ShowDataLabels` go. |
 | `DataLabelsShowNames` | `bool DataLabelsShowNames { get; set; }` | Whether the labels of `ShowDataLabels` show a point's `AxisLabel` instead of its value, where it has one. |
+| `DataManipulator` | `ChartDataManipulator DataManipulator { get; }` | Sorts, fills, filters and groups the points of the series, and gives their statistics. |
 | `DefaultArea` | `ChartArea DefaultArea { get; }` | The first area, or the implicit one while `ChartAreas` is empty. |
 | `DefaultLegend` | `ChartLegend DefaultLegend { get; }` | The first legend, or the implicit one while `Legends` is empty. |
 | `EnableAnimation` | `bool EnableAnimation { get; set; }` | Whether the data appears in motion when it is first shown and on `Animate`. Axes, legend and titles stand still. Nothing moves where the desktop asks for reduced motion or the application paints in lite mode. |
@@ -103,9 +105,12 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `Printing` | `ChartPrinting Printing { get; }` | Prints the chart, alone or among other things of a page. |
 | `SelectedPoints` | `IReadOnlyCollection<ChartPoint> SelectedPoints { get; }` | The selected points, in no particular order. |
 | `SelectionMode` | `ChartSelectionMode SelectionMode { get; set; }` | Whether a click selects points (and which). |
+| `Serializer` | `ChartSerializer Serializer { get; }` | Saves the chart to XML and loads it again, whole or only its look; reads files and templates of DataVisualization. |
 | `Series` | `ChartSeriesCollection Series { get; }` | The series to draw. |
 | `ShowDataLabels` | `bool ShowDataLabels { get; set; }` | Whether every point shows its value, as with `IsValueShownAsLabel` on each series. |
+| `ShowEmptyAxes` | `bool ShowEmptyAxes { get; set; }` | Whether an area without a point to show, as when all its series are hidden, keeps its axes. Without them their grid, strip lines, labels and titles are gone too, as in DataVisualization; background, border, titles, legends and annotations stay, and so does an axis that is `True`. |
 | `ShowLegend` | `bool ShowLegend { get; set; }` | Whether a legend shows while `Legends` is empty. |
+| `StepsFromMinimum` | `bool StepsFromMinimum { get; set; }` | Whether the steps of an interval start at the minimum given to a value axis, as in DataVisualization (3, 8, 13 from a minimum of 3 in steps of 5), instead of at zero (5, 10, 15). |
 | `SubtitleColor` | `Color SubtitleColor { get; set; }` | The colour of `Subtitle`; `Empty` takes the theme's muted text colour. |
 | `SubtitleFont` | `Font? SubtitleFont { get; set; }` | The font of `Subtitle`; `null` takes the chart's. |
 | `Subtitle` | `string Subtitle { get; set; }` | A second, smaller line under `Title`; empty shows none. |
@@ -126,6 +131,8 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `HitTest` | `ChartHitTestResult HitTest(Point location)` | What lies at a point of the chart. |
 | `HitTest` | `ChartHitTestResult HitTest(int x, int y)` | What lies at a point of the chart: a data point, a legend item, a title, an axis, a plot. |
 | `IsSelected` | `bool IsSelected(ChartPoint point)` | Whether a point is selected. |
+| `LoadTemplate` | `void LoadTemplate(Stream stream)` | Gives the chart the look of a template: a file with `_Template_` on its series, areas, legends and titles, each of which counts for one or for all of the chart's. The data stay as they are. |
+| `LoadTemplate` | `void LoadTemplate(string name)` | Gives the chart the look of a template: a file with `_Template_` on its series, areas, legends and titles, each of which counts for one or for all of the chart's. The data stay as they are. |
 | `OnDataPointClicked` | `protected virtual void OnDataPointClicked(ChartPointEventArgs e)` | Raises `DataPointClicked`. |
 | `OnDataPointHovered` | `protected virtual void OnDataPointHovered(ChartPointEventArgs e)` | Raises `DataPointHovered`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` |  |
@@ -279,7 +286,7 @@ Inherits `ChartSurfaceElement`.
 | `AlignWithChartArea` | `string AlignWithChartArea { get; set; }` | The name of the area this one lines up with; empty (the default) for none. |
 | `AlignmentOrientation` | `ChartAreaAlignmentOrientations AlignmentOrientation { get; set; }` | In which direction it lines up. |
 | `AlignmentStyle` | `ChartAreaAlignmentStyles AlignmentStyle { get; set; }` | What lines up. |
-| `Area3DStyle` | `ChartArea3DStyle Area3DStyle { get; set; }` | The 3-D settings of the area. They are kept, but the area is drawn flat so far (#1096). |
+| `Area3DStyle` | `ChartArea3DStyle Area3DStyle { get; set; }` | The 3-D settings of the area. |
 | `Axes` | `ChartAxis[] Axes { get; }` | The axes: the categories, the values, and the second axis of each. |
 | `BackColor` | `Color BackColor { get; set; }` | The plot region's fill; `Empty` leaves the chart's background. |
 | `BorderColor` | `Color BorderColor { get; set; }` | The plot region's frame; `Empty` takes the theme's border colour. |
@@ -287,17 +294,21 @@ Inherits `ChartSurfaceElement`.
 | `CursorX` | `ChartCursor CursorX { get; }` | A line and a range at values of the category axis, picked by the user or the application. |
 | `CursorY` | `ChartCursor CursorY { get; }` | A line and a range at values of a value axis, picked by the user or the application. |
 | `InnerPlotPosition` | `ChartElementPosition InnerPlotPosition { get; set; }` | Where the plot is, in percent of the area; automatic leaves the axes the room their labels need. |
+| `IsSameFontSizeForAllAxes` | `bool IsSameFontSizeForAllAxes { get; set; }` | Whether `IsLabelAutoFit` gives the labels of all axes the size of the smallest. |
 | `Position` | `ChartElementPosition Position { get; set; }` | Where the area is, in percent of the chart; areas left automatic share the room beside titles and legends. |
 | `Visible` | `bool Visible { get; set; }` | Whether the area and its series are shown. |
-| `X2Axis` | `ChartAxis X2Axis { get; }` | A second category axis at the opposite side (the top; the right for bar charts), hidden until its `Enabled` is `True`. It shows the range of `XAxis` with labels, marks and a title of its own. |
+| `X2Axis` | `ChartAxis X2Axis { get; }` | A second category axis at the opposite side (the top; the right for bar charts), with the range of the series on it (`XAxisType`). Without any it is hidden until its `Enabled` is `True`, and then shows the range of `XAxis` with labels, marks and a title of its own. |
 | `XAxis` | `ChartAxis XAxis { get; }` | The category axis along the bottom (along the left edge for bar charts). |
 | `Y2Axis` | `ChartAxis Y2Axis { get; }` | The secondary value axis on the right, for series with `Secondary`. |
 | `YAxis` | `ChartAxis YAxis { get; }` | The value axis on the left (along the bottom for bar charts). |
+| `GetSeriesDepth` | `float GetSeriesDepth(ChartSeries series)` | The depth of a series in percent of a 3-D area's; 0 where the area is flat. |
+| `GetSeriesZPosition` | `float GetSeriesZPosition(ChartSeries series)` | The middle of a series in the depth of a 3-D area, in percent from the back wall; 0 where the area is flat. |
 | `RecalculateAxesScale` | `void RecalculateAxesScale()` | Works out the ranges of the axes now, so that they can be read, instead of with the next paint. |
+| `TransformPoints` | `void TransformPoints(ChartPoint3D[] points)` | Moves places of the flat chart to where a 3-D area shows them, for handlers of `PostPaint` that draw on it: X and Y in percent of the chart, Z in percent of the area's depth from the back wall. In a flat area they stay as they are. |
 
 #### `ChartArea3DStyle`
 
-The 3-D settings of a chart area (`Area3DStyle`), with the names, ranges and defaults of DataVisualization. A value outside its range takes the nearest end of it. Areas are drawn flat so far, whatever the settings say (#1096).
+The 3-D settings of a chart area (`Area3DStyle`), with the names, ranges and defaults of DataVisualization. A value outside its range takes the nearest end of it.
 
 Inherits `ChartElement`.
 
@@ -388,6 +399,7 @@ Inherits `ChartIntervalElement`.
 | `LabelAutoFitStyle` | `ChartLabelAutoFitStyles LabelAutoFitStyle { get; set; }` | What crowded labels may do, tried in this order: a smaller font, two rows, line breaks, turned text. When nothing helps they keep their look, and those in the way of another are left out. |
 | `LabelStyle` | `ChartLabelStyle LabelStyle { get; }` | How the labels look and are formatted. |
 | `LineColor` | `Color LineColor { get; set; }` | The axis line's colour; `Empty` takes the theme's border colour. |
+| `LineDashStyle` | `ChartLineStyle LineDashStyle { get; set; }` | How the axis line is broken. |
 | `LineWidth` | `int LineWidth { get; set; }` | The axis line's width in pixels at 96 dpi; 0 hides the line. |
 | `LogarithmBase` | `double LogarithmBase { get; set; }` | The base of a logarithmic axis: the factor between two of its steps. |
 | `MajorGrid` | `ChartGrid MajorGrid { get; }` | The grid lines at every label. |
@@ -403,9 +415,11 @@ Inherits `ChartIntervalElement`.
 | `ScaleView` | `ChartScaleView ScaleView { get; }` | The part of the axis that is shown. |
 | `ScrollBar` | `ChartScrollBar ScrollBar { get; }` | The scroll bar the axis has while only a part of it is shown. |
 | `StripLines` | `ChartStripLineCollection StripLines { get; }` | Bands and lines across the plot at values of the axis; the zones of a gauge on the value axis. |
+| `TitleAlignment` | `ChartAlignment TitleAlignment { get; set; }` | Where along a level axis its title is; an upright one has it above. |
 | `TitleColor` | `Color TitleColor { get; set; }` | The title's colour; `Empty` takes the theme's text colour. |
 | `TitleFont` | `Font? TitleFont { get; set; }` | The title's font; `null` takes the chart's, bold. |
 | `Title` | `string Title { get; set; }` | The axis title; empty shows none. |
+| `ToolTip` | `string ToolTip { get; set; }` | The tip shown while the pointer rests on the axis, its labels or its title. |
 | `Visible` | `bool Visible { get; set; }` | Whether the axis is shown. The secondary axis is hidden until a series uses it; setting this sets `Enabled`. |
 | `CalculateNiceBounds` | `static ValueTuple<double, double, double> CalculateNiceBounds(double dataMin, double dataMax, int targetTickCount = 5)` | Round bounds and an interval for a data range: about `targetTickCount` labels at 1, 2 or 5 × 10ⁿ. |
 | `FormatValue` | `string FormatValue(double value)` | A label for `value`: a category, a date, or the number in `Format`. |
@@ -554,6 +568,17 @@ Inherits `ChartPoint`.
 | `RowLabel` | `string RowLabel { get; set; }` | The name of the row, given by any of its cells. |
 | `Row` | `int Row { get; set; }` | The row, from 0 at the top. |
 
+#### `ChartCircularLabelsStyle`
+
+How the names around a radar or polar chart stand.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Auto` | `0` | Level, or along the spokes where there are more than 30. |
+| `Horizontal` | `1` | Level. |
+| `Circular` | `2` | Along the circle. |
+| `Radial` | `3` | Along the spokes. |
+
 #### `ChartColorPalette`
 
 The colours series get when they have none of their own.
@@ -581,6 +606,19 @@ The colours series get when they have none of their own.
 | `Fire` | `18` | Windows Forms charting's Fire palette. |
 | `SeaGreen` | `19` | Windows Forms charting's SeaGreen palette. |
 | `Custom` | `20` | `CustomColors`; the theme palette while those are empty. |
+
+#### `ChartCompareMethod`
+
+How `ChartDataManipulator` compares the value of a point with another.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `MoreThan` | `0` | Greater. |
+| `LessThan` | `1` | Less. |
+| `EqualTo` | `2` | Equal. |
+| `MoreThanOrEqualTo` | `3` | Greater or equal. |
+| `LessThanOrEqualTo` | `4` | Less or equal. |
+| `NotEqualTo` | `5` | Not equal. |
 
 #### `ChartCursor`
 
@@ -668,6 +706,57 @@ Where a data label is drawn relative to its point.
 | `Left` | `4` | Left of the point. |
 | `Right` | `5` | Right of the point. |
 
+#### `ChartDataManipulator`
+
+Changes the points of series: sorts, fills, filters and groups them, in place or into other series. Series are given themselves, or by their names: several with commas between them, or `*` for all. The output of a filter or a grouping is made when no series has its name; without one the series themselves change.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `FilterMatchedPoints` | `bool FilterMatchedPoints { get; set; }` | Whether the points a filter fits go; otherwise the others do. |
+| `FilterSetEmptyPoints` | `bool FilterSetEmptyPoints { get; set; }` | Whether a filtered point stays as an empty one instead of going. |
+| `IsEmptyPointIgnored` | `bool IsEmptyPointIgnored { get; set; }` | Whether grouping passes over empty points. |
+| `Statistics` | `ChartStatisticFormula Statistics { get; }` | Mean, variance and the like of a series. |
+| `CopySeriesValues` | `void CopySeriesValues(string inputSeries, string outputSeries)` | Copies values of points to those of other series, which get points when they have none. |
+| `FilterTopN` | `void FilterTopN(int pointCount, ChartSeries inputSeries, ChartSeries outputSeries = null, string usingValue = "Y", bool getTopValues = true)` | Keeps the points with the largest or smallest values, sorted by them. |
+| `FilterTopN` | `void FilterTopN(int pointCount, string inputSeriesNames, string outputSeriesNames = "", string usingValue = "Y", bool getTopValues = true)` | Keeps the points with the largest or smallest values, sorted by them. |
+| `Filter` | `void Filter(ChartCompareMethod compareMethod, double compareValue, ChartSeries inputSeries, ChartSeries outputSeries = null, string usingValue = "Y")` | Filters by a value of the points. |
+| `Filter` | `void Filter(ChartCompareMethod compareMethod, double compareValue, string inputSeriesNames, string outputSeriesNames = "", string usingValue = "Y")` | Filters by a value of the points. |
+| `Filter` | `void Filter(ChartDateRange dateRange, string rangeElements, ChartSeries inputSeries, ChartSeries outputSeries = null)` | Filters by the date of the points. |
+| `Filter` | `void Filter(ChartDateRange dateRange, string rangeElements, string inputSeriesNames, string outputSeriesNames = "")` | Filters by the date of the points. |
+| `Filter` | `void Filter(IChartPointFilter filterInterface, ChartSeries inputSeries, ChartSeries outputSeries = null)` | Filters as the application says. |
+| `Filter` | `void Filter(IChartPointFilter filterInterface, string inputSeriesNames, string outputSeriesNames = "")` | Filters as the application says. |
+| `GroupByAxisLabel` | `void GroupByAxisLabel(string formula, ChartSeries inputSeries, ChartSeries outputSeries = null)` | Makes one point of all with the same axis label. |
+| `GroupByAxisLabel` | `void GroupByAxisLabel(string formula, string inputSeriesNames, string outputSeriesNames = "")` | Makes one point of all with the same axis label. |
+| `Group` | `void Group(string formula, double interval, ChartIntervalType intervalType, ChartSeries inputSeries, ChartSeries outputSeries = null)` | Makes one point of all in a step of the X values. |
+| `Group` | `void Group(string formula, double interval, ChartIntervalType intervalType, double intervalOffset, ChartIntervalType intervalOffsetType, ChartSeries inputSeries, ChartSeries outputSeries = null)` | Makes one point of all in a step of the X values. |
+| `Group` | `void Group(string formula, double interval, ChartIntervalType intervalType, double intervalOffset, ChartIntervalType intervalOffsetType, string inputSeriesNames, string outputSeriesNames = "")` | Makes one point of all in a step of the X values. |
+| `Group` | `void Group(string formula, double interval, ChartIntervalType intervalType, string inputSeriesNames, string outputSeriesNames = "")` | Makes one point of all in a step of the X values. |
+| `InsertEmptyPoints` | `void InsertEmptyPoints(double interval, ChartIntervalType intervalType, ChartSeries series)` | Puts an empty point wherever a series has none in a step of the X values. |
+| `InsertEmptyPoints` | `void InsertEmptyPoints(double interval, ChartIntervalType intervalType, double intervalOffset, ChartIntervalType intervalOffsetType, ChartSeries series)` | Puts an empty point wherever a series has none in a step of the X values. |
+| `InsertEmptyPoints` | `void InsertEmptyPoints(double interval, ChartIntervalType intervalType, double intervalOffset, ChartIntervalType intervalOffsetType, double fromXValue, double toXValue, ChartSeries series)` | Puts an empty point wherever series have none in a step of the X values. |
+| `InsertEmptyPoints` | `void InsertEmptyPoints(double interval, ChartIntervalType intervalType, double intervalOffset, ChartIntervalType intervalOffsetType, double fromXValue, double toXValue, string seriesNames)` | Puts an empty point wherever series have none in a step of the X values. |
+| `InsertEmptyPoints` | `void InsertEmptyPoints(double interval, ChartIntervalType intervalType, double intervalOffset, ChartIntervalType intervalOffsetType, string seriesNames)` | Puts an empty point wherever series have none in a step of the X values. |
+| `InsertEmptyPoints` | `void InsertEmptyPoints(double interval, ChartIntervalType intervalType, string seriesNames)` | Puts an empty point wherever series have none in a step of the X values. |
+| `Sort` | `void Sort(ChartPointSortOrder pointSortOrder, ChartSeries series)` | Sorts a series by its Y values. |
+| `Sort` | `void Sort(ChartPointSortOrder pointSortOrder, string seriesNames)` | Sorts series by the Y values of the first; the others follow it. |
+| `Sort` | `void Sort(ChartPointSortOrder pointSortOrder, string sortBy, ChartSeries series)` | Sorts a series by `X`, `Y`, `Y2` and so on or `AxisLabel`. |
+| `Sort` | `void Sort(ChartPointSortOrder pointSortOrder, string sortBy, string seriesNames)` | Sorts series by `X`, `Y`, `Y2` and so on or `AxisLabel` of the first; the others follow it. |
+| `Sort` | `void Sort(IComparer<ChartPoint> comparer, ChartSeries series)` | Sorts a series by a comparison of its points. |
+| `Sort` | `void Sort(IComparer<ChartPoint> comparer, string seriesNames)` | Sorts series by a comparison of the points of the first; the others follow it. |
+
+#### `ChartDateRange`
+
+The part of a date `ChartDataManipulator` filters by.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Year` | `0` | The year. |
+| `Month` | `1` | The month, from 1. |
+| `DayOfWeek` | `2` | The day of the week, from 0 for Sunday. |
+| `DayOfMonth` | `3` | The day of the month, from 1. |
+| `Hour` | `4` | The hour, from 0. |
+| `Minute` | `5` | The minute, from 0. |
+
 #### `ChartDocking`
 
 Where a legend or a title sits in the chart.
@@ -708,6 +797,7 @@ Implements `ICollection<T>`, `IEnumerable`, `IEnumerable<T>`, `IList<T>`, `IRead
 | `Item` | `T this[int index] { get; set; }` | The element at `index`. |
 | `AddRange` | `void AddRange(IEnumerable<T> items)` | Adds several elements at the end. |
 | `Add` | `void Add(T item)` | Adds an element at the end. |
+| `Append` | `T Append(T item)` | Adds an element at the end and returns it. |
 | `Clear` | `void Clear()` | Removes every element. |
 | `Contains` | `bool Contains(T item)` | Whether the element is here. |
 | `CopyTo` | `void CopyTo(T[] array, int arrayIndex)` |  |
@@ -728,12 +818,37 @@ Inherits `ChartElement`.
 | `ChartElementPosition` | `ChartElementPosition()` | An automatic place. |
 | `ChartElementPosition` | `ChartElementPosition(float x, float y, float width, float height)` | A place in percent of what holds the element. |
 | `Auto` | `bool Auto { get; set; }` | Whether the chart finds the place itself (the default). |
+| `Bottom` | `float Bottom { get; }` | The lower edge. |
 | `Height` | `float Height { get; set; }` | The height, 0 to 100. |
+| `Right` | `float Right { get; }` | The right edge. |
+| `Size` | `SizeF Size { get; }` | The width and the height. |
 | `Width` | `float Width { get; set; }` | The width, 0 to 100. |
 | `X` | `float X { get; set; }` | The left edge, 0 to 100. |
 | `Y` | `float Y { get; set; }` | The upper edge, 0 to 100. |
 | `FromRectangleF` | `void FromRectangleF(RectangleF rectangle)` | Takes a rectangle in percent. |
 | `ToRectangleF` | `RectangleF ToRectangleF()` | The place as a rectangle in percent. |
+
+#### `ChartErrorBarStyle`
+
+Which halves of error bars show.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Both` | `0` | Both. |
+| `UpperError` | `1` | The one above the value. |
+| `LowerError` | `2` | The one below the value. |
+
+#### `ChartErrorBarType`
+
+How long error bars are.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | As the points say, by their second and third value. |
+| `FixedValue` | `1` | `ErrorBarAmount`, 10 by default, to both sides. |
+| `Percentage` | `2` | `ErrorBarAmount` percent of the value, 10 by default. |
+| `StandardDeviation` | `3` | The standard deviation of the values, `ErrorBarAmount` times. |
+| `StandardError` | `4` | The standard error as DataVisualization works it out, `ErrorBarAmount` times: half the root of the sum of squares over n(n − 1). |
 
 #### `ChartGradientStyle`
 
@@ -924,6 +1039,7 @@ The format of a picture `SaveImage` writes.
 | `Bmp` | `2` | A Windows bitmap. |
 | `Tiff` | `3` | TIFF, compressed without loss. |
 | `Gif` | `4` | GIF. A chart of more than 256 colours is reduced to the 256 that suit it best. |
+| `Emf` | `5` | An enhanced metafile: lines, areas and texts that stay sharp at any size. |
 
 #### `ChartImageWrapMode`
 
@@ -1071,7 +1187,7 @@ Inherits `ChartIntervalElement`.
 | `Font` | `Font? Font { get; set; }` | The labels' font; `null` takes the chart's. |
 | `ForeColor` | `Color ForeColor { get; set; }` | The labels' colour; `Empty` takes the theme's text colour. |
 | `Format` | `string Format { get; set; }` | The number or date format (`N1`, `C0`, `d`); empty uses the general format. |
-| `IsEndLabelVisible` | `bool IsEndLabelVisible { get; set; }` | Whether labels less than half an interval from the ends of the axis are shown. |
+| `IsEndLabelVisible` | `bool IsEndLabelVisible { get; set; }` | Whether the labels at the ends of the axis are shown. Labels of numbers have ends only where the first stands at the start of the axis; dates less than half an interval from an end count as one. |
 | `IsStaggered` | `bool IsStaggered { get; set; }` | Whether the labels stand in two rows by turns; sets `Angle` back to 0. |
 
 #### `ChartLegend`
@@ -1234,6 +1350,16 @@ Inherits `ChartElementCollection<T>`. Implements `ICollection<T>`, `IEnumerable`
 | `FindByName` | `T FindByName(string name)` | The element named `name`, or `null`. |
 | `IndexOf` | `int IndexOf(string name)` | The index of the element named `name`, or -1. |
 
+#### `ChartNames`
+
+Reads the values of the charting enumerations by name: their own names, and those DataVisualization has for them (`Point` is `Scatter`, `Doughnut` is `Donut`). The two orders of `LegendItemOrder` are read as DataVisualization means them, which is the other way round.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Parse` | `static T Parse<T>(string name, bool ignoreCase = false)` | The value of a name. |
+| `TryParse` | `static bool TryParse<T>(string name, bool ignoreCase, out T value)` | The value of a name, or `false` when there is none. |
+| `TryParse` | `static bool TryParse<T>(string name, out T value)` | The value of a name, or `false` when there is none. |
+
 #### `ChartNode`
 
 A point of a hierarchy, for treemaps, sunbursts and icicles: it names its parent among the points of its series. A node with children is as large as they are together; one without a (known) parent is on top.
@@ -1246,6 +1372,26 @@ Inherits `ChartPoint`.
 | `ChartNode` | `ChartNode(string id, string name, double value, string parentId = null)` | A node named `name`, below the node `parentId`. |
 | `Id` | `string Id { get; set; }` | What children refer to it by. |
 | `ParentId` | `string ParentId { get; set; }` | The `Id` of the node it belongs to; `null` or empty is the top. |
+
+#### `ChartOpenCloseMarks`
+
+Which prices a stock chart marks.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Both` | `0` | Both. |
+| `Open` | `1` | The opening one. |
+| `Close` | `2` | The closing one. |
+
+#### `ChartOpenCloseStyle`
+
+How a stock chart marks opening and closing prices.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Line` | `0` | By a line to the left and one to the right. |
+| `Triangle` | `1` | By a triangle at the left and one at the right. |
+| `Candlestick` | `2` | By a body as in a candlestick chart. |
 
 #### `ChartOrientation`
 
@@ -1300,6 +1446,7 @@ Inherits `ChartElement`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ChartPoint` | `ChartPoint()` | A point at 0 with the value 0. |
+| `ChartPoint` | `ChartPoint(ChartSeries series)` | A point at 0 with as many values as those of a series, all 0. |
 | `ChartPoint` | `ChartPoint(double x, double y)` | A point at `x` with the value `y`. |
 | `ChartPoint` | `ChartPoint(double x, double y, string label)` | A point at `x` with the value `y` and a label. |
 | `ChartPoint` | `ChartPoint(double x, params double[] yValues)` | A point at `x` with several values. |
@@ -1322,6 +1469,7 @@ Inherits `ChartElement`.
 | `Font` | `Font? Font { get; set; }` | The font of the point's label; `null` takes the chart's. |
 | `IsEmpty` | `bool IsEmpty { get; set; }` | Whether the point is a gap: it keeps its place but draws nothing. |
 | `IsValueShownAsLabel` | `bool IsValueShownAsLabel { get; set; }` | Whether the point's value is drawn as a label, as for the whole series with `IsValueShownAsLabel`. |
+| `IsVisibleInLegend` | `bool IsVisibleInLegend { get; set; }` | Whether the legend lists the point, where it lists points (pies); unset, as every value here, the series'. |
 | `Item` | `string this[string name] { get; set; }` | A setting by the name DataVisualization gives it (`"PointWidth"`), as text; empty when not set. A point knows `DrawingStyle`, `LabelStyle`, `PieLabelStyle` and `Exploded`. Names the charts do not know are only kept. |
 | `LabelAngle` | `int LabelAngle { get; set; }` | How far the point's label is turned in degrees, clockwise. |
 | `LabelBackColor` | `Color LabelBackColor { get; set; }` | The ground of the point's label. |
@@ -1331,8 +1479,10 @@ Inherits `ChartElement`.
 | `LabelForeColor` | `Color LabelForeColor { get; set; }` | The colour of the point's label. |
 | `LabelFormat` | `string LabelFormat { get; set; }` | The format of the point's value label. |
 | `LabelPlacement` | `ChartLabelPlacement LabelPlacement { get; set; }` | Where the point's label stands. |
+| `LabelToolTip` | `string LabelToolTip { get; set; }` | The tip of the point's value label. |
 | `Label` | `string Label { get; set; }` | The point's data label; `#VALY`, `#VALX`, `#PERCENT`, `#AXISLABEL`, `#SERIESNAME`, `#LEGENDTEXT`, `#INDEX` and `#TOTAL` are replaced, each with an optional format (`#PERCENT{P0}`). Setting it shows the label. |
 | `LegendText` | `string LegendText { get; set; }` | The point's text in the legend of a pie or donut; its axis label or X value by default. |
+| `LegendToolTip` | `string LegendToolTip { get; set; }` | The tip of the point's item in the legend. |
 | `MarkerBorderColor` | `Color MarkerBorderColor { get; set; }` | The line around the marker. |
 | `MarkerBorderWidth` | `int MarkerBorderWidth { get; set; }` | The width of the line around the marker. |
 | `MarkerColor` | `Color MarkerColor { get; set; }` | The marker's colour; `Empty` takes the point's. |
@@ -1353,6 +1503,19 @@ Inherits `ChartElement`.
 | `IsCustomPropertySet` | `bool IsCustomPropertySet(string name)` | Whether a setting of `Item` is set. |
 | `SetCustomProperty` | `void SetCustomProperty(string name, string value)` | Sets a setting of `Item`. |
 | `ToString` | `override string ToString()` |  |
+
+#### `ChartPoint3D`
+
+A place in a 3-D chart area, for `TransformPoints`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartPoint3D` | `ChartPoint3D()` | The place at the top left of the chart, on the back wall. |
+| `ChartPoint3D` | `ChartPoint3D(float x, float y, float z)` | A place in percent of the chart and of the area's depth. |
+| `PointF` | `PointF PointF { get; set; }` | `X` and `Y`. |
+| `X` | `float X { get; set; }` | Across the chart, in percent. |
+| `Y` | `float Y { get; set; }` | Down the chart, in percent. |
+| `Z` | `float Z { get; set; }` | From the back wall to the viewer, in percent of the area's depth. |
 
 #### `ChartPointCollection`
 
@@ -1378,6 +1541,17 @@ Inherits `ChartElementCollection<ChartPoint>`. Implements `ICollection<ChartPoin
 | `FindMaxByValue` | `ChartPoint FindMaxByValue(string useValue = "Y", int startIndex = 0)` | The first point with the largest value, or `null`; empty points have no Y values. |
 | `FindMinByValue` | `ChartPoint FindMinByValue(string useValue = "Y", int startIndex = 0)` | The first point with the smallest value, or `null`; empty points have no Y values. |
 
+#### `ChartPointComparer`
+
+Compares points by one of their values or by their axis label.
+
+Implements `IComparer<ChartPoint>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartPointComparer` | `ChartPointComparer(ChartSeries series, ChartPointSortOrder sortOrder, string sortBy)` | Compares the points of a series. |
+| `Compare` | `int Compare(ChartPoint x, ChartPoint y)` |  |
+
 #### `ChartPointEventArgs`
 
 A point of a series that was clicked or hovered.
@@ -1393,6 +1567,26 @@ Inherits `EventArgs`.
 | `PointIndex` | `int PointIndex { get; }` | The point's index in its series. |
 | `SeriesIndex` | `int SeriesIndex { get; }` | The series' index in `Series`. |
 | `Series` | `ChartSeries Series { get; }` | The series. |
+
+#### `ChartPointSortOrder`
+
+Which way points are sorted.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Ascending` | `0` | The smallest first. |
+| `Descending` | `1` | The largest first. |
+
+#### `ChartPriceValue`
+
+A price of a point in a stock or candlestick chart, by its place among the point's values.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `High` | `0` | The highest. |
+| `Low` | `1` | The lowest. |
+| `Open` | `2` | The first. |
+| `Close` | `3` | The last. |
 
 #### `ChartPrinting`
 
@@ -1435,9 +1629,9 @@ What a renderer needs to lay out and draw the series of one chart area: the plot
 | `Series` | `ChartSeriesView Series { get; }` | The series the renderer at work draws (its group in this area). |
 | `Shapes` | `ChartShapes Shapes { get; }` | The shapes of the renderer at work, for a `ShapeRenderer`. |
 | `ShowDataLabels` | `bool ShowDataLabels { get; }` | Whether data labels are on for the whole chart. |
-| `SlotSize` | `double SlotSize { get; }` | The width of one category slot in pixels, along the category axis. |
+| `SlotSize` | `double SlotSize { get; }` | The width of one category slot in pixels, along the category axis, or of the smallest distance of bars at their X values. |
 | `Theme` | `ITheme Theme { get; }` | The theme the chart paints in. |
-| `XAxis` | `ChartAxis XAxis { get; }` | The category axis. |
+| `XAxis` | `ChartAxis XAxis { get; }` | The category axis of the series at work. |
 | `XMax` | `double XMax { get; }` | The highest X value shown. |
 | `XMin` | `double XMin { get; }` | The lowest X value shown. |
 | `Y2Axis` | `ChartAxis Y2Axis { get; }` | The secondary value axis. |
@@ -1657,6 +1851,39 @@ What a click selects.
 | `Multiple` | `2` | Several points; Ctrl+click toggles one. |
 | `Series` | `3` | Every point of the clicked series. |
 
+#### `ChartSerializationContents`
+
+What of a chart a `ChartSerializer` takes.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Default` | `1` | Everything. |
+| `Data` | `2` | The series with their points. |
+| `Appearance` | `4` | Colours, lines, fonts, markers and the like. |
+| `All` | `7` | Everything. |
+
+#### `ChartSerializer`
+
+Saves a chart to XML, loads it and puts it back to its defaults: whole, or what `Content` or the lists of names say. The files are those of DataVisualization, with a name of its own for what only NativeForms has.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Content` | `ChartSerializationContents Content { get; set; }` | What to save, load or reset; setting it replaces `SerializableContent` and `NonSerializableContent`. |
+| `IsResetWhenLoading` | `bool IsResetWhenLoading { get; set; }` | Whether loading first puts back to its defaults what it is about to load; it does. |
+| `IsTemplateMode` | `bool IsTemplateMode { get; set; }` | Whether files are templates: their series, areas, legends and titles count for those the chart has, in turn or for all. |
+| `IsUnknownAttributeIgnored` | `bool IsUnknownAttributeIgnored { get; set; }` | Whether to pass over names and values in a file that the charts do not know, instead of failing. |
+| `NonSerializableContent` | `string NonSerializableContent { get; set; }` | What to leave out, in the form of `SerializableContent`; the more exact of two entries that fit wins. |
+| `SerializableContent` | `string SerializableContent { get; set; }` | What to save, load or reset, as `Class.Property` separated by commas, in the names of DataVisualization and with a `*` at the start or end of either: `Chart.Series, Series.*Color, *.Font`. Empty takes everything. |
+| `Load` | `void Load(Stream stream)` | Loads the chart from a stream, which stays open. |
+| `Load` | `void Load(TextReader reader)` | Loads the chart from a text. |
+| `Load` | `void Load(XmlReader reader)` | Loads the chart from the element a reader is at. |
+| `Load` | `void Load(string fileName)` | Loads the chart from a file. |
+| `Reset` | `void Reset()` | Puts the chart back to the defaults, as far as `SerializableContent` takes it. |
+| `Save` | `void Save(Stream stream)` | Saves the chart to a stream, which stays open; one that can goes back to its start, ready for `Load`. |
+| `Save` | `void Save(TextWriter writer)` | Saves the chart to a text. |
+| `Save` | `void Save(XmlWriter writer)` | Saves the chart as an element of a document. |
+| `Save` | `void Save(string fileName)` | Saves the chart to a file. |
+
 #### `ChartSeries`
 
 A named sequence of `ChartPoint`s drawn as one `ChartType` in one `ChartArea`, listed in one `ChartLegend`.
@@ -1696,8 +1923,10 @@ Inherits `ChartNamedElement`.
 | `LabelBorderWidth` | `int LabelBorderWidth { get; set; }` | The width of the frame around value labels. |
 | `LabelForeColor` | `Color LabelForeColor { get; set; }` | The colour of value labels; `Empty` takes the theme's text colour. |
 | `LabelFormat` | `string LabelFormat { get; set; }` | The format of value labels (`N1`, `C0`, `P0`); the general format by default. |
+| `LabelToolTip` | `string LabelToolTip { get; set; }` | The tip of the value labels, with the keywords of `Label`; empty takes that of the point. |
 | `Label` | `string Label { get; set; }` | The data label of every point without one of its own (`Label`), with the same keywords. |
 | `LegendText` | `string LegendText { get; set; }` | The series' text in the legend; its `Name` by default. |
+| `LegendToolTip` | `string LegendToolTip { get; set; }` | The tip of the series' item in the legend, with the keywords of `Label`. |
 | `Legend` | `string Legend { get; set; }` | The name of the `ChartLegend` the series is listed in; empty or unknown is the first. |
 | `LineStyle` | `ChartLineStyle LineStyle { get; set; }` | The dash pattern of the line. |
 | `LineWidth` | `int LineWidth { get; set; }` | The width of the line in pixels at 96 dpi. |
@@ -1710,6 +1939,7 @@ Inherits `ChartNamedElement`.
 | `MarkerStep` | `int MarkerStep { get; set; }` | Every how many points one has a marker. |
 | `MarkerStyle` | `ChartMarkerStyle MarkerStyle { get; set; }` | The marker at each point; `None` hides them (a scatter series then draws circles). |
 | `Options` | `ChartSeriesOptions Options { get; }` | What only some chart types know: the hole of a donut, the layout of a treemap. |
+| `Palette` | `ChartColorPalette Palette { get; set; }` | The palette the points without a `Color` take their colours from, one after another; `Custom` (the default) leaves them the colour of the series, or in a pie the chart's palette. |
 | `Points` | `ChartPointCollection Points { get; }` | The points. |
 | `ShadowColor` | `Color ShadowColor { get; set; }` | The colour of the shadow; half transparent black unless set. |
 | `ShadowOffset` | `int ShadowOffset { get; set; }` | How far the points' shadow falls to the right and down in pixels at 96 dpi; 0 (the default) draws none. |
@@ -1717,9 +1947,11 @@ Inherits `ChartNamedElement`.
 | `SmartLabelStyle` | `ChartSmartLabelStyle SmartLabelStyle { get; }` | How value labels make room for each other; they do unless it is switched off. |
 | `ToolTip` | `string ToolTip { get; set; }` | The hover tip of the series' points that have none of their own; "series: value" by default. |
 | `Visible` | `bool Visible { get; set; }` | Whether the series is drawn (and listed in the legend). |
+| `XAxisType` | `ChartAxisType XAxisType { get; set; }` | The category axis the series runs along: `XAxis`, or `X2Axis` with a range of its own. |
 | `XValueType` | `ChartValueType XValueType { get; set; }` | What the X values are; dates get an axis of dates. Automatic (the default) becomes `DateTime` with the first date or time added. |
 | `YAxisType` | `ChartAxisType YAxisType { get; set; }` | The value axis the series is plotted against. |
 | `YValueType` | `ChartValueType YValueType { get; set; }` | What the values are, as `XValueType`. |
+| `YValuesPerPoint` | `int YValuesPerPoint { get; set; }` | How many values a point has at least, 1 to 32: one that is added with fewer gets zeros, which code may then set (`series.Points[0].YValues[1] = low`). |
 | `AddPoint` | `void AddPoint(double x, double y, string label = null)` | Adds a point at `x` with the value `y`. |
 | `AddPoints` | `void AddPoints(IEnumerable<ValueTuple<double, double>> points)` | Adds several points. |
 | `Clear` | `void Clear()` | Removes every point. |
@@ -1727,6 +1959,8 @@ Inherits `ChartNamedElement`.
 | `GetCustomProperty` | `string GetCustomProperty(string name)` | The setting of `Item`. |
 | `IsCustomPropertySet` | `bool IsCustomPropertySet(string name)` | Whether a setting of `Item` is set. |
 | `SetCustomProperty` | `void SetCustomProperty(string name, string value)` | Sets a setting of `Item`. |
+| `Sort` | `void Sort(ChartPointSortOrder pointSortOrder, string sortBy = "Y")` | Sorts the points by `X`, `Y`, `Y2` and so on or `AxisLabel`. |
+| `Sort` | `void Sort(IComparer<ChartPoint> comparer)` | Sorts the points by a comparison; equal ones keep their order. |
 
 #### `ChartSeriesCollection`
 
@@ -1759,6 +1993,7 @@ Inherits `ChartElement`.
 | `CellGap` | `int CellGap { get; set; }` | The gap between the cells of a heatmap or treemap; -1 (the default) takes the type's own. |
 | `CenterX` | `double CenterX { get; set; }` | Where the quadrants of a quadrant chart meet on the X axis; `NaN` is its middle. |
 | `CenterY` | `double CenterY { get; set; }` | Where the quadrants of a quadrant chart meet on the Y axis; `NaN` is its middle. |
+| `CircularLabelsStyle` | `ChartCircularLabelsStyle CircularLabelsStyle { get; set; }` | How the names around a radar or polar chart stand. |
 | `CollectedColor` | `Color CollectedColor { get; set; }` | The colour of the collected slice; `Empty` takes that of its first point. |
 | `CollectedLabel` | `string CollectedLabel { get; set; }` | The label of the collected slice; empty shows its value. |
 | `CollectedLegendText` | `string CollectedLegendText { get; set; }` | The collected slice's text in the legend. |
@@ -1770,48 +2005,75 @@ Inherits `ChartElement`.
 | `CompletedColor` | `Color CompletedColor { get; set; }` | The colour of what is done of a Gantt chart's tasks; `Empty` takes the task's. |
 | `DrawSideBySide` | `bool DrawSideBySide { get; set; }` | Whether bars of several series stand side by side rather than behind each other; one series that says no is enough. |
 | `DrawingStyle` | `ChartBarDrawingStyle DrawingStyle { get; set; }` | How bars and columns are shaded. |
+| `ErrorBarAmount` | `double ErrorBarAmount { get; set; }` | The amount or factor of `ErrorBarType`; `NaN` (the default) takes the one of the type. |
+| `ErrorBarCenterLine` | `bool ErrorBarCenterLine { get; set; }` | Whether a line as wide as the caps marks the value of error bars. |
+| `ErrorBarCenterMarkerStyle` | `ChartMarkerStyle ErrorBarCenterMarkerStyle { get; set; }` | The marker at the value of error bars, in the size and colour of the points' markers. |
+| `ErrorBarSeries` | `string ErrorBarSeries { get; set; }` | The name of the series error bars take their values, places and axes from; `"Name:Y2"` takes its second values. |
+| `ErrorBarStyle` | `ChartErrorBarStyle ErrorBarStyle { get; set; }` | Which halves of error bars show. |
+| `ErrorBarType` | `ChartErrorBarType? ErrorBarType { get; set; }` | How long error bars are; `null` (the default) is the standard error with an `ErrorBarSeries` and the points' own values without. |
 | `Exploded` | `bool Exploded { get; set; }` | Whether every slice is pulled out of the pie. |
 | `FallingColor` | `Color FallingColor { get; set; }` | The colour of what goes down in price charts and waterfalls; `Empty` takes `FallingColor`. |
 | `HoleRatio` | `double HoleRatio { get; set; }` | The hole of the semi-circle donut and sunburst as a share of the radius, 0 to 0.9; `NaN` takes the type's own. |
 | `LabelPlacement` | `ChartLabelPlacement LabelPlacement { get; set; }` | Where value labels stand. |
+| `LabelPrice` | `ChartPriceValue? LabelPrice { get; set; }` | The price the labels of a stock or candlestick chart show; `null` (the default) is the first value, the highest price. |
 | `LabelsHorizontalLineSize` | `double LabelsHorizontalLineSize { get; set; }` | The length of the level part of a label's line in percent of the radius. |
 | `LabelsRadialLineSize` | `double LabelsRadialLineSize { get; set; }` | The length of a label's line away from the pie in percent of its radius. |
 | `Levels` | `int Levels { get; set; }` | How many steps a contour chart divides its values into, 2 to 32. |
 | `LineColor` | `Color LineColor { get; set; }` | The colour of a timeline's line and of what leads from it to the events; `Empty` takes a shade of the text's. |
 | `LineTension` | `double LineTension { get; set; }` | How far a spline swings, 0 (straight) to 2. |
+| `LinesInBreak` | `int LinesInBreak { get; set; }` | How many lines a price has to break to turn a `ThreeLineBreak` chart, 3 by default. |
 | `LowColor` | `Color LowColor { get; set; }` | The colour of the negative side: a horizon's or heatmap's values below zero; `Empty` takes the palette's second colour. |
 | `MaxFontSize` | `double MaxFontSize { get; set; }` | The size in points of a word cloud's largest word; smaller when the words do not fit. |
 | `MaxPixelPointWidth` | `int MaxPixelPointWidth { get; set; }` | The greatest width of a bar in pixels at 96 dpi; 0 (the default) has no limit. |
 | `MinFontSize` | `double MinFontSize { get; set; }` | The size in points of a word cloud's smallest word. |
+| `MinPieSize` | `double MinPieSize { get; set; }` | The least size of a pie with labels beside it, 10 to 70 percent of the room. |
 | `MinPixelPointWidth` | `int MinPixelPointWidth { get; set; }` | The least width of a bar in pixels at 96 dpi. |
+| `MinStageHeight` | `double MinStageHeight { get; set; }` | The least height of a stage in percent of the total, with a `StageLayout`. |
 | `NeckHeight` | `double NeckHeight { get; set; }` | The height of a funnel's neck as a share of the plot, 0 to 1; only with a `NeckWidth`. |
 | `NeckWidth` | `double NeckWidth { get; set; }` | The width of a funnel's neck as a share of the plot, 0 to 1: the stages narrow towards it whatever comes next. `NaN` (the default) has no neck, each stage narrows to the next. |
+| `OpenCloseMarks` | `ChartOpenCloseMarks OpenCloseMarks { get; set; }` | Which prices a stock chart marks. |
+| `OpenCloseStyle` | `ChartOpenCloseStyle OpenCloseStyle { get; set; }` | How a stock chart marks opening and closing prices. |
 | `Period` | `SeasonalPeriod Period { get; set; }` | What part of the year a seasonal chart puts over each other. |
 | `PieDrawingStyle` | `ChartPieDrawingStyle PieDrawingStyle { get; set; }` | How a pie or donut is shaded. |
 | `PieLabelStyle` | `ChartPieLabelStyle PieLabelStyle { get; set; }` | Where the labels of slices stand. |
-| `PieLineColor` | `Color PieLineColor { get; set; }` | The lines to the labels beside a pie; `Empty` takes the text's colour. |
+| `PieLineColor` | `Color PieLineColor { get; set; }` | The lines to the labels beside a pie, funnel or pyramid; `Empty` takes the text's colour. |
 | `PieStartAngle` | `double PieStartAngle { get; set; }` | Where the first slice of a pie starts in degrees clockwise from the top. |
+| `PixelPointDepth` | `int PixelPointDepth { get; set; }` | The depth of the points of a 3-D area in pixels at 96 dpi; 0 (the default) follows `PointDepth`. The first series that has one counts for all. |
+| `PixelPointGapDepth` | `int PixelPointGapDepth { get; set; }` | The gap between two rows of points in pixels at 96 dpi; 0 (the default) follows `PointGapDepth`. |
 | `PixelPointWidth` | `int PixelPointWidth { get; set; }` | The width of a bar in pixels at 96 dpi; 0 (the default) follows `PointWidth`. |
 | `PointWidth` | `double PointWidth { get; set; }` | The share of a category's place its bars fill, 0 to 2. |
+| `ProportionalSymbols` | `bool ProportionalSymbols { get; set; }` | Whether the crosses and circles of a point and figure chart are as wide as high; otherwise they fill their column. |
 | `QuadrantNames` | `string[] QuadrantNames { get; set; }` | The names of a quadrant chart's quadrants: top right, top left, bottom left, bottom right; `null` numbers them I to IV. |
-| `RadarDrawingStyle` | `ChartRadarDrawingStyle RadarDrawingStyle { get; set; }` | How a radar draws the series. |
+| `RadarDrawingStyle` | `ChartRadarDrawingStyle RadarDrawingStyle { get; set; }` | How a radar draws the series; a polar chart draws markers with `Marker` and an open line otherwise. |
 | `RemainingColor` | `Color RemainingColor { get; set; }` | The colour of what is left of a Gantt chart's tasks; `Empty` takes a light shade of the task's. |
 | `ReversalAmount` | `double ReversalAmount { get; set; }` | How far the price must turn to turn the chart: percent for Kagi (0 takes 4), boxes for point and figure (0 takes 3). |
 | `RisingColor` | `Color RisingColor { get; set; }` | The colour of what goes up in price charts and waterfalls; `Empty` takes `RisingColor`. |
-| `RoundWeb` | `bool RoundWeb { get; set; }` | Whether the web of a radar has round rings instead of straight ones. |
+| `RoundWeb` | `bool? RoundWeb { get; set; }` | Whether the web of a radar or polar chart has round rings or straight ones; `null` (the default) is straight for a radar, round for a polar chart. |
 | `ShowAverage` | `bool ShowAverage { get; set; }` | Whether a box plot marks the average. |
 | `ShowDependencies` | `bool ShowDependencies { get; set; }` | Whether arrows lead from the tasks of a Gantt chart to those that wait for them. |
 | `ShowMarkerLines` | `bool ShowMarkerLines { get; set; }` | Whether an area shows a line from each point down to its base. |
 | `ShowMedian` | `bool ShowMedian { get; set; }` | Whether a box plot marks the median. |
 | `ShowToday` | `bool ShowToday { get; set; }` | Whether a Gantt chart marks today with a line, when it lies within its dates. |
 | `ShowUnusualValues` | `bool ShowUnusualValues { get; set; }` | Whether a box plot shows the values beyond its whiskers. |
+| `SolidFill` | `bool SolidFill { get; set; }` | Whether areas, ranges, radars and bubbles are filled in the full colour of the series, as in DataVisualization, instead of a translucent one. |
 | `StackedGroupName` | `string StackedGroupName { get; set; }` | Stacked series of one group stand on each other, the groups beside each other. |
+| `StageBase` | `ChartStageBase StageBase { get; set; }` | The base of a funnel or pyramid in a 3-D area. |
+| `StageGap` | `double StageGap { get; set; }` | The space between the stages of a funnel or pyramid in percent of the plot's height; `NaN` (the default) takes two pixels, or none with a `StageLayout`. |
+| `StageLabelAlignment` | `ChartLabelPlacement StageLabelAlignment { get; set; }` | Where labels stand in their stage: `Top`, `Bottom`, else in the middle. |
+| `StageLabelStyle` | `ChartStageLabelStyle StageLabelStyle { get; set; }` | Where the labels of a funnel or pyramid stand. |
+| `StageLabelsLeft` | `bool StageLabelsLeft { get; set; }` | Whether labels beside a funnel or pyramid stand on the left. |
+| `StageLayout` | `ChartStageLayout StageLayout { get; set; }` | What the values of a funnel or pyramid say. |
+| `StageTilt` | `int StageTilt { get; set; }` | How far a funnel or pyramid in a 3-D area is tilted, -10 to 10 degrees: above 0 its upper end shows, below 0 its lower one. |
 | `StartAngle` | `double StartAngle { get; set; }` | Where the scale of a gauge begins, in degrees clockwise from the top. |
 | `SweepAngle` | `double SweepAngle { get; set; }` | How far the scale of a gauge goes round, 10 to 360 degrees. |
 | `SymbolCount` | `int SymbolCount { get; set; }` | How many symbols an icon array shares out, 1 to 10,000. |
 | `TreemapLayout` | `TreemapLayout TreemapLayout { get; set; }` | How a treemap divides its area. |
 | `Turns` | `double Turns { get; set; }` | How often a spiral goes around, 0.25 to 100 times. |
 | `UnitValue` | `double UnitValue { get; set; }` | What one symbol of a unit, parliament or pictogram chart stands for; 0 (the default) takes the smallest round number that keeps the symbols countable. |
+| `UsedHighValue` | `int UsedHighValue { get; set; }` | The value of a point a rising column of a point and figure chart follows, counted from 0; -1 (the default) is `UsedYValue`. |
+| `UsedLowValue` | `int UsedLowValue { get; set; }` | The value of a point a falling column of a point and figure chart follows, counted from 0; -1 (the default) is `UsedYValue`. |
+| `UsedYValue` | `int UsedYValue { get; set; }` | Which of a point's values, from 0, is the price of a chart without time; -1 (the default) takes the closing one, the fourth, or the only one. |
+| `WeighsBySurface` | `bool WeighsBySurface { get; set; }` | Whether the layers of a pyramid built from its base are weighed by the surface above them, as PyramidValueType=Surface does in DataVisualization. |
 
 #### `ChartSeriesView`
 
@@ -1876,6 +2138,38 @@ Inherits `ChartElement`.
 | `MinMovingDistance` | `double MinMovingDistance { get; set; }` | How far a label moves at least, in pixels at 96 dpi. |
 | `MovingDirection` | `ChartLabelAlignmentStyles MovingDirection { get; set; }` | The sides of the point a label may move to; every one but the point itself unless set. |
 
+#### `ChartStageBase`
+
+The base of a funnel or pyramid in a 3-D area.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Auto` | `0` | Round for a funnel, square for a pyramid. |
+| `Round` | `1` | A circle. |
+| `Square` | `2` | A square with a corner in front. |
+
+#### `ChartStageLabelStyle`
+
+Where the value labels of a funnel or pyramid stand.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Auto` | `0` | In a stage or, where it is too small, beside it; in a column with another `StageLayout` than `Narrowing`. |
+| `Inside` | `1` | In the stages. |
+| `Outside` | `2` | Beside the stages. |
+| `OutsideInColumn` | `3` | Beside the plot below each other, joined to their stage by a line. |
+| `Disabled` | `4` | Nowhere. |
+
+#### `ChartStageLayout`
+
+What the values of a funnel or pyramid say.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Narrowing` | `0` | A funnel's width, each stage narrowing to the next, or a pyramid's heights from the top down; the names stand on the left. |
+| `Height` | `1` | The height of the stages of a funnel that narrows evenly to its neck, or of a pyramid from its base up. |
+| `Width` | `2` | The width of a funnel at the ends of its stages, which are as high as the way between two points on the category axis: one stage less than points. |
+
 #### `ChartStartFromZero`
 
 Whether a part of an axis with scale breaks starts at 0.
@@ -1885,6 +2179,18 @@ Whether a part of an axis with scale breaks starts at 0.
 | `Auto` | `0` | When its values are near enough. |
 | `Yes` | `1` | Always. |
 | `No` | `2` | Never. |
+
+#### `ChartStatisticFormula`
+
+Statistics of the first Y values of series, without their empty points.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Correlation` | `double Correlation(string firstInputSeriesName, string secondInputSeriesName)` | The correlation of two series, -1 to 1. |
+| `Covariance` | `double Covariance(string firstInputSeriesName, string secondInputSeriesName)` | The covariance of two series. |
+| `Mean` | `double Mean(string inputSeriesName)` | The mean. |
+| `Median` | `double Median(string inputSeriesName)` | The middle of the sorted values, or the mean of the two in the middle. |
+| `Variance` | `double Variance(string inputSeriesName, bool sampleVariance)` | The variance. |
 
 #### `ChartStatistics`
 
@@ -2170,6 +2476,13 @@ The kind of chart a series is drawn as. Each value has its `ChartRenderer` (`Cha
 | `IconArray` | `96` | A hundred figures shared out by value. |
 | `Venn` | `97` | Two or three sets as equal circles with all their overlaps (`SetOverlap`). |
 | `EulerDiagram` | `98` | Sets as circles, areas and overlaps by value (`SetOverlap`). |
+| `RangeColumn` | `99` | Upright bars from a low to a high value (`YValues`: from, to). |
+| `RangeBar` | `100` | Lying bars from a low to a high value (`YValues`: from, to), as spans of time per task. |
+| `ThreeLineBreak` | `101` | A line for every new high or low of a price, turning once it breaks the last three. |
+| `ErrorBar` | `102` | How far values may be off: a line with caps (`YValues`: value, lower, upper), or worked out from another series. |
+| `Polar` | `103` | Points by angle (X, clockwise from the top) and distance (Y), joined by a line. |
+| `SplineArea` | `104` | An area under a smooth curve through the points. |
+| `SplineRange` | `105` | The band between smooth curves through the low and the high values (`YValues`: low, high, middle). |
 
 #### `ChartValueType`
 
@@ -2252,6 +2565,14 @@ Inherits `LineAnnotation`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `HorizontalLineAnnotation` | `HorizontalLineAnnotation()` | A level line. |
+
+#### `IChartPointFilter`
+
+Decides for each point whether a filter of `ChartDataManipulator` fits it.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `FilterDataPoint` | `bool FilterDataPoint(ChartPoint point, ChartSeries series, int pointIndex)` | Whether the filter fits a point. |
 
 #### `ImageAnnotation`
 
@@ -2541,6 +2862,7 @@ Inherits `ChartAnnotation`.
 | `IsFreeDrawPlacement` | `bool IsFreeDrawPlacement { get; set; }` | Whether placing it with the mouse follows the pointer, rather than taking a point at every click. |
 | `PathPoints` | `ChartElementCollection<AnnotationPathPoint> PathPoints { get; }` | The points. |
 | `StartCap` | `ChartLineCapStyle StartCap { get; set; }` | What stands at its start. |
+| `AddPath` | `void AddPath(ReadOnlySpan<PointF> points, ReadOnlySpan<byte> types, bool connect = false)` | Appends the points of a path, as a figure of their own or joined to the last one by a line, if that is not closed. |
 | `EndPlacement` | `override void EndPlacement()` | Ends the placement; `AnnotationPlaced` follows. |
 | `SetPath` | `void SetPath(ReadOnlySpan<PointF> points, ReadOnlySpan<byte> types)` | Replaces the points by those of a path; the kinds are those of `PointType`. |
 
@@ -2721,11 +3043,11 @@ Inherits `LineAnnotation`.
 
 ### Namespace `Hawkynt.NativeForms.Charting.Renderers`
 
-[`AreaRenderer`](#arearenderer) · [`BarRenderer`](#barrenderer) · [`BarcodeRenderer`](#barcoderenderer) · [`BoxPlotRenderer`](#boxplotrenderer) · [`BrickRenderer`](#brickrenderer) · [`BulletRenderer`](#bulletrenderer) · [`BumpAreaRenderer`](#bumparearenderer) · [`CalendarHeatmapRenderer`](#calendarheatmaprenderer) · [`CategoricalScatterRenderer`](#categoricalscatterrenderer) · [`ChoroplethRenderer`](#choroplethrenderer) · [`ConnectedScatterRenderer`](#connectedscatterrenderer) · [`ContourRenderer`](#contourrenderer) · [`CorrelogramRenderer`](#correlogramrenderer) · [`CumulativeRenderer`](#cumulativerenderer) · [`DensityRenderer`](#densityrenderer) · [`DivergingBarRenderer`](#divergingbarrenderer) · [`DumbbellRenderer`](#dumbbellrenderer) · [`FinancialRenderer`](#financialrenderer) · [`FunnelRenderer`](#funnelrenderer) · [`GanttRenderer`](#ganttrenderer) · [`GaugeRenderer`](#gaugerenderer) · [`GeographicHeatmapRenderer`](#geographicheatmaprenderer) · [`HeatStripRenderer`](#heatstriprenderer) · [`HeatmapRenderer`](#heatmaprenderer) · [`HexbinRenderer`](#hexbinrenderer) · [`HistogramRenderer`](#histogramrenderer) · [`HorizonRenderer`](#horizonrenderer) · [`KagiRenderer`](#kagirenderer) · [`LineRenderer`](#linerenderer) · [`LollipopRenderer`](#lollipoprenderer) · [`MosaicRenderer`](#mosaicrenderer) · [`OrderedBarRenderer`](#orderedbarrenderer) · [`ParallelCoordinatesRenderer`](#parallelcoordinatesrenderer) · [`PartitionRenderer`](#partitionrenderer) · [`PictogramRenderer`](#pictogramrenderer) · [`PieRenderer`](#pierenderer) · [`PlaceMapRenderer`](#placemaprenderer) · [`PolarAreaRenderer`](#polararearenderer) · [`PopulationPyramidRenderer`](#populationpyramidrenderer) · [`QuadrantRenderer`](#quadrantrenderer) · [`RadarRenderer`](#radarrenderer) · [`RadialBarRenderer`](#radialbarrenderer) · [`RangeAreaRenderer`](#rangearearenderer) · [`RangePlotRenderer`](#rangeplotrenderer) · [`RingRenderer`](#ringrenderer) · [`ScatterMatrixRenderer`](#scattermatrixrenderer) · [`ScatterRenderer`](#scatterrenderer) · [`SeasonalRenderer`](#seasonalrenderer) · [`SetDiagramRenderer`](#setdiagramrenderer) · [`SlopeRenderer`](#sloperenderer) · [`SmallMultiplesRenderer`](#smallmultiplesrenderer) · [`SparklineRenderer`](#sparklinerenderer) · [`SpiralRenderer`](#spiralrenderer) · [`StreamGraphRenderer`](#streamgraphrenderer) · [`SwarmRenderer`](#swarmrenderer) · [`TableRenderer`](#tablerenderer) · [`TileMapRenderer`](#tilemaprenderer) · [`TimelineRenderer`](#timelinerenderer) · [`TreeRenderer`](#treerenderer) · [`TreemapRenderer`](#treemaprenderer) · [`UnitRenderer`](#unitrenderer) · [`WaterfallRenderer`](#waterfallrenderer) · [`WordCloudRenderer`](#wordcloudrenderer)
+[`AreaRenderer`](#arearenderer) · [`BarRenderer`](#barrenderer) · [`BarcodeRenderer`](#barcoderenderer) · [`BoxPlotRenderer`](#boxplotrenderer) · [`BrickRenderer`](#brickrenderer) · [`BulletRenderer`](#bulletrenderer) · [`BumpAreaRenderer`](#bumparearenderer) · [`CalendarHeatmapRenderer`](#calendarheatmaprenderer) · [`CategoricalScatterRenderer`](#categoricalscatterrenderer) · [`ChoroplethRenderer`](#choroplethrenderer) · [`ConnectedScatterRenderer`](#connectedscatterrenderer) · [`ContourRenderer`](#contourrenderer) · [`CorrelogramRenderer`](#correlogramrenderer) · [`CumulativeRenderer`](#cumulativerenderer) · [`DensityRenderer`](#densityrenderer) · [`DivergingBarRenderer`](#divergingbarrenderer) · [`DumbbellRenderer`](#dumbbellrenderer) · [`ErrorBarRenderer`](#errorbarrenderer) · [`FinancialRenderer`](#financialrenderer) · [`FunnelRenderer`](#funnelrenderer) · [`GanttRenderer`](#ganttrenderer) · [`GaugeRenderer`](#gaugerenderer) · [`GeographicHeatmapRenderer`](#geographicheatmaprenderer) · [`HeatStripRenderer`](#heatstriprenderer) · [`HeatmapRenderer`](#heatmaprenderer) · [`HexbinRenderer`](#hexbinrenderer) · [`HistogramRenderer`](#histogramrenderer) · [`HorizonRenderer`](#horizonrenderer) · [`KagiRenderer`](#kagirenderer) · [`LineRenderer`](#linerenderer) · [`LollipopRenderer`](#lollipoprenderer) · [`MosaicRenderer`](#mosaicrenderer) · [`OrderedBarRenderer`](#orderedbarrenderer) · [`ParallelCoordinatesRenderer`](#parallelcoordinatesrenderer) · [`PartitionRenderer`](#partitionrenderer) · [`PictogramRenderer`](#pictogramrenderer) · [`PieRenderer`](#pierenderer) · [`PlaceMapRenderer`](#placemaprenderer) · [`PolarAreaRenderer`](#polararearenderer) · [`PolarRenderer`](#polarrenderer) · [`PopulationPyramidRenderer`](#populationpyramidrenderer) · [`QuadrantRenderer`](#quadrantrenderer) · [`RadarRenderer`](#radarrenderer) · [`RadialBarRenderer`](#radialbarrenderer) · [`RangeAreaRenderer`](#rangearearenderer) · [`RangePlotRenderer`](#rangeplotrenderer) · [`RingRenderer`](#ringrenderer) · [`ScatterMatrixRenderer`](#scattermatrixrenderer) · [`ScatterRenderer`](#scatterrenderer) · [`SeasonalRenderer`](#seasonalrenderer) · [`SetDiagramRenderer`](#setdiagramrenderer) · [`SlopeRenderer`](#sloperenderer) · [`SmallMultiplesRenderer`](#smallmultiplesrenderer) · [`SparklineRenderer`](#sparklinerenderer) · [`SpiralRenderer`](#spiralrenderer) · [`StreamGraphRenderer`](#streamgraphrenderer) · [`SwarmRenderer`](#swarmrenderer) · [`TableRenderer`](#tablerenderer) · [`TileMapRenderer`](#tilemaprenderer) · [`TimelineRenderer`](#timelinerenderer) · [`TreeRenderer`](#treerenderer) · [`TreemapRenderer`](#treemaprenderer) · [`UnitRenderer`](#unitrenderer) · [`WaterfallRenderer`](#waterfallrenderer) · [`WordCloudRenderer`](#wordcloudrenderer)
 
 #### `AreaRenderer`
 
-The region under the points filled: down to zero (`Area`, `StepArea`) or stacked on the series before (`StackedArea`, and to 100 % with `StackedArea100`). Stacked series add up point by point, by index.
+The region under the points filled: down to zero (`Area`, `SplineArea`, `StepArea`) or stacked on the series before (`StackedArea`, and to 100 % with `StackedArea100`). Stacked series add up point by point, by index.
 
 Inherits `ChartRenderer`.
 
@@ -2733,6 +3055,7 @@ Inherits `ChartRenderer`.
 | --- | --- | --- |
 | `Area` | `static AreaRenderer Area { get; }` | Filled down to zero. |
 | `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `SplineArea` | `static AreaRenderer SplineArea { get; }` | Filled down to zero under a smooth curve. |
 | `Stacked100` | `static AreaRenderer Stacked100 { get; }` | Stacked and scaled so every index adds up to 100 %. |
 | `Stacked` | `static AreaRenderer Stacked { get; }` | Stacked on the series before. |
 | `StepArea` | `static AreaRenderer StepArea { get; }` | Filled down to zero, in steps. |
@@ -2742,7 +3065,7 @@ Inherits `ChartRenderer`.
 
 #### `BarRenderer`
 
-A rectangle per point in category slots: upright (`Column`) or lying (`Bar`), side by side for several series or stacked (and to 100 %).
+A rectangle per point in category slots: upright (`Column`) or lying (`Bar`), side by side for several series or stacked (and to 100 %), from zero or from one value of the point to the next (`RangeColumn`, `RangeBar`).
 
 Inherits `ChartRenderer`.
 
@@ -2754,10 +3077,13 @@ Inherits `ChartRenderer`.
 | `Column` | `static BarRenderer Column { get; }` | Upright, side by side. |
 | `DefaultOrientation` | `override ChartOrientation DefaultOrientation { get; }` | Whether categories run along the bottom (`Vertical`) or down the left edge (`Horizontal`). |
 | `IsCategorical` | `override bool IsCategorical { get; }` | Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value. |
+| `RangeBar` | `static BarRenderer RangeBar { get; }` | Lying, from the first to the second value. |
+| `RangeColumn` | `static BarRenderer RangeColumn { get; }` | Upright, from the first to the second value. |
 | `StackedBar100` | `static BarRenderer StackedBar100 { get; }` | Lying, stacked to 100 %. |
 | `StackedBar` | `static BarRenderer StackedBar { get; }` | Lying, stacked. |
 | `StackedColumn100` | `static BarRenderer StackedColumn100 { get; }` | Upright, stacked to 100 %. |
 | `StackedColumn` | `static BarRenderer StackedColumn { get; }` | Upright, stacked. |
+| `StartsFromZero` | `override bool StartsFromZero { get; }` | Whether the value axis may start at zero (`IsStartedFromZero`); prices and dates do not. |
 | `Layout` | `override void Layout(ChartRenderContext context)` | Computes the geometry of the series of `context` into their `SeriesGeometry`. |
 | `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
 | `Render` | `override void Render(ChartRenderContext context, IGraphics graphics)` | Draws the geometry `Layout` computed. Must not allocate. |
@@ -2794,7 +3120,7 @@ Inherits `ShapeRenderer`.
 
 #### `BrickRenderer`
 
-The price in steps of `BoxSize`, without a scale of time: a brick each time it has moved by one (`Renko`), or a column of crosses while it rises and of circles while it falls, the next one after it turned by `ReversalAmount` boxes (`PointFigure`).
+The price in steps of `BoxSize`, without a scale of time: a brick each time it has moved by one (`Renko`), or a column of crosses while it rises and of circles while it falls, the next one after it turned by `ReversalAmount` boxes (`PointFigure`); or a line for every new high or low, turning once it breaks `LinesInBreak` lines (`ThreeLineBreak`).
 
 Inherits `ShapeRenderer`.
 
@@ -2806,6 +3132,7 @@ Inherits `ShapeRenderer`.
 | `Renko` | `static BrickRenderer Renko { get; }` | Bricks. |
 | `StartsFromZero` | `override bool StartsFromZero { get; }` | Whether the value axis may start at zero (`IsStartedFromZero`); prices and dates do not. |
 | `SupportsMultipleSeries` | `override bool SupportsMultipleSeries { get; }` | Whether several series of this type share an area; a pie draws only the first. |
+| `ThreeLineBreak` | `static BrickRenderer ThreeLineBreak { get; }` | Lines of any height. |
 | `GetCategoryCount` | `override int GetCategoryCount(ChartRenderContext context)` | How many category slots the renderer lays its series out in, or 0 (the default) for one per X value. A renderer that gives a slot to each series, or orders its points, answers here and names the slots in `GetCategoryLabel`. |
 | `GetCategoryLabel` | `override string GetCategoryLabel(ChartRenderContext context, int slot)` | The label of a slot of `GetCategoryCount`, or `null` for the points' own. |
 | `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
@@ -2994,6 +3321,20 @@ Inherits `ShapeRenderer`.
 | `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
 | `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
 
+#### `ErrorBarRenderer`
+
+How far each value may be off (`ErrorBar`): a line from its lower to its upper bound (`YValues`: value, lower, upper) with a cap or a marker at both. `ErrorBarSeries` takes the values from another series, `ErrorBarType` works out the bounds. The amounts are those of ErrorBarChart of winforms-datavisualization (MIT, see THIRD-PARTY-NOTICE.DataVisualization.txt).
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `ErrorBar` | `static ErrorBarRenderer ErrorBar { get; }` | The renderer. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+| `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
+
 #### `FinancialRenderer`
 
 Price bars from four values per point in the order of Windows Forms stock charts — high, low, open, close: a body between open and close with a wick to high and low (`Candlestick`), or a high-low line with an open tick to the left and a close tick to the right (`OHLC`). Rising points are drawn in the rising colour, falling ones in the falling colour.
@@ -3013,7 +3354,7 @@ Inherits `ChartRenderer`.
 
 #### `FunnelRenderer`
 
-Stages on top of each other: a `Funnel` is as wide as the values, each stage narrowing to the next, a `Pyramid` is a triangle cut into layers as high as the values. Names stand on the left.
+Stages on top of each other: a `Funnel` is as wide as the values, each stage narrowing to the next, a `Pyramid` is a triangle cut into layers as high as the values. Names stand on the left. In a 3-D area both are bodies with a round or a square base.
 
 Inherits `ShapeRenderer`.
 
@@ -3328,6 +3669,20 @@ Inherits `ShapeRenderer`.
 | `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
 | `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
 
+#### `PolarRenderer`
+
+Points by their angle (X, clockwise from the top) and distance (Y) on a web of round rings, joined by a line that stays open (`Polar`). The range of the category axis is the whole circle, 0 to 360 by default, its `Crossing` the direction 0 points to. The angles follow PolarChart and ChartAreaCircular of winforms-datavisualization (MIT, see THIRD-PARTY-NOTICE.DataVisualization.txt).
+
+Inherits `ShapeRenderer`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
+| `LegendSymbol` | `protected override LegendSymbolType LegendSymbol { get; }` | The symbol the series' legend item shows. |
+| `Polar` | `static PolarRenderer Polar { get; }` | The renderer. |
+| `UsesAxes` | `override bool UsesAxes { get; }` | Whether the chart area shows axes and grid lines for this type. |
+| `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
+
 #### `PopulationPyramidRenderer`
 
 Lying bars back to back (`PopulationPyramid`): the first series to the left of the centre line, the second to the right, both on one scale of amounts without a sign. The first category is on top.
@@ -3391,7 +3746,7 @@ Inherits `ShapeRenderer`.
 
 #### `RangeAreaRenderer`
 
-The band between the low (`YValues[0]`) and the high value (`YValues[1]`) of each point, with a line through an optional middle (`YValues[2]`) — `RangeArea`.
+The band between the low (`YValues[0]`) and the high value (`YValues[1]`) of each point, with a line through an optional middle (`YValues[2]`) — `RangeArea`, or `SplineRange` with curves.
 
 Inherits `ShapeRenderer`.
 
@@ -3399,6 +3754,7 @@ Inherits `ShapeRenderer`.
 | --- | --- | --- |
 | `ChartType` | `override ChartType ChartType { get; }` | The chart type this renderer draws. |
 | `RangeArea` | `static RangeAreaRenderer RangeArea { get; }` | Straight edges. |
+| `SplineRange` | `static RangeAreaRenderer SplineRange { get; }` | Smooth curves through the values. |
 | `StartsFromZero` | `override bool StartsFromZero { get; }` | Whether the value axis may start at zero (`IsStartedFromZero`); prices and dates do not. |
 | `LayoutShapes` | `protected override void LayoutShapes(ChartRenderContext context, ChartShapes shapes)` | Adds the shapes of the context's series to `Shapes`. |
 | `MeasureValues` | `override void MeasureValues(ChartRenderContext context, ChartAxisType axis, ref double min, ref double max)` | Widens `min` and `max` to the values the series of `context` plot against `axis`; the default takes every point's first value. Stacked and financial renderers override it. |
