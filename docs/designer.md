@@ -2372,6 +2372,36 @@ this.GetCommandBindings().Add(new Hawkynt.NativeForms.ComponentModel.CommandBind
   the wheel; `IsEnabled` beside `Command` on a button, which is enabled while the command can run; the command of a `Hyperlink`; the gestures of a command among the
   resources; the bindings of an item with a `DataContext` of its own; handlers whose code does not compile.
 
+### WPF code
+
+The methods, fields and properties of a view's class go into the converted one with the toolkit's names for those of WPF (#491):
+
+| WPF | becomes |
+|---|---|
+| `MessageBox.Show` with `MessageBoxButton`, `MessageBoxImage`, `MessageBoxResult` | the same with `MessageBoxButtons`, `MessageBoxIcon`, `DialogResult`; a default answer becomes the number of its button |
+| `OpenFileDialog`, `SaveFileDialog`, `OpenFolderDialog` of `Microsoft.Win32` | `OpenFileDialog`, `SaveFileDialog`, `FolderBrowserDialog` |
+| `dialog.ShowDialog() == true` | `dialog.ShowDialog() == DialogResult.OK`; where the `bool?` itself is used, a comparison in its place |
+| `DialogResult = true`, `false`, `null` in a window | `DialogResult.OK`, `.Cancel`, `.None` |
+| `Application.Current.Shutdown()` | `Application.Exit()`, with the exit code in `Environment.ExitCode` |
+| `Application.Current.MainWindow`, `.Windows` | the first of `Application.OpenForms`, all of them |
+| `Dispatcher.Invoke`, `BeginInvoke`, `InvokeAsync`, `CheckAccess`, also of an element or the application | those of the control, and `InvokeRequired` |
+| `DispatcherTimer` | the class of that name in `NativeFormsViews/WpfThreading.cs`, on the toolkit's `Timer` |
+| `Keyboard.Modifiers`, `Keyboard.Focus(x)`, `Mouse.GetPosition(x)` | the same by `WpfCommands.cs`, `x.Focus()`, `x.PointToClient(Control.MousePosition)` |
+| `Keyboard.IsKeyDown` for Shift, Ctrl and Alt | `Control.ModifierKeys`, which does not tell left from right |
+| `SystemParameters`: the sizes of the screens, `WorkArea`, `HighContrast`, the distance of a drag | `SystemInformation` |
+| `RoutedEventArgs`, `TextChangedEventArgs`, `SelectionChangedEventArgs` and their handlers | `EventArgs`, `EventHandler`; `e.Source` and `e.OriginalSource` are `sender` |
+
+- **Usings** of the file come along, and with them the global ones of the project and its `Using` items, so `Process`, `CultureInfo` and the project's own types are found; those of WPF and of namespaces that
+  are not there go. Where the toolkit has a type of the same name, as `Timer`, an alias names the one the code meant.
+- **Names of the file's own** win: a field called `Dispatcher` stays what it is.
+- **What differs**: an event does not go on to the parents, so `e.Handled = true` is left out. Work for the dispatcher runs in its order,
+  and the report names a `DispatcherPriority` other than `Normal` and `Send`. A `FormClosing` that cancels also stops `Application.Exit()`.
+  `OpenForms` has a window once it is shown, so `MainWindow` is `null` in the constructor of the first one.
+- **Reported** with the line of the member, which stays in the original file: whatever does not compile then, as other keys of
+  `Keyboard.IsKeyDown`, `Mouse.Capture`, `e.AddedItems`, `Application.Current.Resources`, dependency properties, and the members of
+  elements that have another name here, as `IsChecked`.
+- **Other files** of the project are compiled as they are, with the types of `WpfTypes.cs`, `WpfCommands.cs` and `WpfThreading.cs`.
+
 ### WPF coverage
 
 [wpf-import.md](wpf-import.md) lists what the import does with each WPF element, markup extension, value converter and

@@ -6255,6 +6255,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [ ] pictures in the header of a `TabItem` and a `TreeViewItem`, and in a text
   - [ ] `FontFamily`, embedded fonts
   - [ ] `{x:Static}` to a `.resx`, `x:Uid`
+- [ ] The code of WPF views and projects (#491), specified in `docs/designer.md` ("WPF code"), tested by `WpfCodeImportTests`, which
+      compiles and runs the converted window:
+  - [x] the usings of the file; message boxes, file dialogs, the result of a dialog, `Application.Current`, the clipboard
+  - [x] `Dispatcher` and `DispatcherTimer`; the state of keyboard and mouse; `SystemParameters`; the arguments of routed events
+  - [x] what does not compile is reported with file and line
+  - [ ] members of elements with another name here: `IsChecked`, `Content`, `Visibility`, `Children`
+  - [ ] dependency properties as properties with change events
+  - [ ] the class of the application: `Startup`, `Exit`, unhandled exceptions
 - [x] The code of a view by its `x:Class`, in files of any name and number; other types beside it are compiled or reported
       (#1251), specified in `docs/designer.md` ("Opening WPF, WinUI, MAUI and WebForms views") (`CodeBehindImportTests`).
 - [x] The code of a view with preprocessor directives (#1252), specified and tested in the same places: `#region` and others before a
