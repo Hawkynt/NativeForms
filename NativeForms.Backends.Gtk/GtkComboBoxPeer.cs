@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Backends.Gtk;
 
@@ -83,6 +84,9 @@ internal sealed partial class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
     if (NativeMethods.gtk_combo_box_get_popup_accessible(_widget) is var popup and not 0)
       GtkWidgetTheme.Apply(NativeMethods.gtk_accessible_get_widget(popup), old, name);
   }
+
+  /// <inheritdoc />
+  private protected override void ApplyFontLines(FontStyle style) => GtkFontLines.ApplyToCells(_widget, style);
 
   /// <inheritdoc />
   protected override void ApplyText(string text) { }

@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Backends.Gtk;
 
@@ -69,6 +70,9 @@ internal sealed partial class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
     NativeMethods.gtk_widget_show(_treeView);
     return scroller;
   }
+
+  /// <inheritdoc />
+  private protected override void ApplyFontLines(FontStyle style) => GtkFontLines.ApplyToCells(NativeMethods.gtk_tree_view_get_column(_treeView, 0), style);
 
   /// <inheritdoc />
   protected override void ApplyText(string text) { }

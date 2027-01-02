@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Backends.Gtk;
 
@@ -35,6 +36,9 @@ internal sealed partial class GtkLinkLabelPeer : GtkControlPeer, ILinkLabelPeer 
     if (_widget != 0)
       NativeMethods.gtk_link_button_set_visited(_widget, visited ? 1 : 0);
   }
+
+  /// <inheritdoc />
+  private protected override void ApplyFontLines(FontStyle style) => GtkFontLines.ApplyToCaption(_widget, style);
 
   /// <inheritdoc />
   protected override void OnWidgetRealized() {

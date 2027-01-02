@@ -507,7 +507,7 @@ internal sealed partial class GtkGraphics : IGraphics, IDisposable {
     NativeMethods.pango_layout_set_text(layout, text, -1);
 
     if (!ReferenceEquals(_layoutFamily, font.Family) || _layoutSize != font.SizeInPoints || _layoutStyle != font.Style) {
-      SetFontDescription(layout, font);
+      SetFont(layout, font);
       _layoutFamily = font.Family;
       _layoutSize = font.SizeInPoints;
       _layoutStyle = font.Style;
@@ -524,20 +524,21 @@ internal sealed partial class GtkGraphics : IGraphics, IDisposable {
   /// </summary>
   internal static void ConfigureLayout(nint layout, string text, Font font) {
     NativeMethods.pango_layout_set_text(layout, text, -1);
-    SetFontDescription(layout, font);
+    SetFont(layout, font);
   }
 
-  /// <summary>Builds and applies the Pango font description matching <paramref name="font"/>.</summary>
-  private static void SetFontDescription(nint layout, Font font) {
+  /// <summary>Applies the Pango font description matching <paramref name="font"/>, and its lines.</summary>
+  internal static void SetFont(nint layout, Font font) {
     var description = CreateFontDescription(font);
     NativeMethods.pango_layout_set_font_description(layout, description);
     NativeMethods.pango_font_description_free(description);
+    NativeMethods.pango_layout_set_attributes(layout, GtkFontLines.AttributesFor(font.Style));
   }
 
   /// <summary>
   /// Builds a <c>PangoFontDescription</c> from a font descriptor — family, point size and the
-  /// bold/italic flags (underline/strikeout are text attributes in Pango, not font properties, and
-  /// are not expressed here). The caller frees it.
+  /// bold/italic flags (underline/strikeout are text attributes in Pango, not font properties:
+  /// <see cref="GtkFontLines"/>). The caller frees it.
   /// </summary>
   internal static nint CreateFontDescription(Font font) {
     var description = NativeMethods.pango_font_description_new();

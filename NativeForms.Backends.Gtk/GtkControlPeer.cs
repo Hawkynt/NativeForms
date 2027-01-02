@@ -254,8 +254,11 @@ internal abstract partial class GtkControlPeer : IControlPeer, ISpaceClickPeer, 
   /// <inheritdoc />
   public void SetText(string text) {
     _text = text ?? string.Empty;
-    if (_widget != 0)
-      ApplyText(_text);
+    if (_widget == 0)
+      return;
+
+    ApplyText(_text);
+    this.RestoreFontLines();
   }
 
   /// <inheritdoc />
@@ -374,6 +377,16 @@ internal abstract partial class GtkControlPeer : IControlPeer, ISpaceClickPeer, 
     var description = GtkGraphics.CreateFontDescription(font);
     NativeMethods.gtk_widget_override_font(_widget, description);
     NativeMethods.pango_font_description_free(description);
+    this.ApplyFontLines(font.Style);
+  }
+
+  /// <summary>Draws the style's underline and strikeout, or takes them away: where they go depends on what shows the text.</summary>
+  private protected virtual void ApplyFontLines(FontStyle style) { }
+
+  /// <summary>Puts the font's lines back after GTK built the part that shows the text anew.</summary>
+  private protected void RestoreFontLines() {
+    if (_font is { } font && GtkFontLines.In(font.Style))
+      this.ApplyFontLines(font.Style);
   }
 
   /// <summary>Whether a background colour reaches the widget; a push button keeps its face (#1197).</summary>
