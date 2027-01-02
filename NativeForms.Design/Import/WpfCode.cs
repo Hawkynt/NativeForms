@@ -340,7 +340,7 @@ internal sealed partial class WpfCode : CSharpSyntaxRewriter {
       return converted;
 
     var value = converted.WithoutTrivia();
-    return Code(node is InvocationExpressionSyntax ? $"((bool?)({value} == {_ok}))" : $"({value} == {_result}.None ? (bool?)null : {value} == {_ok})", node);
+    return Code(node is InvocationExpressionSyntax ? node.Parent is EqualsValueClauseSyntax ? $"(bool?)({value} == {_ok})" : $"((bool?)({value} == {_ok}))" : $"({value} == {_result}.None ? (bool?)null : {value} == {_ok})", node);
   }
 
   private ExpressionSyntax IsOk(ExpressionSyntax whole, ExpressionSyntax verdict, bool isOk) {

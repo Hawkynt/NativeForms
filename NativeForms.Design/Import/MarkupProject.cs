@@ -337,7 +337,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
           this.Attention(view.Path, hook.Line, hook.Method, "Handler was not found.");
           view.Events.Remove(hook);
         }
-    MetadataReference[] references = [..WinFormsConverter.Platform.Value, MetadataReference.CreateFromFile(typeof(Control).Assembly.Location)];
+    MetadataReference[] references = [..WinFormsConverter.Platform.Value.Where(IsInTarget), MetadataReference.CreateFromFile(typeof(Control).Assembly.Location)];
     SyntaxTree[] common = [CSharpSyntaxTree.ParseText(Imports + (hasUsings ? string.Concat(LaterUsings.Select(static n => $" global using {n};")) : "")), CSharpSyntaxTree.ParseText(ViewBindings.WpfTypes), CSharpSyntaxTree.ParseText(WpfCommands.Types)];
     for (;;) {
       token.ThrowIfCancellationRequested();

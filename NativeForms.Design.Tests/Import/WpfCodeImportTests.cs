@@ -74,6 +74,14 @@ internal sealed class WpfCodeImportTests : ImportFixture {
     Assert.That(this.Hand, Does.Contain("using System.Diagnostics;").And.Contain("using System.Globalization;"));
   }
 
+  /// <summary>The runtime the importer itself has is newer than that of the converted project, and has more in it.</summary>
+  [Test]
+  public async Task Given_a_using_only_a_later_runtime_has_Then_it_is_gone_and_code_that_needs_it_is_reported() {
+    await this.Convert("private Microsoft.Extensions.Hosting.IHost _host; private void Go_Click(object sender, RoutedEventArgs e) { text.Text = \"a\"; }", "using Microsoft.Extensions.Hosting;");
+    Assert.That(this.Hand, Does.Not.Contain("Microsoft.Extensions").And.Contain("Go_Click"));
+    Assert.That(this.Lost, Has.Exactly(1).StartsWith("2 FieldDeclaration"));
+  }
+
   [TestCase("using System.Threading;", "")]
   [TestCase("", "<ImplicitUsings>enable</ImplicitUsings>")]
   public async Task Given_a_type_the_toolkit_has_too_Then_it_is_the_one_the_code_meant(string usings, string project) {
@@ -131,7 +139,7 @@ internal sealed class WpfCodeImportTests : ImportFixture {
   [TestCase("if (!(bool)d.ShowDialog()) return; text.Text = d.FileName;", "!(d.ShowDialog() == DialogResult.OK)")]
   [TestCase("if (d.ShowDialog().GetValueOrDefault()) text.Text = d.FileName;", "if (d.ShowDialog() == DialogResult.OK)")]
   [TestCase("if (d.ShowDialog() ?? false) text.Text = d.FileName;", "if (d.ShowDialog() == DialogResult.OK)")]
-  [TestCase("bool? answer = d.ShowDialog(); if (answer.HasValue && answer.Value) text.Text = d.FileName;", "(bool?)(d.ShowDialog() == DialogResult.OK)")]
+  [TestCase("bool? answer = d.ShowDialog(); if (answer.HasValue && answer.Value) text.Text = d.FileName;", "bool? answer = (bool?)(d.ShowDialog() == DialogResult.OK);")]
   [TestCase("if (d.ShowDialog() is true) text.Text = d.FileName;", "(bool?)(d.ShowDialog() == DialogResult.OK)")]
   public async Task Given_a_file_dialog_When_it_is_answered_or_cancelled_Then_the_code_does_what_it_did(string statement, string expected) {
     var backend = new HeadlessBackend();

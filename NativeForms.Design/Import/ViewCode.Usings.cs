@@ -16,6 +16,12 @@ internal sealed partial class ViewCode {
 
   private readonly Dictionary<MarkupView, SortedSet<string>> _usings = [];
 
+  /// <summary>
+  /// Whether the runtime of a converted project, .NET 10, has an assembly too: .NET 11, which the importer can run on, brings those of
+  /// <c>Microsoft.Extensions</c> along.
+  /// </summary>
+  private static bool IsInTarget(MetadataReference reference) => !Path.GetFileName(reference.Display ?? "").StartsWith("Microsoft.Extensions.", StringComparison.OrdinalIgnoreCase);
+
   /// <summary>The usings for every file of the project.</summary>
   private readonly SortedSet<string> _global = new(StringComparer.Ordinal);
 
