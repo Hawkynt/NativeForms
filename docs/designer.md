@@ -2149,6 +2149,32 @@ a `ToolTip` component, `IsDefault` and `IsCancel` to the window's `AcceptButton`
 `HelpText` to the accessible name and description, `Loaded` of the window to `Load`. `MediaElement` and the ink controls become
 a placeholder; `Checked` and `Unchecked` handlers are reported, because `CheckedChanged` comes for both.
 
+### WPF texts
+
+A `TextBlock` and a `FlowDocument` have parts with formats of their own (#489). What they become depends on what is in them:
+
+| WPF | becomes |
+|---|---|
+| a `TextBlock` with one format, written on it or on its parts | `Label` with that font and colour |
+| a `TextBlock` with a `Hyperlink`, or a `Label` with one in it | `LinkLabel`, a link for each `Hyperlink`; it has one font, so the report names the parts with another format |
+| a `TextBlock` with several formats | `RichTextBox`, read-only, without a frame, a tab stop and scroll bars |
+| `FlowDocument` in a `RichTextBox` | its `Rtf` |
+| `FlowDocumentReader`, `FlowDocumentScrollViewer`, `FlowDocumentPageViewer` | read-only `RichTextBox`; `Zoom` is the `ZoomFactor`, pages become one that scrolls |
+| `AccessText` | `Label` |
+
+- **Formats**: weight, style, size and family of the font, `Foreground`, `Background`, `Underline` and `Strikethrough`, handed on to the parts inside.
+  One that is bound or follows the theme is reported.
+- **Links**: `NavigateUri` is the link's `LinkData`. A handler of `RequestNavigate` or `Click` becomes one of `LinkClicked`, in which `e.Uri` is the
+  address of the link and `e.Handled` goes. A label has one event for all of its links, so handlers that differ are reported. A web or
+  mail address without a handler opens in the browser; in a WPF window nothing would happen. A page is reported (#490).
+- **Documents**: paragraphs with alignment, indent and the margins at the sides, sections, lists with bullets, numbers, letters and roman numbers. A viewer
+  has an empty line where WPF keeps a distance between two blocks; a text that is edited has none. A table becomes lines with its cells
+  at tab stops, a figure or floater follows its paragraph; both are reported, and so is a link, which a document only shows.
+- **Controls in a text** and parts with a name, which code would look for, are reported.
+- **`TextWrapping`** makes a label with a width as high as its lines, and a `TextBox` `Multiline`; one with `AcceptsReturn` that does not wrap has no `WordWrap`.
+  A label breaks a text that does not fit also without it. `TextTrimming` is `AutoEllipsis`.
+- **`Label.Target`** is the label's `MnemonicTarget`: Alt and the letter go there, wherever it is in the tab order.
+
 ### WPF styles and resources
 
 The import resolves styles and resources itself (#483); it reads App.xaml, the dictionaries it merges and the resources of the

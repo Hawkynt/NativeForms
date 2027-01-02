@@ -14,9 +14,9 @@ internal sealed partial class MarkupView {
   /// <summary>The padding of the containers that took the margin of their only child.</summary>
   private readonly Dictionary<string, XamlThickness> _paddings = new(StringComparer.Ordinal);
 
-  private static readonly string[] _sizesToContent = ["Label", "Button", "CheckBox", "RadioButton"];
+  private static readonly string[] _sizesToContent = ["Label", "LinkLabel", "Button", "CheckBox", "RadioButton"];
 
-  private static bool IsText(ViewElement element) => element.Kind is "Label" or "TextBlock";
+  private static bool IsText(ViewElement element) => element.Kind is "Label" or "TextBlock" or "AccessText" && !element.IsBox;
   private static bool IsPanel(ViewElement element) => element.Kind is "Grid" or "StackPanel" or "VirtualizingStackPanel" or "DockPanel" or "UniformGrid" or "WrapPanel" or "Border" or "ScrollViewer" or "GroupBox" or "ItemsControl" or "ToolBarTray" or "Viewbox";
   private static XamlGridLength Auto => new(1, XamlGridUnit.Auto);
   private static XamlGridLength Star => new(1, XamlGridUnit.Star);
@@ -63,7 +63,7 @@ internal sealed partial class MarkupView {
   /// <summary>About the height WPF gives a control of one line.</summary>
   private static int NaturalHeight(ViewElement element) {
     var line = (int)Math.Ceiling(Math.Clamp(element.Number("FontSize", 12), 1, 256) * 1.35);
-    return WpfMapping.Default.Find(element.Kind)?.Target switch {
+    return element.TextHeight ?? WpfMapping.Default.Find(element.Kind)?.Target switch {
       _ when element.Kind == "Separator" => 2,
       "MenuStrip" or "ToolStrip" or "StatusStrip" => 26,
       "Expander" => _expandedHeight,
@@ -92,11 +92,16 @@ internal sealed partial class MarkupView {
     // A panel takes the size of what is in it; an expander has one of its own to open to.
     var holds = nested && type != "Expander";
     var width = Math.Clamp(element.Number("Width", wantsWidth && !holds ? Math.Max(100, (caption?.Length ?? 0) * 7 + 24) : availableWidth), 1, 32000);
+    if (element.IsBox)
+      element.TextHeight = this.TextOf(element)!.Height(width, element.Number("FontSize", 12), Wraps(element));
     var height = Math.Clamp(element.Number("Height", wantsHeight && !holds ? NaturalHeight(element) : availableHeight), 1, 32000);
     var (minWidth, minHeight, maxWidth, maxHeight) = (element.Number("MinWidth"), element.Number("MinHeight"), element.Number("MaxWidth"), element.Number("MaxHeight"));
 
+    // A text that breaks is as high as its lines; one that is cut stays as it is.
+    var wraps = Wraps(element) && type is "Label" or "LinkLabel";
+
     // A canvas wants no room of its own, and neither does what stands for an unknown element.
-    var measures = nested ? IsPanel(element) : _sizesToContent.Contains(type) && element.Kind != "Separator" && !ownWidth && !ownHeight;
+    var measures = nested ? IsPanel(element) : _sizesToContent.Contains(type) && element.Kind != "Separator" && !ownHeight && (wraps ? element is not AddedElement : !ownWidth && (!Trims(element) || wantsWidth));
     if ((wantsWidth || wantsHeight) && measures) {
       this.Emit($"{target}.AutoSize = true;");
       if (nested || type == "Button")

@@ -35,6 +35,7 @@ internal static class WpfProbe {
       "String" or "Object" => ["Go"],
       "FontWeight" => ["Bold", "Light"],
       "Brush" => ["Red"],
+      "TextDecorationCollection" => ["Underline", "OverLine"],
       "DateTime" => ["2020-02-03"],
       "Uri" => ["https://example.com/"],
       "Style" => ["{StaticResource {x:Type Button}}"],
