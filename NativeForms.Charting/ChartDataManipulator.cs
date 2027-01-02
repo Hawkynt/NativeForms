@@ -132,7 +132,7 @@ public sealed class ChartDataManipulator {
 
   /// <summary>How many values the points of a series have at most.</summary>
   internal static int ValuesOf(ChartSeries series) {
-    var most = 1;
+    var most = series.YValuesPerPoint;
     foreach (var point in series.Points.Items)
       most = Math.Max(most, point.YValues.Length);
     return most;

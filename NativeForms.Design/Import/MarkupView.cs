@@ -99,6 +99,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     this.Emit($"this.{(this.UserControl ? "Size" : "ClientSize")} = new Size({this.Length(root, width, "Width", "WidthRequest")}, {this.Length(root, height, "Height", "HeightRequest")});");
     this.Emit($"this.Text = {(root.Get("Title") is { } title ? this.Words(root, title, title, "Title") : Quote(name))};");
     _converted.Add(root);
+    this.Bind(root, "Form", "this", null);
     this.Paint(root, "this", "Form", "");
     if (root.Get("Grid.IsSharedSizeScope") == "True")
       this.Emit("this.IsSharedSizeScope = true;");
@@ -150,14 +151,14 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
 
   internal string Designer(IEnumerable<string> hooks) => $$"""
     using System.Drawing;
-    using Hawkynt.NativeForms;
+    using Hawkynt.NativeForms;{{(this.BindingStatements.Count == 0 ? "" : "\nusing Hawkynt.NativeForms.ComponentModel;")}}
 
     namespace {{this.Namespace}};
 
     partial class {{this.ClassName}} {
-    {{_fields}}
+    {{_fields}}{{string.Concat(this.ResourceFields.Select(static f => $"  private {f.Type} {f.Name};\n"))}}
       private void InitializeComponent() {
-    {{_body}}{{this.FollowTheme}}{{string.Concat(hooks.Select(h => "    " + h + "\n"))}}  }
+    {{_body}}{{this.FollowTheme}}{{string.Concat(hooks.Select(h => "    " + h + "\n"))}}{{string.Concat(this.ResourceFields.Select(static f => $"    this.{f.Name} = {f.Value};\n"))}}{{string.Concat(this.BindingStatements.Select(static b => "    " + b.Code + "\n"))}}  }
     {{this.ThemeMethods}}{{this.LinkMethods}}}
     """;
 
@@ -282,7 +283,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     }
   }
 
-  private string Add(ViewElement element, string? parent, string container, int availableWidth, int availableHeight, int index, Room room = default) {
+  private string Place(ViewElement element, string? parent, string container, int availableWidth, int availableHeight, int index, Room room = default) {
     if (this.Arranges && this.Wrapped(element, container, room, availableWidth, availableHeight) is { } wrapped)
       element = wrapped;
     var kind = element.Kind;
@@ -313,6 +314,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     var target = "this." + name;
     this.Record(element.Line, name, $"{kind} → {type}{(fallback && this.IsWpf && WpfMapping.Default.WhyNot(kind) is { } why ? ". " + why : "")}", fallback ? MigrationOutcome.Fallback : MigrationOutcome.Mapped);
     _converted.Add(element);
+    this.Bind(element, type, target, parent);
     // The text of a caption is no child.
     var caption = text is not null ? text.Plain : type switch {
       "TextBox" => element.Caption("Text", "Value"),

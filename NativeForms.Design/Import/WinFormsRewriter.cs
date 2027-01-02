@@ -382,7 +382,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return ((MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(node)!).WithName(IdentifierName(renamed).WithTriviaFrom(node.Name));
       }
     }
-    return this.ChartingFont(node) ?? this.ChartingRename(node) ?? base.VisitMemberAccessExpression(node);
+    return this.ChartingFont(node) ?? this.ChartingColor(node) ?? this.ChartingRename(node) ?? base.VisitMemberAccessExpression(node);
   }
 
   public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) {
@@ -476,6 +476,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return invoke;
     if (this.CreatedGraphics(node) is { } graphics)
       return graphics;
+    if (this.ChartingAdd(node) is { } added)
+      return added;
+    if (this.ChartingParse(node) is { } named)
+      return named;
     if (this.InPlaceImageEdit(node) is { } edited)
       return edited;
     if (this.GdiPlusConverter(node) is { } converter)

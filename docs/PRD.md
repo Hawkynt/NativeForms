@@ -515,6 +515,9 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       `onError` callback done; full `INotifyDataErrorInfo` + built-in control error visuals
       deliberately out (display is the app's callback)
 - [x] Binding to nested paths via chained typed selectors (`BindingPath.Chain`, re-subscribes on middle-object swap; one-way).
+- [x] Binding along a path of any length from the data context, another object or another control, both ways, with the update on each
+      change, on validation or on demand (`BindPath`, `PathBindingTests`, #484); `SetDataSource(source, selectFirst)`, and the selection stays on
+      its item when an `ObservableCollection<T>` changes.
 
 ---
 
@@ -2775,6 +2778,10 @@ strategy (may differ per platform; note exceptions inline).
     series behind each other keep a width of their own (`RangeBarChartTests`)
   - [x] Spline areas and spline ranges (#1098): fill and edges along the curve of `Spline`, by `LineTension`
     (`SplineAreaChartTests`)
+  - [x] `Chart.BarsAtXValues` (#1171): columns, bars, stacks, range bars and box plots at their X values, numbers or dates, instead
+    of one slot each; set by the importer (`ChartBarsAtXValuesTests`)
+  - [x] `Chart.StepsFromMinimum` and `Chart.ShowEmptyAxes` (#1098): intervals counted from the minimum set, and no axes in an area
+    without points; both as in DataVisualization, set by the importer (`ChartBarsAtXValuesTests`, `ChartEmptyAreaTests`)
   - [x] `Options.SolidFill` (#1098): areas, ranges, radars and bubbles in the full colour of the series; set by the importer,
     also where the code gives a series its type at run time (`SplineAreaChartTests`, `WinFormsConversionTests`)
   - [x] Three line break charts (#1098): the rule of DataVisualization with `LinesInBreak`, the price by `UsedYValue`,
@@ -2789,6 +2796,9 @@ strategy (may differ per platform; note exceptions inline).
     (`ChartTypeSettingTests`)
   - [x] Series on `X2Axis` with a scale of its own (#1098): `ChartSeries.XAxisType`; range, categories, dates, zoom, grid and
     strip lines per category axis, at no cost while no series is on it (`ChartSecondXAxisTests`)
+  - [x] `ChartSeries.YValuesPerPoint` (#1098): points added with fewer values get zeros, so that code may set `YValues[1]`
+    afterwards; `ChartNames` reads chart types, markers, lines and formats by the names of DataVisualization too, which the
+    importer writes for `Enum.Parse` (`ChartNameTests`)
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot
         keeps a third of it; otherwise a smaller font, then the other side, then cut texts, then no legend. Labels
         beside the plot leave it half of the area (`ChartLegendRoomTests`)
@@ -6205,5 +6215,17 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `TextWrapping`, `TextTrimming` and `TextDecorations`
   - [x] access keys: `AccessText`, and `Label.Target` as `Label.MnemonicTarget`
   - [x] the report names what a text cannot hold: controls, named parts, links of a document, handlers that differ from link to link
+- [ ] The data bindings of WPF (#484), specified in `docs/designer.md` ("WPF data bindings"), tested by `WpfBindingImportTests`, which
+      compiles and runs the converted window:
+  - [x] the type of a data context from the markup, the code or `d:DataContext`; paths of any length, each name checked
+  - [x] `Mode`, `UpdateSourceTrigger`, `StringFormat`, `FallbackValue`, `TargetNullValue`, `Converter` with parameter and culture
+  - [x] `ElementName`, `RelativeSource` (`Self`, `FindAncestor`), `Source` with a resource or `{x:Static}`
+  - [x] `ItemsSource`, `DisplayMemberPath`, `SelectedValuePath` and the selection of a `ListBox` and a `ComboBox`
+  - [x] converters of the project run as they are; a binding that cannot be converted is reported with line, path and type
+  - [ ] `MultiBinding`, `PriorityBinding`
+  - [ ] `ValidationRules`, `IDataErrorInfo`, `INotifyDataErrorInfo` by `ErrorProvider`
+  - [ ] rows of a `DataGrid` and a `GridView`; `CollectionViewSource` and the current item of a collection
+  - [ ] bindings of menu and bar items, and in styles
+  - [ ] view models of `CommunityToolkit.Mvvm` with generated properties
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.

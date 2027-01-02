@@ -13,12 +13,12 @@ public sealed partial class DesignDocument {
     => [.. this.LiveStatements.Where(s => s.Kind == DesignStatementKind.Binding).Select(s => s.Binding!)];
 
   /// <summary>
-  /// <c>Bind</c> calls in a shape the designer does not model, as written; they are kept verbatim and shown
+  /// <c>Bind</c>, <c>BindPath</c> and <c>BindDataContext</c> calls in a shape the designer does not model, as written; they are kept verbatim and shown
   /// read-only.
   /// </summary>
   public IReadOnlyList<string> UnmodeledBindings
     => [.. this.LiveStatements
-      .Where(s => s.Kind == DesignStatementKind.Opaque && s.Original is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Bind" } } })
+      .Where(s => s.Kind == DesignStatementKind.Opaque && s.Original is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Bind" or "BindPath" or "BindDataContext" } } })
       .Select(s => s.Text)];
 
   /// <summary>Finds the binding of a component's property.</summary>

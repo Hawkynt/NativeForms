@@ -661,8 +661,17 @@ public class PolylineAnnotation : ChartAnnotation {
       throw new ArgumentException("Every point needs a kind.", nameof(types));
 
     this.PathPoints.Clear();
+    this.AddPath(points, types);
+  }
+
+  /// <summary>Appends the points of a path, as a figure of their own or joined to the last one by a line, if that is not closed.</summary>
+  public void AddPath(ReadOnlySpan<PointF> points, ReadOnlySpan<byte> types, bool connect = false) {
+    if (points.Length != types.Length)
+      throw new ArgumentException("Every point needs a kind.", nameof(types));
+
+    var joined = connect && this.PathPoints is [.., { PointType: < 128 }];
     for (var i = 0; i < points.Length; ++i)
-      this.PathPoints.Add(new(points[i].X, points[i].Y, types[i]));
+      this.PathPoints.Add(new(points[i].X, points[i].Y, i == 0 && joined ? (byte)(types[i] | 1) : types[i]));
   }
 
   /// <inheritdoc/>
