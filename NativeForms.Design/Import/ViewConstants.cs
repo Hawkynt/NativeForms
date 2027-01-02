@@ -62,7 +62,7 @@ internal sealed class ViewConstants(string ns, string name) {
   }
 
   /// <summary><c>AccentBrush</c> for <c>accent.brush</c>.</summary>
-  private static string NameOf(string key) {
+  internal static string NameOf(string key) {
     var result = new StringBuilder(key.Length);
     var starts = true;
     foreach (var c in key)

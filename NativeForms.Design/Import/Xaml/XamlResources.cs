@@ -141,7 +141,7 @@ internal sealed partial class XamlResources(Func<string, string?> read, string h
 
   /// <summary>The file an address stands for: <c>Styles/A.xaml</c> beside the file, <c>/Styles/A.xaml</c>, <c>/Store;component/Styles/A.xaml</c> those as pack addresses, and <c>ms-appx:///Styles/A.xaml</c> of WinUI.</summary>
   /// <returns>Its path; <see langword="null"/> for another assembly.</returns>
-  private string? PathOf(string source, string file) {
+  internal string? PathOf(string source, string file) {
     const string pack = "pack://application:,,,";
     const string packaged = "ms-appx://";
     source = Uri.UnescapeDataString(source.Trim()).Replace('\\', '/');

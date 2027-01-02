@@ -6246,6 +6246,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `KeyBinding` and `MouseBinding` on any element; `InputGestureText` is only shown where the keys are bound elsewhere
   - [x] `CommandBinding` with `Executed` and `CanExecute`; the code-behind keeps WPF's names for commands, keys and `CommandManager`
   - [x] what is not converted is reported with line and reason
+- [ ] The images, fonts and localization of WPF (#492), specified in `docs/designer.md` ("WPF images"), tested by `WpfImageImportTests`, which
+      compiles the converted window with its files and shows it:
+  - [x] `Image.Source` by relative, component, pack and web address, as a `BitmapImage`, from a resource or a style; linked files
+  - [x] the size of an `Image` by WPF's rule, with the resolution of the file; `Stretch`
+  - [x] pictures on buttons, labels, menu and bar items, with a text beside them; the icon of a window
+  - [x] what cannot come along is reported with line and reason
+  - [ ] pictures in the header of a `TabItem` and a `TreeViewItem`, and in a text
+  - [ ] `FontFamily`, embedded fonts
+  - [ ] `{x:Static}` to a `.resx`, `x:Uid`
 - [ ] The code of WPF views and projects (#491), specified in `docs/designer.md` ("WPF code"), tested by `WpfCodeImportTests`, which
       compiles and runs the converted window:
   - [x] the usings of the file; message boxes, file dialogs, the result of a dialog, `Application.Current`, the clipboard
