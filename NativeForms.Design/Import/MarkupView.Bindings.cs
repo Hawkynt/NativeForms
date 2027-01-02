@@ -13,7 +13,7 @@ internal sealed class MarkupScope(MarkupScope? outer, ViewElement element, strin
   internal bool IsDetached => isDetached;
 
   /// <summary>What the element sets as its data context.</summary>
-  internal XamlObject? Context { get; } = element.Node("DataContext");
+  internal XamlObject? Context { get; init; } = element.Node("DataContext");
 
   /// <summary>What the designer of the original is told about it (<c>d:DataContext</c>).</summary>
   internal XamlObject? DesignContext { get; } = element.DesignContext;
@@ -116,7 +116,12 @@ internal sealed partial class MarkupView {
     if (!this.IsWpf)
       return;
 
-    _scopes.Add(_scope = new(_scope, element, type, target, parent is null && target != "this"));
+    _scopes.Add(_scope = element == _rootPanel && target != "this" ? new(_scope, element, type, target, false) { Context = null }
+      : new(_scope, element, type, target, parent is null && target != "this"));
+    // A panel that is the view sets the view's data context, and has its other bindings itself.
+    if (element == _rootPanel && target == "this")
+      return;
+
     foreach (var member in _bound)
       if (FindBound(type, member.Name) == member && element.Node(member.Name, static n => n.Type.Name == "Binding") is { } node)
         _bindings.Add(new(_scope, member, node, element.LineOf(member.Name)));

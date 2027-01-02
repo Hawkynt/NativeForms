@@ -2096,6 +2096,13 @@ In the output, open `NativeFormsViews/<Name>.Designer.cs` to change the layout a
 `NativeFormsViews/<Name>.cs` to edit the code. Run the new project with `dotnet run --project`
 followed by its path. A project containing only user controls builds as a library.
 
+A view is a XAML file with a window, a page or a user control as its root, or with `x:Class` and a panel or a control there, such
+as `<Canvas x:Class="Shop.Pane">` (#1253). The latter becomes a user control of that class with the panel in it. It has the
+panel's size with its margin, its data context and its `Loaded`; everything else stays with the panel. Code that uses the class as
+the panel it was, as `Children.Add` does, is reported. Where an application has no window among its views, the report says so.
+A WPF project without any view, whose windows are made in code or which has only styles, is left as it was, and the report lists its
+files that use WPF. With `UseWPF` but no file that uses it, a project is converted without the property.
+
 The importer reads XAML with [its own model](#the-xaml-model) and WebForms with Html Agility Pack. It maps common inputs,
 labels, lists, grids, stacks, positions, simple text and checked state. An attribute and a property element
 (`<Button.Content>`) mean the same. A text with parts in bold or links becomes one caption, and the report names the

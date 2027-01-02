@@ -80,7 +80,7 @@ internal sealed partial class ProjectConversion {
     var files = present.Where(own.Takes).Except(orphaned).ToArray();
     if (!winForms && this.UsesFormsWithoutProperty(files))
       winForms = usesToolkit = true;
-    if (!winForms && files.Any(IsView) && this.ConvertViews(files, forms, token))
+    if (!winForms && (files.Any(IsView) ? this.ConvertViews(files, forms, token) : this.XamlDialectOf() == XamlDialect.Wpf && this.KeepWpf(files)))
       return;
     _xml.SetAttributeValue("Sdk", "Microsoft.NET.Sdk");
     _xml.Attribute("ToolsVersion")?.Remove();
@@ -99,7 +99,7 @@ internal sealed partial class ProjectConversion {
     }
     foreach (var group in _xml.Descendants("PropertyGroup").ToList()) {
       foreach (var p in group.Elements().ToList()) {
-        if (winForms && p.Name.LocalName.Equals("UseWPF", StringComparison.OrdinalIgnoreCase)) {
+        if (p.Name.LocalName.Equals("UseWPF", StringComparison.OrdinalIgnoreCase)) {
           this.DropWpf(p, files);
           continue;
         }
@@ -280,27 +280,29 @@ internal sealed partial class ProjectConversion {
     }
   }
 
+  /// <summary>
+  /// Leaves a WPF project without views as it is, which still builds on Windows, and reports it with the files that use WPF (#1253);
+  /// <see langword="false"/> when none does.
+  /// </summary>
+  private bool KeepWpf(IReadOnlyList<string> files) {
+    // A dictionary of resources and the application have their entry already.
+    var reported = _report.Items.Select(static i => i.File).ToHashSet(ProjectImporter.Paths);
+    var parts = this.WpfParts(files, "WPF code kept as it is: the import converts views written in XAML.", "WPF markup kept as it is.", inFull: true);
+    if (parts.Count == 0)
+      return false;
+
+    var says = _xml.Descendants().FirstOrDefault(static e => e.Name.LocalName.Equals("UseWPF", StringComparison.OrdinalIgnoreCase) || e.Name.LocalName == "Reference" && Include(e).Split(',')[0] == "PresentationFramework") ?? _xml;
+    this.Review(says, says.Name.LocalName, $"The project has no WPF view: no XAML file with a window, page, user control, panel or control as its root. It was left as it was; the files that use WPF are listed ({(parts.Count == 1 ? "1 file" : FormattableString.Invariant($"{parts.Count} files"))}).");
+    foreach (var part in parts.Where(p => !reported.Contains(p.File)))
+      _report.Add(part);
+    return true;
+  }
+
   // UseWPF needs a Windows target framework (NETSDK1136 on net10.0), so a WinForms project loses it. Its WPF
   // markup and code stay as they are, each reported: WPF import is a milestone of its own (#491).
   private void DropWpf(XElement property, IReadOnlyList<string> files) {
-    var parts = new List<MigrationItem>();
-    foreach (var file in files) {
-      var relative = Path.GetRelativePath(_root, file);
-      if (file.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
-        parts.Add(new(relative, 0, "XAML", MigrationOutcome.NeedsAttention, "WPF markup kept as it is. NativeForms does not convert the WPF part of a WinForms project yet (#491)."));
-      else if (file.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) {
-        var line = 0;
-        foreach (var text in File.ReadLines(file)) {
-          ++line;
-          if (WpfUsing().Match(text) is { Success: true } match) {
-            parts.Add(new(relative, line, match.Groups["ns"].Value, MigrationOutcome.NeedsAttention,
-              "WPF code kept as it is. NativeForms does not convert the WPF part of a WinForms project yet (#491)."));
-            break;
-          }
-        }
-      }
-    }
-
+    var parts = this.WpfParts(files, "WPF code kept as it is. NativeForms does not convert the WPF part of a WinForms project yet (#491).",
+      "WPF markup kept as it is. NativeForms does not convert the WPF part of a WinForms project yet (#491).");
     if (parts.Count == 0)
       this.Remove(property, "No WPF content. Removed: it needs a Windows target framework.");
     else {
@@ -312,6 +314,36 @@ internal sealed partial class ProjectConversion {
         _report.Add(part);
     }
   }
+
+  /// <summary>The files with WPF markup or code, each with its first line of it.</summary>
+  /// <param name="files">The files of the project.</param>
+  /// <param name="code">What the report says of a source.</param>
+  /// <param name="markup">What it says of a XAML file.</param>
+  /// <param name="inFull">Whether a type of WPF named with its namespace counts too, and not only a using.</param>
+  private List<MigrationItem> WpfParts(IReadOnlyList<string> files, string code, string markup, bool inFull = false) {
+    var parts = new List<MigrationItem>();
+    foreach (var file in files) {
+      var relative = Path.GetRelativePath(_root, file);
+      if (file.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
+        parts.Add(new(relative, 0, "XAML", MigrationOutcome.NeedsAttention, markup));
+      else if (file.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) {
+        var line = 0;
+        foreach (var text in File.ReadLines(file)) {
+          ++line;
+          if (WpfUsing().Match(text) is { Success: true } match || inFull && (match = WpfName().Match(text)).Success) {
+            parts.Add(new(relative, line, match.Groups["ns"].Value, MigrationOutcome.NeedsAttention, code));
+            break;
+          }
+        }
+      }
+    }
+
+    return parts;
+  }
+
+  /// <summary>A type of WPF with its namespace, outside a line that is a comment.</summary>
+  [System.Text.RegularExpressions.GeneratedRegex(@"^(?!\s*(?://|/?\*)).*?\b(?<ns>System\.Windows\.(?!Forms\b)\w+(?:\.\w+)*)", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+  private static partial System.Text.RegularExpressions.Regex WpfName();
 
   [System.Text.RegularExpressions.GeneratedRegex(@"^\s*(?:global\s+)?using\s+(?:static\s+)?(?<ns>System\.Windows(?:\.(?:Controls|Data|Documents|Input|Interop|Markup|Media|Navigation|Shapes|Threading)[\w.]*)?)\s*;",
     System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
