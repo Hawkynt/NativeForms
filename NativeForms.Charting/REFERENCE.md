@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.Charting`
 
-[`AnnotationPathPoint`](#annotationpathpoint) · [`ArrowAnnotation`](#arrowannotation) · [`Border3DAnnotation`](#border3dannotation) · [`CalloutAnnotation`](#calloutannotation) · [`Chart`](#chart) · [`ChartAlignment`](#chartalignment) · [`ChartAnimationStyle`](#chartanimationstyle) · [`ChartAnnotation`](#chartannotation) · [`ChartAnnotationGroup`](#chartannotationgroup) · [`ChartAnnotationPositionChangingEventArgs`](#chartannotationpositionchangingeventargs) · [`ChartArea`](#chartarea) · [`ChartArea3DStyle`](#chartarea3dstyle) · [`ChartAreaAlignmentOrientations`](#chartareaalignmentorientations) · [`ChartAreaAlignmentStyles`](#chartareaalignmentstyles) · [`ChartAreaCollection`](#chartareacollection) · [`ChartArrowAnnotationStyle`](#chartarrowannotationstyle) · [`ChartAxis`](#chartaxis) · [`ChartAxisArrowStyle`](#chartaxisarrowstyle) · [`ChartAxisEnabled`](#chartaxisenabled) · [`ChartAxisName`](#chartaxisname) · [`ChartAxisType`](#chartaxistype) · [`ChartBarDrawingStyle`](#chartbardrawingstyle) · [`ChartBorderSkin`](#chartborderskin) · [`ChartBorderSkinStyle`](#chartborderskinstyle) · [`ChartBreakLineStyle`](#chartbreaklinestyle) · [`ChartCalloutStyle`](#chartcalloutstyle) · [`ChartCell`](#chartcell) · [`ChartColorPalette`](#chartcolorpalette) · [`ChartCursor`](#chartcursor) · [`ChartCursorEventArgs`](#chartcursoreventargs) · [`ChartCustomLabel`](#chartcustomlabel) · [`ChartCustomLabelCollection`](#chartcustomlabelcollection) · [`ChartDataLabelPosition`](#chartdatalabelposition) · [`ChartDocking`](#chartdocking) · [`ChartElement`](#chartelement) · [`ChartElementCollection<T>`](#chartelementcollectiont) · [`ChartElementPosition`](#chartelementposition) · [`ChartGradientStyle`](#chartgradientstyle) · [`ChartGraphics`](#chartgraphics) · [`ChartGrid`](#chartgrid) · [`ChartGridTickTypes`](#chartgridticktypes) · [`ChartHatchStyle`](#charthatchstyle) · [`ChartHitTestElement`](#charthittestelement) · [`ChartHitTestResult`](#charthittestresult) · [`ChartImageAlignmentStyle`](#chartimagealignmentstyle) · [`ChartImageFormat`](#chartimageformat) · [`ChartImageWrapMode`](#chartimagewrapmode) · [`ChartIntervalAutoMode`](#chartintervalautomode) · [`ChartIntervalElement`](#chartintervalelement) · [`ChartIntervalType`](#chartintervaltype) · [`ChartLabelAlignmentStyles`](#chartlabelalignmentstyles) · [`ChartLabelAutoFitStyles`](#chartlabelautofitstyles) · [`ChartLabelCalloutStyle`](#chartlabelcalloutstyle) · [`ChartLabelMarkStyle`](#chartlabelmarkstyle) · [`ChartLabelOutsidePlotAreaStyle`](#chartlabeloutsideplotareastyle) · [`ChartLabelPlacement`](#chartlabelplacement) · [`ChartLabelStyle`](#chartlabelstyle) · [`ChartLegend`](#chartlegend) · [`ChartLegendCollection`](#chartlegendcollection) · [`ChartLegendItemEventArgs`](#chartlegenditemeventargs) · [`ChartLightStyle`](#chartlightstyle) · [`ChartLineCapStyle`](#chartlinecapstyle) · [`ChartLineStyle`](#chartlinestyle) · [`ChartLink`](#chartlink) · [`ChartMarkerStyle`](#chartmarkerstyle) · [`ChartNamedElement`](#chartnamedelement) · [`ChartNamedElementCollection<T>`](#chartnamedelementcollectiont) · [`ChartNode`](#chartnode) · [`ChartOrientation`](#chartorientation) · [`ChartPaintEventArgs`](#chartpainteventargs) · [`ChartPieDrawingStyle`](#chartpiedrawingstyle) · [`ChartPieLabelStyle`](#chartpielabelstyle) · [`ChartPoint`](#chartpoint) · [`ChartPointCollection`](#chartpointcollection) · [`ChartPointEventArgs`](#chartpointeventargs) · [`ChartPrinting`](#chartprinting) · [`ChartRadarDrawingStyle`](#chartradardrawingstyle) · [`ChartRenderContext`](#chartrendercontext) · [`ChartRenderer`](#chartrenderer) · [`ChartRenderers`](#chartrenderers) · [`ChartScaleBreakStyle`](#chartscalebreakstyle) · [`ChartScaleType`](#chartscaletype) · [`ChartScaleView`](#chartscaleview) · [`ChartScrollBar`](#chartscrollbar) · [`ChartScrollBarButtons`](#chartscrollbarbuttons) · [`ChartScrollBarEventArgs`](#chartscrollbareventargs) · [`ChartScrollBarPart`](#chartscrollbarpart) · [`ChartScrollType`](#chartscrolltype) · [`ChartSelectionMode`](#chartselectionmode) · [`ChartSeries`](#chartseries) · [`ChartSeriesCollection`](#chartseriescollection) · [`ChartSeriesOptions`](#chartseriesoptions) · [`ChartSeriesView`](#chartseriesview) · [`ChartShapes`](#chartshapes) · [`ChartSmartLabelStyle`](#chartsmartlabelstyle) · [`ChartStartFromZero`](#chartstartfromzero) · [`ChartStatistics`](#chartstatistics) · [`ChartStripLine`](#chartstripline) · [`ChartStripLineCollection`](#chartstriplinecollection) · [`ChartSurfaceElement`](#chartsurfaceelement) · [`ChartTextOrientation`](#charttextorientation) · [`ChartTextStyle`](#charttextstyle) · [`ChartTickMark`](#charttickmark) · [`ChartTickMarkStyle`](#charttickmarkstyle) · [`ChartTitle`](#charttitle) · [`ChartTitleCollection`](#charttitlecollection) · [`ChartToolTipEventArgs`](#charttooltipeventargs) · [`ChartTotal`](#charttotal) · [`ChartType`](#charttype) · [`ChartValueType`](#chartvaluetype) · [`ChartViewEventArgs`](#chartvieweventargs) · [`EllipseAnnotation`](#ellipseannotation) · [`GanttTask`](#gantttask) · [`HorizontalLineAnnotation`](#horizontallineannotation) · [`ImageAnnotation`](#imageannotation) · [`LegendCell`](#legendcell) · [`LegendCellCollection`](#legendcellcollection) · [`LegendCellColumn`](#legendcellcolumn) · [`LegendCellColumnCollection`](#legendcellcolumncollection) · [`LegendCellColumnType`](#legendcellcolumntype) · [`LegendCellElement`](#legendcellelement) · [`LegendCellType`](#legendcelltype) · [`LegendItem`](#legenditem) · [`LegendItemCollection`](#legenditemcollection) · [`LegendItemOrder`](#legenditemorder) · [`LegendMargins`](#legendmargins) · [`LegendSeparatorStyle`](#legendseparatorstyle) · [`LegendStyle`](#legendstyle) · [`LegendSymbolType`](#legendsymboltype) · [`LegendTableStyle`](#legendtablestyle) · [`LineAnnotation`](#lineannotation) · [`MapRegion`](#mapregion) · [`NamedImage`](#namedimage) · [`NamedImageCollection`](#namedimagecollection) · [`PolygonAnnotation`](#polygonannotation) · [`PolylineAnnotation`](#polylineannotation) · [`RectangleAnnotation`](#rectangleannotation) · [`SampledPoint`](#sampledpoint) · [`SeasonalPeriod`](#seasonalperiod) · [`SeriesGeometry`](#seriesgeometry) · [`SetOverlap`](#setoverlap) · [`ShapeRenderer`](#shaperenderer) · [`TextAnnotation`](#textannotation) · [`TimelineEvent`](#timelineevent) · [`TreemapLayout`](#treemaplayout) · [`VerticalLineAnnotation`](#verticallineannotation)
+[`AnnotationPathPoint`](#annotationpathpoint) · [`ArrowAnnotation`](#arrowannotation) · [`Border3DAnnotation`](#border3dannotation) · [`CalloutAnnotation`](#calloutannotation) · [`Chart`](#chart) · [`ChartAlignment`](#chartalignment) · [`ChartAnimationStyle`](#chartanimationstyle) · [`ChartAnnotation`](#chartannotation) · [`ChartAnnotationGroup`](#chartannotationgroup) · [`ChartAnnotationPositionChangingEventArgs`](#chartannotationpositionchangingeventargs) · [`ChartArea`](#chartarea) · [`ChartArea3DStyle`](#chartarea3dstyle) · [`ChartAreaAlignmentOrientations`](#chartareaalignmentorientations) · [`ChartAreaAlignmentStyles`](#chartareaalignmentstyles) · [`ChartAreaCollection`](#chartareacollection) · [`ChartArrowAnnotationStyle`](#chartarrowannotationstyle) · [`ChartAxis`](#chartaxis) · [`ChartAxisArrowStyle`](#chartaxisarrowstyle) · [`ChartAxisEnabled`](#chartaxisenabled) · [`ChartAxisName`](#chartaxisname) · [`ChartAxisType`](#chartaxistype) · [`ChartBarDrawingStyle`](#chartbardrawingstyle) · [`ChartBorderSkin`](#chartborderskin) · [`ChartBorderSkinStyle`](#chartborderskinstyle) · [`ChartBreakLineStyle`](#chartbreaklinestyle) · [`ChartCalloutStyle`](#chartcalloutstyle) · [`ChartCell`](#chartcell) · [`ChartColorPalette`](#chartcolorpalette) · [`ChartCursor`](#chartcursor) · [`ChartCursorEventArgs`](#chartcursoreventargs) · [`ChartCustomLabel`](#chartcustomlabel) · [`ChartCustomLabelCollection`](#chartcustomlabelcollection) · [`ChartDataLabelPosition`](#chartdatalabelposition) · [`ChartDocking`](#chartdocking) · [`ChartElement`](#chartelement) · [`ChartElementCollection<T>`](#chartelementcollectiont) · [`ChartElementPosition`](#chartelementposition) · [`ChartGradientStyle`](#chartgradientstyle) · [`ChartGraphics`](#chartgraphics) · [`ChartGrid`](#chartgrid) · [`ChartGridTickTypes`](#chartgridticktypes) · [`ChartHatchStyle`](#charthatchstyle) · [`ChartHitTestElement`](#charthittestelement) · [`ChartHitTestResult`](#charthittestresult) · [`ChartImageAlignmentStyle`](#chartimagealignmentstyle) · [`ChartImageFormat`](#chartimageformat) · [`ChartImageWrapMode`](#chartimagewrapmode) · [`ChartIntervalAutoMode`](#chartintervalautomode) · [`ChartIntervalElement`](#chartintervalelement) · [`ChartIntervalType`](#chartintervaltype) · [`ChartLabelAlignmentStyles`](#chartlabelalignmentstyles) · [`ChartLabelAutoFitStyles`](#chartlabelautofitstyles) · [`ChartLabelCalloutStyle`](#chartlabelcalloutstyle) · [`ChartLabelMarkStyle`](#chartlabelmarkstyle) · [`ChartLabelOutsidePlotAreaStyle`](#chartlabeloutsideplotareastyle) · [`ChartLabelPlacement`](#chartlabelplacement) · [`ChartLabelStyle`](#chartlabelstyle) · [`ChartLegend`](#chartlegend) · [`ChartLegendCollection`](#chartlegendcollection) · [`ChartLegendItemEventArgs`](#chartlegenditemeventargs) · [`ChartLightStyle`](#chartlightstyle) · [`ChartLineCapStyle`](#chartlinecapstyle) · [`ChartLineStyle`](#chartlinestyle) · [`ChartLink`](#chartlink) · [`ChartMarkerStyle`](#chartmarkerstyle) · [`ChartNamedElement`](#chartnamedelement) · [`ChartNamedElementCollection<T>`](#chartnamedelementcollectiont) · [`ChartNode`](#chartnode) · [`ChartOrientation`](#chartorientation) · [`ChartPaintEventArgs`](#chartpainteventargs) · [`ChartPieDrawingStyle`](#chartpiedrawingstyle) · [`ChartPieLabelStyle`](#chartpielabelstyle) · [`ChartPoint`](#chartpoint) · [`ChartPointCollection`](#chartpointcollection) · [`ChartPointEventArgs`](#chartpointeventargs) · [`ChartPrinting`](#chartprinting) · [`ChartRadarDrawingStyle`](#chartradardrawingstyle) · [`ChartRenderContext`](#chartrendercontext) · [`ChartRenderer`](#chartrenderer) · [`ChartRenderers`](#chartrenderers) · [`ChartScaleBreakStyle`](#chartscalebreakstyle) · [`ChartScaleType`](#chartscaletype) · [`ChartScaleView`](#chartscaleview) · [`ChartScrollBar`](#chartscrollbar) · [`ChartScrollBarButtons`](#chartscrollbarbuttons) · [`ChartScrollBarEventArgs`](#chartscrollbareventargs) · [`ChartScrollBarPart`](#chartscrollbarpart) · [`ChartScrollType`](#chartscrolltype) · [`ChartSelectionEventArgs`](#chartselectioneventargs) · [`ChartSelectionMode`](#chartselectionmode) · [`ChartSeries`](#chartseries) · [`ChartSeriesCollection`](#chartseriescollection) · [`ChartSeriesOptions`](#chartseriesoptions) · [`ChartSeriesView`](#chartseriesview) · [`ChartShapes`](#chartshapes) · [`ChartSmartLabelStyle`](#chartsmartlabelstyle) · [`ChartStartFromZero`](#chartstartfromzero) · [`ChartStatistics`](#chartstatistics) · [`ChartStripLine`](#chartstripline) · [`ChartStripLineCollection`](#chartstriplinecollection) · [`ChartSurfaceElement`](#chartsurfaceelement) · [`ChartTextOrientation`](#charttextorientation) · [`ChartTextStyle`](#charttextstyle) · [`ChartTickMark`](#charttickmark) · [`ChartTickMarkStyle`](#charttickmarkstyle) · [`ChartTitle`](#charttitle) · [`ChartTitleCollection`](#charttitlecollection) · [`ChartToolTipEventArgs`](#charttooltipeventargs) · [`ChartTotal`](#charttotal) · [`ChartType`](#charttype) · [`ChartValueType`](#chartvaluetype) · [`ChartViewEventArgs`](#chartvieweventargs) · [`ChartZoomEventArgs`](#chartzoomeventargs) · [`EllipseAnnotation`](#ellipseannotation) · [`GanttTask`](#gantttask) · [`HorizontalLineAnnotation`](#horizontallineannotation) · [`ImageAnnotation`](#imageannotation) · [`LegendCell`](#legendcell) · [`LegendCellCollection`](#legendcellcollection) · [`LegendCellColumn`](#legendcellcolumn) · [`LegendCellColumnCollection`](#legendcellcolumncollection) · [`LegendCellColumnType`](#legendcellcolumntype) · [`LegendCellElement`](#legendcellelement) · [`LegendCellType`](#legendcelltype) · [`LegendItem`](#legenditem) · [`LegendItemCollection`](#legenditemcollection) · [`LegendItemOrder`](#legenditemorder) · [`LegendMargins`](#legendmargins) · [`LegendSeparatorStyle`](#legendseparatorstyle) · [`LegendStyle`](#legendstyle) · [`LegendSymbolType`](#legendsymboltype) · [`LegendTableStyle`](#legendtablestyle) · [`LineAnnotation`](#lineannotation) · [`MapRegion`](#mapregion) · [`NamedImage`](#namedimage) · [`NamedImageCollection`](#namedimagecollection) · [`PolygonAnnotation`](#polygonannotation) · [`PolylineAnnotation`](#polylineannotation) · [`RectangleAnnotation`](#rectangleannotation) · [`SampledPoint`](#sampledpoint) · [`SeasonalPeriod`](#seasonalperiod) · [`SeriesGeometry`](#seriesgeometry) · [`SetOverlap`](#setoverlap) · [`ShapeRenderer`](#shaperenderer) · [`TextAnnotation`](#textannotation) · [`TimelineEvent`](#timelineevent) · [`TreemapLayout`](#treemaplayout) · [`VerticalLineAnnotation`](#verticallineannotation)
 
 #### `AnnotationPathPoint`
 
@@ -90,6 +90,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `ColorPalette` | `ChartColorPalette ColorPalette { get; set; }` | The colours series take in turn when they set none of their own. |
 | `CustomColors` | `Color[] CustomColors { get; set; }` | The colours of `Custom`. |
 | `DataLabelPosition` | `ChartDataLabelPosition DataLabelPosition { get; set; }` | Where the labels of `ShowDataLabels` go. |
+| `DataLabelsShowNames` | `bool DataLabelsShowNames { get; set; }` | Whether the labels of `ShowDataLabels` show a point's `AxisLabel` instead of its value, where it has one. |
 | `DefaultArea` | `ChartArea DefaultArea { get; }` | The first area, or the implicit one while `ChartAreas` is empty. |
 | `DefaultLegend` | `ChartLegend DefaultLegend { get; }` | The first legend, or the implicit one while `Legends` is empty. |
 | `EnableAnimation` | `bool EnableAnimation { get; set; }` | Whether the data appears in motion when it is first shown and on `Animate`. Axes, legend and titles stand still. Nothing moves where the desktop asks for reduced motion or the application paints in lite mode. |
@@ -105,7 +106,11 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `Series` | `ChartSeriesCollection Series { get; }` | The series to draw. |
 | `ShowDataLabels` | `bool ShowDataLabels { get; set; }` | Whether every point shows its value, as with `IsValueShownAsLabel` on each series. |
 | `ShowLegend` | `bool ShowLegend { get; set; }` | Whether a legend shows while `Legends` is empty. |
+| `SubtitleColor` | `Color SubtitleColor { get; set; }` | The colour of `Subtitle`; `Empty` takes the theme's muted text colour. |
+| `SubtitleFont` | `Font? SubtitleFont { get; set; }` | The font of `Subtitle`; `null` takes the chart's. |
 | `Subtitle` | `string Subtitle { get; set; }` | A second, smaller line under `Title`; empty shows none. |
+| `TitleColor` | `Color TitleColor { get; set; }` | The colour of `Title`; `Empty` takes the theme's text colour. |
+| `TitleFont` | `Font? TitleFont { get; set; }` | The font of `Title`; `null` takes the chart's, larger and bold. |
 | `Title` | `string Title { get; set; }` | A heading above the plot; empty shows none. More titles go into `Titles`. |
 | `Titles` | `ChartTitleCollection Titles { get; }` | The titles, besides `Title`. |
 | `X2Axis` | `ChartAxis X2Axis { get; }` | The second category axis of the first area, off until enabled. |
@@ -121,12 +126,16 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `HitTest` | `ChartHitTestResult HitTest(Point location)` | What lies at a point of the chart. |
 | `HitTest` | `ChartHitTestResult HitTest(int x, int y)` | What lies at a point of the chart: a data point, a legend item, a title, an axis, a plot. |
 | `IsSelected` | `bool IsSelected(ChartPoint point)` | Whether a point is selected. |
+| `OnDataPointClicked` | `protected virtual void OnDataPointClicked(ChartPointEventArgs e)` | Raises `DataPointClicked`. |
+| `OnDataPointHovered` | `protected virtual void OnDataPointHovered(ChartPointEventArgs e)` | Raises `DataPointHovered`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` |  |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` |  |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` |  |
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` |  |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` |  |
 | `OnResize` | `protected override void OnResize(EventArgs e)` |  |
+| `OnSelectionChanged` | `protected virtual void OnSelectionChanged(ChartSelectionEventArgs e)` | Raises `SelectionChanged`. |
+| `OnZoomChanged` | `protected virtual void OnZoomChanged(ChartZoomEventArgs e)` | Raises the `ZoomChanged` event of `FrameworkEvents`; the zoom is part of the package `Hawkynt.NativeForms.Charting.WinForms`. |
 | `PaletteColor` | `Color PaletteColor(int index)` | The `index`th colour of the palette in effect. |
 | `ResetAutoValues` | `void ResetAutoValues()` | Works out the automatic ranges and steps of the axes again. They follow the data anyway; code written for Windows Forms asks for it. |
 | `SaveImage` | `void SaveImage(Stream stream, Action<IImage, Stream> write)` | Writes the chart, as it shows, to a stream through an encoder of the caller's. |
@@ -151,7 +160,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `LegendItemClicked` | `event EventHandler<ChartLegendItemEventArgs> LegendItemClicked` | Raised when a legend item is clicked, before the chart toggles what it stands for. |
 | `PostPaint` | `event EventHandler<ChartPaintEventArgs> PostPaint` | Raised after each part of the chart painted and at last after the whole chart, to draw over it; see `PrePaint`. |
 | `PrePaint` | `event EventHandler<ChartPaintEventArgs> PrePaint` | Raised before the chart and each of its parts paints, with the surface it paints on: the chart, its titles, areas, series, legends and their cells, told apart by `ChartElement`. |
-| `SelectionChanged` | `event EventHandler SelectionChanged` | Raised when `SelectedPoints` changed. |
+| `SelectionChanged` | `event EventHandler<ChartSelectionEventArgs> SelectionChanged` | Raised when `SelectedPoints` changed. |
 | `SelectionRangeChanged` | `event EventHandler<ChartCursorEventArgs> SelectionRangeChanged` | Raised when the user has drawn a range. |
 | `SelectionRangeChanging` | `event EventHandler<ChartCursorEventArgs> SelectionRangeChanging` | Raised before the range the user draws changes; the arguments can be changed. |
 
@@ -879,14 +888,14 @@ What `HitTest` found at a point.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ChartHitTestResult` | `ChartHitTestResult()` |  |
-| `Axis` | `ChartAxis Axis { get; init; }` | The axis. |
-| `ChartArea` | `ChartArea ChartArea { get; init; }` | The chart area. |
-| `DataPoint` | `ChartPoint DataPoint { get; init; }` | The point. |
-| `ElementType` | `ChartHitTestElement ElementType { get; init; }` | The kind of element. |
-| `Object` | `object Object { get; init; }` | The element itself: a title, a legend, a legend item, an axis. |
-| `PointIndex` | `int PointIndex { get; init; }` | The point's index in its series, or -1. |
-| `SeriesIndex` | `int SeriesIndex { get; init; }` | The series' index in `Series`, or -1. |
-| `Series` | `ChartSeries Series { get; init; }` | The series of the point, label or legend item. |
+| `Axis` | `ChartAxis Axis { get; set; }` | The axis. |
+| `ChartArea` | `ChartArea ChartArea { get; set; }` | The chart area. |
+| `DataPoint` | `ChartPoint DataPoint { get; set; }` | The point. |
+| `ElementType` | `ChartHitTestElement ElementType { get; set; }` | The kind of element. |
+| `Object` | `object Object { get; set; }` | The element itself: a title, a legend, a legend item, an axis. |
+| `PointIndex` | `int PointIndex { get; set; }` | The point's index in its series, or -1. |
+| `SeriesIndex` | `int SeriesIndex { get; set; }` | The series' index in `Series`, or -1. |
+| `Series` | `ChartSeries Series { get; set; }` | The series of the point, label or legend item. |
 
 #### `ChartImageAlignmentStyle`
 
@@ -1493,6 +1502,7 @@ The renderer of every `ChartType`: the built-in ones by a switch, more by `Regis
 | `Get` | `static ChartRenderer Get(ChartType type)` | The renderer of `type`: a registered one, else the built-in one, else the line renderer. |
 | `IsSupported` | `static bool IsSupported(ChartType type)` | Whether a renderer, built in or registered, draws `type`. |
 | `Register` | `static void Register(ChartRenderer renderer)` | Makes `renderer` draw its `ChartType`, replacing the built-in one. |
+| `Register` | `static void Register(ChartType type, ChartRenderer renderer)` | Makes `renderer` draw `type`, whichever type it names itself. |
 | `Unregister` | `static bool Unregister(ChartType type)` | Removes a registered renderer, so the built-in one draws its type again. |
 
 #### `ChartScaleBreakStyle`
@@ -1625,6 +1635,17 @@ How far a view of an axis is scrolled.
 | `First` | `4` | To the start of the axis. |
 | `Last` | `5` | To the end of the axis. |
 
+#### `ChartSelectionEventArgs`
+
+The points that are selected after a change of the selection.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartSelectionEventArgs` | `ChartSelectionEventArgs(IList<ChartPoint> selectedPoints)` | The points that are selected after a change of the selection. |
+| `SelectedPoints` | `IList<ChartPoint> SelectedPoints { get; }` | The selected points, in no particular order. |
+
 #### `ChartSelectionMode`
 
 What a click selects.
@@ -1723,6 +1744,8 @@ Inherits `ChartElement`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `AlternateSides` | `bool AlternateSides { get; set; }` | Whether the events of a timeline stand above and below the line in turn, or all above. |
+| `ArcThickness` | `double ArcThickness { get; set; }` | The thickness of a gauge's scale as a share of its radius, 0.02 to 0.9. |
 | `Bands` | `int Bands { get; set; }` | How many times a horizon chart folds its rows, 1 to 8. |
 | `BoxPlotPercentile` | `double BoxPlotPercentile { get; set; }` | How many percent of the values lie below the box of `BoxPlotSeries`, and above it. |
 | `BoxPlotSeries` | `string BoxPlotSeries { get; set; }` | The name of the series a box plot sums up, one or several separated by semicolons: each becomes a box. |
@@ -1733,6 +1756,7 @@ Inherits `ChartElement`.
 | `BubbleScaleMax` | `double BubbleScaleMax { get; set; }` | The size value the largest bubble stands for; `NaN` (the default) is the largest there is. |
 | `BubbleScaleMin` | `double BubbleScaleMin { get; set; }` | The size value the smallest bubble stands for; `NaN` (the default) is 0. |
 | `BubbleUseSizeForLabel` | `bool BubbleUseSizeForLabel { get; set; }` | Whether a bubble's label shows its size instead of its value. |
+| `CellGap` | `int CellGap { get; set; }` | The gap between the cells of a heatmap or treemap; -1 (the default) takes the type's own. |
 | `CenterX` | `double CenterX { get; set; }` | Where the quadrants of a quadrant chart meet on the X axis; `NaN` is its middle. |
 | `CenterY` | `double CenterY { get; set; }` | Where the quadrants of a quadrant chart meet on the Y axis; `NaN` is its middle. |
 | `CollectedColor` | `Color CollectedColor { get; set; }` | The colour of the collected slice; `Empty` takes that of its first point. |
@@ -1743,20 +1767,25 @@ Inherits `ChartElement`.
 | `CollectedThreshold` | `double CollectedThreshold { get; set; }` | Slices smaller than this are drawn as one, in percent of the total or, without `CollectedThresholdUsePercent`, as a value; 0 (the default) keeps them all. |
 | `CollectedToolTip` | `string CollectedToolTip { get; set; }` | The hover tip of the collected slice; empty shows its text and value. |
 | `Columns` | `int Columns { get; set; }` | How many symbols a row of a waffle, unit chart, icon array or pictogram holds; 0 (the default) takes 10, for units what fits. |
+| `CompletedColor` | `Color CompletedColor { get; set; }` | The colour of what is done of a Gantt chart's tasks; `Empty` takes the task's. |
 | `DrawSideBySide` | `bool DrawSideBySide { get; set; }` | Whether bars of several series stand side by side rather than behind each other; one series that says no is enough. |
 | `DrawingStyle` | `ChartBarDrawingStyle DrawingStyle { get; set; }` | How bars and columns are shaded. |
 | `Exploded` | `bool Exploded { get; set; }` | Whether every slice is pulled out of the pie. |
+| `FallingColor` | `Color FallingColor { get; set; }` | The colour of what goes down in price charts and waterfalls; `Empty` takes `FallingColor`. |
 | `HoleRatio` | `double HoleRatio { get; set; }` | The hole of the semi-circle donut and sunburst as a share of the radius, 0 to 0.9; `NaN` takes the type's own. |
 | `LabelPlacement` | `ChartLabelPlacement LabelPlacement { get; set; }` | Where value labels stand. |
 | `LabelsHorizontalLineSize` | `double LabelsHorizontalLineSize { get; set; }` | The length of the level part of a label's line in percent of the radius. |
 | `LabelsRadialLineSize` | `double LabelsRadialLineSize { get; set; }` | The length of a label's line away from the pie in percent of its radius. |
 | `Levels` | `int Levels { get; set; }` | How many steps a contour chart divides its values into, 2 to 32. |
+| `LineColor` | `Color LineColor { get; set; }` | The colour of a timeline's line and of what leads from it to the events; `Empty` takes a shade of the text's. |
 | `LineTension` | `double LineTension { get; set; }` | How far a spline swings, 0 (straight) to 2. |
 | `LowColor` | `Color LowColor { get; set; }` | The colour of the negative side: a horizon's or heatmap's values below zero; `Empty` takes the palette's second colour. |
 | `MaxFontSize` | `double MaxFontSize { get; set; }` | The size in points of a word cloud's largest word; smaller when the words do not fit. |
 | `MaxPixelPointWidth` | `int MaxPixelPointWidth { get; set; }` | The greatest width of a bar in pixels at 96 dpi; 0 (the default) has no limit. |
 | `MinFontSize` | `double MinFontSize { get; set; }` | The size in points of a word cloud's smallest word. |
 | `MinPixelPointWidth` | `int MinPixelPointWidth { get; set; }` | The least width of a bar in pixels at 96 dpi. |
+| `NeckHeight` | `double NeckHeight { get; set; }` | The height of a funnel's neck as a share of the plot, 0 to 1; only with a `NeckWidth`. |
+| `NeckWidth` | `double NeckWidth { get; set; }` | The width of a funnel's neck as a share of the plot, 0 to 1: the stages narrow towards it whatever comes next. `NaN` (the default) has no neck, each stage narrows to the next. |
 | `Period` | `SeasonalPeriod Period { get; set; }` | What part of the year a seasonal chart puts over each other. |
 | `PieDrawingStyle` | `ChartPieDrawingStyle PieDrawingStyle { get; set; }` | How a pie or donut is shaded. |
 | `PieLabelStyle` | `ChartPieLabelStyle PieLabelStyle { get; set; }` | Where the labels of slices stand. |
@@ -1766,14 +1795,20 @@ Inherits `ChartElement`.
 | `PointWidth` | `double PointWidth { get; set; }` | The share of a category's place its bars fill, 0 to 2. |
 | `QuadrantNames` | `string[] QuadrantNames { get; set; }` | The names of a quadrant chart's quadrants: top right, top left, bottom left, bottom right; `null` numbers them I to IV. |
 | `RadarDrawingStyle` | `ChartRadarDrawingStyle RadarDrawingStyle { get; set; }` | How a radar draws the series. |
+| `RemainingColor` | `Color RemainingColor { get; set; }` | The colour of what is left of a Gantt chart's tasks; `Empty` takes a light shade of the task's. |
 | `ReversalAmount` | `double ReversalAmount { get; set; }` | How far the price must turn to turn the chart: percent for Kagi (0 takes 4), boxes for point and figure (0 takes 3). |
+| `RisingColor` | `Color RisingColor { get; set; }` | The colour of what goes up in price charts and waterfalls; `Empty` takes `RisingColor`. |
 | `RoundWeb` | `bool RoundWeb { get; set; }` | Whether the web of a radar has round rings instead of straight ones. |
 | `ShowAverage` | `bool ShowAverage { get; set; }` | Whether a box plot marks the average. |
+| `ShowDependencies` | `bool ShowDependencies { get; set; }` | Whether arrows lead from the tasks of a Gantt chart to those that wait for them. |
 | `ShowMarkerLines` | `bool ShowMarkerLines { get; set; }` | Whether an area shows a line from each point down to its base. |
 | `ShowMedian` | `bool ShowMedian { get; set; }` | Whether a box plot marks the median. |
 | `ShowToday` | `bool ShowToday { get; set; }` | Whether a Gantt chart marks today with a line, when it lies within its dates. |
 | `ShowUnusualValues` | `bool ShowUnusualValues { get; set; }` | Whether a box plot shows the values beyond its whiskers. |
 | `StackedGroupName` | `string StackedGroupName { get; set; }` | Stacked series of one group stand on each other, the groups beside each other. |
+| `StartAngle` | `double StartAngle { get; set; }` | Where the scale of a gauge begins, in degrees clockwise from the top. |
+| `SweepAngle` | `double SweepAngle { get; set; }` | How far the scale of a gauge goes round, 10 to 360 degrees. |
+| `SymbolCount` | `int SymbolCount { get; set; }` | How many symbols an icon array shares out, 1 to 10,000. |
 | `TreemapLayout` | `TreemapLayout TreemapLayout { get; set; }` | How a treemap divides its area. |
 | `Turns` | `double Turns { get; set; }` | How often a spiral goes around, 0.25 to 100 times. |
 | `UnitValue` | `double UnitValue { get; set; }` | What one symbol of a unit, parliament or pictogram chart stands for; 0 (the default) takes the smallest round number that keeps the symbols countable. |
@@ -2169,6 +2204,18 @@ Inherits `EventArgs`.
 | `NewPosition` | `double NewPosition { get; set; }` | Where the view starts; it can be changed before the view does, `NaN` keeps the present one. |
 | `NewSizeType` | `ChartIntervalType NewSizeType { get; set; }` | The unit of `NewSize`. |
 | `NewSize` | `double NewSize { get; set; }` | How long the view is; it can be changed before the view does. |
+
+#### `ChartZoomEventArgs`
+
+How far a zoom brought the data closer.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChartZoomEventArgs` | `ChartZoomEventArgs(double xZoomFactor, double yZoomFactor)` | How far a zoom brought the data closer. |
+| `XZoomFactor` | `double XZoomFactor { get; }` | How many times the whole range of X values is wider than the one shown. |
+| `YZoomFactor` | `double YZoomFactor { get; }` | How many times the whole range of Y values is higher than the one shown. |
 
 #### `EllipseAnnotation`
 
