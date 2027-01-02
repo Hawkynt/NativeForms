@@ -36,7 +36,8 @@ label.Text = "Updated"; // forwarded to the native widget, raises TextChanged, r
 | `TextImageRelation` | `TextImageRelation` | `ImageBeforeText` | Which side of the caption the image takes. Mirrored when the label reads right to left. |
 | `TextAlign` | `ContentAlignment` | `TopLeft` | Where the text sits within the bounds. Win32 static controls honor the horizontal component plus a coarse vertical centering only; GTK honors all nine anchors. |
 | `LiveSetting` | `AutomationLiveSetting` | `Off` | Whether a screen reader announces the new text when it changes, and how urgently (`Polite` waits, `Assertive` interrupts) — a live region: a UI Automation live region on Win32 (`LiveSetting` on the native static and `EVENT_OBJECT_LIVEREGIONCHANGED`; a UIA notification from an owner-drawn canvas), an ATK `notification` (or `announcement`) on GTK, an `NSAccessibility` announcement on macOS. Stored outside the control's fields, so a control that never sets it pays nothing. |
-| `UseMnemonic` | `bool` | `true` | Whether `&` in `Text` marks the following character as a mnemonic and renders it underlined (`&&` escapes a literal ampersand). Alt+mnemonic, or the letter alone while a control has the focus that takes no characters, focuses the next tab stop after the label. |
+| `UseMnemonic` | `bool` | `true` | Whether `&` in `Text` marks the following character as a mnemonic and renders it underlined (`&&` escapes a literal ampersand). Alt+mnemonic, or the letter alone while a control has the focus that takes no characters, focuses the next tab stop after the label, or the `MnemonicTarget`. |
+| `MnemonicTarget` | `Control?` | `null` | The control the mnemonic focuses, wherever it is in the tab order (WPF's `Label.Target`). While it cannot take the focus the key does nothing. |
 
 ### Events
 

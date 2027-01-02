@@ -102,6 +102,23 @@ internal sealed class WpfCommandImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Given_ALinkAndAButtonWithAnAccessKey_When_TheyHaveCommandsAndHandlers_Then_TheHandlerReadsTheKeysAndTheLinksCommandIsReported() {
+    var view = await this.Show("""
+      <StackPanel><TextBlock x:Name="site">Our <Hyperlink NavigateUri="https://example.com/a" RequestNavigate="OnNavigate">site</Hyperlink></TextBlock>
+      <TextBlock x:Name="more"><Hyperlink Command="{Binding SaveCommand}">Save it</Hyperlink></TextBlock>
+      <Button x:Name="save" Content="_Save" Command="{Binding SaveCommand}"/></StackPanel>
+      """, SetsModel + """
+      private void OnNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e) { MainViewModel.Log.Add(e.Uri.AbsoluteUri + " " + (ModifierKeys.Control | ModifierKeys.Shift)); e.Handled = true; }
+      """);
+    var site = view.Find<LinkLabel>("site");
+    ((HeadlessCanvasPeer)site.Peer!).RaiseKeyDown(Keys.Enter);
+    Assert.That(view.Find<Button>("save").Text, Is.EqualTo("&Save"));
+    view.Find<Button>("save").PerformClick();
+    Assert.That(view.Log, Is.EqualTo(new[] { "https://example.com/a Control, Shift", "save" }));
+    Assert.That(view.Attention, Has.Exactly(1).Matches<string>(static a => a.StartsWith("3 ", StringComparison.Ordinal) && a.Contains("Command")));
+  }
+
+  [Test]
   public async Task Given_AMenuWithTheEditingCommands_When_ATextBoxHasTheFocus_Then_CopyCopiesItsSelection() {
     var view = await this.Show("""
       <DockPanel><Menu DockPanel.Dock="Top"><MenuItem Header="_Edit"><MenuItem Command="ApplicationCommands.Copy"/><MenuItem Command="Paste" Header="In_sert"/><MenuItem Command="{x:Static ApplicationCommands.SelectAll}"/></MenuItem></Menu>

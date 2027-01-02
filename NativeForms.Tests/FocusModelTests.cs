@@ -698,6 +698,28 @@ internal sealed class FocusModelTests {
   }
 
   [Test]
+  public void Label_mnemonic_focuses_its_target_wherever_that_is() {
+    var form = new Form();
+    var (start, label, next, target) = (new CheckBox(), new Label { Text = "&Name" }, new TextBox(), new TextBox());
+    form.Controls.AddRange(target, start, label, next);
+    label.MnemonicTarget = target;
+    Realize(form);
+    start.Focus();
+
+    CanvasOf(start).RaiseKeyDown(Keys.N, KeyModifiers.Alt);
+    Assert.That(form.ActiveControl, Is.SameAs(target));
+
+    start.Focus();
+    target.Enabled = false;
+    CanvasOf(start).RaiseKeyDown(Keys.N, KeyModifiers.Alt);
+    Assert.That(form.ActiveControl, Is.SameAs(start), "a target that takes no focus leaves it where it is");
+
+    label.MnemonicTarget = null;
+    CanvasOf(start).RaiseKeyDown(Keys.N, KeyModifiers.Alt);
+    Assert.That(form.ActiveControl, Is.SameAs(next));
+  }
+
+  [Test]
   public void Label_double_ampersand_is_no_mnemonic() {
     var form = new Form();
     var box = new CheckBox { TabIndex = 0 };

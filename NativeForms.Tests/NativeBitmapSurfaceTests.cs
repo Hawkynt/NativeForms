@@ -112,6 +112,52 @@ public sealed class NativeBitmapSurfaceTests {
   }
 
   [Test]
+  public void The_lines_of_a_font_are_drawn_and_a_plain_font_after_it_has_none() {
+    // Narrow letters with gaps: no row of them is dark for long unless a line runs through it.
+    const string text = "i i i i i i i i";
+    var font = new Font(TextFont.Family, 18f);
+    int Lines(FontStyle style) {
+      using var surface = Create(200, 50, Color.White);
+      surface.Graphics.DrawText(text, font.WithStyle(FontStyle.Underline | FontStyle.Strikeout), Color.White, new Rectangle(5, 5, 190, 40));
+      surface.Graphics.DrawText(text, font.WithStyle(style), Color.Black, new Rectangle(5, 5, 190, 40));
+      return TextLineInk.Count(Read(surface), 200, 40);
+    }
+
+    Assert.Multiple(() => {
+      Assert.That(Lines(FontStyle.Regular), Is.Zero, "plain");
+      Assert.That(Lines(FontStyle.Underline), Is.EqualTo(1), "underline");
+      Assert.That(Lines(FontStyle.Strikeout), Is.EqualTo(1), "strikeout");
+      Assert.That(Lines(FontStyle.Underline | FontStyle.Strikeout), Is.EqualTo(2), "both");
+      Assert.That(Lines(FontStyle.Bold | FontStyle.Underline), Is.EqualTo(1), "bold and underlined");
+    });
+  }
+
+  [Test]
+  public void Painting_text_again_allocates_nothing_with_or_without_lines() {
+    if (!OperatingSystem.IsLinux())
+      Assert.Ignore("Pango's paint path.");
+
+    using var surface = Create(200, 50, Color.White);
+    var graphics = surface.Graphics;
+    var bounds = new Rectangle(5, 5, 190, 40);
+    long Allocated(Font font) {
+      for (var i = 0; i < 50; ++i)
+        graphics.DrawText("Text", font, Color.Black, bounds);
+
+      var before = GC.GetAllocatedBytesForCurrentThread();
+      for (var i = 0; i < 50; ++i)
+        graphics.DrawText("Text", font, Color.Black, bounds);
+      return GC.GetAllocatedBytesForCurrentThread() - before;
+    }
+
+    var (plain, lined) = (TextFont, new Font(TextFont.Family, 12f, FontStyle.Underline | FontStyle.Strikeout));
+    Assert.Multiple(() => {
+      Assert.That(Allocated(plain), Is.Zero, "plain");
+      Assert.That(Allocated(lined), Is.Zero, "with lines");
+    });
+  }
+
+  [Test]
   public void A_surface_draws_as_an_image_onto_another_scaled_to_the_bounds() {
     using var source = Create(10, 10, Color.FromArgb(255, 0, 0, 255));
     source.Graphics.FillRectangle(Color.FromArgb(255, 255, 0, 0), new Rectangle(0, 0, 5, 10));

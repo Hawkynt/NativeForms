@@ -100,6 +100,9 @@ internal sealed partial class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer, IGt
   private protected override nint FocusWidget => _multiline ? _textView : _widget;
 
   /// <inheritdoc />
+  private protected override nint ColoredWidget => _multiline ? _textView : _widget;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() {
     if (!_multiline)
       return NativeMethods.gtk_entry_new();
@@ -121,6 +124,14 @@ internal sealed partial class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer, IGt
       NativeMethods.gtk_text_buffer_set_text(this.Buffer, text, -1);
     else
       NativeMethods.gtk_entry_set_text(_widget, text);
+  }
+
+  /// <inheritdoc />
+  private protected override void ApplyFontLines(FontStyle style) {
+    if (_multiline)
+      GtkFontLines.ApplyToBuffer(this.Buffer, style);
+    else
+      NativeMethods.gtk_entry_set_attributes(_widget, GtkFontLines.AttributesFor(style));
   }
 
   /// <inheritdoc />
@@ -258,11 +269,8 @@ internal sealed partial class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer, IGt
 
       var layout = NativeMethods.pango_cairo_create_layout(cr);
       NativeMethods.pango_layout_set_text(layout, placeholder, -1);
-      if (peer.BufferedFont is { } font) {
-        var description = GtkGraphics.CreateFontDescription(font);
-        NativeMethods.pango_layout_set_font_description(layout, description);
-        NativeMethods.pango_font_description_free(description);
-      }
+      if (peer.BufferedFont is { } font)
+        GtkGraphics.SetFont(layout, font);
 
       NativeMethods.cairo_save(cr);
       NativeMethods.cairo_set_source_rgba(cr, 0.5, 0.5, 0.5, 1.0); // themed text dimmed to a hint
@@ -548,8 +556,11 @@ internal sealed partial class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer, IGt
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static void OnChanged(nint emitter, nint userData) {
     try {
-      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTextBoxPeer peer)
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTextBoxPeer peer) {
+        if (peer._multiline)
+          peer.RestoreFontLines(); // text typed at the end stands outside the tag
         peer.RaiseTextChanged();
+      }
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }

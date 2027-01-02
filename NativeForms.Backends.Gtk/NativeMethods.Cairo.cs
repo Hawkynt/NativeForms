@@ -284,6 +284,26 @@ internal static partial class NativeMethods {
   [LibraryImport(Pango)]
   internal static partial void pango_layout_set_font_description(nint layout, nint description);
 
+  /// <summary>Sets the attributes of the layout's text, replacing the ones it had; 0 clears them. The layout takes its own reference.</summary>
+  [LibraryImport(Pango)]
+  internal static partial void pango_layout_set_attributes(nint layout, nint attributes);
+
+  /// <summary>Creates an empty attribute list, owned by the caller.</summary>
+  [LibraryImport(Pango)]
+  internal static partial nint pango_attr_list_new();
+
+  /// <summary>Adds an attribute to the list, which owns it from then on.</summary>
+  [LibraryImport(Pango)]
+  internal static partial void pango_attr_list_insert(nint list, nint attribute);
+
+  /// <summary>An underline over the whole text.</summary>
+  [LibraryImport(Pango)]
+  internal static partial nint pango_attr_underline_new(int underline);
+
+  /// <summary>A strikeout over the whole text.</summary>
+  [LibraryImport(Pango)]
+  internal static partial nint pango_attr_strikethrough_new(int strikethrough);
+
   /// <summary>Reads the layout's rendered size, rounded up to whole device pixels.</summary>
   [LibraryImport(Pango)]
   internal static partial void pango_layout_get_pixel_size(nint layout, out int width, out int height);

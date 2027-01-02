@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Backends.Gtk;
 
@@ -33,6 +34,9 @@ internal sealed partial class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
 
   /// <inheritdoc />
   private protected override void ApplyThemeClass(string? old, string? name) => GtkWidgetTheme.Apply(_frame, old, name);
+
+  /// <inheritdoc />
+  private protected override void ApplyFontLines(FontStyle style) => GtkFontLines.ApplyToCaption(NativeMethods.gtk_frame_get_label_widget(_frame), style);
 
   /// <inheritdoc />
   protected override void ApplyText(string text) {

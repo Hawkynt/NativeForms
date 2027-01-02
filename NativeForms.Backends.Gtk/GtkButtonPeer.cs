@@ -99,6 +99,9 @@ internal sealed partial class GtkButtonPeer : GtkControlPeer, IButtonPeer {
   }
 
   /// <inheritdoc />
+  private protected override void ApplyFontLines(FontStyle style) => GtkFontLines.ApplyToCaption(_widget, style);
+
+  /// <inheritdoc />
   protected override void OnWidgetRealized() {
     NativeMethods.gtk_button_set_use_underline(_widget, 1);
     this.ApplyText(_text);
@@ -138,6 +141,7 @@ internal sealed partial class GtkButtonPeer : GtkControlPeer, IButtonPeer {
   private void ApplyImage() {
     if (_image is not { Surface: not 0 } image) {
       NativeMethods.gtk_button_set_image(_widget, 0);
+      this.RestoreFontLines();
       return;
     }
 
@@ -153,6 +157,7 @@ internal sealed partial class GtkButtonPeer : GtkControlPeer, IButtonPeer {
       _ => NativeMethods.GTK_POS_LEFT,
     });
     NativeMethods.gtk_button_set_always_show_image(_widget, 1);
+    this.RestoreFontLines();
   }
 
   /// <summary>Raises <see cref="Clicked"/>; invoked from the native "clicked" callback.</summary>

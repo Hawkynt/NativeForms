@@ -59,7 +59,6 @@ NativeFormsViews/SettingsPage.Designer.cs | component | TableLayoutPanel | 4
 S1_UpdateReboot.xaml | Header | NeedsAttention | 1
 S1_UpdateReboot.xaml | Page | Adjusted | 1
 S1_UpdateReboot.xaml | Spacing | NeedsAttention | 1
-S1_UpdateReboot.xaml | TextWrapping | NeedsAttention | 1
 S1_UpdateReboot.xaml | label1 | Mapped | 1
 S1_UpdateReboot.xaml | label2 | Mapped | 1
 S1_UpdateReboot.xaml | label3 | Mapped | 1
@@ -83,7 +82,6 @@ S1_UpdateReboot.xaml.cs | setRecoveredMassage | NeedsAttention | 1
 S1_UpdateReboot.xaml.cs | unregister_Click | NeedsAttention | 1
 S2_CrashRecovery.xaml | Page | Adjusted | 1
 S2_CrashRecovery.xaml | Spacing | NeedsAttention | 2
-S2_CrashRecovery.xaml | TextWrapping | NeedsAttention | 1
 S2_CrashRecovery.xaml | counterTextBlock | Mapped | 1
 S2_CrashRecovery.xaml | crashButton | Mapped | 1
 S2_CrashRecovery.xaml | label1 | Mapped | 1
@@ -99,7 +97,6 @@ S2_CrashRecovery.xaml.cs | FieldDeclaration | NeedsAttention | 1
 S2_CrashRecovery.xaml.cs | startTimer | NeedsAttention | 1
 S3_RebootTypeDetection.xaml | Page | Adjusted | 1
 S3_RebootTypeDetection.xaml | Spacing | NeedsAttention | 2
-S3_RebootTypeDetection.xaml | TextWrapping | NeedsAttention | 1
 S3_RebootTypeDetection.xaml | crashButton | Mapped | 1
 S3_RebootTypeDetection.xaml | label1 | Mapped | 1
 S3_RebootTypeDetection.xaml | label2 | Mapped | 1
@@ -120,7 +117,6 @@ SettingsPage.xaml | Grid | NeedsAttention | 1
 SettingsPage.xaml | Page | Adjusted | 1
 SettingsPage.xaml | RadioButton.Tag | NeedsAttention | 3
 SettingsPage.xaml | Spacing | NeedsAttention | 2
-SettingsPage.xaml | TextWrapping | NeedsAttention | 1
 SettingsPage.xaml | label1 | Mapped | 1
 SettingsPage.xaml | label2 | Mapped | 1
 SettingsPage.xaml | panel1 | Mapped | 1

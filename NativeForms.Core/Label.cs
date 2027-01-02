@@ -37,6 +37,7 @@ public partial class Label : OwnerDrawnControl, IAutomationLiveRegion {
     public string ImageKey = string.Empty;
     public ToolTip? EllipsisTip;
     public FlatStyle FlatStyle;
+    public Control? MnemonicTarget;
   }
 
   private static readonly AttachedProperty<LabelExtras?> _extrasProperty = new();
@@ -469,7 +470,7 @@ public partial class Label : OwnerDrawnControl, IAutomationLiveRegion {
   /// Whether <c>&amp;</c> in <see cref="Control.Text"/> marks the following character as a mnemonic
   /// and renders it underlined (<c>&amp;&amp;</c> escapes a literal ampersand). Alt+mnemonic
   /// focuses the next tab stop after the label through the owning form's dialog-key chain, whatever
-  /// control has the focus. Defaults to
+  /// control has the focus, or the <see cref="MnemonicTarget"/>. Defaults to
   /// <see langword="true"/>.
   /// </summary>
   public bool UseMnemonic {
@@ -488,6 +489,19 @@ public partial class Label : OwnerDrawnControl, IAutomationLiveRegion {
       this.Invalidate();
     }
   } = true;
+
+  /// <summary>
+  /// The control the label's mnemonic focuses, wherever it is in the tab order (WPF's <c>Label.Target</c>);
+  /// <see langword="null"/>, the default, for the next tab stop after the label, as in Windows Forms. While it cannot
+  /// take the focus the key does nothing.
+  /// </summary>
+  public Control? MnemonicTarget {
+    get => this.Extras?.MnemonicTarget;
+    set {
+      if (!ReferenceEquals(this.MnemonicTarget, value))
+        this.EnsureExtras().MnemonicTarget = value;
+    }
+  }
 
   /// <inheritdoc/>
   internal override bool TextHasMnemonic => this.UseMnemonic;
