@@ -978,6 +978,12 @@ public partial class Form : Control, IContainerControl {
       if (control is not Label label || label.Mnemonic != mnemonic)
         continue;
 
+      if (label.MnemonicTarget is { } target) {
+        if (target.CanFocus)
+          target.Focus();
+        return true;
+      }
+
       // The label itself never takes focus: move on to the next tab stop, wrapping around.
       for (var j = 1; j < order.Count; ++j) {
         var candidate = order[(i + j) % order.Count];
