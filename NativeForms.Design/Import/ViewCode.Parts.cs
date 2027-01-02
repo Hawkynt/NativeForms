@@ -38,7 +38,9 @@ internal sealed partial class ViewCode {
     foreach (var file in files) {
       if (IsGenerated(file))
         continue;
-      foreach (var group in CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, file))).GetCompilationUnitRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().GroupBy(FullName))
+      var unit = CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, file))).GetCompilationUnitRoot();
+      _global.UnionWith(UsingsIn(unit, onlyGlobal: true));
+      foreach (var group in unit.DescendantNodes().OfType<ClassDeclarationSyntax>().GroupBy(FullName))
         if (byClass.TryGetValue(group.Key, out var view) && !ProjectImporter.Paths.Equals(view.Path + ".cs", file)) {
           _files[view].Add(file);
           _codeBehind.Add(file);

@@ -112,7 +112,7 @@ internal static partial class WpfCommands {
   /// <summary>Whether code needs <see cref="Types"/>.</summary>
   internal static bool AreUsedIn(string code) => code.Contains(_input, StringComparison.Ordinal) && Names().IsMatch(code);
 
-  [GeneratedRegex(@"\b(ApplicationCommands|CanExecuteRoutedEvent\w+|CommandBinding\w*|CommandManager|ExecutedRoutedEvent\w+|InputBinding\w*|InputGestureCollection|Key|KeyBinding|KeyGesture|ModifierKeys|NavigationCommands|RoutedCommand|RoutedUICommand)\b", RegexOptions.CultureInvariant)]
+  [GeneratedRegex(@"\b(ApplicationCommands|CanExecuteRoutedEvent\w+|CommandBinding\w*|CommandManager|ExecutedRoutedEvent\w+|InputBinding\w*|InputGestureCollection|Key|Keyboard|KeyBinding|KeyGesture|ModifierKeys|NavigationCommands|RoutedCommand|RoutedUICommand)\b", RegexOptions.CultureInvariant)]
   private static partial Regex Names();
 
   /// <summary>The types of WPF's commands that a project's code uses, on those of the toolkit.</summary>
@@ -132,6 +132,16 @@ internal static partial class WpfCommands {
 
       [System.Flags]
       public enum ModifierKeys { None, Alt, Control, Shift = 4 }
+
+      /// <summary>The keys that are held down.</summary>
+      public static class Keyboard {
+        public static ModifierKeys Modifiers {
+          get {
+            var held = Hawkynt.NativeForms.Control.ModifierKeys;
+            return ((held & Hawkynt.NativeForms.Keys.Control) != 0 ? ModifierKeys.Control : 0) | ((held & Hawkynt.NativeForms.Keys.Shift) != 0 ? ModifierKeys.Shift : 0) | ((held & Hawkynt.NativeForms.Keys.Alt) != 0 ? ModifierKeys.Alt : 0);
+          }
+        }
+      }
 
       public enum Key { None, {{string.Join(", ", KeyNames().Select(static k => $"{k.Name} = {(int)k.Key}"))}} }
 
