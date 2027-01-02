@@ -2120,6 +2120,11 @@ several views name one class, as for platforms, and where a view names none, the
 alone. Other types in such a file go into `NativeFormsViews/<Name>.Types.cs`; one that does not compile is reported with
 file and line.
 
+Preprocessor directives before a member do not matter, and a member with whole `#if` and `#region` blocks in it is taken with
+them (#1252). The code has to compile in both builds of the converted project, Debug and Release. Members with an `#if`
+around them are reported with its line, those of a branch that is off too, and stay in the original file. An event whose
+handler was not taken is reported with the place of the handler and the reason.
+
 The original source stays alongside the
 generated files. The original project is saved with the suffix `.csproj.original`. The new SDK
 project uses an explicit compile list and NativeForms packages. Review any other dependencies,

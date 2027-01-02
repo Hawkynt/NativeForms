@@ -6257,5 +6257,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [ ] `{x:Static}` to a `.resx`, `x:Uid`
 - [x] The code of a view by its `x:Class`, in files of any name and number; other types beside it are compiled or reported
       (#1251), specified in `docs/designer.md` ("Opening WPF, WinUI, MAUI and WebForms views") (`CodeBehindImportTests`).
+- [x] The code of a view with preprocessor directives (#1252), specified and tested in the same places: `#region` and others before a
+      member, whole `#if` blocks in it, checked as Debug and Release; members with an `#if` around them are reported, and their
+      events say why they are not wired.
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.

@@ -283,7 +283,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
     var types = PartsOf(view, classes, type);
     this.NoteNotifier(view, types);
     _taken[file] = [.. _taken.GetValueOrDefault(file, []), .. types.Select(static t => t.Span)];
-    foreach (var member in types.SelectMany(static t => t.Members)) {
+    foreach (var (member, condition) in types.SelectMany(MembersOf)) {
       var line = member.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
       var name = member switch {
         MethodDeclarationSyntax m => m.Identifier.ValueText,
@@ -291,11 +291,14 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
         EventFieldDeclarationSyntax { Declaration.Variables: [{ Identifier.ValueText: _notifies }] } when _notifying.Contains(view) => _notifies,
         _ => member.Kind().ToString(),
       };
+      var obstacle = Obstacle(member, condition);
       if (name != _notifies && member is not (MethodDeclarationSyntax or FieldDeclarationSyntax or PropertyDeclarationSyntax or ConstructorDeclarationSyntax)
           || member is ConstructorDeclarationSyntax ctor && (ctor.ParameterList.Parameters.Count > 0 || ctor.Identifier.ValueText != view.ClassName
               || !ctor.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call => call.Expression.ToString() is "InitializeComponent" or "this.InitializeComponent"))
-          || member.ContainsDiagnostics || member.ContainsDirectives || name == "InitializeComponent") {
-        this.Attention(file, line, name, "Review this original declaration.");
+          || HasErrors(member) || name == "InitializeComponent" || obstacle is not null) {
+        this.Attention(file, line, name, obstacle ?? "Review this original declaration.");
+        if (member is MethodDeclarationSyntax)
+          _refused.TryAdd((view, name), string.Create(System.Globalization.CultureInfo.InvariantCulture, $"The handler is in {file}, line {line}, and was not taken. {obstacle}").TrimEnd());
         continue;
       }
       var rewritten = member;
@@ -352,30 +355,32 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
     foreach (var view in views)
       foreach (var hook in view.Events.ToArray())
         if (!CodeNames.IsValid(hook.Method) || !_members[view].Any(m => m.Name == hook.Method)) {
-          this.Attention(view.Path, hook.Line, hook.Method, "Handler was not found.");
+          this.Attention(view.Path, hook.Line, hook.Method, this.WhyMissing(view, hook.Method));
           view.Events.Remove(hook);
         }
     MetadataReference[] references = [..WinFormsConverter.Platform.Value, MetadataReference.CreateFromFile(typeof(Control).Assembly.Location)];
     SyntaxTree[] common = [CSharpSyntaxTree.ParseText(Imports + (hasUsings ? string.Concat(LaterUsings.Select(static n => $" global using {n};")) : "")), CSharpSyntaxTree.ParseText(ViewBindings.WpfTypes), CSharpSyntaxTree.ParseText(WpfCommands.Types)];
-    for (;;) {
+    // What a directive hides from one build is checked in the other.
+    for (var build = 0; ;) {
       token.ThrowIfCancellationRequested();
+      var options = _configurations[build];
       var trees = new List<SyntaxTree>(common);
-      var shared = bindings.SharedSource is { } source ? CSharpSyntaxTree.ParseText(source, cancellationToken: token) : null;
+      var shared = bindings.SharedSource is { } source ? CSharpSyntaxTree.ParseText(source, options, cancellationToken: token) : null;
       if (shared is not null)
         trees.Add(shared);
       var owners = new Dictionary<SyntaxTree, (MarkupView View, bool Designer)>();
       foreach (var view in views) {
         foreach (var designer in new[] { false, true }) {
-          var tree = CSharpSyntaxTree.ParseText(designer ? this.Designer(view) : this.Source(view), cancellationToken: token);
+          var tree = CSharpSyntaxTree.ParseText(designer ? this.Designer(view) : this.Source(view), options, cancellationToken: token);
           trees.Add(tree);
           owners.Add(tree, (view, designer));
         }
       }
       if (constants.Any)
-        trees.Add(CSharpSyntaxTree.ParseText(this.Constants(), cancellationToken: token));
+        trees.Add(CSharpSyntaxTree.ParseText(this.Constants(), options, cancellationToken: token));
       if (this.Images.All.Count > 0)
-        trees.Add(CSharpSyntaxTree.ParseText(this.Images.Source(), cancellationToken: token));
-      trees.AddRange(this.Helpers.Concat(this.Neighbours).Select(h => CSharpSyntaxTree.ParseText(h.Value, path: h.Key, cancellationToken: token)));
+        trees.Add(CSharpSyntaxTree.ParseText(this.Images.Source(), options, cancellationToken: token));
+      trees.AddRange(this.Helpers.Concat(this.Neighbours).Select(h => CSharpSyntaxTree.ParseText(h.Value, options, h.Key, cancellationToken: token)));
       var compilation = CSharpCompilation.Create("ViewConversion", trees, references, new(OutputKind.DynamicallyLinkedLibrary));
       if (this.FindShadows(views, compilation))
         continue; // the designer code is another one now
@@ -448,7 +453,9 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
           => node.AncestorsAndSelf().OfType<StatementSyntax>().LastOrDefault(static s => s is not BlockSyntax) is { Parent: BlockSyntax block } statement
             && block.Statements.IndexOf(statement) - (block.Statements.Count - view.BindingStatements.Count) is >= 0 and var at && block.Parent is MethodDeclarationSyntax { Identifier.ValueText: "InitializeComponent" } ? at : null;
       }
-      if (!changed)
+      if (changed)
+        build = 0;
+      else if (++build == _configurations.Length || !trees.Exists(t => t.GetRoot(token).ContainsDirectives))
         break;
     }
 
