@@ -3,6 +3,7 @@ using System.Net;
 using System.Text;
 using HtmlAgilityPack;
 using Microsoft.CodeAnalysis.CSharp;
+using FontStyle = Hawkynt.NativeForms.Drawing.FontStyle;
 
 namespace Hawkynt.NativeForms.Design;
 
@@ -17,7 +18,7 @@ namespace Hawkynt.NativeForms.Design;
 internal sealed partial class MarkupView(string path, MigrationReport report, XamlDialect? dialect = null, XamlResources? resources = null) {
   private readonly StringBuilder _fields = new();
   private readonly StringBuilder _body = new();
-  private readonly HashSet<string> _names = new(StringComparer.Ordinal) { "InitializeComponent", "Controls", "Text", "Name", "Size", "ClientSize", ApplyTheme, "LeaveTheme" };
+  private readonly HashSet<string> _names = new(StringComparer.Ordinal) { "InitializeComponent", "Controls", "Text", "Name", "Size", "ClientSize", ApplyTheme, "LeaveTheme", OpenAddress };
   internal readonly List<(int Line, string Target, string Event, string Method)> Events = [];
   internal readonly List<(string Button, MarkupView Destination)> Links = [];
   private readonly List<ViewElement> _converted = [];
@@ -114,6 +115,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     foreach (var child in children)
       this.Add(child, "this", "Form", width, height, 0);
     this.EmitPopups();
+    this.EmitLabelled();
     if (this.IsWpf)
       this.Hook(root, "Loaded", "this", "Load");
     foreach (var element in _converted)
@@ -161,7 +163,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     {{_fields}}{{string.Concat(this.ResourceFields.Select(static f => $"  private {f.Type} {f.Name};\n"))}}
       private void InitializeComponent() {
     {{_body}}{{this.FollowTheme}}{{string.Concat(hooks.Select(h => "    " + h + "\n"))}}{{string.Concat(this.ResourceFields.Select(static f => $"    this.{f.Name} = {f.Value};\n"))}}{{string.Concat(this.BindingStatements.Select(static b => "    " + b.Code + "\n"))}}  }
-    {{this.ThemeMethods}}}
+    {{this.ThemeMethods}}{{this.LinkMethods}}}
     """;
 
   /// <summary>Reads a XAML file; <see langword="null"/> when it is no view, which the report then says.</summary>
@@ -262,8 +264,10 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
         this.Record(child.Line, "BoxView", "Omitted a decorative separator.", MigrationOutcome.Adjusted);
       else if (child.Kind is "ResourceDictionary" or "Style" or "DataTemplate" or "ControlTemplate")
         this.Record(child.Line, child.Kind, "Review this property or template in the original view.");
-      else
+      else {
+        this.TextOf(child);
         yield return child;
+      }
   }
 
   private void GroupOverlappingLabels(List<ViewElement> children) {
@@ -303,13 +307,20 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     if (fallback)
       type = "Panel";
     type = Chosen(element, type);
+    var text = this.TextOf(element);
+    if (text is not null) {
+      element.TakeInner();
+      type = element.IsBox ? "RichTextBox" : text.Links.Count > 0 ? "LinkLabel" : "Label";
+    } else if (this.IsWpf && type == "RichTextBox" && element.Inner is [{ Kind: "FlowDocument" }])
+      element.TakeInner();
+
     var name = this.Declare(element, type);
     var target = "this." + name;
     this.Record(element.Line, name, $"{kind} → {type}{(fallback && this.IsWpf && WpfMapping.Default.WhyNot(kind) is { } why ? ". " + why : "")}", fallback ? MigrationOutcome.Fallback : MigrationOutcome.Mapped);
     _converted.Add(element);
     this.Bind(element, type, target, parent);
     // The text of a caption is no child.
-    var caption = type switch {
+    var caption = text is not null ? text.Plain : type switch {
       "TextBox" => element.Caption("Text", "Value"),
       "Label" or "Button" or "CheckBox" or "RadioButton" => element.Caption("Text", "Content", "Header", "Value"),
       "GroupBox" => element.Get("Header"),
@@ -341,7 +352,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       this.Emit($"{target}.Location = new Point({x}, {y});");
       this.Emit($"{target}.Size = new Size({this.Length(element, width, "Width", "WidthRequest")}, {this.Length(element, height, "Height", "HeightRequest")});");
     }
-    if (type == "Label") {
+    if (type is "Label" or "LinkLabel") {
       var horizontalText = (element.Get("HorizontalTextAlignment") ?? element.Get("TextAlignment") ?? element.Get("HorizontalAlignment")) switch {
         "Center" => "Center", "Right" or "End" => "Right", _ => "Left",
       };
@@ -358,28 +369,58 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     var font = element.Number("FontSize");
     if (font is < 0 or > 256)
       this.Record(element.LineOf("FontSize"), "FontSize", $"Review the font size {font}.");
-    if (bold || italic || font is > 0 and <= 256) {
-      var size = font is > 0 and <= 256 ? font * 0.75f : 11f;
-      var style = (bold, italic) switch { (true, true) => "Bold | Hawkynt.NativeForms.Drawing.FontStyle.Italic", (_, true) => "Italic", (true, _) => "Bold", _ => "Regular" };
-      var points = FormattableString.Invariant($"{size}F");
-      if (font is > 0 and <= 256)
+    var size = font is > 0 and <= 256 ? font * 0.75f : 0;
+    var style = (bold ? FontStyle.Bold : 0) | (italic ? FontStyle.Italic : 0);
+    var family = "Segoe UI";
+    if (this.IsWpf && kind is "TextBlock" or "AccessText")
+      style = ViewText.Decorated(element, style);
+    // The parts of a box have their own; those of a label have one.
+    if (element.IsBox)
+      style = FontStyle.Regular;
+    else if (text?.Uniform is { } uniform)
+      (style, size, family) = (uniform.Style, uniform.FontSize > 0 ? uniform.FontSize : size, uniform.FontFamily ?? family);
+    if (style != FontStyle.Regular || size > 0 || family != "Segoe UI") {
+      var points = FormattableString.Invariant($"{(size > 0 ? size : 11f)}F");
+      // The parts of a box have the size themselves, so a constant in its font would change nothing.
+      if (!element.IsBox && font is > 0 and <= 256 && size == font * 0.75f)
         points = this.Shared(element, ViewConstants.Points, points, "FontSize");
-      this.Emit($"{target}.Font = new Hawkynt.NativeForms.Drawing.Font(\"Segoe UI\", {points}, Hawkynt.NativeForms.Drawing.FontStyle.{style});");
+      this.Emit($"{target}.Font = new Hawkynt.NativeForms.Drawing.Font({Quote(family)}, {points}, {Written(style)});");
     }
     this.Paint(element, target, type, parent ?? "");
+    if (!element.IsBox && text?.Uniform is { } coloured) {
+      if (!coloured.Color.IsEmpty)
+        this.Emit($"{target}.ForeColor = {Name(coloured.Color)};");
+      if (!coloured.BackColor.IsEmpty)
+        this.Emit($"{target}.BackColor = {Name(coloured.BackColor)};");
+    }
+
     foreach (var side in this.Arranges ? [] : new[] { "Padding", "Margin" })
       if (element.Spacing(side) is { } space) {
         var numbers = new[] { space.Left, space.Top, space.Right, space.Bottom }.Select(v => (int)Math.Round(v)).ToArray();
         this.Emit($"{target}.{side} = {this.Shared(element, "Padding", $"new Padding({(numbers.Distinct().Count() == 1 ? numbers[0].ToString(CultureInfo.InvariantCulture) : string.Join(", ", numbers))})", side)};");
       }
 
-    if (caption is { Length: > 0 } && kind != "PasswordBox") {
+    if (text is not null && element.IsBox)
+      this.Box(element, text, target);
+    else if (caption is { Length: > 0 } && kind != "PasswordBox") {
       var words = caption;
-      if (type != "TextBox")
+      if (type == "LinkLabel" && caption.Contains('&'))
+        this.Emit($"{target}.UseMnemonic = false;"); // the ranges of the links count what the text has
+      else if (type != "TextBox" && text is not null)
+        caption = caption.Replace("&", "&&", StringComparison.Ordinal);
+      else if (type != "TextBox")
         caption = type == "Expander" ? AccessKey(caption, false).Replace("&&", "&", StringComparison.Ordinal)
           : this.IsWpf && kind != "TextBlock" ? AccessKey(caption) : caption.Replace("&", "&&", StringComparison.Ordinal);
       this.Emit($"{target}.Text = {this.Words(element, words, caption, "Text", "Content", "Header", "Value")};");
     }
+    if (type == "LinkLabel")
+      this.Link(text!, target);
+    if (text is not null)
+      this.Say(text, target);
+    if (this.Arranges && type is "Label" or "LinkLabel" && Trims(element))
+      this.Emit($"{target}.AutoEllipsis = true;");
+    if (kind == "Label" && this.IsWpf && element.Has("Target"))
+      _labelled.Add((element, target));
     if (element.Get("IsEnabled") is "False" or "false" || element.Get("Enabled") is "False" or "false")
       this.Emit($"{target}.Enabled = false;");
     if ((element.Get("Visibility") ?? element.Get("IsVisible") ?? element.Get("Visible")) is "Hidden" or "Collapsed" or "False" or "false")
@@ -387,8 +428,16 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     if (type is "CheckBox" or "RadioButton" && (element.Get("IsChecked") ?? (this.Web ? element.Get("Checked") : element.Get("IsToggled") ?? element.Get("IsOn"))) is "True" or "true" or "checked")
       this.Emit($"{target}.Checked = true;");
     if (type == "TextBox") {
-      if (kind == "Editor" || element.Get("AcceptsReturn") is "True" or "true")
+      var breaks = kind == "Editor" || element.Get("AcceptsReturn") is "True" or "true";
+      var wraps = this.IsWpf && kind == "TextBox" && Wraps(element);
+      if (breaks || wraps)
         this.Emit($"{target}.Multiline = true;");
+      if (breaks && this.IsWpf) {
+        this.Emit($"{target}.AcceptsReturn = true;");
+        if (!wraps)
+          this.Emit($"{target}.WordWrap = false;");
+      }
+
       if ((element.Get("IsReadOnly") ?? element.Get("ReadOnly")) is "True" or "true")
         this.Emit($"{target}.ReadOnly = true;");
       if (kind == "PasswordBox")
@@ -409,6 +458,8 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
         }
 
     this.Details(element, kind, type, target);
+    if (this.IsWpf && type == "RichTextBox" && text is null)
+      this.Flow(element, target, width);
     this.Common(element, kind, type, target);
 
     // What a canvas places from its right or bottom edge needs the size it has before it is laid out itself.

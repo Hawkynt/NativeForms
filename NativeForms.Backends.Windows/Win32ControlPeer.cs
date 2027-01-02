@@ -258,6 +258,9 @@ internal abstract partial class Win32ControlPeer : IControlPeer {
     this.ApplyFont();
   }
 
+  /// <summary>The font the widget shows its text in: the one set, otherwise the one of the desktop.</summary>
+  private protected Font EffectiveFont => _font ?? Win32Backend.DefaultUiFont;
+
   /// <inheritdoc/>
   public unsafe void SetColors(Color foreColor, Color backColor) {
     _foreColor = foreColor;
@@ -304,7 +307,7 @@ internal abstract partial class Win32ControlPeer : IControlPeer {
     if (Handle == 0)
       return;
 
-    var hFont = Win32FontCache.Get(_font ?? Win32Backend.DefaultUiFont, Win32FontCache.ScreenDpi);
+    var hFont = Win32FontCache.Get(this.EffectiveFont, Win32FontCache.ScreenDpi);
     if (hFont != 0)
       NativeMethods.SendMessageW(Handle, NativeMethods.WM_SETFONT, hFont, 1);
   }

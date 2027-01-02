@@ -1255,7 +1255,7 @@ strategy (may differ per platform; note exceptions inline).
         inset text), and back when the padding is cleared
         (Win32 style bit; GTK documented no-op), mnemonic rendering (`&x` underline, GTK `_x`
         translation)
-  - [x] Mnemonic activation focuses the next control in tab order
+  - [x] Mnemonic activation focuses the next control in tab order, or `MnemonicTarget` wherever it is (#489, `FocusModelTests`)
   - [x] `Image` + `ImageAlign` + `TextImageRelation`, on every backend and looking the same on each.
         No platform static renders a bitmap and a caption in one widget — Win32's `SS_BITMAP` is
         image-only, GTK swaps in a `GtkImage`, Cocoa in an `NSImageView` — so the image is the label's
@@ -6213,6 +6213,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] the report has each setter, trigger and resource that is not converted once, and what became of the styles
   - [x] a named resource stays one place to edit (#1192): a constant in `AppResources`, which elements and styles refer to, one
         constant to another where a brush takes its colour from a resource; the report has each that is written out as well
+- [x] The texts of WPF (#489), specified in `docs/designer.md` ("WPF texts"), tested by `WpfTextImportTests`:
+  - [x] inlines: one format is the font and colour of a `Label`, several are a read-only `RichTextBox`
+  - [x] `Hyperlink` as a link of a `LinkLabel` with its address; its handler gets the address of the link, a web address without one opens
+  - [x] `FlowDocument` in a `RichTextBox` and the three viewers, as RTF: paragraphs, sections, lists, tables as lines with tab stops
+  - [x] `TextWrapping`, `TextTrimming` and `TextDecorations`
+  - [x] access keys: `AccessText`, and `Label.Target` as `Label.MnemonicTarget`
+  - [x] the report names what a text cannot hold: controls, named parts, links of a document, handlers that differ from link to link
 - [ ] The data bindings of WPF (#484), specified in `docs/designer.md` ("WPF data bindings"), tested by `WpfBindingImportTests`, which
       compiles and runs the converted window:
   - [x] the type of a data context from the markup, the code or `d:DataContext`; paths of any length, each name checked
@@ -6224,6 +6231,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [ ] `ValidationRules`, `IDataErrorInfo`, `INotifyDataErrorInfo` by `ErrorProvider`
   - [ ] rows of a `DataGrid` and a `GridView`; `CollectionViewSource` and the current item of a collection
   - [ ] bindings of menu and bar items, and in styles
+  - [ ] bindings of the parts of a text: the `Text` of a `Run`, the `NavigateUri` of a `Hyperlink`
   - [ ] view models of `CommunityToolkit.Mvvm` with generated properties
 - [x] The code of a view by its `x:Class`, in files of any name and number; other types beside it are compiled or reported
       (#1251), specified in `docs/designer.md` ("Opening WPF, WinUI, MAUI and WebForms views") (`CodeBehindImportTests`).

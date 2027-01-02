@@ -256,7 +256,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
       var rewritten = member;
       if (member is MethodDeclarationSyntax method && view.Events.Any(e => e.Method == name) && method.ParameterList.Parameters.Count == 2 &&
           method.ParameterList.Parameters[1].Type is { } eventType && eventType.ToString().Split('<')[0].EndsWith("EventArgs", StringComparison.Ordinal))
-        rewritten = method.ReplaceNode(eventType, SyntaxFactory.ParseTypeName("EventArgs").WithTriviaFrom(eventType));
+        rewritten = view.Events.Any(e => e.Method == name && e.Event == "LinkClicked") && LinkHandler.Convert(method) is var link && link != method ? link : method.ReplaceNode(eventType, SyntaxFactory.ParseTypeName("EventArgs").WithTriviaFrom(eventType));
       members.Add(new(file, line, name, rewritten.ToString()));
     }
   }

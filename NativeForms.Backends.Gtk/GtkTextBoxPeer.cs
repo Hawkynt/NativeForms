@@ -100,6 +100,9 @@ internal sealed partial class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer, IGt
   private protected override nint FocusWidget => _multiline ? _textView : _widget;
 
   /// <inheritdoc />
+  private protected override nint ColoredWidget => _multiline ? _textView : _widget;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() {
     if (!_multiline)
       return NativeMethods.gtk_entry_new();

@@ -38,8 +38,21 @@ internal abstract class ViewElement(string kind, int line) {
   /// <summary>Whether something around it keeps its place while it is hidden.</summary>
   internal bool KeepsPlace { get; set; }
 
+  /// <summary>Whether it is a text in a box that fills its cell only when it stretches; a label aligns its text itself.</summary>
+  internal bool IsBox { get; set; }
+
+  /// <summary>About the height its text has, when that is known.</summary>
+  internal int? TextHeight { get; set; }
+
   /// <summary>Whether a member is set, without taking note of its value.</summary>
   internal abstract bool Has(string name);
+
+  /// <summary>What is written inside it, a text as a <c>Run</c>; none where that is a binding or resource.</summary>
+  internal virtual IReadOnlyList<ViewElement> Inner => [];
+
+  /// <summary>Notes that <see cref="Inner"/> is converted.</summary>
+  internal virtual void TakeInner() {
+  }
 
   /// <summary>The elements a member has as a property element: <c>&lt;DataGrid.Columns&gt;</c>.</summary>
   internal virtual IReadOnlyList<ViewElement> Parts(string name) => [];
@@ -331,6 +344,18 @@ internal sealed class XamlViewElement : ViewElement {
 
     _read.Add(member);
     return (_parts ??= [])[name] = member.Values.Select(v => new XamlViewElement(_document, (XamlObject)v, _resources, _scope)).ToArray();
+  }
+
+  private XamlMember? InnerMember => _node.Content ?? (_document.Dialect.Find(_node.Type)?.Content is { } name ? _node[name] : null);
+
+  internal override IReadOnlyList<ViewElement> Inner => field ??= this.InnerMember is { } member && !member.Values.Exists(static v => v is XamlObject { Form: XamlForm.Extension })
+    ? member.Values.Select(v => v is XamlObject child ? (ViewElement)new XamlViewElement(_document, child, _resources, _scope) : new AddedElement("Run", v.Position.Line) { Text = ((XamlText)v).Text }).ToArray()
+    : [];
+
+  internal override void TakeInner() {
+    // A binding or resource stays for the report.
+    if (this.Inner.Count > 0)
+      _read.Add(this.InnerMember!);
   }
 
   internal override string? GetIf(string name, Func<string, bool> accept) {

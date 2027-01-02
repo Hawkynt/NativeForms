@@ -220,6 +220,21 @@ internal sealed class WpfStyleImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Given_ResourcesInTexts_Then_ALabelHasTheConstantsAndTheReportThoseInsideABox() {
+    var view = await this.Show("""
+      <StackPanel><TextBlock x:Name="one" FontSize="{StaticResource Big}" Foreground="{StaticResource Ink}"><Bold>All</Bold></TextBlock>
+        <TextBlock x:Name="two" FontSize="{StaticResource Big}" Foreground="{StaticResource Ink}">Some <Run Foreground="{StaticResource Warn}">red</Run></TextBlock></StackPanel>
+      """, """<sys:Double x:Key="Big">16</sys:Double><SolidColorBrush x:Key="Ink" Color="Navy"/><SolidColorBrush x:Key="Warn" Color="Red"/>""");
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(view.Designer, Does.Contain("this.one.Font = new Hawkynt.NativeForms.Drawing.Font(\"Segoe UI\", AppResources.Big, Hawkynt.NativeForms.Drawing.FontStyle.Bold);").And.Contain("this.one.ForeColor = AppResources.Ink;"));
+      Assert.That(view.Designer, Does.Contain("this.two.ForeColor = AppResources.Ink;").And.Contain("this.two.Font = new Hawkynt.NativeForms.Drawing.Font(\"Segoe UI\", 12F, "), "the parts have the size themselves");
+      Assert.That(view.Get<Control>("two"), Is.InstanceOf<RichTextBox>());
+      Assert.That(view.Items.Where(static i => i.Detail.Contains("written out", StringComparison.Ordinal)).Select(static i => (i.Item, i.Outcome)), Is.EquivalentTo(new[] { ("Big", MigrationOutcome.Adjusted), ("Warn", MigrationOutcome.Adjusted) }));
+      Assert.That(view.Attention, Is.Empty);
+    }
+  }
+
+  [Test]
   public async Task Given_TwoResourcesOfOneColour_Then_EachKeepsItsName() {
     var view = await this.Show("""<StackPanel Background="{StaticResource Outer}"><StackPanel x:Name="p" Background="{StaticResource Inner}"/></StackPanel>""",
       """<SolidColorBrush x:Key="Outer" Color="Red"/><SolidColorBrush x:Key="Inner" Color="Red"/>""");

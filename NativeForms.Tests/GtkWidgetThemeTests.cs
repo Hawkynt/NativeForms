@@ -79,6 +79,17 @@ public sealed partial class GtkWidgetThemeTests {
   ];
 
   [Test]
+  public void Given_a_text_box_with_a_colour_of_its_own_Then_it_shows_it_and_loses_it_again() {
+    static TextBox[] Boxes(Form form) => [.. form.Controls.OfType<TextBox>()];
+    var faces = Faces(static form => Array.ForEach(Boxes(form), static b => b.BackColor = Color.FromArgb(200, 220, 240)), static form => Array.ForEach(Boxes(form), static b => b.ResetBackColor()));
+
+    Assert.Multiple(() => {
+      Assert.That(faces[0][2..5], Is.All.EqualTo(Color.FromArgb(200, 220, 240)), "one line, several lines, rich text");
+      Assert.That(faces[1][2..5], Has.None.EqualTo(Color.FromArgb(200, 220, 240)));
+    });
+  }
+
+  [Test]
   public void Given_a_dark_application_theme_Then_every_face_has_its_colour_and_loses_it_with_the_theme() {
     Application.Theme = DarkTheme.Instance;
     var faces = Faces(static _ => { }, static _ => Application.Theme = null, static _ => Application.Theme = DarkTheme.Instance);

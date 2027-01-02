@@ -392,17 +392,20 @@ internal abstract partial class GtkControlPeer : IControlPeer, ISpaceClickPeer, 
   /// <summary>Whether a background colour reaches the widget; a push button keeps its face (#1197).</summary>
   private protected virtual bool ShowsBackColor => true;
 
+  /// <summary>The widget that shows the colours: the one inside where the peer's own only scrolls it.</summary>
+  private protected virtual nint ColoredWidget => _widget;
+
   /// <summary>Pushes the buffered color overrides onto the live widget (empty clears an override).</summary>
   private void ApplyColors() {
     if (_foreColor.IsEmpty)
-      NativeMethods.gtk_widget_override_color(_widget, NativeMethods.GTK_STATE_FLAG_NORMAL, 0);
+      NativeMethods.gtk_widget_override_color(this.ColoredWidget, NativeMethods.GTK_STATE_FLAG_NORMAL, 0);
     else
-      NativeMethods.gtk_widget_override_color(_widget, NativeMethods.GTK_STATE_FLAG_NORMAL, ToRgba(_foreColor));
+      NativeMethods.gtk_widget_override_color(this.ColoredWidget, NativeMethods.GTK_STATE_FLAG_NORMAL, ToRgba(_foreColor));
 
     if (_backColor.IsEmpty || !this.ShowsBackColor)
-      NativeMethods.gtk_widget_override_background_color(_widget, NativeMethods.GTK_STATE_FLAG_NORMAL, 0);
+      NativeMethods.gtk_widget_override_background_color(this.ColoredWidget, NativeMethods.GTK_STATE_FLAG_NORMAL, 0);
     else
-      NativeMethods.gtk_widget_override_background_color(_widget, NativeMethods.GTK_STATE_FLAG_NORMAL, ToRgba(_backColor));
+      NativeMethods.gtk_widget_override_background_color(this.ColoredWidget, NativeMethods.GTK_STATE_FLAG_NORMAL, ToRgba(_backColor));
   }
 
   /// <summary>
