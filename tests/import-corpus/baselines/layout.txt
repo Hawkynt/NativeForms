@@ -1,6 +1,6 @@
 App.cs | Source | NeedsAttention | 1
 App.xaml | Application | NeedsAttention | 1
-MainWindow.cs | Source | NeedsAttention | 1
+MainWindow.cs | Code-behind | Adjusted | 1
 MainWindow.xaml | Window | Adjusted | 1
 MainWindow.xaml | button1 | Mapped | 1
 MainWindow.xaml | button2 | Mapped | 1
