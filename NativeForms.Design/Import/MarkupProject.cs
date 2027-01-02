@@ -96,6 +96,8 @@ internal sealed partial class ProjectConversion {
       Write("WpfCommands.cs", WpfCommands.Types);
     if (code.NeedsWpfThreading)
       Write("WpfThreading.cs", WpfCode.Threading);
+    if (code.NeedsWpfElements)
+      Write(WpfCode.Helper + ".cs", WpfCode.HelperSource(files.Any(static f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) && ViewBindings.FollowsUser(File.ReadAllText(f)))));
     if (constants.Any)
       Write(constants.Name + ".cs", code.Constants());
     if (images.All.Count > 0) {
@@ -281,6 +283,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
       _usesInput.Add(view);
     this.ReadUsings(view, syntax);
     var own = WpfCode.NamesIn(syntax);
+    var (elements, variables) = (new WpfElements(view, this.TypesBeside(syntax)), WpfElements.TypesIn(syntax));
     report.Add(new(file, 1, "Code-behind", MigrationOutcome.Adjusted,
       "Original code retained. Review constructors, imports, inheritance and lifecycle calls in the converted class."));
     if (type is null)
@@ -308,9 +311,9 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
       }
       var rewritten = member;
       if (view.IsWpf) {
-        rewritten = WpfCode.Convert(member, own, out var priorities);
-        if (priorities.Count > 0)
-          report.Add(new(file, line, name, MigrationOutcome.Adjusted, $"The calls to the dispatcher run in their order: DispatcherPriority.{string.Join(", ", priorities)} has no counterpart."));
+        rewritten = WpfCode.Convert(member, own, elements, variables, out var notes);
+        foreach (var note in notes)
+          report.Add(new(file, line, name, MigrationOutcome.Adjusted, note));
       }
       if (rewritten is MethodDeclarationSyntax method && view.Events.Any(e => e.Method == name) && method.ParameterList.Parameters.Count == 2 &&
           method.ParameterList.Parameters[1].Type is { } eventType && eventType.ToString().Split('<')[0].EndsWith("EventArgs", StringComparison.Ordinal))
@@ -380,6 +383,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
         trees.Add(shared);
       var owners = new Dictionary<SyntaxTree, (MarkupView View, bool Designer)>();
       trees.Add(CSharpSyntaxTree.ParseText(WpfCode.Threading, cancellationToken: token));
+      trees.Add(CSharpSyntaxTree.ParseText(WpfCode.HelperSource(false), cancellationToken: token));
       foreach (var view in views) {
         foreach (var designer in new[] { false, true }) {
           var tree = CSharpSyntaxTree.ParseText(designer ? this.Designer(view) : this.Source(view), options, cancellationToken: token);
@@ -483,6 +487,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
     this.NeedsWpfTypes = this.Helpers.Values.Concat(this.Neighbours.Values).Any(static h => h.Contains("System.Windows", StringComparison.Ordinal))
       || views.Exists(static v => v.BindingStatements.Exists(static b => b.Code.Contains("System.Windows.", StringComparison.Ordinal)));
     this.NeedsWpfThreading = this.Helpers.Values.Concat(this.Neighbours.Values).Concat(views.Where(static v => v.IsWpf).Select(this.Source)).Any(WpfCode.UsesThreading);
+    this.NeedsWpfElements = views.Exists(v => v.IsWpf && this.Source(v).Contains(WpfCode.Helper + ".", StringComparison.Ordinal));
     this.NeedsWpfCommands = this.Helpers.Values.Concat(this.Neighbours.Values).Any(WpfCommands.AreUsedIn)
       || views.Exists(v => WpfCommands.AreUsedIn(this.Source(v)) || v.BindingStatements.Exists(static b => WpfCommands.AreUsedIn(b.Code)));
   }
@@ -492,6 +497,9 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
 
   /// <summary>Whether the kept code uses <see cref="WpfCode.Threading"/>.</summary>
   internal bool NeedsWpfThreading { get; private set; }
+
+  /// <summary>Whether the kept code uses <see cref="WpfCode.HelperSource"/>.</summary>
+  internal bool NeedsWpfElements { get; private set; }
 
   /// <summary>Whether the kept code uses <see cref="ViewBindings.WpfTypes"/>.</summary>
   internal bool NeedsWpfTypes { get; private set; }

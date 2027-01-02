@@ -2391,15 +2391,38 @@ The methods, fields and properties of a view's class go into the converted one w
 | `SystemParameters`: the sizes of the screens, `WorkArea`, `HighContrast`, the distance of a drag | `SystemInformation` |
 | `RoutedEventArgs`, `TextChangedEventArgs`, `SelectionChangedEventArgs` and their handlers | `EventArgs`, `EventHandler`; `e.Source` and `e.OriginalSource` are `sender` |
 
+Members of elements have the names of the control the element became. The type of an element comes from the view, from a cast, or from
+the declaration of a variable:
+
+| WPF, in code | becomes |
+|---|---|
+| `Content` of a label, button, check box or radio button, `Header` of a group box, expander, tab or menu item | `Text`, with the access key as a mnemonic; what is no text is written as WPF shows it, by `NativeFormsViews/NativeFormsElements.cs` |
+| `Title`, `Topmost`, `WindowState.Maximized` | `Text`, `TopMost`, `FormWindowState.Maximized` |
+| `IsChecked` of a check box, radio button, toggle button or menu item | `Checked`, compared and converted as the `bool?` was; `CheckState` where a check box has three states |
+| `Visibility` set to or compared with `Visible`, `Hidden`, `Collapsed` | `Visible` |
+| `IsEnabled`, `IsVisible`, `IsFocused`, `IsReadOnly`, `IsExpanded`, `IsThreeState`, `IsCheckable`, `Password`, `DisplayMemberPath`, `SelectedValuePath` | `Enabled`, `Visible`, `Focused`, `ReadOnly`, `Expanded`, `ThreeState`, `CheckOnClick`, `Text`, `DisplayMember`, `ValueMember` |
+| `ItemsSource = list` of a list or combo box | `SetDataSource(list, false)`, which selects nothing |
+| `Background`, `Foreground` set to one of `Brushes`, a `SolidColorBrush` of a colour without transparency, or `null` | `BackColor`, `ForeColor` |
+| `Children` of a panel: `Clear`, `Remove`, `RemoveAt`, `Contains`, `IndexOf`, `Count`, an index, `foreach` | `Controls` |
+| `Children.Add` of a named `StackPanel`; of a `WrapPanel` or `Canvas` | a new row or column of the table, by `NativeFormsElements`; `Controls.Add` |
+| `Canvas.SetLeft`, `SetTop`, `GetLeft`, `GetTop` | `Left`, `Top` |
+| `new TextBlock()`, `Label`, `Button`, `CheckBox`, `RadioButton`, `TextBox`, `PasswordBox`, `ListBox`, `ComboBox`, `MenuItem`, with an initializer or without | the control, as large as its text unless the code sets its size |
+| `SelectionChanged +=` of a list, combo box or tab control; `Loaded`, `ContentRendered`, `Closing`, `Closed` of the window | `SelectedIndexChanged`; `Load`, `Shown`, `FormClosing`, `FormClosed` |
+| the types `TextBlock`, `ToggleButton`, `MenuItem`, `StackPanel`, `UIElement`, `Window` and so on, in casts and declarations | `Label`, `CheckBox`, `ToolStripMenuItem`, `TableLayoutPanel`, `Control`, `Form` |
+
 - **Usings** of the file come along, and with them the global ones of the project and its `Using` items, so `Process`, `CultureInfo` and the project's own types are found; those of WPF and of namespaces that
   are not there go. Where the toolkit has a type of the same name, as `Timer`, an alias names the one the code meant.
 - **Names of the file's own** win: a field called `Dispatcher` stays what it is.
 - **What differs**: an event does not go on to the parents, so `e.Handled = true` is left out. Work for the dispatcher runs in its order,
   and the report names a `DispatcherPriority` other than `Normal` and `Send`. A `FormClosing` that cancels also stops `Application.Exit()`.
   `OpenForms` has a window once it is shown, so `MainWindow` is `null` in the constructor of the first one.
-- **Reported** with the line of the member, which stays in the original file: whatever does not compile then, as other keys of
-  `Keyboard.IsKeyDown`, `Mouse.Capture`, `e.AddedItems`, `Application.Current.Resources`, dependency properties, and the members of
-  elements that have another name here, as `IsChecked`.
+  `Visible` is also false while something around the control is hidden, where `Visibility` only tells its own state. `Hidden` from code
+  leaves no gap in a panel, which the report says.
+- **Not guessed**: an element whose type is not known; a test (`is`, `as`) for a type that shares its control with another one in the view or the
+  file, as `Grid` and `StackPanel`; the content of a button that has more than a text; the colour of a control that follows the theme;
+  a `Visibility` in a variable; `Children.Add` of a `Grid` or `DockPanel`, whose cell the code does not say there; panels made in code.
+- **Reported** with the line of the member, which stays in the original file: whatever does not compile then, as the cases above, other keys of
+  `Keyboard.IsKeyDown`, `Mouse.Capture`, `e.AddedItems`, `Application.Current.Resources` and dependency properties.
 - **Other files** of the project are compiled as they are, with the types of `WpfTypes.cs`, `WpfCommands.cs` and `WpfThreading.cs`.
 
 ### WPF coverage

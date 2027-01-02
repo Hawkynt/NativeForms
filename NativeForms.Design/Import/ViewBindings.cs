@@ -131,6 +131,9 @@ internal sealed partial class ViewBindings(string root, XamlResources resources)
     {{string.Concat(this.Shared.Select(static f => $"  internal static readonly {f.Type} {f.Name} = {f.Value};\n"))}}}
     """;
 
+  /// <summary>Whether code lets WPF write numbers and dates as the user has them.</summary>
+  internal static bool FollowsUser(string code) => code.Contains("LanguageProperty.OverrideMetadata", StringComparison.Ordinal);
+
   /// <summary>Gives each view the statements for its bindings, and the report what there is to do by hand.</summary>
   /// <param name="views">The views.</param>
   /// <param name="files">The project's C# files.</param>
@@ -140,7 +143,7 @@ internal sealed partial class ViewBindings(string root, XamlResources resources)
       return;
 
     var texts = files.Select(f => File.ReadAllText(Path.Combine(root, f))).ToArray();
-    _followsUser = Array.Exists(texts, static t => t.Contains("LanguageProperty.OverrideMetadata", StringComparison.Ordinal));
+    _followsUser = Array.Exists(texts, FollowsUser);
     var trees = texts.Append(ViewCode.Imports).Append(WpfTypes).Append(WpfCommands.Types).Select(t => CSharpSyntaxTree.ParseText(t, cancellationToken: token)).ToArray();
     _compilation = CSharpCompilation.Create("ViewBindings", trees, [.. WinFormsConverter.Platform.Value, MetadataReference.CreateFromFile(typeof(Control).Assembly.Location)], new(OutputKind.DynamicallyLinkedLibrary));
     this.ReadAssignments(trees, token);

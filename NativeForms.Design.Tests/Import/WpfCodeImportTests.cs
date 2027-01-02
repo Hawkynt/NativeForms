@@ -1,58 +1,10 @@
-using System.Runtime.Loader;
 using Hawkynt.NativeForms.Tests.Fakes;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 
 namespace Hawkynt.NativeForms.Design.Tests;
 
 /// <summary>#491: the code of a WPF view with the names of the toolkit, imported, compiled and run.</summary>
 [TestFixture]
-internal sealed class WpfCodeImportTests : ImportFixture {
-  private const string Wpf = """xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" """;
-  private const string Constructor = "public MainWindow() { InitializeComponent(); } ";
-
-  private string Hand => this.Read("NativeFormsViews/MainWindow.cs");
-  private MigrationItem[] _items = [];
-
-  /// <summary>What was not taken of the code.</summary>
-  private string[] Lost => [.. _items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention && i.File.EndsWith(".cs", StringComparison.Ordinal)).Select(static i => $"{i.Line} {i.Item}: {i.Detail}")];
-
-  /// <summary>Imports a window with a button "go" and a text "text", and compiles everything; the code starts in line 2.</summary>
-  private async Task<byte[]> Convert(string code, string usings = "", string project = "") {
-    this.Write("Store.csproj", $"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF>{project}</PropertyGroup></Project>");
-    this.Write("MainWindow.xaml", $"<Window {Wpf} x:Class=\"Store.MainWindow\" Width=\"400\" Height=\"300\"><StackPanel><Button x:Name=\"go\" Content=\"Go\" Click=\"Go_Click\"/><TextBlock x:Name=\"text\"/></StackPanel></Window>");
-    this.Write("MainWindow.xaml.cs", $"using System; using System.Windows; using System.Windows.Controls; using System.Windows.Input; using System.Windows.Threading; {usings} namespace Store; public partial class MainWindow : Window {{\n{Constructor}{code} }}");
-    var result = await this.Import();
-    _items = [.. result.Report.Items];
-    var compiled = System.Xml.Linq.XElement.Parse(this.Read("Store.csproj")).Descendants("Compile").Select(c => this.Read(((string)c.Attribute("Include")!).Replace('\\', Path.DirectorySeparatorChar))).Where(static t => !t.Contains("BackendRegistry", StringComparison.Ordinal));
-    using var image = new MemoryStream();
-    var implicits = ViewCode.Imports + (project.Contains("ImplicitUsings", StringComparison.Ordinal) ? string.Concat(ViewCode.LaterUsings.Select(static n => $" global using {n};")) : "");
-    var emitted = CSharpCompilation.Create("Store" + Guid.NewGuid().ToString("N"), compiled.Append(implicits).Select(static t => CSharpSyntaxTree.ParseText(t)),
-      [.. WinFormsConverter.Platform.Value, MetadataReference.CreateFromFile(typeof(Control).Assembly.Location)], new(OutputKind.DynamicallyLinkedLibrary)).Emit(image);
-    Assert.That(emitted.Diagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error), Is.Empty, this.Hand);
-    return image.ToArray();
-  }
-
-  private sealed record Running(Form Form, HeadlessBackend Backend) {
-    internal string Text => this.Form.Controls.Find("text", true).Single().Text;
-    internal void Go() => ((Button)this.Form.Controls.Find("go", true).Single()).PerformClick();
-  }
-
-  /// <summary>Shows the converted window on a screen nobody sees, and does <paramref name="what"/> while the application runs.</summary>
-  private async Task Show(string code, Action<Running> what, string usings = "", HeadlessBackend? backend = null) {
-    var image = await this.Convert(code, usings);
-    Assert.That(this.Lost, Is.Empty, this.Hand);
-    var form = (Form)Activator.CreateInstance(new AssemblyLoadContext(null).LoadFromStream(new MemoryStream(image)).GetType("Store.MainWindow")!)!;
-    backend ??= new();
-    var isDone = false;
-    backend.RunAction = () => {
-      what(new(form, backend));
-      isDone = true;
-    };
-    Application.Run(form, backend);
-    Assert.That(isDone);
-  }
-
+internal sealed class WpfCodeImportTests : WpfCodeFixture {
   // --- usings ---
 
   [Test]
@@ -99,7 +51,7 @@ internal sealed class WpfCodeImportTests : ImportFixture {
   [TestCase("Application.Current.Shutdown();", "Application.Exit();")]
   [TestCase("if (e != null) System.Windows.Application.Current.Shutdown(3);", "{ System.Environment.ExitCode = 3; Application.Exit(); }")]
   [TestCase("var main = (MainWindow)Application.Current.MainWindow;", "(MainWindow)System.Linq.Enumerable.FirstOrDefault(Application.OpenForms)")]
-  [TestCase("foreach (Window w in Application.Current.Windows) { }", null)]
+  [TestCase("foreach (Window w in Application.Current.Windows) w.Close();", "foreach (Form w in Application.OpenForms) w.Close();")]
   [TestCase("foreach (var w in Application.Current.Windows) w.Close();", "in Application.OpenForms")]
   [TestCase("System.Windows.Clipboard.SetText(\"a\");", "Clipboard.SetText(\"a\");")]
   [TestCase("text.Text = SystemParameters.PrimaryScreenWidth + \" \" + SystemParameters.HighContrast;", "SystemInformation.PrimaryMonitorSize.Width + \" \" + SystemInformation.HighContrast")]

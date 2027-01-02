@@ -17,6 +17,9 @@ internal sealed partial class ViewCode {
   /// <summary>The views a part of whose class says that it is an <c>INotifyPropertyChanged</c>.</summary>
   private readonly HashSet<MarkupView> _notifying = [];
 
+  /// <summary>The names of the types of the project.</summary>
+  private readonly HashSet<string> _declared = new(StringComparer.Ordinal);
+
   /// <summary>Where the classes of the views are in their files.</summary>
   private readonly Dictionary<string, List<TextSpan>> _taken = new(ProjectImporter.Paths);
 
@@ -40,6 +43,7 @@ internal sealed partial class ViewCode {
         continue;
       var unit = CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, file))).GetCompilationUnitRoot();
       _global.UnionWith(UsingsIn(unit, onlyGlobal: true));
+      _declared.UnionWith(unit.DescendantNodes().OfType<BaseTypeDeclarationSyntax>().Select(static t => t.Identifier.ValueText));
       foreach (var group in unit.DescendantNodes().OfType<ClassDeclarationSyntax>().GroupBy(FullName))
         if (byClass.TryGetValue(group.Key, out var view) && !ProjectImporter.Paths.Equals(view.Path + ".cs", file)) {
           _files[view].Add(file);
@@ -47,6 +51,17 @@ internal sealed partial class ViewCode {
           this.NoteNotifier(view, [.. group]);
         }
     }
+  }
+
+  /// <summary>The types a file means by a name WPF has too: those of the project, and those of other namespaces it uses.</summary>
+  private HashSet<string> TypesBeside(CompilationUnitSyntax unit) {
+    var result = new HashSet<string>(_declared, StringComparer.Ordinal);
+    foreach (var used in unit.DescendantNodes().OfType<UsingDirectiveSyntax>())
+      if (used.Alias is { Name.Identifier.ValueText: var alias })
+        result.Add(alias);
+      else if (used.Name?.ToString() switch { "System.Drawing" => "Image", "System.Globalization" => "Calendar", _ => null } is { } name)
+        result.Add(name);
+    return result;
   }
 
   private static bool IsGenerated(string file)

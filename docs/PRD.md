@@ -6260,7 +6260,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] the usings of the file; message boxes, file dialogs, the result of a dialog, `Application.Current`, the clipboard
   - [x] `Dispatcher` and `DispatcherTimer`; the state of keyboard and mouse; `SystemParameters`; the arguments of routed events
   - [x] what does not compile is reported with file and line
-  - [ ] members of elements with another name here: `IsChecked`, `Content`, `Visibility`, `Children`
+  - [x] members of elements with another name here: `Content`, `Header`, `IsChecked`, `Visibility`, `IsEnabled`, `ItemsSource`, colours,
+        `Children`; elements made in code; the events of lists and of the window (`WpfElementCodeTests`)
+  - [ ] the cells of a `Grid` or `DockPanel` from code, panels and item containers made in code, `FontSize` and `FontWeight`
   - [ ] dependency properties as properties with change events
   - [ ] the class of the application: `Startup`, `Exit`, unhandled exceptions
 - [x] The code of a view by its `x:Class`, in files of any name and number; other types beside it are compiled or reported
