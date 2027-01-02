@@ -22,6 +22,12 @@ internal sealed partial class MarkupView {
       return;
 
     var around = _colours.GetValueOrDefault(parent);
+    if (type == "ShapeBox") {
+      // It has no text and shows what is behind it.
+      _colours[target] = around;
+      return;
+    }
+
     var field = type is "TextBox" or "ComboBox" or "ListBox" or "ListView" or "DataGridView" or "TreeView" or "MonthCalendar" or "DateTimePicker";
     var surface = field || element.IsBox ? "FieldBackground" : "ControlBackground";
     var isButton = type == "Button";

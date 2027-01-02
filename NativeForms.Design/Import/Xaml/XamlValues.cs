@@ -63,7 +63,7 @@ internal static class XamlValues {
       "FontFamily" => FontFamily(text),
       "Point" => Point(text),
       "Rect" => Rect(text),
-      "Geometry" or "PathFigureCollection" => XamlGeometry.Parse(text),
+      "Geometry" or "PathFigureCollection" => Drawing.PathGeometry.Parse(text),
       "Duration" => Duration(text),
       "KeyTime" => KeyTime(text),
       "TimeSpan" => Time(text),

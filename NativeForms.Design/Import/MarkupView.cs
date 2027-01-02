@@ -353,6 +353,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       this.GroupOverlappingLabels(children);
     var horizontal = kind == "HorizontalStackLayout" || type == "FlowLayoutPanel" && (element.Get("Orientation") ?? (kind is "WrapPanel" or "ToolBarTray" && this.Arranges ? "Horizontal" : null)) == "Horizontal";
     var nested = type is "Panel" or "GroupBox" or "FlowLayoutPanel" or "TableLayoutPanel" or "Expander" or "Viewbox";
+    var drawn = type == "ShapeBox" ? this.Shape(element, target, container) : null;
     int width, height;
     if (this.Arranges)
       (width, height) = this.Arrange(element, target, type, nested, parent ?? "", container, caption, availableWidth, availableHeight, index, room);
@@ -373,6 +374,8 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       this.Emit($"{target}.Location = new Point({x}, {y});");
       this.Emit($"{target}.Size = new Size({this.Length(element, width, "Width", "WidthRequest")}, {this.Length(element, height, "Height", "HeightRequest")});");
     }
+    foreach (var statement in drawn ?? [])
+      this.Emit(statement);
     if (type is "Label" or "LinkLabel") {
       var horizontalText = (element.Get("HorizontalTextAlignment") ?? element.Get("TextAlignment") ?? element.Get("HorizontalAlignment")) switch {
         "Center" => "Center", "Right" or "End" => "Right", _ => "Left",

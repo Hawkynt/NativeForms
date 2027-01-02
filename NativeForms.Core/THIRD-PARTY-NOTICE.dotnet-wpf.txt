@@ -9,6 +9,12 @@ command looks for who answers it, which key or click starts one, and the names, 
 application is idle and the keys the controls keep for themselves are additions of this repository.
 https://github.com/dotnet/wpf/tree/main/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Input/Command
 
+Drawing/PathGeometry.cs is a port of the path mini-language of dotnet/wpf, AbbreviatedGeometryParser. Controls/ShapeBox.cs and
+Drawing/GradientFill.cs follow its Shape, Rectangle and Ellipse, and its gradient brushes: how large a shape is, how it is stretched, where
+its outline lies, and how the places of a gradient map to a shape. The drawing itself is an addition of this repository.
+https://github.com/dotnet/wpf/blob/aaa63f8ee493324e5495052850640d2c0fd65302/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/ParsersCommon.cs
+https://github.com/dotnet/wpf/tree/4aff730d0aed8d28668f591ca85dd6289b5f23f1/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Shapes
+
 The MIT License (MIT)
 
 Copyright (c) .NET Foundation and Contributors

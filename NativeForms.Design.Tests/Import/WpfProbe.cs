@@ -48,6 +48,12 @@ internal static class WpfProbe {
       "Style" => ["{StaticResource {x:Type Button}}"],
       "ICommand" => ["Copy", "{Binding Go}"],
       "InputGesture" => ["Ctrl+G"],
+      "DoubleCollection" => ["2 1"],
+      "PointCollection" => ["0,0 9,9"],
+      "Geometry" => ["M0,0 L9,9"],
+      "Point" or "Size" => ["3,4"],
+      "Rect" => ["1,2,3,4"],
+      "Color" => ["Red"],
       "UIElement" or "IInputElement" => ["{Binding ElementName=Go}", "{Binding Go}"],
       "GridLength" or "DataGridLength" => ["2*"],
       _ => ["{Binding Go}"],
@@ -82,14 +88,21 @@ internal static class WpfProbe {
       "ContextMenu" => ("<Button><Button.ContextMenu>", "</Button.ContextMenu></Button>"),
       "GridView" => ("<ListView><ListView.View>", "</ListView.View></ListView>"), "GridViewColumn" => ("<ListView><ListView.View><GridView>", "</GridView></ListView.View></ListView>"),
       _ when type.StartsWith("DataGrid", StringComparison.Ordinal) && type.EndsWith("Column", StringComparison.Ordinal) => ("<DataGrid><DataGrid.Columns>", "</DataGrid.Columns></DataGrid>"),
+      "LinearGradientBrush" or "RadialGradientBrush" => ("<Rectangle><Rectangle.Fill>", "</Rectangle.Fill></Rectangle>"),
+      "GradientStop" => ("<Rectangle><Rectangle.Fill><LinearGradientBrush>", "</LinearGradientBrush></Rectangle.Fill></Rectangle>"),
+      "PathFigure" => ("<Path><Path.Data><PathGeometry>", "</PathGeometry></Path.Data></Path>"),
+      _ when type.EndsWith("Segment", StringComparison.Ordinal) => ("<Path><Path.Data><PathGeometry><PathFigure>", "</PathFigure></PathGeometry></Path.Data></Path>"),
+      _ when type.EndsWith("Geometry", StringComparison.Ordinal) || type == "GeometryGroup" => ("<Path><Path.Data>", "</Path.Data></Path>"),
       "Run" or "Bold" or "Italic" or "Underline" or "Span" or "Hyperlink" or "LineBreak" => ("<TextBlock>", "</TextBlock>"),
       _ => ("", ""),
     };
     var text = new StringBuilder($"<Window {Space}>\n<Canvas>\n");
     // An item without a text is only reported as a whole.
-    var content = type is "ListBoxItem" or "ListViewItem" or "ComboBoxItem" or "StatusBarItem" ? "Content=\"x\" " : "";
+    var content = type is "ListBoxItem" or "ListViewItem" or "ComboBoxItem" or "StatusBarItem" ? "Content=\"x\" "
+      // And there is nothing to round without a rectangle.
+      : type == "RectangleGeometry" ? "Rect=\"1,2,3,4\" " : "";
     foreach (var use in uses)
-      text.Append($"{before}<{type} {(use.Name == "Content" ? "" : content)}{Written(use)}/>{after}\n");
+      text.Append($"{before}<{type} {(use.Name is "Content" or "Rect" ? "" : content)}{Written(use)}/>{after}\n");
     text.Append("</Canvas>\n</Window>");
     foreach (var item in Report(text.ToString(), folder))
       if (item.Line >= 3 && item.Line - 3 < uses.Count && Left(item, uses[item.Line - 3]))

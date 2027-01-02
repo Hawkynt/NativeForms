@@ -100,6 +100,13 @@ internal sealed class AllocationBudgetTests {
   }
 
   [Test]
+  public void ShapeBox_construction_stays_within_the_owner_drawn_budget() {
+    var perControl = PerInstance(static () => new ShapeBox());
+
+    Assert.That(perControl, Is.LessThan(768), $"~{perControl:F0} bytes/control");
+  }
+
+  [Test]
   public void TableLayoutSplitter_construction_stays_within_the_owner_drawn_budget() {
     var perControl = PerInstance(static () => new TableLayoutSplitter());
 

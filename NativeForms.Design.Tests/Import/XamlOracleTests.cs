@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Globalization;
 using System.Text;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Design.Tests;
 
@@ -68,6 +69,8 @@ internal sealed class XamlOracleTests {
 
   private static string P(XamlPoint p) => $"{N(p.X)},{N(p.Y)}";
 
+  private static string P(PathPoint p) => $"{N(p.X)},{N(p.Y)}";
+
   private static string Value(object? value) => value switch {
     null => "throws",
     XamlThickness t => $"{N(t.Left)} {N(t.Top)} {N(t.Right)} {N(t.Bottom)}",
@@ -82,21 +85,21 @@ internal sealed class XamlOracleTests {
     XamlKeyTime k => k.Time?.ToString("c", CultureInfo.InvariantCulture) ?? (k.Percent is { } percent ? N(percent) + "%" : k.Paced ? "Paced" : "Uniform"),
     TimeSpan t => t.ToString("c", CultureInfo.InvariantCulture),
     XamlEnum e => string.Join(", ", e.Values),
-    XamlGeometry g => Path_(g),
+    PathGeometry g => Path_(g),
     double d => N(d),
     _ => value.ToString()!,
   };
 
-  private static string Path_(XamlGeometry geometry) {
+  private static string Path_(PathGeometry geometry) {
     var text = new StringBuilder(geometry.NonZero ? "Nonzero" : "EvenOdd");
     foreach (var figure in geometry.Figures) {
       text.Append(" M").Append(P(figure.Start));
       foreach (var s in figure.Segments)
         text.Append(s switch {
-          XamlLine l => " L" + P(l.End),
-          XamlCubic c => $" C{P(c.Control1)} {P(c.Control2)} {P(c.End)}",
-          XamlQuadratic q => $" Q{P(q.Control)} {P(q.End)}",
-          XamlArc a => $" A{N(a.RadiusX)},{N(a.RadiusY)} {N(a.Rotation)} {(a.Large ? 1 : 0)} {(a.Clockwise ? 1 : 0)} {P(a.End)}",
+          PathLine l => " L" + P(l.End),
+          PathCubic c => $" C{P(c.Control1)} {P(c.Control2)} {P(c.End)}",
+          PathQuadratic q => $" Q{P(q.Control)} {P(q.End)}",
+          PathArc a => $" A{N(a.RadiusX)},{N(a.RadiusY)} {N(a.Rotation)} {(a.Large ? 1 : 0)} {(a.Clockwise ? 1 : 0)} {P(a.End)}",
           _ => throw new InvalidOperationException(),
         });
       if (figure.Closed)

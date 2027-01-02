@@ -27,6 +27,20 @@ internal sealed class DesignValueConverterTests {
     => Assert.That(Convert(code, target), Is.EqualTo(expected));
 
   [Test]
+  public void Given_NumbersAndGradients_When_Converted_Then_TheValues() {
+    var linear = (Drawing.LinearGradientFill)Convert("new Hawkynt.NativeForms.Drawing.LinearGradientFill(new PointF(0F, 0.5F), new PointF(1F, 2F), new Hawkynt.NativeForms.Drawing.GradientStop(Color.Red, 0.25F)) { Spread = Hawkynt.NativeForms.Drawing.GradientSpread.Repeat }", typeof(Drawing.GradientFill))!;
+    var radial = (Drawing.RadialGradientFill)Convert("new RadialGradientFill(new PointF(0F, 0F), new PointF(1F, 1F), 0.5F, 2)", typeof(Drawing.GradientFill))!;
+
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(Convert("new float[] { 4F, 2, 0.5F }", typeof(float[])), Is.EqualTo(new[] { 4f, 2f, 0.5f }));
+      Assert.That((linear.Start, linear.End, linear.Spread, linear.Stops.Single().Offset, linear.Stops[0].Color.ToArgb()), Is.EqualTo((new PointF(0, 0.5f), new PointF(1, 2), Drawing.GradientSpread.Repeat, 0.25f, Color.Red.ToArgb())));
+      Assert.That((radial.Origin, radial.RadiusX, radial.RadiusY, radial.Stops.Count, radial.Spread), Is.EqualTo((new PointF(1, 1), 0.5f, 2f, 0, Drawing.GradientSpread.Pad)));
+      Assert.That(Refuses("new LinearGradientFill(new PointF(0F, 0F), 1F)", typeof(Drawing.GradientFill)), Is.True);
+      Assert.That((DesignPropertyText.Format(new[] { 4f, 0.5f }), DesignPropertyText.Format(linear)), Is.EqualTo(("4, 0.5", "LinearGradientFill, 1 stops")));
+    }
+  }
+
+  [Test]
   public void Given_EnumMember_When_Converted_Then_TheMember()
     => Assert.That(Convert("DockStyle.Fill", typeof(DockStyle)), Is.EqualTo(DockStyle.Fill));
 

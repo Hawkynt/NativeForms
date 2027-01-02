@@ -109,6 +109,9 @@ public static class DesignValueConverter {
       case ObjectCreationExpressionSyntax creation when DesignValue.LastIdentifier(creation.Type) == "DataGridViewCellStyle":
         return CellStyle(creation.Initializer);
 
+      case ObjectCreationExpressionSyntax { ArgumentList: { } parts } gradient when DesignValue.LastIdentifier(gradient.Type) is "LinearGradientFill" or "RadialGradientFill":
+        return Gradient(DesignValue.LastIdentifier(gradient.Type), parts.Arguments, gradient.Initializer);
+
       case ObjectCreationExpressionSyntax { ArgumentList: { } list } creation:
         return Construct(DesignValue.LastIdentifier(creation.Type), list.Arguments);
 
@@ -116,6 +119,9 @@ public static class DesignValueConverter {
         return strings.Expressions.Select(static e => e is LiteralExpressionSyntax { Token.Value: string text } ? text : null).ToArray() is var lines && !lines.Contains(null)
             ? lines
             : null;
+
+      case ArrayCreationExpressionSyntax { Initializer: { } numbers } when expected == typeof(float[]):
+        return numbers.Expressions.Select(static e => Single(e)).ToArray();
 
       default:
         return null;
@@ -170,6 +176,26 @@ public static class DesignValueConverter {
       ("LinkArea", 2) => new LinkArea(a[0], a[1]),
       _ => null,
     };
+  }
+
+  private static float Single(ExpressionSyntax expression)
+    => Convert.ToSingle(Evaluate(expression, typeof(float)) ?? throw new FormatException(), CultureInfo.InvariantCulture);
+
+  /// <summary>Builds a gradient from its places, for a radial one its radii, and its stops.</summary>
+  private static Drawing.GradientFill? Gradient(string type, SeparatedSyntaxList<ArgumentSyntax> arguments, InitializerExpressionSyntax? initializer) {
+    var isLinear = type == "LinearGradientFill";
+    var head = isLinear ? 2 : 4;
+    if (arguments.Count < head || Evaluate(arguments[0].Expression, typeof(PointF)) is not PointF first || Evaluate(arguments[1].Expression, typeof(PointF)) is not PointF second)
+      return null;
+
+    var stops = new Drawing.GradientStop[arguments.Count - head];
+    for (var i = 0; i < stops.Length; ++i)
+      stops[i] = arguments[head + i].Expression is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var color, var offset] } && Evaluate(color.Expression, typeof(Color)) is Color own
+        ? new(own, Single(offset.Expression)) : throw new FormatException();
+
+    var spread = initializer?.Expressions is [AssignmentExpressionSyntax { Right: var how }] && Evaluate(how, typeof(Drawing.GradientSpread)) is Drawing.GradientSpread set ? set : default;
+    return isLinear ? new Drawing.LinearGradientFill(first, second, stops) { Spread = spread }
+      : new Drawing.RadialGradientFill(first, second, Single(arguments[2].Expression), Single(arguments[3].Expression), stops) { Spread = spread };
   }
 
   /// <summary>Builds a cell style from its object initializer, member by member.</summary>

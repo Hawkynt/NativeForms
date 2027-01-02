@@ -97,7 +97,7 @@ internal sealed partial class MarkupView {
     var holds = nested && type != "Expander";
     var fit = type == "PictureBox" && this.PictureOf(element, "Source")?.Image is { } image
       ? Fit(element, image, RoomOf(element, true, room.Wide ? double.PositiveInfinity : availableWidth), RoomOf(element, false, room.High ? double.PositiveInfinity : availableHeight)) : ((double Width, double Height)?)null;
-    var width = Math.Clamp(element.Number("Width", wantsWidth && !holds ? fit is { } wide ? (int)Math.Round(wide.Width) : type == "TableLayoutSplitter" ? _splitterThickness : Math.Max(100, (caption?.Length ?? 0) * 7 + 24) : availableWidth), 1, 32000);
+    var width = Math.Clamp(element.Number("Width", wantsWidth && !holds ? fit is { } wide ? (int)Math.Round(wide.Width) : type == "ShapeBox" && element.Natural is { } shape ? (int)shape.Width : type == "TableLayoutSplitter" ? _splitterThickness : Math.Max(100, (caption?.Length ?? 0) * 7 + 24) : availableWidth), 1, 32000);
     if (element.IsBox)
       element.TextHeight = this.TextOf(element)!.Height(width, element.Number("FontSize", 12), Wraps(element));
     var height = Math.Clamp(element.Number("Height", wantsHeight && !holds ? fit is { } high ? (int)Math.Round(high.Height) : NaturalHeight(element) : availableHeight), 1, 32000);
@@ -140,7 +140,7 @@ internal sealed partial class MarkupView {
         this.Emit($"{target}.Anchor = {Anchors(x != left ? ["Right"] : ["Left"], y != top ? ["Bottom"] : ["Top"])};");
     } else if (container == "Panel")
       y = index * 36;
-    this.Emit($"{target}.Location = new Point({(x == int.MinValue ? 0 : x)}, {(y == int.MinValue ? 0 : y)});");
+    this.Emit($"{target}.Location = new Point({(x == int.MinValue ? 0 : x) + element.Offset.X}, {(y == int.MinValue ? 0 : y) + element.Offset.Y});");
     this.Emit($"{target}.Size = new Size({this.Length(element, width, "Width")}, {this.Length(element, height, "Height")});");
     if (minWidth > 0 || minHeight > 0)
       this.Emit($"{target}.MinimumSize = new Size({this.Length(element, minWidth, "MinWidth", "Width")}, {this.Length(element, minHeight, "MinHeight", "Height")});");
