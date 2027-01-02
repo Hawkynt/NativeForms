@@ -6226,6 +6226,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [ ] `ValidationRules`, `IDataErrorInfo`, `INotifyDataErrorInfo` by `ErrorProvider`
   - [ ] rows of a `DataGrid` and a `GridView`; `CollectionViewSource` and the current item of a collection
   - [ ] bindings of menu and bar items, and in styles
+  - [ ] bindings of the parts of a text: the `Text` of a `Run`, the `NavigateUri` of a `Hyperlink`
   - [ ] view models of `CommunityToolkit.Mvvm` with generated properties
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.

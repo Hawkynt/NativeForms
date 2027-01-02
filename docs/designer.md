@@ -2186,6 +2186,8 @@ A `TextBlock` and a `FlowDocument` have parts with formats of their own (#489). 
 
 - **Formats**: weight, style, size and family of the font, `Foreground`, `Background`, `Underline` and `Strikethrough`, handed on to the parts inside.
   One that is bound or follows the theme is reported.
+- **Bindings**: those of the element itself are converted ([WPF data bindings](#wpf-data-bindings)), also where it became a `LinkLabel` or a
+  `RichTextBox`. One of a part, such as the `Text` of a `Run` or the `NavigateUri` of a link, is reported (#484).
 - **Links**: `NavigateUri` is the link's `LinkData`. A handler of `RequestNavigate` or `Click` becomes one of `LinkClicked`, in which `e.Uri` is the
   address of the link and `e.Handled` goes. A label has one event for all of its links, so handlers that differ are reported. A web or
   mail address without a handler opens in the browser; in a WPF window nothing would happen. A page is reported (#490).

@@ -334,4 +334,23 @@ internal sealed class WpfBindingImportTests : ImportFixture {
     Assert.That(view.Attention, Has.Length.EqualTo(1));
     Assert.That(view.Attention[0], Does.EndWith("has no property Name. WPF takes that of the current item of the collection: bind to the item that is selected."));
   }
+
+  [Test]
+  public async Task Given_TextsOfSeveralParts_Then_TheirOwnBindingsWorkAndThoseOfAPartAreReported() {
+    var view = await this.Show("""
+      <StackPanel><TextBlock x:Name="box" IsEnabled="{Binding IsBusy}">See <Hyperlink NavigateUri="https://example.org">docs</Hyperlink></TextBlock>
+        <TextBlock x:Name="note" IsEnabled="{Binding IsBusy}">One <Bold>two</Bold></TextBlock>
+        <TextBlock x:Name="part">Name: <Run Text="{Binding Title}"/></TextBlock>
+        <TextBlock x:Name="link"><Hyperlink NavigateUri="{Binding Title}">there</Hyperlink></TextBlock></StackPanel>
+      """);
+    using (Assert.EnterMultipleScope()) {
+      Assert.That(view.Designer, Does.Contain("this.box.BindPath<LinkLabel, ").And.Contain("this.note.BindPath<RichTextBox, "));
+      Assert.That(view.Attention, Has.Length.EqualTo(2));
+      Assert.That(view.Attention.Select(static a => a[..a.IndexOf(':')]), Is.EquivalentTo(new[] { "4 Text", "5 NavigateUri" }));
+      Assert.That(view.Attention, Has.All.Contains("{Binding Title}"));
+      Assert.That((view.Find<LinkLabel>("box").Enabled, view.Find<RichTextBox>("note").Enabled), Is.EqualTo((false, false)));
+      view.Set("IsBusy", true);
+      Assert.That((view.Find<LinkLabel>("box").Enabled, view.Find<RichTextBox>("note").Enabled), Is.EqualTo((true, true)));
+    }
+  }
 }
