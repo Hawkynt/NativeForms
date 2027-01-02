@@ -83,7 +83,7 @@ public sealed class LineRenderer : ChartRenderer {
       if (run.Length < 2)
         continue;
 
-      if (shadow && series.ShadowOffset != 0) {
+      if (shadow && series.ShadowOffset != 0 && context.Scene is null) {
         var offset = Math.Sign(series.ShadowOffset) * context.Scale(Math.Abs(series.ShadowOffset));
         if (smooth && run.Length > 2)
           Curve(graphics, run, series.OptionsOrDefault.LineTension, series.ShadowColor, width, series.Dash, offset);

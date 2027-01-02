@@ -455,6 +455,8 @@ internal static class InterfaceDefaults {
 
   internal static void IGroupBoxPeer_SetFrameTop(IGroupBoxPeer @this, int pixels) { }
 
+  internal static bool IGroupBoxPeer_DrawsFrame(IGroupBoxPeer @this) => true;
+
   internal static void IListBoxPeer_SetTopIndex(IListBoxPeer @this, int index)
       => @this.ScrollIntoView(index);
 

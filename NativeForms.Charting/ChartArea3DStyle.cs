@@ -14,8 +14,7 @@ public enum ChartLightStyle {
 
 /// <summary>
 /// The 3-D settings of a chart area (<see cref="ChartArea.Area3DStyle"/>), with the names, ranges and defaults of
-/// DataVisualization. A value outside its range takes the nearest end of it. Areas are drawn flat so far, whatever
-/// the settings say (#1096).
+/// DataVisualization. A value outside its range takes the nearest end of it.
 /// </summary>
 public sealed class ChartArea3DStyle : ChartElement {
   /// <summary>The defaults, for an area to take over.</summary>

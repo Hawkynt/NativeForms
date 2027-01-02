@@ -129,7 +129,7 @@ public partial class Chart {
 
   /// <summary>How thick the scroll bar of an axis is on one of its two sides of the labels.</summary>
   private int BarRoom(ChartAxis axis, bool inside)
-    => axis.Layout is { Zoomed: true, Shown: true } && axis.ScrollBar is { Enabled: true } bar && bar.IsPositionedInside == inside ? this.Scale((int)Math.Round(bar.Size)) : 0;
+    => axis.Parent is not ChartArea { Style3D.Enable3D: true } && axis.Layout is { Zoomed: true, Shown: true } && axis.ScrollBar is { Enabled: true } bar && bar.IsPositionedInside == inside ? this.Scale((int)Math.Round(bar.Size)) : 0;
 
   /// <summary>Takes the room of the scroll bars beyond the labels from an area.</summary>
   private Rectangle WithoutBars(Rectangle bounds, ChartArea area) {
@@ -298,7 +298,7 @@ public partial class Chart {
     }
 
     foreach (var area in this.ShownAreas()) {
-      if (!area.Visible || area.X is null && area.Y is null || area.Context is not { UsesAxes: true } context || !context.PlotArea.Contains(location))
+      if (!area.Visible || area.X is null && area.Y is null || area.Context is not { UsesAxes: true, Scene: null } context || !context.PlotArea.Contains(location))
         continue;
 
       var state = this.View;

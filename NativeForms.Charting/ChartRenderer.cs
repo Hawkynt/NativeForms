@@ -148,6 +148,12 @@ public abstract class ChartRenderer {
     });
   }
 
+  /// <summary>Whether what it draws without axes is laid down in a 3-D area; the others stay flat.</summary>
+  internal virtual bool LiesDown => false;
+
+  /// <summary>Whether the series share one place in the depth of a 3-D area, as stacked ones do, instead of standing behind each other.</summary>
+  internal virtual bool SharesDepth(ChartRenderContext context) => false;
+
   /// <summary>
   /// The point of the series of <paramref name="context"/> under <paramref name="location"/>, or
   /// <see langword="null"/>. The default tests the hit boxes <see cref="Layout"/> stored, the topmost series first.
@@ -179,6 +185,17 @@ public abstract class ChartRenderer {
   /// <see cref="Color.Empty"/>. Allocation-free: the vertices of the polygon shapes live on the stack.
   /// </summary>
   protected internal static void DrawMarker(IGraphics graphics, Point center, ChartMarkerStyle style, int size, Color color, Color border, int borderWidth = 1) {
+    if (graphics is not IMarkerSurface { Turns: true } surface) {
+      DrawFlatMarker(graphics, center, style, size, color, border, borderWidth);
+      return;
+    }
+
+    surface.Pin(center);
+    DrawFlatMarker(graphics, center, style, size, color, border, borderWidth);
+    surface.Unpin();
+  }
+
+  private static void DrawFlatMarker(IGraphics graphics, Point center, ChartMarkerStyle style, int size, Color color, Color border, int borderWidth) {
     if (borderWidth <= 0)
       border = Color.Empty;
     ArgumentNullException.ThrowIfNull(graphics);
@@ -318,7 +335,7 @@ public abstract class ChartRenderer {
     ArgumentNullException.ThrowIfNull(series);
     var geometry = series.Geometry;
     var chart = context.Chart!;
-    var shadow = series.ShadowOffset == 0 ? 0 : Math.Sign(series.ShadowOffset) * context.Scale(Math.Abs(series.ShadowOffset));
+    var shadow = series.ShadowOffset == 0 || context.Scene is not null ? 0 : Math.Sign(series.ShadowOffset) * context.Scale(Math.Abs(series.ShadowOffset));
     var step = series.MarkerStep;
     for (var i = 0; i < geometry.MarkerCount; ++i) {
       var pointIndex = geometry.MarkerPoints[i];
@@ -380,6 +397,37 @@ public sealed class ChartRenderContext {
 
   /// <summary>What the arranged labels of the area cover, for the annotations; <see langword="null"/> without any.</summary>
   internal LabelObstacles? Labels { get; set; }
+
+  /// <summary>The space of a 3-D area, or <see langword="null"/> for a flat one.</summary>
+  internal ChartScene? Scene { get; private set; }
+
+  private ChartScene? _scene;
+
+  /// <summary>Makes the area a 3-D one until the next layout.</summary>
+  internal ChartScene Deepen() {
+    this.Scene = _scene ??= new();
+    _scene.Clear();
+    return _scene;
+  }
+
+  /// <summary>Makes the area a flat one.</summary>
+  internal void Flatten() => this.Scene = null;
+
+  /// <summary>Turns the context to the series of one row of a 3-D area.</summary>
+  internal ChartRenderer Use(ChartScene.Row row) {
+    var renderer = this.Use(row.Group);
+    _series = row.Series;
+    return renderer;
+  }
+
+  /// <summary>Every series of the renderer at work, also those in other rows of a 3-D area: what <see cref="Shapes"/> counts by.</summary>
+  internal List<ChartSeries> GroupSeries => _group!.Series;
+
+  /// <summary>Whether the row at work draws the shapes of a series of <see cref="GroupSeries"/>; those of no series belong to the last one.</summary>
+  internal bool Draws(int series) {
+    var all = _group!.Series;
+    return ReferenceEquals(_series, all) || _series.Count == all.Count || _series.Contains(all[series < 0 ? all.Count - 1 : series]);
+  }
 
   /// <summary>Where the data is drawn.</summary>
   public Rectangle PlotArea { get; internal set; }
@@ -499,7 +547,7 @@ public sealed class ChartRenderContext {
     return _group.Renderer;
   }
 
-  /// <summary>The group <see cref="Use"/> last turned to.</summary>
+  /// <summary>The group <see cref="Use(int)"/> last turned to.</summary>
   internal int GroupIndex { get; private set; }
 
   /// <summary>Whether every series of the area is placed by index.</summary>

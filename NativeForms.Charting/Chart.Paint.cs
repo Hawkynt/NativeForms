@@ -98,6 +98,11 @@ public partial class Chart {
     if (plot.IsEmpty)
       return;
 
+    if (context.Scene is { } scene) {
+      this.PaintScene(g, theme, area, scene);
+      return;
+    }
+
     this.PaintSurface(g, area, context.UsesAxes ? plot : context.Bounds, area.BackColor, default, 0);
     this.RaisePaint(this.PrePaint, g, area, plot);
 

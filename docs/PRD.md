@@ -330,6 +330,12 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
         open list, editors, lists, group boxes, sliders, bars and links, whatever the desktop's theme draws; for
         `Application.Theme` and `ThemeOverride`, at run time too, and a control's own colours win. The desktop's settings and
         GTK's own dialogs stay as they are. `GtkWidgetThemeTests`, `NativeThemeColorTests`
+  - [ ] Win32 buttons wear the application's theme (#1208): the face and caption of a native push button, check box, radio
+        button and group box are drawn in the theme's colours, as their painted twins are, for `Application.Theme` and
+        `ThemeOverride`, at run time too; without a theme of the application the visual style draws them as before. The
+        windows stay the stock ones (input, screen readers) and no setting of the desktop is touched. The arrow of a combo
+        box and the scroll bars of editors and lists keep the desktop's look. `Win32WidgetThemeTests`, `WidgetFaceTests`.
+        Open: a picture on Windows of every native widget under `DarkTheme` (seen under Wine so far)
 - [x] Reduced motion: `SystemInformation.ClientAreaAnimation` (Win32 `SPI_GETCLIENTAREAANIMATION`, GTK
       `gtk-enable-animations`, macOS `accessibilityDisplayShouldReduceMotion`) via the default-implemented
       `IPlatformBackend.ClientAreaAnimation`; true when unknown or before any backend is registered (#84)
@@ -1026,6 +1032,11 @@ strategy (may differ per platform; note exceptions inline).
       resizes that sibling within `MinSize`/`MinExtra`, `SplitPosition`, `SplitterMoving`/`SplitterMoved`
       (`SplitterEventArgs`, `SplitX`/`SplitY` changeable while moving), Escape cancels a drag, arrow keys after
       a click, the thickness kept across a dock change; WinForms' `Splitter` imports as it is (#454)
+- [x] `TableLayoutSplitter` (owner) — a bar in a cell of a `TableLayoutPanel` that drags the columns or rows beside it
+      (#1188, WPF's `GridSplitter`): percent tracks share anew and keep that ratio on a resize, other tracks change by the
+      distance; `ResizeDirection`, `ResizeBehavior`, `DragIncrement`, `KeyboardIncrement`, `SplitterMoved`; track limits
+      hold, Escape restores, the arrow keys move it; at the edge of a cell it lies over the content
+      (`TableLayoutSplitterTests`, both `CellLayout`s)
 - [x] `DockPanel` / `DockContent` (owner) — Visual-Studio-style docking manager: a lazy layout tree of
       splitter regions whose leaves are tab groups, a central document well, panes docked to any edge
       (tabbed + splittered), `Floating` panes in real top-level windows (secondary windows no longer
@@ -2781,8 +2792,12 @@ strategy (may differ per platform; note exceptions inline).
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot
         keeps a third of it; otherwise a smaller font, then the other side, then cut texts, then no legend. Labels
         beside the plot leave it half of the area (`ChartLegendRoomTests`)
-  - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,
-        perspective and walls; a flat chart pays nothing for it. Flat until then
+  - [x] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line, and every other type with axes, with
+        rotation, inclination, perspective, right-angle axes, light, walls and clusters; hit testing, labels, axes and
+        annotations follow; `ChartArea.TransformPoints`; a flat chart pays nothing for it (`ChartDepthTests`)
+  - [x] Funnels and pyramids with depth (#1096): round or square base (`Options.StageBase`), tilted by `Options.StageTilt`;
+        `Funnel3DDrawingStyle`, `Pyramid3DDrawingStyle`, `Funnel3DRotationAngle` and `Pyramid3DRotationAngle` set them
+        (`ChartFunnelDepthTests`). Radar and polar charts are flat, as in DataVisualization
 - [x] Chart families (owner, #555) — the other renderer families of FrameworkExtensions' `AdvancedChart`,
       in the same package and model. A `ShapeRenderer` lays its series out as `ChartShapes` (rectangles,
       ellipses, polygons, lines, texts, each naming its series and point); drawing, hover, selection and
@@ -3628,6 +3643,7 @@ same commit. `—` = not applicable.
 | `TabControl` / `TabPage`                                                         | ✔     | ✔    | [controls/tabcontrol.md](controls/tabcontrol.md)                                                     |
 | `SplitContainer`                                                                 | ✔     | ✔    | [controls/splitcontainer.md](controls/splitcontainer.md)                                             |
 | `Splitter` (docked bar resizing its docked neighbour)                            | ✔     | ✔    | [controls/splitter.md](controls/splitter.md)                                                         |
+| `TableLayoutSplitter` (bar between the tracks of a table)                        | ✔     | ✔    | [controls/tablelayoutsplitter.md](controls/tablelayoutsplitter.md)                                   |
 | `Expander`                                                                       | ✔     | ✔    | [controls/expander.md](controls/expander.md)                                                         |
 | `Accordion` / `AccordionPane`                                                    | ✔     | ✔    | [controls/accordion.md](controls/accordion.md)                                                       |
 | `Ribbon` (tabs, groups, items + fields, group/tab flyouts, minimize-to-strip)    | ✔     | ✔    | [controls/ribbon.md](controls/ribbon.md)                                                             |
@@ -6154,7 +6170,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `WrapPanel` runs from the left; `Canvas.Right` and `Canvas.Bottom` keep their distance, `Panel.ZIndex` orders a `Canvas`
   - [x] `Grid.ShowGridLines`, the line of a `Border` and the bars of a `ScrollViewer`
   - [x] least and greatest sizes of tracks and `SharedSizeGroup` on `TableLayoutPanel` (`MinimumSize`, `MaximumSize`, `SharedSizeGroup`, `Control.IsSharedSizeScope`, #1187)
-  - [ ] `GridSplitter`, a splitter between the tracks of a table (#1188)
+  - [x] `GridSplitter`, a splitter between the tracks of a table (`TableLayoutSplitter`, #1188)
   - [x] `Viewbox`, a panel that scales its content (#1189)
 - [x] The controls of WPF (#482), specified in `docs/designer.md` ("WPF controls"), tested by `WpfControlImportTests`:
   - [x] `Menu`, `ContextMenu`, `ToolBar` and `StatusBar` with their items, access keys, shortcuts and handlers

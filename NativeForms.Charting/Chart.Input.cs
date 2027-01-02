@@ -122,24 +122,20 @@ public partial class Chart {
       if (this.BarAt(location) is { } bar)
         return new() { ElementType = ChartHitTestElement.ScrollBarThumbTracker + (int)bar.PartAt(location), ChartArea = area, Axis = bar.Axis, Object = bar };
 
+      if (context.Scene is { } scene) {
+        if (this.HitScene(area, scene, location) is { } deep)
+          return deep;
+        continue;
+      }
+
       for (var g = context.GroupCount - 1; g >= 0 && (!context.IsZoomed || context.PlotArea.Contains(location)); --g)
         if (context.Use(g).HitTest(context, location) is { } hit)
           return hit;
 
       for (var g = 0; g < context.GroupCount; ++g)
-        foreach (var series in context.Groups[g].Series) {
-          var geometry = series.Geometry;
-          for (var i = 0; i < geometry.LabelCount; ++i)
-            if (geometry.LabelBounds[i].Contains(location))
-              return new() {
-                ElementType = ChartHitTestElement.DataPointLabel,
-                Series = series,
-                SeriesIndex = this.IndexOf(series),
-                PointIndex = geometry.LabelPoints[i],
-                DataPoint = series.Points[geometry.LabelPoints[i]],
-                ChartArea = area,
-              };
-        }
+        foreach (var series in context.Groups[g].Series)
+          if (this.LabelAt(area, series, location) is { } label)
+            return label;
 
       if (context.UsesAxes)
         foreach (var axis in (ReadOnlySpan<ChartAxis?>)[area.XAxis, area.YAxis, area.Y2Axis, area.SecondX])
