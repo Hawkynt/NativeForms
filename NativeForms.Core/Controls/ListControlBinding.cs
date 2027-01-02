@@ -70,11 +70,20 @@ internal sealed class ListControlBinding(ListControl owner) {
     this.Detach();
     this.DataSource = value;
     this.Attach(value);
+    // The order of Windows Forms: unbinding empties the list first, binding tells of the source before its items come.
+    if (value is null) {
+      owner.SelectedIndex = -1;
+      this.Refill(initial: true);
+    }
+
+    this.DataSourceChanged?.Invoke(owner, EventArgs.Empty);
+    if (value is null || !ReferenceEquals(value, this.DataSource)) // a handler bound another one
+      return;
+
     if (selectFirst || _source is not null)
       this.Refill(initial: true);
     else
       this.RefillKeepingItem();
-    this.DataSourceChanged?.Invoke(owner, EventArgs.Empty);
   }
 
   private void Attach(object? value) {
@@ -121,9 +130,12 @@ internal sealed class ListControlBinding(ListControl owner) {
   /// <summary>Replaces the items with the source's, in one notification, keeping the selection where it can.</summary>
   private void Refill(bool initial = false) {
     var items = owner.Items;
-    var selected = initial ? -1 : owner.SelectedIndex;
+    var before = owner.SelectedIndex;
+    var selected = initial ? -1 : before;
     _syncing = true;
     try {
+      if (initial)
+        owner.ForgetSelection();
       items.ReplaceAll(Items(this.Enumerate()));
       var count = items.Count;
       var index = _source is { } source ? source.Position : initial ? 0 : selected;
@@ -131,6 +143,9 @@ internal sealed class ListControlBinding(ListControl owner) {
     } finally {
       _syncing = false;
     }
+
+    if (initial && before >= 0 && owner.SelectedIndex < 0)
+      owner.TellBindingsOfSelection();
   }
 
   /// <summary>Replaces the items with the source's; what was selected stays so where the source has it, and nothing is otherwise.</summary>

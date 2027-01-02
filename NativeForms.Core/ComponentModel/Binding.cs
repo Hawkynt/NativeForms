@@ -608,6 +608,9 @@ public class Binding {
     _state |= States.Modified; // still validated, and so reformatted, when the control is left
   }
 
+  /// <summary>The bound property changed without its change event.</summary>
+  internal void OnSilentChange() => this.OnTargetChanged(this.BindableComponent, EventArgs.Empty);
+
   private void OnTargetValidating(object? sender, CancelEventArgs e) {
     try {
       if (this.PullData())

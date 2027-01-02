@@ -10,6 +10,12 @@ internal interface ITreeNodeHost {
   /// <summary>The selected node, or <see langword="null"/>.</summary>
   TreeNode? SelectedNode { get; set; }
 
+  /// <summary>Moves the selection from a node that a collapse hides to the collapsed one.</summary>
+  void SelectCollapsed(TreeNode node);
+
+  /// <summary>Called after a node left <paramref name="siblings"/> at <paramref name="index"/>, after <see cref="OnStructureChanged"/>.</summary>
+  void OnNodeRemoved(TreeNodeCollection siblings, int index, TreeNode? parent);
+
   /// <summary>Requests a full repaint.</summary>
   void Invalidate();
 

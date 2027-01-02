@@ -49,7 +49,7 @@ spinner.UpButton();   // 0.00 -> 0.25
 
 | Name | Description |
 |---|---|
-| `ValueChanged` | Raised when `Value` changes — by stepping, typing or assignment. Assigning the current value again does not re-raise. |
+| `ValueChanged` | Raised when `Value` changes — by stepping, typing or assignment. Assigning the current value again does not re-raise. `TextChanged` follows it, as in WinForms: a handler still reads the old `Text`. |
 
 ### Methods
 

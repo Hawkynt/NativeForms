@@ -45,7 +45,7 @@ form.Controls.Add(bar);
 |---|---|
 | `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 | `Scroll` | Raised for **user gestures only** — thumb drag, track page, arrow key — after the value moved; programmatic `Value` writes raise no `Scroll`. |
-| `ValueChanged` | Raised when `Value` changes (after clamping) — by gesture or assignment; live, once per position change, while the thumb is dragged. |
+| `ValueChanged` | Raised when `Value` changes (after clamping) — by gesture or assignment; live, once per position change, while the thumb is dragged. With [`Application.ControlBehavior`](application.md#events-of-changes-made-in-code) = `WindowsForms` a range change (`Minimum`, `Maximum`, `SetRange`) that takes the value along raises nothing. |
 
 ### Methods
 

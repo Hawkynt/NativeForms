@@ -103,7 +103,9 @@ public partial class ListBox : ListControl {
     }
   }
 
-  /// <summary>How the user selects items. Changing the mode clears the selection.</summary>
+  /// <summary>How the user selects items. Changing the mode clears the selection. With
+  /// <see cref="ControlBehavior.WindowsForms"/> it raises no selection event, and only <see cref="SelectionMode.None"/> clears the
+  /// selection, while <see cref="SelectionMode.One"/> keeps its first row.</summary>
   public SelectionMode SelectionMode {
     get => field;
     set {
@@ -111,7 +113,17 @@ public partial class ListBox : ListControl {
         return;
 
       field = value;
-      this.FinishSelectionGesture(this.ClearSelectionCore());
+      if (Application.FollowsWindowsForms) {
+        var kept = value switch { SelectionMode.None => 0, SelectionMode.One => 1, _ => int.MaxValue };
+        if (_selectedIndices.Count > kept) {
+          _selectedIndices.RemoveRange(kept, _selectedIndices.Count - kept);
+          this.TellBindingsOfSelection();
+        }
+
+        _native?.SetSelectedIndex(this.SelectedIndex);
+        this.Invalidate();
+      } else
+        this.FinishSelectionGesture(this.ClearSelectionCore());
       this.ReconsiderPromotion(); // only the single-selection mode maps onto a stock list
     }
   } = SelectionMode.One;
@@ -145,13 +157,17 @@ public partial class ListBox : ListControl {
   /// <c>Remove</c> and <c>Clear</c> select and deselect them, as WinForms' <c>SelectedObjectCollection</c>.</summary>
   public SelectedObjectCollection SelectedItems => field ??= new(this);
 
-  /// <summary>The first selected item, or <see langword="null"/>.</summary>
+  /// <summary>The first selected item, or <see langword="null"/>. An object that is not in the list selects none, or with <see cref="ControlBehavior.WindowsForms"/> leaves the selection alone.</summary>
   public object? SelectedItem {
     get {
       var index = this.SelectedIndex;
       return index >= 0 ? this.Items[index] : null;
     }
-    set => this.SelectedIndex = value is null ? -1 : this.Items.IndexOf(value);
+    set {
+      var index = value is null ? -1 : this.Items.IndexOf(value);
+      if (value is null || index >= 0 || !Application.FollowsWindowsForms)
+        this.SelectedIndex = index;
+    }
   }
 
   /// <summary>The caret row keyboard navigation operates on — independent of the selection in the
@@ -425,20 +441,43 @@ public partial class ListBox : ListControl {
   }
 
   /// <summary>Raises <see cref="SelectedIndexChanged"/>.</summary>
-  /// <remarks>Then <see cref="ListControl.SelectedValueChanged"/>, and a bound <see cref="BindingSource"/> moves along.</remarks>
+  /// <remarks>After <see cref="ListControl.SelectedValueChanged"/>, as in WinForms; a bound <see cref="BindingSource"/> has moved along by then.</remarks>
   protected override void OnSelectedIndexChanged(EventArgs e) {
-    this.SelectedIndexChanged?.Invoke(this, e);
     base.OnSelectedIndexChanged(e);
+    this.SelectedIndexChanged?.Invoke(this, e);
+  }
+
+  /// <inheritdoc/>
+  internal override void ForgetSelection() => _selectedIndices.Clear();
+
+  /// <summary>
+  /// The text of the selected item, or the assigned text without one. Assigning selects the first item with that text,
+  /// ignoring case, as in WinForms.
+  /// </summary>
+  public override string Text {
+    get => this.SelectionMode != SelectionMode.None && this.SelectedIndex is >= 0 and var index ? this.GetItemText(this.Items[index]) : base.Text;
+    set {
+      base.Text = value;
+      if (this.SelectionMode == SelectionMode.None || this.SelectedIndex is >= 0 and var index && this.GetItemText(this.Items[index]) == value)
+        return;
+
+      for (var i = 0; i < this.Items.Count; ++i)
+        if (string.Equals(this.GetItemText(this.Items[i]), value, StringComparison.CurrentCultureIgnoreCase)) {
+          this.SelectedIndex = i;
+          return;
+        }
+    }
   }
 
   /// <summary>
   /// Reacts to a mutation of <see cref="ListControl.Items"/>: keeps the selection, caret and anchor pointing at
-  /// the same items (pruning what vanished), clamps the scroll position and repaints. Subclasses
+  /// the same items (pruning what vanished; clearing the list raises no selection event), clamps the scroll position and repaints. Subclasses
   /// override to keep parallel per-item state aligned, then call the base.
   /// </summary>
   protected virtual void OnItemsChanged(ListChangedEventArgs e) {
     var count = this.Items.Count;
     var changed = false;
+    var silent = false;
     this.ApplyToExtras(e);
     switch (e.ChangeType) {
       case ListChangeType.Moved: {
@@ -469,15 +508,15 @@ public partial class ListBox : ListControl {
           var wasSelected = pos >= 0;
           if (wasSelected) {
             _selectedIndices.RemoveAt(pos);
-            changed = true;
+            changed = this.TellsOfChanges;
+            silent = !changed;
           }
 
           for (var i = wasSelected ? pos : ~pos; i < _selectedIndices.Count; ++i)
             --_selectedIndices[i];
 
-          // Single-selection keeps a row selected, like the classic control: the neighbor
-          // takes over when the selected row vanishes.
-          if (wasSelected && this.SelectionMode == SelectionMode.One && count > 0)
+          // Single-selection keeps a row selected: the neighbor takes over when the selected row vanishes.
+          if (wasSelected && this.SelectionMode == SelectionMode.One && count > 0 && !Application.FollowsWindowsForms)
             _selectedIndices.Add(Math.Min(e.Index, count - 1));
 
           if (_focusedIndex > e.Index)
@@ -495,7 +534,8 @@ public partial class ListBox : ListControl {
       case ListChangeType.Reset: {
           while (_selectedIndices.Count > 0 && _selectedIndices[^1] >= count) {
             _selectedIndices.RemoveAt(_selectedIndices.Count - 1);
-            changed = true;
+            changed = count > 0; // cleared: no event
+            silent = !changed;
           }
 
           if (_focusedIndex >= count)
@@ -504,6 +544,11 @@ public partial class ListBox : ListControl {
             _anchorIndex = count - 1;
           break;
         }
+
+      case ListChangeType.Replaced:
+        changed = _selectedIndices.BinarySearch(e.Index) >= 0
+          && (Application.FollowsWindowsForms ? this.IsRealized : !Equals(e.OldItem, this.Items[e.Index]));
+        break;
     }
 
     // The widget holds its own copy of the list, so any structural change re-sends it whole — but a
@@ -513,6 +558,8 @@ public partial class ListBox : ListControl {
 
     this.ClampScroll();
     this.Invalidate();
+    if (silent)
+      this.TellBindingsOfSelection();
     if (changed)
       this.OnSelectedIndexChanged(EventArgs.Empty);
   }

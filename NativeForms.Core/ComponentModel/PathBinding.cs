@@ -63,9 +63,10 @@ public sealed partial class PathBinding<TControl, TSource, TValue> : IDisposable
 
     target.Disposed += this.OnTargetDisposed;
     if (mode is BindingMode.TwoWay or BindingMode.OneWayToSource)
-      if (update == DataSourceUpdateMode.OnPropertyChanged)
+      if (update == DataSourceUpdateMode.OnPropertyChanged) {
         subscribe?.Invoke(target, this.OnTargetChanged);
-      else if (update == DataSourceUpdateMode.OnValidation)
+        target.SilentlyChanged += this.OnTargetChanged;
+      } else if (update == DataSourceUpdateMode.OnValidation)
         target.Validated += this.OnTargetChanged;
 
     if (source is null) {
@@ -95,11 +96,13 @@ public sealed partial class PathBinding<TControl, TSource, TValue> : IDisposable
 
   private void Follow(TSource? source) {
     if (!ReferenceEquals(source, _source)) {
-      if (_source is not null && this.Listens)
-        _unsubscribeSource?.Invoke(_source, this.OnSourceEvent);
+      this.IgnoreSource();
       _source = source;
-      if (source is not null && this.Listens)
+      if (source is not null && this.Listens) {
         _subscribeSource?.Invoke(source, this.OnSourceEvent);
+        if (_subscribeSource is not null && source is Control control)
+          control.SilentlyChanged += this.OnSourceEvent;
+      }
     }
 
     this.Attach(0);
@@ -107,6 +110,16 @@ public sealed partial class PathBinding<TControl, TSource, TValue> : IDisposable
       this.Write();
     else
       this.Push();
+  }
+
+  /// <summary>Stops hearing of the source's event and of what a control changes without one.</summary>
+  private void IgnoreSource() {
+    if (_source is null || !this.Listens)
+      return;
+
+    _unsubscribeSource?.Invoke(_source, this.OnSourceEvent);
+    if (_subscribeSource is not null && _source is Control control)
+      control.SilentlyChanged -= this.OnSourceEvent;
   }
 
   /// <summary>Follows the objects on the path from <paramref name="first"/> on.</summary>
@@ -183,11 +196,11 @@ public sealed partial class PathBinding<TControl, TSource, TValue> : IDisposable
     _isDisposed = true;
     _target.Disposed -= this.OnTargetDisposed;
     _target.Validated -= this.OnTargetChanged;
+    _target.SilentlyChanged -= this.OnTargetChanged;
     _context?.DataContextChanged -= this.OnDataContextChanged;
     if (_update == DataSourceUpdateMode.OnPropertyChanged && this.Mode is BindingMode.TwoWay or BindingMode.OneWayToSource)
       _unsubscribeTarget?.Invoke(_target, this.OnTargetChanged);
-    if (_source is not null && this.Listens)
-      _unsubscribeSource?.Invoke(_source, this.OnSourceEvent);
+    this.IgnoreSource();
     foreach (var link in _links)
       link.Follow(null, false);
     _source = null;

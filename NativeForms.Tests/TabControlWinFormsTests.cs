@@ -54,15 +54,15 @@ internal sealed class TabControlWinFormsTests {
 
     Assert.That(log, Is.EqualTo(new[] {
       "Deselecting One 0 Deselecting",
-      "Selecting Two 1 Selecting 0",
-      "Deselected One 0 Deselected 1",
+      "Deselected One 0 Deselected 0",
+      "Selecting Two 1 Selecting 1",
       "Selected Two 1 Selected",
       "SelectedIndexChanged",
     }));
   }
 
   [Test]
-  public void Given_Selecting_cancels_for_page_2_when_page_2_is_clicked_then_page_1_stays_and_nothing_else_fires() {
+  public void Given_Selecting_cancels_for_page_2_when_page_2_is_clicked_then_page_1_stays_and_no_selection_is_told() {
     var tabs = Pages(300, "One", "Two");
     var later = new List<string>();
     tabs.Selecting += (_, e) => e.Cancel = e.TabPageIndex == 1;
@@ -77,7 +77,7 @@ internal sealed class TabControlWinFormsTests {
 
     Assert.Multiple(() => {
       Assert.That(tabs.SelectedIndex, Is.Zero);
-      Assert.That(later, Is.Empty);
+      Assert.That(later, Is.EqualTo(new[] { "Deselected" }), "WinForms has told of leaving page 1 by then");
       Assert.That(pageCanvases[0].Visible, Is.True);
       Assert.That(pageCanvases[1].Visible, Is.False);
     });
@@ -100,7 +100,7 @@ internal sealed class TabControlWinFormsTests {
   }
 
   [Test]
-  public void Before_the_control_is_shown_only_SelectedIndexChanged_fires_as_in_WinForms() {
+  public void Before_the_control_is_shown_only_SelectedIndexChanged_fires() {
     var tabs = Pages(300, "One", "Two");
     var log = new List<string>();
     tabs.Selecting += (_, _) => log.Add("Selecting");

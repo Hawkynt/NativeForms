@@ -921,17 +921,42 @@ public partial class ListView : OwnerDrawnControl {
       editor.Visible = false;
   }
 
+  /// <inheritdoc/>
+  /// <remarks>With <see cref="ControlBehavior.WindowsForms"/> tells of the items that were checked and selected before.</remarks>
+  protected override void OnCreateControl() {
+    if (Application.FollowsWindowsForms)
+      this.TellOfState();
+
+    base.OnCreateControl();
+  }
+
+  private void TellOfState() {
+    if (!this.VirtualMode)
+      for (var i = 0; i < this.Items.Count; ++i)
+        if (this.Items[i] is { Checked: true } item) {
+          item.SetCheckedCore(false);
+          this.RequestItemCheckAt(i, item, true);
+        }
+
+    if (_selectedIndices.Count > 0) {
+      if (this.HasSelectionListeners)
+        this.NotifyRuns([.. _selectedIndices], true);
+      this.OnSelectedIndexChanged(EventArgs.Empty);
+    }
+  }
+
   // --- Collection bookkeeping ------------------------------------------------------------------
 
   private void OnItemsChanged(object? sender, ListChangedEventArgs e) {
     this.ResetAccessibleItems();
     var count = this.Items.Count;
     var changed = false;
+    var cleared = false;
+    ListViewItem? deselected = null;
     switch (e.ChangeType) {
       case ListChangeType.Added: {
           var item = this.Items[e.Index];
           item.Owner = this;
-          item.SetSelectedCore(false);
           _attachedItems.Insert(e.Index, item);
 
           var pos = _selectedIndices.BinarySearch(e.Index);
@@ -944,6 +969,13 @@ public partial class ListView : OwnerDrawnControl {
             ++_anchorIndex;
           if (_editIndex >= e.Index)
             ++_editIndex;
+
+          // An item that comes selected stays it, as in Windows Forms.
+          if (item.Selected) {
+            item.SetSelectedCore(false);
+            changed = this.MultiSelect ? this.AddToSelectionCore(e.Index) : this.SelectOnlyCore(e.Index);
+          }
+
           break;
         }
 
@@ -958,6 +990,7 @@ public partial class ListView : OwnerDrawnControl {
           if (wasSelected) {
             _selectedIndices.RemoveAt(pos);
             changed = true;
+            deselected = removed;
           }
 
           for (var i = wasSelected ? pos : ~pos; i < _selectedIndices.Count; ++i)
@@ -994,6 +1027,7 @@ public partial class ListView : OwnerDrawnControl {
           if (pos >= 0) {
             _selectedIndices.RemoveAt(pos);
             changed = true;
+            deselected = old;
           }
 
           break;
@@ -1016,7 +1050,8 @@ public partial class ListView : OwnerDrawnControl {
               _selectedIndices.Add(i);
           }
 
-          changed = _selectedIndices.Count != oldCount;
+          cleared = count == 0 && oldCount > 0; // told to the bindings only, as in Windows Forms
+          changed = count > 0 && _selectedIndices.Count != oldCount;
           if (_focusedIndex >= count)
             _focusedIndex = count - 1;
           if (_anchorIndex >= count)
@@ -1029,8 +1064,15 @@ public partial class ListView : OwnerDrawnControl {
 
     _flatDirty = true;
     this.Invalidate();
-    if (changed)
-      this.OnSelectedIndexChanged(EventArgs.Empty);
+    if (!changed || !this.TellsOfChanges) {
+      if (changed || cleared)
+        this.TellBindings(nameof(this.SelectedIndex), nameof(this.SelectedItem));
+      return;
+    }
+
+    if (deselected is not null && _options?.ItemSelectionChanged is not null)
+      this.OnItemSelectionChanged(new(deselected, e.Index, false));
+    this.OnSelectedIndexChanged(EventArgs.Empty);
   }
 
   private void OnColumnsChanged(object? sender, ListChangedEventArgs e) {
@@ -1073,7 +1115,7 @@ public partial class ListView : OwnerDrawnControl {
     var previous = this.HasSelectionListeners ? _selectedIndices.ToArray() : null;
     _selectedIndices.Clear();
     if (previous is not null)
-      this.NotifyCleared(previous);
+      this.NotifyRuns(previous, false);
 
     return true;
   }
@@ -1133,13 +1175,16 @@ public partial class ListView : OwnerDrawnControl {
     return true;
   }
 
-  /// <summary>Ends a user gesture: one repaint and at most one <see cref="SelectedIndexChanged"/>.</summary>
+  /// <summary>Ends a gesture: one repaint and at most one <see cref="SelectedIndexChanged"/>, told when the control is shown where <see cref="Control.TellsOfChanges"/> says so.</summary>
   private void FinishSelectionGesture(bool changed) {
     if (!changed)
       return;
 
     this.Invalidate();
-    this.OnSelectedIndexChanged(EventArgs.Empty);
+    if (this.TellsOfChanges)
+      this.OnSelectedIndexChanged(EventArgs.Empty);
+    else
+      this.TellBindings(nameof(this.SelectedIndex), nameof(this.SelectedItem));
   }
 
   /// <summary>Applies an attached item's <see cref="ListViewItem.Selected"/> write to the selection.</summary>
@@ -1164,6 +1209,11 @@ public partial class ListView : OwnerDrawnControl {
     var current = item.Checked;
     if (current == value)
       return;
+
+    if (!this.TellsOfChanges) {
+      item.SetCheckedCore(value); // OnCreateControl tells of it
+      return;
+    }
 
     var args = new ItemCheckEventArgs(index, ItemCheckEventArgs.Of(value), ItemCheckEventArgs.Of(current));
     this.OnItemCheck(args);

@@ -246,8 +246,8 @@ public class NumericUpDown : UpDownBase {
     return ok;
   }
 
-  /// <summary>Clamps and applies a new value, refreshing the editor and raising
-  /// <see cref="ValueChanged"/> when it actually moved.</summary>
+  /// <summary>Clamps and applies a new value, raising <see cref="ValueChanged"/> when it actually moved and refreshing the
+  /// editor after it, the order of Windows Forms.</summary>
   private void SetValue(decimal value) {
     var clamped = this.Initializing ? value : Math.Clamp(value, _minimum, _maximum);
     if (_value == clamped) {
@@ -256,7 +256,7 @@ public class NumericUpDown : UpDownBase {
     }
 
     _value = clamped;
-    this.UpdateEditText();
     this.OnValueChanged(EventArgs.Empty);
+    this.UpdateEditText();
   }
 }

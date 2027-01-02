@@ -163,8 +163,14 @@ public static partial class BindingExtensions {
         mode,
         setSource: v => setSource(source, v),
         getTarget: () => getTarget(target),
-        subscribeTargetChanged: h => subscribeTargetChanged(target, h),
-        unsubscribeTargetChanged: h => unsubscribeTargetChanged(target, h));
+        subscribeTargetChanged: h => {
+          subscribeTargetChanged(target, h);
+          target.SilentlyChanged += h;
+        },
+        unsubscribeTargetChanged: h => {
+          unsubscribeTargetChanged(target, h);
+          target.SilentlyChanged -= h;
+        });
     AttachErrorCallback(binding, observable, sourcePropertyName, onError);
     return binding;
   }

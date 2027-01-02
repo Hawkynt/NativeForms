@@ -524,14 +524,32 @@ public class TreeNode {
     host.OnAfterExpand(new TreeViewEventArgs(this, TreeViewAction.Expand));
   }
 
-  /// <summary>Shows the node and its entire subtree, expanding every descendant.</summary>
+  /// <summary>Shows the node and its entire subtree, expanding every descendant that has children.</summary>
   public void ExpandAll() {
-    this.Expand();
+    if (this.HasChildren)
+      this.Expand();
     if (!this.IsExpanded || _nodes is null)
       return;
 
     for (var i = 0; i < _nodes.Count; ++i)
       _nodes[i].ExpandAll();
+  }
+
+  /// <summary>
+  /// Raises the expand events of the nodes expanded before the tree was shown, as Windows Forms does: the last sibling
+  /// first and children before their parent. A handler can still veto.
+  /// </summary>
+  internal void TellExpanded() {
+    if (_nodes is { } nodes)
+      for (var i = nodes.Count - 1; i >= 0; --i)
+        if (i < nodes.Count) // a handler may take nodes out
+          nodes[i].TellExpanded();
+
+    if (!this.IsExpanded || !this.HasChildren)
+      return;
+
+    this.IsExpanded = false;
+    this.Expand();
   }
 
   /// <summary>
@@ -557,7 +575,7 @@ public class TreeNode {
     this.IsExpanded = false;
     host.OnStructureChanged();
     if (this.IsAncestorOf(host.SelectedNode))
-      host.SelectedNode = this;
+      host.SelectCollapsed(this);
 
     host.OnAfterCollapse(new TreeViewEventArgs(this, TreeViewAction.Collapse));
   }

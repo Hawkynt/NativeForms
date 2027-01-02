@@ -275,10 +275,11 @@ public partial class TabControl : OwnerDrawnControl {
 
   /// <summary>The index of the visible page, or -1 while there are no pages.</summary>
   /// <remarks>
-  /// Once the control is shown, a change raises <see cref="Deselecting"/> and <see cref="Selecting"/>
-  /// first — either can cancel it — then <see cref="Deselected"/>, <see cref="Selected"/> and
-  /// <see cref="SelectedIndexChanged"/>, the Windows Forms order. Before that only
-  /// <see cref="SelectedIndexChanged"/> fires.
+  /// Once the control is shown, a change raises <see cref="Deselecting"/> and <see cref="Deselected"/> for the page
+  /// being left, then, with the new index in place, <see cref="Selecting"/>, <see cref="Selected"/> and
+  /// <see cref="SelectedIndexChanged"/>, the Windows Forms order; <see cref="Deselecting"/> and <see cref="Selecting"/>
+  /// can cancel it. Before that only <see cref="SelectedIndexChanged"/> is
+  /// raised, or with <see cref="ControlBehavior.WindowsForms"/> nothing.
   /// </remarks>
   public int SelectedIndex {
     get => _selectedIndex;
@@ -290,8 +291,23 @@ public partial class TabControl : OwnerDrawnControl {
       var previous = _selectedIndex;
       var previousPage = this.SelectedTab;
       var shown = this.IsRealized;
-      if (shown && !this.ConfirmSwitch(previousPage, previous, clamped))
-        return;
+      if (shown) {
+        if (!this.LeavePage(previousPage, previous))
+          return;
+
+        if (clamped >= this.TabPages.Count) // a handler took pages out
+          clamped = -1;
+
+        _selectedIndex = clamped;
+        if (!this.ConfirmPage(clamped)) {
+          if (_selectedIndex == clamped)
+            _selectedIndex = previous < this.TabPages.Count ? previous : -1;
+          return;
+        }
+
+        if (_selectedIndex != clamped)
+          return; // a handler selected another page, which has told of itself
+      }
 
       if (previousPage is not null)
         previousPage.Visible = false;
@@ -305,12 +321,12 @@ public partial class TabControl : OwnerDrawnControl {
         this.ArrangeTabs(null); // a multiline strip brings the selected row next to the page
 
       this.Invalidate();
-      if (shown) {
-        this.OnDeselected(new(previousPage, previous, TabControlAction.Deselected));
-        this.OnSelected(new(this.SelectedTab, clamped, TabControlAction.Selected));
-      }
-
-      this.OnSelectedIndexChanged(EventArgs.Empty);
+      if (shown)
+        this.TellSelected();
+      else if (this.TellsOfChanges)
+        this.OnSelectedIndexChanged(EventArgs.Empty);
+      else
+        this.TellBindings(nameof(this.SelectedIndex));
     }
   }
 
@@ -476,16 +492,27 @@ public partial class TabControl : OwnerDrawnControl {
   /// <summary>Raises <see cref="DrawItem"/>.</summary>
   protected virtual void OnDrawItem(DrawItemEventArgs e) => _extras?.DrawItem?.Invoke(this, e);
 
-  /// <summary>Asks <see cref="Deselecting"/>, then <see cref="Selecting"/>, whether the switch may happen.</summary>
-  private bool ConfirmSwitch(TabPage? previousPage, int previous, int next) {
-    var deselecting = new TabControlCancelEventArgs(previousPage, previous, false, TabControlAction.Deselecting);
+  /// <summary>Asks <see cref="Deselecting"/> whether the page may be left, and tells of it with <see cref="Deselected"/>.</summary>
+  private bool LeavePage(TabPage? page, int index) {
+    var deselecting = new TabControlCancelEventArgs(page, index, false, TabControlAction.Deselecting);
     this.OnDeselecting(deselecting);
     if (deselecting.Cancel)
       return false;
 
-    var selecting = new TabControlCancelEventArgs(next >= 0 ? this.TabPages[next] : null, next, false, TabControlAction.Selecting);
+    this.OnDeselected(new(page, index, TabControlAction.Deselected));
+    return true;
+  }
+
+  /// <summary>Asks <see cref="Selecting"/> whether the page that is the selected one by now may stay it.</summary>
+  private bool ConfirmPage(int index) {
+    var selecting = new TabControlCancelEventArgs(this.SelectedTab, index, false, TabControlAction.Selecting);
     this.OnSelecting(selecting);
     return !selecting.Cancel;
+  }
+
+  private void TellSelected() {
+    this.OnSelected(new(this.SelectedTab, _selectedIndex, TabControlAction.Selected));
+    this.OnSelectedIndexChanged(EventArgs.Empty);
   }
 
   /// <summary>
@@ -715,15 +742,15 @@ public partial class TabControl : OwnerDrawnControl {
     if (_hotTab >= this.TabPages.Count)
       _hotTab = -1;
 
-    if (this.TabPages.Count == 0) {
-      _selectedIndex = -1;
-      _firstVisibleTab = 0;
-    } else if (index < _selectedIndex)
+    var selected = index == _selectedIndex;
+    var windowsForms = Application.FollowsWindowsForms;
+    if (index < _selectedIndex)
       --_selectedIndex;
-    else if (index == _selectedIndex) {
+    else if (selected && windowsForms)
+      this.SelectAfterRemoval();
+    else if (selected) {
       _selectedIndex = Math.Min(index, this.TabPages.Count - 1);
       this.ShowSelectedPage();
-      this.OnSelectedIndexChanged(EventArgs.Empty);
     }
 
     _firstVisibleTab = Math.Clamp(_firstVisibleTab, 0, Math.Max(0, this.TabPages.Count - 1));
@@ -731,6 +758,35 @@ public partial class TabControl : OwnerDrawnControl {
       this.PerformLayout(); // one tab fewer can drop a row of a multiline strip
 
     this.Invalidate();
+    if (!selected || this.TabPages.Replacing)
+      return;
+
+    if (!windowsForms) {
+      if (this.TabPages.Count > 0)
+        this.OnSelectedIndexChanged(EventArgs.Empty);
+      else
+        this.TellBindings(nameof(this.SelectedIndex));
+    } else if (this.IsRealized)
+      this.TellSelected();
+    else
+      this.TellBindings(nameof(this.SelectedIndex));
+  }
+
+  /// <summary>
+  /// The selected page is gone and the first one takes over, as Windows Forms has it, whose events tell of leaving no page (-1)
+  /// and of selecting that one. Without a page there is nothing a handler could keep, so <c>Cancel</c> has no effect.
+  /// </summary>
+  private void SelectAfterRemoval() {
+    var tell = this.IsRealized && !this.TabPages.Replacing;
+    _selectedIndex = -1;
+    if (tell)
+      this.LeavePage(null, -1);
+
+    _selectedIndex = this.TabPages.Count > 0 ? 0 : -1;
+    if (tell)
+      this.ConfirmPage(_selectedIndex);
+
+    this.ShowSelectedPage();
   }
 
   /// <summary>
@@ -1242,6 +1298,9 @@ public sealed partial class TabPageCollection : IReadOnlyList<TabPage> {
   /// <summary>The number of pages.</summary>
   public int Count => _pages.Count;
 
+  /// <summary>Whether a page is being put in another's place, so taking the old one out tells of no selection.</summary>
+  internal bool Replacing { get; private set; }
+
   /// <summary>The page at the given index; assigning puts another page in its place (selected if the old one was).</summary>
   /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not a page's.</exception>
   public TabPage this[int index] {
@@ -1255,8 +1314,14 @@ public sealed partial class TabPageCollection : IReadOnlyList<TabPage> {
       var selected = _owner.SelectedIndex == index;
       this.Remove(value);
       index = Math.Min(index, _pages.Count);
-      this.Remove(old);
-      this.Insert(index, value);
+      this.Replacing = true;
+      try {
+        this.Remove(old);
+        this.Insert(index, value);
+      } finally {
+        this.Replacing = false;
+      }
+
       if (selected)
         _owner.SelectedIndex = index;
     }

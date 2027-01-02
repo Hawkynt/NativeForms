@@ -1,0 +1,184 @@
+# What the toolkit does otherwise than Windows Forms (SelectionEvents.txt) with Application.ControlBehavior = WindowsForms, under the reason. Issue #1183 keeps them.
+
+# A value out of range is taken into the range, or selects nothing, where Windows Forms throws.
+ComboBox SelectedIndex out of range | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1: | nothing -> -1:
+ComboBox SelectedIndex out of range | shown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1:
+ComboBox DropDown SelectedIndex out of range | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1: | nothing -> -1:
+ComboBox DropDown SelectedIndex out of range | shown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1:
+ListBox SelectedIndex out of range | unshown => SelectedValueChanged(:) SelectedIndexChanged(:) -> : | nothing -> :
+ListBox SelectedIndex out of range | shown => SelectedValueChanged(:) SelectedIndexChanged(:) -> :
+ListBox MultiExtended SelectedIndex out of range | unshown => SelectedValueChanged(:) SelectedIndexChanged(:) -> : | nothing -> :
+ListBox MultiExtended SelectedIndex out of range | shown => SelectedValueChanged(:) SelectedIndexChanged(:) -> :
+NumericUpDown Value out of range | unshown => ValueChanged(100:50) TextChanged(100:100) -> 100:100 | nothing -> 100:100
+NumericUpDown Value out of range | shown => ValueChanged(100:50) TextChanged(100:100) -> 100:100
+TrackBar Value out of range | unshown => ValueChanged(100) -> 100 | nothing -> 100
+TrackBar Value out of range | shown => ValueChanged(100) -> 100
+DateTimePicker Value out of range | unshown => ValueChanged(1753-01-01 00:00:True) -> 1753-01-01 00:00:True | nothing -> 1753-01-01 00:00:True
+DateTimePicker Value out of range | shown => ValueChanged(1753-01-01 00:00:True) TextChanged -> 1753-01-01 00:00:True
+
+# Clear() on the selected rows of a list that has no window yet empties the selection; Windows Forms leaves it.
+ListView SelectedIndices.Clear | unshown => nothing ->  | nothing -> 
+ListView SelectedItems.Clear | unshown => nothing ->  | nothing -> 
+ListView single SelectedIndices.Clear | unshown => nothing ->  | nothing -> 
+ListView single SelectedItems.Clear | unshown => nothing ->  | nothing -> 
+
+# One SelectedIndexChanged per change, not one more for the row left; only one row is selected before there is a window, too.
+ListView single Items.RemoveAt the selected | unshown => nothing ->  | nothing -> 
+ListView single Items.RemoveAt the selected | shown => ItemSelectionChanged(1:False) SelectedIndexChanged() -> 
+ListView single Items.RemoveAt before | unshown => nothing -> b | ItemSelectionChanged(0:True) SelectedIndexChanged(b) -> b
+ListView single Items.RemoveAt after | unshown => nothing -> b | ItemSelectionChanged(1:True) SelectedIndexChanged(b) -> b
+ListView single Items.Insert before | unshown => nothing -> b | ItemSelectionChanged(2:True) SelectedIndexChanged(b) -> b
+ListView single Items.Insert before | shown => nothing -> b
+ListView single Items.Add | unshown => nothing -> b | ItemSelectionChanged(1:True) SelectedIndexChanged(b) -> b
+ListView single Items.Add | shown => nothing -> b
+ListView single Items.Add selected | unshown => nothing -> x | ItemSelectionChanged(3:True) SelectedIndexChanged(x) -> x
+ListView single Items.Add selected | shown => ItemSelectionChanged(1:False) ItemSelectionChanged(3:True) SelectedIndexChanged(x) -> x
+ListView single Items[selected] = other | unshown => nothing ->  | nothing -> 
+ListView single Items[selected] = other | shown => ItemSelectionChanged(1:False) SelectedIndexChanged() -> 
+ListView single Selected = same | unshown => nothing -> b | ItemSelectionChanged(1:True) SelectedIndexChanged(b) -> b
+ListView single Selected = true on another | unshown => nothing -> c | ItemSelectionChanged(2:True) SelectedIndexChanged(c) -> c
+ListView single Selected = true on another | shown => ItemSelectionChanged(1:False) ItemSelectionChanged(2:True) SelectedIndexChanged(c) -> c
+ListView single Selected = false | unshown => nothing ->  | nothing -> 
+ListView single Selected = false again | unshown => nothing -> b | ItemSelectionChanged(1:True) SelectedIndexChanged(b) -> b
+ListView single SelectedIndices.Add | unshown => nothing -> c | ItemSelectionChanged(2:True) SelectedIndexChanged(c) -> c
+ListView single SelectedIndices.Add | shown => ItemSelectionChanged(1:False) ItemSelectionChanged(2:True) SelectedIndexChanged(c) -> c
+
+# ItemChecked tells of a changed check state only, not of every item that comes; the selection is told once, with all of it in place.
+ListView Items.RemoveAt the selected | unshown => nothing ->  | nothing -> 
+ListView Items.RemoveAt the selected | shown => ItemSelectionChanged(1:False) SelectedIndexChanged() -> 
+ListView Items.RemoveAt before | unshown => nothing -> b | ItemSelectionChanged(0:True) SelectedIndexChanged(b) -> b
+ListView Items.RemoveAt after | unshown => nothing -> b | ItemSelectionChanged(1:True) SelectedIndexChanged(b) -> b
+ListView Items.Insert before | unshown => nothing -> b | ItemSelectionChanged(2:True) SelectedIndexChanged(b) -> b
+ListView Items.Insert before | shown => nothing -> b
+ListView Items.Add | unshown => nothing -> b | ItemSelectionChanged(1:True) SelectedIndexChanged(b) -> b
+ListView Items.Add | shown => nothing -> b
+ListView Items.Add selected | unshown => nothing -> b,x | ItemSelectionChanged(1:True) ItemSelectionChanged(3:True) SelectedIndexChanged(b,x) -> b,x
+ListView Items.Add selected | shown => ItemSelectionChanged(3:True) SelectedIndexChanged(b,x) -> b,x
+ListView Items[selected] = other | unshown => nothing ->  | nothing -> 
+ListView Items[selected] = other | shown => ItemSelectionChanged(1:False) SelectedIndexChanged() -> 
+ListView Selected = same | unshown => nothing -> b | ItemSelectionChanged(1:True) SelectedIndexChanged(b) -> b
+ListView Selected = true on another | unshown => nothing -> b,c | ItemSelectionChanged(1:True) ItemSelectionChanged(2:True) SelectedIndexChanged(b,c) -> b,c
+ListView Selected = false | unshown => nothing ->  | nothing -> 
+ListView Selected = false again | unshown => nothing -> b | ItemSelectionChanged(1:True) SelectedIndexChanged(b) -> b
+ListView SelectedIndices.Add | unshown => nothing -> b,c | ItemSelectionChanged(1:True) ItemSelectionChanged(2:True) SelectedIndexChanged(b,c) -> b,c
+ListView Checked = true | unshown => nothing -> b | ItemCheck(0:Unchecked>Checked) ItemChecked(a:True) ItemSelectionChanged(1:True) SelectedIndexChanged(b) -> b
+ListView Checked = same | unshown => nothing -> b | ItemCheck(1:Unchecked>Checked) ItemChecked(b:True) ItemSelectionChanged(1:True) SelectedIndexChanged(b) -> b
+ListView Checked = false | unshown => nothing -> b | ItemSelectionChanged(1:True) SelectedIndexChanged(b) -> b
+ListView Items.Add checked | unshown => nothing -> b | ItemCheck(3:Unchecked>Checked) ItemChecked(x:True) ItemSelectionChanged(1:True) SelectedIndexChanged(b) -> b
+ListView Items.Add checked | shown => nothing -> b
+
+# A combo box without a window tells of the source, the text and the selection as one that is shown does.
+ComboBox DataSource = list | unshown => DataSourceChanged TextChanged(0:a) SelectedValueChanged(0:a) SelectedIndexChanged(0:a) -> 0:a | nothing -> 0:a
+ComboBox DataSource = list over selected items | unshown => DataSourceChanged TextChanged(0:a) SelectedValueChanged(0:a) SelectedIndexChanged(0:a) -> 0:a | nothing -> 0:a
+ComboBox DataSource = empty list | unshown => DataSourceChanged -> -1: | nothing -> -1:
+ComboBox DataSource = other list | unshown => DataSourceChanged TextChanged(0:a) SelectedValueChanged(0:a) SelectedIndexChanged(0:a) -> 0:a | nothing -> 0:a
+ComboBox DataSource = other list at the same position | unshown => DataSourceChanged TextChanged(0:a) SelectedValueChanged(0:a) SelectedIndexChanged(0:a) -> 0:a | nothing -> 0:a
+ComboBox DataSource = empty list after a list | unshown => DataSourceChanged -> -1: | nothing -> -1:
+ComboBox DataSource = null | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) DataSourceChanged -> -1: | nothing -> -1:
+ComboBox SelectedValue = other | unshown => TextChanged(2:c) SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c | nothing -> 2:c
+ComboBox SelectedValue = unknown | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1: | nothing -> -1:
+ComboBox DropDown DataSource = list | unshown => DataSourceChanged TextChanged(0:a) SelectedValueChanged(0:a) SelectedIndexChanged(0:a) -> 0:a | nothing -> 0:a
+ComboBox DropDown DataSource = list over selected items | unshown => DataSourceChanged TextChanged(0:a) SelectedValueChanged(0:a) SelectedIndexChanged(0:a) -> 0:a | nothing -> 0:a
+ComboBox DropDown DataSource = empty list | unshown => DataSourceChanged -> -1: | nothing -> -1:
+ComboBox DropDown DataSource = other list | unshown => DataSourceChanged TextChanged(0:a) SelectedValueChanged(0:a) SelectedIndexChanged(0:a) -> 0:a | nothing -> 0:a
+ComboBox DropDown DataSource = other list at the same position | unshown => DataSourceChanged SelectedValueChanged(0:a) SelectedIndexChanged(0:a) -> 0:a | nothing -> 0:a
+ComboBox DropDown DataSource = empty list after a list | unshown => DataSourceChanged -> -1:b | nothing -> -1:b
+ComboBox DropDown DataSource = null | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) DataSourceChanged -> -1: | nothing -> -1:
+ComboBox DropDown SelectedValue = other | unshown => TextChanged(2:c) SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c | nothing -> 2:c
+ComboBox DropDown SelectedValue = unknown | unshown => TextChanged(-1:) SelectedValueChanged(-1:) SelectedIndexChanged(-1:) -> -1: | nothing -> -1:
+
+# A combo box without a window keeps the same item selected through inserts and shows the text the selection has.
+ComboBox Items.Clear | unshown => nothing -> -1: | nothing -> -1:
+ComboBox Items.Insert before | unshown => nothing -> 2:b | nothing -> 2:b
+ComboBox Items.Insert at the selected | unshown => nothing -> 2:b | nothing -> 2:b
+ComboBox Items[selected] = other | unshown => nothing -> 1:x | nothing -> 1:x
+ComboBox Text = other item | unshown => TextChanged(2:c) SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c | nothing -> 2:c
+ComboBox Text = empty | unshown => nothing -> 1:b | nothing -> 1:b
+ComboBox Sorted = true | unshown => nothing -> 1:b | nothing -> 1:b
+ComboBox DropDown Items.Insert before | unshown => nothing -> 2:b | nothing -> 2:b
+ComboBox DropDown Items.Insert at the selected | unshown => nothing -> 2:b | nothing -> 2:b
+ComboBox DropDown Items[selected] = other | unshown => nothing -> 1:b | nothing -> 1:b
+ComboBox DropDown Text = unknown | unshown => TextChanged(1:x) -> 1:x | nothing -> 1:x
+ComboBox DropDown Text = empty | unshown => TextChanged(1:) -> 1: | nothing -> 1:
+ComboBox DropDown Sorted = true | unshown => nothing -> 1:b | nothing -> 1:b
+
+# Sorting keeps the item selected.
+ComboBox Sorted = true | shown => nothing -> 1:b
+ComboBox DropDown Sorted = true | shown => nothing -> 1:b
+
+# The text is told of once, when it is in place.
+ComboBox Text = other item | shown => TextChanged(2:c) SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c
+ComboBox Text = unknown | shown => nothing -> 1:b
+ComboBox Text = empty | shown => nothing -> 1:b
+ComboBox DropDown Text = other item | shown => TextChanged(1:c) SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c
+ComboBox DropDown DataSource = other list at the same position | shown => DataSourceChanged SelectedValueChanged(0:a) SelectedIndexChanged(0:a) -> 0:a
+
+# Setting a row to the state it has raises nothing.
+ListBox SetSelected on again | unshown => nothing -> 1:b | nothing -> 1:b
+ListBox SetSelected on again | shown => nothing -> 1:b
+ListBox SetSelected off again | unshown => nothing -> 1:b | nothing -> 1:b
+ListBox SetSelected off again | shown => nothing -> 1:b
+ListBox MultiExtended SetSelected on again | unshown => nothing -> 1:b | nothing -> 1:b
+ListBox MultiExtended SetSelected on again | shown => nothing -> 1:b
+ListBox MultiExtended SetSelected off again | unshown => nothing -> 1:b | nothing -> 1:b
+ListBox MultiExtended SetSelected off again | shown => nothing -> 1:b
+
+# SelectedIndex, SelectedItem, Text and SelectedValue select that row alone in every mode; an unknown value selects none.
+ListBox SetSelected on | unshown => SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c | nothing -> 2:c
+ListBox SelectedValue = unknown | unshown => SelectedValueChanged(:) SelectedIndexChanged(:) -> : | nothing -> :
+ListBox SelectedValue = unknown | shown => SelectedValueChanged(:) SelectedIndexChanged(:) -> :
+ListBox MultiExtended SelectedIndex = other | unshown => SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c | nothing -> 2:c
+ListBox MultiExtended SelectedIndex = other | shown => SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c
+ListBox MultiExtended SelectedItem = other | unshown => SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c | nothing -> 2:c
+ListBox MultiExtended SelectedItem = other | shown => SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c
+ListBox MultiExtended Text = other item | unshown => SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c | nothing -> 2:c
+ListBox MultiExtended Text = other item | shown => SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c
+ListBox MultiExtended SelectedValue = other | unshown => SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c | nothing -> 2:c
+ListBox MultiExtended SelectedValue = other | shown => SelectedValueChanged(2:c) SelectedIndexChanged(2:c) -> 2:c
+ListBox MultiExtended SelectedValue = same | unshown => nothing -> 1:b | nothing -> 1:b
+ListBox MultiExtended SelectedValue = same | shown => nothing -> 1:b
+
+# SelectionMode.None leaves nothing selected.
+ListBox SelectionMode = None | unshown => nothing -> : | nothing -> :
+ListBox MultiExtended SelectionMode = None | unshown => nothing -> : | nothing -> :
+
+# A replaced item is told of once.
+ListBox Items[selected] = other | shown => SelectedValueChanged(1:x) SelectedIndexChanged(1:x) -> 1:x
+ListBox MultiExtended Items[selected] = other | shown => SelectedValueChanged(1:x) SelectedIndexChanged(1:x) -> 1:x
+
+# Setting a node to the check state it has raises nothing.
+TreeView Checked = same | unshown => nothing -> b | BeforeSelect(b:Unknown none) AfterSelect(b:Unknown b) -> b
+TreeView Checked = same | shown => nothing -> b
+
+# AfterCollapse has the action Collapse; collapsing moves the selection off a hidden child without a window, too.
+TreeView Expand, Collapse | shown => BeforeExpand(a:Expand) AfterExpand(a:Expand) BeforeCollapse(a:Collapse) AfterCollapse(a:Collapse) -> b
+TreeView Collapse over the selected child | unshown => nothing -> a | BeforeSelect(a:Unknown none) AfterSelect(a:Unknown a) -> a
+TreeView Collapse over the selected child | shown => BeforeExpand(a:Expand) AfterExpand(a:Expand) BeforeSelect(a1:Unknown b) AfterSelect(a1:Unknown a1) BeforeCollapse(a:Collapse) AfterCollapse(a:Collapse) -> a
+
+# A tree without a selection stays so when it gets the focus or loses its nodes.
+TreeView Nodes.Clear | shown => nothing -> none
+TreeView Nodes.RemoveAt the selected | unshown => nothing -> none | nothing -> none
+TreeView Nodes.RemoveAt the last selected | unshown => nothing -> none | nothing -> none
+TreeView Nodes.RemoveAt the selected child | unshown => nothing -> none | BeforeExpand(a:Expand) AfterExpand(a:Expand) -> none
+TreeView Nodes.RemoveAt the last selected child | unshown => nothing -> none | BeforeExpand(a:Expand) AfterExpand(a:Expand) -> none
+TreeView Nodes.RemoveAt the only selected child | unshown => nothing -> none | nothing -> none
+TreeView Nodes.RemoveAt over the selected child | unshown => nothing -> none | nothing -> none
+TreeView SelectedNode = null | unshown => nothing -> none | nothing -> none
+TreeView SelectedNode = null without a selection | unshown => nothing -> none | nothing -> none
+TreeView SelectedNode without a selection | shown => BeforeSelect(a:Unknown none) AfterSelect(a:Unknown a) -> a
+
+# Without a window the same page stays selected through inserts and removals, and the index is the one of a page.
+TabControl TabPages.Clear | unshown => nothing -> -1: | nothing -> -1:
+TabControl TabPages.RemoveAt before | unshown => nothing -> 0:b | nothing -> 0:b
+TabControl TabPages.RemoveAt the only | unshown => nothing -> -1: | nothing -> -1:
+TabControl TabPages.Insert before | unshown => nothing -> 2:b | nothing -> 2:b
+TabControl TabPages.Insert at the selected | unshown => nothing -> 2:b | nothing -> 2:b
+TabControl TabPages.Add the first | unshown => nothing -> 0:x | nothing -> 0:x
+TabControl SelectedIndex = -1 | unshown => nothing -> -1: | nothing -> -1:
+
+# The first focus of a form raises no Click, and selects the first radio button of a group without a choice.
+RadioButton Checked = same | unshown => nothing -> a | nothing -> a
+RadioButton Checked = true on another | unshown => a.CheckedChanged(b) b.CheckedChanged(b) -> b | nothing -> b
+RadioButton Checked = false | unshown => a.CheckedChanged() ->  | a.CheckedChanged(a) -> a
+RadioButton Checked = false again | unshown => nothing -> a | nothing -> a
+RadioButton AutoCheck = false, Checked = true on another | unshown => b.CheckedChanged(ab) -> ab | nothing -> ab

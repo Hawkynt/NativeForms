@@ -123,6 +123,7 @@ Editor.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
 Editor.csproj | Project | Adjusted | 1
 Editor.csproj | TargetFramework | Adjusted | 1
 Editor.csproj | UseWindowsForms | Adjusted | 1
+Editor.csproj | WindowsFormsBehavior.cs | Adjusted | 1
 Editor.csproj | api | System.Drawing.Font | 1
 Editor.csproj | api | System.Drawing.Font..ctor(Font, FontStyle) | 1
 Editor.csproj | api | System.Drawing.FontStyle | 2

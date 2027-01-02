@@ -5,6 +5,7 @@ CSWinFormDataGridView.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted |
 CSWinFormDataGridView.csproj | Project | Adjusted | 1
 CSWinFormDataGridView.csproj | TargetFramework | Adjusted | 1
 CSWinFormDataGridView.csproj | UseWindowsForms | Adjusted | 1
+CSWinFormDataGridView.csproj | WindowsFormsBehavior.cs | Adjusted | 1
 CSWinFormDataGridView.csproj | api | System.Drawing.Bitmap | 4
 CSWinFormDataGridView.csproj | api | System.Drawing.Color | 4
 CSWinFormDataGridView.csproj | api | System.Drawing.Color.Magenta | 4

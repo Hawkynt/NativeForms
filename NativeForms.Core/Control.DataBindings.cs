@@ -13,6 +13,7 @@ public abstract partial class Control : IBindableComponent {
   private static readonly object _bindingContextKey = new();
   private static readonly object _implicitBindingContextKey = new();
   private static readonly object _bindingContextChangedEvent = new();
+  private static readonly object _silentChangeEvent = new();
 
   /// <summary>How many binding collections hold bindings, plus how many <see cref="BindingContextChanged"/> handlers exist: while 0, a parent change has nobody to tell.</summary>
   private static int _bindingContextListeners;
@@ -30,6 +31,33 @@ public abstract partial class Control : IBindableComponent {
       this.SetAttached(_dataBindingsKey, bindings);
       return bindings;
     }
+  }
+
+  /// <summary>Whether a change made in code is told of now: always, unless the control follows Windows Forms and is not shown yet.</summary>
+  private protected bool TellsOfChanges => this.IsRealized || !Application.FollowsWindowsForms;
+
+  /// <summary>A property changed without its change event: a binding that listens to that event listens here, too.</summary>
+  internal event EventHandler SilentlyChanged {
+    add => this.SetAttached(_silentChangeEvent, (this.TryGetAttached(_silentChangeEvent, out var own) ? (EventHandler?)own : null) + value);
+    remove {
+      if (!this.TryGetAttached(_silentChangeEvent, out var own))
+        return;
+
+      if ((EventHandler?)own - value is { } left)
+        this.SetAttached(_silentChangeEvent, left);
+      else
+        this.ClearAttached(_silentChangeEvent);
+    }
+  }
+
+  /// <summary>Lets the bindings of <paramref name="properties"/> follow a change that raises no event.</summary>
+  private protected void TellBindings(params ReadOnlySpan<string> properties) {
+    if (this.TryGetAttached(_dataBindingsKey, out var bindings))
+      foreach (var property in properties)
+        ((ControlBindingsCollection)bindings!)[property]?.OnSilentChange();
+
+    if (this.TryGetAttached(_silentChangeEvent, out var handler))
+      ((EventHandler)handler!)(this, EventArgs.Empty);
   }
 
   /// <summary>
