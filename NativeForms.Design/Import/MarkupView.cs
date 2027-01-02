@@ -107,6 +107,8 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       (width, height) = (width + (int)Math.Round(around.Left + around.Right), height + (int)Math.Round(around.Top + around.Bottom));
     this.Emit($"this.{(this.UserControl ? "Size" : "ClientSize")} = new Size({this.Length(root, width, "Width", "WidthRequest")}, {this.Length(root, height, "Height", "HeightRequest")});");
     this.Emit($"this.Text = {(root.Get("Title") is { } title ? this.Words(root, title, title, "Title") : Quote(name))};");
+    if (!this.UserControl && this.PictureOf(root, "Icon")?.Image is { } icon)
+      this.Emit($"this.Icon = {this.Images!.Use(icon, this.Namespace)};");
     this.Bind(root, "Form", "this", null);
     if (_rootPanel is not null)
       root = new AddedElement("UserControl", root.Line, root);
@@ -304,6 +306,8 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
   }
 
   private string Place(ViewElement element, string? parent, string container, int availableWidth, int availableHeight, int index, Room room = default) {
+    if (element.Kind == "Image")
+      this.PictureOf(element, "Source"); // its size counts already for what goes around it
     if (this.Arranges && this.Wrapped(element, container, room, availableWidth, availableHeight) is { } wrapped)
       element = wrapped;
     var kind = element.Kind;
@@ -335,8 +339,9 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     this.Record(element.Line, name, $"{kind} → {type}{(fallback && this.IsWpf && WpfMapping.Default.WhyNot(kind) is { } why ? ". " + why : "")}", fallback ? MigrationOutcome.Fallback : MigrationOutcome.Mapped);
     _converted.Add(element);
     this.Bind(element, type, target, parent);
-    // The text of a caption is no child.
-    var caption = text is not null ? text.Plain : type switch {
+    // The text of a caption is no child, and neither is a picture a control has as its own.
+    var face = text is null && type is "Button" or "CheckBox" or "RadioButton" or "Label" && kind != "Separator" && HoldsImage(element) ? this.FaceOf(element, element.Inner, false) : null;
+    var caption = face is not null ? face.Caption : text is not null ? text.Plain : type switch {
       "TextBox" => element.Caption("Text", "Value"),
       "Label" or "Button" or "CheckBox" or "RadioButton" => element.Caption("Text", "Content", "Header", "Value"),
       "GroupBox" => element.Get("Header"),
@@ -430,8 +435,10 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
       else if (type != "TextBox")
         caption = type == "Expander" ? AccessKey(caption, false).Replace("&&", "&", StringComparison.Ordinal)
           : this.IsWpf && kind != "TextBlock" ? AccessKey(caption) : caption.Replace("&", "&&", StringComparison.Ordinal);
-      this.Emit($"{target}.Text = {this.Words(element, words, caption, "Text", "Content", "Header", "Value")};");
+      this.Emit($"{target}.Text = {(face is null ? this.Words(element, words, caption, "Text", "Content", "Header", "Value") : this.WordsOf(face))};");
     }
+    if (face is not null)
+      this.EmitFace(face, target);
     if (type == "LinkLabel")
       this.Link(text!, target);
     if (text is not null)
@@ -476,6 +483,8 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
           break;
         }
 
+    if (this.Arranges && kind == "Image")
+      this.Show(element, target, width, height);
     this.Details(element, kind, type, target);
     if (this.IsWpf && type == "RichTextBox" && text is null)
       this.Flow(element, target, width);
@@ -520,7 +529,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     if (!nested) {
       if (kind == "Separator")
         return target;
-      if (children.Count > 0 || type is "DataGridView" or "PictureBox")
+      if (children.Count > 0 || type is "DataGridView" || type == "PictureBox" && this.PictureOf(element, "Source") is null)
         this.Record(element.Line, name, "Connect the original data, image or nested content.");
       return target;
     }

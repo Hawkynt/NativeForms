@@ -2243,6 +2243,37 @@ A `TextBlock` and a `FlowDocument` have parts with formats of their own (#489). 
   A label breaks a text that does not fit also without it. `TextTrimming` is `AutoEllipsis`.
 - **`Label.Target`** is the label's `MnemonicTarget`: Alt and the letter go there, wherever it is in the tab order.
 
+### WPF images
+
+The pictures of a view stay the files they are (#492). Each goes into the program as it is, and `NativeFormsViews/AppImages.cs` reads
+it when it is first needed, once for all controls that show it:
+
+```csharp
+internal static AnimatedImage Logo => field ??= Read("Images/logo.png");
+
+this.logo.SizeMode = PictureBoxSizeMode.Zoom;
+this.logo.Image = AppImages.Logo;
+```
+
+| WPF | becomes |
+|---|---|
+| `Image` with a `Source` | `PictureBox`; `Stretch` is the `SizeMode`: `Uniform` is `Zoom`, `Fill` is `StretchImage`, `None` is `CenterImage`, or `Normal` where the picture is larger than its box |
+| an `Image` in a `Button`, `CheckBox`, `RadioButton` or `Label`, alone or with a text in a `StackPanel`, `WrapPanel` or `DockPanel` | `Image`, `Text` and `TextImageRelation` of the control |
+| `MenuItem.Icon`, an `Image` in the header of a menu item or in a button of a `ToolBar` | `Image` of the item, in the size the bar has for its icons |
+| `Window.Icon` | `Form.Icon` |
+
+- **Addresses**: a path beside the view, `/Images/a.png`, `/Store;component/…`, `pack://application:,,,/…`, `ms-appx:///…` of WinUI, in an attribute, a
+  `BitmapImage`, a resource or a style, and the name a linked file has in the project. Upper and lower case do not matter, as on
+  Windows. A web address of an `Image` is its `ImageLocation`.
+- **Size**: an `Image` without one gets what WPF gives it, by the shape of the picture, its resolution and the room it has. In a room
+  that is as large as what is in it, that is the size when the window opens; it does not follow a resize.
+- **Formats** are those of `ImageDecoder`: PNG, JPEG, BMP, GIF, ICO. Of an animation the first picture shows, as in WPF.
+- **Names** in `AppImages` are those of the files; a number tells apart two of one name, and `AppImages2` is the class where the project has the word already.
+- **Reported** with line and reason: a file that is missing, in another assembly, beside the program (`siteoforigin`) or of another format;
+  `UniformToFill`, which shows the whole picture here; `StretchDirection`; a part or a rotation of a bitmap; a picture on a button whose
+  size there is not that of the file, since a button does not scale its image. Drawings (`DrawingImage`) and `ImageBrush` are #488, and a bound `Source` is #484.
+- **Code** that sets `Source` is reported (#491). The design view does not run `AppImages` and shows the box without its picture.
+
 ### WPF styles and resources
 
 The import resolves styles and resources itself (#483); it reads App.xaml, the dictionaries it merges and the resources of the

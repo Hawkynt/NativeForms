@@ -44,9 +44,6 @@ internal abstract class ViewElement(string kind, int line) {
   /// <summary>About the height its text has, when that is known.</summary>
   internal int? TextHeight { get; set; }
 
-  /// <summary>The size a shape wants.</summary>
-  internal System.Drawing.Size? NaturalSize { get; set; }
-
   /// <summary>How far a shape is from the place it has in a canvas.</summary>
   internal System.Drawing.Point Offset { get; set; }
 
@@ -65,6 +62,25 @@ internal abstract class ViewElement(string kind, int line) {
 
   /// <summary>The members nothing asked for.</summary>
   internal virtual IEnumerable<string> Unread => [];
+
+  /// <summary>The size of its picture in units of XAML, when it has one, or the size a shape wants.</summary>
+  internal (double Width, double Height)? Natural { get; set; }
+
+  /// <summary>The literal value of a member, without noting that it was asked for.</summary>
+  internal string? Peek(string name) {
+    string? seen = null;
+    this.GetIf(name, value => {
+      seen = value;
+      return false;
+    });
+    return seen;
+  }
+
+  /// <summary>The address a member has as a text, and the file it is written in, which a relative one starts from; <see langword="null"/> when it has none.</summary>
+  internal virtual (string Address, string File)? Address(string name) => null;
+
+  /// <summary>The <c>BitmapImage</c> a member has, and whether it is written there and not a resource.</summary>
+  internal virtual (ViewElement Element, bool IsOwn)? Bitmap(string name) => null;
 
   /// <summary>Whether a member is set, without taking note of its value.</summary>
   internal abstract bool Has(string name);
@@ -268,6 +284,36 @@ internal sealed class XamlViewElement : ViewElement {
   };
 
   internal override IEnumerable<string> Unread => _node.Members.Where(m => m.Kind == XamlMemberKind.Own && !_read.Contains(m)).Select(static m => m.Name);
+
+  /// <summary>What a member has once references are followed, and the file and the scope that is written in.</summary>
+  private (XamlValue Value, string File, XamlResource? From)? Followed(string name) {
+    var from = new List<XamlResource>();
+    XamlValue? value;
+    var file = _document.Path;
+    if (this.Find(name) is { } member)
+      value = member.Value is { } written ? _resources.Resolve(written, _node, file, _scope, from) : null;
+    else if (_style?.Setters.GetValueOrDefault(name) is { Written.Value: { } set } setter) {
+      file = setter.Style.File;
+      value = _resources.Resolve(set, setter.Node, file, setter.Style.Scope, from);
+    } else
+      return null;
+
+    return value is null ? null : (value, from.Count > 0 ? from[^1].File : file, from.LastOrDefault());
+  }
+
+  internal override (string Address, string File)? Address(string name)
+    => this.Followed(name) is ({ } value, var file, _) && value is XamlText text ? this.Read(name, (text.Text.Trim(), file)) : null;
+
+  internal override (ViewElement Element, bool IsOwn)? Bitmap(string name) {
+    if (this.Followed(name) is not ({ } value, _, var from) || value is not XamlObject { Form: XamlForm.Element, Type.Name: "BitmapImage" } bitmap)
+      return null;
+
+    this.Take(name);
+    var isOwn = from is null && this.Find(name) is not null;
+    from ??= isOwn ? null : _style!.Setters[name].Style;
+    _resources.Take(bitmap);
+    return (new XamlViewElement(from?.Document ?? _document, bitmap, _resources, from?.Scope ?? _scope), isOwn);
+  }
 
   internal override bool Has(string name) => this.Find(name) is not null || _style?.Setters.ContainsKey(name) == true;
 

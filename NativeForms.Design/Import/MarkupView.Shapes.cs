@@ -75,27 +75,27 @@ internal sealed partial class MarkupView {
   private void Size(ViewElement element, ShapeBox shape, string container, bool isPath, Action<string, string> set) {
     var line = shape.StrokeColor.A == 0 ? 0 : shape.StrokeThickness;
     if (!isPath) {
-      element.NaturalSize = new(Math.Max(1, Up(line)), Math.Max(1, Up(line)));
+      element.Natural = (Math.Max(1, Up(line)), Math.Max(1, Up(line)));
       return;
     }
 
     var bounds = shape.MeasurePath();
     if (shape.Stretch != Stretch.None) {
-      element.NaturalSize = new(Math.Max(1, Up(bounds.Width)), Math.Max(1, Up(bounds.Height)));
+      element.Natural = (Math.Max(1, Up(bounds.Width)), Math.Max(1, Up(bounds.Height)));
       return;
     }
 
     // In a canvas the control is only as large as what it shows, also where that is left of the canvas or above it.
     if (container == "Canvas" && !((string[])["Width", "Height", "Canvas.Right", "Canvas.Bottom"]).Any(element.Has) && !bounds.IsEmpty) {
       var corner = new Point((int)Math.Floor(Math.Clamp(bounds.X, -32000f, 32000f)), (int)Math.Floor(Math.Clamp(bounds.Y, -32000f, 32000f)));
-      element.NaturalSize = new(Math.Max(1, Up(bounds.Right) - corner.X), Math.Max(1, Up(bounds.Bottom) - corner.Y));
+      element.Natural = (Math.Max(1, Up(bounds.Right) - corner.X), Math.Max(1, Up(bounds.Bottom) - corner.Y));
       element.Offset = corner;
       if (corner != Point.Empty)
         set("Origin", Place(corner.X, corner.Y));
       return;
     }
 
-    element.NaturalSize = new(Math.Max(1, Up(bounds.Right)), Math.Max(1, Up(bounds.Bottom)));
+    element.Natural = (Math.Max(1, Up(bounds.Right)), Math.Max(1, Up(bounds.Bottom)));
 
     // What is a hair over a whole number is a rounding error of the curves.
     static int Up(float length) => (int)Math.Ceiling(Math.Min(32000, length) - 0.01);

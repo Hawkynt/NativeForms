@@ -322,13 +322,21 @@ internal sealed partial class MarkupView {
   }
 
   private void Item(ViewElement item, string type, string target, string container, ItemCaption caption) {
-    var text = item.Kind == "MenuItem" ? item.Get("Header") ?? item.Part("Header")?.Caption() : item.Caption("Text", "Content");
-    if (text is { Length: > 0 })
+    var face = item.Kind == "MenuItem" ? item.Part("Header") is { } header ? this.FaceOf(item, [header], true) : null
+      : type == "ToolStripButton" && HoldsImage(item) ? this.FaceOf(item, item.Inner, true) : null;
+    // The icon of an item comes before a picture in its caption.
+    var icon = item.Part("Icon") is { Kind: "Image" } part ? this.FaceOf(item, [part], true) : null;
+    var text = face is not null ? face.Caption : item.Kind == "MenuItem" ? item.Get("Header") ?? item.Part("Header")?.Caption() : item.Caption("Text", "Content");
+    if (face is { Caption.Length: > 0 })
+      this.Emit($"{target}.Text = {this.WordsOf(face)};");
+    else if (text is { Length: > 0 })
       this.Emit($"{target}.Text = {this.Words(item, text, type is "ToolStripTextBox" or "ToolStripStatusLabel" ? text : item.Kind == "TextBlock" ? text.Replace("&", "&&", StringComparison.Ordinal) : AccessKey(text), "Header", "Text", "Content")};");
     else if (caption.Text is { } own)
       this.Emit($"{target}.Text = {Quote(own)};");
-    else if (type is "ToolStripButton" or "ToolStripMenuItem" && !caption.IsOfCommand)
+    else if (type is "ToolStripButton" or "ToolStripMenuItem" && !caption.IsOfCommand && (icon ?? face) is null)
       this.Record(item.Line, item.Kind, "Connect the original image or content; the item has no text.");
+    if ((icon ?? face) is { } shown)
+      this.EmitFace(shown, target);
 
     if (IsFalse(item.Get("IsEnabled")))
       this.Emit($"{target}.Enabled = false;");
