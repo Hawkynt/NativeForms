@@ -712,6 +712,23 @@ internal static partial class NativeMethods {
   internal static bool IsContainer(nint widget)
       => widget != 0 && g_type_check_instance_is_a(widget, g_type_from_name("GtkContainer")) != 0;
 
+  /// <summary>The label that shows a widget's caption: the widget itself or the first one inside it; 0 without one.</summary>
+  /// <remarks>A button with an image keeps its label some containers further in.</remarks>
+  internal static nint LabelIn(nint widget) {
+    if (IsLabel(widget))
+      return widget;
+
+    if (!IsContainer(widget))
+      return 0;
+
+    nint label = 0;
+    var children = gtk_container_get_children(widget);
+    for (uint i = 0; label == 0 && g_list_nth_data(children, i) is var child and not 0; ++i)
+      label = LabelIn(child);
+    g_list_free(children);
+    return label;
+  }
+
   // --- Widget images ---------------------------------------------------------------------------
 
   /// <summary>The image sits left of the button's label (a <c>GtkPositionType</c> value).</summary>
