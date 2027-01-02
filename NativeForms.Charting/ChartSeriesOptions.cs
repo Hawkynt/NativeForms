@@ -136,6 +136,18 @@ public sealed partial class ChartSeriesOptions : ChartElement {
     set => this.Set(ref field, double.IsFinite(value) ? Math.Max(0, value) : 0);
   }
 
+  /// <summary>How many lines a price has to break to turn a <see cref="ChartType.ThreeLineBreak"/> chart, 3 by default.</summary>
+  public int LinesInBreak {
+    get => field;
+    set => this.Set(ref field, Math.Max(1, value));
+  } = 3;
+
+  /// <summary>Which of a point's values, from 0, is the price of a chart without time; -1 (the default) takes the closing one, the fourth, or the only one.</summary>
+  public int UsedYValue {
+    get => field;
+    set => this.Set(ref field, Math.Max(-1, value));
+  } = -1;
+
   /// <summary>The size in points of a word cloud's smallest word.</summary>
   public double MinFontSize {
     get => field;
@@ -147,6 +159,93 @@ public sealed partial class ChartSeriesOptions : ChartElement {
     get => field;
     set => this.Set(ref field, double.IsNaN(value) ? 60 : Math.Clamp(value, 4, 200));
   } = 60;
+
+  /// <summary>The colour of what goes up in price charts and waterfalls; <see cref="Color.Empty"/> takes <see cref="Renderers.FinancialRenderer.RisingColor"/>.</summary>
+  public Color RisingColor {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The colour of what goes down in price charts and waterfalls; <see cref="Color.Empty"/> takes <see cref="Renderers.FinancialRenderer.FallingColor"/>.</summary>
+  public Color FallingColor {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>
+  /// The width of a funnel's neck as a share of the plot, 0 to 1: the stages narrow towards it whatever comes next.
+  /// <see cref="double.NaN"/> (the default) has no neck, each stage narrows to the next.
+  /// </summary>
+  public double NeckWidth {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? value : Math.Clamp(value, 0, 1));
+  } = double.NaN;
+
+  /// <summary>The height of a funnel's neck as a share of the plot, 0 to 1; only with a <see cref="NeckWidth"/>.</summary>
+  public double NeckHeight {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 0 : Math.Clamp(value, 0, 1));
+  }
+
+  /// <summary>Where the scale of a gauge begins, in degrees clockwise from the top.</summary>
+  public double StartAngle {
+    get => field;
+    set => this.Set(ref field, double.IsFinite(value) ? value : -135);
+  } = -135;
+
+  /// <summary>How far the scale of a gauge goes round, 10 to 360 degrees.</summary>
+  public double SweepAngle {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 270 : Math.Clamp(value, 10, 360));
+  } = 270;
+
+  /// <summary>The thickness of a gauge's scale as a share of its radius, 0.02 to 0.9.</summary>
+  public double ArcThickness {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 0.2 : Math.Clamp(value, 0.02, 0.9));
+  } = 0.2;
+
+  /// <summary>The gap between the cells of a heatmap or treemap; -1 (the default) takes the type's own.</summary>
+  public int CellGap {
+    get => field;
+    set => this.Set(ref field, Math.Clamp(value, -1, 100));
+  } = -1;
+
+  /// <summary>How many symbols an icon array shares out, 1 to 10,000.</summary>
+  public int SymbolCount {
+    get => field;
+    set => this.Set(ref field, Math.Clamp(value, 1, 10_000));
+  } = 100;
+
+  /// <summary>The colour of what is done of a Gantt chart's tasks; <see cref="Color.Empty"/> takes the task's.</summary>
+  public Color CompletedColor {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>The colour of what is left of a Gantt chart's tasks; <see cref="Color.Empty"/> takes a light shade of the task's.</summary>
+  public Color RemainingColor {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Whether arrows lead from the tasks of a Gantt chart to those that wait for them.</summary>
+  public bool ShowDependencies {
+    get => field;
+    set => this.Set(ref field, value);
+  } = true;
+
+  /// <summary>The colour of a timeline's line and of what leads from it to the events; <see cref="Color.Empty"/> takes a shade of the text's.</summary>
+  public Color LineColor {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Whether the events of a timeline stand above and below the line in turn, or all above.</summary>
+  public bool AlternateSides {
+    get => field;
+    set => this.Set(ref field, value);
+  } = true;
 
   /// <summary>How a treemap divides its area.</summary>
   public TreemapLayout TreemapLayout {

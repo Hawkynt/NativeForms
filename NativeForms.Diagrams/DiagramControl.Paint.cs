@@ -29,7 +29,10 @@ public partial class DiagramControl {
     var view = this.CurrentView(layout);
     this.MoveIntoView(ref view, plot);
     g.PushClip(plot);
-    layout.Scene.Paint(g, view, theme.Accent, _hovered, _selected);
+    if (layout.Renderer is { UsesSurface: true } renderer)
+      this.PaintBy(renderer, g, view, layout);
+    else
+      layout.Scene.Paint(g, view, theme.Accent, _hovered, _selected);
     g.PopClip();
 
     if (this.PlotAreaBorderWidth > 0)
@@ -43,12 +46,30 @@ public partial class DiagramControl {
 
   private static Color Or(Color own, Color standard) => own.IsEmpty ? standard : own;
 
-  private DiagramScene.View CurrentView(LayoutState layout) => new() {
-    Scale = layout.FitScale * this.ZoomLevel,
+  private void PaintBy(DiagramRenderer renderer, IGraphics graphics, in DiagramScene.View view, LayoutState layout) {
+    var hits = layout.Hits ??= [];
+    hits.Clear();
+    renderer.Paint(new() {
+      Diagram = this,
+      Graphics = graphics,
+      Scene = layout.Scene,
+      Plot = layout.Plot,
+      View = view,
+      FittedView = this.CurrentView(layout, 1, PointF.Empty),
+      Progress = _animation?.Progress ?? 1,
+      Selected = _selected,
+      Hits = hits,
+    });
+  }
+
+  private DiagramScene.View CurrentView(LayoutState layout) => this.CurrentView(layout, this.ZoomLevel, _pan);
+
+  private DiagramScene.View CurrentView(LayoutState layout, float zoom, PointF pan) => new() {
+    Scale = layout.FitScale * zoom,
     Dpi = this.DpiScale,
     Origin = new(
-        layout.Plot.X + _pan.X + layout.FitOrigin.X * this.ZoomLevel,
-        layout.Plot.Y + _pan.Y + layout.FitOrigin.Y * this.ZoomLevel),
+        layout.Plot.X + pan.X + layout.FitOrigin.X * zoom,
+        layout.Plot.Y + pan.Y + layout.FitOrigin.Y * zoom),
     Clip = layout.Plot,
     Shapes = 1,
     Texts = 1,

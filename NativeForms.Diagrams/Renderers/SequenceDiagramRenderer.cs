@@ -37,6 +37,15 @@ public sealed class SequenceDiagramRenderer : DiagramRenderer {
     public readonly bool IsLoop => this.From == this.To;
   }
 
+  /// <summary>The least height of the head of a lifeline.</summary>
+  public float HeaderHeight { get; set; }
+
+  /// <summary>The least distance between two lifelines; longer texts move them further apart.</summary>
+  public float LifelineSpacing { get; set; }
+
+  /// <summary>The least distance between two messages.</summary>
+  public float MessageSpacing { get; set; }
+
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.SequenceDiagram;
 
@@ -63,7 +72,7 @@ public sealed class SequenceDiagramRenderer : DiagramRenderer {
     if (lines.Count == 0)
       return;
 
-    SpreadLines(lines, steps);
+    SpreadLines(lines, steps, this.LifelineSpacing);
     var head = 0f;
     foreach (var line in lines)
       head = Math.Max(head, line.Size.Height);
@@ -75,6 +84,8 @@ public sealed class SequenceDiagramRenderer : DiagramRenderer {
     for (var i = 0; i < steps.Count; ++i) {
       var step = steps[i];
       y += Math.Max(plain, step.Size.Height) + 6;
+      if (i > 0 && steps[i - 1].Y + this.MessageSpacing > y)
+        y = steps[i - 1].Y + this.MessageSpacing;
       if (step.Message.MessageType == DiagramMessageType.Create && !step.IsLoop && float.IsNaN(lines[step.To].CreatedAt)) {
         var line = lines[step.To];
         y = Math.Max(y, head + 14 + line.Size.Height / 2);
@@ -117,14 +128,14 @@ public sealed class SequenceDiagramRenderer : DiagramRenderer {
       var text = new Compartments(context);
       text.AddHead(isActor ? null : stereotype, name, context.Font);
       var size = text.Size;
-      lines.Add(new() { Element = element, Text = text, Color = color, IsActor = isActor, Size = isActor ? new(size.Width, size.Height + _Figure) : new(Math.Max(70, size.Width + 6), size.Height + 6) });
+      lines.Add(new() { Element = element, Text = text, Color = color, IsActor = isActor, Size = isActor ? new(size.Width, size.Height + _Figure) : DiagramShapes.AtLeast(DiagramNodeShape.Rectangle, size + new SizeF(6, 6), 70, this.HeaderHeight) });
       index.TryAdd(id, lines.Count - 1);
       return lines.Count - 1;
     }
   }
 
   /// <summary>Gives every line the room its head and the texts between it and others need.</summary>
-  private static void SpreadLines(List<Line> lines, List<Step> steps) {
+  private static void SpreadLines(List<Line> lines, List<Step> steps, float spacing) {
     lines[0].X = lines[0].Size.Width / 2;
     for (var i = 1; i < lines.Count; ++i) {
       var x = lines[i - 1].X + (lines[i - 1].Size.Width + lines[i].Size.Width) / 2 + 26;
@@ -141,7 +152,7 @@ public sealed class SequenceDiagramRenderer : DiagramRenderer {
           x = Math.Max(x, lines[low].X + step.Size.Width + 2 * _Bar + 26);
       }
 
-      lines[i].X = x;
+      lines[i].X = Math.Max(x, lines[i - 1].X + (spacing > 0 ? spacing : 0));
     }
   }
 

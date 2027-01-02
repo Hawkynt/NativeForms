@@ -26,12 +26,26 @@ namespace Hawkynt.NativeForms.Charting;
 [DesignerCategory("Data and visualization")]
 public partial class Chart : OwnerDrawnControl {
   private ChartSeriesCollection? _series;
+
+  /// <summary>What the last layout pass drew: <see cref="_series"/>, or what the <see cref="Companion"/> has for the chart's type.</summary>
+  private ChartSeriesCollection? _drawn;
   private ChartAreaCollection? _areas;
   private ChartLegendCollection? _legends;
   private ChartTitleCollection? _titles;
 
+  /// <summary>The fonts and colours of the headings; a chart that sets none has none of it.</summary>
+  private sealed class HeadingLook {
+    public Color TitleColor, SubtitleColor;
+    public Font? TitleFont, SubtitleFont;
+  }
+
+  private HeadingLook? _headings;
+
   /// <summary>Creates an empty chart.</summary>
   public Chart() => this.Size = new(320, 240);
+
+  /// <summary>What a package on top of the chart keeps with it.</summary>
+  internal IChartCompanion? Companion { get; set; }
 
   /// <summary>The series to draw.</summary>
   public ChartSeriesCollection Series => _series ??= new(this);
@@ -83,6 +97,54 @@ public partial class Chart : OwnerDrawnControl {
     }
   } = string.Empty;
 
+  /// <summary>The font of <see cref="Title"/>; <see langword="null"/> takes the chart's, larger and bold.</summary>
+  public Font? TitleFont {
+    get => _headings?.TitleFont;
+    set {
+      if (this.TitleFont == value)
+        return;
+
+      (_headings ??= new()).TitleFont = value;
+      this.ModelChanged();
+    }
+  }
+
+  /// <summary>The colour of <see cref="Title"/>; <see cref="Color.Empty"/> takes the theme's text colour.</summary>
+  public Color TitleColor {
+    get => _headings?.TitleColor ?? default;
+    set {
+      if (this.TitleColor == value)
+        return;
+
+      (_headings ??= new()).TitleColor = value;
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>The font of <see cref="Subtitle"/>; <see langword="null"/> takes the chart's.</summary>
+  public Font? SubtitleFont {
+    get => _headings?.SubtitleFont;
+    set {
+      if (this.SubtitleFont == value)
+        return;
+
+      (_headings ??= new()).SubtitleFont = value;
+      this.ModelChanged();
+    }
+  }
+
+  /// <summary>The colour of <see cref="Subtitle"/>; <see cref="Color.Empty"/> takes the theme's muted text colour.</summary>
+  public Color SubtitleColor {
+    get => _headings?.SubtitleColor ?? default;
+    set {
+      if (this.SubtitleColor == value)
+        return;
+
+      (_headings ??= new()).SubtitleColor = value;
+      this.Invalidate();
+    }
+  }
+
   /// <summary>The colours series take in turn when they set none of their own.</summary>
   public ChartColorPalette ColorPalette {
     get => field;
@@ -118,6 +180,65 @@ public partial class Chart : OwnerDrawnControl {
 
   /// <summary>Whether every point shows its value, as with <see cref="ChartSeries.IsValueShownAsLabel"/> on each series.</summary>
   public bool ShowDataLabels {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.ModelChanged();
+    }
+  }
+
+  /// <summary>
+  /// Whether columns, bars and boxes stand at their X values, numbers or dates, as in DataVisualization, instead of one
+  /// slot each: gaps between the values show, and the axis' <c>Interval</c> counts in values. Points without X
+  /// values and logarithmic axes keep their slots.
+  /// </summary>
+  public bool BarsAtXValues {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.ModelChanged();
+    }
+  }
+
+  /// <summary>
+  /// Whether the steps of an interval start at the minimum given to a value axis, as in DataVisualization (3, 8, 13 from a
+  /// minimum of 3 in steps of 5), instead of at zero (5, 10, 15).
+  /// </summary>
+  public bool StepsFromMinimum {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.ModelChanged();
+    }
+  }
+
+  /// <summary>
+  /// Whether an area without a point to show, as when all its series are hidden, keeps its axes. Without them their grid,
+  /// strip lines, labels and titles are gone too, as in DataVisualization; background, border, titles, legends and
+  /// annotations stay, and so does an axis that is <see cref="ChartAxisEnabled.True"/>.
+  /// </summary>
+  public bool ShowEmptyAxes {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.ModelChanged();
+    }
+  } = true;
+
+  /// <summary>Whether the labels of <see cref="ShowDataLabels"/> show a point's <see cref="ChartPoint.AxisLabel"/> instead of its value, where it has one.</summary>
+  public bool DataLabelsShowNames {
     get => field;
     set {
       if (field == value)
@@ -400,11 +521,15 @@ public partial class Chart : OwnerDrawnControl {
   /// <summary>Gives every series (and, in pies, every point) that sets no colour its palette colour, so the colours can be read.</summary>
   public void ApplyPaletteColors() {
     this.EnsureLayout(null);
-    if (_series is null)
+    if (_drawn is null)
       return;
 
-    foreach (var series in _series.Items)
-      if (series.Color.IsEmpty)
+    foreach (var series in _drawn.Items)
+      if (series.Renderer is ShapeRenderer { GivesPointsColors: true } or Renderers.PieRenderer || series.Palette != ChartColorPalette.Custom) {
+        for (var i = 0; i < series.Points.Count; ++i)
+          if (series.Points[i].Color.IsEmpty)
+            series.Points[i].Color = Renderers.PieRenderer.SliceColor(series, i);
+      } else if (series.Color.IsEmpty)
         series.Color = series.EffectiveColor;
   }
 
@@ -412,12 +537,14 @@ public partial class Chart : OwnerDrawnControl {
   public void UpdateLayout() => this.EnsureLayout(null);
 
   /// <summary>The <paramref name="index"/>th colour of the palette in effect.</summary>
-  public Color PaletteColor(int index) {
+  public Color PaletteColor(int index) => this.PaletteColor(this.ColorPalette, index);
+
+  internal Color PaletteColor(ChartColorPalette palette, int index) {
     index = Math.Max(0, index);
-    if (this.ColorPalette == ChartColorPalette.Custom && this.CustomColors is { Length: > 0 } custom)
+    if (palette == ChartColorPalette.Custom && this.CustomColors is { Length: > 0 } custom)
       return custom[index % custom.Length];
 
-    if (ChartPalettes.Table(this.ColorPalette) is { } table)
+    if (ChartPalettes.Table(palette) is { } table)
       return table[index % table.Length];
 
     var colors = _themeColors ??= new Color[ChartPalettes.ThemeColors];
@@ -488,6 +615,12 @@ public partial class Chart : OwnerDrawnControl {
 
     return string.IsNullOrEmpty(series.Legend) ? legends[0] : legends.FindByName(series.Legend) ?? legends[0];
   }
+
+  /// <summary>The renderer of a series: the companion's for the whole chart, or the one registered for the series' type.</summary>
+  internal ChartRenderer RendererOf(ChartType type) => this.Companion?.Renderer ?? ChartRenderers.Get(type);
+
+  /// <summary>The index of a drawn series among those drawn, or -1.</summary>
+  internal int IndexOf(ChartSeries series) => _drawn?.IndexOf(series) ?? -1;
 
   /// <summary>Whether the series' points are placed by index.</summary>
   internal bool IsIndexed(ChartSeries series) => series.Indexed;

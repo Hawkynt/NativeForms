@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.Printing;
 /// A tray or feed a printer takes its paper from, as in <c>System.Drawing.Printing.PaperSource</c>:
 /// <see cref="PrinterSettings.PaperSources"/> lists a printer's, and <see cref="PageSettings.PaperSource"/> picks one.
 /// </summary>
-public sealed class PaperSource {
+public class PaperSource {
   // DMBIN_USER: a driver's own bins are numbered from 256 up.
   private const int FirstDriverBin = 256;
 

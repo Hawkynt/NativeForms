@@ -22,7 +22,7 @@ namespace Hawkynt.NativeForms;
 /// tip is dismissed by the pointer leaving rather than by a button press.
 /// </remarks>
 [DesignerProvideProperty("ToolTip", typeof(Control))]
-public sealed class ToolTip : Component {
+public class ToolTip : Component {
   /// <summary>The offset from the cursor to the popup's top-left corner, in logical pixels —
   /// scaled through <see cref="Control.LogicalToDevice(int)"/> when the tip is shown.</summary>
   internal const int CursorOffset = 18;

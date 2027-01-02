@@ -74,6 +74,9 @@
     <ProjectReference Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
     <!-- The diagram package, catalogued the same way. -->
     <ProjectReference Include="..\NativeForms.Diagrams\NativeForms.Diagrams.csproj" />
+    <!-- What an imported chart or diagram of FrameworkExtensions uses beyond them; the import's compiler check sees it too (#557). -->
+    <ProjectReference Include="..\NativeForms.Charting.WinForms\NativeForms.Charting.WinForms.csproj" />
+    <ProjectReference Include="..\NativeForms.Diagrams.WinForms\NativeForms.Diagrams.WinForms.csproj" />
     <!-- The ported controls: an application imported with the original's package is checked against the port (#755). -->
     <ProjectReference Include="..\NativeForms.FastColoredTextBox\NativeForms.FastColoredTextBox.csproj" />
     <!-- Referenced as an assembly too: the import's compiler check runs the generators a converted project's
@@ -95,6 +98,8 @@
     <ToolkitPackage Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
     <ToolkitPackage Include="..\NativeForms.Diagrams\NativeForms.Diagrams.csproj" />
     <ToolkitPackage Include="..\NativeForms.FastColoredTextBox\NativeForms.FastColoredTextBox.csproj" />
+    <ToolkitPackage Include="..\NativeForms.Charting.WinForms\NativeForms.Charting.WinForms.csproj" />
+    <ToolkitPackage Include="..\NativeForms.Diagrams.WinForms\NativeForms.Diagrams.WinForms.csproj" />
     <UpToDateCheckInput Include="@(ToolkitPackage)" />
   </ItemGroup>
 

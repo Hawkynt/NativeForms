@@ -48,8 +48,11 @@ public sealed class PieRenderer : ChartRenderer {
         continue;
       }
 
+      if (!point.IsVisibleInLegend)
+        continue;
+
       items.Add(new LegendItem {
-        Text = point.LegendText ?? point.ShownAxisLabel ?? (series.Indexed || chart is null ? (i + 1).ToString(System.Globalization.CultureInfo.CurrentCulture) : chart.AreaOf(series).XAxis.FormatValue(point.XValue)),
+        Text = point.LegendText ?? point.ShownAxisLabel ?? Labelled(i) ?? (series.Indexed || chart is null ? (i + 1).ToString(System.Globalization.CultureInfo.CurrentCulture) : chart.XAxisOf(series).FormatValue(point.XValue)),
         Color = SliceColor(series, i),
         SymbolType = LegendSymbolType.Rectangle,
         Visible = series.Visible && !point.Hidden,
@@ -69,6 +72,10 @@ public sealed class PieRenderer : ChartRenderer {
         PointIndex = collected,
         Tag = points[collected],
       });
+
+    // Its data label, if it has one of its own.
+    string? Labelled(int index) => chart is null || points[index].Label is not { Length: > 0 } ? null
+      : chart.FormatLabel(series, index, Math.Abs(points[index].Y) / Math.Max(Total(series), 1e-300));
   }
 
   private static double Total(ChartSeries series) {
@@ -102,8 +109,11 @@ public sealed class PieRenderer : ChartRenderer {
     if (!point.Color.IsEmpty)
       return point.Color;
 
-    return series.Chart?.PaletteColor(index) ?? series.EffectiveColor;
+    return series.Palette != ChartColorPalette.Custom ? series.ColorOf(index) : series.Chart?.PaletteColor(index) ?? series.EffectiveColor;
   }
+
+  /// <summary>A pie lies down in a 3-D area.</summary>
+  internal override bool LiesDown => true;
 
   private static bool Counts(ChartPoint point) => !point.IsEmpty && !point.Hidden && double.IsFinite(point.Y) && point.Y != 0;
 
@@ -120,12 +130,22 @@ public sealed class PieRenderer : ChartRenderer {
     var options = series.OptionsOrDefault;
     var threshold = Threshold(series, total);
     var bounds = context.Bounds;
+    var height = 0d;
+    if (context.Scene is not null && context.Area!.Style3D is { } style) {
+      // Lying down it needs less room: as high as the slant leaves it, plus its side.
+      height = Math.Min(bounds.Width * 0.1 * style.PointDepth / 100, bounds.Height / 2.0);
+      var (sin, cos) = Math.SinCos(Math.Abs(style.Inclination) * Math.PI / 180);
+      var room = Math.Min(bounds.Width, (bounds.Height - height * sin) / Math.Max(cos, 0.01));
+      bounds = new(bounds.X, bounds.Y + (int)((bounds.Height - room) / 2), bounds.Width, (int)room);
+    }
+
     var radius = Math.Max(1, Math.Min(bounds.Width, bounds.Height) / 2 - context.Scale(4));
     var center = new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
 
     // Room for the slices pulled out and for the labels beside the pie, which leave it at least 30 % of its size.
     var pulled = options.CollectedSliceExploded && threshold > 0;
     var outside = Size.Empty;
+    var stretch = context.Scene is null ? 1 : ChartScene.Stretch(context.Area!.Style3D!);
     for (var i = 0; i < points.Count; ++i) {
       var point = points[i];
       if (!Counts(point))
@@ -140,14 +160,15 @@ public sealed class PieRenderer : ChartRenderer {
 
     double radial = 0, level = 0;
     if (!outside.IsEmpty) {
-      var least = (int)(radius * 0.3);
-      var gap = context.Scale(6);
+      var least = (int)(radius * options.MinPieSize / 100);
+      var gap = (int)(context.Scale(6) * stretch);
+      var side = (int)(height * stretch / 2);
       var lines = 1 + options.LabelsRadialLineSize / 100;
       radius = Math.Max(1, Math.Max(least, (int)Math.Min(
         (bounds.Width / 2 - outside.Width - 2 * gap) / (lines + options.LabelsHorizontalLineSize / 100),
-        (bounds.Height / 2 - outside.Height - gap) / lines)));
+        (bounds.Height / 2 - outside.Height * stretch - gap - side) / lines)));
       radial = radius * options.LabelsRadialLineSize / 100 + gap;
-      level = radius * options.LabelsHorizontalLineSize / 100 + gap;
+      level = radius * options.LabelsHorizontalLineSize / 100 + context.Scale(6);
     }
 
     var shift = 0;
@@ -158,6 +179,14 @@ public sealed class PieRenderer : ChartRenderer {
 
     var inner = this.ChartType == ChartType.Donut ? radius * (double.IsNaN(options.HoleRatio) ? DonutRatio : options.HoleRatio) : 0;
     context.PlotArea = new(center.X - radius, center.Y - radius, radius * 2, radius * 2);
+    if (context.Scene is { } scene) {
+      if (scene.RowCount == 0) {
+        var row = scene.Add(0);
+        row.Series.Add(series);
+      }
+
+      scene.Lay(context.PlotArea, context.Area!.Style3D!, height);
+    }
 
     // Values: centre, radii, then per slice in marker order: start and sweep in degrees; after those of all, their centres.
     var values = geometry.EnsureValues(4 + points.Count * 4);
@@ -169,7 +198,8 @@ public sealed class PieRenderer : ChartRenderer {
     if (total <= 0)
       return;
 
-    var start = (options.PieStartAngle + 360) % 360;
+    // Counted from the right, the turn of a 3-D area is where a pie starts that says nothing else.
+    var start = ((context.Scene is not null && options.PieStartAngle == 0 ? context.Area!.Style3D!.Rotation + 90 : options.PieStartAngle) + 360) % 360;
     var rest = 0d;
     for (var i = 0; i < points.Count; ++i) {
       var point = points[i];
@@ -189,7 +219,7 @@ public sealed class PieRenderer : ChartRenderer {
     if (geometry.CollectedPoint is var first and >= 0)
       Slice(first, rest, CollectedColor(series, first), options.CollectedSliceExploded, options.CollectedLabel.Length > 0 ? options.CollectedLabel : Chart.FormatNumber(rest, series.LabelFormat));
     if (!outside.IsEmpty)
-      Separate(context, series);
+      Separate(context, series, stretch);
 
     void Slice(int index, double value, Color color, bool exploded, string? text) {
       var sweep = value / total * 360;
@@ -227,7 +257,9 @@ public sealed class PieRenderer : ChartRenderer {
       }
 
       var edge = OnCircle(from, radius, middleAngle);
-      var elbow = OnCircle(from, radius + radial, middleAngle);
+      // In front of a lying pie its side takes room as well.
+      var below = context.Scene is null ? 0 : Math.Max(0, -Math.Cos(middleAngle * Math.PI / 180)) * height * stretch;
+      var elbow = OnCircle(from, radius + radial + below, middleAngle);
       var right = Math.Sin(middleAngle * Math.PI / 180) >= 0;
       var end = new Point(elbow.X + (right ? 1 : -1) * (int)Math.Round(level), elbow.Y);
       var size = Chart.Turned(context.MeasureText(text, point.Look?.Font ?? geometry.LabelFont), point.LabelAngle);
@@ -239,24 +271,29 @@ public sealed class PieRenderer : ChartRenderer {
   }
 
   /// <summary>Moves labels beside the pie apart, up and down along their side, with the line that leads to each.</summary>
-  private static void Separate(ChartRenderContext context, ChartSeries series) {
+  private static void Separate(ChartRenderContext context, ChartSeries series, double stretch) {
     var geometry = series.Geometry;
     var bounds = context.Bounds;
     for (var side = 0; side < 2; ++side) {
       var labels = Enumerable.Range(0, geometry.LabelCount).Where(i => IsBeside(i, side)).OrderBy(i => geometry.LabelBounds[i].Y).ToArray();
       var limit = bounds.Top;
       foreach (var label in labels) {
-        Move(label, Math.Max(geometry.LabelBounds[label].Y, limit));
-        limit = geometry.LabelBounds[label].Bottom;
+        var more = More(label);
+        Move(label, Math.Max(geometry.LabelBounds[label].Y, limit + more));
+        limit = geometry.LabelBounds[label].Bottom + more;
       }
 
       // Back up from the bottom, when they ran out of it.
       limit = bounds.Bottom;
       for (var i = labels.Length - 1; i >= 0; --i) {
-        Move(labels[i], Math.Min(geometry.LabelBounds[labels[i]].Y, limit - geometry.LabelBounds[labels[i]].Height));
-        limit = geometry.LabelBounds[labels[i]].Y;
+        var more = More(labels[i]);
+        Move(labels[i], Math.Min(geometry.LabelBounds[labels[i]].Y, limit - more - geometry.LabelBounds[labels[i]].Height));
+        limit = geometry.LabelBounds[labels[i]].Y - more;
       }
     }
+
+    // Texts stay as high as they are where the slices are seen from the side.
+    int More(int label) => (int)(geometry.LabelBounds[label].Height * (stretch - 1) / 2);
 
     bool IsBeside(int label, int side) => series.Points.Items[geometry.LabelPoints[label]].PieLabelStyle == ChartPieLabelStyle.Outside
       && geometry.LabelBounds[label].X + geometry.LabelBounds[label].Width / 2 >= bounds.X + bounds.Width / 2 == (side == 0);
@@ -301,7 +338,7 @@ public sealed class PieRenderer : ChartRenderer {
     var series = context.Series[0];
     var geometry = series.Geometry;
     var separator = chart.BackColor;
-    if (series.ShadowOffset != 0)
+    if (series.ShadowOffset != 0 && context.Scene is null)
       for (var r = 0; r < geometry.FillRunCount; ++r)
         PointPainter.Shadow(graphics, context, geometry.FillRun(r), series, true);
     for (var r = 0; r < geometry.FillRunCount; ++r) {
@@ -314,9 +351,10 @@ public sealed class PieRenderer : ChartRenderer {
       var point = series.Points.Items[pointIndex];
       PointPainter.Polygon(graphics, polygon, color, series, point);
       var border = point.BorderColor;
-      if (border.IsEmpty)
-        graphics.DrawPolygon(separator, polygon);
-      else if (point.BorderWidth > 0)
+      if (border.IsEmpty) {
+        if (context.Scene is null)
+          graphics.DrawPolygon(separator, polygon);
+      } else if (point.BorderWidth > 0)
         graphics.DrawPolygon(border, polygon, context.Scale(point.BorderWidth), Chart.ToDash(point.BorderDashStyle));
       Shade(graphics, geometry, r, polygon, 4 + series.Points.Count * 2, series.OptionsOrDefault.PieDrawingStyle);
       if (chart.IsSelected(point))
@@ -403,7 +441,7 @@ public sealed class PieRenderer : ChartRenderer {
       return new() {
         ElementType = ChartHitTestElement.DataPoint,
         Series = series,
-        SeriesIndex = context.Chart!.Series.IndexOf(series),
+        SeriesIndex = context.Chart!.IndexOf(series),
         PointIndex = pointIndex,
         DataPoint = series.Points[pointIndex],
         ChartArea = context.Area,

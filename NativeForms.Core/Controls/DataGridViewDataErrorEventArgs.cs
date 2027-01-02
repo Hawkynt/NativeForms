@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// ends the edit without storing anything. <see cref="ThrowException"/> rethrows <see cref="Exception"/>
 /// instead. Without any handler the exception propagates. Row indices refer to <see cref="DataGridView.Items"/>.
 /// </summary>
-public sealed class DataGridViewDataErrorEventArgs(Exception? exception, int columnIndex, int rowIndex, DataGridViewDataErrorContexts context) : EventArgs {
+public class DataGridViewDataErrorEventArgs(Exception? exception, int columnIndex, int rowIndex, DataGridViewDataErrorContexts context) : EventArgs {
   /// <summary>The column's index into <see cref="DataGridView.Columns"/>.</summary>
   public int ColumnIndex { get; } = columnIndex;
 

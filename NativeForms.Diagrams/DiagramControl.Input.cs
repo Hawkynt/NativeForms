@@ -54,6 +54,30 @@ public partial class DiagramControl {
   /// <summary>Raised when <see cref="SelectedElements"/> changed.</summary>
   public event EventHandler? SelectionChanged;
 
+  /// <summary>Raises <see cref="NodeClicked"/>.</summary>
+  protected virtual void OnNodeClicked(DiagramNodeEventArgs e) => this.NodeClicked?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="EdgeClicked"/>.</summary>
+  protected virtual void OnEdgeClicked(DiagramEdgeEventArgs e) => this.EdgeClicked?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="LinkClicked"/>.</summary>
+  protected virtual void OnLinkClicked(DiagramLinkEventArgs e) => this.LinkClicked?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="ElementClicked"/>.</summary>
+  protected virtual void OnElementClicked(DiagramElementEventArgs e) => this.ElementClicked?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="NodeHovered"/>.</summary>
+  protected virtual void OnNodeHovered(DiagramNodeEventArgs e) => this.NodeHovered?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="EdgeHovered"/>.</summary>
+  protected virtual void OnEdgeHovered(DiagramEdgeEventArgs e) => this.EdgeHovered?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="ElementHovered"/>.</summary>
+  protected virtual void OnElementHovered(DiagramElementEventArgs e) => this.ElementHovered?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="SelectionChanged"/>.</summary>
+  protected virtual void OnSelectionChanged(EventArgs e) => this.SelectionChanged?.Invoke(this, e);
+
   /// <summary>The selected elements, in no particular order.</summary>
   [ComponentModel.DesignerBrowsable(false)]
   public IReadOnlyCollection<DiagramElement> SelectedElements => (IReadOnlyCollection<DiagramElement>?)_selected ?? [];
@@ -69,7 +93,7 @@ public partial class DiagramControl {
   public void SetSelected(DiagramElement element, bool selected) {
     ArgumentNullException.ThrowIfNull(element);
     if (selected ? (_selected ??= []).Add(element) : _selected?.Remove(element) == true)
-      this.OnSelectionChanged();
+      this.SelectionMoved();
   }
 
   /// <summary>Unselects everything.</summary>
@@ -78,12 +102,12 @@ public partial class DiagramControl {
       return;
 
     _selected.Clear();
-    this.OnSelectionChanged();
+    this.SelectionMoved();
   }
 
-  private void OnSelectionChanged() {
+  private void SelectionMoved() {
     this.Invalidate();
-    this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+    this.OnSelectionChanged(EventArgs.Empty);
   }
 
   /// <summary>What lies at a point of the control: an element, the legend, the title, the plot.</summary>
@@ -112,13 +136,32 @@ public partial class DiagramControl {
     if (!layout.Plot.Contains(location) || layout.LegendBounds.Contains(location))
       return null;
 
+    if (layout.Hits is { } hits) {
+      var at = this.BeforeZoom(layout, location);
+      foreach (var (element, box) in hits)
+        if (box.Contains(at))
+          return element;
+    }
+
     var view = this.CurrentView(layout);
     return layout.Scene.HitTest(view.ToScene(location), this.Scale(4) / view.Scale);
   }
 
+  /// <summary>Where a point of the control is at a zoom of 1.</summary>
+  private PointF BeforeZoom(LayoutState layout, Point at)
+    => new((at.X - layout.Plot.X - _pan.X) / this.ZoomLevel + layout.Plot.X, (at.Y - layout.Plot.Y - _pan.Y) / this.ZoomLevel + layout.Plot.Y);
+
   /// <summary>What an element covers in the control.</summary>
   internal Rectangle HitBounds(DiagramElement element) {
     this.EnsureLayout(null);
+    if (_layout!.Hits is { } hits)
+      foreach (var (hit, box) in hits)
+        if (ReferenceEquals(hit, element))
+          return Rectangle.Round(new RectangleF(
+              (box.X - _layout.Plot.X) * this.ZoomLevel + _layout.Plot.X + _pan.X,
+              (box.Y - _layout.Plot.Y) * this.ZoomLevel + _layout.Plot.Y + _pan.Y,
+              box.Width * this.ZoomLevel, box.Height * this.ZoomLevel));
+
     var bounds = _layout!.Scene.BoundsOf(element);
     return bounds.IsEmpty ? Rectangle.Empty : this.CurrentView(_layout).ToDevice(bounds);
   }
@@ -205,16 +248,16 @@ public partial class DiagramControl {
 
     if (this.EnableTooltips && this.TooltipTrigger is DiagramTooltipTrigger.Click or DiagramTooltipTrigger.Both)
       this.ShowTip(element, e.Location);
-    this.ElementClicked?.Invoke(this, new(element, this.HitBounds(element)));
+    this.OnElementClicked(new(element, this.HitBounds(element)));
     switch (element) {
       case DiagramNode node:
-        this.NodeClicked?.Invoke(this, new(node));
+        this.OnNodeClicked(new(node));
         break;
       case DiagramEdge edge:
-        this.EdgeClicked?.Invoke(this, new(edge));
+        this.OnEdgeClicked(new(edge));
         break;
       case DiagramSankeyLink link:
-        this.LinkClicked?.Invoke(this, new(link));
+        this.OnLinkClicked(new(link));
         break;
     }
   }
@@ -237,7 +280,7 @@ public partial class DiagramControl {
     var selected = _selected ??= [];
     selected.Clear();
     selected.Add(element);
-    this.OnSelectionChanged();
+    this.SelectionMoved();
   }
 
   private void Hover(Point at) {
@@ -257,13 +300,13 @@ public partial class DiagramControl {
     else
       _tip?.Hide();
 
-    this.ElementHovered?.Invoke(this, new(element, this.HitBounds(element)));
+    this.OnElementHovered(new(element, this.HitBounds(element)));
     switch (element) {
       case DiagramNode node:
-        this.NodeHovered?.Invoke(this, new(node));
+        this.OnNodeHovered(new(node));
         break;
       case DiagramEdge edge:
-        this.EdgeHovered?.Invoke(this, new(edge));
+        this.OnEdgeHovered(new(edge));
         break;
     }
   }

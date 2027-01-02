@@ -52,7 +52,7 @@ public sealed class LineRenderer : ChartRenderer {
 
       geometry.AddPath(pixel);
       previous = pixel;
-      geometry.AddMarker(pixel, Rectangle.Empty, point.Color.IsEmpty ? series.EffectiveColor : point.Color, i);
+      geometry.AddMarker(pixel, Rectangle.Empty, series.ColorOf(i), i);
       geometry.AddHit(new(pixel.X - hit, pixel.Y - hit, hit * 2, hit * 2), i);
       context.AddLabel(series, i, pixel);
     }
@@ -83,7 +83,7 @@ public sealed class LineRenderer : ChartRenderer {
       if (run.Length < 2)
         continue;
 
-      if (shadow && series.ShadowOffset != 0) {
+      if (shadow && series.ShadowOffset != 0 && context.Scene is null) {
         var offset = Math.Sign(series.ShadowOffset) * context.Scale(Math.Abs(series.ShadowOffset));
         if (smooth && run.Length > 2)
           Curve(graphics, run, series.OptionsOrDefault.LineTension, series.ShadowColor, width, series.Dash, offset);
@@ -109,6 +109,33 @@ public sealed class LineRenderer : ChartRenderer {
       var c1 = new Point(p1.X + Swing(p2.X - p0.X, swing) + offset, p1.Y + Swing(p2.Y - p0.Y, swing) + offset);
       var c2 = new Point(p2.X - Swing(p3.X - p1.X, swing) + offset, p2.Y - Swing(p3.Y - p1.Y, swing) + offset);
       graphics.DrawBezier(color, new(p1.X + offset, p1.Y + offset), c1, c2, new(p2.X + offset, p2.Y + offset), width, dash);
+    }
+  }
+
+  /// <summary>The curve of <see cref="Curve"/> as points close to each other, for the outline of a filled shape.</summary>
+  internal static Point[] Smooth(ReadOnlySpan<Point> run, double tension) {
+    const int steps = 12;
+    if (run.Length < 3)
+      return run.ToArray();
+
+    var swing = tension / 3;
+    var points = new Point[(run.Length - 1) * steps + 1];
+    points[0] = run[0];
+    for (var i = 0; i < run.Length - 1; ++i) {
+      Point p0 = run[Math.Max(0, i - 1)], p1 = run[i], p2 = run[i + 1], p3 = run[Math.Min(run.Length - 1, i + 2)];
+      for (var k = 1; k <= steps; ++k) {
+        var t = k / (double)steps;
+        points[i * steps + k] = new(
+          At(p1.X, p1.X + Swing(p2.X - p0.X, swing), p2.X - Swing(p3.X - p1.X, swing), p2.X, t),
+          At(p1.Y, p1.Y + Swing(p2.Y - p0.Y, swing), p2.Y - Swing(p3.Y - p1.Y, swing), p2.Y, t));
+      }
+    }
+
+    return points;
+
+    static int At(int a, int b, int c, int d, double t) {
+      var u = 1 - t;
+      return (int)Math.Round(a * u * u * u + 3 * b * u * u * t + 3 * c * u * t * t + d * t * t * t);
     }
   }
 

@@ -66,14 +66,15 @@ public sealed class DesignSession {
   /// <param name="catalog">The design-time catalog; the toolkit's by default.</param>
   /// <param name="designerFileName">The designer file's name in previews.</param>
   /// <param name="codeFileName">The code-behind's name in previews; derived from <paramref name="designerFileName"/> by default.</param>
+  /// <param name="constants">The project's named constants the designer text refers to; <see langword="null"/> for none.</param>
   /// <exception cref="ArgumentException">The designer text has errors; the message lists the first one.</exception>
-  public static DesignSession Open(string designerText, string? codeBehind = null, DesignerCatalog? catalog = null, string designerFileName = "Form.Designer.cs", string? codeFileName = null) {
+  public static DesignSession Open(string designerText, string? codeBehind = null, DesignerCatalog? catalog = null, string designerFileName = "Form.Designer.cs", string? codeFileName = null, DesignConstants? constants = null) {
     ArgumentNullException.ThrowIfNull(designerText);
     ArgumentNullException.ThrowIfNull(designerFileName);
     catalog ??= ToolkitCatalog.Catalog;
-    var document = DesignDocument.Parse(designerText);
+    var document = DesignDocument.Parse(designerText, constants: constants);
     if (!document.HasErrors && CodeBehind.RootType(codeBehind, document.Header) is { } rootType && rootType != document.RootType)
-      document = DesignDocument.Parse(designerText, rootType: rootType);
+      document = DesignDocument.Parse(designerText, rootType: rootType, constants: constants);
 
     codeFileName ??= designerFileName.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase) ? designerFileName[..^".Designer.cs".Length] + ".cs" : "Form.cs";
     return new(new DesignHistory(document, codeBehind: codeBehind), catalog, designerFileName, codeFileName);

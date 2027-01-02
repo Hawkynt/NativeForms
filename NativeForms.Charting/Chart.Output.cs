@@ -18,6 +18,8 @@ public partial class Chart {
     public bool OnPaper;
 
     public ChartPrinting? Printing;
+    public ChartSerializer? Serializer;
+    public ChartDataManipulator? Data;
   }
 
   private Output? _output;
@@ -90,10 +92,26 @@ public partial class Chart {
   }
 
   private byte[] EncodeImage(ChartImageFormat format) {
+    if (format == ChartImageFormat.Emf)
+      return this.CreateMetafile();
+
     using var picture = this.CreateImage();
     var pixels = new int[picture.Width * picture.Height];
     picture.CopyPixels(pixels);
     return ChartImageWriter.Encode(picture.Width, picture.Height, pixels, format);
+  }
+
+  private byte[] CreateMetafile() {
+    var backend = this.Backend ?? Application.Current ?? throw new InvalidOperationException("A picture of the chart needs a running application.");
+    if (this.Width <= 0 || this.Height <= 0)
+      throw new InvalidOperationException("The chart has no size.");
+
+    var back = this.BackColor;
+    back = back.A == 255 ? back : SurfacePainter.Mix(Color.White, Color.FromArgb(255, back), back.A / 255.0);
+    var graphics = new MetafileGraphics(new(this.Width, this.Height), back, backend.MeasureText);
+    graphics.FillRectangle(back, new(0, 0, this.Width, this.Height));
+    this.DrawStill(graphics, default);
+    return graphics.ToArray();
   }
 
   /// <summary>Draws the chart at the size and the place of <paramref name="bounds"/>, laid out anew for that size.</summary>

@@ -15,6 +15,12 @@ public partial class ChartPoint : ChartElement {
   /// <summary>A point at 0 with the value 0.</summary>
   public ChartPoint() => _yValues = [0];
 
+  /// <summary>A point at 0 with as many values as those of a series, all 0.</summary>
+  public ChartPoint(ChartSeries series) {
+    ArgumentNullException.ThrowIfNull(series);
+    _yValues = new double[ChartDataManipulator.ValuesOf(series)];
+  }
+
   /// <summary>A point at <paramref name="x"/> with the value <paramref name="y"/>.</summary>
   public ChartPoint(double x, double y) {
     this.XValue = x;
@@ -59,6 +65,12 @@ public partial class ChartPoint : ChartElement {
       _yValues = value.Length == 0 ? [0] : value;
       this.Changed();
     }
+  }
+
+  /// <summary>Adds zeros until there are <paramref name="count"/> values.</summary>
+  internal void Widen(int count) {
+    if (_yValues.Length < count)
+      Array.Resize(ref _yValues, count);
   }
 
   /// <summary>Takes values a layout pass worked out, without asking for another.</summary>
@@ -195,13 +207,22 @@ public partial class ChartPoint : ChartElement {
 /// or to items through selectors (<see cref="DataBind{T}(IEnumerable{T}, Func{T, double}, Func{T, double})"/>).
 /// Nothing reads members by name, so it is trim- and NativeAOT-safe.
 /// </summary>
-public sealed partial class ChartPointCollection : ChartElementCollection<ChartPoint> {
-  private readonly ChartSeries _series;
+public partial class ChartPointCollection : ChartElementCollection<ChartPoint> {
+  private readonly ChartSeries? _series;
 
   internal ChartPointCollection(ChartSeries owner) : base(owner) => _series = owner;
 
+  private protected override void Adopt(ChartPoint item) {
+    base.Adopt(item);
+    if (_series is not null)
+      item.Widen(_series.YValuesPerPoint);
+  }
+
   /// <summary>Takes what the values are from the first one that tells, unless the application said it.</summary>
   private void Note(object? x, object? y) {
+    if (_series is null)
+      return; // a list of the application's own
+
     if (_series.XValueType == ChartValueType.Auto && x is DateTime or DateTimeOffset or TimeSpan)
       _series.XValueType = TypeOf(x);
     if (_series.YValueType == ChartValueType.Auto && y is DateTime or DateTimeOffset or TimeSpan)
@@ -331,7 +352,7 @@ public sealed partial class ChartPointCollection : ChartElementCollection<ChartP
 
   private void Replace(IEnumerable<ChartPoint> points) {
     foreach (var p in this.Items)
-      p.Parent = null;
+      this.Release(p);
     this.Items.Clear();
     this.AddRange(points);
   }

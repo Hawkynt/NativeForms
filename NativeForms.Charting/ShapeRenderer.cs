@@ -12,6 +12,8 @@ public abstract class ShapeRenderer : ChartRenderer {
   /// <summary>Whether the points of a series, rather than the series, carry the palette's colours and the legend's items (as a pie's slices do).</summary>
   protected virtual bool ColorsByPoint => false;
 
+  internal bool GivesPointsColors => this.ColorsByPoint;
+
   /// <summary>Adds the shapes of the context's series to <see cref="ChartRenderContext.Shapes"/>.</summary>
   protected abstract void LayoutShapes(ChartRenderContext context, ChartShapes shapes);
 
@@ -33,14 +35,14 @@ public abstract class ShapeRenderer : ChartRenderer {
   /// <inheritdoc/>
   public override ChartHitTestResult? HitTest(ChartRenderContext context, Point location) {
     ArgumentNullException.ThrowIfNull(context);
-    if (!context.Shapes.HitTest(location, context.Scale(5), out var index, out var point))
+    if (!context.Shapes.HitTest(context, location, context.Scale(5), out var index, out var point))
       return null;
 
-    var series = context.Series[index];
+    var series = context.GroupSeries[index];
     return new() {
       ElementType = ChartHitTestElement.DataPoint,
       Series = series,
-      SeriesIndex = context.Chart!.Series.IndexOf(series),
+      SeriesIndex = context.Chart!.IndexOf(series),
       PointIndex = point,
       DataPoint = series.Points[point],
       ChartArea = context.Area,
@@ -67,8 +69,7 @@ public abstract class ShapeRenderer : ChartRenderer {
     if (this.ColorsByPoint)
       return Renderers.PieRenderer.SliceColor(series, index);
 
-    var own = series.Points.Items[index].Color;
-    return own.IsEmpty ? series.EffectiveColor : own;
+    return series.ColorOf(index);
   }
 
   /// <summary>The name of a point: its axis label, the axis' category at its index, or its X value (its number when it has none).</summary>
@@ -86,7 +87,17 @@ public abstract class ShapeRenderer : ChartRenderer {
 
   internal static string PointName(ChartRenderContext context, ChartSeries series, int index) => NameOf(context, series, index);
 
+  /// <summary>Most types lay all series out together; one whose series only overlap gives each a row of its own.</summary>
+  internal override bool SharesDepth(ChartRenderContext context) => true;
+
   internal static bool Shown(ChartPoint point) => IsShown(point);
+
+  internal static void MeasureEvery(ChartRenderContext context, ref double min, ref double max) {
+    MeasureAllValues(context, ChartAxisType.Primary, ref min, ref max);
+    MeasureAllValues(context, ChartAxisType.Secondary, ref min, ref max);
+  }
+
+  internal static (double Min, double Max, double Interval) ScaleOfRadius(ChartRenderContext context, double min, double max) => RadialScale(context, min, max);
 
   internal static Color ShadeOf(ChartRenderContext context, Color color, double share) => Shade(context, color, share);
 

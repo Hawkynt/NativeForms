@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms;
 /// honours which is listed in <c>docs/backends.md</c>. <see cref="MinSize"/> and <see cref="MaxSize"/>
 /// also clamp the answer here, so a platform without size limits cannot hand back a size outside them.
 /// </remarks>
-public sealed class FontDialog : CommonDialog {
+public class FontDialog : CommonDialog {
   private const FontDialogFlags _Defaults = FontDialogFlags.AllowScriptChange | FontDialogFlags.AllowSimulations
       | FontDialogFlags.AllowVectorFonts | FontDialogFlags.AllowVerticalFonts | FontDialogFlags.ShowEffects;
 
@@ -124,7 +124,8 @@ public sealed class FontDialog : CommonDialog {
   public event EventHandler? Apply;
 
   /// <summary>Raises <see cref="Apply"/>.</summary>
-  private void OnApply(EventArgs e) => this.Apply?.Invoke(this, e);
+  /// <param name="e">No data.</param>
+  protected virtual void OnApply(EventArgs e) => this.Apply?.Invoke(this, e);
 
   /// <summary>Puts every option back to its default: the theme's font in black, no size limits, the default switches.</summary>
   public override void Reset() {

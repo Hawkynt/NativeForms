@@ -71,6 +71,9 @@ public partial class Chart {
   /// <summary>Whether the data is still on its way.</summary>
   public bool IsAnimating => _animation is { Progress: < 1 };
 
+  /// <summary>How far the data is on its way, 0 to 1, as time runs.</summary>
+  internal double AnimationProgress => _animation?.Progress ?? 1;
+
   /// <summary>Starts a waiting animation with the first paint that has something to show.</summary>
   private void BeginAnimation() {
     if (_animation is not { Pending: true } animation || this.IsStill || !this.HasData())
@@ -93,10 +96,10 @@ public partial class Chart {
   }
 
   private bool HasData() {
-    if (_series is null)
+    if (_drawn is null)
       return false;
 
-    foreach (var series in _series.Items)
+    foreach (var series in _drawn.Items)
       if (series.Visible && series.Points.Count > 0)
         return true;
     return false;

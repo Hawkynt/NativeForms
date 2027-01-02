@@ -26,6 +26,49 @@ public abstract class DiagramRenderer {
     ArgumentNullException.ThrowIfNull(items);
     context.AddGroups(items);
   }
+
+  /// <summary>
+  /// Whether <see cref="Paint"/> draws onto the surface rather than leaving that to the scene; for the package that
+  /// carries GDI+ renderers over.
+  /// </summary>
+  internal virtual bool UsesSurface => false;
+
+  /// <summary>Whether nothing of the picture is in the scene: the renderer moves it in by itself and says where its elements are.</summary>
+  internal virtual bool IgnoresScene => false;
+
+  /// <summary>Draws the picture where <see cref="UsesSurface"/> is on.</summary>
+  internal virtual void Paint(DiagramPaint paint) { }
+}
+
+/// <summary>What a renderer that draws onto the surface itself works with; all places are those before zoom and pan.</summary>
+internal sealed class DiagramPaint {
+  internal required DiagramControl Diagram { get; init; }
+  internal required IGraphics Graphics { get; init; }
+  internal required DiagramScene Scene { get; init; }
+  internal required Rectangle Plot { get; init; }
+
+  /// <summary>The scene's place as it is now, and at a zoom of 1.</summary>
+  internal required DiagramScene.View View { get; init; }
+  internal required DiagramScene.View FittedView { get; init; }
+
+  /// <summary>How far the picture is on its way, 0 to 1.</summary>
+  internal required double Progress { get; init; }
+
+  internal required HashSet<DiagramElement>? Selected { get; init; }
+
+  /// <summary>Where the renderer drew elements, first come first hit.</summary>
+  internal required List<(DiagramElement Element, RectangleF Box)> Hits { get; init; }
+
+  internal void PaintScene() => this.Scene.Paint(this.Graphics, this.View, this.Diagram.Theme.Accent, this.Diagram.HoveredElement, this.Selected);
+
+  /// <summary>The elements of the scene and where they are.</summary>
+  internal IEnumerable<(DiagramElement Element, RectangleF Box)> SceneElements() {
+    foreach (var element in this.Scene.Elements())
+      if (this.Scene.BoundsOf(element) is { IsEmpty: false } box) {
+        var corner = this.FittedView.ToDevice(box.Location);
+        yield return (element, new(corner.X, corner.Y, box.Width * this.FittedView.Scale, box.Height * this.FittedView.Scale));
+      }
+  }
 }
 
 /// <summary>The renderer of each <see cref="DiagramType"/>.</summary>
@@ -36,7 +79,9 @@ public static class DiagramRenderers {
   public static void Register(DiagramType type, DiagramRenderer? renderer) => _custom[(int)type] = renderer;
 
   /// <summary>The renderer that draws a type.</summary>
-  public static DiagramRenderer Get(DiagramType type) => ((uint)type < (uint)_custom.Length ? _custom[(int)type] : null) ?? type switch {
+  public static DiagramRenderer Get(DiagramType type) => ((uint)type < (uint)_custom.Length ? _custom[(int)type] : null) ?? BuiltIn(type);
+
+  internal static DiagramRenderer BuiltIn(DiagramType type) => type switch {
     DiagramType.Sankey => SankeyRenderer.Default,
     DiagramType.Chord => ChordRenderer.Default,
     DiagramType.Arc => ArcRenderer.Default,

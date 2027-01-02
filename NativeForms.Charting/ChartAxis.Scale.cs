@@ -76,6 +76,24 @@ public partial class ChartAxis {
     }
   } = 10;
 
+  /// <summary>How the axis line is broken.</summary>
+  public ChartLineStyle LineDashStyle {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>Where along a level axis its title is; an upright one has it above.</summary>
+  public ChartAlignment TitleAlignment {
+    get => field;
+    set => this.Set(ref field, value);
+  } = ChartAlignment.Center;
+
+  /// <summary>The tip shown while the pointer rests on the axis, its labels or its title.</summary>
+  public string ToolTip {
+    get => field;
+    set => field = value ?? string.Empty;
+  } = string.Empty;
+
   /// <summary>Whether every second step of the axis is a band across the plot.</summary>
   public bool IsInterlaced {
     get => field;

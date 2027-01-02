@@ -168,6 +168,18 @@ internal sealed class ChartIntervalTests {
     Assert.That(Labels(chart.YAxis), Is.EqualTo(new[] { "2", "4", "6", "8" }));
   }
 
+  // As in DataVisualization: a first label beside the start of the axis is no end label, and then neither is the last.
+  [TestCase(0.5, 5.5, "1,2,3,4,5")]
+  [TestCase(0.5, 5, "1,2,3,4,5")]
+  [TestCase(1, 5, "2,3,4")]
+  public void When_end_labels_are_off_and_no_label_stands_at_the_start_Then_all_are_there(double minimum, double maximum, string expected) {
+    var chart = Values(1, 9);
+    (chart.YAxis.Minimum, chart.YAxis.Maximum, chart.YAxis.Interval) = (minimum, maximum, 1);
+    chart.YAxis.LabelStyle.IsEndLabelVisible = false;
+    Paint(chart);
+    Assert.That(string.Join(',', Labels(chart.YAxis)), Is.EqualTo(expected));
+  }
+
   /// <summary>The x ranges of the level lines at least <paramref name="length"/> long.</summary>
   private static string[] Across(RecordingGraphics graphics, int length) => [.. graphics.Operations.Where(o => {
     if (!o.StartsWith("line ", StringComparison.Ordinal))

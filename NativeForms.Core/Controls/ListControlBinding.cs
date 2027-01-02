@@ -63,7 +63,7 @@ internal sealed class ListControlBinding(ListControl owner) {
 
   // --- Data source --------------------------------------------------------------------------------
 
-  public void SetDataSource(object? value) {
+  public void SetDataSource(object? value, bool selectFirst = true) {
     if (ReferenceEquals(value, this.DataSource))
       return;
 
@@ -77,8 +77,13 @@ internal sealed class ListControlBinding(ListControl owner) {
     }
 
     this.DataSourceChanged?.Invoke(owner, EventArgs.Empty);
-    if (value is not null && ReferenceEquals(value, this.DataSource)) // unless a handler bound another one
+    if (value is null || !ReferenceEquals(value, this.DataSource)) // a handler bound another one
+      return;
+
+    if (selectFirst || _source is not null)
       this.Refill(initial: true);
+    else
+      this.RefillKeepingItem();
   }
 
   private void Attach(object? value) {
@@ -143,6 +148,14 @@ internal sealed class ListControlBinding(ListControl owner) {
       owner.TellBindingsOfSelection();
   }
 
+  /// <summary>Replaces the items with the source's; what was selected stays so where the source has it, and nothing is otherwise.</summary>
+  private void RefillKeepingItem() {
+    var items = owner.Items;
+    var selected = owner.SelectedIndex is >= 0 and var at && at < items.Count ? items[at] : null;
+    items.ReplaceAll(Items(this.Enumerate()));
+    owner.SelectedIndex = selected is null ? -1 : items.IndexOf(selected);
+  }
+
   private static IEnumerable<object?> Items(IEnumerable? sequence) {
     if (sequence is null)
       yield break;
@@ -195,7 +208,13 @@ internal sealed class ListControlBinding(ListControl owner) {
       this.OnListChanged(sender, change);
   }
 
-  private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => this.Refill();
+  private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => this.OnListChanged(sender, e.Action switch {
+    NotifyCollectionChangedAction.Add when e.NewItems is { Count: 1 } && e.NewStartingIndex >= 0 => new(ListChangeType.Added, e.NewStartingIndex),
+    NotifyCollectionChangedAction.Remove when e.OldItems is { Count: 1 } && e.OldStartingIndex >= 0 => new(ListChangeType.Removed, e.OldStartingIndex),
+    NotifyCollectionChangedAction.Replace when e.NewItems is { Count: 1 } && e.NewStartingIndex >= 0 => new(ListChangeType.Replaced, e.NewStartingIndex),
+    NotifyCollectionChangedAction.Move when e.NewItems is { Count: 1 } => new(ListChangeType.Moved, e.OldStartingIndex, e.NewStartingIndex),
+    _ => new(ListChangeType.Reset, -1),
+  });
 
   private void OnSourcePositionChanged(object? sender, EventArgs e) {
     if (_syncing || _source is not { } source)

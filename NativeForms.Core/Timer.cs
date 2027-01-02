@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms;
 /// registry and the source is armed the moment the loop starts — designer-style code that enables a
 /// timer during construction just works, exactly like Windows Forms.
 /// </remarks>
-public sealed class Timer : Component {
+public class Timer : Component {
   /// <summary>Timers enabled before any loop ran, armed by <see cref="ArmPendingTimers"/> once one
   /// does. UI-thread state, like the timers themselves.</summary>
   private static readonly List<Timer> _pendingTimers = [];
@@ -58,7 +58,7 @@ public sealed class Timer : Component {
   }
 
   /// <summary>Whether the timer is ticking. Setting the same value again is a no-op.</summary>
-  public bool Enabled {
+  public virtual bool Enabled {
     get => _enabled;
     set {
       var wasRunning = _running;
@@ -147,10 +147,14 @@ public sealed class Timer : Component {
     }
   }
 
-  /// <summary>Forwards a native tick to <see cref="Tick"/> subscribers; allocation-free. An exception goes to <see cref="Application.ThreadException"/> when somebody handles it there.</summary>
+  /// <summary>Raises <see cref="Tick"/>. An override that leaves out the base call keeps its handlers from being called.</summary>
+  /// <param name="e">No data.</param>
+  protected virtual void OnTick(EventArgs e) => this.Tick?.Invoke(this, e);
+
+  /// <summary>Forwards a native tick to <see cref="OnTick"/>; allocation-free. An exception goes to <see cref="Application.ThreadException"/> when somebody handles it there.</summary>
   private void OnPeerTick(object? sender, EventArgs e) {
     try {
-      Tick?.Invoke(this, EventArgs.Empty);
+      this.OnTick(EventArgs.Empty);
     } catch (Exception exception) when (Application.CatchesThreadExceptions) {
       Application.OnThreadException(exception);
     }

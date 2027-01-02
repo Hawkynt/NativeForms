@@ -194,6 +194,9 @@ internal sealed class ChartLook {
   public ChartPieLabelStyle? PieLabels;
   public bool? Exploded;
   public ChartCustomProperties? Custom;
+  public string? LegendToolTip, LabelToolTip;
+  public bool? InLegend;
+  public ChartColorPalette Palette = ChartColorPalette.Custom;
 
   public ChartLook Clone() {
     var copy = (ChartLook)this.MemberwiseClone();
@@ -211,6 +214,17 @@ internal sealed class ChartLook {
 internal static class PointPainter {
   /// <summary>An upright or lying rectangle: shadow, fill, frame.</summary>
   public static void Bar(IGraphics g, ChartRenderContext context, Rectangle box, Color color, ChartSeries series, ChartPoint point) {
+    if (context.Scene is { } scene) {
+      scene.Graphics.IsRound = point.DrawingStyle == ChartBarDrawingStyle.Cylinder;
+      if (point.BackHatchStyle == ChartHatchStyle.None && point.BackGradientStyle != ChartGradientStyle.None)
+        color = ShapeRenderer.Mix(color, point.BackSecondaryColor.IsEmpty ? Color.White : point.BackSecondaryColor, 0.5);
+      g.FillRectangle(color, box);
+      scene.Graphics.IsRound = false;
+      if (!point.BorderColor.IsEmpty)
+        Frame(g, context, box, point.BorderColor, point.BorderWidth, point.BorderDashStyle);
+      return;
+    }
+
     if (series.Look is null && point.Look is null && series.OptionsOrDefault.DrawingStyle == ChartBarDrawingStyle.Default) {
       g.FillRectangle(color, box);
       if (!series.BorderColor.IsEmpty)
@@ -343,7 +357,7 @@ internal static class PointPainter {
 
   /// <summary>The shadow of a polygon or, open, of a line.</summary>
   public static void Shadow(IGraphics g, ChartRenderContext context, ReadOnlySpan<Point> points, ChartSeries series, bool filled) {
-    if (series.ShadowOffset == 0 || points.Length < 2)
+    if (series.ShadowOffset == 0 || points.Length < 2 || context.Scene is not null)
       return;
 
     var offset = Scaled(context, series.ShadowOffset);

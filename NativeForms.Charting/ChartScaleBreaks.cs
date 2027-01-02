@@ -33,7 +33,7 @@ public enum ChartStartFromZero : byte {
 /// How a value axis leaves out the ranges its data skips (<see cref="ChartAxis.ScaleBreakStyle"/>), so that a few high
 /// values do not flatten all others. Axes with stacked series, a logarithmic scale or a zoomed view have no breaks.
 /// </summary>
-public sealed class ChartScaleBreakStyle : ChartElement {
+public class ChartScaleBreakStyle : ChartElement {
   private void Set<T>(ref T storage, T value) {
     if (EqualityComparer<T>.Default.Equals(storage, value))
       return;
@@ -109,9 +109,9 @@ internal static class ScaleBreaks {
   private const int Bins = 100;
   private const double LeastSize = 10;
 
-  private static bool Suits(ChartType type) => type is ChartType.Line or ChartType.Spline or ChartType.Step or ChartType.Area or ChartType.StepArea or ChartType.Bar or ChartType.Column
-    or ChartType.Scatter or ChartType.Bubble or ChartType.Candlestick or ChartType.OHLC or ChartType.Lollipop or ChartType.DotPlot or ChartType.RangeArea or ChartType.CategoricalScatter
-    or ChartType.ConnectedScatter;
+  private static bool Suits(ChartType type) => type is ChartType.Line or ChartType.Spline or ChartType.Step or ChartType.Area or ChartType.SplineArea or ChartType.StepArea or ChartType.Bar or ChartType.Column
+    or ChartType.Scatter or ChartType.Bubble or ChartType.Candlestick or ChartType.OHLC or ChartType.Lollipop or ChartType.DotPlot or ChartType.RangeArea or ChartType.SplineRange or ChartType.CategoricalScatter
+    or ChartType.ConnectedScatter or ChartType.RangeColumn or ChartType.RangeBar or ChartType.ErrorBar;
 
   /// <summary>The parts of a value axis, or <see langword="null"/> when it stays whole.</summary>
   public static ScaleSegment[]? Find(ChartRenderContext context, ChartAxis axis, double min, double max, int steps) {
@@ -155,7 +155,7 @@ internal static class ScaleBreaks {
   }
 
   private static void Measure(ChartSeries series, ref double low, ref double high, (int Count, double Min, double Max)[]? bins, double size) {
-    var several = series.ChartType is ChartType.Candlestick or ChartType.OHLC or ChartType.RangeArea;
+    var several = series.ChartType is ChartType.Candlestick or ChartType.OHLC or ChartType.RangeArea or ChartType.SplineRange or ChartType.RangeColumn or ChartType.RangeBar or ChartType.ErrorBar;
     foreach (var point in series.Points.Items) {
       if (point.IsEmpty)
         continue;

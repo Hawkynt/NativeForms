@@ -10,7 +10,7 @@ public partial class ChartPoint {
   /// <summary>The settings below, or <see langword="null"/> while none is used.</summary>
   internal ChartLook? Look => _look;
 
-  private ChartLook OwnLook => _look ??= new();
+  internal ChartLook OwnLook => _look ??= new();
 
   private void Change<T>(ref T storage, T value) {
     storage = value;
@@ -20,6 +20,33 @@ public partial class ChartPoint {
   private void Repaint<T>(ref T storage, T value) {
     storage = value;
     this.Repaint();
+  }
+
+  /// <summary>Whether the legend lists the point, where it lists points (pies); unset, as every value here, the series'.</summary>
+  public bool IsVisibleInLegend {
+    get => _look?.InLegend ?? (this.Parent as ChartSeries)?.IsVisibleInLegend ?? true;
+    set {
+      if (_look?.InLegend != value)
+        this.Change(ref this.OwnLook.InLegend, value);
+    }
+  }
+
+  /// <summary>The tip of the point's item in the legend.</summary>
+  public string LegendToolTip {
+    get => _look?.LegendToolTip ?? (this.Parent as ChartSeries)?.LegendToolTip ?? string.Empty;
+    set {
+      if (_look?.LegendToolTip != value)
+        this.Change(ref this.OwnLook.LegendToolTip, value);
+    }
+  }
+
+  /// <summary>The tip of the point's value label.</summary>
+  public string LabelToolTip {
+    get => _look?.LabelToolTip ?? (this.Parent as ChartSeries)?.LabelToolTip ?? string.Empty;
+    set {
+      if (_look?.LabelToolTip != value)
+        this.OwnLook.LabelToolTip = value;
+    }
   }
 
   /// <summary>The line around the point's shape; unset, as every value here, the series'.</summary>

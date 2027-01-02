@@ -1,7 +1,7 @@
 namespace Hawkynt.NativeForms;
 
 /// <summary>Carries the index of a clicked <see cref="ListView"/> column header.</summary>
-public sealed class ColumnClickEventArgs(int column) : EventArgs {
+public class ColumnClickEventArgs(int column) : EventArgs {
   /// <summary>The index of the clicked column in <see cref="ListView.Columns"/>.</summary>
   public int Column { get; } = column;
 }
@@ -9,7 +9,7 @@ public sealed class ColumnClickEventArgs(int column) : EventArgs {
 /// <summary>Requests the row at <see cref="ItemIndex"/> while a <see cref="ListView"/> is in
 /// <see cref="ListView.VirtualMode"/>; the handler assigns <see cref="Item"/>. The list reuses the instance for the
 /// next row, so a handler must not keep it.</summary>
-public sealed class RetrieveVirtualItemEventArgs(int itemIndex) : EventArgs {
+public class RetrieveVirtualItemEventArgs(int itemIndex) : EventArgs {
   /// <summary>The zero-based index of the row being fetched.</summary>
   public int ItemIndex { get; internal set; } = itemIndex;
 
@@ -23,7 +23,7 @@ public sealed class RetrieveVirtualItemEventArgs(int itemIndex) : EventArgs {
 }
 
 /// <summary>Carries the item whose check state just flipped; see <see cref="ListView.ItemChecked"/>.</summary>
-public sealed class ItemCheckedEventArgs(ListViewItem item) : EventArgs {
+public class ItemCheckedEventArgs(ListViewItem item) : EventArgs {
   /// <summary>The item that changed.</summary>
   public ListViewItem Item { get; } = item;
 }
@@ -34,7 +34,7 @@ public sealed class ItemCheckedEventArgs(ListViewItem item) : EventArgs {
 /// for <see cref="ListView.AfterLabelEdit"/> it carries the entered text and <see cref="CancelEdit"/>
 /// discards it, leaving the item's original text in place.
 /// </summary>
-public sealed class LabelEditEventArgs(int item, string? label) : EventArgs {
+public class LabelEditEventArgs(int item, string? label) : EventArgs {
   /// <summary>Describes an edit of item <paramref name="item"/> without a label, as WinForms' <c>LabelEditEventArgs(int)</c>.</summary>
   public LabelEditEventArgs(int item) : this(item, null) { }
 
@@ -54,7 +54,7 @@ public sealed class LabelEditEventArgs(int item, string? label) : EventArgs {
 /// the drag threshold. The usual handler calls <see cref="Control.DoDragDrop(object, DragDropEffects)"/> with
 /// <see cref="Item"/>; see <see cref="ListView.ItemDrag"/>.
 /// </summary>
-public sealed class ItemDragEventArgs(MouseButtons button, object? item) : EventArgs {
+public class ItemDragEventArgs(MouseButtons button, object? item) : EventArgs {
   /// <summary>Describes a drag of no particular item with <paramref name="button"/> held, as WinForms' one-argument constructor.</summary>
   public ItemDragEventArgs(MouseButtons button) : this(button, null) { }
 
@@ -68,7 +68,7 @@ public sealed class ItemDragEventArgs(MouseButtons button, object? item) : Event
 /// <summary>Names the rows a <see cref="ListView"/> in <see cref="ListView.VirtualMode"/> is about to show,
 /// so the handler can fetch them in one go; see <see cref="ListView.CacheVirtualItems"/>. The list reuses the instance,
 /// so a handler must not keep it.</summary>
-public sealed class CacheVirtualItemsEventArgs(int startIndex, int endIndex) : EventArgs {
+public class CacheVirtualItemsEventArgs(int startIndex, int endIndex) : EventArgs {
   /// <summary>The first row that will be asked for.</summary>
   public int StartIndex { get; internal set; } = startIndex;
 
@@ -78,7 +78,7 @@ public sealed class CacheVirtualItemsEventArgs(int startIndex, int endIndex) : E
 
 /// <summary>A column header dropped at a new display position; setting <see cref="System.ComponentModel.CancelEventArgs.Cancel"/>
 /// keeps the old order. See <see cref="ListView.ColumnReordered"/>.</summary>
-public sealed class ColumnReorderedEventArgs(int oldDisplayIndex, int newDisplayIndex, ColumnHeader header) : System.ComponentModel.CancelEventArgs {
+public class ColumnReorderedEventArgs(int oldDisplayIndex, int newDisplayIndex, ColumnHeader header) : System.ComponentModel.CancelEventArgs {
   /// <summary>Where the column was shown before the drag.</summary>
   public int OldDisplayIndex { get; } = oldDisplayIndex;
 
@@ -90,14 +90,14 @@ public sealed class ColumnReorderedEventArgs(int oldDisplayIndex, int newDisplay
 }
 
 /// <summary>A column's width changed; see <see cref="ListView.ColumnWidthChanged"/>.</summary>
-public sealed class ColumnWidthChangedEventArgs(int columnIndex) : EventArgs {
+public class ColumnWidthChangedEventArgs(int columnIndex) : EventArgs {
   /// <summary>The index of the column in <see cref="ListView.Columns"/>.</summary>
   public int ColumnIndex { get; } = columnIndex;
 }
 
 /// <summary>A column is being resized by its header divider: <see cref="NewWidth"/> can be changed, and
 /// <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> keeps the old width. See <see cref="ListView.ColumnWidthChanging"/>.</summary>
-public sealed class ColumnWidthChangingEventArgs(int columnIndex, int newWidth) : System.ComponentModel.CancelEventArgs {
+public class ColumnWidthChangingEventArgs(int columnIndex, int newWidth) : System.ComponentModel.CancelEventArgs {
   /// <summary>Describes a resize of column <paramref name="columnIndex"/> to <paramref name="newWidth"/>, already cancelled if <paramref name="cancel"/>.</summary>
   public ColumnWidthChangingEventArgs(int columnIndex, int newWidth, bool cancel) : this(columnIndex, newWidth) => this.Cancel = cancel;
 
@@ -110,19 +110,19 @@ public sealed class ColumnWidthChangingEventArgs(int columnIndex, int newWidth) 
 
 /// <summary>Names a group of a <see cref="ListView"/>; see <see cref="ListView.GroupCollapsedStateChanged"/>
 /// and <see cref="ListView.GroupTaskLinkClick"/>.</summary>
-public sealed class ListViewGroupEventArgs(int groupIndex) : EventArgs {
+public class ListViewGroupEventArgs(int groupIndex) : EventArgs {
   /// <summary>The index of the group in <see cref="ListView.Groups"/>.</summary>
   public int GroupIndex { get; } = groupIndex;
 }
 
 /// <summary>The pointer rested on an item; see <see cref="ListView.ItemMouseHover"/>.</summary>
-public sealed class ListViewItemMouseHoverEventArgs(ListViewItem item) : EventArgs {
+public class ListViewItemMouseHoverEventArgs(ListViewItem item) : EventArgs {
   /// <summary>The item under the pointer.</summary>
   public ListViewItem Item { get; } = item;
 }
 
 /// <summary>One item was selected or deselected; see <see cref="ListView.ItemSelectionChanged"/>.</summary>
-public sealed class ListViewItemSelectionChangedEventArgs(ListViewItem item, int itemIndex, bool isSelected) : EventArgs {
+public class ListViewItemSelectionChangedEventArgs(ListViewItem item, int itemIndex, bool isSelected) : EventArgs {
   /// <summary>The item whose selection changed.</summary>
   public ListViewItem Item { get; } = item;
 
@@ -135,7 +135,7 @@ public sealed class ListViewItemSelectionChangedEventArgs(ListViewItem item, int
 
 /// <summary>A run of rows of a <see cref="ListView"/> in <see cref="ListView.VirtualMode"/> was selected or
 /// deselected at once; see <see cref="ListView.VirtualItemsSelectionRangeChanged"/>.</summary>
-public sealed class ListViewVirtualItemsSelectionRangeChangedEventArgs(int startIndex, int endIndex, bool isSelected) : EventArgs {
+public class ListViewVirtualItemsSelectionRangeChangedEventArgs(int startIndex, int endIndex, bool isSelected) : EventArgs {
   /// <summary>The first row of the run.</summary>
   public int StartIndex { get; } = startIndex;
 
@@ -151,7 +151,7 @@ public sealed class ListViewVirtualItemsSelectionRangeChangedEventArgs(int start
 /// the list cannot do over rows it does not hold; the handler sets <see cref="Index"/>. See
 /// <see cref="ListView.SearchForVirtualItem"/> and <see cref="ListView.FindItemWithText(string, bool, int, bool)"/>.
 /// </summary>
-public sealed class SearchForVirtualItemEventArgs(bool isTextSearch, bool isPrefixSearch, bool includeSubItemsInSearch, string? text, System.Drawing.Point startingPoint, SearchDirectionHint direction, int startIndex) : EventArgs {
+public class SearchForVirtualItemEventArgs(bool isTextSearch, bool isPrefixSearch, bool includeSubItemsInSearch, string? text, System.Drawing.Point startingPoint, SearchDirectionHint direction, int startIndex) : EventArgs {
   /// <summary>Whether the search is for text (<see langword="true"/>) or for a location.</summary>
   public bool IsTextSearch { get; } = isTextSearch;
 

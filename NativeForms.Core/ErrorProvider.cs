@@ -29,7 +29,7 @@ namespace Hawkynt.NativeForms;
 [DesignerProvideProperty("Error", typeof(Control))]
 [DesignerProvideProperty("IconAlignment", typeof(Control))]
 [DesignerProvideProperty("IconPadding", typeof(Control))]
-public sealed class ErrorProvider : Component {
+public class ErrorProvider : Component {
   /// <summary>The standard icon's edge, in logical pixels.</summary>
   internal const int IconSize = 16;
 
@@ -262,7 +262,7 @@ public sealed class ErrorProvider : Component {
   /// it. <see cref="GetIconAlignment"/> still returns what was set.
   /// Defaults to <see langword="false"/>, as in WinForms.
   /// </summary>
-  public bool RightToLeft {
+  public virtual bool RightToLeft {
     get => _rightToLeft;
     set {
       if (_rightToLeft == value)
@@ -272,9 +272,13 @@ public sealed class ErrorProvider : Component {
       foreach (var (control, entry) in _entries)
         this.Place(control, entry);
 
-      this.RightToLeftChanged?.Invoke(this, EventArgs.Empty);
+      this.OnRightToLeftChanged(EventArgs.Empty);
     }
   }
+
+  /// <summary>Raises <see cref="RightToLeftChanged"/>.</summary>
+  /// <param name="e">No data.</param>
+  protected virtual void OnRightToLeftChanged(EventArgs e) => this.RightToLeftChanged?.Invoke(this, e);
 
   /// <summary>Raised when <see cref="RightToLeft"/> changes.</summary>
   public event EventHandler? RightToLeftChanged;
@@ -473,7 +477,7 @@ public sealed class ErrorProvider : Component {
     var size = _icon is { } image ? new Size(image.Width, image.Height) : new Size(control.LogicalToDevice(IconSize), control.LogicalToDevice(IconSize));
     var bounds = control.Bounds;
     var left = entry.Alignment is ErrorIconAlignment.TopLeft or ErrorIconAlignment.MiddleLeft or ErrorIconAlignment.BottomLeft;
-    var x = left != _rightToLeft
+    var x = left != this.RightToLeft
         ? Math.Max(0, bounds.Left - size.Width - entry.Padding)
         : bounds.Right + entry.Padding;
     var y = entry.Alignment switch {

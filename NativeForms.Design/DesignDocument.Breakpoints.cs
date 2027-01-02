@@ -174,7 +174,7 @@ public sealed partial class DesignDocument {
         || DesignBreakpoint.StringOf(prop.Expression) is not { Length: > 0 } property
         || DesignBreakpointOverride.PathOf(getter.Expression, write: false) != property
         || DesignBreakpointOverride.PathOf(setter.Expression, write: true) != property
-        || DesignValue.Classify(value.Expression, new(components.Contains, _isEnumType)) is not { } designValue)
+        || DesignValue.Classify(value.Expression, new(components.Contains, _isEnumType, this.Constants)) is not { } designValue)
       return null;
 
     var component = comp.Expression switch {

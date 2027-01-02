@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Printing;
 /// <c>System.Drawing.Printing.PaperSize</c>. <see cref="Kind"/> names a standard size; a size made from a
 /// name and dimensions is <see cref="PaperKind.Custom"/> unless they are a standard one's.
 /// </summary>
-public sealed class PaperSize {
+public class PaperSize {
   private static readonly (PaperKind Kind, string Name, int Width, int Height)[] _standard = [
     (PaperKind.Letter, "Letter", 850, 1100),
     (PaperKind.Legal, "Legal", 850, 1400),

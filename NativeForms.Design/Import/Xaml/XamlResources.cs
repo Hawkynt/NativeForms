@@ -50,6 +50,9 @@ internal sealed partial class XamlResources(Func<string, string?> read, string h
   /// <summary>What each dictionary file reports, and how much of it was there when it was read: the rest is about values elements took.</summary>
   private readonly List<(MigrationReport Own, int Read)> _reports = [];
 
+  /// <summary>Takes the named values the views share; without it they have plain ones.</summary>
+  internal ViewConstants? Constants { get; init; }
+
   /// <summary>The application's resources, around every view.</summary>
   internal XamlScope Application { get; } = new(null);
 
@@ -233,13 +236,25 @@ internal sealed partial class XamlResources(Func<string, string?> read, string h
     return found;
   }
 
+  /// <summary>Whether the application has a resource, so that all views share it.</summary>
+  internal bool IsShared(XamlObject resource) {
+    return Has(this.Application);
+
+    bool Has(XamlScope scope) => scope.Own.Any(r => r.Node == resource) || scope.Merged.Exists(Has);
+  }
+
   private static bool IsReference(XamlObject node) => node is { Form: XamlForm.Extension, Type.Name: "StaticResource" or "DynamicResource" or "ThemeResource" };
 
   private static bool Before(XamlPosition a, XamlPosition b) => a.Line < b.Line || a.Line == b.Line && a.Column < b.Column;
 
   /// <summary>What a value stands for: a reference followed to its resource, and a solid brush, a colour, a number or a text as its text.</summary>
+  /// <param name="value">The value to follow.</param>
+  /// <param name="at">The object the value is set on.</param>
+  /// <param name="file">The file the value is in.</param>
+  /// <param name="scope">The resources in reach of it.</param>
+  /// <param name="from">Takes the resources on the way, the one the value names first.</param>
   /// <returns>A text, an object that is none of these, or <see langword="null"/> for a reference that names nothing.</returns>
-  internal XamlValue? Resolve(XamlValue value, XamlObject at, string file, XamlScope scope) {
+  internal XamlValue? Resolve(XamlValue value, XamlObject at, string file, XamlScope scope, List<XamlResource>? from = null) {
     var within = new List<XamlObject>();
     for (;;) {
       if (value is not XamlObject node)
@@ -251,6 +266,7 @@ internal sealed partial class XamlResources(Func<string, string?> read, string h
           return isReported ? null : value;
         (value, at, file, scope) = (found.Node, found.Node, found.File, found.Scope);
         within.Add(found.Node);
+        from?.Add(found);
         continue;
       }
       if (SolidColour(node) is { } color) {

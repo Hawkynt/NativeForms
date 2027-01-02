@@ -8,17 +8,26 @@ namespace Hawkynt.NativeForms.Diagrams.Renderers;
 public sealed class ClassDiagramRenderer : DiagramRenderer {
   internal static readonly ClassDiagramRenderer Default = new();
 
+  /// <summary>The least width of a class; a longer text makes it wider.</summary>
+  public float NodeWidth { get; set; }
+
+  /// <summary>The least height of the part with the name.</summary>
+  public float HeaderHeight { get; set; }
+
+  /// <summary>The least height of a field or method.</summary>
+  public float RowHeight { get; set; }
+
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.ClassDiagram;
 
   /// <inheritdoc/>
   public override void Layout(DiagramLayoutContext context) {
     ArgumentNullException.ThrowIfNull(context);
-    Layout(context, Box);
+    Layout(context, this.Box);
   }
 
-  private static Compartments Box(DiagramLayoutContext context, DiagramClassNode node) {
-    var box = new Compartments(context);
+  private Compartments Box(DiagramLayoutContext context, DiagramClassNode node) {
+    var box = new Compartments(context) { Width = this.NodeWidth, HeadHeight = this.HeaderHeight, RowHeight = this.RowHeight };
     var isAbstract = string.Equals(node.Stereotype, "abstract", StringComparison.OrdinalIgnoreCase);
     box.AddHead(node.Stereotype, node.Text, isAbstract ? context.BoldFont.WithStyle(context.BoldFont.Style | FontStyle.Italic) : null);
     foreach (var (members, isMethod) in (ReadOnlySpan<(DiagramCollection<DiagramClassMember>, bool)>)[(node.Fields, false), (node.Methods, true)]) {

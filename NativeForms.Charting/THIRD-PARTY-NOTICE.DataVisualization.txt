@@ -9,7 +9,13 @@ library's public API; Chart.AxisLabels.cs tries the looks of crowded axis labels
 Axis (General/Axis.cs); ChartBorderSkin.cs takes the insets, corners and shades of the border skins from its
 EmbossBorder and EmbedBorder (Borders3D); ChartIntervals.cs takes the automatic distances and the alignment of dates from AxisScale and
 ChartHelper; ChartLook.cs shades bars and PieRenderer.cs pies as its ChartGraphics does; ChartScaleBreaks.cs finds the breaks of an axis as its AxisScaleBreakStyle;
-Chart.Annotations.cs and ChartAnnotations.cs place annotations and ChartAnnotationShapes.cs shapes callouts as its Annotation classes, with the curves of its cloud; the rest of the layout, the renderers and the theme palette are this
+Chart.Annotations.cs and ChartAnnotations.cs place annotations and ChartAnnotationShapes.cs shapes callouts as its Annotation classes, with the curves of its cloud;
+ChartSmartLabels.cs moves labels apart as its SmartLabel; ChartSerializer.cs and ChartSchemas.cs read and write the files of its ChartSerializer
+and XmlFormatSerializer, with their names and lists of contents; ChartDataManipulator.cs groups, filters and fills points as its DataManipulator,
+with the statistics of its StatisticFormula;
+PriceMoves.cs breaks lines as its ThreeLineBreakChart, ErrorBarRenderer.cs works out errors as its ErrorBarChart,
+ChartScene.cs projects and measures depths as its Matrix3D and ChartArea3D,
+PolarRenderer.cs turns angles as its PolarChart and ChartArea, FunnelRenderer.cs lays out stages by height or width as its FunnelChart; the rest of the layout, the renderers and the theme palette are this
 repository's own.
 
 ### The MIT License (MIT)

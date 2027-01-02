@@ -2790,6 +2790,9 @@ public abstract partial class Control : IWin32Window {
   /// <summary>The background colour assigned to this control itself, or <see cref="Color.Empty"/> when it inherits.</summary>
   internal Color ExplicitBackColor => _appearance?.BackColor ?? Color.Empty;
 
+  /// <summary>The text colour assigned to this control itself, or <see cref="Color.Empty"/> when it inherits.</summary>
+  internal Color ExplicitForeColor => _appearance?.ForeColor ?? Color.Empty;
+
   private Color GetAmbientBackColor() {
     for (var control = this; control is not null; control = control.Parent)
       if (control._appearance is { } state && !state.BackColor.IsEmpty)

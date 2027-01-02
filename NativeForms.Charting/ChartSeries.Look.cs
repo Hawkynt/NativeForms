@@ -11,7 +11,7 @@ public partial class ChartSeries {
   /// <summary>The settings below, or <see langword="null"/> while none is used.</summary>
   internal ChartLook? Look => _look;
 
-  private ChartLook OwnLook => _look ??= new();
+  internal ChartLook OwnLook => _look ??= new();
 
   private void Change<T>(ref T storage, T value) {
     storage = value;
@@ -171,6 +171,42 @@ public partial class ChartSeries {
   public ChartSmartLabelStyle SmartLabelStyle => this.OwnLook.SmartLabels ??= new() { Parent = this };
 
   internal ChartSmartLabelStyle SmartLabelsOrDefault => _look?.SmartLabels ?? ChartSmartLabelStyle.Default;
+
+  /// <summary>
+  /// The palette the points without a <see cref="ChartPoint.Color"/> take their colours from, one after another;
+  /// <see cref="ChartColorPalette.Custom"/> (the default) leaves them the colour of the series, or in a pie the chart's palette.
+  /// </summary>
+  public ChartColorPalette Palette {
+    get => _look?.Palette ?? ChartColorPalette.Custom;
+    set {
+      if (this.Palette != value)
+        this.Change(ref this.OwnLook.Palette, value);
+    }
+  }
+
+  /// <summary>The colour of a point: its own, that of <see cref="Palette"/>, or the series'.</summary>
+  internal Color ColorOf(int index) {
+    var own = this.Points.Items[index].Color;
+    return !own.IsEmpty ? own : _look is { Palette: not ChartColorPalette.Custom and var palette } && this.Chart is { } chart ? chart.PaletteColor(palette, index) : this.EffectiveColor;
+  }
+
+  /// <summary>The tip of the series' item in the legend, with the keywords of <see cref="Label"/>.</summary>
+  public string LegendToolTip {
+    get => _look?.LegendToolTip ?? string.Empty;
+    set {
+      if (this.LegendToolTip != (value ??= string.Empty))
+        this.Change(ref this.OwnLook.LegendToolTip, value);
+    }
+  }
+
+  /// <summary>The tip of the value labels, with the keywords of <see cref="Label"/>; empty takes that of the point.</summary>
+  public string LabelToolTip {
+    get => _look?.LabelToolTip ?? string.Empty;
+    set {
+      if (this.LabelToolTip != (value ??= string.Empty))
+        this.OwnLook.LabelToolTip = value;
+    }
+  }
 
   /// <summary>Every how many points one has a marker.</summary>
   public int MarkerStep {

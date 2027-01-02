@@ -509,6 +509,14 @@ public sealed class DiagramScene {
     return bounds;
   }
 
+  /// <summary>The elements that have shapes, each once.</summary>
+  internal IEnumerable<DiagramElement> Elements() {
+    var seen = new HashSet<DiagramElement>();
+    for (var i = 0; i < _shapeCount; ++i)
+      if (_shapes[i].Element is { } element && seen.Add(element))
+        yield return element;
+  }
+
   /// <summary>Where the texts of an element, or of the decoration, stand.</summary>
   internal IEnumerable<(string Text, RectangleF Box)> TextsOf(DiagramElement? element) {
     for (var i = 0; i < _labelCount; ++i)

@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms;
 /// any member of <see cref="CellStyle"/>, which the cell is then painted with. Row indices refer to
 /// <see cref="DataGridView.Items"/> (the model order).
 /// </summary>
-public sealed class DataGridViewCellFormattingEventArgs : EventArgs {
+public class DataGridViewCellFormattingEventArgs : EventArgs {
   private DataGridViewCellStyle _cellStyle;
 
   /// <summary>Creates the arguments for one cell.</summary>

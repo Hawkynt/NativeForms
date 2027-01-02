@@ -77,6 +77,12 @@ internal sealed partial class WinFormsRewriter {
             return declaration.Type.IsVar ? this.ChartingType(declarator.Initializer?.Value) : this.ChartingName(declaration.Type);
           case ParameterSyntax parameter:
             return this.ChartingName(parameter.Type);
+          case ForEachStatementSyntax { Type.IsVar: false } each:
+            return this.ChartingName(each.Type);
+          case ForEachStatementSyntax each when this.ChartingType(each.Expression) is { } all && all.EndsWith("[]", StringComparison.Ordinal):
+            return all[..^2];
+          case SingleVariableDesignationSyntax { Parent: DeclarationPatternSyntax pattern }:
+            return this.ChartingName(pattern.Type);
         }
     return symbol is null && _fields.TryGetValue(name.Identifier.ValueText, out var type) && IsChartingSource(type) ? Simple(type) : null;
   }
@@ -102,6 +108,9 @@ internal sealed partial class WinFormsRewriter {
     ("ChartPaintEventArgs", "Position") => "ElementPosition",
     ("ToolTipEventArgs", "HitTestResult") => "HitTestResult",
     ("Chart", "Printing") => "PrintingManager",
+    ("Chart", "Serializer") => "ChartSerializer",
+    ("Chart", "DataManipulator") => "DataManipulator",
+    ("DataManipulator", "Statistics") => "StatisticFormula",
     ("ChartArea", "AxisX" or "AxisY" or "AxisX2" or "AxisY2") => "Axis",
     ("ChartArea", "Area3DStyle") => "ChartArea3DStyle",
     ("ChartArea", "Position" or "InnerPlotPosition") or ("Legend" or "Title", "Position") => "ElementPosition",
@@ -138,31 +147,6 @@ internal sealed partial class WinFormsRewriter {
   /// <summary>The owner of a chart member for the tier rules, or <see langword="null"/>.</summary>
   private string? ChartingOwner(ExpressionSyntax expression)
     => this.ChartingType(expression) is { } type && !type.EndsWith("[]", StringComparison.Ordinal) ? ChartingSource + "." + type : null;
-
-  /// <summary>Settings by name (<c>series["FunnelStyle"]</c>) the charting package keeps but does not draw yet.</summary>
-  private static readonly HashSet<string> _undrawnChartSettings = new([
-    "PriceUpColor", "PriceDownColor", "OpenCloseStyle", "ShowOpenClose", "LabelValueType", "CircularLabelsStyle", "PolarDrawingStyle", "MinimumRelativePieSize",
-    "FunnelStyle", "FunnelLabelStyle", "FunnelNeckWidth", "FunnelNeckHeight", "FunnelMinPointHeight", "FunnelPointGap", "FunnelInsideLabelAlignment", "FunnelOutsideLabelPlacement",
-    "PyramidLabelStyle", "PyramidMinPointHeight", "PyramidPointGap", "PyramidInsideLabelAlignment", "PyramidOutsideLabelPlacement", "PyramidValueType", "CalloutLineColor",
-    "ErrorBarStyle", "ErrorBarCenterMarkerStyle", "ErrorBarSeries", "ErrorBarType", "UsedYValue", "UsedYValueHigh", "UsedYValueLow", "ProportionalSymbols", "NumberOfLinesInBreak",
-  ], StringComparer.OrdinalIgnoreCase);
-
-  /// <summary>Reports settings by name that have no effect yet, where the source writes the name.</summary>
-  private void NoteChartingSettings(AssignmentExpressionSyntax node) {
-    if (!this.Charting)
-      return;
-
-    IEnumerable<string> names = node.Left switch {
-      ElementAccessExpressionSyntax { ArgumentList.Arguments: [{ Expression: LiteralExpressionSyntax { Token.Value: string name } }], Expression: var owner }
-        when this.ChartingType(owner) is "Series" or "DataPoint" => [name],
-      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "CustomProperties", Expression: var owner }
-        when node.Right is LiteralExpressionSyntax { Token.Value: string all } && this.ChartingType(owner) is "Series" or "DataPoint" => all.Split(',').Select(static p => p.Split('=')[0].Trim()),
-      _ => [],
-    };
-    foreach (var name in names)
-      if (_undrawnChartSettings.Contains(name))
-        this.Record(node, $"\"{name}\"", "The setting is kept; the chart is drawn without it so far.", MigrationOutcome.Fallback);
-  }
 
   /// <summary>A renamed member of a chart element, or <see langword="null"/>.</summary>
   private SyntaxNode? ChartingRename(MemberAccessExpressionSyntax node) {
@@ -213,6 +197,78 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>
+  /// <c>chart.Series.Add("Sales")</c> and the like for areas, legends and titles, which create the element: created with the
+  /// defaults of DataVisualization, a title with its text. <see langword="null"/> for any other call.
+  /// </summary>
+  private InvocationExpressionSyntax? ChartingAdd(InvocationExpressionSyntax node) {
+    if (!this.Charting || node is not { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Add" } method, ArgumentList.Arguments: [{ Expression: var name } argument] }
+        || this.ChartingType(method.Expression) is not { } list || (list == "Series[]" ? "ChartSeries" : list == "ChartArea[]" ? "ChartArea" : list == "Legend[]" ? "ChartLegend" : list == "Title[]" ? "ChartTitle" : null) is not { } target
+        || model.GetTypeInfo(name).Type?.SpecialType != SpecialType.System_String)
+      return null;
+
+    var type = list[..^2];
+    var defaults = (ChartingDefaults(type) ?? []).Select(static d => d.Target.Replace(".MajorGrid.Enabled = true", " = { MajorGrid = { Enabled = true } }", StringComparison.Ordinal))
+      .Concat(this.TypeDefaults(node, type, [], "") is { Length: > 0 } own ? ["Options = { " + string.Join(", ", own) + " }"] : []).ToArray();
+    this.Record(node, type, defaults.Length == 0 ? "Created with its text." : "Keep the DataVisualization look: " + string.Join(", ", defaults) + ".");
+    var visited = ((ArgumentSyntax)this.Visit(argument)!).WithoutTrivia();
+    var created = ParseExpression($"new global::{ChartingTarget}.{target}({visited})" + (defaults.Length == 0 ? "" : " { " + string.Join(", ", defaults) + " }"));
+    var call = (ExpressionSyntax)this.Visit(method.Expression)!;
+    return InvocationExpression(method.WithExpression(call).WithName(IdentifierName(node.Parent is ExpressionStatementSyntax ? "Add" : "Append")), ArgumentList(SingletonSeparatedList(Argument(created)))).WithTriviaFrom(node);
+  }
+
+  /// <summary>
+  /// <c>Enum.Parse(typeof(SeriesChartType), "Point")</c> and <c>Enum.TryParse&lt;MarkerStyle&gt;(…)</c>, whose names are not all
+  /// those of the charting package: read by <c>ChartNames</c>, which knows both. <see langword="null"/> for any other call.
+  /// </summary>
+  private InvocationExpressionSyntax? ChartingParse(InvocationExpressionSyntax node) {
+    if (!this.Charting || node.Expression is not MemberAccessExpressionSyntax { Name: { Identifier.ValueText: "Parse" or "TryParse" } method, Expression: var receiver }
+        || this.SourceType(receiver) is not { } source || source != "System.Enum" && !IsChartingSource(source))
+      return null;
+
+    var arguments = node.ArgumentList.Arguments;
+    var type = method is GenericNameSyntax { TypeArgumentList.Arguments: [var given] } ? given
+      : method.Identifier.ValueText == "Parse" && arguments is [{ Expression: TypeOfExpressionSyntax { Type: var asked } }, _, ..] ? asked : null;
+    var asks = type is null ? null : this.SourceType(type) is { } full && IsChartingSource(full) ? full : IsChartingSource(type.ToString()) ? type.ToString() : null;
+    if (asks is null || Simple(asks) is not ("SeriesChartType" or "MarkerStyle" or "ChartDashStyle" or "ChartImageFormat" or "ChartColorPalette" or "LegendItemOrder")
+        || Mapping.FindEnum(asks) is not { } map)
+      return null;
+
+    this.Record(node, method.Identifier.ValueText + " " + Simple(asks), $"Read by ChartNames, which knows the names of {Simple(asks)} and of {map.Target}.");
+    var visited = ArgumentList(SeparatedList(arguments.Skip(method is GenericNameSyntax ? 0 : 1).Select(a => ((ArgumentSyntax)this.Visit(a)!).WithoutTrivia())))
+      .NormalizeWhitespace();
+    return InvocationExpression(ParseExpression($"global::{ChartingTarget}.ChartNames.{method.Identifier.ValueText}<global::{map.Target}>"), visited).WithTriviaFrom(node);
+  }
+
+  /// <summary>
+  /// <c>annotation.GraphicsPath.AddPolygon(points)</c>, which draws on in the path of a line annotation: the shape as a
+  /// path of its own, whose points the annotation takes over. <see langword="null"/> for any other call.
+  /// </summary>
+  private string[]? ChartingPathCall(ExpressionSyntax expression) {
+    if (!this.Charting || expression is not InvocationExpressionSyntax {
+          Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: var shape, Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "GraphicsPath", Expression: var annotation } },
+          ArgumentList.Arguments: var arguments,
+        } || this.ChartingType(annotation) is not ("PolylineAnnotation" or "PolygonAnnotation"))
+      return null;
+
+    bool? joins = shape switch {
+      "AddLine" or "AddLines" or "AddArc" or "AddBezier" or "AddBeziers" or "AddCurve" => true,
+      "AddPolygon" or "AddRectangle" or "AddRectangles" or "AddEllipse" or "AddPie" or "AddClosedCurve" or "AddString" => false,
+      _ => null,
+    };
+    var target = this.Visit(annotation)!.WithoutTrivia();
+    if (shape == "Reset") {
+      this.Record(expression, "GraphicsPath.Reset", "Clears PathPoints.");
+      return [$"{target}.PathPoints.Clear();"];
+    }
+    if (joins is not { } connect)
+      return null;
+
+    this.UsesCompat = true;
+    this.Record(expression, "GraphicsPath." + shape, "The shape is a path of its own, and its points are added to PathPoints.");
+    return [$"using (var __path = new global::{Shim}.GraphicsPath()) {{ __path.{shape}({string.Join(", ", arguments.Select(a => this.Visit(a)!.WithoutTrivia()))}); {target}.AddPath(__path.PathPoints, __path.PathTypes{(connect ? ", true" : "")}); }}"];
+  }
+
+  /// <summary>
   /// <c>chart.Printing.PrintPaint(g, bounds)</c> in converted drawing code: the chart draws on the toolkit's surface, not
   /// on the compatibility package's Graphics around it. <see langword="null"/> for any other call.
   /// </summary>
@@ -249,12 +305,78 @@ internal sealed partial class WinFormsRewriter {
       }
 
     var owner = other switch {
-      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment" or "TextAlignment" or "TextLineAlignment" } member => this.ChartingOwner(member.Expression),
-      IdentifierNameSyntax { Identifier.ValueText: "Alignment" or "TitleAlignment" or "HeaderAlignment" or "TextAlignment" or "TextLineAlignment", Parent.Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax creation } }
-        when this.ChartingName(creation.Type) is { } created => ChartingSource + "." + created,
+      MemberAccessExpressionSyntax { Name.Identifier.ValueText: var name } member when IsAlignment(name) => this.ChartingOwner(member.Expression),
+      IdentifierNameSyntax { Identifier.ValueText: var name, Parent.Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax creation } }
+        when IsAlignment(name) && this.ChartingName(creation.Type) is { } created => ChartingSource + "." + created,
       _ => null,
     };
     return owner is null ? null : ParseExpression($"global::{ChartingTarget}.ChartAlignment.{node.Name}").WithTriviaFrom(node);
+  }
+
+  private static bool IsAlignment(string member) => member is "Alignment" or "TitleAlignment" or "HeaderAlignment" or "TextAlignment" or "TextLineAlignment";
+
+  /// <summary>
+  /// A GDI+ StringAlignment that is not written out (parsed from a list, held in a variable) and set to one of a chart
+  /// element, as the charting package's with the same value; <see langword="null"/> for any other assignment.
+  /// </summary>
+  private SyntaxNode? ChartingAlignment(AssignmentExpressionSyntax node, AssignmentExpressionSyntax visited) {
+    if (!this.Charting || node.Left is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: var name } member || !IsAlignment(name)
+        || node.Right.DescendantNodesAndSelf().OfType<MemberAccessExpressionSyntax>().Any(m => this.ChartingAlignment(m) is not null)
+        || model.GetTypeInfo(node.Right).Type?.ToDisplayString() != "System.Drawing.StringAlignment" || this.ChartingOwner(member.Expression) is null)
+      return null;
+
+    this.Record(node, name, $"Cast to {ChartingTarget}.ChartAlignment, which has the same values.");
+    return visited.WithRight(ParseExpression($"(global::{ChartingTarget}.ChartAlignment)({visited.Right.WithoutTrivia()})").WithTriviaFrom(visited.Right));
+  }
+
+  /// <summary>
+  /// A font read from a chart element, which has none of its own until one is set: then the default font stands in, as
+  /// in DataVisualization. <see langword="null"/> for any other member.
+  /// </summary>
+  private SyntaxNode? ChartingFont(MemberAccessExpressionSyntax node) {
+    if (!this.Charting || node.Name.Identifier.ValueText is not ("Font" or "TitleFont" or "HeaderFont") || !IsRead(node)
+        || node.Parent is BinaryExpressionSyntax { RawKind: (int)SyntaxKind.EqualsExpression or (int)SyntaxKind.NotEqualsExpression or (int)SyntaxKind.CoalesceExpression } or IsPatternExpressionSyntax
+        || node.Parent is AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax target } && this.ChartingOwner(target.Expression) is not null
+        || this.ChartingOwner(node.Expression) is not { } owner || Simple(owner) == "Chart" || Mapping.FindProperty(owner, node.Name.Identifier.ValueText) is not { Conversion: WinFormsConversion.Font })
+      return null;
+
+    this.Record(node, node.Name.Identifier.ValueText, "None until it is set; the default font stands in.");
+    if (node.Parent is MemberAccessExpressionSyntax) {
+      // Font.Name, Font.Size and the like are the package's.
+      _imports.Add(WinFormsMapping.CompatNamespace);
+      this.UsesCompat = true;
+    }
+    return ParseExpression($"({base.VisitMemberAccessExpression(node)!.WithoutTrivia()} ?? global::{Toolkit}.Control.DefaultFont)").WithTriviaFrom(node);
+  }
+
+  /// <summary>
+  /// A colour read from a chart element, which has none of its own until one is set: then black stands in, as in
+  /// DataVisualization, and for the brush or pen of a series the colour of its palette. <see langword="null"/> for any other member.
+  /// </summary>
+  private SyntaxNode? ChartingColor(MemberAccessExpressionSyntax node) {
+    var name = node.Name.Identifier.ValueText;
+    if (!this.Charting || name is not ("Color" or "ForeColor" or "TitleForeColor" or "LabelForeColor" or "LineColor") || !IsRead(node)
+        || node.Parent is BinaryExpressionSyntax or IsPatternExpressionSyntax or MemberAccessExpressionSyntax
+        || node.Parent is AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax target } && this.ChartingOwner(target.Expression) is not null
+        || this.ChartingOwner(node.Expression) is not { } owner || Mapping.FindProperty(owner, name) is null)
+      return null;
+
+    if (name == "Color") {
+      if (Simple(owner) != "Series" || node.Parent?.Parent?.Parent is not ObjectCreationExpressionSyntax { Type: var made } || Simple(made.ToString()) is not ("SolidBrush" or "Pen"))
+        return null;
+
+      this.Record(node, name, "The colour the series is drawn in, from the palette when it has none of its own.");
+      return ParseExpression($"{((ExpressionSyntax)this.Visit(node.Expression)!).WithoutTrivia()}.EffectiveColor").WithTriviaFrom(node);
+    }
+
+    // The element is read twice; one that a call returns is left alone.
+    if (Simple(owner) is not ("Axis" or "LabelStyle" or "Title" or "Legend" or "Grid" or "TickMark" or "StripLine" or "Series" or "DataPoint")
+        || node.DescendantNodes().Any(static n => n is InvocationExpressionSyntax or AssignmentExpressionSyntax or PostfixUnaryExpressionSyntax or PrefixUnaryExpressionSyntax))
+      return null;
+
+    this.Record(node, name, "Empty until it is set; black stands in.");
+    var read = base.VisitMemberAccessExpression(node)!.WithoutTrivia();
+    return ParseExpression($"({read}.IsEmpty ? global::System.Drawing.Color.Black : {read})").WithTriviaFrom(node);
   }
 
   /// <summary>
@@ -267,6 +389,9 @@ internal sealed partial class WinFormsRewriter {
       ("ChartType", $"ChartType = global::{ChartingTarget}.ChartType.Column"),
       ("Palette", $"ColorPalette = global::{ChartingTarget}.ChartColorPalette.BrightPastel"),
       ("ShowLegend", "ShowLegend = false"),
+      ("BarsAtXValues", "BarsAtXValues = true"),
+      ("StepsFromMinimum", "StepsFromMinimum = true"),
+      ("ShowEmptyAxes", "ShowEmptyAxes = false"),
     ],
     "Series" => [
       ("BorderWidth", "LineWidth = 1"),
@@ -282,6 +407,42 @@ internal sealed partial class WinFormsRewriter {
     "Title" => [],
     _ => null,
   };
+
+  /// <summary>
+  /// The defaults of a series that depend on its type: a funnel or pyramid shows its values by height, the latter from its
+  /// base up, a stock chart labels closing prices, point and figure columns follow the high and the low, and areas, ranges,
+  /// radars and bubbles are filled in their full colour.
+  /// </summary>
+  private string[] TypeDefaults(SyntaxNode creation, string type, IEnumerable<AssignmentExpressionSyntax> settings, string prefix) {
+    if (type != "Series")
+      return [];
+
+    var own = (settings.LastOrDefault(a => a.Left.ToString() == prefix + "ChartType")?.Right as MemberAccessExpressionSyntax)?.Name.Identifier.ValueText switch {
+      "Funnel" or "Pyramid" => (string[])[$"StageLayout = global::{ChartingTarget}.ChartStageLayout.Height"],
+      "Stock" or "Candlestick" => [$"LabelPrice = global::{ChartingTarget}.ChartPriceValue.Close"],
+      "PointAndFigure" => ["UsedHighValue = 0", "UsedLowValue = 1"],
+      { } written when _filledTypes.Contains(written) => ["SolidFill = true"],
+      _ => [],
+    };
+    return own is ["SolidFill = true"] || !this.MayBecomeFilled(creation) ? own : [.. own, "SolidFill = true"];
+  }
+
+  private static readonly HashSet<string> _filledTypes = new(["Area", "SplineArea", "StackedArea", "StackedArea100", "Range", "SplineRange", "Radar", "Bubble"], StringComparer.Ordinal);
+
+  /// <summary>
+  /// Whether the class gives a series a type later on, beside the statements that create it, which may be one that is
+  /// filled: a type of these, or one that is only known at run time.
+  /// </summary>
+  private bool MayBecomeFilled(SyntaxNode creation) {
+    if (creation.FirstAncestorOrSelf<TypeDeclarationSyntax>() is not { } type)
+      return false;
+
+    var block = creation.FirstAncestorOrSelf<BlockSyntax>();
+    var parts = model.GetDeclaredSymbol(type)?.DeclaringSyntaxReferences.Select(static r => r.GetSyntax()) ?? [type];
+    return parts.SelectMany(static p => p.DescendantNodes().OfType<AssignmentExpressionSyntax>())
+      .Any(a => DesignValue.LastIdentifier(a.Left) == "ChartType" && a.FirstAncestorOrSelf<BlockSyntax>() != block
+        && (a.Right is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: var name } right || !right.Expression.ToString().EndsWith("SeriesChartType", StringComparison.Ordinal) || _filledTypes.Contains(name)));
+  }
 
   /// <summary>
   /// The line widths to set to 1: a DataVisualization line is one pixel wide but not drawn before it has a dash style,
@@ -320,7 +481,8 @@ internal sealed partial class WinFormsRewriter {
       : [];
     var later = settings.Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal);
     var statements = defaults.Where(d => !later.Contains(target + "." + d.Source)).Select(d => $"{target}.{d.Target};")
-      .Concat(BorderWidths(type, settings, target + ".").Select(w => $"{target}.{w} = 1;")).ToArray();
+      .Concat(BorderWidths(type, settings, target + ".").Select(w => $"{target}.{w} = 1;"))
+      .Concat(this.TypeDefaults(statement, type, settings, target + ".").Select(d => $"{target}.Options.{d};")).ToArray();
     if (statements.Length == 0)
       return [];
 
@@ -338,7 +500,8 @@ internal sealed partial class WinFormsRewriter {
     var set = init?.Expressions.OfType<AssignmentExpressionSyntax>().Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal) ?? [];
     var members = defaults.Where(d => !set.Contains(d.Source) && !set.Contains(d.Target[..d.Target.IndexOf(' ')]))
       .Select(d => d.Target.Replace(".MajorGrid.Enabled = true", " = { MajorGrid = { Enabled = true } }", StringComparison.Ordinal))
-      .Concat(BorderWidths(type, original.Initializer?.Expressions.OfType<AssignmentExpressionSyntax>() ?? [], "").Where(static w => !w.Contains('.')).Select(static w => w + " = 1")).ToArray();
+      .Concat(BorderWidths(type, original.Initializer?.Expressions.OfType<AssignmentExpressionSyntax>() ?? [], "").Where(static w => !w.Contains('.')).Select(static w => w + " = 1"))
+      .Concat(this.TypeDefaults(original, type, original.Initializer?.Expressions.OfType<AssignmentExpressionSyntax>() ?? [], "") is { Length: > 0 } own ? ["Options = { " + string.Join(", ", own) + " }"] : []).ToArray();
     if (members.Length == 0)
       return result;
 

@@ -2503,6 +2503,7 @@ internal sealed class WinFormsConversionTests {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
                 chartArea1.AxisX2.Enabled = System.Windows.Forms.DataVisualization.Charting.AxisEnabled.False;
+                series1.XAxisType = System.Windows.Forms.DataVisualization.Charting.AxisType.Secondary;
                 chartArea1.AxisX2.MajorGrid.Enabled = false;
                 chartArea1.AxisX.IntervalType = System.Windows.Forms.DataVisualization.Charting.DateTimeIntervalType.Months;
                 chartArea1.AxisX.LabelStyle.IntervalOffsetType = System.Windows.Forms.DataVisualization.Charting.DateTimeIntervalType.Auto;
@@ -2525,6 +2526,7 @@ internal sealed class WinFormsConversionTests {
     var all = string.Join("\n", result.Files.Values);
     Assert.Multiple(() => {
       Assert.That(all, Does.Contain("chartArea1.X2Axis.Enabled = global::Hawkynt.NativeForms.Charting.ChartAxisEnabled.False;")
+        .And.Contain("series1.XAxisType = global::Hawkynt.NativeForms.Charting.ChartAxisType.Secondary;")
         .And.Contain("chartArea1.YAxis.MajorTickMark.TickMarkStyle = global::Hawkynt.NativeForms.Charting.ChartTickMarkStyle.InsideArea;")
         .And.Contain("ChartAreas[0].X2Axis.MajorTickMark.LineColor").And.Contain("ChartIntervalType.Weeks"));
       Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);
@@ -2662,7 +2664,7 @@ internal sealed class WinFormsConversionTests {
 
   // #1096, #1098
   [Test]
-  public void Given_a_chart_with_styled_points_and_settings_by_name_Then_they_convert_and_undrawn_ones_are_named() {
+  public void Given_a_chart_with_styled_points_and_settings_by_name_Then_they_convert_whole() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
                 series1.BackGradientStyle = System.Windows.Forms.DataVisualization.Charting.GradientStyle.TopBottom;
@@ -2686,8 +2688,73 @@ internal sealed class WinFormsConversionTests {
     var all = string.Join("\n", result.Files.Values);
     Assert.Multiple(() => {
       Assert.That(all, Does.Contain("series1.CustomProperties = \"DrawingStyle=Cylinder, PointWidth=0.6\";").And.Contain("chart1.Series[0].Points[0][\"Exploded\"] = \"true\";")
-        .And.Contain("ChartHatchStyle.Percent25").And.Contain("System.Enum.Parse("));
-      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item), Is.EqualTo((string[])["\"FunnelStyle\""]));
+        .And.Contain("ChartHatchStyle.Percent25").And.Contain("ChartNames.Parse<"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item), Is.Empty);
+    });
+  }
+
+  // #1098
+  [TestCase("SeriesChartType.Range", true)]
+  [TestCase("SeriesChartType.Radar", true)]
+  [TestCase("SeriesChartType.Line", false)]
+  [TestCase("(SeriesChartType)System.Enum.Parse(typeof(SeriesChartType), Text)", true)]
+  public void Given_a_chart_whose_type_is_filled_Then_it_keeps_the_full_colour(string type, bool isSolid) {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", $$"""
+        InitializeComponent();
+            chart1.Series[0].ChartType = {{type}};
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Files["Report.Designer.cs"].Contains("series1.Options.SolidFill = true;"), Is.EqualTo(isSolid));
+    Assert.That(result.Report.Items.Where(static i => i.Detail.StartsWith("The design view", StringComparison.Ordinal)), Is.Empty, "it shows areas and series (#1169)");
+  }
+
+  // #1098
+  [TestCase("RangeBar", "PointWidth=0.4, DrawSideBySide=false")]
+  [TestCase("RangeColumn", "DrawingStyle=Wedge")]
+  [TestCase("ThreeLineBreak", "NumberOfLinesInBreak=2, PriceUpColor=White")]
+  [TestCase("SplineArea", "LineTension=0.8")]
+  [TestCase("SplineRange", "LineTension=0.8")]
+  [TestCase("Funnel", "FunnelStyle=YIsWidth, FunnelLabelStyle=Outside, FunnelPointGap=2")]
+  [TestCase("Pyramid", "PyramidValueType=Surface, PyramidMinPointHeight=1")]
+  [TestCase("Candlestick", "LabelValueType=High")]
+  [TestCase("Polar", "PolarDrawingStyle=Marker, AreaDrawingStyle=Polygon, CircularLabelsStyle=Circular")]
+  [TestCase("ErrorBar", "ErrorBarSeries=Sales, ErrorBarType=StandardError(2), ErrorBarStyle=UpperError, ErrorBarCenterMarkerStyle=Line")]
+  public void Given_a_chart_of_a_type_with_its_settings_Then_both_convert_whole(string type, string settings) {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", $$"""
+        InitializeComponent();
+            chart1.Series[0].ChartType = SeriesChartType.{{type}};
+            chart1.Series[0].CustomProperties = "{{settings}}";
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(string.Join("\n", result.Files.Values), Does.Contain($"ChartType.{type};").And.Contain(settings));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item), Is.Empty);
+    });
+  }
+
+  // #1098
+  [TestCase("Funnel", "StageLayout = global::Hawkynt.NativeForms.Charting.ChartStageLayout.Height")]
+  [TestCase("Pyramid", "StageLayout = global::Hawkynt.NativeForms.Charting.ChartStageLayout.Height")]
+  [TestCase("Stock", "LabelPrice = global::Hawkynt.NativeForms.Charting.ChartPriceValue.Close")]
+  [TestCase("PointAndFigure", "UsedHighValue = 0")]
+  public void Given_a_series_created_with_its_type_Then_the_defaults_of_the_type_are_kept(string type, string expected) {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("SeriesChartType.Line;", $"SeriesChartType.{type};"),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", $$"""
+        InitializeComponent();
+            chart1.Series.Add(new Series { ChartType = SeriesChartType.{{type}}, Name = "Second" });
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Report.Designer.cs"], Does.Contain($"series1.Options.{expected};"));
+      Assert.That(result.Files["Report.cs"], Does.Contain($"Options = {{ {expected}"));
     });
   }
 
@@ -2836,6 +2903,169 @@ internal sealed class WinFormsConversionTests {
     Assert.That(result.Files["Report.cs"], Does.Contain("chart1.SaveImage(System.IO.Stream.Null, (__picture, __stream) => __picture.Save(__stream, ").And.Contain("PrintPaint(ev.Graphics, place)").And.Contain("PrintPaint(g.Surface, "));
   }
 
+  // #1098: what Microsoft's chart samples use here and there.
+  [Test]
+  public void Given_a_chart_with_seldom_used_members_Then_it_converts_and_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.BeginInit();
+            chart1.AntiAliasing = (AntiAliasingStyles)System.Enum.Parse(typeof(AntiAliasingStyles), this.Text, true);
+            chart1.BorderColor = System.Drawing.Color.Red;
+            chart1.BorderWidth = 2;
+            chart1.BorderDashStyle = ChartDashStyle.Dash;
+            foreach (Series each in chart1.Series) {
+              each.BorderWidth = 3;
+              if (each.Enabled)
+                each.Palette = ChartColorPalette.Fire;
+            }
+            foreach (var zone in chart1.ChartAreas)
+              zone.AxisX.IsReversed = true;
+            chart1.ChartAreas[0].AxisY.RoundAxisValues();
+            chart1.ChartAreas[0].IsSameFontSizeForAllAxes = true;
+            chart1.ChartAreas[0].AxisX.LineDashStyle = ChartDashStyle.Dot;
+            chart1.ChartAreas[0].AxisX.ToolTip = "Months";
+            chart1.Series[0].LegendToolTip = chart1.Series[0].LabelToolTip = "#VALY";
+            DataPoint point = new DataPoint(chart1.Series[0]);
+            point.IsVisibleInLegend = false;
+            float right = chart1.ChartAreas[0].Position.Right + chart1.ChartAreas[0].Position.Size.Width;
+            var align = (System.Drawing.StringAlignment)System.Enum.Parse(typeof(System.Drawing.StringAlignment), "Far", true);
+            chart1.Legends[0].Alignment = align;
+            float size = chart1.Legends[0].Font.SizeInPoints;
+            this.Text = this.chart1.Legends[0].Font.Name;
+            chart1.Series[0].ChartType = (SeriesChartType) System.Enum.Parse( typeof(SeriesChartType), Text.Trim(), true );
+            MarkerStyle mark;
+            if (System.Enum.TryParse<MarkerStyle>("Star5", out mark)) chart1.Series[0].MarkerStyle = mark;
+            chart1.Series[0].Points[0].YValues[0] = 1;
+            PolygonAnnotation star = new PolygonAnnotation();
+            System.Drawing.PointF[] corners = new System.Drawing.PointF[3];
+            corners[1].X = 100;
+            star.GraphicsPath.AddPolygon(corners);
+            if (size > 100) star.GraphicsPath.AddLine(0, 0, 100, 100);
+            star.GraphicsPath.Reset();
+            System.Drawing.Font title = chart1.ChartAreas[0].AxisX.TitleFont;
+            System.Drawing.Brush text = new System.Drawing.SolidBrush(chart1.ChartAreas[0].AxisX.LabelStyle.ForeColor);
+            System.Drawing.Brush swatch = new System.Drawing.SolidBrush(chart1.Series[0].Color);
+            bool isPlain = chart1.Series[0].Color.IsEmpty;
+            Series late = chart1.Series.Add("Late");
+            chart1.ChartAreas.Add("Lower").AxisX.Title = "Hours";
+            chart1.Titles.Add("Sales of " + 2020);
+            chart1.EndInit();
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+    Assert.That(result.Files["Report.cs"], Does.Contain("each.LineWidth = 3").And.Contain("SolidBrush((chart1.ChartAreas[0].XAxis.LabelStyle.ForeColor.IsEmpty ? global::System.Drawing.Color.Black : chart1.ChartAreas[0].XAxis.LabelStyle.ForeColor))").And.Contain("SolidBrush(chart1.Series[0].EffectiveColor)").And.Contain("chart1.Series[0].Color.IsEmpty")
+      .And.Contain("late = chart1.Series.Append(new global::Hawkynt.NativeForms.Charting.ChartSeries(\"Late\") { LineWidth = 1, ").And.Contain("chart1.ChartAreas.Append(new global::Hawkynt.NativeForms.Charting.ChartArea(\"Lower\") { XAxis = { MajorGrid = { Enabled = true } } }).XAxis.Title")
+      .And.Contain("chart1.Titles.Add(new global::Hawkynt.NativeForms.Charting.ChartTitle(\"Sales of \" + 2020));").And.Contain("star.AddPath(__path.PathPoints, __path.PathTypes);").And.Contain("__path.PathTypes, true);").And.Contain("star.PathPoints.Clear();")
+      .And.Contain("Charting.ChartNames.Parse<global::Hawkynt.NativeForms.Charting.ChartType>(Text.Trim(), true)").And.Contain("ChartNames.TryParse<global::Hawkynt.NativeForms.Charting.ChartMarkerStyle>(\"Star5\", out mark)").And.Contain("each.Visible").And.Contain("chart1.BorderlineWidth = 2").And.Not.Contain("AntiAliasing").And.Not.Contain("chart1.EndInit"));
+  }
+
+  // A font set to null is the parent's again, and TreeNodeCollection.Add told the index.
+  [Test]
+  public void Given_a_font_reset_and_the_index_of_an_added_node_Then_both_convert_and_compile() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Page.Designer.cs"] = """
+        namespace Shop;
+        partial class Page {
+          private System.Windows.Forms.Panel panel1;
+          private System.Windows.Forms.TreeView tree;
+          private void InitializeComponent() {
+            this.panel1 = new System.Windows.Forms.Panel();
+            this.tree = new System.Windows.Forms.TreeView();
+            this.panel1.Font = null;
+            this.panel1.Name = "panel1";
+            this.Controls.Add(this.panel1);
+            this.Controls.Add(this.tree);
+          }
+        }
+        """,
+      ["Page.cs"] = """
+        using System.Windows.Forms;
+        namespace Shop;
+        public partial class Page : Form {
+          public Page() {
+            InitializeComponent();
+            int index = tree.Nodes.Add(new TreeNode("a"));
+            index = tree.Nodes[index].Nodes.Add(new TreeNode("b"));
+            tree.Nodes.Add(new TreeNode("c"));
+            panel1.Font = null;
+            this.Font = null;
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Files["Page.cs"], Does.Contain("panel1.ResetFont();").And.Contain("this.ResetFont();").And.Contain("Add(new TreeNode(\"b\")).Index;").And.Contain("Add(new TreeNode(\"c\"));"));
+    Assert.That(result.Files["Page.Designer.cs"], Does.Not.Contain("Font"));
+  }
+
+  // #1098: points sorted, filled, filtered and grouped, and their statistics.
+  [Test]
+  public void Given_a_chart_whose_points_are_manipulated_Then_it_converts_and_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            chart1.Series[0].Sort(PointSortOrder.Descending, "X");
+            chart1.Series[0].Sort(new DataPointComparer(chart1.Series[0], PointSortOrder.Ascending, "Y"));
+            chart1.DataManipulator.Sort(PointSortOrder.Ascending, "X", "Sales");
+            DataManipulator data = chart1.DataManipulator;
+            data.FilterMatchedPoints = false;
+            data.FilterSetEmptyPoints = true;
+            data.Sort(PointSortOrder.Descending, chart1.Series[0]);
+            data.InsertEmptyPoints(1, IntervalType.Days, "Sales");
+            data.Filter(CompareMethod.LessThanOrEqualTo, 5, "Sales", "Few", "Y");
+            data.Filter(DateRangeType.DayOfWeek, "0,6", chart1.Series[0]);
+            data.FilterTopN(3, "Sales", "Top");
+            data.Group("AVE,X:CENTER", 1, IntervalType.Weeks, "Sales", "Weeks");
+            data.GroupByAxisLabel("SUM", "Sales");
+            data.CopySeriesValues("Sales:Y", "Copy:Y");
+            double mean = chart1.DataManipulator.Statistics.Mean("Sales") + data.Statistics.Variance("Sales", true);
+        """),
+      ["Odd.cs"] = """
+        using System.Windows.Forms.DataVisualization.Charting;
+        namespace Shop {
+          public class Odd : IDataPointFilter {
+            public bool FilterDataPoint(DataPoint point, Series series, int pointIndex) { return pointIndex % 2 == 1; }
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+    Assert.That(result.Files["Report.cs"], Does.Contain("ChartPointSortOrder.Descending").And.Contain("ChartCompareMethod.LessThanOrEqualTo").And.Contain("ChartIntervalType.Weeks"));
+    Assert.That(result.Files["Odd.cs"], Does.Contain("IChartPointFilter"));
+  }
+
+  // #1098: charts saved to and loaded from XML, whole or in part, and templates.
+  [Test]
+  public void Given_a_chart_that_is_saved_as_xml_Then_it_converts_and_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner,
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", """
+        InitializeComponent();
+            var memory = new System.IO.MemoryStream();
+            chart1.Serializer.Content = SerializationContents.Data;
+            chart1.Serializer.SerializableContent += ",*.ChartType,*.Title";
+            chart1.Serializer.NonSerializableContent = "*.Size";
+            chart1.Serializer.Save(memory);
+            Chart other = new Chart();
+            other.Serializer.IsResetWhenLoading = false;
+            other.Serializer.Load(memory);
+            ChartSerializer files = other.Serializer;
+            files.Content = SerializationContents.Appearance | SerializationContents.Data;
+            files.Format = SerializationFormat.Xml;
+            files.Reset();
+            other.LoadTemplate("SkyBlue.xml");
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback).Select(static i => i.Item + ": " + i.Detail), Is.Empty);
+    Assert.That(result.Files["Report.cs"], Does.Contain("ChartSerializationContents.Data").And.Contain("ChartSerializer files").And.Contain("other.LoadTemplate(\"SkyBlue.xml\")"));
+  }
+
   // #1098: GDI+ drawing over the parts of a chart, tips of the application's own, points found and copied, items in order.
   [Test]
   public void Given_a_chart_with_paint_and_tip_handlers_Then_they_convert_and_compile() {
@@ -2936,9 +3166,26 @@ internal sealed class WinFormsConversionTests {
     Assert.That(result.Files["Use.cs"], Does.Contain("Band.Kind Of(Band b) => b.Type == Band.Kind.Top ? Band.Kind.Bottom : b.Type"));
   }
 
-  // #1096: the settings are kept, the area is drawn flat so far.
+  // #1096
+  [TestCase("Funnel")]
+  [TestCase("Pyramid")]
+  public void Given_a_funnel_in_a_3D_area_Then_it_and_its_settings_convert_whole(string type) {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Report.Designer.cs"] = ChartDesigner.Replace("SeriesChartType.Line;", $"SeriesChartType.{type};"),
+      ["Report.cs"] = ChartCode.Replace("InitializeComponent();", $$"""
+        InitializeComponent();
+            chart1.ChartAreas[0].Area3DStyle.Enable3D = true;
+            chart1.Series[0]["{{type}}3DRotationAngle"] = "7";
+            chart1.Series[0].CustomProperties = "PyramidPointGap=2, {{type}}3DDrawingStyle=CircularBase";
+        """),
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.Fallback).Select(static i => i.Item), Is.Empty);
+  }
+
+  // #1096: depth, turn and walls of an area, and places in its space.
   [Test]
-  public void Given_a_chart_with_3D_settings_Then_they_are_kept_and_only_a_3D_area_is_a_loss() {
+  public void Given_a_chart_with_3D_settings_Then_they_convert_whole() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Report.Designer.cs"] = ChartDesigner.Replace("chartArea1.Name = \"ChartArea1\";", """
                 chartArea1.Area3DStyle.Enable3D = false;
@@ -2953,6 +3200,11 @@ internal sealed class WinFormsConversionTests {
             chart1.ChartAreas[0].Area3DStyle.Enable3D = Text.Contains("3-D");
             if (chart1.ChartAreas[0].Area3DStyle.Enable3D) chart1.ChartAreas[0].Area3DStyle.Rotation += 10;
             chart1.Series[0].YValuesPerPoint = 4;
+            var space = chart1.ChartAreas[0];
+            float front = space.GetSeriesZPosition(chart1.Series[0]) + space.GetSeriesDepth(chart1.Series[0]) / 2;
+            var corners = new System.Windows.Forms.DataVisualization.Charting.Point3D[] { new System.Windows.Forms.DataVisualization.Charting.Point3D(10, 20, front) };
+            space.TransformPoints(corners);
+            Text = corners[0].PointF.ToString() + corners[0].Z;
         """),
     }, referenceDirectory: WinFormsReference.Instance.Folder);
     Compile(result.Files);
@@ -2960,11 +3212,10 @@ internal sealed class WinFormsConversionTests {
     var losses = result.Report.Items.Where(i => i.Outcome == MigrationOutcome.Fallback).ToList();
     Assert.Multiple(() => {
       Assert.That(all, Does.Contain("chartArea1.Area3DStyle.Inclination = 38;").And.Contain("Hawkynt.NativeForms.Charting.ChartLightStyle.Realistic")
-        .And.Contain("Area3DStyle.Rotation = 20;").And.Contain("Area3DStyle.Rotation += 10;"));
-      Assert.That(all, Does.Not.Contain("YValuesPerPoint"));
+        .And.Contain("Area3DStyle.Rotation = 20;").And.Contain("Area3DStyle.Rotation += 10;").And.Contain("ChartPoint3D(10, 20, front)").And.Contain("space.TransformPoints(corners)"));
+      Assert.That(all, Does.Contain("series1.YValuesPerPoint = 2;").And.Contain("chart1.Series[0].YValuesPerPoint = 4;"));
       Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention).Select(static i => $"{i.File} {i.Line} {i.Item}: {i.Detail}"), Is.Empty);
-      Assert.That(losses.Select(i => i.Item), Is.EqualTo(new[] { "ChartArea3DStyle.Enable3D" }), "only where it may be on");
-      Assert.That(losses.Select(i => i.Detail), Has.All.Contains("drawn flat"));
+      Assert.That(losses.Select(static i => i.Item), Is.Empty);
     });
   }
 

@@ -75,16 +75,18 @@ public sealed class GaugeRenderer : ShapeRenderer {
   }
 
   private void Dial(ChartRenderContext context, ChartShapes shapes, ChartSeries series, int index, Rectangle cell, double min, double max) {
-    const double start = -135, sweep = 270;
+    var options = series.OptionsOrDefault;
+    double start = options.StartAngle, sweep = options.SweepAngle;
     var font = context.Chart!.Font;
-    // The arc is as high as 1.71 radii.
+    // How many radii the arc reaches to each side, with the number under the middle: 1.72 down in all for the usual dial.
+    double up = Reach(0), right = Reach(90), down = Math.Max(0.72, Reach(180)), left = Reach(270);
     var line = context.MeasureText("0", font).Height;
-    var radius = (int)Math.Min(cell.Width / 2.0 - context.Scale(4), (cell.Height - line - context.Scale(4)) / 1.72);
+    var radius = (int)Math.Min((cell.Width - context.Scale(4) * 2) / (left + right), (cell.Height - line - context.Scale(4)) / (up + down));
     if (radius < 4)
       return;
 
-    var center = new Point(cell.X + cell.Width / 2, cell.Y + (int)(cell.Height - line - radius * 1.72) / 2 + radius);
-    var inner = radius * 0.8;
+    var center = new Point(cell.X + cell.Width / 2 + (int)(radius * (left - right) / 2), cell.Y + (int)(cell.Height - line - radius * (up + down)) / 2 + (int)(radius * up));
+    var inner = radius * (1 - options.ArcThickness);
     var value = series.Points.Items[index].Y;
     var turn = sweep * Math.Clamp((value - min) / (max - min), 0, 1);
     var color = this.ColorOf(series, index);
@@ -121,6 +123,16 @@ public sealed class GaugeRenderer : ShapeRenderer {
       var y = tip.Y + (int)(radius * 0.08);
       if (y + line <= cell.Bottom + context.Scale(2))
         shapes.Text(label, font, context.Theme.DisabledText, new(tip.X - width / 2, y, width, line));
+    }
+
+    // Text and hub need half a radius where the arc does not go.
+    double Reach(double direction) {
+      var from = ((direction - start) % 360 + 360) % 360;
+      if (from <= sweep)
+        return 1;
+
+      double first = Math.Cos((direction - start) * Math.PI / 180), last = Math.Cos((direction - start - sweep) * Math.PI / 180);
+      return Math.Max(0.5, Math.Max(first, last));
     }
   }
 

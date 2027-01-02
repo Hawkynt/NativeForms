@@ -330,6 +330,12 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
         open list, editors, lists, group boxes, sliders, bars and links, whatever the desktop's theme draws; for
         `Application.Theme` and `ThemeOverride`, at run time too, and a control's own colours win. The desktop's settings and
         GTK's own dialogs stay as they are. `GtkWidgetThemeTests`, `NativeThemeColorTests`
+  - [ ] Win32 buttons wear the application's theme (#1208): the face and caption of a native push button, check box, radio
+        button and group box are drawn in the theme's colours, as their painted twins are, for `Application.Theme` and
+        `ThemeOverride`, at run time too; without a theme of the application the visual style draws them as before. The
+        windows stay the stock ones (input, screen readers) and no setting of the desktop is touched. The arrow of a combo
+        box and the scroll bars of editors and lists keep the desktop's look. `Win32WidgetThemeTests`, `WidgetFaceTests`.
+        Open: a picture on Windows of every native widget under `DarkTheme` (seen under Wine so far)
 - [x] Reduced motion: `SystemInformation.ClientAreaAnimation` (Win32 `SPI_GETCLIENTAREAANIMATION`, GTK
       `gtk-enable-animations`, macOS `accessibilityDisplayShouldReduceMotion`) via the default-implemented
       `IPlatformBackend.ClientAreaAnimation`; true when unknown or before any backend is registered (#84)
@@ -509,6 +515,9 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       `onError` callback done; full `INotifyDataErrorInfo` + built-in control error visuals
       deliberately out (display is the app's callback)
 - [x] Binding to nested paths via chained typed selectors (`BindingPath.Chain`, re-subscribes on middle-object swap; one-way).
+- [x] Binding along a path of any length from the data context, another object or another control, both ways, with the update on each
+      change, on validation or on demand (`BindPath`, `PathBindingTests`, #484); `SetDataSource(source, selectFirst)`, and the selection stays on
+      its item when an `ObservableCollection<T>` changes.
 
 ---
 
@@ -1026,6 +1035,11 @@ strategy (may differ per platform; note exceptions inline).
       resizes that sibling within `MinSize`/`MinExtra`, `SplitPosition`, `SplitterMoving`/`SplitterMoved`
       (`SplitterEventArgs`, `SplitX`/`SplitY` changeable while moving), Escape cancels a drag, arrow keys after
       a click, the thickness kept across a dock change; WinForms' `Splitter` imports as it is (#454)
+- [x] `TableLayoutSplitter` (owner) — a bar in a cell of a `TableLayoutPanel` that drags the columns or rows beside it
+      (#1188, WPF's `GridSplitter`): percent tracks share anew and keep that ratio on a resize, other tracks change by the
+      distance; `ResizeDirection`, `ResizeBehavior`, `DragIncrement`, `KeyboardIncrement`, `SplitterMoved`; track limits
+      hold, Escape restores, the arrow keys move it; at the edge of a cell it lies over the content
+      (`TableLayoutSplitterTests`, both `CellLayout`s)
 - [x] `DockPanel` / `DockContent` (owner) — Visual-Studio-style docking manager: a lazy layout tree of
       splitter regions whose leaves are tab groups, a central document well, panes docked to any edge
       (tabbed + splittered), `Floating` panes in real top-level windows (secondary windows no longer
@@ -2749,7 +2763,8 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Hooks of the application (#1098): `PrePaint`/`PostPaint` for each part of the chart with its place and
     `ChartGraphics`, `GetToolTipText`, `LegendItemOrder`, `FindByValue` and its kin, `ChartPoint.Clone`; an automatic
     place tells where it lies; GDI+ drawing on `ChartGraphics.Graphics` converts on import (`ChartHookTests`)
-  - [ ] Charts saved as metafiles (`ChartImageFormat.Emf`, `EmfPlus`, `EmfDual`) (#1098)
+  - [x] Charts saved as metafiles (`ChartImageFormat.Emf`; `EmfPlus` and `EmfDual` import as it) (#1098): lines, areas and texts
+    as records of [MS-EMF], translucent areas blended (`ChartMetafileTests`)
   - [x] Images (#1096, #1098): `Chart.Images` by name or files by path, over the chart, areas, legends, titles, strips, skins
     and points (stretched, repeated or in their own size), as markers, bubbles, legend cells and `ImageAnnotation`, with a
     colour left out; patterns on every surface, gradients on strips (`ChartImageTests`)
@@ -2757,14 +2772,51 @@ strategy (may differ per platform; note exceptions inline).
     and callout lines of DataVisualization (`ChartSmartLabelTests`)
   - [x] Empty points (#1098): `ChartSeries.EmptyPointStyle` draws lines, areas and markers over a gap, between the values around it
     or at 0 (`ChartEmptyPointTests`)
+  - [x] Seldom used chart members (#1098): palettes for the points of a series, tips of legend items, value labels and axes,
+    points left out of the legend, dashed axis lines, one label size for all axes (`ChartLastMembersTests`)
+  - [x] Chart data manipulator (#1098): `Chart.DataManipulator` and `ChartSeries.Sort` sort, fill, filter, group and copy the
+    points of series as DataVisualization does, with mean, median, variance, covariance and correlation
+    (`ChartDataManipulatorTests`)
+  - [ ] Chart formulas (#1098): financial formulas, hypothesis tests and distributions, points as a `DataSet`
+  - [x] Charts as files (#1098): `Chart.Serializer` saves, loads and resets a chart as the XML of DataVisualization, whole, only the
+    data or the look, or by lists of names; `Chart.LoadTemplate` reads its templates. Every setting of every chart
+    element is in the tables, which a test compares with the public properties, and every
+    `SeriesChartType` loads (`ChartSerializerTests`)
   - [ ] Annotations: typing into a text (#1098)
-  - [ ] Custom properties of stock, funnel, pyramid, polar and error bar charts (#1098)
-  - [ ] Series on `X2Axis` with a scale of its own (#1098)
+  - [x] Range columns and range bars (#1098): bars from one value to another, with the widths, shades and places of columns;
+    series behind each other keep a width of their own (`RangeBarChartTests`)
+  - [x] Spline areas and spline ranges (#1098): fill and edges along the curve of `Spline`, by `LineTension`
+    (`SplineAreaChartTests`)
+  - [x] `Chart.BarsAtXValues` (#1171): columns, bars, stacks, range bars and box plots at their X values, numbers or dates, instead
+    of one slot each; set by the importer (`ChartBarsAtXValuesTests`)
+  - [x] `Chart.StepsFromMinimum` and `Chart.ShowEmptyAxes` (#1098): intervals counted from the minimum set, and no axes in an area
+    without points; both as in DataVisualization, set by the importer (`ChartBarsAtXValuesTests`, `ChartEmptyAreaTests`)
+  - [x] `Options.SolidFill` (#1098): areas, ranges, radars and bubbles in the full colour of the series; set by the importer,
+    also where the code gives a series its type at run time (`SplineAreaChartTests`, `WinFormsConversionTests`)
+  - [x] Three line break charts (#1098): the rule of DataVisualization with `LinesInBreak`, the price by `UsedYValue`,
+    `PriceUpColor` as `RisingColor` (`LineBreakChartTests`)
+  - [x] Error bars (#1098): own bounds, or those of another series with the amounts of DataVisualization, on its columns and
+    axes; half bars, caps, markers (`ErrorBarChartTests`)
+  - [x] Polar charts (#1098): angle and distance with the range, direction and spokes of DataVisualization, round or straight
+    webs, names level, along the circle or the spokes, also for a radar (`PolarChartTests`)
+  - [x] Custom properties of stock, funnel, pyramid, point and figure charts and the least size of a pie (#1098):
+    stages by height or width, a pyramid from its base up, gaps, least heights, labels inside, outside or in a column with
+    callouts; open and close marks and the labelled price; the values and symbols of a point and figure chart
+    (`ChartTypeSettingTests`)
+  - [x] Series on `X2Axis` with a scale of its own (#1098): `ChartSeries.XAxisType`; range, categories, dates, zoom, grid and
+    strip lines per category axis, at no cost while no series is on it (`ChartSecondXAxisTests`)
+  - [x] `ChartSeries.YValuesPerPoint` (#1098): points added with fewer values get zeros, so that code may set `YValues[1]`
+    afterwards; `ChartNames` reads chart types, markers, lines and formats by the names of DataVisualization too, which the
+    importer writes for `Enum.Parse` (`ChartNameTests`)
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot
         keeps a third of it; otherwise a smaller font, then the other side, then cut texts, then no legend. Labels
         beside the plot leave it half of the area (`ChartLegendRoomTests`)
-  - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,
-        perspective and walls; a flat chart pays nothing for it. Flat until then
+  - [x] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line, and every other type with axes, with
+        rotation, inclination, perspective, right-angle axes, light, walls and clusters; hit testing, labels, axes and
+        annotations follow; `ChartArea.TransformPoints`; a flat chart pays nothing for it (`ChartDepthTests`)
+  - [x] Funnels and pyramids with depth (#1096): round or square base (`Options.StageBase`), tilted by `Options.StageTilt`;
+        `Funnel3DDrawingStyle`, `Pyramid3DDrawingStyle`, `Funnel3DRotationAngle` and `Pyramid3DRotationAngle` set them
+        (`ChartFunnelDepthTests`). Radar and polar charts are flat, as in DataVisualization
 - [x] Chart families (owner, #555) — the other renderer families of FrameworkExtensions' `AdvancedChart`,
       in the same package and model. A `ShapeRenderer` lays its series out as `ChartShapes` (rectangles,
       ellipses, polygons, lines, texts, each naming its series and point); drawing, hover, selection and
@@ -2828,6 +2880,50 @@ strategy (may differ per platform; note exceptions inline).
   - [x] `CirclePacking` and `VennDiagram` compile the circle packing and lens geometry of `CircularTreemap` and
         `Venn` from the chart package's source, so neither is written twice and no package reference is needed
   - [x] Its own package: packed with symbols, checked by the release job, listed in the designer's toolbox, a demo page
+- [x] Import of the FrameworkExtensions charts and diagrams (owner, #557) — code written for `SimpleChart`,
+      `AdvancedChart` and `DiagramControl` of `FrameworkExtensions.System.Windows.Forms` converts 1:1.
+  - [x] Binding: the importer compiles the project against the public API of the three controls (declarations without
+        bodies), so `ChartSeries`, `ChartType` or `Chart` mean what the project means by them; DataVisualization and
+        FrameworkExtensions may stand in one project, or in one file
+  - [x] Charts: `AdvancedChart` and `SimpleChart` become `Chart`; types, enums and members by the mapping. What has no
+        counterpart by name comes from `Hawkynt.NativeForms.Charting.WinForms`: extension members and data items over
+        the toolkit's points, nothing that draws, no reflection
+  - [x] The collections of the control (`GanttTasks`, `OHLCData`, `BoxPlotData`, `HierarchicalData`, …) put their items
+        into a series of their own, shown where the original's renderer of the current `ChartType` reads them. Given a
+        filled chart, when an item is added, removed, replaced or changed after a paint, then the next paint shows it
+  - [x] Diagrams: `DiagramControl` keeps its names in `Hawkynt.NativeForms.Diagrams`; `NetworkData`, `TriggerAnimation`,
+        `RegisterRenderer`, `Custom` as the person of a C4 context and the renderers' names by the mapping
+  - [x] Renderers of the application: `ChartRenderer` and `DiagramRenderer` subclasses become `GraphicsChartRenderer`
+        and `GraphicsDiagramRenderer` of the two compatibility packages, with the original's context, helpers and
+        hit-test registration over the GDI+ `Graphics` of `Hawkynt.NativeForms.WinForms`. Given such a renderer, when the
+        form is converted, then it compiles, draws into the plot and its points or nodes can be clicked
+  - [x] Settings of the original's built-in renderers (#1126): colours, widths, necks, angles, gaps and node sizes are
+        options of the toolkit's renderers (`ChartSeries.Options`, properties of the diagram renderers), and the
+        compatibility packages' renderers have them by the original's names and defaults. Given such a setting, when it
+        is set before or after the first paint, then the next paint shows it; a node never gets smaller than its text.
+        What the original ignores (`ColorSteps`, `ActivationWidth`, a decision tree's `VerticalSpacing`) compiles without
+        effect
+  - [x] `MindMapRenderer.RingRadius`, `RingGap` (#1126): thoughts on rings around the one they belong to, each in its
+        share of the angle; without a radius they stand to the right and left as before. The original's `MinRadius` and
+        `RadiusIncrement` set them
+  - [x] Collections an application creates itself (#1126; `new DiagramNodeCollection(diagram)`,
+        `new ChartSeriesCollection(chart)`, …): the original's control never shows one, it is a list that repaints the
+        control. `DiagramList<T>`, `ChartSeriesList` and `ChartPointList` of the compatibility packages are such lists.
+        Given one, when an element goes in or out, then the control repaints, shows what it did before, and the element
+        stays with the diagram or chart it is in. Given a class of the application that derives from a collection of the
+        original, when it is converted, then it derives from these, or from the compatibility package's own collection
+  - [x] Objects of the application in `RegisterHitTestRect` (#1126) that are none of the diagram's data: given one is
+        clicked, when the converted handler reads `e.Element`, then it gets that object; `ElementTypeName` names its
+        type. `new DiagramElementEventArgs(object, RectangleF)` takes any object
+  - [x] `On…` methods (#1126): both controls raise every event of a click, a hover, the selection and the zoom through a
+        `protected virtual` method, `Chart.SelectionChanged` with the selected points. Given a class that derives from one
+        of the original's controls and overrides or calls such a method, when it is converted, then both stay as they
+        are; an override that does not call its base keeps the event from being raised
+  - [x] `ToImage` and `SaveAsImage` of all three come from `Hawkynt.NativeForms.WinForms` for every owner-drawn control
+        (`OwnerDrawnControl.DrawTo` on an off-screen image, `Image.Save`), so neither control's package needs the other
+  - [x] References: the charting packages only where a chart is used, the diagram packages only where a diagram is;
+        the diagram adapters are a package of their own, so neither side brings the other
+  - [x] A converted form with all three controls compiles and draws; the package is packed and checked like the others
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search
       result never materialises every item. Currently every row is a live object
@@ -3454,7 +3550,9 @@ keeps every line; it lives in a package of its own, so nobody else pays for it, 
       LGPL-3.0-or-later expression, and a `.snupkg` of portable symbols; each is versioned
       MAJOR.MINOR.PATCH from its own csproj with `version.pl --stamp` appending the commit count of
       that project's own folder, so an untouched package composes the version it already published
-      and `--skip-duplicate` leaves it alone. `release.yml` (manual dispatch only) publishes them to
+      and `--skip-duplicate` leaves it alone. The designer package carries the importer, the toolkit and the
+      backends, so its version is declared in `Directory.Build.props` and counts the commits of the whole
+      repository (#1185, `PackageVersionTests`). `release.yml` (manual dispatch only) publishes them to
       nuget.org with a Trusted Publishing OIDC key, falling back to a stored token, and fails the
       release if a pushed package never becomes available. Demo, tests, benchmarks, trim probe and
       the generator itself are `IsPackable=false` and produce nothing.
@@ -3564,6 +3662,7 @@ same commit. `—` = not applicable.
 | `TabControl` / `TabPage`                                                         | ✔     | ✔    | [controls/tabcontrol.md](controls/tabcontrol.md)                                                     |
 | `SplitContainer`                                                                 | ✔     | ✔    | [controls/splitcontainer.md](controls/splitcontainer.md)                                             |
 | `Splitter` (docked bar resizing its docked neighbour)                            | ✔     | ✔    | [controls/splitter.md](controls/splitter.md)                                                         |
+| `TableLayoutSplitter` (bar between the tracks of a table)                        | ✔     | ✔    | [controls/tablelayoutsplitter.md](controls/tablelayoutsplitter.md)                                   |
 | `Expander`                                                                       | ✔     | ✔    | [controls/expander.md](controls/expander.md)                                                         |
 | `Accordion` / `AccordionPane`                                                    | ✔     | ✔    | [controls/accordion.md](controls/accordion.md)                                                       |
 | `Ribbon` (tabs, groups, items + fields, group/tab flyouts, minimize-to-strip)    | ✔     | ✔    | [controls/ribbon.md](controls/ribbon.md)                                                             |
@@ -4192,6 +4291,9 @@ constructors work. The details are in [`designer.md`](designer.md).
       held in local variables or fields, with constant values. Nothing of the project runs: a method, a data source, a loop
       or a project type is left out, the rest is drawn, and the chart says that some of it is only known at run time. The
       file does not change (`ChartReplayTests`).
+- [x] Named constants of the project as values (#1192): `const` and `static readonly` fields, read from the source, on the surface
+      and in the property grid with their name; read again when the file changes, kept when the same value is typed. What is no
+      constant expression keeps the default without an error (`DesignConstantsTests`).
 - [x] Selection with primary and secondary, Ctrl toggles, Shift adds, the form only alone; rubber band.
 - [x] Choose primary, selection bounds or padded parent for alignment. Distribute centres or
       gaps on either axis and flip or rotate layout rectangles in one undo step. Distinguish the
@@ -5573,9 +5675,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       project references and custom build steps, and replace packages.config with PackageReference.
       Stage a separate copy by default. In-place import makes a sibling backup before replacing files.
 - [x] Converted projects reference the toolkit packages released with the importer (#1185): the build compiles in the versions
-      `version.pl` stamped into the eight package projects, and WinForms and markup imports reference exactly those. A build
+      `version.pl` stamped into the ten package projects, and WinForms and markup imports reference exactly those. A build
       from a checkout references the last released set and reports a package that nuget.org does not have;
-      `ProjectImportOptions.PackageVersion` wins over both (`ToolkitPackagesTests`).
+      `ProjectImportOptions.PackageVersion` wins over both (`ToolkitPackagesTests`). A test run by hand after a release
+      compares that set with the newest versions on nuget.org (`TestCategory=NuGet`).
 - [ ] A CI job checks the released set against nuget.org: every package exists, and the converted fixtures compile against it (#1185).
 - [x] Converted executables get an application manifest (#602): a project that names none and has no
       `app.manifest` gets one with the Common-Controls 6.0 dependency, per-monitor v2 DPI awareness and the
@@ -6028,6 +6131,16 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Classes derived from a type nothing can derive from in NativeForms (sealed, a struct, no usable constructor)
       stay under `#if WINFORMS_ORIGINAL`, all parts, with one report entry that names the class, the type and the way
       out instead of a bare compiler error; a type sealed without a decision fails the tests (#1175, `SealedTypesTests`).
+- [x] Collection types named in code (parameters, fields, return types, casts; C# and Visual Basic) become the type of the
+      toolkit's property: items, columns and groups of a list view, the lists' `ObjectCollection`, `DomainUpDown` items and
+      the layout panel's styles; calls on them are translated as on the control, a use of what
+      `Add` returned is reported by name (#1182, `CollectionNamesTests`).
+- [x] What an application creates itself can be derived from as in Windows Forms: `Timer`, `ToolTip`, `ErrorProvider`,
+      `HelpProvider`, `ColorDialog`, `FontDialog`, `ToolStripSeparator`, list items, nodes, styles, printing values, event data
+      and the chart's elements. `Timer.OnTick`, `FontDialog.OnApply`, `ErrorProvider.OnRightToLeftChanged`, `ListViewItem.Clone`,
+      `TreeNode.Clone` and the virtual properties are there and called; a copy has no owner, selection or subscribers of the
+      original in an imported app; an override of any other member is reported by name
+      (#1175, `DerivedTypesTests`, `SealedTypesTests`).
 - [x] Designer attributes (#472): `[Category]`, `[Browsable]`, `[DefaultValue]`, `[DefaultEvent]`,
       `[ToolboxItem(false)]`, `[DesignerSerializationVisibility(Hidden)]` become the toolkit's `Designer*`
       attributes, `[Description]` the member's `<summary>`; `[DefaultProperty]`, `[ToolboxBitmap]` and the
@@ -6088,7 +6201,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `WrapPanel` runs from the left; `Canvas.Right` and `Canvas.Bottom` keep their distance, `Panel.ZIndex` orders a `Canvas`
   - [x] `Grid.ShowGridLines`, the line of a `Border` and the bars of a `ScrollViewer`
   - [x] least and greatest sizes of tracks and `SharedSizeGroup` on `TableLayoutPanel` (`MinimumSize`, `MaximumSize`, `SharedSizeGroup`, `Control.IsSharedSizeScope`, #1187)
-  - [ ] `GridSplitter`, a splitter between the tracks of a table (#1188)
+  - [x] `GridSplitter`, a splitter between the tracks of a table (`TableLayoutSplitter`, #1188)
   - [x] `Viewbox`, a panel that scales its content (#1189)
 - [x] The controls of WPF (#482), specified in `docs/designer.md` ("WPF controls"), tested by `WpfControlImportTests`:
   - [x] `Menu`, `ContextMenu`, `ToolBar` and `StatusBar` with their items, access keys, shortcuts and handlers
@@ -6098,13 +6211,26 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] hints, accessible names, tab order, default and cancel buttons
   - [x] a `RepeatButton` that repeats (`Delay` -> `RepeatDelay`, `Interval` -> `RepeatInterval`, #1195)
   - [x] `Popup` with `Child`, `IsOpen`, `Placement`, `PlacementTarget`, `StaysOpen`, `HorizontalOffset`, `VerticalOffset`, `Opened` and `Closed` (#1196)
-- [ ] Styles and resources of WPF (#483), specified in `docs/designer.md` ("WPF styles and resources"), tested by `XamlStyleTests` and
+- [x] Styles and resources of WPF (#483), specified in `docs/designer.md` ("WPF styles and resources"), tested by `XamlStyleTests` and
       `WpfStyleImportTests`:
   - [x] keyed and implicit styles by WPF's lookup, `BasedOn`, and values of the element before those of its style
   - [x] resources of elements, views, App.xaml and merged dictionaries, by relative, component, pack and `ms-appx` address
   - [x] one solid colour as `BackColor` or `ForeColor`, without handing it on where WPF does not
   - [x] colours of the system and of the Fluent themes follow `ITheme`, also when it changes
   - [x] the report has each setter, trigger and resource that is not converted once, and what became of the styles
-  - [ ] a named resource stays one place to edit (#1192)
+  - [x] a named resource stays one place to edit (#1192): a constant in `AppResources`, which elements and styles refer to, one
+        constant to another where a brush takes its colour from a resource; the report has each that is written out as well
+- [ ] The data bindings of WPF (#484), specified in `docs/designer.md` ("WPF data bindings"), tested by `WpfBindingImportTests`, which
+      compiles and runs the converted window:
+  - [x] the type of a data context from the markup, the code or `d:DataContext`; paths of any length, each name checked
+  - [x] `Mode`, `UpdateSourceTrigger`, `StringFormat`, `FallbackValue`, `TargetNullValue`, `Converter` with parameter and culture
+  - [x] `ElementName`, `RelativeSource` (`Self`, `FindAncestor`), `Source` with a resource or `{x:Static}`
+  - [x] `ItemsSource`, `DisplayMemberPath`, `SelectedValuePath` and the selection of a `ListBox` and a `ComboBox`
+  - [x] converters of the project run as they are; a binding that cannot be converted is reported with line, path and type
+  - [ ] `MultiBinding`, `PriorityBinding`
+  - [ ] `ValidationRules`, `IDataErrorInfo`, `INotifyDataErrorInfo` by `ErrorProvider`
+  - [ ] rows of a `DataGrid` and a `GridView`; `CollectionViewSource` and the current item of a collection
+  - [ ] bindings of menu and bar items, and in styles
+  - [ ] view models of `CommunityToolkit.Mvvm` with generated properties
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.

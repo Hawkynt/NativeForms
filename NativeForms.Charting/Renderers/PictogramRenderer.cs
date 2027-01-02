@@ -51,7 +51,7 @@ public sealed class PictogramRenderer : ShapeRenderer {
   }
 
   private void Array(ChartRenderContext context, ChartShapes shapes, ChartSeries series, double total) {
-    const int count = 100;
+    var count = series.OptionsOrDefault.SymbolCount;
     var points = series.Points.Items;
     var counts = new int[points.Count];
     UnitRenderer.Apportion(points, total, count, counts);

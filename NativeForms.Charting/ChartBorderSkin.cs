@@ -61,7 +61,7 @@ public enum ChartBorderSkinStyle {
 }
 
 /// <summary>The frame around a chart (<see cref="Chart.BorderSkin"/>), as in DataVisualization.</summary>
-public sealed class ChartBorderSkin : ChartElement {
+public class ChartBorderSkin : ChartElement {
   /// <summary>A skin that is not turned on.</summary>
   public ChartBorderSkin() { }
 
@@ -177,6 +177,8 @@ public sealed class ChartBorderSkin : ChartElement {
 
   /// <summary>The gradient, pattern and image of the frame, or <see langword="null"/> without any.</summary>
   internal ChartSurfaceStyle? Surface => _surface;
+
+  internal ChartSurfaceStyle OwnSurface => _surface ??= new();
 
   private ChartSurfaceStyle? _surface;
 

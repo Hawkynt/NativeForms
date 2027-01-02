@@ -347,7 +347,7 @@ public sealed class ChartCursor : ChartElement {
   }
 
   /// <summary>The axis the cursor belongs to.</summary>
-  internal ChartAxis Axis => this.IsX ? _area.XAxis : this.AxisType == ChartAxisType.Secondary && _area.Y2Axis.Layout.Shown ? _area.Y2Axis : _area.YAxis;
+  internal ChartAxis Axis => this.IsX ? this.AxisType == ChartAxisType.Secondary && _area.SecondX is { Layout.Shown: true } second ? second : _area.XAxis : this.AxisType == ChartAxisType.Secondary && _area.Y2Axis.Layout.Shown ? _area.Y2Axis : _area.YAxis;
 
   /// <summary>Whether a click moves the line.</summary>
   public bool IsUserEnabled { get; set; }
@@ -465,7 +465,7 @@ public sealed class ChartCursor : ChartElement {
 }
 
 /// <summary>A view of an axis the user changes or has changed.</summary>
-public sealed class ChartViewEventArgs(ChartAxis axis, double newPosition, double newSize, ChartIntervalType newSizeType) : EventArgs {
+public class ChartViewEventArgs(ChartAxis axis, double newPosition, double newSize, ChartIntervalType newSizeType) : EventArgs {
   /// <summary>The axis.</summary>
   public ChartAxis Axis { get; } = axis;
 
@@ -483,7 +483,7 @@ public sealed class ChartViewEventArgs(ChartAxis axis, double newPosition, doubl
 }
 
 /// <summary>A cursor or a range the user moves or has moved.</summary>
-public sealed class ChartCursorEventArgs(ChartArea chartArea, ChartAxis axis, double newPosition, double newSelectionStart, double newSelectionEnd) : EventArgs {
+public class ChartCursorEventArgs(ChartArea chartArea, ChartAxis axis, double newPosition, double newSelectionStart, double newSelectionEnd) : EventArgs {
   /// <summary>The area.</summary>
   public ChartArea ChartArea { get; } = chartArea;
 
@@ -501,7 +501,7 @@ public sealed class ChartCursorEventArgs(ChartArea chartArea, ChartAxis axis, do
 }
 
 /// <summary>A part of an axis' scroll bar the user pressed.</summary>
-public sealed class ChartScrollBarEventArgs(ChartAxis axis, int mousePositionX, int mousePositionY, ChartScrollBarPart buttonType) : EventArgs {
+public class ChartScrollBarEventArgs(ChartAxis axis, int mousePositionX, int mousePositionY, ChartScrollBarPart buttonType) : EventArgs {
   /// <summary>The axis.</summary>
   public ChartAxis Axis { get; } = axis;
 

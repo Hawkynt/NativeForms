@@ -34,7 +34,7 @@ public enum WebViewError {
 
 /// <summary>Carries a top-level navigation the <see cref="WebView"/> is about to start; set
 /// <see cref="CancelEventArgs.Cancel"/> to keep the view where it is.</summary>
-public sealed class WebViewNavigatingEventArgs(string url, string targetFrameName = "") : CancelEventArgs {
+public class WebViewNavigatingEventArgs(string url, string targetFrameName = "") : CancelEventArgs {
   /// <summary>The address the view is about to load.</summary>
   public string Url { get; } = url;
 
@@ -46,7 +46,7 @@ public sealed class WebViewNavigatingEventArgs(string url, string targetFrameNam
 }
 
 /// <summary>Carries the address a <see cref="WebView"/> finished loading.</summary>
-public sealed class WebViewNavigatedEventArgs(string url) : EventArgs {
+public class WebViewNavigatedEventArgs(string url) : EventArgs {
   /// <summary>The address that was loaded.</summary>
   public string Url { get; } = url;
 }
@@ -80,7 +80,7 @@ public sealed class WebViewNewWindowEventArgs(string url) : CancelEventArgs {
 /// Carries how far the current top-level load has come, as the Windows Forms <c>WebBrowser</c> reports it:
 /// <see cref="CurrentProgress"/> out of <see cref="MaximumProgress"/>.
 /// </summary>
-public sealed class WebViewProgressChangedEventArgs(long currentProgress, long maximumProgress) : EventArgs {
+public class WebViewProgressChangedEventArgs(long currentProgress, long maximumProgress) : EventArgs {
   /// <summary>How much has loaded, from 0 to <see cref="MaximumProgress"/>.</summary>
   public long CurrentProgress { get; } = currentProgress;
 

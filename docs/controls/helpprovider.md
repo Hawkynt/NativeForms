@@ -33,6 +33,7 @@ Help.ShowHelp(this, "https://example.org/manual/", "names.html");
 | Member | Type | Default | Description |
 |---|---|---|---|
 | `HelpNamespace` | `string?` | `null` | The help target F1 opens: a web address, a `file:` URI, or a path (relative paths resolve against `AppContext.BaseDirectory`). With a target set, F1 opens it rather than showing the help string. |
+| Derived providers | | | Every member of the table is virtual, as in WinForms; F1 and a screen reader ask the overridden `GetShowHelp`, `GetHelpString`, `GetHelpKeyword` and `GetHelpNavigator`. |
 | `SetHelpString(Control, string?)` / `GetHelpString` | method | `null` | The text F1 shows in a popup. A non-null string turns `ShowHelp` on. |
 | `SetHelpKeyword(Control, string?)` / `GetHelpKeyword` | method | `null` | The topic F1 opens in `HelpNamespace`. A non-null keyword turns `ShowHelp` on. |
 | `SetHelpNavigator(Control, HelpNavigator)` / `GetHelpNavigator` | method | `AssociateIndex` | How the keyword is read; only `Topic` changes what opens (see below). Turns `ShowHelp` on. |

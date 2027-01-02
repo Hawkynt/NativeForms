@@ -20,6 +20,9 @@ public enum ChartImageFormat {
 
   /// <summary>GIF. A chart of more than 256 colours is reduced to the 256 that suit it best.</summary>
   Gif,
+
+  /// <summary>An enhanced metafile: lines, areas and texts that stay sharp at any size.</summary>
+  Emf,
 }
 
 /// <summary>Encodes an opaque picture. TIFF and GIF are written from the TIFF 6.0 and GIF 89a specifications.</summary>

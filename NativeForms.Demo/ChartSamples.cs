@@ -10,9 +10,11 @@ internal static class ChartSamples {
     ("Comparison", [
       ChartType.DivergingStackedBar, ChartType.Lollipop, ChartType.DotPlot, ChartType.Dumbbell, ChartType.Bullet,
       ChartType.Radar, ChartType.PolarArea, ChartType.Nightingale, ChartType.RangePlot, ChartType.SmallMultiples,
+      ChartType.RangeColumn, ChartType.RangeBar, ChartType.Polar,
     ]),
     ("Trend", [
       ChartType.StreamGraph, ChartType.Sparkline, ChartType.RangeArea, ChartType.BumpArea, ChartType.Barcode,
+      ChartType.SplineArea, ChartType.SplineRange,
     ]),
     ("Part-to-whole", [
       ChartType.SemiCircleDonut, ChartType.NestedDonut, ChartType.Treemap, ChartType.CircularTreemap, ChartType.ConvexTreemap,
@@ -22,7 +24,7 @@ internal static class ChartSamples {
     ("Distribution", [
       ChartType.Histogram, ChartType.RadialHistogram, ChartType.BoxPlot, ChartType.Violin, ChartType.Density,
       ChartType.Beeswarm, ChartType.StripPlot, ChartType.JitterPlot, ChartType.Ridgeline, ChartType.Horizon,
-      ChartType.Cumulative, ChartType.PopulationPyramid, ChartType.OneDimensionalHeatmap,
+      ChartType.Cumulative, ChartType.PopulationPyramid, ChartType.OneDimensionalHeatmap, ChartType.ErrorBar,
     ]),
     ("Correlation", [
       ChartType.CategoricalScatter, ChartType.ConnectedScatter, ChartType.QuadrantChart, ChartType.Heatmap, ChartType.MatrixChart,
@@ -40,7 +42,7 @@ internal static class ChartSamples {
       ChartType.Timeline, ChartType.Gantt, ChartType.CalendarHeatmap, ChartType.Seasonal, ChartType.Spiral,
     ]),
     ("Financial", [
-      ChartType.Waterfall, ChartType.Kagi, ChartType.Renko, ChartType.PointFigure,
+      ChartType.Waterfall, ChartType.Kagi, ChartType.Renko, ChartType.PointFigure, ChartType.ThreeLineBreak,
     ]),
     ("Specialized", [
       ChartType.Funnel, ChartType.Pyramid, ChartType.Gauge, ChartType.CircularGauge, ChartType.WordCloud,
@@ -106,6 +108,45 @@ internal static class ChartSamples {
           range.Points.AddXY(Months[i], low[i], high[i], (low[i] + high[i]) / 2);
         break;
       }
+      case ChartType.Polar: {
+        chart.Title = "Aerial, dB over angle";
+        ChartSeries front = chart.Series.Add("Front"), rear = chart.Series.Add("Rear");
+        for (var angle = 0; angle <= 360; angle += 10) {
+          var radians = angle * Math.PI / 180;
+          front.Points.AddXY(angle, Math.Round(12 + 11 * Math.Cos(radians), 2));
+          rear.Points.AddXY(angle, Math.Round(8 * Math.Abs(Math.Sin(2 * radians)), 2));
+        }
+
+        break;
+      }
+      case ChartType.RangeColumn: {
+        chart.Title = "Opening hours";
+        chart.YAxis.LabelStyle.Format = "0':00'";
+        foreach (var (name, from, to) in new (string, double[], double[])[] { ("Shop", [9, 9, 9, 9, 9, 10], [18, 18, 18, 20, 18, 14]), ("Workshop", [7, 7, 7, 7, 7, 8], [16, 16, 16, 16, 13, 12]) }) {
+          var hours = chart.Series.Add(name);
+          for (var i = 0; i < from.Length; ++i)
+            hours.Points.AddXY(((string[])["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"])[i], from[i], to[i]);
+        }
+
+        break;
+      }
+      case ChartType.RangeBar: {
+        chart.Title = "Plan and progress";
+        chart.YAxis.ScaleType = ChartScaleType.DateTime;
+        chart.YAxis.LabelStyle.Format = "MM/dd";
+        var start = new DateTime(2025, 3, 3).ToOADate();
+        ChartSeries tasks = chart.Series.Add("Planned"), done = chart.Series.Add("Done");
+        foreach (var (row, name, from, to, reached) in new (int, string, int, int, int)[] { (1, "Design", 0, 4, 4), (2, "Build", 5, 11, 11), (3, "Test", 8, 15, 12), (1, "Design", 12, 15, 13), (4, "Launch", 16, 20, 16) }) {
+          tasks.Points[tasks.Points.AddXY(row, start + from, start + to)].AxisLabel = name;
+          if (reached > from)
+            done.Points.AddXY(row, start + from, start + reached);
+        }
+
+        tasks.Options.PointWidth = 0.7;
+        done.Options.PointWidth = 0.25;
+        done.Options.DrawSideBySide = false;
+        break;
+      }
       case ChartType.SmallMultiples:
         chart.Title = "Visitors per site";
         for (var site = 0; site < 6; ++site)
@@ -128,7 +169,13 @@ internal static class ChartSamples {
         Values(chart, "Memory", Wave(30, 60, 8, 4));
         Values(chart, "Disk", Wave(30, 30, 16, 7));
         break;
-      case ChartType.RangeArea: {
+      case ChartType.SplineArea:
+        chart.Title = "Visitors and buyers";
+        Values(chart, "Visitors", Wave(12, 60, 22, 1));
+        Values(chart, "Buyers", Wave(12, 25, 10, 4));
+        break;
+      case ChartType.RangeArea:
+      case ChartType.SplineRange: {
         chart.Title = "Forecast with its range";
         chart.ShowLegend = false;
         var forecast = chart.Series.Add("Forecast");
@@ -217,6 +264,16 @@ internal static class ChartSamples {
         var hours = chart.Series.Add("Calls");
         for (var hour = 0; hour < 24; ++hour)
           hours.Points.AddXY($"{hour}h", Math.Round(8 + 30 * Math.Max(0, Math.Sin((hour - 6) / 14.0 * Math.PI)) + hour * 5 % 4));
+        break;
+      }
+      case ChartType.ErrorBar: {
+        chart.Title = "Growth, cm";
+        var growth = Labelled(chart, "Mean", ["Sand", "Loam", "Clay", "Peat"], 14, 23, 17, 26);
+        growth.ChartType = ChartType.Column;
+        var error = chart.Series.Add("Deviation");
+        error.Options.ErrorBarSeries = "Mean";
+        error.Options.ErrorBarType = ChartErrorBarType.Percentage;
+        error.Options.ErrorBarAmount = 15;
         break;
       }
       case ChartType.BoxPlot:
@@ -543,8 +600,9 @@ internal static class ChartSamples {
       }
       case ChartType.Kagi:
       case ChartType.Renko:
-      case ChartType.PointFigure: {
-        chart.Title = type switch { ChartType.Kagi => "Kagi", ChartType.Renko => "Renko", _ => "Point and figure" };
+      case ChartType.PointFigure:
+      case ChartType.ThreeLineBreak: {
+        chart.Title = type switch { ChartType.Kagi => "Kagi", ChartType.Renko => "Renko", ChartType.ThreeLineBreak => "Three line break", _ => "Point and figure" };
         chart.ShowLegend = false;
         chart.YAxis.IsStartedFromZero = false;
         var price = chart.Series.Add("Price");

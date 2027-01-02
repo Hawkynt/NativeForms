@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms;
 /// has been held for <see cref="Seconds"/>, each step moves the value by <see cref="Increment"/>
 /// instead of <see cref="NumericUpDown.Increment"/>.
 /// </summary>
-public sealed partial class NumericUpDownAcceleration {
+public partial class NumericUpDownAcceleration {
   /// <summary>Creates an acceleration step.</summary>
   /// <exception cref="ArgumentOutOfRangeException"><paramref name="seconds"/> or <paramref name="increment"/> is negative.</exception>
   public NumericUpDownAcceleration(int seconds, decimal increment) {

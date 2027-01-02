@@ -247,6 +247,8 @@ internal sealed class VisualBasicProject {
     // A control the toolkit ports binds against the original's public API, as in the C# import that follows (#755).
     var declared = WinFormsThirdParty.Declared(output.Values.Concat(references.Sources), token);
     var ports = WinFormsPort.All.Where(p => p.IsUsed(declared, output.Values.Concat(references.Sources))).Select(p => p.Api).ToList();
+    if (FrameworkControls.AreUsed(declared, output.Values.Concat(references.Sources)))
+      ports.Add(FrameworkControls.Api);
     if (ports.Count > 0)
       references = (references.Metadata, [.. references.Sources, .. ports]);
     var repaired = VbSemanticRepair.Repair(output, references, _report, _root, token,

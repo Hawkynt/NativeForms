@@ -91,6 +91,8 @@ Every dialog is a `Component` (so a designer file creates it in the component tr
 
 `FontDialog` options: `ShowEffects` (`true`; underline and strikeout, carried in the font's style), `ShowColor` (`false`; the text colour in `FontDialog.Color`, default black, needs `ShowEffects`), `ShowApply` (`false`; an Apply button raising `Apply` with `Font` and `Color` already updated), `ShowHelp` (`false`), `MinSize`/`MaxSize` (`0` = no limit; the answer is clamped to them on every platform, and raising one past the other moves the other along), `FixedPitchOnly`, `FontMustExist`, `ScriptsOnly` (all `false`), `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts` (all `true`). Without `ShowEffects` the font keeps the underline and strikeout it had. The GTK font chooser round-trips through Pango.
 
+Derived dialogs: `FontDialog.OnApply` raises `Apply`, and the options of `ColorDialog` are virtual; the dialog opens with the overridden ones.
+
 ## Modal forms: Form.ShowDialog
 
 Any [`Form`](form.md) runs modally via `ShowDialog(IWin32Window? owner = null)`: the form realizes, shows application-modal (disabling/parenting to the owner's window when given) and blocks in a nested native loop until it closes. The WinForms contract holds:

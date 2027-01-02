@@ -1,0 +1,2324 @@
+// The public API of the charts and diagrams of FrameworkExtensions (LGPL-3.0-or-later, Copyright (C) Hawkynt,
+// https://github.com/Hawkynt/C--FrameworkExtensions, commit 60efc8dbb3cf0097c6e983cfaaf9604da876f96b) as declarations
+// without bodies. The importer binds an application's code against it when the application takes the controls from the
+// package: it says which type a name means. It is never compiled into anything.
+
+namespace System.Windows.Forms {
+  using System.Collections.Generic;
+  using System.ComponentModel;
+  using System.Drawing.Drawing2D;
+  using System.Drawing.Imaging;
+  using System.Drawing;
+  using System.Linq;
+  using System;
+  public class SimpleChart : Control {
+    public extern event EventHandler<ChartDataPointEventArgs> DataPointClicked;
+    public extern event EventHandler<ChartDataPointEventArgs> DataPointHovered;
+    public extern SimpleChart();
+    public extern ChartType ChartType { get; set; }
+    public extern ChartSeriesCollection Series { get; }
+    public extern string Title { get; set; }
+    public extern string XAxisTitle { get; set; }
+    public extern string YAxisTitle { get; set; }
+    public extern bool ShowLegend { get; set; }
+    public extern LegendPosition LegendPosition { get; set; }
+    public extern bool ShowGrid { get; set; }
+    public extern Color GridColor { get; set; }
+    public extern bool AutoScale { get; set; }
+    public extern double XAxisMin { get; set; }
+    public extern double XAxisMax { get; set; }
+    public extern double YAxisMin { get; set; }
+    public extern double YAxisMax { get; set; }
+    public extern bool ShowDataLabels { get; set; }
+    public extern bool EnableTooltips { get; set; }
+    public extern ChartSeries AddSeries(string name, ChartType? type = null);
+    public extern void Clear();
+    public extern Bitmap ToImage();
+    public extern void SaveAsImage(string path);
+    protected virtual extern void OnDataPointClicked(ChartDataPointEventArgs e);
+    protected virtual extern void OnDataPointHovered(ChartDataPointEventArgs e);
+    protected override extern void OnPaint(PaintEventArgs e);
+    protected override extern void OnMouseMove(MouseEventArgs e);
+    protected override extern void OnMouseClick(MouseEventArgs e);
+    protected override extern void OnMouseLeave(EventArgs e);
+    protected override extern void Dispose(bool disposing);
+  }
+  public class ChartSeries {
+    internal extern ChartSeries(SimpleChart owner);
+    public extern string Name { get; set; }
+    public extern ChartType ChartType { get; set; }
+    public extern ChartDataPointCollection DataPoints { get; }
+    public extern Color Color { get; set; }
+    public extern int LineWidth { get; set; }
+    public extern bool ShowMarkers { get; set; }
+    public extern int MarkerSize { get; set; }
+    public extern ChartMarkerStyle MarkerStyle { get; set; }
+    public extern bool Visible { get; set; }
+    public extern void AddPoint(double x, double y, string label = null);
+    public extern void AddPoints(IEnumerable<(double x, double y)> points);
+    public extern void Clear();
+  }
+  public class ChartDataPoint {
+    public extern double X { get; set; }
+    public extern double Y { get; set; }
+    public extern string Label { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+  }
+  public class ChartSeriesCollection : List<ChartSeries> {
+    internal extern ChartSeriesCollection(SimpleChart owner);
+    public new extern void Add(ChartSeries series);
+    public new extern bool Remove(ChartSeries series);
+    public new extern void Clear();
+  }
+  public class ChartDataPointCollection : List<ChartDataPoint> {
+    internal extern ChartDataPointCollection(SimpleChart owner);
+    public new extern void Add(ChartDataPoint point);
+    public new extern bool Remove(ChartDataPoint point);
+    public new extern void Clear();
+  }
+  public class ChartDataPointEventArgs : EventArgs {
+    public extern ChartDataPoint DataPoint { get; }
+    public extern ChartDataPointEventArgs(ChartDataPoint dataPoint);
+  }
+  public enum ChartType { Line, Bar, Column, Area, Pie, Donut, Scatter }
+  public enum LegendPosition { Top, Bottom, Left, Right, None }
+  public enum ChartMarkerStyle { None, Circle, Square, Diamond, Triangle, Cross }
+}
+
+namespace System.Windows.Forms.Charting {
+  using System.Collections.Generic;
+  using System.ComponentModel;
+  using System.Drawing.Drawing2D;
+  using System.Drawing.Imaging;
+  using System.Drawing;
+  using System.Linq;
+  using System;
+  public partial class AdvancedChart : Control {
+    public extern event EventHandler<ChartClickEventArgs> DataPointClicked;
+    public extern event EventHandler<ChartHoverEventArgs> DataPointHovered;
+    public extern event EventHandler<ChartSelectionEventArgs> SelectionChanged;
+    public extern event EventHandler<ChartZoomEventArgs> ZoomChanged;
+    public extern AdvancedChart();
+    public extern AdvancedChartType ChartType { get; set; }
+    public extern ChartRenderer CustomRenderer { get; set; }
+    public extern ChartSeriesCollection Series { get; }
+    public extern ChartAxis XAxis { get; }
+    public extern ChartAxis YAxis { get; }
+    public extern ChartAxis Y2Axis { get; }
+    public extern OHLCDataCollection OHLCData { get; }
+    public extern BoxPlotDataCollection BoxPlotData { get; }
+    public extern HierarchicalDataCollection HierarchicalData { get; }
+    public extern NetworkNodeCollection NetworkNodes { get; }
+    public extern NetworkEdgeCollection NetworkEdges { get; }
+    public extern NetworkData NetworkData { get; }
+    public extern GanttTaskCollection GanttTasks { get; }
+    public extern TimelineEventCollection TimelineEvents { get; }
+    public extern CalendarHeatmapCollection CalendarHeatmapData { get; }
+    public extern FunnelStageCollection FunnelStages { get; }
+    public extern GaugeZoneCollection GaugeZones { get; }
+    public extern WordCloudCollection WordCloudData { get; }
+    public extern HeatmapCellCollection HeatmapData { get; }
+    public extern WaterfallStepCollection WaterfallData { get; }
+    public extern HistogramBinCollection HistogramData { get; }
+    public extern BulletDataCollection BulletData { get; }
+    public extern RangePointCollection RangeData { get; }
+    public extern RadarPointCollection RadarData { get; }
+    public extern MapRegionCollection MapData { get; }
+    public extern BubbleMapPointCollection BubbleData { get; }
+    public extern ChartLegend Legend { get; }
+    public extern string Title { get; set; }
+    public extern string Subtitle { get; set; }
+    public extern Font TitleFont { get; set; }
+    public extern Font SubtitleFont { get; set; }
+    public extern Color TitleColor { get; set; }
+    public extern Color SubtitleColor { get; set; }
+    public extern ChartColorPalette ColorPalette { get; set; }
+    public extern Color[] CustomColors { get; set; }
+    public extern bool ShowDataLabels { get; set; }
+    public extern ChartDataLabelPosition DataLabelPosition { get; set; }
+    public extern bool EnableTooltips { get; set; }
+    public extern ChartTooltipTrigger TooltipTrigger { get; set; }
+    public extern bool EnableZoom { get; set; }
+    public extern bool EnablePan { get; set; }
+    public extern bool EnableCrosshair { get; set; }
+    public extern ChartSelectionMode SelectionMode { get; set; }
+    public extern bool EnableAnimation { get; set; }
+    public extern ChartAnimationStyle AnimationStyle { get; set; }
+    public extern int AnimationDuration { get; set; }
+    public extern int ChartPadding { get; set; }
+    public extern Color PlotAreaBackground { get; set; }
+    public extern Color PlotAreaBorderColor { get; set; }
+    public extern int PlotAreaBorderWidth { get; set; }
+    public extern ChartDataSeries AddSeries(string name, AdvancedChartType? type = null);
+    public extern void Clear();
+    public extern void ResetZoom();
+    public extern void TriggerAnimation();
+    public new extern void Refresh();
+    public extern Bitmap ToImage(int width = 0, int height = 0);
+    public extern void SaveAsImage(string path, ImageFormat format = null);
+    public static extern void RegisterRenderer(AdvancedChartType chartType, ChartRenderer renderer);
+    public static extern ChartRenderer GetRenderer(AdvancedChartType chartType);
+    protected override extern void OnPaint(PaintEventArgs e);
+    protected override extern void OnMouseMove(MouseEventArgs e);
+    protected override extern void OnMouseDown(MouseEventArgs e);
+    protected override extern void OnMouseUp(MouseEventArgs e);
+    protected override extern void OnMouseWheel(MouseEventArgs e);
+    protected override extern void OnMouseLeave(EventArgs e);
+    protected override extern void Dispose(bool disposing);
+    protected virtual extern void OnDataPointClicked(ChartClickEventArgs e);
+    protected virtual extern void OnDataPointHovered(ChartHoverEventArgs e);
+    protected virtual extern void OnSelectionChanged(ChartSelectionEventArgs e);
+    protected virtual extern void OnZoomChanged(ChartZoomEventArgs e);
+  }
+  public class ChartClickEventArgs : EventArgs {
+    public extern ChartPoint DataPoint { get; }
+    public extern ChartDataSeries Series { get; }
+    public extern MouseButtons Button { get; }
+    public extern ChartClickEventArgs(ChartPoint dataPoint, ChartDataSeries series, MouseButtons button);
+  }
+  public class ChartHoverEventArgs : EventArgs {
+    public extern ChartPoint DataPoint { get; }
+    public extern ChartDataSeries Series { get; }
+    public extern ChartHoverEventArgs(ChartPoint dataPoint, ChartDataSeries series);
+  }
+  public class ChartSelectionEventArgs : EventArgs {
+    public extern IList<ChartPoint> SelectedPoints { get; }
+    public extern ChartSelectionEventArgs(IList<ChartPoint> selectedPoints);
+  }
+  public class ChartZoomEventArgs : EventArgs {
+    public extern double XZoomFactor { get; }
+    public extern double YZoomFactor { get; }
+    public extern ChartZoomEventArgs(double xZoomFactor, double yZoomFactor);
+  }
+  public class ChartAxis {
+    internal extern ChartAxis(AdvancedChart owner, ChartAxisType axisType, bool isXAxis);
+    public extern ChartAxisType AxisType { get; }
+    public extern bool IsXAxis { get; }
+    public extern string Title { get; set; }
+    public extern Font TitleFont { get; set; }
+    public extern Color TitleColor { get; set; }
+    public extern Font LabelFont { get; set; }
+    public extern Color LabelColor { get; set; }
+    public extern Color LineColor { get; set; }
+    public extern int LineWidth { get; set; }
+    public extern bool Visible { get; set; }
+    public extern bool ShowGrid { get; set; }
+    public extern Color GridColor { get; set; }
+    public extern ChartGridLineStyle GridLineStyle { get; set; }
+    public extern ChartScaleType ScaleType { get; set; }
+    public extern double Minimum { get; set; }
+    public extern double Maximum { get; set; }
+    public extern double? Interval { get; set; }
+    public extern string LabelFormat { get; set; }
+    public extern ChartAxisLabelPosition LabelPosition { get; set; }
+    public extern int LabelAngle { get; set; }
+    public extern bool Inverted { get; set; }
+    public extern double CrossingValue { get; set; }
+    public extern bool ShowMinorTicks { get; set; }
+    public extern int MinorTickCount { get; set; }
+    public extern int MajorTickLength { get; set; }
+    public extern int MinorTickLength { get; set; }
+    public extern string[] Categories { get; set; }
+    public extern bool LogarithmicBase10 { get; set; }
+    public extern bool AutoMinimum { get; }
+    public extern bool AutoMaximum { get; }
+    public extern double ValueToPosition(double value, double min, double max);
+    public extern double PositionToValue(double position, double min, double max);
+    public static extern (double min, double max, double interval) CalculateNiceBounds(double dataMin, double dataMax, int targetTickCount = 5);
+    public extern string FormatValue(double value);
+  }
+  public class ChartPoint {
+    public extern double X { get; set; }
+    public extern double Y { get; set; }
+    public extern string Label { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern ChartPoint();
+    public extern ChartPoint(double x, double y, string label = null);
+  }
+  public class ChartDataSeries {
+    internal extern ChartDataSeries(AdvancedChart owner);
+    public extern string Name { get; set; }
+    public extern Color Color { get; set; }
+    public extern int LineWidth { get; set; }
+    public extern bool ShowMarkers { get; set; }
+    public extern int MarkerSize { get; set; }
+    public extern AdvancedMarkerStyle MarkerStyle { get; set; }
+    public extern bool Visible { get; set; }
+    public extern AdvancedChartType? ChartTypeOverride { get; set; }
+    public extern ChartAxisType YAxisType { get; set; }
+    public extern ChartPointCollection Points { get; }
+    public extern void AddPoint(double x, double y, string label = null);
+    public extern void AddPoints(IEnumerable<(double x, double y)> points);
+    public extern void Clear();
+  }
+  public class ChartPointCollection : List<ChartPoint> {
+    public extern ChartPointCollection(AdvancedChart owner);
+    public new extern void Add(ChartPoint point);
+    public new extern bool Remove(ChartPoint point);
+    public new extern void Clear();
+    public new extern void AddRange(IEnumerable<ChartPoint> points);
+  }
+  public class ChartSeriesCollection : List<ChartDataSeries> {
+    public extern ChartSeriesCollection(AdvancedChart owner);
+    public new extern void Add(ChartDataSeries series);
+    public new extern bool Remove(ChartDataSeries series);
+    public new extern void Clear();
+  }
+  public class OHLCDataPoint {
+    public extern DateTime Date { get; set; }
+    public extern double Open { get; set; }
+    public extern double High { get; set; }
+    public extern double Low { get; set; }
+    public extern double Close { get; set; }
+    public extern double Volume { get; set; }
+    public extern object Tag { get; set; }
+    public extern bool IsBullish { get; }
+    public extern OHLCDataPoint();
+    public extern OHLCDataPoint(DateTime date, double open, double high, double low, double close, double volume = 0);
+  }
+  public class OHLCDataCollection : List<OHLCDataPoint> {
+    public extern OHLCDataCollection(AdvancedChart owner);
+    public new extern void Add(OHLCDataPoint point);
+    public new extern void Clear();
+  }
+  public class HierarchicalDataPoint {
+    public extern string Id { get; set; }
+    public extern string Label { get; set; }
+    public extern string ParentId { get; set; }
+    public extern double Value { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern List<HierarchicalDataPoint> Children { get; set; }
+    public extern int Depth { get; }
+    public extern HierarchicalDataPoint();
+    public extern HierarchicalDataPoint(string id, string label, double value, string parentId = null);
+  }
+  public class HierarchicalDataCollection : List<HierarchicalDataPoint> {
+    public extern HierarchicalDataCollection(AdvancedChart owner);
+    public new extern void Add(HierarchicalDataPoint point);
+    public new extern void Clear();
+    public extern HierarchicalDataPoint BuildTree();
+  }
+  public class NetworkNode {
+    public extern string Id { get; set; }
+    public extern string Label { get; set; }
+    public extern double Size { get; set; }
+    public extern Color? Color { get; set; }
+    public extern PointF Position { get; set; }
+    public extern string Group { get; set; }
+    public extern object Tag { get; set; }
+    public extern NetworkNode();
+    public extern NetworkNode(string id, string label = null, double size = 1);
+  }
+  public class NetworkEdge {
+    public extern string Source { get; set; }
+    public extern string Target { get; set; }
+    public extern double Weight { get; set; }
+    public extern bool Directed { get; set; }
+    public extern Color? Color { get; set; }
+    public extern string Label { get; set; }
+    public extern object Tag { get; set; }
+    public extern NetworkEdge();
+    public extern NetworkEdge(string source, string target, double weight = 1, bool directed = false);
+  }
+  public class NetworkNodeCollection : List<NetworkNode> {
+    public extern NetworkNodeCollection(AdvancedChart owner);
+    public new extern void Add(NetworkNode node);
+    public new extern void Clear();
+  }
+  public class NetworkEdgeCollection : List<NetworkEdge> {
+    public extern NetworkEdgeCollection(AdvancedChart owner);
+    public new extern void Add(NetworkEdge edge);
+    public new extern void Clear();
+  }
+  public class NetworkData {
+    public extern NetworkNodeCollection Nodes { get; }
+    public extern NetworkEdgeCollection Edges { get; }
+    internal extern NetworkData(NetworkNodeCollection nodes, NetworkEdgeCollection edges);
+  }
+  public class GanttTask {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern DateTime Start { get; set; }
+    public extern DateTime End { get; set; }
+    public extern double Progress { get; set; }
+    public extern List<string> Dependencies { get; set; }
+    public extern string Resource { get; set; }
+    public extern Color? Color { get; set; }
+    public extern string Group { get; set; }
+    public extern bool IsMilestone { get; set; }
+    public extern object Tag { get; set; }
+    public extern TimeSpan Duration { get; }
+    public extern GanttTask();
+    public extern GanttTask(string id, string name, DateTime start, DateTime end);
+  }
+  public class TimelineEvent {
+    public extern DateTime Date { get; set; }
+    public extern string Title { get; set; }
+    public extern string Description { get; set; }
+    public extern Image Icon { get; set; }
+    public extern Color? Color { get; set; }
+    public extern string Category { get; set; }
+    public extern object Tag { get; set; }
+    public extern TimelineEvent();
+    public extern TimelineEvent(DateTime date, string title, string description = null);
+  }
+  public class CalendarHeatmapDay {
+    public extern DateTime Date { get; set; }
+    public extern double Value { get; set; }
+    public extern string Label { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern CalendarHeatmapDay();
+    public extern CalendarHeatmapDay(DateTime date, double value);
+  }
+  public class GanttTaskCollection : List<GanttTask> {
+    public extern GanttTaskCollection(AdvancedChart owner);
+    public new extern void Add(GanttTask task);
+    public new extern void Clear();
+  }
+  public class TimelineEventCollection : List<TimelineEvent> {
+    public extern TimelineEventCollection(AdvancedChart owner);
+    public new extern void Add(TimelineEvent evt);
+    public new extern void Clear();
+  }
+  public class CalendarHeatmapCollection : List<CalendarHeatmapDay> {
+    public extern CalendarHeatmapCollection(AdvancedChart owner);
+    public new extern void Add(CalendarHeatmapDay day);
+    public new extern void Clear();
+  }
+  public class BoxPlotData {
+    public extern string Category { get; set; }
+    public extern double Minimum { get; set; }
+    public extern double Q1 { get; set; }
+    public extern double Median { get; set; }
+    public extern double Q3 { get; set; }
+    public extern double Maximum { get; set; }
+    public extern List<double> Outliers { get; set; }
+    public extern double? Mean { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern double IQR { get; }
+    public extern BoxPlotData();
+    public extern BoxPlotData(string category, double min, double q1, double median, double q3, double max);
+    public static extern BoxPlotData FromValues(string category, IEnumerable<double> values);
+  }
+  public class HistogramBin {
+    public extern double Start { get; set; }
+    public extern double End { get; set; }
+    public extern int Count { get; set; }
+    public extern double Density { get; set; }
+    public extern Color? Color { get; set; }
+    public extern double Width { get; }
+    public extern double Center { get; }
+    public extern HistogramBin();
+    public extern HistogramBin(double start, double end, int count);
+  }
+  public class BubblePoint : ChartPoint {
+    public extern double Size { get; set; }
+    public extern double? Z { get; set; }
+    public extern BubblePoint();
+    public extern BubblePoint(double x, double y, double size, string label = null);
+  }
+  public class HeatmapCell {
+    public extern int Row { get; set; }
+    public extern int Column { get; set; }
+    public extern double Value { get; set; }
+    public extern string Label { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern HeatmapCell();
+    public extern HeatmapCell(int row, int column, double value);
+  }
+  public class BoxPlotDataCollection : List<BoxPlotData> {
+    public extern BoxPlotDataCollection(AdvancedChart owner);
+    public new extern void Add(BoxPlotData data);
+    public new extern void Clear();
+  }
+  public class HistogramBinCollection : List<HistogramBin> {
+    public extern HistogramBinCollection(AdvancedChart owner);
+    public new extern void Add(HistogramBin bin);
+    public new extern void Clear();
+    public static extern HistogramBinCollection FromValues(AdvancedChart owner, IEnumerable<double> values, int binCount = 10);
+  }
+  public class HeatmapCellCollection : List<HeatmapCell> {
+    public extern HeatmapCellCollection(AdvancedChart owner);
+    public new extern void Add(HeatmapCell cell);
+    public new extern void Clear();
+  }
+  public class FunnelStage {
+    public extern string Label { get; set; }
+    public extern double Value { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern FunnelStage();
+    public extern FunnelStage(string label, double value);
+  }
+  public class WordCloudWord {
+    public extern string Text { get; set; }
+    public extern double Weight { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern WordCloudWord();
+    public extern WordCloudWord(string text, double weight);
+  }
+  public class GaugeZone {
+    public extern double Start { get; set; }
+    public extern double End { get; set; }
+    public extern Color Color { get; set; }
+    public extern string Label { get; set; }
+    public extern GaugeZone();
+    public extern GaugeZone(double start, double end, Color color, string label = null);
+  }
+  public class BulletData {
+    public extern string Label { get; set; }
+    public extern double Value { get; set; }
+    public extern double Target { get; set; }
+    public extern double[] Ranges { get; set; }
+    public extern Color[] RangeColors { get; set; }
+    public extern double Maximum { get; set; }
+    public extern object Tag { get; set; }
+    public extern BulletData();
+    public extern BulletData(string label, double value, double target, double maximum, params double[] ranges);
+  }
+  public class FunnelStageCollection : List<FunnelStage> {
+    public extern FunnelStageCollection(AdvancedChart owner);
+    public new extern void Add(FunnelStage stage);
+    public new extern void Clear();
+  }
+  public class WordCloudCollection : List<WordCloudWord> {
+    public extern WordCloudCollection(AdvancedChart owner);
+    public new extern void Add(WordCloudWord word);
+    public new extern void Clear();
+  }
+  public class GaugeZoneCollection : List<GaugeZone> {
+    public extern GaugeZoneCollection(AdvancedChart owner);
+    public new extern void Add(GaugeZone zone);
+    public new extern void Clear();
+  }
+  public class BulletDataCollection : List<BulletData> {
+    public extern BulletDataCollection(AdvancedChart owner);
+    public new extern void Add(BulletData data);
+    public new extern void Clear();
+  }
+  public class WaterfallStep {
+    public extern string Label { get; set; }
+    public extern double Value { get; set; }
+    public extern bool IsTotal { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern bool IsPositive { get; }
+    public extern WaterfallStep();
+    public extern WaterfallStep(string label, double value, bool isTotal = false);
+  }
+  public class WaterfallStepCollection : List<WaterfallStep> {
+    public extern WaterfallStepCollection(AdvancedChart owner);
+    public new extern void Add(WaterfallStep step);
+    public new extern void Clear();
+  }
+  public class RangePoint {
+    public extern double X { get; set; }
+    public extern double Low { get; set; }
+    public extern double High { get; set; }
+    public extern double? Mid { get; set; }
+    public extern string Label { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern RangePoint();
+    public extern RangePoint(double x, double low, double high, double? mid = null);
+  }
+  public class RangePointCollection : List<RangePoint> {
+    public extern RangePointCollection(AdvancedChart owner);
+    public new extern void Add(RangePoint point);
+    public new extern void Clear();
+  }
+  public class RadarPoint {
+    public extern string Axis { get; set; }
+    public extern double Value { get; set; }
+    public extern object Tag { get; set; }
+    public extern RadarPoint();
+    public extern RadarPoint(string axis, double value);
+  }
+  public class RadarPointCollection : List<RadarPoint> {
+    public extern RadarPointCollection(AdvancedChart owner);
+    public new extern void Add(RadarPoint point);
+    public new extern void Clear();
+  }
+  public class MapRegion {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern double Value { get; set; }
+    public extern RectangleF? Bounds { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern MapRegion();
+    public extern MapRegion(string id, string name, double value, RectangleF? bounds = null);
+  }
+  public class MapRegionCollection : List<MapRegion> {
+    public extern MapRegionCollection(AdvancedChart owner);
+    public new extern void Add(MapRegion region);
+    public new extern void Clear();
+  }
+  public class BubbleMapPoint {
+    public extern double X { get; set; }
+    public extern double Y { get; set; }
+    public extern double Size { get; set; }
+    public extern string Label { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern BubbleMapPoint();
+    public extern BubbleMapPoint(double x, double y, double size, string label = null);
+  }
+  public class BubbleMapPointCollection : List<BubbleMapPoint> {
+    public extern BubbleMapPointCollection(AdvancedChart owner);
+    public new extern void Add(BubbleMapPoint point);
+    public new extern void Clear();
+  }
+  public enum AdvancedChartType { Bar, Column, GroupedBar, GroupedColumn, StackedBar, StackedColumn, StackedBar100, StackedColumn100, DivergingStackedBar, Lollipop, DotPlot, Dumbbell, Bullet, Radar, PolarArea, Nightingale, RangePlot, SmallMultiples, Line, MultiLine, Spline, Area, StackedArea, StackedArea100, Step, StepArea, StreamGraph, Sparkline, RangeArea, BumpArea, Barcode, Pie, Donut, SemiCircleDonut, NestedDonut, Treemap, CircularTreemap, ConvexTreemap, Sunburst, Waffle, Icicle, Mosaic, Marimekko, Parliament, Unit, Histogram, RadialHistogram, BoxPlot, Violin, Density, Beeswarm, StripPlot, JitterPlot, Ridgeline, Horizon, Cumulative, PopulationPyramid, OneDimensionalHeatmap, Scatter, CategoricalScatter, Bubble, ConnectedScatter, Heatmap, Correlogram, ScatterMatrix, Hexbin, Contour, QuadrantChart, MatrixChart, OrderedBar, Slope, Bump, ParallelCoordinates, RadialBar, TableHeatmap, TableChart, Choropleth, GeographicHeatmap, TileMap, BubbleMap, ConnectionMap, DotMap, Timeline, Gantt, CalendarHeatmap, Seasonal, Spiral, Candlestick, OHLC, Kagi, Renko, Waterfall, PointFigure, Funnel, Pyramid, Gauge, CircularGauge, WordCloud, Pictogram, Venn, EulerDiagram, IconArray }
+  public enum ChartLegendPosition { None, Top, Bottom, Left, Right, TopLeft, TopRight, BottomLeft, BottomRight, Floating }
+  public enum ChartOrientation { Horizontal, Vertical }
+  public enum AdvancedMarkerStyle { None, Circle, Square, Diamond, Triangle, InvertedTriangle, Cross, Plus, Star, Pentagon, Hexagon }
+  public enum ChartLineStyle { Solid, Dash, Dot, DashDot, DashDotDot }
+  public enum ChartSelectionMode { None, Single, Multiple, Series }
+  public enum ChartAxisType { Primary, Secondary }
+  public enum ChartScaleType { Linear, Logarithmic, DateTime, Category }
+  public enum ChartAxisLabelPosition { Outside, Inside, None }
+  public enum ChartDataLabelPosition { None, Center, Inside, Outside, Top, Bottom, Left, Right, Auto }
+  public enum ChartAnimationStyle { None, Fade, Grow, Slide, Bounce }
+  public enum ChartTooltipTrigger { None, Hover, Click, Both }
+  public enum ChartGridLineStyle { None, Solid, Dashed, Dotted }
+  public enum ChartStackMode { Normal, Percentage }
+  public enum ChartInterpolation { Linear, Spline, Step, StepBefore, StepAfter, Basis, Cardinal, Monotone }
+  public enum HierarchicalLayout { Squarify, Slice, Dice, SliceDice, Binary }
+  public enum FlowDirection { LeftToRight, RightToLeft, TopToBottom, BottomToTop }
+  public enum ChartShape { Rectangle, RoundedRectangle, Circle, Ellipse, Diamond, Triangle, Custom }
+  public enum ChartColorPalette { Default, Pastel, Bright, Dark, Monochrome, Gradient, Category10, Category20, Tableau10, Material, Custom }
+  public enum ChartExportFormat { Png, Jpeg, Gif, Bmp, Tiff, Svg, Pdf, Emf }
+  public class ChartLegend {
+    internal extern ChartLegend(AdvancedChart owner);
+    public extern ChartLegendPosition Position { get; set; }
+    public extern bool Visible { get; set; }
+    public extern Font Font { get; set; }
+    public extern Color TextColor { get; set; }
+    public extern Color BackgroundColor { get; set; }
+    public extern Color BorderColor { get; set; }
+    public extern int BorderWidth { get; set; }
+    public extern int Padding { get; set; }
+    public extern int ItemSpacing { get; set; }
+    public extern int SymbolWidth { get; set; }
+    public extern int SymbolHeight { get; set; }
+    public extern ChartOrientation Orientation { get; set; }
+    public extern Point FloatingPosition { get; set; }
+    public extern int MaxColumns { get; set; }
+    public extern bool InteractiveHighlight { get; set; }
+    public extern bool AllowToggle { get; set; }
+  }
+  public class LegendItem {
+    public extern string Text { get; set; }
+    public extern Color Color { get; set; }
+    public extern LegendSymbolType SymbolType { get; set; }
+    public extern bool Visible { get; set; }
+    public extern bool ShowMarker { get; set; }
+    public extern object Tag { get; set; }
+    public extern LegendItem();
+    public extern LegendItem(string text, Color color, LegendSymbolType symbolType = LegendSymbolType.Rectangle);
+  }
+  public enum LegendSymbolType { Rectangle, Circle, Line, Area, Gradient, Dashed, Dotted }
+  public abstract class ChartRenderer {
+    public abstract AdvancedChartType ChartType { get; }
+    public virtual extern bool UsesAxes { get; }
+    public virtual extern bool SupportsMultipleSeries { get; }
+    public virtual extern ChartOrientation DefaultOrientation { get; }
+    public abstract void Render(ChartRenderContext context);
+    public virtual extern IList<LegendItem> GetLegendItems(AdvancedChart chart);
+    public virtual extern ChartHitTestResult HitTest(ChartRenderContext context, PointF point);
+    protected virtual extern LegendSymbolType _GetSymbolType();
+    protected static extern float ValueToPixelX(ChartRenderContext ctx, double value);
+    protected static extern float ValueToPixelY(ChartRenderContext ctx, double value);
+    protected static extern double PixelToValueX(ChartRenderContext ctx, float pixel);
+    protected static extern double PixelToValueY(ChartRenderContext ctx, float pixel);
+    protected static extern void DrawMarker(Graphics g, PointF point, AdvancedMarkerStyle style, int size, Color color, Color? borderColor = null);
+    protected static extern void DrawPolygon(Graphics g, Brush brush, PointF center, float radius, int sides);
+    protected static extern void DrawStar(Graphics g, Brush brush, PointF center, float radius, int points);
+    protected static extern DashStyle GetDashStyle(ChartLineStyle style);
+    protected static extern void DrawDataLabel(Graphics g, string text, PointF position, Font font, Color color, ChartDataLabelPosition labelPosition = ChartDataLabelPosition.Top);
+    protected static extern float CalculateBarWidth(ChartRenderContext ctx, int seriesCount, int categoryCount, float groupGap = 0.2f, float barGap = 0.05f);
+    protected static extern Color WithAlpha(Color color, int alpha);
+    protected static extern Color Lighten(Color color, float factor = 0.3f);
+    protected static extern Color Darken(Color color, float factor = 0.3f);
+    protected static extern LinearGradientBrush CreateGradientBrush(RectangleF rect, Color color1, Color color2, LinearGradientMode mode);
+    protected static extern void DrawRoundedRectangle(Graphics g, Pen pen, RectangleF rect, float radius);
+    protected static extern void FillRoundedRectangle(Graphics g, Brush brush, RectangleF rect, float radius);
+    protected static extern GraphicsPath CreateRoundedRectanglePath(RectangleF rect, float radius);
+    protected static extern Color InterpolateColor(Color color1, Color color2, double t);
+    protected static extern Color GetGradientColor(double value, double min, double max, Color lowColor, Color highColor);
+    protected static extern Color GetGradientColor(double value, double min, double max, params (double position, Color color)[] stops);
+  }
+  public class ChartRenderContext {
+    public extern Graphics Graphics { get; set; }
+    public extern AdvancedChart Chart { get; set; }
+    public extern RectangleF TotalBounds { get; set; }
+    public extern RectangleF PlotArea { get; set; }
+    public extern ChartAxis XAxis { get; set; }
+    public extern ChartAxis YAxis { get; set; }
+    public extern ChartAxis Y2Axis { get; set; }
+    public extern double XMin { get; set; }
+    public extern double XMax { get; set; }
+    public extern double YMin { get; set; }
+    public extern double YMax { get; set; }
+    public extern double Y2Min { get; set; }
+    public extern double Y2Max { get; set; }
+    public extern IList<ChartDataSeries> Series { get; set; }
+    public extern Dictionary<object, RectangleF> HitTestRects { get; }
+    public extern int? HighlightedSeriesIndex { get; set; }
+    public extern int? HighlightedPointIndex { get; set; }
+    public extern bool ShowDataLabels { get; set; }
+    public extern ChartDataLabelPosition DataLabelPosition { get; set; }
+    public extern double AnimationProgress { get; set; }
+    public extern void RegisterHitTestRect(object dataPoint, RectangleF rect);
+  }
+  public class ChartHitTestResult {
+    public extern ChartDataSeries Series { get; set; }
+    public extern ChartPoint DataPoint { get; set; }
+    public extern int SeriesIndex { get; set; }
+    public extern int PointIndex { get; set; }
+    public extern ChartHitTestElement ElementType { get; set; }
+    public extern object AdditionalInfo { get; set; }
+  }
+  public enum ChartHitTestElement { None, DataPoint, Series, Axis, Legend, Title, PlotArea, GridLine }
+}
+
+namespace System.Windows.Forms.Charting.Diagrams {
+  using System.Collections.Generic;
+  using System.ComponentModel;
+  using System.Drawing.Drawing2D;
+  using System.Drawing.Imaging;
+  using System.Drawing;
+  using System.Linq;
+  using System;
+  public class DiagramControl : Control {
+    public extern event EventHandler<DiagramNodeEventArgs> NodeClicked;
+    public extern event EventHandler<DiagramEdgeEventArgs> EdgeClicked;
+    public extern event EventHandler<DiagramNodeEventArgs> NodeHovered;
+    public extern event EventHandler<DiagramEdgeEventArgs> EdgeHovered;
+    public extern event EventHandler<DiagramLinkEventArgs> LinkClicked;
+    public extern event EventHandler<DiagramElementEventArgs> ElementClicked;
+    public extern event EventHandler<DiagramElementEventArgs> ElementHovered;
+    public extern DiagramControl();
+    public extern DiagramType DiagramType { get; set; }
+    public extern DiagramRenderer CustomRenderer { get; set; }
+    public extern DiagramNodeCollection Nodes { get; }
+    public extern DiagramEdgeCollection Edges { get; }
+    public extern DiagramSankeyLinkCollection SankeyLinks { get; }
+    public extern DiagramHierarchyNodeCollection HierarchyNodes { get; }
+    public extern DiagramNetworkData NetworkData { get; }
+    public extern DiagramClassNodeCollection ClassNodes { get; }
+    public extern DiagramClassRelationCollection ClassRelations { get; }
+    public extern DiagramLifelineCollection Lifelines { get; }
+    public extern DiagramMessageCollection Messages { get; }
+    public extern DiagramActivationCollection Activations { get; }
+    public extern DiagramActorCollection Actors { get; }
+    public extern DiagramUseCaseCollection UseCases { get; }
+    public extern DiagramSwimlaneCollection Swimlanes { get; }
+    public extern DiagramComponentCollection Components { get; }
+    public extern DiagramDeploymentNodeCollection DeploymentNodes { get; }
+    public extern DiagramPackageCollection Packages { get; }
+    public extern DiagramEntityCollection Entities { get; }
+    public extern DiagramRelationshipCollection Relationships { get; }
+    public extern DiagramDataFlowElementCollection DataFlowElements { get; }
+    public extern DiagramSetCollection Sets { get; }
+    public extern DiagramSetIntersectionCollection SetIntersections { get; }
+    public extern DiagramQuadrantCollection Quadrants { get; }
+    public extern DiagramMatrixItemCollection MatrixItems { get; }
+    public extern DiagramJourneyStageCollection JourneyStages { get; }
+    public extern DiagramBPMNElementCollection BPMNElements { get; }
+    public extern DiagramKanbanColumnCollection KanbanColumns { get; }
+    public extern DiagramKanbanCardCollection KanbanCards { get; }
+    public extern DiagramGitCommitCollection GitCommits { get; }
+    public extern DiagramGitBranchCollection GitBranches { get; }
+    public extern DiagramRequirementCollection Requirements { get; }
+    public extern DiagramRequirementRelationCollection RequirementRelations { get; }
+    public extern DiagramRackCollection Racks { get; }
+    public extern DiagramRackDeviceCollection RackDevices { get; }
+    public extern DiagramPacketFieldCollection PacketFields { get; }
+    public extern DiagramByteFieldCollection ByteFields { get; }
+    public extern DiagramSignalCollection Signals { get; }
+    public extern string Title { get; set; }
+    public extern string Subtitle { get; set; }
+    public extern Font TitleFont { get; set; }
+    public extern Font SubtitleFont { get; set; }
+    public extern Color TitleColor { get; set; }
+    public extern Color SubtitleColor { get; set; }
+    public extern DiagramColorPalette ColorPalette { get; set; }
+    public extern Color[] CustomColors { get; set; }
+    public extern bool ShowLegend { get; set; }
+    public extern DiagramLegendPosition LegendPosition { get; set; }
+    public extern bool EnableTooltips { get; set; }
+    public extern DiagramTooltipTrigger TooltipTrigger { get; set; }
+    public extern DiagramSelectionMode SelectionMode { get; set; }
+    public extern bool EnableAnimation { get; set; }
+    public extern DiagramAnimationStyle AnimationStyle { get; set; }
+    public extern int AnimationDuration { get; set; }
+    public extern int DiagramPadding { get; set; }
+    public extern Color PlotAreaBackground { get; set; }
+    public extern Color PlotAreaBorderColor { get; set; }
+    public extern int PlotAreaBorderWidth { get; set; }
+    public extern float ZoomLevel { get; set; }
+    public extern bool EnableZoom { get; set; }
+    public extern bool ShowZoomIndicator { get; set; }
+    public extern DiagramCornerPosition ZoomIndicatorPosition { get; set; }
+    public extern float MinZoom { get; set; }
+    public extern float MaxZoom { get; set; }
+    public extern float ZoomStep { get; set; }
+    public extern PointF PanOffset { get; }
+    public extern bool IsUserZoomed { get; }
+    public extern bool ShowZoomSlider { get; set; }
+    public extern void Clear();
+    public extern void TriggerAnimation();
+    public new extern void Refresh();
+    public extern Bitmap ToImage(int width = 0, int height = 0);
+    public extern void SaveAsImage(string path, ImageFormat format = null);
+    public static extern void RegisterRenderer(DiagramType diagramType, DiagramRenderer renderer);
+    public static extern DiagramRenderer GetRenderer(DiagramType diagramType);
+    public extern void ResetZoom();
+    public extern void ZoomToFit();
+    public extern void ZoomAt(float newZoom, PointF center);
+    protected override extern void OnPaint(PaintEventArgs e);
+    protected override extern void OnMouseWheel(MouseEventArgs e);
+    protected override extern void OnMouseDown(MouseEventArgs e);
+    protected override extern void OnMouseMove(MouseEventArgs e);
+    protected override extern void OnMouseUp(MouseEventArgs e);
+    protected override extern void OnMouseLeave(EventArgs e);
+    protected override extern void Dispose(bool disposing);
+    protected virtual extern void OnNodeClicked(DiagramNodeEventArgs e);
+    protected virtual extern void OnEdgeClicked(DiagramEdgeEventArgs e);
+    protected virtual extern void OnNodeHovered(DiagramNodeEventArgs e);
+    protected virtual extern void OnEdgeHovered(DiagramEdgeEventArgs e);
+    protected virtual extern void OnLinkClicked(DiagramLinkEventArgs e);
+    protected virtual extern void OnElementClicked(DiagramElementEventArgs e);
+    protected virtual extern void OnElementHovered(DiagramElementEventArgs e);
+  }
+  public class DiagramNodeEventArgs : EventArgs {
+    public extern DiagramNode Node { get; }
+    public extern DiagramNodeEventArgs(DiagramNode node);
+  }
+  public class DiagramEdgeEventArgs : EventArgs {
+    public extern DiagramEdge Edge { get; }
+    public extern DiagramEdgeEventArgs(DiagramEdge edge);
+  }
+  public class DiagramLinkEventArgs : EventArgs {
+    public extern DiagramSankeyLink Link { get; }
+    public extern DiagramLinkEventArgs(DiagramSankeyLink link);
+  }
+  public class DiagramElementEventArgs : EventArgs {
+    public extern object Element { get; }
+    public extern RectangleF Bounds { get; }
+    public extern string ElementTypeName { get; }
+    public extern DiagramElementEventArgs(object element, RectangleF bounds);
+  }
+  public class DiagramNode {
+    public extern string Id { get; set; }
+    public extern string Label { get; set; }
+    public extern double Size { get; set; }
+    public extern Color? Color { get; set; }
+    public extern PointF Position { get; set; }
+    public extern string Group { get; set; }
+    public extern DiagramNodeShape Shape { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramNode();
+    public extern DiagramNode(string id, string label = null, double size = 1);
+  }
+  public class DiagramNodeCollection : List<DiagramNode> {
+    public extern DiagramNodeCollection(DiagramControl owner);
+    public new extern void Add(DiagramNode node);
+    public new extern bool Remove(DiagramNode node);
+    public new extern void Clear();
+    public new extern void AddRange(IEnumerable<DiagramNode> nodes);
+  }
+  public class DiagramEdge {
+    public extern string Source { get; set; }
+    public extern string Target { get; set; }
+    public extern double Weight { get; set; }
+    public extern bool Directed { get; set; }
+    public extern Color? Color { get; set; }
+    public extern string Label { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramEdge();
+    public extern DiagramEdge(string source, string target, double weight = 1, bool directed = false);
+  }
+  public class DiagramEdgeCollection : List<DiagramEdge> {
+    public extern DiagramEdgeCollection(DiagramControl owner);
+    public new extern void Add(DiagramEdge edge);
+    public new extern bool Remove(DiagramEdge edge);
+    public new extern void Clear();
+    public new extern void AddRange(IEnumerable<DiagramEdge> edges);
+  }
+  public class DiagramSankeyLink {
+    public extern string Source { get; set; }
+    public extern string Target { get; set; }
+    public extern double Value { get; set; }
+    public extern Color? Color { get; set; }
+    public extern string Label { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramSankeyLink();
+    public extern DiagramSankeyLink(string source, string target, double value);
+  }
+  public class DiagramSankeyLinkCollection : List<DiagramSankeyLink> {
+    public extern DiagramSankeyLinkCollection(DiagramControl owner);
+    public new extern void Add(DiagramSankeyLink link);
+    public new extern bool Remove(DiagramSankeyLink link);
+    public new extern void Clear();
+    public new extern void AddRange(IEnumerable<DiagramSankeyLink> links);
+  }
+  public class DiagramHierarchyNode {
+    public extern string Id { get; set; }
+    public extern string Label { get; set; }
+    public extern string ParentId { get; set; }
+    public extern double Value { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern List<DiagramHierarchyNode> Children { get; set; }
+    public extern int Depth { get; }
+    public extern DiagramHierarchyNode();
+    public extern DiagramHierarchyNode(string id, string label, double value, string parentId = null);
+  }
+  public class DiagramHierarchyNodeCollection : List<DiagramHierarchyNode> {
+    public extern DiagramHierarchyNodeCollection(DiagramControl owner);
+    public new extern void Add(DiagramHierarchyNode node);
+    public new extern bool Remove(DiagramHierarchyNode node);
+    public new extern void Clear();
+    public new extern void AddRange(IEnumerable<DiagramHierarchyNode> nodes);
+    public extern DiagramHierarchyNode BuildTree();
+  }
+  public class DiagramNetworkData {
+    public extern DiagramNodeCollection Nodes { get; }
+    public extern DiagramEdgeCollection Edges { get; }
+    internal extern DiagramNetworkData(DiagramNodeCollection nodes, DiagramEdgeCollection edges);
+  }
+  public class DiagramClassNode {
+    public extern string Id { get; set; }
+    public extern string ClassName { get; set; }
+    public extern string Stereotype { get; set; }
+    public extern List<DiagramClassMember> Fields { get; set; }
+    public extern List<DiagramClassMember> Methods { get; set; }
+    public extern Color? Color { get; set; }
+    public extern PointF Position { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramClassNode();
+    public extern DiagramClassNode(string id, string className, string stereotype = null);
+  }
+  public class DiagramClassMember {
+    public extern string Name { get; set; }
+    public extern string Type { get; set; }
+    public extern DiagramVisibility Visibility { get; set; }
+    public extern bool IsStatic { get; set; }
+    public extern bool IsAbstract { get; set; }
+    public extern string Parameters { get; set; }
+    public extern DiagramClassMember();
+    public extern DiagramClassMember(string name, string type, DiagramVisibility visibility = DiagramVisibility.Public);
+  }
+  public class DiagramClassRelation {
+    public extern string From { get; set; }
+    public extern string To { get; set; }
+    public extern DiagramRelationType RelationType { get; set; }
+    public extern string Label { get; set; }
+    public extern string FromMultiplicity { get; set; }
+    public extern string ToMultiplicity { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramClassRelation();
+    public extern DiagramClassRelation(string from, string to, DiagramRelationType relationType);
+  }
+  public class DiagramClassNodeCollection : List<DiagramClassNode> {
+    public extern DiagramClassNodeCollection(DiagramControl owner);
+    public new extern void Add(DiagramClassNode node);
+    public new extern bool Remove(DiagramClassNode node);
+    public new extern void Clear();
+    public new extern void AddRange(IEnumerable<DiagramClassNode> nodes);
+  }
+  public class DiagramClassRelationCollection : List<DiagramClassRelation> {
+    public extern DiagramClassRelationCollection(DiagramControl owner);
+    public new extern void Add(DiagramClassRelation relation);
+    public new extern bool Remove(DiagramClassRelation relation);
+    public new extern void Clear();
+    public new extern void AddRange(IEnumerable<DiagramClassRelation> relations);
+  }
+  public class DiagramLifeline {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern string Stereotype { get; set; }
+    public extern Color? Color { get; set; }
+    public extern int Order { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramLifeline();
+    public extern DiagramLifeline(string id, string name, string stereotype = null);
+  }
+  public class DiagramMessage {
+    public extern string From { get; set; }
+    public extern string To { get; set; }
+    public extern string Label { get; set; }
+    public extern DiagramMessageType MessageType { get; set; }
+    public extern int SequenceNumber { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramMessage();
+    public extern DiagramMessage(string from, string to, string label, DiagramMessageType messageType = DiagramMessageType.Sync);
+  }
+  public class DiagramActivation {
+    public extern string LifelineId { get; set; }
+    public extern int StartMessage { get; set; }
+    public extern int EndMessage { get; set; }
+    public extern DiagramActivation();
+    public extern DiagramActivation(string lifelineId, int startMessage, int endMessage);
+  }
+  public class DiagramActivationCollection : List<DiagramActivation> {
+    public extern DiagramActivationCollection(DiagramControl owner);
+    public new extern void Add(DiagramActivation activation);
+    public new extern bool Remove(DiagramActivation activation);
+    public new extern void Clear();
+  }
+  public class DiagramLifelineCollection : List<DiagramLifeline> {
+    public extern DiagramLifelineCollection(DiagramControl owner);
+    public new extern void Add(DiagramLifeline lifeline);
+    public new extern bool Remove(DiagramLifeline lifeline);
+    public new extern void Clear();
+  }
+  public class DiagramMessageCollection : List<DiagramMessage> {
+    public extern DiagramMessageCollection(DiagramControl owner);
+    public new extern void Add(DiagramMessage message);
+    public new extern bool Remove(DiagramMessage message);
+    public new extern void Clear();
+  }
+  public class DiagramActor {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern bool IsSystem { get; set; }
+    public extern PointF Position { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramActor();
+    public extern DiagramActor(string id, string name, bool isSystem = false);
+  }
+  public class DiagramUseCase {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern string SystemBoundary { get; set; }
+    public extern List<string> ExtensionPoints { get; set; }
+    public extern PointF Position { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramUseCase();
+    public extern DiagramUseCase(string id, string name, string systemBoundary = null);
+  }
+  public class DiagramActorCollection : List<DiagramActor> {
+    public extern DiagramActorCollection(DiagramControl owner);
+    public new extern void Add(DiagramActor actor);
+    public new extern bool Remove(DiagramActor actor);
+    public new extern void Clear();
+  }
+  public class DiagramUseCaseCollection : List<DiagramUseCase> {
+    public extern DiagramUseCaseCollection(DiagramControl owner);
+    public new extern void Add(DiagramUseCase useCase);
+    public new extern bool Remove(DiagramUseCase useCase);
+    public new extern void Clear();
+  }
+  public class DiagramSwimlane {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern Color? Color { get; set; }
+    public extern int Order { get; set; }
+    public extern DiagramSwimlane();
+    public extern DiagramSwimlane(string id, string name);
+  }
+  public class DiagramComponent {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern string Stereotype { get; set; }
+    public extern List<string> ProvidedInterfaces { get; set; }
+    public extern List<string> RequiredInterfaces { get; set; }
+    public extern PointF Position { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramComponent();
+    public extern DiagramComponent(string id, string name);
+  }
+  public class DiagramDeploymentNode {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern string Stereotype { get; set; }
+    public extern string ParentId { get; set; }
+    public extern List<string> ArtifactIds { get; set; }
+    public extern PointF Position { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramDeploymentNode();
+    public extern DiagramDeploymentNode(string id, string name, string stereotype = "device");
+  }
+  public class DiagramPackage {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern string Stereotype { get; set; }
+    public extern string ParentId { get; set; }
+    public extern List<string> ContainedElements { get; set; }
+    public extern PointF Position { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramPackage();
+    public extern DiagramPackage(string id, string name);
+  }
+  public class DiagramDeploymentNodeCollection : List<DiagramDeploymentNode> {
+    public extern DiagramDeploymentNodeCollection(DiagramControl owner);
+    public new extern void Add(DiagramDeploymentNode node);
+    public new extern bool Remove(DiagramDeploymentNode node);
+    public new extern void Clear();
+  }
+  public class DiagramPackageCollection : List<DiagramPackage> {
+    public extern DiagramPackageCollection(DiagramControl owner);
+    public new extern void Add(DiagramPackage package);
+    public new extern bool Remove(DiagramPackage package);
+    public new extern void Clear();
+  }
+  public class DiagramSwimlaneCollection : List<DiagramSwimlane> {
+    public extern DiagramSwimlaneCollection(DiagramControl owner);
+    public new extern void Add(DiagramSwimlane swimlane);
+    public new extern bool Remove(DiagramSwimlane swimlane);
+    public new extern void Clear();
+  }
+  public class DiagramComponentCollection : List<DiagramComponent> {
+    public extern DiagramComponentCollection(DiagramControl owner);
+    public new extern void Add(DiagramComponent component);
+    public new extern bool Remove(DiagramComponent component);
+    public new extern void Clear();
+  }
+  public class DiagramEntity {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern List<DiagramEntityAttribute> Attributes { get; set; }
+    public extern Color? Color { get; set; }
+    public extern PointF Position { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramEntity();
+    public extern DiagramEntity(string id, string name);
+  }
+  public class DiagramEntityAttribute {
+    public extern string Name { get; set; }
+    public extern string DataType { get; set; }
+    public extern bool IsPrimaryKey { get; set; }
+    public extern bool IsForeignKey { get; set; }
+    public extern bool IsNullable { get; set; }
+    public extern bool IsUnique { get; set; }
+    public extern DiagramEntityAttribute();
+    public extern DiagramEntityAttribute(string name, string dataType, bool isPrimaryKey = false);
+  }
+  public class DiagramRelationship {
+    public extern string From { get; set; }
+    public extern string To { get; set; }
+    public extern string Label { get; set; }
+    public extern DiagramCardinality FromCardinality { get; set; }
+    public extern DiagramCardinality ToCardinality { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramRelationship();
+    public extern DiagramRelationship(string from, string to, DiagramCardinality fromCard = DiagramCardinality.One, DiagramCardinality toCard = DiagramCardinality.Many);
+  }
+  public class DiagramDataFlowElement {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern DiagramDFDType ElementType { get; set; }
+    public extern int ProcessNumber { get; set; }
+    public extern PointF Position { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramDataFlowElement();
+    public extern DiagramDataFlowElement(string id, string name, DiagramDFDType elementType);
+  }
+  public class DiagramEntityCollection : List<DiagramEntity> {
+    public extern DiagramEntityCollection(DiagramControl owner);
+    public new extern void Add(DiagramEntity entity);
+    public new extern bool Remove(DiagramEntity entity);
+    public new extern void Clear();
+  }
+  public class DiagramRelationshipCollection : List<DiagramRelationship> {
+    public extern DiagramRelationshipCollection(DiagramControl owner);
+    public new extern void Add(DiagramRelationship relationship);
+    public new extern bool Remove(DiagramRelationship relationship);
+    public new extern void Clear();
+  }
+  public class DiagramDataFlowElementCollection : List<DiagramDataFlowElement> {
+    public extern DiagramDataFlowElementCollection(DiagramControl owner);
+    public new extern void Add(DiagramDataFlowElement element);
+    public new extern bool Remove(DiagramDataFlowElement element);
+    public new extern void Clear();
+  }
+  public class DiagramSet {
+    public extern string Id { get; set; }
+    public extern string Label { get; set; }
+    public extern double Size { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramSet();
+    public extern DiagramSet(string id, string label, double size = 1);
+  }
+  public class DiagramSetIntersection {
+    public extern List<string> SetIds { get; set; }
+    public extern string Label { get; set; }
+    public extern double Value { get; set; }
+    public extern DiagramSetIntersection();
+    public extern DiagramSetIntersection(IEnumerable<string> setIds, double value, string label = null);
+  }
+  public class DiagramQuadrant {
+    public extern string TopLeftLabel { get; set; }
+    public extern string TopRightLabel { get; set; }
+    public extern string BottomLeftLabel { get; set; }
+    public extern string BottomRightLabel { get; set; }
+    public extern string XAxisLabel { get; set; }
+    public extern string YAxisLabel { get; set; }
+    public extern Color? TopLeftColor { get; set; }
+    public extern Color? TopRightColor { get; set; }
+    public extern Color? BottomLeftColor { get; set; }
+    public extern Color? BottomRightColor { get; set; }
+  }
+  public class DiagramMatrixItem {
+    public extern string Id { get; set; }
+    public extern string Label { get; set; }
+    public extern double X { get; set; }
+    public extern double Y { get; set; }
+    public extern double Size { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramMatrixItem();
+    public extern DiagramMatrixItem(string id, string label, double x, double y);
+  }
+  public class DiagramJourneyStage {
+    public extern string Id { get; set; }
+    public extern string Label { get; set; }
+    public extern int Order { get; set; }
+    public extern List<DiagramJourneyAction> Actions { get; set; }
+    public extern DiagramJourneyStage();
+    public extern DiagramJourneyStage(string id, string label, int order);
+  }
+  public class DiagramJourneyAction {
+    public extern string Actor { get; set; }
+    public extern string Action { get; set; }
+    public extern int Score { get; set; }
+    public extern DiagramJourneyAction();
+    public extern DiagramJourneyAction(string actor, string action, int score = 0);
+  }
+  public class DiagramBPMNElement {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern DiagramBPMNType ElementType { get; set; }
+    public extern string LaneId { get; set; }
+    public extern DiagramGatewayType? GatewayType { get; set; }
+    public extern PointF Position { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramBPMNElement();
+    public extern DiagramBPMNElement(string id, string name, DiagramBPMNType elementType);
+  }
+  public class DiagramKanbanColumn {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern int WipLimit { get; set; }
+    public extern int Order { get; set; }
+    public extern Color? Color { get; set; }
+    public extern DiagramKanbanColumn();
+    public extern DiagramKanbanColumn(string id, string name, int order, int wipLimit = 0);
+  }
+  public class DiagramKanbanCard {
+    public extern string Id { get; set; }
+    public extern string Title { get; set; }
+    public extern string ColumnId { get; set; }
+    public extern string Assignee { get; set; }
+    public extern Color? Color { get; set; }
+    public extern int Order { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramKanbanCard();
+    public extern DiagramKanbanCard(string id, string title, string columnId);
+  }
+  public class DiagramSetCollection : List<DiagramSet> {
+    public extern DiagramSetCollection(DiagramControl owner);
+    public new extern void Add(DiagramSet set);
+    public new extern bool Remove(DiagramSet set);
+    public new extern void Clear();
+  }
+  public class DiagramSetIntersectionCollection : List<DiagramSetIntersection> {
+    public extern DiagramSetIntersectionCollection(DiagramControl owner);
+    public new extern void Add(DiagramSetIntersection intersection);
+    public new extern bool Remove(DiagramSetIntersection intersection);
+    public new extern void Clear();
+  }
+  public class DiagramQuadrantCollection : List<DiagramQuadrant> {
+    public extern DiagramQuadrantCollection(DiagramControl owner);
+    public new extern void Add(DiagramQuadrant quadrant);
+    public new extern bool Remove(DiagramQuadrant quadrant);
+    public new extern void Clear();
+  }
+  public class DiagramMatrixItemCollection : List<DiagramMatrixItem> {
+    public extern DiagramMatrixItemCollection(DiagramControl owner);
+    public new extern void Add(DiagramMatrixItem item);
+    public new extern bool Remove(DiagramMatrixItem item);
+    public new extern void Clear();
+  }
+  public class DiagramJourneyStageCollection : List<DiagramJourneyStage> {
+    public extern DiagramJourneyStageCollection(DiagramControl owner);
+    public new extern void Add(DiagramJourneyStage stage);
+    public new extern bool Remove(DiagramJourneyStage stage);
+    public new extern void Clear();
+  }
+  public class DiagramBPMNElementCollection : List<DiagramBPMNElement> {
+    public extern DiagramBPMNElementCollection(DiagramControl owner);
+    public new extern void Add(DiagramBPMNElement element);
+    public new extern bool Remove(DiagramBPMNElement element);
+    public new extern void Clear();
+  }
+  public class DiagramKanbanColumnCollection : List<DiagramKanbanColumn> {
+    public extern DiagramKanbanColumnCollection(DiagramControl owner);
+    public new extern void Add(DiagramKanbanColumn column);
+    public new extern bool Remove(DiagramKanbanColumn column);
+    public new extern void Clear();
+  }
+  public class DiagramKanbanCardCollection : List<DiagramKanbanCard> {
+    public extern DiagramKanbanCardCollection(DiagramControl owner);
+    public new extern void Add(DiagramKanbanCard card);
+    public new extern bool Remove(DiagramKanbanCard card);
+    public new extern void Clear();
+  }
+  public class DiagramGitCommit {
+    public extern string Id { get; set; }
+    public extern string Message { get; set; }
+    public extern string Branch { get; set; }
+    public extern List<string> ParentIds { get; set; }
+    public extern DiagramGitCommitType Type { get; set; }
+    public extern string TagName { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramGitCommit();
+    public extern DiagramGitCommit(string id, string message, string branch);
+  }
+  public class DiagramGitBranch {
+    public extern string Name { get; set; }
+    public extern Color? Color { get; set; }
+    public extern int Order { get; set; }
+    public extern DiagramGitBranch();
+    public extern DiagramGitBranch(string name, Color? color = null);
+  }
+  public class DiagramRequirement {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern string Text { get; set; }
+    public extern DiagramRequirementType Type { get; set; }
+    public extern string Risk { get; set; }
+    public extern string VerifyMethod { get; set; }
+    public extern PointF Position { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramRequirement();
+    public extern DiagramRequirement(string id, string name, string text);
+  }
+  public class DiagramRequirementRelation {
+    public extern string From { get; set; }
+    public extern string To { get; set; }
+    public extern DiagramRequirementRelationType Type { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramRequirementRelation();
+    public extern DiagramRequirementRelation(string from, string to, DiagramRequirementRelationType type);
+  }
+  public class DiagramGitCommitCollection : List<DiagramGitCommit> {
+    public extern DiagramGitCommitCollection(DiagramControl owner);
+    public new extern void Add(DiagramGitCommit commit);
+    public new extern bool Remove(DiagramGitCommit commit);
+    public new extern void Clear();
+  }
+  public class DiagramGitBranchCollection : List<DiagramGitBranch> {
+    public extern DiagramGitBranchCollection(DiagramControl owner);
+    public new extern void Add(DiagramGitBranch branch);
+    public new extern bool Remove(DiagramGitBranch branch);
+    public new extern void Clear();
+  }
+  public class DiagramRequirementCollection : List<DiagramRequirement> {
+    public extern DiagramRequirementCollection(DiagramControl owner);
+    public new extern void Add(DiagramRequirement requirement);
+    public new extern bool Remove(DiagramRequirement requirement);
+    public new extern void Clear();
+  }
+  public class DiagramRequirementRelationCollection : List<DiagramRequirementRelation> {
+    public extern DiagramRequirementRelationCollection(DiagramControl owner);
+    public new extern void Add(DiagramRequirementRelation relation);
+    public new extern bool Remove(DiagramRequirementRelation relation);
+    public new extern void Clear();
+  }
+  public class DiagramRack {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern int TotalUnits { get; set; }
+    public extern Color? Color { get; set; }
+    public extern DiagramRack();
+    public extern DiagramRack(string id, string name, int totalUnits = 42);
+  }
+  public class DiagramRackDevice {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern string RackId { get; set; }
+    public extern string DeviceType { get; set; }
+    public extern int StartUnit { get; set; }
+    public extern int UnitHeight { get; set; }
+    public extern Color? Color { get; set; }
+    public extern object Tag { get; set; }
+    public extern DiagramRackDevice();
+    public extern DiagramRackDevice(string id, string name, string rackId, int startUnit, int unitHeight = 1);
+  }
+  public class DiagramPacketField {
+    public extern string Name { get; set; }
+    public extern int Bits { get; set; }
+    public extern string Value { get; set; }
+    public extern Color? Color { get; set; }
+    public extern DiagramPacketField();
+    public extern DiagramPacketField(string name, int bits, string value = null);
+  }
+  public class DiagramByteField {
+    public extern int StartBit { get; set; }
+    public extern int EndBit { get; set; }
+    public extern string Name { get; set; }
+    public extern string Value { get; set; }
+    public extern Color? Color { get; set; }
+    public extern DiagramByteField();
+    public extern DiagramByteField(string name, int startBit, int endBit, string value = null);
+  }
+  public class DiagramSignal {
+    public extern string Id { get; set; }
+    public extern string Name { get; set; }
+    public extern DiagramSignalType SignalType { get; set; }
+    public extern List<DiagramSignalTransition> Transitions { get; set; }
+    public extern Color? Color { get; set; }
+    public extern int Order { get; set; }
+    public extern DiagramSignal();
+    public extern DiagramSignal(string id, string name, DiagramSignalType signalType = DiagramSignalType.Digital);
+  }
+  public class DiagramSignalTransition {
+    public extern double Time { get; set; }
+    public extern DiagramSignalLevel Level { get; set; }
+    public extern string Data { get; set; }
+    public extern DiagramSignalTransition();
+    public extern DiagramSignalTransition(double time, DiagramSignalLevel level, string data = null);
+  }
+  public class DiagramRackCollection : List<DiagramRack> {
+    public extern DiagramRackCollection(DiagramControl owner);
+    public new extern void Add(DiagramRack rack);
+    public new extern bool Remove(DiagramRack rack);
+    public new extern void Clear();
+  }
+  public class DiagramRackDeviceCollection : List<DiagramRackDevice> {
+    public extern DiagramRackDeviceCollection(DiagramControl owner);
+    public new extern void Add(DiagramRackDevice device);
+    public new extern bool Remove(DiagramRackDevice device);
+    public new extern void Clear();
+  }
+  public class DiagramPacketFieldCollection : List<DiagramPacketField> {
+    public extern DiagramPacketFieldCollection(DiagramControl owner);
+    public new extern void Add(DiagramPacketField field);
+    public new extern bool Remove(DiagramPacketField field);
+    public new extern void Clear();
+  }
+  public class DiagramByteFieldCollection : List<DiagramByteField> {
+    public extern DiagramByteFieldCollection(DiagramControl owner);
+    public new extern void Add(DiagramByteField field);
+    public new extern bool Remove(DiagramByteField field);
+    public new extern void Clear();
+  }
+  public class DiagramSignalCollection : List<DiagramSignal> {
+    public extern DiagramSignalCollection(DiagramControl owner);
+    public new extern void Add(DiagramSignal signal);
+    public new extern bool Remove(DiagramSignal signal);
+    public new extern void Clear();
+  }
+  public enum DiagramType { Sankey, Chord, Arc, Network, Tree, Dendrogram, CirclePacking, FlowChart, OrgChart, MindMap, WBS, ClassDiagram, SequenceDiagram, StateDiagram, UseCaseDiagram, ActivityDiagram, ComponentDiagram, DeploymentDiagram, ObjectDiagram, PackageDiagram, CommunicationDiagram, TimingDiagram, InteractionOverview, EntityRelationship, DataFlow, VennDiagram, Fishbone, DecisionTree, Matrix, SWOT, JourneyMap, BPMN, Kanban, C4Context, C4Container, C4Component, C4Deployment, Gitgraph, Requirement, BlockDiagram, RackDiagram, NetworkTopology, PacketDiagram, ByteField, Waveform }
+  public enum DiagramFlowDirection { LeftToRight, RightToLeft, TopToBottom, BottomToTop }
+  public enum TreeOrientation { TopDown, BottomUp, LeftRight, RightLeft }
+  public enum DiagramLegendPosition { None, Top, Bottom, Left, Right, TopLeft, TopRight, BottomLeft, BottomRight, Floating }
+  public enum DiagramSelectionMode { None, Single, Multiple }
+  public enum DiagramAnimationStyle { None, Fade, Grow, Slide }
+  public enum DiagramCornerPosition { TopLeft, TopRight, BottomLeft, BottomRight }
+  public enum DiagramTooltipTrigger { None, Hover, Click, Both }
+  public enum DiagramColorPalette { Default, Pastel, Bright, Dark, Monochrome, Category10, Category20, Tableau10, Material, Custom }
+  public enum DiagramNodeShape { Rectangle, RoundedRectangle, Circle, Ellipse, Diamond, Triangle, Hexagon, Custom, InitialState, FinalState, ShallowHistory, DeepHistory, Choice, Junction, EntryPoint, ExitPoint, Action, Decision, Fork, Join, MergeNode, AcceptEvent, SendSignal, TimeEvent, Router, Switch, Hub, Firewall, Server, Workstation, Cloud, Database, LoadBalancer, Task, Gateway, Event, Pool, Actor, UseCase, SystemBoundary, Component, Interface, Port, DataStore, Document, ManualInput, Parallelogram, Cylinder }
+  public enum DiagramVisibility { Public, Private, Protected, Internal, Package }
+  public enum DiagramRelationType { Inheritance, Implementation, Association, Aggregation, Composition, Dependency, Realization, Usage }
+  public enum DiagramMessageType { Sync, Async, Return, Create, Destroy, SelfCall, Found, Lost }
+  public enum DiagramGatewayType { Exclusive, Inclusive, Parallel, EventBased, Complex }
+  public enum DiagramCardinality { One, ZeroOrOne, Many, OneOrMore, ZeroOrMore }
+  public enum DiagramDFDType { Process, DataStore, ExternalEntity, DataFlow }
+  public enum DiagramBPMNType { Task, Gateway, StartEvent, EndEvent, IntermediateEvent, Pool, Lane, SubProcess }
+  public enum DiagramGitCommitType { Normal, Merge, CherryPick, Revert, Tag }
+  public enum DiagramRequirementType { Requirement, FunctionalReq, PerformanceReq, InterfaceReq, DesignConstraint }
+  public enum DiagramRequirementRelationType { Contains, Copies, Derives, Refines, Traces, Satisfies, Verifies }
+  public enum NetworkLayout { Star, Ring, Mesh, Bus, Tree, Hybrid, FullMesh }
+  public enum DiagramSignalType { Digital, Bus, Analog, Clock }
+  public enum DiagramSignalLevel { Low, High, HighZ, Unknown, Rising, Falling, Data, X }
+  public abstract class DiagramRenderer {
+    public abstract DiagramType DiagramType { get; }
+    public abstract void Render(DiagramRenderContext context);
+    public virtual extern IList<DiagramLegendItem> GetLegendItems(DiagramControl diagram);
+    public virtual extern DiagramHitTestResult HitTest(DiagramRenderContext context, PointF point);
+    protected static extern float ClampPixel(float value);
+    protected static extern void DrawPolygon(Graphics g, Brush brush, PointF center, float radius, int sides);
+    protected static extern void DrawStar(Graphics g, Brush brush, PointF center, float radius, int points);
+    protected static extern Color WithAlpha(Color color, int alpha);
+    protected static extern Color Lighten(Color color, float factor = 0.3f);
+    protected static extern Color Darken(Color color, float factor = 0.3f);
+    protected static extern void DrawRoundedRectangle(Graphics g, Pen pen, RectangleF rect, float radius);
+    protected static extern void FillRoundedRectangle(Graphics g, Brush brush, RectangleF rect, float radius);
+    protected static extern GraphicsPath CreateRoundedRectanglePath(RectangleF rect, float radius);
+    protected static extern Color InterpolateColor(Color color1, Color color2, double t);
+    protected static extern Color GetGradientColor(double value, double min, double max, Color lowColor, Color highColor);
+    protected static extern Color GetContrastColor(Color color);
+    protected static extern Color[] GetDefaultColors();
+    protected static extern Dictionary<int, RectangleF> CalculateGridLayout(int itemCount, float itemWidth, float itemHeight, float margin, RectangleF plotArea);
+    protected static extern RectangleF CalculateContentBounds(IEnumerable<RectangleF> rectangles, float padding = 20f);
+    protected static extern float CalculateAutoZoom(RectangleF contentBounds, RectangleF viewport);
+    protected static extern float AdjustLayoutToFit(Dictionary<string, RectangleF> positions, RectangleF plotArea, float padding = 20f);
+    protected class VirtualCanvas {
+      public extern float CellWidth { get; }
+      public extern float CellHeight { get; }
+      public extern VirtualCanvas(Dictionary<string, SizeF> nodeSizes, float margin = 10f);
+      public extern VirtualCanvas(float cellWidth, float cellHeight, float margin = 10f);
+      public extern void PlaceAtGrid(string nodeId, int col, int row);
+      public extern void PlaceAt(string nodeId, float x, float y, float width, float height);
+      public extern Dictionary<string, RectangleF> GetVirtualPositions();
+      public extern void LayoutAsGrid(IList<string> nodeIds, float targetAspectRatio = 1.5f);
+      public extern Dictionary<string, PointF> TransformToViewport(RectangleF viewport, float padding = 20f);
+      public extern Dictionary<string, RectangleF> TransformToViewportRects(RectangleF viewport, float padding = 20f);
+    }
+    protected static extern Dictionary<string, SizeF> MeasureNodeSizes(Graphics g, Font font, IEnumerable<(string Id, string Label, float IconSize)> nodes, float margin = 15f);
+    protected static extern Dictionary<string, PointF> CalculateHierarchicalLayout<T>(IList<T> roots, Func<T, string> getId, Func<T, IEnumerable<T>> getChildren, float nodeWidth, float nodeHeight, float horizontalSpacing, float verticalSpacing, RectangleF plotArea);
+    protected static extern void MinimizeEdgeCrossings<T>(IList<T> items, Func<T, string> getId, Func<T, IEnumerable<string>> getConnectedIds, Dictionary<string, PointF> positions);
+    protected static extern void MinimizeEdgeCrossingsForGrid<T>(IList<T> items, Func<T, string> getId, Func<T, IEnumerable<string>> getConnectedIds, Dictionary<string, RectangleF> positions, int iterations = 2);
+    protected static extern float AdjustRectangleLayoutToFit(Dictionary<string, RectangleF> positions, RectangleF plotArea, float padding = 20f);
+  }
+  public class DiagramRenderContext {
+    public extern Graphics Graphics { get; set; }
+    public extern DiagramControl Diagram { get; set; }
+    public extern RectangleF TotalBounds { get; set; }
+    public extern RectangleF PlotArea { get; set; }
+    public extern Dictionary<object, RectangleF> HitTestRects { get; }
+    public extern string HighlightedNodeId { get; set; }
+    public extern DiagramEdge HighlightedEdge { get; set; }
+    public extern double AnimationProgress { get; set; }
+    public extern void RegisterHitTestRect(object element, RectangleF rect);
+  }
+  public class DiagramHitTestResult {
+    public extern DiagramNode Node { get; set; }
+    public extern DiagramEdge Edge { get; set; }
+    public extern DiagramSankeyLink SankeyLink { get; set; }
+    public extern DiagramHierarchyNode HierarchyNode { get; set; }
+    public extern DiagramHitTestElement ElementType { get; set; }
+    public extern object AdditionalInfo { get; set; }
+  }
+  public enum DiagramHitTestElement { None, Node, Edge, Link, Legend, Title, PlotArea }
+  public class DiagramLegendItem {
+    public extern string Text { get; set; }
+    public extern Color Color { get; set; }
+    public extern bool Visible { get; set; }
+    public extern object Tag { get; set; }
+  }
+}
+
+namespace System.Windows.Forms.Charting.Diagrams.Renderers {
+  using System.Collections.Generic;
+  using System.ComponentModel;
+  using System.Drawing.Drawing2D;
+  using System.Drawing.Imaging;
+  using System.Drawing;
+  using System.Linq;
+  using System;
+  public abstract class C4DiagramRendererBase : DiagramRenderer {
+    protected extern void DrawC4Person(Graphics g, DiagramRenderContext context, RectangleF rect, string name, string description, Color color);
+    protected extern void DrawC4Container(Graphics g, DiagramRenderContext context, RectangleF rect, string name, string technology, string description, Color color);
+    protected extern void DrawC4SystemBoundary(Graphics g, DiagramRenderContext context, RectangleF rect, string name);
+    protected extern void DrawC4Relationship(Graphics g, PointF from, PointF to, string label, string technology, Font font);
+  }
+  public class C4ContextDiagramRenderer : C4DiagramRendererBase {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class C4ContainerDiagramRenderer : C4DiagramRendererBase {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class C4ComponentDiagramRenderer : C4DiagramRendererBase {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class C4DeploymentDiagramRenderer : C4DiagramRendererBase {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class GitgraphDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class RequirementDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class VennDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class MatrixDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class SWOTDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class JourneyMapDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class BPMNDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class KanbanDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class EntityRelationshipDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class DataFlowDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class SankeyDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float NodeWidth { get; set; }
+    public extern float NodePadding { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class ChordDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float GroupGap { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class ArcDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class NetworkDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float MinNodeSize { get; set; }
+    public extern float MaxNodeSize { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class TreeDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern TreeOrientation Orientation { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class DendrogramDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class CirclePackingDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class FlowChartDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class OrgChartDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float NodeWidth { get; set; }
+    public extern float NodeHeight { get; set; }
+    public extern float LevelSpacing { get; set; }
+    public extern float SiblingSpacing { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class MindMapDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float MinRadius { get; set; }
+    public extern float RadiusIncrement { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class WBSDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float NodeWidth { get; set; }
+    public extern float NodeHeight { get; set; }
+    public extern float VerticalSpacing { get; set; }
+    public extern float HorizontalSpacing { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class FishboneDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float BoneAngle { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class DecisionTreeDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float DecisionSize { get; set; }
+    public extern float OutcomeWidth { get; set; }
+    public extern float OutcomeHeight { get; set; }
+    public extern float VerticalSpacing { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class BlockDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class RackDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class NetworkTopologyDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern NetworkLayout Layout { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class PacketDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class ByteFieldDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class WaveformDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class ClassDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float ClassWidth { get; set; }
+    public extern float HeaderHeight { get; set; }
+    public extern float MemberLineHeight { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class SequenceDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float HeaderHeight { get; set; }
+    public extern float LifelineSpacing { get; set; }
+    public extern float MessageSpacing { get; set; }
+    public extern float ActivationWidth { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class StateDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float StateWidth { get; set; }
+    public extern float StateHeight { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class UseCaseDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float UseCaseWidth { get; set; }
+    public extern float UseCaseHeight { get; set; }
+    public extern float ActorSize { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class ActivityDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float ActivityWidth { get; set; }
+    public extern float ActivityHeight { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class ComponentDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float ComponentWidth { get; set; }
+    public extern float ComponentHeight { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class DeploymentDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float NodeWidth { get; set; }
+    public extern float NodeHeight { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class ObjectDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class PackageDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float PackageWidth { get; set; }
+    public extern float PackageHeight { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class CommunicationDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class TimingDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public extern float RowHeight { get; set; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+  public class InteractionOverviewDiagramRenderer : DiagramRenderer {
+    public override extern DiagramType DiagramType { get; }
+    public override extern void Render(DiagramRenderContext context);
+  }
+}
+
+namespace System.Windows.Forms.Charting.Renderers {
+  using System.Collections.Generic;
+  using System.ComponentModel;
+  using System.Drawing.Drawing2D;
+  using System.Drawing.Imaging;
+  using System.Drawing;
+  using System.Linq;
+  using System;
+  public class AreaChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class StackedAreaRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public extern StackedAreaRenderer(bool percentage = false);
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class StepAreaRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class RangeAreaRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class StreamGraphRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class SparklineRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class BumpAreaRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class BarcodeChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class BarChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern ChartOrientation DefaultOrientation { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class ColumnChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class GroupedBarRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern ChartOrientation DefaultOrientation { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class GroupedColumnRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class StackedBarRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern ChartOrientation DefaultOrientation { get; }
+    public extern StackedBarRenderer(bool percentage = false);
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class StackedColumnRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public extern StackedColumnRenderer(bool percentage = false);
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class LollipopChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class DotPlotRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern ChartOrientation DefaultOrientation { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class DivergingStackedBarRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class DumbbellChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern ChartOrientation DefaultOrientation { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class HistogramRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class BoxPlotRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class ViolinPlotRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class DensityPlotRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class StripPlotRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class BeeswarmRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class RidgelineRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class CumulativeRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class PopulationPyramidRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class RadialHistogramRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class JitterPlotRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class HorizonChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class OneDimensionalHeatmapRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class CandlestickRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public extern Color BullishColor { get; set; }
+    public extern Color BearishColor { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class OHLCRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public extern Color BullishColor { get; set; }
+    public extern Color BearishColor { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class WaterfallChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public extern Color PositiveColor { get; set; }
+    public extern Color NegativeColor { get; set; }
+    public extern Color TotalColor { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class KagiChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public extern Color YangColor { get; set; }
+    public extern Color YinColor { get; set; }
+    public extern double ReversalAmount { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class RenkoChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public extern Color BullishColor { get; set; }
+    public extern Color BearishColor { get; set; }
+    public extern double BrickSize { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class PointFigureRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public extern Color XColor { get; set; }
+    public extern Color OColor { get; set; }
+    public extern double BoxSize { get; set; }
+    public extern int ReversalBoxes { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class ChoroplethRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class GeographicHeatmapRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class TileMapRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class BubbleMapRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class ConnectionMapRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class DotMapRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class LineChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+    public override extern ChartHitTestResult HitTest(ChartRenderContext context, PointF point);
+  }
+  public class SplineChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class StepChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class PieChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public override extern void Render(ChartRenderContext context);
+    public override extern IList<LegendItem> GetLegendItems(AdvancedChart chart);
+  }
+  public class DonutChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public extern DonutChartRenderer(float holeRatio = 0.5f);
+    public override extern void Render(ChartRenderContext context);
+    public override extern IList<LegendItem> GetLegendItems(AdvancedChart chart);
+  }
+  public class NestedDonutRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class SemiCircleDonutRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class RadarChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class PolarAreaRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class BulletChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public override extern ChartOrientation DefaultOrientation { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class NightingaleChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class RangePlotRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class SmallMultiplesRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class SlopeChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class BumpChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class ParallelCoordinatesRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class RadialBarRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class OrderedBarRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern ChartOrientation DefaultOrientation { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class TableHeatmapRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public extern Color LowColor { get; set; }
+    public extern Color HighColor { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class TableChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class ScatterChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+    public override extern ChartHitTestResult HitTest(ChartRenderContext context, PointF point);
+  }
+  public class BubbleChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class ConnectedScatterRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class CategoricalScatterRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class CorrelogramRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class ScatterMatrixRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class HexbinRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class ContourPlotRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class QuadrantChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class MatrixChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class FunnelChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public extern float NeckWidth { get; set; }
+    public extern float NeckHeight { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class PyramidChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class GaugeChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public extern float StartAngle { get; set; }
+    public extern float SweepAngle { get; set; }
+    public extern float ArcThickness { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class TreemapRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public extern int Padding { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class SunburstRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class HeatmapRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public extern Color LowColor { get; set; }
+    public extern Color HighColor { get; set; }
+    public extern int CellPadding { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class WordCloudRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public extern float MinFontSize { get; set; }
+    public extern float MaxFontSize { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class VennDiagramRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class IconArrayRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public extern int IconsPerRow { get; set; }
+    public extern int TotalIcons { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class WaffleChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern bool SupportsMultipleSeries { get; }
+    public extern int GridSize { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class IcicleChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class MosaicChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class ParliamentChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class UnitChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public extern int UnitsPerRow { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class PictogramRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public extern int IconsPerRow { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class CircularTreemapRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class ConvexTreemapRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class CircularGaugeRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class EulerDiagramRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class GanttChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public override extern ChartOrientation DefaultOrientation { get; }
+    public extern Color CompletedColor { get; set; }
+    public extern Color RemainingColor { get; set; }
+    public extern bool ShowDependencies { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class CalendarHeatmapRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public extern Color LowColor { get; set; }
+    public extern Color HighColor { get; set; }
+    public extern int ColorSteps { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class TimelineChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public extern Color AxisColor { get; set; }
+    public extern bool AlternatePosition { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public class SeasonalChartRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    protected override extern LegendSymbolType _GetSymbolType();
+    public extern SeasonalPeriod Period { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+  public enum SeasonalPeriod { Monthly, Quarterly, Weekly, Daily }
+  public class SpiralPlotRenderer : ChartRenderer {
+    public override extern AdvancedChartType ChartType { get; }
+    public override extern bool UsesAxes { get; }
+    public extern int Turns { get; set; }
+    public override extern void Render(ChartRenderContext context);
+  }
+}

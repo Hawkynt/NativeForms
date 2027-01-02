@@ -26,6 +26,7 @@ public sealed class ChartShapes {
     public Color Color;
     public Rectangle Box;
     public ContentAlignment Alignment;
+    public int Angle;
   }
 
   /// <summary>The longest arc one polygon edge spans, in degrees.</summary>
@@ -231,6 +232,14 @@ public sealed class ChartShapes {
     _labels[_labelCount++] = new() { Text = text, Font = font, Color = color, Box = box, Alignment = alignment };
   }
 
+  /// <summary>Adds a text turned by <paramref name="angle"/> degrees clockwise about the middle of the box around it.</summary>
+  internal void TurnedText(string text, Font font, Color color, Rectangle box, int angle) {
+    var before = _labelCount;
+    this.Text(text, font, color, box);
+    if (_labelCount > before)
+      _labels[before].Angle = angle;
+  }
+
   private void Add(in Shape shape) {
     Grow(ref _shapes, _shapeCount + 1);
     ref var added = ref _shapes[_shapeCount++];
@@ -260,10 +269,13 @@ public sealed class ChartShapes {
 
   internal void Draw(ChartRenderContext context, IGraphics graphics) {
     var chart = context.Chart!;
-    var series = context.Series;
+    var series = context.GroupSeries;
     var selection = context.Theme.SelectionBackground;
     for (var i = 0; i < _shapeCount; ++i) {
       ref readonly var shape = ref _shapes[i];
+      if (!context.Draws(shape.Series))
+        continue;
+
       var owner = shape.Series >= 0 ? series[shape.Series] : null;
       var hovered = owner is not null && (shape.Point >= 0 && chart.IsHovered(owner, shape.Point) || chart.IsHighlighted(owner));
       var selected = owner is not null && shape.Point >= 0 && chart.IsSelected(owner.Points.Items[shape.Point]);
@@ -317,9 +329,15 @@ public sealed class ChartShapes {
         graphics.PopClip();
     }
 
+    if (!context.Draws(-1))
+      return;
+
     for (var i = 0; i < _labelCount; ++i) {
       ref readonly var label = ref _labels[i];
-      graphics.DrawText(label.Text, label.Font, label.Color, label.Box, label.Alignment, TextTrimming.Ellipsis);
+      if (label.Angle != 0)
+        Chart.PaintTurned(graphics, label.Text, label.Font, label.Color, label.Box, label.Angle);
+      else
+        graphics.DrawText(label.Text, label.Font, label.Color, label.Box, label.Alignment, TextTrimming.Ellipsis);
     }
   }
 
@@ -333,10 +351,10 @@ public sealed class ChartShapes {
   }
 
   /// <summary>The topmost shape of a point under <paramref name="location"/>.</summary>
-  internal bool HitTest(Point location, int slack, out int series, out int point) {
+  internal bool HitTest(ChartRenderContext context, Point location, int slack, out int series, out int point) {
     for (var i = _shapeCount - 1; i >= 0; --i) {
       ref readonly var shape = ref _shapes[i];
-      if (shape.Series < 0 || shape.Point < 0)
+      if (shape.Series < 0 || shape.Point < 0 || !context.Draws(shape.Series))
         continue;
 
       var box = shape.Box;

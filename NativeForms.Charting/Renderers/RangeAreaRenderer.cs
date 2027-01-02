@@ -4,16 +4,19 @@ namespace Hawkynt.NativeForms.Charting.Renderers;
 
 /// <summary>
 /// The band between the low (<c>YValues[0]</c>) and the high value (<c>YValues[1]</c>) of each point, with a line
-/// through an optional middle (<c>YValues[2]</c>) — <see cref="ChartType.RangeArea"/>.
+/// through an optional middle (<c>YValues[2]</c>) — <see cref="ChartType.RangeArea"/>, or <see cref="ChartType.SplineRange"/> with curves.
 /// </summary>
 public sealed class RangeAreaRenderer : ShapeRenderer {
   /// <summary>Straight edges.</summary>
-  public static RangeAreaRenderer RangeArea { get; } = new();
+  public static RangeAreaRenderer RangeArea { get; } = new(ChartType.RangeArea);
 
-  private RangeAreaRenderer() { }
+  /// <summary>Smooth curves through the values.</summary>
+  public static RangeAreaRenderer SplineRange { get; } = new(ChartType.SplineRange);
+
+  private RangeAreaRenderer(ChartType type) => this.ChartType = type;
 
   /// <inheritdoc/>
-  public override ChartType ChartType => ChartType.RangeArea;
+  public override ChartType ChartType { get; }
 
   /// <inheritdoc/>
   public override bool StartsFromZero => false;
@@ -51,19 +54,29 @@ public sealed class RangeAreaRenderer : ShapeRenderer {
           high[i - start] = context.ToPixel(x, points[i].Value(1, points[i].Y), series.YAxisType);
         }
 
-        Ribbon(shapes, high, (Point[])low.Clone(), false);
-        shapes.EndPolygon(s, -1, WithAlpha(color, 90));
-        foreach (var edge in (ReadOnlySpan<Point[]>)[low, high]) {
-          foreach (var at in edge)
-            shapes.Vertex(at);
-          shapes.EndLine(s, -1, color);
+        Point[] under = this.Edge(series, low), over = this.Edge(series, high);
+        Ribbon(shapes, over, (Point[])under.Clone(), false);
+        if (context.Scene is not null)
+          // A solid hides what is behind it, and has its edges.
+          shapes.EndPolygon(s, -1, color, series.BorderColor, line);
+        else {
+          shapes.EndPolygon(s, -1, series.OptionsOrDefault.SolidFill ? color : WithAlpha(color, 90));
+          foreach (var edge in (ReadOnlySpan<Point[]>)[under, over]) {
+            foreach (var at in edge)
+              shapes.Vertex(at);
+            shapes.EndLine(s, -1, color);
+          }
         }
 
+        var middles = new List<Point>();
         for (var i = start; i < end; ++i) {
           var middle = points[i].Value(2, double.NaN);
           if (double.IsFinite(middle))
-            shapes.Vertex(context.ToPixel(context.PlotX(series, i), middle, series.YAxisType));
+            middles.Add(context.ToPixel(context.PlotX(series, i), middle, series.YAxisType));
         }
+
+        foreach (var at in this.Edge(series, [.. middles]))
+          shapes.Vertex(at);
 
         shapes.EndLine(s, -1, color, line, series.Dash);
         for (var i = start; i < end; ++i) {
@@ -78,4 +91,10 @@ public sealed class RangeAreaRenderer : ShapeRenderer {
       }
     }
   }
+
+  /// <summary>Each range stands in a row of its own, as an area does.</summary>
+  internal override bool SharesDepth(ChartRenderContext context) => false;
+
+  private Point[] Edge(ChartSeries series, Point[] points)
+    => this.ChartType == ChartType.SplineRange ? LineRenderer.Smooth(points, series.OptionsOrDefault.LineTension) : points;
 }

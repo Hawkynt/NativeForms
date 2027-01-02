@@ -275,6 +275,13 @@ internal abstract partial class Win32ControlPeer : IControlPeer {
   }
 
   /// <inheritdoc/>
+  /// <remarks>No Win32 widget takes a whole theme, so the core sends the colours too (<see cref="SetColors"/>).</remarks>
+  public virtual bool SetTheme(ITheme? theme) => false;
+
+  /// <summary>Whether the theme is one the visual style does not draw: the application's own, not the desktop's.</summary>
+  private protected static bool IsForeign(ITheme? theme) => theme is not null && !ReferenceEquals(theme, Application.SystemTheme);
+
+  /// <inheritdoc/>
   public void SetCursor(Cursor cursor) => CursorValue = cursor;
 
   /// <summary>Whether an explicit background color is buffered (drives the erase path of windows).</summary>

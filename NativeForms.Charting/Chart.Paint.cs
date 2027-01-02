@@ -61,9 +61,9 @@ public partial class Chart {
 
   private void PaintTitles(IGraphics g, ITheme theme) {
     if (!_titleBounds.IsEmpty)
-      g.DrawText(this.Title, this.TitleFont, theme.ControlText, _titleBounds, ContentAlignment.MiddleCenter, TextTrimming.Ellipsis);
+      g.DrawText(this.Title, this.EffectiveTitleFont, this.TitleColor.IsEmpty ? theme.ControlText : this.TitleColor, _titleBounds, ContentAlignment.MiddleCenter, TextTrimming.Ellipsis);
     if (!_subtitleBounds.IsEmpty)
-      g.DrawText(this.Subtitle, this.Font, theme.DisabledText, _subtitleBounds, ContentAlignment.MiddleCenter, TextTrimming.Ellipsis);
+      g.DrawText(this.Subtitle, this.SubtitleFont ?? this.Font, this.SubtitleColor.IsEmpty ? theme.DisabledText : this.SubtitleColor, _subtitleBounds, ContentAlignment.MiddleCenter, TextTrimming.Ellipsis);
 
     if (_titles is null)
       return;
@@ -98,6 +98,11 @@ public partial class Chart {
     if (plot.IsEmpty)
       return;
 
+    if (context.Scene is { } scene) {
+      this.PaintScene(g, theme, area, scene);
+      return;
+    }
+
     this.PaintSurface(g, area, context.UsesAxes ? plot : context.Bounds, area.BackColor, default, 0);
     this.RaisePaint(this.PrePaint, g, area, plot);
 
@@ -105,13 +110,19 @@ public partial class Chart {
       this.PaintInterlaced(g, theme, context, area.XAxis);
       this.PaintInterlaced(g, theme, context, area.YAxis);
       this.PaintInterlaced(g, theme, context, area.Y2Axis);
+      if (area.SecondX is { } x2)
+        this.PaintInterlaced(g, theme, context, x2);
       PaintGrid(g, theme, context, area.XAxis);
       PaintGrid(g, theme, context, area.YAxis);
       if (area.Y2Axis.Layout.Shown && !area.YAxis.MajorGrid.Enabled)
         PaintGrid(g, theme, context, area.Y2Axis);
+      if (context.SplitsX && !area.XAxis.MajorGrid.Enabled)
+        PaintGrid(g, theme, context, area.X2Axis);
       this.PaintStrips(g, theme, context, area.XAxis);
       this.PaintStrips(g, theme, context, area.YAxis);
       this.PaintStrips(g, theme, context, area.Y2Axis);
+      if (area.SecondX is { } other)
+        this.PaintStrips(g, theme, context, other);
     }
 
     // Markers on the edge of the plot stay whole; data beyond a fixed axis range is cut off.
@@ -125,7 +136,8 @@ public partial class Chart {
       // Handlers draw outside the clip, as over the room above a bar.
       this.RaiseSeriesPaint(this.PrePaint, g, context, context.Groups[i]);
       g.PushClip(reach);
-      context.Use(i).Render(context, data);
+      var renderer = context.Use(i);
+      renderer.Render(context, renderer.AnimatesItself ? g : data);
       g.PopClip();
       this.RaiseSeriesPaint(this.PostPaint, g, context, context.Groups[i]);
     }
@@ -163,12 +175,12 @@ public partial class Chart {
 
   /// <summary>Draws the strip lines of an axis; without a surface it draws nothing and tells the one at a point.</summary>
   private ChartStripLine? PaintStrips(IGraphics? g, ITheme theme, ChartRenderContext context, ChartAxis axis, Point at = default) {
-    if (axis.Strips is not { Count: > 0 } strips || axis.AxisType == ChartAxisType.Secondary && !axis.Layout.Shown)
+    if (axis.Layout.Off || axis.Strips is not { Count: > 0 } strips || axis.AxisType == ChartAxisType.Secondary && !axis.Layout.Shown)
       return null;
 
     ChartStripLine? found = null;
 
-    var (min, max) = axis.IsXAxis ? (context.XMin, context.XMax) : axis.AxisType == ChartAxisType.Secondary ? (context.Y2Min, context.Y2Max) : (context.YMin, context.YMax);
+    var (min, max) = axis.IsXAxis ? (context.For(axis).XMin, context.XMax) : axis.AxisType == ChartAxisType.Secondary ? (context.Y2Min, context.Y2Max) : (context.YMin, context.YMax);
     g?.PushClip(context.PlotArea);
     foreach (var strip in strips.Items) {
       // Categories have no calendar.
@@ -222,7 +234,7 @@ public partial class Chart {
     to = Math.Min(to, (upright ? plot.Right : plot.Bottom) + 100);
     return upright ? new(from, plot.Top, to - from, plot.Height) : new(plot.Left, from, plot.Width, to - from);
 
-    int Pixel(double value) => axis.IsXAxis ? context.XToPixel(context.IsCategorical ? context.SlotOfValue(value) : value) : context.YToPixel(value, axis.AxisType);
+    int Pixel(double value) => axis.IsXAxis ? context.For(axis).XToPixel(context.IsCategorical ? context.SlotOfValue(value) : value) : context.YToPixel(value, axis.AxisType);
   }
 
   private void PaintStrip(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis, ChartStripLine strip, Rectangle band, double size) {
@@ -289,7 +301,7 @@ public partial class Chart {
   /// <summary>Draws the minor lines; without a surface it draws nothing and tells whether one is at a pixel.</summary>
   private bool PaintMinorGrid(IGraphics? g, ITheme theme, ChartRenderContext context, ChartAxis axis, Point at = default) {
     var layout = axis.Layout;
-    if (!layout.Shown && axis.IsXAxis)
+    if (layout.Off || !layout.Shown && axis.IsXAxis)
       return false;
 
     var plot = context.PlotArea;
@@ -309,7 +321,7 @@ public partial class Chart {
   private bool PaintMajorGrid(IGraphics? g, ITheme theme, ChartRenderContext context, ChartAxis axis, Point at = default) {
     var layout = axis.Layout;
     var major = axis.MajorGrid;
-    if (!major.Enabled || !layout.Shown && axis.IsXAxis)
+    if (!major.Enabled || layout.Off || !layout.Shown && axis.IsXAxis)
       return false;
 
     var plot = context.PlotArea;
@@ -332,7 +344,7 @@ public partial class Chart {
       return false;
     }
 
-    if (axis.IsXAxis && context.IsCategorical) {
+    if (axis.IsXAxis && context.For(axis).IsCategorical) {
       // Between the slots rather than through the bars.
       var step = major.Interval >= 1 ? (int)Math.Min(context.CategoryCount, Math.Round(major.Interval)) : 1;
       for (var slot = 0; slot <= context.CategoryCount; slot += step)
@@ -347,7 +359,7 @@ public partial class Chart {
     return false;
   }
 
-  private static int PixelOf(ChartRenderContext context, ChartAxis axis, double value) => axis.IsXAxis ? context.XToPixel(value) : context.YToPixel(value, axis.AxisType);
+  private static int PixelOf(ChartRenderContext context, ChartAxis axis, double value) => axis.IsXAxis ? context.For(axis).XToPixel(value) : context.YToPixel(value, axis.AxisType);
 
   /// <summary>The values between the major ones: a fifth of their distance, or a shorter unit of the calendar.</summary>
   private static TickWalk MinorWalk(ChartAxis axis, ChartIntervalElement minor) {
@@ -355,7 +367,7 @@ public partial class Chart {
     if (minor.HasOwnInterval)
       return ChartIntervals.Walk(axis, minor);
     if (!ChartIntervals.IsDate(layout.IntervalType))
-      return new(layout, layout.Interval / 5, ChartIntervalType.Number, 0, ChartIntervalType.Number);
+      return new(layout, layout.Interval / 5, ChartIntervalType.Number, ChartIntervals.Start(axis, null), ChartIntervalType.Number);
 
     var (size, type) = ChartIntervals.Automatic(layout.Min, layout.Min + (layout.Max - layout.Min) / 4, layout.ValueType == ChartValueType.Date);
     return new(layout, size, type, 0, type);
@@ -456,7 +468,11 @@ public partial class Chart {
       var alignment = layout.Edge switch {
         AxisEdge.Left => ContentAlignment.MiddleLeft,
         AxisEdge.Right => ContentAlignment.MiddleRight,
-        _ => ContentAlignment.MiddleCenter,
+        _ => axis.TitleAlignment switch {
+          ChartAlignment.Near => ContentAlignment.MiddleLeft,
+          ChartAlignment.Far => ContentAlignment.MiddleRight,
+          _ => ContentAlignment.MiddleCenter,
+        },
       };
       g.DrawText(axis.Title, axis.TitleFont ?? this.Font, axis.TitleColor.IsEmpty ? theme.ControlText : axis.TitleColor, layout.TitleBounds, alignment, TextTrimming.Ellipsis);
     }

@@ -11,6 +11,10 @@
     <TargetFramework />
     <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
     <TargetFrameworks Condition="'$(OS)' == 'Windows_NT' OR '$(NativeFormsTestNetFramework)' == 'true'">$(TargetFrameworks);net481</TargetFrameworks>
+    <!-- The Win32 fixtures work in real windows on the one desktop: runtimes side by side take the keyboard
+         focus from each other, so there they take turns. Elsewhere the suite opens no windows unless it is given
+         a display, and the job that gives it one sets this itself. -->
+    <TestTfmsInParallel Condition="'$(OS)' == 'Windows_NT' AND '$(TestTfmsInParallel)' == ''">false</TestTfmsInParallel>
     <!-- GtkNativeSizingTests writes GdkEvent fields through a pointer to inject real input. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
@@ -68,6 +72,8 @@
     <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
     <!-- The chart package: layout, geometry and paint output asserted on the recording graphics. -->
     <ProjectReference Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
+    <ProjectReference Include="..\NativeForms.Charting.WinForms\NativeForms.Charting.WinForms.csproj" />
+    <ProjectReference Include="..\NativeForms.Diagrams.WinForms\NativeForms.Diagrams.WinForms.csproj" />
     <ProjectReference Include="..\NativeForms.Diagrams\NativeForms.Diagrams.csproj" />
     <!-- The FastColoredTextBox port: the original's API and behaviour asserted on the headless backend. -->
     <ProjectReference Include="..\NativeForms.FastColoredTextBox\NativeForms.FastColoredTextBox.csproj" />

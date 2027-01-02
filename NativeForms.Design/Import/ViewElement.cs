@@ -4,7 +4,10 @@ using System.Text;
 namespace Hawkynt.NativeForms.Design;
 
 /// <summary>One grid row or column definition with its length, pixel bounds and optional shared-size group.</summary>
-internal readonly record struct XamlTrack(XamlGridLength Length, int MinimumSize = 0, int MaximumSize = 0, string? SharedSizeGroup = null);
+internal readonly record struct XamlTrack(XamlGridLength Length, int MinimumSize = 0, int MaximumSize = 0, string? SharedSizeGroup = null) {
+  /// <summary>The element that defines it, when it is one.</summary>
+  internal ViewElement? Definition { get; init; }
+}
 
 /// <summary>An element of a view as the conversion asks for it: of XAML, on the XAML model, or of a WebForms page.</summary>
 internal abstract class ViewElement(string kind, int line) {
@@ -19,6 +22,9 @@ internal abstract class ViewElement(string kind, int line) {
 
   /// <summary>The literal value of a member; <see langword="null"/> when it is not set or not a literal.</summary>
   internal abstract string? Get(string name);
+
+  /// <summary>Where it goes along an axis when neither it nor its style says so.</summary>
+  internal virtual string DefaultAlignment(bool horizontal) => "Stretch";
 
   /// <summary>The literal value of a member when <paramref name="accept"/> accepts it; leaves rejected values unread so they stay in the report.</summary>
   internal virtual string? GetIf(string name, Func<string, bool> accept) => this.Get(name) is { } value && accept(value) ? value : null;
@@ -44,6 +50,15 @@ internal abstract class ViewElement(string kind, int line) {
   /// <summary>The path of a member's binding, where it is one name.</summary>
   internal virtual string? Path(string name) => null;
 
+  /// <summary>The object a member has, an extension included, which counts as read; <see langword="null"/> when it has none <paramref name="accept"/> takes.</summary>
+  internal virtual XamlObject? Node(string name, Func<XamlObject, bool>? accept = null) => null;
+
+  /// <summary>Its data context at design time.</summary>
+  internal virtual XamlObject? DesignContext => null;
+
+  /// <summary>Follows a reference to a resource from here.</summary>
+  internal virtual XamlValue? Follow(XamlValue value) => value;
+
   /// <summary>A length or a number.</summary>
   internal abstract int Number(string name, int fallback = 0);
 
@@ -55,6 +70,11 @@ internal abstract class ViewElement(string kind, int line) {
 
   /// <summary>The colour of a brush: a <see cref="System.Drawing.Color"/>, or the name of the theme's colour it follows; <see langword="null"/> when it is not set or no single colour.</summary>
   internal virtual object? Colour(string name) => null;
+
+  /// <summary>The named resources a member has its value from, the one it names first; <see langword="null"/> when it has it from none.</summary>
+  /// <param name="name">The member.</param>
+  /// <param name="text">The text it must have; <see langword="null"/> when that does not matter.</param>
+  internal virtual IReadOnlyList<XamlResource>? From(string name, string? text = null) => null;
 
   /// <summary>The heights of a grid's <c>Row</c>s or the widths of its <c>Column</c>s.</summary>
   internal virtual IReadOnlyList<XamlTrack> Tracks(string axis) => [];
@@ -100,6 +120,9 @@ internal sealed class XamlViewElement : ViewElement {
   /// <summary>The <see cref="XamlMember"/>s of the element and the <see cref="XamlSetter"/>s of its style that were asked for.</summary>
   private readonly HashSet<object> _read = new(ReferenceEqualityComparer.Instance);
   private readonly List<XamlObject> _formatted = [];
+
+  /// <summary>The members with a value from a named resource, and whether the view took the resource with it.</summary>
+  private readonly Dictionary<string, (XamlResource[] From, bool IsTaken)> _named = new(StringComparer.Ordinal);
   private readonly List<XamlViewElement> _tracks = [];
   private Dictionary<string, XamlViewElement[]>? _parts;
 
@@ -113,6 +136,10 @@ internal sealed class XamlViewElement : ViewElement {
     _style = resources.Style(node, document, _scope);
     this.Cell = (this.Number("Grid.Row"), this.Number("Grid.Column"), this.Number("Grid.RowSpan", 1), this.Number("Grid.ColumnSpan", 1));
   }
+
+  /// <remarks>Only WPF's own splitter starts at the right; the one of the Community Toolkit for WinUI stretches.</remarks>
+  internal override string DefaultAlignment(bool horizontal)
+    => horizontal && this.Kind == "GridSplitter" && _document.Dialect == XamlDialect.Wpf ? "Right" : base.DefaultAlignment(horizontal);
 
   private XamlMember? Find(string name) => name.IndexOf('.') is > 0 and var dot ? _node.Attached(name[..dot], name[(dot + 1)..]) : name switch {
     "Name" => _node.Directive(name) ?? _node[name],
@@ -131,6 +158,7 @@ internal sealed class XamlViewElement : ViewElement {
       // A value its type does not take, or a resource that is not there, has its report entry already.
       if (styled.Value is null)
         _read.Add(styled.Setter);
+      this.Remember(name, styled.Value, styled.From);
       return (styled.Value, styled.Text);
     }
 
@@ -141,11 +169,27 @@ internal sealed class XamlViewElement : ViewElement {
     if (member.Value is not { } written)
       return default;
 
-    var resolved = _resources.Resolve(written, _node, _document.Path, _scope);
+    var from = new List<XamlResource>();
+    var resolved = _resources.Resolve(written, _node, _document.Path, _scope, from);
     var value = resolved is null ? null : _document.Value(_node.Type, member.Name, member.Owner?.Name, member, resolved);
     if (value is null)
       _read.Add(member);
+    this.Remember(name, value, from);
     return (value, (resolved as XamlText)?.Text);
+  }
+
+  private void Remember(string name, object? value, IReadOnlyList<XamlResource> from) {
+    if (from.Count > 0 && value is not null and not XamlObject && !_named.ContainsKey(name) && from.Where(static r => ViewConstants.KeyOf(r) is not null).ToArray() is { Length: > 0 } named)
+      _named[name] = (named, false);
+  }
+
+  internal override IReadOnlyList<XamlResource>? From(string name, string? text = null) {
+    var written = this.Value(name).Text;
+    if (!_named.TryGetValue(name, out var known) || text is not null && text != written)
+      return null;
+
+    _named[name] = (known.From, true);
+    return known.From;
   }
 
   private T Read<T>(string name, T value) {
@@ -215,7 +259,7 @@ internal sealed class XamlViewElement : ViewElement {
       t.Value(measure).Value is XamlGridLength length ? t.Read(measure, length) : new(1, XamlGridUnit.Star),
       Math.Max(0, t.Number(minName)),
       Math.Max(0, t.Number(maxName)),
-      t.Get("SharedSizeGroup") is { Length: > 0 } group ? group : null)).ToArray());
+      t.Get("SharedSizeGroup") is { Length: > 0 } group ? group : null) { Definition = t }).ToArray());
   }
 
   internal override string? Caption(params ReadOnlySpan<string> names) {
@@ -321,6 +365,18 @@ internal sealed class XamlViewElement : ViewElement {
     return null;
   }
 
+  internal override XamlObject? Node(string name, Func<XamlObject, bool>? accept = null) {
+    if (this.Find(name) is not { Value: XamlObject node } member || accept?.Invoke(node) == false)
+      return null;
+
+    _read.Add(member);
+    return node;
+  }
+
+  internal override XamlObject? DesignContext => _node.Apart.Members.Find(static m => m.Name == "DataContext")?.Value as XamlObject;
+
+  internal override XamlValue? Follow(XamlValue value) => _resources.Resolve(value, _node, _document.Path, _scope);
+
   internal override string? Path(string name) {
     if (this.Find(name) is not { Value: XamlObject { Type.Name: "Binding", Form: XamlForm.Extension } binding } member || binding["Path"]?.Text is not { } path || !CodeNames.IsValid(path))
       return null;
@@ -363,6 +419,10 @@ internal sealed class XamlViewElement : ViewElement {
     foreach (var (name, setter) in _style?.Setters ?? new Dictionary<string, XamlSetter>())
       if (!_read.Contains(setter) && (name.IndexOf('.') is > 0 and var dot ? _node.Attached(name[..dot], name[(dot + 1)..]) : _node[name]) is null)
         setter.Missed.Add(this.Kind);
+
+    foreach (var (name, (from, isTaken)) in _named)
+      if (!isTaken && (this.Find(name) is { } set ? _read.Contains(set) : _style?.Setters.GetValueOrDefault(name) is { } setter && _read.Contains(setter)))
+        _resources.Constants?.WrittenOut(from[0], name, _document.Path, this.LineOf(name));
 
     foreach (var part in _formatted)
       view.Record(part.Position.Line, part.Type.Name, (part["Text"] ?? part.Content)?.Value is XamlObject { Form: XamlForm.Extension } expression

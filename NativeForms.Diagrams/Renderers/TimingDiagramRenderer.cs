@@ -12,7 +12,7 @@ public sealed class TimingDiagramRenderer : DiagramRenderer {
   internal static readonly TimingDiagramRenderer Default = new();
 
   /// <summary>The height of a row; rows move closer where they do not all fit.</summary>
-  public float RowHeight { get; init; } = 56;
+  public float RowHeight { get; set; } = 56;
 
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.TimingDiagram;

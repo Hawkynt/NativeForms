@@ -43,7 +43,7 @@ public partial class ChartAxis : ChartIntervalElement {
     if (this.Laid is not { Shown: true } || this.Parent is not ChartArea { Context: var context })
       return double.NaN;
 
-    return this.IsXAxis ? context.XToPixel(context.IsCategorical ? context.SlotOfValue(axisValue) : axisValue) : context.YToPixel(axisValue, this.AxisType);
+    return this.IsXAxis ? context.For(this).XToPixel(context.IsCategorical ? context.SlotOfValue(axisValue) : axisValue) : context.YToPixel(axisValue, this.AxisType);
   }
 
   /// <summary>Where a value is in percent of the chart, across at a level axis and down at an upright one.</summary>
@@ -63,7 +63,7 @@ public partial class ChartAxis : ChartIntervalElement {
     if (this.IsXAxis ? context.FirstCategoryOnTop && context.IsHorizontal : context.InvertsValues)
       position = 1 - position;
     var value = this.ValueOf(position, layout.Min, layout.Max);
-    return this.IsXAxis && context.IsCategorical ? context.ValueOfSlot(value) : value;
+    return this.IsXAxis && context.For(this).IsCategorical ? context.ValueOfSlot(value) : value;
   }
 
   /// <summary>Whether this is the category (X) axis.</summary>
@@ -511,11 +511,14 @@ public class ChartGrid : ChartIntervalElement {
 }
 
 /// <summary>How the labels of an axis look.</summary>
-public sealed class ChartLabelStyle : ChartIntervalElement {
+public class ChartLabelStyle : ChartIntervalElement {
   /// <summary>Labels at the values of the axis.</summary>
   public ChartLabelStyle() : base(ChartIntervalType.NotSet) { }
 
-  /// <summary>Whether labels less than half an interval from the ends of the axis are shown.</summary>
+  /// <summary>
+  /// Whether the labels at the ends of the axis are shown. Labels of numbers have ends only where the first stands at the
+  /// start of the axis; dates less than half an interval from an end count as one.
+  /// </summary>
   public bool IsEndLabelVisible {
     get => field;
     set => this.Set(ref field, value);
@@ -680,6 +683,9 @@ internal sealed class AxisLayout {
   /// <summary>Whether the labels are repeated otherwise than the axis, so that its lines and marks are not at the labels.</summary>
   public bool OwnLabels;
 
+  /// <summary>Whether the area has nothing to show and leaves the axis out with all that belongs to it.</summary>
+  public bool Off;
+
   /// <summary>Whether the labels are custom ones.</summary>
   public bool HasCustomLabels;
 
@@ -692,7 +698,7 @@ internal sealed class AxisLayout {
   public void Reset() {
     this.Count = this.Slots = 0;
     this.Segments = null;
-    this.Shown = this.Cut = this.OwnLabels = this.HasCustomLabels = this.Zoomed = false;
+    this.Shown = this.Off = this.Cut = this.OwnLabels = this.HasCustomLabels = this.Zoomed = false;
     this.IntervalType = ChartIntervalType.Number;
     this.ValueType = ChartValueType.Auto;
     this.Bounds = this.TitleBounds = Rectangle.Empty;

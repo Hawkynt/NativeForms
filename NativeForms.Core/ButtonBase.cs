@@ -562,6 +562,44 @@ public abstract class ButtonBase : OwnerDrawnControl {
     return images.GetImage(index, backend, images.SizeAt(backend.GetDpiScale()), this.Theme, ImageDrawState.Normal);
   }
 
+  // --- A platform widget that cannot take the theme ------------------------------------------------
+
+  /// <summary>
+  /// Paints the control's face onto its platform widget, for a backend whose widget cannot wear the application's theme
+  /// (#1208): the painted twin's, in the state the widget is in, over the background the widget has erased. It is not
+  /// <see cref="OwnerDrawnControl.OnPaint"/>, which a native widget never runs.
+  /// </summary>
+  /// <param name="e">The widget's surface.</param>
+  /// <param name="hovered">Whether the widget shows the pointer over it.</param>
+  /// <param name="pressed">Whether the widget is held down.</param>
+  /// <param name="focused">Whether the widget has the focus and shows it.</param>
+  internal void PaintWidgetFace(PaintEventArgs e, bool hovered, bool pressed, bool focused) {
+    var flags = _flags;
+    var theme = this.SwapTheme();
+    this.SetFlag(_Hovered, hovered);
+    this.SetFlag(_Pressed, pressed);
+    try {
+      this.PaintFace(e, focused);
+    } finally {
+      _flags = flags;
+      this.SwapTheme(theme);
+    }
+  }
+
+  /// <summary>Paints what is over the background: glyph, face and content, and the focus ring when <paramref name="focused"/>.</summary>
+  private protected virtual void PaintFace(PaintEventArgs e, bool focused) { }
+
+  /// <summary>The focus ring of a check or radio glyph: around the caption, in the part of the face it has.</summary>
+  private protected void PaintCaptionFocus(IGraphics g, Rectangle content) {
+    var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
+    if (caption.Length == 0)
+      return;
+
+    var align = this.IsRightToLeft ? RtlLayout.Mirror(this.TextAlign) : this.TextAlign;
+    var ring = Rectangle.Inflate(ContentLayout.Anchor(content, g.MeasureText(caption, this.Font), align), 1, 1);
+    GlyphRenderer.DrawFocusRing(g, this.Theme, Rectangle.Intersect(ring, new(0, 0, this.Width, this.Height)));
+  }
+
   // --- Pointer -----------------------------------------------------------------------------------
 
   /// <summary>Whether a press that started on the control is still down.</summary>

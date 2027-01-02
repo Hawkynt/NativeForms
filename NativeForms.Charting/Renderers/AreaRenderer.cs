@@ -4,13 +4,16 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms.Charting.Renderers;
 
 /// <summary>
-/// The region under the points filled: down to zero (<see cref="ChartType.Area"/>, <see cref="ChartType.StepArea"/>)
+/// The region under the points filled: down to zero (<see cref="ChartType.Area"/>, <see cref="ChartType.SplineArea"/>, <see cref="ChartType.StepArea"/>)
 /// or stacked on the series before (<see cref="ChartType.StackedArea"/>, and to 100 % with <see cref="ChartType.StackedArea100"/>).
 /// Stacked series add up point by point, by index.
 /// </summary>
 public sealed class AreaRenderer : ChartRenderer {
   /// <summary>Filled down to zero.</summary>
   public static AreaRenderer Area { get; } = new(ChartType.Area);
+
+  /// <summary>Filled down to zero under a smooth curve.</summary>
+  public static AreaRenderer SplineArea { get; } = new(ChartType.SplineArea);
 
   /// <summary>Filled down to zero, in steps.</summary>
   public static AreaRenderer StepArea { get; } = new(ChartType.StepArea);
@@ -27,6 +30,8 @@ public sealed class AreaRenderer : ChartRenderer {
   public override ChartType ChartType { get; }
 
   private bool IsStacked => this.ChartType is ChartType.StackedArea or ChartType.StackedArea100;
+
+  private bool IsCurved => this.ChartType == ChartType.SplineArea;
 
   private bool IsPercent => this.ChartType == ChartType.StackedArea100;
 
@@ -47,7 +52,7 @@ public sealed class AreaRenderer : ChartRenderer {
     if (!this.IsStacked) {
       foreach (var series in context.Series) {
         LineRenderer.LayoutPoints(context, series, this.ChartType == ChartType.StepArea);
-        FillDown(context, series);
+        FillDown(context, series, this.IsCurved);
       }
 
       return;
@@ -58,7 +63,7 @@ public sealed class AreaRenderer : ChartRenderer {
       var series = all[s];
       var geometry = series.Geometry;
       var points = series.Points.Items;
-      var fill = WithAlpha(series.EffectiveColor, Math.Min((int)series.EffectiveColor.A, 220));
+      var fill = Filled(series, series.EffectiveColor, 220);
       geometry.BeginRun();
       geometry.BeginFill(fill);
       var hit = context.Scale(6);
@@ -67,7 +72,7 @@ public sealed class AreaRenderer : ChartRenderer {
         var pixel = context.ToPixel(context.PlotX(series, i), above, series.YAxisType);
         geometry.AddPath(pixel);
         geometry.AddFill(pixel);
-        geometry.AddMarker(pixel, Rectangle.Empty, points[i].Color.IsEmpty ? series.EffectiveColor : points[i].Color, i);
+        geometry.AddMarker(pixel, Rectangle.Empty, series.ColorOf(i), i);
         geometry.AddHit(new(pixel.X - hit, pixel.Y - hit, hit * 2, hit * 2), i);
         var middle = context.ToPixel(context.PlotX(series, i), (below + above) / 2, series.YAxisType);
         if (Math.Abs(above - below) > 0)
@@ -82,11 +87,13 @@ public sealed class AreaRenderer : ChartRenderer {
     }
   }
 
+  internal override bool SharesDepth(ChartRenderContext context) => this.IsStacked;
+
   /// <summary>One fill polygon per path run, closed along the baseline.</summary>
-  private static void FillDown(ChartRenderContext context, ChartSeries series) {
+  private static void FillDown(ChartRenderContext context, ChartSeries series, bool curved) {
     var geometry = series.Geometry;
     var baseline = context.Baseline(series.YAxisType);
-    var fill = WithAlpha(series.EffectiveColor, Math.Min((int)series.EffectiveColor.A, 200));
+    var fill = Filled(series, series.EffectiveColor, 200);
     for (var r = 0; r < geometry.RunCount; ++r) {
       var run = geometry.Run(r);
       if (run.Length == 0)
@@ -94,7 +101,7 @@ public sealed class AreaRenderer : ChartRenderer {
 
       geometry.BeginFill(fill);
       geometry.AddFill(context.IsHorizontal ? new(baseline, run[0].Y) : new(run[0].X, baseline));
-      foreach (var pixel in run)
+      foreach (var pixel in curved ? LineRenderer.Smooth(run, series.OptionsOrDefault.LineTension) : run)
         geometry.AddFill(pixel);
       geometry.AddFill(context.IsHorizontal ? new(baseline, run[^1].Y) : new(run[^1].X, baseline));
     }
@@ -106,7 +113,9 @@ public sealed class AreaRenderer : ChartRenderer {
     ArgumentNullException.ThrowIfNull(graphics);
     foreach (var series in context.Series) {
       var geometry = series.Geometry;
-      var fill = WithAlpha(series.EffectiveColor, Math.Min((int)series.EffectiveColor.A, this.IsStacked ? 220 : 200));
+      // A solid hides what is behind it, and has its edges.
+      var deep = context.Scene is not null;
+      var fill = Filled(series, series.EffectiveColor, deep ? 255 : this.IsStacked ? 220 : 200);
       if (context.Chart!.IsHighlighted(series))
         fill = Lighten(fill, 0.25f);
 
@@ -114,9 +123,11 @@ public sealed class AreaRenderer : ChartRenderer {
         var polygon = geometry.FillRun(r);
         PointPainter.Shadow(graphics, context, polygon, series, true);
         PointPainter.Polygon(graphics, polygon, fill, series);
+        if (deep && !series.BorderColor.IsEmpty)
+          graphics.DrawPolygon(series.BorderColor, polygon, context.Scale(Math.Max(1, series.LineWidth)), series.Dash);
       }
 
-      if (series.OptionsOrDefault.ShowMarkerLines && !this.IsStacked) {
+      if (series.OptionsOrDefault.ShowMarkerLines && !this.IsStacked && !deep) {
         var baseline = context.Baseline(series.YAxisType);
         var ink = series.BorderColor.IsEmpty ? Darken(series.EffectiveColor, 0.4f) : series.BorderColor;
         for (var i = 0; i < geometry.MarkerCount; ++i) {
@@ -128,9 +139,10 @@ public sealed class AreaRenderer : ChartRenderer {
         }
       }
 
-      LineRenderer.DrawLines(context, graphics, series, series.BorderColor.IsEmpty ? series.EffectiveColor : series.BorderColor, false);
+      if (!deep)
+        LineRenderer.DrawLines(context, graphics, series, series.BorderColor.IsEmpty ? series.EffectiveColor : series.BorderColor, this.IsCurved);
       if (!this.IsStacked)
-        series.Look?.Empty?.Render(context, graphics, series, false, context.Baseline(series.YAxisType));
+        series.Look?.Empty?.Render(context, graphics, series, this.IsCurved, context.Baseline(series.YAxisType));
       DrawMarkers(context, graphics, series);
     }
   }

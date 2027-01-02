@@ -117,7 +117,7 @@ public abstract partial class TableLayoutStyle {
 }
 
 /// <summary>The sizing rule for one <see cref="TableLayoutPanel"/> column.</summary>
-public sealed partial class ColumnStyle : TableLayoutStyle {
+public partial class ColumnStyle : TableLayoutStyle {
   /// <summary>Creates an auto-sized column style.</summary>
   public ColumnStyle() : base(SizeType.AutoSize, 0) { }
 
@@ -135,7 +135,7 @@ public sealed partial class ColumnStyle : TableLayoutStyle {
 }
 
 /// <summary>The sizing rule for one <see cref="TableLayoutPanel"/> row.</summary>
-public sealed partial class RowStyle : TableLayoutStyle {
+public partial class RowStyle : TableLayoutStyle {
   /// <summary>Creates an auto-sized row style.</summary>
   public RowStyle() : base(SizeType.AutoSize, 0) { }
 

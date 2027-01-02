@@ -144,6 +144,9 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     // The children of a control and the pages of a tab control are collections of their own, not nested ones (#1175).
     if (relative is "Control.ControlCollection" or "TabControl.TabPageCollection")
       return Toolkit + "." + Simple(type);
+    // The lists of items, columns, groups and layout styles are generic ones in the toolkit (#1182).
+    if (ListTarget(relative) is { } list)
+      return list;
     // The removed DataGrid's hit-test parts are DataGridView's, its column styles the grid's columns and its cell the
     // compatibility package's (#762).
     if (relative == "DataGrid.HitTestType")
@@ -193,6 +196,21 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     var mappedType = mapping.FindType(type)?.Target ?? name;
     return mappedType.StartsWith(Toolkit + ".", StringComparison.Ordinal) ? mappedType : Toolkit + "." + mappedType;
   }
+
+  /// <summary>
+  /// The toolkit's generic list for a collection type of Windows Forms, the type of <c>ListView.Items</c> and
+  /// <c>Columns</c>, of the lists' <c>Items</c> and so on; <see langword="null"/> for any other type.
+  /// </summary>
+  private static string? ListTarget(string relative) => relative switch {
+    "ListView.ListViewItemCollection" => $"{Components}.ObservableList<global::{Toolkit}.ListViewItem>",
+    "ListView.ColumnHeaderCollection" => $"{Components}.ObservableList<global::{Toolkit}.ColumnHeader>",
+    "ListViewGroupCollection" => $"{Components}.ObservableList<global::{Toolkit}.ListViewGroup>",
+    "ListBox.ObjectCollection" or "ComboBox.ObjectCollection" or "CheckedListBox.ObjectCollection" or "DataGridViewComboBoxCell.ObjectCollection" => Components + ".ObservableList<object>",
+    "DomainUpDown.DomainUpDownItemCollection" => Components + ".ObservableList<string>",
+    "TableLayoutColumnStyleCollection" => $"{Toolkit}.TableLayoutStyleCollection<global::{Toolkit}.ColumnStyle>",
+    "TableLayoutRowStyleCollection" => $"{Toolkit}.TableLayoutStyleCollection<global::{Toolkit}.RowStyle>",
+    _ => null,
+  };
 
   /// <summary>
   /// The toolkit's accessible object for one WinForms nests in a control (#269): every control's own is the
@@ -283,6 +301,11 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       this.Record(node, node.Identifier.ValueText, $"Renamed to {renamedEvent}.");
       return IdentifierName(renamedEvent).WithTriviaFrom(node);
     }
+    // The cells of an item, from within a class derived from it: this.SubItems is translated where members are (#1175).
+    if (node.Identifier.ValueText == "SubItems" && model.GetSymbolInfo(node).Symbol is IPropertySymbol { ContainingType: { } item } && item.ToDisplayString() == Forms + ".ListViewItem") {
+      this.Record(node, "ListViewItem.SubItems", "Use Cells: the item's cells, its own text first, as WinForms' SubItems.");
+      return IdentifierName("Cells").WithTriviaFrom(node);
+    }
     var type = this.SourceType(node);
     if (type?.StartsWith("System.Drawing.", StringComparison.Ordinal) == true && Simple(type) is "Size" or "Point" or "SizeF" or "PointF" or "Rectangle" or "RectangleF" or "Color" or "SystemColors")
       _imports.Add("System.Drawing");
@@ -359,7 +382,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return ((MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(node)!).WithName(IdentifierName(renamed).WithTriviaFrom(node.Name));
       }
     }
-    return this.ChartingRename(node) ?? base.VisitMemberAccessExpression(node);
+    return this.ChartingFont(node) ?? this.ChartingColor(node) ?? this.ChartingRename(node) ?? base.VisitMemberAccessExpression(node);
   }
 
   public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) {
@@ -407,6 +430,12 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return synchronized;
     if (this.CellStyleMemberAssignment(node, visited) is { } copied)
       return copied;
+    if (this.ChartingAlignment(node, visited) is { } aligned)
+      return aligned;
+    if (this.IsFontReset(node) && visited.Left is MemberAccessExpressionSyntax or IdentifierNameSyntax) {
+      this.Record(node, "Font", "Use ResetFont, which takes the font of the parent again.");
+      return ParseExpression((visited.Left is MemberAccessExpressionSyntax reset ? reset.Expression.WithoutTrivia() + "." : "") + "ResetFont()").WithTriviaFrom(node);
+    }
     if (node.Kind() is SyntaxKind.AddAssignmentExpression or SyntaxKind.SubtractAssignmentExpression
         && node.Right is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var method] } handler
         && (model.GetTypeInfo(handler).Type?.TypeKind == TypeKind.Delegate || designer && handler.Type.ToString().EndsWith("EventHandler", StringComparison.Ordinal)))
@@ -447,6 +476,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return invoke;
     if (this.CreatedGraphics(node) is { } graphics)
       return graphics;
+    if (this.ChartingAdd(node) is { } added)
+      return added;
+    if (this.ChartingParse(node) is { } named)
+      return named;
     if (this.InPlaceImageEdit(node) is { } edited)
       return edited;
     if (this.GdiPlusConverter(node) is { } converter)
@@ -475,6 +508,11 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     if (method is "GetColumn" or "GetRow" && this.Owner(call.Expression) == "TableLayoutPanel") {
       this.Record(node, method, "Read the corresponding coordinate of GetCellPosition.");
       return ParseExpression($"{next.Expression}.GetCellPosition{visited.ArgumentList}.{method[3..]}").WithTriviaFrom(node);
+    }
+    if (method == "Add" && node.Parent is not ExpressionStatementSyntax && visited.ArgumentList.Arguments.Count == 1
+        && model.GetSymbolInfo(node).Symbol is IMethodSymbol { ReturnType.SpecialType: SpecialType.System_Int32 } adder && adder.ContainingType.ToDisplayString() == Forms + ".TreeNodeCollection") {
+      this.Record(node, "TreeNodeCollection.Add", "Returns the node; read its Index.");
+      return ParseExpression($"{visited.WithoutTrivia()}.Index").WithTriviaFrom(node);
     }
     if (method == "GetControlFromPosition" && this.Owner(call.Expression) == "TableLayoutPanel"
         && visited.ArgumentList.Arguments is [var x, var y]) {

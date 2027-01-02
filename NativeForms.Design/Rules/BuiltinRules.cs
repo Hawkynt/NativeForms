@@ -242,7 +242,7 @@ internal static class BuiltinRules {
 
     public override IEnumerable<DesignFinding> Check(DesignComponent component, DesignRuleContext context) {
       if (DesignRuleContext.ValueOf(component, "Interval") is not { } value
-          || !int.TryParse(value.Code, NumberStyles.Integer, CultureInfo.InvariantCulture, out var interval)
+          || !int.TryParse(value.Plain.Code, NumberStyles.Integer, CultureInfo.InvariantCulture, out var interval)
           || interval >= Minimum)
         yield break;
 

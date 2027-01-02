@@ -1,7 +1,7 @@
 namespace Hawkynt.NativeForms;
 
 /// <summary>Carries the affected node to a <see cref="TreeView"/>/<see cref="TreeListView"/> After* event handler.</summary>
-public sealed class TreeViewEventArgs(TreeNode node, TreeViewAction action) : EventArgs {
+public class TreeViewEventArgs(TreeNode node, TreeViewAction action) : EventArgs {
   /// <summary>Creates the arguments of an event code caused.</summary>
   public TreeViewEventArgs(TreeNode node) : this(node, TreeViewAction.Unknown) { }
 
@@ -16,7 +16,7 @@ public sealed class TreeViewEventArgs(TreeNode node, TreeViewAction action) : Ev
 /// Carries the affected node to a cancelable <see cref="TreeView"/>/<see cref="TreeListView"/>
 /// Before* event handler; setting <see cref="Cancel"/> vetoes the pending state change.
 /// </summary>
-public sealed class TreeViewCancelEventArgs(TreeNode node, bool cancel, TreeViewAction action) : EventArgs {
+public class TreeViewCancelEventArgs(TreeNode node, bool cancel, TreeViewAction action) : EventArgs {
   /// <summary>Creates the arguments of an event code caused, not yet cancelled.</summary>
   public TreeViewCancelEventArgs(TreeNode node) : this(node, false, TreeViewAction.Unknown) { }
 
@@ -33,7 +33,7 @@ public sealed class TreeViewCancelEventArgs(TreeNode node, bool cancel, TreeView
 /// <summary>Carries a node label edit to a <see cref="TreeView"/> Before/After label-edit handler; a
 /// <see cref="CancelEdit"/> handler vetoes the edit (before) or the commit (after). <see cref="Label"/>
 /// is the proposed text, or <see langword="null"/> when the edit was cancelled.</summary>
-public sealed class NodeLabelEditEventArgs(TreeNode node, string? label) : EventArgs {
+public class NodeLabelEditEventArgs(TreeNode node, string? label) : EventArgs {
   /// <summary>Creates the arguments of an edit without a proposed label.</summary>
   public NodeLabelEditEventArgs(TreeNode node) : this(node, null) { }
 
@@ -51,7 +51,7 @@ public sealed class NodeLabelEditEventArgs(TreeNode node, string? label) : Event
 /// A click on a node's row, with the button and where; see <see cref="TreeView.NodeMouseClick"/> and
 /// <see cref="TreeView.NodeMouseDoubleClick"/>. Right and middle clicks are reported as well.
 /// </summary>
-public sealed class TreeNodeMouseClickEventArgs(TreeNode node, MouseButtons button, int clicks, int x, int y) : EventArgs {
+public class TreeNodeMouseClickEventArgs(TreeNode node, MouseButtons button, int clicks, int x, int y) : EventArgs {
   /// <summary>The node that was clicked.</summary>
   public TreeNode Node { get; } = node;
 
@@ -75,7 +75,7 @@ public sealed class TreeNodeMouseClickEventArgs(TreeNode node, MouseButtons butt
 }
 
 /// <summary>The pointer rested on a node; see <see cref="TreeView.NodeMouseHover"/>.</summary>
-public sealed class TreeNodeMouseHoverEventArgs(TreeNode node) : EventArgs {
+public class TreeNodeMouseHoverEventArgs(TreeNode node) : EventArgs {
   /// <summary>The node under the pointer.</summary>
   public TreeNode Node { get; } = node;
 }

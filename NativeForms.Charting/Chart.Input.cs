@@ -25,7 +25,19 @@ public partial class Chart {
   public event EventHandler<ChartLegendItemEventArgs>? LegendItemClicked;
 
   /// <summary>Raised when <see cref="SelectedPoints"/> changed.</summary>
-  public event EventHandler? SelectionChanged;
+  public event EventHandler<ChartSelectionEventArgs>? SelectionChanged;
+
+  /// <summary>Raises <see cref="DataPointClicked"/>.</summary>
+  protected virtual void OnDataPointClicked(ChartPointEventArgs e) => this.DataPointClicked?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="DataPointHovered"/>.</summary>
+  protected virtual void OnDataPointHovered(ChartPointEventArgs e) => this.DataPointHovered?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="SelectionChanged"/>.</summary>
+  protected virtual void OnSelectionChanged(ChartSelectionEventArgs e) => this.SelectionChanged?.Invoke(this, e);
+
+  /// <summary>Raises the <c>ZoomChanged</c> event of <c>FrameworkEvents</c>; the zoom is part of the package <c>Hawkynt.NativeForms.Charting.WinForms</c>.</summary>
+  protected internal virtual void OnZoomChanged(ChartZoomEventArgs e) => this.Companion?.RaiseZoomChanged(e);
 
   /// <summary>The selected points, in no particular order.</summary>
   public IReadOnlyCollection<ChartPoint> SelectedPoints => (IReadOnlyCollection<ChartPoint>?)_selected ?? [];
@@ -40,7 +52,7 @@ public partial class Chart {
 
     _selected.Clear();
     this.Invalidate();
-    this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+    this.OnSelectionChanged(new([.. this.SelectedPoints]));
   }
 
   /// <summary>Selects or unselects a point.</summary>
@@ -51,7 +63,7 @@ public partial class Chart {
       return;
 
     this.Invalidate();
-    this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+    this.OnSelectionChanged(new([.. this.SelectedPoints]));
   }
 
   /// <summary>Whether a point is selected.</summary>
@@ -87,7 +99,7 @@ public partial class Chart {
       return new() {
         ElementType = ChartHitTestElement.LegendItem,
         Series = item.Series,
-        SeriesIndex = item.Series is { } s ? this.Series.IndexOf(s) : -1,
+        SeriesIndex = item.Series is { } s ? this.IndexOf(s) : -1,
         PointIndex = item.PointIndex,
         DataPoint = item.Series is { } owner && item.PointIndex >= 0 ? owner.Points[item.PointIndex] : null,
         Object = item,
@@ -110,24 +122,20 @@ public partial class Chart {
       if (this.BarAt(location) is { } bar)
         return new() { ElementType = ChartHitTestElement.ScrollBarThumbTracker + (int)bar.PartAt(location), ChartArea = area, Axis = bar.Axis, Object = bar };
 
+      if (context.Scene is { } scene) {
+        if (this.HitScene(area, scene, location) is { } deep)
+          return deep;
+        continue;
+      }
+
       for (var g = context.GroupCount - 1; g >= 0 && (!context.IsZoomed || context.PlotArea.Contains(location)); --g)
         if (context.Use(g).HitTest(context, location) is { } hit)
           return hit;
 
       for (var g = 0; g < context.GroupCount; ++g)
-        foreach (var series in context.Groups[g].Series) {
-          var geometry = series.Geometry;
-          for (var i = 0; i < geometry.LabelCount; ++i)
-            if (geometry.LabelBounds[i].Contains(location))
-              return new() {
-                ElementType = ChartHitTestElement.DataPointLabel,
-                Series = series,
-                SeriesIndex = this.Series.IndexOf(series),
-                PointIndex = geometry.LabelPoints[i],
-                DataPoint = series.Points[geometry.LabelPoints[i]],
-                ChartArea = area,
-              };
-        }
+        foreach (var series in context.Groups[g].Series)
+          if (this.LabelAt(area, series, location) is { } label)
+            return label;
 
       if (context.UsesAxes)
         foreach (var axis in (ReadOnlySpan<ChartAxis?>)[area.XAxis, area.YAxis, area.Y2Axis, area.SecondX])
@@ -145,17 +153,20 @@ public partial class Chart {
 
   /// <summary>The grid line or, below it, the strip line at a point of the plot, or <see langword="null"/>.</summary>
   private ChartHitTestResult? HitLines(ChartArea area, ChartRenderContext context, Point location) {
-    ReadOnlySpan<ChartAxis> axes = [area.XAxis, area.YAxis, area.Y2Axis];
+    ReadOnlySpan<ChartAxis?> axes = [area.XAxis, area.YAxis, area.Y2Axis, area.SecondX];
     foreach (var axis in axes)
-      if (axis.AxisType == ChartAxisType.Primary || axis.Layout.Shown)
+      if (axis is not null && (axis.AxisType == ChartAxisType.Primary || axis.Layout.Shown))
         if ((this.PaintMajorGrid(null, this.Theme, context, axis, location) ? axis.MajorGrid : this.PaintMinorGrid(null, this.Theme, context, axis, location) ? axis.MinorGrid : null) is { } grid)
           return new() { ElementType = ChartHitTestElement.Gridlines, Axis = axis, ChartArea = area, Object = grid };
 
     foreach (var axis in axes)
-      if (this.PaintStrips(null, this.Theme, context, axis, location) is { } strip)
+      if (axis is not null && this.PaintStrips(null, this.Theme, context, axis, location) is { } strip)
         return new() { ElementType = ChartHitTestElement.StripLines, Axis = axis, ChartArea = area, Object = strip };
     return null;
   }
+
+  /// <summary>The category axis a series runs along.</summary>
+  internal ChartAxis XAxisOf(ChartSeries series) => this.AreaOf(series) is var area && series.XAxisType == ChartAxisType.Secondary ? area.X2Axis : area.XAxis;
 
   /// <summary>What lies at a point of the chart.</summary>
   public ChartHitTestResult HitTest(Point location) => this.HitTest(location.X, location.Y);
@@ -176,10 +187,13 @@ public partial class Chart {
       ChartCustomLabel { ToolTip.Length: > 0 } custom => custom,
       ChartTitle { ToolTip.Length: > 0 } title => title,
       ChartAnnotation { ToolTip.Length: > 0 } annotation => annotation,
-      LegendItem item when item.TipAt(_pointer).Length > 0 => item,
+      LegendItem item when this.TipOf(item).Length > 0 => item,
+      _ when hit is { Axis: { ToolTip.Length: > 0 } axis, ElementType: ChartHitTestElement.Axis or ChartHitTestElement.AxisLabel or ChartHitTestElement.AxisTitle or ChartHitTestElement.TickMarks } => axis,
       _ => (ChartElement?)null,
     };
-    var changed = !ReferenceEquals(series, _hotSeries) || point != _hotPoint || !ReferenceEquals(label, _hotLabel);
+    var onLabel = hit.ElementType == ChartHitTestElement.DataPointLabel;
+    var changed = !ReferenceEquals(series, _hotSeries) || point != _hotPoint || !ReferenceEquals(label, _hotLabel) || onLabel != _hotOnLabel;
+    _hotOnLabel = onLabel;
     _hotLabel = label;
     var legendChanged = !ReferenceEquals(legendItem, _hotLegendItem);
     _hotSeries = series;
@@ -194,7 +208,7 @@ public partial class Chart {
       return;
 
     if (series is not null)
-      this.DataPointHovered?.Invoke(this, new(series, hit.SeriesIndex, point, _pointer, MouseButtons.None));
+      this.OnDataPointHovered(new(series, hit.SeriesIndex, point, _pointer, MouseButtons.None));
 
     if (!this.EnableTooltips || this.GetToolTipText is not null)
       return;
@@ -260,7 +274,7 @@ public partial class Chart {
         this.ToggleLegendItem(item);
         return;
       case ChartHitTestElement.DataPoint or ChartHitTestElement.DataPointLabel when hit.Series is { } series:
-        this.DataPointClicked?.Invoke(this, new(series, hit.SeriesIndex, hit.PointIndex, new(e.X, e.Y), e.Button));
+        this.OnDataPointClicked(new(series, hit.SeriesIndex, hit.PointIndex, new(e.X, e.Y), e.Button));
         if (e.Button == MouseButtons.Left)
           this.Select(series, hit.PointIndex, (e.Modifiers & KeyModifiers.Control) != 0);
         return;
@@ -316,7 +330,7 @@ public partial class Chart {
     }
 
     this.Invalidate();
-    this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+    this.OnSelectionChanged(new([.. this.SelectedPoints]));
   }
 
   /// <summary>The tip of the hovered point: its own, its series', or "series: x, y".</summary>
@@ -332,14 +346,32 @@ public partial class Chart {
       case ChartAnnotation annotation:
         return annotation.ToolTip;
       case LegendItem item:
-        return item.TipAt(_pointer);
+        return this.TipOf(item);
+      case ChartAxis axis:
+        return axis.ToolTip;
     }
 
     if (_hotSeries is not { } series || _hotPoint < 0 || _hotPoint >= series.Points.Count)
       return null;
 
+    if (_hotOnLabel && series.Points[_hotPoint].LabelToolTip is { Length: > 0 } tip)
+      return this.Expand(tip, series, _hotPoint, double.NaN);
+
     return this.ToolTipText(series, _hotPoint);
   }
+
+  /// <summary>The tip of a legend item at the pointer: its cell's, its own, or that of the point or the series it stands for.</summary>
+  private string TipOf(LegendItem item) {
+    if (item.TipAt(_pointer) is { Length: > 0 } own)
+      return own;
+    if (item.Series is not { } series)
+      return string.Empty;
+
+    var tip = item.PointIndex >= 0 && item.PointIndex < series.Points.Count ? series.Points[item.PointIndex].LegendToolTip : series.LegendToolTip;
+    return tip.Length == 0 || series.Points.Count == 0 ? tip : this.Expand(tip, series, Math.Max(0, item.PointIndex), double.NaN);
+  }
+
+  private bool _hotOnLabel;
 
   /// <summary>The tip text of a point, keywords filled in.</summary>
   internal string ToolTipText(ChartSeries series, int index) {
@@ -353,7 +385,7 @@ public partial class Chart {
 
     var x = !string.IsNullOrEmpty(point.ShownAxisLabel) ? point.ShownAxisLabel
       : series.Indexed ? (index + 1).ToString(CultureInfo.CurrentCulture)
-      : this.AreaOf(series).XAxis.FormatValue(point.XValue);
+      : this.XAxisOf(series).FormatValue(point.XValue);
     var y = series.Renderer?.DescribeValues(series, index) is { } described ? described : point.YValues.Length == 1 ? FormatNumber(point.Y, point.LabelFormat) : JoinValues(point.YValues, point.LabelFormat);
     return string.IsNullOrEmpty(series.Name) ? $"{x}: {y}" : $"{series.Name}\n{x}: {y}";
   }
@@ -363,8 +395,10 @@ public partial class Chart {
     var point = series.Points.Items[index];
     if (point.ShownLabel is { } label)
       return this.Expand(label, series, index, percent);
+    if (this.DataLabelsShowNames && point.AxisLabel is { Length: > 0 } name)
+      return name;
 
-    return FormatNumber(point.Y, point.LabelFormat);
+    return FormatNumber(series.OptionsOrDefault.LabelPrice is { } price ? point.Value((int)price, point.Y) : point.Y, point.LabelFormat);
   }
 
   private static string JoinValues(double[] values, string? format) {

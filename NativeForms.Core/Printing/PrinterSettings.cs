@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms.Printing;
 /// <c>System.Drawing.Printing.PrinterSettings</c>. A <see cref="PrintDialog"/> fills it in; a
 /// <see cref="PrintDocument"/> prints with it.
 /// </summary>
-public sealed partial class PrinterSettings {
+public partial class PrinterSettings {
   private string? _name;
   private short _copies = 1;
   private int _fromPage, _toPage, _minimumPage, _maximumPage = 9999;

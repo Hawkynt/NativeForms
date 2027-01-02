@@ -8,7 +8,7 @@
     <AssemblyName>Hawkynt.NativeForms.Designer</AssemblyName>
     <RootNamespace>Hawkynt.NativeForms.Designer</RootNamespace>
     <PackageId>Hawkynt.NativeForms.Designer</PackageId>
-    <Version>1.0.0</Version>
+    <!-- No <Version> here: Directory.Build.props declares it, so every commit gives this package a new number (#1185). -->
     <Description>The NativeForms Designer: a standalone, cross-platform visual designer for NativeForms forms and user controls, reading and writing MyForm.Designer.cs. Launch it from Visual Studio, VS Code or Rider.</Description>
     <PackageTags>ui;winforms;gui;designer;cross-platform;native;dotnet-tool</PackageTags>
     <IsPackable>true</IsPackable>

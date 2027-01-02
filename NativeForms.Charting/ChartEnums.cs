@@ -301,6 +301,27 @@ public enum ChartType {
 
   /// <summary>Sets as circles, areas and overlaps by value (<see cref="SetOverlap"/>).</summary>
   EulerDiagram,
+
+  /// <summary>Upright bars from a low to a high value (<c>YValues</c>: from, to).</summary>
+  RangeColumn,
+
+  /// <summary>Lying bars from a low to a high value (<c>YValues</c>: from, to), as spans of time per task.</summary>
+  RangeBar,
+
+  /// <summary>A line for every new high or low of a price, turning once it breaks the last three.</summary>
+  ThreeLineBreak,
+
+  /// <summary>How far values may be off: a line with caps (<c>YValues</c>: value, lower, upper), or worked out from another series.</summary>
+  ErrorBar,
+
+  /// <summary>Points by angle (X, clockwise from the top) and distance (Y), joined by a line.</summary>
+  Polar,
+
+  /// <summary>An area under a smooth curve through the points.</summary>
+  SplineArea,
+
+  /// <summary>The band between smooth curves through the low and the high values (<c>YValues</c>: low, high, middle).</summary>
+  SplineRange,
 }
 
 /// <summary>The shape drawn at a data point.</summary>

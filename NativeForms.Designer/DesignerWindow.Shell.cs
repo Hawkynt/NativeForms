@@ -602,8 +602,8 @@ internal sealed partial class DesignerWindow {
     return group;
   }
 
-  /// <summary>The most buttons an Insert group holds: five columns of three, so a collapsed group's flyout stays narrow.</summary>
-  public const int InsertGroupSize = 15;
+  /// <summary>The most buttons an Insert group holds: six columns of three, so a collapsed group's flyout stays narrow.</summary>
+  public const int InsertGroupSize = 18;
 
   /// <summary>
   /// Fills the Insert tab and the hamburger menu's Insert menu from the toolbox: a group per category, a

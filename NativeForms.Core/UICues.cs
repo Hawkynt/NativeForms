@@ -33,7 +33,7 @@ public enum UICues {
 /// Describes a change of the cues a window shows, matching <c>System.Windows.Forms.UICuesEventArgs</c>;
 /// <see cref="Control.ChangeUICues"/> carries it.
 /// </summary>
-public sealed class UICuesEventArgs(UICues uicues) : EventArgs {
+public class UICuesEventArgs(UICues uicues) : EventArgs {
   /// <summary>The cues shown now and the ones that changed, combined.</summary>
   internal UICues Cues { get; } = uicues;
 

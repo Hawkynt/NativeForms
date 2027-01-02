@@ -284,21 +284,29 @@ public class CheckBox : ButtonBase {
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
-    var theme = this.Theme;
     if (this.Appearance == Appearance.Button) {
       this.PaintContent(g, this.DisplayRectangle, this.PaintButtonFace(g, this.Checked));
       return;
     }
 
-    var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
-
     this.OnPaintBackground(e);
+    this.PaintFace(e, focused: false);
+  }
+
+  /// <inheritdoc/>
+  private protected override void PaintFace(PaintEventArgs e, bool focused) {
+    var g = e.Graphics;
+    var theme = this.Theme;
+    var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
+    var state = _native?.GetCheckState() ?? this.CheckState; // a widget toggles and repaints itself before it tells
     var content = this.LayOutGlyph(this.DisplayRectangle, theme.CheckBoxSize, out var box);
     if (this.FlatStyle == FlatStyle.Flat || (this.FlatStyle == FlatStyle.Popup && !this.IsHovered && !this.IsPressed))
-      GlyphRenderer.DrawFlatCheckBox(g, theme, box, this.CheckState, this.Enabled, this.FlatGlyphFill, this.FlatGlyphBorder, this.FlatBorderSize);
+      GlyphRenderer.DrawFlatCheckBox(g, theme, box, state, this.Enabled, this.FlatGlyphFill, this.FlatGlyphBorder, this.FlatBorderSize);
     else
-      GlyphRenderer.DrawCheckBox(g, theme, box, this.CheckState, this.Enabled);
+      GlyphRenderer.DrawCheckBox(g, theme, box, state, this.Enabled);
 
     this.PaintContent(g, content, textColor);
+    if (focused)
+      this.PaintCaptionFocus(g, content);
   }
 }

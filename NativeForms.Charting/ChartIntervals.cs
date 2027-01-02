@@ -145,7 +145,7 @@ public abstract class ChartIntervalElement : ChartElement {
 }
 
 /// <summary>The marks at the values of an axis (<see cref="ChartAxis.MajorTickMark"/>, <see cref="ChartAxis.MinorTickMark"/>).</summary>
-public sealed class ChartTickMark : ChartGrid {
+public class ChartTickMark : ChartGrid {
   /// <summary>Which side of the axis the marks are on.</summary>
   public ChartTickMarkStyle TickMarkStyle {
     get => field;
@@ -296,6 +296,10 @@ internal static class ChartIntervals {
     return size;
   }
 
+  /// <summary>Where the steps of an interval start: at zero, or at the minimum of the axis where <see cref="Chart.StepsFromMinimum"/> asks for it.</summary>
+  public static double Start(ChartAxis axis, ChartIntervalElement? element)
+    => !axis.AutoMinimum && axis.Layout.Slots == 0 && (axis.Interval > 0 || element is { Interval: > 0 }) && axis.Chart is { StepsFromMinimum: true } ? axis.Minimum : 0;
+
   /// <summary>The unit an element counts in on its axis, and how it is moved.</summary>
   public static TickWalk Walk(ChartAxis axis, ChartIntervalElement? element) {
     var layout = axis.Layout;
@@ -310,6 +314,8 @@ internal static class ChartIntervals {
 
     var mover = element is { IntervalOffset: not (0 or double.NaN) } ? element : axis;
     var offset = mover.IntervalOffset is double.NaN ? 0 : mover.IntervalOffset;
+    if (!IsDate(type))
+      offset += Start(axis, element);
     return new(layout, size, type, offset, IsDate(mover.IntervalOffsetType) ? mover.IntervalOffsetType : mover.IntervalOffsetType == ChartIntervalType.Number ? ChartIntervalType.Number : type);
   }
 }

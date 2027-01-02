@@ -18,11 +18,11 @@ A separate package so the core stays small: install it where charts are wanted. 
 ## ✨ Features
 
 - The model of WinForms charts: `Series` of `ChartPoint`s with `XValue`/`YValues`, `Points.AddXY`/`AddY`/`DataBindXY`/`DataBindY`, `ChartAreas`, `Legends` and `Titles` found by name, `IsValueShownAsLabel`, `LabelFormat` and the label keywords `#VALY`, `#VALX`, `#PERCENT`, `#TOTAL`, `#AXISLABEL`, `#SERIESNAME` with `{format}`.
-- 99 chart types, each drawn by a `ChartRenderer`: `Line`, `Spline`, `Step`, `Area`, `StepArea`, `StackedArea`, `StackedArea100`, `Column`, `Bar`, `StackedColumn`, `StackedBar`, `StackedColumn100`, `StackedBar100`, `Pie`, `Donut`, `Scatter`, `Bubble`, `Candlestick`, `OHLC`, and for comparisons `DivergingStackedBar`, `Lollipop`, `DotPlot`, `Dumbbell`, `Bullet`, `Radar`, `PolarArea`, `Nightingale`, `RangePlot`, `SmallMultiples`; for trends `StreamGraph`, `Sparkline`, `RangeArea`, `BumpArea`, `Barcode`; for parts of a whole `SemiCircleDonut`, `NestedDonut`, `Treemap`, `CircularTreemap`, `ConvexTreemap`, `Sunburst`, `Icicle`, `Waffle`, `Mosaic`, `Marimekko`, `Parliament`, `Unit`; for distributions `Histogram`, `RadialHistogram`, `BoxPlot`, `Violin`, `Density`, `Ridgeline`, `Beeswarm`, `StripPlot`, `JitterPlot`, `Horizon`, `Cumulative`, `PopulationPyramid`, `OneDimensionalHeatmap`; for correlation `CategoricalScatter`, `ConnectedScatter`, `QuadrantChart`, `Heatmap`, `MatrixChart`, `Correlogram`, `ScatterMatrix`, `Hexbin`, `Contour`; for ranking `OrderedBar`, `Slope`, `Bump`, `ParallelCoordinates`, `RadialBar`, `TableChart`, `TableHeatmap`; for maps `Choropleth`, `GeographicHeatmap`, `TileMap`, `BubbleMap`, `ConnectionMap`, `DotMap`; for time `Timeline`, `Gantt`, `CalendarHeatmap`, `Seasonal`, `Spiral`; for prices `Waterfall`, `Kagi`, `Renko`, `PointFigure`; and `Funnel`, `Pyramid`, `Gauge`, `CircularGauge`, `WordCloud`, `Pictogram`, `IconArray`, `Venn`, `EulerDiagram`. Series of different types share an area.
+- 106 chart types, each drawn by a `ChartRenderer`: `Line`, `Spline`, `Step`, `Area`, `SplineArea`, `StepArea`, `StackedArea`, `StackedArea100`, `Column`, `Bar`, `StackedColumn`, `StackedBar`, `StackedColumn100`, `StackedBar100`, `Pie`, `Donut`, `Scatter`, `Bubble`, `Candlestick`, `OHLC`, and for comparisons `DivergingStackedBar`, `Lollipop`, `DotPlot`, `Dumbbell`, `Bullet`, `Radar`, `Polar`, `PolarArea`, `Nightingale`, `RangePlot`, `RangeColumn`, `RangeBar`, `SmallMultiples`; for trends `StreamGraph`, `Sparkline`, `RangeArea`, `SplineRange`, `BumpArea`, `Barcode`; for parts of a whole `SemiCircleDonut`, `NestedDonut`, `Treemap`, `CircularTreemap`, `ConvexTreemap`, `Sunburst`, `Icicle`, `Waffle`, `Mosaic`, `Marimekko`, `Parliament`, `Unit`; for distributions `Histogram`, `RadialHistogram`, `BoxPlot`, `Violin`, `Density`, `Ridgeline`, `Beeswarm`, `StripPlot`, `JitterPlot`, `Horizon`, `Cumulative`, `PopulationPyramid`, `OneDimensionalHeatmap`, `ErrorBar`; for correlation `CategoricalScatter`, `ConnectedScatter`, `QuadrantChart`, `Heatmap`, `MatrixChart`, `Correlogram`, `ScatterMatrix`, `Hexbin`, `Contour`; for ranking `OrderedBar`, `Slope`, `Bump`, `ParallelCoordinates`, `RadialBar`, `TableChart`, `TableHeatmap`; for maps `Choropleth`, `GeographicHeatmap`, `TileMap`, `BubbleMap`, `ConnectionMap`, `DotMap`; for time `Timeline`, `Gantt`, `CalendarHeatmap`, `Seasonal`, `Spiral`; for prices `Waterfall`, `Kagi`, `Renko`, `PointFigure`, `ThreeLineBreak`; and `Funnel`, `Pyramid`, `Gauge`, `CircularGauge`, `WordCloud`, `Pictogram`, `IconArray`, `Venn`, `EulerDiagram`. Series of different types share an area.
 - Axes with automatic round ranges, `Minimum`/`Maximum`/`Interval`, logarithmic and date scales, inverted axes, major and minor grids, a secondary value axis, and labels thinned out where they would overlap.
 - A palette derived from the theme's accent (pure colours in high contrast), or one of the WinForms and FrameworkExtensions palettes, or your own.
 - `HitTest(x, y)` names the point, label, legend item, axis, title or plot under a point; hover tips, single/multiple/series selection, a crosshair, and legend items that hide and show their series or slice.
-- Pictures and paper: `SaveImage` as PNG, JPEG, BMP, TIFF or GIF, `Printing` with preview, dialogs and `PrintPaint` anywhere on a page.
+- Pictures and paper: `SaveImage` as PNG, JPEG, BMP, TIFF, GIF or enhanced metafile, `Printing` with preview, dialogs and `PrintPaint` anywhere on a page.
 - Annotations over the chart: texts, callouts, rectangles, ellipses, lines, arrows, polygons and groups of them, placed in percent, by axis values or beside a data point, and moved, resized, selected or drawn by the user where allowed.
 - `Customize`, `PrePaint` and `PostPaint` for each part of the chart, `GetToolTipText`, `DataPointClicked`, `DataPointHovered`, `LegendItemClicked`, `SelectionChanged`.
 - Laid out once per change of data, size or theme; a repaint draws the stored geometry and allocates nothing. No reflection: trim- and NativeAOT-safe.
@@ -52,7 +52,7 @@ A chart type is a `ChartRenderer`: lay the series out into their `SeriesGeometry
 
 <!-- API:BEGIN generated by Hawkynt/RepositoryTemplate/package-readme — edit the XML docs in source, not here -->
 
-Every public and protected member of all 209 types, generated from the built assembly and its XML documentation, is in [REFERENCE.md](https://github.com/Hawkynt/NativeForms/blob/main/NativeForms.Charting/REFERENCE.md).
+Every public and protected member of all 211 types, generated from the built assembly and its XML documentation, is in [REFERENCE.md](https://github.com/Hawkynt/NativeForms/blob/main/NativeForms.Charting/REFERENCE.md).
 
 <!-- API:END -->
 
@@ -65,7 +65,7 @@ Every public and protected member of all 209 types, generated from the built ass
 ## ⚠️ Limitations
 
 - Binding by member name (`DataSource`, `XValueMember`, `YValueMembers`) is not there yet; bind with `DataBindXY`, `DataBindY` or the selector overloads `DataBind(items, x, y)`.
-- 3-D areas are drawn flat, and the WinForms chart types polar, range bar, range column, three line break and error bar are not drawn.
+- Radar and polar charts stay flat in a 3-D area, and cursors and scroll bars are for flat areas.
 - The user cannot type into an annotation, and annotations show no images.
 
 ## ❤️ Support

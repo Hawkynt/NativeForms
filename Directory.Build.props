@@ -75,7 +75,7 @@
   </ItemGroup>
 
   <!-- Package / authorship metadata (LGPL, same as every Hawkynt repo). Deliberately NO Version
-       here: each shipping package declares its own MAJOR.MINOR.PATCH in its own csproj, and
+       here, except the designer's below: each shipping package declares its own MAJOR.MINOR.PATCH in its own csproj, and
        .github/workflows/scripts/version.pl (stamp mode) appends the commit count of THAT project's
        folder as the BUILD field. A package whose folder did not change therefore composes the
        identical version on the next release, so a push with skip-duplicate re-uses what is already
@@ -90,6 +90,14 @@
     <RepositoryUrl>https://github.com/Hawkynt/NativeForms.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
+  </PropertyGroup>
+
+  <!-- The designer package is the exception: it carries the importer, the toolkit, the backends and the numbers of the
+       packages released beside it, so a change in any folder changes it. version.pl counts the commits below the folder of
+       the file that declares the version, which here is the whole repository. Declared in its own csproj, a release without
+       a commit in NativeForms.Designer/ would pack a number nuget.org has, and the push would skip the new importer (#1185). -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'NativeForms.Designer'">
+    <Version>1.0.0</Version>
   </PropertyGroup>
 
   <!-- Release builds ship a single clean binary: no loose PDBs, symbols embedded nowhere. The four

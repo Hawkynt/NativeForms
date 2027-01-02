@@ -102,6 +102,16 @@ public abstract partial class ListControl : OwnerDrawnControl {
   }
 
   /// <summary>
+  /// Sets <see cref="DataSource"/> and says whether its first item is selected, as assigning the property does. Without that,
+  /// the selected item stays selected where the new source has it, and nothing is selected otherwise. A
+  /// <see cref="BindingSource"/> always decides by its position.
+  /// </summary>
+  public void SetDataSource(object? source, bool selectFirst) {
+    if (source is not null || _binding is not null)
+      this.Part.SetDataSource(source, selectFirst);
+  }
+
+  /// <summary>
   /// The name of the item property shown as its text, or empty for the item itself. The name resolves through
   /// the item's <see cref="IBindableItem"/> lookup (the <c>[Bindable]</c> generator); an item without the
   /// member shows itself. <see cref="SetDisplayMember{T}"/> binds the same thing through a typed selector.

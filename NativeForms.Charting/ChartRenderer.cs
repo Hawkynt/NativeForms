@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// </summary>
 /// <remarks>
 /// To add a chart type, derive from this class and register an instance with
-/// <see cref="ChartRenderers.Register"/>; the chart, its axes, legends and hit testing pick it up
+/// <see cref="ChartRenderers.Register(ChartRenderer)"/>; the chart, its axes, legends and hit testing pick it up
 /// without any other change.
 /// </remarks>
 public abstract class ChartRenderer {
@@ -31,6 +31,9 @@ public abstract class ChartRenderer {
   /// <summary>Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value.</summary>
   public virtual bool IsCategorical => false;
 
+  /// <summary>Whether a categorical renderer can place its points at their X values as well (<see cref="Chart.BarsAtXValues"/>).</summary>
+  internal virtual bool StandsAtXValues => false;
+
   /// <summary>Whether horizontal categories start at the top (rows are read downwards) rather than at the bottom.</summary>
   public virtual bool FirstCategoryOnTop => false;
 
@@ -42,6 +45,27 @@ public abstract class ChartRenderer {
 
   /// <summary>Whether small values are at the top of the value axis (ranks).</summary>
   public virtual bool InvertsValues => false;
+
+  /// <summary>Whether the renderer runs in a chart without series, because it draws from elsewhere.</summary>
+  internal virtual bool DrawsWithoutSeries => false;
+
+  /// <summary>Which way the axes run; a renderer that paints by itself may not follow <see cref="DefaultOrientation"/>.</summary>
+  internal virtual ChartOrientation AxisOrientation => this.DefaultOrientation;
+
+  /// <summary>Whether the renderer names the legend items of the whole chart in <see cref="AddLegendItems"/> rather than those of each series.</summary>
+  internal virtual bool KeysWholeChart => false;
+
+  /// <summary>Adds the legend items of the whole chart, when <see cref="KeysWholeChart"/>.</summary>
+  internal virtual void AddLegendItems(Chart chart, IList<LegendItem> items) { }
+
+  /// <summary>Gives a series what the renderer sets for it, before anything is measured.</summary>
+  internal virtual void Prepare(ChartSeries series) { }
+
+  /// <summary>Changes the measured value ranges of an area the renderer draws alone.</summary>
+  internal virtual void AdjustRanges(ChartRenderContext context) { }
+
+  /// <summary>Whether the renderer moves its data by <see cref="Chart.AnimationProgress"/> itself rather than being moved.</summary>
+  internal virtual bool AnimatesItself => false;
 
   /// <summary>
   /// How many category slots the renderer lays its series out in, or 0 (the default) for one per X value.
@@ -127,6 +151,12 @@ public abstract class ChartRenderer {
     });
   }
 
+  /// <summary>Whether what it draws without axes is laid down in a 3-D area; the others stay flat.</summary>
+  internal virtual bool LiesDown => false;
+
+  /// <summary>Whether the series share one place in the depth of a 3-D area, as stacked ones do, instead of standing behind each other.</summary>
+  internal virtual bool SharesDepth(ChartRenderContext context) => false;
+
   /// <summary>
   /// The point of the series of <paramref name="context"/> under <paramref name="location"/>, or
   /// <see langword="null"/>. The default tests the hit boxes <see cref="Layout"/> stored, the topmost series first.
@@ -141,7 +171,7 @@ public abstract class ChartRenderer {
           return new() {
             ElementType = ChartHitTestElement.DataPoint,
             Series = series,
-            SeriesIndex = context.Chart!.Series.IndexOf(series),
+            SeriesIndex = context.Chart!.IndexOf(series),
             PointIndex = geometry.HitPoints[i],
             DataPoint = series.Points[geometry.HitPoints[i]],
             ChartArea = context.Area,
@@ -158,6 +188,17 @@ public abstract class ChartRenderer {
   /// <see cref="Color.Empty"/>. Allocation-free: the vertices of the polygon shapes live on the stack.
   /// </summary>
   protected internal static void DrawMarker(IGraphics graphics, Point center, ChartMarkerStyle style, int size, Color color, Color border, int borderWidth = 1) {
+    if (graphics is not IMarkerSurface { Turns: true } surface) {
+      DrawFlatMarker(graphics, center, style, size, color, border, borderWidth);
+      return;
+    }
+
+    surface.Pin(center);
+    DrawFlatMarker(graphics, center, style, size, color, border, borderWidth);
+    surface.Unpin();
+  }
+
+  private static void DrawFlatMarker(IGraphics graphics, Point center, ChartMarkerStyle style, int size, Color color, Color border, int borderWidth) {
     if (borderWidth <= 0)
       border = Color.Empty;
     ArgumentNullException.ThrowIfNull(graphics);
@@ -250,6 +291,9 @@ public abstract class ChartRenderer {
     Math.Min(255, (int)(color.G + (255 - color.G) * factor)),
     Math.Min(255, (int)(color.B + (255 - color.B) * factor)));
 
+  /// <summary>The colour a series fills a shape with: at most this opaque, unless it fills solid.</summary>
+  private protected static Color Filled(ChartSeries series, Color color, int alpha) => series.OptionsOrDefault.SolidFill ? color : WithAlpha(color, Math.Min((int)color.A, alpha));
+
   /// <summary>A colour moved <paramref name="factor"/> of the way to black.</summary>
   protected internal static Color Darken(Color color, float factor = 0.3f) => Color.FromArgb(color.A,
     Math.Max(0, (int)(color.R * (1 - factor))),
@@ -294,7 +338,7 @@ public abstract class ChartRenderer {
     ArgumentNullException.ThrowIfNull(series);
     var geometry = series.Geometry;
     var chart = context.Chart!;
-    var shadow = series.ShadowOffset == 0 ? 0 : Math.Sign(series.ShadowOffset) * context.Scale(Math.Abs(series.ShadowOffset));
+    var shadow = series.ShadowOffset == 0 || context.Scene is not null ? 0 : Math.Sign(series.ShadowOffset) * context.Scale(Math.Abs(series.ShadowOffset));
     var step = series.MarkerStep;
     for (var i = 0; i < geometry.MarkerCount; ++i) {
       var pointIndex = geometry.MarkerPoints[i];
@@ -357,11 +401,86 @@ public sealed class ChartRenderContext {
   /// <summary>What the arranged labels of the area cover, for the annotations; <see langword="null"/> without any.</summary>
   internal LabelObstacles? Labels { get; set; }
 
+  /// <summary>The space of a 3-D area, or <see langword="null"/> for a flat one.</summary>
+  internal ChartScene? Scene { get; private set; }
+
+  private ChartScene? _scene;
+
+  /// <summary>Makes the area a 3-D one until the next layout.</summary>
+  internal ChartScene Deepen() {
+    this.Scene = _scene ??= new();
+    _scene.Clear();
+    return _scene;
+  }
+
+  /// <summary>Makes the area a flat one.</summary>
+  internal void Flatten() => this.Scene = null;
+
+  /// <summary>Turns the context to the series of one row of a 3-D area.</summary>
+  internal ChartRenderer Use(ChartScene.Row row) {
+    var renderer = this.Use(row.Group);
+    _series = row.Series;
+    return renderer;
+  }
+
+  /// <summary>Every series of the renderer at work, also those in other rows of a 3-D area: what <see cref="Shapes"/> counts by.</summary>
+  internal List<ChartSeries> GroupSeries => _group!.Series;
+
+  /// <summary>Whether the row at work draws the shapes of a series of <see cref="GroupSeries"/>; those of no series belong to the last one.</summary>
+  internal bool Draws(int series) {
+    var all = _group!.Series;
+    return ReferenceEquals(_series, all) || _series.Count == all.Count || _series.Contains(all[series < 0 ? all.Count - 1 : series]);
+  }
+
   /// <summary>Where the data is drawn.</summary>
   public Rectangle PlotArea { get; internal set; }
 
-  /// <summary>The category axis.</summary>
-  public ChartAxis XAxis => this.Area!.XAxis;
+  /// <summary>The category axis of the series at work.</summary>
+  public ChartAxis XAxis => this.OnSecondX ? this.Area!.X2Axis : this.Area!.XAxis;
+
+  /// <summary>Whether series run along the second category axis, so that it has a scale of its own.</summary>
+  internal bool SplitsX { get; private set; }
+
+  /// <summary>Whether the X range and the categories here are those of the second axis.</summary>
+  internal bool OnSecondX { get; private set; }
+
+  private sealed class XScale {
+    public double Min, Max, Step;
+    public double[] Categories = [];
+    public int Count;
+    public bool IsCategorical, AllIndexed;
+  }
+
+  /// <summary>The X range and categories of the axis that is not at work; only an area with two scales has one.</summary>
+  private XScale? _otherX;
+
+  /// <summary>Starts a layout pass with one X scale or two.</summary>
+  internal void SplitX(bool split) {
+    this.Turn(false);
+    this.SplitsX = split;
+  }
+
+  /// <summary>Turns the context to the scale of an X axis; the value axes leave it as it is.</summary>
+  internal ChartRenderContext For(ChartAxis axis) {
+    if (axis.IsXAxis)
+      this.Turn(axis.AxisType == ChartAxisType.Secondary);
+    return this;
+  }
+
+  internal void Turn(bool second) {
+    if (second == this.OnSecondX || !this.SplitsX)
+      return;
+
+    var other = _otherX ??= new();
+    (this.XMin, other.Min) = (other.Min, this.XMin);
+    (this.XMax, other.Max) = (other.Max, this.XMax);
+    (this.BarStep, other.Step) = (other.Step, this.BarStep);
+    (this.Categories, other.Categories) = (other.Categories, this.Categories);
+    (this.CategoryCount, other.Count) = (other.Count, this.CategoryCount);
+    (this.IsCategorical, other.IsCategorical) = (other.IsCategorical, this.IsCategorical);
+    (this.AllIndexed, other.AllIndexed) = (other.AllIndexed, this.AllIndexed);
+    this.OnSecondX = second;
+  }
 
   /// <summary>The primary value axis.</summary>
   public ChartAxis YAxis => this.Area!.YAxis;
@@ -392,6 +511,9 @@ public sealed class ChartRenderContext {
 
   /// <summary>Whether points sit in category slots: <see cref="CategoryCount"/> slots, one per X value in <see cref="Categories"/>.</summary>
   public bool IsCategorical { get; internal set; }
+
+  /// <summary>The smallest distance of two X values where bars stand at them, which is the room of a bar; 0 otherwise.</summary>
+  internal double BarStep { get; set; }
 
   /// <summary>Whether horizontal categories start at the top.</summary>
   internal bool FirstCategoryOnTop { get; set; }
@@ -428,10 +550,11 @@ public sealed class ChartRenderContext {
     this.GroupIndex = group;
     _group = this.Groups[group];
     _series = _group.Series;
+    this.Turn(_group.OnSecondX);
     return _group.Renderer;
   }
 
-  /// <summary>The group <see cref="Use"/> last turned to.</summary>
+  /// <summary>The group <see cref="Use(int)"/> last turned to.</summary>
   internal int GroupIndex { get; private set; }
 
   /// <summary>Whether every series of the area is placed by index.</summary>
@@ -491,6 +614,9 @@ public sealed class ChartRenderContext {
     return series.IsXValueIndexed || this.Chart!.IsIndexed(series) ? index + 1 : point.XValue;
   }
 
+  /// <summary>Whether a bar at its X value stands outside the range of its axis, so that neither it nor its label shows.</summary>
+  internal bool IsBeyond(ChartSeries series, int index) => this.BarStep > 0 && this.PlotX(series, index) is var x && (x < this.XMin || x > this.XMax);
+
   /// <summary>The slot of a point in a categorical area.</summary>
   public int CategoryOf(ChartSeries series, int index) {
     ArgumentNullException.ThrowIfNull(series);
@@ -532,8 +658,8 @@ public sealed class ChartRenderContext {
     return place <= 0 ? this.Categories[0] : this.Categories[slot] + (place - slot) * (this.Categories[slot + 1] - this.Categories[slot]);
   }
 
-  /// <summary>The width of one category slot in pixels, along the category axis.</summary>
-  public double SlotSize => this.CategoryCount == 0 ? 0 : (this.IsHorizontal ? this.PlotArea.Height : this.PlotArea.Width) / (this.IsZoomed ? Math.Max(1, this.XMax - this.XMin) : this.CategoryCount);
+  /// <summary>The width of one category slot in pixels, along the category axis, or of the smallest distance of bars at their X values.</summary>
+  public double SlotSize => this.BarStep > 0 ? (this.IsHorizontal ? this.PlotArea.Height : this.PlotArea.Width) * this.BarStep / (this.XMax - this.XMin) : this.CategoryCount == 0 ? 0 : (this.IsHorizontal ? this.PlotArea.Height : this.PlotArea.Width) / (this.IsZoomed ? Math.Max(1, this.XMax - this.XMin) : this.CategoryCount);
 
   /// <summary>The value-axis pixel of zero, clamped into the plot (the base of bars and areas).</summary>
   public int Baseline(ChartAxisType axis = ChartAxisType.Primary) {
@@ -605,7 +731,7 @@ public sealed class ChartRenderContext {
     }
 
     // Inside a shape the text's ink follows the fill, not the background.
-    var fill = point.Color.IsEmpty ? series.EffectiveColor : point.Color;
+    var fill = series.ColorOf(index);
     geometry.AddLabel(text, box, index, size.Width <= inside.Width && size.Height <= inside.Height ? ShapeRenderer.InkOn(this, fill) : default, inside.IsEmpty ? anchor : SeriesGeometry.Fixed);
   }
 
@@ -836,34 +962,37 @@ public sealed class SeriesGeometry {
 /// <summary>What <see cref="Chart.HitTest(int, int)"/> found at a point.</summary>
 public sealed class ChartHitTestResult {
   /// <summary>The kind of element.</summary>
-  public ChartHitTestElement ElementType { get; init; }
+  public ChartHitTestElement ElementType { get; set; }
 
   /// <summary>The series of the point, label or legend item.</summary>
-  public ChartSeries? Series { get; init; }
+  public ChartSeries? Series { get; set; }
 
   /// <summary>The point.</summary>
-  public ChartPoint? DataPoint { get; init; }
+  public ChartPoint? DataPoint { get; set; }
 
   /// <summary>The series' index in <see cref="Chart.Series"/>, or -1.</summary>
-  public int SeriesIndex { get; init; } = -1;
+  public int SeriesIndex { get; set; } = -1;
 
   /// <summary>The point's index in its series, or -1.</summary>
-  public int PointIndex { get; init; } = -1;
+  public int PointIndex { get; set; } = -1;
 
   /// <summary>The chart area.</summary>
-  public ChartArea? ChartArea { get; init; }
+  public ChartArea? ChartArea { get; set; }
 
   /// <summary>The axis.</summary>
-  public ChartAxis? Axis { get; init; }
+  public ChartAxis? Axis { get; set; }
 
   /// <summary>The element itself: a title, a legend, a legend item, an axis.</summary>
-  public object? Object { get; init; }
+  public object? Object { get; set; }
 }
 
 /// <summary>The series of an area one renderer draws.</summary>
 internal sealed class RendererGroup {
   public ChartRenderer Renderer = null!;
   public readonly List<ChartSeries> Series = [];
+
+  /// <summary>Whether its series run along the second category axis.</summary>
+  public bool OnSecondX;
 
   /// <summary>What a <see cref="ShapeRenderer"/> laid out; the others keep their geometry with each series.</summary>
   public ChartShapes Shapes => field ??= new();

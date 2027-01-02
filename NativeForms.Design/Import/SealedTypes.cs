@@ -25,6 +25,7 @@ internal static class SealedTypes {
       ["DataGridViewRow"] = "The grid makes its rows: keep what is added in the bound item or in Tag.",
       ["PropertyGridRow"] = "The property grid makes its rows: describe the property instead.",
       ["Charting.ChartAnnotation"] = "Take the annotation closest to it, and draw the rest in PostPaint of the chart.",
+      ["Charting.ChartPoint3D"] = "It is a value: write a method that returns one, or extension methods.",
       ["ListControl"] = "Derive from ComboBox or ListBox.",
       ["LayoutSettings"] = "Its panel makes it: set the columns, rows and styles of the panel.",
       ["TableLayoutStyle"] = "Derive from ColumnStyle or RowStyle.",
@@ -39,7 +40,8 @@ internal static class SealedTypes {
     Add(Cell, "DataGridViewCell", "DataGridViewButtonCell", "DataGridViewCheckBoxCell", "DataGridViewComboBoxCell", "DataGridViewImageCell", "DataGridViewLinkCell", "DataGridViewTextBoxCell",
       "DataGridViewColumnHeaderCell", "DataGridViewRowHeaderCell");
     Add(PaintArgs, "DataGridViewCellPaintingEventArgs", "DataGridViewRowPrePaintEventArgs", "DataGridViewRowPostPaintEventArgs", "Charting.ChartPaintEventArgs");
-    Add(ChartPart, "Charting.ChartAxis", "Charting.ChartCursor", "Charting.ChartGraphics", "Charting.ChartPrinting", "Charting.ChartScaleView", "Charting.ChartScrollBar");
+    Add(ChartPart, "Charting.ChartAxis", "Charting.ChartCursor", "Charting.ChartDataManipulator", "Charting.ChartGraphics", "Charting.ChartPrinting", "Charting.ChartScaleView", "Charting.ChartScrollBar",
+      "Charting.ChartSerializer", "Charting.ChartStatisticFormula");
     return ways;
 
     void Add(string way, params ReadOnlySpan<string> types) {
