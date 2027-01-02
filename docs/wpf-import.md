@@ -19,10 +19,10 @@ each member that is not converted an entry of the report with file and line. The
 
 | | mapped | partial | out of scope | not mapped |
 |---|---:|---:|---:|---:|
-| elements | 29 | 57 | 73 | 262 |
+| elements | 31 | 58 | 73 | 259 |
 | markup extensions | 0 | 0 | 0 | 17 |
 | value converters | 0 | 0 | 0 | 7 |
-| members | 189 | 51 | 342 | 1757 |
+| members | 203 | 55 | 342 | 1739 |
 
 Members are properties, attached properties and events, each counted where it is declared.
 
@@ -95,13 +95,13 @@ Counted in the XAML of Microsoft's own samples, ordered by the number of files. 
 | 51 | `DrawingImage` | 8 | 13 | #488 |
 | 52 | `Thumb` | 8 | 13 | #486 |
 | 53 | `LinearDoubleKeyFrame` | 7 | 30 | #487 |
-| 54 | `CommandBinding` | 7 | 13 | #485 |
-| 55 | `MultiTrigger` | 7 | 12 | #487 |
-| 56 | `ContentControl` | 7 | 9 | #482 |
-| 57 | `MediaElement` | 7 | 8 | #482 |
-| 58 | `DiscreteDoubleKeyFrame` | 6 | 18 | #487 |
-| 59 | `HierarchicalDataTemplate` | 6 | 10 | #486 |
-| 60 | `MultiDataTrigger` | 6 | 10 | #487 |
+| 54 | `MultiTrigger` | 7 | 12 | #487 |
+| 55 | `ContentControl` | 7 | 9 | #482 |
+| 56 | `MediaElement` | 7 | 8 | #482 |
+| 57 | `DiscreteDoubleKeyFrame` | 6 | 18 | #487 |
+| 58 | `HierarchicalDataTemplate` | 6 | 10 | #486 |
+| 59 | `MultiDataTrigger` | 6 | 10 | #487 |
+| 60 | `PointAnimation` | 6 | 10 | #487 |
 
 ### WPF markup extensions that are not mapped
 
@@ -201,28 +201,28 @@ An attribute with a binding or resource counts for the member. designer.md says 
 | 76 | `ScaleTransform.ScaleX` | 21 | 34 | #488 |
 | 77 | `RotateTransform.CenterX` | 20 | 66 | #488 |
 | 78 | `RotateTransform.CenterY` | 20 | 66 | #488 |
-| 79 | `ButtonBase.Command` | 20 | 55 | #485 |
-| 80 | `Style.BasedOn` | 20 | 48 | #483 |
-| 81 | `ScaleTransform.ScaleY` | 20 | 33 | #488 |
-| 82 | `Control.BorderThickness` | 20 | 24 | #481 |
-| 83 | `ToggleButton.Checked` | 19 | 132 | #482 |
-| 84 | `XmlDataProvider.XPath` | 18 | 19 | #484 |
-| 85 | `Frame.Source` | 17 | 103 | #490 |
-| 86 | `ItemsControl.ItemContainerStyle` | 17 | 23 | #483 |
-| 87 | `TextElement.Foreground` (partly) | 16 | 38 | #488 |
-| 88 | `ControllableStoryboardAction.BeginStoryboardName` | 16 | 31 | #487 |
-| 89 | `UIElement.RenderTransformOrigin` | 16 | 25 | #488 |
-| 90 | `EventTrigger.SourceName` | 15 | 53 | #487 |
-| 91 | `GeometryDrawing.Pen` | 15 | 38 | #488 |
-| 92 | `Pen.Brush` | 15 | 38 | #488 |
-| 93 | `Pen.Thickness` | 15 | 38 | #488 |
-| 94 | `Selector.SelectedIndex` (partly) | 15 | 30 | #482 |
-| 95 | `Image.Stretch` | 15 | 23 | #492 |
-| 96 | `Binding.Source` | 15 | 18 | #484 |
-| 97 | `ItemsControl.ItemsPanel` | 15 | 17 | #486 |
-| 98 | `Timeline.BeginTime` | 14 | 42 | #487 |
-| 99 | `TextBoxBase.VerticalScrollBarVisibility` | 14 | 27 | #481 |
-| 100 | `ContentPresenter.Content` | 14 | 15 | #486 |
+| 79 | `Style.BasedOn` | 20 | 48 | #483 |
+| 80 | `ScaleTransform.ScaleY` | 20 | 33 | #488 |
+| 81 | `Control.BorderThickness` | 20 | 24 | #481 |
+| 82 | `ToggleButton.Checked` | 19 | 132 | #482 |
+| 83 | `XmlDataProvider.XPath` | 18 | 19 | #484 |
+| 84 | `Frame.Source` | 17 | 103 | #490 |
+| 85 | `ItemsControl.ItemContainerStyle` | 17 | 23 | #483 |
+| 86 | `TextElement.Foreground` (partly) | 16 | 38 | #488 |
+| 87 | `ControllableStoryboardAction.BeginStoryboardName` | 16 | 31 | #487 |
+| 88 | `UIElement.RenderTransformOrigin` | 16 | 25 | #488 |
+| 89 | `EventTrigger.SourceName` | 15 | 53 | #487 |
+| 90 | `GeometryDrawing.Pen` | 15 | 38 | #488 |
+| 91 | `Pen.Brush` | 15 | 38 | #488 |
+| 92 | `Pen.Thickness` | 15 | 38 | #488 |
+| 93 | `Selector.SelectedIndex` (partly) | 15 | 30 | #482 |
+| 94 | `Image.Stretch` | 15 | 23 | #492 |
+| 95 | `Binding.Source` | 15 | 18 | #484 |
+| 96 | `ItemsControl.ItemsPanel` | 15 | 17 | #486 |
+| 97 | `Timeline.BeginTime` | 14 | 42 | #487 |
+| 98 | `TextBoxBase.VerticalScrollBarVisibility` | 14 | 27 | #481 |
+| 99 | `ContentPresenter.Content` | 14 | 15 | #486 |
+| 100 | `Control.FontWeight` (partly) | 13 | 71 | #492 |
 
 ### WinUI and UWP elements that are not mapped
 
@@ -328,6 +328,7 @@ An attribute with a binding or resource counts for the member. designer.md says 
 | `ColumnDefinition` | ColumnStyle | mapped |  |
 | `ComboBox` | `ComboBox` | partial |  |
 | `ComboBoxItem` | an item of the list, its text | mapped |  |
+| `CommandBinding` | CommandBinding | partial |  |
 | `ContextMenu` | ContextMenuStrip | partial |  |
 | `DataGrid` | `DataGridView` | partial |  |
 | `DataGridCheckBoxColumn` | DataGridViewColumn | partial | Of the kind Check. |
@@ -353,6 +354,7 @@ An attribute with a binding or resource counts for the member. designer.md says 
 | `Image` | `PictureBox` | partial | Without the picture (#492). |
 | `Italic` | italic text | mapped |  |
 | `ItemsControl` | `TableLayoutPanel` | partial | One below the other, as in a StackPanel; without its templates (#486). |
+| `KeyBinding` | InputBinding | mapped |  |
 | `Label` | `Label` | partial |  |
 | `LineBreak` | a line break | mapped |  |
 | `List` | paragraphs with bullets or numbers | partial |  |
@@ -363,6 +365,7 @@ An attribute with a binding or resource counts for the member. designer.md says 
 | `ListViewItem` | an item of the list, its text | mapped |  |
 | `Menu` | `MenuStrip` | partial |  |
 | `MenuItem` | ToolStripMenuItem | partial |  |
+| `MouseBinding` | InputBinding | mapped |  |
 | `NavigationWindow` | `Form` | partial | Buttons open the pages; there is no history (#490). |
 | `Page` | `Form` | partial |  |
 | `Paragraph` | a paragraph | partial |  |
@@ -432,6 +435,9 @@ The last column has the elements where it is not every converted one.
 | `Button.IsCancel` | CancelButton | mapped |  |  |
 | `Button.IsDefault` | AcceptButton | mapped |  |  |
 | `ButtonBase.Click` | Click | mapped | Button, RepeatButton, CheckBox, RadioButton, ToggleButton |  |
+| `ButtonBase.Command` | Command | mapped | Button, RepeatButton, CheckBox, RadioButton, ToggleButton | A binding, a command of WPF's libraries, or one of the project. |
+| `ButtonBase.CommandParameter` | CommandParameter | mapped | Button, RepeatButton, CheckBox, RadioButton, ToggleButton |  |
+| `ButtonBase.CommandTarget` | CommandTarget | partial | Button, RepeatButton, CheckBox, RadioButton, ToggleButton | By ElementName or x:Reference. |
 | `Calendar.SelectedDate` | SelectionStart | mapped |  |  |
 | `Calendar.SelectedDatesChanged` | DateChanged | mapped |  |  |
 | `Canvas.Bottom` | Anchor | mapped |  |  |
@@ -442,6 +448,9 @@ The last column has the elements where it is not every converted one.
 | `ColumnDefinition.MinWidth` | MinimumSize | mapped |  |  |
 | `ColumnDefinition.Width` | ColumnStyles | mapped |  |  |
 | `ComboBox.IsEditable` | DropDownStyle | mapped |  |  |
+| `CommandBinding.CanExecute` | CanExecute | mapped |  |  |
+| `CommandBinding.Command` | Command | partial |  | By name or from a resource. |
+| `CommandBinding.Executed` | Executed | mapped |  |  |
 | `ContentControl.Content` | Text, or the controls in it | mapped | Window, NavigationWindow, UserControl, ScrollViewer, Button, RepeatButton, GroupBox, Expander, TabItem, StatusBarItem, Label, CheckBox, RadioButton, ToggleButton, ComboBoxItem, ListBoxItem, ListViewItem |  |
 | `Control.Background` | BackColor | partial |  | One colour without transparency. A colour of the system follows the theme. |
 | `Control.FontSize` | Font | mapped |  | In points instead of 1/96 inch. |
@@ -533,8 +542,14 @@ The last column has the elements where it is not every converted one.
 | `Hyperlink.NavigateUri` | LinkData | mapped |  | A web address opens in the browser where no handler answers the link; a page is reported. |
 | `Hyperlink.RequestNavigate` | LinkClicked | mapped |  | Reported when the links of a label have several handlers. |
 | `Inline.TextDecorations` | Rtf | partial | Bold, Figure, Floater, FlowDocument, Hyperlink, Italic, LineBreak, List, ListItem, Paragraph, Run, Section, Span, Table, TableCell, TableRow, TableRowGroup, Underline | Underline and Strikethrough; the report has the others. |
+| `InputBinding.Command` | Command | mapped | KeyBinding, MouseBinding |  |
+| `InputBinding.CommandParameter` | CommandParameter | mapped | KeyBinding, MouseBinding |  |
+| `InputBinding.CommandTarget` | CommandTarget | partial | KeyBinding, MouseBinding | By ElementName or x:Reference. |
+| `InputBinding.Gesture` | Keys | mapped | KeyBinding, MouseBinding |  |
 | `ItemsControl.Items` | Items | partial | ComboBox, ListBox, ListView, ItemsControl, Menu, MenuItem, ContextMenu, ToolBar, StatusBar, TabControl, TreeView, TreeViewItem |  |
 | `ItemsControl.ItemsSource` | DataSource | partial | ComboBox, ListBox, ListView | A binding; not of a ListView with a GridView. |
+| `KeyBinding.Key` | Keys | mapped |  | Without the Windows key. |
+| `KeyBinding.Modifiers` | Keys | mapped |  | Without the Windows key. |
 | `Label.Target` | MnemonicTarget | partial |  | By ElementName or x:Reference. |
 | `List.ListItems` | Rtf | mapped |  |  |
 | `List.MarkerStyle` | Rtf | mapped |  | Every sign is a round bullet. |
@@ -545,9 +560,13 @@ The last column has the elements where it is not every converted one.
 | `ListItem.TextAlignment` | Rtf | mapped |  | Justify becomes left, which the report says. |
 | `ListView.View` | View and Columns | mapped |  |  |
 | `MenuItem.Click` | Click | mapped |  |  |
-| `MenuItem.InputGestureText` | ShortcutKeys | mapped |  | The keys work here; WPF binds them elsewhere. ShortcutKeyDisplayString when they cannot be a shortcut. |
+| `MenuItem.Command` | Command | mapped |  | The item has the text and the keys of a routed command when it has none of its own. |
+| `MenuItem.CommandParameter` | CommandParameter | mapped |  |  |
+| `MenuItem.CommandTarget` | CommandTarget | partial |  | By ElementName or x:Reference, or the PlacementTarget of its context menu. |
+| `MenuItem.InputGestureText` | ShortcutKeyDisplayString | mapped |  | ShortcutKeys, so that the keys work, for an item without a command whose keys the view does not bind. |
 | `MenuItem.IsCheckable` | CheckOnClick | mapped |  |  |
 | `MenuItem.IsChecked` | Checked | mapped |  |  |
+| `MouseBinding.MouseAction` | Button and Clicks | mapped |  | Without the click of the wheel. |
 | `Page.Background` | BackColor | partial |  | One colour without transparency. A colour of the system follows the theme. |
 | `Page.Content` | the controls in it | mapped |  |  |
 | `Page.Foreground` | ForeColor | partial |  | One colour without transparency. A colour of the system follows the theme. |
@@ -633,6 +652,8 @@ The last column has the elements where it is not every converted one.
 | `TreeView.SelectedItemChanged` | AfterSelect | mapped |  |  |
 | `TreeViewItem.IsExpanded` | Expand() | mapped |  |  |
 | `TreeViewItem.IsSelected` | SelectedNode | mapped |  |  |
+| `UIElement.CommandBindings` | GetCommandBindings | mapped |  |  |
+| `UIElement.InputBindings` | GetInputBindings | mapped |  |  |
 | `UIElement.IsEnabled` | Enabled | mapped |  |  |
 | `UIElement.IsEnabled` | Enabled | mapped | MenuItem, TabItem, StatusBarItem |  |
 | `UIElement.Visibility` | Visible | mapped |  | Hidden keeps its place in a panel that has room for what is in it. |
@@ -808,22 +829,16 @@ Types (16): `AlternationConverter`, `Binding`, `BindingGroup`, `BooleanToVisibil
 
 ### Commands (#485)
 
-Types (5): `CommandBinding`, `KeyBinding`, `MouseBinding`, `RoutedCommand`, `RoutedUICommand`
+Types (2): `RoutedCommand`, `RoutedUICommand`
 
-| members (31) of | |
+| members (13) of | |
 |---|---|
-| `ButtonBase` | Command, CommandParameter, CommandTarget |
-| `CommandBinding` | CanExecute, Command, Executed, PreviewCanExecute, PreviewExecuted |
+| `CommandBinding` | PreviewCanExecute, PreviewExecuted |
 | `ContentElement` | CommandBindings, InputBindings |
 | `Hyperlink` | Command, CommandParameter, CommandTarget |
-| `InputBinding` | Command, CommandParameter, CommandTarget, Gesture |
-| `KeyBinding` | Key, Modifiers |
-| `MenuItem` | Command, CommandParameter, CommandTarget |
-| `MouseBinding` | MouseAction |
 | `RoutedCommand` | CanExecuteChanged, InputGestures |
 | `RoutedUICommand` | Text |
 | `ThumbButtonInfo` | Command, CommandParameter, CommandTarget |
-| `UIElement` | CommandBindings, InputBindings |
 
 ### Templates (#486)
 

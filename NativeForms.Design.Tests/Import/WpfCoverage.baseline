@@ -1,15 +1,15 @@
 # The WPF import coverage ratchet (#480), checked by WpfMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or out of scope.
-elements mapped: 29
-elements not mapped: 262
+elements mapped: 31
+elements not mapped: 259
 elements out of scope: 73
-elements partial: 57
+elements partial: 58
 markup extensions not mapped: 17
-members mapped: 189
-members not mapped: 1757
+members mapped: 203
+members not mapped: 1739
 members out of scope: 342
-members partial: 51
+members partial: 55
 value converters not mapped: 7
 
 member AccessText.Background: partial
@@ -141,9 +141,7 @@ member Brush.Transform: not mapped
 member BulletDecorator.Background: not mapped
 member BulletDecorator.Bullet: not mapped
 member ButtonBase.ClickMode: not mapped
-member ButtonBase.Command: not mapped
-member ButtonBase.CommandParameter: not mapped
-member ButtonBase.CommandTarget: not mapped
+member ButtonBase.CommandTarget: partial
 member ByteAnimation.By: not mapped
 member ByteAnimation.EasingFunction: not mapped
 member ByteAnimation.From: not mapped
@@ -212,9 +210,7 @@ member ComboBox.MaxDropDownHeight: not mapped
 member ComboBox.ShouldPreserveUserEnteredPrefix: not mapped
 member ComboBox.StaysOpenOnEdit: not mapped
 member ComboBox.Text: not mapped
-member CommandBinding.CanExecute: not mapped
-member CommandBinding.Command: not mapped
-member CommandBinding.Executed: not mapped
+member CommandBinding.Command: partial
 member CommandBinding.PreviewCanExecute: not mapped
 member CommandBinding.PreviewExecuted: not mapped
 member ComponentResourceKey.ResourceId: not mapped
@@ -831,10 +827,7 @@ member Inline.FlowDirection: not mapped
 member Inline.SiblingInlines: not mapped
 member Inline.TextDecorations: partial
 member InlineUIContainer.Child: not mapped
-member InputBinding.Command: not mapped
-member InputBinding.CommandParameter: not mapped
-member InputBinding.CommandTarget: not mapped
-member InputBinding.Gesture: not mapped
+member InputBinding.CommandTarget: partial
 member InputLanguageManager.CurrentInputLanguage: not mapped
 member InputLanguageManager.InputLanguage: not mapped
 member InputLanguageManager.InputLanguageChanged: not mapped
@@ -910,8 +903,6 @@ member JumpList.JumpItemsRejected: not mapped
 member JumpList.JumpItemsRemovedByUser: not mapped
 member JumpList.ShowFrequentCategory: not mapped
 member JumpList.ShowRecentCategory: not mapped
-member KeyBinding.Key: not mapped
-member KeyBinding.Modifiers: not mapped
 member KeySpline.ControlPoint1: not mapped
 member KeySpline.ControlPoint2: not mapped
 member KeyboardNavigation.AcceptsReturn: not mapped
@@ -988,9 +979,7 @@ member Menu.IsMainMenu: not mapped
 member MenuBase.ItemContainerTemplateSelector: not mapped
 member MenuBase.UsesItemContainerTemplate: not mapped
 member MenuItem.Checked: not mapped
-member MenuItem.Command: not mapped
-member MenuItem.CommandParameter: not mapped
-member MenuItem.CommandTarget: not mapped
+member MenuItem.CommandTarget: partial
 member MenuItem.Icon: not mapped
 member MenuItem.IsSubmenuOpen: not mapped
 member MenuItem.ItemContainerTemplateSelector: not mapped
@@ -999,7 +988,6 @@ member MenuItem.SubmenuClosed: not mapped
 member MenuItem.SubmenuOpened: not mapped
 member MenuItem.Unchecked: not mapped
 member MenuItem.UsesItemContainerTemplate: not mapped
-member MouseBinding.MouseAction: not mapped
 member MultiBinding.Bindings: not mapped
 member MultiBinding.Converter: not mapped
 member MultiBinding.ConverterCulture: not mapped
@@ -1551,7 +1539,6 @@ member Typography.Variants: not mapped
 member UIElement.AllowDrop: not mapped
 member UIElement.Clip: not mapped
 member UIElement.ClipToBounds: not mapped
-member UIElement.CommandBindings: not mapped
 member UIElement.DragEnter: not mapped
 member UIElement.DragLeave: not mapped
 member UIElement.DragOver: not mapped
@@ -1565,7 +1552,6 @@ member UIElement.GotKeyboardFocus: not mapped
 member UIElement.GotMouseCapture: not mapped
 member UIElement.GotStylusCapture: not mapped
 member UIElement.GotTouchCapture: not mapped
-member UIElement.InputBindings: not mapped
 member UIElement.IsEnabledChanged: not mapped
 member UIElement.IsHitTestVisible: not mapped
 member UIElement.IsHitTestVisibleChanged: not mapped
@@ -1783,7 +1769,7 @@ type ColorConvertedBitmap: not mapped
 type ColorConvertedBitmapExtension: not mapped
 type CombinedGeometry: not mapped
 type ComboBox: partial
-type CommandBinding: not mapped
+type CommandBinding: partial
 type ComponentResourceKey: not mapped
 type Condition: not mapped
 type ContentControl: not mapped
@@ -1916,7 +1902,6 @@ type ItemsPresenter: not mapped
 type JournalEntryListConverter: not mapped
 type JournalEntryUnifiedViewConverter: not mapped
 type JumpList: not mapped
-type KeyBinding: not mapped
 type KeySpline: not mapped
 type Label: partial
 type Line: not mapped
@@ -1948,7 +1933,6 @@ type MediaTimeline: not mapped
 type Menu: partial
 type MenuItem: partial
 type MenuScrollingVisibilityConverter: not mapped
-type MouseBinding: not mapped
 type MultiBinding: not mapped
 type MultiDataTrigger: not mapped
 type MultiTrigger: not mapped
