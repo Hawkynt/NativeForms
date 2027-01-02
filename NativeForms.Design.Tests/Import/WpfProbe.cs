@@ -8,6 +8,9 @@ namespace Hawkynt.NativeForms.Design.Tests;
 internal static class WpfProbe {
   private const string Space = "xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"";
 
+  /// <summary>A file the view can show.</summary>
+  private const string _picture = "picture.png";
+
   /// <summary>A member as it is written on an element.</summary>
   internal sealed record Use(string Owner, string Name, WpfMemberForm Form, string Value) {
     internal string Attribute => this.Form == WpfMemberForm.Attached ? $"{this.Owner}.{this.Name}" : this.Name;
@@ -41,6 +44,7 @@ internal static class WpfProbe {
       "TextDecorationCollection" => ["Underline", "OverLine"],
       "DateTime" => ["2020-02-03"],
       "Uri" => ["https://example.com/"],
+      "ImageSource" => [_picture],
       "Style" => ["{StaticResource {x:Type Button}}"],
       "ICommand" => ["Copy", "{Binding Go}"],
       "InputGesture" => ["Ctrl+G"],
@@ -72,6 +76,7 @@ internal static class WpfProbe {
     var (before, after) = type switch {
       "ListBoxItem" => ("<ListBox>", "</ListBox>"), "ListViewItem" => ("<ListView>", "</ListView>"), "ComboBoxItem" => ("<ComboBox>", "</ComboBox>"),
       "RowDefinition" => ("<Grid><Grid.RowDefinitions>", "</Grid.RowDefinitions></Grid>"), "ColumnDefinition" => ("<Grid><Grid.ColumnDefinitions>", "</Grid.ColumnDefinitions></Grid>"),
+      "BitmapImage" => ("<Image><Image.Source>", "</Image.Source></Image>"),
       "MenuItem" => ("<Menu>", "</Menu>"), "TabItem" => ("<TabControl>", "</TabControl>"), "TreeViewItem" => ("<TreeView>", "</TreeView>"), "StatusBarItem" => ("<StatusBar>", "</StatusBar>"),
       "KeyBinding" or "MouseBinding" => ("<Button><Button.InputBindings>", "</Button.InputBindings></Button>"), "CommandBinding" => ("<Button><Button.CommandBindings>", "</Button.CommandBindings></Button>"),
       "ContextMenu" => ("<Button><Button.ContextMenu>", "</Button.ContextMenu></Button>"),
@@ -99,8 +104,11 @@ internal static class WpfProbe {
   internal static IReadOnlyList<MigrationItem> Report(string markup, string folder, XamlDialect dialect) {
     var file = Path.Combine(folder, "View.xaml");
     File.WriteAllText(file, markup);
+    var picture = Path.Combine(folder, _picture);
+    if (!File.Exists(picture))
+      File.WriteAllBytes(picture, PngWriter.EncodeRgba(1, 1, [-1]));
     var report = new MigrationReport();
-    new MarkupView("View.xaml", report, dialect).Read(file, "Store", new(StringComparer.Ordinal));
+    new MarkupView("View.xaml", report, dialect) { Images = new("Store", "AppImages", new Dictionary<string, (string, string)> { [_picture] = (_picture, picture) }) }.Read(file, "Store", new(StringComparer.Ordinal));
     return report.Items;
   }
 }

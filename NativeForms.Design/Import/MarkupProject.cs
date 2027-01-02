@@ -16,9 +16,10 @@ internal sealed partial class ProjectConversion {
     MigrationItem? unreadable = null;
     var dialect = this.XamlDialectOf();
     var resources = this.ReadResources(files, dialect ?? XamlDialect.Wpf);
+    var images = new ViewImages(NamespaceOf(this.RootNamespace), this.FreeClass(files, "AppImages"), this.Addressed(files));
     foreach (var file in files.Where(IsView)) {
       token.ThrowIfCancellationRequested();
-      var view = new MarkupView(Path.GetRelativePath(_root, file), _report, dialect, resources);
+      var view = new MarkupView(Path.GetRelativePath(_root, file), _report, dialect, resources) { Images = images };
       if (view.Read(file, this.RootNamespace, used))
         views.Add(view);
       unreadable ??= view.Unreadable;
@@ -64,7 +65,7 @@ internal sealed partial class ProjectConversion {
       throw new IOException($"The generated view folder already exists in {_project}.");
     Directory.CreateDirectory(folder);
     var hasUsings = _xml.Descendants("ImplicitUsings").Any(static e => e.Value.Trim().ToLowerInvariant() is "enable" or "true");
-    var code = new ViewCode(_root, _report, bindings, hasUsings, constants);
+    var code = new ViewCode(_root, _report, bindings, hasUsings, constants) { Images = images };
     code.Find(views, files.Where(static f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).Select(f => Path.GetRelativePath(_root, f)));
     foreach (var view in views) {
       view.AddPageLinks(views);
@@ -94,6 +95,12 @@ internal sealed partial class ProjectConversion {
       Write("WpfCommands.cs", WpfCommands.Types);
     if (constants.Any)
       Write(constants.Name + ".cs", code.Constants());
+    if (images.All.Count > 0) {
+      Write(images.Name + ".cs", images.Source());
+      _items.Add(images.Items(_folder));
+      _report.Add(new(Path.GetRelativePath(_root, _path), 1, "Pictures", MigrationOutcome.Adjusted,
+        $"{(images.All.Count == 1 ? "1 picture is" : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{images.All.Count} pictures are"))} in the program as the file it is, and NativeFormsViews/{images.Name}.cs reads it for the views."));
+    }
     foreach (var file in code.Helpers.Keys)
       _items.Add(new XElement("Compile", new XAttribute("Include", Path.GetRelativePath(_folder, Path.Combine(_root, file)))));
 
@@ -155,8 +162,7 @@ internal sealed partial class ProjectConversion {
     var known = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     foreach (var file in files.Where(static f => f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)))
       known.TryAdd(Path.GetRelativePath(_root, file).Replace('\\', '/'), file);
-    var home = Path.GetRelativePath(_root, _folder).Replace('\\', '/');
-    var resources = new XamlResources(Read, home == "." ? "" : home, _xml.Descendants("AssemblyName").FirstOrDefault()?.Value.Trim() ?? Path.GetFileNameWithoutExtension(_path), _report, dialect) { Constants = new(NamespaceOf(this.RootNamespace), this.ConstantsName(files)) };
+    var resources = new XamlResources(Read, this.Home, _xml.Descendants("AssemblyName").FirstOrDefault()?.Value.Trim() ?? Path.GetFileNameWithoutExtension(_path), _report, dialect) { Constants = new(NamespaceOf(this.RootNamespace), this.FreeClass(files, "AppResources")) };
     // MAUI has one more for each platform, deeper down.
     var application = known.Keys.Where(static f => f.Split('/')[^1].Equals("App.xaml", StringComparison.OrdinalIgnoreCase)).MinBy(static f => f.Count(static c => c == '/'))
       ?? known.Keys.FirstOrDefault(f => Read(f)!.Contains("<Application", StringComparison.Ordinal));
@@ -170,12 +176,31 @@ internal sealed partial class ProjectConversion {
   /// <summary>A namespace as code writes it.</summary>
   private static string NamespaceOf(string name) => string.Join('.', name.Split('.').Select(CodeNames.Escape));
 
-  /// <summary><c>AppResources</c>, or a name after it that no file of the project has.</summary>
-  private string ConstantsName(string[] files) {
+  /// <summary>The project's folder from where the import starts, with slashes; empty when that is it.</summary>
+  private string Home => Path.GetRelativePath(_root, _folder).Replace('\\', '/') is var home && home == "." ? "" : home;
+
+  /// <summary>The files a view can name, by their path from where the import starts: those of the folder, and those the project links into it.</summary>
+  private Dictionary<string, (string Path, string File)> Addressed(string[] files) {
+    var known = new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase);
+    foreach (var file in files)
+      known.TryAdd(Path.GetRelativePath(_root, file).Replace('\\', '/'), (Path.GetRelativePath(_folder, file).Replace('\\', '/'), file));
+    foreach (var item in _xml.Descendants().Where(static e => e.Name.LocalName is "Resource" or "Content" or "EmbeddedResource" or "None")) {
+      var include = Include(item);
+      if (include.Length == 0 || include.AsSpan().ContainsAny("*?;$%@") || (item.Attribute("Link")?.Value ?? item.Elements().FirstOrDefault(static e => e.Name.LocalName == "Link")?.Value) is not { Length: > 0 } link)
+        continue;
+      var target = ProjectImporter.Resolve(_folder, include);
+      if (ProjectImporter.Within(_root, target) && File.Exists(target))
+        known.TryAdd((this.Home.Length == 0 ? "" : this.Home + "/") + (link = link.Trim().Replace('\\', '/').TrimStart('/')), (link, target));
+    }
+    return known;
+  }
+
+  /// <summary>The name of a class the import adds, or one after it that no file of the project has.</summary>
+  private string FreeClass(string[] files, string own) {
     var texts = files.Where(static f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)).Select(File.ReadAllText).ToArray();
-    var name = "AppResources";
+    var name = own;
     for (var i = 2; this.RootNamespace.Contains(name, StringComparison.Ordinal) || texts.Any(t => t.Contains(name, StringComparison.Ordinal)); ++i)
-      name = "AppResources" + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+      name = own + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
     return name;
   }
 
@@ -231,6 +256,9 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
   /// <summary>The views whose code names types of WPF's input.</summary>
   private readonly HashSet<MarkupView> _usesInput = [];
   internal readonly Dictionary<string, string> Helpers = new(ProjectImporter.Paths);
+
+  /// <summary>The pictures the views show.</summary>
+  internal required ViewImages Images { get; init; }
 
   internal void Read(MarkupView view) {
     _members[view] = [];
@@ -345,6 +373,8 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
       }
       if (constants.Any)
         trees.Add(CSharpSyntaxTree.ParseText(this.Constants(), cancellationToken: token));
+      if (this.Images.All.Count > 0)
+        trees.Add(CSharpSyntaxTree.ParseText(this.Images.Source(), cancellationToken: token));
       trees.AddRange(this.Helpers.Concat(this.Neighbours).Select(h => CSharpSyntaxTree.ParseText(h.Value, path: h.Key, cancellationToken: token)));
       var compilation = CSharpCompilation.Create("ViewConversion", trees, references, new(OutputKind.DynamicallyLinkedLibrary));
       if (this.FindShadows(views, compilation))
