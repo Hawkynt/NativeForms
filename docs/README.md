@@ -128,6 +128,7 @@ clock faces) keeps the committed file.
 | `Ruler` | owner-drawn | [ruler.md](controls/ruler.md) |
 | `SearchBox` | owner-drawn + hosted editor | [searchbox.md](controls/searchbox.md) |
 | `SegmentedControl` | owner-drawn | [segmentedcontrol.md](controls/segmentedcontrol.md) |
+| `ShapeBox` | owner-drawn | [shapebox.md](controls/shapebox.md) |
 | `SplitButton` / `DropDownButton` | owner-drawn | [splitbutton.md](controls/splitbutton.md) |
 | `SplitContainer` | owner-drawn | [splitcontainer.md](controls/splitcontainer.md) |
 | `Splitter` | owner-drawn | [splitter.md](controls/splitter.md) |

@@ -1,6 +1,5 @@
-Portions of the XAML import (NativeForms.Design/Import/Xaml) are ports of dotnet/wpf: the path mini-language
-(XamlGeometry.cs, from AbbreviatedGeometryParser) and the whitespace rules (XamlWhitespace.cs, from XamlText).
-https://github.com/dotnet/wpf/blob/aaa63f8ee493324e5495052850640d2c0fd65302/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/ParsersCommon.cs
+Portions of the XAML import (NativeForms.Design/Import/Xaml) are ports of dotnet/wpf: the whitespace rules
+(XamlWhitespace.cs, from XamlText).
 https://github.com/dotnet/wpf/blob/aaa63f8ee493324e5495052850640d2c0fd65302/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Xaml/Parser/XamlText.cs
 
 The MIT License (MIT)

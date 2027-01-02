@@ -477,7 +477,8 @@ Each statement of `InitializeComponent` becomes a `DesignStatement` with a `Kind
 
 Readable values (`DesignValueKind`) are literals, `null`, enum members (including `|` flags and the
 casts Windows Forms writes around them), `Color.Name` / `SystemColors.Name` / `Color.FromArgb(...)`,
-`new Point/PointF/Size/SizeF/Rectangle/Padding/Font(...)` with constant arguments, and references to
+`new Point/PointF/Size/SizeF/Rectangle/Padding/Font(...)` with constant arguments, `new float[] { ... }`,
+gradients (`new LinearGradientFill(...)`, `new RadialGradientFill(...)`), and references to
 other components (`this.AcceptButton = this.okButton;`).
 
 `DockStyle.Fill` and `Strings.Ok` have the same syntax. `Parse` therefore takes an optional
@@ -734,7 +735,7 @@ The parts, all testable without a display:
 |---|---|
 | `DesignHistory` | Runs commands on the document and keeps the file text before and after each one. Undo and redo re-read that text, so they are exact to the byte and replace `Document`. Commands with the same merge key fold into one step. A command that changes nothing records nothing. A command that throws leaves the document as it was. |
 | `DesignScene` | The live picture: real toolkit controls created by the catalog, under a `Panel` standing in for the form's client area (`ClientSize`, else `Size`, else 300×300). The toolkit's Dock/Anchor engine lays them out. Event handlers are never wired, so clicks, focus and timers do nothing. `Visible = false` is not replayed, because the designer shows hidden controls. Values outside the readable subset (opaque code) keep their defaults. Unknown types show as a `DesignPlaceholder`. A chart shows what its code builds, see [below](#charts-on-the-surface). Components without a parent are listed in `Tray`. Hit-testing, bounds and drop containers work in surface coordinates, with the origin at the form's top-left. |
-| `DesignValueConverter` | Turns a `DesignValue` back into an object: literals, enums (flags and casts included), `Color`/`SystemColors`/`FromArgb`, `Point`/`Size`/`Rectangle`/`Padding`/`…F`, `new Font(family, size[, style])` and component references. |
+| `DesignValueConverter` | Turns a `DesignValue` back into an object: literals, enums (flags and casts included), `Color`/`SystemColors`/`FromArgb`, `Point`/`Size`/`Rectangle`/`Padding`/`…F`, `new Font(family, size[, style])`, `new float[] { … }`, `LinearGradientFill`/`RadialGradientFill` with their stops, and component references. |
 | `DesignSelection` | The selected names. The first is the primary; the form is only ever selected alone. |
 | `DesignGeometry` | The 8 grips (7 px), which grips the dock allows, resize maths with a minimum size, and grid steps. |
 | `SnapEngine` | Pulls moving edges within 4 px onto sibling and container edges, ruler guides, sibling text baselines and the recommended spacing (the facing margins of two siblings; the container's padding plus the control's margin), and reports each snap line with its kind and, for spacing, the distance. |
@@ -2191,6 +2192,28 @@ An access key (`_File`) becomes a mnemonic (`&File`), or goes where the control 
 a `ToolTip` component, `IsDefault` and `IsCancel` to the window's `AcceptButton` and `CancelButton`, `AutomationProperties.Name` and
 `HelpText` to the accessible name and description, `Loaded` of the window to `Load`. `MediaElement` and the ink controls become
 a placeholder; `Checked` and `Unchecked` handlers are reported, because `CheckedChanged` comes for both.
+
+### WPF shapes
+
+The shapes become a [`ShapeBox`](controls/shapebox.md) (#488):
+
+| WPF | becomes |
+|---|---|
+| `Rectangle`, `Ellipse` | `Kind`; `RadiusX` and `RadiusY` are `CornerRadiusX` and `CornerRadiusY` |
+| `Path` | `Kind = ShapeKind.Path` with the text of `Data` as it is written |
+| `Line`, `Polyline`, `Polygon` | a path through their points |
+| a geometry written as elements | the same path as text: `PathGeometry` with its figures and segments, `GeometryGroup`, `LineGeometry`, `RectangleGeometry`, `EllipseGeometry` |
+| `Fill` with a colour, `LinearGradientBrush` or `RadialGradientBrush` | `FillColor`, or `Fill` with the same points, stops and `SpreadMethod` |
+| `Stroke`, `StrokeThickness`, `StrokeDashArray`, `StrokeLineJoin`, `StrokeStartLineCap` | `StrokeColor`, `StrokeThickness`, `DashPattern`, `StrokeJoin`, `StrokeCap` |
+| `Stretch` | `Stretch` |
+| `Opacity` of the shape and of its brushes | the alpha of its colours |
+
+- **Size.** Without `Width` and `Height` a path is as large as its points reach, as in WPF. In a `Canvas` the control covers only what the path
+  shows, and `Origin` is where that begins, so a path in a corner of a large canvas does not lie over everything else.
+- **Brushes in resources** work as written at the shape. A solid one stays its constant in `AppResources`; a gradient is written at each shape.
+- **Reported**: other brushes (`ImageBrush`, `DrawingBrush`, `VisualBrush`), combined geometries, transforms of a shape, a brush or a
+  geometry, an outline with a gradient (it gets the first colour), ends of a line that differ, `StrokeDashCap`, `StrokeDashOffset`,
+  `StrokeMiterLimit`, and `MappingMode="Absolute"` on a shape without a width and a height. Gradients of other elements are reported too.
 
 ### WPF texts
 

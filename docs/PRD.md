@@ -2679,6 +2679,11 @@ strategy (may differ per platform; note exceptions inline).
         coordinates, and dragging a marker moves it
   - [x] `ZoomPanel` paints its rulers through `Ruler`; its paint is call-for-call identical to the former
         private painter (recorded golden), and a ruler repaint allocates nothing
+- [x] `ShapeBox` (owner, #488) — a rectangle, an ellipse or a path in the mini-language of WPF and SVG, filled with a colour or a linear
+      or radial gradient, outlined with thickness, dashes, ends and joins (`ShapeBoxTests`):
+  - [x] smooth edges at the resolution of the screen; plain rectangles and ellipses through the platform's primitives
+  - [x] rounded corners, `Stretch` and `Origin`; shapes of one container that overlap show each other
+  - [x] a repaint allocates nothing
 - [x] `GraphView` / node-port-edge diagram (owner, #186) — `GraphNode` (id, title, icon, accent, body
       text, ports, value-type position and size), `GraphPort` (in/out, type tag, multiplicity),
       `GraphEdge` (port to port or node to node, label, solid/dashed/dotted, arrowheads, layout route),
@@ -3701,6 +3706,7 @@ same commit. `—` = not applicable.
 | `ZoomPanel` (wheel-zoom, pan, rulers, grid, zoom slider)                         | ✔     | ✔    | [controls/zoompanel.md](controls/zoompanel.md)                                                       |
 | `Viewbox` (uniform/fill scaling panel with inverse hit-testing)                  | ✔     | ✔    | [controls/viewbox.md](controls/viewbox.md)                                                           |
 | `Ruler` (units, zoom, origin, highlight, guides)                                 | ✔     | ✔    | [controls/ruler.md](controls/ruler.md)                                                               |
+| `ShapeBox` (rectangle, ellipse, path, gradients, pens)                           | ✔     | ✔    | [controls/shapebox.md](controls/shapebox.md)                                                         |
 | `GraphView` (nodes, ports, edges, groups, minimap, highlighting, layout hook)     | ✔     | ✔    | [controls/graphview.md](controls/graphview.md)                                                       |
 | `Chart` (line, area, bar, pie, scatter, bubble, financial; axes, legends, titles) | ✔     | ✔    | [controls/chart.md](controls/chart.md)                                                               |
 | `PropertyGrid` (typed rows, pickers, attribute generator)                        | ✔     | ✔    | [controls/propertygrid.md](controls/propertygrid.md)                                                 |
@@ -6227,6 +6233,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `TextWrapping`, `TextTrimming` and `TextDecorations`
   - [x] access keys: `AccessText`, and `Label.Target` as `Label.MnemonicTarget`
   - [x] the report names what a text cannot hold: controls, named parts, links of a document, handlers that differ from link to link
+- [ ] The shapes, brushes, transforms and effects of WPF (#488), specified in `docs/designer.md` ("WPF shapes"), tested by
+      `WpfShapeImportTests`, which compiles the converted window and opens it in the designer:
+  - [x] `Rectangle`, `Ellipse`, `Line`, `Polyline`, `Polygon` and `Path` as `ShapeBox`; geometries written as text or as elements
+  - [x] linear and radial gradients of a fill, `Opacity` of shapes and brushes, brushes in resources
+  - [x] the designer shows gradients and dash patterns
+  - [ ] gradients behind panels and controls, and of an outline; a `BorderBrush` with its thickness and corner radius
+  - [ ] `ImageBrush`, `DrawingBrush`, `VisualBrush`
+  - [ ] `RenderTransform`, `LayoutTransform`, `Effect`, `OpacityMask`, `Clip`
 - [ ] The data bindings of WPF (#484), specified in `docs/designer.md` ("WPF data bindings"), tested by `WpfBindingImportTests`, which
       compiles and runs the converted window:
   - [x] the type of a data context from the markup, the code or `d:DataContext`; paths of any length, each name checked
