@@ -81,14 +81,16 @@ public sealed class BarRenderer : ChartRenderer {
       return;
 
     // One series may set the width for all; bars drawn behind each other have the whole of it, or a width of their own.
-    var (options, beside) = Shared(all);
-    var lanes = this.IsStacked ? Stacking.GroupOf(all, all.Count).Count : beside ? all.Count : 1;
+    var (options, beside) = this.Shared(context, all);
+    // In a 3-D area the groups of a stack stand behind each other as well.
+    var stands = context.Scene is not null && context.Area!.Style3D is { IsClustered: false };
+    var lanes = this.IsStacked && !stands ? LanesOf(context) : beside && !this.IsStacked ? all.Count : 1;
     var shared = WidthOf(context, options, lanes);
     var minimum = context.Scale(3);
     for (var s = 0; s < all.Count; ++s) {
       var series = all[s];
       var geometry = series.Geometry;
-      var lane = this.IsStacked ? Stacking.GroupOf(all, s).Index : beside ? s : 0;
+      var lane = this.IsStacked && stands ? 0 : this.IsStacked ? Stacking.GroupOf(all, s).Index : beside ? s : 0;
       var points = series.Points.Items;
       var width = beside || this.IsStacked || ReferenceEquals(series.OptionsOrDefault, ChartSeriesOptions.Default) ? shared : WidthOf(context, series.OptionsOrDefault, 1);
       var group = width * lanes;
@@ -139,9 +141,12 @@ public sealed class BarRenderer : ChartRenderer {
     }
   }
 
-  private static (ChartSeriesOptions Options, bool Beside) Shared(ChartSeriesView all) {
+  /// <summary>In a 3-D area bars stand behind each other unless it is clustered.</summary>
+  internal override bool SharesDepth(ChartRenderContext context) => this.IsStacked || context.Area!.Style3D is { IsClustered: true };
+
+  private (ChartSeriesOptions Options, bool Beside) Shared(ChartRenderContext context, ChartSeriesView all) {
     var options = ChartSeriesOptions.Default;
-    var beside = true;
+    var beside = context.Scene is null || this.SharesDepth(context);
     foreach (var series in all) {
       if (ReferenceEquals(options, ChartSeriesOptions.Default))
         options = series.OptionsOrDefault;
@@ -151,11 +156,15 @@ public sealed class BarRenderer : ChartRenderer {
     return (options, beside);
   }
 
+  /// <summary>How many bars stand side by side in a slot: one per series, or per group of a stack.</summary>
+  internal static int LanesOf(ChartRenderContext context)
+    => context.Groups[context.GroupIndex].Renderer is BarRenderer { IsStacked: true } ? Stacking.GroupOf(context.Series, context.Series.Count).Count : context.Series.Count;
+
   /// <summary>How far the bars of a series stand from the middle of their slots, for what belongs to them; 0 for a series of another kind.</summary>
   internal static double OffsetOf(ChartRenderContext context, ChartSeries series) {
     for (var g = 0; g < context.GroupCount; ++g)
-      if (context.Groups[g] is { Renderer: BarRenderer { IsStacked: false } } group && group.Series.IndexOf(series) is >= 0 and var lane) {
-        var (options, beside) = Shared(new(group.Series));
+      if (context.Groups[g] is { Renderer: BarRenderer { IsStacked: false } bars } group && group.Series.IndexOf(series) is >= 0 and var lane) {
+        var (options, beside) = bars.Shared(context, new(group.Series));
         if (!beside)
           return 0;
 
@@ -166,7 +175,7 @@ public sealed class BarRenderer : ChartRenderer {
     return 0;
   }
 
-  private static double WidthOf(ChartRenderContext context, ChartSeriesOptions options, int lanes) {
+  internal static double WidthOf(ChartRenderContext context, ChartSeriesOptions options, int lanes) {
     var width = context.SlotSize * options.PointWidth / lanes;
     if (options.PixelPointWidth > 0)
       width = context.Scale(options.PixelPointWidth);

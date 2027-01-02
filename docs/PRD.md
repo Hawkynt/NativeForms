@@ -2781,8 +2781,12 @@ strategy (may differ per platform; note exceptions inline).
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot
         keeps a third of it; otherwise a smaller font, then the other side, then cut texts, then no legend. Labels
         beside the plot leave it half of the area (`ChartLegendRoomTests`)
-  - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,
-        perspective and walls; a flat chart pays nothing for it. Flat until then
+  - [x] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line, and every other type with axes, with
+        rotation, inclination, perspective, right-angle axes, light, walls and clusters; hit testing, labels, axes and
+        annotations follow; `ChartArea.TransformPoints`; a flat chart pays nothing for it (`ChartDepthTests`)
+  - [x] Funnels and pyramids with depth (#1096): round or square base (`Options.StageBase`), tilted by `Options.StageTilt`;
+        `Funnel3DDrawingStyle`, `Pyramid3DDrawingStyle`, `Funnel3DRotationAngle` and `Pyramid3DRotationAngle` set them
+        (`ChartFunnelDepthTests`). Radar and polar charts are flat, as in DataVisualization
 - [x] Chart families (owner, #555) — the other renderer families of FrameworkExtensions' `AdvancedChart`,
       in the same package and model. A `ShapeRenderer` lays its series out as `ChartShapes` (rectangles,
       ellipses, polygons, lines, texts, each naming its series and point); drawing, hover, selection and

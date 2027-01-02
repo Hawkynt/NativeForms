@@ -81,6 +81,12 @@ internal sealed class ChartCustomProperties {
       case "MAXPIXELPOINTWIDTH":
         options.MaxPixelPointWidth = (int)Number(value, 0);
         break;
+      case "PIXELPOINTDEPTH":
+        options.PixelPointDepth = (int)Number(value, 0);
+        break;
+      case "PIXELPOINTGAPDEPTH":
+        options.PixelPointGapDepth = (int)Number(value, 0);
+        break;
       case "DRAWSIDEBYSIDE":
         options.DrawSideBySide = !Is(value, "False");
         break;
@@ -235,6 +241,12 @@ internal sealed class ChartCustomProperties {
         break;
       case "FUNNELPOINTGAP" or "PYRAMIDPOINTGAP":
         options.StageGap = Number(value, double.NaN);
+        break;
+      case "FUNNEL3DDRAWINGSTYLE" or "PYRAMID3DDRAWINGSTYLE":
+        options.StageBase = Is(value, "CircularBase") ? ChartStageBase.Round : Is(value, "SquareBase") ? ChartStageBase.Square : standard.StageBase;
+        break;
+      case "FUNNEL3DROTATIONANGLE" or "PYRAMID3DROTATIONANGLE":
+        options.StageTilt = (int)Number(value, standard.StageTilt);
         break;
       case "FUNNELMINPOINTHEIGHT" or "PYRAMIDMINPOINTHEIGHT":
         options.MinStageHeight = Number(value, 0);

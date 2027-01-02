@@ -8,7 +8,7 @@ internal sealed partial class MainForm {
   /// <summary>
   /// The Charts page (#352): four <see cref="Chart"/>s from the charting package — lines, a spline and an
   /// area sharing one plot, stacked columns, a donut with its percentages, and a candlestick price
-  /// chart. Clicking a point or a legend item reports it in the status line.
+  /// chart. Clicking a point or a legend item reports it in the status line, and a check box draws all of them with depth.
   /// </summary>
   private TabPage BuildChartsPage() {
     var page = new TabPage("Charts") { ImageIndex = _IconBlue };
@@ -89,7 +89,14 @@ internal sealed partial class MainForm {
       chart.LegendItemClicked += (_, e) => this.SetStatus($"Chart: legend item {e.Item.Text} toggled.");
     }
 
-    page.Controls.AddRange(trend, revenue, share, price);
+    var depth = new CheckBox { Bounds = new(16, 548, 200, 22), Text = "With depth (3-D)" };
+    depth.CheckedChanged += (_, _) => {
+      foreach (var chart in new[] { trend, revenue, share, price })
+        chart.DefaultArea.Area3DStyle.Enable3D = depth.Checked;
+    };
+
+    page.Controls.AddRange(trend, revenue, share, price, depth);
+    this.Publish("charts.depth", depth);
     this.Publish("charts.trend", trend);
     this.Publish("charts.revenue", revenue);
     this.Publish("charts.share", share);

@@ -35,10 +35,10 @@ public abstract class ShapeRenderer : ChartRenderer {
   /// <inheritdoc/>
   public override ChartHitTestResult? HitTest(ChartRenderContext context, Point location) {
     ArgumentNullException.ThrowIfNull(context);
-    if (!context.Shapes.HitTest(location, context.Scale(5), out var index, out var point))
+    if (!context.Shapes.HitTest(context, location, context.Scale(5), out var index, out var point))
       return null;
 
-    var series = context.Series[index];
+    var series = context.GroupSeries[index];
     return new() {
       ElementType = ChartHitTestElement.DataPoint,
       Series = series,
@@ -86,6 +86,9 @@ public abstract class ShapeRenderer : ChartRenderer {
   }
 
   internal static string PointName(ChartRenderContext context, ChartSeries series, int index) => NameOf(context, series, index);
+
+  /// <summary>Most types lay all series out together; one whose series only overlap gives each a row of its own.</summary>
+  internal override bool SharesDepth(ChartRenderContext context) => true;
 
   internal static bool Shown(ChartPoint point) => IsShown(point);
 

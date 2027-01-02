@@ -269,10 +269,13 @@ public sealed class ChartShapes {
 
   internal void Draw(ChartRenderContext context, IGraphics graphics) {
     var chart = context.Chart!;
-    var series = context.Series;
+    var series = context.GroupSeries;
     var selection = context.Theme.SelectionBackground;
     for (var i = 0; i < _shapeCount; ++i) {
       ref readonly var shape = ref _shapes[i];
+      if (!context.Draws(shape.Series))
+        continue;
+
       var owner = shape.Series >= 0 ? series[shape.Series] : null;
       var hovered = owner is not null && (shape.Point >= 0 && chart.IsHovered(owner, shape.Point) || chart.IsHighlighted(owner));
       var selected = owner is not null && shape.Point >= 0 && chart.IsSelected(owner.Points.Items[shape.Point]);
@@ -326,6 +329,9 @@ public sealed class ChartShapes {
         graphics.PopClip();
     }
 
+    if (!context.Draws(-1))
+      return;
+
     for (var i = 0; i < _labelCount; ++i) {
       ref readonly var label = ref _labels[i];
       if (label.Angle != 0)
@@ -345,10 +351,10 @@ public sealed class ChartShapes {
   }
 
   /// <summary>The topmost shape of a point under <paramref name="location"/>.</summary>
-  internal bool HitTest(Point location, int slack, out int series, out int point) {
+  internal bool HitTest(ChartRenderContext context, Point location, int slack, out int series, out int point) {
     for (var i = _shapeCount - 1; i >= 0; --i) {
       ref readonly var shape = ref _shapes[i];
-      if (shape.Series < 0 || shape.Point < 0)
+      if (shape.Series < 0 || shape.Point < 0 || !context.Draws(shape.Series))
         continue;
 
       var box = shape.Box;
