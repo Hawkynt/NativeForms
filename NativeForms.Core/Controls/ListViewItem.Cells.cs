@@ -4,7 +4,7 @@ using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
 
-public sealed partial class ListViewItem {
+public partial class ListViewItem {
   private ListViewSubItemCollection? _cells;
 
   /// <summary>
@@ -96,7 +96,7 @@ public sealed partial class ListViewItem {
   /// One cell of a <see cref="ListViewItem"/>'s row, as WinForms' <c>ListViewSubItem</c>. While it is one of an item's
   /// <see cref="Cells"/> its <see cref="Text"/> is that cell's text; on its own it keeps its text until it is added.
   /// </summary>
-  public sealed partial class ListViewSubItem {
+  public partial class ListViewSubItem {
     private string _text = string.Empty;
 
     /// <summary>Creates a cell with no text.</summary>

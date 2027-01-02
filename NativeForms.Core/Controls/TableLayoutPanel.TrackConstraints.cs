@@ -159,7 +159,7 @@ public partial class TableLayoutPanel {
       if (active[i] == 0)
         continue;
 
-      var share = i == lastActive ? distribute - assigned : (int)(distribute * (weights[i] / finalWeight));
+      var share = i == lastActive ? distribute - assigned : (int)(distribute * (double)weights[i] / finalWeight);
       if (share < mins[i])
         share = mins[i];
       else if (share > maxs[i])

@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// colours and passes them on, so no renderer has to know about animation. One instance serves every frame, and its
 /// buffer only grows, so a frame allocates nothing.
 /// </summary>
-internal sealed partial class AnimatedGraphics : IGraphics {
+internal sealed partial class AnimatedGraphics : IGraphics, IMarkerSurface {
   private IGraphics _inner = null!;
   private Point[] _points = [];
   private double _scaleX, _scaleY, _opacity, _textOpacity;
@@ -21,6 +21,12 @@ internal sealed partial class AnimatedGraphics : IGraphics {
     (_scaleX, _scaleY, _offsetX, _opacity, _textOpacity) = (scaleX, scaleY, offsetX, opacity, textOpacity);
     return this;
   }
+
+  public bool Turns => _inner is IMarkerSurface { Turns: true };
+
+  public void Pin(Point point) => (_inner as IMarkerSurface)?.Pin(this.At(point));
+
+  public void Unpin() => (_inner as IMarkerSurface)?.Unpin();
 
   private bool IsScaled => _scaleX != 1 || _scaleY != 1;
 

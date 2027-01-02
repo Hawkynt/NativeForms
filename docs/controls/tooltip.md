@@ -108,7 +108,7 @@ tip.Draw += (_, e) => {
   the importer renames it. There is no `ShowAlways` (tips always show).
 - **A tip shown from code is the toolkit's surface on every backend**, a native widget's too (the platform tip
   cannot be placed); it raises `Popup` and honours `OwnerDraw`, the styles and `StripAmpersands` like a hover tip.
-  `StopTimer` is public, since the component is sealed.
+  `StopTimer` is public, not protected.
 - **Styled tips are drawn by the toolkit**, not by the Win32 tooltip control's balloon and title styles;
   the icon is the theme's status disc, not the system icon.
 - **`SetToolTip` holds a strong reference to the control** in its text map. A `ToolTip` outliving

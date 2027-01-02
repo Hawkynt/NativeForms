@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms;
 /// <param name="index">The index of the item about to change.</param>
 /// <param name="newCheckValue">The state the item is about to take.</param>
 /// <param name="currentValue">The item's state right now.</param>
-public sealed partial class ItemCheckEventArgs(int index, CheckState newCheckValue, CheckState currentValue) : EventArgs {
+public partial class ItemCheckEventArgs(int index, CheckState newCheckValue, CheckState currentValue) : EventArgs {
   /// <summary>The index of the item about to change.</summary>
   public int Index { get; } = index;
 

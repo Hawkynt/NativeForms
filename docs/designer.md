@@ -89,7 +89,7 @@ show it with the same text, icon, state and shortcut, and its tooltip names the 
 | Tab | Groups |
 |---|---|
 | Home | Undo, Redo, Delete, alignment and its reference, equal sizing, distribution, horizontal and vertical flips, and 90° layout rotation |
-| Insert | The toolbox's categories in the same order, a button per control; the groups fold into drop-down buttons when the window is too narrow for them, and a library's category of more than 15 controls splits into alphabetical groups (`Gauges A–K`) |
+| Insert | The toolbox's categories in the same order, a button per control; the groups fold into drop-down buttons when the window is too narrow for them, and a library's category of more than 18 controls splits into alphabetical groups (`Gauges A–K`) |
 | Layout | Snap mode and grid size, independent targets and tolerance, tab order and docking |
 | Code | View (Code F7, Design Shift+F7), Files (the designer file, reopen closed Ctrl+Shift+T), the selected component's default event handler |
 | View | Panes (Toolbox, Outline, Properties, Errors), Zoom (in, out, 100%, a level from 25% to 400%), Show (rulers, grid, clear guides), Reset layout, Theme, Accent, Form preview, Form theme (New theme, Edit theme), Accessibility (Vision simulation) |
@@ -771,6 +771,27 @@ The surface reads these statements in their order and runs nothing of the projec
 
 What is left out keeps its default and the rest is drawn. If it concerns the chart, a line at its lower left says
 *Some of this chart is only known at run time.* That line is on the surface only, not in the file or the running app.
+
+### Named constants on the surface
+
+A value can name a constant of the project (#1192), alone or as an argument:
+
+```csharp
+this.save.BackColor = AppResources.Accent;
+this.save.Size = new Size(AppResources.Wide, 30);
+```
+
+The designer reads the constant from the project's source and runs nothing. It takes `const` and `static readonly` fields of
+any class, by class name or in full (`global::Store.AppResources.Accent`), whose value is a literal, a colour, a size, a distance, a
+font or another such constant.
+
+- The surface shows the value. The property grid shows it too, and its description starts with *From AppResources.Accent.*
+- Typing the value it has keeps the constant. Another value replaces the constant on the selected controls only; to change it
+  for all, change the constant in the code.
+- When a file with a constant changes on disk, the form shows the new value as soon as the designer gets the focus.
+- A field that a method, a calculation or a static constructor sets, one that refers to itself, or one that two classes of
+  the same name have is not read: the property keeps its default on the surface, without an error, and the grid shows the
+  code, read-only. The file does not change.
 
 ### Align and distribute
 
@@ -2055,7 +2076,8 @@ on nuget.org: they are among the files of the nightly, to be used as a local fee
 A designer built from a checkout has no such versions. It references the last released set, which `ToolkitPackages.cs` holds, and the
 report says of a package that was never released that it is not on nuget.org yet. Code that uses a member added since that release
 does not compile against it: pack the checkout into a local feed and set `ProjectImportOptions.PackageVersion`, one version for every
-package, which wins over both.
+package, which wins over both. After a release, `dotnet test NativeForms.Design.Tests --filter TestCategory=NuGet` compares the set with
+the newest versions on nuget.org and names every difference.
 
 ### Opening WPF, WinUI, MAUI and WebForms views
 
@@ -2113,6 +2135,7 @@ so the panels of WPF and WinUI become tables (#481), and a converted window foll
 | `UniformGrid` | a table of equal tracks; without `Rows` or `Columns` as many as WPF makes, `FirstColumn` moves the first child |
 | `WrapPanel` | a wrapping `FlowLayoutPanel`, from the left unless `Orientation` says otherwise |
 | `Canvas` | a `Panel`; `Right` and `Bottom` keep their distance to that edge where `Left` or `Top` is not set; `Panel.ZIndex` orders its children |
+| `GridSplitter` | a [`TableLayoutSplitter`](controls/tablelayoutsplitter.md) with `ResizeDirection`, `ResizeBehavior` and the increments, at the right of its cell unless it is aligned; 5 px where it has no size. `ShowsPreview` is left out: the tracks follow the pointer |
 | `Viewbox` | a `Viewbox` with `Stretch` and `StretchDirection`; its child keeps the size it wants |
 | `Border`, `ScrollViewer`, `GroupBox`, a window | the child fills it; the child's margin becomes padding, and a child that is aligned gets a table of one cell |
 
@@ -2124,7 +2147,7 @@ centres it, as in WPF; that is its `Anchor`. `TextBlock` and `Label` fill the ce
 `Hidden` keeps the space it had, by a panel of that size around the control.
 
 A table that has auto-sized tracks lays out as in Windows Forms (`CellLayout = WindowsForms`), so its children have an explicit
-margin. `GridSplitter` (#1188) is not converted; the report has it.
+margin.
 
 ### WPF controls
 
@@ -2167,8 +2190,32 @@ views, and runs nothing. Each element gets the values as if they were written on
   toolkit's theme: a generated `ApplyThemeColors` takes them from `ITheme` when the view loads and when the theme changes. The
   design view does not run it and shows the default colour. Nothing is written where the control has that colour anyway.
 
-The generated code has plain values, so a style is no longer one place to edit (#1192); the report says once per project how many
-styles went to how many elements. It also has every setter that an element of the style does not take, once, with the issue
+**Named resources stay one place to edit** (#1192). Each colour, brush, number, length, distance and text with a key that a view
+takes becomes a constant in `NativeFormsViews/AppResources.cs`, and the views refer to it:
+
+```csharp
+internal static readonly Color Deep = Color.FromArgb(16, 32, 48);
+internal static readonly Color Face = Deep;    // <SolidColorBrush x:Key="Face" Color="{StaticResource Deep}"/>
+internal const float Body = 12F;               // a font size of 16 pixels, in points
+
+this.save.BackColor = AppResources.Face;       // also when a style's setter names the resource
+```
+
+- A constant has the value as the control takes it: points for a font size, `&Save` for a caption `_Save`. A resource two
+  kinds of member take in different forms has one constant for each (`Tip`, `Tip2`).
+- The names are the keys, without what C# does not allow in them (`accent.brush` is `AccentBrush`); a number tells apart two
+  resources of one name. A project that has the word `AppResources` already gets `AppResources2`.
+- Two resources with the same colour stay two constants, and a control keeps its own where its container has the other one.
+- The view has a plain value where it is computed with another (a padding and the thickness of its border) or where it is
+  none of these (an alignment, a visibility). The report names each such resource with the first place. Positions and sizes the
+  import derives from a value, such as the room in a star column, do not follow it either.
+- A `DynamicResource` that code replaces at run time stays reported, with its constant: the toolkit has no lookup at run
+  time, so that code has to set the properties of the controls.
+- Fonts have no family here (#492), only their size.
+
+[Named constants on the surface](#named-constants-on-the-surface) says how the designer reads them. What a style's setter has
+without a resource is a plain value on each element; the report says once per project how many styles went to how many
+elements. It also has every setter that an element of the style does not take, once, with the issue
 for it: templates (#486), triggers (#487), gradients, images and borders (#488); and each line of code that replaces a resource at
 run time.
 
@@ -2731,7 +2778,11 @@ always paints itself double-buffered and repaints when resized. `new Font(font, 
 
 A class derived from a type that is sealed, a struct or without a usable constructor in NativeForms, a `DataGridViewRow` for
 example, stays under `#if WINFORMS_ORIGINAL` with all its parts (#1175). Its report entry names the class, that type and what to do
-instead; a use of the class elsewhere is reported with a reference to that entry.
+instead; a use of the class elsewhere is reported with a reference to that entry. What an application creates itself can be derived
+from: items, nodes, styles, components, dialogs, paper and printer settings, and event data. An override of `Clone` returns the
+toolkit's type there, and its `return` values are cast. An item or node class with state of its own
+gets a `CreateCloneInstance` that runs its parameterless constructor for a copy, as Windows Forms does. A class without a public one gets
+none: `Clone` throws in Windows Forms, here it copies the fields. `SubItems` inside a class derived from `ListViewItem` becomes `Cells`.
 
 Code that names the type of a control's collection gets the toolkit's (#1182): `ListView.ListViewItemCollection`,
 `ListView.ColumnHeaderCollection` and `ListViewGroupCollection` become an `ObservableList<T>` of items, columns and groups, the

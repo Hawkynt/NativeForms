@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms;
 /// shortcut folder of the chooser; the Cocoa panels have no API for their sidebar and ignore the places
 /// (<c>docs/backends.md</c>).
 /// </remarks>
-public sealed class FileDialogCustomPlace {
+public class FileDialogCustomPlace {
   /// <summary>Creates a place for a folder path.</summary>
   public FileDialogCustomPlace(string path) => this.Path = path;
 

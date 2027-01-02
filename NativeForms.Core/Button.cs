@@ -151,7 +151,10 @@ public partial class Button : ButtonBase, IButtonControl {
   protected override bool IsInputKey(Keys keyData) => keyData is Keys.Space;
 
   /// <inheritdoc/>
-  protected override void OnPaint(PaintEventArgs e) {
+  protected override void OnPaint(PaintEventArgs e) => this.PaintFace(e, this.Focused);
+
+  /// <inheritdoc/>
+  private protected override void PaintFace(PaintEventArgs e, bool focused) {
     var g = e.Graphics;
     var theme = this.Theme;
     var textColor = this.PaintButtonFace(g, @checked: false);
@@ -165,7 +168,7 @@ public partial class Button : ButtonBase, IButtonControl {
 
     this.PaintContent(g, this.DisplayRectangle, textColor);
 
-    if (this.Focused)
+    if (focused)
       GlyphRenderer.DrawFocusRing(
           g,
           theme,

@@ -33,7 +33,7 @@ public enum ChartStartFromZero : byte {
 /// How a value axis leaves out the ranges its data skips (<see cref="ChartAxis.ScaleBreakStyle"/>), so that a few high
 /// values do not flatten all others. Axes with stacked series, a logarithmic scale or a zoomed view have no breaks.
 /// </summary>
-public sealed class ChartScaleBreakStyle : ChartElement {
+public class ChartScaleBreakStyle : ChartElement {
   private void Set<T>(ref T storage, T value) {
     if (EqualityComparer<T>.Default.Equals(storage, value))
       return;

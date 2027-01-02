@@ -637,8 +637,15 @@ background colour, and the parts inside a widget have rules of their own, so col
 and lists on a dark form (#1198). `GtkWidgetTheme` turns the theme's colours into one style sheet for the process, once per
 set of colours, and a widget wears it by a style class; without a theme it has none and looks as the desktop says. No
 setting of the desktop is touched, and GTK's own dialogs keep the desktop's look. The other backends answer no and get the
-theme's colours through `SetColors`: on Win32 a themed push button, check box, radio button and group box draw their own
-text and face, and macOS switches the light or dark appearance of the whole application instead.
+theme's colours through `SetColors`; macOS switches the light or dark appearance of the whole application instead.
+
+On Win32 those colours reach labels, editors and lists, but a button of ComCtl32 version 6 draws its text in the visual
+style's colour whatever `WM_CTLCOLOR*` says: dark captions on a dark form (#1208). While an application theme is set, the
+toolkit's painter therefore draws the face of a native push button, check box, radio button and group box
+(`OwnerDrawnControl.PaintWidgetFace`), and the window stays the stock one for input and screen readers. The first three ask
+for it themselves (`NM_CUSTOMDRAW`); a group box does not, so its frame window is subclassed for the time of the theme.
+With visual styles off the classic controls take the colours by themselves. The documented API has no dark look for the
+arrow of a combo box or for scroll bars, so they keep the desktop's.
 
 A rounded rectangle is round here too. It was square until now — the two calls forwarded to their
 square siblings, which is why the toggle switch's pill, the toast, the info bar and the progress tiles

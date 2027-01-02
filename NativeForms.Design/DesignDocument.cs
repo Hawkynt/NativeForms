@@ -39,6 +39,9 @@ public sealed partial class DesignDocument {
   /// <summary>The design of the base form or user control this one derives from, or <see langword="null"/>; see <see cref="Parse"/>.</summary>
   public DesignDocument? BaseDesign { get; private set; }
 
+  /// <summary>The project's named constants the values are read with, or <see langword="null"/>; see <see cref="Parse"/>.</summary>
+  public DesignConstants? Constants { get; private set; }
+
   /// <summary>
   /// The controls this type inherits from <see cref="BaseDesign"/>, in the base's creation order. This file sets
   /// their properties and events (<c>this.okButton.Text = …</c>) but never creates or removes them. One the base

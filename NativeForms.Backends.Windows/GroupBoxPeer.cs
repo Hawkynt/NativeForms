@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Backends.Windows;
 
@@ -22,6 +23,35 @@ internal sealed partial class GroupBoxPeer : Win32CanvasPeer, IGroupBoxPeer {
   /// <summary>The stock <c>BS_GROUPBOX</c> window drawn under the hosted children.</summary>
   internal nint FrameHandle => _frame;
   private Size _size;
+
+  /// <inheritdoc/>
+  public bool DrawsFrame { get; private set; } = true;
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The stock frame draws its caption in the visual style's colour, whatever it is told (#1208), and offers no custom
+  /// drawing. While the application has a theme of its own, the frame window therefore stays for screen readers but
+  /// paints nothing, and the control paints frame and caption on the surface under it.
+  /// </remarks>
+  public override bool SetTheme(ITheme? theme) {
+    var draws = !IsForeign(theme);
+    if (this.DrawsFrame != draws) {
+      this.DrawsFrame = draws;
+      if (_frame != 0) {
+        if (draws)
+          Win32ShadowProc.Uninstall(_frame);
+        else
+          Win32ShadowProc.Install(_frame);
+
+        this.InvalidateAll();
+        this.InvalidateFrame();
+      }
+    }
+
+    return false;
+  }
+
+  private unsafe void InvalidateFrame() => NativeMethods.InvalidateRect(_frame, null, true);
 
   /// <summary>A container is not a tab stop; the frame it hosts takes no focus either.</summary>
   public GroupBoxPeer() => this.SetFocusable(false);
@@ -70,11 +100,14 @@ internal sealed partial class GroupBoxPeer : Win32CanvasPeer, IGroupBoxPeer {
         0,
         0,
         NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
+    if (!this.DrawsFrame)
+      Win32ShadowProc.Install(_frame);
   }
 
   /// <inheritdoc/>
   public override void Dispose() {
     if (_frame != 0) {
+      Win32ShadowProc.Forget(_frame);
       NativeMethods.DestroyWindow(_frame);
       _frame = 0;
     }

@@ -481,4 +481,24 @@ internal sealed class DesignerSessionTests {
 
     Assert.That(File.Exists(scratch.File("MainForm.resx")), Is.False);
   }
+
+  [Test]
+  public void Given_AValueFromAConstantOfTheProject_Then_TheWindowShowsItFollowsItAndSavesItsName() {
+    using var scratch = new ScratchFolder();
+    var designer = scratch.MainForm();
+    File.WriteAllText(designer, File.ReadAllText(designer).Replace("this.okButton.Text = \"OK\";", "this.okButton.Text = Words.Ok;"));
+    var words = scratch.File("Words.cs");
+    File.WriteAllText(words, "static class Words { internal const string Ok = \"Accept\"; }");
+    var window = new DesignerWindow(new DesignerWindowTests.ScriptedPrompts(), ToolkitCatalog.Catalog);
+    Assert.That(window.Open(designer), Is.True);
+    Assert.That(window.Surface!.Scene.Find("okButton")!.Text, Is.EqualTo("Accept"));
+
+    File.WriteAllText(words, "static class Words { internal const string Ok = \"Take it\"; }");
+    Assert.That(window.CheckUserControlChanges(), Is.True);
+    Assert.That((window.Surface.Scene.Find("okButton")!.Text, window.Session!.IsDirty), Is.EqualTo(("Take it", false)));
+
+    window.Session.History.Execute("Enabled", static d => d.SetProperty("okButton", "Enabled", DesignValue.Bool(false)));
+    window.Session.Save();
+    Assert.That(File.ReadAllText(designer), Does.Contain("this.okButton.Text = Words.Ok;").And.Contain("this.okButton.Enabled = false;"));
+  }
 }

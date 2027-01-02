@@ -1,7 +1,7 @@
 namespace Hawkynt.NativeForms;
 
 /// <summary>Carries a committed value change from a <see cref="PropertyGrid"/> row.</summary>
-public sealed class PropertyValueChangedEventArgs(PropertyGridRow row, string oldValue, string newValue) : EventArgs {
+public class PropertyValueChangedEventArgs(PropertyGridRow row, string oldValue, string newValue) : EventArgs {
   /// <summary>
   /// Arguments for a change of <paramref name="changedItem"/> from <paramref name="oldValue"/>, as WinForms'
   /// constructor takes them: the new value is what the row reads now.

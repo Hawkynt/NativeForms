@@ -55,7 +55,7 @@ public enum TreeNodeStates {
 /// Setting <see cref="DrawDefault"/> leaves the node to the tree. The tree reuses one instance for every node of
 /// a paint, so keep no reference to it.
 /// </summary>
-public sealed class DrawTreeNodeEventArgs : EventArgs {
+public class DrawTreeNodeEventArgs : EventArgs {
   /// <summary>Creates arguments for painting <paramref name="node"/> into <paramref name="bounds"/>.</summary>
   public DrawTreeNodeEventArgs(IGraphics graphics, TreeNode node, Rectangle bounds, TreeNodeStates state) {
     this.Graphics = graphics;

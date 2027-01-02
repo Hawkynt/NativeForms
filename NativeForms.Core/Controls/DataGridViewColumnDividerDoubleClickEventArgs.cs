@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms;
 /// (<see cref="DataGridView.ColumnDividerDoubleClick"/>). Unless a handler sets <see cref="Handled"/>, the column
 /// then sizes itself to its contents, as in WinForms.
 /// </summary>
-public sealed class DataGridViewColumnDividerDoubleClickEventArgs(int columnIndex, MouseButtons button, KeyModifiers modifiers) : EventArgs {
+public class DataGridViewColumnDividerDoubleClickEventArgs(int columnIndex, MouseButtons button, KeyModifiers modifiers) : EventArgs {
   /// <summary>The column whose right divider was double-clicked.</summary>
   public int ColumnIndex { get; } = columnIndex;
 

@@ -140,7 +140,7 @@ public partial class ChartArea : ChartSurfaceElement {
   internal ChartCursor? X { get; private set; }
   internal ChartCursor? Y { get; private set; }
 
-  /// <summary>The 3-D settings of the area. They are kept, but the area is drawn flat so far (#1096).</summary>
+  /// <summary>The 3-D settings of the area.</summary>
   public ChartArea3DStyle Area3DStyle {
     get => this.Style3D ??= new(this);
     set {
@@ -152,6 +152,38 @@ public partial class ChartArea : ChartSurfaceElement {
       this.Style3D = value;
       this.Changed();
     }
+  }
+
+  /// <summary>The middle of a series in the depth of a 3-D area, in percent from the back wall; 0 where the area is flat.</summary>
+  public float GetSeriesZPosition(ChartSeries series) => (float)this.PlaceInDepth(series).Middle;
+
+  /// <summary>The depth of a series in percent of a 3-D area's; 0 where the area is flat.</summary>
+  public float GetSeriesDepth(ChartSeries series) => (float)this.PlaceInDepth(series).Depth;
+
+  /// <summary>
+  /// Moves places of the flat chart to where a 3-D area shows them, for handlers of <see cref="Chart.PostPaint"/> that draw on it:
+  /// X and Y in percent of the chart, Z in percent of the area's depth from the back wall. In a flat area they stay as they are.
+  /// </summary>
+  public void TransformPoints(ChartPoint3D[] points) {
+    ArgumentNullException.ThrowIfNull(points);
+    if (this.Parent is not Chart chart)
+      return;
+
+    chart.EnsureLayout(null);
+    if (this.Context.Scene is not { } scene)
+      return;
+
+    var size = chart.Extent;
+    foreach (var point in points) {
+      var at = scene.Project(point.X * size.Width / 100.0, point.Y * size.Height / 100.0, point.Z * scene.Depth / 100);
+      (point.X, point.Y) = (at.X * 100 / Math.Max(1, size.Width), at.Y * 100 / Math.Max(1, size.Height));
+    }
+  }
+
+  private (double Middle, double Depth) PlaceInDepth(ChartSeries series) {
+    ArgumentNullException.ThrowIfNull(series);
+    (this.Parent as Chart)?.EnsureLayout(null);
+    return this.Context.Scene?.PlaceOf(series) ?? default;
   }
 
   /// <summary>The 3-D settings, or <see langword="null"/> while nobody asked for them.</summary>

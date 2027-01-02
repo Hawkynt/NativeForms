@@ -35,7 +35,7 @@ builds, see [Charts on the surface](../designer.md#charts-on-the-surface).
 | `ChartSeries` | `Name`, `Points`, `ChartType` (`null` takes the chart's), `Color`, `BorderColor`, `LineWidth`, `LineStyle`, `ShowMarkers`, `MarkerStyle`, `MarkerSize`, `MarkerColor`, `ChartArea`, `Legend`, `LegendText`, `IsVisibleInLegend`, `Palette` (colours for its points, one after another), `ToolTip`, `LabelToolTip`, `LegendToolTip`, `IsValueShownAsLabel`, `LabelFormat`, `XAxisType`, `YAxisType` (primary or secondary value axis), `IsXValueIndexed`, `Visible`, `EmptyPointStyle` (its `Color` draws the line over empty points, its `MarkerStyle` the points; a gap unless set), `SmartLabelStyle`, the look below and `Options` for what only some types know. |
 | `ChartPoint` | `XValue`, `YValues` (one value; high, low, open, close for financial types; value and size for bubbles), `AxisLabel`, `Label`, `LegendText`, `ToolTip`, `LabelToolTip`, `LegendToolTip`, `IsVisibleInLegend` (pies), `Color`, `MarkerStyle`, `IsValueShownAsLabel`, `IsEmpty`, and the look below where it differs from its series. |
 | `ChartPointCollection` | `AddXY(x, y…)` (a string or date X becomes a category or date), `AddY(y…)`, `DataBindXY(xs, ys…)`, `DataBindY(ys…)`, typed `DataBind(items, x, y)` / `DataBindY(items, y)`; `FindByValue`, `FindAllByValue`, `FindMaxByValue`, `FindMinByValue` by `"X"`, `"Y"`, `"Y2"`…. |
-| `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `X2Axis` (at the opposite side, with the range of the series on it (`XAxisType`), or the categories once more when enabled without any), `BackColor`, `BorderColor`, `BorderWidth`, `Position` and `InnerPlotPosition` (percent; automatic until set, and then tell where the area lies), `Visible`, `CursorX`, `CursorY`, `Area3DStyle` (kept, but drawn flat so far) and the surface settings below. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
+| `ChartArea` | `Name`, `XAxis`, `YAxis`, `Y2Axis`, `X2Axis` (at the opposite side, with the range of the series on it (`XAxisType`), or the categories once more when enabled without any), `BackColor`, `BorderColor`, `BorderWidth`, `Position` and `InnerPlotPosition` (percent; automatic until set, and then tell where the area lies), `Visible`, `CursorX`, `CursorY`, `Area3DStyle` ([3-D areas](#3-d-areas)) and the surface settings below. Empty `ChartAreas` uses one implicit area; `chart.XAxis`/`YAxis` are its axes. |
 | `ChartAxis` | `Minimum`/`Maximum` (`NaN` follows the data), `Interval` with `IntervalType` (a number or years to milliseconds) and `IntervalOffset`, `Enabled` (`Auto`, `True`, `False`), `ScaleType` (`Linear`, `Logarithmic`, `DateTime`), `Inverted`, `LineDashStyle`, `TitleAlignment` of a level axis, `ToolTip`, `IsStartedFromZero`, `IsMarginVisible`, `Title`, `TitleFont`, `TitleColor`, `LabelStyle` (`Enabled`, `Format`, `Font`, `ForeColor`, `Angle`, `IsStaggered`), `IsLabelAutoFit`, `LabelAutoFitStyle`, `LabelAutoFitMinFontSize`/`MaxFontSize`, `MajorGrid`/`MinorGrid` (`Enabled`, `LineColor`, `LineWidth`, `LineDashStyle`, `Interval`), `StripLines`, `CustomLabels`, `ScaleView`, `ScrollBar`, `Categories`, `Visible`. |
 | `ChartSmartLabelStyle` | `ChartSeries.SmartLabelStyle`: value labels that would cover another label or a marker move around their point (`MovingDirection`), up to `MaxMovingDistance` pixels away and with a line back to it (`CalloutStyle`, `CalloutLineColor`…), and are left out where nothing is free (`IsOverlappedHidden`). `Enabled` is on. Texts at an anchor (`ChartAnnotation.SmartLabelStyle`) do the same. |
 | `ChartScaleView` | The part of an axis that is shown: `Position`, `Size` (`NaN` shows all) and their units, `Zoom`, `ZoomReset`, `Scroll`, `ViewMinimum`, `ViewMaximum`, `SmallScrollSize`, `MinSize`, `Zoomable`. |
@@ -259,6 +259,7 @@ Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Column
 | `NeckWidth`, `NeckHeight` | `Funnel` | A neck as a share of the plot; the stages narrow to it instead of to the next stage. |
 | `StageLayout`, `StageGap`, `MinStageHeight` | `Funnel`, `Pyramid` | `Height`: stages as high as their values in a funnel that narrows evenly to its neck, or a pyramid from its base up; `Width`: a funnel as wide as its values at the ends of the stages; the space between and the least height, in percent. |
 | `WeighsBySurface` | `Pyramid` | Layers weighed by the surface, with `StageLayout.Height`. |
+| `StageBase`, `StageTilt` | `Funnel`, `Pyramid` | In a 3-D area: a round or a square base (a funnel is round, a pyramid square by default), and the tilt from -10 to 10 degrees that shows the upper or the lower end. |
 | `StageLabelStyle`, `StageLabelsLeft`, `StageLabelAlignment` | `Funnel`, `Pyramid` | With a `StageLayout`: labels in the stages (top, middle, bottom), beside them, or in a column joined by lines (`PieLineColor`), right or left. |
 | `OpenCloseStyle`, `OpenCloseMarks` | `OHLC` | Lines, triangles or a candle's body for the opening price, the closing one or both. |
 | `LabelPrice` | `OHLC`, `Candlestick` | The price labels show; the highest by default. |
@@ -273,6 +274,37 @@ Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Column
 A renderer of your own derives from `ShapeRenderer`: override `LayoutShapes` and add rectangles, ellipses,
 polygons, lines and texts to the `ChartShapes` it is given, each with the index of its series and point.
 Painting, hover, selection and hit testing follow from that list.
+
+### 3-D areas
+
+`ChartArea.Area3DStyle.Enable3D` draws an area with depth. It works for every type with axes and for pies and donuts, which
+face the viewer at an inclination of 0 and are seen from the edge at 90; round markers become balls and square ones cubes. Funnels and pyramids are bodies with a round or a square base (`StageBase`), tilted by `StageTilt`.
+Radar and polar charts stay flat, as in the original, and so do the types it does not know (gauges, maps, treemaps).
+
+```csharp
+var style = chart.ChartAreas[0].Area3DStyle;
+style.Enable3D = true;
+style.Inclination = 20;   // around the horizontal axis, -90 to 90
+style.Rotation = -30;     // around the vertical axis, -180 to 180; more than 90 shows the area from behind
+style.Perspective = 10;   // the far end smaller; ends IsRightAngleAxes
+```
+
+| Setting | Effect |
+|---|---|
+| `IsRightAngleAxes` | The front stays as it is in a flat chart, the depth goes aside and up |
+| `IsClustered` | Bars of several series stand side by side instead of behind each other; stacks share a place anyway |
+| `PointDepth`, `PointGapDepth` | Depth of a series and the gap behind it, in percent of a bar's width (or of the least distance between points) |
+| `ChartSeries.Options.PixelPointDepth`, `PixelPointGapDepth` | The same in pixels; the first series that has one counts |
+| `WallWidth` | Thickness of the back wall, the side wall and the floor, which take the area's `BackColor` and border |
+| `LightStyle` | `None`, `Simplistic` (each side in a fixed shade), `Realistic` (by the angle to the light) |
+
+Series stand behind each other with the first at the back. Types that lay out all their series together, such as box plots, share one row. Lines and splines are ribbons, `DrawingStyle=Cylinder` makes round
+bars, markers and texts keep their size and face the viewer. A point is found where it is seen: a bar in front covers the ones
+behind it. Annotations at a point go where the point shows. Cursors, scroll bars, shadows and zooming with the mouse are for flat
+areas; a view (`ScaleView`) set in code cuts the solids off at its ends. Gradients and patterns of a bar become one colour.
+
+A handler of `PostPaint` that draws on a 3-D area moves its places with `ChartArea.TransformPoints(ChartPoint3D[])`, using
+`GetSeriesZPosition` (the middle of the series, in percent of the depth) and `GetSeriesDepth`.
 
 ## Notes
 
@@ -377,7 +409,7 @@ without. `Save` and `Load` take a file name, a stream, a text writer or reader, 
 | `SeriesChartType.Range`, `PointAndFigure` | `RangeArea`, `PointFigure` |
 | Areas, ranges, radars and bubbles in the full colour of the series | Translucent by default, so that the grid and the series behind show; `Options.SolidFill` fills them, and the importer sets it |
 | `Axis.LabelAutoFitStyle` starts with the largest font allowed (`IncreaseFont`) | The default starts with the labels' own font; set `IncreaseFont` for the other. Labels that fit in no way are left out instead of overlapping |
-| 3-D areas | The settings are kept in `ChartArea.Area3DStyle`; the area is drawn flat so far |
+| 3-D areas | Drawn with `ChartArea.Area3DStyle`; cursors and scroll bars are for flat areas |
 | `LegendItemOrder.SameAsSeriesOrder` turns the items round, `ReversedSeriesOrder` does not | As the names say; the importer swaps the two |
 | `Series.YValuesPerPoint` | Left out: a point holds as many values as it is given |
 | `TickMark.Size` is 1 percent | 0, which takes `MajorTickLength` in pixels |

@@ -7,12 +7,15 @@ namespace Hawkynt.NativeForms.Design.Tests;
 internal sealed class ToolkitPackagesTests : ImportFixture {
   private static readonly string[] _ids = [.. Released.Built.Keys];
 
-  private static readonly Dictionary<string, string?> _lastReleased = new() {
+  private static readonly Dictionary<string, string> _lastReleased = new() {
     ["Hawkynt.NativeForms"] = "1.0.0.336", ["Hawkynt.NativeForms.Backends.Windows"] = "1.0.0.90",
     ["Hawkynt.NativeForms.Backends.Gtk"] = "1.0.0.102", ["Hawkynt.NativeForms.Backends.MacOS"] = "1.0.0.111",
   };
 
-  private static ToolkitPackages Unstamped() => new(string.Join(' ', _ids.Select(static id => id + "=1.0.0")));
+  /// <summary>A build from a checkout, at a time when four of the packages were released.</summary>
+  private static ToolkitPackages Unstamped() => new(_unstamped, _lastReleased);
+
+  private static readonly string _unstamped = string.Join(' ', _ids.Select(static id => id + "=1.0.0"));
 
   private Task<ProjectImportResult> Import(ToolkitPackages toolkit, string? version = null)
     => ProjectImporter.ImportAsync(Path.Combine(this.Input, "Store.csproj"), new() { OutputDirectory = this.Output, Toolkit = toolkit, PackageVersion = version });
@@ -91,7 +94,37 @@ internal sealed class ToolkitPackagesTests : ImportFixture {
 
     await this.Import(Unstamped());
 
-    Assert.That(this.Packages(), Is.EquivalentTo(_lastReleased));
+    Assert.That(this.Packages(), Is.EquivalentTo(Expected(Unstamped(), _ids[..4])));
+  }
+
+  [Test]
+  public async Task A_build_from_a_checkout_references_released_versions_of_every_package_a_WinForms_project_needs() {
+    this.WriteWinForms();
+
+    var result = await this.Import(new(_unstamped));
+
+    Assert.Multiple(() => {
+      Assert.That(this.Packages(), Is.EquivalentTo(_winForms.ToDictionary(static id => id, static id => (string?)ToolkitPackages.LastReleased[id])));
+      Assert.That(result.Report.Items.Where(static i => i.Detail.Contains("nuget.org", StringComparison.Ordinal)), Is.Empty);
+    });
+  }
+
+  [Test]
+  [Category("NuGet")]
+  [Explicit("Asks nuget.org; run with --filter TestCategory=NuGet, and after every release.")]
+  public async Task The_last_released_set_is_the_newest_one_on_nuget_org() {
+    using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+    var newest = new Dictionary<string, string>();
+    foreach (var id in _ids) {
+      using var response = await client.GetAsync($"https://api.nuget.org/v3-flatcontainer/{id.ToLowerInvariant()}/index.json");
+      if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+        continue;
+      response.EnsureSuccessStatusCode();
+      using var index = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStreamAsync());
+      newest.Add(id, index.RootElement.GetProperty("versions").EnumerateArray().Select(static v => v.GetString()!).Where(static v => !v.Contains('-')).MaxBy(Version.Parse)!);
+    }
+
+    Assert.That(ToolkitPackages.LastReleased, Is.EquivalentTo(newest));
   }
 
   [Test]

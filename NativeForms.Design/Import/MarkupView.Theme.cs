@@ -6,7 +6,10 @@ namespace Hawkynt.NativeForms.Design;
 internal sealed partial class MarkupView {
   private const string ApplyTheme = "ApplyThemeColors";
 
-  /// <summary>The colours each control shows, set on it or on one around it: a <see cref="Color"/>, or the name of a theme's colour.</summary>
+  /// <summary>A colour of the view's own, and how it is written: two resources of the same colour are not the same one.</summary>
+  private sealed record Shade(string Code);
+
+  /// <summary>The colours each control shows, set on it or on one around it: a <see cref="Shade"/>, or the name of a theme's colour.</summary>
   private readonly Dictionary<string, (object? Back, object? Fore)> _colours = [];
   private readonly List<string> _follows = [];
 
@@ -23,23 +26,24 @@ internal sealed partial class MarkupView {
     var surface = field ? "FieldBackground" : "ControlBackground";
     var isButton = type == "Button";
     var back = element.Colour("Background") switch {
-      Color { A: 0 } when isButton => Color.Transparent,
+      Color { A: 0 } when isButton => new Shade(Name(Color.Transparent)),
       // What is behind it shows. A field without anything around it has the window behind it.
       Color { A: 0 } => around.Back ?? (field ? "ControlBackground" : null),
       // The window's own face.
       "WindowBackground" when target == "this" => null,
       null => field ? surface : isButton ? null : around.Back,
+      Color own => new Shade(this.Shared(element, "Color", Name(own), "Background")),
       var own => own,
     };
     var inherits = type is "Form" or "Panel" or "TableLayoutPanel" or "FlowLayoutPanel" or "PictureBox" or "GroupBox" || element is AddedElement || element.Kind is "TextBlock" or "Run";
-    var fore = element.Colour("Foreground") switch { null or Color { A: 0 } => inherits ? around.Fore : "ControlText", var own => own };
+    var fore = element.Colour("Foreground") switch { null or Color { A: 0 } => inherits ? around.Fore : "ControlText", Color own => new Shade(this.Shared(element, "Color", Name(own), "Foreground")), var own => own };
     _colours[target] = (Set("BackColor", back, isButton ? null : around.Back, surface), Set("ForeColor", fore, around.Fore, "ControlText"));
 
     object? Set(string property, object? colour, object? inherited, string own) {
       if (colour is null || colour.Equals(inherited) || inherited is null && own.Equals(colour))
         return inherited;
-      if (colour is Color value)
-        this.Emit($"{target}.{property} = {Name(value)};");
+      if (colour is Shade shade)
+        this.Emit($"{target}.{property} = {shade.Code};");
       else
         _follows.Add($"{target}.{property} = theme.{colour};");
       return colour;

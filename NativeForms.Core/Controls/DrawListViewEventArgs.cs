@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms;
 /// cells); see <see cref="ListView.DrawItem"/>. Setting <see cref="DrawDefault"/> leaves it to the list. The
 /// list reuses one instance for every item of a paint, so keep no reference to it.
 /// </summary>
-public sealed class DrawListViewItemEventArgs : EventArgs {
+public class DrawListViewItemEventArgs : EventArgs {
   private ListView? _owner;
 
   /// <summary>Creates arguments for painting <paramref name="item"/> into <paramref name="bounds"/>.</summary>
@@ -81,7 +81,7 @@ public sealed class DrawListViewItemEventArgs : EventArgs {
 /// Raised for every column of a row whose <see cref="ListView.DrawItem"/> left <see cref="DrawListViewItemEventArgs.DrawDefault"/>
 /// off. Setting <see cref="DrawDefault"/> leaves the cell to the list. The list reuses one instance, so keep no reference to it.
 /// </summary>
-public sealed class DrawListViewSubItemEventArgs : EventArgs {
+public class DrawListViewSubItemEventArgs : EventArgs {
   private ListView? _owner;
 
   /// <summary>Creates arguments for painting one cell.</summary>
@@ -166,7 +166,7 @@ public sealed class DrawListViewSubItemEventArgs : EventArgs {
 /// <see cref="ListView.DrawColumnHeader"/>. Setting <see cref="DrawDefault"/> leaves it to the list. The list
 /// reuses one instance, so keep no reference to it.
 /// </summary>
-public sealed class DrawListViewColumnHeaderEventArgs : EventArgs {
+public class DrawListViewColumnHeaderEventArgs : EventArgs {
   /// <summary>Creates arguments for painting one header.</summary>
   public DrawListViewColumnHeaderEventArgs(IGraphics graphics, Rectangle bounds, int columnIndex, ColumnHeader header, ListViewItemStates state, Color foreColor, Color backColor, Font font) {
     this.Graphics = graphics;

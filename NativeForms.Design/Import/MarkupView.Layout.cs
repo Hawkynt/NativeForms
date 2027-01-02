@@ -23,7 +23,7 @@ internal sealed partial class MarkupView {
 
   /// <summary>Where it goes along an axis; <c>Stretch</c> with a size of its own is centred.</summary>
   private static string Alignment(ViewElement element, bool horizontal)
-    => (element.Get(horizontal ? "HorizontalAlignment" : "VerticalAlignment") ?? "Stretch") is var value && value == "Stretch" && element.Has(horizontal ? "Width" : "Height") ? "Center" : value;
+    => (element.Get(horizontal ? "HorizontalAlignment" : "VerticalAlignment") ?? element.DefaultAlignment(horizontal)) is var value && value == "Stretch" && element.Has(horizontal ? "Width" : "Height") ? "Center" : value;
 
   /// <summary>Whether it fills its cell. A text does and aligns itself in it, unless it has a size.</summary>
   private static bool Fills(ViewElement element, bool horizontal)
@@ -60,6 +60,9 @@ internal sealed partial class MarkupView {
   private static bool IsAutoSized(ViewElement element)
     => WpfMapping.Default.Find(element.Kind) is { Kind: WpfElementKind.Control } map && _sizesToContent.Contains(map.Target) && element.Kind != "Separator" && !element.Has("Width") && !element.Has("Height");
 
+  /// <summary>What a splitter without a size gets; in WPF nothing of it shows.</summary>
+  private const int _splitterThickness = 5;
+
   /// <summary>About the height WPF gives a control of one line.</summary>
   private static int NaturalHeight(ViewElement element) {
     var line = (int)Math.Ceiling(Math.Clamp(element.Number("FontSize", 12), 1, 256) * 1.35);
@@ -71,6 +74,7 @@ internal sealed partial class MarkupView {
       "ListView" or "TreeView" or "RichTextBox" or "WebView" or "VScrollBar" => 100,
       "Label" or "CheckBox" or "RadioButton" => line + 4,
       "ProgressBar" => 20,
+      "TableLayoutSplitter" => _splitterThickness,
       "ListBox" or "DataGridView" or "PictureBox" => 100,
       "MonthCalendar" => 170,
       _ => line + 10,
@@ -91,7 +95,7 @@ internal sealed partial class MarkupView {
 
     // A panel takes the size of what is in it; an expander has one of its own to open to.
     var holds = nested && type != "Expander";
-    var width = Math.Clamp(element.Number("Width", wantsWidth && !holds ? Math.Max(100, (caption?.Length ?? 0) * 7 + 24) : availableWidth), 1, 32000);
+    var width = Math.Clamp(element.Number("Width", wantsWidth && !holds ? type == "TableLayoutSplitter" ? _splitterThickness : Math.Max(100, (caption?.Length ?? 0) * 7 + 24) : availableWidth), 1, 32000);
     var height = Math.Clamp(element.Number("Height", wantsHeight && !holds ? NaturalHeight(element) : availableHeight), 1, 32000);
     var (minWidth, minHeight, maxWidth, maxHeight) = (element.Number("MinWidth"), element.Number("MinHeight"), element.Number("MaxWidth"), element.Number("MaxHeight"));
 
@@ -130,11 +134,11 @@ internal sealed partial class MarkupView {
     } else if (container == "Panel")
       y = index * 36;
     this.Emit($"{target}.Location = new Point({(x == int.MinValue ? 0 : x)}, {(y == int.MinValue ? 0 : y)});");
-    this.Emit($"{target}.Size = new Size({width}, {height});");
+    this.Emit($"{target}.Size = new Size({this.Length(element, width, "Width")}, {this.Length(element, height, "Height")});");
     if (minWidth > 0 || minHeight > 0)
-      this.Emit($"{target}.MinimumSize = new Size({minWidth}, {minHeight});");
+      this.Emit($"{target}.MinimumSize = new Size({this.Length(element, minWidth, "MinWidth", "Width")}, {this.Length(element, minHeight, "MinHeight", "Height")});");
     if (maxWidth > 0 || maxHeight > 0)
-      this.Emit($"{target}.MaximumSize = new Size({maxWidth}, {maxHeight});");
+      this.Emit($"{target}.MaximumSize = new Size({this.Length(element, maxWidth, "MaxWidth", "Width")}, {this.Length(element, maxHeight, "MaxHeight", "Height")});");
 
     this.Space(element, target, type, parent, container);
     return (width, height);
@@ -158,15 +162,17 @@ internal sealed partial class MarkupView {
 
     if (padding is { } inner && (inner != default || element.Has("Padding"))) {
       _paddings[target] = inner;
-      this.Emit($"{target}.Padding = {Written(inner)};");
+      this.Emit($"{target}.Padding = {(inner == element.Spacing("Padding") ? this.Shared(element, "Padding", Written(inner), "Padding") : Written(inner))};");
     }
 
     var margin = element.Spacing("Margin");
     if (container is "Form" or "Fill" or "Scroll") {
-      if (margin is { } outer && outer != default)
-        this.Emit($"{parent}.Padding = {Written(_paddings[parent] = Sum(_paddings.GetValueOrDefault(parent), outer))};");
+      if (margin is { } outer && outer != default) {
+        var sum = _paddings[parent] = Sum(_paddings.GetValueOrDefault(parent), outer);
+        this.Emit($"{parent}.Padding = {(sum == outer ? this.Shared(element, "Padding", Written(sum), "Margin") : Written(sum))};");
+      }
     } else if (margin is not null || container == "Table")
-      this.Emit($"{target}.Margin = {Written(margin ?? default)};");
+      this.Emit($"{target}.Margin = {this.Shared(element, "Padding", Written(margin ?? default), "Margin")};");
 
     static XamlThickness Sum(XamlThickness a, XamlThickness b) => new(a.Left + b.Left, a.Top + b.Top, a.Right + b.Right, a.Bottom + b.Bottom);
     static string Written(XamlThickness sides) {
@@ -231,7 +237,7 @@ internal sealed partial class MarkupView {
 
   private void Table(ViewElement element, string target, List<ViewElement> children, int width, int height, Room room) {
     var (columns, rows) = this.Tracks(element, children, room);
-    var sharing = children.Where(static c => !IsText(c)).GroupBy(static c => (c.Cell.Row, c.Cell.Column)).FirstOrDefault(static g => g.Count() > 1);
+    var sharing = children.Where(static c => !IsText(c) && c.Kind != "GridSplitter").GroupBy(static c => (c.Cell.Row, c.Cell.Column)).FirstOrDefault(static g => g.Count() > 1);
     if (sharing is not null)
       this.Record(sharing.ElementAt(1).Line, "Grid", $"{sharing.Count()} elements share a cell, where WPF lays them over each other. The table moves them apart.");
 
@@ -267,7 +273,10 @@ internal sealed partial class MarkupView {
         if (track.SharedSizeGroup is { Length: > 0 } group)
           parts.Add($"SharedSizeGroup = {Quote(group)}");
         var initializer = parts.Count == 0 ? "" : " { " + string.Join(", ", parts) + " }";
-        this.Emit(FormattableString.Invariant($"{target}.{axis}Styles.Add(new {axis}Style(SizeType.{mode}, {amount}F){initializer});"));
+        var length = FormattableString.Invariant($"{amount}F");
+        if (mode == "Absolute" && track.Definition is { } definition)
+          length = this.Shared(definition, "float", length, axis == "Row" ? "Height" : "Width");
+        this.Emit($"{target}.{axis}Styles.Add(new {axis}Style(SizeType.{mode}, {length}){initializer});");
       }
     }
 

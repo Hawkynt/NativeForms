@@ -87,6 +87,8 @@ public sealed class AreaRenderer : ChartRenderer {
     }
   }
 
+  internal override bool SharesDepth(ChartRenderContext context) => this.IsStacked;
+
   /// <summary>One fill polygon per path run, closed along the baseline.</summary>
   private static void FillDown(ChartRenderContext context, ChartSeries series, bool curved) {
     var geometry = series.Geometry;
@@ -111,7 +113,9 @@ public sealed class AreaRenderer : ChartRenderer {
     ArgumentNullException.ThrowIfNull(graphics);
     foreach (var series in context.Series) {
       var geometry = series.Geometry;
-      var fill = Filled(series, series.EffectiveColor, this.IsStacked ? 220 : 200);
+      // A solid hides what is behind it, and has its edges.
+      var deep = context.Scene is not null;
+      var fill = Filled(series, series.EffectiveColor, deep ? 255 : this.IsStacked ? 220 : 200);
       if (context.Chart!.IsHighlighted(series))
         fill = Lighten(fill, 0.25f);
 
@@ -119,9 +123,11 @@ public sealed class AreaRenderer : ChartRenderer {
         var polygon = geometry.FillRun(r);
         PointPainter.Shadow(graphics, context, polygon, series, true);
         PointPainter.Polygon(graphics, polygon, fill, series);
+        if (deep && !series.BorderColor.IsEmpty)
+          graphics.DrawPolygon(series.BorderColor, polygon, context.Scale(Math.Max(1, series.LineWidth)), series.Dash);
       }
 
-      if (series.OptionsOrDefault.ShowMarkerLines && !this.IsStacked) {
+      if (series.OptionsOrDefault.ShowMarkerLines && !this.IsStacked && !deep) {
         var baseline = context.Baseline(series.YAxisType);
         var ink = series.BorderColor.IsEmpty ? Darken(series.EffectiveColor, 0.4f) : series.BorderColor;
         for (var i = 0; i < geometry.MarkerCount; ++i) {
@@ -133,7 +139,8 @@ public sealed class AreaRenderer : ChartRenderer {
         }
       }
 
-      LineRenderer.DrawLines(context, graphics, series, series.BorderColor.IsEmpty ? series.EffectiveColor : series.BorderColor, this.IsCurved);
+      if (!deep)
+        LineRenderer.DrawLines(context, graphics, series, series.BorderColor.IsEmpty ? series.EffectiveColor : series.BorderColor, this.IsCurved);
       if (!this.IsStacked)
         series.Look?.Empty?.Render(context, graphics, series, this.IsCurved, context.Baseline(series.YAxisType));
       DrawMarkers(context, graphics, series);

@@ -107,7 +107,7 @@ public partial class DrawItemEventArgs : EventArgs, IDisposable {
 /// following <c>DrawItem</c> draws. The answer is remembered until the item is replaced. Like
 /// <see cref="DrawItemEventArgs"/>, one instance is reused.
 /// </remarks>
-public sealed partial class MeasureItemEventArgs : EventArgs {
+public partial class MeasureItemEventArgs : EventArgs {
   internal MeasureItemEventArgs() { }
 
   /// <summary>The arguments of measuring the item at <paramref name="index"/> by hand, as WinForms: no height or width yet.</summary>

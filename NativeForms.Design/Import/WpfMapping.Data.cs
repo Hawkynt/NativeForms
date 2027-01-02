@@ -34,6 +34,7 @@ internal sealed partial class WpfMapping {
     new("DataGridTextColumn", "DataGridViewColumn") { Kind = WpfElementKind.Part },
     new("DatePicker", "DateTimePicker"),
     new("Expander", "Expander", "Without an access key."),
+    new("GridSplitter", "TableLayoutSplitter"),
     new("GridView", "the view Details") { Kind = WpfElementKind.Part },
     new("GridViewColumn", "ColumnHeader") { Kind = WpfElementKind.Part },
     new("GroupBox", "GroupBox"),
@@ -162,6 +163,10 @@ internal sealed partial class WpfMapping {
     new("Grid", "IsSharedSizeScope", "IsSharedSizeScope") { IsOnRoots = true },
     new("Grid", "RowDefinitions", "RowStyles") { IsContent = true },
     new("Grid", "ColumnDefinitions", "ColumnStyles") { IsContent = true },
+    new("GridSplitter", "ResizeDirection", "ResizeDirection"),
+    new("GridSplitter", "ResizeBehavior", "ResizeBehavior"),
+    new("GridSplitter", "DragIncrement", "DragIncrement"),
+    new("GridSplitter", "KeyboardIncrement", "KeyboardIncrement"),
     new("RowDefinition", "Height", "RowStyles"),
     new("RowDefinition", "MinHeight", "MinimumSize"),
     new("RowDefinition", "MaxHeight", "MaximumSize"),
@@ -278,6 +283,7 @@ internal sealed partial class WpfMapping {
   private const string Obsolete = "Obsolete: WPF has ignored it since .NET 4.";
   private const string Pixels = "The toolkit places and draws on whole pixels.";
   private const string Hint = "A hint on how WPF renders or measures, without another look.";
+  private const string Live = "The columns or rows follow the pointer while the splitter is dragged.";
   private const string Code = "Made and drawn by code, not in XAML.";
 
   private static readonly WpfOutOfScope[] _defaultOutOfScope = [
@@ -293,6 +299,8 @@ internal sealed partial class WpfMapping {
     new("DrawingVisual", Code),
     new("HostVisual", Code),
     new("PresentationTraceSources", "A debugging aid."),
+    new("GridSplitter.ShowsPreview", Live),
+    new("GridSplitter.PreviewStyle", Live),
     new("UIElement.SnapsToDevicePixels", Pixels),
     new("FrameworkElement.UseLayoutRounding", Pixels),
     new("GuidelineSet", Pixels),

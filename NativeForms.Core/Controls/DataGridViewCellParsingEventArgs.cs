@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="ParsingApplied"/> the default conversion runs on whatever <see cref="Value"/> holds. Row indices
 /// refer to <see cref="DataGridView.Items"/> (the model order).
 /// </summary>
-public sealed class DataGridViewCellParsingEventArgs(int rowIndex, int columnIndex, object? value, Type desiredType, DataGridViewCellStyle inheritedCellStyle) : EventArgs {
+public class DataGridViewCellParsingEventArgs(int rowIndex, int columnIndex, object? value, Type desiredType, DataGridViewCellStyle inheritedCellStyle) : EventArgs {
   private DataGridViewCellStyle _inheritedCellStyle = inheritedCellStyle;
 
   /// <summary>The row's index into <see cref="DataGridView.Items"/>.</summary>

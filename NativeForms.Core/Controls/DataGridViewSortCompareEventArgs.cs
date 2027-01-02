@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="System.ComponentModel.HandledEventArgs.Handled"/>; an unhandled comparison falls back to the
 /// column's own. One instance serves a whole sort.
 /// </summary>
-public sealed class DataGridViewSortCompareEventArgs(DataGridViewColumn column, object? cellValue1, object? cellValue2, int rowIndex1, int rowIndex2)
+public class DataGridViewSortCompareEventArgs(DataGridViewColumn column, object? cellValue1, object? cellValue2, int rowIndex1, int rowIndex2)
     : System.ComponentModel.HandledEventArgs {
   /// <summary>The column being sorted by.</summary>
   public DataGridViewColumn Column { get; } = column;

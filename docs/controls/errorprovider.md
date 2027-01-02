@@ -38,6 +38,7 @@ errors.Clear();                     // every error and per-control setting gone
 | `Icon` | `IImage?` | `null` | The image shown beside a control in error, at its own size. `null` draws the standard icon: a 16 px red disc with a white exclamation mark, scaled with the control's DPI. The provider does not own the image. |
 | `RightToLeft` | `bool` | `false` | For a right-to-left locale: every icon goes to the other side of its control (`MiddleRight` shows at the middle left, `TopLeft` at the top right, …). A shown icon moves at once. |
 | `RightToLeftChanged` | event | | Raised after `RightToLeft` changed. |
+| `OnRightToLeftChanged(EventArgs)` | protected virtual | | Raises `RightToLeftChanged`. |
 | `SetError(Control control, string? value)` | method | | Sets the control's message. Non-empty shows the icon (and blinks per `BlinkStyle`); empty or `null` removes it. Works before the control is realized or even parented. |
 | `GetError(Control control)` | method | | The control's message, or an empty string. |
 | `SetIconAlignment(Control control, ErrorIconAlignment value)` / `GetIconAlignment` | method | `MiddleRight` | Where the icon sits: left or right of the control, level with its top, middle or bottom. A shown icon moves at once. |

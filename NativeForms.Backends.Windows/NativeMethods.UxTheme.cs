@@ -49,6 +49,41 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("uxtheme.dll")]
   internal static partial uint GetThemeAppProperties();
 
+  /// <summary>What a control sends with <see cref="NM_CUSTOMDRAW"/> before and after it draws.</summary>
+  [StructLayout(LayoutKind.Sequential)]
+  internal partial struct NMCUSTOMDRAW {
+    /// <summary>The notification header.</summary>
+    public NMHDR hdr;
+
+    /// <summary>What is about to be drawn or has been (<c>CDDS_*</c>).</summary>
+    public uint dwDrawStage;
+
+    /// <summary>The device context the control draws on.</summary>
+    public nint hdc;
+
+    /// <summary>The rectangle to draw.</summary>
+    public RECT rc;
+
+    /// <summary>The item number; unused by a button.</summary>
+    public nuint dwItemSpec;
+
+    /// <summary>The state to draw (<c>CDIS_*</c>).</summary>
+    public uint uItemState;
+
+    /// <summary>Application data of the item; unused by a button.</summary>
+    public nint lItemlParam;
+  }
+
+  /// <summary>A control offers its drawing to the parent (<c>WM_NOTIFY</c>, lParam → <see cref="NMCUSTOMDRAW"/>).</summary>
+  internal const int NM_CUSTOMDRAW = -12;
+
+  internal const uint CDDS_PREPAINT = 0x1;
+  internal const nint CDRF_DODEFAULT = 0x0;
+  internal const nint CDRF_SKIPDEFAULT = 0x4;
+  internal const uint CDIS_SELECTED = 0x1;
+  internal const uint CDIS_FOCUS = 0x10;
+  internal const uint CDIS_HOT = 0x40;
+
   /// <summary>Asks a window to paint its client area into the DC in <c>wParam</c>.</summary>
   internal const uint WM_PRINTCLIENT = 0x0318;
 

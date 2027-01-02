@@ -330,6 +330,12 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
         open list, editors, lists, group boxes, sliders, bars and links, whatever the desktop's theme draws; for
         `Application.Theme` and `ThemeOverride`, at run time too, and a control's own colours win. The desktop's settings and
         GTK's own dialogs stay as they are. `GtkWidgetThemeTests`, `NativeThemeColorTests`
+  - [ ] Win32 buttons wear the application's theme (#1208): the face and caption of a native push button, check box, radio
+        button and group box are drawn in the theme's colours, as their painted twins are, for `Application.Theme` and
+        `ThemeOverride`, at run time too; without a theme of the application the visual style draws them as before. The
+        windows stay the stock ones (input, screen readers) and no setting of the desktop is touched. The arrow of a combo
+        box and the scroll bars of editors and lists keep the desktop's look. `Win32WidgetThemeTests`, `WidgetFaceTests`.
+        Open: a picture on Windows of every native widget under `DarkTheme` (seen under Wine so far)
 - [x] Reduced motion: `SystemInformation.ClientAreaAnimation` (Win32 `SPI_GETCLIENTAREAANIMATION`, GTK
       `gtk-enable-animations`, macOS `accessibilityDisplayShouldReduceMotion`) via the default-implemented
       `IPlatformBackend.ClientAreaAnimation`; true when unknown or before any backend is registered (#84)
@@ -1029,6 +1035,11 @@ strategy (may differ per platform; note exceptions inline).
       resizes that sibling within `MinSize`/`MinExtra`, `SplitPosition`, `SplitterMoving`/`SplitterMoved`
       (`SplitterEventArgs`, `SplitX`/`SplitY` changeable while moving), Escape cancels a drag, arrow keys after
       a click, the thickness kept across a dock change; WinForms' `Splitter` imports as it is (#454)
+- [x] `TableLayoutSplitter` (owner) — a bar in a cell of a `TableLayoutPanel` that drags the columns or rows beside it
+      (#1188, WPF's `GridSplitter`): percent tracks share anew and keep that ratio on a resize, other tracks change by the
+      distance; `ResizeDirection`, `ResizeBehavior`, `DragIncrement`, `KeyboardIncrement`, `SplitterMoved`; track limits
+      hold, Escape restores, the arrow keys move it; at the edge of a cell it lies over the content
+      (`TableLayoutSplitterTests`, both `CellLayout`s)
 - [x] `DockPanel` / `DockContent` (owner) — Visual-Studio-style docking manager: a lazy layout tree of
       splitter regions whose leaves are tab groups, a central document well, panes docked to any edge
       (tabbed + splittered), `Floating` panes in real top-level windows (secondary windows no longer
@@ -2784,8 +2795,12 @@ strategy (may differ per platform; note exceptions inline).
   - [x] A legend never takes the plot away (#1098): at most half of the chart as in DataVisualization, and every plot
         keeps a third of it; otherwise a smaller font, then the other side, then cut texts, then no legend. Labels
         beside the plot leave it half of the area (`ChartLegendRoomTests`)
-  - [ ] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line with rotation, inclination,
-        perspective and walls; a flat chart pays nothing for it. Flat until then
+  - [x] 3-D areas drawn with depth (#1096): bar, column, pie, doughnut, area and line, and every other type with axes, with
+        rotation, inclination, perspective, right-angle axes, light, walls and clusters; hit testing, labels, axes and
+        annotations follow; `ChartArea.TransformPoints`; a flat chart pays nothing for it (`ChartDepthTests`)
+  - [x] Funnels and pyramids with depth (#1096): round or square base (`Options.StageBase`), tilted by `Options.StageTilt`;
+        `Funnel3DDrawingStyle`, `Pyramid3DDrawingStyle`, `Funnel3DRotationAngle` and `Pyramid3DRotationAngle` set them
+        (`ChartFunnelDepthTests`). Radar and polar charts are flat, as in DataVisualization
 - [x] Chart families (owner, #555) — the other renderer families of FrameworkExtensions' `AdvancedChart`,
       in the same package and model. A `ShapeRenderer` lays its series out as `ChartShapes` (rectangles,
       ellipses, polygons, lines, texts, each naming its series and point); drawing, hover, selection and
@@ -3519,7 +3534,9 @@ keeps every line; it lives in a package of its own, so nobody else pays for it, 
       LGPL-3.0-or-later expression, and a `.snupkg` of portable symbols; each is versioned
       MAJOR.MINOR.PATCH from its own csproj with `version.pl --stamp` appending the commit count of
       that project's own folder, so an untouched package composes the version it already published
-      and `--skip-duplicate` leaves it alone. `release.yml` (manual dispatch only) publishes them to
+      and `--skip-duplicate` leaves it alone. The designer package carries the importer, the toolkit and the
+      backends, so its version is declared in `Directory.Build.props` and counts the commits of the whole
+      repository (#1185, `PackageVersionTests`). `release.yml` (manual dispatch only) publishes them to
       nuget.org with a Trusted Publishing OIDC key, falling back to a stored token, and fails the
       release if a pushed package never becomes available. Demo, tests, benchmarks, trim probe and
       the generator itself are `IsPackable=false` and produce nothing.
@@ -3629,6 +3646,7 @@ same commit. `—` = not applicable.
 | `TabControl` / `TabPage`                                                         | ✔     | ✔    | [controls/tabcontrol.md](controls/tabcontrol.md)                                                     |
 | `SplitContainer`                                                                 | ✔     | ✔    | [controls/splitcontainer.md](controls/splitcontainer.md)                                             |
 | `Splitter` (docked bar resizing its docked neighbour)                            | ✔     | ✔    | [controls/splitter.md](controls/splitter.md)                                                         |
+| `TableLayoutSplitter` (bar between the tracks of a table)                        | ✔     | ✔    | [controls/tablelayoutsplitter.md](controls/tablelayoutsplitter.md)                                   |
 | `Expander`                                                                       | ✔     | ✔    | [controls/expander.md](controls/expander.md)                                                         |
 | `Accordion` / `AccordionPane`                                                    | ✔     | ✔    | [controls/accordion.md](controls/accordion.md)                                                       |
 | `Ribbon` (tabs, groups, items + fields, group/tab flyouts, minimize-to-strip)    | ✔     | ✔    | [controls/ribbon.md](controls/ribbon.md)                                                             |
@@ -4257,6 +4275,9 @@ constructors work. The details are in [`designer.md`](designer.md).
       held in local variables or fields, with constant values. Nothing of the project runs: a method, a data source, a loop
       or a project type is left out, the rest is drawn, and the chart says that some of it is only known at run time. The
       file does not change (`ChartReplayTests`).
+- [x] Named constants of the project as values (#1192): `const` and `static readonly` fields, read from the source, on the surface
+      and in the property grid with their name; read again when the file changes, kept when the same value is typed. What is no
+      constant expression keeps the default without an error (`DesignConstantsTests`).
 - [x] Selection with primary and secondary, Ctrl toggles, Shift adds, the form only alone; rubber band.
 - [x] Choose primary, selection bounds or padded parent for alignment. Distribute centres or
       gaps on either axis and flip or rotate layout rectangles in one undo step. Distinguish the
@@ -5640,7 +5661,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Converted projects reference the toolkit packages released with the importer (#1185): the build compiles in the versions
       `version.pl` stamped into the ten package projects, and WinForms and markup imports reference exactly those. A build
       from a checkout references the last released set and reports a package that nuget.org does not have;
-      `ProjectImportOptions.PackageVersion` wins over both (`ToolkitPackagesTests`).
+      `ProjectImportOptions.PackageVersion` wins over both (`ToolkitPackagesTests`). A test run by hand after a release
+      compares that set with the newest versions on nuget.org (`TestCategory=NuGet`).
 - [ ] A CI job checks the released set against nuget.org: every package exists, and the converted fixtures compile against it (#1185).
 - [x] Converted executables get an application manifest (#602): a project that names none and has no
       `app.manifest` gets one with the Common-Controls 6.0 dependency, per-monitor v2 DPI awareness and the
@@ -6094,6 +6116,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       toolkit's property: items, columns and groups of a list view, the lists' `ObjectCollection`, `DomainUpDown` items and
       the layout panel's styles; calls on them are translated as on the control, a use of what
       `Add` returned is reported by name (#1182, `CollectionNamesTests`).
+- [x] What an application creates itself can be derived from as in Windows Forms: `Timer`, `ToolTip`, `ErrorProvider`,
+      `HelpProvider`, `ColorDialog`, `FontDialog`, `ToolStripSeparator`, list items, nodes, styles, printing values, event data
+      and the chart's elements. `Timer.OnTick`, `FontDialog.OnApply`, `ErrorProvider.OnRightToLeftChanged`, `ListViewItem.Clone`,
+      `TreeNode.Clone` and the virtual properties are there and called; a copy has no owner, selection or subscribers of the
+      original in an imported app; an override of any other member is reported by name
+      (#1175, `DerivedTypesTests`, `SealedTypesTests`).
 - [x] Designer attributes (#472): `[Category]`, `[Browsable]`, `[DefaultValue]`, `[DefaultEvent]`,
       `[ToolboxItem(false)]`, `[DesignerSerializationVisibility(Hidden)]` become the toolkit's `Designer*`
       attributes, `[Description]` the member's `<summary>`; `[DefaultProperty]`, `[ToolboxBitmap]` and the
@@ -6154,7 +6182,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `WrapPanel` runs from the left; `Canvas.Right` and `Canvas.Bottom` keep their distance, `Panel.ZIndex` orders a `Canvas`
   - [x] `Grid.ShowGridLines`, the line of a `Border` and the bars of a `ScrollViewer`
   - [x] least and greatest sizes of tracks and `SharedSizeGroup` on `TableLayoutPanel` (`MinimumSize`, `MaximumSize`, `SharedSizeGroup`, `Control.IsSharedSizeScope`, #1187)
-  - [ ] `GridSplitter`, a splitter between the tracks of a table (#1188)
+  - [x] `GridSplitter`, a splitter between the tracks of a table (`TableLayoutSplitter`, #1188)
   - [x] `Viewbox`, a panel that scales its content (#1189)
 - [x] The controls of WPF (#482), specified in `docs/designer.md` ("WPF controls"), tested by `WpfControlImportTests`:
   - [x] `Menu`, `ContextMenu`, `ToolBar` and `StatusBar` with their items, access keys, shortcuts and handlers
@@ -6164,14 +6192,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] hints, accessible names, tab order, default and cancel buttons
   - [x] a `RepeatButton` that repeats (`Delay` -> `RepeatDelay`, `Interval` -> `RepeatInterval`, #1195)
   - [x] `Popup` with `Child`, `IsOpen`, `Placement`, `PlacementTarget`, `StaysOpen`, `HorizontalOffset`, `VerticalOffset`, `Opened` and `Closed` (#1196)
-- [ ] Styles and resources of WPF (#483), specified in `docs/designer.md` ("WPF styles and resources"), tested by `XamlStyleTests` and
+- [x] Styles and resources of WPF (#483), specified in `docs/designer.md` ("WPF styles and resources"), tested by `XamlStyleTests` and
       `WpfStyleImportTests`:
   - [x] keyed and implicit styles by WPF's lookup, `BasedOn`, and values of the element before those of its style
   - [x] resources of elements, views, App.xaml and merged dictionaries, by relative, component, pack and `ms-appx` address
   - [x] one solid colour as `BackColor` or `ForeColor`, without handing it on where WPF does not
   - [x] colours of the system and of the Fluent themes follow `ITheme`, also when it changes
   - [x] the report has each setter, trigger and resource that is not converted once, and what became of the styles
-  - [ ] a named resource stays one place to edit (#1192)
+  - [x] a named resource stays one place to edit (#1192): a constant in `AppResources`, which elements and styles refer to, one
+        constant to another where a brush takes its colour from a resource; the report has each that is written out as well
 - [ ] The data bindings of WPF (#484), specified in `docs/designer.md` ("WPF data bindings"), tested by `WpfBindingImportTests`, which
       compiles and runs the converted window:
   - [x] the type of a data context from the markup, the code or `d:DataContext`; paths of any length, each name checked

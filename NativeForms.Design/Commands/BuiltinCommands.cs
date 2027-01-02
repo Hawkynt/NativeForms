@@ -232,7 +232,7 @@ internal static partial class BuiltinCommands {
   private static DesignerCommand PropertySet() => new(
     "property.set",
     "Set property",
-    "Sets a property of one or more components from its text as typed in the property grid (True, Fill, Top, Left, 10, 20, #FF0000). A value equal to the type's default removes the assignment. While a breakpoint is designed (breakpoint.activate), the value is written as that breakpoint's override and the base value stays. A property written by code the designer cannot model is refused.",
+    "Sets a property of one or more components from its text as typed in the property grid (True, Fill, Top, Left, 10, 20, #FF0000). A value equal to the type's default removes the assignment. While a breakpoint is designed (breakpoint.activate), the value is written as that breakpoint's override and the base value stays. A value equal to the one a named constant of the project gives keeps the constant; another value replaces it on these components only. A property written by code the designer cannot model is refused.",
     Object("The components, the property and the value.", [.. _Targets,
       Required("property", String("The property name (Text).")),
       Required("value", Scalar("The value as typed in the grid."))]),
@@ -261,7 +261,10 @@ internal static partial class BuiltinCommands {
 
       return DesignerCommandPlan.Edit(c.History, "Set " + property, d => {
         foreach (var (name, type, p) in targets)
-          if (Equals(value, type.GetDefaultValue(p)))
+          if (d.FindComponent(name)?.Properties.FirstOrDefault(s => s.Name == property)?.Value is { Kind: DesignValueKind.Constant } constant
+              && DesignValueConverter.TryConvert(constant, p.PropertyType, null, out var current) && DesignPropertyText.Format(current) == DesignPropertyText.Format(value)) {
+            // It has the value already, and the constant stays the one place to change it.
+          } else if (Equals(value, type.GetDefaultValue(p)))
             d.RemoveProperty(name, property);
           else
             d.SetProperty(name, property, DesignPropertyText.ToCode(value));

@@ -4,7 +4,7 @@ namespace Hawkynt.NativeForms;
 /// The hosted editor of a cell edit, set up and about to take input (<see cref="DataGridView.EditingControlShowing"/>):
 /// a handler may subscribe to its events or adjust it before the user types.
 /// </summary>
-public sealed class DataGridViewEditingControlShowingEventArgs : EventArgs {
+public class DataGridViewEditingControlShowingEventArgs : EventArgs {
   private DataGridViewCellStyle _cellStyle;
 
   /// <summary>The editor and no style of its own.</summary>

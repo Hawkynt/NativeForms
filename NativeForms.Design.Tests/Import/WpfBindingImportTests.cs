@@ -103,6 +103,26 @@ internal sealed class WpfBindingImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Given_NamedResourcesBesideBindings_Then_BothAreInTheRunningWindow() {
+    var view = await this.Show("""
+      <Window.Resources><SolidColorBrush x:Key="Accent" Color="#123456"/><local:Shout x:Key="shout"/></Window.Resources>
+      <TextBox x:Name="box" Background="{StaticResource Accent}" Text="{Binding Customer.Name, Mode=OneWay, Converter={StaticResource shout}}"/>
+      """, more: """
+      using System; using System.Globalization; using System.Windows.Data;
+      namespace Store;
+      public class Shout : IValueConverter {
+        public object Convert(object value, Type type, object parameter, CultureInfo culture) => value + "!";
+        public object ConvertBack(object value, Type type, object parameter, CultureInfo culture) => throw new NotSupportedException();
+      }
+      """);
+    var box = view.Find<TextBox>("box");
+    Assert.That(view.Attention, Is.Empty);
+    Assert.That(view.Designer, Does.Contain("this.box.BackColor = AppResources.Accent;"));
+    Assert.That((box.BackColor.ToArgb(), box.Text), Is.EqualTo((unchecked((int)0xFF123456), "Ada!")));
+    Assert.That(view.Items.Count(static i => i.Item == "Resources"), Is.EqualTo(1));
+  }
+
+  [Test]
   public async Task Given_ANumberInATextBox_Then_ItIsWrittenWhenTheFocusLeavesInWpfsCulture() {
     var view = await this.Show("""<StackPanel><TextBox x:Name="box" Text="{Binding Price, StringFormat=N2}"/><TextBox x:Name="age" Text="{Binding Age, TargetNullValue=unknown}"/><TextBox x:Name="size" Text="{Binding Size}"/></StackPanel>""");
     var (box, age, size) = (view.Find<TextBox>("box"), view.Find<TextBox>("age"), view.Find<TextBox>("size"));
