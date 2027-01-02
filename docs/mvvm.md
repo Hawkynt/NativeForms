@@ -217,6 +217,7 @@ has `INotifyPropertyChanged` is followed, and a replaced one is forgotten. While
 - An exception of the conversion or the setter keeps the source as it is and is in `PathBinding.Error`.
 - `source` binds to an object instead of the data context, `subscribeSource` to one that tells its changes by an event, such as
   another control; `context` takes the data context of another control. The path `"."` is the source itself.
+- A change the control makes without an event, such as the selection lost when its list is cleared, is written back and shown, too.
 - A change on another thread reaches the control on its own, and the binding ends with the control.
 
 `ListControl.SetDataSource(items, selectFirst: false)` sets a list without selecting its first item, and keeps the selected one

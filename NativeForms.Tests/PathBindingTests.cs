@@ -160,6 +160,40 @@ internal sealed class PathBindingTests {
     Assert.That(pushes, Is.EqualTo(2));
   }
 
+  private sealed class Choice : ObservableObject {
+    public ObservableCollection<string> Names { get; } = ["a", "b"];
+    public string? Name { get; set => this.SetProperty(ref field, value); }
+  }
+
+  /// <summary>Clearing a list raises no selection event (#1177): a path that ends or starts there follows all the same.</summary>
+  [TestCase(typeof(ComboBox), BindingMode.TwoWay)]
+  [TestCase(typeof(ComboBox), BindingMode.OneWayToSource)]
+  [TestCase(typeof(ListBox), BindingMode.TwoWay)]
+  [TestCase(typeof(ListBox), BindingMode.OneWayToSource)]
+  public void Given_ABoundSelection_When_TheListIsCleared_Then_TheSourceAndAPathFromTheListFollow(Type type, BindingMode mode) {
+    var choice = new Choice();
+    ListControl list = type == typeof(ComboBox) ? new ComboBox() : new ListBox();
+    list.DataContext = choice;
+    list.BindPath<ListControl, Choice, object?>("Names", [], s => s.Names, (c, v) => c.SetDataSource(v, false));
+    var selection = list.BindPath<ListControl, Choice, object?>("Name", [], s => s.Name, (c, v) => c.SelectedValue = v, mode,
+      (s, v) => s.Name = (string?)v, c => c.SelectedValue, (c, h) => c.SelectedValueChanged += h, (c, h) => c.SelectedValueChanged -= h);
+    var label = new Label();
+    var shown = label.BindPath<Label, ListControl, string>("SelectedValue", [], s => $"<{s.SelectedValue}>", (c, v) => c.Text = v,
+      source: list, subscribeSource: (s, h) => s.SelectedValueChanged += h, unsubscribeSource: (s, h) => s.SelectedValueChanged -= h);
+    list.SelectedIndex = 1;
+    Assert.That((choice.Name, label.Text), Is.EqualTo(("b", "<b>")));
+
+    choice.Names.Clear();
+    Assert.That((list.SelectedIndex, choice.Name, label.Text), Is.EqualTo((-1, (string?)null, "<>")));
+
+    choice.Names.Add("c");
+    list.SelectedIndex = 0;
+    selection.Dispose();
+    shown.Dispose();
+    choice.Names.Clear();
+    Assert.That((choice.Name, label.Text), Is.EqualTo(("c", "<c>")), "a binding that has ended hears nothing");
+  }
+
   [Test]
   public void Given_MissingWriteBack_Then_ATwoWayPathThrows()
     => Assert.Throws<ArgumentException>(() => new TextBox().BindPath<TextBox, Shop, int>("Count", [], s => s.Count, (_, _) => { }, BindingMode.TwoWay));

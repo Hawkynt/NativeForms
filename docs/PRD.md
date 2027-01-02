@@ -517,7 +517,7 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
 - [x] Binding to nested paths via chained typed selectors (`BindingPath.Chain`, re-subscribes on middle-object swap; one-way).
 - [x] Binding along a path of any length from the data context, another object or another control, both ways, with the update on each
       change, on validation or on demand (`BindPath`, `PathBindingTests`, #484); `SetDataSource(source, selectFirst)`, and the selection stays on
-      its item when an `ObservableCollection<T>` changes.
+      its item when an `ObservableCollection<T>` changes. A selection lost without an event (#1177) is followed, too.
 
 ---
 
