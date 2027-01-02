@@ -238,7 +238,7 @@ internal sealed partial class MarkupView {
           case ViewElement geometry when this.Figures(geometry) is { } figures:
             element.Accept("Data");
             this.Look(element, geometry, "Data");
-            return geometry.Get("FillRule") == "Nonzero" ? "F1 " + figures : figures;
+            return geometry.Get("FillRule") == "Nonzero" && figures.Length > 0 ? "F1 " + figures : figures;
 
           default:
             return null;
@@ -256,6 +256,10 @@ internal sealed partial class MarkupView {
     switch (geometry.Kind) {
       case "LineGeometry":
         return $"M {At(geometry, "StartPoint")} L {At(geometry, "EndPoint")}";
+
+      // Without its place a rectangle is empty.
+      case "RectangleGeometry" when !geometry.Has("Rect"):
+        return "";
 
       case "RectangleGeometry": {
         if (geometry.Typed("Rect") is not XamlRect { IsEmpty: false } rect)
@@ -340,6 +344,9 @@ internal sealed partial class MarkupView {
 
     // WPF leaves out points that are too few for a curve.
     static string? Points(ViewElement segment, string command, int group) {
+      if (!segment.Has("Points"))
+        return "";
+
       if (segment.GetIf("Points", IsPoints) is not { } text || PathGeometry.Parse("M " + text) is not { Figures: [var figure] })
         return null;
 

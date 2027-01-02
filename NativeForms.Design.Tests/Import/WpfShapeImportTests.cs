@@ -1,3 +1,4 @@
+using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Design.Tests;
@@ -22,7 +23,7 @@ internal sealed class WpfShapeImportTests : ImportFixture {
     var designer = File.ReadAllText(file);
     var document = DesignDocument.Parse(designer);
     var errors = WinFormsReference.Instance.Toolkit.WithOptions(new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary)).AddSyntaxTrees(
-      Directory.EnumerateFiles(Path.GetDirectoryName(file)!, "*.cs").Select(static f => Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(File.ReadAllText(f)))
+      Directory.EnumerateFiles(Path.GetDirectoryName(file)!, "*.cs").Where(static f => Path.GetFileName(f) != "NativeFormsStartup.g.cs").Select(static f => Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(File.ReadAllText(f)))
         .Append(Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText("global using System; global using System.Drawing; global using Hawkynt.NativeForms;")))
       .GetDiagnostics().Where(static d => d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
     Assert.That(errors, Is.Empty, designer);

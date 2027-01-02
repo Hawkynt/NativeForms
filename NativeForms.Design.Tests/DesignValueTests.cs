@@ -42,12 +42,18 @@ internal sealed class DesignValueTests {
   [TestCase("Color.FromArgb(1, 2, 3)", DesignValueKind.Color)]
   [TestCase("new Padding(4)", DesignValueKind.Constructed)]
   [TestCase("new Rectangle(0, 0, 10, 10)", DesignValueKind.Constructed)]
+  [TestCase("new float[] { 4F, 2 }", DesignValueKind.Constructed)]
+  [TestCase("new LinearGradientFill(new PointF(0F, 0F), new PointF(1F, 1F), new GradientStop(Color.Red, 0F)) { Spread = GradientSpread.Repeat }", DesignValueKind.Constructed)]
+  [TestCase("new RadialGradientFill(new PointF(0F, 0F), new PointF(1F, 1F), 0.5F, 0.5F)", DesignValueKind.Constructed)]
   [TestCase("new Font(\"Arial\", 9F, FontStyle.Bold | FontStyle.Italic)", DesignValueKind.Constructed)]
   public void Given_ReadableExpression_When_Parsed_Then_ItIsClassified(string code, DesignValueKind kind)
     => Assert.That(DesignValue.Parse(code), Is.EqualTo(new DesignValue(kind, code)));
 
   [TestCase("Compute()")]
   [TestCase("new Point(x, 2)")]
+  [TestCase("new float[] { x }")]
+  [TestCase("new LinearGradientFill(new PointF(0F, 0F), new PointF(1F, 1F), stops)")]
+  [TestCase("new LinearGradientFill(new PointF(0F, 0F), new PointF(1F, 1F)) { Other = 1 }")]
   [TestCase("new Widget()")]
   [TestCase("a + b")]
   [TestCase("1 +")]

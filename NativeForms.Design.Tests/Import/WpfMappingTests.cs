@@ -97,7 +97,7 @@ internal sealed class WpfMappingTests : ImportFixture {
       Assert.That(errors, Is.Empty);
       Assert.That(document.HasErrors, Is.False);
       Assert.That(document.Components.Select(static c => c.Name), Is.SupersetOf(controls.Select(static (_, i) => "part" + i)));
-      Assert.That(result.Report.Items.Where(static i => i.Item == "Opacity").Select(static i => i.Line), Is.EqualTo(Enumerable.Range(2, controls.Length)));
+      Assert.That(result.Report.Items.Where(static i => i.Item == "Opacity").Select(static i => i.Line), Is.EqualTo(Enumerable.Range(2, controls.Length).Where(l => controls[l - 2].Target != "ShapeBox")), "the colours of a shape have it");
     }
   }
 

@@ -23,7 +23,8 @@ public enum DesignValueKind {
   Color,
 
   /// <summary><c>new Point/PointF/Size/SizeF/Rectangle/Padding/LinkArea/Font(...)</c> with constant arguments, a
-  /// <c>new string[] { ... }</c> of string literals (a text box's <c>Lines</c>), or
+  /// <c>new string[] { ... }</c> of string literals (a text box's <c>Lines</c>), a
+  /// <c>new float[] { ... }</c> of numbers, a <c>new LinearGradientFill(...)</c> or <c>new RadialGradientFill(...)</c> with its stops, or
   /// <c>new DataGridViewCellStyle { Member = value, ... }</c> with readable member values.</summary>
   Constructed,
 
@@ -165,6 +166,18 @@ public sealed record DesignValue(DesignValueKind Kind, string Code) {
         when strings.Expressions.All(static e => e.IsKind(SyntaxKind.StringLiteralExpression)):
         return DesignValueKind.Constructed;
 
+      case ArrayCreationExpressionSyntax { Type.ElementType: PredefinedTypeSyntax { Keyword.ValueText: "float" }, Initializer: { } numbers }
+        when numbers.Expressions.All(e => KindOf(e, scope) == DesignValueKind.Literal):
+        return DesignValueKind.Constructed;
+
+      // A gradient (#488): places, radii and stops, and how it goes on beyond them.
+      case ObjectCreationExpressionSyntax { ArgumentList: { } parts } gradient
+        when LastIdentifier(gradient.Type) is "LinearGradientFill" or "RadialGradientFill"
+          && parts.Arguments.All(a => a.NameColon is null && IsGradientPart(a.Expression, scope))
+          && (gradient.Initializer is null || gradient.Initializer.Expressions is [AssignmentExpressionSyntax { Left: IdentifierNameSyntax { Identifier.ValueText: "Spread" }, Right: MemberAccessExpressionSyntax spread }]
+            && LastIdentifier(spread.Expression) == "GradientSpread"):
+        return DesignValueKind.Constructed;
+
       // A cell style (#448) is a value written as an object initializer whose members are readable values.
       case ObjectCreationExpressionSyntax { ArgumentList: null or { Arguments.Count: 0 } } creation
         when LastIdentifier(creation.Type) == "DataGridViewCellStyle" && (creation.Initializer is null
@@ -176,6 +189,13 @@ public sealed record DesignValue(DesignValueKind Kind, string Code) {
         return null;
     }
   }
+
+  private static bool IsGradientPart(ExpressionSyntax part, ValueScope scope) => part switch {
+    ObjectCreationExpressionSyntax { Initializer: null, ArgumentList.Arguments: [{ NameColon: null, Expression: var color }, { NameColon: null, Expression: var offset }] } stop when LastIdentifier(stop.Type) == "GradientStop"
+      => KindOf(color, scope) == DesignValueKind.Color && KindOf(offset, scope) == DesignValueKind.Literal,
+    ObjectCreationExpressionSyntax place => LastIdentifier(place.Type) == "PointF" && KindOf(place, scope) == DesignValueKind.Constructed,
+    _ => KindOf(part, scope) == DesignValueKind.Literal,
+  };
 
   private static bool AllConstant(SeparatedSyntaxList<ArgumentSyntax> arguments, ValueScope scope) {
     foreach (var argument in arguments)

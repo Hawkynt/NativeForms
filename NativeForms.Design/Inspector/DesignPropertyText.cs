@@ -63,6 +63,8 @@ internal static class DesignPropertyText {
     Padding p => Join(p.Left, p.Top, p.Right, p.Bottom),
     LinkArea l => Join(l.Start, l.Length),
     Enum e => e.ToString(),
+    float[] numbers => string.Join(", ", numbers.Select(static n => n.ToString(CultureInfo.InvariantCulture))),
+    Drawing.GradientFill fill => $"{fill.GetType().Name}, {fill.Stops.Count} stops",
     IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
     _ => value.ToString() ?? string.Empty,
   };
