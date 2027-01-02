@@ -19,10 +19,10 @@ each member that is not converted an entry of the report with file and line. The
 
 | | mapped | partial | out of scope | not mapped |
 |---|---:|---:|---:|---:|
-| elements | 31 | 58 | 73 | 259 |
+| elements | 31 | 59 | 73 | 258 |
 | markup extensions | 0 | 0 | 0 | 17 |
 | value converters | 0 | 0 | 0 | 7 |
-| members | 203 | 55 | 342 | 1739 |
+| members | 206 | 58 | 345 | 1730 |
 
 Members are properties, attached properties and events, each counted where it is declared.
 
@@ -81,27 +81,27 @@ Counted in the XAML of Microsoft's own samples, ordered by the number of files. 
 | 37 | `VisualBrush` | 12 | 21 | #488 |
 | 38 | `StopStoryboard` | 12 | 13 | #487 |
 | 39 | `DataTrigger` | 11 | 46 | #487 |
-| 40 | `BitmapImage` | 11 | 23 | #492 |
-| 41 | `Line` | 10 | 37 | #488 |
-| 42 | `DoubleAnimationUsingKeyFrames` | 10 | 23 | #487 |
-| 43 | `ParallelTimeline` | 10 | 17 | #487 |
-| 44 | `SkewTransform` | 10 | 16 | #488 |
-| 45 | `PathFigure` | 9 | 28 | #488 |
-| 46 | `LineGeometry` | 9 | 26 | #488 |
-| 47 | `SplineDoubleKeyFrame` | 9 | 19 | #487 |
-| 48 | `MultiBinding` | 9 | 14 | #484 |
-| 49 | `Polyline` | 8 | 49 | #488 |
-| 50 | `Polygon` | 8 | 23 | #488 |
-| 51 | `DrawingImage` | 8 | 13 | #488 |
-| 52 | `Thumb` | 8 | 13 | #486 |
-| 53 | `LinearDoubleKeyFrame` | 7 | 30 | #487 |
-| 54 | `MultiTrigger` | 7 | 12 | #487 |
-| 55 | `ContentControl` | 7 | 9 | #482 |
-| 56 | `MediaElement` | 7 | 8 | #482 |
-| 57 | `DiscreteDoubleKeyFrame` | 6 | 18 | #487 |
-| 58 | `HierarchicalDataTemplate` | 6 | 10 | #486 |
-| 59 | `MultiDataTrigger` | 6 | 10 | #487 |
-| 60 | `PointAnimation` | 6 | 10 | #487 |
+| 40 | `Line` | 10 | 37 | #488 |
+| 41 | `DoubleAnimationUsingKeyFrames` | 10 | 23 | #487 |
+| 42 | `ParallelTimeline` | 10 | 17 | #487 |
+| 43 | `SkewTransform` | 10 | 16 | #488 |
+| 44 | `PathFigure` | 9 | 28 | #488 |
+| 45 | `LineGeometry` | 9 | 26 | #488 |
+| 46 | `SplineDoubleKeyFrame` | 9 | 19 | #487 |
+| 47 | `MultiBinding` | 9 | 14 | #484 |
+| 48 | `Polyline` | 8 | 49 | #488 |
+| 49 | `Polygon` | 8 | 23 | #488 |
+| 50 | `DrawingImage` | 8 | 13 | #488 |
+| 51 | `Thumb` | 8 | 13 | #486 |
+| 52 | `LinearDoubleKeyFrame` | 7 | 30 | #487 |
+| 53 | `MultiTrigger` | 7 | 12 | #487 |
+| 54 | `ContentControl` | 7 | 9 | #482 |
+| 55 | `MediaElement` | 7 | 8 | #482 |
+| 56 | `DiscreteDoubleKeyFrame` | 6 | 18 | #487 |
+| 57 | `HierarchicalDataTemplate` | 6 | 10 | #486 |
+| 58 | `MultiDataTrigger` | 6 | 10 | #487 |
+| 59 | `PointAnimation` | 6 | 10 | #487 |
+| 60 | `StaticResource` | 6 | 7 | #483 |
 
 ### WPF markup extensions that are not mapped
 
@@ -151,7 +151,7 @@ An attribute with a binding or resource counts for the member. designer.md says 
 | 26 | `ItemsControl.ItemsSource` (partly) | 71 | 96 | #484 |
 | 27 | `Page.WindowTitle` | 67 | 67 | #490 |
 | 28 | `DoubleAnimation.From` | 65 | 183 | #487 |
-| 29 | `Image.Source` | 62 | 115 | #492 |
+| 29 | `Image.Source` (partly) | 62 | 115 | #492 |
 | 30 | `Page.Foreground` (partly) | 62 | 62 | #488 |
 | 31 | `Timeline.RepeatBehavior` | 51 | 128 | #487 |
 | 32 | `ItemsControl.ItemTemplate` | 45 | 51 | #486 |
@@ -216,7 +216,7 @@ An attribute with a binding or resource counts for the member. designer.md says 
 | 91 | `Pen.Brush` | 15 | 38 | #488 |
 | 92 | `Pen.Thickness` | 15 | 38 | #488 |
 | 93 | `Selector.SelectedIndex` (partly) | 15 | 30 | #482 |
-| 94 | `Image.Stretch` | 15 | 23 | #492 |
+| 94 | `Image.Stretch` (partly) | 15 | 23 | #492 |
 | 95 | `Binding.Source` | 15 | 18 | #484 |
 | 96 | `ItemsControl.ItemsPanel` | 15 | 17 | #486 |
 | 97 | `Timeline.BeginTime` | 14 | 42 | #487 |
@@ -319,6 +319,7 @@ An attribute with a binding or resource counts for the member. designer.md says 
 | WPF | becomes | | what differs |
 |---|---|---|---|
 | `AccessText` | `Label` | partial |  |
+| `BitmapImage` | a picture of AppImages | partial |  |
 | `Bold` | bold text | mapped |  |
 | `Border` | `Panel` | partial | Without its rounded corners. |
 | `Button` | `Button` | mapped |  |
@@ -351,7 +352,7 @@ An attribute with a binding or resource counts for the member. designer.md says 
 | `GridViewColumn` | ColumnHeader | partial |  |
 | `GroupBox` | `GroupBox` | mapped |  |
 | `Hyperlink` | LinkLabel.Link | partial | In a document only its look. |
-| `Image` | `PictureBox` | partial | Without the picture (#492). |
+| `Image` | `PictureBox` | partial |  |
 | `Italic` | italic text | mapped |  |
 | `ItemsControl` | `TableLayoutPanel` | partial | One below the other, as in a StackPanel; without its templates (#486). |
 | `KeyBinding` | InputBinding | mapped |  |
@@ -427,6 +428,7 @@ The last column has the elements where it is not every converted one.
 | `AnchoredBlock.TextAlignment` | Rtf | mapped | Bold, Figure, Floater, FlowDocument, Hyperlink, Italic, LineBreak, List, ListItem, Paragraph, Run, Section, Span, Table, TableCell, TableRow, TableRowGroup, Underline | Justify becomes left, which the report says. |
 | `AutomationProperties.HelpText` | AccessibleDescription | mapped |  |  |
 | `AutomationProperties.Name` | AccessibleName | mapped |  |  |
+| `BitmapImage.UriSource` | Image | mapped |  |  |
 | `Block.Margin` | Rtf | mapped | Bold, Figure, Floater, FlowDocument, Hyperlink, Italic, LineBreak, List, ListItem, Paragraph, Run, Section, Span, Table, TableCell, TableRow, TableRowGroup, Underline | Left and right; above and below an empty line, and only in a viewer. |
 | `Block.TextAlignment` | Rtf | mapped | Bold, Figure, Floater, FlowDocument, Hyperlink, Italic, LineBreak, List, ListItem, Paragraph, Run, Section, Span, Table, TableCell, TableRow, TableRowGroup, Underline | Justify becomes left, which the report says. |
 | `Border.Background` | BackColor | partial |  | One colour without transparency. A colour of the system follows the theme. |
@@ -541,6 +543,9 @@ The last column has the elements where it is not every converted one.
 | `Hyperlink.Click` | LinkClicked | mapped |  | Reported when the links of a label have several handlers. |
 | `Hyperlink.NavigateUri` | LinkData | mapped |  | A web address opens in the browser where no handler answers the link; a page is reported. |
 | `Hyperlink.RequestNavigate` | LinkClicked | mapped |  | Reported when the links of a label have several handlers. |
+| `Image.Source` | Image | partial |  | A file of the project, or ImageLocation for a web address; drawings are reported. |
+| `Image.Stretch` | SizeMode | partial |  | UniformToFill shows the whole picture. |
+| `Image.StretchDirection` | SizeMode | partial |  | Both. |
 | `Inline.TextDecorations` | Rtf | partial | Bold, Figure, Floater, FlowDocument, Hyperlink, Italic, LineBreak, List, ListItem, Paragraph, Run, Section, Span, Table, TableCell, TableRow, TableRowGroup, Underline | Underline and Strikethrough; the report has the others. |
 | `InputBinding.Command` | Command | mapped | KeyBinding, MouseBinding |  |
 | `InputBinding.CommandParameter` | CommandParameter | mapped | KeyBinding, MouseBinding |  |
@@ -563,6 +568,7 @@ The last column has the elements where it is not every converted one.
 | `MenuItem.Command` | Command | mapped |  | The item has the text and the keys of a routed command when it has none of its own. |
 | `MenuItem.CommandParameter` | CommandParameter | mapped |  |  |
 | `MenuItem.CommandTarget` | CommandTarget | partial |  | By ElementName or x:Reference, or the PlacementTarget of its context menu. |
+| `MenuItem.Icon` | Image | mapped |  | An Image. |
 | `MenuItem.InputGestureText` | ShortcutKeyDisplayString | mapped |  | ShortcutKeys, so that the keys work, for an item without a command whose keys the view does not bind. |
 | `MenuItem.IsCheckable` | CheckOnClick | mapped |  |  |
 | `MenuItem.IsChecked` | Checked | mapped |  |  |
@@ -665,6 +671,7 @@ The last column has the elements where it is not every converted one.
 | `Viewbox.StretchDirection` | StretchDirection | mapped |  |  |
 | `VirtualizingStackPanel.Orientation` | the cells | mapped |  |  |
 | `WebBrowser.Source` | Url | mapped |  |  |
+| `Window.Icon` | Icon | mapped |  | A file of the project. |
 | `Window.Title` | Text | mapped |  |  |
 | `WrapPanel.Orientation` | FlowDirection | mapped |  |  |
 
@@ -1139,12 +1146,12 @@ Types (7): `Frame`, `JournalEntryListConverter`, `JournalEntryUnifiedViewConvert
 
 ### Images, fonts and localization (#492)
 
-Types (5): `BitmapImage`, `ColorConvertedBitmap`, `CroppedBitmap`, `FormatConvertedBitmap`, `TransformedBitmap`
+Types (4): `ColorConvertedBitmap`, `CroppedBitmap`, `FormatConvertedBitmap`, `TransformedBitmap`
 
-| members (63) of | |
+| members (54) of | |
 |---|---|
 | `AccessText` | FontFamily, FontStretch, FontStyle |
-| `BitmapImage` | BaseUri, CacheOption, CreateOptions, DecodePixelHeight, DecodePixelWidth, Rotation, SourceRect, StreamSource, UriCachePolicy, UriSource |
+| `BitmapImage` | BaseUri, DecodePixelHeight, DecodePixelWidth, Rotation, SourceRect, StreamSource |
 | `BitmapSource` | DecodeFailed, DownloadCompleted, DownloadFailed, DownloadProgress |
 | `ColorConvertedBitmap` | DestinationColorContext, DestinationFormat, Source, SourceColorContext |
 | `Control` | FontFamily, FontStretch, FontStyle |
@@ -1154,17 +1161,15 @@ Types (5): `BitmapImage`, `ColorConvertedBitmap`, `CroppedBitmap`, `FormatConver
 | `FormatConvertedBitmap` | AlphaThreshold, DestinationFormat, DestinationPalette, Source |
 | `FrameworkContentElement` | Language |
 | `FrameworkElement` | Language |
-| `Image` | DpiChanged, ImageFailed, Source, Stretch, StretchDirection |
+| `Image` | DpiChanged, ImageFailed |
 | `InputLanguageManager` | CurrentInputLanguage, InputLanguage, InputLanguageChanged, InputLanguageChanging, RestoreInputLanguage |
 | `Localization` | Attributes, Comments |
-| `MenuItem` | Icon |
 | `Page` | FontFamily |
 | `RenderOptions` | BitmapScalingMode |
 | `TextBlock` | FontFamily, FontFamily, FontStretch, FontStretch, FontStyle, FontStyle |
 | `TextElement` | FontStretch, FontStretch |
 | `TransformedBitmap` | Source, Transform |
 | `UIElement` | Uid |
-| `Window` | Icon |
 
 ## Out of scope
 
@@ -1177,4 +1182,4 @@ Types (5): `BitmapImage`, `ColorConvertedBitmap`, `CroppedBitmap`, `FormatConver
 | A debugging aid. | `PresentationTraceSources` |
 | The columns or rows follow the pointer while the splitter is dragged. | `GridSplitter.ShowsPreview`, `GridSplitter.PreviewStyle` |
 | The toolkit places and draws on whole pixels. | `UIElement.SnapsToDevicePixels`, `FrameworkElement.UseLayoutRounding`, `GuidelineSet` |
-| A hint on how WPF renders or measures, without another look. | `CacheMode` and what derives from it, `UIElement.CacheMode`, `TextOptions`, `RenderOptions.CacheInvalidationThresholdMaximum`, `RenderOptions.CacheInvalidationThresholdMinimum`, `RenderOptions.CachingHint`, `RenderOptions.ClearTypeHint`, `RenderOptions.EdgeMode`, `VirtualizingPanel.CacheLength`, `VirtualizingPanel.CacheLengthUnit`, `VirtualizingPanel.IsContainerVirtualizable`, `VirtualizingPanel.IsVirtualizing`, `VirtualizingPanel.IsVirtualizingWhenGrouping`, `VirtualizingPanel.VirtualizationMode`, `DataGrid.EnableColumnVirtualization`, `DataGrid.EnableRowVirtualization` |
+| A hint on how WPF renders or measures, without another look. | `BitmapImage.CacheOption`, `BitmapImage.CreateOptions`, `BitmapImage.UriCachePolicy`, `CacheMode` and what derives from it, `UIElement.CacheMode`, `TextOptions`, `RenderOptions.CacheInvalidationThresholdMaximum`, `RenderOptions.CacheInvalidationThresholdMinimum`, `RenderOptions.CachingHint`, `RenderOptions.ClearTypeHint`, `RenderOptions.EdgeMode`, `VirtualizingPanel.CacheLength`, `VirtualizingPanel.CacheLengthUnit`, `VirtualizingPanel.IsContainerVirtualizable`, `VirtualizingPanel.IsVirtualizing`, `VirtualizingPanel.IsVirtualizingWhenGrouping`, `VirtualizingPanel.VirtualizationMode`, `DataGrid.EnableColumnVirtualization`, `DataGrid.EnableRowVirtualization` |
