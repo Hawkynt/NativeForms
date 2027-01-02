@@ -358,21 +358,29 @@ public class RadioButton : ButtonBase {
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
-    var theme = this.Theme;
     if (this.Appearance == Appearance.Button) {
       this.PaintContent(g, this.DisplayRectangle, this.PaintButtonFace(g, this.Checked));
       return;
     }
 
-    var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
-
     this.OnPaintBackground(e);
+    this.PaintFace(e, focused: false);
+  }
+
+  /// <inheritdoc/>
+  private protected override void PaintFace(PaintEventArgs e, bool focused) {
+    var g = e.Graphics;
+    var theme = this.Theme;
+    var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
+    var state = _native?.GetChecked() ?? this.Checked; // a widget toggles and repaints itself before it tells
     var content = this.LayOutGlyph(this.DisplayRectangle, theme.CheckBoxSize, out var circle);
     if (this.FlatStyle == FlatStyle.Flat || (this.FlatStyle == FlatStyle.Popup && !this.IsHovered && !this.IsPressed))
-      GlyphRenderer.DrawFlatRadioButton(g, theme, circle, this.Checked, this.Enabled, this.FlatGlyphFill, this.FlatGlyphBorder, this.FlatBorderSize);
+      GlyphRenderer.DrawFlatRadioButton(g, theme, circle, state, this.Enabled, this.FlatGlyphFill, this.FlatGlyphBorder, this.FlatBorderSize);
     else
-      GlyphRenderer.DrawRadioButton(g, theme, circle, this.Checked, this.Enabled);
+      GlyphRenderer.DrawRadioButton(g, theme, circle, state, this.Enabled);
 
     this.PaintContent(g, content, textColor);
+    if (focused)
+      this.PaintCaptionFocus(g, content);
   }
 }

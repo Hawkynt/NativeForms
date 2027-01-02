@@ -272,7 +272,7 @@ public class GroupBox : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
-    var theme = this.Theme;
+    var theme = this.IsNativeWidget && this.Backend is { } native ? this.ThemeFor(native) : this.Theme; // a widget does not follow it
     var font = this.Font;
     var backColor = this.BackColor;
     var full = new Rectangle(0, 0, this.Width, this.Height);
@@ -280,7 +280,7 @@ public class GroupBox : OwnerDrawnControl {
 
     // A promoted frame's border and caption are the stock widget's own — painting them here as well
     // would show a second copy wherever this surface gets printed behind a child or into a capture.
-    if (this.IsNativeWidget)
+    if (_native is { DrawsFrame: true })
       return;
 
     var caption = Mnemonics.Strip(this.Text);

@@ -330,6 +330,12 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
         open list, editors, lists, group boxes, sliders, bars and links, whatever the desktop's theme draws; for
         `Application.Theme` and `ThemeOverride`, at run time too, and a control's own colours win. The desktop's settings and
         GTK's own dialogs stay as they are. `GtkWidgetThemeTests`, `NativeThemeColorTests`
+  - [ ] Win32 buttons wear the application's theme (#1208): the face and caption of a native push button, check box, radio
+        button and group box are drawn in the theme's colours, as their painted twins are, for `Application.Theme` and
+        `ThemeOverride`, at run time too; without a theme of the application the visual style draws them as before. The
+        windows stay the stock ones (input, screen readers) and no setting of the desktop is touched. The arrow of a combo
+        box and the scroll bars of editors and lists keep the desktop's look. `Win32WidgetThemeTests`, `WidgetFaceTests`.
+        Open: a picture on Windows of every native widget under `DarkTheme` (seen under Wine so far)
 - [x] Reduced motion: `SystemInformation.ClientAreaAnimation` (Win32 `SPI_GETCLIENTAREAANIMATION`, GTK
       `gtk-enable-animations`, macOS `accessibilityDisplayShouldReduceMotion`) via the default-implemented
       `IPlatformBackend.ClientAreaAnimation`; true when unknown or before any backend is registered (#84)

@@ -15,7 +15,7 @@ internal abstract partial class Win32ChildPeer : Win32ControlPeer, IRightToLeftL
   private const nuint _PointerSubclassId = 1;
 
   /// <summary>The parent window this peer was created under, for <see cref="RecreateHandle"/>.</summary>
-  private nint _parent;
+  private protected nint _parent;
 
   /// <summary>The HMENU control id this peer was created with, for <see cref="RecreateHandle"/>.</summary>
   private int _controlId;
