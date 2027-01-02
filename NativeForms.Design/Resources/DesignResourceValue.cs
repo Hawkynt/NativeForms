@@ -33,6 +33,7 @@ public static class DesignResourceValue {
   public static ResxEntry ToEntry(string key, DesignValue value) {
     ArgumentException.ThrowIfNullOrEmpty(key);
     ArgumentNullException.ThrowIfNull(value);
+    value = value.Plain;
     var expression = SyntaxFactory.ParseExpression(value.Code);
     return value.Kind switch {
       DesignValueKind.Literal => Literal(key, expression),

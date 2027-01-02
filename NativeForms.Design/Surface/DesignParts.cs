@@ -70,11 +70,11 @@ internal sealed class DesignParts {
         break;
       // A property of the control itself was set with its others; here are the paths into its parts.
       case DesignStatementKind.Property when this.Root(statement.Target!) is { } root && (statement.Member!.Contains('.') || !ReferenceEquals(root, _control)):
-        this.Assign(root, [.. statement.Member.Split('.').Select(static n => new Segment(n))], SyntaxFactory.ParseExpression(statement.Value!.Code));
+        this.Assign(root, [.. statement.Member.Split('.').Select(static n => new Segment(n))], SyntaxFactory.ParseExpression(statement.Value!.Plain.Code));
         break;
       // To the document a bare series1.Name may be a member of the form: the variable is the first step of the path.
       case DesignStatementKind.Property when statement.Target == DesignDocument.RootName && statement.Member!.Split('.') is { Length: > 1 } steps && this.Root(steps[0]) is { } local:
-        this.Assign(local, [.. steps.Skip(1).Select(static n => new Segment(n))], SyntaxFactory.ParseExpression(statement.Value!.Code));
+        this.Assign(local, [.. steps.Skip(1).Select(static n => new Segment(n))], SyntaxFactory.ParseExpression(statement.Value!.Plain.Code));
         break;
       case DesignStatementKind.Opaque or DesignStatementKind.Foreign when statement.Original is { } original:
         this.Replay(original);

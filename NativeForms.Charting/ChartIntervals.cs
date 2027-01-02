@@ -145,7 +145,7 @@ public abstract class ChartIntervalElement : ChartElement {
 }
 
 /// <summary>The marks at the values of an axis (<see cref="ChartAxis.MajorTickMark"/>, <see cref="ChartAxis.MinorTickMark"/>).</summary>
-public sealed class ChartTickMark : ChartGrid {
+public class ChartTickMark : ChartGrid {
   /// <summary>Which side of the axis the marks are on.</summary>
   public ChartTickMarkStyle TickMarkStyle {
     get => field;

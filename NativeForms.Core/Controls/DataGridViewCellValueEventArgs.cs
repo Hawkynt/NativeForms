@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="DataGridView.CellValueNeeded"/> (set <see cref="Value"/>) and hands an edited one out through
 /// <see cref="DataGridView.CellValuePushed"/>. Row indices refer to the virtual rows.
 /// </summary>
-public sealed class DataGridViewCellValueEventArgs : EventArgs {
+public class DataGridViewCellValueEventArgs : EventArgs {
   /// <summary>Creates the arguments for one cell.</summary>
   /// <param name="columnIndex">The column's index into <see cref="DataGridView.Columns"/>.</param>
   /// <param name="rowIndex">The row's index.</param>

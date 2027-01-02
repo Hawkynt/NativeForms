@@ -108,7 +108,7 @@ public sealed partial class DesignDocument {
       return null;
 
     var control = extended.Expression is ThisExpressionSyntax ? RootName : ComponentName(extended.Expression, components);
-    if (control is null || control == provider || DesignValue.Classify(value.Expression, new(components.Contains, _isEnumType)) is not { } classified)
+    if (control is null || control == provider || DesignValue.Classify(value.Expression, new(components.Contains, _isEnumType, this.Constants)) is not { } classified)
       return null;
 
     return new(DesignStatementKind.Extender, provider, property) {

@@ -42,7 +42,7 @@ public enum ScrollOrientation {
 
 /// <summary>Describes a scroll gesture on a <see cref="ScrollBar"/> or a scrolling container (<see cref="Panel.Scroll"/>,
 /// <see cref="Form.Scroll"/>).</summary>
-public sealed class ScrollEventArgs : EventArgs {
+public class ScrollEventArgs : EventArgs {
   /// <summary>A gesture on the horizontal axis whose previous value is unknown (<see cref="OldValue"/> is -1).</summary>
   public ScrollEventArgs(ScrollEventType type, int newValue)
       : this(type, -1, newValue, ScrollOrientation.HorizontalScroll) { }

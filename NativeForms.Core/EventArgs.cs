@@ -34,7 +34,7 @@ public partial class PaintEventArgs(IGraphics graphics, Rectangle clipRectangle)
 /// <summary>Names the part of a control an <see cref="Control.Invalidate()"/> asked to repaint, matching
 /// <c>System.Windows.Forms.InvalidateEventArgs</c>. Like <see cref="PaintEventArgs"/>, the instance the toolkit
 /// raises is reused for the next invalidation: keep <see cref="InvalidRect"/>, not the arguments.</summary>
-public sealed partial class InvalidateEventArgs(Rectangle invalidRect) : EventArgs {
+public partial class InvalidateEventArgs(Rectangle invalidRect) : EventArgs {
   /// <summary>The part to repaint, in the control's client coordinates.</summary>
   public Rectangle InvalidRect { get; private set; } = invalidRect;
 
@@ -140,7 +140,7 @@ public partial class HandledMouseEventArgs : MouseEventArgs {
 }
 
 /// <summary>Describes a key-down/up event.</summary>
-public sealed partial class KeyEventArgs(Keys keyCode, KeyModifiers modifiers) : EventArgs {
+public partial class KeyEventArgs(Keys keyCode, KeyModifiers modifiers) : EventArgs {
   private bool _suppressKeyPress;
 
   /// <summary>
@@ -162,21 +162,21 @@ public sealed partial class KeyEventArgs(Keys keyCode, KeyModifiers modifiers) :
   public KeyModifiers Modifiers { get; } = modifiers;
 
   /// <summary>Whether Shift was held.</summary>
-  public bool Shift => (this.Modifiers & KeyModifiers.Shift) != 0;
+  public virtual bool Shift => (this.Modifiers & KeyModifiers.Shift) != 0;
 
   /// <summary>Whether Control was held.</summary>
   public bool Control => (this.Modifiers & KeyModifiers.Control) != 0;
 
   /// <summary>Whether Alt was held.</summary>
-  public bool Alt => (this.Modifiers & KeyModifiers.Alt) != 0;
+  public virtual bool Alt => (this.Modifiers & KeyModifiers.Alt) != 0;
 
   /// <summary>The key code combined with the active modifier bits — the shape shortcut chords
   /// (<c>Keys.Control | Keys.S</c>) are declared and compared in.</summary>
   public Keys KeyData
       => this.KeyCode
-         | (this.Shift ? Keys.Shift : Keys.None)
+         | ((this.Modifiers & KeyModifiers.Shift) != 0 ? Keys.Shift : Keys.None)
          | (this.Control ? Keys.Control : Keys.None)
-         | (this.Alt ? Keys.Alt : Keys.None);
+         | ((this.Modifiers & KeyModifiers.Alt) != 0 ? Keys.Alt : Keys.None);
 
   /// <summary>Set by a handler to indicate the key was consumed.</summary>
   public bool Handled { get; set; }
@@ -203,7 +203,7 @@ public sealed partial class KeyEventArgs(Keys keyCode, KeyModifiers modifiers) :
 
 /// <summary>Describes a key previewed by <see cref="Control.PreviewKeyDown"/> before the form's
 /// dialog-key chain sees it. Setting <see cref="IsInputKey"/> claims the key for the control.</summary>
-public sealed partial class PreviewKeyDownEventArgs(Keys keyData) : EventArgs {
+public partial class PreviewKeyDownEventArgs(Keys keyData) : EventArgs {
   /// <summary>The key code combined with the modifier bits.</summary>
   public Keys KeyData { get; } = keyData;
 
@@ -235,7 +235,7 @@ public sealed partial class PreviewKeyDownEventArgs(Keys keyData) : EventArgs {
 /// Carries the link a <see cref="RichTextBox"/> user activated; see <see cref="RichTextBox.LinkClicked"/>: its text and
 /// where it is in the document.
 /// </summary>
-public sealed partial class LinkClickedEventArgs(string linkText, int linkStart, int linkLength) : EventArgs {
+public partial class LinkClickedEventArgs(string linkText, int linkStart, int linkLength) : EventArgs {
   /// <summary>Carries a link without its place in the document (<see cref="LinkStart"/> and <see cref="LinkLength"/> 0).</summary>
   public LinkClickedEventArgs(string linkText) : this(linkText, 0, 0) { }
 
@@ -250,7 +250,7 @@ public sealed partial class LinkClickedEventArgs(string linkText, int linkStart,
 }
 
 /// <summary>Carries the size a <see cref="RichTextBox"/> document now needs; see <see cref="RichTextBox.ContentsResized"/>.</summary>
-public sealed partial class ContentsResizedEventArgs(Rectangle newRectangle) : EventArgs {
+public partial class ContentsResizedEventArgs(Rectangle newRectangle) : EventArgs {
   /// <summary>The document's extent at the view's origin: the box's width and the height the text takes, in pixels.</summary>
   public Rectangle NewRectangle { get; } = newRectangle;
 }
@@ -260,7 +260,7 @@ public sealed partial class ContentsResizedEventArgs(Rectangle newRectangle) : E
 /// <c>System.Windows.Forms.FormClosingEventArgs</c>: the <see cref="CloseReason"/> says who asked,
 /// and setting <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> vetoes the close.
 /// </summary>
-public sealed partial class FormClosingEventArgs(CloseReason closeReason) : System.ComponentModel.CancelEventArgs {
+public partial class FormClosingEventArgs(CloseReason closeReason) : System.ComponentModel.CancelEventArgs {
   /// <summary>Creates the arguments with <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> already set to <paramref name="cancel"/>.</summary>
   public FormClosingEventArgs(CloseReason closeReason, bool cancel) : this(closeReason) => this.Cancel = cancel;
 
@@ -269,7 +269,7 @@ public sealed partial class FormClosingEventArgs(CloseReason closeReason) : Syst
 }
 
 /// <summary>Describes a character typed, matching <c>System.Windows.Forms.KeyPressEventArgs</c>.</summary>
-public sealed partial class KeyPressEventArgs(char keyChar) : EventArgs {
+public partial class KeyPressEventArgs(char keyChar) : EventArgs {
   /// <summary>
   /// The character produced. A handler may replace it, as in WinForms: the handlers after it and the control's own
   /// <see cref="Control.OnKeyPress"/> see the new character.
@@ -288,7 +288,7 @@ public sealed partial class KeyPressEventArgs(char keyChar) : EventArgs {
 /// <c>System.Windows.Forms.HelpEventArgs</c>. The request starts at the focused control and moves up
 /// its <see cref="Control.Parent"/> chain until a <see cref="Control.HelpRequested"/> handler takes it.
 /// </summary>
-public sealed partial class HelpEventArgs(Point mousePos) : EventArgs {
+public partial class HelpEventArgs(Point mousePos) : EventArgs {
   /// <summary>
   /// Where help for the request belongs, in screen coordinates. A key press has no pointer to speak
   /// of, so this is the point just below the focused control's left edge — where
@@ -308,7 +308,7 @@ public sealed partial class HelpEventArgs(Point mousePos) : EventArgs {
 /// asks for an item's help; a handler fills in what to answer. <see cref="HelpProvider"/>
 /// answers it with the control's help string, keyword and its <see cref="HelpProvider.HelpNamespace"/>.
 /// </summary>
-public sealed partial class QueryAccessibilityHelpEventArgs : EventArgs {
+public partial class QueryAccessibilityHelpEventArgs : EventArgs {
   /// <summary>Creates the arguments with nothing filled in.</summary>
   public QueryAccessibilityHelpEventArgs() { }
 
@@ -335,7 +335,7 @@ public sealed partial class QueryAccessibilityHelpEventArgs : EventArgs {
 /// instance the toolkit raises is valid only while the handler runs: it is reused for the next child, so
 /// adding a control costs no allocation. Keep <see cref="Control"/>, not the arguments.
 /// </summary>
-public sealed partial class ControlEventArgs(Control? control) : EventArgs {
+public partial class ControlEventArgs(Control? control) : EventArgs {
   /// <summary>The child that joined or left the container.</summary>
   public Control? Control { get; private set; } = control;
 
@@ -365,7 +365,7 @@ public sealed partial class LayoutEventArgs(Control? affectedControl, string? af
 /// Describes a <see cref="Form"/> that closed, matching <c>System.Windows.Forms.FormClosedEventArgs</c>:
 /// the <see cref="CloseReason"/> is the one its <see cref="Form.FormClosing"/> was raised with.
 /// </summary>
-public sealed partial class FormClosedEventArgs(CloseReason closeReason) : EventArgs {
+public partial class FormClosedEventArgs(CloseReason closeReason) : EventArgs {
   /// <summary>Why the form closed.</summary>
   public CloseReason CloseReason { get; } = closeReason;
 }
@@ -391,7 +391,7 @@ public sealed partial class DpiChangedEventArgs(int deviceDpiOld, int deviceDpiN
 }
 
 /// <summary>Describes a keyboard input language the user is switching to, matching <c>System.Windows.Forms.InputLanguageChangingEventArgs</c>; <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> refuses it.</summary>
-public sealed partial class InputLanguageChangingEventArgs(InputLanguage inputLanguage, bool sysCharSet) : System.ComponentModel.CancelEventArgs {
+public partial class InputLanguageChangingEventArgs(InputLanguage inputLanguage, bool sysCharSet) : System.ComponentModel.CancelEventArgs {
   /// <summary>The language asked for.</summary>
   public InputLanguage InputLanguage { get; } = inputLanguage ?? throw new ArgumentNullException(nameof(inputLanguage));
 
@@ -403,7 +403,7 @@ public sealed partial class InputLanguageChangingEventArgs(InputLanguage inputLa
 }
 
 /// <summary>Describes the keyboard input language the form switched to, matching <c>System.Windows.Forms.InputLanguageChangedEventArgs</c>.</summary>
-public sealed partial class InputLanguageChangedEventArgs(InputLanguage inputLanguage, byte charSet) : EventArgs {
+public partial class InputLanguageChangedEventArgs(InputLanguage inputLanguage, byte charSet) : EventArgs {
   /// <summary>The new language.</summary>
   public InputLanguage InputLanguage { get; } = inputLanguage ?? throw new ArgumentNullException(nameof(inputLanguage));
 

@@ -5,7 +5,7 @@ using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Printing;
 
-public sealed partial class PrinterSettings {
+public partial class PrinterSettings {
   /// <summary>The copies a print dialog offers at most, where the platform does not tell the printer's own limit.</summary>
   internal const int UnknownMaximumCopies = 999;
 

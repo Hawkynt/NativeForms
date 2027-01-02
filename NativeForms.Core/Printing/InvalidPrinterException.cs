@@ -4,7 +4,7 @@ namespace Hawkynt.NativeForms.Printing;
 /// Thrown when a document is printed on a printer that cannot be used: none is installed, the name does
 /// not exist, or the platform has no printing. As <c>System.Drawing.Printing.InvalidPrinterException</c>.
 /// </summary>
-public sealed class InvalidPrinterException : SystemException {
+public class InvalidPrinterException : SystemException {
   /// <summary>For the given printer.</summary>
   public InvalidPrinterException(PrinterSettings settings)
       : base(Describe(settings)) { }

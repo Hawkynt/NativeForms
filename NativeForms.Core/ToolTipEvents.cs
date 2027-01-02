@@ -4,7 +4,7 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms;
 
 /// <summary>Data for <see cref="ToolTip.Popup"/>: the tip about to show, its size, and a veto.</summary>
-public sealed class PopupEventArgs : EventArgs {
+public class PopupEventArgs : EventArgs {
   /// <summary>Arguments for the tip of <paramref name="associatedControl"/> about to show at <paramref name="size"/>.</summary>
   public PopupEventArgs(IWin32Window? associatedWindow, Control associatedControl, bool isBalloon, Size size) {
     this.AssociatedWindow = associatedWindow;
@@ -34,7 +34,7 @@ public sealed class PopupEventArgs : EventArgs {
 }
 
 /// <summary>Data for <see cref="ToolTip.Draw"/>: the surface of an owner-drawn tip and its content.</summary>
-public sealed class DrawToolTipEventArgs : EventArgs {
+public class DrawToolTipEventArgs : EventArgs {
   internal DrawToolTipEventArgs(IGraphics graphics, Control associatedControl, Rectangle bounds, string toolTipText, ITheme theme) {
     this.Graphics = graphics;
     this.AssociatedWindow = associatedControl;

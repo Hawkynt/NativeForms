@@ -32,9 +32,14 @@ internal sealed partial class ProjectConversion {
 
     foreach (var (view, line) in dictionaries)
       if (resources.IsMerged(view.Path))
-        view.Record(line, "ResourceDictionary", "What the views take from it are plain values there. The file stays as it is.", MigrationOutcome.Adjusted);
+        view.Record(line, "ResourceDictionary", $"The views have what they take from it: named values as constants of {resources.Constants!.Name}, the rest as plain ones. The file stays as it is.", MigrationOutcome.Adjusted);
       else
         view.Record(line, "ResourceDictionary", "Kept as original markup: no view and not the application merges it.");
+    var constants = resources.Constants!;
+    constants.Report(_report);
+    if (constants.Any)
+      _report.Add(new(Path.GetRelativePath(_root, _path), 1, "Resources", MigrationOutcome.Adjusted,
+        $"{(constants.Count == 1 ? "1 named resource is a constant" : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{constants.Count} named resources are constants"))} in NativeFormsViews/{constants.Name}.cs: a change there is one for every element that has the value."));
     if (resources.Finish(views.Exists(static v => v.IsWpf)) is { } styles)
       _report.Add(new(Path.GetRelativePath(_root, _path), 1, "Styles", MigrationOutcome.Adjusted, styles));
     this.ReportReplacedResources(files, resources);
@@ -53,7 +58,7 @@ internal sealed partial class ProjectConversion {
     if (Path.Exists(folder))
       throw new IOException($"The generated view folder already exists in {_project}.");
     Directory.CreateDirectory(folder);
-    var code = new ViewCode(_root, _report);
+    var code = new ViewCode(_root, _report, constants);
     foreach (var view in views) {
       view.AddPageLinks(views);
       code.Read(view);
@@ -72,6 +77,8 @@ internal sealed partial class ProjectConversion {
       Write(designer, code.Designer(view), hand);
       forms.Add(Path.GetRelativePath(_root, Path.Combine(folder, designer)));
     }
+    if (constants.Any)
+      Write(constants.Name + ".cs", code.Constants());
     foreach (var file in code.Helpers.Keys)
       _items.Add(new XElement("Compile", new XAttribute("Include", Path.GetRelativePath(_folder, Path.Combine(_root, file)))));
 
@@ -118,7 +125,7 @@ internal sealed partial class ProjectConversion {
     foreach (var file in files.Where(static f => f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)))
       known.TryAdd(Path.GetRelativePath(_root, file).Replace('\\', '/'), file);
     var home = Path.GetRelativePath(_root, _folder).Replace('\\', '/');
-    var resources = new XamlResources(Read, home == "." ? "" : home, _xml.Descendants("AssemblyName").FirstOrDefault()?.Value.Trim() ?? Path.GetFileNameWithoutExtension(_path), _report, dialect);
+    var resources = new XamlResources(Read, home == "." ? "" : home, _xml.Descendants("AssemblyName").FirstOrDefault()?.Value.Trim() ?? Path.GetFileNameWithoutExtension(_path), _report, dialect) { Constants = new(NamespaceOf(this.RootNamespace), this.ConstantsName(files)) };
     // MAUI has one more for each platform, deeper down.
     var application = known.Keys.Where(static f => f.Split('/')[^1].Equals("App.xaml", StringComparison.OrdinalIgnoreCase)).MinBy(static f => f.Count(static c => c == '/'))
       ?? known.Keys.FirstOrDefault(f => Read(f)!.Contains("<Application", StringComparison.Ordinal));
@@ -129,14 +136,26 @@ internal sealed partial class ProjectConversion {
     string? Read(string file) => known.TryGetValue(file, out var path) ? SourceEncoding.Decode(File.ReadAllBytes(path), 1252, xml: true).Text : null;
   }
 
-  /// <summary>Reports code that replaces a resource the views have as a plain value.</summary>
+  /// <summary>A namespace as code writes it.</summary>
+  private static string NamespaceOf(string name) => string.Join('.', name.Split('.').Select(CodeNames.Escape));
+
+  /// <summary><c>AppResources</c>, or a name after it that no file of the project has.</summary>
+  private string ConstantsName(string[] files) {
+    var texts = files.Where(static f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)).Select(File.ReadAllText).ToArray();
+    var name = "AppResources";
+    for (var i = 2; this.RootNamespace.Contains(name, StringComparison.Ordinal) || texts.Any(t => t.Contains(name, StringComparison.Ordinal)); ++i)
+      name = "AppResources" + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    return name;
+  }
+
+  /// <summary>Reports code that replaces a resource the views have as a constant or a plain value.</summary>
   private void ReportReplacedResources(string[] files, XamlResources resources) {
     foreach (var file in files.Where(static f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))) {
       var text = File.ReadAllText(file);
       foreach (Match match in ReplacedResource().Matches(text))
         if (resources.IsDynamic(match.Groups[1].Value))
           _report.Add(new(Path.GetRelativePath(_root, file), text.AsSpan(0, match.Index).Count('\n') + 1, match.Groups[1].Value, MigrationOutcome.NeedsAttention,
-            "The code replaces this resource, whose value the views have as a plain one. Set the properties of the controls here."));
+            $"The code replaces this resource, whose value the views have as {(resources.Constants?.Find(match.Groups[1].Value) is { } constant ? $"the constant {constant}" : "a plain one")}. Set the properties of the controls here."));
     }
   }
 
@@ -163,7 +182,7 @@ internal sealed class UnreadableViewException(MigrationItem item) : Exception(it
 
 /// <summary>Check candidates together so handlers can use other methods, fields and helper files.
 /// An unsupported member stays in its original file with a report entry at its original line.</summary>
-internal sealed partial class ViewCode(string root, MigrationReport report) {
+internal sealed partial class ViewCode(string root, MigrationReport report, ViewConstants constants) {
   private sealed record Member(string File, int Line, string Name, string Source);
   private readonly Dictionary<MarkupView, List<Member>> _members = [];
   internal readonly Dictionary<string, string> Helpers = new(ProjectImporter.Paths);
@@ -233,6 +252,9 @@ internal sealed partial class ViewCode(string root, MigrationReport report) {
   internal string Designer(MarkupView view) => this.Unshadowed(view, view.Designer(view.Events.Select(e => $"{e.Target}.{e.Event} += this.{e.Method};")
     .Concat(view.Links.Select(l => $"this.{l.Button}.Click += this.{l.Button}_Click;"))));
 
+  /// <summary>The class of the values the views share.</summary>
+  internal string Constants() => this.Unshadowed(constants, constants.Source());
+
   internal void Check(List<MarkupView> views, CancellationToken token) {
     foreach (var view in views)
       foreach (var hook in view.Events.ToArray())
@@ -253,6 +275,8 @@ internal sealed partial class ViewCode(string root, MigrationReport report) {
           owners.Add(tree, (view, designer));
         }
       }
+      if (constants.Any)
+        trees.Add(CSharpSyntaxTree.ParseText(this.Constants(), cancellationToken: token));
       trees.AddRange(this.Helpers.Select(h => CSharpSyntaxTree.ParseText(h.Value, path: h.Key, cancellationToken: token)));
       var compilation = CSharpCompilation.Create("ViewConversion", trees, references, new(OutputKind.DynamicallyLinkedLibrary));
       if (this.FindShadows(views, compilation))

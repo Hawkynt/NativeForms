@@ -511,7 +511,7 @@ public class ChartGrid : ChartIntervalElement {
 }
 
 /// <summary>How the labels of an axis look.</summary>
-public sealed class ChartLabelStyle : ChartIntervalElement {
+public class ChartLabelStyle : ChartIntervalElement {
   /// <summary>Labels at the values of the axis.</summary>
   public ChartLabelStyle() : base(ChartIntervalType.NotSet) { }
 

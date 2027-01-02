@@ -400,7 +400,7 @@ public abstract class ChartAnnotation : ChartSurfaceElement {
 }
 
 /// <summary>The place an annotation is about to take while the user drags it; the handler may write another one.</summary>
-public sealed class ChartAnnotationPositionChangingEventArgs(ChartAnnotation annotation) : EventArgs {
+public class ChartAnnotationPositionChangingEventArgs(ChartAnnotation annotation) : EventArgs {
   /// <summary>The annotation.</summary>
   public ChartAnnotation Annotation { get; } = annotation;
 

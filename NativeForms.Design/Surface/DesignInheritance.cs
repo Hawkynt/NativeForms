@@ -20,17 +20,18 @@ public static class DesignInheritance {
   /// <param name="designerFile">The derived type's <c>.Designer.cs</c>.</param>
   /// <param name="codeBehind">The text of its code-behind, where the base list usually is; <see langword="null"/> when there is none.</param>
   /// <param name="project">The project; <see langword="null"/> searches the designer file's folder and those below it.</param>
-  public static DesignDocument? FindBase(string designerFile, string? codeBehind, string? project = null) {
+  /// <param name="constants">The project's named constants the designs refer to; <see langword="null"/> for none.</param>
+  public static DesignDocument? FindBase(string designerFile, string? codeBehind, string? project = null, DesignConstants? constants = null) {
     ArgumentNullException.ThrowIfNull(designerFile);
     var designer = DesignDocument.Parse(File.ReadAllText(designerFile));
     if (designer.HasErrors)
       return null;
 
     var candidates = Candidates(designerFile, project);
-    return Find(designer, designerFile, codeBehind, candidates, [Path.GetFullPath(designerFile)]);
+    return Find(designer, designerFile, codeBehind, candidates, [Path.GetFullPath(designerFile)], constants);
   }
 
-  private static DesignDocument? Find(DesignDocument derived, string file, string? codeBehind, List<string> candidates, HashSet<string> seen) {
+  private static DesignDocument? Find(DesignDocument derived, string file, string? codeBehind, List<string> candidates, HashSet<string> seen, DesignConstants? constants) {
     var written = derived.Header.BaseType.Length > 0 ? derived.Header.BaseType : CodeBehind.BaseTypeText(codeBehind, derived.Header);
     if (written is null || seen.Count > MaxDepth)
       return null;
@@ -68,9 +69,9 @@ public static class DesignInheritance {
       }
 
       seen.Add(full);
-      var grandBase = Find(design, candidate, baseCode, candidates, seen);
+      var grandBase = Find(design, candidate, baseCode, candidates, seen, constants);
       var rootType = grandBase?.RootType ?? CodeBehind.RootType(baseCode, design.Header) ?? design.RootType;
-      return DesignDocument.Parse(text, rootType: rootType, baseDesign: grandBase);
+      return DesignDocument.Parse(text, rootType: rootType, baseDesign: grandBase, constants: constants);
     }
 
     return null;

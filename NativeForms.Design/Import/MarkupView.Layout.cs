@@ -139,11 +139,11 @@ internal sealed partial class MarkupView {
     } else if (container == "Panel")
       y = index * 36;
     this.Emit($"{target}.Location = new Point({(x == int.MinValue ? 0 : x)}, {(y == int.MinValue ? 0 : y)});");
-    this.Emit($"{target}.Size = new Size({width}, {height});");
+    this.Emit($"{target}.Size = new Size({this.Length(element, width, "Width")}, {this.Length(element, height, "Height")});");
     if (minWidth > 0 || minHeight > 0)
-      this.Emit($"{target}.MinimumSize = new Size({minWidth}, {minHeight});");
+      this.Emit($"{target}.MinimumSize = new Size({this.Length(element, minWidth, "MinWidth", "Width")}, {this.Length(element, minHeight, "MinHeight", "Height")});");
     if (maxWidth > 0 || maxHeight > 0)
-      this.Emit($"{target}.MaximumSize = new Size({maxWidth}, {maxHeight});");
+      this.Emit($"{target}.MaximumSize = new Size({this.Length(element, maxWidth, "MaxWidth", "Width")}, {this.Length(element, maxHeight, "MaxHeight", "Height")});");
 
     this.Space(element, target, type, parent, container);
     return (width, height);
@@ -167,15 +167,17 @@ internal sealed partial class MarkupView {
 
     if (padding is { } inner && (inner != default || element.Has("Padding"))) {
       _paddings[target] = inner;
-      this.Emit($"{target}.Padding = {Written(inner)};");
+      this.Emit($"{target}.Padding = {(inner == element.Spacing("Padding") ? this.Shared(element, "Padding", Written(inner), "Padding") : Written(inner))};");
     }
 
     var margin = element.Spacing("Margin");
     if (container is "Form" or "Fill" or "Scroll") {
-      if (margin is { } outer && outer != default)
-        this.Emit($"{parent}.Padding = {Written(_paddings[parent] = Sum(_paddings.GetValueOrDefault(parent), outer))};");
+      if (margin is { } outer && outer != default) {
+        var sum = _paddings[parent] = Sum(_paddings.GetValueOrDefault(parent), outer);
+        this.Emit($"{parent}.Padding = {(sum == outer ? this.Shared(element, "Padding", Written(sum), "Margin") : Written(sum))};");
+      }
     } else if (margin is not null || container == "Table")
-      this.Emit($"{target}.Margin = {Written(margin ?? default)};");
+      this.Emit($"{target}.Margin = {this.Shared(element, "Padding", Written(margin ?? default), "Margin")};");
 
     static XamlThickness Sum(XamlThickness a, XamlThickness b) => new(a.Left + b.Left, a.Top + b.Top, a.Right + b.Right, a.Bottom + b.Bottom);
     static string Written(XamlThickness sides) {
@@ -276,7 +278,10 @@ internal sealed partial class MarkupView {
         if (track.SharedSizeGroup is { Length: > 0 } group)
           parts.Add($"SharedSizeGroup = {Quote(group)}");
         var initializer = parts.Count == 0 ? "" : " { " + string.Join(", ", parts) + " }";
-        this.Emit(FormattableString.Invariant($"{target}.{axis}Styles.Add(new {axis}Style(SizeType.{mode}, {amount}F){initializer});"));
+        var length = FormattableString.Invariant($"{amount}F");
+        if (mode == "Absolute" && track.Definition is { } definition)
+          length = this.Shared(definition, "float", length, axis == "Row" ? "Height" : "Width");
+        this.Emit($"{target}.{axis}Styles.Add(new {axis}Style(SizeType.{mode}, {length}){initializer});");
       }
     }
 

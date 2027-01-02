@@ -15,7 +15,8 @@ internal sealed record XamlSetter(string Member, XamlObject Node, XamlResource S
 /// <param name="Setter">The setter.</param>
 /// <param name="Value">The value by the member's type; an object that is no such value, as a gradient; <see langword="null"/> when there is none.</param>
 /// <param name="Text">The text it is made of.</param>
-internal sealed record XamlStyled(XamlSetter Setter, object? Value, string? Text);
+/// <param name="From">The resources it comes from, the one the setter names first.</param>
+internal sealed record XamlStyled(XamlSetter Setter, object? Value, string? Text, IReadOnlyList<XamlResource> From);
 
 /// <summary>A style with those it is based on: for each member the setter that counts.</summary>
 internal sealed class XamlStyle(XamlResources resources, IReadOnlyDictionary<string, XamlSetter> setters) {
@@ -104,10 +105,11 @@ internal sealed partial class XamlResources {
 
   /// <summary>The value of a setter on an element of a type.</summary>
   internal XamlStyled ValueOf(XamlSetter setter, XamlTypeName type) {
-    if (setter.Written?.Value is not { } written || this.Resolve(written, setter.Node, setter.Style.File, setter.Style.Scope) is not { } value)
-      return new(setter, null, null);
+    var from = new List<XamlResource>();
+    if (setter.Written?.Value is not { } written || this.Resolve(written, setter.Node, setter.Style.File, setter.Style.Scope, from) is not { } value)
+      return new(setter, null, null, []);
 
     var dot = setter.Member.IndexOf('.');
-    return new(setter, setter.Style.Document.Value(type, setter.Member[(dot + 1)..], dot < 0 ? null : setter.Member[..dot], setter.Written, value), (value as XamlText)?.Text);
+    return new(setter, setter.Style.Document.Value(type, setter.Member[(dot + 1)..], dot < 0 ? null : setter.Member[..dot], setter.Written, value), (value as XamlText)?.Text, from);
   }
 }

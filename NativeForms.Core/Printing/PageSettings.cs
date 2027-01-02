@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Printing;
 /// <c>System.Drawing.Printing.PageSettings</c>. Every length is in hundredths of an inch; the page's
 /// origin is the paper's top-left corner.
 /// </summary>
-public sealed class PageSettings {
+public class PageSettings {
   private PrinterSettings? _printer;
   private PaperSize? _paper;
   private Margins _margins = new();

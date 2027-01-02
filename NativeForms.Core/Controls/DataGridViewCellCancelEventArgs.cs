@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// Row indices refer to <see cref="DataGridView.Items"/> (the model order), so they stay stable while
 /// the grid is sorted.
 /// </summary>
-public sealed class DataGridViewCellCancelEventArgs(int rowIndex, int columnIndex) : EventArgs {
+public class DataGridViewCellCancelEventArgs(int rowIndex, int columnIndex) : EventArgs {
   /// <summary>The row's index into <see cref="DataGridView.Items"/>.</summary>
   public int RowIndex { get; } = rowIndex;
 
