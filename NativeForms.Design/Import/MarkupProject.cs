@@ -65,6 +65,7 @@ internal sealed partial class ProjectConversion {
     Directory.CreateDirectory(folder);
     var hasUsings = _xml.Descendants("ImplicitUsings").Any(static e => e.Value.Trim().ToLowerInvariant() is "enable" or "true");
     var code = new ViewCode(_root, _report, bindings, hasUsings, constants);
+    code.AddUsings(_xml.Descendants("Using").Where(static e => e.Attribute("Alias") is null && e.Attribute("Static") is null).Select(Include).Where(static n => n.Length > 0));
     code.Find(views, files.Where(static f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).Select(f => Path.GetRelativePath(_root, f)));
     foreach (var view in views) {
       view.AddPageLinks(views);
@@ -92,6 +93,8 @@ internal sealed partial class ProjectConversion {
       Write("WpfTypes.cs", ViewBindings.WpfTypes);
     if (code.NeedsWpfCommands)
       Write("WpfCommands.cs", WpfCommands.Types);
+    if (code.NeedsWpfThreading)
+      Write("WpfThreading.cs", WpfCode.Threading);
     if (constants.Any)
       Write(constants.Name + ".cs", code.Constants());
     foreach (var file in code.Helpers.Keys)
@@ -248,6 +251,8 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
     var type = classes.FirstOrDefault(t => t.Identifier.ValueText == view.ClassName) ?? classes.FirstOrDefault();
     if (syntax.DescendantNodes().OfType<UsingDirectiveSyntax>().Any(static u => u.Alias is null && u.Name?.ToString() == _input))
       _usesInput.Add(view);
+    this.ReadUsings(view, syntax);
+    var own = WpfCode.NamesIn(syntax);
     report.Add(new(file, 1, "Code-behind", MigrationOutcome.Adjusted,
       "Original code retained. Review constructors, imports, inheritance and lifecycle calls in the converted class."));
     if (type is null)
@@ -274,7 +279,12 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
         continue;
       }
       var rewritten = member;
-      if (member is MethodDeclarationSyntax method && view.Events.Any(e => e.Method == name) && method.ParameterList.Parameters.Count == 2 &&
+      if (view.IsWpf) {
+        rewritten = WpfCode.Convert(member, own, out var priorities);
+        if (priorities.Count > 0)
+          report.Add(new(file, line, name, MigrationOutcome.Adjusted, $"The calls to the dispatcher run in their order: DispatcherPriority.{string.Join(", ", priorities)} has no counterpart."));
+      }
+      if (rewritten is MethodDeclarationSyntax method && view.Events.Any(e => e.Method == name) && method.ParameterList.Parameters.Count == 2 &&
           method.ParameterList.Parameters[1].Type is { } eventType && eventType.ToString().Split('<')[0].EndsWith("EventArgs", StringComparison.Ordinal))
         rewritten = view.Events.Any(e => e.Method == name && e.Event == "LinkClicked") && LinkHandler.Convert(method) is var link && link != method ? link : method.ReplaceNode(eventType, SyntaxFactory.ParseTypeName("EventArgs").WithTriviaFrom(eventType));
       // A form has a property of that name.
@@ -304,7 +314,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
     var ctor = members.Any(m => m.Name == "ConstructorDeclaration") ? "" : $"  public {view.ClassName}() {{ InitializeComponent(); }}";
     var notifies = members.Exists(static m => m.Name == _notifies);
     return $$"""
-      using System;{{(notifies ? "\nusing System.ComponentModel;\nusing System.Runtime.CompilerServices;" : "")}}{{(_usesInput.Contains(view) ? $"\nusing {_input};" : "")}}
+      using System;{{this.UsingsOf(view)}}
       using Hawkynt.NativeForms;
 
       namespace {{view.Namespace}};
@@ -330,7 +340,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
           this.Attention(view.Path, hook.Line, hook.Method, this.WhyMissing(view, hook.Method));
           view.Events.Remove(hook);
         }
-    MetadataReference[] references = [..WinFormsConverter.Platform.Value, MetadataReference.CreateFromFile(typeof(Control).Assembly.Location)];
+    MetadataReference[] references = [..WinFormsConverter.Platform.Value.Where(IsInTarget), MetadataReference.CreateFromFile(typeof(Control).Assembly.Location)];
     SyntaxTree[] common = [CSharpSyntaxTree.ParseText(Imports + (hasUsings ? string.Concat(LaterUsings.Select(static n => $" global using {n};")) : "")), CSharpSyntaxTree.ParseText(ViewBindings.WpfTypes), CSharpSyntaxTree.ParseText(WpfCommands.Types)];
     // What a directive hides from one build is checked in the other.
     for (var build = 0; ;) {
@@ -341,6 +351,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
       if (shared is not null)
         trees.Add(shared);
       var owners = new Dictionary<SyntaxTree, (MarkupView View, bool Designer)>();
+      trees.Add(CSharpSyntaxTree.ParseText(WpfCode.Threading, cancellationToken: token));
       foreach (var view in views) {
         foreach (var designer in new[] { false, true }) {
           var tree = CSharpSyntaxTree.ParseText(designer ? this.Designer(view) : this.Source(view), options, cancellationToken: token);
@@ -379,6 +390,12 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
           continue;
         var view = owner.View;
         var syntax = tree.GetCompilationUnitRoot(token);
+        // What is missing without a using, or has two meanings, is there in the next round.
+        if (!owner.Designer && this.CorrectUsings(view, syntax, group, compilation)) {
+          changed = true;
+          continue;
+        }
+
         var declarations = syntax.DescendantNodes().OfType<ClassDeclarationSyntax>().First().Members;
         var list = _members[view];
         // The synthesized constructor precedes original declarations. Navigation handlers follow them.
@@ -435,12 +452,16 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
           view.Record(bound.Line, bound.Item, $"{bound.Source} → {result}", MigrationOutcome.Mapped);
     this.NeedsWpfTypes = this.Helpers.Values.Concat(this.Neighbours.Values).Any(static h => h.Contains("System.Windows", StringComparison.Ordinal))
       || views.Exists(static v => v.BindingStatements.Exists(static b => b.Code.Contains("System.Windows.", StringComparison.Ordinal)));
+    this.NeedsWpfThreading = this.Helpers.Values.Concat(this.Neighbours.Values).Concat(views.Where(static v => v.IsWpf).Select(this.Source)).Any(WpfCode.UsesThreading);
     this.NeedsWpfCommands = this.Helpers.Values.Concat(this.Neighbours.Values).Any(WpfCommands.AreUsedIn)
       || views.Exists(v => WpfCommands.AreUsedIn(this.Source(v)) || v.BindingStatements.Exists(static b => WpfCommands.AreUsedIn(b.Code)));
   }
 
   /// <summary>Whether the kept code uses <see cref="WpfCommands.Types"/>.</summary>
   internal bool NeedsWpfCommands { get; private set; }
+
+  /// <summary>Whether the kept code uses <see cref="WpfCode.Threading"/>.</summary>
+  internal bool NeedsWpfThreading { get; private set; }
 
   /// <summary>Whether the kept code uses <see cref="ViewBindings.WpfTypes"/>.</summary>
   internal bool NeedsWpfTypes { get; private set; }
