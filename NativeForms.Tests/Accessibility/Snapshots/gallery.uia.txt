@@ -1,0 +1,53 @@
+## Basics
+TabItem "Basics"
+  Text "Button + MVVM counter"
+  Text "Click the button."
+  ProgressBar "Click the button." [focusable]
+  Button "Click me 🎨" [focusable]
+  Button "Disabled" [disabled, focusable]
+  Text "Button → modal dialog"
+  Button "Show a modal MessageBox…" [focusable]
+  Text "Result: (not asked yet)"
+  Button "Custom box…" [focusable]
+  Button "TaskDialog…" [focusable]
+  Text "Button: FlatStyle (painted)"
+  Button "Flat" [focusable]
+  Button "Popup" [focusable]
+  Text "CheckBox: Appearance = Button (painted)"
+  CheckBox "Toggle" [checked, focusable]
+  CheckBox "Flat toggle" [focusable]
+  Text "Label"
+  Text "AutoSize measures this label."
+  Text "TextAlign = MiddleCenter"
+  Text "LinkLabel"
+  Hyperlink "Open the project page or the issue list 🔗" [focusable]
+  Text "CheckBox"
+  CheckBox "Plain check box ☑️" [focusable]
+  CheckBox "Checked from the start" [checked, focusable]
+  CheckBox "With an animated icon" [focusable]
+  CheckBox "Disabled" [disabled, focusable]
+  CheckBox "Tri-state (click me: on → mixed → off)" [mixed, focusable]
+  Text "ToggleSwitch"
+  CheckBox "Notifications 🔔 (colour emoji)" [checked, focusable]
+  Text "Label: mnemonic and image"
+  Text "Underlined mnemonic"
+  Text "Literal"
+  Pane [focusable]
+  Text "…a picture, and no caption at all"
+  Pane "…and one with a caption beside it" [focusable]
+  Text "AutoEllipsis cuts a caption far too long for its label — hover it for the rest"
+  Text "RadioButton (nested in a GroupBox)"
+  Group "Size 📏"
+    RadioButton "Small 🐣" [focusable]
+    RadioButton "Medium" [focusable, selected]
+    RadioButton "Large" [focusable]
+  Text "ProgressBar"
+  ProgressBar "ProgressBar" [focusable]
+  ProgressBar "ProgressBar" [focusable]
+  ProgressBar "ProgressBar" [focusable]
+  ProgressBar "ProgressBar" [focusable]
+  Text "0 %"
+  Text "50 %"
+  Text "100 %"
+  Text "PictureBox (animated + gradients)"
+  Image

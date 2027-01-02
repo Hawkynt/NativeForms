@@ -1,0 +1,314 @@
+Form1.Designer.cs | Dispose(bool) | Adjusted | 1
+Form1.Designer.cs | Font | Adjusted | 3
+Form1.Designer.cs | Form.AllowDrop | Same | 1
+Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
+Form1.Designer.cs | Form.AutoScaleMode | Convert | 1
+Form1.Designer.cs | Form.BackColor | Same | 1
+Form1.Designer.cs | Form.ClientSize | Same | 1
+Form1.Designer.cs | Form.Font | Convert | 1
+Form1.Designer.cs | Form.ForeColor | Same | 1
+Form1.Designer.cs | Form.Load | Same | 1
+Form1.Designer.cs | Form.MaximizeBox | Same | 1
+Form1.Designer.cs | Form.MinimizeBox | Same | 1
+Form1.Designer.cs | Form.Name | Same | 1
+Form1.Designer.cs | Form.StartPosition | Convert | 1
+Form1.Designer.cs | Form.Text | Same | 1
+Form1.Designer.cs | Label.AllowDrop | Same | 1
+Form1.Designer.cs | Label.AutoSize | Same | 1
+Form1.Designer.cs | Label.Click | Same | 1
+Form1.Designer.cs | Label.DragDrop | Same | 1
+Form1.Designer.cs | Label.DragEnter | Same | 1
+Form1.Designer.cs | Label.Font | Convert | 1
+Form1.Designer.cs | Label.ForeColor | Same | 1
+Form1.Designer.cs | Label.Location | Same | 1
+Form1.Designer.cs | Label.Name | Same | 1
+Form1.Designer.cs | Label.Size | Same | 1
+Form1.Designer.cs | Label.TabIndex | Same | 1
+Form1.Designer.cs | Label.Text | Same | 1
+Form1.Designer.cs | OpenFileDialog.FileOk | Same | 1
+Form1.Designer.cs | OpenFileDialog.Filter | Same | 1
+Form1.Designer.cs | Panel.AllowDrop | Same | 1
+Form1.Designer.cs | Panel.BackColor | Same | 1
+Form1.Designer.cs | Panel.BorderStyle | Convert | 1
+Form1.Designer.cs | Panel.DragDrop | Same | 1
+Form1.Designer.cs | Panel.DragEnter | Same | 1
+Form1.Designer.cs | Panel.Location | Same | 1
+Form1.Designer.cs | Panel.Name | Same | 1
+Form1.Designer.cs | Panel.Size | Same | 1
+Form1.Designer.cs | Panel.TabIndex | Same | 1
+Form1.Designer.cs | ProgressBar.Dock | Convert | 1
+Form1.Designer.cs | ProgressBar.Location | Same | 1
+Form1.Designer.cs | ProgressBar.Name | Same | 1
+Form1.Designer.cs | ProgressBar.Size | Same | 1
+Form1.Designer.cs | ProgressBar.TabIndex | Same | 1
+Form1.Designer.cs | ProgressBar.Visible | Same | 1
+Form1.Designer.cs | SaveFileDialog.Filter | Same | 1
+Form1.Designer.cs | System.Windows.Forms | Adjusted | 1
+Form1.Designer.cs | component | Label | 1
+Form1.Designer.cs | component | OpenFileDialog | 1
+Form1.Designer.cs | component | Panel | 1
+Form1.Designer.cs | component | ProgressBar | 1
+Form1.Designer.cs | component | SaveFileDialog | 1
+Form1.Designer.cs | source | Form | 1
+Form1.Designer.cs | this.AllowDrop | Mapped | 1
+Form1.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+Form1.Designer.cs | this.AutoScaleMode | Mapped | 1
+Form1.Designer.cs | this.BackColor | Mapped | 1
+Form1.Designer.cs | this.ClientSize | Mapped | 1
+Form1.Designer.cs | this.Controls.Add | Mapped | 2
+Form1.Designer.cs | this.Font | Mapped | 1
+Form1.Designer.cs | this.ForeColor | Mapped | 1
+Form1.Designer.cs | this.Label1 | Mapped | 1
+Form1.Designer.cs | this.Label1.AllowDrop | Mapped | 1
+Form1.Designer.cs | this.Label1.AutoSize | Mapped | 1
+Form1.Designer.cs | this.Label1.Click | Mapped | 1
+Form1.Designer.cs | this.Label1.Cursor | Mapped | 1
+Form1.Designer.cs | this.Label1.DragDrop | Mapped | 1
+Form1.Designer.cs | this.Label1.DragEnter | Mapped | 1
+Form1.Designer.cs | this.Label1.Font | Mapped | 1
+Form1.Designer.cs | this.Label1.ForeColor | Mapped | 1
+Form1.Designer.cs | this.Label1.Location | Mapped | 1
+Form1.Designer.cs | this.Label1.Name | Mapped | 1
+Form1.Designer.cs | this.Label1.Size | Mapped | 1
+Form1.Designer.cs | this.Label1.TabIndex | Mapped | 1
+Form1.Designer.cs | this.Label1.Text | Mapped | 1
+Form1.Designer.cs | this.Load | Mapped | 1
+Form1.Designer.cs | this.MaximizeBox | Mapped | 1
+Form1.Designer.cs | this.MinimizeBox | Mapped | 1
+Form1.Designer.cs | this.Name | Mapped | 1
+Form1.Designer.cs | this.OpenFileDialog1 | Mapped | 1
+Form1.Designer.cs | this.OpenFileDialog1.FileOk | Mapped | 1
+Form1.Designer.cs | this.OpenFileDialog1.Filter | Mapped | 1
+Form1.Designer.cs | this.Panel1 | Mapped | 1
+Form1.Designer.cs | this.Panel1.AllowDrop | Mapped | 1
+Form1.Designer.cs | this.Panel1.BackColor | Mapped | 1
+Form1.Designer.cs | this.Panel1.BorderStyle | Mapped | 1
+Form1.Designer.cs | this.Panel1.Controls.Add | Mapped | 1
+Form1.Designer.cs | this.Panel1.DragDrop | Mapped | 1
+Form1.Designer.cs | this.Panel1.DragEnter | Mapped | 1
+Form1.Designer.cs | this.Panel1.Location | Mapped | 1
+Form1.Designer.cs | this.Panel1.Name | Mapped | 1
+Form1.Designer.cs | this.Panel1.PerformLayout | Mapped | 1
+Form1.Designer.cs | this.Panel1.ResumeLayout | Mapped | 1
+Form1.Designer.cs | this.Panel1.Size | Mapped | 1
+Form1.Designer.cs | this.Panel1.SuspendLayout | Mapped | 1
+Form1.Designer.cs | this.Panel1.TabIndex | Mapped | 1
+Form1.Designer.cs | this.ProgressBar1 | Mapped | 1
+Form1.Designer.cs | this.ProgressBar1.Dock | Mapped | 1
+Form1.Designer.cs | this.ProgressBar1.Location | Mapped | 1
+Form1.Designer.cs | this.ProgressBar1.Name | Mapped | 1
+Form1.Designer.cs | this.ProgressBar1.Size | Mapped | 1
+Form1.Designer.cs | this.ProgressBar1.TabIndex | Mapped | 1
+Form1.Designer.cs | this.ProgressBar1.Visible | Mapped | 1
+Form1.Designer.cs | this.ResumeLayout | Mapped | 1
+Form1.Designer.cs | this.SaveFileDialog1 | Mapped | 1
+Form1.Designer.cs | this.SaveFileDialog1.Filter | Mapped | 1
+Form1.Designer.cs | this.SetIcon | Mapped | 1
+Form1.Designer.cs | this.StartPosition | Mapped | 1
+Form1.Designer.cs | this.SuspendLayout | Mapped | 1
+Form1.Designer.cs | this.Text | Mapped | 1
+Form1.cs | CS0117 | NeedsAttention | 2
+Form1.cs | DragEventArgs.Data | Adjusted | 4
+Form1.cs | System.Windows.Forms | Adjusted | 1
+Form1.resx | $this.Icon | Adjusted | 1
+Form1.vb | Form1() | Adjusted | 1
+Form1.vb | Label1.Click | Adjusted | 1
+Form1.vb | Label1.DragDrop | Adjusted | 1
+Form1.vb | Label1.DragEnter | Adjusted | 1
+Form1.vb | MyBase.Load | Adjusted | 1
+Form1.vb | OpenFileDialog1.FileOk | Adjusted | 1
+Form1.vb | Panel1.DragDrop | Adjusted | 1
+Form1.vb | Panel1.DragEnter | Adjusted | 1
+GIFtoMP4.csproj | AssemblyInfo | Adjusted | 1
+GIFtoMP4.csproj | AssemblyVersion | Adjusted | 1
+GIFtoMP4.csproj | Hawkynt.NativeForms | Adjusted | 1
+GIFtoMP4.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
+GIFtoMP4.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
+GIFtoMP4.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+GIFtoMP4.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
+GIFtoMP4.csproj | Import | Adjusted | 2
+GIFtoMP4.csproj | My Project/Settings.Designer.cs | Adjusted | 1
+GIFtoMP4.csproj | Project | Adjusted | 1
+GIFtoMP4.csproj | Reference | Adjusted | 10
+GIFtoMP4.csproj | TargetFrameworkVersion | Adjusted | 1
+GIFtoMP4.csproj | api | System.Drawing.Color | 4
+GIFtoMP4.csproj | api | System.Drawing.Color.DarkGray | 1
+GIFtoMP4.csproj | api | System.Drawing.Color.FromArgb(int, int, int) | 2
+GIFtoMP4.csproj | api | System.Drawing.Color.White | 1
+GIFtoMP4.csproj | api | System.Drawing.Font | 1
+GIFtoMP4.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit, byte) | 1
+GIFtoMP4.csproj | api | System.Drawing.FontStyle | 1
+GIFtoMP4.csproj | api | System.Drawing.FontStyle.Underline | 1
+GIFtoMP4.csproj | api | System.Drawing.GraphicsUnit | 1
+GIFtoMP4.csproj | api | System.Drawing.GraphicsUnit.Point | 1
+GIFtoMP4.csproj | api | System.Drawing.Icon | 1
+GIFtoMP4.csproj | api | System.Drawing.Point | 3
+GIFtoMP4.csproj | api | System.Drawing.Point..ctor(int, int) | 3
+GIFtoMP4.csproj | api | System.Drawing.Size | 4
+GIFtoMP4.csproj | api | System.Drawing.Size..ctor(int, int) | 4
+GIFtoMP4.csproj | api | System.Drawing.SizeF | 1
+GIFtoMP4.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Application | 3
+GIFtoMP4.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.BorderStyle | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.BorderStyle.FixedSingle | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.OpenFileDialog | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.SaveFileDialog | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.AllowDrop (set) | 3
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.AllowDrop on System.Windows.Forms.Form | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.AllowDrop on System.Windows.Forms.Label | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.AllowDrop on System.Windows.Forms.Panel | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.AllowDrop | 3
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.AutoSize | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.BackColor (set) | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Form | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Panel | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.BackColor | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.BeginInvoke(Action) on System.Windows.Forms.Form | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.BeginInvoke(Action) | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Label | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Click | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 3
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Panel | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Controls then Add | 3
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Controls | 3
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Cursor (set) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.Label | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Cursor | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Dock (set) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.ProgressBar | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Dock | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.DragDrop on System.Windows.Forms.Label | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.DragDrop on System.Windows.Forms.Panel | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.DragDrop | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.DragEnter on System.Windows.Forms.Label | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.DragEnter on System.Windows.Forms.Panel | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.DragEnter | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Font (set) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Font | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.ForeColor (set) | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Form | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Label | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.ForeColor | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Height (set) | 4
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Form | 4
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Height | 4
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Location (set) | 3
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Panel | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ProgressBar | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Location | 3
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Name (set) | 4
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Panel | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ProgressBar | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Name | 4
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Panel | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.PerformLayout() | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Panel | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Size (set) | 3
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Panel | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ProgressBar | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Size | 3
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Panel | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 3
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Panel | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ProgressBar | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.TabIndex | 3
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Text (set) | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Text | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Visible (set) | 5
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.ProgressBar | 5
+GIFtoMP4.csproj | api | System.Windows.Forms.Control.Visible | 5
+GIFtoMP4.csproj | api | System.Windows.Forms.Cursors | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Cursors.Hand | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.DataFormats | 4
+GIFtoMP4.csproj | api | System.Windows.Forms.DataFormats.FileDrop | 4
+GIFtoMP4.csproj | api | System.Windows.Forms.DialogResult | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.DialogResult.OK | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.DockStyle | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.DockStyle.Bottom | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.DragDropEffects | 4
+GIFtoMP4.csproj | api | System.Windows.Forms.DragDropEffects.Copy | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.DragDropEffects.None | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.DragEventArgs | 4
+GIFtoMP4.csproj | api | System.Windows.Forms.DragEventArgs.Data then GetData | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.DragEventArgs.Data then GetDataPresent | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.DragEventArgs.Data | 4
+GIFtoMP4.csproj | api | System.Windows.Forms.DragEventArgs.Effect (set) | 4
+GIFtoMP4.csproj | api | System.Windows.Forms.DragEventArgs.Effect | 4
+GIFtoMP4.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.OpenFileDialog | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.SaveFileDialog | 3
+GIFtoMP4.csproj | api | System.Windows.Forms.FileDialog.FileName | 4
+GIFtoMP4.csproj | api | System.Windows.Forms.FileDialog.FileOk on System.Windows.Forms.OpenFileDialog | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.FileDialog.FileOk | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.FileDialog.Filter (set) | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.OpenFileDialog | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.SaveFileDialog | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.FileDialog.Filter | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Form | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Form.Icon (set) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Form.Icon | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Form.Load | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Form.MaximizeBox (set) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Form.MaximizeBox | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Form.MinimizeBox (set) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Form.MinimizeBox | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Form.StartPosition | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.FormStartPosition | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.FormStartPosition.CenterScreen | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.IDataObject.GetData(string) | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.IDataObject.GetDataPresent(string) | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Label | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Label..ctor() | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.OpenFileDialog | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.OpenFileDialog..ctor() | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Panel | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.Panel..ctor() | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Panel.BorderStyle (set) | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.Panel.BorderStyle | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.ProgressBar | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.ProgressBar..ctor() | 1
+GIFtoMP4.csproj | api | System.Windows.Forms.ProgressBar.Value (set) | 6
+GIFtoMP4.csproj | api | System.Windows.Forms.ProgressBar.Value | 6
+GIFtoMP4.csproj | api | System.Windows.Forms.SaveFileDialog | 2
+GIFtoMP4.csproj | api | System.Windows.Forms.SaveFileDialog..ctor() | 1
+GIFtoMP4.csproj | app.manifest | Adjusted | 1
+GIFtoMP4.csproj | build | Failed | 1
+GIFtoMP4.csproj | forms | 1 | 1
+GIFtoMP4.vbproj | Application framework | Adjusted | 1
+GIFtoMP4.vbproj | CheckForOverflowUnderflow | Adjusted | 1
+GIFtoMP4.vbproj | Project | Adjusted | 1
+My Project/Resources.resx | ffmpeg | NeedsAttention | 1
+My Project/Settings.settings | MySettings | Adjusted | 1
+Program.cs | Application.Run | Adjusted | 1
+Program.cs | EnableVisualStyles | Adjusted | 1
+Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
+Program.cs | System.Windows.Forms | Adjusted | 1

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The startup probe of PRD §4 (#277): opens one of the designer-generated fixture forms, reports cold
+       start to first paint, working set and managed heap on one line, and exits. The measuring side is
+       NativeForms.Benchmarks (`startup`), which launches this and the demo and checks the budgets. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Hawkynt.NativeForms.StartupProbe</AssemblyName>
+    <RootNamespace>Hawkynt.NativeForms.StartupProbe</RootNamespace>
+    <IsPackable>false</IsPackable>
+
+    <!-- Measured in NativeAOT builds as well as JIT ones, so it has to publish clean. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <InvariantGlobalization>true</InvariantGlobalization>
+
+    <!-- The themed stock controls on Windows, as the demo has them, so both measure the same thing. -->
+    <ApplicationManifest>..\NativeForms.Demo\app.manifest</ApplicationManifest>
+
+    <!-- The LibraryImport generator needs it for SetWindowPos (StartupReport.cs). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- The fixture forms are designer output, which names Point and Size without a using of its own. -->
+  <ItemGroup>
+    <Using Include="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+    <ProjectReference Include="..\NativeForms.Backends.Windows\NativeForms.Backends.Windows.csproj" />
+    <ProjectReference Include="..\NativeForms.Backends.Gtk\NativeForms.Backends.Gtk.csproj" />
+    <ProjectReference Include="..\NativeForms.Backends.MacOS\NativeForms.Backends.MacOS.csproj" />
+  </ItemGroup>
+
+</Project>

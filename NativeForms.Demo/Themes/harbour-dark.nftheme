@@ -1,0 +1,11 @@
+{
+  "format": "nftheme",
+  "version": 1,
+  "name": "Harbour (dark)",
+  "basedOn": "dark",
+  "colors": {
+    "accent": "#3AA0FF",
+    "selectionBackground": "#1F6FC5"
+  },
+  "metrics": { "buttonCornerRadius": 4 }
+}

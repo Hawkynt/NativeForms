@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Opens one converted corpus form on the Win32 backend and captures it the way the WinForms host
+       captures the original (#477, run.py with the visual switch). A test tool that never ships: it loads
+       the form by name, through reflection, which the toolkit never uses. run.py builds it outside this
+       tree against the packages it packed from the tree (NativeFormsVersion), the ones the converted
+       projects build against. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>NativeFormsHost</AssemblyName>
+    <NativeFormsVersion Condition="'$(NativeFormsVersion)' == ''">0.0.0-corpus</NativeFormsVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Capture.cs" />
+    <PackageReference Include="Hawkynt.NativeForms" Version="$(NativeFormsVersion)" />
+    <PackageReference Include="Hawkynt.NativeForms.Backends.Windows" Version="$(NativeFormsVersion)" />
+  </ItemGroup>
+
+</Project>

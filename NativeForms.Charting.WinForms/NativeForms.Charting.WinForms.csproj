@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot;PublishTrimmed">
+
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(NativeFormsLibraryTargetFrameworks)</TargetFrameworks>
+    <!-- As in the core: a library is never published itself, and the SDK refuses these for the older frameworks. -->
+    <PublishAot>false</PublishAot>
+    <PublishTrimmed>false</PublishTrimmed>
+    <AssemblyName>Hawkynt.NativeForms.Charting.WinForms</AssemblyName>
+    <RootNamespace>Hawkynt.NativeForms.Charting.WinForms</RootNamespace>
+    <PackageId>Hawkynt.NativeForms.Charting.WinForms</PackageId>
+    <Version>1.0.0</Version>
+    <Description>Charts of FrameworkExtensions.System.Windows.Forms (SimpleChart, AdvancedChart) on the NativeForms chart: the collections, axis and legend properties and events imported projects still use and the toolkit chart itself does not carry, as C# extension members and plain data types, and the base class custom chart renderers derive from, painting with GDI+. Draws nothing itself. Referenced by projects the NativeForms designer imports, only when they use one.</Description>
+    <PackageTags>ui;winforms;gui;cross-platform;native;chart;charting;migration;compatibility;aot;trimming</PackageTags>
+
+    <!-- Ships a .snupkg to nuget.org's symbol server, which needs a real portable PDB; this
+         overrides the repo-wide Release DebugType=none (see Directory.Build.props). -->
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+
+    <!-- Imported apps publish with NativeAOT like any other NativeForms app: no reflection, and a trim
+         or AOT warning fails the build instead of reaching an app. -->
+    <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))">true</IsAotCompatible>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The repository README packed by Directory.Build.targets yields to this package's own, as in every package. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU5118</WarningsNotAsErrors>
+    <!-- No P/Invoke here: without stand-ins of its own for the interop attributes, the tests see the core's only. -->
+    <DefineConstants>$(DefineConstants);NO_NATIVE_CALLS</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
+    <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Compile-time only: the default interface members for the frameworks before them. -->
+    <ProjectReference Include="..\NativeForms.DownLevel.Generators\NativeForms.DownLevel.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
+                      GlobalPropertiesToRemove="TargetFramework" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+
+</Project>

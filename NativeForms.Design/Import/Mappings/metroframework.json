@@ -1,0 +1,340 @@
+{
+  "$schema": "../../../docs/schemas/winforms-mapping.schema.json",
+  "format": 1,
+  "name": "MetroFramework",
+  "description": "MetroFramework (MIT; thielj/MetroFramework and the MetroModernUI fork) controls onto standard controls. MetroForm stays the built-in conversion. Names and signatures from the public API only.",
+  "version": 1,
+  "namespaces": ["MetroFramework.Controls", "MetroFramework.Components"],
+  "packages": {"remove": ["MetroModernUI", "MetroFramework", "MetroFramework.RunTime", "MetroFramework.Design", "MetroFramework.Fonts"]},
+  "types": [
+    {
+      "source": "MetroFramework.Controls.MetroButton",
+      "base": "System.Windows.Forms.Button",
+      "target": "Button",
+      "note": "A Metro button.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "FontSize", "kind": "drop", "note": "The control uses the theme's font; set Font for another size."},
+        {"source": "FontWeight", "kind": "drop", "note": "The control uses the theme's font; set Font for another weight."},
+        {"source": "Highlight", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."}
+      ]
+    },
+    {
+      "source": "MetroFramework.Controls.MetroLabel",
+      "base": "System.Windows.Forms.Label",
+      "target": "Label",
+      "note": "A Metro label.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "FontSize", "kind": "drop", "note": "The control uses the theme's font; set Font for another size."},
+        {"source": "FontWeight", "kind": "drop", "note": "The control uses the theme's font; set Font for another weight."},
+        {"source": "LabelMode", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "WrapToLine", "kind": "unsupported", "fallback": "conditionalCode", "note": "Set AutoSize false and give the label a width; it wraps at words."}
+      ]
+    },
+    {
+      "source": "MetroFramework.Controls.MetroLink",
+      "base": "System.Windows.Forms.Control",
+      "target": "LinkLabel",
+      "note": "A Metro link button becomes a link label.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "FontSize", "kind": "drop", "note": "The control uses the theme's font; set Font for another size."},
+        {"source": "FontWeight", "kind": "drop", "note": "The control uses the theme's font; set Font for another weight."},
+        "Text",
+        {"source": "ImageSize", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "NoFocusImage", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Image", "kind": "unsupported", "fallback": "conditionalCode", "note": "A link label shows no image."},
+        {"source": "TextAlign", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."}
+      ],
+      "events": ["Click"]
+    },
+    {
+      "source": "MetroFramework.Controls.MetroTextBox",
+      "base": "System.Windows.Forms.Control",
+      "target": "TextBox",
+      "note": "A Metro text box hosts a text box.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "FontSize", "kind": "drop", "note": "The control uses the theme's font; set Font for another size."},
+        {"source": "FontWeight", "kind": "drop", "note": "The control uses the theme's font; set Font for another weight."},
+        "Text",
+        "Multiline",
+        "ReadOnly",
+        "PasswordChar",
+        "UseSystemPasswordChar",
+        "MaxLength",
+        "TextAlign",
+        "SelectedText",
+        {"source": "PromptText", "kind": "rename", "target": "PlaceholderText"},
+        {"source": "WaterMark", "kind": "rename", "target": "PlaceholderText"},
+        {"source": "WaterMarkColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "WaterMarkFont", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "ShowButton", "kind": "unsupported", "fallback": "conditionalCode", "note": "Put a Button beside the box."},
+        {"source": "ShowClearButton", "kind": "unsupported", "fallback": "conditionalCode", "note": "Put a Button beside the box that clears it."},
+        {"source": "CustomButton", "kind": "unsupported", "fallback": "conditionalCode", "note": "Put a Button beside the box."},
+        {"source": "ScrollBars", "kind": "unsupported", "fallback": "conditionalCode", "note": "A multi-line box shows its scroll bars when the text needs them."},
+        {"source": "Icon", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "IconRight", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "DisplayIcon", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Lines", "kind": "unsupported", "fallback": "conditionalCode", "note": "Split Text at line breaks."}
+      ],
+      "events": ["TextChanged"],
+      "methods": ["Clear", "SelectAll", "AppendText"]
+    },
+    {
+      "source": "MetroFramework.Controls.MetroCheckBox",
+      "base": "System.Windows.Forms.CheckBox",
+      "target": "CheckBox",
+      "note": "A Metro check box.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "FontSize", "kind": "drop", "note": "The control uses the theme's font; set Font for another size."},
+        {"source": "FontWeight", "kind": "drop", "note": "The control uses the theme's font; set Font for another weight."},
+        {"source": "DisplayFocus", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."}
+      ]
+    },
+    {
+      "source": "MetroFramework.Controls.MetroRadioButton",
+      "base": "System.Windows.Forms.RadioButton",
+      "target": "RadioButton",
+      "note": "A Metro radio button.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "FontSize", "kind": "drop", "note": "The control uses the theme's font; set Font for another size."},
+        {"source": "FontWeight", "kind": "drop", "note": "The control uses the theme's font; set Font for another weight."},
+        {"source": "DisplayFocus", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."}
+      ]
+    },
+    {
+      "source": "MetroFramework.Controls.MetroComboBox",
+      "base": "System.Windows.Forms.ComboBox",
+      "target": "ComboBox",
+      "note": "A Metro combo box.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "FontSize", "kind": "drop", "note": "The control uses the theme's font; set Font for another size."},
+        {"source": "FontWeight", "kind": "drop", "note": "The control uses the theme's font; set Font for another weight."},
+        {"source": "PromptText", "kind": "unsupported", "fallback": "conditionalCode", "note": "A combo box shows no placeholder."}
+      ]
+    },
+    {
+      "source": "MetroFramework.Controls.MetroPanel",
+      "base": "System.Windows.Forms.Panel",
+      "target": "Panel",
+      "note": "A Metro panel.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "HorizontalScrollbar", "kind": "drop", "note": "The panel shows the platform's scroll bars when AutoScroll needs them."},
+        {"source": "VerticalScrollbar", "kind": "drop", "note": "The panel shows the platform's scroll bars when AutoScroll needs them."},
+        {"source": "HorizontalScrollbarBarColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "VerticalScrollbarBarColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "HorizontalScrollbarHighlightOnWheel", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "VerticalScrollbarHighlightOnWheel", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "HorizontalScrollbarSize", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "VerticalScrollbarSize", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "BorderStyle", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."}
+      ]
+    },
+    {
+      "source": "MetroFramework.Controls.MetroTabControl",
+      "base": "System.Windows.Forms.TabControl",
+      "target": "TabControl",
+      "note": "A Metro tab control.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "FontSize", "kind": "drop", "note": "The control uses the theme's font; set Font for another size."},
+        {"source": "FontWeight", "kind": "drop", "note": "The control uses the theme's font; set Font for another weight."},
+        {"source": "TextAlign", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."}
+      ]
+    },
+    {
+      "source": "MetroFramework.Controls.MetroTabPage",
+      "base": "System.Windows.Forms.TabPage",
+      "target": "TabPage",
+      "note": "A Metro tab page.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "HorizontalScrollbar", "kind": "drop", "note": "The page shows the platform's scroll bars when AutoScroll needs them."},
+        {"source": "VerticalScrollbar", "kind": "drop", "note": "The page shows the platform's scroll bars when AutoScroll needs them."},
+        {"source": "HorizontalScrollbarBarColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "VerticalScrollbarBarColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "HorizontalScrollbarHighlightOnWheel", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "VerticalScrollbarHighlightOnWheel", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "HorizontalScrollbarSize", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "VerticalScrollbarSize", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."}
+      ]
+    },
+    {
+      "source": "MetroFramework.Controls.MetroProgressBar",
+      "base": "System.Windows.Forms.ProgressBar",
+      "target": "ProgressBar",
+      "note": "A Metro progress bar.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "FontSize", "kind": "drop", "note": "The control uses the theme's font; set Font for another size."},
+        {"source": "FontWeight", "kind": "drop", "note": "The control uses the theme's font; set Font for another weight."},
+        {"source": "HideProgressText", "kind": "drop", "note": "The bar shows no text."},
+        {"source": "ProgressBarStyle", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "TextAlign", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."}
+      ]
+    },
+    {
+      "source": "MetroFramework.Controls.MetroTrackBar",
+      "base": "System.Windows.Forms.Control",
+      "target": "TrackBar",
+      "note": "A Metro slider.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        "Value",
+        "Minimum",
+        "Maximum",
+        {"source": "MouseWheelBarPartitions", "kind": "drop", "note": "The wheel moves by SmallChange."}
+      ],
+      "events": ["ValueChanged", "Scroll"]
+    },
+    {
+      "source": "MetroFramework.Controls.MetroToggle",
+      "base": "System.Windows.Forms.Control",
+      "target": "ToggleSwitch",
+      "note": "A Metro toggle is a check box drawn as a switch.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "FontSize", "kind": "drop", "note": "The control uses the theme's font; set Font for another size."},
+        {"source": "FontWeight", "kind": "drop", "note": "The control uses the theme's font; set Font for another weight."},
+        "Checked",
+        {"source": "DisplayStatus", "kind": "drop", "note": "The switch shows no On or Off text."},
+        {"source": "CheckState", "kind": "unsupported", "fallback": "conditionalCode", "note": "A switch is on or off."},
+        {"source": "ThreeState", "kind": "unsupported", "fallback": "conditionalCode", "note": "A switch is on or off."},
+        {"source": "TextAlign", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Text", "kind": "drop", "note": "The switch shows no text; put a Label beside it."},
+        {"source": "Appearance", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "CheckAlign", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "FlatStyle", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "AutoCheck", "kind": "drop", "note": "A click always toggles the switch."}
+      ],
+      "events": ["CheckedChanged"]
+    },
+    {
+      "source": "MetroFramework.Controls.MetroTile",
+      "base": "System.Windows.Forms.Button",
+      "target": "Button",
+      "note": "A Metro tile becomes a button.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomBackColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseCustomForeColor", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseStyleColors", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "UseSelectable", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "TileTextFontSize", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "TileTextFontWeight", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "PaintTileCount", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "TileCount", "kind": "unsupported", "fallback": "conditionalCode", "note": "A button shows no count; put it in the text."},
+        {"source": "TileImage", "kind": "rename", "target": "Image"},
+        {"source": "UseTileImage", "kind": "drop", "note": "The button shows its image when it has one."},
+        {"source": "TileImageAlign", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."}
+      ]
+    },
+    {
+      "source": "MetroFramework.Components.MetroStyleManager",
+      "fallback": "conditionalCode",
+      "note": "MetroFramework's style manager has no counterpart; NativeForms draws the platform theme."
+    },
+    {
+      "source": "MetroFramework.Components.MetroStyleExtender",
+      "fallback": "conditionalCode",
+      "note": "MetroFramework's style extender has no counterpart; NativeForms draws the platform theme."
+    },
+    {
+      "source": "MetroFramework.Components.MetroToolTip",
+      "base": "System.Windows.Forms.ToolTip",
+      "target": "ToolTip",
+      "note": "A Metro tooltip.",
+      "properties": [
+        {"source": "Style", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "Theme", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."},
+        {"source": "StyleManager", "kind": "drop", "note": "MetroFramework's styles have no counterpart; the control draws the platform theme."}
+      ]
+    }
+  ]
+}

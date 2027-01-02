@@ -1,0 +1,135 @@
+# The designer's icon set: one line per icon, "<key> | <source> | <asset folder>".
+# source "fluent": Fluent UI System Icons (MIT), Regular style, monochrome; drawn as template images
+#                  tinted with the theme's text colour.
+# source "emoji":  Fluent Emoji (MIT), Flat style, full colour; for accents (welcome page, empty states,
+#                  category headers, backstage).
+# rasterize.sh turns every line into <key>_<size>.png at 16, 20, 24, 32 and 48 px under png/.
+
+# Files and documents
+New            | fluent | Document Add
+Open           | fluent | Folder Open
+Save           | fluent | Save
+SaveAs         | fluent | Save Edit
+Recent         | fluent | History
+Close          | fluent | Dismiss
+Exit           | fluent | Door Arrow Right
+Folder         | fluent | Folder
+Document       | fluent | Document
+CodeFile       | fluent | Code Text
+ResourceFile   | fluent | Local Language
+Form           | fluent | Form
+UserControl    | fluent | Window Apps
+Import         | fluent | Arrow Import
+Settings       | fluent | Settings
+About          | fluent | Info
+Help           | fluent | Question Circle
+Pin            | fluent | Pin
+Menu           | fluent | Navigation
+
+# Editing
+Undo           | fluent | Arrow Undo
+Redo           | fluent | Arrow Redo
+Cut            | fluent | Cut
+Copy           | fluent | Copy
+Paste          | fluent | Clipboard Paste
+Delete         | fluent | Delete
+Search         | fluent | Search
+AlignLeft      | fluent | Align Left
+AlignCenter    | fluent | Align Center Horizontal
+AlignRight     | fluent | Align Right
+AlignTop       | fluent | Align Top
+AlignMiddle    | fluent | Align Center Vertical
+AlignBottom    | fluent | Align Bottom
+BringToFront   | fluent | Position To Front
+SendToBack     | fluent | Position To Back
+SameSize       | fluent | Arrow Fit
+TabOrder       | fluent | Keyboard Tab
+
+# Layout and view
+Dock           | fluent | Panel Left
+Anchor         | fluent | Pin
+Grid           | fluent | Grid Dots
+Rulers         | fluent | Ruler
+ZoomIn         | fluent | Zoom In
+ZoomOut        | fluent | Zoom Out
+ZoomFit        | fluent | Zoom Fit
+Panes          | fluent | Panel Right
+ResetLayout    | fluent | Arrow Reset
+Theme          | fluent | Dark Theme
+Preview        | fluent | Eye
+Accessibility  | fluent | Accessibility
+
+# Code
+Code           | fluent | Code
+Design         | fluent | Design Ideas
+Build          | fluent | Wrench Screwdriver
+Refactor       | fluent | Wand
+Event          | fluent | Flash
+Binding        | fluent | Link
+Method         | fluent | Braces Variable
+Property       | fluent | Wrench
+Error          | fluent | Error Circle
+Warning        | fluent | Warning
+Info           | fluent | Info
+Graph          | fluent | Flowchart
+
+# Panes
+Toolbox        | fluent | Toolbox
+Outline        | fluent | Text Bullet List Tree
+Properties     | fluent | Text Bullet List Square
+
+# Toolbox items (DesignerIcons maps the toolkit's types onto these)
+Button         | fluent | Button
+CheckBox       | fluent | Checkbox Checked
+RadioButton    | fluent | Radio Button
+Label          | fluent | Text T
+TextBox        | fluent | TextBox
+RichTextBox    | fluent | Text Field
+ComboBox       | fluent | Chevron Down
+ListBox        | fluent | Text Bullet List
+TreeView       | fluent | List Bar Tree
+Table          | fluent | Table
+Panel          | fluent | Square
+GroupBox       | fluent | Group
+Tabs           | fluent | Tab Desktop
+Split          | fluent | Split Vertical
+Image          | fluent | Image
+Timer          | fluent | Timer
+Calendar       | fluent | Calendar
+Date           | fluent | Calendar Date
+Time           | fluent | Clock
+Number         | fluent | Number Symbol
+UpDown         | fluent | Chevron Up Down
+Slider         | fluent | Data Bar Horizontal
+Progress       | fluent | Gauge
+Toggle         | fluent | Toggle Right
+Web            | fluent | Globe
+Ribbon         | fluent | Ribbon
+StatusBar      | fluent | Status
+ToolBar        | fluent | Window Header Horizontal
+Tooltip        | fluent | Tooltip Quote
+Color          | fluent | Color
+Font           | fluent | Text Font
+Tags           | fluent | Tag Multiple
+Window         | fluent | Window
+Layout         | fluent | Layout Row Two
+Expander       | fluent | Panel Top Expand
+Component      | fluent | Puzzle Piece
+
+# Colour accents
+Welcome        | emoji  | Sparkles
+Palette        | emoji  | Artist palette
+Tools          | emoji  | Hammer and wrench
+Launch         | emoji  | Rocket
+Idea           | emoji  | Light bulb
+Package        | emoji  | Package
+World          | emoji  | Globe with meridians
+Puzzle         | emoji  | Puzzle piece
+Gear           | emoji  | Gear
+FolderAccent   | emoji  | Open file folder
+Page           | emoji  | Page facing up
+Measure        | emoji  | Straight ruler
+Celebrate      | emoji  | Party popper
+Caution        | emoji  | Warning
+Lightning      | emoji  | High voltage
+Chart          | emoji  | Bar chart

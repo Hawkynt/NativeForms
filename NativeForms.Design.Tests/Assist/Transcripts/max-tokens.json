@@ -1,0 +1,12 @@
+{
+  "replies": [
+    {
+      "events": [
+        { "type": "text", "text": "Setting the text now." },
+        { "type": "tool_call", "index": 0, "id": "toolu_01", "name": "property_set" },
+        { "type": "tool_input", "index": 0, "json": "{ \"component\": \"button1\", \"property\": \"Te" },
+        { "type": "stop", "reason": "max_tokens", "usage": { "input": 900, "output": 16000 } }
+      ]
+    }
+  ]
+}

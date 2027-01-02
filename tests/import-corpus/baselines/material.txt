@@ -1,0 +1,1546 @@
+MaterialSkin.sln | api | System.Drawing.Bitmap | 11
+MaterialSkin.sln | api | System.Drawing.Bitmap..ctor(int, int) | 3
+MaterialSkin.sln | api | System.Drawing.Brush | 46
+MaterialSkin.sln | api | System.Drawing.Brush.Dispose() on System.Drawing.SolidBrush | 7
+MaterialSkin.sln | api | System.Drawing.Brush.Dispose() | 8
+MaterialSkin.sln | api | System.Drawing.Brushes | 1
+MaterialSkin.sln | api | System.Drawing.Brushes.White | 1
+MaterialSkin.sln | api | System.Drawing.Color | 108
+MaterialSkin.sln | api | System.Drawing.Color.A | 10
+MaterialSkin.sln | api | System.Drawing.Color.B | 3
+MaterialSkin.sln | api | System.Drawing.Color.Black | 5
+MaterialSkin.sln | api | System.Drawing.Color.FromArgb(int, Color) | 17
+MaterialSkin.sln | api | System.Drawing.Color.FromArgb(int, int, int) | 3
+MaterialSkin.sln | api | System.Drawing.Color.FromArgb(int, int, int, int) | 24
+MaterialSkin.sln | api | System.Drawing.Color.G | 3
+MaterialSkin.sln | api | System.Drawing.Color.R | 3
+MaterialSkin.sln | api | System.Drawing.Color.Transparent | 1
+MaterialSkin.sln | api | System.Drawing.Color.White | 7
+MaterialSkin.sln | api | System.Drawing.Drawing2D.GraphicsPath | 14
+MaterialSkin.sln | api | System.Drawing.Drawing2D.GraphicsPath..ctor() | 3
+MaterialSkin.sln | api | System.Drawing.Drawing2D.GraphicsPath.AddArc(float, float, float, float, float, float) | 4
+MaterialSkin.sln | api | System.Drawing.Drawing2D.GraphicsPath.AddLine(float, float, float, float) | 4
+MaterialSkin.sln | api | System.Drawing.Drawing2D.GraphicsPath.AddLines(params Point[]) | 2
+MaterialSkin.sln | api | System.Drawing.Drawing2D.GraphicsPath.CloseFigure() | 3
+MaterialSkin.sln | api | System.Drawing.Drawing2D.SmoothingMode | 7
+MaterialSkin.sln | api | System.Drawing.Drawing2D.SmoothingMode.AntiAlias | 5
+MaterialSkin.sln | api | System.Drawing.Drawing2D.SmoothingMode.None | 2
+MaterialSkin.sln | api | System.Drawing.Font | 26
+MaterialSkin.sln | api | System.Drawing.Font..ctor(FontFamily, float) | 6
+MaterialSkin.sln | api | System.Drawing.Font..ctor(string, float) | 13
+MaterialSkin.sln | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit) | 1
+MaterialSkin.sln | api | System.Drawing.Font.FontFamily | 1
+MaterialSkin.sln | api | System.Drawing.Font.FromLogFont(object) | 1
+MaterialSkin.sln | api | System.Drawing.Font.ToLogFont(object) | 1
+MaterialSkin.sln | api | System.Drawing.FontFamily | 2
+MaterialSkin.sln | api | System.Drawing.FontFamily.GenericSansSerif | 1
+MaterialSkin.sln | api | System.Drawing.FontStyle | 1
+MaterialSkin.sln | api | System.Drawing.FontStyle.Regular | 1
+MaterialSkin.sln | api | System.Drawing.Graphics | 22
+MaterialSkin.sln | api | System.Drawing.Graphics.Clear(Color) | 10
+MaterialSkin.sln | api | System.Drawing.Graphics.Dispose() | 1
+MaterialSkin.sln | api | System.Drawing.Graphics.DrawImage(Image, Point) | 1
+MaterialSkin.sln | api | System.Drawing.Graphics.DrawImage(Image, Rectangle) | 2
+MaterialSkin.sln | api | System.Drawing.Graphics.DrawImageUnscaledAndClipped(Image, Rectangle) | 1
+MaterialSkin.sln | api | System.Drawing.Graphics.DrawLine(Pen, Point, Point) | 5
+MaterialSkin.sln | api | System.Drawing.Graphics.DrawLine(Pen, int, int, int, int) | 4
+MaterialSkin.sln | api | System.Drawing.Graphics.DrawLines(Pen, params Point[]) | 1
+MaterialSkin.sln | api | System.Drawing.Graphics.DrawPath(Pen, GraphicsPath) | 2
+MaterialSkin.sln | api | System.Drawing.Graphics.DrawRectangle(Pen, Rectangle) | 1
+MaterialSkin.sln | api | System.Drawing.Graphics.DrawRectangle(Pen, int, int, int, int) | 2
+MaterialSkin.sln | api | System.Drawing.Graphics.DrawString(string, Font, Brush, RectangleF, StringFormat) | 8
+MaterialSkin.sln | api | System.Drawing.Graphics.DrawString(string, Font, Brush, float, float) | 2
+MaterialSkin.sln | api | System.Drawing.Graphics.FillEllipse(Brush, Rectangle) | 5
+MaterialSkin.sln | api | System.Drawing.Graphics.FillEllipse(Brush, int, int, int, int) | 1
+MaterialSkin.sln | api | System.Drawing.Graphics.FillPath(Brush, GraphicsPath) | 10
+MaterialSkin.sln | api | System.Drawing.Graphics.FillRectangle(Brush, Rectangle) | 17
+MaterialSkin.sln | api | System.Drawing.Graphics.FillRectangle(Brush, int, int, int, int) | 8
+MaterialSkin.sln | api | System.Drawing.Graphics.FromImage(Image) | 3
+MaterialSkin.sln | api | System.Drawing.Graphics.MeasureString(string, Font) | 8
+MaterialSkin.sln | api | System.Drawing.Graphics.ResetClip() | 1
+MaterialSkin.sln | api | System.Drawing.Graphics.SetClip(Rectangle) | 1
+MaterialSkin.sln | api | System.Drawing.Graphics.SmoothingMode (set) | 7
+MaterialSkin.sln | api | System.Drawing.Graphics.SmoothingMode | 7
+MaterialSkin.sln | api | System.Drawing.Graphics.TextRenderingHint (set) | 8
+MaterialSkin.sln | api | System.Drawing.Graphics.TextRenderingHint | 8
+MaterialSkin.sln | api | System.Drawing.GraphicsUnit | 1
+MaterialSkin.sln | api | System.Drawing.GraphicsUnit.World | 1
+MaterialSkin.sln | api | System.Drawing.Image | 5
+MaterialSkin.sln | api | System.Drawing.Image.Clone() on System.Drawing.Bitmap | 1
+MaterialSkin.sln | api | System.Drawing.Image.Clone() | 1
+MaterialSkin.sln | api | System.Drawing.Image.Dispose() on System.Drawing.Bitmap | 1
+MaterialSkin.sln | api | System.Drawing.Image.Dispose() | 1
+MaterialSkin.sln | api | System.Drawing.Pen | 23
+MaterialSkin.sln | api | System.Drawing.Pen..ctor(Color) | 13
+MaterialSkin.sln | api | System.Drawing.Pen..ctor(Color, float) | 3
+MaterialSkin.sln | api | System.Drawing.Pen.Dispose() | 3
+MaterialSkin.sln | api | System.Drawing.Point | 108
+MaterialSkin.sln | api | System.Drawing.Point..ctor(int, int) | 86
+MaterialSkin.sln | api | System.Drawing.Point.X | 32
+MaterialSkin.sln | api | System.Drawing.Point.Y | 27
+MaterialSkin.sln | api | System.Drawing.Rectangle | 54
+MaterialSkin.sln | api | System.Drawing.Rectangle..ctor(Point, Size) | 3
+MaterialSkin.sln | api | System.Drawing.Rectangle..ctor(int, int, int, int) | 25
+MaterialSkin.sln | api | System.Drawing.Rectangle.Bottom | 3
+MaterialSkin.sln | api | System.Drawing.Rectangle.Contains(Point) | 27
+MaterialSkin.sln | api | System.Drawing.Rectangle.Height | 31
+MaterialSkin.sln | api | System.Drawing.Rectangle.Left | 3
+MaterialSkin.sln | api | System.Drawing.Rectangle.Location | 1
+MaterialSkin.sln | api | System.Drawing.Rectangle.Right | 4
+MaterialSkin.sln | api | System.Drawing.Rectangle.Size | 3
+MaterialSkin.sln | api | System.Drawing.Rectangle.Width (set) | 2
+MaterialSkin.sln | api | System.Drawing.Rectangle.Width | 30
+MaterialSkin.sln | api | System.Drawing.Rectangle.X (set) | 4
+MaterialSkin.sln | api | System.Drawing.Rectangle.X | 25
+MaterialSkin.sln | api | System.Drawing.Rectangle.Y | 20
+MaterialSkin.sln | api | System.Drawing.Size | 63
+MaterialSkin.sln | api | System.Drawing.Size..ctor(int, int) | 52
+MaterialSkin.sln | api | System.Drawing.Size.Width | 5
+MaterialSkin.sln | api | System.Drawing.SizeF | 5
+MaterialSkin.sln | api | System.Drawing.SizeF..ctor(float, float) | 1
+MaterialSkin.sln | api | System.Drawing.SizeF.Height | 2
+MaterialSkin.sln | api | System.Drawing.SizeF.Width | 6
+MaterialSkin.sln | api | System.Drawing.SolidBrush | 64
+MaterialSkin.sln | api | System.Drawing.SolidBrush..ctor(Color) | 54
+MaterialSkin.sln | api | System.Drawing.SolidBrush.Color | 5
+MaterialSkin.sln | api | System.Drawing.StringAlignment | 12
+MaterialSkin.sln | api | System.Drawing.StringAlignment.Center | 11
+MaterialSkin.sln | api | System.Drawing.StringAlignment.Near | 1
+MaterialSkin.sln | api | System.Drawing.StringFormat | 9
+MaterialSkin.sln | api | System.Drawing.StringFormat..ctor() | 8
+MaterialSkin.sln | api | System.Drawing.StringFormat.Alignment (set) | 4
+MaterialSkin.sln | api | System.Drawing.StringFormat.Alignment | 4
+MaterialSkin.sln | api | System.Drawing.StringFormat.FormatFlags (set) | 1
+MaterialSkin.sln | api | System.Drawing.StringFormat.FormatFlags | 1
+MaterialSkin.sln | api | System.Drawing.StringFormat.LineAlignment (set) | 8
+MaterialSkin.sln | api | System.Drawing.StringFormat.LineAlignment | 8
+MaterialSkin.sln | api | System.Drawing.StringFormat.Trimming (set) | 1
+MaterialSkin.sln | api | System.Drawing.StringFormat.Trimming | 1
+MaterialSkin.sln | api | System.Drawing.StringFormatFlags | 1
+MaterialSkin.sln | api | System.Drawing.StringFormatFlags.LineLimit | 1
+MaterialSkin.sln | api | System.Drawing.StringTrimming | 1
+MaterialSkin.sln | api | System.Drawing.StringTrimming.EllipsisCharacter | 1
+MaterialSkin.sln | api | System.Drawing.Text.FontCollection.Families on System.Drawing.Text.PrivateFontCollection | 1
+MaterialSkin.sln | api | System.Drawing.Text.FontCollection.Families then Last | 1
+MaterialSkin.sln | api | System.Drawing.Text.FontCollection.Families | 1
+MaterialSkin.sln | api | System.Drawing.Text.PrivateFontCollection | 2
+MaterialSkin.sln | api | System.Drawing.Text.PrivateFontCollection..ctor() | 1
+MaterialSkin.sln | api | System.Drawing.Text.PrivateFontCollection.AddMemoryFont(nint, int) | 1
+MaterialSkin.sln | api | System.Drawing.Text.TextRenderingHint | 8
+MaterialSkin.sln | api | System.Drawing.Text.TextRenderingHint.AntiAlias | 8
+MaterialSkin.sln | api | System.Windows.Forms.AnchorStyles | 56
+MaterialSkin.sln | api | System.Windows.Forms.AnchorStyles.Bottom | 5
+MaterialSkin.sln | api | System.Windows.Forms.AnchorStyles.Left | 9
+MaterialSkin.sln | api | System.Windows.Forms.AnchorStyles.Right | 16
+MaterialSkin.sln | api | System.Windows.Forms.AnchorStyles.Top | 11
+MaterialSkin.sln | api | System.Windows.Forms.Application | 5
+MaterialSkin.sln | api | System.Windows.Forms.Application.AddMessageFilter(IMessageFilter) | 1
+MaterialSkin.sln | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+MaterialSkin.sln | api | System.Windows.Forms.Application.RenderWithVisualStyles | 1
+MaterialSkin.sln | api | System.Windows.Forms.Application.Run(Form) | 1
+MaterialSkin.sln | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+MaterialSkin.sln | api | System.Windows.Forms.AutoScaleMode | 1
+MaterialSkin.sln | api | System.Windows.Forms.AutoScaleMode.Font | 1
+MaterialSkin.sln | api | System.Windows.Forms.AutoSizeMode | 9
+MaterialSkin.sln | api | System.Windows.Forms.AutoSizeMode.GrowAndShrink | 9
+MaterialSkin.sln | api | System.Windows.Forms.BorderStyle | 3
+MaterialSkin.sln | api | System.Windows.Forms.BorderStyle.None | 3
+MaterialSkin.sln | api | System.Windows.Forms.BoundsSpecified | 1
+MaterialSkin.sln | api | System.Windows.Forms.Button | 2
+MaterialSkin.sln | api | System.Windows.Forms.Button.AutoSizeMode (set) | 9
+MaterialSkin.sln | api | System.Windows.Forms.Button.AutoSizeMode | 9
+MaterialSkin.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 17
+MaterialSkin.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 7
+MaterialSkin.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.CheckBox | 6
+MaterialSkin.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.RadioButton | 4
+MaterialSkin.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 17
+MaterialSkin.sln | api | System.Windows.Forms.CheckBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.CheckBox.CheckState (set) | 3
+MaterialSkin.sln | api | System.Windows.Forms.CheckBox.CheckState | 3
+MaterialSkin.sln | api | System.Windows.Forms.CheckBox.Checked (set) | 3
+MaterialSkin.sln | api | System.Windows.Forms.CheckBox.Checked | 6
+MaterialSkin.sln | api | System.Windows.Forms.CheckBox.CheckedChanged | 1
+MaterialSkin.sln | api | System.Windows.Forms.CheckState | 3
+MaterialSkin.sln | api | System.Windows.Forms.CheckState.Checked | 3
+MaterialSkin.sln | api | System.Windows.Forms.Clipboard | 1
+MaterialSkin.sln | api | System.Windows.Forms.Clipboard.ContainsText() | 1
+MaterialSkin.sln | api | System.Windows.Forms.ColumnHeader | 13
+MaterialSkin.sln | api | System.Windows.Forms.ColumnHeader..ctor() | 4
+MaterialSkin.sln | api | System.Windows.Forms.ColumnHeader.Text (set) | 4
+MaterialSkin.sln | api | System.Windows.Forms.ColumnHeader.Text | 5
+MaterialSkin.sln | api | System.Windows.Forms.ColumnHeader.Width (set) | 4
+MaterialSkin.sln | api | System.Windows.Forms.ColumnHeader.Width | 4
+MaterialSkin.sln | api | System.Windows.Forms.ColumnHeaderStyle | 2
+MaterialSkin.sln | api | System.Windows.Forms.ColumnHeaderStyle.Nonclickable | 2
+MaterialSkin.sln | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+MaterialSkin.sln | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+MaterialSkin.sln | api | System.Windows.Forms.ContextMenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.Anchor (set) | 16
+MaterialSkin.sln | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Button | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Label | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.MenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.ProgressBar | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.TabControl | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Anchor | 16
+MaterialSkin.sln | api | System.Windows.Forms.Control.AutoSize (set) | 23
+MaterialSkin.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Button | 13
+MaterialSkin.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.CheckBox | 10
+MaterialSkin.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.MenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.RadioButton | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.AutoSize | 31
+MaterialSkin.sln | api | System.Windows.Forms.Control.BackColor (set) | 12
+MaterialSkin.sln | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Form | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TabPage | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.BackColor | 25
+MaterialSkin.sln | api | System.Windows.Forms.Control.BackColorChanged on System.Windows.Forms.Label | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.BackColorChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.BeginInvoke(Delegate) on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.BeginInvoke(Delegate) | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.BindingContextChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.BindingContextChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Bottom on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Bottom | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.CausesValidationChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.CausesValidationChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ChangeUICues on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ChangeUICues | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.Click | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.Button | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.ClientRectangle | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.ClientSizeChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ClientSizeChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ContextMenuChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ContextMenuChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ContextMenuStrip (set) | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ContextMenuStrip on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.ContextMenuStrip on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.ContextMenuStrip | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.ContextMenuStripChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ContextMenuStripChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ControlAdded on System.Windows.Forms.TabControl | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.ControlAdded on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ControlAdded | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 33
+MaterialSkin.sln | api | System.Windows.Forms.Control.ControlCollection.Contains(Control) | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.ControlRemoved on System.Windows.Forms.TabControl | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.ControlRemoved on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ControlRemoved | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.TabControl | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.TabPage | 21
+MaterialSkin.sln | api | System.Windows.Forms.Control.Controls then Add | 33
+MaterialSkin.sln | api | System.Windows.Forms.Control.Controls then Contains | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Controls | 35
+MaterialSkin.sln | api | System.Windows.Forms.Control.CreateGraphics() on System.Windows.Forms.Button | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.CreateGraphics() on System.Windows.Forms.CheckBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.CreateGraphics() on System.Windows.Forms.RadioButton | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.CreateGraphics() | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.CreateParams on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.CreateParams | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Cursor (set) | 16
+MaterialSkin.sln | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.CheckBox | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.Form | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.RadioButton | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.Cursor | 17
+MaterialSkin.sln | api | System.Windows.Forms.Control.CursorChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.CursorChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Dock (set) | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.MenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Dock | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.DockChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.DockChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.DoubleBuffered (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.DoubleBuffered on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.DoubleBuffered | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.DoubleClick on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.DoubleClick | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.DragDrop on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.DragDrop | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.DragEnter on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.DragEnter | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.DragLeave on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.DragLeave | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.DragOver on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.DragOver | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Enabled (set) | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Button | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.CheckBox | 9
+MaterialSkin.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.RadioButton | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.Enabled | 18
+MaterialSkin.sln | api | System.Windows.Forms.Control.EnabledChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.EnabledChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Enter on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Enter | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Focus() on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Focus() | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Focused on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Focused | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Font (set) | 21
+MaterialSkin.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.CheckBox | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.ContextMenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.ListView | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.MenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.RadioButton | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Font | 21
+MaterialSkin.sln | api | System.Windows.Forms.Control.FontChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.FontChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ForeColor (set) | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Label | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.TextBox | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.ForeColor | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.ForeColorChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ForeColorChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.GetChildAtPoint(Point) on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.GetChildAtPoint(Point) | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.GetPreferredSize(Size) on System.Windows.Forms.Button | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.GetPreferredSize(Size) | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.GiveFeedback on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.GiveFeedback | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.GotFocus on System.Windows.Forms.TextBox | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.GotFocus | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.Handle on System.Windows.Forms.Form | 8
+MaterialSkin.sln | api | System.Windows.Forms.Control.Handle on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Handle | 9
+MaterialSkin.sln | api | System.Windows.Forms.Control.HandleCreated on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.HandleCreated | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.HandleDestroyed on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.HandleDestroyed | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Height (set) | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.Height on System.Windows.Forms.CheckBox | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Form | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.Height on System.Windows.Forms.RadioButton | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.Height on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Height | 25
+MaterialSkin.sln | api | System.Windows.Forms.Control.HelpRequested on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.HelpRequested | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ImeModeChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ImeModeChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.Button | 11
+MaterialSkin.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.CheckBox | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.ContextMenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.Form | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.ListView | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.RadioButton | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.Invalidate() | 27
+MaterialSkin.sln | api | System.Windows.Forms.Control.Invalidated on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Invalidated | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.IsDisposed on System.Windows.Forms.Form | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.IsDisposed | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.KeyDown on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.KeyDown | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.KeyPress on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.KeyPress | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.KeyUp on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.KeyUp | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Layout on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Layout | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Leave on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Leave | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Location (set) | 30
+MaterialSkin.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.CheckBox | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.MenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ProgressBar | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.RadioButton | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TabControl | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.Location | 33
+MaterialSkin.sln | api | System.Windows.Forms.Control.LocationChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.LocationChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.LostFocus on System.Windows.Forms.TextBox | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.LostFocus | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.Margin (set) | 19
+MaterialSkin.sln | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Button | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.CheckBox | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.ContextMenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.RadioButton | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.Margin | 19
+MaterialSkin.sln | api | System.Windows.Forms.Control.MarginChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MarginChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseCaptureChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseCaptureChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseDoubleClick on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseDoubleClick | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.Button | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.CheckBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.RadioButton | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseDown | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseEnter on System.Windows.Forms.Button | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseEnter on System.Windows.Forms.CheckBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseEnter on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseEnter on System.Windows.Forms.RadioButton | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseEnter on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseEnter | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseHover on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseHover | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseLeave on System.Windows.Forms.Button | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseLeave on System.Windows.Forms.CheckBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseLeave on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseLeave on System.Windows.Forms.RadioButton | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseLeave on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseLeave | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseMove on System.Windows.Forms.CheckBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseMove on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseMove on System.Windows.Forms.RadioButton | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseMove on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseMove | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.MousePosition | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseUp on System.Windows.Forms.Button | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseUp on System.Windows.Forms.CheckBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseUp on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseUp on System.Windows.Forms.RadioButton | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseUp on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseUp | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseWheel on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.MouseWheel | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Move on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Move | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Name (set) | 34
+MaterialSkin.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.CheckBox | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ContextMenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ProgressBar | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.RadioButton | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TabControl | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TabPage | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.Name | 34
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnCreateControl() on System.Windows.Forms.Button | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnCreateControl() on System.Windows.Forms.CheckBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnCreateControl() on System.Windows.Forms.Label | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnCreateControl() on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnCreateControl() on System.Windows.Forms.MenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnCreateControl() on System.Windows.Forms.RadioButton | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnCreateControl() | 14
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnMouseDown(MouseEventArgs) on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnMouseDown(MouseEventArgs) | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnMouseLeave(EventArgs) on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnMouseLeave(EventArgs) | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnMouseMove(MouseEventArgs) on System.Windows.Forms.Form | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnMouseMove(MouseEventArgs) | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnMouseUp(MouseEventArgs) on System.Windows.Forms.Button | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnMouseUp(MouseEventArgs) on System.Windows.Forms.ContextMenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnMouseUp(MouseEventArgs) on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnMouseUp(MouseEventArgs) | 8
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnPaint(PaintEventArgs) | 8
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnResize(EventArgs) on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnResize(EventArgs) | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnSizeChanged(EventArgs) on System.Windows.Forms.CheckBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.OnSizeChanged(EventArgs) | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Padding (set) | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.Button | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.TabPage | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.Padding | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.Parent on System.Windows.Forms.Button | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Parent on System.Windows.Forms.CheckBox | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.Parent on System.Windows.Forms.RadioButton | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.Parent | 12
+MaterialSkin.sln | api | System.Windows.Forms.Control.ParentChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ParentChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.TabPage | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.PerformLayout() | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.PointToClient(Point) on System.Windows.Forms.Form | 13
+MaterialSkin.sln | api | System.Windows.Forms.Control.PointToClient(Point) | 13
+MaterialSkin.sln | api | System.Windows.Forms.Control.PreviewKeyDown on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.PreviewKeyDown | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.QueryAccessibilityHelp on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.QueryAccessibilityHelp | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.QueryContinueDrag on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.QueryContinueDrag | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.RegionChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.RegionChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Resize on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Resize | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.ResizeRedraw (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.ResizeRedraw on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.ResizeRedraw | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.ContextMenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TabControl | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TabPage | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) | 8
+MaterialSkin.sln | api | System.Windows.Forms.Control.RightToLeftChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.RightToLeftChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.SetBoundsCore(int, int, int, int, BoundsSpecified) on System.Windows.Forms.ProgressBar | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.SetBoundsCore(int, int, int, int, BoundsSpecified) | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.ProgressBar | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.RadioButton | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) | 8
+MaterialSkin.sln | api | System.Windows.Forms.Control.Size (set) | 38
+MaterialSkin.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 11
+MaterialSkin.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.CheckBox | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ContextMenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ProgressBar | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.RadioButton | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TabControl | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TabPage | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.Size | 38
+MaterialSkin.sln | api | System.Windows.Forms.Control.SizeChanged on System.Windows.Forms.RadioButton | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.SizeChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.SizeChanged | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.StyleChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.StyleChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.ContextMenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TabControl | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TabPage | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.SuspendLayout() | 8
+MaterialSkin.sln | api | System.Windows.Forms.Control.SystemColorsChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.SystemColorsChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabIndex (set) | 27
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.CheckBox | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ProgressBar | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.RadioButton | 4
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TabControl | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabIndex | 27
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabIndexChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabIndexChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabStop (set) | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabStop on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabStop | 5
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabStopChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.TabStopChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Tag (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Tag on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Tag | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Text (set) | 30
+MaterialSkin.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 15
+MaterialSkin.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.CheckBox | 9
+MaterialSkin.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.RadioButton | 7
+MaterialSkin.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TabPage | 8
+MaterialSkin.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 3
+MaterialSkin.sln | api | System.Windows.Forms.Control.Text | 51
+MaterialSkin.sln | api | System.Windows.Forms.Control.TextChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.TextChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Validated on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Validated | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Validating on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Validating | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.VisibleChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.VisibleChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Width (set) | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Button | 2
+MaterialSkin.sln | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Form | 14
+MaterialSkin.sln | api | System.Windows.Forms.Control.Width on System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.Width on System.Windows.Forms.TextBox | 6
+MaterialSkin.sln | api | System.Windows.Forms.Control.Width | 25
+MaterialSkin.sln | api | System.Windows.Forms.Control.WndProc(ref Message) on System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.WndProc(ref Message) on System.Windows.Forms.TabControl | 1
+MaterialSkin.sln | api | System.Windows.Forms.Control.WndProc(ref Message) | 4
+MaterialSkin.sln | api | System.Windows.Forms.ControlEventHandler | 2
+MaterialSkin.sln | api | System.Windows.Forms.ControlStyles | 13
+MaterialSkin.sln | api | System.Windows.Forms.ControlStyles.DoubleBuffer | 4
+MaterialSkin.sln | api | System.Windows.Forms.ControlStyles.OptimizedDoubleBuffer | 6
+MaterialSkin.sln | api | System.Windows.Forms.ControlStyles.ResizeRedraw | 1
+MaterialSkin.sln | api | System.Windows.Forms.ControlStyles.SupportsTransparentBackColor | 1
+MaterialSkin.sln | api | System.Windows.Forms.ControlStyles.UserPaint | 1
+MaterialSkin.sln | api | System.Windows.Forms.CreateParams | 2
+MaterialSkin.sln | api | System.Windows.Forms.CreateParams.Style (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.CreateParams.Style | 2
+MaterialSkin.sln | api | System.Windows.Forms.Cursor | 23
+MaterialSkin.sln | api | System.Windows.Forms.Cursor.Position | 22
+MaterialSkin.sln | api | System.Windows.Forms.Cursors | 23
+MaterialSkin.sln | api | System.Windows.Forms.Cursors.Default | 11
+MaterialSkin.sln | api | System.Windows.Forms.Cursors.Hand | 2
+MaterialSkin.sln | api | System.Windows.Forms.Cursors.SizeNESW | 2
+MaterialSkin.sln | api | System.Windows.Forms.Cursors.SizeNS | 2
+MaterialSkin.sln | api | System.Windows.Forms.Cursors.SizeNWSE | 2
+MaterialSkin.sln | api | System.Windows.Forms.Cursors.SizeWE | 4
+MaterialSkin.sln | api | System.Windows.Forms.DockStyle | 2
+MaterialSkin.sln | api | System.Windows.Forms.DockStyle.Fill | 1
+MaterialSkin.sln | api | System.Windows.Forms.DockStyle.None | 1
+MaterialSkin.sln | api | System.Windows.Forms.DragEventHandler | 3
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewColumnHeaderEventArgs | 1
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewColumnHeaderEventArgs.Bounds | 7
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewColumnHeaderEventArgs.Graphics then DrawString | 1
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewColumnHeaderEventArgs.Graphics then FillRectangle | 1
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewColumnHeaderEventArgs.Graphics | 2
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewColumnHeaderEventArgs.Header | 1
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewItemEventArgs | 1
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewItemEventArgs.Bounds then Contains | 1
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewItemEventArgs.Bounds | 9
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewItemEventArgs.Graphics then DrawImage | 1
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewItemEventArgs.Graphics | 1
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewItemEventArgs.Item | 4
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewItemEventArgs.State then HasFlag | 1
+MaterialSkin.sln | api | System.Windows.Forms.DrawListViewItemEventArgs.State | 1
+MaterialSkin.sln | api | System.Windows.Forms.Form | 1
+MaterialSkin.sln | api | System.Windows.Forms.Form.ClientSize (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.Form.ClientSize | 1
+MaterialSkin.sln | api | System.Windows.Forms.Form.Close() | 1
+MaterialSkin.sln | api | System.Windows.Forms.Form.ControlBox | 11
+MaterialSkin.sln | api | System.Windows.Forms.Form.FormBorderStyle (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.Form.FormBorderStyle | 2
+MaterialSkin.sln | api | System.Windows.Forms.Form.Location (set) | 4
+MaterialSkin.sln | api | System.Windows.Forms.Form.Location | 5
+MaterialSkin.sln | api | System.Windows.Forms.Form.MaximizeBox | 4
+MaterialSkin.sln | api | System.Windows.Forms.Form.MinimizeBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.Form.Size (set) | 3
+MaterialSkin.sln | api | System.Windows.Forms.Form.Size | 4
+MaterialSkin.sln | api | System.Windows.Forms.Form.WindowState (set) | 2
+MaterialSkin.sln | api | System.Windows.Forms.Form.WindowState | 2
+MaterialSkin.sln | api | System.Windows.Forms.FormBorderStyle | 2
+MaterialSkin.sln | api | System.Windows.Forms.FormBorderStyle.None | 1
+MaterialSkin.sln | api | System.Windows.Forms.FormWindowState | 2
+MaterialSkin.sln | api | System.Windows.Forms.FormWindowState.Minimized | 2
+MaterialSkin.sln | api | System.Windows.Forms.GiveFeedbackEventHandler | 1
+MaterialSkin.sln | api | System.Windows.Forms.HelpEventHandler | 1
+MaterialSkin.sln | api | System.Windows.Forms.IMessageFilter | 1
+MaterialSkin.sln | api | System.Windows.Forms.IMessageFilter.PreFilterMessage(ref Message) | 1
+MaterialSkin.sln | api | System.Windows.Forms.InvalidateEventHandler | 1
+MaterialSkin.sln | api | System.Windows.Forms.KeyEventHandler | 2
+MaterialSkin.sln | api | System.Windows.Forms.KeyPressEventHandler | 1
+MaterialSkin.sln | api | System.Windows.Forms.Label | 1
+MaterialSkin.sln | api | System.Windows.Forms.LayoutEventHandler | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.BorderStyle (set) | 2
+MaterialSkin.sln | api | System.Windows.Forms.ListView.BorderStyle | 2
+MaterialSkin.sln | api | System.Windows.Forms.ListView.ColumnHeaderCollection.AddRange(params ColumnHeader[]) | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.Columns then AddRange | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.Columns | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.FullRowSelect (set) | 2
+MaterialSkin.sln | api | System.Windows.Forms.ListView.FullRowSelect | 2
+MaterialSkin.sln | api | System.Windows.Forms.ListView.GetItemAt(int, int) | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.GridLines (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.GridLines | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.HeaderStyle (set) | 2
+MaterialSkin.sln | api | System.Windows.Forms.ListView.HeaderStyle | 2
+MaterialSkin.sln | api | System.Windows.Forms.ListView.Items then Add | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.Items | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.ListViewItemCollection.Add(ListViewItem) | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.OnDrawColumnHeader(DrawListViewColumnHeaderEventArgs) | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.OnDrawItem(DrawListViewItemEventArgs) | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.OwnerDraw (set) | 2
+MaterialSkin.sln | api | System.Windows.Forms.ListView.OwnerDraw | 2
+MaterialSkin.sln | api | System.Windows.Forms.ListView.UseCompatibleStateImageBehavior (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.UseCompatibleStateImageBehavior | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListView.View (set) | 2
+MaterialSkin.sln | api | System.Windows.Forms.ListView.View | 2
+MaterialSkin.sln | api | System.Windows.Forms.ListViewItem | 5
+MaterialSkin.sln | api | System.Windows.Forms.ListViewItem..ctor(string[]) | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListViewItem.Bounds | 3
+MaterialSkin.sln | api | System.Windows.Forms.ListViewItem.ListViewSubItem | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListViewItem.ListViewSubItem.Bounds | 3
+MaterialSkin.sln | api | System.Windows.Forms.ListViewItem.ListViewSubItem.Text | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListViewItem.SubItems | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListViewItemStates | 1
+MaterialSkin.sln | api | System.Windows.Forms.ListViewItemStates.Selected | 1
+MaterialSkin.sln | api | System.Windows.Forms.MenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.Message | 3
+MaterialSkin.sln | api | System.Windows.Forms.Message.LParam | 1
+MaterialSkin.sln | api | System.Windows.Forms.Message.Msg | 8
+MaterialSkin.sln | api | System.Windows.Forms.Message.Result (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.Message.Result | 1
+MaterialSkin.sln | api | System.Windows.Forms.Message.WParam | 2
+MaterialSkin.sln | api | System.Windows.Forms.MethodInvoker | 2
+MaterialSkin.sln | api | System.Windows.Forms.MouseButtons | 7
+MaterialSkin.sln | api | System.Windows.Forms.MouseButtons.Left | 5
+MaterialSkin.sln | api | System.Windows.Forms.MouseButtons.None | 2
+MaterialSkin.sln | api | System.Windows.Forms.MouseEventArgs | 12
+MaterialSkin.sln | api | System.Windows.Forms.MouseEventArgs..ctor(MouseButtons, int, int, int, int) | 2
+MaterialSkin.sln | api | System.Windows.Forms.MouseEventArgs.Button | 5
+MaterialSkin.sln | api | System.Windows.Forms.MouseEventArgs.Location | 25
+MaterialSkin.sln | api | System.Windows.Forms.MouseEventHandler | 7
+MaterialSkin.sln | api | System.Windows.Forms.Padding | 25
+MaterialSkin.sln | api | System.Windows.Forms.Padding..ctor(int) | 19
+MaterialSkin.sln | api | System.Windows.Forms.Padding..ctor(int, int, int, int) | 6
+MaterialSkin.sln | api | System.Windows.Forms.PaintEventArgs | 8
+MaterialSkin.sln | api | System.Windows.Forms.PaintEventArgs.ClipRectangle | 4
+MaterialSkin.sln | api | System.Windows.Forms.PaintEventArgs.Graphics then FillRectangle | 2
+MaterialSkin.sln | api | System.Windows.Forms.PaintEventArgs.Graphics | 9
+MaterialSkin.sln | api | System.Windows.Forms.PaintEventHandler | 1
+MaterialSkin.sln | api | System.Windows.Forms.PreviewKeyDownEventHandler | 1
+MaterialSkin.sln | api | System.Windows.Forms.ProgressBar | 1
+MaterialSkin.sln | api | System.Windows.Forms.ProgressBar.Maximum | 1
+MaterialSkin.sln | api | System.Windows.Forms.ProgressBar.Value (set) | 3
+MaterialSkin.sln | api | System.Windows.Forms.ProgressBar.Value | 6
+MaterialSkin.sln | api | System.Windows.Forms.QueryAccessibilityHelpEventHandler | 1
+MaterialSkin.sln | api | System.Windows.Forms.QueryContinueDragEventHandler | 1
+MaterialSkin.sln | api | System.Windows.Forms.RadioButton | 1
+MaterialSkin.sln | api | System.Windows.Forms.RadioButton.Checked (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.RadioButton.Checked | 4
+MaterialSkin.sln | api | System.Windows.Forms.RadioButton.CheckedChanged | 1
+MaterialSkin.sln | api | System.Windows.Forms.RadioButton.TabStop (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.RadioButton.TabStop | 1
+MaterialSkin.sln | api | System.Windows.Forms.TabControl | 1
+MaterialSkin.sln | api | System.Windows.Forms.TabControl.Deselected | 1
+MaterialSkin.sln | api | System.Windows.Forms.TabControl.SelectedIndex (set) | 2
+MaterialSkin.sln | api | System.Windows.Forms.TabControl.SelectedIndex | 10
+MaterialSkin.sln | api | System.Windows.Forms.TabControl.SelectedIndexChanged | 1
+MaterialSkin.sln | api | System.Windows.Forms.TabControl.TabCount | 2
+MaterialSkin.sln | api | System.Windows.Forms.TabControl.TabPageCollection.Count | 1
+MaterialSkin.sln | api | System.Windows.Forms.TabControl.TabPageCollection.IndexOf(TabPage) | 1
+MaterialSkin.sln | api | System.Windows.Forms.TabControl.TabPageCollection.this[int] | 2
+MaterialSkin.sln | api | System.Windows.Forms.TabControl.TabPages then IndexOf | 1
+MaterialSkin.sln | api | System.Windows.Forms.TabControl.TabPages | 6
+MaterialSkin.sln | api | System.Windows.Forms.TabPage | 12
+MaterialSkin.sln | api | System.Windows.Forms.TabPage..ctor() | 5
+MaterialSkin.sln | api | System.Windows.Forms.TabPage.Location (set) | 5
+MaterialSkin.sln | api | System.Windows.Forms.TabPage.Location | 5
+MaterialSkin.sln | api | System.Windows.Forms.TabPage.TabIndex (set) | 5
+MaterialSkin.sln | api | System.Windows.Forms.TabPage.TabIndex | 5
+MaterialSkin.sln | api | System.Windows.Forms.TabPage.UseVisualStyleBackColor (set) | 2
+MaterialSkin.sln | api | System.Windows.Forms.TabPage.UseVisualStyleBackColor | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBox.PasswordChar (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBox.PasswordChar | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBox.TextAlignChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.AcceptsTabChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.AcceptsTabChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.AutoSizeChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.AutoSizeChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.BackgroundImageChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.BackgroundImageChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.BackgroundImageLayoutChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.BackgroundImageLayoutChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.BorderStyle (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.BorderStyle on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.BorderStyle | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.BorderStyleChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.BorderStyleChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.CanUndo on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.CanUndo | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Clear() on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Clear() | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Click on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Click | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Copy() on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Copy() | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Cut() on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Cut() | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.HideSelectionChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.HideSelectionChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.MaxLength (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.MaxLength on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.MaxLength | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.ModifiedChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.ModifiedChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.MouseClick on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.MouseClick | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.MultilineChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.MultilineChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.PaddingChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.PaddingChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Paint on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Paint | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Paste() on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Paste() | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.ReadOnlyChanged on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.ReadOnlyChanged | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.SelectAll() on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.SelectAll() | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.SelectedText (set) | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.SelectedText on System.Windows.Forms.TextBox | 6
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.SelectedText | 6
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.SelectionLength (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.SelectionLength on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.SelectionLength | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.SelectionStart (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.SelectionStart on System.Windows.Forms.TextBox | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.SelectionStart | 2
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.TextLength on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.TextLength | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Undo() on System.Windows.Forms.TextBox | 1
+MaterialSkin.sln | api | System.Windows.Forms.TextBoxBase.Undo() | 1
+MaterialSkin.sln | api | System.Windows.Forms.Timer | 2
+MaterialSkin.sln | api | System.Windows.Forms.Timer..ctor() | 1
+MaterialSkin.sln | api | System.Windows.Forms.Timer.Enabled (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.Timer.Enabled | 2
+MaterialSkin.sln | api | System.Windows.Forms.Timer.Interval (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.Timer.Interval | 1
+MaterialSkin.sln | api | System.Windows.Forms.Timer.Start() | 1
+MaterialSkin.sln | api | System.Windows.Forms.Timer.Stop() | 2
+MaterialSkin.sln | api | System.Windows.Forms.Timer.Tick | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.BackColor (set) | 4
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.BackColor on System.Windows.Forms.ContextMenuStrip | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.BackColor on System.Windows.Forms.MenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.BackColor | 4
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.ContextMenuStrip | 3
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.ToolStripDropDown | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.Items then AddRange | 3
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.Items | 5
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.OnItemClicked(ToolStripItemClickedEventArgs) on System.Windows.Forms.ContextMenuStrip | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.OnItemClicked(ToolStripItemClickedEventArgs) | 3
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.Renderer (set) | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.Renderer on System.Windows.Forms.ContextMenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.Renderer on System.Windows.Forms.MenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStrip.Renderer | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripArrowRenderEventArgs | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripArrowRenderEventArgs.ArrowRectangle | 8
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripArrowRenderEventArgs.Graphics | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripArrowRenderEventArgs.Item | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripDropDown | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripDropDown.Opening on System.Windows.Forms.ContextMenuStrip | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripDropDown.Opening | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripDropDownItem.CreateDefaultDropDown() on System.Windows.Forms.ToolStripMenuItem | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripDropDownItem.CreateDefaultDropDown() | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripDropDownItem.DropDown on System.Windows.Forms.ToolStripMenuItem | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripDropDownItem.DropDown | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems on System.Windows.Forms.ToolStripMenuItem | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems then AddRange | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripDropDownItem.HasDropDown on System.Windows.Forms.ToolStripMenuItem | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripDropDownItem.HasDropDown | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem | 13
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.AutoSize (set) | 7
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.AutoSize on System.Windows.Forms.ToolStripMenuItem | 7
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.AutoSize | 7
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.BackColor (set) | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.BackColor | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Bounds then Contains | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Bounds | 12
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.ContentRectangle | 6
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Enabled (set) | 7
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Enabled on System.Windows.Forms.ToolStripMenuItem | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Enabled | 13
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.IsOnDropDown | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Name (set) | 7
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripMenuItem | 6
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripSeparator | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Name | 7
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Selected | 3
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Size (set) | 8
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripMenuItem | 7
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripSeparator | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Size | 8
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Text (set) | 12
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripMenuItem | 12
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItem.Text | 13
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemClickedEventArgs | 4
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemClickedEventArgs.ClickedItem | 3
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemCollection.AddRange(ToolStripItemCollection) | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemCollection.AddRange(params ToolStripItem[]) | 3
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.Graphics on System.Windows.Forms.ToolStripItemTextRenderEventArgs | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.Graphics on System.Windows.Forms.ToolStripSeparatorRenderEventArgs | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.Graphics | 6
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.Item on System.Windows.Forms.ToolStripItemTextRenderEventArgs | 5
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.Item on System.Windows.Forms.ToolStripSeparatorRenderEventArgs | 10
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.Item | 25
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.ToolStrip | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemTextRenderEventArgs | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemTextRenderEventArgs.Text | 3
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripItemTextRenderEventArgs.TextRectangle | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripMenuItem | 3
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripMenuItem..ctor() | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripProfessionalRenderer | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripRenderEventArgs | 4
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripRenderEventArgs.AffectedBounds | 4
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripRenderEventArgs.Graphics | 1
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderArrow(ToolStripArrowRenderEventArgs) | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderImageMargin(ToolStripRenderEventArgs) | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderItemText(ToolStripItemTextRenderEventArgs) | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderMenuItemBackground(ToolStripItemRenderEventArgs) | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderSeparator(ToolStripSeparatorRenderEventArgs) | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderToolStripBorder(ToolStripRenderEventArgs) | 2
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripSeparator | 5
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripSeparator..ctor() | 3
+MaterialSkin.sln | api | System.Windows.Forms.ToolStripSeparatorRenderEventArgs | 2
+MaterialSkin.sln | api | System.Windows.Forms.UICuesEventHandler | 1
+MaterialSkin.sln | api | System.Windows.Forms.View | 2
+MaterialSkin.sln | api | System.Windows.Forms.View.Details | 2
+MaterialSkin.sln | build | Succeeded | 1
+MaterialSkin.sln | forms | 1 | 1
+MaterialSkin/Animations/AnimationManager.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialCheckbox.cs | Browsable | Adjusted | 4
+MaterialSkin/Controls/MaterialCheckbox.cs | Category | Adjusted | 1
+MaterialSkin/Controls/MaterialCheckbox.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialContextMenuStrip.cs | Browsable | Adjusted | 3
+MaterialSkin/Controls/MaterialContextMenuStrip.cs | CS0103 | NeedsAttention | 2
+MaterialSkin/Controls/MaterialContextMenuStrip.cs | MaterialContextMenuStrip | Adjusted | 1
+MaterialSkin/Controls/MaterialContextMenuStrip.cs | OnMouseUp | NeedsAttention | 1
+MaterialSkin/Controls/MaterialContextMenuStrip.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialDivider.cs | Browsable | Adjusted | 3
+MaterialSkin/Controls/MaterialDivider.cs | Control | Adjusted | 1
+MaterialSkin/Controls/MaterialDivider.cs | SetStyle | Adjusted | 1
+MaterialSkin/Controls/MaterialDivider.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialFlatButton.cs | Browsable | Adjusted | 3
+MaterialSkin/Controls/MaterialFlatButton.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialForm.cs | Browsable | Adjusted | 3
+MaterialSkin/Controls/MaterialForm.cs | CreateParams | NeedsAttention | 1
+MaterialSkin/Controls/MaterialForm.cs | DoubleBuffered | Adjusted | 1
+MaterialSkin/Controls/MaterialForm.cs | OnMouseDown | Adjusted | 1
+MaterialSkin/Controls/MaterialForm.cs | OnMouseLeave | Adjusted | 1
+MaterialSkin/Controls/MaterialForm.cs | OnMouseMove | Adjusted | 1
+MaterialSkin/Controls/MaterialForm.cs | OnMouseUp | Adjusted | 1
+MaterialSkin/Controls/MaterialForm.cs | OnPaint | Adjusted | 1
+MaterialSkin/Controls/MaterialForm.cs | SetStyle | Adjusted | 1
+MaterialSkin/Controls/MaterialForm.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialForm.cs | WndProc | NeedsAttention | 1
+MaterialSkin/Controls/MaterialLabel.cs | Browsable | Adjusted | 3
+MaterialSkin/Controls/MaterialLabel.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialListView.cs | Browsable | Adjusted | 5
+MaterialSkin/Controls/MaterialListView.cs | ListViewItem.SubItems | Adjusted | 1
+MaterialSkin/Controls/MaterialListView.cs | OnCreateControl | NeedsAttention | 1
+MaterialSkin/Controls/MaterialListView.cs | ResizeRedraw | Adjusted | 1
+MaterialSkin/Controls/MaterialListView.cs | SetStyle | Adjusted | 1
+MaterialSkin/Controls/MaterialListView.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialListView.cs | View.Details | Adjusted | 1
+MaterialSkin/Controls/MaterialProgressBar.cs | Browsable | Adjusted | 3
+MaterialSkin/Controls/MaterialProgressBar.cs | SetStyle | Adjusted | 2
+MaterialSkin/Controls/MaterialProgressBar.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialRadioButton.cs | Browsable | Adjusted | 4
+MaterialSkin/Controls/MaterialRadioButton.cs | Category | Adjusted | 1
+MaterialSkin/Controls/MaterialRadioButton.cs | SetStyle | Adjusted | 1
+MaterialSkin/Controls/MaterialRadioButton.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialRaisedButton.cs | Browsable | Adjusted | 3
+MaterialSkin/Controls/MaterialRaisedButton.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialSingleLineTextField.cs | Browsable | Adjusted | 3
+MaterialSkin/Controls/MaterialSingleLineTextField.cs | ContextMenuChanged | Adjusted | 2
+MaterialSkin/Controls/MaterialSingleLineTextField.cs | Control | Adjusted | 1
+MaterialSkin/Controls/MaterialSingleLineTextField.cs | SetStyle | Adjusted | 1
+MaterialSkin/Controls/MaterialSingleLineTextField.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialSingleLineTextField.cs | TextBox.ImeModeChanged | Adjusted | 2
+MaterialSkin/Controls/MaterialSingleLineTextField.cs | TextBox.RegionChanged | Adjusted | 2
+MaterialSkin/Controls/MaterialSingleLineTextField.cs | TextBox.StyleChanged | Adjusted | 2
+MaterialSkin/Controls/MaterialTabControl.cs | Browsable | Adjusted | 3
+MaterialSkin/Controls/MaterialTabControl.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialTabControl.cs | WndProc | NeedsAttention | 1
+MaterialSkin/Controls/MaterialTabSelector.cs | Browsable | Adjusted | 3
+MaterialSkin/Controls/MaterialTabSelector.cs | Control | Adjusted | 1
+MaterialSkin/Controls/MaterialTabSelector.cs | SetStyle | Adjusted | 1
+MaterialSkin/Controls/MaterialTabSelector.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/MaterialSkin.csproj | AssemblyInfo | Adjusted | 1
+MaterialSkin/MaterialSkin.csproj | AssemblyVersion | Adjusted | 1
+MaterialSkin/MaterialSkin.csproj | Controls/MaterialCheckBox.cs | Adjusted | 1
+MaterialSkin/MaterialSkin.csproj | Hawkynt.NativeForms | Adjusted | 1
+MaterialSkin/MaterialSkin.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
+MaterialSkin/MaterialSkin.csproj | Import | Adjusted | 2
+MaterialSkin/MaterialSkin.csproj | Project | Adjusted | 1
+MaterialSkin/MaterialSkin.csproj | Properties/Resources.Designer.cs | Adjusted | 1
+MaterialSkin/MaterialSkin.csproj | Reference | Adjusted | 4
+MaterialSkin/MaterialSkin.csproj | TargetFrameworkProfile | Adjusted | 1
+MaterialSkin/MaterialSkin.csproj | TargetFrameworkVersion | Adjusted | 1
+MaterialSkin/MaterialSkinManager.cs | CS1061 | NeedsAttention | 1
+MaterialSkin/MaterialSkinManager.cs | Resources.Roboto_Medium | Adjusted | 3
+MaterialSkin/MaterialSkinManager.cs | Resources.Roboto_Regular | Adjusted | 1
+MaterialSkin/MaterialSkinManager.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/MaterialSkinManager.cs | ToolStrip | Adjusted | 1
+MaterialSkin/Properties/Resources.resx | Roboto_Medium | Adjusted | 1
+MaterialSkin/Properties/Resources.resx | Roboto_Regular | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | Button.UseVisualStyleBackColor | Adjusted | 7
+MaterialSkinExample/MainForm.Designer.cs | CheckBox.UseVisualStyleBackColor | Adjusted | 6
+MaterialSkinExample/MainForm.Designer.cs | Controls | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | Dispose | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | Font | Adjusted | 3
+MaterialSkinExample/MainForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
+MaterialSkinExample/MainForm.Designer.cs | Form.AutoScaleMode | Convert | 1
+MaterialSkinExample/MainForm.Designer.cs | Form.BackColor | Same | 1
+MaterialSkinExample/MainForm.Designer.cs | Form.ClientSize | Same | 1
+MaterialSkinExample/MainForm.Designer.cs | Form.ContextMenuStrip | Same | 1
+MaterialSkinExample/MainForm.Designer.cs | Form.Font | Convert | 1
+MaterialSkinExample/MainForm.Designer.cs | Form.Name | Same | 1
+MaterialSkinExample/MainForm.Designer.cs | Form.Text | Same | 1
+MaterialSkinExample/MainForm.Designer.cs | InitializeComponent | Adjusted | 12
+MaterialSkinExample/MainForm.Designer.cs | ListView.UseCompatibleStateImageBehavior | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | RadioButton.UseVisualStyleBackColor | Adjusted | 4
+MaterialSkinExample/MainForm.Designer.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | System.Windows.Forms.View.Details | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | TabPage.BackColor | Same | 3
+MaterialSkinExample/MainForm.Designer.cs | TabPage.Location | Same | 5
+MaterialSkinExample/MainForm.Designer.cs | TabPage.Name | Same | 5
+MaterialSkinExample/MainForm.Designer.cs | TabPage.Padding | Same | 5
+MaterialSkinExample/MainForm.Designer.cs | TabPage.Size | Same | 5
+MaterialSkinExample/MainForm.Designer.cs | TabPage.TabIndex | Same | 5
+MaterialSkinExample/MainForm.Designer.cs | TabPage.Text | Same | 5
+MaterialSkinExample/MainForm.Designer.cs | ToolStripMenuItem.AutoSize | Same | 1
+MaterialSkinExample/MainForm.Designer.cs | ToolStripMenuItem.Enabled | Same | 1
+MaterialSkinExample/MainForm.Designer.cs | ToolStripMenuItem.Name | Same | 1
+MaterialSkinExample/MainForm.Designer.cs | ToolStripMenuItem.Size | Same | 1
+MaterialSkinExample/MainForm.Designer.cs | ToolStripMenuItem.Text | Same | 1
+MaterialSkinExample/MainForm.Designer.cs | ToolStripSeparator.Name | Same | 1
+MaterialSkinExample/MainForm.Designer.cs | ToolStripSeparator.Size | Same | 1
+MaterialSkinExample/MainForm.Designer.cs | component | MaterialCheckBox | 6
+MaterialSkinExample/MainForm.Designer.cs | component | MaterialContextMenuStrip | 1
+MaterialSkinExample/MainForm.Designer.cs | component | MaterialDivider | 1
+MaterialSkinExample/MainForm.Designer.cs | component | MaterialFlatButton | 4
+MaterialSkinExample/MainForm.Designer.cs | component | MaterialLabel | 2
+MaterialSkinExample/MainForm.Designer.cs | component | MaterialListView | 1
+MaterialSkinExample/MainForm.Designer.cs | component | MaterialProgressBar | 1
+MaterialSkinExample/MainForm.Designer.cs | component | MaterialRadioButton | 4
+MaterialSkinExample/MainForm.Designer.cs | component | MaterialRaisedButton | 3
+MaterialSkinExample/MainForm.Designer.cs | component | MaterialSingleLineTextField | 3
+MaterialSkinExample/MainForm.Designer.cs | component | MaterialTabControl | 1
+MaterialSkinExample/MainForm.Designer.cs | component | MaterialTabSelector | 1
+MaterialSkinExample/MainForm.Designer.cs | component | MaterialToolStripMenuItem | 5
+MaterialSkinExample/MainForm.Designer.cs | component | TabPage | 5
+MaterialSkinExample/MainForm.Designer.cs | component | ToolStripMenuItem | 1
+MaterialSkinExample/MainForm.Designer.cs | component | ToolStripSeparator | 1
+MaterialSkinExample/MainForm.Designer.cs | field columnHeader1 | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | field columnHeader2 | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | field columnHeader3 | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | field columnHeader4 | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | materialLabel1.Text | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialCheckBox | 6
+MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialDivider | 1
+MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialFlatButton | 4
+MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialLabel | 2
+MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialListView | 1
+MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialProgressBar | 1
+MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialRadioButton | 4
+MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialRaisedButton | 3
+MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialSingleLineTextField | 3
+MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialTabControl | 1
+MaterialSkinExample/MainForm.Designer.cs | placeholder | MaterialTabSelector | 1
+MaterialSkinExample/MainForm.Designer.cs | source | Form | 1
+MaterialSkinExample/MainForm.Designer.cs | source | MaterialCheckBox | 6
+MaterialSkinExample/MainForm.Designer.cs | source | MaterialContextMenuStrip | 1
+MaterialSkinExample/MainForm.Designer.cs | source | MaterialDivider | 1
+MaterialSkinExample/MainForm.Designer.cs | source | MaterialFlatButton | 4
+MaterialSkinExample/MainForm.Designer.cs | source | MaterialLabel | 2
+MaterialSkinExample/MainForm.Designer.cs | source | MaterialListView | 1
+MaterialSkinExample/MainForm.Designer.cs | source | MaterialProgressBar | 1
+MaterialSkinExample/MainForm.Designer.cs | source | MaterialRadioButton | 4
+MaterialSkinExample/MainForm.Designer.cs | source | MaterialRaisedButton | 3
+MaterialSkinExample/MainForm.Designer.cs | source | MaterialSingleLineTextField | 3
+MaterialSkinExample/MainForm.Designer.cs | source | MaterialTabControl | 1
+MaterialSkinExample/MainForm.Designer.cs | source | MaterialTabSelector | 1
+MaterialSkinExample/MainForm.Designer.cs | source | MaterialToolStripMenuItem | 5
+MaterialSkinExample/MainForm.Designer.cs | source | TabPage | 5
+MaterialSkinExample/MainForm.Designer.cs | source | ToolStripMenuItem | 1
+MaterialSkinExample/MainForm.Designer.cs | source | ToolStripSeparator | 1
+MaterialSkinExample/MainForm.Designer.cs | tabPage4.UseVisualStyleBackColor | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | tabPage5.UseVisualStyleBackColor | Adjusted | 1
+MaterialSkinExample/MainForm.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.AutoScaleMode | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.BackColor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.ClientSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.ContextMenuStrip | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.Controls.Add | Mapped | 6
+MaterialSkinExample/MainForm.Designer.cs | this.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.PerformLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.ResumeLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.SuspendLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.disabledItemToolStripMenuItem | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.disabledItemToolStripMenuItem.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.disabledItemToolStripMenuItem.Enabled | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.disabledItemToolStripMenuItem.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.disabledItemToolStripMenuItem.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.disabledItemToolStripMenuItem.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item1ToolStripMenuItem | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item1ToolStripMenuItem.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item1ToolStripMenuItem.DropDownItems.AddRange | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item1ToolStripMenuItem.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item1ToolStripMenuItem.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item1ToolStripMenuItem.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item2ToolStripMenuItem | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item2ToolStripMenuItem.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item2ToolStripMenuItem.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item2ToolStripMenuItem.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item2ToolStripMenuItem.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item3ToolStripMenuItem | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item3ToolStripMenuItem.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item3ToolStripMenuItem.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item3ToolStripMenuItem.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.item3ToolStripMenuItem.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1.AutoSizeMode | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1.Click | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1.Icon | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1.Primary | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialButton1.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.CheckState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.Checked | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.Cursor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.Enabled | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.MouseLocation | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.Ripple | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox5.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.Cursor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.Enabled | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.MouseLocation | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.Ripple | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckBox6.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.CheckState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.Checked | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.Cursor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.MouseLocation | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.Ripple | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox1.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.CheckState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.Checked | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.MouseLocation | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.Ripple | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox2.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3.Cursor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3.MouseLocation | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3.Ripple | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox3.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox4 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox4.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox4.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox4.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox4.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox4.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox4.MouseLocation | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox4.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox4.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox4.Ripple | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox4.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox4.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialCheckbox4.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialContextMenuStrip1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialContextMenuStrip1.BackColor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialContextMenuStrip1.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialContextMenuStrip1.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialContextMenuStrip1.Items.AddRange | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialContextMenuStrip1.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialContextMenuStrip1.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialContextMenuStrip1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialContextMenuStrip1.ResumeLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialContextMenuStrip1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialContextMenuStrip1.SuspendLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialDivider1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialDivider1.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialDivider1.BackColor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialDivider1.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialDivider1.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialDivider1.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialDivider1.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialDivider1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialDivider1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialDivider1.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialDivider1.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1.AutoSizeMode | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1.Icon | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1.Primary | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton1.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2.AutoSizeMode | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2.Icon | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2.Primary | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton2.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.AutoSizeMode | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.Enabled | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.Icon | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.Primary | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton3.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4.AutoSizeMode | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4.Click | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4.Icon | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4.Primary | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialFlatButton4.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel1.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel1.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel1.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel1.ForeColor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel1.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel1.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel1.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel1.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel2 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel2.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel2.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel2.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel2.ForeColor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel2.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel2.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel2.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel2.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel2.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialLabel2.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.BorderStyle | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.Columns.AddRange | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.Dock | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.FullRowSelect | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.HeaderStyle | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.MouseLocation | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.OwnerDraw | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.View | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialProgressBar1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialProgressBar1.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialProgressBar1.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialProgressBar1.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialProgressBar1.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialProgressBar1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialProgressBar1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialProgressBar1.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialProgressBar1.Value | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1.Cursor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1.MouseLocation | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1.Ripple | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton1.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2.Cursor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2.MouseLocation | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2.Ripple | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton2.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3.Cursor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3.MouseLocation | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3.Ripple | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton3.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.Checked | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.Cursor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.Enabled | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.Font | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.Margin | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.MouseLocation | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.Ripple | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.TabStop | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRadioButton4.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1.AutoSizeMode | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1.Click | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1.Icon | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1.Primary | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton1.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2.AutoSizeMode | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2.Click | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2.Icon | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2.Primary | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialRaisedButton2.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.Hint | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.MaxLength | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.PasswordChar | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.SelectedText | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.SelectionLength | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.SelectionStart | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.TabStop | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField1.UseSystemPasswordChar | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.Hint | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.MaxLength | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.PasswordChar | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.SelectedText | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.SelectionLength | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.SelectionStart | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.TabStop | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField2.UseSystemPasswordChar | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.Hint | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.MaxLength | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.PasswordChar | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.SelectedText | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.SelectionLength | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.SelectionStart | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.TabStop | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialSingleLineTextField3.UseSystemPasswordChar | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabControl1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabControl1.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabControl1.Controls.Add | Mapped | 5
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabControl1.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabControl1.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabControl1.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabControl1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabControl1.ResumeLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabControl1.SelectedIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabControl1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabControl1.SuspendLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabControl1.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabSelector1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabSelector1.Anchor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabSelector1.BaseTabControl | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabSelector1.Depth | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabSelector1.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabSelector1.MouseState | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabSelector1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabSelector1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabSelector1.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.materialTabSelector1.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.subItem1ToolStripMenuItem | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.subItem1ToolStripMenuItem.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.subItem1ToolStripMenuItem.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.subItem1ToolStripMenuItem.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.subItem1ToolStripMenuItem.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.subItem2ToolStripMenuItem | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.subItem2ToolStripMenuItem.AutoSize | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.subItem2ToolStripMenuItem.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.subItem2ToolStripMenuItem.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.subItem2ToolStripMenuItem.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage1.BackColor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage1.Controls.Add | Mapped | 6
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage1.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage1.Padding | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage1.PerformLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage1.ResumeLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage1.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage1.SuspendLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage1.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage1.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage2 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage2.BackColor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage2.Controls.Add | Mapped | 6
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage2.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage2.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage2.Padding | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage2.PerformLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage2.ResumeLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage2.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage2.SuspendLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage2.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage2.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage3 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage3.BackColor | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage3.Controls.Add | Mapped | 4
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage3.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage3.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage3.Padding | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage3.PerformLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage3.ResumeLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage3.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage3.SuspendLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage3.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage3.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage4 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage4.Controls.Add | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage4.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage4.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage4.Padding | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage4.ResumeLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage4.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage4.SuspendLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage4.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage4.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage5 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage5.Controls.Add | Mapped | 4
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage5.Location | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage5.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage5.Padding | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage5.PerformLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage5.ResumeLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage5.Size | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage5.SuspendLayout | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage5.TabIndex | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.tabPage5.Text | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.toolStripSeparator1 | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.toolStripSeparator1.Name | Mapped | 1
+MaterialSkinExample/MainForm.Designer.cs | this.toolStripSeparator1.Size | Mapped | 1
+MaterialSkinExample/MainForm.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | ../MaterialSkin/MaterialSkin.csproj | Mapped | 1
+MaterialSkinExample/MaterialSkinExample.csproj | AssemblyInfo | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | AssemblyVersion | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | Hawkynt.NativeForms | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | Import | Adjusted | 2
+MaterialSkinExample/MaterialSkinExample.csproj | Project | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | Properties/Resources.Designer.cs | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | Properties/Settings.Designer.cs | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | Reference | Adjusted | 4
+MaterialSkinExample/MaterialSkinExample.csproj | TargetFrameworkProfile | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | TargetFrameworkVersion | Adjusted | 1
+MaterialSkinExample/MaterialSkinExample.csproj | app.manifest | Adjusted | 1
+MaterialSkinExample/Program.cs | Application.Run | Adjusted | 1
+MaterialSkinExample/Program.cs | EnableVisualStyles | Adjusted | 1
+MaterialSkinExample/Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
+MaterialSkinExample/Program.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkinExample/Properties/Resources.resx | minus | Adjusted | 1
+MaterialSkinExample/Properties/Resources.resx | plus | Adjusted | 1
+MaterialSkinExample/Properties/Settings.settings | Settings | Adjusted | 1

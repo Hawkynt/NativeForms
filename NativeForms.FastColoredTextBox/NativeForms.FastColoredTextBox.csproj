@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot;PublishTrimmed">
+
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(NativeFormsLibraryTargetFrameworks)</TargetFrameworks>
+    <!-- As in the core: a library is never published itself, and the SDK refuses these for the older frameworks. -->
+    <PublishAot>false</PublishAot>
+    <PublishTrimmed>false</PublishTrimmed>
+    <AssemblyName>Hawkynt.NativeForms.FastColoredTextBox</AssemblyName>
+    <!-- The original's namespace: an app imported from WinForms keeps every name it wrote. -->
+    <RootNamespace>FastColoredTextBoxNS</RootNamespace>
+    <PackageId>Hawkynt.NativeForms.FastColoredTextBox</PackageId>
+    <Version>1.0.0</Version>
+    <Description>FastColoredTextBox for NativeForms: Pavel Torgashov's syntax-highlighting code editor ported onto the toolkit, with the original's types, names and behaviour (ranges, styles, highlighters, folding, bookmarks, hints, macros, autocomplete menu). Referenced by projects the NativeForms designer imports from WinForms when they use the FCTB package.</Description>
+    <PackageTags>ui;winforms;editor;syntax-highlighting;code;textbox;fctb;cross-platform;native;migration;aot;trimming</PackageTags>
+
+    <!-- Ships a .snupkg to nuget.org's symbol server, which needs a real portable PDB; this
+         overrides the repo-wide Release DebugType=none (see Directory.Build.props). -->
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+
+    <!-- The ported sources come from a code base without nullable annotations; annotating the public API
+         would promise more than the original does. -->
+    <Nullable>disable</Nullable>
+
+    <!-- No reflection: a trim or AOT warning fails the build instead of reaching an app. -->
+    <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))">true</IsAotCompatible>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The repository README packed by Directory.Build.targets yields to this package's own, as in every package. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU5118</WarningsNotAsErrors>
+    <!-- No P/Invoke here: without stand-ins of its own for the interop attributes, the tests see the core's only. -->
+    <DefineConstants>$(DefineConstants);NO_NATIVE_CALLS</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+    <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
+    <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false"
+                      GlobalPropertiesToRemove="TargetFramework" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="THIRD-PARTY-NOTICE.*.txt" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Compile-time only: the default interface members for the frameworks before them. -->
+    <ProjectReference Include="..\NativeForms.DownLevel.Generators\NativeForms.DownLevel.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
+                      GlobalPropertiesToRemove="TargetFramework" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+</Project>

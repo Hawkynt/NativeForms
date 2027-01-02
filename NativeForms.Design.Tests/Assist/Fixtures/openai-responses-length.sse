@@ -1,0 +1,12 @@
+event: response.created
+data: {"type":"response.created","sequence_number":0,"response":{"id":"resp_03","object":"response","created_at":1765400010,"model":"gpt-5","parallel_tool_calls":true,"tool_choice":"auto","tools":[],"store":false,"status":"in_progress","output":[]}}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","sequence_number":1,"output_index":0,"item":{"type":"function_call","id":"fc_03","call_id":"call_03","name":"property_set","arguments":"","status":"in_progress"}}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","sequence_number":2,"item_id":"fc_03","output_index":0,"delta":"{\"component\": \"button1\", \"property\": \"Te"}
+
+event: response.incomplete
+data: {"type":"response.incomplete","sequence_number":3,"response":{"id":"resp_03","object":"response","created_at":1765400010,"model":"gpt-5","parallel_tool_calls":true,"tool_choice":"auto","tools":[],"store":false,"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"},"output":[],"usage":{"input_tokens":1500,"input_tokens_details":{"cached_tokens":0},"output_tokens":16,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1516}}}
+

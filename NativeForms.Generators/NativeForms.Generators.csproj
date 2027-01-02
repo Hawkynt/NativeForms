@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot;PublishTrimmed">
+
+  <!-- A Roslyn source generator that turns [GridEditable] models into PopulateGrid(PropertyGrid) methods.
+       It must target netstandard2.0 (the analyzer contract), overriding the repo-wide net10.0 default, and
+       ships as a compile-time analyzer only — no runtime assembly, so nothing reflection-based reaches an
+       app. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <!-- This generator has no package of its own: it travels inside Hawkynt.NativeForms under
+         analyzers/dotnet/cs (see NativeForms.Core.csproj). Without this, the solution-wide
+         `dotnet pack` tries to pack it too and fails with NU5017 — an analyzer contributes no lib/
+         output, and its only PackageReference is PrivateAssets=all, so the package would be empty. -->
+    <IsPackable>false</IsPackable>
+
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsAotCompatible>false</IsAotCompatible>
+    <!-- An app that references this as an analyzer and publishes with -p:PublishAot=true hands that global
+         property to every project it references; a netstandard2.0 analyzer would refuse it (NETSDK1207).
+         It runs inside the compiler, never in the app, so it is never compiled ahead of time. -->
+    <PublishAot>false</PublishAot>
+    <!-- The same for a trimmed publish (-p:PublishTrimmed=true): a netstandard2.0 project refuses it
+         with NETSDK1124, and there is nothing of the analyzer in the app to trim. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

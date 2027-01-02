@@ -1,0 +1,105 @@
+{
+  "$schema": "../../../docs/schemas/winforms-mapping.schema.json",
+  "format": 1,
+  "name": "DockPanelSuite",
+  "description": "DockPanel Suite (MIT; dockpanelsuite/dockpanelsuite) onto the toolkit's DockPanel and DockContent. Names and signatures from the public API only.",
+  "version": 1,
+  "namespaces": ["WeifenLuo.WinFormsUI.Docking"],
+  "packages": { "remove": ["DockPanelSuite", "DockPanelSuite.ThemeVS2003", "DockPanelSuite.ThemeVS2005", "DockPanelSuite.ThemeVS2005Multithreading", "DockPanelSuite.ThemeVS2012", "DockPanelSuite.ThemeVS2013", "DockPanelSuite.ThemeVS2015"] },
+  "types": [
+    {
+      "source": "WeifenLuo.WinFormsUI.Docking.DockPanel",
+      "base": "System.Windows.Forms.Control",
+      "target": "DockPanel",
+      "note": "The toolkit's DockPanel docks, tabs, floats and auto-hides DockContent; it draws the platform theme instead of a Visual Studio theme.",
+      "properties": [
+        { "source": "DockBackColor", "kind": "rename", "target": "BackColor" },
+        { "source": "DocumentTabStripLocation", "kind": "rename", "target": "DocumentTabStripEdge", "conversion": "enum" },
+        { "source": "ShowDocumentIcon", "kind": "drop", "note": "A document tab shows its image when the content has one." },
+        { "source": "Theme", "kind": "drop", "note": "The panel draws the platform theme." },
+        { "source": "DocumentStyle", "kind": "drop", "note": "Documents always dock as tabs inside the panel, as DockingWindow does." },
+        { "source": "AllowEndUserDocking", "kind": "unsupported", "fallback": "conditionalCode", "note": "Set AllowFloat and AllowAutoHide on each DockContent." },
+        { "source": "AllowEndUserNestedDocking", "kind": "unsupported", "fallback": "conditionalCode", "note": "Contents can always dock beside each other." },
+        { "source": "DockLeftPortion", "kind": "unsupported", "fallback": "conditionalCode", "note": "Edge sizes follow the user's dragging and SaveLayout; there is no portion to set." },
+        { "source": "DockRightPortion", "kind": "unsupported", "fallback": "conditionalCode", "note": "Edge sizes follow the user's dragging and SaveLayout; there is no portion to set." },
+        { "source": "DockTopPortion", "kind": "unsupported", "fallback": "conditionalCode", "note": "Edge sizes follow the user's dragging and SaveLayout; there is no portion to set." },
+        { "source": "DockBottomPortion", "kind": "unsupported", "fallback": "conditionalCode", "note": "Edge sizes follow the user's dragging and SaveLayout; there is no portion to set." },
+        { "source": "ShowAutoHideContentOnHover", "kind": "unsupported", "fallback": "conditionalCode", "note": "An auto-hidden content slides out on a click on its tab." },
+        { "source": "DefaultFloatWindowSize", "kind": "unsupported", "fallback": "conditionalCode", "note": "A floating window takes the content's size." },
+        { "source": "ActiveDocument", "kind": "unsupported", "fallback": "conditionalCode", "note": "Read ActiveContent and check its DockState for Document." },
+        { "source": "Documents", "kind": "unsupported", "fallback": "conditionalCode", "note": "Filter Contents by DockState.Document." },
+        { "source": "AutoScroll", "kind": "drop", "note": "The panel lays its contents out to fit." },
+        { "source": "BorderStyle", "kind": "drop", "note": "The panel draws the theme's border." }
+      ],
+      "events": [
+        "ActiveContentChanged",
+        { "source": "ActiveDocumentChanged", "kind": "rename", "target": "ActiveContentChanged", "note": "Raised for tool windows too; check ActiveContent's DockState." },
+        { "source": "ContentRemoved", "kind": "rename", "target": "ContentClosed", "conversion": "eventArgs", "args": "DockContentEventArgs" },
+        { "source": "ContentAdded", "kind": "unsupported", "fallback": "conditionalCode", "note": "Contents are added by code; act where Add is called." },
+        { "source": "ActivePaneChanged", "kind": "unsupported", "fallback": "conditionalCode", "note": "Panes are not exposed; handle ActiveContentChanged." }
+      ],
+      "methods": [
+        { "source": "SaveAsXml", "kind": "translate", "type": "string", "rule": { "call": "global::System.IO.File.WriteAllText({0}, {target}.SaveLayout());" },
+          "note": "The layout is the toolkit's own format; a DockPanel Suite XML file does not load." },
+        { "source": "LoadFromXml", "kind": "unsupported", "fallback": "conditionalCode", "note": "Call LoadLayout with the text SaveLayout wrote and a function from PersistId to content." },
+        { "source": "UpdateDockWindowZOrder", "kind": "drop", "note": "The panel orders its edges itself." }
+      ]
+    },
+    {
+      "source": "WeifenLuo.WinFormsUI.Docking.DockContent",
+      "base": "System.Windows.Forms.Control",
+      "target": "DockContent",
+      "note": "A DockPanel Suite content is a form; the toolkit's DockContent is a panel the DockPanel hosts.",
+      "properties": [
+        { "source": "TabText", "kind": "rename", "target": "Title" },
+        { "source": "Text", "kind": "rename", "target": "Title", "note": "A content's caption is its title; set TabText or Text, not both." },
+        { "source": "ClientSize", "kind": "rename", "target": "Size" },
+        { "source": "CloseButton", "kind": "rename", "target": "AllowClose" },
+        { "source": "CloseButtonVisible", "kind": "rename", "target": "AllowClose" },
+        { "source": "ShowHint", "kind": "rename", "target": "DockState", "conversion": "enum", "note": "The edge of DockLeft, DockTop, DockRight or DockBottom is lost; set DockEdge." },
+        { "source": "DockState", "kind": "convert", "conversion": "enum", "note": "The edge of DockLeft, DockTop, DockRight or DockBottom is lost; set DockEdge." },
+        { "source": "AutoScaleDimensions", "kind": "drop", "note": "The content lays out in logical units; there is no designer scale to restore." },
+        { "source": "AutoScaleMode", "kind": "drop", "note": "The content lays out in logical units; there is no designer scale to restore." },
+        { "source": "DockAreas", "kind": "unsupported", "fallback": "conditionalCode", "note": "Set AllowFloat and AllowAutoHide; every edge stays allowed." },
+        { "source": "HideOnClose", "kind": "unsupported", "fallback": "conditionalCode", "note": "Handle CloseRequested, cancel it and set DockState to Hidden." },
+        { "source": "AllowEndUserDocking", "kind": "unsupported", "fallback": "conditionalCode", "note": "Set AllowFloat and AllowAutoHide." },
+        { "source": "Icon", "kind": "unsupported", "fallback": "conditionalCode", "note": "Put the image in the DockPanel's ImageList and set ImageIndex or ImageKey." },
+        { "source": "ShowIcon", "kind": "drop", "note": "A tab shows its image when the content has one." },
+        { "source": "TabPageContextMenuStrip", "kind": "unsupported", "fallback": "conditionalCode", "note": "Handle MouseUp on the DockPanel and look the tab up with TabAt." },
+        { "source": "ToolTipText", "kind": "unsupported", "fallback": "conditionalCode", "note": "No tab tooltip." },
+        { "source": "IsHidden", "kind": "translate", "type": "bool", "rule": { "set": "{target}.DockState = {value} ? global::Hawkynt.NativeForms.DockState.Hidden : global::Hawkynt.NativeForms.DockState.Docked;", "get": "{target}.DockState == global::Hawkynt.NativeForms.DockState.Hidden" } },
+        { "source": "IsFloat", "kind": "translate", "type": "bool", "rule": { "get": "{target}.DockState == global::Hawkynt.NativeForms.DockState.Floating" }, "note": "Read only here." },
+        { "source": "DockHandler", "kind": "unsupported", "fallback": "conditionalCode", "note": "The DockContent itself has the members the handler had." },
+        { "source": "Pane", "kind": "unsupported", "fallback": "conditionalCode", "note": "Panes are not exposed; use DockBeside and DockAsTab." }
+      ],
+      "events": [
+        "DockStateChanged",
+        { "source": "FormClosing", "kind": "unsupported", "fallback": "conditionalCode", "note": "Handle CloseRequested, which can be cancelled." },
+        { "source": "FormClosed", "kind": "unsupported", "fallback": "conditionalCode", "note": "Handle the DockPanel's ContentClosed." }
+      ],
+      "methods": [
+        "Activate", "Close",
+        { "source": "Show", "kind": "translate", "type": "WeifenLuo.WinFormsUI.Docking.DockPanel", "rule": { "call": "{0}.Add({target});" },
+          "note": "Shows the content as a document; for a tool window call Add with its DockState and DockEdge." },
+        { "source": "Hide", "kind": "translate", "rule": { "call": "{target}.DockState = global::Hawkynt.NativeForms.DockState.Hidden;" } },
+        { "source": "FloatAt", "kind": "unsupported", "fallback": "conditionalCode", "note": "Call Float; the floating window opens where the content last floated." }
+      ]
+    },
+    { "source": "WeifenLuo.WinFormsUI.Docking.DockContentEventArgs", "target": "DockContentEventArgs", "note": "The content is e.Content." },
+    { "source": "WeifenLuo.WinFormsUI.Docking.VS2015BlueTheme", "fallback": "conditionalCode", "note": "Themes have no counterpart; the panel draws the platform theme." },
+    { "source": "WeifenLuo.WinFormsUI.Docking.VS2015LightTheme", "fallback": "conditionalCode", "note": "Themes have no counterpart; the panel draws the platform theme." },
+    { "source": "WeifenLuo.WinFormsUI.Docking.VS2015DarkTheme", "fallback": "conditionalCode", "note": "Themes have no counterpart; the panel draws the platform theme." },
+    { "source": "WeifenLuo.WinFormsUI.Docking.VS2013BlueTheme", "fallback": "conditionalCode", "note": "Themes have no counterpart; the panel draws the platform theme." },
+    { "source": "WeifenLuo.WinFormsUI.Docking.VS2013LightTheme", "fallback": "conditionalCode", "note": "Themes have no counterpart; the panel draws the platform theme." },
+    { "source": "WeifenLuo.WinFormsUI.Docking.VS2013DarkTheme", "fallback": "conditionalCode", "note": "Themes have no counterpart; the panel draws the platform theme." },
+    { "source": "WeifenLuo.WinFormsUI.Docking.VS2012LightTheme", "fallback": "conditionalCode", "note": "Themes have no counterpart; the panel draws the platform theme." },
+    { "source": "WeifenLuo.WinFormsUI.Docking.VS2005Theme", "fallback": "conditionalCode", "note": "Themes have no counterpart; the panel draws the platform theme." },
+    { "source": "WeifenLuo.WinFormsUI.Docking.VS2003Theme", "fallback": "conditionalCode", "note": "Themes have no counterpart; the panel draws the platform theme." }
+  ],
+  "enums": [
+    { "source": "WeifenLuo.WinFormsUI.Docking.DockState", "target": "Hawkynt.NativeForms.DockState",
+      "members": { "Unknown": null, "Float": "Floating", "DockTopAutoHide": "AutoHide", "DockLeftAutoHide": "AutoHide", "DockBottomAutoHide": "AutoHide", "DockRightAutoHide": "AutoHide",
+                   "Document": "Document", "DockTop": "Docked", "DockLeft": "Docked", "DockBottom": "Docked", "DockRight": "Docked", "Hidden": "Hidden" } },
+    { "source": "WeifenLuo.WinFormsUI.Docking.DocumentTabStripLocation", "target": "Hawkynt.NativeForms.TabAlignment", "members": { "Top": "Top", "Bottom": "Bottom" } }
+  ]
+}

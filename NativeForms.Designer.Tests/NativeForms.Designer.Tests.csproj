@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Hawkynt.NativeForms.Designer.Tests</AssemblyName>
+    <RootNamespace>Hawkynt.NativeForms.Designer.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="4.2.2" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="NUnit.Framework" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The import corpus counts the WinForms API its samples call (#435) with the keys docs/winforms-api-coverage.md reads. -->
+    <Compile Include="..\NativeForms.Design.Tests\Import\WinFormsApiUses.cs" Link="WinFormsApiUses.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeForms.Designer\NativeForms.Designer.csproj" />
+    <!-- As a library: the resource editor's rename tests run the accessor generator in an ad-hoc workspace. -->
+    <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj" />
+  </ItemGroup>
+
+</Project>

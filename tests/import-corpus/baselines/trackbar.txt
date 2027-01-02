@@ -1,0 +1,181 @@
+FlashTrackBar.Designer.cs | CS1061 | NeedsAttention | 1
+FlashTrackBar.Designer.cs | Dispose | Adjusted | 1
+FlashTrackBar.Designer.cs | Form.BackColor | Same | 1
+FlashTrackBar.Designer.cs | Form.ForeColor | Same | 1
+FlashTrackBar.Designer.cs | Form.Size | Same | 1
+FlashTrackBar.Designer.cs | Form.Text | Same | 1
+FlashTrackBar.Designer.cs | source | Form | 1
+FlashTrackBar.Designer.cs | this.BackColor | Mapped | 1
+FlashTrackBar.Designer.cs | this.ForeColor | Mapped | 1
+FlashTrackBar.Designer.cs | this.Size | Mapped | 1
+FlashTrackBar.Designer.cs | this.Text | Mapped | 1
+FlashTrackBar.Designer.cs | this.components | Mapped | 1
+FlashTrackBar.cs | Category | Adjusted | 10
+FlashTrackBar.cs | Control | Adjusted | 1
+FlashTrackBar.cs | DefaultValue | Adjusted | 8
+FlashTrackBar.cs | Description | Adjusted | 1
+FlashTrackBar.cs | Editor | NeedsAttention | 2
+FlashTrackBar.cs | FlashTrackBar | Adjusted | 1
+FlashTrackBar.cs | GetStyle | Adjusted | 1
+FlashTrackBar.cs | SetStyle | Adjusted | 2
+FlashTrackBar.cs | System.Drawing.Design | Adjusted | 1
+FlashTrackBar.cs | System.Windows.Forms | Adjusted | 1
+FlashTrackBarDarkenByEditor.cs | CS0234 | NeedsAttention | 2
+FlashTrackBarDarkenByEditor.cs | FlashTrackBarDarkenByEditor | NeedsAttention | 1
+FlashTrackBarDarkenByEditor.cs | System.Drawing.Design | Adjusted | 1
+FlashTrackBarDarkenByEditor.cs | System.Windows.Forms | Adjusted | 1
+FlashTrackBarDarkenByEditor.cs | System.Windows.Forms.Design | Adjusted | 1
+FlashTrackBarValueEditor.cs | CS0234 | NeedsAttention | 2
+FlashTrackBarValueEditor.cs | FlashTrackBarValueEditor | NeedsAttention | 1
+FlashTrackBarValueEditor.cs | System.Drawing.Design | Adjusted | 1
+FlashTrackBarValueEditor.cs | System.Windows.Forms | Adjusted | 1
+FlashTrackBarValueEditor.cs | System.Windows.Forms.Design | Adjusted | 1
+HostApp.Designer.cs | Dispose | Adjusted | 1
+HostApp.Designer.cs | Form.ClientSize | Same | 1
+HostApp.Designer.cs | Form.StartPosition | Convert | 1
+HostApp.Designer.cs | Form.Text | Same | 1
+HostApp.Designer.cs | component | FlashTrackBar | 1
+HostApp.Designer.cs | flashTrackBar1.BackColor | Mapped | 1
+HostApp.Designer.cs | flashTrackBar1.Dock | Mapped | 1
+HostApp.Designer.cs | flashTrackBar1.ForeColor | Mapped | 1
+HostApp.Designer.cs | flashTrackBar1.Size | Mapped | 1
+HostApp.Designer.cs | flashTrackBar1.TabIndex | Mapped | 1
+HostApp.Designer.cs | flashTrackBar1.Text | Mapped | 1
+HostApp.Designer.cs | flashTrackBar1.Value | Mapped | 1
+HostApp.Designer.cs | placeholder | FlashTrackBar | 1
+HostApp.Designer.cs | source | Form | 1
+HostApp.Designer.cs | this.ClientSize | Mapped | 1
+HostApp.Designer.cs | this.Controls.Add | Mapped | 1
+HostApp.Designer.cs | this.StartPosition | Mapped | 1
+HostApp.Designer.cs | this.Text | Mapped | 1
+HostApp.Designer.cs | this.components | Mapped | 1
+HostApp.Designer.cs | this.flashTrackBar1 | Mapped | 1
+HostApp.cs | Application.Run | Adjusted | 1
+HostApp.cs | HostApp | Adjusted | 1
+HostApp.cs | System.Windows.Forms | Adjusted | 1
+Project.csproj | FlashTrackBar.Designer.cs | Adjusted | 1
+Project.csproj | Hawkynt.NativeForms | Adjusted | 1
+Project.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
+Project.csproj | HostApp.Designer.cs | Adjusted | 1
+Project.csproj | Project | Adjusted | 1
+Project.csproj | System.Design | NeedsAttention | 1
+Project.csproj | TargetFramework | Adjusted | 1
+Project.csproj | UseWindowsForms | Adjusted | 1
+Project.csproj | api | System.Drawing.Brush | 2
+Project.csproj | api | System.Drawing.Brush.Dispose() | 7
+Project.csproj | api | System.Drawing.Color | 17
+Project.csproj | api | System.Drawing.Color.Black | 3
+Project.csproj | api | System.Drawing.Color.FromArgb(int, Color) | 1
+Project.csproj | api | System.Drawing.Color.LimeGreen | 2
+Project.csproj | api | System.Drawing.Color.Navy | 1
+Project.csproj | api | System.Drawing.Color.Red | 2
+Project.csproj | api | System.Drawing.Color.White | 4
+Project.csproj | api | System.Drawing.Color.op_Equality(Color, Color) | 2
+Project.csproj | api | System.Drawing.Design.UITypeEditor | 3
+Project.csproj | api | System.Drawing.Design.UITypeEditor.EditValue(ITypeDescriptorContext, IServiceProvider, object) | 1
+Project.csproj | api | System.Drawing.Design.UITypeEditor.GetEditStyle(ITypeDescriptorContext) | 2
+Project.csproj | api | System.Drawing.Design.UITypeEditorEditStyle | 2
+Project.csproj | api | System.Drawing.Design.UITypeEditorEditStyle.DropDown | 1
+Project.csproj | api | System.Drawing.Drawing2D.LinearGradientBrush | 1
+Project.csproj | api | System.Drawing.Drawing2D.LinearGradientBrush..ctor(Point, Point, Color, Color) | 1
+Project.csproj | api | System.Drawing.Graphics | 1
+Project.csproj | api | System.Drawing.Graphics.DrawString(string, Font, Brush, RectangleF) | 1
+Project.csproj | api | System.Drawing.Graphics.FillRectangle(Brush, Rectangle) | 2
+Project.csproj | api | System.Drawing.Graphics.Flush() | 1
+Project.csproj | api | System.Drawing.Graphics.MeasureString(string, Font) | 3
+Project.csproj | api | System.Drawing.Point | 5
+Project.csproj | api | System.Drawing.Point..ctor(int, int) | 4
+Project.csproj | api | System.Drawing.Point.X | 5
+Project.csproj | api | System.Drawing.Point.Y | 2
+Project.csproj | api | System.Drawing.PointF | 2
+Project.csproj | api | System.Drawing.PointF..ctor(float, float) | 2
+Project.csproj | api | System.Drawing.Rectangle | 7
+Project.csproj | api | System.Drawing.Rectangle..ctor(int, int, int, int) | 3
+Project.csproj | api | System.Drawing.Rectangle.Contains(Point) | 1
+Project.csproj | api | System.Drawing.Rectangle.Height | 5
+Project.csproj | api | System.Drawing.Rectangle.Width (set) | 1
+Project.csproj | api | System.Drawing.Rectangle.Width | 10
+Project.csproj | api | System.Drawing.Rectangle.X (set) | 1
+Project.csproj | api | System.Drawing.Rectangle.X | 6
+Project.csproj | api | System.Drawing.Rectangle.Y | 3
+Project.csproj | api | System.Drawing.RectangleF | 6
+Project.csproj | api | System.Drawing.RectangleF..ctor(PointF, SizeF) | 2
+Project.csproj | api | System.Drawing.RectangleF.Height (set) | 1
+Project.csproj | api | System.Drawing.RectangleF.Height | 6
+Project.csproj | api | System.Drawing.RectangleF.Width (set) | 1
+Project.csproj | api | System.Drawing.RectangleF.Width | 6
+Project.csproj | api | System.Drawing.RectangleF.X (set) | 3
+Project.csproj | api | System.Drawing.RectangleF.X | 5
+Project.csproj | api | System.Drawing.RectangleF.Y (set) | 3
+Project.csproj | api | System.Drawing.RectangleF.Y | 5
+Project.csproj | api | System.Drawing.Size | 3
+Project.csproj | api | System.Drawing.Size..ctor(int, int) | 3
+Project.csproj | api | System.Drawing.Size.Width | 1
+Project.csproj | api | System.Drawing.SizeF | 3
+Project.csproj | api | System.Drawing.SizeF.Height | 1
+Project.csproj | api | System.Drawing.SizeF.Width | 1
+Project.csproj | api | System.Drawing.SolidBrush | 3
+Project.csproj | api | System.Drawing.SolidBrush..ctor(Color) | 3
+Project.csproj | api | System.Drawing.TextureBrush | 1
+Project.csproj | api | System.Drawing.TextureBrush..ctor(Image) | 1
+Project.csproj | api | System.Windows.Forms.Application | 1
+Project.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+Project.csproj | api | System.Windows.Forms.Control | 1
+Project.csproj | api | System.Windows.Forms.Control.BackColor (set) | 2
+Project.csproj | api | System.Windows.Forms.Control.BackColor | 3
+Project.csproj | api | System.Windows.Forms.Control.BackgroundImage | 2
+Project.csproj | api | System.Windows.Forms.Control.Capture (set) | 3
+Project.csproj | api | System.Windows.Forms.Control.Capture | 3
+Project.csproj | api | System.Windows.Forms.Control.ClientRectangle | 7
+Project.csproj | api | System.Windows.Forms.Control.ClientSize | 1
+Project.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 1
+Project.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 1
+Project.csproj | api | System.Windows.Forms.Control.Controls then Add | 1
+Project.csproj | api | System.Windows.Forms.Control.Controls | 1
+Project.csproj | api | System.Windows.Forms.Control.CreateGraphics() | 1
+Project.csproj | api | System.Windows.Forms.Control.Dock (set) | 1
+Project.csproj | api | System.Windows.Forms.Control.Dock | 1
+Project.csproj | api | System.Windows.Forms.Control.Font | 4
+Project.csproj | api | System.Windows.Forms.Control.ForeColor (set) | 3
+Project.csproj | api | System.Windows.Forms.Control.ForeColor | 4
+Project.csproj | api | System.Windows.Forms.Control.GetStyle(ControlStyles) | 1
+Project.csproj | api | System.Windows.Forms.Control.Invalidate() | 8
+Project.csproj | api | System.Windows.Forms.Control.Invalidate(Rectangle) | 3
+Project.csproj | api | System.Windows.Forms.Control.OnBackColorChanged(EventArgs) | 2
+Project.csproj | api | System.Windows.Forms.Control.OnBackgroundImageChanged(EventArgs) | 1
+Project.csproj | api | System.Windows.Forms.Control.OnMouseDown(MouseEventArgs) | 2
+Project.csproj | api | System.Windows.Forms.Control.OnMouseMove(MouseEventArgs) | 2
+Project.csproj | api | System.Windows.Forms.Control.OnMouseUp(MouseEventArgs) | 2
+Project.csproj | api | System.Windows.Forms.Control.OnPaint(PaintEventArgs) | 2
+Project.csproj | api | System.Windows.Forms.Control.OnResize(EventArgs) | 2
+Project.csproj | api | System.Windows.Forms.Control.OnTextChanged(EventArgs) | 3
+Project.csproj | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) | 2
+Project.csproj | api | System.Windows.Forms.Control.Size (set) | 2
+Project.csproj | api | System.Windows.Forms.Control.Size | 2
+Project.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 1
+Project.csproj | api | System.Windows.Forms.Control.TabIndex | 1
+Project.csproj | api | System.Windows.Forms.Control.Text (set) | 3
+Project.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+Project.csproj | api | System.Windows.Forms.Control.Text | 4
+Project.csproj | api | System.Windows.Forms.ControlStyles | 3
+Project.csproj | api | System.Windows.Forms.ControlStyles.Opaque | 1
+Project.csproj | api | System.Windows.Forms.ControlStyles.ResizeRedraw | 2
+Project.csproj | api | System.Windows.Forms.Design.IWindowsFormsEditorService | 3
+Project.csproj | api | System.Windows.Forms.Design.IWindowsFormsEditorService.CloseDropDown() | 1
+Project.csproj | api | System.Windows.Forms.Design.IWindowsFormsEditorService.DropDownControl(Control) | 1
+Project.csproj | api | System.Windows.Forms.DockStyle | 1
+Project.csproj | api | System.Windows.Forms.DockStyle.Fill | 1
+Project.csproj | api | System.Windows.Forms.Form | 1
+Project.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+Project.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+Project.csproj | api | System.Windows.Forms.MouseEventArgs | 3
+Project.csproj | api | System.Windows.Forms.MouseEventArgs.X | 2
+Project.csproj | api | System.Windows.Forms.MouseEventArgs.Y | 2
+Project.csproj | api | System.Windows.Forms.PaintEventArgs | 1
+Project.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawString | 1
+Project.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then FillRectangle | 2
+Project.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then Flush | 1
+Project.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then MeasureString | 1
+Project.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics | 5
+Project.csproj | build | Failed | 1
+Project.csproj | forms | 2 | 1

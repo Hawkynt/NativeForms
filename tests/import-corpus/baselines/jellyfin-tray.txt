@@ -1,0 +1,73 @@
+Jellyfin.Windows.Tray.csproj | AnalysisMode | Mapped | 1
+Jellyfin.Windows.Tray.csproj | CodeAnalysisRuleSet | Mapped | 1
+Jellyfin.Windows.Tray.csproj | Hawkynt.NativeForms | Adjusted | 1
+Jellyfin.Windows.Tray.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
+Jellyfin.Windows.Tray.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
+Jellyfin.Windows.Tray.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+Jellyfin.Windows.Tray.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
+Jellyfin.Windows.Tray.csproj | Project | Adjusted | 1
+Jellyfin.Windows.Tray.csproj | Properties/Resources.Designer.cs | Adjusted | 1
+Jellyfin.Windows.Tray.csproj | SerilogAnalyzer | Mapped | 1
+Jellyfin.Windows.Tray.csproj | SmartAnalyzers.MultithreadingAnalyzer | Mapped | 1
+Jellyfin.Windows.Tray.csproj | StyleCop.Analyzers | Mapped | 1
+Jellyfin.Windows.Tray.csproj | TargetFramework | Adjusted | 1
+Jellyfin.Windows.Tray.csproj | TreatWarningsAsErrors | Mapped | 1
+Jellyfin.Windows.Tray.csproj | UseWindowsForms | Adjusted | 1
+Jellyfin.Windows.Tray.csproj | api | System.Drawing.Icon | 3
+Jellyfin.Windows.Tray.csproj | api | System.Drawing.Icon..ctor(Stream) | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.Application | 5
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.Application.ExecutablePath | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.Application.Exit() | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.Application.Run(ApplicationContext) | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ApplicationContext | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ContextMenuStrip | 2
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ContextMenuStrip..ctor() | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.MessageBox | 6
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.MessageBox.Show(string) | 5
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.MessageBox.Show(string, string, MessageBoxButtons, MessageBoxIcon) | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.MessageBoxButtons | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.MessageBoxIcon | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.MessageBoxIcon.Information | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.NotifyIcon | 2
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.NotifyIcon..ctor() | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.NotifyIcon.ContextMenuStrip (set) | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.NotifyIcon.ContextMenuStrip | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.NotifyIcon.DoubleClick | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.NotifyIcon.Icon (set) | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.NotifyIcon.Icon | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.NotifyIcon.Text (set) | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.NotifyIcon.Text | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.NotifyIcon.Visible (set) | 2
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.NotifyIcon.Visible | 2
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.ContextMenuStrip | 10
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStrip.Items then Add | 10
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStrip.Items | 10
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripDropDown.Opening on System.Windows.Forms.ContextMenuStrip | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripDropDown.Opening | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripDropDownMenu.ShowCheckMargin (set) | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripDropDownMenu.ShowCheckMargin on System.Windows.Forms.ContextMenuStrip | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripDropDownMenu.ShowCheckMargin | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripDropDownMenu.ShowImageMargin (set) | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripDropDownMenu.ShowImageMargin on System.Windows.Forms.ContextMenuStrip | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripDropDownMenu.ShowImageMargin | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripItem.Enabled (set) | 3
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripItem.Enabled on System.Windows.Forms.ToolStripMenuItem | 3
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripItem.Enabled | 3
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripItemCollection.Add(ToolStripItem) | 10
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripMenuItem | 12
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripMenuItem..ctor(string, Image, EventHandler) | 6
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripMenuItem.Checked (set) | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripMenuItem.Checked | 1
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripSeparator | 4
+Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripSeparator..ctor() | 4
+Jellyfin.Windows.Tray.csproj | build | Succeeded | 1
+Jellyfin.Windows.Tray.csproj | forms | 0 | 1
+Program.cs | Application.Run | Adjusted | 1
+Program.cs | EnableVisualStyles | Adjusted | 1
+Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
+Program.cs | System.Windows.Forms | Adjusted | 1
+Properties/Resources.resx | JellyfinIcon | Adjusted | 1
+TrayApplicationContext.cs | Icon | Adjusted | 1
+TrayApplicationContext.cs | System.Windows.Forms | Adjusted | 1

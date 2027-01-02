@@ -1,0 +1,123 @@
+{
+  "$schema": "../../../docs/schemas/winforms-mapping.schema.json",
+  "format": 1,
+  "name": "ObjectListView",
+  "description": "ObjectListView (GPL; BrightIdeasSoftware) onto the toolkit's ListView. Names from the public API only; no code from the library.",
+  "version": 1,
+  "namespaces": ["BrightIdeasSoftware"],
+  "packages": {"remove": ["ObjectListView.Official", "ObjectListView.Repack.NET6Plus", "ObjectListView.Repack.Core3", "ObjectListView"]},
+  "types": [
+    {
+      "source": "BrightIdeasSoftware.ObjectListView",
+      "base": "System.Windows.Forms.ListView",
+      "target": "ListView",
+      "note": "The columns, view and selection carry over; the model binding (aspects, SetObjects) does not, so fill the items yourself.",
+      "properties": [
+        "FullRowSelect",
+        "GridLines",
+        "MultiSelect",
+        "HideSelection",
+        "View",
+        "ShowGroups",
+        "CheckBoxes",
+        "LabelEdit",
+        {"source": "AllColumns", "kind": "unsupported", "fallback": "conditionalCode", "note": "Columns are the ListView's Columns; there is no list of hidden columns."},
+        {"source": "EmptyListMsg", "kind": "unsupported", "fallback": "conditionalCode", "note": "No message for an empty list; show a Label over the list."},
+        {"source": "EmptyListMsgFont", "kind": "unsupported", "fallback": "conditionalCode", "note": "No message for an empty list."},
+        {"source": "CellEditActivation", "kind": "unsupported", "fallback": "conditionalCode", "note": "Cells are not edited in place; LabelEdit edits the first column."},
+        {"source": "UseAlternatingBackColors", "kind": "unsupported", "fallback": "conditionalCode", "note": "Rows draw in the theme's colours."},
+        {"source": "AlternateRowBackColor", "kind": "unsupported", "fallback": "conditionalCode", "note": "Rows draw in the theme's colours."},
+        {"source": "ShowImagesOnSubItems", "kind": "unsupported", "fallback": "conditionalCode", "note": "Sub-items show no images."},
+        {"source": "UseFiltering", "kind": "unsupported", "fallback": "conditionalCode", "note": "Filter the items you add."},
+        {"source": "ModelFilter", "kind": "unsupported", "fallback": "conditionalCode", "note": "Filter the items you add."},
+        {"source": "SelectedObject", "kind": "unsupported", "fallback": "conditionalCode", "note": "ObjectListView binds rows to model objects; the toolkit's ListView shows ListViewItems, so build the items from the objects."},
+        {"source": "SelectedObjects", "kind": "unsupported", "fallback": "conditionalCode", "note": "ObjectListView binds rows to model objects; the toolkit's ListView shows ListViewItems, so build the items from the objects."},
+        {"source": "Objects", "kind": "unsupported", "fallback": "conditionalCode", "note": "ObjectListView binds rows to model objects; the toolkit's ListView shows ListViewItems, so build the items from the objects."},
+        {"source": "OwnerDraw", "kind": "drop", "note": "ObjectListView's renderers have no counterpart; the list draws itself."},
+        {"source": "UseCompatibleStateImageBehavior", "kind": "drop", "note": "The toolkit's list has one state image behaviour."},
+        {"source": "UseHotItem", "kind": "drop", "note": "The list highlights the row under the pointer in the theme's colours."},
+        {"source": "HotItemStyle", "kind": "drop", "note": "The list highlights in the theme's colours."},
+        {"source": "UseCellFormatEvents", "kind": "drop", "note": "Format events have no counterpart."},
+        {"source": "SelectColumnsOnRightClickMode", "kind": "drop", "note": "The header menu has no column chooser."},
+        {"source": "ShowCommandMenuOnRightClick", "kind": "drop", "note": "The header menu has no column chooser."},
+        {"source": "IsSimpleDragSource", "kind": "drop", "note": "Drag starts from ItemDrag."},
+        {"source": "IsSimpleDropSink", "kind": "drop", "note": "Handle DragDrop."}
+      ],
+      "events": [
+        {"source": "SelectionChanged", "kind": "rename", "target": "SelectedIndexChanged", "note": "Raised for each change of the selection, not once after a batch of them."},
+        "SelectedIndexChanged",
+        "ItemActivate",
+        "ColumnClick",
+        {"source": "FormatRow", "kind": "unsupported", "fallback": "conditionalCode", "note": "Set the item's colours where it is added."},
+        {"source": "FormatCell", "kind": "unsupported", "fallback": "conditionalCode", "note": "Set the sub-item's colours where it is added."},
+        {"source": "CellEditStarting", "kind": "unsupported", "fallback": "conditionalCode", "note": "Cells are not edited in place."},
+        {"source": "CellEditFinishing", "kind": "unsupported", "fallback": "conditionalCode", "note": "Cells are not edited in place."},
+        {"source": "CellEditFinished", "kind": "unsupported", "fallback": "conditionalCode", "note": "Cells are not edited in place."},
+        {"source": "CellClick", "kind": "unsupported", "fallback": "conditionalCode", "note": "Handle MouseClick and find the cell with HitTest."},
+        {"source": "CellRightClick", "kind": "unsupported", "fallback": "conditionalCode", "note": "Handle MouseClick and find the cell with HitTest."},
+        {"source": "CellToolTipShowing", "kind": "unsupported", "fallback": "conditionalCode", "note": "Set ToolTipText on the item."},
+        {"source": "ModelCanDrop", "kind": "unsupported", "fallback": "conditionalCode", "note": "Handle DragOver."},
+        {"source": "ModelDropped", "kind": "unsupported", "fallback": "conditionalCode", "note": "Handle DragDrop."}
+      ],
+      "methods": [
+        {"source": "SetObjects", "kind": "unsupported", "fallback": "conditionalCode", "note": "ObjectListView binds rows to model objects; the toolkit's ListView shows ListViewItems, so build the items from the objects."},
+        {"source": "AddObjects", "kind": "unsupported", "fallback": "conditionalCode", "note": "ObjectListView binds rows to model objects; the toolkit's ListView shows ListViewItems, so build the items from the objects."},
+        {"source": "AddObject", "kind": "unsupported", "fallback": "conditionalCode", "note": "ObjectListView binds rows to model objects; the toolkit's ListView shows ListViewItems, so build the items from the objects."},
+        {"source": "RemoveObject", "kind": "unsupported", "fallback": "conditionalCode", "note": "ObjectListView binds rows to model objects; the toolkit's ListView shows ListViewItems, so build the items from the objects."},
+        {"source": "RemoveObjects", "kind": "unsupported", "fallback": "conditionalCode", "note": "ObjectListView binds rows to model objects; the toolkit's ListView shows ListViewItems, so build the items from the objects."},
+        {"source": "RefreshObject", "kind": "unsupported", "fallback": "conditionalCode", "note": "ObjectListView binds rows to model objects; the toolkit's ListView shows ListViewItems, so build the items from the objects."},
+        {"source": "RefreshObjects", "kind": "unsupported", "fallback": "conditionalCode", "note": "ObjectListView binds rows to model objects; the toolkit's ListView shows ListViewItems, so build the items from the objects."},
+        {"source": "ClearObjects", "kind": "unsupported", "fallback": "conditionalCode", "note": "ObjectListView binds rows to model objects; the toolkit's ListView shows ListViewItems, so build the items from the objects."},
+        {"source": "BuildList", "kind": "unsupported", "fallback": "conditionalCode", "note": "ObjectListView binds rows to model objects; the toolkit's ListView shows ListViewItems, so build the items from the objects."},
+        {"source": "AutoResizeColumns", "kind": "unsupported", "fallback": "conditionalCode", "note": "Set each column's Width."},
+        {"source": "ISupportInitialize.BeginInit", "kind": "drop", "note": "NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket."},
+        {"source": "ISupportInitialize.EndInit", "kind": "drop", "note": "NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket."}
+      ]
+    },
+    {
+      "source": "BrightIdeasSoftware.FastObjectListView",
+      "base": "BrightIdeasSoftware.ObjectListView",
+      "target": "ListView",
+      "note": "A virtual ObjectListView; the toolkit's ListView takes the items, or VirtualMode for many."
+    },
+    {
+      "source": "BrightIdeasSoftware.DataListView",
+      "base": "BrightIdeasSoftware.ObjectListView",
+      "target": "ListView",
+      "note": "A data-bound ObjectListView; the toolkit's ListView has no data source, so fill the items from the data.",
+      "properties": [
+        {"source": "DataSource", "kind": "unsupported", "fallback": "conditionalCode", "note": "No data source; add an item per row."},
+        {"source": "DataMember", "kind": "unsupported", "fallback": "conditionalCode", "note": "No data source; add an item per row."},
+        {"source": "AutoGenerateColumns", "kind": "unsupported", "fallback": "conditionalCode", "note": "Add the columns in the designer."}
+      ]
+    },
+    {
+      "source": "BrightIdeasSoftware.TreeListView",
+      "base": "System.Windows.Forms.Control",
+      "fallback": "placeholder",
+      "note": "The toolkit's TreeListView takes TreeListViewColumns and nodes, not model objects through CanExpandGetter and ChildrenGetter; rebuild the tree on it."
+    },
+    {
+      "source": "BrightIdeasSoftware.OLVColumn",
+      "base": "System.Windows.Forms.ColumnHeader",
+      "target": "ColumnHeader",
+      "note": "The header carries over; the aspect that filled the cells does not.",
+      "properties": [
+        {"source": "AspectName", "kind": "unsupported", "fallback": "conditionalCode", "note": "The cell text comes from the sub-items; set them where the item is added."},
+        {"source": "AspectToStringFormat", "kind": "unsupported", "fallback": "conditionalCode", "note": "Format the sub-item's text where the item is added."},
+        {"source": "ImageAspectName", "kind": "unsupported", "fallback": "conditionalCode", "note": "Sub-items show no images."},
+        {"source": "IsEditable", "kind": "unsupported", "fallback": "conditionalCode", "note": "Cells are not edited in place."},
+        {"source": "FillsFreeSpace", "kind": "unsupported", "fallback": "conditionalCode", "note": "Set the column's Width, or -2 to fill to the header's width."},
+        {"source": "FreeSpaceProportion", "kind": "unsupported", "fallback": "conditionalCode", "note": "Set the column's Width."},
+        {"source": "MinimumWidth", "kind": "unsupported", "fallback": "conditionalCode", "note": "No minimum; the user can make the column narrow."},
+        {"source": "MaximumWidth", "kind": "unsupported", "fallback": "conditionalCode", "note": "No maximum; the user can make the column wide."},
+        {"source": "IsVisible", "kind": "unsupported", "fallback": "conditionalCode", "note": "Remove the column from Columns to hide it."},
+        {"source": "CheckBoxes", "kind": "unsupported", "fallback": "conditionalCode", "note": "Only the first column shows check boxes, through the list's CheckBoxes."},
+        {"source": "Groupable", "kind": "drop", "note": "Groups are the ListView's; a column is not asked."},
+        {"source": "Sortable", "kind": "drop", "note": "Handle ColumnClick to sort."},
+        {"source": "Searchable", "kind": "drop", "note": "The list has no typing search."},
+        {"source": "UseInitialLetterForGroup", "kind": "drop", "note": "Groups are the ListView's."}
+      ]
+    }
+  ]
+}

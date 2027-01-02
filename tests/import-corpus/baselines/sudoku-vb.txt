@@ -1,0 +1,376 @@
+Program.cs | Application.Run | Adjusted | 1
+Program.cs | EnableVisualStyles | Adjusted | 1
+Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
+Program.cs | System.Windows.Forms | Adjusted | 1
+gui/Form1.Designer.cs | Button.Click | Same | 2
+gui/Form1.Designer.cs | Button.Location | Same | 2
+gui/Form1.Designer.cs | Button.Margin | Same | 2
+gui/Form1.Designer.cs | Button.Name | Same | 2
+gui/Form1.Designer.cs | Button.Size | Same | 2
+gui/Form1.Designer.cs | Button.TabIndex | Same | 2
+gui/Form1.Designer.cs | Button.Text | Same | 2
+gui/Form1.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
+gui/Form1.Designer.cs | ColumnHeadersVisible | Adjusted | 1
+gui/Form1.Designer.cs | Columns.AddRange | Adjusted | 1
+gui/Form1.Designer.cs | ComboBox.DropDownStyle | Convert | 1
+gui/Form1.Designer.cs | ComboBox.FormattingEnabled | Same | 1
+gui/Form1.Designer.cs | ComboBox.Location | Same | 1
+gui/Form1.Designer.cs | ComboBox.Margin | Same | 1
+gui/Form1.Designer.cs | ComboBox.Name | Same | 1
+gui/Form1.Designer.cs | ComboBox.SelectedIndexChanged | Same | 1
+gui/Form1.Designer.cs | ComboBox.Size | Same | 1
+gui/Form1.Designer.cs | ComboBox.TabIndex | Same | 1
+gui/Form1.Designer.cs | DataGridView.AllowUserToAddRows | Same | 1
+gui/Form1.Designer.cs | DataGridView.AllowUserToDeleteRows | Same | 1
+gui/Form1.Designer.cs | DataGridView.AllowUserToOrderColumns | Same | 1
+gui/Form1.Designer.cs | DataGridView.AllowUserToResizeColumns | Same | 1
+gui/Form1.Designer.cs | DataGridView.AllowUserToResizeRows | Same | 1
+gui/Form1.Designer.cs | DataGridView.Location | Same | 1
+gui/Form1.Designer.cs | DataGridView.Margin | Same | 1
+gui/Form1.Designer.cs | DataGridView.MultiSelect | Same | 1
+gui/Form1.Designer.cs | DataGridView.Name | Same | 1
+gui/Form1.Designer.cs | DataGridView.Paint | Same | 1
+gui/Form1.Designer.cs | DataGridView.ScrollBars | Convert | 1
+gui/Form1.Designer.cs | DataGridView.Size | Same | 1
+gui/Form1.Designer.cs | DataGridView.TabIndex | Same | 1
+gui/Form1.Designer.cs | DataGridView1.BeginInit | Adjusted | 1
+gui/Form1.Designer.cs | DataGridView1.EndInit | Adjusted | 1
+gui/Form1.Designer.cs | DataGridViewColumn.HeaderText | Same | 9
+gui/Form1.Designer.cs | DataGridViewColumn.Name | Same | 9
+gui/Form1.Designer.cs | DataGridViewColumn.Width | Same | 9
+gui/Form1.Designer.cs | Dispose(bool) | Adjusted | 1
+gui/Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
+gui/Form1.Designer.cs | Form.AutoScaleMode | Convert | 1
+gui/Form1.Designer.cs | Form.ClientSize | Same | 1
+gui/Form1.Designer.cs | Form.FormBorderStyle | Convert | 1
+gui/Form1.Designer.cs | Form.Load | Same | 1
+gui/Form1.Designer.cs | Form.Margin | Same | 1
+gui/Form1.Designer.cs | Form.MaximizeBox | Same | 1
+gui/Form1.Designer.cs | Form.Name | Same | 1
+gui/Form1.Designer.cs | Form.StartPosition | Convert | 1
+gui/Form1.Designer.cs | Form.Text | Same | 1
+gui/Form1.Designer.cs | Label.AutoSize | Same | 1
+gui/Form1.Designer.cs | Label.Location | Same | 1
+gui/Form1.Designer.cs | Label.Margin | Same | 1
+gui/Form1.Designer.cs | Label.Name | Same | 1
+gui/Form1.Designer.cs | Label.Size | Same | 1
+gui/Form1.Designer.cs | Label.TabIndex | Same | 1
+gui/Form1.Designer.cs | Label.Text | Same | 1
+gui/Form1.Designer.cs | RowHeadersVisible | Adjusted | 1
+gui/Form1.Designer.cs | System.Windows.Forms | Adjusted | 1
+gui/Form1.Designer.cs | btnNew.UseVisualStyleBackColor | Adjusted | 1
+gui/Form1.Designer.cs | btnSolution.UseVisualStyleBackColor | Adjusted | 1
+gui/Form1.Designer.cs | component | Button | 2
+gui/Form1.Designer.cs | component | ComboBox | 1
+gui/Form1.Designer.cs | component | DataGridView | 1
+gui/Form1.Designer.cs | component | DataGridViewColumn | 9
+gui/Form1.Designer.cs | component | Label | 1
+gui/Form1.Designer.cs | source | Form | 1
+gui/Form1.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+gui/Form1.Designer.cs | this.AutoScaleMode | Mapped | 1
+gui/Form1.Designer.cs | this.ClientSize | Mapped | 1
+gui/Form1.Designer.cs | this.Column1 | Adjusted | 1
+gui/Form1.Designer.cs | this.Column1.HeaderText | Mapped | 1
+gui/Form1.Designer.cs | this.Column1.Name | Mapped | 1
+gui/Form1.Designer.cs | this.Column1.Width | Mapped | 1
+gui/Form1.Designer.cs | this.Column2 | Adjusted | 1
+gui/Form1.Designer.cs | this.Column2.HeaderText | Mapped | 1
+gui/Form1.Designer.cs | this.Column2.Name | Mapped | 1
+gui/Form1.Designer.cs | this.Column2.Width | Mapped | 1
+gui/Form1.Designer.cs | this.Column3 | Adjusted | 1
+gui/Form1.Designer.cs | this.Column3.HeaderText | Mapped | 1
+gui/Form1.Designer.cs | this.Column3.Name | Mapped | 1
+gui/Form1.Designer.cs | this.Column3.Width | Mapped | 1
+gui/Form1.Designer.cs | this.Column4 | Adjusted | 1
+gui/Form1.Designer.cs | this.Column4.HeaderText | Mapped | 1
+gui/Form1.Designer.cs | this.Column4.Name | Mapped | 1
+gui/Form1.Designer.cs | this.Column4.Width | Mapped | 1
+gui/Form1.Designer.cs | this.Column5 | Adjusted | 1
+gui/Form1.Designer.cs | this.Column5.HeaderText | Mapped | 1
+gui/Form1.Designer.cs | this.Column5.Name | Mapped | 1
+gui/Form1.Designer.cs | this.Column5.Width | Mapped | 1
+gui/Form1.Designer.cs | this.Column6 | Adjusted | 1
+gui/Form1.Designer.cs | this.Column6.HeaderText | Mapped | 1
+gui/Form1.Designer.cs | this.Column6.Name | Mapped | 1
+gui/Form1.Designer.cs | this.Column6.Width | Mapped | 1
+gui/Form1.Designer.cs | this.Column7 | Adjusted | 1
+gui/Form1.Designer.cs | this.Column7.HeaderText | Mapped | 1
+gui/Form1.Designer.cs | this.Column7.Name | Mapped | 1
+gui/Form1.Designer.cs | this.Column7.Width | Mapped | 1
+gui/Form1.Designer.cs | this.Column8 | Adjusted | 1
+gui/Form1.Designer.cs | this.Column8.HeaderText | Mapped | 1
+gui/Form1.Designer.cs | this.Column8.Name | Mapped | 1
+gui/Form1.Designer.cs | this.Column8.Width | Mapped | 1
+gui/Form1.Designer.cs | this.Column9 | Adjusted | 1
+gui/Form1.Designer.cs | this.Column9.HeaderText | Mapped | 1
+gui/Form1.Designer.cs | this.Column9.Name | Mapped | 1
+gui/Form1.Designer.cs | this.Column9.Width | Mapped | 1
+gui/Form1.Designer.cs | this.ComboBox1 | Mapped | 1
+gui/Form1.Designer.cs | this.ComboBox1.DropDownStyle | Mapped | 1
+gui/Form1.Designer.cs | this.ComboBox1.FormattingEnabled | Mapped | 1
+gui/Form1.Designer.cs | this.ComboBox1.Items.AddRange | Mapped | 1
+gui/Form1.Designer.cs | this.ComboBox1.Location | Mapped | 1
+gui/Form1.Designer.cs | this.ComboBox1.Margin | Mapped | 1
+gui/Form1.Designer.cs | this.ComboBox1.Name | Mapped | 1
+gui/Form1.Designer.cs | this.ComboBox1.SelectedIndexChanged | Mapped | 1
+gui/Form1.Designer.cs | this.ComboBox1.Size | Mapped | 1
+gui/Form1.Designer.cs | this.ComboBox1.TabIndex | Mapped | 1
+gui/Form1.Designer.cs | this.Controls.Add | Mapped | 5
+gui/Form1.Designer.cs | this.DataGridView1 | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.AllowUserToAddRows | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.AllowUserToDeleteRows | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.AllowUserToOrderColumns | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.AllowUserToResizeColumns | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.AllowUserToResizeRows | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.ColumnHeadersHeightSizeMode | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.ColumnHeadersVisible | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.Location | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.Margin | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.MultiSelect | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.Name | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.Paint | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.RowHeadersVisible | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.ScrollBars | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.Size | Mapped | 1
+gui/Form1.Designer.cs | this.DataGridView1.TabIndex | Mapped | 1
+gui/Form1.Designer.cs | this.FormBorderStyle | Mapped | 1
+gui/Form1.Designer.cs | this.Label1 | Mapped | 1
+gui/Form1.Designer.cs | this.Label1.AutoSize | Mapped | 1
+gui/Form1.Designer.cs | this.Label1.Location | Mapped | 1
+gui/Form1.Designer.cs | this.Label1.Margin | Mapped | 1
+gui/Form1.Designer.cs | this.Label1.Name | Mapped | 1
+gui/Form1.Designer.cs | this.Label1.Size | Mapped | 1
+gui/Form1.Designer.cs | this.Label1.TabIndex | Mapped | 1
+gui/Form1.Designer.cs | this.Label1.Text | Mapped | 1
+gui/Form1.Designer.cs | this.Load | Mapped | 1
+gui/Form1.Designer.cs | this.Margin | Mapped | 1
+gui/Form1.Designer.cs | this.MaximizeBox | Mapped | 1
+gui/Form1.Designer.cs | this.Name | Mapped | 1
+gui/Form1.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
+gui/Form1.Designer.cs | this.PerformLayout | Mapped | 1
+gui/Form1.Designer.cs | this.ResumeLayout | Mapped | 1
+gui/Form1.Designer.cs | this.SetIcon | Mapped | 1
+gui/Form1.Designer.cs | this.StartPosition | Mapped | 1
+gui/Form1.Designer.cs | this.SuspendLayout | Mapped | 1
+gui/Form1.Designer.cs | this.Text | Mapped | 1
+gui/Form1.Designer.cs | this.btnNew | Mapped | 1
+gui/Form1.Designer.cs | this.btnNew.Click | Mapped | 1
+gui/Form1.Designer.cs | this.btnNew.Location | Mapped | 1
+gui/Form1.Designer.cs | this.btnNew.Margin | Mapped | 1
+gui/Form1.Designer.cs | this.btnNew.Name | Mapped | 1
+gui/Form1.Designer.cs | this.btnNew.Size | Mapped | 1
+gui/Form1.Designer.cs | this.btnNew.TabIndex | Mapped | 1
+gui/Form1.Designer.cs | this.btnNew.Text | Mapped | 1
+gui/Form1.Designer.cs | this.btnSolution | Mapped | 1
+gui/Form1.Designer.cs | this.btnSolution.Click | Mapped | 1
+gui/Form1.Designer.cs | this.btnSolution.Location | Mapped | 1
+gui/Form1.Designer.cs | this.btnSolution.Margin | Mapped | 1
+gui/Form1.Designer.cs | this.btnSolution.Name | Mapped | 1
+gui/Form1.Designer.cs | this.btnSolution.Size | Mapped | 1
+gui/Form1.Designer.cs | this.btnSolution.TabIndex | Mapped | 1
+gui/Form1.Designer.cs | this.btnSolution.Text | Mapped | 1
+gui/Form1.cs | DataGridView1.Rows[y].Cells[x].Style.ForeColor | Adjusted | 4
+gui/Form1.cs | System.Windows.Forms | Adjusted | 1
+gui/Form1.resx | $this.Icon | Adjusted | 1
+gui/Form1.vb | ComboBox1.SelectedIndexChanged | Adjusted | 1
+gui/Form1.vb | DataGridView1.Paint | Adjusted | 1
+gui/Form1.vb | Form1() | Adjusted | 1
+gui/Form1.vb | Game | Adjusted | 1
+gui/Form1.vb | Game.ShowClues | Adjusted | 1
+gui/Form1.vb | Game.ShowSolution | Adjusted | 1
+gui/Form1.vb | MyBase.Load | Adjusted | 1
+gui/Form1.vb | btnNew.Click | Adjusted | 1
+gui/Form1.vb | btnSolution.Click | Adjusted | 1
+sudoku.csproj | Form1.Designer.cs | Adjusted | 1
+sudoku.csproj | Form1.resx | Adjusted | 1
+sudoku.csproj | Hawkynt.NativeForms | Adjusted | 1
+sudoku.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
+sudoku.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
+sudoku.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+sudoku.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
+sudoku.csproj | Project | Adjusted | 1
+sudoku.csproj | TargetFramework | Adjusted | 1
+sudoku.csproj | UseWindowsForms | Adjusted | 1
+sudoku.csproj | api | System.Drawing.Color | 9
+sudoku.csproj | api | System.Drawing.Color.Black | 6
+sudoku.csproj | api | System.Drawing.Color.Blue | 2
+sudoku.csproj | api | System.Drawing.Color.Red | 1
+sudoku.csproj | api | System.Drawing.Color.op_Equality(Color, Color) | 1
+sudoku.csproj | api | System.Drawing.Graphics.DrawLine(Pen, int, int, int, int) | 4
+sudoku.csproj | api | System.Drawing.Icon | 1
+sudoku.csproj | api | System.Drawing.Pen | 4
+sudoku.csproj | api | System.Drawing.Pen..ctor(Color, float) | 4
+sudoku.csproj | api | System.Drawing.Point | 5
+sudoku.csproj | api | System.Drawing.Point..ctor(int, int) | 5
+sudoku.csproj | api | System.Drawing.Size | 6
+sudoku.csproj | api | System.Drawing.Size..ctor(int, int) | 6
+sudoku.csproj | api | System.Drawing.SizeF | 1
+sudoku.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+sudoku.csproj | api | System.Windows.Forms.Application | 3
+sudoku.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+sudoku.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+sudoku.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+sudoku.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+sudoku.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+sudoku.csproj | api | System.Windows.Forms.Button | 4
+sudoku.csproj | api | System.Windows.Forms.Button..ctor() | 2
+sudoku.csproj | api | System.Windows.Forms.Button.PerformClick() | 2
+sudoku.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 2
+sudoku.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 2
+sudoku.csproj | api | System.Windows.Forms.ComboBox | 2
+sudoku.csproj | api | System.Windows.Forms.ComboBox..ctor() | 1
+sudoku.csproj | api | System.Windows.Forms.ComboBox.Items then AddRange | 1
+sudoku.csproj | api | System.Windows.Forms.ComboBox.Items | 1
+sudoku.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.AddRange(params object[]) | 1
+sudoku.csproj | api | System.Windows.Forms.ComboBox.SelectedIndexChanged | 1
+sudoku.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+sudoku.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+sudoku.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+sudoku.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+sudoku.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.AutoSize | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.Click | 2
+sudoku.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Controls then Add | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Controls | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Location (set) | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ComboBox | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.DataGridView | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Location | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Margin (set) | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.ComboBox | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.DataGridView | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Margin | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Name (set) | 6
+sudoku.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ComboBox | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.DataGridView | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Name | 6
+sudoku.csproj | api | System.Windows.Forms.Control.Paint on System.Windows.Forms.DataGridView | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Paint | 1
+sudoku.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.Control.PerformLayout() | 1
+sudoku.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Size (set) | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ComboBox | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.DataGridView | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Size | 5
+sudoku.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 1
+sudoku.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 5
+sudoku.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ComboBox | 1
+sudoku.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.DataGridView | 1
+sudoku.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.TabIndex | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Text (set) | 4
+sudoku.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Text | 4
+sudoku.csproj | api | System.Windows.Forms.DataGridView | 2
+sudoku.csproj | api | System.Windows.Forms.DataGridView..ctor() | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToAddRows (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToAddRows | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToDeleteRows (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToDeleteRows | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToOrderColumns (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToOrderColumns | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToResizeColumns (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToResizeColumns | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToResizeRows (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToResizeRows | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersHeightSizeMode (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersHeightSizeMode | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersVisible (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersVisible | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.Columns then AddRange | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.Columns | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.MultiSelect (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.MultiSelect | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.RowHeadersVisible (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.RowHeadersVisible | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.Rows then Add | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.Rows | 14
+sudoku.csproj | api | System.Windows.Forms.DataGridView.ScrollBars (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.ScrollBars | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCell.ReadOnly (set) | 2
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCell.ReadOnly | 2
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCell.Style | 5
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCell.Value (set) | 4
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCell.Value then ToString | 2
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCell.Value | 6
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCellCollection.this[int] | 13
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCellStyle.ForeColor (set) | 4
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCellStyle.ForeColor | 5
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText (set) | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText on System.Windows.Forms.DataGridViewTextBoxColumn | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.Name (set) | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.Name on System.Windows.Forms.DataGridViewTextBoxColumn | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.Name | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.Width (set) | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.Width on System.Windows.Forms.DataGridViewTextBoxColumn | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.Width | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumnCollection.AddRange(params DataGridViewColumn[]) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridViewRow.Cells | 13
+sudoku.csproj | api | System.Windows.Forms.DataGridViewRowCollection.Add(int) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridViewRowCollection.this[int] | 13
+sudoku.csproj | api | System.Windows.Forms.DataGridViewTextBoxColumn | 18
+sudoku.csproj | api | System.Windows.Forms.DataGridViewTextBoxColumn..ctor() | 9
+sudoku.csproj | api | System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+sudoku.csproj | api | System.Windows.Forms.Form.FormBorderStyle (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Form.FormBorderStyle | 1
+sudoku.csproj | api | System.Windows.Forms.Form.Icon (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Form.Icon | 1
+sudoku.csproj | api | System.Windows.Forms.Form.Load | 1
+sudoku.csproj | api | System.Windows.Forms.Form.Margin (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Form.Margin | 1
+sudoku.csproj | api | System.Windows.Forms.Form.MaximizeBox (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Form.MaximizeBox | 1
+sudoku.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Form.StartPosition | 1
+sudoku.csproj | api | System.Windows.Forms.FormBorderStyle | 1
+sudoku.csproj | api | System.Windows.Forms.FormBorderStyle.FixedSingle | 1
+sudoku.csproj | api | System.Windows.Forms.FormStartPosition | 1
+sudoku.csproj | api | System.Windows.Forms.FormStartPosition.CenterScreen | 1
+sudoku.csproj | api | System.Windows.Forms.Label | 2
+sudoku.csproj | api | System.Windows.Forms.Label..ctor() | 1
+sudoku.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled (set) | 1
+sudoku.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled on System.Windows.Forms.ComboBox | 1
+sudoku.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled | 1
+sudoku.csproj | api | System.Windows.Forms.ListControl.SelectedIndex (set) | 1
+sudoku.csproj | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.ComboBox | 2
+sudoku.csproj | api | System.Windows.Forms.ListControl.SelectedIndex | 2
+sudoku.csproj | api | System.Windows.Forms.Padding | 6
+sudoku.csproj | api | System.Windows.Forms.Padding..ctor(int, int, int, int) | 6
+sudoku.csproj | api | System.Windows.Forms.PaintEventArgs | 1
+sudoku.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawLine | 4
+sudoku.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics | 4
+sudoku.csproj | api | System.Windows.Forms.ScrollBars | 1
+sudoku.csproj | api | System.Windows.Forms.ScrollBars.None | 1
+sudoku.csproj | build | Succeeded | 1
+sudoku.csproj | forms | 1 | 1
+sudoku.vbproj | CheckForOverflowUnderflow | Adjusted | 1
+sudoku.vbproj | Project | Adjusted | 1
+sudoku.vbproj | StartupObject | Adjusted | 1

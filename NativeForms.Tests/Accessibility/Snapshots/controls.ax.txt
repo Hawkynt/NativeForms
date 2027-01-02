@@ -1,0 +1,98 @@
+## Button
+AXWindow "a11y Button"
+  AXButton "OK"
+  AXStaticText "a11y Button"
+
+## Button disabled
+AXWindow "a11y Button disabled"
+  AXButton "Disabled" [disabled]
+  AXStaticText "a11y Button disabled"
+
+## CheckBox native
+AXWindow "a11y CheckBox native"
+  AXCheckBox "Native check"
+  AXStaticText "a11y CheckBox native"
+
+## CheckBox painted checked
+AXWindow "a11y CheckBox painted checked"
+  AXCheckBox "Remember me" [checked]
+  AXStaticText "a11y CheckBox painted checked"
+
+## ComboBox
+AXWindow "a11y ComboBox"
+  AXPopUpButton "Size" [value Medium]
+  AXStaticText "a11y ComboBox"
+
+## DataGridView 3x3
+AXWindow "a11y DataGridView 3x3"
+  AXTable "Grid"
+  AXStaticText "a11y DataGridView 3x3"
+
+## GroupBox
+AXWindow "a11y GroupBox"
+  AXGroup "Group"
+    AXGroup
+      AXStaticText "Group"
+    AXButton "Inside"
+  AXStaticText "a11y GroupBox"
+
+## Label
+AXWindow "a11y Label"
+  AXStaticText "Caption"
+  AXStaticText "a11y Label"
+
+## LinkLabel
+AXWindow "a11y LinkLabel"
+  AXLink "Project page"
+    AXLink "Project page"
+  AXStaticText "a11y LinkLabel"
+
+## ListBox
+AXWindow "a11y ListBox"
+  AXList "Colours"
+    AXTable
+      AXRow [selected]
+        AXTextField
+      AXRow
+        AXTextField
+      AXRow
+        AXTextField
+      AXColumn
+  AXStaticText "a11y ListBox"
+
+## ListView
+AXWindow "a11y ListView"
+  AXList "Files"
+  AXStaticText "a11y ListView"
+
+## ProgressBar
+AXWindow "a11y ProgressBar"
+  AXProgressIndicator "Progress"
+  AXStaticText "a11y ProgressBar"
+
+## RadioButton
+AXWindow "a11y RadioButton"
+  AXRadioButton "Option" [checked]
+  AXStaticText "a11y RadioButton"
+
+## TabControl
+AXWindow "a11y TabControl"
+  AXTabGroup
+    AXRadioButton "General"
+  AXStaticText "a11y TabControl"
+
+## TextBox
+AXWindow "a11y TextBox"
+  AXTextField "Search"
+  AXStaticText "a11y TextBox"
+
+## TrackBar
+AXWindow "a11y TrackBar"
+  AXSlider "Volume" [value 3]
+  AXStaticText "a11y TrackBar"
+
+## TreeView
+AXWindow "a11y TreeView"
+  AXOutline "Folders"
+  AXStaticText "a11y TreeView"
+

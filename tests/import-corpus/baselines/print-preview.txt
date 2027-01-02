@@ -1,0 +1,211 @@
+Form1.Designer.cs | Button.Click | Same | 1
+Form1.Designer.cs | Button.Font | Convert | 1
+Form1.Designer.cs | Button.Location | Same | 1
+Form1.Designer.cs | Button.Name | Same | 1
+Form1.Designer.cs | Button.Size | Same | 1
+Form1.Designer.cs | Button.TabIndex | Same | 1
+Form1.Designer.cs | Button.Text | Same | 1
+Form1.Designer.cs | Dispose | Adjusted | 1
+Form1.Designer.cs | Font | Adjusted | 2
+Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
+Form1.Designer.cs | Form.AutoScaleMode | Convert | 1
+Form1.Designer.cs | Form.ClientSize | Same | 1
+Form1.Designer.cs | Form.Name | Same | 1
+Form1.Designer.cs | Form.StartPosition | Convert | 1
+Form1.Designer.cs | Form.Text | Same | 1
+Form1.Designer.cs | Label.AutoSize | Same | 1
+Form1.Designer.cs | Label.Font | Convert | 1
+Form1.Designer.cs | Label.Location | Same | 1
+Form1.Designer.cs | Label.Name | Same | 1
+Form1.Designer.cs | Label.Size | Same | 1
+Form1.Designer.cs | Label.TabIndex | Same | 1
+Form1.Designer.cs | Label.Text | Same | 1
+Form1.Designer.cs | PrintDocument.PrintPage | Same | 1
+Form1.Designer.cs | PrintPreviewDialog.AutoScrollMargin | Same | 1
+Form1.Designer.cs | PrintPreviewDialog.AutoScrollMinSize | Same | 1
+Form1.Designer.cs | PrintPreviewDialog.ClientSize | Same | 1
+Form1.Designer.cs | PrintPreviewDialog.Document | Same | 1
+Form1.Designer.cs | PrintPreviewDialog.Enabled | Same | 1
+Form1.Designer.cs | PrintPreviewDialog.Name | Same | 1
+Form1.Designer.cs | PrintPreviewDialog.StartPosition | Convert | 1
+Form1.Designer.cs | PrintPreviewDialog.Visible | Same | 1
+Form1.Designer.cs | button1.UseVisualStyleBackColor | Adjusted | 1
+Form1.Designer.cs | component | Button | 1
+Form1.Designer.cs | component | Label | 1
+Form1.Designer.cs | component | PrintDocument | 1
+Form1.Designer.cs | component | PrintPreviewDialog | 1
+Form1.Designer.cs | source | Button | 1
+Form1.Designer.cs | source | Form | 1
+Form1.Designer.cs | source | Label | 1
+Form1.Designer.cs | source | PrintDocument | 1
+Form1.Designer.cs | source | PrintPreviewDialog | 1
+Form1.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+Form1.Designer.cs | this.AutoScaleMode | Mapped | 1
+Form1.Designer.cs | this.ClientSize | Mapped | 1
+Form1.Designer.cs | this.Controls.Add | Mapped | 2
+Form1.Designer.cs | this.Name | Mapped | 1
+Form1.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
+Form1.Designer.cs | this.PerformLayout | Mapped | 1
+Form1.Designer.cs | this.ResumeLayout | Mapped | 1
+Form1.Designer.cs | this.StartPosition | Mapped | 1
+Form1.Designer.cs | this.SuspendLayout | Mapped | 1
+Form1.Designer.cs | this.Text | Mapped | 1
+Form1.Designer.cs | this.button1 | Mapped | 1
+Form1.Designer.cs | this.button1.Click | Mapped | 1
+Form1.Designer.cs | this.button1.Font | Mapped | 1
+Form1.Designer.cs | this.button1.Location | Mapped | 1
+Form1.Designer.cs | this.button1.Name | Mapped | 1
+Form1.Designer.cs | this.button1.Size | Mapped | 1
+Form1.Designer.cs | this.button1.TabIndex | Mapped | 1
+Form1.Designer.cs | this.button1.Text | Mapped | 1
+Form1.Designer.cs | this.label1 | Mapped | 1
+Form1.Designer.cs | this.label1.AutoSize | Mapped | 1
+Form1.Designer.cs | this.label1.Font | Mapped | 1
+Form1.Designer.cs | this.label1.Location | Mapped | 1
+Form1.Designer.cs | this.label1.Name | Mapped | 1
+Form1.Designer.cs | this.label1.Size | Mapped | 1
+Form1.Designer.cs | this.label1.TabIndex | Mapped | 1
+Form1.Designer.cs | this.label1.Text | Mapped | 1
+Form1.Designer.cs | this.printDocument1 | Mapped | 1
+Form1.Designer.cs | this.printDocument1.PrintPage | Mapped | 1
+Form1.Designer.cs | this.printPreviewDialog1 | Mapped | 1
+Form1.Designer.cs | this.printPreviewDialog1.AutoScrollMargin | Mapped | 1
+Form1.Designer.cs | this.printPreviewDialog1.AutoScrollMinSize | Mapped | 1
+Form1.Designer.cs | this.printPreviewDialog1.ClientSize | Mapped | 1
+Form1.Designer.cs | this.printPreviewDialog1.Document | Mapped | 1
+Form1.Designer.cs | this.printPreviewDialog1.Enabled | Mapped | 1
+Form1.Designer.cs | this.printPreviewDialog1.Icon | Mapped | 1
+Form1.Designer.cs | this.printPreviewDialog1.Name | Mapped | 1
+Form1.Designer.cs | this.printPreviewDialog1.StartPosition | Mapped | 1
+Form1.Designer.cs | this.printPreviewDialog1.Visible | Mapped | 1
+Form1.cs | System.Drawing.Printing | Adjusted | 1
+Form1.resx | printPreviewDialog1.Icon | Adjusted | 1
+Program.cs | Application.Run | Adjusted | 1
+Program.cs | Initialize | Adjusted | 1
+Sample_print_winform_print_preview.csproj | Form1.Designer.cs | Adjusted | 1
+Sample_print_winform_print_preview.csproj | Form1.resx | Adjusted | 1
+Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms | Adjusted | 1
+Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
+Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
+Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+Sample_print_winform_print_preview.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
+Sample_print_winform_print_preview.csproj | Project | Adjusted | 1
+Sample_print_winform_print_preview.csproj | TargetFramework | Adjusted | 1
+Sample_print_winform_print_preview.csproj | UseWindowsForms | Adjusted | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Brushes | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Brushes.Black | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Font | 2
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit) | 2
+Sample_print_winform_print_preview.csproj | api | System.Drawing.FontStyle | 2
+Sample_print_winform_print_preview.csproj | api | System.Drawing.FontStyle.Bold | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.FontStyle.Regular | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Graphics.DrawString(string, Font, Brush, RectangleF, StringFormat) | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Graphics.MeasureString(string, Font, SizeF, StringFormat, out int, out int) | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.GraphicsUnit | 2
+Sample_print_winform_print_preview.csproj | api | System.Drawing.GraphicsUnit.Point | 2
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Icon | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Point | 2
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Point..ctor(int, int) | 2
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Printing.PrintDocument | 2
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Printing.PrintDocument..ctor() | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Printing.PrintDocument.DocumentName (set) | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Printing.PrintDocument.DocumentName | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Printing.PrintDocument.PrintPage | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Printing.PrintPageEventArgs | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Printing.PrintPageEventArgs.Graphics then DrawString | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Printing.PrintPageEventArgs.Graphics then MeasureString | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Printing.PrintPageEventArgs.Graphics | 2
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Printing.PrintPageEventArgs.HasMorePages (set) | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Printing.PrintPageEventArgs.HasMorePages | 2
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Printing.PrintPageEventArgs.MarginBounds | 2
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Printing.PrintPageEventHandler | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Rectangle.Size | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Size | 6
+Sample_print_winform_print_preview.csproj | api | System.Drawing.Size..ctor(int, int) | 6
+Sample_print_winform_print_preview.csproj | api | System.Drawing.SizeF | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+Sample_print_winform_print_preview.csproj | api | System.Drawing.StringFormat | 2
+Sample_print_winform_print_preview.csproj | api | System.Drawing.StringFormat.GenericTypographic | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Application | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Button | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Button..ctor() | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.AutoSize | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Click | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Controls then Add | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Controls | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Font (set) | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Button | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Form | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Font | 4
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Location (set) | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Location | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Name (set) | 4
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.PrintPreviewDialog | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Name | 4
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.PerformLayout() | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Size (set) | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Size | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.TabIndex | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Text (set) | 3
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Control.Text | 3
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Form | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Form.ClientSize on System.Windows.Forms.PrintPreviewDialog | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Form.ClientSize | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Form.ShowDialog() on System.Windows.Forms.PrintPreviewDialog | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Form.ShowDialog() | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Label | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.Label..ctor() | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog..ctor() | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog.AutoScrollMargin (set) | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog.AutoScrollMargin | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog.AutoScrollMinSize (set) | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog.AutoScrollMinSize | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog.Document (set) | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog.Document | 2
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog.Enabled (set) | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog.Enabled | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog.Icon (set) | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog.Icon | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog.Visible (set) | 1
+Sample_print_winform_print_preview.csproj | api | System.Windows.Forms.PrintPreviewDialog.Visible | 1
+Sample_print_winform_print_preview.csproj | app.manifest | Adjusted | 1
+Sample_print_winform_print_preview.csproj | build | Succeeded | 1
+Sample_print_winform_print_preview.csproj | forms | 1 | 1

@@ -1,0 +1,156 @@
+name: Release
+
+# Stable release — MANUAL dispatch only. The explicit "package + publish" action:
+# runs CI, builds binaries and/or packs NuGet packages (each at its OWN per-csproj
+# <Version> + commit count via version.pl --stamp), pushes packages, then cuts a
+# dated GitHub Release.
+#
+# Versions are never taken from a git tag. Because each package carries its own
+# version there is no single repo version, so the repo-level marker is the date:
+# the Release/tag is `vyyyyMMdd`. Nightlies happen automatically (nightly.yml).
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Why are you cutting this release? (optional, for the audit log)'
+        required: false
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+# Force JavaScript-based actions to run on Node 24 instead of the deprecated Node 20 ahead of
+# the 2026-06-16 hard cutover, until we bump each action to a Node-24-native major version.
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: ci
+    uses: ./.github/workflows/_build.yml
+
+  nuget:
+    # Publishes the four packages _build.yml already packed (Core + the three backends, each with its
+    # own version.pl-stamped version and a .snupkg of symbols). Nightly builds the same packages but
+    # deliberately never pushes them — this job is the only path to nuget.org.
+    needs: [ci, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Lets the job ask GitHub for the short-lived OIDC token that nuget.org's Trusted Publishing
+      # exchanges for a one-hour API key. Without this the login step below cannot mint a token at
+      # all, and the push falls back to the stored NUGET_TOKEN.
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-artifacts
+          path: dist
+
+      # These packages have to exist before anything is pushed. `dotnet pack` can succeed while
+      # producing nothing for a project (IsPackable off, a renamed PackageId, an analyzer whose
+      # prebuilt DLL was not there yet) and the push loop below globs — so a missing package would
+      # push the others and finish green.
+      - name: Verify every package was produced
+        run: |
+          ls -la dist/ || { echo "::error::the build artifact carried no dist directory"; exit 1; }
+          for id in Hawkynt.NativeForms \
+                    Hawkynt.NativeForms.Backends.Windows \
+                    Hawkynt.NativeForms.Backends.Gtk \
+                    Hawkynt.NativeForms.Backends.MacOS \
+                    Hawkynt.NativeForms.WinForms \
+                    Hawkynt.NativeForms.Charting \
+                    Hawkynt.NativeForms.Diagrams \
+                    Hawkynt.NativeForms.FastColoredTextBox; do
+            for ext in nupkg snupkg; do
+              if ! ls dist/"$id".*."$ext" >/dev/null 2>&1; then
+                echo "::error::no .$ext was produced for $id"
+                exit 1
+              fi
+            done
+          done
+
+      - name: Publish to NuGet.org (Trusted Publishing + acceptance check)
+        uses: Hawkynt/RepositoryTemplate/nuget-publish@v1
+        with:
+          packages-path: dist
+          user: ${{ secrets.NUGET_USER }}
+          nuget-token: ${{ secrets.NUGET_TOKEN }}
+
+  release:
+    # Also waits on nuget: a release tagged vyyyyMMdd whose packages never reached nuget.org is a
+    # release in name only.
+    needs: [build, nuget]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compute release marker
+        run: echo "REL=v$(date -u +%Y%m%d)" >> "$GITHUB_ENV"
+
+      # There is at most ONE release per day, and it is the latest one: a second run today replaces
+      # the first outright rather than adding beside it. Retiring the earlier release here, rather
+      # than letting the create step upsert it, is what makes the replacement complete — the tag is
+      # re-cut on the new commit instead of staying on the old one, and the assets are this run's
+      # alone with none of the earlier run's left behind.
+      #
+      # The local tag goes too, and before the notes are generated: update-changelog.mjs measures
+      # its commit range from the last stable tag it can see, so leaving today's behind would make
+      # the day's release describe only the part of the day after the run it replaces.
+      - name: Retire an earlier release from the same day
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$REL" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Replacing today's earlier release $REL."
+            gh release delete "$REL" --yes --cleanup-tag --repo "$GITHUB_REPOSITORY"
+          fi
+          git tag -d "$REL" 2>/dev/null || true
+
+      # Pull whichever artifacts _build produced (binaries, packages, or both).
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-artifacts
+          path: dist
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Update changelog + generate release notes (bucketed by + - * # !)
+        run: node .github/workflows/scripts/update-changelog.mjs --release "$REL" --notes RELEASE_NOTES.md
+
+      # The changelog commit happens BEFORE the release is cut, and the release
+      # tag is placed ON that commit (target_commitish below). Otherwise the
+      # bookkeeping commit would land outside the tag and pollute the NEXT
+      # release's/nightly's notes forever. The generator also filters these
+      # commits defensively (isChangelogCommit).
+      # main takes changes only from the merge train, automation included: the changelog is proposed
+      # as a `generated` pull request the next train merges. The tag marks the released commit.
+      - name: Propose the changelog
+        uses: Hawkynt/RepositoryTemplate/commit-generated-file@v1
+        with:
+          file: CHANGELOG.md
+          message: '* update changelog for ${{ env.REL }}'
+      - name: Mark the released commit
+        run: echo "REL_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release (dated marker; tags vyyyyMMdd at the changelog commit)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.REL }}
+          name: ${{ env.REL }}
+          target_commitish: ${{ env.REL_SHA }}
+          files: dist/*
+          body_path: RELEASE_NOTES.md            # commit-message changelog, not GitHub's PR notes

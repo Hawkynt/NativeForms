@@ -1,0 +1,30 @@
+event: response.created
+data: {"type":"response.created","sequence_number":0,"response":{"id":"resp_01","object":"response","created_at":1765400010,"model":"gpt-5","parallel_tool_calls":true,"tool_choice":"auto","tools":[],"store":false,"status":"in_progress","output":[]}}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","sequence_number":1,"output_index":0,"item":{"type":"reasoning","id":"rs_01","summary":[]}}
+
+event: response.reasoning_summary_text.delta
+data: {"type":"response.reasoning_summary_text.delta","sequence_number":2,"item_id":"rs_01","output_index":0,"summary_index":0,"delta":"The user wants the button to read Cancel."}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","sequence_number":3,"output_index":0,"item":{"type":"reasoning","id":"rs_01","summary":[{"type":"summary_text","text":"The user wants the button to read Cancel."}],"encrypted_content":"gAAAAB-encrypted-reasoning-01"}}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","sequence_number":4,"output_index":1,"item":{"type":"function_call","id":"fc_01","call_id":"call_01","name":"property_set","arguments":"","status":"in_progress"}}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","sequence_number":5,"item_id":"fc_01","output_index":1,"delta":"{\"component\": \"button1\", "}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","sequence_number":6,"item_id":"fc_01","output_index":1,"delta":"\"property\": \"Text\", \"value\": \"Cancel\"}"}
+
+event: response.function_call_arguments.done
+data: {"type":"response.function_call_arguments.done","sequence_number":7,"item_id":"fc_01","output_index":1,"arguments":"{\"component\": \"button1\", \"property\": \"Text\", \"value\": \"Cancel\"}"}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","sequence_number":8,"output_index":1,"item":{"type":"function_call","id":"fc_01","call_id":"call_01","name":"property_set","arguments":"{\"component\": \"button1\", \"property\": \"Text\", \"value\": \"Cancel\"}","status":"completed"}}
+
+event: response.completed
+data: {"type":"response.completed","sequence_number":9,"response":{"id":"resp_01","object":"response","created_at":1765400010,"model":"gpt-5","parallel_tool_calls":true,"tool_choice":"auto","tools":[],"store":false,"status":"completed","output":[],"usage":{"input_tokens":1500,"input_tokens_details":{"cached_tokens":1280},"output_tokens":60,"output_tokens_details":{"reasoning_tokens":20},"total_tokens":1560}}}
+

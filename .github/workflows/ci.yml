@@ -1,0 +1,544 @@
+name: CI
+
+on:
+  workflow_call: {}
+  workflow_dispatch: {}
+
+# Pushing three times to a branch used to queue three full matrices and run all of them. A newer
+# pull-request run supersedes the older one; a push to main is not cancelled, because main wants a
+# recorded result for every commit rather than only for the newest.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Force JavaScript-based actions to run on Node 24 instead of the deprecated Node 20 ahead of
+# the 2026-06-16 hard cutover, until we bump each action to a Node-24-native major version.
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+jobs:
+  # The standard part: build the solution on three runners, check the package READMEs against the
+  # assemblies, run the suite. Everything below is what this repository has that no other does.
+  ci:
+    uses: Hawkynt/RepositoryTemplate/.github/workflows/dotnet-ci.yml@v1
+    with:
+      repo-readme: true
+      repo-readme-gui: true
+      solution: NativeForms.sln
+      dotnet-version: |
+        10.0.x
+        11.0.x
+      os-matrix: '["ubuntu-latest","windows-latest","macos-latest"]'
+      # One runner only: the committed reference must not depend on which machine produced it.
+      package-readme-os: ubuntu-latest
+      # No coverage leg here — the real signal is the autopilot and the screenshots below.
+      coverage: false
+      # Generated files are main-only (.github/generated-files.txt): a pull request does not commit them,
+      # and generate.yml refreshes them on main after each landing. So everywhere but main (pull-request
+      # branches, merge-train) the package-README check is off, its lint runs in the package-readme job
+      # below, and the currency tests regenerate their documents instead of comparing them (their default,
+      # so a local run is green too). What still fails is behaviour: a coverage row that regressed, a
+      # toolkit member left unmapped. On main (the release run) NATIVEFORMS_ASSERT_GENERATED=1 asserts
+      # every generated file.
+      package-readme: ${{ github.ref == 'refs/heads/main' }}
+      # GNOME Keyring for LibSecretStoreTests (#245). The test starts it on a private D-Bus session bus,
+      # never on the runner's own, so it needs only the binaries.
+      setup-command: >-
+        ${{ github.ref == 'refs/heads/main' && 'echo NATIVEFORMS_ASSERT_GENERATED=1 >> "$GITHUB_ENV";' || 'echo NATIVEFORMS_REGENERATE_DOCS=1 >> "$GITHUB_ENV";' }}
+        if [ "$RUNNER_OS" = Linux ]; then
+        sudo apt-get update && sudo apt-get install -y --no-install-recommends gnome-keyring libsecret-1-0 dbus;
+        fi
+
+  # The package-README lint without the drift check, off main (see package-readme above): `write` rewrites
+  # the API sections from the built assemblies and fails only on what the template forbids (a missing or
+  # misplaced heading, a relative link, a README that is not packed). The rewritten files are discarded.
+  package-readme:
+    name: Package READMEs (lint)
+    if: ${{ github.ref != 'refs/heads/main' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Build
+        run: dotnet build NativeForms.sln --configuration Release
+      - uses: Hawkynt/RepositoryTemplate/package-readme@v1
+        with:
+          mode: write
+
+  import-corpus:
+    name: Import corpus (${{ matrix.os }})
+    permissions:
+      contents: read
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/import-cache
+          key: import-${{ runner.os }}-${{ hashFiles('tests/import-corpus/sources.json') }}
+      - name: Install GTK and the virtual display
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-3-0t64 xvfb xauth
+      - name: Migrate, compile, open and render each sample
+        run: python tests/import-corpus/run.py --cache "${{ runner.temp }}/import-cache"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imports-${{ runner.os }}
+          path: artifacts/import-corpus
+          if-no-files-found: warn
+
+  # The wide set (#478), headless on Linux. Every pull request and the merge train run it beside the test
+  # matrix, so the gate is no slower. It checks regressions only: a build that succeeded and fails, a
+  # sample that no longer converts, fewer forms, a form that no longer opens. The attention and diagnostic
+  # rows move both ways when one error unmasks another, and two importer changes that each match the
+  # baseline produce a third outcome together; their drift goes to the job summary, and generate.yml
+  # refreshes the wide baselines on main after each landing. import-corpus-wide.yml keeps the weekly
+  # exact run and the visual comparison.
+  import-corpus-wide:
+    name: Import corpus, wide set
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/import-cache
+          key: import-wide-${{ hashFiles('tests/import-corpus/sources.json') }}
+      - name: Migrate, compile, open and render each wide sample
+        run: python tests/import-corpus/run.py --set wide --headless --regressions-only --cache "${{ runner.temp }}/import-cache"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imports-wide
+          path: artifacts/import-corpus
+          if-no-files-found: warn
+
+  autopilot:
+    name: autopilot (linux/gtk)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # WebKitGTK is installed here (the gallery's Web page and the engine tests, #134). The runner forbids
+    # the unprivileged user namespaces its bubblewrap sandbox needs, and Xvfb has no GL, hence the switches.
+    env:
+      WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
+      WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+      # The runtimes take turns: side by side on one display they take the keyboard focus from each other.
+      TestTfmsInParallel: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      # The demo needs GTK itself, and a display to put windows on. Xvfb is enough: the walkthrough
+      # injects its input in-process rather than through the X server, so no compositor is involved.
+      # WebKitGTK is for the WebView engine tests below; the toolkit itself never needs it (#134).
+      - name: Install GTK and a virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-0 xvfb libwebkit2gtk-4.1-0 at-spi2-core dbus
+      - name: Build
+        run: dotnet build NativeForms.sln --configuration Release
+      # The only place the WebKitGTK peer meets a real engine: the ordinary test legs have no display
+      # and no WebKitGTK, so there the fixture ignores itself.
+      - name: WebView engine tests (WebKitGTK)
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dotnet test NativeForms.Tests --configuration Release --no-build --framework net11.0
+          --filter "FullyQualifiedName~GtkWebViewTests"
+      # GtkPrintOperation for real (#353): a two-page document, one page landscape, exported to a PDF
+      # whose page count and media boxes are checked. Without a display the fixture ignores itself.
+      - name: Printing tests (GTK)
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dotnet test NativeForms.Tests --configuration Release --no-build
+          --filter "FullyQualifiedName~GtkPrintingTests"
+      # Controls hosted in a drop-down (#1037): real clicks and keys into a real popup window.
+      - name: Hosted drop-down tests (GTK)
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dotnet test NativeForms.Tests --configuration Release --no-build
+          --filter "FullyQualifiedName~GtkDropDownHostedControlTests"
+      # The accessibility tree as a screen reader reads it, over AT-SPI (#270): the ordinary test legs
+      # have no display and no accessibility bus, so there the fixture ignores itself. dbus-run-session
+      # gives the run a session bus of its own, which starts the AT-SPI bus on demand.
+      - name: Accessibility-tree tests (AT-SPI)
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dbus-run-session --
+          dotnet test NativeForms.Tests --configuration Release --no-build --framework net11.0
+          --filter "FullyQualifiedName~AccessibilityTreeTests|FullyQualifiedName~GtkAccessibilityTests"
+      # The pass/fail gate for "the demo works and looks right": every page driven with real input,
+      # real control state asserted, and a layout audit per page. This is the tier the headless fakes
+      # cannot reach — a control sized from a wrong system metric passes every unit test and fails
+      # here on the first frame.
+      # A gate. This was advisory for a focus flake measured at about one run in four on a
+      # window-manager-less Xvfb — nothing assigns the toplevel X focus, so the text-entry checks lose
+      # their keystrokes. Re-measured on exactly this configuration after the focus work landed:
+      # 8 consecutive runs, 160 of 160 checks each. Against a 25% failure rate that outcome has a 10%
+      # chance, so the flake is gone rather than hiding. If it returns, the honest move is to fix the
+      # focus, not to make this advisory again.
+      - name: Autopilot
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dotnet run --project NativeForms.Demo --configuration Release --no-build -- --autopilot
+      # The designer on a real display (#114): it creates a form (then opens the item template's), renders
+      # it, drops a button from the toolbox, saves, reopens and exits non-zero on any failed step.
+      - name: Designer smoke
+        timeout-minutes: 5
+        run: |
+          xvfb-run -a --server-args="-screen 0 1600x1000x24" \
+            dotnet run --project NativeForms.Designer --configuration Release --no-build -- --smoke
+          xvfb-run -a --server-args="-screen 0 1600x1000x24" \
+            dotnet run --project NativeForms.Designer --configuration Release --no-build -- templates/nativeforms-form/MyForm.cs --smoke
+      - name: Upload captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autopilot-captures
+          path: /tmp/nativeforms-autopilot/*.png
+          if-no-files-found: warn
+
+  # The whole NativeForms.Tests project on a real GTK display (#649). The test matrix above has no DISPLAY, so
+  # every fixture that drives real GTK widgets reports itself ignored there; the autopilot job runs only the
+  # fixtures it names. This leg runs all of them, in one test host, at the 1600 x 1000 the other display jobs
+  # use, so a display-only regression (a fixture that fails, one that leaves state behind for the next, a crash
+  # of the host part-way) shows on the pull request. dbus-run-session gives the accessibility fixtures their bus,
+  # gnome-keyring is for LibSecretStoreTests, WebKitGTK for the WebView engine fixtures (switches as above).
+  gtk-display:
+    name: GTK display suite (Xvfb)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
+      WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+      # The runtimes take turns: side by side on one display they take the keyboard focus from each other.
+      TestTfmsInParallel: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Install GTK, a virtual display, the session bus and WebKitGTK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-0 xvfb xauth libwebkit2gtk-4.1-0 at-spi2-core dbus gnome-keyring libsecret-1-0
+      - name: Build
+        run: dotnet build NativeForms.Tests --configuration Release
+      - name: Every test on a real display
+        run: >
+          xvfb-run -a --server-args="-screen 0 1600x1000x24"
+          dbus-run-session --
+          dotnet test NativeForms.Tests --configuration Release --no-build
+          --blame-crash --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none
+          --logger "trx;LogFileName=gtk-display.trx" --results-directory "${{ runner.temp }}/gtk-display"
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gtk-display-results
+          # The results and the blame's sequence file, which names a crashed or hung test; not the dump (hundreds of megabytes).
+          path: |
+            ${{ runner.temp }}/gtk-display/**/*.trx
+            ${{ runner.temp }}/gtk-display/**/Sequence_*.xml
+          if-no-files-found: warn
+
+  screenshots:
+    name: screenshots (windows)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Build
+        run: dotnet build NativeForms.sln --configuration Release
+      # What the toolkit actually renders on Windows, which nothing else here can answer: the unit
+      # tests run against headless fakes and never create a real HWND, and the autopilot above is GTK
+      # from top to bottom. This is the only job that puts the gallery on screen with the Win32
+      # backend, so it is also the first place a real common control, a real theme and a real DPI get
+      # exercised at all.
+      #
+      # A hosted runner has no interactive desktop session, which is exactly why the capture is
+      # in-process (see NativeForms.Demo/Shoot.Windows.cs) rather than a screenshot tool.
+      #
+      # A gate, not advisory. This job started advisory and immediately found that the gallery could
+      # not start on Windows at all — RichTextBox took the process down during realization. That is
+      # exactly the class of regression nothing else here can catch, so failing to bring the window up
+      # and photograph it now breaks the build.
+      - name: Shoot the gallery
+        run: dotnet run --project NativeForms.Demo --configuration Release --no-build -- --shoot "${{ runner.temp }}/shots"
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-screenshots
+          # The log comes too: a WinExe cannot report a startup failure to a console nobody is
+          # attached to, so the artifact has to be able to explain an empty shot on its own.
+          path: |
+            ${{ runner.temp }}/shots/*.png
+            ${{ runner.temp }}/shots/*.log
+          if-no-files-found: warn
+      # The same walk with visual styles off for the gallery's controls: the stock widgets draw their
+      # classic faces, the painted twins must follow them, and native children must still sit on the
+      # painted surfaces behind them — a path the themed run never takes (#129).
+      - name: Shoot the gallery with the classic theme
+        run: dotnet run --project NativeForms.Demo --configuration Release --no-build -- --shoot "${{ runner.temp }}/shots-classic" --classic
+      - name: Upload classic screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-screenshots-classic
+          path: |
+            ${{ runner.temp }}/shots-classic/*.png
+            ${{ runner.temp }}/shots-classic/*.log
+          if-no-files-found: warn
+      # The same walk in Lite rendering mode (#276): no animations, gradients, shadows or GDI+
+      # smoothing. What a thin client or a remote desktop session gets, side by side with the above.
+      - name: Shoot the gallery in Lite mode
+        run: dotnet run --project NativeForms.Demo --configuration Release --no-build -- --shoot "${{ runner.temp }}/shots-lite" --lite
+      - name: Upload Lite screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-screenshots-lite
+          path: |
+            ${{ runner.temp }}/shots-lite/*.png
+            ${{ runner.temp }}/shots-lite/*.log
+          if-no-files-found: warn
+
+  macos-probe:
+    name: macos probe
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Build
+        run: dotnet build NativeForms.sln --configuration Release
+      # Cocoa now has native window, widget and dialog peers plus in-process screenshot coverage.
+      # Keep this as a real platform gate: the ordinary macOS test leg proves the managed contracts,
+      # while this job proves the gallery can realize and render through AppKit on the hosted runner.
+      # Bounded so a broken native event loop fails usefully rather than consuming the whole job.
+      - name: Probe the gallery
+        timeout-minutes: 3
+        run: dotnet run --project NativeForms.Demo --configuration Release --no-build -- --shoot "${{ runner.temp }}/shots"
+      - name: Upload the probe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-probe
+          path: |
+            ${{ runner.temp }}/shots/*.png
+            ${{ runner.temp }}/shots/*.log
+          if-no-files-found: warn
+
+  aot:
+    name: aot ${{ matrix.rid }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: windows-latest
+            rid: win-x64
+          - os: macos-latest
+            rid: osx-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Install NativeAOT prerequisites (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+      # Proves the headline goal: the toolkit and demo compile ahead-of-time on every platform.
+      # TreatWarningsAsErrors makes any trim/AOT (IL2xxx/IL3xxx) warning fail the build, so
+      # trimmability can never silently regress.
+      - name: Publish demo with NativeAOT (trim/AOT warnings are errors)
+        shell: bash
+        run: >
+          dotnet publish NativeForms.Demo/NativeForms.Demo.csproj
+          --configuration Release --runtime ${{ matrix.rid }} --self-contained
+          -p:PublishAot=true -p:TreatWarningsAsErrors=true
+          -o aot-out
+      # Every shipped package (core, the three backends, the flags) in one consumer, published the
+      # same way and then run: it opens a window, waits for its first paint, draws through the
+      # platform's off-screen renderer and decodes the flag images, and exits non-zero on any
+      # mismatch. Linux runs it on Xvfb; the hosted Windows and macOS runners have a desktop session.
+      - name: Install GTK and a virtual display (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y --no-install-recommends libgtk-3-0 xvfb
+      - name: Native AOT smoke test (every package, published and run)
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          dotnet publish NativeForms.AotSmoke/NativeForms.AotSmoke.csproj \
+            --configuration Release --runtime ${{ matrix.rid }} --self-contained \
+            -p:PublishAot=true -p:TreatWarningsAsErrors=true -o aot-smoke
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a --server-args="-screen 0 1600x1000x24" ./aot-smoke/Hawkynt.NativeForms.AotSmoke
+          else
+            ./aot-smoke/Hawkynt.NativeForms.AotSmoke
+          fi
+      # Footprint is a first-class goal — surface the native binary size on every run.
+      - name: Report native binary size
+        shell: bash
+        run: |
+          echo "### NativeAOT size — ${{ matrix.rid }}" >> "$GITHUB_STEP_SUMMARY"
+          ls -lh aot-out/Hawkynt.NativeForms.Demo* 2>/dev/null | awk '{print $5, $NF}' >> "$GITHUB_STEP_SUMMARY" || true
+
+  # Startup and memory budgets (PRD §4, #277, docs/performance.md): cold start to first paint, working set and
+  # managed heap of the demo and the designer-generated fixture forms, in JIT and NativeAOT builds, held against
+  # NativeForms.Benchmarks/startup-budgets.json. The harness exits 1 naming each metric that regressed past its
+  # tolerance. Linux also runs the constrained profiles inside cgroups (systemd-run, `--cgroup require`), so a
+  # runner that cannot apply the limits fails rather than measuring something else.
+  startup:
+    name: startup budgets (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+            profiles: desktop low tiny
+          - os: windows-latest
+            rid: win-x64
+            profiles: desktop
+          - os: macos-latest
+            rid: osx-arm64
+            profiles: desktop
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Install GTK, a virtual display and the NativeAOT prerequisites (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-0 xvfb clang zlib1g-dev
+      - name: Build
+        run: dotnet build NativeForms.sln --configuration Release
+      - name: Publish the demo and the startup probe with NativeAOT
+        shell: bash
+        run: |
+          for project in NativeForms.Demo/NativeForms.Demo.csproj NativeForms.StartupProbe/NativeForms.StartupProbe.csproj; do
+            dotnet publish "$project" --configuration Release --runtime ${{ matrix.rid }} --self-contained \
+              -p:PublishAot=true -p:TreatWarningsAsErrors=true -o aot-out
+          done
+      # Every profile and build is measured even after one fails, so the artifact always carries the whole
+      # picture; the step fails at the end if any of them did.
+      - name: Measure against the budgets
+        shell: bash
+        run: |
+          mkdir -p startup-results
+          run() {
+            if [ "$RUNNER_OS" = "Linux" ]; then
+              xvfb-run -a --server-args="-screen 0 1600x1000x24" "$@"
+            else
+              "$@"
+            fi
+          }
+          suffix=""
+          [ "$RUNNER_OS" = "Windows" ] && suffix=".exe"
+          status=0
+          for profile in ${{ matrix.profiles }}; do
+            cgroup=off
+            [ "$profile" != "desktop" ] && cgroup=require
+            for build in jit aot; do
+              extra=()
+              if [ "$build" = "aot" ]; then
+                extra=(--demo "aot-out/Hawkynt.NativeForms.Demo$suffix" --probe "aot-out/Hawkynt.NativeForms.StartupProbe$suffix")
+              fi
+              echo "::group::$profile $build"
+              run dotnet run --project NativeForms.Benchmarks --configuration Release --no-build -- startup \
+                --build "$build" --profile "$profile" --cgroup "$cgroup" "${extra[@]}" \
+                --out "startup-results/startup-$profile-$build-${{ matrix.rid }}.json" \
+                | tee "startup-results/startup-$profile-$build-${{ matrix.rid }}.txt" || status=1
+              echo "::endgroup::"
+            done
+          done
+          exit $status
+      - name: Publish the numbers to the step summary
+        if: always()
+        shell: bash
+        run: |
+          echo "### Startup budgets — ${{ matrix.rid }}" >> "$GITHUB_STEP_SUMMARY"
+          for file in startup-results/*.txt; do
+            [ -f "$file" ] || continue
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat "$file" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: startup-results-${{ matrix.rid }}
+          path: startup-results/
+          if-no-files-found: warn

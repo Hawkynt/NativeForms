@@ -1,0 +1,133 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Hawkynt.NativeForms.Tests</AssemblyName>
+    <RootNamespace>Hawkynt.NativeForms.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- The full suite runs on the two current .NET releases, and on .NET Framework 4.8.1 where a
+         test host for it exists (Windows), against the libraries' net47 assets. Only what needs an
+         application (the gallery, the startup harness, the shipped themes) stays on the newest. -->
+    <TargetFramework />
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(OS)' == 'Windows_NT' OR '$(NativeFormsTestNetFramework)' == 'true'">$(TargetFrameworks);net481</TargetFrameworks>
+    <!-- The Win32 fixtures work in real windows on the one desktop: runtimes side by side take the keyboard
+         focus from each other, so there they take turns. Elsewhere the suite opens no windows unless it is given
+         a display, and the job that gives it one sets this itself. -->
+    <TestTfmsInParallel Condition="'$(OS)' == 'Windows_NT' AND '$(TestTfmsInParallel)' == ''">false</TestTfmsInParallel>
+    <!-- GtkNativeSizingTests writes GdkEvent fields through a pointer to inject real input. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="4.2.2" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <!-- MSAGL (MIT): the oracle LayeredGraphLayoutOracleTests compares crossing counts against. Test-only. -->
+    <PackageReference Include="AutomaticGraphLayout" Version="1.1.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="NUnit.Framework" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Recorded paint output that refactorings must reproduce call for call. -->
+    <None Include="Golden\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The accessibility trees each platform reported, per control and for the gallery's Basics page. -->
+    <None Include="Accessibility\Snapshots\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- PngSuite and what libpng decodes it to (Fixtures/PngSuite/THIRD-PARTY-NOTICE.PngSuite.txt). -->
+    <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Fixtures\dot.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Typed resource accessors (#227): the generator turns these into Resources.TestStrings. -->
+    <AdditionalFiles Include="Resources\TestStrings*.resx" />
+    <!-- A localizable form (#231): the generator writes its ApplyCultureResources from these. The typed
+         rows (a Size) would need System.Resources.Extensions as embedded resources, and nothing reads them. -->
+    <AdditionalFiles Include="Localization\LocalizedTestForm*.resx" />
+    <EmbeddedResource Remove="Localization\LocalizedTestForm*.resx" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+    <!-- For GtkNativeSizingTests, which asserts against real GTK widgets; the fixture skips itself
+         on any machine without a display, so the reference costs nothing elsewhere. -->
+    <ProjectReference Include="..\NativeForms.Backends.Gtk\NativeForms.Backends.Gtk.csproj" />
+    <!-- Pure [LibraryImport] declarations, so it builds and loads anywhere; the fixture that uses it
+         self-skips off Windows, which is what keeps the suite green on every runner. -->
+    <ProjectReference Include="..\NativeForms.Backends.Windows\NativeForms.Backends.Windows.csproj" />
+    <!-- Cocoa range arithmetic is pure managed code and can be regression-tested on every runner
+         that runs a framework macOS does (so not on .NET Framework). -->
+    <ProjectReference Include="..\NativeForms.Backends.MacOS\NativeForms.Backends.MacOS.csproj" Condition="'$(TargetFrameworkIdentifier)' != '.NETFramework'" />
+    <!-- The optional flag images, asserted for every rendered size and fed to CulturePicker. -->
+    <ProjectReference Include="..\NativeForms.Flags\NativeForms.Flags.csproj" />
+    <!-- The WinForms compatibility members, asserted to behave like WinForms on the headless backend. -->
+    <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
+    <!-- The chart package: layout, geometry and paint output asserted on the recording graphics. -->
+    <ProjectReference Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
+    <ProjectReference Include="..\NativeForms.Charting.WinForms\NativeForms.Charting.WinForms.csproj" />
+    <ProjectReference Include="..\NativeForms.Diagrams.WinForms\NativeForms.Diagrams.WinForms.csproj" />
+    <ProjectReference Include="..\NativeForms.Diagrams\NativeForms.Diagrams.csproj" />
+    <!-- The FastColoredTextBox port: the original's API and behaviour asserted on the headless backend. -->
+    <ProjectReference Include="..\NativeForms.FastColoredTextBox\NativeForms.FastColoredTextBox.csproj" />
+    <!-- The property-grid populator source generator (compile-time only; no runtime assembly). -->
+    <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <!-- The gallery, so AccessibilityTreeTests can read the Basics page's tree as a screen reader meets it. -->
+    <ProjectReference Include="..\NativeForms.Demo\NativeForms.Demo.csproj" />
+    <!-- The startup harness of #277: budget parsing, verdicts and the cgroup command line (StartupBudgetTests). -->
+    <ProjectReference Include="..\NativeForms.Benchmarks\NativeForms.Benchmarks.csproj" />
+    <!-- The startup probe, which ManagedHeapTests runs under both garbage collectors. -->
+    <ProjectReference Include="..\NativeForms.StartupProbe\NativeForms.StartupProbe.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net11.0'">
+    <!-- The applications target the newest .NET only, so the tests that drive them do too. -->
+    <Compile Remove="Accessibility\**" />
+    <Compile Remove="StartupBudgetTests.cs" />
+    <Compile Remove="ManagedHeapTests.cs" />
+    <Compile Remove="ReadmeGalleryTests.cs" />
+    <Compile Remove="CocoaRuntimeServicesTests.cs" />
+    <Compile Remove="GtkDialogKeyTests.cs" />
+    <Compile Remove="SiblingOrderTests.cs" />
+    <Compile Remove="Win32DialogKeyTests.cs" />
+    <!-- The sample charts need the chart package only. -->
+    <Compile Include="..\NativeForms.Demo\ChartSamples.cs" Link="Charting\ChartSamples.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <!-- Without default interface members the toolkit's interfaces are abstract there; this supplies
+         the members the test doubles leave out, as it does for the backends. -->
+    <ProjectReference Include="..\NativeForms.DownLevel.Generators\NativeForms.DownLevel.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
+                      GlobalPropertiesToRemove="TargetFramework" SkipGetTargetFrameworkProperties="true" />
+    <Compile Remove="Cocoa*Tests.cs" />
+    <!-- These read all three backends, and the Cocoa one has no .NET Framework build. -->
+    <Compile Remove="ClipboardBackendEncodingTests.cs" />
+    <Compile Remove="ExtractAssociatedIconTests.cs" />
+    <Compile Remove="FramePixelTests.cs" />
+    <Compile Remove="NativeFontTableTests.cs" />
+    <Compile Remove="NativePathClipTests.cs" />
+    <Compile Remove="NativePatternFillTests.cs" />
+    <Compile Remove="NativeTransformedDrawTests.cs" />
+    <Compile Remove="SystemIconsTests.cs" />
+    <Compile Remove="WinFormsBitmapMemoryTests.cs" />
+    <!-- The late-bound calls of the Visual Basic runtime, compared with. -->
+    <Reference Include="Microsoft.VisualBasic" />
+    <!-- These call COM vtables through unmanaged function pointers, which .NET Framework cannot do. -->
+    <Compile Remove="Win32VirtualFile*Tests.cs" />
+    <Compile Remove="Win32DropDescriptionTests.cs" />
+    <Compile Remove="Win32DropSourceTests.cs" />
+    <!-- Callbacks from GTK, which no machine with .NET Framework has. -->
+    <Compile Remove="GtkApplicationExitTests.cs" />
+    <Compile Remove="GtkChildOrderAccessibilityTests.cs" />
+    <Compile Remove="GtkDropDownHostedControlTests.cs" />
+    <Compile Remove="GtkSessionEndTests*.cs" />
+    <Compile Remove="GtkXsmpSessionEndTests.cs" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,64 @@
+namespace Hawkynt.NativeForms.Design;
+
+internal sealed partial class ProjectConversion {
+  private const string ManifestFile = "app.manifest";
+
+  /// <summary>
+  /// The application manifest of a converted executable that had none (#602): the Common-Controls 6.0
+  /// dependency <c>Application.EnableVisualStyles()</c> used to supply, per-monitor v2 DPI awareness in
+  /// place of <c>SetHighDpiMode</c>, and the supported-OS list the SDK's default manifest carries.
+  /// </summary>
+  private const string Manifest = """
+    <?xml version="1.0" encoding="utf-8"?>
+    <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+      <assemblyIdentity version="1.0.0.0" name="NativeForms.Application" />
+      <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
+        <security>
+          <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
+            <requestedExecutionLevel level="asInvoker" uiAccess="false" />
+          </requestedPrivileges>
+        </security>
+      </trustInfo>
+      <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+        <application>
+          <supportedOS Id="{e2011457-1546-43c5-a5fe-008deee3d3f0}" />
+          <supportedOS Id="{35138b9a-5d96-4fbd-8e2d-a2440225f93a}" />
+          <supportedOS Id="{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}" />
+          <supportedOS Id="{1f676c76-80e1-4239-95bb-83d0f6d0da78}" />
+          <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" />
+        </application>
+      </compatibility>
+      <application xmlns="urn:schemas-microsoft-com:asm.v3">
+        <windowsSettings>
+          <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+          <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2, PerMonitor</dpiAwareness>
+        </windowsSettings>
+      </application>
+      <dependency>
+        <dependentAssembly>
+          <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0"
+            processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*" />
+        </dependentAssembly>
+      </dependency>
+    </assembly>
+
+    """;
+
+  /// <summary>
+  /// Gives an executable without a manifest the toolkit's one. A project that names its own keeps it, and
+  /// an <c>app.manifest</c> already in the folder is left as it is: the Win32 backend binds the themed
+  /// controls at run time either way.
+  /// </summary>
+  private void AddManifest() {
+    if (_xml.Descendants("ApplicationManifest").Any())
+      return;
+
+    var path = Path.Combine(_folder, ManifestFile);
+    if (File.Exists(path))
+      return;
+
+    File.WriteAllText(path, Manifest);
+    _properties.Add(new System.Xml.Linq.XElement("ApplicationManifest", ManifestFile));
+    this.Change(_xml, ManifestFile, "Added: themed common controls and per-monitor DPI awareness, which EnableVisualStyles and SetHighDpiMode used to supply.");
+  }
+}

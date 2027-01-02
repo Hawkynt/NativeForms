@@ -1,0 +1,111 @@
+Gauge.cs | Category | Adjusted | 3
+Gauge.cs | Control | Adjusted | 1
+Gauge.cs | DefaultEvent | Adjusted | 1
+Gauge.cs | DefaultProperty | Adjusted | 1
+Gauge.cs | DefaultValue | Adjusted | 2
+Gauge.cs | Description | Adjusted | 2
+Gauge.cs | DoubleBuffered | Adjusted | 1
+Gauge.cs | OnLayout | Adjusted | 1
+Gauge.cs | SetStyle | Adjusted | 1
+Gauge.cs | System.Windows.Forms | Adjusted | 1
+HexBox.cs | Category | Adjusted | 2
+HexBox.cs | CreateParams | NeedsAttention | 1
+HexBox.cs | DefaultEvent | Adjusted | 1
+HexBox.cs | DefaultProperty | Adjusted | 1
+HexBox.cs | DefaultValue | Adjusted | 1
+HexBox.cs | Description | Adjusted | 2
+HexBox.cs | Editor | NeedsAttention | 1
+HexBox.cs | Localizable | NeedsAttention | 1
+HexBox.cs | System.Windows.Forms | Adjusted | 1
+HexBox.cs | WndProc | NeedsAttention | 1
+RoundButton.cs | Browsable | Adjusted | 2
+RoundButton.cs | Category | Adjusted | 2
+RoundButton.cs | DefaultEvent | Adjusted | 1
+RoundButton.cs | DefaultProperty | Adjusted | 1
+RoundButton.cs | DefaultValue | Adjusted | 1
+RoundButton.cs | Description | Adjusted | 2
+RoundButton.cs | Designer | NeedsAttention | 1
+RoundButton.cs | DesignerSerializationVisibility | Adjusted | 2
+RoundButton.cs | OnMouseEnter | Adjusted | 1
+RoundButton.cs | System.Windows.Forms | Adjusted | 1
+RoundButton.cs | ToolboxBitmap | Adjusted | 1
+RoundButton.cs | ToolboxItem | Adjusted | 1
+Shapes.csproj | Hawkynt.NativeForms | Adjusted | 1
+Shapes.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
+Shapes.csproj | Project | Adjusted | 1
+Shapes.csproj | TargetFramework | Adjusted | 1
+Shapes.csproj | UseWindowsForms | Adjusted | 1
+Shapes.csproj | api | System.Drawing.Color | 3
+Shapes.csproj | api | System.Drawing.Color.LightSkyBlue | 1
+Shapes.csproj | api | System.Drawing.Graphics.DrawRectangle(Pen, Rectangle) | 1
+Shapes.csproj | api | System.Drawing.Graphics.FillRectangle(Brush, Rectangle) | 2
+Shapes.csproj | api | System.Drawing.Pen | 2
+Shapes.csproj | api | System.Drawing.Pen..ctor(Color) | 1
+Shapes.csproj | api | System.Drawing.Rectangle | 4
+Shapes.csproj | api | System.Drawing.Rectangle..ctor(int, int, int, int) | 2
+Shapes.csproj | api | System.Drawing.Size | 2
+Shapes.csproj | api | System.Drawing.Size..ctor(int, int) | 1
+Shapes.csproj | api | System.Drawing.SolidBrush | 4
+Shapes.csproj | api | System.Drawing.SolidBrush..ctor(Color) | 2
+Shapes.csproj | api | System.Drawing.ToolboxBitmapAttribute..ctor(Type) on System.Windows.Forms.Button | 1
+Shapes.csproj | api | System.Drawing.ToolboxBitmapAttribute..ctor(Type) | 1
+Shapes.csproj | api | System.Windows.Forms.Button | 2
+Shapes.csproj | api | System.Windows.Forms.Control | 1
+Shapes.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Button | 1
+Shapes.csproj | api | System.Windows.Forms.Control.BackColor | 1
+Shapes.csproj | api | System.Windows.Forms.Control.CreateParams on System.Windows.Forms.TextBox | 1
+Shapes.csproj | api | System.Windows.Forms.Control.CreateParams | 2
+Shapes.csproj | api | System.Windows.Forms.Control.DefaultSize | 1
+Shapes.csproj | api | System.Windows.Forms.Control.DoubleBuffered (set) | 1
+Shapes.csproj | api | System.Windows.Forms.Control.DoubleBuffered | 1
+Shapes.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Button | 1
+Shapes.csproj | api | System.Windows.Forms.Control.ForeColor | 2
+Shapes.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Button | 1
+Shapes.csproj | api | System.Windows.Forms.Control.Height | 2
+Shapes.csproj | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.Button | 4
+Shapes.csproj | api | System.Windows.Forms.Control.Invalidate() | 5
+Shapes.csproj | api | System.Windows.Forms.Control.OnClick(EventArgs) on System.Windows.Forms.Button | 1
+Shapes.csproj | api | System.Windows.Forms.Control.OnClick(EventArgs) | 2
+Shapes.csproj | api | System.Windows.Forms.Control.OnHandleCreated(EventArgs) | 2
+Shapes.csproj | api | System.Windows.Forms.Control.OnKeyPress(KeyPressEventArgs) on System.Windows.Forms.TextBox | 1
+Shapes.csproj | api | System.Windows.Forms.Control.OnKeyPress(KeyPressEventArgs) | 2
+Shapes.csproj | api | System.Windows.Forms.Control.OnLayout(LayoutEventArgs) | 2
+Shapes.csproj | api | System.Windows.Forms.Control.OnMouseEnter(EventArgs) on System.Windows.Forms.Button | 1
+Shapes.csproj | api | System.Windows.Forms.Control.OnMouseEnter(EventArgs) | 2
+Shapes.csproj | api | System.Windows.Forms.Control.OnMouseLeave(EventArgs) on System.Windows.Forms.Button | 1
+Shapes.csproj | api | System.Windows.Forms.Control.OnMouseLeave(EventArgs) | 2
+Shapes.csproj | api | System.Windows.Forms.Control.OnPaint(PaintEventArgs) on System.Windows.Forms.Button | 1
+Shapes.csproj | api | System.Windows.Forms.Control.OnPaint(PaintEventArgs) | 4
+Shapes.csproj | api | System.Windows.Forms.Control.OnResize(EventArgs) | 2
+Shapes.csproj | api | System.Windows.Forms.Control.OnTextChanged(EventArgs) on System.Windows.Forms.TextBox | 1
+Shapes.csproj | api | System.Windows.Forms.Control.OnTextChanged(EventArgs) | 2
+Shapes.csproj | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) | 1
+Shapes.csproj | api | System.Windows.Forms.Control.Text (set) | 1
+Shapes.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 2
+Shapes.csproj | api | System.Windows.Forms.Control.Text | 2
+Shapes.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Button | 1
+Shapes.csproj | api | System.Windows.Forms.Control.Width | 2
+Shapes.csproj | api | System.Windows.Forms.Control.WndProc(ref Message) on System.Windows.Forms.TextBox | 1
+Shapes.csproj | api | System.Windows.Forms.Control.WndProc(ref Message) | 2
+Shapes.csproj | api | System.Windows.Forms.ControlStyles | 4
+Shapes.csproj | api | System.Windows.Forms.ControlStyles.AllPaintingInWmPaint | 1
+Shapes.csproj | api | System.Windows.Forms.ControlStyles.OptimizedDoubleBuffer | 1
+Shapes.csproj | api | System.Windows.Forms.ControlStyles.ResizeRedraw | 1
+Shapes.csproj | api | System.Windows.Forms.ControlStyles.UserPaint | 1
+Shapes.csproj | api | System.Windows.Forms.CreateParams | 2
+Shapes.csproj | api | System.Windows.Forms.CreateParams.Style (set) | 1
+Shapes.csproj | api | System.Windows.Forms.CreateParams.Style | 1
+Shapes.csproj | api | System.Windows.Forms.KeyPressEventArgs | 1
+Shapes.csproj | api | System.Windows.Forms.KeyPressEventArgs.Handled (set) | 1
+Shapes.csproj | api | System.Windows.Forms.KeyPressEventArgs.Handled | 1
+Shapes.csproj | api | System.Windows.Forms.KeyPressEventArgs.KeyChar | 2
+Shapes.csproj | api | System.Windows.Forms.LayoutEventArgs | 1
+Shapes.csproj | api | System.Windows.Forms.Message | 1
+Shapes.csproj | api | System.Windows.Forms.Message.Msg | 1
+Shapes.csproj | api | System.Windows.Forms.PaintEventArgs | 2
+Shapes.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawRectangle | 1
+Shapes.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then FillRectangle | 2
+Shapes.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics | 3
+Shapes.csproj | api | System.Windows.Forms.TextBox | 1
+Shapes.csproj | build | Succeeded | 1
+Shapes.csproj | forms | 0 | 1

@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Hawkynt.NativeForms.Demo</AssemblyName>
+    <RootNamespace>Hawkynt.NativeForms.Demo</RootNamespace>
+    <IsPackable>false</IsPackable>
+
+    <!-- The demo is the AOT proof: it must publish clean with PublishAot=true on each platform. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <InvariantGlobalization>true</InvariantGlobalization>
+
+    <!-- The autopilot walkthrough writes GdkEvent fields through pointers, which the LibraryImport
+         generator and Unsafe.AsRef both need an unsafe context for. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Binds the process to ComCtl32 version 6, which is the only way a Windows process reaches the
+         themed stock controls; see the file itself. Harmless on Linux and macOS, where nothing reads
+         a Win32 resource. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <!-- The measure-startup switch writes the same startup report as the startup probe (PRD §4, #277). -->
+  <ItemGroup>
+    <Compile Include="..\NativeForms.StartupProbe\StartupReport.cs" Link="StartupReport.cs" />
+    <Compile Include="..\NativeForms.StartupProbe\ManagedHeap.cs" Link="ManagedHeap.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- AccessibilityTreeTests opens the gallery's MainForm and reads its tree back per platform. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeForms.Core\NativeForms.Core.csproj" />
+    <ProjectReference Include="..\NativeForms.Flags\NativeForms.Flags.csproj" />
+    <ProjectReference Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
+    <ProjectReference Include="..\NativeForms.Diagrams\NativeForms.Diagrams.csproj" />
+    <ProjectReference Include="..\NativeForms.Backends.Windows\NativeForms.Backends.Windows.csproj" />
+    <ProjectReference Include="..\NativeForms.Backends.Gtk\NativeForms.Backends.Gtk.csproj" />
+    <ProjectReference Include="..\NativeForms.Backends.MacOS\NativeForms.Backends.MacOS.csproj" />
+    <!-- The source generators, compile-time only, as the Core package carries them for an app. -->
+    <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- The window title comes from a generated resource accessor (#227), so the AOT publish proves the
+       accessors trim clean; the culture switch in Program.cs shows the German one. -->
+  <ItemGroup>
+    <AdditionalFiles Include="Resources\GalleryStrings*.resx" />
+    <EmbeddedResource Remove="Resources\GalleryStrings*.resx" />
+  </ItemGroup>
+
+  <!-- Help > About is a localizable form (#231): its generated ApplyCultureResources is in the AOT publish too. -->
+  <ItemGroup>
+    <AdditionalFiles Include="AboutForm*.resx" />
+    <EmbeddedResource Remove="AboutForm*.resx" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,304 @@
+ | C1 (third-party): 19 types without a mapping | NeedsAttention | 1
+CustomRowDetail.cs | C1.Win | NeedsAttention | 1
+CustomRowDetail.cs | CS0246 | NeedsAttention | 16
+CustomRowDetail.cs | CS0538 | NeedsAttention | 6
+FlexGridShowcaseDemo.csproj | C1.Win | NeedsAttention | 1
+FlexGridShowcaseDemo.csproj | C1.Win.FlexGrid | NeedsAttention | 1
+FlexGridShowcaseDemo.csproj | C1.Win.Ribbon | NeedsAttention | 1
+FlexGridShowcaseDemo.csproj | C1.Win.RulesManager | NeedsAttention | 1
+FlexGridShowcaseDemo.csproj | C1.Win.SuperTooltip | NeedsAttention | 1
+FlexGridShowcaseDemo.csproj | C1.Win.Themes | NeedsAttention | 1
+FlexGridShowcaseDemo.csproj | Hawkynt.NativeForms | Adjusted | 1
+FlexGridShowcaseDemo.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
+FlexGridShowcaseDemo.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
+FlexGridShowcaseDemo.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+FlexGridShowcaseDemo.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
+FlexGridShowcaseDemo.csproj | MainForm.Designer.cs | Adjusted | 1
+FlexGridShowcaseDemo.csproj | MainForm.resx | Adjusted | 1
+FlexGridShowcaseDemo.csproj | Project | Adjusted | 1
+FlexGridShowcaseDemo.csproj | TargetFramework | Adjusted | 1
+FlexGridShowcaseDemo.csproj | UseWindowsForms | Adjusted | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Bitmap | 36
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color | 13
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color.DarkBlue | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color.FromArgb(int, int, int) | 7
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color.Green | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color.Red | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color.Transparent | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color.White | 2
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Font | 3
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Font..ctor(string, float) | 3
+FlexGridShowcaseDemo.csproj | api | System.Drawing.FontStyle | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.FontStyle.Bold | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Icon | 4
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Image | 5
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Point | 2
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Point..ctor(int, int) | 2
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Size | 7
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Size..ctor(int, int) | 4
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Size.Width (set) | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Size.Width | 4
+FlexGridShowcaseDemo.csproj | api | System.Drawing.SizeF | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Application | 4
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Application.SetHighDpiMode(HighDpiMode) | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Font | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Size (set) | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Size | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Text (set) | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 2
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Text | 2
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.DockStyle | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.DockStyle.Fill | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.FormStartPosition | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.FormStartPosition.CenterScreen | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.HighDpiMode | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.HighDpiMode.SystemAware | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Label | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Padding | 3
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Padding..ctor(int) | 3
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.RightToLeft | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.RightToLeft.Inherit | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.TextFormatFlags | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.TextFormatFlags.WordBreak | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.TextRenderer | 2
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.TextRenderer.MeasureText(string, Font, Size, TextFormatFlags) | 1
+FlexGridShowcaseDemo.csproj | app.manifest | Adjusted | 1
+FlexGridShowcaseDemo.csproj | build | Failed | 1
+FlexGridShowcaseDemo.csproj | forms | 1 | 1
+MainForm.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this._errorProvider)).BeginInit | Mapped | 1
+MainForm.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this._errorProvider)).EndInit | Mapped | 1
+MainForm.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this._flexGrid)).BeginInit | Mapped | 1
+MainForm.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this._flexGrid)).EndInit | Mapped | 1
+MainForm.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this._ribbon)).BeginInit | Mapped | 1
+MainForm.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this._ribbon)).EndInit | Mapped | 1
+MainForm.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this._themeController)).BeginInit | Mapped | 1
+MainForm.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this._themeController)).EndInit | Mapped | 1
+MainForm.Designer.cs | C1.Win | NeedsAttention | 1
+MainForm.Designer.cs | CS0103 | NeedsAttention | 7
+MainForm.Designer.cs | CS0246 | NeedsAttention | 72
+MainForm.Designer.cs | CS1061 | NeedsAttention | 15
+MainForm.Designer.cs | Dispose | Adjusted | 1
+MainForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
+MainForm.Designer.cs | Form.AutoScaleMode | Convert | 1
+MainForm.Designer.cs | Form.ClientSize | Same | 1
+MainForm.Designer.cs | Form.Font | Convert | 1
+MainForm.Designer.cs | Form.ForeColor | Same | 1
+MainForm.Designer.cs | Form.Margin | Same | 1
+MainForm.Designer.cs | Form.Name | Same | 1
+MainForm.Designer.cs | Form.StartPosition | Convert | 1
+MainForm.Designer.cs | Form.Text | Same | 1
+MainForm.Designer.cs | _errorProvider (C1.Win.SuperTooltip.C1SuperErrorProvider) | NeedsAttention | 1
+MainForm.Designer.cs | _flexGrid (C1.Win.FlexGrid.C1FlexGrid) | NeedsAttention | 1
+MainForm.Designer.cs | _flexGrid.StyleInfo | Adjusted | 1
+MainForm.Designer.cs | _ribbon (C1.Win.Ribbon.C1Ribbon) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonApplicationMenu (C1.Win.Ribbon.RibbonApplicationMenu) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonBottomToolBar (C1.Win.Ribbon.RibbonBottomToolBar) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonButtonFilter (C1.Win.Ribbon.RibbonButton) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonCheckBoxGroupByCountry (C1.Win.Ribbon.RibbonCheckBox) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonCheckBoxGroupByProduct (C1.Win.Ribbon.RibbonCheckBox) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonComboBoxDataSize (C1.Win.Ribbon.RibbonComboBox) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonComboBoxThemes (C1.Win.Ribbon.RibbonComboBox) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonConfigToolBar (C1.Win.Ribbon.RibbonConfigToolBar) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonGroupData (C1.Win.Ribbon.RibbonGroup) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonGroupGroup (C1.Win.Ribbon.RibbonGroup) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonMenuColumns (C1.Win.Ribbon.RibbonMenu) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonMenuFormatting (C1.Win.Ribbon.RibbonMenu) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonQat (C1.Win.Ribbon.RibbonQat) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonSeparatorData (C1.Win.Ribbon.RibbonSeparator) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonSeparatorGroup (C1.Win.Ribbon.RibbonSeparator) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonTabData (C1.Win.Ribbon.RibbonTab) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonTextBoxSearch (C1.Win.Ribbon.RibbonTextBox) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonToolBarSearch (C1.Win.Ribbon.RibbonToolBar) | NeedsAttention | 1
+MainForm.Designer.cs | _ribbonTopToolBar (C1.Win.Ribbon.RibbonTopToolBar) | NeedsAttention | 1
+MainForm.Designer.cs | _themeController (C1.Win.Themes.C1ThemeController) | NeedsAttention | 1
+MainForm.Designer.cs | _tooltip (C1.Win.SuperTooltip.C1SuperTooltip) | NeedsAttention | 1
+MainForm.Designer.cs | component | C1FlexGrid | 1
+MainForm.Designer.cs | component | C1Ribbon | 1
+MainForm.Designer.cs | component | C1SuperErrorProvider | 1
+MainForm.Designer.cs | component | C1SuperTooltip | 1
+MainForm.Designer.cs | component | C1ThemeController | 1
+MainForm.Designer.cs | component | RibbonApplicationMenu | 1
+MainForm.Designer.cs | component | RibbonBottomToolBar | 1
+MainForm.Designer.cs | component | RibbonButton | 1
+MainForm.Designer.cs | component | RibbonCheckBox | 2
+MainForm.Designer.cs | component | RibbonComboBox | 2
+MainForm.Designer.cs | component | RibbonConfigToolBar | 1
+MainForm.Designer.cs | component | RibbonGroup | 2
+MainForm.Designer.cs | component | RibbonMenu | 2
+MainForm.Designer.cs | component | RibbonQat | 1
+MainForm.Designer.cs | component | RibbonSeparator | 2
+MainForm.Designer.cs | component | RibbonTab | 1
+MainForm.Designer.cs | component | RibbonTextBox | 1
+MainForm.Designer.cs | component | RibbonToolBar | 1
+MainForm.Designer.cs | component | RibbonTopToolBar | 1
+MainForm.Designer.cs | placeholder | C1FlexGrid | 1
+MainForm.Designer.cs | placeholder | C1Ribbon | 1
+MainForm.Designer.cs | source | C1FlexGrid | 1
+MainForm.Designer.cs | source | C1Ribbon | 1
+MainForm.Designer.cs | source | C1SuperErrorProvider | 1
+MainForm.Designer.cs | source | C1SuperTooltip | 1
+MainForm.Designer.cs | source | C1ThemeController | 1
+MainForm.Designer.cs | source | Form | 1
+MainForm.Designer.cs | source | RibbonApplicationMenu | 1
+MainForm.Designer.cs | source | RibbonBottomToolBar | 1
+MainForm.Designer.cs | source | RibbonButton | 1
+MainForm.Designer.cs | source | RibbonCheckBox | 2
+MainForm.Designer.cs | source | RibbonComboBox | 2
+MainForm.Designer.cs | source | RibbonConfigToolBar | 1
+MainForm.Designer.cs | source | RibbonGroup | 2
+MainForm.Designer.cs | source | RibbonMenu | 2
+MainForm.Designer.cs | source | RibbonQat | 1
+MainForm.Designer.cs | source | RibbonSeparator | 2
+MainForm.Designer.cs | source | RibbonTab | 1
+MainForm.Designer.cs | source | RibbonTextBox | 1
+MainForm.Designer.cs | source | RibbonToolBar | 1
+MainForm.Designer.cs | source | RibbonTopToolBar | 1
+MainForm.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+MainForm.Designer.cs | this.AutoScaleMode | Mapped | 1
+MainForm.Designer.cs | this.ClientSize | Mapped | 1
+MainForm.Designer.cs | this.Controls.Add | Mapped | 2
+MainForm.Designer.cs | this.Font | Mapped | 1
+MainForm.Designer.cs | this.ForeColor | Mapped | 1
+MainForm.Designer.cs | this.Margin | Mapped | 1
+MainForm.Designer.cs | this.Name | Mapped | 1
+MainForm.Designer.cs | this.PerformLayout | Mapped | 1
+MainForm.Designer.cs | this.ResumeLayout | Mapped | 1
+MainForm.Designer.cs | this.StartPosition | Mapped | 1
+MainForm.Designer.cs | this.SuspendLayout | Mapped | 1
+MainForm.Designer.cs | this.Text | Mapped | 1
+MainForm.Designer.cs | this._errorProvider | Mapped | 1
+MainForm.Designer.cs | this._errorProvider.ContainerControl | Mapped | 1
+MainForm.Designer.cs | this._errorProvider.ToolTip | Mapped | 1
+MainForm.Designer.cs | this._flexGrid | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.AllowFiltering | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.BackColor | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.ColumnInfo | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.Dock | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.DrawMode | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.ForeColor | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.GridChanged | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.Location | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.Margin | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.Name | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.OwnerDrawCell | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.ShowErrors | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.ShowThemedHeaders | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.Size | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.StyleInfo | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.TabIndex | Mapped | 1
+MainForm.Designer.cs | this._flexGrid.Tree.LineColor | Mapped | 1
+MainForm.Designer.cs | this._ribbon | Mapped | 1
+MainForm.Designer.cs | this._ribbon.ApplicationMenuHolder | Mapped | 1
+MainForm.Designer.cs | this._ribbon.BottomToolBarHolder | Mapped | 1
+MainForm.Designer.cs | this._ribbon.ConfigToolBarHolder | Mapped | 1
+MainForm.Designer.cs | this._ribbon.Location | Mapped | 1
+MainForm.Designer.cs | this._ribbon.Margin | Mapped | 1
+MainForm.Designer.cs | this._ribbon.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbon.QatHolder | Mapped | 1
+MainForm.Designer.cs | this._ribbon.Size | Mapped | 1
+MainForm.Designer.cs | this._ribbon.Tabs.Add | Mapped | 1
+MainForm.Designer.cs | this._ribbon.ToolTipSettings.BackColor | Mapped | 1
+MainForm.Designer.cs | this._ribbon.ToolTipSettings.BackgroundGradient | Mapped | 1
+MainForm.Designer.cs | this._ribbon.ToolTipSettings.Border | Mapped | 1
+MainForm.Designer.cs | this._ribbon.ToolTipSettings.BorderColor | Mapped | 1
+MainForm.Designer.cs | this._ribbon.ToolTipSettings.Font | Mapped | 1
+MainForm.Designer.cs | this._ribbon.ToolTipSettings.ForeColor | Mapped | 1
+MainForm.Designer.cs | this._ribbon.ToolTipSettings.InitialDelay | Mapped | 1
+MainForm.Designer.cs | this._ribbon.ToolTipSettings.ReshowDelay | Mapped | 1
+MainForm.Designer.cs | this._ribbon.ToolTipSettings.Shadow | Mapped | 1
+MainForm.Designer.cs | this._ribbon.TopToolBarHolder | Mapped | 1
+MainForm.Designer.cs | this._ribbon.ViewMode | Mapped | 1
+MainForm.Designer.cs | this._ribbonApplicationMenu | Mapped | 1
+MainForm.Designer.cs | this._ribbonApplicationMenu.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonApplicationMenu.Visible | Mapped | 1
+MainForm.Designer.cs | this._ribbonBottomToolBar | Mapped | 1
+MainForm.Designer.cs | this._ribbonBottomToolBar.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonBottomToolBar.Visible | Mapped | 1
+MainForm.Designer.cs | this._ribbonButtonFilter | Mapped | 1
+MainForm.Designer.cs | this._ribbonButtonFilter.Click | Mapped | 1
+MainForm.Designer.cs | this._ribbonButtonFilter.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonCheckBoxGroupByCountry | Mapped | 1
+MainForm.Designer.cs | this._ribbonCheckBoxGroupByCountry.CheckedChanged | Mapped | 1
+MainForm.Designer.cs | this._ribbonCheckBoxGroupByCountry.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonCheckBoxGroupByCountry.Text | Mapped | 1
+MainForm.Designer.cs | this._ribbonCheckBoxGroupByProduct | Mapped | 1
+MainForm.Designer.cs | this._ribbonCheckBoxGroupByProduct.CheckedChanged | Mapped | 1
+MainForm.Designer.cs | this._ribbonCheckBoxGroupByProduct.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonCheckBoxGroupByProduct.Text | Mapped | 1
+MainForm.Designer.cs | this._ribbonComboBoxDataSize | Mapped | 1
+MainForm.Designer.cs | this._ribbonComboBoxDataSize.DropDownStyle | Mapped | 1
+MainForm.Designer.cs | this._ribbonComboBoxDataSize.Label | Mapped | 1
+MainForm.Designer.cs | this._ribbonComboBoxDataSize.MaxLength | Mapped | 1
+MainForm.Designer.cs | this._ribbonComboBoxDataSize.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonComboBoxDataSize.SelectedIndexChanged | Mapped | 1
+MainForm.Designer.cs | this._ribbonComboBoxDataSize.TextAreaWidth | Mapped | 1
+MainForm.Designer.cs | this._ribbonComboBoxThemes | Mapped | 1
+MainForm.Designer.cs | this._ribbonComboBoxThemes.DropDownStyle | Mapped | 1
+MainForm.Designer.cs | this._ribbonComboBoxThemes.Label | Mapped | 1
+MainForm.Designer.cs | this._ribbonComboBoxThemes.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonComboBoxThemes.SelectedIndexChanged | Mapped | 1
+MainForm.Designer.cs | this._ribbonComboBoxThemes.TextAreaWidth | Mapped | 1
+MainForm.Designer.cs | this._ribbonConfigToolBar | Mapped | 1
+MainForm.Designer.cs | this._ribbonConfigToolBar.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonConfigToolBar.Visible | Mapped | 1
+MainForm.Designer.cs | this._ribbonGroupData | Mapped | 1
+MainForm.Designer.cs | this._ribbonGroupData.Items.Add | Mapped | 6
+MainForm.Designer.cs | this._ribbonGroupData.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonGroupData.Text | Mapped | 1
+MainForm.Designer.cs | this._ribbonGroupGroup | Mapped | 1
+MainForm.Designer.cs | this._ribbonGroupGroup.Items.Add | Mapped | 2
+MainForm.Designer.cs | this._ribbonGroupGroup.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonGroupGroup.Text | Mapped | 1
+MainForm.Designer.cs | this._ribbonMenuColumns | Mapped | 1
+MainForm.Designer.cs | this._ribbonMenuColumns.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonMenuColumns.Text | Mapped | 1
+MainForm.Designer.cs | this._ribbonMenuFormatting | Mapped | 1
+MainForm.Designer.cs | this._ribbonMenuFormatting.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonMenuFormatting.Text | Mapped | 1
+MainForm.Designer.cs | this._ribbonQat | Mapped | 1
+MainForm.Designer.cs | this._ribbonQat.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonSeparatorData | Mapped | 1
+MainForm.Designer.cs | this._ribbonSeparatorData.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonSeparatorGroup | Mapped | 1
+MainForm.Designer.cs | this._ribbonSeparatorGroup.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonTabData | Mapped | 1
+MainForm.Designer.cs | this._ribbonTabData.Groups.Add | Mapped | 2
+MainForm.Designer.cs | this._ribbonTabData.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonTabData.Text | Mapped | 1
+MainForm.Designer.cs | this._ribbonTextBoxSearch | Mapped | 1
+MainForm.Designer.cs | this._ribbonTextBoxSearch.ChangeCommitted | Mapped | 1
+MainForm.Designer.cs | this._ribbonTextBoxSearch.Label | Mapped | 1
+MainForm.Designer.cs | this._ribbonTextBoxSearch.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonTextBoxSearch.TextChanged | Mapped | 1
+MainForm.Designer.cs | this._ribbonToolBarSearch | Mapped | 1
+MainForm.Designer.cs | this._ribbonToolBarSearch.Items.Add | Mapped | 2
+MainForm.Designer.cs | this._ribbonToolBarSearch.Name | Mapped | 1
+MainForm.Designer.cs | this._ribbonTopToolBar | Mapped | 1
+MainForm.Designer.cs | this._ribbonTopToolBar.Items.Add | Mapped | 1
+MainForm.Designer.cs | this._ribbonTopToolBar.Name | Mapped | 1
+MainForm.Designer.cs | this._themeController | Mapped | 1
+MainForm.Designer.cs | this._themeController.ObjectThemeApplied | Mapped | 1
+MainForm.Designer.cs | this._themeController.SetTheme | Mapped | 5
+MainForm.Designer.cs | this._tooltip | Mapped | 1
+MainForm.Designer.cs | this._tooltip.BackgroundGradient | Mapped | 1
+MainForm.Designer.cs | this._tooltip.BorderColor | Mapped | 1
+MainForm.Designer.cs | this._tooltip.Font | Mapped | 1
+MainForm.Designer.cs | this._tooltip.RightToLeft | Mapped | 1
+MainForm.Designer.cs | this.components | Mapped | 1
+MainForm.cs | C1.Win | NeedsAttention | 1
+MainForm.cs | CS0103 | NeedsAttention | 17
+MainForm.cs | CS0118 | NeedsAttention | 1
+MainForm.cs | CS0246 | NeedsAttention | 73
+MainForm.cs | CS0747 | NeedsAttention | 1
+Program.cs | Application.Run | Adjusted | 1
+Program.cs | CS1503 | NeedsAttention | 1
+Program.cs | EnableVisualStyles | Adjusted | 1
+Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
+Program.cs | SetHighDpiMode | Adjusted | 1

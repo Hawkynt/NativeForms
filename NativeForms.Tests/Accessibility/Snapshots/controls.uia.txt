@@ -1,0 +1,99 @@
+## Button
+Window "a11y Button" [focusable]
+  Button "OK" [focusable]
+
+## Button disabled
+Window "a11y Button disabled" [focusable]
+  Button "Disabled" [disabled, focusable]
+
+## CheckBox native
+Window "a11y CheckBox native" [focusable]
+  CheckBox "Native check" [focusable]
+
+## CheckBox painted checked
+Window "a11y CheckBox painted checked" [focusable]
+  CheckBox "Remember me" [checked, focusable]
+
+## ComboBox
+Window "a11y ComboBox" [focusable]
+  ComboBox [collapsed, focusable]
+    Button "Open"
+
+## DataGridView 3x3
+Window "a11y DataGridView 3x3" [focusable]
+  DataGrid "Grid" [focusable]
+    HeaderItem "A"
+    HeaderItem "B"
+    HeaderItem "C"
+    DataItem "Row 1" [focusable]
+      DataItem "a1" [focusable, selected]
+      DataItem "b1" [focusable]
+      DataItem "c1" [focusable]
+    DataItem "Row 2" [focusable]
+      DataItem "a2" [focusable]
+      DataItem "b2" [focusable]
+      DataItem "c2" [focusable]
+    DataItem "Row 3" [focusable]
+      DataItem "a3" [focusable]
+      DataItem "b3" [focusable]
+      DataItem "c3" [focusable]
+
+## GroupBox
+Window "a11y GroupBox" [focusable]
+  Group "Group"
+    Button "Inside" [focusable]
+    Group "Group" [focusable]
+
+## Label
+Window "a11y Label" [focusable]
+  Text "Caption"
+
+## LinkLabel
+Window "a11y LinkLabel" [focusable]
+  Pane "Project page"
+    Hyperlink "Project page" [focusable]
+
+## ListBox
+Window "a11y ListBox" [focusable]
+  List [focusable]
+    ListItem "Red" [focusable, selected]
+    ListItem "Green" [focusable]
+    ListItem "Blue" [focusable]
+
+## ListView
+Window "a11y ListView" [focusable]
+  List "Files" [focusable]
+    ListItem "readme.md" [focusable]
+    ListItem "build.sh" [focusable]
+
+## ProgressBar
+Window "a11y ProgressBar" [focusable]
+  ProgressBar [focusable]
+
+## RadioButton
+Window "a11y RadioButton" [focusable]
+  RadioButton "Option" [focusable, selected]
+
+## TabControl
+Window "a11y TabControl" [focusable]
+  Tab [focusable]
+    TabItem "General"
+
+## TextBox
+Window "a11y TextBox" [focusable]
+  Edit [focusable]
+
+## TrackBar
+Window "a11y TrackBar" [focusable]
+  Slider [focusable]
+    Button "Page left"
+    Thumb "Position"
+    Button "Page right"
+
+## TreeView
+Window "a11y TreeView" [focusable]
+  Tree "Folders" [focusable]
+    TreeItem "Root" [expanded, focusable]
+      TreeItem "Child one" [focusable]
+      TreeItem "Child two" [focusable]
+    TreeItem "Second" [focusable]

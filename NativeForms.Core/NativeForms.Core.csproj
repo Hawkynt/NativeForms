@@ -1,0 +1,90 @@
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot;PublishTrimmed">
+
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(NativeFormsLibraryTargetFrameworks)</TargetFrameworks>
+    <!-- An app published with -p:PublishAot=true or -p:PublishTrimmed=true hands that global property
+         to every project it references, and the SDK refuses it for the older frameworks here
+         (NETSDK1207, NETSDK1124). A library is never published itself: the app compiles it. -->
+    <PublishAot>false</PublishAot>
+    <PublishTrimmed>false</PublishTrimmed>
+    <AssemblyName>Hawkynt.NativeForms</AssemblyName>
+    <RootNamespace>Hawkynt.NativeForms</RootNamespace>
+    <PackageId>Hawkynt.NativeForms</PackageId>
+    <Version>1.0.0</Version>
+    <Description>A fast, low-footprint, trim/AOT-compatible UI toolkit with a Windows Forms-shaped API that renders through platform-native widgets (Win32, GTK, Cocoa) via P/Invoke. This is the platform-agnostic core: public controls plus the backend abstraction.</Description>
+    <PackageTags>ui;winforms;gui;cross-platform;native;pinvoke;gtk;win32;aot;trimming</PackageTags>
+
+    <!-- Ships a .snupkg to nuget.org's symbol server, which needs a real portable PDB; this
+         overrides the repo-wide Release DebugType=none (see Directory.Build.props). -->
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+
+    <!-- Headline goal of this repo: consumers can trim and NativeAOT-compile against us.
+         IsAotCompatible turns on the trim + AOT + single-file analyzers so any reflection or
+         unbounded generic sneaking in fails the build here rather than in a consumer's app. -->
+    <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))">true</IsAotCompatible>
+  </PropertyGroup>
+
+  <!-- Tests assert against internal seams (peer wiring, lazy materialization) that must not
+       become public API just to be testable. The backends share the peer-side infrastructure
+       (paint-args reuse) for the same reason. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+    <!-- Shares the headless backend above, on which it runs converted forms. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Design.Tests" />
+    <!-- Scene rendering uses the same visibility decision as a child peer. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Design" />
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Backends.Windows" />
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Backends.Gtk" />
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Backends.MacOS" />
+    <!-- The gallery's autopilot and shoot hold the animation clock, so a picture never catches a frame. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Demo" />
+    <!-- The chart package is an owner-drawn control family of its own: it shares the hover tip,
+         the colour maths and the theme hooks every owner-drawn control in the core uses. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Charting" />
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Diagrams" />
+    <!-- The compatibility package reads which drop-down hosts a control. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.WinForms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Compile-time only: the default interface members for the frameworks before them. -->
+    <ProjectReference Include="..\NativeForms.DownLevel.Generators\NativeForms.DownLevel.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
+                      GlobalPropertiesToRemove="TargetFramework" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' != '' AND $([MSBuild]::GetTargetFrameworkIdentifier('$(TargetFramework)')) == '.NETFramework'">
+    <!-- PictureBox loads http(s) locations; .NET Framework keeps the client in an assembly of its own. -->
+    <Reference Include="System.Net.Http" Condition="$([MSBuild]::VersionGreaterThanOrEquals($([MSBuild]::GetTargetFrameworkVersion('$(TargetFramework)')), '4.5'))" />
+    <!-- INotifyCollectionChanged lives in WPF's base assembly there. -->
+    <Reference Include="WindowsBase" Condition="'$(TargetFramework)' == 'net35'" />
+  </ItemGroup>
+
+  <!-- Bundle the PropertyGrid source generator INSIDE this package as an analyzer asset. It is not a
+       ProjectReference (which would drag the netstandard2.0 analyzer into a consumer's NativeAOT publish
+       graph and trip NETSDK1207); instead its prebuilt DLL is packed under analyzers/dotnet/cs. Referencing
+       the Hawkynt.NativeForms package therefore turns on `[GridEditable]` → PopulateGrid automatically, while
+       the typed AddRow<T> builders keep working with no attributes and no analyzer at all.
+
+       The hook is on GenerateNuspec, not Pack: GenerateNuspec is where the PackTask actually copies
+       the file, and MSBuild runs a target's DependsOnTargets (which is how Pack reaches GenerateNuspec)
+       BEFORE any BeforeTargets="Pack" hook — so hooking Pack built the generator too late and the pack
+       only found a DLL that some earlier build had happened to leave in bin. -->
+  <Target Name="_BuildPropertyGridGenerator" BeforeTargets="GenerateNuspec">
+    <MSBuild Projects="..\NativeForms.Generators\NativeForms.Generators.csproj" Properties="Configuration=$(Configuration)" Targets="Build" />
+  </Target>
+
+  <ItemGroup>
+    <None Include="..\NativeForms.Generators\bin\$(Configuration)\netstandard2.0\NativeForms.Generators.dll"
+          Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="THIRD-PARTY-NOTICE.*.txt" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

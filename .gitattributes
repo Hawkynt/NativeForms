@@ -1,0 +1,11 @@
+# Every text file is LF in the repository and in every checkout, Windows included (#656). Raw-string
+# samples in the tests are compared against LF text; a CRLF checkout made them pass or fail by platform.
+# CRLF handling is covered by tests that build their CRLF input in code. Folders whose files are
+# compared byte for byte carry their own .gitattributes (Resources/Corpus: `* -text`).
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.gif binary
+*.jpg binary
+*.bmp binary

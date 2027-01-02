@@ -1,0 +1,15 @@
+Drawing/Xbrz.cs is converted from the xBRZ rescaler of Hawkynt's C# Framework Extensions,
+https://github.com/Hawkynt/C--FrameworkExtensions, file
+System.Drawing.Extensions/ColorProcessing/Resizing/Rescalers/Xbrz.cs at commit
+89c3f77fb80bef1b0b5c37e44e638816a03d6541 (the Xbrz19 type: release 1.9 behaviour), with the
+configuration of that library's fast upscale path - exact colour equality, the squared CompuPhase
+colour distance, integer blends, edge pixels extended. That library is generic over colour spaces;
+the conversion is its 32-bit ARGB instance. Its output was checked to be bit-identical to the
+original's at 2x to 6x on the Silk, FatCow and Fugue icon sets and on random palette images.
+
+The xBRZ algorithm is by Zenju (https://sourceforge.net/projects/xbrz). The Framework Extensions
+implementation is that repository's own, published under the GNU Lesser General Public License
+version 3, the licence of this repository; per its Xbrz-VersionNotes.md, Zenju's GPL-3.0 source
+was used to derive a specification of the release differences, not copied.
+
+Copyright (c) 2010-2042 Hawkynt

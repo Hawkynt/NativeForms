@@ -1,0 +1,18 @@
+{
+  "replies": [
+    {
+      "events": [
+        { "type": "tool_call", "index": 0, "id": "toolu_01", "name": "component_move" },
+        { "type": "tool_input", "index": 0, "json": "{ \"moves\": [ { \"component\": \"button1\", \"x\": \"far right\", \"y\": 20 } ] }" },
+        { "type": "stop", "reason": "tool_use", "usage": { "input": 900, "output": 40 } }
+      ]
+    },
+    {
+      "expect": { "toolResults": 1, "toolErrors": 1 },
+      "events": [
+        { "type": "text", "text": "Sorry, x must be a number. Nothing was changed." },
+        { "type": "stop", "reason": "end_turn", "usage": { "input": 950, "output": 15 } }
+      ]
+    }
+  ]
+}

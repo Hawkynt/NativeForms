@@ -1,0 +1,41 @@
+HlsColor.cs converts ControlPaint.HLSColor of dotnet/winforms
+(https://github.com/dotnet/winforms, src/System.Windows.Forms/System/Windows/Forms/Rendering/ControlPaint.HLSColor.cs).
+VisualStyles/VisualStyleElement.cs converts the element catalogue of dotnet/winforms
+(https://github.com/dotnet/winforms, src/System.Windows.Forms/System/Windows/Forms/VisualStyles/VisualStyleElement.cs):
+its class names and part and state numbers.
+Parts of ControlPaint.cs (disabled-image matrix, designer adornments, ContrastControlDark) convert ControlPaint
+of the same repository (src/System.Windows.Forms/System/Windows/Forms/Rendering/ControlPaint.cs).
+The types in Effects, Palettes and Codecs that carry GDI+'s names (the effects and their parameters, ColorPalette,
+Encoder, EncoderParameter, EncoderParameters, ImageCodecInfo, FrameDimension, PropertyItem and their enumerations)
+convert System.Drawing.Common of the same repository (src/System.Drawing.Common/src/System/Drawing/Imaging): their
+members, values, GUIDs and argument checks. So do CustomLineCap, AdjustableArrowCap, GraphicsPathIterator, RegionData
+and WarpMode, QualityMode and FlushIntention (src/System.Drawing.Common/src/System/Drawing/Drawing2D).
+The converters in Converters convert those of src/System.Drawing.Common/src/System/Drawing: their texts, checks and
+messages, without the reflection.
+DataGrid/DataGrid.Relations.cs follows the behaviour of DataGrid, DataGridRelationshipRow, DataGridParentRows,
+DataGridCaption and DataGridState of dotnet/winforms v3.0.0 (src/System.Windows.Forms/src/System/Windows/Forms): what
+expands, what a link and the back button do, the keys, and what the parent rows show.
+
+The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

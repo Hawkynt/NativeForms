@@ -1,0 +1,1649 @@
+# The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
+# A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
+# NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
+members mapped: 10695
+members missing: 0
+members out of scope: 1502
+members rewritten: 669
+types mapped: 1144
+types missing: 0
+types out of scope: 135
+types rewritten: 8
+
+member System.Drawing.Bitmap.FromHicon(nint): out of scope
+member System.Drawing.Bitmap.FromResource(nint, string): out of scope
+member System.Drawing.Bitmap.GetHbitmap(): out of scope
+member System.Drawing.Bitmap.GetHbitmap(Color): out of scope
+member System.Drawing.Bitmap.GetHicon(): out of scope
+member System.Drawing.BitmapSuffixInSameAssemblyAttribute..ctor(): out of scope
+member System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute..ctor(): out of scope
+member System.Drawing.Brush.SetNativeBrush(nint): out of scope
+member System.Drawing.BufferedGraphics.Render(nint): out of scope
+member System.Drawing.BufferedGraphicsContext.Allocate(nint, Rectangle): out of scope
+member System.Drawing.CopyPixelOperation.Blackness: out of scope
+member System.Drawing.CopyPixelOperation.CaptureBlt: out of scope
+member System.Drawing.CopyPixelOperation.DestinationInvert: out of scope
+member System.Drawing.CopyPixelOperation.MergeCopy: out of scope
+member System.Drawing.CopyPixelOperation.MergePaint: out of scope
+member System.Drawing.CopyPixelOperation.NoMirrorBitmap: out of scope
+member System.Drawing.CopyPixelOperation.NotSourceCopy: out of scope
+member System.Drawing.CopyPixelOperation.NotSourceErase: out of scope
+member System.Drawing.CopyPixelOperation.PatCopy: out of scope
+member System.Drawing.CopyPixelOperation.PatInvert: out of scope
+member System.Drawing.CopyPixelOperation.PatPaint: out of scope
+member System.Drawing.CopyPixelOperation.SourceAnd: out of scope
+member System.Drawing.CopyPixelOperation.SourceCopy: out of scope
+member System.Drawing.CopyPixelOperation.SourceErase: out of scope
+member System.Drawing.CopyPixelOperation.SourceInvert: out of scope
+member System.Drawing.CopyPixelOperation.SourcePaint: out of scope
+member System.Drawing.CopyPixelOperation.Whiteness: out of scope
+member System.Drawing.Design.CategoryNameCollection..ctor(CategoryNameCollection): out of scope
+member System.Drawing.Design.CategoryNameCollection..ctor(string[]): out of scope
+member System.Drawing.Design.CategoryNameCollection.Contains(string): out of scope
+member System.Drawing.Design.CategoryNameCollection.CopyTo(string[], int): out of scope
+member System.Drawing.Design.CategoryNameCollection.IndexOf(string): out of scope
+member System.Drawing.Design.CategoryNameCollection.this[int]: out of scope
+member System.Drawing.Design.IPropertyValueUIService.AddPropertyValueUIHandler(PropertyValueUIHandler): out of scope
+member System.Drawing.Design.IPropertyValueUIService.GetPropertyUIValueItems(ITypeDescriptorContext, PropertyDescriptor): out of scope
+member System.Drawing.Design.IPropertyValueUIService.NotifyPropertyValueUIItemsChanged(): out of scope
+member System.Drawing.Design.IPropertyValueUIService.PropertyUIValueItemsChanged: out of scope
+member System.Drawing.Design.IPropertyValueUIService.RemovePropertyValueUIHandler(PropertyValueUIHandler): out of scope
+member System.Drawing.Design.PaintValueEventArgs..ctor(ITypeDescriptorContext, object, Graphics, Rectangle): out of scope
+member System.Drawing.Design.PaintValueEventArgs.Bounds: out of scope
+member System.Drawing.Design.PaintValueEventArgs.Context: out of scope
+member System.Drawing.Design.PaintValueEventArgs.Graphics: out of scope
+member System.Drawing.Design.PaintValueEventArgs.Value: out of scope
+member System.Drawing.Design.PropertyValueUIItem..ctor(Image, PropertyValueUIItemInvokeHandler, string): out of scope
+member System.Drawing.Design.PropertyValueUIItem.Image: out of scope
+member System.Drawing.Design.PropertyValueUIItem.InvokeHandler: out of scope
+member System.Drawing.Design.PropertyValueUIItem.Reset(): out of scope
+member System.Drawing.Design.PropertyValueUIItem.ToolTip: out of scope
+member System.Drawing.Design.UITypeEditor..ctor(): out of scope
+member System.Drawing.Design.UITypeEditor.EditValue(IServiceProvider, object): out of scope
+member System.Drawing.Design.UITypeEditor.EditValue(ITypeDescriptorContext, IServiceProvider, object): out of scope
+member System.Drawing.Design.UITypeEditor.GetEditStyle(): out of scope
+member System.Drawing.Design.UITypeEditor.GetEditStyle(ITypeDescriptorContext): out of scope
+member System.Drawing.Design.UITypeEditor.GetPaintValueSupported(): out of scope
+member System.Drawing.Design.UITypeEditor.GetPaintValueSupported(ITypeDescriptorContext): out of scope
+member System.Drawing.Design.UITypeEditor.IsDropDownResizable: out of scope
+member System.Drawing.Design.UITypeEditor.PaintValue(PaintValueEventArgs): out of scope
+member System.Drawing.Design.UITypeEditor.PaintValue(object, Graphics, Rectangle): out of scope
+member System.Drawing.Design.UITypeEditorEditStyle.DropDown: out of scope
+member System.Drawing.Design.UITypeEditorEditStyle.Modal: out of scope
+member System.Drawing.Design.UITypeEditorEditStyle.None: out of scope
+member System.Drawing.Font.FromHdc(nint): out of scope
+member System.Drawing.Font.FromHfont(nint): out of scope
+member System.Drawing.Font.FromLogFont(in LOGFONT): out of scope
+member System.Drawing.Font.FromLogFont(in LOGFONT, nint): out of scope
+member System.Drawing.Font.FromLogFont(object): out of scope
+member System.Drawing.Font.FromLogFont(object, nint): out of scope
+member System.Drawing.Font.ToHfont(): out of scope
+member System.Drawing.Font.ToLogFont(object): out of scope
+member System.Drawing.Font.ToLogFont(object, Graphics): out of scope
+member System.Drawing.Font.ToLogFont(out LOGFONT): out of scope
+member System.Drawing.Font.ToLogFont(out LOGFONT, Graphics): out of scope
+member System.Drawing.Graphics.AddMetafileComment(byte[]): out of scope
+member System.Drawing.Graphics.CopyFromScreen(Point, Point, Size): out of scope
+member System.Drawing.Graphics.CopyFromScreen(Point, Point, Size, CopyPixelOperation): out of scope
+member System.Drawing.Graphics.CopyFromScreen(int, int, int, int, Size): out of scope
+member System.Drawing.Graphics.CopyFromScreen(int, int, int, int, Size, CopyPixelOperation): out of scope
+member System.Drawing.Graphics.DrawCachedBitmap(CachedBitmap, int, int): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.FromHdc(nint): out of scope
+member System.Drawing.Graphics.FromHdc(nint, nint): out of scope
+member System.Drawing.Graphics.FromHdcInternal(nint): out of scope
+member System.Drawing.Graphics.FromHwndInternal(nint): out of scope
+member System.Drawing.Graphics.GetContextInfo(): out of scope
+member System.Drawing.Graphics.GetContextInfo(out PointF): out of scope
+member System.Drawing.Graphics.GetContextInfo(out PointF, out Region): out of scope
+member System.Drawing.Graphics.GetHalftonePalette(): out of scope
+member System.Drawing.Graphics.GetHdc(): out of scope
+member System.Drawing.Graphics.ReleaseHdc(): out of scope
+member System.Drawing.Graphics.ReleaseHdc(nint): out of scope
+member System.Drawing.Graphics.ReleaseHdcInternal(nint): out of scope
+member System.Drawing.IDeviceContext.GetHdc(): out of scope
+member System.Drawing.IDeviceContext.ReleaseHdc(): out of scope
+member System.Drawing.Icon.ExtractIcon(string, int, bool): out of scope
+member System.Drawing.Icon.ExtractIcon(string, int, int): out of scope
+member System.Drawing.Icon.FromHandle(nint): out of scope
+member System.Drawing.Icon.Handle: out of scope
+member System.Drawing.Image.Dispose(bool): out of scope
+member System.Drawing.Image.FromHbitmap(nint): out of scope
+member System.Drawing.Image.FromHbitmap(nint, nint): out of scope
+member System.Drawing.Imaging.CachedBitmap..ctor(Bitmap, Graphics): out of scope
+member System.Drawing.Imaging.CachedBitmap.Dispose(): out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.BeginContainer: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.BeginContainerNoParams: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Clear: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Comment: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawArc: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawBeziers: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawClosedCurve: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawCurve: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawDriverString: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawEllipse: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawImage: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawImagePoints: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawLines: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawPie: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawRects: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawString: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfAbortPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfAlphaBlend: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfAngleArc: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfArcTo: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfBeginPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfBitBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfChord: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCloseFigure: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfColorCorrectPalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfColorMatchToTargetW: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateBrushIndirect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateColorSpace: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateColorSpaceW: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateDibPatternBrushPt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateMonoBrush: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreatePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreatePen: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfDeleteColorSpace: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfDeleteObject: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfDrawEscape: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfEllipse: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfEndPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfEof: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExcludeClipRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtCreateFontIndirect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtCreatePen: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtEscape: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtFloodFill: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtSelectClipRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtTextOutA: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtTextOutW: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfFillPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfFillRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfFlattenPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfForceUfiMapping: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfFrameRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfGdiComment: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfGlsBoundedRecord: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfGlsRecord: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfGradientFill: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfHeader: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfIntersectClipRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfInvertRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfLineTo: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfMaskBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfMax: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfMin: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfModifyWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfMoveToEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfNamedEscpae: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfOffsetClipRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPaintRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPie: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPixelFormat: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPlgBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPlusRecordBase: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyBezier: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyBezier16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyBezierTo: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyBezierTo16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyDraw: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyDraw16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyLineTo: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyPolygon: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyPolygon16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyPolyline: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyPolyline16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyTextOutA: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyTextOutW: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolygon: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolygon16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyline: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyline16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolylineTo16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfRealizePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfRectangle: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfReserved069: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfReserved117: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfResizePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfRestoreDC: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfRoundArc: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfRoundRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSaveDC: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfScaleViewportExtEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfScaleWindowExtEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSelectClipPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSelectObject: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSelectPalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetArcDirection: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetBkColor: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetBkMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetBrushOrgEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetColorAdjustment: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetColorSpace: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetDIBitsToDevice: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetIcmMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetIcmProfileA: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetIcmProfileW: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetLayout: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetLinkedUfis: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetMapMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetMapperFlags: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetMetaRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetMiterLimit: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetPaletteEntries: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetPixelV: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetPolyFillMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetROP2: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetStretchBltMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetTextAlign: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetTextColor: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetTextJustification: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetViewportExtEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetViewportOrgEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetWindowExtEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetWindowOrgEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSmallTextOut: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfStartDoc: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfStretchBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfStretchDIBits: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfStrokeAndFillPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfStrokePath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfTransparentBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfWidenPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EndContainer: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EndOfFile: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillClosedCurve: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillEllipse: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillPie: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillPolygon: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillRects: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.GetDC: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Header: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Invalid: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Max: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Min: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.MultiFormatEnd: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.MultiFormatSection: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.MultiFormatStart: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.MultiplyWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Object: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.OffsetClip: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.ResetClip: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.ResetWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Restore: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.RotateWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Save: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.ScaleWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetAntiAliasMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetClipPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetClipRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetClipRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetCompositingMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetCompositingQuality: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetInterpolationMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetPageTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetPixelOffsetMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetRenderingOrigin: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetTextContrast: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetTextRenderingHint: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Total: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.TranslateWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfAnimatePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfArc: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfBitBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfChord: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfCreateBrushIndirect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfCreateFontIndirect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfCreatePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfCreatePatternBrush: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfCreatePenIndirect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfCreateRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfDeleteObject: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfDibBitBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfDibCreatePatternBrush: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfDibStretchBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfEllipse: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfEscape: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfExcludeClipRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfExtFloodFill: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfExtTextOut: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfFillRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfFloodFill: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfFrameRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfIntersectClipRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfInvertRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfLineTo: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfMoveTo: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfOffsetCilpRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfOffsetViewportOrg: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfOffsetWindowOrg: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfPaintRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfPatBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfPie: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfPolyPolygon: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfPolygon: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfPolyline: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfRealizePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfRecordBase: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfRectangle: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfResizePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfRestoreDC: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfRoundRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSaveDC: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfScaleViewportExt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfScaleWindowExt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSelectClipRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSelectObject: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSelectPalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetBkColor: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetBkMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetDibToDev: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetLayout: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetMapMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetMapperFlags: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetPalEntries: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetPixel: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetPolyFillMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetROP2: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetRelAbs: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetStretchBltMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetTextAlign: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetTextCharExtra: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetTextColor: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetTextJustification: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetViewportExt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetViewportOrg: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetWindowExt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetWindowOrg: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfStretchBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfStretchDib: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfTextOut: out of scope
+member System.Drawing.Imaging.EmfType.EmfOnly: out of scope
+member System.Drawing.Imaging.EmfType.EmfPlusDual: out of scope
+member System.Drawing.Imaging.EmfType.EmfPlusOnly: out of scope
+member System.Drawing.Imaging.ImageAttributes.ClearOutputChannel(): out of scope
+member System.Drawing.Imaging.ImageAttributes.ClearOutputChannel(ColorAdjustType): out of scope
+member System.Drawing.Imaging.ImageAttributes.ClearOutputChannelColorProfile(): out of scope
+member System.Drawing.Imaging.ImageAttributes.ClearOutputChannelColorProfile(ColorAdjustType): out of scope
+member System.Drawing.Imaging.ImageAttributes.SetOutputChannel(ColorChannelFlag): out of scope
+member System.Drawing.Imaging.ImageAttributes.SetOutputChannel(ColorChannelFlag, ColorAdjustType): out of scope
+member System.Drawing.Imaging.ImageAttributes.SetOutputChannelColorProfile(string): out of scope
+member System.Drawing.Imaging.ImageAttributes.SetOutputChannelColorProfile(string, ColorAdjustType): out of scope
+member System.Drawing.Imaging.MetaHeader..ctor(): out of scope
+member System.Drawing.Imaging.MetaHeader.HeaderSize: out of scope
+member System.Drawing.Imaging.MetaHeader.MaxRecord: out of scope
+member System.Drawing.Imaging.MetaHeader.NoObjects: out of scope
+member System.Drawing.Imaging.MetaHeader.NoParameters: out of scope
+member System.Drawing.Imaging.MetaHeader.Size: out of scope
+member System.Drawing.Imaging.MetaHeader.Type: out of scope
+member System.Drawing.Imaging.MetaHeader.Version: out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, Rectangle): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, Rectangle, MetafileFrameUnit): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, Rectangle, MetafileFrameUnit, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, Rectangle, MetafileFrameUnit, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, RectangleF): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, RectangleF, MetafileFrameUnit): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, RectangleF, MetafileFrameUnit, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, RectangleF, MetafileFrameUnit, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, Rectangle): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, Rectangle, MetafileFrameUnit): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, Rectangle, MetafileFrameUnit, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, Rectangle, MetafileFrameUnit, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, RectangleF): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, RectangleF, MetafileFrameUnit): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, RectangleF, MetafileFrameUnit, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, RectangleF, MetafileFrameUnit, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, WmfPlaceableFileHeader): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, WmfPlaceableFileHeader, bool): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, bool): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle, MetafileFrameUnit): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle, MetafileFrameUnit, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle, MetafileFrameUnit, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle, MetafileFrameUnit, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF, MetafileFrameUnit): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF, MetafileFrameUnit, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF, MetafileFrameUnit, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF, MetafileFrameUnit, string): out of scope
+member System.Drawing.Imaging.Metafile.GetHenhmetafile(): out of scope
+member System.Drawing.Imaging.Metafile.GetMetafileHeader(): out of scope
+member System.Drawing.Imaging.Metafile.GetMetafileHeader(Stream): out of scope
+member System.Drawing.Imaging.Metafile.GetMetafileHeader(nint): out of scope
+member System.Drawing.Imaging.Metafile.GetMetafileHeader(nint, WmfPlaceableFileHeader): out of scope
+member System.Drawing.Imaging.Metafile.GetMetafileHeader(string): out of scope
+member System.Drawing.Imaging.Metafile.PlayRecord(EmfPlusRecordType, int, int, byte[]): out of scope
+member System.Drawing.Imaging.MetafileFrameUnit.Document: out of scope
+member System.Drawing.Imaging.MetafileFrameUnit.GdiCompatible: out of scope
+member System.Drawing.Imaging.MetafileFrameUnit.Inch: out of scope
+member System.Drawing.Imaging.MetafileFrameUnit.Millimeter: out of scope
+member System.Drawing.Imaging.MetafileFrameUnit.Pixel: out of scope
+member System.Drawing.Imaging.MetafileFrameUnit.Point: out of scope
+member System.Drawing.Imaging.MetafileHeader.Bounds: out of scope
+member System.Drawing.Imaging.MetafileHeader.DpiX: out of scope
+member System.Drawing.Imaging.MetafileHeader.DpiY: out of scope
+member System.Drawing.Imaging.MetafileHeader.EmfPlusHeaderSize: out of scope
+member System.Drawing.Imaging.MetafileHeader.IsDisplay(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsEmf(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsEmfOrEmfPlus(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsEmfPlus(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsEmfPlusDual(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsEmfPlusOnly(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsWmf(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsWmfPlaceable(): out of scope
+member System.Drawing.Imaging.MetafileHeader.LogicalDpiX: out of scope
+member System.Drawing.Imaging.MetafileHeader.LogicalDpiY: out of scope
+member System.Drawing.Imaging.MetafileHeader.MetafileSize: out of scope
+member System.Drawing.Imaging.MetafileHeader.Type: out of scope
+member System.Drawing.Imaging.MetafileHeader.Version: out of scope
+member System.Drawing.Imaging.MetafileHeader.WmfHeader: out of scope
+member System.Drawing.Imaging.MetafileType.Emf: out of scope
+member System.Drawing.Imaging.MetafileType.EmfPlusDual: out of scope
+member System.Drawing.Imaging.MetafileType.EmfPlusOnly: out of scope
+member System.Drawing.Imaging.MetafileType.Invalid: out of scope
+member System.Drawing.Imaging.MetafileType.Wmf: out of scope
+member System.Drawing.Imaging.MetafileType.WmfPlaceable: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader..ctor(): out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxBottom: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxLeft: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxRight: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxTop: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.Checksum: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.Hmf: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.Inch: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.Key: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.Reserved: out of scope
+member System.Drawing.Interop.LOGFONT.<_lfFaceName>e__FixedBuffer.FixedElementField: out of scope
+member System.Drawing.Interop.LOGFONT.lfCharSet: out of scope
+member System.Drawing.Interop.LOGFONT.lfClipPrecision: out of scope
+member System.Drawing.Interop.LOGFONT.lfEscapement: out of scope
+member System.Drawing.Interop.LOGFONT.lfFaceName: out of scope
+member System.Drawing.Interop.LOGFONT.lfHeight: out of scope
+member System.Drawing.Interop.LOGFONT.lfItalic: out of scope
+member System.Drawing.Interop.LOGFONT.lfOrientation: out of scope
+member System.Drawing.Interop.LOGFONT.lfOutPrecision: out of scope
+member System.Drawing.Interop.LOGFONT.lfPitchAndFamily: out of scope
+member System.Drawing.Interop.LOGFONT.lfQuality: out of scope
+member System.Drawing.Interop.LOGFONT.lfStrikeOut: out of scope
+member System.Drawing.Interop.LOGFONT.lfUnderline: out of scope
+member System.Drawing.Interop.LOGFONT.lfWeight: out of scope
+member System.Drawing.Interop.LOGFONT.lfWidth: out of scope
+member System.Drawing.Printing.MarginsConverter..ctor(): out of scope
+member System.Drawing.Printing.PageSettings.CopyToHdevmode(nint): out of scope
+member System.Drawing.Printing.PageSettings.SetHdevmode(nint): out of scope
+member System.Drawing.Printing.PrinterSettings.GetHdevmode(): out of scope
+member System.Drawing.Printing.PrinterSettings.GetHdevmode(PageSettings): out of scope
+member System.Drawing.Printing.PrinterSettings.GetHdevnames(): out of scope
+member System.Drawing.Printing.PrinterSettings.SetHdevmode(nint): out of scope
+member System.Drawing.Printing.PrinterSettings.SetHdevnames(nint): out of scope
+member System.Drawing.Region.FromHrgn(nint): out of scope
+member System.Drawing.Region.GetHrgn(Graphics): out of scope
+member System.Drawing.Region.ReleaseHrgn(nint): out of scope
+member System.Drawing.StringDigitSubstitute.National: out of scope
+member System.Drawing.StringDigitSubstitute.None: out of scope
+member System.Drawing.StringDigitSubstitute.Traditional: out of scope
+member System.Drawing.StringDigitSubstitute.User: out of scope
+member System.Drawing.StringFormat.DigitSubstitutionLanguage: out of scope
+member System.Drawing.StringFormat.DigitSubstitutionMethod: out of scope
+member System.Drawing.StringFormat.SetDigitSubstitution(int, StringDigitSubstitute): out of scope
+member System.Drawing.StringUnit.Display: out of scope
+member System.Drawing.StringUnit.Document: out of scope
+member System.Drawing.StringUnit.Em: out of scope
+member System.Drawing.StringUnit.Inch: out of scope
+member System.Drawing.StringUnit.Millimeter: out of scope
+member System.Drawing.StringUnit.Pixel: out of scope
+member System.Drawing.StringUnit.Point: out of scope
+member System.Drawing.StringUnit.World: out of scope
+member System.Drawing.ToolboxBitmapAttribute..ctor(Type): out of scope
+member System.Drawing.ToolboxBitmapAttribute..ctor(Type, string): out of scope
+member System.Drawing.ToolboxBitmapAttribute..ctor(string): out of scope
+member System.Drawing.ToolboxBitmapAttribute.Default: out of scope
+member System.Drawing.ToolboxBitmapAttribute.GetImage(Type): out of scope
+member System.Drawing.ToolboxBitmapAttribute.GetImage(Type, bool): out of scope
+member System.Drawing.ToolboxBitmapAttribute.GetImage(Type, string, bool): out of scope
+member System.Drawing.ToolboxBitmapAttribute.GetImage(object): out of scope
+member System.Drawing.ToolboxBitmapAttribute.GetImage(object, bool): out of scope
+member System.Drawing.ToolboxBitmapAttribute.GetImageFromResource(Type, string, bool): out of scope
+member System.Resources.ResXDataNode..ctor(string, ResXFileRef): out of scope
+member System.Resources.ResXDataNode..ctor(string, ResXFileRef, Func<Type, string>): out of scope
+member System.Resources.ResXDataNode..ctor(string, object): out of scope
+member System.Resources.ResXDataNode..ctor(string, object, Func<Type, string>): out of scope
+member System.Resources.ResXDataNode.Comment: out of scope
+member System.Resources.ResXDataNode.FileRef: out of scope
+member System.Resources.ResXDataNode.GetNodePosition(): out of scope
+member System.Resources.ResXDataNode.GetValue(AssemblyName[]): out of scope
+member System.Resources.ResXDataNode.GetValue(ITypeResolutionService): out of scope
+member System.Resources.ResXDataNode.GetValueTypeName(AssemblyName[]): out of scope
+member System.Resources.ResXDataNode.GetValueTypeName(ITypeResolutionService): out of scope
+member System.Resources.ResXDataNode.Name: out of scope
+member System.Resources.ResXFileRef..ctor(string, string): out of scope
+member System.Resources.ResXFileRef..ctor(string, string, Encoding): out of scope
+member System.Resources.ResXFileRef.Converter..ctor(): out of scope
+member System.Resources.ResXFileRef.FileName: out of scope
+member System.Resources.ResXFileRef.TextFileEncoding: out of scope
+member System.Resources.ResXFileRef.TypeName: out of scope
+member System.Resources.ResXResourceReader..ctor(Stream): out of scope
+member System.Resources.ResXResourceReader..ctor(Stream, AssemblyName[]): out of scope
+member System.Resources.ResXResourceReader..ctor(Stream, ITypeResolutionService): out of scope
+member System.Resources.ResXResourceReader..ctor(TextReader): out of scope
+member System.Resources.ResXResourceReader..ctor(TextReader, AssemblyName[]): out of scope
+member System.Resources.ResXResourceReader..ctor(TextReader, ITypeResolutionService): out of scope
+member System.Resources.ResXResourceReader..ctor(string): out of scope
+member System.Resources.ResXResourceReader..ctor(string, AssemblyName[]): out of scope
+member System.Resources.ResXResourceReader..ctor(string, ITypeResolutionService): out of scope
+member System.Resources.ResXResourceReader.BasePath: out of scope
+member System.Resources.ResXResourceReader.Close(): out of scope
+member System.Resources.ResXResourceReader.Dispose(bool): out of scope
+member System.Resources.ResXResourceReader.FromFileContents(string): out of scope
+member System.Resources.ResXResourceReader.FromFileContents(string, AssemblyName[]): out of scope
+member System.Resources.ResXResourceReader.FromFileContents(string, ITypeResolutionService): out of scope
+member System.Resources.ResXResourceReader.GetEnumerator(): out of scope
+member System.Resources.ResXResourceReader.GetMetadataEnumerator(): out of scope
+member System.Resources.ResXResourceReader.UseResXDataNodes: out of scope
+member System.Resources.ResXResourceSet..ctor(Stream): out of scope
+member System.Resources.ResXResourceSet..ctor(string): out of scope
+member System.Resources.ResXResourceWriter..ctor(Stream): out of scope
+member System.Resources.ResXResourceWriter..ctor(Stream, Func<Type, string>): out of scope
+member System.Resources.ResXResourceWriter..ctor(TextWriter): out of scope
+member System.Resources.ResXResourceWriter..ctor(TextWriter, Func<Type, string>): out of scope
+member System.Resources.ResXResourceWriter..ctor(string): out of scope
+member System.Resources.ResXResourceWriter..ctor(string, Func<Type, string>): out of scope
+member System.Resources.ResXResourceWriter.AddAlias(string, AssemblyName): out of scope
+member System.Resources.ResXResourceWriter.AddMetadata(string, byte[]): out of scope
+member System.Resources.ResXResourceWriter.AddMetadata(string, object): out of scope
+member System.Resources.ResXResourceWriter.AddMetadata(string, string): out of scope
+member System.Resources.ResXResourceWriter.AddResource(ResXDataNode): out of scope
+member System.Resources.ResXResourceWriter.AddResource(string, byte[]): out of scope
+member System.Resources.ResXResourceWriter.AddResource(string, object): out of scope
+member System.Resources.ResXResourceWriter.AddResource(string, string): out of scope
+member System.Resources.ResXResourceWriter.BasePath: out of scope
+member System.Resources.ResXResourceWriter.BinSerializedObjectMimeType: out of scope
+member System.Resources.ResXResourceWriter.ByteArraySerializedObjectMimeType: out of scope
+member System.Resources.ResXResourceWriter.Close(): out of scope
+member System.Resources.ResXResourceWriter.DefaultSerializedObjectMimeType: out of scope
+member System.Resources.ResXResourceWriter.Dispose(): out of scope
+member System.Resources.ResXResourceWriter.Dispose(bool): out of scope
+member System.Resources.ResXResourceWriter.Generate(): out of scope
+member System.Resources.ResXResourceWriter.ResMimeType: out of scope
+member System.Resources.ResXResourceWriter.ResourceSchema: out of scope
+member System.Resources.ResXResourceWriter.SoapSerializedObjectMimeType: out of scope
+member System.Resources.ResXResourceWriter.Version: out of scope
+member System.Windows.Forms.AccessibleObject.UseStdAccessibleObjects(nint): out of scope
+member System.Windows.Forms.AccessibleObject.UseStdAccessibleObjects(nint, int): out of scope
+member System.Windows.Forms.AmbientProperties..ctor(): out of scope
+member System.Windows.Forms.AmbientProperties.BackColor: out of scope
+member System.Windows.Forms.AmbientProperties.Cursor: out of scope
+member System.Windows.Forms.AmbientProperties.Font: out of scope
+member System.Windows.Forms.AmbientProperties.ForeColor: out of scope
+member System.Windows.Forms.Application.OleRequired(): out of scope
+member System.Windows.Forms.AxHost..ctor(string): out of scope
+member System.Windows.Forms.AxHost..ctor(string, int): out of scope
+member System.Windows.Forms.AxHost.ActiveXInvokeKind.MethodInvoke: out of scope
+member System.Windows.Forms.AxHost.ActiveXInvokeKind.PropertyGet: out of scope
+member System.Windows.Forms.AxHost.ActiveXInvokeKind.PropertySet: out of scope
+member System.Windows.Forms.AxHost.AttachInterfaces(): out of scope
+member System.Windows.Forms.AxHost.AxComponentEditor..ctor(): out of scope
+member System.Windows.Forms.AxHost.BackColorChanged: out of scope
+member System.Windows.Forms.AxHost.BackgroundImageChanged: out of scope
+member System.Windows.Forms.AxHost.BackgroundImageLayoutChanged: out of scope
+member System.Windows.Forms.AxHost.BeginInit(): out of scope
+member System.Windows.Forms.AxHost.BindingContextChanged: out of scope
+member System.Windows.Forms.AxHost.ChangeUICues: out of scope
+member System.Windows.Forms.AxHost.Click: out of scope
+member System.Windows.Forms.AxHost.ClsidAttribute..ctor(string): out of scope
+member System.Windows.Forms.AxHost.ClsidAttribute.Value: out of scope
+member System.Windows.Forms.AxHost.ConnectionPointCookie..ctor(object, object, Type): out of scope
+member System.Windows.Forms.AxHost.ConnectionPointCookie.Disconnect(): out of scope
+member System.Windows.Forms.AxHost.ContainingControl: out of scope
+member System.Windows.Forms.AxHost.CreateInstanceCore(Guid): out of scope
+member System.Windows.Forms.AxHost.CreateSink(): out of scope
+member System.Windows.Forms.AxHost.CursorChanged: out of scope
+member System.Windows.Forms.AxHost.DetachSink(): out of scope
+member System.Windows.Forms.AxHost.DoVerb(int): out of scope
+member System.Windows.Forms.AxHost.DoubleClick: out of scope
+member System.Windows.Forms.AxHost.DragDrop: out of scope
+member System.Windows.Forms.AxHost.DragEnter: out of scope
+member System.Windows.Forms.AxHost.DragLeave: out of scope
+member System.Windows.Forms.AxHost.DragOver: out of scope
+member System.Windows.Forms.AxHost.DrawToBitmap(Bitmap, Rectangle): out of scope
+member System.Windows.Forms.AxHost.EditMode: out of scope
+member System.Windows.Forms.AxHost.Enabled: out of scope
+member System.Windows.Forms.AxHost.EnabledChanged: out of scope
+member System.Windows.Forms.AxHost.EndInit(): out of scope
+member System.Windows.Forms.AxHost.FontChanged: out of scope
+member System.Windows.Forms.AxHost.ForeColorChanged: out of scope
+member System.Windows.Forms.AxHost.GetColorFromOleColor(uint): out of scope
+member System.Windows.Forms.AxHost.GetFontFromIFont(object): out of scope
+member System.Windows.Forms.AxHost.GetFontFromIFontDisp(object): out of scope
+member System.Windows.Forms.AxHost.GetIFontDispFromFont(Font): out of scope
+member System.Windows.Forms.AxHost.GetIFontFromFont(Font): out of scope
+member System.Windows.Forms.AxHost.GetIPictureDispFromPicture(Image): out of scope
+member System.Windows.Forms.AxHost.GetIPictureFromCursor(Cursor): out of scope
+member System.Windows.Forms.AxHost.GetIPictureFromPicture(Image): out of scope
+member System.Windows.Forms.AxHost.GetOADateFromTime(DateTime): out of scope
+member System.Windows.Forms.AxHost.GetOcx(): out of scope
+member System.Windows.Forms.AxHost.GetOleColorFromColor(Color): out of scope
+member System.Windows.Forms.AxHost.GetPictureFromIPicture(object): out of scope
+member System.Windows.Forms.AxHost.GetPictureFromIPictureDisp(object): out of scope
+member System.Windows.Forms.AxHost.GetTimeFromOADate(double): out of scope
+member System.Windows.Forms.AxHost.GiveFeedback: out of scope
+member System.Windows.Forms.AxHost.HasAboutBox: out of scope
+member System.Windows.Forms.AxHost.HasPropertyPages(): out of scope
+member System.Windows.Forms.AxHost.HelpRequested: out of scope
+member System.Windows.Forms.AxHost.ImeMode: out of scope
+member System.Windows.Forms.AxHost.ImeModeChanged: out of scope
+member System.Windows.Forms.AxHost.InvalidActiveXStateException..ctor(): out of scope
+member System.Windows.Forms.AxHost.InvalidActiveXStateException..ctor(string, AxHost.ActiveXInvokeKind): out of scope
+member System.Windows.Forms.AxHost.InvokeEditMode(): out of scope
+member System.Windows.Forms.AxHost.KeyDown: out of scope
+member System.Windows.Forms.AxHost.KeyPress: out of scope
+member System.Windows.Forms.AxHost.KeyUp: out of scope
+member System.Windows.Forms.AxHost.Layout: out of scope
+member System.Windows.Forms.AxHost.MakeDirty(): out of scope
+member System.Windows.Forms.AxHost.MouseClick: out of scope
+member System.Windows.Forms.AxHost.MouseDoubleClick: out of scope
+member System.Windows.Forms.AxHost.MouseDown: out of scope
+member System.Windows.Forms.AxHost.MouseEnter: out of scope
+member System.Windows.Forms.AxHost.MouseHover: out of scope
+member System.Windows.Forms.AxHost.MouseLeave: out of scope
+member System.Windows.Forms.AxHost.MouseMove: out of scope
+member System.Windows.Forms.AxHost.MouseUp: out of scope
+member System.Windows.Forms.AxHost.MouseWheel: out of scope
+member System.Windows.Forms.AxHost.OcxState: out of scope
+member System.Windows.Forms.AxHost.OnInPlaceActive(): out of scope
+member System.Windows.Forms.AxHost.Paint: out of scope
+member System.Windows.Forms.AxHost.PropsValid(): out of scope
+member System.Windows.Forms.AxHost.QueryAccessibilityHelp: out of scope
+member System.Windows.Forms.AxHost.QueryContinueDrag: out of scope
+member System.Windows.Forms.AxHost.RaiseOnMouseDown(object, object, object, object): out of scope
+member System.Windows.Forms.AxHost.RaiseOnMouseDown(short, short, float, float): out of scope
+member System.Windows.Forms.AxHost.RaiseOnMouseDown(short, short, int, int): out of scope
+member System.Windows.Forms.AxHost.RaiseOnMouseMove(object, object, object, object): out of scope
+member System.Windows.Forms.AxHost.RaiseOnMouseMove(short, short, float, float): out of scope
+member System.Windows.Forms.AxHost.RaiseOnMouseMove(short, short, int, int): out of scope
+member System.Windows.Forms.AxHost.RaiseOnMouseUp(object, object, object, object): out of scope
+member System.Windows.Forms.AxHost.RaiseOnMouseUp(short, short, float, float): out of scope
+member System.Windows.Forms.AxHost.RaiseOnMouseUp(short, short, int, int): out of scope
+member System.Windows.Forms.AxHost.RightToLeft: out of scope
+member System.Windows.Forms.AxHost.RightToLeftChanged: out of scope
+member System.Windows.Forms.AxHost.SetAboutBoxDelegate(AxHost.AboutBoxDelegate): out of scope
+member System.Windows.Forms.AxHost.ShowAboutBox(): out of scope
+member System.Windows.Forms.AxHost.ShowPropertyPages(): out of scope
+member System.Windows.Forms.AxHost.ShowPropertyPages(Control): out of scope
+member System.Windows.Forms.AxHost.State..ctor(SerializationInfo, StreamingContext): out of scope
+member System.Windows.Forms.AxHost.State..ctor(Stream, int, bool, string): out of scope
+member System.Windows.Forms.AxHost.State.Dispose(): out of scope
+member System.Windows.Forms.AxHost.State.Dispose(bool): out of scope
+member System.Windows.Forms.AxHost.StateConverter..ctor(): out of scope
+member System.Windows.Forms.AxHost.StyleChanged: out of scope
+member System.Windows.Forms.AxHost.TextChanged: out of scope
+member System.Windows.Forms.AxHost.TypeLibraryTimeStampAttribute..ctor(string): out of scope
+member System.Windows.Forms.AxHost.TypeLibraryTimeStampAttribute.Value: out of scope
+member System.Windows.Forms.ColorDialog.Instance: out of scope
+member System.Windows.Forms.ColorDialog.Options: out of scope
+member System.Windows.Forms.ColumnHeaderConverter..ctor(): out of scope
+member System.Windows.Forms.ComboBox.AddItemsCore(object[]): out of scope
+member System.Windows.Forms.ComboBox.ChildAccessibleObject..ctor(ComboBox, nint): out of scope
+member System.Windows.Forms.CommonDialog.HookProc(nint, int, nint, nint): out of scope
+member System.Windows.Forms.CommonDialog.OwnerWndProc(nint, int, nint, nint): out of scope
+member System.Windows.Forms.ComponentModel.Com2Interop.Com2Variant..ctor(): out of scope
+member System.Windows.Forms.ComponentModel.Com2Interop.ICom2PropertyPageDisplayService.ShowPropertyPage(string, object, int, Guid, nint): out of scope
+member System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser.ComComponentNameChanged: out of scope
+member System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser.DropDownDone(): out of scope
+member System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser.EnsurePendingChangesCommitted(): out of scope
+member System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser.HandleF4(): out of scope
+member System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser.InPropertySet: out of scope
+member System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser.LoadState(RegistryKey): out of scope
+member System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser.SaveState(RegistryKey): out of scope
+member System.Windows.Forms.ContainerControl.ScaleMinMaxSize(float, float, bool): out of scope
+member System.Windows.Forms.ContextMenu.ProcessCmdKey(ref Message, Keys, Control): out of scope
+member System.Windows.Forms.Control..ctor(Control, string): out of scope
+member System.Windows.Forms.Control..ctor(Control, string, int, int, int, int): out of scope
+member System.Windows.Forms.Control..ctor(string): out of scope
+member System.Windows.Forms.Control..ctor(string, int, int, int, int): out of scope
+member System.Windows.Forms.Control.CanEnableIme: out of scope
+member System.Windows.Forms.Control.ControlCollection..ctor(Control): out of scope
+member System.Windows.Forms.Control.CreateControlsInstance(): out of scope
+member System.Windows.Forms.Control.CreateHandle(): out of scope
+member System.Windows.Forms.Control.CreateParams: out of scope
+member System.Windows.Forms.Control.DefaultImeMode: out of scope
+member System.Windows.Forms.Control.DestroyHandle(): out of scope
+member System.Windows.Forms.Control.ImeModeBase: out of scope
+member System.Windows.Forms.Control.IsAccessible: out of scope
+member System.Windows.Forms.Control.IsAncestorSiteInDesignMode: out of scope
+member System.Windows.Forms.Control.OnImeModeChanged(EventArgs): out of scope
+member System.Windows.Forms.Control.OnNotifyMessage(Message): out of scope
+member System.Windows.Forms.Control.OnPrint(PaintEventArgs): out of scope
+member System.Windows.Forms.Control.OnRegionChanged(EventArgs): out of scope
+member System.Windows.Forms.Control.OnStyleChanged(EventArgs): out of scope
+member System.Windows.Forms.Control.PreProcessControlMessage(ref Message): out of scope
+member System.Windows.Forms.Control.PreProcessMessage(ref Message): out of scope
+member System.Windows.Forms.Control.ProcessKeyEventArgs(ref Message): out of scope
+member System.Windows.Forms.Control.ProcessKeyPreview(ref Message): out of scope
+member System.Windows.Forms.Control.PropagatingImeMode: out of scope
+member System.Windows.Forms.Control.RaiseDragEvent(object, DragEventArgs): out of scope
+member System.Windows.Forms.Control.RaiseKeyEvent(object, KeyEventArgs): out of scope
+member System.Windows.Forms.Control.RaiseMouseEvent(object, MouseEventArgs): out of scope
+member System.Windows.Forms.Control.RaisePaintEvent(object, PaintEventArgs): out of scope
+member System.Windows.Forms.Control.RecreateHandle(): out of scope
+member System.Windows.Forms.Control.RecreatingHandle: out of scope
+member System.Windows.Forms.Control.ReflectMessage(nint, ref Message): out of scope
+member System.Windows.Forms.Control.RenderRightToLeft: out of scope
+member System.Windows.Forms.Control.ScaleBitmapLogicalToDevice(ref Bitmap): out of scope
+member System.Windows.Forms.Control.ScaleCore(float, float): out of scope
+member System.Windows.Forms.Control.UpdateZOrder(): out of scope
+member System.Windows.Forms.Control.WindowTarget: out of scope
+member System.Windows.Forms.ControlPaint.CreateHBitmap16Bit(Bitmap, Color): out of scope
+member System.Windows.Forms.ControlPaint.CreateHBitmapColorMask(Bitmap, nint): out of scope
+member System.Windows.Forms.ControlPaint.CreateHBitmapTransparencyMask(Bitmap): out of scope
+member System.Windows.Forms.ControlPaint.DrawReversibleFrame(Rectangle, Color, FrameStyle): out of scope
+member System.Windows.Forms.ControlPaint.DrawReversibleLine(Point, Point, Color): out of scope
+member System.Windows.Forms.ControlPaint.FillReversibleRectangle(Rectangle, Color): out of scope
+member System.Windows.Forms.CreateParams..ctor(): out of scope
+member System.Windows.Forms.CreateParams.Caption: out of scope
+member System.Windows.Forms.CreateParams.ClassName: out of scope
+member System.Windows.Forms.CreateParams.ClassStyle: out of scope
+member System.Windows.Forms.CreateParams.ExStyle: out of scope
+member System.Windows.Forms.CreateParams.Height: out of scope
+member System.Windows.Forms.CreateParams.Param: out of scope
+member System.Windows.Forms.CreateParams.Parent: out of scope
+member System.Windows.Forms.CreateParams.Style: out of scope
+member System.Windows.Forms.CreateParams.Width: out of scope
+member System.Windows.Forms.CreateParams.X: out of scope
+member System.Windows.Forms.CreateParams.Y: out of scope
+member System.Windows.Forms.Cursor..ctor(Type, string): out of scope
+member System.Windows.Forms.Cursor..ctor(nint): out of scope
+member System.Windows.Forms.Cursor.CopyHandle(): out of scope
+member System.Windows.Forms.Cursor.Handle: out of scope
+member System.Windows.Forms.CursorConverter..ctor(): out of scope
+member System.Windows.Forms.DataGrid.ColumnStartedEditing(Control): out of scope
+member System.Windows.Forms.DataGrid.ColumnStartedEditing(Rectangle): out of scope
+member System.Windows.Forms.DataGrid.CreateGridColumn(PropertyDescriptor): out of scope
+member System.Windows.Forms.DataGrid.CreateGridColumn(PropertyDescriptor, bool): out of scope
+member System.Windows.Forms.DataGrid.GetOutputTextDelimiter(): out of scope
+member System.Windows.Forms.DataGrid.GridHScrolled(object, ScrollEventArgs): out of scope
+member System.Windows.Forms.DataGrid.GridVScrolled(object, ScrollEventArgs): out of scope
+member System.Windows.Forms.DataGrid.HitTestType.Caption: out of scope
+member System.Windows.Forms.DataGrid.HitTestType.ColumnResize: out of scope
+member System.Windows.Forms.DataGrid.HitTestType.ParentRows: out of scope
+member System.Windows.Forms.DataGrid.HitTestType.RowResize: out of scope
+member System.Windows.Forms.DataGrid.HorizScrollBar: out of scope
+member System.Windows.Forms.DataGrid.ListManager: out of scope
+member System.Windows.Forms.DataGrid.OnAllowNavigationChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnBackButtonClicked(object, EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnCaptionVisibleChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnFlatModeChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnNavigate(NavigateEventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnParentRowsLabelStyleChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnParentRowsVisibleChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnRowHeaderClick(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnScroll(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnShowParentDetailsButtonClicked(object, EventArgs): out of scope
+member System.Windows.Forms.DataGrid.ProcessGridKey(KeyEventArgs): out of scope
+member System.Windows.Forms.DataGrid.ProcessTabKey(Keys): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeAlternatingBackColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeBackgroundColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeCaptionBackColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeCaptionForeColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeGridLineColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeHeaderBackColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeHeaderFont(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeHeaderForeColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeLinkHoverColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeParentRowsBackColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeParentRowsForeColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializePreferredRowHeight(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeSelectionBackColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeSelectionForeColor(): out of scope
+member System.Windows.Forms.DataGrid.VertScrollBar: out of scope
+member System.Windows.Forms.DataGridColumnStyle..ctor(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Abort(int): out of scope
+member System.Windows.Forms.DataGridColumnStyle.BeginUpdate(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.CheckValidDataSource(CurrencyManager): out of scope
+member System.Windows.Forms.DataGridColumnStyle.ColumnStartedEditing(Control): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Commit(CurrencyManager, int): out of scope
+member System.Windows.Forms.DataGridColumnStyle.CompModSwitches..ctor(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.CompModSwitches.DGEditColumnEditing: out of scope
+member System.Windows.Forms.DataGridColumnStyle.ConcedeFocus(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.CreateHeaderAccessibleObject(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.DataGridColumnHeaderAccessibleObject..ctor(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.DataGridColumnHeaderAccessibleObject..ctor(DataGridColumnStyle): out of scope
+member System.Windows.Forms.DataGridColumnStyle.DataGridColumnHeaderAccessibleObject.Owner: out of scope
+member System.Windows.Forms.DataGridColumnStyle.Edit(CurrencyManager, int, Rectangle, bool): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Edit(CurrencyManager, int, Rectangle, bool, string): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Edit(CurrencyManager, int, Rectangle, bool, string, bool): out of scope
+member System.Windows.Forms.DataGridColumnStyle.EndUpdate(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.EnterNullValue(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.FontHeight: out of scope
+member System.Windows.Forms.DataGridColumnStyle.GetColumnValueAtRow(CurrencyManager, int): out of scope
+member System.Windows.Forms.DataGridColumnStyle.GetMinimumHeight(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.GetPreferredHeight(Graphics, object): out of scope
+member System.Windows.Forms.DataGridColumnStyle.GetPreferredSize(Graphics, object): out of scope
+member System.Windows.Forms.DataGridColumnStyle.HeaderAccessibleObject: out of scope
+member System.Windows.Forms.DataGridColumnStyle.Invalidate(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Paint(Graphics, Rectangle, CurrencyManager, int): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Paint(Graphics, Rectangle, CurrencyManager, int, Brush, Brush, bool): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Paint(Graphics, Rectangle, CurrencyManager, int, bool): out of scope
+member System.Windows.Forms.DataGridColumnStyle.ReleaseHostedControl(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.SetColumnValueAtRow(CurrencyManager, int, object): out of scope
+member System.Windows.Forms.DataGridColumnStyle.SetDataGrid(DataGrid): out of scope
+member System.Windows.Forms.DataGridColumnStyle.SetDataGridInColumn(DataGrid): out of scope
+member System.Windows.Forms.DataGridColumnStyle.UpdateUI(CurrencyManager, int, string): out of scope
+member System.Windows.Forms.DataGridPreferredColumnWidthTypeConverter..ctor(): out of scope
+member System.Windows.Forms.DataGridTableStyle..ctor(CurrencyManager): out of scope
+member System.Windows.Forms.DataGridTableStyle..ctor(bool): out of scope
+member System.Windows.Forms.DataGridTableStyle.CreateGridColumn(PropertyDescriptor): out of scope
+member System.Windows.Forms.DataGridTableStyle.CreateGridColumn(PropertyDescriptor, bool): out of scope
+member System.Windows.Forms.DataGridTableStyle.DefaultTableStyle: out of scope
+member System.Windows.Forms.DataGridTableStyle.OnAllowSortingChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnAlternatingBackColorChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnColumnHeadersVisibleChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnGridLineStyleChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnLinkColorChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnLinkHoverColorChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnMappingNameChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnPreferredColumnWidthChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnRowHeadersVisibleChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeAlternatingBackColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeBackColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeForeColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeGridLineColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeHeaderBackColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeHeaderForeColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeLinkColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeLinkHoverColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializePreferredRowHeight(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeSelectionBackColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeSelectionForeColor(): out of scope
+member System.Windows.Forms.DataGridTextBox..ctor(): out of scope
+member System.Windows.Forms.DataGridTextBox.IsInEditOrNavigateMode: out of scope
+member System.Windows.Forms.DataGridTextBox.SetDataGrid(DataGrid): out of scope
+member System.Windows.Forms.DataGridTextBoxColumn..ctor(PropertyDescriptor, string, bool): out of scope
+member System.Windows.Forms.DataGridTextBoxColumn.EndEdit(): out of scope
+member System.Windows.Forms.DataGridTextBoxColumn.HideEditBox(): out of scope
+member System.Windows.Forms.DataGridTextBoxColumn.PaintText(Graphics, Rectangle, string, Brush, Brush, bool): out of scope
+member System.Windows.Forms.DataGridTextBoxColumn.PaintText(Graphics, Rectangle, string, bool): out of scope
+member System.Windows.Forms.DataGridTextBoxColumn.TextBox: out of scope
+member System.Windows.Forms.DataGridView.AdjustColumnHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool): out of scope
+member System.Windows.Forms.DataGridView.AdjustedTopLeftHeaderBorderStyle: out of scope
+member System.Windows.Forms.DataGridView.AdvancedCellBorderStyle: out of scope
+member System.Windows.Forms.DataGridView.AdvancedColumnHeadersBorderStyle: out of scope
+member System.Windows.Forms.DataGridView.AdvancedRowHeadersBorderStyle: out of scope
+member System.Windows.Forms.DataGridView.CreateColumnsInstance(): out of scope
+member System.Windows.Forms.DataGridView.CreateRowsInstance(): out of scope
+member System.Windows.Forms.DataGridView.DataGridViewControlCollection..ctor(DataGridView): out of scope
+member System.Windows.Forms.DataGridView.DataGridViewControlCollection.CopyTo(Control[], int): out of scope
+member System.Windows.Forms.DataGridView.DataGridViewControlCollection.Insert(int, Control): out of scope
+member System.Windows.Forms.DataGridView.EditingPanel: out of scope
+member System.Windows.Forms.DataGridView.HorizontalScrollBar: out of scope
+member System.Windows.Forms.DataGridView.OnCellStyleContentChanged(DataGridViewCellStyleContentChangedEventArgs): out of scope
+member System.Windows.Forms.DataGridView.OnColumnDividerWidthChanged(DataGridViewColumnEventArgs): out of scope
+member System.Windows.Forms.DataGridView.OnDataError(bool, DataGridViewDataErrorEventArgs): out of scope
+member System.Windows.Forms.DataGridView.OnRowDividerHeightChanged(DataGridViewRowEventArgs): out of scope
+member System.Windows.Forms.DataGridView.OnRowStateChanged(int, DataGridViewRowStateChangedEventArgs): out of scope
+member System.Windows.Forms.DataGridView.OnRowUnshared(DataGridViewRowEventArgs): out of scope
+member System.Windows.Forms.DataGridView.PaintBackground(Graphics, Rectangle, Rectangle): out of scope
+member System.Windows.Forms.DataGridView.ProcessAKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessControlShiftF10Keys(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessDataGridViewKey(KeyEventArgs): out of scope
+member System.Windows.Forms.DataGridView.ProcessDeleteKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessDownKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessEndKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessEnterKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessEscapeKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessF2Key(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessF3Key(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessHomeKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessInsertKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessLeftKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessNextKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessPriorKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessRightKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessSpaceKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessTabKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessUpKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.ProcessZeroKey(Keys): out of scope
+member System.Windows.Forms.DataGridView.SetCurrentCellAddressCore(int, int, bool, bool, bool): out of scope
+member System.Windows.Forms.DataGridView.SetSelectedCellCore(int, int, bool): out of scope
+member System.Windows.Forms.DataGridView.SetSelectedColumnCore(int, bool): out of scope
+member System.Windows.Forms.DataGridView.SetSelectedRowCore(int, bool): out of scope
+member System.Windows.Forms.DataGridView.TopLeftHeaderCell: out of scope
+member System.Windows.Forms.DataGridView.UserSetCursor: out of scope
+member System.Windows.Forms.DataGridView.VerticalScrollBar: out of scope
+member System.Windows.Forms.DataGridView.this[int, int] (set): out of scope
+member System.Windows.Forms.DataGridView.this[string, int] (set): out of scope
+member System.Windows.Forms.DataGridViewAdvancedBorderStyle..ctor(): out of scope
+member System.Windows.Forms.DataGridViewAdvancedBorderStyle.All: out of scope
+member System.Windows.Forms.DataGridViewAdvancedBorderStyle.Bottom: out of scope
+member System.Windows.Forms.DataGridViewAdvancedBorderStyle.Left: out of scope
+member System.Windows.Forms.DataGridViewAdvancedBorderStyle.Right: out of scope
+member System.Windows.Forms.DataGridViewAdvancedBorderStyle.Top: out of scope
+member System.Windows.Forms.DataGridViewAdvancedCellBorderStyle.Inset: out of scope
+member System.Windows.Forms.DataGridViewAdvancedCellBorderStyle.InsetDouble: out of scope
+member System.Windows.Forms.DataGridViewAdvancedCellBorderStyle.None: out of scope
+member System.Windows.Forms.DataGridViewAdvancedCellBorderStyle.NotSet: out of scope
+member System.Windows.Forms.DataGridViewAdvancedCellBorderStyle.Outset: out of scope
+member System.Windows.Forms.DataGridViewAdvancedCellBorderStyle.OutsetDouble: out of scope
+member System.Windows.Forms.DataGridViewAdvancedCellBorderStyle.OutsetPartial: out of scope
+member System.Windows.Forms.DataGridViewAdvancedCellBorderStyle.Single: out of scope
+member System.Windows.Forms.DataGridViewAutoSizeColumnsModeEventArgs..ctor(DataGridViewAutoSizeColumnMode[]): out of scope
+member System.Windows.Forms.DataGridViewAutoSizeColumnsModeEventArgs.PreviousModes: out of scope
+member System.Windows.Forms.DataGridViewAutoSizeModeEventArgs..ctor(bool): out of scope
+member System.Windows.Forms.DataGridViewAutoSizeModeEventArgs.PreviousModeAutoSized: out of scope
+member System.Windows.Forms.DataGridViewBand.Clone(): out of scope
+member System.Windows.Forms.DataGridViewBand.DefaultHeaderCellType: out of scope
+member System.Windows.Forms.DataGridViewBand.Dispose(): out of scope
+member System.Windows.Forms.DataGridViewBand.Dispose(bool): out of scope
+member System.Windows.Forms.DataGridViewBand.HeaderCellCore: out of scope
+member System.Windows.Forms.DataGridViewBand.IsRow: out of scope
+member System.Windows.Forms.DataGridViewButtonCell..ctor(): out of scope
+member System.Windows.Forms.DataGridViewButtonCell.FlatStyle: out of scope
+member System.Windows.Forms.DataGridViewButtonCell.UseColumnTextForButtonValue (set): out of scope
+member System.Windows.Forms.DataGridViewCell..ctor(): out of scope
+member System.Windows.Forms.DataGridViewCell.AdjustCellBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool): out of scope
+member System.Windows.Forms.DataGridViewCell.BorderWidths(DataGridViewAdvancedBorderStyle): out of scope
+member System.Windows.Forms.DataGridViewCell.ClickUnsharesRow(DataGridViewCellEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.Clone(): out of scope
+member System.Windows.Forms.DataGridViewCell.ContentClickUnsharesRow(DataGridViewCellEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.ContentDoubleClickUnsharesRow(DataGridViewCellEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.CreateAccessibilityInstance(): out of scope
+member System.Windows.Forms.DataGridViewCell.DetachEditingControl(): out of scope
+member System.Windows.Forms.DataGridViewCell.Dispose(): out of scope
+member System.Windows.Forms.DataGridViewCell.Dispose(bool): out of scope
+member System.Windows.Forms.DataGridViewCell.DoubleClickUnsharesRow(DataGridViewCellEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.EnterUnsharesRow(int, bool): out of scope
+member System.Windows.Forms.DataGridViewCell.GetClipboardContent(int, bool, bool, bool, bool, string): out of scope
+member System.Windows.Forms.DataGridViewCell.GetContentBounds(Graphics, DataGridViewCellStyle, int): out of scope
+member System.Windows.Forms.DataGridViewCell.GetErrorIconBounds(Graphics, DataGridViewCellStyle, int): out of scope
+member System.Windows.Forms.DataGridViewCell.GetErrorText(int): out of scope
+member System.Windows.Forms.DataGridViewCell.GetFormattedValue(object, int, ref DataGridViewCellStyle, TypeConverter, TypeConverter, DataGridViewDataErrorContexts): out of scope
+member System.Windows.Forms.DataGridViewCell.GetPreferredSize(Graphics, DataGridViewCellStyle, int, Size): out of scope
+member System.Windows.Forms.DataGridViewCell.GetSize(int): out of scope
+member System.Windows.Forms.DataGridViewCell.GetValue(int): out of scope
+member System.Windows.Forms.DataGridViewCell.InitializeEditingControl(int, object, DataGridViewCellStyle): out of scope
+member System.Windows.Forms.DataGridViewCell.KeyDownUnsharesRow(KeyEventArgs, int): out of scope
+member System.Windows.Forms.DataGridViewCell.KeyEntersEditMode(KeyEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.KeyPressUnsharesRow(KeyPressEventArgs, int): out of scope
+member System.Windows.Forms.DataGridViewCell.KeyUpUnsharesRow(KeyEventArgs, int): out of scope
+member System.Windows.Forms.DataGridViewCell.LeaveUnsharesRow(int, bool): out of scope
+member System.Windows.Forms.DataGridViewCell.MeasureTextHeight(Graphics, string, Font, int, TextFormatFlags): out of scope
+member System.Windows.Forms.DataGridViewCell.MeasureTextHeight(Graphics, string, Font, int, TextFormatFlags, out bool): out of scope
+member System.Windows.Forms.DataGridViewCell.MeasureTextPreferredSize(Graphics, string, Font, float, TextFormatFlags): out of scope
+member System.Windows.Forms.DataGridViewCell.MeasureTextSize(Graphics, string, Font, TextFormatFlags): out of scope
+member System.Windows.Forms.DataGridViewCell.MeasureTextWidth(Graphics, string, Font, int, TextFormatFlags): out of scope
+member System.Windows.Forms.DataGridViewCell.MouseClickUnsharesRow(DataGridViewCellMouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.MouseDoubleClickUnsharesRow(DataGridViewCellMouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.MouseDownUnsharesRow(DataGridViewCellMouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.MouseEnterUnsharesRow(int): out of scope
+member System.Windows.Forms.DataGridViewCell.MouseLeaveUnsharesRow(int): out of scope
+member System.Windows.Forms.DataGridViewCell.MouseMoveUnsharesRow(DataGridViewCellMouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.MouseUpUnsharesRow(DataGridViewCellMouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.OnClick(DataGridViewCellEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.OnContentClick(DataGridViewCellEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.OnContentDoubleClick(DataGridViewCellEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.OnDoubleClick(DataGridViewCellEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.OnEnter(int, bool): out of scope
+member System.Windows.Forms.DataGridViewCell.OnKeyDown(KeyEventArgs, int): out of scope
+member System.Windows.Forms.DataGridViewCell.OnKeyPress(KeyPressEventArgs, int): out of scope
+member System.Windows.Forms.DataGridViewCell.OnKeyUp(KeyEventArgs, int): out of scope
+member System.Windows.Forms.DataGridViewCell.OnLeave(int, bool): out of scope
+member System.Windows.Forms.DataGridViewCell.OnMouseClick(DataGridViewCellMouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.OnMouseDoubleClick(DataGridViewCellMouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.OnMouseDown(DataGridViewCellMouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.OnMouseEnter(int): out of scope
+member System.Windows.Forms.DataGridViewCell.OnMouseLeave(int): out of scope
+member System.Windows.Forms.DataGridViewCell.OnMouseMove(DataGridViewCellMouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.OnMouseUp(DataGridViewCellMouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCell.Paint(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, object, object, string, DataGridViewCellStyle, DataGridViewAdvancedBorderStyle, DataGridViewPaintParts): out of scope
+member System.Windows.Forms.DataGridViewCell.PaintBorder(Graphics, Rectangle, Rectangle, DataGridViewCellStyle, DataGridViewAdvancedBorderStyle): out of scope
+member System.Windows.Forms.DataGridViewCell.PaintErrorIcon(Graphics, Rectangle, Rectangle, string): out of scope
+member System.Windows.Forms.DataGridViewCell.ParseFormattedValue(object, DataGridViewCellStyle, TypeConverter, TypeConverter): out of scope
+member System.Windows.Forms.DataGridViewCell.PositionEditingControl(bool, bool, Rectangle, Rectangle, DataGridViewCellStyle, bool, bool, bool, bool): out of scope
+member System.Windows.Forms.DataGridViewCell.PositionEditingPanel(Rectangle, Rectangle, DataGridViewCellStyle, bool, bool, bool, bool): out of scope
+member System.Windows.Forms.DataGridViewCell.SetValue(int, object): out of scope
+member System.Windows.Forms.DataGridViewCell.ValueType (set): out of scope
+member System.Windows.Forms.DataGridViewCellCollection..ctor(DataGridViewRow): out of scope
+member System.Windows.Forms.DataGridViewCellCollection.Add(DataGridViewCell): out of scope
+member System.Windows.Forms.DataGridViewCellCollection.AddRange(params DataGridViewCell[]): out of scope
+member System.Windows.Forms.DataGridViewCellCollection.Clear(): out of scope
+member System.Windows.Forms.DataGridViewCellCollection.Insert(int, DataGridViewCell): out of scope
+member System.Windows.Forms.DataGridViewCellCollection.OnCollectionChanged(CollectionChangeEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCellCollection.Remove(DataGridViewCell): out of scope
+member System.Windows.Forms.DataGridViewCellCollection.RemoveAt(int): out of scope
+member System.Windows.Forms.DataGridViewCellCollection.this[int] (set): out of scope
+member System.Windows.Forms.DataGridViewCellCollection.this[string] (set): out of scope
+member System.Windows.Forms.DataGridViewCellFormattingEventArgs..ctor(int, int, object, Type, DataGridViewCellStyle): out of scope
+member System.Windows.Forms.DataGridViewCellMouseEventArgs..ctor(int, int, int, int, MouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewCellPaintingEventArgs..ctor(DataGridView, Graphics, Rectangle, Rectangle, int, int, DataGridViewElementStates, object, object, string, DataGridViewCellStyle, DataGridViewAdvancedBorderStyle, DataGridViewPaintParts): out of scope
+member System.Windows.Forms.DataGridViewCellPaintingEventArgs.AdvancedBorderStyle: out of scope
+member System.Windows.Forms.DataGridViewCellStyleContentChangedEventArgs.CellStyle: out of scope
+member System.Windows.Forms.DataGridViewCellStyleContentChangedEventArgs.CellStyleScope: out of scope
+member System.Windows.Forms.DataGridViewCellStyleConverter..ctor(): out of scope
+member System.Windows.Forms.DataGridViewCellStyleScopes.AlternatingRows: out of scope
+member System.Windows.Forms.DataGridViewCellStyleScopes.Cell: out of scope
+member System.Windows.Forms.DataGridViewCellStyleScopes.Column: out of scope
+member System.Windows.Forms.DataGridViewCellStyleScopes.ColumnHeaders: out of scope
+member System.Windows.Forms.DataGridViewCellStyleScopes.DataGridView: out of scope
+member System.Windows.Forms.DataGridViewCellStyleScopes.None: out of scope
+member System.Windows.Forms.DataGridViewCellStyleScopes.Row: out of scope
+member System.Windows.Forms.DataGridViewCellStyleScopes.RowHeaders: out of scope
+member System.Windows.Forms.DataGridViewCellStyleScopes.Rows: out of scope
+member System.Windows.Forms.DataGridViewCheckBoxCell..ctor(): out of scope
+member System.Windows.Forms.DataGridViewCheckBoxCell..ctor(bool): out of scope
+member System.Windows.Forms.DataGridViewCheckBoxCell.EditingCellFormattedValue: out of scope
+member System.Windows.Forms.DataGridViewCheckBoxCell.EditingCellValueChanged: out of scope
+member System.Windows.Forms.DataGridViewCheckBoxCell.FalseValue (set): out of scope
+member System.Windows.Forms.DataGridViewCheckBoxCell.FlatStyle: out of scope
+member System.Windows.Forms.DataGridViewCheckBoxCell.GetEditingCellFormattedValue(DataGridViewDataErrorContexts): out of scope
+member System.Windows.Forms.DataGridViewCheckBoxCell.IndeterminateValue (set): out of scope
+member System.Windows.Forms.DataGridViewCheckBoxCell.PrepareEditingCellForEdit(bool): out of scope
+member System.Windows.Forms.DataGridViewCheckBoxCell.ThreeState (set): out of scope
+member System.Windows.Forms.DataGridViewCheckBoxCell.TrueValue (set): out of scope
+member System.Windows.Forms.DataGridViewColumn.Disposed: out of scope
+member System.Windows.Forms.DataGridViewColumn.Site: out of scope
+member System.Windows.Forms.DataGridViewColumnCollection..ctor(DataGridView): out of scope
+member System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute..ctor(): out of scope
+member System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute..ctor(bool): out of scope
+member System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute.Default: out of scope
+member System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute.No: out of scope
+member System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute.Visible: out of scope
+member System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute.Yes: out of scope
+member System.Windows.Forms.DataGridViewColumnDividerDoubleClickEventArgs..ctor(int, HandledMouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewComboBoxCell..ctor(): out of scope
+member System.Windows.Forms.DataGridViewComboBoxCell.AutoComplete (set): out of scope
+member System.Windows.Forms.DataGridViewComboBoxCell.DataSource (set): out of scope
+member System.Windows.Forms.DataGridViewComboBoxCell.DisplayMember (set): out of scope
+member System.Windows.Forms.DataGridViewComboBoxCell.DisplayStyle (set): out of scope
+member System.Windows.Forms.DataGridViewComboBoxCell.DisplayStyleForCurrentCellOnly (set): out of scope
+member System.Windows.Forms.DataGridViewComboBoxCell.DropDownWidth (set): out of scope
+member System.Windows.Forms.DataGridViewComboBoxCell.FlatStyle: out of scope
+member System.Windows.Forms.DataGridViewComboBoxCell.MaxDropDownItems (set): out of scope
+member System.Windows.Forms.DataGridViewComboBoxCell.Sorted (set): out of scope
+member System.Windows.Forms.DataGridViewComboBoxCell.ValueMember (set): out of scope
+member System.Windows.Forms.DataGridViewContentAlignment.NotSet: out of scope
+member System.Windows.Forms.DataGridViewElement..ctor(): out of scope
+member System.Windows.Forms.DataGridViewElement.OnDataGridViewChanged(): out of scope
+member System.Windows.Forms.DataGridViewElement.RaiseCellClick(DataGridViewCellEventArgs): out of scope
+member System.Windows.Forms.DataGridViewElement.RaiseCellContentClick(DataGridViewCellEventArgs): out of scope
+member System.Windows.Forms.DataGridViewElement.RaiseCellContentDoubleClick(DataGridViewCellEventArgs): out of scope
+member System.Windows.Forms.DataGridViewElement.RaiseCellValueChanged(DataGridViewCellEventArgs): out of scope
+member System.Windows.Forms.DataGridViewElement.RaiseDataError(DataGridViewDataErrorEventArgs): out of scope
+member System.Windows.Forms.DataGridViewElement.RaiseMouseWheel(MouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewElement.State: out of scope
+member System.Windows.Forms.DataGridViewHeaderCell.ButtonState: out of scope
+member System.Windows.Forms.DataGridViewImageCell..ctor(): out of scope
+member System.Windows.Forms.DataGridViewImageCell..ctor(bool): out of scope
+member System.Windows.Forms.DataGridViewImageCell.Description (set): out of scope
+member System.Windows.Forms.DataGridViewImageCell.ImageLayout (set): out of scope
+member System.Windows.Forms.DataGridViewImageCell.ValueIsIcon: out of scope
+member System.Windows.Forms.DataGridViewLinkCell..ctor(): out of scope
+member System.Windows.Forms.DataGridViewLinkCell.ActiveLinkColor: out of scope
+member System.Windows.Forms.DataGridViewLinkCell.LinkBehavior: out of scope
+member System.Windows.Forms.DataGridViewLinkCell.LinkColor: out of scope
+member System.Windows.Forms.DataGridViewLinkCell.LinkVisited: out of scope
+member System.Windows.Forms.DataGridViewLinkCell.TrackVisitedState: out of scope
+member System.Windows.Forms.DataGridViewLinkCell.UseColumnTextForLinkValue (set): out of scope
+member System.Windows.Forms.DataGridViewLinkCell.VisitedLinkColor: out of scope
+member System.Windows.Forms.DataGridViewRow..ctor(): out of scope
+member System.Windows.Forms.DataGridViewRow.AdjustRowHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool): out of scope
+member System.Windows.Forms.DataGridViewRow.CreateAccessibilityInstance(): out of scope
+member System.Windows.Forms.DataGridViewRow.CreateCells(DataGridView): out of scope
+member System.Windows.Forms.DataGridViewRow.CreateCells(DataGridView, params object[]): out of scope
+member System.Windows.Forms.DataGridViewRow.CreateCellsInstance(): out of scope
+member System.Windows.Forms.DataGridViewRow.DrawFocus(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, DataGridViewCellStyle, bool): out of scope
+member System.Windows.Forms.DataGridViewRow.Paint(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool): out of scope
+member System.Windows.Forms.DataGridViewRow.PaintCells(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts): out of scope
+member System.Windows.Forms.DataGridViewRow.PaintHeader(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts): out of scope
+member System.Windows.Forms.DataGridViewRowCollection..ctor(DataGridView): out of scope
+member System.Windows.Forms.DataGridViewRowCollection.AddRange(params DataGridViewRow[]): out of scope
+member System.Windows.Forms.DataGridViewRowCollection.InsertRange(int, params DataGridViewRow[]): out of scope
+member System.Windows.Forms.DataGridViewRowCollection.List: out of scope
+member System.Windows.Forms.DataGridViewRowCollection.OnCollectionChanged(CollectionChangeEventArgs): out of scope
+member System.Windows.Forms.DataGridViewRowDividerDoubleClickEventArgs..ctor(int, HandledMouseEventArgs): out of scope
+member System.Windows.Forms.DataGridViewRowPostPaintEventArgs..ctor(DataGridView, Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, string, DataGridViewCellStyle, bool, bool): out of scope
+member System.Windows.Forms.DataGridViewRowPostPaintEventArgs.ClipBounds (set): out of scope
+member System.Windows.Forms.DataGridViewRowPrePaintEventArgs..ctor(DataGridView, Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, string, DataGridViewCellStyle, bool, bool): out of scope
+member System.Windows.Forms.DataGridViewRowPrePaintEventArgs.ClipBounds (set): out of scope
+member System.Windows.Forms.DataGridViewSelectedCellCollection.Clear(): out of scope
+member System.Windows.Forms.DataGridViewSelectedCellCollection.Insert(int, DataGridViewCell): out of scope
+member System.Windows.Forms.DataGridViewSelectedColumnCollection.Clear(): out of scope
+member System.Windows.Forms.DataGridViewSelectedColumnCollection.Insert(int, DataGridViewColumn): out of scope
+member System.Windows.Forms.DataGridViewSelectedRowCollection.Clear(): out of scope
+member System.Windows.Forms.DataGridViewSelectedRowCollection.Insert(int, DataGridViewRow): out of scope
+member System.Windows.Forms.DataGridViewTextBoxCell..ctor(): out of scope
+member System.Windows.Forms.DataGridViewTextBoxCell.MaxInputLength (set): out of scope
+member System.Windows.Forms.DataGridViewTopLeftHeaderCell..ctor(): out of scope
+member System.Windows.Forms.DataGridViewTopLeftHeaderCell.DataGridViewTopLeftHeaderCellAccessibleObject..ctor(DataGridViewTopLeftHeaderCell): out of scope
+member System.Windows.Forms.DateBoldEventArgs.DaysToBold: out of scope
+member System.Windows.Forms.DateBoldEventArgs.Size: out of scope
+member System.Windows.Forms.DateBoldEventArgs.StartDate: out of scope
+member System.Windows.Forms.Design.ComponentEditorForm..ctor(object, Type[]): out of scope
+member System.Windows.Forms.Design.ComponentEditorForm.AutoSizeChanged: out of scope
+member System.Windows.Forms.Design.ComponentEditorForm.OnSelChangeSelector(object, TreeViewEventArgs): out of scope
+member System.Windows.Forms.Design.ComponentEditorForm.ShowForm(): out of scope
+member System.Windows.Forms.Design.ComponentEditorForm.ShowForm(IWin32Window): out of scope
+member System.Windows.Forms.Design.ComponentEditorForm.ShowForm(IWin32Window, int): out of scope
+member System.Windows.Forms.Design.ComponentEditorForm.ShowForm(int): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage..ctor(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.Activate(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.ApplyChanges(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.AutoSizeChanged: out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.CommitOnDeactivate: out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.Component: out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.Deactivate(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.EnterLoadingMode(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.ExitLoadingMode(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.FirstActivate: out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.GetControl(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.GetSelectedComponent(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.Icon: out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.IsFirstActivate(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.IsLoading(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.IsPageMessage(ref Message): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.LoadComponent(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.LoadRequired: out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.Loading: out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.OnApplyComplete(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.PageSite: out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.ReloadComponent(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.SaveComponent(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.SetComponent(IComponent): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.SetDirty(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.SetSite(IComponentEditorPageSite): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.ShowHelp(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.SupportsHelp(): out of scope
+member System.Windows.Forms.Design.ComponentEditorPage.Title: out of scope
+member System.Windows.Forms.Design.EventsTab..ctor(IServiceProvider): out of scope
+member System.Windows.Forms.Design.IUIService.CanShowComponentEditor(object): out of scope
+member System.Windows.Forms.Design.IUIService.GetDialogOwnerWindow(): out of scope
+member System.Windows.Forms.Design.IUIService.SetUIDirty(): out of scope
+member System.Windows.Forms.Design.IUIService.ShowComponentEditor(object, IWin32Window): out of scope
+member System.Windows.Forms.Design.IUIService.ShowDialog(Form): out of scope
+member System.Windows.Forms.Design.IUIService.ShowError(Exception): out of scope
+member System.Windows.Forms.Design.IUIService.ShowError(Exception, string): out of scope
+member System.Windows.Forms.Design.IUIService.ShowError(string): out of scope
+member System.Windows.Forms.Design.IUIService.ShowMessage(string): out of scope
+member System.Windows.Forms.Design.IUIService.ShowMessage(string, string): out of scope
+member System.Windows.Forms.Design.IUIService.ShowMessage(string, string, MessageBoxButtons): out of scope
+member System.Windows.Forms.Design.IUIService.ShowToolWindow(Guid): out of scope
+member System.Windows.Forms.Design.IUIService.Styles: out of scope
+member System.Windows.Forms.Design.IWindowsFormsEditorService.CloseDropDown(): out of scope
+member System.Windows.Forms.Design.IWindowsFormsEditorService.DropDownControl(Control): out of scope
+member System.Windows.Forms.Design.IWindowsFormsEditorService.ShowDialog(Form): out of scope
+member System.Windows.Forms.Design.PropertyTab..ctor(): out of scope
+member System.Windows.Forms.Design.PropertyTab.Bitmap: out of scope
+member System.Windows.Forms.Design.PropertyTab.CanExtend(object): out of scope
+member System.Windows.Forms.Design.PropertyTab.Components: out of scope
+member System.Windows.Forms.Design.PropertyTab.Dispose(): out of scope
+member System.Windows.Forms.Design.PropertyTab.Dispose(bool): out of scope
+member System.Windows.Forms.Design.PropertyTab.GetDefaultProperty(object): out of scope
+member System.Windows.Forms.Design.PropertyTab.GetProperties(ITypeDescriptorContext, object, Attribute[]): out of scope
+member System.Windows.Forms.Design.PropertyTab.GetProperties(object): out of scope
+member System.Windows.Forms.Design.PropertyTab.GetProperties(object, Attribute[]): out of scope
+member System.Windows.Forms.Design.PropertyTab.HelpKeyword: out of scope
+member System.Windows.Forms.Design.PropertyTab.TabName: out of scope
+member System.Windows.Forms.Design.ToolStripItemDesignerAvailability.All: out of scope
+member System.Windows.Forms.Design.ToolStripItemDesignerAvailability.ContextMenuStrip: out of scope
+member System.Windows.Forms.Design.ToolStripItemDesignerAvailability.MenuStrip: out of scope
+member System.Windows.Forms.Design.ToolStripItemDesignerAvailability.None: out of scope
+member System.Windows.Forms.Design.ToolStripItemDesignerAvailability.StatusStrip: out of scope
+member System.Windows.Forms.Design.ToolStripItemDesignerAvailability.ToolStrip: out of scope
+member System.Windows.Forms.Design.ToolStripItemDesignerAvailabilityAttribute..ctor(): out of scope
+member System.Windows.Forms.Design.ToolStripItemDesignerAvailabilityAttribute..ctor(ToolStripItemDesignerAvailability): out of scope
+member System.Windows.Forms.Design.ToolStripItemDesignerAvailabilityAttribute.Default: out of scope
+member System.Windows.Forms.Design.ToolStripItemDesignerAvailabilityAttribute.ItemAdditionVisibility: out of scope
+member System.Windows.Forms.Design.WindowsFormsComponentEditor..ctor(): out of scope
+member System.Windows.Forms.Design.WindowsFormsComponentEditor.EditComponent(ITypeDescriptorContext, object, IWin32Window): out of scope
+member System.Windows.Forms.Design.WindowsFormsComponentEditor.EditComponent(object, IWin32Window): out of scope
+member System.Windows.Forms.Design.WindowsFormsComponentEditor.GetComponentEditorPages(): out of scope
+member System.Windows.Forms.Design.WindowsFormsComponentEditor.GetInitialComponentEditorPageIndex(): out of scope
+member System.Windows.Forms.DockingAttribute..ctor(): out of scope
+member System.Windows.Forms.DockingAttribute..ctor(DockingBehavior): out of scope
+member System.Windows.Forms.DockingAttribute.Default: out of scope
+member System.Windows.Forms.DockingAttribute.DockingBehavior: out of scope
+member System.Windows.Forms.DockingBehavior.Ask: out of scope
+member System.Windows.Forms.DockingBehavior.AutoDock: out of scope
+member System.Windows.Forms.DockingBehavior.Never: out of scope
+member System.Windows.Forms.FileDialog.EventFileOk: out of scope
+member System.Windows.Forms.FileDialog.Instance: out of scope
+member System.Windows.Forms.FileDialog.Options: out of scope
+member System.Windows.Forms.FontDialog.EventApply: out of scope
+member System.Windows.Forms.FontDialog.Options: out of scope
+member System.Windows.Forms.Form.ApplyAutoScaling(): out of scope
+member System.Windows.Forms.Form.ControlCollection..ctor(Form): out of scope
+member System.Windows.Forms.Form.GetAutoScaleSize(Font): out of scope
+member System.Windows.Forms.Form.IsRestrictedWindow: out of scope
+member System.Windows.Forms.Form.MergedMenu: out of scope
+member System.Windows.Forms.Form.OnGetDpiScaledSize(int, int, ref Size): out of scope
+member System.Windows.Forms.Form.OnMenuComplete(EventArgs): out of scope
+member System.Windows.Forms.Form.OnMenuStart(EventArgs): out of scope
+member System.Windows.Forms.Form.ShowAsync(IWin32Window): out of scope
+member System.Windows.Forms.Form.ShowDialogAsync(): out of scope
+member System.Windows.Forms.Form.ShowDialogAsync(IWin32Window): out of scope
+member System.Windows.Forms.FormCollection..ctor(): out of scope
+member System.Windows.Forms.FrameStyle.Dashed: out of scope
+member System.Windows.Forms.FrameStyle.Thick: out of scope
+member System.Windows.Forms.GridColumnStylesCollection.Contains(PropertyDescriptor): out of scope
+member System.Windows.Forms.GridColumnStylesCollection.OnCollectionChanged(CollectionChangeEventArgs): out of scope
+member System.Windows.Forms.GridColumnStylesCollection.ResetPropertyDescriptors(): out of scope
+member System.Windows.Forms.GridColumnStylesCollection.this[PropertyDescriptor]: out of scope
+member System.Windows.Forms.GridItem..ctor(): out of scope
+member System.Windows.Forms.GridItem.PropertyDescriptor: out of scope
+member System.Windows.Forms.GridTableStylesCollection.Add(DataGridTableStyle): out of scope
+member System.Windows.Forms.GridTableStylesCollection.AddRange(DataGridTableStyle[]): out of scope
+member System.Windows.Forms.GridTableStylesCollection.Clear(): out of scope
+member System.Windows.Forms.GridTableStylesCollection.CollectionChanged: out of scope
+member System.Windows.Forms.GridTableStylesCollection.Contains(DataGridTableStyle): out of scope
+member System.Windows.Forms.GridTableStylesCollection.Contains(string): out of scope
+member System.Windows.Forms.GridTableStylesCollection.OnCollectionChanged(CollectionChangeEventArgs): out of scope
+member System.Windows.Forms.GridTableStylesCollection.Remove(DataGridTableStyle): out of scope
+member System.Windows.Forms.GridTableStylesCollection.RemoveAt(int): out of scope
+member System.Windows.Forms.GridTablesFactory.CreateGridTables(DataGridTableStyle, object, string, BindingContext): out of scope
+member System.Windows.Forms.HtmlDocument.DomDocument: out of scope
+member System.Windows.Forms.HtmlElement.DomElement: out of scope
+member System.Windows.Forms.HtmlHistory.DomHistory: out of scope
+member System.Windows.Forms.HtmlWindow.DomWindow: out of scope
+member System.Windows.Forms.IAsyncDropTarget.OnAsyncDragDrop(DragEventArgs): out of scope
+member System.Windows.Forms.ICommandExecutor.Execute(): out of scope
+member System.Windows.Forms.IComponentEditorPageSite.GetControl(): out of scope
+member System.Windows.Forms.IComponentEditorPageSite.SetDirty(): out of scope
+member System.Windows.Forms.IDataGridColumnStyleEditingNotificationService.ColumnStartedEditing(Control): out of scope
+member System.Windows.Forms.IDataGridEditingService.BeginEdit(DataGridColumnStyle, int): out of scope
+member System.Windows.Forms.IDataGridEditingService.EndEdit(DataGridColumnStyle, int, bool): out of scope
+member System.Windows.Forms.IDataGridViewEditingCell.EditingCellFormattedValue: out of scope
+member System.Windows.Forms.IDataGridViewEditingCell.EditingCellValueChanged: out of scope
+member System.Windows.Forms.IDataGridViewEditingCell.GetEditingCellFormattedValue(DataGridViewDataErrorContexts): out of scope
+member System.Windows.Forms.IDataGridViewEditingCell.PrepareEditingCellForEdit(bool): out of scope
+member System.Windows.Forms.IFileReaderService.OpenFileFromSource(string): out of scope
+member System.Windows.Forms.IWindowTarget.OnHandleChange(nint): out of scope
+member System.Windows.Forms.IWindowTarget.OnMessage(ref Message): out of scope
+member System.Windows.Forms.ImageIndexConverter..ctor(): out of scope
+member System.Windows.Forms.ImageIndexConverter.IncludeNoneAsStandardValue: out of scope
+member System.Windows.Forms.ImageKeyConverter..ctor(): out of scope
+member System.Windows.Forms.ImageKeyConverter.IncludeNoneAsStandardValue: out of scope
+member System.Windows.Forms.ImageList.Handle: out of scope
+member System.Windows.Forms.ImageList.HandleCreated: out of scope
+member System.Windows.Forms.ImageList.RecreateHandle: out of scope
+member System.Windows.Forms.ImageListStreamer.Dispose(): out of scope
+member System.Windows.Forms.ImageListStreamer.GetObjectData(SerializationInfo, StreamingContext): out of scope
+member System.Windows.Forms.ImeContext.Disable(nint): out of scope
+member System.Windows.Forms.ImeContext.Enable(nint): out of scope
+member System.Windows.Forms.ImeContext.GetImeMode(nint): out of scope
+member System.Windows.Forms.ImeContext.IsOpen(nint): out of scope
+member System.Windows.Forms.ImeContext.SetImeStatus(ImeMode, nint): out of scope
+member System.Windows.Forms.ImeContext.SetOpenStatus(bool, nint): out of scope
+member System.Windows.Forms.ImeModeConversion.ImeModeConversionBits: out of scope
+member System.Windows.Forms.ImeModeConversion.IsCurrentConversionTableSupported: out of scope
+member System.Windows.Forms.Layout.TableLayoutSettingsTypeConverter..ctor(): out of scope
+member System.Windows.Forms.LayoutSettings..ctor(): out of scope
+member System.Windows.Forms.LinkArea.LinkAreaConverter..ctor(): out of scope
+member System.Windows.Forms.LinkConverter..ctor(): out of scope
+member System.Windows.Forms.LinkState.Active: out of scope
+member System.Windows.Forms.LinkState.Hover: out of scope
+member System.Windows.Forms.LinkState.Normal: out of scope
+member System.Windows.Forms.LinkState.Visited: out of scope
+member System.Windows.Forms.ListBindingConverter..ctor(): out of scope
+member System.Windows.Forms.ListBox.AddItemsCore(object[]): out of scope
+member System.Windows.Forms.ListBox.CreateItemCollection(): out of scope
+member System.Windows.Forms.ListBox.ObjectCollection..ctor(ListBox, ListBox.ObjectCollection): out of scope
+member System.Windows.Forms.ListBox.ObjectCollection..ctor(ListBox, object[]): out of scope
+member System.Windows.Forms.ListBox.WmReflectCommand(ref Message): out of scope
+member System.Windows.Forms.ListControl..ctor(): out of scope
+member System.Windows.Forms.ListView.RealizeProperties(): out of scope
+member System.Windows.Forms.ListView.UpdateExtendedStyles(): out of scope
+member System.Windows.Forms.ListViewItem.Deserialize(SerializationInfo, StreamingContext): out of scope
+member System.Windows.Forms.ListViewItem.Serialize(SerializationInfo, StreamingContext): out of scope
+member System.Windows.Forms.ListViewItemConverter..ctor(): out of scope
+member System.Windows.Forms.ListViewItemStateImageIndexConverter..ctor(): out of scope
+member System.Windows.Forms.MdiClient.ControlCollection..ctor(MdiClient): out of scope
+member System.Windows.Forms.Menu..ctor(MenuItem[]): out of scope
+member System.Windows.Forms.Menu.CreateMenuHandle(): out of scope
+member System.Windows.Forms.Menu.FindHandle: out of scope
+member System.Windows.Forms.Menu.FindMenuItem(int, nint): out of scope
+member System.Windows.Forms.Menu.FindShortcut: out of scope
+member System.Windows.Forms.Menu.Handle: out of scope
+member System.Windows.Forms.Menu.MenuItemCollection..ctor(Menu): out of scope
+member System.Windows.Forms.Menu.ProcessCmdKey(ref Message, Keys): out of scope
+member System.Windows.Forms.MenuItem.MenuID: out of scope
+member System.Windows.Forms.Message.GetLParam(Type): out of scope
+member System.Windows.Forms.NativeWindow.CreateHandle(CreateParams): out of scope
+member System.Windows.Forms.NativeWindow.DestroyHandle(): out of scope
+member System.Windows.Forms.NativeWindow.OnThreadException(Exception): out of scope
+member System.Windows.Forms.NativeWindow.WmDpiChangedAfterParent(ref Message): out of scope
+member System.Windows.Forms.NativeWindow.WmDpiChangedBeforeParent(ref Message): out of scope
+member System.Windows.Forms.NavigateEventArgs..ctor(bool): out of scope
+member System.Windows.Forms.NavigateEventArgs.Forward: out of scope
+member System.Windows.Forms.OpacityConverter..ctor(): out of scope
+member System.Windows.Forms.OwnerDrawPropertyBag..ctor(SerializationInfo, StreamingContext): out of scope
+member System.Windows.Forms.OwnerDrawPropertyBag.BackColor: out of scope
+member System.Windows.Forms.OwnerDrawPropertyBag.Copy(OwnerDrawPropertyBag): out of scope
+member System.Windows.Forms.OwnerDrawPropertyBag.Font: out of scope
+member System.Windows.Forms.OwnerDrawPropertyBag.ForeColor: out of scope
+member System.Windows.Forms.OwnerDrawPropertyBag.IsEmpty(): out of scope
+member System.Windows.Forms.PaddingConverter..ctor(): out of scope
+member System.Windows.Forms.PreProcessControlState.MessageNeeded: out of scope
+member System.Windows.Forms.PreProcessControlState.MessageNotNeeded: out of scope
+member System.Windows.Forms.PreProcessControlState.MessageProcessed: out of scope
+member System.Windows.Forms.PropertyGrid.BrowsableAttributes: out of scope
+member System.Windows.Forms.PropertyGrid.CreatePropertyTab(Type): out of scope
+member System.Windows.Forms.PropertyGrid.DefaultTabType: out of scope
+member System.Windows.Forms.PropertyGrid.OnComComponentNameChanged(ComponentRenameEventArgs): out of scope
+member System.Windows.Forms.PropertyGrid.OnNotifyPropertyValueUIItemsChanged(object, EventArgs): out of scope
+member System.Windows.Forms.PropertyGrid.OnPropertyTabChanged(PropertyTabChangedEventArgs): out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.AddTabType(Type): out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.AddTabType(Type, PropertyTabScope): out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.Clear(PropertyTabScope): out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.Count: out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.GetEnumerator(): out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.RemoveTabType(Type): out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.this[int]: out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabs: out of scope
+member System.Windows.Forms.PropertyGrid.RefreshTabs(PropertyTabScope): out of scope
+member System.Windows.Forms.PropertyGrid.SelectedTab: out of scope
+member System.Windows.Forms.PropertyGrid.ShowEventsButton(bool): out of scope
+member System.Windows.Forms.PropertyGrid.ShowPropertyPageImage: out of scope
+member System.Windows.Forms.PropertyGrid.ToolStripRenderer: out of scope
+member System.Windows.Forms.PropertyGridInternal.IRootGridEntry.BrowsableAttributes: out of scope
+member System.Windows.Forms.PropertyGridInternal.IRootGridEntry.ResetBrowsableAttributes(): out of scope
+member System.Windows.Forms.PropertyGridInternal.IRootGridEntry.ShowCategories(bool): out of scope
+member System.Windows.Forms.PropertyGridInternal.PropertiesTab..ctor(): out of scope
+member System.Windows.Forms.PropertyGridInternal.PropertyGridCommands..ctor(): out of scope
+member System.Windows.Forms.PropertyGridInternal.PropertyGridCommands.Commands: out of scope
+member System.Windows.Forms.PropertyGridInternal.PropertyGridCommands.Description: out of scope
+member System.Windows.Forms.PropertyGridInternal.PropertyGridCommands.Hide: out of scope
+member System.Windows.Forms.PropertyGridInternal.PropertyGridCommands.Reset: out of scope
+member System.Windows.Forms.PropertyGridInternal.PropertyGridCommands.wfcMenuCommand: out of scope
+member System.Windows.Forms.PropertyGridInternal.PropertyGridCommands.wfcMenuGroup: out of scope
+member System.Windows.Forms.PropertyTabChangedEventArgs..ctor(PropertyTab, PropertyTab): out of scope
+member System.Windows.Forms.PropertyTabChangedEventArgs.NewTab: out of scope
+member System.Windows.Forms.PropertyTabChangedEventArgs.OldTab: out of scope
+member System.Windows.Forms.RelatedImageListAttribute..ctor(string): out of scope
+member System.Windows.Forms.RelatedImageListAttribute.RelatedImageList: out of scope
+member System.Windows.Forms.RichTextBox.CreateRichEditOleCallback(): out of scope
+member System.Windows.Forms.RichTextBox.OnImeChange(EventArgs): out of scope
+member System.Windows.Forms.RichTextBoxSelectionAttribute.All: out of scope
+member System.Windows.Forms.RichTextBoxSelectionAttribute.Mixed: out of scope
+member System.Windows.Forms.RichTextBoxSelectionAttribute.None: out of scope
+member System.Windows.Forms.RichTextBoxWordPunctuations.All: out of scope
+member System.Windows.Forms.RichTextBoxWordPunctuations.Custom: out of scope
+member System.Windows.Forms.RichTextBoxWordPunctuations.Level1: out of scope
+member System.Windows.Forms.RichTextBoxWordPunctuations.Level2: out of scope
+member System.Windows.Forms.ScrollProperties..ctor(ScrollableControl): out of scope
+member System.Windows.Forms.ScrollableControl..ctor(): out of scope
+member System.Windows.Forms.ScrollableControl.DockPaddingEdgesConverter..ctor(): out of scope
+member System.Windows.Forms.SelectionRangeConverter..ctor(): out of scope
+member System.Windows.Forms.SplitterPanel..ctor(SplitContainer): out of scope
+member System.Windows.Forms.StatusBar.StatusBarPanelCollection..ctor(StatusBar): out of scope
+member System.Windows.Forms.StructFormat.Ansi: out of scope
+member System.Windows.Forms.StructFormat.Auto: out of scope
+member System.Windows.Forms.StructFormat.Unicode: out of scope
+member System.Windows.Forms.TabControl.ControlCollection..ctor(TabControl): out of scope
+member System.Windows.Forms.TabControl.GetItems(Type): out of scope
+member System.Windows.Forms.TabControl.TabPageCollection..ctor(TabControl): out of scope
+member System.Windows.Forms.TabPage.TabPageControlCollection..ctor(TabPage): out of scope
+member System.Windows.Forms.TableLayoutCellPaintEventArgs..ctor(Graphics, Rectangle, Rectangle, int, int): out of scope
+member System.Windows.Forms.TableLayoutControlCollection..ctor(TableLayoutPanel): out of scope
+member System.Windows.Forms.TableLayoutStyle..ctor(): out of scope
+member System.Windows.Forms.TableLayoutStyleCollection.Add(TableLayoutStyle): out of scope
+member System.Windows.Forms.TableLayoutStyleCollection.Clear(): out of scope
+member System.Windows.Forms.TableLayoutStyleCollection.Count: out of scope
+member System.Windows.Forms.TableLayoutStyleCollection.RemoveAt(int): out of scope
+member System.Windows.Forms.TableLayoutStyleCollection.this[int]: out of scope
+member System.Windows.Forms.TaskDialog.Handle: out of scope
+member System.Windows.Forms.TaskDialog.ShowDialogAsync(IWin32Window, TaskDialogPage, TaskDialogStartupLocation): out of scope
+member System.Windows.Forms.TaskDialog.ShowDialogAsync(TaskDialogPage, TaskDialogStartupLocation): out of scope
+member System.Windows.Forms.TaskDialog.ShowDialogAsync(nint, TaskDialogPage, TaskDialogStartupLocation): out of scope
+member System.Windows.Forms.TaskDialogIcon.IconHandle: out of scope
+member System.Windows.Forms.ToolBar.ToolBarButtonCollection..ctor(ToolBar): out of scope
+member System.Windows.Forms.ToolStrip.SetItemParent(ToolStripItem, ToolStrip): out of scope
+member System.Windows.Forms.ToolStripDropDown.AllowItemReorder: out of scope
+member System.Windows.Forms.ToolStripDropDown.AllowTransparency: out of scope
+member System.Windows.Forms.ToolStripDropDown.BackgroundImageChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.BackgroundImageLayoutChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.CanOverflow: out of scope
+member System.Windows.Forms.ToolStripDropDown.ChangeUICues: out of scope
+member System.Windows.Forms.ToolStripDropDown.ContextMenuStrip: out of scope
+member System.Windows.Forms.ToolStripDropDown.ContextMenuStripChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.DockChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.Enter: out of scope
+member System.Windows.Forms.ToolStripDropDown.FontChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.ForeColorChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.GiveFeedback: out of scope
+member System.Windows.Forms.ToolStripDropDown.GripDisplayStyle: out of scope
+member System.Windows.Forms.ToolStripDropDown.GripMargin: out of scope
+member System.Windows.Forms.ToolStripDropDown.GripRectangle: out of scope
+member System.Windows.Forms.ToolStripDropDown.GripStyle: out of scope
+member System.Windows.Forms.ToolStripDropDown.HelpRequested: out of scope
+member System.Windows.Forms.ToolStripDropDown.ImeModeChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.KeyDown: out of scope
+member System.Windows.Forms.ToolStripDropDown.KeyPress: out of scope
+member System.Windows.Forms.ToolStripDropDown.KeyUp: out of scope
+member System.Windows.Forms.ToolStripDropDown.Leave: out of scope
+member System.Windows.Forms.ToolStripDropDown.Location: out of scope
+member System.Windows.Forms.ToolStripDropDown.Opacity: out of scope
+member System.Windows.Forms.ToolStripDropDown.OverflowButton: out of scope
+member System.Windows.Forms.ToolStripDropDown.Region: out of scope
+member System.Windows.Forms.ToolStripDropDown.RegionChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.Scroll: out of scope
+member System.Windows.Forms.ToolStripDropDown.Stretch: out of scope
+member System.Windows.Forms.ToolStripDropDown.StyleChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.TabIndex: out of scope
+member System.Windows.Forms.ToolStripDropDown.TabIndexChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.TabStopChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.TextChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.ToolStripDropDownAccessibleObject..ctor(ToolStripDropDown): out of scope
+member System.Windows.Forms.ToolStripDropDown.TopLevel: out of scope
+member System.Windows.Forms.ToolStripDropDown.TopMost: out of scope
+member System.Windows.Forms.ToolStripDropDown.Validated: out of scope
+member System.Windows.Forms.ToolStripDropDown.Validating: out of scope
+member System.Windows.Forms.ToolStripProgressBar.ProgressBar: out of scope
+member System.Windows.Forms.ToolTip.CreateParams: out of scope
+member System.Windows.Forms.TreeNode.Deserialize(SerializationInfo, StreamingContext): out of scope
+member System.Windows.Forms.TreeNode.FromHandle(TreeView, nint): out of scope
+member System.Windows.Forms.TreeNode.Handle: out of scope
+member System.Windows.Forms.TreeNode.Serialize(SerializationInfo, StreamingContext): out of scope
+member System.Windows.Forms.TreeNodeConverter..ctor(): out of scope
+member System.Windows.Forms.TreeView.GetItemRenderStyles(TreeNode, int): out of scope
+member System.Windows.Forms.TreeViewImageIndexConverter..ctor(): out of scope
+member System.Windows.Forms.TreeViewImageKeyConverter..ctor(): out of scope
+member System.Windows.Forms.UpDownEventArgs..ctor(int): out of scope
+member System.Windows.Forms.UpDownEventArgs.ButtonID: out of scope
+member System.Windows.Forms.VisualStyles.VisualStyleRenderer.Handle: out of scope
+member System.Windows.Forms.WebBrowser.WebBrowserSite..ctor(WebBrowser): out of scope
+member System.Windows.Forms.WebBrowserBase.ActiveXInstance: out of scope
+member System.Windows.Forms.WebBrowserBase.AttachInterfaces(object): out of scope
+member System.Windows.Forms.WebBrowserBase.CreateSink(): out of scope
+member System.Windows.Forms.WebBrowserBase.CreateWebBrowserSiteBase(): out of scope
+member System.Windows.Forms.WebBrowserBase.DetachInterfaces(): out of scope
+member System.Windows.Forms.WebBrowserBase.DetachSink(): out of scope
+member System.Windows.Forms.WebBrowserSiteBase.Dispose(): out of scope
+member System.Windows.Forms.WebBrowserSiteBase.Dispose(bool): out of scope
+member System.Windows.Forms.WindowsFormsSection..ctor(): out of scope
+member System.Windows.Forms.WindowsFormsSection.JitDebugging: out of scope
+type System.Drawing.BitmapSuffixInSameAssemblyAttribute: out of scope
+type System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute: out of scope
+type System.Drawing.CopyPixelOperation: out of scope
+type System.Drawing.Design.CategoryNameCollection: out of scope
+type System.Drawing.Design.IPropertyValueUIService: out of scope
+type System.Drawing.Design.PaintValueEventArgs: out of scope
+type System.Drawing.Design.PropertyValueUIHandler: out of scope
+type System.Drawing.Design.PropertyValueUIItem: out of scope
+type System.Drawing.Design.PropertyValueUIItemInvokeHandler: out of scope
+type System.Drawing.Design.UITypeEditor: out of scope
+type System.Drawing.Design.UITypeEditorEditStyle: out of scope
+type System.Drawing.Graphics.EnumerateMetafileProc: out of scope
+type System.Drawing.IDeviceContext: out of scope
+type System.Drawing.Imaging.CachedBitmap: out of scope
+type System.Drawing.Imaging.EmfPlusRecordType: out of scope
+type System.Drawing.Imaging.EmfType: out of scope
+type System.Drawing.Imaging.MetaHeader: out of scope
+type System.Drawing.Imaging.Metafile: out of scope
+type System.Drawing.Imaging.MetafileFrameUnit: out of scope
+type System.Drawing.Imaging.MetafileHeader: out of scope
+type System.Drawing.Imaging.MetafileType: out of scope
+type System.Drawing.Imaging.PlayRecordCallback: out of scope
+type System.Drawing.Imaging.WmfPlaceableFileHeader: out of scope
+type System.Drawing.Interop.LOGFONT: out of scope
+type System.Drawing.Interop.LOGFONT.<_lfFaceName>e__FixedBuffer: out of scope
+type System.Drawing.Printing.MarginsConverter: out of scope
+type System.Drawing.StringDigitSubstitute: out of scope
+type System.Drawing.StringUnit: out of scope
+type System.Drawing.ToolboxBitmapAttribute: out of scope
+type System.Resources.ResXDataNode: out of scope
+type System.Resources.ResXFileRef: out of scope
+type System.Resources.ResXFileRef.Converter: out of scope
+type System.Resources.ResXResourceReader: out of scope
+type System.Resources.ResXResourceSet: out of scope
+type System.Resources.ResXResourceWriter: out of scope
+type System.Windows.Forms.AmbientProperties: out of scope
+type System.Windows.Forms.AxHost: out of scope
+type System.Windows.Forms.AxHost.AboutBoxDelegate: out of scope
+type System.Windows.Forms.AxHost.ActiveXInvokeKind: out of scope
+type System.Windows.Forms.AxHost.AxComponentEditor: out of scope
+type System.Windows.Forms.AxHost.ClsidAttribute: out of scope
+type System.Windows.Forms.AxHost.ConnectionPointCookie: out of scope
+type System.Windows.Forms.AxHost.InvalidActiveXStateException: out of scope
+type System.Windows.Forms.AxHost.State: out of scope
+type System.Windows.Forms.AxHost.StateConverter: out of scope
+type System.Windows.Forms.AxHost.TypeLibraryTimeStampAttribute: out of scope
+type System.Windows.Forms.ColumnHeaderConverter: out of scope
+type System.Windows.Forms.ComboBox.ChildAccessibleObject: out of scope
+type System.Windows.Forms.ComponentModel.Com2Interop.Com2Variant: out of scope
+type System.Windows.Forms.ComponentModel.Com2Interop.ICom2PropertyPageDisplayService: out of scope
+type System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser: out of scope
+type System.Windows.Forms.CreateParams: out of scope
+type System.Windows.Forms.CursorConverter: out of scope
+type System.Windows.Forms.DataGridColumnStyle.CompModSwitches: out of scope
+type System.Windows.Forms.DataGridColumnStyle.DataGridColumnHeaderAccessibleObject: out of scope
+type System.Windows.Forms.DataGridPreferredColumnWidthTypeConverter: out of scope
+type System.Windows.Forms.DataGridTextBox: out of scope
+type System.Windows.Forms.DataGridView.DataGridViewControlCollection: out of scope
+type System.Windows.Forms.DataGridViewAdvancedBorderStyle: out of scope
+type System.Windows.Forms.DataGridViewAdvancedCellBorderStyle: out of scope
+type System.Windows.Forms.DataGridViewBand: out of scope
+type System.Windows.Forms.DataGridViewCellStyleContentChangedEventArgs: out of scope
+type System.Windows.Forms.DataGridViewCellStyleContentChangedEventHandler: out of scope
+type System.Windows.Forms.DataGridViewCellStyleConverter: out of scope
+type System.Windows.Forms.DataGridViewCellStyleScopes: out of scope
+type System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute: out of scope
+type System.Windows.Forms.DataGridViewElement: out of scope
+type System.Windows.Forms.DataGridViewHeaderCell: out of scope
+type System.Windows.Forms.DataGridViewTopLeftHeaderCell: out of scope
+type System.Windows.Forms.DataGridViewTopLeftHeaderCell.DataGridViewTopLeftHeaderCellAccessibleObject: out of scope
+type System.Windows.Forms.DateBoldEventArgs: out of scope
+type System.Windows.Forms.DateBoldEventHandler: out of scope
+type System.Windows.Forms.Design.ComponentEditorForm: out of scope
+type System.Windows.Forms.Design.ComponentEditorPage: out of scope
+type System.Windows.Forms.Design.EventsTab: out of scope
+type System.Windows.Forms.Design.IUIService: out of scope
+type System.Windows.Forms.Design.IWindowsFormsEditorService: out of scope
+type System.Windows.Forms.Design.PropertyTab: out of scope
+type System.Windows.Forms.Design.ToolStripItemDesignerAvailability: out of scope
+type System.Windows.Forms.Design.ToolStripItemDesignerAvailabilityAttribute: out of scope
+type System.Windows.Forms.Design.WindowsFormsComponentEditor: out of scope
+type System.Windows.Forms.DockingAttribute: out of scope
+type System.Windows.Forms.DockingBehavior: out of scope
+type System.Windows.Forms.Form.ControlCollection: out of scope
+type System.Windows.Forms.FrameStyle: out of scope
+type System.Windows.Forms.GridTableStylesCollection: out of scope
+type System.Windows.Forms.GridTablesFactory: out of scope
+type System.Windows.Forms.IAsyncDropTarget: out of scope
+type System.Windows.Forms.ICommandExecutor: out of scope
+type System.Windows.Forms.IComponentEditorPageSite: out of scope
+type System.Windows.Forms.IDataGridColumnStyleEditingNotificationService: out of scope
+type System.Windows.Forms.IDataGridEditingService: out of scope
+type System.Windows.Forms.IDataGridViewEditingCell: out of scope
+type System.Windows.Forms.IFileReaderService: out of scope
+type System.Windows.Forms.IWindowTarget: out of scope
+type System.Windows.Forms.ImageIndexConverter: out of scope
+type System.Windows.Forms.ImageKeyConverter: out of scope
+type System.Windows.Forms.ImeContext: out of scope
+type System.Windows.Forms.ImeModeConversion: out of scope
+type System.Windows.Forms.Layout.ArrangedElementCollection: out of scope
+type System.Windows.Forms.Layout.TableLayoutSettingsTypeConverter: out of scope
+type System.Windows.Forms.LinkArea.LinkAreaConverter: out of scope
+type System.Windows.Forms.LinkConverter: out of scope
+type System.Windows.Forms.LinkState: out of scope
+type System.Windows.Forms.ListBindingConverter: out of scope
+type System.Windows.Forms.ListViewItemConverter: out of scope
+type System.Windows.Forms.ListViewItemStateImageIndexConverter: out of scope
+type System.Windows.Forms.MdiClient.ControlCollection: out of scope
+type System.Windows.Forms.OpacityConverter: out of scope
+type System.Windows.Forms.OwnerDrawPropertyBag: out of scope
+type System.Windows.Forms.PaddingConverter: out of scope
+type System.Windows.Forms.PreProcessControlState: out of scope
+type System.Windows.Forms.PropertyGrid.PropertyTabCollection: out of scope
+type System.Windows.Forms.PropertyGridInternal.IRootGridEntry: out of scope
+type System.Windows.Forms.PropertyGridInternal.PropertiesTab: out of scope
+type System.Windows.Forms.PropertyGridInternal.PropertyGridCommands: out of scope
+type System.Windows.Forms.RelatedImageListAttribute: out of scope
+type System.Windows.Forms.RichTextBoxSelectionAttribute: out of scope
+type System.Windows.Forms.RichTextBoxWordPunctuations: out of scope
+type System.Windows.Forms.ScrollableControl.DockPaddingEdgesConverter: out of scope
+type System.Windows.Forms.SelectionRangeConverter: out of scope
+type System.Windows.Forms.StructFormat: out of scope
+type System.Windows.Forms.TabControl.ControlCollection: out of scope
+type System.Windows.Forms.TabPage.TabPageControlCollection: out of scope
+type System.Windows.Forms.TableLayoutStyleCollection: out of scope
+type System.Windows.Forms.ToolStripDropDown.ToolStripDropDownAccessibleObject: out of scope
+type System.Windows.Forms.TreeNodeConverter: out of scope
+type System.Windows.Forms.TreeViewImageIndexConverter: out of scope
+type System.Windows.Forms.TreeViewImageKeyConverter: out of scope
+type System.Windows.Forms.UpDownEventArgs: out of scope
+type System.Windows.Forms.UpDownEventHandler: out of scope
+type System.Windows.Forms.WebBrowser.WebBrowserSite: out of scope
+type System.Windows.Forms.WebBrowserBase: out of scope
+type System.Windows.Forms.WebBrowserSiteBase: out of scope
+type System.Windows.Forms.WindowsFormsSection: out of scope

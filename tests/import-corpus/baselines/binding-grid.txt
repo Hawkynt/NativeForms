@@ -1,0 +1,159 @@
+Form1.Designer.cs | AutoScaleMode | Adjusted | 1
+Form1.Designer.cs | Dispose | Adjusted | 1
+Form1.Designer.cs | Form.AutoScaleMode | Convert | 1
+Form1.Designer.cs | Form.ClientSize | Same | 1
+Form1.Designer.cs | Form.StartPosition | Convert | 1
+Form1.Designer.cs | Form.Text | Same | 1
+Form1.Designer.cs | source | Form | 1
+Form1.Designer.cs | this.AutoScaleMode | Mapped | 1
+Form1.Designer.cs | this.ClientSize | Mapped | 1
+Form1.Designer.cs | this.StartPosition | Mapped | 1
+Form1.Designer.cs | this.Text | Mapped | 1
+Form1.Designer.cs | this.components | Mapped | 1
+Form1.cs | System.Windows.Forms | Adjusted | 1
+Form2.Designer.cs | Dispose | Adjusted | 1
+Form2.Designer.cs | Form.AutoScaleDimensions | Same | 1
+Form2.Designer.cs | Form.AutoScaleMode | Convert | 1
+Form2.Designer.cs | Form.ClientSize | Same | 1
+Form2.Designer.cs | Form.Name | Same | 1
+Form2.Designer.cs | Form.SizeGripStyle | Convert | 1
+Form2.Designer.cs | Form.StartPosition | Convert | 1
+Form2.Designer.cs | Form.Text | Same | 1
+Form2.Designer.cs | source | Form | 1
+Form2.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+Form2.Designer.cs | this.AutoScaleMode | Mapped | 1
+Form2.Designer.cs | this.ClientSize | Mapped | 1
+Form2.Designer.cs | this.Name | Mapped | 1
+Form2.Designer.cs | this.ResumeLayout | Mapped | 1
+Form2.Designer.cs | this.SizeGripStyle | Mapped | 1
+Form2.Designer.cs | this.StartPosition | Mapped | 1
+Form2.Designer.cs | this.SuspendLayout | Mapped | 1
+Form2.Designer.cs | this.Text | Mapped | 1
+Form2.cs | AutoGenerateColumns | NeedsAttention | 1
+Form2.cs | ColumnHeadersHeightSizeMode | Adjusted | 2
+Form2.cs | System.Windows.Forms | Adjusted | 1
+Navigate_data.csproj | Form1.Designer.cs | Adjusted | 1
+Navigate_data.csproj | Form1.resx | Adjusted | 1
+Navigate_data.csproj | Form2.Designer.cs | Adjusted | 1
+Navigate_data.csproj | Form2.resx | Adjusted | 1
+Navigate_data.csproj | Hawkynt.NativeForms | Adjusted | 1
+Navigate_data.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
+Navigate_data.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
+Navigate_data.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+Navigate_data.csproj | Project | Adjusted | 1
+Navigate_data.csproj | TargetFramework | Adjusted | 1
+Navigate_data.csproj | UseWindowsForms | Adjusted | 1
+Navigate_data.csproj | api | System.Drawing.Point | 7
+Navigate_data.csproj | api | System.Drawing.Point..ctor(int, int) | 7
+Navigate_data.csproj | api | System.Drawing.Size | 12
+Navigate_data.csproj | api | System.Drawing.Size..ctor(int, int) | 12
+Navigate_data.csproj | api | System.Drawing.SizeF | 1
+Navigate_data.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+Navigate_data.csproj | api | System.Windows.Forms.Application | 1
+Navigate_data.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+Navigate_data.csproj | api | System.Windows.Forms.AutoScaleMode | 2
+Navigate_data.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 2
+Navigate_data.csproj | api | System.Windows.Forms.BindingManagerBase.Count on System.Windows.Forms.CurrencyManager | 1
+Navigate_data.csproj | api | System.Windows.Forms.BindingManagerBase.Count | 1
+Navigate_data.csproj | api | System.Windows.Forms.BindingManagerBase.Position (set) | 2
+Navigate_data.csproj | api | System.Windows.Forms.BindingManagerBase.Position on System.Windows.Forms.CurrencyManager | 5
+Navigate_data.csproj | api | System.Windows.Forms.BindingManagerBase.Position | 5
+Navigate_data.csproj | api | System.Windows.Forms.BindingManagerBase.PositionChanged on System.Windows.Forms.CurrencyManager | 1
+Navigate_data.csproj | api | System.Windows.Forms.BindingManagerBase.PositionChanged | 1
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource | 4
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource..ctor() | 2
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource.Count | 1
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource.CurrentChanged | 1
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource.DataMember (set) | 1
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource.DataMember | 1
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource.DataSource (set) | 2
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource.DataSource | 2
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource.Find(string, object) | 1
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource.GetRelatedCurrencyManager(string) | 1
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource.MoveNext() | 1
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource.Position (set) | 1
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource.Position | 2
+Navigate_data.csproj | api | System.Windows.Forms.BindingSource.PositionChanged | 1
+Navigate_data.csproj | api | System.Windows.Forms.Button | 6
+Navigate_data.csproj | api | System.Windows.Forms.Button..ctor() | 3
+Navigate_data.csproj | api | System.Windows.Forms.CheckBox | 2
+Navigate_data.csproj | api | System.Windows.Forms.CheckBox..ctor() | 1
+Navigate_data.csproj | api | System.Windows.Forms.CheckBox.Checked (set) | 1
+Navigate_data.csproj | api | System.Windows.Forms.CheckBox.Checked | 3
+Navigate_data.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+Navigate_data.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+Navigate_data.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+Navigate_data.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 2
+Navigate_data.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 2
+Navigate_data.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 2
+Navigate_data.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.CheckBox | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.AutoSize | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 3
+Navigate_data.csproj | api | System.Windows.Forms.Control.Click | 3
+Navigate_data.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 7
+Navigate_data.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 7
+Navigate_data.csproj | api | System.Windows.Forms.Control.Controls then Add | 7
+Navigate_data.csproj | api | System.Windows.Forms.Control.Controls | 7
+Navigate_data.csproj | api | System.Windows.Forms.Control.Dock (set) | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.DataGridView | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.Dock | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.Enabled (set) | 2
+Navigate_data.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Button | 2
+Navigate_data.csproj | api | System.Windows.Forms.Control.Enabled | 2
+Navigate_data.csproj | api | System.Windows.Forms.Control.Location (set) | 7
+Navigate_data.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 3
+Navigate_data.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.CheckBox | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.DataGridView | 3
+Navigate_data.csproj | api | System.Windows.Forms.Control.Location | 7
+Navigate_data.csproj | api | System.Windows.Forms.Control.Name (set) | 2
+Navigate_data.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.CheckBox | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.Name | 2
+Navigate_data.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.Size (set) | 7
+Navigate_data.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 3
+Navigate_data.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.CheckBox | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.DataGridView | 3
+Navigate_data.csproj | api | System.Windows.Forms.Control.Size | 7
+Navigate_data.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.Text (set) | 6
+Navigate_data.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 3
+Navigate_data.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.CheckBox | 1
+Navigate_data.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 2
+Navigate_data.csproj | api | System.Windows.Forms.Control.Text | 6
+Navigate_data.csproj | api | System.Windows.Forms.CurrencyManager | 5
+Navigate_data.csproj | api | System.Windows.Forms.CurrencyManager.ListChanged | 1
+Navigate_data.csproj | api | System.Windows.Forms.DataGridView | 6
+Navigate_data.csproj | api | System.Windows.Forms.DataGridView..ctor() | 3
+Navigate_data.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersHeightSizeMode (set) | 2
+Navigate_data.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersHeightSizeMode | 2
+Navigate_data.csproj | api | System.Windows.Forms.DataGridView.DataMember (set) | 1
+Navigate_data.csproj | api | System.Windows.Forms.DataGridView.DataMember | 1
+Navigate_data.csproj | api | System.Windows.Forms.DataGridView.DataSource (set) | 3
+Navigate_data.csproj | api | System.Windows.Forms.DataGridView.DataSource | 3
+Navigate_data.csproj | api | System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode | 2
+Navigate_data.csproj | api | System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize | 2
+Navigate_data.csproj | api | System.Windows.Forms.DockStyle | 1
+Navigate_data.csproj | api | System.Windows.Forms.DockStyle.Top | 1
+Navigate_data.csproj | api | System.Windows.Forms.Form | 2
+Navigate_data.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 4
+Navigate_data.csproj | api | System.Windows.Forms.Form.ClientSize | 4
+Navigate_data.csproj | api | System.Windows.Forms.Form.Load | 1
+Navigate_data.csproj | api | System.Windows.Forms.Form.Size (set) | 1
+Navigate_data.csproj | api | System.Windows.Forms.Form.Size | 1
+Navigate_data.csproj | api | System.Windows.Forms.Form.SizeGripStyle (set) | 1
+Navigate_data.csproj | api | System.Windows.Forms.Form.SizeGripStyle | 1
+Navigate_data.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 1
+Navigate_data.csproj | api | System.Windows.Forms.Form.StartPosition | 1
+Navigate_data.csproj | api | System.Windows.Forms.FormStartPosition | 1
+Navigate_data.csproj | api | System.Windows.Forms.FormStartPosition.CenterScreen | 1
+Navigate_data.csproj | api | System.Windows.Forms.SizeGripStyle | 1
+Navigate_data.csproj | api | System.Windows.Forms.SizeGripStyle.Show | 1
+Navigate_data.csproj | app.manifest | Adjusted | 1
+Navigate_data.csproj | build | Succeeded | 1
+Navigate_data.csproj | forms | 2 | 1
+Program.cs | Application.Run | Adjusted | 1
+Program.cs | Initialize | Adjusted | 1

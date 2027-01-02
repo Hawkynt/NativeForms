@@ -1,0 +1,1543 @@
+# The public API of System.Windows.Forms.DataVisualization (MIT, Copyright (c) .NET Foundation and Contributors,
+# https://github.com/dotnet/winforms-datavisualization, commit 022f396f0561532c58d3af6f16cba8daa4386ce6), one type or
+# member per line as ChartSourceCopy.Listing writes it. The importer compares a solution's own copy of the source with it.
+Annotation.Alignment: ContentAlignment set
+Annotation.AllowAnchorMoving: bool set
+Annotation.AllowMoving: bool set
+Annotation.AllowPathEditing: bool set
+Annotation.AllowResizing: bool set
+Annotation.AllowSelecting: bool set
+Annotation.AllowTextEditing: bool set
+Annotation.AnchorAlignment: ContentAlignment set
+Annotation.AnchorDataPoint: DataPoint set
+Annotation.AnchorDataPointName: string set
+Annotation.AnchorOffsetX: double set
+Annotation.AnchorOffsetY: double set
+Annotation.AnchorX: double set
+Annotation.AnchorY: double set
+Annotation.AnnotationGroup: AnnotationGroup
+Annotation.AnnotationType: string
+Annotation.AxisX: Axis set
+Annotation.AxisXName: string set
+Annotation.AxisY: Axis set
+Annotation.AxisYName: string set
+Annotation.BackColor: Color set
+Annotation.BackGradientStyle: GradientStyle set
+Annotation.BackHatchStyle: ChartHatchStyle set
+Annotation.BackSecondaryColor: Color set
+Annotation.BeginPlacement(): void
+Annotation.Bottom: double set
+Annotation.BringToFront(): void
+Annotation.ClipToChartArea: string set
+Annotation.EndPlacement(): void
+Annotation.Font: Font set
+Annotation.ForeColor: Color set
+Annotation.Height: double set
+Annotation.IsSelected: bool set
+Annotation.IsSizeAlwaysRelative: bool set
+Annotation.LineColor: Color set
+Annotation.LineDashStyle: ChartDashStyle set
+Annotation.LineWidth: int set
+Annotation.ResizeToContent(): void
+Annotation.Right: double set
+Annotation.SendToBack(): void
+Annotation.SetAnchor(DataPoint): void
+Annotation.SetAnchor(DataPoint, DataPoint): void
+Annotation.ShadowColor: Color set
+Annotation.ShadowOffset: int set
+Annotation.SmartLabelStyle: AnnotationSmartLabelStyle set
+Annotation.TextStyle: TextStyle set
+Annotation.ToolTip: string set
+Annotation.Visible: bool set
+Annotation.Width: double set
+Annotation.X: double set
+Annotation.Y: double set
+Annotation.YAxisName: string set
+Annotation.new()
+AnnotationGroup.Annotations: AnnotationCollection
+AnnotationGroup.new()
+AnnotationPathPoint.Name: string
+AnnotationPathPoint.PointType: byte set
+AnnotationPathPoint.X: float set
+AnnotationPathPoint.Y: float set
+AnnotationPathPoint.new()
+AnnotationPathPoint.new(float, float)
+AnnotationPathPoint.new(float, float, byte)
+AnnotationPathPointCollection.new(PolylineAnnotation)
+AnnotationPositionChangingEventArgs.Annotation: Annotation set
+AnnotationPositionChangingEventArgs.NewAnchorLocation: PointF set
+AnnotationPositionChangingEventArgs.NewAnchorLocationX: double set
+AnnotationPositionChangingEventArgs.NewAnchorLocationY: double set
+AnnotationPositionChangingEventArgs.NewLocationX: double set
+AnnotationPositionChangingEventArgs.NewLocationY: double set
+AnnotationPositionChangingEventArgs.NewPosition: RectangleF set
+AnnotationPositionChangingEventArgs.NewSizeHeight: double set
+AnnotationPositionChangingEventArgs.NewSizeWidth: double set
+AnnotationSmartLabelStyle.new()
+AnnotationSmartLabelStyle.new(object)
+AnovaResult.DegreeOfFreedomBetweenGroups: double
+AnovaResult.DegreeOfFreedomTotal: double
+AnovaResult.DegreeOfFreedomWithinGroups: double
+AnovaResult.FCriticalValue: double
+AnovaResult.FRatio: double
+AnovaResult.MeanSquareVarianceBetweenGroups: double
+AnovaResult.MeanSquareVarianceWithinGroups: double
+AnovaResult.SumOfSquaresBetweenGroups: double
+AnovaResult.SumOfSquaresTotal: double
+AnovaResult.SumOfSquaresWithinGroups: double
+AntiAliasingStyles.All
+AntiAliasingStyles.Graphics
+AntiAliasingStyles.None
+AntiAliasingStyles.Text
+AreaAlignmentOrientations.All
+AreaAlignmentOrientations.Horizontal
+AreaAlignmentOrientations.None
+AreaAlignmentOrientations.Vertical
+AreaAlignmentStyles.All
+AreaAlignmentStyles.AxesView
+AreaAlignmentStyles.Cursor
+AreaAlignmentStyles.None
+AreaAlignmentStyles.PlotPosition
+AreaAlignmentStyles.Position
+ArrowAnnotation.ArrowSize: int set
+ArrowAnnotation.ArrowStyle: ArrowStyle set
+ArrowAnnotation.new()
+ArrowStyle.DoubleArrow
+ArrowStyle.Simple
+ArrowStyle.Tailed
+Axis.ArrowStyle: AxisArrowStyle set
+Axis.AxisName: AxisName
+Axis.Crossing: double set
+Axis.CustomLabels: CustomLabelsCollection
+Axis.Enabled: AxisEnabled set
+Axis.GetPosition(double): double
+Axis.InterlacedColor: Color set
+Axis.Interval: double set
+Axis.IntervalAutoMode: IntervalAutoMode set
+Axis.IntervalOffset: double set
+Axis.IntervalOffsetType: DateTimeIntervalType set
+Axis.IntervalType: DateTimeIntervalType set
+Axis.IsInterlaced: bool set
+Axis.IsLabelAutoFit: bool set
+Axis.IsLogarithmic: bool set
+Axis.IsMarginVisible: bool set
+Axis.IsMarksNextToAxis: bool set
+Axis.IsReversed: bool set
+Axis.IsStartedFromZero: bool set
+Axis.LabelAutoFitMaxFontSize: int set
+Axis.LabelAutoFitMinFontSize: int set
+Axis.LabelAutoFitStyle: LabelAutoFitStyles set
+Axis.LabelStyle: LabelStyle set
+Axis.LineColor: Color set
+Axis.LineDashStyle: ChartDashStyle set
+Axis.LineWidth: int set
+Axis.LogarithmBase: double set
+Axis.MajorGrid: Grid set
+Axis.MajorTickMark: TickMark set
+Axis.Maximum: double set
+Axis.MaximumAutoSize: float set
+Axis.Minimum: double set
+Axis.MinorGrid: Grid set
+Axis.MinorTickMark: TickMark set
+Axis.PixelPositionToValue(double): double
+Axis.PositionToValue(double): double
+Axis.RoundAxisValues(): void
+Axis.ScaleBreakStyle: AxisScaleBreakStyle set
+Axis.ScaleView: AxisScaleView set
+Axis.ScrollBar: AxisScrollBar set
+Axis.StripLines: StripLinesCollection
+Axis.TextOrientation: TextOrientation set
+Axis.Title: string set
+Axis.TitleAlignment: StringAlignment set
+Axis.TitleFont: Font set
+Axis.TitleForeColor: Color set
+Axis.ToolTip: string set
+Axis.ValueToPixelPosition(double): double
+Axis.ValueToPosition(double): double
+Axis.new()
+Axis.new(ChartArea, AxisName)
+AxisArrowStyle.Lines
+AxisArrowStyle.None
+AxisArrowStyle.SharpTriangle
+AxisArrowStyle.Triangle
+AxisEnabled.Auto
+AxisEnabled.False
+AxisEnabled.True
+AxisName.X
+AxisName.X2
+AxisName.Y
+AxisName.Y2
+AxisScaleBreakStyle.BreakLineStyle: BreakLineStyle set
+AxisScaleBreakStyle.CollapsibleSpaceThreshold: int set
+AxisScaleBreakStyle.Enabled: bool set
+AxisScaleBreakStyle.LineColor: Color set
+AxisScaleBreakStyle.LineDashStyle: ChartDashStyle set
+AxisScaleBreakStyle.LineWidth: int set
+AxisScaleBreakStyle.MaxNumberOfBreaks: int set
+AxisScaleBreakStyle.Spacing: double set
+AxisScaleBreakStyle.StartFromZero: StartFromZero set
+AxisScaleBreakStyle.new()
+AxisScaleView.IsZoomed: bool
+AxisScaleView.MinSize: double set
+AxisScaleView.MinSizeType: DateTimeIntervalType set
+AxisScaleView.Position: double set
+AxisScaleView.Scroll(DateTime): void
+AxisScaleView.Scroll(ScrollType): void
+AxisScaleView.Scroll(double): void
+AxisScaleView.Size: double set
+AxisScaleView.SizeType: DateTimeIntervalType set
+AxisScaleView.SmallScrollMinSize: double set
+AxisScaleView.SmallScrollMinSizeType: DateTimeIntervalType set
+AxisScaleView.SmallScrollSize: double set
+AxisScaleView.SmallScrollSizeType: DateTimeIntervalType set
+AxisScaleView.ViewMaximum: double
+AxisScaleView.ViewMinimum: double
+AxisScaleView.Zoom(double, double): void
+AxisScaleView.Zoom(double, double, DateTimeIntervalType): void
+AxisScaleView.Zoom(double, double, DateTimeIntervalType, bool): void
+AxisScaleView.ZoomReset(): void
+AxisScaleView.ZoomReset(int): void
+AxisScaleView.Zoomable: bool set
+AxisScaleView.new()
+AxisScrollBar.Axis: Axis
+AxisScrollBar.BackColor: Color set
+AxisScrollBar.ButtonColor: Color set
+AxisScrollBar.ButtonStyle: ScrollBarButtonStyles set
+AxisScrollBar.ChartArea: ChartArea
+AxisScrollBar.Dispose(): void
+AxisScrollBar.Dispose(bool): void
+AxisScrollBar.Enabled: bool set
+AxisScrollBar.IsPositionedInside: bool set
+AxisScrollBar.IsVisible: bool
+AxisScrollBar.LineColor: Color set
+AxisScrollBar.Size: double set
+AxisScrollBar.new()
+AxisType.Primary
+AxisType.Secondary
+Border3DAnnotation.BorderSkin: BorderSkin set
+Border3DAnnotation.new()
+BorderSkin.BackColor: Color set
+BorderSkin.BackGradientStyle: GradientStyle set
+BorderSkin.BackHatchStyle: ChartHatchStyle set
+BorderSkin.BackImage: string set
+BorderSkin.BackImageAlignment: ChartImageAlignmentStyle set
+BorderSkin.BackImageTransparentColor: Color set
+BorderSkin.BackImageWrapMode: ChartImageWrapMode set
+BorderSkin.BackSecondaryColor: Color set
+BorderSkin.BorderColor: Color set
+BorderSkin.BorderDashStyle: ChartDashStyle set
+BorderSkin.BorderWidth: int set
+BorderSkin.PageColor: Color set
+BorderSkin.SkinStyle: BorderSkinStyle set
+BorderSkin.new()
+BorderSkinStyle.Emboss
+BorderSkinStyle.FrameThin1
+BorderSkinStyle.FrameThin2
+BorderSkinStyle.FrameThin3
+BorderSkinStyle.FrameThin4
+BorderSkinStyle.FrameThin5
+BorderSkinStyle.FrameThin6
+BorderSkinStyle.FrameTitle1
+BorderSkinStyle.FrameTitle2
+BorderSkinStyle.FrameTitle3
+BorderSkinStyle.FrameTitle4
+BorderSkinStyle.FrameTitle5
+BorderSkinStyle.FrameTitle6
+BorderSkinStyle.FrameTitle7
+BorderSkinStyle.FrameTitle8
+BorderSkinStyle.None
+BorderSkinStyle.Raised
+BorderSkinStyle.Sunken
+BreakLineStyle.None
+BreakLineStyle.Ragged
+BreakLineStyle.Straight
+BreakLineStyle.Wave
+CalloutAnnotation.CalloutAnchorCap: LineAnchorCapStyle set
+CalloutAnnotation.CalloutStyle: CalloutStyle set
+CalloutAnnotation.new()
+CalloutStyle.Borderline
+CalloutStyle.Cloud
+CalloutStyle.Ellipse
+CalloutStyle.Perspective
+CalloutStyle.Rectangle
+CalloutStyle.RoundedRectangle
+CalloutStyle.SimpleLine
+Chart.AlignDataPointsByAxisLabel(): void
+Chart.AlignDataPointsByAxisLabel(PointSortOrder): void
+Chart.AlignDataPointsByAxisLabel(string): void
+Chart.AlignDataPointsByAxisLabel(string, PointSortOrder): void
+Chart.AnnotationPlaced: event EventHandler
+Chart.AnnotationPositionChanged: event EventHandler
+Chart.AnnotationPositionChanging: event EventHandler<AnnotationPositionChangingEventArgs>
+Chart.AnnotationSelectionChanged: event EventHandler
+Chart.AnnotationTextChanged: event EventHandler
+Chart.Annotations: AnnotationCollection
+Chart.AntiAliasing: AntiAliasingStyles set
+Chart.ApplyPaletteColors(): void
+Chart.AxisScrollBarClicked: event EventHandler<ScrollBarEventArgs>
+Chart.AxisViewChanged: event EventHandler<ViewEventArgs>
+Chart.AxisViewChanging: event EventHandler<ViewEventArgs>
+Chart.BackGradientStyle: GradientStyle set
+Chart.BackHatchStyle: ChartHatchStyle set
+Chart.BackImage: string set
+Chart.BackImageAlignment: ChartImageAlignmentStyle set
+Chart.BackImageTransparentColor: Color set
+Chart.BackImageWrapMode: ChartImageWrapMode set
+Chart.BackSecondaryColor: Color set
+Chart.BeginInit(): void
+Chart.BorderColor: Color set
+Chart.BorderDashStyle: ChartDashStyle set
+Chart.BorderSkin: BorderSkin set
+Chart.BorderWidth: int set
+Chart.BorderlineColor: Color set
+Chart.BorderlineDashStyle: ChartDashStyle set
+Chart.BorderlineWidth: int set
+Chart.BuildNumber: string
+Chart.ChartAreas: ChartAreaCollection
+Chart.CursorPositionChanged: event EventHandler<CursorEventArgs>
+Chart.CursorPositionChanging: event EventHandler<CursorEventArgs>
+Chart.Customize: event EventHandler
+Chart.CustomizeLegend: event EventHandler<CustomizeLegendEventArgs>
+Chart.DataBind(): void
+Chart.DataBindCrossTable(IEnumerable, string, string, string, string): void
+Chart.DataBindCrossTable(IEnumerable, string, string, string, string, PointSortOrder): void
+Chart.DataBindTable(IEnumerable): void
+Chart.DataBindTable(IEnumerable, string): void
+Chart.DataManipulator: DataManipulator
+Chart.DataSource: object set
+Chart.EndInit(): void
+Chart.Font: Font set
+Chart.FormatNumber: event EventHandler<FormatNumberEventArgs>
+Chart.GetChartElementOutline(object, ChartElementType): ChartElementOutline
+Chart.GetService(Type): object
+Chart.GetToolTipText: event EventHandler<ToolTipEventArgs>
+Chart.HitTest(int, int): HitTestResult
+Chart.HitTest(int, int, ChartElementType): HitTestResult
+Chart.HitTest(int, int, bool): HitTestResult
+Chart.HitTest(int, int, bool, ChartElementType[]): HitTestResult[]
+Chart.Images: NamedImagesCollection
+Chart.Invalidate(): void
+Chart.Invalidate(Rectangle): void
+Chart.IsSoftShadows: bool set
+Chart.Legends: LegendCollection
+Chart.LoadTemplate(Stream): void
+Chart.LoadTemplate(string): void
+Chart.OnCustomize(): void
+Chart.OnCustomizeLegend(LegendItemsCollection, string): void
+Chart.OnFormatNumber(FormatNumberEventArgs): void
+Chart.OnPostPaint(ChartPaintEventArgs): void
+Chart.OnPrePaint(ChartPaintEventArgs): void
+Chart.Palette: ChartColorPalette set
+Chart.PaletteCustomColors: Color[] set
+Chart.PostPaint: event EventHandler<ChartPaintEventArgs>
+Chart.PrePaint: event EventHandler<ChartPaintEventArgs>
+Chart.Printing: PrintingManager
+Chart.RenderingDpiX: double set
+Chart.RenderingDpiY: double set
+Chart.ResetAutoValues(): void
+Chart.SaveImage(Stream, ChartImageFormat): void
+Chart.SaveImage(Stream, ImageFormat): void
+Chart.SaveImage(string, ChartImageFormat): void
+Chart.SaveImage(string, ImageFormat): void
+Chart.SelectionRangeChanged: event EventHandler<CursorEventArgs>
+Chart.SelectionRangeChanging: event EventHandler<CursorEventArgs>
+Chart.Serializer: ChartSerializer
+Chart.Series: SeriesCollection
+Chart.Size: Size set
+Chart.SuppressExceptions: bool set
+Chart.TextAntiAliasingQuality: TextAntiAliasingQuality set
+Chart.Titles: TitleCollection
+Chart.UpdateAnnotations(): void
+Chart.UpdateCursor(): void
+Chart.new()
+ChartArea.AlignWithChartArea: string set
+ChartArea.AlignmentOrientation: AreaAlignmentOrientations set
+ChartArea.AlignmentStyle: AreaAlignmentStyles set
+ChartArea.Area3DStyle: ChartArea3DStyle set
+ChartArea.Axes: Axis[] set
+ChartArea.AxisX2: Axis set
+ChartArea.AxisX: Axis set
+ChartArea.AxisY2: Axis set
+ChartArea.AxisY: Axis set
+ChartArea.BackColor: Color set
+ChartArea.BackGradientStyle: GradientStyle set
+ChartArea.BackHatchStyle: ChartHatchStyle set
+ChartArea.BackImage: string set
+ChartArea.BackImageAlignment: ChartImageAlignmentStyle set
+ChartArea.BackImageTransparentColor: Color set
+ChartArea.BackImageWrapMode: ChartImageWrapMode set
+ChartArea.BackSecondaryColor: Color set
+ChartArea.BorderColor: Color set
+ChartArea.BorderDashStyle: ChartDashStyle set
+ChartArea.BorderWidth: int set
+ChartArea.CursorX: Cursor set
+ChartArea.CursorY: Cursor set
+ChartArea.GetSeriesDepth(Series): float
+ChartArea.GetSeriesZPosition(Series): float
+ChartArea.InnerPlotPosition: ElementPosition set
+ChartArea.IsSameFontSizeForAllAxes: bool set
+ChartArea.Position: ElementPosition set
+ChartArea.RecalculateAxesScale(): void
+ChartArea.ShadowColor: Color set
+ChartArea.ShadowOffset: int set
+ChartArea.TransformPoints(Point3D[]): void
+ChartArea.Visible: bool set
+ChartArea.new()
+ChartArea.new(string)
+ChartArea3DStyle.Enable3D: bool set
+ChartArea3DStyle.Inclination: int set
+ChartArea3DStyle.IsClustered: bool set
+ChartArea3DStyle.IsRightAngleAxes: bool set
+ChartArea3DStyle.LightStyle: LightStyle set
+ChartArea3DStyle.Perspective: int set
+ChartArea3DStyle.PointDepth: int set
+ChartArea3DStyle.PointGapDepth: int set
+ChartArea3DStyle.Rotation: int set
+ChartArea3DStyle.WallWidth: int set
+ChartArea3DStyle.new()
+ChartArea3DStyle.new(ChartArea)
+ChartAreaCollection.Add(string): ChartArea
+ChartColorPalette.Berry
+ChartColorPalette.Bright
+ChartColorPalette.BrightPastel
+ChartColorPalette.Chocolate
+ChartColorPalette.EarthTones
+ChartColorPalette.Excel
+ChartColorPalette.Fire
+ChartColorPalette.Grayscale
+ChartColorPalette.Light
+ChartColorPalette.None
+ChartColorPalette.Pastel
+ChartColorPalette.SeaGreen
+ChartColorPalette.SemiTransparent
+ChartDashStyle.Dash
+ChartDashStyle.DashDot
+ChartDashStyle.DashDotDot
+ChartDashStyle.Dot
+ChartDashStyle.NotSet
+ChartDashStyle.Solid
+ChartElement.Dispose(): void
+ChartElement.Dispose(bool): void
+ChartElement.Tag: object set
+ChartElement.new()
+ChartElementCollection<T>.Dispose(): void
+ChartElementCollection<T>.Dispose(bool): void
+ChartElementCollection<T>.Invalidate(): void
+ChartElementCollection<T>.ResumeUpdates(): void
+ChartElementCollection<T>.SuspendUpdates(): void
+ChartElementOutline.Dispose(): void
+ChartElementOutline.Dispose(bool): void
+ChartElementOutline.Markers: ReadOnlyCollection<PointF>
+ChartElementOutline.OutlinePath: GraphicsPath
+ChartElementType.Annotation
+ChartElementType.Axis
+ChartElementType.AxisLabelImage
+ChartElementType.AxisLabels
+ChartElementType.AxisTitle
+ChartElementType.DataPoint
+ChartElementType.DataPointLabel
+ChartElementType.Gridlines
+ChartElementType.LegendArea
+ChartElementType.LegendHeader
+ChartElementType.LegendItem
+ChartElementType.LegendTitle
+ChartElementType.Nothing
+ChartElementType.PlottingArea
+ChartElementType.ScrollBarLargeDecrement
+ChartElementType.ScrollBarLargeIncrement
+ChartElementType.ScrollBarSmallDecrement
+ChartElementType.ScrollBarSmallIncrement
+ChartElementType.ScrollBarThumbTracker
+ChartElementType.ScrollBarZoomReset
+ChartElementType.StripLines
+ChartElementType.TickMarks
+ChartElementType.Title
+ChartGraphics.GetAbsolutePoint(PointF): PointF
+ChartGraphics.GetAbsoluteRectangle(RectangleF): RectangleF
+ChartGraphics.GetAbsoluteSize(SizeF): SizeF
+ChartGraphics.GetPositionFromAxis(string, AxisName, double): double
+ChartGraphics.GetRelativePoint(PointF): PointF
+ChartGraphics.GetRelativeRectangle(RectangleF): RectangleF
+ChartGraphics.GetRelativeSize(SizeF): SizeF
+ChartGraphics.Graphics: Graphics set
+ChartHatchStyle.BackwardDiagonal
+ChartHatchStyle.Cross
+ChartHatchStyle.DarkDownwardDiagonal
+ChartHatchStyle.DarkHorizontal
+ChartHatchStyle.DarkUpwardDiagonal
+ChartHatchStyle.DarkVertical
+ChartHatchStyle.DashedDownwardDiagonal
+ChartHatchStyle.DashedHorizontal
+ChartHatchStyle.DashedUpwardDiagonal
+ChartHatchStyle.DashedVertical
+ChartHatchStyle.DiagonalBrick
+ChartHatchStyle.DiagonalCross
+ChartHatchStyle.Divot
+ChartHatchStyle.DottedDiamond
+ChartHatchStyle.DottedGrid
+ChartHatchStyle.ForwardDiagonal
+ChartHatchStyle.Horizontal
+ChartHatchStyle.HorizontalBrick
+ChartHatchStyle.LargeCheckerBoard
+ChartHatchStyle.LargeConfetti
+ChartHatchStyle.LargeGrid
+ChartHatchStyle.LightDownwardDiagonal
+ChartHatchStyle.LightHorizontal
+ChartHatchStyle.LightUpwardDiagonal
+ChartHatchStyle.LightVertical
+ChartHatchStyle.NarrowHorizontal
+ChartHatchStyle.NarrowVertical
+ChartHatchStyle.None
+ChartHatchStyle.OutlinedDiamond
+ChartHatchStyle.Percent05
+ChartHatchStyle.Percent10
+ChartHatchStyle.Percent20
+ChartHatchStyle.Percent25
+ChartHatchStyle.Percent30
+ChartHatchStyle.Percent40
+ChartHatchStyle.Percent50
+ChartHatchStyle.Percent60
+ChartHatchStyle.Percent70
+ChartHatchStyle.Percent75
+ChartHatchStyle.Percent80
+ChartHatchStyle.Percent90
+ChartHatchStyle.Plaid
+ChartHatchStyle.Shingle
+ChartHatchStyle.SmallCheckerBoard
+ChartHatchStyle.SmallConfetti
+ChartHatchStyle.SmallGrid
+ChartHatchStyle.SolidDiamond
+ChartHatchStyle.Sphere
+ChartHatchStyle.Trellis
+ChartHatchStyle.Vertical
+ChartHatchStyle.Wave
+ChartHatchStyle.Weave
+ChartHatchStyle.WideDownwardDiagonal
+ChartHatchStyle.WideUpwardDiagonal
+ChartHatchStyle.ZigZag
+ChartImageAlignmentStyle.Bottom
+ChartImageAlignmentStyle.BottomLeft
+ChartImageAlignmentStyle.BottomRight
+ChartImageAlignmentStyle.Center
+ChartImageAlignmentStyle.Left
+ChartImageAlignmentStyle.Right
+ChartImageAlignmentStyle.Top
+ChartImageAlignmentStyle.TopLeft
+ChartImageAlignmentStyle.TopRight
+ChartImageFormat.Bmp
+ChartImageFormat.Emf
+ChartImageFormat.EmfDual
+ChartImageFormat.EmfPlus
+ChartImageFormat.Gif
+ChartImageFormat.Jpeg
+ChartImageFormat.Png
+ChartImageFormat.Tiff
+ChartImageWrapMode.Scaled
+ChartImageWrapMode.Tile
+ChartImageWrapMode.TileFlipX
+ChartImageWrapMode.TileFlipXY
+ChartImageWrapMode.TileFlipY
+ChartImageWrapMode.Unscaled
+ChartNamedElement.Name: string set
+ChartNamedElement.new()
+ChartNamedElement.new(string)
+ChartNamedElementCollection<T>.FindByName(string): T
+ChartNamedElementCollection<T>.IndexOf(string): int
+ChartNamedElementCollection<T>.IsUniqueName(string): bool
+ChartNamedElementCollection<T>.NamePrefix: string
+ChartNamedElementCollection<T>.NextUniqueName(): string
+ChartNamedElementCollection<T>.this(string): T set
+ChartPaintEventArgs.Chart: Chart
+ChartPaintEventArgs.ChartElement: object
+ChartPaintEventArgs.ChartGraphics: ChartGraphics
+ChartPaintEventArgs.Position: ElementPosition
+ChartSerializer.Content: SerializationContents set
+ChartSerializer.Format: SerializationFormat set
+ChartSerializer.GetContentString(SerializationContents, bool): string
+ChartSerializer.IsResetWhenLoading: bool set
+ChartSerializer.IsTemplateMode: bool set
+ChartSerializer.IsUnknownAttributeIgnored: bool set
+ChartSerializer.Load(Stream): void
+ChartSerializer.Load(TextReader): void
+ChartSerializer.Load(XmlReader): void
+ChartSerializer.Load(string): void
+ChartSerializer.NonSerializableContent: string set
+ChartSerializer.Reset(): void
+ChartSerializer.Save(Stream): void
+ChartSerializer.Save(TextWriter): void
+ChartSerializer.Save(XmlWriter): void
+ChartSerializer.Save(string): void
+ChartSerializer.SerializableContent: string set
+ChartValueType.Auto
+ChartValueType.Date
+ChartValueType.DateTime
+ChartValueType.DateTimeOffset
+ChartValueType.Double
+ChartValueType.Int32
+ChartValueType.Int64
+ChartValueType.Single
+ChartValueType.String
+ChartValueType.Time
+ChartValueType.UInt32
+ChartValueType.UInt64
+CompareMethod.EqualTo
+CompareMethod.LessThan
+CompareMethod.LessThanOrEqualTo
+CompareMethod.MoreThan
+CompareMethod.MoreThanOrEqualTo
+CompareMethod.NotEqualTo
+Cursor.AutoScroll: bool set
+Cursor.AxisType: AxisType set
+Cursor.Dispose(): void
+Cursor.Dispose(bool): void
+Cursor.Interval: double set
+Cursor.IntervalOffset: double set
+Cursor.IntervalOffsetType: DateTimeIntervalType set
+Cursor.IntervalType: DateTimeIntervalType set
+Cursor.IsUserEnabled: bool set
+Cursor.IsUserSelectionEnabled: bool set
+Cursor.LineColor: Color set
+Cursor.LineDashStyle: ChartDashStyle set
+Cursor.LineWidth: int set
+Cursor.Position: double set
+Cursor.SelectionColor: Color set
+Cursor.SelectionEnd: double set
+Cursor.SelectionStart: double set
+Cursor.SetCursorPixelPosition(PointF, bool): void
+Cursor.SetCursorPosition(double): void
+Cursor.SetSelectionPixelPosition(PointF, PointF, bool): void
+Cursor.SetSelectionPosition(double, double): void
+Cursor.new()
+CursorEventArgs.Axis: Axis
+CursorEventArgs.ChartArea: ChartArea
+CursorEventArgs.NewPosition: double set
+CursorEventArgs.NewSelectionEnd: double set
+CursorEventArgs.NewSelectionStart: double set
+CursorEventArgs.new(ChartArea, Axis, double)
+CursorEventArgs.new(ChartArea, Axis, double, double)
+CustomLabel.Axis: Axis
+CustomLabel.Clone(): CustomLabel
+CustomLabel.ForeColor: Color set
+CustomLabel.FromPosition: double set
+CustomLabel.GridTicks: GridTickTypes set
+CustomLabel.Image: string set
+CustomLabel.ImageTransparentColor: Color set
+CustomLabel.LabelMark: LabelMarkStyle set
+CustomLabel.MarkColor: Color set
+CustomLabel.RowIndex: int set
+CustomLabel.Text: string set
+CustomLabel.ToPosition: double set
+CustomLabel.ToolTip: string set
+CustomLabel.new()
+CustomLabel.new(double, double, string, int, LabelMarkStyle)
+CustomLabel.new(double, double, string, int, LabelMarkStyle, GridTickTypes)
+CustomLabelsCollection.Add(double, DateTimeIntervalType): void
+CustomLabelsCollection.Add(double, DateTimeIntervalType, double, double, string, int, LabelMarkStyle): void
+CustomLabelsCollection.Add(double, DateTimeIntervalType, string): void
+CustomLabelsCollection.Add(double, DateTimeIntervalType, string, int, LabelMarkStyle): void
+CustomLabelsCollection.Add(double, double, string): CustomLabel
+CustomLabelsCollection.Add(double, double, string, int, LabelMarkStyle): CustomLabel
+CustomLabelsCollection.Add(double, double, string, int, LabelMarkStyle, GridTickTypes): CustomLabel
+CustomizeLegendEventArgs.LegendItems: LegendItemsCollection
+CustomizeLegendEventArgs.LegendName: string
+CustomizeLegendEventArgs.new(LegendItemsCollection)
+CustomizeLegendEventArgs.new(LegendItemsCollection, string)
+DataFormula.CopySeriesValues(string, string): void
+DataFormula.FinancialFormula(FinancialFormula, Series): void
+DataFormula.FinancialFormula(FinancialFormula, Series, Series): void
+DataFormula.FinancialFormula(FinancialFormula, string): void
+DataFormula.FinancialFormula(FinancialFormula, string, Series, Series): void
+DataFormula.FinancialFormula(FinancialFormula, string, string): void
+DataFormula.FinancialFormula(FinancialFormula, string, string, string): void
+DataFormula.IsEmptyPointIgnored: bool set
+DataFormula.IsStartFromFirst: bool set
+DataFormula.Statistics: StatisticFormula
+DataFormula.new()
+DataManipulator.ExportSeriesValues(): DataSet
+DataManipulator.ExportSeriesValues(Series): DataSet
+DataManipulator.ExportSeriesValues(string): DataSet
+DataManipulator.Filter(CompareMethod, double, Series): void
+DataManipulator.Filter(CompareMethod, double, Series, Series): void
+DataManipulator.Filter(CompareMethod, double, Series, Series, string): void
+DataManipulator.Filter(CompareMethod, double, string): void
+DataManipulator.Filter(CompareMethod, double, string, string): void
+DataManipulator.Filter(CompareMethod, double, string, string, string): void
+DataManipulator.Filter(DateRangeType, string, Series): void
+DataManipulator.Filter(DateRangeType, string, Series, Series): void
+DataManipulator.Filter(DateRangeType, string, string): void
+DataManipulator.Filter(DateRangeType, string, string, string): void
+DataManipulator.Filter(IDataPointFilter, Series): void
+DataManipulator.Filter(IDataPointFilter, Series, Series): void
+DataManipulator.Filter(IDataPointFilter, string): void
+DataManipulator.Filter(IDataPointFilter, string, string): void
+DataManipulator.FilterMatchedPoints: bool set
+DataManipulator.FilterSetEmptyPoints: bool set
+DataManipulator.FilterTopN(int, Series): void
+DataManipulator.FilterTopN(int, Series, Series): void
+DataManipulator.FilterTopN(int, Series, Series, string): void
+DataManipulator.FilterTopN(int, Series, Series, string, bool): void
+DataManipulator.FilterTopN(int, string): void
+DataManipulator.FilterTopN(int, string, string): void
+DataManipulator.FilterTopN(int, string, string, string): void
+DataManipulator.FilterTopN(int, string, string, string, bool): void
+DataManipulator.Group(string, double, IntervalType, Series): void
+DataManipulator.Group(string, double, IntervalType, Series, Series): void
+DataManipulator.Group(string, double, IntervalType, double, IntervalType, Series): void
+DataManipulator.Group(string, double, IntervalType, double, IntervalType, Series, Series): void
+DataManipulator.Group(string, double, IntervalType, double, IntervalType, string): void
+DataManipulator.Group(string, double, IntervalType, double, IntervalType, string, string): void
+DataManipulator.Group(string, double, IntervalType, string): void
+DataManipulator.Group(string, double, IntervalType, string, string): void
+DataManipulator.GroupByAxisLabel(string, Series): void
+DataManipulator.GroupByAxisLabel(string, Series, Series): void
+DataManipulator.GroupByAxisLabel(string, string): void
+DataManipulator.GroupByAxisLabel(string, string, string): void
+DataManipulator.InsertEmptyPoints(double, IntervalType, Series): void
+DataManipulator.InsertEmptyPoints(double, IntervalType, double, IntervalType, Series): void
+DataManipulator.InsertEmptyPoints(double, IntervalType, double, IntervalType, double, double, Series): void
+DataManipulator.InsertEmptyPoints(double, IntervalType, double, IntervalType, double, double, string): void
+DataManipulator.InsertEmptyPoints(double, IntervalType, double, IntervalType, string): void
+DataManipulator.InsertEmptyPoints(double, IntervalType, string): void
+DataManipulator.Sort(IComparer<DataPoint>, Series): void
+DataManipulator.Sort(IComparer<DataPoint>, string): void
+DataManipulator.Sort(PointSortOrder, Series): void
+DataManipulator.Sort(PointSortOrder, string): void
+DataManipulator.Sort(PointSortOrder, string, Series): void
+DataManipulator.Sort(PointSortOrder, string, string): void
+DataManipulator.new()
+DataPoint.Clone(): DataPoint
+DataPoint.GetValueByName(string): double
+DataPoint.IsEmpty: bool set
+DataPoint.SetValueXY(object, object[]): void
+DataPoint.SetValueY(object[]): void
+DataPoint.XValue: double set
+DataPoint.YValues: double[] set
+DataPoint.new()
+DataPoint.new(Series)
+DataPoint.new(double, double)
+DataPoint.new(double, double[])
+DataPoint.new(double, string)
+DataPointCollection.Add(double[]): DataPoint
+DataPointCollection.AddXY(double, double): int
+DataPointCollection.AddXY(object, object[]): int
+DataPointCollection.AddY(double): int
+DataPointCollection.AddY(object[]): int
+DataPointCollection.DataBind(IEnumerable, string, string, string): void
+DataPointCollection.DataBindXY(IEnumerable, IEnumerable[]): void
+DataPointCollection.DataBindXY(IEnumerable, string, IEnumerable, string): void
+DataPointCollection.DataBindY(IEnumerable, string): void
+DataPointCollection.DataBindY(IEnumerable[]): void
+DataPointCollection.FindAllByValue(double): IEnumerable<DataPoint>
+DataPointCollection.FindAllByValue(double, string): IEnumerable<DataPoint>
+DataPointCollection.FindAllByValue(double, string, int): IEnumerable<DataPoint>
+DataPointCollection.FindByValue(double): DataPoint
+DataPointCollection.FindByValue(double, string): DataPoint
+DataPointCollection.FindByValue(double, string, int): DataPoint
+DataPointCollection.FindMaxByValue(): DataPoint
+DataPointCollection.FindMaxByValue(string): DataPoint
+DataPointCollection.FindMaxByValue(string, int): DataPoint
+DataPointCollection.FindMinByValue(): DataPoint
+DataPointCollection.FindMinByValue(string): DataPoint
+DataPointCollection.FindMinByValue(string, int): DataPoint
+DataPointCollection.InsertXY(int, object, object[]): void
+DataPointCollection.InsertY(int, object[]): void
+DataPointComparer.Compare(DataPoint, DataPoint): int
+DataPointComparer.new(Series, PointSortOrder, string)
+DataPointCustomProperties.AxisLabel: string set
+DataPointCustomProperties.BackGradientStyle: GradientStyle set
+DataPointCustomProperties.BackHatchStyle: ChartHatchStyle set
+DataPointCustomProperties.BackImage: string set
+DataPointCustomProperties.BackImageAlignment: ChartImageAlignmentStyle set
+DataPointCustomProperties.BackImageTransparentColor: Color set
+DataPointCustomProperties.BackImageWrapMode: ChartImageWrapMode set
+DataPointCustomProperties.BackSecondaryColor: Color set
+DataPointCustomProperties.BorderColor: Color set
+DataPointCustomProperties.BorderDashStyle: ChartDashStyle set
+DataPointCustomProperties.BorderWidth: int set
+DataPointCustomProperties.Color: Color set
+DataPointCustomProperties.CustomProperties: string set
+DataPointCustomProperties.CustomPropertiesExtended: CustomProperties set
+DataPointCustomProperties.DeleteCustomProperty(string): void
+DataPointCustomProperties.Font: Font set
+DataPointCustomProperties.GetCustomProperty(string): string
+DataPointCustomProperties.IsCustomPropertySet(string): bool
+DataPointCustomProperties.IsValueShownAsLabel: bool set
+DataPointCustomProperties.IsVisibleInLegend: bool set
+DataPointCustomProperties.Label: string set
+DataPointCustomProperties.LabelAngle: int set
+DataPointCustomProperties.LabelBackColor: Color set
+DataPointCustomProperties.LabelBorderColor: Color set
+DataPointCustomProperties.LabelBorderDashStyle: ChartDashStyle set
+DataPointCustomProperties.LabelBorderWidth: int set
+DataPointCustomProperties.LabelForeColor: Color set
+DataPointCustomProperties.LabelFormat: string set
+DataPointCustomProperties.LabelToolTip: string set
+DataPointCustomProperties.LegendText: string set
+DataPointCustomProperties.LegendToolTip: string set
+DataPointCustomProperties.MarkerBorderColor: Color set
+DataPointCustomProperties.MarkerBorderWidth: int set
+DataPointCustomProperties.MarkerColor: Color set
+DataPointCustomProperties.MarkerImage: string set
+DataPointCustomProperties.MarkerImageTransparentColor: Color set
+DataPointCustomProperties.MarkerSize: int set
+DataPointCustomProperties.MarkerStyle: MarkerStyle set
+DataPointCustomProperties.ResetIsValueShownAsLabel(): void
+DataPointCustomProperties.ResetIsVisibleInLegend(): void
+DataPointCustomProperties.SetCustomProperty(string, string): void
+DataPointCustomProperties.SetDefault(bool): void
+DataPointCustomProperties.ToolTip: string set
+DataPointCustomProperties.new()
+DataPointCustomProperties.new(Series, bool)
+DataPointCustomProperties.this(int): string
+DataPointCustomProperties.this(string): string set
+DateRangeType.DayOfMonth
+DateRangeType.DayOfWeek
+DateRangeType.Hour
+DateRangeType.Minute
+DateRangeType.Month
+DateRangeType.Year
+DateTimeIntervalType.Auto
+DateTimeIntervalType.Days
+DateTimeIntervalType.Hours
+DateTimeIntervalType.Milliseconds
+DateTimeIntervalType.Minutes
+DateTimeIntervalType.Months
+DateTimeIntervalType.NotSet
+DateTimeIntervalType.Number
+DateTimeIntervalType.Seconds
+DateTimeIntervalType.Weeks
+DateTimeIntervalType.Years
+Docking.Bottom
+Docking.Left
+Docking.Right
+Docking.Top
+ElementPosition.Auto: bool set
+ElementPosition.Bottom: float
+ElementPosition.FromRectangleF(RectangleF): void
+ElementPosition.Height: float set
+ElementPosition.Right: float
+ElementPosition.Size: SizeF
+ElementPosition.ToRectangleF(): RectangleF
+ElementPosition.Width: float set
+ElementPosition.X: float set
+ElementPosition.Y: float set
+ElementPosition.new()
+ElementPosition.new(float, float, float, float)
+EllipseAnnotation.new()
+FTestResult.FCriticalValueOneTail: double
+FTestResult.FValue: double
+FTestResult.FirstSeriesMean: double
+FTestResult.FirstSeriesVariance: double
+FTestResult.ProbabilityFOneTail: double
+FTestResult.SecondSeriesMean: double
+FTestResult.SecondSeriesVariance: double
+FinancialFormula.AccumulationDistribution
+FinancialFormula.AverageTrueRange
+FinancialFormula.BollingerBands
+FinancialFormula.ChaikinOscillator
+FinancialFormula.CommodityChannelIndex
+FinancialFormula.DetrendedPriceOscillator
+FinancialFormula.EaseOfMovement
+FinancialFormula.Envelopes
+FinancialFormula.ExponentialMovingAverage
+FinancialFormula.Forecasting
+FinancialFormula.MassIndex
+FinancialFormula.MedianPrice
+FinancialFormula.MoneyFlow
+FinancialFormula.MovingAverage
+FinancialFormula.MovingAverageConvergenceDivergence
+FinancialFormula.NegativeVolumeIndex
+FinancialFormula.OnBalanceVolume
+FinancialFormula.Performance
+FinancialFormula.PositiveVolumeIndex
+FinancialFormula.PriceVolumeTrend
+FinancialFormula.RateOfChange
+FinancialFormula.RelativeStrengthIndex
+FinancialFormula.StandardDeviation
+FinancialFormula.StochasticIndicator
+FinancialFormula.TriangularMovingAverage
+FinancialFormula.TripleExponentialMovingAverage
+FinancialFormula.TypicalPrice
+FinancialFormula.VolatilityChaikins
+FinancialFormula.VolumeOscillator
+FinancialFormula.WeightedClose
+FinancialFormula.WeightedMovingAverage
+FinancialFormula.WilliamsR
+FormatNumberEventArgs.ElementType: ChartElementType
+FormatNumberEventArgs.Format: string
+FormatNumberEventArgs.LocalizedValue: string set
+FormatNumberEventArgs.SenderTag: object
+FormatNumberEventArgs.Value: double
+FormatNumberEventArgs.ValueType: ChartValueType
+GradientStyle.Center
+GradientStyle.DiagonalLeft
+GradientStyle.DiagonalRight
+GradientStyle.HorizontalCenter
+GradientStyle.LeftRight
+GradientStyle.None
+GradientStyle.TopBottom
+GradientStyle.VerticalCenter
+Grid.Enabled: bool set
+Grid.Interval: double set
+Grid.IntervalOffset: double set
+Grid.IntervalOffsetType: DateTimeIntervalType set
+Grid.IntervalType: DateTimeIntervalType set
+Grid.LineColor: Color set
+Grid.LineDashStyle: ChartDashStyle set
+Grid.LineWidth: int set
+Grid.new()
+GridTickTypes.All
+GridTickTypes.Gridline
+GridTickTypes.None
+GridTickTypes.TickMark
+HitTestResult.Axis: Axis set
+HitTestResult.ChartArea: ChartArea set
+HitTestResult.ChartElementType: ChartElementType set
+HitTestResult.Object: object set
+HitTestResult.PointIndex: int set
+HitTestResult.Series: Series set
+HitTestResult.SubObject: object set
+HorizontalLineAnnotation.new()
+IDataPointFilter.FilterDataPoint(DataPoint, Series, int): bool
+ImageAnnotation.Image: string set
+ImageAnnotation.ImageTransparentColor: Color set
+ImageAnnotation.ImageWrapMode: ChartImageWrapMode set
+ImageAnnotation.new()
+IntervalAutoMode.FixedCount
+IntervalAutoMode.VariableCount
+IntervalType.Days
+IntervalType.Hours
+IntervalType.Milliseconds
+IntervalType.Minutes
+IntervalType.Months
+IntervalType.Number
+IntervalType.Seconds
+IntervalType.Weeks
+IntervalType.Years
+LabelAlignmentStyles.Bottom
+LabelAlignmentStyles.BottomLeft
+LabelAlignmentStyles.BottomRight
+LabelAlignmentStyles.Center
+LabelAlignmentStyles.Left
+LabelAlignmentStyles.Right
+LabelAlignmentStyles.Top
+LabelAlignmentStyles.TopLeft
+LabelAlignmentStyles.TopRight
+LabelAutoFitStyles.DecreaseFont
+LabelAutoFitStyles.IncreaseFont
+LabelAutoFitStyles.LabelsAngleStep30
+LabelAutoFitStyles.LabelsAngleStep45
+LabelAutoFitStyles.LabelsAngleStep90
+LabelAutoFitStyles.None
+LabelAutoFitStyles.StaggeredLabels
+LabelAutoFitStyles.WordWrap
+LabelCalloutStyle.Box
+LabelCalloutStyle.None
+LabelCalloutStyle.Underlined
+LabelMarkStyle.Box
+LabelMarkStyle.LineSideMark
+LabelMarkStyle.None
+LabelMarkStyle.SideMark
+LabelOutsidePlotAreaStyle.No
+LabelOutsidePlotAreaStyle.Partial
+LabelOutsidePlotAreaStyle.Yes
+LabelStyle.Angle: int set
+LabelStyle.Enabled: bool set
+LabelStyle.Font: Font set
+LabelStyle.ForeColor: Color set
+LabelStyle.Format: string set
+LabelStyle.Interval: double set
+LabelStyle.IntervalOffset: double set
+LabelStyle.IntervalOffsetType: DateTimeIntervalType set
+LabelStyle.IntervalType: DateTimeIntervalType set
+LabelStyle.IsEndLabelVisible: bool set
+LabelStyle.IsStaggered: bool set
+LabelStyle.TruncatedLabels: bool set
+LabelStyle.new()
+Legend.Alignment: StringAlignment set
+Legend.AutoFitMinFontSize: int set
+Legend.BackColor: Color set
+Legend.BackGradientStyle: GradientStyle set
+Legend.BackHatchStyle: ChartHatchStyle set
+Legend.BackImage: string set
+Legend.BackImageAlignment: ChartImageAlignmentStyle set
+Legend.BackImageTransparentColor: Color set
+Legend.BackImageWrapMode: ChartImageWrapMode set
+Legend.BackSecondaryColor: Color set
+Legend.BorderColor: Color set
+Legend.BorderDashStyle: ChartDashStyle set
+Legend.BorderWidth: int set
+Legend.CellColumns: LegendCellColumnCollection
+Legend.CustomItems: LegendItemsCollection
+Legend.DockedToChartArea: string set
+Legend.Docking: Docking set
+Legend.Enabled: bool set
+Legend.Font: Font set
+Legend.ForeColor: Color set
+Legend.HeaderSeparator: LegendSeparatorStyle set
+Legend.HeaderSeparatorColor: Color set
+Legend.InsideChartArea: string set
+Legend.InterlacedRows: bool set
+Legend.InterlacedRowsColor: Color set
+Legend.IsDockedInsideChartArea: bool set
+Legend.IsEquallySpacedItems: bool set
+Legend.IsTextAutoFit: bool set
+Legend.ItemColumnSeparator: LegendSeparatorStyle set
+Legend.ItemColumnSeparatorColor: Color set
+Legend.ItemColumnSpacing: int set
+Legend.LegendItemOrder: LegendItemOrder set
+Legend.LegendStyle: LegendStyle set
+Legend.MaximumAutoSize: float set
+Legend.Position: ElementPosition set
+Legend.ShadowColor: Color set
+Legend.ShadowOffset: int set
+Legend.TableStyle: LegendTableStyle set
+Legend.TextWrapThreshold: int set
+Legend.Title: string set
+Legend.TitleAlignment: StringAlignment set
+Legend.TitleBackColor: Color set
+Legend.TitleFont: Font set
+Legend.TitleForeColor: Color set
+Legend.TitleSeparator: LegendSeparatorStyle set
+Legend.TitleSeparatorColor: Color set
+Legend.new()
+Legend.new(string)
+LegendCell.Alignment: ContentAlignment set
+LegendCell.BackColor: Color set
+LegendCell.CellSpan: int set
+LegendCell.CellType: LegendCellType set
+LegendCell.Font: Font set
+LegendCell.ForeColor: Color set
+LegendCell.Image: string set
+LegendCell.ImageSize: Size set
+LegendCell.ImageTransparentColor: Color set
+LegendCell.Legend: Legend
+LegendCell.LegendItem: LegendItem
+LegendCell.Margins: Margins set
+LegendCell.SeriesSymbolSize: Size set
+LegendCell.Text: string set
+LegendCell.ToolTip: string set
+LegendCell.new()
+LegendCell.new(LegendCellType, string)
+LegendCell.new(LegendCellType, string, ContentAlignment)
+LegendCell.new(string)
+LegendCellCollection.Add(LegendCellType, string, ContentAlignment): int
+LegendCellCollection.Insert(int, LegendCellType, string, ContentAlignment): void
+LegendCellColumn.Alignment: ContentAlignment set
+LegendCellColumn.BackColor: Color set
+LegendCellColumn.ColumnType: LegendCellColumnType set
+LegendCellColumn.Font: Font set
+LegendCellColumn.ForeColor: Color set
+LegendCellColumn.HeaderAlignment: StringAlignment set
+LegendCellColumn.HeaderBackColor: Color set
+LegendCellColumn.HeaderFont: Font set
+LegendCellColumn.HeaderForeColor: Color set
+LegendCellColumn.HeaderText: string set
+LegendCellColumn.Legend: Legend
+LegendCellColumn.Margins: Margins set
+LegendCellColumn.MaximumWidth: int set
+LegendCellColumn.MinimumWidth: int set
+LegendCellColumn.SeriesSymbolSize: Size set
+LegendCellColumn.ShouldSerializeMargins(): bool
+LegendCellColumn.Text: string set
+LegendCellColumn.ToolTip: string set
+LegendCellColumn.new()
+LegendCellColumn.new(string, LegendCellColumnType, string)
+LegendCellColumn.new(string, LegendCellColumnType, string, ContentAlignment)
+LegendCellColumnType.SeriesSymbol
+LegendCellColumnType.Text
+LegendCellType.Image
+LegendCellType.SeriesSymbol
+LegendCellType.Text
+LegendCollection.Add(string): Legend
+LegendImageStyle.Line
+LegendImageStyle.Marker
+LegendImageStyle.Rectangle
+LegendItem.BackGradientStyle: GradientStyle set
+LegendItem.BackHatchStyle: ChartHatchStyle set
+LegendItem.BackImageTransparentColor: Color set
+LegendItem.BackSecondaryColor: Color set
+LegendItem.BorderColor: Color set
+LegendItem.BorderDashStyle: ChartDashStyle set
+LegendItem.BorderWidth: int set
+LegendItem.Cells: LegendCellCollection
+LegendItem.Color: Color set
+LegendItem.Enabled: bool set
+LegendItem.Image: string set
+LegendItem.ImageStyle: LegendImageStyle set
+LegendItem.Legend: Legend
+LegendItem.MarkerBorderColor: Color set
+LegendItem.MarkerBorderWidth: int set
+LegendItem.MarkerColor: Color set
+LegendItem.MarkerImage: string set
+LegendItem.MarkerImageTransparentColor: Color set
+LegendItem.MarkerSize: int set
+LegendItem.MarkerStyle: MarkerStyle set
+LegendItem.SeparatorColor: Color set
+LegendItem.SeparatorType: LegendSeparatorStyle set
+LegendItem.SeriesName: string set
+LegendItem.SeriesPointIndex: int set
+LegendItem.ShadowColor: Color set
+LegendItem.ShadowOffset: int set
+LegendItem.ToolTip: string set
+LegendItem.new()
+LegendItem.new(string, Color, string)
+LegendItemOrder.Auto
+LegendItemOrder.ReversedSeriesOrder
+LegendItemOrder.SameAsSeriesOrder
+LegendItemsCollection.Add(Color, string): int
+LegendItemsCollection.Add(string, string): int
+LegendItemsCollection.Insert(int, Color, string): void
+LegendItemsCollection.Insert(int, string, string): void
+LegendItemsCollection.Reverse(): void
+LegendSeparatorStyle.DashLine
+LegendSeparatorStyle.DotLine
+LegendSeparatorStyle.DoubleLine
+LegendSeparatorStyle.GradientLine
+LegendSeparatorStyle.Line
+LegendSeparatorStyle.None
+LegendSeparatorStyle.ThickGradientLine
+LegendSeparatorStyle.ThickLine
+LegendStyle.Column
+LegendStyle.Row
+LegendStyle.Table
+LegendTableStyle.Auto
+LegendTableStyle.Tall
+LegendTableStyle.Wide
+LightStyle.None
+LightStyle.Realistic
+LightStyle.Simplistic
+LineAnchorCapStyle.Arrow
+LineAnchorCapStyle.Diamond
+LineAnchorCapStyle.None
+LineAnchorCapStyle.Round
+LineAnchorCapStyle.Square
+LineAnnotation.EndCap: LineAnchorCapStyle set
+LineAnnotation.IsInfinitive: bool set
+LineAnnotation.StartCap: LineAnchorCapStyle set
+LineAnnotation.new()
+Margins.Bottom: int set
+Margins.IsEmpty(): bool
+Margins.Left: int set
+Margins.Right: int set
+Margins.ToRectangleF(): RectangleF
+Margins.Top: int set
+Margins.new()
+Margins.new(int, int, int, int)
+MarkerStyle.Circle
+MarkerStyle.Cross
+MarkerStyle.Diamond
+MarkerStyle.None
+MarkerStyle.Square
+MarkerStyle.Star10
+MarkerStyle.Star4
+MarkerStyle.Star5
+MarkerStyle.Star6
+MarkerStyle.Triangle
+NamedImage.Image: Image set
+NamedImage.new()
+NamedImage.new(string, Image)
+Point3D.PointF: PointF set
+Point3D.X: float set
+Point3D.Y: float set
+Point3D.Z: float set
+Point3D.new()
+Point3D.new(float, float, float)
+PointSortOrder.Ascending
+PointSortOrder.Descending
+PolygonAnnotation.new()
+PolylineAnnotation.EndCap: LineAnchorCapStyle set
+PolylineAnnotation.GraphicsPath: GraphicsPath set
+PolylineAnnotation.GraphicsPathPoints: AnnotationPathPointCollection
+PolylineAnnotation.IsFreeDrawPlacement: bool set
+PolylineAnnotation.StartCap: LineAnchorCapStyle set
+PolylineAnnotation.new()
+PrintingManager.Dispose(): void
+PrintingManager.Dispose(bool): void
+PrintingManager.PageSetup(): void
+PrintingManager.Print(bool): void
+PrintingManager.PrintDocument: PrintDocument set
+PrintingManager.PrintPaint(Graphics, Rectangle): void
+PrintingManager.PrintPreview(): void
+PrintingManager.new(IServiceContainer)
+RectangleAnnotation.new()
+ScrollBarButtonStyles.All
+ScrollBarButtonStyles.None
+ScrollBarButtonStyles.ResetZoom
+ScrollBarButtonStyles.SmallScroll
+ScrollBarButtonType.LargeDecrement
+ScrollBarButtonType.LargeIncrement
+ScrollBarButtonType.SmallDecrement
+ScrollBarButtonType.SmallIncrement
+ScrollBarButtonType.ThumbTracker
+ScrollBarButtonType.ZoomReset
+ScrollBarEventArgs.Axis: Axis
+ScrollBarEventArgs.ButtonType: ScrollBarButtonType
+ScrollBarEventArgs.ChartArea: ChartArea
+ScrollBarEventArgs.IsHandled: bool set
+ScrollBarEventArgs.MousePositionX: int
+ScrollBarEventArgs.MousePositionY: int
+ScrollBarEventArgs.new(Axis, int, int, ScrollBarButtonType)
+ScrollType.First
+ScrollType.LargeDecrement
+ScrollType.LargeIncrement
+ScrollType.Last
+ScrollType.SmallDecrement
+ScrollType.SmallIncrement
+SerializationContents.All
+SerializationContents.Appearance
+SerializationContents.Data
+SerializationContents.Default
+SerializationFormat.Binary
+SerializationFormat.Xml
+Series.ChartArea: string set
+Series.ChartType: SeriesChartType set
+Series.ChartTypeName: string set
+Series.EmptyPointStyle: DataPointCustomProperties set
+Series.Enabled: bool set
+Series.IsXValueIndexed: bool set
+Series.Legend: string set
+Series.MarkerStep: int set
+Series.Palette: ChartColorPalette set
+Series.Points: DataPointCollection
+Series.ShadowColor: Color set
+Series.ShadowOffset: int set
+Series.SmartLabelStyle: SmartLabelStyle set
+Series.Sort(IComparer<DataPoint>): void
+Series.Sort(PointSortOrder): void
+Series.Sort(PointSortOrder, string): void
+Series.XAxisType: AxisType set
+Series.XValueMember: string set
+Series.XValueType: ChartValueType set
+Series.YAxisType: AxisType set
+Series.YValueMembers: string set
+Series.YValueType: ChartValueType set
+Series.YValuesPerPoint: int set
+Series.new()
+Series.new(string)
+Series.new(string, int)
+SeriesChartType.Area
+SeriesChartType.Bar
+SeriesChartType.BoxPlot
+SeriesChartType.Bubble
+SeriesChartType.Candlestick
+SeriesChartType.Column
+SeriesChartType.Doughnut
+SeriesChartType.ErrorBar
+SeriesChartType.FastLine
+SeriesChartType.FastPoint
+SeriesChartType.Funnel
+SeriesChartType.Kagi
+SeriesChartType.Line
+SeriesChartType.Pie
+SeriesChartType.Point
+SeriesChartType.PointAndFigure
+SeriesChartType.Polar
+SeriesChartType.Pyramid
+SeriesChartType.Radar
+SeriesChartType.Range
+SeriesChartType.RangeBar
+SeriesChartType.RangeColumn
+SeriesChartType.Renko
+SeriesChartType.Spline
+SeriesChartType.SplineArea
+SeriesChartType.SplineRange
+SeriesChartType.StackedArea
+SeriesChartType.StackedArea100
+SeriesChartType.StackedBar
+SeriesChartType.StackedBar100
+SeriesChartType.StackedColumn
+SeriesChartType.StackedColumn100
+SeriesChartType.StepLine
+SeriesChartType.Stock
+SeriesChartType.ThreeLineBreak
+SeriesCollection.Add(string): Series
+SmartLabelStyle.AllowOutsidePlotArea: LabelOutsidePlotAreaStyle set
+SmartLabelStyle.CalloutBackColor: Color set
+SmartLabelStyle.CalloutLineAnchorCapStyle: LineAnchorCapStyle set
+SmartLabelStyle.CalloutLineColor: Color set
+SmartLabelStyle.CalloutLineDashStyle: ChartDashStyle set
+SmartLabelStyle.CalloutLineWidth: int set
+SmartLabelStyle.CalloutStyle: LabelCalloutStyle set
+SmartLabelStyle.Enabled: bool set
+SmartLabelStyle.IsMarkerOverlappingAllowed: bool set
+SmartLabelStyle.IsOverlappedHidden: bool set
+SmartLabelStyle.MaxMovingDistance: double set
+SmartLabelStyle.MinMovingDistance: double set
+SmartLabelStyle.MovingDirection: LabelAlignmentStyles set
+SmartLabelStyle.new()
+StartFromZero.Auto
+StartFromZero.No
+StartFromZero.Yes
+StatisticFormula.Anova(double, string): AnovaResult
+StatisticFormula.BetaFunction(double, double): double
+StatisticFormula.Correlation(string, string): double
+StatisticFormula.Covariance(string, string): double
+StatisticFormula.FDistribution(double, int, int): double
+StatisticFormula.FTest(double, string, string): FTestResult
+StatisticFormula.GammaFunction(double): double
+StatisticFormula.InverseFDistribution(double, int, int): double
+StatisticFormula.InverseNormalDistribution(double): double
+StatisticFormula.InverseTDistribution(double, int): double
+StatisticFormula.Mean(string): double
+StatisticFormula.Median(string): double
+StatisticFormula.NormalDistribution(double): double
+StatisticFormula.TDistribution(double, int, bool): double
+StatisticFormula.TTestEqualVariances(double, double, string, string): TTestResult
+StatisticFormula.TTestPaired(double, double, string, string): TTestResult
+StatisticFormula.TTestUnequalVariances(double, double, string, string): TTestResult
+StatisticFormula.Variance(string, bool): double
+StatisticFormula.ZTest(double, double, double, double, string, string): ZTestResult
+StripLine.BackColor: Color set
+StripLine.BackGradientStyle: GradientStyle set
+StripLine.BackHatchStyle: ChartHatchStyle set
+StripLine.BackImage: string set
+StripLine.BackImageAlignment: ChartImageAlignmentStyle set
+StripLine.BackImageTransparentColor: Color set
+StripLine.BackImageWrapMode: ChartImageWrapMode set
+StripLine.BackSecondaryColor: Color set
+StripLine.BorderColor: Color set
+StripLine.BorderDashStyle: ChartDashStyle set
+StripLine.BorderWidth: int set
+StripLine.Font: Font set
+StripLine.ForeColor: Color set
+StripLine.Interval: double set
+StripLine.IntervalOffset: double set
+StripLine.IntervalOffsetType: DateTimeIntervalType set
+StripLine.IntervalType: DateTimeIntervalType set
+StripLine.Name: string
+StripLine.StripWidth: double set
+StripLine.StripWidthType: DateTimeIntervalType set
+StripLine.Text: string set
+StripLine.TextAlignment: StringAlignment set
+StripLine.TextLineAlignment: StringAlignment set
+StripLine.TextOrientation: TextOrientation set
+StripLine.ToolTip: string set
+StripLine.new()
+TTestResult.DegreeOfFreedom: double
+TTestResult.FirstSeriesMean: double
+TTestResult.FirstSeriesVariance: double
+TTestResult.ProbabilityTOneTail: double
+TTestResult.ProbabilityTTwoTail: double
+TTestResult.SecondSeriesMean: double
+TTestResult.SecondSeriesVariance: double
+TTestResult.TCriticalValueOneTail: double
+TTestResult.TCriticalValueTwoTail: double
+TTestResult.TValue: double
+TextAnnotation.BeginTextEditing(): void
+TextAnnotation.IsMultiline: bool set
+TextAnnotation.StopTextEditing(): void
+TextAnnotation.Text: string set
+TextAnnotation.new()
+TextAntiAliasingQuality.High
+TextAntiAliasingQuality.Normal
+TextAntiAliasingQuality.SystemDefault
+TextOrientation.Auto
+TextOrientation.Horizontal
+TextOrientation.Rotated270
+TextOrientation.Rotated90
+TextOrientation.Stacked
+TextStyle.Default
+TextStyle.Embed
+TextStyle.Emboss
+TextStyle.Frame
+TextStyle.Shadow
+TickMark.Size: float set
+TickMark.TickMarkStyle: TickMarkStyle set
+TickMark.new()
+TickMarkStyle.AcrossAxis
+TickMarkStyle.InsideArea
+TickMarkStyle.None
+TickMarkStyle.OutsideArea
+Title.Alignment: ContentAlignment set
+Title.BackColor: Color set
+Title.BackGradientStyle: GradientStyle set
+Title.BackHatchStyle: ChartHatchStyle set
+Title.BackImage: string set
+Title.BackImageAlignment: ChartImageAlignmentStyle set
+Title.BackImageTransparentColor: Color set
+Title.BackImageWrapMode: ChartImageWrapMode set
+Title.BackSecondaryColor: Color set
+Title.BorderColor: Color set
+Title.BorderDashStyle: ChartDashStyle set
+Title.BorderWidth: int set
+Title.DockedToChartArea: string set
+Title.Docking: Docking set
+Title.DockingOffset: int set
+Title.Font: Font set
+Title.ForeColor: Color set
+Title.IsDockedInsideChartArea: bool set
+Title.Position: ElementPosition set
+Title.ShadowColor: Color set
+Title.ShadowOffset: int set
+Title.Text: string set
+Title.TextOrientation: TextOrientation set
+Title.TextStyle: TextStyle set
+Title.ToolTip: string set
+Title.Visible: bool set
+Title.new()
+Title.new(string)
+Title.new(string, Docking)
+Title.new(string, Docking, Font, Color)
+TitleCollection.Add(string): Title
+ToolTipEventArgs.HitTestResult: HitTestResult
+ToolTipEventArgs.Text: string set
+ToolTipEventArgs.X: int
+ToolTipEventArgs.Y: int
+ToolTipEventArgs.new(int, int, string, HitTestResult)
+VerticalLineAnnotation.new()
+ViewEventArgs.Axis: Axis
+ViewEventArgs.ChartArea: ChartArea
+ViewEventArgs.NewPosition: double set
+ViewEventArgs.NewSize: double set
+ViewEventArgs.NewSizeType: DateTimeIntervalType set
+ViewEventArgs.new(Axis, double)
+ViewEventArgs.new(Axis, double, double, DateTimeIntervalType)
+ZTestResult.FirstSeriesMean: double
+ZTestResult.FirstSeriesVariance: double
+ZTestResult.ProbabilityZOneTail: double
+ZTestResult.ProbabilityZTwoTail: double
+ZTestResult.SecondSeriesMean: double
+ZTestResult.SecondSeriesVariance: double
+ZTestResult.ZCriticalValueOneTail: double
+ZTestResult.ZCriticalValueTwoTail: double
+ZTestResult.ZValue: double
+ZTestResult.new()
+class Annotation
+class AnnotationCollection
+class AnnotationGroup
+class AnnotationPathPoint
+class AnnotationPathPointCollection
+class AnnotationPositionChangingEventArgs
+class AnnotationSmartLabelStyle
+class AnovaResult
+class ArrowAnnotation
+class Axis
+class AxisScaleBreakStyle
+class AxisScaleView
+class AxisScrollBar
+class Border3DAnnotation
+class BorderSkin
+class CalloutAnnotation
+class Chart
+class ChartArea
+class ChartArea3DStyle
+class ChartAreaCollection
+class ChartElement
+class ChartElementCollection<T>
+class ChartElementOutline
+class ChartGraphics
+class ChartNamedElement
+class ChartNamedElementCollection<T>
+class ChartPaintEventArgs
+class ChartSerializer
+class Cursor
+class CursorEventArgs
+class CustomLabel
+class CustomLabelsCollection
+class CustomProperties
+class CustomizeLegendEventArgs
+class DataFormula
+class DataManipulator
+class DataPoint
+class DataPointCollection
+class DataPointComparer
+class DataPointCustomProperties
+class ElementPosition
+class EllipseAnnotation
+class FTestResult
+class FormatNumberEventArgs
+class Grid
+class HitTestResult
+class HorizontalLineAnnotation
+class ImageAnnotation
+class LabelStyle
+class Legend
+class LegendCell
+class LegendCellCollection
+class LegendCellColumn
+class LegendCellColumnCollection
+class LegendCollection
+class LegendItem
+class LegendItemsCollection
+class LineAnnotation
+class Margins
+class NamedImage
+class NamedImagesCollection
+class Point3D
+class PolygonAnnotation
+class PolylineAnnotation
+class PrintingManager
+class RectangleAnnotation
+class ScrollBarEventArgs
+class Series
+class SeriesCollection
+class SmartLabelStyle
+class StatisticFormula
+class StripLine
+class StripLinesCollection
+class TTestResult
+class TextAnnotation
+class TickMark
+class Title
+class TitleCollection
+class ToolTipEventArgs
+class VerticalLineAnnotation
+class ViewEventArgs
+class ZTestResult
+enum AntiAliasingStyles
+enum AreaAlignmentOrientations
+enum AreaAlignmentStyles
+enum ArrowStyle
+enum AxisArrowStyle
+enum AxisEnabled
+enum AxisName
+enum AxisType
+enum BorderSkinStyle
+enum BreakLineStyle
+enum CalloutStyle
+enum ChartColorPalette
+enum ChartDashStyle
+enum ChartElementType
+enum ChartHatchStyle
+enum ChartImageAlignmentStyle
+enum ChartImageFormat
+enum ChartImageWrapMode
+enum ChartValueType
+enum CompareMethod
+enum DateRangeType
+enum DateTimeIntervalType
+enum Docking
+enum FinancialFormula
+enum GradientStyle
+enum GridTickTypes
+enum IntervalAutoMode
+enum IntervalType
+enum LabelAlignmentStyles
+enum LabelAutoFitStyles
+enum LabelCalloutStyle
+enum LabelMarkStyle
+enum LabelOutsidePlotAreaStyle
+enum LegendCellColumnType
+enum LegendCellType
+enum LegendImageStyle
+enum LegendItemOrder
+enum LegendSeparatorStyle
+enum LegendStyle
+enum LegendTableStyle
+enum LightStyle
+enum LineAnchorCapStyle
+enum MarkerStyle
+enum PointSortOrder
+enum ScrollBarButtonStyles
+enum ScrollBarButtonType
+enum ScrollType
+enum SerializationContents
+enum SerializationFormat
+enum SeriesChartType
+enum StartFromZero
+enum TextAntiAliasingQuality
+enum TextOrientation
+enum TextStyle
+enum TickMarkStyle
+interface IDataPointFilter

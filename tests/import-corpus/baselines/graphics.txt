@@ -1,0 +1,263 @@
+MainForm.Designer.cs | Dispose | Adjusted | 1
+MainForm.Designer.cs | Font | Adjusted | 2
+MainForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
+MainForm.Designer.cs | Form.AutoScaleMode | Convert | 1
+MainForm.Designer.cs | Form.ClientSize | Same | 1
+MainForm.Designer.cs | Form.Name | Same | 1
+MainForm.Designer.cs | Form.StartPosition | Convert | 1
+MainForm.Designer.cs | Form.Text | Same | 1
+MainForm.Designer.cs | GroupBox | Adjusted | 1
+MainForm.Designer.cs | GroupBox.Font | Convert | 1
+MainForm.Designer.cs | GroupBox.Location | Same | 1
+MainForm.Designer.cs | GroupBox.Name | Same | 1
+MainForm.Designer.cs | GroupBox.Padding | Same | 1
+MainForm.Designer.cs | GroupBox.Paint | Same | 1
+MainForm.Designer.cs | GroupBox.Size | Same | 1
+MainForm.Designer.cs | GroupBox.TabIndex | Same | 1
+MainForm.Designer.cs | GroupBox.TabStop | Same | 1
+MainForm.Designer.cs | GroupBox.Text | Same | 1
+MainForm.Designer.cs | Label.AutoSize | Same | 7
+MainForm.Designer.cs | Label.Font | Convert | 1
+MainForm.Designer.cs | Label.Location | Same | 8
+MainForm.Designer.cs | Label.Name | Same | 8
+MainForm.Designer.cs | Label.Size | Same | 8
+MainForm.Designer.cs | Label.TabIndex | Same | 8
+MainForm.Designer.cs | Label.Text | Same | 8
+MainForm.Designer.cs | component | GroupBox | 1
+MainForm.Designer.cs | component | Label | 8
+MainForm.Designer.cs | source | Form | 1
+MainForm.Designer.cs | source | GroupBox | 1
+MainForm.Designer.cs | source | Label | 8
+MainForm.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+MainForm.Designer.cs | this.AutoScaleMode | Mapped | 1
+MainForm.Designer.cs | this.ClientSize | Mapped | 1
+MainForm.Designer.cs | this.Controls.Add | Mapped | 1
+MainForm.Designer.cs | this.Name | Mapped | 1
+MainForm.Designer.cs | this.ResumeLayout | Mapped | 1
+MainForm.Designer.cs | this.StartPosition | Mapped | 1
+MainForm.Designer.cs | this.SuspendLayout | Mapped | 1
+MainForm.Designer.cs | this.Text | Mapped | 1
+MainForm.Designer.cs | this.groupBox1 | Mapped | 1
+MainForm.Designer.cs | this.groupBox1.Controls.Add | Mapped | 8
+MainForm.Designer.cs | this.groupBox1.Font | Mapped | 1
+MainForm.Designer.cs | this.groupBox1.Location | Mapped | 1
+MainForm.Designer.cs | this.groupBox1.Name | Mapped | 1
+MainForm.Designer.cs | this.groupBox1.Padding | Mapped | 1
+MainForm.Designer.cs | this.groupBox1.Paint | Mapped | 1
+MainForm.Designer.cs | this.groupBox1.PerformLayout | Mapped | 1
+MainForm.Designer.cs | this.groupBox1.ResumeLayout | Mapped | 1
+MainForm.Designer.cs | this.groupBox1.Size | Mapped | 1
+MainForm.Designer.cs | this.groupBox1.SuspendLayout | Mapped | 1
+MainForm.Designer.cs | this.groupBox1.TabIndex | Mapped | 1
+MainForm.Designer.cs | this.groupBox1.TabStop | Mapped | 1
+MainForm.Designer.cs | this.groupBox1.Text | Mapped | 1
+MainForm.Designer.cs | this.label1 | Mapped | 1
+MainForm.Designer.cs | this.label1.Font | Mapped | 1
+MainForm.Designer.cs | this.label1.Location | Mapped | 1
+MainForm.Designer.cs | this.label1.Name | Mapped | 1
+MainForm.Designer.cs | this.label1.Size | Mapped | 1
+MainForm.Designer.cs | this.label1.TabIndex | Mapped | 1
+MainForm.Designer.cs | this.label1.Text | Mapped | 1
+MainForm.Designer.cs | this.label2 | Mapped | 1
+MainForm.Designer.cs | this.label2.AutoSize | Mapped | 1
+MainForm.Designer.cs | this.label2.Location | Mapped | 1
+MainForm.Designer.cs | this.label2.Name | Mapped | 1
+MainForm.Designer.cs | this.label2.Size | Mapped | 1
+MainForm.Designer.cs | this.label2.TabIndex | Mapped | 1
+MainForm.Designer.cs | this.label2.Text | Mapped | 1
+MainForm.Designer.cs | this.label3 | Mapped | 1
+MainForm.Designer.cs | this.label3.AutoSize | Mapped | 1
+MainForm.Designer.cs | this.label3.Location | Mapped | 1
+MainForm.Designer.cs | this.label3.Name | Mapped | 1
+MainForm.Designer.cs | this.label3.Size | Mapped | 1
+MainForm.Designer.cs | this.label3.TabIndex | Mapped | 1
+MainForm.Designer.cs | this.label3.Text | Mapped | 1
+MainForm.Designer.cs | this.label4 | Mapped | 1
+MainForm.Designer.cs | this.label4.AutoSize | Mapped | 1
+MainForm.Designer.cs | this.label4.Location | Mapped | 1
+MainForm.Designer.cs | this.label4.Name | Mapped | 1
+MainForm.Designer.cs | this.label4.Size | Mapped | 1
+MainForm.Designer.cs | this.label4.TabIndex | Mapped | 1
+MainForm.Designer.cs | this.label4.Text | Mapped | 1
+MainForm.Designer.cs | this.label5 | Mapped | 1
+MainForm.Designer.cs | this.label5.AutoSize | Mapped | 1
+MainForm.Designer.cs | this.label5.Location | Mapped | 1
+MainForm.Designer.cs | this.label5.Name | Mapped | 1
+MainForm.Designer.cs | this.label5.Size | Mapped | 1
+MainForm.Designer.cs | this.label5.TabIndex | Mapped | 1
+MainForm.Designer.cs | this.label5.Text | Mapped | 1
+MainForm.Designer.cs | this.label6 | Mapped | 1
+MainForm.Designer.cs | this.label6.AutoSize | Mapped | 1
+MainForm.Designer.cs | this.label6.Location | Mapped | 1
+MainForm.Designer.cs | this.label6.Name | Mapped | 1
+MainForm.Designer.cs | this.label6.Size | Mapped | 1
+MainForm.Designer.cs | this.label6.TabIndex | Mapped | 1
+MainForm.Designer.cs | this.label6.Text | Mapped | 1
+MainForm.Designer.cs | this.label7 | Mapped | 1
+MainForm.Designer.cs | this.label7.AutoSize | Mapped | 1
+MainForm.Designer.cs | this.label7.Location | Mapped | 1
+MainForm.Designer.cs | this.label7.Name | Mapped | 1
+MainForm.Designer.cs | this.label7.Size | Mapped | 1
+MainForm.Designer.cs | this.label7.TabIndex | Mapped | 1
+MainForm.Designer.cs | this.label7.Text | Mapped | 1
+MainForm.Designer.cs | this.label8 | Mapped | 1
+MainForm.Designer.cs | this.label8.AutoSize | Mapped | 1
+MainForm.Designer.cs | this.label8.Location | Mapped | 1
+MainForm.Designer.cs | this.label8.Name | Mapped | 1
+MainForm.Designer.cs | this.label8.Size | Mapped | 1
+MainForm.Designer.cs | this.label8.TabIndex | Mapped | 1
+MainForm.Designer.cs | this.label8.Text | Mapped | 1
+MainForm.cs | System.Windows.Forms | Adjusted | 1
+Program.cs | Application.Run | Adjusted | 1
+Program.cs | EnableVisualStyles | Adjusted | 1
+Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
+Program.cs | SetHighDpiMode | Adjusted | 1
+Program.cs | System.Windows.Forms | Adjusted | 1
+WinFormGraphics.csproj | AssemblyInfo | Adjusted | 1
+WinFormGraphics.csproj | AssemblyVersion | Adjusted | 1
+WinFormGraphics.csproj | GenerateAssemblyInfo | Adjusted | 1
+WinFormGraphics.csproj | Hawkynt.NativeForms | Adjusted | 1
+WinFormGraphics.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
+WinFormGraphics.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
+WinFormGraphics.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+WinFormGraphics.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
+WinFormGraphics.csproj | Project | Adjusted | 1
+WinFormGraphics.csproj | TargetFramework | Adjusted | 1
+WinFormGraphics.csproj | UseWindowsForms | Adjusted | 1
+WinFormGraphics.csproj | api | System.Drawing.Color | 4
+WinFormGraphics.csproj | api | System.Drawing.Color.Black | 2
+WinFormGraphics.csproj | api | System.Drawing.Color.Red | 1
+WinFormGraphics.csproj | api | System.Drawing.Color.Silver | 1
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.DashStyle | 3
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.DashStyle.Dash | 1
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.DashStyle.Dot | 1
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.DashStyle.Solid | 1
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.LineCap | 2
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.LineCap.ArrowAnchor | 1
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.LineCap.NoAnchor | 1
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.LinearGradientBrush | 2
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.LinearGradientBrush..ctor(Rectangle, Color, Color, LinearGradientMode) | 1
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.LinearGradientMode | 1
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.LinearGradientMode.Vertical | 1
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.SmoothingMode | 2
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.SmoothingMode.AntiAlias | 1
+WinFormGraphics.csproj | api | System.Drawing.Drawing2D.SmoothingMode.None | 1
+WinFormGraphics.csproj | api | System.Drawing.Font | 2
+WinFormGraphics.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit, byte) | 2
+WinFormGraphics.csproj | api | System.Drawing.FontStyle | 2
+WinFormGraphics.csproj | api | System.Drawing.FontStyle.Regular | 2
+WinFormGraphics.csproj | api | System.Drawing.Graphics.DrawCurve(Pen, params Point[]) | 2
+WinFormGraphics.csproj | api | System.Drawing.Graphics.DrawLine(Pen, int, int, int, int) | 4
+WinFormGraphics.csproj | api | System.Drawing.Graphics.DrawString(string, Font, Brush, float, float, StringFormat) | 1
+WinFormGraphics.csproj | api | System.Drawing.Graphics.FillEllipse(Brush, Rectangle) | 1
+WinFormGraphics.csproj | api | System.Drawing.Graphics.SmoothingMode (set) | 2
+WinFormGraphics.csproj | api | System.Drawing.Graphics.SmoothingMode | 2
+WinFormGraphics.csproj | api | System.Drawing.GraphicsUnit | 2
+WinFormGraphics.csproj | api | System.Drawing.GraphicsUnit.Point | 2
+WinFormGraphics.csproj | api | System.Drawing.Pen | 2
+WinFormGraphics.csproj | api | System.Drawing.Pen..ctor(Color) | 1
+WinFormGraphics.csproj | api | System.Drawing.Pen.DashStyle (set) | 3
+WinFormGraphics.csproj | api | System.Drawing.Pen.DashStyle | 3
+WinFormGraphics.csproj | api | System.Drawing.Pen.EndCap (set) | 2
+WinFormGraphics.csproj | api | System.Drawing.Pen.EndCap | 2
+WinFormGraphics.csproj | api | System.Drawing.Pen.Width (set) | 1
+WinFormGraphics.csproj | api | System.Drawing.Pen.Width | 1
+WinFormGraphics.csproj | api | System.Drawing.Point | 17
+WinFormGraphics.csproj | api | System.Drawing.Point..ctor(int, int) | 15
+WinFormGraphics.csproj | api | System.Drawing.Rectangle | 2
+WinFormGraphics.csproj | api | System.Drawing.Rectangle..ctor(int, int, int, int) | 1
+WinFormGraphics.csproj | api | System.Drawing.Size | 10
+WinFormGraphics.csproj | api | System.Drawing.Size..ctor(int, int) | 10
+WinFormGraphics.csproj | api | System.Drawing.SizeF | 1
+WinFormGraphics.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+WinFormGraphics.csproj | api | System.Drawing.SolidBrush | 2
+WinFormGraphics.csproj | api | System.Drawing.SolidBrush..ctor(Color) | 1
+WinFormGraphics.csproj | api | System.Drawing.StringFormat | 2
+WinFormGraphics.csproj | api | System.Drawing.StringFormat..ctor() | 1
+WinFormGraphics.csproj | api | System.Drawing.StringFormat.FormatFlags (set) | 1
+WinFormGraphics.csproj | api | System.Drawing.StringFormat.FormatFlags | 1
+WinFormGraphics.csproj | api | System.Drawing.StringFormatFlags | 1
+WinFormGraphics.csproj | api | System.Drawing.StringFormatFlags.DirectionVertical | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Application | 4
+WinFormGraphics.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Application.SetHighDpiMode(HighDpiMode) | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 7
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 7
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.AutoSize | 7
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 9
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.GroupBox | 8
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Controls then Add | 9
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Controls | 9
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Font (set) | 2
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Form | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.GroupBox | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Font | 3
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Location (set) | 9
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.GroupBox | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 8
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Location | 9
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Name (set) | 10
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.GroupBox | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 8
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Name | 10
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Paint on System.Windows.Forms.GroupBox | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Paint | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.GroupBox | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.PerformLayout() | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.GroupBox | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 2
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Size (set) | 9
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.GroupBox | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 8
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Size | 9
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.GroupBox | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 2
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 9
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.GroupBox | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 8
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.TabIndex | 9
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Text (set) | 10
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.GroupBox | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 8
+WinFormGraphics.csproj | api | System.Windows.Forms.Control.Text | 10
+WinFormGraphics.csproj | api | System.Windows.Forms.Form | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Form.StartPosition | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.FormStartPosition | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.FormStartPosition.CenterParent | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.GroupBox | 2
+WinFormGraphics.csproj | api | System.Windows.Forms.GroupBox..ctor() | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.GroupBox.TabStop (set) | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.GroupBox.TabStop | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.HighDpiMode | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.HighDpiMode.SystemAware | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.Label | 16
+WinFormGraphics.csproj | api | System.Windows.Forms.Label..ctor() | 8
+WinFormGraphics.csproj | api | System.Windows.Forms.PaintEventArgs | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawCurve | 2
+WinFormGraphics.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawLine | 4
+WinFormGraphics.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawString | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then FillEllipse | 1
+WinFormGraphics.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics | 10
+WinFormGraphics.csproj | api | System.Windows.Forms.PaintEventHandler | 1
+WinFormGraphics.csproj | app.manifest | Adjusted | 1
+WinFormGraphics.csproj | build | Succeeded | 1
+WinFormGraphics.csproj | forms | 1 | 1
