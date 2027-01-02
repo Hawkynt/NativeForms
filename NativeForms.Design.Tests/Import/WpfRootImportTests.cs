@@ -103,6 +103,53 @@ internal sealed class WpfRootImportTests : ImportFixture {
     this.Make().Dispose();
   }
 
+  [Test]
+  public async Task Given_commands_and_keys_on_the_root_Then_the_panel_answers_each_once() {
+    this.Write("Store.csproj", Project());
+    this.Write("Pane.xaml", $"""
+      <Grid {Names} x:Class="Store.Pane" x:Name="all">
+        <Grid.CommandBindings><CommandBinding Command="Save" Executed="OnSave"/></Grid.CommandBindings>
+        <Grid.InputBindings><KeyBinding Key="F2" Command="Save"/></Grid.InputBindings>
+        <Button x:Name="save" Content="Save" Command="Save"/>
+      </Grid>
+      """);
+    this.Write("Pane.xaml.cs", "using System.Windows.Controls;\nusing System.Windows.Input;\nnamespace Store;\npublic partial class Pane : Grid { public Pane() { InitializeComponent(); } private void OnSave(object sender, ExecutedRoutedEventArgs e) => Tag = (int)(Tag ?? 0) + 1; }");
+
+    var result = await this.Import();
+
+    var pane = this.Make();
+    var form = new Form();
+    form.Controls.Add(pane);
+    Application.Run(form, new Hawkynt.NativeForms.Tests.Fakes.HeadlessBackend());
+    var save = (Button)pane.Controls.Find("save", true).Single();
+    // As soon as the application is idle.
+    ComponentModel.CommandRequery.Suggest();
+    save.PerformClick();
+    Assert.Multiple(() => {
+      Assert.That(pane.Tag, Is.EqualTo(1));
+      Assert.That(form.ProcessDialogKey(save, new KeyEventArgs(Keys.F2)), Is.True);
+      Assert.That(pane.Tag, Is.EqualTo(2));
+      Assert.That(this.Designer.Split("GetCommandBindings()"), Has.Length.EqualTo(2), "one registration");
+      Assert.That(this.Designer.Split("GetInputBindings()"), Has.Length.EqualTo(2), "one registration");
+      Assert.That(Attention(result).Where(static i => i.File != "Store.csproj"), Is.Empty);
+    });
+  }
+
+  [Test]
+  public async Task Given_a_button_as_the_root_Then_its_bound_command_is_set_once() {
+    this.Write("Store.csproj", Project());
+    this.Write("Pane.xaml", $$"""<Button {{Names}} x:Class="Store.Pane" x:Name="go" Content="Go" Command="{Binding Go}"><Button.DataContext><local:Model/></Button.DataContext></Button>""");
+    this.Write("Model.cs", "using System.Windows.Input;\nnamespace Store;\npublic class Model { public ICommand Go { get; } = new RoutedUICommand(\"Go\", \"Go\", typeof(Model)); }");
+
+    var result = await this.Import();
+
+    using var pane = this.Make();
+    Assert.Multiple(() => {
+      Assert.That(this.Designer.Split("\"Go\", [], "), Has.Length.EqualTo(2), this.Designer);
+      Assert.That(Attention(result).Where(static i => i.File != "Store.csproj"), Is.Empty);
+    });
+  }
+
   [TestCase("""<Grid.DataContext><local:Model/></Grid.DataContext>""", "")]
   [TestCase("", " DataContext = new Model();")]
   public async Task Given_a_data_context_on_the_root_Then_the_view_has_it_once(string markup, string code) {

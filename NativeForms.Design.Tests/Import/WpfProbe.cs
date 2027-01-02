@@ -42,7 +42,9 @@ internal static class WpfProbe {
       "DateTime" => ["2020-02-03"],
       "Uri" => ["https://example.com/"],
       "Style" => ["{StaticResource {x:Type Button}}"],
-      "UIElement" => ["{Binding ElementName=Go}", "{Binding Go}"],
+      "ICommand" => ["Copy", "{Binding Go}"],
+      "InputGesture" => ["Ctrl+G"],
+      "UIElement" or "IInputElement" => ["{Binding ElementName=Go}", "{Binding Go}"],
       "GridLength" or "DataGridLength" => ["2*"],
       _ => ["{Binding Go}"],
     };
@@ -71,6 +73,7 @@ internal static class WpfProbe {
       "ListBoxItem" => ("<ListBox>", "</ListBox>"), "ListViewItem" => ("<ListView>", "</ListView>"), "ComboBoxItem" => ("<ComboBox>", "</ComboBox>"),
       "RowDefinition" => ("<Grid><Grid.RowDefinitions>", "</Grid.RowDefinitions></Grid>"), "ColumnDefinition" => ("<Grid><Grid.ColumnDefinitions>", "</Grid.ColumnDefinitions></Grid>"),
       "MenuItem" => ("<Menu>", "</Menu>"), "TabItem" => ("<TabControl>", "</TabControl>"), "TreeViewItem" => ("<TreeView>", "</TreeView>"), "StatusBarItem" => ("<StatusBar>", "</StatusBar>"),
+      "KeyBinding" or "MouseBinding" => ("<Button><Button.InputBindings>", "</Button.InputBindings></Button>"), "CommandBinding" => ("<Button><Button.CommandBindings>", "</Button.CommandBindings></Button>"),
       "ContextMenu" => ("<Button><Button.ContextMenu>", "</Button.ContextMenu></Button>"),
       "GridView" => ("<ListView><ListView.View>", "</ListView.View></ListView>"), "GridViewColumn" => ("<ListView><ListView.View><GridView>", "</GridView></ListView.View></ListView>"),
       _ when type.StartsWith("DataGrid", StringComparison.Ordinal) && type.EndsWith("Column", StringComparison.Ordinal) => ("<DataGrid><DataGrid.Columns>", "</DataGrid.Columns></DataGrid>"),

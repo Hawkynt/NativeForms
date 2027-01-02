@@ -166,7 +166,14 @@ public partial class ToolStripMenuItem : ToolStripDropDownItem {
 
   /// <summary>The shortcut text to render: the explicit display string, else the formatted chord.
   /// Cached so the paint path never re-formats.</summary>
-  internal string ShortcutText => !this.ShowShortcutKeys ? string.Empty : (_shortcutText ??= this.ShortcutKeyDisplayString ?? FormatShortcut(this.ShortcutKeys));
+  internal string ShortcutText => !this.ShowShortcutKeys ? string.Empty : (_shortcutText ??= this.ShortcutKeyDisplayString ?? FormatShortcut(this.ShortcutKeys == Keys.None && this.Command is ComponentModel.RoutedCommand { InputGestures: [var gesture, ..] } ? gesture : this.ShortcutKeys));
+
+  /// <summary>A <see cref="ComponentModel.RoutedCommand"/> brings its first key along, which the row shows where it has none of its own.</summary>
+  /// <inheritdoc/>
+  protected override void OnCommandChanged(EventArgs e) {
+    _shortcutText = null;
+    base.OnCommandChanged(e);
+  }
 
   /// <inheritdoc/>
   protected override void OnClick(EventArgs e) {

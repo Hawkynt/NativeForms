@@ -1,19 +1,26 @@
 namespace Hawkynt.NativeForms.Design;
 
 /// <summary>An element of a view as its bindings see it: where it is, and what it says about its data context.</summary>
-internal sealed class MarkupScope(MarkupScope? outer, ViewElement element, string type, string target, bool isDetached) {
+/// <param name="outer">What is around it.</param>
+/// <param name="element">The element.</param>
+/// <param name="type">The control it became, or the part of one.</param>
+/// <param name="target">The control in code; that around it for a part.</param>
+/// <param name="isDetached">Whether its control is in no other one.</param>
+/// <param name="item">In code, the part it became, which is no control: an item of a menu, a binding of keys.</param>
+internal sealed class MarkupScope(MarkupScope? outer, ViewElement element, string type, string target, bool isDetached, string? item = null) {
   internal MarkupScope? Outer => outer;
   internal ViewElement Element => element;
 
   /// <summary>The control it became, and that in code.</summary>
   internal string Type => type;
   internal string Target => target;
+  internal string? Item => item;
 
   /// <summary>Whether its control is in no other one, so that it inherits no data context: what a pop-up shows.</summary>
   internal bool IsDetached => isDetached;
 
   /// <summary>What the element sets as its data context.</summary>
-  internal XamlObject? Context { get; init; } = element.Node("DataContext");
+  internal XamlObject? Context { get; init; } = item is null ? element.Node("DataContext") : null;
 
   /// <summary>What the designer of the original is told about it (<c>d:DataContext</c>).</summary>
   internal XamlObject? DesignContext { get; } = element.DesignContext;
@@ -34,6 +41,7 @@ internal enum BoundValue {
   Date,
   Object,
   Items,
+  Command,
 }
 
 /// <summary>A member of WPF that can be bound, and the property of the control that stands for it.</summary>
@@ -58,6 +66,9 @@ internal sealed partial class MarkupView {
   private static readonly string[] _captions = ["Label", "Button", "CheckBox", "RadioButton"];
   private static readonly string[] _scales = ["TrackBar", "HScrollBar", "VScrollBar"];
 
+  /// <summary>What has a command and a parameter.</summary>
+  private static readonly string[] _commanded = ["Button", "CheckBox", "RadioButton", "ToolStripMenuItem", "ToolStripButton", _inputBinding];
+
   /// <summary>In the order the statements have to come: a list before what is selected in it, a range before the value.</summary>
   private static readonly BoundMember[] _bound = [
     new(["ComboBox", "ListBox"], "ItemsSource", "DataSource", BoundValue.Items),
@@ -80,6 +91,9 @@ internal sealed partial class MarkupView {
     new(["ComboBox", "ListBox"], "SelectedItem", "SelectedItem", BoundValue.Object, "SelectedIndexChanged") { IsTwoWay = true },
     new(["ComboBox", "ListBox"], "SelectedValue", "SelectedValue", BoundValue.Object, "SelectedIndexChanged") { IsTwoWay = true },
     new(["ComboBox", "ListBox", "TabControl"], "SelectedIndex", "SelectedIndex", BoundValue.Whole, "SelectedIndexChanged") { IsTwoWay = true, Default = "-1" },
+    // The parameter first: the command is asked as soon as it is there.
+    new(_commanded, "CommandParameter", "CommandParameter", BoundValue.Object),
+    new(_commanded, "Command", "Command", BoundValue.Command),
     new([], "IsEnabled", "Enabled", BoundValue.Bool, "EnabledChanged") { Default = "true" },
     new([], "Visibility", "Visible", BoundValue.Visible, "VisibleChanged") { Default = "true" },
   ];
@@ -118,18 +132,24 @@ internal sealed partial class MarkupView {
 
     _scopes.Add(_scope = element == _rootPanel && target != "this" ? new(_scope, element, type, target, false) { Context = null }
       : new(_scope, element, type, target, parent is null && target != "this"));
-    // A panel that is the view sets the view's data context, and has its other bindings itself.
+    // A panel that is the view sets the view's data context, and has its other bindings and commands itself.
     if (element == _rootPanel && target == "this")
       return;
 
-    foreach (var member in _bound)
-      if (FindBound(type, member.Name) == member && element.Node(member.Name, static n => n.Type.Name == "Binding") is { } node)
-        _bindings.Add(new(_scope, member, node, element.LineOf(member.Name)));
+    this.BindMembers(_scope);
+    this.ReadCommands(_scope);
 
     // They belong to the items, and the type of those is known later.
     if (_bindings.LastOrDefault(b => b.Member.Value == BoundValue.Items)?.Scope == _scope)
       foreach (var name in ItemPaths)
         element.Get(name);
+  }
+
+  private void BindMembers(MarkupScope scope) {
+    foreach (var member in _bound)
+      // An element as it is stands for its control, which is no value that changes.
+      if (FindBound(scope.Type, member.Name) == member && !(member.Name == "CommandParameter" && scope.Element.ElementTarget(member.Name) is not null) && (scope.Item is null || _commanded.Contains(scope.Type) && member.Controls == _commanded) && scope.Element.Node(member.Name, static n => n.Type.Name == "Binding") is { } node)
+        _bindings.Add(new(scope, member, node, scope.Element.LineOf(member.Name)));
   }
 
   /// <summary>Adds an element; what comes after it is in the scope around it again.</summary>

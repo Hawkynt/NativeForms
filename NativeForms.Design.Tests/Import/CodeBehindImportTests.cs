@@ -130,6 +130,66 @@ internal sealed class CodeBehindImportTests : ImportFixture {
     this.AssertBuilds();
   }
 
+  [TestCase("MainWindow.xaml.cs")]
+  [TestCase("Shell.cs")]
+  public async Task Given_a_class_of_commands_beside_the_class_Then_the_commands_types_come_along(string file) {
+    this.Write("Store.csproj", Project);
+    this.Write("MainWindow.xaml", Window.Replace("Click=\"Go_Click\"", "Command=\"{x:Static local:ShellCommands.Stop}\"").Replace("x:Class", "xmlns:local=\"clr-namespace:Store\" x:Class"));
+    this.Write(file, """
+      using System.Windows;
+      using System.Windows.Input;
+
+      namespace Store
+      {
+          public partial class MainWindow : Window
+          {
+              public MainWindow() { InitializeComponent(); }
+          }
+
+          public static class ShellCommands
+          {
+              public static readonly RoutedUICommand Stop = new RoutedUICommand("Stop", "Stop", typeof(ShellCommands), new InputGestureCollection { new KeyGesture(Key.F4, ModifierKeys.Alt) });
+          }
+      }
+      """);
+
+    var result = await this.Import();
+
+    Assert.Multiple(() => {
+      Assert.That(this.Designer, Does.Contain("go.Command = ").And.Contain("Store.ShellCommands.Stop"));
+      Assert.That(this.Read("NativeFormsViews/MainWindow.Types.cs".Replace("MainWindow", file.Split('.')[0])), Does.Contain("RoutedUICommand Stop"));
+      Assert.That(Attention(result, file), Is.Empty);
+      Assert.That(Attention(result, "MainWindow.xaml"), Is.Empty);
+    });
+    this.AssertBuilds();
+  }
+
+  [Test]
+  public async Task Given_methods_for_a_command_in_a_second_file_Then_they_answer_it_with_the_types_of_wpf() {
+    this.Write("Store.csproj", Project);
+    this.Write("MainWindow.xaml", Window.Replace(" Click=\"Go_Click\"", " Command=\"Save\"").Replace("  <StackPanel>", "  <Window.CommandBindings><CommandBinding Command=\"Save\" Executed=\"OnSave\" CanExecute=\"CanSave\" /></Window.CommandBindings>\n  <StackPanel>"));
+    this.Write("MainWindow.xaml.cs", "namespace Store;\npublic partial class MainWindow : System.Windows.Window { public MainWindow() { InitializeComponent(); } }");
+    this.Write("MainWindow.Commands.cs", """
+      using System.Windows.Input;
+      namespace Store;
+      public partial class MainWindow {
+        private void OnSave(object sender, ExecutedRoutedEventArgs e) => text.Text = (Keyboard(ModifierKeys.Control)).ToString();
+        private void CanSave(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = true;
+        private static bool Keyboard(ModifierKeys keys) => keys == ModifierKeys.Control;
+      }
+      """);
+
+    var result = await this.Import();
+
+    Assert.Multiple(() => {
+      Assert.That(this.Hand, Does.Contain("OnSave").And.Contain("CanSave"));
+      Assert.That(this.Designer, Does.Contain("this.OnSave, this.CanSave"));
+      Assert.That(Attention(result, "MainWindow.Commands.cs"), Is.Empty);
+      Assert.That(Attention(result, "MainWindow.xaml"), Is.Empty);
+    });
+    this.AssertBuilds();
+  }
+
   [Test]
   public async Task Given_views_of_two_platforms_for_one_class_Then_each_has_the_code_of_its_own_file() {
     this.Write("Store.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>");

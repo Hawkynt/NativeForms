@@ -637,6 +637,9 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
   /// <summary>Hands out, and forgets, the control the focus goes back to; none on a strip that never takes it.</summary>
   private protected virtual Control? ReleaseFocusReturn() => null;
 
+  /// <summary>The control the focus goes back to, which stays remembered.</summary>
+  internal virtual Control? FocusReturn => null;
+
   // --- The strip's side of the item state ------------------------------------------------------
 
   /// <summary>The highlighted item — under the pointer or reached with the keyboard — or <see langword="null"/>.</summary>

@@ -2171,7 +2171,7 @@ margin.
 
 | WPF | becomes |
 |---|---|
-| `Menu`, `ContextMenu`, `MenuItem`, `Separator` | `MenuStrip`, the control's `ContextMenuStrip`, `ToolStripMenuItem`, `ToolStripSeparator`; `InputGestureText` becomes the shortcut where its keys can be one, else the text beside the item |
+| `Menu`, `ContextMenu`, `MenuItem`, `Separator` | `MenuStrip`, the control's `ContextMenuStrip`, `ToolStripMenuItem`, `ToolStripSeparator`; `InputGestureText` becomes the shortcut where its keys can be one, else the text beside the item; with a command, or keys the view binds itself, it is only that text, as in WPF |
 | `ToolBar`, `StatusBar` | `ToolStrip`, `StatusStrip`; buttons, texts, combo boxes, text boxes and progress bars in them become items, anything else is reported |
 | `TabControl`, `TabItem` | `TabControl`, `TabPage` with the content filling it |
 | `TreeView`, `TreeViewItem` | `TreeView`, nested `TreeNode`s |
@@ -2302,8 +2302,39 @@ this.nameBox.BindPath<TextBox, global::Store.MainViewModel, string>("Customer.Na
 
 The report names every other binding with its line and the reason: a name its type does not have, an index or attached property in
 the path, a type the property does not take. Still open in #484: `MultiBinding` and `PriorityBinding`, validation
-(`ValidationRules`, `ValidatesOn…`), the current item of a collection, the rows of a `DataGrid` and a `GridView`, `CollectionViewSource`, bindings of menu and bar items and in
-styles, and view models whose properties a source generator writes. The designer shows the statements read-only.
+(`ValidationRules`, `ValidatesOn…`), the current item of a collection, the rows of a `DataGrid` and a `GridView`, `CollectionViewSource`, bindings of menu and bar items
+other than commands and in styles, and view models whose properties a source generator writes. The designer shows the statements read-only.
+
+### WPF commands
+
+A command becomes the same property here, and what answers it a registration on the same element (#485), on the toolkit's own routed
+commands ([mvvm.md](mvvm.md#routed-commands)):
+
+```csharp
+this.saveItem.Command = Hawkynt.NativeForms.ComponentModel.ApplicationCommands.Save;
+this.keyBinding.BindPath<Control, global::Store.MainViewModel, System.Windows.Input.ICommand>("SaveCommand", [], s => s.SaveCommand, (c, v) => this.keyBinding.Command = v);
+this.GetInputBindings().Add(this.keyBinding);
+this.GetCommandBindings().Add(new Hawkynt.NativeForms.ComponentModel.CommandBinding(Hawkynt.NativeForms.ComponentModel.ApplicationCommands.Save, this.OnSave, this.CanSave));
+```
+
+| WPF | becomes |
+|---|---|
+| `Command`, `CommandParameter`, `CommandTarget` of buttons, menu items and the buttons of a tool bar | the same; the binding is one of [WPF data bindings](#wpf-data-bindings), an item has the data context of its menu |
+| `ApplicationCommands.Copy`, `Copy`, `NavigationCommands.Refresh` | the command of that name, with WPF's text and keys |
+| `{x:Static local:Commands.Exit}`, `local:Commands.Exit`, a `RoutedUICommand` among the resources | that of the project |
+| `CommandBinding` with `Executed` and `CanExecute` | an entry in `GetCommandBindings()` of the element |
+| `KeyBinding`, `MouseBinding` | an entry in `GetInputBindings()` of the element, which works while the focus, or the click, is in it |
+| a `MenuItem` without `Header` or `InputGestureText` | shows the text and the first key of its routed command |
+
+- **Order**: the parameter and the target come before the command, and the command bindings last, so that no method of the view is asked
+  before the view is complete.
+- **Code of the project** keeps WPF's names: `NativeFormsViews/WpfCommands.cs` has `CommandManager.RequerySuggested`, `RoutedUICommand`,
+  `KeyBinding`, `KeyGesture`, `Key`, `ModifierKeys` and the event types on top of the toolkit's. `CommandBindings` and `InputBindings`
+  of the view's own class work as well.
+- **Reported** with line and reason: a command that is not found or is none; `ComponentCommands`, `EditingCommands`, `MediaCommands` and
+  those of single controls such as `Slider.IncreaseSmall`; `PreviewExecuted` and `PreviewCanExecute`; the Windows key and the click of
+  the wheel; `IsEnabled` beside `Command` on a button, which is enabled while the command can run; the command of a `Hyperlink`; the gestures of a command among the
+  resources; the bindings of an item with a `DataContext` of its own; handlers whose code does not compile.
 
 ### WPF coverage
 

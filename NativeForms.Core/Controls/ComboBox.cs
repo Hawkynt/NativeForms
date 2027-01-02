@@ -51,6 +51,9 @@ public partial class ComboBox : ListControl, ITextEditorHost {
 
   private TextBox? _editor;
 
+  /// <summary>The field the user types into; <see langword="null"/> in the <see cref="ComboBoxStyle.DropDownList"/> style.</summary>
+  internal TextBox? EditorBox => _editor;
+
   /// <summary>Guards the editor write that inline completion makes, so it is not read back as typing.</summary>
   private bool _autoCompleting;
 

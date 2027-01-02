@@ -136,13 +136,13 @@ internal sealed partial class ViewBindings(string root, XamlResources resources)
   /// <param name="files">The project's C# files.</param>
   /// <param name="token">Ends the work.</param>
   internal void Resolve(List<MarkupView> views, IEnumerable<string> files, CancellationToken token) {
-    if (!views.Exists(static v => v.Bindings.Count > 0 || v.Scopes.Any(static s => s.Context is not null)))
+    if (!views.Exists(static v => v.Bindings.Count > 0 || v.Commands.Count > 0 || v.Scopes.Any(static s => s.Context is not null)))
       return;
 
     var texts = files.Select(f => File.ReadAllText(Path.Combine(root, f))).ToArray();
     _followsUser = Array.Exists(texts, static t => t.Contains("LanguageProperty.OverrideMetadata", StringComparison.Ordinal));
-    var trees = texts.Append(ViewCode.Imports).Append(WpfTypes).Select(t => CSharpSyntaxTree.ParseText(t, cancellationToken: token)).ToArray();
-    _compilation = CSharpCompilation.Create("ViewBindings", trees, WinFormsConverter.Platform.Value, new(OutputKind.DynamicallyLinkedLibrary));
+    var trees = texts.Append(ViewCode.Imports).Append(WpfTypes).Append(WpfCommands.Types).Select(t => CSharpSyntaxTree.ParseText(t, cancellationToken: token)).ToArray();
+    _compilation = CSharpCompilation.Create("ViewBindings", trees, [.. WinFormsConverter.Platform.Value, MetadataReference.CreateFromFile(typeof(Control).Assembly.Location)], new(OutputKind.DynamicallyLinkedLibrary));
     this.ReadAssignments(trees, token);
 
     foreach (var view in views.Where(static v => v.IsWpf)) {
@@ -151,26 +151,34 @@ internal sealed partial class ViewBindings(string root, XamlResources resources)
       foreach (var scope in view.Scopes.Where(static s => s.Context is not null))
         this.SetContext(scope);
       foreach (var binding in view.Bindings)
-        if (!this.Attempt(binding.Node, binding.Line, binding.Member.Name, () => this.Convert(binding)) && binding.Member.Value == BoundValue.Items)
-          foreach (var name in MarkupView.ItemPaths)
-            if (binding.Scope.Element.Get(name) is { } path)
-              view.Record(binding.Scope.Element.LineOf(name), name, $"Review {binding.Scope.Element.Kind}.{name} = {path} in the original view.");
+        if (!this.Attempt(binding.Node, binding.Line, binding.Member.Name, () => this.Convert(binding)))
+          if (binding.Member.Value == BoundValue.Command)
+            _lost.Add(binding.Scope);
+          else if (binding.Member.Value == BoundValue.Items)
+            foreach (var name in MarkupView.ItemPaths)
+              if (binding.Scope.Element.Get(name) is { } path)
+                view.Record(binding.Scope.Element.LineOf(name), name, $"Review {binding.Scope.Element.Kind}.{name} = {path} in the original view.");
+      this.ResolveCommands();
     }
   }
 
-  private void Emit(XamlObject node, int line, string item, string code, string? result = null) => _view.BindingStatements.Add(new(code, line, item, SourceOf(node), result));
+  private void Emit(XamlObject node, int line, string item, string code, string? result = null) => this.Emit(SourceOf(node), line, item, code, result);
+
+  private void Emit(string source, int line, string item, string code, string? result = null) => _view.BindingStatements.Add(new(code, line, item, source, result));
 
   internal static string SourceOf(XamlObject node) => node.Source ?? $"<{node.Type.Name}>";
 
   /// <summary>Converts one binding, or says what is in the way. What it emitted until then goes.</summary>
-  private bool Attempt(XamlObject node, int line, string item, Action convert) {
+  private bool Attempt(XamlObject node, int line, string item, Action convert) => this.Attempt(SourceOf(node), line, item, convert);
+
+  private bool Attempt(string source, int line, string item, Action convert) {
     var before = _view.BindingStatements.Count;
     try {
       convert();
       return true;
     } catch (UnresolvedException e) {
       _view.BindingStatements.RemoveRange(before, _view.BindingStatements.Count - before);
-      _view.Record(line, item, $"Recreate the binding, resource or expression {SourceOf(node)}. {e.Message}");
+      _view.Record(line, item, $"Recreate the binding, resource or expression {source}. {e.Message}");
       return false;
     }
   }
@@ -296,7 +304,8 @@ internal sealed partial class ViewBindings(string root, XamlResources resources)
   /// <summary>A type of the project by its name in XAML.</summary>
   private INamedTypeSymbol? Type(XamlTypeName name)
     => name.ClrNamespace is { } space ? _compilation.GetTypeByMetadataName(space.Length == 0 ? name.Name : $"{space}.{name.Name}")
-      : _compilation.GetSymbolsWithName(name.Name, SymbolFilter.Type).OfType<INamedTypeSymbol>().ToArray() is [var only] ? only : null;
+      : _compilation.GetSymbolsWithName(name.Name, SymbolFilter.Type).OfType<INamedTypeSymbol>().ToArray() is [var only] ? only
+      : name.Name is "RoutedCommand" or "RoutedUICommand" ? _compilation.GetTypeByMetadataName($"{WpfCommands.Space}.{name.Name}") : null;
 
   /// <summary>An object a view names: one it makes, a resource, a static member, or itself.</summary>
   /// <param name="scope">The element that names it.</param>
@@ -343,7 +352,7 @@ internal sealed partial class ViewBindings(string root, XamlResources resources)
 
   /// <summary>Makes an object with the members that are written on it.</summary>
   private string New(XamlObject node, INamedTypeSymbol type) {
-    if (type.IsAbstract || !type.InstanceConstructors.Any(static c => c.Parameters.Length == 0 && c.DeclaredAccessibility is Accessibility.Public or Accessibility.Internal))
+    if (type.IsAbstract || !type.InstanceConstructors.Any(static c => c.Parameters.All(static p => p.IsOptional || p.IsParams) && c.DeclaredAccessibility is Accessibility.Public or Accessibility.Internal))
       throw new UnresolvedException($"{type.ToDisplayString()} has no constructor without parameters.");
 
     var members = node.Members.Where(static m => m.Kind != XamlMemberKind.Directive).Select(m

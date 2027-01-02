@@ -90,6 +90,8 @@ internal sealed partial class ProjectConversion {
       Write(ViewBindings.SharedClass + ".cs", shared);
     if (code.NeedsWpfTypes)
       Write("WpfTypes.cs", ViewBindings.WpfTypes);
+    if (code.NeedsWpfCommands)
+      Write("WpfCommands.cs", WpfCommands.Types);
     if (constants.Any)
       Write(constants.Name + ".cs", code.Constants());
     foreach (var file in code.Helpers.Keys)
@@ -219,8 +221,15 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
   /// <summary>The usings every converted project has.</summary>
   internal const string Imports = "global using System; global using System.Linq; global using System.Collections.Generic; global using System.Threading.Tasks; global using System.IO;";
   private const string _notifies = "PropertyChanged";
+  private const string _input = "System.Windows.Input";
+
+  /// <summary>The collections WPF's elements have themselves, as the view's own code uses them.</summary>
+  private static readonly string[] _collections = ["CommandBindings", "InputBindings"];
   private sealed record Member(string File, int Line, string Name, string Source);
   private readonly Dictionary<MarkupView, List<Member>> _members = [];
+
+  /// <summary>The views whose code names types of WPF's input.</summary>
+  private readonly HashSet<MarkupView> _usesInput = [];
   internal readonly Dictionary<string, string> Helpers = new(ProjectImporter.Paths);
 
   internal void Read(MarkupView view) {
@@ -237,6 +246,8 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
     var syntax = CSharpSyntaxTree.ParseText(File.ReadAllText(path)).GetCompilationUnitRoot();
     var classes = syntax.DescendantNodes().OfType<ClassDeclarationSyntax>().ToArray();
     var type = classes.FirstOrDefault(t => t.Identifier.ValueText == view.ClassName) ?? classes.FirstOrDefault();
+    if (syntax.DescendantNodes().OfType<UsingDirectiveSyntax>().Any(static u => u.Alias is null && u.Name?.ToString() == _input))
+      _usesInput.Add(view);
     report.Add(new(file, 1, "Code-behind", MigrationOutcome.Adjusted,
       "Original code retained. Review constructors, imports, inheritance and lifecycle calls in the converted class."));
     if (type is null)
@@ -263,6 +274,10 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
       if (member is MethodDeclarationSyntax method && view.Events.Any(e => e.Method == name) && method.ParameterList.Parameters.Count == 2 &&
           method.ParameterList.Parameters[1].Type is { } eventType && eventType.ToString().Split('<')[0].EndsWith("EventArgs", StringComparison.Ordinal))
         rewritten = view.Events.Any(e => e.Method == name && e.Event == "LinkClicked") && LinkHandler.Convert(method) is var link && link != method ? link : method.ReplaceNode(eventType, SyntaxFactory.ParseTypeName("EventArgs").WithTriviaFrom(eventType));
+      // A form has a property of that name.
+      if (_usesInput.Contains(view))
+        rewritten = rewritten.ReplaceNodes(rewritten.DescendantNodes().OfType<IdentifierNameSyntax>().Where(static i => i.Identifier.ValueText == "ModifierKeys" && (i.Parent is not MemberAccessExpressionSyntax access || access.Expression == i) && i.Parent is not QualifiedNameSyntax),
+          static (_, i) => SyntaxFactory.ParseTypeName(_input + ".ModifierKeys").WithTriviaFrom(i));
       members.Add(new(file, line, name, rewritten.ToString()));
     }
   }
@@ -286,7 +301,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
     var ctor = members.Any(m => m.Name == "ConstructorDeclaration") ? "" : $"  public {view.ClassName}() {{ InitializeComponent(); }}";
     var notifies = members.Exists(static m => m.Name == _notifies);
     return $$"""
-      using System;{{(notifies ? "\nusing System.ComponentModel;\nusing System.Runtime.CompilerServices;" : "")}}
+      using System;{{(notifies ? "\nusing System.ComponentModel;\nusing System.Runtime.CompilerServices;" : "")}}{{(_usesInput.Contains(view) ? $"\nusing {_input};" : "")}}
       using Hawkynt.NativeForms;
 
       namespace {{view.Namespace}};
@@ -294,7 +309,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
       public partial class {{view.ClassName}} : {{this.InFull(view, "Hawkynt")}}.NativeForms.{{(view.UserControl ? "UserControl" : "Form")}}{{(notifies ? ", INotifyPropertyChanged" : "")}} {
       {{ctor}}
       {{string.Join("\n\n", members.Select(m => "  " + m.Source))}}
-      {{string.Join("\n", view.Links.Select(l => $"  private void {l.Button}_Click(object sender, EventArgs e) => new global::{l.Destination.Namespace}.{l.Destination.ClassName}().Show();"))}}
+      {{string.Join("\n", view.Links.Select(l => $"  private void {l.Button}_Click(object sender, EventArgs e) => new global::{l.Destination.Namespace}.{l.Destination.ClassName}().Show();"))}}{{string.Concat(_collections.Where(n => members.Exists(m => m.Source.Contains(n, StringComparison.Ordinal))).Select(static n => $"\n  private {WpfCommands.Space}.{n[..^1]}Collection {n} => {WpfCommands.Space}.ControlCommands.Get{n}(this);"))}}
       }
       """;
   }
@@ -313,7 +328,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
           view.Events.Remove(hook);
         }
     MetadataReference[] references = [..WinFormsConverter.Platform.Value, MetadataReference.CreateFromFile(typeof(Control).Assembly.Location)];
-    SyntaxTree[] common = [CSharpSyntaxTree.ParseText(Imports + (hasUsings ? string.Concat(LaterUsings.Select(static n => $" global using {n};")) : "")), CSharpSyntaxTree.ParseText(ViewBindings.WpfTypes)];
+    SyntaxTree[] common = [CSharpSyntaxTree.ParseText(Imports + (hasUsings ? string.Concat(LaterUsings.Select(static n => $" global using {n};")) : "")), CSharpSyntaxTree.ParseText(ViewBindings.WpfTypes), CSharpSyntaxTree.ParseText(WpfCommands.Types)];
     for (;;) {
       token.ThrowIfCancellationRequested();
       var trees = new List<SyntaxTree>(common);
@@ -413,7 +428,12 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
           view.Record(bound.Line, bound.Item, $"{bound.Source} → {result}", MigrationOutcome.Mapped);
     this.NeedsWpfTypes = this.Helpers.Values.Concat(this.Neighbours.Values).Any(static h => h.Contains("System.Windows", StringComparison.Ordinal))
       || views.Exists(static v => v.BindingStatements.Exists(static b => b.Code.Contains("System.Windows.", StringComparison.Ordinal)));
+    this.NeedsWpfCommands = this.Helpers.Values.Concat(this.Neighbours.Values).Any(WpfCommands.AreUsedIn)
+      || views.Exists(v => WpfCommands.AreUsedIn(this.Source(v)) || v.BindingStatements.Exists(static b => WpfCommands.AreUsedIn(b.Code)));
   }
+
+  /// <summary>Whether the kept code uses <see cref="WpfCommands.Types"/>.</summary>
+  internal bool NeedsWpfCommands { get; private set; }
 
   /// <summary>Whether the kept code uses <see cref="ViewBindings.WpfTypes"/>.</summary>
   internal bool NeedsWpfTypes { get; private set; }

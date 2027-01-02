@@ -228,6 +228,9 @@ public partial class MenuStrip : ToolStripBase {
   }
 
   /// <inheritdoc/>
+  internal override Control? FocusReturn => _focusReturn;
+
+  /// <inheritdoc/>
   private protected override Control? ReleaseFocusReturn() {
     var control = _focusReturn;
     _focusReturn = null;

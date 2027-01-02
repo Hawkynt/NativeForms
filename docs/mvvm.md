@@ -105,6 +105,41 @@ button.Click += (_, _) => viewModel.Increment.Execute(null); // manual alternati
 | `void Execute(object? parameter)` | Casts the parameter to `T?` and invokes the execute delegate. |
 | `void RaiseCanExecuteChanged()` | Signals that `CanExecute` may have changed. |
 
+## Routed commands
+
+A `RoutedCommand` says what is wanted, not who does it: it runs the nearest `CommandBinding` for it, from a control outwards to the
+form. One menu item *Copy* then serves whatever has the focus. Names, texts, keys and rules are WPF's.
+
+```csharp
+copyItem.Command = ApplicationCommands.Copy;                       // the text box with the focus copies its selection
+saveItem.Command = ApplicationCommands.Save;                       // shows "Ctrl+S", which works too
+form.GetCommandBindings().Add(new(ApplicationCommands.Save, (_, _) => Save(), (_, e) => e.CanExecute = isDirty));
+form.GetInputBindings().Add(new(viewModel.Refresh, Keys.F5));      // any ICommand
+list.GetInputBindings().Add(new(MouseButtons.Left, 2) { Command = viewModel.Open });
+```
+
+- **Where a command starts**: at the `CommandTarget`; else a button's at the button, and that of a menu, a tool bar or a key at the
+  control with the focus. From there it goes outwards. A binding whose `CanExecute` says no hands it on.
+- **Keys** go outwards from the focus too. On each control its input bindings come first, the last one added before the others, then the
+  keys of the commands it has bindings for. A shortcut of a menu comes before all of them. A text box keeps the keys it edits with.
+- **Text boxes** (`TextBox`, `RichTextBox`, `CodeTextBox`, an editable `ComboBox`) answer `Copy`, `Cut`, `Paste`, `Undo`, `Redo` and
+  `SelectAll` without a binding. `Paste` can always run there: the clipboard is only read when somebody pastes.
+- **Enabled** follows the answer. Routed commands are asked again each time the application is idle, and by `CommandRequery.Suggest()`
+  after work that ends elsewhere. A view model's own command joins in by handing its `CanExecuteChanged` on to
+  `CommandRequery.Suggested`, which keeps nobody alive.
+- **Clicks** reach the input bindings of a control and of those around it, unless the control takes the focus by a click. A control
+  drawn by the platform reports only what its backend reports.
+
+| Member | Description |
+|---|---|
+| `RoutedCommand(string name, params Keys[] inputGestures)`, `RoutedUICommand(string text, string name, params Keys[] inputGestures)` | A command; the second has the text menus show. |
+| `bool CanExecute(object? parameter, Control? target)`, `void Execute(object? parameter, Control? target)` | Asks or runs it from a control; `null` is the one with the focus. |
+| `ApplicationCommands` | `Cut`, `Copy`, `Paste`, `Undo`, `Redo`, `Open`, `Save`, `Find`, `Help` and the rest of WPF's 23. |
+| `control.GetCommandBindings()`, `control.GetInputBindings()` | The collections of a control; the first use makes them. |
+| `CommandBinding(RoutedCommand command, ExecutedRoutedEventHandler? executed, CanExecuteRoutedEventHandler? canExecute)` | Who answers. Without `canExecute` it always can. |
+| `InputBinding(ICommand? command, Keys keys)`, `InputBinding(MouseButtons button, int clicks, Keys modifiers)` | Keys or a click, with `Command`, `CommandParameter` and `CommandTarget`. |
+| `CommandRequery.Suggested`, `CommandRequery.Suggest()` | When to ask again. |
+
 ## PropertyBinding&lt;T&gt;
 
 The binding primitive: connects a source property on any `INotifyPropertyChanged` to an arbitrary
